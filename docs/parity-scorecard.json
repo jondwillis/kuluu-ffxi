@@ -3422,11 +3422,10 @@
   {
    "family": "slash-commands",
    "scenario": "/rmap, outdoors, no party or linkshell",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.23.6",
-   "evidence": "docs/command-sweep-20261111-b.json",
-   "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "evidence": "artifacts/parity-survey-e366/g11/n1/f1.png; docs/conquest-region-november-observations.json",
+   "reason": "/rmap outdoors in West Ronfaure opens the Conquest map: help line 'This region is under the control of the beastmen.', Regional Control and Influence boxes, Conquest Points box, Ronfaure highlighted; matches docs/conquest-region-november-observations.json. Escape return and refresh not re-driven.",
    "identity": "october"
   },
   {
@@ -7359,10 +7358,10 @@
    "family": "world-render",
    "scenario": "Shallow-water ripple ring at a standing character's feet",
    "status": "missing",
-   "bead": "kuluu-next-f6s0.29.2",
-   "evidence": "Survey trials ref-sh22 and nat-sh22, 2026-11-13, November build, Selbina sea edge; pairs f26-f32 (kuluu-next-f6s0.29.2)",
+   "bead": "kuluu-next-f6s0.29.5",
+   "evidence": "Survey trials ref-sh22 and nat-sh22 (f26-f32); source check kuluu-render dat_mzb.rs; kuluu-next-f6s0.29.5",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "Re-checked at 69fce87d: Kuluu has no per-actor shallow-water ripple (only the zone water plane texture). Reference ripple ring stays from ref-sh22. New Bead carries the handoff contract.",
    "identity": "november"
   },
   {
@@ -7471,10 +7470,10 @@
    "family": "world-render",
    "scenario": "Idle pose of another player after fishing and re-zone",
    "status": "different",
-   "bead": "kuluu-next-f6s0.29.2",
-   "evidence": "Survey trials ref-sh23 and nat-sh23, 2026-11-13, November build, Selbina; sheet dawn2 (kuluu-next-f6s0.29.2)",
+   "bead": "kuluu-next-f6s0.29.6",
+   "evidence": "artifacts/parity-survey-e366/g11/n1/w5.png, r1/a1.png; ref-sh23 dawn2.png; kuluu-next-f6s0.29.6",
    "reason_class": "needs-fix",
-   "reason": "Reference shows another player in the normal idle pose after fishing and a re-zone; Kuluu shows a tilted pose with no rod.",
+   "reason": "Live pair 2026-11-17 in Selbina: Kuluu draws the idle reference player leaning forward and sideways after both re-zoned, even though no fishing happened this session; the reference draws it upright. The lean is therefore not a stale fishing pose and the closed fishing Bead did not cause or fix it. New Bead opened.",
    "identity": "november"
   },
   {
@@ -8370,11 +8369,10 @@
   {
    "family": "world-render",
    "scenario": "Switch-operated lift: deck position at rest and travel direction",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.31.5",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh56 vs nat-sh56 Palborough Mines, Kuluu build 29e27e452c081f50; pairs/pl-b, pl-i",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows the lift deck at the top before the lever pull and leaving after it; Kuluu drew an empty shaft, then the deck arriving. Bead kuluu-next-f6s0.31.5 is closed; the row needs a paired re-trial.",
+   "evidence": "kuluu-next-f6s0.31.5 close note, artifacts/f6s0.31.5/; docs/lift-observations.md; artifacts/parity-survey-e366/g11/n1/a1.png, b3.png",
+   "reason": "Rule (bind by server label) was verified paired at Palborough in the owning Bead (reference stands on the deck at the upper landing, same empty shaft after a pull to 10; mv01 within 1 s). Today Kuluu at Fort Ghelsba applies the same rule: deck at the rest end and leaves on the pull. Palborough itself not re-driven today; gate timing is kuluu-next-f6s0.31.8.",
    "identity": "november"
   },
   {
@@ -8518,11 +8516,10 @@
   {
    "family": "targeting",
    "scenario": "Server-side cursor target cleared when the HUD shows no target (Kuluu-only contract)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dl34",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh54b vs nat-sh54b, Kuluu build 29e27e452c081f50; !hp 0 acted on the earlier spell target",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu-only row: after a name-targeted spell the HUD shows no target, but the server still holds the old cursor target and applied a GM command to it; the reference was not tested for this sequence.",
+   "evidence": "artifacts/parity-survey-e366/g11/n1/t2.png, t3.png; kuluu-next-dl34 close note",
+   "reason": "Kuluu-only contract: with a hare selected a name-targeted Cure keeps the hare selected; after Escape clears the HUD target, a name-targeted Cure and then '!hp 0' hit the caster, the hare survived. No stale cursor target. Pinned reference confirmation is in the owning Bead.",
    "identity": "november"
   },
   {
@@ -8606,12 +8603,11 @@
   {
    "family": "world-render",
    "scenario": "Fort Ghelsba lift: deck position at rest and after a lever pull",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.31.5",
-   "evidence": "artifacts/parity-survey-61fc/w10/pairs/lift-seq.png, pairs/lf0.png, pairs/lv10.png, pairs/lv13.png + notes.md",
+   "evidence": "artifacts/parity-survey-e366/g11/n1/a1.png, b3.png; reference artifacts/parity-survey-61fc/w10 pairs/lift-seq.png, w12/notes.md",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws the deck at the opposite end: empty pit when the reference shows the deck at the bottom, and the deck when the reference shows it gone (16:42 build 27a2f450806fcb38). Bead kuluu-next-f6s0.31.5 is closed; the row needs a paired re-trial."
+   "reason": "Fort Ghelsba at 0.86 -28 98: Kuluu draws the deck at the bottom with the player on it at -28.00 (reference -28.01); after the lower-lever pull the deck leaves and an empty spiked pit shows, as in reference lv10/lv13. Opposite-end inversion is gone. Not scored: the upper-lever return, and spawn at 3.9 -46 98 lands at -25.8 instead of -28.01 (folded into f6s0.31.8)."
   },
   {
    "family": "world-render",
@@ -8627,11 +8623,11 @@
    "family": "world-render",
    "scenario": "Fort Ghelsba lift: ride on the deck",
    "status": "different",
-   "bead": "kuluu-next-f6s0.31.5",
-   "evidence": "artifacts/parity-survey-61fc/w12/notes.md",
+   "bead": "kuluu-next-f6s0.31.8",
+   "evidence": "artifacts/parity-survey-e366/g11/n1/b3.png; bd comment on kuluu-next-f6s0.31.8; reference w12/notes.md",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference carries the player -28.0 to -52.2 and back; Kuluu deck phase inverted, player stays at -25.8 and is never carried. Bead kuluu-next-f6s0.31.5 is closed; the row needs a paired re-trial."
+   "reason": "After the lever pull the deck now travels but Kuluu does not carry the player: pose stays at -28.00 for 33 s while the reference carries it to -52.19. Deck phase is fixed; the ride is still open under the follow-up Bead."
   },
   {
    "family": "world-render",
@@ -10091,11 +10087,10 @@
   {
    "family": "content",
    "scenario": "Self placement after server reposition on stacked floors",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.3",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/am2.png, artifacts/parity-survey-61fc/w4/pairs/am3.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu snapped to the upper terrace in Mhaura. Bead kuluu-next-fk50.3 is closed; the row needs a paired re-trial.",
+   "evidence": "artifacts/parity-survey-e366/g11/n1/c1.png; reference artifacts/parity-survey-61fc/w4/notes.md",
+   "reason": "Mhaura !pos -27.2 -15.9 50.9: Kuluu stays on the upper terrace at height -15.79 for 30 s and after a second reposition at -16.5 (old build snapped to -8.0). The reference did not snap either.",
    "identity": "november"
   },
   {
@@ -10364,12 +10359,11 @@
   {
    "family": "content",
    "scenario": "Synergy furnace: elemental leak messages after Feed fewell and Operate pressure handle (32922/32923)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.14",
-   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/sf2.png artifacts/parity-survey-61fc/w16/pairs/so4.png",
+   "evidence": "artifacts/parity-survey-e366/g11/n1/e1.png; reference artifacts/parity-survey-61fc/w16/notes.md sf2/so4",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prints 'The effect of Heating Smarts wears off.' and 'You do not have enough fewell.' instead of the fire leak and leak-stopped lines."
+   "reason": "Injected the two furnace messages (messageSpecial 32922 and 32923 with parameter 0) in Bastok Markets: Kuluu prints 'Shadenative : (fire glyph) elemental power has begun leaking from the furnace.' and '... is no longer leaking.' like the reference lines with speaker prefix; the element is a monochrome glyph (same known icon difference as other rows). Furnace menu path not driven: Synergy is disabled on the trial server."
   },
   {
    "family": "content",
@@ -10550,12 +10544,11 @@
   {
    "family": "activities",
    "scenario": "Chocobo digging: nothing found line",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.6",
-   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/ref-chatlog-dig.json, artifacts/parity-survey-61fc/w8/nat-chatlog-dig.json",
+   "evidence": "artifacts/parity-survey-e366/g11/n1/d1.png; reference artifacts/parity-survey-61fc/w8/notes.md",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference 'You dig and you dig, but find nothing.'; Kuluu '[zone message 7269 — no printable dialog entry; params []]' (install 30261006_0 vs 30261102_0 to be checked)."
+   "reason": "Zone message 7269 in West Ronfaure (injected with messageSpecial) prints 'You dig and you dig, but find nothing.' as in the reference. A real chocobo dig was not run; install 30261102_0 used."
   },
   {
    "family": "craft",
@@ -13754,12 +13747,11 @@
   {
    "family": "npc",
    "scenario": "Story cutscene: NPC nameplates hidden, shot dissolve, HUD suppressed at event start, log kept after a choice",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.15",
-   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e1 (pairs/cs1_69122.png, cs14_69232.png, cs16_69243.png, cs21_69293.png)",
+   "evidence": "artifacts/parity-survey-e366/g11/n1/cs1.png, cse-sheet0.png, cse-sheet1.png; reference artifacts/parity-survey-61fc/g4/notes.md#e1",
    "identity": "november-instrumented-audio",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws the NPC nameplate, hard-cuts instead of dissolving, shows compass at start, clears the log after the choice"
+   "reason": "CoP csid 758 in Southern San d'Oria: no friar nameplate, compass and clock hidden at +1.2 s, dissolve double exposure between shots, choice menu, log kept after the choice, HUD returns. Matches the reference frames and notes."
   },
   {
    "family": "npc",
@@ -13773,12 +13765,11 @@
   {
    "family": "npc",
    "scenario": "Dialogue timed auto-advance versus player-paced text",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.16",
-   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e15 (pairs/cs16-cs19, cs37_69442.png, cs39)",
+   "evidence": "artifacts/parity-survey-e366/g11/n1/cse-sheet1.png; docs/event-dialogue-pacing-observations.json",
    "identity": "november-instrumented-audio",
-   "reason_class": "needs-fix",
-   "reason": "Timed lines advance in both, but Kuluu passed a player-paced line and stayed one message ahead"
+   "reason": "Same csid run with Enter every 2.6 s: timed lines advance on their own, 'Now all that remains' shows before 'With the power of the Mimeo Mirror', no line skipped. Fixed-interval Enter cannot time the pause; the owning Bead's paired frame-timed traces (4.20 s reference, 4.18 s Kuluu) cover timing."
   },
   {
    "family": "npc",
