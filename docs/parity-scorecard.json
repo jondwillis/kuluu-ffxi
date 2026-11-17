@@ -3847,10 +3847,11 @@
   {
    "family": "combat",
    "scenario": "Engaged self gauge at 1000 to 3000 TP: tier colours and pulsing base layer",
-   "status": "unverified",
-   "bead": "kuluu-next-mt6g",
-   "evidence": "docs/combat-vitals-high-tp-observations.json (reference only, October pin); artifacts/parity-survey-61fc/w8/pairs/ws1.png (both at TP 3000, one still)",
-   "reason": "Not paired: tiers and the pulse are motion, and no November reference capture covers 1000 to 2999 TP. Needs a live reference and Kuluu run at 1000, 2000 and 3000 TP (kuluu-next-mt6g)."
+   "status": "different",
+   "bead": "kuluu-next-zqlo.11",
+   "evidence": "artifacts/parity-survey-e366/g5/tp-pair-sheet.png, artifacts/parity-survey-e366/g5/r1/tpb1000-3000-NN.png, artifacts/parity-survey-e366/g5/n1/tpb*.png; ref pin 4cb22de baseline game 30261102_0; Kuluu fb8477ec saved graphics",
+   "reason": "Live paired bursts: sliver over pulsing base at 1073/2073 and 3000 pulse match; at exactly 2000 (and 1000) the reference shows a steady full pale-cyan bar while Kuluu shows the pulsing base with empty overlay; 3000 bright phase lavender in the reference, periwinkle blue in Kuluu.",
+   "reason_class": "needs-fix"
   },
   {
    "family": "combat",
@@ -13688,20 +13689,22 @@
   {
    "family": "audio",
    "scenario": "Victory sound after defeating a monster",
-   "status": "unverified",
-   "bead": "kuluu-next-zm81.1",
-   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e6",
+   "status": "different",
+   "bead": "kuluu-next-zm81.8",
+   "evidence": "artifacts/parity-survey-e366/g5/notes.md; artifacts/parity-survey-e366/g5/r1/client.log (snd2.py) and artifacts/parity-survey-e366/g5/n1/client.log (nlog.py), marks-ref.txt/marks-nat.txt; ref pin 4cb22de+null-audio log patch, game 30261102_0, baseline; Kuluu fb8477ec sha256 ef934db5133b5609",
    "identity": "november-instrumented-audio",
-   "reason": "Reference se006084 then zone track; Kuluu sound effects are not logged at zero volume (kuluu-next-zm81.1)"
+   "reason": "Sword kill: reference plays se006066 at battle end (then music109 0.7 s later) and se101006+se006065 at engage; hand-to-hand pair is 6083/6084, so the id follows the weapon type. Kuluu requests neither (kill: se204014, se006038 only; the zm81.6 se006084 did not fire). Music transitions match.",
+   "reason_class": "needs-fix"
   },
   {
    "family": "audio",
    "scenario": "Spell, weapon skill and ability sound effects",
-   "status": "unverified",
-   "bead": "kuluu-next-zm81.1",
-   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e7",
+   "status": "different",
+   "bead": "kuluu-next-zm81.9",
+   "evidence": "artifacts/parity-survey-e366/g5/notes.md; artifacts/parity-survey-e366/g5/r1/client.log, artifacts/parity-survey-e366/g5/n1/client.log, marks-*.txt; same identities as row 1489",
    "identity": "november-instrumented-audio",
-   "reason": "Reference ids recorded (Stone se005015, se005009, se003015, impact se248016; Cure se005032, se005017, se003037; melee se006028/se006003/se006029); Kuluu drops SFX before logging at zero volume. Weapon skill and ability not run"
+   "reason": "Provoke matched (se007012, se007053). Stone: same 5015/5009/3015 but no se248xxx impact and 3015 0.05 s after 5009 (ref 1.14 s). Cure: Kuluu lacks se003037 and se248004. Fast Blade: Kuluu lacks se018050/se018051 (se005010 present).",
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
@@ -13851,10 +13854,10 @@
   {
    "family": "movement",
    "scenario": "Walk through the engaged monster",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-qsxo",
-   "reason": "Not run: needs the stationary monster fixture first (see Bead comment).",
-   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (movement)"
+   "reason": "Engaged unkillable NO_MOVE Scarab Beetle: reference stops 0.92 yd short and stays (2 runs); Kuluu stops 0.83 yd short and stays (2 runs). Within 0.1 yd.",
+   "evidence": "artifacts/parity-survey-e366/g5/walk-ref-eng.json (reference, transcribed), walk-nat-eng2.json and walk-nat-eng3.json (Kuluu, numpad8); r1/eng2end.png, r1/eng2end-state.json, n1/eng3end.png; ref pin 4cb22de baseline game 30261102_0; Kuluu fb8477ec sha256 ef934db5133b5609"
   },
   {
    "family": "combat",
