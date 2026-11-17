@@ -127,24 +127,39 @@ fn held_line_key(
     HeldKey::Stay
 }
 
+/// The world state a held line's pick reads and the submit path it re-enters,
+/// bundled so the pick system stays one readable parameter list.
+#[derive(bevy::ecs::system::SystemParam)]
+struct HeldLinePick<'w, 's> {
+    cmd_tx: Res<'w, CommandTx>,
+    bindings: ResMut<'w, Bindings>,
+    keybinds_state: ResMut<'w, KeybindsStateRes>,
+    mode: ResMut<'w, InputMode>,
+    target: ResMut<'w, Target>,
+    scene_state: ResMut<'w, SceneState>,
+    navmesh: NavmeshOverlay<'w>,
+    session_gates: SessionGates<'w>,
+    slash_writers: SlashWriters<'w, 's>,
+    draw_distance: ResMut<'w, kuluu_render::dat_mzb::DrawDistance>,
+    cutscene_mode: Res<'w, kuluu_render::cutscene::CutsceneMode>,
+}
+
 /// Owns the keys of a held line's sub-target cursor. The keys of the frame
 /// that opened it belong to the line's own submit and are skipped.
-#[allow(clippy::too_many_arguments)]
-fn held_line_pick_system(
-    mut events: KeyEventStreams,
-    cmd_tx: Res<CommandTx>,
-    mut bindings: ResMut<Bindings>,
-    mut keybinds_state: ResMut<KeybindsStateRes>,
-    mut mode: ResMut<InputMode>,
-    mut target: ResMut<Target>,
-    mut scene_state: ResMut<SceneState>,
-    mut navmesh: NavmeshOverlay,
-    session_gates: SessionGates,
-    mut slash_writers: SlashWriters,
-    mut draw_distance: ResMut<kuluu_render::dat_mzb::DrawDistance>,
-    cutscene_mode: Res<kuluu_render::cutscene::CutsceneMode>,
-    mut armed: Local<bool>,
-) {
+fn held_line_pick_system(mut events: KeyEventStreams, p: HeldLinePick, mut armed: Local<bool>) {
+    let HeldLinePick {
+        cmd_tx,
+        mut bindings,
+        mut keybinds_state,
+        mut mode,
+        mut target,
+        mut scene_state,
+        mut navmesh,
+        session_gates,
+        mut slash_writers,
+        mut draw_distance,
+        cutscene_mode,
+    } = p;
     let pad: Vec<Key> = events.pad.read().map(|e| e.0.logical_key.clone()).collect();
     let pressed: Vec<Key> = events
         .keyboard

@@ -869,6 +869,58 @@ fn handle_chat_key(
     }
 }
 
+/// The own main job and level: JOB_INFO arrives on every zone-in, while the
+/// party list can lack a solo character, so the party row is only a fallback.
+fn self_main_job(snapshot: &kuluu_snapshot::SceneSnapshot) -> (u8, u8) {
+    snapshot
+        .job_levels
+        .get(usize::from(snapshot.main_job))
+        .filter(|&&level| snapshot.main_job != 0 && level != 0)
+        .map(|&level| (snapshot.main_job, level))
+        .or_else(|| {
+            snapshot
+                .self_char_id
+                .and_then(|id| snapshot.party.iter().find(|m| m.id == id))
+                .map(|m| (m.main_job, m.main_job_lv))
+        })
+        .unwrap_or((0, 0))
+}
+
+/// Expands the line's text tokens through the token owner, when one is
+/// present, and reports tokens that had no value.
+fn resolve_line_tokens(
+    outcome: &mut SlashOutcome,
+    trimmed: &str,
+    scene_state: &SceneState,
+    target_id: Option<u32>,
+    slash_writers: &mut SlashWriters,
+) {
+    if slash_writers.text_tokens.is_some() {
+        let values = text_tokens::TokenValues::from_scene(
+            &scene_state.snapshot,
+            target_id,
+            slash_writers.map_grid.as_ref().and_then(|grid| grid.aabb),
+        );
+        let missing = text_tokens::expand_outcome(outcome, &values);
+        if let Some(messages) = slash_writers.unresolved_tokens.as_deref_mut() {
+            for token in missing {
+                messages.write(text_tokens::UnresolvedTextToken { token });
+            }
+        }
+    }
+    // Without the token owner nothing sends a held line again,
+    // so the check fails as it did before the pick existed.
+    if matches!(outcome, SlashOutcome::HoldForSubTarget { .. })
+        && slash_writers.text_tokens.is_none()
+    {
+        *outcome = SlashOutcome::Feedback(
+            crate::view_native::command_surface::CommandFeedback::CommandError {
+                echo: trimmed.to_string(),
+            },
+        );
+    }
+}
+
 fn apply_chat_action(
     action: ChatAction,
     mode: &mut InputMode,
@@ -968,21 +1020,7 @@ fn apply_chat_action(
                         .filter(|name| !name.is_empty())
                         .or_else(|| ffxi_vocab::item_names::lookup(item_no).map(str::to_owned))
                 };
-                // JOB_INFO arrives on every zone-in; the party list can lack a
-                // solo character.
-                let snapshot = &scene_state.snapshot;
-                let (main_job, main_level) = snapshot
-                    .job_levels
-                    .get(usize::from(snapshot.main_job))
-                    .filter(|&&level| snapshot.main_job != 0 && level != 0)
-                    .map(|&level| (snapshot.main_job, level))
-                    .or_else(|| {
-                        snapshot
-                            .self_char_id
-                            .and_then(|id| snapshot.party.iter().find(|m| m.id == id))
-                            .map(|m| (m.main_job, m.main_job_lv))
-                    })
-                    .unwrap_or((0, 0));
+                let (main_job, main_level) = self_main_job(&scene_state.snapshot);
                 let mut outcome = parse_slash_with(
                     trimmed,
                     &slash_writers.slash_registry,
@@ -1019,30 +1057,7 @@ fn apply_chat_action(
                             .and_then(text_tokens::TextTokens::pick),
                     },
                 );
-                if slash_writers.text_tokens.is_some() {
-                    let values = text_tokens::TokenValues::from_scene(
-                        &scene_state.snapshot,
-                        target.id,
-                        slash_writers.map_grid.as_ref().and_then(|grid| grid.aabb),
-                    );
-                    let missing = text_tokens::expand_outcome(&mut outcome, &values);
-                    if let Some(messages) = slash_writers.unresolved_tokens.as_deref_mut() {
-                        for token in missing {
-                            messages.write(text_tokens::UnresolvedTextToken { token });
-                        }
-                    }
-                }
-                // Without the token owner nothing sends a held line again,
-                // so the check fails as it did before the pick existed.
-                if matches!(outcome, SlashOutcome::HoldForSubTarget { .. })
-                    && slash_writers.text_tokens.is_none()
-                {
-                    outcome = SlashOutcome::Feedback(
-                        crate::view_native::command_surface::CommandFeedback::CommandError {
-                            echo: trimmed.to_string(),
-                        },
-                    );
-                }
+                resolve_line_tokens(&mut outcome, trimmed, scene_state, target.id, slash_writers);
                 tracing::debug!(buffer = %trimmed, outcome = ?outcome, "chat submit: slash");
 
                 match &outcome {
