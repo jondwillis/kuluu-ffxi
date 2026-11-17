@@ -134,7 +134,7 @@ pub struct CameraInputParams<'w> {
 }
 use kuluu_render::{
     heading_for_yaw, yaw_for_heading, Action, Bindings, CameraMode, CameraTransition, ChaseCamera,
-    ChatBuffer, CursorLockRequest, InputMode, IsSelf, LockOn, LockOnToggle, MenuStack,
+    ChatBuffer, CursorLockRequest, InputMode, IsSelf, LockOn, LockOnToggle, MenuKind, MenuStack,
     OperatorCamera, PassiveCursorState, SceneState, Target, ViewFov, WorldEntity, ZoomArm,
 };
 use kuluu_snapshot::{Entity as WireEntity, EntityKind, Vec3 as WireVec3};
@@ -565,6 +565,39 @@ pub fn mode_cancels_autorun(mode: &InputMode) -> bool {
     )
 }
 
+/// The window or chat line a pressed compact-keyboard chord opens, built from
+/// the same menu stack and chat buffer the main menu and `/` open.
+fn compact_chord_mode(bindings: &Bindings, pressed: &dyn Fn(Action) -> bool) -> Option<InputMode> {
+    const WINDOWS: [(Action, MenuKind); 6] = [
+        (Action::OpenItems, MenuKind::Items),
+        (Action::OpenMagic, MenuKind::Magic),
+        (Action::OpenAbilities, MenuKind::Abilities),
+        (Action::OpenWeaponSkills, MenuKind::Abilities),
+        (Action::OpenPetCommands, MenuKind::Abilities),
+        (Action::OpenEquipment, MenuKind::Equipment),
+    ];
+    const CHAT: [(Action, &str); 8] = [
+        (Action::ChatSay, "/say "),
+        (Action::ChatParty, "/party "),
+        (Action::ChatTell, "/tell "),
+        (Action::ChatLinkshell, "/linkshell "),
+        (Action::ChatReply, "/tell "),
+        (Action::ChatUnity, "/unity "),
+        (Action::ChatLinkshell2, "/linkshell2 "),
+        (Action::ChatAssist, "/assiste "),
+    ];
+    if let Some((_, kind)) = WINDOWS.iter().find(|(action, _)| pressed(*action)) {
+        let mut stack = MenuStack::root();
+        stack.push(*kind);
+        return Some(InputMode::Menu(stack));
+    }
+    let (action, prefix) = CHAT.iter().find(|(action, _)| pressed(*action))?;
+    let mut buffer = ChatBuffer::with_prefix(prefix);
+    buffer.swallow_key = bindings.get(*action).map(|bind| bind.key);
+    buffer.origin = kuluu_render::input_mode::ChatOrigin::World;
+    Some(InputMode::Chat(buffer))
+}
+
 /// Modes whose keystrokes belong to a text buffer, not to movement or camera.
 /// Auto-run survives on `phantom_forward` alone.
 pub fn mode_swallows_keys(mode: &InputMode) -> bool {
@@ -735,6 +768,10 @@ pub fn handle_input_system(
     }
     if just(Action::OpenMenu) {
         *mode = InputMode::Menu(MenuStack::root());
+        return;
+    }
+    if let Some(opened) = compact_chord_mode(bindings, &|a| just(a)) {
+        *mode = opened;
         return;
     }
 
@@ -5345,6 +5382,30 @@ mod tests {
 
         fn run(&mut self, ticks: usize) -> Vec<(u8, Vec2)> {
             (0..ticks).map(|_| self.tick()).collect()
+        }
+    }
+
+    /// Compact A and D run to the camera's left and right and leave the camera
+    /// alone, as the reference does; they do not turn the body in place.
+    #[test]
+    fn compact_a_and_d_run_camera_relative_without_turning_the_camera() {
+        for (key, side) in [(KeyCode::KeyA, -1.0_f32), (KeyCode::KeyD, 1.0)] {
+            let mut drive = MoveDrive::new();
+            let yaw = drive.camera_yaw();
+            let start = drive.tick().1;
+            drive.press(key);
+            let end = drive.run(30).last().unwrap().1;
+            let moved = end - start;
+            assert!(moved.length() > 0.5, "{key:?} runs: {moved:?}");
+            let (sin, cos) = yaw.sin_cos();
+            let camera_right = Vec2::new(cos, -sin);
+            let across = moved.dot(camera_right);
+            assert!(
+                across * side > 0.9 * moved.length(),
+                "{key:?} runs along the camera's side: {moved:?}"
+            );
+            assert_eq!(drive.camera_yaw(), yaw, "{key:?} leaves the camera yaw");
+            assert!(drive.turn_owed().abs() < 1e-4, "{key:?} owes no camera turn");
         }
     }
 

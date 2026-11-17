@@ -216,6 +216,10 @@ pub struct ChatBuffer {
     /// The opener supplies this witness; submission cannot infer it from its return mode.
     pub origin: ChatOrigin,
 
+    /// A chord's letter key. The editor drops its first press so the chord that
+    /// opened the line does not also type its letter.
+    pub swallow_key: Option<bevy::input::keyboard::KeyCode>,
+
     /// UTF-8 byte offset of the insertion point.
     cursor: usize,
 

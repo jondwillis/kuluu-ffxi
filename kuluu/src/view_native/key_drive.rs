@@ -1100,6 +1100,7 @@ mod tests {
             .insert_resource(KeyDriveQueue(queue))
             .insert_resource(bindings)
             .insert_resource(CommandTx(tx))
+            .init_resource::<SyntheticInput>()
             .init_resource::<super::super::gamepad_input::PadPressed>()
             .init_resource::<SceneState>()
             .init_resource::<Target>()
@@ -1222,6 +1223,70 @@ mod tests {
                     .world()
                     .resource::<Messages<ScreenshotRequest>>()
                     .is_empty());
+            }
+        }
+    }
+
+    /// The compact keyboards' Ctrl and Alt letter chords reach the world
+    /// handler through injected modifier chords and open the observed window
+    /// or chat line; the Full layout ignores them.
+    #[test]
+    fn injected_chords_open_the_reference_windows_and_chat_lines() {
+        use kuluu_render::keybinds::Preset;
+        use kuluu_render::{InputMode, MenuKind};
+        let windows = [
+            ("i", MenuKind::Items),
+            ("m", MenuKind::Magic),
+            ("j", MenuKind::Abilities),
+            ("w", MenuKind::Abilities),
+            ("b", MenuKind::Abilities),
+            ("e", MenuKind::Equipment),
+        ];
+        let chat = [
+            ("s", "/say "),
+            ("p", "/party "),
+            ("t", "/tell "),
+            ("l", "/linkshell "),
+            ("r", "/tell "),
+            ("u", "/unity "),
+            ("x", "/linkshell2 "),
+            ("q", "/assiste "),
+        ];
+        let chord = |key: &str, modifier: &str| {
+            KeyMsg::from_json_line(&format!(r#"{{"key":"{key}","modifiers":["{modifier}"]}}"#))
+                .unwrap()
+        };
+        for preset in [Preset::Compact1, Preset::Compact2, Preset::Standard] {
+            for modifier in ["ctrl", "alt"] {
+                for (key, kind) in windows {
+                    let queue = Arc::new(Mutex::new(vec![chord(key, modifier)]));
+                    let mut app = control_handler_app(queue, preset.bindings());
+                    app.update();
+                    app.update();
+                    let mode = app.world().resource::<InputMode>();
+                    match (preset, mode) {
+                        (Preset::Standard, InputMode::World) => {}
+                        (_, InputMode::Menu(stack)) => {
+                            assert_eq!(stack.current().map(|l| l.kind), Some(kind));
+                            assert_eq!(stack.levels.len(), 2);
+                        }
+                        _ => panic!("{preset:?} {modifier}+{key}: unexpected mode"),
+                    }
+                }
+                for (key, prefix) in chat {
+                    let queue = Arc::new(Mutex::new(vec![chord(key, modifier)]));
+                    let mut app = control_handler_app(queue, preset.bindings());
+                    app.update();
+                    app.update();
+                    match (preset, app.world().resource::<InputMode>()) {
+                        (Preset::Standard, InputMode::World) => {}
+                        (_, InputMode::Chat(buffer)) => {
+                            assert_eq!(buffer.text, prefix, "{preset:?} {modifier}+{key}");
+                            assert!(buffer.swallow_key.is_some(), "the chord letter is not typed");
+                        }
+                        _ => panic!("{preset:?} {modifier}+{key}: unexpected mode"),
+                    }
+                }
             }
         }
     }

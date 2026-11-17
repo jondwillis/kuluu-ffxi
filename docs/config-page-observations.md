@@ -214,9 +214,13 @@ Compact 1 and Compact 2 results matched):
 | R, Numpad 7 | No autorun was produced (`IsAutoRunning` stayed 0, no movement) in several tries. Unresolved: R is listed as Autorun. |
 | Z | Toggle Walk/Run has no readable state here; unverified. |
 
-Kuluu differences kept out of this row: Kuluu A and D turn the character, and
-its Move keys are not camera-relative; the reference modifier chords and
-Numpad movement at compact size have no Kuluu action. They are follow-up work.
+Kuluu chord mapping (kuluu-next-n2df.7): both compact presets bind the
+observed chords as Ctrl (primary) and Alt (alternate) plus the letter, in the
+world only. I, M and E open Items, Magic and Equipment; J, W and B each open
+Abilities, because the reference opened the same window for all three. S, P,
+T, L, R, U, X and Q open the chat line with the observed prefix. The Full
+layout binds no chords. Compact A and D run camera-relative without turning
+the camera. Kuluu still lacks the reference Numpad movement at compact size.
 - Entries 146 and 154 hold the same text, as do 152 and 278.
 
 ### Misc. 3

@@ -218,6 +218,12 @@ fn chat_input_system(
         if dialog::cutscene_input_locked(&cutscene_mode, &scene_state) {
             continue;
         }
+        if let InputMode::Chat(buffer) = &mut *mode {
+            if buffer.swallow_key == Some(ev.key_code) {
+                buffer.swallow_key = None;
+                continue;
+            }
+        }
         // Keys after the one that ends the line are dropped for this frame.
         let InputMode::Chat(buffer) = &mut *mode else {
             return;
@@ -256,6 +262,9 @@ fn chat_input_system(
         if target.id != current_target {
             target.set_changed();
         }
+    }
+    if let InputMode::Chat(buffer) = &mut *mode {
+        buffer.swallow_key = None;
     }
 }
 
@@ -319,6 +328,20 @@ mod plugin_tests {
             InputMode::Chat(buffer) => Some(buffer.text.clone()),
             _ => None,
         }
+    }
+
+    #[test]
+    fn a_chord_opened_line_does_not_type_the_chord_letter() {
+        let (mut app, _rx) = app(true);
+        let mut buffer = ChatBuffer::with_prefix("/say ");
+        buffer.swallow_key = Some(bevy::input::keyboard::KeyCode::KeyA);
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Chat(buffer);
+        write(&mut app, Key::Character("a".into()));
+        app.update();
+        assert_eq!(chat_text(&app).as_deref(), Some("/say "));
+        write(&mut app, Key::Character("a".into()));
+        app.update();
+        assert_eq!(chat_text(&app).as_deref(), Some("/say a"));
     }
 
     #[test]

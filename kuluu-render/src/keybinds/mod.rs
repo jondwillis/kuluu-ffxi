@@ -66,6 +66,23 @@ pub enum Action {
 
     OpenMenu,
 
+    // Compact-keyboard Ctrl or Alt letter chords. Each opens a window or a
+    // prefilled chat line from the world; the Full keyboard binds none.
+    OpenItems,
+    OpenMagic,
+    OpenAbilities,
+    OpenWeaponSkills,
+    OpenPetCommands,
+    OpenEquipment,
+    ChatSay,
+    ChatParty,
+    ChatTell,
+    ChatLinkshell,
+    ChatReply,
+    ChatUnity,
+    ChatLinkshell2,
+    ChatAssist,
+
     ConfirmAction,
 
     NavUp,

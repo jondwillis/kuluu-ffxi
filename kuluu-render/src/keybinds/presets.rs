@@ -1,6 +1,6 @@
 use bevy::input::keyboard::KeyCode;
 
-use super::{Action, Bindings, KeyBind};
+use super::{Action, Bindings, KeyBind, Modifiers};
 
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default, serde::Serialize, serde::Deserialize)]
 pub enum Preset {
@@ -125,7 +125,30 @@ fn compact_base() -> Vec<(Action, KeyBind)> {
     pairs
 }
 
+/// The reference's Ctrl or Alt plus letter chords, identical at both compact
+/// sizes: Ctrl is the primary bind and Alt the alternate.
+const COMPACT_CHORDS: [(Action, KeyCode); 14] = [
+    (Action::OpenItems, KeyCode::KeyI),
+    (Action::OpenMagic, KeyCode::KeyM),
+    (Action::OpenAbilities, KeyCode::KeyJ),
+    (Action::OpenWeaponSkills, KeyCode::KeyW),
+    (Action::OpenPetCommands, KeyCode::KeyB),
+    (Action::OpenEquipment, KeyCode::KeyE),
+    (Action::ChatSay, KeyCode::KeyS),
+    (Action::ChatParty, KeyCode::KeyP),
+    (Action::ChatTell, KeyCode::KeyT),
+    (Action::ChatLinkshell, KeyCode::KeyL),
+    (Action::ChatReply, KeyCode::KeyR),
+    (Action::ChatUnity, KeyCode::KeyU),
+    (Action::ChatLinkshell2, KeyCode::KeyX),
+    (Action::ChatAssist, KeyCode::KeyQ),
+];
+
 fn compact_alternates(bindings: &mut Bindings) {
+    for (action, key) in COMPACT_CHORDS {
+        bindings.insert(action, KeyBind::with(key, Modifiers::CTRL));
+        bindings.set_alternate(action, KeyBind::with(key, Modifiers::ALT));
+    }
     for (action, key) in [
         (Action::CameraPitchUp, KeyCode::KeyI),
         (Action::CameraPitchDown, KeyCode::KeyK),
@@ -525,6 +548,62 @@ mod tests {
             let bindings = preset.bindings();
             assert_eq!(bindings.key_label(Action::FishingReelLeft), Some("Left"));
             assert_eq!(bindings.key_label(Action::FishingReelRight), Some("Right"));
+        }
+    }
+
+    fn chord_keys(mod_key: KeyCode, letter: KeyCode) -> bevy::input::ButtonInput<KeyCode> {
+        let mut keys = bevy::input::ButtonInput::default();
+        keys.press(mod_key);
+        keys.press(letter);
+        keys
+    }
+
+    #[test]
+    fn compact_chords_fire_on_ctrl_or_alt_and_not_on_the_bare_letter() {
+        for preset in [Preset::Compact1, Preset::Compact2] {
+            let bindings = preset.bindings();
+            for (action, letter) in COMPACT_CHORDS {
+                for modifier in [KeyCode::ControlLeft, KeyCode::AltRight] {
+                    let keys = chord_keys(modifier, letter);
+                    assert!(
+                        bindings.just_pressed(action, &keys),
+                        "{preset:?} {action:?} {modifier:?}"
+                    );
+                }
+                let mut bare = bevy::input::ButtonInput::default();
+                bare.press(letter);
+                assert!(
+                    !bindings.just_pressed(action, &bare),
+                    "{preset:?} {action:?}"
+                );
+                let shifted = chord_keys(KeyCode::ShiftLeft, letter);
+                assert!(
+                    !bindings.just_pressed(action, &shifted),
+                    "{preset:?} {action:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_chord_does_not_trigger_the_bare_letter_actions() {
+        let bindings = Preset::Compact2.bindings();
+        let keys = chord_keys(KeyCode::ControlLeft, KeyCode::KeyW);
+        assert!(!bindings.pressed(Action::MoveForward, &keys));
+        let keys = chord_keys(KeyCode::AltLeft, KeyCode::KeyQ);
+        assert!(!bindings.pressed(Action::RotateLeft, &keys));
+        assert!(!bindings.pressed(
+            Action::NavUp,
+            &chord_keys(KeyCode::ControlLeft, KeyCode::KeyI)
+        ));
+    }
+
+    #[test]
+    fn full_layout_binds_no_chords() {
+        let bindings = Preset::Standard.bindings();
+        for (action, letter) in COMPACT_CHORDS {
+            assert_eq!(bindings.get(action), None, "{action:?}");
+            assert!(!bindings.just_pressed(action, &chord_keys(KeyCode::ControlLeft, letter)));
         }
     }
 }
