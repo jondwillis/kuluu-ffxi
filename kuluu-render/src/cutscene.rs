@@ -668,6 +668,8 @@ impl PluginGroup for CutscenePlugins {
             .add(CutsceneEventPlugin)
             .add(ScreenFadePresentationPlugin)
             .add(CutsceneHudSuppressionPlugin)
+            .add(CutsceneNameplatePlugin)
+            .add(crate::shot_dissolve::ShotDissolvePlugin)
     }
 }
 
@@ -730,6 +732,38 @@ impl Plugin for CutsceneHudSuppressionPlugin {
     }
 }
 
+/// Whether a running event withholds the overhead names of everything but
+/// players. The nameplate pass reads it; without the resource every name shows.
+#[derive(Resource, Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub struct EventNameplates {
+    pub hide_non_players: bool,
+}
+
+/// Hides NPC, mob and pet names while an event holds the camera.
+///
+/// Observed on the reference with CoP 8-4 csid 758 in Southern San d'Oria: no
+/// shot of the camera-locked scene draws the friar's name, while the player's
+/// name and its event icon stay. NPC names were still drawn one second into
+/// the same event, before its camera lock, and through the Home Point menu
+/// event, which takes no camera. Other players' names under a camera lock and
+/// bystander NPCs inside a locked shot were not observed.
+pub struct CutsceneNameplatePlugin;
+
+impl Plugin for CutsceneNameplatePlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<EventNameplates>().add_systems(
+            Update,
+            apply_cutscene_nameplates.in_set(CutsceneSet::Presentation),
+        );
+    }
+}
+
+fn apply_cutscene_nameplates(mode: Res<CutsceneMode>, mut names: ResMut<EventNameplates>) {
+    names.set_if_neq(EventNameplates {
+        hide_non_players: mode.active && mode.camera_locked,
+    });
+}
+
 /// The session boundary's release. The fade latches by design, so a black screen
 /// with no driver left must stay unreachable after logout or a dropped session.
 pub fn release_cutscene_control(
@@ -737,12 +771,20 @@ pub fn release_cutscene_control(
     mut fade: ResMut<ScreenFade>,
     mut names: ResMut<EventNameOverrides>,
     hud_hidden: Option<ResMut<HudHidden>>,
+    plates: Option<ResMut<EventNameplates>>,
+    dissolve: Option<ResMut<crate::shot_dissolve::ShotDissolve>>,
 ) {
     *mode = CutsceneMode::default();
     fade.clear();
     names.clear();
     if let Some(mut hidden) = hud_hidden {
         hidden.cutscene = false;
+    }
+    if let Some(mut plates) = plates {
+        plates.set_if_neq(EventNameplates::default());
+    }
+    if let Some(mut dissolve) = dissolve {
+        dissolve.clear();
     }
 }
 
@@ -1576,6 +1618,84 @@ mod tests {
             .query_filtered::<(), With<ScreenFadeOverlay>>();
         assert_eq!(overlays.iter(app.world()).count(), 0);
         assert!(app.world().get_resource::<HudHidden>().is_none());
+    }
+
+    fn nameplates_hidden(app: &App) -> bool {
+        app.world().resource::<EventNameplates>().hide_non_players
+    }
+
+    #[test]
+    fn a_camera_locked_event_withholds_non_player_names_until_every_exit() {
+        let mut app = plugin_app(true, true);
+        app.add_plugins(CutsceneNameplatePlugin);
+        for exit in [
+            ViewerEvent::CutsceneEnded,
+            ViewerEvent::ZoneChanged {
+                from: Some(230),
+                to: 231,
+            },
+            ViewerEvent::Disconnected {
+                reason: "test".into(),
+            },
+        ] {
+            push(&mut app, ViewerEvent::CutsceneStarted { event_id: 758 });
+            step(&mut app, 1.0);
+            assert!(
+                !nameplates_hidden(&app),
+                "names stay until the event takes the camera"
+            );
+            lock(&mut app, true);
+            step(&mut app, 1.0);
+            assert!(nameplates_hidden(&app));
+            push(&mut app, exit.clone());
+            step(&mut app, 1.0);
+            assert!(!nameplates_hidden(&app), "{exit:?} restores the names");
+        }
+    }
+
+    #[test]
+    fn the_session_release_restores_names_and_drops_the_dissolve() {
+        let mut app = App::new();
+        app.init_resource::<Time>()
+            .init_resource::<EventLog>()
+            .init_resource::<crate::entity_table::EntityTable>()
+            .add_plugins(CutscenePlugins);
+        settle_programs(&mut app);
+        push(&mut app, ViewerEvent::CutsceneStarted { event_id: 758 });
+        lock(&mut app, true);
+        step(&mut app, 1.0);
+        assert!(nameplates_hidden(&app));
+        app.world_mut()
+            .resource_mut::<crate::shot_dissolve::ShotDissolve>()
+            .start(30);
+        app.world_mut()
+            .run_system_cached(release_cutscene_control)
+            .unwrap();
+        assert!(!nameplates_hidden(&app));
+        assert!(!app
+            .world()
+            .resource::<crate::shot_dissolve::ShotDissolve>()
+            .is_running());
+    }
+
+    #[test]
+    fn events_complete_without_the_fade_with_names_and_dissolve_present() {
+        let mut app = plugin_app(false, true);
+        app.add_plugins((
+            CutsceneNameplatePlugin,
+            crate::shot_dissolve::ShotDissolvePlugin,
+        ));
+        push(&mut app, ViewerEvent::CutsceneStarted { event_id: 758 });
+        lock(&mut app, true);
+        push(&mut app, fade_cue(SCHEDULER_TAG_FADE_OUT));
+        step(&mut app, FADE_FRAMES as f32);
+        assert!(nameplates_hidden(&app));
+        push(&mut app, ViewerEvent::CutsceneEnded);
+        step(&mut app, FADE_FRAMES as f32);
+        let mode = app.world().resource::<CutsceneMode>();
+        assert!(!mode.active && !mode.camera_locked);
+        assert!(app.world().resource::<ScreenFade>().is_clear());
+        assert!(!nameplates_hidden(&app));
     }
 
     #[test]

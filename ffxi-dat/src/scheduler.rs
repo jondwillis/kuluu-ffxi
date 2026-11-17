@@ -52,6 +52,10 @@ const KNOCKBACK_OPCODE: u8 = 0x5E;
 const KNOCKBACK_ALT_OPCODE: u8 = 0xBF;
 const STOP_ROUTINE_OPCODE: u8 = 0x5F;
 const DISPLAY_DEAD_OPCODE: u8 = 0x78;
+// FFXiMain.dll 30261102_0 (sha256 d809ebe3...) jump-table entry `0x10 - 2` at VA 0x1005DC54 points to
+// VA 0x10058C72. That handler reads only the signed duration word `[record+6]`, scaled by the
+// routine's speed ratio, so the stage is complete at two dwords.
+pub const SHOT_DISSOLVE_OPCODE: u8 = 0x10;
 // FFXiMain.dll retail-2026-09 dispatches stages as `case = byte - 2` (`lea edx,[eax-2]` at RVA
 // 0x57FC9, jump table RVA 0x5DC1C); this byte's handler allocates its task at `0x80` bytes (RVA
 // 0x5B15B) and builds it at RVA 0x5F450. The operand comes from the shared stage reader at RVA
@@ -624,6 +628,14 @@ pub enum StageKind {
     /// handleSpellEffect).
     SpellEffect,
 
+    /// [`SHOT_DISSOLVE_OPCODE`] - dissolve from the frame on screen to the next one over
+    /// `duration_frames`. Retail's handler (FFXiMain.dll 30261102_0 VA 0x10058C72) replaces any
+    /// running dissolve. It captures the frame into a half-size render target, then
+    /// draws that capture over the new frame, its alpha falling linearly from 1 to 0
+    /// (VA 0x1005FFD0, VA 0x100131CE). The event camera routines of ROM/123/107.DAT open
+    /// every shot with one.
+    ShotDissolve,
+
     /// 0x01 - StartRoutineMarker: argument-less; retail's handler is a no-op
     /// (research/xim EffectRoutineInstance.kt handleEffect: StartRoutineMarker ->
     /// EffectResult.noop()), so the stage only marks the routine's start on the timeline.
@@ -717,6 +729,7 @@ pub const fn argless_stage_opcode(raw_type: u8) -> bool {
             | TOGGLE_BROADCAST_ON_OPCODE
             | TOGGLE_BROADCAST_OFF_OPCODE
             | ANIMATION_LOCK_MAGIC_OPCODE
+            | SHOT_DISSOLVE_OPCODE
     )
 }
 
@@ -785,6 +798,7 @@ impl StageKind {
             // research/xim EffectRoutineParser.kt parseSection2 - StartRoutineMarker:
             // argument-less; retail's handler is a no-op.
             START_ROUTINE_MARKER_OPCODE => Self::StartRoutineMarker,
+            SHOT_DISSOLVE_OPCODE => Self::ShotDissolve,
             // research/xim EffectRoutineParser.kt parseSection2 - FlinchRoutine (SE `GetDamageDirId`
             // picks the dfi/dbi/dfm/dbm front/back clip by hit direction).
             FLINCH_CASTER_OPCODE => Self::FlinchOnCaster,
@@ -2308,6 +2322,37 @@ mod tests {
         );
     }
 
+    /// The event camera DAT opens a shot with a dissolve: `lc05` over 30 frames and `lc06`
+    /// over 15, both at the routine's first frame (ROM/123/107.DAT in game 30261102_0 and in
+    /// the 2023 HorizonXI install).
+    #[test]
+    fn real_dat_event_camera_routines_open_with_a_shot_dissolve() {
+        const EVENT_CAMERA_FILE: u32 = 30734;
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        let Ok(loc) = root.resolve(EVENT_CAMERA_FILE) else {
+            return;
+        };
+        let Ok(bytes) = std::fs::read(loc.path_under(&root)) else {
+            return;
+        };
+        let dissolve = |name: &[u8; 4]| {
+            crate::walk(&bytes)
+                .flatten()
+                .filter(|c| c.kind == crate::kind::ChunkKind::Scheduler as u8 && &c.name == name)
+                .find_map(|c| Scheduler::parse(c.name, c.data).ok())
+                .and_then(|s| {
+                    s.stages
+                        .into_iter()
+                        .find(|t| t.stage.kind == StageKind::ShotDissolve)
+                })
+                .map(|t| (t.frame, t.stage.duration_frames))
+        };
+        assert_eq!(dissolve(b"lc05"), Some((0, 30)));
+        assert_eq!(dissolve(b"lc06"), Some((0, 15)));
+    }
+
     #[test]
     fn mob_routine_opcodes_map_to_their_kinds() {
         for (opcode, words, kind) in [
@@ -2332,6 +2377,7 @@ mod tests {
                 StageKind::StartRoutineMarker,
             ),
             (PARTICLE_DAMPEN_OPCODE, 4, StageKind::ParticleDampen),
+            (SHOT_DISSOLVE_OPCODE, 2, StageKind::ShotDissolve),
             (FLINCH_CASTER_OPCODE, 3, StageKind::FlinchOnCaster),
             (FLINCH_TARGET_OPCODE, 3, StageKind::FlinchOnTarget),
             (

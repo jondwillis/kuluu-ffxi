@@ -1814,6 +1814,32 @@ fn actor_routines_via_mut<'a>(
         .map(|actor| actor.routines())
 }
 
+/// Scales each shot-dissolve stage of a cue-started routine by the cue's 0x45 duration
+/// operand, as the camera routes are. Retail scales the dissolve's `[record+6]` frames by
+/// the routine's speed ratio (FFXiMain.dll 30261102_0 VA 0x10058CAB), and the stage
+/// event carries only the raw frames.
+#[cfg(not(target_arch = "wasm32"))]
+fn scale_shot_dissolves(
+    schedulers: &[Scheduler],
+    routine: [u8; 4],
+    duration_override: u16,
+    stages: &mut [TimedStage],
+) {
+    let Some(named) = schedulers.iter().find(|s| s.name == routine) else {
+        return;
+    };
+    let ratio = crate::cutscene::scheduler_speed_ratio(duration_override, named.end_frame());
+    if ratio == 1.0 {
+        return;
+    }
+    for timed in stages
+        .iter_mut()
+        .filter(|t| t.stage.kind == StageKind::ShotDissolve)
+    {
+        timed.stage.duration_frames = (timed.stage.duration_frames as f32 * ratio).round() as u16;
+    }
+}
+
 // A CameraRoute stage drives the operator camera instead of the skeleton (research/XIClient
 // Game/Scheduler/Tags/0x04.cpp HandleTag0x04): one task per such stage, each scaled by the 0x45
 // duration operand against the routine's authored end frame - the same ratio kuluu-session
@@ -2167,6 +2193,7 @@ pub fn poll_action_dat_tasks(
                         .stages
                         .retain(|t| t.stage.kind != StageKind::CameraRoute);
                 }
+                scale_shot_dissolves(&parsed.schedulers, routine, duration, &mut active.stages);
                 active.cutscene_motion_actor = cutscene_actor;
                 if !active.stages.is_empty() {
                     if tracing {

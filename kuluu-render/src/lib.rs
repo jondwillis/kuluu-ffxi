@@ -106,6 +106,7 @@ pub mod rotation_drives;
 pub mod rumble;
 pub mod scene;
 pub mod scheduler_runtime;
+pub mod shot_dissolve;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod skeleton_authority;
 #[cfg(not(target_arch = "wasm32"))]

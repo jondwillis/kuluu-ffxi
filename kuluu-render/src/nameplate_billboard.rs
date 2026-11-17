@@ -331,6 +331,9 @@ pub struct RasterInputs<'w> {
     /// record's name while set.
     pub name_overrides: Res<'w, crate::cutscene::EventNameOverrides>,
     pub overhead_names: Option<Res<'w, OverheadNames>>,
+    /// A camera-locked event withholds every name but players'
+    /// ([`crate::cutscene::CutsceneNameplatePlugin`]).
+    pub event_nameplates: Option<Res<'w, crate::cutscene::EventNameplates>>,
 }
 
 /// The `/names` switch: whether any overhead name is drawn. The reference
@@ -382,7 +385,8 @@ pub fn self_plate_hidden(is_self: bool, mode: CameraMode) -> bool {
 /// players on those bytes, and a stray byte must not delete our own plate
 /// (same exemption as the model); InvisFlag is not exempt — the server sets
 /// it for self too (m_isGMHidden), and retail hides the local player's name
-/// with it.
+/// with it. While [`crate::cutscene::EventNameplates`] asks for it, every
+/// plate but a player's is hidden the same way.
 ///
 /// View-depth gate: behind the camera forward plane (or inside
 /// MIN_VIEW_DEPTH_YALMS) the plate is hidden and its transform/pulse are
@@ -526,6 +530,10 @@ pub fn update_nameplate_billboards_system(
         .overhead_names
         .as_deref()
         .is_none_or(|names| names.shown);
+    let event_hides_non_players = raster
+        .event_nameplates
+        .as_deref()
+        .is_some_and(|plates| plates.hide_non_players);
     // The Mog House Layout view hides the player and the player's plate.
     let layout_view = state
         .snapshot
@@ -552,6 +560,7 @@ pub fn update_nameplate_billboards_system(
                     && (r.is_invisible()
                         || r.entity.overhead_name_hidden()
                         || crate::nameplate::model_suppresses_name(r.entity.look.as_ref())))
+                || (event_hides_non_players && r.entity.kind != kuluu_snapshot::EntityKind::Pc)
         }) {
             hidden_status += 1;
             *vis = Visibility::Hidden;
@@ -2248,6 +2257,33 @@ mod tests {
                     .iter(app.world())
                     .count(),
                 1
+            );
+        }
+    }
+
+    #[test]
+    fn a_camera_locked_event_hides_npc_and_mob_plates_but_not_player_plates() {
+        let (mut app, plate) = throttle_test_app(Vec3::new(0.0, 0.0, -10.0), Some(100));
+        let mut record = keyed_entity(0, Some(100));
+        for (kind, hide, expected) in [
+            (EntityKind::Mob, true, Visibility::Hidden),
+            (EntityKind::Npc, true, Visibility::Hidden),
+            (EntityKind::Pc, true, Visibility::Visible),
+            (EntityKind::Npc, false, Visibility::Visible),
+        ] {
+            record.kind = kind;
+            app.world_mut()
+                .resource_mut::<crate::entity_table::EntityTable>()
+                .upsert(&record);
+            app.insert_resource(crate::cutscene::EventNameplates {
+                hide_non_players: hide,
+            });
+            advance_one_frame(&mut app);
+            advance_one_frame(&mut app);
+            assert_eq!(
+                app.world().get::<Visibility>(plate),
+                Some(&expected),
+                "{kind:?} with names withheld: {hide}"
             );
         }
     }

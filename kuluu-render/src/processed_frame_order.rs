@@ -26,6 +26,9 @@ pub enum ProcessedFramePass {
     Distortion,
     /// Draws the nameplates over the finished scene.
     Nameplates,
+    /// Holds the frame, nameplates included, for an event camera's shot
+    /// dissolve, and draws the held frame over a later one.
+    ShotDissolve,
 }
 
 fn chain() -> ScheduleConfigs<InternedSystemSet> {
@@ -33,6 +36,7 @@ fn chain() -> ScheduleConfigs<InternedSystemSet> {
         ProcessedFramePass::LensFlare,
         ProcessedFramePass::Distortion,
         ProcessedFramePass::Nameplates,
+        ProcessedFramePass::ShotDissolve,
     )
         .chain()
 }
@@ -73,6 +77,7 @@ mod tests {
         schedule.set_executor(MultiThreadedExecutor::new());
         schedule.configure_sets(chain());
         schedule.add_systems((
+            record(ProcessedFramePass::ShotDissolve).in_set(ProcessedFramePass::ShotDissolve),
             record(ProcessedFramePass::Nameplates).in_set(ProcessedFramePass::Nameplates),
             record(ProcessedFramePass::Distortion).in_set(ProcessedFramePass::Distortion),
             record(ProcessedFramePass::LensFlare).in_set(ProcessedFramePass::LensFlare),
@@ -86,6 +91,7 @@ mod tests {
                     ProcessedFramePass::LensFlare,
                     ProcessedFramePass::Distortion,
                     ProcessedFramePass::Nameplates,
+                    ProcessedFramePass::ShotDissolve,
                 ]
             );
         }

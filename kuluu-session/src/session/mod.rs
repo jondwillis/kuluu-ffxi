@@ -5515,6 +5515,13 @@ async fn keepalive_loop(
                             &target_cache,
                         )
                         .await;
+                    } else {
+                        // A load that outlived its zone never begins; the event mode
+                        // it opened ends with it.
+                        cutscene.end(
+                            crate::event_dialog::EventSessionExit::Cancelled,
+                            &event_tx,
+                        );
                     }
                 }
 
@@ -6140,6 +6147,17 @@ async fn keepalive_loop(
                                         let actors = dialog_session
                                             .event_actor_indices(trigger.event_zone, trigger.event_id);
                                         if let (false, Some(own)) = (actors.is_empty(), self_act_index) {
+                                            // The reference enters event mode on the
+                                            // trigger: it hid the compass and clock within
+                                            // a second of `!cs 758`, while this load ran
+                                            // for six.
+                                            cutscene.start(
+                                                crate::event_dialog::agent_event_id(
+                                                    unique_no,
+                                                    trigger.event_id,
+                                                ),
+                                                &event_tx,
+                                            );
                                             event_actor_load = Some(EventActorLoad {
                                                 trigger,
                                                 requests: std::iter::once(own).chain(actors).collect(),

@@ -1,0 +1,575 @@
+//! The shot dissolve of event camera routines.
+//!
+//! A scheduler stage [`ffxi_dat::scheduler::StageKind::ShotDissolve`] holds the frame on
+//! screen and draws it over the frames that follow, its alpha falling linearly from 1 to 0
+//! over the stage's duration. Every camera routine of the event camera DAT opens its shot
+//! with one, so the reference dissolves from one shot to the next instead of cutting.
+//!
+//! Reference rule, from FFXiMain.dll 30261102_0: the stage handler (VA 0x10058C72) replaces
+//! a running dissolve and starts with progress 1. Each frame the task subtracts the frame
+//! step from its remaining life and ends at zero, else sets progress to remaining over total
+//! (VA 0x1005FFD0). The draw (VA 0x100131CE) gives the held frame a vertex alpha of
+//! `progress * 255`. The paired csid 758 trial showed both shots and two copies of the
+//! player's name in one frame, with one chat log over them. So the held frame includes the
+//! names and excludes the interface.
+//!
+//! Kuluu holds the previous frame while an event runs: the pass copies each finished frame
+//! until a dissolve starts. The copy is frozen while the dissolve draws, so the held frame is
+//! the last frame of the outgoing shot whichever frame the camera cut lands on. Retail holds
+//! a half-size copy; Kuluu holds a full-size one.
+//!
+//! Lifecycle: a dissolve starts only while [`CutsceneMode::active`], and the tick clears it
+//! when the event ends, aborts, zones or disconnects (each of those ends the mode). The
+//! render pass stops copying when no event runs.
+
+use bevy::prelude::*;
+
+use crate::cutscene::{CutsceneMode, CutsceneSet};
+use crate::scheduler_runtime::{SchedulerStageEvent, ROUTINE_FPS};
+use ffxi_dat::scheduler::StageKind;
+
+/// The running dissolve, in seconds of the routine clock.
+#[derive(Resource, Debug, Default, Clone, Copy, PartialEq)]
+pub struct ShotDissolve {
+    run: Option<DissolveRun>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct DissolveRun {
+    remaining_secs: f32,
+    total_secs: f32,
+}
+
+impl ShotDissolve {
+    /// Starts a dissolve of `duration_frames` routine frames, replacing a running one.
+    /// A zero-frame dissolve draws nothing.
+    pub fn start(&mut self, duration_frames: u16) {
+        if duration_frames == 0 {
+            self.run = None;
+            return;
+        }
+        let total_secs = duration_frames as f32 / ROUTINE_FPS;
+        self.run = Some(DissolveRun {
+            remaining_secs: total_secs,
+            total_secs,
+        });
+    }
+
+    pub fn tick(&mut self, dt: f32) {
+        let Some(run) = self.run.as_mut() else {
+            return;
+        };
+        run.remaining_secs -= dt;
+        if run.remaining_secs <= 0.0 {
+            self.run = None;
+        }
+    }
+
+    pub fn clear(&mut self) {
+        self.run = None;
+    }
+
+    pub fn is_running(&self) -> bool {
+        self.run.is_some()
+    }
+
+    /// The held frame's alpha over the current frame: 1 when the dissolve starts, 0 when
+    /// none runs.
+    pub fn alpha(&self) -> f32 {
+        self.run.map_or(0.0, |run| {
+            (run.remaining_secs / run.total_secs).clamp(0.0, 1.0)
+        })
+    }
+}
+
+/// Ticks before it starts, so a dissolve draws its first frame at alpha 1.
+fn tick_shot_dissolve(
+    time: Res<Time>,
+    mode: Option<Res<CutsceneMode>>,
+    mut dissolve: ResMut<ShotDissolve>,
+) {
+    if !mode.is_some_and(|mode| mode.active) {
+        if dissolve.is_running() {
+            dissolve.clear();
+        }
+        return;
+    }
+    if dissolve.is_running() {
+        dissolve.tick(time.delta_secs());
+    }
+}
+
+fn start_shot_dissolves(
+    mut stages: MessageReader<SchedulerStageEvent>,
+    mode: Option<Res<CutsceneMode>>,
+    mut dissolve: ResMut<ShotDissolve>,
+) {
+    let active = mode.is_some_and(|mode| mode.active);
+    for event in stages.read() {
+        if event.stage.stage.kind != StageKind::ShotDissolve {
+            continue;
+        }
+        if !active {
+            // Only an event holds frames, so there is nothing to dissolve from.
+            debug!(
+                routine = %String::from_utf8_lossy(&event.scheduler),
+                "shot dissolve outside an event; ignored"
+            );
+            continue;
+        }
+        dissolve.start(event.stage.stage.duration_frames);
+    }
+}
+
+/// Starts dissolves from scheduler stages and draws them over the processed frame, below
+/// the interface. Event completion does not depend on it.
+pub struct ShotDissolvePlugin;
+
+impl Plugin for ShotDissolvePlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<ShotDissolve>()
+            .add_message::<SchedulerStageEvent>()
+            .add_systems(
+                Update,
+                (tick_shot_dissolve, start_shot_dissolves)
+                    .chain()
+                    .in_set(CutsceneSet::Presentation),
+            );
+        #[cfg(not(target_arch = "wasm32"))]
+        render::build(app);
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+mod render {
+    use bevy::asset::{embedded_asset, AssetServer};
+    use bevy::core_pipeline::Core3d;
+    use bevy::prelude::*;
+    use bevy::render::render_resource::{
+        binding_types::{texture_2d, uniform_buffer},
+        BindGroupEntries, BindGroupLayoutDescriptor, BindGroupLayoutEntries, BlendComponent,
+        BlendFactor, BlendOperation, BlendState, CachedRenderPipelineId, ColorTargetState,
+        ColorWrites, Extent3d, FragmentState, LoadOp, MultisampleState, Operations, PipelineCache,
+        PrimitiveState, RenderPassColorAttachment, RenderPassDescriptor, RenderPipelineDescriptor,
+        ShaderStages, ShaderType, StoreOp, Texture, TextureDescriptor, TextureDimension,
+        TextureFormat, TextureSampleType, TextureUsages, TextureView, TextureViewDescriptor,
+        UniformBuffer, VertexState,
+    };
+    use bevy::render::renderer::{RenderContext, RenderDevice, RenderQueue, ViewQuery};
+    use bevy::render::view::{ExtractedView, ViewTarget};
+    use bevy::render::{Extract, RenderApp, RenderStartup};
+
+    use super::ShotDissolve;
+    use crate::camera::OperatorCamera;
+    use crate::cutscene::CutsceneMode;
+    use crate::processed_frame_order::{configure_processed_frame_order, ProcessedFramePass};
+
+    /// Headless apps have no render app, and no asset registry for the shader either.
+    pub(super) fn build(app: &mut App) {
+        if app.get_sub_app(RenderApp).is_none() {
+            return;
+        }
+        embedded_asset!(app, "shot_dissolve.wesl");
+        let render_app = app.sub_app_mut(RenderApp);
+        render_app
+            .init_resource::<DissolvePassData>()
+            .add_systems(ExtractSchedule, extract_shot_dissolve)
+            .add_systems(RenderStartup, init_shot_dissolve_gpu)
+            .add_systems(
+                Core3d,
+                draw_shot_dissolve.in_set(ProcessedFramePass::ShotDissolve),
+            );
+        configure_processed_frame_order(render_app);
+    }
+
+    #[derive(Clone, Copy, Default, ShaderType)]
+    struct DissolveUniform {
+        alpha: Vec4,
+    }
+
+    /// Render-world copy of this frame's dissolve state.
+    #[derive(Resource, Default)]
+    struct DissolvePassData {
+        operator_cam: Option<Entity>,
+        /// An event runs, so finished frames are held for a dissolve.
+        hold_frames: bool,
+        alpha: f32,
+    }
+
+    fn extract_shot_dissolve(
+        mut data: ResMut<DissolvePassData>,
+        dissolve: Extract<Option<Res<ShotDissolve>>>,
+        mode: Extract<Option<Res<CutsceneMode>>>,
+        operator_cameras: Extract<Query<Entity, With<OperatorCamera>>>,
+    ) {
+        data.operator_cam = operator_cameras.iter().next();
+        data.hold_frames = mode.as_ref().is_some_and(|mode| mode.active);
+        data.alpha = dissolve.as_ref().map_or(0.0, |dissolve| dissolve.alpha());
+    }
+
+    #[derive(Resource)]
+    struct DissolvePassGpu {
+        shader: Handle<Shader>,
+        bgl: BindGroupLayoutDescriptor,
+        uniform: UniformBuffer<DissolveUniform>,
+        held: Option<(Texture, TextureView)>,
+        held_key: Option<(u32, u32, TextureFormat)>,
+        /// The held texture contains a finished frame of the current view size.
+        held_valid: bool,
+        /// The copy and blend pipelines for the view format they were queued for.
+        pipelines: Option<(
+            TextureFormat,
+            (CachedRenderPipelineId, CachedRenderPipelineId),
+        )>,
+    }
+
+    impl DissolvePassGpu {
+        /// Keeps the held texture at the view's size and format. A rebuilt texture holds
+        /// no frame yet.
+        fn ensure_held(&mut self, device: &RenderDevice, size: Extent3d, format: TextureFormat) {
+            let key = (size.width, size.height, format);
+            if self.held_key == Some(key) && self.held.is_some() {
+                return;
+            }
+            if let Some((old, _)) = self.held.take() {
+                old.destroy();
+            }
+            let texture = device.create_texture(&TextureDescriptor {
+                label: Some("shot_dissolve_held"),
+                size: Extent3d {
+                    width: size.width.max(1),
+                    height: size.height.max(1),
+                    depth_or_array_layers: 1,
+                },
+                mip_level_count: 1,
+                sample_count: 1,
+                dimension: TextureDimension::D2,
+                format,
+                usage: TextureUsages::RENDER_ATTACHMENT | TextureUsages::TEXTURE_BINDING,
+                view_formats: &[],
+            });
+            let view = texture.create_view(&TextureViewDescriptor {
+                label: Some("shot_dissolve_held_view"),
+                ..Default::default()
+            });
+            self.held = Some((texture, view));
+            self.held_key = Some(key);
+            self.held_valid = false;
+        }
+
+        fn release_held(&mut self) {
+            if let Some((old, _)) = self.held.take() {
+                old.destroy();
+            }
+            self.held_key = None;
+            self.held_valid = false;
+        }
+    }
+
+    fn init_shot_dissolve_gpu(mut commands: Commands, asset_server: Res<AssetServer>) {
+        commands.insert_resource(DissolvePassGpu {
+            shader: asset_server.load("embedded://kuluu_render/shot_dissolve.wesl"),
+            bgl: BindGroupLayoutDescriptor::new(
+                "shot_dissolve_bgl",
+                &BindGroupLayoutEntries::sequential(
+                    ShaderStages::FRAGMENT,
+                    (
+                        texture_2d(TextureSampleType::Float { filterable: false }),
+                        uniform_buffer::<DissolveUniform>(false),
+                    ),
+                ),
+            ),
+            uniform: UniformBuffer::default(),
+            held: None,
+            held_key: None,
+            held_valid: false,
+            pipelines: None,
+        });
+    }
+
+    fn pipeline_descriptor(
+        gpu: &DissolvePassGpu,
+        format: TextureFormat,
+        blend: bool,
+    ) -> RenderPipelineDescriptor {
+        let (label, entry_point, blend) = if blend {
+            (
+                "shot_dissolve_blend",
+                "fs_blend",
+                Some(BlendState {
+                    color: BlendComponent {
+                        operation: BlendOperation::Add,
+                        src_factor: BlendFactor::SrcAlpha,
+                        dst_factor: BlendFactor::OneMinusSrcAlpha,
+                    },
+                    alpha: BlendComponent {
+                        operation: BlendOperation::Add,
+                        src_factor: BlendFactor::Zero,
+                        dst_factor: BlendFactor::One,
+                    },
+                }),
+            )
+        } else {
+            ("shot_dissolve_copy", "fs_copy", None)
+        };
+        RenderPipelineDescriptor {
+            label: Some(label.into()),
+            layout: vec![gpu.bgl.clone()],
+            vertex: VertexState {
+                shader: gpu.shader.clone(),
+                entry_point: Some("vs".into()),
+                ..Default::default()
+            },
+            fragment: Some(FragmentState {
+                constants: Default::default(),
+                shader: gpu.shader.clone(),
+                entry_point: Some(entry_point.into()),
+                shader_defs: Vec::new(),
+                targets: vec![Some(ColorTargetState {
+                    format,
+                    blend,
+                    write_mask: ColorWrites::ALL,
+                })],
+            }),
+            primitive: PrimitiveState::default(),
+            depth_stencil: None,
+            multisample: MultisampleState::default(),
+            immediate_size: 0,
+            zero_initialize_workgroup_memory: true,
+        }
+    }
+
+    /// Core3d sub-schedule (per camera run), gated to the operator camera's primary view.
+    /// While a dissolve runs it draws the held frame over this one and leaves the held
+    /// frame alone; otherwise, during an event, it copies this frame into the held texture.
+    fn draw_shot_dissolve(
+        view: ViewQuery<(&ExtractedView, &ViewTarget)>,
+        data: Res<DissolvePassData>,
+        mut gpu: ResMut<DissolvePassGpu>,
+        device: Res<RenderDevice>,
+        queue: Res<RenderQueue>,
+        pipeline_cache: Res<PipelineCache>,
+        mut ctx: RenderContext,
+    ) {
+        let (ev, target) = view.into_inner();
+        let Some(operator_cam) = data.operator_cam else {
+            return;
+        };
+        if ev.retained_view_entity.main_entity.id() != operator_cam
+            || ev.retained_view_entity.subview_index != 0
+        {
+            return;
+        }
+        let blending = data.alpha > 0.0;
+        if !data.hold_frames && !blending {
+            gpu.release_held();
+            return;
+        }
+
+        let format = target.main_texture_format();
+        gpu.ensure_held(&device, target.main_texture().size(), format);
+        if gpu.pipelines.is_none_or(|(f, _)| f != format) {
+            let copy_id =
+                pipeline_cache.queue_render_pipeline(pipeline_descriptor(&gpu, format, false));
+            let blend_id =
+                pipeline_cache.queue_render_pipeline(pipeline_descriptor(&gpu, format, true));
+            gpu.pipelines = Some((format, (copy_id, blend_id)));
+        }
+        let (_, (copy_id, blend_id)) = gpu.pipelines.expect("set above");
+        let (Some(copy_pipeline), Some(blend_pipeline)) = (
+            pipeline_cache.get_render_pipeline(copy_id),
+            pipeline_cache.get_render_pipeline(blend_id),
+        ) else {
+            return;
+        };
+
+        gpu.uniform.set(DissolveUniform {
+            alpha: Vec4::new(data.alpha, 0.0, 0.0, 0.0),
+        });
+        gpu.uniform.write_buffer(&device, &queue);
+        let Some(uniform_binding) = gpu.uniform.binding() else {
+            return;
+        };
+        let Some((_, held_view)) = gpu.held.clone() else {
+            return;
+        };
+        let bgl = pipeline_cache.get_bind_group_layout(&gpu.bgl);
+
+        if blending {
+            // A dissolve that starts before any frame was held has nothing to show.
+            if !gpu.held_valid {
+                return;
+            }
+            let bind_group = device.create_bind_group(
+                "shot_dissolve_blend",
+                &bgl,
+                &BindGroupEntries::sequential((&held_view, uniform_binding)),
+            );
+            let mut pass = ctx.begin_tracked_render_pass(RenderPassDescriptor {
+                label: Some("shot_dissolve_blend"),
+                color_attachments: &[Some(target.get_unsampled_color_attachment())],
+                depth_stencil_attachment: None,
+                timestamp_writes: None,
+                occlusion_query_set: None,
+                multiview_mask: None,
+            });
+            pass.set_render_pipeline(blend_pipeline);
+            pass.set_bind_group(0, &bind_group, &[]);
+            pass.draw(0..3, 0..1);
+            return;
+        }
+
+        let bind_group = device.create_bind_group(
+            "shot_dissolve_copy",
+            &bgl,
+            &BindGroupEntries::sequential((target.main_texture_view(), uniform_binding)),
+        );
+        {
+            let mut pass = ctx.begin_tracked_render_pass(RenderPassDescriptor {
+                label: Some("shot_dissolve_copy"),
+                color_attachments: &[Some(RenderPassColorAttachment {
+                    view: &held_view,
+                    depth_slice: None,
+                    resolve_target: None,
+                    ops: Operations {
+                        // Every texel is overwritten; the clear value is never seen.
+                        load: LoadOp::Clear(Default::default()),
+                        store: StoreOp::Store,
+                    },
+                })],
+                depth_stencil_attachment: None,
+                timestamp_writes: None,
+                occlusion_query_set: None,
+                multiview_mask: None,
+            });
+            pass.set_render_pipeline(copy_pipeline);
+            pass.set_bind_group(0, &bind_group, &[]);
+            pass.draw(0..3, 0..1);
+        }
+        gpu.held_valid = true;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::cutscene::CutsceneMode;
+    use bevy::ecs::entity::Entity;
+    use ffxi_dat::scheduler::{SchedulerStage, TimedStage};
+    use std::time::Duration;
+
+    fn dissolve_stage(duration_frames: u16) -> SchedulerStageEvent {
+        let stage = SchedulerStage {
+            animation_mode: None,
+            hand: None,
+            stage_words: 2,
+            kind: StageKind::ShotDissolve,
+            raw_type: ffxi_dat::scheduler::SHOT_DISSOLVE_OPCODE,
+            delay_frames: 0,
+            duration_frames,
+            id: [0; 4],
+            max_loops: 0,
+            transition_in: 0,
+            transition_out: 0,
+            random_group: None,
+            local_dir: ffxi_dat::scheduler::NO_LOCAL_DIR,
+            model_transform: None,
+            follow_points: None,
+            screen_color: None,
+            actor_fade: None,
+            idle_transition_time: None,
+            flinch_duration: None,
+            model_visibility: None,
+            actor_rotation: None,
+            turn_toward_step_degrees: None,
+            spell_effect: None,
+            sound_range: None,
+            control_flow: None,
+        };
+        SchedulerStageEvent {
+            identity: Default::default(),
+            actor: Entity::PLACEHOLDER,
+            target: None,
+            stage: TimedStage { frame: 0, stage },
+            scheduler: *b"lc06",
+        }
+    }
+
+    fn app(active: bool) -> App {
+        let mut app = App::new();
+        app.init_resource::<Time>()
+            .insert_resource(CutsceneMode {
+                active,
+                camera_locked: active,
+                ..Default::default()
+            })
+            .add_plugins(ShotDissolvePlugin);
+        app.update();
+        app
+    }
+
+    fn step(app: &mut App, secs: f32) {
+        app.world_mut()
+            .resource_mut::<Time>()
+            .advance_by(Duration::from_secs_f32(secs));
+        app.update();
+    }
+
+    fn alpha(app: &App) -> f32 {
+        app.world().resource::<ShotDissolve>().alpha()
+    }
+
+    #[test]
+    fn the_held_frame_fades_out_linearly_over_the_stage_duration() {
+        let mut dissolve = ShotDissolve::default();
+        dissolve.start(30);
+        assert_eq!(dissolve.alpha(), 1.0);
+        dissolve.tick(0.125);
+        assert!((dissolve.alpha() - 0.75).abs() < 1e-5);
+        dissolve.tick(0.25);
+        assert!((dissolve.alpha() - 0.25).abs() < 1e-5);
+        dissolve.tick(0.125);
+        assert!(!dissolve.is_running());
+        assert_eq!(dissolve.alpha(), 0.0);
+    }
+
+    #[test]
+    fn a_new_dissolve_replaces_the_running_one_and_zero_frames_draw_nothing() {
+        let mut dissolve = ShotDissolve::default();
+        dissolve.start(60);
+        dissolve.tick(0.5);
+        dissolve.start(15);
+        assert_eq!(dissolve.alpha(), 1.0);
+        dissolve.start(0);
+        assert!(!dissolve.is_running());
+    }
+
+    #[test]
+    fn a_stage_in_an_event_starts_the_dissolve_at_full_alpha() {
+        let mut app = app(true);
+        app.world_mut().write_message(dissolve_stage(15));
+        step(&mut app, 0.0);
+        assert_eq!(alpha(&app), 1.0);
+        step(&mut app, 0.125);
+        assert!((alpha(&app) - 0.5).abs() < 1e-3);
+    }
+
+    #[test]
+    fn a_stage_outside_an_event_starts_nothing() {
+        let mut app = app(false);
+        app.world_mut().write_message(dissolve_stage(15));
+        step(&mut app, 0.0);
+        assert!(!app.world().resource::<ShotDissolve>().is_running());
+    }
+
+    #[test]
+    fn the_event_end_clears_a_running_dissolve() {
+        let mut app = app(true);
+        app.world_mut().write_message(dissolve_stage(60));
+        step(&mut app, 0.0);
+        assert!(app.world().resource::<ShotDissolve>().is_running());
+        app.world_mut().resource_mut::<CutsceneMode>().active = false;
+        step(&mut app, 0.0);
+        assert!(!app.world().resource::<ShotDissolve>().is_running());
+    }
+}
