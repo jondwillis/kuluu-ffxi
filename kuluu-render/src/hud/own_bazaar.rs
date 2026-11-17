@@ -220,7 +220,7 @@ impl Plugin for OwnBazaarPresentationPlugin {
             .add_systems(
                 Update,
                 (
-                    (spawn_prices_surface, spawn_comment_surface),
+                    (spawn_prices_surface, spawn_comment_surface, spawn_side_menu),
                     (
                         update_prices_frame,
                         update_side_menu,
@@ -241,7 +241,7 @@ impl Plugin for OwnBazaarPresentationPlugin {
 #[derive(Component)]
 struct PricesSurface;
 
-/// The Bazaar side menu, kept drawn without input under Set Prices.
+/// The Bazaar side menu, kept drawn without input under Set Prices and Edit Comment.
 #[derive(Component)]
 struct PricesSideMenu;
 
@@ -307,14 +307,7 @@ fn spawn_prices_surface(
     mut commands: Commands,
     mode: Option<Res<InputMode>>,
     mut images: Option<ResMut<Assets<Image>>>,
-    surfaces: Query<
-        Entity,
-        Or<(
-            With<PricesSurface>,
-            With<PricesAnswers>,
-            With<PricesSideMenu>,
-        )>,
-    >,
+    surfaces: Query<Entity, Or<(With<PricesSurface>, With<PricesAnswers>)>>,
 ) {
     let active = wants(mode.as_deref(), OwnBazaarPage::Prices);
     if !active {
@@ -434,28 +427,6 @@ fn spawn_prices_surface(
                         stack_count::spawn_cap_below(control, PricesText::Price);
                     });
             });
-        });
-    // The side menu that opened the page stays drawn in the menu column.
-    commands
-        .spawn((
-            PricesSideMenu,
-            HudPlace::at(HudRegion::RightMenus),
-            Node::default(),
-            GlobalZIndex(style::WINDOW_Z),
-        ))
-        .with_children(|column| {
-            let (list, mut node, fill, border) = menu_list::frame();
-            node.display = Display::Flex;
-            // The title stands above the frame, clear of the top row.
-            node.margin = UiRect::top(space::TITLE_PROTRUSION.val());
-            column
-                .spawn((PricesSideList, list, node, fill, border))
-                .with_children(|pane| {
-                    super::chrome::spawn_title_row(pane, |row| {
-                        style::spawn_title(row, (), MENU_TITLE);
-                    });
-                    menu_list::spawn_slots(pane, SIDE_ROWS.len(), |_, _| {});
-                });
         });
     // The answers stand on the chat log, as the shop's do.
     let (list, mut node, fill, border) = menu_list::frame();
@@ -781,6 +752,47 @@ fn update_prices_icons(
     }
 }
 
+/// The side menu that opened the page stays drawn in the menu column under
+/// Set Prices and Edit Comment.
+fn spawn_side_menu(
+    mut commands: Commands,
+    mode: Option<Res<InputMode>>,
+    surfaces: Query<Entity, With<PricesSideMenu>>,
+) {
+    let active = wants(mode.as_deref(), OwnBazaarPage::Prices)
+        || wants(mode.as_deref(), OwnBazaarPage::Comment);
+    if !active {
+        for entity in &surfaces {
+            commands.entity(entity).despawn();
+        }
+        return;
+    }
+    if !surfaces.is_empty() {
+        return;
+    }
+    commands
+        .spawn((
+            PricesSideMenu,
+            HudPlace::at(HudRegion::RightMenus),
+            Node::default(),
+            GlobalZIndex(style::WINDOW_Z),
+        ))
+        .with_children(|column| {
+            let (list, mut node, fill, border) = menu_list::frame();
+            node.display = Display::Flex;
+            // The title stands above the frame, clear of the top row.
+            node.margin = UiRect::top(space::TITLE_PROTRUSION.val());
+            column
+                .spawn((PricesSideList, list, node, fill, border))
+                .with_children(|pane| {
+                    super::chrome::spawn_title_row(pane, |row| {
+                        style::spawn_title(row, (), MENU_TITLE);
+                    });
+                    menu_list::spawn_slots(pane, SIDE_ROWS.len(), |_, _| {});
+                });
+        });
+}
+
 fn spawn_comment_surface(
     mut commands: Commands,
     mode: Option<Res<InputMode>>,
@@ -1098,5 +1110,18 @@ mod tests {
                 (2, String::new())
             ]
         );
+        let side = world
+            .query_filtered::<Entity, With<PricesSideList>>()
+            .single(world)
+            .unwrap();
+        let shown = menu_list::probe::shown(world, side);
+        assert_eq!(
+            shown
+                .iter()
+                .map(|row| row.label.as_str())
+                .collect::<Vec<_>>(),
+            ["Set Prices", "Edit Comment"]
+        );
+        assert!(shown.iter().all(|row| !row.pointer));
     }
 }

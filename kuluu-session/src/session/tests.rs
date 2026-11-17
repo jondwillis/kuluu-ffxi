@@ -8197,3 +8197,23 @@ async fn unreachable_search_port_yields_unavailable() {
         AgentEvent::AuctionHistoryUnavailable
     ));
 }
+
+#[test]
+fn bazaar_shopping_enter_logs_the_browse_line_in_mode_121() {
+    let mut body = vec![0u8; 28];
+    body[12..22].copy_from_slice(b"Surveynat\0");
+    let line = decode_bazaar_shopping_line(&body).expect("enter prints a line");
+    assert_eq!(
+        line.text,
+        "Surveynat begins to browse the merchandise in your bazaar."
+    );
+    assert_eq!(
+        line.channel,
+        ChatChannel::GameMessage { log_mode: Some(121) }
+    );
+    body[4] = 1;
+    assert!(decode_bazaar_shopping_line(&body).is_none());
+    body[4] = 2;
+    assert!(decode_bazaar_shopping_line(&body).is_none());
+    assert!(decode_bazaar_shopping_line(&[0u8; 8]).is_none());
+}

@@ -2462,6 +2462,11 @@ fn handle_sub_packet(
                 );
             }
         }
+        s2c::BAZAAR_SHOPPING => {
+            if let Some(line) = decode_bazaar_shopping_line(sub.data) {
+                let _ = event_tx.send(AgentEvent::ChatLine { line });
+            }
+        }
         s2c::EQUIP_INSPECT => match decode::EquipInspect::decode(sub.data) {
             Ok(decode::EquipInspect::Equipment(eq)) => {
                 let _ = event_tx.send(AgentEvent::CheckEquipReceived {
@@ -7726,6 +7731,37 @@ fn decode_std_message_examine(
         },
         sender: name.clone(),
         text: format!("{name} examines you."),
+        server_ts: 0,
+    })
+}
+
+/// Log message type of the seller's browse line, as the reference logged it.
+const BAZAAR_BROWSE_LOG_MODE: u8 = 121;
+
+/// The seller's line for an s2c 0x108 bazaar-shopping packet: UniqueNo u32 @0,
+/// State u32 @4 (0 = entered), HideLevel u8 @8, ActIndex u16 @10, sName[16] @12.
+/// Leaving prints nothing in the reference.
+fn decode_bazaar_shopping_line(data: &[u8]) -> Option<ChatLine> {
+    const NAME_OFFSET: usize = 12;
+    const NAME_LEN: usize = 16;
+    const STATE_ENTER: u32 = 0;
+    let state = u32::from_le_bytes(data.get(4..8)?.try_into().ok()?);
+    if state != STATE_ENTER {
+        return None;
+    }
+    let raw = data.get(NAME_OFFSET..NAME_OFFSET + NAME_LEN)?;
+    let end = raw.iter().position(|b| *b == 0).unwrap_or(NAME_LEN);
+    let name = std::str::from_utf8(&raw[..end]).ok()?.trim().to_string();
+    if name.is_empty() {
+        return None;
+    }
+    Some(ChatLine {
+        spans: Vec::new(),
+        channel: ChatChannel::GameMessage {
+            log_mode: Some(BAZAAR_BROWSE_LOG_MODE),
+        },
+        sender: name.clone(),
+        text: format!("{name} begins to browse the merchandise in your bazaar."),
         server_ts: 0,
     })
 }

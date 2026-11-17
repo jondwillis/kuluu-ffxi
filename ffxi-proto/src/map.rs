@@ -784,6 +784,10 @@ pub mod s2c {
     // The browsed bazaar emptied (its last priced row sold) or closed.
     pub const BAZAAR_CLOSE: u16 = 0x107;
 
+    // GP_SERV_COMMAND_BAZAAR_SHOPPING, vendor/server/src/map/packets/s2c/0x108_bazaar_shopping.h.
+    // Another player entered (state 0) or left (1, 2) the seller's bazaar.
+    pub const BAZAAR_SHOPPING: u16 = 0x108;
+
     // GP_SERV_COMMAND_BAZAAR_SELL, vendor/server/src/map/packets/s2c/0x109_bazaar_sell.h.
     // Another customer bought a row of the bazaar we are browsing.
     pub const BAZAAR_SELL: u16 = 0x109;
