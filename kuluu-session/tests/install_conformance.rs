@@ -744,3 +744,36 @@ fn excode_client_matches_the_rom_inventory_pinned_for_this_row() {
         );
     }
 }
+
+/// The Moogle's expired-lease line names the trade item with an article:
+/// the reference prints "Please trade an Imperial bronze piece to me" with
+/// the item in item colour (artifacts/parity-survey-61fc g8), and the
+/// valid-until line reads the lease timestamp from parameter 0 so the shape
+/// matcher cannot confuse it with the expired line.
+#[test]
+fn the_mog_locker_lease_lines_resolve_their_parameters() {
+    use kuluu_session::event_dialog::{spanned_entity_names, ItemWording};
+    let Some(root) = install() else {
+        return;
+    };
+    let root = Arc::new(root);
+    let dat = parse_string_dat(&root, 230).expect("zone 230 dialog DAT");
+    let valid = dat
+        .first_entry_starting_with("Your Mog Locker lease is valid until")
+        .expect("valid-until line");
+    assert_eq!(dat.param_slots(valid), Some(1), "{:?}", dat.text(valid));
+    let expired = dat
+        .first_entry_starting_with("The lease on your Mog Locker has expired")
+        .expect("expired line");
+    let bronze = (0..=u16::MAX)
+        .find(|&id| ffxi_vocab::item_names::lookup(id) == Some("Imperial Bronze Piece"))
+        .expect("item id");
+    let wording = ItemWording::new(Some(Arc::clone(&root)));
+    let text = dat.text(expired).expect("text");
+    let spans = spanned_entity_names(&text, &[i32::from(bronze)], &wording);
+    let joined: String = spans.iter().map(|s| s.text.as_str()).collect();
+    assert!(
+        joined.contains("Please trade an Imperial bronze piece to me"),
+        "{joined:?}"
+    );
+}

@@ -2237,12 +2237,49 @@ pub fn substitute_text_params(text: String, name: Option<&str>) -> String {
 /// `{PaddedNum:N}` prints the value with at least two digits, and prints
 /// `00` for an index the message does not carry, as the reference does.
 pub fn substitute_nums(text: String, params: &[i32]) -> String {
+    let text = substitute_dates(text, params, local_utc_offset_secs());
     let text = substitute_param_marker(text, MARKER_NUM, &|index| {
         params.get(index).map(|v| v.to_string())
     });
     substitute_param_marker(text, ffxi_dat::dmsg::MARKER_PADDED_NUM, &|index| {
         Some(format!("{:02}", params.get(index).copied().unwrap_or(0)))
     })
+}
+
+/// The player's current offset from UTC. The reference prints a date in the
+/// offset in force now, with no daylight-saving change for the date itself
+/// (a 2028-10-15 date printed at UTC-8 on a machine in Pacific time).
+fn local_utc_offset_secs() -> i32 {
+    use chrono::Offset;
+    chrono::Local::now().offset().fix().local_minus_utc()
+}
+
+/// Resolve the calendar markers `{DateYear:N}` .. `{DateSecond:N}`:
+/// `params[N]` is Vana'diel-epoch seconds, printed in the player's time as
+/// two digits (four for the year). An index with no parameter is left as it
+/// is.
+pub fn substitute_dates(text: String, params: &[i32], utc_offset_secs: i32) -> String {
+    use ffxi_dat::dmsg as d;
+    use chrono::{Datelike, Timelike};
+    let field = |index: usize, pick: &dyn Fn(&chrono::NaiveDateTime) -> String| {
+        let vana = u32::try_from(*params.get(index)?).ok()?;
+        let unix = i64::from(vana) + ffxi_vocab::vana_time::VANA_EPOCH_UNIX as i64;
+        let local = chrono::DateTime::from_timestamp(unix + i64::from(utc_offset_secs), 0)?;
+        Some(pick(&local.naive_utc()))
+    };
+    let mut text = text;
+    let pickers: [(&str, &dyn Fn(&chrono::NaiveDateTime) -> String); 6] = [
+        (d::MARKER_DATE_YEAR, &|t| format!("{:04}", t.year())),
+        (d::MARKER_DATE_MONTH, &|t| format!("{:02}", t.month())),
+        (d::MARKER_DATE_DAY, &|t| format!("{:02}", t.day())),
+        (d::MARKER_DATE_HOUR, &|t| format!("{:02}", t.hour())),
+        (d::MARKER_DATE_MINUTE, &|t| format!("{:02}", t.minute())),
+        (d::MARKER_DATE_SECOND, &|t| format!("{:02}", t.second())),
+    ];
+    for (marker, pick) in pickers {
+        text = substitute_param_marker(text, marker, &|index| field(index, pick));
+    }
+    text
 }
 
 /// The game's own item, area and weather wording for dialog text, read from
@@ -4997,6 +5034,24 @@ pub(crate) mod tests {
             substitute_nums(text, &[500, 7, -3]),
             "You need 500 gil (balance -3)."
         );
+    }
+
+    /// The reference printed "2028/10/15 17:44:34" for the staged lease value
+    /// 845462674 at UTC-8 (artifacts/parity-survey-61fc g8).
+    #[test]
+    fn date_markers_print_the_timestamp_in_local_time() {
+        let text = "until {DateYear:0}/{DateMonth:0}/{DateDay:0} {DateHour:0}:{DateMinute:0}:\
+                    {DateSecond:0}, kupo."
+            .to_string();
+        assert_eq!(
+            substitute_dates(text.clone(), &[845_462_674], -8 * 3600),
+            "until 2028/10/15 17:44:34, kupo."
+        );
+        assert_eq!(
+            substitute_dates(text.clone(), &[845_462_674], 0),
+            "until 2028/10/16 01:44:34, kupo."
+        );
+        assert_eq!(substitute_dates(text.clone(), &[], 0), text);
     }
 
     #[test]

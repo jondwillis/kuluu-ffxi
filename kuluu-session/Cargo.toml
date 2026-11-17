@@ -22,6 +22,8 @@ kuluu-snapshot = { path = "../kuluu-snapshot" }
 ffxi-pol = { path = "../ffxi-pol" }
 
 anyhow.workspace = true
+# The local UTC offset for timestamps the game prints in the player's time.
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
 # Binary xiloader auth (e.g. HorizonXI's hxiloader v1.3) embeds the local
 # MAC at offset 0x50 of the login payload. mac_address resolves the
 # primary interface MAC cross-platform; thiserror gives us typed errors

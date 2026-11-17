@@ -4449,6 +4449,7 @@ name = "kuluu-session"
 version = "0.8.0"
 dependencies = [
  "anyhow",
+ "chrono",
  "dirs",
  "ffxi-dat",
  "ffxi-event",

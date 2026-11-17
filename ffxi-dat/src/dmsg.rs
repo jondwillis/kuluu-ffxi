@@ -52,6 +52,17 @@ pub(crate) const CC_AUTO: u8 = 0x7f;
 const AUTO_GENDER_CHOICE: u8 = 0x85;
 /// `0x7F 0x94 <n>`: numeric parameter `n` printed with at least two digits.
 const AUTO_PADDED_NUM: u8 = 0x94;
+/// `0x7F <kind> <n>`: one calendar field of the timestamp in parameter `n`,
+/// for the Mog Locker lease lines. The year, month and day kinds are 0xA0,
+/// 0xA1 and 0xA2; the hour, minute and second kinds are 0xA3, 0xA9 and 0xAA.
+const AUTO_DATE_FIELDS: [(u8, &str); 6] = [
+    (0xA0, MARKER_DATE_YEAR),
+    (0xA1, MARKER_DATE_MONTH),
+    (0xA2, MARKER_DATE_DAY),
+    (0xA3, MARKER_DATE_HOUR),
+    (0xA9, MARKER_DATE_MINUTE),
+    (0xAA, MARKER_DATE_SECOND),
+];
 pub(crate) const PRINTABLE: std::ops::RangeInclusive<u8> = 0x20..=0x7e;
 
 // Inline substitution tag: `01 <len> <kind> <data…>` where `len` is the whole
@@ -132,6 +143,14 @@ pub const MARKER_WEATHER_ADJECTIVE: &str = "WeatherAdjective";
 /// The a/an slot in front of an item name. Its parameter is the item's
 /// message-parameter index, taken from the item tag that follows the slot.
 pub const MARKER_ITEM_ARTICLE: &str = "ItemArticle";
+/// The year, month, day, hour, minute and second of the timestamp in the
+/// parameter.
+pub const MARKER_DATE_YEAR: &str = "DateYear";
+pub const MARKER_DATE_MONTH: &str = "DateMonth";
+pub const MARKER_DATE_DAY: &str = "DateDay";
+pub const MARKER_DATE_HOUR: &str = "DateHour";
+pub const MARKER_DATE_MINUTE: &str = "DateMinute";
+pub const MARKER_DATE_SECOND: &str = "DateSecond";
 pub const MARKER_CHOCOBO_NAME: &str = "ChocoboName";
 pub const MARKER_SET_COLOR: &str = "SetColor";
 pub const MARKER_AUTO: &str = "Auto";
@@ -200,7 +219,13 @@ pub fn plain_marker(name: &str) -> String {
 /// parameter selects a *name* the packet carries as a string, and
 /// [`MARKER_AUTO`] / [`MARKER_SET_COLOR`] because their byte is a formatting
 /// kind, not a parameter index.
-const NUM_PARAM_MARKERS: [&str; 7] = [
+const NUM_PARAM_MARKERS: [&str; 13] = [
+    MARKER_DATE_YEAR,
+    MARKER_DATE_MONTH,
+    MARKER_DATE_DAY,
+    MARKER_DATE_HOUR,
+    MARKER_DATE_MINUTE,
+    MARKER_DATE_SECOND,
     MARKER_NUM,
     MARKER_PADDED_NUM,
     MARKER_CHOICE,
@@ -706,6 +731,20 @@ fn decode_dialog_entry(bytes: &[u8]) -> (String, Option<u8>) {
                     out.push_str(&format!("{{{MARKER_PADDED_NUM}:{}}}", bytes[i + 2]));
                     i += 2;
                 }
+                Some(&kind)
+                    if i + 2 < bytes.len() && AUTO_DATE_FIELDS.iter().any(|(k, _)| *k == kind) =>
+                {
+                    let marker = AUTO_DATE_FIELDS
+                        .iter()
+                        .find(|(k, _)| *k == kind)
+                        .map(|f| f.1);
+                    out.push_str(&format!(
+                        "{{{}:{}}}",
+                        marker.unwrap_or_default(),
+                        bytes[i + 2] & 0x7f
+                    ));
+                    i += 2;
+                }
                 Some(&kind) => {
                     out.push_str(&format!("{{{MARKER_AUTO}:{kind}}}"));
                     i += 1;
@@ -1030,6 +1069,25 @@ mod tests {
         assert_eq!(choice.param_slots(0), Some(0b1000));
 
         assert_eq!(dat.param_slots(1), None, "out of range");
+    }
+
+    /// The Mog Locker lease line: calendar fields of parameter 0 count as a
+    /// slot the line reads, and render as markers the Auto stripper keeps.
+    #[test]
+    fn date_fields_read_their_timestamp_parameter() {
+        let entry = [
+            b'u', CC_AUTO, 0xA0, 0, b'/', CC_AUTO, 0xA1, 0, b'/', CC_AUTO, 0xA2, 0, b' ', CC_AUTO,
+            0xA3, 0, b':', CC_AUTO, 0xA9, 0, b':', CC_AUTO, 0xAA, 0, b'.', CC_AUTO, 0x31, 0,
+        ];
+        let dat = StringDat::parse(&synth(&[&entry])).expect("parse");
+        assert_eq!(
+            dat.text(0).as_deref(),
+            Some(
+                "u{DateYear:0}/{DateMonth:0}/{DateDay:0} {DateHour:0}:{DateMinute:0}:\
+                 {DateSecond:0}.{Auto:49}"
+            )
+        );
+        assert_eq!(dat.param_slots(0), Some(1));
     }
 
     #[test]
