@@ -1,6 +1,7 @@
 #![cfg_attr(not(test), deny(clippy::disallowed_methods))]
 
 mod app_icon;
+mod launch_focus;
 pub mod auto_target;
 pub mod config_pages;
 pub mod config_submenus;
@@ -347,6 +348,9 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     qos::init_task_pools_with_qos();
     #[cfg(feature = "dlss")]
     app.insert_resource(kuluu_render::graphics::dlss::project_id());
+    if unfocused {
+        launch_focus::suppress_launch_activation();
+    }
     let mut plugins = DefaultPlugins.set(WindowPlugin {
         primary_window: Some(Window {
             title: format!("kuluu — {server}"),
