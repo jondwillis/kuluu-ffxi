@@ -356,6 +356,9 @@ pub struct SelfMoveIntent {
     pub scripted_speed: Option<f32>,
     /// The camera was locked on for this moving tick, so the walker aimed the body at the target.
     pub locked: bool,
+    /// Horizontal displacement this tick requested before terrain resolution, in Bevy X/Z axes.
+    /// Zero when no travel was requested. Body facing uses it to tell wall ejection from travel.
+    pub travel: Vec2,
 }
 
 impl SelfMoveIntent {

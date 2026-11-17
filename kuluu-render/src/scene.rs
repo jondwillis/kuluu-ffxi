@@ -993,10 +993,17 @@ pub fn self_visual_yaw_system(
     if free && moving {
         history.following_motion = true;
     }
+    let requested = mode
+        .intent
+        .as_ref()
+        .map_or(Vec2::ZERO, |intent| intent.travel);
     if free && history.following_motion {
         let forward = t.rotation * Vec3::X;
         let yaw = forward.z.atan2(forward.x);
-        if let Some(yaw) = history.motion.step(position, yaw, time.delta_secs()) {
+        if let Some(yaw) = history
+            .motion
+            .step(position, requested, yaw, time.delta_secs())
+        {
             t.rotation = Quat::from_rotation_y(-yaw);
         }
     } else {
@@ -1005,6 +1012,20 @@ pub fn self_visual_yaw_system(
         let alpha = 1.0 - (-SELF_VISUAL_YAW_RATE * time.delta_secs()).exp();
         t.rotation = t.rotation.slerp(target, alpha);
     }
+    let forward = t.rotation * Vec3::X;
+    trace!(
+        target: "kuluu_render::self_facing",
+        elapsed = time.elapsed_secs_f64(),
+        x = position.x,
+        z = position.y,
+        yaw = forward.z.atan2(forward.x),
+        travel_x = requested.x,
+        travel_z = requested.y,
+        heading,
+        moving,
+        free,
+        "rendered self facing"
+    );
 }
 
 /// Attaches [`PrevRenderPos`] and [`CurrRenderPos`] to the local player entity
@@ -1929,6 +1950,30 @@ mod self_facing_tests {
         app.world_mut()
             .resource_mut::<crate::combat_stance::SelfMoveIntent>()
             .moving = false;
+    }
+
+    #[test]
+    fn head_on_wall_push_holds_the_body_toward_the_requested_travel() {
+        let (mut app, player) = app();
+        app.world_mut()
+            .insert_resource(crate::combat_stance::SelfMoveIntent {
+                moving: true,
+                travel: Vec2::X * 0.17,
+                ..default()
+            });
+        for frame in 0..60 {
+            app.world_mut()
+                .get_mut::<Transform>(player)
+                .unwrap()
+                .translation
+                .x = if frame % 2 == 0 { 0.17 } else { 0.0 };
+            app.update();
+            let rotation = app.world().get::<Transform>(player).unwrap().rotation;
+            assert!(
+                rotation.angle_between(Quat::IDENTITY) < 1e-4,
+                "frame {frame}: {rotation:?}"
+            );
+        }
     }
 
     #[test]

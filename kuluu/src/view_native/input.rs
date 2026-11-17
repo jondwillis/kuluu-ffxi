@@ -1992,6 +1992,7 @@ pub fn dispatch_movement_system(
 
     let wall_dx = x - basis_pos.x;
     let wall_dy = y - basis_pos.y;
+    move_intent.travel = bevy::math::Vec2::new(wall_dx, -wall_dy);
     let res = super::walker::terrain_policy::step(
         *env.terrain_policy,
         &env.collision,
