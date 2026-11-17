@@ -132,14 +132,14 @@ mod tests {
     }
 
     #[test]
-    fn missing_text_closes_the_list_with_a_chat_line() {
+    fn missing_text_closes_the_list_without_a_chat_line() {
         let (mut world, mut rx) = world(false);
         world.run_system_once(request_currencies_on_open).unwrap();
         let InputMode::Menu(stack) = world.resource::<InputMode>() else {
             panic!("menu closed")
         };
         assert_eq!(stack.current().unwrap().kind, MenuKind::Status);
-        assert_eq!(world.resource::<SceneState>().local_toasts.len(), 1);
+        assert!(world.resource::<SceneState>().local_toasts.is_empty());
         assert!(rx.try_recv().is_err(), "nothing sent");
     }
 }

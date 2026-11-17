@@ -1365,7 +1365,7 @@ mod tests {
     /// Without TradeUiPlugin the root Trade row keeps its menu stub: no pane,
     /// no request storage, no panic.
     #[test]
-    fn without_the_plugin_root_trade_keeps_the_menu_stub() {
+    fn without_the_plugin_root_trade_keeps_the_menu_stub_out_of_chat() {
         let (cmd_tx, _cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
         let mut app = cs_input_lock_tests::gate_app(cmd_tx);
         root_menu_on_trade(&mut app);
@@ -1393,8 +1393,8 @@ mod tests {
             .map(|l| l.text.clone())
             .collect();
         assert!(
-            toasts.iter().any(|t| t.contains("Trade")),
-            "expected the menu stub line, got {toasts:?}"
+            toasts.is_empty(),
+            "the stub line must stay out of chat, got {toasts:?}"
         );
     }
 

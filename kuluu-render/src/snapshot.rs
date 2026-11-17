@@ -179,6 +179,19 @@ pub fn system_chat_line(text: String) -> ChatLine {
     }
 }
 
+/// Prefixes of Kuluu-only diagnostic lines. The reference prints nothing for
+/// these rows, so they never reach the chat log.
+pub const LOCAL_STUB_PREFIXES: [&str; 2] = ["[menu]", "[mog]"];
+
+/// True for a client-authored system line that carries a stub prefix.
+pub fn is_local_stub_line(line: &ChatLine) -> bool {
+    line.channel == ChatChannel::System
+        && line.sender == "client"
+        && LOCAL_STUB_PREFIXES
+            .iter()
+            .any(|prefix| line.text.starts_with(prefix))
+}
+
 pub fn debug_chat_line(text: String) -> ChatLine {
     ChatLine {
         spans: Vec::new(),
@@ -193,6 +206,10 @@ pub fn debug_chat_line(text: String) -> ChatLine {
 
 impl SceneState {
     pub fn push_local_toast(&mut self, mut line: ChatLine) {
+        if is_local_stub_line(&line) {
+            tracing::debug!(text = %line.text, "local stub line kept out of the chat log");
+            return;
+        }
         line.local_seq = self.server_chat_seen;
         if let Some(stamp) = self.chat_timestamp.stamp_now(line.channel) {
             line.stamp = stamp;
@@ -531,6 +548,18 @@ mod tests {
     }
 
     #[test]
+    fn stub_prefixed_client_lines_stay_out_of_the_chat_log() {
+        let mut state = SceneState::default();
+        for prefix in LOCAL_STUB_PREFIXES {
+            state.push_local_toast(system_chat_line(format!("{prefix} Row - not implemented")));
+        }
+        assert!(state.local_toasts.is_empty());
+        assert_eq!(state.local_toasts_pushed, 0);
+        state.push_local_toast(system_chat_line("Unable to see the target.".into()));
+        assert_eq!(state.local_toasts.len(), 1);
+    }
+
+    #[test]
     fn the_minute_stamp_pads_the_hour_and_the_second_stamp_does_not() {
         let time = chrono::NaiveTime::from_hms_opt(4, 52, 49).unwrap();
         let stamp = |mode: ChatTimestamp, channel| mode.stamp(channel, time);
@@ -547,10 +576,7 @@ mod tests {
             log_mode: Some(121),
         };
         assert_eq!(stamp(ChatTimestamp::Minutes, option_line), None);
-        assert_eq!(
-            ChatTimestamp::Off.next().next().next(),
-            ChatTimestamp::Off
-        );
+        assert_eq!(ChatTimestamp::Off.next().next().next(), ChatTimestamp::Off);
     }
 
     #[test]
