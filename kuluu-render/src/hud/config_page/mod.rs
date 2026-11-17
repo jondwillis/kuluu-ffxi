@@ -19,6 +19,7 @@
 //! - The help line follows the field, and on a choice row the option, under
 //!   the cursor.
 
+mod keyboard_preview;
 mod list;
 mod list_pages;
 mod list_presenter;
@@ -29,6 +30,7 @@ use std::collections::BTreeMap;
 
 use bevy::prelude::*;
 
+pub use keyboard_preview::KeyboardLayoutPreview;
 pub use list::{ListCursor, ListPage, ListPageCursors, ListRow, ListStates};
 pub use list_presenter::ListPagePresenterPlugin;
 pub use presenter::{ConfigPagePresenterPlugin, ConfigPagePresenterSet, ConfigPageText};
@@ -120,6 +122,7 @@ impl ConfigKey {
     pub const GAMMA_BLUE: Self = Self("gamma_blue");
     pub const INVENTORY_SORT: Self = Self("inventory_sort");
     pub const INVENTORY_SORT_TYPE: Self = Self("inventory_sort_type");
+    pub const KEYBOARD_SIZE: Self = Self("keyboard_size");
 
     /// A key for page data. Each name must belong to one field.
     pub const fn new(name: &'static str) -> Self {

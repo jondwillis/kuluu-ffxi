@@ -153,7 +153,12 @@ rows, where ON is 1.
   Commands open a "Keyboard" window with a key list. Escape returns to the
   same button.
 - While the cursor is on Compact 1, a key layout preview overlays the lower
-  left of the window.
+  left of the window. It shows "Move" keys W / A S D, "Move Camera/Cursor"
+  keys I / J K L, and R Autorun, Y Confirm, F Select Window, H Heal,
+  V Change View, N Cancel, , . Zoom, Z Toggle Walk/Run, space Open Input
+  Window, - Open Menu, [ Screenshot, ] Hide Windows.
+- Compact 2 was the trial character's saved choice, so the reference
+  default is unobserved. Kuluu shows Full when no key preset is saved.
 - Entries 146 and 154 hold the same text, as do 152 and 278.
 
 ### Misc. 3

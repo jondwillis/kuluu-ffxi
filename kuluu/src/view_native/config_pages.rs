@@ -11,6 +11,7 @@
 //! | Sound Effects Volume, Music Volume | [`AudioMuteState`] (`audio.json`) |
 //! | Windows > Timestamp | `SceneState::chat_timestamp`, shared with `/timestamp` |
 //! | Windows > Multi-window | [`GraphicsSettings::chat_layout`], shared with the graphics menu |
+//! | Misc. 2 > Keyboard Size | The saved key preset ([`KeybindsStateRes`](crate::keybinds_store::KeybindsStateRes)), shared with `/keybinds preset` |
 //! | Every other field | [`ConfigStore`], per character |
 //! | Chat Filters and Effects rows | [`ConfigStore`], per character |
 //!
@@ -49,6 +50,10 @@ use super::config_submenus::{
 use super::input::handle_input_system;
 use super::text_input::{text_input_system, KeyEventStreams, WorldKeyClaims};
 use super::{AppPhase, DatRootRes};
+
+mod keyboard_size;
+
+use keyboard_size::KeyboardOwner;
 
 /// Volume sliders have 100 levels; the gain is the level over 100.
 const VOLUME_LEVELS: f32 = 100.0;
@@ -240,6 +245,7 @@ pub(super) fn apply_config_edits(
     mut store: ResMut<ConfigStoreRes>,
     mut scene: ResMut<SceneState>,
     mut graphics: Option<ResMut<GraphicsSettings>>,
+    mut keyboard: KeyboardOwner,
 ) {
     for edit in edits.read() {
         if let Some(switch) = switch_for(edit.key) {
@@ -263,6 +269,7 @@ pub(super) fn apply_config_edits(
                     }
                 }
             }
+            ConfigKey::KEYBOARD_SIZE => keyboard.apply(edit.value),
             key => {
                 store.values.insert(key, edit.value);
             }
@@ -361,7 +368,9 @@ pub(super) fn publish_config_values(
     store: Res<ConfigStoreRes>,
     mut values: ResMut<ConfigFieldValues>,
     graphics: Option<Res<GraphicsSettings>>,
+    keybinds: Option<Res<crate::keybinds_store::KeybindsStateRes>>,
 ) {
+    let keyboard = keyboard_size::shown(keybinds.as_deref());
     let level = |gain: f32| (gain.clamp(0.0, 1.0) * VOLUME_LEVELS).round() as u16;
     let switches: BTreeMap<ConfigKey, bool> = {
         let mut consumers = owners.p0();
@@ -386,6 +395,7 @@ pub(super) fn publish_config_values(
                     .map(|graphics| graphics.chat_layout)
                     .unwrap_or_default(),
             ),
+            ConfigKey::KEYBOARD_SIZE => keyboard.unwrap_or(key.initial()),
             key => store.values.get(&key).copied().unwrap_or(key.initial()),
         };
         if values.get(key) != value {

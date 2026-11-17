@@ -113,6 +113,7 @@ impl Plugin for ConfigPagePresenterPlugin {
                 (
                     rebuild_config_page,
                     style_config_page,
+                    super::keyboard_preview::show_keyboard_preview,
                     style_slider_values,
                     publish_config_help,
                 )
@@ -214,6 +215,7 @@ fn spawn_config_page(mut commands: Commands) {
                     ..default()
                 },
             ));
+            super::keyboard_preview::spawn(window);
         });
 }
 

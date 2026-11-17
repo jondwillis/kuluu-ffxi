@@ -18,14 +18,15 @@ pub static MISC_2: ConfigPage = ConfigPage {
         headed!(
             "keyboard_size",
             "Keyboard Size",
-            // 146 and 154 hold the same Compact 1 text.
+            // 146 and 154 hold the same Compact 1 text. The reference
+            // character showed its saved Compact 2; Full is the default.
             choice(
                 &[
                     opt("Full", 0, 145),
                     opt("Compact 1", 1, 146),
                     opt("Compact 2", 2, 686)
                 ],
-                2
+                0
             ),
         ),
         // Six levels; the reference opened on "(16:9)".

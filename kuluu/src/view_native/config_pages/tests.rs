@@ -335,3 +335,120 @@ fn the_inventory_rows_drive_item_auto_sort() {
         }
     );
 }
+
+fn keyboard_app(path: &std::path::Path, saved: Option<kuluu_render::Preset>) -> App {
+    use crate::keybinds_store::{KeybindsStateRes, KeybindsStore, PersistedKeybinds};
+    let store = KeybindsStore::new(path);
+    if let Some(preset) = saved {
+        store.save(&PersistedKeybinds::from_preset(preset)).unwrap();
+    }
+    let persisted = store.load().unwrap().unwrap_or_default();
+    let mut app = app_on(ConfigPageId::Misc2);
+    app.insert_resource(persisted.clone().into_bindings())
+        .insert_resource(KeybindsStateRes { store, persisted });
+    app.update();
+    app
+}
+
+#[test]
+fn keyboard_size_shows_full_without_a_saved_preset_and_writes_nothing() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("keybinds.json");
+    let mut app = keyboard_app(&path, None);
+    // Down to Keyboard Size, then Left and Right over its options.
+    press(
+        &mut app,
+        &[
+            Key::ArrowDown,
+            Key::ArrowDown,
+            Key::ArrowDown,
+            Key::ArrowRight,
+        ],
+    );
+    assert_eq!(value(&app, ConfigKey::KEYBOARD_SIZE), 0, "Full");
+    assert!(!path.exists(), "showing the row saves no preset");
+}
+
+#[test]
+fn keyboard_size_shows_the_saved_preset_over_a_stale_config_entry() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("keybinds.json");
+    let config = dir.path().join("client-config.json");
+    std::fs::write(
+        &config,
+        r#"{"version":1,"chars":{"3":{"keyboard_size":2}}}"#,
+    )
+    .unwrap();
+    let mut app = keyboard_app(&path, Some(kuluu_render::Preset::Compact1));
+    app.insert_resource(ConfigStoreRes::new(Some(ConfigStore::new(&config))));
+    app.world_mut()
+        .resource_mut::<SceneState>()
+        .snapshot
+        .self_char_id = Some(3);
+    app.update();
+    app.update();
+    assert_eq!(value(&app, ConfigKey::KEYBOARD_SIZE), 1, "Compact 1");
+    let saved = crate::keybinds_store::KeybindsStore::new(&path)
+        .load()
+        .unwrap()
+        .unwrap();
+    assert_eq!(saved.preset, kuluu_render::Preset::Compact1);
+}
+
+#[test]
+fn enter_on_a_keyboard_size_option_applies_and_saves_its_preset() {
+    use kuluu_render::{KeyBind, Preset};
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("keybinds.json");
+    let mut app = keyboard_app(&path, None);
+    // From the Animation Frame Rate slider the cursor lands on Full.
+    press(
+        &mut app,
+        &[
+            Key::ArrowDown,
+            Key::ArrowDown,
+            Key::ArrowDown,
+            Key::ArrowRight,
+            Key::ArrowRight,
+            Key::Enter,
+        ],
+    );
+    app.update();
+    assert_eq!(value(&app, ConfigKey::KEYBOARD_SIZE), 2, "Compact 2");
+    assert_eq!(
+        app.world().resource::<Bindings>().get(Action::MoveForward),
+        Some(KeyBind::new(KeyCode::KeyW))
+    );
+    let saved = crate::keybinds_store::KeybindsStore::new(&path)
+        .load()
+        .unwrap()
+        .unwrap();
+    assert_eq!(saved.preset, Preset::Compact2);
+
+    // Left back to Compact 1, then Full: each Enter replaces the preset.
+    press(&mut app, &[Key::ArrowLeft, Key::Enter]);
+    app.update();
+    assert_eq!(value(&app, ConfigKey::KEYBOARD_SIZE), 1);
+    press(&mut app, &[Key::ArrowLeft, Key::Enter]);
+    app.update();
+    assert_eq!(value(&app, ConfigKey::KEYBOARD_SIZE), 0);
+    assert_eq!(
+        app.world().resource::<Bindings>().get(Action::MoveForward),
+        Some(KeyBind::new(KeyCode::Numpad8))
+    );
+    assert!(
+        !app.world()
+            .resource::<ConfigStoreRes>()
+            .values
+            .contains_key(&ConfigKey::KEYBOARD_SIZE),
+        "the per-character store never holds the row"
+    );
+}
+
+#[test]
+fn a_custom_preset_shows_as_compact_2() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("keybinds.json");
+    let app = keyboard_app(&path, Some(kuluu_render::Preset::Custom));
+    assert_eq!(value(&app, ConfigKey::KEYBOARD_SIZE), 2);
+}
