@@ -34,8 +34,6 @@ const SECTION_GAP: Length = Length::points(6.0);
 const HAIRLINE: Length = Length::points(1.0);
 const LABEL_SIZE: Length = text_size::TITLE;
 
-/// Opaque body behind the panel text.
-const BACKING: Color = Color::srgb(0.05, 0.07, 0.16);
 const KEY_FILL: Color = Color::srgb_u8(98, 108, 178);
 const KEY_EDGE: Color = Color::srgb_u8(41, 46, 87);
 
@@ -117,13 +115,13 @@ pub(super) fn spawn(window: &mut ChildSpawnerCommands) {
             panel.spawn((
                 Node {
                     position_type: PositionType::Absolute,
-                    left: Val::Px(0.0),
-                    right: Val::Px(0.0),
-                    top: Val::Px(0.0),
-                    bottom: Val::Px(0.0),
+                    left: Val::ZERO,
+                    right: Val::ZERO,
+                    top: Val::ZERO,
+                    bottom: Val::ZERO,
                     ..default()
                 },
-                BackgroundColor(BACKING),
+                BackgroundColor(theme::OPAQUE_FRAME_BG),
                 bevy::picking::Pickable::IGNORE,
             ));
             panel

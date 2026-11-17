@@ -478,6 +478,8 @@ pub mod theme {
     // the alpha composites over the live moving 3D scene as the player walks
     // (kuluu-bi1s.1). Opaque backing = static fill, no edge flash.
     pub const MAP_BACKING: Color = Color::srgb(0.05, 0.07, 0.16);
+    /// Opaque FRAME_BG for any panel that must hide the rows it overlaps.
+    pub const OPAQUE_FRAME_BG: Color = MAP_BACKING;
     pub const FRAME_EDGE: Color = Color::srgb(0.60, 0.69, 0.85);
     pub const TITLE: Color = Color::srgb(0.80, 0.89, 1.0);
     pub const TEXT: Color = Color::srgb(0.91, 0.92, 0.95);
