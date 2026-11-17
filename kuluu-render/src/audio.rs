@@ -166,6 +166,13 @@ fn resolve_install_root() -> Option<PathBuf> {
 // the client-side base and any received MH-slot track overrides it.
 pub const MOG_HOUSE_BGM: u16 = 126;
 
+/// Track the client selects when the local player is K.O. and no Dead-slot (0x05F slot 5)
+/// track has arrived. The LSB server sends only slots 0-4 (see the logs in
+/// artifacts/parity-survey-61fc/g4/nat1/client.log), yet the reference opened music111.bgw
+/// about 2.4 s after '!hp 0' (g4/ref1/client.log, kuluu-next-zm81.5), so 111 is a fixed
+/// client track. A received slot-5 track still overrides it.
+pub const DEFEAT_BGM: u16 = 111;
+
 // `play_index` values in research/XIClient/src/XIClient/source/Game/
 // GameManager.cpp GameManager::NormalMusicPlay play_index `NormalMusicPlay`. Slots 0-4 are also the LSB 0x00A
 // `MusicNum` layout (vendor/server/src/map/packets/s2c/0x00a_login.cpp GP_SERV_COMMAND_LOGIN::GP_SERV_COMMAND_LOGIN),
@@ -206,6 +213,7 @@ fn resolve_audible_slot(slots: &BgmSlots, state: &BgmPlaybackState) -> Option<(u
         let track = match slots.tracks[slot as usize] {
             Some(track) => Some(track),
             None if slot == MOG_HOUSE_SLOT => Some(MOG_HOUSE_BGM),
+            None if slot == DEAD_SLOT => Some(DEFEAT_BGM),
             None => None,
         };
         // GameManager.cpp GameManager::NormalMusicPlay: the fishing branch returns outright when
@@ -945,7 +953,8 @@ pub struct SystemSfxTable {
 
     pub tell_received: Option<u32>,
 
-    pub level_up: Option<u32>,
+    /// Played together, in order, on the level-up message.
+    pub level_up: Vec<u32>,
 
     pub skill_level_up: Option<u32>,
 
@@ -967,6 +976,23 @@ pub struct SystemSfxTable {
 
     pub ui_command_err: Option<u32>,
 }
+
+impl SystemSfxTable {
+    /// The cues the pinned reference was observed to request, one field at a time.
+    ///
+    /// Level-up: on the 'attains level' line the reference opened se012094.spw and, 1 ms
+    /// later, se000007.spw, and played both (artifacts/parity-survey-61fc/g4/ref1/client.log,
+    /// kuluu-next-zm81.5). Other cues stay unmapped until observed.
+    pub fn reference_baseline() -> Self {
+        Self {
+            level_up: vec![REFERENCE_LEVEL_UP_SE_MAIN, REFERENCE_LEVEL_UP_SE_SECOND],
+            ..Self::default()
+        }
+    }
+}
+
+const REFERENCE_LEVEL_UP_SE_MAIN: u32 = 12094;
+const REFERENCE_LEVEL_UP_SE_SECOND: u32 = 7;
 
 #[derive(Resource, Default)]
 pub struct SystemSfxCursor {
@@ -1022,12 +1048,17 @@ pub fn fire_system_sfx_events(
         if i < cursor.next {
             continue;
         }
+        if matches!(ev, ViewerEvent::LevelUp { .. }) {
+            for &se_id in &table.level_up {
+                writer.write(SfxEvent::new(se_id));
+            }
+            continue;
+        }
         let id = match ev {
             ViewerEvent::ZoneChanged { .. } => table.zone_changed,
             ViewerEvent::LowHp { .. } => table.low_hp,
             ViewerEvent::EngagedBy { .. } => table.engaged_by,
             ViewerEvent::TellReceived { .. } => table.tell_received,
-            ViewerEvent::LevelUp { .. } => table.level_up,
             ViewerEvent::SkillLevelUp { .. } => table.skill_level_up,
             _ => None,
         };
@@ -1297,7 +1328,7 @@ impl Plugin for AudioPlugin {
             .init_resource::<AudioMuteState>()
             .init_resource::<SeRegistry>()
             .init_resource::<SfxCache>()
-            .init_resource::<SystemSfxTable>()
+            .insert_resource(SystemSfxTable::reference_baseline())
             .init_resource::<SystemSfxCursor>()
             .init_resource::<CombatSfxState>()
             .init_resource::<ZoneAmbientBed>()
@@ -1416,6 +1447,69 @@ mod tests {
             ..Default::default()
         };
         assert_eq!(resolve_audible_slot(&slots, &state), None);
+    }
+
+    #[test]
+    fn ko_without_a_dead_slot_track_selects_the_fixed_defeat_track() {
+        let mut slots = BgmSlots::default();
+        slots.tracks[0] = Some(109);
+        slots.tracks[2] = Some(101);
+        slots.tracks[4] = Some(212);
+        let state = BgmPlaybackState {
+            engaged_solo: true,
+            mounted: true,
+            dead: true,
+            ..Default::default()
+        };
+        assert_eq!(resolve_audible_slot(&slots, &state), Some((5, 111)));
+    }
+
+    #[test]
+    fn defeat_track_ends_with_the_ko_and_leaves_battle_and_mount_music_alone() {
+        let mut slots = BgmSlots::default();
+        slots.tracks[0] = Some(109);
+        slots.tracks[2] = Some(101);
+        slots.tracks[4] = Some(212);
+        let alive = |engaged_solo, mounted| BgmPlaybackState {
+            engaged_solo,
+            mounted,
+            ..Default::default()
+        };
+        assert_eq!(
+            resolve_audible_slot(&slots, &alive(false, false)),
+            Some((0, 109))
+        );
+        assert_eq!(
+            resolve_audible_slot(&slots, &alive(true, false)),
+            Some((2, 101))
+        );
+        assert_eq!(
+            resolve_audible_slot(&slots, &alive(true, true)),
+            Some((4, 212))
+        );
+    }
+
+    #[test]
+    fn level_up_requests_both_reference_sounds_in_order() {
+        let mut app = App::new();
+        app.add_message::<SfxEvent>()
+            .init_resource::<EventLog>()
+            .insert_resource(SystemSfxTable::reference_baseline())
+            .init_resource::<SystemSfxCursor>()
+            .add_systems(Update, fire_system_sfx_events);
+        app.world_mut()
+            .resource_mut::<EventLog>()
+            .push(ViewerEvent::LevelUp { player_id: 1 });
+        app.update();
+        let world = app.world_mut();
+        let mut reg = bevy::ecs::system::SystemState::<MessageReader<SfxEvent>>::new(world);
+        let ids: Vec<u32> = reg
+            .get_mut(world)
+            .expect("reader")
+            .read()
+            .map(|e| e.se_id)
+            .collect();
+        assert_eq!(ids, vec![12094, 7]);
     }
 
     #[test]
@@ -2013,7 +2107,7 @@ mod tests {
         assert!(table.engaged_by.is_none());
         assert!(table.engage_self.is_none());
         assert!(table.swing_tick.is_none());
-        assert!(table.level_up.is_none());
+        assert!(table.level_up.is_empty());
         assert!(table.skill_level_up.is_none());
     }
 
