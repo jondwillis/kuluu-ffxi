@@ -225,6 +225,7 @@ impl Plugin for OwnBazaarPresentationPlugin {
                     (spawn_prices_surface, spawn_comment_surface),
                     (
                         update_prices_frame,
+                        update_side_menu,
                         update_prices_texts,
                         update_prices_icons,
                         update_comment_surface,
@@ -241,6 +242,16 @@ impl Plugin for OwnBazaarPresentationPlugin {
 
 #[derive(Component)]
 struct PricesSurface;
+
+/// The Bazaar side menu, kept drawn without input under Set Prices.
+#[derive(Component)]
+struct PricesSideMenu;
+
+#[derive(Component)]
+struct PricesSideList;
+
+/// The rows of the side menu, in the order the route publishes them.
+const SIDE_ROWS: [&str; 2] = ["Set Prices", "Edit Comment"];
 
 #[derive(Component)]
 struct PricesAnswers;
@@ -294,7 +305,14 @@ fn spawn_prices_surface(
     mut commands: Commands,
     mode: Option<Res<InputMode>>,
     mut images: Option<ResMut<Assets<Image>>>,
-    surfaces: Query<Entity, Or<(With<PricesSurface>, With<PricesAnswers>)>>,
+    surfaces: Query<
+        Entity,
+        Or<(
+            With<PricesSurface>,
+            With<PricesAnswers>,
+            With<PricesSideMenu>,
+        )>,
+    >,
 ) {
     let active = wants(mode.as_deref(), OwnBazaarPage::Prices);
     if !active {
@@ -412,6 +430,28 @@ fn spawn_prices_surface(
                         stack_count::spawn_cap_below(control, PricesText::Price);
                     });
             });
+        });
+    // The side menu that opened the page stays drawn in the menu column.
+    commands
+        .spawn((
+            PricesSideMenu,
+            HudPlace::at(HudRegion::RightMenus),
+            Node::default(),
+            GlobalZIndex(style::WINDOW_Z),
+        ))
+        .with_children(|column| {
+            let (list, mut node, fill, border) = menu_list::frame();
+            node.display = Display::Flex;
+            // The title stands above the frame, clear of the top row.
+            node.margin = UiRect::top(space::TITLE_PROTRUSION.val());
+            column
+                .spawn((PricesSideList, list, node, fill, border))
+                .with_children(|pane| {
+                    super::chrome::spawn_title_row(pane, |row| {
+                        style::spawn_title(row, (), MENU_TITLE);
+                    });
+                    menu_list::spawn_slots(pane, SIDE_ROWS.len(), |_, _| {});
+                });
         });
     // The answers stand on the chat log, as the shop's do.
     let (list, mut node, fill, border) = menu_list::frame();
@@ -572,6 +612,31 @@ fn update_prices_frame(
         scroll_nodes.as_mut_slice()
     {
         list_view::apply_scrollbar(track, thumb, start, total);
+    }
+}
+
+/// The side menu the page opened from keeps its rows and the cursor row that
+/// opened it. It has no input, so it draws no pointer.
+fn update_side_menu(
+    mode: Option<Res<InputMode>>,
+    mut side: Query<(&mut Node, &mut MenuList), With<PricesSideList>>,
+) {
+    let Some(InputMode::Menu(stack)) = mode.as_deref() else {
+        return;
+    };
+    let cursor = stack
+        .levels
+        .iter()
+        .find(|level| OwnBazaarPage::of(level.kind) == Some(OwnBazaarPage::Root))
+        .map_or(0, |level| level.cursor);
+    for (mut node, mut list) in &mut side {
+        let want = MenuList {
+            question: None,
+            rows: SIDE_ROWS.map(MenuListRow::new).to_vec(),
+            cursor: Some(cursor),
+            focused: false,
+        };
+        menu_list::present(&mut node, &mut list, Some(want));
     }
 }
 
@@ -959,8 +1024,27 @@ mod tests {
             [("Sell", false), ("Cancel", true)]
         );
 
+        // The side menu stays drawn without a pointer, on the row that opened the page.
+        let world = app.world_mut();
+        let side = world
+            .query_filtered::<Entity, With<PricesSideList>>()
+            .single(world)
+            .unwrap();
+        let shown = menu_list::probe::shown(world, side);
+        assert_eq!(
+            shown
+                .iter()
+                .map(|row| (row.label.as_str(), row.pointer))
+                .collect::<Vec<_>>(),
+            [("Set Prices", false), ("Edit Comment", false)]
+        );
+
         *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
         app.update();
+        assert_eq!(
+            count(&mut app, |w, e| w.get::<PricesSideMenu>(e).is_some()),
+            0
+        );
         assert_eq!(
             count(&mut app, |w, e| w.get::<PricesSurface>(e).is_some()),
             0
