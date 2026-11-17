@@ -99,6 +99,7 @@ pub mod nameplate_overlay;
 pub mod particle_sim;
 pub mod perf_probe;
 pub mod picking;
+mod ranged_motion;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod rotation_drives;
 #[cfg(not(target_arch = "wasm32"))]

@@ -869,6 +869,12 @@ pub const ADJUST_ANIM_MODE_IDLE_OPCODE: u8 = 0x8C;
 pub const ADJUST_ANIM_MODE_WALKING_OPCODE: u8 = 0xA4;
 pub const ADJUST_ANIM_MODE_RUNNING_OPCODE: u8 = 0xA5;
 
+/// Starts the `lc??` charge routine named by the actor's ranged Info byte. `calg`, `caso` and
+/// `cage` carry it; the stage's +8 dword (decoded into `id`) is the selection mode.
+pub const EQUIPMENT_CHARGE_OPCODE: u8 = 0x76;
+/// Starts the matching `ls??` release routine; `shlg`, `shso` and `shge` carry it.
+pub const EQUIPMENT_RELEASE_OPCODE: u8 = 0x77;
+
 /// Which slot an animation-mode opcode switches, or `None` for any other opcode.
 pub fn anim_mode_slot_of_opcode(raw_type: u8) -> Option<AnimModeSlot> {
     match raw_type {

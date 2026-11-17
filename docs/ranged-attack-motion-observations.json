@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "beads": [
+    "kuluu-next-f6s0.22.2"
+  ],
+  "scope": "Motion routines the original client plays for a ranged attack start and finish, and how the ranged weapon becomes visible during them.",
+  "status": "Original binary contract and installed data recorded. Paired timing against the reference remains open.",
+  "identity": {
+    "game": "30261102_0",
+    "original_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "method": "Read the November recompilation's translated handler for scheduler opcodes 0x76 and 0x77, and decoded the installed Hume male routine, Info and motion chunks."
+  },
+  "assets": {
+    "7072": {
+      "path": "build/game-installs/30261102_0/ROM/27/82.DAT",
+      "sha256_prefix": "876ac423db19a85f",
+      "role": "Hume male skeleton DAT: routines calg, shlg, lc00..lc11, ls00..ls11 and slot 0/1 motions"
+    },
+    "7075": {
+      "path": "build/game-installs/30261102_0/ROM/27/85.DAT",
+      "sha256_prefix": "3b2a34d19d06a2f3",
+      "role": "Hume male waist motions (slot 2) of the same families"
+    },
+    "ranged_models": [
+      {"look_model_id": 40, "resource_file_id": 9456, "label": "bow", "info_range_byte": 6},
+      {"look_model_id": 143, "resource_file_id": 9559, "label": "gun", "info_range_byte": 3},
+      {"look_model_id": 27, "resource_file_id": 9443, "label": "chakram", "info_range_byte": 4},
+      {"look_model_id": 56, "resource_file_id": 9472, "label": "crossbow", "info_range_byte": 3}
+    ],
+    "label_provenance": "Item labels come from trial setup and server data, not from the client."
+  },
+  "contracts": [
+    {
+      "name": "start_and_finish_routines",
+      "contract": "Category 12 with FourCC calg runs routine calg; category 2 runs shlg. Neither authors a Motion stage."
+    },
+    {
+      "name": "equipment_motion_stage",
+      "contract": "calg carries opcode 0x76 and shlg carries opcode 0x77 (after subroutine hwso, delay 1). The stage's +8 dword is a mode: 0 in calg/shlg, 1 in caso/shso, 2 in cage/shge."
+    },
+    {
+      "name": "routine_name",
+      "contract": "The handler names a routine: prefix lc for 0x76, ls for 0x77, then two decimal digits from the actor Info range byte at +0x0E, read as signed.",
+      "mode_rules": {
+        "0": "A negative value plays nothing; any other value is used as is.",
+        "1": "A value above 2 becomes 0; a negative value plays nothing.",
+        "2": "Any value other than 11 becomes 10."
+      },
+      "inference": "The range byte comes from the ranged-slot model's Info chunk: the tested ranged models are the only equipment with a non-0xFF value there. The slot that supplies it without a ranged model was not traced."
+    },
+    {
+      "name": "ranged_routines",
+      "frame_unit": "1/60 s",
+      "routines": {
+        "lc03": "gu0? for 56, then gu1? held to 800",
+        "lc04": "na0? for 56, then na1? held to 800",
+        "lc05": "na0? for 56, then na1? held to 800",
+        "lc06": "yu0? for 116, then yu1? held to 800",
+        "ls03": "stop lc03, gu2? for 84",
+        "ls04": "stop lc04, na2? for 160",
+        "ls05": "stop lc05, na3? for 60",
+        "ls06": "stop lc06, yu2? for 86"
+      },
+      "not_covered": "The weapon-DAT subroutines these routines start (lgin, kalg, ldad, lgot, chlg) carry effects and sound."
+    },
+    {
+      "name": "weapon_visibility",
+      "contract": "The upper-body clips author the ranged branch scale. gu01, na01 and yu01 grow joint 89 from 0 to 1 during the wind-up. gu11, na11 and yu11 hold 1. gu21, na21 and yu21 return to 0 by their end.",
+      "consequence": "The weapon appears for the aim and disappears after the shot without a separate visibility switch. Idle and run keep it collapsed (docs/ranged-weapon-scale-observations.json)."
+    }
+  ],
+  "reference_trials": "Paired trials ref/nat-sh62 (chakram), sh65 (bow) and sh80 (gun) on kuluu-next-f6s0.22.2 show the aim, the shot and the weapon hidden at idle for bow and gun.",
+  "open": [
+    "Wind-up timing against the reference within 0.3 s.",
+    "Ammo-only throwing (range byte 5) and which model supplies its Info byte.",
+    "Song (mode 1) and geomancy (mode 2) selection is recorded but not wired in Kuluu.",
+    "The sh62 report of an idle chakram at the hip, which the collapsed idle branch contradicts."
+  ]
+}

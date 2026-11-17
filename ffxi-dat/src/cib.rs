@@ -85,6 +85,23 @@ impl RangeType {
             other => Self::Unknown(other),
         }
     }
+
+    /// The Info byte this value was read from. Routine names are built from the byte itself.
+    pub fn to_u8(self) -> u8 {
+        match self {
+            Self::None => 0x00,
+            Self::Wind => 0x01,
+            Self::String => 0x02,
+            Self::Marksmanship => 0x03,
+            Self::ThrowingWeapon => 0x04,
+            Self::ThrowingAmmo => 0x05,
+            Self::Archery => 0x06,
+            Self::HandbellIndi => 0x0a,
+            Self::HandbellGeo => 0x0b,
+            Self::Unset => CIB_UNSET,
+            Self::Unknown(b) => b,
+        }
+    }
 }
 
 /// The weapon-anim-style byte of the Cib Info chunk (viewer WEAPON_ANIM_STYLE).
@@ -253,6 +270,13 @@ mod tests {
         assert_eq!(c.scale_factor(2), 1.0, "CIB_UNSET is 'no scale authored'");
         assert_eq!(c.scale_factor(3), 0.0, "a shipped 0 really is zero-size");
         assert_eq!(c.scale_factor(4), c.scale_factor(0), "out of range -> 0");
+    }
+
+    #[test]
+    fn range_type_round_trips_every_byte() {
+        for b in 0..=u8::MAX {
+            assert_eq!(RangeType::from_u8(b).to_u8(), b);
+        }
     }
 
     #[test]

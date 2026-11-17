@@ -3047,8 +3047,8 @@ pub fn action_dat_file_id(
         }
         // RangedFinish (2) carries no effect DAT: research/xim EffectDisplayer.kt
         // displaySkill returns early for the ranged attack ("Displayed as an
-        // auto-attack"); the shot is the actor's own "shlg" routine
-        // (ffxi_actor_render::action_routine).
+        // auto-attack"); the shot is the actor's own `ls??` routine, which "shlg"
+        // names from the ranged model (crate::ranged_motion).
         _ => None,
     }
 }

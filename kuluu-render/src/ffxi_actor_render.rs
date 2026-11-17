@@ -71,6 +71,9 @@ pub enum ActorSubject {
         /// The look's sub slot word, when the PC came from one: retail decides dual wield from the sub slot's model
         /// ([`load_pc_with_sub_model`]).
         sub_model: Option<u16>,
+        /// Ranged slot, kept apart from `equipment` because its Info range byte names the
+        /// ranged charge and release routines ([`crate::ranged_motion`]).
+        ranged_weapon: Option<u32>,
     },
 
     Npc {
@@ -344,6 +347,10 @@ pub struct LoadedActor {
 
     /// The draw and sheathe this actor plays, named by its main-hand weapon's Info ([`EngageRoutines`]).
     pub engage_routines: EngageRoutines,
+
+    /// The ranged slot model's Info range byte, which names the ranged charge and release
+    /// routines ([`crate::ranged_motion`]). `None` without a ranged model.
+    pub ranged_info: Option<u8>,
 }
 
 /// A parsed motion chunk the pose pass can actually play: at least one key frame set and at
@@ -568,6 +575,7 @@ pub enum ActorPrepKey {
         main_weapon: Option<u32>,
         sub_weapon: Option<u32>,
         sub_model: Option<u16>,
+        ranged_weapon: Option<u32>,
         mipmaps: bool,
         anisotropy: u16,
     },
@@ -591,6 +599,7 @@ impl ActorPrepKey {
                 anisotropy,
                 main_weapon: _,
                 sub_weapon: _,
+                ranged_weapon: _,
             },
             Self::Pc {
                 race: other_race,
@@ -604,6 +613,7 @@ impl ActorPrepKey {
                 anisotropy: other_anisotropy,
                 main_weapon: _,
                 sub_weapon: _,
+                ranged_weapon: _,
             },
         ) = (self, other)
         else {
@@ -678,6 +688,7 @@ fn prep_key(subject: &ActorSubject, q: crate::zone_texture::TextureQuality) -> A
             main_weapon,
             sub_weapon,
             sub_model,
+            ranged_weapon,
         } => ActorPrepKey::Pc {
             race: *race,
             graph_size: *graph_size,
@@ -688,6 +699,7 @@ fn prep_key(subject: &ActorSubject, q: crate::zone_texture::TextureQuality) -> A
             main_weapon: *main_weapon,
             sub_weapon: *sub_weapon,
             sub_model: *sub_model,
+            ranged_weapon: *ranged_weapon,
             mipmaps: q.mipmaps,
             anisotropy: q.anisotropy,
         },
@@ -779,6 +791,14 @@ fn add_part_meshes(parts: &PreparedParts, meshes: &mut Assets<Mesh>) -> Vec<Hand
         .chain(parts.d3m_built.iter())
         .map(|b| meshes.add(b.mesh.clone()))
         .collect()
+}
+
+/// The Info range byte of the ranged slot model in DAT `file_id`, when that DAT has an Info chunk.
+fn ranged_info_byte(root: &DatRoot, file_id: u32) -> Option<u8> {
+    read_dat(root, file_id)
+        .map(ResourceDir::from_bytes)
+        .and_then(|d| d.first_cib())
+        .map(|c| c.range_type.to_u8())
 }
 
 fn read_dat(root: &DatRoot, file_id: u32) -> Option<Vec<u8>> {
@@ -946,6 +966,7 @@ pub fn load_mount_race(root: &DatRoot, race: u8) -> Result<LoadedActor, String> 
         cib: None,
         weapon_handles: Vec::new(),
         engage_routines: EngageRoutines::default(),
+        ranged_info: None,
     })
 }
 
@@ -1409,6 +1430,7 @@ pub fn load_pc_with_sub_model(
         cib: race_cib,
         weapon_handles,
         engage_routines,
+        ranged_info: None,
     })
 }
 
@@ -1870,6 +1892,9 @@ pub struct FfxiRenderActor {
 
     /// The draw and sheathe this actor plays ([`EngageRoutines`]).
     engage_routines: EngageRoutines,
+
+    /// The ranged slot model's Info range byte ([`LoadedActor::ranged_info`]).
+    ranged_info: Option<u8>,
 
     point_light_selection: Option<ActorPointLightSelection>,
 }
@@ -3022,6 +3047,7 @@ pub fn make_render_actor(
         weapon_handles: loaded.weapon_handles.clone(),
         weapon_holds: WeaponHolds::default(),
         engage_routines: loaded.engage_routines,
+        ranged_info: loaded.ranged_info,
         point_light_selection: None,
     }
 }
@@ -3044,6 +3070,7 @@ fn empty_loaded_actor(skeleton: Skeleton, cib: Option<Cib>) -> LoadedActor {
         cib,
         weapon_handles: Vec::new(),
         engage_routines: EngageRoutines::default(),
+        ranged_info: None,
     }
 }
 
@@ -3504,8 +3531,8 @@ fn death_collapse_clip(routines: &HashMap<DatId, Scheduler>) -> Option<(DatId, f
 
 pub(crate) use ffxi_vocab::magic::CATEGORY_MAGIC_START as MAGIC_START_CATEGORY;
 
-// The actor's shot motion on a ranged finish, one-shot for every weapon type.
-// research/xim/src/jsMain/kotlin/xim/poc/Actor.kt onRangedAttack.
+// The routine a ranged finish runs. It names the weapon's `ls??` shot through its
+// equipment-motion stage (crate::ranged_motion).
 const RANGED_FINISH_ROUTINE: &str = "shlg";
 
 // vendor/server/src/map/enums/four_cc.h FourCC - SkillUse/ItemUse/RangedStart carry the
@@ -5715,6 +5742,7 @@ pub fn kick_load_actor_tasks(
                     sub_weapon,
                     sub_model,
                     npc_motion,
+                    ranged_weapon,
                     ..
                 } => load_pc_with_motion_family(
                     &root,
@@ -5726,7 +5754,11 @@ pub fn kick_load_actor_tasks(
                     sub_weapon,
                     sub_model,
                     npc_motion && !mounted,
-                ),
+                )
+                .map(|mut loaded| {
+                    loaded.ranged_info = ranged_weapon.and_then(|f| ranged_info_byte(&root, f));
+                    loaded
+                }),
             }?;
             let scale = actor_model_scale(&scale_subject, loaded.cib);
             let (texture_names, images) =
@@ -7332,6 +7364,30 @@ pub fn dispatch_action_overlay(
                 }
             }
             Some((mut routine, mut looping)) => {
+                // `calg` and `shlg` author no motion of their own: they name the `lc??` aim or the
+                // `ls??` shot from the ranged model's Info byte (crate::ranged_motion).
+                if matches!(
+                    action_kind,
+                    ffxi_proto::melee::CATEGORY_RANGED_START
+                        | ffxi_proto::melee::CATEGORY_RANGED_FINISH
+                ) {
+                    use crate::ranged_motion::{resolve_equipment_routine, EquipmentRoutine};
+                    match resolve_equipment_routine(&actor.routines, routine, actor.ranged_info) {
+                        EquipmentRoutine::NotEquipment => {}
+                        // The aim winds up and then holds its second stage (`settle` below);
+                        // the shot plays once.
+                        EquipmentRoutine::Named(named) => {
+                            routine = named;
+                            looping = false;
+                        }
+                        EquipmentRoutine::Unresolved => {
+                            if actor.action.is_some_and(|a| a.held()) {
+                                actor.action = None;
+                            }
+                            continue;
+                        }
+                    }
+                }
                 // A travelling attacker's swing has its own authored pose (`atf0/atl0/atr0/atb0`,
                 // research/xim Actor.kt onAttackMainHand), so this pass takes that clip rather than the
                 // standing limb one whenever the model carries it: the scheduler arm has already armed
@@ -7883,6 +7939,7 @@ mod actor_texture_tests {
             cib: None,
             weapon_handles: Vec::new(),
             engage_routines: EngageRoutines::default(),
+            ranged_info: None,
         }
     }
 
@@ -7957,6 +8014,7 @@ mod actor_texture_tests {
             main_weapon: None,
             sub_weapon: None,
             sub_model: None,
+            ranged_weapon: None,
         };
         let mut bytes = [0xff; ffxi_dat::cib::CIB_LEN];
         bytes[0x0a..0x0e].copy_from_slice(&[92, 96, 100, 1]);
@@ -8375,6 +8433,7 @@ mod mesh_dedup_tests {
             model_dat: "test.DAT".to_string(),
             cib: None,
             engage_routines: EngageRoutines::default(),
+            ranged_info: None,
         };
         let skel_built = (0..n_parts)
             .map(|_| BuiltGroup {
@@ -13100,8 +13159,7 @@ mod pose_resolution_tests {
             "fallback"
         );
 
-        // RangedFinish plays the actor's own shot motion, one-shot
-        // (research/xim Actor.kt onRangedAttack).
+        // RangedFinish runs `shlg` once; dispatch_action_overlay resolves it to the weapon's shot.
         assert_eq!(
             r(2, 0, None, None),
             Some(("shlg".to_string(), false)),
@@ -13195,6 +13253,226 @@ mod pose_resolution_tests {
             let mut em = world.entity_mut(ent);
             let actor = em.get_mut::<FfxiRenderActor>().unwrap();
             assert!(actor.action.is_none(), "the interrupt drops the aim pose");
+        }
+    }
+
+    fn ranged_overlay_world(actor: FfxiRenderActor) -> (World, Entity) {
+        let mut world = World::new();
+        world.init_resource::<crate::snapshot::EventLog>();
+        world.init_resource::<SpellSuffixCache>();
+        world.init_resource::<crate::scheduler_runtime::MeleeTravel>();
+        world.init_resource::<ActorDatRoot>();
+        world.init_resource::<crate::combat_stance::EntityMotion>();
+        let ent = world.spawn(actor).id();
+        (world, ent)
+    }
+
+    fn push_and_dispatch(world: &mut World, actor_id: u32, kind: u8, animation: Option<u16>) {
+        use bevy::ecs::system::RunSystemOnce;
+        const CALG: u32 = 0x676C6163;
+        world.resource_mut::<crate::snapshot::EventLog>().push(
+            kuluu_snapshot::ViewerEvent::ActionStarted {
+                actor_id,
+                action_id: if kind == ffxi_proto::melee::CATEGORY_RANGED_START {
+                    CALG
+                } else {
+                    0
+                },
+                action_kind: kind,
+                target_id: None,
+                result: None,
+                animation,
+                outcome: None,
+                first_value: None,
+            },
+        );
+        world
+            .run_system_once(
+                |events: Res<crate::snapshot::EventLog>,
+                 motion: Res<crate::combat_stance::EntityMotion>,
+                 travel_memo: ResMut<crate::scheduler_runtime::MeleeTravel>,
+                 q: Query<&mut FfxiRenderActor>,
+                 last: Local<u64>,
+                 suffix: ResMut<SpellSuffixCache>,
+                 root: Res<ActorDatRoot>| {
+                    dispatch_action_overlay(events, motion, travel_memo, q, last, suffix, root)
+                },
+            )
+            .unwrap();
+    }
+
+    /// Retail-shaped ranged routines: `calg`/`shlg` carry only the equipment-motion stage, and the
+    /// bow's `lc06` winds up then holds while `ls06` shoots once.
+    fn retail_shaped_ranged_routines() -> HashMap<DatId, Scheduler> {
+        let mut routines = synth_routines(&[
+            (b"calg", b"\0\0\0\0"),
+            (b"shlg", b"\0\0\0\0"),
+            (b"lc06", b"yu0?"),
+            (b"ls06", b"yu2?"),
+        ]);
+        for (name, opcode) in [
+            ("calg", ffxi_dat::scheduler::EQUIPMENT_CHARGE_OPCODE),
+            ("shlg", ffxi_dat::scheduler::EQUIPMENT_RELEASE_OPCODE),
+        ] {
+            let stage = &mut routines.get_mut(&DatId::from_str(name)).unwrap().stages[0];
+            stage.stage.kind = StageKind::Unknown;
+            stage.stage.raw_type = opcode;
+        }
+        let hold = synth_routines(&[(b"lc06", b"yu1?")])[&DatId::from_str("lc06")].stages[0];
+        routines
+            .get_mut(&DatId::from_str("lc06"))
+            .unwrap()
+            .stages
+            .push(ffxi_dat::scheduler::TimedStage { frame: 116, ..hold });
+        routines
+    }
+
+    // The ranged start and finish name their motion from the ranged model's Info byte: a bow
+    // aims with lc06, the interrupt drops the aim, and the finish shoots once with ls06.
+    #[test]
+    fn ranged_start_aims_through_the_range_byte_and_the_interrupt_drops_it() {
+        let skeleton = Skeleton {
+            id: DatId::from_str("test"),
+            joints: Vec::new(),
+            references: Vec::new(),
+            bounding_boxes: Vec::new(),
+            look_at_limits: Vec::new(),
+        };
+        let mut actor = render_actor_for_test(skeleton, vec![Mat4::IDENTITY]);
+        actor.world_id = 7;
+        actor.ranged_info = Some(6);
+        actor.routines = Arc::new(retail_shaped_ranged_routines());
+        let (mut world, ent) = ranged_overlay_world(actor);
+        let action = |world: &mut World| world.get::<FfxiRenderActor>(ent).unwrap().action;
+        let start = ffxi_proto::melee::CATEGORY_RANGED_START;
+
+        push_and_dispatch(&mut world, 7, start, None);
+        let aim = action(&mut world).expect("the start arms the aim");
+        assert_eq!(aim.clip_id, DatId::from_str("yu0?"), "wind-up first");
+        assert_eq!(aim.settle, Some(DatId::from_str("yu1?")), "then the hold");
+        assert!(aim.held());
+
+        push_and_dispatch(
+            &mut world,
+            7,
+            start,
+            Some(ffxi_proto::melee::RANGED_INTERRUPT_ANIMATION),
+        );
+        assert!(
+            action(&mut world).is_none(),
+            "the interrupt leaves no held pose"
+        );
+
+        // Without a ranged model the start names no routine and plays nothing.
+        world.get_mut::<FfxiRenderActor>(ent).unwrap().ranged_info = None;
+        push_and_dispatch(&mut world, 7, start, None);
+        assert!(action(&mut world).is_none());
+
+        world.get_mut::<FfxiRenderActor>(ent).unwrap().ranged_info = Some(6);
+        push_and_dispatch(&mut world, 7, start, None);
+        push_and_dispatch(
+            &mut world,
+            7,
+            ffxi_proto::melee::CATEGORY_RANGED_FINISH,
+            None,
+        );
+        let shot = action(&mut world).expect("the finish shoots");
+        assert_eq!(shot.clip_id, DatId::from_str("yu2?"));
+        assert!(!shot.held(), "the shot plays once");
+    }
+
+    // With the installed Hume data, each ranged weapon draws its weapon only while the aim and the
+    // shot play: the authored scale of the ranged branch (joints 89-93) grows during the wind-up,
+    // holds, and falls back to zero at the end of the shot.
+    #[test]
+    fn installed_ranged_attack_shows_the_weapon_only_for_the_aim_and_the_shot() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        if !root.profile().name().starts_with("retail-2026") {
+            return;
+        }
+        let dll = main_dll_for_root(root.root()).expect("qualified install has its model table");
+        // Bow, gun, chakram, crossbow: docs/ranged-attack-motion-observations.json.
+        for (model, range_byte, wind_up, hold, shot) in [
+            (40, 6, "yu0?", "yu1?", "yu2?"),
+            (143, 3, "gu0?", "gu1?", "gu2?"),
+            (27, 4, "na0?", "na1?", "na2?"),
+            (56, 3, "gu0?", "gu1?", "gu2?"),
+        ] {
+            let ranged = crate::look_resolver::equipment_dat_id(&dll, 8, model, 1).unwrap();
+            assert_eq!(
+                ranged_info_byte(&root, ranged),
+                Some(range_byte),
+                "model {model}"
+            );
+            let mut equipment = default_pc_equipment(&dll, 1);
+            equipment.push(ranged);
+            let mut loaded = load_pc(&root, 1, false, &equipment, None, None, None).unwrap();
+            loaded.ranged_info = ranged_info_byte(&root, ranged);
+            let mut actor = make_render_actor(&loaded, 0, Vec::new(), 7, 0.0, 1.0);
+            actor.inputs = inputs_for_pose(PoseState::Idle, false);
+            let (mut world, ent) = ranged_overlay_world(actor);
+            let branch_scale = |actor: &FfxiRenderActor| {
+                let m = actor.world_pose()[89];
+                (m.x_axis.length() + m.y_axis.length() + m.z_axis.length()) / 3.0
+            };
+            let step = |world: &mut World, frames: usize| {
+                let mut actor = world.get_mut::<FfxiRenderActor>(ent).unwrap();
+                let mut max = 0.0_f32;
+                for _ in 0..frames {
+                    advance_actor_pose_standalone(&mut actor, 1.0, None);
+                    max = max.max(branch_scale(&actor));
+                }
+                (max, branch_scale(&actor))
+            };
+
+            let (_, idle) = step(&mut world, 4);
+            assert!(idle < 1e-4, "model {model}: hidden at idle ({idle})");
+
+            push_and_dispatch(
+                &mut world,
+                7,
+                ffxi_proto::melee::CATEGORY_RANGED_START,
+                None,
+            );
+            let aim = world.get::<FfxiRenderActor>(ent).unwrap().action.unwrap();
+            assert_eq!(aim.clip_id, DatId::from_str(wind_up), "model {model}");
+            assert_eq!(aim.settle, Some(DatId::from_str(hold)), "model {model}");
+            let (_, aiming) = step(&mut world, 90);
+            assert!(
+                aiming > 0.5,
+                "model {model}: visible while aiming ({aiming})"
+            );
+            assert_eq!(
+                world
+                    .get::<FfxiRenderActor>(ent)
+                    .unwrap()
+                    .action
+                    .map(|a| a.clip_id),
+                Some(DatId::from_str(hold)),
+                "model {model}: the aim holds"
+            );
+
+            push_and_dispatch(
+                &mut world,
+                7,
+                ffxi_proto::melee::CATEGORY_RANGED_FINISH,
+                None,
+            );
+            let fired = world.get::<FfxiRenderActor>(ent).unwrap().action.unwrap();
+            assert_eq!(fired.clip_id, DatId::from_str(shot), "model {model}");
+            let (shooting, _) = step(&mut world, 10);
+            assert!(shooting > 0.5, "model {model}: visible as the shot starts");
+            let (_, after) = step(&mut world, 200);
+            assert!(
+                world.get::<FfxiRenderActor>(ent).unwrap().action.is_none(),
+                "model {model}: the shot returns to idle"
+            );
+            assert!(
+                after < 1e-4,
+                "model {model}: hidden after the shot ({after})"
+            );
         }
     }
 
@@ -15440,6 +15718,7 @@ mod look_key_tests {
             main_weapon: None,
             sub_weapon: None,
             sub_model: None,
+            ranged_weapon: None,
             mipmaps: true,
             anisotropy: 1,
         }
@@ -15544,6 +15823,7 @@ mod actor_dat_root_tests {
                 main_weapon: None,
                 sub_weapon: None,
                 sub_model: None,
+                ranged_weapon: None,
             },
         });
         app.update();
