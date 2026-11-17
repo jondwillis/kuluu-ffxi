@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-yxn4.16",
+  "parent": "kuluu-next-yxn4",
+  "scope": "Event dialogue pacing in CoP 8-4 Dawn (zone 230, event 758, '!cs 758'). Which input answers which waiting line, and the time from an input to the next line.",
+  "identities": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "reference_root": "build/reference-november",
+    "reference_changes": "None. Launcher baseline profile, 1280x720, silent.",
+    "game_version": "30261102_0",
+    "ffximain_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "reference_character": "Surveyfivr (charid 17)",
+    "kuluu_source_commit": "b3b33a5dd3c58cb7d4f681e18416e77146f766a9",
+    "kuluu_executable_sha256": "846261c8d00f386809115d98a603eabe660d211bbdb876884d3b20466e6d6193",
+    "kuluu_character": "Surveyfivn (charid 18)",
+    "kuluu_settings": "scripts/run-client.py minimal-ui (Minimum, 30 FPS), baseline menu, hidden window, 1280x720",
+    "date": "2026-11-17"
+  },
+  "script_facts": {
+    "source": "Event DAT of zone 230 in game 30261102_0, owner block 0x010E6103, read with ffxi-dat.",
+    "every_line_waits": "Each of the 27 lines (dialog entries 10118-10144) ends with prompt code 7F 31 and is followed by MESWAIT (0x23). No line uses an automatic prompt (7F 34/35/36).",
+    "lines_that_seem_timed": "A line that follows another without a visible pause has no script delay between the two: MESWAIT, then the next message opcode.",
+    "loose_ends_to_now_all": "After 'His stupidity ... performance?' the script ends camera routine lc14, starts lc15, loads motion ep05 on Meransarget (0x5B) and waits for it to end (0x53). Then 'Now all that remains ...' opens and waits."
+  },
+  "method": {
+    "reference": "Control-port Lua task: a frame hook counts game frames, a text_in hook stamps each event line (chat mode 150), and xi.input.inject presses Enter 75 frames (2.5 s) after each new line. Probes: P1 no further input after Enter on the 'performance' line; P2 a second Enter 30 frames after Enter on the 'toast' line.",
+    "kuluu": "Agent socket events (event_dialog, dialog_dismissed) stamped on receipt; Enter through the key-drive socket; the same policy and probes, with a 1.0 s gap Enter for P2."
+  },
+  "observations": {
+    "one_input_one_line": "Both clients: one Enter on a waiting line removes its continue marker and the script runs to the next line.",
+    "input_between_lines": "Both clients: an Enter pressed while no line waits does nothing. The next line opens with its marker and waits for its own Enter (P2 in two reference trials and the Kuluu trial; also the reference Enter 3.5 s after the 'performance' Enter).",
+    "escape": "Earlier survey: Escape on a waiting line does nothing in either client.",
+    "input_to_next_line_seconds": [
+      {"after": "adjacent lines (MESWAIT then message)", "reference": "2-4 frames (0.07-0.13)", "kuluu": "0.03-0.13"},
+      {"after": "I must say -> Oh my", "reference": 0.60, "kuluu": 0.37},
+      {"after": "If you had not ruined -> Your lack of reaction", "reference": 3.80, "kuluu": 3.58},
+      {"after": "Choice -> Well, well", "reference": 4.23, "kuluu": 4.13},
+      {"after": "Then let us toast -> When I think (P2)", "reference": 4.50, "kuluu": 4.51},
+      {"after": "The only things -> However", "reference": 3.13, "kuluu": 3.03},
+      {"after": "And complete idiots -> Hm?", "reference": 0.97, "kuluu": 0.86},
+      {"after": "performance -> Now all that remains (P1)", "reference": 4.20, "kuluu": 4.18},
+      {"after": "Now all that remains -> With the power of the Mimeo Mirror", "reference": 0.33, "kuluu": 0.35},
+      {"after": "I will restore -> And resurrect the Remevel name", "reference": 0.60, "kuluu": 0.62},
+      {"after": "And resurrect -> There is but one thing", "reference": 1.20, "kuluu": 0.94}
+    ]
+  },
+  "conclusion": "The input rule matches. The pause after the 'performance' line is 4.20 s in the reference and 4.18 s in Kuluu. The 2026-11-15 survey sent Enter to both clients about every 4 s, so that Enter fell just before 'Now all' in one client and just after it in the other. That explains the one-line offset; it is not a difference in input handling.",
+  "remaining_differences": [
+    "Three pauses are 0.22-0.26 s shorter in Kuluu: 'Oh my', 'Your lack of reaction' and 'There is but one thing'. The first two follow a motion load (0x5B) with no wait on its motion; the third follows opcodes 0x79/0x76. The cause is not identified. A plausible lead is the reference's yield while a motion resource loads; it is not established."
+  ],
+  "tolerance": "Line order and the input that answers each line: exact. Input-to-line time: within 0.3 s per pause for this scenario.",
+  "unobserved": [
+    "Automatic prompts (7F 34/35/36) in this cutscene: none present.",
+    "Inputs pressed during the scroll-in of a line."
+  ]
+}

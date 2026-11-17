@@ -758,6 +758,45 @@ mod tests {
         ));
     }
 
+    /// One input answers one waiting line. An input that arrives while the
+    /// script runs a timed wait between two lines answers nothing: the next
+    /// line still waits for its own input, as on the pinned reference
+    /// (docs/event-dialogue-pacing-observations.json).
+    #[test]
+    fn an_input_between_two_waiting_lines_answers_neither() {
+        let strings = strings_with(&[b"First.\x7f\x31\x00", b"Second.\x7f\x31\x00"]);
+        let data = vec![
+            OP_MESSAGE, 0x00, 0x80, OP_MESWAIT, 0x1C, 0x02, 0x80, OP_MESSAGE, 0x01, 0x80,
+            OP_MESWAIT, 0x21,
+        ];
+        let mut r =
+            DialogRunner::start(&one_event_block(data, vec![0, 1, 30]), 1, 0, vec![]).unwrap();
+        let DialogStep::Frame(first) = r.advance(None, &strings) else {
+            panic!("the first line should be a frame");
+        };
+        assert_eq!(first.text, "First.");
+        assert_eq!(r.advance(None, &strings), DialogStep::Waiting);
+        assert_eq!(r.tick(0.0, &strings), DialogStep::Waiting);
+        assert!(!r.frame_displayed(), "the timed wait runs with no line up");
+        assert_eq!(r.advance(None, &strings), DialogStep::Waiting);
+        let mut second = None;
+        for _ in 0..40 {
+            if let DialogStep::Frame(frame) = r.tick(0.1, &strings) {
+                second = Some(frame);
+                break;
+            }
+        }
+        assert_eq!(second.expect("the wait expires").text, "Second.");
+        for _ in 0..20 {
+            assert_eq!(r.tick(0.5, &strings), DialogStep::Waiting);
+        }
+        assert!(r.frame_displayed(), "the second line still waits for input");
+        assert!(matches!(
+            finish_after_input(&mut r, &strings),
+            DialogStep::Ended { .. }
+        ));
+    }
+
     /// A script that opens the same question twice gives two frames the host
     /// can tell apart.
     #[test]
