@@ -403,7 +403,7 @@ fn handle_quantity_key(
     } else if bindings.matches_logical(Action::NavLeft, key) {
         count.all();
     } else if bindings.matches_logical(Action::NavRight, key) {
-        count.one();
+        count.floor();
     }
 }
 

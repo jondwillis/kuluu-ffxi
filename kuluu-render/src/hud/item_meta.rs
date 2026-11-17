@@ -159,6 +159,7 @@ mod tests {
             next_use_vana_ts: next_use,
             use_delay_end_vana_ts: use_delay_end,
             ready,
+            bazaar_price: 0,
         }
     }
 
@@ -231,6 +232,7 @@ mod tests {
             next_use_vana_ts: Some(0),
             use_delay_end_vana_ts: Some(0),
             ready: Some(true),
+            bazaar_price: 0,
         };
         let cooling = InventoryItem {
             container: 0,

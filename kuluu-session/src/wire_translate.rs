@@ -316,6 +316,7 @@ fn project_containers(s: &SessionState) -> Vec<wire::ContainerView> {
                     next_use_vana_ts: slot.next_use_vana_ts,
                     use_delay_end_vana_ts: slot.use_delay_end_vana_ts,
                     ready: slot.ready,
+                    bazaar_price: slot.price,
                 })
                 .collect(),
         })

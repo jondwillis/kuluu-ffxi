@@ -61,6 +61,14 @@ pub fn sellable(id: u16) -> bool {
     lookup(id) & NOSALE == 0
 }
 
+/// Whether `id` can be put on sale in the player's own bazaar. Mirrors the
+/// `!PItem->hasFlag(ItemFlag::Exclusive)` guard in
+/// vendor/server/src/map/packets/c2s/0x10a_bazaar_itemset.cpp process, which
+/// silently ignores a price for an Ex item.
+pub fn bazaarable(id: u16) -> bool {
+    lookup(id) & EX == 0
+}
+
 /// How many of `id` fit in one inventory slot (`item_basic.stackSize`). Items
 /// absent from the sparse table do not stack. This is the cap a shop purchase
 /// is sized against; LSB clamps anything larger
@@ -80,6 +88,15 @@ mod tests {
     // vendor/server/sql/item_basic.sql @FLAG_MYSTERY_BOX / @FLAG_INSCRIBABLE
     const MYSTERY_BOX: u32 = 0x00004;
     const INSCRIBABLE: u32 = 0x00020;
+
+    #[test]
+    fn ex_items_cannot_go_on_sale_in_a_bazaar() {
+        // 512 New Linkshell carries @FLAG_EX; the reference lists it dim.
+        assert_ne!(lookup(512) & EX, 0);
+        assert!(!bazaarable(512));
+        // 4413 Apple Pie, which the reference put on sale at 3 gil.
+        assert!(bazaarable(4413));
+    }
 
     #[test]
     fn chocobo_bedding_is_account_bound() {

@@ -68,6 +68,8 @@ pub struct MoveEnvParams<'w, 's> {
     /// The facing one of kuluu-render's authored-turn integrators published for this player on its last
     /// frame. Bundled here because this fn is at bevy's system-parameter ceiling.
     pub authored_heading: ResMut<'w, kuluu_render::rotation_drives::SelfAuthoredHeading>,
+    /// Set while a menu page types into a text field: its letters are not movement keys.
+    pub menu_text_focus: Option<Res<'w, MenuTextFocus>>,
 }
 
 /// Rising-edge memory for the pad stick, standing in for `just_pressed` where
@@ -151,6 +153,12 @@ impl WorldInputClaim {
         self.0 = true;
     }
 }
+
+/// Held by a menu page while it types into a text field, such as the bazaar
+/// comment box. The menu stays open, so [`InputMode`] is still `Menu`; this flag
+/// keeps the field's letters out of keyboard movement and camera turns.
+#[derive(Resource, Default)]
+pub struct MenuTextFocus(pub bool);
 
 // Matches the retail first-person A/D view-rotate rate (HorizonXI video
 // 2026-07-20: ~71 heading-units over a 2s hold ≈ 0.87 rad/s).
@@ -1200,11 +1208,13 @@ pub fn dispatch_movement_system(
     if dismounting {
         autorun.phantom_forward = false;
     }
-    let keys: &ButtonInput<KeyCode> = if mode_swallows_keys(&mode) || dialog_driven || dismounting {
-        &no_keys
-    } else {
-        &keys
-    };
+    let text_focus = env.menu_text_focus.as_deref().is_some_and(|focus| focus.0);
+    let keys: &ButtonInput<KeyCode> =
+        if mode_swallows_keys(&mode) || text_focus || dialog_driven || dismounting {
+            &no_keys
+        } else {
+            &keys
+        };
 
     let in_picker = matches!(
         *mode,

@@ -681,6 +681,7 @@ mod plugin_tests {
                     next_use_vana_ts: None,
                     use_delay_end_vana_ts: None,
                     ready: None,
+                    bazaar_price: 0,
                 }],
             });
             let d = scene.snapshot.delivery_box.as_mut().unwrap();

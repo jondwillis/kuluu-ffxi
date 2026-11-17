@@ -412,6 +412,55 @@ pub fn build_subpacket_bazaar_buy(sync: u16, index: u8, quantity: u32) -> Vec<u8
     buf
 }
 
+// GP_CLI_COMMAND_BAZAAR_CLOSE, vendor/server/src/map/packets/c2s/0x10b_bazaar_close.h:
+// AllListClearFlg u32, which the server requires to be 0.
+pub fn build_subpacket_bazaar_close(sync: u16) -> Vec<u8> {
+    let mut buf = vec![0u8; 8];
+    buf[0..4].copy_from_slice(&build_subpacket_header(
+        ffxi_proto::map::c2s::BAZAAR_CLOSE,
+        2,
+        sync,
+    ));
+    buf
+}
+
+// GP_CLI_COMMAND_BAZAAR_ITEMSET, vendor/server/src/map/packets/c2s/0x10a_bazaar_itemset.h:
+// ItemIndex u8 (LOC_INVENTORY slot), padding u8[3], Price u32.
+pub fn build_subpacket_bazaar_itemset(sync: u16, index: u8, price: u32) -> Vec<u8> {
+    let mut buf = vec![0u8; 12];
+    buf[0..4].copy_from_slice(&build_subpacket_header(
+        ffxi_proto::map::c2s::BAZAAR_ITEMSET,
+        3,
+        sync,
+    ));
+    buf[4] = index;
+    buf[8..12].copy_from_slice(&price.to_le_bytes());
+    buf
+}
+
+// GP_CLI_COMMAND_BAZAAR_OPEN, vendor/server/src/map/packets/c2s/0x109_bazaar_open.h:
+// header only.
+pub fn build_subpacket_bazaar_open(sync: u16) -> Vec<u8> {
+    build_subpacket_header(ffxi_proto::map::c2s::BAZAAR_OPEN, 1, sync).to_vec()
+}
+
+/// Bytes of the comment field in c2s 0x0DE.
+pub const BAZAAR_MESSAGE_FIELD_LEN: usize = 123;
+
+// GP_CLI_COMMAND_INSPECT_MESSAGE, vendor/server/src/map/packets/c2s/0x0de_inspect_message.h:
+// sInspectMessage u8[123], padding u8. Bytes past the message stay zero.
+pub fn build_subpacket_bazaar_message(sync: u16, message: &[u8]) -> Vec<u8> {
+    let mut buf = vec![0u8; 128];
+    buf[0..4].copy_from_slice(&build_subpacket_header(
+        ffxi_proto::map::c2s::INSPECT_MESSAGE,
+        32,
+        sync,
+    ));
+    let len = message.len().min(BAZAAR_MESSAGE_FIELD_LEN);
+    buf[4..4 + len].copy_from_slice(&message[..len]);
+    buf
+}
+
 // GP_CLI_COMMAND_BAZAAR_EXIT, vendor/server/src/map/packets/c2s/0x104_bazaar_exit.h:
 // header only. Clears our BazaarID server-side and notifies the seller.
 pub fn build_subpacket_bazaar_exit(sync: u16) -> Vec<u8> {

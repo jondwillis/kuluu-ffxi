@@ -437,6 +437,11 @@ fn entry_help(kind: MenuKind, cursor: usize, dynamic: &DynamicMenu) -> String {
                     == Some(super::menu_navigation::MenuRoute::RegionInfo)
             {
                 super::conquest_map::ROOT_HELP.into()
+            } else if !dynamic.root_entry_disabled_at(cursor)
+                && dynamic.root_provider_route(cursor)
+                    == Some(super::menu_navigation::MenuRoute::Bazaar)
+            {
+                super::own_bazaar::ROOT_HELP.into()
             } else {
                 root_entry_help(menu::entry_label(kind, cursor, dynamic)).to_string()
             }
@@ -514,8 +519,17 @@ fn provider_bar_content(
     dynamic: &DynamicMenu,
 ) -> Option<BarContent> {
     let projection = dynamic.provider_projection(kind)?;
+    // The Bazaar side menu is titled "Bazaar"; the help bar reads "Set Bazaar"
+    // on every Bazaar page.
+    let title = match kind {
+        MenuKind::Provided {
+            route: super::menu_navigation::MenuRoute::Bazaar,
+            ..
+        } => super::own_bazaar::HELP_TITLE.to_string(),
+        _ => projection.title.clone(),
+    };
     Some(BarContent {
-        title: projection.title.clone(),
+        title,
         counter: projection.presentation.counter,
         hint: if projection.rows.is_empty()
             && matches!(
@@ -1523,6 +1537,43 @@ mod tests {
     }
 
     #[test]
+    fn bazaar_pages_keep_the_set_bazaar_title_over_their_menu_title() {
+        use crate::hud::menu_navigation::{
+            MenuPageId, MenuProviderId, MenuProviderRow, MenuProviders, MenuRoute, MenuRowAction,
+            MenuRowId, MenuVerticalPolicy,
+        };
+        use crate::hud::own_bazaar;
+        let mut providers = MenuProviders::default();
+        let route = MenuRoute::Bazaar;
+        let owner = MenuProviderId("bazaar-title-test");
+        providers.register(route, owner).unwrap();
+        providers
+            .publish(
+                route,
+                owner,
+                MenuPageId::ROOT,
+                MenuVerticalPolicy::Wrap,
+                own_bazaar::MENU_TITLE.into(),
+                vec![MenuProviderRow {
+                    id: MenuRowId(0),
+                    label: "Set Prices".into(),
+                    help: own_bazaar::SET_PRICES_HELP.into(),
+                    enabled: true,
+                    action: MenuRowAction::ReadOnly,
+                }],
+            )
+            .unwrap();
+        let dynamic = DynamicMenu {
+            provider: providers.projection(route, MenuPageId::ROOT).cloned(),
+            ..Default::default()
+        };
+        let bar =
+            provider_bar_content(own_bazaar::OwnBazaarPage::Root.kind(), 0, &dynamic).unwrap();
+        assert_eq!(bar.title, "Set Bazaar");
+        assert_eq!(bar.hint, own_bazaar::SET_PRICES_HELP);
+    }
+
+    #[test]
     fn provider_page_hint_is_hidden_without_changing_header_or_legacy_controls() {
         use crate::hud::menu_navigation::{
             MenuPageContent, MenuPageId, MenuPresentation, MenuProviderId, MenuProviderRow,
@@ -1598,7 +1649,11 @@ mod tests {
                         .single(world)
                         .unwrap()
                         .0,
-                    "Owned header"
+                    if route == MenuRoute::Bazaar {
+                        crate::hud::own_bazaar::HELP_TITLE
+                    } else {
+                        "Owned header"
+                    }
                 );
                 assert_eq!(
                     world
@@ -1762,6 +1817,7 @@ mod tests {
             next_use_vana_ts: None,
             use_delay_end_vana_ts: None,
             ready: None,
+            bazaar_price: 0,
         };
         let snap = SceneSnapshot {
             containers: vec![ContainerView {

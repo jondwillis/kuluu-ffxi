@@ -34,7 +34,8 @@ pub use codec::{
     build_subpacket_search_comment,
     build_subpacket_auc_info, build_subpacket_auc_lot_cancel, build_subpacket_auc_lot_check,
     build_subpacket_auc_lot_in, build_subpacket_auc_work_check, build_subpacket_bazaar_buy,
-    build_subpacket_bazaar_exit, build_subpacket_bazaar_list, build_subpacket_buffcancel,
+    build_subpacket_bazaar_close, build_subpacket_bazaar_exit, build_subpacket_bazaar_itemset,
+    build_subpacket_bazaar_list, build_subpacket_bazaar_message, build_subpacket_bazaar_open, build_subpacket_buffcancel,
     build_subpacket_camp, build_subpacket_emote_list_req, build_subpacket_item_search,
     build_subpacket_sit,
     build_subpacket_style_lock, build_subpacket_house_open, build_subpacket_layout_end, build_subpacket_equip_inspect,
@@ -4468,6 +4469,33 @@ async fn keepalive_loop(
                             tracing::warn!(error = %e, "bazaar_exit send failed");
                         }
                         let _ = event_tx.send(AgentEvent::BazaarClosed);
+                    }
+                    Some(
+                        own @ (AgentCommand::BeginBazaarPricing
+                        | AgentCommand::SetBazaarPrice { .. }
+                        | AgentCommand::OpenOwnBazaar
+                        | AgentCommand::SetBazaarMessage { .. }),
+                    ) => {
+                        let payload = match &own {
+                            AgentCommand::BeginBazaarPricing => build_subpacket_bazaar_close(sub_seq),
+                            AgentCommand::SetBazaarPrice { index, price } => {
+                                build_subpacket_bazaar_itemset(sub_seq, *index, *price)
+                            }
+                            AgentCommand::SetBazaarMessage { message } => {
+                                build_subpacket_bazaar_message(sub_seq, message.as_bytes())
+                            }
+                            _ => build_subpacket_bazaar_open(sub_seq),
+                        };
+                        sub_seq = sub_seq.wrapping_add(1);
+                        if let Err(e) = map
+                            .send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq)
+                            .await
+                        {
+                            tracing::warn!(error = %e, ?own, "own bazaar send failed");
+                            let _ = event_tx.send(AgentEvent::Error {
+                                message: format!("own bazaar send: {e}"),
+                            });
+                        }
                     }
                     Some(AgentCommand::AhBrowse { category, sorts }) => {
                         spawn_ah_search(

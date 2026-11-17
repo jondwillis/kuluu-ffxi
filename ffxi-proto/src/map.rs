@@ -206,6 +206,27 @@ pub mod c2s {
     // BuyNum u32 (validator range 1..=99).
     pub const BAZAAR_BUY: u16 = 0x106;
 
+    // GP_CLI_COMMAND_BAZAAR_OPEN, vendor/server/src/map/packets/c2s/0x109_bazaar_open.h
+    // (XiPackets world/client/0x0109). Header only: leaves the Set Prices list
+    // with at least one priced item, which opens the bazaar to customers.
+    pub const BAZAAR_OPEN: u16 = 0x109;
+
+    // GP_CLI_COMMAND_BAZAAR_ITEMSET, vendor/server/src/map/packets/c2s/0x10a_bazaar_itemset.h
+    // (XiPackets world/client/0x010A). ItemIndex u8, padding u8[3], Price u32.
+    // Price 0 takes the item off sale; the validator caps it at 99,999,999.
+    pub const BAZAAR_ITEMSET: u16 = 0x10A;
+
+    // GP_CLI_COMMAND_BAZAAR_CLOSE, vendor/server/src/map/packets/c2s/0x10b_bazaar_close.h
+    // (XiPackets world/client/0x010B). AllListClearFlg u32, always 0. Sent on
+    // entry to Set Prices: the server closes the bazaar to customers and only
+    // accepts BAZAAR_ITEMSET after it.
+    pub const BAZAAR_CLOSE: u16 = 0x10B;
+
+    // GP_CLI_COMMAND_INSPECT_MESSAGE, vendor/server/src/map/packets/c2s/0x0de_inspect_message.h
+    // (XiPackets world/client/0x00DE). The bazaar comment: sInspectMessage
+    // u8[123], padding u8. The server stores the first 120 bytes.
+    pub const INSPECT_MESSAGE: u16 = 0x0DE;
+
     // GP_CLI_COMMAND_TROPHY_ENTRY, vendor/server/src/map/packets/c2s/0x041_trophy_entry.h.
     // Cast lots on a pool item: TrophyItemIndex u8, PropertyItemIndex u8,
     // padding u8[2]. The server rolls the number itself — the client sends no

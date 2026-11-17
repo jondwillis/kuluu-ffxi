@@ -4816,6 +4816,27 @@ pub enum AgentCommand {
     /// Leave the bazaar we are browsing (c2s 0x104).
     CloseBazaar,
 
+    /// Enter the own bazaar's Set Prices list (c2s 0x10B). The server closes
+    /// the bazaar to customers and accepts prices only after this.
+    BeginBazaarPricing,
+
+    /// Put LOC_INVENTORY slot `index` on sale at `price` gil each (c2s 0x10A).
+    /// A price of 0 takes the item off sale.
+    SetBazaarPrice {
+        index: u8,
+        price: u32,
+    },
+
+    /// Leave Set Prices with at least one priced item (c2s 0x109), which opens
+    /// the bazaar to customers.
+    OpenOwnBazaar,
+
+    /// Store the bazaar comment (c2s 0x0DE). Bytes past the 123-byte field are
+    /// dropped.
+    SetBazaarMessage {
+        message: String,
+    },
+
     Heal {
         mode: HealMode,
     },

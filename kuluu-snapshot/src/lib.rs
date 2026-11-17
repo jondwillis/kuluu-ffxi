@@ -1909,6 +1909,10 @@ pub struct InventoryItem {
     /// `GP_SERV_COMMAND_ITEM_ATTR` ready flag; `None` for non-charged items.
     #[serde(default)]
     pub ready: Option<bool>,
+    /// Unit price of this slot in the player's own bazaar, or 0 when it is not
+    /// on sale (`GP_SERV_COMMAND_ITEM_ATTR` Price).
+    #[serde(default)]
+    pub bazaar_price: u32,
 }
 
 #[derive(Debug, Clone, Default, Eq, PartialEq, Serialize, Deserialize)]

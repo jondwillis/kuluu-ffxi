@@ -2976,6 +2976,7 @@ mod tests {
                         next_use_vana_ts: None,
                         use_delay_end_vana_ts: None,
                         ready: None,
+                        bazaar_price: 0,
                     })
                     .collect(),
             };
@@ -3659,6 +3660,7 @@ mod tests {
                     next_use_vana_ts: None,
                     use_delay_end_vana_ts: None,
                     ready: None,
+                    bazaar_price: 0,
                 }],
             }],
             ..Default::default()
@@ -3787,6 +3789,7 @@ mod tests {
                     next_use_vana_ts: None,
                     use_delay_end_vana_ts: None,
                     ready: None,
+                    bazaar_price: 0,
                 })
                 .collect(),
         });
@@ -3934,6 +3937,7 @@ mod equipment_storage_tests {
             next_use_vana_ts: None,
             use_delay_end_vana_ts: None,
             ready: None,
+            bazaar_price: 0,
         };
         let mut app = App::new();
         app.add_plugins(MinimalPlugins)

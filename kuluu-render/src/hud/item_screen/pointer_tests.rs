@@ -50,6 +50,7 @@ fn setup(movement_provider: bool) -> (App, Entity, Entity) {
         next_use_vana_ts: None,
         use_delay_end_vana_ts: None,
         ready: None,
+        bazaar_price: 0,
     };
     let mut snapshot = super::tests::snapshot_with_bags(&[(0, 30)]);
     snapshot.containers[0].items = vec![item, kuluu_snapshot::InventoryItem { index: 2, ..item }];

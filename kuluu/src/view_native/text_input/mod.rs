@@ -58,6 +58,7 @@ pub mod combat_vitals;
 pub mod engaged_action_menu;
 use engaged_action_menu::EngagedActionMenuOwner;
 
+pub mod bazaar;
 pub mod help_desk;
 pub mod linkshell;
 pub mod provider_menu;

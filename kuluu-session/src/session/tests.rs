@@ -4808,6 +4808,53 @@ fn bazaar_packet_layouts_match_server_structs() {
     assert_eq!(u16::from_le_bytes([exit[2], exit[3]]), 0x0042, "sync");
 }
 
+fn opcode_and_words(buf: &[u8]) -> (u16, u16) {
+    let hdr = u16::from_le_bytes([buf[0], buf[1]]);
+    (
+        hdr & framing::SUBPACKET_OPCODE_MASK,
+        (hdr >> framing::SUBPACKET_SIZE_WORDS_SHIFT) & framing::SUBPACKET_SIZE_WORDS_MASK,
+    )
+}
+
+#[test]
+fn own_bazaar_packet_layouts_match_server_structs() {
+    use ffxi_proto::map::c2s;
+    // GP_CLI_COMMAND_BAZAAR_CLOSE (c2s/0x10b_bazaar_close.h): AllListClearFlg u32 = 0.
+    let close = build_subpacket_bazaar_close(0x0101);
+    assert_eq!(close.len(), 8);
+    assert_eq!(opcode_and_words(&close), (c2s::BAZAAR_CLOSE, 2));
+    assert_eq!(u16::from_le_bytes([close[2], close[3]]), 0x0101, "sync");
+    assert_eq!(&close[4..8], &[0u8; 4], "AllListClearFlg");
+
+    // GP_CLI_COMMAND_BAZAAR_ITEMSET (c2s/0x10a_bazaar_itemset.h).
+    let set = build_subpacket_bazaar_itemset(0x0102, 5, 99_999_999);
+    assert_eq!(set.len(), 12);
+    assert_eq!(opcode_and_words(&set), (c2s::BAZAAR_ITEMSET, 3));
+    assert_eq!(set[4], 5, "ItemIndex");
+    assert_eq!(&set[5..8], &[0u8; 3], "padding00");
+    assert_eq!(
+        u32::from_le_bytes(set[8..12].try_into().unwrap()),
+        99_999_999,
+        "Price LE"
+    );
+
+    // GP_CLI_COMMAND_BAZAAR_OPEN (c2s/0x109_bazaar_open.h) is header-only.
+    let open = build_subpacket_bazaar_open(0x0103);
+    assert_eq!(open.len(), 4);
+    assert_eq!(opcode_and_words(&open), (c2s::BAZAAR_OPEN, 1));
+
+    // GP_CLI_COMMAND_INSPECT_MESSAGE (c2s/0x0de_inspect_message.h): u8[123] + padding.
+    let text = [b'a'; 130];
+    let message = build_subpacket_bazaar_message(0x0104, &text);
+    assert_eq!(message.len(), 128);
+    assert_eq!(opcode_and_words(&message), (c2s::INSPECT_MESSAGE, 32));
+    assert!(message[4..127].iter().all(|b| *b == b'a'), "message is cut at 123 bytes");
+    assert_eq!(message[127], 0, "padding00");
+    let short = build_subpacket_bazaar_message(0x0105, b"Survey");
+    assert_eq!(&short[4..10], b"Survey");
+    assert!(short[10..].iter().all(|b| *b == 0));
+}
+
 #[test]
 fn equip_set_packet_layout_matches_server_struct() {
     // GP_CLI_COMMAND_EQUIP_SET (vendor/server/src/map/packets/c2s/0x050_equip_set.h):

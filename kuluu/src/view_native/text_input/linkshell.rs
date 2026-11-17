@@ -854,6 +854,7 @@ mod tests {
             next_use_vana_ts: None,
             use_delay_end_vana_ts: None,
             ready: None,
+            bazaar_price: 0,
         });
         assert!(!empty_inventory_ready(&value));
     }
@@ -871,6 +872,7 @@ mod tests {
             next_use_vana_ts: None,
             use_delay_end_vana_ts: None,
             ready: None,
+            bazaar_price: 0,
         });
         assert_eq!(
             held_rows(&value),
@@ -900,6 +902,7 @@ mod tests {
             next_use_vana_ts: None,
             use_delay_end_vana_ts: None,
             ready: None,
+            bazaar_price: 0,
         });
         assert!(held_rows(&value).is_none());
         value.held_linkshell_items.as_mut().unwrap().items.push(
@@ -1349,6 +1352,7 @@ mod tests {
                 next_use_vana_ts: None,
                 use_delay_end_vana_ts: None,
                 ready: None,
+                bazaar_price: 0,
             });
         app.update();
         let page = app

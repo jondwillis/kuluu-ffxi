@@ -21,10 +21,11 @@ pub enum MenuRoute {
     HelpDesk,
     Linkshell,
     RegionInfo,
+    Bazaar,
 }
 
 impl MenuRoute {
-    pub const ALL: [Self; 9] = [
+    pub const ALL: [Self; 10] = [
         Self::WorldCommands,
         Self::Magic,
         Self::Abilities,
@@ -34,6 +35,7 @@ impl MenuRoute {
         Self::HelpDesk,
         Self::Linkshell,
         Self::RegionInfo,
+        Self::Bazaar,
     ];
 
     pub const fn root_label(self) -> &'static str {
@@ -47,6 +49,7 @@ impl MenuRoute {
             Self::HelpDesk => "Help Desk",
             Self::Linkshell => "Linkshell",
             Self::RegionInfo => "Region Info",
+            Self::Bazaar => "Bazaar",
         }
     }
 

@@ -47,6 +47,8 @@ impl PluginGroup for NativeCommandMenuPlugins {
             .add(super::help_desk::HelpDeskMenuPlugin)
             .add(kuluu_render::hud::linkshell::LinkshellPresentationPlugin)
             .add(super::linkshell::LinkshellMenuPlugin)
+            .add(kuluu_render::hud::own_bazaar::OwnBazaarPresentationPlugin)
+            .add(super::bazaar::BazaarPlugin)
             .add(kuluu_render::hud::conquest_map::ConquestMapContentPlugin)
             .add(kuluu_render::hud::conquest_presenter::ConquestPresentationPlugin)
             .add(crate::view_native::conquest::RegionInfoMenuPlugin)
