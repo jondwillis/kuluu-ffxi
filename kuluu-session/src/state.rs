@@ -367,7 +367,9 @@ pub enum ChatChannel {
     /// A line from a game message table printed without a speaker: a zone
     /// dialog entry or a system message. `log_mode` is the chat-log message
     /// type the entry selects, when it carries one.
-    GameMessage { log_mode: Option<u8> },
+    GameMessage {
+        log_mode: Option<u8>,
+    },
 }
 
 impl ChatChannel {
@@ -5480,6 +5482,10 @@ pub enum ActionKind {
     Mount {
         mount_id: u32,
     },
+
+    /// Dismiss the targeted Trust. The reference sends action 0 with a
+    /// one in the first buffer word to the Trust's own id and index.
+    TrustRelease,
 }
 
 impl ActionKind {
@@ -5508,6 +5514,7 @@ impl ActionKind {
             ActionKind::Blockaid { .. } => 0x18,
             ActionKind::MonsterSkill { .. } => 0x19,
             ActionKind::Mount { .. } => 0x1A,
+            ActionKind::TrustRelease => 0x00,
         }
     }
 
@@ -5538,7 +5545,8 @@ impl ActionKind {
             | ActionKind::Quarry
             | ActionKind::Sprint
             | ActionKind::Scout
-            | ActionKind::Blockaid { .. } => false,
+            | ActionKind::Blockaid { .. }
+            | ActionKind::TrustRelease => false,
         }
     }
 
@@ -5572,6 +5580,9 @@ impl ActionKind {
             }
             ActionKind::Mount { mount_id } => {
                 buf[0..4].copy_from_slice(&mount_id.to_le_bytes());
+            }
+            ActionKind::TrustRelease => {
+                buf[0..4].copy_from_slice(&1u32.to_le_bytes());
             }
 
             _ => {}

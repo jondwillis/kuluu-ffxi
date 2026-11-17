@@ -767,26 +767,54 @@ fn style_lock(mode: StyleLockMode) -> SlashOutcome {
     SlashOutcome::Command(AgentCommand::StyleLock { mode })
 }
 
-/// `all` with no Trust out does nothing, and a name that is not in the party
-/// is refused. The forms that dismiss a Trust are unobserved.
+/// The reference dismisses a Trust by sending action 0 with a one in the first
+/// buffer word to the Trust's own id and index (`all` sends one per Trust).
+/// With no Trust out `all` does nothing, and a name that is not in the party
+/// is refused. A player's name is unobserved.
 fn return_trust(c: &SlashCtx) -> SlashOutcome {
     let args = split_command_args(c.rest);
     let others = || c.party.iter().filter(|m| Some(m.id) != c.self_char_id);
+    let release = |m: &kuluu_snapshot::PartyMember| {
+        let act_index = c
+            .entities
+            .iter()
+            .find(|e| e.id == m.id)
+            .map_or(m.act_index, |e| e.act_index);
+        AgentCommand::Action {
+            target_id: m.id,
+            target_index: act_index,
+            kind: ActionKind::TrustRelease,
+        }
+    };
     match args.first().map(String::as_str) {
         None => command_error(c),
-        Some("all") if others().next().is_none() => SILENT,
-        Some(name)
-            if name != "all"
-                && !others().any(|m| {
-                    m.name
-                        .as_deref()
-                        .is_some_and(|n| n.eq_ignore_ascii_case(name))
-                }) =>
-        {
-            command_error(c)
+        Some("all") => {
+            let commands: Vec<_> = others()
+                .filter(|m| is_trust_id(m.id))
+                .map(release)
+                .collect();
+            if commands.is_empty() {
+                SILENT
+            } else {
+                SlashOutcome::Commands(commands)
+            }
         }
-        Some(_) => unsupported(c),
+        Some(name) => match others().find(|m| {
+            m.name
+                .as_deref()
+                .is_some_and(|n| n.eq_ignore_ascii_case(name))
+        }) {
+            None => command_error(c),
+            Some(m) if is_trust_id(m.id) => SlashOutcome::Command(release(m)),
+            Some(_) => unsupported(c),
+        },
     }
+}
+
+/// Trusts spawn as zone-owned actors, so their ids carry the zone-actor bit
+/// that no player id has.
+fn is_trust_id(id: u32) -> bool {
+    id >= 0x0100_0000
 }
 
 /// `book N` and `set N` print nothing in the reference for N of 1 or more.
@@ -5032,6 +5060,65 @@ mod tests {
             let out = parse_knowing(line, None);
             assert!(is_silent(&out), "{line}: {out:?}");
         }
+    }
+
+    /// The reference sends action 0 with a one in the first buffer word to each
+    /// Trust's own id and index; `all` sends one per Trust and none to a player.
+    #[test]
+    fn return_trust_releases_each_trust_and_no_player() {
+        let named = |id, act_index, name: &str| {
+            let mut m = party_member(id, act_index, 0);
+            m.name = Some(name.into());
+            m
+        };
+        let party = [
+            named(1, 0, "Self"),
+            named(0x0106_4800, 0x0700, "Shantotto"),
+            named(0x0106_4801, 0x0701, "Kupipi"),
+            named(7, 9, "Friend"),
+        ];
+        let release = |id, index| AgentCommand::Action {
+            target_id: id,
+            target_index: index,
+            kind: ActionKind::TrustRelease,
+        };
+        let run = |line: &str| {
+            parse_slash_with(
+                line,
+                &all_plugin_commands(),
+                &test_surface(),
+                &[],
+                origin(),
+                None,
+                None,
+                Some(1),
+                &party,
+                kuluu_render::fishing_spot::FishingGate::Ready,
+                None,
+                None,
+                SlashFacts::default(),
+            )
+        };
+        for word in ["returnfaith", "refa", "returntrust", "retr"] {
+            let SlashOutcome::Commands(all) = run(&format!("/{word} all")) else {
+                panic!("/{word} all must send");
+            };
+            assert_eq!(
+                format!("{all:?}"),
+                format!(
+                    "{:?}",
+                    [release(0x0106_4800, 0x0700), release(0x0106_4801, 0x0701)]
+                )
+            );
+        }
+        let SlashOutcome::Command(one) = run("/refa kupipi") else {
+            panic!("a named Trust must send");
+        };
+        assert_eq!(
+            format!("{one:?}"),
+            format!("{:?}", release(0x0106_4801, 0x0701))
+        );
+        assert!(is_command_error(&run("/refa Zzzqq"), "/refa Zzzqq"));
     }
 
     /// `/mount` sends the mount number of the named entry at the player.

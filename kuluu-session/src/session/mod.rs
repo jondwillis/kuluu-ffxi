@@ -3992,6 +3992,7 @@ async fn keepalive_loop(
                         }
                         // Outgoing throttling does not publish Next. Received counters and local reset defaults retain separate provenance.
                         if let crate::state::ActionKind::CastMagic { spell_id, .. } = &kind {
+                            spell_recasts.settle_outgoing(cast_in_flight.is_some());
                             if spell_recasts.blocks_send(*spell_id as u16, std::time::Instant::now()).is_some() {
                                 let _ = event_tx.send(AgentEvent::ChatLine { line: ChatLine {
                                     spans: Vec::new(), channel: ChatChannel::System, sender: "<client>".into(),

@@ -1826,6 +1826,17 @@ fn armed_cast(total_ms: u32) -> Option<CastInFlight> {
     })
 }
 
+/// Observed from the reference's last outgoing 0x01A after `/refa Shantotto`:
+/// action 0 with a one in the first buffer word, to the Trust's id and index.
+#[test]
+fn trust_release_encodes_as_the_reference_request() {
+    let packet =
+        build_subpacket_action(0x0294, 0x0106_4801, 0x0701, &crate::state::ActionKind::TrustRelease, false)
+            .expect("release encodes");
+    let hex: String = packet.iter().map(|b| format!("{b:02x}")).collect();
+    assert_eq!(hex, "1a0e9402014806010107000001000000000000000000000000000000");
+}
+
 fn battle2_self(action_kind: u8, cmd_arg: u32) -> Battle2Header {
     battle2_actor(0xCAFE, action_kind, cmd_arg)
 }

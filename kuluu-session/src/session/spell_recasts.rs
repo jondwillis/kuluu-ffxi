@@ -253,6 +253,15 @@ impl ReceivedSpellRecasts {
         }
     }
 
+    /// The outgoing throttle lives only while a cast is in flight. A refused or
+    /// interrupted cast sends no finish receipt, so without this it would hold
+    /// the spell for its whole base recast (240 s for a Trust).
+    pub(super) fn settle_outgoing(&mut self, cast_in_flight: bool) {
+        if !cast_in_flight {
+            self.provisional.clear();
+        }
+    }
+
     pub(super) fn blocks_send(&mut self, spell_id: u16, now: Instant) -> Option<SendBlock> {
         self.publish(now);
         if self.counters.get(&spell_id).is_some_and(|counter| {
@@ -361,6 +370,20 @@ mod tests {
             }
         }
         updates
+    }
+
+    #[test]
+    fn outgoing_throttle_ends_with_the_cast() {
+        let now = Instant::now();
+        let (mut owner, _updates) = make_owner(synthetic_metadata(240_000), now);
+        owner.outgoing(1, 240_000, now);
+        owner.settle_outgoing(true);
+        assert_eq!(
+            owner.blocks_send(1, now + Duration::from_secs(1)),
+            Some(SendBlock::ProvisionalThrottle)
+        );
+        owner.settle_outgoing(false);
+        assert_eq!(owner.blocks_send(1, now + Duration::from_secs(17)), None);
     }
 
     #[test]
