@@ -34,7 +34,8 @@ class LaunchParameters(unittest.TestCase):
         module.DATA = self.root
         with patch.dict(os.environ, env or {}, clear=True), \
                 patch('sys.argv', ['run-reference', '--credentials', str(self.credentials), *args]), \
-                patch.object(module.os, 'chdir'), patch.object(module.os, 'execv') as execute:
+                patch.object(module.os, 'chdir'), patch.object(module.os, 'execv') as execute, \
+                patch.object(module, 'keep_user_focus', lambda: None):
             module.main()
             return execute.call_args.args[1], dict(os.environ)
 
@@ -93,7 +94,8 @@ class LaunchParameters(unittest.TestCase):
                 patch('sys.argv', ['run-client', '--certificate', str(certificate), '--game', str(self.root), *args]), \
                 patch.object(module.ssl, 'PEM_cert_to_DER_cert', return_value=b'der'), \
                 patch.object(module.subprocess, 'run', return_value=SimpleNamespace(stdout=b'spki')), \
-                patch.object(module.os, 'chdir'), patch.object(module.os, 'execve') as execute:
+                patch.object(module.os, 'chdir'), patch.object(module.os, 'execve') as execute, \
+                patch.object(module, 'keep_user_focus', lambda: None):
             module.main()
             return execute.call_args.args[1:]
 

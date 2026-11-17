@@ -75,7 +75,7 @@ class ClientProfileTests(unittest.TestCase):
                          '--certificate', str(certificate), '--executable', str(executable),
                          '--character', 'Test']
             with patch.dict(os.environ, {'HOME': str(root / 'player')}, clear=True), \
-                    patch.dict(main.__globals__, {'ROOT': root}), \
+                    patch.dict(main.__globals__, {'ROOT': root, 'keep_user_focus': lambda: None}), \
                     patch('sys.argv', arguments), patch('os.chdir'), \
                     patch('ssl.PEM_cert_to_DER_cert', return_value=b'test DER'), \
                     patch('subprocess.run') as openssl, patch('os.execve') as execute:
@@ -89,6 +89,7 @@ class ClientProfileTests(unittest.TestCase):
             self.assertNotIn('synthetic-secret', command)
             self.assertNotEqual(env['HOME'], str(root / 'player'))
             self.assertEqual(env['FFXI_WINDOW_SIZE'], '1280x720')
+            self.assertIn('--unfocused', command)
 
 
 if __name__ == '__main__':

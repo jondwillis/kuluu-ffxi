@@ -24,7 +24,7 @@ class ReferenceRuntimeIsolation(unittest.TestCase):
 
     def prepare(self, root, credentials, profile='baseline', window='1280x720', environment=None, extra=()):
         main = REFERENCE['main']
-        with patch.dict(main.__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext}), \
+        with patch.dict(main.__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext, 'keep_user_focus': lambda: None}), \
                 patch.dict(os.environ, environment or {}, clear=True), \
                 patch('sys.argv', ['run-reference.py', '--credentials', str(credentials), '--reference-profile', profile, '--window', window, *extra]), \
                 patch('os.chdir'), patch('sys.stderr', new_callable=io.StringIO) as errors, \
@@ -177,7 +177,7 @@ from unittest.mock import patch
 script, fixture, credentials, profile, window = sys.argv[1:]
 sys.path.insert(0, str(Path(script).parent))
 main = runpy.run_path(script)['main']
-with patch.dict(main.__globals__, {'ROOT': Path(fixture), 'capture_stderr': contextlib.nullcontext}), patch('sys.argv', [script, '--credentials', credentials, '--reference-profile', profile, '--window', window]), patch('os.chdir'), patch('os.execv') as execute:
+with patch.dict(main.__globals__, {'ROOT': Path(fixture), 'capture_stderr': contextlib.nullcontext, 'keep_user_focus': lambda: None}), patch('sys.argv', [script, '--credentials', credentials, '--reference-profile', profile, '--window', window]), patch('os.chdir'), patch('os.execv') as execute:
     main()
     print(json.dumps({'argv': execute.call_args.args[1], 'fx': os.environ['FFXI_FX_FILE']}))
 """

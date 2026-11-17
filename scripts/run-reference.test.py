@@ -46,7 +46,7 @@ class ReferenceProfileTests(unittest.TestCase):
             ref, game, credentials = self.launcher_fixture(root)
             data = ref / 'build/milestone-evidence'
             main = REFERENCE['main']
-            with patch.dict(main.__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext}), \
+            with patch.dict(main.__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext, 'keep_user_focus': lambda: None}), \
                     patch('sys.argv', ['run-reference.py', '--credentials', str(credentials)]), \
                     patch('os.chdir') as change_directory, patch('os.execv') as execute:
                 main()
@@ -64,6 +64,20 @@ class ReferenceProfileTests(unittest.TestCase):
             self.assertEqual(os.environ['FFXI_FX'], '0')
             self.assertNotIn('synthetic-secret', arguments)
             self.assertEqual(os.environ['FFXI_PASSWORD'], 'synthetic-secret')
+            self.assertEqual(os.environ['SDL_WINDOW_ACTIVATE_WHEN_SHOWN'], '0')
+            self.assertEqual(os.environ['SDL_WINDOW_ACTIVATE_WHEN_RAISED'], '0')
+            self.assertEqual(os.environ['SDL_MAC_BACKGROUND_APP'], '1')
+
+    def test_focus_option_leaves_window_activation_to_the_host(self):
+        with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {}, clear=True):
+            root = Path(temp).resolve()
+            ref, _, credentials = self.launcher_fixture(root)
+            main = REFERENCE['main']
+            with patch.dict(main.__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext, 'keep_user_focus': lambda: None}), \
+                    patch('sys.argv', ['run-reference.py', '--credentials', str(credentials), '--focus']), \
+                    patch('os.chdir'), patch('os.execv'):
+                main()
+            self.assertFalse([key for key in os.environ if key.startswith('SDL_WINDOW_ACTIVATE') or key == 'SDL_MAC_BACKGROUND_APP'])
 
     def test_reference_override_owns_runtime_files(self):
         for explicit in (False, True):
@@ -80,7 +94,7 @@ class ReferenceProfileTests(unittest.TestCase):
                 if explicit:
                     argv += ['--reference-root', str(override)]
                 main = REFERENCE['main']
-                with patch.dict(main.__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext}), patch('sys.argv', argv), \
+                with patch.dict(main.__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext, 'keep_user_focus': lambda: None}), patch('sys.argv', argv), \
                         patch('os.chdir'), patch('os.execv') as execute:
                     main()
                 data = override / 'build/milestone-evidence'
@@ -103,7 +117,7 @@ class ReferenceProfileTests(unittest.TestCase):
                 (game / name).write_bytes(b'wrong build')
                 credentials.unlink()
                 main = REFERENCE['main']
-                with patch.dict(main.__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext}), \
+                with patch.dict(main.__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext, 'keep_user_focus': lambda: None}), \
                         patch('sys.argv', ['run-reference.py', '--credentials', str(credentials)]), \
                         patch('sys.stderr', new_callable=io.StringIO) as errors, \
                         patch('os.execv') as execute:

@@ -147,6 +147,12 @@ Inspect running containers before assuming these mappings still apply.
 The launcher forces 1280x720 windowed output and isolated runtime settings.
 It mutes audio by default. Pass `--sound` for normal audio.
 
+The launcher keeps the user's keyboard focus. It sets SDL's no-activate hints, so the host does not make its window key.
+macOS still activates the app when the launching terminal is frontmost; `scripts/launch_focus.py` then reactivates the previous app.
+Pass `--focus` (or `FFXI_LAUNCH_FOCUS=1`) only when a person will operate the window.
+The window opens visible on the desktop. The guest receives its activation messages either way.
+Do not activate a client window from a script or desktop tool unless the check requires real pointer or keyboard focus.
+
 The pinned app does not read `FFXI_AUDIO`; that variable alone leaves sound on.
 The launcher mutes with `SDL_AUDIODRIVER=dummy`: SDL takes the samples at the normal rate and plays nothing.
 Set the same variable for direct launches that must be silent.

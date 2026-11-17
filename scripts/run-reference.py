@@ -10,6 +10,7 @@ import stat
 import sys
 import tempfile
 
+from launch_focus import keep_user_focus
 from reference_stderr import capture_stderr
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -109,6 +110,10 @@ def write_private(path, payload):
     descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     with os.fdopen(descriptor, 'wb') as stream:
         stream.write(payload)
+
+
+NO_FOCUS_HINTS = {'SDL_MAC_BACKGROUND_APP': '1', 'SDL_WINDOW_ACTIVATE_WHEN_SHOWN': '0',
+                  'SDL_WINDOW_ACTIVATE_WHEN_RAISED': '0'}
 
 
 def prepare_profile(data, profile, *, reference_root=None):
@@ -232,6 +237,8 @@ def main():
                     default=os.environ.get('FFXI_ACCEPT_AGREEMENT') == '1',
                     help='Accept the known agreement once (default: FFXI_ACCEPT_AGREEMENT=1).')
     ap.add_argument('--character', default=os.environ.get('FFXI_CHARACTER') or None, help='Select this exact character name (default: FFXI_CHARACTER); does not accept the agreement.')
+    ap.add_argument('--focus', action='store_true', default=os.environ.get('FFXI_LAUNCH_FOCUS') == '1',
+                    help='Let the window take keyboard focus at launch (default: FFXI_LAUNCH_FOCUS=1); it opens unfocused otherwise.')
     ap.add_argument('--window', type=size, default=(1280, 720),
                     help='Window and 3D resolution, WIDTHxHEIGHT (registry 0001-0004; default 1280x720).')
     ap.add_argument('--reference-root', type=Path, default=Path(os.environ.get('XI_REFERENCE_ROOT') or ROOT / baseline['reference_root']),
@@ -292,12 +299,19 @@ def main():
         # The pinned app does not read FFXI_AUDIO. Every stream it plays goes through SDL, whose
         # dummy driver takes the samples at the normal rate and plays nothing.
         os.environ['SDL_AUDIODRIVER'] = 'dummy'
+    if not args.focus:
+        # SDL reads these hints from the environment. The app then neither activates at start nor
+        # makes its window key, so a launch leaves the user's keyboard focus where it was. The guest
+        # still receives its activation messages, which the host sends without an OS focus event.
+        os.environ.update(NO_FOCUS_HINTS)
     # Load the workspace adapter sources even when the app predates this patch.
     os.environ['FFXI_ADDONS_LUA'] = str(ref / 'host/addons/lua')
     exe = ref / 'build/Final Fantasy XI.app/Contents/MacOS/Final Fantasy XI'
     if not exe.is_file():
         ap.error(f'No reference app under {ref}/build.')
     os.chdir(ref)
+    if not args.focus:
+        keep_user_focus()
     with capture_stderr():
         os.execv(str(exe), [str(exe), '--game', str(args.game), '--server', '127.0.0.1', '--authport', '58431',
                            '--dataport', '58430', '--viewport', '58001', '--user', credentials['user'],

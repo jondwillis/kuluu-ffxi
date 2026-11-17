@@ -11,6 +11,8 @@ import subprocess
 import sys
 import tempfile
 
+from launch_focus import keep_user_focus
+
 ROOT = Path(__file__).resolve().parents[1]
 
 def prepare_graphics_profile(env, profile, ui_scale=1.0):
@@ -73,6 +75,7 @@ def main():
     parser.add_argument('--character', default=os.environ.get('KULUU_CHARACTER') or None, help='Select this exact character name (default: KULUU_CHARACTER); combine with --credentials for automatic login.')
     parser.add_argument('--menu-profile', choices=['baseline', 'enhanced'], default=os.environ.get('KULUU_MENU_PROFILE', 'enhanced'), help='Command menu composition; enhanced retains native Graphics/Debug access.')
     parser.add_argument('--graphics-profile', choices=['minimal-ui', 'saved'], default=os.environ.get('KULUU_VERIFICATION_GRAPHICS_PROFILE', 'minimal-ui'), help='minimal-ui isolates Minimum graphics at 30 FPS; saved retains caller settings for matched graphics/timing tests.')
+    parser.add_argument('--focus', action='store_true', default=os.environ.get('KULUU_LAUNCH_FOCUS') == '1', help='Let the window take keyboard focus at launch (default: KULUU_LAUNCH_FOCUS=1); it opens unfocused otherwise.')
     parser.add_argument('--ui-scale', type=float, default=1.0, help='UI Scale for the minimal-ui profile, 0.5 to 2.0 (default 1.0); for layout checks at another scale.')
     args = parser.parse_args()
     if not 0.5 <= args.ui_scale <= 2.0:
@@ -106,9 +109,13 @@ def main():
         command.append('--mute')
     if args.character:
         command.extend(['--character', args.character])
+    if not args.focus:
+        command.append('--unfocused')
     runtime = prepare_graphics_profile(env, args.graphics_profile, args.ui_scale)
     if runtime:
         print(f'[run-client] minimal-ui: Minimum, 30 FPS, UI Scale {args.ui_scale}; isolated settings: {runtime}', flush=True)
+    if not args.focus:
+        keep_user_focus()
     os.execve(exe, command, env)
 
 if __name__ == '__main__':

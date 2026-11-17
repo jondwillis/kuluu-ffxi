@@ -27,7 +27,7 @@ def bundled(ref, entries=None):
 class ControllerSeedTests(unittest.TestCase):
     def launch(self, root, credentials, *args):
         main = REFERENCE['main']
-        with patch.dict(main.__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext}), \
+        with patch.dict(main.__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext, 'keep_user_focus': lambda: None}), \
                 patch('sys.argv', ['run-reference.py', '--credentials', str(credentials), *args]), \
                 patch('os.chdir'), patch('os.execv') as execute, contextlib.redirect_stderr(io.StringIO()):
             main()
@@ -88,7 +88,7 @@ class ControllerSeedTests(unittest.TestCase):
                 elif variant is not None:
                     bundled(ref, variant)
                 main = REFERENCE['main']
-                with patch.dict(main.__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext}), \
+                with patch.dict(main.__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext, 'keep_user_focus': lambda: None}), \
                         patch('sys.argv', ['run-reference.py', '--credentials', str(credentials), '--controller-trial-seed']), \
                         patch('os.execv') as execute, contextlib.redirect_stderr(io.StringIO()):
                     with self.assertRaises(SystemExit):
