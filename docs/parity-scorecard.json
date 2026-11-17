@@ -12810,10 +12810,10 @@
   },
   {
    "scenario": "Style held through an equipment change: reference wearer seen by the Kuluu observer",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-2td1",
-   "reason": "Reference lock on plus GM equipItem was driven but the Kuluu camera did not frame the reference character after the observer refresh (pairs/sl.png); needs a Kuluu camera turn toward the wearer (Kuluu has no camera readout) and a fresh paired run.",
-   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (row 6; pairs/sl.png)",
+   "reason": "Kuluu observer framing the reference wearer (ref at +4.5 x, +4 z of the observer; Kuluu camera behind its heading-0 character). Reference wearer: lock on, then Hume Slacks, Hume M Boots, Hume M Gloves equipped: the Kuluu observer keeps the locked look after the wearer is re-positioned away and back (n1/s3.png vs s6.png identical); after '/lockstyle off' the observer shows brown boots and gloves (n1/s9c.png) matching the wearer's own reference view (r1/lock-own.png). The first observer frame after lock-off still showed the locked look and updated within about 30 s. Scope: legs, feet and hands; body piece unequip via GM did not run (bag full).",
+   "evidence": "artifacts/parity-survey-e366/g7/n1/lock-sheet.png; artifacts/parity-survey-e366/g7/n1/s9c.png; artifacts/parity-survey-e366/g7/r1/lock-own.png",
    "family": "equipment"
   },
   {
