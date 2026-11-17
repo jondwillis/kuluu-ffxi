@@ -7,5 +7,10 @@ Another session may run implement mode at the same time, and our own subagents m
 After any context compaction, reload bead-cycle and the skills the current Bead touches.
 Each turn, report: Beads created, updated, decided, and restructured; and the unverified total from `python3 scripts/parity_scorecard.py`.
 @turns Also report turns used.
-Done when the scorecard has no `unverified` row, every `different` or `missing` row has reason class `needs-fix` or `intentional`, and every `needs-fix` row names a Bead that meets the handoff contract.
+Before declaring the goal done, triage every queued parity row by family using the bead-cycle re-trial pass.
+Run the comparisons that can proceed. Record any blocker and what is needed to resume in the owning or follow-up Bead.
+After triage, the goal is done when all three conditions hold:
+- The scorecard has no `unverified` rows.
+- Every `different` or `missing` row has reason class `needs-fix` or `intentional`.
+- Every `needs-fix` row names a Bead that meets the handoff contract.
 @turns Stop after {turns} turns even if work remains.

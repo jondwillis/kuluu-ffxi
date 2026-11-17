@@ -7,5 +7,7 @@ Another session may run survey mode at the same time, and our own subagents may 
 After any context compaction, reload bead-cycle and the skills the current Bead touches.
 Each turn, report: Beads closed with their commits, Beads blocked with cause, and the re-trial queue size from `python3 scripts/parity_scorecard.py --check-beads`.
 @turns Also report turns used.
-Done when `bd ready` shows no Bead that implement mode can advance.
+Before declaring the goal done, triage every queued parity row by family using the bead-cycle re-trial pass.
+Run the comparisons that can proceed. Record any blocker and what is needed to resume in the owning or follow-up Bead.
+The goal is done after that triage and when `bd ready` shows no Bead that implement mode can advance.
 @turns Stop after {turns} turns even if work remains.
