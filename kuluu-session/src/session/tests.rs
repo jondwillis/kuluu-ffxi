@@ -7963,3 +7963,37 @@ fn conquest_request_has_the_observed_header_only_shape() {
     assert_eq!(u16::from_le_bytes([bytes[0], bytes[1]]),
         ffxi_proto::framing::subpacket_header_word(ffxi_proto::map::c2s::CONQUEST, 1));
 }
+
+#[test]
+fn history_failure_maps_to_unavailable_without_error_text() {
+    let err = anyhow::anyhow!("deadline has elapsed").context("AH history request timed out");
+    let event = history_event(Err(err), true);
+    assert!(
+        matches!(event, AgentEvent::AuctionHistoryUnavailable),
+        "a failed lookup carries no error text"
+    );
+
+    let mut state = crate::state::SessionState::default();
+    state.apply_event(&event);
+    assert_eq!(
+        state.auction.history,
+        crate::state::AuctionHistory::Unavailable
+    );
+}
+
+#[test]
+fn history_answer_maps_to_results() {
+    let answer = ffxi_proto::search::AhHistory {
+        item_id: 4096,
+        open_listings: 0,
+        category: 35,
+        sales: Vec::new(),
+    };
+    let event = history_event(Ok(answer), false);
+    let mut state = crate::state::SessionState::default();
+    state.apply_event(&event);
+    assert!(matches!(
+        state.auction.history,
+        crate::state::AuctionHistory::Empty(_)
+    ));
+}

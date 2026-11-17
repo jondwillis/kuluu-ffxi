@@ -1771,7 +1771,7 @@ pub struct AuctionUi {
     #[serde(default)]
     pub open_generation: u32,
     pub browse: Option<AhCatalogView>,
-    pub history: Option<AhHistoryView>,
+    pub history: AuctionHistory,
     pub sales_status: [Option<AhSaleStatus>; AH_SALES_SLOT_COUNT],
     /// Last AskCommit fee quote, awaiting the sell confirm.
     pub fee_quote: Option<AhFeeQuote>,
@@ -1805,6 +1805,27 @@ pub struct AhListingView {
     pub singles_for_sale: u32,
     /// Stacks currently up for sale; `None` = item is not stackable.
     pub stacks_for_sale: Option<u32>,
+}
+
+/// Price-history lookup state; mirror of the session's `AuctionHistory`.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum AuctionHistory {
+    #[default]
+    Idle,
+    Pending,
+    Entries(AhHistoryView),
+    Empty(AhHistoryView),
+    Unavailable,
+}
+
+impl AuctionHistory {
+    /// The answered history, if the server replied.
+    pub fn view(&self) -> Option<&AhHistoryView> {
+        match self {
+            Self::Entries(v) | Self::Empty(v) => Some(v),
+            Self::Idle | Self::Pending | Self::Unavailable => None,
+        }
+    }
 }
 
 /// Price history for one item in one form (single or stack).
@@ -2545,11 +2566,6 @@ pub enum ViewerEvent {
         ok: bool,
     },
 
-    /// A search-server round trip (browse/history) failed.
-    AuctionSearchFailed {
-        message: String,
-    },
-
     /// An event session opened. Everything a [`CutsceneCue`] changes is scoped
     /// to the span between this and [`ViewerEvent::CutsceneEnded`].
     CutsceneStarted {
@@ -2761,7 +2777,7 @@ mod tests {
                     },
                 ],
             }),
-            history: Some(AhHistoryView {
+            history: AuctionHistory::Entries(AhHistoryView {
                 item_id: 4570,
                 stack: true,
                 open_listings: 3,

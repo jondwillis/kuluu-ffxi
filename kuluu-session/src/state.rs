@@ -833,11 +833,48 @@ pub struct AuctionState {
     /// each open exactly once by comparing generations (kuluu-next-q86).
     pub open_generation: u32,
     pub browse: Option<AhCatalogView>,
-    pub history: Option<AhHistoryView>,
+    pub history: AuctionHistory,
     pub sales_status: [Option<AhSaleStatus>; AUCTION_SLOTS],
     /// Last AskCommit fee quote; consumed by `AgentCommand::AhSellConfirm`.
     pub fee_quote: Option<AhFeeQuote>,
     pub busy: Option<AuctionBusy>,
+}
+
+/// Price-history lookup state for the item being priced. The search server
+/// may be slow or unreachable, so a failed lookup is a normal state that the
+/// Price Set window renders without rows, not an error to report.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum AuctionHistory {
+    /// No lookup since the last reset.
+    #[default]
+    Idle,
+    /// A lookup is in flight; rows from an earlier item are not shown.
+    Pending,
+    /// The server answered with at least one sale.
+    Entries(AhHistoryView),
+    /// The server answered with no sales.
+    Empty(AhHistoryView),
+    /// The lookup failed (timeout, unreachable, malformed reply). Detail goes to tracing only.
+    Unavailable,
+}
+
+impl AuctionHistory {
+    /// Classify a server answer.
+    pub fn from_answer(view: AhHistoryView) -> Self {
+        if view.sales.is_empty() {
+            Self::Empty(view)
+        } else {
+            Self::Entries(view)
+        }
+    }
+
+    /// The answered history, if the server replied.
+    pub fn view(&self) -> Option<&AhHistoryView> {
+        match self {
+            Self::Entries(v) | Self::Empty(v) => Some(v),
+            Self::Idle | Self::Pending | Self::Unavailable => None,
+        }
+    }
 }
 
 /// Which retail spinner the in-flight AH op renders ("Downloading data .." /
@@ -2864,7 +2901,10 @@ impl SessionState {
             }
             AgentEvent::MountsKnownUpdated { ids } => {
                 if !self.char_id.is_some_and(|id| id != 0)
-                    || !matches!(self.stage, Stage::MapBootstrap | Stage::Zoning | Stage::InZone)
+                    || !matches!(
+                        self.stage,
+                        Stage::MapBootstrap | Stage::Zoning | Stage::InZone
+                    )
                 {
                     return false;
                 }
@@ -3440,11 +3480,21 @@ impl SessionState {
                 true
             }
             AgentEvent::AuctionHistoryResults { history } => {
-                self.auction.history = Some(history.clone());
+                self.auction.history = AuctionHistory::from_answer(history.clone());
                 self.auction.busy = None;
                 true
             }
-            AgentEvent::AuctionSearchFailed { .. } => {
+            AgentEvent::AuctionHistoryPending => {
+                let changed = self.auction.history != AuctionHistory::Pending;
+                self.auction.history = AuctionHistory::Pending;
+                changed
+            }
+            AgentEvent::AuctionHistoryUnavailable => {
+                self.auction.history = AuctionHistory::Unavailable;
+                self.auction.busy = None;
+                true
+            }
+            AgentEvent::AuctionSearchFailed => {
                 let changed = self.auction.busy.is_some();
                 self.auction.busy = None;
                 changed
@@ -4257,10 +4307,14 @@ pub enum AgentEvent {
         history: AhHistoryView,
     },
 
-    /// A search-server round-trip failed (unreachable, timeout, bad frame).
-    AuctionSearchFailed {
-        message: String,
-    },
+    /// A price-history lookup was dispatched; the previous item's rows are stale.
+    AuctionHistoryPending,
+
+    /// The price-history lookup failed (unreachable, timeout, bad frame).
+    AuctionHistoryUnavailable,
+
+    /// A browse round-trip failed (unreachable, timeout, bad frame). Detail is traced, not shown.
+    AuctionSearchFailed,
 
     /// s2c AskCommit: the listing-fee quote (`quote: None` on rejection, with
     /// the LSB message code in `result` — 197 from auctionutils SellingItems).

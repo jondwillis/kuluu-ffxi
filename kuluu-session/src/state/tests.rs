@@ -1958,9 +1958,7 @@ fn auction_events_fold_open_browse_history_and_busy() {
     s.apply_event(&AgentEvent::AuctionOpStarted {
         op: AuctionBusy::Downloading,
     });
-    s.apply_event(&AgentEvent::AuctionSearchFailed {
-        message: "connection refused".into(),
-    });
+    s.apply_event(&AgentEvent::AuctionSearchFailed);
     assert_eq!(s.auction.busy, None, "failure clears the spinner");
 
     s.apply_event(&AgentEvent::AuctionHistoryResults {
@@ -1977,7 +1975,16 @@ fn auction_events_fold_open_browse_history_and_busy() {
             }],
         },
     });
-    assert_eq!(s.auction.history.as_ref().unwrap().sales.len(), 1);
+    assert_eq!(s.auction.history.view().unwrap().sales.len(), 1);
+
+    s.apply_event(&AgentEvent::AuctionHistoryPending);
+    assert_eq!(s.auction.history, AuctionHistory::Pending);
+    s.apply_event(&AgentEvent::AuctionOpStarted {
+        op: AuctionBusy::Downloading,
+    });
+    s.apply_event(&AgentEvent::AuctionHistoryUnavailable);
+    assert_eq!(s.auction.history, AuctionHistory::Unavailable);
+    assert_eq!(s.auction.busy, None, "unavailable clears the spinner");
 
     s.apply_event(&AgentEvent::AuctionOpStarted {
         op: AuctionBusy::PlacingBid,
@@ -2905,7 +2912,9 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::AuctionOpStarted { .. } => (),
         AgentEvent::AuctionBrowseResults { .. } => (),
         AgentEvent::AuctionHistoryResults { .. } => (),
-        AgentEvent::AuctionSearchFailed { .. } => (),
+        AgentEvent::AuctionSearchFailed => (),
+        AgentEvent::AuctionHistoryPending => (),
+        AgentEvent::AuctionHistoryUnavailable => (),
         AgentEvent::AuctionSellQuote { .. } => (),
         AgentEvent::AuctionSellRequested => (),
         AgentEvent::AuctionSellResult { .. } => (),

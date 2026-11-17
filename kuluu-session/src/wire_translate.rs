@@ -213,6 +213,33 @@ fn bazaar_to_wire(b: &crate::state::BazaarView) -> wire::BazaarView {
     }
 }
 
+fn history_to_wire(h: &crate::state::AuctionHistory) -> wire::AuctionHistory {
+    use crate::state::AuctionHistory as H;
+    let view = |h: &crate::state::AhHistoryView| wire::AhHistoryView {
+        item_id: h.item_id,
+        stack: h.stack,
+        open_listings: h.open_listings,
+        category: h.category,
+        sales: h
+            .sales
+            .iter()
+            .map(|s| wire::AhSaleView {
+                price: s.price,
+                sell_date: s.sell_date,
+                seller: s.seller.clone(),
+                buyer: s.buyer.clone(),
+            })
+            .collect(),
+    };
+    match h {
+        H::Idle => wire::AuctionHistory::Idle,
+        H::Pending => wire::AuctionHistory::Pending,
+        H::Entries(h) => wire::AuctionHistory::Entries(view(h)),
+        H::Empty(h) => wire::AuctionHistory::Empty(view(h)),
+        H::Unavailable => wire::AuctionHistory::Unavailable,
+    }
+}
+
 fn auction_to_wire(a: &crate::state::AuctionState) -> wire::AuctionUi {
     wire::AuctionUi {
         open: a.open,
@@ -230,22 +257,7 @@ fn auction_to_wire(a: &crate::state::AuctionState) -> wire::AuctionUi {
                 })
                 .collect(),
         }),
-        history: a.history.as_ref().map(|h| wire::AhHistoryView {
-            item_id: h.item_id,
-            stack: h.stack,
-            open_listings: h.open_listings,
-            category: h.category,
-            sales: h
-                .sales
-                .iter()
-                .map(|s| wire::AhSaleView {
-                    price: s.price,
-                    sell_date: s.sell_date,
-                    seller: s.seller.clone(),
-                    buyer: s.buyer.clone(),
-                })
-                .collect(),
-        }),
+        history: history_to_wire(&a.history),
         sales_status: a.sales_status.clone().map(|slot| {
             slot.map(|s| wire::AhSaleStatus {
                 stat: s.stat,
@@ -569,9 +581,6 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
         } => Some(wire::ViewerEvent::AuctionSellRefused { result }),
         AgentEvent::AuctionCancelResult { slot, ok, .. } => {
             Some(wire::ViewerEvent::AuctionCancelResult { slot, ok })
-        }
-        AgentEvent::AuctionSearchFailed { message } => {
-            Some(wire::ViewerEvent::AuctionSearchFailed { message })
         }
         AgentEvent::CutsceneStarted { event_id } => {
             Some(wire::ViewerEvent::CutsceneStarted { event_id })
@@ -1831,7 +1840,7 @@ mod tests {
     fn auction_state_crosses_the_wire_boundary() {
         use crate::state::{
             AhCatalogView, AhFeeQuote, AhHistoryView, AhListingView, AhSaleStatus, AhSaleView,
-            AuctionBusy, AuctionState, AUCTION_SLOTS,
+            AuctionBusy, AuctionHistory, AuctionState, AUCTION_SLOTS,
         };
 
         let mut s = SessionState::default();
@@ -1864,7 +1873,7 @@ mod tests {
                     },
                 ],
             }),
-            history: Some(AhHistoryView {
+            history: AuctionHistory::Entries(AhHistoryView {
                 item_id: 4570,
                 stack: true,
                 open_listings: 3,
@@ -1907,7 +1916,9 @@ mod tests {
             "unstackable stays None"
         );
 
-        let h = a.history.expect("history on the wire");
+        let wire::AuctionHistory::Entries(h) = a.history else {
+            panic!("history on the wire")
+        };
         assert_eq!(
             (h.item_id, h.stack, h.open_listings, h.category),
             (4570, true, 3, 7)

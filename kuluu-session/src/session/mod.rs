@@ -8739,6 +8739,9 @@ fn spawn_ah_search(
     let _ = event_tx.send(AgentEvent::AuctionOpStarted {
         op: crate::state::AuctionBusy::Downloading,
     });
+    if matches!(query, AhSearchQuery::History { .. }) {
+        let _ = event_tx.send(AgentEvent::AuctionHistoryPending);
+    }
     let inflight = inflight.clone();
     let event_tx = event_tx.clone();
     tokio::spawn(async move {
@@ -8750,25 +8753,39 @@ fn spawn_ah_search(
                         total: catalog.total,
                         listings: catalog.listings.into_iter().map(Into::into).collect(),
                     },
-                    Err(e) => AgentEvent::AuctionSearchFailed {
-                        message: format!("AH browse: {e:#}"),
-                    },
+                    Err(e) => {
+                        tracing::warn!(error = %format!("{e:#}"), "AH browse failed");
+                        AgentEvent::AuctionSearchFailed
+                    }
                 }
             }
             AhSearchQuery::History { item_id, stack } => {
-                match crate::search_client::ah_history(&endpoint, item_id, stack).await {
-                    Ok(h) => AgentEvent::AuctionHistoryResults {
-                        history: crate::state::AhHistoryView::from_wire(h, stack),
-                    },
-                    Err(e) => AgentEvent::AuctionSearchFailed {
-                        message: format!("AH history: {e:#}"),
-                    },
-                }
+                history_event(
+                    crate::search_client::ah_history(&endpoint, item_id, stack).await,
+                    stack,
+                )
             }
         };
         inflight.store(false, Ordering::Release);
         let _ = event_tx.send(event);
     });
+}
+
+/// Map a history lookup outcome to its event. The error chain goes to tracing
+/// only; the player sees an unavailable history, never the internal text.
+fn history_event(
+    result: anyhow::Result<ffxi_proto::search::AhHistory>,
+    stack: bool,
+) -> AgentEvent {
+    match result {
+        Ok(h) => AgentEvent::AuctionHistoryResults {
+            history: crate::state::AhHistoryView::from_wire(h, stack),
+        },
+        Err(e) => {
+            tracing::warn!(error = %format!("{e:#}"), "AH history unavailable");
+            AgentEvent::AuctionHistoryUnavailable
+        }
+    }
 }
 
 /// Returns whether the datagram left; a failure is reported.

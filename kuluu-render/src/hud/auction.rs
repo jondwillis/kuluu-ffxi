@@ -1095,11 +1095,6 @@ pub fn auction_chat_echo_system(
                     line: white(CHAT_PARTIAL_STACK.to_string()),
                 });
             }
-            ViewerEvent::AuctionSearchFailed { message } => {
-                toasts.write(ToastEvent::system(format!(
-                    "Auction search failed: {message}"
-                )));
-            }
             _ => {}
         }
     }
@@ -1511,7 +1506,7 @@ fn frame_model(
             if busy_download {
                 return model;
             }
-            if let Some(h) = snap.auction.history.as_ref() {
+            if let Some(h) = snap.auction.history.view() {
                 model.hist = Some(HistModel {
                     header: history_header(h),
                     header_item: Some(h.item_id),
@@ -1583,7 +1578,7 @@ fn frame_model(
             stack,
             spinner,
         } => {
-            model.hist = snap.auction.history.as_ref().map(|h| HistModel {
+            model.hist = snap.auction.history.view().map(|h| HistModel {
                 header: sell_history_header(h, *stack, sell.quantity),
                 header_item: Some(sell.item_no),
                 rows: h.sales.clone(),
