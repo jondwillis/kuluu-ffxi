@@ -140,6 +140,25 @@ pub struct SessionPorts {
     pub map_host_override: Option<String>,
 }
 
+impl SessionPorts {
+    /// The ports of a launcher server profile. A session must use the
+    /// selected profile's ports, not the command line's, or it reaches the
+    /// right host on the wrong ports. `map_host_override` stays a
+    /// command-line setting.
+    pub(crate) fn for_profile(
+        profile: &crate::launcher_store::ServerProfile,
+        map_host_override: Option<String>,
+    ) -> Self {
+        Self {
+            auth_port: profile.auth_port,
+            data_port: profile.data_port,
+            view_port: profile.view_port,
+            search_port: profile.search_port(),
+            map_host_override,
+        }
+    }
+}
+
 #[derive(Resource, Default, Clone)]
 pub(crate) struct RelayListen(
     #[allow(dead_code, reason = "read only when feature = \"relay\"")]

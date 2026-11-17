@@ -57,6 +57,16 @@ pub(crate) fn apply_server_profile(commands: &mut Commands, profile: &ServerProf
         server: profile.host.clone(),
         profile_name: Some(profile.name.clone()),
     });
+    let profile = profile.clone();
+    commands.queue(move |world: &mut World| {
+        let map_host_override = world
+            .get_resource::<super::SessionPorts>()
+            .and_then(|ports| ports.map_host_override.clone());
+        world.insert_resource(super::SessionPorts::for_profile(
+            &profile,
+            map_host_override,
+        ));
+    });
 }
 
 fn sync_window_title(
@@ -1262,6 +1272,48 @@ fn direct_mode_charlist_autoselect(
 
 #[cfg(test)]
 mod tests {
+
+    /// A client started with the local trial's ports that then picks the
+    /// HorizonXI profile must send its session and search traffic to the
+    /// profile's ports. The trial search port 58002 drops connections on
+    /// play.horizonxi.com, so AH history timed out (kuluu-next-zdd.49).
+    #[test]
+    fn selecting_a_profile_replaces_the_command_line_session_ports() {
+        let mut app = App::new();
+        app.insert_resource(super::super::SessionPorts {
+            auth_port: 58431,
+            data_port: 58430,
+            view_port: 58001,
+            search_port: 58002,
+            map_host_override: Some("10.0.0.5".into()),
+        });
+        let hxi = crate::launcher_store::server_templates()
+            .into_iter()
+            .find(|t| t.label == "HorizonXI")
+            .expect("HorizonXI template")
+            .profile;
+        app.add_systems(Update, move |mut commands: Commands| {
+            apply_server_profile(&mut commands, &hxi);
+        });
+        app.update();
+
+        let ports = app.world().resource::<super::super::SessionPorts>();
+        assert_eq!(ports.auth_port, ffxi_proto::login::LOGIN_AUTH_PORT);
+        assert_eq!(ports.data_port, ffxi_proto::login::LOGIN_DATA_PORT);
+        assert_eq!(ports.view_port, ffxi_proto::login::LOGIN_VIEW_PORT);
+        assert_eq!(ports.search_port, kuluu_session::search_client::SEARCH_PORT);
+        assert_eq!(ports.map_host_override.as_deref(), Some("10.0.0.5"));
+    }
+
+    #[test]
+    fn a_saved_search_port_overrides_the_lsb_default() {
+        let profile = crate::launcher_store::ServerProfile {
+            search_port: Some(58002),
+            ..crate::launcher_store::ServerProfile::lsb_defaults("trial", "127.0.0.1")
+        };
+        let ports = super::super::SessionPorts::for_profile(&profile, None);
+        assert_eq!(ports.search_port, 58002);
+    }
 
     #[test]
     fn switching_server_profiles_drops_the_lobby_opened_by_the_last_one() {

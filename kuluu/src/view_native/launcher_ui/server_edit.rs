@@ -388,6 +388,7 @@ fn save_form(form: &mut ServerEditForm, next: &mut NextState<LauncherState>) {
         preferred_client: form.preferred_client.clone(),
         terms_acknowledged,
         cert_sha256: None,
+        search_port: existing.and_then(|existing| existing.search_port),
     };
     if let Some(existing) = existing {
         profile.inherit_certificate_pin(existing);

@@ -942,6 +942,7 @@ mod era_tests {
             preferred_client: None,
             terms_acknowledged: false,
             cert_sha256: None,
+            search_port: None,
         }
     }
 

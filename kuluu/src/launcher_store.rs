@@ -78,9 +78,19 @@ pub struct ServerProfile {
     /// the profile's host or auth port changes.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cert_sha256: Option<String>,
+
+    /// The search-server port for auction browse and history. Unset means
+    /// the LSB default, kuluu_session::search_client::SEARCH_PORT.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub search_port: Option<u16>,
 }
 
 impl ServerProfile {
+    pub fn search_port(&self) -> u16 {
+        self.search_port
+            .unwrap_or(kuluu_session::search_client::SEARCH_PORT)
+    }
+
     /// Keeps the saved certificate pin only while `self` still names the
     /// same auth endpoint as `previous`.
     pub fn inherit_certificate_pin(&mut self, previous: &ServerProfile) {
@@ -169,6 +179,7 @@ impl ServerProfile {
             preferred_client: None,
             terms_acknowledged: false,
             cert_sha256: None,
+            search_port: None,
         }
     }
 
