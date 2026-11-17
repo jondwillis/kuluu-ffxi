@@ -175,7 +175,7 @@ pub struct Bindings {
 
 impl Default for Bindings {
     fn default() -> Self {
-        Preset::Compact2.bindings()
+        Preset::default().bindings()
     }
 }
 
@@ -719,17 +719,5 @@ mod tests {
         let v1: Vec<_> = b1.iter().collect();
         let v2: Vec<_> = b2.iter().collect();
         assert_eq!(v1, v2);
-    }
-
-    #[test]
-    fn default_is_compact2() {
-        let b = Bindings::default();
-        assert_eq!(
-            b.get(Action::MoveForward),
-            Some(KeyBind::new(KeyCode::KeyW))
-        );
-
-        assert_eq!(b.get(Action::RotateLeft), Some(KeyBind::new(KeyCode::KeyQ)));
-        assert_eq!(b.get(Action::StrafeLeft), None);
     }
 }

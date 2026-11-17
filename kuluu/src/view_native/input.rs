@@ -2758,7 +2758,7 @@ mod tests {
         let (tx, rx) = mpsc::channel(32);
         app.add_plugins(MinimalPlugins)
             .init_resource::<ButtonInput<KeyCode>>()
-            .init_resource::<Bindings>()
+            .insert_resource(kuluu_render::keybinds::Preset::Compact2.bindings())
             .init_resource::<SceneState>()
             .insert_resource(CommandTx(tx))
             .init_resource::<InputMode>()

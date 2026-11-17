@@ -6,9 +6,10 @@ use super::{Action, Bindings, KeyBind};
 pub enum Preset {
     Compact1,
 
-    #[default]
     Compact2,
 
+    /// Reference Full keyboard layout; the baseline default.
+    #[default]
     Standard,
 
     Custom,
@@ -149,6 +150,7 @@ pub fn standard() -> Bindings {
     ]);
     let mut bindings = Bindings::from_pairs(pairs);
     bindings.set_alternate(Action::ConfirmAction, KeyBind::new(KeyCode::NumpadEnter));
+    bindings.set_alternate(Action::OpenMenu, KeyBind::new(KeyCode::NumpadSubtract));
     bindings
 }
 
@@ -237,6 +239,44 @@ mod tests {
         );
         assert_eq!(b.get(Action::StrafeLeft), None);
         assert_eq!(b.get(Action::StrafeRight), None);
+    }
+
+    #[test]
+    fn default_preset_is_the_reference_full_layout() {
+        assert_eq!(Preset::default(), Preset::Standard);
+        let b = Preset::default().bindings();
+        assert_eq!(
+            b.get(Action::MoveForward),
+            Some(KeyBind::new(KeyCode::Numpad8))
+        );
+        assert_eq!(
+            b.get(Action::MoveBackward),
+            Some(KeyBind::new(KeyCode::Numpad2))
+        );
+        assert_eq!(
+            b.get(Action::TurnLeft),
+            Some(KeyBind::new(KeyCode::Numpad4))
+        );
+        assert_eq!(
+            b.get(Action::TurnRight),
+            Some(KeyBind::new(KeyCode::Numpad6))
+        );
+        assert!(b.matches_keycode(Action::OpenMenu, KeyCode::NumpadSubtract));
+        assert!(b.matches_keycode(Action::OpenMenu, KeyCode::Minus));
+        assert!(!b.matches_keycode(Action::MoveForward, KeyCode::KeyW));
+        assert_eq!(
+            Bindings::default().get(Action::MoveForward),
+            b.get(Action::MoveForward)
+        );
+    }
+
+    #[test]
+    fn only_the_full_layout_opens_the_menu_from_numpad_minus() {
+        for preset in [Preset::Compact1, Preset::Compact2] {
+            assert!(!preset
+                .bindings()
+                .matches_keycode(Action::OpenMenu, KeyCode::NumpadSubtract));
+        }
     }
 
     #[test]
