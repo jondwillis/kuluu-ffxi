@@ -3495,6 +3495,11 @@ impl SessionState {
                 self.auction.busy = Some(*op);
                 changed
             }
+            AgentEvent::PartyMemberListRequested => {
+                let changed = self.party_member_list != PartyMemberList::Idle;
+                self.party_member_list = PartyMemberList::Idle;
+                changed
+            }
             AgentEvent::PartyGroupId { group_id } => {
                 let next = if *group_id == 0 {
                     PartyMemberList::Rows {
@@ -3985,6 +3990,10 @@ pub enum AgentEvent {
     PartyTableReset {
         members: Vec<ffxi_proto::decode::GroupTblEntry>,
     },
+
+    /// A Member List request left the client. Rows of an earlier request no
+    /// longer apply.
+    PartyMemberListRequested,
 
     /// s2c 0x0E1: the server-side party id, zero when not in a party. A
     /// nonzero id starts the search-server party-list query.

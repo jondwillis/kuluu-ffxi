@@ -935,6 +935,21 @@ pub(super) fn handle_menu_key(
         return None;
     }
 
+    if let Some(cursor) = stack.party_member_list.as_mut() {
+        if bindings.matches_logical(Action::NavCancel, key) {
+            stack.party_member_list = None;
+        } else if bindings.matches_logical(Action::NavDown, key) {
+            let last = kuluu_render::hud::party_member_list::row_count(
+                &scene_state.snapshot.party_member_list,
+            )
+            .saturating_sub(1);
+            *cursor = (*cursor + 1).min(last);
+        } else if bindings.matches_logical(Action::NavUp, key) {
+            *cursor = cursor.saturating_sub(1);
+        }
+        return None;
+    }
+
     // The Map screen is a bespoke full-screen surface (full-screen map + a
     // top-right command submenu drilling into Markers/Wide Scan/Change Map),
     // with its own submode navigation, so it intercepts before generic routing.

@@ -651,6 +651,8 @@ pub struct MenuStack {
     /// The party-list member picker of Chg. Leader or Rmv. Member. The Party
     /// level stays on top and drawn while it owns the keys.
     pub party_pick: Option<crate::hud::party_menu::PartyMemberPick>,
+    /// Selected search result while the Member List is open above the Party menu.
+    pub party_member_list: Option<usize>,
 }
 
 impl MenuStack {
@@ -691,6 +693,7 @@ impl MenuStack {
             absorb_open_minus: true,
             party_request: None,
             party_pick: None,
+            party_member_list: None,
         }
     }
 
@@ -823,7 +826,10 @@ impl MenuStack {
                         self.equipment_viewport = Default::default();
                         self.equipment_pending_item = None;
                     }
-                    MenuKind::Party(_) => self.party_pick = None,
+                    MenuKind::Party(_) => {
+                        self.party_pick = None;
+                        self.party_member_list = None;
+                    }
                     _ => {}
                 }
             }

@@ -223,6 +223,8 @@ pub enum PartyIntent {
     ChangeLeader,
     /// Pick a member on the party list and remove them from the party.
     RemoveMember,
+    /// Ask for the party id and open the Member List window.
+    MemberList,
 }
 
 /// What the member picked on the party list receives.
@@ -317,7 +319,10 @@ const FIND_MEMBER: PartyRow = row(
     "Find Member",
     "Search current region for characters who are seeking parties.",
 );
-const MEMBER_LIST: PartyRow = row("Member List", "View party member details.");
+const MEMBER_LIST: PartyRow = PartyRow {
+    intent: PartyIntent::MemberList,
+    ..row("Member List", "View party member details.")
+};
 const REQUEST: PartyRow = row("Request", "Enter request acceptance mode.");
 const VIEW_REQUEST: PartyRow = row(
     "View Request",

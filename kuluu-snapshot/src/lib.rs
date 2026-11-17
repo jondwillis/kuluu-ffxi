@@ -156,7 +156,8 @@ pub use self_chat::*;
 // v79: Publish scoped Linkshell item receipts for inventory consumers.
 // v80: Publish independent Conquest world and points receipts.
 // v81: CutsceneCue::ActorModelHidden - an event's model hold apart from its hide flag.
-pub const PROTOCOL_VERSION: u32 = 81;
+// v82: SceneSnapshot.party_member_list - the Party > Member List search answer.
+pub const PROTOCOL_VERSION: u32 = 82;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -896,6 +897,42 @@ pub struct ChatLine {
     pub stamp: String,
 }
 
+/// The Party > Member List answer as the window needs it.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PartyMemberListView {
+    pub state: PartyMemberListState,
+    /// Rows in server order; filled when `state` is `Rows`.
+    pub rows: Vec<PartyMemberListRow>,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum PartyMemberListState {
+    /// No request since the session started or since the last Member List open.
+    #[default]
+    Idle,
+    /// The party id arrived and the search-server query is in flight.
+    Pending,
+    Rows,
+    /// The query failed.
+    Unavailable,
+}
+
+/// One Member List row. An anonymous member has no nation, jobs, levels,
+/// race or rank.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PartyMemberListRow {
+    pub name: String,
+    pub leader: bool,
+    pub anonymous: bool,
+    /// Main and sub job ids.
+    pub jobs: Option<(u8, u8)>,
+    /// Main and sub levels.
+    pub levels: Option<(u8, u8)>,
+    pub race: Option<u8>,
+    pub nation: Option<u8>,
+    pub rank: Option<u8>,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct PartyMember {
     pub id: u32,
@@ -1308,6 +1345,10 @@ pub struct SceneSnapshot {
     /// Received player points; None is unknown.
     #[serde(default)]
     pub conquest_points: Option<ConquestPoints>,
+
+    /// Party > Member List: the search server's answer for the last request.
+    #[serde(default)]
+    pub party_member_list: PartyMemberListView,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -2964,6 +3005,7 @@ mod tests {
             check_message: None,
             widescan: WidescanList::default(),
             death_menu_offer: None,
+            party_member_list: PartyMemberListView::default(),
         }
     }
 
@@ -3184,7 +3226,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 81;
+        const VERSION: u32 = 82;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -3604,6 +3646,7 @@ mod tests {
             "skill_base",
             "currencies_1",
             "currencies_2",
+            "party_member_list",
             "containers",
             "stats",
             "bazaar",
@@ -3800,7 +3843,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "0000000000000000000000000000000019190000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn conquest_receipts_roundtrip_and_legacy_json_is_unknown() {

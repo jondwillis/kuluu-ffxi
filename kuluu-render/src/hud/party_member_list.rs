@@ -1,0 +1,528 @@
+//! Presents the Party > Member List search result.
+//!
+//! The reference opens a list window at the upper left while the Party rows
+//! stay drawn at the right with Member List lit. Each row holds a type mark,
+//! the member details, a nation emblem and the name. Rows keep the server
+//! order. The first row is lit when the window opens
+//! (docs/party-member-list-wire.json `window_observation`).
+//!
+//! The menu stack carries `party_member_list` while the window is open. The
+//! party command owner sets it once the request left the client, and Escape
+//! clears it. The marks and emblems are drawn from nodes, not client bitmaps.
+
+use bevy::prelude::*;
+use kuluu_snapshot::{PartyMemberListRow, PartyMemberListState, PartyMemberListView};
+
+use super::layout::{HudPlace, HudRegion};
+use super::menu_list::{self, FRAME_PADDING, ROW_END, ROW_HEIGHT};
+use super::style::{self, space, theme, Length};
+use crate::input_mode::{InputMode, MenuKind};
+use crate::snapshot::SceneState;
+
+/// Rows the window can hold: an alliance of three parties.
+const MAX_ROWS: usize = 18;
+/// Rows the window frame is tall for.
+const FRAME_ROWS: f32 = 15.0;
+/// The window is as wide as the key item window.
+const WINDOW_WIDTH_PANELS: f32 = 3.25;
+/// Name glyphs drawn before the ellipsis. The reference cut a ten-letter name
+/// after nine letters; no longer name was observed.
+const NAME_GLYPHS: usize = 9;
+const ELLIPSIS: char = '\u{2026}';
+const DETAIL_WIDTH: Length = Length::points(116.0);
+const MARK_SIZE: Length = Length::points(14.0);
+const LABEL_SIZE: Length = Length::points(12.0);
+/// Name colour of the observed rows, a pale yellow.
+const NAME_TINT: Color = Color::srgb_u8(255, 245, 158);
+
+pub struct PartyMemberListWindowPlugin {
+    spawn_schedule: bevy::ecs::schedule::InternedScheduleLabel,
+}
+
+impl PartyMemberListWindowPlugin {
+    /// `schedule` spawns the window; the host despawns `InGameEntity` roots.
+    pub fn new(schedule: impl bevy::ecs::schedule::ScheduleLabel) -> Self {
+        Self {
+            spawn_schedule: schedule.intern(),
+        }
+    }
+}
+
+impl Plugin for PartyMemberListWindowPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(self.spawn_schedule, spawn_window)
+            .add_systems(Update, update_window);
+    }
+}
+
+/// True while the Party level is on top with its Member List window open.
+pub fn window_open(mode: &InputMode) -> bool {
+    matches!(mode, InputMode::Menu(stack)
+        if stack.party_member_list.is_some()
+            && stack
+                .current()
+                .is_some_and(|level| matches!(level.kind, MenuKind::Party(_))))
+}
+
+/// The nation emblem of a shown row.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Emblem {
+    pub nation: u8,
+    pub rank: u8,
+}
+
+/// What one row draws.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RowView {
+    /// The `?` mark of a member who hides their details.
+    pub unknown_mark: bool,
+    pub details: String,
+    pub emblem: Option<Emblem>,
+    pub name: String,
+    /// The server's leader flag. The observed frames draw no mark for it.
+    pub leader: bool,
+}
+
+/// What the window draws for the search server's answer.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum WindowView {
+    /// No answer yet: an empty window.
+    Waiting,
+    Rows(Vec<RowView>),
+    /// The query failed: an empty window.
+    Unavailable,
+}
+
+pub fn row_count(list: &PartyMemberListView) -> usize {
+    if list.state == PartyMemberListState::Rows {
+        list.rows.len().min(MAX_ROWS)
+    } else {
+        0
+    }
+}
+
+pub fn project(list: &PartyMemberListView) -> WindowView {
+    match list.state {
+        PartyMemberListState::Idle | PartyMemberListState::Pending => WindowView::Waiting,
+        PartyMemberListState::Unavailable => WindowView::Unavailable,
+        PartyMemberListState::Rows => WindowView::Rows(
+            list.rows
+                .iter()
+                .take(row_count(list))
+                .map(project_row)
+                .collect(),
+        ),
+    }
+}
+
+pub fn project_row(row: &PartyMemberListRow) -> RowView {
+    let shown = !row.anonymous;
+    let details = match (shown, row.jobs, row.levels) {
+        (true, Some((main, sub)), Some((main_level, sub_level))) => format!(
+            "[{}{main_level}/{}{sub_level}]{}",
+            super::status_panel::job_abbrev(main),
+            super::status_panel::job_abbrev(sub),
+            race_abbrev(row.race),
+        ),
+        // Hidden details leave the brackets empty.
+        _ => "[   /   ]".to_string(),
+    };
+    let emblem = match (shown, row.nation, row.rank) {
+        (true, Some(nation), Some(rank)) => Some(Emblem { nation, rank }),
+        _ => None,
+    };
+    RowView {
+        unknown_mark: !shown,
+        details,
+        emblem,
+        name: clip_name(&row.name),
+        leader: row.leader,
+    }
+}
+
+/// Race tag after the details. Only Hume was observed; the others follow the
+/// same three-letter pattern and stay unverified.
+fn race_abbrev(race: Option<u8>) -> &'static str {
+    match race {
+        Some(1 | 2) => "Hum",
+        Some(3 | 4) => "Elv",
+        Some(5 | 6) => "Tar",
+        Some(7) => "Mit",
+        Some(8) => "Gal",
+        _ => "",
+    }
+}
+
+fn clip_name(name: &str) -> String {
+    if name.chars().count() <= NAME_GLYPHS {
+        return name.to_string();
+    }
+    let mut out: String = name.chars().take(NAME_GLYPHS).collect();
+    out.push(ELLIPSIS);
+    out
+}
+
+fn emblem_color(nation: u8) -> Color {
+    match nation {
+        // San d'Oria was observed red. The other two are unobserved.
+        0 => Color::srgb_u8(199, 46, 56),
+        1 => Color::srgb_u8(56, 87, 199),
+        _ => Color::srgb_u8(56, 158, 87),
+    }
+}
+
+#[derive(Component)]
+struct Window;
+
+#[derive(Component, Clone, Copy)]
+struct RowSlot(usize);
+
+#[derive(Component, Clone, Copy)]
+enum Part {
+    Details,
+    Name,
+    EmblemRank,
+    UnknownMark,
+}
+
+/// The `Node` that holds a part's mark, so it can hide as a unit.
+#[derive(Component, Clone, Copy)]
+enum Mark {
+    Unknown,
+    Emblem,
+}
+
+fn spawn_window(mut commands: Commands) {
+    let (mut node, fill, border) = super::chrome::menu_frame();
+    node.display = Display::None;
+    node.flex_direction = FlexDirection::Column;
+    node.min_width = space::PANEL_WIDTH.times(WINDOW_WIDTH_PANELS).val();
+    node.padding = UiRect::vertical(FRAME_PADDING.val());
+    node.min_height = ROW_HEIGHT
+        .times(FRAME_ROWS)
+        .plus(FRAME_PADDING.times(2.0))
+        .val();
+    commands
+        .spawn((
+            crate::components::InGameEntity,
+            Window,
+            HudPlace::at(HudRegion::LeftStack),
+            node,
+            fill,
+            border,
+            GlobalZIndex(style::WINDOW_Z),
+        ))
+        .with_children(|window| {
+            for slot in 0..MAX_ROWS {
+                window
+                    .spawn((
+                        RowSlot(slot),
+                        Node {
+                            display: Display::None,
+                            align_items: AlignItems::Center,
+                            column_gap: ROW_END.val(),
+                            height: ROW_HEIGHT.val(),
+                            padding: UiRect::horizontal(ROW_END.val()),
+                            ..default()
+                        },
+                    ))
+                    .with_children(|row| spawn_row(row));
+            }
+        });
+}
+
+fn spawn_row(row: &mut ChildSpawnerCommands) {
+    // The unknown mark holds its column on every row so the details align.
+    row.spawn(mark_node(Mark::Unknown, theme::CURSOR_BG))
+        .with_children(|mark| {
+            mark.spawn((
+                Part::UnknownMark,
+                Text::new("?"),
+                style::text_font(Length::points(10.0)),
+                TextColor(Color::WHITE),
+            ));
+        });
+    row.spawn(Node {
+        width: DETAIL_WIDTH.val(),
+        flex_shrink: 0.0,
+        ..default()
+    })
+    .with_children(|cell| {
+        cell.spawn((
+            Part::Details,
+            Text::new(""),
+            TextLayout::no_wrap(),
+            style::text_font(LABEL_SIZE),
+            TextColor(theme::TEXT),
+            style::text_outline(),
+        ));
+    });
+    row.spawn(mark_node(Mark::Emblem, theme::DANGER))
+        .with_children(|mark| {
+            mark.spawn((
+                Part::EmblemRank,
+                Text::new(""),
+                style::text_font(Length::points(9.0)),
+                TextColor(Color::WHITE),
+            ));
+        });
+    // The focus bar spans the name cell, which takes the rest of the row.
+    row.spawn(menu_list::focus_cell(false))
+        .insert(Name)
+        .with_children(|cell| {
+            cell.spawn((
+                Part::Name,
+                Text::new(""),
+                TextLayout::no_wrap(),
+                style::text_font(LABEL_SIZE),
+                TextColor(NAME_TINT),
+                style::text_outline(),
+            ));
+        });
+}
+
+#[derive(Component)]
+struct Name;
+
+fn mark_node(mark: Mark, fill: Color) -> impl Bundle {
+    (
+        mark,
+        Node {
+            width: MARK_SIZE.val(),
+            height: MARK_SIZE.val(),
+            flex_shrink: 0.0,
+            align_items: AlignItems::Center,
+            justify_content: JustifyContent::Center,
+            border: UiRect::all(Length::points(1.0).val()),
+            border_radius: BorderRadius::all(Length::points(3.0).val()),
+            ..default()
+        },
+        BackgroundColor(fill),
+        BorderColor::all(theme::FRAME_EDGE),
+        Visibility::Hidden,
+    )
+}
+
+type WindowNode = (With<Window>, Without<RowSlot>);
+type MarkParts = (
+    &'static Mark,
+    &'static mut Visibility,
+    &'static mut BackgroundColor,
+);
+type MarkNodes = (Without<Window>, Without<RowSlot>);
+
+fn update_window(
+    mode: Res<InputMode>,
+    scene: Res<SceneState>,
+    mut window_q: Query<&mut Node, WindowNode>,
+    mut slots: Query<(&RowSlot, &mut Node, &Children), Without<Window>>,
+    mut marks: Query<MarkParts, MarkNodes>,
+    mut texts: Query<(&Part, &mut Text)>,
+    children_q: Query<&Children>,
+    mut fills: Query<&mut BackgroundGradient, With<Name>>,
+) {
+    let Ok(mut window) = window_q.single_mut() else {
+        return;
+    };
+    let open = window_open(&mode);
+    let want = if open { Display::Flex } else { Display::None };
+    if window.display != want {
+        window.display = want;
+    }
+    if !open {
+        return;
+    }
+    let rows = match project(&scene.snapshot.party_member_list) {
+        WindowView::Rows(rows) => rows,
+        WindowView::Waiting | WindowView::Unavailable => Vec::new(),
+    };
+    let InputMode::Menu(stack) = &*mode else {
+        return;
+    };
+    let cursor = stack
+        .party_member_list
+        .unwrap_or_default()
+        .min(rows.len().saturating_sub(1));
+    for (slot, mut node, row_children) in &mut slots {
+        let row = rows.get(slot.0);
+        let display = if row.is_some() {
+            Display::Flex
+        } else {
+            Display::None
+        };
+        if node.display != display {
+            node.display = display;
+        }
+        let Some(row) = row else {
+            continue;
+        };
+        for &child in row_children {
+            if let Ok((mark, mut visibility, mut color)) = marks.get_mut(child) {
+                let (shown, tint) = match (mark, row.emblem) {
+                    (Mark::Unknown, _) => (row.unknown_mark, None),
+                    (Mark::Emblem, Some(e)) => (true, Some(emblem_color(e.nation))),
+                    (Mark::Emblem, None) => (false, None),
+                };
+                let want = if shown {
+                    Visibility::Inherited
+                } else {
+                    Visibility::Hidden
+                };
+                if *visibility != want {
+                    *visibility = want;
+                }
+                if let Some(tint) = tint {
+                    color.0 = tint;
+                }
+            }
+            if let Ok(mut fill) = fills.get_mut(child) {
+                let want = menu_list::focus_cell(slot.0 == cursor).1;
+                if *fill != want {
+                    *fill = want;
+                }
+            }
+            for descendant in std::iter::once(child).chain(children_q.iter_descendants(child)) {
+                let Ok((part, mut text)) = texts.get_mut(descendant) else {
+                    continue;
+                };
+                let want = match part {
+                    Part::Details => row.details.clone(),
+                    Part::Name => row.name.clone(),
+                    Part::EmblemRank => row.emblem.map(|e| e.rank.to_string()).unwrap_or_default(),
+                    Part::UnknownMark => "?".to_string(),
+                };
+                if text.0 != want {
+                    text.0 = want;
+                }
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::input_mode::MenuStack;
+
+    fn anonymous(name: &str) -> PartyMemberListRow {
+        PartyMemberListRow {
+            name: name.into(),
+            anonymous: true,
+            ..Default::default()
+        }
+    }
+
+    fn shown_leader() -> PartyMemberListRow {
+        PartyMemberListRow {
+            name: "Surveyfour".into(),
+            leader: true,
+            jobs: Some((19, 4)),
+            levels: Some((99, 49)),
+            race: Some(1),
+            nation: Some(0),
+            rank: Some(1),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn an_anonymous_row_has_the_unknown_mark_and_empty_brackets() {
+        let row = project_row(&anonymous("Surveyfoun"));
+        assert!(row.unknown_mark);
+        assert_eq!(row.details, "[   /   ]");
+        assert_eq!(row.emblem, None);
+        assert_eq!(row.name, "Surveyfou\u{2026}");
+        assert!(!row.leader);
+    }
+
+    #[test]
+    fn a_shown_row_has_details_emblem_and_name() {
+        let row = project_row(&shown_leader());
+        assert!(!row.unknown_mark);
+        assert_eq!(row.details, "[DNC99/BLM49]Hum");
+        assert_eq!(row.emblem, Some(Emblem { nation: 0, rank: 1 }));
+        assert!(row.leader);
+    }
+
+    #[test]
+    fn short_names_are_kept_and_rows_keep_server_order() {
+        let list = PartyMemberListView {
+            state: PartyMemberListState::Rows,
+            rows: vec![anonymous("Ab"), shown_leader()],
+        };
+        let WindowView::Rows(rows) = project(&list) else {
+            panic!("rows expected");
+        };
+        assert_eq!(rows[0].name, "Ab");
+        assert_eq!(rows[1].details, "[DNC99/BLM49]Hum");
+    }
+
+    #[test]
+    fn states_without_rows_draw_an_empty_window() {
+        for state in [
+            PartyMemberListState::Idle,
+            PartyMemberListState::Pending,
+            PartyMemberListState::Unavailable,
+        ] {
+            let list = PartyMemberListView {
+                state,
+                rows: vec![shown_leader()],
+            };
+            assert!(!matches!(project(&list), WindowView::Rows(_)));
+        }
+        assert_eq!(
+            project(&PartyMemberListView {
+                state: PartyMemberListState::Unavailable,
+                rows: vec![],
+            }),
+            WindowView::Unavailable
+        );
+    }
+
+    #[test]
+    fn the_window_draws_rows_while_the_party_level_has_it_open() {
+        let mut app = App::new();
+        app.add_systems(Startup, spawn_window)
+            .add_systems(Update, update_window);
+        let mut scene = SceneState::default();
+        scene.snapshot.party_member_list = PartyMemberListView {
+            state: PartyMemberListState::Rows,
+            rows: vec![anonymous("Surveyfoun"), shown_leader()],
+        };
+        app.insert_resource(scene);
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Party(crate::hud::party_menu::PartyRole::Member));
+        stack.party_member_list = Some(0);
+        app.insert_resource(InputMode::Menu(stack));
+        app.update();
+        app.update();
+
+        let world = app.world_mut();
+        let mut shown = world
+            .query::<(&RowSlot, &Node)>()
+            .iter(world)
+            .filter(|(_, node)| node.display == Display::Flex)
+            .map(|(slot, _)| slot.0)
+            .collect::<Vec<_>>();
+        shown.sort();
+        assert_eq!(shown, [0, 1]);
+        let names: Vec<String> = world
+            .query::<(&Part, &Text)>()
+            .iter(world)
+            .filter(|(part, _)| matches!(part, Part::Name))
+            .map(|(_, text)| text.0.clone())
+            .filter(|name| !name.is_empty())
+            .collect();
+        assert_eq!(names.len(), 2);
+        assert!(names.contains(&"Surveyfou\u{2026}".to_string()));
+
+        // Closing the window hides it.
+        if let InputMode::Menu(stack) = &mut *world.resource_mut::<InputMode>() {
+            stack.party_member_list = None;
+        }
+        app.update();
+        let world = app.world_mut();
+        let window = world.query::<(&Window, &Node)>().single(world).unwrap();
+        assert_eq!(window.1.display, Display::None);
+    }
+}

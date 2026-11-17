@@ -79,6 +79,7 @@ pub mod stair_debug;
 pub mod currencies;
 pub mod party_frame;
 pub mod party_menu;
+pub mod party_member_list;
 pub mod party_pick_label;
 pub mod pool_marker;
 pub mod self_fishing;
@@ -601,6 +602,7 @@ pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut
     app.add_plugins((
         delivery::DeliveryPresentationPlugin::new(schedule.clone()),
         key_item_window::KeyItemWindowPlugin::new(schedule.clone()),
+        party_member_list::PartyMemberListWindowPlugin::new(schedule.clone()),
     ));
     app.add_systems(schedule.clone(), quick_commands::spawn_quick_commands);
     app.add_plugins(auction::AuctionPresentationPlugin::new(schedule.clone()));

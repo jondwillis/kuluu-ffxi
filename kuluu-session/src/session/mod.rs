@@ -4723,6 +4723,8 @@ async fn keepalive_loop(
                                 });
                             } else if matches!(command, AgentCommand::PartyRespond { .. }) {
                                 let _ = event_tx.send(AgentEvent::PartyInvitation { from: None });
+                            } else if matches!(command, AgentCommand::PartyMemberList) {
+                                let _ = event_tx.send(AgentEvent::PartyMemberListRequested);
                             }
                         }
                     }

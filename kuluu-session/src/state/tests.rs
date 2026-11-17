@@ -2855,6 +2855,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::NetStats { .. } => (),
         AgentEvent::PartyMemberUpdated { .. } => (),
         AgentEvent::PartyTableReset { .. } => (),
+        AgentEvent::PartyMemberListRequested => (),
         AgentEvent::PartyGroupId { .. } => (),
         AgentEvent::PartyMemberListResults { .. } => (),
         AgentEvent::PartyMemberListUnavailable { .. } => (),
@@ -5496,4 +5497,45 @@ fn party_member_list_follows_the_party_id_and_search_answer() {
             members: Vec::new()
         }
     );
+}
+
+/// A new Member List request drops the rows of the last one, and the snapshot
+/// carries the answer with each row's anonymity and leader flag.
+#[test]
+fn party_member_list_snapshot_projects_rows_and_resets_on_request() {
+    use ffxi_proto::search::{player_flag, MainSub, SearchPlayer};
+    let mut s = SessionState::default();
+    let members = vec![
+        SearchPlayer {
+            name: "Anon".into(),
+            flags1: player_flag::IN_PARTY | player_flag::ANONYMOUS,
+            ..Default::default()
+        },
+        SearchPlayer {
+            name: "Shown".into(),
+            nation: Some(0),
+            jobs: Some(MainSub { main: 19, sub: 4 }),
+            levels: Some(MainSub { main: 99, sub: 49 }),
+            race: Some(1),
+            rank: Some(1),
+            flags1: player_flag::IN_PARTY | player_flag::PARTY_LEADER,
+            ..Default::default()
+        },
+    ];
+    s.apply_event(&AgentEvent::PartyGroupId { group_id: 15 });
+    s.apply_event(&AgentEvent::PartyMemberListResults { group_id: 15, members });
+    let snap = crate::wire_translate::state_to_snapshot(&s);
+    assert_eq!(
+        snap.party_member_list.state,
+        kuluu_snapshot::PartyMemberListState::Rows
+    );
+    let rows = &snap.party_member_list.rows;
+    assert!(rows[0].anonymous && !rows[0].leader && rows[0].jobs.is_none());
+    assert!(!rows[1].anonymous && rows[1].leader);
+    assert_eq!(rows[1].jobs, Some((19, 4)));
+    assert_eq!(rows[1].levels, Some((99, 49)));
+
+    assert!(s.apply_event(&AgentEvent::PartyMemberListRequested));
+    let snap = crate::wire_translate::state_to_snapshot(&s);
+    assert_eq!(snap.party_member_list, Default::default());
 }

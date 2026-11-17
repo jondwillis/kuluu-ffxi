@@ -105,6 +105,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         skill_base: s.skill_base.clone(),
         currencies_1: s.currencies_1.clone(),
         currencies_2: s.currencies_2.clone(),
+        party_member_list: party_member_list_to_wire(&s.party_member_list),
         conquest_world: s.conquest_world.clone(),
         conquest_points: s.conquest_points.clone(),
 
@@ -1001,6 +1002,34 @@ pub fn channel_to_wire(c: ChatChannel) -> wire::ChatChannel {
         ChatChannel::Area => wire::ChatChannel::Area,
         ChatChannel::GameMessage { log_mode } => wire::ChatChannel::GameMessage { log_mode },
     }
+}
+
+pub fn party_member_list_to_wire(list: &crate::state::PartyMemberList) -> wire::PartyMemberListView {
+    use crate::state::PartyMemberList;
+    use ffxi_proto::search::player_flag;
+    use wire::PartyMemberListState as State;
+    let (state, rows) = match list {
+        PartyMemberList::Idle => (State::Idle, Vec::new()),
+        PartyMemberList::Pending { .. } => (State::Pending, Vec::new()),
+        PartyMemberList::Unavailable { .. } => (State::Unavailable, Vec::new()),
+        PartyMemberList::Rows { members, .. } => (
+            State::Rows,
+            members
+                .iter()
+                .map(|m| wire::PartyMemberListRow {
+                    name: m.name.clone(),
+                    leader: m.has_flag(player_flag::PARTY_LEADER),
+                    anonymous: m.has_flag(player_flag::ANONYMOUS),
+                    jobs: m.jobs.map(|j| (j.main, j.sub)),
+                    levels: m.levels.map(|l| (l.main, l.sub)),
+                    race: m.race,
+                    nation: m.nation,
+                    rank: m.rank,
+                })
+                .collect(),
+        ),
+    };
+    wire::PartyMemberListView { state, rows }
 }
 
 pub fn party_to_wire(m: &PartyMember) -> wire::PartyMember {

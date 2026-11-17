@@ -881,6 +881,41 @@ fn the_party_member_picker_owns_the_keys_and_escape_returns_to_the_rows() {
 }
 
 #[test]
+fn the_member_list_row_requests_the_window_and_escape_closes_it() {
+    use kuluu_render::hud::party_menu::{PartyIntent, PartyRole};
+    let mut harness = Harness::new();
+    use kuluu_snapshot::{PartyMemberListRow, PartyMemberListState};
+    harness.scene_state.snapshot.party_member_list.state = PartyMemberListState::Rows;
+    harness.scene_state.snapshot.party_member_list.rows = vec![PartyMemberListRow::default(); 2];
+    let mut world = marker_world();
+    let mut stack = MenuStack::root();
+    stack.push(MenuKind::Party(PartyRole::Member));
+    let mut press = |stack: &mut MenuStack, key: Key, code: KeyCode| {
+        harness.key(&key, code, stack, world.resource_mut::<MapMarkers>());
+    };
+    // Member List is the first Member row.
+    press(&mut stack, Key::Enter, KeyCode::Enter);
+    assert_eq!(stack.party_request, Some(PartyIntent::MemberList));
+    stack.party_request = None;
+    stack.party_member_list = Some(0);
+
+    // The window owns the keys: the Party row stays lit.
+    press(&mut stack, Key::ArrowDown, KeyCode::ArrowDown);
+    press(&mut stack, Key::Enter, KeyCode::Enter);
+    assert_eq!(stack.party_member_list, Some(1));
+    assert_eq!(stack.party_request, None);
+    assert_eq!(stack.current().unwrap().cursor, 0);
+
+    press(&mut stack, Key::Escape, KeyCode::Escape);
+    assert!(stack.party_member_list.is_none());
+    assert_eq!(
+        stack.current().unwrap().kind,
+        MenuKind::Party(PartyRole::Member),
+        "Escape closes only the window"
+    );
+}
+
+#[test]
 fn a_dim_party_row_does_nothing_on_enter() {
     use kuluu_render::hud::party_menu::PartyRole;
     let mut harness = Harness::new();

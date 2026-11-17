@@ -89,6 +89,13 @@ fn apply_party_request(
         PartyIntent::DistributionMethod => {
             stack.pop();
         }
+        // The window opens once the request left the client, and before the
+        // search answer arrives (docs/party-member-list-wire.json `map.order`).
+        PartyIntent::MemberList => {
+            if send(AgentCommand::PartyMemberList) {
+                stack.party_member_list = Some(0);
+            }
+        }
         PartyIntent::ChangeLeader => {
             stack.party_pick = Some(PartyMemberPick::open(
                 PartyPickAction::ChangeLeader,
@@ -263,6 +270,36 @@ mod tests {
             Ok(AgentCommand::PartyBreakup)
         ));
         assert_eq!(top(&leader.app), MenuKind::Root);
+    }
+
+    #[test]
+    fn member_list_sends_the_command_and_opens_the_window() {
+        let mut member = trial(false, PartyIntent::MemberList);
+        assert!(matches!(
+            member.rx.try_recv(),
+            Ok(AgentCommand::PartyMemberList)
+        ));
+        let InputMode::Menu(stack) = member.app.world().resource::<InputMode>() else {
+            panic!("menu closed");
+        };
+        assert!(stack.party_member_list.is_some());
+        assert_eq!(top(&member.app), MenuKind::Party(PartyRole::Member));
+    }
+
+    #[test]
+    fn member_list_stays_closed_when_the_command_cannot_leave() {
+        let mut member = trial(false, PartyIntent::Leave);
+        // The channel holds 4; fill it so the next send fails.
+        let tx = member.app.world().resource::<CommandTx>().0.clone();
+        while tx.try_send(AgentCommand::PartyBreakup).is_ok() {}
+        if let InputMode::Menu(stack) = &mut *member.app.world_mut().resource_mut::<InputMode>() {
+            stack.party_request = Some(PartyIntent::MemberList);
+        }
+        member.app.update();
+        let InputMode::Menu(stack) = member.app.world().resource::<InputMode>() else {
+            panic!("menu closed");
+        };
+        assert!(stack.party_member_list.is_none());
     }
 
     #[test]
