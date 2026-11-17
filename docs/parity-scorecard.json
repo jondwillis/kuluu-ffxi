@@ -2950,12 +2950,12 @@
   {
    "family": "communication",
    "scenario": "Link List with several members: '[ / ]' job column, italic names, zone column (blank for own zone)",
-   "status": "missing",
-   "bead": "kuluu-next-mwmc.3",
-   "evidence": "artifacts/parity-survey-61fc/w6/ref1/ls13.png",
+   "status": "different",
+   "bead": "kuluu-next-mwmc.3.2",
+   "evidence": "artifacts/parity-survey-61fc/w6/ref1/ls13.png, artifacts/rtcomm/pair-sheet-b.png (row 3), artifacts/rtcomm/26-linklist.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Kuluu's root Linkshell row is dim, so no Link List exists."
+   "reason": "Kuluu trial 2026-11-17: main 505a8fd2 binary sha256 094886118cf54b6724bfb0a17c9e1798206a1dd3d38cf331e0a73ae026b65070, baseline menu, Minimum 30 FPS, 1280x720 logical, game 30261102_0, Surveythrn (item 512 staged offline, fixture restored identical). Reference half stored: pin 4cb22de, game 30261102_0, baseline (artifacts/mwmc3-a40b, kuluu-next-ww3q). Link List opens from the equipped shell, but lists only the own row '[SMN99/ ] Surveythrn' without the race tag, rank badge or italic name, and without the empty member cells the reference draws. Kuluu has no other members or member menu. Needs mwmc.3.2."
   },
   {
    "family": "combat",
@@ -5037,31 +5037,28 @@
   {
    "family": "communication",
    "scenario": "Linkshell row enabled and window listing a held shell",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-mwmc.2",
-   "evidence": "Trials ref-ls1 (pin 4cb22de, game 30261102_0) and nat-ls1, 2026-11-12 (kuluu-next-ww3q comments)",
-   "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; kuluu-next-mwmc.2 implements the Linkshell window from the ww3q observation.",
+   "evidence": "artifacts/rtcomm/pair-sheet-a.png (row 1), artifacts/rtcomm/03-list.png, artifacts/rtcomm/20-list-unequipped.png",
+   "reason": "Kuluu trial 2026-11-17: main 505a8fd2 binary sha256 094886118cf54b6724bfb0a17c9e1798206a1dd3d38cf331e0a73ae026b65070, baseline menu, Minimum 30 FPS, 1280x720 logical, game 30261102_0, Surveythrn (item 512 staged offline, fixture restored identical). Reference half stored: pin 4cb22de, game 30261102_0, baseline (artifacts/mwmc3-a40b, kuluu-next-ww3q). Within tolerance: Commands > Linkshell opens the window with the shell head icon, one 'New Linkshell' row and help 'Select a Linkshell, Pearlsack, or Linkpearl.'. Row text is orange on the selection bar where the reference shows white on a red bar; owned icon art and fonts.",
    "identity": "november"
   },
   {
    "family": "communication",
    "scenario": "Linkshell item side menu: Name Link. and Drop",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-mwmc.3",
-   "evidence": "Trials ref-ls1 (pin 4cb22de, game 30261102_0) and nat-ls1, 2026-11-12 (kuluu-next-ww3q comments)",
-   "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; Bead kuluu-next-mwmc.3 implements the observed side menu and naming form.",
+   "evidence": "artifacts/rtcomm/pair-sheet-a.png (row 2), artifacts/rtcomm/04-side-unnamed.png",
+   "reason": "Kuluu trial 2026-11-17: main 505a8fd2 binary sha256 094886118cf54b6724bfb0a17c9e1798206a1dd3d38cf331e0a73ae026b65070, baseline menu, Minimum 30 FPS, 1280x720 logical, game 30261102_0, Surveythrn (item 512 staged offline, fixture restored identical). Reference half stored: pin 4cb22de, game 30261102_0, baseline (artifacts/mwmc3-a40b, kuluu-next-ww3q). Enter on the unnamed shell opens the Linkshell side menu with Name Link. then Drop and help 'Give a name to your linkshell group.'; same rows, order and placement.",
    "identity": "november"
   },
   {
    "family": "communication",
    "scenario": "Linkshell naming form: name field, R G B sliders, OK, Cancel",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-mwmc.3",
-   "evidence": "Trials ref-ls1 (pin 4cb22de, game 30261102_0) and nat-ls1, 2026-11-12 (kuluu-next-ww3q comments)",
-   "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; Bead kuluu-next-mwmc.3 implements the observed side menu and naming form.",
+   "evidence": "artifacts/rtcomm/pair-sheet-a.png (row 3), artifacts/rtcomm/05-form.png, artifacts/rtcomm/07-entered.png, artifacts/rtcomm/09-ok.png",
+   "reason": "Kuluu trial 2026-11-17: main 505a8fd2 binary sha256 094886118cf54b6724bfb0a17c9e1798206a1dd3d38cf331e0a73ae026b65070, baseline menu, Minimum 30 FPS, 1280x720 logical, game 30261102_0, Surveythrn (item 512 staged offline, fixture restored identical). Reference half stored: pin 4cb22de, game 30261102_0, baseline (artifacts/mwmc3-a40b, kuluu-next-ww3q). Within tolerance: the naming form shows name field, R G B sliders, OK and Cancel in the window head with the observed help per focus stop; Enter starts and ends edit and OK names the shell (server row 'kprobe', item 513). Widgets are smaller and there is no pointer input (kuluu-next-mwmc.3.4).",
    "identity": "november"
   },
   {
@@ -6816,41 +6813,38 @@
   {
    "family": "communication",
    "scenario": "Linkshell: naming form with text field, colour sliders, OK and Cancel",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-mwmc.2",
-   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-mwmc.2)",
-   "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "evidence": "artifacts/rtcomm/05-form.png, artifacts/rtcomm/07-entered.png, artifacts/rtcomm/10-named-list.png, artifacts/rtcomm/22-named-list.png",
+   "reason": "Kuluu trial 2026-11-17: main 505a8fd2 binary sha256 094886118cf54b6724bfb0a17c9e1798206a1dd3d38cf331e0a73ae026b65070, baseline menu, Minimum 30 FPS, 1280x720 logical, game 30261102_0, Surveythrn (item 512 staged offline, fixture restored identical). Reference half stored: pin 4cb22de, game 30261102_0, baseline (artifacts/mwmc3-a40b, kuluu-next-ww3q). Within tolerance: naming form with text field, colour sliders, OK and Cancel; after OK the list returns with the row 'Linkshell  kprobe' and the head name. Pointer input and widget size remain with kuluu-next-mwmc.3.4.",
    "identity": "november"
   },
   {
    "family": "communication",
    "scenario": "Linkshell: Set as No.1, Set as No.2 and Drop side menu",
-   "status": "missing",
-   "bead": "kuluu-next-mwmc.2",
-   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-mwmc.2)",
-   "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "status": "matched",
+   "bead": "kuluu-next-mwmc.3",
+   "evidence": "artifacts/rtcomm/pair-sheet-b.png (row 4), artifacts/rtcomm/23-side-named.png",
+   "reason": "Kuluu trial 2026-11-17: main 505a8fd2 binary sha256 094886118cf54b6724bfb0a17c9e1798206a1dd3d38cf331e0a73ae026b65070, baseline menu, Minimum 30 FPS, 1280x720 logical, game 30261102_0, Surveythrn (item 512 staged offline, fixture restored identical). Reference half stored: pin 4cb22de, game 30261102_0, baseline (artifacts/mwmc3-a40b, kuluu-next-ww3q). Named, unequipped shell: side menu Set as No.1, Set as No.2, Drop with help 'Activate Linkshell item and participate in its chat channel.'. The Drop confirmation question is a separate gap (kuluu-next-mwmc.5), not part of this row.",
    "identity": "november"
   },
   {
    "family": "communication",
    "scenario": "Linkshell: equipped row menu with Link List, Unequip and Create Pearl",
-   "status": "missing",
-   "bead": "kuluu-next-mwmc.2",
-   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-mwmc.2)",
-   "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "status": "matched",
+   "bead": "kuluu-next-mwmc.3",
+   "evidence": "artifacts/rtcomm/pair-sheet-b.png (row 2), artifacts/rtcomm/25-side-equipped.png, artifacts/rtcomm/40-side-no2.png",
+   "reason": "Kuluu trial 2026-11-17: main 505a8fd2 binary sha256 094886118cf54b6724bfb0a17c9e1798206a1dd3d38cf331e0a73ae026b65070, baseline menu, Minimum 30 FPS, 1280x720 logical, game 30261102_0, Surveythrn (item 512 staged offline, fixture restored identical). Reference half stored: pin 4cb22de, game 30261102_0, baseline (artifacts/mwmc3-a40b, kuluu-next-ww3q). Equipped shell side menu: Link List, Unequip, Create Pearl with help 'Display members currently linked to this group.'. Same rows, order and placement for the shell in No.1 and No.2.",
    "identity": "november"
   },
   {
    "family": "communication",
    "scenario": "Linkshell: Link List member rows",
-   "status": "missing",
-   "bead": "kuluu-next-mwmc.2",
-   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-mwmc.2)",
+   "status": "different",
+   "bead": "kuluu-next-mwmc.3.2",
+   "evidence": "artifacts/rtcomm/pair-sheet-b.png (row 3), artifacts/rtcomm/26-linklist.png",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "Kuluu trial 2026-11-17: main 505a8fd2 binary sha256 094886118cf54b6724bfb0a17c9e1798206a1dd3d38cf331e0a73ae026b65070, baseline menu, Minimum 30 FPS, 1280x720 logical, game 30261102_0, Surveythrn (item 512 staged offline, fixture restored identical). Reference half stored: pin 4cb22de, game 30261102_0, baseline (artifacts/mwmc3-a40b, kuluu-next-ww3q). Link List shows only the own row with job column; race tag, rank badge, italics, other member rows and empty cells are absent. Needs mwmc.3.2.",
    "identity": "november"
   },
   {
@@ -11969,11 +11963,10 @@
   },
   {
    "scenario": "Linkshell: create a linkshell from the NPC-bought item through to first equip",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-mwmc.3",
-   "reason_class": "needs-fix",
-   "reason": "Reference names a New Linkshell through Linkshell > item > Name Link. form and equips it with Set as No.1; Kuluu root Linkshell row is dim.",
-   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (row 8; r1/lk9c.png lk11c.png lk1213.png)",
+   "reason": "Kuluu trial 2026-11-17: main 505a8fd2 binary sha256 094886118cf54b6724bfb0a17c9e1798206a1dd3d38cf331e0a73ae026b65070, baseline menu, Minimum 30 FPS, 1280x720 logical, game 30261102_0, Surveythrn (item 512 staged offline, fixture restored identical). Reference half stored: pin 4cb22de, game 30261102_0, baseline (artifacts/mwmc3-a40b, kuluu-next-ww3q). Flow: Name Link. form with 'kprobe' then OK (server linkshells row and item 512 -> 513), Set as No.1 (row turns green), Create Pearl (dim same-group Linkpearl row), Unequip and Set as No.2 (2 badge on the row icon; char_equip slot moved 16 to 17). Rows, help, colour and order agree with the stored reference record; Link List members are tracked separately (mwmc.3.2).",
+   "evidence": "artifacts/rtcomm/21-ok.png, artifacts/rtcomm/22-named-list.png, artifacts/rtcomm/24-equipped.png, artifacts/rtcomm/31-pearl-added.png, artifacts/rtcomm/39-no2.png",
    "identity": "november",
    "family": "communication"
   },
