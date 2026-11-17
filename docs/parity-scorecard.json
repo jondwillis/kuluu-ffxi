@@ -2440,21 +2440,19 @@
   {
    "family": "unsurveyed",
    "scenario": "Ranged attack aim pose and throw animation",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.22.2",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh62 vs nat-sh62, Kuluu build 29e27e452c081f50, West Ronfaure, BLU99 with Chakram",
-   "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "evidence": "artifacts/parity-survey-e366/g10/chrb-sheet.png; docs/ranged-attack-motion-observations.json",
+   "reason": "Kuluu 36e02303: /ra with a Chakram plays the wind-up with the chakram in hand, the throw, then returns to idle; same order as the reference sh62 trial. Timing within 0.3 s not measured (server-driven).",
    "identity": "november"
   },
   {
    "family": "unsurveyed",
    "scenario": "Idle throwing weapon model placement",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.22.2",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh62 vs nat-sh62, Kuluu build 29e27e452c081f50, West Ronfaure, BLU99 with Chakram",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws the idle chakram at the hip; Kuluu draws it through the chest.",
+   "evidence": "artifacts/parity-survey-e366/g10/n1/chidle-00.png; docs/ranged-item-coordinated-reference-observations.json; docs/ranged-attack-motion-observations.json",
+   "reason": "Chakram is hidden at idle in Kuluu; the later coordinated reference trial shows no ranged prop at idle (installed idle clips scale the ranged joint to zero), superseding the sh62 hip note.",
    "identity": "november"
   },
   {
@@ -2468,21 +2466,19 @@
   {
    "family": "unsurveyed",
    "scenario": "Bow draw, aim and release animation",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.22.2",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh65 vs nat-sh65, Kuluu build 29e27e452c081f50, West Ronfaure, Judge's bow",
-   "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "evidence": "artifacts/parity-survey-e366/g10/bowc-sheet.png; artifacts/parity-survey-20261111/pairs/bow-refburst2.png",
+   "reason": "Kuluu bow: draw, raise and aim upward, release, then idle, matching the reference sh65 sequence (bow-refburst2.png). Held-aim duration follows the server finish.",
    "identity": "november"
   },
   {
    "family": "unsurveyed",
    "scenario": "Bow hidden while idle and shown only for the shot",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.22.2",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh65 vs nat-sh65, Kuluu build 29e27e452c081f50, West Ronfaure, Judge's bow",
-   "reason_class": "needs-fix",
-   "reason": "Reference hides the bow while idle and shows it in the hands only for the shot; Kuluu draws the bow and arrow shafts at the leg all the time.",
+   "evidence": "artifacts/parity-survey-e366/g10/bowb-sheet.png, bowc-sheet.png",
+   "reason": "Kuluu bow is hidden at idle, appears during the wind-up and is hidden again after the shot, as in the reference.",
    "identity": "november"
   },
   {
@@ -2667,11 +2663,10 @@
   {
    "family": "pets",
    "scenario": "PUP automaton drawn after Activate",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.22.5",
-   "evidence": "artifacts/parity-survey-61fc/w2/notes.md",
-   "reason_class": "needs-fix",
-   "reason": "Prior paired trial ref-sh84/nat-sh84 (cited in notes). Bead kuluu-next-f6s0.22.5 is closed; the row needs a paired re-trial.",
+   "evidence": "artifacts/parity-survey-e366/g10/n1/pup1.png; artifacts/parity-survey-20261111/pairs/pup1.png",
+   "reason": "Activate draws the cream Mk.IV automaton beside the master with the Mk.IV nameplate, as in reference pup1.png.",
    "identity": "november"
   },
   {
@@ -9740,11 +9735,10 @@
   {
    "family": "jobs",
    "scenario": "Puppetmaster: automaton model after Activate",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.22.5",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/p9.png, artifacts/parity-survey-61fc/w4/pairs/b26.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws no automaton. Bead kuluu-next-f6s0.22.5 is closed; the row needs a paired re-trial.",
+   "evidence": "artifacts/parity-survey-e366/g10/n1/pup1.png",
+   "reason": "Automaton model after Activate drawn in Kuluu 36e02303 (cream body, Mk.IV nameplate); same as the reference.",
    "identity": "november"
   },
   {
@@ -11157,12 +11151,11 @@
   {
    "family": "pets",
    "scenario": "Activate: automaton model and nameplate",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.22.5",
-   "evidence": "artifacts/parity-survey-20261111/pairs/pup1.png, artifacts/parity-survey-20261111/pairs/pup2.jpg",
+   "evidence": "artifacts/parity-survey-e366/g10/n1/pup1.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work. Bead kuluu-next-f6s0.22.5 is closed; the row needs a paired re-trial."
+   "reason": "Activate: automaton model and Mk.IV nameplate appear in Kuluu as in the reference. The pet status box is not part of this row and stays with kuluu-next-f6s0.22.3."
   },
   {
    "family": "pets",
@@ -11292,11 +11285,10 @@
   {
    "family": "pets",
    "scenario": "Target box owner line '(Owner)' under a charmed pet",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.22.3.2",
-   "evidence": "artifacts/parity-survey-61fc/w2/pairs/c-ch-sheet.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows the owner line; Kuluu shows only the pet name.",
+   "evidence": "artifacts/parity-survey-e366/g10/n1/charm1.png; artifacts/parity-survey-61fc/w2/pairs/c-ch-sheet.png",
+   "reason": "Charmed Forest Hare: Target box shows the name then '(Shadenative)'; nameplate pale blue, as in the reference. Own pet only; another player's pet not re-driven.",
    "identity": "november"
   },
   {
@@ -13652,21 +13644,20 @@
    "family": "audio",
    "scenario": "Defeat (K.O.) music",
    "status": "different",
-   "bead": "kuluu-next-zm81.5",
-   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e6 (pairs/ko_67817.png)",
+   "bead": "kuluu-next-zm81.6",
+   "evidence": "artifacts/parity-survey-e366/g10/n1/client.log; n1/ko2.png; artifacts/parity-survey-61fc/g4/notes.md",
    "identity": "november-instrumented-audio",
    "reason_class": "needs-fix",
-   "reason": "Reference switches to music 111 about 2.4 s after K.O.; Kuluu keeps the zone track"
+   "reason": "Kuluu selects music 111 on K.O. (matches the track) but 1.3 s after the request versus about 2.4 s in the reference, and requests none of the reference K.O. cues se501015/se501016. Tracked in zm81.6 (acceptance extended)."
   },
   {
    "family": "audio",
    "scenario": "Level-up sound",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zm81.5",
-   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e6 (pairs/lvup_67716.png)",
+   "evidence": "artifacts/parity-survey-e366/g10/n1/client.log (nlog.py output at givexp mark); artifacts/parity-survey-61fc/g4/notes.md",
    "identity": "november-instrumented-audio",
-   "reason_class": "needs-fix",
-   "reason": "Reference plays se012094 + se000007 on level-up; Kuluu SystemSfxTable.level_up is None in production, no request"
+   "reason": "Level-up requests se012094 then se000007 on the 'attains level' line, the reference ids and order. Volume and pan not reproduced (zm81.6), within tolerance for the cue."
   },
   {
    "family": "audio",
