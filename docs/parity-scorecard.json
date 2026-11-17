@@ -12561,10 +12561,11 @@
   {
    "family": "targeting",
    "scenario": "F9-F11 select alliance members",
-   "status": "unverified",
+   "status": "missing",
    "bead": "kuluu-next-m3lx",
-   "evidence": "artifacts/parity-survey-61fc/g6/notes.md",
-   "reason": "Needs an alliance of two parties (at least four clients). This pass held two clients (sv3 pair) under the four-client cap with other sessions running; sv5/sv6 pairs were not launched. Unblock: lease sv5 and sv6 pairs for a four-client run with a quiet machine, form two parties, then /acmd add."
+   "evidence": "artifacts/parity-survey-e366p/b18/pairs/al-f9.png, al-f10.png, al-f11.png, al-f11x2.png, al-f9x2.png, al-f12.png; ref2/al-*.png, nat2/al-*.png; pin 4cb22de, game 30261102_0, baseline, Kuluu ec1cc7c5",
+   "reason": "Alliance scene (party Surveyref+Surveynat, party 2 Surveyfivr+Surveyfivn via two headless Kuluu helpers, /acmd add). Reference from no target: F9 selects own party member Surveynat, F11 selects alliance party-2 leader Surveyfivr (alliance box row 1), repeated presses keep the selection; F10 and F12 select nothing in this scene. Kuluu: F9, F10 and F11 select nothing. Unobserved: three-party alliance, F11 to other alliance members.",
+   "reason_class": "needs-fix"
   },
   {
    "family": "combat",
@@ -13427,11 +13428,11 @@
   },
   {
    "family": "craft",
-   "scenario": "Fishing: line break, rod break, lost catch and monster catch",
-   "status": "unverified",
+   "scenario": "Fishing: line break, rod break and lost catch",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.29",
-   "evidence": "artifacts/parity-survey-61fc/g6/notes.md",
-   "reason": "Same blocker as the catch row: these outcomes happen only after a bite and a failed or monster fight, which are random on this server (Selbina shallows staged, reference /fish accepted, first cast returned no bite). Kuluu typed /equip with a quoted rod name did not equip the rod in this pass. Unblock: force the fight outcome with the server fishing tables or !exec, plus a scripted fight loop."
+   "evidence": "artifacts/parity-survey-e366p/b18/fishloop-ref.log, fishloop-nat.log, /tmp output copied in nat-chatlog-b18.json, ref-chatlog-b18.json; pairs/f2.png",
+   "reason": "Selbina shallows, Willow rod + Little Worm, fishing skill 100, scripted /fish loop. Both print the same 'Your line breaks.', 'Your rod breaks.' (rod becomes broken rod in both) and 'You lost your catch.' lines. Monster catch was not hooked in 38 casts and stays unobserved; suggest a separate unverified row for it. Colours not compared."
   },
   {
    "family": "craft",
@@ -13444,26 +13445,28 @@
   {
    "family": "craft",
    "scenario": "Fishing: successful catch line and fish added",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.29",
-   "evidence": "artifacts/parity-survey-61fc/g6/notes.md",
-   "reason": "Staged both at Selbina shallows (!pos 46 -2.5 -47.5 248) with Willow Fishing Rod and Little Worm; the reference accepts /fish there and returns \"You didn't catch anything.\" on the first cast, but a catch needs a random bite plus a reel fight with timed key input; bite rate is low and a fight needs a scripted Num4/Num6 loop that was not built. Unblock: server-side !exec to force a bite or a fixed fishing_catch table row, then a scripted fight loop (kuluu-next-f6s0.29.3 owns the fight presentation)."
+   "status": "different",
+   "bead": "kuluu-next-vvao",
+   "evidence": "artifacts/parity-survey-e366p/b18/fishloop-ref.log, fishloop-nat.log, ref-chatlog-b18.json, nat-chatlog-b18.json",
+   "reason": "Both catch and add the item ('caught a rusty subligar!' identical; reference hasItem true; Kuluu inventory slot update). Item name forms differ: reference 'caught a pair of rusty leggings!', Kuluu 'caught  Rusty Leggings!' (double space, no article, capitalised); release line 'the rusty bucket' vs 'the Rusty Bucket'.",
+   "reason_class": "needs-fix"
   },
   {
    "family": "content",
    "scenario": "Battlefield loss: expulsion, time-up and KO wipe lines",
-   "status": "unverified",
-   "bead": "kuluu-next-ucg3.4",
-   "evidence": "artifacts/parity-survey-61fc/g6/notes.md",
-   "reason": "Not run: see w4/w8 notes for the Balga's Dais setup (orb, three-member party, zone entry); needs a party of the required size entering together. Unblock: lease sv5 and sv6 pairs plus this pair, run entry in both client types."
+   "status": "different",
+   "bead": "kuluu-next-f6s0.20.2",
+   "evidence": "artifacts/parity-survey-e366p/b18/pairs/tu1-tu14.png, ko1.png, ko2.png, ko31-ko310.png (ko38.png), ref-chatlog-b18.json, nat-chatlog-b18.json",
+   "reason": "Charming Trio solo in both. Time-up (!setbattlefieldtime 1): same 'Your time in the battlefield is up! Now exiting...' and expulsion, but Kuluu prints one 'Time left: ()' where the reference prints 'Time left: (0:00:30)' and '(0:00:10)' (kuluu-next-0x8c.4). KO wipe (!hp 0): same fall, 3-minute warning (Kuluu '3 minute[/s]', yxn4.2) and 'All party members have fallen in battle. Now leaving the battlefield.'; after the expulsion Kuluu draws its K.O. character standing while the reference keeps the K.O. pose (kuluu-next-f6s0.20.2).",
+   "reason_class": "needs-fix"
   },
   {
    "family": "content",
    "scenario": "Battlefield win: reward chest and exit",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-ucg3.4",
-   "evidence": "artifacts/parity-survey-61fc/g6/notes.md",
-   "reason": "Not run: same setup as the loss row (entered battlefield, boss kill). Unblock: same as the loss row."
+   "evidence": "artifacts/parity-survey-e366p/b18/pairs/win7.png, crate1.png, crate14.png, exit1-exit8.png, ref-chatlog-b18.json, nat-chatlog-b18.json",
+   "reason": "Charming Trio solo in both; mobs to 0 HP by !exec. Armoury Crate appears in both, opening gives the same gil, 'You find ...' and 'obtains ...' lines, then the clear-time lines and warp out in both. Item name form ('pair of mannequin hands') is kuluu-next-vvao, '[/s]' is kuluu-next-yxn4.2, the missing time box is kuluu-next-ucg3.4. Undecided lead recorded in ucg3.4: Kuluu's first trades after the win warp were rejected as InEvent until a re-zone."
   },
   {
    "family": "world-render",
@@ -13906,6 +13909,14 @@
    "bead": "kuluu-next-7m8.25",
    "evidence": "bd comment kuluu-next-7m8.25 (survey-e366s); vendor/server/src/map/packets/s2c/0x052_eventucoff.cpp; kuluu-session/src/session/event_transport.rs:371",
    "reason": "eventskip is a vestigial developer flag (bit 0x2000, never tested), not an event-script command. Message 117 'Event skipped.' comes from the server when a script calls player:release() during an event, followed by 0x052 EVENTUCOFF CancelEvent. Unobserved in both clients; recipe in the kuluu-next-7m8.25 comments (startEvent(1,{canSkip=true}) in Bastok Mines, release after ~15 s)."
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: monster catch",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.29",
+   "evidence": "artifacts/parity-survey-e366p/b18/fishloop-ref.log, fishloop-nat.log, /tmp output copied in nat-chatlog-b18.json, ref-chatlog-b18.json; pairs/f2.png",
+   "reason": "A monster catch never hooked in 38 casts in either client; the other fishing outcomes matched. Needs a fixture that forces a monster catch (server fishing code) or more casts at a zone with monster fish."
   }
  ]
 }
