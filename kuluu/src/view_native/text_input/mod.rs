@@ -33,6 +33,9 @@ pub use delivery::DeliveryUiPlugin;
 mod macros;
 pub use macros::MacroInputPlugin;
 
+pub mod text_tokens;
+pub use text_tokens::TextTokenPlugin;
+
 mod dialog;
 pub use dialog::{add_event_dialog_presentation, dialog_mode_sync_system, DialogUiPlugin};
 
@@ -212,6 +215,12 @@ pub struct SlashWriters<'w, 's> {
 
     /// Absent when no config dir resolved, which makes `//overlay` read-only.
     pub overlay_store: Option<Res<'w, crate::overlay_store::OverlayStoreRes>>,
+
+    /// Absent without TextTokenPlugin; sent lines then keep their tokens.
+    pub text_tokens: Option<Res<'w, text_tokens::TextTokens>>,
+    pub unresolved_tokens: Option<ResMut<'w, Messages<text_tokens::UnresolvedTextToken>>>,
+    /// The `<pos>` grid source. Absent until the retail map backend runs.
+    pub map_grid: Option<Res<'w, kuluu_render::minimap::retail::PlayerMapGrid>>,
 }
 
 /// Real keyboard events plus the pad-synthesized ones
@@ -971,7 +980,7 @@ fn apply_chat_action(
                             .map(|m| (m.main_job, m.main_job_lv))
                     })
                     .unwrap_or((0, 0));
-                let outcome = parse_slash_with(
+                let mut outcome = parse_slash_with(
                     trimmed,
                     &slash_writers.slash_registry,
                     &slash_writers.command_surface,
@@ -1003,6 +1012,19 @@ fn apply_chat_action(
                         }),
                     },
                 );
+                if slash_writers.text_tokens.is_some() {
+                    let values = text_tokens::TokenValues::from_scene(
+                        &scene_state.snapshot,
+                        target.id,
+                        slash_writers.map_grid.as_ref().and_then(|grid| grid.aabb),
+                    );
+                    let missing = text_tokens::expand_outcome(&mut outcome, &values);
+                    if let Some(messages) = slash_writers.unresolved_tokens.as_deref_mut() {
+                        for token in missing {
+                            messages.write(text_tokens::UnresolvedTextToken { token });
+                        }
+                    }
+                }
                 tracing::debug!(buffer = %trimmed, outcome = ?outcome, "chat submit: slash");
 
                 match &outcome {

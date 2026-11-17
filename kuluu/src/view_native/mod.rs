@@ -617,6 +617,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         text_input::DeathUiPlugin,
         text_input::DeliveryUiPlugin,
         text_input::MacroInputPlugin,
+        text_input::TextTokenPlugin,
         text_input::ShopUiPlugin,
         text_input::AuctionUiPlugin,
         text_input::TradeUiPlugin,

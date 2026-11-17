@@ -1189,12 +1189,7 @@ const COMMANDS: &[(&str, &[Command])] = &[
                 set: CommandSet::Retail,
                 usage: "[name]",
                 summary: "check target -- strength / name / parameters",
-                handler: |c| match resolve_action_target(
-                    c.rest,
-                    c.entities,
-                    c.self_pos,
-                    c.current_target,
-                ) {
+                handler: |c| match check_target(c) {
                     Some((id, idx)) => SlashOutcome::Command(AgentCommand::CheckTarget {
                         target_id: id,
                         target_index: idx,
@@ -3181,10 +3176,11 @@ fn equip_command_error(ctx: &SlashCtx) -> SlashOutcome {
         .self_char_id
         .and_then(|id| ctx.entities.iter().find(|e| e.id == id))
         .and_then(|e| e.name.as_deref());
-    let echo = match self_name {
-        Some(name) => ctx.line.replace(SELF_TARGET_TOKEN, name),
-        None => ctx.line.to_owned(),
+    let values = crate::view_native::text_input::text_tokens::TokenValues {
+        self_name: self_name.map(str::to_owned),
+        ..Default::default()
     };
+    let echo = crate::view_native::text_input::text_tokens::expand(ctx.line, &values).0;
     SlashOutcome::Feedback(CommandFeedback::CommandError { echo })
 }
 
@@ -4180,6 +4176,16 @@ fn resolve_target_or_current(
     } else {
         resolve_name(name, entities, self_pos).map(|e| e.id)
     }
+}
+
+/// A check's target: `<t>`, `<me>` and the other target tokens resolve to an
+/// entity, as an action's target argument does; anything else is a name.
+fn check_target(c: &SlashCtx) -> Option<(u32, u16)> {
+    let arg = c.rest.trim();
+    if arg.starts_with(TARGET_TOKEN_OPEN) && arg.ends_with(TARGET_TOKEN_CLOSE) {
+        return resolve_target_token(arg, c).ok();
+    }
+    resolve_action_target(arg, c.entities, c.self_pos, c.current_target)
 }
 
 fn resolve_action_target(
