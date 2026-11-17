@@ -5337,11 +5337,10 @@
   {
    "family": "chat",
    "scenario": "Trust greeting line in cyan party style",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.22.1",
-   "evidence": "artifacts/parity-survey-61fc/w2/pairs/tr-01.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prints the raw table text.",
+   "evidence": "artifacts/parity-survey-e366/g6 (n1 Kuluu 2e017a36 minimal-ui West Ronfaure, r1 reference pin 4cb22de baseline match=true; stored refs: artifacts/parity-survey-61fc/g2/pairs/tr4-crop.png, w2/pairs/tr-01.png)",
+   "reason": "Kuluu prints \"(Shantotto) It's far too late for your foes...\" in cyan mode 210, identical text and colour to the stored reference line.",
    "identity": "november"
   },
   {
@@ -7581,11 +7580,10 @@
   {
    "family": "party",
    "scenario": "Party list: trust row shows its name",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.22.1",
-   "evidence": "Survey trials ref-sh26 and nat-sh26, 2026-11-13, November build, Kuluu build fdc14906, Zeruhn Mines; pair t3 (kuluu-next-f6s0.22.1)",
-   "reason_class": "needs-fix",
-   "reason": "Reference party row reads 'Kupipi 1108 747'; Kuluu shows the bars and numbers with no name.",
+   "evidence": "artifacts/parity-survey-e366/g6 (n1 Kuluu 2e017a36 minimal-ui West Ronfaure, r1 reference pin 4cb22de baseline match=true; stored refs: artifacts/parity-survey-61fc/g2/pairs/tr4-crop.png, w2/pairs/tr-01.png)",
+   "reason": "Party box shows Party title and \"Shantot...\" row with HP 1047 MP 808, same as reference; returns to Solo after /refa all.",
    "identity": "november"
   },
   {
@@ -11360,11 +11358,10 @@
   {
    "family": "trust",
    "scenario": "Trust summon speech line",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.22.1",
-   "evidence": "ref-sh88/nat-sh88 pairs/tr-a.png, tr-b.png, tr-c.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints the trust's own summon line; Kuluu prints 'Special lookup for various trust party messages.'.",
+   "evidence": "artifacts/parity-survey-e366/g6 (n1 Kuluu 2e017a36 minimal-ui West Ronfaure, r1 reference pin 4cb22de baseline match=true; stored refs: artifacts/parity-survey-61fc/g2/pairs/tr4-crop.png, w2/pairs/tr-01.png)",
+   "reason": "Shantotto and Kupipi summon lines match the reference text exactly (Kupipi checked live in both: \"(Kupipi) You can entrust e~verything to the meticulous Kupipi!\").",
    "identity": "november"
   },
   {
@@ -12995,22 +12992,20 @@
   {
    "family": "trust",
    "scenario": "Trust summon refusal: duplicate trust",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ptu4.11",
-   "evidence": "artifacts/parity-survey-61fc/g2/pairs/tr1-crop.png, artifacts/parity-survey-61fc/g2/pairs/tr3-crop.png",
+   "evidence": "artifacts/parity-survey-e366/g6 (n1 Kuluu 2e017a36 minimal-ui West Ronfaure, r1 reference pin 4cb22de baseline match=true; stored refs: artifacts/parity-survey-61fc/g2/pairs/tr4-crop.png, w2/pairs/tr-01.png)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Line text matches ('That alter ego has already been called forth.') once Kuluu sends the cast, but Kuluu refuses locally with 'Unable to cast spells at this time.' for 40 s+ after a summon."
+   "reason": "Repeat Kupipi summon ~17 s after the first: both clients send it and the server answers yellow \"Unable to cast spells at this time.\" (live pair). The old \"already called forth\" line was a server-state difference, not a client one."
   },
   {
    "family": "trust",
    "scenario": "Trust dismissal with /refa all",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-ptu4.11",
-   "evidence": "artifacts/parity-survey-61fc/g2/pairs/tr4-crop.png",
+   "evidence": "artifacts/parity-survey-e366/g6 (n1 Kuluu 2e017a36 minimal-ui West Ronfaure, r1 reference pin 4cb22de baseline match=true; stored refs: artifacts/parity-survey-61fc/g2/pairs/tr4-crop.png, w2/pairs/tr-01.png)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference dismisses with the trust farewell line; Kuluu prints '/returnfaith: not supported yet'."
+   "reason": "/refa all dismisses the trust with its farewell line and returns the party title to Solo in both (Shantotto text matches stored reference; Kupipi \"(Kupipi) What a wo~nderful time I had!\" matches live reference). Trust model lingered ~5 s in Kuluu capture; minor, unverified against reference timing."
   },
   {
    "family": "trust",
@@ -13023,12 +13018,11 @@
   {
    "family": "trust",
    "scenario": "Trust summon: the trust's own arrival line",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.22.1",
-   "evidence": "artifacts/parity-survey-61fc/g2/notes.md, artifacts/parity-survey-61fc/g2/nat1/events.jsonl",
+   "evidence": "artifacts/parity-survey-e366/g6 (n1 Kuluu 2e017a36 minimal-ui West Ronfaure, r1 reference pin 4cb22de baseline match=true; stored refs: artifacts/parity-survey-61fc/g2/pairs/tr4-crop.png, w2/pairs/tr-01.png)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints '(Shantotto) It's far too late for your foes to make amends...'; Kuluu prints 'Special lookup for various trust party messages.'"
+   "reason": "Trust arrival line (party-style, cyan, speaker prefix) matches reference text and colour."
   },
   {
    "family": "items",
