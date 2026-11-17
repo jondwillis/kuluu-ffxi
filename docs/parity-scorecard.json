@@ -7321,21 +7321,19 @@
   {
    "family": "craft",
    "scenario": "Fishing rod model and motions on the local caster",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.29.2",
-   "evidence": "Survey trials ref-sh22 and nat-sh22, 2026-11-13, November build, Selbina sea edge; pairs f10-f14, f26-f32; user report (kuluu-next-f6s0.29.2)",
-   "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "evidence": "artifacts/rtcraft/fish-self-sheet.png, artifacts/parity-survey-20261111/sheets/ff11_14.png, ff27_32.png",
+   "reason": "Kuluu trial 2026-11-17: main 505a8fd2 binary sha256 094886118cf54b6724bfb0a17c9e1798206a1dd3d38cf331e0a73ae026b65070, baseline menu, Minimum 30 FPS, 1280x720 logical, game 30261102_0, Shadecheck (angler, Hume M, Willow Fishing Rod 17391 and Lugworm, ranged look 10) in Selbina zone 248 on the pier edge; fixtures restored from a before-snapshot (chars, equip, inventory, look, skills, vars). Reference half stored: pin 4cb22de, game 30261102_0, baseline (ref-sh22/23 pairs f10-f14, sheets ff11_14 and ff27_32). /fish: the rod appears in the angler's hands at the cast, stays upright while waiting, and bends in an arc during the fight, as in the reference frames; no rod outside fishing. Compared kinds and placement only; result-routine frames, rod removal timing and the shallow-water ripple were not compared, and the wait/fight HUD panel is tracked on the fishing HUD rows (kuluu-next-f6s0.29.3). Rod model and motions are within tolerance.",
    "identity": "november"
   },
   {
    "family": "craft",
    "scenario": "Fishing rod model and motions on another player",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.29.2",
-   "evidence": "Survey trials ref-sh22 and nat-sh22, 2026-11-13, November build, Selbina sea edge; sheet ff27_32 (kuluu-next-f6s0.29.2)",
-   "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "evidence": "artifacts/rtcraft/fish-other-sheet.png, artifacts/parity-survey-20261111/sheets/ff27_32.png",
+   "reason": "Kuluu trial 2026-11-17: main 505a8fd2 binary sha256 094886118cf54b6724bfb0a17c9e1798206a1dd3d38cf331e0a73ae026b65070, baseline menu, Minimum 30 FPS, 1280x720 logical, game 30261102_0, Observer Shadenative beside angler Shadecheck in Selbina zone 248 (same fixtures and restore as the local-caster row). Reference half stored: ref-sh22 sheet ff27_32 (observer sees the other fisher with rod raised, bent in the fight). Kuluu observer view: the other player holds the rod in a cast pose, then bends it in the fight, upright body, no tilted pose without a rod. Only cast and fight phases captured; result and removal timing not compared. Within tolerance.",
    "identity": "november"
   },
   {
@@ -10537,11 +10535,10 @@
   {
    "family": "craft",
    "scenario": "Chocobo digging: 'You dig and you dig, but find nothing.'",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.6",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/dg4.png, artifacts/parity-survey-61fc/w4/pairs/dg5.png, artifacts/parity-survey-61fc/w4/pairs/cl1.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prints '[zone message 7251 — no printable dialog entry]'.",
+   "evidence": "artifacts/rtcraft/dig-log-sheet.png, artifacts/rtcraft/g0.png, artifacts/parity-survey-61fc/w4/pairs/dg5.png",
+   "reason": "Kuluu trial 2026-11-17: main 505a8fd2 binary sha256 094886118cf54b6724bfb0a17c9e1798206a1dd3d38cf331e0a73ae026b65070, baseline menu, Minimum 30 FPS, 1280x720 logical, game 30261102_0, Shadenative mounted (!chocobo) at La Theine Plateau -553 0 634 (zone 102) with 12 gysahl greens (inserted offline; fixtures restored from a before-snapshot). Reference half stored: pin 4cb22de, game 30261102_0, baseline (w4 dg4/dg5). Six /dig attempts print 'You dig and you dig, but find nothing.' (also in the log events as game_message, no zone-message placeholder) and 'You must wait longer to perform that action.' on a too-early attempt, in the same pink as the reference; a Pebble result also arrived. Text, order and colours match.",
    "identity": "november"
   },
   {
@@ -10587,11 +10584,10 @@
   {
    "family": "craft",
    "scenario": "Self placement at La Theine (-260, 340) while mounted",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.3",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/dg1.png, artifacts/parity-survey-61fc/w4/pairs/dg2.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu self height rises without bound; only sky drawn. Bead kuluu-next-fk50.3 is closed; the row needs a paired re-trial.",
+   "evidence": "artifacts/rtcraft/d1.png, d3.png, d5.png, g0.png, artifacts/parity-survey-61fc/w4/pairs/dg1.png",
+   "reason": "Kuluu trial 2026-11-17: main 505a8fd2 binary sha256 094886118cf54b6724bfb0a17c9e1798206a1dd3d38cf331e0a73ae026b65070, baseline menu, Minimum 30 FPS, 1280x720 logical, game 30261102_0, Shadenative logged in at La Theine (-260, 7.5, 340) and (-553, 0, 634), mounted with !chocobo. Reference half stored: w4 dg1/dg2 plus the dd85 grounding replay (reference placement -260.45 340.51 height 3.64, stable 30 s). Kuluu draws terrain under the mount in every frame over about 40 s with no fall and no sky-only frame, and the compass reads E-4 at the reference spot. The numeric pose height was not read back in this trial; it rests on the kuluu-next-fk50.3 close evidence (within 0.04 yalm).",
    "identity": "november"
   },
   {
@@ -10642,21 +10638,19 @@
   {
    "family": "craft",
    "scenario": "Clamming point line without a kit",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.6",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/cl8.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference: 'The area is littered with pieces of broken seashells.' Kuluu: wrong zone message ('Your keen angler's senses ... {Item:0}!').",
+   "evidence": "artifacts/rtcraft/j2.png, k1.png, artifacts/parity-survey-61fc/w4/pairs/cl8.png",
+   "reason": "Kuluu trial 2026-11-17: main 505a8fd2 binary sha256 094886118cf54b6724bfb0a17c9e1798206a1dd3d38cf331e0a73ae026b65070, baseline menu, Minimum 30 FPS, 1280x720 logical, game 30261102_0, Shadecheck beside Clamming Point 16793991 (-307.8, -414.7) in Bibiki Bay zone 4 without the kit (fixtures restored). Reference half stored: w4 cl8. Talking to the point prints 'The area is littered with pieces of broken seashells.' in both clients. The compass grid reads C-14 in Kuluu against H-7 in the reference frame for the same point; that map-grid difference is a separate row and is not a clamming-line difference.",
    "identity": "november"
   },
   {
    "family": "craft",
    "scenario": "Clamming dig result line ('You find a <item> and toss it into your bucket.')",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.6",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/cl11.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prints the angler 'pull of Bibiki Slug!' message instead; zone message id resolves to the wrong entry.",
+   "evidence": "artifacts/rtcraft/k9.png, clam-log-sheet.png, artifacts/parity-survey-61fc/w4/pairs/cl11.png",
+   "reason": "Kuluu trial 2026-11-17: main 505a8fd2 binary sha256 094886118cf54b6724bfb0a17c9e1798206a1dd3d38cf331e0a73ae026b65070, baseline menu, Minimum 30 FPS, 1280x720 logical, game 30261102_0, Shadecheck at the same point with Clamming Kit (!addkeyitem 511, [Clam]KitSize 50 and KitWeight 11 in char_vars; fixtures restored). Reference half stored: w4 cl9-cl11. 'Dig here? Yep. Nope.' menu at the lower left with the cursor on Yep, then 'You find a jacknife and toss it into your bucket.' with the item name in the item colour; no angler line. Same text, order and colour as the reference. The article before the item (kuluu-next-yxn4.19) shows as in the reference.",
    "identity": "november"
   },
   {
