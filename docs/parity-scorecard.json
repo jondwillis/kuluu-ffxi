@@ -12855,15 +12855,16 @@
    "evidence": "artifacts/parity-survey-61fc/g6/r6/ls2.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference leader (Lv99) with a Lv30 party member: Party menu last row Level Sync opens a member list with help \"Please select the player to whom you would like to synchronize your level.\" (r6/ls2.png). Kuluu prints [menu] Level Sync not implemented (g2 ls2.png) and has no window."
+   "reason": "Reference leader (Lv99) with a Lv30 party member: Party menu last row Level Sync opens a member list with help \"Please select the player to whom you would like to synchronize your level.\" (r6/ls2.png). Kuluu prints [menu] Level Sync not implemented (g2 ls2.png) and has no window. Note 2026-11-17: the dim rows with blank brackets seen in later retries come from anonymous members, not member level; run /anon on the member first (kuluu-next-f6s0.26.1 comment)."
   },
   {
    "scenario": "Level Sync: designate and remove with confirmation prompts",
-   "status": "unverified",
+   "status": "missing",
    "bead": "kuluu-next-f6s0.26.1",
-   "reason": "Party of two formed (leader Surveythrr, member WAR30, same zone, Party menu shows Level Sync enabled); the Level Sync list opens with the prompt text but both rows are dim with blank job/level brackets, so no designate or confirmation prompt can be reached. Cause not identified (member job/level data missing in the reference party record on this server); server source is not in the map container (binary only).",
-   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (row 5; r1/ls13c.png)",
-   "family": "party"
+   "reason": "Reference designate and remove work with confirmation prompts once members are not /anon ('Synchronize your level with that of <name>?' Yes/No; 'Remove your level synchronization with <name>?'; row 'Lvl. Sync Off'). The earlier dim '[ / ]' rows came from anonymous members (server omits job and level in group packets for anonymous characters), not from level or a missing server feature. Kuluu has no Level Sync window or prompts: Enter prints '[menu] Level Sync - not implemented'.",
+   "evidence": "artifacts/parity-survey-61fc/w6/notes.md (ref1/lv09.png, lv15.png, lv16.png, lv07.png); artifacts/parity-survey-61fc/g2 (pairs/ls2.png, Kuluu not implemented)",
+   "family": "party",
+   "reason_class": "needs-fix"
   },
   {
    "family": "party",
