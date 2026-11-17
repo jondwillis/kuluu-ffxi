@@ -159,6 +159,64 @@ rows, where ON is 1.
   Window, - Open Menu, [ Screenshot, ] Hide Windows.
 - Compact 2 was the trial character's saved choice, so the reference
   default is unobserved. Kuluu shows Full when no key preset is saved.
+
+#### Compact keyboard key table (kuluu-next-vxne.8.4)
+
+Observed on the pinned reference (baseline profile, runtime build of
+2026-11-17, trial character Shadecheck, Southern San d'Oria) with the
+control port: key chords injected through `keys`, state read from `state`,
+`xi.game.autofollow` (`IsAutoRunning`, `IsFirstPersonCamera`) and internal
+`capture` frames. Keyboard Size was set to Compact 1, then Compact 2, in
+Config > Misc. 2 and restored to Compact 2 (the saved choice) afterwards.
+
+Key Assignment lists, read from the scrolled windows at each size:
+
+- Movement list, both sizes: W Move Up, S Move Down, A Move Left, D Move
+  Right, I/K/J/L Menu Cursor and Camera Up/Down/Left/Right, four unbound
+  Move Camera rows, . Zoom In, , Zoom Out, four unbound Menu/Target Cursor
+  rows, Y Confirm, N Cancel, V Change View, R Autorun, H Heal, F Select
+  Window, - Open Main Menu, Z Toggle Walk/Run, ] Hide/Show Window,
+  [ Take Screenshot. Compact 2 adds E Turn Right and Q Turn Left as the last
+  two rows; Compact 1 ends at Take Screenshot.
+- Commands list, identical at both sizes: A Attack, I Items, M Magic,
+  J Abilities, W Weapon Skills, B Pet Commands, Y Confirm, N Cancel, - Open
+  Main Menu, F Select Window, ] Hide/Show Window, [ Take Screenshot, Z Toggle
+  Walk/Run, . Zoom In, , Zoom Out, unbound Ranged Attack and Call For Help,
+  E Equipment, V Change View, H Heal, C Check, S /Say, P /Party, T /Tell,
+  L /Linkshell, R /Reply to tell, U /Unity, X /Linkshell2, Q /AssistE or
+  /AssistJ.
+- The Movement help line reads "(Only when using compact keyboard.)" in the
+  list and "(Compact keyboard only)" on the Misc. 2 button.
+
+Live key behaviour (no menu open, character in the world; "same" means the
+Compact 1 and Compact 2 results matched):
+
+| Input | Observed result |
+| --- | --- |
+| W | Runs forward. A, S, D run toward the camera's left, back and right; the heading jumps to that direction, so they are camera-relative moves, not tank turns. |
+| H | Toggles heal (player status 33), same at both sizes. |
+| V | Toggles first-person view (`IsFirstPersonCamera`), same. |
+| F | Opens the log window (menu `logwindo`), same. |
+| Y | With a target set, opens the target's action menu (`playermo`), same. |
+| N | No world effect without a menu, same. |
+| - | Opens the main menu (`menuwind`), same. |
+| I, K, J, L | No position change. Frames before and after J and I show the camera yaw and pitch change, same. In the main menu K moves the cursor down, I up, J and L change page; Y confirms and N cancels, same. |
+| Arrow keys | Turn the camera (frame difference), no movement, same. |
+| , and . | Change the camera zoom (frame difference), same. |
+| Q, E | Compact 2: heading changes in place, no position change. Compact 1: no effect. |
+| Numpad 8/4/2/6 and Numpad 5 | Move the player and toggle first person at both compact sizes. |
+| Z, C, M, B, S, P, T, L, R, U, X, O, G, A, I | No world effect as a bare key. |
+| Ctrl or Alt with I, M, J, W, B, E | Opens Items (`inventor`), Magic (`magic`), Abilities (`ability`, also for W and B) and Equipment (`equip`), same at both sizes. |
+| Ctrl or Alt with S, P, T, L, R, U, X, Q | Opens the chat line with `/say `, `/party `, `/tell `, `/linkshell `, `/tell ` (R), `/unity `, `/linkshell2 `, `/assiste `, same. |
+| Ctrl or Alt with H, V, F | Same effect as the bare key. |
+| Space, / | No chat line opened by injected keys. Unverified; text entry may need real character events. |
+| [ and ] | Not exercised in the world. Listed as Take Screenshot and Hide/Show Window only. |
+| R, Numpad 7 | No autorun was produced (`IsAutoRunning` stayed 0, no movement) in several tries. Unresolved: R is listed as Autorun. |
+| Z | Toggle Walk/Run has no readable state here; unverified. |
+
+Kuluu differences kept out of this row: Kuluu A and D turn the character, and
+its Move keys are not camera-relative; the reference modifier chords and
+Numpad movement at compact size have no Kuluu action. They are follow-up work.
 - Entries 146 and 154 hold the same text, as do 152 and 278.
 
 ### Misc. 3

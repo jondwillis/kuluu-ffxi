@@ -824,11 +824,11 @@ fn handle_chat_key(
     }
     // Free while the bar is open: the movement/camera system early-returns on
     // InputMode::Chat, so ArrowUp/Down never reach CameraPitchUp/Down here.
-    if bindings.matches_logical(Action::NavUp, key) {
+    if bindings.matches_logical_outside_text(Action::NavUp, key) {
         buffer.recall_older(history);
         return ChatAction::Stay;
     }
-    if bindings.matches_logical(Action::NavDown, key) {
+    if bindings.matches_logical_outside_text(Action::NavDown, key) {
         buffer.recall_newer(history);
         return ChatAction::Stay;
     }

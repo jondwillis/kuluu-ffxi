@@ -219,7 +219,7 @@ fn handle_markers_key(
             return None;
         }
         if bindings.matches_logical(Action::ChatExit, key)
-            || bindings.matches_logical(Action::NavCancel, key)
+            || bindings.matches_logical_outside_text(Action::NavCancel, key)
         {
             map_state.marker_entry = None;
             return None;

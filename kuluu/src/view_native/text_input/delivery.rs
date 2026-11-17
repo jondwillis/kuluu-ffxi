@@ -232,8 +232,8 @@ pub(super) fn handle_delivery_key(
     // 2. Recipient text entry. Enter and Escape end the edit and keep the
     // text; the OK button under the field checks the name.
     if screen.recipient_buf.is_some() {
-        if bindings.matches_logical(Action::NavConfirm, key)
-            || bindings.matches_logical(Action::NavCancel, key)
+        if bindings.matches_logical_outside_text(Action::NavConfirm, key)
+            || bindings.matches_logical_outside_text(Action::NavCancel, key)
         {
             let name = screen
                 .recipient_buf

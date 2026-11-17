@@ -469,7 +469,7 @@ fn edit_field_key(
     let Some(buffer) = draft.editing.as_mut() else {
         return;
     };
-    if bindings.matches_logical(Action::NavConfirm, key) {
+    if bindings.matches_logical_outside_text(Action::NavConfirm, key) {
         let text = std::mem::take(&mut buffer.text);
         draft.set_field(field, text);
         draft.editing = None;
@@ -481,7 +481,7 @@ fn edit_field_key(
         }
         return;
     }
-    if bindings.matches_logical(Action::NavCancel, key) {
+    if bindings.matches_logical_outside_text(Action::NavCancel, key) {
         draft.editing = None;
         return;
     }

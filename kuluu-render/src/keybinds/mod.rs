@@ -245,6 +245,13 @@ impl Bindings {
             .any(|b| b.mods == Modifiers::NONE && nav_keycode_for(key) == Some(b.key))
     }
 
+    /// Like [`Self::matches_logical`], but never matches a printable character.
+    /// Text-entry handlers use it so letter-bound navigation keys, such as the
+    /// compact keyboards' I/K/J/L and Y/N, stay typeable.
+    pub fn matches_logical_outside_text(&self, action: Action, key: &Key) -> bool {
+        !matches!(key, Key::Character(_)) && self.matches_logical(action, key)
+    }
+
     /// Match against the physical key code of a keyboard event. Needed where a
     /// bind lives on a non-letter printable (e.g. CameraZoomIn/Out on
     /// Period/Comma), which `matches_logical` deliberately never resolves.

@@ -96,40 +96,71 @@ fn shared() -> Vec<(Action, KeyBind)> {
     ]
 }
 
-pub fn compact1() -> Bindings {
+/// Keys both compact sizes share in the reference: WASD movement, I/K/J/L
+/// camera and menu cursor, Y and N for confirm and cancel, H heal, and the
+/// bracket keys for screenshot and hide windows. The arrow keys keep
+/// turning the camera, as the reference does at both sizes.
+fn compact_base() -> Vec<(Action, KeyBind)> {
     let mut pairs = shared();
+    // Lock-on has no compact keyboard key; H heals instead.
+    pairs.retain(|(action, _)| {
+        !matches!(
+            action,
+            Action::ToggleLockOn | Action::Screenshot | Action::ToggleHud
+        )
+    });
     pairs.extend([
+        (Action::Heal, KeyBind::new(KeyCode::KeyH)),
+        (Action::Screenshot, KeyBind::new(KeyCode::BracketLeft)),
+        (Action::ToggleHud, KeyBind::new(KeyCode::BracketRight)),
         (Action::MoveForward, KeyBind::new(KeyCode::KeyW)),
         (Action::MoveBackward, KeyBind::new(KeyCode::KeyS)),
         (Action::TurnLeft, KeyBind::new(KeyCode::KeyA)),
         (Action::TurnRight, KeyBind::new(KeyCode::KeyD)),
-        (Action::RotateLeft, KeyBind::new(KeyCode::KeyQ)),
-        (Action::RotateRight, KeyBind::new(KeyCode::KeyE)),
         (Action::CameraPitchUp, KeyBind::new(KeyCode::ArrowUp)),
         (Action::CameraPitchDown, KeyBind::new(KeyCode::ArrowDown)),
         (Action::CameraYawLeft, KeyBind::new(KeyCode::ArrowLeft)),
         (Action::CameraYawRight, KeyBind::new(KeyCode::ArrowRight)),
     ]);
-    Bindings::from_pairs(pairs)
+    pairs
+}
+
+fn compact_alternates(bindings: &mut Bindings) {
+    for (action, key) in [
+        (Action::CameraPitchUp, KeyCode::KeyI),
+        (Action::CameraPitchDown, KeyCode::KeyK),
+        (Action::CameraYawLeft, KeyCode::KeyJ),
+        (Action::CameraYawRight, KeyCode::KeyL),
+        (Action::NavUp, KeyCode::KeyI),
+        (Action::NavDown, KeyCode::KeyK),
+        (Action::NavLeft, KeyCode::KeyJ),
+        (Action::NavRight, KeyCode::KeyL),
+        (Action::ConfirmAction, KeyCode::KeyY),
+        (Action::NavConfirm, KeyCode::KeyY),
+        (Action::NavCancel, KeyCode::KeyN),
+    ] {
+        bindings.set_alternate(action, KeyBind::new(key));
+    }
+}
+
+/// Compact 1 has no turn keys; Compact 2 adds Q and E for them.
+pub fn compact1() -> Bindings {
+    let mut bindings = Bindings::from_pairs(compact_base());
+    compact_alternates(&mut bindings);
+    bindings
 }
 
 pub fn compact2() -> Bindings {
-    let mut pairs = shared();
+    let mut pairs = compact_base();
     pairs.extend([
         (Action::FishingReelLeft, KeyBind::new(KeyCode::Numpad4)),
         (Action::FishingReelRight, KeyBind::new(KeyCode::Numpad6)),
-        (Action::MoveForward, KeyBind::new(KeyCode::KeyW)),
-        (Action::MoveBackward, KeyBind::new(KeyCode::KeyS)),
-        (Action::TurnLeft, KeyBind::new(KeyCode::KeyA)),
-        (Action::TurnRight, KeyBind::new(KeyCode::KeyD)),
         (Action::RotateLeft, KeyBind::new(KeyCode::KeyQ)),
         (Action::RotateRight, KeyBind::new(KeyCode::KeyE)),
-        (Action::CameraPitchUp, KeyBind::new(KeyCode::ArrowUp)),
-        (Action::CameraPitchDown, KeyBind::new(KeyCode::ArrowDown)),
-        (Action::CameraYawLeft, KeyBind::new(KeyCode::ArrowLeft)),
-        (Action::CameraYawRight, KeyBind::new(KeyCode::ArrowRight)),
     ]);
-    Bindings::from_pairs(pairs)
+    let mut bindings = Bindings::from_pairs(pairs);
+    compact_alternates(&mut bindings);
+    bindings
 }
 
 pub fn standard() -> Bindings {
@@ -223,7 +254,7 @@ mod tests {
     }
 
     #[test]
-    fn compact1_omits_strafe() {
+    fn compact1_omits_strafe_and_turn_keys() {
         let b = compact1();
         assert_eq!(
             b.get(Action::MoveForward),
@@ -232,11 +263,8 @@ mod tests {
 
         assert_eq!(b.get(Action::TurnLeft), Some(KeyBind::new(KeyCode::KeyA)));
         assert_eq!(b.get(Action::TurnRight), Some(KeyBind::new(KeyCode::KeyD)));
-        assert_eq!(b.get(Action::RotateLeft), Some(KeyBind::new(KeyCode::KeyQ)));
-        assert_eq!(
-            b.get(Action::RotateRight),
-            Some(KeyBind::new(KeyCode::KeyE))
-        );
+        assert_eq!(b.get(Action::RotateLeft), None);
+        assert_eq!(b.get(Action::RotateRight), None);
         assert_eq!(b.get(Action::StrafeLeft), None);
         assert_eq!(b.get(Action::StrafeRight), None);
     }
@@ -341,17 +369,123 @@ mod tests {
     }
 
     #[test]
-    fn hud_toggle_and_screenshot_bound_in_every_preset() {
-        for preset in [Preset::Compact1, Preset::Compact2, Preset::Standard] {
+    fn hud_toggle_and_screenshot_use_brackets_in_compact_only() {
+        for preset in [Preset::Compact1, Preset::Compact2] {
             let b = preset.bindings();
             assert_eq!(
                 b.get(Action::ToggleHud),
-                Some(KeyBind::new(KeyCode::ScrollLock))
+                Some(KeyBind::new(KeyCode::BracketRight))
             );
             assert_eq!(
                 b.get(Action::Screenshot),
-                Some(KeyBind::new(KeyCode::PrintScreen))
+                Some(KeyBind::new(KeyCode::BracketLeft))
             );
+        }
+        let b = Preset::Standard.bindings();
+        assert_eq!(
+            b.get(Action::ToggleHud),
+            Some(KeyBind::new(KeyCode::ScrollLock))
+        );
+        assert_eq!(
+            b.get(Action::Screenshot),
+            Some(KeyBind::new(KeyCode::PrintScreen))
+        );
+    }
+
+    /// Observed on the reference at Keyboard Size Compact 1 and Compact 2
+    /// (docs/config-page-observations.md, compact key table).
+    #[test]
+    fn compact_presets_bind_the_observed_reference_keys() {
+        for preset in [Preset::Compact1, Preset::Compact2] {
+            let b = preset.bindings();
+            for (action, key) in [
+                (Action::MoveForward, KeyCode::KeyW),
+                (Action::MoveBackward, KeyCode::KeyS),
+                (Action::TurnLeft, KeyCode::KeyA),
+                (Action::TurnRight, KeyCode::KeyD),
+                (Action::CameraPitchUp, KeyCode::KeyI),
+                (Action::CameraPitchDown, KeyCode::KeyK),
+                (Action::CameraYawLeft, KeyCode::KeyJ),
+                (Action::CameraYawRight, KeyCode::KeyL),
+                (Action::CameraPitchUp, KeyCode::ArrowUp),
+                (Action::CameraYawLeft, KeyCode::ArrowLeft),
+                (Action::NavUp, KeyCode::KeyI),
+                (Action::NavDown, KeyCode::KeyK),
+                (Action::NavLeft, KeyCode::KeyJ),
+                (Action::NavRight, KeyCode::KeyL),
+                (Action::NavUp, KeyCode::ArrowUp),
+                (Action::ConfirmAction, KeyCode::KeyY),
+                (Action::ConfirmAction, KeyCode::Enter),
+                (Action::NavConfirm, KeyCode::KeyY),
+                (Action::NavCancel, KeyCode::KeyN),
+                (Action::NavCancel, KeyCode::Escape),
+                (Action::ToggleAutorun, KeyCode::KeyR),
+                (Action::SelectActiveWindow, KeyCode::KeyF),
+                (Action::Heal, KeyCode::KeyH),
+                (Action::ToggleFirstPerson, KeyCode::KeyV),
+                (Action::ToggleWalk, KeyCode::KeyZ),
+                (Action::CameraZoomIn, KeyCode::Period),
+                (Action::CameraZoomOut, KeyCode::Comma),
+                (Action::OpenChat, KeyCode::Space),
+                (Action::OpenMenu, KeyCode::Minus),
+                (Action::Screenshot, KeyCode::BracketLeft),
+                (Action::ToggleHud, KeyCode::BracketRight),
+            ] {
+                assert!(
+                    b.matches_keycode(action, key),
+                    "{preset:?} {action:?} {key:?}"
+                );
+            }
+            assert_eq!(b.get(Action::ToggleLockOn), None, "{preset:?}");
+        }
+    }
+
+    #[test]
+    fn compact_letter_nav_keys_stay_typeable_in_text_entry() {
+        use bevy::input::keyboard::Key;
+        let b = Preset::Compact2.bindings();
+        for (action, letter) in [
+            (Action::NavUp, "i"),
+            (Action::NavDown, "k"),
+            (Action::NavConfirm, "y"),
+            (Action::NavCancel, "n"),
+        ] {
+            let key = Key::Character(letter.into());
+            assert!(b.matches_logical(action, &key), "{action:?}");
+            assert!(!b.matches_logical_outside_text(action, &key), "{action:?}");
+        }
+        assert!(b.matches_logical_outside_text(Action::NavUp, &Key::ArrowUp));
+        assert!(b.matches_logical_outside_text(Action::NavConfirm, &Key::Enter));
+    }
+
+    #[test]
+    fn only_compact2_binds_the_turn_keys() {
+        for (preset, bound) in [
+            (Preset::Compact1, false),
+            (Preset::Compact2, true),
+            (Preset::Standard, false),
+        ] {
+            let b = preset.bindings();
+            assert_eq!(b.matches_keycode(Action::RotateLeft, KeyCode::KeyQ), bound);
+            assert_eq!(b.matches_keycode(Action::RotateRight, KeyCode::KeyE), bound);
+        }
+    }
+
+    #[test]
+    fn full_layout_keeps_lock_on_and_leaves_compact_letters_unbound() {
+        let b = Preset::Standard.bindings();
+        assert_eq!(
+            b.get(Action::ToggleLockOn),
+            Some(KeyBind::new(KeyCode::KeyH))
+        );
+        assert_eq!(b.get(Action::Heal), None);
+        for (action, key) in [
+            (Action::NavUp, KeyCode::KeyI),
+            (Action::NavCancel, KeyCode::KeyN),
+            (Action::ConfirmAction, KeyCode::KeyY),
+            (Action::CameraYawLeft, KeyCode::KeyJ),
+        ] {
+            assert!(!b.matches_keycode(action, key), "{action:?} {key:?}");
         }
     }
 
