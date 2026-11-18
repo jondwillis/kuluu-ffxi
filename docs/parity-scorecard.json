@@ -13906,18 +13906,18 @@
   {
    "family": "npc",
    "scenario": "Server release() mid-event: message 117 prints and the event is cancelled",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-7m8.25",
-   "evidence": "bd comment kuluu-next-7m8.25 (survey-e366s); vendor/server/src/map/packets/s2c/0x052_eventucoff.cpp; kuluu-session/src/session/event_transport.rs:371",
-   "reason": "eventskip is a vestigial developer flag (bit 0x2000, never tested), not an event-script command. Message 117 'Event skipped.' comes from the server when a script calls player:release() during an event, followed by 0x052 EVENTUCOFF CancelEvent. Unobserved in both clients; recipe in the kuluu-next-7m8.25 comments (startEvent(1,{canSkip=true}) in Bastok Mines, release after ~15 s)."
+   "evidence": "artifacts/parity-survey-e366t/b21 (ref1, nat1, mon logs); ref 4cb22de baseline match=true, game 30261102_0; Kuluu HEAD 52e19405 target/idx-survey-e366t",
+   "reason": "Bastok Mines, startEvent(1,{canSkip=true}) and startEvent(121) with a server timer calling release() 12 s and 8 s in. Both clients print system message 117 'Event skipped.' in the system log mode, end the event, restore the HUD and chat, and accept input again (chat and numpad8 movement worked after release). Kuluu session log: cutscene session closed exit=Cancelled in the same packet as 0x053 then 0x052 x2 (sysmes before CancelEvent). Chat colour not compared. Extra line on event 1 only: see next row."
   },
   {
    "family": "craft",
    "scenario": "Fishing: monster catch",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.29",
-   "evidence": "artifacts/parity-survey-e366p/b18/fishloop-ref.log, fishloop-nat.log, /tmp output copied in nat-chatlog-b18.json, ref-chatlog-b18.json; pairs/f2.png",
-   "reason": "A monster catch never hooked in 38 casts in either client; the other fishing outcomes matched. Needs a fixture that forces a monster catch (server fishing code) or more casts at a zone with monster fish."
+   "evidence": "artifacts/parity-survey-e366t/b21 (mon-ref.log, mon2-nat.log, ref1/crab.png, nat1/nreel0.png)",
+   "reason": "Carpenters' Landing (zone 2, !pos -179.2 -1.2 -131.6), Composite Fishing Rod (17381) with Little Worm, fishing skill 100. Both clients: 'Something clamps onto your line ferociously!', 'You have a good feeling about this one!', Enter, then 'Surveyx caught a monster!' and a hostile mob (Triangle Crab in the reference, Clipper in Kuluu) spawns at the angler and attacks; both print battle lines. The Willow rod (small catches only) never yields it: 'terrible feeling' hooks end in 'You lost your catch. Whatever caught the hook was too large to catch with this rod.' Selbina has no fishing_mob rows, which is why the 38 earlier Selbina casts never hooked one. Colours not compared. Side difference: at the zone-in position Kuluu answered /fish with 'You cannot fish here.' where the reference allowed it; after walking about 3 units forward Kuluu cast normally (location check, kuluu-next-f6s0.29.3)."
   },
   {
    "family": "world-render",
@@ -13926,6 +13926,15 @@
    "bead": "kuluu-next-fk50",
    "evidence": "artifacts/parity-survey-e366/g20 (r1-gwl-sheet.png, n1-gwl-sheet.png, r1-gsp-sheet.png, n1-gsp-sheet.png); Kuluu bf11ab20 build in target/idx-survey-e366r; reference baseline, effective-settings match true",
    "reason": "Goblin Thug (17195289, La Theine) hunched walk-in, crouched idle, melee swing with hit flash, and Goblin Rush (590: target ring, flash, burst, knockback) match in order and length in both clients. Kuluu camera sat closer and its burst dust cloud looks larger; within tolerance. Both test characters shared one spot, so the mob also hit the other character; this did not alter the animation order."
+  },
+  {
+   "family": "npc",
+   "scenario": "Server release() during the Bastok Mines zone-event cutscene (event 1) also prints 'You could not enter the next area.'",
+   "status": "different",
+   "bead": "kuluu-next-7m8.25",
+   "evidence": "artifacts/parity-survey-e366t/b21/ref1/after-ref.png, nat1/events.jsonl",
+   "reason": "After 'Event skipped.' the reference prints 'You could not enter the next area.' (log mode 123) for the event 1 cancel. No server script sends it (Bastok Mines Zone.lua onEventFinish is empty), so it is a client-side result of the cancelled zone-line event. Kuluu prints only 'Event skipped.'. Not seen on the dialogue event 121. Low priority, since only a forced cancel of a zone-line event reaches it.",
+   "reason_class": "needs-fix"
   }
  ]
 }
