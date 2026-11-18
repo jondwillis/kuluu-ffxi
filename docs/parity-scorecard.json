@@ -13896,7 +13896,7 @@
   },
   {
    "family": "world-render",
-   "scenario": "Monster families (crab, sheep, wasp and other families): walk, attack and special-move animations",
+   "scenario": "Monster families (crab, sheep and wasp): walk, attack and special-move animations",
    "status": "unverified",
    "bead": "kuluu-next-fk50",
    "evidence": "artifacts/parity-survey-e366/g20",
