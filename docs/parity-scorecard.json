@@ -13896,11 +13896,11 @@
   },
   {
    "family": "world-render",
-   "scenario": "Monster families (crab, goblin and other families): walk, attack and special-move animations",
+   "scenario": "Monster families (crab, sheep, wasp and other families): walk, attack and special-move animations",
    "status": "unverified",
    "bead": "kuluu-next-fk50",
-   "evidence": "artifacts/parity-survey-e366/g16 (pair-walk.png, pair-footkick.png, r1-ba/bsp-sheet.png, n1-ba/bsp-sheet.png)",
-   "reason": "Hare and Scarab Beetle matched (row above). Crab, goblin and other families not sampled. La Theine mob ids and skills in the kuluu-next-fk50 comments; bring the mob with !exec m:setPos(...) m:updateEnmity(player), engage in Kuluu with the agent engage command."
+   "evidence": "artifacts/parity-survey-e366/g20",
+   "reason": "Crab not sampled: La Theine has no crabs (17195011 is a Strolling Sapling). Mad Sheep (17195283/284, 17195053/054) and Huge Wasp (17195285/286, 17195056-058) are live and placeable but not captured. Find crabs in another zone (for example Valkurm Dunes); keep chat lines under about 140 characters."
   },
   {
    "family": "npc",
@@ -13917,6 +13917,14 @@
    "bead": "kuluu-next-f6s0.29",
    "evidence": "artifacts/parity-survey-e366p/b18/fishloop-ref.log, fishloop-nat.log, /tmp output copied in nat-chatlog-b18.json, ref-chatlog-b18.json; pairs/f2.png",
    "reason": "A monster catch never hooked in 38 casts in either client; the other fishing outcomes matched. Needs a fixture that forces a monster catch (server fishing code) or more casts at a zone with monster fish."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Goblin Thug): walk-in, idle, melee and Goblin Rush animations",
+   "status": "matched",
+   "bead": "kuluu-next-fk50",
+   "evidence": "artifacts/parity-survey-e366/g20 (r1-gwl-sheet.png, n1-gwl-sheet.png, r1-gsp-sheet.png, n1-gsp-sheet.png); Kuluu bf11ab20 build in target/idx-survey-e366r; reference baseline, effective-settings match true",
+   "reason": "Goblin Thug (17195289, La Theine) hunched walk-in, crouched idle, melee swing with hit flash, and Goblin Rush (590: target ring, flash, burst, knockback) match in order and length in both clients. Kuluu camera sat closer and its burst dust cloud looks larger; within tolerance. Both test characters shared one spot, so the mob also hit the other character; this did not alter the animation order."
   }
  ]
 }
