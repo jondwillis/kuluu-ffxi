@@ -13897,10 +13897,11 @@
   {
    "family": "world-render",
    "scenario": "Monster families (crab, sheep and wasp): walk, attack and special-move animations",
-   "status": "unverified",
-   "bead": "kuluu-next-fk50",
-   "evidence": "artifacts/parity-survey-e366/g20",
-   "reason": "Crab not sampled: La Theine has no crabs (17195011 is a Strolling Sapling). Mad Sheep (17195283/284, 17195053/054) and Huge Wasp (17195285/286, 17195056-058) are live and placeable but not captured. Find crabs in another zone (for example Valkurm Dunes); keep chat lines under about 140 characters."
+   "status": "different",
+   "bead": "kuluu-next-fk50.14",
+   "evidence": "artifacts/parity-survey-e366/g22 (r1-/n1- cwl, csp, swl, ssp, wwl, wsp sheets; pair-sheepcharge.png; n1-wsp5-check.png; r1/effective-settings.json)",
+   "reason": "Overall: different because of one defect. Per family: Crab (Thickshell, Bubble Shower 442): walk, melee and special matched. Mad Sheep: walk and melee matched; Sheep Charge matched in sequence (rear back, charge, flash, knockback) but Kuluu leaves a larger, longer white dust cloud over the target than the reference's short ring and sparks; the Kuluu camera was closer, so this is judged inside tolerance and noted only. Huge Wasp: walk and melee matched; Wasp Sting (server category 3, animation 31) differs: the reference plays a sting flash then purple poison bubbles, Kuluu receives the action and poison status but draws no effect (kuluu-next-fk50.14). Baseline reference (settings match true), Kuluu 10e78103 saved Low graphics, La Theine zone 102.",
+   "reason_class": "needs-fix"
   },
   {
    "family": "npc",
