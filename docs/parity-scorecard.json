@@ -2540,11 +2540,10 @@
   {
    "family": "combat",
    "scenario": "Gun ranged attack (/ra <t>) hits and consumes one bullet",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.22.10",
-   "evidence": "artifacts/parity-survey-61fc/w2/nat1/gun-28.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu got 'cannot perform that action' each time; reference hit.",
+   "evidence": "docs/paired-gun-c5c-qualified-observations.json",
+   "reason": "Paired fresh trial, matched geometry (5.5 yalms, same heading): Kuluu and reference both hit for critical 87 and each used one bullet; category 16 requests byte-equal. Earlier refusals were line-of-sight geometry.",
    "identity": "november"
   },
   {
