@@ -1,0 +1,472 @@
+{
+  "bead": "kuluu-next-faa5.1",
+  "date_utc": "2026-11-21",
+  "reason_class": "needs-fix",
+  "fixture": "Two leased characters zoned from Southern San d\u2019Oria to West Ronfaure through the same local GM zone transition.",
+  "game": {
+    "version": "30261102_0",
+    "FFXiMain.dll": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb"
+  },
+  "reference": {
+    "commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "working_tree": "clean",
+    "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "profile": "baseline",
+    "manifest": "build/reference-november/build/milestone-evidence/launches/baseline-k0ls6ikj/runtime/reference-profile.json",
+    "live_fx": "settings.json",
+    "live_fx_matches": 36,
+    "textures_and_fonts": "Original game data, empty override directory, bundled packs disabled by launcher.",
+    "addons": "Control adapter enabled. No user addon auto-loading.",
+    "window_pixels": [
+      1280,
+      720
+    ],
+    "character": "Surveyfour",
+    "job": "DNC99/BLM49"
+  },
+  "kuluu": {
+    "executable": "target/idx-survey-e366u/debug/kuluu",
+    "executable_sha256": "dc37993b080d3921340915da397ce2d9ef5bbc97ad957dd31cd4906b207b0677",
+    "commit": "10e781030872ae0cd7026a99a9fe6aa5d8a975b0",
+    "settings": "artifacts/verification-runtime/native-ui-7gipq_fc/verification-profile.json",
+    "menu_profile": "baseline",
+    "graphics": "Minimum, 30 FPS cap, UI scale 1, no DAT overlays, muted",
+    "window_logical": [
+      1280,
+      720
+    ],
+    "capture_pixels": [
+      2560,
+      1440
+    ],
+    "capture": "Built-in offscreen screenshot request in parked window.",
+    "character": "Surveyfivn",
+    "job": "SCH99/WHM49",
+    "source_receipt": {
+      "path": "artifacts/parity-survey-e366/g22/n1/identity.json",
+      "sha256": "0f62d3307fda032d5e336d6f3e5cd1fcba99acc07f6b79544082387ac712155c"
+    }
+  },
+  "capture_root": "artifacts/survey-f643-btl/loading",
+  "reference_observation": "On the black load screen, the lower-right label is italic and ends with three fixed periods. Four circles flank each side. The smallest circles are outside and sizes increase toward the label. Both outermost circles dim together. Dimming advances through all four symmetric pairs toward the text. All circles return to normal brightness before the cycle repeats. The top-center world-arrival banner repeats that sequence. The circles stay in place.",
+  "kuluu_observation": "The lower-right plain label cycles from no trailing period to one, two and three, then resets. Capture numbers 2 through 6 show that sequence. The mirrored growing circles and the centered world-arrival banner are absent in this run.",
+  "phase_key": [
+    "1: outermost pair dim",
+    "2: second pair dim",
+    "3: third pair dim",
+    "4: innermost pair dim",
+    "5: all pairs at normal brightness"
+  ],
+  "measurement": "Intervals use monotonic capture request times. Crops retain the center-top and bottom-right HUD. One capture request takes about 0.1 seconds. First-to-last onsets across repeated cycles estimate the period.",
+  "black_load": {
+    "range": [
+      18,
+      42
+    ],
+    "observed_phase_changes": [
+      [
+        18,
+        1
+      ],
+      [
+        19,
+        2
+      ],
+      [
+        21,
+        3
+      ],
+      [
+        22,
+        4
+      ],
+      [
+        23,
+        5
+      ],
+      [
+        25,
+        1
+      ],
+      [
+        26,
+        2
+      ],
+      [
+        27,
+        3
+      ],
+      [
+        29,
+        4
+      ],
+      [
+        30,
+        5
+      ],
+      [
+        31,
+        1
+      ],
+      [
+        33,
+        2
+      ],
+      [
+        34,
+        3
+      ],
+      [
+        35,
+        4
+      ],
+      [
+        36,
+        5
+      ],
+      [
+        38,
+        1
+      ],
+      [
+        39,
+        2
+      ],
+      [
+        40,
+        3
+      ],
+      [
+        42,
+        4
+      ]
+    ],
+    "outermost_dim_onsets_seconds": [
+      2.0171,
+      2.7314,
+      3.3468,
+      4.0947
+    ],
+    "mean_period_seconds": 0.693
+  },
+  "world_arrival": {
+    "range": [
+      48,
+      108
+    ],
+    "observed_phase_changes": [
+      [
+        48,
+        3
+      ],
+      [
+        49,
+        4
+      ],
+      [
+        51,
+        5
+      ],
+      [
+        52,
+        1
+      ],
+      [
+        53,
+        2
+      ],
+      [
+        55,
+        3
+      ],
+      [
+        56,
+        4
+      ],
+      [
+        57,
+        5
+      ],
+      [
+        59,
+        1
+      ],
+      [
+        60,
+        2
+      ],
+      [
+        61,
+        3
+      ],
+      [
+        63,
+        4
+      ],
+      [
+        64,
+        5
+      ],
+      [
+        65,
+        1
+      ],
+      [
+        67,
+        2
+      ],
+      [
+        68,
+        3
+      ],
+      [
+        69,
+        4
+      ],
+      [
+        71,
+        5
+      ],
+      [
+        72,
+        1
+      ],
+      [
+        73,
+        2
+      ],
+      [
+        75,
+        3
+      ],
+      [
+        76,
+        4
+      ],
+      [
+        77,
+        5
+      ],
+      [
+        79,
+        1
+      ],
+      [
+        80,
+        2
+      ],
+      [
+        81,
+        3
+      ],
+      [
+        83,
+        4
+      ],
+      [
+        84,
+        5
+      ],
+      [
+        85,
+        1
+      ],
+      [
+        87,
+        2
+      ],
+      [
+        88,
+        3
+      ],
+      [
+        89,
+        4
+      ],
+      [
+        91,
+        5
+      ],
+      [
+        92,
+        1
+      ],
+      [
+        93,
+        2
+      ],
+      [
+        95,
+        3
+      ],
+      [
+        96,
+        4
+      ],
+      [
+        97,
+        5
+      ],
+      [
+        99,
+        1
+      ],
+      [
+        100,
+        2
+      ],
+      [
+        101,
+        3
+      ],
+      [
+        102,
+        4
+      ],
+      [
+        104,
+        5
+      ],
+      [
+        105,
+        1
+      ],
+      [
+        106,
+        2
+      ],
+      [
+        108,
+        3
+      ]
+    ],
+    "outermost_dim_onsets_seconds": [
+      5.6281,
+      6.3479,
+      6.9636,
+      7.6724,
+      8.3904,
+      9.0057,
+      9.7226,
+      10.4379,
+      11.0976
+    ],
+    "mean_period_seconds": 0.684
+  },
+  "sampling": {
+    "reference_crops": 191,
+    "kuluu_requested": 45,
+    "kuluu_rendered": 44,
+    "kuluu_missing": "n007.png was requested during a transition and was not written. Other frames cover every trailing-period state."
+  },
+  "limits": "The capture measures the zone load and arrival banner. The auction-history pending state was not held in this trial. The samples do not resolve individual 30 FPS frames.",
+  "cleanup": "The original locations and headings were restored and both accounts logged out. No clock or configuration changes were made.",
+  "capture_sha256": {
+    "settings.json": "1c7cf91a53345842fbf81b4666bfb79eb31a0af623047a87ab0c6340d44dd3da",
+    "offline.json": "a2f901066f62f95b34c4c14aa66b499af1483412053f01467f3d8d81f0310729",
+    "ref-initial.json": "7e01d91ee91a7a1e8f249e3c79d539343e686df559cd5ed928ce71d56c7fe7b5",
+    "nat-initial.json": "ab2642d4b737a92e8c6388bb65fb215e3bfb58ce131aca9f900ebd0b9c1ec787",
+    "ref-restored.json": "7e01d91ee91a7a1e8f249e3c79d539343e686df559cd5ed928ce71d56c7fe7b5",
+    "nat-restored.json": "9edd6f12f558a16e9215340959939ed98e66e6924aa6b549dce2353e6ab90d82",
+    "outward/timing.json": "82dd3f24ee93ce9d96a89d76456e760fe717a7e8c38ad3bb92d0d66d727cfdc0",
+    "outward/r018.png": "eecdf0e3b1f3099d809a7d6c8db0a6321e0feeb67cbdb96adb9e9274ec134b57",
+    "outward/r019.png": "afa0f3012f22dd20a23a477a7d7cc210dd33d3dd4ebcabb2cebc46b9d1090cb6",
+    "outward/r020.png": "afa0f3012f22dd20a23a477a7d7cc210dd33d3dd4ebcabb2cebc46b9d1090cb6",
+    "outward/r021.png": "039989aac042996a93fa7e93d48b08e7a111c45e95b659d5bcd8bc16d61777e4",
+    "outward/r022.png": "26f5c22ea5bf5e2e0c253e6b2fae56f1afac64915bc16694a65bef1985fe15fe",
+    "outward/r023.png": "3c6da2a21bf3e0e507b32809e837afeec14217d068afb85c7a024f75e32769b2",
+    "outward/r024.png": "3c6da2a21bf3e0e507b32809e837afeec14217d068afb85c7a024f75e32769b2",
+    "outward/r025.png": "eecdf0e3b1f3099d809a7d6c8db0a6321e0feeb67cbdb96adb9e9274ec134b57",
+    "outward/r026.png": "afa0f3012f22dd20a23a477a7d7cc210dd33d3dd4ebcabb2cebc46b9d1090cb6",
+    "outward/r027.png": "039989aac042996a93fa7e93d48b08e7a111c45e95b659d5bcd8bc16d61777e4",
+    "outward/r028.png": "039989aac042996a93fa7e93d48b08e7a111c45e95b659d5bcd8bc16d61777e4",
+    "outward/r029.png": "26f5c22ea5bf5e2e0c253e6b2fae56f1afac64915bc16694a65bef1985fe15fe",
+    "outward/r030.png": "3c6da2a21bf3e0e507b32809e837afeec14217d068afb85c7a024f75e32769b2",
+    "outward/r031.png": "eecdf0e3b1f3099d809a7d6c8db0a6321e0feeb67cbdb96adb9e9274ec134b57",
+    "outward/r032.png": "eecdf0e3b1f3099d809a7d6c8db0a6321e0feeb67cbdb96adb9e9274ec134b57",
+    "outward/r033.png": "afa0f3012f22dd20a23a477a7d7cc210dd33d3dd4ebcabb2cebc46b9d1090cb6",
+    "outward/r034.png": "039989aac042996a93fa7e93d48b08e7a111c45e95b659d5bcd8bc16d61777e4",
+    "outward/r035.png": "26f5c22ea5bf5e2e0c253e6b2fae56f1afac64915bc16694a65bef1985fe15fe",
+    "outward/r036.png": "3c6da2a21bf3e0e507b32809e837afeec14217d068afb85c7a024f75e32769b2",
+    "outward/r037.png": "3c6da2a21bf3e0e507b32809e837afeec14217d068afb85c7a024f75e32769b2",
+    "outward/r038.png": "eecdf0e3b1f3099d809a7d6c8db0a6321e0feeb67cbdb96adb9e9274ec134b57",
+    "outward/r039.png": "afa0f3012f22dd20a23a477a7d7cc210dd33d3dd4ebcabb2cebc46b9d1090cb6",
+    "outward/r040.png": "039989aac042996a93fa7e93d48b08e7a111c45e95b659d5bcd8bc16d61777e4",
+    "outward/r041.png": "039989aac042996a93fa7e93d48b08e7a111c45e95b659d5bcd8bc16d61777e4",
+    "outward/r042.png": "26f5c22ea5bf5e2e0c253e6b2fae56f1afac64915bc16694a65bef1985fe15fe",
+    "outward/r048.png": "cf16300759098bcd5268e06b0ff5a87b49853e9ff992624f5778f0beaf57f081",
+    "outward/r049.png": "82b8b7d721dbc464f0c6792ef9d056256c11704dc1e594dcb8c35d5769737f27",
+    "outward/r050.png": "30c1667eab676e9c980c94622046eda64b69cad3d734f968ab03b0b8a9666270",
+    "outward/r051.png": "d78e22ecf08281b4fb7c9ea8bfa6183fc5fb2b1f7959dbc2d8111352cfafa19b",
+    "outward/r052.png": "fbb5c6e86b2b53ae7811ee669606eed94dc795829aa6edacabdaf7179ef898a0",
+    "outward/r053.png": "247dc9a9f3c049cfb85dee9fe4a019a18d7d609db209279bf5ce663e201fd0e4",
+    "outward/r054.png": "11b830f11a98bc3ded6566725f23a04d668268859f02d1f4846ef8e1b86a2bf4",
+    "outward/r055.png": "c36607c9b9eddcdb04a81b3fb5ea7d2cd12089d78ee184e30d557d075cd4ecdd",
+    "outward/r056.png": "7aa8e40d1f7aba53fcc9c5a57810be3e916153e506538ed0fd8791e83918f25e",
+    "outward/r057.png": "d946f17f3ae0b8e104917db2d330073100175b60d81214d840df96f8f44ca04e",
+    "outward/r058.png": "cbf74469e24934b1b665d3d6d71c0ae42d4d0bbb26fdf001bf1f0cb90b6c76ac",
+    "outward/r059.png": "c68016913878bb0d16a8c5cdd47c20d3db4eabcbdb4363e2a1774037bd0715d6",
+    "outward/r060.png": "9a83ba95275630e206030c0d261eb33e2dc47250cf6d8a7d85000d3ecddb49e4",
+    "outward/r061.png": "fbbfcb820abddb1a7cb1e06ce8d55ec5711c44d00148abdc7a5d5d03215e275b",
+    "outward/r062.png": "de111306e19179bf4f1ff1803de5373ce649ff562c17b007e479b2c0c1ed0205",
+    "outward/r063.png": "797c2b3b06391b6b4cc11ee8ef03bc9da897e6c02f6ce60e8b80a017022732d1",
+    "outward/r064.png": "754aecffc5e498a1b30597312d0d6ea055aeb222accb2b54b479cf0472276287",
+    "outward/r065.png": "242bcb29bae1c15b6cabb2721c6024cd770936e1109e518b3043abb246bce8ae",
+    "outward/r066.png": "6a27ead649aa73177b5e5bf6dc9adeeba9372f04003511b50578ca3102cc73e7",
+    "outward/r067.png": "379430736eac4aa742f29fb3ded2eabb865f2c1e70eeffe715788fea15a9c20f",
+    "outward/r068.png": "ccc60795fe5348c7b0af18ea66643ecd9b7bd3d9afba47a434a2a4a20deecfb2",
+    "outward/r069.png": "36d9e9e155ae70bb16e648823f008357c5b4fd61c3f742a982f4b09f9a91eabb",
+    "outward/r070.png": "904cb21790f8c306a02802b2560bf42f41f5680bd4d354a2b65e0e1e6a4ded12",
+    "outward/r071.png": "f6a10e3d14b538ce68ed4fc69cd4c8efb8cd80b474b2e0d6120ffd22f485d616",
+    "outward/r072.png": "975c828527525cc143c21af014fecc5c5d5f96e36a83733a77dd81188f3aa5e7",
+    "outward/r073.png": "50969f75a95f197a57b74a1e0d0067344558b6d4f5a922e29a513c0175ee6897",
+    "outward/r074.png": "b862067919f0c60889dedde92aac219719d9de1c26934fa0453d305ad96556a0",
+    "outward/r075.png": "88445b757fbfd4d2f01544abc6495efe30bddbfd646b28c0aea74c6760105d8d",
+    "outward/r076.png": "38fb6eac57da7bec20f5d41e5965f883ab4813e6c081e1ee4eb466847d3b4eac",
+    "outward/r077.png": "73f569e4f4634c5411d4b677fc16a201d1c2750a1d97b64d6f934def1e0c4eb3",
+    "outward/r078.png": "db85ca61a9365a38f5d7306166acf5a837ec6b22cde770b8469dfb675aeef28e",
+    "outward/r079.png": "fd231fdd211ed63faa2cc9c2931b33e954d4f9de89eb98183e6a0b3af751b5c2",
+    "outward/r080.png": "e69810b759f53efb12caf418864b6f1c98bc1bb37a3f2e8195946de4aea3860c",
+    "outward/r081.png": "865e885271951dd02b11729adfb6e3bc5313e80b25f5fa10886c45ad41d1f610",
+    "outward/r082.png": "c9153253aa721d117459bd7e4a3c12e585791ac5d5d6d6a63be9f1da1ad3269d",
+    "outward/r083.png": "47e4e50fc499de264fabf3aa5b4b0fc766ad5e8db3b1d3cde5a097c3420ba20b",
+    "outward/r084.png": "2faad25d69b688e1738db37d9aebe76d4cd934dd36f6c6f20cd8154c357df42a",
+    "outward/r085.png": "16365a6a517c2874a5efed929643cd720d72ce1748eb2d54547a3a94cec0480d",
+    "outward/r086.png": "8b8451fa20dc1d5498dfb10d800b59361248a77cc7f85fd041c32f3bb5207453",
+    "outward/r087.png": "7b194699e0c052db9a79715247efa1f9b3434076857c0e865817f2c6ce648c97",
+    "outward/r088.png": "ae2300a88e03dd882b5b48f42963079530965fed421ca6f47076d16cae598ab4",
+    "outward/r089.png": "526f458cfcde4b212788bce59798bb0de7d779194509e6a2ef3e1fb7c56bddfe",
+    "outward/r090.png": "c6da0544b1f2ae1fd651368413731f0f02365a6ef931dc9131264fc1bebdf679",
+    "outward/r091.png": "b159419531efb5fba0481056fdefa1454bac81e96095bad8b656019edbddc56b",
+    "outward/r092.png": "5e4fee9faf6befbbe1eb9d9cf62c453bbf629690215383017db64a2e8f9965f6",
+    "outward/r093.png": "f30df0c45212dabcb2b1606df2b03c0fedadb073ae2876089bbcdfdb8c841172",
+    "outward/r094.png": "175beb5afa4f6c57a15f32dd4f3c9f380d564cc216e030693ac2888e1b05ebe4",
+    "outward/r095.png": "86525a069486e5b41ace71397cc2b2f88728b78a718a67b5d9a4b55deedefca1",
+    "outward/r096.png": "b0e478ecd5b99ec2c6841024c2360814d768105b77e29c54d9465e3b67dae40b",
+    "outward/r097.png": "464a828bda1aa0c6ae57b895a1bf565832f065c2ee96ddc22e3ca6d507d22f27",
+    "outward/r098.png": "250dc552004a3fde0e6654188a0b6e12724d57b4785f0ca2b37ef37b7fab9bc5",
+    "outward/r099.png": "d572ae7e91250358bc568cb911fdec1d180183ff0409599cd79f7457e1b44bce",
+    "outward/r100.png": "bf4f3803ed1cc339dbf9916541d573dcba5f6534ae6744e7732c2d43d131f8b7",
+    "outward/r101.png": "ea0fc1b15ca461354935b266d18886b536819d7ab1141566236edfb61b4b752e",
+    "outward/r102.png": "5e270b23629a51d7576b5be86449112a6fa1d359869d2b6c65fa77e0b76e3b9e",
+    "outward/r103.png": "4a12072a9e49a42ead0528270261ce141cffbf86bb71e5bf80d47dae4df6daed",
+    "outward/r104.png": "7b4465efb6617cfca1b825100ba21b342458069cc6e79b34a7da5e61f61995e8",
+    "outward/r105.png": "6a6d98371433ecd04bff6743fa670ccfd5aeb377d13378a5fafa9e060581f31b",
+    "outward/r106.png": "520ce115f1f45b7b5ac9922decb80036a750e59014c9e62ffc31218d65d932b2",
+    "outward/r107.png": "b07a76ee95184621719c81393f10ce26ca9ee9498c0d4d2cfb7add4e9ee5b5a1",
+    "outward/r108.png": "3a722d64ee4bed9d7ea52b2340b89a10ab1c477402395520d507ffdfaf26cbe0",
+    "outward/n002.png": "3b8ae15268492f942797bff4385935362a6a437fb2ea125280561fd63991f0d1",
+    "outward/n003.png": "3dfda6759fbbe2c5264ed3c91deacb531ae3f5cc4302d36b9487ccfe0c415df7",
+    "outward/n004.png": "a169c2bee860454ff2860317294dd5489b093755fb900e297336f266e0922d72",
+    "outward/n005.png": "1a95a5561a956d9f410b157f51ebd1abe4e1a0db492f1e64656380fb62311acd",
+    "outward/n006.png": "17b692b15dcb11f88464603d82e9f56fa18b09ec249dd104b077b449707fe38f",
+    "outward/n008.png": "19bb4bc70c5d65847a9d7d728388dd8abc8f983be7691cac596d775c23605565",
+    "outward/n009.png": "2389604ee4c301e8f47a391b28c67c0f48428e133e013c012a7de0a2f6f6796f",
+    "outward/n018.png": "5a38cfc09c6dc31ab33d4db104045683b794fa1eb9a6f2c1c467ec8c4a9c8272",
+    "outward/r020-context.jpg": "a634b4b845dfccbd666d60924543c53a5525c59f7e31accc8f0b1ad8d8c1f1d8",
+    "outward/r040-context.jpg": "1ffe3e8c2b8d940d1fed8522d062cdb9e15e3d107c9da8f1f4cfaacc110f3870",
+    "outward/r060-context.jpg": "944d2bb88dcad91761401da6bc441d9356562f34770464bd1ef75dc940650e9f",
+    "outward/r080-context.jpg": "1bdd50d021affbba8c3d240867e81e45fb8c68536ab75dfa96995eeeb2337e5a",
+    "outward/r100-context.jpg": "875fc40dddbb3607bf12649adfc6adf7983efe87a8648d20c95933dfa4ec5514"
+  }
+}
