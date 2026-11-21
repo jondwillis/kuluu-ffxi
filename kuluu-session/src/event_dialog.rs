@@ -151,6 +151,7 @@ pub enum Begin {
 }
 
 /// One server-dispatched event trigger, normalised across 0x32/0x33/0x34.
+#[derive(Debug, Clone)]
 pub struct EventTrigger {
     /// Zone whose event-bytecode DAT authors the script (`EventNum`).
     pub event_zone: u16,

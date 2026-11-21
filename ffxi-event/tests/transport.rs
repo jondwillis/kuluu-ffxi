@@ -256,3 +256,58 @@ fn retail_mhaura_purchase_returns_the_servers_ticket_option() {
     }
     panic!("Mhaura purchase did not finish");
 }
+
+/// The airship arrival event (zone 223 event 100) is the player's own
+/// zone-in event. It runs from the zone master block and ends by itself with
+/// end_para 0 (docs/airship-reference-ride-observations.json).
+#[test]
+fn retail_airship_arrival_event_ends_without_input() {
+    use ffxi_dat::dmsg::StringDat;
+    use ffxi_event::{DialogRunner, DialogStep};
+    const SAN_DORIA_JEUNO_AIRSHIP: u16 = 223;
+    const ARRIVAL_EVENT: u16 = 100;
+    const PLAYER: u32 = 16;
+    const PLAYER_INDEX: u16 = 1024;
+    let Some(dat) = dat(SAN_DORIA_JEUNO_AIRSHIP) else {
+        eprintln!("SKIP: retail DAT unavailable");
+        return;
+    };
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        return;
+    };
+    let strings_id = ffxi_dat::zone_dat::string_dat_file_id(SAN_DORIA_JEUNO_AIRSHIP);
+    let strings = StringDat::parse(
+        &std::fs::read(root.resolve(strings_id).unwrap().path_under(&root)).unwrap(),
+    )
+    .unwrap();
+    let (block, source) = EventVm::driving_block(&dat, PLAYER, ARRIVAL_EVENT).unwrap();
+    assert_eq!(
+        source,
+        ffxi_dat::event_dat::EventBlockSource::ZoneMasterBlock
+    );
+    let mut runner = DialogRunner::start(block, ARRIVAL_EVENT, PLAYER_INDEX, vec![]).unwrap();
+    runner.attach_scene(
+        dat.clone(),
+        block.actor,
+        EventPosition {
+            x: 0,
+            y: 0,
+            z: 0,
+            heading: 0,
+        },
+    );
+    let mut outcome = runner.advance(None, &strings);
+    for _ in 0..MAX_STEPS {
+        outcome = match outcome {
+            DialogStep::Frame(frame) => panic!("arrival asked for input: {frame:?}"),
+            DialogStep::Waiting => runner.tick(TICK_SECONDS, &strings),
+            DialogStep::AwaitServerAck(_) => runner.ack_server(&strings),
+            DialogStep::Ended { end_para } => {
+                assert_eq!(end_para, 0);
+                return;
+            }
+            DialogStep::Stopped(op) => panic!("stopped on {op:#x}"),
+        };
+    }
+    panic!("airship arrival did not finish");
+}

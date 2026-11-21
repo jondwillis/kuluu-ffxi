@@ -157,6 +157,10 @@ struct SelfMogState {
     /// Cutscene embedded in the last 0x00A LOGIN ([`decode::ZoneInEvent`]);
     /// consumed by the keepalive loop, which must answer it with 0x05B.
     zone_in_event: Option<decode::ZoneInEvent>,
+    /// Event triggers (0x032/0x033/0x034) that arrived during the zone-in
+    /// bootstrap, before the event VM runs. The keepalive loop begins them in
+    /// arrival order, as it does triggers that arrive later.
+    zone_in_triggers: Vec<EventTrigger>,
     /// Last-received (GetItemFlag, LookItemFlag) per key-item table from s2c
     /// 0x055; the c2s 0x064 mark-seen reply must carry the table's full
     /// updated LookItemFlag bitset.
@@ -164,6 +168,13 @@ struct SelfMogState {
 }
 
 impl SelfMogState {
+    /// A zone-in event is known but the event VM has not begun it yet. The
+    /// server already holds the player in the event, so requests it drops
+    /// while InEvent wait as they do for an open event.
+    fn zone_in_event_queued(&self) -> bool {
+        self.zone_in_event.is_some() || !self.zone_in_triggers.is_empty()
+    }
+
     fn hold(&mut self, container: u8, slot: u8, item: u16) {
         if item == 0 {
             self.held_items.remove(&(container, slot));
@@ -805,7 +816,7 @@ async fn run_map_session(
         // The keepalive loop fires the request once that drains; any 0x05B it
         // flushes first precedes us in the same datagram, so the server sees the
         // event end before the request.
-        if pending_event_end.is_empty() {
+        if pending_event_end.is_empty() && !mog.zone_in_event_queued() {
             let payload = build_subpacket_group_list_req(sub_seq);
             sub_seq = sub_seq.wrapping_add(1);
             map.send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq)
@@ -1312,6 +1323,7 @@ fn handle_sub_packet(
                     );
                     mog.zone_in_event = login.zone_in_event;
                 }
+                mog.zone_in_triggers.clear();
                 if let Some(m) = login.myroom {
                     match m.login_state {
                         decode::ServerLoginMyroom::LOGIN_STATE_MYROOM => {
@@ -2397,19 +2409,9 @@ fn handle_sub_packet(
                 });
             }
         }
-        s2c::EVENT => {
-            if let Some(dialog) = decode_event_0x032(sub.data) {
-                emit_event_dialog(event_tx, &dialog, pending_event_end, name_cache);
-            }
-        }
-        s2c::EVENTSTR => {
-            if let Some(dialog) = decode_event_0x033(sub.data) {
-                emit_event_dialog(event_tx, &dialog, pending_event_end, name_cache);
-            }
-        }
-        s2c::EVENTNUM => {
-            if let Some(dialog) = decode_event_0x034(sub.data) {
-                emit_event_dialog(event_tx, &dialog, pending_event_end, name_cache);
+        s2c::EVENT | s2c::EVENTSTR | s2c::EVENTNUM => {
+            if let Some(trigger) = named_event_trigger(sub, name_cache, npc_name_resolver) {
+                mog.zone_in_triggers.push(trigger);
             }
         }
         s2c::GROUP_SOLICIT_REQ => {
@@ -5549,7 +5551,7 @@ async fn keepalive_loop(
                     zone_in_requests_deferred = false;
                     payload.extend(build_subpacket_gameok(sub_seq));
                     sub_seq = sub_seq.wrapping_add(1);
-                    if pending_event_end.is_empty() {
+                    if pending_event_end.is_empty() && !mog.zone_in_event_queued() {
                         payload.extend(build_subpacket_group_list_req(sub_seq));
                         sub_seq = sub_seq.wrapping_add(1);
                     } else {
@@ -5597,6 +5599,36 @@ async fn keepalive_loop(
                                 params: Vec::new(),
                                 npc_name: None,
                             },
+                            &event_tx,
+                            &mut cutscene,
+                            &mut pending_event_end,
+                            &mut auto_event_end,
+                            &name_cache,
+                            &target_cache,
+                        )
+                        .await;
+                    }
+                    for trigger in std::mem::take(&mut mog.zone_in_triggers) {
+                        let Some(trigger) = queue_event_actor_load(
+                            trigger,
+                            &mut dialog_session,
+                            &pending_event_end,
+                            self_act_index,
+                            &mut event_actor_load,
+                            &mut cutscene,
+                            &event_tx,
+                        ) else {
+                            continue;
+                        };
+                        dialog_session.set_player_position(event_transport::event_position(self_pos));
+                        begin_server_event(
+                            map,
+                            &mut sub_seq,
+                            server_last_seq,
+                            current_zone_id,
+                            &mut self_pos,
+                            &mut dialog_session,
+                            trigger,
                             &event_tx,
                             &mut cutscene,
                             &mut pending_event_end,
@@ -5716,7 +5748,10 @@ async fn keepalive_loop(
                 // LSB drops it there, vendor/server/src/map/packets/c2s/
                 // 0x076_group_list_req.cpp PacketValidator). Fire now that the event has cleared;
                 // any 0x05B this tick's flush sent precedes us in the same datagram.
-                if group_list_deferred && pending_event_end.is_empty() {
+                if group_list_deferred
+                    && pending_event_end.is_empty()
+                    && !mog.zone_in_event_queued()
+                {
                     group_list_deferred = false;
                     payload.extend(build_subpacket_group_list_req(sub_seq));
                     sub_seq = sub_seq.wrapping_add(1);
@@ -6132,43 +6167,20 @@ async fn keepalive_loop(
                                     | ffxi_proto::map::s2c::EVENTSTR
                                     | ffxi_proto::map::s2c::EVENTNUM
                             ) {
-                                if let Some(mut trigger) = event_trigger(&sub) {
-                                    let unique_no = trigger.unique_no;
-                                    trigger.npc_name =
-                                        name_cache.get(&unique_no).cloned().or_else(|| {
-                                            npc_name_resolver
-                                                .lookup(unique_no)
-                                                .map(|s| s.replace('_', " "))
-                                        });
-                                    // An event first asks for its actors, whether the
-                                    // server started it on the player or an NPC did.
-                                    if event_actor_load.is_none()
-                                        && !in_event(&dialog_session, &pending_event_end)
-                                    {
-                                        let actors = dialog_session
-                                            .event_actor_indices(trigger.event_zone, trigger.event_id);
-                                        if let Some(requests) = self_act_index.and_then(|own| {
-                                            event_actor_requests(own, trigger.act_index, &actors)
-                                        }) {
-                                            // The reference enters event mode on the
-                                            // trigger: it hid the compass and clock within
-                                            // a second of `!cs 758`, while this load ran
-                                            // for six.
-                                            cutscene.start(
-                                                crate::event_dialog::agent_event_id(
-                                                    unique_no,
-                                                    trigger.event_id,
-                                                ),
-                                                &event_tx,
-                                            );
-                                            event_actor_load = Some(EventActorLoad {
-                                                trigger,
-                                                requests,
-                                                next_at: std::time::Instant::now(),
-                                            });
-                                            continue;
-                                        }
-                                    }
+                                if let Some(trigger) =
+                                    named_event_trigger(&sub, &name_cache, &mut npc_name_resolver)
+                                {
+                                    let Some(trigger) = queue_event_actor_load(
+                                        trigger,
+                                        &mut dialog_session,
+                                        &pending_event_end,
+                                        self_act_index,
+                                        &mut event_actor_load,
+                                        &mut cutscene,
+                                        &event_tx,
+                                    ) else {
+                                        continue;
+                                    };
                                     dialog_session.set_player_position(event_transport::event_position(self_pos));
                                     begin_server_event(
                                         map,
@@ -8352,6 +8364,57 @@ fn event_trigger(sub: &framing::SubPacket<'_>) -> Option<EventTrigger> {
     })
 }
 
+/// [`event_trigger`] with the speaker name taken from the name caches.
+fn named_event_trigger(
+    sub: &framing::SubPacket<'_>,
+    name_cache: &std::collections::HashMap<u32, String>,
+    npc_name_resolver: &mut NpcNameResolver,
+) -> Option<EventTrigger> {
+    let mut trigger = event_trigger(sub)?;
+    let unique_no = trigger.unique_no;
+    trigger.npc_name = name_cache.get(&unique_no).cloned().or_else(|| {
+        npc_name_resolver
+            .lookup(unique_no)
+            .map(|s| s.replace('_', " "))
+    });
+    Some(trigger)
+}
+
+/// Start the actor load that precedes an event, whether the server started it
+/// on the player or an NPC did. Returns the trigger when it needs no load, so
+/// the caller begins it at once.
+fn queue_event_actor_load(
+    trigger: EventTrigger,
+    dialog_session: &mut crate::event_dialog::DialogSession,
+    pending_event_end: &[(u32, u16, u16)],
+    self_act_index: Option<u16>,
+    event_actor_load: &mut Option<EventActorLoad>,
+    cutscene: &mut crate::event_dialog::CutsceneScope,
+    event_tx: &EventSender,
+) -> Option<EventTrigger> {
+    if event_actor_load.is_some() || in_event(dialog_session, pending_event_end) {
+        return Some(trigger);
+    }
+    let actors = dialog_session.event_actor_indices(trigger.event_zone, trigger.event_id);
+    let Some(requests) =
+        self_act_index.and_then(|own| event_actor_requests(own, trigger.act_index, &actors))
+    else {
+        return Some(trigger);
+    };
+    // The reference enters event mode on the trigger: it hid the compass and
+    // clock within a second of `!cs 758`, while this load ran for six.
+    cutscene.start(
+        crate::event_dialog::agent_event_id(trigger.unique_no, trigger.event_id),
+        event_tx,
+    );
+    *event_actor_load = Some(EventActorLoad {
+        trigger,
+        requests,
+        next_at: std::time::Instant::now(),
+    });
+    None
+}
+
 /// GP_SERV_COMMAND_SHOP_OPEN, vendor/server/src/map/packets/s2c/0x03e_shop_open.h:
 /// ShopListNum u16, padding u16. Announces how many rows the SHOP_LIST packets
 /// that follow will carry.
@@ -8718,27 +8781,6 @@ fn handle_eventucoff(
         }
         _ => {}
     }
-}
-
-fn emit_event_dialog(
-    event_tx: &EventSender,
-    dialog: &crate::state::DialogState,
-    pending_event_end: &mut Vec<(u32, u16, u16)>,
-    name_cache: &std::collections::HashMap<u32, String>,
-) {
-    let _ = event_tx.send(AgentEvent::EventStart {
-        event_id: dialog.event_id,
-    });
-
-    let mut dialog = dialog.clone();
-    if dialog.npc_name.is_none() {
-        dialog.npc_name = name_cache.get(&dialog.npc_id).cloned();
-    }
-    let _ = event_tx.send(AgentEvent::EventDialog {
-        dialog: dialog.clone(),
-    });
-
-    pending_event_end.push((dialog.npc_id, dialog.act_index, dialog.event_para));
 }
 
 fn decode_chat_std(

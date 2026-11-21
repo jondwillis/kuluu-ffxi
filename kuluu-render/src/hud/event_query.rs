@@ -21,11 +21,11 @@ use bevy::ui_widgets::Button;
 use kuluu_snapshot::DialogState;
 
 use crate::hud::chat_panel::{ChatPromptLine, HeldChatLine};
-use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::dialog::{
     chat_and_query_frame, mog_house_menu_frame, CentredDialogScope, DialogChoiceButton,
     MogHouseMenuOwned,
 };
+use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::list_view::{self, POINTER_FRAMES, POINTER_FRAME_SECS, POINTER_SIDE};
 use crate::hud::style::{self, theme};
 use crate::hud_hide::HudHidden;
@@ -381,8 +381,8 @@ fn update_event_query_window(
         ),
     >,
 ) {
-    let selection =
-        presented(&state, hud_hidden.as_deref(), house_menu.as_deref()).filter(|dialog| !dialog.choices.is_empty());
+    let selection = presented(&state, hud_hidden.as_deref(), house_menu.as_deref())
+        .filter(|dialog| !dialog.choices.is_empty());
     let want_display = if selection.is_some() {
         Display::Flex
     } else {
@@ -652,22 +652,28 @@ mod tests {
                 },
             ),
         ];
-        for baseline in [false, true] {
+        for (baseline, raw_frames) in [(false, false), (true, false), (false, true), (true, true)] {
             let mut app = app(baseline);
+            if raw_frames {
+                app.add_plugins(dialog::RawEventFrameDiagnosticsPlugin);
+            }
             for (kind, frame) in &frames {
                 show(&mut app, Some(frame.clone()), 0);
                 let panel = display::<DialogPanel>(&mut app) == Some(Display::Flex);
                 let window = display::<EventQueryWindow>(&mut app) == Some(Display::Flex);
                 // A message has no window: its baseline owner is the chat log.
                 let chat_and_query = baseline && chat_and_query_frame(frame);
+                // Only the diagnostics plugin draws the raw packet fields.
+                let drawable = raw_frames || !dialog::undecoded_frame(frame);
                 assert_eq!(
-                    panel, !chat_and_query,
-                    "{kind}, baseline {baseline}: centred panel"
+                    panel,
+                    !chat_and_query && drawable,
+                    "{kind}, baseline {baseline}, raw frames {raw_frames}: centred panel"
                 );
                 assert_eq!(
                     window,
                     chat_and_query && !frame.choices.is_empty(),
-                    "{kind}, baseline {baseline}: selection window"
+                    "{kind}, baseline {baseline}, raw frames {raw_frames}: selection window"
                 );
             }
             show(&mut app, None, 0);

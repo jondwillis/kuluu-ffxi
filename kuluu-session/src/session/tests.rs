@@ -2599,6 +2599,90 @@ fn event_0x032_decodes_full_layout() {
     assert_eq!(d.event_id, ((0x1234_5678u64 << 16) | 42u64) as u32);
 }
 
+/// An event that lands in the zone-in flood waits for the event VM. It opens
+/// no raw-packet dialog and no completion, so the keepalive loop can begin
+/// it and send the script's own 0x05B.
+#[test]
+fn zone_in_flood_event_is_queued_for_the_event_vm() {
+    const PLAYER: u32 = 16;
+    const PLAYER_INDEX: u16 = 1024;
+    const AIRSHIP_ZONE: u16 = 223;
+    const ARRIVAL_EVENT: u16 = 100;
+    let mut data = vec![0u8; 16];
+    data[0..4].copy_from_slice(&PLAYER.to_le_bytes());
+    data[4..6].copy_from_slice(&PLAYER_INDEX.to_le_bytes());
+    data[6..8].copy_from_slice(&AIRSHIP_ZONE.to_le_bytes());
+    data[8..10].copy_from_slice(&ARRIVAL_EVENT.to_le_bytes());
+    data[12..14].copy_from_slice(&AIRSHIP_ZONE.to_le_bytes());
+    let (tx, mut rx) = crate::event_bus::EventSender::channel(64);
+    let mut pending_event_end = Vec::new();
+    let mut mog = SelfMogState::default();
+    let mut current_zone = AIRSHIP_ZONE;
+    let mut name_cache = std::collections::HashMap::new();
+    name_cache.insert(PLAYER, "Tester".to_string());
+    handle_sub_packet(
+        &framing::SubPacket {
+            opcode: ffxi_proto::map::s2c::EVENT,
+            sequence: 0,
+            data: &data,
+        },
+        &tx,
+        &mut pending_event_end,
+        &mut crate::event_dialog::CutsceneScope::default(),
+        PLAYER,
+        "Tester",
+        &mut Some(PLAYER_INDEX),
+        &mut name_cache,
+        &mut std::collections::HashMap::new(),
+        &mut std::collections::HashMap::new(),
+        &mut std::collections::HashMap::new(),
+        &mut std::collections::HashMap::new(),
+        &mut current_zone,
+        &mut Position::default(),
+        &mut false,
+        &mut NpcNameResolver::new(None),
+        &mut EmoteTextResolver::new(None),
+        &ffxi_dat::autotranslate_names::InstalledNames::default(),
+        &mut treasure::SysMesResolver::new(None),
+        &mut MesBasicResolver::new(None),
+        &mut treasure::TreasurePool::default(),
+        &mut false,
+        &mut mog,
+        &mut ShopSession::default(),
+        &mut ReceivedSpellRecasts::new(PLAYER, SpellMetadata::Missing, tx.clone()),
+        None,
+        &mut ChatReceiptScope::new(false),
+        &mut BlueMagicReceiptScope::new(false),
+        &mut super::ServerVanaClock::default(),
+    );
+    let mut events = Vec::new();
+    while let Ok(ev) = rx.try_recv() {
+        events.push(ev);
+    }
+    assert!(
+        !events.iter().any(|ev| matches!(
+            ev,
+            AgentEvent::EventDialog { .. } | AgentEvent::EventStart { .. }
+        )),
+        "no raw-packet dialog: {events:?}"
+    );
+    assert!(pending_event_end.is_empty());
+    assert!(mog.zone_in_event_queued());
+    let [trigger] = mog.zone_in_triggers.as_slice() else {
+        panic!("one queued trigger: {:?}", mog.zone_in_triggers);
+    };
+    assert_eq!(
+        (
+            trigger.event_zone,
+            trigger.unique_no,
+            trigger.act_index,
+            trigger.event_id
+        ),
+        (AIRSHIP_ZONE, PLAYER, PLAYER_INDEX, ARRIVAL_EVENT)
+    );
+    assert_eq!(trigger.npc_name.as_deref(), Some("Tester"));
+}
+
 #[test]
 fn event_0x033_extracts_strings_and_data() {
     let mut data = vec![0u8; 108];

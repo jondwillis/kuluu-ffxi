@@ -95,6 +95,28 @@ impl CentredDialogScope {
     }
 }
 
+/// Present when the developer diagnostics draw undecoded event frames as their
+/// raw packet fields. Without it the centred panel never presents such a
+/// frame: the reference has no raw-packet view.
+#[derive(Resource, Debug, Default, Clone, Copy)]
+pub struct RawEventFrameDiagnostics;
+
+/// Draws undecoded event frames as raw packet fields in the centred panel.
+/// A developer diagnostic, outside every play profile.
+pub struct RawEventFrameDiagnosticsPlugin;
+
+impl Plugin for RawEventFrameDiagnosticsPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<RawEventFrameDiagnostics>();
+    }
+}
+
+/// A frame no event script decoded: it carries no authored text, text entry
+/// or item grid, so only its raw packet fields remain to show.
+pub fn undecoded_frame(dialog: &DialogState) -> bool {
+    dialog.prompt.is_none() && !dialog.text_entry && dialog.grid.is_none()
+}
+
 /// Present while a dedicated plugin draws the Mog House root menu, its safe
 /// choosers and the Layout levels. The generic frame owners then leave those
 /// frames to it, except under a hidden HUD.
@@ -247,6 +269,7 @@ pub fn update_dialog_panel_system(
     scope: Option<Res<CentredDialogScope>>,
     hud_hidden: Option<Res<crate::hud_hide::HudHidden>>,
     house_menu: Option<Res<MogHouseMenuOwned>>,
+    raw_frames: Option<Res<RawEventFrameDiagnostics>>,
     mut panel_q: Query<&mut Node, With<DialogPanel>>,
     mut header_q: Query<&mut Text, (With<DialogHeader>, Without<DialogBody>)>,
     mut body_q: Query<&mut Text, (With<DialogBody>, Without<DialogHeader>)>,
@@ -267,14 +290,12 @@ pub fn update_dialog_panel_system(
     // the generic dialog panel so a settling Mog-menu frame can't double-render.
     let scope = scope.map(|scope| *scope).unwrap_or_default();
     let hud_hidden = hud_hidden.is_some_and(|hidden| hidden.any());
-    let dialog = snap
-        .dialog
-        .as_ref()
-        .filter(|dialog| {
-            snap.delivery_box.is_none()
-                && scope.presents(dialog, hud_hidden)
-                && !mog_house_menu_frame(dialog, house_menu.as_deref(), hud_hidden)
-        });
+    let dialog = snap.dialog.as_ref().filter(|dialog| {
+        snap.delivery_box.is_none()
+            && scope.presents(dialog, hud_hidden)
+            && !mog_house_menu_frame(dialog, house_menu.as_deref(), hud_hidden)
+            && (raw_frames.is_some() || !undecoded_frame(dialog))
+    });
     let Some(dialog) = dialog else {
         if panel_node.display != Display::None {
             panel_node.display = Display::None;
@@ -551,7 +572,8 @@ fn format_body(d: &DialogState, cursor: Option<u32>, entry: Option<&str>) -> Str
         return prompt.into_owned();
     }
 
-    // Fallback: no event DAT drove this dialog — show the raw packet params.
+    // Only `RawEventFrameDiagnostics` lets an undecoded frame reach this
+    // point: show its raw packet params.
     let mut out = format!("mode={}  para={}", d.mode, d.event_para);
     if d.event_num2 != 0 || d.event_para2 != 0 {
         out.push_str(&format!("  para2={}/{}", d.event_num2, d.event_para2));

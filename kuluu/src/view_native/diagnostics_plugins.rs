@@ -7,6 +7,7 @@
 
 use bevy::app::PluginGroupBuilder;
 use bevy::prelude::*;
+use kuluu_render::hud::dialog::RawEventFrameDiagnosticsPlugin;
 
 use super::{
     camera_trace, debug_heights, dev_diagnostics, entity_list_hud,
@@ -15,6 +16,10 @@ use super::{
 };
 
 /// Every diagnostics plugin. Disable members to omit their instrumentation.
+///
+/// `RawEventFrameDiagnosticsPlugin` is a member but starts disabled: its raw
+/// packet view changes what the player sees. Enable it explicitly to draw
+/// undecoded event frames.
 pub struct ClientDiagnosticsPlugins;
 
 impl PluginGroup for ClientDiagnosticsPlugins {
@@ -26,6 +31,8 @@ impl PluginGroup for ClientDiagnosticsPlugins {
             .add(CaptureFacilitiesPlugin)
             .add(FrameSequenceCapturePlugin::from_environment())
             .add(KeyDrivePlugin::from_environment())
+            .add(RawEventFrameDiagnosticsPlugin)
+            .disable::<RawEventFrameDiagnosticsPlugin>()
     }
 }
 
@@ -314,6 +321,11 @@ mod tests {
         assert!(all.enabled::<CaptureFacilitiesPlugin>());
         assert!(all.enabled::<FrameSequenceCapturePlugin>());
         assert!(all.enabled::<KeyDrivePlugin>());
+        assert!(!all.enabled::<RawEventFrameDiagnosticsPlugin>());
+        assert!(ClientDiagnosticsPlugins
+            .build()
+            .enable::<RawEventFrameDiagnosticsPlugin>()
+            .enabled::<RawEventFrameDiagnosticsPlugin>());
 
         let without_key_drive = ClientDiagnosticsPlugins.build().disable::<KeyDrivePlugin>();
         assert!(!without_key_drive.enabled::<KeyDrivePlugin>());
