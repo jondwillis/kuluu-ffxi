@@ -4391,8 +4391,14 @@ fn check_target(c: &SlashCtx) -> Option<CheckArg> {
             .ok()
             .map(|(id, idx)| CheckArg::Entity(id, idx));
     }
-    resolve_action_target(arg, c.entities, c.self_pos, c.current_target)
-        .map(|(id, idx)| CheckArg::Entity(id, idx))
+    let picked = resolve_action_target(arg, c.entities, c.self_pos, c.current_target);
+    // /checkparam with nobody selected reads the player's own parameters.
+    if picked.is_none() && arg.is_empty() && c.cmd == "checkparam" {
+        return resolve_target_token(SELF_TARGET_TOKEN, c)
+            .ok()
+            .map(|(id, idx)| CheckArg::Entity(id, idx));
+    }
+    picked.map(|(id, idx)| CheckArg::Entity(id, idx))
 }
 
 fn resolve_action_target(
@@ -6992,6 +6998,24 @@ mod tests {
             }
             other => panic!("expected CheckTarget, got {other:?}"),
         }
+    }
+
+    #[test]
+    fn checkparam_reads_the_players_own_parameters_for_me_and_for_no_target() {
+        let entities = vec![ent(7, "Me", EntityKind::Pc, 0.0, 0.0)];
+        for line in ["/checkparam <me>", "/checkparam"] {
+            match parse_slash_as(line, &entities, None, Some(7), &[], None, None) {
+                SlashOutcome::Command(AgentCommand::CheckTarget {
+                    target_id, kind, ..
+                }) => {
+                    assert_eq!(target_id, 7, "{line}");
+                    assert_eq!(kind, CheckKind::CheckParam, "{line}");
+                }
+                other => panic!("{line}: expected CheckTarget, got {other:?}"),
+            }
+        }
+        let out = parse_slash_as("/check", &entities, None, Some(7), &[], None, None);
+        assert!(is_command_error(&out, "/check"), "{out:?}");
     }
 
     #[test]

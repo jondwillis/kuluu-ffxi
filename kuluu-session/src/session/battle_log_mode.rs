@@ -19,6 +19,10 @@ const MSG_RECOVER_HP: u16 = 24;
 /// "<caster> scores a critical hit!" and the damage line under it.
 const MSG_CRITICAL_HIT: u16 = 67;
 
+/// The mode of `/check` and `/checkparam` result lines, observed in the
+/// reference log whoever the target is.
+const CHECK_LOG_MODE: u8 = 191;
+
 /// The mode of a line for `message_num` between `caster` and `target`, as the
 /// player `self_id` sees it.
 pub(super) fn battle_log_mode(
@@ -27,6 +31,9 @@ pub(super) fn battle_log_mode(
     target: u32,
     self_id: u32,
 ) -> Option<u8> {
+    if super::is_check_message(message_num) {
+        return Some(CHECK_LOG_MODE);
+    }
     if self_id == 0 {
         return None;
     }

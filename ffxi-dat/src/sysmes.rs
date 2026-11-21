@@ -260,6 +260,42 @@ impl StatusNameDat {
     }
 }
 
+/// The combat-skill name table, `ROM/27/68.DAT` on the horizonxi-2023 row.
+/// Entry `id` is the skill's lower-case name; the entries from
+/// [`SKILL_NAME_CHECK_FIRST`] on are not skills but the difficulty phrases a
+/// `/check` line names with the same `<skill>` tag ("too weak to be
+/// worthwhile").
+pub const SKILL_NAME_FILE_ID: u32 = 7021;
+const SKILL_NAME_PROBE_INDEX: usize = 2;
+const SKILL_NAME_PROBE_TEXT: &str = "dagger";
+/// First entry of the `/check` difficulty phrases; the packet carries it as
+/// the check-line tier base.
+pub const SKILL_NAME_CHECK_FIRST: usize = 64;
+
+pub struct SkillNameDat {
+    dat: StringDat,
+}
+
+impl SkillNameDat {
+    pub fn open(root: &crate::DatRoot) -> Option<Self> {
+        let path = root.resolve(SKILL_NAME_FILE_ID).ok()?.path_under(root);
+        let bytes = std::fs::read(path).ok()?;
+        let dat = StringDat::parse(&bytes).ok()?;
+        dat.text(SKILL_NAME_PROBE_INDEX)?
+            .eq_ignore_ascii_case(SKILL_NAME_PROBE_TEXT)
+            .then_some(Self { dat })
+    }
+
+    /// The `/check` difficulty phrase held at `id`, `None` for an id below
+    /// [`SKILL_NAME_CHECK_FIRST`] or an absent entry.
+    pub fn check_phrase(&self, id: usize) -> Option<String> {
+        if id < SKILL_NAME_CHECK_FIRST {
+            return None;
+        }
+        self.dat.text(id).filter(|t| !t.is_empty())
+    }
+}
+
 /// One resource name a basic-message entry needs: the id sits in message
 /// parameter `slot`, and its name belongs in [`SysMesParams::names`] at the
 /// same index.
@@ -742,7 +778,12 @@ fn item_name<'a>(tag: &InlineTag, params: &SysMesParams<'a>) -> &'a str {
     };
     let singular = params.items.get(slot).copied().flatten();
     let name = if plural {
-        params.item_plurals.get(slot).copied().flatten().or(singular)
+        params
+            .item_plurals
+            .get(slot)
+            .copied()
+            .flatten()
+            .or(singular)
     } else {
         singular
     };
@@ -901,9 +942,15 @@ mod tests {
         let entry = b"any \x01\x05\x28\x82\x80\x80\x80.";
         let mut p = SysMesParams::default();
         p.items[0] = Some("bunch of gysahl greens");
-        assert_eq!(compose(entry, &p).line.to_plain(), "any bunch of gysahl greens.");
+        assert_eq!(
+            compose(entry, &p).line.to_plain(),
+            "any bunch of gysahl greens."
+        );
         p.item_plurals[0] = Some("bunches of gysahl greens");
-        assert_eq!(compose(entry, &p).line.to_plain(), "any bunches of gysahl greens.");
+        assert_eq!(
+            compose(entry, &p).line.to_plain(),
+            "any bunches of gysahl greens."
+        );
     }
 
     #[test]

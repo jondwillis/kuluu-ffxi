@@ -6997,6 +6997,23 @@ fn decode_battle_message_lines(
     } else {
         cas_name.clone()
     };
+    let mut numbers = [0i64; sysmes::PARAM_SLOTS];
+    numbers[MES_PARAM_ACTION_ID] = data1 as i64;
+    numbers[MES_PARAM_MAIN_VALUE] = data2 as i64;
+    if is_check_message(message_num) {
+        if let Some(lines) = compose_mes_basic(
+            mes_basic,
+            message_num,
+            &cas_name,
+            &tar_name,
+            cas_is_pc,
+            tar_is_pc,
+            numbers,
+            &cas_name,
+        ) {
+            return lines;
+        }
+    }
     if let Some(text) = synth_check_line(message_num, data1, data2, &cas_name, &tar_name) {
         return vec![ChatLine {
             spans: Vec::new(),
@@ -7017,9 +7034,6 @@ fn decode_battle_message_lines(
     // GP_SERV_COMMAND_BATTLE_MESSAGE Data,
     // vendor/server/src/map/packets/s2c/0x02d_battle_message2.h
     // GP_SERV_COMMAND_BATTLE_MESSAGE2 Data).
-    let mut numbers = [0i64; sysmes::PARAM_SLOTS];
-    numbers[MES_PARAM_ACTION_ID] = data1 as i64;
-    numbers[MES_PARAM_MAIN_VALUE] = data2 as i64;
     if let Some(lines) = compose_mes_basic(
         mes_basic,
         message_num,
@@ -7559,8 +7573,9 @@ fn mes_basic_resource_name(
     id: u32,
 ) -> String {
     match kind {
-        sysmes::MesBasicResource::CombatSkill => ffxi_vocab::skill_names::lookup(id as u8)
-            .map(str::to_string)
+        sysmes::MesBasicResource::CombatSkill => tables
+            .check_phrase(id)
+            .or_else(|| ffxi_vocab::skill_names::lookup(id as u8).map(str::to_string))
             .unwrap_or_else(|| format!("skill #{id}")),
         sysmes::MesBasicResource::Spell => tables.spell_log_name(id as u16),
         sysmes::MesBasicResource::WeaponSkill => ffxi_vocab::tp_move_names::lookup(id as u16)
@@ -7595,6 +7610,9 @@ pub(crate) struct MesBasicTables {
     /// The install's status-effect name table, which holds the adjective
     /// forms the "is <status>" lines print.
     status_names: Option<sysmes::StatusNameDat>,
+    /// The install's combat-skill name table, whose upper entries are the
+    /// `/check` difficulty phrases.
+    skill_names: Option<sysmes::SkillNameDat>,
 }
 
 /// The install's spell names by spell id, read from the spell catalog.
@@ -7633,6 +7651,7 @@ impl MesBasicTables {
             trust_speech: ffxi_dat::trust_message::TrustMessageTable::open(root),
             spell_names: install_spell_names(root),
             status_names: sysmes::StatusNameDat::open(root),
+            skill_names: sysmes::SkillNameDat::open(root),
         })
     }
 
@@ -7644,7 +7663,14 @@ impl MesBasicTables {
             trust_speech: None,
             spell_names: None,
             status_names: None,
+            skill_names: None,
         }
+    }
+
+    /// The `/check` difficulty phrase the combat-skill tag names for ids
+    /// 64..=71, from the install table.
+    fn check_phrase(&self, id: u32) -> Option<String> {
+        self.skill_names.as_ref()?.check_phrase(id as usize)
     }
 
     /// A status effect's adjective form ("paralyzed") from the install table.
@@ -7858,6 +7884,13 @@ fn decode_bazaar_shopping_line(data: &[u8]) -> Option<ChatLine> {
         text: format!("{name} begins to browse the merchandise in your bazaar."),
         server_ts: 0,
     })
+}
+
+/// The `/check` and `/checkparam` result messages. The first line of a check
+/// names the difficulty phrase through the combat-skill tag, so slot 1 is the
+/// phrase's table entry, not a number to print.
+fn is_check_message(message_num: u16) -> bool {
+    matches!(message_num, 170..=178 | 712..=715 | 731 | 733)
 }
 
 fn synth_check_line(

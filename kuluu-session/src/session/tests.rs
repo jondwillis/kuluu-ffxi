@@ -226,7 +226,13 @@ fn sub_packet_events_for_actor(
     names: &ffxi_dat::autotranslate_names::InstalledNames,
     self_char_id: u32,
 ) -> Vec<AgentEvent> {
-    sub_packet_events_with_kind_cache(opcode, body, names, self_char_id, &mut std::collections::HashMap::new())
+    sub_packet_events_with_kind_cache(
+        opcode,
+        body,
+        names,
+        self_char_id,
+        &mut std::collections::HashMap::new(),
+    )
 }
 
 fn sub_packet_events_with_kind_cache(
@@ -841,8 +847,14 @@ fn event_speech_colours_the_item_it_names() {
     let spans = event_speech_item_spans(text, &[0, 0, 0, 0, 0, 0, 0, 536]);
     let kinds: Vec<(&str, crate::state::ChatSpanKind)> =
         spans.iter().map(|s| (s.text.as_str(), s.kind)).collect();
-    assert_eq!(kinds[1], ("adventurer coupon", crate::state::ChatSpanKind::Item));
-    assert_eq!(spans.iter().map(|s| s.text.as_str()).collect::<String>(), text);
+    assert_eq!(
+        kinds[1],
+        ("adventurer coupon", crate::state::ChatSpanKind::Item)
+    );
+    assert_eq!(
+        spans.iter().map(|s| s.text.as_str()).collect::<String>(),
+        text
+    );
     assert!(event_speech_item_spans("Hello.", &[536]).is_empty());
 }
 
@@ -1830,11 +1842,19 @@ fn armed_cast(total_ms: u32) -> Option<CastInFlight> {
 /// action 0 with a one in the first buffer word, to the Trust's id and index.
 #[test]
 fn trust_release_encodes_as_the_reference_request() {
-    let packet =
-        build_subpacket_action(0x0294, 0x0106_4801, 0x0701, &crate::state::ActionKind::TrustRelease, false)
-            .expect("release encodes");
+    let packet = build_subpacket_action(
+        0x0294,
+        0x0106_4801,
+        0x0701,
+        &crate::state::ActionKind::TrustRelease,
+        false,
+    )
+    .expect("release encodes");
     let hex: String = packet.iter().map(|b| format!("{b:02x}")).collect();
-    assert_eq!(hex, "1a0e9402014806010107000001000000000000000000000000000000");
+    assert_eq!(
+        hex,
+        "1a0e9402014806010107000001000000000000000000000000000000"
+    );
 }
 
 fn battle2_self(action_kind: u8, cmd_arg: u32) -> Battle2Header {
@@ -1953,7 +1973,9 @@ fn self_cast_bar_ignores_unknown_start_routines() {
             &mut cast,
             &tx,
         );
-        let armed = cast.as_ref().expect("unknown routine preserves the request");
+        let armed = cast
+            .as_ref()
+            .expect("unknown routine preserves the request");
         assert!(
             armed.bar.as_ref().unwrap().started_at.is_none(),
             "unknown routine {argument:#010x} must not start the bar"
@@ -2059,12 +2081,7 @@ fn self_cast_bar_receipts_do_not_create_or_release_nonspell_actions() {
             (8, 0),
             (4, 0),
         ] {
-            apply_self_battle2_to_cast(
-                0xCAFE,
-                &battle2_self(category, argument),
-                &mut cast,
-                &tx,
-            );
+            apply_self_battle2_to_cast(0xCAFE, &battle2_self(category, argument), &mut cast, &tx);
             assert_eq!(cast.is_some(), armed);
             if let Some(action) = &cast {
                 assert!(action.bar.is_none());
@@ -4220,6 +4237,131 @@ fn checkparam_aux_and_ranged_handle_unequipped_slot() {
     }
 }
 
+/// /check lines come from the install's basic-message table: two lines, the
+/// difficulty phrase read from the skill-name table, and no level. Self-skips
+/// without game files.
+#[test]
+fn check_lines_are_composed_from_the_installed_tables() {
+    use std::collections::HashMap;
+    let Some(root) = test_dat_root() else {
+        eprintln!("skipping: no FFXI install");
+        return;
+    };
+    let Some(tables) = MesBasicTables::open(&root) else {
+        eprintln!("skipping: install has no basic-message table");
+        return;
+    };
+    let names: HashMap<u32, String> =
+        [(1u32, "Me".to_string()), (2, "Forest Hare".to_string())].into();
+    let kinds = HashMap::new();
+    let decode = |message: u16, data1: u32, data2: u32| -> Vec<String> {
+        super::decode_battle_message(
+            &check_message(message, data1, data2, 1, 2),
+            &names,
+            &kinds,
+            true,
+            Some(&tables),
+            1,
+        )
+        .into_iter()
+        .map(|l| {
+            assert_eq!(
+                l.channel,
+                ChatChannel::GameMessage {
+                    log_mode: Some(191)
+                },
+                "{}",
+                l.text
+            );
+            l.text
+        })
+        .collect()
+    };
+    let tiers = [
+        "too weak to be worthwhile",
+        "like incredibly easy prey",
+        "like easy prey",
+        "like a decent challenge",
+        "like an even match",
+        "tough",
+        "very tough",
+        "incredibly tough",
+    ];
+    for (tier, phrase) in tiers.iter().enumerate() {
+        let first = format!("The Forest Hare seems {phrase}.");
+        assert_eq!(decode(174, 105, 64 + tier as u32), [first]);
+    }
+    for message in 170..=178u16 {
+        let lines = decode(message, 105, 71);
+        assert_eq!(lines[0], "The Forest Hare seems incredibly tough.");
+        assert!(lines.len() <= 2, "{message}: {lines:?}");
+        assert!(lines.iter().all(|l| !l.contains("105")), "{lines:?}");
+    }
+    assert_eq!(
+        decode(170, 3, 64),
+        [
+            "The Forest Hare seems too weak to be worthwhile.",
+            "It seems to have high evasion and defense."
+        ]
+    );
+    assert_eq!(
+        decode(175, 3, 64),
+        [
+            "The Forest Hare seems too weak to be worthwhile.",
+            "It seems to have low defense."
+        ]
+    );
+    assert_eq!(
+        decode(178, 3, 64)[1],
+        "It seems to have low evasion and defense."
+    );
+}
+
+/// /checkparam lines: the header names the checked player and each pair is
+/// "A: n / B: n." from the table. Self-skips without game files.
+#[test]
+fn checkparam_lines_are_composed_from_the_installed_table() {
+    use std::collections::HashMap;
+    let Some(root) = test_dat_root() else {
+        eprintln!("skipping: no FFXI install");
+        return;
+    };
+    let Some(tables) = MesBasicTables::open(&root) else {
+        eprintln!("skipping: install has no basic-message table");
+        return;
+    };
+    let names: HashMap<u32, String> = [(1u32, "Surveythrr".to_string())].into();
+    let kinds = HashMap::new();
+    let decode = |message: u16, data1: u32, data2: u32| -> Vec<String> {
+        super::decode_battle_message(
+            &check_message(message, data1, data2, 1, 1),
+            &names,
+            &kinds,
+            true,
+            Some(&tables),
+            1,
+        )
+        .into_iter()
+        .map(|l| l.text)
+        .collect()
+    };
+    assert_eq!(decode(733, 0, 0), ["Surveythrr:"]);
+    assert_eq!(decode(731, 0, 0), ["Average item level: 0."]);
+    assert_eq!(
+        decode(712, 59, 66),
+        ["Primary Accuracy: 59 / Primary Attack: 66."]
+    );
+    assert_eq!(
+        decode(713, 0, 0),
+        ["Auxiliary Accuracy: 0 / Auxiliary Attack: 0."]
+    );
+    assert_eq!(
+        decode(714, 0, 0),
+        ["Ranged Accuracy: 0 / Ranged Attack: 0."]
+    );
+    assert_eq!(decode(715, 353, 270), ["Evasion: 353 / Defense: 270."]);
+}
+
 #[test]
 fn check_impossible_to_gauge_uses_mob_placeholder() {
     use std::collections::HashMap;
@@ -4751,17 +4893,61 @@ fn hex(bytes: &[u8]) -> String {
 fn option_packets_equal_the_reference_bytes() {
     use crate::state::ConfigFlag;
     for (flag, raise, sync, want) in [
-        (ConfigFlag::NoAutoTarget, true, 0x0062, "dc0a620000400000000000000000000001000000"),
-        (ConfigFlag::NoAutoTarget, false, 0x006b, "dc0a6b0000400000000000000000000002000000"),
-        (ConfigFlag::Anonymous, true, 0x001d, "dc0a1d0004000000000000000000000001000000"),
-        (ConfigFlag::Anonymous, false, 0x0028, "dc0a280004000000000000000000000002000000"),
-        (ConfigFlag::HideHeadgear, true, 0x006f, "dc0a6f0000000008000000000000000001000000"),
-        (ConfigFlag::Away, true, 0x00af, "dc0aaf0002000000000000000000000001000000"),
-        (ConfigFlag::Away, false, 0x00cb, "dc0acb0002000000000000000000000002000000"),
-        (ConfigFlag::Mentor, true, 0x0103, "dc0a030100000002000000000000000001000000"),
+        (
+            ConfigFlag::NoAutoTarget,
+            true,
+            0x0062,
+            "dc0a620000400000000000000000000001000000",
+        ),
+        (
+            ConfigFlag::NoAutoTarget,
+            false,
+            0x006b,
+            "dc0a6b0000400000000000000000000002000000",
+        ),
+        (
+            ConfigFlag::Anonymous,
+            true,
+            0x001d,
+            "dc0a1d0004000000000000000000000001000000",
+        ),
+        (
+            ConfigFlag::Anonymous,
+            false,
+            0x0028,
+            "dc0a280004000000000000000000000002000000",
+        ),
+        (
+            ConfigFlag::HideHeadgear,
+            true,
+            0x006f,
+            "dc0a6f0000000008000000000000000001000000",
+        ),
+        (
+            ConfigFlag::Away,
+            true,
+            0x00af,
+            "dc0aaf0002000000000000000000000001000000",
+        ),
+        (
+            ConfigFlag::Away,
+            false,
+            0x00cb,
+            "dc0acb0002000000000000000000000002000000",
+        ),
+        (
+            ConfigFlag::Mentor,
+            true,
+            0x0103,
+            "dc0a030100000002000000000000000001000000",
+        ),
     ] {
         assert_eq!(
-            hex(&codec::build_subpacket_config_flags(sync, flag.bits(), raise)),
+            hex(&codec::build_subpacket_config_flags(
+                sync,
+                flag.bits(),
+                raise
+            )),
             want
         );
     }
@@ -4774,9 +4960,21 @@ fn option_packets_equal_the_reference_bytes() {
         "1b05c00001000100"
     );
     for (status_id, sync, want) in [
-        (2, 0x0026, "1a0e2600070000000004180002000000000000000000000000000000"),
-        (1, 0x002f, "1a0e2f00070000000004180001000000000000000000000000000000"),
-        (0, 0x0040, "1a0e4000070000000004180000000000000000000000000000000000"),
+        (
+            2,
+            0x0026,
+            "1a0e2600070000000004180002000000000000000000000000000000",
+        ),
+        (
+            1,
+            0x002f,
+            "1a0e2f00070000000004180001000000000000000000000000000000",
+        ),
+        (
+            0,
+            0x0040,
+            "1a0e4000070000000004180000000000000000000000000000000000",
+        ),
     ] {
         let kind = crate::state::ActionKind::Blockaid { status_id };
         let packet = build_subpacket_action(sync, 7, 0x0400, &kind, false).unwrap();
@@ -5012,7 +5210,10 @@ fn own_bazaar_packet_layouts_match_server_structs() {
     let message = build_subpacket_bazaar_message(0x0104, &text);
     assert_eq!(message.len(), 128);
     assert_eq!(opcode_and_words(&message), (c2s::INSPECT_MESSAGE, 32));
-    assert!(message[4..127].iter().all(|b| *b == b'a'), "message is cut at 123 bytes");
+    assert!(
+        message[4..127].iter().all(|b| *b == b'a'),
+        "message is cut at 123 bytes"
+    );
     assert_eq!(message[127], 0, "padding00");
     let short = build_subpacket_bazaar_message(0x0105, b"Survey");
     assert_eq!(&short[4..10], b"Survey");
@@ -6042,7 +6243,12 @@ async fn slow_zone_load(delay: std::time::Duration) {
     assert_eq!(transitions, 1, "{delay:?}: {sent:?}");
     let mut in_zone = 0;
     while let Ok(event) = event_rx.try_recv() {
-        if matches!(event, AgentEvent::StageChanged { stage: Stage::InZone }) {
+        if matches!(
+            event,
+            AgentEvent::StageChanged {
+                stage: Stage::InZone
+            }
+        ) {
             in_zone += 1;
         }
     }
@@ -6605,15 +6811,22 @@ fn currencies_requests_are_header_only() {
 /// kuluu-next-2lr: 0x036 layout per LSB 0x036_item_transfer.h; gil is index 0.
 #[test]
 fn item_transfer_packs_the_offer() {
-    let buf = build_subpacket_item_transfer(0x1234, 0x0100_2233, 0x0045, &[(0, 7), (5, 1)]).unwrap();
+    let buf =
+        build_subpacket_item_transfer(0x1234, 0x0100_2233, 0x0045, &[(0, 7), (5, 1)]).unwrap();
     assert_eq!(buf.len(), 64);
     let hdr_word = u16::from_le_bytes([buf[0], buf[1]]);
-    assert_eq!(hdr_word & framing::SUBPACKET_OPCODE_MASK, ffxi_proto::map::c2s::ITEM_TRANSFER);
+    assert_eq!(
+        hdr_word & framing::SUBPACKET_OPCODE_MASK,
+        ffxi_proto::map::c2s::ITEM_TRANSFER
+    );
     assert_eq!(
         (hdr_word >> framing::SUBPACKET_SIZE_WORDS_SHIFT) & framing::SUBPACKET_SIZE_WORDS_MASK,
         16
     );
-    assert_eq!(u32::from_le_bytes(buf[4..8].try_into().unwrap()), 0x0100_2233);
+    assert_eq!(
+        u32::from_le_bytes(buf[4..8].try_into().unwrap()),
+        0x0100_2233
+    );
     assert_eq!(u32::from_le_bytes(buf[8..12].try_into().unwrap()), 7);
     assert_eq!(u32::from_le_bytes(buf[12..16].try_into().unwrap()), 1);
     assert_eq!(&buf[48..50], &[0, 5]);
@@ -6657,7 +6870,6 @@ fn login_preserves_local_player_size_without_interpreting_other_flags() {
         }
     }
 }
-
 
 #[test]
 fn key_item_request_waits_for_late_table_in_the_actual_map_loop() {
@@ -8172,7 +8384,9 @@ async fn pet_or_owner_removal_publishes_ownership_cleanup_in_a_full_snapshot() {
         let (events_tx, _observer) = EventSender::channel(1);
         let fold_rx = events_tx.subscribe_fold();
         let (changes_tx, mut changes_rx) = mpsc::unbounded_channel();
-        events_tx.send(AgentEvent::EntityRemoved { id: 16 }).unwrap();
+        events_tx
+            .send(AgentEvent::EntityRemoved { id: 16 })
+            .unwrap();
         drop(events_tx);
         run_event_folder(fold_rx, state_tx, changes_tx).await;
         assert!(changes_rx.try_recv().unwrap().other_changed);
@@ -8183,19 +8397,30 @@ async fn pet_or_owner_removal_publishes_ownership_cleanup_in_a_full_snapshot() {
 
 #[test]
 fn pet_motion_retains_ownership_until_general_clear_or_despawn() {
-    let packet = |hex: &str| hex.as_bytes().chunks_exact(2).map(|pair| {
-        u8::from_str_radix(std::str::from_utf8(pair).unwrap(), 16).unwrap()
-    }).collect::<Vec<u8>>();
+    let packet = |hex: &str| {
+        hex.as_bytes()
+            .chunks_exact(2)
+            .map(|pair| u8::from_str_radix(std::str::from_utf8(pair).unwrap(), 16).unwrap())
+            .collect::<Vec<u8>>()
+    };
     let owned = packet("4040060140000f4e0dddcbc3a8bc6cc2ae05d243a51c00006428640000810000000b0008000100000000000000000c01466f726573745f48617265000000000000000000");
     let motion = packet("404006014000014e8442ccc3f0576bc21cead043da1c0000642800000000000000000000000000000000000000000c01000000000000000000000000000000000000000000000000000000000000000000000000");
     let mut kinds = std::collections::HashMap::new();
     let names = ffxi_dat::autotranslate_names::InstalledNames::default();
-    let mut feed = |body: &[u8]| sub_packet_events_with_kind_cache(
-        ffxi_proto::map::s2c::CHAR_NPC, body, &names, 0, &mut kinds,
-    ).into_iter().find_map(|event| match event {
-        AgentEvent::EntityUpserted { entity, .. } => Some(entity.kind),
-        _ => None,
-    });
+    let mut feed = |body: &[u8]| {
+        sub_packet_events_with_kind_cache(
+            ffxi_proto::map::s2c::CHAR_NPC,
+            body,
+            &names,
+            0,
+            &mut kinds,
+        )
+        .into_iter()
+        .find_map(|event| match event {
+            AgentEvent::EntityUpserted { entity, .. } => Some(entity.kind),
+            _ => None,
+        })
+    };
     assert_eq!(feed(&owned), Some(EntityKind::Pet));
     assert_eq!(feed(&motion), Some(EntityKind::Pet));
     let mut released = owned.clone();
@@ -8218,11 +8443,13 @@ fn conquest_packet_emits_only_complete_semantic_receipts() {
     body[136] = 146;
     body[140..144].copy_from_slice(&12345_u32.to_le_bytes());
     let events = sub_packet_events(ffxi_proto::map::s2c::CONQUEST, &body);
-    assert!(matches!(events.as_slice(), [AgentEvent::ConquestUpdated { data }]
+    assert!(
+        matches!(events.as_slice(), [AgentEvent::ConquestUpdated { data }]
         if data.ranks == [1, 2, 3]
             && data.controls[0] == kuluu_snapshot::ConquestControl::Beastmen
             && data.points == 12345
-            && data.tally_days == 146));
+            && data.tally_days == 146)
+    );
     assert!(sub_packet_events(ffxi_proto::map::s2c::CONQUEST, &body[..175]).is_empty());
 }
 
@@ -8230,8 +8457,10 @@ fn conquest_packet_emits_only_complete_semantic_receipts() {
 fn conquest_request_has_the_observed_header_only_shape() {
     let bytes = build_subpacket_conquest(0x1234);
     assert_eq!(&bytes[2..], &[0x34, 0x12]);
-    assert_eq!(u16::from_le_bytes([bytes[0], bytes[1]]),
-        ffxi_proto::framing::subpacket_header_word(ffxi_proto::map::c2s::CONQUEST, 1));
+    assert_eq!(
+        u16::from_le_bytes([bytes[0], bytes[1]]),
+        ffxi_proto::framing::subpacket_header_word(ffxi_proto::map::c2s::CONQUEST, 1)
+    );
 }
 
 #[test]
@@ -8297,7 +8526,9 @@ fn bazaar_shopping_enter_logs_the_browse_line_in_mode_121() {
     );
     assert_eq!(
         line.channel,
-        ChatChannel::GameMessage { log_mode: Some(121) }
+        ChatChannel::GameMessage {
+            log_mode: Some(121)
+        }
     );
     body[4] = 1;
     assert!(decode_bazaar_shopping_line(&body).is_none());
