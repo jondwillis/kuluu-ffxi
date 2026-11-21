@@ -1,0 +1,585 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-20",
+  "artifact_root": "artifacts/parity-survey-f643-commands/empty-poll-map",
+  "beads": [
+    "kuluu-next-1yjl.36",
+    "kuluu-next-1yjl.15",
+    "kuluu-next-1yjl.17",
+    "kuluu-next-1yjl.23",
+    "kuluu-next-1yjl.12",
+    "kuluu-next-zdd.23.11"
+  ],
+  "reference": {
+    "commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "local_changes": "None in the running reference checkout.",
+    "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "game_version": "30261102_0",
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "profile": "Launcher baseline, 1280x720. Effective graphics getters matched all 36 settings. Original fonts and textures, empty overlays and addon list.",
+    "trace": {
+      "file": "reference-observations.private.json",
+      "sha256": "1e585a5ffa8eb4d3164d1de480eea3996b1367497deaf3f7cbd44b381625bb3d"
+    }
+  },
+  "kuluu": {
+    "profile": "Baseline menu, isolated Minimum graphics at 30 FPS, UI Scale 1.0.",
+    "executable_sha256": "26d019bb8e106f6b5b17be72fef92e4e99f3c03408f1cd7b264c96cc30828c75",
+    "source_tree": "Existing November 16 build. Exact source revision and local build changes were unavailable.",
+    "trace": {
+      "file": "kuluu-map.json",
+      "sha256": "c19dbed3d70cf27f79dc6f89a63d7221ccd75b04f08089d3d0c4b92510149fff"
+    }
+  },
+  "fixture": {
+    "character": "Surveynat, character 10, standstill in South Gustaberg (107).",
+    "method": "Reference and Kuluu used the same character sequentially. Both opened Conquest once after fresh login, with no directional input or cursor movement.",
+    "held_inventory_and_in_zone_session_checks": {
+      "linkshell_id_1": 0,
+      "linkshell_id_2": 0,
+      "linkshell_inventory_count": 0,
+      "other_clients_in_zone": 0,
+      "linkshell_equipment_rows": 0
+    },
+    "fixture_checks_equal_after_reference": true
+  },
+  "packet_scope": "Passive zone observer captured egress and receipt. It excluded regular movement and actor-refresh packets. Case-level absence applies to the sampled command window.",
+  "empty_linkshell": {
+    "rows": [
+      {
+        "command": "/linkshell hello",
+        "chat": [
+          [
+            6,
+            "[1]<Surveynat> hello"
+          ],
+          [
+            123,
+            "{You do not have a linkshell item equipped.1"
+          ]
+        ],
+        "menu": null,
+        "packets": [],
+        "frame": {
+          "file": "r01.png",
+          "sha256": "e795ce5b8215a14b28887e778a02f253eb64b4b99b946e892b4a29df9eb31cd8"
+        },
+        "outcome": "Local slot-1 echo followed by the missing-equipment refusal."
+      },
+      {
+        "command": "/lsmes",
+        "chat": [
+          [
+            123,
+            "No linkshell items equipped."
+          ]
+        ],
+        "menu": null,
+        "packets": [],
+        "outcome": "Local missing-items feedback."
+      },
+      {
+        "command": "/linkshellmes",
+        "chat": [
+          [
+            123,
+            "No linkshell items equipped."
+          ]
+        ],
+        "menu": null,
+        "packets": [],
+        "outcome": "Local missing-items feedback."
+      },
+      {
+        "command": "/ls2mes",
+        "chat": [
+          [
+            123,
+            "No linkshell items equipped."
+          ]
+        ],
+        "menu": null,
+        "packets": [],
+        "outcome": "Local missing-items feedback."
+      },
+      {
+        "command": "/linkshell2mes",
+        "chat": [
+          [
+            123,
+            "No linkshell items equipped."
+          ]
+        ],
+        "menu": null,
+        "packets": [],
+        "outcome": "Local missing-items feedback."
+      },
+      {
+        "command": "/makeli",
+        "chat": [],
+        "menu": null,
+        "packets": [
+          {
+            "direction": "out",
+            "opcode": "0x0C3",
+            "bytes": 8
+          }
+        ],
+        "slot": 1,
+        "outcome": "Silent create-pearl request to the specified empty slot. No item created."
+      },
+      {
+        "command": "/makeli2",
+        "chat": [],
+        "menu": null,
+        "packets": [
+          {
+            "direction": "out",
+            "opcode": "0x0C3",
+            "bytes": 8
+          }
+        ],
+        "slot": 2,
+        "outcome": "Silent create-pearl request to the specified empty slot. No item created."
+      },
+      {
+        "command": "/makelinkpearl",
+        "chat": [],
+        "menu": null,
+        "packets": [
+          {
+            "direction": "out",
+            "opcode": "0x0C3",
+            "bytes": 8
+          }
+        ],
+        "slot": 1,
+        "outcome": "Silent create-pearl request to the specified empty slot. No item created."
+      },
+      {
+        "command": "/makelinkpearl2",
+        "chat": [],
+        "menu": null,
+        "packets": [
+          {
+            "direction": "out",
+            "opcode": "0x0C3",
+            "bytes": 8
+          }
+        ],
+        "slot": 2,
+        "outcome": "Silent create-pearl request to the specified empty slot. No item created."
+      },
+      {
+        "command": "/makelinkshell",
+        "chat": [
+          [
+            157,
+            ">> /makelinkshell"
+          ],
+          [
+            157,
+            "...A command error occurred."
+          ]
+        ],
+        "menu": null,
+        "packets": [],
+        "outcome": "Two-line command error. No command packet."
+      },
+      {
+        "command": "/makelinkshell2",
+        "chat": [],
+        "menu": null,
+        "packets": [
+          {
+            "direction": "out",
+            "opcode": "0x0C3",
+            "bytes": 8
+          }
+        ],
+        "slot": 2,
+        "outcome": "Silent create-pearl request to the specified empty slot. No item created."
+      },
+      {
+        "command": "/breakli",
+        "chat": [],
+        "menu": null,
+        "packets": [],
+        "outcome": "Silent. No command packet."
+      },
+      {
+        "command": "/breaklinkpearl",
+        "chat": [],
+        "menu": null,
+        "packets": [],
+        "outcome": "Silent. No command packet."
+      },
+      {
+        "command": "/breaklinkshell",
+        "chat": [],
+        "menu": null,
+        "packets": [],
+        "outcome": "Silent. No command packet."
+      }
+    ],
+    "constraints": "No Linkshell items held. Both Linkshell slots were empty. No player recipient and no active party.",
+    "provider": "0x0C3 reuses the existing create-pearl wire format. Its second body byte selects slot 1 or 2. The observed empty-slot request is part of the bare command contract.",
+    "limits": "The ordinary command-adapter path established exact feedback and packet behavior. A separate draft-buffer probe did not reach command processing, so it does not establish composer lifetime. That paired input check stays with kuluu-next-1yjl.17.",
+    "normal_composer_probe": {
+      "command": "/linkshell hello",
+      "chat": [],
+      "menu": null,
+      "packets": [],
+      "before_frame": {
+        "file": "typed-linkshell-before.png",
+        "sha256": "afcbc495681bf01f21cb21645d7698cb3961ee55e226df0aae6f16d7f4288c10"
+      },
+      "after_frame": {
+        "file": "alias-r01.png",
+        "sha256": "59cfedeca3069e32108cccd4299e986ac13bf86947a8079b8bed1906a8e2fd94"
+      },
+      "submitted_feedback_observed": false
+    }
+  },
+  "bare_poll": {
+    "rows": [
+      {
+        "command": "/vote",
+        "chat": [
+          [
+            123,
+            "{ has not proposed anything."
+          ]
+        ],
+        "menu": null,
+        "packets": [
+          {
+            "direction": "out",
+            "opcode": "0x0A1",
+            "bytes": 8
+          },
+          {
+            "direction": "in",
+            "opcode": "0x009",
+            "bytes": 24
+          }
+        ],
+        "phase": "idle"
+      },
+      {
+        "command": "/vote ?",
+        "chat": [
+          [
+            157,
+            ">> /vote ?"
+          ],
+          [
+            157,
+            "...A command error occurred."
+          ]
+        ],
+        "menu": null,
+        "packets": [],
+        "phase": "idle",
+        "frame": {
+          "file": "r16.png",
+          "sha256": "3b90a99d3f06ab6e57a1960b15f286ee97e5f7adc99769dde0b443d6a05f1fae"
+        }
+      },
+      {
+        "command": "/nominate",
+        "chat": [
+          [
+            9,
+            ""
+          ],
+          [
+            9,
+            "\turveynats proposal to all (cast vote with command: \"/vote ?\"): "
+          ]
+        ],
+        "menu": null,
+        "packets": [
+          {
+            "direction": "out",
+            "opcode": "0x0A0",
+            "bytes": 8
+          },
+          {
+            "direction": "in",
+            "opcode": "0x078",
+            "bytes": 32
+          }
+        ],
+        "phase": "start empty poll",
+        "frame": {
+          "file": "r17.png",
+          "sha256": "7ddf1c1b400fcef6ede0470bff1cbf1c5e28e77379b13126b5ad1fafbc19df47"
+        }
+      },
+      {
+        "command": "/vote ?",
+        "chat": [
+          [
+            157,
+            ">> /vote ?"
+          ],
+          [
+            157,
+            "...A command error occurred."
+          ]
+        ],
+        "menu": null,
+        "packets": [],
+        "phase": "active",
+        "frame": {
+          "file": "r18.png",
+          "sha256": "329aed0a9b811a2df78635234cbb22ed8202dfa06a9ba77d22caaa0e26b17d6f"
+        }
+      },
+      {
+        "command": "/vote",
+        "chat": [
+          [
+            123,
+            "{You can only choose from the  choices given."
+          ]
+        ],
+        "menu": null,
+        "packets": [
+          {
+            "direction": "out",
+            "opcode": "0x0A1",
+            "bytes": 16
+          },
+          {
+            "direction": "in",
+            "opcode": "0x009",
+            "bytes": 28
+          }
+        ],
+        "phase": "active empty poll"
+      },
+      {
+        "command": "/propose",
+        "chat": [
+          [
+            9,
+            "1[0] 2[0] 3[0] 4[0] 5[0] 6[0] 7[0] 8[0] "
+          ],
+          [
+            9,
+            "\turveynats proposal - Final poll results:"
+          ]
+        ],
+        "menu": null,
+        "packets": [
+          {
+            "direction": "out",
+            "opcode": "0x0A0",
+            "bytes": 8
+          },
+          {
+            "direction": "in",
+            "opcode": "0x079",
+            "bytes": 88
+          }
+        ],
+        "phase": "close empty poll",
+        "frame": {
+          "file": "r20.png",
+          "sha256": "ee5ecb9aa06207e47756d56359422955080ae2408d8f3c0799946cb53051d273"
+        }
+      },
+      {
+        "command": "/vote ?",
+        "chat": [
+          [
+            157,
+            ">> /vote ?"
+          ],
+          [
+            157,
+            "...A command error occurred."
+          ]
+        ],
+        "menu": null,
+        "packets": [],
+        "phase": "closed",
+        "frame": {
+          "file": "r21.png",
+          "sha256": "4464d19797878a7089052e2f1ee2be11ece793bbff8e0d99c3c7a92cdbe9e8ec"
+        }
+      },
+      {
+        "command": "/vote",
+        "chat": [
+          [
+            123,
+            "{Surveynat has not proposed anything."
+          ]
+        ],
+        "menu": null,
+        "packets": [
+          {
+            "direction": "out",
+            "opcode": "0x0A1",
+            "bytes": 16
+          },
+          {
+            "direction": "in",
+            "opcode": "0x009",
+            "bytes": 36
+          }
+        ],
+        "phase": "closed"
+      }
+    ],
+    "state_contract": "One 0x0A0 request with first payload byte 5 starts an empty proposal when idle. The same request closes the current proposal when active. The server distinguishes these states with reply 0x078 or 0x079.",
+    "vote_contract": "Bare /vote still sends 0x0A1. The initial query with no remembered proposer is 8 bytes. Active and post-close queries include the remembered name, making 16-byte requests.",
+    "cleanup": "Each observed poll was closed with the other alias. Final bare /vote returned the no-proposal reply. No question, option or actual vote choice was entered.",
+    "limits": "Literal /vote ? produces the local command error. This probe does not expose internal poll state. The active and closed outcomes follow the server replies and visible counts.",
+    "opposite_alias_order": [
+      {
+        "command": "/vote",
+        "chat": [
+          [
+            123,
+            "{ has not proposed anything."
+          ]
+        ],
+        "menu": null,
+        "packets": [
+          {
+            "direction": "out",
+            "opcode": "0x0A1",
+            "bytes": 8
+          },
+          {
+            "direction": "in",
+            "opcode": "0x009",
+            "bytes": 24
+          }
+        ],
+        "phase": "idle"
+      },
+      {
+        "command": "/propose",
+        "chat": [
+          [
+            9,
+            ""
+          ],
+          [
+            9,
+            "\turveynats proposal to all (cast vote with command: \"/vote ?\"): "
+          ]
+        ],
+        "menu": null,
+        "packets": [
+          {
+            "direction": "out",
+            "opcode": "0x0A0",
+            "bytes": 8
+          },
+          {
+            "direction": "in",
+            "opcode": "0x078",
+            "bytes": 32
+          }
+        ],
+        "phase": "start by alias"
+      },
+      {
+        "command": "/nominate",
+        "chat": [
+          [
+            9,
+            "1[0] 2[0] 3[0] 4[0] 5[0] 6[0] 7[0] 8[0] "
+          ],
+          [
+            9,
+            "\turveynats proposal - Final poll results:"
+          ]
+        ],
+        "menu": null,
+        "packets": [
+          {
+            "direction": "out",
+            "opcode": "0x0A0",
+            "bytes": 8
+          },
+          {
+            "direction": "in",
+            "opcode": "0x079",
+            "bytes": 88
+          }
+        ],
+        "phase": "close by canonical name"
+      },
+      {
+        "command": "/vote",
+        "chat": [
+          [
+            123,
+            "{Surveynat has not proposed anything."
+          ]
+        ],
+        "menu": null,
+        "packets": [
+          {
+            "direction": "out",
+            "opcode": "0x0A1",
+            "bytes": 16
+          },
+          {
+            "direction": "in",
+            "opcode": "0x009",
+            "bytes": 36
+          }
+        ],
+        "phase": "closed"
+      }
+    ],
+    "opposite_alias_trace": {
+      "file": "reference-alias.private.json",
+      "sha256": "ee0f238b42d6f35b7bf2214290a02968614ddb6fe0d22b2040247637449fe5b4"
+    }
+  },
+  "regionmap_same_character": {
+    "position": {
+      "x": 579,
+      "heading": 0,
+      "y": -305,
+      "z": 0.764434
+    },
+    "reference_at_first_sample": "Balance of Power, blank help, fewer markers, Bastok crest and Conquest Points 0.",
+    "reference_at_second_sample": "Gustaberg selected, Neutral Regional Control, Regional Influence, next tally 40 days and This region is not under any country's control.",
+    "kuluu_both_samples": "Gustaberg selected, Neutral Regional Control, Regional Influence, next tally 40 days and the same help. Bastok uses a square marker.",
+    "result": "The settled projection matches the observed region, control, time and help. Kuluu skips the sampled reference opening overview. The crest difference persists. Both retain chat and return to world on Escape.",
+    "sample_timing": "First frame after a scheduled 1.1-second wait. Second frame after another 2-second wait. Capture latency and exact phase timing were not calibrated.",
+    "packet_scope": "No new zone packets were observed after the reference invocation. Kuluu had already received 0x05E and 0x071 during login.",
+    "frames": [
+      {
+        "file": "reference-resume-regionmap-first.png",
+        "sha256": "665584712d92f9104421e5ba66d906caaebaab693c925b82577eaaf74f45c9b5"
+      },
+      {
+        "file": "reference-resume-regionmap-settled.png",
+        "sha256": "c085a66aeafc4ceb8e18402d3407bfa76a3849dc1146721dc9def65fdcbbf695"
+      },
+      {
+        "file": "kuluu-regionmap-first.png",
+        "sha256": "53a8fb00ee22c632da0a1726907d7e5e729f592ce2c6516012527ac25fcc2c6a"
+      },
+      {
+        "file": "kuluu-regionmap-settled.png",
+        "sha256": "38b25194414c3f17b9127977837dd256335f04594089cb3520a1ff4f6321f774"
+      },
+      {
+        "file": "conquest-paired.png",
+        "sha256": "12f83141d2fcee42c7cfdf74727497f0f71cccfe6101e5b51a947af93ac43ac3"
+      }
+    ]
+  }
+}
