@@ -6890,11 +6890,10 @@
   {
    "family": "mog-house",
    "scenario": "Mog House first-talk cutscene",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.18.48",
-   "evidence": "Survey trials ref-sh13 and nat-sh12, 2026-11-12, November build (kuluu-next-f6s0.18.48)",
-   "reason_class": "needs-fix",
-   "reason": "Text and ceiling shots match, but Kuluu's cutscene has the Moogle in no shot, one shot inside the character model, a stray yellow sphere, and keeps the target ring, Target box, compass and clock that the reference hides.",
+   "evidence": "artifacts/mhcs-f6s0.18.48/ref1 (s01-s09); artifacts/mhcs-f6s0.18.48/c7a2mog/t2 (k01-k09); docs/event-mog-house-first-talk-observations.json",
+   "reason": "Kuluu 7b77fce2 paired step by step with ref1: steps 1-9 show the same subjects and framing (two-shot scale, step 7 low shot without head or own nameplate, step 9 Moogle close-up), no placeholder sphere, no ring, Target box or compass during the event, Mog menu after the last line. Remaining small differences have their own rows or Beads: item-name casing (yxn4.25), hearth flame (kuluu-next-fk50.16), taller log window.",
    "identity": "november"
   },
   {
