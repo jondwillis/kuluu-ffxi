@@ -53,10 +53,10 @@
    "scenario": "/ver with no argument, outdoors",
    "status": "missing",
    "bead": "kuluu-next-1yjl.6",
-   "evidence": "docs/command-sweep-20261111.json",
+   "evidence": "docs/slash-command-november-retrial-observations.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
-   "identity": "october"
+   "reason": "The reference prints 'version 30261102_0' in mode 191. Kuluu prints '/ver: not supported yet'.",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -79,19 +79,19 @@
    "scenario": "/chatmode with no argument, outdoors",
    "status": "missing",
    "bead": "kuluu-next-1yjl.6",
-   "evidence": "docs/command-sweep-20261111.json",
+   "evidence": "docs/slash-command-november-retrial-observations.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
-   "identity": "october"
+   "reason": "The reference reports the active Say mode as '(chatmode : /say )'. Kuluu prints '/chatmode: not supported yet'.",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/nominate with no argument, outdoors",
    "status": "missing",
    "bead": "kuluu-next-1yjl.12",
-   "evidence": "docs/command-sweep-20261111.json",
+   "evidence": "docs/slash-command-empty-fixture-observations.json; docs/command-sweep-20261111.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "From idle, the bare command opened an empty proposal through 0x0A0 and displayed the /vote instruction. Kuluu reported that the command was unsupported.",
    "identity": "october"
   },
   {
@@ -99,9 +99,9 @@
    "scenario": "/vote with no argument, outdoors",
    "status": "missing",
    "bead": "kuluu-next-1yjl.12",
-   "evidence": "docs/command-sweep-20261111.json",
+   "evidence": "docs/slash-command-empty-fixture-observations.json; docs/command-sweep-20261111.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The reference submitted one 0x0A1. With no poll it reported no proposal. During an empty poll it refused the choice. Kuluu reported that the command was unsupported.",
    "identity": "october"
   },
   {
@@ -117,10 +117,10 @@
    "scenario": "/random with no argument, outdoors",
    "status": "different",
    "bead": "kuluu-next-1yjl.3",
-   "evidence": "docs/command-sweep-20261111.json",
+   "evidence": "docs/slash-command-november-retrial-observations.json",
    "reason_class": "needs-fix",
-   "reason": "Reference prints 'Dice roll! <name> rolls 975!'; Kuluu prints unprintable boxes and the raw template 'string2 <name> string3 975'.",
-   "identity": "october"
+   "reason": "The reference displayed the named dice roll. The tested Kuluu executable reported that /random was unsupported.",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -149,12 +149,11 @@
   {
    "family": "slash-commands",
    "scenario": "/attack with no argument, outdoors",
-   "status": "different",
-   "bead": "kuluu-next-1yjl.16",
-   "evidence": "docs/command-sweep-20261111.json",
-   "reason_class": "needs-fix",
-   "reason": "Reference bare /attack prints nothing; Kuluu prints '/attack: no target'.",
-   "identity": "october"
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.1",
+   "evidence": "docs/slash-command-november-retrial-observations.json",
+   "reason": "Standing without a target in South Gustaberg, both clients stayed in the world without adding a target or chat line.",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -177,10 +176,10 @@
    "scenario": "/targetpc with no argument, outdoors",
    "status": "missing",
    "bead": "kuluu-next-1yjl.10",
-   "evidence": "docs/command-sweep-20261111.json",
+   "evidence": "docs/slash-command-november-retrial-observations.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
-   "identity": "october"
+   "reason": "In the solo outdoor trial, the reference returns silently with selection unchanged. Kuluu prints an unsupported warning.",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -193,22 +192,21 @@
   {
    "family": "slash-commands",
    "scenario": "/targetbnpc with no argument, outdoors",
-   "status": "different",
-   "bead": "kuluu-next-1yjl.10",
-   "evidence": "docs/command-sweep-20261111.json",
-   "reason_class": "needs-fix",
-   "reason": "Reference bare /targetbnpc prints nothing; Kuluu prints '/targetenemy: no enemy nearby'.",
-   "identity": "october"
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.1",
+   "evidence": "docs/slash-command-november-retrial-observations.json",
+   "reason": "With no eligible target in the staged scene, both clients retained no target and added no log line.",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/targetopp with no argument, outdoors",
    "status": "missing",
    "bead": "kuluu-next-1yjl.10",
-   "evidence": "docs/command-sweep-20261111.json",
+   "evidence": "docs/slash-command-november-retrial-observations.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
-   "identity": "october"
+   "reason": "In this untargeted outdoor trial, the reference returns silently with selection unchanged. Kuluu prints an unsupported warning.",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -333,11 +331,11 @@
   {
    "family": "slash-commands",
    "scenario": "/returntrust with no argument, outdoors",
-   "status": "missing",
+   "status": "different",
    "bead": "kuluu-next-1yjl.11",
-   "evidence": "Survey trials ref-sh26 and nat-sh26, 2026-11-13, November build; sheet u13 (kuluu-next-1yjl.11)",
+   "evidence": "docs/slash-command-november-retrial-observations.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "Both clients printed the command echo and error. Kuluu used yellow feedback for the two lines the reference showed in white.",
    "identity": "november"
   },
   {
@@ -360,30 +358,30 @@
    "family": "slash-commands",
    "scenario": "/sitchair with no argument, outdoors",
    "status": "missing",
-   "bead": "kuluu-next-1yjl.11",
-   "evidence": "docs/command-sweep-20261111.json",
+   "bead": "kuluu-next-1yjl.11.1",
+   "evidence": "docs/slash-command-november-followup-observations.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
-   "identity": "october"
+   "reason": "Standing, the reference entered the chair pose and a second command returned it to standing. While healing it printed the refusal without sending a chair request. Kuluu reported the command as unsupported.",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/jump with no argument, outdoors",
    "status": "missing",
-   "bead": "kuluu-next-1yjl.11",
-   "evidence": "docs/command-sweep-20261111.json",
+   "bead": "kuluu-next-1yjl.11.1",
+   "evidence": "docs/slash-command-november-followup-observations.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
-   "identity": "october"
+   "reason": "Standing, the reference sent one jump request and played an airborne phase. While healing it printed the refusal without a jump request. Kuluu reported the command as unsupported.",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/fish with no argument, outdoors",
    "status": "different",
    "bead": "kuluu-next-f6s0.29.3",
-   "evidence": "Survey trials ref-sh22 and nat-sh22, 2026-11-13, November build, Selbina sea edge; refusal line is pink in the reference and yellow in Kuluu (kuluu-next-f6s0.29.3)",
+   "evidence": "docs/selbina-fishing-location-observations-20261120.json",
    "reason_class": "needs-fix",
-   "reason": "Kuluu refuses /fish on dry ground with 'You cannot fish here.' in yellow where the reference line is pink, and accepts positions the reference refuses.",
+   "reason": "On dry ground both displayed “You cannot fish here.” The reference displayed it in pink and Kuluu in yellow.",
    "identity": "november"
   },
   {
@@ -398,11 +396,11 @@
    "family": "slash-commands",
    "scenario": "/help with no argument, outdoors",
    "status": "different",
-   "bead": "kuluu-next-1yjl.2",
-   "evidence": "docs/command-sweep-20261111.json",
+   "bead": "kuluu-next-f6s0.36.2",
+   "evidence": "docs/slash-command-november-retrial-observations.json; kuluu-next-f6s0.36.2, November passive packet trial",
    "reason_class": "needs-fix",
-   "reason": "Reference /help is Call for Help and prints 'You cannot call for help at this time.' outside battle; Kuluu prints a list of its own commands.",
-   "identity": "october"
+   "reason": "Outside battle the reference sent the self-directed Call for Help request and displayed the server refusal. Kuluu listed its own slash commands.",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -448,51 +446,51 @@
    "family": "slash-commands",
    "scenario": "/search with no argument, outdoors",
    "status": "missing",
-   "bead": "kuluu-next-1yjl.7",
-   "evidence": "docs/command-sweep-20261111.json",
+   "bead": "kuluu-next-zdd.52",
+   "evidence": "docs/slash-command-november-followup-observations.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
-   "identity": "october"
+   "reason": "The reference opened Current Area Search Results and printed the returned player count. Kuluu reported the command as unsupported.",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/friendlist with no argument, outdoors",
    "status": "missing",
    "bead": "kuluu-next-1yjl.7",
-   "evidence": "docs/command-sweep-20261111.json",
+   "evidence": "docs/slash-command-november-retrial-observations.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
-   "identity": "october"
+   "reason": "The reference opens the in-game Friend List window without adding a chat line. Kuluu stays in the world and reports the command as unsupported.",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/blacklist with no argument, outdoors",
    "status": "missing",
    "bead": "kuluu-next-1yjl.7",
-   "evidence": "docs/command-sweep-20261111.json",
+   "evidence": "docs/slash-command-november-retrial-observations.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
-   "identity": "october"
+   "reason": "The reference opens the Blacklist window without adding a chat line. Kuluu stays in the world and reports the command as unsupported.",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/mutelist with no argument, outdoors",
    "status": "missing",
    "bead": "kuluu-next-1yjl.7",
-   "evidence": "docs/command-sweep-20261111.json",
+   "evidence": "docs/slash-command-november-retrial-observations.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
-   "identity": "october"
+   "reason": "The reference opens Search Results and prints 'Search result: 0 people found in all known areas.' Kuluu opens no window and reports /mutelist as unsupported.",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/playtime with no argument, outdoors",
    "status": "missing",
    "bead": "kuluu-next-1yjl.6",
-   "evidence": "docs/command-sweep-20261111.json",
+   "evidence": "docs/slash-command-november-retrial-observations.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
-   "identity": "october"
+   "reason": "The reference prints elapsed character playtime in days, hours, minutes and seconds in mode 139. Kuluu reports /playtime as unsupported.",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -508,31 +506,31 @@
    "family": "slash-commands",
    "scenario": "/keyitem with no argument, outdoors",
    "status": "missing",
-   "bead": "kuluu-next-1yjl.22",
-   "evidence": "docs/epic-command-retrial-20261112.json",
+   "bead": "kuluu-next-7m8.30.4.1",
+   "evidence": "docs/slash-command-november-retrial-observations.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
-   "identity": "october"
+   "reason": "The reference opened the key-item window. Kuluu stayed in the world and printed an unsupported-command line.",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/quest with no argument, outdoors",
    "status": "missing",
    "bead": "kuluu-next-1yjl.22",
-   "evidence": "docs/epic-command-retrial-20261112.json",
+   "evidence": "docs/slash-command-november-retrial-observations.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
-   "identity": "october"
+   "reason": "The reference opens the Quests window (quest00) without adding a chat line. Kuluu opens no window and reports /quest as unsupported.",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/mission with no argument, outdoors",
    "status": "missing",
    "bead": "kuluu-next-1yjl.22",
-   "evidence": "docs/epic-command-retrial-20261112.json",
+   "evidence": "docs/slash-command-november-retrial-observations.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
-   "identity": "october"
+   "reason": "The reference opens the Missions window (miss00) without adding a chat line. Kuluu opens no window and reports /mission as unsupported.",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -545,42 +543,42 @@
   {
    "family": "slash-commands",
    "scenario": "/regionmap with no argument, outdoors",
-   "status": "missing",
-   "bead": "kuluu-next-1yjl.22",
-   "evidence": "docs/epic-command-retrial-20261112.json",
+   "status": "different",
+   "bead": "kuluu-next-zdd.23.11",
+   "evidence": "docs/slash-command-empty-fixture-observations.json; docs/slash-command-november-retrial-observations.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
-   "identity": "october"
+   "reason": "For the same character, the reference first showed Balance of Power and then Gustaberg Regional Control without input. Kuluu showed Regional Control at the first sample. Settled help, tally, points and chat agreed. The reference drew a Bastok crest where Kuluu drew a square.",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/besiegemap with no argument, outdoors",
    "status": "missing",
-   "bead": "kuluu-next-1yjl.22",
-   "evidence": "docs/epic-command-retrial-20261112.json",
+   "bead": "kuluu-next-zdd.23.8",
+   "evidence": "docs/slash-command-november-followup-observations.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
-   "identity": "october"
+   "reason": "The reference opened the Besieged page directly from the world, added no chat line and returned on Escape. Kuluu reported the command as unsupported.",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/campaignmap with no argument, outdoors",
    "status": "missing",
-   "bead": "kuluu-next-1yjl.22",
-   "evidence": "docs/epic-command-retrial-20261112.json",
+   "bead": "kuluu-next-zdd.23.8",
+   "evidence": "docs/slash-command-november-followup-observations.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
-   "identity": "october"
+   "reason": "The reference opened the Campaign page directly from the world, added no chat line and returned on Escape. Kuluu reported the command as unsupported.",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/colonizationmap with no argument, outdoors",
    "status": "missing",
-   "bead": "kuluu-next-1yjl.22",
-   "evidence": "docs/epic-command-retrial-20261112.json",
+   "bead": "kuluu-next-zdd.23.8",
+   "evidence": "docs/slash-command-november-followup-observations.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
-   "identity": "october"
+   "reason": "The reference opened the Colonization page directly from the world, added no chat line and returned on Escape. Kuluu reported the command as unsupported.",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -593,12 +591,11 @@
   {
    "family": "slash-commands",
    "scenario": "/partycmd with no argument, outdoors",
-   "status": "different",
-   "bead": "kuluu-next-1yjl.12",
-   "evidence": "docs/command-sweep-20261111.json",
-   "reason_class": "needs-fix",
-   "reason": "Reference bare /partycmd prints nothing; Kuluu prints '/partycmd: usage: /partycmd add <name> | leave | breakup'.",
-   "identity": "october"
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.1",
+   "evidence": "docs/slash-command-november-retrial-observations.json",
+   "reason": "The bare command in a solo party left both clients in the world without a new log line.",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -607,7 +604,7 @@
    "bead": "kuluu-next-1yjl.12",
    "evidence": "docs/command-sweep-20261111.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The reference executes the bare command silently in the solo outdoor fixture. Kuluu reports /alliancecmd as unsupported. Argument-bearing alliance actions need their own fixture.",
    "identity": "october"
   },
   {
@@ -631,10 +628,10 @@
    "scenario": "/automove with no argument, outdoors",
    "status": "missing",
    "bead": "kuluu-next-1yjl.10",
-   "evidence": "docs/command-sweep-20261111.json",
+   "evidence": "docs/slash-command-november-followup-observations.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
-   "identity": "october"
+   "reason": "The reference stayed stationary and silent from rest. When started while walking, movement continued after W was released and an opposing S tap stopped it. Kuluu reported the command as unsupported.",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -648,11 +645,11 @@
    "family": "slash-commands",
    "scenario": "/lockon with no argument, outdoors",
    "status": "missing",
-   "bead": "kuluu-next-1yjl.10",
-   "evidence": "docs/command-sweep-20261111.json",
+   "bead": "kuluu-next-rpig",
+   "evidence": "docs/slash-command-november-retrial-observations.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
-   "identity": "october"
+   "reason": "Without a target the reference stays silent. Kuluu reports that the command is unsupported.",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -661,7 +658,7 @@
    "bead": "kuluu-next-1yjl.12",
    "evidence": "docs/command-sweep-20261111.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "Bare /invite in the solo outdoor fixture returns silently in the reference. Kuluu reports /invite as unsupported.",
    "identity": "october"
   },
   {
@@ -671,7 +668,7 @@
    "bead": "kuluu-next-1yjl.12",
    "evidence": "docs/command-sweep-20261111.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "Bare /autogroup in the solo outdoor fixture returns silently in the reference. Kuluu reports /autogroup as unsupported.",
    "identity": "october"
   },
   {
@@ -681,7 +678,7 @@
    "bead": "kuluu-next-1yjl.12",
    "evidence": "docs/command-sweep-20261111.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "Bare /recruit in the solo outdoor fixture returns silently in the reference. Kuluu reports /recruit as unsupported.",
    "identity": "october"
   },
   {
@@ -689,10 +686,10 @@
    "scenario": "/recruitlist with no argument, outdoors",
    "status": "missing",
    "bead": "kuluu-next-1yjl.7",
-   "evidence": "docs/command-sweep-20261111.json",
+   "evidence": "docs/slash-command-november-retrial-observations.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
-   "identity": "october"
+   "reason": "The reference opens Search Results and prints 'Search result: 0 people found in all known areas.' Kuluu opens no window and reports /recruitlist as unsupported.",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -701,7 +698,7 @@
    "bead": "kuluu-next-1yjl.12",
    "evidence": "docs/command-sweep-20261111.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "Bare /partyrequestcmd in the solo outdoor fixture returns silently in the reference. Kuluu reports /partyrequestcmd as unsupported.",
    "identity": "october"
   },
   {
@@ -829,20 +826,19 @@
    "scenario": "/partyinfo with no argument, outdoors",
    "status": "missing",
    "bead": "kuluu-next-1yjl.6",
-   "evidence": "docs/command-sweep-20261111.json",
+   "evidence": "docs/slash-command-november-retrial-observations.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
-   "identity": "october"
+   "reason": "Bare /partyinfo prints nothing for a solo character in the reference. Kuluu reports /partyinfo as unsupported. The populated-party branch requires its own fixture.",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/bank with no argument, outdoors",
-   "status": "different",
-   "bead": "kuluu-next-1yjl.2",
-   "evidence": "docs/command-sweep-20261111.json",
-   "reason_class": "needs-fix",
-   "reason": "Reference /bank opens the Mog Safe item window; Kuluu prints '/bank: usage `/bank <threshold> <mog_house_zoneline>`', an automation helper.",
-   "identity": "october"
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.8",
+   "evidence": "docs/slash-command-november-retrial-observations.json; docs/storage-retrial-20261112.json (October)",
+   "reason": "Both clients opened Mog Safe directly and showed item details without adding a chat line. Item contents reflected the individual characters.",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -1067,7 +1063,7 @@
    "bead": "kuluu-next-1yjl.24",
    "evidence": "docs/command-sweep-20261111.json",
    "reason_class": "needs-fix",
-   "reason": "Observed refusal outside Conflict is baseline behaviour; Bead kuluu-next-1yjl.24 implements it. In-Conflict behaviour stays deferred in kuluu-next-1yjl.14.",
+   "reason": "Outside Conflict, the reference refused the command locally without sending an action request. Kuluu displayed an unsupported-command line. The in-Conflict action has a separate Bead.",
    "identity": "october"
   },
   {
@@ -1077,7 +1073,7 @@
    "bead": "kuluu-next-1yjl.24",
    "evidence": "docs/command-sweep-20261111.json",
    "reason_class": "needs-fix",
-   "reason": "Observed refusal outside Conflict is baseline behaviour; Bead kuluu-next-1yjl.24 implements it. In-Conflict behaviour stays deferred in kuluu-next-1yjl.14.",
+   "reason": "Outside Conflict, the reference refused the command locally without sending an action request. Kuluu displayed an unsupported-command line. The in-Conflict action has a separate Bead.",
    "identity": "october"
   },
   {
@@ -1087,7 +1083,7 @@
    "bead": "kuluu-next-1yjl.24",
    "evidence": "docs/command-sweep-20261111.json",
    "reason_class": "needs-fix",
-   "reason": "Observed refusal outside Conflict is baseline behaviour; Bead kuluu-next-1yjl.24 implements it. In-Conflict behaviour stays deferred in kuluu-next-1yjl.14.",
+   "reason": "Outside Conflict, the reference refused the command locally without sending an action request. Kuluu displayed an unsupported-command line. The in-Conflict action has a separate Bead.",
    "identity": "october"
   },
   {
@@ -1189,12 +1185,12 @@
   {
    "family": "slash-commands",
    "scenario": "/lockstyle with no argument, outdoors",
-   "status": "missing",
+   "status": "different",
    "bead": "kuluu-next-1yjl.11",
-   "evidence": "docs/command-sweep-20261111.json",
+   "evidence": "docs/slash-command-november-retrial-observations.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
-   "identity": "october"
+   "reason": "Both clients reported that style lock was disabled. The reference used its pale-yellow status-message color and Kuluu displayed ordinary white text.",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -1203,7 +1199,7 @@
    "bead": "kuluu-next-1yjl.11",
    "evidence": "docs/command-sweep-20261111.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The initial October comparison records 'Style lock mode enabled.' in the reference and an unsupported warning in Kuluu. A later paired October replay implemented and reproduced the bare response. Re-trial colour and cooldown on the November build.",
    "identity": "october"
   },
   {
@@ -1211,10 +1207,10 @@
    "scenario": "/lastsynth with no argument, outdoors",
    "status": "missing",
    "bead": "kuluu-next-1yjl.6",
-   "evidence": "docs/command-sweep-20261111.json",
+   "evidence": "docs/slash-command-november-retrial-observations.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
-   "identity": "october"
+   "reason": "With no synthesis history, the reference prints 'You cannot perform this action because no synthesis history exists.' Kuluu reports /lastsynth as unsupported.",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -1237,20 +1233,20 @@
    "scenario": "/guide with no argument, outdoors",
    "status": "missing",
    "bead": "kuluu-next-1yjl.9",
-   "evidence": "docs/command-sweep-20261111.json",
+   "evidence": "docs/slash-command-november-retrial-observations.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
-   "identity": "october"
+   "reason": "The reference opens the Adventuring Primer topic list (guide00). Kuluu opens no window and reports /guide as unsupported.",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/primer with no argument, outdoors",
    "status": "missing",
    "bead": "kuluu-next-1yjl.9",
-   "evidence": "docs/command-sweep-20261111.json",
+   "evidence": "docs/slash-command-november-retrial-observations.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
-   "identity": "october"
+   "reason": "The reference opens the Adventuring Primer topic list (guide00). Kuluu opens no window and reports /primer as unsupported.",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -1680,7 +1676,7 @@
    "evidence": "Reference trial ref-aa1, 2026-11-12, with the native dim row seen in nat-z1 (comments on kuluu-next-zdd.23.5)",
    "identity": "october",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
+   "reason": "Commands > Synthesis opens Crystal Synthesis and History in the reference. Kuluu dims the root row and cannot open either branch."
   },
   {
    "family": "root-menu",
@@ -1752,7 +1748,7 @@
    "evidence": "Reference trial ref-aa1, 2026-11-12, with the native dim row seen in nat-z1 (comments on kuluu-next-zdd.26)",
    "identity": "october",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
+   "reason": "Missions opens the reference category and progress journal. Kuluu displays the root row dimmed and cannot enter the journal."
   },
   {
    "family": "root-menu",
@@ -1762,7 +1758,7 @@
    "evidence": "Reference trial ref-aa1, 2026-11-12, with the native dim row seen in nat-z1 (comments on kuluu-next-zdd.26)",
    "identity": "october",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
+   "reason": "Quests opens the reference Current, Completed and Records of Eminence sections. Kuluu displays the root row dimmed."
   },
   {
    "family": "root-menu",
@@ -2006,7 +2002,7 @@
    "bead": "kuluu-next-gw6l",
    "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "Communication lists Friend List and Emote List in the reference. Kuluu lists Emote List alone.",
    "identity": "october"
   },
   {
@@ -2200,12 +2196,11 @@
   {
    "family": "targeting",
    "scenario": "Escape from action menu keeps target",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-pso6",
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
-   "reason_class": "needs-fix",
-   "reason": "Reference Escape closes the action menu and keeps the target; Kuluu closes the menu and clears the target.",
-   "identity": "october"
+   "evidence": "docs/target-status-paired-observations-20261120.json",
+   "reason": "For self and another player, the first Escape closed Commands and retained the selected target. A second Escape cleared it in both clients.",
+   "identity": "november"
   },
   {
    "family": "targeting",
@@ -2608,7 +2603,7 @@
    "bead": "kuluu-next-f6s0.22.3",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh63 vs nat-sh63, Kuluu build 29e27e452c081f50, West Ronfaure, SMN99 with Carbuncle",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The reference Pet Command list has Assault, which opens a target picker and reports the order. Kuluu listed blood pacts without Assault.",
    "identity": "november"
   },
   {
@@ -2618,7 +2613,7 @@
    "bead": "kuluu-next-f6s0.22.3",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh63 vs nat-sh63, Kuluu build 29e27e452c081f50, West Ronfaure, SMN99 with Carbuncle",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "On the tested SMN with Carbuncle, the reference reported Release and the pet departed. Kuluu reported that /pet was unsupported.",
    "identity": "november"
   },
   {
@@ -2741,7 +2736,7 @@
    "bead": "kuluu-next-f6s0.26.1",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh67 vs nat-sh67, Kuluu build 684f2f58f294bb42, two-member party",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "Party Leader > Level Sync opened the reference member picker. Kuluu printed an unimplemented message and stayed in the menu.",
    "identity": "november"
   },
   {
@@ -3003,7 +2998,7 @@
    "bead": "kuluu-next-1yjl.12",
    "evidence": "docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The bare alliance alias is silent in the solo outdoor reference fixture. Kuluu reports /alliancecmd as unsupported. The positive add and breakup observations use two led parties.",
    "identity": "october"
   },
   {
@@ -3021,7 +3016,7 @@
    "bead": "kuluu-next-1yjl.12",
    "evidence": "docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The bare autogroup alias is silent in the solo outdoor reference fixture. Kuluu reports /autogroup as unsupported.",
    "identity": "october"
   },
   {
@@ -3047,7 +3042,7 @@
    "bead": "kuluu-next-1yjl.7",
    "evidence": "docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The reference alias opens Blacklist without a new chat line. Kuluu opens no window and reports /blacklist as unsupported.",
    "identity": "october"
   },
   {
@@ -3055,9 +3050,9 @@
    "scenario": "/bmap, outdoors, no party or linkshell",
    "status": "missing",
    "bead": "kuluu-next-zdd.23.8",
-   "evidence": "docs/command-sweep-20261111-b.json",
+   "evidence": "docs/command-sweep-20261111-b.json; docs/slash-command-november-followup-observations.json (supplementary November fixture)",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The October reference alias opens the regional map surface (cnqframe) without a new chat line. Kuluu opens no map and reports /besiegemap as unsupported.",
    "identity": "october"
   },
   {
@@ -3065,9 +3060,9 @@
    "scenario": "/breakli, outdoors, no party or linkshell",
    "status": "missing",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/command-sweep-20261111-b.json",
+   "evidence": "docs/slash-command-empty-fixture-observations.json; docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "With no linkshell item the reference prints nothing and opens no menu; Kuluu prints '<alias target>: not supported yet'.",
+   "reason": "With both slots empty, the reference returned silently without sending a break request. Kuluu displayed an unsupported-command line.",
    "identity": "october"
   },
   {
@@ -3075,9 +3070,9 @@
    "scenario": "/breaklinkpearl, outdoors, no party or linkshell",
    "status": "missing",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/command-sweep-20261111-b.json",
+   "evidence": "docs/slash-command-empty-fixture-observations.json; docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "With no linkshell item the reference prints nothing and opens no menu; Kuluu prints '<alias target>: not supported yet'.",
+   "reason": "With both slots empty, the reference returned silently without sending a break request. Kuluu displayed an unsupported-command line.",
    "identity": "october"
   },
   {
@@ -3085,9 +3080,9 @@
    "scenario": "/breaklinkshell, outdoors, no party or linkshell",
    "status": "missing",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/command-sweep-20261111-b.json",
+   "evidence": "docs/slash-command-empty-fixture-observations.json; docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "With no linkshell item the reference prints nothing and opens no menu; Kuluu prints '<alias target>: not supported yet'.",
+   "reason": "With both slots empty, the reference returned silently without sending a break request. Kuluu displayed an unsupported-command line.",
    "identity": "october"
   },
   {
@@ -3097,7 +3092,7 @@
    "bead": "kuluu-next-1yjl.6",
    "evidence": "docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The reference chat-mode alias reports '(chatmode : /say )'. Kuluu reports /chatmode as unsupported.",
    "identity": "october"
   },
   {
@@ -3105,9 +3100,9 @@
    "scenario": "/cmap, outdoors, no party or linkshell",
    "status": "missing",
    "bead": "kuluu-next-zdd.23.8",
-   "evidence": "docs/command-sweep-20261111-b.json",
+   "evidence": "docs/command-sweep-20261111-b.json; docs/slash-command-november-followup-observations.json (supplementary November fixture)",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The October reference alias opens the regional map surface (cnqframe) without a new chat line. Kuluu opens no map and reports /campaignmap as unsupported.",
    "identity": "october"
   },
   {
@@ -3115,9 +3110,9 @@
    "scenario": "/colmap, outdoors, no party or linkshell",
    "status": "missing",
    "bead": "kuluu-next-zdd.23.8",
-   "evidence": "docs/command-sweep-20261111-b.json",
+   "evidence": "docs/command-sweep-20261111-b.json; docs/slash-command-november-followup-observations.json (supplementary November fixture)",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The October reference alias opens the regional map surface (cnqframe) without a new chat line. Kuluu opens no map and reports /colonizationmap as unsupported.",
    "identity": "october"
   },
   {
@@ -3159,7 +3154,7 @@
    "bead": "kuluu-next-1yjl.7",
    "evidence": "docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The reference alias opens the in-game Friend List without a new chat line. Kuluu opens no window and reports /friendlist as unsupported.",
    "identity": "october"
   },
   {
@@ -3177,7 +3172,7 @@
    "bead": "kuluu-next-1yjl.12",
    "evidence": "docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The bare invite alias returns silently when alone in the reference. Kuluu reports the aliased command as unsupported.",
    "identity": "october"
   },
   {
@@ -3223,9 +3218,9 @@
    "scenario": "/linkshell2mes, outdoors, no party or linkshell",
    "status": "missing",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/command-sweep-20261111-b.json",
+   "evidence": "docs/slash-command-empty-fixture-observations.json; docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "With no linkshell item the reference prints 'No linkshell items equipped.'; Kuluu prints '<alias target>: not supported yet'.",
+   "reason": "With both slots empty, the reference reported that no linkshell item was equipped. It sent no command request. Kuluu displayed an unsupported-command line.",
    "identity": "october"
   },
   {
@@ -3233,9 +3228,9 @@
    "scenario": "/linkshellmes, outdoors, no party or linkshell",
    "status": "missing",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/command-sweep-20261111-b.json",
+   "evidence": "docs/slash-command-empty-fixture-observations.json; docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "With no linkshell item the reference prints 'No linkshell items equipped.'; Kuluu prints '<alias target>: not supported yet'.",
+   "reason": "With both slots empty, the reference reported that no linkshell item was equipped. It sent no command request. Kuluu displayed an unsupported-command line.",
    "identity": "october"
   },
   {
@@ -3251,9 +3246,9 @@
    "scenario": "/ls2mes, outdoors, no party or linkshell",
    "status": "missing",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/command-sweep-20261111-b.json",
+   "evidence": "docs/slash-command-empty-fixture-observations.json; docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "With no linkshell item the reference prints 'No linkshell items equipped.'; Kuluu prints '<alias target>: not supported yet'.",
+   "reason": "With both slots empty, the reference reported that no linkshell item was equipped. It sent no command request. Kuluu displayed an unsupported-command line.",
    "identity": "october"
   },
   {
@@ -3261,9 +3256,9 @@
    "scenario": "/lsmes, outdoors, no party or linkshell",
    "status": "missing",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/command-sweep-20261111-b.json",
+   "evidence": "docs/slash-command-empty-fixture-observations.json; docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "With no linkshell item the reference prints 'No linkshell items equipped.'; Kuluu prints '<alias target>: not supported yet'.",
+   "reason": "With both slots empty, the reference reported that no linkshell item was equipped. It sent no command request. Kuluu displayed an unsupported-command line.",
    "identity": "october"
   },
   {
@@ -3271,9 +3266,9 @@
    "scenario": "/makeli, outdoors, no party or linkshell",
    "status": "missing",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/command-sweep-20261111-b.json",
+   "evidence": "docs/slash-command-empty-fixture-observations.json; docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "With no linkshell item the reference prints nothing and opens no menu; Kuluu prints '<alias target>: not supported yet'.",
+   "reason": "With both slots empty, the reference sent one 0x0C3 and returned silently. Kuluu displayed an unsupported-command line.",
    "identity": "october"
   },
   {
@@ -3281,9 +3276,9 @@
    "scenario": "/makeli2, outdoors, no party or linkshell",
    "status": "missing",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/command-sweep-20261111-b.json",
+   "evidence": "docs/slash-command-empty-fixture-observations.json; docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "With no linkshell item the reference prints nothing and opens no menu; Kuluu prints '<alias target>: not supported yet'.",
+   "reason": "With both slots empty, the reference sent one 0x0C3 and returned silently. Kuluu displayed an unsupported-command line.",
    "identity": "october"
   },
   {
@@ -3291,9 +3286,9 @@
    "scenario": "/makelinkpearl, outdoors, no party or linkshell",
    "status": "missing",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/command-sweep-20261111-b.json",
+   "evidence": "docs/slash-command-empty-fixture-observations.json; docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "With no linkshell item the reference prints nothing and opens no menu; Kuluu prints '<alias target>: not supported yet'.",
+   "reason": "With both slots empty, the reference sent one 0x0C3 and returned silently. Kuluu displayed an unsupported-command line.",
    "identity": "october"
   },
   {
@@ -3301,9 +3296,9 @@
    "scenario": "/makelinkpearl2, outdoors, no party or linkshell",
    "status": "missing",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/command-sweep-20261111-b.json",
+   "evidence": "docs/slash-command-empty-fixture-observations.json; docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "With no linkshell item the reference prints nothing and opens no menu; Kuluu prints '<alias target>: not supported yet'.",
+   "reason": "With both slots empty, the reference sent one 0x0C3 and returned silently. Kuluu displayed an unsupported-command line.",
    "identity": "october"
   },
   {
@@ -3311,9 +3306,9 @@
    "scenario": "/makelinkshell, outdoors, no party or linkshell",
    "status": "missing",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/command-sweep-20261111-b.json",
+   "evidence": "docs/slash-command-empty-fixture-observations.json; docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "With no linkshell item the reference prints nothing and opens no menu; Kuluu prints '<alias target>: not supported yet'.",
+   "reason": "With both slots empty, the bare command produced a two-line command error in the reference and sent no command packet. Kuluu reported the command as unsupported.",
    "identity": "october"
   },
   {
@@ -3321,9 +3316,9 @@
    "scenario": "/makelinkshell2, outdoors, no party or linkshell",
    "status": "missing",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/command-sweep-20261111-b.json",
+   "evidence": "docs/slash-command-empty-fixture-observations.json; docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "With no linkshell item the reference prints nothing and opens no menu; Kuluu prints '<alias target>: not supported yet'.",
+   "reason": "With both slots empty, the reference sent one 0x0C3 and returned silently. Kuluu displayed an unsupported-command line.",
    "identity": "october"
   },
   {
@@ -3349,7 +3344,7 @@
    "bead": "kuluu-next-1yjl.7",
    "evidence": "docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The reference alias opens Search Results and prints 'Search result: 0 people found in all known areas.' Kuluu opens no window and reports /mutelist as unsupported.",
    "identity": "october"
   },
   {
@@ -3375,7 +3370,7 @@
    "bead": "kuluu-next-1yjl.6",
    "evidence": "docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The reference playtime alias reports days, hours, minutes and seconds in mode 139. Kuluu reports /playtime as unsupported.",
    "identity": "october"
   },
   {
@@ -3385,7 +3380,7 @@
    "bead": "kuluu-next-1yjl.12",
    "evidence": "docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The bare party-request alias returns silently when alone in the reference. Kuluu reports the aliased command as unsupported.",
    "identity": "october"
   },
   {
@@ -3393,9 +3388,9 @@
    "scenario": "/propose, outdoors, no party or linkshell",
    "status": "missing",
    "bead": "kuluu-next-1yjl.12",
-   "evidence": "docs/command-sweep-20261111-b.json",
+   "evidence": "docs/slash-command-empty-fixture-observations.json; docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The bare alias shares the proposal request. From idle it opens a poll. During the empty poll it closed voting and reported eight zero counts. Kuluu reported that /nominate was unsupported.",
    "identity": "october"
   },
   {
@@ -3405,7 +3400,7 @@
    "bead": "kuluu-next-1yjl.12",
    "evidence": "docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The bare recruiting alias returns silently when alone in the reference. Kuluu reports the aliased command as unsupported.",
    "identity": "october"
   },
   {
@@ -3415,7 +3410,7 @@
    "bead": "kuluu-next-1yjl.7",
    "evidence": "docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The reference alias opens Search Results and prints 'Search result: 0 people found in all known areas.' Kuluu opens no window and reports /recruitlist as unsupported.",
    "identity": "october"
   },
   {
@@ -3456,9 +3451,9 @@
    "scenario": "/sea, outdoors, no party or linkshell",
    "status": "missing",
    "bead": "kuluu-next-zdd.52",
-   "evidence": "docs/command-sweep-20261111-b.json",
+   "evidence": "docs/command-sweep-20261111-b.json; docs/slash-command-november-followup-observations.json (supplementary November fixture)",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; Bead kuluu-next-zdd.52 implements the observed Area search and /sea results.",
+   "reason": "The reference alias opens Current Area Search Results and prints the number of people found in the area. Kuluu opens no window and reports /search as unsupported.",
    "identity": "october"
   },
   {
@@ -3476,7 +3471,7 @@
    "bead": "kuluu-next-1yjl.6",
    "evidence": "docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The reference replays the three configured login-message lines in mode 200. Kuluu reports /servmes as unsupported.",
    "identity": "october"
   },
   {
@@ -3506,7 +3501,7 @@
    "bead": "kuluu-next-1yjl.6",
    "evidence": "docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The reference server-message alias replays the three configured login-message lines in mode 200. Kuluu reports /servmes as unsupported.",
    "identity": "october"
   },
   {
@@ -3532,7 +3527,7 @@
    "bead": "kuluu-next-1yjl.19",
    "evidence": "docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The October reference shows the local area-qualified line 'Surveyref[NSandOria]: hello'. Kuluu reports /yell as unsupported. The November South Gustaberg run reproduced the local echo and added an area refusal, so it does not establish delivery.",
    "identity": "october"
   },
   {
@@ -3584,7 +3579,7 @@
    "bead": "kuluu-next-18or",
    "evidence": "Paired frames, survey trials ref-g1 and nat-g1, 2026-11-11 (kuluu-next-27cp notes)",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The reference receiver prints '<player> wishes to trade with you.' Kuluu received trade_requested without showing that line in the cited trial. A later November typed /trade trial did show the line in Kuluu; recheck the originating route.",
    "identity": "october"
   },
   {
@@ -3720,7 +3715,7 @@
    "bead": "kuluu-next-zdd.52",
    "evidence": "docs/unverified-retrial-20261112.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; Bead kuluu-next-zdd.52 implements the observed Area search and /sea results.",
+   "reason": "Reference Search > Area opens an area chooser. Selecting Current Area shows the matching players. Choosing Area in Kuluu reports that it is unimplemented.",
    "identity": "october"
   },
   {
@@ -3987,7 +3982,7 @@
    "bead": "kuluu-next-smjg.6",
    "evidence": "Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments)",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "On the recorded Mog House entry the reference prints '=== Area: Mog House 1F ==='. The Kuluu log lacks that room-entry line.",
    "identity": "october"
   },
   {
@@ -4015,7 +4010,7 @@
    "bead": "kuluu-next-f6s0.24.6",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh74 vs nat-sh73, Kuluu build cba6e8533faa7ccf, Mog House flag 0x27",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "With the same second-floor unlocks, the reference enables Remodel, lists house styles and confirms a choice. Kuluu keeps Remodel dim.",
    "identity": "november"
   },
   {
@@ -4125,7 +4120,7 @@
    "bead": "kuluu-next-p67v",
    "evidence": "Survey trials ref-r1 and nat-r1, 2026-11-11 (kuluu-next-1gsb comments)",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The reference opened illustrated primer topics and a page viewer. Enter on Adventuring Primer left the Kuluu Help Desk unchanged.",
    "identity": "october"
   },
   {
@@ -4135,7 +4130,7 @@
    "bead": "kuluu-next-p67v",
    "evidence": "Survey trials ref-r1 and nat-r1, 2026-11-11 (kuluu-next-1gsb comments)",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The reference opened Search Results and reported zero mentors in the fixture. Kuluu did not open results on activation.",
    "identity": "october"
   },
   {
@@ -4145,7 +4140,7 @@
    "bead": "kuluu-next-p67v",
    "evidence": "Survey trials ref-r1 and nat-r1, 2026-11-11 (kuluu-next-1gsb comments)",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The reference offered four support categories and Return. Selecting Help Desk in Kuluu did not open the list.",
    "identity": "october"
   },
   {
@@ -4155,7 +4150,7 @@
    "bead": "kuluu-next-p67v",
    "evidence": "Survey trials ref-r1 and nat-r1, 2026-11-11 (kuluu-next-1gsb comments)",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The reference Config window showed mentor and new-adventurer controls with a scrollable notice. Activating Config in Kuluu left the Help Desk unchanged.",
    "identity": "october"
   },
   {
@@ -4237,20 +4232,20 @@
    "scenario": "Status > Unity submenu and points box",
    "status": "missing",
    "bead": "kuluu-next-0a68",
-   "evidence": "Survey trials ref-s1 and nat-s1, 2026-11-11 (kuluu-next-9fba, kuluu-next-0a68)",
+   "evidence": "docs/target-status-paired-observations-20261120.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
-   "identity": "october"
+   "reason": "Unity opens a three-row submenu and a Unity Points box in the reference. Kuluu stays on the highlighted Unity row.",
+   "identity": "november"
   },
   {
    "family": "status",
    "scenario": "Status > Play Time line",
    "status": "different",
    "bead": "kuluu-next-0a68",
-   "evidence": "Survey trials ref-s1 and nat-s1, 2026-11-11 (kuluu-next-9fba, kuluu-next-0a68)",
+   "evidence": "docs/target-status-paired-observations-20261120.json",
    "reason_class": "needs-fix",
-   "reason": "Reference prints 'Total time played is: 2 days, 1 hour, 59 minutes and 46 seconds.'; Kuluu prints 'Play time: 0m' with a wrong value.",
-   "identity": "october"
+   "reason": "The reference reported days, hours, minutes and seconds in a full sentence. Kuluu reported “Play time: 0m”. Different characters leave numerical accuracy unresolved.",
+   "identity": "november"
   },
   {
    "family": "menus-level-2",
@@ -4343,7 +4338,7 @@
    "bead": "kuluu-next-w53c",
    "evidence": "Survey trials ref-u1 and nat-u1, 2026-11-11 (kuluu-next-w53c)",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "With no saved macro file the reference fills both rows of Book01, including Find with '/party <t> sighted!'. Kuluu opens twenty empty buttons.",
    "identity": "october"
   },
   {
@@ -4373,7 +4368,7 @@
    "bead": "kuluu-next-kdo9",
    "evidence": "docs/unverified-retrial-20261112.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "Edit opens a 16-slot equipment grid and a slot-specific item list in the reference. Kuluu prints an unimplemented Edit message.",
    "identity": "october"
   },
   {
@@ -4449,7 +4444,7 @@
    "evidence": "Survey trials ref-z1 and nat-z1, 2026-11-12 (kuluu-next-ww3q, kuluu-next-zdd.23.6 comments)",
    "identity": "october",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
+   "reason": "The reference opened the Aht Urhgan map with Orders, Battle Status and Imperial Standing. Kuluu disabled the Besieged row."
   },
   {
    "family": "menus",
@@ -4481,14 +4476,6 @@
   },
   {
    "family": "slash-commands",
-   "scenario": "/bank with no argument, outdoors",
-   "status": "matched",
-   "bead": null,
-   "evidence": "docs/storage-retrial-20261112.json",
-   "identity": "october"
-  },
-  {
-   "family": "slash-commands",
    "scenario": "Compass and clock hidden while a storage command window is open",
    "status": "matched",
    "bead": "kuluu-next-zdd.27.16",
@@ -4503,7 +4490,7 @@
    "bead": "kuluu-next-zdd.26",
    "evidence": "docs/roe-observations.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The reference quest window groups Current and Completed above its Records of Eminence block. Kuluu cannot open that window from Quests.",
    "identity": "october"
   },
   {
@@ -4513,7 +4500,7 @@
    "bead": "kuluu-next-zdd.26",
    "evidence": "docs/roe-observations.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "Current opens the home-region quest list in the reference. Kuluu's disabled Quests entry prevents access to the list.",
    "identity": "october"
   },
   {
@@ -4523,7 +4510,7 @@
    "bead": "kuluu-next-zdd.26",
    "evidence": "docs/roe-observations.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "Completed opens the home-region completed quest list in the reference. Kuluu's disabled Quests entry prevents access to that history.",
    "identity": "october"
   },
   {
@@ -4533,7 +4520,7 @@
    "bead": "kuluu-next-f6s0.21.1",
    "evidence": "docs/roe-observations.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The reference showed Current 0/30 and No current objectives, then 1/30 after acceptance. The Kuluu Quests entry was disabled in this trial.",
    "identity": "october"
   },
   {
@@ -4543,7 +4530,7 @@
    "bead": "kuluu-next-f6s0.21.1",
    "evidence": "docs/roe-observations.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The reference opened Tutorial > Basics > First Step Forward. The Kuluu Quests entry was disabled.",
    "identity": "october"
   },
   {
@@ -4553,7 +4540,7 @@
    "bead": "kuluu-next-f6s0.21.1",
    "evidence": "docs/roe-observations.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The reference showed the objective name, description, requirement 0/1, non-repeatable status and rewards. The disabled Quests entry prevented reaching this detail in Kuluu.",
    "identity": "october"
   },
   {
@@ -4563,7 +4550,7 @@
    "bead": "kuluu-next-f6s0.21.1",
    "evidence": "docs/roe-observations.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The reference focused Yes on Set objective?, reported acceptance and incremented Current. The Kuluu Quests entry was disabled.",
    "identity": "october"
   },
   {
@@ -4573,7 +4560,7 @@
    "bead": "kuluu-next-f6s0.21.1",
    "evidence": "docs/roe-observations.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The reference focused No on Remove objective? and removed the objective when Yes was selected. Kuluu could not reach the list from its disabled Quests entry.",
    "identity": "october"
   },
   {
@@ -4650,22 +4637,22 @@
   {
    "family": "status",
    "scenario": "Status > Profile page",
-   "status": "missing",
+   "status": "different",
    "bead": "kuluu-next-2mo6",
-   "evidence": "docs/unverified-retrial-20261112.json",
+   "evidence": "docs/target-status-paired-observations-20261120.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
-   "identity": "october"
+   "reason": "The reference Profile includes title, nation, race, home point, rank points, mastery, mentor and Monstrosity fields. Kuluu opens a panel containing only Nation and Rank.",
+   "identity": "november"
   },
   {
    "family": "status",
    "scenario": "Status > Magic Skills page",
    "status": "missing",
    "bead": "kuluu-next-2mo6",
-   "evidence": "docs/unverified-retrial-20261112.json",
+   "evidence": "docs/target-status-paired-observations-20261120.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
-   "identity": "october"
+   "reason": "Enter on Magic Skl. opens the reference skill grid. Kuluu keeps the enabled row selected without opening a panel.",
+   "identity": "november"
   },
   {
    "family": "combat",
@@ -4701,10 +4688,10 @@
    "scenario": "F7, F8 and F10 select a target from no target",
    "status": "missing",
    "bead": "kuluu-next-m3lx",
-   "evidence": "docs/unverified-retrial-20261112.json",
+   "evidence": "docs/target-status-paired-observations-20261120.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
-   "identity": "october"
+   "reason": "With no target, reference F7 selected self. F8 and F10 selected the nearby NPC. None of the three keys selected a target in Kuluu.",
+   "identity": "november"
   },
   {
    "family": "chat",
@@ -4739,59 +4726,58 @@
    "scenario": "Ctrl+E, Ctrl+I and Ctrl+M open Equipment, Items and Magic",
    "status": "missing",
    "bead": "kuluu-next-6vlq",
-   "evidence": "docs/unverified-retrial-20261112.json",
+   "evidence": "artifacts/survey-f643-menu/keys/*-ctrl-*.png, matching state files and effective-settings.json; kuluu-next-6vlq",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
-   "identity": "october"
+   "reason": "Ctrl+E/I/M open Equipment, Items and Magic respectively in the November reference. All three Kuluu captures stayed in world with no menu.",
+   "identity": "november"
   },
   {
    "family": "root-menu",
    "scenario": "Ctrl+B, Ctrl+J and Ctrl+W open ability lists",
    "status": "missing",
    "bead": "kuluu-next-6vlq",
-   "evidence": "docs/unverified-retrial-20261112.json",
+   "evidence": "artifacts/survey-f643-menu/keys/*-ctrl-*.png, matching state files and effective-settings.json; kuluu-next-6vlq",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
-   "identity": "october"
+   "reason": "Ctrl+B/J/W each open an Abilities menu in the November reference. J showed job abilities on this fixture. Kuluu remained in world for all three.",
+   "identity": "november"
   },
   {
    "family": "root-menu",
    "scenario": "Ctrl+L, P, Q, R, S, T, U, X open the chat line in a chat mode",
    "status": "missing",
    "bead": "kuluu-next-6vlq",
-   "evidence": "docs/unverified-retrial-20261112.json",
+   "evidence": "artifacts/survey-f643-menu/keys/*-ctrl-*.png, matching state files and effective-settings.json; kuluu-next-6vlq",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
-   "identity": "october"
+   "reason": "The November reference opened /linkshell, /party, /assiste, /tell, /say, /tell, /unity and /linkshell2 drafts respectively. Kuluu opened no chat input for any chord.",
+   "identity": "november"
   },
   {
    "family": "root-menu",
    "scenario": "Ctrl+F, Ctrl+H and Ctrl+V: log window, heal and first person",
    "status": "missing",
    "bead": "kuluu-next-6vlq",
-   "evidence": "docs/unverified-retrial-20261112.json",
+   "evidence": "artifacts/survey-f643-menu/keys/*-ctrl-*.png, matching state files and effective-settings.json; kuluu-next-6vlq",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
-   "identity": "october"
-  },
-  {
-   "family": "keyboard",
-   "scenario": "Ctrl+Y targets the nearest NPC and shows the Target box",
-   "status": "missing",
-   "bead": "kuluu-next-6vlq",
-   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + ref1/k-y.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu binds no Ctrl+letter actions.",
+   "reason": "The November reference opened Log Window, entered healing status 33 and switched to first person respectively. Kuluu stayed in world, standing in third person.",
    "identity": "november"
   },
   {
    "family": "keyboard",
-   "scenario": "Ctrl+D and Ctrl+G change the chat log pane display",
+   "scenario": "Ctrl+Y selects an eligible nearby NPC and shows the Target box",
    "status": "missing",
    "bead": "kuluu-next-6vlq",
-   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + ref1/k-d.png, ref1/k-g.png",
+   "evidence": "docs/config-field-consumer-trials-20261120.json; artifacts/survey-f643-menu/config/r-positioned-ctrl-y and k-extra-ctrl-y/tab-control captures",
    "reason_class": "needs-fix",
-   "reason": "Kuluu binds no Ctrl+D or Ctrl+G; exact reference log-pane semantics need one more isolation trial.",
+   "reason": "At the same gate and heading, the reference selected Colmaie and displayed the Target box. Kuluu stayed untargeted, although ordinary Tab could select Colmaie.",
+   "identity": "november"
+  },
+  {
+   "family": "keyboard",
+   "scenario": "Ctrl+D and Ctrl+G with a populated or idle-hidden chat log",
+   "status": "matched",
+   "bead": "kuluu-next-6vlq",
+   "evidence": "docs/config-field-consumer-trials-20261120.json; artifacts/survey-f643-menu/config/{r,k}-extra-{d-before,d-first,d-line,d-second,g-before,g-first,g-line,g-second,idle-0,idle-15,idle-90,idle-ctrl-d,idle-ctrl-g,idle-new}.png",
+   "reason": "Both chords preserved a populated pane and its lines on repeated input. During an idle control the pane hid in both clients, stayed hidden after either chord, and reopened for a new echo.",
    "identity": "november"
   },
   {
@@ -4818,10 +4804,10 @@
    "scenario": "Alt+letter shortcuts open the same menus and chat modes as Ctrl+letter",
    "status": "missing",
    "bead": "kuluu-next-6vlq",
-   "evidence": "docs/unverified-retrial-20261112.json",
+   "evidence": "artifacts/survey-f643-menu/keys/*-alt-*.png, matching state files and effective-settings.json; kuluu-next-6vlq",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
-   "identity": "october"
+   "reason": "All 17 tested Alt chords reached the same reference menu, draft, healing or camera state as the corresponding Ctrl chord. Kuluu showed none of those destinations.",
+   "identity": "november"
   },
   {
    "family": "npc",
@@ -4834,11 +4820,10 @@
   {
    "family": "npc",
    "scenario": "Home Point: region list rows for a character with one crystal",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vmkd",
-   "evidence": "docs/unverified-retrial-20261112.json",
-   "reason_class": "needs-fix",
-   "reason": "Reference region list for a one-crystal character has three rows; Kuluu showed a scrolling list with extra region rows. A Bead kuluu-next-vmkd comment of 2026-11-14 records this case as fixed in 900b15e; the row needs a paired re-trial.",
+   "evidence": "artifacts/nameplate-size-20261110/reference-v103-hp1/h03.png and native-v239-hp1/d-menu.png, corresponding database-staged, database-after-trial and identity JSON",
+   "reason": "Both one-crystal fixtures showed “On second thought, none.”, “Select from favorites.” and “Next page.” in that order. The reference and Kuluu registration receipts each showed one unlock.",
    "identity": "october"
   },
   {
@@ -4972,12 +4957,12 @@
   {
    "family": "combat",
    "scenario": "Battle action menu rows after engaging",
-   "status": "missing",
+   "status": "different",
    "bead": "kuluu-next-bb9t",
-   "evidence": "docs/unverified-retrial-20261112.json",
+   "evidence": "artifacts/parity-survey-61fc/g2/notes.md, pairs/m2-crop.png, s4.png and s5.png; kuluu-next-bb9t",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
-   "identity": "october"
+   "reason": "Both clients engaged with /attack <t>. The reference immediately opened seven Commands rows. Kuluu needed another Enter and omitted the Disengage submenu arrow.",
+   "identity": "november"
   },
   {
    "family": "combat",
@@ -5334,12 +5319,11 @@
   },
   {
    "family": "commands",
-   "scenario": "/returntrust",
-   "status": "missing",
+   "scenario": "/returntrust Shantotto with an active Trust, disengaged outdoors",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.11",
-   "evidence": "artifacts/parity-survey-61fc/w2/notes.md",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prints 'not supported yet'.",
+   "evidence": "docs/slash-command-november-followup-observations.json",
+   "reason": "Both clients displayed Shantotto’s cyan farewell and returned the party display to Solo after the named command. This comparison covers a disengaged active Trust.",
    "identity": "november"
   },
   {
@@ -5409,7 +5393,7 @@
    "bead": "kuluu-next-sir4",
    "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-sir4)",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "Lucretia's reference list names required guild ranks and dims locked rows. Kuluu omits the rank column and lets a locked item open quantity selection.",
    "identity": "november"
   },
   {
@@ -5622,21 +5606,19 @@
   {
    "family": "auction",
    "scenario": "Auction Bid item list: stack rows",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-h71r",
-   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-h71r)",
-   "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "evidence": "artifacts/survey-f643-menu/keys/{ref,kuluu}-ah-ingredients{,-stack}.png and effective-settings.json",
+   "reason": "Within tolerance: both Ingredients lists showed the same five single/stack pairs, in the same order. Singles were white. Stacks were pink with 12 on the icon, including the focused stack.",
    "identity": "november"
   },
   {
    "family": "auction",
    "scenario": "Auction Bid item list: item names",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-h71r",
-   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-h71r)",
-   "reason_class": "needs-fix",
-   "reason": "Reference Bid list uses short names ('San d'Or. Flour', 'Dst. Knuckles'); Kuluu uses long log names ('Bag of San Dorian Flour', 'Darksteel Knuckles').",
+   "evidence": "artifacts/survey-f643-menu/keys/{ref,kuluu}-ah-ingredients{,-stack}.png and effective-settings.json; artifacts/survey-f643-menu/keys/ah-weapon-records.json; artifacts/nameplate-size-20261110/native-v232-ah-bid/b02-h2h.png; artifacts/parity-survey-20261111/pairs/sh3-49.png",
+   "reason": "Within tolerance: both Ingredients lists used San d’Or. Flour and the same next four short names. The Hand-to-Hand lists also agreed through Dst. Knuckles. All ten relevant weapon records were identical across the November and October installations.",
    "identity": "november"
   },
   {
@@ -5768,7 +5750,7 @@
    "bead": "kuluu-next-dy6",
    "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-dy6)",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "Selecting a sale opens Price History and Stop Sale in the reference. Kuluu goes straight to the removal confirmation.",
    "identity": "november"
   },
   {
@@ -5937,9 +5919,9 @@
    "scenario": "Zone arrival: Downloading data bar while the world streams",
    "status": "missing",
    "bead": "kuluu-next-faa5",
-   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-faa5)",
+   "evidence": "docs/downloading-data-animation-observations-20261120.json",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "After black loading, the reference repeated its animated centered banner over the arriving world. Kuluu had no corresponding banner.",
    "identity": "november"
   },
   {
@@ -6095,7 +6077,7 @@
    "bead": "kuluu-next-mq8x",
    "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build (kuluu-next-mq8x)",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "Enter on the reference bid price opens a Yes/No question with No focused. Kuluu submits the bid on Enter without that confirmation.",
    "identity": "november"
   },
   {
@@ -6273,7 +6255,7 @@
    "bead": "kuluu-next-mq8x",
    "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build (kuluu-next-mq8x)",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The reference keeps its colored purchase line visible under the bid list. Kuluu's cited trial showed no line there, even though the purchase completed.",
    "identity": "november"
   },
   {
@@ -6328,7 +6310,7 @@
    "bead": "kuluu-next-sir4",
    "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build (kuluu-next-sir4)",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "Cletae's reference list shows Recruit, Initiate, Novice and Apprentice on locked rows, with a scrollbar past ten rows. Kuluu's guild lists omit rank labels and dim states.",
    "identity": "november"
   },
   {
@@ -6367,7 +6349,7 @@
    "bead": "kuluu-next-zdd.23.5",
    "evidence": "Survey trials ref-sh5 and nat-sh5, 2026-11-12, November build (kuluu-next-zdd.23.5)",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The reference lists Crystal Synthesis first and History second. Kuluu cannot enter the Synthesis menu.",
    "identity": "november"
   },
   {
@@ -6377,7 +6359,7 @@
    "bead": "kuluu-next-zdd.23.5",
    "evidence": "Survey trials ref-sh5 and nat-sh5, 2026-11-12, November build (kuluu-next-zdd.23.5)",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "Selecting a crystal opens eight material slots, OK, Cancel and the material list in the reference. Kuluu's disabled Synthesis row prevents this selection.",
    "identity": "november"
   },
   {
@@ -6387,7 +6369,7 @@
    "bead": "kuluu-next-zdd.23.5",
    "evidence": "Survey trials ref-sh5 and nat-sh5, 2026-11-12, November build (kuluu-next-zdd.23.5)",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The reference accepts a wind crystal and arrowwood log, produces lumber, and displays the synthesis result. Kuluu cannot submit that recipe from Commands.",
    "identity": "november"
   },
   {
@@ -6451,7 +6433,7 @@
    "bead": "kuluu-next-xfr0",
    "evidence": "Survey trials ref-sh6 and nat-sh6, 2026-11-12, November build (kuluu-next-xfr0)",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The reference Blue Magic Options box listed Auto, Manual and Set Spells. The Kuluu box ended after Manual.",
    "identity": "november"
   },
   {
@@ -6461,7 +6443,7 @@
    "bead": "kuluu-next-xfr0",
    "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-xfr0)",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "Set Spells opened the reference editor with numbered slots, a spell list and character status. Kuluu offered no entry to open it.",
    "identity": "november"
   },
   {
@@ -6543,7 +6525,7 @@
    "bead": "kuluu-next-ewrr.1",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh52 vs nat-sh52, Kuluu build ca7b284b099aa9c5; pairs/df-h; reference prints 'You cannot use that command while unconscious.' for /heal and /ma; Kuluu prints nothing",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "While unconscious, the reference refused /heal and /ma with 'You cannot use that command while unconscious.' Kuluu printed no refusal.",
    "identity": "november"
   },
   {
@@ -6606,7 +6588,7 @@
    "bead": "kuluu-next-kege",
    "evidence": "Survey trials ref-sh7 and nat-sh7, 2026-11-12, November build (kuluu-next-kege)",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "At the Port San d’Oria home point, the reference drew a leading icon beside A.M.A.N. Liaison. The Kuluu nameplate had no icon.",
    "identity": "november"
   },
   {
@@ -6649,7 +6631,7 @@
    "bead": "kuluu-next-f6s0.29.1",
    "evidence": "Survey trials ref-sh15 and nat-sh15, 2026-11-12, November build (kuluu-next-f6s0.29.1)",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "On a three-item stack the reference NPC trade window opens 'Set the number of items.' and an All/quantity control. Kuluu puts one item in the slot immediately. Player-trade quantity was not paired.",
    "identity": "november"
   },
   {
@@ -6667,7 +6649,7 @@
    "bead": "kuluu-next-1fs",
    "evidence": "Survey trials ref-sh31 and nat-sh31, 2026-11-13, November build, Kuluu build 8f7d8e4d; sheet xk and pair xn4 (kuluu-next-1fs)",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "With a nearby player targeted, plain /trade typed with keys prints an offer and reaches the reference recipient. Kuluu's typed command produced neither an offer nor a request.",
    "identity": "november"
   },
   {
@@ -6704,7 +6686,7 @@
    "bead": "kuluu-next-o9ra",
    "evidence": "Survey trials ref-sh10 and nat-sh10, 2026-11-12, November build (kuluu-next-o9ra)",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The reference logged 'The Tunnel Worm uses Sandspin.' during the paired fight. Kuluu omitted that line.",
    "identity": "november"
   },
   {
@@ -6830,21 +6812,21 @@
   {
    "family": "communication",
    "scenario": "Linkshell chat line with an equipped shell (/l)",
-   "status": "missing",
-   "bead": "kuluu-next-1yjl.17",
-   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-1yjl.17)",
+   "status": "different",
+   "bead": "kuluu-next-zdd.60",
+   "evidence": "artifacts/parity-survey-61fc/w6/notes.md, w6/pairs/c-ls05r.png and c-ls06n.png; docs/linkshell-observations.md",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "Equipped slot-one chat was delivered in both directions. The reference included [1] before the sender and Kuluu omitted it.",
    "identity": "november"
   },
   {
    "family": "communication",
    "scenario": "Linkshell message set and read (/lsmes)",
    "status": "missing",
-   "bead": "kuluu-next-1yjl.17",
-   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-1yjl.17)",
+   "bead": "kuluu-next-1yjl.23",
+   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-1yjl.17); artifacts/parity-survey-61fc/w6/notes.md; docs/linkshell-observations.md",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "With the shell equipped, the reference displayed its stored message. Kuluu reported that the message command was unsupported.",
    "identity": "november"
   },
   {
@@ -6902,7 +6884,7 @@
    "bead": "kuluu-next-1yjl.21",
    "evidence": "Survey trials ref-sh13 and nat-sh12, 2026-11-12, November build (kuluu-next-1yjl.21)",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "In the owner's Mog House, /deliverybox opens the reference receive window. Kuluu echoed the command and reported a command error.",
    "identity": "november"
   },
   {
@@ -6934,11 +6916,10 @@
   {
    "family": "party-menu",
    "scenario": "Party Leader: Member List window",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.6.2",
-   "evidence": "Survey re-trial ref-sh34 and nat-sh34, 2026-11-13, November build, Kuluu build ff679b40, Southern San d'Oria; sheet w35; Kuluu prints a stub line (kuluu-next-zdd.6.2)",
-   "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "evidence": "artifacts/zdd621/r05-memberlist.png and r17-memberlist-nonanon.png; artifacts/member-list-integrate-final/member-list-{first,leader-shown,second,escape,reopened}.png; kuluu-next-zdd.6.2",
+   "reason": "Within tolerance: both clients display the Member List with the shown and anonymous member rows. Kuluu retained the observed focus and help behavior on close and reopen.",
    "identity": "november"
   },
   {
@@ -7184,7 +7165,7 @@
    "bead": "kuluu-next-zdd.44",
    "evidence": "Survey trials ref-sh18 and nat-sh18, 2026-11-13, November build (kuluu-next-zdd.44)",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "Sales Status in the reference shows Price History and Stop Sale, with removal available at the listing's auction house. Kuluu skips the action menu and immediately asks to remove the item.",
    "identity": "november"
   },
   {
@@ -7252,9 +7233,9 @@
    "scenario": "Home Point: teleport effect and arrival",
    "status": "different",
    "bead": "kuluu-next-zdd.68",
-   "evidence": "Reference trial ref-sh19 (pin 4cb22de, game 30261102_0, baseline; artifacts/parity-survey-20261111/sheets hr4_6, hr7_10, hs1_7); Kuluu artifacts/zdd45-kuluu (build sha256 8e86e223f270137d, main 8d9b5718, baseline menu profile, Surveynat, Southern San d'Oria, 2026-11-16) s_sheet.png",
+   "evidence": "docs/home-point-teleport-observations-20261120.json",
    "reason_class": "needs-fix",
-   "reason": "Kuluu plays the light effect and arrives at the chosen crystal in the same zone with no area line, about 8 s after the answer (event end at 11 s; reference about 10 s). Not yet compared: whether the model disappears during the effect, and the effect length, which Kuluu takes from a fallback deadline (Bead kuluu-next-zdd.68).",
+   "reason": "Both clients relocated at about 5.3 seconds after Yes. The reference hid the avatar at the source while the crystal remained visible. Kuluu kept drawing the avatar inside a pale oval through the same interval.",
    "identity": "november"
   },
   {
@@ -7324,9 +7305,9 @@
    "scenario": "Fishing location acceptance by distance to water",
    "status": "different",
    "bead": "kuluu-next-f6s0.29.3",
-   "evidence": "Survey trials ref-sh22 and nat-sh22, 2026-11-13, November build, Selbina sea edge; pairs f19-f26 (kuluu-next-f6s0.29.3)",
+   "evidence": "docs/selbina-fishing-location-observations-20261120.json",
    "reason_class": "needs-fix",
-   "reason": "Reference accepts fishing only where the character stands in shallow water; Kuluu starts fishing about 9 units from the water.",
+   "reason": "On the Selbina transect at z −44.5, the reference refused at x40 and x43 and accepted at x44.5 and x45. Kuluu accepted all four positions.",
    "identity": "november"
   },
   {
@@ -7334,9 +7315,9 @@
    "scenario": "Fishing wait state shows no panel",
    "status": "different",
    "bead": "kuluu-next-f6s0.29.3",
-   "evidence": "Survey trials ref-sh22 and nat-sh22, 2026-11-13, November build, Selbina sea edge; pair f19; Kuluu shows a key-hint panel (kuluu-next-f6s0.29.3)",
+   "evidence": "docs/selbina-fishing-location-observations-20261120.json",
    "reason_class": "needs-fix",
-   "reason": "Reference shows no panel while waiting for a bite; Kuluu shows a 'Waiting for a bite... Num4/Num6 react - Enter confirm - Esc give up' panel.",
+   "reason": "While waiting for a bite the reference showed the actor fishing without a panel. Kuluu added a waiting panel with key hints.",
    "identity": "november"
   },
   {
@@ -7344,9 +7325,9 @@
    "scenario": "Fishing bite: hook line, Fish stamina bar, direction prompts, camera",
    "status": "different",
    "bead": "kuluu-next-f6s0.29.3",
-   "evidence": "Survey trials ref-sh23 and nat-sh23, 2026-11-13, November build, Selbina shallows; sheets fbite and fbite2 (kuluu-next-f6s0.29.3)",
+   "evidence": "docs/selbina-fishing-location-observations-20261120.json",
    "reason_class": "needs-fix",
-   "reason": "On a bite the reference shows 'Something caught the hook!', a feeling line, a pink 'Fish' stamina bar, gold arc direction prompts and a closer camera; Kuluu's bite and fight presentation was not reached and its waiting panel differs (Bead kuluu-next-f6s0.29.3).",
+   "reason": "Both clients reached a real bite. The reference placed the Fish stamina gauge and alternating silver direction cues over the actor. Kuluu showed Small Fish in a separate panel with a green gauge and key hints. The older reference capture also shows gold cues.",
    "identity": "november"
   },
   {
@@ -7414,7 +7395,7 @@
    "bead": "kuluu-next-7m8.13.2",
    "evidence": "Survey trials ref-sh24 and nat-sh24, 2026-11-13, November build; sheets p13 and p4_7; Kuluu prints a command error (kuluu-next-7m8.13.2)",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The reference used the held pickaxe on the selected Mining Point and reported zinc ore. Kuluu showed the Mining Point target and rejected the named-item command.",
    "identity": "november"
   },
   {
@@ -7478,7 +7459,7 @@
    "bead": "kuluu-next-7m8.13.2",
    "evidence": "Survey trials ref-sh24 and nat-sh24, 2026-11-13, November build; sheet harv (kuluu-next-7m8.13.2)",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "At a West Sarutabaruta Harvesting Point, the reference accepted the named sickle and began harvesting. Kuluu rejected the named-item command.",
    "identity": "november"
   },
   {
@@ -7888,7 +7869,7 @@
    "bead": "kuluu-next-f6s0.24.2",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; pairs/m45-g",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "After a successful job change the reference hides the player, shows bubbles and animates the Moogle for about three seconds. Kuluu changes jobs without that presentation.",
    "identity": "november"
   },
   {
@@ -7936,7 +7917,7 @@
    "bead": "kuluu-next-f6s0.24.3",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; pairs/m46-d",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "Mog Safe opened a furnishing-only list with count, help and a detail card in the reference. Enter did nothing in Kuluu.",
    "identity": "november"
   },
   {
@@ -7946,7 +7927,7 @@
    "bead": "kuluu-next-f6s0.24.3",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; pairs/m46-e, m46-g",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "Selecting a furnishing opened a blue placement grid with a movable translucent model in the reference. Kuluu could not open the furnishing picker.",
    "identity": "november"
   },
   {
@@ -7956,7 +7937,7 @@
    "bead": "kuluu-next-f6s0.24.3",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; ref-sh46/m46-p.png",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "Enter on a free reference cell placed the furnishing and its position survived re-entry. The Kuluu layout menu could not start placement.",
    "identity": "november"
   },
   {
@@ -7966,7 +7947,7 @@
    "bead": "kuluu-next-f6s0.24.3",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; ref-sh46/m46-q.png",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "Selecting the placed bed opened four actions in the reference. Kuluu lacked the corresponding selection and action list.",
    "identity": "november"
   },
   {
@@ -7976,7 +7957,7 @@
    "bead": "kuluu-next-f6s0.24.3",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; pairs/m47-a; same placement stored for both characters",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The reference drew the stored Simple Bed in the room. Kuluu showed an empty room with the same bed placed in its character fixture.",
    "identity": "november"
   },
   {
@@ -7996,7 +7977,7 @@
    "bead": "kuluu-next-f6s0.24.4",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; pairs/m47-d",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "Selecting Mog Safe under Gardening in the reference lists placed flowerpots, moves the camera to the pot and prints the Moogle's instruction. Kuluu opens no pot list.",
    "identity": "november"
   },
   {
@@ -8006,7 +7987,7 @@
    "bead": "kuluu-next-f6s0.24.4",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; ref-sh46/m47-f.png",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The reference pot menu offers Examine, Plant Seeds and Exit. Examining an empty pot produces the Moogle's empty-pot line. Kuluu stops before the pot menu.",
    "identity": "november"
   },
   {
@@ -8016,7 +7997,7 @@
    "bead": "kuluu-next-f6s0.24.4",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; pairs/m47-h, m48-g",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The reference Plant Seeds branch lists seeds from the selected Mog Safe and excludes inventory seeds. Kuluu stops before the seed picker.",
    "identity": "november"
   },
   {
@@ -8026,7 +8007,7 @@
    "bead": "kuluu-next-f6s0.24.4",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; ref-sh48/m48-i.png",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "Selecting Herb Seeds opens 'Sow seeds?' with No focused in the reference. Kuluu cannot reach the planting confirmation.",
    "identity": "november"
   },
   {
@@ -8036,7 +8017,7 @@
    "bead": "kuluu-next-f6s0.24.4",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; ref-sh48/m48-k.png, m48-l.png",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "After confirmation the reference prints the planting result. Examine identifies the planted seeds. Kuluu cannot reach either state through Gardening.",
    "identity": "november"
   },
   {
@@ -8119,7 +8100,7 @@
    "bead": "kuluu-next-f6s0.32.1",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; ref-tt1/00-world.png",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The reference opened its five-row title menu with selection help. Kuluu opened the character-selection panel directly after sign-in.",
    "identity": "november"
   },
   {
@@ -8139,7 +8120,7 @@
    "bead": "kuluu-next-f6s0.32.1",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; ref-tt1/tt-b.png",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The reference roster displayed the selected character’s world, race, job, level and area. Kuluu displayed a name and identifier without that information block.",
    "identity": "november"
   },
   {
@@ -8149,7 +8130,7 @@
    "bead": "kuluu-next-f6s0.32.1",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; ref-tt1/tt-b.png",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The reference displayed a two-by-eight slot grid and purchased, registered and remaining counts. Kuluu showed a compact list without those counts.",
    "identity": "november"
   },
   {
@@ -8159,7 +8140,7 @@
    "bead": "kuluu-next-f6s0.32.1",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; ref-tt1/tt-b.png",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The reference roster offered Load and Save under Settings Management. Those controls were absent from the tested Kuluu roster.",
    "identity": "november"
   },
   {
@@ -8177,7 +8158,7 @@
    "bead": "kuluu-next-f6s0.32.1",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; ref-tt1/tt-n.png",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The reference asked whether to log in with the selected name, with Yes focused. Kuluu entered the world immediately.",
    "identity": "november"
   },
   {
@@ -8207,7 +8188,7 @@
    "bead": "kuluu-next-f6s0.32.1",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; ref-tt1/tt-k.png",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The reference title Config opened music, volume, logout destination, aspect ratio, gamepad and display settings. The Kuluu launcher had no title Config window.",
    "identity": "november"
   },
   {
@@ -8279,7 +8260,7 @@
    "bead": "kuluu-next-f6s0.24.3",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh50 vs nat-sh50, Kuluu build ca7b284b099aa9c5; A 1 s: x -3.05 reference vs -4.36 Kuluu",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The placed bed stopped the reference character. The same one-second movement in Kuluu continued through its position (x −4.36 versus −3.05).",
    "identity": "november"
   },
   {
@@ -8289,7 +8270,7 @@
    "bead": "kuluu-next-7m8.20.1",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh50 vs nat-sh50, Kuluu build ca7b284b099aa9c5; ref-sh50/mp-c.png; Kuluu opens a name prompt",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The reference shows ten slots and an empty-slot menu with dim Mark, Markers and Change Name. Kuluu asks for a name before placement and shows no slot menu.",
    "identity": "november"
   },
   {
@@ -8309,7 +8290,7 @@
    "bead": "kuluu-next-7m8.20.1",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh50 vs nat-sh50, Kuluu build ca7b284b099aa9c5; ref-sh50/mp-k, mp-l, mp-m",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "On an occupied slot the reference offers Check, Delete and Change Name. Check centers the map and Delete removes the marker directly. Kuluu reopens name entry instead.",
    "identity": "november"
   },
   {
@@ -8533,7 +8514,7 @@
    "bead": "kuluu-next-7m8.27.1",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-tt2 (reference only) vs nat-tt1 form, Kuluu build ca7b284b099aa9c5; ref-tt2/cc-b..f",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The reference presented character previews in separate creation stages. The tested Kuluu creation form had no corresponding sequence of posed previews.",
    "identity": "november"
   },
   {
@@ -8668,7 +8649,7 @@
    "bead": "kuluu-next-kdo9",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh57 vs nat-sh57, Kuluu build 29e27e452c081f50; pairs/es-f; Kuluu prints a 'not implemented' line",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "Use Current in the reference asks to overwrite, focuses No and saves the set on Yes. Kuluu prints an unimplemented Use Current message.",
    "identity": "november"
   },
   {
@@ -8688,7 +8669,7 @@
    "bead": "kuluu-next-kdo9",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh57 vs nat-sh57, Kuluu build 29e27e452c081f50; ref-sh57/es-i.png",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "After Use Current the reference editor shows stored item icons and red X marks for empty slots. Kuluu cannot store or open that set through the menu.",
    "identity": "november"
   },
   {
@@ -8698,7 +8679,7 @@
    "bead": "kuluu-next-kdo9",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh57 vs nat-sh57, Kuluu build 29e27e452c081f50; pairs/es-k; Kuluu prints the command error",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "After Use Current the reference accepts /equipset 1 silently. Kuluu cannot save the set through Use Current, and its command reports an error.",
    "identity": "november"
   },
   {
@@ -8726,7 +8707,7 @@
    "bead": "kuluu-next-kdo9",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh59 vs nat-sh59, Kuluu build 29e27e452c081f50; ref-sh59/eo-g, eo-i; Kuluu prints a 'not implemented' line",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "Copy enables Paste on another reference set, where Paste asks to overwrite with No focused. Kuluu reports Copy unimplemented, so the copied-set flow cannot start.",
    "identity": "november"
   },
   {
@@ -8734,9 +8715,9 @@
    "scenario": "Equip. Set > Delete confirm 'Truly delete this set?'",
    "status": "missing",
    "bead": "kuluu-next-kdo9",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh59 vs nat-sh59, Kuluu build 29e27e452c081f50; ref-sh59/eo-l; Kuluu not driven past the stub family",
+   "evidence": "artifacts/survey-f643-menu/keys/*-delete-{focus,request}.png, matching state files and effective-settings.json; kuluu-next-kdo9",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "On Set006, Delete opened 'Truly delete this set?' with No focused in the November reference. Kuluu stayed on the Delete row without a question.",
    "identity": "november"
   },
   {
@@ -8804,7 +8785,7 @@
    "bead": "kuluu-next-f6s0.23.1",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh61 vs nat-sh61, Kuluu build 29e27e452c081f50; ref-sh61/mq-e.png",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "With the unlock and points present, the reference opened Categories and Mode Switch and showed Limit and Merit Points. Kuluu kept Merit Points dim.",
    "identity": "november"
   },
   {
@@ -8814,7 +8795,7 @@
    "bead": "kuluu-next-f6s0.23.1",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh61 vs nat-sh61, Kuluu build 29e27e452c081f50; ref-sh61/mq-f, mq-g",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The reference Categories view listed skill and job groups, available points, the combined cap and per-row descriptions. Kuluu could not open Categories.",
    "identity": "november"
   },
   {
@@ -8824,7 +8805,7 @@
    "bead": "kuluu-next-f6s0.23.1",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh61 vs nat-sh61, Kuluu build 29e27e452c081f50; ref-sh61/mq-h.png",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "Selecting a merit increase outdoors produced the reference Mog House refusal. Kuluu could not reach that action because its Merit Points row stayed dim.",
    "identity": "november"
   },
   {
@@ -8834,7 +8815,7 @@
    "bead": "kuluu-next-f6s0.23.1",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh61 vs nat-sh61, Kuluu build 29e27e452c081f50; ref-sh61/mq-p.png",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The reference listed jobs by eligibility with Capacity Points and Job Points. Kuluu kept the unlocked Job Points row dim.",
    "identity": "november"
   },
   {
@@ -8890,7 +8871,7 @@
    "bead": "kuluu-next-f6s0.23.1",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh64 vs nat-sh64, Kuluu build 29e27e452c081f50, SMN99",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "Mode Switch offered EXP and Limit Points in the reference. The dim Merit Points row in Kuluu prevented reaching either option.",
    "identity": "november"
   },
   {
@@ -8952,7 +8933,7 @@
    "bead": "kuluu-next-f6s0.35.1",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh71 vs nat-sh70, Kuluu build 684f2f58f294bb42, GM-applied effects",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The reference logged the end of each tested ailment using its status-specific wording. Kuluu printed none of those nine end lines.",
    "identity": "november"
   },
   {
@@ -8988,7 +8969,7 @@
    "bead": "kuluu-next-f6s0.35.2",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh71 vs nat-sh70, Kuluu build 684f2f58f294bb42, GM-applied effects",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "Costume power 31 changed both players to mandragora models in the reference. Kuluu retained both normal player models despite showing the status icon.",
    "identity": "november"
   },
   {
@@ -9269,7 +9250,7 @@
    "family": "commands",
    "scenario": "/follow <t> with a player targeted",
    "status": "different",
-   "bead": "kuluu-next-f6s0.37.2",
+   "bead": "kuluu-next-f6s0.37.4",
    "evidence": "artifacts/parity-survey-61fc/w6/pairs/c-fk01.png",
    "identity": "november",
    "reason_class": "needs-fix",
@@ -9697,9 +9678,9 @@
    "scenario": "Blue Magic spell set window",
    "status": "missing",
    "bead": "kuluu-next-xfr0",
-   "evidence": "ref-sh101/nat-sh100 pairs/bm-c.png, bm-ef.jpg: list matches; Set Spells option absent in Kuluu; window not yet opened in the reference",
+   "evidence": "artifacts/parity-survey-20261111/{sheets/u26_27.png,ref-sh11/u28r.png,ref-sh11/u29r.png,sheets/u30_33.png,pairs/bm-c.png,pairs/bm-ef.jpg}; kuluu-next-xfr0",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; no deliberate choice is recorded.",
+   "reason": "The BLU99 reference editor showed 20 numbered slots. Setting Venom Shell filled slot 01 and raised Total Points from 0/55 to 3/55. Kuluu offered Auto and Manual only.",
    "identity": "november"
   },
   {
@@ -10328,7 +10309,7 @@
    "family": "content",
    "scenario": "Synergy furnace: Commence step objective block (Synergy rank, Objective, Difficulty) with the result item preview box",
    "status": "different",
-   "bead": "kuluu-next-yxn4.10",
+   "bead": "kuluu-next-yxn4.26",
    "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/sy2.png artifacts/parity-survey-61fc/w16/pairs/sy2-crop.png",
    "identity": "november",
    "reason_class": "needs-fix",
@@ -10530,10 +10511,10 @@
    "scenario": "Chocobo digging: no-dig area refusal",
    "status": "different",
    "bead": "kuluu-next-yqoc",
-   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/dg1.png, artifacts/parity-survey-61fc/w8/ref-chatlog-dig.json, artifacts/parity-survey-61fc/w8/nat-chatlog-dig.json",
+   "evidence": "artifacts/survey-f643/dig/{gatehouse,field}-{ref,kuluu}.png, gatehouse-packets.json, field-packets.json, effective-settings.json; kuluu-next-yqoc; earlier stocked trial in artifacts/parity-survey-61fc/w8/notes.md",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "West Ronfaure gatehouse: reference refuses locally with 'You cannot dig here.'; Kuluu sends the dig and receives an item."
+   "reason": "West Ronfaure, same zone and no greens: the reference refused at the gatehouse with “You cannot dig here.” Zero outgoing action packets. Outdoors it sent one and displayed the no-greens message. Kuluu displayed the no-greens message at both positions."
   },
   {
    "family": "activities",
@@ -10790,9 +10771,9 @@
    "scenario": "Sound effect ids for footsteps and weapon swing",
    "status": "different",
    "bead": "kuluu-next-zm81.7",
-   "evidence": "artifacts/parity-survey-61fc/w18/notes.md; Kuluu log /tmp/e366/out/client.log",
+   "evidence": "artifacts/parity-survey-61fc/w18/notes.md; Kuluu log /tmp/e366/out/client.log; artifacts/parity-survey-e366/g5 and kuluu-next-zm81.7",
    "identity": "november-instrumented-audio",
-   "reason": "Live Kuluu (silent, audio::sfx log): walking 4 s in West Ronfaure and engaging a hare request no sound ids. Reference plays se101005/6/1 steps and se101006+se006083 at engage. Melee swing ids not obtained (engage dropped with 'Unable to see').",
+   "reason": "Kuluu omitted observed footsteps and the weapon-draw cues. In combat both clients requested the sword swing sequence se006038, se006009 and se006039. The reference used a distinct unarmed sequence.",
    "reason_class": "needs-fix"
   },
   {
@@ -10854,7 +10835,7 @@
    "status": "different",
    "bead": "kuluu-next-g7j8.8",
    "evidence": "docs/typed-input-gamepad-paired-observations.json; docs/reference-input-pad-consumption.json",
-   "identity": "november",
+   "identity": "november-virtual-gamepad",
    "reason_class": "needs-fix",
    "reason": "All 17 buttons and eight stick directions were delivered in both clients. Recorded differences include trigger palettes, active-window focus, logout, and autorun from rest. Reference swapping was observed; Kuluu swapping remains unverified. The seed does not establish retail defaults."
   },
@@ -10909,9 +10890,9 @@
    "scenario": "'Downloading data' indicator dot animation",
    "status": "different",
    "bead": "kuluu-next-faa5.1",
-   "evidence": "user report 2026-11-14; faa5 reference frames; cycle not yet measured",
+   "evidence": "docs/downloading-data-animation-observations-20261120.json",
    "reason_class": "needs-fix",
-   "reason": "Reference draws the 'Downloading data' label italic between animated dots; Kuluu draws plain static text.",
+   "reason": "The reference kept three literal periods and dimmed four mirrored ornament pairs from outside toward the label, then brightened all four. The cycle repeated about every 0.69 seconds. Kuluu cycled zero to three trailing periods and had no paired ornaments.",
    "identity": "november"
   },
   {
@@ -11004,7 +10985,7 @@
    "bead": "kuluu-next-f6s0.38.2",
    "evidence": "ref-sh82/nat-sh81 pairs/potb-*, pie-*",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The reference Potion sequence includes a hand-to-mouth motion, raised arm and purple swirl. The cited Kuluu food trial lacked the motion and burst; a matched Potion sequence still needs confirmation.",
    "identity": "november"
   },
   {
@@ -11014,7 +10995,7 @@
    "bead": "kuluu-next-f6s0.38.2",
    "evidence": "ref-sh82/nat-sh81 pairs/potb-*, pie-*",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The reference Apple Pie use shows a hand-to-mouth motion followed by a white-blue burst. Kuluu printed the use line but showed neither motion nor burst in the five-second capture.",
    "identity": "november"
   },
   {
@@ -11133,7 +11114,7 @@
    "evidence": "artifacts/parity-survey-20261111/pairs/wy2.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
+   "reason": "The reference showed the summoned wyvern's name and HP bar in a pet box. Kuluu showed no pet box."
   },
   {
    "family": "pets",
@@ -11152,7 +11133,7 @@
    "evidence": "artifacts/parity-survey-20261111/pairs/pup1.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work."
+   "reason": "The reference showed the activated automaton's Mk.IV gauge. Kuluu showed no automaton gauge."
   },
   {
    "family": "pets",
@@ -11190,12 +11171,12 @@
   },
   {
    "family": "transport",
-   "scenario": "Airship cabin: server event stays open until the ride ends",
+   "scenario": "Airship cabin: arrival event ends automatically and transfers the passenger to Port Jeuno",
    "status": "different",
-   "bead": "kuluu-next-t6c4.1",
-   "evidence": "pairs/fy-c.png, ref-sh86/fy-d.png",
+   "bead": "kuluu-next-yxn4.27",
+   "evidence": "docs/november-field-survey-20261120.json; artifacts/survey-f643/airship/{packets,states,chat}.json; artifacts/implement-c7a2/airship/run1/{timeline,events}.jsonl and 20-cabin-45s.png; docs/airship-reference-ride-observations.json",
    "reason_class": "needs-fix",
-   "reason": "On the airship the reference keeps the server event open for the ride; Kuluu ends it after about 10 s and the server moves the character to Port Jeuno.",
+   "reason": "The reference sent one event End on its own 6.50 seconds after event 100 and arrived in Port Jeuno. Kuluu kept a fallback prompt open for over 200 seconds. It transferred the passenger only after player input.",
    "identity": "november"
   },
   {
@@ -11219,12 +11200,11 @@
   {
    "family": "chat",
    "scenario": "No client operator lines in the baseline chat log during events",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-t6c4.1",
-   "evidence": "artifacts/parity-survey-20261111/pairs/fy-b.png",
+   "evidence": "docs/november-field-survey-20261120.json; artifacts/survey-f643/airship/{packets,states,chat}.json; artifacts/implement-c7a2/airship/run1/{timeline,events}.jsonl and 20-cabin-45s.png; docs/airship-reference-ride-observations.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prints the operator line 'auto-released pinned event after 10s grace ...' in the chat log; the reference prints no client line."
+   "reason": "Neither client displayed an auto-release or walk-away diagnostic in the cabin. The Kuluu event waited over 200 seconds before manual completion. Its fallback choice belongs to the transport row."
   },
   {
    "family": "pets",
@@ -11250,7 +11230,7 @@
    "bead": "kuluu-next-f6s0.22.3",
    "evidence": "ref-sh87/nat-sh87 pairs/bst-a.png, bst-c.png, bst-d.png",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The reference showed a pet status box for the charmed creature. Kuluu omitted the box.",
    "identity": "november"
   },
   {
@@ -11301,7 +11281,7 @@
    "bead": "kuluu-next-f6s0.22.3",
    "evidence": "ref-sh87/nat-sh87 pairs/bst-a.png, bst-c.png, bst-d.png",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "The reference accepted /pet \"Leave\" <me> for the charmed pet. Kuluu's /pet route did not release it.",
    "identity": "november"
   },
   {
@@ -11415,7 +11395,7 @@
    "bead": "kuluu-next-f6s0.23.1",
    "evidence": "ref-sh90/nat-sh90 pairs/mj-a.png, mj-bc.png",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "After the job mastery fixture was applied, the reference opened the job list with Capacity Points and Job Points. Kuluu's Job Points entry remained inaccessible.",
    "identity": "november"
   },
   {
@@ -11425,7 +11405,7 @@
    "bead": "kuluu-next-f6s0.23.1",
    "evidence": "ref-sh90/nat-sh90 pairs/mj-a.png, mj-bc.png",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "reason": "Selecting an eligible job opened the reference category rows with n/20 values and descriptions. Kuluu could not reach a job category.",
    "identity": "november"
   },
   {
@@ -11447,12 +11427,12 @@
   },
   {
    "family": "nameplate",
-   "scenario": "Job master stars above the player name",
+   "scenario": "Job master stars above the local player name",
    "status": "different",
    "bead": "kuluu-next-upe3",
-   "evidence": "ref-sh91/nat-sh91 pairs/star-zoom.png",
+   "evidence": "artifacts/survey-f643/dig/arrival-ref.png, dig/effective-settings.json and artifacts/survey-f643/master/self.png, state.json; same Surveythrr, game 30261102_0; separate remote comparison in docs/nameplate-bazaar-star-observations.json",
    "reason_class": "needs-fix",
-   "reason": "Reference draws three gold stars centred above a mastered player's name; Kuluu draws one small star at the left behind the '?' mark and no stars above the name.",
+   "reason": "Same mastered character in West Ronfaure: the reference shows a centered gold three-star crown and the leading question mark. Kuluu preserves the question mark but omits the self crown.",
    "identity": "november"
   },
   {
@@ -11512,9 +11492,9 @@
    "scenario": "Friend List > To List empty state ('No friends registered.')",
    "status": "missing",
    "bead": "kuluu-next-gw6l",
-   "evidence": "ref-sh95 pairs/fl-ref3.png",
+   "evidence": "ref-sh95 pairs/fl-ref3.png; artifacts/parity-survey-61fc/g1/{ref2/cq2r,nat2/cq2n}.png",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; reference view observed 2026-11-14.",
+   "reason": "The reference Handle window showed the FFXI ID header and “No friends registered.” Kuluu’s Communication menu omitted the Friend List entry.",
    "identity": "november"
   },
   {
@@ -11522,9 +11502,9 @@
    "scenario": "Friend List > Messages list header",
    "status": "missing",
    "bead": "kuluu-next-gw6l",
-   "evidence": "ref-sh95 pairs/fl-ref3.png",
+   "evidence": "ref-sh95 pairs/fl-ref3.png; artifacts/parity-survey-61fc/g1/{ref2/cq2r,nat2/cq2n}.png",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; reference view observed 2026-11-14.",
+   "reason": "The reference Messages window showed From, To, Type and Date above the empty list. Kuluu’s Communication menu omitted the Friend List entry.",
    "identity": "november"
   },
   {
@@ -11532,9 +11512,9 @@
    "scenario": "Friend List > Online Stat. chooser (Online, Away, Invisible)",
    "status": "missing",
    "bead": "kuluu-next-gw6l",
-   "evidence": "ref-sh95 pairs/fl-g.png",
+   "evidence": "ref-sh95 pairs/fl-g.png; artifacts/parity-survey-61fc/g1/{ref2/cq2r,nat2/cq2n}.png",
    "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; reference view observed 2026-11-14.",
+   "reason": "The reference showed Online, Away and Invisible with a star under the current choice. Kuluu’s Communication menu omitted the Friend List entry.",
    "identity": "november"
   },
   {
@@ -12174,9 +12154,9 @@
    "scenario": "Config > Misc.: Character Information Show/Hide (help: make character data public for party and Friend List searches)",
    "status": "different",
    "bead": "kuluu-next-vxne.9",
-   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/ci0.png, ci1.png)",
+   "evidence": "docs/config-field-consumer-trials-20261120.json",
    "reason_class": "needs-fix",
-   "reason": "The field is on the page and matches. Kuluu stores the value only; the search-visibility flag is not sent. (Page fields paired 2026-11-16 against artifacts/vxne2-spec.)",
+   "reason": "Both menus show the field. On leaving Misc., the reference applies the visibility setting. Another player’s search keeps the name and result count but hides job, race and rank. Kuluu stores the value locally.",
    "identity": "november"
   },
   {
@@ -12184,29 +12164,28 @@
    "scenario": "Config > Misc. 3: Area Display ON/OFF, Target Expressions, Weapon Effect, Style Lock, Party Icon Display fields",
    "status": "different",
    "bead": "kuluu-next-vxne.9",
-   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/pg_misc3.png)",
+   "evidence": "docs/config-field-consumer-trials-20261120.json; docs/november-field-survey-20261120.json (song area); artifacts/parity-survey-61fc/g3/ref1/pg_misc3.png",
    "reason_class": "needs-fix",
-   "reason": "The fields are on the page and match. Area Display, Target Expressions and Party Icon Display drive their option switches; Weapon Effect and Style Lock are stored only. (Page fields paired 2026-11-16 against artifacts/vxne2-spec.)",
+   "reason": "Both pages expose these switches. Reference Style Lock applies on Enter and retains the unequipped tunic’s appearance in Static mode. Kuluu stores Style Lock and Weapon Effect locally. The song ground indicator has a separate row.",
    "identity": "november"
   },
   {
    "family": "config",
    "scenario": "Config > Misc. 3: Timer Display ON/OFF field",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-7m8.9.15.1.2",
-   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/pg_misc3.png; earlier artifacts/feature-census-o15)",
+   "evidence": "artifacts/parity-survey-61fc/g3/ref1/pg_misc3.png and ref1/effective-settings.json; artifacts/survey-f643-menu/retry-misc3.png, retry-timer-focus.png, retry-timer-off.png, retry-timer-on.png; Kuluu 52e19405 on Minimum, baseline menus",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Field absent in Kuluu; the effect already exists through /statustimer and StatusTimerDisplay (the Bead binds the page to it)."
+   "reason": "Within tolerance: both pages place Timer Display below Party Icon Display and offer ON then OFF. Kuluu switched OFF and back to ON with separate focus and applied-value marks. This row covers the field on the page."
   },
   {
    "family": "config",
    "scenario": "Config > Misc. 2: Clipping Plane slider; Config > Misc.: Character Models Displayed slider",
    "status": "different",
    "bead": "kuluu-next-vxne.6",
-   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/pg_misc2.png, cm4.png, cm7.png)",
+   "evidence": "docs/config-field-consumer-trials-20261120.json",
    "reason_class": "needs-fix",
-   "reason": "The sliders are on their pages and match. Kuluu stores the values only; the renderer does not read them. (Page fields paired 2026-11-16 against artifacts/vxne2-spec.)",
+   "reason": "Both pages offer the controls. The original’s 26 clipping positions scale actor and world distances from 0.50 to 1.00. Its model threshold ranges from 25 to 50. Kuluu stores both settings without renderer consumers. Named crowd membership remains open.",
    "identity": "november"
   },
   {
@@ -12885,7 +12864,7 @@
    "family": "party",
    "scenario": "Party Leader submenu rows",
    "status": "different",
-   "bead": "kuluu-next-zdd.6",
+   "bead": "kuluu-next-f6s0.26.3",
    "evidence": "artifacts/parity-survey-61fc/g2/pairs/pl2-crop.png, artifacts/parity-survey-61fc/g2/pairs/pl7-crop.png",
    "identity": "november",
    "reason_class": "needs-fix",
@@ -13031,13 +13010,13 @@
   },
   {
    "family": "items",
-   "scenario": "Move an item between Inventory and Mog Satchel/Sack/Case outside the Mog House",
+   "scenario": "Outdoor Items action menu: container transfer shortcuts",
    "status": "different",
-   "bead": "kuluu-next-zdd.27.7",
+   "bead": "kuluu-next-ziwc",
    "evidence": "artifacts/parity-survey-61fc/g5/notes.md",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Outside the Mog House the reference Item menu has only Use and Drop; Kuluu offers Put in Mog Satchel, Put in Mog Case and Put in Mog Wardrobe 2-8 and an Inv|Satchel tab strip"
+   "reason": "Selecting an item outdoors opened Use and Drop in the reference. Kuluu added Put in Mog Satchel, Case and Wardrobe actions. The separate tab-strip comparison belongs to zdd.59."
   },
   {
    "family": "items",
@@ -13220,10 +13199,10 @@
    "scenario": "Synthesis: HQ result line and HQ flash",
    "status": "missing",
    "bead": "kuluu-next-zdd.23.5",
-   "evidence": "artifacts/parity-survey-61fc/g5/notes.md (partial reference observation)",
+   "evidence": "docs/november-field-survey-20261120.json; artifacts/parity-survey-61fc/g5/notes.md",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference with woodworking skill set to 600 (!exec setSkillLevel): Wind Crystal + one Arrowwood Log gives 'You synthesized 2 pieces of arrowwood lumber.' (mode 121; recipe HQ1 yields 2 against NQ 1). No skill-up line when skill exceeds the recipe. HQ flash visual not captured. Kuluu Synthesis row dim"
+   "reason": "Two pieces of lumber identified HQ1. Both reference views showed a broader green completion burst than the one-lumber result for the same recipe. Kuluu’s disabled Synthesis row prevented the craft."
   },
   {
    "family": "craft",
@@ -13240,10 +13219,10 @@
    "scenario": "Synthesis animation: crystal colour by element and observer view",
    "status": "missing",
    "bead": "kuluu-next-zdd.23.5",
-   "evidence": "artifacts/parity-survey-61fc/g5/notes.md (partial reference observation)",
+   "evidence": "docs/november-field-survey-20261120.json; artifacts/parity-survey-61fc/g5/notes.md",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Crystal colour and observer view not observable in Kuluu: Synthesis row dim and no synthesis animation. Reference crystal Wind/Fire flows reachable (Commands > Synthesis > Crystal Synthesis; Heat/Carve windows)"
+   "reason": "The crafter and nearby observer saw green circling bands for Wind and orange flame and sparks for Fire. Both effects cleared when the crafter stood. Kuluu could not start the recipe through Commands."
   },
   {
    "family": "bazaar",
@@ -13269,10 +13248,10 @@
    "scenario": "Quest progress: accept, update and complete an ordinary quest and re-open the journal",
    "status": "missing",
    "bead": "kuluu-next-zdd.26",
-   "evidence": "artifacts/parity-survey-61fc/g5/notes.md (partial reference observation)",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md (E17), g5/notes.md (journal); artifacts/survey-f643/craft/observer-journal-completed{,-detail}.png and observer-effective-settings.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference Quests (page 2 > Quests): Current / Completed rows plus Records of Eminence block (Current 0/30, Objective List, Vana'Bout, Sparks 3000, Unity Accolades, Deeds, Number Completed) ; Current opens 'San d'Oria: Current Quests' (A Sentry's Peril, Father and Son after !addquest 0 0); Enter shows 'Client: Glenne (Pikeman's Way, Southern San d'Oria) Summary: Take ointment to the sentry Aaveleon...'. Quest accept/update/complete log lines not produced by GM add (system lines only). Kuluu Quests row is dim"
+   "reason": "Both clients accepted Starting a Flame from Legata and received the scripted completion reward on turn-in. The same reference character later reopened Completed and found Starting a Flame with Legata’s summary. Kuluu’s Quests entry was dimmed in the paired journal trial."
   },
   {
    "family": "quests-roe",
@@ -13345,22 +13324,21 @@
   {
    "family": "jobs",
    "scenario": "Bard: Songs list, song effects and song status icons on party",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.29.28",
-   "evidence": "artifacts/parity-survey-61fc/g5/notes.md (partial reference observation)",
+   "evidence": "docs/november-field-survey-20261120.json (West Ronfaure BRD99 pair)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference Magic Spells box (White Magic, Black Magic, Songs, Ninjutsu, Summoning, Blue Magic, Geomancy, Trust) opens a spell list with help text (BRD99: Songs list present, e.g. help 'Deals sonic damage to enemies.'). Kuluu Magic row is dim and Enter does nothing, so no Songs list, song cast or party song icons"
+   "reason": "Both BRD99 characters opened Songs, browsed help, selected self and cast Army’s Paeon. Both clients drew the note effect and status icon. Both party members received the effect. This trial covers one song and its party outcome."
   },
   {
    "family": "jobs",
    "scenario": "Summoner: blood pact list and avatar dismissal (Release)",
-   "status": "missing",
-   "bead": "kuluu-next-zdd.29.28",
-   "evidence": "artifacts/parity-survey-61fc/g5/notes.md (partial reference observation)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.22.3",
+   "evidence": "artifacts/parity-survey-20261111/ref-sh63 and nat-sh63; kuluu-next-f6s0.22.3; docs/pet-target-owner-acceptance.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference Abilities row enabled and Magic > Summoning category present; Kuluu Abilities and Magic rows are dim (no blood pact list, no Release). Summon cast not driven because no list exists in Kuluu"
+   "reason": "The November reference Pet Command menu grouped Blood Pact: Rage and Ward alongside Assault, Retreat and Release. Kuluu showed nine ungrouped pacts. A later Kuluu trial observed ordinary Release and actor clearance."
   },
   {
    "family": "items",
@@ -13547,18 +13525,18 @@
    "scenario": "Wide Scan: tracking presentation (map closes, compass arrow, name beside clock)",
    "status": "different",
    "bead": "kuluu-next-rvly.4",
-   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e12 (pairs/ws4_65288.png, ws5-compass.png)",
-   "identity": "november-instrumented-audio",
+   "evidence": "docs/wide-scan-tracking-observations-20261120.json",
+   "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Kuluu keeps the map open, magenta blip, no name label"
+   "reason": "The reference closed the map and showed a cyan compass arrow and Forest Hare beside the clock. Kuluu kept the map open and later showed a nameless magenta marker."
   },
   {
    "family": "map",
-   "scenario": "Wide Scan: tracked actor lost by distance and reacquired",
+   "scenario": "Wide Scan: tracking a living actor out of local view and back, and clearing a true despawn",
    "status": "different",
    "bead": "kuluu-next-rvly.4",
-   "evidence": "artifacts/parity-survey-e366m/b15 r3/w4.png,w7.png,x2.png,d0c.png,d1c.png; n3/k5.png,k8c.png,l2c.png",
-   "reason": "Reference keeps tracking through an 87 yalm walk, clears label and compass arrow within 3 s when the tracked nearby mob is despawned, and asks 'Stop tracking current target and proceed with wide area scan?' on reopening Wide Scan. Kuluu keeps the map open on Track, shows a nameless magenta blip, and does not clear it after the tracked mob despawns (server never pushes 0x0F5 so reference clears locally). Distance beyond 87 yalms and reacquire not observed.",
+   "evidence": "docs/wide-scan-tracking-observations-20261120.json",
+   "reason": "Both clients retained tracking past 151 yalms and upon returning to about 31 yalms. The reference kept its named cyan arrow and asked before rescanning. Kuluu kept its nameless magenta marker and immediately listed creatures. In the separate nearby despawn test only the reference cleared tracking.",
    "reason_class": "needs-fix"
   },
   {
@@ -13932,6 +13910,35 @@
    "evidence": "artifacts/parity-survey-e366t/b21/ref1/after-ref.png, nat1/events.jsonl",
    "reason": "After 'Event skipped.' the reference prints 'You could not enter the next area.' (log mode 123) for the event 1 cancel. No server script sends it (Bastok Mines Zone.lua onEventFinish is empty), so it is a client-side result of the cancelled zone-line event. Kuluu prints only 'Event skipped.'. Not seen on the dialogue event 121. Low priority, since only a forced cancel of a zone-line event reaches it.",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo Hot and Cold: Keturah’s introductory choice in Bastok Mines",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.4",
+   "evidence": "artifacts/survey-f643/keturah/natural-prompt-{ref,kuluu}.png, natural-prompt-state.json and effective-settings.json; November 4cb22de1, Kuluu 10e78103",
+   "identity": "november",
+   "reason": "Both display “Square your love?” above the log with “Let’s play.” selected and “Not today.” second. The comparison covers this choice window."
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo Hot and Cold: three-map prerequisite dialogue after selecting Let’s play",
+   "status": "different",
+   "bead": "kuluu-next-0x8c.1",
+   "evidence": "artifacts/survey-f643/keturah/next-{ref,kuluu}.png, next-log.json, natural-prompt-{ref,kuluu}.png and effective-settings.json; see kuluu-next-f6s0.27.4",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Both clients require the three starting-area maps. The reference marks all three map names in blue with log-form capitalization. Kuluu marks the first name in green, leaves the others white, and uses title case."
+  },
+  {
+   "family": "jobs",
+   "scenario": "Bard: Army’s Paeon area indicator during self-target selection",
+   "status": "missing",
+   "bead": "kuluu-next-zdd.29.67",
+   "evidence": "docs/november-field-survey-20261120.json; artifacts/survey-f643/song/{same-song-on,paired-off}-{ref,kuluu}.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "With Area Display on, the reference draws a blue ground circle while selecting self. With it off, the circle disappears. Kuluu shows the target prompt and cursor but omits the circle with either setting."
   }
  ]
 }

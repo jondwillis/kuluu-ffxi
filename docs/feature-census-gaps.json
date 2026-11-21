@@ -1549,7 +1549,7 @@
    "basis": "docs/feature-census-layout-data.json race1-8, racecard (family travel-regions-and-activities)",
    "existing_row": null,
    "reachability": "unknown (LSB support unverified)",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-f6s0.27",
    "priority": 3,
    "confidence": "verify existence",
    "state": "open"
@@ -1560,7 +1560,7 @@
    "basis": "docs/feature-census-layout-data.json chocobat, choconor, chocobor, chocopc",
    "existing_row": null,
    "reachability": "unknown (LSB support unverified)",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-f6s0.27",
    "priority": 3,
    "confidence": "verify existence",
    "state": "open"
@@ -1571,7 +1571,7 @@
    "basis": "docs/feature-census-system-messages.json message.garden-house (Mog Garden entry eligibility)",
    "existing_row": "mog-house: Mog House exit menu: prompt 'Which area do you want to exit to?', four rows (no top-level Mog Garden), help bar 'Area / Select area to exit to.', curs",
    "reachability": "unknown (LSB support unverified)",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-f6s0.24",
    "priority": 3,
    "confidence": "exists",
    "state": "open"
@@ -1780,7 +1780,7 @@
    "basis": "docs/feature-census-battle-messages.json battle-message.casting",
    "existing_row": null,
    "reachability": "LSB trial/private with GM setup",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-f6s0.19",
    "priority": 3,
    "confidence": "exists",
    "state": "open"
@@ -1791,7 +1791,7 @@
    "basis": "docs/feature-census-battle-messages.json battle-message.capture-image",
    "existing_row": null,
    "reachability": "unknown (LSB support unverified)",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-f6s0.38",
    "priority": 3,
    "confidence": "verify existence",
    "state": "open"
@@ -1802,7 +1802,7 @@
    "basis": "knowledge of the retail client",
    "existing_row": "status: Move while asleep: position held",
    "reachability": "LSB trial/private",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-f6s0.35",
    "priority": 3,
    "confidence": "exists",
    "state": "open"
@@ -1813,7 +1813,7 @@
    "basis": "docs/feature-census-system-messages.json message.combat (dual-wield eligibility)",
    "existing_row": null,
    "reachability": "LSB trial/private with GM setup",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-f6s0.38",
    "priority": 3,
    "confidence": "exists",
    "state": "open"
@@ -1824,7 +1824,7 @@
    "basis": "docs/feature-census-battle-messages.json battle-message.experience",
    "existing_row": "combat: Defeat: EXP loss line below level cap",
    "reachability": "LSB trial/private with GM setup",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-f6s0.19",
    "priority": 3,
    "confidence": "exists",
    "state": "open"
@@ -1835,7 +1835,7 @@
    "basis": "docs/feature-census-battle-messages.json battle-message.learning",
    "existing_row": "items: Learn a spell from a scroll and its refusals",
    "reachability": "LSB trial/private",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-f6s0.38",
    "priority": 3,
    "confidence": "exists",
    "state": "open"
@@ -1846,7 +1846,7 @@
    "basis": "docs/feature-census-battle-messages.json battle-message.treasure (stealing), job-actions",
    "existing_row": null,
    "reachability": "LSB trial/private with GM setup",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-f6s0.25",
    "priority": 3,
    "confidence": "exists",
    "state": "open"
@@ -1945,7 +1945,7 @@
    "basis": "knowledge of the retail client",
    "existing_row": null,
    "reachability": "LSB trial/private",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-f6s0.44",
    "priority": 3,
    "confidence": "exists",
    "state": "open"
@@ -2099,7 +2099,7 @@
    "basis": "docs/feature-census-october-log-choices.json",
    "existing_row": "config: Config page Log opens with reference fields",
    "reachability": "client-local (no server dependency)",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-f6s0.44",
    "priority": 3,
    "confidence": "exists",
    "state": "open"
@@ -2143,7 +2143,7 @@
    "basis": "docs/feature-census-october-config-effects.json",
    "existing_row": "config: Config page Misc. 4 opens with reference fields",
    "reachability": "LSB trial/private",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-vxne",
    "priority": 3,
    "confidence": "exists",
    "state": "open"
@@ -2264,7 +2264,7 @@
    "basis": "knowledge of the retail client",
    "existing_row": "menus: Region Info > Colonization map with Coalition Rank and Bayld boxes",
    "reachability": "unknown (LSB support unverified)",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-f6s0.27",
    "priority": 3,
    "confidence": "exists",
    "state": "open"
@@ -2286,7 +2286,7 @@
    "basis": "docs/feature-census-system-messages.json message.account-boundary",
    "existing_row": null,
    "reachability": "unknown (LSB support unverified)",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-f6s0.32.3",
    "priority": 3,
    "confidence": "exists",
    "state": "open"
@@ -2297,7 +2297,7 @@
    "basis": "docs/feature-census-menu-data.json menu-data.hall-capacity",
    "existing_row": null,
    "reachability": "unknown (LSB support unverified)",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-f6s0.27",
    "priority": 3,
    "confidence": "verify existence",
    "state": "open"
@@ -2308,7 +2308,7 @@
    "basis": "docs/feature-census-menu-data.json menu-data.maze",
    "existing_row": null,
    "reachability": "unknown (LSB support unverified)",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-f6s0.27",
    "priority": 3,
    "confidence": "exists",
    "state": "open"
@@ -2352,7 +2352,7 @@
    "basis": "knowledge of the retail client",
    "existing_row": null,
    "reachability": "unknown (LSB support unverified)",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-f6s0.27",
    "priority": 3,
    "confidence": "verify existence",
    "state": "open"
@@ -2396,7 +2396,7 @@
    "basis": "docs/feature-census-battle-messages.json battle-message.crafting",
    "existing_row": null,
    "reachability": "LSB trial/private with GM setup",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-f6s0.29",
    "priority": 3,
    "confidence": "exists",
    "state": "open"
@@ -2407,7 +2407,7 @@
    "basis": "knowledge of the retail client",
    "existing_row": null,
    "reachability": "LSB trial/private with GM setup",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-f6s0.29",
    "priority": 3,
    "confidence": "exists",
    "state": "open"
@@ -2440,7 +2440,7 @@
    "basis": "docs/feature-census-battle-messages.json battle-message.crafting",
    "existing_row": null,
    "reachability": "LSB trial/private",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-f6s0.29",
    "priority": 3,
    "confidence": "exists",
    "state": "open"
@@ -2451,7 +2451,7 @@
    "basis": "docs/feature-census-battle-messages.json battle-message.crafting (guild-point bonuses)",
    "existing_row": null,
    "reachability": "LSB trial/private",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-f6s0.29",
    "priority": 3,
    "confidence": "exists",
    "state": "open"
@@ -2484,7 +2484,7 @@
    "basis": "docs/feature-census-system-messages.json message.appearance (headgear toggling)",
    "existing_row": "slash-commands: /displayhead with no argument, outdoors",
    "reachability": "LSB trial/private",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-fk50.15",
    "priority": 3,
    "confidence": "exists",
    "state": "open"
@@ -2495,7 +2495,7 @@
    "basis": "knowledge of the retail client",
    "existing_row": null,
    "reachability": "LSB trial/private with GM setup",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-f6s0.38",
    "priority": 3,
    "confidence": "exists",
    "state": "open"
@@ -2506,7 +2506,7 @@
    "basis": "docs/feature-census-layout-data.json gmtell",
    "existing_row": null,
    "reachability": "LSB trial/private with GM setup",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-f6s0.32.3",
    "priority": 3,
    "confidence": "exists",
    "state": "open"
@@ -2528,7 +2528,7 @@
    "basis": "docs/feature-census-october-config-chat.json (System Lv. 3 Countdowns)",
    "existing_row": null,
    "reachability": "LSB trial/private",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-f6s0.39",
    "priority": 3,
    "confidence": "exists",
    "state": "open"
@@ -2594,7 +2594,7 @@
    "basis": "knowledge of the retail client",
    "existing_row": null,
    "reachability": "client-local (no server dependency)",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-f6s0.44",
    "priority": 3,
    "confidence": "verify existence",
    "state": "open"
@@ -2660,7 +2660,7 @@
    "basis": "docs/feature-census-items.json open (partial-stack merge, overflow)",
    "existing_row": null,
    "reachability": "LSB trial/private",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-f6s0.38",
    "priority": 3,
    "confidence": "exists",
    "state": "open"
@@ -2671,7 +2671,7 @@
    "basis": "knowledge of the retail client",
    "existing_row": "menus-level-2: Equipment: detail card and scrolling help on hover",
    "reachability": "LSB trial/private",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-f6s0.38",
    "priority": 3,
    "confidence": "exists",
    "state": "open"
@@ -2704,7 +2704,7 @@
    "basis": "docs/feature-census-battle-messages.json battle-message.corsair",
    "existing_row": "jobs: Phantom Roll: roll total, effect and Double-Up log lines",
    "reachability": "LSB trial/private with GM setup",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-f6s0.25",
    "priority": 3,
    "confidence": "exists",
    "state": "open"
@@ -2715,7 +2715,7 @@
    "basis": "docs/feature-census-battle-messages.json battle-message.dancer",
    "existing_row": "jobs: Dancer steps on an engaged target",
    "reachability": "LSB trial/private with GM setup",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-f6s0.25",
    "priority": 3,
    "confidence": "exists",
    "state": "open"
@@ -2726,7 +2726,7 @@
    "basis": "docs/feature-census-battle-messages.json battle-message.job-actions",
    "existing_row": "pets: Call Wyvern: wyvern model appears",
    "reachability": "LSB trial/private with GM setup",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-f6s0.25",
    "priority": 3,
    "confidence": "exists",
    "state": "open"
@@ -2737,7 +2737,7 @@
    "basis": "docs/feature-census-menu-data.json menu-data.job-commands",
    "existing_row": "jobs: Geomancy: luopan model and effect",
    "reachability": "LSB trial/private with GM setup",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-f6s0.25",
    "priority": 3,
    "confidence": "exists",
    "state": "open"
@@ -2759,7 +2759,7 @@
    "basis": "docs/feature-census-menu-data.json menu-data.automaton",
    "existing_row": "jobs: Puppetmaster: Equipment > Automaton attachment screen",
    "reachability": "LSB trial/private with GM setup",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-f6s0.25",
    "priority": 3,
    "confidence": "exists",
    "state": "open"
@@ -2792,7 +2792,7 @@
    "basis": "docs/feature-census-system-messages.json message.character (expansion entitlement, update)",
    "existing_row": null,
    "reachability": "retail service only (PlayOnline)",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-f6s0.32.3",
    "priority": 3,
    "confidence": "exists",
    "state": "open"
@@ -2836,7 +2836,7 @@
    "basis": "docs/feature-census-system-messages.json message.macro-reset",
    "existing_row": null,
    "reachability": "client-local (no server dependency)",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-zdd.20",
    "priority": 3,
    "confidence": "exists",
    "state": "open"
@@ -2891,7 +2891,7 @@
    "basis": "knowledge of the retail client",
    "existing_row": null,
    "reachability": "LSB trial/private",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-f6s0.24",
    "priority": 3,
    "confidence": "exists",
    "state": "open"
@@ -2902,7 +2902,7 @@
    "basis": "docs/feature-census-system-messages.json message.garden-house (visitor-related restrictions)",
    "existing_row": "mog-house: Visitor: Mog House row refused in another person's Mog House",
    "reachability": "LSB trial/private, two or more characters",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-f6s0.24",
    "priority": 3,
    "confidence": "exists",
    "state": "open"
@@ -2913,7 +2913,7 @@
    "basis": "docs/feature-census-system-messages.json message.traversal",
    "existing_row": null,
    "reachability": "LSB trial/private",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-f6s0.30",
    "priority": 3,
    "confidence": "exists",
    "state": "open"
@@ -2924,7 +2924,7 @@
    "basis": "knowledge of the retail client",
    "existing_row": "world-render: Zone-in at a below-ground position lands on the floor",
    "reachability": "LSB trial/private",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-0cy.1",
    "priority": 3,
    "confidence": "exists",
    "state": "open"
@@ -2946,7 +2946,7 @@
    "basis": "docs/feature-census-system-messages.json message.competitive",
    "existing_row": null,
    "reachability": "unknown (LSB support unverified)",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-f6s0.27.2",
    "priority": 3,
    "confidence": "exists",
    "state": "open"
@@ -2957,7 +2957,7 @@
    "basis": "knowledge of the retail client; docs/feature-census-layout-data.json gmtell",
    "existing_row": null,
    "reachability": "LSB trial/private with GM setup",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-f6s0.32.3",
    "priority": 3,
    "confidence": "exists",
    "state": "open"
@@ -2968,7 +2968,7 @@
    "basis": "docs/feature-census-menu-data.json menu-data.fellow",
    "existing_row": "content: Adventuring Fellow",
    "reachability": "unknown (LSB support unverified)",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-f6s0.27.2",
    "priority": 3,
    "confidence": "exists",
    "state": "open"
@@ -3012,7 +3012,7 @@
    "basis": "knowledge of the retail client",
    "existing_row": "slash-commands: /random with no argument, outdoors",
    "reachability": "LSB trial/private, two or more characters",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-f6s0.26",
    "priority": 3,
    "confidence": "exists",
    "state": "open"
@@ -3034,7 +3034,7 @@
    "basis": "docs/feature-census-system-messages.json message.party (master-level sync)",
    "existing_row": null,
    "reachability": "LSB trial/private with GM setup",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-f6s0.26",
    "priority": 3,
    "confidence": "exists",
    "state": "open"
@@ -3111,7 +3111,7 @@
    "basis": "knowledge of the retail client",
    "existing_row": "status: Fame and title change via GM commands: reply lines",
    "reachability": "LSB trial/private",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-f6s0.44",
    "priority": 3,
    "confidence": "exists",
    "state": "open"
@@ -3144,7 +3144,7 @@
    "basis": "docs/feature-census-system-messages.json message.character (duplicate-login)",
    "existing_row": null,
    "reachability": "LSB trial/private",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-f6s0.32.3",
    "priority": 3,
    "confidence": "exists",
    "state": "open"
@@ -3166,7 +3166,7 @@
    "basis": "docs/feature-census-session.json unresolved",
    "existing_row": "access: Connection lost: timeout notice and return to title",
    "reachability": "LSB trial/private",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-f6s0.32.2",
    "priority": 3,
    "confidence": "exists",
    "state": "open"
@@ -3177,7 +3177,7 @@
    "basis": "docs/feature-census-system-messages.json message.shutdown",
    "existing_row": null,
    "reachability": "LSB trial/private with GM setup",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-f6s0.32.3",
    "priority": 3,
    "confidence": "exists",
    "state": "open"
@@ -3276,7 +3276,7 @@
    "basis": "docs/feature-census-commands.json /focustarget; docs/feature-census-menu-data.json menu-data.party-applications (focus target)",
    "existing_row": "slash-commands: /focustarget with no argument, outdoors",
    "reachability": "LSB trial/private",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-f6s0.37",
    "priority": 3,
    "confidence": "verify existence",
    "state": "open"
@@ -3287,7 +3287,7 @@
    "basis": "docs/feature-census-commands.json /groundtargetst /gtst",
    "existing_row": "slash-commands: /groundtargetst with no argument, outdoors",
    "reachability": "LSB trial/private",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-f6s0.37",
    "priority": 3,
    "confidence": "verify existence",
    "state": "open"
@@ -3441,7 +3441,7 @@
    "basis": "docs/feature-census-world.json unverified (clock-controlled NPCs)",
    "existing_row": null,
    "reachability": "LSB trial/private with GM setup",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-fk50.15",
    "priority": 3,
    "confidence": "exists",
    "state": "open"
@@ -3452,7 +3452,7 @@
    "basis": "docs/feature-census-world.json unverified (full-day coverage)",
    "existing_row": "world-render: Dusk sky colour",
    "reachability": "LSB trial/private with GM setup",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-fk50.15",
    "priority": 3,
    "confidence": "exists",
    "state": "open"
@@ -3485,7 +3485,7 @@
    "basis": "knowledge of the retail client",
    "existing_row": "transport: Mount: chocobo model and riding pose",
    "reachability": "LSB trial/private with GM setup",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-f6s0.30",
    "priority": 3,
    "confidence": "exists",
    "state": "open"
@@ -3507,7 +3507,7 @@
    "basis": "docs/feature-census-october-config-effects.json Weapon Effect",
    "existing_row": null,
    "reachability": "LSB trial/private with GM setup",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-fk50.15",
    "priority": 3,
    "confidence": "exists",
    "state": "open"
@@ -3529,7 +3529,7 @@
    "basis": "knowledge of the retail client",
    "existing_row": "world-render: Harbour water colour, opacity and ripple scale",
    "reachability": "LSB trial/private",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-fk50.15",
    "priority": 3,
    "confidence": "exists",
    "state": "open"
@@ -3540,10 +3540,21 @@
    "basis": "knowledge of the retail client",
    "existing_row": null,
    "reachability": "LSB trial/private",
-   "owner_bead": null,
+   "owner_bead": "kuluu-next-f6s0.31",
    "priority": 3,
    "confidence": "verify existence",
    "state": "open"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo Hot and Cold: VCS attendant, map marker, dig feedback and hunt ending",
+   "basis": "Square Enix Chocobo Raising, https://www.playonline.com/pcd/update/ff11us/20060822VOL2B1/detail.html; November Bastok Mines event 546, artifacts/survey-f643/keturah",
+   "existing_row": "activities: Keturah’s introductory choice and three-map prerequisite dialogue",
+   "reachability": "Bastok Mines attendant and refusal observed in both clients. Field hunt requires an eligible fixture.",
+   "owner_bead": "kuluu-next-f6s0.27.4",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "entry scored; field hunt open"
   }
  ]
 }

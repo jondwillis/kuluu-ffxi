@@ -1,0 +1,378 @@
+{
+  "date_local": "2026-11-20",
+  "reference": {
+    "commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "tracked_changes": false,
+    "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "game": "30261102_0",
+    "FFXiMain_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "unpacked_original_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+    "render": "Private launcher baseline at 1280×720. All 36 managed FX values matched on both clients, including neutral draw factors. Original nameplates, launcher font defaults, no replacement textures, control addon, no added overlays.",
+    "primary": "Shadecheck (7)",
+    "observer": "Surveytwor (11) in an independent Mog House instance",
+    "receipts": [
+      "p-profile.json",
+      "p-effective-settings.json",
+      "o-profile.json",
+      "o-effective-settings.json",
+      "p-recovery-profile.json",
+      "p-recovery-effective-settings.json"
+    ]
+  },
+  "raw_evidence": "artifacts/survey-f643-menu/config",
+  "character_information": {
+    "beads": [
+      "kuluu-next-vxne.16",
+      "kuluu-next-vxne.9"
+    ],
+    "fixture": "Southern San d'Oria, WHM99 Hume, independent character searches the full world using /sea all Shadecheck.",
+    "focus": "The pointer and orange choice move on arrow. Enter moves the applied underline. With Misc. open, a second Enter leaves it applied.",
+    "commit": "No flag request on Enter in the open page. Leaving Misc. sends one outgoing 0x0DC, mask 4, with operation 1 for Hide or 2 for Show.",
+    "changed": "The server sent 0x053 (175 hidden, 176 shown), then 0x0B4 carrying the applied flag, then 0x067. The log announced that character information is now hidden or shown.",
+    "unchanged": "Reconfirming the applied Hide and exiting Misc. still sent 0x0DC operation 1. Its 0x0B4 acknowledgement retained mask 4. No new hide/show feedback appeared.",
+    "other_player": "Initial Show and Hide before page exit displayed WHM99, Hum, Rank 1 and Shadecheck. Committed Hide retained the name and one-result count, cleared those fields and displayed a question-mark icon. Committed Show restored the original fields.",
+    "reopen": "Reopening Misc. underlined Hide after the committed change. Final Show is corroborated by the applied underline, server acknowledgement and restored observer search.",
+    "evidence": [
+      "p-show-unchanged.png",
+      "p-hide-focus.png",
+      "p-hide-applied.png",
+      "p-hide-repeat-packets.json",
+      "p-hide-left-menu-packets.json",
+      "p-hide-reenter.png",
+      "p-after-show-exit-packets.json",
+      "p-show-real-activate.png",
+      "p-show-page-exit-packets.json",
+      "o-search-visible.png",
+      "o-search-hidden.png",
+      "o-search-hidden-world.png",
+      "o-search-show-world.png"
+    ]
+  },
+  "style_lock": {
+    "beads": [
+      "kuluu-next-vxne.16",
+      "kuluu-next-vxne.9"
+    ],
+    "commit": "Enter on Misc.3 sends outgoing 0x053 immediately. Body byte 1 is 4 for Static or 0 for Normal. The page remains open. Leaving the page sent no further style request.",
+    "changed": "Each changed mode received 0x009, 0x051 and 0x067. The log reported enabled or disabled. A separate /lockstyle query used mode 2 and reported the applied mode.",
+    "unchanged": "A second Enter shortly after each actual change produced no second request. Re-entering Normal later and confirming again sent mode 0 once. That unchanged request produced no status line.",
+    "equipment": "Body slot 5 held the Hume Tunic at inventory slot 3. Removing it sent 0x050 and cleared the equipped slot in both modes. Restoring it sent 0x050 and reinstated slot 3. Static retained the tunic appearance while unequipped. Normal rendered the bare shirt until the tunic was restored.",
+    "evidence": [
+      "p-style-static.png",
+      "p-style-static-packets.json",
+      "p-style-static-repeat-packets.json",
+      "p-style-static-exit-packets.json",
+      "p-style-query-static-log.json",
+      "p-normal-select.png",
+      "p-normal-select-packets.json",
+      "p-normal-query-log.json",
+      "p-style-unchanged-packets.json",
+      "p-style-unchanged-log.json",
+      "p-static-before.png",
+      "p-static-settled.png",
+      "p-normal-before.png",
+      "p-normal-bare-settled.png",
+      "p-normal-restored.png",
+      "p-equipment-start.json",
+      "p-equipment-static-bare.json",
+      "p-equipment-normal-bare.json",
+      "p-equipment-restored.json"
+    ]
+  },
+  "clipping_plane": {
+    "beads": [
+      "kuluu-next-vxne.15",
+      "kuluu-next-vxne.6"
+    ],
+    "field": "Misc.2, Clipping Plane. The original setting ranges from 0 to 25 inclusive. One tap changed it by one.",
+    "consumer": "The original field handler writes the same scale to world and actor distance settings. Its formula is (value + 25) × 0.02. A separate original distance consumer applies its zone and quality checks. No universal distance in yalms was measured.",
+    "observed": {
+      "clipping-min": {
+        "origWorld": 0.5,
+        "origActors": 0.5,
+        "model_setting": 50,
+        "clipping_setting": 0
+      },
+      "clip-one": {
+        "origWorld": 0.52,
+        "origActors": 0.52,
+        "model_setting": 50,
+        "clipping_setting": 1
+      },
+      "clip-mid": {
+        "origWorld": 0.74,
+        "origActors": 0.74,
+        "model_setting": 50,
+        "clipping_setting": 12
+      },
+      "clip-max": {
+        "origWorld": 1,
+        "origActors": 1,
+        "model_setting": 50,
+        "clipping_setting": 25
+      },
+      "field-clip-min": {
+        "origWorld": 0.5,
+        "origActors": 0.5,
+        "limit": 50,
+        "counter": 1,
+        "model_setting": 50,
+        "clipping_setting": 0
+      },
+      "field-clip-mid": {
+        "origWorld": 0.74,
+        "origActors": 0.74,
+        "limit": 50,
+        "counter": 1,
+        "model_setting": 50,
+        "clipping_setting": 12
+      },
+      "field-clip-max2": {
+        "origWorld": 1,
+        "origActors": 1,
+        "limit": 50,
+        "counter": 1,
+        "model_setting": 50,
+        "clipping_setting": 25
+      }
+    },
+    "scene": "West Ronfaure at x −400, vertical −17.03, z −214, heading 0. Camera and model setting stayed fixed during max/min/mid/max. The foreground forked trunk, path and avatar remained visible. Far trees between the trunks disappeared at minimum and returned at maximum.",
+    "evidence": [
+      "p-field-clip-max.png",
+      "p-field-clip-min.png",
+      "p-field-clip-mid.png",
+      "p-field-clip-max2.png",
+      "p-field-published.json",
+      "metric-field-clip-min.json",
+      "metric-field-clip-mid.json",
+      "metric-field-clip-max2.json"
+    ],
+    "checks": "The host profile exposed draw=1 and draw_entities=1. Changing Clipping Plane moved both original settings while the Character Models Displayed setting stayed 50."
+  },
+  "character_models_displayed": {
+    "beads": [
+      "kuluu-next-vxne.15",
+      "kuluu-next-vxne.6"
+    ],
+    "field": "Misc., Character Models Displayed. The original setting ranges from 25 to 50 inclusive. Its first rightward tap from minimum yielded 26. Clipping distance stayed at 1.0.",
+    "consumer": "The original per-pass setup clears a count and loads this setting. One model branch increments the count and compares it against the threshold. Models below the threshold can enter processing. The equal-or-greater path checks further exemptions. Other branches bypass that comparison. The setting is not an unconditional count of visible nameplates, nearby PCs or every world entity.",
+    "observed": {
+      "actors-min": {
+        "origWorld": 1,
+        "origActors": 1,
+        "model_setting": 25,
+        "clipping_setting": 25
+      },
+      "actors-one": {
+        "origWorld": 1,
+        "origActors": 1,
+        "model_setting": 26,
+        "clipping_setting": 25
+      },
+      "actors-max": {
+        "origWorld": 1,
+        "origActors": 1,
+        "model_setting": 50,
+        "clipping_setting": 25
+      }
+    },
+    "evidence": [
+      "p-actors-min.png",
+      "p-actors-one.png",
+      "p-actors-max.png",
+      "metric-actors-min.json",
+      "metric-actors-one.json",
+      "metric-actors-max.json",
+      "p-jeuno-min.png",
+      "p-jeuno-mid.png",
+      "p-jeuno-max.png",
+      "angle-lower_jeuno-published.json",
+      "p-crowded-min-world.png",
+      "p-crowded-mid-world.png",
+      "p-crowded-max-world.png",
+      "metric-crowded-{min,mid,max}-world.json"
+    ],
+    "below_threshold_control": {
+      "scene": "Upper Jeuno, beside Antonia. 53 published entities.",
+      "measurements": {
+        "min": {
+          "configured_value": 25,
+          "original_pass_limit": 25,
+          "original_counter_at_read": 15,
+          "world_and_actor_distance_factors": [
+            1,
+            1
+          ]
+        },
+        "mid": {
+          "configured_value": 37,
+          "original_pass_limit": 37,
+          "original_counter_at_read": 15,
+          "world_and_actor_distance_factors": [
+            1,
+            1
+          ]
+        },
+        "max": {
+          "configured_value": 50,
+          "original_pass_limit": 50,
+          "original_counter_at_read": 15,
+          "world_and_actor_distance_factors": [
+            1,
+            1
+          ]
+        }
+      }
+    },
+    "crossed_threshold_scene": {
+      "zone": "Lower Jeuno (245)",
+      "position": "x −76.524, vertical approximately 0, z −113.286; player heading 0. Fixed camera orientation across all three settings.",
+      "published_entities": 54,
+      "measurements": {
+        "min": {
+          "configured_value": 25,
+          "original_pass_limit": 25,
+          "original_counter_at_read": 29,
+          "world_and_actor_distance_factors": [
+            1,
+            1
+          ]
+        },
+        "mid": {
+          "configured_value": 37,
+          "original_pass_limit": 37,
+          "original_counter_at_read": 29,
+          "world_and_actor_distance_factors": [
+            1,
+            1
+          ]
+        },
+        "max": {
+          "configured_value": 50,
+          "original_pass_limit": 50,
+          "original_counter_at_read": 29,
+          "world_and_actor_distance_factors": [
+            1,
+            1
+          ]
+        }
+      },
+      "result": "The original pass counter reached 29 with limits 25, 37 and 50. Geuhbe, Chimh Dlesbah and Shadecheck remained visible in the same places. Ten Duplidoc entities occupied the same location. Many other published entities were behind the shop frontage.",
+      "limit": "No distinct visible actor was identified as excluded by the slider. The original count crossing a limit does not prove which body was omitted. The stock observer exposes no per-submission original model identity.",
+      "precise_followup": "Stage at least 26 separately identifiable eligible actors in unobstructed view, or correlate an original per-model submission trace with visible frames. Record differentiated actors on both sides of the threshold and the existing exception branches."
+    },
+    "surveyed_scenes": {
+      "lower_jeuno": {
+        "published": 65,
+        "original_counters_by_camera_heading": [
+          8,
+          7,
+          8,
+          11
+        ]
+      },
+      "mhaura": {
+        "published": 58,
+        "original_counters_by_camera_heading": [
+          14,
+          11,
+          5,
+          5
+        ]
+      },
+      "norg": {
+        "published": 50,
+        "original_counters_by_camera_heading": [
+          1,
+          1,
+          12,
+          19
+        ]
+      },
+      "selbina": {
+        "published": 52,
+        "original_counters_by_camera_heading": [
+          19,
+          15,
+          5,
+          5
+        ]
+      },
+      "eastern_adoulin": {
+        "published": 43,
+        "original_counters_by_camera_heading": [
+          3,
+          8,
+          22,
+          20
+        ]
+      }
+    }
+  },
+  "binary_method": "The clean November original was verified by SHA-256. Direct inspection identified the distance writer, dual distance consumer, model-budget setup and threshold comparison. Runtime reads checked the module base and original instruction signatures first. Raw addresses and bytes stay in local reference adapters.",
+  "screen_edge_panning": {
+    "bead": "kuluu-next-lg9.10",
+    "prior_evidence": "docs/screen-edge-panning-prerequisites-observations.json",
+    "actionable": "The original producer clears directions before its enable gate, admits presentation kinds 0 and 2, requires the config value observed with ON and rejects Compact2. The comparison uses signed rectangle edges with one-unit margins. Additional gates select branches and signs.",
+    "runtime": "The instrumented November run refused both matched Full-layout OFF and ON deliveries at frame zero. Its internal enable remained zero. It did not witness camera consumption.",
+    "current_readiness": "Quartz listed an onscreen, owned 1280×752 window for the normal November app. The stock control addon has no bounded pointer handler. The qualified private adapter checkout recorded in the previous run is missing. Restore that known adapter against the pin and sample accepted pointer delivery before implementing rendered panning.",
+    "evidence": [
+      "screen-edge-readiness.json"
+    ]
+  },
+  "keyboard_addendum": {
+    "bead": "kuluu-next-6vlq",
+    "kuluu": {
+      "commit": "52e19405",
+      "binary_sha256": "506b4bb50c415a8f0fea020a04392a9b492f02841c0a39e455de7a683ba5e6a2",
+      "game": "30261102_0",
+      "render": "Baseline menu, isolated Minimum graphics, 30 FPS, 1280×720, offscreen.",
+      "character": "Shadenative (8). West Ronfaure."
+    },
+    "reference": "Recovered original baseline. See p-recovery-profile.json and p-recovery-effective-settings.json.",
+    "target": "Same West Ronfaure pose: x −148.812, vertical −59.975, z 259.778, heading 194. Ctrl+Y selected Colmaie on the reference. Kuluu kept no target. Its normal Tab positively selected Colmaie. At the other reference pose, the target box showed Goblin Footprint despite nearer published NPCs.",
+    "log": "Both clients preserved populated log panes on Ctrl+D and Ctrl+G, including repeated chords and new lines. A separate no-input control hid both panes by 15 seconds. They remained hidden at 35, 60 and 90 seconds and after each chord. One new local echo restored a one-line pane on both.",
+    "evidence": [
+      "r-positioned-ctrl-y.png",
+      "k-extra-ctrl-y.png",
+      "k-extra-tab-control.json",
+      "k-extra-tab-control.png",
+      "r-extra-ctrl-y.png",
+      "p-chords-published.json",
+      "{r,k}-extra-{d,g}-{before,first,line,second,line2}.png",
+      "{r,k}-extra-idle-{0,5,15,35,60,90,ctrl-d,ctrl-g,new}.png"
+    ]
+  },
+  "original_regions": {
+    "distance_setting_handler": {
+      "bytes": 104,
+      "sha256": "317670ce4b2c26fad0566017f4a67d8540cf577b545b71b3a7ba014b05bb58de"
+    },
+    "world_and_actor_distance_consumer": {
+      "bytes": 215,
+      "sha256": "e6c1bcad93225ee712ca413c048e53fc018b27883890335975d4883729105b87"
+    },
+    "model_pass_reset_and_limit": {
+      "bytes": 34,
+      "sha256": "295bf5a210535077ba14679ee4c7b848a21f5193dcca242f671c05ad312ec60f"
+    },
+    "increment_compare_and_exemptions": {
+      "bytes": 88,
+      "sha256": "616f6cb20d1db612cb30637af411dddd43a09a97c313e5ba556a499e9869b2d7"
+    }
+  },
+  "cleanup": {
+    "world": "Restored Shadecheck to the original zone, coordinates and heading. The gate position, camera framing and equipped Hume Tunic were checked again. Both sliders read their original maximums, both distance factors read 1, and the server confirmed Style Lock disabled.",
+    "search": "Character Information Show was confirmed through the independent search result and acknowledgement.",
+    "process_recovery": "The first primary reference stopped answering during fixture research. The owned process resisted normal exit and SIGTERM. It was cleared through its leased port, then the server reservation was verified empty. The same account relaunched under a fresh baseline, and the final /shutdown was sent after restoration.",
+    "evidence": [
+      "p-restored-world.png",
+      "p-timing-restored-log.json",
+      "p-original-gear-final.json",
+      "metric-restored.json",
+      "p-final-style-query-log.json",
+      "o-search-show-world.png"
+    ],
+    "confirmed": "Both reference processes were confirmed exited and their accounts had no server reservation. The recovered primary stored zone 230, position 166.009/−2/158.441 and rotation 32. Hume Tunic (12631) was in body slot 5 at inventory slot 3. The observer remained in its original Mog House. Kuluu exited cleanly before lease release. A later owner acquired its account."
+  }
+}

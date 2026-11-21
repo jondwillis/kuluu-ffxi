@@ -1,0 +1,249 @@
+{
+  "date": "2026-11-20",
+  "artifact_root": "artifacts/survey-f643",
+  "reference": {
+    "source_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game_version": "30261102_0",
+    "game_build": "2026-11-02",
+    "game": "build/game-installs/30261102_0",
+    "reference_root": "build/reference-november",
+    "FFXiMain.dll": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "FFXi.dll": "4174a494067c058d9190b73a0212deb934625838f625ac360b5784c43bd8ffd7",
+    "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "profile": "Baseline, clean pin, 1280x720, requested 30 FPS. All 36 runtime graphics values agreed. Empty font, texture and DAT overrides. Built-in control adapter with passive packet observers where noted."
+  },
+  "paired_kuluu": {
+    "source": "10e78103",
+    "executable_sha256": "dc37993b080d3921340915da397ce2d9ef5bbc97ad957dd31cd4906b207b0677",
+    "profile": "Baseline menu, isolated Minimum at 30 FPS, same game, 1280x720 logical."
+  },
+  "trials": [
+    {
+      "beads": [
+        "kuluu-next-yqoc",
+        "kuluu-next-zdd.32.26"
+      ],
+      "scenario": "West Ronfaure, on a yellow chocobo without Gysahl greens. Enter /dig at the gatehouse (-126, -62, 273), then outdoors (-400, -19, -214).",
+      "reference": "At the gatehouse: You cannot dig here. Zero 0x01A among 11 outbound packets. Outdoors: one 0x01A among 11 outbound packets and the missing-greens line.",
+      "kuluu": "Both positions produced the missing-greens line.",
+      "scope": "These points share zone 100. The surface rule between them and the mounted menu visibility remain separate observations.",
+      "sha256": {
+        "dig/gatehouse-ref.png": "270687748d34252bda2a06292af78830525ee17eac4c26aec516cb343f21c812",
+        "dig/gatehouse-kuluu.png": "b982a02a74ee5281287f86d1069fae721cad710054c28a1717f7574769230492",
+        "dig/field-ref.png": "bd4fed5c9c66aedaf5e9ceb5f95a6e49ab8d87f3c62354c53213f1c1039445e7",
+        "dig/field-kuluu.png": "bc96da6c395d5a398ceb50c662d31459ed0a14194149ebda6a8cdc3f21e943ff",
+        "dig/gatehouse-packets.json": "4517eea8e57a49b65ef1dbe374572279d209a0139ff8042dcba3d99df4727d47",
+        "dig/field-packets.json": "af97c6a90d230fa80e62cf482a3622c3b4974085b9a0e38cd43dc31c69c53912",
+        "dig/effective-settings.json": "7812652a67ed6920ae3e5ebfd8a8f7ae9816e992a33a88087e85c6f01ea7181a"
+      }
+    },
+    {
+      "beads": [
+        "kuluu-next-f6s0.27.4",
+        "kuluu-next-0x8c.1"
+      ],
+      "scenario": "Bastok Mines. Target Keturah (17735852) and initiate ordinary NPC talk at (26.761, 0.871, -89.687). Advance to Square your love?, accept, then advance until the event ends.",
+      "both": "Both offered Let’s play. first and Not today. second with the first option selected. Acceptance led to the three-map prerequisite.",
+      "difference": "The reference colored all three map names blue in the dialogue log and used sentence case. Kuluu colored the first green, left the other two white and used title case.",
+      "scope": "Event 546 on the trial server. Eligible field exploration and treasure rewards need a fixture that supplies the subsequent hunt.",
+      "sha256": {
+        "keturah/stable-actors.json": "76c6bc92382f61ec1586eabefe2f2e675e8e9fab5959e8e70d18397c331989c5",
+        "keturah/natural-prompt-ref.png": "7fbfa59c2f36e6a0664858999af9a4e7a1f40e925aed50e644009c92227d0002",
+        "keturah/natural-prompt-kuluu.png": "b20996d2dcbc10d5661235f7dd9f7266c58afb7a6e5eea2698c31c2a08f07a13",
+        "keturah/next-ref.png": "e13101bf6aefaaab20206070197070e46f769a80045255052d2bca285017d8eb",
+        "keturah/next-kuluu.png": "83a51073aa3d1cb72a8dc62499ca47c8b4a40db57415c6918a40c8b38ff31264",
+        "keturah/effective-settings.json": "b093b2493d14867cb9f5c4baf6299d5d92a409470fa40c5acf021655f806b010"
+      }
+    },
+    {
+      "beads": [
+        "kuluu-next-upe3",
+        "kuluu-next-fk50.12"
+      ],
+      "scenario": "Same mastered Surveythrr character in West Ronfaure, standing without a target. Inspect the owner’s own nameplate.",
+      "reference": "Gold job mastery stars and the question-mark icon coexist.",
+      "kuluu": "The question-mark icon appears alone.",
+      "scope": "Another player’s nameplate has a separate paired trial in docs/nameplate-bazaar-star-observations.json.",
+      "sha256": {
+        "dig/arrival-ref.png": "63f477127aa203811d59eb01ec9f3e58cbc6e6e214b34e3b66f87895b8923000",
+        "master/self.png": "f7ed5c1672ae41d03d4d719ed71c306cf35425a9fbe2bea56f31a06f285c6669",
+        "master/state.json": "adfc492646f8829223adf8fa50e3906cef6c7dc60ab1ac127e6c3e59f8032f12"
+      }
+    },
+    {
+      "beads": [
+        "kuluu-next-7m8.13.2.1",
+        "kuluu-next-7m8.13.2"
+      ],
+      "scenario": "Reference character Surveysixn, bag 0 slot 19 holding five Pickaxes. Target the naturally present Mining Point at (-24.42, 7.84, -267.99) in Zeruhn Mines. Enter /item \"Pickaxe\" <t>.",
+      "offer": {
+        "target_id": 17481849,
+        "target_index": 121,
+        "range": 2.23607,
+        "outbound_0x036": 1,
+        "outbound_0x037": 0,
+        "quantity": 1,
+        "entries": 1,
+        "bag_slot": 19,
+        "chat": "You successfully dig up a chunk of copper ore!",
+        "inventory": "One extra copper ore in previously empty slot 39. Tool stack stayed at five."
+      },
+      "negative_cases": [
+        {
+          "input": "/item \"Sickle\" <me>",
+          "state": "Sickle absent",
+          "item_requests": 0,
+          "message": "...A command error occurred."
+        },
+        {
+          "input": "/item \"Pickaxe\" <t>",
+          "state": "Pickaxe owned, no target selected",
+          "item_requests": 0,
+          "message": "...A command error occurred."
+        },
+        {
+          "input": "/item \"Pickaxe\" <me>",
+          "state": "Pickaxe owned, target self",
+          "outbound_0x037": 1,
+          "outbound_0x036": 0,
+          "message": "Unable to use item."
+        }
+      ],
+      "kuluu_comparison": "Existing November ref-sh24/nat-sh24 mining pair: the reference found zinc ore. Kuluu selected the Mining Point and rejected the named command. The copper trial isolates the reference request fields.",
+      "cleanup": "Observer removed. Character exited. The offline location, previous zone and every bag-0 row matched the pre-trial snapshot after restoring the new ore slot. All three leases released.",
+      "scope": "Exact English names and one occupied tool slot. Duplicate stacks, other bags and name normalization require their own fixtures.",
+      "sha256": {
+        "named-tool/target.png": "e2e14f25255d5c52083440e533ca8119c22d712496e1180eaa9d00a81fad5a0d",
+        "named-tool/result-final.png": "7e9283a9c884db132b1dc01442bba43e838bd4ad94e4f07280f1d47525170c6d",
+        "named-tool/field-actors.json": "0d69ac7eb61c4ce4f6575df0c330dacb46ebcf843d03cd5f4a3f42517cc294ef",
+        "named-tool/effective-settings.json": "98dbed069e16b0958e7c8457e189794b86bbb8eed27bbe72955ffb272f21140d",
+        "named-tool/offer-window.json": "4cbed71111b1536ba28678d46c371b69c016c266a55cb5d18c351359d578432c",
+        "named-tool/not-held-window.json": "ba4640a8b608bee83e4c0dde17708627d57edf931a8356b9b894c6d08aeff972",
+        "named-tool/no-target-window.json": "6dbc425fa5083753dac918c9b6f87a24c7a4a7925840493ad041b228208536fa",
+        "named-tool/ineligible-self-window.json": "570fff68e8f219bc87fccceb7d8a8db483ed1a82562fd272200b8f232b90bce7",
+        "named-tool/not-held.png": "751e8b031b5f625fe07fdbb19265fceb8ee6da18bf91ef02b5e36b1d6478b812",
+        "named-tool/no-target.png": "3690beae4bf711f1144b57e58b24b8d21966088befdde25a07b687b90ac0173d",
+        "named-tool/ineligible-self.png": "25ec009f5498742a818eb87ceffd2f2c78a59b98e1a5ef68644438e41a2e7d41",
+        "named-tool/survey21-before.tsv": "b1f6d83cf1c107bf22da2f824fb8890a6c30e520a49276623d5e932b4a5d99c0",
+        "named-tool/survey21-restored.tsv": "b1f6d83cf1c107bf22da2f824fb8890a6c30e520a49276623d5e932b4a5d99c0"
+      }
+    },
+    {
+      "bead": "kuluu-next-zdd.26",
+      "scenario": "On Surveyfivr, reopen Quests > Completed > Starting a Flame. This is the same character who accepted Legata’s offer and completed the ordinary four-flint turn-in in artifacts/parity-survey-61fc/g4/notes.md.",
+      "result": "San d’Oria: Completed Quests listed Starting a Flame. Enter displayed Legata at Lion Springs Tavern and the four-stones-of-flint summary.",
+      "kuluu_comparison": "The paired G4 turn-in produced the reward. The independent G5 journal trial found Quests dimmed.",
+      "sha256": {
+        "craft/observer-quests.png": "cf205e9ab543b16ec1e58e1cac84193591b5d1c69a87c9680ed1a6ce717fac3a",
+        "craft/observer-journal-completed.png": "7f2371b6b131fabb9070087e195bdece287cb315f754d02329e8e1e7d103349a",
+        "craft/observer-journal-completed-detail.png": "19748b476fb77b1c0c563110584011c1e55e4781e3be6bee3b916268e302410b",
+        "craft/observer-effective-settings.json": "50fa1608ee80a32b0beb495f5d1d78c6e71ab88264e905b22dd4583a3ba17d33"
+      }
+    },
+    {
+      "beads": [
+        "kuluu-next-zdd.23.5.1",
+        "kuluu-next-zdd.23.5"
+      ],
+      "scenario": "Two original clients in Southern San d’Oria. Surveyfivr (159, −2, 158.7) watched Surveysixr (162, −2, 158.7). The crafter selected a single Wind Crystal and Arrowwood Log through the Synthesis menu. Later runs used History. Fire Crystal plus Millioncorn supplied the second element. Both clients verified all 36 baseline settings.",
+      "observable_sequence": "The crafter knelt and worked with raised hands. Wind formed bright green circling bands by the hands. Fire formed an orange flame and sparks. Both nearby observer and crafter saw the effect. Each result ended the pose and cleared the effect.",
+      "outcomes": {
+        "wind-series1": "Two lumber, HQ1. The observer saw a green result ring, bright core and a broader bright green burst around the hands and torso before fading.",
+        "wind-last": "One lumber, NQ. The green result ring and narrow radial star faded before standing.",
+        "wind-repeat": "Failure, crystal lost. The outer green ring expanded and the glow dissipated.",
+        "fire": "One roasted corn, NQ. The orange forming effect burst into an orange/yellow ring and star before fading."
+      },
+      "kuluu_before": "Commands > Synthesis was disabled on the paired November G5 baseline. Neither recipe could be started through that menu. No Kuluu observer comparison is claimed for a reference-generated actor effect.",
+      "timing": "Synchronized host starts and individual capture start/end timestamps are in the samples files. At the sampled pace the brightest completion frames occur about 14–17 s after confirm. Re-trial live for exact timing.",
+      "cleanup": "Before and restored snapshots agree for both character positions and all bag-0 entries. The crafter’s original bag capacity and two affected craft skills were restored. Both clients exited and the four leases were released.",
+      "sha256": {
+        "craft/before.tsv": "cbec05648b9205d2ab5c45c34b04ddb80babaa33a8eb7a2edde4acdc0f66c901",
+        "craft/restored.tsv": "cbec05648b9205d2ab5c45c34b04ddb80babaa33a8eb7a2edde4acdc0f66c901",
+        "craft/crafter-effective-settings.json": "06024ddb184c700ad62c1602040ada248743bd9b64fc0c08865ae27baa8ae933",
+        "craft/observer-effective-settings.json": "50fa1608ee80a32b0beb495f5d1d78c6e71ab88264e905b22dd4583a3ba17d33",
+        "craft/crafter-ok-focus.png": "a7030d77dce2607ded8461023b3dacd74d622ea440020c324bbebfd8282bb8b4",
+        "craft/crafter-fire-ok.png": "0bd3b7639ef430902405801eada5aa4bc8424e8130448b79a8f594537325f931",
+        "craft/crafter-wind-series1-log.json": "ff1ba655f206a4ba0c6125acea63bc7b70c667951a2f6260e03a312baed09ad2",
+        "craft/crafter-last-result-log.json": "313a66387db67ebcce1d38ab42c31922f523a0133c0f5ad8848169cc975f36e3",
+        "craft/crafter-fire-result-log.json": "b9ef9662d2350239c2177c995f148c734645ac4b012cf6d52078f6624359d807",
+        "craft/crafter-repeat-result-log.json": "3b8d0a8ed23968055087b9638a72719688ff32ff2b9992d1b42b09da6641bf79",
+        "craft/crafter-wind-series1-samples.json": "978e1a583cc38030abeb643081547bb1bbd79f56aac5d6a048bc169053375dfc",
+        "craft/crafter-wind-series1-sheet.jpg": "070c982fb45af0b711932bdf5269eb400dd6b9956015b428b02bd0431fc54a0a",
+        "craft/crafter-wind-last-samples.json": "2c7703722282235d0d03220ab04cadf780dc2b284d18ba9af87145b1a3ee257d",
+        "craft/crafter-wind-last-sheet.jpg": "a4130fa7a0141265c7b8c10ff84f8b2905870d390b932135ad944ea5d5bbcd13",
+        "craft/crafter-wind-repeat-samples.json": "2a92db0ade0d1a6fb48e7ba9648203a82d47e61f5335f58b749f15a424d7c30a",
+        "craft/crafter-wind-repeat-sheet.jpg": "60c0b1aa3e856af5186dcf6a7643e1818aee9619a12c3e79b72942997f027a00",
+        "craft/crafter-fire-samples.json": "fb7c416c948f95fafa5ddce3eb9709cab54ced8577ad61779d89ebe65f395ad8",
+        "craft/crafter-fire-sheet.jpg": "2872d9d8148c19da01da71004e5c3cdfcde62312909cb57d732438492f107d60",
+        "craft/observer-wind-series1-samples.json": "5138d3cd141491d79262e1f297a295820af6b562acdf2c5ab37d5ac549c2bc30",
+        "craft/observer-wind-series1-sheet.jpg": "564d6c67d204d25c9edd90f149ce6ecbdb8db83da12db3e69c507f4c309c3395",
+        "craft/observer-wind-last-samples.json": "63b8c248b07acdf575f0313b4fe49c85f6708dfa2d0fdb87c0bdcca7b48f55ce",
+        "craft/observer-wind-last-sheet.jpg": "3c2a989893dd47577442a5cc79084d4360212e341c25f574ce3f77379c0f249e",
+        "craft/observer-wind-repeat-samples.json": "7c30cb8a2598767df4b594a489f6fcc7e8d744faeacf85eb29cae60da9ed00d9",
+        "craft/observer-wind-repeat-sheet.jpg": "24fb0a346377fabbfb6e019ab3eb238546babd50d36f4fdcc68fc6c421dea2c0",
+        "craft/observer-fire-samples.json": "188c00273258571df068ff1c4cd698a4dc17f8520c064b4da1cb10d2b026e819",
+        "craft/observer-fire-sheet.jpg": "a44977e6e10d48d9cc43326f1620ff2b978575eea4d9e9949287d083551a7177"
+      },
+      "archived_frames": "craft/craft-frames.zip retains the captured frame streams referenced by the sample manifests."
+    },
+    {
+      "beads": [
+        "kuluu-next-t6c4.1",
+        "kuluu-next-yxn4.27"
+      ],
+      "scenario": "Enter airship zone 223 with !zone 223 and supply no further input through arrival. Surveysixn started in West Ronfaure.",
+      "reference": "Incoming event 100 (0x032) at 186567.104408. One unmodified outgoing 0x05B End at 186573.605856. Zone-out and Port Jeuno followed. The cabin log contained no operator release line. Both passive listeners were removed.",
+      "kuluu": "The contemporary 76fa78d3 trial entered the same zone. Its raw choice prompt remained open for more than 200 seconds without a client release line. Player confirmation advanced to Port Jeuno.",
+      "kuluu_evidence": "artifacts/implement-c7a2/airship/run1/{timeline,events}.jsonl, 20-cabin-45s.png and 50-port-jeuno.png. Implementation build included a separate /equip change.",
+      "scope": "Direct airship zone entry and event 100 completion. Dock boarding and a scheduled departure require their own scenario.",
+      "sha256": {
+        "airship/effective-settings.json": "5b7fa9c5f82c35dfcd2cc7ceb32a06616be008bd42c5d7dc9e7e4eedf9524040",
+        "airship/states.json": "d2bf76aa4506c25c08660c36f27ffdeaf6626292efbbfcf53ed9a85154c95f4d",
+        "airship/packets.json": "c4ddbcf87391ac522c4dd7c9fccc2fbb96205b2ae8ba2e65943d2f1d5b4b8dad",
+        "airship/chat.json": "3abd4682aac466d9a909d4f4b9fd008875da0c95c992d1ac819298097f8160af",
+        "airship/cabin.png": "4e59521c440e2f91380dd073476ad5095afbb61862008b2e9cdca2c981b2f175",
+        "airship/arrival.png": "564b4819ccbd93782299de2efead6d773ff0a1daf9007b3ec1de51b96fd27a76",
+        "airship/before.tsv": "e74714a92adde4a4c7494453c454313e2a626d9eee9a02fb10cce05a8e04e609",
+        "airship/restored.tsv": "e74714a92adde4a4c7494453c454313e2a626d9eee9a02fb10cce05a8e04e609"
+      }
+    },
+    {
+      "beads": [
+        "kuluu-next-zdd.29.28",
+        "kuluu-next-zdd.29.67"
+      ],
+      "scenario": "Two BRD99/WHM49 party members in West Ronfaure. Open Magic > Songs, browse the list, select Army’s Paeon and cast on self. Reopen its target prompt with /areaeffect on and off.",
+      "both": "Both clients offered Songs, Foe Requiem and Army’s Paeon with help. Both showed the target prompt, note effects and a red status icon. Each singer and the other party member received Paeon.",
+      "difference": "With Area Display on, only the reference drew a broad blue perimeter and ground tint during target selection. With the option off, both showed the same song prompt without the circle.",
+      "scope": "One beneficial song on two eligible party members. Exact radius, effect timing, stacking, other song categories and other spells require separate trials.",
+      "cleanup": "Both characters returned to their prior jobs and positions, with the party disbanded and display option restored. Stored fixture snapshots match after logout.",
+      "sha256": {
+        "song/before.tsv": "df12c3596c0127d2c137f6f41e1886b2a64397b3addb0e5665d59e84c182e2e8",
+        "song/restored.tsv": "df12c3596c0127d2c137f6f41e1886b2a64397b3addb0e5665d59e84c182e2e8",
+        "song/effective-settings.json": "a70a6d32d287124a9f8d25896845a868a6a29d0d97af26ac4ddb5f0584f090e4",
+        "song/song-final-log.json": "b35dbc11fd095d958c4207b7b10539dc8e48008cc94771086edad261bcdf9de1",
+        "song/off-world-log.json": "7d461c7485b903a5ce659fc08dba47c2722d38ee422077feb0f115b451cb220a",
+        "song/positioned-state.json": "156517e6fafa7168081381d22e61415c015de542823d4a781d64ba2ff84946b8",
+        "song/song-final-state.json": "2f7d14fbbaf188f9c31a89da1e6800568013116d20115687658780ea56d99a88",
+        "song/lists-kuluu.png": "eb4a0613fe04c2714ffb24d805c4f23b0351524d06cf37c8ed7783d93719e2ce",
+        "song/lists-ref.png": "b13bd3bfeafbba437f683ea4273b52529ca313f09b50ddf9ff6ff8676d768adb",
+        "song/chosen-both-kuluu.png": "4d21451167997fc001297b77e2ff1a9fa9882d6f6575724e1617f42db4e3d152",
+        "song/chosen-both-ref.png": "ef717723e24076890c3d3f6912194f6d11f94385df22466847500d3ea12b5d82",
+        "song/same-song-on-kuluu.png": "1c7ae1b47de06567f9cb4237082436f385ec8b2175a30fdadd0d0481f12f8159",
+        "song/same-song-on-ref.png": "2bcd4778854d2a3ecbdaf76f0ef28942434b56be27d258e5172e5fed64058be6",
+        "song/paired-off-kuluu.png": "3e769d53e358d37284bc531070c33f6ee2dde3e768041f203e4d5133b117a98e",
+        "song/paired-off-ref.png": "6145ea4e2053b7497d041a6024fab4fc7bed4d9684454d4b2583a6ec31b8c3fa",
+        "song/area-on-kuluu.png": "e57289c7da64098953cf9e9729f7df6086f7b4244073939c404c61035ba33095",
+        "song/area-on-ref.png": "86d3a788aa59b42495733906283d4a570252bda1a68432a77aeb5dbcccfc136f",
+        "song/off-world-kuluu.png": "4eac70ac637b3d298a7384f571c5abd098bf1220a33c4c5ddcdf5978717caef8",
+        "song/off-world-ref.png": "f1b80ba5b1fea0fcb38be19e1db518c07a1dc7a50cbdb708433b5a128bb950e4",
+        "song/k-effect-kuluu.png": "82c688059b6d50c548a7bc0a8e5cf867b4d946b29a56591e933528741de4e4a8",
+        "song/k-effect-ref.png": "4353d588ac7f755d553283ba943875d60f076b7a5e5790d1b2e652f599267f43",
+        "song/r-effect-kuluu.png": "91eff600870a1bf2827ea65f87ba2471ea496c5a56c271c6823486301a92c16e",
+        "song/r-effect-ref.png": "768564f0a78cadfe19da76fb1348434be72421646d6f26902ece55ee06101f06",
+        "song/song-final-kuluu.png": "f4b807769e5559641131fd2583dcd21e03b07efe32847300edb1d6ca9110372d",
+        "song/song-final-ref.png": "0ca260b28a202c6ada4580844a670c08f60d1c29b40708602096045c673c3c30"
+      }
+    }
+  ]
+}
