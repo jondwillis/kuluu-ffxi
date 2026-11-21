@@ -1,0 +1,1723 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-1yjl.15",
+  "date": "2026-11-20",
+  "scope": "Standing, solo outdoor slash-command feedback and initial menu entry on the November install.",
+  "artifact_root": "artifacts/parity-survey-f643-commands",
+  "reference": {
+    "commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "local_changes": "None in the running reference checkout.",
+    "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "game_version": "30261102_0",
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "profile": "Launcher baseline, 1280x720. Live getters matched all 36 graphics settings.",
+    "font_texture_and_addon_provenance": "Original game fonts and textures, empty DAT and texture overrides, empty addon list, built-in control adapter only. Scene effects and enhanced nameplates disabled. Audio capture disabled.",
+    "effective_settings": {
+      "file": "effective-settings.json",
+      "sha256": "e4d6eda25e70f594b304c91416d458e52af7953402b403f4e983721ddd6c4d46"
+    },
+    "started_state": {
+      "file": "reference-start.json",
+      "sha256": "327e5f6a6f9ba5e18a529c47d7e2713a7faca52bb88bba24dc632ebb85f9c471"
+    },
+    "trace": {
+      "file": "reference-command-results.jsonl",
+      "sha256": "a50f89912a9de140e8fc8f500f6f1bd36abb295105fed0531c2d552a21deeba0"
+    }
+  },
+  "kuluu": {
+    "executable": "target/debug/kuluu",
+    "executable_sha256": "26d019bb8e106f6b5b17be72fef92e4e99f3c03408f1cd7b264c96cc30828c75",
+    "source_tree": "Existing November 16 build. Exact source revision and local build changes were unavailable.",
+    "game_version": "30261102_0",
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "profile": "Baseline menu, isolated Minimum graphics at 30 FPS, scale 1.0, 1280x720 logical and 2560x1440 capture.",
+    "started_state": {
+      "file": "kuluu-start.json",
+      "sha256": "b06cf6742358a65d1c6c3a882a0ff806ad6722ce46882ac7344b8cd40c547f3e"
+    },
+    "trace": {
+      "file": "kuluu-command-results.jsonl",
+      "sha256": "a6032744aa0f770080e1abf31f1b3c056b9c654c3fe8331f02d2e4ba9031f171"
+    }
+  },
+  "fixture": "Surveyref and Surveynat, standing disengaged in South Gustaberg (107), solo, separate launch times and nearby initial positions. Reference has an active Linkshell1 item and lacks an equipped slot 2.",
+  "method": [
+    "Run the two clients sequentially. Near-concurrent startup produced FFXI-3101 or a Kuluu lobby handoff timeout.",
+    "Reference inputs use the pinned control adapter. Capture command log deltas, state and a frame after 1.1 seconds.",
+    "Kuluu inputs use literal key-drive text and Enter. Inspect chat in before/after frames and read its world input mode.",
+    "Close open menus between commands. End both clients normally and release all owned trial leases."
+  ],
+  "observations": {
+    "no_target": "/attack and /targetbnpc add no chat line in either client. Neither selects an actor. The reference retained a raw index from the lobby; no named target or target panel appeared.",
+    "partycmd": "Bare /partycmd is silent in both clients. This trial does not qualify party or alliance effects.",
+    "bank": "Both open a Mog Safe browse list with item details and no command feedback. Held contents and highlighted item differ by fixture. The next input started in world mode.",
+    "regionmap": "Both open Conquest. Reference starts with Balance of Power and a Bastok crest. Kuluu shows Regional Control and Regional Influence for Gustaberg and a square marker for Bastok. Different source publications or initial selection can affect these panels.",
+    "local_status_lines": "Bare /returntrust returns the two expected command-error lines. The reference draws them in white and Kuluu draws yellow. /lockstyle returns Style lock mode is disabled. in both clients, pale yellow in the reference and white in Kuluu.",
+    "dice_roll": "The reference renders Dice roll! Surveyref rolls 652! in mode 121. Kuluu reports /random: not supported yet.",
+    "map_aliases": "The consecutive sweep reached cnqframe for /bmap, /campaignmap and /colmap. Other forms left no menu at the sampled frame. These samples need independent warm and cold map trials.",
+    "linkshell2": "/l2 and /linkshell2 with empty slot 2 render a local echo and refusal in the reference. Kuluu retains the draft in chat mode.",
+    "yell": "The reference echoes the area-qualified line and prints the zone refusal. This is an echo/refusal sample. No accepted send or receiver was observed.",
+    "shout": "Both render the same sender/text structure. The reference draws a pink line and Kuluu draws orange."
+  },
+  "limits": [
+    "One submission per command. Visual checks describe initial menu entry, emitted chat and return to input mode where captured.",
+    "No packet capture. This run cannot establish movement, timing, network send counts, delivery or on-wire content.",
+    "Search results, equipment, playtime, shard messages and Conquest data depend on the character, zone and server fixture.",
+    "Use the older unequipped Linkshell1 trial separately. The November reference fixture kept slot 1 equipped."
+  ],
+  "rows": [
+    {
+      "command": "/attack",
+      "reference": {
+        "menu": null,
+        "log": [],
+        "frame": {
+          "file": "r01.png",
+          "sha256": "d4c59d413aad5c93def2f7cdba0aed23a5bf855f1e00a7a942f24460a5d573b8"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "No new chat line or target.",
+        "before_frame": {
+          "file": "kb01.png",
+          "sha256": "7ad4a690f8f087976f2713d2d0ba5666aa8765748db7b749f7d9f405060c45cf"
+        },
+        "frame": {
+          "file": "k01.png",
+          "sha256": "362f793be51c8015fd290ea25981351074ab1c3c5a4d8908e2a2a7d7af3b94e5"
+        }
+      }
+    },
+    {
+      "command": "/targetbnpc",
+      "reference": {
+        "menu": null,
+        "log": [],
+        "frame": {
+          "file": "r02.png",
+          "sha256": "eef808db18c3de035e2b07591bd29bd488ac0cc47dd7c1ffc42d5cfcc6f5aa4d"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "No new chat line or target.",
+        "before_frame": {
+          "file": "kb02.png",
+          "sha256": "167e2faa0cccb5e73f7232ead31ffb0010a969cc8f03ecf6dd6e9696be93b67e"
+        },
+        "frame": {
+          "file": "k02.png",
+          "sha256": "90ea4670c4bf9ef7322bec77f3c210392e41b26b0ce568530b421322ca525a5f"
+        }
+      }
+    },
+    {
+      "command": "/targetpc",
+      "reference": {
+        "menu": null,
+        "log": [],
+        "frame": {
+          "file": "r03.png",
+          "sha256": "7d999fd3d9a4d7ff939b585e9e8515130b26ed57a5467944a917e3bcec500293"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "/targetpc: not supported yet",
+        "before_frame": {
+          "file": "kb03.png",
+          "sha256": "c1077370a065bdec29deb2e72976a3ccd8c966799f40f3bece220dd0e877d3e8"
+        },
+        "frame": {
+          "file": "k03.png",
+          "sha256": "3a5aee3d2965aca7c557a3d3188543a2fbb1cdd2a9f7c18d77cc7f475fb57cd2"
+        }
+      }
+    },
+    {
+      "command": "/targetopp",
+      "reference": {
+        "menu": null,
+        "log": [],
+        "frame": {
+          "file": "r04.png",
+          "sha256": "dc723fd1c95937d44d76aefb4bc2b0fdd9d435058257dd9ac3328f0c5b79225a"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "/targetopp: not supported yet",
+        "before_frame": {
+          "file": "kb04.png",
+          "sha256": "e1b3f474e2425799e1f7fbaf9e4e90a32e430da7a793785ad10f9c1916e4d0a7"
+        },
+        "frame": {
+          "file": "k04.png",
+          "sha256": "39696891d60894ff66e1303efacd2d2dc9d84c7bf4fa3dc0709dbe88a3b737bc"
+        }
+      }
+    },
+    {
+      "command": "/lockon",
+      "reference": {
+        "menu": null,
+        "log": [],
+        "frame": {
+          "file": "r05.png",
+          "sha256": "8f31ab259fea779a11761832e397c4b6198586da5ace20a0e89e77548de95708"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "/lockon: not supported yet",
+        "before_frame": {
+          "file": "kb05.png",
+          "sha256": "a18ed4c5d8c05bfa9787e182ffab9dffca43cb2289aa141954c477d3206a3dda"
+        },
+        "frame": {
+          "file": "k05.png",
+          "sha256": "69a1f174d9cf98156257f5779dffac7f56eb0c23b5163ec838b98932a727b286"
+        }
+      }
+    },
+    {
+      "command": "/focustarget",
+      "reference": {
+        "menu": null,
+        "log": [
+          [
+            157,
+            ">> /focustarget"
+          ],
+          [
+            157,
+            "...A command error occurred."
+          ]
+        ],
+        "frame": {
+          "file": "r06.png",
+          "sha256": "2ce87be8087ba59d836ef612b51fc19ec97982d26b6d1290cf414e708717b2f4"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "Two command-error lines.",
+        "before_frame": {
+          "file": "kb06.png",
+          "sha256": "4e6b10b11f6b55c760fa23bb684a85f32e7893781220341ddffe526b03a81501"
+        },
+        "frame": {
+          "file": "k06.png",
+          "sha256": "5ddf7cc302d11c039b6a4ee269a24107759dcb7576284a1f62b0cea80a52fbad"
+        }
+      }
+    },
+    {
+      "command": "/ver",
+      "reference": {
+        "menu": null,
+        "log": [
+          [
+            191,
+            "version 30261102_0"
+          ]
+        ],
+        "frame": {
+          "file": "r07.png",
+          "sha256": "628eb096fd9d21d1ab2c88c7bfd818853c79207dbe6aee234469af038f729925"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "/ver: not supported yet",
+        "before_frame": {
+          "file": "kb07.png",
+          "sha256": "4073cc802bd42c09167d29b63d9e90cb0a7155d629b448d55d1068b255c0aa55"
+        },
+        "frame": {
+          "file": "k07.png",
+          "sha256": "c237d1af67ccd61c1d0d2e9a01af9aee78a7ea7b08aac13b6f77210d2699643c"
+        }
+      }
+    },
+    {
+      "command": "/chatmode",
+      "reference": {
+        "menu": null,
+        "log": [
+          [
+            157,
+            "(chatmode : /say )"
+          ]
+        ],
+        "frame": {
+          "file": "r08.png",
+          "sha256": "002b78d44c0760480e90f7cb8cb254199d40500f9856ec5558ba624e91085398"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "/chatmode: not supported yet",
+        "before_frame": {
+          "file": "kb08.png",
+          "sha256": "f395e84824a4a90aeca432f7595709d54779a7109bed899fb175c48301a042a2"
+        },
+        "frame": {
+          "file": "k08.png",
+          "sha256": "f2ab72cb512ea52d7352e0c9bd27251a9e4a4a3dec775823272ece26de937700"
+        }
+      }
+    },
+    {
+      "command": "/cm",
+      "reference": {
+        "menu": null,
+        "log": [
+          [
+            157,
+            "(chatmode : /say )"
+          ]
+        ],
+        "frame": {
+          "file": "r09.png",
+          "sha256": "89335d37d7b6397732f8c984ce386e52bcca93d2d68ec1726bf0745a25c6c46f"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "/chatmode: not supported yet",
+        "before_frame": {
+          "file": "kb09.png",
+          "sha256": "7bbc9b451b842ec785613420b91e02d79706fac860536bea137ff9b9c65e3e7b"
+        },
+        "frame": {
+          "file": "k09.png",
+          "sha256": "1211b50051dc1b39133ae89a30e0ab20c9a4cdd4e5a48f76e4d8eb65ae896325"
+        }
+      }
+    },
+    {
+      "command": "/playtime",
+      "reference": {
+        "menu": null,
+        "log": [
+          [
+            139,
+            "Total time played is: 3 days, 5 hours, 28 minutes and 8 seconds."
+          ]
+        ],
+        "frame": {
+          "file": "r10.png",
+          "sha256": "756be6a16c29513a1ccbfb5e875b159ec3fbc2e54ca0183efb0807d2848759d7"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "/playtime: not supported yet",
+        "before_frame": {
+          "file": "kb10.png",
+          "sha256": "c07cb53e972a844edd1b0d666ecba621cc763f0d0b6e90d0cf38deb430f0b159"
+        },
+        "frame": {
+          "file": "k10.png",
+          "sha256": "4343523c31441145a5b35276551ecea2af4449b9268dfb132ea38bcc43b13b64"
+        }
+      }
+    },
+    {
+      "command": "/playlog",
+      "reference": {
+        "menu": null,
+        "log": [
+          [
+            139,
+            "Total time played is: 3 days, 5 hours, 28 minutes and 11 seconds."
+          ]
+        ],
+        "frame": {
+          "file": "r11.png",
+          "sha256": "69a363c3e8e8f14274771a578f0ba4cb62e6d49044051bd3cb0ee1d7616cc469"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "/playtime: not supported yet",
+        "before_frame": {
+          "file": "kb11.png",
+          "sha256": "606ddcd632b224842416b400b9eaac954ece5867df9b9db411803396c346741b"
+        },
+        "frame": {
+          "file": "k11.png",
+          "sha256": "571b6dc5a5c51eb1780d8302127c7bfff0a197ad7566ba27fa1c462a00b3706d"
+        }
+      }
+    },
+    {
+      "command": "/partyinfo",
+      "reference": {
+        "menu": null,
+        "log": [],
+        "frame": {
+          "file": "r12.png",
+          "sha256": "188a2729bc3ac4adbf2ad845ecb6b5b3a59402815af3f599bca4de2d08a8d131"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "/partyinfo: not supported yet",
+        "before_frame": {
+          "file": "kb12.png",
+          "sha256": "791b198c0c67808f345701890310cbf675d13ced4b438ce009ae13051ca34931"
+        },
+        "frame": {
+          "file": "k12.png",
+          "sha256": "8adfcc1830afc9789cb27ef1708b9e73014420082c64562a3171572689fd206a"
+        }
+      }
+    },
+    {
+      "command": "/lastsynth",
+      "reference": {
+        "menu": null,
+        "log": [
+          [
+            123,
+            "You cannot perform this action because no synthesis history exists."
+          ]
+        ],
+        "frame": {
+          "file": "r13.png",
+          "sha256": "4e6ff89384e7eb8af4efe0c2181673824fbef25399762e31099b1e7d4991c85c"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "/lastsynth: not supported yet",
+        "before_frame": {
+          "file": "kb13.png",
+          "sha256": "be63e1e9f1d46d3b34b43327572637ecec87f89a674beb4a9c7f94149ee9eab0"
+        },
+        "frame": {
+          "file": "k13.png",
+          "sha256": "e45e40065d73192a05d2982dfc62a549760d91938a49fdf264bd16ca3d677af5"
+        }
+      }
+    },
+    {
+      "command": "/servmes",
+      "reference": {
+        "menu": null,
+        "log": [
+          [
+            200,
+            "<<< Welcome to Nameless! >>>"
+          ],
+          [
+            200,
+            "Please visit https://github.com/LandSandBoat/server for the latest information on the project.\n"
+          ],
+          [
+            200,
+            "Thank you, and we hope you enjoy sailing the sands!"
+          ]
+        ],
+        "frame": {
+          "file": "r14.png",
+          "sha256": "808478a4330d8c87d96b42001569559da74101156fa8f0c9a0a1f7bccea9a7fc"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "/servmes: not supported yet",
+        "before_frame": {
+          "file": "kb14.png",
+          "sha256": "7e36c1c29176983aa29e66da96c196f44f25db022b41dcb023806eca6f3d7cf5"
+        },
+        "frame": {
+          "file": "k14.png",
+          "sha256": "35e37be41fcbc22c74b2b163c180e295c333cf4f180e8cd5df6b3a2bda3130b9"
+        }
+      }
+    },
+    {
+      "command": "/smes",
+      "reference": {
+        "menu": null,
+        "log": [
+          [
+            200,
+            "<<< Welcome to Nameless! >>>"
+          ],
+          [
+            200,
+            "Please visit https://github.com/LandSandBoat/server for the latest information on the project.\n"
+          ],
+          [
+            200,
+            "Thank you, and we hope you enjoy sailing the sands!"
+          ]
+        ],
+        "frame": {
+          "file": "r15.png",
+          "sha256": "a0c733e8a05769d70d4ab6ed10eaa6e5a7d2b710f0e9d2903263e04698c09fb6"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "/servmes: not supported yet",
+        "before_frame": {
+          "file": "kb15.png",
+          "sha256": "1bd05757e2441a45bfbbd850f4639e70c86d0265606b6abb84c6bcca0fcd657c"
+        },
+        "frame": {
+          "file": "k15.png",
+          "sha256": "f8b8d1229d45dad1dc32b327a252b017bfe7a9a9e1203326c4735949427b9be6"
+        }
+      }
+    },
+    {
+      "command": "/recast",
+      "reference": {
+        "menu": null,
+        "log": [
+          [
+            157,
+            ">> /recast"
+          ],
+          [
+            157,
+            "...A command error occurred."
+          ]
+        ],
+        "frame": {
+          "file": "r16.png",
+          "sha256": "653c6c6e52e0f508675f3ebcdf805a43f2e755a72293db50cf9b3f3392a74294"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "Two command-error lines.",
+        "before_frame": {
+          "file": "kb16.png",
+          "sha256": "6e835e400ee3808999ad20b9139789746d44e0eb8dc35395f9babebe13a6da79"
+        },
+        "frame": {
+          "file": "k16.png",
+          "sha256": "6dfc5a161700d7cf4441175e4f6beea7a697c438f0aaf0b8b3b0978fb9df5fc6"
+        }
+      }
+    },
+    {
+      "command": "/help",
+      "reference": {
+        "menu": null,
+        "log": [
+          [
+            122,
+            "You cannot call for help at this time.1"
+          ]
+        ],
+        "frame": {
+          "file": "r17.png",
+          "sha256": "37842b1631fed1d470a35f655fa15f76ce17e3c3b1768ca6e111e9c165742e80"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "List of Kuluu text commands.",
+        "before_frame": {
+          "file": "kb17.png",
+          "sha256": "f0d55c0fbe4ccebee53b56604bbb02088f9ea0cc7d153a2b9d3928d4acfdb2ca"
+        },
+        "frame": {
+          "file": "k17.png",
+          "sha256": "203573c583fafd759fcbdcd4f1afa08587ba4660ba4862eca12e7c5c607f405f"
+        }
+      }
+    },
+    {
+      "command": "/clock",
+      "reference": {
+        "menu": null,
+        "log": [
+          [
+            140,
+            "Vana'diel: 1517/4/10, Windsday, 6:20\n              Waxing Gibbous (83%)"
+          ],
+          [
+            140,
+            "Earth: 2026, Nov. 20 15:53:37"
+          ]
+        ],
+        "frame": {
+          "file": "r18.png",
+          "sha256": "f3b66d08e9404a5e753e2d83cf7eff589a8e0705a567f930ca4c3da1d5840375"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "/clock: hidden",
+        "before_frame": {
+          "file": "kb18.png",
+          "sha256": "115998cc0427384e710db593b20ccf73a597d7ee8cf0d64c55b7089ebfadb232"
+        },
+        "frame": {
+          "file": "k18.png",
+          "sha256": "6cd7128a30de4f0dc9d71350d34306a85e06b7065b68c51fa1976640b3409012"
+        }
+      }
+    },
+    {
+      "command": "/bank",
+      "reference": {
+        "menu": "inventor",
+        "log": [],
+        "frame": {
+          "file": "r19.png",
+          "sha256": "52d0913ca6773df2f7d4ce0ce2a1e3af8cf977f07d355c5759c66ca4b880b292"
+        }
+      },
+      "kuluu": {
+        "input_mode": "menu",
+        "observed": "Mog Safe browse list and item details. No new chat line.",
+        "before_frame": {
+          "file": "kb19.png",
+          "sha256": "f621c77a352690796f03357c2606172c63937cf1d57c52fd39002192761eb503"
+        },
+        "frame": {
+          "file": "k19.png",
+          "sha256": "fcd770d37f5df2b04da293d1693b26475a082b08ef07d49bdf287a472ef5e202"
+        }
+      }
+    },
+    {
+      "command": "/random",
+      "reference": {
+        "menu": null,
+        "log": [
+          [
+            121,
+            "yDice roll! Surveyref rolls 652!1"
+          ]
+        ],
+        "frame": {
+          "file": "r20.png",
+          "sha256": "5d6c0f0500913618946f105d26d9fd0d5a4ccc4a7bce31b89005a688d8e57164"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "/random: not supported yet",
+        "before_frame": {
+          "file": "kb20.png",
+          "sha256": "305eff33f7a5d6da0d7040fdbe2052548f823db117df5b5d907742901b1189eb"
+        },
+        "frame": {
+          "file": "k20.png",
+          "sha256": "aa57f2f91e1fa49c9eed57ab19b21c07eeed533be2078b07c1f965a3b8ede7cc"
+        }
+      }
+    },
+    {
+      "command": "/aim",
+      "reference": {
+        "menu": null,
+        "log": [
+          [
+            121,
+            "Failed to execute command."
+          ]
+        ],
+        "frame": {
+          "file": "r21.png",
+          "sha256": "b521aea3c17cda6c67cc3ad05cb720f994132619d8c6c288b640859b7e93ebe8"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "Surveynat readies his weapon.",
+        "before_frame": {
+          "file": "kb21.png",
+          "sha256": "0aa1f850d6648cf59acc0181855af022bb2559a6f735028d34bb5e27ae24a519"
+        },
+        "frame": {
+          "file": "k21.png",
+          "sha256": "0c06b578ccd61f5543157456e2370fe2242ad34cc1ed34e13391e692e30967a6"
+        }
+      }
+    },
+    {
+      "command": "/sprint",
+      "reference": {
+        "menu": null,
+        "log": [
+          [
+            123,
+            "You can only perform that action when participating in Conflict."
+          ]
+        ],
+        "frame": {
+          "file": "r22.png",
+          "sha256": "f599bd2dd6471854f211760b19bc201e3f6228076ac0b9bb4000ff93e95f0e5c"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "/sprint: not supported yet",
+        "before_frame": {
+          "file": "kb22.png",
+          "sha256": "b3b564d0ff16f47c6dfe746d19b439df2c8f67d30b1924f9fcbcb231b016355a"
+        },
+        "frame": {
+          "file": "k22.png",
+          "sha256": "4c2f38229e3856db16447ba184064c86bbfa53b8e101914827bc873cfff6adf6"
+        }
+      }
+    },
+    {
+      "command": "/quarry",
+      "reference": {
+        "menu": null,
+        "log": [
+          [
+            123,
+            "You can only perform that action when participating in Conflict."
+          ]
+        ],
+        "frame": {
+          "file": "r23.png",
+          "sha256": "e5c139f775edcdc0cc552c5ea2b44cb6d7d40ac9521318395e913be15a70f1c3"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "/quarry: not supported yet",
+        "before_frame": {
+          "file": "kb23.png",
+          "sha256": "c36caba0c20939915cb623113b0d1e3885595dc58c411e091bb08fab1d858c8a"
+        },
+        "frame": {
+          "file": "k23.png",
+          "sha256": "2d4efd0202ef7418be08e5fd040c1bac1e3aebb8491cb13e630a260eb1920f14"
+        }
+      }
+    },
+    {
+      "command": "/scout",
+      "reference": {
+        "menu": null,
+        "log": [
+          [
+            123,
+            "You can only perform that action when participating in Conflict."
+          ]
+        ],
+        "frame": {
+          "file": "r24.png",
+          "sha256": "174ad7f3b6e57a7849a2fd0afddd6963c2b7fd94beca062d69909a44941d06c3"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "/scout: not supported yet",
+        "before_frame": {
+          "file": "kb24.png",
+          "sha256": "d870f4d5ad6c1a79b1f4f52498eec6e63306f3d955e019ac2be822ac4eb553c4"
+        },
+        "frame": {
+          "file": "k24.png",
+          "sha256": "feac2aca17f6f4aba18217e3b82f427f121e4bedfa0986511194e91fa1ffa813"
+        }
+      }
+    },
+    {
+      "command": "/keyitem",
+      "reference": {
+        "menu": "evitem",
+        "log": [],
+        "frame": {
+          "file": "r25.png",
+          "sha256": "5835e9c85d67dbc663efa578a24d21540b302c6fd55ea75f5fd6f550f952234c"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "/keyitem: not supported yet",
+        "before_frame": {
+          "file": "kb25.png",
+          "sha256": "6a0344b8cda95f51257d5be8defe18257f733cbe66cefe0dfeaba025115f5343"
+        },
+        "frame": {
+          "file": "k25.png",
+          "sha256": "a13787f4d0ba749724fbc79ebcdd329433016fee0f69c1c0e74f6dbfcb230544"
+        }
+      }
+    },
+    {
+      "command": "/quest",
+      "reference": {
+        "menu": "quest00",
+        "log": [],
+        "frame": {
+          "file": "r26.png",
+          "sha256": "1320d3765e6085077673a89bc203f5d1096a8321c6f0dc94ee402baf4969ae2f"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "/quest: not supported yet",
+        "before_frame": {
+          "file": "kb26.png",
+          "sha256": "b7aa8ea43fc875055927698e1d76cf0c012af2a74422117799a746cf6bfaeb67"
+        },
+        "frame": {
+          "file": "k26.png",
+          "sha256": "d9ad1b22fdacdef3b5878e2fd1d650fbd0df4ecce223941f0a411e0322003e23"
+        }
+      }
+    },
+    {
+      "command": "/mission",
+      "reference": {
+        "menu": "miss00",
+        "log": [],
+        "frame": {
+          "file": "r27.png",
+          "sha256": "42a8750d501c9027c86d34e6b6e9b2e12556f1a3d78d516a6904672d65b8bde7"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "/mission: not supported yet",
+        "before_frame": {
+          "file": "kb27.png",
+          "sha256": "212e142bffc386145a2f287ea1ea2f60c3f8a6d49855bdc3d557ac6006f305da"
+        },
+        "frame": {
+          "file": "k27.png",
+          "sha256": "04db73d9f154a46b44072ac018de490a0fa125efd4d2b5fb931614e4db79c3be"
+        }
+      }
+    },
+    {
+      "command": "/regionmap",
+      "reference": {
+        "menu": "cnqframe",
+        "log": [],
+        "frame": {
+          "file": "r28.png",
+          "sha256": "17a55d48dde998a147d0cedbcacca120c420bd6102785a8808d9d3acceea4e17"
+        }
+      },
+      "kuluu": {
+        "input_mode": "menu",
+        "observed": "Conquest map with Regional Control and Regional Influence. No new chat line.",
+        "before_frame": {
+          "file": "kb28.png",
+          "sha256": "96bafa76b06b179c803c5206392313ab9dc654753c2ecf1a0c921f4d84104520"
+        },
+        "frame": {
+          "file": "k28.png",
+          "sha256": "f89c1cf1abc40de136b93ca6e9d4df1d825bfaa379ecc18154474e8ef0318c67"
+        }
+      }
+    },
+    {
+      "command": "/besiegemap",
+      "reference": {
+        "menu": null,
+        "log": [],
+        "frame": {
+          "file": "r29.png",
+          "sha256": "d6d02140ded3ef05c6e29072662702476afb3200595d9b71133019abf3b7d7f1"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "/besiegemap: not supported yet",
+        "before_frame": {
+          "file": "kb29.png",
+          "sha256": "b8d0068b917b4f352180691b6d724e8ad451c7d51a19724dd09a22f6098fa69c"
+        },
+        "frame": {
+          "file": "k29.png",
+          "sha256": "cebf51b185bb64ab165b25765f08a72a8c44628afbf03fd3bdcade70eeb0676c"
+        }
+      }
+    },
+    {
+      "command": "/campaignmap",
+      "reference": {
+        "menu": "cnqframe",
+        "log": [],
+        "frame": {
+          "file": "r30.png",
+          "sha256": "313a8d3ffbfbad13d2ebd5f10cb504d6e29c99a678af21d2b079cb2eac435a05"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "/campaignmap: not supported yet",
+        "before_frame": {
+          "file": "kb30.png",
+          "sha256": "22d5c63caf10b638b60bf9b35b68c87f3b091e26e685679a1c740c8b3906903c"
+        },
+        "frame": {
+          "file": "k30.png",
+          "sha256": "07f669e5eb2ac6555c7e66c128a320c9209de377c82df6caa225cdb1de24ca89"
+        }
+      }
+    },
+    {
+      "command": "/colonizationmap",
+      "reference": {
+        "menu": null,
+        "log": [],
+        "frame": {
+          "file": "r31.png",
+          "sha256": "bd667dcff0aeb0cb662277c9a9f6b7e7d8a49c200cb09b750131ca7cda1b7247"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "/colonizationmap: not supported yet",
+        "before_frame": {
+          "file": "kb31.png",
+          "sha256": "b723ad058ec1ddf8e000fdc06cee22963a3546d9a0d34555e0d08297d928e579"
+        },
+        "frame": {
+          "file": "k31.png",
+          "sha256": "35c6345622502be350e0c615792cbf14e3c7f0492987a7892bcaee9269254f18"
+        }
+      }
+    },
+    {
+      "command": "/guide",
+      "reference": {
+        "menu": "guide00",
+        "log": [],
+        "frame": {
+          "file": "r32.png",
+          "sha256": "1c361971faf9a5098a3f5d3cc3c98d10bb6dadcb54f1b1a43644d727991d1be8"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "/guide: not supported yet",
+        "before_frame": {
+          "file": "kb32.png",
+          "sha256": "7b81ef2628fb03e1b56d03617ff774f7b430dc4e2a9ad5721a61fed399fe82c4"
+        },
+        "frame": {
+          "file": "k32.png",
+          "sha256": "e1f1d9a5f64782618c2443417fb9a757f50979d96077b9330f7b20f938f80f9f"
+        }
+      }
+    },
+    {
+      "command": "/primer",
+      "reference": {
+        "menu": "guide00",
+        "log": [],
+        "frame": {
+          "file": "r33.png",
+          "sha256": "b3be8ecddeb02f5c30a07b4dbfbbe54ae8b0518c1232a42e92eb9a9e1b237465"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "/primer: not supported yet",
+        "before_frame": {
+          "file": "kb33.png",
+          "sha256": "c67db0eab567b71393879cee24e6052b085950b6521247ac49c8abc802bd1685"
+        },
+        "frame": {
+          "file": "k33.png",
+          "sha256": "af1d0cda447201a1e983e724f548381405c2f75ed65b1f0ee56cfa212b17b873"
+        }
+      }
+    },
+    {
+      "command": "/friendlist",
+      "reference": {
+        "menu": "friend",
+        "log": [],
+        "frame": {
+          "file": "r34.png",
+          "sha256": "3439a6b66780ebbf0efab4192a171285f073bed9a2992da34cef16249d6002d3"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "/friendlist: not supported yet",
+        "before_frame": {
+          "file": "kb34.png",
+          "sha256": "3d50e0d77eaee2d9221bc4eeffffb9171dd224740f6ed55527935ad37bd3718a"
+        },
+        "frame": {
+          "file": "k34.png",
+          "sha256": "40e2e2b6867144ef6b0c1e2a037fcafc913492007f55a50298e06f29cd0397d8"
+        }
+      }
+    },
+    {
+      "command": "/blacklist",
+      "reference": {
+        "menu": "blklist",
+        "log": [],
+        "frame": {
+          "file": "r35.png",
+          "sha256": "75faf8acb99993d340b341cf933062931ba3788e1384c9b37275eb0b2e85066e"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "/blacklist: not supported yet",
+        "before_frame": {
+          "file": "kb35.png",
+          "sha256": "ddddc77cfe99fad053d1408d1b5a0dd1ef1f2b907d94c8457746d70e735db49f"
+        },
+        "frame": {
+          "file": "k35.png",
+          "sha256": "265dd787b277e6f77ed1b4493d42a2e7f9a4c681a6c39e7ac38220b5194f52ee"
+        }
+      }
+    },
+    {
+      "command": "/mutelist",
+      "reference": {
+        "menu": "scresult",
+        "log": [
+          [
+            121,
+            "Search result: 0 people found in all known areas."
+          ]
+        ],
+        "frame": {
+          "file": "r36.png",
+          "sha256": "0ce44b87cd1d018c5243d3836e2e959279801841a7f34ff92eb18d2e6cd440d4"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "/mutelist: not supported yet",
+        "before_frame": {
+          "file": "kb36.png",
+          "sha256": "92f1cb3e4ae0062df8d38fbea0fda2afbd8e04db387371490d76aebbf11ed4a0"
+        },
+        "frame": {
+          "file": "k36.png",
+          "sha256": "537cd51c7f96503831055930cbf32f9890f92a456c0bda0c0a31e27bfc727246"
+        }
+      }
+    },
+    {
+      "command": "/recruitlist",
+      "reference": {
+        "menu": "scresult",
+        "log": [
+          [
+            121,
+            "Search result: 0 people found in all known areas."
+          ]
+        ],
+        "frame": {
+          "file": "r37.png",
+          "sha256": "a459db02846bf2ae5210d7eee39ace86ad28c1178f13414026a3b57ceee7bf98"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "/recruitlist: not supported yet",
+        "before_frame": {
+          "file": "kb37.png",
+          "sha256": "58f8da67207bb1bd6e8a49dd5a6b0d642fc98f256677b870690687f58864f833"
+        },
+        "frame": {
+          "file": "k37.png",
+          "sha256": "e230a0244d093ced0983667b5ffb311447b3dc594855774520f58fe54897007e"
+        }
+      }
+    },
+    {
+      "command": "/search",
+      "reference": {
+        "menu": "scresult",
+        "log": [
+          [
+            121,
+            "Search result: Only one person found in this area."
+          ]
+        ],
+        "frame": {
+          "file": "r38.png",
+          "sha256": "8e817c014d1b4b05c2791af57f76d16ff2a3884b8332057a4b8f0eab326b88e3"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "/search: not supported yet",
+        "before_frame": {
+          "file": "kb38.png",
+          "sha256": "16bdffc91b20c03f5c8ebcbc992f03ff2211e94034064a00f039f2578dc6ceb4"
+        },
+        "frame": {
+          "file": "k38.png",
+          "sha256": "faaf3973733127d71ca7b9ae4dcf9a79296efe3bce8c3b26f789eb8eeef4da7d"
+        }
+      }
+    },
+    {
+      "command": "/sea",
+      "reference": {
+        "menu": "scresult",
+        "log": [
+          [
+            121,
+            "Search result: Only one person found in this area."
+          ]
+        ],
+        "frame": {
+          "file": "r39.png",
+          "sha256": "3817d61a03350e6b51c5784267b1e2cdf0a83cbd33d5e77819728d3e5dfec6f1"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "/search: not supported yet",
+        "before_frame": {
+          "file": "kb39.png",
+          "sha256": "07e5d15a7ee8d07b723b3f3ab4a092e5021f67e0c7eb8c528a3bfdeb26f8022c"
+        },
+        "frame": {
+          "file": "k39.png",
+          "sha256": "2bdd053d8703f0b32bbf9737bf47d60bb578f9a8e17fed3787b3d8709531ae49"
+        }
+      }
+    },
+    {
+      "command": "/linkshellmes",
+      "reference": {
+        "menu": null,
+        "log": [
+          [
+            205,
+            "[1]< Surveyls: Surveyref >"
+          ],
+          [
+            205,
+            "Survey message (2026, Nov. 12 23:46:28)"
+          ]
+        ],
+        "frame": {
+          "file": "r40.png",
+          "sha256": "03b6622fa92f2dfbd771fbe0dba1a479007e21fd7739c6ca37c12a3a68cffaed"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "/linkshellmes: not supported yet",
+        "before_frame": {
+          "file": "kb40.png",
+          "sha256": "74f66f68872727f16043be5b798a09e4891c061962b1d321283401e562aaba8f"
+        },
+        "frame": {
+          "file": "k40.png",
+          "sha256": "08e17150a6dc9064aa7c06c9ac1505323dae9f37aed1e57939aa43411e6d72b2"
+        }
+      }
+    },
+    {
+      "command": "/lsmes",
+      "reference": {
+        "menu": null,
+        "log": [
+          [
+            205,
+            "[1]< Surveyls: Surveyref >"
+          ],
+          [
+            205,
+            "Survey message (2026, Nov. 12 23:46:28)"
+          ]
+        ],
+        "frame": {
+          "file": "r41.png",
+          "sha256": "2ba18f24c5708e8ed6f70805f866ca318c6be709feb736943104572e7cd99131"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "/linkshellmes: not supported yet",
+        "before_frame": {
+          "file": "kb41.png",
+          "sha256": "2f0f9553043f3a399eb555b7100bb84722076e823c39aac503748cd5cef8c385"
+        },
+        "frame": {
+          "file": "k41.png",
+          "sha256": "6bae0198c47a59477efd89ec65ca6b2e0030fda6d044699a4d1a121240ec2cc2"
+        }
+      }
+    },
+    {
+      "command": "/ls2mes",
+      "reference": {
+        "menu": null,
+        "log": [
+          [
+            123,
+            "No linkshell items equipped."
+          ]
+        ],
+        "frame": {
+          "file": "r42.png",
+          "sha256": "bdc8df0f7cafffd4132643c24b67d370ec043411ea50a2952b035e466d0fbe76"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "/linkshell2mes: not supported yet",
+        "before_frame": {
+          "file": "kb42.png",
+          "sha256": "7b408752860f9fc1ecbf787f6889aa85130b30307b0ce142f4cab8a8934a3ead"
+        },
+        "frame": {
+          "file": "k42.png",
+          "sha256": "214381bd0e7e6744303245577e6f0025be10166c800dac303463f53b14e9115f"
+        }
+      }
+    },
+    {
+      "command": "/makelinkshell",
+      "reference": {
+        "menu": null,
+        "log": [],
+        "frame": {
+          "file": "r43.png",
+          "sha256": "cfc9a1e4097f2b7a542e396d3acc99885f7b0d4cd20b6b944c81f6c6cfef7ef5"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "/makelinkshell: not supported yet",
+        "before_frame": {
+          "file": "kb43.png",
+          "sha256": "63e1dd3c162bba9fe57a5083cbfe5c9540d6291b895bca3091673678b8244ed7"
+        },
+        "frame": {
+          "file": "k43.png",
+          "sha256": "b153db36f5241b0ae5e14fae2c98c513e094926972b2affef5bac7651477b9d1"
+        }
+      }
+    },
+    {
+      "command": "/breaklinkshell",
+      "reference": {
+        "menu": null,
+        "log": [],
+        "frame": {
+          "file": "r44.png",
+          "sha256": "0cc7324dadcf9fd75eb81ebc58185dbadcf877c26328953452bc29cc8e59f7bb"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "/breaklinkshell: not supported yet",
+        "before_frame": {
+          "file": "kb44.png",
+          "sha256": "fb46af1db149589562449b4c731b92572804f6533a65aa1255e03805679bf930"
+        },
+        "frame": {
+          "file": "k44.png",
+          "sha256": "1d21d516c13d92b476c667ab61ca1a0eb89c38dedeacb29c5462cfc08ff26de5"
+        }
+      }
+    },
+    {
+      "command": "/partycmd",
+      "reference": {
+        "menu": null,
+        "log": [],
+        "frame": {
+          "file": "r45.png",
+          "sha256": "31d6682fe76437e6e92540f399067286a71523c2d3720f0bbb9bcae4c26e808d"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "No new chat line.",
+        "before_frame": {
+          "file": "kb45.png",
+          "sha256": "1f9ebc1629475adbaf1d5c47425e8bb8be040301370cd16aee9ce1b294cda113"
+        },
+        "frame": {
+          "file": "k45.png",
+          "sha256": "5482245d5a8c137dd2f90ac043df477de1960a7aecbd81d3171ecd533778709b"
+        }
+      }
+    },
+    {
+      "command": "/acmd",
+      "reference": {
+        "menu": null,
+        "log": [],
+        "frame": {
+          "file": "r46.png",
+          "sha256": "01fa91b531d3194a7c94f2118d354bbc737bd0eb26b1864a0365bed49d79fed5"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "/alliancecmd: not supported yet",
+        "before_frame": {
+          "file": "kb46.png",
+          "sha256": "e3ceeff37141f23cd639a07899ca0b540d7f5bce1365f8e1298af47e1a36069d"
+        },
+        "frame": {
+          "file": "k46.png",
+          "sha256": "0b550518c8a3fed891a8aec54dc2d78e3f930e72c338974cce524043015cc32c"
+        }
+      }
+    },
+    {
+      "command": "/ag",
+      "reference": {
+        "menu": null,
+        "log": [],
+        "frame": {
+          "file": "r47.png",
+          "sha256": "7caf2d5379d8705c94414c0b486c709500847e4ed230969e230f8c2b36c15677"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "/autogroup: not supported yet",
+        "before_frame": {
+          "file": "kb47.png",
+          "sha256": "41f5d40ee362f28475ac697135e3691a62b29ce49d0fe20f36a9c013f4a3d780"
+        },
+        "frame": {
+          "file": "k47.png",
+          "sha256": "c81b86c8f70c537f30a21a08c3d4e75795c65897cf07e333f13e2ddac478e2b3"
+        }
+      }
+    },
+    {
+      "command": "/propose",
+      "reference": {
+        "menu": null,
+        "log": [
+          [
+            9,
+            ""
+          ],
+          [
+            9,
+            "\turveyrefs proposal to all (cast vote with command: \"/vote ?\"): "
+          ]
+        ],
+        "frame": {
+          "file": "r48.png",
+          "sha256": "e41fb0e156147ea9ca77681113fb9e83845b03aed9ad20297aa9eb895942fde0"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "/nominate: not supported yet",
+        "before_frame": {
+          "file": "kb48.png",
+          "sha256": "0d19a282ef8cf75953437a44b0d5ec2e9eccd55d8041b6661bd547ec132bc9c5"
+        },
+        "frame": {
+          "file": "k48.png",
+          "sha256": "f0ca99ace1b12fa0532d3e562bee18c84ae66b37c0993972459e3c32d0eb9320"
+        }
+      }
+    },
+    {
+      "command": "/returntrust",
+      "reference": {
+        "menu": null,
+        "log": [
+          [
+            157,
+            ">> /returntrust"
+          ],
+          [
+            157,
+            "...A command error occurred."
+          ]
+        ],
+        "frame": {
+          "file": "r49.png",
+          "sha256": "b3db206a75a0fed04f91ee0be4be6b468c5c651464284141a2429729cdfbdbc7"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "Two yellow command-error lines.",
+        "before_frame": {
+          "file": "kb49.png",
+          "sha256": "bcfff96968bdf7a6d7b111e94a3085cf27c4130a0b3470b615f083491108338c"
+        },
+        "frame": {
+          "file": "k49.png",
+          "sha256": "8dd9e7edc3051d311b4624a80b09cadbd5b14695d5e81f86c4c5865ef459e0fa"
+        }
+      }
+    },
+    {
+      "command": "/lockstyle",
+      "reference": {
+        "menu": null,
+        "log": [
+          [
+            121,
+            "yStyle lock mode is disabled."
+          ]
+        ],
+        "frame": {
+          "file": "r50.png",
+          "sha256": "a2e17bd632f4ef218444dbec1fc3867fb1e26f208c6992bf42aa9097681f99b8"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "Style lock mode is disabled. Shown in white.",
+        "before_frame": {
+          "file": "kb50.png",
+          "sha256": "427298c71bae9db9ee32d572dfc1c1f09d690db81502a55e46667819daacc94e"
+        },
+        "frame": {
+          "file": "k50.png",
+          "sha256": "b96a1f024c842583255dddb384477949c93c2c9e2a6fa41d52809d22c7a2b1db"
+        }
+      }
+    },
+    {
+      "command": "/bmap",
+      "reference": {
+        "menu": "cnqframe",
+        "log": [],
+        "frame": {
+          "file": "r51.png",
+          "sha256": "e45299d0d25435c50bab57b6de37aadb7b80ba48cccfd37fb63fd9dc859871a1"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "/besiegemap: not supported yet",
+        "before_frame": {
+          "file": "kb51.png",
+          "sha256": "1563c44c44f62251104e505978d6484087cc2bb5867bd8ed5f2d1f7f245bef7e"
+        },
+        "frame": {
+          "file": "k51.png",
+          "sha256": "1b8c3568faeea7e0a49ec6f10b2630cbb8869daa279b29e769d55913ad9d5450"
+        }
+      }
+    },
+    {
+      "command": "/cmap",
+      "reference": {
+        "menu": null,
+        "log": [],
+        "frame": {
+          "file": "r52.png",
+          "sha256": "8af7dbd5b3e6c9dd326b0e9a12be4a0e27b45c2b876a7e1118408ee17ddd9e90"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "/campaignmap: not supported yet",
+        "before_frame": {
+          "file": "kb52.png",
+          "sha256": "c4e324e7c1cecbeb27d97bf42853fdf1b78f69ae6ad9a2de44b5dbad2d8813e3"
+        },
+        "frame": {
+          "file": "k52.png",
+          "sha256": "8438ce59ef4bfb70544228e399999e805d2ab6e9187352d18728da00e5b338c7"
+        }
+      }
+    },
+    {
+      "command": "/colmap",
+      "reference": {
+        "menu": "cnqframe",
+        "log": [],
+        "frame": {
+          "file": "r53.png",
+          "sha256": "27dc457bcf5b58a6203fa126436193729e00c9b7c9e52bf398459ae1c1187088"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "/colonizationmap: not supported yet",
+        "before_frame": {
+          "file": "kb53.png",
+          "sha256": "610eea6a1d560f4c43d73a5ec99341e8ea6caa8310a12effa42504d20e95176e"
+        },
+        "frame": {
+          "file": "k53.png",
+          "sha256": "a875c3f52467fd78064639d05f9f1686214bac6630cdc73ca1d9c7eb86272c1d"
+        }
+      }
+    },
+    {
+      "command": "/blist",
+      "reference": {
+        "menu": "blklist",
+        "log": [],
+        "frame": {
+          "file": "r54.png",
+          "sha256": "ad329c4eab46d05e10dd287e279cba3914d2e3b8630e75c90eca99d92a4ebcc6"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "/blacklist: not supported yet",
+        "before_frame": {
+          "file": "kb54.png",
+          "sha256": "23bc2e09eb2404344090fc5bd2b03a9fd06c8701719392f419fafad9b5a49072"
+        },
+        "frame": {
+          "file": "k54.png",
+          "sha256": "fbffbce85b52f9b20b620a958aa84385b035669792c0700f8e98ca6100197f2a"
+        }
+      }
+    },
+    {
+      "command": "/flist",
+      "reference": {
+        "menu": "friend",
+        "log": [],
+        "frame": {
+          "file": "r55.png",
+          "sha256": "025974f9b74a2d9fe34c22001a0b1abd5c00d7224e0ff886854b746ef9d8c0d2"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "/friendlist: not supported yet",
+        "before_frame": {
+          "file": "kb55.png",
+          "sha256": "51b10f28956c8b54bf7d49a81acb8c3a9d1d51b0540b1a4f5c4d37782989329f"
+        },
+        "frame": {
+          "file": "k55.png",
+          "sha256": "120f8f4501a738919d3848386636d75953b337ccf134341892fac37f58c59a01"
+        }
+      }
+    },
+    {
+      "command": "/mlist",
+      "reference": {
+        "menu": "scresult",
+        "log": [
+          [
+            121,
+            "Search result: 0 people found in all known areas."
+          ]
+        ],
+        "frame": {
+          "file": "r56.png",
+          "sha256": "15f44a238770963cfed8f00d7ff31068971bcf0ad773712a0c51b0f94f2af187"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "/mutelist: not supported yet",
+        "before_frame": {
+          "file": "kb56.png",
+          "sha256": "124f4d101c343cb71b2a3ad365c99a9ca22fbc62eccbd1fdcdf12ab717495e8e"
+        },
+        "frame": {
+          "file": "k56.png",
+          "sha256": "4d3880a359bb78aaf8aed48954924ae685df632d86261ed0a4cf6853023cde94"
+        }
+      }
+    },
+    {
+      "command": "/rlist",
+      "reference": {
+        "menu": "scresult",
+        "log": [
+          [
+            121,
+            "Search result: 0 people found in all known areas."
+          ]
+        ],
+        "frame": {
+          "file": "r57.png",
+          "sha256": "4d10e73526730812af82645bf5dc9d1c76c55184dae1b016977a4d858d22d392"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "/recruitlist: not supported yet",
+        "before_frame": {
+          "file": "kb57.png",
+          "sha256": "e9dd6af43593208c31fe427be142fda0727bca93dabeec70ecc08dde59d9c5ff"
+        },
+        "frame": {
+          "file": "k57.png",
+          "sha256": "eb94cde17d4d23085d51ea8b5427697a7e9210a66be46c90fff75330ea5fb352"
+        }
+      }
+    },
+    {
+      "command": "/linkshell2mes",
+      "reference": {
+        "menu": null,
+        "log": [
+          [
+            123,
+            "No linkshell items equipped."
+          ]
+        ],
+        "frame": {
+          "file": "r58.png",
+          "sha256": "2169092663e43d1215ae4c5f064ae13e49026cb634a53e7e43ae02bf423d364f"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "/linkshell2mes: not supported yet",
+        "before_frame": {
+          "file": "kb58.png",
+          "sha256": "badde5f4294065af98a62f088baf2192a0b6a0e663a1854498c507d460f013cc"
+        },
+        "frame": {
+          "file": "k58.png",
+          "sha256": "00acec82e25c3fe9db5dd8eeb7921fd1f94a36891369b33b58fee76d3c4ebf33"
+        }
+      }
+    },
+    {
+      "command": "/l2 survey-command-probe",
+      "reference": {
+        "menu": null,
+        "log": [
+          [
+            213,
+            "[2]<Surveyref> survey-command-probe"
+          ],
+          [
+            123,
+            "{You do not have a linkshell item equipped.1"
+          ]
+        ],
+        "frame": {
+          "file": "r59.png",
+          "sha256": "7426dfb6b753eb1bf61c8eea02b0690f73789d3856c68a993151f2e700e4bfe0"
+        }
+      },
+      "kuluu": {
+        "input_mode": "chat",
+        "observed": "Input draft remains in chat mode.",
+        "before_frame": {
+          "file": "kb59.png",
+          "sha256": "4f26588ea7d8659ff61ac79cbaa4810e430702e615143e55e02e30f93c26064d"
+        },
+        "frame": {
+          "file": "k59.png",
+          "sha256": "845a37365ae20399502abe197ef1f415bba63bc34baf5dc26fba83ae92420fc7"
+        }
+      }
+    },
+    {
+      "command": "/linkshell2 survey-command-probe",
+      "reference": {
+        "menu": null,
+        "log": [
+          [
+            213,
+            "[2]<Surveyref> survey-command-probe"
+          ],
+          [
+            123,
+            "{You do not have a linkshell item equipped.1"
+          ]
+        ],
+        "frame": {
+          "file": "r60.png",
+          "sha256": "4083fc5baff2cf76ebb0b1f0b001d6ba836664561180fc0d9a5e151aa8e1d8a4"
+        }
+      },
+      "kuluu": {
+        "input_mode": "chat",
+        "observed": "Input draft remains in chat mode.",
+        "before_frame": {
+          "file": "kb60.png",
+          "sha256": "83e44c82b8d0c21c64e9c00d7e4bb201d3039370bc63ecbd63f27ab232f8dd10"
+        },
+        "frame": {
+          "file": "k60.png",
+          "sha256": "e8aef0e62635f76784aa0dfb3515e7ab09f08c131de8b390b8c8df3ce9465a38"
+        }
+      }
+    },
+    {
+      "command": "/yell survey-command-probe",
+      "reference": {
+        "menu": null,
+        "log": [
+          [
+            3,
+            "Surveyref[SGustaberg]: survey-command-probe"
+          ],
+          [
+            123,
+            "{You cannot use that command in this area.1"
+          ]
+        ],
+        "frame": {
+          "file": "r61.png",
+          "sha256": "a1c4a4d497055e1db356aa0144cc6c93deae1f355eb0fe05f2f34eb2821b27ba"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "/yell: not supported yet",
+        "before_frame": {
+          "file": "kb61.png",
+          "sha256": "2c12166b8f067d6ad20879ccbe7eceafb6095e247a97919d31da1ed59133d570"
+        },
+        "frame": {
+          "file": "k61.png",
+          "sha256": "f63046a3eae1a82608f57d207956c8d98c62fe3edf0732c41399084afdb2431d"
+        }
+      }
+    },
+    {
+      "command": "/sh survey-command-probe",
+      "reference": {
+        "menu": null,
+        "log": [
+          [
+            2,
+            "Surveyref : survey-command-probe"
+          ]
+        ],
+        "frame": {
+          "file": "r62.png",
+          "sha256": "d02ae049e56b0b1bf5cbbc6431dd8b4b4f631d4b640f3be7d98fd96cdfafb5f8"
+        }
+      },
+      "kuluu": {
+        "input_mode": "world",
+        "observed": "Surveynat : survey-command-probe. Shown in orange.",
+        "before_frame": {
+          "file": "kb62.png",
+          "sha256": "fcd8492e5d8b2222bce5c4d060cb5595b17b894d421281b316e9e91c4722ca23"
+        },
+        "frame": {
+          "file": "k62.png",
+          "sha256": "2a72de58ae125fcfc8e5a0ffb72abba1265644f4f28a9f6945a70e805b372079"
+        }
+      }
+    }
+  ]
+}

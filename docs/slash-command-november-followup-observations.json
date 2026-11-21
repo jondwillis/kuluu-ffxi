@@ -1,0 +1,565 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-20",
+  "artifact_root": "artifacts/parity-survey-f643-commands/followup",
+  "beads": [
+    "kuluu-next-1yjl.10",
+    "kuluu-next-1yjl.11.1",
+    "kuluu-next-zdd.23.8",
+    "kuluu-next-zdd.52",
+    "kuluu-next-1yjl.11"
+  ],
+  "reference": {
+    "commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game_version": "30261102_0",
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "settings": "Unchanged launcher baseline. All 36 effective getters matched on the motion and map launch, the Search launch and the jump burst.",
+    "font_texture_and_addon_provenance": "Original game fonts and textures, empty DAT and texture overrides, empty addon list, built-in control adapter only. Scene effects and enhanced nameplates disabled. Audio capture disabled.",
+    "effective_settings": {
+      "file": "effective-settings.json",
+      "sha256": "dc5458f13c2244b01c87a283b65211a86cea73316a41fbbd6c042829f8ee6535"
+    },
+    "search_effective_settings": {
+      "file": "search-effective-settings.json",
+      "sha256": "f806beb78ef147b555be23b8e5bd1856775914db35f5ce47289c9050f2a52b13"
+    },
+    "zone_trace": {
+      "file": "reference-observations.jsonl",
+      "sha256": "63a36d78f8fe62393e4c6931100f763f0c1d045874ac5b0f243b518199cca965"
+    }
+  },
+  "kuluu": {
+    "executable_sha256": "26d019bb8e106f6b5b17be72fef92e4e99f3c03408f1cd7b264c96cc30828c75",
+    "source_tree": "Existing November 16 build. Exact source revision and local build changes were unavailable.",
+    "profile": "Baseline menu, isolated Minimum graphics at 30 FPS, scale 1.0, 1280x720 logical and 2560x1440 capture.",
+    "trace": {
+      "file": "kuluu-observations.jsonl",
+      "sha256": "e397489fdc9c00925fbf792a6bb3f4378de53f730fc7cb2ac63e8e2595eadd8a"
+    }
+  },
+  "fixture": "Surveyref and Surveynat ran sequentially in South Gustaberg, zone 107. Game and local server were shared. Geometric positions differed.",
+  "automove": {
+    "owner": "kuluu-next-1yjl.10",
+    "scope": "One W/S keyboard reference trial in South Gustaberg. Actor standing, disengaged, no target.",
+    "standing": {
+      "movement": {
+        "distance": 0.0,
+        "seconds": 0.821
+      },
+      "log": []
+    },
+    "after_w_release": {
+      "movement": {
+        "distance": 4.038,
+        "seconds": 0.822
+      },
+      "log": []
+    },
+    "after_same_direction_w_tap": {
+      "distance": 2.713,
+      "seconds": 0.547
+    },
+    "after_repeated_automove": {
+      "distance": 2.729,
+      "seconds": 0.547
+    },
+    "after_opposite_s_tap_and_release": {
+      "distance": 0.0,
+      "seconds": 0.549
+    },
+    "conclusion": "Bare /automove is silent. It leaves a stationary actor stationary. During forward movement it latches continued movement after W release. Same-direction W and another /automove continued movement in this trial. An opposite S tap and release stopped it.",
+    "kuluu": "Bare /automove leaves the actor stationary and prints /automove: not supported yet.",
+    "kuluu_frame": {
+      "file": "k-automove-standing.png",
+      "sha256": "1f9fdada28dc25ded93683b05a1b85170a4845b213911178f1a8de39617ec5c3"
+    },
+    "limits": "Kuluu active latching and cancellation are pending implementation. Other directional holds, gamepad and zone reset are still separate acceptance."
+  },
+  "chair_and_jump": {
+    "owner": "kuluu-next-1yjl.11.1",
+    "scope": "Standing, chair-seated and healing cases in South Gustaberg. Passive zone opcode/size probe omitted regular position updates and actor refreshes.",
+    "standing_jump": {
+      "log": [],
+      "packets": [
+        [
+          "out",
+          "0x11D",
+          12
+        ],
+        [
+          "in",
+          "0x11E",
+          8
+        ]
+      ],
+      "reference_snapshot": {
+        "file": "ref-jump-stand.png",
+        "sha256": "6b16e1cd669e6d4a9b27f0e1ef8d614df84d4cd4c4b054a3fa55ce60326893ba"
+      },
+      "kuluu": "/jump: not supported yet",
+      "kuluu_frame": {
+        "file": "k-jump-stand.png",
+        "sha256": "a83c6f94bb7076c27741b662f803182396d91cede34214124bc316a6fa3c4e12"
+      },
+      "consecutive_capture": {
+        "trace": {
+          "file": "jump-burst/trace.json",
+          "sha256": "28352d8618d8c2a4aa6a087241021a2258690a073964f0d20c21d11150da5a85"
+        },
+        "frames": 31,
+        "command_at": "185931.134189000",
+        "packets": [
+          [
+            "out",
+            285,
+            12
+          ],
+          [
+            "in",
+            286,
+            8
+          ]
+        ],
+        "contact_sheet": {
+          "file": "jump-burst/contact.png",
+          "sha256": "635d52ffa3178af7d745e6f64edc355172da117eda2be8d0ae47335db9f9c175"
+        },
+        "visible_sequence": "One standing jump. Movement onset is visible around 0.205 s after submit, the actor is airborne in frames 12 through 18, and lands by about 0.823 s. These are sampled bounds for one trial."
+      }
+    },
+    "sitting": {
+      "log": [],
+      "packets": [
+        [
+          "out",
+          "0x113",
+          12
+        ],
+        [
+          "in",
+          "0x0DF",
+          40
+        ],
+        [
+          "in",
+          "0x037",
+          96
+        ]
+      ],
+      "observed_self_status": 63,
+      "reference_frame": {
+        "file": "ref-sitchair-seated.png",
+        "sha256": "fb401296319ee0505adacdb93f8aa35524cc5a5db39dd64a2c82fcb3301780c7"
+      },
+      "kuluu": "/sitchair: not supported yet",
+      "kuluu_frame": {
+        "file": "k-sitchair-stand.png",
+        "sha256": "28200a0ce8caff320147b6dbb48b2c281cace462a45beb64e87d53853e0ba8dc"
+      },
+      "presentation": "The sampled posture shows the actor seated on a chair with framing pulled back. At this capture the nameplate is still visible."
+    },
+    "jump_while_seated": {
+      "log": [
+        [
+          123,
+          "You cannot perform that action while sitting."
+        ]
+      ],
+      "packets": [],
+      "reference_frame": {
+        "file": "ref-jump-chair.png",
+        "sha256": "ffd8e2d2e4048bcafbfcca831be0468341c33c94c0d6f174cd325858b4c4c4e5"
+      }
+    },
+    "standing_again": {
+      "log": [],
+      "packets": [
+        [
+          "out",
+          "0x113",
+          12
+        ],
+        [
+          "in",
+          "0x0DF",
+          40
+        ],
+        [
+          "in",
+          "0x037",
+          96
+        ],
+        [
+          "out",
+          "0x113",
+          12
+        ]
+      ],
+      "observed_self_status": 0,
+      "observation": "The second 0x113 send followed the first by approximately 3.76 seconds.",
+      "reference_frame": {
+        "file": "ref-sitchair-stood.png",
+        "sha256": "110c0c0f624fc5aecb8d352204821217d373689481eedce9cc59b7735e92767c"
+      }
+    },
+    "healing": {
+      "observed_self_status": 33,
+      "jump_line": [
+        [
+          123,
+          "You cannot use that command while healing."
+        ]
+      ],
+      "sitchair_line": [
+        [
+          123,
+          "You cannot use that command while healing."
+        ]
+      ],
+      "observation": "Neither action command sent an action request. The jump sample contains received healing updates.",
+      "reference_jump_frame": {
+        "file": "ref-jump-heal.png",
+        "sha256": "6e6d5a781bbdd820efc0e927bdea25683a378ae08b75bdce046fef7dd3f84255"
+      },
+      "reference_sitchair_frame": {
+        "file": "ref-sitchair-heal.png",
+        "sha256": "52e99cff4beaf9d52859ba08fc017d9a378335eaa5e5f6b7db81a78edf95b5bd"
+      },
+      "kuluu_jump_frame": {
+        "file": "k-jump-heal.png",
+        "sha256": "aacdeedc7c0cddcb62fcb14fb62860a3cd4c5be7af0db6853def783480a313bc"
+      },
+      "kuluu_sitchair_frame": {
+        "file": "k-sitchair-heal.png",
+        "sha256": "00b60f8b497404db7cbfafebef2450e7b1ccf1add2734bc78341fcf7e4cdc705"
+      }
+    },
+    "payload_and_motion_prior": "docs/action-shorthand-observations.json records original chair request modes and October duration. November role/axis values here come from zone opcode and status samples.",
+    "limits": "Chair model and motion resource provenance, observer view, other numbered chairs and close synchronization across clients remain open."
+  },
+  "region_maps": {
+    "owner": "kuluu-next-zdd.23.8",
+    "method": "Start in world, wait between commands, observe the initial map, press Escape and settle before the next command. All aliases were tested separately.",
+    "renewal": "The first /besiegemap opened a cold Region Info cache. It issued one c2s 0x05A and received s2c 0x05E and 0x071. Warm subsequent openings added no observed zone requests.",
+    "limits": "Cold Campaign and Colonization data acquisition, nonzero points, later data loading and marker or panel interactions remain separate evidence cases.",
+    "rows": [
+      {
+        "command": "/besiegemap",
+        "reference_page": "Besieged page with Orders and Battle Status on the right, Aht Urhgan markers, Imperial Standing box.",
+        "reference_packets": [
+          [
+            "out",
+            "0x05A",
+            4
+          ],
+          [
+            "in",
+            "0x05E",
+            180
+          ],
+          [
+            "in",
+            "0x071",
+            204
+          ]
+        ],
+        "reference_frame": {
+          "file": "ref-besiegemap.png",
+          "sha256": "a3c581777af326d0f610c50df0df26b33f70ffaedbba243745c449888ccbda97"
+        },
+        "kuluu": "No map opens. The command reports unsupported.",
+        "kuluu_frame": {
+          "file": "k-besiegemap.png",
+          "sha256": "4c9ce73dcec234a15bed1c0256b18bc424b693003017fdedfcf0093f7439b5a9"
+        }
+      },
+      {
+        "command": "/campaignmap",
+        "reference_page": "Campaign page with front and stronghold markers and help Now obtaining information from server.",
+        "reference_packets": [],
+        "reference_frame": {
+          "file": "ref-campaignmap.png",
+          "sha256": "82eeb666d0bc72938a724626991befe50a1ee94a34c286cb0f4415ddc1f8fd81"
+        },
+        "kuluu": "No map opens. The command reports unsupported.",
+        "kuluu_frame": {
+          "file": "k-campaignmap.png",
+          "sha256": "dec4954d5ba752edcb68b0e4b331e8b132cb28879986595f23b5dc7d0ca25ce3"
+        }
+      },
+      {
+        "command": "/colonizationmap",
+        "reference_page": "Colonization page with Adoulin markers and Bayld box.",
+        "reference_packets": [],
+        "reference_frame": {
+          "file": "ref-colonizationmap.png",
+          "sha256": "b2d5f2fb426efa803125451f4317e69f92da64d1491a6afcfeb0dc3fdc7e73d1"
+        },
+        "kuluu": "No map opens. The command reports unsupported.",
+        "kuluu_frame": {
+          "file": "k-colonizationmap.png",
+          "sha256": "8c446563f37f9350f81c44f4e52bda52eff4d402f651cddfdd3e6011fd3ac8af"
+        }
+      },
+      {
+        "command": "/bmap",
+        "reference_page": "Same Besieged page as /besiegemap.",
+        "reference_packets": [],
+        "reference_frame": {
+          "file": "ref-bmap.png",
+          "sha256": "38343a89978138a8b9c970ab0aa2ec68d68d17a8cc9ed12ccca1f0ed3064b095"
+        },
+        "kuluu": "No map opens. The command reports unsupported.",
+        "kuluu_frame": {
+          "file": "k-bmap.png",
+          "sha256": "aafe14ad82e306526db24932d4e8f00a2734741e9199c85b10c9fae2e3aad522"
+        }
+      },
+      {
+        "command": "/cmap",
+        "reference_page": "Same Campaign page as /campaignmap.",
+        "reference_packets": [],
+        "reference_frame": {
+          "file": "ref-cmap.png",
+          "sha256": "8c6404f07c0923a1c95c87a9a90d3a67f9be20425828507c9ef8b8fdd0f2ab34"
+        },
+        "kuluu": "No map opens. The command reports unsupported.",
+        "kuluu_frame": {
+          "file": "k-cmap.png",
+          "sha256": "9b6c5a013daa0ad4c3942f032b8509267c5a11bf3c074ec1bd5e37d33a07aa27"
+        }
+      },
+      {
+        "command": "/colmap",
+        "reference_page": "Same Colonization page as /colonizationmap.",
+        "reference_packets": [],
+        "reference_frame": {
+          "file": "ref-colmap.png",
+          "sha256": "46aeb748f5e098ff59d38b3535dd45bf1271bc11cef97d3bfef9ee0c6bb67675"
+        },
+        "kuluu": "No map opens. The command reports unsupported.",
+        "kuluu_frame": {
+          "file": "k-colmap.png",
+          "sha256": "ac2d30e5079048ad4213f07f8b772b617b27cb1a1fc67ea9932f408a721b8d2f"
+        }
+      },
+      {
+        "command": "/regionmap",
+        "reference_page": "Conquest page with Balance of Power, Conquest Points and Bastok crest.",
+        "reference_packets": [],
+        "reference_frame": {
+          "file": "ref-regionmap.png",
+          "sha256": "9df53e968c6793ed536c4121b672647a3d35e42b0a009b382156c75a57069d5a"
+        },
+        "kuluu": "Conquest opens.",
+        "kuluu_frame": {
+          "file": "k-regionmap.png",
+          "sha256": "77af49f279740f31c5d6cc9db8a50e26060250022192c9826e4ce87fec781d0d"
+        }
+      }
+    ]
+  },
+  "player_search": {
+    "owner": "kuluu-next-zdd.52",
+    "method": "Restart the reference with built-in Winsock tracing. Retain only Search TCP on loopback port 58002 during in-zone input. Discard launch and unrelated network output.",
+    "framing": "Each command establishes a Search TCP connection, sends one framed request and reads an 8-byte header plus the remainder. The existing Search Blowfish and MD5 contract decrypts and validates both directions.",
+    "known_filters": "The observed Current Area request uses type 0x03 with query length 21, condition size 4 at offset 0x10 and the zone byte 107 at offset 0x13. World uses type 0x00, query length 19 and condition size 2.",
+    "alias_equivalence": "The two Current Area aliases agree through the observed query fields. The second frame includes stale previous response bytes after the query region. Treat those bytes as unqualified tail state.",
+    "responses": "Final type 0x80. The entry-region end comes from offset 0x08 and count is at 0x0E. Rows start at 0x18, with a length byte and MSB-first packed fields.",
+    "rows_contract": "The shared player field decoder interprets each captured entry. Current Area rows were from zone 107. Both aliases produced count 2. World included zones 107 and 248, with count 4.",
+    "kuluu": "Both /search and /sea remain in world mode and report /search as unsupported.",
+    "kuluu_search_frame": {
+      "file": "k-search.png",
+      "sha256": "68165f65b022e773d2c2f5456cbc8cd97dd7a2306e386b795648033ff0869581"
+    },
+    "kuluu_sea_frame": {
+      "file": "k-sea.png",
+      "sha256": "b33a111d800744a378efb66b749d68f45bdca5c9af616b3698bd4bd245643cf1"
+    },
+    "decoded_summary": {
+      "file": "tcp-search-decoded-summary.json",
+      "sha256": "4a2fd12ab72043a6b12a634b761853df1e7c607cf8bb36414573ba319ce5e8d5"
+    },
+    "rows": [
+      {
+        "command": "/search",
+        "scope": "Current Area",
+        "tcp": {
+          "request_len": 76,
+          "request_type": 3,
+          "request_flags": 128,
+          "request_field_0x08": 21,
+          "response_len": 104,
+          "response_type": 128,
+          "response_flags": 128,
+          "response_field_0x08": 84,
+          "response_field_0x0e": 2,
+          "checksum": "verified for both frames"
+        },
+        "row_count": 2,
+        "row_areas": [
+          107
+        ],
+        "anonymous_row_count": 2,
+        "reference_log": [
+          [
+            121,
+            "Search result: 2 people found in this area."
+          ]
+        ],
+        "reference_frame": {
+          "file": "tcp-search-1.png",
+          "sha256": "83ac75d6451e483e066cab1f628bf682399a98ac0568081f0ef824485a6d5989"
+        },
+        "private_socket_trace": {
+          "file": "tcp-search-1.private.log",
+          "sha256": "9f091f32926a85fbaa6fbade281febd296f244d16e4d55c10c3ccc73e76bd9e3"
+        }
+      },
+      {
+        "command": "/sea",
+        "scope": "Current Area",
+        "tcp": {
+          "request_len": 76,
+          "request_type": 3,
+          "request_flags": 128,
+          "request_field_0x08": 21,
+          "response_len": 104,
+          "response_type": 128,
+          "response_flags": 128,
+          "response_field_0x08": 84,
+          "response_field_0x0e": 2,
+          "checksum": "verified for both frames"
+        },
+        "row_count": 2,
+        "row_areas": [
+          107
+        ],
+        "anonymous_row_count": 2,
+        "reference_log": [
+          [
+            121,
+            "Search result: 2 people found in this area."
+          ]
+        ],
+        "reference_frame": {
+          "file": "tcp-search-2.png",
+          "sha256": "63b875446048f464d0410af62e49f1eab6978a0b070337dc3602c7e0528a7df5"
+        },
+        "private_socket_trace": {
+          "file": "tcp-search-2.private.log",
+          "sha256": "ca0c26a7436fa93e4678aeaaa64aab0d88c2a97cb72da616135ec5d9d0aca0ce"
+        }
+      },
+      {
+        "command": "/sea all",
+        "scope": "World",
+        "tcp": {
+          "request_len": 76,
+          "request_type": 0,
+          "request_flags": 128,
+          "request_field_0x08": 19,
+          "response_len": 174,
+          "response_type": 128,
+          "response_flags": 128,
+          "response_field_0x08": 154,
+          "response_field_0x0e": 4,
+          "checksum": "verified for both frames"
+        },
+        "row_count": 4,
+        "row_areas": [
+          107,
+          248
+        ],
+        "anonymous_row_count": 3,
+        "reference_log": [
+          [
+            121,
+            "Search result: 4 people found in all known areas."
+          ]
+        ],
+        "reference_frame": {
+          "file": "tcp-search-3.png",
+          "sha256": "46a2b64279eb307b7ecc451f1415ed589d4665bf471adf2b6990e1000f9f92b2"
+        },
+        "private_socket_trace": {
+          "file": "tcp-search-3.private.log",
+          "sha256": "6159ac5144149285f24731a34f8dfef08a8188f191b95844fb13ea51ece5ca40"
+        }
+      }
+    ],
+    "limits": "Second Current Area zone field encoding, menu-origin request equivalence, pagination, zero results and Region query fields remain open. Raw frames stay in ignored local artifacts."
+  },
+  "trust_release": {
+    "owner": "kuluu-next-1yjl.11",
+    "scope": "Named active Trust release with /returntrust Shantotto. Both characters were standing, solo except for their own summoned Shantotto, outdoors in West Ronfaure.",
+    "fixture": "Surveysevr and Surveysevn, each with learned spell 896. Separate sequential launches on the same November game and trial server.",
+    "reference_profile": "The reference identity above also applies. All 36 effective baseline settings matched in this launch.",
+    "kuluu_identity": {
+      "source_commit": "2e017a36, clean prior survey worktree",
+      "executable_sha256": "d55ed752de22d74b3b9907fda3daec0564fc3775f5510c3e50c47eddb66fa53c",
+      "profile": "Baseline menu, Minimum graphics, 30 FPS, scale 1.0."
+    },
+    "input": {
+      "reference_summon": "/ma \"Shantotto\" Surveysevr",
+      "kuluu_summon": "/ma Shantotto <me>",
+      "release": "/returntrust Shantotto"
+    },
+    "reference_packet": {
+      "type": "c2s 0x01A",
+      "length": 28,
+      "target_id": 17188865,
+      "target_index": 1793,
+      "action_kind": 0,
+      "first_parameter": 1
+    },
+    "matched_outcome": "Both clients show the same cyan Shantotto farewell and return the party display to Solo.",
+    "farewell": "(Shantotto) I am hardly amazed at how well I've done, but I have to admit--it's been fun!",
+    "reference_log": [
+      [
+        210,
+        "(Shantotto) I am hardly amazed at how well I've done, but I have to admit--it's been fun!1"
+      ],
+      [
+        0,
+        ""
+      ]
+    ],
+    "limits": "The reference entity probe still listed Shantotto at the five-second sample. Actor model despawn timing and Kuluu packet ordering were outside this comparison. The bare no-Trust refusal is a separate case.",
+    "reference_observation": {
+      "file": "trust-release/reference.json",
+      "sha256": "331ea4974080cfccee580feef39ddc8565e515df6b7305c777fe36bfb474ae35"
+    },
+    "kuluu_observation": {
+      "file": "trust-release/kuluu.json",
+      "sha256": "d9f170d7e82449e44fa05683f02c046ce96884441667725fecb0be42f2028309"
+    },
+    "frames": [
+      {
+        "file": "trust-release/ref-summoned.png",
+        "sha256": "6c33f01249740cb6bf4550407a7f292463d6b38f436ff5e6343d13d9b8eba0c6"
+      },
+      {
+        "file": "trust-release/ref-released.png",
+        "sha256": "532d3526fccffaebc666faf16cbd4866a0ea187f9884049746aa1b6fe50a1e60"
+      },
+      {
+        "file": "trust-release/k-summoned.png",
+        "sha256": "4912480a966feb5b8ff6027d30919189caa21e610a7824f37e53090bc9ae513b"
+      },
+      {
+        "file": "trust-release/k-dismiss-early.png",
+        "sha256": "7a3255efc65a4f23a3f7524627979822469ea5603f1f1b137073d9d9b8e1b6df"
+      },
+      {
+        "file": "trust-release/k-dismiss-late.png",
+        "sha256": "79f2511c5d4b00a8ad0b08deb894504b91bbafe9e72042a76c31954a2b56e3f4"
+      },
+      {
+        "file": "trust-release/paired-summary.png",
+        "sha256": "f40f91fe645468c20f3af426bd0096a2d7061dec2c89929f4cdbaf5510222f23"
+      }
+    ]
+  }
+}
