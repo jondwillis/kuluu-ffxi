@@ -26,11 +26,25 @@ fn skill_to_suffix(skill: u8) -> Option<&'static str> {
 }
 
 pub fn cast_suffix(spell_id: u32) -> Option<&'static str> {
+    skill_to_suffix(spell_skill(spell_id)?)
+}
+
+fn spell_skill(spell_id: u32) -> Option<u8> {
     let id = u16::try_from(spell_id).ok()?;
     let i = SPELL_MAGIC_SKILL
         .binary_search_by_key(&id, |&(k, _)| k)
         .ok()?;
-    skill_to_suffix(SPELL_MAGIC_SKILL[i].1)
+    Some(SPELL_MAGIC_SKILL[i].1)
+}
+
+/// Whether the spell is Ninjutsu, the only kind `/ninjutsu` casts.
+pub fn is_ninjutsu(spell_id: u32) -> bool {
+    spell_skill(spell_id) == Some(SKILL_NINJUTSU)
+}
+
+/// Whether the spell is a song, the only kind `/song` casts.
+pub fn is_song(spell_id: u32) -> bool {
+    spell_skill(spell_id) == Some(SKILL_SINGING)
 }
 
 // vendor/server/src/map/ai/states/magic_state.cpp CMagicState::CMagicState packs the spell's FourCC — not its id —
@@ -73,6 +87,14 @@ mod tests {
         assert_eq!(cast_suffix(1), Some("wh"));
 
         assert_eq!(cast_suffix(144), Some("bk"));
+    }
+
+    #[test]
+    fn ninjutsu_and_songs_are_told_apart() {
+        // Utsusemi: Ichi, Valor Minuet, Cure.
+        assert!(is_ninjutsu(338) && !is_song(338));
+        assert!(is_song(394) && !is_ninjutsu(394));
+        assert!(!is_ninjutsu(1) && !is_song(1));
     }
 
     #[test]

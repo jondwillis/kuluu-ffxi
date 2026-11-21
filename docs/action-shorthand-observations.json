@@ -130,5 +130,81 @@
    "/itemsearch with an item in two or more containers prints one line for each container in container order; the reference form is unobserved."
   ],
   "unverified": "Request bytes were not captured natively for /mount; the server's answer shows that the request arrived. The style lock and item search request bytes are pinned by session tests."
+ },
+ "valid_forms": {
+  "date": "2026-11-20",
+  "scope": "Valid argument forms with the fixtures the October trials lacked: learned Ninjutsu and songs, two Trusts, a mount zone with mount key items, an avatar and a jug pet.",
+  "reference": {
+   "commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+   "runtime": "0.2.40, build 2026-11-02",
+   "game": "30261102_0",
+   "profile": "baseline launch baseline-mwhpe1v6; all 36 effective gfx getters read back at baseline values; original fonts and textures, empty overrides, built-in control adapter only",
+   "window": [
+    1280,
+    720
+   ],
+   "character": "Shadecheck (account jwref1102), West Ronfaure gate",
+   "method": "Lines through the control adapter's chat_send; a passive packet_in/packet_out listener in the adapter's Lua host. Trial artifacts/shorthand-c7a2/ref1 (timeline.jsonl and frames)."
+  },
+  "fixture": "GM commands: !changejob NIN, BRD, WHM, SMN and BST at 99; !addspell 338, 394, 1, 896, 898, 296; !additem 1179 x20 and 17860 x3; !addallmounts; !reset. Rows of chars, char_stats, char_jobs, char_inventory, char_equip, char_pet, char_exp, char_look, char_points, char_unlocks and char_spells were restored from a dump taken before the trials.",
+  "rows": [
+   {
+    "words": [
+     "/ninjutsu",
+     "/song"
+    ],
+    "observed": "'/ninjutsu \"Utsusemi: Ichi\" <me>' as NIN and '/song \"Valor Minuet\" <me>' as BRD send 0x01A category 3 with the spell id (338, 394) on the player and print 'starts casting'. Each word casts only its own kind: '/ninjutsu \"Valor Minuet\" <me>' as BRD and '/song \"Utsusemi: Ichi\" <me>' as NIN print the command error and send nothing. A learned spell the job cannot cast ('/ninjutsu' or '/magic \"Cure\"' as NIN) is also a command error.",
+    "unresolved": "With no target argument ('/ninjutsu \"Utsusemi: Ichi\"', '/ma \"Cure\"') chat_send gave the command error, with and without a current target. The typed-key route was not isolated, so Kuluu's existing no-target behaviour was not changed."
+   },
+   {
+    "words": [
+     "/returntrust"
+    ],
+    "observed": "'/returntrust all' with Shantotto (party slot 2) and Kupipi (slot 3) sends two 0x01A action 0 parameter 1 in one frame, Kupipi first, then Shantotto. The farewell lines follow in that order (mode 210) and the party box reads Solo."
+   },
+   {
+    "words": [
+     "/mount",
+     "/dismount"
+    ],
+    "observed": "'/mount raptor' in West Ronfaure with the mount key items sends 0x01A category 0x1A parameter 1 on the player, prints nothing, and the player rides (status 85). '/mount chocobo' while riding prints 'You cannot use that command while mounted.' (mode 123, error table entry 75) and sends nothing. '/dismount' sends 0x01A category 0x12 on the player."
+   },
+   {
+    "words": [
+     "/pet"
+    ],
+    "observed": "With a pet out the named command goes as 0x01A category 9 (job ability) with the ability id on the typed target: Carbuncle Retreat 89, Release 90 and Assault 88; jug Hare Heel 70, Stay 73, Leave 71 and 'Foot Kick' 672. The server prints '<name> uses <command>.' (mode 101). The name ignores letter case. Command error and no packet: an unknown name, a pet command the job does not hold (Heel as SMN; Sic as BST, whose list holds Ready instead), a job ability that is not a pet command (Call Beast), no target argument, and no pet.",
+    "data": "The install's command metadata (resource 81, ROM/118/114.DAT, byte 2 of each 48-byte record, stored unencoded) classes Fight, Heel, Leave, Sic, Stay, Ready, Assault, Retreat and Release as kind 2, ready moves as 18 and blood pacts as 6 and 10. The Hare's 0x0AC pet bits were 160, 161, 162 and 223; the ability id is 512 plus the bit."
+   },
+   {
+    "words": [
+     "/bstpet"
+    ],
+    "observed": "With the jug Hare '/bstpet N <me>' sends the Nth kind-18 pet ability: 1 sends 672, 3 sends 674, 4 sends 735. '/bstpet 0', '/bstpet 9' and a bare '/bstpet 1' print the command error. With Carbuncle, whose pet abilities are all blood pacts, '/bstpet 1' and '/bstpet 1 <me>' print the command error."
+   }
+  ],
+  "not_observed": [
+   "/macro book|set N: the palette after each form. A synthetic lctrl hold did not show the palette (kuluu-next-1yjl.11.6).",
+   "/equipset N and /lockstyleset N with a saved set (kuluu-next-1yjl.11.4).",
+   "/monsterskill as a Monstrosity character (kuluu-next-1yjl.11.5)."
+  ],
+  "kuluu": {
+   "build": "The commit that adds this section. First run nat1: executable sha256 907dd2a3a8a65729ae83079a827d4568975788766d63cd0ae2e40aba6d36b725. Mount-guard rerun nat2 after reading the mount from the snapshot: a6b37e7da642141f28b4062d13a3d6b5b1f4bd55148be21230f39cf6a904ea75. Minimum graphics, 30 FPS, baseline menu profile, 1280x720 logical.",
+   "character": "Shadenative (account jwnat1102) with the same GM fixtures at the same spot",
+   "method": "Lines typed through the key driver (Space, text, Enter); server lines from the agent event stream, local lines from frames. Trial artifacts/shorthand-c7a2/nat1.",
+   "matched": [
+    "/ninjutsu and /song valid casts start, and the four cross-kind and wrong-job lines print the command error.",
+    "/returntrust all: Kupipi's farewell, then Shantotto's, and the party box reads Solo.",
+    "/mount raptor rides the raptor; '/mount chocobo' while riding prints 'You cannot use that command while mounted.' with no server line (nat2); /dismount dismounts.",
+    "/pet: Retreat and Release uses lines for Carbuncle; Heel uses line and the Stay recast refusal for the Hare; the server refusal for 'Foot Kick' <me> shows the request went; command error for Zzzqq, Heel as SMN, Sic, Call Beast, no target and no pet.",
+    "/bstpet: the server refusal for 1 <me> and the command error for bare 1, 0 and 9, and for 1 <me> with Carbuncle."
+   ],
+   "different": [
+    "The battle log names the spell 'Utsusemi Ichi' where the reference prints 'Utsusemi: Ichi' (kuluu-next-kwgb).",
+    "The Stay recast refusal reads 'Time left: ()' where the reference prints 'Time left: (0:00:02)' (kuluu-next-0x8c.4).",
+    "Kuluu does not log outgoing 0x01A parameters; the ability ids are covered by unit tests and confirmed by the server's answers."
+   ]
+  }
  }
 }

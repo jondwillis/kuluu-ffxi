@@ -106,6 +106,167 @@ pub struct CommandSurface {
     pub enabled: EnabledSets,
     /// The install's mount names by mount number, the vocabulary of `/mount`.
     mount_names: ffxi_dat::MenuTextTable,
+    /// The install's pet commands, the vocabulary of `/pet` and `/bstpet`.
+    /// `None` when the install's command tables could not be read.
+    pet_commands: Option<PetCommandVocabulary>,
+    /// The install's spell names and kinds, the vocabulary of `/magic`,
+    /// `/ninjutsu` and `/song`. `None` when the spell tables could not be read.
+    spells: Option<SpellVocabulary>,
+}
+
+/// One spell as the install names and classes it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SpellEntry {
+    pub id: u16,
+    pub kind: ffxi_dat::spell_info::MagicType,
+    pub name: String,
+}
+
+/// The install's spell names, which keep the punctuation the player types
+/// ("Utsusemi: Ichi").
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct SpellVocabulary {
+    entries: Vec<SpellEntry>,
+}
+
+impl SpellVocabulary {
+    pub fn new(entries: Vec<SpellEntry>) -> Self {
+        Self { entries }
+    }
+
+    fn from_dat_root(root: &ffxi_dat::DatRoot) -> Option<Self> {
+        use ffxi_dat::spell_catalog::{OriginalSpellCatalog, SpellId};
+        let catalog = OriginalSpellCatalog::open(root)
+            .map_err(|e| tracing::warn!(error = %e, "no install spell names; spell words use the built-in names"))
+            .ok()?;
+        let entries = (1..ffxi_dat::spell_catalog::SPELL_TEXT_SLOT_COUNT as u16)
+            .filter_map(|id| {
+                let entry = catalog.entry(SpellId(id)).ok()?;
+                (!entry.name.is_empty()).then(|| SpellEntry {
+                    id,
+                    kind: entry.category,
+                    name: entry.name.to_owned(),
+                })
+            })
+            .collect();
+        Some(Self { entries })
+    }
+
+    /// The spell with this name, without regard to letter case.
+    pub fn by_name(&self, name: &str) -> Option<&SpellEntry> {
+        self.entries
+            .iter()
+            .find(|e| e.name.eq_ignore_ascii_case(name))
+    }
+
+    pub fn by_id(&self, id: u16) -> Option<&SpellEntry> {
+        self.entries.iter().find(|e| e.id == id)
+    }
+}
+
+/// A command kind from the install's command metadata
+/// ([`ffxi_dat::catalogue_icons::OriginalCommandIconTable::kind`]).
+const KIND_PET_COMMAND: u8 = 2;
+const KIND_READY_MOVE: u8 = 18;
+/// Job abilities and pet abilities occupy these ranges of the shared
+/// command ordinals; the action request carries the ordinal less
+/// [`ABILITY_ORDINAL_BASE`]. Bit `n` of the server's pet ability list is
+/// ordinal `PET_ORDINAL_BASE + n`.
+const ABILITY_ORDINAL_BASE: u16 = 512;
+const PET_ORDINAL_BASE: u16 = 1024;
+const ABILITY_RANGE_END: u16 = 1536;
+
+/// One pet ability or pet command as the install names it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PetCommandEntry {
+    /// The shared command ordinal, from 512 to 1535.
+    pub ordinal: u16,
+    pub kind: u8,
+    pub name: String,
+}
+
+/// The install's job ability and pet ability names with their kinds.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct PetCommandVocabulary {
+    entries: Vec<PetCommandEntry>,
+}
+
+impl PetCommandVocabulary {
+    pub fn new(mut entries: Vec<PetCommandEntry>) -> Self {
+        entries.sort_by_key(|e| e.ordinal);
+        Self { entries }
+    }
+
+    fn from_dat_root(root: &ffxi_dat::DatRoot) -> Option<Self> {
+        use ffxi_dat::catalogue_icons::OriginalCommandIconTable;
+        use ffxi_dat::command_text::{CommandOrdinal, OriginalCommandTextTable};
+        let text = OriginalCommandTextTable::open(root)
+            .map_err(|e| tracing::warn!(error = %e, "no command names; /pet answers nothing"))
+            .ok()?;
+        let meta = OriginalCommandIconTable::open(root)
+            .map_err(|e| tracing::warn!(error = %e, "no command kinds; /pet answers nothing"))
+            .ok()?;
+        let entries = (ABILITY_ORDINAL_BASE..ABILITY_RANGE_END)
+            .filter_map(|ordinal| {
+                let kind = meta.kind(CommandOrdinal(ordinal))?;
+                let name = text.entry(CommandOrdinal(ordinal))?.name;
+                (!name.is_empty()).then(|| PetCommandEntry {
+                    ordinal,
+                    kind,
+                    name: name.to_owned(),
+                })
+            })
+            .collect();
+        Some(Self { entries })
+    }
+
+    fn entry(&self, ordinal: u16) -> Option<&PetCommandEntry> {
+        self.entries
+            .binary_search_by_key(&ordinal, |e| e.ordinal)
+            .ok()
+            .map(|i| &self.entries[i])
+    }
+
+    /// The ability id `/pet <name>` sends. The name, in any letter case, may
+    /// be one of the pet's abilities (`pet_known`, the server's pet bits) or
+    /// a pet command among the player's job abilities (`job_known`, ability
+    /// ids). The reference refused a job ability that is not a pet command
+    /// (Call Beast) and a pet command the job does not hold (Heel as SMN).
+    pub fn pet_ability(&self, name: &str, job_known: &[u16], pet_known: &[u16]) -> Option<u16> {
+        let named = |ordinal: u16| {
+            self.entry(ordinal)
+                .filter(|e| e.name.eq_ignore_ascii_case(name))
+        };
+        pet_known
+            .iter()
+            .filter_map(|&bit| bit.checked_add(PET_ORDINAL_BASE))
+            .filter(|&ordinal| ordinal < ABILITY_RANGE_END)
+            .find(|&ordinal| named(ordinal).is_some())
+            .or_else(|| {
+                job_known
+                    .iter()
+                    .filter_map(|&id| id.checked_add(ABILITY_ORDINAL_BASE))
+                    .filter(|&ordinal| ordinal < PET_ORDINAL_BASE)
+                    .find(|&ordinal| named(ordinal).is_some_and(|e| e.kind == KIND_PET_COMMAND))
+            })
+            .map(|ordinal| ordinal - ABILITY_ORDINAL_BASE)
+    }
+
+    /// The ability id `/bstpet <number>` sends: the pet's ready moves in the
+    /// order of the server's pet bits, counted from one. A pet whose
+    /// abilities are all blood pacts has none.
+    pub fn ready_move(&self, number: usize, pet_known: &[u16]) -> Option<u16> {
+        let mut bits: Vec<u16> = pet_known.to_vec();
+        bits.sort_unstable();
+        bits.into_iter()
+            .filter_map(|bit| bit.checked_add(PET_ORDINAL_BASE))
+            .filter(|&ordinal| {
+                self.entry(ordinal)
+                    .is_some_and(|e| e.kind == KIND_READY_MOVE)
+            })
+            .nth(number.checked_sub(1)?)
+            .map(|ordinal| ordinal - ABILITY_ORDINAL_BASE)
+    }
 }
 
 impl CommandSurface {
@@ -114,7 +275,29 @@ impl CommandSurface {
             table,
             enabled: EnabledSets::default(),
             mount_names: ffxi_dat::MenuTextTable::default(),
+            pet_commands: None,
+            spells: None,
         }
+    }
+
+    pub fn with_spells(mut self, vocabulary: SpellVocabulary) -> Self {
+        self.spells = Some(vocabulary);
+        self
+    }
+
+    /// The install's spells, or `None` when they could not be read.
+    pub fn spells(&self) -> Option<&SpellVocabulary> {
+        self.spells.as_ref()
+    }
+
+    pub fn with_pet_commands(mut self, vocabulary: PetCommandVocabulary) -> Self {
+        self.pet_commands = Some(vocabulary);
+        self
+    }
+
+    /// The install's pet commands, or `None` when they could not be read.
+    pub fn pet_commands(&self) -> Option<&PetCommandVocabulary> {
+        self.pet_commands.as_ref()
     }
 
     pub fn with_mount_names(mut self, names: ffxi_dat::MenuTextTable) -> Self {
@@ -144,7 +327,7 @@ impl CommandSurface {
                  form only"
             );
         }
-        Self::new(table).with_mount_names(
+        let surface = Self::new(table).with_mount_names(
             dat_root
                 .map(|root| {
                     ffxi_dat::MenuTextTable::open_from_root(
@@ -153,7 +336,15 @@ impl CommandSurface {
                     )
                 })
                 .unwrap_or_default(),
-        )
+        );
+        let surface = match dat_root.and_then(PetCommandVocabulary::from_dat_root) {
+            Some(vocabulary) => surface.with_pet_commands(vocabulary),
+            None => surface,
+        };
+        match dat_root.and_then(SpellVocabulary::from_dat_root) {
+            Some(vocabulary) => surface.with_spells(vocabulary),
+            None => surface,
+        }
     }
 
     /// False when the table could not be read, which is the only state in
@@ -240,6 +431,9 @@ pub mod basic_message {
 pub mod error_message {
     /// "You must close the currently open window to use that command."
     pub const CLOSE_OPEN_WINDOW: u16 = 69;
+    /// "You cannot use that command while mounted." The reference printed it
+    /// for `/mount` typed while riding (docs/action-shorthand-observations.json).
+    pub const WHILE_MOUNTED: u16 = 75;
     /// "You cannot use that command while healing."
     pub const WHILE_HEALING: u16 = 81;
     /// "You can only use that command during battle."

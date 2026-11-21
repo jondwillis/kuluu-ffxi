@@ -93,6 +93,7 @@ pub enum CommandIconError {
 #[derive(Debug, Clone)]
 pub struct OriginalCommandIconTable {
     entries: Vec<CatalogueIconSelectors>,
+    kinds: Vec<u8>,
 }
 
 impl OriginalCommandIconTable {
@@ -115,6 +116,7 @@ impl OriginalCommandIconTable {
             });
         }
         let mut entries = Vec::with_capacity(COMMAND_ICON_RECORD_COUNT);
+        let mut kinds = Vec::with_capacity(COMMAND_ICON_RECORD_COUNT);
         for (ordinal, record) in records.as_chunks::<COMMAND_RECORD_WIDTH>().0.iter().enumerate() {
             let mut decoded: [u8; COMMAND_RECORD_WIDTH] = *record;
             decode_command_record(&mut decoded);
@@ -129,13 +131,22 @@ impl OriginalCommandIconTable {
                 primary: u16::from(decoded[3]),
                 alternate: u16::from_le_bytes([decoded[4], decoded[5]]),
             });
+            kinds.push(decoded[2]);
         }
-        Ok(Self { entries })
+        Ok(Self { entries, kinds })
     }
 
     /// Command0 is metadata-backed; membership and action eligibility remain separate.
     pub fn entry(&self, ordinal: CommandOrdinal) -> Option<CatalogueIconSelectors> {
         self.entries.get(usize::from(ordinal.0)).copied()
+    }
+
+    /// The record's command kind byte, stored unencoded. On the November
+    /// install job abilities are 1, pet commands such as Heel and Release 2,
+    /// blood pacts 6 and 10, and ready moves 18
+    /// (docs/action-shorthand-observations.json).
+    pub fn kind(&self, ordinal: CommandOrdinal) -> Option<u8> {
+        self.kinds.get(usize::from(ordinal.0)).copied()
     }
 
     pub fn len(&self) -> usize {
@@ -273,7 +284,12 @@ mod tests {
         }
         for id in [2816, (COMMAND_TEXT_ENTRY_COUNT - 1) as u16, u16::MAX] {
             assert_eq!(table.entry(CommandOrdinal(id)), None);
+            assert_eq!(table.kind(CommandOrdinal(id)), None);
         }
+        // The synthetic records keep their key seed in byte 2 for ordinals
+        // whose last digit is below five, and zero there otherwise.
+        assert_eq!(table.kind(CommandOrdinal(3)), Some(7));
+        assert_eq!(table.kind(CommandOrdinal(7)), Some(0));
         assert!(matches!(
             OriginalCommandIconTable::from_bytes(&bytes),
             Err(CommandIconError::Resource(

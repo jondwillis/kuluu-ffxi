@@ -1,4 +1,5 @@
 use bevy::prelude::{App, Plugin, Resource};
+use ffxi_dat::spell_info::MagicType;
 use kuluu_render::Preset;
 use kuluu_snapshot::{Entity as WireEntity, Vec3 as WireVec3};
 
@@ -10,7 +11,8 @@ use kuluu_session::state::{
 use crate::view_native::client_options::{OptionCommand, OptionRequest, Switch};
 use crate::view_native::command_surface::{
     self, error_message, system_message, CommandFeedback, CommandSet, CommandSurface,
-    MessageResource, Surface, EXTENSION_HELP_NAMES, EXTENSION_PREFIX, FIRST_PARTY_OWNER,
+    MessageResource, PetCommandVocabulary, Surface, EXTENSION_HELP_NAMES, EXTENSION_PREFIX,
+    FIRST_PARTY_OWNER,
 };
 
 const MAX_ZONE_ID: u16 = 600;
@@ -118,6 +120,20 @@ pub struct SlashFacts<'a> {
     /// The entity picked for a held line's `<st>`. A check's sub-target
     /// token resolves to it; without it the check holds for a pick.
     pub sub_target_pick: Option<u32>,
+    /// The player's job and pet abilities. `None` until the server's lists
+    /// arrive; `/pet` and `/bstpet` then name nothing.
+    pub abilities: Option<AbilityFacts<'a>>,
+    /// The player rides a mount, as the server's own status reports it.
+    pub mounted: bool,
+}
+
+/// The server's ability lists as `/pet` and `/bstpet` read them.
+#[derive(Clone, Copy)]
+pub struct AbilityFacts<'a> {
+    /// Job ability ids.
+    pub job: &'a [u16],
+    /// Pet ability bits; ability id 512 + bit.
+    pub pet: &'a [u16],
 }
 
 /// The player's inventory and job as `/equip` reads them.
@@ -607,14 +623,14 @@ pub(crate) const ACTION_SHORTHAND_COMMANDS: &[Command] = &[
         set: CommandSet::Retail,
         usage: "<spell> [target]",
         summary: "cast a Ninjutsu spell",
-        handler: parse_cast,
+        handler: |c| parse_cast_of_kind(c, MagicType::Ninjutsu),
     },
     Command {
         names: &["song"],
         set: CommandSet::Retail,
         usage: "<spell> [target]",
         summary: "sing a song",
-        handler: parse_cast,
+        handler: |c| parse_cast_of_kind(c, MagicType::Songs),
     },
     Command {
         names: &["pet"],
@@ -628,7 +644,7 @@ pub(crate) const ACTION_SHORTHAND_COMMANDS: &[Command] = &[
         set: CommandSet::Retail,
         usage: "<number> [target]",
         summary: "pet ability by number",
-        handler: pet_command,
+        handler: bst_pet_command,
     },
     Command {
         names: &["monsterskill"],
@@ -733,13 +749,56 @@ impl Plugin for ActionShorthandPlugin {
     }
 }
 
-/// With no pet the reference refuses every form. The forms it accepts with a
-/// pet out are unobserved.
+/// The reference sends a named pet command as a job ability on the typed
+/// target. It refused every form with no pet, no target argument, or a name
+/// that is not one of the pet's commands.
 fn pet_command(c: &SlashCtx) -> SlashOutcome {
+    pet_ability_command(c, |vocabulary, facts, word| {
+        vocabulary.pet_ability(word, facts.job, facts.pet)
+    })
+}
+
+/// `/bstpet N` sends the pet's Nth ready move as `/pet` would send it by name.
+fn bst_pet_command(c: &SlashCtx) -> SlashOutcome {
+    pet_ability_command(c, |vocabulary, facts, word| {
+        word.parse::<usize>()
+            .ok()
+            .and_then(|n| vocabulary.ready_move(n, facts.pet))
+    })
+}
+
+fn pet_ability_command(
+    c: &SlashCtx,
+    resolve: impl Fn(&PetCommandVocabulary, AbilityFacts, &str) -> Option<u16>,
+) -> SlashOutcome {
     if c.self_pet_targid.is_none() {
-        command_error(c)
-    } else {
-        unsupported(c)
+        return command_error(c);
+    }
+    let Some(vocabulary) = c.surface.pet_commands() else {
+        return unsupported(c);
+    };
+    let args = split_command_args(c.rest);
+    let ability_id = c
+        .facts
+        .abilities
+        .zip(args.first())
+        .and_then(|(facts, word)| resolve(vocabulary, facts, word));
+    let Some(ability_id) = ability_id else {
+        return command_error(c);
+    };
+    // A bare command opened no cursor in the reference: it printed the
+    // command error.
+    match resolve_command_target(&args[1..], c) {
+        Ok(TargetArg::Resolved((target_id, target_index), _)) => {
+            SlashOutcome::Command(AgentCommand::Action {
+                target_id,
+                target_index,
+                kind: ActionKind::JobAbility {
+                    ability_id: u32::from(ability_id),
+                },
+            })
+        }
+        Ok(TargetArg::Picker { .. }) | Err(_) => command_error(c),
     }
 }
 
@@ -747,6 +806,13 @@ fn pet_command(c: &SlashCtx) -> SlashOutcome {
 /// reference sends the request without checking that the player owns the
 /// mount; the server answers.
 fn parse_mount(c: &SlashCtx) -> SlashOutcome {
+    // The reference refused before sending anything.
+    if c.facts.mounted {
+        return SlashOutcome::Feedback(CommandFeedback::game_message(
+            MessageResource::Errors,
+            error_message::WHILE_MOUNTED,
+        ));
+    }
     let args = split_command_args(c.rest);
     let mount_id = args.first().and_then(|name| c.surface.mount_number(name));
     let (Some(mount_id), Some(target_id), Some(target_index)) = (
@@ -770,7 +836,8 @@ fn style_lock(mode: StyleLockMode) -> SlashOutcome {
 }
 
 /// The reference dismisses a Trust by sending action 0 with a one in the first
-/// buffer word to the Trust's own id and index (`all` sends one per Trust).
+/// buffer word to the Trust's own id and index. `all` sends one per Trust in
+/// one frame, the last party slot first.
 /// With no Trust out `all` does nothing, and a name that is not in the party
 /// is refused. A player's name is unobserved.
 fn return_trust(c: &SlashCtx) -> SlashOutcome {
@@ -794,6 +861,7 @@ fn return_trust(c: &SlashCtx) -> SlashOutcome {
             let commands: Vec<_> = others()
                 .filter(|m| is_trust_id(m.id))
                 .map(release)
+                .rev()
                 .collect();
             if commands.is_empty() {
                 SILENT
@@ -2904,14 +2972,53 @@ fn parse_ground_target(args: &[String]) -> Result<[f32; 3], String> {
     }
 }
 
+/// `/ninjutsu` and `/song` cast only their own kind. The reference refused a
+/// learned song typed under `/ninjutsu`, and a learned Ninjutsu spell under
+/// `/song`, with the command error.
+fn parse_cast_of_kind(ctx: &SlashCtx, kind: MagicType) -> SlashOutcome {
+    let args = split_command_args(ctx.rest);
+    let Some(spell_id) = args.first().and_then(|name| spell_id(ctx, name)) else {
+        return command_error(ctx);
+    };
+    let of_kind = match ctx
+        .surface
+        .spells()
+        .and_then(|v| v.by_id(u16::try_from(spell_id).ok()?))
+    {
+        Some(entry) => entry.kind == kind,
+        None => match kind {
+            MagicType::Ninjutsu => ffxi_vocab::magic::is_ninjutsu(spell_id),
+            MagicType::Songs => ffxi_vocab::magic::is_song(spell_id),
+            _ => false,
+        },
+    };
+    if of_kind {
+        parse_cast(ctx)
+    } else {
+        command_error(ctx)
+    }
+}
+
+/// A spell typed by number or by name. The install's names come first: they
+/// keep the punctuation the player types ("Utsusemi: Ichi"), which the
+/// built-in names drop.
+fn spell_id(ctx: &SlashCtx, word: &str) -> Option<u32> {
+    word.parse::<u32>()
+        .ok()
+        .or_else(|| {
+            ctx.surface
+                .spells()
+                .and_then(|v| v.by_name(word))
+                .map(|e| u32::from(e.id))
+        })
+        .or_else(|| action_id(word, ffxi_vocab::spell_names::id_for))
+}
+
 /// Every form the reference could not use printed the command error: no
 /// spell, an unknown spell, and a target word that resolves to nobody.
 fn parse_cast(ctx: &SlashCtx) -> SlashOutcome {
     let args = split_command_args(ctx.rest);
-    let Some(spell_id) = args
-        .first()
-        .and_then(|name| action_id(name, ffxi_vocab::spell_names::id_for))
-    else {
+    let Some(spell_id) = args.first().and_then(|name| spell_id(ctx, name)) else {
         return command_error(ctx);
     };
     // The reference refuses a spell the player has not learned as it refuses
@@ -5047,12 +5154,27 @@ mod tests {
         );
     }
 
+    /// Install spell names as the November install writes them.
+    fn test_spells() -> crate::view_native::command_surface::SpellVocabulary {
+        use crate::view_native::command_surface::{SpellEntry, SpellVocabulary};
+        let entry = |id, kind, name: &str| SpellEntry {
+            id,
+            kind,
+            name: name.into(),
+        };
+        SpellVocabulary::new(vec![
+            entry(1, MagicType::WhiteMagic, "Cure"),
+            entry(338, MagicType::Ninjutsu, "Utsusemi: Ichi"),
+            entry(394, MagicType::Songs, "Valor Minuet"),
+        ])
+    }
+
     fn parse_knowing(line: &str, spells_known: Option<&[u16]>) -> SlashOutcome {
         let entities = vec![ent(1, "Self", EntityKind::Pc, 0.0, 0.0)];
         parse_slash_with(
             line,
             &all_plugin_commands(),
-            &test_surface(),
+            &test_surface().with_spells(test_spells()),
             &entities,
             origin(),
             None,
@@ -5073,12 +5195,15 @@ mod tests {
     /// not learned, under each of the three words, and sent nothing.
     #[test]
     fn a_spell_that_is_not_learned_is_a_command_error() {
-        let cure = ffxi_vocab::spell_names::id_for("Cure").unwrap();
-        for word in ["magic", "ninjutsu", "song"] {
-            let line = format!("/{word} \"Cure\" <me>");
+        for (word, spell, id) in [
+            ("magic", "Cure", 1),
+            ("ninjutsu", "Utsusemi: Ichi", 338),
+            ("song", "Valor Minuet", 394),
+        ] {
+            let line = format!("/{word} \"{spell}\" <me>");
             let refused = parse_knowing(&line, Some(&[]));
             assert!(is_command_error(&refused, &line), "{line}: {refused:?}");
-            for known in [Some(&[cure][..]), None] {
+            for known in [Some(&[id][..]), None] {
                 let cast = parse_knowing(&line, known);
                 assert!(
                     matches!(
@@ -5087,13 +5212,66 @@ mod tests {
                             target_id: 1,
                             kind: ActionKind::CastMagic { spell_id, .. },
                             ..
-                        }) if spell_id == u32::from(cure)
+                        }) if spell_id == u32::from(id)
                     ),
                     "{line} with {known:?}: {cast:?}"
                 );
             }
             let unknown = format!("/{word} Zzzqq");
             assert!(is_command_error(&parse_knowing(&unknown, None), &unknown));
+        }
+    }
+
+    /// Without the install's spell tables the built-in names and kinds
+    /// still answer.
+    #[test]
+    fn ninjutsu_falls_back_to_built_in_spell_names() {
+        let entities = vec![ent(1, "Self", EntityKind::Pc, 0.0, 0.0)];
+        let run = |line: &str| {
+            parse_slash_with(
+                line,
+                &all_plugin_commands(),
+                &test_surface(),
+                &entities,
+                origin(),
+                None,
+                None,
+                Some(1),
+                &[],
+                kuluu_render::fishing_spot::FishingGate::Ready,
+                None,
+                None,
+                SlashFacts::default(),
+            )
+        };
+        let cast = run("/ninjutsu \"Utsusemi Ichi\" <me>");
+        assert!(
+            matches!(
+                cast,
+                SlashOutcome::Command(AgentCommand::Action {
+                    kind: ActionKind::CastMagic { spell_id: 338, .. },
+                    ..
+                })
+            ),
+            "{cast:?}"
+        );
+        let refused = run("/song \"Utsusemi Ichi\" <me>");
+        assert!(is_command_error(&refused, "/song \"Utsusemi Ichi\" <me>"));
+    }
+
+    /// The reference refused a learned spell of the other kind under
+    /// `/ninjutsu` and `/song`, and a white spell under either.
+    #[test]
+    fn ninjutsu_and_song_cast_only_their_own_kind() {
+        let known = [338, 394, 1];
+        for line in [
+            "/ninjutsu \"Valor Minuet\" <me>",
+            "/ninjutsu \"Cure\" <me>",
+            "/song \"Utsusemi: Ichi\" <me>",
+            "/song \"Cure\" <me>",
+        ] {
+            let out = parse_knowing(line, Some(&known));
+            assert!(is_command_error(&out, line), "{line}: {out:?}");
         }
     }
 
@@ -5141,7 +5319,8 @@ mod tests {
     }
 
     /// The reference sends action 0 with a one in the first buffer word to each
-    /// Trust's own id and index; `all` sends one per Trust and none to a player.
+    /// Trust's own id and index; `all` sends one per Trust, the last party
+    /// slot first, and none to a player.
     #[test]
     fn return_trust_releases_each_trust_and_no_player() {
         let named = |id, act_index, name: &str| {
@@ -5185,7 +5364,7 @@ mod tests {
                 format!("{all:?}"),
                 format!(
                     "{:?}",
-                    [release(0x0106_4800, 0x0700), release(0x0106_4801, 0x0701)]
+                    [release(0x0106_4801, 0x0701), release(0x0106_4800, 0x0700)]
                 )
             );
         }
@@ -5220,6 +5399,180 @@ mod tests {
                 "{line}: {out:?}"
             );
         }
+    }
+
+    /// A player riding is refused before any request.
+    #[test]
+    fn mount_while_mounted_is_refused() {
+        let entities = vec![ent(1, "Self", EntityKind::Pc, 0.0, 0.0)];
+        let out = parse_slash_with(
+            "/mount chocobo",
+            &all_plugin_commands(),
+            &test_surface(),
+            &entities,
+            origin(),
+            None,
+            None,
+            Some(1),
+            &[],
+            kuluu_render::fishing_spot::FishingGate::Ready,
+            None,
+            None,
+            SlashFacts {
+                mounted: true,
+                ..Default::default()
+            },
+        );
+        assert!(
+            matches!(
+                out,
+                SlashOutcome::Feedback(CommandFeedback::GameMessage {
+                    resource: MessageResource::Errors,
+                    index: error_message::WHILE_MOUNTED,
+                    ..
+                })
+            ),
+            "{out:?}"
+        );
+    }
+
+    /// The install's names and kinds for the abilities the pet tests use
+    /// (command metadata of the November install).
+    fn pet_vocabulary() -> PetCommandVocabulary {
+        use crate::view_native::command_surface::PetCommandEntry;
+        let entry = |ordinal, kind, name: &str| PetCommandEntry {
+            ordinal,
+            kind,
+            name: name.into(),
+        };
+        PetCommandVocabulary::new(vec![
+            entry(512 + 70, 2, "Heel"),
+            entry(512 + 73, 2, "Stay"),
+            entry(512 + 85, 1, "Call Beast"),
+            entry(512 + 89, 2, "Retreat"),
+            entry(512 + 90, 2, "Release"),
+            entry(1024 + 160, 18, "Foot Kick"),
+            entry(1024 + 161, 18, "Dust Cloud"),
+            entry(1024 + 162, 18, "Whirl Claws"),
+            entry(1024 + 223, 18, "Hare Move"),
+            entry(1024 + 1, 6, "Poison Nails"),
+        ])
+    }
+
+    fn parse_with_pet(line: &str, pet: Option<u16>, job: &[u16], bits: &[u16]) -> SlashOutcome {
+        let entities = vec![
+            ent(1, "Self", EntityKind::Pc, 0.0, 0.0),
+            ent(0x704, "Pet", EntityKind::Pet, 1.0, 0.0),
+        ];
+        parse_slash_with(
+            line,
+            &all_plugin_commands(),
+            &test_surface().with_pet_commands(pet_vocabulary()),
+            &entities,
+            origin(),
+            None,
+            None,
+            Some(1),
+            &[],
+            kuluu_render::fishing_spot::FishingGate::Ready,
+            None,
+            pet,
+            SlashFacts {
+                abilities: Some(AbilityFacts { job, pet: bits }),
+                ..Default::default()
+            },
+        )
+    }
+
+    fn is_ability_at_self(out: &SlashOutcome, id: u32) -> bool {
+        matches!(
+            out,
+            SlashOutcome::Command(AgentCommand::Action {
+                target_id: 1,
+                target_index: 1,
+                kind: ActionKind::JobAbility { ability_id },
+            }) if *ability_id == id
+        )
+    }
+
+    /// `/pet` sends a pet command or pet ability named in any case as a job
+    /// ability on the typed target (rows of
+    /// docs/action-shorthand-observations.json).
+    #[test]
+    fn pet_sends_the_named_pet_command() {
+        let job = [70, 73, 85, 89, 90];
+        let bits = [160, 161, 162, 223];
+        for (line, id) in [
+            ("/pet \"Retreat\" <me>", 89),
+            ("/pet retreat <me>", 89),
+            ("/pet \"Heel\" <me>", 70),
+            ("/pet \"Release\" <me>", 90),
+            ("/pet \"Foot Kick\" <me>", 672),
+        ] {
+            let out = parse_with_pet(line, Some(0x704), &job, &bits);
+            assert!(is_ability_at_self(&out, id), "{line}: {out:?}");
+        }
+        let at_pet = parse_with_pet("/pet Heel <pet>", Some(0x704), &job, &bits);
+        assert!(
+            matches!(
+                at_pet,
+                SlashOutcome::Command(AgentCommand::Action {
+                    target_id: 0x704,
+                    kind: ActionKind::JobAbility { ability_id: 70 },
+                    ..
+                })
+            ),
+            "{at_pet:?}"
+        );
+    }
+
+    /// Refused with the command error: no pet, no target argument, an
+    /// unknown name, a pet command the job does not hold, and a job ability
+    /// that is not a pet command.
+    #[test]
+    fn pet_refuses_what_the_reference_refused() {
+        let job = [73, 85, 89, 90];
+        let bits = [160];
+        for (line, pet) in [
+            ("/pet \"Retreat\" <me>", None),
+            ("/pet \"Retreat\"", Some(0x704)),
+            ("/pet Zzzqq <me>", Some(0x704)),
+            ("/pet \"Heel\" <me>", Some(0x704)),
+            ("/pet \"Call Beast\" <me>", Some(0x704)),
+        ] {
+            let out = parse_with_pet(line, pet, &job, &bits);
+            assert!(is_command_error(&out, line), "{line}: {out:?}");
+        }
+    }
+
+    /// `/bstpet N` sends the Nth ready move in the order of the pet bits. A
+    /// pet with only blood pacts, a number out of range and a bare number are
+    /// refused.
+    #[test]
+    fn bstpet_sends_the_numbered_ready_move() {
+        let bits = [223, 160, 161, 162];
+        for (line, id) in [
+            ("/bstpet 1 <me>", 672),
+            ("/bstpet 3 <me>", 674),
+            ("/bstpet 4 <me>", 735),
+        ] {
+            let out = parse_with_pet(line, Some(0x704), &[], &bits);
+            assert!(is_ability_at_self(&out, id), "{line}: {out:?}");
+        }
+        for line in [
+            "/bstpet 0 <me>",
+            "/bstpet 9 <me>",
+            "/bstpet 1",
+            "/bstpet one <me>",
+        ] {
+            let out = parse_with_pet(line, Some(0x704), &[], &bits);
+            assert!(is_command_error(&out, line), "{line}: {out:?}");
+        }
+        let pacts_only = parse_with_pet("/bstpet 1 <me>", Some(0x704), &[], &[1]);
+        assert!(
+            is_command_error(&pacts_only, "/bstpet 1 <me>"),
+            "{pacts_only:?}"
+        );
     }
 
     /// `/lockstyle` asks, `on` and `off` change, and the bare set word is

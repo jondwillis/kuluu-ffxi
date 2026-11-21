@@ -1084,6 +1084,13 @@ fn apply_chat_action(
                             .text_tokens
                             .as_deref()
                             .and_then(text_tokens::TextTokens::pick),
+                        abilities: scene_state.snapshot.command_data_received.then_some(
+                            crate::view_native::slash_commands::AbilityFacts {
+                                job: &scene_state.snapshot.job_abilities_known,
+                                pet: &scene_state.snapshot.pet_abilities_known,
+                            },
+                        ),
+                        mounted: scene_state.snapshot.self_mount.is_some(),
                     },
                 );
                 resolve_line_tokens(&mut outcome, trimmed, scene_state, target.id, slash_writers);
