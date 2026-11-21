@@ -89,7 +89,7 @@
    "scenario": "/nominate with no argument, outdoors",
    "status": "missing",
    "bead": "kuluu-next-1yjl.12",
-   "evidence": "docs/slash-command-empty-fixture-observations.json; docs/command-sweep-20261111.json",
+   "evidence": "docs/slash-command-empty-fixture-observations.json (November reference); docs/command-sweep-20261111.json (October pair)",
    "reason_class": "needs-fix",
    "reason": "From idle, the bare command opened an empty proposal through 0x0A0 and displayed the /vote instruction. Kuluu reported that the command was unsupported.",
    "identity": "october"
@@ -99,7 +99,7 @@
    "scenario": "/vote with no argument, outdoors",
    "status": "missing",
    "bead": "kuluu-next-1yjl.12",
-   "evidence": "docs/slash-command-empty-fixture-observations.json; docs/command-sweep-20261111.json",
+   "evidence": "docs/slash-command-empty-fixture-observations.json (November reference); docs/command-sweep-20261111.json (October pair)",
    "reason_class": "needs-fix",
    "reason": "The reference submitted one 0x0A1. With no poll it reported no proposal. During an empty poll it refused the choice. Kuluu reported that the command was unsupported.",
    "identity": "october"
@@ -3060,7 +3060,7 @@
    "scenario": "/breakli, outdoors, no party or linkshell",
    "status": "missing",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/slash-command-empty-fixture-observations.json; docs/command-sweep-20261111-b.json",
+   "evidence": "docs/slash-command-empty-fixture-observations.json (November reference); docs/command-sweep-20261111-b.json (October pair)",
    "reason_class": "needs-fix",
    "reason": "With both slots empty, the reference returned silently without sending a break request. Kuluu displayed an unsupported-command line.",
    "identity": "october"
@@ -3070,7 +3070,7 @@
    "scenario": "/breaklinkpearl, outdoors, no party or linkshell",
    "status": "missing",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/slash-command-empty-fixture-observations.json; docs/command-sweep-20261111-b.json",
+   "evidence": "docs/slash-command-empty-fixture-observations.json (November reference); docs/command-sweep-20261111-b.json (October pair)",
    "reason_class": "needs-fix",
    "reason": "With both slots empty, the reference returned silently without sending a break request. Kuluu displayed an unsupported-command line.",
    "identity": "october"
@@ -3080,7 +3080,7 @@
    "scenario": "/breaklinkshell, outdoors, no party or linkshell",
    "status": "missing",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/slash-command-empty-fixture-observations.json; docs/command-sweep-20261111-b.json",
+   "evidence": "docs/slash-command-empty-fixture-observations.json (November reference); docs/command-sweep-20261111-b.json (October pair)",
    "reason_class": "needs-fix",
    "reason": "With both slots empty, the reference returned silently without sending a break request. Kuluu displayed an unsupported-command line.",
    "identity": "october"
@@ -3188,9 +3188,9 @@
    "scenario": "/l2 hello, outdoors, no party or linkshell",
    "status": "different",
    "bead": "kuluu-next-1yjl.17",
-   "evidence": "docs/command-sweep-20261111-b.json",
+   "evidence": "docs/command-sweep-20261111-b.json (October pair); docs/slash-command-empty-fixture-observations.json (November reference dispatch)",
    "reason_class": "needs-fix",
-   "reason": "Reference prints '[2]<Name> hello' then 'You do not have a linkshell item equipped.' and returns to the world; Kuluu leaves 'Say> /l2 hello_' in the chat input.",
+   "reason": "The November reference echoed the slot 2 message and refused it locally. The October Kuluu trial left the command in the Say input. The November draft probe did not establish composer lifetime.",
    "identity": "october"
   },
   {
@@ -3198,9 +3198,9 @@
    "scenario": "/linkshell hello, outdoors, no party or linkshell",
    "status": "different",
    "bead": "kuluu-next-1yjl.17",
-   "evidence": "docs/command-sweep-20261111-b.json",
+   "evidence": "docs/command-sweep-20261111-b.json (October pair); docs/slash-command-empty-fixture-observations.json (November reference dispatch)",
    "reason_class": "needs-fix",
-   "reason": "Reference prints '[1]<Name> hello' then 'You do not have a linkshell item equipped.' and returns to the world; Kuluu leaves the text in the chat input.",
+   "reason": "The November reference echoed the slot 1 message and refused it locally. The October Kuluu trial left the command in the Say input. The November draft probe did not establish composer lifetime.",
    "identity": "october"
   },
   {
@@ -3208,9 +3208,9 @@
    "scenario": "/linkshell2 hello, outdoors, no party or linkshell",
    "status": "different",
    "bead": "kuluu-next-1yjl.17",
-   "evidence": "docs/command-sweep-20261111-b.json",
+   "evidence": "docs/command-sweep-20261111-b.json (October pair); docs/slash-command-empty-fixture-observations.json (November reference dispatch)",
    "reason_class": "needs-fix",
-   "reason": "Reference prints '[2]<Name> hello' then 'You do not have a linkshell item equipped.' and returns to the world; Kuluu leaves the text in the chat input.",
+   "reason": "The November reference echoed the slot 2 message and refused it locally. The October Kuluu trial left the command in the Say input. The November draft probe did not establish composer lifetime.",
    "identity": "october"
   },
   {
@@ -3218,7 +3218,7 @@
    "scenario": "/linkshell2mes, outdoors, no party or linkshell",
    "status": "missing",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/slash-command-empty-fixture-observations.json; docs/command-sweep-20261111-b.json",
+   "evidence": "docs/slash-command-empty-fixture-observations.json (November reference); docs/command-sweep-20261111-b.json (October pair)",
    "reason_class": "needs-fix",
    "reason": "With both slots empty, the reference reported that no linkshell item was equipped. It sent no command request. Kuluu displayed an unsupported-command line.",
    "identity": "october"
@@ -3228,7 +3228,7 @@
    "scenario": "/linkshellmes, outdoors, no party or linkshell",
    "status": "missing",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/slash-command-empty-fixture-observations.json; docs/command-sweep-20261111-b.json",
+   "evidence": "docs/slash-command-empty-fixture-observations.json (November reference); docs/command-sweep-20261111-b.json (October pair)",
    "reason_class": "needs-fix",
    "reason": "With both slots empty, the reference reported that no linkshell item was equipped. It sent no command request. Kuluu displayed an unsupported-command line.",
    "identity": "october"
@@ -3246,7 +3246,7 @@
    "scenario": "/ls2mes, outdoors, no party or linkshell",
    "status": "missing",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/slash-command-empty-fixture-observations.json; docs/command-sweep-20261111-b.json",
+   "evidence": "docs/slash-command-empty-fixture-observations.json (November reference); docs/command-sweep-20261111-b.json (October pair)",
    "reason_class": "needs-fix",
    "reason": "With both slots empty, the reference reported that no linkshell item was equipped. It sent no command request. Kuluu displayed an unsupported-command line.",
    "identity": "october"
@@ -3256,7 +3256,7 @@
    "scenario": "/lsmes, outdoors, no party or linkshell",
    "status": "missing",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/slash-command-empty-fixture-observations.json; docs/command-sweep-20261111-b.json",
+   "evidence": "docs/slash-command-empty-fixture-observations.json (November reference); docs/command-sweep-20261111-b.json (October pair)",
    "reason_class": "needs-fix",
    "reason": "With both slots empty, the reference reported that no linkshell item was equipped. It sent no command request. Kuluu displayed an unsupported-command line.",
    "identity": "october"
@@ -3266,7 +3266,7 @@
    "scenario": "/makeli, outdoors, no party or linkshell",
    "status": "missing",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/slash-command-empty-fixture-observations.json; docs/command-sweep-20261111-b.json",
+   "evidence": "docs/slash-command-empty-fixture-observations.json (November reference); docs/command-sweep-20261111-b.json (October pair)",
    "reason_class": "needs-fix",
    "reason": "With both slots empty, the reference sent one 0x0C3 and returned silently. Kuluu displayed an unsupported-command line.",
    "identity": "october"
@@ -3276,7 +3276,7 @@
    "scenario": "/makeli2, outdoors, no party or linkshell",
    "status": "missing",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/slash-command-empty-fixture-observations.json; docs/command-sweep-20261111-b.json",
+   "evidence": "docs/slash-command-empty-fixture-observations.json (November reference); docs/command-sweep-20261111-b.json (October pair)",
    "reason_class": "needs-fix",
    "reason": "With both slots empty, the reference sent one 0x0C3 and returned silently. Kuluu displayed an unsupported-command line.",
    "identity": "october"
@@ -3286,7 +3286,7 @@
    "scenario": "/makelinkpearl, outdoors, no party or linkshell",
    "status": "missing",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/slash-command-empty-fixture-observations.json; docs/command-sweep-20261111-b.json",
+   "evidence": "docs/slash-command-empty-fixture-observations.json (November reference); docs/command-sweep-20261111-b.json (October pair)",
    "reason_class": "needs-fix",
    "reason": "With both slots empty, the reference sent one 0x0C3 and returned silently. Kuluu displayed an unsupported-command line.",
    "identity": "october"
@@ -3296,7 +3296,7 @@
    "scenario": "/makelinkpearl2, outdoors, no party or linkshell",
    "status": "missing",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/slash-command-empty-fixture-observations.json; docs/command-sweep-20261111-b.json",
+   "evidence": "docs/slash-command-empty-fixture-observations.json (November reference); docs/command-sweep-20261111-b.json (October pair)",
    "reason_class": "needs-fix",
    "reason": "With both slots empty, the reference sent one 0x0C3 and returned silently. Kuluu displayed an unsupported-command line.",
    "identity": "october"
@@ -3306,7 +3306,7 @@
    "scenario": "/makelinkshell, outdoors, no party or linkshell",
    "status": "missing",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/slash-command-empty-fixture-observations.json; docs/command-sweep-20261111-b.json",
+   "evidence": "docs/slash-command-empty-fixture-observations.json (November reference); docs/command-sweep-20261111-b.json (October pair)",
    "reason_class": "needs-fix",
    "reason": "With both slots empty, the bare command produced a two-line command error in the reference and sent no command packet. Kuluu reported the command as unsupported.",
    "identity": "october"
@@ -3316,7 +3316,7 @@
    "scenario": "/makelinkshell2, outdoors, no party or linkshell",
    "status": "missing",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/slash-command-empty-fixture-observations.json; docs/command-sweep-20261111-b.json",
+   "evidence": "docs/slash-command-empty-fixture-observations.json (November reference); docs/command-sweep-20261111-b.json (October pair)",
    "reason_class": "needs-fix",
    "reason": "With both slots empty, the reference sent one 0x0C3 and returned silently. Kuluu displayed an unsupported-command line.",
    "identity": "october"
@@ -3388,7 +3388,7 @@
    "scenario": "/propose, outdoors, no party or linkshell",
    "status": "missing",
    "bead": "kuluu-next-1yjl.12",
-   "evidence": "docs/slash-command-empty-fixture-observations.json; docs/command-sweep-20261111-b.json",
+   "evidence": "docs/slash-command-empty-fixture-observations.json (November reference); docs/command-sweep-20261111-b.json (October pair)",
    "reason_class": "needs-fix",
    "reason": "The bare alias shares the proposal request. From idle it opens a poll. During the empty poll it closed voting and reported eight zero counts. Kuluu reported that /nominate was unsupported.",
    "identity": "october"
