@@ -10605,11 +10605,10 @@
   {
    "family": "ui",
    "scenario": "Compass map grid label in Bibiki Bay (multi-map zone)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-y646",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/cl11.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference (H-7), Kuluu (D-14) at the same spot.",
+   "evidence": "artifacts/y646-c7a1/notes.md, artifacts/y646-c7a1/t1; artifacts/parity-survey-61fc/w4/pairs/cl11.png",
+   "reason": "Re-trial 2026-11-21 (kuluu-next-y646, 7d8b7382): Kuluu reads (H-7) at the clamming point, as the reference cl11.png (pin 4cb22de, game 30261102_0, baseline).",
    "identity": "november"
   },
   {
@@ -11668,12 +11667,11 @@
   {
    "family": "hud",
    "scenario": "Clock position label in Garlaige Citadel (multi-map dungeon)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-y646",
-   "evidence": "artifacts/parity-survey-61fc/w10/pairs/gc1.png + pairs/gc1-clock.png",
+   "evidence": "artifacts/y646-c7a1/notes.md, artifacts/y646-c7a1/t1; artifacts/parity-survey-61fc/w10/pairs/gc1-clock.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Rechecked with the 16:42 build (27a2f450806fcb38, contains f745119a): reference (G-6), Kuluu still (J-7) at the Treasure Coffer -127.756 0 379.906."
+   "reason": "Re-trial 2026-11-21 (kuluu-next-y646, 7d8b7382): Kuluu reads (G-6) at the Treasure Coffer -127.756 0 379.906, as the reference gc1-clock.png."
   },
   {
    "family": "chat",
@@ -12503,12 +12501,11 @@
   {
    "family": "party",
    "scenario": "Party list: other member name colour",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ucg3.10",
-   "evidence": "artifacts/parity-survey-61fc/g2/pairs/pt1-crop.png",
+   "evidence": "artifacts/ucg3.10-c7a1/p1; artifacts/parity-survey-61fc/g2/pairs/pt1-crop.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws both member names white; Kuluu draws the other member cyan."
+   "reason": "Re-trial 2026-11-21 (kuluu-next-ucg3.10, e51ed676): two-client Kuluu party draws both member names white, as the reference pt1-crop.png."
   },
   {
    "family": "targeting",
@@ -12874,12 +12871,11 @@
   {
    "family": "party",
    "scenario": "Party list: member in another zone drawn dim with zone",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ucg3.10",
-   "evidence": "artifacts/parity-survey-61fc/g2/pairs/oz1-crop.png, artifacts/parity-survey-61fc/g2/pairs/oz2-crop.png",
+   "evidence": "artifacts/ucg3.10-c7a1/oz1-pair.png, artifacts/ucg3.10-c7a1/back1-pair.png; artifacts/parity-survey-61fc/g2/pairs/oz1-crop.png, oz2-crop.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows the away member dim with '(SSandOria)'; Kuluu (after its own zone change) keeps HP/MP and gauges and no zone label."
+   "reason": "Re-trial 2026-11-21 (kuluu-next-ucg3.10, e51ed676): the away member shows a dimmed name with (SSandOria)/(WRonfaure) and no numbers or gauges, held through cross-zone HP updates, and restores on return — as the reference oz1/oz2. Kuluu grey slightly darker, within tolerance."
   },
   {
    "family": "party",
@@ -13487,12 +13483,11 @@
   {
    "family": "map",
    "scenario": "Map: floor change in multi-floor zones (automatic sub-map by position)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-y646",
-   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e8 (pairs/map2f_65432.png)",
+   "evidence": "artifacts/y646-c7a1/notes.md, artifacts/y646-c7a1/t1; artifacts/parity-survey-61fc/g4/pairs/map2f_65432.png",
    "identity": "november-instrumented-audio",
-   "reason_class": "needs-fix",
-   "reason": "Reference switches sub-map at 255,0,19 in Garlaige (K-8); Kuluu keeps the zone-in map (O-11)"
+   "reason": "Re-trial 2026-11-21 (kuluu-next-y646, 7d8b7382): at 255,0,19 in Garlaige Kuluu reads (K-8) and the Map window shows the reference's corridor-and-circle sub-map (g4 map2f_65432.png); sub-map follows the collision object under the player without zoning."
   },
   {
    "family": "map",
