@@ -6369,6 +6369,7 @@ fn a_speaker_the_server_never_sent_takes_its_name_from_the_zone_list() {
         return;
     };
     let mut resolver = super::NpcNameResolver::new(Some(std::sync::Arc::new(root)));
+    let scope = crate::event_dialog::CutsceneScope::default();
     let mut target_cache = std::collections::HashMap::new();
     let mut name_cache = std::collections::HashMap::new();
     target_cache.insert(0x0400u16, 7u32);
@@ -6386,7 +6387,7 @@ fn a_speaker_the_server_never_sent_takes_its_name_from_the_zone_list() {
         speaker_index: Some(413),
         ..Default::default()
     };
-    super::attribute_event_speaker(&mut d, &target_cache, &name_cache);
+    super::attribute_event_speaker(&mut d, &scope, &target_cache, &name_cache);
     assert_eq!(d.npc_name.as_deref(), Some(listed.as_str()));
     assert!(!listed.contains('_'));
 
@@ -6394,19 +6395,20 @@ fn a_speaker_the_server_never_sent_takes_its_name_from_the_zone_list() {
         speaker_index: Some(0x0400),
         ..Default::default()
     };
-    super::attribute_event_speaker(&mut d, &target_cache, &name_cache);
+    super::attribute_event_speaker(&mut d, &scope, &target_cache, &name_cache);
     assert_eq!(d.npc_name.as_deref(), Some("Shadecheck"));
 
     let mut d = crate::state::DialogState {
         speaker_index: Some(0x0FFE),
         ..Default::default()
     };
-    super::attribute_event_speaker(&mut d, &target_cache, &name_cache);
+    super::attribute_event_speaker(&mut d, &scope, &target_cache, &name_cache);
     assert_eq!(d.npc_name.as_deref(), Some("???"));
 }
 
 #[test]
 fn speaker_attribution_resolves_the_frame_speaker_not_the_trigger() {
+    let scope = crate::event_dialog::CutsceneScope::default();
     let mut target_cache: std::collections::HashMap<u16, u32> = std::collections::HashMap::new();
     target_cache.insert(7u16, 0x010E_60D5u32);
     let mut name_cache: std::collections::HashMap<u32, String> = std::collections::HashMap::new();
@@ -6417,7 +6419,7 @@ fn speaker_attribution_resolves_the_frame_speaker_not_the_trigger() {
         speaker_index: Some(7),
         ..Default::default()
     };
-    super::attribute_event_speaker(&mut d, &target_cache, &name_cache);
+    super::attribute_event_speaker(&mut d, &scope, &target_cache, &name_cache);
     assert_eq!(d.npc_name.as_deref(), Some("Curilla"));
 
     let mut d = crate::state::DialogState {
@@ -6425,7 +6427,7 @@ fn speaker_attribution_resolves_the_frame_speaker_not_the_trigger() {
         speaker_index: None,
         ..Default::default()
     };
-    super::attribute_event_speaker(&mut d, &target_cache, &name_cache);
+    super::attribute_event_speaker(&mut d, &scope, &target_cache, &name_cache);
     assert_eq!(d.npc_name.as_deref(), Some(""));
 
     let mut d = crate::state::DialogState {
@@ -6433,8 +6435,66 @@ fn speaker_attribution_resolves_the_frame_speaker_not_the_trigger() {
         speaker_index: Some(99),
         ..Default::default()
     };
-    super::attribute_event_speaker(&mut d, &target_cache, &name_cache);
+    super::attribute_event_speaker(&mut d, &scope, &target_cache, &name_cache);
     assert_eq!(d.npc_name.as_deref(), Some("???"));
+}
+
+/// Zone 230 event 3526: the zone name DAT gives cutscene-only actor
+/// 0x010E615D (index 349) the name "???". The script renames it with 0xB5
+/// case 0 before its 0x2B lines and later resets it to "???". The speaker
+/// prefix follows the latest rename, and a zone change drops it (Bead
+/// kuluu-next-yxn4.13 notes).
+#[test]
+fn speaker_attribution_reads_the_latest_event_rename_first() {
+    use crate::event_dialog::{CutsceneScope, EventSessionExit, ResolvedCue};
+    use crate::state::{CutsceneActor, CutsceneCue};
+    const PIEUJE: u32 = 0x010E_615D;
+    let (tx, _rx) = crate::event_bus::EventSender::channel(16);
+    let rename = |scope: &mut CutsceneScope, name: &[u8]| {
+        let mut slot = [0u8; 16];
+        slot[..name.len()].copy_from_slice(name);
+        scope.push(
+            ResolvedCue::Scene(CutsceneCue::EntityName {
+                actor: CutsceneActor::Entity { server_id: PIEUJE },
+                name: slot,
+            }),
+            &tx,
+        );
+    };
+    let mut targets = std::collections::HashMap::new();
+    let mut names = std::collections::HashMap::new();
+    targets.insert(349u16, PIEUJE);
+    names.insert(PIEUJE, "???".to_string());
+    targets.insert(7u16, 0x010E_60D5u32);
+    names.insert(0x010E_60D5u32, "Urbiolaine".to_string());
+    let no_targets = std::collections::HashMap::new();
+    let speaker = |scope: &CutsceneScope, targets: &_, index: Option<u16>| {
+        let mut d = crate::state::DialogState {
+            speaker_index: index,
+            ..Default::default()
+        };
+        super::attribute_event_speaker(&mut d, scope, targets, &names);
+        d.npc_name.unwrap_or_default()
+    };
+    let mut scope = CutsceneScope::default();
+
+    assert_eq!(speaker(&scope, &targets, Some(349)), "???");
+    rename(&mut scope, b"Pieuje");
+    assert_eq!(speaker(&scope, &targets, Some(349)), "Pieuje");
+    // An index absent from the entity caches still takes the rename.
+    assert_eq!(speaker(&scope, &no_targets, Some(349)), "Pieuje");
+    // Other speakers and speakerless lines are unchanged.
+    assert_eq!(speaker(&scope, &targets, Some(7)), "Urbiolaine");
+    assert_eq!(speaker(&scope, &targets, None), "");
+    // The rename outlives the event; the script's own reset ends it.
+    scope.end(EventSessionExit::ScriptEnded, &tx);
+    assert_eq!(speaker(&scope, &targets, Some(349)), "Pieuje");
+    rename(&mut scope, b"???");
+    assert_eq!(speaker(&scope, &targets, Some(349)), "???");
+    // A zone change drops every rename.
+    rename(&mut scope, b"Pieuje");
+    scope.end(EventSessionExit::ZoneChanged, &tx);
+    assert_eq!(speaker(&scope, &no_targets, Some(349)), "???");
 }
 
 #[test]

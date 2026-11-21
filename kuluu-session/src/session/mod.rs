@@ -3116,7 +3116,7 @@ async fn begin_server_event(
             cutscene.push(cue, event_tx);
         }
     }
-    publish_event_dialogs(dialogs, event_tx, target_cache, name_cache);
+    publish_event_dialogs(dialogs, event_tx, cutscene, target_cache, name_cache);
     match outcome {
         crate::event_dialog::Begin::Frame(mut dialog) => {
             cutscene.start(dialog.event_id, event_tx);
@@ -3125,7 +3125,7 @@ async fn begin_server_event(
                     event_id: dialog.event_id,
                 });
             }
-            attribute_event_speaker(&mut dialog, target_cache, name_cache);
+            attribute_event_speaker(&mut dialog, cutscene, target_cache, name_cache);
             emit_event_speech_to_chat(event_tx, &dialog);
             let _ = event_tx.send(AgentEvent::EventDialog { dialog: *dialog });
             pending_event_end.push((unique_no, act_index, event_id));
@@ -3577,13 +3577,13 @@ async fn keepalive_loop(
                             for cue in cues {
                                 cutscene.push(cue, &event_tx);
                             }
-                            publish_event_dialogs(dialogs, &event_tx, &target_cache, &name_cache);
+                            publish_event_dialogs(dialogs, &event_tx, &cutscene, &target_cache, &name_cache);
                             if dialog_session.take_frame_closed() {
                                 let _ = event_tx.send(AgentEvent::DialogDismissed);
                             }
                             match advance {
                                 crate::event_dialog::Advance::Frame(mut dialog) => {
-                                    attribute_event_speaker(&mut dialog, &target_cache, &name_cache);
+                                    attribute_event_speaker(&mut dialog, &cutscene, &target_cache, &name_cache);
                                     emit_event_speech_to_chat(&event_tx, &dialog);
                                     let _ = event_tx.send(AgentEvent::EventDialog { dialog });
                                 }
@@ -3785,13 +3785,13 @@ async fn keepalive_loop(
                             for cue in cues {
                                 cutscene.push(cue, &event_tx);
                             }
-                            publish_event_dialogs(dialogs, &event_tx, &target_cache, &name_cache);
+                            publish_event_dialogs(dialogs, &event_tx, &cutscene, &target_cache, &name_cache);
                             if dialog_session.take_frame_closed() {
                                 let _ = event_tx.send(AgentEvent::DialogDismissed);
                             }
                             match advance {
                                 crate::event_dialog::Advance::Frame(mut dialog) => {
-                                    attribute_event_speaker(&mut dialog, &target_cache, &name_cache);
+                                    attribute_event_speaker(&mut dialog, &cutscene, &target_cache, &name_cache);
                                     emit_event_speech_to_chat(&event_tx, &dialog);
                                     let _ = event_tx.send(AgentEvent::EventDialog { dialog });
                                 }
@@ -5340,13 +5340,13 @@ async fn keepalive_loop(
                     for cue in cues {
                         cutscene.push(cue, &event_tx);
                     }
-                    publish_event_dialogs(dialogs, &event_tx, &target_cache, &name_cache);
+                    publish_event_dialogs(dialogs, &event_tx, &cutscene, &target_cache, &name_cache);
                     if dialog_session.take_frame_closed() {
                         let _ = event_tx.send(AgentEvent::DialogDismissed);
                     }
                     match advance {
                         crate::event_dialog::Advance::Frame(mut dialog) => {
-                            attribute_event_speaker(&mut dialog, &target_cache, &name_cache);
+                            attribute_event_speaker(&mut dialog, &cutscene, &target_cache, &name_cache);
                             emit_event_speech_to_chat(&event_tx, &dialog);
                             let _ = event_tx.send(AgentEvent::EventDialog { dialog });
                         }
@@ -5978,13 +5978,13 @@ async fn keepalive_loop(
                                 for cue in cues {
                                     cutscene.push(cue, &event_tx);
                                 }
-                                publish_event_dialogs(dialogs, &event_tx, &target_cache, &name_cache);
+                                publish_event_dialogs(dialogs, &event_tx, &cutscene, &target_cache, &name_cache);
                                 if dialog_session.take_frame_closed() {
                                     let _ = event_tx.send(AgentEvent::DialogDismissed);
                                 }
                                 match advance {
                                     crate::event_dialog::Advance::Frame(mut dialog) => {
-                                        attribute_event_speaker(&mut dialog, &target_cache, &name_cache);
+                                        attribute_event_speaker(&mut dialog, &cutscene, &target_cache, &name_cache);
                                         emit_event_speech_to_chat(&event_tx, &dialog);
                                         let _ = event_tx.send(AgentEvent::EventDialog { dialog });
                                     }
@@ -8747,20 +8747,28 @@ fn decode_abil_recast(data: &[u8]) -> Vec<(u16, u32)> {
     out
 }
 
-/// Attribute a VM frame to its speaker for the dialog header and chat:
-/// resolve the frame's target index to an entity name. A speakerless frame
-/// (retail's no-speaker lines) stays blank; an unresolvable index prints
-/// "???", retail's missing-entity speaker (research/XiEvents/OpCodes/0x001D.md).
+/// Attribute a VM frame to its speaker for the dialog header and chat. The
+/// speaker's name is the one an event script last gave that actor (0xB5 case
+/// 0), else the entity's own name. A speakerless frame (retail's no-speaker
+/// lines) stays blank. An unresolvable index prints "???", retail's
+/// missing-entity speaker (research/XiEvents/OpCodes/0x001D.md, Bead
+/// kuluu-next-yxn4.13 notes).
 fn attribute_event_speaker(
     dialog: &mut crate::state::DialogState,
+    cutscene: &crate::event_dialog::CutsceneScope,
     target_cache: &std::collections::HashMap<u16, u32>,
     name_cache: &std::collections::HashMap<u32, String>,
 ) {
-    let resolved = dialog
-        .speaker_index
-        .and_then(|idx| target_cache.get(&idx).and_then(|id| name_cache.get(id)));
+    let resolved = dialog.speaker_index.and_then(|idx| {
+        cutscene.speaker_name(idx).or_else(|| {
+            target_cache
+                .get(&idx)
+                .and_then(|id| name_cache.get(id))
+                .map(String::as_str)
+        })
+    });
     dialog.npc_name = match resolved {
-        Some(name) => Some(name.clone()),
+        Some(name) => Some(name.to_string()),
         None => Some(match dialog.speaker_index {
             Some(_) => "???".to_string(),
             None => String::new(),
@@ -8771,11 +8779,12 @@ fn attribute_event_speaker(
 fn publish_event_dialogs(
     dialogs: Vec<crate::state::DialogState>,
     events: &EventSender,
+    cutscene: &crate::event_dialog::CutsceneScope,
     targets: &std::collections::HashMap<u16, u32>,
     names: &std::collections::HashMap<u32, String>,
 ) {
     for mut dialog in dialogs {
-        attribute_event_speaker(&mut dialog, targets, names);
+        attribute_event_speaker(&mut dialog, cutscene, targets, names);
         emit_event_speech_to_chat(events, &dialog);
         let _ = events.send(AgentEvent::EventDialog { dialog });
     }

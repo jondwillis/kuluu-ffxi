@@ -1695,6 +1695,10 @@ pub struct CutsceneScope {
     open: bool,
     camera_locked: bool,
     published: bool,
+    /// Display names event scripts gave actors (0xB5 case 0), keyed by target
+    /// index. The latest rename wins. A script resets its own renames, so
+    /// these outlive the event and drop only with the zone.
+    speaker_names: std::collections::HashMap<u16, String>,
 }
 
 impl CutsceneScope {
@@ -1718,6 +1722,15 @@ impl CutsceneScope {
             ResolvedCue::Scene(cue) => {
                 if let CutsceneCue::CameraLock { lock } = cue {
                     self.camera_locked = lock;
+                }
+                if let CutsceneCue::EntityName {
+                    actor: CutsceneActor::Entity { server_id },
+                    name,
+                } = cue
+                {
+                    if let Some(index) = ActorLookup(server_id).target_index() {
+                        self.speaker_names.insert(index, event_name_string(&name));
+                    }
                 }
                 // A 0x7E mount cue on the local player is the client-side "get on
                 // the chocobo": the server never sees it, so the session writes the
@@ -1804,6 +1817,12 @@ impl CutsceneScope {
     /// Close the session, releasing everything it still owns. Idempotent, and
     /// safe to call on a path that had no event running.
     pub fn end(&mut self, exit: EventSessionExit, event_tx: &EventSender) {
+        if matches!(
+            exit,
+            EventSessionExit::ZoneChanged | EventSessionExit::Disconnected
+        ) {
+            self.speaker_names.clear();
+        }
         if self.camera_locked {
             self.camera_locked = false;
             let _ = event_tx.send(AgentEvent::CutsceneCue {
@@ -1827,9 +1846,22 @@ impl CutsceneScope {
         self.camera_locked
     }
 
+    /// The name an event script last gave the actor at `index`, if any. The
+    /// 0x2B speaker prefix reads this ahead of the entity's own name.
+    pub fn speaker_name(&self, index: u16) -> Option<&str> {
+        self.speaker_names.get(&index).map(String::as_str)
+    }
+
     pub fn is_open(&self) -> bool {
         self.open
     }
+}
+
+/// The C string inside a 16-byte event name slot; the bytes after the NUL
+/// are padding.
+fn event_name_string(name: &[u8; 16]) -> String {
+    let end = name.iter().position(|&b| b == 0).unwrap_or(name.len());
+    String::from_utf8_lossy(&name[..end]).into_owned()
 }
 
 /// Outcome of reconciling a TALKNUM-family message against the installed

@@ -2094,7 +2094,8 @@ async fn message_publication_prepared_step_keeps_earlier_frames_before_the_final
     targets.insert(INDEX, NPC);
     let mut names = std::collections::HashMap::new();
     names.insert(NPC, "Test speaker".to_string());
-    super::super::publish_event_dialogs(dialogs, &host.events, &targets, &names);
+    let scope = crate::event_dialog::CutsceneScope::default();
+    super::super::publish_event_dialogs(dialogs, &host.events, &scope, &targets, &names);
     let _ = host.events.send(AgentEvent::EventDialog { dialog: last });
     let mut frames = 0;
     while let Ok(event) = host.receiver.try_recv() {

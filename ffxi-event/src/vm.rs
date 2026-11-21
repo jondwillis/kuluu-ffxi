@@ -3164,14 +3164,24 @@ impl EventVm {
                         return StepResult::Unimplemented(op);
                     };
                     match (op, sub) {
-                        // 0xB4 case 0: the inline 16-byte string at +4 becomes
-                        // the work string the +2 operand selects
-                        // (research/XiEvents/OpCodes/0x00B4.md).
-                        (OP_WINDOW, 0x00) => {
+                        // 0xB4 cases 0 and 0x13: the inline 16-byte string at
+                        // +4 becomes the work string the +2 operand selects,
+                        // with byte 15 forced to NUL. Case 0x13 also turns each
+                        // '@' into a space, so a literal can carry a two-word
+                        // name (Bead kuluu-next-yxn4.13 notes).
+                        (OP_WINDOW, 0x00 | 0x13) => {
                             let mut name = [0u8; 16];
-                            let start = self.exec_pointer + 4;
+                            let start = (self.exec_pointer + 4).min(self.event_data.len());
                             let end = (start + 16).min(self.event_data.len());
                             name[..end - start].copy_from_slice(&self.event_data[start..end]);
+                            name[15] = 0;
+                            if sub == 0x13 {
+                                for b in &mut name[..15] {
+                                    if *b == b'@' {
+                                        *b = b' ';
+                                    }
+                                }
+                            }
                             self.setworkstr(2, name);
                         }
                         // [`OP_WINDOW`] case 1: the PENDINGSTR table entry the +4
@@ -8389,6 +8399,44 @@ mod tests {
         assert_eq!(e.step(), StepResult::Done);
         assert_eq!(e.exec_pointer(), 20);
         assert_eq!(e.work_local_str[3], literal);
+    }
+
+    /// 0xB4 case 0 keeps at most 15 visible bytes: byte 15 of the literal is
+    /// forced to NUL (Bead kuluu-next-yxn4.13 notes).
+    #[test]
+    fn window_case_zero_forces_the_sixteenth_byte_to_nul() {
+        let literal: [u8; 16] = *b"Invincible@Shiel";
+        let mut data = vec![OP_WINDOW, 0x00];
+        data.extend_from_slice(&0u16.to_le_bytes());
+        data.extend_from_slice(&literal);
+        data.push(OP_END);
+        let mut e = vm(data, vec![]);
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(&e.work_local_str[0], b"Invincible@Shie\0");
+    }
+
+    /// 0xB4 case 0x13: as case 0, and each '@' in the 15 visible bytes becomes
+    /// a space. Zone 230 block 298 tag 9 stores "Jakoh@Wahcondalo" this way
+    /// (Bead kuluu-next-yxn4.13 notes).
+    #[test]
+    fn window_case_0x13_turns_at_signs_into_spaces_and_caps_at_fifteen() {
+        let literal: [u8; 16] = *b"Jakoh@Wahcondalo";
+        let mut data = vec![OP_WINDOW, 0x13];
+        data.extend_from_slice(&0u16.to_le_bytes());
+        data.extend_from_slice(&literal);
+        data.extend_from_slice(&[OP_NAMESET, 0x00]);
+        data.extend_from_slice(&0u16.to_le_bytes());
+        data.push(OP_END);
+        let mut e = vm(data, vec![]);
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.exec_pointer(), 24);
+        assert_eq!(
+            e.take_cues(),
+            vec![EventCue::EntityName {
+                actor: ActorLookup::EVENT_ENTITY,
+                name: *b"Jakoh Wahcondal\0",
+            }]
+        );
     }
 
     /// 0xB4 case 1: the +4 work operand is the PENDINGSTR index, routed through
