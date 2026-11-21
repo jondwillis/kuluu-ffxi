@@ -331,11 +331,10 @@
   {
    "family": "slash-commands",
    "scenario": "/returntrust with no argument, outdoors",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.38",
-   "evidence": "docs/slash-command-november-retrial-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "Both clients printed the command echo and error. Kuluu used yellow feedback for the two lines the reference showed in white.",
+   "evidence": "artifacts/implement-c7a2/session/cmderr1/01-lines.png; docs/slash-command-november-retrial-observations.json",
+   "reason": "Re-trial 2026-11-21 (kuluu-next-1yjl.38): Kuluu 06ec88e2 build, artifacts/implement-c7a2/session/cmderr1/01-lines.png shows '>> /returntrust' and '...A command error occurred.' in white, as the reference in docs/slash-command-november-retrial-observations.json (pin 4cb22de, game 30261102_0, baseline).",
    "identity": "november"
   },
   {
@@ -1185,21 +1184,19 @@
   {
    "family": "slash-commands",
    "scenario": "/lockstyle with no argument, outdoors",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.38",
-   "evidence": "docs/slash-command-november-retrial-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "Both clients reported that style lock was disabled. The reference used its pale-yellow status-message color and Kuluu displayed ordinary white text.",
+   "evidence": "artifacts/implement-c7a1-lock/{ref1,nat1}/10-sequence.png; docs/slash-command-november-retrial-observations.json followup_trials[0]",
+   "reason": "Paired re-trial 2026-11-21 (kuluu-next-1yjl.38): reference ref1 (pin 4cb22de, game 30261102_0, launcher baseline) and Kuluu nat1 (9dd44446 source, minimal-ui) both print 'Style lock mode is disabled.' in pale-yellow mode 121; Kuluu flat (255,255,218) vs reference vertical gradient judged within tolerance.",
    "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/lockstyleset with no argument, outdoors",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.38",
-   "evidence": "docs/command-sweep-20261111.json",
-   "reason_class": "needs-fix",
-   "reason": "The initial October comparison records 'Style lock mode enabled.' in the reference and an unsupported warning in Kuluu. A later paired October replay implemented and reproduced the bare response. Re-trial colour and cooldown on the November build.",
+   "evidence": "artifacts/implement-c7a1-lock/{ref1,nat1}/10-sequence.png,11-refusals.png,12-after-wait.png; docs/slash-command-november-retrial-observations.json followup_trials[0]",
+   "reason": "Paired re-trial 2026-11-21 (kuluu-next-1yjl.38): both clients print 'Style lock mode enabled.' (mode 121, pale yellow) and send 0x053 mode 4; within the ~9.75 s wait both refuse a repeat with 'You must wait longer before repeating that action.' (mode 123) and send nothing.",
    "identity": "october"
   },
   {
@@ -12618,12 +12615,11 @@
   {
    "family": "combat",
    "scenario": "Enfeebling spell lands on a monster: effect line",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ptu4.9",
-   "evidence": "artifacts/parity-survey-61fc/g2/ref-chatlog-magic.json, artifacts/parity-survey-61fc/g2/nat-chatlog-magic.jsonl, artifacts/parity-survey-61fc/g2/notes.md",
+   "evidence": "artifacts/trust-name-c7a1/e2/enfeeble-log.png, artifacts/trust-name-c7a1/e2/events.jsonl, artifacts/parity-survey-61fc/g2/ref-chatlog-magic.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference 'The Forest Hare is paralyzed.' / 'is weighed down.'; Kuluu 'Forest Hare is Paralysis.' / 'is Weight.' joined to the cast line."
+   "reason": "Re-trial 2026-11-21 (kuluu-next-ptu4.9): Kuluu f780dad2 build, RDM99 Surveyfoun, South Gustaberg Tunnel Worm: 'Surveyfoun casts Gravity.' / 'The Tunnel Worm is weighed down.' and 'The Tunnel Worm is paralyzed.' as separate lines, the reference form recorded in g2 ref-chatlog-magic.json (pin 4cb22de, game 30261102_0, baseline). Different mob than the reference trial; message ids and wording are the scored contract."
   },
   {
    "family": "combat",
