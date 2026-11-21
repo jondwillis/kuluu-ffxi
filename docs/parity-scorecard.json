@@ -12888,12 +12888,11 @@
   {
    "family": "targeting",
    "scenario": "/assist <name>: takes the engaged player's battle target",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-n2df.2",
-   "evidence": "artifacts/parity-survey-61fc/g2/pairs/as34.png, artifacts/parity-survey-61fc/g2/pairs/as3.png, artifacts/parity-survey-61fc/g2/pairs/as4.png",
+   "evidence": "artifacts/n2df.2-c7a1/b3/b-assist-engaged3.png, artifacts/n2df.2-c7a1/b3/b-assist-notarget.png; reference per kuluu-next-n2df.2 (pin 4cb22de, baseline)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Both select the same mob; the reference also locks on (Locked tag, orange frame), Kuluu only selects it."
+   "reason": "Re-trial 2026-11-21 (kuluu-next-n2df.2, fea08238): two Kuluu clients; /assist on an engaged assistee locks on (red Locked tag, orange frame) to the assistee's mob without engaging; /assist with no assistee target selects nothing and prints nothing — as the reference g2 observation. Different mob (Huge Hornet, South Gustaberg) than the reference trial."
   },
   {
    "family": "targeting",
