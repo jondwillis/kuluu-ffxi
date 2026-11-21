@@ -11172,11 +11172,10 @@
   {
    "family": "transport",
    "scenario": "Airship cabin: arrival event ends automatically and transfers the passenger to Port Jeuno",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.27",
-   "evidence": "docs/november-field-survey-20261120.json; artifacts/survey-f643/airship/{packets,states,chat}.json; artifacts/implement-c7a2/airship/run1/{timeline,events}.jsonl and 20-cabin-45s.png; docs/airship-reference-ride-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference sent one event End on its own 6.50 seconds after event 100 and arrived in Port Jeuno. Kuluu kept a fallback prompt open for over 200 seconds. It transferred the passenger only after player input.",
+   "evidence": "docs/airship-reference-ride-observations.json; artifacts/implement-c7a2-event/airship/run1 and run2 (timeline.jsonl, events.jsonl, 10-cabin.png, 30-port-jeuno.png)",
+   "reason": "Kuluu 4c1eb16c: event 100 runs in the event VM behind the loading screen and Kuluu sends one End without input about 1 s later; zone 246 follows (run1 at zone-in, run2 at the scheduled arrival). Reference: one End without input 1.5 s warm to 6.5 s cold after event 100, then zone 246; the delay follows load state.",
    "identity": "november"
   },
   {
