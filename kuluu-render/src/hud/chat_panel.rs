@@ -471,7 +471,9 @@ const AREA_LINE_TEXT_COLOR: Color = Color::WHITE;
 fn game_message_color(log_mode: Option<u8>) -> Option<Color> {
     Some(match log_mode {
         // Mode 142 (a shop greeting, artifacts/parity-survey-61fc/g5/ref1/v1.png) reads white.
-        None | Some(9 | 142) => Color::WHITE,
+        // Mode 157, the command error echo and error, reads white
+        // (docs/slash-command-november-retrial-observations.json).
+        None | Some(9 | 142 | 157) => Color::WHITE,
         Some(10) => Color::srgb_u8(255, 184, 201),
         Some(121 | 127 | 136 | 138) => ECHO_TEXT_COLOR,
         Some(123) => Color::srgb_u8(255, 127, 177),
@@ -1671,6 +1673,11 @@ pub fn update_chat_tab_visuals_system(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn command_error_lines_draw_white() {
+        assert_eq!(game_message_color(Some(157)), Some(Color::WHITE));
+    }
 
     #[test]
     fn lines_after_the_first_line_of_a_message_are_indented() {
