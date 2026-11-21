@@ -3715,7 +3715,7 @@ fn apply_cutscene_hidden(
 /// Event-coordinate position to Bevy world units: event y is height and x/z are the ground
 /// plane (research/XiEvents/OpCodes/0x001F.md MOVE integrates [0]/[2] and snaps [1]), so the
 /// vertical lands on Bevy's up axis, negated like every other placed asset.
-fn event_to_world(x: i32, y: i32, z: i32) -> Vec3 {
+pub(crate) fn event_to_world(x: i32, y: i32, z: i32) -> Vec3 {
     Vec3::new(
         x as f32 / EVENT_COORD_UNITS,
         -(y as f32 / EVENT_COORD_UNITS),
@@ -3726,7 +3726,7 @@ fn event_to_world(x: i32, y: i32, z: i32) -> Vec3 {
 #[cfg(not(target_arch = "wasm32"))]
 /// Event-coordinate heading (4096 steps per full circle) to a Bevy yaw: the inverse of
 /// scene.rs's wire-heading convention (heading_to_quat over the 1/256-step wire byte).
-fn event_heading_to_quat(heading: i32) -> Quat {
+pub(crate) fn event_heading_to_quat(heading: i32) -> Quat {
     Quat::from_rotation_y(-std::f32::consts::TAU * heading as f32 / EVENT_HEADING_UNITS)
 }
 
@@ -3735,7 +3735,7 @@ fn event_heading_to_quat(heading: i32) -> Quat {
 /// `crate::scene::heading_to_quat` and `event_heading_to_quat`: a rotation of
 /// `-theta` about Y sends +X to `(cos theta, 0, sin theta)`
 /// (combat_stance::heading_forward), so the yaw is the negated atan2.
-fn look_at_rotation(dx: f32, dz: f32) -> Quat {
+pub(crate) fn look_at_rotation(dx: f32, dz: f32) -> Quat {
     Quat::from_rotation_y(-dz.atan2(dx))
 }
 
@@ -3771,7 +3771,8 @@ pub fn apply_cutscene_actor_cues(
         // The local player's movement is the session's own scene lerp
         // (kuluu-session/src/event_dialog.rs), not a cue: driving it here would fight
         // first-person input and prediction. Look-at targets may still be the player
-        // (an NPC turning to face you).
+        // (an NPC turning to face you). crate::cutscene_self_placement draws the player
+        // where an event places it.
         let moved = |a: kuluu_snapshot::CutsceneActor| -> Option<u32> {
             cutscene_actor_server_id(self_id, a).filter(|id| Some(*id) != self_id)
         };

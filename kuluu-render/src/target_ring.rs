@@ -7,6 +7,7 @@ use std::f32::consts::TAU;
 use bevy::prelude::*;
 
 use crate::components::WorldEntity;
+use crate::cutscene::CutsceneMode;
 use crate::entity_table::EntityTable;
 use crate::scene::{BakedActor, Target};
 
@@ -51,6 +52,16 @@ fn ring_pulse(seconds: f32) -> (f32, f32) {
     (brightness, radius_scale)
 }
 
+/// The actor the ring marks, if any. The reference draws no floor ring while an
+/// event runs (docs/event-mog-house-first-talk-observations.json), so an event
+/// hides it even when a target is still held.
+fn ring_target(target: &Target, cutscene: Option<&CutsceneMode>) -> Option<u32> {
+    if cutscene.is_some_and(|mode| mode.active) {
+        return None;
+    }
+    target.id
+}
+
 fn model_ring_radius(baked: Option<&BakedActor>) -> f32 {
     match baked {
         Some(b) => (b.actor_height * RADIUS_PER_HEIGHT).clamp(0.5, 2.0) * RING_RADIUS_FACTOR,
@@ -61,6 +72,7 @@ fn model_ring_radius(baked: Option<&BakedActor>) -> f32 {
 #[cfg(not(target_arch = "wasm32"))]
 pub fn draw_target_ring_system(
     target: Res<Target>,
+    cutscene: Option<Res<CutsceneMode>>,
     table: Res<EntityTable>,
     time: Res<Time>,
     world_q: Query<(
@@ -73,12 +85,16 @@ pub fn draw_target_ring_system(
     mut gizmos: Gizmos,
 ) {
     let ground = |xz: Vec2, ref_y: f32| geom.as_ref().and_then(|g| g.ground_nearest(xz, ref_y));
-    draw_target_ring(&target, &table, &time, &world_q, &ground, &mut gizmos);
+    let Some(target_id) = ring_target(&target, cutscene.as_deref()) else {
+        return;
+    };
+    draw_target_ring(target_id, &table, &time, &world_q, &ground, &mut gizmos);
 }
 
 #[cfg(target_arch = "wasm32")]
 pub fn draw_target_ring_system(
     target: Res<Target>,
+    cutscene: Option<Res<CutsceneMode>>,
     table: Res<EntityTable>,
     time: Res<Time>,
     world_q: Query<(
@@ -90,11 +106,14 @@ pub fn draw_target_ring_system(
     mut gizmos: Gizmos,
 ) {
     let ground = |_xz: Vec2, _ref_y: f32| None;
-    draw_target_ring(&target, &table, &time, &world_q, &ground, &mut gizmos);
+    let Some(target_id) = ring_target(&target, cutscene.as_deref()) else {
+        return;
+    };
+    draw_target_ring(target_id, &table, &time, &world_q, &ground, &mut gizmos);
 }
 
 fn draw_target_ring(
-    target: &Target,
+    target_id: u32,
     table: &EntityTable,
     time: &Time,
     world_q: &Query<(
@@ -106,9 +125,6 @@ fn draw_target_ring(
     ground: &impl Fn(Vec2, f32) -> Option<f32>,
     gizmos: &mut Gizmos,
 ) {
-    let Some(target_id) = target.id else {
-        return;
-    };
     let base = if engaged_on(table, target_id) {
         RING_ENGAGED_RGB
     } else {
@@ -182,6 +198,24 @@ fn draw_ground_ring(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_event_hides_the_ring_even_with_a_held_target() {
+        let target = Target {
+            id: Some(17_719_437),
+        };
+        assert_eq!(ring_target(&target, None), Some(17_719_437));
+        assert_eq!(
+            ring_target(&target, Some(&CutsceneMode::default())),
+            Some(17_719_437)
+        );
+        let event = CutsceneMode {
+            active: true,
+            ..Default::default()
+        };
+        assert_eq!(ring_target(&target, Some(&event)), None);
+        assert_eq!(ring_target(&Target::default(), None), None);
+    }
 
     #[test]
     fn ring_pulse_brightness_is_hdr_and_bounded() {

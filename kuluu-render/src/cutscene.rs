@@ -664,12 +664,15 @@ pub struct CutscenePlugins;
 
 impl PluginGroup for CutscenePlugins {
     fn build(self) -> bevy::app::PluginGroupBuilder {
-        bevy::app::PluginGroupBuilder::start::<Self>()
+        let group = bevy::app::PluginGroupBuilder::start::<Self>()
             .add(CutsceneEventPlugin)
             .add(ScreenFadePresentationPlugin)
             .add(CutsceneHudSuppressionPlugin)
             .add(CutsceneNameplatePlugin)
-            .add(crate::shot_dissolve::ShotDissolvePlugin)
+            .add(crate::shot_dissolve::ShotDissolvePlugin);
+        #[cfg(not(target_arch = "wasm32"))]
+        let group = group.add(crate::cutscene_self_placement::CutsceneSelfPlacementPlugin);
+        group
     }
 }
 

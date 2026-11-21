@@ -1,0 +1,403 @@
+//! Draws the local player where a running event places it.
+//!
+//! Event 30023 (Mog House first talk) places the local player with 0xBA and
+//! then turns it toward the Moogle with 0x4A. Its camera routes are in world
+//! space and frame the player at the placed spot. The reference frames agree:
+//! the two-shot shows the player at the placed distance, the low shot cuts off
+//! its head, and the last close shot has no player in frame
+//! (docs/event-mog-house-first-talk-observations.json).
+//!
+//! The placement is presentation only. The session keeps the server pose and
+//! sends no position. The reference 0xBA leaves the event Moogle's movement
+//! position at its spawn point; for the player that is not observed.
+//!
+//! The local player's movement during an event stays with the session's scene
+//! lerp. When the session publishes a new self pose, that pose owns the player
+//! again and the placement is dropped.
+
+use bevy::ecs::system::SystemParam;
+use bevy::prelude::*;
+use kuluu_snapshot::{CutsceneActor, CutsceneCue, ViewerEvent};
+
+use crate::components::{IsSelf, WorldEntity};
+use crate::entity_table::EntityTable;
+use crate::scene::TrackedEntities;
+use crate::snapshot::{EventLog, SceneState};
+
+/// The transform a running event holds the local player at, and the server
+/// pose that was current when the event placed it.
+#[derive(Resource, Debug, Default)]
+pub struct CutsceneSelfPlacement {
+    held: Option<HeldPlacement>,
+}
+
+#[derive(Debug, Clone, Copy)]
+struct HeldPlacement {
+    translation: Vec3,
+    rotation: Quat,
+    server_pose: kuluu_snapshot::Position,
+}
+
+impl CutsceneSelfPlacement {
+    /// The held transform, if an event placed the local player.
+    pub fn held(&self) -> Option<(Vec3, Quat)> {
+        self.held.map(|h| (h.translation, h.rotation))
+    }
+
+    fn place(&mut self, translation: Vec3, rotation: Quat, server_pose: kuluu_snapshot::Position) {
+        self.held = Some(HeldPlacement {
+            translation,
+            rotation,
+            server_pose,
+        });
+    }
+
+    /// A facing applies only to a placed player. Without a placement the
+    /// session's heading keeps the player's facing.
+    fn face(&mut self, rotation: Quat) {
+        if let Some(held) = self.held.as_mut() {
+            held.rotation = rotation;
+        }
+    }
+
+    /// Drops the placement once the session publishes a different self pose.
+    fn release_on_new_pose(&mut self, pose: &kuluu_snapshot::Position) {
+        if self
+            .held
+            .is_some_and(|held| !same_pose(&held.server_pose, pose))
+        {
+            self.held = None;
+        }
+    }
+
+    fn clear(&mut self) {
+        self.held = None;
+    }
+}
+
+fn same_pose(a: &kuluu_snapshot::Position, b: &kuluu_snapshot::Position) -> bool {
+    a.heading == b.heading && a.pos.x == b.pos.x && a.pos.y == b.pos.y && a.pos.z == b.pos.z
+}
+
+fn names_local_player(actor: CutsceneActor, self_id: Option<u32>) -> bool {
+    match actor {
+        CutsceneActor::LocalPlayer => true,
+        CutsceneActor::Entity { server_id } => Some(server_id) == self_id,
+    }
+}
+
+/// Owns [`CutsceneSelfPlacement`]. Its system runs after the event's actor cues
+/// place the other actors, so a look-at reads their placed positions, and before
+/// the camera and the name plates read the player's transform.
+pub struct CutsceneSelfPlacementPlugin;
+
+impl Plugin for CutsceneSelfPlacementPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<CutsceneSelfPlacement>().add_systems(
+            Update,
+            hold_cutscene_self_placement
+                .after(crate::scene::self_visual_yaw_system)
+                .after(crate::scheduler_runtime::apply_cutscene_actor_cues)
+                .before(crate::ActorPresentationSet::Camera),
+        );
+    }
+}
+
+/// The event log and the scene state the placement reads.
+#[derive(SystemParam)]
+pub struct PlacementSources<'w> {
+    events: Res<'w, EventLog>,
+    scene: Option<Res<'w, SceneState>>,
+    table: Option<Res<'w, EntityTable>>,
+    tracked: Option<Res<'w, TrackedEntities>>,
+}
+
+/// Applies the event's place, face and look-at cues for the local player, then
+/// writes the held transform over the prediction and facing writes.
+pub fn hold_cutscene_self_placement(
+    sources: PlacementSources,
+    mut placement: ResMut<CutsceneSelfPlacement>,
+    mut cursor: Local<u64>,
+    mut q_self: Query<&mut Transform, With<IsSelf>>,
+    q_others: Query<&Transform, (With<WorldEntity>, Without<IsSelf>)>,
+) {
+    let PlacementSources {
+        events,
+        scene,
+        table,
+        tracked,
+    } = sources;
+    let (Some(scene), Some(table), Some(tracked)) = (scene, table, tracked) else {
+        *cursor = events.pushed_total;
+        return;
+    };
+    let self_id = table.self_id();
+    let pose = scene.snapshot.self_pos;
+    // A pose the session published before this frame's cues releases an
+    // earlier placement; a cue in this frame then places from this pose.
+    placement.release_on_new_pose(&pose);
+
+    let total = events.pushed_total;
+    let first_global = total.saturating_sub(events.recent.len() as u64);
+    for g in (*cursor).max(first_global)..total {
+        match &events.recent[(g - first_global) as usize] {
+            ViewerEvent::CutsceneEnded
+            | ViewerEvent::ZoneChanged { .. }
+            | ViewerEvent::Disconnected { .. } => placement.clear(),
+            ViewerEvent::Cutscene { cue } => match *cue {
+                CutsceneCue::ActorPlace {
+                    actor,
+                    x,
+                    y,
+                    z,
+                    heading,
+                } if names_local_player(actor, self_id) => {
+                    placement.place(
+                        crate::scheduler_runtime::event_to_world(x, y, z),
+                        crate::scheduler_runtime::event_heading_to_quat(heading),
+                        pose,
+                    );
+                }
+                CutsceneCue::ActorFace { actor, heading } if names_local_player(actor, self_id) => {
+                    placement.face(crate::scheduler_runtime::event_heading_to_quat(heading));
+                }
+                CutsceneCue::ActorLookAt { actor, target }
+                    if names_local_player(actor, self_id) =>
+                {
+                    let Some((from, _)) = placement.held() else {
+                        continue;
+                    };
+                    let target_id = match target {
+                        CutsceneActor::LocalPlayer => continue,
+                        CutsceneActor::Entity { server_id } => server_id,
+                    };
+                    let Some(to) = tracked
+                        .by_id
+                        .get(&target_id)
+                        .and_then(|&e| q_others.get(e).ok())
+                    else {
+                        continue;
+                    };
+                    let dx = to.translation.x - from.x;
+                    let dz = to.translation.z - from.z;
+                    if dx.abs() > f32::EPSILON || dz.abs() > f32::EPSILON {
+                        placement.face(crate::scheduler_runtime::look_at_rotation(dx, dz));
+                    }
+                }
+                _ => {}
+            },
+            _ => {}
+        }
+    }
+    *cursor = total;
+
+    let Some((translation, rotation)) = placement.held() else {
+        return;
+    };
+    for mut t in &mut q_self {
+        t.translation = translation;
+        t.rotation = rotation;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const SELF_ID: u32 = 0x0100_0010;
+    const MOOGLE: u32 = 17_719_441;
+
+    fn app() -> App {
+        let mut app = App::new();
+        app.init_resource::<EventLog>()
+            .init_resource::<SceneState>()
+            .init_resource::<EntityTable>()
+            .init_resource::<TrackedEntities>()
+            .init_resource::<CutsceneSelfPlacement>()
+            .add_systems(Update, hold_cutscene_self_placement);
+        app
+    }
+
+    fn world_entity(id: u32) -> WorldEntity {
+        WorldEntity {
+            id,
+            act_index: 0,
+            kind: kuluu_snapshot::EntityKind::Npc,
+        }
+    }
+
+    fn push(app: &mut App, event: ViewerEvent) {
+        app.world_mut().resource_mut::<EventLog>().push(event);
+    }
+
+    fn spawn_self(app: &mut App) -> Entity {
+        app.world_mut()
+            .spawn((IsSelf, world_entity(SELF_ID), Transform::default()))
+            .id()
+    }
+
+    fn spawn_moogle(app: &mut App, at: Vec3) {
+        let e = app
+            .world_mut()
+            .spawn((world_entity(MOOGLE), Transform::from_translation(at)))
+            .id();
+        app.world_mut()
+            .resource_mut::<TrackedEntities>()
+            .by_id
+            .insert(MOOGLE, e);
+    }
+
+    fn place_self(app: &mut App, z: i32, heading: i32) {
+        push(
+            app,
+            ViewerEvent::Cutscene {
+                cue: CutsceneCue::ActorPlace {
+                    actor: CutsceneActor::LocalPlayer,
+                    x: 0,
+                    y: 0,
+                    z,
+                    heading,
+                },
+            },
+        );
+    }
+
+    fn translation(app: &App, e: Entity) -> Vec3 {
+        app.world().get::<Transform>(e).unwrap().translation
+    }
+
+    /// Event 30023 places the player at event z -1000; Kuluu draws it there.
+    #[test]
+    fn an_event_place_holds_the_local_player_at_the_placed_spot() {
+        let mut app = app();
+        let me = spawn_self(&mut app);
+        place_self(&mut app, -1000, 0);
+        app.update();
+        let want = crate::scheduler_runtime::event_to_world(0, 0, -1000);
+        assert!((translation(&app, me) - want).length() < 1e-5);
+
+        // The prediction writes the server spot every frame; the hold wins.
+        app.world_mut()
+            .get_mut::<Transform>(me)
+            .unwrap()
+            .translation = Vec3::ZERO;
+        app.update();
+        assert!((translation(&app, me) - want).length() < 1e-5);
+    }
+
+    #[test]
+    fn the_event_end_releases_the_placement() {
+        let mut app = app();
+        let me = spawn_self(&mut app);
+        place_self(&mut app, -1000, 0);
+        app.update();
+        push(&mut app, ViewerEvent::CutsceneEnded);
+        app.world_mut()
+            .get_mut::<Transform>(me)
+            .unwrap()
+            .translation = Vec3::ZERO;
+        app.update();
+        assert_eq!(translation(&app, me), Vec3::ZERO);
+        assert!(app
+            .world()
+            .resource::<CutsceneSelfPlacement>()
+            .held()
+            .is_none());
+    }
+
+    /// A session MOVE or 0x37 snap publishes a new self pose; that pose then
+    /// owns the player.
+    #[test]
+    fn a_new_session_self_pose_releases_the_placement() {
+        let mut app = app();
+        let me = spawn_self(&mut app);
+        place_self(&mut app, -1000, 0);
+        app.update();
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_pos
+            .pos
+            .x = 2.0;
+        app.world_mut()
+            .get_mut::<Transform>(me)
+            .unwrap()
+            .translation = Vec3::X;
+        app.update();
+        assert_eq!(translation(&app, me), Vec3::X);
+    }
+
+    #[test]
+    fn a_look_at_turns_the_placed_player_toward_its_target() {
+        let mut app = app();
+        let me = spawn_self(&mut app);
+        let from = crate::scheduler_runtime::event_to_world(0, 0, -1000);
+        let moogle_at = crate::scheduler_runtime::event_to_world(0, 0, 1500);
+        spawn_moogle(&mut app, moogle_at);
+        place_self(&mut app, -1000, 0);
+        push(
+            &mut app,
+            ViewerEvent::Cutscene {
+                cue: CutsceneCue::ActorLookAt {
+                    actor: CutsceneActor::LocalPlayer,
+                    target: CutsceneActor::Entity { server_id: MOOGLE },
+                },
+            },
+        );
+        app.update();
+        let forward = app.world().get::<Transform>(me).unwrap().rotation * Vec3::X;
+        let want = (moogle_at - from).normalize();
+        assert!(
+            (forward - want).length() < 1e-4,
+            "forward {forward:?}, want {want:?}"
+        );
+    }
+
+    /// Without a placement the session's heading keeps the facing.
+    #[test]
+    fn a_look_at_without_a_placement_leaves_the_player_alone() {
+        let mut app = app();
+        let me = spawn_self(&mut app);
+        spawn_moogle(&mut app, Vec3::new(0.0, 0.0, 3.0));
+        push(
+            &mut app,
+            ViewerEvent::Cutscene {
+                cue: CutsceneCue::ActorLookAt {
+                    actor: CutsceneActor::LocalPlayer,
+                    target: CutsceneActor::Entity { server_id: MOOGLE },
+                },
+            },
+        );
+        app.update();
+        assert_eq!(
+            app.world().get::<Transform>(me).unwrap().rotation,
+            Quat::IDENTITY
+        );
+        assert!(app
+            .world()
+            .resource::<CutsceneSelfPlacement>()
+            .held()
+            .is_none());
+    }
+
+    /// Another actor's place cue does not move the local player.
+    #[test]
+    fn a_place_for_another_actor_leaves_the_player_alone() {
+        let mut app = app();
+        let me = spawn_self(&mut app);
+        push(
+            &mut app,
+            ViewerEvent::Cutscene {
+                cue: CutsceneCue::ActorPlace {
+                    actor: CutsceneActor::Entity { server_id: MOOGLE },
+                    x: 0,
+                    y: 0,
+                    z: 1500,
+                    heading: 0,
+                },
+            },
+        );
+        app.update();
+        assert_eq!(translation(&app, me), Vec3::ZERO);
+    }
+}

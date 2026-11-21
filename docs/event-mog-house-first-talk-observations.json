@@ -98,5 +98,33 @@
       "Whether the bit hides the model by itself or through a rule that combines it with the uncalibrated placement. Legacy notes (unverified) say the same bit also skips ground calibration in 0x1F, 0x31, 0x36, 0x37 and 0xBA.",
       "Opcode 0x33 is said by the same legacy notes to write this bit on the event entity; event 30023 does not run it, so it is not observed."
     ]
+  },
+  "self_placement": {
+    "bead": "kuluu-next-f6s0.18.48",
+    "finding": "Event 30023 places the local player with 0xBA at event (0, 0, -1000), heading 0, then turns it to the Moogle with 0x4A. The camera routes of DAT 57110 are world space (attach 0). Route 1009 puts the eye near (0, 1.15, 0), so a player left at its server spot (0, -0.01, 0) puts the camera inside the body.",
+    "reference_frames": "ref1: the step 3 and 8 two-shots show the player at the placed distance, the step 7 low shot cuts off the head (no name plate in frame), and step 9 shows no player.",
+    "kuluu_change": "kuluu-render cutscene_self_placement draws the player at the placed position and heading and applies 0x4A/0x4B to it while placed. It is presentation only: no c2s position, server pose unchanged. The hold ends at CutsceneEnded, zone change or disconnect, or when the session publishes a new self pose.",
+    "ring": "target_ring draws nothing while an event runs, whatever Target holds.",
+    "unresolved": [
+      "Whether the reference 0xBA writes the player's movement position; it does not for the event Moogle (step1_model_hold).",
+      "Whether 0x4A turns the player when no placement is held; Kuluu leaves the session heading then."
+    ],
+    "kuluu_trial": {
+      "binary_sha256": "6b663b80717aa15277e6c62bcfa5a59cd3d864d3a49a8a9c8c94a8f830cb7cac",
+      "source": "d50037c2 plus the cutscene self placement and event ring gate",
+      "profile": "--graphics-profile saved, private HOME with Low defaults, baseline menu, 1280x720, muted, game 30261102_0",
+      "character": "account 1009, character 12 Surveytwon, same scenario",
+      "artifacts": "artifacts/mhcs-f6s0.18.48/c7a2mog/t1 (steps 1 to 7) and t2 (steps 1 to 9, end, Mog menu)",
+      "matches": [
+        "Steps 1 to 9 show the reference subjects and framing. The step 3 and 8 two-shots match the reference player scale and place.",
+        "Step 7 low shot: the head is cut off and no own name plate is drawn, as in the reference.",
+        "Step 9 starts on the Moogle close shot; no frame inside the player.",
+        "No floor ring, Target box or compass during the event. After the last line the player stands at its server spot, the compass returns and Enter, Enter opens the Mog menu."
+      ],
+      "still_differs": [
+        "The floor ring before and after the event (kuluu-next-5gx.1).",
+        "Item-name casing in the step 7 line (kuluu-next-yxn4.25), opcode 0x0e (kuluu-next-f6s0.18.50), trailing 0x016 (kuluu-next-f6s0.18.51)."
+      ]
+    }
   }
 }

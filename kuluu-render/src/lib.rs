@@ -41,6 +41,8 @@ pub mod cutscene;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod cutscene_camera;
 #[cfg(not(target_arch = "wasm32"))]
+pub mod cutscene_self_placement;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod dat_d3m;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod dat_mmb;
