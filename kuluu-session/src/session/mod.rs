@@ -2620,6 +2620,7 @@ fn handle_sub_packet(
                 tracing::info!(
                     kind = ?tbl.kind,
                     member_count = tbl.members.len(),
+                    zones = ?tbl.members.iter().map(|m| (m.unique_no, m.zone_no)).collect::<Vec<_>>(),
                     "0x0C8 GROUP_TBL (party definition)",
                 );
                 let _ = event_tx.send(AgentEvent::PartyTableReset {
@@ -2641,6 +2642,13 @@ fn handle_sub_packet(
             if let Ok((attrs, extra)) = decode::PartyAttrs::decode_group_list(sub.data)
                 .inspect_err(|e| warn_decode_err(sub.opcode, e))
             {
+                tracing::info!(
+                    id = attrs.unique_no,
+                    is_self = attrs.unique_no == self_char_id,
+                    hp = attrs.hp,
+                    zone_no = attrs.zone_no,
+                    "0x0DD GROUP_LIST",
+                );
                 let _ = event_tx.send(AgentEvent::PartyMemberUpdated {
                     member: party_member_from_attrs(&attrs, Some(&extra)),
                 });

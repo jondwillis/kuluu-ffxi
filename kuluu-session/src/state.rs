@@ -2674,11 +2674,23 @@ impl SessionState {
                     } else {
                         member.party_no
                     };
+                    // LSB pushes GROUP_ATTR to every alliance member on each HP
+                    // change, whatever zone they are in, and never fills its
+                    // ZoneNo (LSB 73e01519 CCharEntity::PostTick;
+                    // vendor/server/src/map/packets/s2c/0x0df_group_attr.cpp).
+                    // Its zero carries no zone, so only GROUP_LIST and
+                    // GROUP_TBL move a member between zones.
+                    let preserved_zone_no = if member.name.is_none() && member.zone_no == 0 {
+                        existing.zone_no
+                    } else {
+                        member.zone_no
+                    };
                     let merged = PartyMember {
                         name: preserved_name,
                         is_party_leader: preserved_leader,
                         is_alliance_leader: preserved_alliance,
                         party_no: preserved_party_no,
+                        zone_no: preserved_zone_no,
                         ..member.clone()
                     };
                     if *existing == merged {

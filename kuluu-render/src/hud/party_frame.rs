@@ -487,10 +487,11 @@ pub fn own_party_row_member(
     party_windows(party, self_id)[0].get(row).map(|m| m.id)
 }
 
-/// True for a member in another zone than the player. GROUP_LIST/GROUP_ATTR
-/// send ZoneNo 0 for a member in the recipient's zone and GROUP_TBL sends the
-/// absolute zone (0x0dd_group_list.cpp, 0x0c8_group_tbl.cpp), so only a
-/// nonzero zone other than ours is away.
+/// True for a member in another zone than the player. GROUP_LIST sends ZoneNo
+/// 0 for a member in the recipient's zone and GROUP_TBL sends the absolute
+/// zone (0x0dd_group_list.cpp, 0x0c8_group_tbl.cpp), so only a nonzero zone
+/// other than ours is away. The session keeps a stored zone through the
+/// zone-less GROUP_ATTR vitals.
 pub fn member_out_of_zone(
     m: &kuluu_snapshot::PartyMember,
     snap: &kuluu_snapshot::SceneSnapshot,
@@ -1117,8 +1118,8 @@ pub fn update_party_dist_text_system(
 
 /// Builds one member row's data. Self's PartyMember.name is often None (the
 /// party packet does not carry the own name); fall back to the snapshot
-/// char_name, and vice versa. Retail party-aware name color: self = PC row,
-/// others = PARTY row (nameplate_color.rs ncol table). Member distance to
+/// char_name, and vice versa. The name colour comes from
+/// [`member_name_color`]. Member distance to
 /// self appears on L1 name lines; self gets none, its distance to itself is
 /// 0.0 (the "weird 0.0" behind the frame). The activity marker comes from
 /// entity flags; only members present as visible entities carry one
@@ -1161,7 +1162,7 @@ fn spawn_member_row(
     };
 
     let is_self = Some(m.id) == self_id;
-    let name_color = colors.color(if is_self { ncol::PC } else { ncol::PARTY });
+    let name_color = member_name_color(colors, out_of_zone);
 
     let member_dist: Option<String> = if s.show_member_distance && !out_of_zone && !is_self {
         snap.entities
@@ -1205,6 +1206,17 @@ fn spawn_member_row(
             out_of_zone,
             is_target,
         ),
+    }
+}
+
+/// Every in-zone row draws its name in the `ncol` PC white, self and others
+/// alike; an out-of-zone row dims it. The reference party list does not use
+/// the cyan party nameplate row (parity-survey-61fc g2 pt1, oz2).
+fn member_name_color(colors: &NameColorTable, out_of_zone: bool) -> Color {
+    if out_of_zone {
+        theme::MUTED
+    } else {
+        colors.color(ncol::PC)
     }
 }
 
@@ -2509,6 +2521,15 @@ mod tests {
         member: kuluu_snapshot::PartyMember,
         self_zone: u16,
     ) -> Vec<(RefRowText, String)> {
+        let parts = reference_row_parts(member, self_zone).into_iter();
+        parts.map(|(role, text, _)| (role, text)).collect()
+    }
+
+    /// As [`reference_rows`], with each main text's colour. Self is char 1.
+    fn reference_row_parts(
+        member: kuluu_snapshot::PartyMember,
+        self_zone: u16,
+    ) -> Vec<(RefRowText, String, Color)> {
         let mut app = App::new();
         app.add_systems(Startup, move |mut commands: Commands| {
             let snap = kuluu_snapshot::SceneSnapshot {
@@ -2530,7 +2551,7 @@ mod tests {
                     &NameColorTable::default(),
                     None,
                     Some(&short),
-                    None,
+                    Some(1),
                     None,
                     &snap,
                     snap.self_pos.pos,
@@ -2541,10 +2562,25 @@ mod tests {
         app.update();
         let world = app.world_mut();
         world
-            .query::<(&RefRowText, &Text)>()
+            .query::<(&RefRowText, &Text, &TextColor)>()
             .iter(world)
-            .map(|(role, t)| (*role, t.0.clone()))
+            .map(|(role, t, c)| (*role, t.0.clone(), c.0))
             .collect()
+    }
+
+    /// Party list names are white for self and other members alike, and
+    /// dimmed for a member in another zone (parity-survey-61fc g2 pt1, oz2).
+    #[test]
+    fn member_names_draw_white_and_dim_when_away() {
+        let white = NameColorTable::default().color(ncol::PC);
+        assert_ne!(white, NameColorTable::default().color(ncol::PARTY));
+        for (id, zone_no, want) in [(1, 0, white), (2, 0, white), (2, 230, theme::MUTED)] {
+            let mut m = test_member("Surveytwon");
+            (m.id, m.zone_no) = (id, zone_no);
+            let rows = reference_row_parts(m, 100);
+            let name = rows.iter().find(|(role, _, _)| *role == RefRowText::Name);
+            assert_eq!(name.unwrap().2, want, "member {id} in zone {zone_no}");
+        }
     }
 
     /// GROUP_LIST/ATTR zone 0 and GROUP_TBL's own zone both mean "here";

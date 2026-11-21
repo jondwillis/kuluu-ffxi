@@ -456,6 +456,80 @@ fn party_member_upsert_preserves_name_across_attr_only_update() {
     assert_eq!(s.party[0].hp_pct, 75);
 }
 
+/// An away member keeps its zone through the zone-less GROUP_ATTR vitals LSB
+/// sends across zones; only GROUP_LIST brings it back to "here" (zone 0).
+#[test]
+fn group_attr_vitals_keep_an_away_members_zone() {
+    let mut s = SessionState {
+        zone_id: Some(100),
+        ..Default::default()
+    };
+    let mut away = party_member(43, "Surveytwon", 0);
+    away.zone_no = 230;
+    s.apply_event(&AgentEvent::PartyMemberUpdated { member: away });
+
+    let mut vitals = party_member(43, "", 612);
+    vitals.name = None;
+    vitals.zone_no = 0;
+    vitals.party_no = ffxi_proto::decode::NO_PARTY;
+    assert!(s.apply_event(&AgentEvent::PartyMemberUpdated { member: vitals }));
+    assert_eq!(s.party[0].zone_no, 230, "GROUP_ATTR zero is not a zone");
+    assert_eq!(s.party[0].hp, 612, "vitals still land");
+
+    let mut back = party_member(43, "Surveytwon", 700);
+    back.zone_no = 0;
+    s.apply_event(&AgentEvent::PartyMemberUpdated { member: back });
+    assert_eq!(
+        s.party[0].zone_no, 0,
+        "GROUP_LIST zero means the recipient's zone"
+    );
+}
+
+/// The own zone change drops every member, so no zone read against the old
+/// zone survives; GROUP_TBL and GROUP_LIST then rebuild them against the new one.
+#[test]
+fn own_zone_change_recomputes_member_zones() {
+    let mut s = SessionState {
+        char_id: Some(42),
+        zone_id: Some(100),
+        ..Default::default()
+    };
+    let mut mate = party_member(43, "Surveytwon", 900);
+    mate.zone_no = 0;
+    s.apply_event(&AgentEvent::PartyMemberUpdated { member: mate });
+
+    s.apply_event(&AgentEvent::ZoneChanged {
+        from: Some(100),
+        to: 230,
+        myroom: None,
+        mog_zone_flag: false,
+    });
+    assert!(s.party.is_empty());
+
+    s.apply_event(&AgentEvent::PartyTableReset {
+        members: vec![ffxi_proto::decode::GroupTblEntry {
+            unique_no: 43,
+            act_index: 0,
+            party_no: 0,
+            is_party_leader: false,
+            is_alliance_leader: false,
+            zone_no: 100,
+        }],
+    });
+    let mut listed = party_member(43, "Surveytwon", 0);
+    listed.zone_no = 100;
+    s.apply_event(&AgentEvent::PartyMemberUpdated { member: listed });
+    let mut vitals = party_member(43, "", 900);
+    vitals.name = None;
+    vitals.zone_no = 0;
+    s.apply_event(&AgentEvent::PartyMemberUpdated { member: vitals });
+    assert_eq!(s.zone_id, Some(230));
+    assert_eq!(
+        s.party[0].zone_no, 100,
+        "the member stays away from the new zone"
+    );
+}
+
 fn party_member(id: u32, name: &str, hp: u32) -> PartyMember {
     PartyMember {
         id,
