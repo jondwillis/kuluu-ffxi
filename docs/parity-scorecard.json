@@ -12398,12 +12398,11 @@
   {
    "family": "combat",
    "scenario": "/check on a monster: difficulty and evasion/defence lines",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.26",
-   "evidence": "artifacts/parity-survey-61fc/g2/pairs/k0-crop.png, artifacts/parity-survey-61fc/g2/pairs/k2-crop.png, artifacts/parity-survey-61fc/g2/notes.md",
+   "evidence": "artifacts/1yjl.26-c7a1/t1 (cp2.png, events.jsonl); artifacts/parity-survey-61fc/g2/pairs/k0-crop.png, k2-crop.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints two lines ('The Forest Hare seems too weak to be worthwhile.' / 'It seems to have low evasion and defense.'); Kuluu prints one invented line with the level."
+   "reason": "Re-trial 2026-11-21 (kuluu-next-1yjl.26, 571ebbed): Kuluu prints two lines with no level, e.g. 'The Huge Hornet seems too weak to be worthwhile.' / 'It seems to have low evasion and defense.' and at Lv105 'seems incredibly tough.' / 'high evasion and defense.' — the reference wording and split (k0/k2). Mob differs (Huge Hornet vs Forest Hare); same message ids 170-178/712-715."
   },
   {
    "family": "combat",
@@ -12536,12 +12535,11 @@
   {
    "family": "combat",
    "scenario": "/checkparam <me>: accuracy, attack, evasion and defence lines",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.26",
-   "evidence": "artifacts/parity-survey-61fc/g2/pairs/k3-crop.png, artifacts/parity-survey-61fc/g2/pairs/k5-nat-crop.png, artifacts/parity-survey-61fc/g2/notes.md",
+   "evidence": "artifacts/1yjl.26-c7a1/t1 (cp2.png, events.jsonl); artifacts/parity-survey-61fc/g2/pairs/k3-crop.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu rejects '/checkparam <me>' and plain '/checkparam' with a command error; with a name it prints differently worded lines ('Main weapon — Accuracy: 59, Attack: 66.')."
+   "reason": "Re-trial 2026-11-21 (kuluu-next-1yjl.26, 571ebbed): '/checkparam <me>' prints the reference six lines in order ('<name>:', 'Average item level: N.', Primary/Auxiliary/Ranged 'Accuracy: N / ... Attack: N.', 'Evasion: N / Defense: N.'); values differ by character. Plain '/checkparam' checks self (unit test)."
   },
   {
    "family": "combat",
