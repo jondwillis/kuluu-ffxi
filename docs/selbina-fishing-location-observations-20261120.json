@@ -1,0 +1,289 @@
+{
+  "bead": "kuluu-next-f6s0.29.3",
+  "date_utc": "2026-11-21",
+  "scope": "Nine paired shoreline and town positions, one shared bite and two excluded placements. No Kuluu code change.",
+  "reason_class": "needs-fix",
+  "reference": {
+    "commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "working_tree": "clean",
+    "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "profile": "baseline",
+    "manifest": "build/reference-november/build/milestone-evidence/launches/baseline-myhrzbq_/runtime/reference-profile.json",
+    "live_fx": "settings.json",
+    "live_fx_matches": 36,
+    "textures_and_fonts": "Original game data, empty override directory, bundled packs disabled by launcher.",
+    "addons": "Control adapter enabled. No user addon auto-loading.",
+    "window_pixels": [
+      1280,
+      720
+    ],
+    "character": "Surveyfour",
+    "job": "DNC99/BLM49"
+  },
+  "kuluu": {
+    "executable": "target/idx-survey-e366u/debug/kuluu",
+    "executable_sha256": "dc37993b080d3921340915da397ce2d9ef5bbc97ad957dd31cd4906b207b0677",
+    "commit": "10e781030872ae0cd7026a99a9fe6aa5d8a975b0",
+    "settings": "artifacts/verification-runtime/native-ui-ztnmynws/verification-profile.json",
+    "menu_profile": "baseline",
+    "graphics": "Minimum, 30 FPS cap, UI scale 1, no DAT overlays, muted",
+    "window_logical": [
+      1280,
+      720
+    ],
+    "capture_pixels": [
+      2560,
+      1440
+    ],
+    "capture": "Built-in offscreen screenshot request in parked window.",
+    "character": "Surveyfivn",
+    "job": "SCH99/WHM49",
+    "source_receipt": {
+      "path": "artifacts/parity-survey-e366/g22/n1/identity.json",
+      "sha256": "0f62d3307fda032d5e336d6f3e5cd1fcba99acc07f6b79544082387ac712155c"
+    }
+  },
+  "game": {
+    "version": "30261102_0",
+    "FFXiMain.dll": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "zone": "Selbina (248)",
+    "server": "xi-trial, existing FISHING_ENABLE=true override"
+  },
+  "fixture": "Surveyfour and Surveyfivn wore Willow Fishing Rod 17391 and Little Worm 17396 in ranged and ammunition slots. Both clients received the same staged positions and facing. Published height was checked separately.",
+  "capture_root": "artifacts/survey-f643-btl/fishing",
+  "sampling": "Stage a position, wait for idle, check both clients and submit /fish. Record the rendered prompt, reference chat mode and player status, plus Kuluu fishing_cast and fishing_server_phase publications. Heights use the client probes\u2019 vertical z; horizontal axes are x and y. Heading uses the 256-step wire convention.",
+  "positions": [
+    {
+      "phase": "solid",
+      "horizontal": [
+        0,
+        10
+      ],
+      "heading": 64,
+      "height_reference": -7.62525,
+      "height_kuluu": -7.62525,
+      "reference": "refused",
+      "kuluu": "refused"
+    },
+    {
+      "phase": "inland",
+      "horizontal": [
+        38,
+        -33.5
+      ],
+      "heading": 64,
+      "height_reference": -2.55858,
+      "height_kuluu": -2.55853,
+      "reference": "refused",
+      "kuluu": "cast"
+    },
+    {
+      "phase": "middle",
+      "horizontal": [
+        41,
+        -38.5
+      ],
+      "heading": 64,
+      "height_reference": -2.55858,
+      "height_kuluu": -2.5,
+      "reference": "refused",
+      "kuluu": "cast"
+    },
+    {
+      "phase": "bank40",
+      "horizontal": [
+        40,
+        -44.5
+      ],
+      "heading": 64,
+      "height_reference": -2.55858,
+      "height_kuluu": -2.55858,
+      "reference": "refused",
+      "kuluu": "cast"
+    },
+    {
+      "phase": "bank43",
+      "horizontal": [
+        43,
+        -44.5
+      ],
+      "heading": 64,
+      "height_reference": -2.55858,
+      "height_kuluu": -2.55858,
+      "reference": "refused",
+      "kuluu": "cast"
+    },
+    {
+      "phase": "bank445",
+      "horizontal": [
+        44.5,
+        -44.5
+      ],
+      "heading": 64,
+      "height_reference": 1.04142,
+      "height_kuluu": 1.04142,
+      "reference": "cast",
+      "kuluu": "cast"
+    },
+    {
+      "phase": "bank45",
+      "horizontal": [
+        45,
+        -44.5
+      ],
+      "heading": 64,
+      "height_reference": 1.04142,
+      "height_kuluu": 1.04142,
+      "reference": "cast",
+      "kuluu": "cast"
+    },
+    {
+      "phase": "reverse45",
+      "horizontal": [
+        45,
+        -44.5
+      ],
+      "heading": 192,
+      "height_reference": 1.04142,
+      "height_kuluu": 1.04142,
+      "reference": "cast",
+      "kuluu": "cast"
+    },
+    {
+      "phase": "shallow",
+      "horizontal": [
+        46,
+        -47.5
+      ],
+      "heading": 64,
+      "height_reference": 1.04142,
+      "height_kuluu": 1.04142,
+      "reference": "cast",
+      "kuluu": "cast"
+    }
+  ],
+  "compared": {
+    "refusal": "At the solid control, both rendered You cannot fish here. The reference printed it in pink (mode 123). Kuluu printed it in yellow.",
+    "eligibility": "On the fixed horizontal y=-44.5 transect, the reference refused at x=40 and 43 and cast at x=44.5 and 45. Kuluu cast at all four. Ground height changed between x=43 and 44.5. Reversing heading at x=45 preserved acceptance in both clients.",
+    "wait": "At shallow, both clients cast. The reference showed the character in the world without a waiting panel. Kuluu added Waiting for a bite and directional, Enter and Esc instructions.",
+    "bite": "Both clients reached a real bite at shallow. Reference status changed from 56 to 57. Its Fish gauge appeared above the character. A silver left chevron appears in t23, a right chevron in t29, and a left chevron in t35. Kuluu published fish_hooked and phase 1. Its Small Fish panel showed the green stamina bar and key hints below the character.",
+    "camera_and_variants": "The fresh shallow trial establishes the different gauge and prompt placement. It does not measure a camera transition duration. The earlier baseline sheets fbite and fbite2 show the overhead fight view, silver and gold reference prompts. Fish feeling text can vary between bites."
+  },
+  "exclusions": {
+    "bank44": "The reference settled at x43.3288 facing about 2.996 rad, while Kuluu stayed at x44 facing 1.571 rad. The paired cast was suppressed.",
+    "near-lip": "Both cast at x46 / horizontal y\u221244.5, but the published heights differed by 3.6. Excluded from the matched-position transect."
+  },
+  "limits": "The location samples constrain this Selbina shoreline. They do not establish a universal distance, material rule or max cast height. No exact camera timing was measured.",
+  "older_bite": {
+    "source": "artifacts/parity-survey-20261111",
+    "reference": "ref-sh23/identity.json and effective-settings.json, clean pin 4cb22de1, November game, baseline effective settings matched.",
+    "kuluu": "nat-sh23/identity.json, SHA256 d6bc77d09b7fce919e3f896e40e5eeb9611b7d31357630211b162a946dfd2557.",
+    "sheets": {
+      "fbite.png": "3c2f8a535e4285a563da55dcec8ce222f1454e899c35215bf083a72d5721d6e7",
+      "fbite2.png": "233d5c40b58597d3caa5c18f8dd5b999f4b9a003914c8a71f357bb00093893fd"
+    }
+  },
+  "cleanup": "Both clients exited normally and both server sessions cleared. Starting positions, headings, Mog House fields, ranged and ammo slots, rod and bait inventory rows and quantities matched the offline pretrial snapshot. Spent bait was restored to its original stacks. The pre-existing server setting was unchanged.",
+  "capture_sha256": {
+    "equipped-confirm.json": "4637a3dac285c1e858bc15c397b72884407c82ec390b373946a6124111ea7fbd",
+    "events.jsonl": "c9d95953ca13223fc84f720a458f3c09a18f8767ce3ffc76aa205f7f0f3e113a",
+    "final.json": "a2f901066f62f95b34c4c14aa66b499af1483412053f01467f3d8d81f0310729",
+    "initial.json": "a2f901066f62f95b34c4c14aa66b499af1483412053f01467f3d8d81f0310729",
+    "nat-bank40-before.json": "96130782a81bfda3a5f6a3677b9445a54f49beb896596985a2b4deb49c5ec1e0",
+    "nat-bank40-cast.json": "96130782a81bfda3a5f6a3677b9445a54f49beb896596985a2b4deb49c5ec1e0",
+    "nat-bank40-cast.png": "1fe7e0d07890b6cdf1659ee1fabc6f190a37ead95e2653cbd33ef181e81dc5a2",
+    "nat-bank43-before.json": "f3466ddfa7a8c5b9706eabafa0bbfc5b03505ccc04188e06e734d4261973faeb",
+    "nat-bank43-cast.json": "f3466ddfa7a8c5b9706eabafa0bbfc5b03505ccc04188e06e734d4261973faeb",
+    "nat-bank43-cast.png": "60f154a54a656395ec1fe697cbff73b19d792837a4be914ae0018b488f887d47",
+    "nat-bank44-before.json": "f86ea6d3f2d687979a20b6d5f65c5a9e5a2adf3fc86590971799133b0497bbe2",
+    "nat-bank445-before.json": "7a09154866defd526a0ec171fdb4fd19344c91060e3dcb1b3b7f2405f041538a",
+    "nat-bank445-cast.json": "7a09154866defd526a0ec171fdb4fd19344c91060e3dcb1b3b7f2405f041538a",
+    "nat-bank445-cast.png": "ac2ed364486a30ac9d14d4efa0566f4d9963ac95efdb8b3970e74c8d519fdeb8",
+    "nat-bank45-before.json": "e007e81b1104aecebba48d9d7ad3505cb4162f5c4824dcbab14bba49ecb84352",
+    "nat-bank45-cast.json": "e007e81b1104aecebba48d9d7ad3505cb4162f5c4824dcbab14bba49ecb84352",
+    "nat-bank45-cast.png": "aac53d9a10b715ba5ac4af39fda70b2fac5a69a7907756235ea686a8604c8a63",
+    "nat-inland-before.json": "c636c09f8d66654d3b36bb2adbab645a5c8710667ee66ed8d9a304928a72f1d0",
+    "nat-inland-cast.json": "c636c09f8d66654d3b36bb2adbab645a5c8710667ee66ed8d9a304928a72f1d0",
+    "nat-inland-cast.png": "1f2d014244c651b69916156be0aac74afee5145b378f552ede4f5fd85bea0441",
+    "nat-middle-before.json": "7a4729712178659137be33fa6c1ebeb99d1aba73eaaf451f70bbb6d6d07cb721",
+    "nat-middle-cast.json": "7a4729712178659137be33fa6c1ebeb99d1aba73eaaf451f70bbb6d6d07cb721",
+    "nat-middle-cast.png": "b94353e021c90d0fd1a62be337d357976052d76a33a1561fe0ffb4832bfb3505",
+    "nat-near-lip-before.json": "f6806834dd651863e17b9f2d511b56eb9995eaefc63eb44d3a79c06429a9b655",
+    "nat-reverse45-before.json": "ebd037e0dda1230d8006a02844af064c12873649a9a44cc681abd52f871c9c5b",
+    "nat-reverse45-cast.json": "ebd037e0dda1230d8006a02844af064c12873649a9a44cc681abd52f871c9c5b",
+    "nat-reverse45-cast.png": "6efede2f590301f82c32e911ba6d6ce3410b1091d17f62b884921f42cf6d7855",
+    "nat-shallow-before.json": "864c78b126d0488d8df0acae9a9ac366b6256b712d76d8fcee755de3f5403321",
+    "nat-shallow-cast.json": "864c78b126d0488d8df0acae9a9ac366b6256b712d76d8fcee755de3f5403321",
+    "nat-shallow-cast.png": "d2c8978623676d9cfd278f1a13849d58985d6dfaadf5949369d481b645ea2e80",
+    "nat-shallow-t13.json": "864c78b126d0488d8df0acae9a9ac366b6256b712d76d8fcee755de3f5403321",
+    "nat-shallow-t13.png": "e5f92ceb3a8f9963c8c1b6c42c215720076e952298fbefaeb31129d3ec0ad7ec",
+    "nat-shallow-t18.json": "864c78b126d0488d8df0acae9a9ac366b6256b712d76d8fcee755de3f5403321",
+    "nat-shallow-t18.png": "630e50ded416824b78dd3e693606456a9ffb93654db0deda8ae380d2db1c3d18",
+    "nat-shallow-t23.json": "864c78b126d0488d8df0acae9a9ac366b6256b712d76d8fcee755de3f5403321",
+    "nat-shallow-t23.png": "0806908b80f068c3b5b6c56ce698348bf48ebdfc59c159944f6140d5086f0033",
+    "nat-shallow-t29.json": "864c78b126d0488d8df0acae9a9ac366b6256b712d76d8fcee755de3f5403321",
+    "nat-shallow-t29.png": "0861357ef6c5bf442c4e5e05211adc9ef4fa8329d26965ee2f3ae643155f48f7",
+    "nat-shallow-t35.json": "864c78b126d0488d8df0acae9a9ac366b6256b712d76d8fcee755de3f5403321",
+    "nat-shallow-t35.png": "057caf5929eecaef39b43f8418f2bf4031c9964ceb152a6ea8bbb437c90e0f1f",
+    "nat-shallow-t4.json": "864c78b126d0488d8df0acae9a9ac366b6256b712d76d8fcee755de3f5403321",
+    "nat-shallow-t4.png": "f3e08c31159789ecaa9e4e5973572ee96d59417232083df0c70cbf27910f4971",
+    "nat-shallow-t8.json": "864c78b126d0488d8df0acae9a9ac366b6256b712d76d8fcee755de3f5403321",
+    "nat-shallow-t8.png": "4091ba5f4cc37c5dc340bef3de5f9115e24c7496e8761dd1448c51b2e101bc81",
+    "nat-solid-before.json": "48e51c0928e93a451d7c638f9a3a2f3dd80e1846d5c411d85e32eadc87cbc75a",
+    "nat-solid-cast.json": "48e51c0928e93a451d7c638f9a3a2f3dd80e1846d5c411d85e32eadc87cbc75a",
+    "nat-solid-cast.png": "258f352821e653d8e766f9063fb8632eebe4ebfb2289c6cd7744b2eae59d5bc6",
+    "ref-bank40-before.json": "2050bcd32c9263908618e50f1de4d923e268a2cc0792dd2282e84a067cf30a4c",
+    "ref-bank40-cast.json": "2050bcd32c9263908618e50f1de4d923e268a2cc0792dd2282e84a067cf30a4c",
+    "ref-bank40-cast.png": "3bf0c81276a8d550dd576e71d9bf3c84d271f0cc0a1a98fddb8890a110629886",
+    "ref-bank40-chat.json": "860f2523adf6e0aa37f9abbd5e2d018da79515ce739a4d7991d228eabe3d40b0",
+    "ref-bank43-before.json": "bded5ea73cd94e2dd58c77068e5d80680905e937ef4fca4d08448fdd32aa22e6",
+    "ref-bank43-cast.json": "bded5ea73cd94e2dd58c77068e5d80680905e937ef4fca4d08448fdd32aa22e6",
+    "ref-bank43-cast.png": "9caeaa211c189b49ee04654cd5ce70a520c6ea7d3a1ba3c64486b991ec66eceb",
+    "ref-bank43-chat.json": "2efa5f706985b6794556801509e249bdda372d4a985ea2d2109bfd1830dd450d",
+    "ref-bank44-before.json": "2a2cca7f604404809c50f943b7cc26f0296f9af944de7fdfe33a8cae09f9041b",
+    "ref-bank445-before.json": "cb2e19eead6739950df1eae596791879679cc31bf933bd3cca6123d5fc858188",
+    "ref-bank445-cast.json": "35d6f2ee08929e831e441f1402d51ab977f19995e29cc8d6c52c5aea76a15ed0",
+    "ref-bank445-cast.png": "fd0ffb639a8b0dc24c9dbd294081fd3e6d1643685e99b73c2d180df71fa29f78",
+    "ref-bank445-chat.json": "864af1e5312575e98e41a2205d7486f1002a57156c779747ba2305866e6f6562",
+    "ref-bank45-before.json": "96d4f7c1465b2da502861bb4c6fb510c7ef25551c6d5c728a1a62ba2fc0e0ee6",
+    "ref-bank45-cast.json": "ec262565590832dc2eaddf347f892d234995950e77eb0d2e2b5ab8c409d359a4",
+    "ref-bank45-cast.png": "858094e50e22ddeb9035ea4a9ec024dcfb74900576b2b64e3a9eb7ce72d9478a",
+    "ref-bank45-chat.json": "6327f87206491ed570f6bde31346d852e0fe7dcfe5141d620f51be624c440f0f",
+    "ref-inland-before.json": "837154629b82bc72f52d1f82a532120ecfb8db478abcbc0ea0612b74743a75ce",
+    "ref-inland-cast.json": "837154629b82bc72f52d1f82a532120ecfb8db478abcbc0ea0612b74743a75ce",
+    "ref-inland-cast.png": "dc6de1be3fbaad077aaf6eb58015405b87f357b56d9b93a2c9c52f24275a0e49",
+    "ref-inland-chat.json": "711e76384f3216f3126fc213d3e9dee374f4f7fd29af23cfea6330ff864fc6fb",
+    "ref-middle-before.json": "36d23f7db04e3841dcb5d43698bd673cf3f90e90b9544b2b1b185bf9b92ec976",
+    "ref-middle-cast.json": "36d23f7db04e3841dcb5d43698bd673cf3f90e90b9544b2b1b185bf9b92ec976",
+    "ref-middle-cast.png": "48cd2ea99d8e9fc65419375e3a443252668f5b92d2238ac43c89d6e2d2154fbb",
+    "ref-middle-chat.json": "b9e962b41793cb08ffe95b9c58b882b594cd3b536f4d19395a298fd06d1e8f37",
+    "ref-near-lip-before.json": "33522a093e18f052e78e6cd4c01a9d894cfff04553ef11acaced0cdc42111b0b",
+    "ref-reverse45-before.json": "a6439d51e288ce3dab02bf9ffe945f142a0d5b130e58b90d42607cc81b3f305b",
+    "ref-reverse45-cast.json": "899bd3e803177afcfe8a02eef3aeb235f517c83092e02260f3ee5e3347943708",
+    "ref-reverse45-cast.png": "d336fb520d6970dada8601df4dfd72dd6a4e99fc11110757f10b12fe0dc33a16",
+    "ref-reverse45-chat.json": "39d2744254aad2c94539016b6866c6dace0394fd41c2d61e5afec6c1edd530ee",
+    "ref-shallow-before.json": "e563fd9e2064f8723161a223a7bda4c532edc973bbfc09066130d9d57b20b1fc",
+    "ref-shallow-cast.json": "8134299d7ce95fc0ef09cdc4cc3ba736499f9113dfbc94bc834bba603a2cc430",
+    "ref-shallow-cast.png": "9dae17e1fcefb42e5b6c70f9830c725004821d4647484817c84f0e703519dd8b",
+    "ref-shallow-chat.json": "4282930eddc46edf21a7488ca0e5a0f6fe068644d6382fa82c7a4fb642167172",
+    "ref-shallow-t13.json": "8134299d7ce95fc0ef09cdc4cc3ba736499f9113dfbc94bc834bba603a2cc430",
+    "ref-shallow-t13.png": "88f5fa6d0519b98e13cb1f242e5105530c6061a684fa6cb8af58e7e48322a272",
+    "ref-shallow-t18.json": "5e9bdce1e4400c5ca03e067e207a2cd4380928362736c3eac94d0d16533ee43a",
+    "ref-shallow-t18.png": "c311ebed1136ddadbb68065b6ce4dfd13aaa88cae5714ff67ec2bcc89d5acf66",
+    "ref-shallow-t23.json": "5e9bdce1e4400c5ca03e067e207a2cd4380928362736c3eac94d0d16533ee43a",
+    "ref-shallow-t23.png": "36304e7c815a384b1d39e19faa15e42156f6b5b6902ff02ec0494637e31d9ea1",
+    "ref-shallow-t29.json": "5e9bdce1e4400c5ca03e067e207a2cd4380928362736c3eac94d0d16533ee43a",
+    "ref-shallow-t29.png": "569d281cdb1d7655c98ed5ebee8300787a3589f4fc851a55a67d3162a4ecc53a",
+    "ref-shallow-t35.json": "5e9bdce1e4400c5ca03e067e207a2cd4380928362736c3eac94d0d16533ee43a",
+    "ref-shallow-t35.png": "64430a666c793bce3b5c6c032cc1097b527a43ed39463cf57f3b5a699b4cdc48",
+    "ref-shallow-t4.json": "8134299d7ce95fc0ef09cdc4cc3ba736499f9113dfbc94bc834bba603a2cc430",
+    "ref-shallow-t4.png": "ccce457ad192f9445a344799bc3a6c0b0cbf41d2e7275b31265f64855628b193",
+    "ref-shallow-t8.json": "8134299d7ce95fc0ef09cdc4cc3ba736499f9113dfbc94bc834bba603a2cc430",
+    "ref-shallow-t8.png": "43d22cb5aa5ccf68de1493b8360b79ca98c6d0a53b59d7dd2e35beed64efdd15",
+    "ref-solid-before.json": "7b9f5d394e0cef20f0aa49d23eda3b30d909c0d3e9f7d9c66e31fc01a45d236b",
+    "ref-solid-cast.json": "7b9f5d394e0cef20f0aa49d23eda3b30d909c0d3e9f7d9c66e31fc01a45d236b",
+    "ref-solid-cast.png": "0f0f1453223f55e2561f0cd4ac2bc11093bbd8c3fcc376081aeaafeaf1f440b3",
+    "ref-solid-chat.json": "9bda6390dfb3cae5bd5ba34f50146698957fadc967ddae6344dc64680ead78e2",
+    "settings.json": "a7d8267d309ef9241b56733f0ed7e5d29e877e96702e416bb2ec17a119db5e0b"
+  }
+}
