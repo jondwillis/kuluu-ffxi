@@ -3828,11 +3828,10 @@
   {
    "family": "combat",
    "scenario": "Engaged self gauge at 1000 to 3000 TP: tier colours and pulsing base layer",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zqlo.11",
-   "evidence": "artifacts/parity-survey-e366/g5/tp-pair-sheet.png, artifacts/parity-survey-e366/g5/r1/tpb1000-3000-NN.png, artifacts/parity-survey-e366/g5/n1/tpb*.png; ref pin 4cb22de baseline game 30261102_0; Kuluu fb8477ec saved graphics",
-   "reason": "Live paired bursts: sliver over pulsing base at 1073/2073 and 3000 pulse match; at exactly 2000 (and 1000) the reference shows a steady full pale-cyan bar while Kuluu shows the pulsing base with empty overlay; 3000 bright phase lavender in the reference, periwinkle blue in Kuluu.",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/zqlo.11-c7a1/{tp1000-exact-sheet,tp2000-sheet,tp3000-sheet}.png vs artifacts/zqlo.11-c7a1/ref-tpb{1000,2000,3000}-sheet.png (from artifacts/parity-survey-e366/g5/r1); ref pin 4cb22de baseline game 30261102_0",
+   "reason": "Re-trial 2026-11-21 (kuluu-next-zqlo.11, beeba714), same fixture: exact 1000 steady full cyan, exact 2000 steady pale cyan then teal pulse at 2073, 3000 lavender pulse, 1073/2073 sliver over pulsing base — same colour class and steady/pulse state per value as the reference bursts. Reference 1000 shows one dimmer frame of four; within tolerance."
   },
   {
    "family": "combat",
