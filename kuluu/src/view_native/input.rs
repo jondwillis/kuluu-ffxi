@@ -386,6 +386,13 @@ fn held_qe_turns_body(
     lock.holds_in_place() && lock.allows_turning() && !dead && !first_person
 }
 
+/// Whether autorun survives a frame that holds the player in place. Sleep I, petrification, stun and
+/// terror suspend the run, which resumes without input once they lift; Bind ends it. Death and rest
+/// also end it; the reference observation (kuluu-next-f6s0.35.6) covers the status effects only.
+fn held_keeps_autorun(lock: kuluu_render::movement_lock::MovementLock, dead: bool) -> bool {
+    lock.holds_in_place() && lock.keeps_travel_intent() && !dead
+}
+
 /// A Q/E `sweep` the player cannot take, so the camera turns alone: behind the player it follows round
 /// at the catch ([`ChaseCamera::turn_owed`]), in first person the view turns at once.
 fn turn_camera_alone(chase: &mut ChaseCamera, first_person: bool, sweep: f32) {
@@ -1531,7 +1538,9 @@ pub fn dispatch_movement_system(
             }
         }
         turn_camera_alone(&mut chase, first_person, sweep);
-        autorun.phantom_forward = false;
+        if !held_keeps_autorun(status_lock, dead) {
+            autorun.phantom_forward = false;
+        }
         autorun.strafe_held_since = None;
         return;
     }
@@ -5840,6 +5849,52 @@ mod tests {
             (first_turn - std::f32::consts::FRAC_PI_4).abs() < std::f32::consts::TAU / 256.0,
             "the re-aim must be complete on the first tick, turned {first_turn} rad"
         );
+    }
+
+    /// Autorun under each effect, as the reference recorded it (kuluu-next-f6s0.35.6 autorun.json):
+    /// Sleep I, petrification, stun and terror hold position but keep the run, which resumes without
+    /// input after removal; Bind ends it at once; Sleep II keeps running throughout.
+    #[test]
+    fn autorun_survives_hard_locks_ends_under_bind_and_runs_through_sleep_ii() {
+        for effect in [2u16, 7, 10, 11, 19, 28] {
+            let mut drive = MoveDrive::new();
+            drive.engage_autorun();
+            drive.run(SETTLE_TICKS);
+            let set_icons = |drive: &mut MoveDrive, icons: Vec<u16>| {
+                drive
+                    .app
+                    .world_mut()
+                    .resource_mut::<SceneState>()
+                    .snapshot
+                    .status_icons = icons;
+            };
+            set_icons(&mut drive, vec![effect]);
+            let start = drive.tick().1;
+            let during = drive.run(SETTLE_TICKS).pop().unwrap().1;
+            let moved_during = (during - start).length();
+            if effect == 19 {
+                assert!(moved_during > 0.5, "Sleep II keeps running: {moved_during}");
+                assert!(drive.autorun_engaged(), "Sleep II keeps the latch");
+                continue;
+            }
+            assert_eq!(moved_during, 0.0, "effect {effect}: held in place");
+            assert_eq!(
+                drive.autorun_engaged(),
+                effect != 11,
+                "effect {effect}: only Bind ends the autorun"
+            );
+            set_icons(&mut drive, Vec::new());
+            let after = drive.run(SETTLE_TICKS).pop().unwrap().1;
+            let moved_after = (after - during).length();
+            if effect == 11 {
+                assert_eq!(moved_after, 0.0, "Bind: no run after removal");
+            } else {
+                assert!(
+                    moved_after > 0.5,
+                    "effect {effect}: the run resumes after removal, moved {moved_after}"
+                );
+            }
+        }
     }
 
     /// The cancel grace is wall-clock, not tick-driven, so the held Q has to

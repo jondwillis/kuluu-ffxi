@@ -487,6 +487,18 @@ impl Reactor {
             }
         }
 
+        // A lock that cancels travel intent (Bind) ends /follow when its icon lands. Other locks only
+        // suspend the follow step in `tick_goal`.
+        if matches!(ev, AgentEvent::StatusIconsUpdated { .. })
+            && matches!(self.goal, Goal::Following { .. })
+            && self.movement_lock().cancels_travel_intent()
+        {
+            self.goal = Goal::Idle;
+            out.push(AgentEvent::ReactorGoalChanged {
+                goal: snapshot_goal(&self.goal),
+            });
+        }
+
         // The refusal (the 0x029 MsgBasic from CPlayerController::Engage or
         // entities/char_entity.cpp CCharEntity::applyTargetRestrictions)
         // changes no server state, so the pending goal is dropped; nothing on
@@ -1028,13 +1040,20 @@ impl Reactor {
             Goal::Following {
                 target_id,
                 distance,
-            } => TickOutput {
-                commands: self
-                    .step_toward_entity(target_id, distance)
-                    .map(|m| vec![m])
-                    .unwrap_or_default(),
-                derived_events: Vec::new(),
-            },
+            } => {
+                // A holding lock keeps the follow goal and pursuit resumes once it lifts.
+                let commands = if self.movement_lock().holds_in_place() {
+                    Vec::new()
+                } else {
+                    self.step_toward_entity(target_id, distance)
+                        .map(|m| vec![m])
+                        .unwrap_or_default()
+                };
+                TickOutput {
+                    commands,
+                    derived_events: Vec::new(),
+                }
+            }
             Goal::Engaging {
                 target_id,
                 attack_issued,
@@ -1205,6 +1224,11 @@ impl Reactor {
         let step_size = (dist - hold).min(step);
         let stepped = step_point(cur, target_pos, step_size);
         Some(mk_move(stepped, heading_toward(cur, target_pos)))
+    }
+
+    /// The status-effect movement lock from the player's published icons.
+    fn movement_lock(&self) -> kuluu_snapshot::movement_lock::MovementLock {
+        kuluu_snapshot::movement_lock::MovementLock::from_effects(&self.state.status_icons)
     }
 
     fn effective_step_per_tick(&self) -> f32 {

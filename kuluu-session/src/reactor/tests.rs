@@ -307,6 +307,104 @@ fn follow_steps_toward_target_then_holds() {
     assert!(r.tick().commands.is_empty(), "within distance: hold");
 }
 
+fn status_icons(icons: &[u16]) -> AgentEvent {
+    AgentEvent::StatusIconsUpdated {
+        icons: icons.to_vec(),
+        expiries: Vec::new(),
+    }
+}
+
+/// A follower 20 yalms behind its leader, with the follow goal set.
+fn following_reactor() -> Reactor {
+    let mut r = Reactor::new(step_test_cfg());
+    r.observe_event(&connected(1));
+    r.observe_event(&upsert(1, Vec3::default(), 100, EntityKind::Pc, 1));
+    r.observe_event(&upsert(
+        2,
+        Vec3 {
+            x: 20.0,
+            y: 0.0,
+            z: 0.0,
+        },
+        100,
+        EntityKind::Pc,
+        2,
+    ));
+    r.handle_command(AgentCommand::Follow {
+        target_id: 2,
+        distance: 5.0,
+    });
+    r
+}
+
+/// Sleep I, petrification, stun and terror hold the follower still but keep /follow; pursuit resumes
+/// without a new command once the effect is removed (kuluu-next-f6s0.35.6 follow.json).
+#[test]
+fn hard_locks_suspend_follow_and_pursuit_resumes_after_removal() {
+    for effect in [2u16, 7, 10, 28] {
+        let mut r = following_reactor();
+        let events = r.observe_event(&status_icons(&[effect]));
+        assert!(
+            !events
+                .iter()
+                .any(|e| matches!(e, AgentEvent::ReactorGoalChanged { .. })),
+            "effect {effect}: the goal must not change"
+        );
+        assert!(
+            r.tick().commands.is_empty(),
+            "effect {effect}: held follower must not step"
+        );
+        assert!(
+            matches!(r.current_goal(), Goal::Following { target_id: 2, .. }),
+            "effect {effect}: follow dropped: {:?}",
+            r.current_goal()
+        );
+        r.observe_event(&status_icons(&[]));
+        let cmds = r.tick().commands;
+        assert!(
+            matches!(cmds.as_slice(), [AgentCommand::Move { .. }]),
+            "effect {effect}: pursuit must resume after removal, got {cmds:?}"
+        );
+    }
+}
+
+/// Bind ends /follow when it lands, and the follower stays still after removal.
+#[test]
+fn bind_clears_follow_at_once() {
+    for icons in [vec![11u16], vec![2, 11]] {
+        let mut r = following_reactor();
+        let events = r.observe_event(&status_icons(&icons));
+        assert!(
+            events.iter().any(|e| matches!(
+                e,
+                AgentEvent::ReactorGoalChanged {
+                    goal: ReactorGoalSnapshot::Idle
+                }
+            )),
+            "{icons:?}: Bind must publish the cleared goal, got {events:?}"
+        );
+        assert_eq!(r.current_goal(), &Goal::Idle);
+        assert!(r.tick().commands.is_empty());
+        r.observe_event(&status_icons(&[]));
+        assert!(
+            r.tick().commands.is_empty(),
+            "{icons:?}: no pursuit after removal"
+        );
+    }
+}
+
+/// Sleep II (19) does not hold the player, so the follower keeps pursuing.
+#[test]
+fn sleep_ii_keeps_following() {
+    let mut r = following_reactor();
+    r.observe_event(&status_icons(&[19]));
+    let cmds = r.tick().commands;
+    assert!(
+        matches!(cmds.as_slice(), [AgentCommand::Move { .. }]),
+        "got {cmds:?}"
+    );
+}
+
 #[test]
 fn follow_against_unknown_target_emits_nothing() {
     let mut r = Reactor::new(ReactorConfig::default());

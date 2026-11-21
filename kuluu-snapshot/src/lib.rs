@@ -2,6 +2,8 @@
 
 use serde::{Deserialize, Serialize};
 
+pub mod movement_lock;
+
 pub mod self_blue_magic;
 pub use self_blue_magic::*;
 
