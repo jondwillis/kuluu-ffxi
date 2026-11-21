@@ -27,11 +27,48 @@ impl MapCalibration {
     }
 }
 
-#[derive(Resource, Default)]
-pub struct PlayerMapGrid {
-    pub aabb: Option<MinimapAabb>,
-    zone: Option<u16>,
+/// The zone map under the player and the grid cell on it. The clock label,
+/// the Map window image and `<pos>` all read this one selection, as the
+/// reference's label, open and availability paths share one query
+/// (docs/map-cell-selection-observations.md).
+#[derive(Resource, Default, Debug, Clone, PartialEq)]
+pub struct CurrentMapCell {
+    pub zone: Option<u16>,
+    /// The collision object's map number, 0 when nothing was hit.
+    pub map_number: u8,
+    /// The zone-map row whose sub id equals `map_number`.
+    pub record: Option<ZoneMapRecord>,
+    /// `None` when no row matches or the row names no map key item; the
+    /// label is then `(?-?)`.
+    pub cell: Option<(char, u8)>,
 }
+
+impl CurrentMapCell {
+    pub fn select(zone: u16, map_number: u8, records: &[ZoneMapRecord], feet: Vec3) -> Self {
+        let record = records
+            .iter()
+            .find(|rec| rec.zone_id == zone && rec.sub_zone_id == map_number)
+            .copied();
+        let cell = record
+            .filter(|rec| rec.key_item.is_some())
+            .map(|rec| zone_map_to_aabb(&rec).world_to_grid(feet));
+        Self {
+            zone: Some(zone),
+            map_number,
+            record,
+            cell,
+        }
+    }
+
+    /// The `(%c-%d)` text the clock and `<pos>` print, `None` for `(?-?)`.
+    pub fn label(&self) -> Option<String> {
+        self.cell.map(|(col, row)| format!("({col}-{row})"))
+    }
+}
+
+/// Publishes [`CurrentMapCell`]. Its readers order after this set.
+#[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
+pub struct CurrentMapCellSet;
 
 const MENUMAP_TEX: f32 = 512.0;
 
@@ -75,28 +112,6 @@ pub fn load_zone_map_image(
     Some((images.add(image), zone_map_to_aabb(rec)))
 }
 
-/// The map a zone opens on: the first whose calibrated box holds the player,
-/// else the zone's first. Retail instead reads the map id off the collision
-/// volume the player stands in (research/xim `MapDrawer.getCollision`), which
-/// this crate does not surface; picking by containment agrees with it wherever
-/// the boxes are disjoint.
-pub fn zone_map_for_player(
-    dll: &MainDll,
-    zone: u16,
-    player_xz: Option<Vec2>,
-) -> Option<ZoneMapRecord> {
-    let records = dll.zone_maps(zone);
-    player_xz
-        .and_then(|p| {
-            records.iter().find(|rec| {
-                let aabb = zone_map_to_aabb(rec);
-                (aabb.min.x..=aabb.max.x).contains(&p.x) && (aabb.min.y..=aabb.max.y).contains(&p.y)
-            })
-        })
-        .or_else(|| records.first())
-        .copied()
-}
-
 #[derive(Resource, Default, Clone)]
 pub struct MinimapDatRoot(pub Option<std::sync::Arc<ffxi_dat::DatRoot>>);
 
@@ -113,50 +128,60 @@ impl Plugin for RetailBackendPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<MinimapDatRoot>()
             .init_resource::<MapCalibration>()
-            .init_resource::<PlayerMapGrid>()
+            .init_resource::<CurrentMapCell>()
             .add_message::<LoadRetailMapRequest>()
+            .add_systems(
+                Update,
+                update_current_map_cell
+                    .in_set(CurrentMapCellSet)
+                    .after(crate::ActorPresentationSet::Camera),
+            )
             .add_systems(
                 Update,
                 (
                     auto_load_retail_for_zone_system,
                     process_load_retail_map_requests,
                 )
-                    .chain(),
-            )
-            .add_systems(Update, update_player_map_grid);
+                    .chain()
+                    .after(CurrentMapCellSet),
+            );
     }
 }
 
-pub fn update_player_map_grid(
+/// Re-selects the map whenever the zone, the player's position or the loaded
+/// collision changes. The reference re-reads the position on every call and
+/// keeps no zone-in choice. The camera set runs after the self pose settles.
+pub fn update_current_map_cell(
     scene_state: Res<SceneState>,
     dat_root: Res<MinimapDatRoot>,
+    collision: Option<Res<crate::dat_mzb::MzbCollisionGeometry>>,
+    self_q: Query<&Transform, With<crate::components::IsSelf>>,
     mut calib: ResMut<MapCalibration>,
-    mut grid: ResMut<PlayerMapGrid>,
+    mut current: ResMut<CurrentMapCell>,
+    mut evaluated: Local<Option<(u16, Vec3)>>,
 ) {
-    let zone = scene_state.snapshot.zone_id;
-    if grid.zone == zone {
+    let Some(zone) = scene_state.snapshot.zone_id.filter(|&z| z != 0) else {
+        *evaluated = None;
+        current.set_if_neq(CurrentMapCell::default());
+        return;
+    };
+    let feet = self_q.single().map_or_else(
+        |_| crate::scene::ffxi_to_bevy(scene_state.snapshot.self_pos.pos),
+        |tf| tf.translation,
+    );
+    let collision_changed = collision.as_ref().is_some_and(|c| c.is_changed());
+    if *evaluated == Some((zone, feet)) && !collision_changed {
         return;
     }
-    grid.zone = zone;
-    grid.aabb = None;
-
-    let Some(zone_id) = zone.filter(|&z| z != 0) else {
-        return;
-    };
-    let Some(root) = dat_root.0.as_ref() else {
-        return;
-    };
-    let Some(dll) = calib.ensure_dll(root.root()) else {
-        return;
-    };
-    grid.aabb = zone_map_for_player(&dll, zone_id, Some(player_map_xz(&scene_state)))
-        .map(|rec| zone_map_to_aabb(&rec));
-}
-
-/// The player's position on the map plane: the world XZ the marker overlay maps
-/// against, so a containment test here means the same thing it does there.
-fn player_map_xz(scene_state: &SceneState) -> Vec2 {
-    crate::scene::ffxi_to_bevy(scene_state.snapshot.self_pos.pos).xz()
+    *evaluated = Some((zone, feet));
+    let map_number = collision.map_or(0, |c| c.map_number_at(feet));
+    let records = dat_root
+        .0
+        .as_ref()
+        .and_then(|root| calib.ensure_dll(root.root()))
+        .map(|dll| dll.zone_maps(zone))
+        .unwrap_or_default();
+    current.set_if_neq(CurrentMapCell::select(zone, map_number, &records, feet));
 }
 
 fn graphic_flags_present(bytes: &[u8]) -> Vec<String> {
@@ -203,12 +228,17 @@ fn graphic_flags_present(bytes: &[u8]) -> Vec<String> {
     found
 }
 
+/// Loads the image of [`CurrentMapCell::record`], again whenever the record
+/// changes. Where no row matches, the zone's first map stays as Kuluu's
+/// fallback; what the reference draws there is unobserved.
 pub fn auto_load_retail_for_zone_system(
     scene_state: Res<SceneState>,
     dat_root: Res<MinimapDatRoot>,
+    current: Res<CurrentMapCell>,
     mut calib: ResMut<MapCalibration>,
     mut state: ResMut<MinimapState>,
     mut writer: MessageWriter<LoadRetailMapRequest>,
+    mut requested: Local<Option<ZoneMapRecord>>,
 ) {
     let Some(zone_id) = scene_state.snapshot.zone_id else {
         return;
@@ -230,11 +260,16 @@ pub fn auto_load_retail_for_zone_system(
         return;
     }
 
-    if state.retail_image.is_some() && state.retail_zone == Some(zone_id) {
+    let same_zone = state.retail_zone == Some(zone_id);
+    let selected = current.record.filter(|rec| rec.zone_id == zone_id);
+    if same_zone
+        && state.retail_image.is_some()
+        && selected.is_none_or(|rec| *requested == Some(rec))
+    {
         return;
     }
 
-    if state.retail_image.is_some() {
+    if !same_zone && state.retail_image.is_some() {
         state.retail_image = None;
         state.retail_aabb = None;
     }
@@ -255,7 +290,7 @@ pub fn auto_load_retail_for_zone_system(
         state.retail_status = RetailStatus::Failed("FFXiMain.dll not readable".into());
         return;
     };
-    let Some(record) = zone_map_for_player(&dll, zone_id, Some(player_map_xz(&scene_state))) else {
+    let Some(record) = selected.or_else(|| dll.zone_maps(zone_id).first().copied()) else {
         state.retail_failed_zones.insert(zone_id);
         state.retail_zone = Some(zone_id);
         state.retail_status = RetailStatus::Failed(format!(
@@ -263,6 +298,7 @@ pub fn auto_load_retail_for_zone_system(
         ));
         return;
     };
+    *requested = Some(record);
     writer.write(LoadRetailMapRequest { record });
 }
 
@@ -364,6 +400,138 @@ mod tests {
                 zone_map_to_aabb(&rec).world_to_grid(world),
                 want,
                 "zone {zone_id}"
+            );
+        }
+    }
+
+    /// Two rows shaped like Garlaige Citadel's sub 1 and sub 2. Their
+    /// boxes overlap, so containment cannot tell them apart.
+    fn garlaige_rows() -> [ZoneMapRecord; 2] {
+        let row = |sub_zone_id, size, x_offset, y_offset| ZoneMapRecord {
+            zone_id: 200,
+            sub_zone_id,
+            file_id: 0,
+            key_item: Some(402),
+            size,
+            x_offset,
+            y_offset,
+        };
+        [row(1, 1280, -256, -256), row(2, 1024, -256, -256)]
+    }
+
+    /// A server position (x, height, z) as a Bevy point.
+    fn server_to_bevy(x: f32, height: f32, z: f32) -> Vec3 {
+        crate::scene::ffxi_to_bevy(kuluu_snapshot::Vec3 { x, y: z, z: height })
+    }
+
+    #[test]
+    fn the_map_number_picks_the_row_with_that_sub_id_only() {
+        let rows = garlaige_rows();
+        let feet = server_to_bevy(0.0, 0.0, 0.0);
+        assert!(rows.iter().all(|rec| {
+            let aabb = zone_map_to_aabb(rec);
+            aabb.world_to_uv_or_offscreen(feet).is_some()
+        }));
+        for rec in rows {
+            let got = CurrentMapCell::select(200, rec.sub_zone_id, &rows, feet);
+            assert_eq!(got.record, Some(rec));
+            assert_eq!(got.cell, Some(zone_map_to_aabb(&rec).world_to_grid(feet)));
+        }
+        let none = CurrentMapCell::select(200, 0, &rows, feet);
+        assert_eq!((none.record, none.cell, none.label()), (None, None, None));
+        let mut ungated = rows;
+        ungated[0].key_item = None;
+        let got = CurrentMapCell::select(200, 1, &ungated, feet);
+        assert_eq!((got.record, got.cell), (Some(ungated[0]), None));
+    }
+
+    #[test]
+    fn a_new_map_number_reselects_without_a_zone_change() {
+        use crate::dat_mzb::{ground_tests::slab_block_at, MzbCollisionGeometry};
+
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<SceneState>()
+            .init_resource::<MinimapDatRoot>()
+            .init_resource::<MapCalibration>()
+            .init_resource::<CurrentMapCell>()
+            .add_systems(Update, update_current_map_cell);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .zone_id = Some(200);
+        let mut block = slab_block_at(Vec2::ZERO, 0.0);
+        block.tri_map_number = vec![2; block.indices.len() / 3];
+        app.insert_resource(MzbCollisionGeometry::from_block(block));
+        app.update();
+        assert_eq!(app.world().resource::<CurrentMapCell>().map_number, 2);
+
+        let mut block = slab_block_at(Vec2::ZERO, 0.0);
+        block.tri_map_number = vec![14; block.indices.len() / 3];
+        app.insert_resource(MzbCollisionGeometry::from_block(block));
+        app.update();
+        let current = app.world().resource::<CurrentMapCell>();
+        assert_eq!((current.zone, current.map_number), (Some(200), 14));
+
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_pos
+            .pos
+            .x = 500.0;
+        app.update();
+        assert_eq!(
+            app.world().resource::<CurrentMapCell>().map_number,
+            0,
+            "moving off the floor re-runs the query"
+        );
+    }
+
+    /// The three points the reference labelled in survey-61fc w4, w10 and g4.
+    #[test]
+    fn real_dat_collision_selects_the_reference_sub_map() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        bevy::tasks::AsyncComputeTaskPool::get_or_init(Default::default);
+        let dll = MainDll::load(root.root()).expect("FFXiMain.dll loads");
+        let cases = [
+            (200, (-127.756, 0.0, 379.906), 2, ('G', 6)),
+            (200, (255.0, 0.0, 19.0), 14, ('K', 8)),
+            (4, (-306.0, 0.14, -413.0), 2, ('H', 7)),
+        ];
+        for (zone, (x, height, z), want_map, want_cell) in cases {
+            let file_id = ffxi_dat::zone_dat::zone_id_to_mzb_file_id(zone).expect("zone DAT");
+            let (submeshes, instances) =
+                crate::dat_mzb::load_mzb_placed(&root, file_id, None).expect("MZB loads");
+            let geom = crate::dat_mzb::MzbCollisionGeometry::from_block(
+                crate::dat_mzb::build_collision_geometry(&submeshes, &instances, Some(file_id)),
+            );
+            let feet = server_to_bevy(x, height, z);
+            let rows = dll.zone_maps(zone);
+            let containing = rows
+                .iter()
+                .filter(|rec| {
+                    zone_map_to_aabb(rec)
+                        .world_to_uv_or_offscreen(feet)
+                        .is_some()
+                })
+                .count();
+            assert!(containing > 1, "zone {zone}: the boxes overlap here");
+            let map_number = geom.map_number_at(feet);
+            let got = CurrentMapCell::select(zone, map_number, &rows, feet);
+            assert_eq!(
+                (got.map_number, got.cell),
+                (want_map, Some(want_cell)),
+                "zone {zone} at ({x}, {height}, {z})"
+            );
+        }
+        // The reference printed a cell in these zones (see the test above), so
+        // the key-item gate must not blank them.
+        for zone in [230, 111, 245] {
+            assert!(
+                dll.zone_maps(zone).iter().all(|rec| rec.key_item.is_some()),
+                "zone {zone}"
             );
         }
     }

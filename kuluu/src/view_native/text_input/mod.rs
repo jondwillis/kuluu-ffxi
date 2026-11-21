@@ -225,7 +225,7 @@ pub struct SlashWriters<'w, 's> {
     pub text_tokens: Option<ResMut<'w, text_tokens::TextTokens>>,
     pub unresolved_tokens: Option<ResMut<'w, Messages<text_tokens::UnresolvedTextToken>>>,
     /// The `<pos>` grid source. Absent until the retail map backend runs.
-    pub map_grid: Option<Res<'w, kuluu_render::minimap::retail::PlayerMapGrid>>,
+    pub map_cell: Option<Res<'w, kuluu_render::minimap::retail::CurrentMapCell>>,
 }
 
 /// Real keyboard events plus the pad-synthesized ones
@@ -903,7 +903,10 @@ fn resolve_line_tokens(
         let values = text_tokens::TokenValues::from_scene(
             &scene_state.snapshot,
             target_id,
-            slash_writers.map_grid.as_ref().and_then(|grid| grid.aabb),
+            slash_writers
+                .map_cell
+                .as_ref()
+                .and_then(|cell| cell.label()),
         );
         let missing = text_tokens::expand_outcome(outcome, &values);
         if let Some(messages) = slash_writers.unresolved_tokens.as_deref_mut() {

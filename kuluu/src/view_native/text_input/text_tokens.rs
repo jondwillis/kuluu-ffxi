@@ -22,7 +22,6 @@ use bevy::input::keyboard::Key;
 use bevy::input::ButtonState;
 use bevy::prelude::*;
 use kuluu_render::input_mode::{SubTargetAction, SubTargetState};
-use kuluu_render::minimap::MinimapAabb;
 use kuluu_render::{Action, Bindings, ChatBuffer, InputMode, SceneState, Target};
 use kuluu_snapshot::SceneSnapshot;
 
@@ -270,12 +269,12 @@ pub struct TokenValues {
 }
 
 impl TokenValues {
-    /// Values from the published scene. `grid` is the calibrated box of the map
-    /// the player is on; without one `<pos>` has no value.
+    /// Values from the published scene. `grid_cell` is the selected map cell's
+    /// label (`CurrentMapCell::label`); without one `<pos>` has no value.
     pub fn from_scene(
         snapshot: &SceneSnapshot,
         target: Option<u32>,
-        grid: Option<MinimapAabb>,
+        grid_cell: Option<String>,
     ) -> Self {
         let target_name = target
             .and_then(|id| snapshot.entities.iter().find(|e| e.id == id))
@@ -291,11 +290,6 @@ impl TokenValues {
                     .and_then(|id| snapshot.entities.iter().find(|e| e.id == id))
                     .and_then(|e| e.name.clone())
             });
-        let grid_cell = grid.map(|aabb| {
-            let world = kuluu_render::scene::ffxi_to_bevy(snapshot.self_pos.pos);
-            let (col, row) = aabb.world_to_grid(world);
-            format!("({col}-{row})")
-        });
         Self {
             target_name,
             self_name,
@@ -491,24 +485,7 @@ pub(crate) mod tests {
             ..Default::default()
         };
         snapshot.entities.push(named_entity(20, "Surveysixn"));
-        // Southern San d'Oria's map row, at the Leathercraft guild the clock
-        // test in `kuluu_render::minimap::retail` checks as (D-8).
-        snapshot.self_pos.pos = WireVec3 {
-            x: -187.5,
-            y: 15.5,
-            z: 0.0,
-        };
-        // Zone 230's record: size 640, offsets (-288, -272), calibrated the
-        // way `zone_map_to_aabb` does it.
-        let min = bevy::math::Vec2::new(
-            -640.0 * (0.5 + 288.0) / 512.0,
-            640.0 * (0.5 - 272.0) / 512.0,
-        );
-        let aabb = MinimapAabb {
-            min,
-            max: min + bevy::math::Vec2::splat(640.0),
-        };
-        let got = TokenValues::from_scene(&snapshot, Some(20), Some(aabb));
+        let got = TokenValues::from_scene(&snapshot, Some(20), Some("(D-8)".into()));
         assert_eq!(got.target_name.as_deref(), Some("Surveysixn"));
         assert_eq!(got.self_name.as_deref(), Some("Surveysixr"));
         assert_eq!(got.grid_cell.as_deref(), Some("(D-8)"));

@@ -446,6 +446,9 @@ impl Plugin for HudPlugin {
                     #[cfg(not(target_arch = "wasm32"))]
                     compass::update_compass_track_pointer,
                 ),
+                #[cfg(not(target_arch = "wasm32"))]
+                vana_clock::update_vana_clock.after(crate::minimap::retail::CurrentMapCellSet),
+                #[cfg(target_arch = "wasm32")]
                 vana_clock::update_vana_clock,
                 party_frame::update_party_frame_system,
                 (

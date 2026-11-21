@@ -216,6 +216,10 @@ pub struct MzbCollisionBlock {
     /// "no shells here", matching the `tri_normals` fallback convention.
     pub tri_sub_area: Vec<u32>,
     pub tri_lighting: Vec<Option<GroundLighting>>,
+    /// Per triangle, parallel to `indices.chunks(3)`: the owning collision
+    /// object's map number ([`TerrainContactPlacement::map_number`]). Empty or
+    /// short means map 0, as for an object without contact metadata.
+    pub tri_map_number: Vec<u8>,
 
     /// Which shell [`Self::for_each_hit_in_column`] walks past. Retail suppresses
     /// at query time rather than by rebuilding the block —
@@ -259,6 +263,9 @@ pub struct TerrainContactPlacement {
     pub source_cell: (u16, u16),
     pub vertical_bounds: [f32; 2],
     pub grid: TerrainContactGrid,
+    /// `ffxi_dat::mzb::CollisionContact::map_number`: the zone-map sub id the
+    /// clock and Map window select while the player stands on this object.
+    pub map_number: u8,
 }
 
 /// Every loaded zone block's collision, queried as one surface.
@@ -440,6 +447,12 @@ pub const MAX_GROUND_STEP_UP: f32 = 0.5;
 /// `feet + max_rise` (or exactly at current level) is coin-flipped in and out of
 /// reach. Half a millimetre: invisible to gameplay, decisive over the noise.
 const STEP_UP_REACH_EPSILON: f32 = 5e-4;
+
+/// Map-number query segments, in yalms from the feet
+/// ([`MzbCollisionGeometry::map_number_at`]; FFXiMain VA 0x101827A0).
+const MAP_QUERY_START_OFFSET: f32 = 0.51;
+const MAP_QUERY_DOWN_REACH: f32 = 9.49;
+const MAP_QUERY_UP_REACH: f32 = 14.49;
 
 impl MzbCollisionBlock {
     pub fn tri_count(&self) -> usize {
@@ -810,6 +823,38 @@ impl MzbCollisionGeometry {
         self.block(slot).tri_lighting.get(tri).copied().flatten()
     }
 
+    /// Map number of the collision object under `feet`, 0 when nothing is hit.
+    ///
+    /// The reference casts a segment from 0.51 above the feet to 9.49 below.
+    /// On a miss it casts from 0.51 below to 14.49 above. Any facing counts.
+    /// Each cast keeps the hit nearest its start; that choice is assumed, because
+    /// the recorded points each cross one object
+    /// (docs/map-cell-selection-observations.md).
+    pub fn map_number_at(&self, feet: Vec3) -> u8 {
+        let mut down: Option<(f32, u8, usize)> = None;
+        let mut up: Option<(f32, u8, usize)> = None;
+        self.for_each_hit_in_column(feet.xz(), |slot, tri, height, _| {
+            let rel = height - feet.y;
+            if (-MAP_QUERY_DOWN_REACH..=MAP_QUERY_START_OFFSET).contains(&rel)
+                && down.is_none_or(|(best, _, _)| height > best)
+            {
+                down = Some((height, slot, tri));
+            }
+            if (-MAP_QUERY_START_OFFSET..=MAP_QUERY_UP_REACH).contains(&rel)
+                && up.is_none_or(|(best, _, _)| height < best)
+            {
+                up = Some((height, slot, tri));
+            }
+        });
+        down.or(up).map_or(0, |(_, slot, tri)| {
+            self.block(slot)
+                .tri_map_number
+                .get(tri)
+                .copied()
+                .unwrap_or(0)
+        })
+    }
+
     /// Whether any up-facing floor in this column, from `from_y` down to
     /// `from_y - max_drop`, is water.
     ///
@@ -900,6 +945,7 @@ pub fn build_collision_geometry(
     let mut tri_terrain: Vec<u8> = Vec::new();
     let mut tri_sub_area: Vec<u32> = Vec::new();
     let mut tri_lighting = Vec::new();
+    let mut tri_map_number = Vec::new();
     let mut missing = 0usize;
 
     for inst in instances {
@@ -952,6 +998,7 @@ pub fn build_collision_geometry(
             tri_terrain.push(sub.tri_terrain.get(t).copied().unwrap_or_default());
             tri_sub_area.push(inst.sub_area_link);
             tri_lighting.push(inst.lighting);
+            tri_map_number.push(inst.contact.map_or(0, |contact| contact.map_number));
         }
     }
 
@@ -997,6 +1044,7 @@ pub fn build_collision_geometry(
         tri_terrain,
         tri_sub_area,
         tri_lighting,
+        tri_map_number,
         suppressed: None,
         source_file_id: file_id,
     }
@@ -1388,6 +1436,7 @@ pub fn load_mzb_placed(
                     depth: header.grid_cells_z() as u16,
                     extended: header.collision_flags & 4 != 0,
                 },
+                map_number: contact.map_number(),
             }),
         });
     }
@@ -3488,6 +3537,7 @@ pub(crate) mod ground_tests {
             tri_terrain: Vec::new(),
             tri_sub_area: Vec::new(),
             tri_lighting: Vec::new(),
+            tri_map_number: Vec::new(),
             suppressed: None,
             cell_index: std::collections::HashMap::new(),
             source_file_id: None,
@@ -3518,6 +3568,29 @@ pub(crate) mod ground_tests {
         assert_eq!(geom.lighting_at(Vec3::ZERO), None);
         geom.clear_block(ZONE_SLOT_MAIN);
         assert_eq!(geom.lighting_at(Vec3::ZERO), None);
+    }
+
+    #[test]
+    fn map_number_prefers_the_surface_below_then_looks_up() {
+        const LOWER: u8 = 2;
+        const UPPER: u8 = 14;
+        let mut block = slab_block(&[(0.0, Vec3::Y), (12.0, Vec3::NEG_Y)]);
+        block.tri_map_number = vec![LOWER, LOWER, UPPER, UPPER];
+        let geom = MzbCollisionGeometry::from_block(block);
+        assert_eq!(geom.map_number_at(Vec3::ZERO), LOWER);
+        assert_eq!(
+            geom.map_number_at(Vec3::Y * 9.0),
+            LOWER,
+            "9 above the floor"
+        );
+        assert_eq!(
+            geom.map_number_at(Vec3::Y * 10.0),
+            UPPER,
+            "past the down reach"
+        );
+        assert_eq!(geom.map_number_at(Vec3::Y * -2.0), LOWER, "the up cast");
+        assert_eq!(geom.map_number_at(Vec3::Y * -15.0), 0, "past the up reach");
+        assert_eq!(geom.map_number_at(Vec3::Y * 30.0), 0, "nothing in reach");
     }
 
     fn slabs(slabs: &[(f32, Vec3)]) -> MzbCollisionGeometry {
@@ -5134,6 +5207,7 @@ mod terrain_contact_metadata_tests {
                     depth: 32,
                     extended: false,
                 },
+                map_number: 0,
             }),
         };
         let block = build_collision_geometry(&[sub], &[instance], None);

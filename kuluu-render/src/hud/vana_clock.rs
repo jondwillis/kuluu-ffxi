@@ -5,7 +5,7 @@ use crate::vana_time::{
     format_vana_time, VanaDate, VanaWeekday, EARTH_EPOCH_UNIX, EARTH_SECS_PER_VANA_DAY,
 };
 
-// Placeholder cell when no PlayerMapGrid is available: pre-load on native, and
+// Placeholder cell when no map cell is selected: no matching map on native, and
 // always on wasm, where crate::minimap (the grid's source) is compiled out
 // (kuluu-ehye).
 const GRID_CELL_UNKNOWN: &str = "(?-?)";
@@ -80,8 +80,9 @@ pub fn update_vana_clock(
     mut q: Query<&mut Text, With<VanaClockLabel>>,
     mut orb_q: Query<(&mut Node, &mut ImageNode), With<VanaClockOrb>>,
     added_orbs: Query<(), Added<VanaClockOrb>>,
-    #[cfg(not(target_arch = "wasm32"))] q_self: Query<&Transform, With<crate::components::IsSelf>>,
-    #[cfg(not(target_arch = "wasm32"))] grid: Option<Res<crate::minimap::retail::PlayerMapGrid>>,
+    #[cfg(not(target_arch = "wasm32"))] map_cell: Option<
+        Res<crate::minimap::retail::CurrentMapCell>,
+    >,
     atlas: Option<ResMut<crate::ui_element_atlas::UiElementAtlas>>,
     dat_root: Option<Res<crate::ui_element_atlas::UiElementDatRoot>>,
     mut images: ResMut<Assets<Image>>,
@@ -95,7 +96,7 @@ pub fn update_vana_clock(
 
     let earth_now = vana_clock.earth_unix_secs_now();
     #[cfg(not(target_arch = "wasm32"))]
-    let cell = player_grid_cell(grid.as_deref(), q_self.single().ok());
+    let cell = player_grid_cell(map_cell.as_deref());
     #[cfg(target_arch = "wasm32")]
     let cell = GRID_CELL_UNKNOWN;
     let want = format!("{} {}", format_vana_time(earth_now), cell);
@@ -207,17 +208,10 @@ pub fn current_time_chat_lines(clock: &crate::vana_time::VanaClock) -> [String; 
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-fn player_grid_cell(
-    grid: Option<&crate::minimap::retail::PlayerMapGrid>,
-    player: Option<&Transform>,
-) -> String {
-    match (grid.and_then(|g| g.aabb), player) {
-        (Some(aabb), Some(tf)) => {
-            let (col, row) = aabb.world_to_grid(tf.translation);
-            format!("({col}-{row})")
-        }
-        _ => GRID_CELL_UNKNOWN.to_string(),
-    }
+fn player_grid_cell(map_cell: Option<&crate::minimap::retail::CurrentMapCell>) -> String {
+    map_cell
+        .and_then(crate::minimap::retail::CurrentMapCell::label)
+        .unwrap_or_else(|| GRID_CELL_UNKNOWN.to_string())
 }
 
 #[cfg(test)]
@@ -314,7 +308,7 @@ mod tests {
         // directly (crate::minimap is compiled out there, kuluu-ehye); this pins
         // the native no-grid fallback to the same string so the two targets
         // render identically before a map grid loads.
-        assert_eq!(player_grid_cell(None, None), GRID_CELL_UNKNOWN);
+        assert_eq!(player_grid_cell(None), GRID_CELL_UNKNOWN);
     }
 
     #[test]

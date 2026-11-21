@@ -634,6 +634,24 @@ pub struct CollisionContact {
     pub vertical_bounds: [f32; 2],
 }
 
+/// `flags` bits 3-5 hold the map number's low three bits.
+const MAP_NUMBER_LOW_SHIFT: u32 = 3;
+const MAP_NUMBER_LOW_MASK: u32 = 0x7;
+/// `flags` bits 26-27 hold the map number's high two bits.
+const MAP_NUMBER_HIGH_SHIFT: u32 = 26;
+const MAP_NUMBER_HIGH_MASK: u32 = 0x3;
+
+impl CollisionContact {
+    /// The zone map this object belongs to, 0 to 31. The clock and Map window
+    /// match it against a zone-map row's sub id
+    /// (docs/map-cell-selection-observations.md; decode at FFXiMain VA 0x1016B011).
+    pub fn map_number(&self) -> u8 {
+        let low = (self.flags >> MAP_NUMBER_LOW_SHIFT) & MAP_NUMBER_LOW_MASK;
+        let high = (self.flags >> MAP_NUMBER_HIGH_SHIFT) & MAP_NUMBER_HIGH_MASK;
+        (high << 3 | low) as u8
+    }
+}
+
 #[derive(Debug, Clone, Copy)]
 pub struct MzbPlacement {
     pub geometry_offset: u32,
@@ -1668,6 +1686,25 @@ mod tests {
     const PLAINTEXT_VERSION: u8 = 0x10;
     const SYNTH_GEOMETRY_OFFSET: u32 = 0x40;
     const SPECIAL_EFFECTS_UNRELATED_BIT: u8 = 0x04;
+
+    /// Flags of the Garlaige Citadel objects under the coffer (obj 46) and
+    /// under (255, 19) (obj 210), November install.
+    #[test]
+    fn map_number_joins_flag_bits_3_to_5_and_26_to_27() {
+        let map_number = |flags: u32| {
+            CollisionContact {
+                source_order_supported: false,
+                flags,
+                normal_transform: [0.0; 9],
+                vertical_bounds: [0.0; 2],
+            }
+            .map_number()
+        };
+        assert_eq!(map_number(0x0000_0010), 2);
+        assert_eq!(map_number(0x0400_0030), 14);
+        assert_eq!(map_number(0x0C00_0038), 31);
+        assert_eq!(map_number(!0x0C00_0038), 0, "no other bit contributes");
+    }
 
     fn synth_mzb() -> Vec<u8> {
         let mut buf = vec![0u8; 0x8C];
