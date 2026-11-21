@@ -33,6 +33,7 @@ use kuluu_snapshot::{CutsceneCue, ExtSchedulerMotion};
 mod control_flow;
 #[cfg(not(target_arch = "wasm32"))]
 mod death;
+mod routine_tasks;
 use control_flow::{Branches, Guard};
 
 /// Model state already published by the actor pose owner, rather than a pending wire request.
@@ -189,6 +190,10 @@ pub struct ActiveScheduler {
     pub done_reported: bool,
 
     branches: Branches,
+
+    /// The per-routine task graph when this entry runs an item completion. Its stages are
+    /// appended to `stages` as they dispatch, so stage queries read the same timeline.
+    tasks: Option<routine_tasks::RoutineTasks>,
 }
 
 impl ActiveScheduler {
@@ -225,6 +230,7 @@ impl ActiveScheduler {
             cutscene_motion_actor: None,
             done_reported: false,
             branches,
+            tasks: None,
         }
     }
 
@@ -273,6 +279,7 @@ impl ActiveScheduler {
             cutscene_motion_actor: None,
             done_reported: false,
             branches,
+            tasks: None,
         })
     }
 
@@ -294,7 +301,42 @@ impl ActiveScheduler {
             cutscene_motion_actor: None,
             done_reported: false,
             branches,
+            tasks: None,
         })
+    }
+
+    /// An item completion `main` that runs its links as separate tasks, so blocking links hold
+    /// their callers (see [`routine_tasks`]). Falls back to the flatten when the graph needs a
+    /// feature the task executor does not model.
+    pub fn item_completion(lookup: &RoutineLookup) -> Option<Self> {
+        let Some(tasks) = routine_tasks::RoutineTasks::from_main(lookup) else {
+            return Self::from_routine(lookup, b"main");
+        };
+        let mut active = Self::from_scheduler(&Scheduler {
+            name: *b"main",
+            stages: Vec::new(),
+        });
+        active.tasks = Some(tasks);
+        Some(active)
+    }
+
+    /// Advances the task graph by `dt` seconds and returns the stages it dispatched, each
+    /// stamped with the routine frame it dispatched on and appended to the timeline.
+    fn tick_tasks(&mut self, dt: f32) -> Vec<(usize, TimedStage)> {
+        let Some(tasks) = self.tasks.as_mut() else {
+            return Vec::new();
+        };
+        let dispatched = tasks.tick(dt * ROUTINE_FPS);
+        let frame = self.current_frame();
+        dispatched
+            .into_iter()
+            .map(|mut stage| {
+                stage.frame = frame;
+                self.stages.push(stage);
+                self.cursor = self.stages.len();
+                (self.stages.len() - 1, stage)
+            })
+            .collect()
     }
 
     pub fn with_target(mut self, target: Option<Entity>) -> Self {
@@ -307,7 +349,9 @@ impl ActiveScheduler {
     }
 
     pub fn finished(&self) -> bool {
-        self.cursor >= self.stages.len() && !self.branches.pending()
+        self.cursor >= self.stages.len()
+            && !self.branches.pending()
+            && self.tasks.as_ref().is_none_or(|tasks| tasks.is_empty())
     }
 
     pub fn current_frame(&self) -> u32 {
@@ -624,6 +668,18 @@ pub fn tick_active_schedulers(
             });
 
             let scheduler_name = sched.name;
+            for (stage_slot, stage) in sched.tick_tasks(dt) {
+                writer.write(SchedulerStageEvent {
+                    identity: RoutineStageIdentity {
+                        routine_instance: sched.instance,
+                        stage_slot,
+                    },
+                    actor: entity,
+                    target: sched.target,
+                    stage,
+                    scheduler: scheduler_name,
+                });
+            }
             while sched.cursor < sched.stages.len() {
                 if sched.branches.stage_admitted(sched.cursor) == Some(false) {
                     sched.cursor += 1;
@@ -1566,6 +1622,8 @@ enum PendingActionDispatch {
     Action {
         actor_id: u32,
         target_id: Option<u32>,
+        /// Category 5: `main` runs as a task graph so its blocking links hold their callers.
+        item_completion: bool,
     },
     /// A named routine out of a file, on an actor, with a partner. Emotes and cutscene
     /// motions (the SCHEDULOR, LOADEVENTSCHEDULER2, LOADEXTSCHEDULER and MAPSCHEDULOR cues,
@@ -1701,6 +1759,7 @@ fn apply_action_dispatch(
     global: Option<&GlobalEffectDir>,
     actor_entity: Entity,
     target_entity: Option<Entity>,
+    item_completion: bool,
     commands: &mut Commands,
 ) {
     // A spell DAT's `main` links the caster's own finish routine (0x3C `shbk`), which in turn
@@ -1712,7 +1771,12 @@ fn apply_action_dispatch(
     if let Some(g) = global {
         lookup = lookup.with_dat(&g.schedulers);
     }
-    let active = ActiveScheduler::from_routine(&lookup, b"main").or_else(|| {
+    let active = if item_completion {
+        ActiveScheduler::item_completion(&lookup)
+    } else {
+        ActiveScheduler::from_routine(&lookup, b"main")
+    };
+    let active = active.or_else(|| {
         parsed
             .schedulers
             .first()
@@ -2102,6 +2166,7 @@ pub fn poll_action_dat_tasks(
             PendingActionDispatch::Action {
                 actor_id,
                 target_id,
+                item_completion,
             } => {
                 let Some(&actor_entity) = tracked.by_id.get(&actor_id) else {
                     continue;
@@ -2114,6 +2179,7 @@ pub fn poll_action_dat_tasks(
                     global.as_deref(),
                     actor_entity,
                     target_entity,
+                    item_completion,
                     &mut commands,
                 );
             }
@@ -3285,6 +3351,7 @@ pub fn dispatch_action_started(
         };
         let target_entity = target_id.and_then(|id| tracked.by_id.get(&id).copied());
         let race = q_look.get(actor_entity).ok().and_then(|l| look_race(&l.0));
+        let item_completion = action_kind == ffxi_proto::melee::CATEGORY_ITEM_FINISH;
         let Some(file_id) = action_dat_file_id(
             action_id,
             animation,
@@ -3304,6 +3371,7 @@ pub fn dispatch_action_started(
                     global.as_deref(),
                     actor_entity,
                     target_entity,
+                    item_completion,
                     &mut commands,
                 );
             }
@@ -3312,6 +3380,7 @@ pub fn dispatch_action_started(
                 PendingActionDispatch::Action {
                     actor_id,
                     target_id,
+                    item_completion,
                 },
             ),
         }
@@ -5731,6 +5800,73 @@ mod tests {
         }
     }
 
+    /// Installed Potion and Apple Pie `main` block on the caster's `shit`, which blocks on the
+    /// global `wash` for 60 units (docs/item-use-blocking-observations.json). The item's own
+    /// `tgt0` burst therefore starts at least 60 routine frames later than the flatten starts it.
+    #[test]
+    fn installed_item_effects_wait_for_the_blocking_caster_routine() {
+        const HUME_M_ACTOR_FILE: u32 = 7072;
+        let (Some(actor), Some(global)) = (
+            read_dat(HUME_M_ACTOR_FILE),
+            read_dat(GLOBAL_EFFECT_DIR_FILE_ID),
+        ) else {
+            return;
+        };
+        let (actor, _, _) = parse_action_bytes(&actor);
+        let actor: HashMap<_, _> = actor
+            .into_iter()
+            .map(|s| (ffxi_dat::datid::DatId::from_name(&s.name), s))
+            .collect();
+        let (global, _, _) = parse_action_bytes(&global);
+        for (item, file_id) in [("potion", 4942), ("apple pie", 4938)] {
+            let bytes = read_dat(file_id).unwrap_or_else(|| panic!("{item} effect DAT"));
+            let (effect, _, _) = parse_action_bytes(&bytes);
+            let lookup = RoutineLookup::new()
+                .with_dat(&effect)
+                .with_actor(&actor)
+                .with_dat(&global);
+            let burst: HashSet<[u8; 4]> = lookup
+                .get(b"tgt0")
+                .unwrap_or_else(|| panic!("{item} tgt0"))
+                .stages
+                .iter()
+                .filter(|s| s.stage.kind == StageKind::Particle)
+                .map(|s| s.stage.id)
+                .collect();
+            let first_burst = |active: &ActiveScheduler| {
+                active
+                    .stages
+                    .iter()
+                    .filter(|s| burst.contains(&s.stage.id))
+                    .map(|s| s.frame)
+                    .min()
+            };
+            let flat = ActiveScheduler::from_routine(&lookup, b"main").unwrap();
+            let mut tasks = ActiveScheduler::item_completion(&lookup).unwrap();
+            assert!(tasks.tasks.is_some(), "{item}: the graph runs as tasks");
+            let mut motion_frame = None;
+            for _ in 0..(10.0 * ROUTINE_FPS) as usize {
+                tasks.elapsed += 1.0 / ROUTINE_FPS;
+                for (_, stage) in tasks.tick_tasks(1.0 / ROUTINE_FPS) {
+                    if stage.stage.kind == StageKind::Motion && motion_frame.is_none() {
+                        motion_frame = Some(stage.frame);
+                    }
+                }
+            }
+            assert!(tasks.finished(), "{item}: every task retires");
+            let flat_burst = first_burst(&flat).unwrap();
+            let task_burst = first_burst(&tasks).unwrap();
+            assert!(
+                motion_frame.is_some_and(|f| f <= 2),
+                "{item}: the finish motion starts at once ({motion_frame:?})"
+            );
+            assert!(
+                task_burst >= flat_burst + 60,
+                "{item}: burst waits for wash ({flat_burst} -> {task_burst})"
+            );
+        }
+    }
+
     fn item_dispatch_app() -> (App, Entity) {
         bevy::tasks::AsyncComputeTaskPool::get_or_init(Default::default);
         let mut app = App::new();
@@ -6256,6 +6392,77 @@ mod tests {
         assert!(!entity.contains::<ActiveSchedulers>());
         assert!(!entity.contains::<ActionAssets>());
         assert!(!entity.contains::<ActionTarget>());
+    }
+
+    /// A task-graph entry dispatches through the shared stage message, holds its caller across
+    /// a blocking link, and retires once its last task is destroyed and the post-finish window
+    /// passes.
+    #[test]
+    fn item_task_entries_dispatch_stage_events_and_retire() {
+        let mut wait_link = stage(0, StageKind::BlockingSubRoutine, 0x3c, *b"wait");
+        wait_link.stage.delay_frames = 1;
+        let mut held = stage(0, StageKind::Particle, 0x02, *b"held");
+        held.stage.delay_frames = 30;
+        let schedulers = vec![
+            make_scheduler(
+                *b"main",
+                vec![wait_link, stage(0, StageKind::Particle, 0x02, *b"brst")],
+            ),
+            make_scheduler(*b"wait", vec![held]),
+        ];
+        let active =
+            ActiveScheduler::item_completion(&RoutineLookup::new().with_dat(&schedulers)).unwrap();
+        let mut app = App::new();
+        app.add_message::<SchedulerStageEvent>()
+            .add_message::<CutsceneMotionDone>()
+            .init_resource::<Time>()
+            .init_resource::<CapturedStages>()
+            .add_systems(Update, (tick_active_schedulers, capture_stages).chain());
+        let actor = app.world_mut().spawn(ActiveSchedulers::one(active)).id();
+        let step = std::time::Duration::from_secs_f32(1.0 / ROUTINE_FPS);
+        let mut burst_update = None;
+        for update in 0..300 {
+            app.world_mut().resource_mut::<Time>().advance_by(step);
+            app.update();
+            let captured = &app.world().resource::<CapturedStages>().0;
+            if burst_update.is_none() && captured.iter().any(|e| e.stage.stage.id == *b"brst") {
+                burst_update = Some(update);
+            }
+        }
+        let ids: Vec<_> = app
+            .world()
+            .resource::<CapturedStages>()
+            .0
+            .iter()
+            .map(|e| e.stage.stage.id)
+            .collect();
+        assert_eq!(ids, [*b"held", *b"brst"]);
+        let burst_update = burst_update.unwrap();
+        assert!(
+            (30..40).contains(&burst_update),
+            "the caller waits for the child's 30-frame delay ({burst_update})"
+        );
+        assert!(!app.world().entity(actor).contains::<ActiveSchedulers>());
+    }
+
+    /// Stopping every routine on the actor drops the item task graph with it.
+    #[test]
+    fn stopping_the_actor_routines_retires_item_tasks() {
+        let mut held = stage(0, StageKind::Particle, 0x02, *b"held");
+        held.stage.delay_frames = 30;
+        let schedulers = vec![
+            make_scheduler(
+                *b"main",
+                vec![stage(0, StageKind::BlockingSubRoutine, 0x3c, *b"wait")],
+            ),
+            make_scheduler(*b"wait", vec![held]),
+        ];
+        let active =
+            ActiveScheduler::item_completion(&RoutineLookup::new().with_dat(&schedulers)).unwrap();
+        let mut scheds = ActiveSchedulers::one(active);
+        assert!(!scheds.routines[0].finished());
+        scheds.stop_all();
+        assert!(scheds.is_empty());
     }
 
     #[derive(Resource, Default)]

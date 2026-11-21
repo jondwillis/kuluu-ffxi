@@ -1,0 +1,329 @@
+//! Per-instance routine tasks for item completion effects.
+//!
+//! The generic flatten inlines every link at its call frame, so a blocking link (0x3B/0x3C)
+//! never holds its caller. An item `main` blocks on the caster's `shit`, which blocks on the
+//! global `wash` for 60 units; flattened, the item's own burst starts about a second early.
+//! This executor keeps each linked routine as its own task with its own countdown and cursor,
+//! following the original task contract recorded in docs/item-use-blocking-observations.json
+//! and docs/item-use-routine-clock-observations.json:
+//!
+//! - A routine update subtracts the delta from its countdown. A record runs when the countdown
+//!   is zero or negative at entry; the negative part becomes saved overrun.
+//! - Each record charges its outgoing delay before it dispatches. Zero-delay records continue
+//!   in the same update without spending overrun. After a positive delay the overrun is
+//!   subtracted, and the update continues only while the result is strictly negative.
+//! - The 8-byte END record dispatches as a no-op and yields. A later eligible update marks the
+//!   routine for disposal, and the update after that destroys it.
+//! - A new routine runs one update with the full current delta when it is created. A blocking
+//!   link then holds its caller: the caller's countdown and clock stop until that child is
+//!   destroyed. Nonblocking children and siblings keep running.
+//! - New children run before their creator on later passes, so a child destroyed in a pass
+//!   releases a parent that can still update in that pass.
+//!
+//! Only item completion selects this executor. Spell, weapon skill and melee routines keep the
+//! flatten.
+
+use super::*;
+
+const MAX_TASKS: usize = 256;
+const MAX_DEPTH: usize = 32;
+const STEP_BUDGET: usize = 4096;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+struct TaskId(u64);
+
+/// The routines reachable from `main`, with random groups already selected for this run.
+#[derive(Debug)]
+struct Program {
+    routines: HashMap<[u8; 4], Vec<TimedStage>>,
+}
+
+/// END consumption, disposal marking and destruction happen on separate eligible updates.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Lifecycle {
+    Running,
+    EndConsumed,
+    Dispose,
+}
+
+#[derive(Debug, Clone)]
+struct Task {
+    id: TaskId,
+    name: [u8; 4],
+    cursor: usize,
+    countdown: f32,
+    /// The caller this task holds. Cleared when that caller is destroyed first.
+    waiter: Option<TaskId>,
+    /// Blocking children that hold this task. The task skips its updates while any remain.
+    holds: HashSet<TaskId>,
+    ancestry: Vec<[u8; 4]>,
+    lifecycle: Lifecycle,
+}
+
+/// The running task graph of one item completion routine instance.
+#[derive(Debug, Clone)]
+pub struct RoutineTasks {
+    program: Arc<Program>,
+    /// Update order. A child sits immediately before the task that created it.
+    tasks: Vec<Task>,
+    next_id: u64,
+    failed: bool,
+}
+
+impl RoutineTasks {
+    /// Builds the graph from `main`, or `None` when the graph needs a feature this executor does
+    /// not model; the caller then keeps the flatten. Control-flow routines are switches the
+    /// flatten already handles, and a missing `main` has nothing to run.
+    pub fn from_main(lookup: &RoutineLookup) -> Option<Self> {
+        let program = prepare_program(lookup)?;
+        Some(Self::new(Arc::new(program)))
+    }
+
+    fn new(program: Arc<Program>) -> Self {
+        Self {
+            program,
+            tasks: vec![Task {
+                id: TaskId(0),
+                name: *b"main",
+                cursor: 0,
+                countdown: 0.0,
+                waiter: None,
+                holds: HashSet::new(),
+                ancestry: Vec::new(),
+                lifecycle: Lifecycle::Running,
+            }],
+            next_id: 1,
+            failed: false,
+        }
+    }
+
+    /// True once every task in the graph has been destroyed.
+    pub fn is_empty(&self) -> bool {
+        self.tasks.is_empty()
+    }
+
+    /// Runs one pass over the graph with `frames` effect-clock units and returns the stages
+    /// dispatched, in dispatch order. Links and END records are consumed here, not returned.
+    /// A graph that exceeds its cycle or work bound retires every task.
+    pub fn tick(&mut self, frames: f32) -> Vec<TimedStage> {
+        let pass: Vec<_> = self.tasks.iter().map(|task| task.id).collect();
+        let mut out = Vec::new();
+        let mut budget = STEP_BUDGET;
+        for id in pass {
+            self.update(id, frames, &mut budget, &mut out);
+            if self.failed {
+                warn!("item routine task graph exceeded its cycle or work bound; retiring it");
+                self.tasks.clear();
+                break;
+            }
+        }
+        out
+    }
+
+    fn task_mut(&mut self, id: TaskId) -> Option<&mut Task> {
+        self.tasks.iter_mut().find(|task| task.id == id)
+    }
+
+    fn alive(&self, id: TaskId) -> bool {
+        self.tasks.iter().any(|task| task.id == id)
+    }
+
+    /// Destruction releases the waiting caller once and detaches children from this task.
+    /// Children are not destroyed with their caller.
+    fn destroy(&mut self, id: TaskId) {
+        let Some(index) = self.tasks.iter().position(|task| task.id == id) else {
+            return;
+        };
+        let removed = self.tasks.remove(index);
+        if let Some(parent) = removed.waiter.and_then(|waiter| self.task_mut(waiter)) {
+            parent.holds.remove(&id);
+        }
+        for task in &mut self.tasks {
+            if task.waiter == Some(id) {
+                task.waiter = None;
+            }
+        }
+    }
+
+    fn stop_named(&mut self, name: &[u8; 4]) {
+        let ids: Vec<_> = self
+            .tasks
+            .iter()
+            .filter(|task| task.name == *name)
+            .map(|task| task.id)
+            .collect();
+        for id in ids {
+            self.destroy(id);
+        }
+    }
+
+    /// Creates a child of `caller`, or `None` when the routine does not resolve. An unresolved
+    /// link takes the no-child path and holds nothing. Recursion and size bounds fail the graph.
+    fn spawn(&mut self, caller: TaskId, name: [u8; 4]) -> Option<TaskId> {
+        if !self.program.routines.contains_key(&name) {
+            return None;
+        }
+        let index = self.tasks.iter().position(|task| task.id == caller)?;
+        let parent = &self.tasks[index];
+        if parent.name == name
+            || parent.ancestry.contains(&name)
+            || parent.ancestry.len() >= MAX_DEPTH
+            || self.tasks.len() >= MAX_TASKS
+        {
+            self.failed = true;
+            return None;
+        }
+        let mut ancestry = parent.ancestry.clone();
+        ancestry.push(parent.name);
+        let id = TaskId(self.next_id);
+        self.next_id += 1;
+        self.tasks.insert(
+            index,
+            Task {
+                id,
+                name,
+                cursor: 0,
+                countdown: 0.0,
+                waiter: None,
+                holds: HashSet::new(),
+                ancestry,
+                lifecycle: Lifecycle::Running,
+            },
+        );
+        Some(id)
+    }
+
+    fn update(&mut self, id: TaskId, frames: f32, budget: &mut usize, out: &mut Vec<TimedStage>) {
+        let Some(task) = self.task_mut(id) else {
+            return;
+        };
+        if !task.holds.is_empty() {
+            return;
+        }
+        if task.lifecycle == Lifecycle::Dispose {
+            self.destroy(id);
+            return;
+        }
+        task.countdown -= frames;
+        if task.countdown > 0.0 {
+            return;
+        }
+        if task.lifecycle == Lifecycle::EndConsumed {
+            task.countdown = 0.0;
+            task.lifecycle = Lifecycle::Dispose;
+            return;
+        }
+        let mut overrun = -task.countdown;
+        task.countdown = 0.0;
+        loop {
+            if *budget == 0 {
+                self.failed = true;
+                return;
+            }
+            *budget -= 1;
+            let program = Arc::clone(&self.program);
+            let Some(task) = self.task_mut(id) else {
+                return;
+            };
+            let Some(record) = program
+                .routines
+                .get(&task.name)
+                .and_then(|stages| stages.get(task.cursor))
+                .copied()
+            else {
+                // A routine without an END record ends like one.
+                task.lifecycle = Lifecycle::EndConsumed;
+                return;
+            };
+            task.cursor += 1;
+            task.countdown += f32::from(record.stage.delay_frames);
+            if is_end_record(&record) {
+                task.lifecycle = Lifecycle::EndConsumed;
+                return;
+            }
+            match record.stage.kind {
+                StageKind::SubRoutine | StageKind::BlockingSubRoutine => {
+                    if let Some(child) = self.spawn(id, record.stage.id) {
+                        self.update(child, frames, budget, out);
+                        if record.stage.kind == StageKind::BlockingSubRoutine
+                            && self.alive(child)
+                            && self.alive(id)
+                        {
+                            if let Some(task) = self.task_mut(child) {
+                                task.waiter = Some(id);
+                            }
+                            if let Some(task) = self.task_mut(id) {
+                                task.holds.insert(child);
+                            }
+                            return;
+                        }
+                    }
+                }
+                StageKind::StopRoutine => {
+                    self.stop_named(&record.stage.id);
+                    out.push(record);
+                }
+                _ => out.push(record),
+            }
+            if self.failed {
+                return;
+            }
+            let Some(task) = self.task_mut(id) else {
+                return;
+            };
+            if task.countdown > 0.0 {
+                task.countdown -= overrun;
+                if task.countdown >= 0.0 {
+                    return;
+                }
+                overrun = -task.countdown;
+                task.countdown = 0.0;
+            }
+        }
+    }
+}
+
+/// The observed END is an 8-byte opcode-0 record with zero delay and duration.
+fn is_end_record(record: &TimedStage) -> bool {
+    record.stage.kind == StageKind::Unknown
+        && record.stage.raw_type == 0
+        && record.stage.stage_words == 2
+        && record.stage.delay_frames == 0
+        && record.stage.duration_frames == 0
+}
+
+fn prepare_program(lookup: &RoutineLookup) -> Option<Program> {
+    let mut routines = HashMap::new();
+    let mut pending = vec![*b"main"];
+    while let Some(name) = pending.pop() {
+        if routines.contains_key(&name) {
+            continue;
+        }
+        let Some(routine) = lookup.get(&name) else {
+            continue;
+        };
+        if routine.has_control_flow() || routines.len() >= MAX_TASKS {
+            return None;
+        }
+        let stages: Vec<_> = selected_stages(routine).copied().collect();
+        pending.extend(
+            stages
+                .iter()
+                .filter(|stage| {
+                    matches!(
+                        stage.stage.kind,
+                        StageKind::SubRoutine | StageKind::BlockingSubRoutine
+                    )
+                })
+                .map(|stage| stage.stage.id),
+        );
+        routines.insert(name, stages);
+    }
+    routines
+        .contains_key(b"main")
+        .then_some(Program { routines })
+}
+
+#[cfg(test)]
+#[path = "routine_tasks_tests.rs"]
+mod tests;
