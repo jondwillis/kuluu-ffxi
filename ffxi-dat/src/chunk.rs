@@ -12,6 +12,10 @@ pub struct Chunk<'a> {
     pub data: &'a [u8],
 
     pub offset: usize,
+
+    /// The raw header word at chunk offset 4: kind, size and the resource flag bits above them.
+    /// Zero for the synthetic tree root.
+    pub packed_header: u32,
 }
 
 impl<'a> Chunk<'a> {
@@ -89,6 +93,7 @@ impl<'a> Iterator for ChunkWalker<'a> {
             kind,
             data: &self.bytes[body_start..body_end],
             offset: header_off,
+            packed_header: value,
         };
         self.cursor = header_off + total_bytes;
         Some(Ok(chunk))
@@ -123,6 +128,7 @@ pub fn walk_tree<'a>(bytes: &'a [u8]) -> ChunkNode<'a> {
         kind: 0xFF,
         data: &[],
         offset: 0,
+        packed_header: 0,
     };
     let mut root = ChunkNode {
         chunk: synthetic_root,

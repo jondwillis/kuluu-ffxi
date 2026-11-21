@@ -431,6 +431,11 @@ impl SphericalPositionVarianceFull {
 // (ParticleGeneratorParser.kt read); both are views onto this one word, so the flag bits sit
 // eight higher than XIM's. Continuous-singleton + auto-run semantics: xim Actor.kt startAutoRunParticles.
 const GEN_FLAGS_OFFSET: usize = 0x68;
+// docs/item-use-rate-track-observations.json generator: the source age, emission countdown and
+// emission window fields precede the flags word.
+const SOURCE_AGE_OFFSET: usize = 0x58;
+const SOURCE_COUNTDOWN_OFFSET: usize = 0x5C;
+const SOURCE_WINDOW_OFFSET: usize = 0x60;
 // CYyGenerator.cpp CYyGenerator::Idle v161 `(double)(this->flags & 0x1FF)` — the count is 9 bits, not 8.
 const PARTICLE_COUNT_MASK: u32 = 0x1FF;
 const GEN_FLAG_CONTINUOUS: u32 = 0x0400;
@@ -499,16 +504,62 @@ pub enum ParticleBlend {
     Subtract,
 }
 
+/// Whether a generator's resource ancestry sets the internal density bits
+/// (docs/item-use-particle-lifetime-observations.json density_ancestry_contract).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum ParticleResourceScope {
+    /// No complete ancestry with header words was available.
+    #[default]
+    Unknown,
+    /// The generator and every ancestor directory have header bit 31 clear and none is `weat`.
+    Ordinary,
+    /// A `weat` ancestor or a header with bit 31 set selects the density clock and count.
+    Environment,
+}
+
+/// The emission clock state a generator resource carries before it is cloned for a stage.
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub struct ParticleSourceClock {
+    pub age: f32,
+    pub countdown: f32,
+    pub window: i16,
+}
+
+impl ParticleSourceClock {
+    pub fn is_zero(&self) -> bool {
+        self.age == 0.0 && self.countdown == 0.0 && self.window == 0
+    }
+}
+
+/// A section-one opcode 4 record: a keyframe track whose sampled value sets the emission
+/// interval and count (docs/item-use-rate-track-observations.json).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ParticleRateTrack {
+    pub track: [u8; 4],
+    pub selector: u8,
+    pub authored_initial_value: f32,
+    /// True for exactly one complete 20-byte record with an empty track slot in an
+    /// END-terminated section. Other shapes are outside the recorded contract.
+    pub qualified: bool,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct ParticleGeneratorDef {
     pub frames_per_emission: f32,
     pub particles_per_emission: u32,
     pub emission_variance: f32,
+    pub source_clock: ParticleSourceClock,
+    pub rate_track: Option<ParticleRateTrack>,
 
     pub mesh_id: [u8; 4],
     pub mesh_kind: ParticleMeshKind,
     pub base_position: [f32; 3],
     pub max_life_frames: f32,
+    /// The exclusive bound of the random frames added to each particle's life. Read only for a
+    /// positive signed base life; zero otherwise.
+    pub life_variance_frames: i16,
+    /// Set by the action-DAT loader from the selected resource ancestry.
+    pub resource_scope: ParticleResourceScope,
     pub camera_billboard: bool,
     pub billboard: ParticleBillboard,
     // `base_position` is an offset from the camera rather than a world placement. Two independent
@@ -1128,6 +1179,9 @@ const SEC1_OPCODE_ASSOCIATION: u8 = 0x11;
 const SEC1_OPCODE_EMISSION_RATE: u8 = 0x04;
 /// The opcode word, the leading zero and the keyframe id; shorter 0x04 blocks name no track.
 const EMISSION_RATE_MIN_WORDS: usize = 3;
+// docs/item-use-rate-track-observations.json rate_record: the full 0x04 record is 20 bytes, with
+// a track-slot word, the track name, a selector byte and an authored initial value.
+const SEC1_RATE_TRACK_RECORD_LEN: usize = 20;
 const SEC2_OPCODE_VELOCITY_VARIANCE: u8 = 0x03;
 const SEC2_OPCODE_ROTATION_VARIANCE: u8 = 0x0A;
 const SEC2_OPCODE_ROTATION_VEL_VARIANCE: u8 = 0x0C;
@@ -1258,10 +1312,13 @@ pub(crate) struct GeneratorSections {
     pub(crate) frames_per_emission: f32,
     pub(crate) particles_per_emission: u32,
     pub(crate) emission_variance: f32,
+    pub(crate) source_clock: ParticleSourceClock,
+    pub(crate) rate_track: Option<ParticleRateTrack>,
     pub(crate) mesh_id: [u8; 4],
     pub(crate) mesh_kind: ParticleMeshKind,
     pub(crate) base_position: [f32; 3],
     pub(crate) max_life_frames: f32,
+    pub(crate) life_variance_frames: i16,
     pub(crate) camera_billboard: bool,
     pub(crate) billboard: ParticleBillboard,
     pub(crate) camera_relative: bool,
@@ -1441,10 +1498,14 @@ impl ParticleGeneratorDef {
             frames_per_emission: s.frames_per_emission,
             particles_per_emission: s.particles_per_emission,
             emission_variance: s.emission_variance,
+            source_clock: s.source_clock,
+            rate_track: s.rate_track,
             mesh_id: s.mesh_id,
             mesh_kind: s.mesh_kind,
             base_position: s.base_position,
             max_life_frames: s.max_life_frames,
+            life_variance_frames: s.life_variance_frames,
+            resource_scope: ParticleResourceScope::Unknown,
             camera_billboard: s.camera_billboard,
             billboard: s.billboard,
             camera_relative: s.camera_relative,
@@ -1645,6 +1706,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut mesh_kind = ParticleMeshKind::StaticMesh;
     let mut base_position = [0.0f32; 3];
     let mut max_life_frames = 0.0f32;
+    let mut life_variance_frames = 0i16;
     let mut camera_billboard = false;
     let mut billboard = ParticleBillboard::None;
     let mut follow_camera = false;
@@ -1796,6 +1858,11 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                     _ => ParticleMeshKind::StaticMesh,
                 };
                 max_life_frames = u16_le(body, payload + 30) as f32;
+                // docs/item-use-particle-lifetime-observations.json lifetime_contract: a signed
+                // bound at record+0x24 adds a random draw to a positive signed base life.
+                if (u16_le(body, payload + 30) as i16) > 0 && payload + 34 <= cursor + block_len {
+                    life_variance_frames = u16_le(body, payload + 32) as i16;
+                }
             }
             0x02 if payload + 12 <= body.len() => {
                 position_allocation = Some((cfg >> ALLOCATION_SHIFT) & ALLOCATION_MASK);
@@ -2556,6 +2623,9 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut emit_cull = None;
     let mut association = None;
     let mut emission_rate_track = None;
+    let mut rate_track: Option<ParticleRateTrack> = None;
+    let mut rate_records = 0usize;
+    let mut sec1_terminated = false;
     let sec1_raw = u32_le(body, 0x70) as usize;
     if sec1_raw >= CHUNK_HEADER_LEN && sec1_raw - CHUNK_HEADER_LEN < body.len() {
         let mut cursor = sec1_raw - CHUNK_HEADER_LEN;
@@ -2563,7 +2633,14 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             let cfg = u32_le(body, cursor);
             let opcode = (cfg & OPCODE_MASK) as u8;
             let size_words = ((cfg >> 8) & u32::from(SIZE_WORDS_MASK)) as usize;
-            if opcode == OPCODE_END || size_words == 0 {
+            if opcode == OPCODE_END {
+                sec1_terminated = true;
+                break;
+            }
+            if opcode == SEC1_OPCODE_EMISSION_RATE {
+                rate_records += 1;
+            }
+            if size_words == 0 {
                 break;
             }
             let block_len = size_words * 4;
@@ -2584,6 +2661,14 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                 // id, zero, then an unread float.
                 SEC1_OPCODE_EMISSION_RATE if size_words >= EMISSION_RATE_MIN_WORDS => {
                     emission_rate_track = track_id(body, payload + 4);
+                    if block_len == SEC1_RATE_TRACK_RECORD_LEN {
+                        rate_track = Some(ParticleRateTrack {
+                            track: DatId::from(body, payload + 4).0,
+                            selector: body[payload + 8],
+                            authored_initial_value: f32_le(body, payload + 12),
+                            qualified: u32_le(body, payload) == 0,
+                        });
+                    }
                 }
                 SEC1_OPCODE_ASSOCIATION if payload + 4 <= body.len() => {
                     let cfg = u32_le(body, payload);
@@ -2605,6 +2690,16 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             ));
             cursor += block_len;
         }
+    }
+
+    if rate_records > 0 {
+        let rate = rate_track.get_or_insert(ParticleRateTrack {
+            track: [0; 4],
+            selector: 0,
+            authored_initial_value: 0.0,
+            qualified: false,
+        });
+        rate.qualified &= rate_records == 1 && sec1_terminated;
     }
 
     let mut relife_on_expiry = false;
@@ -2659,10 +2754,17 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             frames_per_emission,
             particles_per_emission,
             emission_variance,
+            source_clock: ParticleSourceClock {
+                age: f32_le(body, SOURCE_AGE_OFFSET),
+                countdown: f32_le(body, SOURCE_COUNTDOWN_OFFSET),
+                window: u16_le(body, SOURCE_WINDOW_OFFSET) as i16,
+            },
+            rate_track,
             mesh_id,
             mesh_kind,
             base_position,
             max_life_frames,
+            life_variance_frames,
             camera_billboard,
             billboard,
             camera_relative: follow_camera || camera_attached_base,
@@ -6223,6 +6325,107 @@ mod tests {
         assert_eq!(emission_from_rate(0.0), None);
         assert_eq!(emission_from_rate(-1.0), None);
         assert_eq!(emission_from_rate(f32::NAN), None);
+    }
+
+    fn rate_record(slot: u32, track: &[u8; 4], selector: u8, initial: f32) -> Vec<u8> {
+        let mut p = Vec::new();
+        p.extend_from_slice(&slot.to_le_bytes());
+        p.extend_from_slice(track);
+        p.extend_from_slice(&[selector, 0, 0, 0]);
+        p.extend_from_slice(&initial.to_le_bytes());
+        op(SEC1_OPCODE_EMISSION_RATE, 5, &p)
+    }
+
+    // docs/item-use-rate-track-observations.json rate_record: Potion kir0 carries one 20-byte
+    // record with an empty slot, track k0gn, selector 0 and authored initial value 12.
+    #[test]
+    fn section_one_rate_record_keeps_track_selector_and_initial_value() {
+        let setup = setup_with_link(LinkedDataKind::SPRITE_SHEET);
+        let mut sec1 = rate_record(0, b"k0gn", 0, 12.0);
+        sec1.extend(op(OPCODE_END, 1, &[]));
+        let def = ParticleGeneratorDef::parse(&with_sec1(build(&setup, 5, 0), &sec1))
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            def.rate_track,
+            Some(ParticleRateTrack {
+                track: *b"k0gn",
+                selector: 0,
+                authored_initial_value: 12.0,
+                qualified: true,
+            })
+        );
+        let plain = ParticleGeneratorDef::parse(&build(&setup, 5, 0))
+            .unwrap()
+            .unwrap();
+        assert_eq!(plain.rate_track, None);
+    }
+
+    #[test]
+    fn section_one_rate_record_outside_the_recorded_shape_is_unqualified() {
+        let setup = setup_with_link(LinkedDataKind::SPRITE_SHEET);
+        let parse = |sec1: &[u8]| {
+            ParticleGeneratorDef::parse(&with_sec1(build(&setup, 5, 0), sec1))
+                .unwrap()
+                .unwrap()
+                .rate_track
+                .unwrap()
+        };
+        let end = op(OPCODE_END, 1, &[]);
+        let filled_slot = [rate_record(1, b"k0gn", 0, 0.0), end.clone()].concat();
+        let two = [
+            rate_record(0, b"k0gn", 0, 0.0),
+            rate_record(0, b"k0gn", 0, 0.0),
+            end.clone(),
+        ]
+        .concat();
+        let short = [op(SEC1_OPCODE_EMISSION_RATE, 2, &[0; 4]), end].concat();
+        let unterminated = rate_record(0, b"k0gn", 0, 0.0);
+        for sec1 in [filled_slot, two, short, unterminated] {
+            assert!(!parse(&sec1).qualified);
+        }
+    }
+
+    // docs/item-use-particle-lifetime-observations.json lifetime_contract: the bound at
+    // record+0x24 applies only to a positive signed base life.
+    #[test]
+    fn life_variance_needs_a_positive_signed_base_life() {
+        let parse = |base: i16, bound: i16| {
+            let mut setup = setup_with_link(LinkedDataKind::STATIC_MESH);
+            setup[4 + 30..4 + 32].copy_from_slice(&base.to_le_bytes());
+            setup[4 + 32..4 + 34].copy_from_slice(&bound.to_le_bytes());
+            ParticleGeneratorDef::parse(&build(&setup, 12, 0))
+                .unwrap()
+                .unwrap()
+                .life_variance_frames
+        };
+        assert_eq!(parse(36, 6), 6);
+        assert_eq!(parse(36, -4), -4);
+        assert_eq!(parse(0, 6), 0);
+        assert_eq!(parse(-1, 6), 0);
+    }
+
+    #[test]
+    fn source_clock_reads_age_countdown_and_window_from_the_header() {
+        let setup = setup_with_link(LinkedDataKind::STATIC_MESH);
+        let mut body = build(&setup, 12, 0);
+        let def = ParticleGeneratorDef::parse(&body).unwrap().unwrap();
+        assert!(def.source_clock.is_zero());
+        body[SOURCE_AGE_OFFSET..SOURCE_AGE_OFFSET + 4].copy_from_slice(&2.0f32.to_le_bytes());
+        body[SOURCE_COUNTDOWN_OFFSET..SOURCE_COUNTDOWN_OFFSET + 4]
+            .copy_from_slice(&(-3.0f32).to_le_bytes());
+        body[SOURCE_WINDOW_OFFSET..SOURCE_WINDOW_OFFSET + 2]
+            .copy_from_slice(&(-4i16).to_le_bytes());
+        let def = ParticleGeneratorDef::parse(&body).unwrap().unwrap();
+        assert_eq!(
+            def.source_clock,
+            ParticleSourceClock {
+                age: 2.0,
+                countdown: -3.0,
+                window: -4,
+            }
+        );
+        assert!(!def.source_clock.is_zero());
     }
 
     // 0x11's config word is followPosition(0x1), followFacing(0x2), factor(>>2) - research/xim

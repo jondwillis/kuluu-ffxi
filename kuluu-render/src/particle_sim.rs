@@ -582,6 +582,8 @@ struct LiveGenerator {
     origin: Vec3,
     particles: Vec<Particle>,
     emit_accum: f32,
+    /// The emission and particle-lifetime policy selected at spawn.
+    emission: EmissionClock,
     age_frames: f32,
     emit_window_frames: f32,
     mesh: Handle<Mesh>,
@@ -679,6 +681,167 @@ struct LiveGenerator {
     alpha_scale: f32,
 }
 
+/// How a generator schedules emission and when its particles expire.
+#[derive(Clone)]
+enum EmissionClock {
+    /// The primed accumulator and emit window that unqualified generators keep.
+    Legacy,
+    /// The original ordinary countdown, lifetime draw and expiry of a qualified item generator.
+    Ordinary(OrdinaryEmission),
+}
+
+// docs/item-use-particle-lifetime-observations.json ordinary_countdown_contract.
+#[derive(Clone)]
+struct OrdinaryEmission {
+    countdown: f32,
+    /// Frames added to the countdown after each burst: interval field plus one.
+    period: f32,
+    /// The encoded count; each burst emits one more than this.
+    count: u32,
+    rate: Option<RateControl>,
+}
+
+// docs/item-use-rate-track-observations.json rate_contract.
+#[derive(Clone)]
+struct RateControl {
+    /// Resolved in the generator's directory, then the item tier's file-wide keyframes.
+    /// `None` when neither holds the track.
+    curve: Option<KeyFrameTrack>,
+    /// The clone replaces the authored initial value with the source encoded count.
+    initial: f32,
+}
+
+/// The ordinary countdown subtracts at most this many frames per update; age still advances
+/// by the full delta.
+const ORDINARY_COUNTDOWN_CAP_FRAMES: f32 = 10.0;
+/// A missing or nonpositive rate sample parks the countdown here, which blocks emission.
+const RATE_BLOCKED_COUNTDOWN: f32 = 32767.0;
+const RATE_INTERVAL_MAX: u32 = 32767;
+const RATE_COUNT_MASK: u32 = 0x1FF;
+/// Sampled rates are per second of 60 clock frames.
+const RATE_FRAMES_PER_SECOND: f32 = 60.0;
+/// A particle enters expiry once its remaining life falls below one frame.
+const ORDINARY_EXPIRY_REMAINING_FRAMES: f32 = 1.0;
+
+impl OrdinaryEmission {
+    /// The qualified policy for a scheduled item stage, or `None` to keep the legacy policy.
+    /// The recorded contracts cover an item task graph stage whose definition came from the
+    /// item's own tier, with ordinary resource ancestry, a zero source clock, and fixed positive
+    /// life and period.
+    fn for_item_stage(
+        def: &ParticleGeneratorDef,
+        name: [u8; 4],
+        def_dir: [u8; 4],
+        duration_frames: u16,
+        item_tier: Option<&ActionAssets>,
+    ) -> Option<Self> {
+        use ffxi_dat::particle_gen::ParticleResourceScope;
+        let item_tier = item_tier?;
+        let qualified = def.resource_scope == ParticleResourceScope::Ordinary
+            && name[0] != b'~'
+            && duration_frames > 0
+            && def.max_life_frames > 0.0
+            && def.life_variance_frames >= 0
+            && def.frames_per_emission >= 1.0
+            && def.emission_variance == 0.0
+            && def.source_clock.is_zero()
+            && !def.continuous
+            && !def.batched
+            && !def.auto_run
+            && def.immediate_generator.is_none()
+            && def
+                .rate_track
+                .is_none_or(|r| r.qualified && r.selector == 0);
+        qualified.then(|| OrdinaryEmission {
+            countdown: def.source_clock.countdown,
+            period: def.frames_per_emission,
+            count: def.particles_per_emission,
+            rate: def.rate_track.map(|r| RateControl {
+                curve: item_tier.keyframe(def_dir, &r.track).cloned(),
+                initial: def.particles_per_emission as f32,
+            }),
+        })
+    }
+
+    /// The source window is zero, so the active window is the authored duration plus one
+    /// clock unit (docs/item-use-pie-generator-window-observations.json).
+    fn window(duration_frames: u16) -> f32 {
+        f32::from(duration_frames) + 1.0
+    }
+
+    // A positive rate sample sets the interval and count, and clamps a larger countdown to the
+    // new interval. A missing track or a nonpositive sample blocks emission.
+    fn sample_rate(&mut self, progress: f32) {
+        let Some(rate) = &self.rate else {
+            return;
+        };
+        if progress <= 0.0 {
+            return;
+        }
+        let sampled = rate
+            .curve
+            .as_ref()
+            .map_or(0.0, |curve| curve.sample_from(progress, Some(rate.initial)));
+        if sampled <= 0.0 {
+            self.countdown = RATE_BLOCKED_COUNTDOWN;
+            return;
+        }
+        // Truncate through a 64-bit integer and keep the low bits, as the contract records.
+        let interval =
+            ((RATE_FRAMES_PER_SECOND / sampled).trunc() as i64 as u32).min(RATE_INTERVAL_MAX);
+        self.period = interval as f32 + 1.0;
+        self.count =
+            ((sampled * (1.0 / RATE_FRAMES_PER_SECOND)).trunc() as i64 as u32) & RATE_COUNT_MASK;
+        self.countdown = self.countdown.min(interval as f32);
+    }
+}
+
+// The window is checked against the pre-update age, and its end is exclusive. The countdown
+// drains only while strictly negative. Each update's drain also stops when a budget, which
+// starts at the full window and loses one period per burst, reaches the pre-update age.
+fn advance_ordinary_emission(g: &mut LiveGenerator, pre_age: f32, frames: f32) {
+    let window = g.emit_window_frames;
+    if g.stopped || pre_age >= window {
+        return;
+    }
+    let EmissionClock::Ordinary(mut clock) =
+        std::mem::replace(&mut g.emission, EmissionClock::Legacy)
+    else {
+        return;
+    };
+    clock.sample_rate((pre_age / window).min(1.0));
+    clock.countdown -= frames.min(ORDINARY_COUNTDOWN_CAP_FRAMES);
+    let mut budget = window;
+    while clock.countdown < 0.0 {
+        // A culled update skips its bursts but still advances the countdown and budget.
+        if !g.emit_culled {
+            for _ in 0..=clock.count {
+                emit_ordinary(g);
+            }
+        }
+        clock.countdown += clock.period;
+        budget -= clock.period;
+        if budget <= pre_age {
+            break;
+        }
+    }
+    g.emission = EmissionClock::Ordinary(clock);
+}
+
+// docs/item-use-particle-lifetime-observations.json lifetime_contract: one draw below the bound
+// is added to the base life and sets both remaining and total life.
+fn emit_ordinary(g: &mut LiveGenerator) {
+    let bound = f32::from(g.def.life_variance_frames.max(0));
+    let extra = if bound > 0.0 {
+        (next_unit(&mut g.emit_rng) * bound)
+            .floor()
+            .min(bound - 1.0)
+    } else {
+        0.0
+    };
+    emit(g, g.def.max_life_frames + extra);
+}
+
 impl LiveGenerator {
     // A world-space generator primed to emit on its first tick (research/xim
     // ParticleGenerator.kt emit starts framesUntilNextParticle at 0); spawn sites override
@@ -705,6 +868,7 @@ impl LiveGenerator {
             origin,
             particles: Vec::new(),
             emit_accum: def.frames_per_emission,
+            emission: EmissionClock::Legacy,
             age_frames: 0.0,
             emit_window_frames: 0.0,
             mesh,
@@ -1709,10 +1873,25 @@ pub fn spawn_particle_generators(
             &mut mats,
         );
 
+        // Item completion stages from the item's own tier select the original ordinary clock.
+        let item_tier = local_assets.filter(|local| {
+            std::ptr::eq(*local, assets)
+                && q_scheds
+                    .get(ev.actor)
+                    .is_ok_and(|s| s.runs_item_tasks(ev.identity.routine_instance))
+        });
+        let duration = ev.stage.stage.duration_frames;
+        let ordinary =
+            OrdinaryEmission::for_item_stage(&def, ev.stage.stage.id, def_dir, duration, item_tier);
         // A zero-duration stage (hit1's g01x) emits exactly the primed first burst — the
         // flash — and stops; its particles live out their own max_life.
         let mut generator = LiveGenerator {
-            emit_window_frames: ev.stage.stage.duration_frames as f32,
+            emit_window_frames: if ordinary.is_some() {
+                OrdinaryEmission::window(duration)
+            } else {
+                f32::from(duration)
+            },
+            emission: ordinary.map_or(EmissionClock::Legacy, EmissionClock::Ordinary),
             origin_routine: Some(RoutineOrigin {
                 owner: ev.actor,
                 gen_id: ev.stage.stage.id,
@@ -1761,6 +1940,7 @@ pub fn spawn_particle_generators(
                 break;
             };
             let mut linked = parent.clone();
+            linked.emission = EmissionClock::Legacy;
             linked.immediate_parent = Some(parent.entity);
             linked.def = linked_def;
             linked.origin = parent.origin;
@@ -2803,6 +2983,7 @@ fn apply_emission_rate(g: &mut LiveGenerator) {
 }
 
 fn advance_generator(g: &mut LiveGenerator, frames: f32) {
+    let pre_age = g.age_frames;
     g.age_frames += frames;
 
     // research/xim ParticleGenerator.kt emit — completed particles are swept
@@ -2816,7 +2997,10 @@ fn advance_generator(g: &mut LiveGenerator, frames: f32) {
     // sweep it before it ever renders.
     let pre_emit_len = g.particles.len();
 
-    apply_emission_rate(g);
+    // An ordinary item clock samples its own rate track in `advance_ordinary_emission`.
+    if matches!(g.emission, EmissionClock::Legacy) {
+        apply_emission_rate(g);
+    }
 
     // research/xim: a maxLifeSpan of 0 marks a singleton — emit one particle once.
     let singleton = g.def.is_singleton();
@@ -2848,6 +3032,8 @@ fn advance_generator(g: &mut LiveGenerator, frames: f32) {
                 emit(g, g.def.max_life_frames);
             }
         }
+    } else if matches!(g.emission, EmissionClock::Ordinary(_)) {
+        advance_ordinary_emission(g, pre_age, frames);
     } else if emitting {
         g.emit_accum += frames;
         while g.emit_accum >= g.def.frames_per_emission {
@@ -3378,7 +3564,14 @@ fn reap_expired(g: &mut LiveGenerator) {
         }
         return;
     }
-    let expired = |p: &Particle| p.age_frames >= p.life_frames;
+    let ordinary = matches!(g.emission, EmissionClock::Ordinary(_));
+    let expired = |p: &Particle| {
+        if ordinary {
+            p.life_frames - p.age_frames < ORDINARY_EXPIRY_REMAINING_FRAMES
+        } else {
+            p.age_frames >= p.life_frames
+        }
+    };
     let mut dead_child_gens = Vec::new();
     let mut expiry_spawns = Vec::new();
     for p in g.particles.iter().filter(|p| expired(p)) {
@@ -4517,6 +4710,8 @@ mod tests {
     mod immediate_bindings;
     #[cfg(not(target_arch = "wasm32"))]
     mod keyframe_scope;
+    #[cfg(not(target_arch = "wasm32"))]
+    mod ordinary_emission;
     mod wall_wash_capture;
     use ffxi_dat::particle_gen::{ParticleGeneratorDef, RandomVelocity};
 
@@ -4544,6 +4739,10 @@ mod tests {
             frames_per_emission: fpe,
             particles_per_emission: ppe,
             emission_variance: 0.0,
+            source_clock: Default::default(),
+            rate_track: None,
+            life_variance_frames: 0,
+            resource_scope: Default::default(),
             mesh_id: *b"gr  ",
             mesh_kind: ffxi_dat::particle_gen::ParticleMeshKind::StaticMesh,
             base_position: [0.0, 0.5, 0.0],
@@ -4695,6 +4894,7 @@ mod tests {
             origin: Vec3::ZERO,
             particles: Vec::new(),
             emit_accum: 0.0,
+            emission: EmissionClock::Legacy,
             age_frames: 0.0,
             emit_window_frames: window,
             mesh: Handle::default(),

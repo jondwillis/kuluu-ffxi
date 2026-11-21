@@ -1207,28 +1207,76 @@ pub fn assets_holding<'a>(
         .find(|a| has(a))
 }
 
+/// One enclosing directory of a visited chunk: its name and raw header word.
+#[derive(Debug, Clone, Copy)]
+struct ResourceAncestor {
+    name: [u8; 4],
+    packed_header: u32,
+}
+
 // A routine and the generators it names share a chunk directory, and those names are only unique
-// within it, so the walk carries the enclosing directory alongside each chunk.
+// within it, so the walk carries the enclosing directory alongside each chunk. The visitor also
+// receives every enclosing directory, innermost last.
 fn walk_with_dirs(
     node: &ffxi_dat::chunk::ChunkNode<'_>,
-    visit: &mut dyn FnMut([u8; 4], &ffxi_dat::chunk::Chunk<'_>),
+    visit: &mut dyn FnMut([u8; 4], &[ResourceAncestor], &ffxi_dat::chunk::Chunk<'_>),
 ) {
     fn rec<'a>(
         node: &ffxi_dat::chunk::ChunkNode<'a>,
         dir: [u8; 4],
-        visit: &mut dyn FnMut([u8; 4], &ffxi_dat::chunk::Chunk<'a>),
+        ancestry: &mut Vec<ResourceAncestor>,
+        visit: &mut dyn FnMut([u8; 4], &[ResourceAncestor], &ffxi_dat::chunk::Chunk<'a>),
     ) {
-        let dir = if node.chunk.kind == ChunkKind::Rmp as u8 {
+        let is_dir = node.chunk.kind == ChunkKind::Rmp as u8;
+        let dir = if is_dir {
+            ancestry.push(ResourceAncestor {
+                name: node.chunk.name,
+                packed_header: node.chunk.packed_header,
+            });
             node.chunk.name
         } else {
-            visit(dir, &node.chunk);
+            visit(dir, ancestry, &node.chunk);
             dir
         };
         for child in &node.children {
-            rec(child, dir, visit);
+            rec(child, dir, ancestry, visit);
+        }
+        if is_dir {
+            ancestry.pop();
         }
     }
-    rec(node, ffxi_dat::scheduler::NO_LOCAL_DIR, visit);
+    rec(
+        node,
+        ffxi_dat::scheduler::NO_LOCAL_DIR,
+        &mut Vec::new(),
+        visit,
+    );
+}
+
+// docs/item-use-particle-lifetime-observations.json density_ancestry_contract: the generator and
+// each enclosing directory up to the loaded root are checked. A `weat` name or header bit 31 on
+// any of them sets the density bits. A generator outside any directory has no checked root.
+const DENSITY_HEADER_BIT: u32 = 0x8000_0000;
+const DENSITY_ANCESTOR_NAME: [u8; 4] = *b"weat";
+
+fn particle_resource_scope(
+    ancestry: &[ResourceAncestor],
+    generator: &ffxi_dat::chunk::Chunk<'_>,
+) -> ffxi_dat::particle_gen::ParticleResourceScope {
+    use ffxi_dat::particle_gen::ParticleResourceScope;
+    if ancestry.is_empty() {
+        return ParticleResourceScope::Unknown;
+    }
+    let density = |name: [u8; 4], header: u32| {
+        name == DENSITY_ANCESTOR_NAME || header & DENSITY_HEADER_BIT != 0
+    };
+    if density(generator.name, generator.packed_header)
+        || ancestry.iter().any(|a| density(a.name, a.packed_header))
+    {
+        ParticleResourceScope::Environment
+    } else {
+        ParticleResourceScope::Ordinary
+    }
 }
 
 /// The kind 0x06 camera routes of one action DAT, keyed by four-char name; a scheduler's
@@ -1327,7 +1375,7 @@ pub fn parse_action_tree_reporting(
     let mut assets = ActionAssets::default();
     let mut report = EffectCoverageReport::default();
     let mut cameras = ActionDatCameras::new();
-    walk_with_dirs(node, &mut |dir, c| {
+    walk_with_dirs(node, &mut |dir, ancestry, c| {
         let Some(kind) = ChunkKind::from_u8(c.kind) else {
             return;
         };
@@ -1376,7 +1424,8 @@ pub fn parse_action_tree_reporting(
                 match ffxi_dat::particle_gen::ParticleGeneratorDef::parse_detailed(
                     c.data, &mut sink,
                 ) {
-                    Ok(Some(d)) => {
+                    Ok(Some(mut d)) => {
+                        d.resource_scope = particle_resource_scope(ancestry, c);
                         assets.particle_defs.insert(c.name, d);
                         assets.particle_def_dirs.insert(c.name, dir);
                         assets.particle_defs_by_dir.insert((dir, c.name), d);
@@ -9082,6 +9131,47 @@ mod tests {
         let root = ffxi_dat::archive::open_test_install()?;
         let loc = root.resolve(file_id).ok()?;
         std::fs::read(loc.path_under(&root)).ok()
+    }
+
+    // docs/item-use-particle-lifetime-observations.json density_ancestry_contract.
+    #[test]
+    fn particle_resource_scope_checks_the_generator_and_every_directory() {
+        use ffxi_dat::particle_gen::ParticleResourceScope;
+        const DIRECTORY_HEADER: u32 = 0x101;
+        let generator = |name: [u8; 4], packed_header: u32| ffxi_dat::chunk::Chunk {
+            name,
+            kind: ChunkKind::Generator as u8,
+            data: &[],
+            offset: 0,
+            packed_header,
+        };
+        let dir = |name: [u8; 4], packed_header: u32| ResourceAncestor {
+            name,
+            packed_header,
+        };
+        let kir3 = generator(*b"kir3", 0);
+        let root = dir(*b"up_i", DIRECTORY_HEADER);
+        assert_eq!(
+            particle_resource_scope(&[root], &kir3),
+            ParticleResourceScope::Ordinary
+        );
+        assert_eq!(
+            particle_resource_scope(&[], &kir3),
+            ParticleResourceScope::Unknown,
+            "a generator outside any directory has no checked root"
+        );
+        assert_eq!(
+            particle_resource_scope(&[dir(*b"weat", DIRECTORY_HEADER), root], &kir3),
+            ParticleResourceScope::Environment
+        );
+        assert_eq!(
+            particle_resource_scope(&[root, dir(*b"sub0", DENSITY_HEADER_BIT)], &kir3),
+            ParticleResourceScope::Environment
+        );
+        assert_eq!(
+            particle_resource_scope(&[root], &generator(*b"kir3", DENSITY_HEADER_BIT)),
+            ParticleResourceScope::Environment
+        );
     }
 
     /// The Home Point's `bind` names `tub0`, which ROM/0/0 also defines: the actor tier has to

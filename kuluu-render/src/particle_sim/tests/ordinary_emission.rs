@@ -1,0 +1,316 @@
+//! The original ordinary countdown, lifetime draw and expiry for qualified item generators
+//! (docs/item-use-particle-lifetime-observations.json, item-use-pie-generator-window-observations.json
+//! and item-use-rate-track-observations.json).
+
+use super::*;
+use crate::scheduler_runtime::parse_action_bytes;
+use ffxi_dat::particle_gen::{ParticleRateTrack, ParticleResourceScope};
+
+fn ordinary_def(life: f32, period: f32) -> ParticleGeneratorDef {
+    ParticleGeneratorDef {
+        resource_scope: ParticleResourceScope::Ordinary,
+        ..def(life, period, 0)
+    }
+}
+
+fn item_tier() -> ActionAssets {
+    ActionAssets::default()
+}
+
+/// A generator with the ordinary clock and an explicit window, as the example contracts state it.
+fn ordinary(def: ParticleGeneratorDef, window: f32) -> LiveGenerator {
+    let clock = OrdinaryEmission::for_item_stage(&def, *b"kir3", *b"up_i", 1, Some(&item_tier()))
+        .expect("the ordinary item definition qualifies");
+    let mut g = live(def, window);
+    g.emission = EmissionClock::Ordinary(clock);
+    g
+}
+
+fn countdown(g: &LiveGenerator) -> f32 {
+    match &g.emission {
+        EmissionClock::Ordinary(clock) => clock.countdown,
+        EmissionClock::Legacy => panic!("ordinary clock expected"),
+    }
+}
+
+/// Bursts per update for `updates` updates of `delta` frames.
+fn bursts(g: &mut LiveGenerator, delta: f32, updates: usize) -> Vec<u32> {
+    (0..updates)
+        .map(|_| {
+            let before = g.elements_emitted;
+            advance_generator(g, delta);
+            g.elements_emitted - before
+        })
+        .collect()
+}
+
+// regular_example: period 12, window 24, two-frame updates. Bursts at pre-update ages 0 and 12;
+// none at 24, where the exclusive window end is reached.
+#[test]
+fn regular_updates_burst_at_ages_zero_and_twelve_only() {
+    let mut g = ordinary(ordinary_def(36.0, 12.0), 24.0);
+    let per_update = bursts(&mut g, 2.0, 14);
+    let burst_ages: Vec<usize> = per_update
+        .iter()
+        .enumerate()
+        .filter(|(_, &n)| n > 0)
+        .map(|(i, _)| i * 2)
+        .collect();
+    assert_eq!(burst_ages, [0, 12]);
+    assert!(per_update.iter().all(|&n| n <= 1));
+    assert_eq!(countdown(&g), 0.0, "no subtraction at or past the window");
+}
+
+// long_update_example: period 1, window 24, 15-frame updates. The countdown is capped at 10 per
+// update, and the second update's drain stops when the window budget reaches the age.
+#[test]
+fn long_updates_cap_the_countdown_and_stop_at_the_window_budget() {
+    let mut g = ordinary(ordinary_def(36.0, 1.0), 24.0);
+    assert_eq!(bursts(&mut g, 15.0, 1), [10]);
+    assert_eq!(countdown(&g), 0.0);
+    assert_eq!(bursts(&mut g, 15.0, 1), [9]);
+    assert_eq!(countdown(&g), -1.0, "the negative remainder carries");
+    assert_eq!(bursts(&mut g, 15.0, 1), [0]);
+    assert_eq!(countdown(&g), -1.0);
+    assert_eq!(g.age_frames, 45.0, "age advances by the full delta");
+}
+
+// nonintegral_example: draining is strictly negative, so a zero countdown emits nothing.
+#[test]
+fn draining_stops_at_a_zero_or_positive_countdown() {
+    let mut g = ordinary(ordinary_def(36.0, 1.0), 24.0);
+    assert_eq!(bursts(&mut g, 2.5, 1), [3]);
+    assert_eq!(countdown(&g), 0.5);
+}
+
+#[test]
+fn ordinary_bursts_emit_one_more_than_the_encoded_count() {
+    let def = ParticleGeneratorDef {
+        particles_per_emission: 4,
+        ..ordinary_def(41.0, 80.0)
+    };
+    let mut g = ordinary(def, 13.0);
+    advance_generator(&mut g, 2.0);
+    assert_eq!(g.particles.len(), 5);
+}
+
+// lifetime_contract: one draw strictly below the bound is added to the base life.
+#[test]
+fn ordinary_lives_draw_below_the_exclusive_bound() {
+    let def = ParticleGeneratorDef {
+        life_variance_frames: 6,
+        ..ordinary_def(36.0, 1.0)
+    };
+    let mut g = ordinary(def, 1000.0);
+    let mut lives = std::collections::BTreeSet::new();
+    for _ in 0..200 {
+        emit_ordinary(&mut g);
+    }
+    for p in &g.particles {
+        assert_eq!(p.life_frames.fract(), 0.0);
+        lives.insert(p.life_frames as u32);
+    }
+    assert_eq!(lives, (36..=41).collect());
+}
+
+// regular_lifetime_tick: a particle expires once its remaining life is below one frame.
+#[test]
+fn ordinary_particles_expire_below_one_remaining_frame() {
+    let mut g = ordinary(ordinary_def(36.0, 100.0), 1.0);
+    advance_generator(&mut g, 1.0);
+    assert_eq!(g.particles.len(), 1);
+    advance_generator(&mut g, 34.5);
+    assert_eq!(g.particles.len(), 1, "1.5 frames remain");
+    advance_generator(&mut g, 1.0);
+    assert!(g.particles.is_empty(), "0.5 frames remain");
+}
+
+#[test]
+fn stopped_ordinary_generators_do_not_emit() {
+    let mut g = ordinary(ordinary_def(36.0, 1.0), 24.0);
+    g.stopped = true;
+    assert_eq!(bursts(&mut g, 2.0, 3), [0, 0, 0]);
+}
+
+#[test]
+fn unqualified_definitions_keep_the_legacy_clock() {
+    let tier = item_tier();
+    let qualifies = |def: &ParticleGeneratorDef, name: [u8; 4], tier: Option<&ActionAssets>| {
+        OrdinaryEmission::for_item_stage(def, name, *b"up_i", 24, tier).is_some()
+    };
+    let base = ordinary_def(36.0, 12.0);
+    assert!(qualifies(&base, *b"kir3", Some(&tier)));
+    assert!(!qualifies(&base, *b"kir3", None), "not an item tier stage");
+    assert!(!qualifies(&base, *b"~kir", Some(&tier)), "special name");
+    assert!(OrdinaryEmission::for_item_stage(&base, *b"kir3", *b"up_i", 0, Some(&tier)).is_none());
+    let variants = [
+        ParticleGeneratorDef {
+            resource_scope: ParticleResourceScope::Unknown,
+            ..base
+        },
+        ParticleGeneratorDef {
+            resource_scope: ParticleResourceScope::Environment,
+            ..base
+        },
+        ParticleGeneratorDef {
+            emission_variance: 2.0,
+            ..base
+        },
+        ParticleGeneratorDef {
+            life_variance_frames: -4,
+            ..base
+        },
+        ParticleGeneratorDef {
+            continuous: true,
+            ..base
+        },
+        ParticleGeneratorDef {
+            batched: true,
+            ..base
+        },
+        ParticleGeneratorDef {
+            auto_run: true,
+            ..base
+        },
+        ParticleGeneratorDef {
+            max_life_frames: 0.0,
+            ..base
+        },
+        ParticleGeneratorDef {
+            source_clock: ffxi_dat::particle_gen::ParticleSourceClock {
+                window: 4,
+                ..Default::default()
+            },
+            ..base
+        },
+        ParticleGeneratorDef {
+            rate_track: Some(ParticleRateTrack {
+                track: *b"k0gn",
+                selector: 0,
+                authored_initial_value: 12.0,
+                qualified: false,
+            }),
+            ..base
+        },
+        ParticleGeneratorDef {
+            rate_track: Some(ParticleRateTrack {
+                track: *b"k0gn",
+                selector: 1,
+                authored_initial_value: 12.0,
+                qualified: true,
+            }),
+            ..base
+        },
+    ];
+    for def in variants {
+        assert!(!qualifies(&def, *b"kir3", Some(&tier)));
+    }
+}
+
+// A missing track or a nonpositive sample at positive age blocks emission.
+#[test]
+fn a_missing_rate_track_blocks_emission_after_age_zero() {
+    let def = ParticleGeneratorDef {
+        rate_track: Some(ParticleRateTrack {
+            track: *b"none",
+            selector: 0,
+            authored_initial_value: 12.0,
+            qualified: true,
+        }),
+        ..ordinary_def(36.0, 5.0)
+    };
+    let mut g = ordinary(def, 141.0);
+    let per_update = bursts(&mut g, 2.0, 10);
+    assert_eq!(
+        per_update[0], 1,
+        "age zero keeps the source period and count"
+    );
+    assert!(per_update[1..].iter().all(|&n| n == 0));
+    assert_eq!(
+        countdown(&g),
+        RATE_BLOCKED_COUNTDOWN - ORDINARY_COUNTDOWN_CAP_FRAMES.min(2.0)
+    );
+}
+
+fn installed(file_id: u32) -> Option<ActionAssets> {
+    let root = ffxi_dat::archive::open_test_install()?;
+    let bytes = std::fs::read(root.resolve(file_id).ok()?.path_under(&root)).ok()?;
+    Some(parse_action_bytes(&bytes).1)
+}
+
+const APPLE_PIE_EFFECT_FILE: u32 = 4938;
+const POTION_EFFECT_FILE: u32 = 4942;
+
+// item-use-pie-generator-window-observations.json: kir3's 24-frame stage becomes window 25, so
+// regular two-frame updates burst at pre-update ages 0, 12 and 24.
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
+fn installed_pie_kir3_bursts_at_the_window_boundary() {
+    let Some(assets) = installed(APPLE_PIE_EFFECT_FILE) else {
+        eprintln!("SKIP: needs a registered install");
+        return;
+    };
+    let (_, def) = assets.particle_def_scoped(*b"up_i", b"kir3").unwrap();
+    assert_eq!(def.resource_scope, ParticleResourceScope::Ordinary);
+    assert_eq!((def.max_life_frames, def.life_variance_frames), (36.0, 6));
+    assert_eq!(def.frames_per_emission, 12.0);
+    assert_eq!(def.rate_track, None);
+    let clock =
+        OrdinaryEmission::for_item_stage(def, *b"kir3", *b"up_i", 24, Some(&assets)).unwrap();
+    let mut g = live(*def, OrdinaryEmission::window(24));
+    g.emission = EmissionClock::Ordinary(clock);
+    let burst_ages: Vec<usize> = bursts(&mut g, 2.0, 20)
+        .iter()
+        .enumerate()
+        .filter(|(_, &n)| n > 0)
+        .map(|(i, _)| i * 2)
+        .collect();
+    assert_eq!(burst_ages, [0, 12, 24]);
+    assert!(g
+        .particles
+        .iter()
+        .all(|p| (36.0..=41.0).contains(&p.life_frames)));
+}
+
+// item-use-rate-track-observations.json acceptance: kir0 resolves k0gn in the Potion tier; age 0
+// keeps period 5, and the age-2 sample (between 18 and 20) gives interval 3, period 4, count 1.
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
+fn installed_potion_kir0_samples_its_rate_track() {
+    let Some(assets) = installed(POTION_EFFECT_FILE) else {
+        eprintln!("SKIP: needs a registered install");
+        return;
+    };
+    let (_, def) = assets.particle_def_scoped(*b"poti", b"kir0").unwrap();
+    assert_eq!(def.resource_scope, ParticleResourceScope::Ordinary);
+    assert_eq!((def.max_life_frames, def.life_variance_frames), (36.0, 10));
+    let rate = def.rate_track.unwrap();
+    assert_eq!((rate.track, rate.authored_initial_value), (*b"k0gn", 12.0));
+    assert!(rate.qualified);
+    let clock =
+        OrdinaryEmission::for_item_stage(def, *b"kir0", *b"poti", 140, Some(&assets)).unwrap();
+    let rate = clock.rate.as_ref().unwrap();
+    assert!(rate.curve.is_some(), "k0gn resolves in kir0's directory");
+    assert_eq!(rate.initial, 0.0, "the clone uses the encoded count");
+    let mut g = live(*def, OrdinaryEmission::window(140));
+    assert_eq!(g.emit_window_frames, 141.0);
+    g.emission = EmissionClock::Ordinary(clock);
+    assert_eq!(bursts(&mut g, 2.0, 1), [1]);
+    let EmissionClock::Ordinary(clock) = &g.emission else {
+        unreachable!()
+    };
+    assert_eq!((clock.period, clock.countdown), (5.0, 3.0));
+    advance_generator(&mut g, 2.0);
+    let EmissionClock::Ordinary(clock) = &g.emission else {
+        unreachable!()
+    };
+    assert_eq!((clock.period, clock.count), (4.0, 0));
+    // No burst at or after pre-update age 141.
+    let late = bursts(&mut g, 2.0, 100);
+    let last_burst_age = late
+        .iter()
+        .rposition(|&n| n > 0)
+        .map(|i| 4 + i * 2)
+        .unwrap();
+    assert!(last_burst_age < 141, "last burst at age {last_burst_age}");
+}
