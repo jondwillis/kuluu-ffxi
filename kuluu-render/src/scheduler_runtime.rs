@@ -3145,8 +3145,13 @@ pub fn action_dat_file_id(
         CATEGORY_MOB_SKILL_FINISH, CATEGORY_PET_SKILL_FINISH, CATEGORY_SKILL_FINISH,
     };
     match action_kind {
+        // `race` is the skeleton actor's race byte (see `skeleton_race_byte`); `None` is an
+        // actor without a skeleton. A race past the per-race table loads no effect DAT.
         CATEGORY_SKILL_FINISH => match race {
-            Some(race) => weapon_skill_file_id(animation?, race, main_dll?),
+            Some(race) if race < WEAPON_SKILL_RACE_ROWS => {
+                weapon_skill_file_id(animation?, race, main_dll?)
+            }
+            Some(_) => None,
             None => Some(non_race_weapon_skill_file_id(animation?)),
         },
         CATEGORY_ITEM_FINISH => item_file_id(animation?),
@@ -3183,11 +3188,31 @@ fn item_file_id(animation: u16) -> Option<u32> {
     )
 }
 
-// A weapon-skill finish from an actor without a race model keys one shared file-table base by the
-// result animation, unbanded. In the pinned reference only skeleton (race-model) actors take the
-// per-race table; every other actor falls through to this base. Mob skills below id 256 arrive
-// this way: Huge Wasp's Wasp Sting is category 3 with animation 31. Kuluu treats an equipped look
-// (a decoded race) as the skeleton actor.
+/// Rows of the FFXiMain.dll per-race weapon-skill table: row 0 plus HumeM=1..Galka=8. The pinned
+/// reference loads no weapon-skill effect DAT for a skeleton actor whose race byte is 9 or more.
+const WEAPON_SKILL_RACE_ROWS: u8 = 9;
+
+/// The race byte a skeleton actor keys the weapon-skill table with, or `None` for an actor the
+/// reference does not build as a skeleton actor.
+///
+/// The pinned reference reads the byte after the look's face byte. An equipped look carries the
+/// race there. A model look stores its model id in the same two bytes (little-endian), so the
+/// race byte is the model id's high byte. A Huge Wasp (model 272 = 0x0110) therefore keys row 1
+/// and plays the Hume dagger Wasp Sting effect for its category-3 Wasp Sting.
+/// Kuluu treats only equipped and plain model looks as skeleton actors; doors, transports and
+/// the appearance variants take the shared non-skeleton base.
+#[cfg(not(target_arch = "wasm32"))]
+fn skeleton_race_byte(look: &kuluu_snapshot::EntityLook) -> Option<u8> {
+    match look {
+        kuluu_snapshot::EntityLook::Equipped { race, .. } => Some(*race),
+        kuluu_snapshot::EntityLook::Standard { modelid } => Some(modelid.to_le_bytes()[1]),
+        _ => None,
+    }
+}
+
+// A weapon-skill finish from an actor without a skeleton keys one shared file-table base by the
+// result animation, unbanded. In the pinned reference only skeleton actors take the per-race
+// table; every other actor falls through to this base.
 fn non_race_weapon_skill_file_id(animation: u16) -> u32 {
     const NON_RACE_WEAPON_SKILL_BASE: u32 = 0xD48;
     NON_RACE_WEAPON_SKILL_BASE + u32::from(animation)
@@ -3379,7 +3404,10 @@ pub fn dispatch_action_started(
             continue;
         };
         let target_entity = target_id.and_then(|id| tracked.by_id.get(&id).copied());
-        let race = q_look.get(actor_entity).ok().and_then(|l| look_race(&l.0));
+        let race = q_look
+            .get(actor_entity)
+            .ok()
+            .and_then(|l| skeleton_race_byte(&l.0));
         let item_completion = action_kind == ffxi_proto::melee::CATEGORY_ITEM_FINISH;
         let Some(file_id) = action_dat_file_id(
             action_id,
@@ -5757,11 +5785,10 @@ mod tests {
         );
     }
 
-    // A monster has no race, so a category-3 finish skips the per-race table. Wasp Sting (mob
-    // skill 16, animation 31) and the highest mob skill animation below id 256 (254) both
-    // resolve on the shared base without the FFXiMain.dll race table.
+    // An actor without a skeleton skips the per-race table and keys the shared base by the
+    // result animation, without the FFXiMain.dll race table.
     #[test]
-    fn a_raceless_weapon_skill_finish_keys_the_shared_base_by_animation() {
+    fn a_non_skeleton_weapon_skill_finish_keys_the_shared_base_by_animation() {
         const SKILL: u8 = ffxi_proto::melee::CATEGORY_SKILL_FINISH;
         assert_eq!(
             action_dat_file_id(16, Some(31), SKILL, None, None),
@@ -5775,19 +5802,84 @@ mod tests {
         assert_eq!(
             action_dat_file_id(16, Some(31), SKILL, Some(1), None),
             None,
-            "a race-model actor still needs the per-race table"
+            "a skeleton actor still needs the per-race table"
         );
     }
 
-    /// Every mob skill animation below id 256 names an installed effect DAT with a `main`
-    /// routine on the shared base, so the raceless path draws something for each of them.
+    // The reference loads no weapon-skill effect for a skeleton actor whose race byte is past
+    // the nine table rows, even when the table could be read.
     #[test]
-    fn installed_raceless_weapon_skill_effects_carry_a_main_routine() {
+    fn a_skeleton_race_past_the_table_resolves_no_weapon_skill_effect() {
+        const SKILL: u8 = ffxi_proto::melee::CATEGORY_SKILL_FINISH;
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            assert_eq!(action_dat_file_id(16, Some(31), SKILL, Some(9), None), None);
+            return;
+        };
+        let Ok(dll) = ffxi_dat::main_dll::MainDll::load(root.root()) else {
+            return;
+        };
+        assert_eq!(
+            action_dat_file_id(16, Some(31), SKILL, Some(9), Some(&dll)),
+            None
+        );
+        assert_eq!(
+            action_dat_file_id(16, Some(31), SKILL, Some(0x30), Some(&dll)),
+            None
+        );
+        assert!(action_dat_file_id(16, Some(31), SKILL, Some(8), Some(&dll)).is_some());
+    }
+
+    // A model look keeps its model id where an equipped look keeps face and race, so the race
+    // byte is the model id's high byte. Doors and transports are not skeleton actors.
+    #[test]
+    fn skeleton_race_byte_reads_the_model_id_high_byte() {
+        use kuluu_snapshot::EntityLook;
+        assert_eq!(
+            skeleton_race_byte(&EntityLook::Standard { modelid: 272 }),
+            Some(1),
+            "Huge Wasp model 0x0110"
+        );
+        assert_eq!(
+            skeleton_race_byte(&EntityLook::Standard { modelid: 0x0A05 }),
+            Some(0x0A)
+        );
+        assert_eq!(
+            skeleton_race_byte(&EntityLook::Door {
+                size: 0,
+                door_id: None
+            }),
+            None
+        );
+    }
+
+    // Huge Wasp (model 272, race byte 1) finishing Wasp Sting (category 3, animation 31) plays
+    // the Hume dagger Wasp Sting file 0x81CB + 31, not the shared-base file 0xD67.
+    #[test]
+    fn installed_huge_wasp_sting_resolves_the_hume_weapon_skill_dat() {
+        const SKILL: u8 = ffxi_proto::melee::CATEGORY_SKILL_FINISH;
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let Ok(dll) = ffxi_dat::main_dll::MainDll::load(root.root()) else {
+            return;
+        };
+        let race = skeleton_race_byte(&kuluu_snapshot::EntityLook::Standard { modelid: 272 });
+        let file_id = action_dat_file_id(16, Some(31), SKILL, race, Some(&dll))
+            .expect("a skeleton wasp resolves an effect DAT");
+        assert_eq!(file_id, 0x81CB + 31);
+        let bytes = read_dat(file_id).expect("Hume Wasp Sting DAT is installed");
+        let (schedulers, _, _) = parse_action_bytes(&bytes);
+        assert!(schedulers.iter().any(|s| &s.name == b"main"));
+    }
+
+    /// Every animation 1..=254 names an installed effect DAT with a `main` routine on the shared
+    /// base, so the non-skeleton path draws something for each of them.
+    #[test]
+    fn installed_non_skeleton_weapon_skill_effects_carry_a_main_routine() {
         const SKILL: u8 = ffxi_proto::melee::CATEGORY_SKILL_FINISH;
         if read_dat(GLOBAL_EFFECT_DIR_FILE_ID).is_none() {
             return;
         }
-        // LSB mob_skills rows below id 256 use animations 1..=254; Wasp Sting is 31.
         let missing: Vec<u16> = (1..=254u16)
             .filter(|&animation| {
                 let file_id = action_dat_file_id(0, Some(animation), SKILL, None, None).unwrap();
@@ -5798,10 +5890,6 @@ mod tests {
                 !schedulers.iter().any(|s| &s.name == b"main")
             })
             .collect();
-        assert!(
-            !missing.contains(&31),
-            "Wasp Sting's effect DAT has no main"
-        );
         assert!(missing.is_empty(), "animations without a main: {missing:?}");
     }
 

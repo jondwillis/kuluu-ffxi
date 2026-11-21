@@ -35,14 +35,14 @@ pub const CONTROL_FLOW_CONDITION: u8 = 0x6B;
 const ANIMATION_LOCK_OPCODE: u8 = 0x07;
 const ANIMATION_LOCK_MAGIC_OPCODE: u8 = 0x59;
 // research/xim EffectRoutineParser.kt parseSection2 — the argument-less stages: StartRoutineMarker,
-// ActorPositionSnapshotEffect, MovementLockEffect, FacingLockEffect, and the two
-// ToggleBroadcastEffect arms.
+// ActorPositionSnapshotEffect, MovementLockEffect, FacingLockEffect, and the 0x31/0x32 pair
+// (xim's ToggleBroadcastEffect; see `StageKind::TargetLoopLabel` for the observed meaning).
 const START_ROUTINE_MARKER_OPCODE: u8 = 0x01;
 const ACTOR_POSITION_SNAPSHOT_OPCODE: u8 = 0x15;
 const MOVEMENT_LOCK_OPCODE: u8 = 0x2E;
 pub const FACING_LOCK_OPCODE: u8 = 0x2F;
-const TOGGLE_BROADCAST_ON_OPCODE: u8 = 0x31;
-const TOGGLE_BROADCAST_OFF_OPCODE: u8 = 0x32;
+pub const TARGET_LOOP_LABEL_OPCODE: u8 = 0x31;
+pub const TARGET_LOOP_NEXT_OPCODE: u8 = 0x32;
 const FLINCH_CASTER_OPCODE: u8 = 0x21;
 const FLINCH_TARGET_OPCODE: u8 = 0x25;
 const TRANSITION_TO_IDLE_OPCODE: u8 = 0x28;
@@ -641,6 +641,22 @@ pub enum StageKind {
     /// EffectResult.noop()), so the stage only marks the routine's start on the timeline.
     StartRoutineMarker,
 
+    /// 0x31 - the start of a per-target block, argument-less. The pinned reference's stage
+    /// dispatcher (FFXiMain.dll reference-november, jump table 0x1005DC1C) sends this byte
+    /// to its default exit, so the stage itself does nothing. It is the jump target of the
+    /// next [`StageKind::TargetLoopNext`].
+    TargetLoopLabel,
+
+    /// 0x32 - the end of a per-target block, argument-less. The reference handler (VA
+    /// 0x1005D8DD) advances the routine's cursor over the action's targets. While a target
+    /// remains, it makes that target the routine's target and jumps back to the last
+    /// [`StageKind::TargetLoopLabel`] before it, rewinding the routine clock by the skipped
+    /// delays. When every target is done, the routine continues past the stage. With one
+    /// target the block runs once, so the stage changes nothing. Effect DAT 3431 `main`
+    /// wraps its `tgt0` call this way. Kuluu's action dispatch carries one target, so it
+    /// plays the block once; replaying it per target of an area action is not modelled.
+    TargetLoopNext,
+
     /// 0x5F - StopRoutine: stop the running routine named by `id` (research/xim
     /// EffectRoutineParser.kt parseSection2 StopRoutineEffect). The worm's `ini1` stops `init`
     /// and `init` stops `ini1` this way.
@@ -726,8 +742,8 @@ pub const fn argless_stage_opcode(raw_type: u8) -> bool {
             | ACTOR_POSITION_SNAPSHOT_OPCODE
             | MOVEMENT_LOCK_OPCODE
             | FACING_LOCK_OPCODE
-            | TOGGLE_BROADCAST_ON_OPCODE
-            | TOGGLE_BROADCAST_OFF_OPCODE
+            | TARGET_LOOP_LABEL_OPCODE
+            | TARGET_LOOP_NEXT_OPCODE
             | ANIMATION_LOCK_MAGIC_OPCODE
             | SHOT_DISSOLVE_OPCODE
     )
@@ -798,6 +814,8 @@ impl StageKind {
             // research/xim EffectRoutineParser.kt parseSection2 - StartRoutineMarker:
             // argument-less; retail's handler is a no-op.
             START_ROUTINE_MARKER_OPCODE => Self::StartRoutineMarker,
+            TARGET_LOOP_LABEL_OPCODE => Self::TargetLoopLabel,
+            TARGET_LOOP_NEXT_OPCODE => Self::TargetLoopNext,
             SHOT_DISSOLVE_OPCODE => Self::ShotDissolve,
             // research/xim EffectRoutineParser.kt parseSection2 - FlinchRoutine (SE `GetDamageDirId`
             // picks the dfi/dbi/dfm/dbm front/back clip by hit direction).
@@ -2376,6 +2394,8 @@ mod tests {
                 2,
                 StageKind::StartRoutineMarker,
             ),
+            (TARGET_LOOP_LABEL_OPCODE, 2, StageKind::TargetLoopLabel),
+            (TARGET_LOOP_NEXT_OPCODE, 2, StageKind::TargetLoopNext),
             (PARTICLE_DAMPEN_OPCODE, 4, StageKind::ParticleDampen),
             (SHOT_DISSOLVE_OPCODE, 2, StageKind::ShotDissolve),
             (FLINCH_CASTER_OPCODE, 3, StageKind::FlinchOnCaster),
@@ -2410,6 +2430,28 @@ mod tests {
                 "opcode {opcode:#x}"
             );
         }
+    }
+
+    // Effect DAT 3431 `main` ends `31 02 00 00 | 01 00 00 00`, a `tgt0` call, then
+    // `32 02 00 00 | 11 00 00 00`: the two-dword target-loop pair keeps its delays and the
+    // stages around it keep their fire frames.
+    #[test]
+    fn target_loop_pair_decodes_as_two_dword_stages() {
+        let mut body = vec![0u8; SCHEDULER_HEADER_LEN];
+        body.extend(timed_stage_bytes(TARGET_LOOP_LABEL_OPCODE, 2, 1, 0));
+        body.extend(timed_stage_bytes(0x03, 4, 8, 0));
+        body.extend_from_slice(b"tgt0");
+        body.extend_from_slice(&0u32.to_le_bytes());
+        body.extend(timed_stage_bytes(TARGET_LOOP_NEXT_OPCODE, 2, 0x11, 0));
+        body.extend(timed_stage_bytes(END_ROUTINE_OPCODE, 2, 0, 0));
+
+        let s = Scheduler::parse(*b"main", &body).unwrap();
+        let kinds: Vec<_> = s.stages.iter().map(|t| (t.stage.kind, t.frame)).collect();
+        assert_eq!(kinds[0], (StageKind::TargetLoopLabel, 0));
+        assert_eq!(kinds[1], (StageKind::SubRoutine, 1));
+        assert_eq!(s.stages[1].stage.id, *b"tgt0");
+        assert_eq!(kinds[2], (StageKind::TargetLoopNext, 9));
+        assert_eq!(s.stages[2].stage.id, NO_STAGE_ID);
     }
 
     // The 0x75 payload is hidden u32, slot u16, ifEngaged u16 (research/xim

@@ -528,6 +528,11 @@ pub struct ParticleGeneratorDef {
     // one [0, 1) draw per channel; the retail decompile's ElemGenerate has no 0x17 case, so
     // xim's mapping is the available evidence).
     pub color_variance: Option<[f32; 4]>,
+    /// Section-2 0x18: the bound of one brightness draw per particle. The pinned reference
+    /// (FFXiMain.dll reference-november initializer handler 0x10051dfc) takes
+    /// `rand() % bound` (0 for a zero bound) and adds that one value to the red, green and
+    /// blue colour bytes, each wrapping at 256. Alpha is unchanged.
+    pub brightness_variance: Option<u8>,
     // sec2 0x19 ColorTransformSetup: four i16s (r,g,b,a) written to the element's allocation
     // slot at emit (research/xim ParticleInitializers.kt ColorTransformSetup). The retail
     // decompile's ElemGenerate has no 0x19 case, so xim's mapping is the available evidence;
@@ -707,6 +712,11 @@ pub struct ParticleGeneratorDef {
     // Section 1 generator-level updater 0x11, research/xim ParticleGeneratorParser.kt
     // sec1Handler AssociationUpdater.
     pub association: Option<AssociationFollow>,
+
+    /// Section 1 generator-level updater 0x04: the keyframe track that sets the emission rate,
+    /// in particles per second, from the generator's life progress (see
+    /// [`emission_from_rate`]). `None` keeps the header's fixed period and count.
+    pub emission_rate_track: Option<[u8; 4]>,
 
     // sec2 0x8E FootMarkEffectSetup (research/xim ParticleInitializers.kt): a no-payload marker.
     // The particle snaps to the actor's position + joint and facing on the spawn frame, then
@@ -992,6 +1002,26 @@ pub struct SpecularParams {
 }
 
 // research/XIClient/src/XIClient/source/World/Generator/CYyGenerator.cpp CYyGenerator::Idle case 0x0A —
+/// The emission period and per-emission count that a section-1 0x04 rate sample sets.
+///
+/// `rate` is the keyframe value in particles per second at 60 frames per second. A positive
+/// rate gives `(frames_per_emission, particles_per_emission)`: the header's period field
+/// becomes `trunc(60 / rate)`, capped at 0x7FFF, so the period is that plus one frame, and the
+/// header's 9-bit count becomes `trunc(rate / 60)`. A rate of zero or less (or NaN) gives
+/// `None`: the generator's emission countdown is parked at 32767 frames, so it emits nothing
+/// until a later sample is positive. Observed in the FFXiMain.dll reference-november Setup
+/// handler 0x10049a10, which also clamps the running countdown down to the new period field.
+pub fn emission_from_rate(rate: f32) -> Option<(f32, u32)> {
+    const FRAMES_PER_SECOND: f32 = 60.0;
+    const MAX_PERIOD_FIELD: f32 = 0x7FFF as f32;
+    if rate.is_nan() || rate <= 0.0 {
+        return None;
+    }
+    let period_field = (FRAMES_PER_SECOND / rate).trunc().min(MAX_PERIOD_FIELD);
+    let count = ((rate / FRAMES_PER_SECOND).trunc() as u32) & PARTICLE_COUNT_MASK;
+    Some((period_field + 1.0, count))
+}
+
 // each frame the camera-eye distance to the generator is tested against `fpos[1]` (0 defers to
 // XiZone::GetDrawDistance) and `fpos[2]`; out of range, the rest of the generator's update
 // script (its emission among it) is skipped for the frame, and with `pos[3] & 1` the generator
@@ -1039,6 +1069,9 @@ impl EmitCull {
 
 const SEC1_OPCODE_EMIT_CULL: u8 = 0x0A;
 const SEC1_OPCODE_ASSOCIATION: u8 = 0x11;
+const SEC1_OPCODE_EMISSION_RATE: u8 = 0x04;
+/// The opcode word, the leading zero and the keyframe id; shorter 0x04 blocks name no track.
+const EMISSION_RATE_MIN_WORDS: usize = 3;
 const SEC2_OPCODE_VELOCITY_VARIANCE: u8 = 0x03;
 const SEC2_OPCODE_ROTATION_VARIANCE: u8 = 0x0A;
 const SEC2_OPCODE_ROTATION_VEL_VARIANCE: u8 = 0x0C;
@@ -1047,6 +1080,7 @@ const SEC2_OPCODE_SINGLE_SCALE_VARIANCE: u8 = 0x11;
 const SEC2_OPCODE_SCALE_VELOCITY: u8 = 0x12;
 const SEC2_OPCODE_SCALE_VEL_VARIANCE: u8 = 0x13;
 const SEC2_OPCODE_COLOR_VARIANCE: u8 = 0x17;
+const SEC2_OPCODE_BRIGHTNESS_VARIANCE: u8 = 0x18;
 const SEC2_OPCODE_COLOR_TRANSFORM_SETUP: u8 = 0x19;
 // research/xim ParticleGeneratorParser.kt sec2Handler — ColorTransformVariance.
 const SEC2_OPCODE_COLOR_TRANSFORM_VARIANCE: u8 = 0x1A;
@@ -1189,6 +1223,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) scale_variance: Option<[f32; 3]>,
     pub(crate) init_color: [f32; 4],
     pub(crate) color_variance: Option<[f32; 4]>,
+    pub(crate) brightness_variance: Option<u8>,
     pub(crate) color_transform: Option<[i16; 4]>,
     pub(crate) color_transform_variance: Option<[i16; 4]>,
     pub(crate) color_transform_applier: bool,
@@ -1236,6 +1271,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) scale_accel: Option<[f32; 3]>,
     pub(crate) emit_cull: Option<EmitCull>,
     pub(crate) association: Option<AssociationFollow>,
+    pub(crate) emission_rate_track: Option<[u8; 4]>,
     pub(crate) foot_mark: bool,
     pub(crate) oscillation: bool,
     pub(crate) parent_position_copy: bool,
@@ -1366,6 +1402,7 @@ impl ParticleGeneratorDef {
             scale_variance: s.scale_variance,
             init_color: s.init_color,
             color_variance: s.color_variance,
+            brightness_variance: s.brightness_variance,
             color_transform: s.color_transform,
             color_transform_variance: s.color_transform_variance,
             color_transform_applier: s.color_transform_applier,
@@ -1413,6 +1450,7 @@ impl ParticleGeneratorDef {
             scale_accel: s.scale_accel,
             emit_cull: s.emit_cull,
             association: s.association,
+            emission_rate_track: s.emission_rate_track,
             foot_mark: s.foot_mark,
             oscillation: s.oscillation,
             parent_position_copy: s.parent_position_copy,
@@ -1553,6 +1591,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut scale_variance = None;
     let mut init_color = [1.0f32; 4];
     let mut color_variance = None;
+    let mut brightness_variance = None;
     let mut color_transform = None;
     let mut color_transform_variance = None;
     let mut init_velocity = [0.0f32; 3];
@@ -1904,6 +1943,10 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                     body[payload + 2] as f32 / 255.0,
                     body[payload + 3] as f32 / 255.0,
                 ]);
+            }
+            // The bound is the payload's first byte; the other three are unread.
+            SEC2_OPCODE_BRIGHTNESS_VARIANCE if payload < body.len() => {
+                brightness_variance = Some(body[payload]);
             }
             // research/xim ParticleInitializers.kt ColorTransformSetup: four signed i16s
             // (r,g,b,a) written to the element's allocation slot at emit. CYyGenerator.cpp
@@ -2412,6 +2455,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
 
     let mut emit_cull = None;
     let mut association = None;
+    let mut emission_rate_track = None;
     let sec1_raw = u32_le(body, 0x70) as usize;
     if sec1_raw >= CHUNK_HEADER_LEN && sec1_raw - CHUNK_HEADER_LEN < body.len() {
         let mut cursor = sec1_raw - CHUNK_HEADER_LEN;
@@ -2435,6 +2479,11 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                         min_distance: f32_le(body, payload + 4),
                         unlink_out_of_range: u32_le(body, payload + 8) & 1 != 0,
                     });
+                }
+                // FFXiMain.dll reference-november Setup handler 0x10049a10: zero, the keyframe
+                // id, zero, then an unread float.
+                SEC1_OPCODE_EMISSION_RATE if size_words >= EMISSION_RATE_MIN_WORDS => {
+                    emission_rate_track = track_id(body, payload + 4);
                 }
                 SEC1_OPCODE_ASSOCIATION if payload + 4 <= body.len() => {
                     let cfg = u32_le(body, payload);
@@ -2528,6 +2577,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             scale_variance,
             init_color,
             color_variance,
+            brightness_variance,
             color_transform,
             color_transform_variance,
             color_transform_applier,
@@ -2574,6 +2624,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             scale_accel,
             emit_cull,
             association,
+            emission_rate_track,
             foot_mark,
             oscillation,
             parent_position_copy,
@@ -5908,6 +5959,46 @@ mod tests {
             .unwrap()
             .unwrap();
         assert_eq!(plain.emit_cull, None, "no section 1: never culled");
+    }
+
+    // DAT 3431 smk0 ships `04 05 00 00 | 0 | "s0gn" | 0 | 30.0f`: the 5-word 0x04 names its rate
+    // track at the second payload word. The 2-word filler form other tests use names none.
+    #[test]
+    fn emission_rate_reads_the_track_id_from_a_section_1_block() {
+        let setup = setup_with_link(LinkedDataKind::STATIC_MESH);
+        let mut p = Vec::new();
+        p.extend_from_slice(&0u32.to_le_bytes());
+        p.extend_from_slice(b"s0gn");
+        p.extend_from_slice(&0u32.to_le_bytes());
+        p.extend_from_slice(&30.0f32.to_le_bytes());
+        let mut sec1 = op(SEC1_OPCODE_EMISSION_RATE, 5, &p);
+        sec1.extend(op(OPCODE_END, 0, &[]));
+        let body = with_sec1(build(&setup, 1, GEN_FLAG_AUTO_RUN | 1), &sec1);
+        let def = ParticleGeneratorDef::parse(&body).unwrap().unwrap();
+        assert_eq!(def.emission_rate_track, Some(*b"s0gn"));
+
+        let mut sec1 = op(SEC1_OPCODE_EMISSION_RATE, 2, &[0, 0, 0, 0]);
+        sec1.extend(op(OPCODE_END, 0, &[]));
+        let body = with_sec1(build(&setup, 1, GEN_FLAG_AUTO_RUN | 1), &sec1);
+        let def = ParticleGeneratorDef::parse(&body).unwrap().unwrap();
+        assert_eq!(def.emission_rate_track, None);
+    }
+
+    #[test]
+    fn emission_from_rate_sets_period_and_count_from_particles_per_second() {
+        // 20/s: period field trunc(60/20) = 3, so a 4-frame period; count trunc(20/60) = 0.
+        assert_eq!(emission_from_rate(20.0), Some((4.0, 0)));
+        // 56/s: field trunc(1.07) = 1; count 0.
+        assert_eq!(emission_from_rate(56.0), Some((2.0, 0)));
+        // 150/s: field 0, so every frame; count trunc(2.5) = 2.
+        assert_eq!(emission_from_rate(150.0), Some((1.0, 2)));
+        // A tiny rate caps the field at 0x7FFF.
+        assert_eq!(emission_from_rate(1e-7), Some((32768.0, 0)));
+        // The count keeps only the header's 9 bits.
+        assert_eq!(emission_from_rate(60.0 * 513.0), Some((1.0, 1)));
+        assert_eq!(emission_from_rate(0.0), None);
+        assert_eq!(emission_from_rate(-1.0), None);
+        assert_eq!(emission_from_rate(f32::NAN), None);
     }
 
     // 0x11's config word is followPosition(0x1), followFacing(0x2), factor(>>2) - research/xim

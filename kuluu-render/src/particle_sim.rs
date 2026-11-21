@@ -477,6 +477,8 @@ struct GeneratorTracks {
     // The 0x64..0x66 time-of-day scale curves, resolved only for the axes section 3 arms.
     // Sampled at the Vana'diel day fraction like `tod_color`.
     tod_scale: [Option<KeyFrameTrack>; ffxi_dat::particle_gen::TOD_SCALE_AXES],
+    // The section-1 0x04 emission-rate curve, sampled at the generator's life progress.
+    emission_rate: Option<KeyFrameTrack>,
 }
 
 impl GeneratorTracks {
@@ -506,6 +508,7 @@ impl GeneratorTracks {
                     .then(|| resolve(def.tod_scale_tracks[axis]))
                     .flatten()
             }),
+            emission_rate: resolve(def.emission_rate_track),
         }
     }
 }
@@ -2660,6 +2663,51 @@ fn resolve_child_bindings(
     out
 }
 
+/// The section-2 0x18 draw: `rand() % bound` as a uniform integer in `0..bound`, from one
+/// `[0, 1)` unit draw. A zero bound draws 0.
+fn brightness_draw(bound: u8, unit: f32) -> u8 {
+    ((unit * f32::from(bound)) as u8).min(bound.saturating_sub(1))
+}
+
+/// Adds one brightness step to the red, green and blue colour bytes, each wrapping at 256 as
+/// the reference's byte adds do. The channels are bytes/255.
+fn brighten_wrapping(rgb: Vec3, step: u8) -> Vec3 {
+    let add = |c: f32| {
+        f32::from(((c * 255.0).round().clamp(0.0, 255.0) as u8).wrapping_add(step)) / 255.0
+    };
+    Vec3::new(add(rgb.x), add(rgb.y), add(rgb.z))
+}
+
+/// Section-1 0x04: each update re-derives the emission period and count from the rate curve at
+/// the generator's life progress (elapsed over the emit window; 0 without a window). A positive
+/// rate also pulls the pending wait down to the new period field (the period less one frame),
+/// and the clamp runs before the frame's wait is spent, so while the curve holds, emissions
+/// come every `field` frames. A rate of zero or less parks the wait at 32767 frames, so
+/// nothing emits until the curve rises again. Observed in FFXiMain.dll reference-november
+/// Setup handler 0x10049a10 and the generator update that follows it (0x1004a67c).
+fn apply_emission_rate(g: &mut LiveGenerator) {
+    const PARKED_WAIT_FRAMES: f32 = 32767.0;
+    let Some(track) = g.tracks.emission_rate.as_ref() else {
+        return;
+    };
+    let progress = if g.emit_window_frames > 0.0 {
+        (g.age_frames / g.emit_window_frames).min(1.0)
+    } else {
+        0.0
+    };
+    match ffxi_dat::particle_gen::emission_from_rate(track.sample(progress)) {
+        Some((frames_per_emission, particles_per_emission)) => {
+            g.def.frames_per_emission = frames_per_emission;
+            g.def.particles_per_emission = particles_per_emission;
+            // Kuluu counts the wait up to the period; a wait of at most the field is an
+            // accumulator of at least one frame.
+            let period_field = frames_per_emission - 1.0;
+            g.emit_accum = g.emit_accum.max(frames_per_emission - period_field);
+        }
+        None => g.emit_accum = g.def.frames_per_emission - PARKED_WAIT_FRAMES,
+    }
+}
+
 fn advance_generator(g: &mut LiveGenerator, frames: f32) {
     g.age_frames += frames;
 
@@ -2673,6 +2721,8 @@ fn advance_generator(g: &mut LiveGenerator, frames: f32) {
     // action-DAT read) would otherwise age a freshly emitted short-life particle past its life and
     // sweep it before it ever renders.
     let pre_emit_len = g.particles.len();
+
+    apply_emission_rate(g);
 
     // research/xim: a maxLifeSpan of 0 marks a singleton — emit one particle once.
     let singleton = g.def.is_singleton();
@@ -3113,6 +3163,9 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
             var[1] * next_unit(&mut g.emit_rng),
             var[2] * next_unit(&mut g.emit_rng),
         );
+    }
+    if let Some(bound) = g.def.brightness_variance {
+        rgb = brighten_wrapping(rgb, brightness_draw(bound, next_unit(&mut g.emit_rng)));
     }
     // sec2 0x19 ColorTransformSetup + 0x1A ColorTransformVariance: the per-element transform
     // — base plus one round(posRand(1) × variance) draw per channel (research/xim
@@ -4363,6 +4416,7 @@ mod tests {
             scale_variance: None,
             init_color: [0.2, 0.2, 0.6, 0.5],
             color_variance: None,
+            brightness_variance: None,
             color_transform: None,
             color_transform_variance: None,
             color_transform_applier: false,
@@ -4399,6 +4453,7 @@ mod tests {
             scale_accel: None,
             emit_cull: None,
             association: None,
+            emission_rate_track: None,
             foot_mark: false,
             oscillation: false,
             parent_position_copy: false,
@@ -7302,6 +7357,70 @@ mod tests {
         }
     }
 
+    // 0x18: one draw in 0..bound lifts red, green and blue by the same byte step.
+    #[test]
+    fn brightness_variance_lifts_rgb_by_one_shared_step() {
+        let mut d = def(10.0, 1.0, 1);
+        d.init_color = [
+            0x56 as f32 / 255.0,
+            0x53 as f32 / 255.0,
+            0x47 as f32 / 255.0,
+            0.0,
+        ];
+        d.brightness_variance = Some(0x14);
+        let mut g = live(d, 30.0);
+        advance(&mut g, 3.0);
+        assert!(!g.particles.is_empty());
+        for p in &g.particles {
+            let bytes = (p.rgb * 255.0).round();
+            let step = bytes.x - 0x56 as f32;
+            assert!((0.0..20.0).contains(&step), "step in 0..bound: {bytes:?}");
+            assert_eq!(bytes.y - 0x53 as f32, step, "green takes the same step");
+            assert_eq!(bytes.z - 0x47 as f32, step, "blue takes the same step");
+        }
+    }
+
+    #[test]
+    fn brightness_draw_and_wrap_follow_the_byte_arithmetic() {
+        assert_eq!(brightness_draw(0, 0.7), 0, "a zero bound draws nothing");
+        assert_eq!(brightness_draw(0x1e, 0.0), 0);
+        assert_eq!(brightness_draw(0x1e, 0.999_999), 0x1d);
+        let wrapped = brighten_wrapping(Vec3::new(250.0 / 255.0, 0.0, 1.0), 10);
+        assert_eq!((wrapped * 255.0).round(), Vec3::new(4.0, 10.0, 9.0));
+    }
+
+    // 0x04: the rate curve at life progress sets the period and count; a zero rate emits
+    // nothing. DAT 3431 smk0's s0gn starts at 0 then holds 20..56 per second.
+    #[test]
+    fn emission_rate_track_drives_period_and_count() {
+        let mut g = live(def(100.0, 2.0, 0), 120.0);
+        g.tracks.emission_rate = Some(KeyFrameTrack {
+            points: vec![(0.0, 0.0), (0.5, 0.0), (0.5001, 25.0), (1.0, 25.0)],
+        });
+        for _ in 0..60 {
+            advance(&mut g, 1.0);
+        }
+        assert!(g.particles.is_empty(), "a zero rate parks emission");
+        advance(&mut g, 1.0);
+        assert_eq!(g.def.frames_per_emission, 3.0, "25/s: trunc(60/25) + 1");
+        assert_eq!(g.def.particles_per_emission, 0);
+        let before = g.particles.len();
+        assert!(
+            before <= 1,
+            "at most one emission right after the rate rises"
+        );
+        for _ in 0..40 {
+            advance(&mut g, 1.0);
+        }
+        // The per-update clamp holds the wait at the period field (2), so one particle every
+        // 2 frames, not every 3.
+        assert!(
+            (19..=21).contains(&(g.particles.len() - before)),
+            "about twenty particles in 40 frames: {}",
+            g.particles.len() - before
+        );
+    }
+
     // With no spawn offset there is no direction, so 0x41 contributes nothing even with
     // 0x08 present (research/xim ParticleInitializers.kt RelativeVelocityVarianceSetup).
     #[test]
@@ -7653,7 +7772,10 @@ mod tests {
         let lo = positions.iter().copied().reduce(Vec3::min).unwrap();
         let hi = positions.iter().copied().reduce(Vec3::max).unwrap();
         let extent = hi - lo;
-        assert!(extent.z.abs() < 1e-4, "the quad lies in the view plane: {extent:?}");
+        assert!(
+            extent.z.abs() < 1e-4,
+            "the quad lies in the view plane: {extent:?}"
+        );
         assert!((extent.x - 8.0 * SCALE[2]).abs() < 1e-4, "{extent:?}");
         assert!((extent.y - 8.0 * SCALE[1]).abs() < 1e-4, "{extent:?}");
     }
@@ -8187,7 +8309,9 @@ mod tests {
             .get(handle)
             .and_then(|i| i.data.clone())
             .expect("the loaded texture carries its texels")
-            .as_chunks::<4>().0.iter()
+            .as_chunks::<4>()
+            .0
+            .iter()
             .map(|p| p[3])
             .collect()
     }
@@ -8221,7 +8345,9 @@ mod tests {
             .expect("f_ro ships the lunar halo sheet");
         assert!(
             tex.rgba
-                .as_chunks::<4>().0.iter()
+                .as_chunks::<4>()
+                .0
+                .iter()
                 .all(|p| p[3] == DITHER_LO || p[3] == DITHER_HI),
             "the shipped halo sheet is the nibble 7/8 dithered-opaque pair"
         );
