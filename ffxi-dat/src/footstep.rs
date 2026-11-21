@@ -1,4 +1,4 @@
-//! Zone-local footstep sound tables (`fses` walk, `fser` run).
+//! Zone-local footstep sound tables (`fses` dry, `fser` wet).
 //!
 //! A step's sound is chosen from the terrain under the foot plus two bytes off
 //! the actor's equipped-feet CIB, composed into a 4-char DatId that indexes a
@@ -21,11 +21,16 @@ use crate::chunk::ChunkNode;
 use crate::kind::ChunkKind;
 use crate::sep::Sep;
 
-/// Walk table directory name.
-pub const WALK_TABLE: [u8; 4] = *b"fses";
-/// Run table directory name. Same entry names as [`WALK_TABLE`], different
-/// sound ids — `0111` resolves to 100001 walking and 100011 running.
-pub const RUN_TABLE: [u8; 4] = *b"fser";
+/// Dry table directory name: the table every ordinary step reads. The pinned
+/// reference requested its ids while running on stone, grass and path
+/// (101005, 101006, 101001).
+pub const DRY_TABLE: [u8; 4] = *b"fses";
+/// Wet table directory name. Same entry names as [`DRY_TABLE`], different
+/// sound ids: `0111` resolves to 100001 dry and 100011 wet. The footstep routine
+/// of `FFXiMain.dll` (game 30261102_0, reference recomp `f_100d4bc0`) switches
+/// to it only while the zone weather is `rain`, `squl` or `bolt` and an actor
+/// flag (+0x17C, meaning unestablished) is clear. Not observed in a trial.
+pub const WET_TABLE: [u8; 4] = *b"fser";
 
 /// `footstep_material` / `footstep_size` sentinel for an item that carries no
 /// footstep data. 10,826 of 13,720 CIBs use it.
@@ -71,8 +76,8 @@ pub fn footstep_dat_id(terrain: u8, material: u8, size: u8) -> Option<[u8; 4]> {
 /// One zone's footstep sound pointers, keyed by the [`footstep_dat_id`] name.
 #[derive(Debug, Clone, Default)]
 pub struct FootstepTables {
-    pub walk: HashMap<[u8; 4], u32>,
-    pub run: HashMap<[u8; 4], u32>,
+    pub dry: HashMap<[u8; 4], u32>,
+    pub wet: HashMap<[u8; 4], u32>,
 }
 
 impl FootstepTables {
@@ -81,22 +86,22 @@ impl FootstepTables {
     /// rather than as an error.
     pub fn from_tree(root: &ChunkNode<'_>) -> Self {
         Self {
-            walk: collect_table(root, WALK_TABLE),
-            run: collect_table(root, RUN_TABLE),
+            dry: collect_table(root, DRY_TABLE),
+            wet: collect_table(root, WET_TABLE),
         }
     }
 
     pub fn is_empty(&self) -> bool {
-        self.walk.is_empty() && self.run.is_empty()
+        self.dry.is_empty() && self.wet.is_empty()
     }
 
-    /// Sound id for a step, falling back to the walk table when the run table
-    /// omits an entry the walk table has.
-    pub fn sound_id(&self, id: &[u8; 4], running: bool) -> Option<u32> {
-        if running {
-            self.run.get(id).or_else(|| self.walk.get(id)).copied()
+    /// Sound id for a step, falling back to the dry table when the wet table
+    /// omits an entry the dry table has.
+    pub fn sound_id(&self, id: &[u8; 4], wet: bool) -> Option<u32> {
+        if wet {
+            self.wet.get(id).or_else(|| self.dry.get(id)).copied()
         } else {
-            self.walk.get(id).copied()
+            self.dry.get(id).copied()
         }
     }
 }
@@ -177,11 +182,11 @@ mod tests {
                 continue;
             };
             let tables = FootstepTables::from_tree(&crate::chunk::walk_tree(&bytes));
-            if tables.walk.is_empty() {
+            if tables.dry.is_empty() {
                 continue;
             }
             zones += 1;
-            for name in tables.walk.keys() {
+            for name in tables.dry.keys() {
                 entries += 1;
                 assert!(
                     reachable.contains(name),
@@ -197,9 +202,9 @@ mod tests {
         );
     }
 
-    // The two tables are the walk/run split, not duplicates.
+    // The two tables are the dry/wet split, not duplicates.
     #[test]
-    fn real_dat_walk_and_run_differ() {
+    fn real_dat_dry_and_wet_differ() {
         let Some(root) = crate::archive::open_test_install() else {
             return;
         };
@@ -214,12 +219,39 @@ mod tests {
                     return false;
                 };
                 let t = FootstepTables::from_tree(&crate::chunk::walk_tree(&bytes));
-                !t.walk.is_empty()
-                    && !t.run.is_empty()
-                    && t.walk
+                !t.dry.is_empty()
+                    && !t.wet.is_empty()
+                    && t.dry
                         .iter()
-                        .any(|(k, v)| t.run.get(k).is_some_and(|r| r != v))
+                        .any(|(k, v)| t.wet.get(k).is_some_and(|r| r != v))
             });
         assert!(differs, "fser never differs from fses — check the harvest");
+    }
+
+    // Retail-byte guard (skips without an install). The pinned reference
+    // (game 30261102_0) requested these ids for a Hume whose feet Info reads
+    // material 1, size 1: stone in Southern San d'Oria, grass and dirt path in
+    // West Ronfaure. This install's zone tables must resolve the same entries.
+    #[test]
+    fn real_dat_resolves_the_observed_reference_steps() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        let tables = |zone: u16| {
+            let file_id = crate::zone_dat::zone_id_to_mzb_file_id(zone).unwrap();
+            let bytes = std::fs::read(root.resolve(file_id).unwrap().path_under(&root)).unwrap();
+            FootstepTables::from_tree(&crate::chunk::walk_tree(&bytes))
+        };
+        const STONE: u8 = 5;
+        const GRASS: u8 = 2;
+        const PATH: u8 = 1;
+        let step = |t: &FootstepTables, terrain| {
+            t.sound_id(&footstep_dat_id(terrain, 1, 1).unwrap(), false)
+        };
+        let san_doria_s = tables(230);
+        let west_ronfaure = tables(100);
+        assert_eq!(step(&san_doria_s, STONE), Some(101005));
+        assert_eq!(step(&west_ronfaure, GRASS), Some(101006));
+        assert_eq!(step(&west_ronfaure, PATH), Some(101001));
     }
 }

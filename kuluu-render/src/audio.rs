@@ -11,6 +11,8 @@ use ffxi_audio::{decode_file, find_audio, AudioKind, DecodedAudio};
 use kuluu_snapshot::ViewerEvent;
 use serde::{Deserialize, Serialize};
 
+pub mod footstep;
+
 #[derive(Asset, Debug, Clone, TypePath)]
 pub struct PcmAudio {
     pub samples: std::sync::Arc<[f32]>,
@@ -1375,6 +1377,7 @@ impl Plugin for AudioPlugin {
             .init_resource::<CombatSfxState>()
             .init_resource::<ZoneAmbientBed>()
             .add_message::<SfxEvent>()
+            .add_plugins(footstep::FootstepSoundPlugin)
             .add_systems(
                 Update,
                 (
