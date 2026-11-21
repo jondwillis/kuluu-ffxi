@@ -2226,6 +2226,26 @@ impl FfxiRenderActor {
     }
 
     pub fn begin_completion_motion(&mut self, clip_id: DatId, motion: CompletionMotion) {
+        self.start_completion_motion(clip_id, motion, MotionTiming::NaturalLength);
+    }
+
+    /// Starts an item routine's Motion stage on its authored clock.
+    ///
+    /// The rate is the primary clip's declared span times two over the stage duration.
+    /// Every layer plays one loop at that rate; the clip's natural length does not extend it.
+    /// The contract is the original wildcard Motion handler for item routines
+    /// (docs/item-use-blocking-observations.json `item_motion_contract`).
+    /// A non-positive duration or an unresolved clip keeps natural playback.
+    pub fn begin_item_motion(&mut self, clip_id: DatId, motion: CompletionMotion) {
+        self.start_completion_motion(clip_id, motion, MotionTiming::AuthoredDuration);
+    }
+
+    fn start_completion_motion(
+        &mut self,
+        clip_id: DatId,
+        motion: CompletionMotion,
+        timing: MotionTiming,
+    ) {
         // research/xim EffectRoutineInterpolatedEffects.kt SkeletonAnimationInstance animationDirs — a skill's body motion is
         // resolved against `listOf(localDir) + actor.getAllAnimationDirectories()`: the
         // skill DAT's own clips first, then the caster's. Stash the matching local clips so
@@ -2247,18 +2267,68 @@ impl FfxiRenderActor {
         // sequence ends - so the countdown must cover every loop or the cleared action leaves
         // the pinned end frame behind.
         let num_loops = (motion.max_loops != 0).then_some(motion.max_loops as u32);
-        let loop_total = len * num_loops.unwrap_or(1) as f32;
+        let loops = num_loops.unwrap_or(1) as f32;
+        // The stage duration is on the routine clock; the pose pass runs on the skeleton clock.
+        let authored_frames = motion.duration_frames * 0.5;
+        let authored_rate = match timing {
+            MotionTiming::AuthoredDuration if authored_frames > 0.0 => {
+                self.primary_motion_clip(clip_id).map(|primary| {
+                    let declared_span =
+                        primary.num_frames.max(1) as f32 / primary.key_frame_duration;
+                    declared_span / authored_frames
+                })
+            }
+            _ => None,
+        };
+        // Every layer plays one loop at the shared rate before the overlay releases. A layer
+        // longer than the primary clip therefore outlasts the authored duration. The contract
+        // leaves terminal sampling open; the recorded arm-return envelopes support this release.
+        let remaining = match authored_rate {
+            Some(rate) => (len / rate).max(authored_frames) * loops,
+            None => (len * loops).max(authored_frames),
+        };
         self.action = Some(ActionPlayback {
             clip_id,
             looping: num_loops.is_some(),
-            remaining: loop_total.max(motion.duration_frames * 0.5).max(1.0),
+            remaining: remaining.max(1.0),
             num_loops,
             transition_in: motion.transition_in.whole_frames(),
             transition_out: motion.transition_out.whole_frames(),
             cast_pose: false,
             settle: None,
+            authored_rate,
         });
     }
+
+    /// The clip whose declared span sets an item Motion stage's playback rate.
+    ///
+    /// The contract names one resolved animation per stage. Kuluu takes the lowest layer of
+    /// the first source holding the clip: the stage DAT's own clips, then the actor's pose
+    /// set, then its battle set. For Hume male `mi3?` that is `mi30`. The original selection
+    /// is unverified. With `mi31` as primary, the arm would return at the stage end, about
+    /// 0.2 s before the recorded Potion and Apple Pie envelopes; with `mi30` it falls inside.
+    fn primary_motion_clip(&self, clip_id: DatId) -> Option<&SkeletonAnimation> {
+        [
+            &self.action_clips[..],
+            &self.animations[..],
+            &self.battle_clips[..],
+        ]
+        .into_iter()
+        .find_map(|source| {
+            source
+                .iter()
+                .filter(|a| a.id.parameterized_match(&clip_id))
+                .min_by_key(|a| a.id.final_digit().unwrap_or(0))
+        })
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum MotionTiming {
+    /// One loop lasts the clip's natural length. The stage duration is only a floor.
+    NaturalLength,
+    /// The primary clip's declared span fits the stage duration, and other layers share its rate.
+    AuthoredDuration,
 }
 
 /// The draw and sheathe routines, `in n` and `out n`, where n is the main-hand weapon's Info byte 0x04
@@ -2622,6 +2692,10 @@ struct ActionPlayback {
     /// The stage this playback hands off to when `clip_id` runs out, held until the action
     /// resolves (see [`settle_motion_clip`]). `None` releases the overlay to idle instead.
     settle: Option<DatId>,
+
+    /// Clip frames per skeleton frame for an item Motion stage, shared by every layer.
+    /// `None` plays each clip at its natural rate.
+    authored_rate: Option<f32>,
 }
 
 impl ActionPlayback {
@@ -4443,6 +4517,7 @@ fn advance_actor_pose(
             // frame 0 on the closing step of the window (`| ina0:35.50 | -> | ina0:0.00 |`), so
             // the pull-out restarted itself under the crossfade into battle idle — and identically
             // at the sheathe edge, which is what reads as "it plays those frames again".
+            let authored_rate = action.and_then(|a| a.authored_rate);
             let loop_params = LoopParams {
                 loop_duration: None,
                 num_loops: action.and_then(|a| a.num_loops).or((one_shot_fishing
@@ -4461,6 +4536,10 @@ fn advance_actor_pose(
                 if slot_keeps_clip(coordinator, registered_slots, slot, (clip.id, from_battle)) {
                     continue;
                 }
+                let loop_params = LoopParams {
+                    loop_duration: authored_rate.map(|rate| clip.length_in_frames() / rate),
+                    ..loop_params
+                };
                 coordinator
                     .register_animation(clip.clone(), loop_params, Some(tp.clone()), |_| true);
                 registered_slots[slot] = Some((clip.id, from_battle));
@@ -7493,6 +7572,7 @@ pub fn dispatch_action_overlay(
                     transition_out: LOCOMOTION_XFADE_OUT,
                     cast_pose: action_kind == MAGIC_START_CATEGORY,
                     settle,
+                    authored_rate: None,
                 });
             }
         }
@@ -13008,6 +13088,7 @@ mod pose_resolution_tests {
             transition_out: LOCOMOTION_XFADE_OUT,
             cast_pose: false,
             settle: Some(settled),
+            authored_rate: None,
         });
 
         advance_actor_pose_standalone(&mut actor, 1.0, None);
@@ -14887,6 +14968,89 @@ mod pose_resolution_tests {
                 "released cast still owns the rendered skeleton"
             );
         }
+    }
+
+    /// An item Motion stage plays its layers at one authored rate and releases after the longest.
+    /// The ssit `mi3?` stage lasts 80 routine units, 40 skeleton frames, with a 20 half-frame
+    /// transition out (docs/item-use-blocking-observations.json `item_motion_contract`).
+    /// Hume male `mi30` declares 16 keys at 0.3, a 53.3-frame span fitted to 40 frames.
+    /// `mi31` declares 16 keys at 0.25 and so ends at frame 45 at that shared rate.
+    /// A generic completion motion of the same stage still runs to its natural clip length.
+    #[test]
+    fn item_motion_fits_its_authored_duration_and_generic_motion_keeps_natural_length() {
+        let Some(loaded) = load_hume_m() else { return };
+        let clip_id = DatId::from_str("mi3?");
+        let stage = || CompletionMotion {
+            local_clips: &[],
+            duration_frames: 80.0,
+            max_loops: 1,
+            transition_in: HalfFrames::ZERO,
+            transition_out: HalfFrames::from_dat(20),
+        };
+        let mut item = make_render_actor(&loaded, 0, Vec::new(), 1, 0.0, 1.0);
+        let natural = rest_clip_len_frames(&item.animations, clip_id)
+            .max(rest_clip_len_frames(&item.battle_clips, clip_id));
+        assert!(natural > 46.0, "HumeM mi3? outlasts its stage ({natural})");
+
+        item.begin_item_motion(clip_id, stage());
+        let mut released_after = None;
+        let mut layer_done = HashMap::new();
+        for frame in 1..=120 {
+            advance_actor_pose_standalone(&mut item, 1.0, None);
+            for slot in item.coordinator.animations.iter().flatten() {
+                if let Some(c) = slot.current_animation.as_ref() {
+                    if c.animation.id.parameterized_match(&clip_id) && c.is_done_looping() {
+                        layer_done.entry(c.animation.id.as_str()).or_insert(frame);
+                    }
+                }
+            }
+            if !item.has_action() && released_after.is_none() {
+                released_after = Some(frame);
+            }
+        }
+        assert_eq!(
+            layer_done.get("mi30"),
+            Some(&38),
+            "the primary layer ends inside the stage"
+        );
+        assert!(
+            released_after.is_some_and(|f| (45..=46).contains(&f)),
+            "release follows the longest layer ({released_after:?})"
+        );
+
+        let mut generic = make_render_actor(&loaded, 0, Vec::new(), 1, 0.0, 1.0);
+        generic.begin_completion_motion(clip_id, stage());
+        let mut generic_released = None;
+        for frame in 1..=200 {
+            advance_actor_pose_standalone(&mut generic, 1.0, None);
+            if !generic.has_action() && generic_released.is_none() {
+                generic_released = Some(frame);
+            }
+        }
+        assert_eq!(
+            generic_released,
+            Some(natural.ceil() as u32),
+            "generic motion keeps its natural length"
+        );
+    }
+
+    /// An item Motion stage with no authored duration keeps natural playback.
+    #[test]
+    fn item_motion_without_a_duration_keeps_natural_length() {
+        let Some(loaded) = load_hume_m() else { return };
+        let clip_id = DatId::from_str("mi3?");
+        let mut actor = make_render_actor(&loaded, 0, Vec::new(), 1, 0.0, 1.0);
+        actor.begin_item_motion(
+            clip_id,
+            CompletionMotion {
+                local_clips: &[],
+                duration_frames: 0.0,
+                max_loops: 1,
+                transition_in: HalfFrames::ZERO,
+                transition_out: HalfFrames::ZERO,
+            },
+        );
+        assert!(actor.action.is_some_and(|a| a.authored_rate.is_none()));
     }
 
     #[test]

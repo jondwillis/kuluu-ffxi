@@ -512,6 +512,14 @@ impl ActiveSchedulers {
         self.routines.push(active);
     }
 
+    /// Whether the routine instance `instance` runs as an item task graph.
+    /// Its Motion stages play on their authored clock, not at natural clip length.
+    pub fn runs_item_tasks(&self, instance: u64) -> bool {
+        self.routines
+            .iter()
+            .any(|r| r.instance == instance && r.tasks.is_some())
+    }
+
     /// True while any entry's AnimationLock interval covers its own current frame - the refcount>0
     /// test itself (ActionTimer1 reached 2 and 3 when a hit reaction overlapped a swing).
     pub fn is_locked_now(&self) -> bool {
@@ -2485,6 +2493,7 @@ pub fn dispatch_motion_stages(
     mut events: MessageReader<SchedulerStageEvent>,
     q_children: Query<&Children>,
     q_assets: Query<&ActionAssets>,
+    q_scheds: Query<&ActiveSchedulers>,
     global: Option<Res<GlobalEffectDir>>,
     mut q_actors: Query<&mut crate::ffxi_actor_render::FfxiRenderActor>,
 ) {
@@ -2492,6 +2501,11 @@ pub fn dispatch_motion_stages(
         if ev.stage.stage.kind != StageKind::Motion {
             continue;
         }
+        // Only item task graphs have a recorded authored-duration contract
+        // (docs/item-use-blocking-observations.json `item_motion_contract`).
+        let item_motion = q_scheds
+            .get(ev.actor)
+            .is_ok_and(|s| s.runs_item_tasks(ev.identity.routine_instance));
         // research/xim EffectRoutineInterpolatedEffects.kt SkeletonAnimationInstance animationDirs — a skill's body motion is
         // resolved against the skill DAT's own clips first, then the caster's animation
         // directories. ActionAssets lives on the tracked entity the scheduler runs on; the
@@ -2515,20 +2529,22 @@ pub fn dispatch_motion_stages(
         };
         for &child in children {
             if let Ok(mut actor) = q_actors.get_mut(child) {
-                actor.begin_completion_motion(
-                    clip,
-                    crate::ffxi_actor_render::CompletionMotion {
-                        local_clips,
-                        duration_frames: stage.duration_frames as f32,
-                        max_loops: stage.max_loops,
-                        transition_in: crate::ffxi_actor_render::HalfFrames::from_dat(
-                            stage.transition_in,
-                        ),
-                        transition_out: crate::ffxi_actor_render::HalfFrames::from_dat(
-                            stage.transition_out,
-                        ),
-                    },
-                );
+                let motion = crate::ffxi_actor_render::CompletionMotion {
+                    local_clips,
+                    duration_frames: stage.duration_frames as f32,
+                    max_loops: stage.max_loops,
+                    transition_in: crate::ffxi_actor_render::HalfFrames::from_dat(
+                        stage.transition_in,
+                    ),
+                    transition_out: crate::ffxi_actor_render::HalfFrames::from_dat(
+                        stage.transition_out,
+                    ),
+                };
+                if item_motion {
+                    actor.begin_item_motion(clip, motion);
+                } else {
+                    actor.begin_completion_motion(clip, motion);
+                }
             }
         }
     }
@@ -6463,6 +6479,27 @@ mod tests {
         assert!(!scheds.routines[0].finished());
         scheds.stop_all();
         assert!(scheds.is_empty());
+    }
+
+    /// Only an item task-graph instance selects authored-duration Motion playback.
+    #[test]
+    fn only_item_task_instances_select_authored_motion_timing() {
+        let schedulers = vec![make_scheduler(
+            *b"main",
+            vec![stage(0, StageKind::Motion, 0x01, *b"mi3?")],
+        )];
+        let item =
+            ActiveScheduler::item_completion(&RoutineLookup::new().with_dat(&schedulers)).unwrap();
+        let mut scheds = ActiveSchedulers::one(item);
+        scheds.push(ActiveScheduler::from_scheduler(&make_scheduler(
+            *b"cast",
+            vec![stage(0, StageKind::Motion, 0x01, *b"mw2?")],
+        )));
+        let item_instance = scheds.routines[0].instance;
+        let generic_instance = scheds.routines[1].instance;
+        assert!(scheds.runs_item_tasks(item_instance));
+        assert!(!scheds.runs_item_tasks(generic_instance));
+        assert!(!scheds.runs_item_tasks(u64::MAX));
     }
 
     #[derive(Resource, Default)]
