@@ -3142,6 +3142,7 @@ const EQUIP_SLOT_WORDS: &[(&str, u8)] = &[
 
 /// Entries of the install's notice and error tables that `/equip` prints.
 const NOTICE_EQUIPMENT_CHANGED: u16 = 67;
+const NOTICE_EQUIPMENT_REMOVED: u16 = 68;
 const ERROR_EQUIPMENT_UNCHANGED: u16 = 142;
 
 /// `/equip <slot> "<item>"`, as the reference answered it
@@ -3150,10 +3151,16 @@ const ERROR_EQUIPMENT_UNCHANGED: u16 = 142;
 /// held, that is in the slot already, or that belongs to another slot prints
 /// nothing. An item that no slot takes, or that the job cannot wear, prints
 /// the refusal. Nothing but an accepted change sends a packet.
+///
+/// A slot word alone removes what is worn there and prints "Equipment
+/// removed." (survey g2, artifacts/parity-survey-61fc). A slot that holds
+/// nothing was not observed; Kuluu prints nothing and sends nothing.
 fn parse_equip(ctx: &SlashCtx) -> SlashOutcome {
     let parts = split_command_args(ctx.rest);
-    let [slot_word, name] = parts.as_slice() else {
-        return equip_command_error(ctx);
+    let (slot_word, name) = match parts.as_slice() {
+        [slot_word] => (slot_word, None),
+        [slot_word, name] => (slot_word, Some(name)),
+        _ => return equip_command_error(ctx),
     };
     let Some(&(_, equip_slot)) = EQUIP_SLOT_WORDS
         .iter()
@@ -3163,6 +3170,29 @@ fn parse_equip(ctx: &SlashCtx) -> SlashOutcome {
     };
     let Some(gear) = ctx.facts.gear else {
         return SILENT;
+    };
+    let Some(name) = name else {
+        let worn = gear
+            .equipped
+            .get(usize::from(equip_slot))
+            .copied()
+            .flatten();
+        if worn.is_none() {
+            return SILENT;
+        }
+        // The server reads container index 0 as "take off", as the
+        // Equipment menu sends it.
+        return SlashOutcome::CommandWithFeedback {
+            command: AgentCommand::Equip {
+                container: 0,
+                container_index: 0,
+                equip_slot,
+            },
+            feedback: CommandFeedback::game_message(
+                MessageResource::Notices,
+                NOTICE_EQUIPMENT_REMOVED,
+            ),
+        };
     };
     let Some(item) = gear.inventory.iter().find(|item| {
         item.item_no != 0
@@ -4913,6 +4943,29 @@ mod tests {
                 other => panic!("{line}: {other:?}"),
             }
         }
+    }
+
+    #[test]
+    fn equip_with_a_slot_word_alone_takes_the_worn_item_off() {
+        match parse_equipping("/equip hands") {
+            SlashOutcome::CommandWithFeedback {
+                command:
+                    AgentCommand::Equip {
+                        container: 0,
+                        container_index: 0,
+                        equip_slot: 6,
+                    },
+                feedback:
+                    CommandFeedback::GameMessage {
+                        resource: MessageResource::Notices,
+                        index: 68,
+                        ..
+                    },
+            } => {}
+            other => panic!("{other:?}"),
+        }
+        let empty = parse_equipping("/equip head");
+        assert!(is_silent(&empty), "{empty:?}");
     }
 
     #[test]
