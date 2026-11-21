@@ -1,0 +1,264 @@
+{
+  "bead": "kuluu-next-rvly.4",
+  "date_utc": "2026-11-21",
+  "reason_class": "needs-fix",
+  "game": {
+    "version": "30261102_0",
+    "FFXiMain.dll": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "zone": "West Ronfaure (100)",
+    "server": "xi-trial"
+  },
+  "reference": {
+    "commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "working_tree": "clean",
+    "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "profile": "baseline",
+    "manifest": "build/reference-november/build/milestone-evidence/launches/baseline-ktl0msc5/runtime/reference-profile.json",
+    "live_fx": "settings.json",
+    "live_fx_matches": 36,
+    "textures_and_fonts": "Original game data, empty override directory, bundled packs disabled by launcher.",
+    "addons": "Control adapter enabled. No user addon auto-loading.",
+    "window_pixels": [
+      1280,
+      720
+    ],
+    "character": "Surveyfour",
+    "job": "DNC99/BLM49"
+  },
+  "kuluu": {
+    "executable": "target/idx-survey-e366u/debug/kuluu",
+    "executable_sha256": "dc37993b080d3921340915da397ce2d9ef5bbc97ad957dd31cd4906b207b0677",
+    "commit": "10e781030872ae0cd7026a99a9fe6aa5d8a975b0",
+    "settings": "artifacts/verification-runtime/native-ui-q0l_xqot/verification-profile.json",
+    "menu_profile": "baseline",
+    "graphics": "Minimum, 30 FPS cap, UI scale 1, no DAT overlays, muted",
+    "window_logical": [
+      1280,
+      720
+    ],
+    "capture_pixels": [
+      2560,
+      1440
+    ],
+    "capture": "Built-in offscreen screenshot request in parked window.",
+    "character": "Surveyfivn",
+    "job": "SCH99/WHM49",
+    "source_receipt": {
+      "path": "artifacts/parity-survey-e366/g22/n1/identity.json",
+      "sha256": "0f62d3307fda032d5e336d6f3e5cd1fcba99acc07f6b79544082387ac712155c"
+    }
+  },
+  "capture_root": "artifacts/survey-f643-btl/tracking",
+  "fixture": "Both characters started at (-432, 368) facing east. They selected the first Forest Hare, actor 17186876, local index 60. The hare remained alive.",
+  "route": "Both walked east with Numpad 8. Terrain separated their routes. Surveyfour used /follow Surveyfivn to rejoin the Kuluu character on foot. Both returned west. No zoning, warping or new Track occurred between selection and return.",
+  "measurements": "Horizontal client coordinates are x and y. Read-only server queries gave the matching world axes x and z and current HP. HUD captures and server reads were taken while the characters stood still.",
+  "paired_positions": [
+    {
+      "frames": "return-one",
+      "server_readback": "return-one",
+      "hare_xy": [
+        -438.982,
+        344.91
+      ],
+      "hare_hp": 62,
+      "reference_xy": [
+        -267.804,
+        364.76
+      ],
+      "kuluu_xy": [
+        -315.994384765625,
+        368.6748962402344
+      ],
+      "reference_distance": 172.33,
+      "kuluu_distance": 125.26
+    },
+    {
+      "frames": "far-together",
+      "server_readback": "return-two",
+      "hare_xy": [
+        -430.147,
+        344.104
+      ],
+      "hare_hp": 62,
+      "reference_xy": [
+        -280.827,
+        369.369
+      ],
+      "kuluu_xy": [
+        -280.5661926269531,
+        369.36981201171875
+      ],
+      "reference_distance": 151.44,
+      "kuluu_distance": 151.7
+    },
+    {
+      "frames": "after-return",
+      "server_readback": "near-return",
+      "hare_xy": [
+        -424.467,
+        335.244
+      ],
+      "hare_hp": 62,
+      "reference_xy": [
+        -428.473,
+        365.727
+      ],
+      "kuluu_xy": [
+        -428.71624755859375,
+        365.7381591796875
+      ],
+      "reference_distance": 30.74,
+      "kuluu_distance": 30.79
+    }
+  ],
+  "event_evidence": {
+    "file": "events.jsonl",
+    "entity_removed_line": 1450,
+    "same_hare_first_reinserted_line": 7526,
+    "reference_probe_limit": "The reference entities getter retained stale coordinates and a 51.1914 distance reading while far away. Server readback and player positions supply the distant measurements."
+  },
+  "observations": [
+    {
+      "action": "Select Track",
+      "frames": [
+        "first-hare",
+        "track-action",
+        "track-accepted",
+        "exit-map"
+      ],
+      "reference": "Track closed the map. The rim showed a cyan arrow. Forest Hare followed the clock coordinates.",
+      "kuluu": "Track returned to the scan list. Two Escape presses reached the world. A magenta dot appeared outside the compass, without a name."
+    },
+    {
+      "action": "Walk beyond 87 yalms and return",
+      "frames": [
+        "walk-one",
+        "walk-two",
+        "walk-three",
+        "return-one",
+        "return-two",
+        "after-return"
+      ],
+      "reference": "The name remained visible at the recorded distances. The cyan arrow changed bearing. Both were present on return.",
+      "kuluu": "The nameless magenta dot persisted while the local entity was removed and after it returned. No further Track selection occurred."
+    },
+    {
+      "action": "Reopen the map and choose Wide Scan",
+      "frames": [
+        "reopen-map",
+        "rescan",
+        "rescan-declined",
+        "rescan-again",
+        "rescan-yes",
+        "rescan-accepted",
+        "rescan-world"
+      ],
+      "reference": "Wide Scan retained focus. The prompt asked whether to stop tracking and start the scan. No had initial focus. No returned to the map. Yes opened the creature list. After exiting, the clock name and cyan arrow were absent.",
+      "kuluu": "The map initially focused Markers. Choosing Wide Scan opened the list immediately. After backing out, the magenta marker was absent."
+    }
+  ],
+  "prior_comparisons": [
+    {
+      "kind": "Nearby actual despawn",
+      "reference": "artifacts/parity-survey-e366m/b15/r3/d0c.png and d1c.png",
+      "kuluu": "artifacts/parity-survey-e366m/b15/n3/k8c.png and l2c.png",
+      "observation": "Reference removed the tracked name and arrow within three seconds without a loss message. Kuluu retained the magenta marker after the tracked creature disappeared."
+    },
+    {
+      "kind": "Same-zone reload",
+      "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e12",
+      "observation": "Both cleared tracking on a same-zone reload."
+    }
+  ],
+  "limits": "Distances bound this observation. The true-despawn trial was a separate run. Timer thresholds, farther distances and automatic re-tracking after a true respawn were not measured.",
+  "cleanup": "The original zone, position and facing were restored. Both launchers exited normally. The server confirmed both accounts offline. The hare was read without mutation.",
+  "capture_sha256": {
+    "ref-initial.png": "bf66736f1c6b64c7c56c98af33bbb6ebb6bef546977beef96d48fb9822144c9a",
+    "ref-initial.json": "5ddd8b2ab51721cadb03132cb538322f8c3dbcfe745fd9f61c59e6c406d7e96c",
+    "nat-initial.png": "93e405cd05f90810f588e3c98dc1faaee498b022814ec63e5e6aaf9a9a186a1d",
+    "nat-initial.json": "ab2642d4b737a92e8c6388bb65fb215e3bfb58ce131aca9f900ebd0b9c1ec787",
+    "ref-first-hare.png": "de1062e6ae8feb73ef05f22e3338b53b5a8fdd4b38e206c1551c41db7a766dcf",
+    "ref-first-hare.json": "ffaf35e436e7b03efaa90eca3c7981218f190d2ac286563a33b80d93c9065557",
+    "nat-first-hare.png": "3dbc35a03494f6b601447d181338e3ce1f591ba292f5d1c8ac628263a747ddaf",
+    "nat-first-hare.json": "9ca90bcfc33a79235f62bceadd662d615e10d748b3ec885f2cc3b515e2ac521a",
+    "ref-track-action.png": "f7ab8281d43d2a0d8adddb2f2f78a1bcb69a7fda7e31274508c89ddbdb7dad3f",
+    "ref-track-action.json": "e0164caaac316cea6b3af7772f42347c058084ce508465cc00f9ba4e80c14e81",
+    "nat-track-action.png": "479232b6865202fde95047d7801f5506543ca86233fd347a40524a118228a4a7",
+    "nat-track-action.json": "9ca90bcfc33a79235f62bceadd662d615e10d748b3ec885f2cc3b515e2ac521a",
+    "ref-track-accepted.png": "3ffa64e29f5317e19a64809a091ddd3c76e6718af1f5f411e3f1bb2205eb2f82",
+    "ref-track-accepted.json": "19ab262b6afd111ad4ff4b5874a7c15addb1200167accdce60e8514052094f48",
+    "nat-track-accepted.png": "244d07245e9d43bdda06a449c63146e94715c635f88c4c5ee8f677a73ec5d911",
+    "nat-track-accepted.json": "9ca90bcfc33a79235f62bceadd662d615e10d748b3ec885f2cc3b515e2ac521a",
+    "ref-exit-map.png": "ffe159721a42f3a258060f0947ffcd6a1f4516c1d219463ebf24b7b181bb22c9",
+    "ref-exit-map.json": "19ab262b6afd111ad4ff4b5874a7c15addb1200167accdce60e8514052094f48",
+    "nat-exit-map.png": "26efb4e132dcdc5a5497e8a69188a6037b9f39a321619fa1c073a83f916d4aba",
+    "nat-exit-map.json": "953e1b9add78db5d771c74105925d572774957f2d9702d64e193bc5d49846e82",
+    "ref-walk-one.png": "fae9c62d9f1ed68c43efdb09c5b8f9b68aa94b74424f749f59e4a256265bc33a",
+    "ref-walk-one.json": "19bf9d421a3f06e509507252742e8b941cd6da29b6ae120318935c8ae0a1dad1",
+    "nat-walk-one.png": "e0fa8dae23c0d681e64eebd6f392ca6c95e19c7e0bfb1e9f0daa4e4a9926ebf0",
+    "nat-walk-one.json": "ddb3785d2d50ac52ec802780daa3a3a23588492160d99b7fb2f08cd48f298ef0",
+    "ref-walk-two.png": "a533ed63f26c465b2732d379507113e5cae249fd3bd61b8002660da54ca90cea",
+    "ref-walk-two.json": "31b3871679ab8dc66eba6989ab06b5a971a3066b5b71ddaa18fcaf35531f399b",
+    "nat-walk-two.png": "0851d9653b66a384b989efe79db8ec3ba6ba8f4adf47b0ff4e89f184360d2dda",
+    "nat-walk-two.json": "7ca6037fc1b9497a1e45298e8ba05468aa171d34229a06feb86b821c0804c91f",
+    "ref-walk-three.png": "417bef05dfdfb447b39745d1c7025b6e435dde506edb9cb1be7f35037a606570",
+    "ref-walk-three.json": "1d7462274cbca4af9fe15ff27679fa32aa8169e77a4b63786e3f57be2f254b6b",
+    "nat-walk-three.png": "0b2060625b8b81a69c25abd518e18b5753867d6963886217d68902e6d9246d72",
+    "nat-walk-three.json": "69c2bb77b28e97a9782488d0bbe7b36dc3f1cc00cb970583dd4f97fbb2d8b3dc",
+    "ref-return-one.png": "a9bb258544e5a19ac11d28a4eb6562f4e1586983f8a2f1a4bd598da06c8f0add",
+    "ref-return-one.json": "e706db1f73edf38b0aea6a57cc18f15eede148c75f3e229461323e8f0a09cb4b",
+    "nat-return-one.png": "b72ee5093181d5128630e627d6fd94f536b626016dc97cbfb99220fda504504f",
+    "nat-return-one.json": "efb6df194a7f723406d2c311b092e7349674e75e9d072c88e655a0d6efe4bdec",
+    "ref-return-two.png": "dd624bfbb9eb90c9a9ded8c5575cd09436676f8122e8b1c3d697197fd9d9296d",
+    "ref-return-two.json": "edc1b73908f870179cefc50c933ea854507ff4d7d375ebd3cbc41c8433709397",
+    "nat-return-two.png": "e73a9f474a5da3d33ab7ad9ca2669357909b6a419e8d4d81346166c20010a0c9",
+    "nat-return-two.json": "c5128a1525351f49855c801fd6c508872e42e0a930f2d22200920f91bec2daa9",
+    "ref-far-together.png": "a9da29eba5e6fa6d5840a6dd15c0cd21367e7819e658b7d6b48f5527a88cb452",
+    "ref-far-together.json": "edc1b73908f870179cefc50c933ea854507ff4d7d375ebd3cbc41c8433709397",
+    "nat-far-together.png": "08b4e600066019b2fce50bfc53a69f9f0eb1446044c780d677fcde63a1605c3f",
+    "nat-far-together.json": "c5128a1525351f49855c801fd6c508872e42e0a930f2d22200920f91bec2daa9",
+    "ref-after-return.png": "33ffcf9d5feb5d0dcd865eb5f390ecc907b9eda9d940f2262aebaaed34fb245f",
+    "ref-after-return.json": "90f6c161f44b1d979d585af2421fd9abb728c5a9d7258aedd77d1df90a529567",
+    "nat-after-return.png": "57d091a87f0a1db5bb26293adda576edfc26f1c37ed00539e3d486fec7f93fda",
+    "nat-after-return.json": "6eac5dfed82ad456a82b0618752ccee48c81b5b3a75d5f6db3e2b83724dbd1c8",
+    "ref-reopen-map.png": "d564e5ccb3048713e6044e70d72ac960d736673034e54825daf5d5ea487705e7",
+    "ref-reopen-map.json": "d4a890554173d942e336561a65ab546579e17b83052028176d90d577e12d1214",
+    "nat-reopen-map.png": "bf917c4fab85654cac1bd134fbe68072dfd86bd270e8b6855bc62aef559f6622",
+    "nat-reopen-map.json": "ec0c91b73deee3430eb560800c7e503d8a6210eb8a2d96123c1e76ffb218dc64",
+    "ref-rescan.png": "8266fa493d97db27da50f2c50868dfee4316600a7f91cd27231aa993cc9a0335",
+    "ref-rescan.json": "3a5eadacd816a2243e96fa5eef06865bbd9d8b0dc6dc411b50b58706f31a3f20",
+    "nat-rescan.png": "fb753ddaae9df646c6c6ac66dfecab4e918e754ccc78bb8d85502c7104eabd0d",
+    "nat-rescan.json": "ec0c91b73deee3430eb560800c7e503d8a6210eb8a2d96123c1e76ffb218dc64",
+    "ref-rescan-declined.png": "f5c49fe959bab9f7b07dce21c4d8fd262055f2871f139fc26b7332521da74bef",
+    "ref-rescan-declined.json": "d4a890554173d942e336561a65ab546579e17b83052028176d90d577e12d1214",
+    "nat-rescan-declined.png": "d358e75b7d34f3a6ad614b718283819ca38e6b6982ad2ca7a1d519653eb6ebfe",
+    "nat-rescan-declined.json": "ec0c91b73deee3430eb560800c7e503d8a6210eb8a2d96123c1e76ffb218dc64",
+    "ref-rescan-again.png": "e021686eefdf420f2554b10aa9c22822cb9f9c56d85c5efba2e8c7085c7dc31e",
+    "ref-rescan-again.json": "3a5eadacd816a2243e96fa5eef06865bbd9d8b0dc6dc411b50b58706f31a3f20",
+    "nat-rescan-again.png": "1153d7ba7032e25770e344deae7d3d5929f78469f2290a31178359788909bdeb",
+    "nat-rescan-again.json": "ec0c91b73deee3430eb560800c7e503d8a6210eb8a2d96123c1e76ffb218dc64",
+    "ref-rescan-yes.png": "282571e3c4ef6834905f238f6c852b67bd0ae604bd978accd473c41a149dd4b1",
+    "ref-rescan-yes.json": "3a5eadacd816a2243e96fa5eef06865bbd9d8b0dc6dc411b50b58706f31a3f20",
+    "nat-rescan-yes.png": "31bf1f10bc1b6f8acde53cd39922d57fdd0d39527044d283b4369043871f7a70",
+    "nat-rescan-yes.json": "ec0c91b73deee3430eb560800c7e503d8a6210eb8a2d96123c1e76ffb218dc64",
+    "ref-rescan-accepted.png": "beabbaf719dde57ac87110cb9bb7518955787d5839a40860b662c69870da1229",
+    "ref-rescan-accepted.json": "d208660afc73cc622cdd82935797971191f9ce0a7fd2498ebdc3679bef84afb7",
+    "nat-rescan-accepted.png": "ada4f5a6347fdae34f839e9a244dd927c543206477fb5c5b2d5d1e9622fa5ff0",
+    "nat-rescan-accepted.json": "ec0c91b73deee3430eb560800c7e503d8a6210eb8a2d96123c1e76ffb218dc64",
+    "ref-rescan-world.png": "753d140bd1f32690ff51507bf2414b6b8f34e6c5f8d21466e792cfdd012347db",
+    "ref-rescan-world.json": "43cbd01cf77635c583f38d1188f57511a3ab4fc37772c9409ecdf6bc7316e3be",
+    "nat-rescan-world.png": "2332d6f0d714d0ca2243179e64db94a299eca4d39ff8914475808dc7d863414e",
+    "nat-rescan-world.json": "6eac5dfed82ad456a82b0618752ccee48c81b5b3a75d5f6db3e2b83724dbd1c8",
+    "ref-restored.png": "82dbc05be0b0a8a7a6ecf49eff49378d1a1480a67ba8858c6c76e6ccdcb8b290",
+    "ref-restored.json": "35880a23a9f6831ef229f5560e206b5c8b56e7e7c5c248f65dcff69129958891",
+    "nat-restored.png": "f69c35ff0f8943d16b2999900909f7d63c64f5b598d2c46aa0a4243935360ebe",
+    "nat-restored.json": "9edd6f12f558a16e9215340959939ed98e66e6924aa6b549dce2353e6ab90d82",
+    "settings.json": "eb60ab501af03d5a5e54cebf8a9fe3f48f843d4cbaa3006b3869725aede75bcf",
+    "ref-mob-server-return-one.json": "0006a26ee712e6f4b62fb3b2bc03651bd15add1dad060d038e24b13981e9d822",
+    "ref-mob-server-return-two.json": "6d132c9da91b31d0881c08365c23349c711a8ff358f6710f08b085269bf51e9b",
+    "ref-mob-server-near-return.json": "7898064e6adf406cc611b99c3abde7ca355616198f284ed0e40a4ddd1101e7f1",
+    "ref-actor-near-return.json": "792bbc9779cc2f3567ba4e6aee14212349d7306dea53eb2f443510ac6ee5c4a0",
+    "events.jsonl": "add87506af103ed0b088a09359d4ffee76a8dc099b09d988a75b5c9bf7d8c4cb",
+    "offline.json": "a2f901066f62f95b34c4c14aa66b499af1483412053f01467f3d8d81f0310729"
+  }
+}
