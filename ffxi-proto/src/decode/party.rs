@@ -160,7 +160,12 @@ impl PartyAttrs {
     const LIST_SJOB_LV_OFFSET: usize = 33;
     const LIST_NAME_OFFSET: usize = 36;
     const LIST_NAME_LEN: usize = 16;
-    const GROUP_LIST_SIZE: usize = 52;
+    /// The server trims the name field to the name rounded up to four bytes,
+    /// plus four bytes of padding, so a short name sends a short packet; an
+    /// empty name still carries the padding.
+    const GROUP_LIST_MIN_SIZE: usize = Self::LIST_NAME_OFFSET + 4;
+    /// The full struct, sent for a 13- to 16-byte name.
+    const GROUP_LIST_MAX_SIZE: usize = 52;
 
     pub fn decode_group_attr(body: &[u8]) -> Result<Self, DecodeError> {
         const NEEDED: usize = 32;
@@ -186,8 +191,11 @@ impl PartyAttrs {
     }
 
     pub fn decode_group_list(body: &[u8]) -> Result<(Self, PartyListExtra), DecodeError> {
-        if body.len() < Self::GROUP_LIST_SIZE {
-            return Err(DecodeError::Truncated(Self::GROUP_LIST_SIZE, body.len()));
+        if body.len() < Self::GROUP_LIST_MIN_SIZE {
+            return Err(DecodeError::Truncated(
+                Self::GROUP_LIST_MIN_SIZE,
+                body.len(),
+            ));
         }
         let rd32 = |o: usize| u32::from_le_bytes(body[o..o + 4].try_into().unwrap());
         let rd16 = |o: usize| u16::from_le_bytes(body[o..o + 2].try_into().unwrap());
@@ -215,8 +223,8 @@ impl PartyAttrs {
         let is_alliance_leader = (gattr >> lsb::G_ATTR_ALLIANCE_LEADER_FLG_SHIFT)
             & lsb::G_ATTR_ALLIANCE_LEADER_FLG_MASK
             == 1;
-        let name_bytes =
-            &body[Self::LIST_NAME_OFFSET..Self::LIST_NAME_OFFSET + Self::LIST_NAME_LEN];
+        let name_end = body.len().min(Self::LIST_NAME_OFFSET + Self::LIST_NAME_LEN);
+        let name_bytes = &body[Self::LIST_NAME_OFFSET..name_end];
         let n = name_bytes
             .iter()
             .position(|&b| b == 0)
@@ -328,7 +336,7 @@ pin_s2c_offset!(
     "GP_SERV_COMMAND_GROUP_LIST.Name length"
 );
 pin_s2c_offset!(
-    PartyAttrs::GROUP_LIST_SIZE,
+    PartyAttrs::GROUP_LIST_MAX_SIZE,
     lsb::SIZE,
     "GP_SERV_COMMAND_GROUP_LIST.PacketData size"
 );
@@ -423,11 +431,30 @@ mod party_attrs_tests {
 
     #[test]
     fn party_attrs_group_list_truncated_errors() {
-        let buf = vec![0u8; 40];
+        let buf = vec![0u8; 39];
         assert!(matches!(
             PartyAttrs::decode_group_list(&buf),
-            Err(DecodeError::Truncated(52, 40))
+            Err(DecodeError::Truncated(40, 39))
         ));
+    }
+
+    /// A trust named "Kupipi" arrives as a 48-byte body: the six-byte name
+    /// rounded to eight, then four bytes of padding (kuluu-next-f6s0.22.14).
+    #[test]
+    fn party_attrs_group_list_reads_a_short_name_from_a_trimmed_packet() {
+        let mut buf = vec![0u8; 48];
+        buf[0..4].copy_from_slice(&17_217_536u32.to_le_bytes());
+        buf[4..8].copy_from_slice(&1108u32.to_le_bytes());
+        buf[36..36 + 6].copy_from_slice(b"Kupipi");
+        let (attrs, extra) = PartyAttrs::decode_group_list(&buf).unwrap();
+        assert_eq!(attrs.unique_no, 17_217_536);
+        assert_eq!(attrs.hp, 1108);
+        assert_eq!(extra.name.as_deref(), Some("Kupipi"));
+
+        let mut empty = vec![0u8; 40];
+        empty[0..4].copy_from_slice(&5u32.to_le_bytes());
+        let (_, extra) = PartyAttrs::decode_group_list(&empty).unwrap();
+        assert_eq!(extra.name, None);
     }
 }
 
