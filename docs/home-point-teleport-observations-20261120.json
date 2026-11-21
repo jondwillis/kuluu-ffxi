@@ -1,0 +1,219 @@
+{
+  "bead": "kuluu-next-zdd.68",
+  "date_utc": "2026-11-21",
+  "reason_class": "needs-fix",
+  "scenario": "Registered Southern San d\u2019Oria Home Point #2 to #1, both in zone 230. The same-zone trip has no fee.",
+  "game": {
+    "version": "30261102_0",
+    "FFXiMain.dll": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb"
+  },
+  "reference": {
+    "commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "working_tree": "clean",
+    "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "profile": "baseline",
+    "manifest": "build/reference-november/build/milestone-evidence/launches/baseline-tp4fpqo4/runtime/reference-profile.json",
+    "live_fx": "settings.json",
+    "live_fx_matches": 36,
+    "textures_and_fonts": "Original game data, empty override directory, bundled packs disabled by launcher.",
+    "addons": "Control adapter enabled. No user addon auto-loading.",
+    "window_pixels": [
+      1280,
+      720
+    ],
+    "character": "Surveyfour",
+    "job": "DNC99/BLM49"
+  },
+  "kuluu": {
+    "executable": "target/idx-survey-e366u/debug/kuluu",
+    "executable_sha256": "dc37993b080d3921340915da397ce2d9ef5bbc97ad957dd31cd4906b207b0677",
+    "commit": "10e781030872ae0cd7026a99a9fe6aa5d8a975b0",
+    "settings": "artifacts/verification-runtime/native-ui-agi2kd2y/verification-profile.json",
+    "menu_profile": "baseline",
+    "graphics": "Minimum, 30 FPS cap, UI scale 1, no DAT overlays, muted",
+    "window_logical": [
+      1280,
+      720
+    ],
+    "capture_pixels": [
+      2560,
+      1440
+    ],
+    "capture": "Built-in offscreen screenshot request in parked window.",
+    "character": "Surveyfivn",
+    "job": "SCH99/WHM49",
+    "source_receipt": {
+      "path": "artifacts/parity-survey-e366/g22/n1/identity.json",
+      "sha256": "0f62d3307fda032d5e336d6f3e5cd1fcba99acc07f6b79544082387ac712155c"
+    }
+  },
+  "capture_root": "artifacts/survey-f643-btl/homepoint",
+  "fixture": "Both characters already had the same three unlock bits (13 hex in the first byte). The crystal at (45, -35) was 17719432, index 136. The positions differed slightly so each local avatar could be identified.",
+  "normal_input": [
+    "Select the Home Point and press Enter.",
+    "Choose Travel to another home point., Current region., Southern San d\u2019Oria., then Home Point #1 (E).",
+    "The menu reports no fee and initially selects No, thank you. Move up to Yes, please. and press Enter."
+  ],
+  "output": "Both clients reached (-84.468, -65.454) without changing zones. The clocks below start at the ordinary confirm key request for each client.",
+  "paired_departure": {
+    "reference": "A visible body begins to fade inside a blue-white departure effect. By 2.53 seconds the local body was absent. The crystal and ground remained visible before the full-scene fade.",
+    "kuluu": "The pale departure oval continued to show the avatar\u2019s head, torso and arms at 2.50, 2.89, 3.63 and 3.90 seconds. The entire scene then faded to black.",
+    "frames": {
+      "reference": [
+        "r010",
+        "r012",
+        "r014",
+        "r016",
+        "r019",
+        "r021",
+        "r024",
+        "r027"
+      ],
+      "kuluu": [
+        "n009",
+        "n010",
+        "n011",
+        "n013",
+        "n014",
+        "n017",
+        "n018"
+      ]
+    }
+  },
+  "paired_arrival": {
+    "reference": "After black, the world faded back. Both characters shared the exact arrival point. The separate reference-only replay below resolves the local model from the other character.",
+    "kuluu": "The local character was already drawn at the destination at 5.58 seconds. The blue-white arrival effect then surrounded the visible body.",
+    "frames": {
+      "reference": [
+        "r028",
+        "r030",
+        "r033",
+        "r035",
+        "r038",
+        "r043"
+      ],
+      "kuluu": [
+        "n019",
+        "n020",
+        "n021",
+        "n023",
+        "n025",
+        "n027",
+        "n031"
+      ]
+    }
+  },
+  "reference_only_repeat": {
+    "conditions": "Same reference character, starting pose and menu choices. The Kuluu character waited elsewhere in the zone. No movement inputs occurred.",
+    "departure": "The local body was absent while the crystal remained visible at 3.07, 3.58 and 3.93 seconds. A full-screen fade followed.",
+    "arrival": "At 5.41 seconds the scene was black. The destination effect surrounded the returning body at 6.50 seconds. The body remained translucent at 7.90 seconds and appeared solid by 8.48 seconds.",
+    "frames": [
+      "r016",
+      "r019",
+      "r022",
+      "r024",
+      "r027",
+      "r030",
+      "r032",
+      "r035",
+      "r038",
+      "r041",
+      "r044",
+      "r046",
+      "r049",
+      "r052",
+      "r057"
+    ]
+  },
+  "paired_position_samples": {
+    "reference": {
+      "destination": {
+        "last_previous_sample": 5.202,
+        "first_new_sample": 5.373,
+        "first_frame": 28
+      },
+      "moving": {
+        "last_previous_sample": 9.228,
+        "first_new_sample": 9.468,
+        "first_frame": 50
+      }
+    },
+    "kuluu": {
+      "destination": {
+        "last_previous_sample": 5.182,
+        "first_new_sample": 5.39,
+        "first_frame": 20
+      },
+      "moving": {
+        "last_previous_sample": 8.441,
+        "first_new_sample": 8.685,
+        "first_frame": 33
+      }
+    },
+    "meaning": "Bounds use the last previous published pose and first new published pose. They measure live relocation separately from visibility and return of input."
+  },
+  "input_probes": "The paired trial applied eight short forward inputs, roughly one second apart, starting about 7.3 seconds after confirmation. The first sampled voluntary displacement followed the 8.3-second probe in Kuluu and the 9.3-second probe in the reference. This sampling bounds the observed response.",
+  "kuluu_sequence": "The teleport packet group 0x05C, 0x065, 0x05B, 0x052 arrived 5.293 seconds after confirmation. Renderer-finish deadlines released at 3.769 and 8.301 seconds, with scheduled holds aged 3.368 and 3.002 seconds. See kuluu.log lines 379, 389 and 425.",
+  "sampling": "The paired burst contains 87 reference images and 63 Kuluu images from 64 requests. Transition frame n007 was unavailable. The separate reference-only burst contains 70 images. The two timing.json files contain per-frame timestamps, world positions and input times.",
+  "earlier_run": "The November 16 Kuluu trial logged arrival about eight seconds after Yes and event close around eleven seconds. The November 20 paired trial placed both clients at the destination around 5.3 seconds. Treat a single elapsed time as fixture-specific.",
+  "cleanup": "Both characters returned to their original locations and facing. Both accounts logged out. The saved position, gil and Home Point unlock rows compare byte for byte.",
+  "capture_sha256": {
+    "before.txt": "06e795147cdbfeb226ece30d6a9c5a169611700c93b536411ea5fd388c0fe4e4",
+    "after.txt": "06e795147cdbfeb226ece30d6a9c5a169611700c93b536411ea5fd388c0fe4e4",
+    "settings.json": "039bda0af698736ef4942b2d5b08446501ce50b71353e17873645af7ec17f5a3",
+    "ref-restored-final.json": "1c1a5622d9ee5dd10b8e9f2e735eb06e3bddb1ad99ca296272e5f3be1f6b0167",
+    "nat-restored.json": "6f7c638debd625eca3f8947c16286e4075176ee8374738da3777dac6fe9d2c18",
+    "ref-yes-focus.png": "fc4cf6f362b4d7f3b85dd9a04e6a67b818cc24f02b99562e9902a1b885f32e8a",
+    "nat-yes-focus.png": "881ef74302413ab88d7785b041476c755fffe19fff17f78c9524d22c6b96befa",
+    "ref-confirm.png": "a63ad0b73931e4c3b86d41949fc1d40c04f64840af4fe0f8cfdfbd3ff1023ccf",
+    "nat-confirm.png": "b9bdc8ebd22e6f91d73d343f937a5e39551544d8b2a6c232e96bfd33d7ebea0e",
+    "ref-solo-yes.png": "b6cfd509e86cf48c08c4f0ab6ef38fc39cfbeb168e2ca01df9b77fae5b09a53f",
+    "events.jsonl": "ac3a6ebf92889b76440a9ef7c9c667fd4c6f50bda2b21737be68132049ca1de6",
+    "transfer/timing.json": "6d07936b93cdd6ad1e967bd7981a3713658ac8a67c74cc703128611c9ff526d3",
+    "solo/timing.json": "ecc80604d989836fcde3f1f1652e6b411fa9a63706e8a39f0f2bb07b9e0b65f5",
+    "kuluu.log": "4694d363b4a7c5ebfa68bf393685a4b1912c66e7ec3f0498248395ec5ec14e7d",
+    "transfer/r010.jpg": "acfcd4c8c7f2086cc5ec6737d57c59a8f3125f6e19a3aed3cef651a219d6985b",
+    "transfer/r012.jpg": "961cfe8e47f2856ced114895d52692e64358e900e06a92d07971ee05c758c41f",
+    "transfer/r014.jpg": "683d7bd8f3d1b549a457db1f127b1860d6c87d65cbc642c9a49b6cdd84d3da41",
+    "transfer/r016.jpg": "6eb67fe171383d41d4e4d6bd38ad2b01ee95c136c4687b1bfb2fe8c3f7872107",
+    "transfer/r019.jpg": "453bfe6d473d53801b21465d79c447eeeddbd50340b4291f631496612b54daf1",
+    "transfer/r021.jpg": "a1a6fcbc8436dc3859a2243d59baa0a7c02cc537b1377641656ea52ead34df2a",
+    "transfer/r024.jpg": "a35cc516fff43fabf7c59b566db5f56a0a9aaaeb00b7c414ff8fa06833b82941",
+    "transfer/r027.jpg": "88219c9866c4fa4a35be1e33f587f77ba8dc6915c9e63c7f88a8a568d7e3b670",
+    "transfer/n009.png": "4c436b49f35437150ff9afd5476a6b87581ba73af6d6550c4a66e5fe23a0d48a",
+    "transfer/n010.png": "060a479c26b6c4914f49d84332cda10bd92803ef4b09cd8a28251335016b21b8",
+    "transfer/n011.png": "1884ad951d89c9ea748097fd0852cf9efab57d38c6dc44bf4564e5d406a926d3",
+    "transfer/n013.png": "80d3246d379e4651fc81afd726f8ca3801e42d5dfd47c965223ceff9fc8f7fd3",
+    "transfer/n014.png": "8b066d0cbd039570b0a0c5490f909d99ea305d34f7670c90c619473e7ae41798",
+    "transfer/n017.png": "646f560cf218d4ecafc1d65e5b47c68350bf293826f156b725b1b283a9437123",
+    "transfer/n018.png": "c1e406b9e906dc5c0ee703d5ff7d85378dc8265c0f6a3999d6870da80a30dbc7",
+    "transfer/r028.jpg": "94d32d3b6aee2596e4dd74ab453bfc07bb5f1192425a7019c38e48c574bf65c7",
+    "transfer/r030.jpg": "c4f3031e7cf75cc4c41af8a5af7f4917ac150b6604c9247507a023e653501280",
+    "transfer/r033.jpg": "8497f5d8e2577c80ee42022de178954d492d66938b392099cc5063aa959acb12",
+    "transfer/r035.jpg": "b890b4b5668672c1ebf22cc33bb9a695532e75314a35dd6d6322cbb7dab691f1",
+    "transfer/r038.jpg": "6f1d2267a0c9a280eddc024ff2627949770b94c6f1c4e6296ecc8505db18e05e",
+    "transfer/r043.jpg": "356c02f2158c7fa718a8d935971735283cb135a72b2f065cfe5a31c2379f8087",
+    "transfer/n019.png": "d861bf5a6be27254592f0908515ee357fcd4f52997c13bcc9343dfa020850713",
+    "transfer/n020.png": "a0c099ec882653619164f57b659fe32e08d430f25a1256798460a376c00af032",
+    "transfer/n021.png": "1ea59565d104c9f36333b21f0a2178ab718757eb3c904e6d02e54fcea2a52b2c",
+    "transfer/n023.png": "d1b644000546d66d2fa1a1a843357db252783b574eb85c63a3e1d1277956a35a",
+    "transfer/n025.png": "175a407cfb3bef29861eb90e6ba83656fa1fe6897698dd2213e620b2e1476332",
+    "transfer/n027.png": "0ca929c5a42245e4b67af5c147e791a9f9f6381bae5310693003567a9217568b",
+    "transfer/n031.png": "1cfccf3712a168d2c763a1097e0e635782461b5885d739b4d9a5322265062170",
+    "solo/r016.jpg": "edf28c3fbe38af7c6e8c55a35f096ee94f33d3da17496b388e17c801c8acf243",
+    "solo/r019.jpg": "a6abf76afe3ece487e497304e78d11b1ac0a83ca20293778218e56823ce50b6d",
+    "solo/r022.jpg": "563297865662ced6fce8dd23899aa9687b45b02335cc0e2618bab41c154a5fbd",
+    "solo/r024.jpg": "7b8e2c9eeddae1fa97c44b73e3f283e7a73adbc54c6a02bc00210b4533818610",
+    "solo/r027.jpg": "060be6bb2903188c39222a226a432b76d6aa10ba3091877544fac41d2c036839",
+    "solo/r030.jpg": "c6366542045c2c3b80d2a6f8a0eb1b120aa87e3ae91dcfb8e63e89d6cf7e34b3",
+    "solo/r032.jpg": "da553469e64b14597fa8fe0ad0e1b5f0370d0b063b044cd7d0239d09a45e1c1f",
+    "solo/r035.jpg": "e093d2e692bce2213a675bc534da44adea771486874532c578ec8a0310c3a743",
+    "solo/r038.jpg": "ce4e63ba243e4c59bf36a20ed31a792875e41d3113cf1e4d9124457102b81cff",
+    "solo/r041.jpg": "eef4d38d749c89a892062d717db6cd2db3ec4b2a9a2e62ffb1e6cb8a683e80c5",
+    "solo/r044.jpg": "a9ab534ad04c818bd18d00e8411e4577be26d6a8be1cf1c0a2e807b03cb04547",
+    "solo/r046.jpg": "84bef0de5f063e72cff433d30feaa92367b46d571fc7b45205cc26d9c7b90937",
+    "solo/r049.jpg": "e230ecadfb76969661b3012d3c66aaa8d6b8662f992f92098e2bff372bd48efa",
+    "solo/r052.jpg": "b0fc4579cc1c143de21246b879be92ea24da68de627fce31ee45827042a7edd9",
+    "solo/r057.jpg": "2360d89ed5aeb5e5bb1eb438977e0e705a37daa638cd64fa766904f530eec69a"
+  }
+}
