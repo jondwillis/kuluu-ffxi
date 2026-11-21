@@ -3145,7 +3145,10 @@ pub fn action_dat_file_id(
         CATEGORY_MOB_SKILL_FINISH, CATEGORY_PET_SKILL_FINISH, CATEGORY_SKILL_FINISH,
     };
     match action_kind {
-        CATEGORY_SKILL_FINISH => weapon_skill_file_id(animation?, race?, main_dll?),
+        CATEGORY_SKILL_FINISH => match race {
+            Some(race) => weapon_skill_file_id(animation?, race, main_dll?),
+            None => Some(non_race_weapon_skill_file_id(animation?)),
+        },
         CATEGORY_ITEM_FINISH => item_file_id(animation?),
         CATEGORY_MAGIC_FINISH => ffxi_vocab::action_anim::spell_file_id(action_id, animation),
         CATEGORY_ABILITY_FINISH => ffxi_vocab::action_anim::ability_file_id(action_id, animation),
@@ -3178,6 +3181,16 @@ fn item_file_id(animation: u16) -> Option<u32> {
             LOW_BANK
         } + animation,
     )
+}
+
+// A weapon-skill finish from an actor without a race model keys one shared file-table base by the
+// result animation, unbanded. In the pinned reference only skeleton (race-model) actors take the
+// per-race table; every other actor falls through to this base. Mob skills below id 256 arrive
+// this way: Huge Wasp's Wasp Sting is category 3 with animation 31. Kuluu treats an equipped look
+// (a decoded race) as the skeleton actor.
+fn non_race_weapon_skill_file_id(animation: u16) -> u32 {
+    const NON_RACE_WEAPON_SKILL_BASE: u32 = 0xD48;
+    NON_RACE_WEAPON_SKILL_BASE + u32::from(animation)
 }
 
 // research/xim AbilityTable.kt getAnimationId — WS file id = race base (FFXiMain.dll) + per-skill index.
@@ -5742,6 +5755,54 @@ mod tests {
             None,
             "a result-less body carries no animation index and resolves to nothing"
         );
+    }
+
+    // A monster has no race, so a category-3 finish skips the per-race table. Wasp Sting (mob
+    // skill 16, animation 31) and the highest mob skill animation below id 256 (254) both
+    // resolve on the shared base without the FFXiMain.dll race table.
+    #[test]
+    fn a_raceless_weapon_skill_finish_keys_the_shared_base_by_animation() {
+        const SKILL: u8 = ffxi_proto::melee::CATEGORY_SKILL_FINISH;
+        assert_eq!(
+            action_dat_file_id(16, Some(31), SKILL, None, None),
+            Some(0xD48 + 31)
+        );
+        assert_eq!(
+            action_dat_file_id(254, Some(254), SKILL, None, None),
+            Some(0xD48 + 254)
+        );
+        assert_eq!(action_dat_file_id(16, None, SKILL, None, None), None);
+        assert_eq!(
+            action_dat_file_id(16, Some(31), SKILL, Some(1), None),
+            None,
+            "a race-model actor still needs the per-race table"
+        );
+    }
+
+    /// Every mob skill animation below id 256 names an installed effect DAT with a `main`
+    /// routine on the shared base, so the raceless path draws something for each of them.
+    #[test]
+    fn installed_raceless_weapon_skill_effects_carry_a_main_routine() {
+        const SKILL: u8 = ffxi_proto::melee::CATEGORY_SKILL_FINISH;
+        if read_dat(GLOBAL_EFFECT_DIR_FILE_ID).is_none() {
+            return;
+        }
+        // LSB mob_skills rows below id 256 use animations 1..=254; Wasp Sting is 31.
+        let missing: Vec<u16> = (1..=254u16)
+            .filter(|&animation| {
+                let file_id = action_dat_file_id(0, Some(animation), SKILL, None, None).unwrap();
+                let Some(bytes) = read_dat(file_id) else {
+                    return true;
+                };
+                let (schedulers, _, _) = parse_action_bytes(&bytes);
+                !schedulers.iter().any(|s| &s.name == b"main")
+            })
+            .collect();
+        assert!(
+            !missing.contains(&31),
+            "Wasp Sting's effect DAT has no main"
+        );
+        assert!(missing.is_empty(), "animations without a main: {missing:?}");
     }
 
     // The received Potion (30) and Apple Pie (26) selectors name ROM/16/70 and ROM/16/66
