@@ -178,10 +178,24 @@ pub(super) fn apply_slash_outcome(
             if matches!(cmd, AgentCommand::Cancel) {
                 slash_writers.lock_on.target_id = None;
             }
+            let arms_assist_lock = matches!(
+                cmd,
+                AgentCommand::Action {
+                    kind: kuluu_session::state::ActionKind::Assist,
+                    ..
+                }
+            );
             let send_result = cmd_tx.try_send(cmd);
             if let Err(e) = send_result {
                 push_system_chat_line(scene_state, format!("command dropped (channel issue): {e}"));
             } else {
+                if let (true, Some(request), Some(time)) = (
+                    arms_assist_lock,
+                    slash_writers.assist_lock.as_deref_mut(),
+                    slash_writers.real_time.as_deref(),
+                ) {
+                    request.arm(time.elapsed_secs());
+                }
                 receipt.attack_on_submitted = attack_on;
             }
         }

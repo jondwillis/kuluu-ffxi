@@ -181,6 +181,7 @@ pub struct SlashWriters<'w, 's> {
     /// and menu paths both funnel through here, so the writer rides the bundle
     /// (text_input_system is at the 16-param cap on unix).
     pub lock_on: ResMut<'w, kuluu_render::LockOn>,
+    pub assist_lock: Option<ResMut<'w, kuluu_render::lock_on::AssistLockRequest>>,
 
     pub status_page: ResMut<'w, kuluu_render::hud::status_panel::StatusPageOpen>,
 

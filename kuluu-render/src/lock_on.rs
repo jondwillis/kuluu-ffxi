@@ -25,6 +25,33 @@ impl LockOn {
     }
 }
 
+/// How long a sent `/assist` waits for the server's retarget push before the
+/// request lapses. An assistee with no battle target draws no push, and the
+/// reference then neither retargets nor locks.
+pub const ASSIST_LOCK_WINDOW_SECS: f32 = 3.0;
+
+/// Armed when `/assist` is sent. The reference locks on to the target it takes
+/// from the assistee, so the retarget push that follows turns the lock on.
+/// Other retargets (engaging, auto-target after a kill) never lock. The
+/// targeting plugin owns the lock; the slash command only arms this request.
+#[derive(Resource, Debug, Clone, Copy, Default)]
+pub struct AssistLockRequest {
+    expires_at_secs: Option<f32>,
+}
+
+impl AssistLockRequest {
+    pub fn arm(&mut self, now_secs: f32) {
+        self.expires_at_secs = Some(now_secs + ASSIST_LOCK_WINDOW_SECS);
+    }
+
+    /// Consumes the request. True when it was armed and still within its window.
+    pub fn take_live(&mut self, now_secs: f32) -> bool {
+        self.expires_at_secs
+            .take()
+            .is_some_and(|deadline| now_secs <= deadline)
+    }
+}
+
 // An active engage goal or a held camera lock pins the main target: ordinary
 // targeting input (clear, party-slot, tab-cycle, click-target) cannot move or
 // drop it while either is up. The engage goal outlives the camera lock —
@@ -75,6 +102,17 @@ mod tests {
             monstrosity: false,
             name_vis: None,
         }
+    }
+
+    #[test]
+    fn assist_lock_request_lapses_after_its_window() {
+        let mut r = AssistLockRequest::default();
+        assert!(!r.take_live(0.0), "unarmed request never locks");
+        r.arm(10.0);
+        assert!(r.take_live(10.0 + ASSIST_LOCK_WINDOW_SECS));
+        assert!(!r.take_live(10.0), "taken request is spent");
+        r.arm(10.0);
+        assert!(!r.take_live(10.1 + ASSIST_LOCK_WINDOW_SECS));
     }
 
     #[test]

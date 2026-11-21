@@ -269,7 +269,10 @@ pub fn apply_server_retarget_system(
     mut pending: Local<Option<PendingRetarget>>,
     mut target: ResMut<Target>,
     mut lock_on: ResMut<crate::lock_on::LockOn>,
+    mut assist_lock: Option<ResMut<crate::lock_on::AssistLockRequest>>,
+    real_time: Option<Res<Time<Real>>>,
 ) {
+    let now_secs = real_time.map_or(0.0, |t| t.elapsed_secs());
     let total = events.pushed_total;
     let first_global = total.saturating_sub(events.recent.len() as u64);
     for g in (*cursor).max(first_global)..total {
@@ -305,6 +308,10 @@ pub fn apply_server_retarget_system(
     *pending = None;
     if target.id != Some(p.id) {
         target.id = Some(p.id);
+    }
+    // The reference locks on to the target `/assist` takes.
+    if assist_lock.as_mut().is_some_and(|r| r.take_live(now_secs)) {
+        lock_on.target_id = Some(p.id);
     }
     if lock_on.target_id.is_some() && lock_on.target_id != Some(p.id) {
         lock_on.target_id = Some(p.id);
@@ -1323,7 +1330,10 @@ mod tests {
         let mut door = entity_with_hp(0xFFFF_FF01, None);
         door.kind = EntityKind::Npc;
         door.look = None;
-        assert!(!spawns_placeholder_orb(&door), "the synthesized Mog House door");
+        assert!(
+            !spawns_placeholder_orb(&door),
+            "the synthesized Mog House door"
+        );
 
         let mut npc = door.clone();
         npc.look = Some(EntityLook::Standard { modelid: 82 });
@@ -1656,8 +1666,58 @@ mod tests {
             .init_resource::<SceneState>()
             .init_resource::<Target>()
             .init_resource::<crate::lock_on::LockOn>()
+            .init_resource::<crate::lock_on::AssistLockRequest>()
             .add_systems(Update, apply_server_retarget_system);
         app
+    }
+
+    /// The reference locks on to the target `/assist` takes: an armed request
+    /// turns the lock on when the retarget lands, once.
+    #[test]
+    fn an_armed_assist_locks_on_to_the_taken_target() {
+        let mut app = retarget_app();
+        push_snapshot(&mut app, &[22]);
+        app.world_mut()
+            .resource_mut::<crate::lock_on::AssistLockRequest>()
+            .arm(0.0);
+        push_event(&mut app, retarget_to(22));
+        app.update();
+        assert_eq!(app.world().resource::<Target>().id, Some(22));
+        assert_eq!(
+            app.world().resource::<crate::lock_on::LockOn>().target_id,
+            Some(22)
+        );
+    }
+
+    /// Engage and auto-target pushes carry no assist request and never lock.
+    #[test]
+    fn an_unrequested_retarget_does_not_lock() {
+        let mut app = retarget_app();
+        push_snapshot(&mut app, &[22]);
+        push_event(&mut app, retarget_to(22));
+        app.update();
+        assert_eq!(app.world().resource::<Target>().id, Some(22));
+        assert!(app
+            .world()
+            .resource::<crate::lock_on::LockOn>()
+            .target_id
+            .is_none());
+    }
+
+    /// An assistee with no battle target draws no push: nothing is locked.
+    #[test]
+    fn an_assist_without_a_push_locks_nothing() {
+        let mut app = retarget_app();
+        push_snapshot(&mut app, &[22]);
+        app.world_mut()
+            .resource_mut::<crate::lock_on::AssistLockRequest>()
+            .arm(0.0);
+        app.update();
+        assert!(app
+            .world()
+            .resource::<crate::lock_on::LockOn>()
+            .target_id
+            .is_none());
     }
 
     /// A fresh authoritative frame carrying `ids`, as ingest would leave it.
@@ -1731,9 +1791,7 @@ mod tests {
 
         push_event(
             &mut app,
-            kuluu_snapshot::ViewerEvent::CutsceneStarted {
-                event_id: 30023,
-            },
+            kuluu_snapshot::ViewerEvent::CutsceneStarted { event_id: 30023 },
         );
         app.update();
         assert_eq!(app.world().resource::<Target>().id, None);

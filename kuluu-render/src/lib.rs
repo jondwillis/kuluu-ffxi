@@ -461,6 +461,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             .init_resource::<Bindings>()
             .init_resource::<CameraMode>()
             .init_resource::<LockOn>()
+            .init_resource::<lock_on::AssistLockRequest>()
             .init_resource::<ZoneLineState>()
             .init_resource::<GraphicsSettings>()
             .init_resource::<graphics_settings::FullscreenOverride>()
