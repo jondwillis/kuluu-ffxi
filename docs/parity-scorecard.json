@@ -6334,11 +6334,10 @@
   {
    "family": "slash-commands",
    "scenario": "/equip <slot> \"item\" with the item held",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-2td1",
-   "evidence": "Survey trials ref-sh5 and nat-sh5, 2026-11-12, November build (kuluu-next-2td1)",
-   "reason_class": "needs-fix",
-   "reason": "Feature absent in Kuluu; the linked Bead tracks the work.",
+   "evidence": "Reference ref-sh5 (artifacts/parity-survey-20261111/pairs/f5.png); Kuluu artifacts/implement-c7a2/session/equip2/02-range-log-name.png, 03-main-sub.png",
+   "reason": "Kuluu 8f2675d6: /equip range \"Willow Fishing Rod\" and /equip ammo \"Little Worm\" each print Equipment changed. and equip, as in ref-sh5; main, sub, head, ring1 and body also checked.",
    "identity": "november"
   },
   {
@@ -7521,11 +7520,10 @@
   {
    "family": "slash-commands",
    "scenario": "/equip with an item that is already equipped prints nothing",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-2td1",
-   "evidence": "Survey trials ref-sh25 and nat-sh25, 2026-11-13; sheet q24 (kuluu-next-2td1)",
-   "reason_class": "needs-fix",
-   "reason": "Reference /equip <slot> \"item\" equips and prints 'Equipment changed.' (nothing when already equipped); Kuluu prints '/equip: not supported yet'.",
+   "evidence": "Reference ref-sh25 (sheet q24); Kuluu artifacts/implement-c7a2/session/equip2/01-range.png and events.jsonl",
+   "reason": "Kuluu 8f2675d6: /equip range \"Willow Fishing Rod\" with the rod already worn printed nothing, as in ref-sh25.",
    "identity": "november"
   },
   {
