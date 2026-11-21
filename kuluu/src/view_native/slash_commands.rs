@@ -128,8 +128,10 @@ pub struct GearFacts<'a> {
     /// Zero while the job is not known; then the server judges the item.
     pub main_job: u8,
     pub main_level: u8,
-    /// The name the item lists show, such as "Hume Tunic".
-    pub item_name: &'a dyn Fn(u16) -> Option<String>,
+    /// The names a typed item may match: the list name, such as "Willow
+    /// Fish. Rod", and the log name, such as "willow fishing rod". The
+    /// reference equipped the rod from its log name (survey ref-sh5).
+    pub item_names: &'a dyn Fn(u16) -> Vec<String>,
 }
 
 pub(crate) struct Command {
@@ -3196,7 +3198,9 @@ fn parse_equip(ctx: &SlashCtx) -> SlashOutcome {
     };
     let Some(item) = gear.inventory.iter().find(|item| {
         item.item_no != 0
-            && (gear.item_name)(item.item_no).is_some_and(|held| held.eq_ignore_ascii_case(name))
+            && (gear.item_names)(item.item_no)
+                .iter()
+                .any(|held| held.eq_ignore_ascii_case(name))
     }) else {
         return SILENT;
     };
@@ -4877,23 +4881,23 @@ mod tests {
             held(4, 12754),
             held(5, 16534),
             held(6, 4148),
+            held(7, 17391),
         ];
         let mut equipped = [None; 16];
         equipped[6] = Some(kuluu_snapshot::EquippedRef {
             container: 0,
             container_index: 4,
         });
-        let item_name = |item_no: u16| {
-            Some(
-                match item_no {
-                    12631 => "Hume Tunic",
-                    12754 => "Hume M Gloves",
-                    16534 => "Onion Sword",
-                    4148 => "Antidote",
-                    _ => return None,
-                }
-                .to_owned(),
-            )
+        let item_names = |item_no: u16| {
+            let names: &[&str] = match item_no {
+                12631 => &["Hume Tunic"],
+                12754 => &["Hume M Gloves"],
+                16534 => &["Onion Sword"],
+                4148 => &["Antidote"],
+                17391 => &["Willow Fish. Rod", "willow fishing rod"],
+                _ => &[],
+            };
+            names.iter().map(|name| (*name).to_owned()).collect()
         };
         let entities = vec![ent(1, "Self", EntityKind::Pc, 0.0, 0.0)];
         parse_slash_with(
@@ -4915,7 +4919,7 @@ mod tests {
                     equipped: &equipped,
                     main_job,
                     main_level,
-                    item_name: &item_name,
+                    item_names: &item_names,
                 }),
                 ..Default::default()
             },
@@ -4939,6 +4943,27 @@ mod tests {
                             index: 67,
                             ..
                         },
+                } => {}
+                other => panic!("{line}: {other:?}"),
+            }
+        }
+    }
+
+    #[test]
+    fn equip_matches_the_list_name_or_the_log_name() {
+        for line in [
+            "/equip range \"Willow Fishing Rod\"",
+            "/equip range \"Willow Fish. Rod\"",
+        ] {
+            match parse_equipping(line) {
+                SlashOutcome::CommandWithFeedback {
+                    command:
+                        AgentCommand::Equip {
+                            container: 0,
+                            container_index: 7,
+                            equip_slot: 2,
+                        },
+                    ..
                 } => {}
                 other => panic!("{line}: {other:?}"),
             }

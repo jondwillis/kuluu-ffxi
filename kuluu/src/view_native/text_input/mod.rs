@@ -925,9 +925,7 @@ fn resolve_line_tokens(
 /// target, with the close-window line and opens no cursor
 /// (artifacts/implement-c9e1/1yjl31, '/check <st>' and '/check <t>').
 fn refuse_check_with_window_open(outcome: &mut SlashOutcome, check_window_open: bool) {
-    use crate::view_native::command_surface::{
-        error_message, CommandFeedback, MessageResource,
-    };
+    use crate::view_native::command_surface::{error_message, CommandFeedback, MessageResource};
     if check_window_open
         && matches!(
             outcome,
@@ -1033,13 +1031,23 @@ fn apply_chat_action(
                     (Some(icons), Some(root)) => icons.table(root),
                     _ => None,
                 };
-                let item_name = |item_no: u16| {
-                    item_table
+                let item_names = |item_no: u16| {
+                    let names: Vec<String> = item_table
                         .as_ref()
                         .and_then(|t| t.lookup(item_no))
-                        .map(|item| item.name)
+                        .map(|item| [item.name, item.log_name])
+                        .into_iter()
+                        .flatten()
                         .filter(|name| !name.is_empty())
-                        .or_else(|| ffxi_vocab::item_names::lookup(item_no).map(str::to_owned))
+                        .collect();
+                    if names.is_empty() {
+                        ffxi_vocab::item_names::lookup(item_no)
+                            .map(str::to_owned)
+                            .into_iter()
+                            .collect()
+                    } else {
+                        names
+                    }
                 };
                 let (main_job, main_level) = self_main_job(&scene_state.snapshot);
                 let mut outcome = parse_slash_with(
@@ -1070,7 +1078,7 @@ fn apply_chat_action(
                             equipped: &scene_state.snapshot.equipped_refs,
                             main_job,
                             main_level,
-                            item_name: &item_name,
+                            item_names: &item_names,
                         }),
                         sub_target_pick: slash_writers
                             .text_tokens
@@ -1372,9 +1380,8 @@ fn gather_sub_target_entities(
     let self_pet = snap.self_pet_targid;
     let self_pos = snap.self_pos.pos;
     let (cam_fx, cam_fy) = super::input::heading_to_forward(scene_state.camera_forward_heading);
-    let (cam_rx, cam_ry) = super::input::heading_to_forward(
-        scene_state.camera_forward_heading.wrapping_add(64),
-    );
+    let (cam_rx, cam_ry) =
+        super::input::heading_to_forward(scene_state.camera_forward_heading.wrapping_add(64));
     // A pet joins the enemy set only when its allegiance differs from ours:
     // the server's TARGET_ENEMY check is the allegiance inequality
     // (vendor/server/src/map/entities/battle_entity.cpp
