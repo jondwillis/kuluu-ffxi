@@ -5262,7 +5262,14 @@ impl HealMode {
 pub enum StyleLockMode {
     Off,
     Query,
+    /// `/lockstyle on`. The view sends [`StyleLockMode::OnSilent`] instead
+    /// while its own state is already on.
     On,
+    /// On without a status line.
+    OnSilent,
+    /// Bare `/lockstyleset`, which the reference sent as mode 4 in either
+    /// state.
+    Set,
 }
 
 impl StyleLockMode {
@@ -5270,7 +5277,8 @@ impl StyleLockMode {
         match self {
             StyleLockMode::Off => ffxi_proto::map::style_lock::OFF,
             StyleLockMode::Query => ffxi_proto::map::style_lock::QUERY,
-            StyleLockMode::On => ffxi_proto::map::style_lock::ON,
+            StyleLockMode::On | StyleLockMode::Set => ffxi_proto::map::style_lock::ON,
+            StyleLockMode::OnSilent => ffxi_proto::map::style_lock::ON_SILENT,
         }
     }
 }

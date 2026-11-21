@@ -595,7 +595,10 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     });
     app.insert_resource(crate::marker_store::load_or_default());
     app.add_plugins(crate::item_order_store::ItemOrderStorePlugin);
-    app.add_plugins(crate::option_store::OptionStorePlugin);
+    app.add_plugins((
+        crate::option_store::OptionStorePlugin,
+        crate::style_lock_store::StyleLockStorePlugin,
+    ));
     app.add_plugins((
         crate::macro_store::MacroStorePlugin,
         kuluu_render::hud::macro_bar::MacroBarPlugin,

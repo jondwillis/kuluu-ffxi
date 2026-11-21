@@ -690,7 +690,7 @@ pub(crate) const ACTION_SHORTHAND_COMMANDS: &[Command] = &[
         summary: "lock your style to an equipment set",
         handler: |c| {
             if c.rest.is_empty() {
-                style_lock(StyleLockMode::On)
+                style_lock(StyleLockMode::Set)
             } else {
                 // No equipment set exists to take the style from.
                 command_error(c)
@@ -741,8 +741,8 @@ pub struct ActionShorthandPlugin;
 
 impl Plugin for ActionShorthandPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<SlashCommandRegistry>()
-            .init_resource::<super::style_lock::StyleLockWait>();
+        app.init_resource::<SlashCommandRegistry>();
+        super::style_lock::add_style_lock_state(app);
         app.world_mut()
             .resource_mut::<SlashCommandRegistry>()
             .register("Action shorthand", ACTION_SHORTHAND_COMMANDS)
@@ -5576,8 +5576,8 @@ mod tests {
         );
     }
 
-    /// `/lockstyle` asks, `on` and `off` change, and the bare set word is
-    /// `on`. Any other argument asks.
+    /// `/lockstyle` asks, `on` and `off` change, and the bare set word locks
+    /// to the current equipment. Any other argument asks.
     #[test]
     fn style_lock_words_send_their_modes() {
         for (line, expected) in [
@@ -5585,7 +5585,7 @@ mod tests {
             ("/lockstyle zzz", StyleLockMode::Query),
             ("/lockstyle on", StyleLockMode::On),
             ("/lockstyle off", StyleLockMode::Off),
-            ("/lockstyleset", StyleLockMode::On),
+            ("/lockstyleset", StyleLockMode::Set),
         ] {
             let out = parse_knowing(line, None);
             assert!(

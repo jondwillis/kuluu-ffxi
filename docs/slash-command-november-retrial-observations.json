@@ -1773,6 +1773,71 @@
         "Whether the reference reads refusal entry 100 or 193; both hold the same text.",
         "The exact wait. The observed boundary lies between about 9.72 and 9.80 s after the previous request's packet."
       ]
+    },
+    {
+      "bead": "kuluu-next-1yjl.39",
+      "date": "2026-11-21",
+      "scope": "Where the client keeps its style lock state, and the mode byte it chooses for c2s 0x053.",
+      "artifact_root": "artifacts/1yjl.39-c7a1",
+      "reference": {
+        "commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+        "local_changes": "None in build/reference-november.",
+        "game_version": "30261102_0",
+        "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+        "profile": "Launcher baseline for each of five launches (ref1-ref5), 1280x720, built-in control adapter only. Effective settings equal in all five: every scene and post effect 0, fx 0, filter 0; aniso, sat, draw and draw_entities 1.",
+        "profile_manifests": {
+          "ref1/reference-profile.json": "8707abd345b04e24ae829b9dc3c81bc6aac7ba00e85f70a345b9911845657779",
+          "ref2/reference-profile.json": "6e7a05eac1378cfc1d8eee68265cf11a09f66ad6292eceaf7b085eb7bb2382b9",
+          "ref3/reference-profile.json": "6d2aa85509a4b8be406d9be26d5ba0e41ae3216b3cfe97851471a5ce4752864c",
+          "ref4/reference-profile.json": "07679e994dd35bbd5b047cb27e857f707947f562f63411c8acd4e69a1f4c2800",
+          "ref5/reference-profile.json": "3646f54be26f6692c264840ffd369072a2c4573cbabe8c09095292e481779cca"
+        },
+        "traces": {
+          "ref1/timeline.jsonl": "31aa5811fdb59c1e977406ed735b65bd4774b8b95700ebfbdca68e30fcba987a",
+          "ref2/timeline.jsonl": "3f4c015a2e9ce2c1d8a391b41f3b94d5e7f36e7ec652e0b2d3ec766f0b7bc098",
+          "ref3/timeline.jsonl": "c8fb5bd3e07afe666ddc8ba3de332dcabad3370e19001c97d399d52e77d00e87",
+          "ref4/timeline.jsonl": "0fbc92bf6597feb9209e3a8a0155255082940d1185077bede0b72802fd3a4410",
+          "ref5/timeline.jsonl": "c6a02fcdb570352a64dff1bbebc28c11419b3f4b7a3b40ace4f8b09001135fd5"
+        },
+        "fixture": "Surveythrr (account sv3ref1114, character id 13), West Ronfaure (100), solo. Per-character files in build/game-installs/30261102_0/USER/d/.",
+        "method": "chat_send through the pinned control adapter with a passive packet_out/packet_in listener. Login packets read with xi.packets.last for every id after zone readiness (allpk-*.json). Inbound 0x009 messages 267-270 blocked by an addon packet_in handler (e.blocked) or injected with xi.packets.inject; one outbound 0x053 injected the same way. USER/d copied before and after a launch (userd-off, userd-on)."
+      },
+      "observations": {
+        "state_owner": "The client keeps the style lock state itself and changes it when it sends a request: mode 0 sets it off, mode 1 or 4 sets it on, the query leaves it. A '/lockstyle off' whose 268 reply was blocked was followed 11 s later by '/lockstyle on' sending mode 4 (ref1). A '/lockstyle on' whose 267 reply was blocked was followed by '/lockstyle on' sending mode 1 (ref1). An injected 0x009 message 270 printed 'Style lock mode is disabled.' but the next '/lockstyle on' still sent mode 1 (ref1). A query answered 269 while the client state was off did not change it.",
+        "mode_choice": "'/lockstyle on' sends mode 4 while the client state is off and mode 1 while it is on. Mode 1 prints nothing and the server answers nothing. Bare '/lockstyleset' sends mode 4 in either state; with the lock on the server answered 0x067 only. '/lockstyle off' sends mode 0 in either state.",
+        "acceptance_sequence": "From the state off, '/lockstyle on' then '/lockstyle on' about 11.5 s later sent mode 4 (answered 267, 'Style lock mode enabled.') then mode 1 (no answer, no line), in ref1 and again in ref3.",
+        "persistence": "The client saves the state in the character's USER/d/cnf.dat: the u32 at offset 0x2A8 was 0 after a session that ended off and 1 after one that ended on. No other byte of that file changed.",
+        "zone_in": "At each zone entry, login and '!zone' alike, the client sends 0x053 with no reply: mode 1 when its saved or current state is on, mode 0 when off. It goes in the zone-in burst after 0x00C, 0x118 and 0x11B and before 0x01A. The server takes it silently: login with saved off and server on sent mode 0 and the next query answered 270 (ref5); an injected mode 1 with the server off made the next query answer 269 (ref4).",
+        "login_inbound": "Inbound packets give the client no style lock state. The last packet of every inbound id after login (0x00A, 0x00D, 0x037, 0x051, 0x061, 0x063, 0x0B4 and the rest in allpk-*.json) differed between a lock-on login (ref2) and a lock-off login (ref3) only in positions, clocks and actor data. No 0x009 arrived during login.",
+        "first_request_after_login": "With the lock saved on, the first '/lockstyle on' after login sent mode 1 and printed nothing (ref2). With it saved off, it sent mode 4 (ref1, ref3).",
+        "kuluu_after": "nat1, no saved state: no zone entry request at login. '/lockstyle on' sent mode 4 and printed 'Style lock mode enabled.'; '/lockstyle on' 11.3 s later sent mode 1 and printed nothing. '!zone 101' sent mode 1 once the view saw the character in the zone. nat2, saved on: mode 1 at zone entry, then '/lockstyle on' sent mode 1 and printed nothing; the query answered 'Style lock mode is enabled.'; '/lockstyle off' sent mode 0 and printed 'Style lock mode disabled.', and the saved state became off."
+      },
+      "frames": {
+        "ref1/01-first-on.png": "d992e1ce80ddd7e149084d19b8aad84bc77a77af619d8c5b0967077c39bc4c00",
+        "ref1/02-second-on.png": "2504041809f4d1aba8047eb6ae0eecb3dd51ddfef593cdcac09e5a9497addd46",
+        "ref2/01-first-on-lock-on-at-login.png": "dae0ae9e67a1383a0b3cf7a625121ad0e6c183e75d3fea460e3006d3f52c9b5e",
+        "ref3/01-first-on-lock-off-at-login.png": "9ba3c36b74d46019524cf1310db37b9e63e5975c945b18e1af71251f1e9227a1",
+        "ref3/02-second-on.png": "593bdd8d6f163246ab87aea004135748b36259f4a73c7a6a00c98d6e70361e1f"
+      },
+      "unresolved": [
+        "Whether the zone-in 0x053 starts the 9.75 s request wait. Chat commands were refused with 'A command error occurred.' during zoning, and the first admitted try came 10.26 s after the zone-in send.",
+        "The state of a character that has no cnf.dat yet. All five launches used an existing file.",
+        "Kuluu sends the zone entry request when the view first sees the character in the zone, not inside the session's zone-in burst. Zone-load frame stalls of 22 s (nat1) and 65 s (nat2) delayed it by that much; the reference sends it beside 0x00C."
+      ],
+      "kuluu": {
+        "executable": "target/idx-implement-c7a1-lock2/debug/kuluu",
+        "executable_sha256": "686da4f2938fb6d338ee6d107c114ac8dd9151c6061e5825fe4df6e2f211d3b0",
+        "source": "Parent 10c54048 with this change applied, built before the store plugin registration was folded into the option store's add_plugins call (no behaviour change).",
+        "profile": "Baseline menu. nat1: isolated minimal-ui graphics. nat2: that run's config directory copied to a private HOME and launched with --graphics-profile saved, so the saved style lock state carried over.",
+        "fixture": "Surveythrn (account sv3nat1114, character id 14), East Ronfaure (101) then West Ronfaure, solo.",
+        "method": "Literal key-drive typing and Enter; '!zone' through the agent chat command; chat_line events; the session's 'sent 0x053 LOCK_STYLE' log line gives the mode byte.",
+        "logs": {
+          "nat1/client.log": "f82495e4f750a30cd2a0949279666aa617dca14dcc675bd1651a3c63802f8d9c",
+          "nat2/client.log": "87afaa44820306cd89b9cc830aa4fc148cf9d2c5bd491e6ebb3898ed5de5e312",
+          "nat1/events.jsonl": "cccd02fa5cceef3acd8bdfc92e5c62144bd8441a8d5a550c8a15304eb4373786",
+          "nat2/events.jsonl": "7d6dd35393107da1898274947e82cb76ca4241c7b8bfb72b278eb870489aca6b"
+        }
+      }
     }
   ]
 }

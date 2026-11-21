@@ -4873,6 +4873,8 @@ async fn keepalive_loop(
                             let _ = event_tx.send(AgentEvent::Error {
                                 message: format!("style lock send: {e}"),
                             });
+                        } else {
+                            tracing::info!(sub_seq, mode = ?mode, byte = mode.as_u8(), "sent 0x053 LOCK_STYLE");
                         }
                     }
                     Some(AgentCommand::Heal { mode }) => {

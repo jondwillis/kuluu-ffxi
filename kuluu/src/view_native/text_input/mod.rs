@@ -172,6 +172,9 @@ pub struct SlashWriters<'w, 's> {
     /// Absent without the action shorthand plugin; no style lock request is
     /// then refused.
     pub style_lock_wait: Option<ResMut<'w, crate::view_native::style_lock::StyleLockWait>>,
+    /// Absent without the action shorthand plugin; `/lockstyle on` is then
+    /// always sent as mode 4.
+    pub style_lock_state: Option<ResMut<'w, crate::view_native::style_lock::StyleLockState>>,
     pub real_time: Option<Res<'w, Time<Real>>>,
 
     /// Disengage releases the camera lock the same as the H toggle; the slash

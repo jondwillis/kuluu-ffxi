@@ -504,6 +504,11 @@ pub mod myroom_open {
 /// `/lockstyle off`, `/lockstyle` and `/lockstyle on`.
 pub mod style_lock {
     pub const OFF: u8 = 0;
+    /// Turns the lock on without a status line; the server answers nothing.
+    /// The reference sent it for `/lockstyle on` while its own state was on,
+    /// and at each zone entry while that state was on
+    /// (docs/slash-command-november-retrial-observations.json).
+    pub const ON_SILENT: u8 = 1;
     pub const QUERY: u8 = 2;
     pub const ON: u8 = 4;
     /// Bytes after the header.

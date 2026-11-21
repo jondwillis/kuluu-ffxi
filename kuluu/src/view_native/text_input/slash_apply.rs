@@ -33,19 +33,31 @@ fn minimap_retail_desc(state: &kuluu_render::minimap::MinimapState, zone: Option
     )
 }
 
-/// True when a style lock request may leave the client now. An admitted change
-/// restarts the wait.
-fn style_lock_admitted(
+/// The mode a typed style lock request leaves the client with, or `None` when
+/// the wait refuses it. An admitted change restarts the wait and updates the
+/// client's style lock state.
+fn admit_style_lock(
     slash_writers: &mut SlashWriters,
     mode: kuluu_session::state::StyleLockMode,
-) -> bool {
-    match (
+) -> Option<kuluu_session::state::StyleLockMode> {
+    let mode = slash_writers
+        .style_lock_state
+        .as_deref()
+        .map_or(mode, |state| state.resolve(mode));
+    let admitted = match (
         slash_writers.style_lock_wait.as_deref_mut(),
         slash_writers.real_time.as_deref(),
     ) {
         (Some(wait), Some(time)) => wait.admit(mode, time.elapsed()),
         _ => true,
+    };
+    if !admitted {
+        return None;
     }
+    if let Some(state) = slash_writers.style_lock_state.as_deref_mut() {
+        state.note_sent(mode);
+    }
+    Some(mode)
 }
 
 /// Apply a parsed slash-command outcome. Disengage (/disengage, /cancel)
@@ -135,15 +147,25 @@ pub(super) fn apply_slash_outcome(
                     error_message::WHILE_SITTING,
                 )));
         }
-        SlashOutcome::Command(AgentCommand::StyleLock { mode })
-            if !style_lock_admitted(slash_writers, mode) =>
-        {
-            slash_writers
-                .feedback
-                .write(CommandFeedbackEmitted(CommandFeedback::game_message(
-                    MessageResource::Errors,
-                    error_message::WAIT_BEFORE_REPEATING,
-                )));
+        SlashOutcome::Command(AgentCommand::StyleLock { mode }) => {
+            match admit_style_lock(slash_writers, mode) {
+                Some(mode) => {
+                    if let Err(e) = cmd_tx.try_send(AgentCommand::StyleLock { mode }) {
+                        push_system_chat_line(
+                            scene_state,
+                            format!("command dropped (channel issue): {e}"),
+                        );
+                    }
+                }
+                None => {
+                    slash_writers.feedback.write(CommandFeedbackEmitted(
+                        CommandFeedback::game_message(
+                            MessageResource::Errors,
+                            error_message::WAIT_BEFORE_REPEATING,
+                        ),
+                    ));
+                }
+            }
         }
         SlashOutcome::Command(cmd) => {
             if let Some(toast) = reqlogout_ack_text(&cmd) {

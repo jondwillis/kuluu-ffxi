@@ -8040,8 +8040,10 @@ fn server_message_request_starts_at_zero_and_continues_from_an_offset() {
     assert_eq!(i32::from_le_bytes(next[16..20].try_into().unwrap()), 236);
 }
 
-/// The three requests the reference sent for `/lockstyle off`, `/lockstyle`
-/// and `/lockstyle on` (docs/action-shorthand-observations.json).
+/// The requests the reference sent for `/lockstyle off`, `/lockstyle`,
+/// `/lockstyle on` (docs/action-shorthand-observations.json), and mode 1 for
+/// `/lockstyle on` while its state was on
+/// (docs/slash-command-november-retrial-observations.json).
 #[test]
 fn style_lock_request_matches_the_observed_bytes() {
     use crate::state::StyleLockMode;
@@ -8049,6 +8051,8 @@ fn style_lock_request_matches_the_observed_bytes() {
         (StyleLockMode::Off, 0u8),
         (StyleLockMode::Query, 2),
         (StyleLockMode::On, 4),
+        (StyleLockMode::OnSilent, 1),
+        (StyleLockMode::Set, 4),
     ] {
         let buf = codec::build_subpacket_style_lock(0x0063, mode);
         let mut want = vec![0u8; 136];
