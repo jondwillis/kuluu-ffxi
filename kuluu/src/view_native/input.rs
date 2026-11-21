@@ -376,6 +376,16 @@ fn qe_sweep(rotate_dir: i32, first_person: bool, distance: f32, dt: f32) -> f32 
     rate * dt
 }
 
+/// Whether a Q/E sweep turns a player that `lock` holds in place. The reference turns the body under
+/// Bind (11) in chase view, while Sleep I, petrification, stun and terror hold it (kuluu-next-f6s0.35.6).
+fn held_qe_turns_body(
+    lock: kuluu_render::movement_lock::MovementLock,
+    dead: bool,
+    first_person: bool,
+) -> bool {
+    lock.holds_in_place() && lock.allows_turning() && !dead && !first_person
+}
+
 /// A Q/E `sweep` the player cannot take, so the camera turns alone: behind the player it follows round
 /// at the catch ([`ChaseCamera::turn_owed`]), in first person the view turns at once.
 fn turn_camera_alone(chase: &mut ChaseCamera, first_person: bool, sweep: f32) {
@@ -1477,10 +1487,12 @@ pub fn dispatch_movement_system(
             chase.orbit_radius(),
             time.delta_secs(),
         );
-        if status_lock.holds_in_place()
-            && status_lock.allows_turning()
-            && !kuluu_render::hud::death_prompt::is_dead(&state)
-        {
+        let dead = kuluu_render::hud::death_prompt::is_dead(&state);
+        let qe_turns_body = held_qe_turns_body(status_lock, dead, first_person) && sweep != 0.0;
+        if !qe_turns_body {
+            locals.qe_facing = None;
+        }
+        if status_lock.holds_in_place() && status_lock.allows_turning() && !dead {
             let forward = pick_mag(
                 (i32::from(bindings.pressed(Action::MoveForward, keys))
                     - i32::from(bindings.pressed(Action::MoveBackward, keys)))
@@ -1492,11 +1504,22 @@ pub fn dispatch_movement_system(
                     - i32::from(bindings.pressed(Action::TurnLeft, keys))) as f32,
                 pad_move.x,
             );
+            let pos = state.snapshot.self_pos;
             let facing = (!first_person && !locked && (forward != 0.0 || steer != 0.0))
-                .then(|| camera_relative_motion_yaw(chase.yaw, chase.pitch, forward, steer));
+                .then(|| camera_relative_motion_yaw(chase.yaw, chase.pitch, forward, steer))
+                .or_else(|| {
+                    // Bind keeps the standing Q/E body turn; the camera still owes the sweep below.
+                    qe_turns_body.then(|| {
+                        let facing = locals
+                            .qe_facing
+                            .unwrap_or_else(|| yaw_for_heading(pos.heading))
+                            + sweep;
+                        locals.qe_facing = Some(facing);
+                        facing
+                    })
+                });
             if let Some(facing) = facing {
                 let heading = heading_for_yaw(facing);
-                let pos = state.snapshot.self_pos;
                 if heading != pos.heading {
                     let _ = cmd_tx.0.try_send(AgentCommand::Move {
                         x: pos.pos.x,
@@ -5533,6 +5556,79 @@ mod tests {
             } else {
                 assert_eq!(left.0, before.0, "effect {effect}: left cannot turn");
                 assert_eq!(right.0, before.0, "effect {effect}: right cannot turn");
+            }
+        }
+    }
+
+    /// Bind (11) admits the stationary Q/E body turn; the hard locks and death refuse it, and first
+    /// person keeps its own view turn (kuluu-next-f6s0.35.6 recorded chase view only).
+    #[test]
+    fn held_qe_body_turn_admission_follows_each_effect() {
+        use kuluu_render::movement_lock::MovementLock;
+        for (effects, admits) in [
+            (&[11u16][..], true),
+            (&[2][..], false),
+            (&[7][..], false),
+            (&[10][..], false),
+            (&[28][..], false),
+            (&[11, 2][..], false),
+            (&[][..], false),
+            (&[19][..], false),
+        ] {
+            let lock = MovementLock::from_effects(effects);
+            assert_eq!(
+                held_qe_turns_body(lock, false, false),
+                admits,
+                "effects {effects:?}"
+            );
+            assert!(!held_qe_turns_body(lock, true, false), "dead {effects:?}");
+            assert!(
+                !held_qe_turns_body(lock, false, true),
+                "first person {effects:?}"
+            );
+        }
+    }
+
+    /// Held Q then E under each holding effect: Bind turns the body both ways at a fixed position, the
+    /// hard locks keep heading and position, and the camera owes each sweep in every case.
+    #[test]
+    fn held_qe_turns_a_bound_body_in_place_and_hard_locks_hold_it() {
+        for effect in [2u16, 7, 10, 11, 28] {
+            let mut drive = MoveDrive::new();
+            drive
+                .app
+                .world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .status_icons = vec![effect];
+            let before = drive.tick();
+            drive.press(KeyCode::KeyQ);
+            let left = drive.run(ROTATE_TICKS).pop().unwrap();
+            let owed_left = drive.turn_owed();
+            drive.release(KeyCode::KeyQ);
+            drive.press(KeyCode::KeyE);
+            let right = drive.run(ROTATE_TICKS).pop().unwrap();
+            drive.release(KeyCode::KeyE);
+            assert_eq!(left.1, before.1, "effect {effect}: Q stays in place");
+            assert_eq!(right.1, before.1, "effect {effect}: E stays in place");
+            assert!(
+                (owed_left - orbit_radians()).abs() < 1e-4,
+                "effect {effect}: the camera owes Q's sweep, got {owed_left}"
+            );
+            if effect == 11 {
+                let q_turn = turned(before.0, left.0);
+                assert!(
+                    (q_turn - orbit_radians()).abs() < HEADING_UNIT_RAD,
+                    "bind: Q turned {q_turn} rad, want {}",
+                    orbit_radians()
+                );
+                assert!(
+                    turned(before.0, right.0).abs() < HEADING_UNIT_RAD,
+                    "bind: E turns the body back"
+                );
+            } else {
+                assert_eq!(left.0, before.0, "effect {effect}: Q cannot turn");
+                assert_eq!(right.0, before.0, "effect {effect}: E cannot turn");
             }
         }
     }
