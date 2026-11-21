@@ -8301,3 +8301,18 @@ fn bazaar_shopping_enter_logs_the_browse_line_in_mode_121() {
     assert!(decode_bazaar_shopping_line(&body).is_none());
     assert!(decode_bazaar_shopping_line(&[0u8; 8]).is_none());
 }
+
+#[test]
+fn spell_display_name_prefers_the_install_name_with_its_punctuation() {
+    let install: std::collections::HashMap<u16, String> =
+        [(338u16, "Utsusemi: Ichi".to_string())].into();
+    assert_eq!(
+        super::spell_display_name(Some(&install), 338),
+        "Utsusemi: Ichi"
+    );
+    // An id the install lacks, and an install-less run, use the built-in name.
+    let built_in = ffxi_vocab::spell_names::lookup(1).expect("Cure present");
+    assert_eq!(super::spell_display_name(Some(&install), 1), built_in);
+    assert_eq!(super::spell_display_name(None, 1), built_in);
+    assert_eq!(super::spell_display_name(None, 0xFFFF), "spell #65535");
+}

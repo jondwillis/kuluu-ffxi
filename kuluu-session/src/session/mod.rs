@@ -7495,7 +7495,7 @@ fn compose_mes_basic(
     let refs = table.resource_refs(index);
     let resolved: Vec<String> = refs
         .iter()
-        .map(|r| mes_basic_resource_name(r.kind, numbers[r.slot] as u32))
+        .map(|r| mes_basic_resource_name(tables, r.kind, numbers[r.slot] as u32))
         .collect();
     let item_slots = table.item_refs(index);
     let item_names: Vec<String> = item_slots
@@ -7543,14 +7543,16 @@ fn compose_mes_basic(
     )
 }
 
-fn mes_basic_resource_name(kind: sysmes::MesBasicResource, id: u32) -> String {
+fn mes_basic_resource_name(
+    tables: &MesBasicTables,
+    kind: sysmes::MesBasicResource,
+    id: u32,
+) -> String {
     match kind {
         sysmes::MesBasicResource::CombatSkill => ffxi_vocab::skill_names::lookup(id as u8)
             .map(str::to_string)
             .unwrap_or_else(|| format!("skill #{id}")),
-        sysmes::MesBasicResource::Spell => ffxi_vocab::spell_names::lookup(id as u16)
-            .map(str::to_string)
-            .unwrap_or_else(|| format!("spell #{id}")),
+        sysmes::MesBasicResource::Spell => tables.spell_log_name(id as u16),
         sysmes::MesBasicResource::WeaponSkill => ffxi_vocab::tp_move_names::lookup(id as u16)
             .map(str::to_string)
             .unwrap_or_else(|| format!("skill #{id}")),
@@ -7570,6 +7572,38 @@ pub(crate) struct MesBasicTables {
     dat: MesBasicDat,
     items: Option<ffxi_dat::item_dat::ItemTable>,
     trust_speech: Option<ffxi_dat::trust_message::TrustMessageTable>,
+    /// The install's spell names by spell id, which keep the punctuation the
+    /// built-in table drops ("Utsusemi: Ichi"). `None` when the install's
+    /// spell catalog could not be read.
+    spell_names: Option<std::collections::HashMap<u16, String>>,
+}
+
+/// The install's spell names by spell id, read from the spell catalog.
+fn install_spell_names(
+    root: &ffxi_dat::DatRoot,
+) -> Option<std::collections::HashMap<u16, String>> {
+    use ffxi_dat::spell_catalog::{OriginalSpellCatalog, SpellId, SPELL_TEXT_SLOT_COUNT};
+    let catalog = OriginalSpellCatalog::open(root)
+        .map_err(|e| tracing::warn!(error = %e, "no install spell names; battle lines use the built-in names"))
+        .ok()?;
+    Some(
+        (1..SPELL_TEXT_SLOT_COUNT as u16)
+            .filter_map(|id| {
+                let entry = catalog.entry(SpellId(id)).ok()?;
+                (!entry.name.is_empty()).then(|| (id, entry.name.to_owned()))
+            })
+            .collect(),
+    )
+}
+
+fn spell_display_name(
+    install: Option<&std::collections::HashMap<u16, String>>,
+    spell_id: u16,
+) -> String {
+    install
+        .and_then(|names| names.get(&spell_id).cloned())
+        .or_else(|| ffxi_vocab::spell_names::lookup(spell_id).map(str::to_string))
+        .unwrap_or_else(|| format!("spell #{spell_id}"))
 }
 
 impl MesBasicTables {
@@ -7578,6 +7612,7 @@ impl MesBasicTables {
             dat: MesBasicDat::open(root)?,
             items: Some(ffxi_dat::item_dat::ItemTable::open_from_root(root)),
             trust_speech: ffxi_dat::trust_message::TrustMessageTable::open(root),
+            spell_names: install_spell_names(root),
         })
     }
 
@@ -7587,7 +7622,13 @@ impl MesBasicTables {
             dat,
             items: None,
             trust_speech: None,
+            spell_names: None,
         }
+    }
+
+    /// A spell's name as the install prints it, else the built-in name.
+    fn spell_log_name(&self, spell_id: u16) -> String {
+        spell_display_name(self.spell_names.as_ref(), spell_id)
     }
 
     fn item_log_name(&self, item_id: u16) -> String {
