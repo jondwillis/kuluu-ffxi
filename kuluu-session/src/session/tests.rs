@@ -8316,3 +8316,98 @@ fn spell_display_name_prefers_the_install_name_with_its_punctuation() {
     assert_eq!(super::spell_display_name(None, 1), built_in);
     assert_eq!(super::spell_display_name(None, 0xFFFF), "spell #65535");
 }
+
+/// Spell finish category of a 0x028 action packet (cast completes).
+const SPELL_FINISH_CATEGORY: u8 = 4;
+
+/// An enfeeble that lands is two lines from the install's table: the cast
+/// line, then "The <target> is <adjective>." with the adjective read from the
+/// status-effect name table, not the status noun. Self-skips without game
+/// files.
+#[test]
+fn enfeeble_landed_lines_use_the_status_adjective_form() {
+    let Some(root) = test_dat_root() else {
+        eprintln!("skipping: no FFXI install");
+        return;
+    };
+    let Some(table) = MesBasicTables::open(&root) else {
+        eprintln!("skipping: install has no basic-message table");
+        return;
+    };
+    // Status ids: sleep 2, paralysis 4, bind 11, weight 12, slow 13.
+    let cases: [(i64, &str); 5] = [
+        (2, "asleep"),
+        (4, "paralyzed"),
+        (11, "bound"),
+        (12, "weighed down"),
+        (13, "slowed"),
+    ];
+    const PARALYZE: u32 = 58;
+    {
+        let message_num = 236u16;
+        for (status, adjective) in cases {
+            let mut numbers = [0i64; sysmes::PARAM_SLOTS];
+            numbers[MES_PARAM_ACTION_ID] = PARALYZE as i64;
+            numbers[1] = status;
+            let lines = super::build_battle2_line(
+                Some(&table),
+                message_num,
+                "Daisy",
+                "Forest Hare",
+                true,
+                false,
+                status as u32,
+                PARALYZE,
+                SPELL_FINISH_CATEGORY,
+                numbers,
+            );
+            let texts: Vec<&str> = lines.iter().map(|l| l.text.as_str()).collect();
+            let landed = format!("The Forest Hare is {adjective}.");
+            assert_eq!(texts, ["Daisy casts Paralyze.", landed.as_str()]);
+        }
+    }
+}
+
+/// Message 237 ("receives the effect of") and the resist line keep their
+/// wording; only the adjective form moved to the install table.
+#[test]
+fn resist_and_effect_gain_lines_are_unchanged() {
+    let Some(root) = test_dat_root() else {
+        eprintln!("skipping: no FFXI install");
+        return;
+    };
+    let Some(table) = MesBasicTables::open(&root) else {
+        eprintln!("skipping: install has no basic-message table");
+        return;
+    };
+    let build = |message_num: u16| {
+        let mut numbers = [0i64; sysmes::PARAM_SLOTS];
+        numbers[MES_PARAM_ACTION_ID] = 216;
+        numbers[1] = 12;
+        super::build_battle2_line(
+            Some(&table),
+            message_num,
+            "Daisy",
+            "Forest Hare",
+            true,
+            false,
+            12,
+            216,
+            SPELL_FINISH_CATEGORY,
+            numbers,
+        )
+        .iter()
+        .map(|l| l.text.clone())
+        .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        build(85),
+        ["Daisy casts Gravity.", "The Forest Hare resists the spell."]
+    );
+    let gain = build(237);
+    assert_eq!(gain[0], "Daisy casts Gravity.");
+    assert!(
+        gain[1].starts_with("The Forest Hare receives the effect of "),
+        "got: {gain:?}"
+    );
+}

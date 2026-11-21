@@ -7560,6 +7560,12 @@ fn mes_basic_resource_name(
         sysmes::MesBasicResource::StatusEffect => ffxi_vocab::status_names::lookup(id as u16)
             .map(str::to_string)
             .unwrap_or_else(|| format!("status #{id}")),
+        // The install's adjective form ("paralyzed"). Without the install table
+        // the noun is the closest wording left.
+        sysmes::MesBasicResource::StatusAdjective => tables
+            .status_adjective(id as u16)
+            .or_else(|| ffxi_vocab::status_names::lookup(id as u16).map(str::to_string))
+            .unwrap_or_else(|| format!("status #{id}")),
     }
 }
 
@@ -7576,6 +7582,9 @@ pub(crate) struct MesBasicTables {
     /// built-in table drops ("Utsusemi: Ichi"). `None` when the install's
     /// spell catalog could not be read.
     spell_names: Option<std::collections::HashMap<u16, String>>,
+    /// The install's status-effect name table, which holds the adjective
+    /// forms the "is <status>" lines print.
+    status_names: Option<sysmes::StatusNameDat>,
 }
 
 /// The install's spell names by spell id, read from the spell catalog.
@@ -7613,6 +7622,7 @@ impl MesBasicTables {
             items: Some(ffxi_dat::item_dat::ItemTable::open_from_root(root)),
             trust_speech: ffxi_dat::trust_message::TrustMessageTable::open(root),
             spell_names: install_spell_names(root),
+            status_names: sysmes::StatusNameDat::open(root),
         })
     }
 
@@ -7623,7 +7633,13 @@ impl MesBasicTables {
             items: None,
             trust_speech: None,
             spell_names: None,
+            status_names: None,
         }
+    }
+
+    /// A status effect's adjective form ("paralyzed") from the install table.
+    fn status_adjective(&self, status_id: u16) -> Option<String> {
+        self.status_names.as_ref()?.adjective(status_id)
     }
 
     /// A spell's name as the install prints it, else the built-in name.

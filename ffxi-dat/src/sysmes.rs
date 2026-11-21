@@ -19,7 +19,8 @@
 use crate::dmsg::{
     self, parse_inline_tag, split_alternative, InlineTag, StringDat, ALT_OPEN, CC_AUTO,
     CC_INLINE_TAG, CC_NEWLINE, CC_NUM, INLINE_KIND_ITEM_ANY, INLINE_KIND_ITEM_PLURAL,
-    INLINE_KIND_NUM2, INLINE_KIND_STATUS, MARKER_ITEM, MARKER_KEY_ITEM, PRINTABLE,
+    INLINE_KIND_NUM2, INLINE_KIND_STATUS, INLINE_KIND_STATUS_ADJECTIVE, MARKER_ITEM,
+    MARKER_KEY_ITEM, PRINTABLE,
 };
 
 /// The system-message table's file id; `ROM/27/76.DAT` on the horizonxi-2023
@@ -220,6 +221,43 @@ pub enum MesBasicResource {
     WeaponSkill,
     JobAbility,
     StatusEffect,
+    /// The effect's adjective form ("paralyzed"), see [`StatusNameDat`].
+    StatusAdjective,
+}
+
+/// The status-effect name table, `ROM/27/74.DAT` on the horizonxi-2023 row.
+/// Entry `id` holds the effect's noun ("paralysis") and entry
+/// `id + ADJECTIVE_OFFSET` its adjective ("paralyzed"), which is the form
+/// the basic-message table's "is <status>" lines print.
+pub const STATUS_NAME_FILE_ID: u32 = 7029;
+const STATUS_ADJECTIVE_OFFSET: usize = 512;
+const STATUS_NAME_PROBE_INDEX: usize = 4;
+const STATUS_NAME_PROBE_TEXT: &str = "paralysis";
+
+pub struct StatusNameDat {
+    dat: StringDat,
+}
+
+impl StatusNameDat {
+    pub fn open(root: &crate::DatRoot) -> Option<Self> {
+        let path = root.resolve(STATUS_NAME_FILE_ID).ok()?.path_under(root);
+        let bytes = std::fs::read(path).ok()?;
+        let dat = StringDat::parse(&bytes).ok()?;
+        dat.text(STATUS_NAME_PROBE_INDEX)?
+            .eq_ignore_ascii_case(STATUS_NAME_PROBE_TEXT)
+            .then_some(Self { dat })
+    }
+
+    /// The effect's adjective form, `None` for a placeholder or absent entry.
+    pub fn adjective(&self, status_id: u16) -> Option<String> {
+        let text = self
+            .dat
+            .text(STATUS_ADJECTIVE_OFFSET + status_id as usize)?;
+        let placeholder = text.is_empty()
+            || text == "(None)"
+            || (text.starts_with("ST") && text[2..].bytes().all(|b| b.is_ascii_digit()));
+        (!placeholder).then_some(text)
+    }
 }
 
 /// One resource name a basic-message entry needs: the id sits in message
@@ -543,6 +581,9 @@ fn compose(entry: &[u8], params: &SysMesParams) -> Composed {
                     }
                     None if tag.kind == INLINE_KIND_STATUS => {
                         c.push_resource(MesBasicResource::StatusEffect, slot, params)
+                    }
+                    None if tag.kind == INLINE_KIND_STATUS_ADJECTIVE => {
+                        c.push_resource(MesBasicResource::StatusAdjective, slot, params)
                     }
                     None => c.fully_rendered = false,
                 }

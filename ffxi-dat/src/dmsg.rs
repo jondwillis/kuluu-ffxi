@@ -107,6 +107,10 @@ pub(crate) const INLINE_KIND_KEY_ITEM: u8 = 0x33;
 /// whose LSB counterpart names the slot `<status>`
 /// (vendor/server/src/map/enums/msg_basic.h MsgBasic UsesSkillGainsEffect).
 pub(crate) const INLINE_KIND_STATUS: u8 = 0x13;
+/// Status-effect name in its adjective form ("paralyzed") for the effect id
+/// the parameter holds. The "is <status>" lines of the basic-message table
+/// (entries 203 and 236) use it.
+pub(crate) const INLINE_KIND_STATUS_ADJECTIVE: u8 = 0x14;
 /// Weather name, adjective form ("dusty"), of the weather id the parameter
 /// holds. The weather forecaster's lines in zone 245 use it and
 /// [`INLINE_KIND_WEATHER`].
