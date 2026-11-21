@@ -12,6 +12,7 @@ pub const RANGED_INTERRUPT_ANIMATION: u16 = 0x1FC;
 // action_dat_file_id) and the start categories that carry a cast-loop routine (the "ca??" family).
 pub const CATEGORY_SKILL_FINISH: u8 = 3;
 pub const CATEGORY_MAGIC_FINISH: u8 = 4;
+pub const CATEGORY_ITEM_FINISH: u8 = 5;
 pub const CATEGORY_ABILITY_FINISH: u8 = 6;
 pub const CATEGORY_SKILL_START: u8 = 7;
 pub const CATEGORY_ITEM_START: u8 = 9;

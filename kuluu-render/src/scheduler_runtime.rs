@@ -3057,13 +3057,14 @@ pub fn action_dat_file_id(
     // carries per result. Only the "finish" action categories carry that completed skill —
     // start categories drive the caster's cast-loop motion instead (see
     // ffxi_actor_render::action_routine). vendor/server enums/action/category.h:
-    // 3 = weaponskill finish, 4 = magic finish, 6 = job-ability finish.
+    // 3 = weaponskill finish, 4 = magic finish, 5 = item finish, 6 = job-ability finish.
     use ffxi_proto::melee::{
-        CATEGORY_ABILITY_FINISH, CATEGORY_MAGIC_FINISH, CATEGORY_MOB_SKILL_FINISH,
-        CATEGORY_PET_SKILL_FINISH, CATEGORY_SKILL_FINISH,
+        CATEGORY_ABILITY_FINISH, CATEGORY_ITEM_FINISH, CATEGORY_MAGIC_FINISH,
+        CATEGORY_MOB_SKILL_FINISH, CATEGORY_PET_SKILL_FINISH, CATEGORY_SKILL_FINISH,
     };
     match action_kind {
         CATEGORY_SKILL_FINISH => weapon_skill_file_id(animation?, race?, main_dll?),
+        CATEGORY_ITEM_FINISH => item_file_id(animation?),
         CATEGORY_MAGIC_FINISH => ffxi_vocab::action_anim::spell_file_id(action_id, animation),
         CATEGORY_ABILITY_FINISH => ffxi_vocab::action_anim::ability_file_id(action_id, animation),
         // research/xim MobAbilityTable.kt getFileTableOffset - mob skills (category 11) and pet
@@ -3078,6 +3079,23 @@ pub fn action_dat_file_id(
         // names from the ranged model (crate::ranged_motion).
         _ => None,
     }
+}
+
+// An item finish keys its effect DAT by the received result animation, never by the item id:
+// selectors below 100 sit on one file-table base and the rest on a second one
+// (docs/item-use-motion-observations.json). That DAT's `main` links the caster's own finish
+// routine, so the drink or eat completion plays through the same flatten as a spell.
+fn item_file_id(animation: u16) -> Option<u32> {
+    const LOW_BANK: u32 = 0x1330;
+    const HIGH_BANK: u32 = 0xDCA5;
+    let animation = u32::from(animation);
+    Some(
+        if animation >= 100 {
+            HIGH_BANK
+        } else {
+            LOW_BANK
+        } + animation,
+    )
 }
 
 // research/xim AbilityTable.kt getAnimationId — WS file id = race base (FFXiMain.dll) + per-skill index.
@@ -5638,6 +5656,135 @@ mod tests {
             None,
             "a result-less body carries no animation index and resolves to nothing"
         );
+    }
+
+    // The received Potion (30) and Apple Pie (26) selectors name ROM/16/70 and ROM/16/66
+    // (docs/item-use-motion-observations.json); the item id never selects the file.
+    #[test]
+    fn item_finish_keys_the_effect_dat_by_the_received_animation() {
+        const ITEM: u8 = ffxi_proto::melee::CATEGORY_ITEM_FINISH;
+        assert_eq!(
+            action_dat_file_id(4112, Some(30), ITEM, None, None),
+            Some(4942)
+        );
+        assert_eq!(
+            action_dat_file_id(4413, Some(26), ITEM, None, None),
+            Some(4938)
+        );
+        assert_eq!(
+            action_dat_file_id(4413, Some(30), ITEM, None, None),
+            Some(4942),
+            "the selector, not the item id, picks the file"
+        );
+        assert_eq!(
+            action_dat_file_id(0, Some(99), ITEM, None, None),
+            Some(0x1330 + 99)
+        );
+        assert_eq!(
+            action_dat_file_id(0, Some(100), ITEM, None, None),
+            Some(0xDCA5 + 100)
+        );
+        assert_eq!(action_dat_file_id(4112, None, ITEM, None, None), None);
+        assert_eq!(
+            action_dat_file_id(
+                4112,
+                Some(30),
+                ffxi_proto::melee::CATEGORY_ITEM_START,
+                None,
+                None
+            ),
+            None,
+            "the start only poses the caster"
+        );
+    }
+
+    /// The installed Potion and Apple Pie effects play the caster's authored finish motion and a
+    /// particle burst through the same flatten a spell finish uses.
+    #[test]
+    fn installed_item_effects_link_the_caster_finish_motion_and_burst() {
+        const HUME_M_ACTOR_FILE: u32 = 7072;
+        let (Some(actor), Some(global)) = (
+            read_dat(HUME_M_ACTOR_FILE),
+            read_dat(GLOBAL_EFFECT_DIR_FILE_ID),
+        ) else {
+            return;
+        };
+        let (actor, _, _) = parse_action_bytes(&actor);
+        let actor: HashMap<_, _> = actor
+            .into_iter()
+            .map(|s| (ffxi_dat::datid::DatId::from_name(&s.name), s))
+            .collect();
+        let (global, _, _) = parse_action_bytes(&global);
+        for (item, file_id) in [("potion", 4942), ("apple pie", 4938)] {
+            let bytes = read_dat(file_id).unwrap_or_else(|| panic!("{item} effect DAT"));
+            let (effect, _, _) = parse_action_bytes(&bytes);
+            let lookup = RoutineLookup::new()
+                .with_dat(&effect)
+                .with_actor(&actor)
+                .with_dat(&global);
+            let active = ActiveScheduler::from_routine(&lookup, b"main")
+                .unwrap_or_else(|| panic!("{item} main flattens"));
+            let has = |kind| active.stages.iter().any(|s| s.stage.kind == kind);
+            assert!(has(StageKind::Motion), "{item}: caster finish motion");
+            assert!(has(StageKind::Particle), "{item}: effect burst");
+        }
+    }
+
+    fn item_dispatch_app() -> (App, Entity) {
+        bevy::tasks::AsyncComputeTaskPool::get_or_init(Default::default);
+        let mut app = App::new();
+        app.init_resource::<crate::snapshot::EventLog>()
+            .init_resource::<crate::scene::TrackedEntities>()
+            .init_resource::<ActionDatCache>()
+            .add_systems(Update, dispatch_action_started);
+        let actor = app.world_mut().spawn_empty().id();
+        app.world_mut()
+            .resource_mut::<crate::scene::TrackedEntities>()
+            .by_id
+            .insert(ITEM_USER, actor);
+        (app, actor)
+    }
+
+    const ITEM_USER: u32 = 9;
+
+    fn push_item_action(app: &mut App, action_kind: u8, action_id: u32, animation: u16) {
+        app.world_mut()
+            .resource_mut::<crate::snapshot::EventLog>()
+            .push(kuluu_snapshot::ViewerEvent::ActionStarted {
+                actor_id: ITEM_USER,
+                action_id,
+                action_kind,
+                target_id: Some(ITEM_USER),
+                result: None,
+                animation: Some(animation),
+                outcome: None,
+                first_value: Some(0),
+            });
+    }
+
+    // A movement interruption delivers category 9 `spit` and no finish
+    // (docs/item-use-motion-observations.json): nothing is loaded or scheduled.
+    #[test]
+    fn item_interrupt_after_start_leaves_no_effect() {
+        let (mut app, actor) = item_dispatch_app();
+        push_item_action(&mut app, 9, u32::from_le_bytes(*b"cait"), 0);
+        push_item_action(&mut app, 9, u32::from_le_bytes(*b"spit"), 0);
+        app.update();
+        assert!(app.world().resource::<ActionDatCache>().pending.is_empty());
+        assert!(app.world().resource::<ActionDatCache>().tasks.is_empty());
+        assert!(!app.world().entity(actor).contains::<ActiveSchedulers>());
+    }
+
+    #[test]
+    fn item_finish_after_start_requests_the_selected_effect() {
+        let (mut app, _) = item_dispatch_app();
+        push_item_action(&mut app, 9, u32::from_le_bytes(*b"cait"), 0);
+        push_item_action(&mut app, 5, 4112, 30);
+        app.update();
+        let cache = app.world().resource::<ActionDatCache>();
+        let files: Vec<u32> = cache.pending.iter().map(|(file, _)| *file).collect();
+        assert_eq!(files, [4942]);
+        assert!(cache.tasks.contains_key(&4942));
     }
 
     // A 0x0B SoundOnTarget is the victim's impact, a 0x53 SoundOnCaster the attacker's whoosh;
