@@ -447,9 +447,11 @@ const AUTOTRANSLATE_CLOSE_COLOR: Color = Color::srgb(1.00, 0.35, 0.35);
 const LOG_TEXT_COLOR: Color = Color::srgb(0.95, 0.95, 0.55);
 const ACTION_TEXT_COLOR: Color = Color::srgb(1.00, 1.00, 0.20);
 const YELL_TEXT_COLOR: Color = Color::srgb(1.00, 0.50, 0.50);
-// Baseline reference /echo glyph cores measured (255,255,227..243)
-// (kuluu-next-55j, artifacts/chat-keys-ref-20261029/echo.png).
-const ECHO_TEXT_COLOR: Color = Color::srgb_u8(255, 255, 235);
+// The reference shades /echo and mode 121 glyphs from about (255,255,240) at
+// the top to (255,255,170) at the base. Their bright pixels average about
+// (255,255,218); a flat (255,255,235) read as white beside them
+// (docs/slash-command-november-retrial-observations.json, mode_121_colour).
+const ECHO_TEXT_COLOR: Color = Color::srgb_u8(255, 255, 218);
 // Baseline reference server message glyph cores measure about (206,108,255)
 // over the outdoor log (artifacts/nameplate-size-20261110/reference-v28-wrap/95-wrap.png,
 // reference-v34-chatzone/61-z008.png).

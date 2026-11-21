@@ -169,6 +169,10 @@ pub struct SlashWriters<'w, 's> {
     pub minimap_state: Res<'w, kuluu_render::minimap::MinimapState>,
 
     pub rest_stance: ResMut<'w, kuluu_render::combat_stance::RestStance>,
+    /// Absent without the action shorthand plugin; no style lock request is
+    /// then refused.
+    pub style_lock_wait: Option<ResMut<'w, crate::view_native::style_lock::StyleLockWait>>,
+    pub real_time: Option<Res<'w, Time<Real>>>,
 
     /// Disengage releases the camera lock the same as the H toggle; the slash
     /// and menu paths both funnel through here, so the writer rides the bundle

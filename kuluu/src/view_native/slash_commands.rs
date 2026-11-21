@@ -741,7 +741,8 @@ pub struct ActionShorthandPlugin;
 
 impl Plugin for ActionShorthandPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<SlashCommandRegistry>();
+        app.init_resource::<SlashCommandRegistry>()
+            .init_resource::<super::style_lock::StyleLockWait>();
         app.world_mut()
             .resource_mut::<SlashCommandRegistry>()
             .register("Action shorthand", ACTION_SHORTHAND_COMMANDS)

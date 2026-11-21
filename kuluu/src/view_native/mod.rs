@@ -42,6 +42,7 @@ pub mod perf_hud;
 pub mod qos;
 pub mod screenshot;
 pub mod slash_commands;
+pub mod style_lock;
 pub mod sub_area_report;
 pub mod target_list_hud;
 pub mod text_input;

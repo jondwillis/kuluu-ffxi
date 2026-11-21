@@ -33,6 +33,21 @@ fn minimap_retail_desc(state: &kuluu_render::minimap::MinimapState, zone: Option
     )
 }
 
+/// True when a style lock request may leave the client now. An admitted change
+/// restarts the wait.
+fn style_lock_admitted(
+    slash_writers: &mut SlashWriters,
+    mode: kuluu_session::state::StyleLockMode,
+) -> bool {
+    match (
+        slash_writers.style_lock_wait.as_deref_mut(),
+        slash_writers.real_time.as_deref(),
+    ) {
+        (Some(wait), Some(time)) => wait.admit(mode, time.elapsed()),
+        _ => true,
+    }
+}
+
 /// Apply a parsed slash-command outcome. Disengage (/disengage, /cancel)
 /// releases the camera lock like the H toggle; the lock is a client-side
 /// latch the wire cancel does not touch. Quit hands `/exit` to the logout flow,
@@ -118,6 +133,16 @@ pub(super) fn apply_slash_outcome(
                 .write(CommandFeedbackEmitted(CommandFeedback::game_message(
                     MessageResource::Errors,
                     error_message::WHILE_SITTING,
+                )));
+        }
+        SlashOutcome::Command(AgentCommand::StyleLock { mode })
+            if !style_lock_admitted(slash_writers, mode) =>
+        {
+            slash_writers
+                .feedback
+                .write(CommandFeedbackEmitted(CommandFeedback::game_message(
+                    MessageResource::Errors,
+                    error_message::WAIT_BEFORE_REPEATING,
                 )));
         }
         SlashOutcome::Command(cmd) => {

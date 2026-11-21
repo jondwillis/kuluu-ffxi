@@ -1719,5 +1719,60 @@
         }
       }
     }
+  ],
+  "followup_trials": [
+    {
+      "bead": "kuluu-next-1yjl.38",
+      "date": "2026-11-21",
+      "scope": "Style lock status line colour and the client-side wait between style lock requests.",
+      "artifact_root": "artifacts/implement-c7a1-lock",
+      "reference": {
+        "commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+        "local_changes": "None in build/reference-november.",
+        "game_version": "30261102_0",
+        "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+        "profile": "Launcher baseline, 1280x720, scene effects off, empty DAT and texture overrides, built-in control adapter only.",
+        "profile_manifest": {
+          "file": "ref1/reference-profile.json",
+          "sha256": "7421c9244ea9fdfff9301a268a604378402b8203a28c845dae2c12741f2fb998"
+        },
+        "effective_settings": {
+          "file": "ref1/effective-settings.json",
+          "sha256": "4ddaf3126ef2dd538867a67810332cd6cfb77088f8174707953ded3fa34fba96"
+        },
+        "trace": {
+          "file": "ref1/timeline.jsonl",
+          "sha256": "310b66d1cb3404598f76909b2a3be900ad3dcad46b61dfe77be452bdb5f1a2a7"
+        },
+        "fixture": "Shadecheck (account jwref1102), level 99, standing in Southern San d'Oria (230), solo.",
+        "method": "chat_send through the pinned control adapter, with a passive packet_out/packet_in listener in the adapter's Lua host. Packet times are xi.clock, which tracked wall time without drift over the run."
+      },
+      "kuluu": {
+        "executable": "target/idx-implement-c7a1-lock/debug/kuluu",
+        "executable_sha256": "557e881e4f67d77c502090a3761707788c06c62979d29ceaf99e837df0ab93fb",
+        "profile": "Baseline menu, isolated minimal-ui graphics, 1280x720 logical, 2560x1440 capture.",
+        "fixture": "Shadenative (account jwnat1102), standing in South Gustaberg (107), solo.",
+        "method": "Literal key-drive typing and Enter; chat_line events and frames."
+      },
+      "observations": {
+        "mode_121_colour": "The leading 'y' in reference log text such as 'yStyle lock mode is disabled.' is the second byte of the table entry's 0x1F 0x79 log-mode prefix (system-message entries 267-270). It selects chat mode 121 and carries no other colour. The reference shades mode 121 and /echo glyphs from about (255,255,240) at the top to (255,255,170) at the base. Their bright pixels (R and G above 230) average (255,255,217) in r50.png, (255,255,218) in r38.png, (255,255,220) in r20.png and (255,255,204) in ref1/10-sequence.png. Kuluu drew a flat (255,255,235), which read as white beside them.",
+        "style_lock_requests": "The server answers each style lock request with s2c 0x009: message 270 'Style lock mode is disabled.', 269 'is enabled.', 267 'enabled.', 268 'disabled.', all mode 121. '/lockstyle on' while the lock is on sent 0x053 mode 1 and printed nothing. Bare '/lockstyleset' while on sent mode 4; the server answered 0x067 only. '/lockstyle off' while off sent mode 0 with no answer. Body bytes after offset 1 sometimes held nonzero bytes that varied between sends.",
+        "style_lock_wait": "After '/lockstyle on', '/lockstyle off' or bare '/lockstyleset' left the client, each of those three sent within the wait printed 'You must wait longer before repeating that action.' (mode 123) and sent nothing. Requests of mode 0, 1 and 4 each started the wait, including an off while off and an on while on. Refusals did not restart it: attempts every 1.1 s were refused until 10.85 s after the enable. The query '/lockstyle' was answered during the wait and started none. Admitted at 9.80, 9.86, 9.98 and 10.31 s after the previous request's packet; refused at about 9.72-9.84 s in one single-shot attempt.",
+        "kuluu_after": "With a 9.75 s wait and mode 121 drawn as (255,255,218): '/lockstyle', '/lockstyleset', then '/lockstyle off' about 4 s later print 'Style lock mode is disabled.' and 'Style lock mode enabled.' in pale yellow, then the refusal in pink (nat1/10-sequence.png). '/lockstyle on' and '/lockstyleset' within the wait are refused; the query is answered; '/lockstyle on' 12 s after the last change is admitted (nat1/12-after-wait.png)."
+      },
+      "frames": {
+        "ref1/01-query.png": "93afb3e6bb2a397ef464ad5a20f1651caa78c9f12446cfb6a845e07fcbb14f2d",
+        "ref1/02-set.png": "7f479425aee823c3bc70beb93482d2de1543dc0a66fc0a05dea1a72b6cb32ca5",
+        "ref1/10-sequence.png": "b55def080bdf147fd9c3699a45023b4d52dee37b748413556e6b08a2e8e23530",
+        "nat1/10-sequence.png": "d8fa605b8e892f75c35796d8e90907b66a119b1355836b34cf3c399b030e16f1",
+        "nat1/11-refusals.png": "539f818e34e697ff22361f2fbf4f7faaba743e6b19ea894e16c9261d17082a5d",
+        "nat1/12-after-wait.png": "5d34a286a09abb94e1527eba14e46ada87c2e61f5ffe6d204a461be8488d5463"
+      },
+      "unresolved": [
+        "Kuluu sends mode 4 for '/lockstyle on' while the lock is on; the reference sends mode 1. Kuluu keeps no client-side lock state.",
+        "Whether the reference reads refusal entry 100 or 193; both hold the same text.",
+        "The exact wait. The observed boundary lies between about 9.72 and 9.80 s after the previous request's packet."
+      ]
+    }
   ]
 }

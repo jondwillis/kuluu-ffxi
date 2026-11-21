@@ -446,6 +446,9 @@ pub mod error_message {
     pub const NO_MOG_LOCKER_ACCESS: u16 = 182;
     /// "You cannot use that command inside another character's Mog House."
     pub const ANOTHER_MOG_HOUSE: u16 = 188;
+    /// "You must wait longer before repeating that action." Entry 100 holds
+    /// the same text; the reference's choice between them is unobserved.
+    pub const WAIT_BEFORE_REPEATING: u16 = 193;
 }
 
 /// Entries of [`MessageResource::Notices`] that name the cause of a command
