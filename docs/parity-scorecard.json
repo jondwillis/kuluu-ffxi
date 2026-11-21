@@ -332,7 +332,7 @@
    "family": "slash-commands",
    "scenario": "/returntrust with no argument, outdoors",
    "status": "different",
-   "bead": "kuluu-next-1yjl.11",
+   "bead": "kuluu-next-1yjl.38",
    "evidence": "docs/slash-command-november-retrial-observations.json",
    "reason_class": "needs-fix",
    "reason": "Both clients printed the command echo and error. Kuluu used yellow feedback for the two lines the reference showed in white.",
@@ -1186,7 +1186,7 @@
    "family": "slash-commands",
    "scenario": "/lockstyle with no argument, outdoors",
    "status": "different",
-   "bead": "kuluu-next-1yjl.11",
+   "bead": "kuluu-next-1yjl.38",
    "evidence": "docs/slash-command-november-retrial-observations.json",
    "reason_class": "needs-fix",
    "reason": "Both clients reported that style lock was disabled. The reference used its pale-yellow status-message color and Kuluu displayed ordinary white text.",
@@ -1196,7 +1196,7 @@
    "family": "slash-commands",
    "scenario": "/lockstyleset with no argument, outdoors",
    "status": "missing",
-   "bead": "kuluu-next-1yjl.11",
+   "bead": "kuluu-next-1yjl.38",
    "evidence": "docs/command-sweep-20261111.json",
    "reason_class": "needs-fix",
    "reason": "The initial October comparison records 'Style lock mode enabled.' in the reference and an unsupported warning in Kuluu. A later paired October replay implemented and reproduced the bare response. Re-trial colour and cooldown on the November build.",
@@ -2666,12 +2666,11 @@
   {
    "family": "pets",
    "scenario": "/pet \"Heel\" <me> and /pet \"Stay\" <me> typed: 'uses Heel.'/'uses Stay.' lines",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.11",
-   "evidence": "artifacts/parity-survey-61fc/w6/pairs/c-pk02n.png",
+   "evidence": "docs/action-shorthand-observations.json valid_forms; reference artifacts/shorthand-c7a2/ref1; Kuluu artifacts/shorthand-c7a2/nat1, nat2",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prints '/pet: not supported yet' and sends nothing."
+   "reason": "Kuluu 22d79293: with a jug pet, /pet \"Heel\" <me> and /pet \"Stay\" <me> send the job ability on the target and the server answers '<name> uses Heel.' and 'uses Stay.', as in the reference; unknown names and missing pets give the reference command error."
   },
   {
    "family": "pets",
