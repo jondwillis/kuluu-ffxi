@@ -52,6 +52,9 @@ impl CombatTp {
     pub fn layers(self, pulse_alpha: u8) -> Vec<TpLayer> {
         let (base, overlay) = match self.0 {
             0..=999 => return vec![TpLayer::new(TpTier::Low, self.0, 128)],
+            // At exactly a tier boundary the reference draws one steady full bar.
+            1000 => return vec![TpLayer::new(TpTier::FullAt1000, 1000, 128)],
+            2000 => return vec![TpLayer::new(TpTier::FullAt2000, 1000, 128)],
             1000..=1999 => (TpTier::Low, Some(TpTier::Middle)),
             2000..=2999 => (TpTier::Middle, Some(TpTier::High)),
             _ => (TpTier::High, None),
@@ -69,6 +72,10 @@ pub enum TpTier {
     Low,
     Middle,
     High,
+    /// Steady full bar at exactly 1000 TP.
+    FullAt1000,
+    /// Steady full bar at exactly 2000 TP.
+    FullAt2000,
 }
 
 impl TpTier {
@@ -78,6 +85,8 @@ impl TpTier {
             Self::Low => 0x8000_60b0,
             Self::Middle => 0x8000_b060,
             Self::High => 0x8020_60d0,
+            Self::FullAt1000 => 0x8000_f0f0,
+            Self::FullAt2000 => 0x8020_f0f0,
         }
     }
 }
@@ -191,15 +200,15 @@ mod tests {
 
     #[test]
     fn tp_layers_preserve_every_recorded_boundary_and_packed_tint() {
-        use TpTier::{High, Low, Middle};
+        use TpTier::{FullAt1000, FullAt2000, High, Low, Middle};
         let cases = [
             (0, 0, vec![(Low, 0)]),
             (390, 390, vec![(Low, 390)]),
             (999, 999, vec![(Low, 999)]),
-            (1000, 1000, vec![(Low, 1000), (Middle, 1000)]),
+            (1000, 1000, vec![(FullAt1000, 1000)]),
             (1001, 1001, vec![(Low, 1000), (Middle, 0)]),
             (1999, 1999, vec![(Low, 1000), (Middle, 998)]),
-            (2000, 2000, vec![(Middle, 1000), (High, 999)]),
+            (2000, 2000, vec![(FullAt2000, 1000)]),
             (2001, 2001, vec![(Middle, 1000), (High, 1000)]),
             (2002, 2002, vec![(Middle, 1000), (High, 0)]),
             (2999, 2999, vec![(Middle, 1000), (High, 997)]),
@@ -217,7 +226,7 @@ mod tests {
             assert_eq!(layers.len(), expected.len());
             for (index, (layer, (tier, thousandths))) in layers.iter().zip(expected).enumerate() {
                 assert_eq!((layer.tier, layer.thousandths), (tier, thousandths));
-                let alpha = if capped >= 1000 && index == 0 {
+                let alpha = if capped >= 1000 && index == 0 && !matches!(capped, 1000 | 2000) {
                     227
                 } else {
                     128

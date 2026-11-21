@@ -156,6 +156,8 @@ fn tier_color(tier: TpTier) -> Color {
         TpTier::Low => vitals::TP_LOW,
         TpTier::Middle => vitals::TP_MIDDLE,
         TpTier::High => vitals::TP_HIGH,
+        TpTier::FullAt1000 => vitals::TP_FULL_1000,
+        TpTier::FullAt2000 => vitals::TP_FULL_2000,
     })
 }
 

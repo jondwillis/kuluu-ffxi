@@ -421,10 +421,13 @@ pub mod bar {
         /// from [`TP_LOW`] with the green and blue parts exchanged, as the
         /// reference tints exchange them; not sampled from a reference frame.
         pub const TP_MIDDLE: [u8; 3] = [126, 202, 197];
-        /// The layer that grows from 2000 TP and pulses at 3000. Derived like
-        /// [`TP_MIDDLE`], with more blue and a little red; not sampled from a
-        /// reference frame.
-        pub const TP_HIGH: [u8; 3] = [138, 162, 251];
+        /// The layer that grows from 2000 TP and pulses at 3000. Bright
+        /// phase measured as lavender in the paired reference frames.
+        pub const TP_HIGH: [u8; 3] = [185, 181, 255];
+        /// Steady full bar at exactly 1000 TP: bright cyan, not pulsing.
+        pub const TP_FULL_1000: [u8; 3] = [142, 255, 255];
+        /// Steady full bar at exactly 2000 TP: pale cyan-white, not pulsing.
+        pub const TP_FULL_2000: [u8; 3] = [185, 255, 255];
 
         pub const HP_LABEL: [u8; 3] = [224, 140, 150];
         pub const MP_LABEL: [u8; 3] = [214, 208, 130];
@@ -588,7 +591,10 @@ mod tests {
             text_size::TITLE,
             text_size::BODY,
         ] {
-            assert!((resolve(length.val()) - length.pt()).abs() < 1e-4, "{length:?}");
+            assert!(
+                (resolve(length.val()) - length.pt()).abs() < 1e-4,
+                "{length:?}"
+            );
             let FontSize::Rem(rem) = FontSize::from(length) else {
                 panic!("a scale length is a rem font size");
             };

@@ -103,7 +103,8 @@ fn tp_layers_follow_the_tier_arithmetic() {
         let bar = TpBar::new(value, 64);
         assert_eq!(bar.base.tier, layers[0].tier, "{tp}");
         assert_eq!(bar.base.percent, layers[0].fraction() * 100.0, "{tp}");
-        assert_eq!(bar.base.opacity, if tp < 1000 { 1.0 } else { 0.5 }, "{tp}");
+        let steady = tp < 1000 || tp == 1000 || tp == 2000;
+        assert_eq!(bar.base.opacity, if steady { 1.0 } else { 0.5 }, "{tp}");
         assert_eq!(
             bar.overlay.map(|layer| (layer.tier, layer.percent)),
             layers
@@ -181,4 +182,28 @@ fn the_panel_is_laid_out_in_scalable_units_and_draws_no_client_art() {
         assert!(world.get::<ByteSpaceUiQuad>(entity).is_none());
         assert_eq!(world.get::<Pickable>(entity), Some(&Pickable::IGNORE));
     }
+}
+
+#[test]
+fn tp_gauge_is_one_steady_full_bar_at_exact_1000_and_2000() {
+    for (tp, colour) in [(1000, vitals::TP_FULL_1000), (2000, vitals::TP_FULL_2000)] {
+        let bar = TpBar::new(CombatTp::new(tp), 40);
+        assert_eq!(bar.base.percent, 100.0);
+        assert_eq!(bar.base.opacity, 1.0, "pulse alpha must not apply at {tp}");
+        assert_eq!(bar.overlay().percent, 0.0);
+        assert_eq!(tier_color(bar.base.tier), rgb(colour));
+    }
+    for tp in [1073, 2073] {
+        let bar = TpBar::new(CombatTp::new(tp), 40);
+        assert!(bar.base.opacity < 1.0);
+        assert!(bar.overlay.is_some());
+    }
+}
+
+#[test]
+fn tp_high_tint_is_lavender_with_red_close_to_green_and_blue_highest() {
+    let [r, g, b] = vitals::TP_HIGH;
+    assert!(b > r && b > g);
+    assert!(r.abs_diff(g) <= 10, "red close to green");
+    assert!(r >= 170, "lighter than the former periwinkle (138,162,251)");
 }
