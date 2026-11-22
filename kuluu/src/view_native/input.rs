@@ -5490,6 +5490,52 @@ mod tests {
         fn run(&mut self, ticks: usize) -> Vec<(u8, Vec2)> {
             (0..ticks).map(|_| self.tick()).collect()
         }
+
+        /// Runs `ticks` ticks and returns every Move they sent, unlike [`Self::tick`], which keeps
+        /// only the last one.
+        fn moves_over(&mut self, ticks: usize) -> Vec<AgentCommand> {
+            let mut moves = Vec::new();
+            for _ in 0..ticks {
+                self.app
+                    .world_mut()
+                    .resource_mut::<Time<Fixed>>()
+                    .advance_by(Duration::from_secs_f32(1.0 / RETAIL_MOVE_TICKS_PER_SEC));
+                self.app.update();
+                while let Ok(cmd) = self.commands.try_recv() {
+                    if let AgentCommand::Move { x, y, z, heading } = cmd {
+                        let mut scene = self.app.world_mut().resource_mut::<SceneState>();
+                        scene.snapshot.self_pos.pos = WireVec3 { x, y, z };
+                        scene.snapshot.self_pos.heading = heading;
+                        moves.push(cmd);
+                    }
+                }
+            }
+            moves
+        }
+    }
+
+    /// The session cancels a spell in flight on any translated Move, so a player who stops and
+    /// stands must send none: not from the terrain settle, the heading, or float noise.
+    #[test]
+    fn a_player_who_stops_sends_no_move_while_standing() {
+        const STOP_TICKS: usize = 4;
+        const STANDING_TICKS: usize = 90;
+        use crate::view_native::walker::terrain_policy::TerrainPolicy;
+        for policy in [TerrainPolicy::Reference, TerrainPolicy::Smoothed] {
+            let mut drive = MoveDrive::new();
+            drive.app.insert_resource(policy);
+            drive.press(KeyCode::KeyW);
+            let run = drive.run(SETTLE_TICKS);
+            assert_ne!(
+                run.first().map(|t| t.1),
+                run.last().map(|t| t.1),
+                "{policy:?} run moves"
+            );
+            drive.release(KeyCode::KeyW);
+            drive.run(STOP_TICKS);
+            let moves = drive.moves_over(STANDING_TICKS);
+            assert!(moves.is_empty(), "{policy:?} standing sent {moves:?}");
+        }
     }
 
     /// Compact A and D run to the camera's left and right and leave the camera
