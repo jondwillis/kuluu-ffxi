@@ -6499,6 +6499,9 @@ pub struct SnapshotActorState {
     /// run = speed > speed_base (LSB UpdateSpeed multiplies `speed` only). Mount entries carry
     /// their rider's values because a mount actor has no motion of its own.
     wire_gait: Option<(u8, u8)>,
+    /// A PC's animationSpeed byte, the base its seen ground speed is measured against when choosing
+    /// its locomotion clip and rate (`crate::actor_motion::observed_motion_speed`). `None` for other kinds.
+    pc_speed_base: Option<u8>,
     /// This entity's half of the look-at gate chain: whether its stamped record Type makes it aimable
     /// at all (`crate::look_at_gates::look_at_target_record_allows`, over the byte retail stamps at
     /// `ent+0xEE` from the 0x0E `look.size`; doors, lifts and ships are never look-at targets).
@@ -6524,6 +6527,7 @@ impl SnapshotActorState {
             mount_is_chocobo: false,
             special: ffxi_actor::actor_state::SpecialPose::default(),
             wire_gait: None,
+            pc_speed_base: None,
             look_at_target_record_allowed: false,
         }
     }
@@ -6749,6 +6753,8 @@ pub fn tick_live_ffxi_actors(
                             | kuluu_snapshot::EntityKind::Npc
                     )
                     .then(|| (e.speed, e.speed_base)),
+                    pc_speed_base: (e.kind == kuluu_snapshot::EntityKind::Pc)
+                        .then_some(e.speed_base),
                     look_at_target_record_allowed: look_at_gates::look_at_target_record_allows(
                         e.look.as_ref(),
                     ),
@@ -6782,6 +6788,7 @@ pub fn tick_live_ffxi_actors(
                         mount_is_chocobo: presented_mount.is_chocobo(),
                         special: ffxi_actor::actor_state::SpecialPose::default(),
                         wire_gait: None,
+                        pc_speed_base: None,
                         // A mount actor mirrors its rider's entity look, and retail has no separate
                         // record for a mount at all (the rider is the entity), so it inherits the
                         // rider's verdict rather than inventing one.
@@ -7046,6 +7053,18 @@ pub fn tick_live_ffxi_actors(
         .as_ref()
         .is_some_and(|c| !c.interrupted);
     let self_walking = self_move.walking(walk_mode.walking);
+    // The input-driven player's clip and rate follow its packet speed (actor_motion::self_motion_speed).
+    // Scripted walks and mounts keep their own gait owners.
+    let self_locomotion = (self_move.scripted_speed.is_none()
+        && state.snapshot.self_mount.is_none())
+    .then(|| {
+        let position = state.snapshot.self_pos;
+        crate::actor_motion::locomotion_for_motion_speed(crate::actor_motion::self_motion_speed(
+            position.speed,
+            position.speed_base,
+            self_walking,
+        ))
+    });
     let self_target_id = target.id;
     let (self_move_forward, self_move_strafe, self_move_moving, self_move_locked) = (
         self_move.forward,
@@ -7141,12 +7160,30 @@ pub fn tick_live_ffxi_actors(
                     incarnation: _entity.to_bits(),
                 })
             }).flatten();
+            // Input-driven self and seen PCs pick walk or run from their motion speed and play the clip
+            // at its rate (actor_motion::locomotion_for_motion_speed); mounted riders keep the defaults.
+            let speed_locomotion = if drives_from_self_input {
+                self_locomotion.filter(|_| !self_reactor_driven)
+            } else if snap.is_some_and(|s| s.wire_gait.is_none() && !s.mount_or_chocobo)
+                && !matches!(actor.movement_type, MovementType::Flying | MovementType::Sliding)
+            {
+                snap.and_then(|s| s.pc_speed_base)
+                    .and_then(|base| crate::actor_motion::observed_motion_speed(sample.speed, base))
+                    .map(crate::actor_motion::locomotion_for_motion_speed)
+            } else {
+                None
+            };
             let walking = if let Some(presentation) = presentation {
                 presentation.gait == crate::npc_presentation_motion::LocomotionGait::Walk
             } else if drives_from_self_input {
-                self_walking
+                match speed_locomotion {
+                    Some((gait, _)) => gait == crate::npc_presentation_motion::LocomotionGait::Walk,
+                    None => self_walking,
+                }
             } else if let Some((speed, speed_base)) = snap.and_then(|s| s.wire_gait) {
                 actor_state::wire_walking(speed, speed_base)
+            } else if let Some((gait, _)) = speed_locomotion.filter(|_| motion.is_moving(motion_id)) {
+                gait == crate::npc_presentation_motion::LocomotionGait::Walk
             } else {
                 infers_walk_gait(sample.speed)
             };
@@ -7188,6 +7225,8 @@ pub fn tick_live_ffxi_actors(
             // Actors without that provider retain their existing wire-base playback policy.
             let playback_rate = if let Some(presentation) = presentation {
                 presentation.playback_rate
+            } else if let Some((_, rate)) = speed_locomotion.filter(|_| moving_flag) {
+                rate
             } else if moving_flag {
                 snap.and_then(|s| s.wire_gait)
                     .map_or(1.0, |(_, speed_base)| match actor.movement_type {

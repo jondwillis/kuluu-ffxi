@@ -9,6 +9,8 @@ use ffxi_actor::motion_clock::{
 use ffxi_actor::motion_frame::{InvalidMotionNode, MotionFrame};
 use ffxi_actor::motion_queue::{MotionQueue, QueueError};
 
+use crate::npc_presentation_motion::LocomotionGait;
+
 #[derive(Debug, Clone, Copy)]
 pub struct MotionPublication {
     pub sequence: u64,
@@ -202,5 +204,134 @@ impl PreparedActorMotion {
             .sample(&self.admission, &mut self.frame)
             .map_err(PreparedMotionError::Frame)?;
         result
+    }
+}
+
+/// Upper bound on an actor motion speed; faster movement plays the run clip at most three times its
+/// authored rate.
+pub const MAX_MOTION_SPEED: f32 = 3.0;
+
+/// Locomotion clip and nominal playback rate for one actor motion speed.
+///
+/// Motion speed is ground speed over the actor's animation base speed (`SpeedBase * 0.1` yalms per
+/// second), so 1.0 is the pace the run clip is authored for. At or below 0.0001 the actor idles at
+/// the authored rate. Up to 0.5 it walks at three times the motion speed; above that it runs at the
+/// motion speed. The walk clip's authored pace is one third of a run, so both clips stay in step
+/// with the ground at every speed.
+pub fn locomotion_for_motion_speed(motion_speed: f32) -> (LocomotionGait, f32) {
+    if motion_speed <= 0.0001 {
+        (LocomotionGait::Idle, 1.0)
+    } else if motion_speed <= 0.5 {
+        (LocomotionGait::Walk, 3.0 * motion_speed)
+    } else {
+        (LocomotionGait::Run, motion_speed)
+    }
+}
+
+/// Motion speed of the input-driven local player, who moves at its packet speed.
+///
+/// A held move input contributes one full run, or one third under the walk toggle. A positive
+/// packet speed scales that by `speed / speed_base`, so a speed effect changes the stride rate with
+/// the ground speed. A zero packet speed, such as Bind, leaves the input's motion speed unscaled; the
+/// legs keep cycling at the authored rate while the actor stays in place. A zero base carries no
+/// authored rate, so it leaves the speed unscaled too.
+pub fn self_motion_speed(packet_speed: u8, speed_base: u8, walking: bool) -> f32 {
+    let input = if walking {
+        kuluu_snapshot::speed::WALK_SPEED_SCALE
+    } else {
+        1.0
+    };
+    let ratio = if packet_speed == 0 || speed_base == 0 {
+        1.0
+    } else {
+        f32::from(packet_speed) / f32::from(speed_base)
+    };
+    (input * ratio).min(MAX_MOTION_SPEED)
+}
+
+/// Motion speed of an actor seen moving, from its measured ground speed in yalms per second.
+/// `None` for a zero base, which carries no authored rate.
+pub fn observed_motion_speed(ground_speed_yps: f32, speed_base: u8) -> Option<f32> {
+    (speed_base != 0).then(|| {
+        let base_yps = f32::from(speed_base) * kuluu_snapshot::speed::SPEED_TO_YPS;
+        (ground_speed_yps.max(0.0) / base_yps).min(MAX_MOTION_SPEED)
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn base_speed_runs_at_the_authored_rate() {
+        let speed = self_motion_speed(50, 50, false);
+        assert_eq!(speed, 1.0);
+        assert_eq!(
+            locomotion_for_motion_speed(speed),
+            (LocomotionGait::Run, 1.0)
+        );
+    }
+
+    #[test]
+    fn faster_packet_speed_raises_the_run_rate() {
+        let (gait, rate) = locomotion_for_motion_speed(self_motion_speed(75, 50, false));
+        assert_eq!(gait, LocomotionGait::Run);
+        assert!((rate - 1.5).abs() < 1e-6);
+    }
+
+    #[test]
+    fn half_speed_switches_to_a_fast_walk() {
+        let (gait, rate) = locomotion_for_motion_speed(self_motion_speed(25, 50, false));
+        assert_eq!(gait, LocomotionGait::Walk);
+        assert!((rate - 1.5).abs() < 1e-6);
+    }
+
+    #[test]
+    fn just_above_half_speed_runs() {
+        let (gait, rate) = locomotion_for_motion_speed(self_motion_speed(26, 50, false));
+        assert_eq!(gait, LocomotionGait::Run);
+        assert!((rate - 0.52).abs() < 1e-6);
+    }
+
+    #[test]
+    fn walk_toggle_walks_at_the_speed_ratio() {
+        let (gait, rate) = locomotion_for_motion_speed(self_motion_speed(50, 50, true));
+        assert_eq!(gait, LocomotionGait::Walk);
+        assert!((rate - 1.0).abs() < 1e-6);
+        let (gait, rate) = locomotion_for_motion_speed(self_motion_speed(75, 50, true));
+        assert_eq!(gait, LocomotionGait::Walk);
+        assert!((rate - 1.5).abs() < 1e-6);
+    }
+
+    #[test]
+    fn zero_packet_speed_keeps_the_input_rate() {
+        assert_eq!(self_motion_speed(0, 50, false), 1.0);
+        assert_eq!(self_motion_speed(50, 0, false), 1.0);
+    }
+
+    #[test]
+    fn motion_speed_is_capped() {
+        assert_eq!(self_motion_speed(255, 50, false), MAX_MOTION_SPEED);
+        assert_eq!(observed_motion_speed(40.0, 50), Some(MAX_MOTION_SPEED));
+    }
+
+    #[test]
+    fn observed_speed_is_relative_to_the_base() {
+        assert_eq!(observed_motion_speed(5.0, 50), Some(1.0));
+        assert_eq!(observed_motion_speed(7.5, 50), Some(1.5));
+        assert_eq!(observed_motion_speed(5.0, 0), None);
+        assert_eq!(observed_motion_speed(-1.0, 50), Some(0.0));
+    }
+
+    #[test]
+    fn stopped_actor_idles_at_the_authored_rate() {
+        assert_eq!(
+            locomotion_for_motion_speed(0.0),
+            (LocomotionGait::Idle, 1.0)
+        );
+        assert_eq!(
+            locomotion_for_motion_speed(0.0001),
+            (LocomotionGait::Idle, 1.0)
+        );
     }
 }

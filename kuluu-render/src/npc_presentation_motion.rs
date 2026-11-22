@@ -128,13 +128,8 @@ impl RenderMotionState {
     }
 
     fn presentation(&self) -> ActorMotionPresentation {
-        let (gait, playback_rate) = if self.normalized_speed <= 0.0001 {
-            (LocomotionGait::Idle, 1.0)
-        } else if self.normalized_speed <= 0.5 {
-            (LocomotionGait::Walk, 3.0 * self.normalized_speed)
-        } else {
-            (LocomotionGait::Run, self.normalized_speed)
-        };
+        let (gait, playback_rate) =
+            crate::actor_motion::locomotion_for_motion_speed(self.normalized_speed);
         ActorMotionPresentation {
             render_position: self.render_position,
             normalized_speed: self.normalized_speed,
