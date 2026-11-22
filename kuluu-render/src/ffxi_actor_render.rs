@@ -2112,6 +2112,16 @@ impl FfxiRenderActor {
         &self.action_assets
     }
 
+    /// The draw and sheathe sound stages this actor's engage machine reached since the last call.
+    pub(crate) fn take_due_engage_sounds(&mut self) -> Vec<ffxi_dat::scheduler::TimedStage> {
+        self.weapon_holds.take_due_sounds()
+    }
+
+    /// Whether [`Self::take_due_engage_sounds`] has anything to return.
+    pub(crate) fn has_due_engage_sounds(&self) -> bool {
+        !self.weapon_holds.sounds_due.is_empty()
+    }
+
     pub(crate) fn cast_posing(&self) -> bool {
         self.action.is_some_and(|a| a.cast_pose)
     }
@@ -2394,6 +2404,9 @@ struct EngageTimeline {
     holds: Vec<(f32, WeaponHand, bool)>,
     /// The busy stages it runs ([`StageKind::BusyFor`]), by start: (start, end).
     busy: Vec<(f32, f32)>,
+    /// The sound stages it runs, by time. The draw and sheathe sounds are here: `in n` and `out n` start `sinr` and
+    /// `sotr`, which ship in the main-hand weapon's DAT with one sound stage each.
+    sounds: Vec<(f32, ffxi_dat::scheduler::TimedStage)>,
 }
 
 impl EngageTimeline {
@@ -2461,6 +2474,12 @@ fn engage_timeline(
                 (StageKind::BusyFor, _) => out
                     .busy
                     .push((frames(at), frames(at + u32::from(t.stage.duration_frames)))),
+                (
+                    StageKind::SoundOnCaster
+                    | StageKind::SoundOnTarget
+                    | StageKind::SoundNonPositional,
+                    _,
+                ) => out.sounds.push((frames(at), *t)),
                 (StageKind::HandRoutine, Some(hand)) => walk(
                     engage_routines.hand_routine(hand),
                     at,
@@ -2487,6 +2506,7 @@ fn engage_timeline(
     out.motions.sort_by(|a, b| a.0.total_cmp(&b.0));
     out.holds.sort_by(|a, b| a.0.total_cmp(&b.0));
     out.busy.sort_by(|a, b| a.0.total_cmp(&b.0));
+    out.sounds.sort_by(|a, b| a.0.total_cmp(&b.0));
     out
 }
 
@@ -2536,12 +2556,18 @@ pub struct WeaponHolds {
     /// Override changes the running draw or sheathe still owes, by routine time, and that routine's clock.
     pending: Vec<(f32, WeaponHand, bool)>,
     clock: f32,
+    /// Sound stages the running draw or sheathe has not reached yet, by routine time.
+    sounds_pending: Vec<(f32, ffxi_dat::scheduler::TimedStage)>,
+    /// Sound stages the routine clock has passed, waiting for the audio side to take them
+    /// ([`Self::take_due_sounds`]).
+    sounds_due: Vec<ffxi_dat::scheduler::TimedStage>,
 }
 
 impl WeaponHolds {
     /// A draw (`drawn`) or a sheathe has started with this routine's timeline: whatever the routine before it still
     /// owed lands at once, the engaged flag drops, and the new routine's hold changes and, for a draw, the flag's rise
-    /// run on its own clock from its first frame.
+    /// run on its own clock from its first frame. Sounds the replaced routine had not reached do not play: the
+    /// reference behaviour for a draw cut short by a sheathe is not observed.
     fn start(&mut self, drawn: bool, timeline: EngageTimeline) {
         for (_, hand, held) in self.pending.drain(..) {
             self.overrides[hand.index()] = held;
@@ -2550,6 +2576,9 @@ impl WeaponHolds {
         self.engaged = false;
         self.engaged_at = drawn.then(|| timeline.busy_until());
         self.pending = timeline.holds;
+        self.sounds_pending = timeline.sounds;
+        // Bounded when nothing takes them (no audio plugin): only the running routine's stages wait.
+        self.sounds_due.clear();
         self.clock = 0.0;
         self.advance(0.0);
     }
@@ -2569,6 +2598,18 @@ impl WeaponHolds {
         for (_, hand, held) in self.pending.drain(..due) {
             self.overrides[hand.index()] = held;
         }
+        let due = self
+            .sounds_pending
+            .iter()
+            .take_while(|(at, _)| *at <= clock)
+            .count();
+        self.sounds_due
+            .extend(self.sounds_pending.drain(..due).map(|(_, stage)| stage));
+    }
+
+    /// The draw or sheathe sound stages reached since the last call, in routine order.
+    pub(crate) fn take_due_sounds(&mut self) -> Vec<ffxi_dat::scheduler::TimedStage> {
+        std::mem::take(&mut self.sounds_due)
     }
 
     /// Whether `hand` holds its weapon now.
@@ -14294,10 +14335,120 @@ mod pose_resolution_tests {
                     (11.0, WeaponHand::Main, false),
                 ],
                 busy: vec![(0.0, 36.0), (3.0, 43.0), (50.0, 55.0)],
+                sounds: Vec::new(),
             }
         );
         // The sub hand's busy stage starts inside the first one and runs on past it; the main hand's starts after.
         assert_eq!(timeline.busy_until(), 43.0);
+    }
+
+    /// Real DATs: the draw and sheathe sounds resolve from the main-hand weapon's own DAT. Hume M's main-hand model
+    /// 268 (Bronze Sword) names se006065/se006066 and the empty hand (model 0, the fists) se006083/se006084, the two
+    /// pairs the pinned reference requested on engage and battle end.
+    #[test]
+    fn the_weapon_dat_names_the_draw_and_sheathe_sounds() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let dll = main_dll_for_root(root.root()).expect("FFXiMain.dll loads");
+        for (model, draw, sheathe) in [(268_u16, 6065_u32, 6066_u32), (0, 6083, 6084)] {
+            let weapon = crate::look_resolver::equipment_dat_id(&dll, 6, model, 1)
+                .expect("main-hand model resolves");
+            let loaded =
+                load_pc(&root, 1, false, &[weapon], None, Some(weapon), None).expect("load Hume M");
+            let actor = make_render_actor(&loaded, 0, Vec::new(), 1, 0.0, 1.0);
+            let sounds = |routine: DatId| -> Vec<u32> {
+                let assets = actor.action_assets();
+                engage_timeline(routine, &actor.routines, actor.engage_routines)
+                    .sounds
+                    .iter()
+                    .filter_map(|(_, t)| {
+                        ffxi_dat::action::resolve_stage_to_se(
+                            &t.stage.id,
+                            t.stage.kind,
+                            &assets.generators,
+                            &assets.sound_defs,
+                            &assets.seps,
+                            t.stage.sound_range,
+                        )
+                    })
+                    .map(|r| r.se_id)
+                    .collect()
+            };
+            assert_eq!(
+                sounds(actor.engage_routines.draw),
+                vec![draw],
+                "model {model} draw"
+            );
+            assert_eq!(
+                sounds(actor.engage_routines.sheathe),
+                vec![sheathe],
+                "model {model} sheathe"
+            );
+        }
+    }
+
+    /// The draw sound is a stage of `sinr`, which the draw starts 36 routine frames in: the engage machine's clock
+    /// releases it once, when it reaches that frame, and a sheathe started before then drops it.
+    #[test]
+    fn the_draw_releases_its_linked_sound_stage_once_on_its_own_clock() {
+        let routines: HashMap<DatId, Scheduler> = [
+            hand_test_routine(
+                b"in 0",
+                vec![
+                    hand_test_stage(0, StageKind::Motion, 0x05, b"ind?", 0, None),
+                    hand_test_stage(36, StageKind::SubRoutine, 0x03, b"sinr", 0, None),
+                ],
+            ),
+            hand_test_routine(
+                b"sinr",
+                vec![hand_test_stage(
+                    0,
+                    StageKind::SoundOnCaster,
+                    0x0A,
+                    b"sinr",
+                    0,
+                    None,
+                )],
+            ),
+        ]
+        .into_iter()
+        .collect();
+        let pair = EngageRoutines::for_motion_option(0);
+        let timeline = engage_timeline(pair.draw, &routines, pair);
+        let at = 36.0 / crate::scheduler_runtime::SKELETON_FRAME_DIVISOR;
+        assert_eq!(
+            timeline
+                .sounds
+                .iter()
+                .map(|(t, s)| (*t, s.stage.id))
+                .collect::<Vec<_>>(),
+            vec![(at, *b"sinr")]
+        );
+
+        let mut holds = WeaponHolds::default();
+        holds.start(true, timeline.clone());
+        assert!(
+            holds.take_due_sounds().is_empty(),
+            "not reached at the start"
+        );
+        holds.advance(at - 1.0);
+        assert!(holds.take_due_sounds().is_empty());
+        holds.advance(1.0);
+        let due = holds.take_due_sounds();
+        assert_eq!(due.len(), 1);
+        assert_eq!(due[0].stage.kind, StageKind::SoundOnCaster);
+        holds.advance(100.0);
+        assert!(holds.take_due_sounds().is_empty(), "played once");
+
+        holds.start(true, timeline);
+        holds.advance(at - 1.0);
+        holds.start(false, EngageTimeline::default());
+        holds.advance(100.0);
+        assert!(
+            holds.take_due_sounds().is_empty(),
+            "a draw cut short by a sheathe drops its unplayed sound"
+        );
     }
 
     /// The client's hold law (`FFXiMain.dll retail-2026-09` RVA 0x2A153..0x2A1C1): while either hand's routine

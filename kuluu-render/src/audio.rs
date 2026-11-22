@@ -12,6 +12,7 @@ use kuluu_snapshot::ViewerEvent;
 use serde::{Deserialize, Serialize};
 
 pub mod footstep;
+pub mod weapon_draw;
 
 #[derive(Asset, Debug, Clone, TypePath)]
 pub struct PcmAudio {
@@ -977,9 +978,6 @@ pub struct SystemSfxTable {
 
     pub skill_level_up: Option<u32>,
 
-    /// Played when the engaged target dies under the player.
-    pub victory: Option<u32>,
-
     pub ui_chat_open: Option<u32>,
 
     pub ui_chat_send: Option<u32>,
@@ -1002,20 +1000,15 @@ pub struct SystemSfxTable {
 impl SystemSfxTable {
     /// The cues the pinned reference was observed to request, one field at a time.
     ///
-    /// Battle win: se006084 once, when the engaged target dies (artifacts/parity-survey-61fc/g4/
-    /// ref1/client.log, kuluu-next-zm81.6). The level-up pair se012094 and se000007 is not listed:
-    /// the `lvup` routine's own sound stages already request both (scheduler_runtime
-    /// dispatch_sound_stages), so a table entry would play them twice. Other cues stay unmapped
-    /// until observed.
+    /// No cue is mapped yet. Two observed sounds come from routine stages instead, so a table
+    /// entry would play them twice. The level-up pair se012094 and se000007 comes from the
+    /// `lvup` routine (scheduler_runtime dispatch_sound_stages). The sound after a win
+    /// (se006084 unarmed, se006066 with a sword) is the weapon sheathe ([`weapon_draw`]).
+    /// Other cues stay unmapped until observed.
     pub fn reference_baseline() -> Self {
-        Self {
-            victory: Some(REFERENCE_VICTORY_SE),
-            ..Self::default()
-        }
+        Self::default()
     }
 }
-
-const REFERENCE_VICTORY_SE: u32 = 6084;
 
 #[derive(Resource, Default)]
 pub struct SystemSfxCursor {
@@ -1027,8 +1020,6 @@ pub struct SystemSfxCursor {
 pub struct CombatSfxState {
     pub prev_engaged: bool,
     pub prev_battle_count: usize,
-    /// Target id the victory cue already fired for.
-    pub victory_for: Option<u32>,
 }
 
 pub fn fire_combat_sfx_events(
@@ -1050,25 +1041,6 @@ pub fn fire_combat_sfx_events(
         }
     }
     state.prev_engaged = engaged_now;
-
-    let self_target = snap
-        .self_char_id
-        .and_then(|sid| snap.entities.iter().find(|e| e.id == sid))
-        .map(|e| e.bt_target_id)
-        .filter(|&id| id != 0);
-    let target_dead = self_target
-        .and_then(|id| snap.entities.iter().find(|e| e.id == id))
-        .is_some_and(|e| e.is_dead());
-    match self_target {
-        Some(id) if target_dead && state.victory_for != Some(id) => {
-            state.victory_for = Some(id);
-            if let Some(se_id) = table.victory {
-                writer.write(SfxEvent::new(se_id));
-            }
-        }
-        None => state.victory_for = None,
-        _ => {}
-    }
 
     let battle_count = crate::snapshot::rendered_chat(&scene)
         .iter()
@@ -1378,6 +1350,7 @@ impl Plugin for AudioPlugin {
             .init_resource::<ZoneAmbientBed>()
             .add_message::<SfxEvent>()
             .add_plugins(footstep::FootstepSoundPlugin)
+            .add_plugins(weapon_draw::WeaponDrawSoundPlugin)
             .add_systems(
                 Update,
                 (
@@ -1774,8 +1747,10 @@ mod tests {
         }
     }
 
+    /// The win sound is the weapon sheathe, a routine stage: the baseline table requests
+    /// nothing when the engaged target dies, so the sheathe is not doubled.
     #[test]
-    fn victory_cue_fires_once_when_the_engaged_target_dies() {
+    fn the_baseline_requests_no_table_cue_when_the_engaged_target_dies() {
         let mut app = App::new();
         app.add_message::<SfxEvent>()
             .init_resource::<crate::snapshot::SceneState>()
@@ -1786,33 +1761,14 @@ mod tests {
         let mob_id = mob.id;
         let mut snap = snapshot_with(mob, vec![]);
         snap.entities[0].bt_target_id = mob_id;
+        snap.entities[1].hp_pct = Some(0);
         app.world_mut()
             .resource_mut::<crate::snapshot::SceneState>()
             .snapshot = snap;
-        let drain = |app: &mut App| -> Vec<u32> {
-            app.update();
-            let world = app.world_mut();
-            let mut reg = bevy::ecs::system::SystemState::<MessageReader<SfxEvent>>::new(world);
-            reg.get_mut(world)
-                .expect("reader")
-                .read()
-                .map(|e| e.se_id)
-                .collect()
-        };
-        assert!(drain(&mut app).is_empty(), "alive target: no cue");
-        app.world_mut()
-            .resource_mut::<crate::snapshot::SceneState>()
-            .snapshot
-            .entities[1]
-            .hp_pct = Some(0);
-        let fired = drain(&mut app);
-        assert_eq!(fired.len(), 1);
-        assert_eq!(fired[0], 6084);
-        assert_eq!(
-            drain(&mut app).len(),
-            1,
-            "no second cue while the corpse stays targeted (the first message is still buffered)"
-        );
+        app.update();
+        let world = app.world_mut();
+        let mut reg = bevy::ecs::system::SystemState::<MessageReader<SfxEvent>>::new(world);
+        assert_eq!(reg.get_mut(world).expect("reader").read().count(), 0);
     }
 
     #[test]
