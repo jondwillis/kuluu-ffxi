@@ -239,6 +239,8 @@ pub struct SlashWriters<'w, 's> {
 pub struct KeyEventStreams<'w, 's> {
     pub keyboard: MessageReader<'w, 's, KeyboardInput>,
     pub pad: MessageReader<'w, 's, super::gamepad_input::PadKeyEvent>,
+    /// Held keys, for the modifiers a bound press requires.
+    pub held: Option<Res<'w, ButtonInput<KeyCode>>>,
 }
 
 /// The navmesh overlay's visibility latch and cached mesh as one parameter:
@@ -412,6 +414,8 @@ pub(crate) fn text_input_system(
                 let can_fish = slash_writers.fishing_spot.0.is_ready();
                 if let Some(next) = handle_world_key(
                     &ev.logical_key,
+                    ev.key_code,
+                    events.held.as_deref(),
                     &bindings,
                     current_target,
                     target_changed,

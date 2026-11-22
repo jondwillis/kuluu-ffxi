@@ -257,6 +257,21 @@ impl Bindings {
             .any(|b| keys.just_pressed(b.key) && b.mods.matches(keys))
     }
 
+    /// Whether one key event is a press of `action`: its physical key is a bound
+    /// key and the held modifiers match that bind, the test
+    /// [`Self::just_pressed`] applies. A keypad key never stands in for the
+    /// main-keyboard key it shares a logical key with.
+    pub fn matches_press(
+        &self,
+        action: Action,
+        key_code: KeyCode,
+        keys: Option<&ButtonInput<KeyCode>>,
+    ) -> bool {
+        self.action_binds(action).any(|b| {
+            b.key == key_code && keys.map_or(b.mods == Modifiers::NONE, |keys| b.mods.matches(keys))
+        })
+    }
+
     pub fn matches_logical(&self, action: Action, key: &Key) -> bool {
         self.action_binds(action)
             .any(|b| b.mods == Modifiers::NONE && nav_keycode_for(key) == Some(b.key))

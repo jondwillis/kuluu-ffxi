@@ -6,6 +6,8 @@ use kuluu_render::hud::commands_context::CommandsContext;
 #[allow(clippy::too_many_arguments)]
 pub(super) fn handle_world_key(
     key: &Key,
+    key_code: KeyCode,
+    held: Option<&ButtonInput<KeyCode>>,
     bindings: &Bindings,
     current_target: Option<u32>,
     target_changed: bool,
@@ -17,7 +19,9 @@ pub(super) fn handle_world_key(
     if bindings.matches_logical(Action::OpenChat, key) {
         return Some(InputMode::Chat(ChatBuffer::from_world()));
     }
-    if !bindings.matches_logical(Action::ConfirmAction, key) {
+    // The physical binding, as target acquisition reads it: an unbound keypad
+    // Enter must not open Commands through its logical Enter.
+    if !bindings.matches_press(Action::ConfirmAction, key_code, held) {
         return None;
     }
     // The press that selected the target does not also act on it.
@@ -86,10 +90,30 @@ mod tests {
         target: Option<u32>,
         target_changed: bool,
     ) -> (Option<InputMode>, Option<AgentCommand>) {
+        press(
+            scene,
+            target,
+            target_changed,
+            KeyCode::Enter,
+            &Bindings::default(),
+            None,
+        )
+    }
+
+    fn press(
+        scene: &SceneState,
+        target: Option<u32>,
+        target_changed: bool,
+        key_code: KeyCode,
+        bindings: &Bindings,
+        held: Option<&ButtonInput<KeyCode>>,
+    ) -> (Option<InputMode>, Option<AgentCommand>) {
         let (tx, mut rx) = tokio::sync::mpsc::channel(1);
         let next = handle_world_key(
             &Key::Enter,
-            &Bindings::default(),
+            key_code,
+            held,
+            bindings,
             target,
             target_changed,
             false,
@@ -149,5 +173,45 @@ mod tests {
         scene.snapshot.stage = kuluu_snapshot::Stage::Zoning;
         let (next, sent) = confirm(&scene, None, false);
         assert!(next.is_none() && sent.is_none());
+    }
+
+    /// Compact 2 binds world confirmation to main Enter only. Keypad Enter
+    /// shares the logical Enter key but is not bound, so it opens nothing,
+    /// as target acquisition already reads it (kuluu-next-n2df.4).
+    #[test]
+    fn an_unbound_keypad_enter_does_not_open_commands() {
+        let scene = scene(Vec::new());
+        let compact2 = kuluu_render::keybinds::presets::compact2();
+        let (main, _) = press(&scene, None, false, KeyCode::Enter, &compact2, None);
+        assert!(main.is_some(), "the bound main Enter opens Commands");
+        let (keypad, _) = press(&scene, None, false, KeyCode::NumpadEnter, &compact2, None);
+        assert!(keypad.is_none(), "the unbound keypad Enter opens nothing");
+
+        let standard = kuluu_render::keybinds::presets::standard();
+        for key_code in [KeyCode::Enter, KeyCode::NumpadEnter] {
+            let (next, _) = press(&scene, None, false, key_code, &standard, None);
+            assert!(next.is_some(), "Standard binds {key_code:?}");
+        }
+    }
+
+    /// A rebinding with a modifier opens Commands only with that modifier
+    /// held, the rule target acquisition applies.
+    #[test]
+    fn a_modified_confirm_binding_needs_its_modifier() {
+        let scene = scene(Vec::new());
+        let mut bindings = Bindings::empty();
+        bindings.insert(
+            Action::ConfirmAction,
+            kuluu_render::keybinds::KeyBind {
+                key: KeyCode::KeyE,
+                mods: kuluu_render::keybinds::Modifiers::SHIFT,
+            },
+        );
+        let mut held = ButtonInput::<KeyCode>::default();
+        let (bare, _) = press(&scene, None, false, KeyCode::KeyE, &bindings, Some(&held));
+        assert!(bare.is_none());
+        held.press(KeyCode::ShiftLeft);
+        let (shifted, _) = press(&scene, None, false, KeyCode::KeyE, &bindings, Some(&held));
+        assert!(shifted.is_some());
     }
 }
