@@ -2362,12 +2362,11 @@
   {
    "family": "social",
    "scenario": "Unity: leader speech in the join cutscene (Pieuje : ...)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.13",
-   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/uj30.png",
+   "evidence": "artifacts/yxn4.13-c7a1/k1, artifacts/yxn4.13-c7a1/k1-say.txt vs u1-say.txt; artifacts/parity-survey-61fc/w13/pairs/uj30.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu attributes the cutscene-only actor's lines to '???' instead of 'Pieuje'."
+   "reason": "Re-trial 2026-11-21 (kuluu-next-yxn4.13, 29b2233a): Kuluu prints every Pieuje line as 'Pieuje : ...' word for word as the reference uj30 lines; Urbiolaine and speakerless lines unchanged."
   },
   {
    "family": "social",
@@ -10763,10 +10762,10 @@
    "family": "audio",
    "scenario": "Sound effect ids for footsteps and weapon swing",
    "status": "different",
-   "bead": "kuluu-next-zm81.7",
-   "evidence": "artifacts/parity-survey-61fc/w18/notes.md; Kuluu log /tmp/e366/out/client.log; artifacts/parity-survey-e366/g5 and kuluu-next-zm81.7",
+   "bead": "kuluu-next-zm81.8",
+   "evidence": "artifacts/parity-survey-61fc/w18/notes.md; Kuluu log /tmp/e366/out/client.log; artifacts/parity-survey-e366/g5 and kuluu-next-zm81.7; artifacts/zm81.7-c7a1/n1",
    "identity": "november-instrumented-audio",
-   "reason": "Kuluu omitted observed footsteps and the weapon-draw cues. In combat both clients requested the sword swing sequence se006038, se006009 and se006039. The reference used a distinct unarmed sequence.",
+   "reason": "Re-trial 2026-11-21 after kuluu-next-zm81.7 (a38990c0): footstep ids now match (stone se101005, grass se101006, path se101001, ~338 vs ~350 ms cadence, silent at rest) and the swing sequence matched before. Still different: the weapon-draw cue on engage (se006083, kuluu-next-zm81.8) and the engage footstep (kuluu-next-zm81.10).",
    "reason_class": "needs-fix"
   },
   {
