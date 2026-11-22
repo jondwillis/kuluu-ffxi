@@ -2373,6 +2373,18 @@ impl ItemWording {
         (!name.is_empty()).then_some(name)
     }
 
+    /// The install's singular log name for an item ("Orcish armor plate").
+    pub fn item_log_name(&self, item_id: u16) -> Option<String> {
+        self.log_name(item_id)
+    }
+
+    /// The name a plain item slot prints: the install's log name, else the
+    /// built-in display name.
+    fn slot_name(&self, item_id: u16) -> Option<String> {
+        self.log_name(item_id)
+            .or_else(|| ffxi_vocab::item_names::lookup(item_id).map(str::to_string))
+    }
+
     /// The area name of a zone, read from the install on first use.
     fn area_name(&self, zone_id: u16) -> Option<String> {
         self.areas
@@ -2424,8 +2436,10 @@ fn place_articles(text: String, params: &[i32], items: &ItemWording) -> String {
 }
 
 /// Resolve `{KeyItem:N}` / `{Item:N}` (dmsg control codes 0x1a / 0x19):
-/// `params[N]` is a key-item / item id looked up in the scraped LSB name
-/// tables. Unresolvable markers are left as-is, like [`substitute_nums`].
+/// `params[N]` is a key-item / item id. An item prints the install's singular
+/// log name, as the reference does ("a good Orcish armor plate"), else the
+/// scraped LSB name; a key item uses the scraped table. Unresolvable markers are
+/// left as-is, like [`substitute_nums`].
 pub fn substitute_entity_names(text: String, params: &[i32], items: &ItemWording) -> String {
     let text =
         substitute_param_marker(place_articles(text, params, items), MARKER_ITEM_LOG, &|i| {
@@ -2436,8 +2450,7 @@ pub fn substitute_entity_names(text: String, params: &[i32], items: &ItemWording
         ffxi_vocab::key_item_names::lookup(id).map(str::to_string)
     });
     substitute_param_marker(text, MARKER_ITEM, &|index| {
-        let id = u16::try_from(*params.get(index)?).ok()?;
-        ffxi_vocab::item_names::lookup(id).map(str::to_string)
+        items.slot_name(u16::try_from(*params.get(index)?).ok()?)
     })
 }
 
@@ -2521,7 +2534,7 @@ pub fn spanned_entity_names(
             let name = match kind {
                 SpanKind::KeyItem => ffxi_vocab::key_item_names::lookup(id)?.to_string(),
                 _ if open.contains(MARKER_ITEM_LOG) => items.log_name(id)?,
-                _ => ffxi_vocab::item_names::lookup(id)?.to_string(),
+                _ => items.slot_name(id)?,
             };
             Some((name, end + 1))
         });
@@ -5114,6 +5127,38 @@ pub(crate) mod tests {
         assert_eq!(
             substitute_entity_names(text, &[0, 4509], &ItemWording::default()),
             "It's  Flask of Distilled Water."
+        );
+    }
+
+    /// The Mog House first-talk line names three items: one without an
+    /// article slot and two behind one. The reference prints every name in its
+    /// log form (kuluu-next-yxn4.25).
+    #[test]
+    fn plain_and_articled_item_slots_print_log_names() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        let items = ItemWording::new(Some(Arc::new(root)));
+        let text = "I figure all I'll need is a good {Item:0}, {ItemArticle:1} {Item:1}, and {ItemArticle:2} {Item:2} to have this fixed up good as new, kupo!";
+        let params = [2757, 2758, 2759];
+        assert_eq!(
+            substitute_entity_names(text.to_string(), &params, &items),
+            "I figure all I'll need is a good Orcish armor plate, a Quadav backscale, and a block of Yagudo caulk to have this fixed up good as new, kupo!"
+        );
+        let spans = spanned_entity_names(text, &params, &items);
+        let named: Vec<&str> = spans
+            .iter()
+            .filter(|s| s.kind == ffxi_dat::sysmes::SpanKind::Item)
+            .map(|s| s.text.as_str())
+            .collect();
+        assert_eq!(
+            named,
+            [
+                "Orcish armor plate",
+                "Quadav backscale",
+                "block of Yagudo caulk"
+            ]
         );
     }
 

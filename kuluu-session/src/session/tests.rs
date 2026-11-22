@@ -844,7 +844,11 @@ fn emote_send_block_mirrors_lsb_validator() {
 #[test]
 fn event_speech_colours_the_item_it_names() {
     let text = "Oh, and take this. It's an adventurer coupon.\nArva should give you money for it.";
-    let spans = event_speech_item_spans(text, &[0, 0, 0, 0, 0, 0, 0, 536]);
+    let spans = event_speech_item_spans(
+        text,
+        &[0, 0, 0, 0, 0, 0, 0, 536],
+        &crate::event_dialog::ItemWording::default(),
+    );
     let kinds: Vec<(&str, crate::state::ChatSpanKind)> =
         spans.iter().map(|s| (s.text.as_str(), s.kind)).collect();
     assert_eq!(
@@ -855,7 +859,12 @@ fn event_speech_colours_the_item_it_names() {
         spans.iter().map(|s| s.text.as_str()).collect::<String>(),
         text
     );
-    assert!(event_speech_item_spans("Hello.", &[536]).is_empty());
+    assert!(event_speech_item_spans(
+        "Hello.",
+        &[536],
+        &crate::event_dialog::ItemWording::default()
+    )
+    .is_empty());
 }
 
 /// The reference's request for actor index 2: 16 04, sequence, 02 00 00 00.
@@ -8705,4 +8714,32 @@ fn resist_and_effect_gain_lines_are_unchanged() {
         gain[1].starts_with("The Forest Hare receives the effect of "),
         "got: {gain:?}"
     );
+}
+
+/// Every item the event line names is its own green span, in the line's own
+/// wording (kuluu-next-yxn4.25).
+#[test]
+fn event_speech_colours_every_item_it_names() {
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        eprintln!("skipping: no FFXI install");
+        return;
+    };
+    let items = crate::event_dialog::ItemWording::new(Some(std::sync::Arc::new(root)));
+    let text = "I figure all I'll need is a good Orcish armor plate, a Quadav backscale, and a block of Yagudo caulk to have this fixed up good as new, kupo!";
+    let spans = event_speech_item_spans(text, &[2757, 2758, 2759], &items);
+    let green: Vec<&str> = spans
+        .iter()
+        .filter(|s| s.kind == crate::state::ChatSpanKind::Item)
+        .map(|s| s.text.as_str())
+        .collect();
+    assert_eq!(
+        green,
+        [
+            "Orcish armor plate",
+            "Quadav backscale",
+            "block of Yagudo caulk"
+        ]
+    );
+    let joined: String = spans.iter().map(|s| s.text.as_str()).collect();
+    assert_eq!(joined, text);
 }

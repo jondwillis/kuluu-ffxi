@@ -3116,7 +3116,14 @@ async fn begin_server_event(
             cutscene.push(cue, event_tx);
         }
     }
-    publish_event_dialogs(dialogs, event_tx, cutscene, target_cache, name_cache);
+    publish_event_dialogs(
+        dialogs,
+        event_tx,
+        cutscene,
+        target_cache,
+        name_cache,
+        dialog_session.item_wording(),
+    );
     match outcome {
         crate::event_dialog::Begin::Frame(mut dialog) => {
             cutscene.start(dialog.event_id, event_tx);
@@ -3126,7 +3133,7 @@ async fn begin_server_event(
                 });
             }
             attribute_event_speaker(&mut dialog, cutscene, target_cache, name_cache);
-            emit_event_speech_to_chat(event_tx, &dialog);
+            emit_event_speech_to_chat(event_tx, &dialog, dialog_session.item_wording());
             let _ = event_tx.send(AgentEvent::EventDialog { dialog: *dialog });
             pending_event_end.push((unique_no, act_index, event_id));
         }
@@ -3577,14 +3584,14 @@ async fn keepalive_loop(
                             for cue in cues {
                                 cutscene.push(cue, &event_tx);
                             }
-                            publish_event_dialogs(dialogs, &event_tx, &cutscene, &target_cache, &name_cache);
+                            publish_event_dialogs(dialogs, &event_tx, &cutscene, &target_cache, &name_cache, dialog_session.item_wording());
                             if dialog_session.take_frame_closed() {
                                 let _ = event_tx.send(AgentEvent::DialogDismissed);
                             }
                             match advance {
                                 crate::event_dialog::Advance::Frame(mut dialog) => {
                                     attribute_event_speaker(&mut dialog, &cutscene, &target_cache, &name_cache);
-                                    emit_event_speech_to_chat(&event_tx, &dialog);
+                                    emit_event_speech_to_chat(&event_tx, &dialog, dialog_session.item_wording());
                                     let _ = event_tx.send(AgentEvent::EventDialog { dialog });
                                 }
                                 crate::event_dialog::Advance::Ended { error, .. } => {
@@ -3785,14 +3792,14 @@ async fn keepalive_loop(
                             for cue in cues {
                                 cutscene.push(cue, &event_tx);
                             }
-                            publish_event_dialogs(dialogs, &event_tx, &cutscene, &target_cache, &name_cache);
+                            publish_event_dialogs(dialogs, &event_tx, &cutscene, &target_cache, &name_cache, dialog_session.item_wording());
                             if dialog_session.take_frame_closed() {
                                 let _ = event_tx.send(AgentEvent::DialogDismissed);
                             }
                             match advance {
                                 crate::event_dialog::Advance::Frame(mut dialog) => {
                                     attribute_event_speaker(&mut dialog, &cutscene, &target_cache, &name_cache);
-                                    emit_event_speech_to_chat(&event_tx, &dialog);
+                                    emit_event_speech_to_chat(&event_tx, &dialog, dialog_session.item_wording());
                                     let _ = event_tx.send(AgentEvent::EventDialog { dialog });
                                 }
                                 crate::event_dialog::Advance::Ended { error, .. } => {
@@ -5340,14 +5347,14 @@ async fn keepalive_loop(
                     for cue in cues {
                         cutscene.push(cue, &event_tx);
                     }
-                    publish_event_dialogs(dialogs, &event_tx, &cutscene, &target_cache, &name_cache);
+                    publish_event_dialogs(dialogs, &event_tx, &cutscene, &target_cache, &name_cache, dialog_session.item_wording());
                     if dialog_session.take_frame_closed() {
                         let _ = event_tx.send(AgentEvent::DialogDismissed);
                     }
                     match advance {
                         crate::event_dialog::Advance::Frame(mut dialog) => {
                             attribute_event_speaker(&mut dialog, &cutscene, &target_cache, &name_cache);
-                            emit_event_speech_to_chat(&event_tx, &dialog);
+                            emit_event_speech_to_chat(&event_tx, &dialog, dialog_session.item_wording());
                             let _ = event_tx.send(AgentEvent::EventDialog { dialog });
                         }
                         crate::event_dialog::Advance::Ended { error, .. } => {
@@ -5978,14 +5985,14 @@ async fn keepalive_loop(
                                 for cue in cues {
                                     cutscene.push(cue, &event_tx);
                                 }
-                                publish_event_dialogs(dialogs, &event_tx, &cutscene, &target_cache, &name_cache);
+                                publish_event_dialogs(dialogs, &event_tx, &cutscene, &target_cache, &name_cache, dialog_session.item_wording());
                                 if dialog_session.take_frame_closed() {
                                     let _ = event_tx.send(AgentEvent::DialogDismissed);
                                 }
                                 match advance {
                                     crate::event_dialog::Advance::Frame(mut dialog) => {
                                         attribute_event_speaker(&mut dialog, &cutscene, &target_cache, &name_cache);
-                                        emit_event_speech_to_chat(&event_tx, &dialog);
+                                        emit_event_speech_to_chat(&event_tx, &dialog, dialog_session.item_wording());
                                         let _ = event_tx.send(AgentEvent::EventDialog { dialog });
                                     }
                                     crate::event_dialog::Advance::Ended { error, .. } => {
@@ -8782,10 +8789,11 @@ fn publish_event_dialogs(
     cutscene: &crate::event_dialog::CutsceneScope,
     targets: &std::collections::HashMap<u16, u32>,
     names: &std::collections::HashMap<u32, String>,
+    items: &crate::event_dialog::ItemWording,
 ) {
     for mut dialog in dialogs {
         attribute_event_speaker(&mut dialog, cutscene, targets, names);
-        emit_event_speech_to_chat(events, &dialog);
+        emit_event_speech_to_chat(events, &dialog, items);
         let _ = events.send(AgentEvent::EventDialog { dialog });
     }
 }
@@ -8793,7 +8801,11 @@ fn publish_event_dialogs(
 /// Copy an NPC's event *speech* (a VM message frame — `prompt` set, no `choices`)
 /// into the chat log, the way retail mirrors event dialogue there. Menus (which
 /// carry `choices`) are interactive-only and not logged.
-fn emit_event_speech_to_chat(event_tx: &EventSender, dialog: &crate::state::DialogState) {
+fn emit_event_speech_to_chat(
+    event_tx: &EventSender,
+    dialog: &crate::state::DialogState,
+    items: &crate::event_dialog::ItemWording,
+) {
     if !dialog.choices.is_empty() {
         return;
     }
@@ -8801,7 +8813,7 @@ fn emit_event_speech_to_chat(event_tx: &EventSender, dialog: &crate::state::Dial
         return;
     };
     let spans = if dialog.contains_item {
-        event_speech_item_spans(text, &dialog.nums)
+        event_speech_item_spans(text, &dialog.nums, items)
     } else {
         Vec::new()
     };
@@ -8816,44 +8828,69 @@ fn emit_event_speech_to_chat(event_tx: &EventSender, dialog: &crate::state::Dial
     });
 }
 
-/// Split event speech around the first item or key item it names, so the log
-/// colours the name as the reference does
+/// Split event speech around every item or key item it names, so the log
+/// colours each name as the reference does
 /// (docs/event-mines-opening-live-observations.json). The frame's text is
-/// already substituted, so the name is found again by its wording; a log name
-/// that differs from the display name by more than case stays uncoloured.
-fn event_speech_item_spans(text: &str, nums: &[i32]) -> Vec<crate::state::ChatSpan> {
+/// already substituted, so each name is found again by its wording: the
+/// install's log name, else the built-in display name.
+fn event_speech_item_spans(
+    text: &str,
+    nums: &[i32],
+    items: &crate::event_dialog::ItemWording,
+) -> Vec<crate::state::ChatSpan> {
     use crate::state::{ChatSpan, ChatSpanKind};
     let folded = text.to_ascii_lowercase();
-    let found = nums
-        .iter()
-        .filter_map(|&n| u16::try_from(n).ok())
-        .flat_map(|id| {
-            [
-                (ffxi_vocab::item_names::lookup(id), ChatSpanKind::Item),
-                (ffxi_vocab::key_item_names::lookup(id), ChatSpanKind::KeyItem),
-            ]
-        })
-        .filter_map(|(name, kind)| {
-            let name = name?;
-            let at = folded.find(&name.to_ascii_lowercase())?;
-            Some((at, name.len(), kind))
-        })
-        .min_by_key(|(at, _, _)| *at);
-    let Some((at, len, kind)) = found else {
+    let mut found: Vec<(usize, usize, ChatSpanKind)> = Vec::new();
+    for id in nums.iter().filter_map(|&n| u16::try_from(n).ok()) {
+        let names = [
+            (items.item_log_name(id), ChatSpanKind::Item),
+            (
+                ffxi_vocab::item_names::lookup(id).map(str::to_string),
+                ChatSpanKind::Item,
+            ),
+            (
+                ffxi_vocab::key_item_names::lookup(id).map(str::to_string),
+                ChatSpanKind::KeyItem,
+            ),
+        ];
+        let hit = names.into_iter().find_map(|(name, kind)| {
+            let name = name.filter(|n| !n.is_empty())?;
+            let lower = name.to_ascii_lowercase();
+            let at = folded.match_indices(&lower).map(|(at, _)| at).find(|&at| {
+                !found
+                    .iter()
+                    .any(|&(start, len, _)| at < start + len && start < at + lower.len())
+            })?;
+            Some((at, lower.len(), kind))
+        });
+        found.extend(hit);
+    }
+    if found.is_empty() {
         return Vec::new();
-    };
-    [
-        (&text[..at], ChatSpanKind::Text),
-        (&text[at..at + len], kind),
-        (&text[at + len..], ChatSpanKind::Text),
-    ]
-    .into_iter()
-    .filter(|(part, _)| !part.is_empty())
-    .map(|(part, kind)| ChatSpan {
-        text: part.to_string(),
-        kind,
-    })
-    .collect()
+    }
+    found.sort_by_key(|&(at, _, _)| at);
+    let mut spans = Vec::new();
+    let mut cursor = 0;
+    for (at, len, kind) in found {
+        if at > cursor {
+            spans.push(ChatSpan {
+                text: text[cursor..at].to_string(),
+                kind: ChatSpanKind::Text,
+            });
+        }
+        spans.push(ChatSpan {
+            text: text[at..at + len].to_string(),
+            kind,
+        });
+        cursor = at + len;
+    }
+    if cursor < text.len() {
+        spans.push(ChatSpan {
+            text: text[cursor..].to_string(),
+            kind: ChatSpanKind::Text,
+        });
+    }
+    spans
 }
 
 /// Mode low byte of s2c 0x052 EVENTUCOFF (u32 right after the 4-byte
