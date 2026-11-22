@@ -395,6 +395,12 @@ pub(crate) const OPTION_COMMANDS: &[Command] = option_commands![
         "",
         "report the layout control style"
     ),
+    (
+        ["partyinfo"],
+        OptionCommand::PartyInfo,
+        "showtp [on|off]",
+        "show TP on the party list"
+    ),
 ];
 
 /// A command that raises, lowers or toggles one config flag. The reference

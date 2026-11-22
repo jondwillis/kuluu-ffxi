@@ -13,6 +13,7 @@ use std::collections::BTreeMap;
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use kuluu_render::audio::AudioMuteState;
+use kuluu_render::hud::party_frame::PartyFrameSettings;
 use kuluu_render::hud::status_ribbon::StatusTimerDisplay;
 use kuluu_render::nameplate_billboard::OverheadNames;
 use kuluu_render::snapshot::ChatTimestamp;
@@ -54,10 +55,12 @@ pub enum Switch {
     MuteSfx,
     Names,
     JobMasteryDisplay,
+    /// `/partyinfo showtp`: a TP numeral on the lower line of a party row.
+    PartyTp,
 }
 
 impl Switch {
-    const ALL: [Switch; 20] = [
+    const ALL: [Switch; 21] = [
         Switch::AutoTarget,
         Switch::AreaEffect,
         Switch::IgnorePets,
@@ -78,6 +81,7 @@ impl Switch {
         Switch::MuteSfx,
         Switch::Names,
         Switch::JobMasteryDisplay,
+        Switch::PartyTp,
     ];
 
     /// The state the reference reported before any command changed it.
@@ -116,7 +120,12 @@ impl Switch {
             Switch::BattleMusicSelfOnly => "battle_music_self_only",
             Switch::BellSounds => "bell_sounds",
             Switch::JobMasteryDisplay => "job_mastery_display",
-            Switch::BlockHelp | Switch::MuteBgm | Switch::MuteSfx | Switch::Names => return None,
+            // Whether the reference keeps showtp across a relaunch is unobserved.
+            Switch::BlockHelp
+            | Switch::MuteBgm
+            | Switch::MuteSfx
+            | Switch::Names
+            | Switch::PartyTp => return None,
         })
     }
 
@@ -175,7 +184,7 @@ impl Switch {
             Switch::BellSounds => (Toggle, Toggle, notices(245, 244), None),
             Switch::MuteBgm => (Toggle, Report, notices(328, 327), None),
             Switch::MuteSfx => (Toggle, Report, notices(330, 329), None),
-            Switch::Names => (Toggle, Toggle, None, None),
+            Switch::Names | Switch::PartyTp => (Toggle, Toggle, None, None),
             Switch::JobMasteryDisplay => (Set(true), Set(true), notices(324, 323), None),
         };
         Grammar {
@@ -225,6 +234,8 @@ pub enum OptionCommand {
     /// `/groundtargetst`: the step of a ground-target cursor.
     SubtargetStep,
     LayoutControl,
+    /// `/partyinfo`, whose first word names the setting.
+    PartyInfo,
 }
 
 /// One typed option command: its first argument word and the whole line.
@@ -323,6 +334,7 @@ pub struct OptionConsumers<'w> {
     status_timers: Option<ResMut<'w, StatusTimerDisplay>>,
     auto_attack: Option<ResMut<'w, AutoAttack>>,
     names: Option<ResMut<'w, OverheadNames>>,
+    party_frame: Option<ResMut<'w, PartyFrameSettings>>,
     scene: Option<ResMut<'w, SceneState>>,
 }
 
@@ -351,6 +363,10 @@ impl OptionConsumers<'_> {
                 .names
                 .as_mut()
                 .map(|names| &mut names.bypass_change_detection().shown),
+            Switch::PartyTp => self
+                .party_frame
+                .as_mut()
+                .map(|frame| &mut frame.bypass_change_detection().show_tp),
             _ => None,
         }
     }
@@ -375,6 +391,11 @@ impl OptionConsumers<'_> {
             Switch::Names => {
                 if let Some(names) = self.names.as_mut() {
                     names.set_changed();
+                }
+            }
+            Switch::PartyTp => {
+                if let Some(frame) = self.party_frame.as_mut() {
+                    frame.set_changed();
                 }
             }
             _ => {}
@@ -506,6 +527,22 @@ fn answer_timestamp(
     )
 }
 
+/// The showtp state `/partyinfo showtp [on|off]` leaves: `on` and `off` set it
+/// and the setting alone toggles it. The reference printed no line. `None` for
+/// any other form, whose answer is unobserved.
+fn party_info_showtp(current: bool, line: &str) -> Option<bool> {
+    let mut words = line.split_whitespace().skip(1);
+    if words.next() != Some("showtp") {
+        return None;
+    }
+    match words.next() {
+        None => Some(!current),
+        Some("on") => Some(true),
+        Some("off") => Some(false),
+        Some(_) => None,
+    }
+}
+
 /// A word that is not a number sets the smallest increment, as `0` does.
 fn answer_subtarget_step(current: u32, word: Option<&str>) -> (u32, CommandFeedback) {
     let Some(word) = word else {
@@ -564,6 +601,14 @@ fn answer_option_commands(
             // that select a type there are unobserved.
             OptionCommand::LayoutControl => {
                 CommandFeedback::game_message(MessageResource::Notices, LAYOUT_CONTROL_TYPE_1)
+            }
+            OptionCommand::PartyInfo => {
+                if let Some(next) =
+                    party_info_showtp(consumers.read(&options, Switch::PartyTp), &request.line)
+                {
+                    consumers.write(&mut options, Switch::PartyTp, next);
+                }
+                CommandFeedback::Silent
             }
         };
         feedback.write(CommandFeedbackEmitted(line));
@@ -788,6 +833,28 @@ mod tests {
             ("/names on", true),
         ] {
             let got = send(&mut app, OptionCommand::Switch(Switch::Names), line);
+            assert_eq!(got, CommandFeedback::Silent, "{line}");
+            assert_eq!(shown(&app), want, "{line}");
+        }
+    }
+
+    #[test]
+    fn party_info_showtp_sets_the_party_frame_tp_numeral_silently() {
+        let mut app = app();
+        app.insert_resource(PartyFrameSettings::default());
+        let shown = |app: &App| app.world().resource::<PartyFrameSettings>().show_tp;
+        assert!(!shown(&app));
+        for (line, want) in [
+            ("/partyinfo showtp on", true),
+            ("/partyinfo showtp on", true),
+            ("/partyinfo showtp off", false),
+            ("/partyinfo showtp", true),
+            ("/partyinfo showtp", false),
+            ("/partyinfo showtp zzz", false),
+            ("/partyinfo", false),
+            ("/partyinfo other on", false),
+        ] {
+            let got = send(&mut app, OptionCommand::PartyInfo, line);
             assert_eq!(got, CommandFeedback::Silent, "{line}");
             assert_eq!(shown(&app), want, "{line}");
         }

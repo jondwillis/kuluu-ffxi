@@ -112,6 +112,9 @@ const L1_NAME_LINE_RISE_EM: f32 = 0.85;
 
 const MP_COLOR: Color = GaugeKind::Mp.art().flat_fill;
 const TP_FULL: Color = Color::srgb(1.00, 0.80, 0.20);
+/// The grey face of the `/partyinfo showtp` numeral below 1000 TP, measured
+/// at about (140,140,150) in the reference.
+const TP_BELOW_FULL: Color = Color::srgb_u8(140, 140, 150);
 const OUT_OF_ZONE_BLOCK: Color = Color::srgb(0.02, 0.02, 0.02);
 /// The yellow of the reference leader mark.
 const LEADER_DOT: Color = Color::srgb(0.90, 0.90, 0.38);
@@ -1116,6 +1119,16 @@ pub fn update_party_dist_text_system(
     }
 }
 
+/// The TP numeral's colour. The face at 1000 TP and above is unobserved, so
+/// it keeps the earlier full-TP colour.
+fn tp_numeral_color(tp: u32) -> Color {
+    if tp >= 1000 {
+        TP_FULL
+    } else {
+        TP_BELOW_FULL
+    }
+}
+
 /// Builds one member row's data. Self's PartyMember.name is often None (the
 /// party packet does not carry the own name); fall back to the snapshot
 /// char_name, and vice versa. The name colour comes from
@@ -1488,7 +1501,7 @@ fn spawn_row_ref(
                 RefRowText::Tp,
                 &m.tp.to_string(),
                 style::text_size::VALUE.pt() * sc,
-                if m.tp >= 1000 { TP_FULL } else { theme::TEXT },
+                tp_numeral_color(m.tp),
             );
         }
     });
@@ -1610,7 +1623,7 @@ fn spawn_row_l1(
                             line.spawn((
                                 Text::new(format!("{}", m.tp)),
                                 style::text_font(JOB_PX * sc.max(0.75)),
-                                TextColor(if m.tp >= 1000 { TP_FULL } else { theme::TEXT }),
+                                TextColor(tp_numeral_color(m.tp)),
                                 style::text_outline(),
                             ));
                         }
@@ -1811,7 +1824,7 @@ fn spawn_row_l2(
             row.spawn((
                 Text::new(format!("TP {}", m.tp)),
                 style::text_font(JOB_PX * 0.9 * sc.max(0.75)),
-                TextColor(if m.tp >= 1000 { TP_FULL } else { theme::TEXT }),
+                TextColor(tp_numeral_color(m.tp)),
                 style::text_outline(),
                 Node {
                     position_type: PositionType::Absolute,
@@ -2843,7 +2856,7 @@ mod tests {
                         tp_seen = true;
                         assert!(show_tp);
                         assert_eq!(text.0, tp.to_string());
-                        assert_eq!(color.0, if tp >= 1000 { TP_FULL } else { theme::TEXT });
+                        assert_eq!(color.0, tp_numeral_color(tp));
                         assert_eq!(node.position_type, PositionType::Absolute);
                         assert_eq!(node.right, Val::Px(REF_TP_RIGHT_PX));
                         assert_eq!(node.bottom, Val::Px(-REF_MP_DROP_PX));
