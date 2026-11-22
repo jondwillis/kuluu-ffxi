@@ -1941,7 +1941,9 @@ pub fn spawn_zone_particle_generator(
 // to a world axis vanishes whenever the camera looks along its normal.
 fn particle_orientation(def: &ParticleGeneratorDef) -> Option<Quat> {
     let batched_sheet = def.batched && def.mesh_kind == ParticleMeshKind::SpriteSheet;
-    if def.camera_billboard || batched_sheet {
+    // An Xz element takes its basis from the camera each frame (`xz_billboard_basis`), so it has
+    // no fixed orientation even though its DAT rotation still turns it.
+    if def.camera_billboard || batched_sheet || def.billboard == ParticleBillboard::Xz {
         return None;
     }
     let r = def.init_rotation;
@@ -3656,7 +3658,7 @@ fn particle_draw(g: &LiveGenerator, p: &Particle, clock: &CelestialClock) -> Par
 // camera billboard, which stays a world-oriented solid. Its scale is the armed time-of-day
 // z track when present, else the untracked init z-scale.
 fn depth_scale(g: &LiveGenerator, axial: bool, draw: &ParticleDraw) -> f32 {
-    if g.orientation.is_some() || axial {
+    if g.orientation.is_some() || axial || g.def.billboard == ParticleBillboard::Xz {
         draw.tod_scale_z.unwrap_or(g.def.init_scale[2])
     } else {
         1.0
@@ -3896,6 +3898,27 @@ fn is_solid_mesh(template: &SpriteTemplate) -> bool {
 // research/xim Particle.kt `applyMovementOrientation`, with the direction supplied by
 // Particle.kt computeParticleSpaceOrientationTransform (`camera position - particle position`). `vel_basis` is an involution, so the
 // same fold carries the Bevy-space direction into the DAT frame the template lives in.
+/// The linear map from a DAT-frame element vector (after its own scale and rotation) to the
+/// mesh frame for `BillBoardType` Xz (billboard flag 0x4000).
+///
+/// The pinned reference draws such an element with the view rotation whose world-X row is
+/// replaced by the view X axis and whose world-Z row by the view Z axis, keeping only the view
+/// image of world Y. In world terms local X spans camera right, local Y stays the world DAT Y
+/// axis (down), and local Z runs along the camera's forward axis. The basis is sheared rather
+/// than orthonormal while the camera is pitched. The weapon-skill ready streaks (`ge10`, sheet
+/// `eis1`, turned -pi/2 about z) stand upright through this and keep their width facing the
+/// screen.
+///
+/// `cam_rot` is the camera rotation in the generator's frame, which already cancels an
+/// actor-local parent's rotation. `vel_basis` maps the DAT Y axis into that frame.
+fn xz_billboard_basis(cam_rot: Quat, vel_basis: Vec3) -> Mat3 {
+    Mat3::from_cols(
+        cam_rot * Vec3::X,
+        Vec3::Y * vel_basis,
+        cam_rot * Vec3::NEG_Z,
+    )
+}
+
 fn axial_camera_rotation(particle_world: Vec3, cam_pos: Vec3, vel_basis: Vec3) -> Quat {
     const AXIS_ALIGNED_Y: f32 = 0.999;
     let m = (cam_pos - particle_world) * vel_basis;
@@ -3970,6 +3993,8 @@ fn rebuild_mesh(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock, mesh
         && g.orientation.is_none()
         && g.def.billboard == ParticleBillboard::Camera
         && faces_local_x(&g.template);
+    let xz_basis = (g.def.billboard == ParticleBillboard::Xz)
+        .then(|| xz_billboard_basis(cam.rot, g.vel_basis));
 
     for p in &g.particles {
         let mut draw = particle_draw(g, p, clock);
@@ -4025,7 +4050,11 @@ fn rebuild_mesh(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock, mesh
         // view rotation, or the flame hangs below its wick (the same flip dat_mzb.rs to_bevy
         // applies to zone origins).
         let screen_basis = g.orientation.is_none() && !axial && !movement_bb && !g.actor_local;
+        let xz_rot = xz_basis.map(|m| m * Mat3::from_quat(particle_rotation(p)));
         let orient = |v: Vec3| {
+            if let Some(m) = xz_rot {
+                return m * v;
+            }
             let v = if screen_basis { v * g.vel_basis } else { v };
             let v = rot * v;
             let v = if world_basis { v * g.vel_basis } else { v };
@@ -8024,6 +8053,47 @@ mod tests {
             - zs.iter().cloned().fold(f32::NEG_INFINITY, f32::max))
         .abs();
         assert!(spread > 1e-3, "the bands fan out: {zs:?}");
+    }
+
+    // ge10's shape: an Xz sheet streak along local +X, turned -pi/2 about z. Its long axis must
+    // stand along world up whatever the camera does, and its width must follow camera right.
+    #[test]
+    fn xz_billboard_keeps_world_vertical_and_faces_the_camera_horizontally() {
+        let mut d = def(10.0, 1.0, 1);
+        d.billboard = ParticleBillboard::Xz;
+        d.camera_billboard = false;
+        d.init_velocity = [0.0; 3];
+        d.base_position = [0.0; 3];
+        d.init_scale = [1.0, 1.0, 1.0];
+        d.init_rotation = [0.0, 0.0, -std::f32::consts::FRAC_PI_2];
+        assert_eq!(particle_orientation(&d), None);
+        let mut g = live(d, 100.0);
+        g.vel_basis = WORLD_PARTICLE_VEL_BASIS;
+        g.template.positions = vec![
+            Vec3::ZERO,
+            Vec3::new(2.0, 0.0, 0.0),
+            Vec3::new(0.0, 0.5, 0.0),
+        ];
+        advance(&mut g, 1.0);
+        assert!(!g.particles.is_empty());
+
+        for cam in [
+            Quat::IDENTITY,
+            Quat::from_rotation_y(0.9),
+            Quat::from_rotation_y(-2.0) * Quat::from_rotation_x(-0.6),
+        ] {
+            let (pos, _) = rebuilt(&g, view(cam));
+            let long = pos[1] - pos[0];
+            let wide = pos[2] - pos[0];
+            assert!(
+                (long - Vec3::new(0.0, 2.0, 0.0)).length() < 1e-4,
+                "{cam:?}: {long:?}"
+            );
+            assert!(
+                (wide - cam * Vec3::X * 0.5).length() < 1e-4,
+                "{cam:?}: {wide:?}"
+            );
+        }
     }
 
     // The sun/moon domes are untextured meshes whose whole shape is a vertex-alpha ramp (128 at
