@@ -10761,12 +10761,11 @@
   {
    "family": "audio",
    "scenario": "Sound effect ids for footsteps and weapon swing",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zm81.8",
-   "evidence": "artifacts/parity-survey-61fc/w18/notes.md; Kuluu log /tmp/e366/out/client.log; artifacts/parity-survey-e366/g5 and kuluu-next-zm81.7; artifacts/zm81.7-c7a1/n1",
+   "evidence": "artifacts/zm81.7-c7a1/n1; artifacts/zm81.8-c7a1/t1/sfx-excerpt.txt; artifacts/parity-survey-61fc/w18/notes.md; artifacts/parity-survey-e366/g5/notes.md",
    "identity": "november-instrumented-audio",
-   "reason": "Re-trial 2026-11-21 after kuluu-next-zm81.7 (a38990c0): footstep ids now match (stone se101005, grass se101006, path se101001, ~338 vs ~350 ms cadence, silent at rest) and the swing sequence matched before. Still different: the weapon-draw cue on engage (se006083, kuluu-next-zm81.8) and the engage footstep (kuluu-next-zm81.10).",
-   "reason_class": "needs-fix"
+   "reason": "Re-trial 2026-11-21 after kuluu-next-zm81.7 (a38990c0) and kuluu-next-zm81.8 (af2c53e4): footstep ids match (stone se101005, grass se101006, path se101001; ~338 vs ~350 ms), engage requests se101006 then the draw cue (sword se006065, unarmed se006083) ~0.6 s after the music change, and the swing sequence matches — same ids and order as the reference w18/g5 notes."
   },
   {
    "family": "input",
@@ -13620,10 +13619,10 @@
    "family": "audio",
    "scenario": "Victory sound after defeating a monster",
    "status": "different",
-   "bead": "kuluu-next-zm81.8",
-   "evidence": "artifacts/parity-survey-e366/g5/notes.md; artifacts/parity-survey-e366/g5/r1/client.log (snd2.py) and artifacts/parity-survey-e366/g5/n1/client.log (nlog.py), marks-ref.txt/marks-nat.txt; ref pin 4cb22de+null-audio log patch, game 30261102_0, baseline; Kuluu fb8477ec sha256 ef934db5133b5609",
+   "bead": "kuluu-next-zm81.11",
+   "evidence": "artifacts/parity-survey-e366/g5/notes.md; artifacts/parity-survey-e366/g5/r1/client.log (snd2.py) and artifacts/parity-survey-e366/g5/n1/client.log (nlog.py), marks-ref.txt/marks-nat.txt; ref pin 4cb22de+null-audio log patch, game 30261102_0, baseline; Kuluu fb8477ec sha256 ef934db5133b5609; artifacts/zm81.8-c7a1/t1/sfx-excerpt.txt",
    "identity": "november-instrumented-audio",
-   "reason": "Sword kill: reference plays se006066 at battle end (then music109 0.7 s later) and se101006+se006065 at engage; hand-to-hand pair is 6083/6084, so the id follows the weapon type. Kuluu requests neither (kill: se204014, se006038 only; the zm81.6 se006084 did not fire). Music transitions match.",
+   "reason": "Re-trial 2026-11-21 after kuluu-next-zm81.8 (af2c53e4): the battle-end sheathe ids now match (sword se006066, unarmed se006084, once). Still different: timing — the reference plays the sheathe ~3 s after the defeat line and returns zone music ~0.7 s after it; Kuluu sheathes ~0.3 s after the kill and switches music ~0.65 s before the sound (kuluu-next-zm81.11).",
    "reason_class": "needs-fix"
   },
   {
