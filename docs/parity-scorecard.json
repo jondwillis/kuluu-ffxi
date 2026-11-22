@@ -13809,11 +13809,10 @@
   {
    "family": "movement",
    "scenario": "Run animation stride rate follows movement speed changes (Flee, slow effects)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.11",
-   "evidence": "artifacts/parity-survey-e366/g12/n2/marks2.json, n2/bone-walk.json; reference per bd comment survey-e366b",
-   "reason": "Kuluu half captured with the existing KULUU_BONE_LOG diagnostic: Kuluu local-player leg-joint stride is 1.49 Hz at base (5.04 u/s), 1.50 Hz at !speed 75 (7.38 u/s) and 1.47 Hz at !speed 25; reference (survey-e366b) 1.5, 2.2-2.6 and 1.0-1.2 Hz at 4.89, 7.43 and 2.48 u/s. Ground speed matches; stride rate does not follow speed. Methods differ (screenshots vs skeleton joints); reference range is approximate.",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/fk50.11-c7a1/t2/stride.json, marks.jsonl; reference per bd comment survey-e366b (pin 4cb22de, game 30261102_0, baseline)",
+   "reason": "Re-trial 2026-11-21 (kuluu-next-fk50.11, ff8e5cac), same scenario and skeleton-joint method: Kuluu local-player stride 1.505 Hz at base (4.98 u/s), 2.25 Hz run at !speed 75 (7.42 u/s), 1.245 Hz walk clip at !speed 25 (2.51 u/s) vs reference 1.5, 2.2-2.6 and 1.0-1.2 Hz (walk-like). Slow case slightly above the reference screenshot range; within tolerance given the method difference. Other players' stride is tracked separately."
   },
   {
    "family": "config",
