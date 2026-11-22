@@ -10751,12 +10751,11 @@
   {
    "family": "audio",
    "scenario": "Menu open, cursor, confirm and cancel sounds",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zm81.3",
-   "evidence": "artifacts/parity-survey-61fc/w18/notes.md",
+   "evidence": "artifacts/zm81.3-c7a1/t1/client.log; artifacts/parity-survey-61fc/w18/notes.md, ref1/client.log",
    "identity": "november-instrumented-audio",
-   "reason_class": "needs-fix",
-   "reason": "Reference plays se14 (menu open), se1 (cursor), se2 (confirm), se3 (cancel); Kuluu has no menu SfxEvent emitter in source (only animation, ambient and /sfx writers)."
+   "reason": "Re-trial 2026-11-21 (kuluu-next-zm81.3, 54bb371e): '-', Down x3, Up, Escape, '-', Enter, Escape x2 requests 14,1,1,1,1,3,14,2,3,3 in Kuluu with no other ids, the same sequence as the instrumented reference w18 ref1 log. Per-key onset latency not measured on the Kuluu side."
   },
   {
    "family": "audio",
@@ -13467,12 +13466,11 @@
   {
    "family": "map",
    "scenario": "Map: refusal with no map for the zone (You do not possess a map)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-rvly.2",
-   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e10 (pairs/nomap_65010.png)",
+   "evidence": "artifacts/rvly.2-c7a1/t1/b-nomap.png, c-hasmap.png; artifacts/parity-survey-61fc/g4/pairs/nomap_65010.png, hasmap_65045.png",
    "identity": "november-instrumented-audio",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws the full map without the key item and prints no line; reference shows NO MAP parchment and the message"
+   "reason": "Re-trial 2026-11-21 (kuluu-next-rvly.2, 32387363): without key item 402 Kuluu prints 'You do not possess a map of Garlaige Citadel.' and shows a NO MAP parchment with the grid label, marker and Map panel; with the key item the map draws — as the reference nomap/hasmap pair. Kuluu-owned flat stamp, centred, no parchment grid: remaster presentation within tolerance."
   },
   {
    "family": "map",
