@@ -23,6 +23,17 @@ impl Plugin for CurrentGilPlugin {
 }
 
 pub(crate) fn spawn_current_gil(parent: &mut ChildSpawnerCommands, width: f32, height: f32) {
+    spawn_current_gil_with(parent, width, height, |_| {});
+}
+
+/// [`spawn_current_gil`] with `overlay` spawned as the panel's last child, for
+/// a control that takes over the box (an absolute node covers the gil lines).
+pub(crate) fn spawn_current_gil_with(
+    parent: &mut ChildSpawnerCommands,
+    width: f32,
+    height: f32,
+    overlay: impl FnOnce(&mut ChildSpawnerCommands),
+) {
     let (mut node, background, border) = menu_frame();
     node.width = Val::Px(width);
     node.min_height = Val::Px(height);
@@ -73,6 +84,7 @@ pub(crate) fn spawn_current_gil(parent: &mut ChildSpawnerCommands, width: f32, h
                         TextColor(style::theme::TEXT),
                     ));
                 });
+            overlay(panel);
         });
 }
 

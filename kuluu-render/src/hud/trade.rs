@@ -8,6 +8,7 @@ use crate::hud::item_meta::{self, ItemDetail, ItemStatic};
 use crate::hud::menu_cell_art::{
     self, MenuCellArt, MenuCellArtLoaded, MenuCellCursor, MenuCellFocus,
 };
+use crate::hud::stack_count::{self, StackCount, StackCountPart};
 use crate::hud::style::{self, theme};
 use crate::snapshot::SceneState;
 
@@ -61,6 +62,10 @@ pub struct TradeState {
     /// The shared amount picker, open while a gil amount is being sized.
     pub selector: Option<DigitSpinner>,
 
+    /// The count control, open over the item list while a stack's count is
+    /// being set; the list keeps its cursor behind it.
+    pub quantity: Option<StackCount>,
+
     /// Root Command menu row to reopen on Cancel when the pane came from root
     /// Trade; `None` when it came from the target command list.
     pub return_root_cursor: Option<usize>,
@@ -97,6 +102,7 @@ impl TradeState {
             gil: 0,
             focus: TradeFocus::default(),
             selector: None,
+            quantity: None,
             return_root_cursor: None,
             picker: None,
             player: false,
@@ -298,8 +304,8 @@ pub fn picker_down(state: &mut TradeState, rows: &[TradeItemRow]) {
 }
 
 /// Enter in the list: a selectable row not already placed in another slot goes
-/// into the focused slot and focus returns to it. Stack quantity
-/// entry is unobserved, so a stack is offered as one.
+/// into the focused slot and focus returns to it. A stack opens the count
+/// control first; [`quantity_confirm`] then places the chosen count.
 pub fn picker_confirm(state: &mut TradeState, rows: &[TradeItemRow]) {
     let (Some(cursor), TradeFocus::Slot(slot)) = (state.picker, state.focus) else {
         return;
@@ -315,9 +321,35 @@ pub fn picker_confirm(state: &mut TradeState, rows: &[TradeItemRow]) {
     if !row.selectable || elsewhere {
         return;
     }
+    if row.quantity > 1 {
+        state.quantity = Some(StackCount::new(row.quantity));
+        return;
+    }
     state.slots[slot] = Some(TradeSlotItem {
         item_no: row.item_no,
         count: 1,
+        inv_slot: row.inv_slot,
+    });
+    state.picker = None;
+}
+
+/// Help line while a stack's count is being set (observed 2026-11-15).
+pub const TRADE_QUANTITY_HINT: &str = "Set the number of items.";
+
+/// Enter on the count control: the chosen count goes into the focused slot
+/// and the list closes.
+pub fn quantity_confirm(state: &mut TradeState, rows: &[TradeItemRow]) {
+    let (Some(count), Some(cursor), TradeFocus::Slot(slot)) =
+        (state.quantity.take(), state.picker, state.focus)
+    else {
+        return;
+    };
+    let Some(row) = rows.get(cursor) else {
+        return;
+    };
+    state.slots[slot] = Some(TradeSlotItem {
+        item_no: row.item_no,
+        count: u16::try_from(count.value).unwrap_or(u16::MAX),
         inv_slot: row.inv_slot,
     });
     state.picker = None;
@@ -528,6 +560,7 @@ enum TradeRole {
     PartnerName,
     PartnerGil,
     PartnerCount(usize),
+    Count(StackCountPart),
 }
 
 #[derive(Component, Clone, Copy)]
@@ -546,6 +579,11 @@ pub(crate) struct TradeDetailCard;
 /// The Trade detail box's badge row.
 #[derive(Component)]
 pub(crate) struct TradeDetailBadges;
+
+/// The count control's box over the Current Gil box, shown while a stack's
+/// count is being set.
+#[derive(Component)]
+pub(crate) struct TradeQuantityBox;
 
 #[derive(Component)]
 pub(crate) struct TradeSpinnerRow;
@@ -680,7 +718,23 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
                 },
             );
 
-            exchange_panes::spawn_under(root, |d| {
+            let quantity_box = |panel: &mut ChildSpawnerCommands| {
+                let (mut node, fill, _) = crate::hud::chrome::menu_frame();
+                node.position_type = PositionType::Absolute;
+                node.left = Val::Px(0.0);
+                node.right = Val::Px(0.0);
+                node.top = Val::Px(0.0);
+                node.bottom = Val::Px(0.0);
+                node.display = Display::None;
+                node.align_items = AlignItems::Center;
+                node.justify_content = JustifyContent::Center;
+                panel
+                    .spawn((TradeQuantityBox, node, fill))
+                    .with_children(|b| {
+                        stack_count::spawn(b, |part| TradeText(TradeRole::Count(part)));
+                    });
+            };
+            exchange_panes::spawn_under_with(root, quantity_box, |d| {
                 d.spawn((
                     TradeDetailCard,
                     Node {
@@ -1038,7 +1092,9 @@ fn cell_cursor(trade: &TradeState, focus: TradeFocus) -> MenuCellCursor {
 
 /// The help line while the pane is open.
 pub fn help_hint(trade: &TradeState) -> &'static str {
-    if trade.selector.is_some() {
+    if trade.quantity.is_some() {
+        TRADE_QUANTITY_HINT
+    } else if trade.selector.is_some() {
         "Specify the price."
     } else if trade.picker.is_some() {
         crate::hud::item_ui::NO_ITEM_PROMPT
@@ -1071,6 +1127,7 @@ pub(crate) fn update_trade_window(
         Query<&mut Node, With<TradeDetailCard>>,
         Query<&mut Node, With<TradeSpinnerRow>>,
         Query<&mut Node, With<TradePartnerBox>>,
+        Query<&mut Node, With<TradeQuantityBox>>,
     )>,
     mut cell_q: Query<
         (
@@ -1083,7 +1140,12 @@ pub(crate) fn update_trade_window(
         ),
         Without<TradeText>,
     >,
-    mut text_q: Query<(&TradeText, &mut Text, &mut TextColor)>,
+    mut text_q: Query<(
+        &TradeText,
+        &mut Text,
+        &mut TextColor,
+        Option<&mut BackgroundColor>,
+    )>,
     mut icons: ParamSet<(
         Query<(&TradeCellIcon, &mut ImageNode)>,
         Query<(&TradeRowIcon, &mut ImageNode)>,
@@ -1129,6 +1191,13 @@ pub(crate) fn update_trade_window(
     if let Ok(mut partner) = nodes.p3().single_mut() {
         if partner.display != show(trade.player) {
             partner.display = show(trade.player);
+        }
+    }
+
+    if let Ok(mut boxed) = nodes.p4().single_mut() {
+        let want = show(trade.quantity.is_some());
+        if boxed.display != want {
+            boxed.display = want;
         }
     }
 
@@ -1217,7 +1286,7 @@ pub(crate) fn update_trade_window(
         }
     }
 
-    for (tag, mut text, mut color) in text_q.iter_mut() {
+    for (tag, mut text, mut color, background) in text_q.iter_mut() {
         let (want, want_color) = match tag.0 {
             TradeRole::CellLabel(TradeFocus::Gil) => (trade.gil.to_string(), theme::TEXT),
             TradeRole::CellLabel(TradeFocus::Ok) if ok_art => (String::new(), theme::TEXT),
@@ -1261,6 +1330,13 @@ pub(crate) fn update_trade_window(
             }
             TradeRole::DetailName => (detail_name.clone(), theme::TITLE),
             TradeRole::DetailBody => (detail_rows.join("\n"), theme::TEXT),
+            TradeRole::Count(part) => {
+                let (label, tint, fill) = stack_count::part_style(trade.quantity.as_ref(), part);
+                if let Some(mut background) = background {
+                    background.0 = fill;
+                }
+                (label, tint)
+            }
             TradeRole::Spinner(slot) => match trade.selector.as_ref() {
                 Some(spin) => money_slot(spin, slot),
                 None => (String::new(), theme::TEXT),
@@ -1365,7 +1441,8 @@ mod tests {
             .add_systems(Startup, spawn_trade_window);
         app.update();
         let world = app.world_mut();
-        let mut q = world.query_filtered::<(&MenuCellFocus, Has<MenuCellCursor>), Without<TradeCell>>();
+        let mut q =
+            world.query_filtered::<(&MenuCellFocus, Has<MenuCellCursor>), Without<TradeCell>>();
         let partner: Vec<_> = q.iter(world).collect();
         assert_eq!(partner.len(), TRADE_SLOTS);
         assert_eq!(partner.iter().filter(|(focus, _)| focus.0).count(), 1);
@@ -1606,6 +1683,58 @@ mod tests {
         assert_eq!(s.picker, Some(1), "reopens on the placed item");
         s.picker = None;
         assert!(s.slots[0].is_some());
+    }
+
+    fn stack_rows() -> Vec<TradeItemRow> {
+        vec![TradeItemRow {
+            inv_slot: 3,
+            item_no: 768,
+            quantity: 6,
+            selectable: true,
+        }]
+    }
+
+    /// Observed: a stack opens 'Set the number of items.' with the count at 1;
+    /// Up x3 gives 4 and Enter places 4.
+    #[test]
+    fn a_stack_opens_the_count_control_and_places_the_chosen_count() {
+        let rows = stack_rows();
+        let mut s = TradeState::open(1);
+        open_picker(&mut s, &rows);
+        picker_confirm(&mut s, &rows);
+        assert_eq!(s.slots[0], None);
+        assert_eq!(help_hint(&s), TRADE_QUANTITY_HINT);
+        let count = s.quantity.as_mut().expect("count control open");
+        assert_eq!((count.value, count.max), (1, 6));
+        for _ in 0..3 {
+            count.up();
+        }
+        quantity_confirm(&mut s, &rows);
+        assert_eq!(s.slots[0].map(|i| (i.count, i.inv_slot)), Some((4, 3)));
+        assert!(s.picker.is_none() && s.quantity.is_none());
+    }
+
+    #[test]
+    fn the_count_stays_within_one_and_the_stack_with_all_and_one_shortcuts() {
+        let mut count = StackCount::new(6);
+        count.down();
+        assert_eq!(count.value, 1);
+        count.left();
+        assert_eq!(count.value, 6, "Left takes All");
+        count.up();
+        assert_eq!(count.value, 6);
+        count.right();
+        assert_eq!(count.value, 1, "Right returns to 1");
+    }
+
+    #[test]
+    fn a_single_item_skips_the_count_control() {
+        let rows = rows();
+        let mut s = TradeState::open(1);
+        open_picker(&mut s, &rows);
+        picker_down(&mut s, &rows);
+        picker_confirm(&mut s, &rows);
+        assert!(s.quantity.is_none() && s.slots[0].is_some());
     }
 
     #[test]

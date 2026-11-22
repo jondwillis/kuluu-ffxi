@@ -474,6 +474,31 @@ pub(super) fn handle_trade_pick_key(
     Some(InputMode::Trade)
 }
 
+/// A player trade sends the slot the list just filled, with its chosen count.
+fn send_placed_slot(
+    trade_state: &kuluu_render::hud::trade::TradeState,
+    scene_state: &mut SceneState,
+    send: &impl Fn(&mut SceneState, AgentCommand) -> bool,
+    set_slot: &impl Fn(u8, u8, u16, u32) -> AgentCommand,
+) {
+    use kuluu_render::hud::trade::TradeFocus;
+    if let (true, None, TradeFocus::Slot(slot)) =
+        (trade_state.player, trade_state.picker, trade_state.focus)
+    {
+        if let Some(item) = trade_state.slots[slot] {
+            send(
+                scene_state,
+                set_slot(
+                    slot as u8 + 1,
+                    item.inv_slot,
+                    item.item_no,
+                    u32::from(item.count),
+                ),
+            );
+        }
+    }
+}
+
 pub(super) const TRADE_SUBMIT_NOT_QUEUED: &str =
     "[trade] The offer could not be sent; nothing was traded";
 
@@ -529,6 +554,26 @@ pub(super) fn handle_trade_key(
         return None;
     }
 
+    if let Some(count) = trade_state.quantity.as_mut() {
+        if bindings.matches_logical(Action::NavConfirm, key) {
+            let rows = trade::trade_item_rows(&scene_state.snapshot);
+            trade::quantity_confirm(trade_state, &rows);
+            send_placed_slot(trade_state, scene_state, &send, &set_slot);
+        } else if bindings.matches_logical(Action::NavCancel, key) {
+            // Escape returns to the list with its cursor kept.
+            trade_state.quantity = None;
+        } else if bindings.matches_logical(Action::NavUp, key) {
+            count.up();
+        } else if bindings.matches_logical(Action::NavDown, key) {
+            count.down();
+        } else if bindings.matches_logical(Action::NavLeft, key) {
+            count.left();
+        } else if bindings.matches_logical(Action::NavRight, key) {
+            count.right();
+        }
+        return None;
+    }
+
     if trade_state.picker.is_some() {
         let rows = trade::trade_item_rows(&scene_state.snapshot);
         if bindings.matches_logical(Action::NavUp, key) {
@@ -537,21 +582,7 @@ pub(super) fn handle_trade_key(
             trade::picker_down(trade_state, &rows);
         } else if bindings.matches_logical(Action::NavConfirm, key) {
             trade::picker_confirm(trade_state, &rows);
-            if let (true, None, TradeFocus::Slot(slot)) =
-                (trade_state.player, trade_state.picker, trade_state.focus)
-            {
-                if let Some(item) = trade_state.slots[slot] {
-                    send(
-                        scene_state,
-                        set_slot(
-                            slot as u8 + 1,
-                            item.inv_slot,
-                            item.item_no,
-                            u32::from(item.count),
-                        ),
-                    );
-                }
-            }
+            send_placed_slot(trade_state, scene_state, &send, &set_slot);
         } else if bindings.matches_logical(Action::NavCancel, key) {
             // Escape leaves the list; the slot keeps its item (17f frame 74).
             trade_state.picker = None;

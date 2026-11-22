@@ -91,12 +91,26 @@ pub(super) fn spawn_under(
     root: &mut ChildSpawnerCommands,
     detail: impl FnOnce(&mut ChildSpawnerCommands),
 ) {
+    spawn_under_with(root, |_| {}, detail);
+}
+
+/// [`spawn_under`] with `gil_overlay` drawn over the Current Gil box.
+pub(super) fn spawn_under_with(
+    root: &mut ChildSpawnerCommands,
+    gil_overlay: impl FnOnce(&mut ChildSpawnerCommands),
+    detail: impl FnOnce(&mut ChildSpawnerCommands),
+) {
     root.spawn(Node {
         align_items: AlignItems::FlexStart,
         ..row(GAP_PX)
     })
     .with_children(|under| {
-        super::gil_panel::spawn_current_gil(under, GIL_PANE_SIZE.0, GIL_PANE_SIZE.1);
+        super::gil_panel::spawn_current_gil_with(
+            under,
+            GIL_PANE_SIZE.0,
+            GIL_PANE_SIZE.1,
+            gil_overlay,
+        );
         let (mut node, fill, border) = menu_frame();
         node.width = Val::Px(DETAIL_PANE_WIDTH_PX);
         node.min_height = Val::Px(GIL_PANE_SIZE.1);
