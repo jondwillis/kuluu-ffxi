@@ -453,6 +453,25 @@ impl DatId {
     }
 }
 
+/// The element transform whose velocity a slot-addressed initializer writes. The block's
+/// allocation slot names it: the slot that 0x02 (position), 0x0B (rotation) or 0x12 (scale)
+/// allocated.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum TransformSlot {
+    #[default]
+    Position,
+    Rotation,
+    Scale,
+}
+
+/// sec2 0x31 RandomVelocitySetup: a symmetric random velocity on one transform.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct RandomVelocity {
+    /// The draw lies in `[-bound, bound)`; one draw is shared by all three axes.
+    pub bound: f32,
+    pub target: TransformSlot,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum ParticleBlend {
     #[default]
@@ -640,6 +659,12 @@ pub struct ParticleGeneratorDef {
     // tracks, read back by the section-3 ProgressValueUpdater 0x1E..0x22. Parsed but not
     // applied until the weighted-mesh draw path lands.
     pub weighted_mesh_weight_tracks: [Option<[u8; 4]>; WEIGHTED_MESH_WEIGHTS],
+    // sec2 0x24/0x25/0x26 KeyFrameValueSetup (rotation x/y/z), kept only for the axes whose
+    // section-3 0x12/0x13/0x14 updater is present. FFXiMain.dll reference-november: the
+    // initializers (handlers 0x100504f9/0x10050534/0x10050570) bind the track to the element
+    // rotation vector; the updaters (0x1004ba98/0x1004bac0/0x1004bae8) overwrite that
+    // rotation axis each frame with the plain track sample at life progress, with no seed.
+    pub rotation_tracks: [Option<[u8; 4]>; 3],
     pub scale_x_track: Option<[u8; 4]>,
     pub scale_y_track: Option<[u8; 4]>,
     // sec2 0x29 KeyFrameValueSetup (scale.z): retail captures field_EC.z, the element's
@@ -903,11 +928,13 @@ pub struct ParticleGeneratorDef {
     // copies the particle rotation into the velocity rotation (research/xim
     // ParticleUpdaters.kt VelocityRotationUpdater).
     pub velocity_rotation_updater: bool,
-    // sec2 0x31 RandomVelocitySetup: one float bound; each emitted element's base velocity
-    // is replaced by value × rand() on all three axes — the relative-velocity portion is a
-    // separate transform and survives (research/xim ParticleInitializers.kt
-    // RandomVelocitySetup).
-    pub random_velocity: Option<f32>,
+    // sec2 0x31 RandomVelocitySetup: one float bound. FFXiMain.dll reference-november handler
+    // 0x100517f4 draws one value in [-bound, bound) and writes it to all three components of
+    // the velocity at the block's allocation slot. The slot selects which transform's
+    // velocity: position, rotation or scale, as for 0x02/0x0B/0x12. A position target replaces
+    // the base-plus-variance velocity; the relative-velocity portion is a separate transform
+    // and survives.
+    pub random_velocity: Option<RandomVelocity>,
 
     // sec2 0x4E FixedPointPositionVarianceSetup: [expectZero32, point list DAT id,
     // expect32(0, 1)] — the point list whose points cycle as per-emitted-particle
@@ -1091,6 +1118,8 @@ const SEC2_OPCODE_SPHERICAL_VARIANCE_FULL: u8 = 0x1F;
 const SEC2_OPCODE_POSITION_X_TRACK: u8 = 0x21;
 const SEC2_OPCODE_POSITION_Y_TRACK: u8 = 0x22;
 const SEC2_OPCODE_POSITION_Z_TRACK: u8 = 0x23;
+const SEC2_OPCODE_ROTATION_X_TRACK: u8 = 0x24;
+const SEC2_OPCODE_ROTATION_Z_TRACK: u8 = 0x26;
 const SEC2_OPCODE_SCALE_Z_TRACK: u8 = 0x29;
 const SEC2_OPCODE_COLOR_R_TRACK: u8 = 0x2A;
 const SEC2_OPCODE_COLOR_G_TRACK: u8 = 0x2B;
@@ -1144,6 +1173,8 @@ const SEC3_OPCODE_SPRITE_SHEET_FRAME: u8 = 0x0D;
 const SEC3_OPCODE_NO_OP: u8 = 0x0E;
 const SEC3_OPCODE_VELOCITY_ACCELERATOR_UNGATED_FIRST: u8 = 0x06;
 const SEC3_OPCODE_VELOCITY_ACCELERATOR_UNGATED_LAST: u8 = 0x09;
+const SEC3_OPCODE_ROTATION_PROGRESS_FIRST: u8 = 0x12;
+const SEC3_OPCODE_ROTATION_PROGRESS_LAST: u8 = 0x14;
 const SEC3_OPCODE_SCALE_PROGRESS_FIRST: u8 = 0x15;
 const SEC3_OPCODE_SCALE_PROGRESS_LAST: u8 = 0x17;
 const SEC3_OPCODE_COLOR_RGB_PROGRESS_FIRST: u8 = 0x18;
@@ -1250,6 +1281,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) position_y_track: Option<[u8; 4]>,
     pub(crate) position_z_track: Option<[u8; 4]>,
     pub(crate) weighted_mesh_weight_tracks: [Option<[u8; 4]>; WEIGHTED_MESH_WEIGHTS],
+    pub(crate) rotation_tracks: [Option<[u8; 4]>; 3],
     pub(crate) scale_x_track: Option<[u8; 4]>,
     pub(crate) scale_y_track: Option<[u8; 4]>,
     pub(crate) scale_z_track: Option<[u8; 4]>,
@@ -1311,7 +1343,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) velocity_dampener: Option<[f32; 2]>,
     pub(crate) velocity_rotator: Option<[f32; 3]>,
     pub(crate) velocity_rotation_updater: bool,
-    pub(crate) random_velocity: Option<f32>,
+    pub(crate) random_velocity: Option<RandomVelocity>,
     pub(crate) fixed_point_position_variance: Option<[u8; 4]>,
     pub(crate) fixed_point_position_variance_2: Option<[u8; 4]>,
     pub(crate) child_generator_2: Option<[u8; 4]>,
@@ -1429,6 +1461,7 @@ impl ParticleGeneratorDef {
             position_y_track: s.position_y_track,
             position_z_track: s.position_z_track,
             weighted_mesh_weight_tracks: s.weighted_mesh_weight_tracks,
+            rotation_tracks: s.rotation_tracks,
             scale_x_track: s.scale_x_track,
             scale_y_track: s.scale_y_track,
             scale_z_track: s.scale_z_track,
@@ -1611,6 +1644,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut weighted_mesh_weight_tracks: [Option<[u8; 4]>; WEIGHTED_MESH_WEIGHTS] =
         [None; WEIGHTED_MESH_WEIGHTS];
     let mut tod_volume_track = None;
+    let mut rotation_track_ids: [Option<[u8; 4]>; 3] = [None; 3];
     let mut scale_x_track = None;
     let mut scale_y_track = None;
     let mut scale_z_track = None;
@@ -1652,7 +1686,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut parent_color = false;
     let mut parent_scale = false;
     let mut velocity_dampener_track = None;
-    let mut random_velocity = None;
+    let mut random_velocity_block = None;
     let mut fixed_point_position_variance = None;
     let mut fixed_point_position_variance_2 = None;
     let mut foot_mark = false;
@@ -1979,6 +2013,12 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             SEC2_OPCODE_POSITION_Z_TRACK if payload + 8 <= body.len() => {
                 position_z_track = track_id(body, payload + 4)
             }
+            SEC2_OPCODE_ROTATION_X_TRACK..=SEC2_OPCODE_ROTATION_Z_TRACK
+                if payload + 8 <= body.len() =>
+            {
+                rotation_track_ids[usize::from(opcode - SEC2_OPCODE_ROTATION_X_TRACK)] =
+                    track_id(body, payload + 4);
+            }
             0x27 if payload + 8 <= body.len() => scale_x_track = track_id(body, payload + 4),
             0x28 if payload + 8 <= body.len() => scale_y_track = track_id(body, payload + 4),
             SEC2_OPCODE_SCALE_Z_TRACK if payload + 8 <= body.len() => {
@@ -2105,10 +2145,13 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             SEC2_OPCODE_VELOCITY_DAMPENER_TRACK if payload + 8 <= body.len() => {
                 velocity_dampener_track = track_id(body, payload + 4);
             }
-            // research/xim ParticleInitializers.kt RandomVelocitySetup: one float bound;
-            // each emitted element's base velocity becomes value × rand() on all axes.
+            // The target transform is resolved after the walk, once every allocating block
+            // has been seen.
             SEC2_OPCODE_RANDOM_VELOCITY if payload + 4 <= body.len() => {
-                random_velocity = Some(f32_le(body, payload));
+                random_velocity_block = Some((
+                    f32_le(body, payload),
+                    (cfg >> ALLOCATION_SHIFT) & ALLOCATION_MASK,
+                ));
             }
             // research/xim ParticleInitializers.kt FixedPointPositionVarianceSetup: the
             // point list a per-emitted-particle position offset cycles through.
@@ -2177,6 +2220,18 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
         cursor += block_len;
     }
 
+    // A slot that no transform allocated keeps the position target.
+    let random_velocity = random_velocity_block.map(|(bound, slot)| RandomVelocity {
+        bound,
+        target: if Some(slot) == scale_allocation {
+            TransformSlot::Scale
+        } else if Some(slot) == rotation_allocation {
+            TransformSlot::Rotation
+        } else {
+            TransformSlot::Position
+        },
+    });
+
     // Section 3 (body[0x78]) — per-frame updaters (same walk as
     // generator.rs::parse_cloud_generator). 0x27/0x28 TextureCoordinateUpdater UV
     // scroll; 0x03 VelocityAccelerator gravity (Vector3f at payload+0).
@@ -2191,6 +2246,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut moon_phase_color = None;
     let mut moon_phase_sprite = false;
     let mut rotation_updater = false;
+    let mut rotation_track_applied = [false; 3];
     let mut position_updater = false;
     let mut rumble_falloff = None;
     let mut draw_distance_near = None;
@@ -2329,6 +2385,12 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                 | SEC3_OPCODE_POSITION_Y_APPLIER
                 | SEC3_OPCODE_POSITION_Z_APPLIER => {}
                 SEC3_OPCODE_SCALE_PROGRESS_FIRST..=SEC3_OPCODE_SCALE_PROGRESS_LAST => {}
+                // The rotation x/y/z track updaters: no payload; they arm the matching
+                // sec2 0x24..0x26 track (see `rotation_tracks`).
+                SEC3_OPCODE_ROTATION_PROGRESS_FIRST..=SEC3_OPCODE_ROTATION_PROGRESS_LAST => {
+                    rotation_track_applied
+                        [usize::from(opcode - SEC3_OPCODE_ROTATION_PROGRESS_FIRST)] = true;
+                }
                 // research/xim ParticleGeneratorParser.kt sec3Handler: the color.r/g/b
                 // ProgressValueUpdaters: no payload, they sample the sec2 color tracks at
                 // life progress. The engine sets the particle's rgb at spawn from the 0x16
@@ -2547,6 +2609,13 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
         }
     }
 
+    let mut rotation_tracks = rotation_track_ids;
+    for (track, applied) in rotation_tracks.iter_mut().zip(rotation_track_applied) {
+        if !applied {
+            *track = None;
+        }
+    }
+
     Ok(Some((
         GeneratorSections {
             frames_per_emission,
@@ -2604,6 +2673,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             position_z_track,
             weighted_mesh_weight_tracks,
             tod_volume_track,
+            rotation_tracks,
             scale_x_track,
             scale_y_track,
             scale_z_track,
@@ -4458,8 +4528,24 @@ mod tests {
         );
     }
 
-    // sec2 0x31 RandomVelocitySetup: one float bound (research/xim
-    // ParticleInitializers.kt RandomVelocitySetup).
+    fn with_slot(mut block: Vec<u8>, slot: u32) -> Vec<u8> {
+        let cfg = u32_le(&block, 0) | (slot << ALLOCATION_SHIFT);
+        block[..4].copy_from_slice(&cfg.to_le_bytes());
+        block
+    }
+
+    // The def with `sec2` initializers and `sec3` updaters.
+    fn parse_with_updaters(sec2: &[u8], sec3: &[u8]) -> ParticleGeneratorDef {
+        let mut body = build(sec2, 1, 1);
+        body.extend_from_slice(&SEC2_TERMINATOR);
+        let sec3_body_index = body.len();
+        body[0x78..0x7C].copy_from_slice(&((sec3_body_index + 0x10) as u32).to_le_bytes());
+        body.extend_from_slice(sec3);
+        ParticleGeneratorDef::parse(&body).unwrap().unwrap()
+    }
+
+    // sec2 0x31 RandomVelocitySetup: one float bound; with no allocating block on its slot the
+    // draw lands on the position velocity.
     #[test]
     fn random_velocity_reads_the_bound() {
         let setup = setup_with_link(LinkedDataKind::STATIC_MESH);
@@ -4470,11 +4556,64 @@ mod tests {
         let def = ParticleGeneratorDef::parse(&build(&sec2, 1, 1))
             .unwrap()
             .unwrap();
-        assert_eq!(def.random_velocity, Some(1.5));
+        assert_eq!(
+            def.random_velocity,
+            Some(RandomVelocity {
+                bound: 1.5,
+                target: TransformSlot::Position
+            })
+        );
         let plain = ParticleGeneratorDef::parse(&build(&setup, 1, 1))
             .unwrap()
             .unwrap();
         assert_eq!(plain.random_velocity, None);
+    }
+
+    // FFXiMain.dll reference-november handler 0x100517f4 writes the draw at the block's
+    // allocation slot. Wasp Sting's bubbles (ROM/76/46.DAT g004/g005) put 0x31 on the 0x12
+    // scale slot, so the bubbles grow from their zero init scale.
+    #[test]
+    fn random_velocity_targets_the_transform_its_slot_allocated() {
+        let bound = 0.003f32.to_le_bytes();
+        let mut sec2 = setup_with_link(LinkedDataKind::STATIC_MESH);
+        sec2.extend(with_slot(op(0x02, 4, &[0; 12]), 1));
+        sec2.extend(with_slot(op(0x0B, 4, &[0; 12]), 2));
+        sec2.extend(with_slot(op(SEC2_OPCODE_SCALE_VELOCITY, 4, &[0; 12]), 3));
+        let target = |slot: u32| {
+            let mut sec2 = sec2.clone();
+            sec2.extend(with_slot(op(SEC2_OPCODE_RANDOM_VELOCITY, 2, &bound), slot));
+            sec2.extend(op(OPCODE_END, 0, &[]));
+            ParticleGeneratorDef::parse(&build(&sec2, 1, 1))
+                .unwrap()
+                .unwrap()
+                .random_velocity
+                .map(|r| r.target)
+        };
+        assert_eq!(target(1), Some(TransformSlot::Position));
+        assert_eq!(target(2), Some(TransformSlot::Rotation));
+        assert_eq!(target(3), Some(TransformSlot::Scale));
+        assert_eq!(target(9), Some(TransformSlot::Position));
+    }
+
+    // sec2 0x24..0x26 bind rotation tracks; only the axes whose sec3 0x12..0x14 updater is
+    // present take effect (FFXiMain.dll reference-november updater 0x1004bae8 writes rotation
+    // z; nothing else reads the binding).
+    #[test]
+    fn rotation_tracks_need_their_updater() {
+        let track = |id: &[u8; 4]| {
+            let mut p = [0u8; 12];
+            p[4..8].copy_from_slice(id);
+            p
+        };
+        let mut sec2 = setup_with_link(LinkedDataKind::STATIC_MESH);
+        sec2.extend(op(0x24, 4, &track(b"kx00")));
+        sec2.extend(op(0x26, 4, &track(b"kz00")));
+        let def = parse_with_updaters(&sec2, &op(0x14, 1, &[]));
+        assert_eq!(def.rotation_tracks, [None, None, Some(*b"kz00")]);
+        let def = parse_with_updaters(&sec2, &[op(0x12, 1, &[]), op(0x14, 1, &[])].concat());
+        assert_eq!(def.rotation_tracks, [Some(*b"kx00"), None, Some(*b"kz00")]);
+        let def = parse_with_updaters(&sec2, &op(0x13, 1, &[]));
+        assert_eq!(def.rotation_tracks, [None; 3]);
     }
 
     // sec3 0x15/0x16/0x17 scale.x/y/z ProgressValueUpdaters: no payload — they sample the

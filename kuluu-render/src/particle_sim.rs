@@ -6,7 +6,7 @@ use bevy::mesh::{Indices, PrimitiveTopology};
 use bevy::prelude::*;
 
 use ffxi_dat::particle_gen::{
-    KeyFrameTrack, ParticleBillboard, ParticleGeneratorDef, ParticleMeshKind,
+    KeyFrameTrack, ParticleBillboard, ParticleGeneratorDef, ParticleMeshKind, TransformSlot,
 };
 use ffxi_dat::sprite_sheet::ParticleSpriteSheet;
 
@@ -457,6 +457,9 @@ struct ChildDraw {
 // A generator's keyframe channels, resolved against the DAT's keyframe chunks at spawn.
 #[derive(Clone, Default)]
 struct GeneratorTracks {
+    // sec2 0x24..0x26 rotation tracks, armed per axis by sec3 0x12..0x14: each frame the
+    // sample at life progress replaces that rotation axis outright.
+    rotation: [Option<KeyFrameTrack>; 3],
     scale_x: Option<KeyFrameTrack>,
     scale_y: Option<KeyFrameTrack>,
     scale_z: Option<KeyFrameTrack>,
@@ -491,6 +494,7 @@ impl GeneratorTracks {
     ) -> Self {
         let resolve = |id: Option<[u8; 4]>| keyframe(assets, global, id);
         GeneratorTracks {
+            rotation: def.rotation_tracks.map(resolve),
             scale_x: resolve(def.scale_x_track),
             scale_y: resolve(def.scale_y_track),
             scale_z: resolve(def.scale_z_track),
@@ -2855,6 +2859,12 @@ fn advance_generator(g: &mut LiveGenerator, frames: f32) {
         }
         p.scale += p.scale_vel * frames;
         p.rotation += p.spin * frames;
+        let progress = (p.age_frames / p.life_frames).clamp(0.0, 1.0);
+        for (axis, track) in g.tracks.rotation.iter().enumerate() {
+            if let Some(track) = track {
+                p.rotation[axis] = track.sample(progress);
+            }
+        }
         if g.def.rotation_updater {
             if let Some(accel) = g.def.rotation_accel {
                 p.spin += Vec3::from_array(accel) * frames;
@@ -3037,11 +3047,16 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
             (next_unit(&mut g.emit_rng) * 2.0 - 1.0) * var[2],
         );
     }
-    // sec2 0x31 RandomVelocitySetup: one [0, v) draw written to every axis — replaces the
-    // base-plus-variance velocity transform; the relative-velocity portion is a separate
-    // transform and survives (research/xim ParticleInitializers.kt RandomVelocitySetup).
-    if let Some(v) = g.def.random_velocity {
-        vel = Vec3::splat(v * next_unit(&mut g.emit_rng));
+    // sec2 0x31 RandomVelocitySetup: one [-v, v) draw written to every axis of the velocity
+    // its allocation slot names (FFXiMain.dll reference-november handler 0x100517f4). It
+    // replaces that transform's base-plus-variance velocity; the relative-velocity portion
+    // is a separate transform and survives.
+    let random_velocity = g.def.random_velocity.map(|r| {
+        let draw = (next_unit(&mut g.emit_rng) * 2.0 - 1.0) * r.bound;
+        (r.target, draw)
+    });
+    if let Some((TransformSlot::Position, draw)) = random_velocity {
+        vel = Vec3::splat(draw);
     }
     // 0x08 RelativeVelocitySetup: the payload speed along the spawn offset's direction; with
     // no offset there is no direction and the block contributes nothing (research/xim
@@ -3116,6 +3131,10 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
         }
         None => Vec3::ZERO,
     };
+    let spin = match random_velocity {
+        Some((TransformSlot::Rotation, draw)) if g.def.spin().is_some() => Vec3::splat(draw),
+        _ => spin,
+    };
     // 0x11 SingleScaleVarianceInitializer: one [0, v) draw shared by every scale axis, on top
     // of the 0x0F base (research/xim ParticleInitializers.kt — scale += posRand(v); retail's
     // ElemGenerate case 0x11 adds a single ufrand to x, y and z).
@@ -3149,6 +3168,9 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
                 (next_unit(&mut g.emit_rng) * 2.0 - 1.0) * var[0],
                 (next_unit(&mut g.emit_rng) * 2.0 - 1.0) * var[1],
             );
+        }
+        if let Some((TransformSlot::Scale, draw)) = random_velocity {
+            scale_vel = Vec2::splat(draw);
         }
     }
     // 0x17 ColorVarianceSetup: each rgb channel gains its bound times one [0, 1) draw, on top
@@ -4360,7 +4382,7 @@ mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     mod immediate_bindings;
     mod wall_wash_capture;
-    use ffxi_dat::particle_gen::ParticleGeneratorDef;
+    use ffxi_dat::particle_gen::{ParticleGeneratorDef, RandomVelocity};
 
     #[test]
     fn element_light_keeps_an_overbright_sun_and_saturates_the_lit_colour() {
@@ -4438,6 +4460,7 @@ mod tests {
             sort_offset: 0.0,
             projection_bias: None,
             depth_write: false,
+            rotation_tracks: [None; 3],
             scale_x_track: None,
             scale_y_track: None,
             scale_z_track: None,
@@ -6369,14 +6392,17 @@ mod tests {
         assert!((p.pos.x - 5.0).abs() < 1e-6);
     }
 
-    // sec2 0x31 RandomVelocitySetup: the base velocity is replaced by one [0, v) draw shared
-    // by all three axes (research/xim ParticleInitializers.kt RandomVelocitySetup).
+    // sec2 0x31 RandomVelocitySetup: the base velocity is replaced by one [-v, v) draw shared
+    // by all three axes (FFXiMain.dll reference-november handler 0x100517f4).
     #[test]
     fn random_velocity_replaces_the_base() {
-        let make = |random: Option<f32>| -> LiveGenerator {
+        let make = |bound: Option<f32>| -> LiveGenerator {
             let mut d = def(100.0, 1.0, 1);
             d.init_velocity = [9.0, 9.0, 9.0];
-            d.random_velocity = random;
+            d.random_velocity = bound.map(|bound| RandomVelocity {
+                bound,
+                target: TransformSlot::Position,
+            });
             let mut g = live(d, 1000.0);
             advance(&mut g, 1.0);
             // One burst: ppe plus retail's closing iteration.
@@ -6387,15 +6413,87 @@ mod tests {
         for p in &make(None).particles {
             assert!((p.vel - Vec3::new(9.0, 9.0, 9.0)).length() < 1e-6);
         }
-        // With it, every axis carries the same draw in [0, v).
+        // With it, every axis carries the same draw in [-v, v).
         for p in &make(Some(2.0)).particles {
             assert!((p.vel.x - p.vel.y).abs() < 1e-6 && (p.vel.y - p.vel.z).abs() < 1e-6);
             assert!(
-                p.vel.x >= 0.0 && p.vel.x < 2.0,
+                (-2.0..2.0).contains(&p.vel.x),
                 "draw out of range: {}",
                 p.vel.x
             );
         }
+    }
+
+    // The draw is signed: over many emissions both halves of the range occur.
+    #[test]
+    fn random_velocity_draw_is_symmetric() {
+        let mut d = def(1000.0, 1.0, 1);
+        d.random_velocity = Some(RandomVelocity {
+            bound: 1.0,
+            target: TransformSlot::Position,
+        });
+        let mut g = live(d, 1000.0);
+        for _ in 0..64 {
+            advance(&mut g, 1.0);
+        }
+        assert!(g.particles.len() > 8);
+        assert!(g.particles.iter().any(|p| p.vel.x < 0.0));
+        assert!(g.particles.iter().any(|p| p.vel.x > 0.0));
+    }
+
+    // A scale-slot 0x31 (Wasp Sting's bubbles, ROM/76/46.DAT g004/g005) gives the scale
+    // transform its velocity: a zero init scale grows, and the position velocity keeps its
+    // base.
+    #[test]
+    fn scale_slot_random_velocity_grows_the_scale() {
+        let mut d = def(100.0, 1000.0, 1);
+        d.init_scale = [0.0, 0.0, 1.0];
+        d.init_velocity = [0.0, -0.005, 0.0];
+        d.scale_velocity = Some([0.0; 3]);
+        d.scale_updater = true;
+        d.random_velocity = Some(RandomVelocity {
+            bound: 0.003,
+            target: TransformSlot::Scale,
+        });
+        let mut g = live(d, 1000.0);
+        g.emit_accum = d.frames_per_emission;
+        advance(&mut g, 1.0);
+        advance(&mut g, 10.0);
+        assert!(!g.particles.is_empty());
+        for p in &g.particles {
+            assert!((p.vel - Vec3::new(0.0, -0.005, 0.0)).length() < 1e-6);
+            assert_eq!(p.scale_vel.x, p.scale_vel.y);
+            assert!(p.scale_vel.x.abs() < 0.003);
+            assert!(p.scale.x != 0.0, "the scale must move off zero");
+        }
+        // Without the 0x08 scale updater nothing integrates the scale velocity.
+        d.scale_updater = false;
+        let mut g = live(d, 1000.0);
+        g.emit_accum = d.frames_per_emission;
+        advance(&mut g, 1.0);
+        advance(&mut g, 10.0);
+        assert!(g.particles.iter().all(|p| p.scale == Vec2::ZERO));
+    }
+
+    // sec2 0x24..0x26 + sec3 0x12..0x14: the rotation axis follows its track at life progress
+    // and ignores the init rotation on that axis (FFXiMain.dll reference-november updater
+    // 0x1004bae8 stores the plain sample).
+    #[test]
+    fn rotation_track_replaces_its_axis() {
+        let mut d = def(10.0, 100.0, 1);
+        d.init_rotation = [0.5, 0.0, 2.0];
+        let mut g = live(d, 1000.0);
+        g.emit_accum = d.frames_per_emission;
+        g.tracks.rotation[2] = Some(KeyFrameTrack {
+            points: vec![(0.0, 0.0), (1.0, 1.0)],
+        });
+        advance(&mut g, 1.0);
+        advance(&mut g, 4.0);
+        let p = &g.particles[0];
+        let progress = p.age_frames / p.life_frames;
+        assert!(progress > 0.0);
+        assert!((p.rotation.z - progress).abs() < 1e-5, "{:?}", p.rotation);
+        assert!((p.rotation.x - 0.5).abs() < 1e-6, "other axes keep theirs");
     }
 
     // sec2 0x19 + sec3 0x0B: each frame rgb += (transform shr 7) × 0.5, in xim's raw byte
