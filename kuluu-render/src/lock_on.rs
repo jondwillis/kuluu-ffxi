@@ -30,6 +30,16 @@ impl LockOn {
 /// reference then neither retargets nor locks.
 pub const ASSIST_LOCK_WINDOW_SECS: f32 = 3.0;
 
+/// Owns the target lock and the `/assist` lock request.
+pub struct LockOnPlugin;
+
+impl Plugin for LockOnPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<LockOn>()
+            .init_resource::<AssistLockRequest>();
+    }
+}
+
 /// Armed when `/assist` is sent. The reference locks on to the target it takes
 /// from the assistee, so the retarget push that follows turns the lock on.
 /// Other retargets (engaging, auto-target after a kill) never lock. The
