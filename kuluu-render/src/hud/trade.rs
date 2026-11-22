@@ -721,10 +721,10 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
             let quantity_box = |panel: &mut ChildSpawnerCommands| {
                 let (mut node, fill, _) = crate::hud::chrome::menu_frame();
                 node.position_type = PositionType::Absolute;
-                node.left = Val::Px(0.0);
-                node.right = Val::Px(0.0);
-                node.top = Val::Px(0.0);
-                node.bottom = Val::Px(0.0);
+                node.left = Val::ZERO;
+                node.right = Val::ZERO;
+                node.top = Val::ZERO;
+                node.bottom = Val::ZERO;
                 node.display = Display::None;
                 node.align_items = AlignItems::Center;
                 node.justify_content = JustifyContent::Center;
