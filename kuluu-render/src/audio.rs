@@ -1000,13 +1000,21 @@ pub struct SystemSfxTable {
 impl SystemSfxTable {
     /// The cues the pinned reference was observed to request, one field at a time.
     ///
-    /// No cue is mapped yet. Two observed sounds come from routine stages instead, so a table
+    /// The menu cues are mapped: the main menu opening plays se000014, each cursor move
+    /// se000001, a confirm se000002 and a cancel se000003 (reference sound log, game
+    /// 30261102_0, baseline profile). Two observed sounds come from routine stages instead, so a table
     /// entry would play them twice. The level-up pair se012094 and se000007 comes from the
     /// `lvup` routine (scheduler_runtime dispatch_sound_stages). The sound after a win
     /// (se006084 unarmed, se006066 with a sword) is the weapon sheathe ([`weapon_draw`]).
     /// Other cues stay unmapped until observed.
     pub fn reference_baseline() -> Self {
-        Self::default()
+        Self {
+            ui_menu_open: Some(14),
+            ui_menu_move: Some(1),
+            ui_menu_confirm: Some(2),
+            ui_menu_cancel: Some(3),
+            ..Self::default()
+        }
     }
 }
 
@@ -1115,45 +1123,94 @@ impl InputModeKind {
     }
 }
 
+/// The menu cursor a move sound tracks: the list level that owns the keys.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MenuCursorSpot {
+    depth: usize,
+    kind: crate::MenuKind,
+    cursor: usize,
+}
+
+impl MenuCursorSpot {
+    fn of(mode: &crate::InputMode) -> Option<Self> {
+        let crate::InputMode::Menu(stack) = mode else {
+            return None;
+        };
+        let level = stack.active_level()?;
+        Some(Self {
+            depth: stack.levels.len(),
+            kind: level.kind,
+            cursor: level.cursor,
+        })
+    }
+}
+
+/// The menu sound a mode change requests, from the one place that sees every menu built on
+/// the shared stack. `prev_cursor` is the cursor spot the last frame ended on.
+///
+/// A step down or up the list requests the move sound only when the highlighted row
+/// changed, so a press at the end of a list that does not wrap stays silent. Opening,
+/// pushing a level and popping one each request one sound, and a frame that does one of
+/// those requests no move sound on top of it.
+fn menu_sound(
+    table: &SystemSfxTable,
+    prev: (InputModeKind, usize, Option<MenuCursorSpot>),
+    new: (InputModeKind, usize, Option<MenuCursorSpot>),
+) -> Option<u32> {
+    let (prev_kind, prev_depth, prev_spot) = prev;
+    let (new_kind, new_depth, new_spot) = new;
+    let in_menus = |kind| matches!(kind, InputModeKind::Menu | InputModeKind::Overlay);
+    if new_kind != prev_kind {
+        return match (in_menus(prev_kind), in_menus(new_kind)) {
+            (false, true) => table.ui_menu_open,
+            (true, false) => table.ui_menu_cancel,
+            _ => None,
+        };
+    }
+    if new_kind != InputModeKind::Menu {
+        return None;
+    }
+    if new_depth > prev_depth {
+        return table.ui_menu_confirm;
+    }
+    if new_depth < prev_depth {
+        return table.ui_menu_cancel;
+    }
+    match (prev_spot, new_spot) {
+        (Some(before), Some(after))
+            if before.kind == after.kind && before.cursor != after.cursor =>
+        {
+            table.ui_menu_move
+        }
+        _ => None,
+    }
+}
+
 pub fn observe_ui_mode_transitions(
     mode: Res<crate::InputMode>,
     table: Res<SystemSfxTable>,
     mut writer: MessageWriter<SfxEvent>,
-    mut prev_kind: Local<InputModeKind>,
-    mut prev_menu_depth: Local<usize>,
+    mut prev: Local<(InputModeKind, usize, Option<MenuCursorSpot>)>,
 ) {
     let new_kind = InputModeKind::of(&mode);
     let new_menu_depth = match &*mode {
         crate::InputMode::Menu(stack) => stack.levels.len(),
         _ => 0,
     };
-
-    if new_kind != *prev_kind {
-        let id = match (*prev_kind, new_kind) {
-            (_, InputModeKind::Chat) => table.ui_chat_open,
-
-            (InputModeKind::Chat, _) => table.ui_chat_cancel,
-
-            (_, InputModeKind::Menu) | (_, InputModeKind::Overlay) => table.ui_menu_open,
-
-            (InputModeKind::Menu, _) | (InputModeKind::Overlay, _) => table.ui_menu_cancel,
-            _ => None,
-        };
-        if let Some(se_id) = id {
+    let new = (new_kind, new_menu_depth, MenuCursorSpot::of(&mode));
+    if let Some(se_id) = menu_sound(&table, *prev, new) {
+        writer.write(SfxEvent::new(se_id));
+    }
+    if new_kind == InputModeKind::Chat && prev.0 != InputModeKind::Chat {
+        if let Some(se_id) = table.ui_chat_open {
             writer.write(SfxEvent::new(se_id));
         }
-        *prev_kind = new_kind;
-    } else if new_kind == InputModeKind::Menu && new_menu_depth != *prev_menu_depth {
-        let id = if new_menu_depth > *prev_menu_depth {
-            table.ui_menu_confirm
-        } else {
-            table.ui_menu_cancel
-        };
-        if let Some(se_id) = id {
+    } else if prev.0 == InputModeKind::Chat && new_kind != InputModeKind::Chat {
+        if let Some(se_id) = table.ui_chat_cancel {
             writer.write(SfxEvent::new(se_id));
         }
     }
-    *prev_menu_depth = new_menu_depth;
+    *prev = new;
 }
 
 pub const WEATHER_FADE_SECS: f32 = 1.0;
@@ -1504,6 +1561,93 @@ mod tests {
         assert_eq!(
             resolve_audible_slot(&slots, &alive(true, true)),
             Some((4, 212))
+        );
+    }
+
+    fn menu_run(steps: &[&dyn Fn(&mut crate::InputMode)]) -> Vec<u32> {
+        let mut app = App::new();
+        app.add_message::<SfxEvent>()
+            .insert_resource(SystemSfxTable::reference_baseline())
+            .insert_resource(crate::InputMode::World)
+            .add_systems(Update, observe_ui_mode_transitions);
+        let mut heard = Vec::new();
+        app.update();
+        for step in steps {
+            step(&mut app.world_mut().resource_mut::<crate::InputMode>());
+            app.update();
+            let world = app.world_mut();
+            let mut messages = world.resource_mut::<Messages<SfxEvent>>();
+            heard.extend(messages.drain().map(|ev| ev.se_id));
+        }
+        heard
+    }
+
+    fn cursor_to(mode: &mut crate::InputMode, cursor: usize) {
+        let crate::InputMode::Menu(stack) = mode else {
+            panic!("menu expected")
+        };
+        stack.active_level_mut().unwrap().cursor = cursor;
+    }
+
+    #[test]
+    fn menu_open_move_confirm_and_cancel_play_the_reference_ids_once() {
+        let heard = menu_run(&[
+            &|m| *m = crate::InputMode::Menu(crate::MenuStack::root()),
+            &|m| cursor_to(m, 1),
+            &|m| cursor_to(m, 2),
+            &|m| {
+                let crate::InputMode::Menu(s) = m else {
+                    panic!()
+                };
+                s.push(crate::MenuKind::Status);
+            },
+            &|m| {
+                let crate::InputMode::Menu(s) = m else {
+                    panic!()
+                };
+                s.pop();
+            },
+            &|m| *m = crate::InputMode::World,
+        ]);
+        assert_eq!(heard, vec![14, 1, 1, 2, 3, 3]);
+    }
+
+    #[test]
+    fn menu_stays_silent_when_the_cursor_does_not_move() {
+        let heard = menu_run(&[
+            &|m| *m = crate::InputMode::Menu(crate::MenuStack::root()),
+            &|m| cursor_to(m, 0),
+            &|m| cursor_to(m, 0),
+        ]);
+        assert_eq!(heard, vec![14]);
+    }
+
+    #[test]
+    fn menu_pushing_a_level_is_one_sound_not_a_move_too() {
+        let heard = menu_run(&[
+            &|m| *m = crate::InputMode::Menu(crate::MenuStack::root()),
+            &|m| {
+                cursor_to(m, 3);
+                let crate::InputMode::Menu(s) = m else {
+                    panic!()
+                };
+                s.push(crate::MenuKind::Status);
+            },
+        ]);
+        assert_eq!(heard, vec![14, 2]);
+    }
+
+    #[test]
+    fn omitting_the_menu_table_leaves_menus_silent() {
+        let table = SystemSfxTable::default();
+        let spot = None;
+        assert_eq!(
+            menu_sound(
+                &table,
+                (InputModeKind::World, 0, spot),
+                (InputModeKind::Menu, 1, spot)
+            ),
+            None
         );
     }
 
