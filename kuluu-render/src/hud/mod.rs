@@ -533,6 +533,8 @@ impl Plugin for HudPlugin {
                 map_screen::update_map_placed_markers,
                 map_screen::update_map_panel,
                 map_screen::update_map_side_menu,
+                map_screen::update_map_no_map_stamp
+                    .after(crate::minimap::retail::MapOwnershipSet),
             ),
         );
         app.add_systems(Update, apply_dev_hud_visibility);

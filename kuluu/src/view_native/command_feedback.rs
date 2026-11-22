@@ -37,6 +37,7 @@ pub struct FeedbackTables {
     basic: Option<Option<MesBasicDat>>,
     errors: Option<MenuTextTable>,
     notices: Option<MenuTextTable>,
+    formats: Option<Option<ffxi_dat::xistring::XiStringTable>>,
 }
 
 /// What fills the slots of one table entry.
@@ -87,6 +88,23 @@ impl FeedbackTables {
                 NOTICE_MESSAGE_CHAT_MODE,
                 args,
             ),
+            MessageResource::Formats => {
+                use ffxi_dat::xistring::{XiStringTable, FORMAT_TEXT_CLIENTS, FORMAT_TEXT_FILE_ID};
+                // The entry indices were measured on these builds only.
+                if !FORMAT_TEXT_CLIENTS.contains(&root.profile().name()) {
+                    return None;
+                }
+                let text = self
+                    .formats
+                    .get_or_insert_with(|| XiStringTable::open(root, FORMAT_TEXT_FILE_ID))
+                    .as_ref()?
+                    .text(usize::from(index))?;
+                let text = match args.target_name {
+                    Some(name) => ffxi_dat::xistring::fill_text_fields(&text, &[name]),
+                    None => text,
+                };
+                fixed_mode_line(&text, NOTICE_MESSAGE_CHAT_MODE, args)
+            }
         }
     }
 }
@@ -247,7 +265,9 @@ pub struct CommandFeedbackPlugin;
 
 impl Plugin for CommandFeedbackPlugin {
     fn build(&self, app: &mut App) {
-        app.add_message::<CommandFeedbackEmitted>()
+        // The no-map line prints through this presenter, so it joins it.
+        app.add_plugins(super::map_ownership_notice::MapOwnershipNoticePlugin)
+            .add_message::<CommandFeedbackEmitted>()
             .init_resource::<FeedbackTables>()
             .add_systems(
                 Update,
@@ -370,6 +390,37 @@ mod tests {
         let scene = app.world().resource::<SceneState>();
         let got: Vec<&str> = scene.local_toasts.iter().map(|l| l.text.as_str()).collect();
         assert_eq!(got, [">> /tell", "...A command error occurred."]);
+    }
+
+    #[test]
+    fn the_install_words_the_no_map_line_as_observed() {
+        let Some(root) = ffxi_dat::archive::open_test_install().filter(|root| {
+            ffxi_dat::xistring::FORMAT_TEXT_CLIENTS.contains(&root.profile().name())
+        }) else {
+            eprintln!("skipping: the test install is not a measured build");
+            return;
+        };
+        let lines = chat_lines(
+            CommandFeedback::GameMessage {
+                resource: MessageResource::Formats,
+                index: ffxi_dat::xistring::format_text::NO_MAP_LINE as u16,
+                target_name: Some("Garlaige Citadel".into()),
+                number: None,
+            },
+            &mut FeedbackTables::default(),
+            Some(&root),
+        );
+        assert_eq!(lines.len(), 1);
+        assert_eq!(
+            lines[0].text,
+            "You do not possess a map of Garlaige Citadel."
+        );
+        assert_eq!(
+            lines[0].channel,
+            ChatChannel::GameMessage {
+                log_mode: Some(121)
+            }
+        );
     }
 
     /// Reads a qualified install when the test environment selects one. The

@@ -27,6 +27,15 @@ const MAP_IMAGE_ALPHA: f32 = 0.50;
 /// Black scrim between the scene and the map image.
 const MAP_BACKDROP_ALPHA: f32 = 0.88;
 
+/// Blank parchment the Map window shows without the zone's map key item. It is
+/// the plain-parchment reading of [`MAP_IMAGE_ALPHA`] over the scrim, so the
+/// window keeps its tone with or without a map
+/// (docs/map-ownership-observations.md).
+const NO_MAP_PARCHMENT: Color = Color::srgb_u8(112, 97, 61);
+
+/// The embossed NO MAP stamp: a darker brown, faint like the reference's.
+const NO_MAP_STAMP_COLOR: Color = Color::srgba_u8(64, 48, 26, 140);
+
 /// Width of the command and submode panel.
 const PANEL_WIDTH_PX: f32 = 190.0;
 
@@ -372,6 +381,10 @@ pub struct MapScreenImage;
 
 #[derive(Component)]
 pub struct MapScreenOverlayLayer;
+
+/// The blank NO MAP parchment drawn over the map image, under the markers.
+#[derive(Component)]
+pub struct MapNoMapStamp;
 
 #[derive(Component)]
 pub struct MapGridLabel;
@@ -771,6 +784,46 @@ pub fn change_map_rows(
         .collect()
 }
 
+/// Spawns the NO MAP parchment, hidden, between the map image and its markers.
+fn spawn_no_map_stamp(root: &mut ChildSpawnerCommands) {
+    // Kuluu-owned stamp art: a border box and live text, scaled by
+    // the window rather than copied from the reference's bitmap.
+    root.spawn((
+        MapNoMapStamp,
+        Node {
+            position_type: PositionType::Absolute,
+            top: Val::ZERO,
+            left: Val::ZERO,
+            width: Val::Percent(100.0),
+            height: Val::Percent(100.0),
+            display: Display::None,
+            align_items: AlignItems::Center,
+            justify_content: JustifyContent::Center,
+            ..default()
+        },
+        BackgroundColor(NO_MAP_PARCHMENT),
+    ))
+    .with_children(|stamp| {
+        stamp
+            .spawn((
+                Node {
+                    padding: UiRect::axes(Val::Vh(4.0), Val::Vh(1.5)),
+                    border: UiRect::all(Val::Vh(0.8)),
+                    border_radius: BorderRadius::all(Val::Vh(2.0)),
+                    ..default()
+                },
+                BorderColor::all(NO_MAP_STAMP_COLOR),
+            ))
+            .with_children(|frame| {
+                frame.spawn((
+                    Text::new("NO MAP"),
+                    style::text_font(bevy::text::FontSize::Vh(9.0)),
+                    TextColor(NO_MAP_STAMP_COLOR),
+                ));
+            });
+    });
+}
+
 pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     let placeholder = crate::hud::item_ui::transparent_placeholder(&mut images);
 
@@ -830,6 +883,7 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
                     ..default()
                 },
             ));
+            spawn_no_map_stamp(root);
             root.spawn((
                 MapScreenOverlayLayer,
                 Node {
@@ -1053,6 +1107,29 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
                 ));
             }
         });
+}
+
+/// Shows the blank NO MAP parchment while the player lacks the map's key item.
+pub(crate) fn update_map_no_map_stamp(
+    mode: Res<InputMode>,
+    ownership: Option<Res<crate::minimap::retail::MapOwnership>>,
+    map_state: Res<MapScreenState>,
+    scene_state: Res<SceneState>,
+    mut q: Query<&mut Node, With<MapNoMapStamp>>,
+) {
+    // A Change Map preview shows another zone's map, which this gate does not
+    // cover; an event map is not the zone map.
+    let live = map_state
+        .viewed_override(scene_state.snapshot.zone_id.unwrap_or(0))
+        .is_none();
+    let shown =
+        map_open(&mode) && ownership.is_some_and(|o| o.no_map) && live && !map_state.event_view;
+    let want = if shown { Display::Flex } else { Display::None };
+    for mut node in &mut q {
+        if node.display != want {
+            node.display = want;
+        }
+    }
 }
 
 /// Reset the submode to the command submenu on the rising edge of the Map
@@ -2217,6 +2294,44 @@ mod tests {
                 .world()
                 .contains_resource::<crate::minimap::MinimapView>());
             assert!(app.world().resource::<ChangeMapCatalog>().is_empty());
+        }
+
+        fn stamp_display(world: &mut World) -> Display {
+            world
+                .query_filtered::<&Node, With<MapNoMapStamp>>()
+                .single(world)
+                .unwrap()
+                .display
+        }
+
+        #[test]
+        fn the_no_map_parchment_shows_only_without_the_key_item() {
+            use crate::minimap::retail::MapOwnership;
+            let mut app = app_with_map();
+            app.insert_resource(MapOwnership {
+                key_item: Some(402),
+                no_map: true,
+            });
+            app.world_mut()
+                .run_system_once(update_map_no_map_stamp)
+                .unwrap();
+            assert_eq!(stamp_display(app.world_mut()), Display::None, "map closed");
+            *app.world_mut().resource_mut::<InputMode>() = map_mode();
+            app.world_mut()
+                .run_system_once(update_map_no_map_stamp)
+                .unwrap();
+            assert_eq!(stamp_display(app.world_mut()), Display::Flex);
+            // The command panel is a separate root, so it stays reachable.
+            app.world_mut().run_system_once(update_map_panel).unwrap();
+            assert_ne!(panel_display(app.world_mut()), Display::None);
+            *app.world_mut().resource_mut::<MapOwnership>() = MapOwnership {
+                key_item: Some(402),
+                no_map: false,
+            };
+            app.world_mut()
+                .run_system_once(update_map_no_map_stamp)
+                .unwrap();
+            assert_eq!(stamp_display(app.world_mut()), Display::None);
         }
 
         fn root_display(world: &mut World) -> Display {

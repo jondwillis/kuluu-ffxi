@@ -66,6 +66,46 @@ impl CurrentMapCell {
     }
 }
 
+/// Whether the player lacks the map key item of the zone map under them. The
+/// reference's Map window prints `You do not possess a map of <zone>.` and
+/// draws a blank parchment stamped NO MAP when the key item is missing
+/// (docs/map-ownership-observations.md). A row that names no key item, or no
+/// row at all, gates nothing.
+#[derive(Resource, Default, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MapOwnership {
+    /// The key item the current map row names.
+    pub key_item: Option<u16>,
+    /// The player does not own [`Self::key_item`].
+    pub no_map: bool,
+}
+
+impl MapOwnership {
+    pub fn of(record: Option<&ZoneMapRecord>, owned_key_items: &[u16]) -> Self {
+        let key_item = record.and_then(|rec| rec.key_item);
+        Self {
+            key_item,
+            no_map: key_item.is_some_and(|ki| !owned_key_items.contains(&ki)),
+        }
+    }
+}
+
+/// Publishes [`MapOwnership`]. Its readers order after this set.
+#[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
+pub struct MapOwnershipSet;
+
+/// Publishes [`MapOwnership`] from the current map row and the session's key
+/// items, so a key item change or a zone change re-evaluates it.
+pub fn update_map_ownership(
+    scene_state: Res<SceneState>,
+    current: Res<CurrentMapCell>,
+    mut ownership: ResMut<MapOwnership>,
+) {
+    ownership.set_if_neq(MapOwnership::of(
+        current.record.as_ref(),
+        &scene_state.snapshot.key_items,
+    ));
+}
+
 /// Publishes [`CurrentMapCell`]. Its readers order after this set.
 #[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
 pub struct CurrentMapCellSet;
@@ -129,12 +169,19 @@ impl Plugin for RetailBackendPlugin {
         app.init_resource::<MinimapDatRoot>()
             .init_resource::<MapCalibration>()
             .init_resource::<CurrentMapCell>()
+            .init_resource::<MapOwnership>()
             .add_message::<LoadRetailMapRequest>()
             .add_systems(
                 Update,
                 update_current_map_cell
                     .in_set(CurrentMapCellSet)
                     .after(crate::ActorPresentationSet::Camera),
+            )
+            .add_systems(
+                Update,
+                update_map_ownership
+                    .in_set(MapOwnershipSet)
+                    .after(CurrentMapCellSet),
             )
             .add_systems(
                 Update,
@@ -443,6 +490,45 @@ mod tests {
         ungated[0].key_item = None;
         let got = CurrentMapCell::select(200, 1, &ungated, feet);
         assert_eq!((got.record, got.cell), (Some(ungated[0]), None));
+    }
+
+    #[test]
+    fn a_map_row_without_its_key_item_is_no_map() {
+        let [with_ki, _] = garlaige_rows();
+        let ungated = ZoneMapRecord {
+            key_item: None,
+            ..with_ki
+        };
+        let ki = with_ki.key_item.expect("the Garlaige row names a key item");
+        assert!(MapOwnership::of(Some(&with_ki), &[]).no_map);
+        assert!(MapOwnership::of(Some(&with_ki), &[ki + 1]).no_map);
+        assert!(!MapOwnership::of(Some(&with_ki), &[3, ki]).no_map);
+        assert!(!MapOwnership::of(Some(&ungated), &[]).no_map);
+        assert!(!MapOwnership::of(None, &[]).no_map);
+    }
+
+    #[test]
+    fn a_key_item_change_reevaluates_ownership() {
+        let [row, _] = garlaige_rows();
+        let ki = row.key_item.unwrap();
+        let mut app = App::new();
+        app.init_resource::<SceneState>()
+            .insert_resource(CurrentMapCell {
+                zone: Some(200),
+                record: Some(row),
+                ..default()
+            })
+            .init_resource::<MapOwnership>()
+            .add_systems(Update, update_map_ownership);
+        app.update();
+        assert!(app.world().resource::<MapOwnership>().no_map);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .key_items
+            .push(ki);
+        app.update();
+        assert!(!app.world().resource::<MapOwnership>().no_map);
     }
 
     #[test]

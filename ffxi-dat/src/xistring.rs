@@ -27,6 +27,10 @@ pub mod format_text {
     /// `%s's title: %s`: the line an examiner's log gains for a checked
     /// player (docs/social-status-observations.json).
     pub const TITLE_LINE: usize = 51;
+    /// `You do not possess a map of %s.`: the line the Map window opens with
+    /// when the player lacks the zone's map key item
+    /// (docs/map-ownership-observations.md).
+    pub const NO_MAP_LINE: usize = 7;
 }
 
 fn read_u32(b: &[u8], o: usize) -> Option<usize> {

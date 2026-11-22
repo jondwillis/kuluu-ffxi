@@ -398,6 +398,11 @@ pub enum MessageResource {
     /// entries carry no chat mode; the reference printed every observed one
     /// in [`NOTICE_MESSAGE_CHAT_MODE`].
     Notices,
+    /// The table of client format strings, such as `You do not possess a map
+    /// of %s.`. Its entries carry no chat mode; the reference printed the one
+    /// observed here in [`NOTICE_MESSAGE_CHAT_MODE`]
+    /// (docs/command-feedback-observations.json).
+    Formats,
 }
 
 /// Entries of [`MessageResource::System`].
