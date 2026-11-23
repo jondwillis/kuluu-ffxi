@@ -97,8 +97,32 @@
       "clippy.log": "8f791af69736dd797aef8f0f572d0a17e7856c825051b02f7f329e62631751e3"
     }
   },
+  "november_ordinary_actor_dispatch": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "local_reference_changes": "None.",
+    "game_version": "30261102_0",
+    "game_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "unpacked_text_sha256": "eac3ab436626b7f3930649e21e9f3b5495dbd971d839690872532e16717db993",
+    "adapter_sha256": "6c2de3083dd1127e170cde943b9b4035b75e2cbf6c6f4449f40d5ba98fd4bcd9",
+    "report_sha256": "8435e2c9d6e6622bbfd425ddcf6edf50477a8ec3d5aa8badc180a651bf31f5f3",
+    "method": [
+      "Replay the sixteen October cases and their negative control. The report digest agrees with the original observation.",
+      "Start two admitted actors from the October setup. Translate the fixture globals for the November image.",
+      "Decode the November instructions from the independently unpacked game text. Follow three dispatch passes with controlled lookup, formatting and display services.",
+      "Compare actor poll locations, task priority, publication order and completion flags against October after every pass."
+    ],
+    "inputs": "Each actor executes MESSAGE, MESWAIT and END. Repeat with populated and null text. After a held update, clear or invalidate the shared message marker.",
+    "settings": "Instruction replay used no renderer, font, texture, addon, overlay, account or server.",
+    "observations": [
+      "The first pass publishes both messages in actor order. Both tasks stay at byte three with active priority sixteen.",
+      "The next pass keeps both tasks parked and emits no additional publication.",
+      "Clearing the marker releases both actors. Both reach END with retired priority 255 and clear completion flags.",
+      "Invalidating the marker sets completion and cancellation. Both task records still hold at MESWAIT in that pass."
+    ],
+    "coverage": "Each release case executed 43,073 instructions. Each invalid-marker case executed 42,955 instructions. The executed address sequences agreed between builds.",
+    "limits": "Prepared actor state and controlled providers bound these observations. Rendering, physical input, bootstrap, later cancellation cleanup and transport timing require separate trials."
+  },
   "remaining_acceptance": [
-    "MESSAGE sequencing and competing-actor Beads remain open for paired baseline/reference verification.",
     "Complete bootstrap initialization and selected-entry integration remain in the parent bootstrap task.",
     "Global task retirement versus event completion remains in the existing completion-phase task.",
     "Actual rendered frame replacement, input cadence, text/display service failures and cross-stream timing remain unverified.",
