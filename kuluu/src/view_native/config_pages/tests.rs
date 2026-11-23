@@ -24,6 +24,7 @@ fn app_on(page: ConfigPageId) -> App {
         .init_resource::<ClientOptions>()
         .init_resource::<AudioMuteState>()
         .init_resource::<kuluu_render::hud::macro_bar::MacroPaletteLayout>()
+        .init_resource::<WindowPattern>()
         .init_resource::<SceneState>()
         .init_resource::<ButtonInput<KeyCode>>()
         .init_resource::<Time>()
@@ -35,6 +36,7 @@ fn app_on(page: ConfigPageId) -> App {
                 apply_config_edits,
                 sync_config_store,
                 apply_macro_palette_layout,
+                apply_window_pattern,
                 publish_config_values,
                 apply_camera_axes,
                 apply_item_auto_sort,
@@ -522,4 +524,63 @@ fn the_palette_choice_is_kept_per_character_across_a_restart() {
         MacroPaletteLayout::default(),
         "another character starts from the defaults"
     );
+}
+
+fn edit_window(app: &mut App, key: ConfigKey, value: u16) {
+    app.world_mut()
+        .resource_mut::<Messages<ConfigFieldEdited>>()
+        .write(ConfigFieldEdited { key, value });
+    app.update();
+}
+
+fn window_pattern(app: &App) -> WindowPattern {
+    *app.world().resource::<WindowPattern>()
+}
+
+#[test]
+fn a_fresh_character_has_window_type_one_with_the_effect_on() {
+    let mut app = app_on(ConfigPageId::Gameplay);
+    app.update();
+    assert_eq!(window_pattern(&app), WindowPattern::default());
+}
+
+#[test]
+fn window_type_and_effect_edits_publish_the_pattern() {
+    let mut app = app_on(ConfigPageId::Gameplay);
+    app.update();
+    edit_window(&mut app, WINDOW_TYPE, 6);
+    assert_eq!(window_pattern(&app).kind, WindowType::Parchment);
+    assert!(window_pattern(&app).effect);
+    edit_window(&mut app, WINDOW_EFFECT, 0);
+    assert!(!window_pattern(&app).effect);
+    edit_window(&mut app, WINDOW_TYPE, 0);
+    assert_eq!(window_pattern(&app).kind, WindowType::BlueStripes);
+}
+
+#[test]
+fn the_window_pattern_is_kept_per_character_across_a_restart() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("client-config.json");
+    let run = |id: u32, edit: bool| {
+        let mut app = app_on(ConfigPageId::Gameplay);
+        app.insert_resource(ConfigStoreRes::new(Some(ConfigStore::new(&path))));
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_char_id = Some(id);
+        app.update();
+        if edit {
+            edit_window(&mut app, WINDOW_TYPE, 3);
+            edit_window(&mut app, WINDOW_EFFECT, 0);
+        }
+        app.update();
+        window_pattern(&app)
+    };
+    let chosen = WindowPattern {
+        kind: WindowType::GreenGrey,
+        effect: false,
+    };
+    assert_eq!(run(41, true), chosen);
+    assert_eq!(run(41, false), chosen, "the next session restores it");
+    assert_eq!(run(42, false), WindowPattern::default());
 }

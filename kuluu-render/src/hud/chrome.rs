@@ -20,6 +20,7 @@ use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use crate::hud::menu_help_bar::MenuHelpBar;
 use crate::hud::party_frame::PartyFrameSettings;
 use crate::hud::style::{space, theme, Length};
+use crate::hud::window_pattern::{overlay_image, ChromeShape, WindowPattern, WindowType};
 use crate::ui_element_atlas::{UiAdditiveMaterial, UiAlphaMaterial};
 
 /// Measured reference fill: about half opaque under the top rule, near
@@ -62,8 +63,11 @@ pub struct PanelChrome {
     /// Tile shift above the top rule, in UI pixels (see `SCANLINE_SHIFT`).
     pub scanline_shift: f32,
     /// Fill gradient stops: colour and position in percent of the height.
+    /// Type 1 fill, which is the reference default and keeps its measured
+    /// stops; other types derive theirs from `shape`.
     fill: &'static [(Color, f32)],
-    applied: Option<ChromeState>,
+    shape: ChromeShape,
+    applied: Option<(ChromeState, WindowType)>,
 }
 
 impl PanelChrome {
@@ -71,6 +75,7 @@ impl PanelChrome {
         follows_help_bar: false,
         scanline_shift: SCANLINE_SHIFT,
         fill: &[(FILL_TOP, 0.0), (FILL_BOTTOM, FILL_OPAQUE_AT_PERCENT)],
+        shape: ChromeShape::Plain,
         applied: None,
     };
     /// A menu window body rather than a HUD panel.
@@ -80,6 +85,7 @@ impl PanelChrome {
             (MENU_FILL_OPAQUE, 31.0),
             (MENU_FILL_BOTTOM, 100.0),
         ],
+        shape: ChromeShape::Menu,
         ..Self::PLAIN
     };
     /// A menu window body drawn unfocused, which is translucent to 87%.
@@ -90,6 +96,7 @@ impl PanelChrome {
             (UNFOCUSED_FILL_OPAQUE, 87.0),
             (UNFOCUSED_FILL_BOTTOM, 100.0),
         ],
+        shape: ChromeShape::MenuUnfocused,
         ..Self::PLAIN
     };
     /// The help bar's reference top rule is two rows tall, so its scanline
@@ -105,14 +112,28 @@ impl PanelChrome {
 }
 
 impl PanelChrome {
+    /// Whether this chrome is a menu window body, the windows that open with
+    /// the Window Effect.
+    pub(crate) fn is_menu_window(&self) -> bool {
+        matches!(self.shape, ChromeShape::Menu | ChromeShape::MenuUnfocused)
+    }
+
+    fn stops(&self, kind: WindowType) -> Vec<(Color, f32)> {
+        if kind == WindowType::BlueStripes {
+            self.fill.to_vec()
+        } else {
+            kind.fill_stops(self.shape)
+        }
+    }
+
     /// Gamma-encoded mean of the bright and dark scanline rows at `frac` of
     /// the height, ignoring fill translucency.
-    fn mean_body(&self, frac: f32) -> Vec3 {
+    fn mean_body(&self, kind: WindowType, frac: f32) -> Vec3 {
         let gamma = |c: Color| {
             let c = c.to_srgba();
             Vec3::new(c.red, c.green, c.blue)
         };
-        let stops = self.fill;
+        let stops = self.stops(kind);
         let at = frac * 100.0;
         let bright = match stops.iter().position(|&(_, p)| p >= at) {
             Some(0) => gamma(stops[0].0),
@@ -122,6 +143,10 @@ impl PanelChrome {
                 gamma(a).lerp(gamma(b), (at - pa) / (pb - pa))
             }
         };
+        // The other types' measured colours already average their texture.
+        if kind != WindowType::BlueStripes {
+            return bright;
+        }
         let overlay = Color::srgba_u8(SCANLINE[0], SCANLINE[1], SCANLINE[2], SCANLINE[3]);
         let share = overlay.alpha();
         let linear = |g: Vec3| {
@@ -148,8 +173,22 @@ enum ChromeState {
 #[derive(Component)]
 pub struct ChromeLayer;
 
+/// The textures the chrome tiles over its fill: the reference scanline tile
+/// and one overlay per textured Window Type.
 #[derive(Resource)]
-pub struct ScanlineTexture(Handle<Image>);
+pub struct ScanlineTexture {
+    scanlines: Handle<Image>,
+    overlays: [Option<Handle<Image>>; 8],
+}
+
+impl ScanlineTexture {
+    fn tile(&self, kind: WindowType) -> Option<Handle<Image>> {
+        match kind {
+            WindowType::BlueStripes => Some(self.scanlines.clone()),
+            _ => self.overlays[kind.index()].clone(),
+        }
+    }
+}
 
 impl FromWorld for ScanlineTexture {
     fn from_world(world: &mut World) -> Self {
@@ -170,7 +209,13 @@ impl FromWorld for ScanlineTexture {
         );
         // Whole-pixel rows: linear filtering would blur the period.
         image.sampler = bevy::image::ImageSampler::nearest();
-        Self(world.resource_mut::<Assets<Image>>().add(image))
+        let mut images = world.resource_mut::<Assets<Image>>();
+        let scanlines = images.add(image);
+        let overlays = WindowType::ALL.map(|kind| overlay_image(kind).map(|i| images.add(i)));
+        Self {
+            scanlines,
+            overlays,
+        }
     }
 }
 
@@ -334,12 +379,15 @@ fn mean_body_at(
     let (chrome, node, panel) = ancestors
         .iter_ancestors(entity)
         .find_map(|parent| panels.get(parent).ok())?;
-    if chrome.applied != Some(ChromeState::Reference) || node.size().y <= 0.0 {
+    let Some((ChromeState::Reference, kind)) = chrome.applied else {
+        return None;
+    };
+    if node.size().y <= 0.0 {
         return None;
     }
     let top = panel.translation.y - node.size().y / 2.0;
     let frac = ((quad.translation.y - top) / node.size().y).clamp(0.0, 1.0);
-    Some(chrome.mean_body(frac).extend(1.0))
+    Some(chrome.mean_body(kind, frac).extend(1.0))
 }
 
 pub(crate) fn sync_alpha_body(
@@ -369,6 +417,7 @@ fn layer(node: Node) -> (ChromeLayer, Node) {
 pub fn apply_panel_chrome(
     mut commands: Commands,
     settings: Res<PartyFrameSettings>,
+    pattern: Option<Res<WindowPattern>>,
     scanlines: Res<ScanlineTexture>,
     help: Query<&Node, With<MenuHelpBar>>,
     mut panels: Query<(
@@ -383,12 +432,13 @@ pub fn apply_panel_chrome(
     title_rules: Query<(), With<TitleRule>>,
 ) {
     let help_visible = help.iter().any(|node| node.display != Display::None);
+    let kind = pattern.map(|p| p.kind).unwrap_or_default();
     for (entity, mut chrome, mut fill, mut border, children) in &mut panels {
         let want = desired(&chrome, &settings, help_visible);
-        if chrome.applied == Some(want) {
+        if chrome.applied == Some((want, kind)) {
             continue;
         }
-        chrome.applied = Some(want);
+        chrome.applied = Some((want, kind));
         let mut titled = false;
         for child in children.into_iter().flatten() {
             if layers.contains(*child) {
@@ -433,9 +483,9 @@ pub fn apply_panel_chrome(
                         }),
                         BackgroundGradient::from(LinearGradient::to_bottom(
                             chrome
-                                .fill
-                                .iter()
-                                .map(|&(color, at)| ColorStop::percent(color, at))
+                                .stops(kind)
+                                .into_iter()
+                                .map(|(color, at)| ColorStop::percent(color, at))
                                 .collect(),
                         )),
                     ))
@@ -451,6 +501,9 @@ pub fn apply_panel_chrome(
                         ..default()
                     }),))
                     .with_children(|wrapper| {
+                        let Some(tile) = scanlines.tile(kind) else {
+                            return;
+                        };
                         wrapper.spawn((
                             Node {
                                 position_type: PositionType::Absolute,
@@ -461,7 +514,7 @@ pub fn apply_panel_chrome(
                                 ..default()
                             },
                             ImageNode {
-                                image: scanlines.0.clone(),
+                                image: tile,
                                 image_mode: NodeImageMode::Tiled {
                                     tile_x: true,
                                     tile_y: true,
@@ -713,11 +766,69 @@ mod tests {
     #[test]
     fn menu_body_mean_matches_the_reference_under_the_trade_cells() {
         // Reference r03: (24, 21, 56) about a third of the way down.
-        let body = PanelChrome::MENU.mean_body(0.3) * 255.0;
+        let body = PanelChrome::MENU.mean_body(WindowType::BlueStripes, 0.3) * 255.0;
         let reference = Vec3::new(24.0, 21.0, 56.0);
         assert!((body - reference).abs().max_element() <= 3.0, "{body:?}");
-        let bottom = PanelChrome::MENU.mean_body(1.0) * 255.0;
+        let bottom = PanelChrome::MENU.mean_body(WindowType::BlueStripes, 1.0) * 255.0;
         assert!(bottom.z > body.z + 10.0, "{bottom:?}");
+    }
+
+    fn first_fill_stop(app: &mut App, panel: Entity) -> Color {
+        let world = app.world_mut();
+        let children = world.get::<Children>(panel).unwrap().to_vec();
+        children
+            .into_iter()
+            .find_map(|child| {
+                let gradient = world.get::<BackgroundGradient>(child)?;
+                let Gradient::Linear(linear) = &gradient.0[0] else {
+                    return None;
+                };
+                match linear.stops.last()?.color {
+                    color if linear.stops.len() > 2 => Some(color),
+                    _ => None,
+                }
+            })
+            .expect("a menu fill layer")
+    }
+
+    #[test]
+    fn a_window_type_change_redraws_every_panel_with_that_pattern() {
+        let mut app = app(PartyFrameSettings::default());
+        let panel = app.world_mut().spawn(menu_frame()).id();
+        app.update();
+        let type_one = first_fill_stop(&mut app, panel);
+        app.insert_resource(WindowPattern {
+            kind: WindowType::Parchment,
+            effect: true,
+        });
+        app.update();
+        app.update();
+        let parchment = first_fill_stop(&mut app, panel);
+        assert_ne!(type_one, parchment);
+        assert_eq!(
+            layer_count(&mut app, panel),
+            4,
+            "the old layers are replaced, not stacked"
+        );
+        app.insert_resource(WindowPattern::default());
+        app.update();
+        app.update();
+        assert_eq!(first_fill_stop(&mut app, panel), type_one);
+    }
+
+    #[test]
+    fn a_plain_fill_type_draws_no_overlay_tile() {
+        let mut app = app(PartyFrameSettings::default());
+        app.insert_resource(WindowPattern {
+            kind: WindowType::Lavender,
+            effect: true,
+        });
+        let panel = app.world_mut().spawn(menu_frame()).id();
+        app.update();
+        let world = app.world_mut();
+        let mut tiles = world.query::<&ImageNode>();
+        assert_eq!(tiles.iter(world).count(), 0);
+        let _ = panel;
     }
 
     #[test]

@@ -3,7 +3,9 @@
 //! The host binds Timestamp to the `/timestamp` state, Multi-window to the
 //! graphics settings' chat layout, and the Window 1 and Window 2 fields to
 //! [`ChatLogSettings`](crate::hud::chat_log_settings::ChatLogSettings).
-//! Window Type and Window Effect are stored only.
+//! Window Type and Window Effect are published as the
+//! [`WindowPattern`](crate::hud::window_pattern::WindowPattern) that the
+//! shared window chrome reads.
 //!
 //! Observed slider scales: Maximum lines 4 to 20 and Minimum lines 0 to 20,
 //! one line for each press, with the number shown; Window Width 11 levels,

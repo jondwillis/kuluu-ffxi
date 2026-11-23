@@ -184,6 +184,7 @@ pub fn spawn_dialog_panel(mut commands: Commands, mut images: ResMut<Assets<Imag
             },
             BackgroundColor(theme::FRAME_BG),
             BorderColor::all(theme::FRAME_EDGE),
+            crate::hud::chrome::PanelChrome::MENU,
         ))
         .with_children(|p| {
             p.spawn((

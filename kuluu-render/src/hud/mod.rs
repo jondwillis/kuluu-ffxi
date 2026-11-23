@@ -95,6 +95,8 @@ pub mod status_sidebar;
 pub mod status_ribbon;
 pub mod status_text;
 pub mod style;
+pub mod window_effect;
+pub mod window_pattern;
 pub mod target_panel;
 pub mod trade;
 #[cfg(feature = "enhanced-treasure-list")]
@@ -346,7 +348,10 @@ impl Plugin for HudPlugin {
         app.init_resource::<menu::DynamicMenu>();
 
         app.init_resource::<overlay::ActiveOverlay>();
-        app.add_plugins(chat_panel::ChatPanelPlugin);
+        app.add_plugins((
+            chat_panel::ChatPanelPlugin,
+            window_effect::WindowEffectPlugin,
+        ));
         // One owner for panel fill, frame, and chrome layers (kuluu-next-q7y.6).
         app.init_resource::<chrome::ScanlineTexture>();
         app.add_systems(

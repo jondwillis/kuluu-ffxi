@@ -12,6 +12,7 @@
 //! | Windows > Timestamp | `SceneState::chat_timestamp`, shared with `/timestamp` |
 //! | Windows > Multi-window | [`GraphicsSettings::chat_layout`], shared with the graphics menu |
 //! | Misc. 2 > Keyboard Size | The saved key preset ([`KeybindsStateRes`](crate::keybinds_store::KeybindsStateRes)), shared with `/keybinds preset` |
+//! | Windows > Window Type, Window Effect | [`ConfigStore`], per character, published as [`WindowPattern`] |
 //! | Misc. 2 > Macro Palette Size, Position | [`ConfigStore`], per character, published as [`MacroPaletteLayout`] |
 //! | Every other field | [`ConfigStore`], per character |
 //! | Chat Filters and Effects rows | [`ConfigStore`], per character |
@@ -38,6 +39,7 @@ use kuluu_render::hud::config_page::{
 };
 use kuluu_render::hud::config_submenu::{line_limit_follow, CHAT_TIMESTAMP, MULTI_WINDOW};
 use kuluu_render::hud::item_detail::{ItemAutoSort, ItemSortType};
+use kuluu_render::hud::window_pattern::{WindowPattern, WindowType};
 use kuluu_render::hud::macro_bar::{MacroPaletteLayout, MacroPalettePosition, MacroPaletteSize};
 use kuluu_render::input_mode::InputMode;
 use kuluu_render::snapshot::SceneState;
@@ -70,6 +72,7 @@ impl Plugin for ConfigPagesPlugin {
             .init_resource::<ClientOptions>()
             .init_resource::<AudioMuteState>()
             .init_resource::<MacroPaletteLayout>()
+            .init_resource::<WindowPattern>()
             .insert_resource(ConfigStoreRes::load_or_default())
             .add_systems(
                 Update,
@@ -84,6 +87,7 @@ impl Plugin for ConfigPagesPlugin {
                     apply_config_edits,
                     sync_config_store,
                     apply_macro_palette_layout,
+                    apply_window_pattern,
                     publish_config_values,
                     apply_camera_axes,
                     apply_item_auto_sort,
@@ -303,6 +307,22 @@ pub(super) fn apply_macro_palette_layout(
     };
     if *layout != next {
         *layout = next;
+    }
+}
+
+const WINDOW_TYPE: ConfigKey = ConfigKey::new("window_type");
+const WINDOW_EFFECT: ConfigKey = ConfigKey::new("window_effect");
+
+/// Publishes the stored Window Type and Window Effect for the window chrome.
+/// A character with no stored entry gets type 1 with the effect on.
+pub(super) fn apply_window_pattern(store: Res<ConfigStoreRes>, mut pattern: ResMut<WindowPattern>) {
+    let value = |key: ConfigKey| store.values.get(&key).copied().unwrap_or(key.initial());
+    let next = WindowPattern {
+        kind: WindowType::from_stored(u32::from(value(WINDOW_TYPE))),
+        effect: value(WINDOW_EFFECT) != 0,
+    };
+    if *pattern != next {
+        *pattern = next;
     }
 }
 
