@@ -42,6 +42,10 @@ pub struct CharStatus {
     /// (research/XIClient/src/XIClient/source/Game/Net/Packets/s2c/0x037.cpp
     /// `Field38Flags.BIT_3`).
     pub new_character: bool,
+    /// Self mentor marker: the bit after `NewCharacterFlag` in the same flags
+    /// byte, set while `/mentor` is on. Self never receives its own 0x0D, so
+    /// this is the only channel for the player's own plate.
+    pub mentor: bool,
     /// Bit 5 of the flags word at body 0x24. The pinned reference's packets
     /// carried it while `/anon` was on
     /// (docs/social-status-observations.json).
@@ -82,6 +86,7 @@ impl CharStatus {
     /// static_asserts `Field38Flags` at body 0x34.
     pub(crate) const FLAGS3_OFFSET: usize = 0x34;
     pub(crate) const NEW_CHARACTER_BIT: u8 = 1 << 3;
+    pub(crate) const MENTOR_BIT: u8 = 1 << 4;
     /// `field_57`, the byte the disassembly's own struct puts right before
     /// `Field58Flags` (research/XIClient/src/XIClient/include/Game/Net/Packets/s2c/0x037.h
     /// static_asserts), which LSB fills from the mount effect's power.
@@ -118,6 +123,7 @@ impl CharStatus {
             allegiance: ((rd(Self::FLAGS2_OFFSET) >> Self::BALLISTA_FLG_SHIFT)
                 & Self::BALLISTA_FLG_MASK) as u8,
             new_character: body[Self::FLAGS3_OFFSET] & Self::NEW_CHARACTER_BIT != 0,
+            mentor: body[Self::FLAGS3_OFFSET] & Self::MENTOR_BIT != 0,
             anonymous: flags0 & Self::ANONYMOUS_BIT != 0,
             away: flags0 & Self::AWAY_BIT != 0,
         })
@@ -679,6 +685,7 @@ mod char_status_tests {
                 mount_id: 0,
                 allegiance: 0,
                 new_character: false,
+                mentor: false,
                 anonymous: false,
                 away: false,
             }
@@ -786,6 +793,17 @@ mod char_status_tests {
         assert!(!CharStatus::decode(&body).unwrap().new_character);
         body[CharStatus::FLAGS3_OFFSET] = 0b0000_1000;
         assert!(CharStatus::decode(&body).unwrap().new_character);
+    }
+
+    #[test]
+    fn char_status_decodes_the_self_mentor_flag() {
+        let mut body = vec![0u8; CharStatus::MIN_LEN];
+        assert!(!CharStatus::decode(&body).unwrap().mentor);
+        body[CharStatus::FLAGS3_OFFSET] = CharStatus::NEW_CHARACTER_BIT;
+        assert!(!CharStatus::decode(&body).unwrap().mentor);
+        body[CharStatus::FLAGS3_OFFSET] = CharStatus::MENTOR_BIT;
+        let status = CharStatus::decode(&body).unwrap();
+        assert!(status.mentor && !status.new_character);
     }
 
     #[test]

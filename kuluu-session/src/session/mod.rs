@@ -1818,6 +1818,7 @@ fn handle_sub_packet(
                             hp_pct: None,
                             allegiance: None,
                             new_character: None,
+                            mentor: None,
                             anonymous: None,
                             away: None,
                         });
@@ -1859,6 +1860,7 @@ fn handle_sub_packet(
                         hp_pct: Some(pet.hp_pct),
                         allegiance: None,
                         new_character: None,
+                            mentor: None,
                         anonymous: None,
                         away: None,
                     });
@@ -2106,6 +2108,7 @@ fn handle_sub_packet(
                         hp_pct: None,
                         allegiance: Some(cs.allegiance),
                         new_character: Some(cs.new_character),
+                        mentor: Some(cs.mentor),
                         anonymous: Some(cs.anonymous),
                         away: Some(cs.away),
                     });

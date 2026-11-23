@@ -2422,6 +2422,7 @@ impl SessionState {
                 hp_pct,
                 allegiance,
                 new_character,
+                mentor,
                 anonymous,
                 away,
             } => {
@@ -2466,6 +2467,13 @@ impl SessionState {
                         if existing.char_flags.as_ref().map(|f| f.new_character) != Some(*n) {
                             let flags = existing.char_flags.get_or_insert_with(Default::default);
                             flags.new_character = *n;
+                            changed = true;
+                        }
+                    }
+                    if let Some(n) = mentor {
+                        if existing.char_flags.as_ref().map(|f| f.mentor) != Some(*n) {
+                            let flags = existing.char_flags.get_or_insert_with(Default::default);
+                            flags.mentor = *n;
                             changed = true;
                         }
                     }
@@ -3796,6 +3804,9 @@ pub enum AgentEvent {
         /// the self counterpart of 0x0D's flag.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         new_character: Option<bool>,
+        /// Self mentor marker out of 0x037, the self counterpart of 0x0D's flag.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        mentor: Option<bool>,
         /// Self anonymous flag out of 0x037, the self counterpart of 0x0D's
         /// flag.
         #[serde(default, skip_serializing_if = "Option::is_none")]

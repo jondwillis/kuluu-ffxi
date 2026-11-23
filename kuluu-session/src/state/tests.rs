@@ -1304,6 +1304,7 @@ fn entity_patched_by_id_sets_name_on_existing_entity() {
         hp_pct: None,
         allegiance: None,
         new_character: None,
+        mentor: None,
         anonymous: None,
         away: None,
     });
@@ -1328,6 +1329,7 @@ fn entity_patched_by_act_index_resolves_when_id_unknown() {
         hp_pct: Some(75),
         allegiance: None,
         new_character: None,
+        mentor: None,
         anonymous: None,
         away: None,
     });
@@ -1356,6 +1358,7 @@ fn entity_patched_allegiance_materializes_flags_and_preserves_the_rest() {
         hp_pct: None,
         allegiance: Some(9),
         new_character: None,
+        mentor: None,
         anonymous: None,
         away: None,
     });
@@ -1372,6 +1375,7 @@ fn entity_patched_allegiance_materializes_flags_and_preserves_the_rest() {
             hp_pct: None,
             allegiance: Some(9),
             new_character: None,
+            mentor: None,
             anonymous: None,
             away: None,
         }),
@@ -1386,6 +1390,7 @@ fn entity_patched_allegiance_materializes_flags_and_preserves_the_rest() {
         hp_pct: None,
         allegiance: Some(3),
         new_character: None,
+        mentor: None,
         anonymous: None,
         away: None,
     });
@@ -1413,6 +1418,7 @@ fn entity_patched_away_and_anonymous_reach_the_self_flags() {
         hp_pct: None,
         allegiance: None,
         new_character: None,
+        mentor: None,
         anonymous: Some(anonymous),
         away: Some(away),
     };
@@ -1440,6 +1446,7 @@ fn entity_patched_new_character_sets_and_clears_the_self_marker() {
         hp_pct: None,
         allegiance: Some(1),
         new_character: Some(new_character),
+        mentor: None,
         anonymous: None,
         away: None,
     };
@@ -1514,6 +1521,7 @@ fn entity_patched_for_unknown_entity_is_dropped() {
         hp_pct: None,
         allegiance: None,
         new_character: None,
+        mentor: None,
         anonymous: None,
         away: None,
     });
