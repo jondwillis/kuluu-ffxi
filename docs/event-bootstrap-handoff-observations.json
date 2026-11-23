@@ -202,6 +202,26 @@
     "completion": "kuluu-next-f6s0.18.4.3",
     "bootstrap": "kuluu-next-f6s0.18.11.4"
   },
+  "november_participant_bootstrap": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "local_reference_changes": "None.",
+    "game_version": "30261102_0",
+    "game_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "unpacked_text_sha256": "eac3ab436626b7f3930649e21e9f3b5495dbd971d839690872532e16717db993",
+    "adapter_sha256": "b99f3808b6d31efc5309667c0f896ebc4b9ac92f177a2daf1a7778d6b04d9384",
+    "report_sha256": "c88e12e441471f7b26becc7f53644eafab97d0abfe6504063e150c128b1779f3",
+    "method": "Prepare two registered actors. Execute the original initializer, readiness handoff and first selected update in both October and November. Compare instruction paths, outputs and state at each boundary.",
+    "settings": "Controlled actor, text, display, submission and clock providers. No renderer, font, texture, addon, overlay, account or server.",
+    "results": [
+      "Both bootstrap messages publish before selected dispatch. Their speakers follow initializer order, and the second speaker remains current.",
+      "One bootstrap can open a message and the other can submit SENDTAG. Both markers survive in either order.",
+      "The second bootstrap holds at MESWAIT when the first actor opened a message. It holds at the SENDTAG poll when the first actor submitted.",
+      "The held poll prevents subsequent bootstrap effects. An unrelated selected actor early-exit still advances five bytes.",
+      "A secondary bootstrap CALL retains its return address under either global hold. The selected RETURN resumes its own caller at byte three."
+    ],
+    "coverage": "All seven comparisons agree. Each uses a nonzero selected directory ordinal on both actors.",
+    "limits": "Directory selection with missing matches, arbitrary participant ordering, timer providers, physical input, rendered frame replacement and live packet timing require separate observations."
+  },
   "remaining_acceptance": [
     "Implement the instruction-gate and completion prerequisites before accepting complete bootstrap integration.",
     "Keep complete UI frame replacement, input release, service-provider failures and global completion cleanup acceptance separate.",
