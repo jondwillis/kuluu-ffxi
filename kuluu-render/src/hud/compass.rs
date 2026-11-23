@@ -49,15 +49,15 @@ const RADAR_RANGE_YALMS: f32 = 20.0;
 const ROSE_FALLBACK_COLOR: Color = Color::srgba(0.65, 0.70, 0.80, 0.25);
 const NORTH_FALLBACK_COLOR: Color = Color::srgb(0.95, 0.30, 0.30);
 const ROSE_SPIKE_COLOR: Color = Color::Srgba(Srgba {
-    alpha: 0.32,
+    alpha: 0.22,
     ..css::LIGHT_STEEL_BLUE
 });
 const ROSE_NORTH_SPIKE_COLOR: Color = Color::Srgba(Srgba {
-    alpha: 0.45,
+    alpha: 0.30,
     ..css::TOMATO
 });
 const ROSE_HUB_COLOR: Color = Color::Srgba(Srgba {
-    alpha: 0.55,
+    alpha: 0.35,
     ..css::GHOST_WHITE
 });
 // .agents/skills/retail-observe/references/2026-09-09-compass-radar.md, installed DAT entries.
@@ -117,32 +117,32 @@ struct RoseSpike {
 /// Four cardinal spikes (north tinted), two diagonal spikes and a hub.
 const ROSE_SPIKES: [RoseSpike; 6] = [
     RoseSpike {
-        rect: (0.46, 0.04, 0.08, 0.46),
+        rect: (0.4825, 0.04, 0.035, 0.46),
         turn: 0.0,
         color: ROSE_NORTH_SPIKE_COLOR,
     },
     RoseSpike {
-        rect: (0.46, 0.50, 0.08, 0.46),
+        rect: (0.4825, 0.50, 0.035, 0.46),
         turn: 0.0,
         color: ROSE_SPIKE_COLOR,
     },
     RoseSpike {
-        rect: (0.04, 0.46, 0.92, 0.08),
+        rect: (0.04, 0.4825, 0.92, 0.035),
         turn: 0.0,
         color: ROSE_SPIKE_COLOR,
     },
     RoseSpike {
-        rect: (0.20, 0.47, 0.60, 0.06),
+        rect: (0.20, 0.485, 0.60, 0.03),
         turn: 45.0,
         color: ROSE_SPIKE_COLOR,
     },
     RoseSpike {
-        rect: (0.20, 0.47, 0.60, 0.06),
+        rect: (0.20, 0.485, 0.60, 0.03),
         turn: -45.0,
         color: ROSE_SPIKE_COLOR,
     },
     RoseSpike {
-        rect: (0.45, 0.45, 0.10, 0.10),
+        rect: (0.47, 0.47, 0.06, 0.06),
         turn: 0.0,
         color: ROSE_HUB_COLOR,
     },
@@ -210,6 +210,7 @@ pub fn spawn_compass_as_child(p: &mut ChildSpawnerCommands) {
             ))
             .with_children(|letter| {
                 letter.spawn((
+                    super::typography::CatalogueItalic,
                     Text::new(label),
                     style::text_font(CARDINAL_SIZE_PX),
                     TextColor(if label == "N" {
