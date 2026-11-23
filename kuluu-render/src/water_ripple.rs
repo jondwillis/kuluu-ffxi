@@ -1,0 +1,385 @@
+//! The ripple ring around an actor that stands or wades in water.
+//!
+//! Observed baseline (pinned reference 4cb22de, game 30261102_0, baseline profile, Selbina
+//! sea edge): two characters standing in the surf each show soft concentric rings at their
+//! feet. A new ring starts about once a second, grows outward and fades, and two or three
+//! rings are in flight at once. The rings stay for as long as the character stands there.
+//!
+//! The footstep routine of `FFXiMain.dll` (reference recomp `f_100d4bc0`) owns the ring.
+//! Each frame it reads the terrain nibble of the floor under the actor:
+//!
+//! - On nibble 9, within 30 yalms of the camera, it starts the generator `i900` once. It finds
+//!   `i900` in the zone DAT's footstep directory, the same `fses` directory that holds the
+//!   step sounds, and attaches it to the actor. The generator then emits on its own.
+//! - On any other nibble it destroys that generator.
+//!
+//! The routine does not test motion, so the ring also runs while the actor moves through
+//! the water. The game data supplies the ring's look and cadence: `i900` emits the `asi1`
+//! ring mesh every 30 frames, each element lives 90 frames, scales up and fades on its
+//! alpha track, and the generator stops drawing beyond 20 yalms.
+//!
+//! [`ffxi_dat::mzb::TerrainType`] calls nibble 9 `DeepWater`, a name taken from XIM. The
+//! reference spot is wadeable surf, so that name does not mean the water is too deep to
+//! stand in.
+//!
+//! Not reproduced: the wet `fser` directory that the routine selects in rain, squall and
+//! thunder; the Config > Misc. 2 Footstep Effects switch, which Kuluu does not bind yet; and
+//! two actor-state gates of the routine whose meaning is unread. Whether the destroyed
+//! generator's live rings vanish at once or play out is unobserved; Kuluu removes them at
+//! once.
+//!
+//! `i900` attaches to reference point 53, the actor's water-surface point. The routine
+//! stores that height on the actor from a zone query whose source is unread. Kuluu takes it
+//! from the water height of the collision object under the feet, which is an inference: at
+//! the Selbina spot that surface is 0.34 yalm above the floor, where the observed rings sit
+//! around the ankles. The generic reference-point resolver in `particle_sim.rs` still maps
+//! point 53 to the actor root, so this plugin lifts the ring's mesh entity instead. At the
+//! feet the floor and the zone water plane hide part of the ring.
+
+use std::collections::HashMap;
+use std::sync::Arc;
+
+use bevy::prelude::*;
+use ffxi_dat::chunk::ChunkNode;
+use ffxi_dat::mzb::TerrainType;
+use ffxi_dat::ChunkKind;
+
+use crate::camera::OperatorCamera;
+use crate::dat_mzb::MzbCollisionGeometry;
+use crate::ffxi_actor_render::FfxiRenderActor;
+use crate::ffxi_particle_material::FfxiParticleMaterial;
+use crate::particle_sim::{spawn_actor_local_generator, ActorGenerator, ParticleSimulator};
+use crate::scheduler_runtime::{ActionAssets, GlobalEffectDir};
+
+/// The terrain nibble that keeps the ring running.
+pub const RIPPLE_TERRAIN: TerrainType = TerrainType::DeepWater;
+
+/// The ring generator's name in the footstep effect directory.
+pub const RIPPLE_GENERATOR: [u8; 4] = *b"i900";
+
+/// The dry footstep directory of the zone DAT. Its effect subdirectory holds the generator.
+const FOOTSTEP_DIR: [u8; 4] = ffxi_dat::footstep::DRY_TABLE;
+const FOOTSTEP_EFFECT_DIR: [u8; 4] = *b"fefs";
+
+/// The routine starts a ring only within 30 yalms of the camera. It compares squared
+/// distances.
+const START_RANGE_SQ: f32 = 30.0 * 30.0;
+
+/// What to do with one actor's ring this frame.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RippleStep {
+    Start,
+    Stop,
+    Keep,
+}
+
+/// Decides the ring of one actor from its current state, the terrain under its feet, and its
+/// squared distance to the camera. An actor out of start range keeps a running ring.
+pub fn ripple_step(active: bool, terrain: Option<TerrainType>, camera_dist_sq: f32) -> RippleStep {
+    match (terrain == Some(RIPPLE_TERRAIN), active) {
+        (false, true) => RippleStep::Stop,
+        (true, false) if camera_dist_sq < START_RANGE_SQ => RippleStep::Start,
+        _ => RippleStep::Keep,
+    }
+}
+
+/// The footstep effect assets of the current zone DAT. `assets` is `None` while no zone is
+/// loaded or when the zone ships no footstep directory; no ring starts then.
+#[derive(Resource, Default)]
+pub struct ZoneRippleAssets {
+    file_id: Option<u32>,
+    assets: Option<Arc<ActionAssets>>,
+}
+
+/// The actor roots whose ring runs, each with its ring's mesh entity, and the zone they
+/// started in.
+#[derive(Resource, Default)]
+pub struct ActiveRipples {
+    zone: Option<u32>,
+    actors: HashMap<Entity, Entity>,
+}
+
+/// How far above the feet the ring sits: up to the water surface of the floor's collision
+/// object, or at the feet when that object has no water height.
+pub fn ring_lift(feet_y: f32, water_surface: Option<f32>) -> f32 {
+    water_surface.map_or(0.0, |surface| surface - feet_y)
+}
+
+/// The first footstep directory in the zone DAT tree, which is the one the routine reads.
+fn footstep_dir<'n, 'a>(node: &'n ChunkNode<'a>) -> Option<&'n ChunkNode<'a>> {
+    node.children.iter().find_map(|child| {
+        if child.chunk.kind == ChunkKind::Rmp as u8 && child.chunk.name == FOOTSTEP_DIR {
+            Some(child)
+        } else {
+            footstep_dir(child)
+        }
+    })
+}
+
+/// Parses the footstep directory of a zone DAT into effect assets. Chunk names repeat
+/// between the dry and wet directories, so only the dry subtree is parsed.
+pub fn footstep_effect_assets(zone_dat: &[u8]) -> Option<ActionAssets> {
+    let tree = ffxi_dat::chunk::walk_tree(zone_dat);
+    let dir = footstep_dir(&tree)?;
+    let (_schedulers, assets, _cameras) = crate::scheduler_runtime::parse_action_tree(dir);
+    Some(assets)
+}
+
+fn load_zone_ripple_assets(
+    scene: Res<crate::snapshot::SceneState>,
+    dat_root: Res<crate::dat_root::SharedDatRoot>,
+    mut zone: ResMut<ZoneRippleAssets>,
+) {
+    let Some(root) = dat_root.get() else {
+        return;
+    };
+    let current = crate::snapshot::effective_zone_file_id(&scene.snapshot);
+    if current == zone.file_id {
+        return;
+    }
+    zone.file_id = current;
+    zone.assets = current
+        .and_then(|file_id| root.resolve(file_id).ok())
+        .and_then(|loc| std::fs::read(loc.path_under(root)).ok())
+        .and_then(|bytes| footstep_effect_assets(&bytes))
+        .map(Arc::new);
+    let ring = zone
+        .assets
+        .as_ref()
+        .and_then(|a| a.particle_def(FOOTSTEP_EFFECT_DIR, &RIPPLE_GENERATOR))
+        .is_some();
+    info!(target: "water_ripple", file_id = ?current, ring, "zone footstep effects loaded");
+}
+
+/// Starts and stops each actor's ring from the terrain under its root.
+fn update_water_ripples(
+    scene: Res<crate::snapshot::SceneState>,
+    zone: Res<ZoneRippleAssets>,
+    geometry: Option<Res<MzbCollisionGeometry>>,
+    global: Option<Res<GlobalEffectDir>>,
+    cam: Query<&GlobalTransform, With<OperatorCamera>>,
+    actors: Query<(Entity, &GlobalTransform), With<FfxiRenderActor>>,
+    mut rings: Query<&mut Transform, Without<FfxiRenderActor>>,
+    mut active: ResMut<ActiveRipples>,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut mats: ResMut<Assets<FfxiParticleMaterial>>,
+    mut images: ResMut<Assets<Image>>,
+    mut sim: ResMut<ParticleSimulator>,
+    mut commands: Commands,
+) {
+    let current = crate::snapshot::effective_zone_file_id(&scene.snapshot);
+    if active.zone != current {
+        active.zone = current;
+        for (actor, _) in active.actors.drain() {
+            sim.dampen_generator(actor, RIPPLE_GENERATOR);
+        }
+    }
+    // A despawned actor root takes its ring's mesh entity with it, and the simulator reaps
+    // the generator. Only the bookkeeping remains.
+    active.actors.retain(|actor, _| actors.contains(*actor));
+
+    let (Some(geometry), Some(eye)) = (geometry, cam.iter().next().map(|c| c.translation())) else {
+        return;
+    };
+    let ring = zone.assets.as_deref().and_then(|assets| {
+        let (dir, def) = assets.particle_def_scoped(FOOTSTEP_EFFECT_DIR, &RIPPLE_GENERATOR)?;
+        Some((assets, dir, *def))
+    });
+    for (actor, xf) in &actors {
+        let feet = xf.translation();
+        let terrain = geometry.terrain_nearest(feet.xz(), feet.y);
+        let running = active.actors.contains_key(&actor);
+        match ripple_step(running, terrain, feet.distance_squared(eye)) {
+            RippleStep::Keep => {
+                // The ring mesh is spawned through commands, so it is queryable from the
+                // frame after its start.
+                let Some(mut ring_xf) = active
+                    .actors
+                    .get(&actor)
+                    .and_then(|m| rings.get_mut(*m).ok())
+                else {
+                    continue;
+                };
+                let lift = ring_lift(feet.y, geometry.water_surface_nearest(feet.xz(), feet.y));
+                ring_xf.translation = xf.affine().inverse().transform_vector3(Vec3::Y * lift);
+            }
+            RippleStep::Stop => {
+                sim.dampen_generator(actor, RIPPLE_GENERATOR);
+                active.actors.remove(&actor);
+            }
+            RippleStep::Start => {
+                let Some((assets, def_dir, def)) = ring else {
+                    continue;
+                };
+                let spawned = spawn_actor_local_generator(
+                    ActorGenerator {
+                        name: RIPPLE_GENERATOR,
+                        def,
+                        def_dir,
+                        assets,
+                        global: global.as_deref().map(|g| &g.assets),
+                        actor_root: actor,
+                        owner: actor,
+                    },
+                    &mut meshes,
+                    &mut mats,
+                    &mut images,
+                    &mut sim,
+                    &mut commands,
+                );
+                if let Some(mesh) = spawned {
+                    active.actors.insert(actor, mesh);
+                }
+            }
+        }
+    }
+}
+
+/// Baseline water ripple ring. Omit it from the viewer composition to draw no ring.
+pub struct WaterRipplePlugin;
+
+impl Plugin for WaterRipplePlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<ZoneRippleAssets>()
+            .init_resource::<ActiveRipples>()
+            .add_systems(
+                Update,
+                (load_zone_ripple_assets, update_water_ripples)
+                    .chain()
+                    .run_if(crate::camera::in_game)
+                    .after(crate::ffxi_actor_render::tick_live_ffxi_actors)
+                    .before(crate::particle_sim::tick_particle_simulator),
+            );
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const NEAR: f32 = 10.0 * 10.0;
+    const FAR: f32 = 31.0 * 31.0;
+
+    #[test]
+    fn water_under_the_feet_starts_one_ring() {
+        assert_eq!(
+            ripple_step(false, Some(RIPPLE_TERRAIN), NEAR),
+            RippleStep::Start
+        );
+        assert_eq!(
+            ripple_step(true, Some(RIPPLE_TERRAIN), NEAR),
+            RippleStep::Keep
+        );
+    }
+
+    #[test]
+    fn leaving_the_water_stops_the_ring() {
+        assert_eq!(
+            ripple_step(true, Some(TerrainType::Sand), NEAR),
+            RippleStep::Stop
+        );
+        assert_eq!(ripple_step(true, None, NEAR), RippleStep::Stop);
+        // The stop applies at any distance.
+        assert_eq!(
+            ripple_step(true, Some(TerrainType::Sand), FAR),
+            RippleStep::Stop
+        );
+    }
+
+    #[test]
+    fn dry_ground_and_the_other_water_nibble_draw_no_ring() {
+        for terrain in [
+            Some(TerrainType::Sand),
+            Some(TerrainType::ShallowWater),
+            Some(TerrainType::Object),
+            None,
+        ] {
+            assert_eq!(
+                ripple_step(false, terrain, NEAR),
+                RippleStep::Keep,
+                "{terrain:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_far_actor_starts_no_ring_but_keeps_a_running_one() {
+        assert_eq!(
+            ripple_step(false, Some(RIPPLE_TERRAIN), FAR),
+            RippleStep::Keep
+        );
+        assert_eq!(
+            ripple_step(true, Some(RIPPLE_TERRAIN), FAR),
+            RippleStep::Keep
+        );
+    }
+
+    const SELBINA_ZONE: u16 = 248;
+
+    // Retail-byte guard (skips without an install): Selbina's footstep directory holds the
+    // ring generator with the cadence and attachment the observed rings show.
+    #[test]
+    fn real_dat_selbina_footstep_directory_holds_the_ring() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let file_id = ffxi_dat::zone_dat::zone_id_to_mzb_file_id(SELBINA_ZONE).unwrap();
+        let bytes = std::fs::read(root.resolve(file_id).unwrap().path_under(&root)).unwrap();
+        let assets = footstep_effect_assets(&bytes).expect("Selbina ships footstep effects");
+        let (dir, def) = assets
+            .particle_def_scoped(FOOTSTEP_EFFECT_DIR, &RIPPLE_GENERATOR)
+            .expect("i900 in fses/fefs");
+        assert_eq!(dir, FOOTSTEP_EFFECT_DIR);
+        assert_eq!(&def.mesh_id, b"asi1");
+        assert_eq!(def.frames_per_emission, 30.0);
+        assert_eq!(def.max_life_frames, 90.0);
+        assert_eq!(def.attach_eid, 53, "the water-surface reference point");
+        assert!(
+            !def.auto_run,
+            "the footstep routine starts it, not the zone load"
+        );
+    }
+
+    // Retail-byte guard (skips without an install): the floor under the reference's standing
+    // spot in the surf carries the ring nibble, and the dry sand it walked over does not.
+    // Positions are the reference state readbacks (x, horizontal y, height z).
+    #[test]
+    fn real_dat_selbina_surf_is_ring_terrain_and_the_beach_is_not() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        bevy::tasks::AsyncComputeTaskPool::get_or_init(Default::default);
+        let file_id = ffxi_dat::zone_dat::zone_id_to_mzb_file_id(SELBINA_ZONE).unwrap();
+        let (submeshes, instances) =
+            crate::dat_mzb::load_mzb_placed(&root, file_id, None).expect("MZB loads");
+        let geom = MzbCollisionGeometry::from_block(crate::dat_mzb::build_collision_geometry(
+            &submeshes,
+            &instances,
+            Some(file_id),
+        ));
+        let terrain = |x: f32, y: f32, z: f32| {
+            let feet = crate::scene::ffxi_to_bevy(kuluu_snapshot::Vec3 { x, y, z });
+            geom.terrain_nearest(feet.xz(), feet.y)
+        };
+        assert_eq!(terrain(46.0, -47.5, 1.04142), Some(RIPPLE_TERRAIN));
+        assert_ne!(terrain(38.0, -33.5, -2.55858), Some(RIPPLE_TERRAIN));
+        // The surf floor's collision object authors a water surface above the floor, which
+        // is where the ring sits.
+        let feet = crate::scene::ffxi_to_bevy(kuluu_snapshot::Vec3 {
+            x: 46.0,
+            y: -47.5,
+            z: 1.04142,
+        });
+        let surface = geom
+            .water_surface_nearest(feet.xz(), feet.y)
+            .expect("the surf floor has a water height");
+        let lift = ring_lift(feet.y, Some(surface));
+        assert!((0.3..0.4).contains(&lift), "lift {lift}");
+    }
+
+    #[test]
+    fn the_ring_rises_to_the_water_surface_or_stays_at_the_feet() {
+        assert_eq!(ring_lift(-1.0, Some(-0.5)), 0.5);
+        assert_eq!(ring_lift(-1.0, None), 0.0);
+    }
+}

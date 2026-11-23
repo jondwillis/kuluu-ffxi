@@ -216,6 +216,10 @@ pub struct MzbCollisionBlock {
     /// "no shells here", matching the `tri_normals` fallback convention.
     pub tri_sub_area: Vec<u32>,
     pub tri_lighting: Vec<Option<GroundLighting>>,
+    /// Per triangle, parallel to `indices.chunks(3)`: the owning collision object's water
+    /// surface height in Bevy Y ([`MzbInstance::water_height_bevy`]). Empty or short means
+    /// no water surface.
+    pub tri_water_height: Vec<Option<f32>>,
     /// Per triangle, parallel to `indices.chunks(3)`: the owning collision
     /// object's map number ([`TerrainContactPlacement::map_number`]). Empty or
     /// short means map 0, as for an object without contact metadata.
@@ -786,6 +790,23 @@ impl MzbCollisionGeometry {
     /// surface [`Self::ground_nearest`] would place an entity on, so "what am I
     /// standing on / looking at" and "where would I stand" cannot disagree.
     pub fn terrain_nearest(&self, xz: Vec2, ref_y: f32) -> Option<mzb::TerrainType> {
+        let (slot, tri_id) = self.floor_nearest(xz, ref_y)?;
+        mzb::TerrainType::from_nibble(*self.block(slot).tri_terrain.get(tri_id)?)
+    }
+
+    /// Water surface height, in Bevy Y, of the collision object that owns the floor
+    /// [`Self::terrain_nearest`] reads. `None` when that object carries no water height.
+    pub fn water_surface_nearest(&self, xz: Vec2, ref_y: f32) -> Option<f32> {
+        let (slot, tri_id) = self.floor_nearest(xz, ref_y)?;
+        self.block(slot)
+            .tri_water_height
+            .get(tri_id)
+            .copied()
+            .flatten()
+    }
+
+    /// The up-facing triangle in this column whose hit is nearest `ref_y`.
+    fn floor_nearest(&self, xz: Vec2, ref_y: f32) -> Option<(u8, usize)> {
         let mut best: Option<(f32, u8, usize)> = None;
         self.for_each_hit_in_column(xz, |slot, tri_id, hit_y, normal| {
             if normal.y < FLOOR_NORMAL_MIN {
@@ -795,8 +816,7 @@ impl MzbCollisionGeometry {
                 best = Some((hit_y, slot, tri_id));
             }
         });
-        let (_, slot, tri_id) = best?;
-        mzb::TerrainType::from_nibble(*self.block(slot).tri_terrain.get(tri_id)?)
+        best.map(|(_, slot, tri_id)| (slot, tri_id))
     }
 
     // research/XIClient/src/XIClient/include/World/Zone/Terrain/CollisionQuery.hpp CollisionQuery.
@@ -945,6 +965,7 @@ pub fn build_collision_geometry(
     let mut tri_terrain: Vec<u8> = Vec::new();
     let mut tri_sub_area: Vec<u32> = Vec::new();
     let mut tri_lighting = Vec::new();
+    let mut tri_water_height = Vec::new();
     let mut tri_map_number = Vec::new();
     let mut missing = 0usize;
 
@@ -998,6 +1019,7 @@ pub fn build_collision_geometry(
             tri_terrain.push(sub.tri_terrain.get(t).copied().unwrap_or_default());
             tri_sub_area.push(inst.sub_area_link);
             tri_lighting.push(inst.lighting);
+            tri_water_height.push(inst.water_height_bevy);
             tri_map_number.push(inst.contact.map_or(0, |contact| contact.map_number));
         }
     }
@@ -1044,6 +1066,7 @@ pub fn build_collision_geometry(
         tri_terrain,
         tri_sub_area,
         tri_lighting,
+        tri_water_height,
         tri_map_number,
         suppressed: None,
         source_file_id: file_id,
@@ -3537,6 +3560,7 @@ pub(crate) mod ground_tests {
             tri_terrain: Vec::new(),
             tri_sub_area: Vec::new(),
             tri_lighting: Vec::new(),
+            tri_water_height: Vec::new(),
             tri_map_number: Vec::new(),
             suppressed: None,
             cell_index: std::collections::HashMap::new(),

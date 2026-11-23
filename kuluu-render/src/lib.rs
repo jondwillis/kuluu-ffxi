@@ -137,6 +137,8 @@ pub mod weather;
 pub mod weather_fx;
 pub mod weather_transition;
 #[cfg(not(target_arch = "wasm32"))]
+pub mod water_ripple;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod weather_particles;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod zone_clouds;
@@ -235,6 +237,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             .add(local_mount_view_visibility::LocalMountViewVisibilityPlugin)
             .add(mount_departure::BaselineMountDeparturePlugin)
             .add(fishing_rod::FishingActorPresentationPlugin)
+            .add(water_ripple::WaterRipplePlugin)
             .add_group(zone_point_lights::ZoneLightingPlugins);
         group
     }

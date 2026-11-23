@@ -1812,80 +1812,121 @@ pub fn spawn_actor_auto_run_particles(
             if !def.auto_run {
                 continue;
             }
-            let def = *def;
             let def_dir = fx
                 .assets
                 .particle_def_dirs
                 .get(name)
                 .copied()
                 .unwrap_or(NO_LOCAL_DIR);
-            let Some((template, sprite_frames, tex)) = resolve_mesh(
-                &fx.assets,
-                global.as_deref().map(|g| &g.assets),
-                def_dir,
-                &def,
-                &mut images,
-                false,
-            ) else {
-                continue;
-            };
-            let draw_path = d3m_draw_path(&tex);
-            let mat = mats.add(FfxiParticleMaterial::for_def(
-                &def,
-                tex,
-                NO_DAT_ORDER,
-                draw_path,
-            ));
-            let mesh = meshes.add(empty_mesh());
-
-            let entity = commands
-                .spawn((
-                    InGameEntity,
-                    Mesh3d(mesh.clone()),
-                    MeshMaterial3d(mat),
-                    Transform::IDENTITY,
-                    ChildOf(actor_root),
-                    bevy::camera::visibility::NoFrustumCulling,
-                    bevy::light::NotShadowCaster,
-                    bevy::light::NotShadowReceiver,
-                ))
-                .id();
-
-            debug!(
-                "auto-run particle generator {} mesh {} blend {:?}",
-                String::from_utf8_lossy(name),
-                String::from_utf8_lossy(&def.mesh_id),
-                def.blend,
-            );
-
-            let child_factories = resolve_child_factories(
-                &def,
-                &fx.assets,
-                global.as_ref().map(|g| &g.assets),
-                def_dir,
-                &mut images,
+            spawn_actor_local_generator(
+                ActorGenerator {
+                    name: *name,
+                    def: *def,
+                    def_dir,
+                    assets: &fx.assets,
+                    global: global.as_deref().map(|g| &g.assets),
+                    actor_root,
+                    owner,
+                },
+                &mut meshes,
                 &mut mats,
+                &mut images,
+                &mut sim,
+                &mut commands,
             );
-            sim.generators.push(LiveGenerator {
-                auto_run: true,
-                auto_owner: Some((owner, *name)),
-                orientation: particle_orientation(&def),
-                actor_local: true,
-                vel_basis: Vec3::ONE,
-                child_factories,
-                ..LiveGenerator::new(
-                    def,
-                    GeneratorTracks::resolve(&def, def_dir, &fx.assets, None),
-                    template,
-                    sprite_frames,
-                    draw_path,
-                    mesh,
-                    entity,
-                    Vec3::from_array(def.base_position),
-                )
-            });
         }
     }
+}
+
+/// One generator to run on an actor until its owner stops or dampens it by name.
+pub struct ActorGenerator<'a> {
+    pub name: [u8; 4],
+    pub def: ParticleGeneratorDef,
+    /// The directory the generator was authored in. Its linked mesh, tracks and child
+    /// generators resolve there first.
+    pub def_dir: [u8; 4],
+    pub assets: &'a ActionAssets,
+    pub global: Option<&'a ActionAssets>,
+    /// The entity that carries the actor's pose frame. The mesh entity becomes its child.
+    pub actor_root: Entity,
+    /// The entity that [`ParticleSimulator::stop_generator`] and
+    /// [`ParticleSimulator::dampen_generator`] name.
+    pub owner: Entity,
+}
+
+/// Starts `gen` on its actor and returns the mesh entity, or `None` when its mesh does not
+/// resolve. The generator emits until its owner stops it or the actor root despawns.
+///
+/// The mesh entity is a child of the actor root, which carries the FFXI->Bevy basis. So the
+/// particle math stays in the DAT's FFXI-local frame, and the effect follows the actor.
+pub fn spawn_actor_local_generator(
+    gen: ActorGenerator<'_>,
+    meshes: &mut Assets<Mesh>,
+    mats: &mut Assets<FfxiParticleMaterial>,
+    images: &mut Assets<Image>,
+    sim: &mut ParticleSimulator,
+    commands: &mut Commands,
+) -> Option<Entity> {
+    let ActorGenerator {
+        name,
+        def,
+        def_dir,
+        assets,
+        global,
+        actor_root,
+        owner,
+    } = gen;
+    let (template, sprite_frames, tex) =
+        resolve_mesh(assets, global, def_dir, &def, images, false)?;
+    let draw_path = d3m_draw_path(&tex);
+    let mat = mats.add(FfxiParticleMaterial::for_def(
+        &def,
+        tex,
+        NO_DAT_ORDER,
+        draw_path,
+    ));
+    let mesh = meshes.add(empty_mesh());
+
+    let entity = commands
+        .spawn((
+            InGameEntity,
+            Mesh3d(mesh.clone()),
+            MeshMaterial3d(mat),
+            Transform::IDENTITY,
+            ChildOf(actor_root),
+            bevy::camera::visibility::NoFrustumCulling,
+            bevy::light::NotShadowCaster,
+            bevy::light::NotShadowReceiver,
+        ))
+        .id();
+
+    debug!(
+        "actor particle generator {} mesh {} blend {:?}",
+        String::from_utf8_lossy(&name),
+        String::from_utf8_lossy(&def.mesh_id),
+        def.blend,
+    );
+
+    let child_factories = resolve_child_factories(&def, assets, global, def_dir, images, mats);
+    sim.generators.push(LiveGenerator {
+        auto_run: true,
+        auto_owner: Some((owner, name)),
+        orientation: particle_orientation(&def),
+        actor_local: true,
+        vel_basis: Vec3::ONE,
+        child_factories,
+        ..LiveGenerator::new(
+            def,
+            GeneratorTracks::resolve(&def, def_dir, assets, None),
+            template,
+            sprite_frames,
+            draw_path,
+            mesh,
+            entity,
+            Vec3::from_array(def.base_position),
+        )
+    });
+    Some(entity)
 }
 
 // research/xim EnvironmentManager zone-static Generator: an auto-run particle
