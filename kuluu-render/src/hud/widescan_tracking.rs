@@ -258,4 +258,78 @@ mod tests {
         t.observe(&snap(Some(70), vec![entity(3, 70, "Tunnel Worm", 20.0)]));
         assert_eq!(t.name(), Some("Tunnel Worm"));
     }
+
+    fn tracking_app(plugins: bevy::app::PluginGroupBuilder) -> App {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<SceneState>()
+            .add_plugins(plugins);
+        app
+    }
+
+    fn lone_app() -> App {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<SceneState>()
+            .add_plugins(WideScanTrackingPlugin);
+        app
+    }
+
+    #[test]
+    fn one_plugin_owns_tracking_inside_the_map_group() {
+        let group = crate::minimap::MapPlugins.build();
+        let app = tracking_app(group);
+        assert!(app.is_plugin_added::<WideScanTrackingPlugin>());
+        assert!(app.world().contains_resource::<WideScanTracking>());
+        // Adding the group twice must not be possible; the plugin is unique.
+        assert!(WideScanTrackingPlugin.is_unique());
+    }
+
+    #[test]
+    fn omitting_the_plugin_leaves_the_map_data_and_minimap() {
+        let app = tracking_app(
+            crate::minimap::MapPlugins
+                .build()
+                .disable::<WideScanTrackingPlugin>(),
+        );
+        let world = app.world();
+        assert!(!world.contains_resource::<WideScanTracking>());
+        assert!(world.contains_resource::<crate::minimap::MinimapState>());
+        assert!(world.contains_resource::<crate::minimap::MinimapView>());
+    }
+
+    #[test]
+    fn the_update_system_follows_the_session_and_clears_on_zone_change() {
+        let mut app = lone_app();
+        app.world_mut().resource_mut::<SceneState>().snapshot = snap(Some(60), vec![]);
+        app.update();
+        assert_eq!(
+            app.world().resource::<WideScanTracking>().name(),
+            Some("Forest Hare")
+        );
+        // Zone replacement and logout clear the session's tracked target.
+        app.world_mut().resource_mut::<SceneState>().snapshot = SceneSnapshot::default();
+        app.update();
+        let t = app.world().resource::<WideScanTracking>();
+        assert_eq!(t.name(), None);
+        assert_eq!(t.effective(None), None);
+    }
+
+    #[test]
+    fn presentation_ordered_after_the_set_sees_the_same_frame() {
+        #[derive(Resource, Default)]
+        struct Seen(Option<String>);
+        fn read(t: Res<WideScanTracking>, mut seen: ResMut<Seen>) {
+            seen.0 = t.name().map(str::to_string);
+        }
+        let mut app = lone_app();
+        app.init_resource::<Seen>()
+            .add_systems(Update, read.after(WideScanTrackingSet));
+        app.world_mut().resource_mut::<SceneState>().snapshot = snap(Some(60), vec![]);
+        app.update();
+        assert_eq!(
+            app.world().resource::<Seen>().0.as_deref(),
+            Some("Forest Hare")
+        );
+    }
 }

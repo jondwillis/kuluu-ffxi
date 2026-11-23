@@ -540,7 +540,8 @@ impl Plugin for HudPlugin {
                 map_screen::load_viewed_map,
                 map_screen::update_map_view,
                 map_screen::update_map_screen_image,
-                map_screen::update_map_screen_markers,
+                map_screen::update_map_screen_markers
+                    .after(widescan_tracking::WideScanTrackingSet),
                 map_screen::update_map_widescan_dots.after(map_screen::update_map_view),
                 map_screen::update_map_placed_markers,
                 map_screen::update_map_panel,
