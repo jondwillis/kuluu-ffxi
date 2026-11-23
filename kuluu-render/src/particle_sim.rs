@@ -234,6 +234,11 @@ impl ParticleSimulator {
     // but the already-live particles play out their lifetime.
     pub fn stop_generator(&mut self, owner: Entity, gen_id: [u8; 4]) {
         self.stop_where(|o| o.owner == owner && o.gen_id == gen_id);
+        for g in &mut self.generators {
+            if g.auto_owner == Some((owner, gen_id)) {
+                g.stopped = true;
+            }
+        }
     }
 
     // research/xim EffectRoutineInstance.kt handleParticleEffectDampen — 0x1E ParticleDampen:
@@ -243,6 +248,7 @@ impl ParticleSimulator {
         for g in &mut self.generators {
             if g.origin_routine
                 .is_some_and(|o| o.owner == owner && o.gen_id == gen_id)
+                || g.auto_owner == Some((owner, gen_id))
             {
                 g.stopped = true;
                 g.particles.clear();
@@ -574,9 +580,8 @@ struct LiveGenerator {
     emit_window_frames: f32,
     mesh: Handle<Mesh>,
     entity: Entity,
-    // research/xim ParticleGenerator.kt isDoneEmitting — auto-run generators never finish
-    // emitting; they live until their mesh entity (a child of the actor root)
-    // is despawned.
+    // An auto-run generator has no emit window. It emits until a stop or dampen stage
+    // addresses it (see `auto_owner`) or its mesh entity, a child of the actor root, despawns.
     auto_run: bool,
     // Fixed particle orientation (init_rotation); None = camera billboard.
     orientation: Option<Quat>,
@@ -594,6 +599,10 @@ struct LiveGenerator {
     // space, so velocity gets the same mzb->bevy basis (x,-y,-z) as the origin.
     vel_basis: Vec3,
     origin_routine: Option<RoutineOrigin>,
+    // `(tracked entity, generator id)` of an actor auto-run generator. The actor's own
+    // StopParticle and ParticleDampen stages address it by name, as they do a routine-started
+    // generator, but it keeps riding its actor root instead of the attach-follow path.
+    auto_owner: Option<(Entity, [u8; 4])>,
     stopped: bool,
     // `origin` is rewritten from the camera each frame rather than fixed at spawn.
     camera_relative: bool,
@@ -703,6 +712,7 @@ impl LiveGenerator {
             // the attach matrix carries them to world at draw time.
             vel_basis: WORLD_PARTICLE_VEL_BASIS,
             origin_routine: None,
+            auto_owner: None,
             stopped: false,
             camera_relative: false,
             emit_culled: false,
@@ -1778,6 +1788,7 @@ pub fn spawn_particle_generators(
 // and despawns with the actor.
 pub fn spawn_actor_auto_run_particles(
     q_added: Query<(Entity, &ActorAutoRunEffects), Added<ActorAutoRunEffects>>,
+    q_parent: Query<&ChildOf>,
     global: Option<Res<GlobalEffectDir>>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut mats: ResMut<Assets<FfxiParticleMaterial>>,
@@ -1786,6 +1797,9 @@ pub fn spawn_actor_auto_run_particles(
     mut commands: Commands,
 ) {
     for (actor_root, fx) in &q_added {
+        // Routines run on the tracked entity that parents the actor root, so stop and dampen
+        // stages name that entity.
+        let owner = q_parent.get(actor_root).map_or(actor_root, ChildOf::parent);
         for (name, def) in fx.assets.particle_defs.iter() {
             if !def.auto_run {
                 continue;
@@ -1846,6 +1860,7 @@ pub fn spawn_actor_auto_run_particles(
             );
             sim.generators.push(LiveGenerator {
                 auto_run: true,
+                auto_owner: Some((owner, *name)),
                 orientation: particle_orientation(&def),
                 actor_local: true,
                 vel_basis: Vec3::ONE,
@@ -4596,6 +4611,7 @@ mod tests {
             tex_translate: Vec2::ZERO,
             vel_basis: Vec3::ONE,
             origin_routine: None,
+            auto_owner: None,
             stopped: false,
             camera_relative: false,
             emit_culled: false,
@@ -4694,6 +4710,50 @@ mod tests {
         assert!(
             sim.generators[0].particles.is_empty(),
             "no re-emission after the dampen"
+        );
+    }
+
+    // Models 2510 and 2620 start their auto-run generators at model-ready, and the reference
+    // ends those instances within about a second; their routines name the same generators in
+    // StopParticle and ParticleDampen stages (kuluu-next-ehfe). The stages address the tracked
+    // owner, so another actor's same-named generator and an ownerless zone generator keep
+    // emitting.
+    #[test]
+    fn owner_stop_and_dampen_reach_actor_auto_run_generators() {
+        let owner = Entity::from_raw_u32(1).unwrap();
+        let other = Entity::from_raw_u32(2).unwrap();
+        let mut sim = ParticleSimulator::default();
+        for auto_owner in [
+            Some((owner, *b"sn01")),
+            Some((owner, *b"ctb1")),
+            Some((other, *b"sn01")),
+            None,
+        ] {
+            let mut g = live(def(60.0, 1.0, 1), 60.0);
+            g.auto_run = true;
+            g.auto_owner = auto_owner;
+            advance(&mut g, 2.0);
+            sim.generators.push(g);
+        }
+
+        sim.dampen_generator(owner, *b"sn01");
+        sim.stop_generator(owner, *b"ctb1");
+        let stopped: Vec<bool> = sim.generators.iter().map(|g| g.stopped).collect();
+        assert_eq!(stopped, vec![true, true, false, false]);
+        assert!(
+            sim.generators[0].particles.is_empty(),
+            "a dampen expires the live particles at once"
+        );
+        assert!(
+            !sim.generators[1].particles.is_empty(),
+            "a stop lets the live particles play out"
+        );
+
+        let before = sim.generators[1].particles.len();
+        advance(&mut sim.generators[1], 10.0);
+        assert!(
+            sim.generators[1].particles.len() <= before,
+            "a stopped auto-run generator emits no more"
         );
     }
 
