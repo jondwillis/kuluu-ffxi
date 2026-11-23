@@ -669,21 +669,21 @@ pub struct ParticleGeneratorDef {
     pub scale_y_track: Option<[u8; 4]>,
     // sec2 0x29 KeyFrameValueSetup (scale.z): retail captures field_EC.z, the element's
     // scale z, as the track's initial value (CYyGenerator.cpp CYyGenerator::ElemGenerate
-    // case 0x29 — same shape as 0x27/0x28). Parsed but not applied: the engine's 2D sprite
-    // has no z axis (as for the 0x10/0x11 z bound).
+    // case 0x29 — same shape as 0x27/0x28). The render path applies it to the depth axis of
+    // 3-D meshes and YZ-plane sprites; flat camera sprites have no z axis to scale.
     pub scale_z_track: Option<[u8; 4]>,
     pub alpha_track: Option<[u8; 4]>,
     // sec2 0x2A KeyFrameValueSetup (color.r): a keyframe track on the element's red channel
     // (research/xim ParticleGeneratorParser.kt — 0x2A/0x2B/0x2C are the Color.r/g/b
     // KeyFrameValueSetup; retail's keyframe pre-load pass references the same blocks as
-    // Keyframe resources). Parsed but not applied: the engine sets the particle's rgb at
-    // spawn from the 0x16 base / 0x17 variance and has no per-frame rgb track path.
+    // Keyframe resources). The render path samples it at life progress into the red
+    // channel; FFXiMain.dll's sec3 0x18 updater writes that sample into the colour byte.
     pub color_r_track: Option<[u8; 4]>,
-    // sec2 0x2B KeyFrameValueSetup (color.g): the green-channel twin of 0x2A
-    // (research/xim ParticleGeneratorParser.kt). Parsed but not applied, as for 0x2A.
+    // sec2 0x2B KeyFrameValueSetup (color.g): the green-channel twin of 0x2A, driven by
+    // the sec3 0x19 updater.
     pub color_g_track: Option<[u8; 4]>,
-    // sec2 0x2C KeyFrameValueSetup (color.b): the blue-channel twin of 0x2A
-    // (research/xim ParticleGeneratorParser.kt). Parsed but not applied, as for 0x2A.
+    // sec2 0x2C KeyFrameValueSetup (color.b): the blue-channel twin of 0x2A, driven by
+    // the sec3 0x1A updater.
     pub color_b_track: Option<[u8; 4]>,
 
     // research/xim ParticleUpdaters.kt DayOfWeekColorUpdater (0x4E, 8xRGBA) and
@@ -2376,8 +2376,8 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                 // research/xim ParticleGeneratorParser.kt sec3Handler: the scale.x/y/z
                 // ProgressValueUpdaters: no payload, they sample the sec2 scale tracks at
                 // life progress, which the render path already does from
-                // def.scale_x_track/scale_y_track; the engine's 2D sprite has no z axis,
-                // so the blocks arm nothing and only consume.
+                // def.scale_x_track/scale_y_track/scale_z_track, so the blocks arm nothing
+                // and only consume.
                 // research/xim ParticleGeneratorParser.kt sec3Handler — ProgressValueUpdater
                 // position.x/y/z: no payload; each frame the bound sec2 0x21..0x23 track replaces
                 // the channel (particle_draw applies it, key 0 seeded from the spawn value).
@@ -2393,9 +2393,8 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                 }
                 // research/xim ParticleGeneratorParser.kt sec3Handler: the color.r/g/b
                 // ProgressValueUpdaters: no payload, they sample the sec2 color tracks at
-                // life progress. The engine sets the particle's rgb at spawn from the 0x16
-                // base / 0x17 variance and has no per-frame rgb track path, so the blocks
-                // arm nothing and only consume.
+                // life progress, which the render path does from def.color_r/g/b_track, so
+                // the blocks arm nothing and only consume.
                 SEC3_OPCODE_COLOR_RGB_PROGRESS_FIRST..=SEC3_OPCODE_COLOR_RGB_PROGRESS_LAST => {}
                 // research/xim ParticleGeneratorParser.kt sec3Handler: the specular
                 // rotation.y/z and color.a ProgressValueUpdaters: no payload, they sample

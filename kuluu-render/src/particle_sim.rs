@@ -480,6 +480,9 @@ struct GeneratorTracks {
     // VelocityDampener getDampeningFactor: transform.dampeningFactor ?: dampen).
     dampening_factor: Option<KeyFrameTrack>,
     alpha: Option<KeyFrameTrack>,
+    // The sec2 0x2A..0x2C red, green and blue tracks. FFXiMain.dll (reference-november)
+    // samples each at life progress and writes it into that byte of the element colour.
+    color: [Option<KeyFrameTrack>; 3],
     // The 0x60..0x63 time-of-day RGBA curves. Sampled at the Vana'diel day fraction, so unlike
     // `alpha` above they do not advance with the particle's own life.
     tod_color: [Option<KeyFrameTrack>; ffxi_dat::particle_gen::TOD_COLOR_CHANNELS],
@@ -514,6 +517,7 @@ impl GeneratorTracks {
                 .then(|| resolve(def.velocity_dampener_track))
                 .flatten(),
             alpha: resolve(def.alpha_track),
+            color: [def.color_r_track, def.color_g_track, def.color_b_track].map(resolve),
             tod_color: def.tod_color_tracks.map(resolve),
             tod_scale: std::array::from_fn(|axis| {
                 def.tod_scale_driven[axis]
@@ -1704,6 +1708,7 @@ pub fn spawn_particle_generators(
             }),
             child_factories,
             setup_position: Vec3::from_array(def.base_position),
+            orientation: particle_orientation(&def),
             ..LiveGenerator::new(
                 def,
                 GeneratorTracks::resolve(&def, def_dir, assets, None),
@@ -1748,6 +1753,7 @@ pub fn spawn_particle_generators(
             linked.def = linked_def;
             linked.origin = parent.origin;
             linked.setup_position = Vec3::from_array(linked_def.base_position);
+            linked.orientation = particle_orientation(&linked_def);
             // .agents/skills/retail-observe/references/2026-10-04-immediate-generator-bindings.md Supported rule.
             linked.tracks = GeneratorTracks::resolve(&linked_def, dir, assets, None);
             linked.child_factories = resolve_child_factories(
@@ -2006,8 +2012,13 @@ pub fn spawn_zone_particle_generator(
 fn particle_orientation(def: &ParticleGeneratorDef) -> Option<Quat> {
     let batched_sheet = def.batched && def.mesh_kind == ParticleMeshKind::SpriteSheet;
     // An Xz element takes its basis from the camera each frame (`xz_billboard_basis`), so it has
-    // no fixed orientation even though its DAT rotation still turns it.
-    if def.camera_billboard || batched_sheet || def.billboard == ParticleBillboard::Xz {
+    // no fixed orientation even though its DAT rotation still turns it. A Movement element takes
+    // its basis from its velocity (`movement_orientation`).
+    let derived_basis = matches!(
+        def.billboard,
+        ParticleBillboard::Xz | ParticleBillboard::Movement | ParticleBillboard::MovementHorizontal
+    );
+    if def.camera_billboard || batched_sheet || derived_basis {
         return None;
     }
     let r = def.init_rotation;
@@ -2542,6 +2553,7 @@ fn instantiate_child_generators(
                     parent: r.owner,
                     anchor: r.anchor,
                     child_factories: children,
+                    orientation: particle_orientation(&d.def),
                     ..LiveGenerator::new(
                         d.def,
                         d.tracks,
@@ -3644,10 +3656,17 @@ fn particle_draw(g: &LiveGenerator, p: &Particle, clock: &CelestialClock) -> Par
         .as_ref()
         .map(|t| t.sample_from(progress, Some(g.def.init_color[3])))
         .unwrap_or(g.def.init_color[3]);
+    // The life-progress colour tracks share the byte/255 space of the 0x16 base, which seeds
+    // their opening segment as it does for alpha. Retail stores a non-positive sample as 0.
+    let mut rgb = p.rgb;
+    for (channel, track) in g.tracks.color.iter().enumerate() {
+        if let Some(track) = track {
+            rgb[channel] = track.sample_from(progress, Some(p.rgb[channel])).max(0.0);
+        }
+    }
     // research/xim ParticleGeneratorParser.kt sec3Handler ClockValueUpdater — 0x3C/0x3D/0x3E
     // assign the particle's colour channel from a time-of-day curve, 0x3F multiplies alpha.
     // This is the sun's authored dawn/noon/dusk ramp: the disc is not tinted by a formula.
-    let mut rgb = p.rgb;
     let mut alpha = alpha;
     for (channel, track) in g.tracks.tod_color.iter().enumerate() {
         let Some(track) = track.as_ref().filter(|_| g.def.tod_color_driven[channel]) else {
@@ -3720,10 +3739,14 @@ fn particle_draw(g: &LiveGenerator, p: &Particle, clock: &CelestialClock) -> Par
 // The depth-axis scale rebuild_mesh applies. Billboard sprites are flat (z unused) and keep
 // 1.0. A 3-D particle mesh keeps its DAT depth axis: a fixed-orientation one, or an axial
 // camera billboard, which stays a world-oriented solid. Its scale is the armed time-of-day
-// z track when present, else the untracked init z-scale.
+// z track when present, else the life-progress z track, else the init z-scale. FFXiMain.dll
+// (reference-november) writes the sampled z track into the element's scale z each frame, as
+// it does for x and y. The cast-finish column `ge30` grows its height from that track.
 fn depth_scale(g: &LiveGenerator, axial: bool, draw: &ParticleDraw) -> f32 {
     if g.orientation.is_some() || axial || g.def.billboard == ParticleBillboard::Xz {
-        draw.tod_scale_z.unwrap_or(g.def.init_scale[2])
+        draw.tod_scale_z
+            .or(draw.track_scale_z)
+            .unwrap_or(g.def.init_scale[2])
     } else {
         1.0
     }
@@ -8338,6 +8361,108 @@ mod tests {
         assert_eq!(depth_scale(&plain, true, &draw), 100.0);
     }
 
+    // FFXiMain.dll writes the life-progress sample of the sec2 0x29 track into a fixed mesh's
+    // scale z, as it does for x and y. A time-of-day z track, when armed, still wins.
+    #[test]
+    fn life_progress_z_track_scales_a_fixed_mesh_depth() {
+        const LIFE: f32 = 30.0;
+        let mut d = def(LIFE, 1.0, 1);
+        d.camera_billboard = false;
+        d.billboard = ParticleBillboard::None;
+        d.init_scale = [2.0, 2.0, 1.0];
+        let mut g = celestial(d);
+        g.orientation = particle_orientation(&g.def);
+        assert!(g.orientation.is_some(), "a fixed-orientation mesh");
+        g.tracks.scale_z = Some(KeyFrameTrack {
+            points: vec![(0.0, 0.0), (0.5, 2.0), (1.0, 4.0)],
+        });
+        g.particles[0].life_frames = LIFE;
+        let clock = CelestialClock::default();
+        let z_at = |g: &LiveGenerator, age: f32| {
+            let mut p = g.particles[0].clone();
+            p.age_frames = age;
+            depth_scale(g, false, &particle_draw(g, &p, &clock))
+        };
+
+        assert_eq!(z_at(&g, 0.0), 1.0, "key 0 is seeded from the init z-scale");
+        assert_eq!(z_at(&g, LIFE / 2.0), 2.0);
+        assert_eq!(z_at(&g, LIFE), 4.0);
+
+        g.def.tod_scale_driven[2] = true;
+        g.tracks.tod_scale[2] = Some(ramp(7.0, 7.0));
+        assert_eq!(z_at(&g, LIFE / 2.0), 7.0, "the time-of-day track wins");
+    }
+
+    // The cast-aura streaks gn10..gn12 (ROM/0/0.DAT neri) each pulse one colour channel
+    // through kn12 between 0 and 0.5 while the other two hold the 0x16 base.
+    #[test]
+    fn life_progress_colour_tracks_drive_their_channel() {
+        const LIFE: f32 = 60.0;
+        let mut d = def(LIFE, 1.0, 1);
+        d.init_color = [0.5, 0.5, 0.5, 0.25];
+        let mut g = celestial(d);
+        g.particles[0].life_frames = LIFE;
+        g.tracks.color[1] = Some(KeyFrameTrack {
+            points: vec![(0.0, 0.0), (0.5, -0.2), (1.0, 0.4)],
+        });
+        let clock = CelestialClock::default();
+        let rgb_at = |age: f32| {
+            let mut p = g.particles[0].clone();
+            p.age_frames = age;
+            particle_draw(&g, &p, &clock).factor_rgb
+        };
+
+        assert_eq!(
+            rgb_at(0.0),
+            Vec3::splat(0.5),
+            "key 0 is seeded from the base"
+        );
+        assert_eq!(
+            rgb_at(LIFE / 2.0),
+            Vec3::new(0.5, 0.0, 0.5),
+            "a negative sample stores 0"
+        );
+        let end = rgb_at(LIFE);
+        assert_eq!(
+            (end.x, end.z),
+            (0.5, 0.5),
+            "untracked channels keep the base"
+        );
+        assert!((end.y - 0.4).abs() < 1e-6);
+    }
+
+    // ROM/0/0.DAT eis3/ge30 is the column the black-magic finish `shbk` raises around the
+    // caster: init z-scale 1 and the z track ke35, which climbs to about 3.8 over its life. The
+    // reference draws it taller than the caster's waist (kuluu-next-ptu4.12 evidence).
+    #[test]
+    fn real_dat_cast_finish_column_grows_along_its_z_track() {
+        let Some(assets) = retail_global_effect_assets() else {
+            return;
+        };
+        let Some(def) = assets
+            .particle_defs_by_dir
+            .get(&(*b"eis3", *b"ge30"))
+            .copied()
+        else {
+            eprintln!("skipping: this install has no eis3/ge30");
+            return;
+        };
+        assert_eq!(def.scale_z_track, Some(*b"ke35"));
+        let mut g = celestial(def);
+        g.orientation = particle_orientation(&def);
+        g.tracks = GeneratorTracks::resolve(&def, *b"eis3", &assets, None);
+        g.particles[0].life_frames = def.max_life_frames;
+        let clock = CelestialClock::default();
+        let z_at = |progress: f32| {
+            let mut p = g.particles[0].clone();
+            p.age_frames = progress * def.max_life_frames;
+            depth_scale(&g, false, &particle_draw(&g, &p, &clock))
+        };
+        assert!(z_at(0.0) <= 1.0 + f32::EPSILON);
+        assert!(z_at(0.6) > 1.8, "mid-life height {}", z_at(0.6));
+        assert!(z_at(1.0) > 3.5, "end height {}", z_at(1.0));
+    }
+
     // Bibiki Bay's weather DAT (file 104) authors weat/fine/sun3 with init scale (40, 30, 100)
     // and y/z time-of-day tracks k003/k004. The reference client draws it at these scales in
     // steady fine weather. Skips without an install that ships that generator.
@@ -10609,6 +10734,45 @@ mod tests {
                 "mode {attach_mode}: rotation {rotation:?}, expected {yaw:?}"
             );
             assert_eq!((position_fit, model_fit), (Vec3::ONE, Vec3::ONE));
+        }
+    }
+
+    // A routine stage's non-billboard element keeps its DAT rotation in the attach frame, as an
+    // auto-run one does. The black-magic finish column `ge30` (rotation -pi/2 about x) stands
+    // upright around the caster only through that orientation; a billboard element stays free.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn routine_non_billboard_elements_keep_their_dat_orientation() {
+        let skeleton = synthetic_skeleton();
+        let mut upright = synthetic_attached_def();
+        upright.camera_billboard = false;
+        upright.billboard = ParticleBillboard::None;
+        upright.init_rotation = [-std::f32::consts::FRAC_PI_2, 0.0, 0.0];
+        let mut moving = upright;
+        moving.billboard = ParticleBillboard::Movement;
+        let mut screen = upright;
+        screen.camera_billboard = true;
+        screen.billboard = ParticleBillboard::Xyz;
+        for (d, expected) in [
+            (
+                upright,
+                Some(Quat::from_rotation_x(-std::f32::consts::FRAC_PI_2)),
+            ),
+            (moving, None),
+            (screen, None),
+        ] {
+            let mut scene = two_posed_actors(&skeleton);
+            fire_synthetic_stage(&mut scene.app, d, scene.caster, scene.target);
+            let g = &scene.app.world().resource::<ParticleSimulator>().generators[0];
+            match (g.orientation, expected) {
+                (Some(got), Some(want)) => {
+                    assert!(
+                        got.abs_diff_eq(want, FRAME_TOLERANCE),
+                        "{got:?} vs {want:?}"
+                    )
+                }
+                (got, want) => assert_eq!(got, want, "billboard {:?}", d.billboard),
+            }
         }
     }
 
