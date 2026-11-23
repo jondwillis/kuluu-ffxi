@@ -14,6 +14,7 @@
 //! | Misc. 2 > Keyboard Size | The saved key preset ([`KeybindsStateRes`](crate::keybinds_store::KeybindsStateRes)), shared with `/keybinds preset` |
 //! | Windows > Window Type, Window Effect | [`ConfigStore`], per character, published as [`WindowPattern`] |
 //! | Misc. 2 > Macro Palette Size, Position | [`ConfigStore`], per character, published as [`MacroPaletteLayout`] |
+//! | Misc. Character Information, Misc. 3 Style Lock | Session requests ([`server_fields`]); Style Lock reads `StyleLockState` |
 //! | Every other field | [`ConfigStore`], per character |
 //! | Chat Filters and Effects rows | [`ConfigStore`], per character |
 //!
@@ -59,6 +60,7 @@ use super::text_input::{text_input_system, KeyEventStreams, WorldKeyClaims};
 use super::{AppPhase, DatRootRes};
 
 mod keyboard_size;
+mod server_fields;
 
 use keyboard_size::KeyboardOwner;
 
@@ -91,6 +93,8 @@ impl Plugin for ConfigPagesPlugin {
                     sync_config_store,
                     apply_macro_palette_layout,
                     apply_window_pattern,
+                    server_fields::dispatch_character_information,
+                    server_fields::dispatch_style_lock,
                     publish_config_values,
                     apply_camera_axes,
                     apply_mouse_cam_modes,
@@ -459,7 +463,9 @@ pub(super) fn publish_config_values(
     mut values: ResMut<ConfigFieldValues>,
     graphics: Option<Res<GraphicsSettings>>,
     keybinds: Option<Res<crate::keybinds_store::KeybindsStateRes>>,
+    style_lock: Option<Res<super::style_lock::StyleLockState>>,
 ) {
+    let style_lock = server_fields::style_lock_value(style_lock.as_deref());
     let keyboard = keyboard_size::shown(keybinds.as_deref());
     let level = |gain: f32| (gain.clamp(0.0, 1.0) * VOLUME_LEVELS).round() as u16;
     let switches: BTreeMap<ConfigKey, bool> = {
@@ -486,6 +492,7 @@ pub(super) fn publish_config_values(
                     .unwrap_or_default(),
             ),
             ConfigKey::KEYBOARD_SIZE => keyboard.unwrap_or(key.initial()),
+            server_fields::STYLE_LOCK if style_lock.is_some() => style_lock.unwrap_or_default(),
             key => store.values.get(&key).copied().unwrap_or(key.initial()),
         };
         if values.get(key) != value {

@@ -5,6 +5,8 @@ use kuluu_render::input_mode::{MenuKind, MenuStack};
 use super::*;
 use crate::config_store::ConfigStore;
 use crate::view_native::gamepad_input::PadKeyEvent;
+use crate::view_native::style_lock::StyleLockState;
+use kuluu_session::state::{AgentCommand, ConfigFlag, FlagChange, StyleLockMode};
 
 fn app() -> App {
     app_on(ConfigPageId::Gameplay)
@@ -37,6 +39,8 @@ fn app_on(page: ConfigPageId) -> App {
                 sync_config_store,
                 apply_macro_palette_layout,
                 apply_window_pattern,
+                server_fields::dispatch_character_information,
+                server_fields::dispatch_style_lock,
                 publish_config_values,
                 apply_camera_axes,
                 apply_mouse_cam_modes,
@@ -604,4 +608,103 @@ fn the_window_pattern_is_kept_per_character_across_a_restart() {
     assert_eq!(run(41, true), chosen);
     assert_eq!(run(41, false), chosen, "the next session restores it");
     assert_eq!(run(42, false), WindowPattern::default());
+}
+
+fn server_app(page: ConfigPageId) -> (App, tokio::sync::mpsc::Receiver<AgentCommand>) {
+    let mut app = app_on(page);
+    let (tx, rx) = tokio::sync::mpsc::channel(16);
+    app.insert_resource(crate::view_native::input::CommandTx(tx));
+    crate::view_native::style_lock::add_style_lock_state(&mut app);
+    app.insert_resource(Time::<Real>::default());
+    (app, rx)
+}
+
+fn drain(rx: &mut tokio::sync::mpsc::Receiver<AgentCommand>) -> Vec<AgentCommand> {
+    std::iter::from_fn(|| rx.try_recv().ok()).collect()
+}
+
+fn anonymous(change: FlagChange) -> AgentCommand {
+    AgentCommand::SetConfigFlag {
+        flag: ConfigFlag::Anonymous,
+        change,
+    }
+}
+
+fn leave_page(app: &mut App) {
+    app.world_mut().insert_resource(InputMode::World);
+    app.update();
+}
+
+#[test]
+fn character_information_sends_one_request_when_the_page_closes() {
+    let (mut app, mut rx) = server_app(ConfigPageId::Misc);
+    press(&mut app, &[Key::ArrowDown, Key::ArrowRight, Key::Enter]);
+    assert!(drain(&mut rx).is_empty(), "Enter sends nothing");
+    app.update();
+    assert!(drain(&mut rx).is_empty(), "the page is still open");
+    leave_page(&mut app);
+    assert_eq!(drain(&mut rx), [anonymous(FlagChange::Raise)]);
+    leave_page(&mut app);
+    assert!(drain(&mut rx).is_empty(), "one request per visit");
+}
+
+#[test]
+fn reconfirming_character_information_still_sends_on_exit() {
+    let (mut app, mut rx) = server_app(ConfigPageId::Misc);
+    press(&mut app, &[Key::ArrowDown, Key::Enter]);
+    leave_page(&mut app);
+    assert_eq!(drain(&mut rx), [anonymous(FlagChange::Lower)]);
+}
+
+#[test]
+fn a_visit_without_a_character_information_confirm_sends_nothing() {
+    let (mut app, mut rx) = server_app(ConfigPageId::Misc);
+    press(&mut app, &[Key::ArrowDown, Key::ArrowRight]);
+    leave_page(&mut app);
+    assert!(drain(&mut rx).is_empty());
+}
+
+fn style_modes(commands: Vec<AgentCommand>) -> Vec<StyleLockMode> {
+    commands
+        .into_iter()
+        .filter_map(|cmd| match cmd {
+            AgentCommand::StyleLock { mode } => Some(mode),
+            _ => None,
+        })
+        .collect()
+}
+
+#[test]
+fn style_lock_sends_its_mode_on_enter_and_repeats_wait() {
+    let (mut app, mut rx) = server_app(ConfigPageId::Misc3);
+    press(&mut app, &[Key::ArrowDown, Key::ArrowRight, Key::Enter]);
+    assert_eq!(style_modes(drain(&mut rx)), [StyleLockMode::On]);
+    assert_eq!(value(&app, server_fields::STYLE_LOCK), 1);
+    press(&mut app, &[Key::Enter]);
+    assert!(style_modes(drain(&mut rx)).is_empty(), "inside the wait");
+    app.world_mut()
+        .resource_mut::<Time<Real>>()
+        .advance_by(Duration::from_secs(12));
+    press(&mut app, &[Key::ArrowLeft, Key::Enter]);
+    assert_eq!(style_modes(drain(&mut rx)), [StyleLockMode::Off]);
+    assert_eq!(value(&app, server_fields::STYLE_LOCK), 0);
+    app.world_mut()
+        .resource_mut::<Time<Real>>()
+        .advance_by(Duration::from_secs(12));
+    press(&mut app, &[Key::Enter]);
+    assert_eq!(
+        style_modes(drain(&mut rx)),
+        [StyleLockMode::Off],
+        "an unchanged confirm after the wait sends again"
+    );
+}
+
+#[test]
+fn the_page_shows_the_lock_a_slash_command_set() {
+    let (mut app, _rx) = server_app(ConfigPageId::Misc3);
+    app.world_mut()
+        .resource_mut::<StyleLockState>()
+        .note_sent(StyleLockMode::On);
+    app.update();
+    assert_eq!(value(&app, server_fields::STYLE_LOCK), 1);
 }
