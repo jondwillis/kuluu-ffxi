@@ -8910,11 +8910,16 @@ mod tests {
     #[test]
     fn message_publication_keeps_both_actor_tasks_until_shared_dismissal() {
         let root = block(vec![OP_END], vec![]);
-        let mut first = block(vec![OP_MESSAGE, 0, 0x80, OP_MESWAIT, OP_END], vec![123]);
-        first.actor = NPC_SERVER_ID;
-        let mut second = first.clone();
-        second.actor += 1;
-        second.references = vec![456];
+        let message_actor = |actor, message, result_slot| {
+            let mut program = vec![OP_MESSAGE, 0, 0x80, OP_MESWAIT, OP_SET_ONE];
+            program.extend(u16::to_le_bytes(result_slot));
+            program.push(OP_END);
+            let mut owner = block(program, vec![message]);
+            owner.actor = actor;
+            owner
+        };
+        let first = message_actor(NPC_SERVER_ID, 123, 0x1002);
+        let second = message_actor(NPC_SERVER_ID + 1, 456, 0x1003);
         let mut e = vm(vec![OP_END], vec![]);
         e.attach_scene(
             std::sync::Arc::new(ffxi_dat::event_dat::EventDat {
@@ -8940,7 +8945,12 @@ mod tests {
         );
         assert_eq!(e.step(), StepResult::Waiting);
         assert!(e.take_message_publications().is_empty());
+        for actor in [first.actor, second.actor] {
+            assert_eq!(e.with_child_vm(actor, 0, |child| child.exec_pointer()), 3);
+        }
+        assert_eq!([e.work_zone(2), e.work_zone(3)], [0, 0]);
         e.dismiss_message();
         assert_eq!(e.step(), StepResult::Idle);
+        assert_eq!([e.work_zone(2), e.work_zone(3)], [1, 1]);
     }
 }
