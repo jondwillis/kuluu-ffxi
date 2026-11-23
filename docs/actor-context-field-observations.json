@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "scope": "Original October initialization and publication of the gated context byte reached during actor updates.",
+  "identity": {
+    "game_build": "30261006_0",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+  },
+  "settings": "Controlled original instructions with bounded context storage. The prepared actor fixture has no context packet receipt. No live client profile applies.",
+  "observations": [
+    "Startup calls a context initializer that clears 176 bytes.",
+    "The initializer clears both the gate and the value. It leaves the bytes outside the context unchanged.",
+    "The original receive dispatcher registers the publisher under opcode 0x075.",
+    "The receiver prefix publishes the byte from framed offset 0x26 when bit 3 of the mask at framed offset 0x24 is set.",
+    "Publication preserves unrelated bits and sets both the field marker and the read gate.",
+    "Omitting the field leaves the previous value and gate intact.",
+    "The getter reads the value and returns it only while its gate is set."
+  ],
+  "verification": {
+    "recipe_sha256": "5bd40e74cf3af04bbbfb4a304f1eac934ed280940971bf11bf9ddf58150e506e",
+    "case_report_sha256": "f645a7d28911bb506c6906b76cde179e119e17cc830d508f105fe096f829a8b7",
+    "initialization_and_reinitialization_cases": 3,
+    "writer_reader_cases": 1280,
+    "packet_prefix_cases": 10,
+    "controls": [
+      "A displaced writer gate fails the flag check.",
+      "A displaced field marker fails the field check.",
+      "Changing the getter's shift direction fails the selection check."
+    ],
+    "caller_state": "Complete calls preserve the stack, callee-preserved registers, floating-point control and prior x87 values. Prefix tests restore the intercepted frame."
+  },
+  "actor_probe": {
+    "replay_log_sha256": "109762deef3341e895d533edb483c61f62abb32a4842d901932ace184d9437d0",
+    "prepared_state": "Runs the original context initializer before the strict fixture consumes the field. No fabricated packet is supplied.",
+    "transforms_recorded": 3,
+    "complete_scheduler_updates": 0,
+    "next_dependency": "The actor path reaches a separate graphics configuration gate. The selected initializer writes its reset value."
+  },
+  "limits": [
+    "The packet test stops after the field admission branch.",
+    "The probe establishes no live packet timing or complete actor scheduler update.",
+    "The addresses and layouts remain inside the private reference adapter."
+  ]
+}
