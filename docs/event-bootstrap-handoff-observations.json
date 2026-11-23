@@ -232,7 +232,19 @@
         "When the first entry is selected, the first selected update publishes its message again and stops at the following poll.",
         "When the second entry is selected, its poll holds immediately. Only the bootstrap publication occurs."
       ],
-      "coverage": "All four October and November original instruction paths and observations agree. Display calls are observed through a controlled provider."
+      "coverage": "All four October and November original instruction paths and observations agree. Display calls are observed through a controlled provider.",
+      "participants": {
+        "adapter_sha256": "aedb2d8a41eaac0d3539018feb308bbfecde303e1499e12b5009a45b96dc8621",
+        "report_sha256": "b90286f22cc7ce6fd0c56aed75f2074ccd1da0483f4735a1607d5317acfb3763",
+        "inputs": "Two actors each display a distinct message and then poll. Vary which actor selects its first directory entry.",
+        "observations": [
+          "Initial display order is first actor, then second. The readiness handoff adds no display.",
+          "When both actors select exact-first, wildcard-first, or duplicate-first entries, selected dispatch repeats both messages in the same actor order.",
+          "When only one actor selects its first entry, selected dispatch repeats only that actor's message.",
+          "With the second actor submitting SENDTAG then polling, it submits once during bootstrap and once during selected dispatch."
+        ],
+        "coverage": "Six October and November original executions agree. Controlled display and submission providers record calls. Rendering and network delivery require separate trials."
+      }
     },
     "secondary_timer": {
       "adapter_sha256": "09248c982340984c0214014842c771e79e1b36ed41181b829f9eee116e9d2063",
