@@ -92,8 +92,23 @@
     "kuluu-npc-port-clippy-unmasked.log": "f5d4bd6815fb5f011f51733c683d5633df925258d6fd7bd16c8877cb8948489a",
     "kuluu-npc-port-native-clippy-unmasked.log": "970a74164f7ba73ffd80e8fa017d284df183a00538ac06be1c4a95b24b5afcad"
   },
+  "integrated_verification": {
+    "implementation_commit": "a672e240",
+    "tested_commit": "40d622024cc7ffc7668be40858e06b58e2da2a97",
+    "kuluu_sha256": "5cc99a9b0c5abce7304f724854a0a533e816303d28fdaa325a7226a4a7385706",
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "reference_executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "game_version": "30261102_0",
+    "FFXiMain_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "trial_server_image": "3177d4f6aeff",
+    "check": "Forty focused renderer tests passed. The native-window and relay app build completed.",
+    "scenario": "A stationary observer at the recorded Bastok Markets pose watched Zon-Fobun's existing patrol. Both clients used baseline profiles.",
+    "settings": "The reference reported 30 FPS, zero replacement textures, and scene effects off. Kuluu used private Low settings with a 30 FPS cap and enhanced actor arrival disabled.",
+    "reference_observation": "The equipped model was visible after loading. Twelve position reads included seven distinct records.",
+    "kuluu_observation": "The equipped model was visible in moving and stationary patrol poses. Sixty-three relay samples contained fourteen distinct positions and twenty-four position-update records.",
+    "cleanup": "Both processes exited and both staged positions were restored exactly. Kuluu objective bytes were preserved. The reference login registered a timed objective without a pre-login snapshot of its bytes."
+  },
   "remaining_acceptance": [
-    "Fresh app binary build and rendered smoke check belong to root after the existing executable lease ends.",
     "Cold/warm first complete model publication and look-replacement clock equivalence remain unqualified.",
     "Accepted short/long pause-resume transitions and matched rendered poses/anchors remain open.",
     "Other equipped races and actor families require observations before expanding the eligibility predicate.",
