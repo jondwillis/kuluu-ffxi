@@ -217,6 +217,20 @@ const ADDITIONAL_ATTACH_POSITION_FIT_SHIFT: u32 = 4;
 const ADDITIONAL_ATTACH_MODEL_FIT_MASK: u16 = 0x0F00;
 const ADDITIONAL_ATTACH_MODEL_FIT_SHIFT: u32 = 8;
 
+// FFXiMain.dll (reference-november) copies body[0x10..] onto the generator after the attach
+// word. The fit code at 0x10053e60 reads these two floats as the share of the actor size that
+// each fit applies, and takes 1 for a stored 0 (kuluu-next-ptu4.10).
+const POSITION_FIT_FACTOR_OFFSET: usize = 0x10;
+const MODEL_FIT_FACTOR_OFFSET: usize = 0x14;
+
+fn fit_factor(stored: f32) -> f32 {
+    if stored == 0.0 {
+        1.0
+    } else {
+        stored
+    }
+}
+
 /// The attach modes whose frame the record states
 /// (.agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md Attach
 /// frame): the mode selects which actor's reference point the frame translates to and whose yaw
@@ -533,6 +547,11 @@ pub struct ParticleGeneratorDef {
     pub attach_position_fit: u8,
     /// The model-fit nibble (bits 24-27): which actor's size scales element sprites.
     pub attach_model_fit: u8,
+    /// How much of the actor size the position fit applies (body[0x10]).
+    /// A fit axis is `1 + (size - 1) * factor`. A stored 0 means 1.
+    pub position_fit_factor: f32,
+    /// The model-fit counterpart of `position_fit_factor` (body[0x14]).
+    pub model_fit_factor: f32,
 
     pub init_scale: [f32; 3],
 
@@ -1259,6 +1278,8 @@ pub(crate) struct GeneratorSections {
     pub(crate) attach_target_reference: u8,
     pub(crate) attach_position_fit: u8,
     pub(crate) attach_model_fit: u8,
+    pub(crate) position_fit_factor: f32,
+    pub(crate) model_fit_factor: f32,
     pub(crate) init_scale: [f32; 3],
     pub(crate) single_scale_variance: Option<f32>,
     pub(crate) scale_variance: Option<[f32; 3]>,
@@ -1440,6 +1461,8 @@ impl ParticleGeneratorDef {
             attach_target_reference: s.attach_target_reference,
             attach_position_fit: s.attach_position_fit,
             attach_model_fit: s.attach_model_fit,
+            position_fit_factor: s.position_fit_factor,
+            model_fit_factor: s.model_fit_factor,
             init_scale: s.init_scale,
             single_scale_variance: s.single_scale_variance,
             scale_variance: s.scale_variance,
@@ -1600,6 +1623,8 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
         >> ADDITIONAL_ATTACH_POSITION_FIT_SHIFT) as u8;
     let attach_model_fit = ((additional_attach & ADDITIONAL_ATTACH_MODEL_FIT_MASK)
         >> ADDITIONAL_ATTACH_MODEL_FIT_SHIFT) as u8;
+    let position_fit_factor = fit_factor(f32_le(body, POSITION_FIT_FACTOR_OFFSET));
+    let model_fit_factor = fit_factor(f32_le(body, MODEL_FIT_FACTOR_OFFSET));
 
     let frames_per_emission = u16_le(body, 0x66) as f32 + 1.0;
     let emission_variance = u16_le(body, 0x64) as f32;
@@ -2654,6 +2679,8 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             attach_target_reference,
             attach_position_fit,
             attach_model_fit,
+            position_fit_factor,
+            model_fit_factor,
             init_scale,
             single_scale_variance,
             scale_variance,
@@ -5816,6 +5843,27 @@ mod tests {
             assert_eq!(def.attach_type, AttachType::None);
             assert_eq!(u16::from(def.attach_mode), unknown);
         }
+    }
+
+    // body[0x10] and body[0x14] hold the position and model fit factors; a stored 0 reads as 1.
+    // ROM/0/0.DAT neri/gn10..gn12 store 0.5 in both (kuluu-next-ptu4.10).
+    #[test]
+    fn fit_factors_follow_the_attach_word_and_default_to_one() {
+        let setup = setup_with_link(LinkedDataKind::STATIC_MESH);
+        let mut body = build_attached(&setup, 1, 1, 0x0001, 0x0140);
+        let unset = ParticleGeneratorDef::parse(&body).unwrap().unwrap();
+        assert_eq!(
+            (unset.position_fit_factor, unset.model_fit_factor),
+            (1.0, 1.0)
+        );
+
+        body[POSITION_FIT_FACTOR_OFFSET..POSITION_FIT_FACTOR_OFFSET + 4]
+            .copy_from_slice(&0.25f32.to_le_bytes());
+        body[MODEL_FIT_FACTOR_OFFSET..MODEL_FIT_FACTOR_OFFSET + 4]
+            .copy_from_slice(&0.5f32.to_le_bytes());
+        let set = ParticleGeneratorDef::parse(&body).unwrap().unwrap();
+        assert_eq!((set.position_fit_factor, set.model_fit_factor), (0.25, 0.5));
+        assert_eq!((set.attach_position_fit, set.attach_model_fit), (4, 1));
     }
 
     fn real_file(file_id: u32) -> Option<Vec<u8>> {

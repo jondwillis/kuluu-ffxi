@@ -1088,8 +1088,7 @@ impl AttachFrame {
 // nibble of 1-4 sizes by the caster, 5-8 by the target; its low two bits pick the axes, none
 // meaning uniform by the larger of width and height. Width is the box x extent times the actor
 // scale over 1.7, height the y extent over 1.9, from the skeleton's first bounding box. The
-// record's per-generator factor has no located DAT field, so it keeps its unset value of 1,
-// under which the fit is the raw scale.
+// generator's fit factor then blends each axis from 1 toward that size (`fit_axis_blend`).
 const FIT_CASTER_NIBBLES: std::ops::RangeInclusive<u8> = 1..=4;
 const FIT_TARGET_NIBBLES: std::ops::RangeInclusive<u8> = 5..=8;
 const FIT_AXES_MASK: u8 = 0b11;
@@ -1118,6 +1117,13 @@ fn actor_fit_scales(actor: &AttachActor<'_>) -> FitScales {
         width: (b.x_max - b.x_min).abs() * pose.scale / FIT_WIDTH_DIVISOR,
         height: (b.y_max - b.y_min).abs() * pose.scale / FIT_HEIGHT_DIVISOR,
     }
+}
+
+// A fit axis is `1 + (size - 1) * factor`, so an unfitted axis stays 1. The pinned reference
+// draws the cast streaks neri/gn10 (factor 0.5) at 0.76 on a Carrion Worm caster (width 0.52)
+// and at 0.975 on a Scarab Beetle (width 0.95) (kuluu-next-ptu4.10).
+fn fit_axis_blend(fit: Vec3, factor: f32) -> Vec3 {
+    Vec3::ONE + (fit - Vec3::ONE) * factor
 }
 
 fn fit_vector(nibble: u8, caster: &AttachActor<'_>, target: &AttachActor<'_>) -> Vec3 {
@@ -1245,8 +1251,14 @@ fn attach_frame(
         (Vec3::ONE, Vec3::ONE)
     } else {
         (
-            fit_vector(def.attach_position_fit, &caster, &target),
-            fit_vector(def.attach_model_fit, &caster, &target),
+            fit_axis_blend(
+                fit_vector(def.attach_position_fit, &caster, &target),
+                def.position_fit_factor,
+            ),
+            fit_axis_blend(
+                fit_vector(def.attach_model_fit, &caster, &target),
+                def.model_fit_factor,
+            ),
         )
     };
     if let Some(distance) = span {
@@ -4557,6 +4569,8 @@ mod tests {
             attach_target_reference: 0,
             attach_position_fit: 0,
             attach_model_fit: 0,
+            position_fit_factor: 1.0,
+            model_fit_factor: 1.0,
             init_scale: [0.1, 0.1, 1.0],
             single_scale_variance: None,
             scale_variance: None,
@@ -10998,6 +11012,72 @@ mod tests {
                 && (height - HUME_M_HEIGHT_SCALE).abs() < SCALE_TOLERANCE,
             "Hume M fit scales {width:.3} x {height:.3}"
         );
+    }
+
+    // The pinned reference's world matrices for the cast streaks neri/gn10 (drawlog readback,
+    // kuluu-next-ptu4.10): local x reaches 0.76 x kn11 and local z holds 0.76 on a Carrion Worm
+    // caster (skeleton 1724, actor scale 0.85); a Scarab Beetle (1708, 0.85) gives 0.975 on both.
+    // Local y follows kn10 with no fit. The x axis is the one the -pi/2 turn stands upright.
+    #[test]
+    fn real_dat_cast_streak_model_fit_matches_the_reference_readback() {
+        const ACTOR_SCALE: f32 = 0.85;
+        const READBACK_TOLERANCE: f32 = 0.005;
+        let (Some(root), Some(assets)) = (
+            ffxi_dat::archive::open_test_install(),
+            retail_global_effect_assets(),
+        ) else {
+            return;
+        };
+        let Some(def) = assets
+            .particle_defs_by_dir
+            .get(&(*b"neri", *b"gn10"))
+            .copied()
+        else {
+            eprintln!("skipping: this install has no neri/gn10");
+            return;
+        };
+        assert!(
+            (def.model_fit_factor - 0.5).abs() < 1e-6,
+            "{}",
+            def.model_fit_factor
+        );
+        for (skeleton_file, expected) in [(1724, 0.76), (1708, 0.975)] {
+            let Some(skeleton) = root
+                .resolve(skeleton_file)
+                .ok()
+                .and_then(|loc| std::fs::read(loc.path_under(&root)).ok())
+                .and_then(|bytes| {
+                    ffxi_dat::resource_dir::ResourceDir::from_bytes(bytes)
+                        .collect_skeletons()
+                        .into_iter()
+                        .next()
+                })
+            else {
+                eprintln!("skipping: no skeleton in file {skeleton_file}");
+                continue;
+            };
+            let pose = synthetic_pose(&skeleton);
+            let caster = AttachActor {
+                world: Vec3::ZERO,
+                yaw: Quat::IDENTITY,
+                pose: Some(AttachPose {
+                    pose: &pose,
+                    skeleton: &skeleton,
+                    root: bevy::math::Affine3A::IDENTITY,
+                    facing_dir: 0.0,
+                    scale: ACTOR_SCALE,
+                }),
+            };
+            let fit = fit_axis_blend(
+                fit_vector(def.attach_model_fit, &caster, &caster),
+                def.model_fit_factor,
+            );
+            let expected = Vec3::new(expected, 1.0, expected);
+            assert!(
+                fit.distance(expected) < READBACK_TOLERANCE,
+                "skeleton {skeleton_file}: model fit {fit:?}, reference {expected:?}"
+            );
+        }
     }
 
     // .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md
