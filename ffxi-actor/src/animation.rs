@@ -3,6 +3,8 @@ use std::collections::HashMap;
 use ffxi_dat::datid::DatId;
 use ffxi_dat::skel_anim::{KeyFrameTransform, SkeletonAnimation};
 
+use crate::motion_queue::OriginalMotionDelta;
+
 /// Raw shortest-side interpolation shared by authored sampling and layer composition.
 pub use ffxi_dat::skel_anim::interpolate_rotation_raw as merge_layer_rotation;
 
@@ -327,6 +329,32 @@ pub struct SkeletonAnimationContext {
     completed: bool,
     loop_counter: u32,
     sampling_role: usize,
+    /// Positive key extent that replaces the authored extent for clock selection and wrapping.
+    clock_limit: Option<f32>,
+}
+
+/// One clock update for native motion contexts.
+#[derive(Debug, Clone, Copy)]
+pub enum MotionClockStep {
+    /// Host-frame timing in skeleton frames. Every clip clock scales by its rate and the elapsed frames.
+    /// Host frames have no original update cadence, so they never select the fixed one-key branch.
+    HostFrames(f32),
+    /// One original motion update. A closed gate holds key clocks while blend and cleanup time continue.
+    Original {
+        delta: OriginalMotionDelta,
+        clock_open: bool,
+    },
+}
+
+impl MotionClockStep {
+    /// Skeleton frames for blend progress and cleanup time.
+    /// One original delta unit is half a skeleton frame (`docs/skeletal-queue-lifecycle-observations.json`).
+    pub fn elapsed_frames(self) -> f32 {
+        match self {
+            Self::HostFrames(frames) => frames,
+            Self::Original { delta, .. } => delta.effective() * 0.5,
+        }
+    }
 }
 
 impl SkeletonAnimationContext {
@@ -347,10 +375,23 @@ impl SkeletonAnimationContext {
             completed: false,
             loop_counter: 0,
             sampling_role,
+            clock_limit: None,
         }
     }
 
+    /// Selects a positive explicit key extent. Other values keep the authored extent.
+    pub fn with_clock_limit(mut self, keys: f32) -> Self {
+        self.clock_limit = (keys > 0.0 && keys.is_finite()).then_some(keys);
+        self
+    }
+
     pub fn advance(&mut self, elapsed_frames: f32) {
+        self.step(MotionClockStep::HostFrames(elapsed_frames));
+    }
+
+    /// Applies one clock update. See `docs/skeletal-queue-lifecycle-observations.json` for the original rules.
+    pub fn step(&mut self, step: MotionClockStep) {
+        let elapsed_frames = step.elapsed_frames();
         self.total_life_time += elapsed_frames;
 
         let eager = self
@@ -365,6 +406,15 @@ impl SkeletonAnimationContext {
         if self.completed {
             return;
         }
+        if matches!(
+            step,
+            MotionClockStep::Original {
+                clock_open: false,
+                ..
+            }
+        ) {
+            return;
+        }
 
         if self.loop_params.loop_duration == Some(0.0) {
             self.current_frame = 0.0;
@@ -372,13 +422,34 @@ impl SkeletonAnimationContext {
             return;
         }
 
-        let length = self.animation.length_in_frames();
-        let loop_duration = self.loop_params.loop_duration.unwrap_or(length);
-        let scaling_factor = length / loop_duration;
+        let increment = match step {
+            // The fixed branch ignores speed and delta. Its unit key rate makes one key one frame.
+            MotionClockStep::Original { .. } if self.steps_one_key() => 1.0,
+            _ => {
+                let length = self.animation.length_in_frames();
+                let loop_duration = self.loop_params.loop_duration.unwrap_or(length);
+                elapsed_frames * self.playback_rate * (length / loop_duration)
+            }
+        };
 
         let previous_sample = self.current_frame;
-        self.current_frame += elapsed_frames * self.playback_rate * scaling_factor;
+        self.current_frame += increment;
         self.current_frame = self.apply_loop_bounds(previous_sample);
+    }
+
+    /// Original updates advance one key when the effective extent is two keys at unit key rate.
+    fn steps_one_key(&self) -> bool {
+        let extent = self
+            .clock_limit
+            .unwrap_or(self.animation.num_frames.saturating_sub(1) as f32);
+        extent == 2.0 && self.animation.key_frame_duration == 1.0
+    }
+
+    fn cycle_frames(&self) -> f32 {
+        match self.clock_limit {
+            Some(keys) => keys / self.animation.key_frame_duration,
+            None => self.animation.length_in_frames(),
+        }
     }
 
     pub fn get_joint_transform(&self, joint: usize) -> Option<KeyFrameTransform> {
@@ -429,23 +500,18 @@ impl SkeletonAnimationContext {
 
     fn apply_loop_bounds(&mut self, previous_sample: f32) -> f32 {
         let max_loops = self.loop_params.num_loops.unwrap_or(0);
-        let length = self.animation.length_in_frames();
-
-        // A finite crossing completes the cycle while retaining its previous sample position.
-        // The exact forward boundary counts as a crossing, so queued requests can take ownership.
-        while length > 0.0 && (self.current_frame >= length || self.current_frame < 0.0) {
-            self.loop_counter += 1;
-            if max_loops != 0 && self.loop_counter >= max_loops {
-                self.completed = true;
-                return previous_sample;
-            }
-            if self.current_frame < 0.0 {
-                self.current_frame += length;
-            } else {
-                self.current_frame -= length;
-            }
+        let length = self.cycle_frames();
+        if !(length > 0.0 && (self.current_frame >= length || self.current_frame < 0.0)) {
+            return self.current_frame;
         }
-        self.current_frame
+        // One update consumes one finite count, however many cycles it crosses.
+        // The final crossing keeps the previous sample. The exact forward boundary counts as a crossing.
+        self.loop_counter = self.loop_counter.saturating_add(1);
+        if max_loops != 0 && self.loop_counter >= max_loops {
+            self.completed = true;
+            return previous_sample;
+        }
+        f64::from(self.current_frame).rem_euclid(f64::from(length)) as f32
     }
 }
 
@@ -654,12 +720,12 @@ impl PreviousSide {
         }
     }
 
-    fn advance(&mut self, elapsed_frames: f32) {
+    fn step(&mut self, step: MotionClockStep) {
         match self {
-            PreviousSide::Live(ctx) => ctx.advance(elapsed_frames),
+            PreviousSide::Live(ctx) => ctx.step(step),
             PreviousSide::Frozen(_) => {}
             PreviousSide::Blending(transition) => {
-                if transition.update(elapsed_frames) {
+                if transition.step(step) {
                     *self = PreviousSide::Live(transition.next.clone());
                 }
             }
@@ -755,9 +821,14 @@ impl AnimationTransition {
     /// — gait clips keep running through a crossfade rather than pausing at
     /// their entry frame (`FFXiMain.dll retail-2026-09` sampler RVA 0x1B230).
     pub fn update(&mut self, elapsed_frames: f32) -> bool {
-        self.previous.advance(elapsed_frames);
-        self.next.advance(elapsed_frames);
-        self.progress += elapsed_frames;
+        self.step(MotionClockStep::HostFrames(elapsed_frames))
+    }
+
+    /// Steps both layers and the blend clock; a closed original clock gate still advances the blend.
+    pub fn step(&mut self, step: MotionClockStep) -> bool {
+        self.previous.step(step);
+        self.next.step(step);
+        self.progress += step.elapsed_frames();
         self.hold_arcs();
         self.is_complete()
     }
@@ -881,17 +952,18 @@ impl SkeletonAnimator {
     }
 
     pub fn update(&mut self, elapsed_frames: f32) {
-        if matches!(
-            self.transition.as_mut().map(|t| t.update(elapsed_frames)),
-            Some(true)
-        ) {
+        self.step(MotionClockStep::HostFrames(elapsed_frames));
+    }
+
+    pub fn step(&mut self, step: MotionClockStep) {
+        if matches!(self.transition.as_mut().map(|t| t.step(step)), Some(true)) {
             self.transition = None;
         }
         // Stepping `current_animation` on every tick — including the one where
         // a blend completes — keeps its playhead on the frame the blend just
         // sampled, so the handoff cannot jump.
         if let Some(ctx) = self.current_animation.as_mut() {
-            ctx.advance(elapsed_frames);
+            ctx.step(step);
         }
     }
 
@@ -1110,6 +1182,7 @@ fn fresh_copy(ctx: &SkeletonAnimationContext) -> SkeletonAnimationContext {
     copy.current_frame = ctx.current_frame;
     copy.playback_rate = ctx.playback_rate;
     copy.sampling_role = ctx.sampling_role;
+    copy.clock_limit = ctx.clock_limit;
     copy
 }
 
@@ -1175,10 +1248,15 @@ impl SkeletonAnimationCoordinator {
     }
 
     pub fn update(&mut self, elapsed_frames: f32) {
+        self.step(MotionClockStep::HostFrames(elapsed_frames));
+    }
+
+    /// Applies one clock update to every admitted role.
+    pub fn step(&mut self, step: MotionClockStep) {
         for (index, slot) in self.animations.iter_mut().enumerate() {
             if self.role_admission.admits_slot(index) {
                 if let Some(slot) = slot {
-                    slot.update(elapsed_frames);
+                    slot.step(step);
                 }
             }
         }
@@ -2614,6 +2692,7 @@ mod tests {
         assert_eq!(coord.sample_joint_under(6, 0).unwrap().0, 7);
     }
     mod alignment_cases;
+    mod finite_clock_cases;
     #[test]
     fn completed_motion_retains_the_last_sample_and_advances_only_cleanup_time() {
         let mut ctx = SkeletonAnimationContext::new(
