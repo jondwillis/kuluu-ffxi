@@ -12945,11 +12945,11 @@
    "family": "items",
    "scenario": "Items > Options > Sort (Auto): resulting order of the Items list",
    "status": "different",
-   "bead": "kuluu-next-zdd.71",
-   "evidence": "artifacts/parity-survey-61fc/g5/notes.md",
+   "bead": "kuluu-next-zdd.72",
+   "evidence": "artifacts/parity-survey-61fc/g5/notes.md; re-trial 2026-11-23 Kuluu 194d5269: artifacts/zdd.71-c7a1/run1/s6.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Items > Options > Sort Auto prompts 'Sort items?' Yes/No in both, but Kuluu orders weapons first (Bronze Dagger, Judge's Bow, Chakram, ammo...) while reference orders crystals, pickaxe, potions, antidote, hare meat, apple pie"
+   "reason": "Re-trial 2026-11-23 (194d5269): Kuluu now sends 0x03A and shows the server's refreshed order (stacks merge, no client weapons-first reorder). Not paired: a matched fixture with identical slots and capacity is needed to compare order and header count with the reference (kuluu-next-zdd.72)."
   },
   {
    "family": "items",
@@ -12963,11 +12963,11 @@
    "family": "items",
    "scenario": "Items: Recycle Bin view of dropped items",
    "status": "different",
-   "bead": "kuluu-next-zdd.71",
-   "evidence": "artifacts/parity-survey-61fc/g5/notes.md",
+   "bead": "kuluu-next-zdd.72",
+   "evidence": "artifacts/parity-survey-61fc/g5/notes.md; re-trial 2026-11-23 Kuluu 194d5269: artifacts/zdd.71-c7a1/rb-kuluu-final.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference Recycle Bin is its own window 'Recycle Bin' with the dropped items beside the inventory list and help 'Move an item to your inventory.'; Kuluu shows the bin as a tab-like pane titled Items with the dropped stack Re-trial 2026-11-23 (6f3b6a1c): help-bar title 'Recycle Bin' and hint now match; the side-by-side window layout remains (kuluu-next-zdd.71)."
+   "reason": "Re-trial 2026-11-23 (194d5269): title, help, bin list beside the inventory list and the item card now match rb8c. Still different: Kuluu anchors the item card above the log instead of directly under the lists, and keeps the Options panel open on the right (kuluu-next-zdd.72)."
   },
   {
    "family": "items",
