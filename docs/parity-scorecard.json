@@ -2389,12 +2389,10 @@
   {
    "family": "social",
    "scenario": "Unity chat line format and colour",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0x8c.6",
-   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/unity-chat.png, artifacts/parity-survey-61fc/w8/pairs/un1.png",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "'/unity test from both' typed in both: reference '{Surveyfoun} test from both' and '{Surveyfour} test from both' in the Unity colour; Kuluu 'name : text' in grey Say style (channel 'other')."
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/unity-chat.png, artifacts/parity-survey-61fc/w8/pairs/un1.png; re-trial 2026-11-23 Kuluu 4e037efa, two clients (Shadenative, Surveyfoun), Southern San d'Oria, '/unity test from both': artifacts/yxn4.12-retrial-c7a1/unity-0x8c6f/v2.png, unity-0x8c6e/v1.png — '{name} text' for own and other lines in one Unity yellow (255,255,136 vs reference 255,255,137)",
+   "identity": "november"
   },
   {
    "family": "unsurveyed",
