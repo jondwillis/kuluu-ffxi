@@ -233,6 +233,22 @@
         "When the second entry is selected, its poll holds immediately. Only the bootstrap publication occurs."
       ],
       "coverage": "All four October and November original instruction paths and observations agree. Display calls are observed through a controlled provider.",
+      "completion": {
+        "adapter_sha256": "4537be1d14d68683f2b2e45aec61aa4d024ecd3e0480b00b4ee89c81525b5d6a",
+        "report_sha256": "5f2221328da13e8cbeb29b51498ee75135bea2e7dd6db917e9dbff7949a76fa2",
+        "inputs": "Run initialization, readiness, global completion phase control and the first actor dispatch. Entry zero publishes a message before EXECEND, ordinary END or MESWAIT.",
+        "observations": [
+          "EXECEND requests completion. Readiness preserves the request and selected record. Phase control retires the selected record before it dispatches.",
+          "The original publishes only the initial message when entry zero requests completion. This holds for both first and later selected ordinals.",
+          "Ordinary END retires the initial task without requesting completion. First-entry selection publishes its message again. MESWAIT also permits that second publication."
+        ],
+        "coverage": "All four November and October controlled-provider executions agree.",
+        "result_work": {
+          "adapter_sha256": "4b9822328432bc5eb0aa4648ed25246c80cdb24f81bdd4bdc0e68a2965f995fc",
+          "report_sha256": "17c1d6e9a139fc2798365a13c8fffc8473f4c2f1ef9fd2a252c3949574dc1dc3",
+          "observation": "Two additional executions write 123 to global result work before MESSAGE and EXECEND. Both builds retain 123 through readiness, phase control and dispatch."
+        }
+      },
       "participants": {
         "adapter_sha256": "aedb2d8a41eaac0d3539018feb308bbfecde303e1499e12b5009a45b96dc8621",
         "report_sha256": "b90286f22cc7ce6fd0c56aed75f2074ccd1da0483f4735a1607d5317acfb3763",
