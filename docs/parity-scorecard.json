@@ -7326,11 +7326,10 @@
   {
    "family": "world-render",
    "scenario": "Shallow-water ripple ring at a standing character's feet",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.29.5",
-   "evidence": "Survey trials ref-sh22 and nat-sh22 (f26-f32); source check kuluu-render dat_mzb.rs; kuluu-next-f6s0.29.5",
-   "reason_class": "needs-fix",
-   "reason": "Re-checked at 69fce87d: Kuluu has no per-actor shallow-water ripple (only the zone water plane texture). Reference ripple ring stays from ref-sh22. New Bead carries the handoff contract.",
+   "evidence": "Reference ref-sh22 f26-f32; Kuluu d2716c5d artifacts/f6s0.29.5-c7a1/k2/stand-00..09.png, sand.png, surf-again.png, zoned.png, pair-ripple.png",
+   "reason": "Re-trial 2026-11-23 after d2716c5d in the Selbina surf: Kuluu draws concentric ripple rings at the feet, 2-3 in flight and repeating, with the reference size and cadence; none on dry sand or after zoning. Water tint and camera angle differ and belong to other rows.",
    "identity": "november"
   },
   {
