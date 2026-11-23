@@ -50,5 +50,16 @@
     "counts": {"Safe 2": "0/50", "Locker": "0/30", "Satchel": "0/50"},
     "cleanup": "Both processes exited normally. The account was offline. The trial restored the staged pose, Locker capacity and inserted lease variables.",
     "preservation_limit": "Six character-table hashes still differed after cleanup. The prior full row values were unavailable. The owning Bead records the table names and snapshot paths."
+  },
+  "dedicated_inside_available": {
+    "character": "Banktrial, account 1020, character 25, inside its own Mog House. Both clients used this dedicated fixture.",
+    "reference": "November baseline above, 1280x720, 30 FPS. Effective settings matched in the private launch.",
+    "kuluu": "Baseline menus, Minimum graphics, UI scale 1, 1280x720, 30 FPS. Executable SHA-256 38eeee6df31eef597cf377281129999ac91c4e391a15ee7631196c9fa92d5930.",
+    "selector": "Both clients show matching help for Mog Safe 2, Mog Locker and Mog Satchel. Escape retains the corresponding selector row after each opened container.",
+    "windows": "Safe 2 shows 0/50, Locker 0/30 and Satchel 0/50. Each opens with empty storage on the left and six inventory items alongside it.",
+    "focus": "Right in Satchel focuses Items 6/30 and shows Hume Tunic details. Both clients show the same inventory order.",
+    "feedback": "The reference displayed the Moogle's storage-opening line. The Kuluu captures lacked that line.",
+    "preservation": "Both clients exited normally. The initialized inventory, equipment, storage capacities and Locker entitlements remained identical. The tutorial, playtime, logout timestamps, house history and recast time advanced.",
+    "scope": "The trial used ordinary navigation without activating items. Boundary values, upper expansion bits and lifecycle invalidation have separate static checks."
   }
 }
