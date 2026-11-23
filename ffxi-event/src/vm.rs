@@ -889,10 +889,10 @@ impl EventVm {
     ) -> Option<Self> {
         let ordinal = block.event_ordinal(event_id)?;
         let exec_pointer = usize::from(block.event_offsets[ordinal]);
-        let mut vm = Self::start_at(block, exec_pointer, speaker_index, params.clone());
+        let mut vm = Self::start_at(block, exec_pointer, speaker_index, params);
         vm.initial_tag = ordinal as u8;
         if ordinal != 0 {
-            vm.run_initial_entry(block, speaker_index, params);
+            vm.run_initial_entry(block);
         }
         Some(vm)
     }
@@ -900,15 +900,21 @@ impl EventVm {
     /// Entry zero and the selected entry share actor work. An opened MESSAGE
     /// and an outstanding SENDTAG survive the change of instruction pointer.
     /// Other initial scene effects still require their own handoff.
-    fn run_initial_entry(&mut self, block: &EventBlock, speaker_index: u16, params: Vec<i32>) {
+    fn run_initial_entry(&mut self, block: &EventBlock) {
         let Some(&entry) = block.event_offsets.first() else {
             return;
         };
         let speaker = ActorLookup(block.actor)
             .target_index()
-            .unwrap_or(speaker_index);
-        let mut scratch = Self::start_at(block, usize::from(entry), speaker, params);
+            .unwrap_or(self.speaker_index);
+        let mut scratch = Self::start_at(block, usize::from(entry), speaker, self.params());
         scratch.actor_state = self.actor_state.clone();
+        {
+            let current = self.event_signals.lock().unwrap();
+            let mut initial = scratch.event_signals.lock().unwrap();
+            initial.message_open = current.message_open;
+            initial.send_tag_pending = current.send_tag_pending;
+        }
         scratch.step();
 
         self.message_publications = scratch.message_publications;

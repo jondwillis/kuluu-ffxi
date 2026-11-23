@@ -2062,6 +2062,43 @@ async fn message_publication_begin_emits_every_frame_after_one_start() {
 }
 
 #[tokio::test]
+async fn participant_bootstrap_frames_precede_the_roots_selected_frame() {
+    let mut root = block(
+        vec![
+            OP_MESSAGE, 0, 0x80, OP_MESSAGE_WAIT, OP_MESSAGE, 1, 0x80, OP_MESSAGE_WAIT,
+        ],
+        vec![0, 1],
+    );
+    root.event_ids = vec![0, EVENT];
+    root.event_offsets = vec![0, 4];
+    let mut other = block(
+        vec![OP_MESSAGE, 0, 0x80, OP_MESSAGE_WAIT, OP_MESSAGE_WAIT],
+        vec![2],
+    );
+    other.actor = NPC + 1;
+    other.event_ids = vec![0, EVENT];
+    other.event_offsets = vec![0, 4];
+    let (mut host, _listener) = pending_outbox_host(EventDat {
+        blocks: vec![root, other],
+    });
+    assert!(publication_begin(&mut host).await.is_empty());
+    let mut prompts = Vec::new();
+    while let Ok(event) = host.receiver.try_recv() {
+        if let AgentEvent::EventDialog { dialog } = event {
+            prompts.push(dialog.prompt.unwrap());
+        }
+    }
+    let words: Vec<_> = prompts
+        .iter()
+        .map(|line| line.split_whitespace().next().unwrap())
+        .collect();
+    assert_eq!(words, ["Balance", "Insufficient:", "Accepted:"]);
+    assert!(host.step(Drive::Tick(0.0)).dialogs.is_empty());
+    host.dialog.clear();
+    assert!(host.dialog.take_published_dialogs().is_empty());
+}
+
+#[tokio::test]
 async fn message_publication_survives_initial_completion_request() {
     let mut program = vec![];
     publication_message(&mut program, 0);

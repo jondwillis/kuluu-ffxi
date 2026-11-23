@@ -1,5 +1,5 @@
 use super::*;
-use crate::vm::{OP_END, OP_YIELD_FOREVER};
+use crate::vm::{OP_END, OP_JUMP, OP_MESSAGE, OP_MESWAIT, OP_RETURN, OP_SENDTAG, OP_YIELD_FOREVER};
 use ffxi_dat::event_dat::EVENT_ID_WILDCARD;
 
 const ROOT: u32 = 0x0100_0001;
@@ -26,6 +26,17 @@ fn controller(root: EventBlock, others: Vec<EventBlock>, event: u16) -> EventVm 
         EventPosition::default(),
     );
     vm
+}
+
+fn participant(actor: u32, initial: &[u8], selected: &[u8], references: Vec<u32>) -> EventBlock {
+    let mut event = block(
+        actor,
+        vec![0, 7],
+        vec![0, initial.len() as u16],
+        [initial, selected].concat(),
+    );
+    event.references = references;
+    event
 }
 
 #[test]
@@ -55,6 +66,77 @@ fn root_initial_tag_uses_its_directory_ordinal() {
     assert_eq!(vm.exec_pointer(), 1);
     assert!(vm.request_queued(ROOT, 1));
     assert!(!vm.request_queued(ROOT, 0));
+}
+
+#[test]
+fn initial_owner_messages_arrive_in_admission_order_before_selected_dispatch() {
+    let speaking = |actor, message| {
+        participant(
+            actor,
+            &[OP_MESSAGE, 0, 0x80, OP_MESWAIT],
+            &[OP_MESWAIT, OP_END],
+            vec![message],
+        )
+    };
+    let other = speaking(OTHER, 22);
+    let mut vm = controller(speaking(ROOT, 11), vec![other.clone()], 7);
+    vm.spawn_owner(&other, 1);
+    vm.spawn_owner(&other, 1);
+    let messages: Vec<_> = vm
+        .take_message_publications()
+        .into_iter()
+        .map(|message| (message.message_id, message.speaker_index))
+        .collect();
+    assert_eq!(messages, [(11, Some(1)), (22, Some(2))]);
+    assert_eq!(vm.step(), StepResult::Waiting);
+    assert_eq!(vm.exec_pointer(), 4);
+    assert_eq!(vm.with_child_vm(OTHER, 0, |child| child.exec_pointer()), 4);
+    assert!(vm.take_message_publications().is_empty());
+}
+
+#[test]
+fn a_secondary_bootstrap_observes_the_existing_message_or_server_poll() {
+    let message = [OP_MESSAGE, 0, 0x80, OP_MESWAIT];
+    let send = [OP_SENDTAG, 0, OP_SENDTAG, 1];
+    for (first, second, expected_messages, expected_actions) in [
+        (&message[..], &[OP_MESWAIT, OP_SENDTAG, 0][..], 1, 0),
+        (&send[..], &[OP_SENDTAG, 1, OP_MESSAGE, 0, 0x80][..], 0, 1),
+        (&message[..], &send[..], 1, 1),
+        (&send[..], &message[..], 1, 1),
+    ] {
+        let other = participant(OTHER, second, &[OP_YIELD_FOREVER], vec![22]);
+        let root = participant(ROOT, first, &[OP_YIELD_FOREVER], vec![11]);
+        let mut vm = controller(root, vec![other.clone()], 7);
+        vm.spawn_owner(&other, 1);
+        assert_eq!(vm.take_message_publications().len(), expected_messages);
+        assert_eq!(vm.take_scene_actions().len(), expected_actions);
+        assert_eq!(vm.frame_displayed(), expected_messages != 0);
+        assert_eq!(vm.pending_tag().is_some(), expected_actions != 0);
+        assert_eq!(vm.step(), StepResult::Waiting);
+        assert!(vm.take_message_publications().is_empty());
+        assert!(vm.take_scene_actions().is_empty());
+    }
+}
+
+#[test]
+fn a_secondary_selected_return_resumes_its_own_bootstrap_caller() {
+    let initial = [OP_JUMP, 4, 0, OP_YIELD_FOREVER, OP_YIELD_FOREVER];
+    let other = participant(OTHER, &initial, &[OP_RETURN], vec![]);
+    for first in [
+        &[OP_MESSAGE, 0, 0x80, OP_MESWAIT][..],
+        &[OP_SENDTAG, 0, OP_SENDTAG, 1][..],
+    ] {
+        let root = participant(ROOT, first, &[OP_YIELD_FOREVER], vec![11]);
+        let mut vm = controller(root, vec![other.clone()], 7);
+        vm.spawn_owner(&other, 1);
+        assert_eq!(
+            vm.with_child_vm(OTHER, 0, |child| child.actor_state.lock().unwrap().jump_index),
+            1
+        );
+        assert_eq!(vm.step(), StepResult::Waiting);
+        assert_eq!(vm.with_child_vm(OTHER, 0, |child| child.exec_pointer()), 3);
+        assert_eq!(vm.actor_state.lock().unwrap().jump_index, 0);
+    }
 }
 
 #[test]

@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, Weak};
 
-use super::{ActorLookup, EventVm, SharedActorState, REQUEST_STACK_LIMIT};
+use super::{ActorLookup, DeferredTaskResult, EventVm, SharedActorState, REQUEST_STACK_LIMIT};
 use crate::vm::{CompletionPhase, EventSignals};
 
 /// Host-provided actor order and admission for one dispatch pass.
@@ -105,8 +105,7 @@ pub(super) enum TagStatus {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) enum Enqueue {
-    Inserted,
+pub(super) enum RequestRejection {
     Duplicate,
     Full,
     Missing,
@@ -220,9 +219,9 @@ impl Scheduler {
         tag: u8,
         mut vm: Box<EventVm>,
         owner: bool,
-    ) -> Enqueue {
+    ) -> Result<TaskKey, RequestRejection> {
         if self.contains(actor, tag) {
-            return Enqueue::Duplicate;
+            return Err(RequestRejection::Duplicate);
         }
         self.context(actor);
         let queue = self.actors.get_mut(&actor).unwrap();
@@ -236,7 +235,7 @@ impl Scheduler {
                 .rposition(|record| record.priority == u8::MAX)
         };
         let Some(slot) = slot else {
-            return Enqueue::Full;
+            return Err(RequestRejection::Full);
         };
         self.generation += 1;
         let key = TaskKey {
@@ -256,7 +255,7 @@ impl Scheduler {
             peer: None,
             body: Some(TaskBody::Vm(vm)),
         };
-        Enqueue::Inserted
+        Ok(key)
     }
 
     pub fn record(&self, key: TaskKey) -> Option<&TaskRecord> {
@@ -390,18 +389,18 @@ impl Scheduler {
         priority: u8,
         tag: u8,
         vm: Box<EventVm>,
-    ) -> Enqueue {
+    ) -> DeferredTaskResult {
         let Some(queue) = self.actors.get_mut(&actor) else {
-            return Enqueue::Missing;
+            return DeferredTaskResult::Unavailable;
         };
         if queue.deferred.priority != u8::MAX {
-            return Enqueue::Full;
+            return DeferredTaskResult::Occupied;
         }
         queue.deferred.priority = priority;
         queue.deferred.tag = tag;
         queue.deferred.peer = Some(peer);
         queue.deferred.body = Some(TaskBody::Vm(vm));
-        Enqueue::Inserted
+        DeferredTaskResult::Stored
     }
 
     pub fn child_keys(&self) -> Vec<TaskKey> {

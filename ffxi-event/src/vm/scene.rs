@@ -9,7 +9,7 @@ use super::{ActorLookup, EventVm, PendingTag, SharedActorState, StepResult, WAIT
 mod scheduler;
 pub use scheduler::ActorDispatch;
 pub(super) use scheduler::RequestPhase;
-use scheduler::{Enqueue, Scheduler, SchedulerLink, TagStatus, TaskBody, TaskKey};
+use scheduler::{RequestRejection, Scheduler, SchedulerLink, TagStatus, TaskBody, TaskKey};
 
 // research/XiEvents/OpCodes/0x001F.md CodeMOVE; 0x005A.md CodeMOVE2;
 // 0x0032.md MainSpeed; 0x0047.md FUNC_XiEvent_OpCode_0x0047.
@@ -238,11 +238,7 @@ impl EventVm {
             request.tag,
             Box::new(vm),
         );
-        match result {
-            Enqueue::Inserted => DeferredTaskResult::Stored,
-            Enqueue::Full => DeferredTaskResult::Occupied,
-            _ => DeferredTaskResult::Unavailable,
-        }
+        result
     }
 
     pub fn progress_stamp(&self) -> u64 {
@@ -981,9 +977,9 @@ impl EventVm {
         priority: u8,
         tag: u8,
         entry: Option<usize>,
-    ) -> Enqueue {
+    ) -> Result<TaskKey, RequestRejection> {
         let Some(scene) = &self.scene else {
-            return Enqueue::Missing;
+            return Err(RequestRejection::Missing);
         };
         let owner = entry.is_some();
         // Directory initialization has separate authority; request opcodes require both identities.
@@ -991,13 +987,13 @@ impl EventVm {
             && (!self.actor_has_current_publication(actor)
                 || !self.actor_has_current_publication(scene.actor))
         {
-            return Enqueue::Missing;
+            return Err(RequestRejection::Missing);
         }
         let Some(scheduler) = scene.scheduler.get() else {
-            return Enqueue::Missing;
+            return Err(RequestRejection::Missing);
         };
         let Some(block) = scene.dat.block_for_actor(actor) else {
-            return Enqueue::Missing;
+            return Err(RequestRejection::Missing);
         };
         let Some(entry) = entry.or_else(|| {
             block
@@ -1005,7 +1001,7 @@ impl EventVm {
                 .get(usize::from(tag))
                 .map(|&entry| usize::from(entry))
         }) else {
-            return Enqueue::Missing;
+            return Err(RequestRejection::Missing);
         };
         let player = if actor == ZONE_PLAYER_ACTOR {
             self.shared_player_position().unwrap_or_default()
@@ -1048,20 +1044,36 @@ impl EventVm {
 
     #[cfg(test)]
     fn push_request(&mut self, actor: u32, priority: u8, tag: u8) -> bool {
-        self.enqueue_request(actor, priority, tag, None) == Enqueue::Inserted
+        self.enqueue_request(actor, priority, tag, None).is_ok()
     }
 
-    /// Seed an owner from its full directory ordinal; store only its low tag byte.
+    /// Publish a nonzero ordinal's bootstrap effects before selected tasks dispatch.
+    /// The directory ordinal selects the program, while its low byte identifies the record.
     pub fn spawn_owner(&mut self, block: &EventBlock, ordinal: usize) {
         let Some(&entry) = block.event_offsets.get(ordinal) else {
             return;
         };
-        self.enqueue_request(
+        let Ok(key) = self.enqueue_request(
             block.actor,
             OWNER_REQUEST_PRIORITY,
             ordinal as u8,
             Some(usize::from(entry)),
-        );
+        ) else {
+            return;
+        };
+        if ordinal == 0 {
+            return;
+        }
+        if let Some((messages, actions)) = self.with_task_vm(key, |participant| {
+            participant.run_initial_entry(block);
+            (
+                participant.take_message_publications(),
+                participant.take_scene_actions(),
+            )
+        }) {
+            self.message_publications.extend(messages);
+            self.scene_actions.extend(actions);
+        }
     }
 
     pub(super) fn request_phase(&self) -> RequestPhase {
@@ -1157,11 +1169,11 @@ impl EventVm {
                 }
                 let wait = if phase == RequestPhase::New {
                     match self.enqueue_request(actor, priority, tag, None) {
-                        Enqueue::Inserted if op != OP_REQSET => {
+                        Ok(_) if op != OP_REQSET => {
                             self.set_request_phase(RequestPhase::AwaitSelection);
                             true
                         }
-                        Enqueue::Full => true,
+                        Err(RequestRejection::Full) => true,
                         _ => false,
                     }
                 } else if phase == RequestPhase::AwaitSelection {
