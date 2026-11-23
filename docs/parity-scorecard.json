@@ -13624,12 +13624,11 @@
   {
    "family": "audio",
    "scenario": "Spell, weapon skill and ability sound effects",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zm81.9",
-   "evidence": "artifacts/parity-survey-e366/g5/notes.md; artifacts/parity-survey-e366/g5/r1/client.log, artifacts/parity-survey-e366/g5/n1/client.log, marks-*.txt; same identities as row 1489",
+   "evidence": "artifacts/parity-survey-e366/g5/r1/client.log and notes.md (reference, instrumented audio); artifacts/zm81.9-c7a1/n1/client.log, marks-nat.txt (Kuluu 8a4070d0, two runs)",
    "identity": "november-instrumented-audio",
-   "reason": "Provoke matched (se007012, se007053). Stone: same 5015/5009/3015 but no se248xxx impact and 3015 0.05 s after 5009 (ref 1.14 s). Cure: Kuluu lacks se003037 and se248004. Fast Blade: Kuluu lacks se018050/se018051 (se005010 present).",
-   "reason_class": "needs-fix"
+   "reason": "Re-trial 2026-11-23 after 8a4070d0, same fixture: Stone 5015/5009/3015, Cure 5032/5017/3037x2, Fast Blade 5010/18050/18051 and Provoke 7012/7053 in reference order, every gap within 0.3 s (e.g. Stone 5009->3015 1.30/1.34 s vs 1.14 s). The se248xxx sounds are Scarab Beetle attack/damage voices, not spell impacts; Kuluu plays them on beetle swings with the same lead."
   },
   {
    "family": "world-render",
