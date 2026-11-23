@@ -310,6 +310,33 @@ pub(crate) mod tests {
         }
     }
 
+    // Eastern Altepa Desert's Heat Wave set. `ka01` links the untextured `dryw` mesh as a
+    // distortion-model element; the reference draws no mesh for it, so it must arrive flagged.
+    const EASTERN_ALTEPA_ZONE_DAT: u32 = 214;
+
+    #[test]
+    fn real_dat_heat_wave_haze_mesh_is_a_distortion_model() {
+        let Some(bytes) = zone_dat(EASTERN_ALTEPA_ZONE_DAT) else {
+            return;
+        };
+        let tree = ffxi_dat::chunk::walk_tree(&bytes);
+        let weat = find_weat_type(&tree, *b"heat").expect("Eastern Altepa ships weat/heat");
+        let defs = collect_precipitation(weat);
+        let haze = defs
+            .iter()
+            .find(|(n, _)| n == b"ka01")
+            .map(|(_, d)| d)
+            .expect("ka01 is an auto-run timed generator");
+        assert_eq!(&haze.mesh_id, b"dryw");
+        assert!(haze.distortion_model);
+        assert!(
+            defs.iter()
+                .filter(|(n, _)| n != b"ka01")
+                .all(|(_, d)| !d.distortion_model),
+            "only ka01 is a distortion model"
+        );
+    }
+
     // Valkurm Dunes carries the dust storm: a single camera-attached batched sheet whose `hit3`
     // sprite sheet ships nowhere in the zone DAT at all — it lives in the global effect dir at
     // syst/effe/hit3. The zone-local assets alone drop the generator and the storm renders with

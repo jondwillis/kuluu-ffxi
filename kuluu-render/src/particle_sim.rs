@@ -3511,13 +3511,19 @@ pub fn sync_particle_meshes(
         // snapshot_mob_block_radius consumes the first descendant Aabb as the mob block radius.
         // No operator camera at all gates nothing: the launcher backdrop camera is marked
         // `BackdropCamera`, so behind the character-select screen `frusta` is empty.
-        let drawable = g.camera_relative
-            || frusta.is_empty()
-            || generator_bounds(g, &clock).is_some_and(|b| {
-                frusta
-                    .iter()
-                    .any(|f| f.intersects_obb(&b, &entity_xf.affine(), true, false))
-            });
+        //
+        // A distortion-model element never draws its mesh as a surface. The reference draws it
+        // only through a screen-space path, which Kuluu does not implement; its Heat Wave draw
+        // logs show no draw for it at all. It keeps simulating so its children and timing stay
+        // intact.
+        let drawable = !g.def.distortion_model
+            && (g.camera_relative
+                || frusta.is_empty()
+                || generator_bounds(g, &clock).is_some_and(|b| {
+                    frusta
+                        .iter()
+                        .any(|f| f.intersects_obb(&b, &entity_xf.affine(), true, false))
+                }));
         if let Ok((mut v, suppressed)) = q_vis.get_mut(g.entity) {
             // Suppressed halos stay hidden even while in frustum; the frame the marker comes off,
             // culling resumes normal per-frame control.
@@ -4617,6 +4623,7 @@ mod tests {
             relife_on_expiry: false,
             specular_element: false,
             specular: None,
+            distortion_model: false,
             specular_rot_y_track: None,
             rumble_track: None,
             rumble_falloff: None,
@@ -5159,6 +5166,48 @@ mod tests {
                 "{kind:?}"
             );
         }
+    }
+
+    // Heat Wave's `ka01` is a distortion-model element over an untextured mesh; drawn as a plain
+    // mesh it became a grey translucent polygon the reference never shows.
+    #[test]
+    fn distortion_model_elements_simulate_but_never_draw_their_mesh() {
+        const ONE_FRAME: f32 = 1.0;
+        let mut world = child_test_world(ParticleSimulator::default());
+        let mut cases = Vec::new();
+        for distortion_model in [true, false] {
+            let mut definition = def(f32::INFINITY, ROUTINE_FPS, 0);
+            definition.distortion_model = distortion_model;
+            let mut g = live(definition, f32::INFINITY);
+            prime(&mut g);
+            advance_generator(&mut g, ONE_FRAME);
+            g.stopped = true;
+            g.entity = world
+                .spawn((
+                    Mesh3d(Handle::default()),
+                    GlobalTransform::IDENTITY,
+                    Visibility::Inherited,
+                ))
+                .id();
+            cases.push((g.entity, distortion_model));
+            world.resource_mut::<ParticleSimulator>().generators.push(g);
+        }
+        let mut schedule = Schedule::default();
+        schedule.add_systems((tick_particle_simulator, sync_particle_meshes).chain());
+        schedule.run(&mut world);
+        for &(entity, distortion_model) in &cases {
+            assert_eq!(
+                *world.get::<Visibility>(entity).unwrap(),
+                if distortion_model {
+                    Visibility::Hidden
+                } else {
+                    Visibility::Inherited
+                },
+                "distortion_model={distortion_model}"
+            );
+        }
+        let sim = world.resource::<ParticleSimulator>();
+        assert!(sim.generators.iter().all(|g| !g.particles.is_empty()));
     }
 
     #[test]
