@@ -102,11 +102,9 @@ pub(super) fn handle_map_key(
     map_markers: Mut<kuluu_render::hud::map_screen::MapMarkers>,
     map_view: &kuluu_render::hud::map_screen::MapView,
     change_map_catalog: &kuluu_render::hud::map_screen::ChangeMapCatalog,
+    widescan_input: bool,
 ) -> Option<InputMode> {
-    use kuluu_render::hud::map_screen::{
-        change_map_rows, visible_rows, widescan_entry_focus, widescan_rows, MapSubMode,
-        COMMAND_ROWS,
-    };
+    use kuluu_render::hud::map_screen::{change_map_rows, visible_rows, MapSubMode, COMMAND_ROWS};
 
     if let Some(d) = scene_state.snapshot.dialog.as_ref() {
         if bindings.matches_logical(Action::NavConfirm, key) {
@@ -145,7 +143,15 @@ pub(super) fn handle_map_key(
             }
             if bindings.matches_logical(Action::NavConfirm, key) {
                 if let Some((_, sub)) = COMMAND_ROWS.get(map_state.cursor) {
-                    enter_submode(*sub, map_state, cmd_tx);
+                    // Without a Wide Scan provider the row stays inert.
+                    if *sub == MapSubMode::WideScan {
+                        if widescan_input {
+                            enter_submode(*sub, map_state);
+                            super::widescan_input::begin(cmd_tx);
+                        }
+                    } else {
+                        enter_submode(*sub, map_state);
+                    }
                 }
                 return None;
             }
@@ -154,48 +160,16 @@ pub(super) fn handle_map_key(
             }
             None
         }
-        MapSubMode::WideScan if map_state.widescan_action.is_some() => {
-            if handle_widescan_action_key(key, bindings, scene_state, map_state, cmd_tx) {
-                // Track closes the map to the world; the compass and clock take over.
-                map_state.reset();
-                return Some(InputMode::World);
-            }
-            None
-        }
+        MapSubMode::WideScan if widescan_input => super::widescan_input::handle_widescan_key(
+            key,
+            bindings,
+            scene_state,
+            map_state,
+            cmd_tx,
+        ),
         MapSubMode::WideScan => {
-            let rows = widescan_rows(&scene_state.snapshot);
-            if let Some(dir) = nav_dir(bindings, key) {
-                map_state.cursor = wrap_cursor(map_state.cursor, rows.len(), dir);
-                return None;
-            }
-            if let Some(dir) = page_dir(bindings, key) {
-                map_state.cursor = page_cursor(
-                    map_state.cursor,
-                    rows.len(),
-                    dir,
-                    visible_rows(MapSubMode::WideScan),
-                );
-                return None;
-            }
-            // Choosing a row centres the map on its entity and offers its
-            // actions; the list keeps its cursor for the return.
-            if bindings.matches_logical(Action::NavConfirm, key) {
-                if let Some(row) = rows.get(map_state.cursor) {
-                    if let Some(focus) = widescan_entry_focus(&scene_state.snapshot, row.act_index)
-                    {
-                        map_state.focus = Some(focus);
-                    }
-                    map_state.widescan_action = Some(0);
-                }
-                return None;
-            }
-            if bindings.matches_logical(Action::NavCancel, key) {
-                let _ = cmd_tx.try_send(AgentCommand::WidescanEnd);
-                return_to_command(map_state);
-                None
-            } else {
-                None
-            }
+            return_to_command(map_state);
+            None
         }
         MapSubMode::Markers => handle_markers_key(
             key,
@@ -341,7 +315,7 @@ fn handle_markers_key(
 }
 
 /// A single up/down navigation step, or `None` if the key isn't up/down.
-fn nav_dir(bindings: &Bindings, key: &Key) -> Option<i32> {
+pub(super) fn nav_dir(bindings: &Bindings, key: &Key) -> Option<i32> {
     if bindings.matches_logical(Action::NavUp, key) {
         Some(-1)
     } else if bindings.matches_logical(Action::NavDown, key) {
@@ -352,7 +326,7 @@ fn nav_dir(bindings: &Bindings, key: &Key) -> Option<i32> {
 }
 
 /// A single left/right page step, or `None` if the key isn't left/right.
-fn page_dir(bindings: &Bindings, key: &Key) -> Option<i32> {
+pub(super) fn page_dir(bindings: &Bindings, key: &Key) -> Option<i32> {
     if bindings.matches_logical(Action::NavLeft, key) {
         Some(-1)
     } else if bindings.matches_logical(Action::NavRight, key) {
@@ -364,7 +338,7 @@ fn page_dir(bindings: &Bindings, key: &Key) -> Option<i32> {
 
 /// Page a clamped list cursor by `page` rows (retail Wide Scan left/right);
 /// the ends clamp rather than wrap.
-fn page_cursor(cursor: usize, len: usize, dir: i32, page: usize) -> usize {
+pub(super) fn page_cursor(cursor: usize, len: usize, dir: i32, page: usize) -> usize {
     if len == 0 {
         return 0;
     }
@@ -376,7 +350,7 @@ fn page_cursor(cursor: usize, len: usize, dir: i32, page: usize) -> usize {
 }
 
 /// Move a wrapping list cursor by `dir` (±1); empty lists park at 0.
-fn wrap_cursor(cursor: usize, len: usize, dir: i32) -> usize {
+pub(super) fn wrap_cursor(cursor: usize, len: usize, dir: i32) -> usize {
     if len == 0 {
         return 0;
     }
@@ -384,67 +358,24 @@ fn wrap_cursor(cursor: usize, len: usize, dir: i32) -> usize {
     (((cursor as i32 + dir) % n + n) % n) as usize
 }
 
-/// Drill from the command submenu into a submode, initializing its cursor and
-/// firing the wide-scan request (0x0F4) only when Wide Scan is chosen.
+/// Drill from the command submenu into a submode, initializing its cursor.
+/// The Wide Scan request (0x0F4) belongs to `widescan_input`.
 fn enter_submode(
     sub: kuluu_render::hud::map_screen::MapSubMode,
     map_state: &mut kuluu_render::hud::map_screen::MapScreenState,
-    cmd_tx: &Sender<AgentCommand>,
 ) {
     use kuluu_render::hud::map_screen::MapSubMode;
     map_state.mode = sub;
     map_state.command_cursor = map_state.cursor;
     map_state.cursor = 0;
-    match sub {
-        MapSubMode::WideScan => {
-            let _ = cmd_tx.try_send(AgentCommand::WidescanRequest);
-        }
-        MapSubMode::Markers => {
-            map_state.map_cursor = Some(bevy::math::Vec2::splat(0.5));
-        }
-        _ => {}
+    if sub == MapSubMode::Markers {
+        map_state.map_cursor = Some(bevy::math::Vec2::splat(0.5));
     }
-}
-
-/// Keys for the chosen Wide Scan row's action menu. Cancel returns to the
-/// list and keeps the map where the choice panned it.
-// Track sends the track request and reports `true` so the caller closes the
-// map, as the reference does. Remote Scan was not observed and does nothing.
-fn handle_widescan_action_key(
-    key: &Key,
-    bindings: &Bindings,
-    scene_state: &mut SceneState,
-    map_state: &mut kuluu_render::hud::map_screen::MapScreenState,
-    cmd_tx: &Sender<AgentCommand>,
-) -> bool {
-    use kuluu_render::hud::map_screen::{widescan_rows, WIDESCAN_ACTIONS};
-    let Some(action) = map_state.widescan_action else {
-        return false;
-    };
-    if let Some(dir) = nav_dir(bindings, key) {
-        map_state.widescan_action = Some(wrap_cursor(action, WIDESCAN_ACTIONS.len(), dir));
-    } else if bindings.matches_logical(Action::NavConfirm, key) {
-        if action != 0 {
-            return false;
-        }
-        let rows = widescan_rows(&scene_state.snapshot);
-        if let Some(row) = rows.get(map_state.cursor) {
-            if let Err(e) = cmd_tx.try_send(AgentCommand::WidescanTrack {
-                act_index: row.act_index,
-            }) {
-                push_system_chat_line(scene_state, format!("[widescan] track dropped: {e}"));
-            }
-        }
-        return true;
-    } else if bindings.matches_logical(Action::NavCancel, key) {
-        map_state.widescan_action = None;
-    }
-    false
 }
 
 /// Return from a submode to the command submenu, restoring the command cursor
 /// so backing out of Wide Scan lands on the Wide Scan row, not Markers.
-fn return_to_command(map_state: &mut kuluu_render::hud::map_screen::MapScreenState) {
+pub(super) fn return_to_command(map_state: &mut kuluu_render::hud::map_screen::MapScreenState) {
     map_state.mode = kuluu_render::hud::map_screen::MapSubMode::Command;
     map_state.cursor = map_state.command_cursor;
     map_state.map_cursor = None;
@@ -519,6 +450,7 @@ mod tests {
             world.resource_mut::<MapMarkers>(),
             &MapView::default(),
             &ChangeMapCatalog::default(),
+            true,
         )
     }
 
@@ -564,14 +496,18 @@ mod tests {
         MapScreenState,
     ) {
         let (mut scene_state, stack, cmd_tx, cmd_rx, world) = map_key_harness(None);
-        scene_state.snapshot.widescan.entries.push(kuluu_snapshot::WidescanEntry {
-            act_index: 60,
-            level: 3,
-            kind: 2,
-            rel_x: 1,
-            rel_z: 1,
-            name: "Forest Hare".to_string(),
-        });
+        scene_state
+            .snapshot
+            .widescan
+            .entries
+            .push(kuluu_snapshot::WidescanEntry {
+                act_index: 60,
+                level: 3,
+                kind: 2,
+                rel_x: 1,
+                rel_z: 1,
+                name: "Forest Hare".to_string(),
+            });
         let map_state = MapScreenState {
             mode: kuluu_render::hud::map_screen::MapSubMode::WideScan,
             widescan_action: Some(0),
@@ -600,6 +536,7 @@ mod tests {
             world.resource_mut::<MapMarkers>(),
             &MapView::default(),
             &ChangeMapCatalog::default(),
+            true,
         )
     }
 
@@ -641,6 +578,65 @@ mod tests {
         assert!(next.is_none());
         assert!(cmd_rx.try_recv().is_err());
         assert_eq!(map_state.widescan_action, None);
+    }
+
+    fn command_row_press(
+        row: &str,
+        widescan_input: bool,
+    ) -> (Option<InputMode>, MapScreenState, Vec<AgentCommand>) {
+        let (mut scene_state, mut stack, cmd_tx, mut cmd_rx, mut world) = map_key_harness(None);
+        let cursor = kuluu_render::hud::map_screen::COMMAND_ROWS
+            .iter()
+            .position(|(label, _)| *label == row)
+            .unwrap();
+        let mut map_state = MapScreenState {
+            cursor,
+            ..Default::default()
+        };
+        let next = handle_map_key(
+            &Key::Enter,
+            KeyCode::Enter,
+            &Bindings::default(),
+            &mut stack,
+            &mut scene_state,
+            &cmd_tx,
+            &mut map_state,
+            world.resource_mut::<MapMarkers>(),
+            &MapView::default(),
+            &ChangeMapCatalog::default(),
+            widescan_input,
+        );
+        let mut sent = Vec::new();
+        while let Ok(cmd) = cmd_rx.try_recv() {
+            sent.push(cmd);
+        }
+        (next, map_state, sent)
+    }
+
+    #[test]
+    fn the_wide_scan_row_requests_a_list_only_with_an_owner() {
+        let (_, state, sent) = command_row_press("Wide Scan", true);
+        assert_eq!(
+            state.mode,
+            kuluu_render::hud::map_screen::MapSubMode::WideScan
+        );
+        assert!(matches!(sent.as_slice(), [AgentCommand::WidescanRequest]));
+    }
+
+    #[test]
+    fn without_a_wide_scan_owner_the_row_is_inert_and_markers_still_open() {
+        let (_, state, sent) = command_row_press("Wide Scan", false);
+        assert_eq!(
+            state.mode,
+            kuluu_render::hud::map_screen::MapSubMode::Command
+        );
+        assert!(sent.is_empty());
+        let (_, state, sent) = command_row_press("Markers", false);
+        assert_eq!(
+            state.mode,
+            kuluu_render::hud::map_screen::MapSubMode::Markers
+        );
+        assert!(sent.is_empty());
     }
 
     fn held(keys: &[KeyCode]) -> ButtonInput<KeyCode> {

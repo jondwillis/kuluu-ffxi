@@ -131,6 +131,12 @@ pub fn update_widescan_tracking(scene: Res<SceneState>, mut tracking: ResMut<Wid
     tracking.observe(&scene.snapshot);
 }
 
+/// Present while a Wide Scan provider owns the map's Wide Scan keys, the
+/// Track request and the rows that open them. Kuluu's key dispatch reads it;
+/// without it the map's Wide Scan row does nothing.
+#[derive(Resource, Debug, Default)]
+pub struct WideScanInputOwner;
+
 /// Wide Scan tracking presentation state. One owner: the compass arrow, the
 /// clock name and the map marker all follow this resource.
 pub struct WideScanTrackingPlugin;
@@ -138,6 +144,7 @@ pub struct WideScanTrackingPlugin;
 impl Plugin for WideScanTrackingPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<WideScanTracking>()
+            .init_resource::<WideScanInputOwner>()
             .add_systems(Update, update_widescan_tracking.in_set(WideScanTrackingSet));
     }
 }
@@ -331,5 +338,43 @@ mod tests {
             app.world().resource::<Seen>().0.as_deref(),
             Some("Forest Hare")
         );
+    }
+
+    #[test]
+    fn the_plugin_is_the_only_input_owner_and_a_second_provider_replaces_it() {
+        let app = lone_app();
+        assert!(app.world().contains_resource::<WideScanInputOwner>());
+
+        // A replacement provider disables the first and supplies the same contracts.
+        struct OtherProvider;
+        impl Plugin for OtherProvider {
+            fn build(&self, app: &mut App) {
+                app.init_resource::<WideScanTracking>()
+                    .init_resource::<WideScanInputOwner>();
+            }
+        }
+        let app = tracking_app(
+            crate::minimap::MapPlugins
+                .build()
+                .disable::<WideScanTrackingPlugin>()
+                .add(OtherProvider),
+        );
+        assert!(!app.is_plugin_added::<WideScanTrackingPlugin>());
+        assert!(app.is_plugin_added::<OtherProvider>());
+        assert!(app.world().contains_resource::<WideScanInputOwner>());
+        assert!(app.world().contains_resource::<WideScanTracking>());
+    }
+
+    #[test]
+    fn omitting_the_provider_removes_the_input_owner_but_keeps_map_and_clock_data() {
+        let app = tracking_app(
+            crate::minimap::MapPlugins
+                .build()
+                .disable::<WideScanTrackingPlugin>(),
+        );
+        assert!(!app.world().contains_resource::<WideScanInputOwner>());
+        assert!(app
+            .world()
+            .contains_resource::<crate::minimap::MinimapState>());
     }
 }

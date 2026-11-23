@@ -50,6 +50,7 @@ mod shop;
 pub use shop::ShopUiPlugin;
 
 mod map_screen;
+mod widescan_input;
 
 mod menu;
 pub mod party_menu;
@@ -219,6 +220,9 @@ pub struct SlashWriters<'w, 's> {
     pub map_view: Res<'w, kuluu_render::hud::map_screen::MapView>,
 
     pub change_map_catalog: Res<'w, kuluu_render::hud::map_screen::ChangeMapCatalog>,
+
+    /// Present while a Wide Scan provider owns the Wide Scan keys.
+    pub widescan_input: Option<Res<'w, kuluu_render::hud::widescan_tracking::WideScanInputOwner>>,
 
     pub(crate) dat_root: Res<'w, super::DatRootRes>,
 
@@ -512,6 +516,7 @@ pub(crate) fn text_input_system(
                     slash_writers.map_markers.reborrow(),
                     &slash_writers.map_view,
                     &slash_writers.change_map_catalog,
+                    slash_writers.widescan_input.is_some(),
                 ) {
                     *mode = next;
                 }

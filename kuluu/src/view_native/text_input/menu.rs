@@ -910,6 +910,7 @@ pub(super) fn handle_menu_key(
     map_markers: Mut<kuluu_render::hud::map_screen::MapMarkers>,
     map_view: &kuluu_render::hud::map_screen::MapView,
     change_map_catalog: &kuluu_render::hud::map_screen::ChangeMapCatalog,
+    widescan_input: bool,
 ) -> Option<InputMode> {
     let top_kind = stack.current()?.kind;
 
@@ -965,6 +966,7 @@ pub(super) fn handle_menu_key(
             map_markers,
             map_view,
             change_map_catalog,
+            widescan_input,
         );
     }
     let (kind, cursor) = {

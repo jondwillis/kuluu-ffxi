@@ -95,6 +95,7 @@ impl Harness {
             map_markers,
             &self.map_view,
             &self.change_map_catalog,
+            true,
         )
     }
 }
