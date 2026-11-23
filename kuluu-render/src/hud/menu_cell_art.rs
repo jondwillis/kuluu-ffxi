@@ -1,23 +1,23 @@
-//! Sprite art for the slot cells and icon buttons that item windows share.
+//! Shared exchange slot, button and pointer presentation.
 //!
-//! The groups come from the install's English menu DAT. The definitions
-//! `menu    delivery`, `menu    stringdl`, `menu    post1` and
+//! The comparison slot plates and button groups come from the install's English menu DAT.
+//! The definitions `menu    delivery`, `menu    stringdl`, `menu    post1` and
 //! `menu    post2` name them, and `menu    trade` uses the same slot, OK,
 //! Cancel and gil field groups.
 //!
 //! A window spawns a cell with [`MenuCellFocus`] and calls
 //! [`spawn_art_layer`] as the cell's first child, so the icon and count draw
-//! over the art. The cell keeps its flat fill and border until the art
-//! loads; then the loader clears them and marks the cell with
-//! [`MenuCellArtLoaded`], so a window that recolours its cells can stop.
+//! over the art. [`MenuCellArtLoaded`] tells the window that the layer supplies its fill and border.
 //!
 //! A cell with [`MenuCellCursor`] also takes the animated pointer. One
 //! pointer of each kind exists; it moves to the cell that asks for it, so a
 //! window must set its cells to [`MenuCellCursor::Hidden`] when it closes.
 
+mod slot;
+
 use bevy::prelude::*;
 
-use super::HudCursorArt;
+use super::{art::ClientDatSlotPlates, HudCursorArt};
 use crate::hud::list_view::{POINTER_FRAMES, POINTER_FRAME_SECS, POINTER_SIDE};
 use crate::ui_element_atlas::{
     merge_flush_quads, spawn_element_quads, UiAdditiveMaterial, UiElementAtlas, UiElementDatRoot,
@@ -31,7 +31,7 @@ const NUMCTRL: &str = "menu    numctrl ";
 /// when the definition gives the shape no focused group.
 pub(crate) const FOCUS_TINT: Color = Color::srgb(1.0, 40.0 / 65.0, 16.0 / 65.0);
 
-/// Which sprite a cell's art layer draws.
+/// The visual role of a cell's art layer.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum MenuCellArt {
     Slot,
@@ -115,7 +115,7 @@ struct MenuPointerFrame(usize);
 
 pub(crate) const POINTER_FRAMED: &str = "anc     anc_equi";
 
-/// On a cell and its art layer once the sprites exist.
+/// On the cell and layer while the layer owns the face and edges.
 #[derive(Component)]
 pub(crate) struct MenuCellArtLoaded;
 
@@ -136,7 +136,7 @@ impl Plugin for SharedCursorArtPlugin {
     }
 }
 
-/// Loads cell art and shows each cell's resting or focused sprite.
+/// Selects the cell face and projects the owning window's focus.
 pub(crate) struct MenuCellArtPlugin;
 
 impl Plugin for MenuCellArtPlugin {
@@ -147,6 +147,8 @@ impl Plugin for MenuCellArtPlugin {
         app.init_resource::<MenuPointerReady>().add_systems(
             Update,
             (
+                slot::release_previous.run_if(resource_changed_or_removed::<ClientDatSlotPlates>),
+                slot::draw_owned.run_if(not(resource_exists::<ClientDatSlotPlates>)),
                 load_menu_cell_art,
                 apply_menu_cell_focus,
                 update_menu_pointer,
@@ -200,6 +202,14 @@ pub(crate) fn tinted(color: Color, by: Color) -> Color {
     )
 }
 
+fn mark_cell_ready(commands: &mut Commands, cell: Entity) {
+    commands.entity(cell).insert((
+        MenuCellArtLoaded,
+        BorderColor::all(Color::NONE),
+        BackgroundColor(Color::NONE),
+    ));
+}
+
 fn load_menu_cell_art(
     mut commands: Commands,
     atlas: Option<ResMut<UiElementAtlas>>,
@@ -235,11 +245,7 @@ fn load_menu_cell_art(
         let Some(focus_quads) = focus_quads else {
             continue;
         };
-        commands.entity(parent.parent()).insert((
-            MenuCellArtLoaded,
-            BorderColor::all(Color::NONE),
-            BackgroundColor(Color::NONE),
-        ));
+        mark_cell_ready(&mut commands, parent.parent());
         commands
             .entity(layer)
             .insert(MenuCellArtLoaded)

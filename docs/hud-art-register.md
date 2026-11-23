@@ -26,10 +26,12 @@ The replacement Beads retain reference observation and paired-render acceptance.
 
 ## Changes since the audit
 
-The baseline `HudArtPlugins` group selects `OwnedVectorArtPlugin` for shared side pointers, compact item-slot plates and gil coins.
+The baseline `HudArtPlugins` group selects `OwnedVectorArtPlugin` for shared side pointers, compact item-slot plates, exchange slot plates and gil coins.
 For comparison, disable that constituent and add `ClientDatArtPlugin` to the group.
 Both providers set `HudCursorArt`. Menu and item-list presenters retain focus, animation, and cleanup ownership.
 The owned plate uses Bevy fill and borders. The comparison provider loads the client plate behind the item icon.
+
+Trade and Delivery slots use a scalable bevel. Their presenters keep the focus, pointer, item, and count.
 
 The shared Current Gil and exchange headers use one rem-sized coin with a round Bevy border and a gold gradient.
 The comparison provider replaces that face when the installed coin image resolves.
