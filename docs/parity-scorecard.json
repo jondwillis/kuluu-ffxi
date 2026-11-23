@@ -13689,12 +13689,11 @@
   {
    "family": "npc",
    "scenario": "Trade window: quantity selector 'Set the number of items' for a stacked item",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-tbel.1",
-   "evidence": "artifacts/parity-survey-61fc/g4/notes.md",
+   "evidence": "artifacts/tbel.1-c7a1/t1 (qty-4.png, r2-qty.png, r2-placed.png, r2-ok.png, events.jsonl); artifacts/parity-survey-61fc/g4/notes.md, pairs/tr17_68818.png, tr18_68877.png, tr19_68898.png",
    "identity": "november-instrumented-audio",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu places 1 at once and cannot offer more than one from a stack"
+   "reason": "Re-trial 2026-11-22 (kuluu-next-tbel.1, fb8ab4dd), same Starting a Flame scenario: Kuluu shows 'Set the number of items.' and an All / 1 of 6 / 1 selector under the slot grid; Up x3 then Enter places 4; OK gives 'Thank you so much! Here's something in return.', 'Obtained 100 gil.' and stack 6 -> 2, as the reference tr17-tr23. The reference also tints the used list row red; Kuluu's list returns to the top (minor)."
   },
   {
    "family": "npc",
