@@ -221,6 +221,19 @@
     ],
     "coverage": "All seven comparisons agree. Each uses a nonzero selected directory ordinal on both actors.",
     "limits": "Directory selection with missing matches, arbitrary participant ordering, timer providers, physical input, rendered frame replacement and live packet timing require separate observations.",
+    "ordinal_zero_publication": {
+      "adapter_sha256": "4c61cdacbec0c75dab421939338080c2ce4f4912663b64cc4e06638658b4df98",
+      "report_sha256": "6d8af90fcb26984f6570432ba166d353f625b0c294ed0600703ba20c478a8b65",
+      "inputs": "One admitted actor requests event seven. Its first directory entry displays a message and polls for release. Later entries start at a separate poll.",
+      "directories": [[7], [65534, 8], [0, 7], [7, 7]],
+      "results": [
+        "The initializer publishes once in all four cases. Readiness keeps the message open without publishing again.",
+        "An exact first match, a wildcard first match and duplicate exact matches all select the first entry.",
+        "When the first entry is selected, the first selected update publishes its message again and stops at the following poll.",
+        "When the second entry is selected, its poll holds immediately. Only the bootstrap publication occurs."
+      ],
+      "coverage": "All four October and November original instruction paths and observations agree. Display calls are observed through a controlled provider."
+    },
     "secondary_timer": {
       "adapter_sha256": "09248c982340984c0214014842c771e79e1b36ed41181b829f9eee116e9d2063",
       "report_sha256": "a49402abf7ac278249a803863f35cfdb2b0571a1bcca3b3f7e03cd742c0bd2e3",
