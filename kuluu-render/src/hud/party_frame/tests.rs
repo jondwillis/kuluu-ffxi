@@ -951,3 +951,13 @@ fn hp_value_modes() {
     assert_eq!(hp_value_text(&m, 1), "80%");
     assert_eq!(hp_value_text(&m, 2), "800/1000");
 }
+
+#[test]
+fn tp_numeral_turns_blue_from_1000_tp() {
+    assert_eq!(tp_numeral_color(0), TP_BELOW_FULL);
+    assert_eq!(tp_numeral_color(999), TP_BELOW_FULL);
+    for tp in [1000, 1999, 2000, 2999, 3000] {
+        assert_eq!(tp_numeral_color(tp), TP_FULL);
+    }
+    assert_eq!(TP_FULL, Color::srgb_u8(57, 138, 211));
+}

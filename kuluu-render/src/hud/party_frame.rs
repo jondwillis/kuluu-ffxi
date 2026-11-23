@@ -111,7 +111,9 @@ const TITLE_OVERHANG_PX: f32 = style::space::TITLE_RULE_OFFSET.pt();
 const L1_NAME_LINE_RISE_EM: f32 = 0.85;
 
 const MP_COLOR: Color = GaugeKind::Mp.art().flat_fill;
-const TP_FULL: Color = Color::srgb(1.00, 0.80, 0.20);
+/// The blue face of the `/partyinfo showtp` numeral at 1000 TP and above,
+/// measured at about (57,138,211) in the reference (kuluu-next-7m8.9.6.5).
+const TP_FULL: Color = Color::srgb_u8(57, 138, 211);
 /// The grey face of the `/partyinfo showtp` numeral below 1000 TP, measured
 /// at about (140,140,150) in the reference.
 const TP_BELOW_FULL: Color = Color::srgb_u8(140, 140, 150);
