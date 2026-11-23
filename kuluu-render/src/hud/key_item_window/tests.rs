@@ -49,7 +49,15 @@ fn app(with_window: bool) -> App {
         app.world_mut().resource_mut::<DynamicMenu>().key_item_window = true;
         app.init_resource::<KeyItemViewport>()
             .add_systems(Startup, spawn_key_item_window)
-            .add_systems(Update, update_key_item_window.before(MenuListSet));
+            .add_systems(
+                Update,
+                (
+                    update_key_item_window.before(MenuListSet),
+                    style_key_item_rows
+                        .after(update_key_item_window)
+                        .before(MenuListSet),
+                ),
+            );
     }
     probe::add_draw(&mut app);
     app.update();
@@ -196,10 +204,62 @@ fn new_items_carry_the_orb_and_seen_items_the_bullet() {
     assert_eq!(
         labels(&rows),
         [
-            format!("{} Zeruhn Report", menu::KEY_ITEM_NEW_ORB),
+            "Zeruhn Report".to_string(),
             format!("{} Airship Pass", menu::KEY_ITEM_SEEN_BULLET),
         ]
     );
+    // Only the unseen row shows the yellow orb, in the reference colour.
+    let world = app.world_mut();
+    let orbs: Vec<_> = world
+        .query::<(&KeyItemOrb, &Node, &BackgroundColor)>()
+        .iter(world)
+        .map(|(orb, node, fill)| (orb.0, node.display, fill.0))
+        .collect();
+    let shown_orbs: Vec<_> = orbs.iter().filter(|o| o.1 == Display::Flex).collect();
+    assert_eq!(shown_orbs.len(), 1);
+    assert_eq!(shown_orbs[0].0, 0);
+    let Color::Srgba(c) = shown_orbs[0].2 else {
+        panic!("orb colour")
+    };
+    assert!(c.red > 0.8 && c.green > 0.8 && c.blue < 0.45, "yellow orb");
+}
+
+fn slot_nodes(app: &mut App) -> Vec<(usize, Val, Val)> {
+    let world = app.world_mut();
+    world
+        .query::<(&KeyItemWindowRow, &Node)>()
+        .iter(world)
+        .map(|(row, node)| (row.0, node.height, node.margin.left))
+        .collect()
+}
+
+#[test]
+fn detail_text_uses_the_plain_menu_pitch() {
+    let mut app = examining(MenuKind::KeyItemDetail { id: 1 });
+    for (_, height, _) in slot_nodes(&mut app) {
+        assert_eq!(height, menu_list::ROW_HEIGHT.val());
+    }
+    // The lists keep the reference key-item pitch.
+    let mut app = examining(MenuKind::KeyItemExamine { id: 1 });
+    for (_, height, _) in slot_nodes(&mut app) {
+        assert_eq!(height, KEY_ITEM_ROW_HEIGHT.val());
+    }
+}
+
+#[test]
+fn examine_answers_sit_right_of_the_question_and_inside_the_frame() {
+    let mut app = examining(MenuKind::KeyItemExamine { id: 1 });
+    let world = app.world_mut();
+    let list = world
+        .query_filtered::<&Node, With<KeyItemWindowList>>()
+        .single(world)
+        .unwrap()
+        .padding
+        .left;
+    assert_eq!(list, QUESTION_INDENT.val());
+    for (_, _, margin) in slot_nodes(&mut app) {
+        assert_eq!(margin, LIST_INDENT.plus(-QUESTION_INDENT).val());
+    }
 }
 
 #[test]

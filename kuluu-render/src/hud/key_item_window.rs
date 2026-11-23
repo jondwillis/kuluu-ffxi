@@ -32,6 +32,17 @@ const KEY_ITEM_ROW_HEIGHT: style::Length = style::Length::points(29.0);
 /// Room before the pointer, so that the bullets and labels align with the
 /// reference columns.
 const LIST_INDENT: style::Length = style::Length::points(40.0);
+/// The examine question starts left of its answers, as in the reference.
+const QUESTION_INDENT: style::Length = style::Length::points(22.0);
+/// Orb mark of a not yet examined item: diameter, and room left of it in its
+/// row. The reference orb is yellow (sampled 213, 213, 98 from
+/// artifacts/parity-survey-61fc/g5/pairs/k2c.png).
+const ORB_SIZE: style::Length = style::Length::points(8.0);
+const ORB_LEFT: style::Length = style::Length::points(6.0);
+const ORB_RGB: [u8; 3] = [217, 217, 97];
+/// Room before the label of an orb row, which keeps it in the bullet rows'
+/// label column.
+const ORB_LABEL_INSET: style::Length = style::Length::points(12.0);
 
 pub struct KeyItemWindowPlugin {
     spawn_schedule: bevy::ecs::schedule::InternedScheduleLabel,
@@ -61,6 +72,9 @@ impl Plugin for KeyItemWindowPlugin {
                 Update,
                 (
                     update_key_item_window.before(MenuListSet),
+                    style_key_item_rows
+                        .after(update_key_item_window)
+                        .before(MenuListSet),
                     (key_item_window_hover, key_item_window_click)
                         .in_set(MenuNavigationSet::Pointer),
                 ),
@@ -93,6 +107,10 @@ struct KeyItemWindowList;
 
 #[derive(Component, Clone, Copy)]
 struct KeyItemWindowRow(usize);
+
+/// The orb mark of one row slot.
+#[derive(Component, Clone, Copy)]
+struct KeyItemOrb(usize);
 
 #[derive(Component)]
 struct KeyItemScrollTrack;
@@ -197,6 +215,23 @@ fn spawn_key_item_window(mut commands: Commands) {
                         row.insert(KeyItemWindowRow(slot))
                             .entry::<Node>()
                             .and_modify(|mut node| node.height = KEY_ITEM_ROW_HEIGHT.val());
+                        row.with_children(|row| {
+                            row.spawn((
+                                KeyItemOrb(slot),
+                                Node {
+                                    display: Display::None,
+                                    position_type: PositionType::Absolute,
+                                    left: ORB_LEFT.val(),
+                                    top: Val::Percent(50.0),
+                                    margin: UiRect::top(ORB_SIZE.times(-0.5).val()),
+                                    width: ORB_SIZE.val(),
+                                    height: ORB_SIZE.val(),
+                                    border_radius: BorderRadius::MAX,
+                                    ..default()
+                                },
+                                BackgroundColor(Color::srgb_u8(ORB_RGB[0], ORB_RGB[1], ORB_RGB[2])),
+                            ));
+                        });
                     });
                 });
             list_view::spawn_scrollbar(window, KeyItemScrollTrack, KeyItemScrollThumb);
@@ -248,7 +283,9 @@ fn update_key_item_window(
     // The empty-category text, the prompt and the detail start left of the
     // bullet column of the lists.
     let is_list = is_key_item_list(level.kind);
-    let indent = if labels.is_empty() || !is_list {
+    let indent = if matches!(level.kind, MenuKind::KeyItemExamine { .. }) {
+        QUESTION_INDENT.val()
+    } else if labels.is_empty() || !is_list {
         Val::ZERO
     } else {
         LIST_INDENT.val()
@@ -291,7 +328,14 @@ fn update_key_item_window(
                 .take(rows)
                 .map(|label| match level.kind {
                     // Item rows bring their own bullet or new-item orb.
-                    MenuKind::KeyItems { .. } => MenuListRow::new(label),
+                    MenuKind::KeyItems { .. } => match label.strip_prefix(menu::KEY_ITEM_NEW_ORB) {
+                        // The orb is drawn as a yellow mark, not as text.
+                        Some(name) => MenuListRow {
+                            label_inset: Some(ORB_LABEL_INSET),
+                            ..MenuListRow::new(name.trim_start())
+                        },
+                        None => MenuListRow::new(label),
+                    },
                     _ => MenuListRow::new(format!("{BULLET}{label}")),
                 })
                 .collect(),
@@ -306,6 +350,50 @@ fn update_key_item_window(
     if let (Ok(mut track), Ok(mut thumb)) = (track_q.single_mut(), thumb_q.single_mut()) {
         let scrolled = if is_list { labels.len() } else { 0 };
         list_view::apply_scrollbar_page(&mut track, &mut thumb, viewport.start, scrolled, rows);
+    }
+}
+
+/// Row pitch and marks that follow the drawn list: the detail text uses the
+/// plain menu pitch, the examine answers sit in the bullet column, and orb
+/// rows show their mark.
+fn style_key_item_rows(
+    mode: Res<InputMode>,
+    lists: Query<&MenuList, (With<KeyItemWindowList>, Changed<MenuList>)>,
+    mut rows: Query<(&KeyItemWindowRow, &mut Node), Without<KeyItemOrb>>,
+    mut orbs: Query<(&KeyItemOrb, &mut Node), Without<KeyItemWindowRow>>,
+) {
+    let Ok(list) = lists.single() else {
+        return;
+    };
+    let kind = match &*mode {
+        InputMode::Menu(stack) => window_level(stack).map(|(index, _)| stack.levels[index].kind),
+        _ => None,
+    };
+    let (height, margin) = match kind {
+        Some(MenuKind::KeyItemDetail { .. }) => (menu_list::ROW_HEIGHT, style::Length::points(0.0)),
+        Some(MenuKind::KeyItemExamine { .. }) => (
+            KEY_ITEM_ROW_HEIGHT,
+            LIST_INDENT.plus(-QUESTION_INDENT),
+        ),
+        _ => (KEY_ITEM_ROW_HEIGHT, style::Length::points(0.0)),
+    };
+    for (_, mut node) in &mut rows {
+        if node.height != height.val() {
+            node.height = height.val();
+        }
+        if node.margin.left != margin.val() {
+            node.margin.left = margin.val();
+        }
+    }
+    for (orb, mut node) in &mut orbs {
+        let want = if list.rows.get(orb.0).is_some_and(|row| row.label_inset.is_some()) {
+            Display::Flex
+        } else {
+            Display::None
+        };
+        if node.display != want {
+            node.display = want;
+        }
     }
 }
 

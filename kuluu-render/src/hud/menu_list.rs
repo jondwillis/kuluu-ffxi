@@ -64,6 +64,9 @@ pub(super) struct MenuListRow {
     pub enabled: bool,
     pub sideways: bool,
     pub leading_icon: bool,
+    /// Room before the label, in place of the shared label inset, for rows
+    /// whose owner draws a mark there.
+    pub label_inset: Option<Length>,
     pub label_tint: Option<Color>,
     pub detail_column: bool,
 }
@@ -76,6 +79,7 @@ impl MenuListRow {
             enabled: true,
             sideways: false,
             leading_icon: false,
+            label_inset: None,
             label_tint: None,
             detail_column: false,
         }
@@ -409,7 +413,9 @@ fn draw_menu_lists(
                     let Some(row) = row else {
                         continue;
                     };
-                    let inset = if row.leading_icon {
+                    let inset = if let Some(inset) = row.label_inset {
+                        inset.val()
+                    } else if row.leading_icon {
                         style::space::TOP_ROW.times(1.25).val()
                     } else {
                         LABEL_INSET.val()
