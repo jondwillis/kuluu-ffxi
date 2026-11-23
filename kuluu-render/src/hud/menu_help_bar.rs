@@ -554,8 +554,12 @@ pub const ITEM_DROP_HELP: &str = "Dispose of item. Most items will be placed in 
                                   If the recycle bin is full, the oldest item in the recycle bin \
                                   will be deleted.";
 
-/// Provisional: retail's Drop flow past the submenu row is unobserved.
-pub const ITEM_DROP_CONFIRM_HELP: &str = "Drop this item?";
+/// Help-bar text of the Drop prompt in the reference.
+pub const ITEM_DROP_CONFIRM_HELP: &str = "Dispose of item?";
+
+/// Help-bar title and hint of the reference Recycle Bin window.
+pub const RECYCLE_BIN_TITLE: &str = "Recycle Bin";
+pub const RECYCLE_BIN_HINT: &str = "Move an item to your inventory.";
 
 /// Help-bar title and hint while the Items window's Options box has focus
 /// (.agents/skills/retail-observe/references/2026-09-11-items-window.md).
@@ -858,6 +862,10 @@ pub fn update_menu_help_bar(
                                 // Search by Area.
                                 title.to_string()
                             } else if l.kind == MenuKind::Items
+                                && active_bag.0 == ffxi_proto::map::container::LOC_RECYCLEBIN
+                            {
+                                RECYCLE_BIN_TITLE.to_string()
+                            } else if l.kind == MenuKind::Items
                                 && crate::hud::item_screen::unleased_locker_pane(
                                     &scene.snapshot,
                                     active_bag.0,
@@ -867,8 +875,21 @@ pub fn update_menu_help_bar(
                             } else {
                                 help_bar_title(l.kind).to_string()
                             },
-                            counter: bag_counter(l.kind, &scene.snapshot, active_bag.0),
+                            counter: bag_counter(l.kind, &scene.snapshot, active_bag.0).filter(
+                                |_| {
+                                    l.kind != MenuKind::Items
+                                        || active_bag.0
+                                            != ffxi_proto::map::container::LOC_RECYCLEBIN
+                                },
+                            ),
                             hint: match l.kind {
+                                MenuKind::Items
+                                    if active_bag.0
+                                        == ffxi_proto::map::container::LOC_RECYCLEBIN
+                                        && !matches!(*item_focus, ItemMenuFocus::Move { .. }) =>
+                                {
+                                    RECYCLE_BIN_HINT.to_string()
+                                }
                                 MenuKind::Currencies { page } => sources
                                     .currency_text
                                     .as_deref()
@@ -899,7 +920,8 @@ pub fn update_menu_help_bar(
                                     section,
                                 ),
                                 // The examine prompt and detail keep the item's category.
-                                MenuKind::KeyItemExamine { id } | MenuKind::KeyItemDetail { id } => {
+                                MenuKind::KeyItemExamine { id }
+                                | MenuKind::KeyItemDetail { id } => {
                                     let texts = sources.key_items.as_deref();
                                     texts
                                         .and_then(|t| t.0.get(id))

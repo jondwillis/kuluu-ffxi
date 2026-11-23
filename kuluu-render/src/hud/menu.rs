@@ -827,7 +827,7 @@ pub fn menu_title(kind: MenuKind) -> &'static str {
         MenuKind::UsableItems => "Items",
         MenuKind::TreasurePool | MenuKind::TreasureAction { .. } => TREASURE_POOL_TITLE,
         MenuKind::ItemAction { .. } => "Item",
-        MenuKind::ItemDropConfirm { .. } => "Drop",
+        MenuKind::ItemDropConfirm { .. } => "Commands",
         MenuKind::KeyItemExamine { .. } | MenuKind::KeyItemDetail { .. } => "Key Items",
         MenuKind::Status => "Status",
         MenuKind::EquipSlot(_) => "Equip",
@@ -979,7 +979,6 @@ fn pane_width_for(kind: MenuKind) -> f32 {
         _ => MENU_PANE_WIDTH,
     }
 }
-
 
 /// The framed pane of the general menu. Its [`MenuList`] holds the rows
 /// `update_main_menu` wants drawn.
@@ -1629,6 +1628,12 @@ pub fn item_action_rows(
             {
                 continue;
             }
+            // The reference Item box offers Use and Drop only outside the Mog
+            // House; the transfer rows belong to
+            // the Mog House storage feature.
+            if snap.myroom.is_none() && dest != c::LOC_INVENTORY {
+                continue;
+            }
             // 0x029 item-move: recycle-bin items only come back out to the
             // inventory or the locker
             // (vendor/server/src/map/packets/c2s/0x029_item_move.cpp).
@@ -1849,11 +1854,7 @@ pub(super) fn update_main_menu(
             .take(DYNAMIC_VISIBLE_ROWS)
             .enumerate()
             .map(|(slot, line)| {
-                MenuListRow::new(if slot == 0 {
-                    line
-                } else {
-                    format!("  {line}")
-                })
+                MenuListRow::new(if slot == 0 { line } else { format!("  {line}") })
             })
             .collect();
     } else {
@@ -1873,12 +1874,14 @@ pub(super) fn update_main_menu(
             matches!(view.kind, MenuKind::KeyItems { .. }) && dynamic.rows.is_empty();
         for list_idx in (viewport_start..total).take(window) {
             let provided = projection.and_then(|projection| projection.rows.get(list_idx));
-            selections.push(projection.zip(provided).map(|(projection, row)| {
-                MenuRowSelection {
-                    projection: projection.key,
-                    row: row.id,
-                }
-            }));
+            selections.push(
+                projection
+                    .zip(provided)
+                    .map(|(projection, row)| MenuRowSelection {
+                        projection: projection.key,
+                        row: row.id,
+                    }),
+            );
             let label_owned: String = if view.kind == MenuKind::Root
                 || is_dynamic(view.kind)
                 || matches!(view.kind, MenuKind::Provided { .. })
@@ -3104,6 +3107,19 @@ mod tests {
         assert!(!rows.iter().any(|r| r.label.contains("Wardrobe")));
     }
 
+    #[test]
+    fn outdoors_the_item_box_offers_use_and_drop_only() {
+        use ffxi_proto::map::container as c;
+        let mut snap = mh_snapshot();
+        snap.myroom = None;
+        let rows = item_action_rows(&snap, c::LOC_INVENTORY, 1, 4509);
+        assert_eq!(
+            labels(&rows),
+            [ITEM_ACTION_USE, ITEM_ACTION_DROP],
+            "{rows:?}"
+        );
+    }
+
     /// Gil and Temporary items never move (LSB 0x029 isValidMovement /
     /// validContainers); Gil cannot be dropped either, Temporary items can
     /// (0x028_item_dump.cpp validContainers).
@@ -3808,10 +3824,7 @@ mod tests {
             .find(|&id| ffxi_vocab::item_flags::lookup(id) & ffxi_vocab::item_flags::RARE != 0)
             .expect("the item table names a Rare item");
         let held = bag(5, &[(1, rare)]);
-        assert_eq!(
-            treasure_lot_slot(&held, rare),
-            Err(LotRefusal::AlreadyHeld)
-        );
+        assert_eq!(treasure_lot_slot(&held, rare), Err(LotRefusal::AlreadyHeld));
     }
 
     #[test]
