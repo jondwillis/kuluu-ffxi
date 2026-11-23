@@ -220,7 +220,18 @@
       "A secondary bootstrap CALL retains its return address under either global hold. The selected RETURN resumes its own caller at byte three."
     ],
     "coverage": "All seven comparisons agree. Each uses a nonzero selected directory ordinal on both actors.",
-    "limits": "Directory selection with missing matches, arbitrary participant ordering, timer providers, physical input, rendered frame replacement and live packet timing require separate observations."
+    "limits": "Directory selection with missing matches, arbitrary participant ordering, timer providers, physical input, rendered frame replacement and live packet timing require separate observations.",
+    "secondary_timer": {
+      "adapter_sha256": "09248c982340984c0214014842c771e79e1b36ed41181b829f9eee116e9d2063",
+      "report_sha256": "a49402abf7ac278249a803863f35cfdb2b0571a1bcca3b3f7e03cd742c0bd2e3",
+      "inputs": "The first actor holds a message. The second starts with WAIT for zero, one, two or sixty units, or SLEEP for sixteen. Its selected instruction is WAIT for 99 or SLEEP for sixteen. Supply one or two clock units per executed update.",
+      "observations": [
+        "The second actor consumes its clock input during bootstrap. Selected-entry setup and readiness preserve the resulting timer.",
+        "A selected WAIT or SLEEP uses a nonnegative retained timer, including exact zero. It initializes from its own duration only when the retained timer is negative.",
+        "The selected invocation subtracts its supplied delta once. The first actor's message stays open throughout."
+      ],
+      "coverage": "All twenty two-actor executions agree between October and November. The original clock provider used controlled values. The effective live port clock remains outside this trial."
+    }
   },
   "remaining_acceptance": [
     "Implement the instruction-gate and completion prerequisites before accepting complete bootstrap integration.",
