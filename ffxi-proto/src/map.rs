@@ -568,6 +568,7 @@ pub mod chat_kind {
     pub const LINKSHELL2: u8 = 27;
     pub const NS_LINKSHELL2: u8 = 28;
     pub const SYSTEM_3: u8 = 29;
+    pub const UNITY: u8 = 33;
 }
 
 pub mod s2c {

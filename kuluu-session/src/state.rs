@@ -343,6 +343,9 @@ pub enum ChatChannel {
     Party,
     Linkshell,
     Yell,
+    /// Chat kind 33, the Unity group channel. The log prints it as
+    /// `{sender} text`.
+    Unity,
     System,
     /// The catch-all for chat kinds with no dedicated channel, and so the
     /// default a partially-built line starts from.
@@ -382,6 +385,7 @@ impl ChatChannel {
             k::PARTY | k::NS_PARTY => Self::Party,
             k::LINKSHELL | k::NS_LINKSHELL | k::LINKSHELL2 | k::NS_LINKSHELL2 => Self::Linkshell,
             k::YELL => Self::Yell,
+            k::UNITY => Self::Unity,
             k::SYSTEM_1 | k::SYSTEM_2 | k::SYSTEM_3 => Self::System,
 
             k::EMOTION => Self::Emote,

@@ -447,6 +447,9 @@ const AUTOTRANSLATE_CLOSE_COLOR: Color = Color::srgb(1.00, 0.35, 0.35);
 const LOG_TEXT_COLOR: Color = Color::srgb(0.95, 0.95, 0.55);
 const ACTION_TEXT_COLOR: Color = Color::srgb(1.00, 1.00, 0.20);
 const YELL_TEXT_COLOR: Color = Color::srgb(1.00, 0.50, 0.50);
+/// The Unity log colour, measured from the reference's `{name} text` lines
+/// (kuluu-next-0x8c.6): 255, 255, 136.
+const UNITY_TEXT_COLOR: Color = Color::srgb_u8(255, 255, 136);
 // The reference shades /echo and mode 121 glyphs from about (255,255,240) at
 // the top to (255,255,170) at the base. Their bright pixels average about
 // (255,255,218); a flat (255,255,235) read as white beside them
@@ -1000,6 +1003,7 @@ pub fn format_chat_line(channel: ChatChannel, sender: &str, text: &str) -> Strin
                 | ChatChannel::Party
                 | ChatChannel::Linkshell
                 | ChatChannel::Yell
+                | ChatChannel::Unity
                 | ChatChannel::Other
         )
     {
@@ -1017,6 +1021,8 @@ pub fn format_chat_line(channel: ChatChannel, sender: &str, text: &str) -> Strin
         ChatChannel::Linkshell => format!("<{sender}> {text}"),
 
         ChatChannel::Yell => format!("[{sender}] : {text}"),
+
+        ChatChannel::Unity => format!("{{{sender}}} {text}"),
 
         // The reference prints an echo as bare text (kuluu-next-55j).
         ChatChannel::System
@@ -1104,6 +1110,17 @@ fn unstamped_line_runs(l: &ChatLine, palette: Option<&ChatPalette>) -> Vec<(Stri
             // has no height.
             return vec![(BLANK_ROW.to_string(), base)];
         }
+        if l.channel == ChatChannel::Unity && !l.sender.is_empty() {
+            // The braces around the Unity speaker are plain text, not an
+            // auto-translate phrase marker, so they keep the line colour.
+            let prefix = format_chat_line(l.channel, &l.sender, "");
+            return std::iter::once((crate::ui_font::drawable_text(&prefix).into_owned(), base))
+                .chain(segment_chat_line(
+                    &crate::ui_font::drawable_text(&l.text),
+                    base,
+                ))
+                .collect();
+        }
         return segment_chat_line(&crate::ui_font::drawable_text(&formatted), base);
     }
     // The channel's name prefix still belongs in front of the spans; it is
@@ -1165,6 +1182,7 @@ pub fn channel_color(c: ChatChannel) -> Color {
         ChatChannel::Party => Color::srgb(0.50, 0.65, 1.00),
         ChatChannel::Linkshell => Color::srgb(0.40, 0.95, 0.50),
         ChatChannel::Yell => YELL_TEXT_COLOR,
+        ChatChannel::Unity => UNITY_TEXT_COLOR,
         ChatChannel::System => LOG_TEXT_COLOR,
         ChatChannel::Other => theme::FAINT,
 
@@ -2597,6 +2615,27 @@ mod tests {
         assert_eq!(
             format_chat_line(ChatChannel::Linkshell, "Daisy", "hi"),
             "<Daisy> hi"
+        );
+    }
+
+    #[test]
+    fn unity_speaker_braces_keep_the_line_colour() {
+        let line = ChatLine {
+            channel: ChatChannel::Unity,
+            sender: "Daisy".into(),
+            text: "hi".into(),
+            ..Default::default()
+        };
+        let runs = unstamped_line_runs(&line, None);
+        assert_eq!(runs[0].0, "{Daisy} ");
+        assert!(runs.iter().all(|(_, c)| *c == UNITY_TEXT_COLOR));
+    }
+
+    #[test]
+    fn unity_uses_braces_no_colon() {
+        assert_eq!(
+            format_chat_line(ChatChannel::Unity, "Daisy", "hi"),
+            "{Daisy} hi"
         );
     }
 

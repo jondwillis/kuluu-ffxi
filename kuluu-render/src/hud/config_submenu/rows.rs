@@ -224,8 +224,8 @@ log_rows!(
             "Unity group (\"Unity\")",
             "Unity group (\"Unity\")",
             "{Player} Color of \"unity\" text",
-            &[],
-            [255, 240, 120]
+            &[ChatChannel::Unity],
+            [255, 255, 136]
         ),
         (
             "emotes",

@@ -206,7 +206,7 @@ fn switching_reactive_on_starts_the_shrink_timer() {
     assert_eq!(decay.shown_rows, 3, "shrinks to Minimum and stays");
 }
 
-const CHAT: [ChatChannel; 7] = ROUTED_CHAT_CHANNELS;
+const CHAT: [ChatChannel; 8] = ROUTED_CHAT_CHANNELS;
 const UNROWED: [ChatChannel; 8] = [
     ChatChannel::Battle,
     ChatChannel::System,

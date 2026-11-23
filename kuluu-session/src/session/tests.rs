@@ -5527,6 +5527,7 @@ fn chat_std_decoder_maps_each_channel() {
         (k::PARTY, ChatChannel::Party),
         (k::LINKSHELL, ChatChannel::Linkshell),
         (k::YELL, ChatChannel::Yell),
+        (k::UNITY, ChatChannel::Unity),
         (k::SYSTEM_1, ChatChannel::System),
         (k::SYSTEM_3, ChatChannel::System),
         (k::EMOTION, ChatChannel::Emote),

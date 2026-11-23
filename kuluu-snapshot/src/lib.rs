@@ -776,6 +776,9 @@ pub enum ChatChannel {
     Party,
     Linkshell,
     Yell,
+    /// Chat kind 33, the Unity group channel. The log prints it as
+    /// `{sender} text`.
+    Unity,
     System,
     /// The catch-all for chat kinds with no dedicated channel, and so the
     /// default a partially-built line starts from.

@@ -124,7 +124,7 @@ pub const ROUTED_LOG_MODES: [u8; 10] = [16, 20, 21, 28, 29, 31, 90, 122, 129, 13
 
 /// The chat channels that have a row in the Log > Chat list. Other channels
 /// follow [`ROUTED_LOG_MODES`] or [`LogRoute::others`].
-pub const ROUTED_CHAT_CHANNELS: [ChatChannel; 7] = [
+pub const ROUTED_CHAT_CHANNELS: [ChatChannel; 8] = [
     ChatChannel::Say,
     ChatChannel::Tell,
     ChatChannel::Party,
@@ -132,13 +132,14 @@ pub const ROUTED_CHAT_CHANNELS: [ChatChannel; 7] = [
     ChatChannel::Emote,
     ChatChannel::Shout,
     ChatChannel::Yell,
+    ChatChannel::Unity,
 ];
 
 /// Which lines one log window shows while two windows are drawn.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct LogRoute {
     /// One bit for each [`ROUTED_CHAT_CHANNELS`] entry, in order.
-    chat: u8,
+    chat: u16,
     /// One bit for each [`ROUTED_LOG_MODES`] entry, in order.
     modes: u16,
     /// Lines of every channel with no row of its own. Battle lines and most
