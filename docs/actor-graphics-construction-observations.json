@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "scope": "Controlled October graphics-object construction and actor-probe handoff.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+  },
+  "fixture": {
+    "profiles": "Four backing patterns, two handle and device inputs, and initial and repeat construction.",
+    "device": "A recording device receives three transform publications. Driver startup remains open.",
+    "admission": "Prepared image data and detected constructor stores define the fixture memory."
+  },
+  "observations": [
+    "Construction returns the supplied object and retains both handle inputs.",
+    "Construction selects the first viewport entry and initializes the tested embedded subobjects.",
+    "The numeric lookup table is monotonic with zero and full-scale endpoints.",
+    "The constructor preserves cached transform bytes and unwritten backing.",
+    "Repeat construction yields the same object bytes for each prepared case.",
+    "Caller registers, stack, floating-point control and storage sentinels are preserved."
+  ],
+  "verification": {
+    "constructor_cases": 16,
+    "unique_original_instructions": 287,
+    "host_instruction_cases": 74,
+    "fault_controls": {
+      "flag_store": "97d8d1faa7de28ab75f52b0989aedc8d435c729bfd18ebe53c40203e512223fd",
+      "device_binding": "8be422c8e27187a392c4a14d0f243ac685b8a9b2e22125e8feec8514c21953d2",
+      "subobject_clear": "0e585b980c38cedf098198e353431c5fc38162cc5c8cac6086c366ff8014cb1f",
+      "numeric_default": "16acd8282a33cf6bb6a829a105c1efefb77b20b257dea806feb1c81a2685d6b8",
+      "lookup_store": "93dc476077fda3222a408832071c0a4e992a7d7a317ba78decfd1006dbf4de8e",
+      "cache_write": "9147df908d7e437cf94d66f34573d3457004dd89c4118909a9144df841da34b7"
+    },
+    "constructor_recipe_sha256": "131726e9288f6dd3e446591e2428e28d1b0ce042f7384ed6c0726216547d1456",
+    "constructor_report_sha256": "a811d74b57be2eb779a08d81e996cbb00544d44525c3446f566362aebd9dcdea",
+    "strict_probe_recipe_sha256": "ef7658e2f50a18fb29a4304f4d324c59eb771ba003998f8e4276eeffe1f7f292",
+    "strict_probe_log_sha256": "b4adb220beb2355d28d6d0f06f81a5d1e11995ebdd2c3013ef61b1dc66a4eec2"
+  },
+  "actor_handoff": {
+    "memory_boundary": "Discard every unwritten backing byte before preparing the transform fixture.",
+    "reached": "The selected view, projection and world transforms publish through the recording device.",
+    "stopping_condition": "World-to-screen conversion reads the height field of the selected viewport before any prepared writer publishes it.",
+    "completed_scheduler_updates": 0,
+    "next": "Qualify viewport publication and owner selection before resuming the scalar-input probe.",
+    "limits": "Actual device startup, completed schedules, teardown and paired renders remain unverified."
+  }
+}
