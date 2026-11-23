@@ -1,6 +1,8 @@
 //! Drives an [`EventVm`] against a zone's dialog strings to produce renderable
 //! dialog frames — the bridge the session holds across player interactions.
 
+use std::time::Duration;
+
 use ffxi_dat::dmsg::{
     DialogPrompt, StringDat, AUTO_MARKER_PREFIX, CHOICE_MARKER_PREFIX, SET_COLOR_MARKER_PREFIX,
 };
@@ -106,8 +108,19 @@ impl DialogRunner {
         speaker_index: u16,
         params: Vec<i32>,
     ) -> Option<Self> {
+        Self::start_with_elapsed(block, event_id, speaker_index, params, Duration::ZERO)
+    }
+
+    /// Supply the host event-clock interval for the initial entries of all admitted participants.
+    pub fn start_with_elapsed(
+        block: &EventBlock,
+        event_id: u16,
+        speaker_index: u16,
+        params: Vec<i32>,
+        elapsed: Duration,
+    ) -> Option<Self> {
         Some(Self {
-            vm: EventVm::start(block, event_id, speaker_index, params)?,
+            vm: EventVm::start_with_elapsed(block, event_id, speaker_index, params, elapsed)?,
             pending: Pending::Start,
             published_frames: Vec::new(),
             shown_choice: None,

@@ -448,7 +448,13 @@ impl DialogSession {
                 "event program resolved on another participating actor"
             );
         }
-        let Some(mut runner) = DialogRunner::start(block, event_id, act_index, params) else {
+        let Some(mut runner) = DialogRunner::start_with_elapsed(
+            block,
+            event_id,
+            act_index,
+            params,
+            crate::session::EVENT_TICK_PERIOD,
+        ) else {
             return undriveable(UndriveableReason::NoEventEntry);
         };
         runner.set_actor_types(&self.entity_types);

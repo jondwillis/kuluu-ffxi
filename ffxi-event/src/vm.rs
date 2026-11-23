@@ -4,6 +4,7 @@ use completion::{CompletionPhase, EventCompletion};
 pub mod scene;
 
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 use ffxi_dat::event_dat::EventBlock;
 
@@ -724,6 +725,8 @@ pub struct EventVm {
     /// Wait liveness and legacy host delays; canonical scene records own WAIT/SLEEP time.
     wait: Option<Wait>,
     initial_tag: u8,
+    /// The startup clock sample shared by all participants before ordinary dispatch.
+    bootstrap_elapsed_secs: f32,
     standalone_wait_remaining: f32,
     step_elapsed: Option<f32>,
     update_yielded: bool,
@@ -887,20 +890,31 @@ impl EventVm {
         speaker_index: u16,
         params: Vec<i32>,
     ) -> Option<Self> {
+        Self::start_with_elapsed(block, event_id, speaker_index, params, Duration::ZERO)
+    }
+
+    pub(crate) fn start_with_elapsed(
+        block: &EventBlock,
+        event_id: u16,
+        speaker_index: u16,
+        params: Vec<i32>,
+        elapsed: Duration,
+    ) -> Option<Self> {
         let ordinal = block.event_ordinal(event_id)?;
         let exec_pointer = usize::from(block.event_offsets[ordinal]);
         let mut vm = Self::start_at(block, exec_pointer, speaker_index, params);
         vm.initial_tag = ordinal as u8;
+        vm.bootstrap_elapsed_secs = elapsed.as_secs_f32();
         if ordinal != 0 {
-            vm.run_initial_entry(block);
+            vm.run_initial_entry(block, vm.bootstrap_elapsed_secs);
         }
         Some(vm)
     }
 
-    /// Entry zero and the selected entry share actor work. An opened MESSAGE
-    /// and an outstanding SENDTAG survive the change of instruction pointer.
+    /// Entry zero leaves its timer on the selected record and return state on the actor.
+    /// An opened MESSAGE and an outstanding SENDTAG survive the change of instruction pointer.
     /// Other initial scene effects still require their own handoff.
-    fn run_initial_entry(&mut self, block: &EventBlock) {
+    fn run_initial_entry(&mut self, block: &EventBlock, elapsed_secs: f32) {
         let Some(&entry) = block.event_offsets.first() else {
             return;
         };
@@ -915,7 +929,9 @@ impl EventVm {
             initial.message_open = current.message_open;
             initial.send_tag_pending = current.send_tag_pending;
         }
+        scratch.step_elapsed = Some(elapsed_secs);
         scratch.step();
+        self.set_task_wait_remaining(scratch.task_wait_remaining());
 
         self.message_publications = scratch.message_publications;
         let initial = scratch.event_signals.lock().unwrap();
@@ -1052,6 +1068,7 @@ impl EventVm {
             ran_past_end: false,
             wait: None,
             initial_tag: 0,
+            bootstrap_elapsed_secs: 0.0,
             standalone_wait_remaining: -1.0,
             step_elapsed: None,
             update_yielded: false,

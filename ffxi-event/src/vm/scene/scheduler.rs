@@ -127,6 +127,7 @@ impl Scheduler {
         actor: u32,
         state: SharedActorState,
         initial_tag: u8,
+        wait_remaining: f32,
         event_signals: Arc<Mutex<EventSignals>>,
     ) -> (Arc<Mutex<Self>>, TaskKey) {
         let mut scheduler = Self {
@@ -145,7 +146,7 @@ impl Scheduler {
             priority: 16,
             tag: initial_tag,
             phase: RequestPhase::New,
-            wait_remaining: -1.0,
+            wait_remaining,
             generation: 1,
             peer: None,
             body: Some(TaskBody::Root),

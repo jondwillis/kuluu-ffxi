@@ -2099,6 +2099,26 @@ async fn participant_bootstrap_frames_precede_the_roots_selected_frame() {
 }
 
 #[tokio::test]
+async fn initial_event_clock_reaches_the_selected_wait_before_its_first_tick() {
+    let mut actor = block(
+        vec![0x1c, 0, 0x80, 0x1c, 1, 0x80, OP_MESSAGE, 2, 0x80, OP_MESSAGE_WAIT],
+        vec![2, 99, 1],
+    );
+    actor.event_ids = vec![0, EVENT];
+    actor.event_offsets = vec![0, 3];
+    let (mut host, _listener) = pending_outbox_host(EventDat {
+        blocks: vec![actor],
+    });
+    host.begin(FARE).await;
+    assert!(matches!(host.step(Drive::Tick(1.0 / 60.0)).advance, Advance::Waiting));
+    let step = host.step(Drive::Tick(0.0));
+    let Advance::Frame(frame) = step.advance else {
+        panic!("expected the line after the selected wait");
+    };
+    assert!(frame.prompt.unwrap().starts_with("Accepted"));
+}
+
+#[tokio::test]
 async fn message_publication_survives_initial_completion_request() {
     let mut program = vec![];
     publication_message(&mut program, 0);

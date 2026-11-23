@@ -9369,7 +9369,7 @@ pub const SESSION_TICK_PERIOD: std::time::Duration = std::time::Duration::from_m
 
 /// Period of the event VM clock. A timed wait ends on a tick: at the session
 /// period each 0.5 s narration wait took 0.7 s.
-const EVENT_TICK_PERIOD: std::time::Duration = std::time::Duration::from_nanos(33_333_333);
+pub(crate) const EVENT_TICK_PERIOD: std::time::Duration = std::time::Duration::from_nanos(33_333_333);
 
 const MOVE_EMISSION_PERIOD: std::time::Duration = std::time::Duration::from_millis(100);
 

@@ -1,5 +1,8 @@
 use super::*;
-use crate::vm::{OP_END, OP_JUMP, OP_MESSAGE, OP_MESWAIT, OP_RETURN, OP_SENDTAG, OP_YIELD_FOREVER};
+use crate::vm::{
+    OP_END, OP_JUMP, OP_MESSAGE, OP_MESWAIT, OP_RETURN, OP_SENDTAG, OP_SLEEP, OP_WAIT,
+    OP_YIELD_FOREVER,
+};
 use ffxi_dat::event_dat::EVENT_ID_WILDCARD;
 
 const ROOT: u32 = 0x0100_0001;
@@ -136,6 +139,73 @@ fn a_secondary_selected_return_resumes_its_own_bootstrap_caller() {
         assert_eq!(vm.step(), StepResult::Waiting);
         assert_eq!(vm.with_child_vm(OTHER, 0, |child| child.exec_pointer()), 3);
         assert_eq!(vm.actor_state.lock().unwrap().jump_index, 0);
+    }
+}
+
+#[test]
+fn root_bootstrap_wait_survives_attaching_its_scene_record() {
+    let root = participant(ROOT, &[OP_WAIT, 0, 0x80], &[OP_WAIT, 1, 0x80], vec![60, 99]);
+    let vm = controller(root, vec![], 7);
+    assert_eq!(vm.task_wait_remaining(), 60.0);
+}
+
+#[test]
+fn selected_waits_consume_the_secondary_bootstrap_timer() {
+    let program = |op, reference| {
+        let mut bytes = vec![op];
+        if op == OP_WAIT {
+            bytes.extend([reference, 0x80]);
+        }
+        bytes.push(OP_YIELD_FOREVER);
+        bytes
+    };
+    for units in [1, 2] {
+        let elapsed = std::time::Duration::from_secs_f32(units as f32 / 60.0);
+        for (initial, duration) in [
+            (OP_WAIT, 0),
+            (OP_WAIT, 1),
+            (OP_WAIT, 2),
+            (OP_WAIT, 60),
+            (OP_SLEEP, 16),
+        ] {
+            for (selected, selected_duration) in [(OP_WAIT, 99), (OP_SLEEP, 16)] {
+                let root = participant(
+                    ROOT,
+                    &[OP_MESSAGE, 0, 0x80, OP_MESWAIT],
+                    &[OP_MESWAIT],
+                    vec![11],
+                );
+                let other = participant(
+                    OTHER,
+                    &program(initial, 0),
+                    &program(selected, 1),
+                    vec![duration, 99],
+                );
+                let mut vm = EventVm::start_with_elapsed(&root, 7, 1, vec![], elapsed).unwrap();
+                vm.attach_scene(
+                    Arc::new(EventDat {
+                        blocks: vec![root, other.clone()],
+                    }),
+                    ROOT,
+                    EventPosition::default(),
+                );
+                vm.spawn_owner(&other, 1);
+                let remaining = duration as f32 - units as f32;
+                let timer = |vm: &mut EventVm| {
+                    vm.with_child_vm(OTHER, 0, |child| child.task_wait_remaining())
+                };
+                assert_eq!(timer(&mut vm), remaining);
+                vm.tick(elapsed.as_secs_f32());
+                assert_eq!(vm.step(), StepResult::Waiting);
+                let before = if remaining < 0.0 {
+                    selected_duration as f32
+                } else {
+                    remaining
+                };
+                assert_eq!(timer(&mut vm), before - units as f32);
+                assert!(vm.frame_displayed());
+            }
+        }
     }
 }
 

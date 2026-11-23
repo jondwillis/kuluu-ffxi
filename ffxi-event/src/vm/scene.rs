@@ -315,6 +315,7 @@ impl EventVm {
             actor,
             self.actor_state.clone(),
             self.initial_tag,
+            self.standalone_wait_remaining,
             self.event_signals.clone(),
         );
         let player_state = if actor == ZONE_PLAYER_ACTOR {
@@ -1064,8 +1065,9 @@ impl EventVm {
         if ordinal == 0 {
             return;
         }
+        let elapsed_secs = self.bootstrap_elapsed_secs;
         if let Some((messages, actions)) = self.with_task_vm(key, |participant| {
-            participant.run_initial_entry(block);
+            participant.run_initial_entry(block, elapsed_secs);
             (
                 participant.take_message_publications(),
                 participant.take_scene_actions(),
