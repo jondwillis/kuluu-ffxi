@@ -662,8 +662,22 @@ pub(crate) fn publish_stop_tracking_prompt(
         .then_some(map_state.stop_tracking_prompt)
         .flatten()
         .map(|cursor| (STOP_TRACKING_PROMPT.to_string(), cursor));
-    if prompt.0 != want {
-        prompt.0 = want;
+    match want {
+        Some(want) => {
+            if prompt.0.as_ref() != Some(&want) {
+                prompt.0 = Some(want);
+            }
+        }
+        // Another feature may own the prompt; clear only this question.
+        None => {
+            if prompt
+                .0
+                .as_ref()
+                .is_some_and(|(text, _)| text == STOP_TRACKING_PROMPT)
+            {
+                prompt.0 = None;
+            }
+        }
     }
 }
 

@@ -15,6 +15,7 @@ use kuluu_render::hud::menu_navigation::{
     MenuProviderRow, MenuProviders, MenuRoute, MenuRowAction, MenuRowId, MenuSurface,
     MenuVerticalPolicy, ProviderMenuInputAvailable,
 };
+use kuluu_render::hud::yes_no_prompt::YesNoPrompt;
 use kuluu_render::input_mode::ChatBuffer;
 use kuluu_render::{Action, Bindings, InputMode, SceneState};
 use kuluu_session::state::AgentCommand;
@@ -52,6 +53,7 @@ impl Plugin for LinkshellMenuPlugin {
                         .after(handle_input_system)
                         .before(super::text_input_system),
                     apply_actions.in_set(NativeProviderMenuSet::Effects),
+                    publish_prompt.after(NativeProviderMenuSet::Effects),
                 )
                     .run_if(in_state(AppPhase::InGame)),
             )
@@ -63,10 +65,55 @@ fn reset(
     mut providers: ResMut<MenuProviders>,
     mut form: ResMut<LinkshellNamingForm>,
     mut query: ResMut<RosterQuery>,
+    prompt: Option<ResMut<YesNoPrompt>>,
 ) {
+    if let Some(mut prompt) = prompt {
+        clear_own_prompt(&mut prompt);
+    }
     providers.clear_route(MenuRoute::Linkshell);
     *form = LinkshellNamingForm::default();
     query.active = None;
+}
+
+fn is_own_question(text: &str) -> bool {
+    text == DROP_QUESTION || text == SWITCH_QUESTION
+}
+
+fn clear_own_prompt(prompt: &mut YesNoPrompt) {
+    if prompt
+        .0
+        .as_ref()
+        .is_some_and(|(text, _)| is_own_question(text))
+    {
+        prompt.0 = None;
+    }
+}
+
+/// Shows the open discard or switch question in the shared Yes | No window.
+fn publish_prompt(mode: Option<Res<InputMode>>, prompt: Option<ResMut<YesNoPrompt>>) {
+    let Some(mut prompt) = prompt else {
+        return;
+    };
+    let want = mode.as_deref().and_then(|mode| {
+        let InputMode::Menu(stack) = mode else {
+            return None;
+        };
+        let level = stack.current()?;
+        let text = match LinkshellPage::of(level.kind)? {
+            LinkshellPage::DropConfirm(_) => DROP_QUESTION,
+            LinkshellPage::SwitchConfirm(..) => SWITCH_QUESTION,
+            _ => return None,
+        };
+        Some((text.to_owned(), level.cursor.min(1)))
+    });
+    match want {
+        Some(want) => {
+            if prompt.0.as_ref() != Some(&want) {
+                prompt.0 = Some(want);
+            }
+        }
+        None => clear_own_prompt(&mut prompt),
+    }
 }
 
 /// The Link List query the open page waits on.
@@ -355,7 +402,11 @@ fn occupied(rows: &[HeldRow], slot: usize) -> bool {
 }
 
 /// An item whose group already has an equipped item cannot be selected.
+/// An unopened shell cannot be selected while No.1 holds an item.
 fn selectable(row: &HeldRow, rows: &[HeldRow]) -> bool {
+    if row.kind == HeldKind::New {
+        return !occupied(rows, 0);
+    }
     row.equipped.is_some()
         || !rows.iter().any(|other| {
             other.index != row.index
@@ -404,6 +455,8 @@ impl ItemAction {
 }
 
 const EQUIP_HELP: &str = "Activate Linkshell item and participate in its chat channel.";
+const DROP_QUESTION: &str = "Dispose of this item?";
+const SWITCH_QUESTION: &str = "Switch to this linkshell group?";
 const DROP_HELP: &str = "Dispose of this linkshell.";
 
 fn action_row(id: u64, label: &str, help: &str, action: MenuRowAction) -> MenuProviderRow {
@@ -451,14 +504,12 @@ fn action_rows(row: &HeldRow) -> Vec<MenuProviderRow> {
             domain(ItemAction::SetTwo, "Set as No.2", EQUIP_HELP),
             drop(),
         ],
-        (kind, Some(slot)) => {
-            // The reference shows the equip text for slot No.1 and this text for slot No.2.
-            let help = if slot == 0 {
-                EQUIP_HELP
-            } else {
-                "Deactivate Linkshell item and quit its chat channel."
-            };
-            let mut rows = vec![link_list(), domain(ItemAction::Unequip, "Unequip", help)];
+        (kind, Some(_)) => {
+            // The reference shows the equip text for either slot, pearl or shell.
+            let mut rows = vec![
+                link_list(),
+                domain(ItemAction::Unequip, "Unequip", EQUIP_HELP),
+            ];
             if kind != HeldKind::Pearl {
                 rows.push(domain(
                     ItemAction::CreatePearl,
@@ -490,9 +541,13 @@ fn page_content(
 }
 
 /// Every page of the route for the held rows, the root page first.
+/// `prompt_drawn` tells that the shared Yes | No window draws the questions.
+/// Then their pages are feature-owned and side by side with a blank title,
+/// which leaves the help bar empty as in the reference.
 fn pages(
     rows: &[HeldRow],
     roster: Option<(u8, &[RosterRow])>,
+    prompt_drawn: bool,
 ) -> Vec<(MenuPageId, MenuPageContent)> {
     let root_rows = rows
         .iter()
@@ -600,16 +655,21 @@ fn pages(
                         MenuRowAction::Domain(action.id(index)),
                     )
                 };
-                page_content(
-                    title,
-                    vec![answer(yes, "Yes"), answer(ItemAction::No, "No")],
-                    MenuVerticalPolicy::Wrap,
-                    MenuSurface::Generic,
-                )
+                let rows = vec![answer(yes, "Yes"), answer(ItemAction::No, "No")];
+                if prompt_drawn {
+                    page_content(
+                        "",
+                        rows,
+                        MenuVerticalPolicy::SideBySide,
+                        MenuSurface::FeatureOwned,
+                    )
+                } else {
+                    page_content(title, rows, MenuVerticalPolicy::Wrap, MenuSurface::Generic)
+                }
             };
             pages.push((
                 LinkshellPage::DropConfirm(index).id(),
-                question("Dispose of this item?", ItemAction::DropYes),
+                question(DROP_QUESTION, ItemAction::DropYes),
             ));
             if row.kind != HeldKind::New {
                 for (slot, yes) in [ItemAction::SwitchOne, ItemAction::SwitchTwo]
@@ -619,7 +679,7 @@ fn pages(
                     if occupied(rows, slot) {
                         pages.push((
                             LinkshellPage::SwitchConfirm(index, slot == 1).id(),
-                            question("Switch to this linkshell group?", yes),
+                            question(SWITCH_QUESTION, yes),
                         ));
                     }
                 }
@@ -636,6 +696,7 @@ fn publish(
     mut screen: Option<ResMut<LinkshellScreen>>,
     mut providers: ResMut<MenuProviders>,
     query: Res<RosterQuery>,
+    prompt: Option<Res<YesNoPrompt>>,
     mut published: Local<Vec<MenuPageId>>,
 ) {
     let rows = scene
@@ -680,6 +741,7 @@ fn publish(
     let pages = pages(
         &rows,
         query.active.map(|active| (active.index, roster.as_slice())),
+        prompt.is_some(),
     );
     for page in published.drain(..) {
         if pages.iter().all(|(id, _)| *id != page) {
@@ -874,8 +936,7 @@ fn press(form: &mut LinkshellNamingForm, focus: &mut NamingField, key: FormKey) 
         (_, Some(_), FormKey::Right) => *focus = NamingField::Ok,
         (_, Some(channel), FormKey::Confirm) => form.adjusting = Some(form.levels[channel]),
         (NamingField::Ok, _, FormKey::Right) => *focus = NamingField::Cancel,
-        // Left from the buttons is not observed. It reverses the observed Right moves.
-        (NamingField::Ok, _, FormKey::Left) => *focus = NamingField::Red,
+        (NamingField::Ok, _, FormKey::Left) => *focus = NamingField::Blue,
         (NamingField::Cancel, _, FormKey::Left) => *focus = NamingField::Ok,
         _ => {}
     }
@@ -1205,13 +1266,7 @@ mod tests {
         }
         assert_eq!(
             labels(&row(6, HeldKind::Pearl, 1, Some(1))),
-            [
-                list,
-                pair(
-                    "Unequip",
-                    "Deactivate Linkshell item and quit its chat channel."
-                ),
-            ]
+            [list, pair("Unequip", EQUIP_HELP),]
         );
     }
 
@@ -1235,7 +1290,7 @@ mod tests {
     #[test]
     fn mixed_inventory_dims_the_groups_that_have_an_equipped_item() {
         let enabled = |rows: Vec<HeldRow>| -> Vec<bool> {
-            pages(&rows, None)[0]
+            pages(&rows, None, true)[0]
                 .1
                 .rows
                 .iter()
@@ -1255,7 +1310,7 @@ mod tests {
             enabled(mixed(Some(13), Some(15))),
             [false, true, false, true, false]
         );
-        let labels: Vec<_> = pages(&mixed(None, None), None)[0]
+        let labels: Vec<_> = pages(&mixed(None, None), None, true)[0]
             .1
             .rows
             .iter()
@@ -1276,7 +1331,9 @@ mod tests {
     #[test]
     fn an_occupied_slot_gets_the_switch_question() {
         let has = |rows: &[HeldRow], page: LinkshellPage| {
-            pages(rows, None).iter().any(|(id, _)| *id == page.id())
+            pages(rows, None, true)
+                .iter()
+                .any(|(id, _)| *id == page.id())
         };
         let rows = mixed(Some(13), None);
         assert!(has(&rows, LinkshellPage::SwitchConfirm(12, false)));
@@ -1286,12 +1343,21 @@ mod tests {
             &mixed(None, None),
             LinkshellPage::SwitchConfirm(12, false)
         ));
-        let question = pages(&rows, None)
+        let question = pages(&rows, None, true)
             .into_iter()
             .find(|(id, _)| *id == LinkshellPage::SwitchConfirm(12, false).id())
             .unwrap()
             .1;
-        assert_eq!(question.title, "Switch to this linkshell group?");
+        assert_eq!(question.title, "");
+        assert_eq!(question.vertical, MenuVerticalPolicy::SideBySide);
+        assert_eq!(question.presentation.surface, MenuSurface::FeatureOwned);
+        let generic = pages(&rows, None, false)
+            .into_iter()
+            .find(|(id, _)| *id == LinkshellPage::SwitchConfirm(12, false).id())
+            .unwrap()
+            .1;
+        assert_eq!(generic.title, SWITCH_QUESTION);
+        assert_eq!(generic.vertical, MenuVerticalPolicy::Wrap);
         assert_eq!(
             question.rows[0].action,
             MenuRowAction::Domain(ItemAction::SwitchOne.id(12))
@@ -1308,6 +1374,43 @@ mod tests {
             })
         );
         assert_eq!(request(ItemAction::No, &rows[0]), None);
+    }
+
+    #[test]
+    fn an_unopened_shell_waits_while_no1_is_occupied() {
+        let mut rows = mixed(Some(14), None);
+        rows.push(row(20, HeldKind::New, 0, None));
+        let new = rows.len() - 1;
+        assert!(!selectable(&rows[new], &rows));
+        // Only No.1 is observed to hold it back; unequipping No.1 releases it.
+        rows[2].equipped = None;
+        rows[3].equipped = Some(1);
+        assert!(selectable(&rows[new], &rows));
+        rows[3].equipped = None;
+        assert!(selectable(&rows[new], &rows));
+    }
+
+    #[test]
+    fn questions_show_in_the_shared_prompt_and_clear_with_the_page() {
+        let mut app = App::new();
+        app.init_resource::<YesNoPrompt>();
+        let mut stack = kuluu_render::MenuStack::default();
+        stack.push(LinkshellPage::DropConfirm(6).kind());
+        stack.current_mut().unwrap().cursor = 1;
+        app.insert_resource(InputMode::Menu(stack))
+            .add_systems(Update, publish_prompt);
+        app.update();
+        assert_eq!(
+            app.world().resource::<YesNoPrompt>().0,
+            Some((DROP_QUESTION.to_owned(), 1))
+        );
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        app.update();
+        assert_eq!(app.world().resource::<YesNoPrompt>().0, None);
+        // Another feature's question stays.
+        app.world_mut().resource_mut::<YesNoPrompt>().0 = Some(("Stop?".into(), 0));
+        app.update();
+        assert!(app.world().resource::<YesNoPrompt>().0.is_some());
     }
 
     #[test]
@@ -1454,8 +1557,16 @@ mod tests {
         assert_eq!(focus, NamingField::Ok);
         // OK does nothing without a name.
         assert_eq!(press(&mut form, &mut focus, Confirm), FormOutcome::Stay);
+        // Left from OK selects the last slider; Left from Cancel returns to OK.
+        press(&mut form, &mut focus, Left);
+        assert_eq!(focus, NamingField::Blue);
+        press(&mut form, &mut focus, Right);
+        assert_eq!(focus, NamingField::Ok);
         press(&mut form, &mut focus, Right);
         assert_eq!(focus, NamingField::Cancel);
+        press(&mut form, &mut focus, Left);
+        assert_eq!(focus, NamingField::Ok);
+        press(&mut form, &mut focus, Right);
         presses(&mut form, &mut focus, &[Right, Up]);
         assert_eq!(focus, NamingField::Cancel);
         assert_eq!(press(&mut form, &mut focus, Confirm), FormOutcome::Close);
@@ -1600,7 +1711,7 @@ mod tests {
         let mut value = answered(5, 2);
         value.self_char_id = Some(12);
         let roster = roster_rows(&value, Some(query(6, 5, 2)));
-        let pages = pages(&equipped, Some((6, roster.as_slice())));
+        let pages = pages(&equipped, Some((6, roster.as_slice())), true);
         let page = |wanted: MenuPageId| pages.iter().find(|(id, _)| *id == wanted).map(|(_, c)| c);
         let members = page(LinkshellPage::Members(6).id()).unwrap();
         assert_eq!(members.rows.len(), 2);
@@ -1624,7 +1735,7 @@ mod tests {
     #[test]
     fn an_unanswered_list_still_publishes_an_empty_members_page() {
         let equipped = [row(6, HeldKind::Shell, 5, Some(0))];
-        let pages = pages(&equipped, None);
+        let pages = pages(&equipped, None, true);
         let members = pages
             .iter()
             .find(|(id, _)| *id == LinkshellPage::Members(6).id())
