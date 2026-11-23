@@ -327,10 +327,10 @@ enum MemberPart {
     Zone,
 }
 
-/// Where each cell starts, as a share of the row width.
-const EMBLEM_START: f32 = 47.0;
-const NAME_START: f32 = 55.0;
-const ZONE_START: f32 = 77.0;
+/// The job text cell is as wide as its longest text, `[WHM99/WHM49]Hum`, with the shell badge before it.
+const JOBS_WIDTH: style::Length = style::Length::points(168.0);
+/// Room for a name of ten letters.
+const NAME_WIDTH: style::Length = style::Length::points(84.0);
 const EMBLEM_SIZE: style::Length = style::Length::points(14.0);
 const MEMBER_TEXT: style::Length = style::Length::points(11.0);
 
@@ -896,6 +896,7 @@ fn update_held_surface(
                 .iter()
                 .map(|member| MenuListRow {
                     leading_icon: true,
+                    label_width: Some(JOBS_WIDTH),
                     ..MenuListRow::new(&member.jobs)
                 })
                 .collect(),
@@ -973,18 +974,19 @@ fn update_held_surface(
 }
 
 fn spawn_member_cells(row: &mut ChildSpawnerCommands, slot: usize) {
-    let cell = |part: MemberPart, start: f32| {
+    // The cells are flex children after the job text, so each row's badge,
+    // name and zone start where the previous cell ends.
+    let cell = |part: MemberPart| {
         (
             MemberCell { row: slot, part },
             Node {
                 display: Display::None,
-                position_type: PositionType::Absolute,
-                left: Val::Percent(start),
+                flex_shrink: 0.0,
                 ..default()
             },
         )
     };
-    let mut emblem = cell(MemberPart::Emblem, EMBLEM_START);
+    let mut emblem = cell(MemberPart::Emblem);
     emblem.1.width = EMBLEM_SIZE.val();
     emblem.1.height = EMBLEM_SIZE.val();
     emblem.1.align_items = AlignItems::Center;
@@ -1003,12 +1005,14 @@ fn spawn_member_cells(row: &mut ChildSpawnerCommands, slot: usize) {
             TextColor(Color::WHITE),
         ));
     });
-    for (part, start) in [
-        (MemberPart::Name, NAME_START),
-        (MemberPart::Zone, ZONE_START),
-    ] {
+    for part in [MemberPart::Name, MemberPart::Zone] {
+        let (marker, mut node) = cell(part);
+        if part == MemberPart::Name {
+            node.width = NAME_WIDTH.val();
+        }
         row.spawn((
-            cell(part, start),
+            marker,
+            node,
             Text::new(""),
             TextLayout::no_wrap(),
             style::text_font(MEMBER_TEXT),
@@ -1031,6 +1035,7 @@ fn update_member_cells(
         Option<&mut TextColor>,
         Option<&mut BackgroundColor>,
         Option<&Children>,
+        Option<&mut Visibility>,
     )>,
     mut texts: Query<&mut Text, Without<MemberCell>>,
 ) {
@@ -1038,11 +1043,9 @@ fn update_member_cells(
     let cursor = open
         .filter(|(page, _, _)| page.shows_members())
         .map(|(_, cursor, _)| cursor);
-    for (cell, mut node, text, color, fill, children) in &mut cells {
+    for (cell, mut node, text, color, fill, children, visibility) in &mut cells {
         let member = cursor.and_then(|_| screen.members.get(cell.row));
-        let display = if member.is_some()
-            && (cell.part != MemberPart::Emblem || member.is_some_and(|m| m.emblem.is_some()))
-        {
+        let display = if member.is_some() {
             Display::Flex
         } else {
             Display::None
@@ -1055,6 +1058,17 @@ fn update_member_cells(
         };
         match cell.part {
             MemberPart::Emblem => {
+                // A hidden member keeps the badge's room so the names line up.
+                let want = if member.emblem.is_some() {
+                    Visibility::Inherited
+                } else {
+                    Visibility::Hidden
+                };
+                if let Some(mut visibility) = visibility {
+                    if *visibility != want {
+                        *visibility = want;
+                    }
+                }
                 let Some((nation, rank)) = member.emblem else {
                     continue;
                 };

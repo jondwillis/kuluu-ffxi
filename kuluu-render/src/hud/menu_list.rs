@@ -69,6 +69,9 @@ pub(super) struct MenuListRow {
     pub label_inset: Option<Length>,
     pub label_tint: Option<Color>,
     pub detail_column: bool,
+    /// A fixed width for the label cell, so cells the owner adds after it
+    /// line up from row to row. The cell grows to fill the row otherwise.
+    pub label_width: Option<Length>,
 }
 
 impl MenuListRow {
@@ -82,6 +85,7 @@ impl MenuListRow {
             label_inset: None,
             label_tint: None,
             detail_column: false,
+            label_width: None,
         }
     }
 }
@@ -422,6 +426,19 @@ fn draw_menu_lists(
                     };
                     if cell_node.padding.left != inset {
                         cell_node.padding.left = inset;
+                    }
+                    let (width, grow) = match row.label_width {
+                        Some(width) => (width.val(), 0.0),
+                        None => (Val::Auto, 1.0),
+                    };
+                    if cell_node.width != width {
+                        cell_node.width = width;
+                    }
+                    if cell_node.flex_grow != grow {
+                        cell_node.flex_grow = grow;
+                    }
+                    if cell_node.flex_shrink != if grow == 0.0 { 0.0 } else { 1.0 } {
+                        cell_node.flex_shrink = if grow == 0.0 { 0.0 } else { 1.0 };
                     }
                     let want = focus_fill(list.cursor == Some(slot));
                     if *fill != want {
