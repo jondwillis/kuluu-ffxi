@@ -13444,12 +13444,11 @@
   {
    "family": "map",
    "scenario": "Map: pan with numpad 8/2/4/6 and W/A/S/D",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-rvly.1",
-   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e11 (ref1/mk_numpad8.png, mk_w.png, mk_a.png, nat1/mk_d.png)",
+   "evidence": "artifacts/parity-survey-61fc/g4/ref1/mk_*.png and artifacts/rvly.1-c7a1/r1 (reference live trial 2026-11-23); artifacts/rvly.1-c7a1/n1, n3 (Kuluu 8ec7eb7b)",
    "identity": "november-instrumented-audio",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu does not pan; W/D move the character behind the map"
+   "reason": "Re-trial 2026-11-23 after 8ec7eb7b: numpad 8/2/4/6 and W/A/S/D pan the map in the reference directions at about 15 px per frame (reference 15 px/frame at any zoom), stopping at the edge, while the character stays still; the character walks again after the map closes."
   },
   {
    "family": "map",
