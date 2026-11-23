@@ -33,5 +33,16 @@ The original named dispatcher, item route, and distance-check spans agree after 
 The inventory-name and slot evidence covers exact English names and one occupied stack.
 Other item descriptor families and duplicate stack selection require separate comparisons.
 
+Kuluu used the active Mining Point at actor ID 17481850 and index 122.
+The slash handler submitted one trade command with Main slot 21 and count one.
+The full-bag run displayed the inventory-full line and reduced the Pickaxe stack from five to four.
+With one empty slot, Kuluu displayed the mining result and published tin ore in Main slot 31.
+Both successful comparisons displayed the ore name in green and retained the five-Pickaxe stack.
+The reference found copper ore. The reward depends on the server roll.
+The Kuluu source is `e99b6cff` and the executable SHA-256 is
+`3fc94686817a4f57f29c3a0286a82c38a260ddfe956ff2f4ec0535d2f4ca960c`.
+Kuluu used the baseline menu profile and Minimum graphics at 30 FPS.
+Animation timing and the exact out-of-range feedback remain unverified.
+
 See [November field observations](november-field-survey-20261120.json) and
 [October town observations](named-item-town-observations.json) for the paired scenarios and stored evidence.

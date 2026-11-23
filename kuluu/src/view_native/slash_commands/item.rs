@@ -1,6 +1,7 @@
 use bevy::prelude::{App, Plugin};
-use kuluu_render::input_mode::SubTargetAction;
+use kuluu_render::{hud::trade::within_trade_range, input_mode::SubTargetAction};
 use kuluu_session::state::AgentCommand;
+use kuluu_snapshot::{status_type, EntityKind};
 
 use super::{
     command_error, resolve_command_target, split_command_args, Command, CommandSet,
@@ -48,7 +49,7 @@ fn parse_item(ctx: &SlashCtx) -> SlashOutcome {
     else {
         return command_error(ctx);
     };
-    if used != target.len() || Some(target_id) != ctx.self_char_id || target_index == 0 {
+    if used != target.len() || target_index == 0 {
         return command_error(ctx);
     }
     let Some(item) = gear.inventory.iter().find(|item| {
@@ -61,6 +62,30 @@ fn parse_item(ctx: &SlashCtx) -> SlashOutcome {
     }) else {
         return command_error(ctx);
     };
+    if Some(target_id) != ctx.self_char_id {
+        // The standard general-item DAT range uses the reference's offer branch.
+        // Other descriptor families can carry an ordinary-use action.
+        if item.container != 0 || !(1..0x1000).contains(&item.item_no) {
+            return command_error(ctx);
+        }
+        let Some(npc) = ctx.entities.iter().find(|entity| {
+            entity.id == target_id
+                && entity.act_index == target_index
+                && entity.kind == EntityKind::Npc
+                && !entity.char_flags.monster
+                && entity.status != status_type::DISAPPEAR
+        }) else {
+            return command_error(ctx);
+        };
+        if !within_trade_range(ctx.self_pos, npc.pos) {
+            return command_error(ctx);
+        }
+        return SlashOutcome::Command(AgentCommand::NpcTrade {
+            target_id,
+            target_index,
+            offer: vec![(item.index, 1)],
+        });
+    }
     SlashOutcome::Command(AgentCommand::UseItem {
         container: item.container,
         slot: item.index,

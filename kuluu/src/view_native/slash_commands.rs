@@ -7720,6 +7720,87 @@ mod tests {
     }
 
     #[test]
+    fn named_item_offers_one_held_item_to_an_in_range_npc() {
+        let mut point = ent(17_481_849, "Mining Point", EntityKind::Npc, 6.0, 0.0);
+        point.act_index = 121;
+        let item = kuluu_snapshot::InventoryItem {
+            container: 0,
+            index: 19,
+            item_no: 605,
+            quantity: 5,
+            locked: false,
+            unselectable: false,
+            charges_remaining: None,
+            next_use_vana_ts: None,
+            use_delay_end_vana_ts: None,
+            ready: None,
+            bazaar_price: 0,
+        };
+        let parse = |line: &str, actor: WireEntity, item| {
+            let target_id = actor.id;
+            parse_slash_with(
+                line,
+                &all_plugin_commands(),
+                &test_surface(),
+                &[actor],
+                origin(),
+                Some(target_id),
+                None,
+                Some(1),
+                &[],
+                kuluu_render::fishing_spot::FishingGate::Ready,
+                None,
+                None,
+                SlashFacts {
+                    gear: Some(GearFacts {
+                        inventory: &[item],
+                        equipped: &[],
+                        main_job: 1,
+                        main_level: 99,
+                        item_names: &|_| vec!["Pickaxe".to_owned()],
+                    }),
+                    ..Default::default()
+                },
+            )
+        };
+        let line = "/item \"Pickaxe\" <t>";
+        assert!(matches!(
+            parse(line, point.clone(), item),
+            SlashOutcome::Command(AgentCommand::NpcTrade {
+                target_id: 17_481_849,
+                target_index: 121,
+                offer,
+            }) if offer == [(19, 1)]
+        ));
+
+        let mut far = point.clone();
+        far.pos.x = 6.01;
+        assert!(is_command_error(&parse(line, far, item), line));
+        let mut monster = point.clone();
+        monster.char_flags.monster = true;
+        assert!(is_command_error(&parse(line, monster, item), line));
+        let mut gone = point.clone();
+        gone.status = kuluu_snapshot::status_type::DISAPPEAR;
+        assert!(is_command_error(&parse(line, gone, item), line));
+        let wrong_index = "/item \"Pickaxe\" 17481849 122";
+        assert!(is_command_error(
+            &parse(wrong_index, point.clone(), item),
+            wrong_index
+        ));
+        assert!(is_command_error(
+            &parse(
+                line,
+                point,
+                kuluu_snapshot::InventoryItem {
+                    container: 1,
+                    ..item
+                }
+            ),
+            line
+        ));
+    }
+
+    #[test]
     fn item_action_plugin_claims_the_named_route_only_once() {
         let mut app = App::new();
         app.init_resource::<SlashCommandRegistry>();
