@@ -458,6 +458,20 @@ mod tests {
         assert_eq!(bar_help(&state, &library).unwrap().0, "MacroPalette");
     }
 
+    /// The header follows the cursor slot, so a titled macro names itself and
+    /// an untitled slot falls back to MacroPalette (kuluu-next-vxne.17).
+    #[test]
+    fn help_title_follows_the_cursor_slot() {
+        let mut library = library_with(0, "Find");
+        library.sets.get_mut(&0).unwrap()[1].name = "Pos".into();
+        let mut state = MacroBarState::default();
+        state.show(MacroRow::Ctrl);
+        state.step_cursor(true);
+        assert_eq!(bar_help(&state, &library).unwrap().0, "Pos");
+        state.step_cursor(true);
+        assert_eq!(bar_help(&state, &library).unwrap().0, "MacroPalette");
+    }
+
     #[test]
     fn sets_and_cursor_wrap() {
         let mut library = MacroLibrary::default();
