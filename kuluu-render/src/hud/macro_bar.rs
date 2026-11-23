@@ -6,11 +6,21 @@
 //! ("Macro Set Book01 (#1)"). The cursor starts on slot 1 for each hold.
 //! The host loads [`MacroLibrary`] per character; the client input owner
 //! drives [`MacroBarState`] and runs the macros.
+//!
+//! Config > Misc. 2 picks the palette's size and position
+//! (artifacts/macro-palette-568a/matrix.json, kuluu-next-vxne.8.2). Compact
+//! keeps ten slots and the row height at about 55% of the Full slot pitch and
+//! clips longer titles. Dynamic starts at the left margin and moves right of
+//! the HP/MP/TP panel while that panel shows. Static always starts right of
+//! the panel's span. The host publishes [`MacroPaletteLayout`].
 use std::collections::HashMap;
 
 use bevy::prelude::*;
 
+use crate::hud::combat_vitals::CombatVitalsFrame;
+use crate::hud::combat_vitals_presentation::CombatVitalsPresentationSet;
 use crate::hud::item_ui::{framed_box, text_font, theme};
+use crate::hud::style::{space, Length};
 
 pub const MACRO_LINES: usize = 6;
 /// Ctrl1-0 then Alt1-0.
@@ -184,8 +194,66 @@ struct MacroBarName(u8);
 #[derive(Component, Clone, Copy)]
 struct MacroBarKey(u8);
 
-const CELL_W: f32 = 84.0;
-const CELL_H: f32 = 36.0;
+const CELL_W: Length = Length::points(84.0);
+/// Compact slot width over Full, from the paired reference frames.
+const COMPACT_SCALE: f32 = 0.55;
+const CELL_H: Length = Length::points(36.0);
+const ROW_GAP: Length = Length::points(2.0);
+/// Space between the HP/MP/TP panel and a palette that sits beside it.
+const VITALS_GAP: Length = space::GUTTER;
+
+/// Config > Misc. 2 Macro Palette Size.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum MacroPaletteSize {
+    #[default]
+    Full,
+    Compact,
+}
+
+impl MacroPaletteSize {
+    pub fn cell_width(self) -> Length {
+        match self {
+            Self::Full => CELL_W,
+            Self::Compact => CELL_W.times(COMPACT_SCALE),
+        }
+    }
+}
+
+/// Config > Misc. 2 Macro Palette Position.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum MacroPalettePosition {
+    #[default]
+    Dynamic,
+    Static,
+}
+
+/// The confirmed Config choices. The default is the observed Full Dynamic.
+#[derive(Resource, Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct MacroPaletteLayout {
+    pub size: MacroPaletteSize,
+    pub position: MacroPalettePosition,
+}
+
+impl MacroPaletteLayout {
+    /// Whether the row starts right of the HP/MP/TP panel's span.
+    pub fn reserves_vitals(self, vitals_shown: bool) -> bool {
+        match self.position {
+            MacroPalettePosition::Dynamic => vitals_shown,
+            MacroPalettePosition::Static => true,
+        }
+    }
+
+    /// Distance from the viewport's left edge to the first slot.
+    pub fn left_inset(self, vitals_shown: bool) -> Length {
+        if self.reserves_vitals(vitals_shown) {
+            space::MARGIN
+                .plus(crate::hud::combat_vitals_presentation::PANEL_WIDTH)
+                .plus(VITALS_GAP)
+        } else {
+            space::MARGIN
+        }
+    }
+}
 
 /// Presents [`MacroBarState`] over [`MacroLibrary`] and publishes the help
 /// bar content. Input and execution belong to the client's macro owner.
@@ -196,8 +264,14 @@ impl Plugin for MacroBarPlugin {
         app.init_resource::<MacroLibrary>()
             .init_resource::<MacroBarState>()
             .init_resource::<MacroBarHelp>()
+            .init_resource::<MacroPaletteLayout>()
             .add_systems(Startup, spawn_macro_bar)
-            .add_systems(Update, update_macro_bar);
+            .add_systems(
+                Update,
+                (update_macro_bar, layout_macro_bar)
+                    .chain()
+                    .after(CombatVitalsPresentationSet),
+            );
     }
 }
 
@@ -208,10 +282,10 @@ fn spawn_macro_bar(mut commands: Commands) {
             MacroBarRoot,
             Node {
                 position_type: PositionType::Absolute,
-                top: Val::Px(48.0),
-                left: Val::Px(8.0),
+                top: space::BELOW_TOP_ROW.val(),
+                left: space::MARGIN.val(),
                 flex_direction: FlexDirection::Row,
-                column_gap: Val::Px(2.0),
+                column_gap: ROW_GAP.val(),
                 display: Display::None,
                 ..default()
             },
@@ -220,8 +294,9 @@ fn spawn_macro_bar(mut commands: Commands) {
         .with_children(|row| {
             for i in 0..SLOTS_PER_ROW {
                 let (mut node, bg, border) = framed_box();
-                node.width = Val::Px(CELL_W);
-                node.height = Val::Px(CELL_H);
+                node.width = CELL_W.val();
+                node.height = CELL_H.val();
+                node.overflow = Overflow::clip();
                 node.flex_direction = FlexDirection::Column;
                 node.justify_content = JustifyContent::SpaceBetween;
                 row.spawn((MacroBarCell(i), node, bg, border))
@@ -246,6 +321,29 @@ fn spawn_macro_bar(mut commands: Commands) {
                     });
             }
         });
+}
+
+/// Applies the confirmed size and position to the one row. Runs when the
+/// choice or the vitals panel's presence changes.
+fn layout_macro_bar(
+    layout: Res<MacroPaletteLayout>,
+    vitals: Option<Res<CombatVitalsFrame>>,
+    mut root_q: Query<&mut Node, (With<MacroBarRoot>, Without<MacroBarCell>)>,
+    mut cell_q: Query<&mut Node, With<MacroBarCell>>,
+) {
+    let vitals_shown = vitals.as_ref().is_some_and(|frame| frame.0.is_some());
+    let left = layout.left_inset(vitals_shown).val();
+    let width = layout.size.cell_width().val();
+    if let Ok(mut root) = root_q.single_mut() {
+        if root.left != left {
+            root.left = left;
+        }
+    }
+    for mut cell in &mut cell_q {
+        if cell.width != width {
+            cell.width = width;
+        }
+    }
 }
 
 #[allow(clippy::type_complexity)]
@@ -313,6 +411,29 @@ mod tests {
         let mut library = MacroLibrary::default();
         library.sets.insert(MacroLibrary::set_index(0, 0), set);
         library
+    }
+
+    #[test]
+    fn compact_slots_are_about_55_percent_of_full() {
+        let full = MacroPaletteSize::Full.cell_width().pt();
+        let compact = MacroPaletteSize::Compact.cell_width().pt();
+        assert!((compact / full - 0.55).abs() < 1e-4);
+    }
+
+    /// Reference trial: Dynamic reserves the vitals span only while engaged,
+    /// Static always.
+    #[test]
+    fn position_decides_when_the_row_clears_the_vitals_panel() {
+        let dynamic = MacroPaletteLayout::default();
+        let fixed = MacroPaletteLayout {
+            position: MacroPalettePosition::Static,
+            ..dynamic
+        };
+        assert_eq!(dynamic.left_inset(false), space::MARGIN);
+        assert!(dynamic.left_inset(true) > dynamic.left_inset(false));
+        assert_eq!(fixed.left_inset(false), dynamic.left_inset(true));
+        assert_eq!(fixed.left_inset(true), dynamic.left_inset(true));
+        assert!(dynamic.left_inset(true).pt() >= space::MARGIN.pt() + 128.0);
     }
 
     #[test]

@@ -23,6 +23,7 @@ fn app_on(page: ConfigPageId) -> App {
         .init_resource::<WorldKeyClaims>()
         .init_resource::<ClientOptions>()
         .init_resource::<AudioMuteState>()
+        .init_resource::<kuluu_render::hud::macro_bar::MacroPaletteLayout>()
         .init_resource::<SceneState>()
         .init_resource::<ButtonInput<KeyCode>>()
         .init_resource::<Time>()
@@ -33,6 +34,7 @@ fn app_on(page: ConfigPageId) -> App {
                 config_page_input_system,
                 apply_config_edits,
                 sync_config_store,
+                apply_macro_palette_layout,
                 publish_config_values,
                 apply_camera_axes,
                 apply_item_auto_sort,
@@ -451,4 +453,73 @@ fn a_custom_preset_shows_as_compact_2() {
     let path = dir.path().join("keybinds.json");
     let app = keyboard_app(&path, Some(kuluu_render::Preset::Custom));
     assert_eq!(value(&app, ConfigKey::KEYBOARD_SIZE), 2);
+}
+
+fn palette_layout(app: &App) -> MacroPaletteLayout {
+    *app.world().resource::<MacroPaletteLayout>()
+}
+
+#[test]
+fn a_fresh_character_has_the_full_dynamic_palette() {
+    let mut app = app_on(ConfigPageId::Misc2);
+    app.update();
+    assert_eq!(palette_layout(&app), MacroPaletteLayout::default());
+}
+
+#[test]
+fn the_palette_rows_publish_the_confirmed_size_and_position() {
+    let mut app = app_on(ConfigPageId::Misc2);
+    app.update();
+    // Keyboard Size is 3 rows down; Background Aspect Ratio, Key Assignment
+    // and Macro Palette Size follow it.
+    let mut keys = vec![Key::ArrowDown; 6];
+    keys.extend([Key::ArrowRight, Key::Enter]);
+    press(&mut app, &keys);
+    assert_eq!(value(&app, MACRO_PALETTE_SIZE), 1);
+    assert_eq!(palette_layout(&app).size, MacroPaletteSize::Compact);
+    assert_eq!(palette_layout(&app).position, MacroPalettePosition::Dynamic);
+    // The cursor keeps its option column between choice rows, so Compact's
+    // column is already Static on the next row.
+    press(&mut app, &[Key::ArrowDown, Key::Enter]);
+    assert_eq!(value(&app, MACRO_PALETTE_POSITION), 1);
+    assert_eq!(
+        palette_layout(&app),
+        MacroPaletteLayout {
+            size: MacroPaletteSize::Compact,
+            position: MacroPalettePosition::Static,
+        }
+    );
+}
+
+#[test]
+fn the_palette_choice_is_kept_per_character_across_a_restart() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("client-config.json");
+    let run = |id: u32, edit: bool| {
+        let mut app = app_on(ConfigPageId::Misc2);
+        app.insert_resource(ConfigStoreRes::new(Some(ConfigStore::new(&path))));
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_char_id = Some(id);
+        app.update();
+        if edit {
+            let mut keys = vec![Key::ArrowDown; 7];
+            keys.extend([Key::ArrowRight, Key::Enter]);
+            press(&mut app, &keys);
+        }
+        app.update();
+        palette_layout(&app)
+    };
+    let static_full = MacroPaletteLayout {
+        size: MacroPaletteSize::Full,
+        position: MacroPalettePosition::Static,
+    };
+    assert_eq!(run(31, true), static_full);
+    assert_eq!(run(31, false), static_full, "the next session restores it");
+    assert_eq!(
+        run(32, false),
+        MacroPaletteLayout::default(),
+        "another character starts from the defaults"
+    );
 }

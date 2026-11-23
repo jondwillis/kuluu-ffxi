@@ -48,7 +48,7 @@ impl Plugin for CombatVitalsPresentationPlugin {
 
 /// Panel span. The reference panel is a little wider than the right-column
 /// panels, which leaves the gauges about as long as the Solo HP gauge.
-const PANEL_WIDTH: Length = Length::points(128.0);
+pub(super) const PANEL_WIDTH: Length = Length::points(128.0);
 const PANEL_PADDING: UiRect = UiRect::axes(Length::points(4.0).val(), Length::points(5.0).val());
 /// Row pitch. Glyphs are taller than the gauges, so rows have a fixed height
 /// and the text centres on its gauge.
