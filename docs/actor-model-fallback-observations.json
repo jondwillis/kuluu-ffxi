@@ -83,6 +83,35 @@
     "fixture_admission": "Loader-initial bytes are an explicit controlled input. They are not a claim about later runtime writes or ordinary startup.",
     "lifetime": "The shared pointer and bytes remain stable during the tested calls. Concurrent mutation and complete runtime lifetime remain unqualified."
   },
+  "startup_and_zone_samples": {
+    "scenario": "Named local trial character in West Ronfaure. Each executable was sampled through lobby, character list, confirmation, zone entry, and eight in-zone reads.",
+    "settings": "Baseline launcher. The running clients logged disabled scene effects, zero replacement textures, and the single control addon. No game or adapter changes.",
+    "observations": [
+      "Both original images place the 24-byte fallback in the writable virtual tail beyond file-backed data.",
+      "The wrapper, selection, and payload instruction spans agree after accounting for relocated addresses.",
+      "Disassembly identified two direct references in each build. Both return the fallback address.",
+      "All 64 sampled records were zero. Each read checked both original fallback-pointer instructions against the expected build address.",
+      "Both clients exited normally. Inventory, position, and objectives matched the saved offline state."
+    ],
+    "october": {
+      "game_build": "30261006_0",
+      "reference_executable_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+      "samples": 32,
+      "sample_report_sha256": "2b91f09528ad3f53bc9c17085c54eb14b6b04b2b9b139deae8e875564cdda3fd"
+    },
+    "november": {
+      "game_build": "30261102_0",
+      "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+      "original_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+      "unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+      "reference_executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+      "samples": 32,
+      "sample_report_sha256": "4c6877d4a219c4e673b8175dbcff9fde9a17d9610bce1b9faf9e8c295d5784ad"
+    },
+    "reference_mapping_sha256": "80b3780d86f613403b9741f9a8a811706f9eca6ff73f365a80dfa799b38fa52f",
+    "admission": "Use the verified zero record for the controlled unavailable-model branch.",
+    "limits": "Sampling starts when the control addon serves requests. Computed aliases, writes between reads, and later untested runtime states remain unqualified."
+  },
   "provider_ownership": {
     "state": "Original wrapper and selector own selection. The adapter owns controlled lookup inputs and loader-initial memory preparation.",
     "ordering": "Group selection precedes model payload selection. Non-null data bypasses wrapper fallback selection.",
@@ -105,7 +134,7 @@
   "limitations": [
     "No complete actor or zone scheduler update has completed. This does not establish overlap admission or teardown safety.",
     "Actual model loading and lower lookup internals remain controlled. Predicate true branches and other selector values remain unqualified.",
-    "Loader-initial zeros do not establish later fallback initialization or live geometry values.",
+    "The live samples establish record contents in the observed phases. Live model geometry and all later states remain open.",
     "Cached view/projection initialization, successful model playback and paired native/reference rendering remain open."
   ]
 }
