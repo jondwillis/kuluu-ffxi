@@ -54,8 +54,20 @@ impl Plugin for CursorPlugin {
     }
 }
 
-fn rotate_writer_system(pointer: Res<MousePointer>, mut req: ResMut<CursorRequests>) {
-    req.rotate = (pointer.left && pointer.left_dragged) || (pointer.right && pointer.right_dragged);
+/// A drag that turns the camera shows the rotate cursor and locks the pointer. Behind the player a
+/// left drag walks instead ([`crate::mouse::pointer_walk_system`]), so the cursor stays free and
+/// visible; Type 2 steers by where it sits against the window centre. Whether the reference hides
+/// the cursor during a walking drag is unobserved.
+fn rotate_writer_system(
+    pointer: Res<MousePointer>,
+    camera_mode: Option<Res<crate::camera::CameraMode>>,
+    mut req: ResMut<CursorRequests>,
+) {
+    let left_aims = camera_mode
+        .as_deref()
+        .is_some_and(|mode| *mode == crate::camera::CameraMode::FirstPerson);
+    req.rotate = (left_aims && pointer.left && pointer.left_dragged)
+        || (pointer.right && pointer.right_dragged);
 }
 
 fn entity_hover_writer_system(hovered: Res<HoveredEntity>, mut req: ResMut<CursorRequests>) {
@@ -208,5 +220,28 @@ mod tests {
             CursorStyle::Arrow
         };
         assert_eq!(want, CursorStyle::Arrow);
+    }
+
+    #[test]
+    fn only_a_camera_drag_asks_for_the_rotate_cursor() {
+        let rotate = |mode: crate::camera::CameraMode, left: bool| {
+            let mut app = App::new();
+            app.insert_resource(MousePointer {
+                left,
+                left_dragged: left,
+                right: !left,
+                right_dragged: !left,
+                ..Default::default()
+            })
+            .insert_resource(mode)
+            .init_resource::<CursorRequests>()
+            .add_systems(Update, rotate_writer_system);
+            app.update();
+            app.world().resource::<CursorRequests>().rotate
+        };
+        use crate::camera::CameraMode::{Chase, FirstPerson};
+        assert!(!rotate(Chase, true), "a walking left drag keeps the cursor");
+        assert!(rotate(Chase, false));
+        assert!(rotate(FirstPerson, true));
     }
 }

@@ -364,6 +364,47 @@ impl Default for CameraAxes {
     }
 }
 
+/// The Config > Mouse/Cam. Camera View choice. Under `Normal` only manual input and the eye's
+/// distance band move the chase yaw. Under `ChaseCam`, character movement starts a swing of the
+/// eye round the player toward the point behind the character's facing ([`chase_swing_step`]).
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum CameraView {
+    #[default]
+    Normal,
+    ChaseCam,
+}
+
+/// The share of the Chase Cam swing's remaining angle left after one 30 FPS frame. With the player
+/// standing, the reference kept 0.944 to 0.949 of it per frame across six traces.
+pub const CHASE_SWING_KEEP_PER_FRAME: f32 = 0.946;
+
+/// The swing's dead zone half-width, `acos(0.99)`: a step never takes the camera nearer behind
+/// than this, and a camera inside it does not swing. So the swing ends abruptly and never fully
+/// centres. The reference ended 0.1386 to 0.1411 rad round in five trials, its last step short.
+pub const CHASE_SWING_DEADZONE: f32 = 0.1415;
+
+/// Slack on [`CHASE_SWING_DEADZONE`] for a camera that a step left on its edge, so float error in
+/// the rig's re-derived yaw does not keep a stationary swing alive with steps too small to see.
+const CHASE_SWING_DEADZONE_SLACK: f32 = 1e-3;
+
+/// The swing does not act while the camera is more than this far round from behind the
+/// character, that is while the character faces the camera. The reference walking toward its
+/// camera stopped swinging between 1.9 and 2.2 rad.
+pub const CHASE_SWING_FACING_LIMIT: f32 = 2.0 * std::f32::consts::FRAC_PI_3;
+
+/// One frame of the Chase Cam swing for a camera `rel` radians round from behind the character
+/// (chase yaw minus the behind yaw, wrapped to -pi..pi), over `dt` seconds. Returns the yaw step
+/// to add, or `None` when the swing does not act: inside the dead zone or past the facing limit.
+pub fn chase_swing_step(rel: f32, dt: f32) -> Option<f32> {
+    let off = rel.abs();
+    if off < CHASE_SWING_DEADZONE + CHASE_SWING_DEADZONE_SLACK || off > CHASE_SWING_FACING_LIMIT {
+        return None;
+    }
+    let keep = CHASE_SWING_KEEP_PER_FRAME.powf(dt * 30.0);
+    let next = (off * keep).max(CHASE_SWING_DEADZONE);
+    Some(rel.signum() * (next - off))
+}
+
 impl ChaseCamera {
     /// The reference seats its zone-in eye this far behind the anchor, horizontally.
     pub const RESTING_STANDOFF: f32 = 4.0;
@@ -1798,5 +1839,65 @@ mod tests {
             third_person_anchor_y(Some(&baked(None))),
             anchor_bias_y(MESH_EXTENT)
         );
+    }
+
+    /// Steps a swing from `rel` at `dt` until it stops; returns the final rel and the step count.
+    fn run_swing(mut rel: f32, dt: f32) -> (f32, usize) {
+        let mut steps = 0;
+        while let Some(step) = chase_swing_step(rel, dt) {
+            rel += step;
+            steps += 1;
+            assert!(steps < 10_000, "the swing never stopped");
+        }
+        (rel, steps)
+    }
+
+    #[test]
+    fn chase_swing_closes_the_reference_share_per_frame() {
+        // Reference sidestep trace, player standing: rel -0.549 at frame 54, -0.464 at frame 57.
+        let mut rel = -0.549_f32;
+        for _ in 0..3 {
+            rel += chase_swing_step(rel, 1.0 / 30.0).unwrap();
+        }
+        assert!((rel - -0.464).abs() < 0.005, "rel after three frames {rel}");
+    }
+
+    #[test]
+    fn chase_swing_stops_on_the_dead_zone_edge_at_the_reference_frame() {
+        // Reference sidestep: -0.549 at frame 54, last step at frame 79 to -0.1402.
+        let (rel, steps) = run_swing(-0.549, 1.0 / 30.0);
+        assert!((rel - -0.1402).abs() < 0.003, "final rel {rel}");
+        assert!(steps.abs_diff(25) <= 3, "{steps} steps");
+        // Reference six-frame tap: -0.1754 at frame 54, stopped at -0.1407 at frame 58.
+        let (rel, steps) = run_swing(-0.1754, 1.0 / 30.0);
+        assert!((rel - -0.1407).abs() < 0.003, "final rel {rel}");
+        assert_eq!(steps, 4);
+        // A camera already inside the dead zone keeps its offset.
+        assert_eq!(chase_swing_step(0.13, 1.0 / 30.0), None);
+        assert_eq!(chase_swing_step(-0.14, 1.0 / 30.0), None);
+    }
+
+    #[test]
+    fn chase_swing_holds_off_while_the_character_faces_the_camera() {
+        let limit = CHASE_SWING_FACING_LIMIT;
+        assert!(chase_swing_step(limit - 0.01, 1.0 / 30.0).is_some());
+        assert_eq!(chase_swing_step(limit + 0.01, 1.0 / 30.0), None);
+        // The reference walking toward its camera stayed at rel -3.07.
+        assert_eq!(chase_swing_step(-3.07, 1.0 / 30.0), None);
+    }
+
+    #[test]
+    fn chase_swing_keeps_its_rate_at_other_frame_rates() {
+        let (at_30, _) = run_swing(1.0, 1.0 / 30.0);
+        let mut at_60 = 1.0_f32;
+        for _ in 0..20 {
+            at_60 += chase_swing_step(at_60, 1.0 / 60.0).unwrap();
+        }
+        let mut at_30_ten = 1.0_f32;
+        for _ in 0..10 {
+            at_30_ten += chase_swing_step(at_30_ten, 1.0 / 30.0).unwrap();
+        }
+        assert!((at_60 - at_30_ten).abs() < 1e-4, "{at_60} vs {at_30_ten}");
+        assert!((at_30 - CHASE_SWING_DEADZONE).abs() < 1e-6);
     }
 }

@@ -35,6 +35,8 @@ pub struct MoveEnvParams<'w, 's> {
     pub minimap_hover: Res<'w, kuluu_render::minimap::input::MinimapHoverGate>,
     pub pointer: Res<'w, kuluu_render::MousePointer>,
     pub pad: Res<'w, super::gamepad_input::PadStickIntent>,
+    /// A third-person left drag's walk presses, taken where the stick is not deflected.
+    pub pointer_walk: Option<Res<'w, kuluu_render::mouse::PointerWalk>>,
     pub first_person_aim: Option<ResMut<'w, kuluu_render::first_person_aim::FirstPersonAimInput>>,
     pub camera_axes: Option<Res<'w, kuluu_render::camera::CameraAxes>>,
     // Focus-less GUI driving (kuluu-0pof): remote movement injection.
@@ -1318,10 +1320,16 @@ pub fn dispatch_movement_system(
     // menu is open (menus are the d-pad's domain, not the sticks'). A locked
     // player (dialog frame or running event) reads no analog input at all
     // (research/XIClient ControllableActor::StepControl).
+    // A left drag's walk presses join the stick here, so they stand the player up, cancel autorun
+    // and steer the camera-relative run as a full stick deflection would.
     let pad_move = if dialog_driven || dismounting {
         Vec2::ZERO
-    } else {
+    } else if env.pad.movement != Vec2::ZERO {
         env.pad.movement
+    } else {
+        env.pointer_walk
+            .as_deref()
+            .map_or(Vec2::ZERO, |walk| walk.0)
     };
     let pad_cam = if dialog_driven {
         Vec2::ZERO

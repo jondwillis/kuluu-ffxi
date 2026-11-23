@@ -17,7 +17,9 @@
 //! | Every other field | [`ConfigStore`], per character |
 //! | Chat Filters and Effects rows | [`ConfigStore`], per character |
 //!
-//! The Mouse/Cam. axis rows are stored and drive [`CameraAxes`]. The
+//! The Mouse/Cam. axis rows are stored and drive [`CameraAxes`]; Mouse Control
+//! and Camera View are stored and drive [`MouseControl`] and [`CameraView`].
+//! Screen Edge Panning is stored only. The
 //! Inventory Sort and Type rows are stored and drive [`ItemAutoSort`]. Other
 //! stored fields show, edit and persist, but nothing consumes them yet; each
 //! has a follow-up Bead under kuluu-next-vxne. Action buttons do nothing
@@ -31,7 +33,7 @@ use bevy::input::keyboard::KeyboardInput;
 use bevy::input::ButtonState;
 use bevy::prelude::*;
 use kuluu_render::audio::AudioMuteState;
-use kuluu_render::camera::{AxisSense, CameraAxes};
+use kuluu_render::camera::{AxisSense, CameraAxes, CameraView};
 use kuluu_render::graphics_settings::GraphicsSettings;
 use kuluu_render::hud::config_page::{
     open_page, ConfigFieldEdited, ConfigFieldValues, ConfigKey, ConfigPageCursors,
@@ -42,6 +44,7 @@ use kuluu_render::hud::item_detail::{ItemAutoSort, ItemSortType};
 use kuluu_render::hud::window_pattern::{WindowPattern, WindowType};
 use kuluu_render::hud::macro_bar::{MacroPaletteLayout, MacroPalettePosition, MacroPaletteSize};
 use kuluu_render::input_mode::InputMode;
+use kuluu_render::mouse::MouseControl;
 use kuluu_render::snapshot::SceneState;
 use kuluu_render::{Action, Bindings};
 
@@ -90,6 +93,7 @@ impl Plugin for ConfigPagesPlugin {
                     apply_window_pattern,
                     publish_config_values,
                     apply_camera_axes,
+                    apply_mouse_cam_modes,
                     apply_item_auto_sort,
                 )
                     .chain()
@@ -380,6 +384,43 @@ fn apply_camera_axes(
             }
         }
         None => commands.insert_resource(want),
+    }
+}
+
+const MOUSE_CONTROL: ConfigKey = ConfigKey::new("mouse_control");
+const CAMERA_VIEW: ConfigKey = ConfigKey::new("camera_view");
+
+/// Writes the stored Mouse Control and Camera View rows into [`MouseControl`], which the left-drag
+/// walk reads, and [`CameraView`], which the chase camera reads. The second option of each is 1.
+pub(super) fn apply_mouse_cam_modes(
+    values: Res<ConfigFieldValues>,
+    control: Option<ResMut<MouseControl>>,
+    view: Option<ResMut<CameraView>>,
+    mut commands: Commands,
+) {
+    let want_control = match values.get(MOUSE_CONTROL) {
+        1 => MouseControl::Type2,
+        _ => MouseControl::Type1,
+    };
+    let want_view = match values.get(CAMERA_VIEW) {
+        1 => CameraView::ChaseCam,
+        _ => CameraView::Normal,
+    };
+    match control {
+        Some(mut control) => {
+            if *control != want_control {
+                *control = want_control;
+            }
+        }
+        None => commands.insert_resource(want_control),
+    }
+    match view {
+        Some(mut view) => {
+            if *view != want_view {
+                *view = want_view;
+            }
+        }
+        None => commands.insert_resource(want_view),
     }
 }
 

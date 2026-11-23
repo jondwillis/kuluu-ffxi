@@ -1,5 +1,6 @@
 use bevy::prelude::*;
 
+use kuluu_render::camera::{chase_swing_step, CameraView};
 use kuluu_render::components::IsSelf;
 use kuluu_render::dat_mzb::{CameraCollisionSource, DrawDistance, ZoneGeomMode};
 use kuluu_render::scene::BakedActor;
@@ -31,6 +32,10 @@ use super::locked_camera::{
 /// as a channel gated separately from direct camera actions, which this build
 /// does not apply to manual orbit input.
 const LOCK_TURN_RATE: f32 = 12.0;
+
+/// Squared ground travel in one frame above which the player counts as moving for the Chase Cam
+/// swing. A walk covers about 0.17 yalm per 30 FPS frame.
+const CHASE_SWING_MOVE_EPSILON_SQ: f32 = 1e-6;
 
 // The reference's free-eye distance band, per 60 Hz tick: past the outer distance the eye moves
 // toward the focus by this share per yalm of excess, and far past it by half the excess. Inside the
@@ -120,6 +125,10 @@ pub struct LeashState {
     first_person: bool,
     /// Ticks left before the free eye moves again after first person ends.
     freeze: f32,
+    /// The player's ground position last frame, so a different one now is character movement.
+    player: Option<Vec2>,
+    /// A Chase Cam swing is running: movement started it and it has not yet reached its dead zone.
+    swing: bool,
 }
 
 /// The reference's last four look points with a clear line to the free eye, newest first. An eye
@@ -433,7 +442,7 @@ const TURN_OWED_SETTLED_RAD: f32 = 1e-3;
 /// stays centered and rotation orbits the focus; with the spring off the eye
 /// sits on the leash's goal and this reduces to the plain centered behavior.
 pub fn resolve_camera(
-    mode: Res<CameraMode>,
+    (mode, view): (Res<CameraMode>, Option<Res<CameraView>>),
     settings: Res<kuluu_render::GraphicsSettings>,
     mut chase: ResMut<ChaseCamera>,
     step: Res<kuluu_render::camera::CameraStepSmoothing>,
@@ -690,6 +699,27 @@ pub fn resolve_camera(
     chase.turn_owed -= qe_catch;
     chase.yaw += qe_catch;
 
+    // Chase Cam: movement starts a swing round the player toward the point behind the facing, and
+    // the swing runs on after the player stops until its dead zone. It turns the rig as Q/E's catch
+    // does, so it adds to the band's drag rather than replacing it.
+    let chase_cam = view.is_some_and(|view| *view == CameraView::ChaseCam);
+    let moved = leash_state
+        .player
+        .is_some_and(|last| last.distance_squared(pivot_xz) > CHASE_SWING_MOVE_EPSILON_SQ);
+    let mut swing = chase_cam && !locked && !chase.snap_to_anchor && (leash_state.swing || moved);
+    // The yaw that puts the eye behind the body's facing (+x of its rotation).
+    let behind = {
+        let forward = self_t.rotation * Vec3::X;
+        (-forward.x).atan2(-forward.z)
+    };
+    if swing {
+        let rel = continuous_yaw(0.0, chase.yaw - behind);
+        match chase_swing_step(rel, dt) {
+            Some(step) => chase.yaw += step,
+            None => swing = moved,
+        }
+    }
+
     // Lock release: the reference's one camera keeps the locked eye, so the free eye starts there with
     // its height hold measured from it. Its yaw is the locked bearing, which the rig already holds.
     if let (true, false, Some(last)) = (leash_state.was_locked, locked, leash_state.locked) {
@@ -871,6 +901,18 @@ pub fn resolve_camera(
     };
     cam_t.translation = view_eye;
     cam_t.look_at(view_look, Vec3::Y);
+    tracing::trace!(
+        target: "chase_cam",
+        elapsed = time.elapsed_secs_f64(),
+        x = player_pos.x,
+        z = player_pos.z,
+        behind,
+        yaw = chase.yaw,
+        rel = continuous_yaw(0.0, chase.yaw - behind),
+        hd = Vec2::new(view_eye.x - player_pos.x, view_eye.z - player_pos.z).length(),
+        swing,
+        "Chase camera frame"
+    );
 
     *leash_state = LeashState {
         lead_focus: Some(lead_focus),
@@ -892,6 +934,8 @@ pub fn resolve_camera(
         trail,
         first_person: false,
         freeze,
+        player: Some(pivot_xz),
+        swing,
     };
     chase.snap_to_anchor = false;
 }
@@ -1812,6 +1856,93 @@ mod tests {
             (look - want).length() < 1e-4,
             "camera faces along the player's heading: {look:?} != {want:?}"
         );
+    }
+
+    /// The camera's angle round from behind the player after `frames` 30 FPS frames. The player
+    /// starts with the camera behind, turns `turn` radians and, if `step` is set, moves one walk
+    /// frame along its new facing before standing still.
+    fn swing_trial(view: CameraView, turn: f32, step: bool, frames: usize) -> Vec<f32> {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+                std::time::Duration::from_secs_f64(1.0 / 30.0),
+            ))
+            .insert_resource(CameraMode::Chase)
+            .insert_resource(view)
+            .insert_resource(kuluu_render::GraphicsSettings {
+                camera_spring: false,
+                ..Default::default()
+            })
+            .insert_resource(SceneState::default())
+            .init_resource::<ZoneCollisionBvh>()
+            .insert_resource(kuluu_render::camera::CameraStepSmoothing::default())
+            .init_resource::<kuluu_render::cutscene::CutsceneMode>()
+            .init_resource::<kuluu_render::lock_on::LockOn>()
+            .init_resource::<kuluu_render::ViewFov>()
+            .insert_resource(ChaseCamera {
+                snap_to_anchor: true,
+                ..Default::default()
+            })
+            .add_systems(Update, resolve_camera);
+        app.update();
+        let player = app
+            .world_mut()
+            .spawn((IsSelf, Transform::from_xyz(10.0, 1.0, -4.0)))
+            .id();
+        app.world_mut()
+            .spawn((OperatorCamera, Transform::default()));
+        // Heading 0 faces +x, and its zone-in camera sits behind on -x.
+        app.update();
+        {
+            let mut t = app.world_mut().get_mut::<Transform>(player).unwrap();
+            t.rotation = Quat::from_rotation_y(-turn);
+            if step {
+                t.translation += Vec3::new(turn.cos(), 0.0, turn.sin()) * 0.17;
+            }
+        }
+        let behind = -turn - std::f32::consts::FRAC_PI_2;
+        (0..frames)
+            .map(|_| {
+                app.update();
+                continuous_yaw(0.0, app.world().resource::<ChaseCamera>().yaw - behind)
+            })
+            .collect()
+    }
+
+    #[test]
+    fn chase_cam_swings_behind_after_movement_and_stops_in_its_dead_zone() {
+        let rels = swing_trial(CameraView::ChaseCam, 0.8, true, 60);
+        let last = *rels.last().unwrap();
+        assert!((0.13..0.15).contains(&last), "final rel {last}");
+        // The reference keeps about 0.946 of the angle per frame and stops at its dead zone edge,
+        // 32 steps from 0.8.
+        let stopped = rels.iter().position(|r| (r - last).abs() < 1e-4).unwrap();
+        assert!(stopped.abs_diff(32) <= 3, "stopped after {stopped} frames");
+        assert!(
+            rels[1] / rels[0] > 0.93 && rels[1] / rels[0] < 0.96,
+            "{rels:?}"
+        );
+    }
+
+    #[test]
+    fn chase_cam_holds_an_offset_while_the_player_stands() {
+        let rels = swing_trial(CameraView::ChaseCam, 0.8, false, 30);
+        assert!(rels.iter().all(|r| (r - 0.8).abs() < 1e-4), "{rels:?}");
+    }
+
+    #[test]
+    fn normal_view_never_swings() {
+        let rels = swing_trial(CameraView::Normal, 0.8, true, 60);
+        let last = *rels.last().unwrap();
+        assert!((last - 0.8).abs() < 0.05, "Normal drifted to {last}");
+    }
+
+    #[test]
+    fn chase_cam_leaves_a_camera_the_player_faces() {
+        // Turned to face the camera, as the reference's backward walk left it at rel -3.07.
+        let rels = swing_trial(CameraView::ChaseCam, 2.6, true, 40);
+        let last = *rels.last().unwrap();
+        assert!((last - 2.6).abs() < 0.05, "facing camera swung to {last}");
     }
 
     /// At full down-tilt the eye never drops a full EYE_FLOOR_BELOW_PIVOT

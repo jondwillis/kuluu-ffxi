@@ -39,6 +39,7 @@ fn app_on(page: ConfigPageId) -> App {
                 apply_window_pattern,
                 publish_config_values,
                 apply_camera_axes,
+                apply_mouse_cam_modes,
                 apply_item_auto_sort,
             )
                 .chain(),
@@ -257,6 +258,26 @@ fn the_axis_rows_drive_the_camera_axes() {
     let axes = *app.world().resource::<CameraAxes>();
     assert_eq!(axes.third_person_y, AxisSense::Normal);
     assert_eq!(axes.third_person_x, AxisSense::Inverted);
+}
+
+#[test]
+fn mouse_control_and_camera_view_drive_their_owners() {
+    let mut app = app_on(ConfigPageId::MouseCam);
+    app.update();
+    app.update();
+    assert_eq!(*app.world().resource::<MouseControl>(), MouseControl::Type1);
+    assert_eq!(*app.world().resource::<CameraView>(), CameraView::Normal);
+    // Mouse Control is the first row; Type 2 is its second option.
+    press(&mut app, &[Key::ArrowRight, Key::Enter]);
+    app.update();
+    assert_eq!(value(&app, MOUSE_CONTROL), 1);
+    assert_eq!(*app.world().resource::<MouseControl>(), MouseControl::Type2);
+    assert_eq!(*app.world().resource::<CameraView>(), CameraView::Normal);
+    // Camera View is two rows down, past Screen Edge Panning; the cursor keeps the second column.
+    press(&mut app, &[Key::ArrowDown, Key::ArrowDown, Key::Enter]);
+    app.update();
+    assert_eq!(value(&app, CAMERA_VIEW), 1);
+    assert_eq!(*app.world().resource::<CameraView>(), CameraView::ChaseCam);
 }
 
 fn list_app(page: ConfigPageId) -> App {
