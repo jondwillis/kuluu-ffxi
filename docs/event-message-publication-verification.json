@@ -122,6 +122,31 @@
     "coverage": "Each release case executed 43,073 instructions. Each invalid-marker case executed 42,955 instructions. The executed address sequences agreed between builds.",
     "limits": "Prepared actor state and controlled providers bound these observations. Rendering, physical input, bootstrap, later cancellation cleanup and transport timing require separate trials."
   },
+  "november_selected_entry": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "local_reference_changes": "None.",
+    "game_version": "30261102_0",
+    "game_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "unpacked_text_sha256": "eac3ab436626b7f3930649e21e9f3b5495dbd971d839690872532e16717db993",
+    "adapter_sha256": "47edfc95463ca93c1d7a8f3e58ae37e9e093f28f019c13257c7963b9b56bd80d",
+    "report_sha256": "b8c6b36aab8d1dd6102a1f6d81d3262eb2cea1c30f2dd0a0717decacf03e70b4",
+    "method": "Execute original instructions for initialization, readiness and the selected actor's first update. Compare each executed instruction and the resulting states between October and November.",
+    "settings": "Prepared actor context and controlled text, display, lookup, submission and time providers. No renderer, font, texture, addon, overlay, account or server.",
+    "cases": [
+      "MESSAGE followed by MESWAIT, actor early-exit, a second MESSAGE or WAIT with duration 0, 1, 2 or 60.",
+      "Selected MESWAIT and unrelated selected actor early-exit after a bootstrap display.",
+      "SENDTAG followed by a selected poll or unrelated early-exit. MESSAGE followed by SENDTAG in one initial entry."
+    ],
+    "observations": [
+      "The initializer publishes each message in order and reaches its first real yield. Selected-entry setup keeps the message marker and speaker.",
+      "MESWAIT holds the selected instruction at its starting position. An unrelated early-exit advances five bytes with the same marker.",
+      "WAIT consumes the supplied one-unit increment. Selected-entry setup preserves the resulting timer and preexisting publication.",
+      "SENDTAG submits once. The pending marker survives reseeding. The unrelated selected instruction advances while the poll holds.",
+      "A message followed by a tag produces one display and one submission. Both markers survive the handoff."
+    ],
+    "coverage": "All eleven executions agreed between builds. The cases end after the first ordinary selected update.",
+    "limits": "These single-actor cases do not exercise later actor initialization, physical input, competing rendered frames, wire delivery or measured frame cadence."
+  },
   "remaining_acceptance": [
     "Complete bootstrap initialization and selected-entry integration remain in the parent bootstrap task.",
     "Global task retirement versus event completion remains in the existing completion-phase task.",
