@@ -239,8 +239,14 @@ class Layout:
 
 
 def layout(arguments, workspace, source):
-    """Return the package layout, or None when complete local ownership cannot be established."""
+    """Return the package layout, or None when complete local ownership cannot be established.
+
+    The guard's own query never updates `Cargo.lock` or the network caches. A stale
+    lockfile makes it fail, and the caller then invalidates the whole workspace.
+    """
     toolchain, options, _ = resolution_options(arguments)
+    options = [option for option in options if option not in ("--locked", "--frozen", "--offline")]
+    options += ["--locked", "--offline"]
     try:
         result = subprocess.run(
             ["cargo", *toolchain, "metadata", "--format-version", "1", *options],

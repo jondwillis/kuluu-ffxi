@@ -543,6 +543,9 @@ class ScopedCargoIntegration(unittest.TestCase):
         self.environment = {key: value for key, value in os.environ.items() if key != "RUSTC_WRAPPER"}
         subprocess.run(["git", "init", "-q", str(self.source)], check=True)
         subprocess.run(["git", "add", "."], cwd=self.source, check=True)
+        # The guard's metadata query is `--locked`, so it scopes only with an existing lockfile.
+        subprocess.run(["cargo", "generate-lockfile", "--offline"], cwd=self.source, check=True,
+                       env=self.environment, capture_output=True)
         self.first = self.build()
 
     def write(self, name, text, old=False):
@@ -583,6 +586,27 @@ class ScopedCargoIntegration(unittest.TestCase):
         self.assertIn("vendor/extra", layout.roots)
         _, _, members = provenance.metadata(self.arguments(), self.source)
         self.assertNotIn("extra", members)
+
+    def test_layout_query_is_locked_and_offline(self):
+        response = subprocess.CompletedProcess([], 0, stdout="{}")
+        with patch.object(provenance.subprocess, "run", return_value=response) as run:
+            provenance.layout(["+stable", "build", "--frozen", "--config", "x=1"], self.source, self.source)
+        self.assertEqual(run.call_args.args[0], ["cargo", "+stable", "metadata", "--format-version", "1",
+                                                 "--config", "x=1", "--locked", "--offline"])
+
+    def test_stale_lockfile_is_not_written_and_falls_back(self):
+        lock = self.source / "Cargo.lock"
+        manifest = self.source / "app/Cargo.toml"
+        self.write("app/Cargo.toml", manifest.read_text() + 'lonely = { path = "../lonely" }\n')
+        before = lock.read_bytes()
+        self.assertIsNone(provenance.layout(self.arguments(), self.source, self.source))
+        self.assertEqual(lock.read_bytes(), before)
+        # Cargo still updates the lockfile during the build, so the source check rejects it as before.
+        with self.assertRaisesRegex(provenance.ProvenanceError, "Sources changed"):
+            self.build()
+        self.assertNotEqual(lock.read_bytes(), before)
+        self.assertEqual(self.compiled(self.build()), {Path(name).name for name in SCOPED_CRATES})
+        self.assertIn('"lonely"', lock.read_text().split('name = "app"')[1].split("[[package]]")[0])
 
     def test_old_edit_rebuilds_package_and_dependents_only(self):
         self.assertEqual(self.compiled(self.first), {Path(name).name for name in SCOPED_CRATES})

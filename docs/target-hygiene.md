@@ -211,6 +211,10 @@ These changes invalidate every local package and its dependents:
 - a missing receipt, a receipt from an older schema, or a different source root
 - `cargo metadata` that does not give the complete local package set
 
+The guard always runs its own `cargo metadata` with `--locked --offline`.
+So the guard never writes `Cargo.lock` or uses the network.
+A stale lockfile makes the query fail, and then the guard invalidates every package.
+
 Build-script and procedural-macro code that calls `parent()` or `ancestors()` reads every package.
 The guard does not see paths that a build script gets from environment variables or data files.
 The guard keeps the whole-workspace check that fails with "Sources changed during Cargo".
