@@ -17,6 +17,7 @@
 
 use bevy::prelude::*;
 
+use super::HudCursorArt;
 use crate::hud::list_view::{POINTER_FRAMES, POINTER_FRAME_SECS, POINTER_SIDE};
 use crate::ui_element_atlas::{
     merge_flush_quads, spawn_element_quads, UiAdditiveMaterial, UiElementAtlas, UiElementDatRoot,
@@ -100,14 +101,6 @@ struct OwnedCursorPhase(usize);
 
 #[derive(Component)]
 struct OwnedCursorDiamond;
-
-/// Selects the shared menu and item list side pointer art.
-#[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum HudCursorArt {
-    #[default]
-    Owned,
-    ClientDat,
-}
 
 /// Compatibility name for the shared cursor art selection.
 pub type MenuListCursorArt = HudCursorArt;

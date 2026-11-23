@@ -17,8 +17,7 @@ Item, status, command, elemental, and map pictures remain game content (`intenti
 The elemental-content exception and family boundaries are implementation judgments within the epic's direction.
 Retaining content does not establish its licence for redistribution; this register imports no assets.
 
-`HudArtPlugins`, `OwnedVectorArtPlugin`, `ClientDatArtPlugin`, `FontRole`, and `ArtRole` are design targets from the epic.
-They are not implemented contracts.
+At the time of the audit, provider plugins and semantic art roles were design targets.
 The baseline should select owned providers; DAT chrome remains an explicit comparison selection.
 Consumers should request semantic roles, with exactly one provider for each exclusive role.
 Art preparation must precede presentation, and profile/source teardown must invalidate owned entities and cached generations.
@@ -26,6 +25,10 @@ Existing feature owners keep input, timing, visibility, and state ownership.
 The replacement Beads retain reference observation and paired-render acceptance.
 
 ## Changes since the audit
+
+The baseline `HudArtPlugins` group selects `OwnedVectorArtPlugin` for shared menu and item-list side pointers.
+For comparison, disable that constituent and add `ClientDatArtPlugin` to the group.
+Both providers set `HudCursorArt`. Menu and item-list presenters retain focus, animation, and cleanup ownership.
 
 The engaged HP, MP and TP panel (`hud/combat_vitals_presentation.rs`) no longer reads client art.
 It draws HUD text and the shared `hud::gauge` widget, so it left the lettering and gauge rows below.

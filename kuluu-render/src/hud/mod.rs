@@ -49,8 +49,10 @@ pub mod key_item_window;
 pub mod layout;
 pub mod list_view;
 mod exchange_panes;
+mod art;
+pub use art::{ClientDatArtPlugin, HudArtPlugins, HudCursorArt, OwnedVectorArtPlugin};
 mod menu_cell_art;
-pub use menu_cell_art::{HudCursorArt, MenuListCursorArt};
+pub use menu_cell_art::MenuListCursorArt;
 mod menu_list;
 #[cfg(feature = "enhanced-shutdown-counter")]
 pub mod logout_countdown;
