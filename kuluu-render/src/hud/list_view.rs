@@ -10,6 +10,7 @@ pub(crate) use plates::{
 
 use bevy::prelude::*;
 
+use super::art::ClientDatCompactPlates;
 use crate::hud::item_ui::theme;
 
 /// Rows one page of a retail item list draws
@@ -157,7 +158,12 @@ impl Plugin for ListCursorPlugin {
         }
         app.add_systems(
             PostUpdate,
-            (plates::load_plates, load_list_pointer, sync_list_cursor)
+            (
+                plates::load_plates.run_if(resource_exists::<ClientDatCompactPlates>),
+                plates::remove_dat_plates.run_if(resource_removed::<ClientDatCompactPlates>),
+                load_list_pointer,
+                sync_list_cursor,
+            )
                 .chain()
                 .before(bevy::camera::visibility::VisibilitySystems::VisibilityPropagate)
                 .before(bevy::ui::UiSystems::Layout),

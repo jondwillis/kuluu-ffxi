@@ -1,5 +1,7 @@
 # Compact item-list plates
 
+## Reference observations
+
 Items and Equipment draw ten 16-by-16 plates at an 18-pixel row pitch.
 Equipment includes its Storage Options row in that count.
 Empty plates retain two vertical pixels between neighboring rectangles.
@@ -23,7 +25,12 @@ That existing conversion gives MSE 1.546 and remains unchanged.
 Normal plate compositing must use gamma-space alpha over the panel body.
 A linear-light blend would introduce a brightness regression.
 
-Reuse ListCursorPlugin and UiElementAtlas for compact plate decoration and provider retry.
+## Kuluu presentation
+
+`ListCursorPlugin` draws the shared Bevy fill and bevel on compact slots in the baseline profile.
+The November Mog Case reference shows ten gray squares in the empty pane and item icons beside the occupied rows.
+Moving focus emphasizes the active slot and row while the empty slots retain their bevels.
+`ClientDatArtPlugin` selects the original normal plate through `UiElementAtlas` for comparison.
 Add explicit compact constructors for Items and Equipment; retain the unobserved Trade geometry and appearance.
 The compact slot allocates 16 pixels; its row and hit region retain 18 pixels.
 A two-pixel horizontal gap places the label beside the icon.
@@ -33,7 +40,7 @@ That moves the first plate from y57 to y52, matching the observed y52.5 origin.
 Render item icons at 16 pixels, preserving their identity, focus gain, counts, and existing origin cancellation.
 Equipment icon placement becomes absolute so its bitmap covers the compact plate instead of overflowing the border content box.
 The existing selected-slot CSS colors and icon gain remain owned by the cursor plugin.
-Original normal DAT plates replace that fallback only after complete resources arrive.
+In the comparison profile, normal DAT plates replace the Bevy decoration after complete resources arrive.
 Focused slots retain their existing focus rendering; the new normal plate hides for that state.
 
 A shared UiAlphaMaterial performs the original gamma-space alpha composite against the nearest panel's mean body.
@@ -45,6 +52,6 @@ Missing material or DAT providers preserve the compact CSS fallback.
 Acceptance requires ten 16-pixel plates at an 18-pixel pitch in native Equipment full/filtered lists and Items.
 Plate sizes and relative pitch must match exactly; existing panel origins may differ by at most two logical pixels.
 Check bottom rows, focused/unfocused states, icons, text clipping, counts, pointer selection, and close/reopen at 100% and 150% scales.
-Normal empty-plate core colors must remain within five RGB levels of the gamma-space source composite.
+For the client-DAT comparison, normal empty-plate core colors must remain within five RGB levels of the gamma-space source composite.
 Verify late providers, one decoration per slot, unchanged Trade construction, viewport behavior, and session cleanup.
 Record broader panel-origin, focused-art, font, and palette differences separately instead of claiming whole-window fidelity.

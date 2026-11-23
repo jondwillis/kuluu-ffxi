@@ -26,9 +26,10 @@ The replacement Beads retain reference observation and paired-render acceptance.
 
 ## Changes since the audit
 
-The baseline `HudArtPlugins` group selects `OwnedVectorArtPlugin` for shared menu and item-list side pointers.
+The baseline `HudArtPlugins` group selects `OwnedVectorArtPlugin` for shared side pointers and compact item-slot plates.
 For comparison, disable that constituent and add `ClientDatArtPlugin` to the group.
 Both providers set `HudCursorArt`. Menu and item-list presenters retain focus, animation, and cleanup ownership.
+The owned plate uses Bevy fill and borders. The comparison provider loads the client plate behind the item icon.
 
 The engaged HP, MP and TP panel (`hud/combat_vitals_presentation.rs`) no longer reads client art.
 It draws HUD text and the shared `hud::gauge` widget, so it left the lettering and gauge rows below.

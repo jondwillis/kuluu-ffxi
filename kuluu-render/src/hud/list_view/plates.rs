@@ -197,6 +197,16 @@ pub(super) fn load_plates(
     }
 }
 
+pub(super) fn remove_dat_plates(
+    mut commands: Commands,
+    art: Query<(Entity, &ChildOf), With<PlateArt>>,
+) {
+    for (overlay, slot) in &art {
+        commands.entity(slot.parent()).remove::<PlateReady>();
+        commands.entity(overlay).despawn();
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -217,7 +227,8 @@ mod tests {
     }
 
     #[test]
-    fn late_original_art_has_one_owner_preserves_focus_and_cleans_up_with_its_slot() {
+    fn compact_plate_selection_preserves_focus_and_releases_only_its_decorations() {
+        use crate::hud::art::ClientDatCompactPlates;
         let Some(root) = ffxi_dat::archive::open_test_install() else {
             return;
         };
@@ -275,6 +286,14 @@ mod tests {
         );
         app.world_mut().resource_mut::<UiElementDatRoot>().0 = Some(std::sync::Arc::new(root));
         app.update();
+        let world = app.world_mut();
+        assert_eq!(world.query::<&PlateArt>().iter(world).count(), 0);
+        assert_eq!(
+            world.get::<BackgroundColor>(slots[0]).unwrap().0,
+            super::super::SLOT_FACE
+        );
+
+        app.insert_resource(ClientDatCompactPlates);
         app.update();
         let world = app.world_mut();
         assert_eq!(world.query::<&PlateArt>().iter(world).count(), 2);
@@ -314,7 +333,30 @@ mod tests {
                 }
             );
         }
-        world.despawn(slots[0]);
+        world.remove_resource::<ClientDatCompactPlates>();
+        app.update();
+        let world = app.world_mut();
+        assert_eq!(world.query::<&PlateArt>().iter(world).count(), 0);
+        assert_eq!(world.query::<&PlateReady>().iter(world).count(), 0);
+        assert_eq!(
+            world.get::<BackgroundColor>(slots[0]).unwrap().0,
+            super::super::SLOT_FACE
+        );
+        assert_eq!(
+            world.get::<BackgroundColor>(slots[1]).unwrap().0,
+            super::super::SLOT_FOCUS_FACE
+        );
+        assert!(icons
+            .iter()
+            .all(|icon| world.get::<ImageNode>(*icon).is_some()));
+        let root = world.resource_mut::<UiElementDatRoot>().0.take();
+        app.insert_resource(ClientDatCompactPlates);
+        app.update();
+        let world = app.world_mut();
+        assert_eq!(world.query::<&PlateArt>().iter(world).count(), 0);
+        world.resource_mut::<UiElementDatRoot>().0 = root;
+        app.update();
+        app.world_mut().despawn(slots[0]);
         app.update();
         assert_eq!(
             app.world_mut()

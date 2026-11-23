@@ -9,6 +9,10 @@ pub enum HudCursorArt {
     ClientDat,
 }
 
+/// Enables the client-install overlay on compact item slots. Its absence selects the shared Bevy bevel.
+#[derive(Resource)]
+pub(super) struct ClientDatCompactPlates;
+
 /// Installs the baseline artwork selection. Disable its provider before adding a replacement.
 pub struct HudArtPlugins;
 
@@ -18,7 +22,7 @@ impl PluginGroup for HudArtPlugins {
     }
 }
 
-/// Selects Kuluu's scalable artwork for shared pointers.
+/// Selects Kuluu's scalable artwork for shared pointers and compact item slots.
 pub struct OwnedVectorArtPlugin;
 
 impl Plugin for OwnedVectorArtPlugin {
@@ -27,11 +31,12 @@ impl Plugin for OwnedVectorArtPlugin {
             !app.is_plugin_added::<ClientDatArtPlugin>(),
             "select only one HUD art provider"
         );
+        app.world_mut().remove_resource::<ClientDatCompactPlates>();
         app.insert_resource(HudCursorArt::Owned);
     }
 }
 
-/// Selects client-install artwork for shared pointers during comparison runs.
+/// Selects client-install artwork for shared pointers and compact item slots during comparison runs.
 pub struct ClientDatArtPlugin;
 
 impl Plugin for ClientDatArtPlugin {
@@ -40,7 +45,8 @@ impl Plugin for ClientDatArtPlugin {
             !app.is_plugin_added::<OwnedVectorArtPlugin>(),
             "select only one HUD art provider"
         );
-        app.insert_resource(HudCursorArt::ClientDat);
+        app.insert_resource(ClientDatCompactPlates)
+            .insert_resource(HudCursorArt::ClientDat);
     }
 }
 
@@ -53,6 +59,9 @@ mod tests {
     fn profiles_select_the_shared_pointer_art_independently_of_presenter_order() {
         let mut baseline = App::new();
         baseline.add_plugins((ListCursorPlugin, HudArtPlugins));
+        assert!(!baseline
+            .world()
+            .contains_resource::<ClientDatCompactPlates>());
         assert_eq!(
             *baseline.world().resource::<HudCursorArt>(),
             HudCursorArt::Owned
@@ -66,6 +75,9 @@ mod tests {
                 .add(ClientDatArtPlugin),
         );
         comparison.add_plugins(ListCursorPlugin);
+        assert!(comparison
+            .world()
+            .contains_resource::<ClientDatCompactPlates>());
         assert_eq!(
             *comparison.world().resource::<HudCursorArt>(),
             HudCursorArt::ClientDat
