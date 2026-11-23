@@ -2969,12 +2969,10 @@
   {
    "family": "combat",
    "scenario": "Skillchain visual effect on the target (Detonation)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ptu4.17",
-   "evidence": "artifacts/parity-survey-61fc/w11/notes.md + artifacts/parity-survey-61fc/w11/pairs/sc3-ref-sheet.png, artifacts/parity-survey-61fc/w11/pairs/sc3-nat-sheet.png; Kuluu 8b11d4d0 artifacts/ptu4.6-c7a1/det2-sheet.png",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-11-23 after 8b11d4d0: Kuluu now draws the white-gold starburst at the target after the chain, as the reference does. Still different: the reference ring is an upright gold ring, Kuluu draws a flat white ground ring that lingers (kuluu-next-ptu4.17)."
+   "evidence": "artifacts/parity-survey-61fc/w11/notes.md + artifacts/parity-survey-61fc/w11/pairs/sc3-ref-sheet.png, artifacts/parity-survey-61fc/w11/pairs/sc3-nat-sheet.png; Kuluu 8b11d4d0 artifacts/ptu4.6-c7a1/det2-sheet.png; re-trial 2026-11-23 Kuluu 624be7cd (unlocked camera, observer angle): artifacts/ptu4.17-c7a1/det2-sheet.png and pair-ring-ref-vs-kuluu.png — upright gold ring centred on the hare, then the white-gold starburst, same order and about one capture frame apart in both. Kuluu's flat white ground ring is the target ring (kuluu-next-5gx.1), not the chain; the red burst is the monster's melee hit (kuluu-next-ptu4.18).",
+   "identity": "november"
   },
   {
    "family": "combat",
