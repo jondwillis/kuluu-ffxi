@@ -7438,11 +7438,10 @@
   {
    "family": "world-render",
    "scenario": "Idle pose of another player after fishing and re-zone",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.29.6",
-   "evidence": "artifacts/parity-survey-e366/g11/n1/w5.png, r1/a1.png; ref-sh23 dawn2.png; kuluu-next-f6s0.29.6",
-   "reason_class": "needs-fix",
-   "reason": "Live pair 2026-11-17 in Selbina: Kuluu draws the idle reference player leaning forward and sideways after both re-zoned, even though no fishing happened this session; the reference draws it upright. The lean is therefore not a stale fishing pose and the closed fishing Bead did not cause or fix it. New Bead opened.",
+   "evidence": "artifacts/f6s0.29.6-c7a1/paired-edge-lean-sheet.png (reference 4cb22de baseline r1/r-a1, r-cam-r300, r-cam-r600 vs Kuluu e534a590 k2/k-a1, k-cam-r300, k-cam-r600)",
+   "reason": "Re-trial 2026-11-23: with matched roles and camera angles both clients draw the other player upright at screen centre and with the same perspective lean near the screen edge. The earlier difference compared a Kuluu edge view with a reference centre view.",
    "identity": "november"
   },
   {
