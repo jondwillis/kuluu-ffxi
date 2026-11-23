@@ -26,6 +26,8 @@ pub mod character_shadow;
 pub mod combat_stance;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod corpse_fade;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod teleport_body;
 pub mod mount_departure;
 pub mod movement_lock;
 pub mod npc_arrival_timing;
@@ -382,6 +384,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             dat_mmb::DatOverlayPlugin,
             actor_arrival::ActorArrivalPlugins,
             corpse_fade::BaselineCorpseFadePlugin,
+            teleport_body::BaselineTeleportBodyPlugin,
             transport::TransportPlugin,
             static_look_model::StaticLookModelPlugin,
         ));

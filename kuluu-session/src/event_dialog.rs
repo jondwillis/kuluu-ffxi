@@ -2651,6 +2651,11 @@ const WAIT_UNITS_PER_SEC: f32 = 60.0;
 /// routine's authored length: well above any model-DAT routine length, so a
 /// live finish report releases the hold ahead of the sweep.
 const PENDING_MOTION_HOLD_MAX: std::time::Duration = std::time::Duration::from_secs(15);
+/// Slack added to a routine's authored length before the sweep may release its hold.
+/// The renderer starts the routine on a later frame than the cue and advances it by
+/// clamped frame deltas, so a healthy finish report lands after the authored length
+/// on wall time. The Home Point trial saw reports 0.1 to 0.5 s late.
+const MOTION_HOLD_RENDER_GRACE: std::time::Duration = std::time::Duration::from_secs(2);
 /// A Park::Dead VM has no clock that can move it: the stall is near-immediate.
 const STALL_GRACE_DEAD: std::time::Duration = std::time::Duration::from_secs(2);
 /// A Park::Hold held past the longest pending-hold deadline plus this grace:
@@ -2881,7 +2886,10 @@ fn arm_pending_motion_hold(
 ) {
     runner.hold_action_pending(lookup, key);
     let deadline = units
-        .map(|units| std::time::Duration::from_secs_f32(units / WAIT_UNITS_PER_SEC))
+        .map(|units| {
+            std::time::Duration::from_secs_f32(units / WAIT_UNITS_PER_SEC)
+                + MOTION_HOLD_RENDER_GRACE
+        })
         .unwrap_or(PENDING_MOTION_HOLD_MAX);
     let entry =
         pending
@@ -4142,10 +4150,13 @@ pub(crate) mod tests {
         assert_eq!(*key, KEY);
         assert!(
             matches!(session.tick(0.5), Advance::Waiting),
-            "the hold parks on the renderer's finish report; its deadline is the 60-frame = one-second DAT length"
+            "the hold parks on the renderer's finish report; its deadline is the 60-frame = one-second DAT length plus the render grace"
         );
         let entry = session.pending_motion_holds.values().next().unwrap();
-        assert_eq!(entry.3, std::time::Duration::from_secs(1));
+        assert_eq!(
+            entry.3,
+            std::time::Duration::from_secs(1) + MOTION_HOLD_RENDER_GRACE
+        );
         session.motion_done(CutsceneActor::Entity { server_id: NPC }, KEY);
         assert!(matches!(session.tick(0.6), Advance::Waiting));
         assert!(matches!(session.tick(0.0), Advance::Ended { .. }));
@@ -4206,10 +4217,22 @@ pub(crate) mod tests {
         assert_eq!(*actor, CutsceneActor::Entity { server_id: NPC });
         assert!(
             matches!(session.tick(0.5), Advance::Waiting),
-            "the hold parks on the renderer's finish report; its deadline is the 60-frame = one-second DAT length"
+            "the hold parks on the renderer's finish report; its deadline is the 60-frame = one-second DAT length plus the render grace"
         );
         let entry = session.pending_motion_holds.values().next().unwrap();
-        assert_eq!(entry.3, std::time::Duration::from_secs(1));
+        assert_eq!(
+            entry.3,
+            std::time::Duration::from_secs(1) + MOTION_HOLD_RENDER_GRACE
+        );
+        // A report that lands after the authored length on wall time still releases the hold.
+        let entry = session.pending_motion_holds.values_mut().next().unwrap();
+        entry.2 -= std::time::Duration::from_millis(1500);
+        assert!(matches!(session.tick(0.0), Advance::Waiting));
+        assert_eq!(
+            session.pending_motion_holds.len(),
+            1,
+            "the sweep keeps the hold"
+        );
         session.motion_done(CutsceneActor::Entity { server_id: NPC }, KEY);
         assert!(matches!(session.tick(0.6), Advance::Waiting));
         assert!(matches!(session.tick(0.0), Advance::Ended { .. }));
