@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "scope": "Controlled original October actor-update scalar inputs after prepared viewport publication.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+  },
+  "settings": "Prepared actor marker, optional linked value, two configured pairs, and optional clamp. No live profile was used.",
+  "inputs": {
+    "default_publication": "The configuration initializer sets both gates and both multipliers to one.",
+    "independent_publication": "Separate writers and readers preserve each supplied value. The gates and multipliers are configuration inputs.",
+    "runtime_gap": "Live configuration callers, default activation and the linked value\u2019s producer remain unverified."
+  },
+  "observations": [
+    "An actor whose active marker differs from one returns one.",
+    "With no linked value, the active actor starts from one and skips the configured multiplier.",
+    "Selector one uses the first gate and multiplier. Other tested selectors use the second pair.",
+    "A linked value above 500 halves the base when the selected gate differs from one. Equality at 500 retains the base.",
+    "An active actor applies the selected multiplier when its link is present.",
+    "Positive clamp values impose a floor. Negative values bound the result above by their magnitude. Zero leaves it unchanged."
+  ],
+  "verification": {
+    "defaults": 3,
+    "controlled_actor_contexts": 432,
+    "controls": [
+      "Omitted configuration fails the selected multiplier read.",
+      "Distinct multipliers discriminate the two selectors."
+    ],
+    "caller_state": "Each case preserves the caller stack, callee-preserved registers, floating-point control and prior stack value.",
+    "region_hashes": {
+      "setup": [
+        "7f61e26e22ac9920c4c09d2842450fa4a01c8d320df7f4a348246b4124d17a99"
+      ],
+      "consumer": [
+        "22bc80d991604efa9b28d0430102615c3c9c6a18fcd1941e199f9c80f25a0675"
+      ],
+      "linked_scalar": [
+        "807445f820b84e8a1d62fec4c6f0561bc5ad356a06b392a25d382c6de1f5a50b"
+      ],
+      "primary_gate_write": [
+        "6cb1581e2457dce9a211a40f497536d6cedf2343f95646bb51e926b0b61a2e13"
+      ],
+      "primary_gate_read": [
+        "ecc0acc6a0a585f5b0f4d5e96864dc7090739f745134a91b7915bd691bb967b0"
+      ],
+      "secondary_gate_write": [
+        "a430015fae2bba3ee8ad02920fb2c02930f3c6213ee7bd9ebfa09a7a153d0587"
+      ],
+      "secondary_gate_read": [
+        "5849e407f727276bdddf749b3c47b66f7bdf66cb699bffb2cdb46d001ba10509"
+      ],
+      "primary_multiplier_write": [
+        "1185997377ef83b55be31af1eb26b643a93a2d27224d81eaec2b5c50fe2ca38f"
+      ],
+      "primary_multiplier_read": [
+        "2db8588231855d1f86a65f3adb176e6a99b95ce6347d522f7b3bed0bba318f17"
+      ],
+      "secondary_multiplier_write": [
+        "93f2c4480b8e4d8caff71b2f00e66a04553295ba8082140f066277eabcfc21ea"
+      ],
+      "secondary_multiplier_read": [
+        "59a4312cb5996ba1f243abc900b681f3fa00f2ab24b0e270e67422d846ce2636"
+      ]
+    },
+    "adapter_sha256": "4f95414b93f37bc5b8c5fab8b4625cfb6c8f439e045df720200f5065b8733e29",
+    "report_sha256": "a0f0658b91732e5afc36aec7deb31d8db4207a82d784c2321db39dda8a53b3f9",
+    "writer_census_sha256": "62ae4c7c4e349b042a2d9d10410b265fb7a323e308b6c6f968a666cb1e127cc4",
+    "scheduler_log_sha256": "4c61d91effd67c3278a057c3e557b7e2df07d4225dcdfe0c4748524517f9fde2"
+  },
+  "scheduler_handoff": {
+    "admission": "Execute only the four original scalar-default stores in the prepared actor fixture.",
+    "reached": "The actor consumes the selected scalar and progresses to a later flag-dependent context query.",
+    "completed_scheduler_updates": 0,
+    "limits": "Later flag publication, ordinary scheduler completion, teardown and live client pairing remain open."
+  }
+}
