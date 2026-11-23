@@ -4066,12 +4066,11 @@
   {
    "family": "mog-house",
    "scenario": "Area line on floor change: '=== Area: Mog House 2F ===' and '=== Area: Mog House 1F ==='",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.24.7",
-   "evidence": "artifacts/parity-survey-61fc/w12/pairs/mh14.png",
+   "evidence": "artifacts/parity-survey-61fc/w12/pairs/mh14.png (reference); artifacts/f6s0.24.7-c7a1/t5/events.jsonl, g2.png, g1.png (Kuluu e85bd0d8)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prints no area line on either floor change"
+   "reason": "Re-trial 2026-11-23 after e85bd0d8: going upstairs prints '=== Area: Mog House 2F ===' and back down '=== Area: Mog House 1F ===', as in the reference."
   },
   {
    "family": "mog-house",
@@ -4084,12 +4083,11 @@
   {
    "family": "mog-house",
    "scenario": "Area line on Mog House entry from town ('=== Area: Mog House 1F ===')",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.24.7",
-   "evidence": "artifacts/parity-survey-61fc/w10/pairs/mh2.png",
+   "evidence": "artifacts/parity-survey-61fc/w10/pairs/mh2.png (reference); artifacts/f6s0.24.7-c7a1/t5/mh.png, events.jsonl (Kuluu e85bd0d8)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints '=== Area: Mog House 1F ===' on entering from town; Kuluu prints '=== Area: Southern San d'Oria ===' again."
+   "reason": "Re-trial 2026-11-23 after e85bd0d8: entering from Southern San d'Oria prints '=== Area: Mog House 1F ===', as in the reference."
   },
   {
    "family": "help-desk",
