@@ -338,6 +338,7 @@ pub struct SkeletonAnimationContext {
 pub enum MotionClockStep {
     /// Host-frame timing in skeleton frames. Every clip clock scales by its rate and the elapsed frames.
     /// Host frames have no original update cadence, so they never select the fixed one-key branch.
+    /// A clock that one baseline update advances by whole cycles still holds its sampled phase.
     HostFrames(f32),
     /// One original motion update. A closed gate holds key clocks while blend and cleanup time continue.
     Original {
@@ -435,6 +436,29 @@ impl SkeletonAnimationContext {
         let previous_sample = self.current_frame;
         self.current_frame += increment;
         self.current_frame = self.apply_loop_bounds(previous_sample);
+        // Loop counting above still follows host time; only the sampled phase is held.
+        if matches!(step, MotionClockStep::HostFrames(_)) && self.wraps_whole_cycles_per_update() {
+            self.current_frame = previous_sample;
+        }
+    }
+
+    /// Whether one original update at the baseline cadence advances this clock by whole cycles.
+    ///
+    /// Original updates step whole delta units, and the baseline cadence publishes two units, one skeleton
+    /// frame, per update (`docs/original-capped-clock-observations.json`). An unlimited clock wraps at its
+    /// prepared extent (`docs/skeletal-terminal-key-observations.json`). A clip whose cycle that step
+    /// spans exactly, such as a two-sample clip at unit key rate, therefore samples its entry key
+    /// on every update. Fractional host frames would otherwise sweep it through the whole cycle.
+    fn wraps_whole_cycles_per_update(&self) -> bool {
+        let cycle = self.cycle_frames();
+        let length = self.animation.length_in_frames();
+        let loop_duration = self.loop_params.loop_duration.unwrap_or(length);
+        let per_update = self.playback_rate * (length / loop_duration);
+        if !(cycle > 0.0 && per_update > 0.0 && cycle.is_finite() && per_update.is_finite()) {
+            return false;
+        }
+        let cycles = per_update / cycle;
+        cycles.round() >= 1.0 && (cycles - cycles.round()).abs() <= 1e-4
     }
 
     /// Original updates advance one key when the effective extent is two keys at unit key rate.
@@ -1727,6 +1751,44 @@ mod tests {
                 .current_frame,
             2.0
         );
+    }
+
+    /// Model 2358's `idl ` has two samples at unit key rate. Original whole-unit updates always land on
+    /// its first sample; fractional host frames must not sweep it toward the second.
+    #[test]
+    fn a_cycle_spanned_by_one_update_holds_its_entry_key_under_host_frames() {
+        let looping = LoopParams {
+            loop_duration: None,
+            num_loops: None,
+            low_priority: false,
+        };
+        let mut ctx = SkeletonAnimationContext::new(anim("idl ", 2, 1.0), looping, None);
+        for elapsed in [0.3, 0.45, 1.0, 1.7, 2.25, 0.05] {
+            ctx.advance(elapsed);
+            assert_eq!(ctx.current_frame, 0.0, "after {elapsed} frames");
+            assert_eq!(ctx.get_joint_transform(0).unwrap().translation[0], 0.0);
+        }
+
+        // Half rate spans half the cycle per update, so the clock keeps moving.
+        let mut half = SkeletonAnimationContext::new(anim("idl ", 2, 1.0), looping, None);
+        half.playback_rate = 0.5;
+        half.advance(0.5);
+        assert_eq!(half.current_frame, 0.25);
+
+        // A finite request still completes on host time while it holds the entry key.
+        let mut once = SkeletonAnimationContext::new(
+            anim("idl ", 2, 1.0),
+            LoopParams {
+                num_loops: Some(2),
+                ..looping
+            },
+            None,
+        );
+        once.advance(1.2);
+        assert!(!once.is_done_looping());
+        once.advance(1.2);
+        assert!(once.is_done_looping());
+        assert_eq!(once.current_frame, 0.0);
     }
 
     #[test]

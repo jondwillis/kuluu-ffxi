@@ -530,4 +530,49 @@ mod tests {
         };
         assert!(prep_key(&initialized, quality) != prep_key(&replacement, quality));
     }
+
+    /// Model 2358 (a festival pavilion) has only `idl `: two root samples, Y 1.3 then 0, at unit key rate.
+    /// Its one-frame cycle holds the first sample under any host frame steps, so the preserved root Y
+    /// reaches the posed root and differs from the vertical-lock policy by the full sample.
+    #[test]
+    fn single_interval_idle_publishes_its_entry_root_sample() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let loaded = load_npc(&root, crate::look_resolver::npc_dat_id(2358)).expect("model 2358");
+        let idle = &loaded.animations[..];
+        assert!(
+            idle.len() == 1 && idle[0].num_frames == 2 && idle[0].key_frame_duration == 1.0,
+            "model 2358 no longer ships one two-sample idle"
+        );
+        let samples = &idle[0].key_frame_sets[&0];
+        assert_eq!(
+            (samples[0].translation[1], samples[1].translation[1]),
+            (1.3, 0.0)
+        );
+        let root_y = |policy: PosePolicy| {
+            let mut actor = make_render_actor(&loaded, 0, Vec::new(), 1, 0.0, 1.0);
+            actor.set_pose_policy(policy);
+            (0..40)
+                .map(|step| {
+                    advance_actor_pose_standalone(
+                        &mut actor,
+                        0.37 + (step % 5) as f32 * 0.29,
+                        None,
+                    );
+                    actor.world_pose()[0].w_axis.y
+                })
+                .collect::<Vec<_>>()
+        };
+        let preserved = root_y(PosePolicy::ACTOR_BASELINE);
+        let locked = root_y(PosePolicy {
+            vertical_root: ffxi_actor::skeleton_instance::VerticalRootMotion::Lock,
+            ..PosePolicy::ACTOR_BASELINE
+        });
+        assert!(
+            preserved.iter().all(|y| (y - 1.3).abs() < 1e-5),
+            "{preserved:?}"
+        );
+        assert!(locked.iter().all(|y| y.abs() < 1e-5), "{locked:?}");
+    }
 }
