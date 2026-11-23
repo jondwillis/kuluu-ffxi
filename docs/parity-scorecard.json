@@ -12676,12 +12676,11 @@
   },
   {
    "scenario": "Shield block and guard presentation",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ptu4.13",
-   "reason": "Paired side-view bursts with 100% palisade block (Kuluu events: 103 Block of 168 hare swings). On struck swings the reference defender bends and pulls the shield across the body for about 0.3 s. Kuluu plays the impact spark and burst but the defender stays in stance with no block reaction. Neither client prints a block chat line. Likely cause: the dam0 block selector 0x33 is unresolved in SchedulerRuntimePlugin. Guard (hand-to-hand) not sampled.",
-   "evidence": "artifacts/parity-survey-e366/g16 (pair-block-idle.png; r1/bi-*, r1/bt-*, n1/bi-*, n1/bt-*; reference 4cb22de baseline settings match, Kuluu 9ac2f3b3)",
-   "family": "combat",
-   "reason_class": "needs-fix"
+   "reason": "Within tolerance: re-trial 2026-11-23 after 426278d4. On Block results the Kuluu defender plays the guard pose (gdm?), pulling the shield across the body for about 0.3-0.4 s and returning to stance, with the impact spark and burst on top, as in the reference. The waist bend reads weaker from the side camera than in the reference rear-oblique view. Guard (hand-to-hand, same gd pose by data) and Parry not sampled live.",
+   "evidence": "artifacts/parity-survey-e366/g16 (reference r1/bi-*, r1/bt-*; 4cb22de baseline settings match); artifacts/ptu4.13-c7a1/n1/bk1-*, bk2-*, pair-block-reaction.png (Kuluu 426278d4)",
+   "family": "combat"
   },
   {
    "family": "combat",
