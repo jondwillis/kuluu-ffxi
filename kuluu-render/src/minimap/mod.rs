@@ -268,6 +268,7 @@ impl PluginGroup for MapPlugins {
             .add(retail::RetailBackendPlugin)
             .add(MinimapPlugin)
             .add(crate::hud::event_map_preview::EventMapPreviewPlugin)
+            .add(crate::hud::widescan_tracking::WideScanTrackingPlugin)
     }
 }
 

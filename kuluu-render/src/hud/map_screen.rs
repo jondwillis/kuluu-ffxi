@@ -1257,6 +1257,7 @@ pub(crate) fn update_map_screen_markers(
     scene_state: Res<SceneState>,
     table: Res<EntityTable>,
     map_view: Res<MapView>,
+    tracking: Option<Res<crate::hud::widescan_tracking::WideScanTracking>>,
     markers: MarkerInputs,
     mut dots: ResMut<MapScreenDots>,
     mut commands: Commands,
@@ -1387,7 +1388,10 @@ pub(crate) fn update_map_screen_markers(
     }
 
     if let Ok(mut node) = tracked_q.single_mut() {
-        let uv = tracked_world(snap.widescan.tracked, |act_index| {
+        let tracked = tracking
+            .as_deref()
+            .and_then(|t| t.effective(snap.widescan.tracked));
+        let uv = tracked_world(tracked, |act_index| {
             q_transform
                 .iter()
                 .find(|(_, we)| we.act_index == act_index)

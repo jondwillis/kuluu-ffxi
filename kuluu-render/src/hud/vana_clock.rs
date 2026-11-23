@@ -88,6 +88,7 @@ pub fn update_vana_clock(
     mut images: ResMut<Assets<Image>>,
     mut toasts: MessageWriter<crate::snapshot::ToastEvent>,
     vana_clock: Res<crate::vana_time::VanaClock>,
+    tracking: Option<Res<crate::hud::widescan_tracking::WideScanTracking>>,
     mut prev_vana_day: Local<Option<u64>>,
 ) {
     let Ok(mut text) = q.single_mut() else {
@@ -99,7 +100,11 @@ pub fn update_vana_clock(
     let cell = player_grid_cell(map_cell.as_deref());
     #[cfg(target_arch = "wasm32")]
     let cell = GRID_CELL_UNKNOWN;
-    let want = format!("{} {}", format_vana_time(earth_now), cell);
+    let want = clock_label(
+        &format_vana_time(earth_now),
+        &cell,
+        tracking.as_deref().and_then(|t| t.name()),
+    );
     if **text != want {
         **text = want;
     }
@@ -117,6 +122,15 @@ pub fn update_vana_clock(
         update_day_orb(&mut orb_q, total_vana_days, atlas, dat_root, &mut images);
     }
     *prev_vana_day = Some(total_vana_days);
+}
+
+/// The clock line: time, grid cell, then the Wide Scan target's name when one
+/// is tracked (docs/wide-scan-tracking-observations-20261120.json).
+fn clock_label(time: &str, cell: &str, tracked_name: Option<&str>) -> String {
+    match tracked_name.filter(|n| !n.is_empty()) {
+        Some(name) => format!("{time} {cell}  {name}"),
+        None => format!("{time} {cell}"),
+    }
 }
 
 fn update_day_orb(
@@ -387,5 +401,20 @@ mod tests {
             app.world().get::<Node>(respawned).unwrap().display,
             Display::Flex
         );
+    }
+}
+
+#[cfg(test)]
+mod label_tests {
+    use super::clock_label;
+
+    #[test]
+    fn the_tracked_name_follows_the_grid_cell() {
+        assert_eq!(
+            clock_label("19:30", "(G-5)", Some("Forest Hare")),
+            "19:30 (G-5)  Forest Hare"
+        );
+        assert_eq!(clock_label("19:30", "(G-5)", None), "19:30 (G-5)");
+        assert_eq!(clock_label("19:30", "(G-5)", Some("")), "19:30 (G-5)");
     }
 }

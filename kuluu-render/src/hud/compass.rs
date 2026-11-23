@@ -60,7 +60,7 @@ const CARDINALS: [(&str, Vec2, usize); 4] = [
 #[cfg(not(target_arch = "wasm32"))]
 const TRACK_POINTER_PX: f32 = 11.0;
 #[cfg(not(target_arch = "wasm32"))]
-const TRACK_POINTER_GAP_PX: f32 = 3.0;
+const TRACK_POINTER_GAP_PX: f32 = 4.0;
 
 fn centered_node(offset: Vec2, size: Vec2) -> Node {
     Node {
@@ -73,27 +73,23 @@ fn centered_node(offset: Vec2, size: Vec2) -> Node {
     }
 }
 
+/// The tracking arrow is a rounded teardrop whose tip points down, sitting
+/// just outside the flattened rim. It stays upright and only moves around the
+/// rim (docs/wide-scan-tracking-observations-20261120.json). The shape is
+/// Kuluu-owned, built from node geometry so it scales with the HUD.
 #[cfg(not(target_arch = "wasm32"))]
 fn spawn_track_pointer_as_child(p: &mut ChildSpawnerCommands) {
+    use crate::minimap::overlay::PIN_TIP_BEARING;
     p.spawn((
         CompassTrackPointer,
         Node {
-            position_type: PositionType::Absolute,
-            left: Val::Percent(100.0),
-            top: Val::Percent(50.0),
-            width: Val::Px(TRACK_POINTER_PX),
-            height: Val::Px(TRACK_POINTER_PX),
-            margin: UiRect {
-                left: Val::Px(TRACK_POINTER_GAP_PX),
-                top: Val::Px(-TRACK_POINTER_PX * 0.5),
-                ..default()
-            },
             display: Display::None,
             border_radius: crate::minimap::overlay::pin_border_radius(TRACK_POINTER_PX),
-            ..default()
+            ..centered_node(Vec2::ZERO, Vec2::splat(TRACK_POINTER_PX))
         },
-        BackgroundColor(crate::hud::map_screen::TRACKED_MARKER_COLOR),
-        UiTransform::default(),
+        BackgroundColor(theme::TRACK_ARROW),
+        UiTransform::from_rotation(Rot2::radians(std::f32::consts::PI - PIN_TIP_BEARING)),
+        bevy::picking::Pickable::IGNORE,
     ));
 }
 
@@ -366,38 +362,50 @@ pub fn track_pointer_theta(facing_xz: Vec2, to_target_xz: Vec2) -> f32 {
     cross.atan2(dot)
 }
 
+/// Where the tracking arrow sits relative to the compass center: on the
+/// flattened rim, in the camera-relative direction of the target.
+pub fn track_pointer_offset(facing_xz: Vec2, to_target_xz: Vec2) -> Option<Vec2> {
+    let direction = to_target_xz.try_normalize()?;
+    facing_xz.try_normalize()?;
+    Some(radar_offset(
+        facing_xz.normalize(),
+        direction * (RADAR_RADIUS_PX + TRACK_POINTER_GAP_PX),
+    ))
+}
+
 #[cfg(not(target_arch = "wasm32"))]
 pub fn update_compass_track_pointer(
     scene_state: Res<SceneState>,
+    tracking: Option<Res<crate::hud::widescan_tracking::WideScanTracking>>,
     cam_q: Query<&GlobalTransform, With<OperatorCamera>>,
     q_self: Query<&Transform, With<IsSelf>>,
     q_entities: Query<(&Transform, &WorldEntity), Without<IsSelf>>,
-    mut ptr_q: Query<(&mut Node, &mut UiTransform), With<CompassTrackPointer>>,
+    mut ptr_q: Query<&mut Node, With<CompassTrackPointer>>,
 ) {
-    let theta =
-        crate::hud::map_screen::tracked_world(scene_state.snapshot.widescan.tracked, |act_index| {
-            q_entities
-                .iter()
-                .find(|(_, we)| we.act_index == act_index)
-                .map(|(t, _)| t.translation)
-        })
-        .zip(q_self.single().ok())
-        .zip(cam_q.single().ok())
-        .and_then(|((target, self_t), cam)| {
-            let to_target = target - self_t.translation;
-            let d = Vec2::new(to_target.x, to_target.z);
-            let f3 = cam.forward();
-            let f = Vec2::new(f3.x, f3.z);
-            (d.length_squared() > f32::EPSILON && f.length_squared() > f32::EPSILON)
-                .then(|| track_pointer_theta(f, d))
-        });
+    let tracked = tracking
+        .as_deref()
+        .and_then(|t| t.effective(scene_state.snapshot.widescan.tracked));
+    let offset = crate::hud::map_screen::tracked_world(tracked, |act_index| {
+        q_entities
+            .iter()
+            .find(|(_, we)| we.act_index == act_index)
+            .map(|(t, _)| t.translation)
+    })
+    .zip(q_self.single().ok())
+    .zip(cam_q.single().ok())
+    .and_then(|((target, self_t), cam)| {
+        let to_target = target - self_t.translation;
+        let f3 = cam.forward();
+        track_pointer_offset(Vec2::new(f3.x, f3.z), Vec2::new(to_target.x, to_target.z))
+    });
 
-    for (mut node, mut transform) in ptr_q.iter_mut() {
-        match theta {
-            Some(theta) => {
-                let rot = Rot2::radians(theta - crate::minimap::overlay::PIN_TIP_BEARING);
-                if transform.rotation != rot {
-                    transform.rotation = rot;
+    for mut node in ptr_q.iter_mut() {
+        match offset {
+            Some(offset) => {
+                let at = centered_node(offset, Vec2::splat(TRACK_POINTER_PX));
+                if node.left != at.left || node.top != at.top {
+                    node.left = at.left;
+                    node.top = at.top;
                 }
                 if node.display != Display::Flex {
                     node.display = Display::Flex;

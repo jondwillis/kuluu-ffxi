@@ -342,3 +342,25 @@ fn track_pointer_and_cardinals_share_camera_relative_bearings() {
         );
     }
 }
+
+#[test]
+fn track_arrow_sits_on_the_flattened_rim_toward_the_target() {
+    let facing = Vec2::NEG_Y;
+    let reach = RADAR_RADIUS_PX + TRACK_POINTER_GAP_PX;
+    let ahead = track_pointer_offset(facing, facing * 90.0).unwrap();
+    assert!(ahead.x.abs() < EPSILON && (ahead.y + reach * RADAR_FLATTENING).abs() < EPSILON);
+    let behind = track_pointer_offset(facing, -facing).unwrap();
+    assert!((behind.y - reach * RADAR_FLATTENING).abs() < EPSILON);
+    let right = track_pointer_offset(facing, Vec2::new(-facing.y, facing.x)).unwrap();
+    assert!((right.x - reach).abs() < EPSILON && right.y.abs() < EPSILON);
+    assert_eq!(track_pointer_offset(facing, Vec2::ZERO), None);
+}
+
+#[test]
+fn track_arrow_turns_with_the_camera() {
+    let to_target = Vec2::X * 60.0;
+    let east = track_pointer_offset(Vec2::X, to_target).unwrap();
+    let north = track_pointer_offset(Vec2::NEG_Y, to_target).unwrap();
+    assert!(east.y < 0.0, "a target ahead is drawn above the center");
+    assert!(north.x > 0.0, "a target to the right is drawn right of the center");
+}

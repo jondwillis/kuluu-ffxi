@@ -155,7 +155,11 @@ pub(super) fn handle_map_key(
             None
         }
         MapSubMode::WideScan if map_state.widescan_action.is_some() => {
-            handle_widescan_action_key(key, bindings, scene_state, map_state, cmd_tx);
+            if handle_widescan_action_key(key, bindings, scene_state, map_state, cmd_tx) {
+                // Track closes the map to the world; the compass and clock take over.
+                map_state.reset();
+                return Some(InputMode::World);
+            }
             None
         }
         MapSubMode::WideScan => {
@@ -404,24 +408,24 @@ fn enter_submode(
 
 /// Keys for the chosen Wide Scan row's action menu. Cancel returns to the
 /// list and keeps the map where the choice panned it.
-// The reference outcome of Track and Remote Scan was not observed. Track sends
-// the existing track request and returns to the list; Remote Scan does nothing.
+// Track sends the track request and reports `true` so the caller closes the
+// map, as the reference does. Remote Scan was not observed and does nothing.
 fn handle_widescan_action_key(
     key: &Key,
     bindings: &Bindings,
     scene_state: &mut SceneState,
     map_state: &mut kuluu_render::hud::map_screen::MapScreenState,
     cmd_tx: &Sender<AgentCommand>,
-) {
+) -> bool {
     use kuluu_render::hud::map_screen::{widescan_rows, WIDESCAN_ACTIONS};
     let Some(action) = map_state.widescan_action else {
-        return;
+        return false;
     };
     if let Some(dir) = nav_dir(bindings, key) {
         map_state.widescan_action = Some(wrap_cursor(action, WIDESCAN_ACTIONS.len(), dir));
     } else if bindings.matches_logical(Action::NavConfirm, key) {
         if action != 0 {
-            return;
+            return false;
         }
         let rows = widescan_rows(&scene_state.snapshot);
         if let Some(row) = rows.get(map_state.cursor) {
@@ -431,10 +435,11 @@ fn handle_widescan_action_key(
                 push_system_chat_line(scene_state, format!("[widescan] track dropped: {e}"));
             }
         }
-        map_state.widescan_action = None;
+        return true;
     } else if bindings.matches_logical(Action::NavCancel, key) {
         map_state.widescan_action = None;
     }
+    false
 }
 
 /// Return from a submode to the command submenu, restoring the command cursor
@@ -548,6 +553,94 @@ mod tests {
                 choice: 0
             }
         ));
+    }
+
+    fn track_menu_harness() -> (
+        SceneState,
+        MenuStack,
+        tokio::sync::mpsc::Sender<AgentCommand>,
+        tokio::sync::mpsc::Receiver<AgentCommand>,
+        World,
+        MapScreenState,
+    ) {
+        let (mut scene_state, stack, cmd_tx, cmd_rx, world) = map_key_harness(None);
+        scene_state.snapshot.widescan.entries.push(kuluu_snapshot::WidescanEntry {
+            act_index: 60,
+            level: 3,
+            kind: 2,
+            rel_x: 1,
+            rel_z: 1,
+            name: "Forest Hare".to_string(),
+        });
+        let map_state = MapScreenState {
+            mode: kuluu_render::hud::map_screen::MapSubMode::WideScan,
+            widescan_action: Some(0),
+            ..Default::default()
+        };
+        (scene_state, stack, cmd_tx, cmd_rx, world, map_state)
+    }
+
+    fn press_with(
+        key: &Key,
+        key_code: KeyCode,
+        scene_state: &mut SceneState,
+        stack: &mut MenuStack,
+        cmd_tx: &tokio::sync::mpsc::Sender<AgentCommand>,
+        world: &mut World,
+        map_state: &mut MapScreenState,
+    ) -> Option<InputMode> {
+        handle_map_key(
+            key,
+            key_code,
+            &Bindings::default(),
+            stack,
+            scene_state,
+            cmd_tx,
+            map_state,
+            world.resource_mut::<MapMarkers>(),
+            &MapView::default(),
+            &ChangeMapCatalog::default(),
+        )
+    }
+
+    #[test]
+    fn choosing_track_sends_the_request_and_closes_the_map_to_the_world() {
+        let (mut scene_state, mut stack, cmd_tx, mut cmd_rx, mut world, mut map_state) =
+            track_menu_harness();
+        let next = press_with(
+            &Key::Enter,
+            KeyCode::Enter,
+            &mut scene_state,
+            &mut stack,
+            &cmd_tx,
+            &mut world,
+            &mut map_state,
+        );
+        assert!(matches!(next, Some(InputMode::World)));
+        assert!(matches!(
+            cmd_rx.try_recv(),
+            Ok(AgentCommand::WidescanTrack { act_index: 60 })
+        ));
+        assert_eq!(map_state.widescan_action, None);
+        assert_eq!(map_state.mode, MapScreenState::default().mode);
+    }
+
+    #[test]
+    fn cancelling_the_track_menu_keeps_the_map_and_sends_nothing() {
+        let (mut scene_state, mut stack, cmd_tx, mut cmd_rx, mut world, mut map_state) =
+            track_menu_harness();
+        let next = press_with(
+            &Key::Escape,
+            KeyCode::Escape,
+            &mut scene_state,
+            &mut stack,
+            &cmd_tx,
+            &mut world,
+            &mut map_state,
+        );
+        assert!(next.is_none());
+        assert!(cmd_rx.try_recv().is_err());
+        assert_eq!(map_state.widescan_action, None);
     }
 
     fn held(keys: &[KeyCode]) -> ButtonInput<KeyCode> {

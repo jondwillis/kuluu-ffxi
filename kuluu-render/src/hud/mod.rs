@@ -22,6 +22,7 @@ pub mod conquest_map;
 pub mod conquest_presenter;
 pub mod commands_context;
 pub mod compass;
+pub mod widescan_tracking;
 pub mod config_page;
 pub mod config_submenu;
 pub mod death_prompt;
@@ -447,12 +448,15 @@ impl Plugin for HudPlugin {
                     compass::update_compass_art,
                     compass::update_compass_dots,
                     #[cfg(not(target_arch = "wasm32"))]
-                    compass::update_compass_track_pointer,
+                    compass::update_compass_track_pointer
+                        .after(widescan_tracking::WideScanTrackingSet),
                 ),
                 #[cfg(not(target_arch = "wasm32"))]
-                vana_clock::update_vana_clock.after(crate::minimap::retail::CurrentMapCellSet),
+                vana_clock::update_vana_clock
+                    .after(crate::minimap::retail::CurrentMapCellSet)
+                    .after(widescan_tracking::WideScanTrackingSet),
                 #[cfg(target_arch = "wasm32")]
-                vana_clock::update_vana_clock,
+                vana_clock::update_vana_clock.after(widescan_tracking::WideScanTrackingSet),
                 party_frame::update_party_frame_system,
                 (
                     party_frame::update_ui_settings_system,

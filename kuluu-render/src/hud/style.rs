@@ -487,6 +487,8 @@ pub mod theme {
     pub const FRAME_EDGE: Color = Color::srgb(0.60, 0.69, 0.85);
     pub const TITLE: Color = Color::srgb(0.80, 0.89, 1.0);
     pub const TEXT: Color = Color::srgb(0.91, 0.92, 0.95);
+    /// The Wide Scan tracking arrow on the compass rim.
+    pub const TRACK_ARROW: Color = Color::Srgba(css::DEEP_SKY_BLUE);
     pub const MUTED: Color = Color::srgb(0.58, 0.63, 0.74);
     pub const COIN_HIGHLIGHT: Color = Color::Srgba(css::KHAKI);
     pub const COIN_FACE: Color = Color::Srgba(css::GOLD);
