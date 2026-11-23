@@ -868,6 +868,14 @@ pub struct ActionAssets {
     /// sprite sheet and texture resolve in.
     pub particle_def_dirs: HashMap<[u8; 4], [u8; 4]>,
     pub keyframes: HashMap<[u8; 4], ffxi_dat::particle_gen::KeyFrameTrack>,
+    /// The same tracks keyed by (containing directory, name). Each key keeps the FIRST copy in
+    /// file order: FFXiMain.dll links a generator's track name by scanning the generator's own
+    /// directory in file order and taking the first chunk of that kind and name. ROM/0/0.DAT
+    /// repeats nine names with different curves across effect directories, and `hit8` holds
+    /// two different `k083` tracks; the flat map above keeps only the last. The key holds the
+    /// directory name, not the node: ROM/0/0.DAT has seven directories named `hit2`, but no two
+    /// of them share a track name.
+    pub keyframes_by_dir: HashMap<([u8; 4], [u8; 4]), ffxi_dat::particle_gen::KeyFrameTrack>,
     /// The Sph rail chunk names (kind 0x4A) — a sound generator's sec2 0x6B path reference
     /// resolves against these. No parser for the chunk body exists yet, so only the names are
     /// kept and diagnostics can tell "absent" from "present but unparsed".
@@ -936,6 +944,7 @@ impl ActionAssets {
         merge_map!(particle_defs_by_dir);
         merge_map!(particle_def_dirs);
         merge_map!(keyframes);
+        merge_map!(keyframes_by_dir);
         self.sph_names.extend(lower.sph_names.iter().copied());
     }
 }
@@ -970,6 +979,23 @@ impl ActionAssets {
             .copied()
             .unwrap_or(ffxi_dat::scheduler::NO_LOCAL_DIR);
         Some((dir, def))
+    }
+
+    /// The keyframe track a generator authored in `local_dir` binds for `id`: its own
+    /// directory's first copy, then the file-wide tier.
+    ///
+    /// FFXiMain.dll resolves the name once, while it links the generator, by scanning the
+    /// generator's directory in file order and then each enclosing directory. The file-wide
+    /// fallback here keeps the last copy instead of the first copy of the nearest enclosing
+    /// directory. Every ROM/0/0.DAT generator that names a repeated track has its own copy.
+    pub fn keyframe(
+        &self,
+        local_dir: [u8; 4],
+        id: &[u8; 4],
+    ) -> Option<&ffxi_dat::particle_gen::KeyFrameTrack> {
+        self.keyframes_by_dir
+            .get(&(local_dir, *id))
+            .or_else(|| self.keyframes.get(id))
     }
 
     // research/xim ParticleLinkedDataProviders.kt getParticleMesh resolveStaticMeshLink — the effect
@@ -1369,9 +1395,12 @@ pub fn parse_action_tree_reporting(
                 }
             }
             ChunkKind::KeyFrame => {
+                let track = ffxi_dat::particle_gen::KeyFrameTrack::parse(c.data);
                 assets
-                    .keyframes
-                    .insert(c.name, ffxi_dat::particle_gen::KeyFrameTrack::parse(c.data));
+                    .keyframes_by_dir
+                    .entry((dir, c.name))
+                    .or_insert_with(|| track.clone());
+                assets.keyframes.insert(c.name, track);
             }
             #[cfg(not(target_arch = "wasm32"))]
             ChunkKind::D3m => {

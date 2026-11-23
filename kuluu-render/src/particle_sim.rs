@@ -492,13 +492,15 @@ struct GeneratorTracks {
 
 impl GeneratorTracks {
     // Zone generators fall back to the global tier; an effect-DAT generator passes None and
-    // resolves only in the tier that holds its def.
+    // resolves only in the tier that holds its def. `def_dir` is the directory the def was
+    // authored in, which scopes each track name before the file-wide tier.
     fn resolve(
         def: &ParticleGeneratorDef,
+        def_dir: [u8; 4],
         assets: &ActionAssets,
         global: Option<&ActionAssets>,
     ) -> Self {
-        let resolve = |id: Option<[u8; 4]>| keyframe(assets, global, id);
+        let resolve = |id: Option<[u8; 4]>| keyframe(assets, global, def_dir, id);
         GeneratorTracks {
             rotation: def.rotation_tracks.map(resolve),
             scale_x: resolve(def.scale_x_track),
@@ -1704,7 +1706,7 @@ pub fn spawn_particle_generators(
             setup_position: Vec3::from_array(def.base_position),
             ..LiveGenerator::new(
                 def,
-                GeneratorTracks::resolve(&def, assets, None),
+                GeneratorTracks::resolve(&def, def_dir, assets, None),
                 template,
                 sprite_frames,
                 draw_path,
@@ -1747,7 +1749,7 @@ pub fn spawn_particle_generators(
             linked.origin = parent.origin;
             linked.setup_position = Vec3::from_array(linked_def.base_position);
             // .agents/skills/retail-observe/references/2026-10-04-immediate-generator-bindings.md Supported rule.
-            linked.tracks = GeneratorTracks::resolve(&linked_def, assets, None);
+            linked.tracks = GeneratorTracks::resolve(&linked_def, dir, assets, None);
             linked.child_factories = resolve_child_factories(
                 &linked_def,
                 assets,
@@ -1873,7 +1875,7 @@ pub fn spawn_actor_auto_run_particles(
                 child_factories,
                 ..LiveGenerator::new(
                     def,
-                    GeneratorTracks::resolve(&def, &fx.assets, None),
+                    GeneratorTracks::resolve(&def, def_dir, &fx.assets, None),
                     template,
                     sprite_frames,
                     draw_path,
@@ -1942,7 +1944,7 @@ pub fn spawn_zone_particle_generator(
         child_factories,
         ..LiveGenerator::new(
             def,
-            GeneratorTracks::resolve(&def, assets, global),
+            GeneratorTracks::resolve(&def, NO_LOCAL_DIR, assets, global),
             template,
             sprite_frames,
             draw_path,
@@ -2683,7 +2685,7 @@ fn resolve_child_bindings(
                 sprite_frames,
                 mat,
                 draw_path,
-                tracks: GeneratorTracks::resolve(child_def, tier, None),
+                tracks: GeneratorTracks::resolve(child_def, child_dir, tier, None),
             })),
         });
     }
@@ -4244,7 +4246,7 @@ fn authored_envelope(
     let Some(id) = track else {
         return Ok(None);
     };
-    match keyframe(assets, global, Some(id)) {
+    match keyframe(assets, global, dir, Some(id)) {
         Some(t) => Ok(Some(rescale_track(&t))),
         None => {
             error!(
@@ -4261,13 +4263,13 @@ fn authored_envelope(
 fn keyframe(
     assets: &ActionAssets,
     global: Option<&ActionAssets>,
+    def_dir: [u8; 4],
     id: Option<[u8; 4]>,
 ) -> Option<KeyFrameTrack> {
     let id = id?;
     assets
-        .keyframes
-        .get(&id)
-        .or_else(|| global.and_then(|g| g.keyframes.get(&id)))
+        .keyframe(def_dir, &id)
+        .or_else(|| global.and_then(|g| g.keyframe(def_dir, &id)))
         .cloned()
 }
 
@@ -4431,6 +4433,8 @@ mod tests {
     mod cleanup_capture;
     #[cfg(not(target_arch = "wasm32"))]
     mod immediate_bindings;
+    #[cfg(not(target_arch = "wasm32"))]
+    mod keyframe_scope;
     mod wall_wash_capture;
     use ffxi_dat::particle_gen::{ParticleGeneratorDef, RandomVelocity};
 
@@ -4658,7 +4662,7 @@ mod tests {
     ) -> LiveGenerator {
         let mut g = live(def, window);
         g.vel_basis = WORLD_PARTICLE_VEL_BASIS;
-        g.tracks = GeneratorTracks::resolve(&def, assets, None);
+        g.tracks = GeneratorTracks::resolve(&def, NO_LOCAL_DIR, assets, None);
         g
     }
 
@@ -8319,7 +8323,7 @@ mod tests {
         };
         let assets = crate::celestial_particles::celestial_assets(set, &bytes);
         let mut g = celestial(def);
-        g.tracks = GeneratorTracks::resolve(&def, &assets, None);
+        g.tracks = GeneratorTracks::resolve(&def, NO_LOCAL_DIR, &assets, None);
         g.particles[0].scale = Vec2::new(def.init_scale[0], def.init_scale[1]);
         g.solid_mesh = true;
         assert!(

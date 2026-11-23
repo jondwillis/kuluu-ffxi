@@ -319,7 +319,8 @@ fn merge_disjoint_actions(
         distortion_defs,
         particle_defs_by_dir,
         particle_def_dirs,
-        keyframes
+        keyframes,
+        keyframes_by_dir
     );
     base.extend_missing_from(appearance);
     Ok(())
