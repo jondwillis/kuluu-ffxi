@@ -89,6 +89,16 @@ pub mod c2s {
     // (0x085_shop_sell_set.cpp requiresPriorPacket) and SellFlag must equal 1 (mustEqual).
     pub const SHOP_SELL_SET: u16 = 0x085;
 
+    // Guild shop requests. vendor/server/src/map/packets/c2s/0x0aa_guild_buy.h and siblings;
+    // the server only honours them after s2c GUILD_OPEN named the vendor
+    // (guildShopNpc_ must be set). GUILD_BUY: ItemNo u16, PropertyItemIndex u8 (must be 0),
+    // ItemNum u8. GUILD_SELL: the same fields, PropertyItemIndex is the inventory slot.
+    // GUILD_BUYLIST and GUILD_SELLLIST carry no body and ask for the stock list.
+    pub const GUILD_BUY: u16 = 0x0AA;
+    pub const GUILD_BUYLIST: u16 = 0x0AB;
+    pub const GUILD_SELL: u16 = 0x0AC;
+    pub const GUILD_SELLLIST: u16 = 0x0AD;
+
     // GP_CLI_COMMAND_FISHING_2, vendor/server/src/map/enums/packet_c2s.h. The current
     // mini-game uses 0x110; 0x066 (GP_CLI_COMMAND_FISHING) is the pre-overhaul system,
     // aliased to the same struct server-side.
@@ -666,6 +676,17 @@ pub mod s2c {
     // Reply to a completed c2s SHOP_BUY: shop row index u16, two zero bytes,
     // count u32 (docs/shop-transaction-observations.json).
     pub const SHOP_BUY: u16 = 0x03F;
+
+    // Guild shop replies, vendor/server/src/map/packets/s2c/0x082_guild_buy.h through
+    // 0x086_guild_open.h. GUILD_BUY and GUILD_SELL: ItemNo u16, Count u8 (stock now
+    // held), Trade i8 (units moved; negative refuses). GUILD_BUYLIST and GUILD_SELLLIST:
+    // 30 rows of ItemNo u16, Count u8, Max u8, Price i32, then Count u8 and Stat u8.
+    // GUILD_OPEN: Stat u8 (0 open, 1 closed, 2 holiday), 3 padding bytes, Time u32.
+    pub const GUILD_BUY: u16 = 0x082;
+    pub const GUILD_BUYLIST: u16 = 0x083;
+    pub const GUILD_SELL: u16 = 0x084;
+    pub const GUILD_SELLLIST: u16 = 0x085;
+    pub const GUILD_OPEN: u16 = 0x086;
 
     // GP_SERV_COMMAND_PBX_RESULT, vendor/server/src/map/packets/s2c/0x04b_pbx_result.h.
     // Delivery box reply; short (0x14) or full (0x58, with item payload) form.

@@ -2765,6 +2765,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::ShopSellConfirm { .. } => (),
         AgentCommand::ShopSellCancel { .. } => (),
         AgentCommand::CloseShop { .. } => (),
+        AgentCommand::GuildShopList { .. } => (),
         AgentCommand::CheckTarget { .. } => (),
         AgentCommand::OpenBazaar { .. } => (),
         AgentCommand::BuyBazaarItem { .. } => (),

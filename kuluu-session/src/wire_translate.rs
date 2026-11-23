@@ -387,6 +387,19 @@ pub fn shop_to_wire(s: &ShopState) -> wire::ShopState {
             unit_price: p.unit_price,
             count: p.count,
         }),
+        guild: s.guild.as_ref().map(|g| wire::GuildShop {
+            stock: g
+                .stock
+                .iter()
+                .map(|w| wire::GuildWare {
+                    item_no: w.item_no,
+                    count: w.count,
+                    max: w.max,
+                    price: w.price,
+                })
+                .collect(),
+            complete: g.complete,
+        }),
     }
 }
 

@@ -2301,6 +2301,30 @@ pub struct ShopState {
     /// A sale the server has priced, awaiting the player's yes/no.
     #[serde(default)]
     pub pending_sale: Option<ShopSale>,
+
+    /// Present when a guild merchant opened the window (s2c 0x086).
+    #[serde(default)]
+    pub guild: Option<GuildShop>,
+}
+
+/// The guild-specific half of an open shop window.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct GuildShop {
+    /// Wares of the last s2c 0x083 listing, in packet order.
+    pub stock: Vec<GuildWare>,
+    /// The final s2c 0x083 page has landed.
+    pub complete: bool,
+}
+
+/// One row of a guild shop listing.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct GuildWare {
+    pub item_no: u16,
+    /// Units the shop holds now. Zero is sold out.
+    pub count: u8,
+    /// Most the shop stocks.
+    pub max: u8,
+    pub price: u32,
 }
 
 /// A sale appraised by s2c 0x03D and not yet confirmed with c2s 0x085.

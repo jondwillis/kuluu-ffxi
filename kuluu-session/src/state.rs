@@ -1475,6 +1475,33 @@ pub struct ShopState {
     /// player's yes/no before the SHOP_SELL_SET that completes the sale.
     #[serde(default)]
     pub pending_sale: Option<ShopSale>,
+
+    /// Set when the window belongs to a guild merchant: s2c 0x086 GUILD_OPEN
+    /// opened it and the stock arrives in s2c 0x083 pages rather than 0x03C.
+    #[serde(default)]
+    pub guild: Option<GuildShop>,
+}
+
+/// The guild-specific half of an open shop window.
+/// vendor/server/src/map/packets/s2c/0x083_guild_buylist.h
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct GuildShop {
+    /// Wares the last s2c 0x083 listing carried, in packet order. The index of
+    /// a ware here is the `shop_index` the window's rows use.
+    pub stock: Vec<GuildWare>,
+    /// The final s2c 0x083 page (Stat bit 7) has landed.
+    pub complete: bool,
+}
+
+/// One row of a guild shop listing.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct GuildWare {
+    pub item_no: u16,
+    /// Units the shop holds now. Zero is sold out.
+    pub count: u8,
+    /// Most the shop stocks.
+    pub max: u8,
+    pub price: u32,
 }
 
 /// A sale the server has priced but the player has not yet confirmed.
@@ -5004,6 +5031,12 @@ pub enum AgentCommand {
     /// (research/XiPackets client 0x0082 is deprecated and GM-only), so this is
     /// purely the client forgetting the stock it was shown.
     CloseShop,
+
+    /// Ask the open guild shop for its buy list (c2s 0x0AB) or sell list
+    /// (c2s 0x0AD). Ignored while no guild shop is open.
+    GuildShopList {
+        sell: bool,
+    },
 
     CheckTarget {
         target_id: u32,

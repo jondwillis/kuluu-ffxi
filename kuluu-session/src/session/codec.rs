@@ -115,6 +115,32 @@ pub fn build_subpacket_shop_buy(sync: u16, qty: u32, shop_no: u16, shop_index: u
     buf
 }
 
+// GP_CLI_COMMAND_GUILD_BUY, vendor/server/src/map/packets/c2s/0x0aa_guild_buy.h:
+// ItemNo u16, PropertyItemIndex u8 (the server requires 0), ItemNum u8 (1 to 99).
+pub fn build_subpacket_guild_buy(sync: u16, item_no: u16, qty: u8) -> Vec<u8> {
+    let mut buf = vec![0u8; 8];
+    buf[0..4].copy_from_slice(&build_subpacket_header(
+        ffxi_proto::map::c2s::GUILD_BUY,
+        2,
+        sync,
+    ));
+    buf[4..6].copy_from_slice(&item_no.to_le_bytes());
+    buf[7] = qty;
+    buf
+}
+
+// GP_CLI_COMMAND_GUILD_BUYLIST and GP_CLI_COMMAND_GUILD_SELLLIST,
+// vendor/server/src/map/packets/c2s/0x0ab_guild_buylist.h and 0x0ad_guild_selllist.h:
+// header-only requests for the stock list of the open guild shop.
+pub fn build_subpacket_guild_list_req(sync: u16, sell: bool) -> Vec<u8> {
+    let id = if sell {
+        ffxi_proto::map::c2s::GUILD_SELLLIST
+    } else {
+        ffxi_proto::map::c2s::GUILD_BUYLIST
+    };
+    build_subpacket_header(id, 1, sync).to_vec()
+}
+
 // GP_CLI_COMMAND_SHOP_SELL_REQ, vendor/server/src/map/packets/c2s/0x084_shop_sell_req.h:
 // ItemNum u32, ItemNo u16, ItemIndex u8, padding u8. The server appraises the item in
 // that LOC_INVENTORY slot, clamps ItemNum to the held quantity, parks it in the shop

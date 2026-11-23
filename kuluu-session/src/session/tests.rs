@@ -8880,3 +8880,35 @@ fn zone_in_announces_the_mog_house_floor_or_the_town() {
         ["=== Area: Bastok Markets ==="]
     );
 }
+
+#[test]
+fn guild_request_packets_match_the_server_structs() {
+    let buy = build_subpacket_guild_buy(0x1234, 848, 2);
+    assert_eq!(buy.len(), 8, "header (4) + body (4)");
+    let hdr = u16::from_le_bytes([buy[0], buy[1]]);
+    assert_eq!(
+        hdr & framing::SUBPACKET_OPCODE_MASK,
+        ffxi_proto::map::c2s::GUILD_BUY
+    );
+    assert_eq!(
+        (hdr >> framing::SUBPACKET_SIZE_WORDS_SHIFT) & framing::SUBPACKET_SIZE_WORDS_MASK,
+        2
+    );
+    assert_eq!(u16::from_le_bytes([buy[4], buy[5]]), 848, "ItemNo");
+    assert_eq!(buy[6], 0, "PropertyItemIndex must be 0");
+    assert_eq!(buy[7], 2, "ItemNum");
+
+    for (sell, opcode) in [
+        (false, ffxi_proto::map::c2s::GUILD_BUYLIST),
+        (true, ffxi_proto::map::c2s::GUILD_SELLLIST),
+    ] {
+        let list = build_subpacket_guild_list_req(7, sell);
+        assert_eq!(list.len(), 4, "header only");
+        let hdr = u16::from_le_bytes([list[0], list[1]]);
+        assert_eq!(hdr & framing::SUBPACKET_OPCODE_MASK, opcode);
+        assert_eq!(
+            (hdr >> framing::SUBPACKET_SIZE_WORDS_SHIFT) & framing::SUBPACKET_SIZE_WORDS_MASK,
+            1
+        );
+    }
+}

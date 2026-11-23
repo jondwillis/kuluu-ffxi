@@ -208,7 +208,9 @@ pub fn shop_mouse_activate_system(
         }
         let rows = shop::rows_for(screen.mode, &scene_state.snapshot);
         match (event.region, screen.focus) {
-            (ShopRegion::Menu, ShopFocus::Menu) => screen.enter_list(),
+            (ShopRegion::Menu, ShopFocus::Menu) => {
+                enter_list(&mut screen, &mut scene_state, &cmd_tx.0)
+            }
             (ShopRegion::List, ShopFocus::List) => {
                 activate_row(&mut screen, &mut scene_state, &cmd_tx.0, &rows)
             }
@@ -275,9 +277,26 @@ fn handle_menu_key(
         return Some(InputMode::World);
     }
     if bindings.matches_logical(Action::NavConfirm, key) {
-        screen.enter_list();
+        enter_list(screen, scene_state, cmd_tx);
     }
     None
+}
+
+/// Open the list of the highlighted side. A guild lists its wares only on
+/// request, so choosing Buy there asks for the current stock first.
+fn enter_list(
+    screen: &mut ShopScreenState,
+    scene_state: &mut SceneState,
+    cmd_tx: &Sender<AgentCommand>,
+) {
+    screen.enter_list();
+    if shop::is_guild(&scene_state.snapshot) && matches!(screen.mode, ShopMode::Buy) {
+        submit(
+            cmd_tx,
+            scene_state,
+            AgentCommand::GuildShopList { sell: false },
+        );
+    }
 }
 
 fn handle_list_key(
@@ -479,6 +498,11 @@ fn decline(screen: &mut ShopScreenState) {
 /// A buy is bounded by [`shop::buy_limit`]; a sale by the stack held.
 fn begin_quantity(mode: ShopMode, row: &ShopRow, gil: u32) -> Option<StackCount> {
     match mode {
+        // A guild row carries its stock, which also bounds the count.
+        ShopMode::Buy if row.quantity > 0 => {
+            let limit = shop::buy_limit(row, gil).min(row.quantity);
+            (limit > 1).then(|| StackCount::new(limit))
+        }
         ShopMode::Buy => (ffxi_vocab::item_flags::stack_size(row.item_no) > 1)
             .then(|| StackCount::new(shop::buy_limit(row, gil))),
         ShopMode::Sell => (row.quantity > 1).then(|| StackCount::new(row.quantity)),
@@ -1111,5 +1135,55 @@ mod plugin_tests {
         assert!(!drain(&mut rx)
             .iter()
             .any(|c| matches!(c, AgentCommand::CloseShop)));
+    }
+
+    fn open_shop_scene(guild: bool) -> SceneState {
+        SceneState {
+            snapshot: kuluu_snapshot::SceneSnapshot {
+                shop: Some(kuluu_snapshot::ShopState {
+                    opened: true,
+                    guild: guild.then(kuluu_snapshot::GuildShop::default),
+                    ..Default::default()
+                }),
+                ..Default::default()
+            },
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn choosing_buy_at_a_guild_asks_for_its_stock_and_a_plain_shop_does_not() {
+        let bindings = Bindings::default();
+        for (mut scene, asks) in [(open_shop_scene(true), true), (open_shop_scene(false), false)] {
+            let (tx, mut rx) = tokio::sync::mpsc::channel(4);
+            let mut screen = ShopScreenState::default();
+            handle_menu_key(&Key::Enter, &bindings, &mut screen, &mut scene, &tx);
+            assert_eq!(screen.focus, ShopFocus::List);
+            match rx.try_recv() {
+                Ok(AgentCommand::GuildShopList { sell: false }) => assert!(asks),
+                Err(_) => assert!(!asks),
+                Ok(other) => panic!("unexpected {other:?}"),
+            }
+        }
+    }
+
+    #[test]
+    fn a_guild_count_is_bounded_by_stock_stack_and_purse() {
+        let ware = |quantity| ShopRow {
+            index: 0,
+            item_no: 848,
+            quantity,
+            price: 2_709,
+            sellable: true,
+        };
+        let stack = u32::from(ffxi_vocab::item_flags::stack_size(848));
+        assert!(stack >= 2, "the fixture ware stacks");
+        let count = |quantity, gil| {
+            begin_quantity(ShopMode::Buy, &ware(quantity), gil).map(|count| count.max)
+        };
+        assert_eq!(count(2, 6_071), Some(2), "stock 2, purse for 2");
+        assert_eq!(count(1, 6_071), None, "one in stock needs no count");
+        assert_eq!(count(9, 6_071), Some(2), "the purse caps it");
+        assert_eq!(count(9, 100_000), Some(9u32.min(stack)), "stock or stack caps it");
     }
 }

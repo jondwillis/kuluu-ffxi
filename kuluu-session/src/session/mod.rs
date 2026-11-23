@@ -22,6 +22,7 @@ use ffxi_dat::sysmes::{self, MesBasicDat};
 
 mod battle_log_mode;
 mod codec;
+mod guild_shop;
 mod key_items;
 mod spell_recasts;
 mod treasure;
@@ -42,6 +43,7 @@ pub use codec::{
     build_subpacket_equip_set, build_subpacket_fishing, build_subpacket_item_move,
     build_subpacket_item_stack, build_subpacket_item_use, build_subpacket_motion,
     build_subpacket_myroom_job, build_subpacket_pbx, build_subpacket_reqlogout,
+    build_subpacket_guild_buy, build_subpacket_guild_list_req,
     build_subpacket_reqsubmapnum, build_subpacket_shop_buy, build_subpacket_shop_sell_req,
     build_subpacket_shop_sell_set, build_subpacket_tracking_end, build_subpacket_tracking_list,
     build_subpacket_tracking_start, log_action_sent,
@@ -1949,6 +1951,9 @@ fn handle_sub_packet(
                 let _ = event_tx.send(AgentEvent::ChatLine { line });
             }
         }
+        s2c::GUILD_OPEN => guild_shop::open(shop, sub.data, event_tx),
+        s2c::GUILD_BUYLIST => guild_shop::buy_list(shop, sub.data, event_tx),
+        s2c::GUILD_BUY => guild_shop::bought(shop, sub.data, sysmes, event_tx),
         s2c::SHOP_OPEN => {
             if let Some(expected_items) = decode_shop_open(sub.data) {
                 shop.open = Some(ShopState {
@@ -4283,12 +4288,49 @@ async fn keepalive_loop(
                                 .into(),
                         });
                     }
+                    Some(AgentCommand::GuildShopList { sell }) => {
+                        if shop_session
+                            .open
+                            .as_ref()
+                            .is_some_and(|open| open.guild.is_some())
+                        {
+                            let payload = build_subpacket_guild_list_req(sub_seq, sell);
+                            sub_seq = sub_seq.wrapping_add(1);
+                            if let Err(e) = map
+                                .send_encrypted(
+                                    &payload,
+                                    datagram_header_id(sub_seq),
+                                    server_last_seq,
+                                )
+                                .await
+                            {
+                                tracing::warn!(error = %e, "guild_shop_list send failed");
+                            }
+                        }
+                    }
                     Some(AgentCommand::ShopBuy {
                         shop_no,
                         shop_index,
                         qty,
                     }) => {
-                        let payload = build_subpacket_shop_buy(sub_seq, qty, shop_no, shop_index);
+                        // A guild window buys by item number through its own
+                        // request; the row index names a ware of its listing.
+                        let payload = match shop_session
+                            .open
+                            .as_ref()
+                            .and_then(|open| open.guild.as_ref())
+                        {
+                            Some(guild) => {
+                                // A row the listing no longer holds sends item 0, which
+                                // the server rejects as an invalid item.
+                                let item_no = guild
+                                    .stock
+                                    .get(usize::from(shop_index))
+                                    .map_or(0, |ware| ware.item_no);
+                                build_subpacket_guild_buy(sub_seq, item_no, qty.clamp(1, 99) as u8)
+                            }
+                            None => build_subpacket_shop_buy(sub_seq, qty, shop_no, shop_index),
+                        };
                         sub_seq = sub_seq.wrapping_add(1);
                         if let Err(e) = map
                             .send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq)
