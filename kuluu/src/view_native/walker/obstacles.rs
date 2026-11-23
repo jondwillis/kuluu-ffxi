@@ -18,10 +18,9 @@
 //! static collision has no floor of its own: the platform mesh is what bridges
 //! the platform to the landing.
 //!
-//! Mobs: horizontal circles in xz from the model AABB's wider ground-plane
-//! half-extent, with the old body-block rules: dead entities (wire 0x0E hp 0)
-//! never block, `EntityKind::Other` never blocks, undrawn actors never block,
-//! self is never in the set.
+//! Actors: horizontal circles in xz from the model AABB's wider ground-plane
+//! half-extent. [`ActorBlockPolicy`] chooses the kinds that block. Dead
+//! entities (wire 0x0E hp 0), undrawn actors and self are never in the set.
 
 use bevy::prelude::*;
 use ffxi_dat::zone_interaction::ZoneInteraction;
@@ -86,6 +85,48 @@ fn rid_obstacle(rect: &ZoneInteraction) -> DoorObstacle {
         tris,
         min: vertices.into_iter().fold(Vec3::INFINITY, Vec3::min),
         max: vertices.into_iter().fold(Vec3::NEG_INFINITY, Vec3::max),
+    }
+}
+
+/// The actor kinds that body-block the local walker.
+///
+/// [`ActorBlockPolicy::REFERENCE`] is the baseline. Paired trials on the pinned reference
+/// (4cb22de, game 30261102_0) show these results in West Ronfaure. The local character
+/// stops at a town NPC, an idle monster and an engaged monster. It walks through another
+/// player in both directions. Pets are not observed yet; they keep blocking.
+/// `EntityKind::Other` covers doors, "???" points and event triggers, and never blocks.
+/// A server or era with player collision selects another value from an explicit plugin.
+#[derive(Resource, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ActorBlockPolicy {
+    pub players: bool,
+    pub npcs: bool,
+    pub monsters: bool,
+    pub pets: bool,
+}
+
+impl ActorBlockPolicy {
+    pub const REFERENCE: Self = Self {
+        players: false,
+        npcs: true,
+        monsters: true,
+        pets: true,
+    };
+
+    pub fn blocks(&self, kind: kuluu_snapshot::EntityKind) -> bool {
+        use kuluu_snapshot::EntityKind;
+        match kind {
+            EntityKind::Pc => self.players,
+            EntityKind::Npc => self.npcs,
+            EntityKind::Mob => self.monsters,
+            EntityKind::Pet => self.pets,
+            EntityKind::Other => false,
+        }
+    }
+}
+
+impl Default for ActorBlockPolicy {
+    fn default() -> Self {
+        Self::REFERENCE
     }
 }
 
@@ -217,8 +258,7 @@ fn drawn_mesh_in(
 /// (vendor/server/src/map/packets/entity_update.cpp), so a corpse does not
 /// enter the set and the contact budget cannot latch onto it.
 /// 1. Dead (wire hp_pct == 0): no body-block, whatever kind or mesh.
-/// 2. EntityKind::Other (the HUD's "[obj]" — door objects, "???" points,
-///    event triggers): they do not body-block, whatever mesh they carry.
+/// 2. Kind: [`ActorBlockPolicy`] decides, whatever mesh the actor carries.
 /// 3. Character kinds block only when their texture is actually drawn: an
 ///    undrawn actor is an invisible entity, walkable through.
 pub fn rebuild_obstacles_system(
@@ -239,6 +279,7 @@ pub fn rebuild_obstacles_system(
     >,
     children_q: Query<&Children>,
     mesh_vis: Query<&InheritedVisibility, With<Mesh3d>>,
+    policy: Res<ActorBlockPolicy>,
     mut dead_ids: Local<HashSet<u32>>,
     mut set: ResMut<ObstacleSet>,
 ) {
@@ -326,7 +367,7 @@ pub fn rebuild_obstacles_system(
         if dead_ids.contains(&we.id) {
             continue;
         }
-        if matches!(we.kind, kuluu_snapshot::EntityKind::Other) {
+        if !policy.blocks(we.kind) {
             continue;
         }
         let Some(kids) = kids else {
@@ -444,6 +485,7 @@ mod tests {
         app.add_plugins(MinimalPlugins)
             .insert_resource(ZoneDoors::default())
             .init_resource::<ObstacleSet>()
+            .init_resource::<ActorBlockPolicy>()
             .init_resource::<Assets<Mesh>>()
             .insert_resource(scene)
             .add_systems(Update, rebuild_obstacles_system);
@@ -522,6 +564,49 @@ mod tests {
         assert_eq!(set.mobs[0].id, 8);
     }
 
+    /// The baseline policy follows the paired reference trials: NPCs and
+    /// monsters block, other players and objects do not.
+    #[test]
+    fn reference_policy_selects_blocking_kinds() {
+        let kinds = [
+            (1, EntityKind::Pc),
+            (2, EntityKind::Npc),
+            (3, EntityKind::Mob),
+            (4, EntityKind::Pet),
+            (5, EntityKind::Other),
+        ];
+        let mut app = app_with_mobs(
+            kinds
+                .iter()
+                .map(|&(id, _)| snap_entity(id, Some(100)))
+                .collect(),
+        );
+        for (id, _) in kinds {
+            spawn_drawn_mob(app.world_mut(), id, Vec2::new(id as f32, 0.0));
+        }
+        let mut query = app.world_mut().query::<&mut WorldEntity>();
+        for mut world_entity in query.iter_mut(app.world_mut()) {
+            world_entity.kind = kinds[world_entity.id as usize - 1].1;
+        }
+        app.update();
+        let mut ids: Vec<u32> = app
+            .world()
+            .resource::<ObstacleSet>()
+            .mobs
+            .iter()
+            .map(|mob| mob.id)
+            .collect();
+        ids.sort();
+        assert_eq!(ids, [2, 3, 4]);
+
+        app.insert_resource(ActorBlockPolicy {
+            players: true,
+            ..ActorBlockPolicy::REFERENCE
+        });
+        app.update();
+        assert_eq!(app.world().resource::<ObstacleSet>().mobs.len(), 4);
+    }
+
     /// No hp read yet (None) is not dead: the conservative default keeps
     /// blocking until the wire says otherwise.
     #[test]
@@ -563,6 +648,7 @@ mod tests {
             .init_resource::<SceneState>()
             .init_resource::<Assets<Mesh>>()
             .init_resource::<ObstacleSet>()
+            .init_resource::<ActorBlockPolicy>()
             .add_systems(Update, rebuild_obstacles_system);
         let slab = app
             .world_mut()
@@ -622,6 +708,7 @@ mod tests {
                 .init_resource::<SceneState>()
                 .init_resource::<Assets<Mesh>>()
                 .init_resource::<ObstacleSet>()
+                .init_resource::<ActorBlockPolicy>()
                 .add_systems(Update, rebuild_obstacles_system);
             for state in [
                 None,

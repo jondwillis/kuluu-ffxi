@@ -110,18 +110,18 @@ pub fn step(
             geometry_ready,
         );
     }
-    let actor_blocked = super::step::contact_blocks(
-        &obstacles.mobs,
-        Vec2::new(x + dx, -y - dy),
-        dt,
-        &mut state.contact,
-    );
-    let displacement = if actor_blocked {
-        Vec3::ZERO
-    } else {
-        displacement
-    };
     if !geometry_ready {
+        let actor_blocked = super::step::contact_blocks(
+            &obstacles.mobs,
+            Vec2::new(x + dx, -y - dy),
+            dt,
+            &mut state.contact,
+        );
+        let displacement = if actor_blocked {
+            Vec3::ZERO
+        } else {
+            displacement
+        };
         state.reference.reset();
         state.mode = WalkMode::Stopped;
         return StepResult {
@@ -137,9 +137,28 @@ pub fn step(
             },
         };
     }
-    let (resolved, grounded, wall) = state.reference.advance(geom, feet, displacement, dt);
+    // The actor contact runs per terrain frame against the move that frame applies, as the
+    // reference does: one caller tick's share of a frame understates the move, so a per-tick test
+    // let the frame land inside the contact radius. There the idle test kept spending the block
+    // budget, and the walker went through after one short stop.
+    let mut actor_blocked = false;
+    let contact = &mut state.contact;
+    let (resolved, grounded, wall) =
+        state
+            .reference
+            .advance_gated(geom, feet, displacement, dt, |from, requested| {
+                let projected = Vec2::new(from.x + requested.x, from.z + requested.z);
+                let blocked = super::step::contact_blocks(
+                    &obstacles.mobs,
+                    projected,
+                    super::reference_motion::FRAME_SECONDS as f32,
+                    contact,
+                );
+                actor_blocked |= blocked;
+                blocked
+            });
     state.mode = if grounded {
-        if displacement == Vec3::ZERO {
+        if displacement == Vec3::ZERO || actor_blocked {
             WalkMode::Stopped
         } else {
             WalkMode::Walking

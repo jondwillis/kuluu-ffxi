@@ -246,6 +246,7 @@ pub struct WalkerPlugin;
 impl Plugin for WalkerPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<obstacles::ObstacleSet>();
+        app.init_resource::<obstacles::ActorBlockPolicy>();
         app.init_resource::<debug::FieldDebug>();
         app.init_resource::<debug::StairDebugZoneCache>();
         app.add_systems(

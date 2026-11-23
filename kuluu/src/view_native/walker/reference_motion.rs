@@ -43,9 +43,26 @@ impl ReferenceMotion {
     pub fn advance(
         &mut self,
         source: &impl ContactSource,
+        feet: Vec3,
+        displacement: Vec3,
+        seconds: f32,
+    ) -> (Vec3, bool, bool) {
+        self.advance_gated(source, feet, displacement, seconds, |_, _| false)
+    }
+
+    /// [`Self::advance`] with an actor gate asked once per terrain frame, idle frames included.
+    ///
+    /// The gate receives the frame's start position and its requested horizontal move, both in
+    /// Bevy space. It returns true to drop that frame's horizontal move. The gate sees the move the
+    /// frame applies, not one caller tick of it, so a blocked actor never ends inside the contact
+    /// radius. Asking on idle frames lets the gate clear its contact when the actor stands clear.
+    pub fn advance_gated(
+        &mut self,
+        source: &impl ContactSource,
         mut feet: Vec3,
         displacement: Vec3,
         seconds: f32,
+        mut actor_blocks: impl FnMut(Vec3, Vec3) -> bool,
     ) -> (Vec3, bool, bool) {
         self.active = true;
         self.advanced = false;
@@ -61,7 +78,10 @@ impl ReferenceMotion {
             }
             self.elapsed = (self.elapsed - FRAME_SECONDS).max(0.0);
             self.advanced = true;
-            let requested = std::mem::take(&mut self.pending);
+            let mut requested = std::mem::take(&mut self.pending);
+            if actor_blocks(feet, requested) {
+                requested = Vec3::ZERO;
+            }
             // A grounded actor that has not moved keeps its height without a query. Re-querying
             // can alternate at a curb edge: the fall misses the edge and the next query lifts
             // the feet back onto it.

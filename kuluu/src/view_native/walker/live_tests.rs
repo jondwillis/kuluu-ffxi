@@ -1599,6 +1599,112 @@ fn mob_circle_does_not_shove_an_idle_player() {
     );
 }
 
+/// Drive the baseline terrain policy in key holds separated by idle gaps, at
+/// the 64 Hz fixed clock. Returns the wire (x, y) after each hold and gap.
+fn reference_holds(
+    obstacles: &ObstacleSet,
+    start: (f32, f32),
+    dir: (f32, f32),
+    holds: usize,
+    hold_s: f32,
+    gap_s: f32,
+) -> Vec<(f32, f32)> {
+    use super::terrain_policy::{step as policy_step, TerrainPolicy};
+    const HZ: f32 = 64.0;
+    let g = flat_floor();
+    let dt = 1.0 / HZ;
+    let mut state = Walker::default();
+    let (mut x, mut y, mut z) = (start.0, start.1, 0.0);
+    let mut trace = Vec::new();
+    for _ in 0..holds {
+        for (seconds, speed) in [(hold_s, RUN), (gap_s, 0.0)] {
+            for _ in 0..(seconds * HZ).round() as usize {
+                let res = policy_step(
+                    TerrainPolicy::Reference,
+                    &g,
+                    obstacles,
+                    &mut state,
+                    x,
+                    y,
+                    z,
+                    dir.0 * speed * dt,
+                    dir.1 * speed * dt,
+                    RUN,
+                    dt,
+                    false,
+                    true,
+                );
+                x += res.dx;
+                y += res.dy;
+                z = res.feet_z;
+            }
+        }
+        trace.push((x, y));
+    }
+    trace
+}
+
+/// The reference stops at a town NPC and an idle monster and holds there for
+/// every further 300 ms key hold (kuluu-next-qsxo paired trials). Each idle gap
+/// stands clear of the contact radius, so the next hold starts a new budget.
+/// A per-tick test let a terrain frame carry the walker into the radius, where
+/// the idle test spent the budget and the next hold walked through.
+#[test]
+fn reference_policy_holds_at_an_actor_across_key_holds() {
+    const CENTER: f32 = 4.0;
+    const RADIUS: f32 = 0.5;
+    let reach = super::consts::BODY_RADIUS + RADIUS;
+    let mobs = mob_circle(1, CENTER, 0.0, RADIUS);
+    let head_on = reference_holds(&mobs, (0.0, 0.0), (1.0, 0.0), 8, 0.3, 0.4);
+    let stop = head_on[2].0;
+    assert!(
+        stop < CENTER - reach + 1e-3 && stop > CENTER - reach - 0.25,
+        "stops at the contact radius: {head_on:?}"
+    );
+    for &(x, y) in &head_on[2..] {
+        assert!(
+            (x - stop).abs() < 1e-4 && y.abs() < 1e-4,
+            "stays stopped: {head_on:?}"
+        );
+    }
+
+    // 30 degrees off the line through the centre: the path still meets the
+    // circle, and the move is withheld rather than deflected round it.
+    let (s, c) = 30f32.to_radians().sin_cos();
+    let start = (CENTER - 3.0 * c, -3.0 * s);
+    let angled = reference_holds(&mobs, start, (c, s), 8, 0.3, 0.4);
+    let last = *angled.last().unwrap();
+    let gap = Vec2::new(last.0 - CENTER, -last.1).length() - reach;
+    assert!(
+        (-1e-3..0.25).contains(&gap),
+        "angled approach stops at the radius: {angled:?}"
+    );
+    assert!(
+        angled[angled.len() - 4..]
+            .iter()
+            .all(|p| (p.0 - last.0).abs() < 1e-4 && (p.1 - last.1).abs() < 1e-4),
+        "angled approach stays stopped: {angled:?}"
+    );
+}
+
+/// One sustained hold spends the reference's 30-tick budget (0.5 s) and then
+/// walks through the actor; the move is never deflected sideways.
+#[test]
+fn reference_policy_walks_through_after_a_sustained_hold() {
+    let mobs = mob_circle(1, 4.0, 0.0, 0.5);
+    let trace = reference_holds(&mobs, (0.0, 0.0), (1.0, 0.0), 1, 3.0, 0.0);
+    let (x, y) = trace[0];
+    assert!(x > 5.0 && y.abs() < 1e-4, "budget expired: ({x}, {y})");
+}
+
+/// An actor kind the policy leaves out of the obstacle set does not stop the
+/// walker.
+#[test]
+fn reference_policy_passes_an_empty_actor_set() {
+    let trace = reference_holds(&ObstacleSet::default(), (0.0, 0.0), (1.0, 0.0), 8, 0.3, 0.4);
+    assert!(trace.last().unwrap().0 > 8.0, "{trace:?}");
+}
+
 /// Diagonals / strafes.
 ///
 /// Diagonal ascent at 30/45/60 degrees to the flight: the plane fit carries
