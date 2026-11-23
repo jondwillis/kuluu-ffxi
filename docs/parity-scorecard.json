@@ -13487,20 +13487,19 @@
   {
    "family": "map",
    "scenario": "Wide Scan: tracking presentation (map closes, compass arrow, name beside clock)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-rvly.4",
-   "evidence": "docs/wide-scan-tracking-observations-20261120.json",
+   "evidence": "docs/wide-scan-tracking-observations-20261120.json; Kuluu 4ff9d734 artifacts/rvly.4-c7a1/t1/tr1.png, mv1-3.png, c-mv*.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "The reference closed the map and showed a cyan compass arrow and Forest Hare beside the clock. Kuluu kept the map open and later showed a nameless magenta marker."
+   "reason": "Within tolerance: re-trial 2026-11-23 after 4ff9d734. Track closes the map and shows a cyan arrow on the compass rim with the tracked name after the clock coordinates, turning with the camera, as in the reference. Kuluu's arrow is a larger teardrop where the reference draws a small upright triangle (kuluu-next-rvly.8)."
   },
   {
    "family": "map",
    "scenario": "Wide Scan: tracking a living actor out of local view and back, and clearing a true despawn",
    "status": "different",
-   "bead": "kuluu-next-rvly.4",
+   "bead": "kuluu-next-rvly.8",
    "evidence": "docs/wide-scan-tracking-observations-20261120.json",
-   "reason": "Both clients retained tracking past 151 yalms and upon returning to about 31 yalms. The reference kept its named cyan arrow and asked before rescanning. Kuluu kept its nameless magenta marker and immediately listed creatures. In the separate nearby despawn test only the reference cleared tracking.",
+   "reason": "Both clients retained tracking past 151 yalms and upon returning to about 31 yalms. The reference kept its named cyan arrow and asked before rescanning. Kuluu kept its nameless magenta marker and immediately listed creatures. In the separate nearby despawn test only the reference cleared tracking. Re-trial 2026-11-23 after 4ff9d734: Kuluu now names the target with a cyan arrow; retention past 151 yalms, the return, the nearby-despawn clear and the reference's stop-tracking prompt on rescan were not re-run and the prompt is not implemented (kuluu-next-rvly.8).",
    "reason_class": "needs-fix"
   },
   {
