@@ -6222,12 +6222,11 @@
   {
    "family": "audio",
    "scenario": "Zone change: ambient bed sound effect for the new zone",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zm81.4",
-   "evidence": "artifacts/parity-survey-61fc/w18/notes.md",
+   "evidence": "artifacts/parity-survey-61fc/w18/notes.md; Kuluu 19206f8d artifacts/zm81.4-c7a1/n1/ambient-lines.txt",
    "identity": "november-instrumented-audio",
-   "reason_class": "needs-fix",
-   "reason": "230 matches (se1081). West Ronfaure: reference se1056 at day and night; Kuluu se1005 (day) / se1007 (night)."
+   "reason": "Re-trial 2026-11-23 after 19206f8d: Kuluu plays se1056 in West Ronfaure at day and night and se1081 in Southern San d'Oria, as the reference does; the bed follows the zone place code (indo container)."
   },
   {
    "family": "world-render",
@@ -7212,20 +7211,19 @@
    "family": "npc",
    "scenario": "Home Point: teleport menus and map preview",
    "status": "different",
-   "bead": "kuluu-next-zdd.68",
+   "bead": "kuluu-next-zdd.70",
    "evidence": "Reference trial ref-sh19 (sheets hr4_6, hs1_7) and artifacts/nameplate-size-20261110/reference-v103-hp1/h18.png (pin 4cb22de / feca21f0, baseline); Kuluu artifacts/zdd68-kuluu/p1_preview.png (main with the marker commit, baseline menu profile, Surveynat, Home Point #2, 2026-11-16)",
    "reason_class": "needs-fix",
-   "reason": "Now equal: zone rows, the title 'Teleport where? (Southern San d'Oria)', the row 'Home Point #1 (E).', the crystal in use not listed, the map framing with the area name in the top bar, the crystal marker with its bold oblique name, the menu keeping the keys. Still different: no fade in or out, an arrow glyph near Eastgate that the reference does not draw, and no green player dots (Bead kuluu-next-zdd.68).",
+   "reason": "Now equal: zone rows, the title 'Teleport where? (Southern San d'Oria)', the row 'Home Point #1 (E).', the crystal in use not listed, the map framing with the area name in the top bar, the crystal marker with its bold oblique name, the menu keeping the keys. Still different: no fade in or out, an arrow glyph near Eastgate that the reference does not draw, and no green player dots (Bead kuluu-next-zdd.68). Re-trial 2026-11-23: title and rows confirmed equal (artifacts/zdd.68-c7a1/frames/h-points.png); preview fade, green player dots and pointer remain under kuluu-next-zdd.70.",
    "identity": "november"
   },
   {
    "family": "npc",
    "scenario": "Home Point: teleport effect and arrival",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.68",
-   "evidence": "docs/home-point-teleport-observations-20261120.json",
-   "reason_class": "needs-fix",
-   "reason": "Both clients relocated at about 5.3 seconds after Yes. The reference hid the avatar at the source while the crystal remained visible. Kuluu kept drawing the avatar inside a pale oval through the same interval.",
+   "evidence": "docs/home-point-teleport-observations-20261120.json; Kuluu 8f7ce31d artifacts/zdd.68-c7a1/kuluu_bt_after4.png vs ref_sheet.png",
+   "reason": "Within tolerance: re-trial 2026-11-23 after 8f7ce31d. The avatar fades inside the departure effect while the crystal stays visible, the scene fades, and the avatar returns inside the arrival effect, as in the reference. Fade timing is approximate (departure 0.8 s after the cue, existing 0.5 s arrival ramp).",
    "identity": "november"
   },
   {
@@ -13541,12 +13539,11 @@
   {
    "family": "world-render",
    "scenario": "Weather visuals: heat wave",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.9",
-   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e22 (pairs/wxid5_66239.png)",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e22 (pairs/wxid5_66239.png); artifacts/fk50.9-c7a1/ref (reference frames and draw logs), after-day-heat-sheet.png, after-rezone-sheet.png (Kuluu e7c3689c)",
    "identity": "november-instrumented-audio",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws a grey translucent polygon; reference no visible effect"
+   "reason": "Re-trial 2026-11-23 after e7c3689c: in Eastern Altepa Heat Wave neither client draws a visible effect (the haze mesh is a distortion-model element the reference never plain-draws), including at the midday alpha peak and after a re-zone."
   },
   {
    "family": "world-render",
@@ -13626,11 +13623,11 @@
    "family": "world-render",
    "scenario": "Spell casting animation and aura: black magic (Stone)",
    "status": "different",
-   "bead": "kuluu-next-ptu4.12",
-   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e20 (pairs/stone-aura-crop.png)",
+   "bead": "kuluu-next-ptu4.16",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e20 (pairs/stone-aura-crop.png); Kuluu 26a94401 artifacts/ptu4.12-c7a1/pair-ptu4.12-final.png",
    "identity": "november-instrumented-audio",
    "reason_class": "needs-fix",
-   "reason": "Reference tall yellow-green light column while casting; Kuluu only a low ground glow; pose and target spike match"
+   "reason": "Re-trial 2026-11-23 after 26a94401: Kuluu now draws the tall translucent column into the arms-out pose with matching shape and placement. Still different: the column is golden and more saturated where the reference is yellow-green (tracked in kuluu-next-ptu4.16)."
   },
   {
    "family": "world-render",
