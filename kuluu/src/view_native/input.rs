@@ -1299,8 +1299,10 @@ pub fn dispatch_movement_system(
         autorun.phantom_forward = false;
     }
     let text_focus = env.menu_text_focus.as_deref().is_some_and(|focus| focus.0);
+    // The Map window owns the walk keys for panning and keeps the character still.
+    let map_pans = kuluu_render::hud::map_screen::map_open(&mode);
     let keys: &ButtonInput<KeyCode> =
-        if mode_swallows_keys(&mode) || text_focus || dialog_driven || dismounting {
+        if mode_swallows_keys(&mode) || text_focus || dialog_driven || dismounting || map_pans {
             &no_keys
         } else {
             &keys
@@ -3302,6 +3304,31 @@ mod tests {
         assert!(
             (held - shoved).length() < 1e-3,
             "with the shove spent and the lock on, W moves nothing: {shoved:?} -> {held:?}"
+        );
+    }
+
+    /// The Map window owns the walk keys: they pan the map and the character
+    /// stays put until the map closes.
+    #[test]
+    fn an_open_map_holds_the_character_until_it_closes() {
+        let mut drive = MoveDrive::new();
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Map);
+        drive.app.insert_resource(InputMode::Menu(stack));
+        drive.press(KeyCode::KeyW);
+        let held = drive.run(SETTLE_TICKS);
+        assert_eq!(
+            held.last().expect("ticks").1,
+            held.first().expect("ticks").1,
+            "W must not walk the character behind the open map"
+        );
+
+        drive.app.insert_resource(InputMode::World);
+        let free = drive.run(SETTLE_TICKS);
+        assert_ne!(
+            free.last().expect("ticks").1,
+            free.first().expect("ticks").1,
+            "W must walk again once the map is closed"
         );
     }
 

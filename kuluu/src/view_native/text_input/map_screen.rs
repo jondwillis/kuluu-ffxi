@@ -26,6 +26,66 @@ pub fn map_zoom_hold_system(
     }
 }
 
+/// The pan direction the held keys ask for, x right and y up. The reference
+/// pans the map with the numpad cross and with W/A/S/D at the Full keyboard
+/// layout; the bound walk actions follow a rebind or the compact layout, and the
+/// fixed keys keep the reference pair live on every layout. A held Ctrl, Alt or
+/// Super is a chord, so it pans nothing.
+fn map_pan_direction(bindings: &Bindings, keys: &ButtonInput<KeyCode>) -> bevy::math::Vec2 {
+    let chord = keys.any_pressed([
+        KeyCode::ControlLeft,
+        KeyCode::ControlRight,
+        KeyCode::AltLeft,
+        KeyCode::AltRight,
+        KeyCode::SuperLeft,
+        KeyCode::SuperRight,
+    ]);
+    let held = |action: Action, fixed: [KeyCode; 2]| {
+        bindings.pressed(action, keys) || (!chord && keys.any_pressed(fixed))
+    };
+    let axis = |positive: bool, negative: bool| f32::from(positive) - f32::from(negative);
+    bevy::math::Vec2::new(
+        axis(
+            held(Action::TurnRight, [KeyCode::Numpad6, KeyCode::KeyD]),
+            held(Action::TurnLeft, [KeyCode::Numpad4, KeyCode::KeyA]),
+        ),
+        axis(
+            held(Action::MoveForward, [KeyCode::Numpad8, KeyCode::KeyW]),
+            held(Action::MoveBackward, [KeyCode::Numpad2, KeyCode::KeyS]),
+        ),
+    )
+}
+
+/// Pan the open map while a pan key is held. The map owns these keys while it
+/// is open: `handle_input_system` reads no walk keys then, so the character
+/// stays put. Panning moves the focus the view update clamps to the image.
+pub fn map_pan_hold_system(
+    time: Res<Time>,
+    keys: Res<ButtonInput<KeyCode>>,
+    bindings: Res<Bindings>,
+    mode: Res<InputMode>,
+    map_view: Res<kuluu_render::hud::map_screen::MapView>,
+    mut map_state: ResMut<kuluu_render::hud::map_screen::MapScreenState>,
+) {
+    use kuluu_render::hud::map_screen::{map_open, map_pan_offset, MAP_FOCUS_ANCHOR};
+    // A Change Map preview shows its whole map, which has nothing to pan.
+    if !map_open(&mode) || map_state.marker_entry.is_some() || map_state.viewed.is_some() {
+        return;
+    }
+    let dir = map_pan_direction(&bindings, &keys);
+    let Some(window) = map_view
+        .visible_aabb
+        .filter(|_| dir != bevy::math::Vec2::ZERO)
+    else {
+        return;
+    };
+    let size = window.max - window.min;
+    let focus = map_state
+        .focus
+        .unwrap_or(window.min + MAP_FOCUS_ANCHOR * size);
+    map_state.focus = Some(focus + map_pan_offset(dir, time.delta_secs(), size.x));
+}
+
 /// Route one keypress on the Map screen. While an event's SAY frame is
 /// pending over the Map (the beat after MAP_TUTORIAL), confirm/cancel advance
 /// the event instead of navigating; the Map stays open until CLOSE_MAP
@@ -484,6 +544,95 @@ mod tests {
                 choice: 0
             }
         ));
+    }
+
+    fn held(keys: &[KeyCode]) -> ButtonInput<KeyCode> {
+        let mut input = ButtonInput::default();
+        for key in keys {
+            input.press(*key);
+        }
+        input
+    }
+
+    #[test]
+    fn the_numpad_cross_and_wasd_pan_the_same_way_on_every_layout() {
+        use bevy::math::Vec2;
+        for bindings in [
+            Bindings::default(),
+            kuluu_render::keybinds::presets::Preset::Standard.bindings(),
+        ] {
+            for (keys, want) in [
+                ([KeyCode::Numpad8, KeyCode::KeyW], Vec2::Y),
+                ([KeyCode::Numpad2, KeyCode::KeyS], -Vec2::Y),
+                ([KeyCode::Numpad4, KeyCode::KeyA], -Vec2::X),
+                ([KeyCode::Numpad6, KeyCode::KeyD], Vec2::X),
+            ] {
+                for key in keys {
+                    assert_eq!(map_pan_direction(&bindings, &held(&[key])), want, "{key:?}");
+                }
+            }
+            let diagonal = held(&[KeyCode::KeyW, KeyCode::Numpad6]);
+            assert_eq!(map_pan_direction(&bindings, &diagonal), Vec2::ONE);
+            let opposed = held(&[KeyCode::KeyA, KeyCode::KeyD]);
+            assert_eq!(map_pan_direction(&bindings, &opposed), Vec2::ZERO);
+            let chord = held(&[KeyCode::ControlLeft, KeyCode::KeyW]);
+            assert_eq!(map_pan_direction(&bindings, &chord), Vec2::ZERO);
+            let cursor = held(&[KeyCode::ArrowUp, KeyCode::PageUp]);
+            assert_eq!(map_pan_direction(&bindings, &cursor), Vec2::ZERO);
+        }
+    }
+
+    fn pan_app(map_open: bool) -> App {
+        let mut app = App::new();
+        app.init_resource::<Time>();
+        app.insert_resource(held(&[KeyCode::KeyD]));
+        app.insert_resource(Bindings::default());
+        app.insert_resource(MapView {
+            visible_aabb: Some(kuluu_render::minimap::MinimapAabb {
+                min: bevy::math::Vec2::new(0.0, 0.0),
+                max: bevy::math::Vec2::new(256.0, 144.0),
+            }),
+            full_aabb: None,
+        });
+        app.insert_resource(MapScreenState {
+            focus: Some(bevy::math::Vec2::new(100.0, 70.0)),
+            ..Default::default()
+        });
+        let mut stack = MenuStack::root();
+        if map_open {
+            stack.push(MenuKind::Map);
+        }
+        app.insert_resource(InputMode::Menu(stack));
+        app.add_systems(Update, map_pan_hold_system);
+        app.world_mut()
+            .resource_mut::<Time>()
+            .advance_by(std::time::Duration::from_millis(100));
+        app
+    }
+
+    fn focus_after_update(mut app: App) -> bevy::math::Vec2 {
+        app.update();
+        app.world()
+            .resource::<MapScreenState>()
+            .focus
+            .expect("focus kept")
+    }
+
+    #[test]
+    fn a_held_pan_key_moves_the_focus_only_while_the_map_is_open() {
+        let moved = focus_after_update(pan_app(true));
+        assert!(moved.x > 100.0 && moved.y == 70.0, "{moved:?}");
+        let still = focus_after_update(pan_app(false));
+        assert_eq!(still, bevy::math::Vec2::new(100.0, 70.0));
+    }
+
+    #[test]
+    fn a_marker_label_takes_the_pan_keys_as_text() {
+        let mut app = pan_app(true);
+        app.world_mut()
+            .resource_mut::<MapScreenState>()
+            .marker_entry = Some(String::new());
+        assert_eq!(focus_after_update(app), bevy::math::Vec2::new(100.0, 70.0));
     }
 
     #[test]

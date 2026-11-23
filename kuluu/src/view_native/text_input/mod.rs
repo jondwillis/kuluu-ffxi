@@ -41,7 +41,7 @@ pub use dialog::{add_event_dialog_presentation, dialog_mode_sync_system, DialogU
 
 mod event_map;
 pub use event_map::event_map_sync_system;
-pub use map_screen::map_zoom_hold_system;
+pub use map_screen::{map_pan_hold_system, map_zoom_hold_system};
 
 mod auto_enter;
 pub use auto_enter::auto_enter_cs_system;

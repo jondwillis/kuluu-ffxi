@@ -228,6 +228,24 @@ impl Default for MapZoom {
     }
 }
 
+/// Map pan rate while a pan key is held, as a share of the window width per
+/// reference frame. The reference moved the image 15 px per frame at 1280x720
+/// (60 px in 4 frames, 90 px in 6, 225 px in 15) at three zoom levels, so the
+/// rate is a fixed screen distance, not a fixed world distance.
+pub const MAP_PAN_WINDOW_PER_FRAME: f32 = 15.0 / 1280.0;
+
+/// Reference frames per second that the pan and zoom rates count in.
+const MAP_PAN_FRAMES_PER_SEC: f32 = 30.0;
+
+/// The world offset the map focus moves in `secs` while a pan key is held.
+/// `dir` is the held direction, x right and y up, each axis -1, 0 or 1.
+/// `window_width` is the world width the map window shows. Screen up is
+/// toward smaller world z, as the map image's rows run.
+pub fn map_pan_offset(dir: Vec2, secs: f32, window_width: f32) -> Vec2 {
+    let step = MAP_PAN_WINDOW_PER_FRAME * MAP_PAN_FRAMES_PER_SEC * secs * window_width;
+    Vec2::new(dir.x, -dir.y) * step
+}
+
 /// Where the focus point draws, as a share of the window from its top left.
 /// Observed at 1280x720 only: column 505 of 1280, the centre row.
 pub const MAP_FOCUS_ANCHOR: Vec2 = Vec2::new(505.0 / 1280.0, 0.5);
@@ -2196,6 +2214,49 @@ mod tests {
         assert_eq!((wide.min.x, wide.max.x), (full.min.x, full.max.x));
         let corner = map_visible_window(full, Vec2::new(250.0, 250.0), 2.0, 0.5625);
         assert_eq!(corner.max, full.max);
+    }
+
+    // reference trial rvly.1: 15 px per frame at 1280 wide, in all four
+    // directions, whatever the zoom.
+    #[test]
+    fn a_pan_key_moves_the_map_fifteen_pixels_per_frame_at_any_zoom() {
+        for zoom in [1.0_f32, 2.0, 4.0] {
+            let window = map_visible_window(square_map(), Vec2::ZERO, zoom, 0.5625);
+            let width = window.max.x - window.min.x;
+            let offset = map_pan_offset(Vec2::new(0.0, 1.0), 6.0 / 30.0, width);
+            let pixels = -offset.y / width * 1280.0;
+            assert!((pixels - 90.0).abs() < 1e-3, "zoom {zoom}: {pixels}");
+        }
+        let right = map_pan_offset(Vec2::new(1.0, 0.0), 1.0 / 30.0, 256.0);
+        let left = map_pan_offset(Vec2::new(-1.0, 0.0), 1.0 / 30.0, 256.0);
+        assert!(right.x > 0.0 && right.y == 0.0 && left == -right);
+        assert_eq!(map_pan_offset(Vec2::ZERO, 1.0, 256.0), Vec2::ZERO);
+    }
+
+    // reference trial rvly.1: a pan against the image edge stops there and a
+    // pan back moves at once; the window keeps no overshoot.
+    #[test]
+    fn a_pan_into_the_edge_clamps_and_leaves_no_overshoot() {
+        let full = square_map();
+        let mut focus = Vec2::new(0.0, 200.0);
+        for _ in 0..200 {
+            let window = map_visible_window(full, focus, 2.0, 0.5625);
+            let held = window.min + MAP_FOCUS_ANCHOR * (window.max - window.min);
+            let width = window.max.x - window.min.x;
+            focus = held + map_pan_offset(Vec2::new(0.0, -1.0), 1.0 / 30.0, width);
+        }
+        let stopped = map_visible_window(full, focus, 2.0, 0.5625);
+        assert_eq!(stopped.max.y, full.max.y);
+        let held = stopped.min + MAP_FOCUS_ANCHOR * (stopped.max - stopped.min);
+        let width = stopped.max.x - stopped.min.x;
+        let back = map_visible_window(
+            full,
+            held + map_pan_offset(Vec2::new(0.0, 1.0), 2.0 / 30.0, width),
+            2.0,
+            0.5625,
+        );
+        let moved_px = (stopped.min.y - back.min.y) / width * 1280.0;
+        assert!((moved_px - 30.0).abs() < 1e-3, "{moved_px}");
     }
 
     #[test]
