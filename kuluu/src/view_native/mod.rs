@@ -616,7 +616,10 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         .add_plugins(slash_commands::PartyInteractionPlugin)
         .add_plugins(slash_commands::SocialStatusPlugin)
         .add_plugins(slash_commands::StorageCommandsPlugin)
-        .add_plugins(slash_commands::ActionShorthandPlugin);
+        .add_plugins((
+            slash_commands::ActionShorthandPlugin,
+            slash_commands::ItemActionDispatchPlugin,
+        ));
     // Feedback is presented in the frame its command ran, before the chat
     // panel reads the log.
     app.add_plugins(command_feedback::CommandFeedbackPlugin)

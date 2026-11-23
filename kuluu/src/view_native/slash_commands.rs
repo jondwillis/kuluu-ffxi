@@ -15,6 +15,9 @@ use crate::view_native::command_surface::{
     FIRST_PARTY_OWNER,
 };
 
+mod item;
+pub use item::ItemActionDispatchPlugin;
+
 const MAX_ZONE_ID: u16 = 600;
 
 /// Retail wraps an action name containing spaces in these (`/ma "Cure II"
@@ -1339,13 +1342,7 @@ const COMMANDS: &[(&str, &[Command])] = &[
                 summary: "ranged attack",
                 handler: parse_ranged_attack,
             },
-            Command {
-                names: &["item"],
-                set: CommandSet::Retail,
-                usage: "<name> [target]",
-                summary: "use an item",
-                handler: parse_use_item,
-            },
+            item::NUMERIC_ITEM_COMMAND,
             Command {
                 names: &["equip"],
                 set: CommandSet::Retail,
@@ -2191,6 +2188,7 @@ pub(crate) fn all_plugin_commands() -> SlashCommandRegistry {
     registry
         .register("Action shorthand", ACTION_SHORTHAND_COMMANDS)
         .unwrap();
+    registry.register("Item actions", item::COMMANDS).unwrap();
     registry
 }
 
@@ -3189,44 +3187,6 @@ fn parse_job_ability(ctx: &SlashCtx) -> SlashOutcome {
         target_id,
         target_index,
         kind: ActionKind::JobAbility { ability_id },
-    })
-}
-
-/// Kuluu's `/item` takes a container and a slot, not the item name the
-/// reference takes. Every form it cannot use prints the command error, as the
-/// reference does for an item the character does not hold.
-fn parse_use_item(ctx: &SlashCtx) -> SlashOutcome {
-    let parts = split_command_args(ctx.rest);
-    let (Some(Ok(container)), Some(Ok(slot))) = (
-        parts.first().map(|s| s.parse::<u8>()),
-        parts.get(1).map(|s| s.parse::<u8>()),
-    ) else {
-        return command_error(ctx);
-    };
-    let Ok(item_no) = parts.get(2).map_or(Ok(0), |s| s.parse::<u32>()) else {
-        return command_error(ctx);
-    };
-    let ((target_id, target_index), _) =
-        match resolve_command_target(&parts[3.min(parts.len())..], ctx) {
-            Ok(TargetArg::Resolved(pair, _)) => (pair, 0),
-            Ok(TargetArg::Picker { narrow, .. }) => {
-                return SlashOutcome::OpenSubTarget {
-                    action: kuluu_render::input_mode::SubTargetAction::Item {
-                        container,
-                        index: slot,
-                        item_no: u16::try_from(item_no).unwrap_or(u16::MAX),
-                    },
-                    narrow,
-                };
-            }
-            Err(_) => return command_error(ctx),
-        };
-    SlashOutcome::Command(AgentCommand::UseItem {
-        container,
-        slot,
-        item_no,
-        target_id,
-        target_index,
     })
 }
 
@@ -7713,26 +7673,67 @@ mod tests {
     #[test]
     fn useitem_basic() {
         let entities = vec![ent(7, "Mob", EntityKind::Mob, 0.0, 0.0)];
-        match parse_slash_t("/item 0 4 4112 7", &entities, origin(), Some(7), None) {
-            SlashOutcome::Command(AgentCommand::UseItem {
-                container,
-                slot,
-                item_no,
-                target_id,
-                ..
-            }) => {
-                assert_eq!(container, 0);
-                assert_eq!(slot, 4);
-                assert_eq!(item_no, 4112);
-                assert_eq!(target_id, 7);
+        for line in ["/item 0 4 4112 7", "//useitem 0 4 4112 7"] {
+            match parse_slash_t(line, &entities, origin(), Some(7), None) {
+                SlashOutcome::Command(AgentCommand::UseItem {
+                    container,
+                    slot,
+                    item_no,
+                    target_id,
+                    ..
+                }) => {
+                    assert_eq!(container, 0);
+                    assert_eq!(slot, 4);
+                    assert_eq!(item_no, 4112);
+                    assert_eq!(target_id, 7);
+                }
+                other => panic!("{line}: expected UseItem, got {other:?}"),
             }
-            other => panic!("expected UseItem, got {other:?}"),
         }
         // No target argument hands the choice to the sub-target cursor.
         assert!(matches!(
             parse_slash_t("/item 0 4 4112", &empty_entities(), origin(), None, None),
             SlashOutcome::OpenSubTarget { .. }
         ));
+    }
+
+    #[test]
+    fn named_item_self_use_resolves_the_held_slot() {
+        assert!(matches!(
+            parse_equipping("/item \"Antidote\" <me>"),
+            SlashOutcome::Command(AgentCommand::UseItem {
+                container: 0,
+                slot: 6,
+                item_no: 4148,
+                target_id: 1,
+                target_index: 1,
+            })
+        ));
+        for line in [
+            "/item \"Sickle\" <me>",
+            "/item \"Antidote\" <t>",
+            "/item \"Antidote\"",
+            "/item \"Antidote\" <me> extra",
+        ] {
+            assert!(is_command_error(&parse_equipping(line), line));
+        }
+    }
+
+    #[test]
+    fn item_action_plugin_claims_the_named_route_only_once() {
+        let mut app = App::new();
+        app.init_resource::<SlashCommandRegistry>();
+        let registry = app.world().resource::<SlashCommandRegistry>();
+        assert!(!commands(registry).any(|command| command.names.contains(&"item")));
+        assert!(commands(registry).any(|command| command.names.contains(&"useitem")));
+        app.add_plugins(ItemActionDispatchPlugin);
+        let registry = app.world().resource::<SlashCommandRegistry>();
+        assert_eq!(
+            commands(registry)
+                .filter(|command| command.names.contains(&"item"))
+                .count(),
+            1
+        );
     }
 
     #[test]
