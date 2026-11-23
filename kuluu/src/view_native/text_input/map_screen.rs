@@ -104,8 +104,8 @@ pub(super) fn handle_map_key(
     change_map_catalog: &kuluu_render::hud::map_screen::ChangeMapCatalog,
 ) -> Option<InputMode> {
     use kuluu_render::hud::map_screen::{
-        change_map_targets, visible_rows, widescan_entry_focus, widescan_rows, MapSubMode,
-        COMMAND_ROWS, PANEL_ROWS,
+        change_map_rows, visible_rows, widescan_entry_focus, widescan_rows, MapSubMode,
+        COMMAND_ROWS,
     };
 
     if let Some(d) = scene_state.snapshot.dialog.as_ref() {
@@ -202,29 +202,33 @@ pub(super) fn handle_map_key(
             map_view.visible_aabb,
         ),
         MapSubMode::ChangeMap => {
-            let targets = change_map_targets(map_state, &scene_state.snapshot, change_map_catalog);
+            let snap = &scene_state.snapshot;
+            let rows = change_map_rows(map_state.change_page, change_map_catalog, &snap.key_items);
             if let Some(dir) = nav_dir(bindings, key) {
-                map_state.cursor = wrap_cursor(map_state.cursor, targets.len(), dir);
+                map_state.cursor = wrap_cursor(map_state.cursor, rows.len(), dir);
                 return None;
             }
             if let Some(dir) = page_dir(bindings, key) {
-                map_state.cursor = page_cursor(map_state.cursor, targets.len(), dir, PANEL_ROWS);
+                map_state.cursor = page_cursor(
+                    map_state.cursor,
+                    rows.len(),
+                    dir,
+                    visible_rows(MapSubMode::ChangeMap),
+                );
                 return None;
             }
             if bindings.matches_logical(Action::NavConfirm, key) {
-                if let Some(&(zone, idx)) = targets.get(map_state.cursor) {
-                    map_state.viewed = Some((zone, idx));
-                    map_state.cursor = 0;
-                }
+                map_state.confirm_change_map(
+                    change_map_catalog,
+                    &snap.key_items,
+                    snap.zone_id.unwrap_or(0),
+                );
                 return None;
             }
             if bindings.matches_logical(Action::NavCancel, key) {
-                map_state.viewed = None;
-                return_to_command(map_state);
-                None
-            } else {
-                None
+                map_state.back_change_map();
             }
+            None
         }
     }
 }

@@ -1,4 +1,4 @@
-use std::collections::{BTreeMap, HashMap};
+use std::collections::HashMap;
 
 use bevy::prelude::*;
 use kuluu_snapshot::SceneSnapshot;
@@ -6,6 +6,9 @@ use kuluu_snapshot::SceneSnapshot;
 use crate::components::{InGameEntity, IsSelf, WorldEntity};
 use crate::entity_table::EntityTable;
 use crate::hud::layout::{HudPlace, HudRegion};
+pub use crate::hud::map_change::{
+    change_map_rows, ChangeMapCatalog, ChangeMapChoice, ChangeMapPage, ChangeMapRow, ChangeMapStep,
+};
 use crate::hud::style::{self, theme};
 use crate::hud::zone_flash::ZoneNameResolver;
 use crate::hud_hide::HudHideExempt;
@@ -39,10 +42,15 @@ const NO_MAP_STAMP_COLOR: Color = Color::srgba_u8(64, 48, 26, 140);
 /// Width of the command and submode panel.
 const PANEL_WIDTH_PX: f32 = 190.0;
 
+/// The panel width, `scale` times the shared width.
+fn panel_width(scale: f32) -> Val {
+    Val::Px(PANEL_WIDTH_PX * scale)
+}
+
 /// A hidden map menu window at the shared panel width.
 fn panel_frame() -> (Node, BackgroundColor, BorderColor) {
     let (mut n, bg, bd) = style::window_frame();
-    n.width = Val::Px(PANEL_WIDTH_PX);
+    n.width = panel_width(1.0);
     n.display = Display::None;
     (n, bg, bd)
 }
@@ -52,6 +60,9 @@ fn panel_frame() -> (Node, BackgroundColor, BorderColor) {
 fn panel_region(mode: MapSubMode) -> HudRegion {
     if mode == MapSubMode::WideScan {
         HudRegion::LeftStack
+    } else if mode == MapSubMode::ChangeMap {
+        // The reference lists the picker at the lower left, over the chat log.
+        HudRegion::AboveChat
     } else {
         HudRegion::RightMenus
     }
@@ -67,16 +78,21 @@ const PANEL_LIST_HEIGHT_VH: f32 = 55.0;
 /// Rows in the reusable panel pool — sized for the Change Map zone list, the
 /// longest submode list.
 pub const PANEL_ROWS: usize = 24;
+/// Rows the reference Change Map list shows at once.
+const CHANGE_MAP_VISIBLE_ROWS: usize = 5;
+/// The Change Map list is wider than the other panels: the reference keeps the
+/// longest area name and its short name on one line.
+const CHANGE_MAP_WIDTH_SCALE: f32 = 1.7;
 /// Rows the reference Wide Scan list shows at once.
 const WIDESCAN_VISIBLE_ROWS: usize = 10;
 
 /// Rows one page of the submode list shows, and so how far left and right
 /// move its cursor.
 pub fn visible_rows(mode: MapSubMode) -> usize {
-    if mode == MapSubMode::WideScan {
-        WIDESCAN_VISIBLE_ROWS
-    } else {
-        PANEL_ROWS
+    match mode {
+        MapSubMode::WideScan => WIDESCAN_VISIBLE_ROWS,
+        MapSubMode::ChangeMap => CHANGE_MAP_VISIBLE_ROWS,
+        _ => PANEL_ROWS,
     }
 }
 /// Marker slots the reference Markers list shows.
@@ -197,6 +213,9 @@ pub struct MapScreenState {
     /// The cursor on [`WIDESCAN_ACTIONS`] after the player chooses a Wide Scan
     /// row. `None` while the list owns `cursor`.
     pub widescan_action: Option<usize>,
+    /// The Change Map page showing, with the pages and cursors it opened from.
+    pub change_page: ChangeMapPage,
+    pub change_stack: Vec<(ChangeMapPage, usize)>,
 }
 
 /// Map magnification inside the limits observed in the reference player map.
@@ -213,6 +232,11 @@ impl MapZoom {
 
     pub fn get(self) -> f32 {
         self.0
+    }
+
+    /// The whole map in the window.
+    pub fn fit() -> Self {
+        Self(Self::MIN)
     }
 
     /// Hold a zoom key for `secs`. `direction` is positive to zoom in.
@@ -452,6 +476,19 @@ pub struct MapPanelRow {
     pub slot: usize,
 }
 
+/// The flex row that holds one pooled panel row and its detail. It shows
+/// exactly when the row does.
+#[derive(Component, Clone, Copy)]
+pub struct MapPanelRowBox {
+    pub slot: usize,
+}
+
+/// The right-edge text of a [`MapPanelRow`], such as a count or short name.
+#[derive(Component, Clone, Copy)]
+pub struct MapPanelRowDetail {
+    pub slot: usize,
+}
+
 /// The Map screen is on top of the menu stack.
 pub fn map_open(mode: &InputMode) -> bool {
     matches!(
@@ -605,6 +642,8 @@ fn panel_scroll_start(cursor: usize, visible: usize) -> usize {
 /// A rendered panel row: text, color, and whether the cursor is on it.
 struct PanelRow {
     text: String,
+    /// Text at the row's right edge, such as a count or a short name.
+    detail: String,
     color: Color,
     is_cursor: bool,
 }
@@ -616,7 +655,6 @@ fn panel_rows(
     snap: &SceneSnapshot,
     markers: &[MapMarker],
     catalog: &ChangeMapCatalog,
-    zone_name: &dyn Fn(u16) -> Option<String>,
 ) -> Vec<PanelRow> {
     let cursor = state.cursor;
     match state.mode {
@@ -625,6 +663,7 @@ fn panel_rows(
             .enumerate()
             .map(|(i, (label, _))| PanelRow {
                 text: label.to_string(),
+                detail: String::new(),
                 color: theme::TEXT,
                 is_cursor: i == cursor,
             })
@@ -634,6 +673,7 @@ fn panel_rows(
             if rows.is_empty() {
                 return vec![PanelRow {
                     text: "(no targets in range)".to_string(),
+                    detail: String::new(),
                     color: theme::MUTED,
                     is_cursor: false,
                 }];
@@ -642,6 +682,7 @@ fn panel_rows(
                 .enumerate()
                 .map(|(i, r)| PanelRow {
                     text: r.label,
+                    detail: String::new(),
                     color: r.color,
                     is_cursor: i == cursor && state.widescan_action.is_none(),
                 })
@@ -653,6 +694,7 @@ fn panel_rows(
             if let Some(entry) = &state.marker_entry {
                 return vec![PanelRow {
                     text: format!("Name: {entry}_"),
+                    detail: String::new(),
                     color: theme::CURSOR,
                     is_cursor: false,
                 }];
@@ -663,63 +705,22 @@ fn panel_rows(
             (0..slots)
                 .map(|i| PanelRow {
                     text: markers.get(i).map(|m| m.label.clone()).unwrap_or_default(),
+                    detail: String::new(),
                     color: theme::TEXT,
                     is_cursor: i == cursor,
                 })
                 .collect()
         }
-        MapSubMode::ChangeMap => change_map_rows(state, snap, catalog, zone_name)
+        MapSubMode::ChangeMap => change_map_rows(state.change_page, catalog, &snap.key_items)
             .into_iter()
             .enumerate()
-            .map(|(i, (text, _))| PanelRow {
-                text,
+            .map(|(i, row)| PanelRow {
+                text: row.label,
+                detail: row.detail,
                 color: theme::TEXT,
                 is_cursor: i == cursor,
             })
             .collect(),
-    }
-}
-
-/// What the Change Map list may offer: for each zone, how many maps the retail
-/// DLL's zone-map table describes.
-///
-/// Both the roster and the counts come from the DLL rather than from POLUtils'
-/// map table, because [`load_viewed_map`] resolves a row by indexing
-/// `MainDll::zone_maps` and the two tables disagree in both directions.
-/// Identical on KNOWN_CLIENTS horizonxi-2023 and retail-2026-09: POLUtils names
-/// 197 zones and the DLL 231 (its remaining 153 keys are the client-only band
-/// `zone_map_counts` drops). POLUtils lists pre-CoP maps the DLL dropped (zone
-/// 238: 3 vs 2), misses maps the DLL has (zone 50: 1 vs 2), omits 36 zones
-/// whose maps do ship (Middle Delkfutt's Tower, the WotG [S] zones, the
-/// Horutoto Ruins...), and names two zones the DLL has no record for (14, 77).
-/// A POLUtils-built list therefore both hides resolvable maps and offers rows
-/// that preview blank.
-#[derive(Resource, Default)]
-pub struct ChangeMapCatalog {
-    zones: BTreeMap<u16, u8>,
-}
-
-impl ChangeMapCatalog {
-    pub fn from_dll(dll: &ffxi_dat::main_dll::MainDll) -> Self {
-        Self {
-            zones: dll
-                .zone_map_counts()
-                .into_iter()
-                .filter_map(|(zone, count)| Some((zone, u8::try_from(count).ok()?)))
-                .collect(),
-        }
-    }
-
-    pub fn map_count(&self, zone: u16) -> u8 {
-        self.zones.get(&zone).copied().unwrap_or(0)
-    }
-
-    pub fn zones(&self) -> impl Iterator<Item = u16> + '_ {
-        self.zones.keys().copied()
-    }
-
-    pub fn is_empty(&self) -> bool {
-        self.zones.is_empty()
     }
 }
 
@@ -748,58 +749,7 @@ pub(crate) fn refresh_change_map_catalog(
     let Some(dll) = calib.ensure_dll(root.root()) else {
         return;
     };
-    *catalog = ChangeMapCatalog::from_dll(&dll);
-}
-
-/// The `(zone, map_index)` each Change Map row selects, in display order: this
-/// zone's floors first, then every other zone that ships a map (index 0). The
-/// display builder (`change_map_rows`) and the client's confirm handler both
-/// index this, so the visible list and the dispatched target stay in lockstep.
-pub fn change_map_targets(
-    state: &MapScreenState,
-    snap: &SceneSnapshot,
-    catalog: &ChangeMapCatalog,
-) -> Vec<(u16, u8)> {
-    let live_zone = snap.zone_id.unwrap_or(0);
-    let (viewed_zone, _) = state.viewed.unwrap_or((live_zone, 0));
-    let mut targets = Vec::new();
-
-    let floors = catalog.map_count(viewed_zone);
-    if floors > 1 {
-        for idx in 0..floors {
-            targets.push((viewed_zone, idx));
-        }
-    }
-    for zone in catalog.zones() {
-        if zone != viewed_zone {
-            targets.push((zone, 0));
-        }
-    }
-    targets
-}
-
-/// Labelled Change Map rows built from `change_map_targets`, naming floors of the
-/// viewed zone and other zones via the resolver.
-pub fn change_map_rows(
-    state: &MapScreenState,
-    snap: &SceneSnapshot,
-    catalog: &ChangeMapCatalog,
-    zone_name: &dyn Fn(u16) -> Option<String>,
-) -> Vec<(String, (u16, u8))> {
-    let live_zone = snap.zone_id.unwrap_or(0);
-    let (viewed_zone, viewed_idx) = state.viewed.unwrap_or((live_zone, 0));
-    change_map_targets(state, snap, catalog)
-        .into_iter()
-        .map(|(zone, idx)| {
-            let label = if zone == viewed_zone {
-                let mark = if idx == viewed_idx { "* " } else { "  " };
-                format!("{mark}Floor {}", idx + 1)
-            } else {
-                zone_name(zone).unwrap_or_else(|| format!("Zone #{zone}"))
-            };
-            (label, (zone, idx))
-        })
-        .collect()
+    *catalog = ChangeMapCatalog::from_dll(&dll).with_names(root);
 }
 
 /// Spawns the NO MAP parchment, hidden, between the map image and its markers.
@@ -840,6 +790,42 @@ fn spawn_no_map_stamp(root: &mut ChildSpawnerCommands) {
                 ));
             });
     });
+}
+
+/// Spawns the pooled panel rows, hidden.
+fn spawn_panel_rows(col: &mut ChildSpawnerCommands) {
+    for slot in 0..PANEL_ROWS {
+        // The row text and its right-edge detail share a flex row, so
+        // the detail stays at the panel's right edge at any scale.
+        col.spawn((
+            MapPanelRowBox { slot },
+            Node {
+                flex_direction: FlexDirection::Row,
+                justify_content: JustifyContent::SpaceBetween,
+                column_gap: style::space::GUTTER.val(),
+                display: Display::None,
+                ..default()
+            },
+        ))
+        .with_children(|line| {
+            line.spawn((
+                MapPanelRow { slot },
+                Text::new(""),
+                style::text_font(13.0),
+                TextColor(theme::TEXT),
+                Node {
+                    display: Display::None,
+                    ..default()
+                },
+            ));
+            line.spawn((
+                MapPanelRowDetail { slot },
+                Text::new(""),
+                style::text_font(13.0),
+                TextColor(theme::TEXT),
+            ));
+        });
+    }
 }
 
 pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
@@ -1084,18 +1070,7 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
                 style::text_font(14.0),
                 TextColor(theme::TITLE),
             ));
-            for slot in 0..PANEL_ROWS {
-                col.spawn((
-                    MapPanelRow { slot },
-                    Text::new(""),
-                    style::text_font(13.0),
-                    TextColor(theme::TEXT),
-                    Node {
-                        display: Display::None,
-                        ..default()
-                    },
-                ));
-            }
+            spawn_panel_rows(col);
         });
 
     let (n, bg, bd) = panel_frame();
@@ -1674,7 +1649,6 @@ pub(crate) fn update_map_panel(
     scene_state: Res<SceneState>,
     map_markers: Res<MapMarkers>,
     catalog: Res<ChangeMapCatalog>,
-    resolver: Option<Res<ZoneNameResolver>>,
     mut panel_root_q: Query<(&mut Node, &mut HudPlace), (With<MapPanelRoot>, Without<MapPanelRow>)>,
     mut title_q: Query<
         &mut Text,
@@ -1685,9 +1659,20 @@ pub(crate) fn update_map_panel(
         ),
     >,
     mut row_q: Query<
-        (&MapPanelRow, &mut Text, &mut TextColor, &mut Node),
+        (&MapPanelRow, &mut Text, &mut TextColor, &mut Node, &mut TextLayout),
         (
             Without<MapPanelRoot>,
+            Without<MapPanelTitle>,
+            Without<MapGridLabel>,
+            Without<MapPanelRowDetail>,
+            Without<MapPanelRowBox>,
+        ),
+    >,
+    mut box_q: Query<(&MapPanelRowBox, &mut Node), (Without<MapPanelRow>, Without<MapPanelRoot>)>,
+    mut detail_q: Query<
+        (&MapPanelRowDetail, &mut Text, &mut TextColor),
+        (
+            Without<MapPanelRow>,
             Without<MapPanelTitle>,
             Without<MapGridLabel>,
         ),
@@ -1706,7 +1691,10 @@ pub(crate) fn update_map_panel(
         // The ten marker slots never scroll, so that list is content-sized too.
         let height = if matches!(
             map_state.mode,
-            MapSubMode::Command | MapSubMode::Markers | MapSubMode::WideScan
+            MapSubMode::Command
+                | MapSubMode::Markers
+                | MapSubMode::WideScan
+                | MapSubMode::ChangeMap
         ) {
             Val::Auto
         } else {
@@ -1715,6 +1703,14 @@ pub(crate) fn update_map_panel(
         if node.height != height {
             node.height = height;
         }
+        let width = panel_width(if map_state.mode == MapSubMode::ChangeMap {
+            CHANGE_MAP_WIDTH_SCALE
+        } else {
+            1.0
+        });
+        if node.width != width {
+            node.width = width;
+        }
     }
     if !open {
         return;
@@ -1722,12 +1718,6 @@ pub(crate) fn update_map_panel(
 
     let snap = &scene_state.snapshot;
     let zone = snap.zone_id.unwrap_or(0);
-    let zone_name = |z: u16| -> Option<String> {
-        resolver
-            .as_ref()
-            .and_then(|r| (r.0)(z))
-            .map(|s| s.replace('_', " "))
-    };
     let submode_name = map_state.mode.title();
 
     if let Ok(mut t) = title_q.single_mut() {
@@ -1737,12 +1727,21 @@ pub(crate) fn update_map_panel(
     }
 
     let markers = map_markers.for_zone(zone);
-    let rows = panel_rows(&map_state, snap, markers, &catalog, &zone_name);
+    let rows = panel_rows(&map_state, snap, markers, &catalog);
 
     let visible = visible_rows(map_state.mode);
     let start = panel_scroll_start(map_state.cursor, visible);
 
-    for (row, mut text, mut color, mut node) in row_q.iter_mut() {
+    // Change Map rows stay on one line; the other lists wrap.
+    let linebreak = if map_state.mode == MapSubMode::ChangeMap {
+        bevy::text::LineBreak::NoWrap
+    } else {
+        bevy::text::LineBreak::WordBoundary
+    };
+    for (row, mut text, mut color, mut node, mut layout) in row_q.iter_mut() {
+        if layout.linebreak != linebreak {
+            layout.linebreak = linebreak;
+        }
         let idx = start + row.slot;
         match rows.get(idx).filter(|_| row.slot < visible) {
             Some(entry) => {
@@ -1767,6 +1766,33 @@ pub(crate) fn update_map_panel(
                     node.display = Display::None;
                 }
             }
+        }
+    }
+    for (line, mut node) in box_q.iter_mut() {
+        let want = if rows.get(start + line.slot).is_some() && line.slot < visible {
+            Display::Flex
+        } else {
+            Display::None
+        };
+        if node.display != want {
+            node.display = want;
+        }
+    }
+    for (detail, mut text, mut color) in detail_q.iter_mut() {
+        let entry = rows
+            .get(start + detail.slot)
+            .filter(|_| detail.slot < visible);
+        let want = entry.map(|e| e.detail.as_str()).unwrap_or_default();
+        if text.0 != want {
+            text.0 = want.to_string();
+        }
+        let want_color = match entry {
+            Some(e) if e.is_cursor => theme::CURSOR,
+            Some(e) => e.color,
+            None => theme::TEXT,
+        };
+        if color.0 != want_color {
+            color.0 = want_color;
         }
     }
 }
@@ -1795,7 +1821,6 @@ mod tests {
                 &SceneSnapshot::default(),
                 &markers,
                 &ChangeMapCatalog::default(),
-                &|_| None,
             );
             assert_eq!(rows.len(), 10);
             assert_eq!(rows[0].text, first);
@@ -2023,100 +2048,50 @@ mod tests {
         assert_eq!(widescan_entry_focus(&snap, 11), None);
     }
 
-    fn catalog(zones: &[(u16, u8)]) -> ChangeMapCatalog {
-        ChangeMapCatalog {
-            zones: zones.iter().copied().collect(),
-        }
-    }
-
-    fn change_map_state(viewed: (u16, u8)) -> MapScreenState {
-        MapScreenState {
-            mode: MapSubMode::ChangeMap,
-            viewed: Some(viewed),
-            ..Default::default()
-        }
-    }
-
+    /// Gated on a retail install (self-skips). Every floor the Change Map list
+    /// offers must resolve the way `load_viewed_map` resolves it, by indexing
+    /// the zone's DLL records, or it previews blank. A player holding every map
+    /// key item sees every region the install lists.
     #[test]
-    fn change_map_lists_the_viewed_zones_floors_then_every_other_zone() {
-        let catalog = catalog(&[(100, 1), (238, 2), (240, 3)]);
-        let snap = SceneSnapshot::default();
-
-        assert_eq!(
-            change_map_targets(&change_map_state((238, 0)), &snap, &catalog),
-            vec![(238, 0), (238, 1), (100, 0), (240, 0)],
-            "floors of the viewed zone first, then the other zones at index 0"
-        );
-        assert_eq!(
-            change_map_targets(&change_map_state((100, 0)), &snap, &catalog),
-            vec![(238, 0), (240, 0)],
-            "a one-map zone contributes no floor rows"
-        );
-        assert_eq!(
-            change_map_targets(&change_map_state((999, 0)), &snap, &catalog),
-            vec![(100, 0), (238, 0), (240, 0)],
-            "a zone the catalog does not name contributes no floor rows"
-        );
-    }
-
-    #[test]
-    fn change_map_rows_label_each_floor_and_mark_the_viewed_one() {
-        let catalog = catalog(&[(100, 1), (238, 2)]);
-        let snap = SceneSnapshot::default();
-        let rows = change_map_rows(&change_map_state((238, 1)), &snap, &catalog, &|_| None);
-        assert_eq!(
-            rows.iter().map(|(l, _)| l.as_str()).collect::<Vec<_>>(),
-            vec!["  Floor 1", "* Floor 2", "Zone #100"]
-        );
-    }
-
-    /// Gated on a retail install (self-skips). The acceptance oracle for
-    /// kuluu-u8p1: every row the Change Map list offers must resolve the same
-    /// way `load_viewed_map` resolves it -- by indexing the zone's DLL records --
-    /// or it previews blank.
-    #[test]
-    fn every_change_map_row_resolves_to_a_dll_record_on_a_retail_install() {
+    fn every_change_map_floor_resolves_to_a_dll_record_on_a_retail_install() {
         let Some(root) = ffxi_dat::archive::open_test_install() else {
             return;
         };
         let Ok(dll) = ffxi_dat::main_dll::MainDll::load(root.root()) else {
             return;
         };
-        let catalog = ChangeMapCatalog::from_dll(&dll);
+        let catalog = ChangeMapCatalog::from_dll(&dll).with_names(&root);
         assert!(!catalog.is_empty(), "the retail DLL names zones with maps");
-
-        // The defect: POLUtils lists a third Windurst Waters map (the pre-CoP
-        // one) that the DLL table dropped, so the old floor count put a row on
-        // screen the loader cannot resolve.
+        // POLUtils lists a third Windurst Waters map the DLL table dropped.
         assert_eq!(catalog.map_count(238), 2);
-        assert!(
-            dll.zone_maps(238).get(2).is_none(),
-            "the row POLUtils' third map would select has no DLL record"
-        );
-        // And the other direction: the DLL knows a second map POLUtils misses.
         assert_eq!(catalog.map_count(50), 2);
-        // Whole zones POLUtils omits: standing in Middle Delkfutt's Tower the
-        // list must still offer its six floors.
         assert_eq!(catalog.map_count(157), 6);
-        // And zones POLUtils names that the DLL has no record for cannot be
-        // offered -- the preview would be blank.
         assert_eq!(catalog.map_count(77), 0);
-        assert!(!catalog.zones().any(|zone| zone == 77));
 
-        let snap = SceneSnapshot::default();
-        for viewed in [238u16, 50, 157, 162] {
-            let rows = change_map_targets(&change_map_state((viewed, 0)), &snap, &catalog);
-            for (zone, idx) in rows.iter().copied() {
-                assert!(
-                    dll.zone_maps(zone).get(usize::from(idx)).is_some(),
-                    "row {zone}/{idx} (viewing {viewed}) has no DLL record to preview"
-                );
+        let owned: Vec<u16> = (0..0x1000).collect();
+        let regions = change_map_rows(ChangeMapPage::Regions, &catalog, &owned);
+        assert_eq!(regions[0].label, "Current Area");
+        assert_eq!(regions[1].label, "San d'Oria");
+        assert_eq!(regions[1].detail, "[4]");
+        for region in &regions {
+            let ChangeMapChoice::Region(index) = region.choice else {
+                continue;
+            };
+            for area in change_map_rows(ChangeMapPage::Areas(index), &catalog, &owned) {
+                let ChangeMapChoice::Area(zone) = area.choice else {
+                    panic!("an area row names a zone");
+                };
+                for floor in change_map_rows(ChangeMapPage::Floors(zone), &catalog, &owned) {
+                    let ChangeMapChoice::Floor(zone, idx) = floor.choice else {
+                        panic!("a floor row names a map");
+                    };
+                    assert!(
+                        dll.zone_maps(zone).get(usize::from(idx)).is_some(),
+                        "{} floor {idx} has no DLL record to preview",
+                        region.label
+                    );
+                }
             }
-            assert_eq!(
-                rows.iter().filter(|(zone, _)| *zone == viewed).count(),
-                usize::from(catalog.map_count(viewed)),
-                "every floor of the viewed zone is offered"
-            );
         }
     }
 
@@ -2127,7 +2102,7 @@ mod tests {
             ..Default::default()
         };
         let snap = SceneSnapshot::default();
-        let rows = panel_rows(&state, &snap, &[], &ChangeMapCatalog::default(), &|_| None);
+        let rows = panel_rows(&state, &snap, &[], &ChangeMapCatalog::default());
         assert_eq!(rows.len(), 3);
         assert_eq!(rows[0].text, "Markers");
         assert!(rows[1].is_cursor, "cursor on Wide Scan");
@@ -2267,7 +2242,7 @@ mod tests {
             ..Default::default()
         };
         let snap = SceneSnapshot::default();
-        let rows = panel_rows(&state, &snap, &[], &ChangeMapCatalog::default(), &|_| None);
+        let rows = panel_rows(&state, &snap, &[], &ChangeMapCatalog::default());
         assert_eq!(rows.len(), 1);
         assert_eq!(rows[0].text, "Name: Camp_");
     }

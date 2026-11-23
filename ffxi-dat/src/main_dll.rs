@@ -357,6 +357,25 @@ impl MainDll {
         counts
     }
 
+    /// The map key item each zone's maps name, one entry per map in table
+    /// order (the order [`Self::zone_maps`] answers). One walk, with the same
+    /// negative-key skip as [`Self::zone_map_counts`].
+    pub fn zone_map_key_items(&self) -> BTreeMap<u16, Vec<Option<u16>>> {
+        let mut keys: BTreeMap<u16, Vec<Option<u16>>> = BTreeMap::new();
+        self.for_each_zone_map(|rec| {
+            if rec.zone_id as i16 >= 0 {
+                keys.entry(rec.zone_id).or_default().push(rec.key_item);
+            }
+        });
+        keys
+    }
+
+    /// The Change Map region rows, in the client's order. Empty when the table
+    /// is not found.
+    pub fn change_map_regions(&self) -> Vec<crate::change_map_regions::MapRegionRow> {
+        crate::change_map_regions::parse_change_map_regions(&self.bytes)
+    }
+
     /// The zone-map table is a flat run of records ending at the first zero
     /// `has_next` byte, so every read of it costs the same walk (research/xim
     /// src/jsMain/kotlin/xim/resource/table/ZoneMapTable.kt, `parse`).

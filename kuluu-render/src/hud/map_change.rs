@@ -1,0 +1,566 @@
+//! The Map window's Change Map list, the reference "Search by Area" picker.
+//!
+//! The list has three pages. The region page opens with "Current Area" and then
+//! lists each region that holds at least one owned map, with the count of its
+//! owned zones. A region opens its owned zones, and a zone with more than one
+//! map opens its floors. Ownership comes from the player's map key items, so
+//! the rows are rebuilt from the snapshot on every call and a new key item
+//! shows at once.
+//!
+//! Observed in the reference (docs/change-map-region-observations.json): the
+//! region rows and their order, the bracket counts, and the area rows with a
+//! short name beside each. Not observed: a page for floors, and which zones a
+//! region lists when only some are owned. This module lists the owned zones in
+//! table order and shows floors only when a zone has several owned maps.
+
+use std::collections::BTreeMap;
+
+use bevy::prelude::*;
+
+use crate::hud::map_screen::{MapScreenState, MapZoom};
+
+/// The first row of the region page.
+pub const CURRENT_AREA_LABEL: &str = "Current Area";
+/// Text shown beside [`CURRENT_AREA_LABEL`].
+pub const CURRENT_AREA_DETAIL: &str = "(Area)";
+/// Title the reference gives the whole picker.
+pub const SEARCH_BY_AREA_TITLE: &str = "Search by Area";
+
+/// Region names the client table does not hold. Name ids 34 to 41 are the
+/// "Front" regions of the Wars of the Grand Dukes. Ids 34, 35 and 39 are
+/// confirmed by reference frames; the others follow the zone lists they name
+/// (Beaucedine and Xarcabard [S]) and have no frame yet.
+fn front_region_name(name_id: u8) -> Option<&'static str> {
+    Some(match name_id {
+        34 => "The Ronfaure Front",
+        35 => "The Norvallen Front",
+        36 => "The Gustaberg Front",
+        37 => "The Derfland Front",
+        38 => "The Sarutabaruta Front",
+        39 => "The Aragoneu Front",
+        40 => "The Fauregandi Front",
+        41 => "The Valdeaunia Front",
+        _ => return None,
+    })
+}
+
+/// One region of the catalog: its name id and zones, in the client's order.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CatalogRegion {
+    pub name_id: u8,
+    pub zones: Vec<u16>,
+}
+
+/// What the Change Map list may offer, read once from the install.
+///
+/// `zones` and `zone_keys` come from the retail DLL's zone-map table rather
+/// than POLUtils' map table, because [`crate::hud::map_screen::load_viewed_map`]
+/// resolves a row by indexing the DLL's records and the two tables disagree in
+/// both directions: POLUtils lists pre-CoP maps the DLL dropped (zone 238: 3
+/// against 2), misses maps the DLL has (zone 50: 1 against 2) and omits 36
+/// zones whose maps ship. A POLUtils-built list would hide resolvable maps and
+/// offer rows that preview blank.
+#[derive(Resource, Default)]
+pub struct ChangeMapCatalog {
+    zones: BTreeMap<u16, u8>,
+    zone_keys: BTreeMap<u16, Vec<Option<u16>>>,
+    regions: Vec<CatalogRegion>,
+    region_names: Vec<String>,
+    zone_names: Vec<String>,
+    zone_short_names: Vec<String>,
+}
+
+impl ChangeMapCatalog {
+    pub fn from_dll(dll: &ffxi_dat::main_dll::MainDll) -> Self {
+        let zone_keys = dll.zone_map_key_items();
+        Self {
+            zones: zone_keys
+                .iter()
+                .filter_map(|(zone, keys)| Some((*zone, u8::try_from(keys.len()).ok()?)))
+                .collect(),
+            zone_keys,
+            regions: dll
+                .change_map_regions()
+                .into_iter()
+                .map(|row| CatalogRegion {
+                    name_id: row.name_id,
+                    zones: row.zones,
+                })
+                .collect(),
+            ..Self::default()
+        }
+    }
+
+    /// Adds the install's region, zone and short zone names.
+    pub fn with_names(mut self, root: &ffxi_dat::archive::DatRoot) -> Self {
+        self.region_names = ffxi_dat::change_map_regions::read_region_names(root);
+        self.zone_names = ffxi_dat::zone_short_names::read_zone_names(root).unwrap_or_default();
+        self.zone_short_names = ffxi_dat::xistring::XiStringTable::open(
+            root,
+            ffxi_dat::zone_short_names::ZONE_SHORT_NAMES_FILE_ID,
+        )
+        .map(|table| table.texts())
+        .unwrap_or_default();
+        self
+    }
+
+    pub fn map_count(&self, zone: u16) -> u8 {
+        self.zones.get(&zone).copied().unwrap_or(0)
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.zones.is_empty()
+    }
+
+    fn region_name(&self, name_id: u8) -> Option<String> {
+        self.region_names
+            .get(usize::from(name_id))
+            .map(String::as_str)
+            .or_else(|| front_region_name(name_id))
+            .map(str::to_string)
+    }
+
+    fn zone_name(&self, zone: u16) -> String {
+        self.zone_names
+            .get(usize::from(zone))
+            .filter(|name| !name.is_empty() && *name != "none")
+            .cloned()
+            .unwrap_or_else(|| format!("Zone #{zone}"))
+    }
+
+    /// The map indices of `zone` the player may view: a map that names no key
+    /// item, or one the player holds. A zone with no owned map has no floors.
+    fn owned_maps(&self, zone: u16, owned: &[u16]) -> Vec<u8> {
+        let Some(keys) = self.zone_keys.get(&zone) else {
+            return Vec::new();
+        };
+        let held = |key: &Option<u16>| key.is_some_and(|k| owned.contains(&k));
+        if !keys.iter().any(held) {
+            return Vec::new();
+        }
+        keys.iter()
+            .enumerate()
+            .filter(|(_, key)| key.is_none() || held(key))
+            .filter_map(|(i, _)| u8::try_from(i).ok())
+            .collect()
+    }
+
+    /// Zones of a region that hold an owned map, in table order. A zone whose
+    /// maps name no key item does not count: the reference counted Norvallen
+    /// as one although it lists Phanauet Channel, which names none.
+    fn owned_zones(&self, region: usize, owned: &[u16]) -> Vec<u16> {
+        let Some(region) = self.regions.get(region) else {
+            return Vec::new();
+        };
+        region
+            .zones
+            .iter()
+            .copied()
+            .filter(|zone| !self.owned_maps(*zone, owned).is_empty())
+            .collect()
+    }
+}
+
+/// Which page of the picker is showing.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum ChangeMapPage {
+    /// Current Area, then the regions.
+    #[default]
+    Regions,
+    /// The owned zones of the region at this catalog row.
+    Areas(usize),
+    /// The owned floors of this zone.
+    Floors(u16),
+}
+
+/// What confirming a row does.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ChangeMapChoice {
+    CurrentArea,
+    Region(usize),
+    Area(u16),
+    Floor(u16, u8),
+}
+
+/// One row of the list: its text, the text at the row's right edge, and what
+/// confirming it does.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ChangeMapRow {
+    pub label: String,
+    pub detail: String,
+    pub choice: ChangeMapChoice,
+}
+
+/// The rows of `page` for a player holding the key items `owned`. The key
+/// handler indexes this same list, so the drawn rows and the confirmed target
+/// cannot drift apart.
+pub fn change_map_rows(
+    page: ChangeMapPage,
+    catalog: &ChangeMapCatalog,
+    owned: &[u16],
+) -> Vec<ChangeMapRow> {
+    match page {
+        ChangeMapPage::Regions => {
+            let current = ChangeMapRow {
+                label: CURRENT_AREA_LABEL.to_string(),
+                detail: CURRENT_AREA_DETAIL.to_string(),
+                choice: ChangeMapChoice::CurrentArea,
+            };
+            let regions = catalog
+                .regions
+                .iter()
+                .enumerate()
+                .filter_map(|(i, region)| {
+                    let count = catalog.owned_zones(i, owned).len();
+                    let label = catalog.region_name(region.name_id)?;
+                    (count > 0).then(|| ChangeMapRow {
+                        label,
+                        detail: format!("[{count}]"),
+                        choice: ChangeMapChoice::Region(i),
+                    })
+                });
+            std::iter::once(current).chain(regions).collect()
+        }
+        ChangeMapPage::Areas(region) => catalog
+            .owned_zones(region, owned)
+            .into_iter()
+            .map(|zone| ChangeMapRow {
+                label: catalog.zone_name(zone),
+                detail: catalog
+                    .zone_short_names
+                    .get(usize::from(zone))
+                    .map(|short| format!("({short})"))
+                    .unwrap_or_default(),
+                choice: ChangeMapChoice::Area(zone),
+            })
+            .collect(),
+        ChangeMapPage::Floors(zone) => catalog
+            .owned_maps(zone, owned)
+            .into_iter()
+            .enumerate()
+            .map(|(floor, index)| ChangeMapRow {
+                label: format!("Floor {}", floor + 1),
+                detail: String::new(),
+                choice: ChangeMapChoice::Floor(zone, index),
+            })
+            .collect(),
+    }
+}
+
+/// What a confirm did to the picker.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ChangeMapStep {
+    /// The page changed or the row was out of range; the picker stays open.
+    Stay,
+    /// A map was chosen. The picker is closed and the Map window shows it.
+    Chosen,
+}
+
+impl MapScreenState {
+    /// Rewinds the picker to its region page.
+    pub fn reset_change_map(&mut self) {
+        self.change_page = ChangeMapPage::Regions;
+        self.change_stack.clear();
+    }
+
+    fn open_change_page(&mut self, page: ChangeMapPage) {
+        self.change_stack.push((self.change_page, self.cursor));
+        self.change_page = page;
+        self.cursor = 0;
+    }
+
+    /// Confirms the cursor row. `live_zone` is the zone the player stands in.
+    /// Current Area, and the live zone's first map, show the live map: the Map
+    /// window then follows the player again, zoomed out to fit.
+    pub fn confirm_change_map(
+        &mut self,
+        catalog: &ChangeMapCatalog,
+        owned: &[u16],
+        live_zone: u16,
+    ) -> ChangeMapStep {
+        let rows = change_map_rows(self.change_page, catalog, owned);
+        let Some(row) = rows.get(self.cursor) else {
+            return ChangeMapStep::Stay;
+        };
+        match row.choice {
+            ChangeMapChoice::CurrentArea => {
+                self.viewed = None;
+                self.zoom = MapZoom::fit();
+                self.focus = None;
+                self.close_change_map();
+                ChangeMapStep::Chosen
+            }
+            ChangeMapChoice::Region(region) => {
+                self.open_change_page(ChangeMapPage::Areas(region));
+                ChangeMapStep::Stay
+            }
+            ChangeMapChoice::Area(zone) => {
+                let floors = catalog.owned_maps(zone, owned);
+                match floors.as_slice() {
+                    [only] => self.choose_map(zone, *only, live_zone),
+                    _ => {
+                        self.open_change_page(ChangeMapPage::Floors(zone));
+                        ChangeMapStep::Stay
+                    }
+                }
+            }
+            ChangeMapChoice::Floor(zone, index) => self.choose_map(zone, index, live_zone),
+        }
+    }
+
+    fn choose_map(&mut self, zone: u16, index: u8, live_zone: u16) -> ChangeMapStep {
+        self.viewed = ((zone, index) != (live_zone, 0)).then_some((zone, index));
+        self.close_change_map();
+        ChangeMapStep::Chosen
+    }
+
+    /// Leaves the picker for the command menu, keeping the chosen map.
+    fn close_change_map(&mut self) {
+        self.reset_change_map();
+        self.mode = crate::hud::map_screen::MapSubMode::Command;
+        self.cursor = self.command_cursor;
+    }
+
+    /// Backs out of one page. `true` once the picker closes to the command
+    /// menu. The shown map stays as the last choice left it.
+    pub fn back_change_map(&mut self) -> bool {
+        match self.change_stack.pop() {
+            Some((page, cursor)) => {
+                self.change_page = page;
+                self.cursor = cursor;
+                false
+            }
+            None => {
+                self.close_change_map();
+                true
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const OWNED_SAN_DORIA: u16 = 385;
+    const OWNED_FRONT: u16 = 402;
+
+    fn catalog() -> ChangeMapCatalog {
+        let zone = |keys: &[Option<u16>]| keys.to_vec();
+        ChangeMapCatalog {
+            zones: BTreeMap::new(),
+            zone_keys: BTreeMap::from([
+                (230, zone(&[Some(OWNED_SAN_DORIA)])),
+                (231, zone(&[Some(OWNED_SAN_DORIA)])),
+                (234, zone(&[Some(386)])),
+                (100, zone(&[Some(OWNED_SAN_DORIA)])),
+                (1, zone(&[None])),
+                (
+                    200,
+                    zone(&[Some(OWNED_FRONT), Some(OWNED_FRONT), Some(500)]),
+                ),
+            ]),
+            regions: vec![
+                CatalogRegion {
+                    name_id: 0,
+                    zones: vec![230, 231],
+                },
+                CatalogRegion {
+                    name_id: 1,
+                    zones: vec![234],
+                },
+                CatalogRegion {
+                    name_id: 4,
+                    zones: vec![1, 100],
+                },
+                CatalogRegion {
+                    name_id: 34,
+                    zones: vec![200],
+                },
+                CatalogRegion {
+                    name_id: 99,
+                    zones: vec![230],
+                },
+            ],
+            region_names: vec![
+                "San d'Oria".into(),
+                "Bastok".into(),
+                "Windurst".into(),
+                "Jeuno".into(),
+                "Ronfaure".into(),
+            ],
+            zone_names: {
+                let mut names = vec![String::new(); 235];
+                names[1] = "Phanauet Channel".into();
+                names[230] = "Southern San d'Oria".into();
+                names[231] = "Northern San d'Oria".into();
+                names
+            },
+            zone_short_names: {
+                let mut names = vec![String::new(); 235];
+                names[230] = "SSandOria".into();
+                names[231] = "NSandOria".into();
+                names
+            },
+        }
+    }
+
+    fn labels(rows: &[ChangeMapRow]) -> Vec<(&str, &str)> {
+        rows.iter()
+            .map(|r| (r.label.as_str(), r.detail.as_str()))
+            .collect()
+    }
+
+    #[test]
+    fn the_region_page_opens_on_current_area_then_owned_regions_with_counts() {
+        let rows = change_map_rows(
+            ChangeMapPage::Regions,
+            &catalog(),
+            &[OWNED_SAN_DORIA, OWNED_FRONT],
+        );
+        assert_eq!(
+            labels(&rows),
+            [
+                ("Current Area", "(Area)"),
+                ("San d'Oria", "[2]"),
+                ("Ronfaure", "[1]"),
+                ("The Ronfaure Front", "[1]"),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_region_without_an_owned_map_or_a_name_is_not_listed() {
+        let rows = change_map_rows(ChangeMapPage::Regions, &catalog(), &[]);
+        assert_eq!(labels(&rows), [("Current Area", "(Area)")]);
+        // Region 99 shares San d'Oria's zones but has no name to show.
+        let rows = change_map_rows(ChangeMapPage::Regions, &catalog(), &[OWNED_SAN_DORIA]);
+        assert!(rows.iter().all(|r| r.label != "Zone #0"));
+        assert_eq!(rows.len(), 3);
+    }
+
+    #[test]
+    fn a_zone_that_names_no_key_item_does_not_count() {
+        let rows = change_map_rows(ChangeMapPage::Regions, &catalog(), &[OWNED_SAN_DORIA]);
+        let ronfaure = rows.iter().find(|r| r.label == "Ronfaure").unwrap();
+        assert_eq!(ronfaure.detail, "[1]");
+    }
+
+    #[test]
+    fn the_area_page_lists_owned_zones_in_table_order_with_short_names() {
+        let rows = change_map_rows(ChangeMapPage::Areas(0), &catalog(), &[OWNED_SAN_DORIA]);
+        assert_eq!(
+            labels(&rows),
+            [
+                ("Southern San d'Oria", "(SSandOria)"),
+                ("Northern San d'Oria", "(NSandOria)"),
+            ]
+        );
+        assert_eq!(rows[0].choice, ChangeMapChoice::Area(230));
+    }
+
+    #[test]
+    fn the_floor_page_lists_only_owned_floors() {
+        let rows = change_map_rows(ChangeMapPage::Floors(200), &catalog(), &[OWNED_FRONT]);
+        assert_eq!(labels(&rows), [("Floor 1", ""), ("Floor 2", "")]);
+        assert_eq!(rows[1].choice, ChangeMapChoice::Floor(200, 1));
+    }
+
+    fn state_on(page: ChangeMapPage) -> MapScreenState {
+        MapScreenState {
+            mode: crate::hud::map_screen::MapSubMode::ChangeMap,
+            change_page: page,
+            command_cursor: 2,
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn region_to_area_to_a_single_map_closes_on_that_map() {
+        let catalog = catalog();
+        let owned = [OWNED_SAN_DORIA];
+        let mut state = state_on(ChangeMapPage::Regions);
+        state.cursor = 1;
+        assert_eq!(
+            state.confirm_change_map(&catalog, &owned, 100),
+            ChangeMapStep::Stay
+        );
+        assert_eq!(state.change_page, ChangeMapPage::Areas(0));
+        assert_eq!(state.cursor, 0);
+        state.cursor = 1;
+        assert_eq!(
+            state.confirm_change_map(&catalog, &owned, 100),
+            ChangeMapStep::Chosen
+        );
+        assert_eq!(state.viewed, Some((231, 0)));
+        assert_eq!(state.mode, crate::hud::map_screen::MapSubMode::Command);
+        assert_eq!(state.cursor, 2, "the command cursor is back on Change Map");
+        assert_eq!(state.change_page, ChangeMapPage::Regions);
+    }
+
+    #[test]
+    fn a_zone_with_several_maps_opens_its_floors_and_back_returns_to_its_area() {
+        let catalog = catalog();
+        let owned = [OWNED_FRONT];
+        let mut state = state_on(ChangeMapPage::Regions);
+        state.cursor = 1;
+        state.confirm_change_map(&catalog, &owned, 100);
+        state.cursor = 0;
+        state.confirm_change_map(&catalog, &owned, 100);
+        assert_eq!(state.change_page, ChangeMapPage::Floors(200));
+        state.cursor = 1;
+        assert!(!state.back_change_map());
+        assert_eq!(state.change_page, ChangeMapPage::Areas(3));
+        assert_eq!(state.cursor, 0);
+        assert!(!state.back_change_map());
+        assert_eq!(state.change_page, ChangeMapPage::Regions);
+        assert_eq!(state.cursor, 1);
+        assert!(state.back_change_map());
+        assert_eq!(state.mode, crate::hud::map_screen::MapSubMode::Command);
+    }
+
+    #[test]
+    fn current_area_clears_the_preview_and_fits_the_live_map() {
+        let catalog = catalog();
+        let mut state = state_on(ChangeMapPage::Regions);
+        state.viewed = Some((231, 0));
+        state.focus = Some(Vec2::new(3.0, 4.0));
+        state.cursor = 0;
+        assert_eq!(
+            state.confirm_change_map(&catalog, &[], 100),
+            ChangeMapStep::Chosen
+        );
+        assert_eq!(state.viewed, None);
+        assert_eq!(state.focus, None);
+        assert_eq!(state.zoom.get(), MapZoom::MIN);
+    }
+
+    #[test]
+    fn choosing_the_live_zone_first_map_shows_the_live_map() {
+        let catalog = catalog();
+        let mut state = state_on(ChangeMapPage::Areas(0));
+        state.cursor = 0;
+        state.confirm_change_map(&catalog, &[OWNED_SAN_DORIA], 230);
+        assert_eq!(state.viewed, None);
+    }
+
+    #[test]
+    fn backing_out_keeps_the_map_the_last_choice_left() {
+        let mut state = state_on(ChangeMapPage::Regions);
+        state.viewed = Some((231, 0));
+        assert!(state.back_change_map());
+        assert_eq!(state.viewed, Some((231, 0)));
+    }
+
+    #[test]
+    fn a_new_key_item_adds_its_region_on_the_next_build() {
+        let catalog = catalog();
+        let before = change_map_rows(ChangeMapPage::Regions, &catalog, &[OWNED_SAN_DORIA]);
+        let after = change_map_rows(
+            ChangeMapPage::Regions,
+            &catalog,
+            &[OWNED_SAN_DORIA, OWNED_FRONT],
+        );
+        assert_eq!(after.len(), before.len() + 1);
+    }
+}

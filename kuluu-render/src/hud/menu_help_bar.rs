@@ -854,7 +854,8 @@ pub fn update_menu_help_bar(
                                 .then(|| sources.map_wide_scan_title())
                                 .flatten()
                             {
-                                // The reference titles this submode Wide Scan.
+                                // The reference titles these submodes Wide Scan and
+                                // Search by Area.
                                 title.to_string()
                             } else if l.kind == MenuKind::Items
                                 && crate::hud::item_screen::unleased_locker_pane(
@@ -1222,10 +1223,11 @@ impl HelpSources<'_> {
     fn map_wide_scan_title(&self) -> Option<&'static str> {
         #[cfg(not(target_arch = "wasm32"))]
         {
-            self.map
-                .as_ref()
-                .filter(|map| map.mode == MapSubMode::WideScan)
-                .map(|_| MapSubMode::WideScan.title())
+            match self.map.as_ref()?.mode {
+                MapSubMode::WideScan => Some(MapSubMode::WideScan.title()),
+                MapSubMode::ChangeMap => Some(crate::hud::map_change::SEARCH_BY_AREA_TITLE),
+                _ => None,
+            }
         }
         #[cfg(target_arch = "wasm32")]
         {

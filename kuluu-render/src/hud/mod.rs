@@ -65,6 +65,7 @@ pub mod graphics_debug;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod event_map_preview;
 #[cfg(not(target_arch = "wasm32"))]
+pub mod map_change;
 pub mod map_screen;
 pub mod menu;
 pub mod menu_help_bar;
