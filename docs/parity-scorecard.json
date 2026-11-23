@@ -13792,21 +13792,21 @@
   {
    "family": "config",
    "scenario": "Config > Windows > Shared: Window Type 1-8 changes the background pattern of every window",
-   "status": "missing",
-   "bead": "kuluu-next-zqlo.6",
-   "evidence": "Reference artifacts/vxne3-log-research/NOTES.md B.4 (frames2/wt0-wt8, wtr; pin 4cb22de, game 30261102_0, baseline, Shadecheck, 2026-11-16); Kuluu: value stored with no reader (kuluu-next-zqlo.6) and user report 2026-11-16 (jw, live play; no capture retained)",
+   "status": "different",
+   "bead": "kuluu-next-zqlo.17",
+   "evidence": "Reference artifacts/vxne3-log-research/NOTES.md B.4 (frames2/wt0-wt8; pin 4cb22de, game 30261102_0, baseline, Shadecheck, 2026-11-16); Kuluu main cbd02f54, saved graphics 1280x720: artifacts/zqlo.6-c7a1/t3/cmp-type1..8.png (Config page, help bar, log, party); dialog type 1 artifacts/zqlo.6-dialog-c7a1/d1/adv5.png vs survey-568a-title/bard-paid-choice-ref.png",
    "reason_class": "needs-fix",
-   "reason": "Reference repaints the Config page, submenu, help bar, log window and target and party frames at once. Kuluu stores the value and no window changes. User direction 2026-11-16: every window, the NPC dialog panel included, takes the pattern from one shared chrome.",
+   "reason": "Re-trial 2026-11-23: types 1-7 match fill, tone and pattern class across Config page, help bar, log and party frames; the event dialog choice window at type 1 matches. Type 8 draws hard repeating veins where the reference shows soft teal marble. Dialog and target frame at types 2-8 not paired (kuluu-next-zqlo.17).",
    "identity": "november"
   },
   {
    "family": "config",
    "scenario": "Config > Windows > Shared: Window Effect ON/OFF opening and closing animation",
-   "status": "missing",
-   "bead": "kuluu-next-zqlo.6",
-   "evidence": "Reference artifacts/vxne3-log-research/NOTES.md B.4 (frames2/we0-we6, effoff*, effon*; pin 4cb22de, game 30261102_0, baseline, Shadecheck, 2026-11-16); Kuluu: value stored with no reader (kuluu-next-zqlo.6) and user report 2026-11-16 (jw, live play; no capture retained)",
+   "status": "different",
+   "bead": "kuluu-next-zqlo.17",
+   "evidence": "Reference artifacts/vxne3-log-research/NOTES.md B.4 (frames2/we0-we6, effoff*, effon*; pin 4cb22de, game 30261102_0, baseline, 2026-11-16); Kuluu main cbd02f54: artifacts/zqlo.6-c7a1/t1/eoff2.png, eon1.png",
    "reason_class": "needs-fix",
-   "reason": "Reference ON opens a page as an empty frame growing from its centre and OFF shows the full page on the first frame. Kuluu stores the value and windows open the same way for both. Effect duration not measured in the reference.",
+   "reason": "Re-trial 2026-11-23: OFF shows the complete page on the first frame, as in the reference. ON grows the window from its centre, but Kuluu scales the whole window with its content where the reference grows an empty frame. Duration (0.2 s) and close animation not measured on the reference (kuluu-next-zqlo.17).",
    "identity": "november"
   },
   {
