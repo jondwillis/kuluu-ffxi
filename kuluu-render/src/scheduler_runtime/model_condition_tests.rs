@@ -1,0 +1,256 @@
+//! Model routines that start a condition routine with opcode 0x57
+//! (docs/model-routine-condition-observations.json).
+
+use super::*;
+
+const NO_HISTORY: ModelRoutineContext = ModelRoutineContext {
+    displayed_mode: 0,
+    previous_mode: None,
+};
+
+fn decide(routine: &mut ActiveScheduler, context: ModelRoutineContext) {
+    let last = routine.stages.last().map_or(0, |stage| stage.frame);
+    routine.branches.decide_with(last, |test| {
+        context.field(test.field).map(|value| test.matches(value))
+    });
+}
+
+fn admitted(routine: &ActiveScheduler) -> Vec<(StageKind, [u8; 4])> {
+    routine
+        .stages
+        .iter()
+        .enumerate()
+        .filter(|(index, _)| routine.branches.stage_admitted(*index) == Some(true))
+        .filter(|(_, stage)| {
+            !matches!(
+                stage.stage.kind,
+                StageKind::StartRoutineMarker | StageKind::Unknown
+            )
+        })
+        .map(|(_, stage)| (stage.stage.kind, stage.stage.id))
+        .collect()
+}
+
+fn run_init(lookup: &RoutineLookup, context: ModelRoutineContext) -> Vec<(StageKind, [u8; 4])> {
+    let mut routine = ActiveScheduler::from_routine(lookup, b"init").expect("init flattens");
+    decide(&mut routine, context);
+    assert!(!routine.branches.pending(), "every branch is decided");
+    admitted(&routine)
+}
+
+// One scheduler chunk body in the DAT layout: a zeroed header, then stage records of
+// [opcode, length in dwords, 0, 0], [delay u16, duration u16], payload dwords.
+struct RoutineBytes(Vec<u8>);
+
+impl RoutineBytes {
+    fn new() -> Self {
+        Self(vec![0; ffxi_dat::scheduler::SCHEDULER_HEADER_LEN])
+    }
+
+    fn record(mut self, opcode: u8, delay: u16, payload: &[u32]) -> Self {
+        self.0
+            .extend_from_slice(&[opcode, 2 + payload.len() as u8, 0, 0]);
+        self.0.extend_from_slice(&delay.to_le_bytes());
+        self.0.extend_from_slice(&0u16.to_le_bytes());
+        for word in payload {
+            self.0.extend_from_slice(&word.to_le_bytes());
+        }
+        self
+    }
+
+    fn named(self, opcode: u8, name: &[u8; 4]) -> Self {
+        self.record(opcode, 0, &[u32::from_le_bytes(*name), 0])
+    }
+
+    // `field == value` as three expression tokens, then the if and its body opener.
+    fn if_equal(self, field: u32, value: u32) -> Self {
+        self.record(CONTROL_FLOW_CONDITION_OP, 0, &[CF_FIELD_SELECTOR_OP, field])
+            .record(CONTROL_FLOW_CONDITION_OP, 0, &[CF_COMPARE_VALUE_OP, value])
+            .record(CONTROL_FLOW_CONDITION_OP, 0, &[EQUAL_OP])
+            .record(0x64, 0, &[])
+            .record(0x69, 0, &[])
+    }
+
+    fn close(self) -> Self {
+        self.record(0x6a, 0, &[])
+    }
+
+    fn else_open(self) -> Self {
+        self.record(0x67, 0, &[]).record(0x69, 0, &[])
+    }
+
+    fn parse(self, name: &[u8; 4]) -> Scheduler {
+        Scheduler::parse(*name, &self.record(0x00, 0, &[]).0).expect("routine parses")
+    }
+}
+
+const CONTROL_FLOW_CONDITION_OP: u8 = 0x6b;
+const CF_FIELD_SELECTOR_OP: u32 = ffxi_dat::scheduler::CF_FIELD_SELECTOR_OP;
+const CF_COMPARE_VALUE_OP: u32 = ffxi_dat::scheduler::CF_COMPARE_VALUE_OP;
+const EQUAL_OP: u32 = 0x0c;
+
+// The installed 2510 `mse0` shape: if mode == 1 start the effect, elif previous mode == 1
+// stop it, else stop it through a wrapper.
+fn mse_routines(call_opcode: u8) -> Vec<Scheduler> {
+    vec![
+        RoutineBytes::new()
+            .record(0x01, 1, &[])
+            .named(call_opcode, b"mse0")
+            .parse(b"init"),
+        RoutineBytes::new()
+            .record(0x69, 0, &[])
+            .if_equal(MODEL_FIELD_MODE, 1)
+            .named(0x57, b"ids1")
+            .close()
+            .else_open()
+            .if_equal(MODEL_FIELD_PREVIOUS_MODE, 1)
+            .named(0x57, b"stp0")
+            .close()
+            .else_open()
+            .named(0x57, b"ids0")
+            .close()
+            .close()
+            .close()
+            .parse(b"mse0"),
+        RoutineBytes::new().named(0x57, b"eff0").parse(b"ids1"),
+        RoutineBytes::new().named(0x57, b"stp0").parse(b"ids0"),
+        RoutineBytes::new().named(0x02, b"sn01").parse(b"eff0"),
+        RoutineBytes::new().named(0x2d, b"sn01").parse(b"stp0"),
+    ]
+}
+
+#[test]
+fn a_started_condition_routine_selects_one_branch_from_the_caster_mode() {
+    let schedulers = mse_routines(0x57);
+    let lookup = RoutineLookup::new().with_dat(&schedulers);
+    let start = (StageKind::Particle, *b"sn01");
+    let stop = (StageKind::StopParticle, *b"sn01");
+
+    assert_eq!(run_init(&lookup, NO_HISTORY), vec![stop], "else branch");
+    let mode = |displayed_mode, previous_mode| ModelRoutineContext {
+        displayed_mode,
+        previous_mode,
+    };
+    assert_eq!(run_init(&lookup, mode(1, None)), vec![start]);
+    assert_eq!(
+        run_init(&lookup, mode(5, None)),
+        vec![start],
+        "mode masks to 0..3"
+    );
+    assert_eq!(run_init(&lookup, mode(0, Some(1))), vec![stop], "elif");
+    assert_eq!(run_init(&lookup, mode(2, Some(1))), vec![stop]);
+}
+
+#[test]
+fn a_started_condition_routine_waits_for_its_call_frame() {
+    let schedulers = mse_routines(0x57);
+    let lookup = RoutineLookup::new().with_dat(&schedulers);
+    let mut routine = ActiveScheduler::from_routine(&lookup, b"init").expect("init flattens");
+    routine.branches.decide_with(0, |test| {
+        NO_HISTORY
+            .field(test.field)
+            .map(|value| test.matches(value))
+    });
+    assert!(
+        admitted(&routine).is_empty(),
+        "nothing decided before frame 1"
+    );
+    decide(&mut routine, NO_HISTORY);
+    assert_eq!(
+        admitted(&routine),
+        vec![(StageKind::StopParticle, *b"sn01")]
+    );
+}
+
+// Other call opcodes into a switch keep the marker that damage dispatch consumes.
+#[test]
+fn other_calls_into_a_condition_routine_stay_markers() {
+    let schedulers = mse_routines(0x03);
+    let lookup = RoutineLookup::new().with_dat(&schedulers);
+    let routine = ActiveScheduler::from_routine(&lookup, b"init").expect("init flattens");
+    let kinds: Vec<_> = routine
+        .stages
+        .iter()
+        .map(|stage| (stage.stage.kind, stage.stage.id))
+        .collect();
+    assert!(kinds.contains(&(StageKind::SubRoutine, *b"mse0")));
+    assert!(!kinds.iter().any(|(_, id)| id == b"sn01"));
+}
+
+fn installed_model_routines(model: u16) -> Option<Vec<Scheduler>> {
+    let root = ffxi_dat::archive::open_test_install()?;
+    let file = crate::look_resolver::npc_dat_id(model);
+    let location = root.resolve(file).expect("model DAT resolves");
+    let bytes = std::fs::read(location.path_under(&root)).expect("model DAT bytes");
+    let (schedulers, _assets, _report, _cameras) = parse_action_bytes_reporting(&bytes);
+    Some(schedulers)
+}
+
+fn ids(stages: &[(StageKind, [u8; 4])], kind: StageKind) -> Vec<[u8; 4]> {
+    let mut out: Vec<_> = stages
+        .iter()
+        .filter(|(k, _)| *k == kind)
+        .map(|(_, id)| *id)
+        .collect();
+    out.sort();
+    out
+}
+
+// Fresh spawn: mode 0 and no history select `else -> ids0 -> stp0`, which ends `eff0` and
+// stops both of its generators.
+#[test]
+fn installed_2510_init_takes_the_reference_stop_branch() {
+    let Some(schedulers) = installed_model_routines(2510) else {
+        return;
+    };
+    let lookup = RoutineLookup::new().with_dat(&schedulers);
+    let stages = run_init(&lookup, NO_HISTORY);
+    assert_eq!(ids(&stages, StageKind::StopRoutine), vec![*b"eff0"]);
+    assert_eq!(
+        ids(&stages, StageKind::StopParticle),
+        vec![*b"ctb1", *b"sn01"]
+    );
+    assert!(ids(&stages, StageKind::Particle).is_empty(), "{stages:?}");
+
+    let started = run_init(
+        &lookup,
+        ModelRoutineContext {
+            displayed_mode: 1,
+            previous_mode: None,
+        },
+    );
+    assert_eq!(ids(&started, StageKind::Particle), vec![*b"ctb1", *b"sn01"]);
+    assert!(ids(&started, StageKind::StopParticle).is_empty());
+}
+
+// Fresh spawn: every mode test fails, so the final else dampens all of the auto-run generators.
+#[test]
+fn installed_2620_init_takes_the_reference_dampen_branch() {
+    let Some(schedulers) = installed_model_routines(2620) else {
+        return;
+    };
+    let lookup = RoutineLookup::new().with_dat(&schedulers);
+    let stages = run_init(&lookup, NO_HISTORY);
+    let dampened = ids(&stages, StageKind::ParticleDampen);
+    for generator in [b"wi01", b"wi02", b"ppw1", b"tp00", b"ppt1", b"thu1"] {
+        assert!(dampened.contains(generator), "{stages:?}");
+    }
+    assert!(ids(&stages, StageKind::Particle).is_empty(), "{stages:?}");
+    assert!(
+        ids(&stages, StageKind::StopParticle).is_empty(),
+        "{stages:?}"
+    );
+
+    // A previous mode of 2 selects `etof`, which stops only the thunder set.
+    let thunder_off = run_init(
+        &lookup,
+        ModelRoutineContext {
+            displayed_mode: 0,
+            previous_mode: Some(2),
+        },
+    );
+    assert_eq!(
+        ids(&thunder_off, StageKind::StopParticle),
+        vec![*b"ppt1", *b"thu1", *b"tp00"]
+    );
+}

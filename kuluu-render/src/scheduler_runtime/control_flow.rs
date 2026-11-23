@@ -64,6 +64,24 @@ impl Branches {
         &mut self,
         stages: impl IntoIterator<Item = TimedStage>,
     ) -> Vec<(TimedStage, Vec<Guard>)> {
+        self.parse_within(stages, &[])
+    }
+
+    /// Parses a routine that runs only where `outer` admits it, such as a sub-routine started
+    /// inside another routine's branch. Its conditions wait for those guards, and its stages carry
+    /// them ahead of its own.
+    pub fn parse_within(
+        &mut self,
+        stages: impl IntoIterator<Item = TimedStage>,
+        outer: &[Guard],
+    ) -> Vec<(TimedStage, Vec<Guard>)> {
+        let guards_in = |frames: &[Frame]| -> Vec<Guard> {
+            outer
+                .iter()
+                .copied()
+                .chain(frames.iter().filter_map(|frame| frame.guard))
+                .collect()
+        };
         let mut frames: Vec<Frame> = Vec::new();
         let mut field = None;
         let mut value = None;
@@ -89,7 +107,7 @@ impl Branches {
                     let condition = self.conditions.len();
                     self.conditions.push(Condition {
                         frame: timed.frame,
-                        parents: frames.iter().filter_map(|frame| frame.guard).collect(),
+                        parents: guards_in(&frames),
                         test: Test {
                             field: selector.unwrap_or(u32::MAX),
                             value: value.take().flatten(),
@@ -140,10 +158,7 @@ impl Branches {
                 _ => {}
             }
             if !is_control_flow_opcode(stage.raw_type) {
-                content.push((
-                    timed,
-                    frames.iter().filter_map(|frame| frame.guard).collect(),
-                ));
+                content.push((timed, guards_in(&frames)));
             }
         }
         content

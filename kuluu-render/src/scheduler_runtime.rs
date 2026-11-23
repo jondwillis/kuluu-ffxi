@@ -33,6 +33,8 @@ use kuluu_snapshot::{CutsceneCue, ExtSchedulerMotion};
 mod control_flow;
 #[cfg(not(target_arch = "wasm32"))]
 mod death;
+#[cfg(test)]
+mod model_condition_tests;
 mod routine_tasks;
 use control_flow::{Branches, Guard};
 
@@ -40,11 +42,29 @@ use control_flow::{Branches, Guard};
 #[derive(Clone, Copy, Debug, Default)]
 struct ModelRoutineContext {
     displayed_mode: u8,
+
+    /// The special mode applied before the current one. Kuluu keeps no such history yet, so
+    /// this is always `None`. That matches a freshly spawned entity in the reference.
+    previous_mode: Option<u8>,
 }
+
+// Condition field selectors a model routine reads from its caster
+// (docs/model-routine-condition-observations.json `fields`).
+const MODEL_FIELD_MODE: u32 = 0x3a;
+const MODEL_FIELD_PREVIOUS_MODE: u32 = 0x3c;
+// The value the previous-mode field reads when no mode was applied before.
+const MODEL_NO_PREVIOUS_MODE: u32 = 8;
 
 impl ModelRoutineContext {
     fn field(self, selector: u32) -> Option<u32> {
-        (selector == 0x3a).then_some(u32::from(self.displayed_mode & 3))
+        match selector {
+            MODEL_FIELD_MODE => Some(u32::from(self.displayed_mode & 3)),
+            MODEL_FIELD_PREVIOUS_MODE => Some(
+                self.previous_mode
+                    .map_or(MODEL_NO_PREVIOUS_MODE, |mode| u32::from(mode & 3)),
+            ),
+            _ => None,
+        }
     }
 }
 
@@ -713,6 +733,7 @@ pub fn tick_active_schedulers(
             .and_then(|children| children.iter().find_map(|child| q_render.get(child).ok()))
             .map_or_else(ModelRoutineContext::default, |actor| ModelRoutineContext {
                 displayed_mode: actor.inputs.special.sub,
+                previous_mode: None,
             });
         #[cfg(target_arch = "wasm32")]
         let context = ModelRoutineContext::default();
@@ -1093,85 +1114,77 @@ fn compile_root(
     branches: &mut Branches,
     out: &mut Vec<(TimedStage, Vec<Guard>)>,
 ) {
-    let Some(root) = lookup.get(name) else {
-        return;
-    };
-    if !root.has_control_flow() {
-        let mut stages = Vec::new();
-        flatten_routine(lookup, name, 0, motion, &mut Vec::new(), &mut stages);
-        out.extend(stages.into_iter().map(|stage| (stage, Vec::new())));
-        return;
+    RoutineCompiler {
+        lookup,
+        motion,
+        path: Vec::new(),
+        branches,
+        out,
     }
-    for (timed, guards) in branches.parse(selected_stages(root).copied()) {
-        match timed.stage.kind {
-            StageKind::SubRoutine | StageKind::BlockingSubRoutine => {
-                match lookup.get(&timed.stage.id) {
-                    Some(child) if child.has_control_flow() => out.push((timed, guards)),
-                    None if timed.stage.id == DADA_IMPACT_MARKER => out.push((timed, guards)),
-                    _ => {
-                        let mut stages = Vec::new();
-                        flatten_routine(
-                            lookup,
-                            &timed.stage.id,
-                            timed.frame,
-                            motion,
-                            &mut vec![*name],
-                            &mut stages,
-                        );
-                        out.extend(stages.into_iter().map(|stage| (stage, guards.clone())));
-                    }
-                }
-            }
-            StageKind::Motion if motion == MotionStages::Suppress => {}
-            _ => out.push((timed, guards)),
-        }
-    }
+    .inline(name, 0, &[]);
 }
 
-fn flatten_routine(
-    lookup: &RoutineLookup,
-    name: &[u8; 4],
-    base_frame: u32,
+/// Opcode 0x57 starts its named routine as a child task with the caller's caster and target, and
+/// the caller continues on the same frame. The child evaluates its own conditions against that
+/// caster (docs/model-routine-condition-observations.json `0x57_subroutine`), so a condition
+/// routine it starts is inlined with its branches kept live.
+const START_SUBROUTINE_OPCODE: u8 = 0x57;
+
+struct RoutineCompiler<'a, 'd> {
+    lookup: &'a RoutineLookup<'d>,
     motion: MotionStages,
-    path: &mut Vec<[u8; 4]>,
-    out: &mut Vec<TimedStage>,
-) {
-    if path.len() > MAX_SUBROUTINE_DEPTH || path.contains(name) {
-        return;
-    }
-    let Some(s) = lookup.get(name) else {
-        return;
-    };
-    path.push(*name);
-    for t in selected_stages(s) {
-        let frame = base_frame + t.frame;
-        match t.stage.kind {
-            StageKind::SubRoutine | StageKind::BlockingSubRoutine => {
-                // A control-flow routine is a switch (ffxi-dat/src/scheduler.rs
-                // has_control_flow): inlining it whole would run every branch, so the CALL
-                // survives flattening as a marker stage - `dada`, the swing's impact carrier,
-                // tail-calls such switches, and with a degraded global dir its DamageCallback
-                // would otherwise vanish from the timeline entirely.
-                match lookup.get(&t.stage.id) {
-                    Some(c) if c.has_control_flow() => out.push(TimedStage {
-                        frame,
-                        stage: t.stage,
-                    }),
-                    None if t.stage.id == DADA_IMPACT_MARKER => out.push(TimedStage {
-                        frame,
-                        stage: t.stage,
-                    }),
-                    _ => flatten_routine(lookup, &t.stage.id, frame, motion, path, out),
-                }
-            }
-            StageKind::Motion if motion == MotionStages::Suppress => {}
-            _ => out.push(TimedStage {
-                frame,
-                stage: t.stage,
-            }),
+    path: Vec<[u8; 4]>,
+    branches: &'a mut Branches,
+    out: &'a mut Vec<(TimedStage, Vec<Guard>)>,
+}
+
+impl RoutineCompiler<'_, '_> {
+    // Inlines `name` at `base_frame` into one timeline. Every stage carries the guards of the
+    // branches that must hold for it to run: `outer` from the callers, then the routine's own.
+    fn inline(&mut self, name: &[u8; 4], base_frame: u32, outer: &[Guard]) {
+        if self.path.len() > MAX_SUBROUTINE_DEPTH || self.path.contains(name) {
+            return;
         }
+        let Some(routine) = self.lookup.get(name) else {
+            return;
+        };
+        self.path.push(*name);
+        let stages = selected_stages(routine).map(|t| TimedStage {
+            frame: base_frame + t.frame,
+            stage: t.stage,
+        });
+        let items = if routine.has_control_flow() {
+            self.branches.parse_within(stages, outer)
+        } else {
+            stages.map(|t| (t, outer.to_vec())).collect()
+        };
+        for (timed, guards) in items {
+            match timed.stage.kind {
+                StageKind::SubRoutine | StageKind::BlockingSubRoutine => {
+                    // Other calls into a control-flow routine are switches whose conditions read
+                    // per-hit results (ffxi-dat/src/scheduler.rs has_control_flow): inlining one
+                    // here would leave every branch undecided, so the CALL survives as a marker
+                    // stage. `dada`, the swing's impact carrier, tail-calls such switches, and
+                    // with a degraded global dir its DamageCallback would otherwise vanish.
+                    match self.lookup.get(&timed.stage.id) {
+                        Some(child)
+                            if child.has_control_flow()
+                                && timed.stage.raw_type != START_SUBROUTINE_OPCODE =>
+                        {
+                            self.out.push((timed, guards))
+                        }
+                        None if timed.stage.id == DADA_IMPACT_MARKER => {
+                            self.out.push((timed, guards))
+                        }
+                        _ => self.inline(&timed.stage.id, timed.frame, &guards),
+                    }
+                }
+                StageKind::Motion if self.motion == MotionStages::Suppress => {}
+                _ => self.out.push((timed, guards)),
+            }
+        }
+        self.path.pop();
     }
-    path.pop();
 }
 
 // A generator and the mesh/sheet/texture it references always ship in the same DAT, so a stage
@@ -11935,6 +11948,7 @@ mod tests {
     fn decide_model(routine: &mut ActiveScheduler, frame: u32, mode: u8) {
         let context = ModelRoutineContext {
             displayed_mode: mode,
+            previous_mode: None,
         };
         routine.branches.decide_with(frame, |test| {
             context.field(test.field).map(|value| test.matches(value))

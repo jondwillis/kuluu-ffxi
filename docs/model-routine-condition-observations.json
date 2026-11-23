@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-fk50.28",
+  "related": ["kuluu-next-ehfe", "kuluu-next-fk50.29"],
+  "scope": "Scheduler routine opcodes 0x57 (sub-routine start) and 0x64, 0x65, 0x67, 0x69, 0x6A, 0x6B (condition expressions and if/else blocks), as model routines such as init -> mse0 use them.",
+  "status_scope": "Static analysis of the pinned executable plus the stored live outcome for models 2510 and 2620. No guest-memory readback of the condition values was taken.",
+  "identity": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "reference_build": "build/reference-november (generated 2026-11-02)",
+    "game_build": "30261102_0",
+    "ffximain_retail_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "ffximain_unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+    "model_dats": {
+      "2510": {"file_id": 52805, "path": "ROM9/0/38.DAT", "sha256": "642dc116cf9dacc07b4ee99f7d41561bcf84757639d7dddde9c5d606d9657b30"},
+      "2620": {"file_id": 52915, "path": "ROM9/1/20.DAT", "sha256": "6d9d0bdd382189b166bef0e09cdaada31a8f3feb47f363f33d2344b4d4eace14"}
+    },
+    "local_reference_changes": "none",
+    "settings": "Static instruction reading needs no settings. The live outcome comes from the kuluu-next-ehfe trial: baseline profile, effective FX match=true, La Theine Plateau (102), dynamic NPC from insertDynamicEntity(look=N)."
+  },
+  "provenance": {
+    "authority": "Original FFXiMain.dll instructions as carried in the pinned recompilation's disassembly comments. Read as evidence only; no generated code is copied.",
+    "addresses_are": "Virtual addresses in the 30261102_0 unpacked FFXiMain.dll.",
+    "live_outcome": "kuluu-next-ehfe notes: 2510 generator instances fell 4 -> 2 -> 0 within about 1.2 s of spawn; 2620 showed 0 instances at every poll from about 0.4 s. Trial frames and probes are listed in that Bead."
+  },
+  "stage_dispatch": {
+    "evidence": "Stage dispatcher at 0x10057FB0 switches on (opcode - 2) through the table at 0x1005DC1C.",
+    "handlers": {
+      "0x57": "0x100596CA",
+      "0x64": "0x1005D0D0",
+      "0x65": "0x1005D0D0 (same handler as 0x64)",
+      "0x67": "0x1005D0B7",
+      "0x69": "0x1005AC96 (the shared no-op default)",
+      "0x6A": "0x1005D1E7",
+      "0x6B": "0x1005D200"
+    }
+  },
+  "contract": {
+    "0x6B_condition_word": {
+      "layout": "u16 operation at +8, u16 sub-kind at +10, optional u32 operand at +12.",
+      "model": "Postfix (reverse Polish) expression on one value stack. Each 0x6B stage is one token and completes on the frame it is reached.",
+      "operations": {
+        "0x1C": "Push an operand. Sub-kind 1 pushes the integer at +12, sub-kind 2 pushes the float at +12, sub-kind 3 pushes the routine-context field selected by +12.",
+        "0x0C": "Pop right then left; push 1 when they are equal, else 0.",
+        "0x11": "Pop right then left; push the bitwise AND of their integer values.",
+        "0x12": "Pop right then left; push the bitwise OR of their integer values.",
+        "0x09 / 0x0A": "Shift left / arithmetic shift right of left by right.",
+        "other": "0x05..0x08, 0x0B, 0x0D..0x10 and 0x14..0x17 are binary operators that are not characterized here; 0x1D has its own stack handler. The shipped mse* routines use only 0x1C and 0x0C."
+      },
+      "fields": {
+        "0x3A": "The caster actor's applied special mode, masked to 0..3. The actor stores the mode that the entity's 3-bit animationsub value applied (entity update at 0x1008EF60).",
+        "0x3C": "The caster entity's previously applied special mode. The entity starts with no history (initial word 0x880 at 0x1008A4E1) and then reads as 8. Otherwise it reads as the earlier mode masked to 0..3. A new applied mode moves the current one into this slot.",
+        "0x3B": "An actor query (virtual call), not characterized.",
+        "0x3D / 0x3E": "Entity flag tests that push 1 when set, not characterized further.",
+        "fallback": "Without the actor or entity, and for any selector no arm reads, the reader falls through to the hit-context fields and finally pushes integer 0."
+      }
+    },
+    "0x64_if": {
+      "behavior": "Pop the expression top. When it is nonzero, start the body of the next 0x69..0x6A block as a child task on this frame. When it is zero, skip that block; if the next stage is 0x67, start that else block's body as the child instead. The parent continues after the whole if/else on the same frame.",
+      "nesting": "A body is a stage list. An else body that holds another condition and 0x64 forms an else-if chain."
+    },
+    "0x67_else_and_0x6A_close": "When a task reaches either stage it finishes. A child body therefore ends at its own block close.",
+    "0x69_open": "No effect when a task reaches it; the 0x64 handler skips over it.",
+    "0x57_subroutine": {
+      "behavior": "Resolve the +8 name as a scheduler routine: first in the caster actor's resources, then in a wider actor search, then in the global effect directory. If found, start it as a child routine with the same caster and target. The caller does not wait and continues on the same frame. If no routine resolves, the stage does nothing.",
+      "conditions_inside": "A called routine evaluates its own 0x6B/0x64 stages when it runs, against its caster's state."
+    }
+  },
+  "applied_to_models": {
+    "2510_mse0": {
+      "structure": "if F3A == 1: ids1 (start eff0) elif F3C == 1: stp0 else: ids0 (stp0)",
+      "fresh_spawn_state": "F3A = 0, F3C = 8 (no applied-mode history).",
+      "selected": "else -> ids0 -> stp0: StopRoutine(eff0) and StopParticle(sn01, ctb1). Matches the observed 4 -> 2 -> 0 play-out."
+    },
+    "2620_mse0": {
+      "structure": "if F3A == 1: ids1 elif F3A == 2: ids2 elif F3A == 3: ids3 elif F3C == 1: ewof elif F3C == 2: etof elif F3C == 3: efof else: efkl",
+      "fresh_spawn_state": "F3A = 0, F3C = 8.",
+      "selected": "else -> efkl: ParticleDampen of wi01, wi02, ppw1, tp00, ppt1, thu1, 1125 and 1100, which covers the six auto-run generators. Consistent with the observed zero instances; instance counts alone cannot tell efkl from ewof/etof/efof."
+    }
+  },
+  "corpus_use": "In 30261102_0, 1408 opcode-0x57 calls target routines with condition opcodes. Their 0x6B field tokens are 0x3A (2025), 0x3C (862), 0x33 (33), 0x28 (15) and 0x3B (3). The damage switches dam0, daml, crtl and atpr are reached by opcode 0x03, not 0x57.",
+  "unresolved": [
+    "No guest-memory readback confirmed F3A and F3C at the moment mse0 ran.",
+    "The exact entity conditions that move a mode into the F3C slot (entity flag gates around 0x1008F03D) are not specified; only the no-history value matters for a fresh spawn.",
+    "Opcode 0x03 and the blocking calls 0x3B/0x3C were not examined here."
+  ]
+}
