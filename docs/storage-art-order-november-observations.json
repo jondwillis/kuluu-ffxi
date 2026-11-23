@@ -1,6 +1,6 @@
 {
   "bead": "kuluu-next-zdd.27.7",
-  "scope": "November reference storage selector, Options plate draws, and two-row order persistence.",
+  "scope": "November reference storage selector and Options plate draws. Paired two-row order persistence in Items and Case.",
   "reference": {
     "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
     "game": "30261102_0",
@@ -62,5 +62,13 @@
     "result": "Slacks remained above Boots after restart in Items and the Case inventory pane.",
     "limits": "One two-row order only; does not establish Auto, duplicate slots, other containers, or general ordering policy.",
     "cleanup": "Both clients exited normally; account offline and leases released. Source USER trees unchanged. All 32 charid-table contents were captured. Position rotation restored with a guard; login-related chars timestamps/playtime and nine recast times changed and remain preserved. Inventory and all other captured tables match. See Bead for snapshot scope."
+  },
+  "kuluu_restart_order": {
+    "build": "07ec2db3, executable SHA-256 443beed217a26a17c7228eb2faaa06b76296addf28cab78360d8b95d9d01196a, November game, baseline menus, Minimum graphics, 1280x720 at 30 FPS.",
+    "scenario": "Launchtwo outside in Northern San d'Oria. Both launches used the same private settings directory.",
+    "before": "Items showed Hume M Gloves, Hume M Boots and Hume Slacks as its first three rows. Manual moved Boots below Slacks.",
+    "after_restart": "Items and the Case inventory pane both showed Gloves, Slacks, Boots, Tunic, Adventurer Cpn., Onion Sword and Beastmen's Seal in that order.",
+    "comparison": "Both clients retained the deliberate Boots and Slacks move across restart in both views. Their characters had different inventory contents.",
+    "limits": "This compares two distinct inventory items outside a Mog House. Inside-house pane selection, Auto, duplicate items and other containers require separate observations."
   }
 }
