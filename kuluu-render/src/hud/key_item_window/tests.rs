@@ -159,8 +159,8 @@ fn an_empty_category_shows_its_text_without_a_cursor() {
     );
 }
 
-#[test]
-fn the_examine_prompt_keeps_its_list_in_the_window_without_the_pointer() {
+/// The window with one owned, unseen key item and Examine open on it.
+fn examining(top: MenuKind) -> App {
     let mut app = app(true);
     app.world_mut()
         .resource_mut::<SceneState>()
@@ -171,14 +171,63 @@ fn the_examine_prompt_keeps_its_list_in_the_window_without_the_pointer() {
         &[
             (MenuKind::KeyItemCategories, 0),
             (MenuKind::KeyItems { section: None }, 0),
-            (MenuKind::KeyItemExamine { id: 1 }, 0),
+            (top, 0),
+        ],
+    );
+    app
+}
+
+#[test]
+fn new_items_carry_the_orb_and_seen_items_the_bullet() {
+    let mut app = app(true);
+    {
+        let snapshot = &mut app.world_mut().resource_mut::<SceneState>().snapshot;
+        snapshot.key_items = vec![1, 8];
+        snapshot.key_items_seen = vec![8];
+    }
+    open(
+        &mut app,
+        &[
+            (MenuKind::KeyItemCategories, 0),
+            (MenuKind::KeyItems { section: None }, 0),
         ],
     );
     let rows = shown::<KeyItemWindowList>(&mut app);
-    assert_eq!(rows.len(), 1);
-    assert!(cursor(&rows).is_some_and(|(_, pointer)| !pointer));
-    // The general pane draws the prompt, not Commands.
-    assert!(!labels(&shown::<MainMenuPane>(&mut app)).contains(&"Key Items".to_string()));
+    assert_eq!(
+        labels(&rows),
+        [
+            format!("{} Zeruhn Report", menu::KEY_ITEM_NEW_ORB),
+            format!("{} Airship Pass", menu::KEY_ITEM_SEEN_BULLET),
+        ]
+    );
+}
+
+#[test]
+fn the_examine_prompt_replaces_the_list_inside_the_window() {
+    let mut app = examining(MenuKind::KeyItemExamine { id: 1 });
+    assert_eq!(window_display(&mut app), Display::Flex);
+    let rows = shown::<KeyItemWindowList>(&mut app);
+    assert_eq!(labels(&rows), ["Yes", "No"]);
+    assert_eq!(cursor(&rows), Some(("Yes".into(), true)));
+    let world = app.world_mut();
+    let list = world
+        .query_filtered::<&MenuList, With<KeyItemWindowList>>()
+        .single(world)
+        .unwrap();
+    assert_eq!(list.question.as_deref(), Some("Examine Zeruhn Report?"));
+    // The general pane keeps off the right edge and Commands stays drawn.
+    assert_eq!(
+        cursor(&shown::<MainMenuPane>(&mut app)),
+        Some(("Key Items".into(), false))
+    );
+}
+
+#[test]
+fn the_detail_shows_the_name_and_description_in_the_window() {
+    let mut app = examining(MenuKind::KeyItemDetail { id: 1 });
+    let rows = shown::<KeyItemWindowList>(&mut app);
+    assert_eq!(rows[0].label, format!("{} Zeruhn Report", "\u{2022}"));
+    assert_eq!(cursor(&rows), None);
 }
 
 #[test]

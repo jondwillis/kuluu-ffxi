@@ -22,7 +22,7 @@ pub fn key_item_in_text_name(id: u16, texts: Option<&KeyItemDescriptions>) -> St
         .and_then(|t| t.0.get(id))
         .map(|t| t.name.clone())
         .filter(|name| !name.is_empty())
-        .unwrap_or_else(|| super::menu::key_item_row_label(id, true))
+        .unwrap_or_else(|| super::menu::key_item_row_label(id))
 }
 
 /// List rows and the detail heading: the in-text name with its first letter

@@ -254,20 +254,15 @@ pub fn item_qty_label(name: &str, quantity: u32) -> String {
     }
 }
 
-/// Unseen ("new") key-item indicator suffix. Retail shows a yellow-bubble
-/// glyph whose exact appearance is unverified (bead kuluu-h7x
-/// retail_unknowns); a text marker stands in until a retail capture.
-pub const KEY_ITEM_UNSEEN_SUFFIX: &str = " (new)";
+/// Bullet of a seen key item.
+pub const KEY_ITEM_SEEN_BULLET: &str = "\u{2022}";
+/// Large orb the reference draws before a key item not yet examined.
+pub const KEY_ITEM_NEW_ORB: &str = "\u{25CF}";
 
-pub fn key_item_row_label(id: u16, seen: bool) -> String {
-    let name = ffxi_vocab::key_item_names::lookup(id)
+pub fn key_item_row_label(id: u16) -> String {
+    ffxi_vocab::key_item_names::lookup(id)
         .map(str::to_string)
-        .unwrap_or_else(|| format!("Key Item #{id}"));
-    if seen {
-        name
-    } else {
-        format!("{name}{KEY_ITEM_UNSEEN_SUFFIX}")
-    }
+        .unwrap_or_else(|| format!("Key Item #{id}"))
 }
 
 #[derive(bevy::prelude::Resource, Debug, Clone, Default)]
@@ -910,7 +905,7 @@ pub(crate) fn generic_menu_suppressed(kind: MenuKind, dynamic: &DynamicMenu) -> 
     renders_bespoke_screen(kind)
         // `treasure_window` hangs the Cast Lot / Pass rows beside the pool row.
         || matches!(kind, MenuKind::TreasureAction { .. })
-        || (dynamic.key_item_window && super::key_item_window::is_key_item_list(kind))
+        || (dynamic.key_item_window && super::key_item_window::is_key_item_view(kind))
         || dynamic
             .provider_projection(kind)
             .is_some_and(|projection| projection.presentation.surface == MenuSurface::FeatureOwned)
@@ -1332,10 +1327,10 @@ pub fn key_item_category_rows(
         .collect()
 }
 
-/// Owned key items of one section (every owned id for `None`), ascending
-/// global id. Names are the retail in-text names with the first letter
-/// capitalised, else the scraped LSB names; unseen ids carry
-/// [`KEY_ITEM_UNSEEN_SUFFIX`].
+/// Owned key items of one section (every owned id for `None`) in the text
+/// table's row order, ascending global id without a table. Names are the retail in-text names with the first letter
+/// capitalised, else the scraped LSB names. Each label starts with its
+/// bullet: [`KEY_ITEM_NEW_ORB`] for an unseen id, else [`KEY_ITEM_SEEN_BULLET`].
 pub fn key_item_rows(
     snap: &kuluu_snapshot::SceneSnapshot,
     texts: Option<&super::key_item_detail::KeyItemDescriptions>,
@@ -1349,17 +1344,19 @@ pub fn key_item_rows(
             section.is_none() || texts.and_then(|t| t.0.get(id)).and_then(|t| t.section) == section
         })
         .collect();
-    ids.sort_unstable();
+    // The client lists a category in its table's row order.
+    ids.sort_unstable_by_key(|&id| texts.map_or((0, id), |t| t.0.row_rank(id)));
     ids.into_iter()
         .map(|id| {
             let name = super::key_item_detail::key_item_display_name(id, texts);
             let seen = snap.key_items_seen.binary_search(&id).is_ok();
+            let bullet = if seen {
+                KEY_ITEM_SEEN_BULLET
+            } else {
+                KEY_ITEM_NEW_ORB
+            };
             DynamicMenuRow {
-                label: if seen {
-                    name
-                } else {
-                    format!("{name}{KEY_ITEM_UNSEEN_SUFFIX}")
-                },
+                label: format!("{bullet} {name}"),
                 action: DynamicMenuAction::KeyItem { id },
             }
         })
@@ -1678,7 +1675,7 @@ fn current_view(stack: &MenuStack) -> Option<PaneView> {
 
 fn retained_root_backdrop(stack: &MenuStack, dynamic: &DynamicMenu) -> Option<PaneView> {
     let top = stack.current()?;
-    let windowed = dynamic.key_item_window && super::key_item_window::is_key_item_list(top.kind);
+    let windowed = dynamic.key_item_window && super::key_item_window::is_key_item_view(top.kind);
     let retained = dynamic
         .provider_projection(top.kind)
         .is_some_and(|projection| {
@@ -3376,7 +3373,7 @@ mod tests {
     }
 
     #[test]
-    fn key_item_rows_sorted_by_id_with_unseen_suffix() {
+    fn key_item_rows_sorted_by_id_with_new_orb() {
         // Key items 1/8 = Zeruhn Report / Airship Pass
         // (vendor/server/data/enums/key_item.yaml).
         let snap = kuluu_snapshot::SceneSnapshot {
@@ -3388,8 +3385,8 @@ mod tests {
         assert_eq!(
             labels(&rows),
             [
-                format!("Zeruhn Report{KEY_ITEM_UNSEEN_SUFFIX}").as_str(),
-                "Airship Pass"
+                format!("{KEY_ITEM_NEW_ORB} Zeruhn Report").as_str(),
+                format!("{KEY_ITEM_SEEN_BULLET} Airship Pass").as_str()
             ]
         );
         assert_eq!(rows[0].action, DynamicMenuAction::KeyItem { id: 1 });
@@ -3467,8 +3464,8 @@ mod tests {
         assert_eq!(
             labels(&rows),
             [
-                "Job gesture: warrior",
-                format!("Job gesture: monk{KEY_ITEM_UNSEEN_SUFFIX}").as_str()
+                format!("{KEY_ITEM_SEEN_BULLET} Job gesture: warrior").as_str(),
+                format!("{KEY_ITEM_NEW_ORB} Job gesture: monk").as_str()
             ]
         );
         let temporary = key_item_rows(&snap, Some(&texts), Some(0));

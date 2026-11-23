@@ -7,8 +7,8 @@
 //!
 //! This plugin owns the window, its viewport and its pointer rows. The menu
 //! stack keeps the cursor, and the keyboard handler moves it. The examine
-//! prompt and the detail stay in the general pane; this window then shows
-//! their parent list without the pointer.
+//! prompt with its Yes and No rows, and the item's name and description,
+//! replace the list inside this same window, as in the reference.
 
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
@@ -16,8 +16,8 @@ use bevy::prelude::*;
 use super::key_item_detail::KeyItemDescriptions;
 use super::layout::{HudPlace, HudRegion};
 use super::list_view;
-use super::menu::{self, DynamicMenu, MenuRowActivated, KEY_ITEMS_EMPTY};
-use super::menu_list::{self, MenuList, MenuListRow, MenuListSet, FRAME_PADDING};
+use super::menu::{self, DynamicMenu, MenuRowActivated, DROP_CONFIRM_ENTRIES, KEY_ITEMS_EMPTY};
+use super::menu_list::{self, AnswerLayout, MenuList, MenuListRow, MenuListSet, FRAME_PADDING};
 use super::menu_navigation::MenuNavigationSet;
 use super::style;
 use crate::input_mode::{InputMode, MenuKind, MenuStack};
@@ -76,6 +76,15 @@ pub(crate) fn is_key_item_list(kind: MenuKind) -> bool {
     )
 }
 
+/// Kinds this window draws: the lists, the examine prompt and the detail.
+pub(crate) fn is_key_item_view(kind: MenuKind) -> bool {
+    is_key_item_list(kind)
+        || matches!(
+            kind,
+            MenuKind::KeyItemExamine { .. } | MenuKind::KeyItemDetail { .. }
+        )
+}
+
 #[derive(Component)]
 struct KeyItemWindow;
 
@@ -122,7 +131,7 @@ fn window_level(stack: &MenuStack) -> Option<(usize, bool)> {
     let index = stack
         .levels
         .iter()
-        .rposition(|level| is_key_item_list(level.kind))?;
+        .rposition(|level| is_key_item_view(level.kind))?;
     Some((index, index + 1 == stack.levels.len()))
 }
 
@@ -134,6 +143,16 @@ fn list_labels(
     let rows = match kind {
         MenuKind::KeyItemCategories => menu::key_item_category_rows(texts),
         MenuKind::KeyItems { section } => menu::key_item_rows(snap, texts, section),
+        MenuKind::KeyItemExamine { .. } => {
+            return DROP_CONFIRM_ENTRIES.iter().map(|label| label.to_string()).collect();
+        }
+        MenuKind::KeyItemDetail { id } => {
+            return super::key_item_detail::key_item_detail_lines(id, texts)
+                .into_iter()
+                .enumerate()
+                .map(|(slot, line)| if slot == 0 { line } else { format!("  {line}") })
+                .collect();
+        }
         _ => Vec::new(),
     };
     rows.into_iter().map(|row| row.label).collect()
@@ -165,6 +184,7 @@ fn spawn_key_item_window(mut commands: Commands) {
                 .spawn((
                     KeyItemWindowList,
                     MenuList::default(),
+                    AnswerLayout::Stacked,
                     Node {
                         flex_direction: FlexDirection::Column,
                         flex_grow: 1.0,
@@ -225,13 +245,38 @@ fn update_key_item_window(
     }
     let rows = PAGE_ROWS;
     let labels = list_labels(level.kind, &scene.snapshot, texts.as_deref());
-    // The reference empty-category text starts left of the bullet column.
-    let indent = if labels.is_empty() { Val::ZERO } else { LIST_INDENT.val() };
+    // The empty-category text, the prompt and the detail start left of the
+    // bullet column of the lists.
+    let is_list = is_key_item_list(level.kind);
+    let indent = if labels.is_empty() || !is_list {
+        Val::ZERO
+    } else {
+        LIST_INDENT.val()
+    };
     if list_node.padding.left != indent {
         list_node.padding.left = indent;
     }
-    viewport.follow(level.kind, level.cursor, labels.len());
-    let want = if labels.is_empty() {
+    if is_list {
+        viewport.follow(level.kind, level.cursor, labels.len());
+    }
+    let want = if let MenuKind::KeyItemExamine { id } = level.kind {
+        MenuList {
+            question: Some(super::key_item_detail::key_item_examine_prompt(
+                id,
+                texts.as_deref(),
+            )),
+            rows: labels.iter().map(MenuListRow::new).collect(),
+            cursor: Some(level.cursor).filter(|&slot| slot < labels.len()),
+            focused,
+        }
+    } else if let MenuKind::KeyItemDetail { .. } = level.kind {
+        // The detail has no cursor.
+        MenuList {
+            rows: labels.iter().take(rows).map(MenuListRow::new).collect(),
+            focused,
+            ..default()
+        }
+    } else if labels.is_empty() {
         // The reference empty-category text has no cursor.
         MenuList {
             rows: vec![MenuListRow::new(KEY_ITEMS_EMPTY)],
@@ -244,7 +289,11 @@ fn update_key_item_window(
                 .iter()
                 .skip(viewport.start)
                 .take(rows)
-                .map(|label| MenuListRow::new(format!("{BULLET}{label}")))
+                .map(|label| match level.kind {
+                    // Item rows bring their own bullet or new-item orb.
+                    MenuKind::KeyItems { .. } => MenuListRow::new(label),
+                    _ => MenuListRow::new(format!("{BULLET}{label}")),
+                })
                 .collect(),
             cursor: level.cursor.checked_sub(viewport.start).filter(|&slot| slot < rows),
             focused,
@@ -255,7 +304,8 @@ fn update_key_item_window(
         *list = want;
     }
     if let (Ok(mut track), Ok(mut thumb)) = (track_q.single_mut(), thumb_q.single_mut()) {
-        list_view::apply_scrollbar_page(&mut track, &mut thumb, viewport.start, labels.len(), rows);
+        let scrolled = if is_list { labels.len() } else { 0 };
+        list_view::apply_scrollbar_page(&mut track, &mut thumb, viewport.start, scrolled, rows);
     }
 }
 
@@ -271,8 +321,15 @@ fn pointed_index(
         return None;
     };
     let kind = stack.levels[index].kind;
+    if matches!(kind, MenuKind::KeyItemDetail { .. }) {
+        return None;
+    }
     let total = list_labels(kind, snap, texts).len();
-    let list_index = viewport.start + slot;
+    let list_index = if is_key_item_list(kind) {
+        viewport.start + slot
+    } else {
+        slot
+    };
     (slot < PAGE_ROWS && list_index < total).then_some(list_index)
 }
 

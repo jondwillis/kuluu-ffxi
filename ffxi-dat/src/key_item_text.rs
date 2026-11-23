@@ -155,6 +155,7 @@ pub fn parse_key_item_text(dat_bytes: &[u8]) -> Result<KeyItemTextTable, KeyItem
     let mut table: BTreeMap<u16, KeyItemText> = BTreeMap::new();
     let mut sections: Vec<String> = Vec::new();
     let mut open_section: Vec<u16> = Vec::new();
+    let mut order: Vec<u16> = Vec::new();
     for entry in body.chunks_exact(entry_size as usize).take(count as usize) {
         let Some(id) = integer(entry, FIELD_ID) else {
             continue;
@@ -192,10 +193,12 @@ pub fn parse_key_item_text(dat_bytes: &[u8]) -> Result<KeyItemTextTable, KeyItem
             },
         );
         open_section.push(id as u16);
+        order.push(id as u16);
     }
     Ok(KeyItemTextTable {
         entries: table,
         sections,
+        order,
     })
 }
 
@@ -206,6 +209,8 @@ pub fn parse_key_item_text(dat_bytes: &[u8]) -> Result<KeyItemTextTable, KeyItem
 pub struct KeyItemTextTable {
     entries: BTreeMap<u16, KeyItemText>,
     sections: Vec<String>,
+    /// Ids in the table's row order, which the client lists a category in.
+    order: Vec<u16>,
 }
 
 impl KeyItemTextTable {
@@ -214,7 +219,18 @@ impl KeyItemTextTable {
     }
 
     pub fn from_parts(entries: BTreeMap<u16, KeyItemText>, sections: Vec<String>) -> Self {
-        Self { entries, sections }
+        Self {
+            entries,
+            sections,
+            order: Vec::new(),
+        }
+    }
+
+    /// The row position of `key_item_id`; ids the table lacks, or a table
+    /// built without row order, sort after by id.
+    pub fn row_rank(&self, key_item_id: u16) -> (usize, u16) {
+        let position = self.order.iter().position(|&id| id == key_item_id);
+        (position.unwrap_or(usize::MAX), key_item_id)
     }
 
     /// Menu category names in table order, without the `-` header prefix.
@@ -384,6 +400,9 @@ mod tests {
         assert_eq!(section(8), Some(1));
         assert_eq!(section(1738), Some(1));
         assert_eq!(section(9), None, "no header follows the last row");
+        assert!(table.row_rank(1738) < table.row_rank(9));
+        assert!(table.row_rank(8) < table.row_rank(1738));
+        assert!(table.row_rank(1) < table.row_rank(8));
     }
 
     #[test]

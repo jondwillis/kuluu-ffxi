@@ -897,6 +897,14 @@ pub fn update_menu_help_bar(
                                     sources.key_items.as_deref(),
                                     section,
                                 ),
+                                // The examine prompt and detail keep the item's category.
+                                MenuKind::KeyItemExamine { id } | MenuKind::KeyItemDetail { id } => {
+                                    let texts = sources.key_items.as_deref();
+                                    texts
+                                        .and_then(|t| t.0.get(id))
+                                        .map(|t| menu::key_item_section_title(texts, t.section))
+                                        .unwrap_or_default()
+                                }
                                 _ => entry_help(l.kind, l.cursor, &dynamic),
                             },
                         },
