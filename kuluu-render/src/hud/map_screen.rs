@@ -56,6 +56,9 @@ fn panel_frame() -> (
     let (mut n, bg, bd) = crate::hud::chrome::menu_frame();
     n.width = panel_width(1.0);
     n.display = Display::None;
+    // The title stands on the top rule; the margin keeps it clear of the top
+    // row.
+    n.margin = UiRect::top(style::space::TITLE_PROTRUSION.val());
     (n, bg, bd)
 }
 
@@ -127,6 +130,13 @@ const WIDESCAN_DOT_PX: f32 = 4.0;
 /// crosshair centered on the entity (vanilla Wide Scan reference, kuluu-lf42).
 const WIDESCAN_CURSOR_CROSS_SPAN_PX: f32 = 56.0;
 const WIDESCAN_CURSOR_CROSS_THICKNESS_PX: f32 = 2.0;
+/// The player's own position on the Map: a thin orange crosshair with a small
+/// red dot at its centre, as the reference draws it (kuluu-next-d5xd).
+const SELF_CROSS_SPAN_PX: f32 = 112.0;
+const SELF_CROSS_THICKNESS_PX: f32 = 1.5;
+const SELF_CROSS_COLOR: Color = WIDESCAN_CURSOR_COLOR;
+const SELF_DOT_PX: f32 = 7.0;
+const SELF_DOT_COLOR: Color = Color::Srgba(bevy::color::palettes::css::RED);
 const WIDESCAN_CURSOR_COLOR: Color = Color::srgba(1.0, 0.35, 0.10, 0.90);
 
 /// The Map screen's four sub-modes. Retail opens on a floating command submenu
@@ -449,6 +459,10 @@ pub struct MapWidescanCursorMarker;
 
 #[derive(Component)]
 pub struct MapPlaceCursor;
+
+/// The player's crosshair and dot on the Map surface.
+#[derive(Component)]
+pub struct MapSelfMarker;
 
 #[derive(Component, Clone, Copy)]
 pub struct MapPlacedMarker {
@@ -1021,6 +1035,7 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
                             BackgroundColor(WIDESCAN_CURSOR_COLOR),
                         ));
                     });
+                spawn_self_marker(overlay_layer);
                 let phalf = PLACE_CURSOR_PX * 0.5;
                 overlay_layer.spawn((
                     MapPlaceCursor,
@@ -1098,6 +1113,8 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
     // Top-right command / submode panel, above the map.
     let (mut n, bg, bd) = panel_frame();
     n.overflow = Overflow::clip_y();
+    // The title row stands above the frame; let the clip reach it.
+    n.overflow_clip_margin = OverflowClipMargin::padding_box().with_margin(14.0);
     commands
         .spawn((
             InGameEntity,
@@ -1113,12 +1130,9 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
             ZIndex(style::WINDOW_Z),
         ))
         .with_children(|col| {
-            col.spawn((
-                MapPanelTitle,
-                Text::new("Map"),
-                style::text_font(14.0),
-                TextColor(theme::TITLE),
-            ));
+            crate::hud::chrome::spawn_title_row(col, |row| {
+                style::spawn_title(row, MapPanelTitle, "Map");
+            });
             spawn_panel_rows(col);
         });
 
@@ -1135,11 +1149,9 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
             ZIndex(style::WINDOW_Z),
         ))
         .with_children(|col| {
-            col.spawn((
-                Text::new(MapSubMode::Command.title()),
-                style::text_font(14.0),
-                TextColor(theme::TITLE),
-            ));
+            crate::hud::chrome::spawn_title_row(col, |row| {
+                style::spawn_title(row, (), MapSubMode::Command.title());
+            });
             for (slot, (label, _)) in COMMAND_ROWS.iter().enumerate() {
                 col.spawn((
                     MapSideMenuRow { slot },
@@ -1148,6 +1160,60 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
                     TextColor(theme::TEXT),
                 ));
             }
+        });
+}
+
+/// Spawns the player's crosshair and dot, hidden until placed. The root's
+/// margins centre it on the position the map view gives it.
+fn spawn_self_marker(layer: &mut ChildSpawnerCommands) {
+    let centred = |size: f32| UiRect {
+        left: px(-size * 0.5),
+        top: px(-size * 0.5),
+        ..default()
+    };
+    layer
+        .spawn((
+            MapSelfMarker,
+            Node {
+                position_type: PositionType::Absolute,
+                width: px(SELF_CROSS_SPAN_PX),
+                height: px(SELF_CROSS_SPAN_PX),
+                margin: centred(SELF_CROSS_SPAN_PX),
+                display: Display::None,
+                ..default()
+            },
+        ))
+        .with_children(|cross| {
+            for horizontal in [true, false] {
+                let (long, thin) = (percent(100.0), px(SELF_CROSS_THICKNESS_PX));
+                cross.spawn((
+                    Node {
+                        position_type: PositionType::Absolute,
+                        left: if horizontal { px(0.0) } else { percent(50.0) },
+                        top: if horizontal { percent(50.0) } else { px(0.0) },
+                        width: if horizontal { long } else { thin },
+                        height: if horizontal { thin } else { long },
+                        margin: centred(SELF_CROSS_THICKNESS_PX),
+                        ..default()
+                    },
+                    BackgroundColor(SELF_CROSS_COLOR),
+                ));
+            }
+            cross.spawn((
+                Node {
+                    position_type: PositionType::Absolute,
+                    left: percent(50.0),
+                    top: percent(50.0),
+                    width: px(SELF_DOT_PX),
+                    height: px(SELF_DOT_PX),
+                    margin: centred(SELF_DOT_PX),
+                    border: UiRect::all(px(1.0)),
+                    border_radius: BorderRadius::MAX,
+                    ..default()
+                },
+                BackgroundColor(SELF_DOT_COLOR),
+                BorderColor::all(SELF_CROSS_COLOR),
+            ));
         });
 }
 
@@ -1406,12 +1472,15 @@ pub(crate) fn update_map_screen_markers(
     let (Some(aabb), Ok(overlay_layer)) = (map_view.visible_aabb, q_overlay_layer.single()) else {
         return;
     };
+    // The Map draws the player as a crosshair (`MapSelfMarker`), not a dot.
+    let mut filters = *markers.filters;
+    filters.set(overlay::MarkerCategory::SelfMarker, false);
     let ctx = MarkerContext::new(
         &scene_state,
         &table,
         &markers.target,
         &markers.lock_on,
-        &markers.filters,
+        &filters,
         &markers.name_colors,
     );
 
@@ -1599,6 +1668,30 @@ fn set_overlay_marker(node: &mut Node, uv: Option<Vec2>) {
                 node.display = Display::None;
             }
         }
+    }
+}
+
+/// Place the player's crosshair at their map position. A Change Map preview of
+/// another zone has no live position, so the crosshair hides there.
+pub(crate) fn update_map_self_marker(
+    mode: Res<InputMode>,
+    scene_state: Res<SceneState>,
+    map_view: Res<MapView>,
+    map_state: Res<MapScreenState>,
+    q_self: Query<&Transform, With<IsSelf>>,
+    mut marker_q: Query<&mut Node, With<MapSelfMarker>>,
+) {
+    let uv = (map_open(&mode)
+        && map_state
+            .viewed_override(scene_state.snapshot.zone_id.unwrap_or(0))
+            .is_none())
+    .then(|| {
+        let aabb = map_view.visible_aabb?;
+        aabb.world_to_uv_or_offscreen(q_self.single().ok()?.translation)
+    })
+    .flatten();
+    for mut node in &mut marker_q {
+        set_overlay_marker(&mut node, uv);
     }
 }
 
@@ -2418,6 +2511,39 @@ mod tests {
                 .world()
                 .contains_resource::<crate::minimap::MinimapView>());
             assert!(app.world().resource::<ChangeMapCatalog>().is_empty());
+        }
+
+        #[test]
+        fn the_player_draws_as_a_crosshair_at_the_map_position_and_hides_with_the_map() {
+            let mut app = app_with_map();
+            app.world_mut()
+                .spawn((IsSelf, Transform::from_xyz(-10.0, 0.0, 25.0)));
+            app.world_mut().insert_resource(map_mode());
+            app.world_mut().resource_mut::<MapView>().visible_aabb = Some(test_aabb());
+            let run = |app: &mut App| {
+                app.world_mut()
+                    .run_system_once(update_map_self_marker)
+                    .unwrap()
+            };
+            run(&mut app);
+            let node = app
+                .world_mut()
+                .query_filtered::<&Node, With<MapSelfMarker>>()
+                .single(app.world())
+                .unwrap()
+                .clone();
+            assert_eq!(node.display, Display::Flex);
+            assert!((val_percent(&node.left).unwrap() - 40.0).abs() < 1e-3);
+            assert!((val_percent(&node.top).unwrap() - 75.0).abs() < 1e-3);
+
+            *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+            run(&mut app);
+            let node = app
+                .world_mut()
+                .query_filtered::<&Node, With<MapSelfMarker>>()
+                .single(app.world())
+                .unwrap();
+            assert_eq!(node.display, Display::None);
         }
 
         fn stamp_display(world: &mut World) -> Display {

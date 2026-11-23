@@ -15,6 +15,63 @@ impl ZoneNameResolver {
     {
         Self(Box::new(f))
     }
+
+    /// Names read from the install's area-name table (ROM/97/53.DAT), the
+    /// source the Area line uses, so a name keeps its apostrophe ("Southern
+    /// San d'Oria"). A zone the table does not name ("none") or an install
+    /// without the table falls back to `fallback`.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn from_dat(
+        root: Option<&ffxi_dat::DatRoot>,
+        fallback: fn(u16) -> Option<&'static str>,
+    ) -> Self {
+        let names = root
+            .and_then(ffxi_dat::zone_short_names::read_zone_names)
+            .unwrap_or_default();
+        Self::from_names(names, fallback)
+    }
+
+    /// The resolver over an already-read name table.
+    pub fn from_names(names: Vec<String>, fallback: fn(u16) -> Option<&'static str>) -> Self {
+        // One leak per zone for the process lifetime: the resolver hands out
+        // `&'static str` and the table is read once at startup.
+        let names: Vec<Option<&'static str>> = names
+            .into_iter()
+            .map(|n| {
+                let n = n.trim();
+                (!n.is_empty() && n != "none" && n != "unknown")
+                    .then(|| &*Box::leak(n.to_string().into_boxed_str()))
+            })
+            .collect();
+        Self::new(move |zone| {
+            names
+                .get(usize::from(zone))
+                .copied()
+                .flatten()
+                .or_else(|| fallback(zone))
+        })
+    }
+}
+
+#[cfg(test)]
+mod resolver_tests {
+    use super::*;
+
+    #[test]
+    fn dat_names_keep_the_apostrophe_and_unnamed_zones_fall_back() {
+        let resolver = ZoneNameResolver::from_names(
+            vec![
+                "unknown".into(),
+                "Southern San d'Oria".into(),
+                "none".into(),
+            ],
+            |zone| (zone == 2).then_some("Fallback_Zone"),
+        );
+        assert_eq!((resolver.0)(1), Some("Southern San d'Oria"));
+        assert_eq!((resolver.0)(2), Some("Fallback_Zone"));
+        assert_eq!((resolver.0)(0), None);
+        assert_eq!((resolver.0)(900), None);
+    }
 }
 
 /// Shows a centred zone name banner at zone entry. The reference has no such

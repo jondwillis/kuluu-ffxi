@@ -514,6 +514,8 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         .init_resource::<text_input::CaptureMode>()
         .insert_resource(ports)
         .insert_resource(RelayListen(relay_listen));
+    let zone_names =
+        ZoneNameResolver::from_dat(dat_root.as_deref(), ffxi_zone::zone_name);
     insert_dat_roots(&mut app, dat_root);
     if let Some(store) = crate::overlay_store::default_store() {
         app.insert_resource(crate::overlay_store::OverlayStoreRes { store });
@@ -695,7 +697,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         launcher_backdrop::LauncherBackdropPlugin,
         zone_transition::ZoneTransitionOverlayPlugin,
     ))
-    .insert_resource(ZoneNameResolver::new(ffxi_zone::zone_name))
+    .insert_resource(zone_names)
     .insert_resource(ZoneLineResolver::new(|zone_id| {
         ffxi_zone::zone_lines_for(zone_id)
             .iter()
