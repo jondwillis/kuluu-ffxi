@@ -139,3 +139,18 @@ fn prepared_resource_alignment_matches_observed_clocks() {
     }
     assert!(expected.next().is_none());
 }
+
+/// The covered bee idl0-to-ded0 request enters ded0 at key clock 1.625
+/// (`docs/skeletal-terminal-key-observations.json`, `prepared_alignment`).
+/// Encoded sample counts instead give 1.5576924.
+#[test]
+fn bee_idle_to_death_enters_at_the_observed_prepared_clock() {
+    // idl0 has 13 samples at key rate 0.3 and stands at key clock 1.5.
+    // ded0 has 27 samples at key rate 0.5. The blend leads by two skeleton frames.
+    let mut outgoing =
+        SkeletonAnimationContext::new(anim("idl0", 13, 0.3), LoopParams::low_priority_loop(), None);
+    outgoing.current_frame = 1.5 / 0.3;
+    let incoming = anim("ded0", 27, 0.5);
+    let key_clock = in_step_start(&outgoing, &incoming, 2.0) * 0.5;
+    assert!((key_clock - 1.625).abs() <= 1e-5, "{key_clock}");
+}
