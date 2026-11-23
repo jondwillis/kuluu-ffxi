@@ -43,7 +43,12 @@ pub fn vertex_offset(mat_count: usize, extra_count: usize) -> usize {
 // MODULATE2X into the stored value. Distinct from `mmb::VERTEX_COLOR_DIVISOR`, which is the
 // plain D3DCOLOR byte/255 because the zone shader models that MODULATE2X itself.
 // research/XIClient/src/XIClient/source/Resource/Derived/CMoD3m.cpp ZeroOneTSS
+// The reference doubles only meshes loaded during a zone load; see
+// `D3m::keep_raw_vertex_colors` for the rest.
 pub const VERTEX_COLOR_DIVISOR: f32 = 128.0;
+/// The plain D3DCOLOR byte scale of a mesh the client never doubles (see
+/// [`D3m::keep_raw_vertex_colors`]).
+pub const RAW_VERTEX_COLOR_DIVISOR: f32 = 255.0;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct D3mVertex {
@@ -152,6 +157,22 @@ impl D3m {
         })
     }
 
+    /// Rescales the vertex colours from the doubled `/128` form to the raw D3DCOLOR `/255`
+    /// form. Use it for a mesh whose resource the client loads outside a zone load.
+    ///
+    /// FFXiMain.dll (reference-november) doubles D3m vertex colour bytes in place, clamped
+    /// at 0xFF, only while the zone loader's in-progress flag is set. A mesh loaded at any
+    /// other time keeps its authored bytes. Read back from guest memory: the resident
+    /// ROM/0/0.DAT `ei31` mesh holds `80808080`, not `ffffffff`.
+    pub fn keep_raw_vertex_colors(&mut self) {
+        let scale = VERTEX_COLOR_DIVISOR / RAW_VERTEX_COLOR_DIVISOR;
+        for v in &mut self.vertices {
+            for c in &mut v.color {
+                *c *= scale;
+            }
+        }
+    }
+
     pub fn texture_name_str(&self) -> String {
         self.texture_name
             .iter()
@@ -255,6 +276,21 @@ mod tests {
         assert!((v0.color[1] - 0.5).abs() < 1e-5);
         assert!((v0.color[2] - 0.25).abs() < 1e-5);
         assert!((v0.color[3] - 255.0 / 128.0).abs() < 1e-5);
+    }
+
+    #[test]
+    fn raw_vertex_colors_are_the_authored_byte_over_255() {
+        let mut body = build_body(1, b"flame_a\0\0\0\0\0\0\0\0\0");
+        for _ in 0..3 {
+            append_vertex(&mut body, [0.0; 3], [0x80, 0x40, 0, 0x80], [0.0, 0.0]);
+        }
+        let mut d = D3m::parse(*b"d3m0", &body).unwrap();
+        d.keep_raw_vertex_colors();
+        let c = d.vertices[0].color;
+        assert!((c[0] - 128.0 / 255.0).abs() < 1e-6);
+        assert!((c[1] - 64.0 / 255.0).abs() < 1e-6);
+        assert_eq!(c[2], 0.0);
+        assert!((c[3] - 128.0 / 255.0).abs() < 1e-6);
     }
 
     #[test]

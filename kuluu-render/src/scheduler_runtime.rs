@@ -828,6 +828,16 @@ pub struct ActionAssets {
 
 #[cfg(not(target_arch = "wasm32"))]
 impl ActionAssets {
+    /// Gives every mesh the raw vertex colours of a resource loaded outside a zone load
+    /// ([`ffxi_dat::d3m::D3m::keep_raw_vertex_colors`]). The client loads the primary global
+    /// effect file at startup, so its meshes are never doubled. The secondary half and the
+    /// per-action effect files keep the doubled form until their resident bytes are read back.
+    pub(crate) fn keep_raw_d3m_vertex_colors(&mut self) {
+        for d3m in self.d3ms.values_mut().chain(self.d3ms_by_dir.values_mut()) {
+            d3m.keep_raw_vertex_colors();
+        }
+    }
+
     /// Fold `lower`'s entries in for keys this set does not already own (first tier wins), so an
     /// overlay's copy shadows the base while names only the lower tier ships survive. Schedulers
     /// and skeleton animations are deliberately not merged: they are per-file timelines, and the
@@ -1444,9 +1454,10 @@ fn read_global_effect_file(
     let path = loc.path_under(root);
     let bytes = std::fs::read(&path)
         .map_err(|e| format!("file id {file_id} at {} is unreadable: {e}", path.display()))?;
-    let (scheds, file_assets, report, _cameras) = parse_action_bytes_reporting(&bytes);
+    let (scheds, mut file_assets, report, _cameras) = parse_action_bytes_reporting(&bytes);
     if primary {
         schedulers.extend(scheds);
+        file_assets.keep_raw_d3m_vertex_colors();
     }
     assets.extend_missing_from(&file_assets);
     report_effect_coverage(file_id, &report);
@@ -7906,6 +7917,29 @@ mod tests {
                 .unwrap_or_else(|| panic!("{tag} must be reported"));
             assert!(failure.contains(reason), "{tag}: {failure}");
         }
+    }
+
+    // The weapon-skill ready cylinder `eisy/ei31` authors 0x80 at its base ring. The resident
+    // reference copy keeps that byte, so the loaded mesh carries 0x80/255, not the doubled 1.0.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn installed_primary_global_meshes_keep_raw_vertex_colors() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let load = read_global_effect_dir(Some(&root));
+        let mesh = load
+            .assets
+            .d3m(*b"eisy", b"ei31")
+            .expect("ROM/0/0 eisy holds ei31");
+        let base = mesh.vertices[0].color;
+        let raw = 128.0 / 255.0;
+        for c in base {
+            assert!((c - raw).abs() < 1e-6, "{base:?}");
+        }
+        let far = mesh.vertices[2].color;
+        assert_eq!(far[..3], [0.0; 3]);
+        assert!((far[3] - raw).abs() < 1e-6, "{far:?}");
     }
 
     #[cfg(not(target_arch = "wasm32"))]

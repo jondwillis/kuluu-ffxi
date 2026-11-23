@@ -11408,4 +11408,27 @@ mod tests {
         assert!((half - full * 0.5).abs() < 1e-6);
         assert!(needs_rebuild(&before, &mesh_key(g, cam, &clock)));
     }
+
+    // FFXiMain.dll (reference-november): sec2 0x2D stores the element's spawn alpha / 255 as
+    // the slot base, and the sampler substitutes it for key 0 while sec3 0x1B writes
+    // sample * 255 to the alpha byte. ROM/0/0 eisy `ke19` is (0, 0) -> (1, 0), so the ei31
+    // cylinder rings fade linearly from their authored 0x80 to nothing over their life.
+    #[test]
+    fn real_dat_cylinder_rings_fade_from_their_spawn_alpha() {
+        let Some(assets) = retail_global_effect_assets() else {
+            return;
+        };
+        for name in [*b"ge12", *b"ge13", *b"ge14", *b"ge15", *b"ge16", *b"ge17"] {
+            let def = *assets
+                .particle_def(*b"eisy", &name)
+                .expect("eisy ring generator");
+            assert_eq!(def.alpha_track, Some(*b"ke19"));
+            let g = live_scheduled(def, def.max_life_frames, &assets);
+            let track = g.tracks.alpha.as_ref().expect("ke19 resolves");
+            let seed = Some(def.init_color[3]);
+            assert!((track.sample_from(0.0, seed) - 128.0 / 255.0).abs() < 1e-6);
+            assert!((track.sample_from(0.5, seed) - 64.0 / 255.0).abs() < 1e-6);
+            assert_eq!(track.sample_from(1.0, seed), 0.0);
+        }
+    }
 }

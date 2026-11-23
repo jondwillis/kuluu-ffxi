@@ -20,7 +20,9 @@ import bevy_pbr::render::fog as fog_fns;
 // textured default: stage 0 MODULATE2X(CURRENT=D, TEXTURE=T) on both channels, stage 1
 // MODULATE2X(CURRENT, TFACTOR) rgb / MODULATE4X(CURRENT, TFACTOR) alpha. D is the doubled
 // upload colour (CMoD3m.cpp PrepDX: `2 * byte`, clamped at 0xFF). D3m input uses
-// byte/128 (ffxi_dat::d3m::VERTEX_COLOR_DIVISOR); ordinary SpriteSheet input uses byte/255.
+// byte/128 (ffxi_dat::d3m::VERTEX_COLOR_DIVISOR), except meshes the client loads outside a
+// zone load, which it never doubles (D3m::keep_raw_vertex_colors, byte/255). Ordinary
+// SpriteSheet input uses byte/255.
 // .agents/skills/retail-observe/references/2026-10-20-sprite-sheet-color-stages.md Vertex color.
 // NonZeroOneTSS — same with stage 0 alpha SELECTARG1(DIFFUSE): the texture alpha drops out.
 // ZeroOneTSS — untextured (CMoD3m.cpp Draw: `data[0x04] == 0` -> SetTexture(0, nullptr)):
