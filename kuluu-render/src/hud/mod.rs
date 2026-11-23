@@ -450,7 +450,6 @@ impl Plugin for HudPlugin {
                     .chain(),
                 (
                     compass::update_compass,
-                    compass::update_compass_art,
                     compass::update_compass_dots,
                     #[cfg(not(target_arch = "wasm32"))]
                     compass::update_compass_track_pointer

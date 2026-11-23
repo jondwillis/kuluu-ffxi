@@ -1,5 +1,6 @@
 use std::collections::HashMap;
 
+use bevy::color::palettes::css;
 use bevy::prelude::*;
 
 use crate::camera::OperatorCamera;
@@ -47,6 +48,18 @@ const DOT_DIAMETER_PX: f32 = 4.0;
 const RADAR_RANGE_YALMS: f32 = 20.0;
 const ROSE_FALLBACK_COLOR: Color = Color::srgba(0.65, 0.70, 0.80, 0.25);
 const NORTH_FALLBACK_COLOR: Color = Color::srgb(0.95, 0.30, 0.30);
+const ROSE_SPIKE_COLOR: Color = Color::Srgba(Srgba {
+    alpha: 0.32,
+    ..css::LIGHT_STEEL_BLUE
+});
+const ROSE_NORTH_SPIKE_COLOR: Color = Color::Srgba(Srgba {
+    alpha: 0.45,
+    ..css::TOMATO
+});
+const ROSE_HUB_COLOR: Color = Color::Srgba(Srgba {
+    alpha: 0.55,
+    ..css::GHOST_WHITE
+});
 // .agents/skills/retail-observe/references/2026-09-09-compass-radar.md, installed DAT entries.
 const COMPASS_GROUP: &str = "menu    compass ";
 const ROSE_SPRITE_INDEX: usize = 0;
@@ -93,6 +106,69 @@ fn spawn_track_pointer_as_child(p: &mut ChildSpawnerCommands) {
     ));
 }
 
+/// One lens-shaped spike of the owned rose, placed in the rose's own square
+/// as fractions of the disc. `turn` is in degrees.
+struct RoseSpike {
+    rect: (f32, f32, f32, f32),
+    turn: f32,
+    color: Color,
+}
+
+/// Four cardinal spikes (north tinted), two diagonal spikes and a hub.
+const ROSE_SPIKES: [RoseSpike; 6] = [
+    RoseSpike {
+        rect: (0.46, 0.04, 0.08, 0.46),
+        turn: 0.0,
+        color: ROSE_NORTH_SPIKE_COLOR,
+    },
+    RoseSpike {
+        rect: (0.46, 0.50, 0.08, 0.46),
+        turn: 0.0,
+        color: ROSE_SPIKE_COLOR,
+    },
+    RoseSpike {
+        rect: (0.04, 0.46, 0.92, 0.08),
+        turn: 0.0,
+        color: ROSE_SPIKE_COLOR,
+    },
+    RoseSpike {
+        rect: (0.20, 0.47, 0.60, 0.06),
+        turn: 45.0,
+        color: ROSE_SPIKE_COLOR,
+    },
+    RoseSpike {
+        rect: (0.20, 0.47, 0.60, 0.06),
+        turn: -45.0,
+        color: ROSE_SPIKE_COLOR,
+    },
+    RoseSpike {
+        rect: (0.45, 0.45, 0.10, 0.10),
+        turn: 0.0,
+        color: ROSE_HUB_COLOR,
+    },
+];
+
+/// Draws the Kuluu-owned rose spikes and hub inside the disc node.
+fn spawn_owned_rose(rose: &mut ChildSpawnerCommands) {
+    for spike in ROSE_SPIKES {
+        let (left, top, width, height) = spike.rect;
+        rose.spawn((
+            Node {
+                position_type: PositionType::Absolute,
+                left: Val::Percent(left * 100.0),
+                top: Val::Percent(top * 100.0),
+                width: Val::Percent(width * 100.0),
+                height: Val::Percent(height * 100.0),
+                border_radius: BorderRadius::MAX,
+                ..default()
+            },
+            BackgroundColor(spike.color),
+            UiTransform::from_rotation(Rot2::degrees(spike.turn)),
+            bevy::picking::Pickable::IGNORE,
+        ));
+    }
+}
+
 pub fn spawn_compass_as_child(p: &mut ChildSpawnerCommands) {
     p.spawn((
         CompassPanel,
@@ -121,7 +197,8 @@ pub fn spawn_compass_as_child(p: &mut ChildSpawnerCommands) {
                 },
                 BorderColor::all(ROSE_FALLBACK_COLOR),
                 UiTransform::default(),
-            ));
+            ))
+            .with_children(spawn_owned_rose);
         });
         for (label, direction, sprite_index) in CARDINALS {
             p.spawn((
@@ -184,6 +261,7 @@ fn spawn_art(commands: &mut Commands, entity: Entity, quads: Vec<UiElementQuad>)
         });
 }
 
+/// Comparison-only: swaps the owned rose and cardinals for the installed art.
 pub(super) fn update_compass_art(
     mut commands: Commands,
     mut atlas: ResMut<UiElementAtlas>,
@@ -200,6 +278,7 @@ pub(super) fn update_compass_art(
             atlas.ensure_element(COMPASS_GROUP, ROSE_SPRITE_INDEX, &dat_root, &mut images)
         {
             node.border = UiRect::ZERO;
+            commands.entity(entity).despawn_children();
             spawn_art(&mut commands, entity, quads);
         }
     }

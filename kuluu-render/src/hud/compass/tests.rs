@@ -362,5 +362,96 @@ fn track_arrow_turns_with_the_camera() {
     let east = track_pointer_offset(Vec2::X, to_target).unwrap();
     let north = track_pointer_offset(Vec2::NEG_Y, to_target).unwrap();
     assert!(east.y < 0.0, "a target ahead is drawn above the center");
-    assert!(north.x > 0.0, "a target to the right is drawn right of the center");
+    assert!(
+        north.x > 0.0,
+        "a target to the right is drawn right of the center"
+    );
+}
+
+fn update_systems(app: &App) -> usize {
+    app.world()
+        .resource::<Schedules>()
+        .get(Update)
+        .map_or(0, |schedule| schedule.systems_len())
+}
+
+fn respawn_stack(world: &mut World) {
+    let roots: Vec<_> = world
+        .query_filtered::<Entity, With<InGameEntity>>()
+        .iter(world)
+        .collect();
+    for root in roots {
+        world.despawn(root);
+    }
+    world
+        .run_system_once(crate::hud::spawn_bottom_left_stack)
+        .unwrap();
+}
+
+#[test]
+fn baseline_draws_owned_rose_and_text_cardinals_without_loading_an_image() {
+    use crate::hud::art::OwnedVectorArtPlugin;
+    let mut app = App::new();
+    app.add_plugins(OwnedVectorArtPlugin)
+        .init_resource::<Assets<Image>>();
+    respawn_stack(app.world_mut());
+    app.update();
+    let world = app.world_mut();
+    let children: Vec<Entity> = world
+        .query_filtered::<&Children, With<CompassRose>>()
+        .single(world)
+        .unwrap()
+        .iter()
+        .collect();
+    assert_eq!(children.len(), ROSE_SPIKES.len());
+    for id in &children {
+        assert!(world.get::<ImageNode>(*id).is_none());
+    }
+    assert!(world
+        .query_filtered::<&ImageNode, With<CompassRose>>()
+        .iter(world)
+        .next()
+        .is_none());
+    assert_eq!(world.query::<&CompassArtLoaded>().iter(world).count(), 0);
+    let mut labels = world.query::<(&CompassLabel, &Children)>();
+    let mut letters = Vec::new();
+    for (_, children) in labels.iter(world) {
+        assert_eq!(children.len(), 1);
+        letters.push(
+            world
+                .get::<Text>(children[0])
+                .expect("text cardinal")
+                .0
+                .clone(),
+        );
+    }
+    letters.sort();
+    assert_eq!(letters, ["E", "N", "S", "W"]);
+}
+
+#[test]
+fn compass_art_loader_belongs_to_the_comparison_provider_alone() {
+    use crate::hud::art::{ClientDatArtPlugin, OwnedVectorArtPlugin};
+    let mut baseline = App::new();
+    baseline.add_plugins(OwnedVectorArtPlugin);
+    let mut comparison = App::new();
+    comparison.add_plugins(ClientDatArtPlugin);
+    assert!(update_systems(&comparison) > update_systems(&baseline));
+}
+
+#[test]
+fn reentry_recreates_one_compass_without_duplicate_rose_or_labels() {
+    let (mut world, _) = fixture();
+    for _ in 0..3 {
+        respawn_stack(&mut world);
+        assert_eq!(world.query::<&CompassPanel>().iter(&world).count(), 1);
+        assert_eq!(world.query::<&CompassRose>().iter(&world).count(), 1);
+        assert_eq!(world.query::<&CompassLabel>().iter(&world).count(), 4);
+        let spikes = world
+            .query_filtered::<&Children, With<CompassRose>>()
+            .single(&world)
+            .unwrap()
+            .len();
+        assert_eq!(spikes, ROSE_SPIKES.len());
+    }
 }

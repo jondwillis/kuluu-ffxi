@@ -77,7 +77,7 @@ One replacement Bead can own several consumers of the same family.
 | Vitals, target, and casting gauges | `hud/party_frame.rs`, `hud/target_panel.rs`, `hud/casting_time.rs`; HP/MP/TP, target, cast bar | U and catalogue preparations; `windowps`, `framesus`, `gauge`, `colorbal`; variable crops | Vector redraw; `ArtRole::Gauge`; `kuluu-next-zqlo.3` |
 | World target arrow | `target_cursor.rs`; animated overhead target/subtarget cursor | U, `anc     anc_l`; per-frame component crops and authored bounds | Vector redraw; `ArtRole::TargetArrow`; `kuluu-next-zqlo.3`; behavior remains with `kuluu-next-5gx` |
 | Network arrows | `hud/network_status.rs`; help-bar network readout | U, `menu    netmeter`, four phases; per-component crops | Vector redraw; `ArtRole::NetworkIndicator`; `kuluu-next-zqlo.3` |
-| Compass rose and cardinal labels | `hud/compass.rs`; compass | U, `menu    compass`; rose element 0 and four cardinal elements; variable crops; cardinal widget size is 16 | Vector rose and open-licence text; `ArtRole::CompassRose`, `FontRole::Body`; `kuluu-next-zqlo.5` |
+| Compass rose and cardinal labels | `hud/compass.rs`; compass | U, `menu    compass`; rose element 0 and four cardinal elements; variable crops; cardinal widget size is 16 | Baseline draws an owned vector rose (ring, lens spikes, hub, north tinted) and `Text` cardinals; `menu    compass` loads only under `ClientDatArtPlugin`; `kuluu-next-zqlo.5` |
 
 `OwnedVectorArtPlugin` is the target provider for every replacement row.
 `ClientDatArtPlugin` is the explicit comparison provider.

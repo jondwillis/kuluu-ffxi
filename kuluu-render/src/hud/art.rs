@@ -22,7 +22,7 @@ impl PluginGroup for HudArtPlugins {
     }
 }
 
-/// Selects Kuluu's scalable artwork for shared pointers, item-slot plates and gil coins.
+/// Selects Kuluu's scalable artwork for shared pointers, item-slot plates and gil coins and the compass.
 pub struct OwnedVectorArtPlugin;
 
 impl Plugin for OwnedVectorArtPlugin {
@@ -36,7 +36,7 @@ impl Plugin for OwnedVectorArtPlugin {
     }
 }
 
-/// Selects client-install artwork for shared pointers, item-slot plates and gil coins during comparison runs.
+/// Selects client-install artwork for shared pointers, item-slot plates and gil coins and the compass during comparison runs.
 pub struct ClientDatArtPlugin;
 
 impl Plugin for ClientDatArtPlugin {
@@ -47,7 +47,16 @@ impl Plugin for ClientDatArtPlugin {
         );
         app.insert_resource(ClientDatSlotPlates)
             .insert_resource(HudCursorArt::ClientDat)
-            .add_systems(Update, super::gil_panel::load_comparison_coins);
+            .add_systems(
+                Update,
+                (
+                    super::gil_panel::load_comparison_coins,
+                    super::compass::update_compass_art
+                        .run_if(resource_exists::<crate::ui_element_atlas::UiElementAtlas>)
+                        .run_if(resource_exists::<crate::ui_element_atlas::UiElementDatRoot>)
+                        .run_if(resource_exists::<Assets<Image>>),
+                ),
+            );
     }
 }
 
