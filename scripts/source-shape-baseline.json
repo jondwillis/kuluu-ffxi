@@ -219,7 +219,8 @@
     "kuluu-render/src/hud/mesh_debug.rs": 3,
     "kuluu-render/src/hud/mod.rs": 6,
     "kuluu-render/src/hud/network_status.rs": 17,
-    "kuluu-render/src/hud/party_frame.rs": 87,
+    "kuluu-render/src/hud/party_frame.rs": 77,
+    "kuluu-render/src/hud/party_frame/tests.rs": 10,
     "kuluu-render/src/hud/quick_commands.rs": 3,
     "kuluu-render/src/hud/self_fishing.rs": 9,
     "kuluu-render/src/hud/shop.rs": 10,
@@ -268,7 +269,7 @@
    "description": "Color::srgb and Color::srgba calls",
    "crates": {
     "kuluu": 113,
-    "kuluu-render": 234
+    "kuluu-render": 233
    },
    "files": {
     "kuluu-render/src/atmosphere.rs": 8,
@@ -293,7 +294,7 @@
     "kuluu-render/src/hud/map_screen.rs": 5,
     "kuluu-render/src/hud/menu_cell_art.rs": 2,
     "kuluu-render/src/hud/network_status.rs": 3,
-    "kuluu-render/src/hud/party_frame.rs": 18,
+    "kuluu-render/src/hud/party_frame.rs": 17,
     "kuluu-render/src/hud/pool_marker.rs": 1,
     "kuluu-render/src/hud/quantity_capture.rs": 1,
     "kuluu-render/src/hud/stack_count.rs": 2,
