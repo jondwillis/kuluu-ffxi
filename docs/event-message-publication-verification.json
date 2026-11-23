@@ -145,7 +145,15 @@
       "A message followed by a tag produces one display and one submission. Both markers survive the handoff."
     ],
     "coverage": "All eleven executions agreed between builds. The cases end after the first ordinary selected update.",
-    "limits": "These single-actor cases do not exercise later actor initialization, physical input, competing rendered frames, wire delivery or measured frame cadence."
+    "limits": "These single-actor cases do not exercise later actor initialization, physical input, competing rendered frames, wire delivery or measured frame cadence.",
+    "related_handoff_cases": {
+      "adapter_sha256": "9dd33314424845b86aff57da1f7c5c36cec8827e11cc5e95e739ec6c1ce8d368",
+      "report_sha256": "c276b2055032d0a806bb4c994574bed0b14cc2345020ec26785682e59e8dd978",
+      "method": "Repeat the two-build instruction comparison with a second registered actor or a bootstrap CALL and a selected RETURN.",
+      "later_actor": "The initializer visits both actors in order. The second actor reaches its selected entry while the first actor holds either its message or SENDTAG poll.",
+      "return": "An outstanding bootstrap CALL survives reseeding. The selected RETURN reaches byte three of the bootstrap caller. An already returned bootstrap CALL leaves the selected RETURN to retire.",
+      "coverage": "Both actor cases and both return-depth cases agree across October and November. Their display and submission providers remain controlled."
+    }
   },
   "remaining_acceptance": [
     "Complete bootstrap initialization and selected-entry integration remain in the parent bootstrap task.",
