@@ -2969,22 +2969,21 @@
   {
    "family": "combat",
    "scenario": "Skillchain visual effect on the target (Detonation)",
-   "status": "missing",
-   "bead": "kuluu-next-ptu4.6",
-   "evidence": "artifacts/parity-survey-61fc/w11/notes.md + artifacts/parity-survey-61fc/w11/pairs/sc3-ref-sheet.png, artifacts/parity-survey-61fc/w11/pairs/sc3-nat-sheet.png",
+   "status": "different",
+   "bead": "kuluu-next-ptu4.17",
+   "evidence": "artifacts/parity-survey-61fc/w11/notes.md + artifacts/parity-survey-61fc/w11/pairs/sc3-ref-sheet.png, artifacts/parity-survey-61fc/w11/pairs/sc3-nat-sheet.png; Kuluu 8b11d4d0 artifacts/ptu4.6-c7a1/det2-sheet.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference draws a gold ring and white-gold starburst on the target after the chain; Kuluu draws nothing (two repetitions)."
+   "reason": "Re-trial 2026-11-23 after 8b11d4d0: Kuluu now draws the white-gold starburst at the target after the chain, as the reference does. Still different: the reference ring is an upright gold ring, Kuluu draws a flat white ground ring that lingers (kuluu-next-ptu4.17)."
   },
   {
    "family": "combat",
    "scenario": "Weapon skill ready and Gust Slash effects (reference gold vertical beams and green slash/swirl; Kuluu blue crystal shards and cyan rings)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ptu4.6",
-   "evidence": "artifacts/parity-survey-61fc/w11/pairs/sc2-ref-sheet.png, artifacts/parity-survey-61fc/w11/pairs/sc2-nat-sheet.png",
+   "evidence": "artifacts/parity-survey-61fc/w11/pairs/sc2-ref-sheet.png, artifacts/parity-survey-61fc/w11/pairs/sc2-nat-sheet.png; Kuluu 8b11d4d0 artifacts/ptu4.6-c7a1/det2-sheet.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Effect colour and shape differ from the reference."
+   "reason": "Within tolerance: re-trial 2026-11-23. Kuluu now draws gold vertical beams for the weapon skill ready step and the green slash and swirl for Gust Slash, as in the reference (sc2-ref-sheet.png)."
   },
   {
    "family": "slash-commands",
