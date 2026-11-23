@@ -405,7 +405,8 @@ pub enum MessageResource {
     Formats,
     /// The table of client refusal strings, such as `There is no map for this
     /// area.`. Its entries carry no chat mode; the reference printed the one
-    /// observed here in [`NOTICE_MESSAGE_CHAT_MODE`].
+    /// observed here in pink, which is [`ERROR_MESSAGE_CHAT_MODE`]
+    /// (artifacts/map-568a/ref-no-row-repeat.png).
     Refusals,
 }
 

@@ -119,7 +119,7 @@ impl FeedbackTables {
                     .get_or_insert_with(|| XiStringTable::open(root, REFUSAL_TEXT_FILE_ID))
                     .as_ref()?
                     .text(usize::from(index))?;
-                fixed_mode_line(&text, NOTICE_MESSAGE_CHAT_MODE, args)
+                fixed_mode_line(&text, ERROR_MESSAGE_CHAT_MODE, args)
             }
         }
     }
