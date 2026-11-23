@@ -1,8 +1,8 @@
 //! The area line: the reference prints `=== Area: Bastok Markets ===` as the
-//! first log line after login and after each zone change, and prints none on
-//! entry to the Mog House from the town. A login inside the Mog House on its
-//! first floor prints `=== Area: Mog House 1F ===`
-//! (docs/mog-house-services-observations.json).
+//! first log line after login and after each zone change. Entry to the Mog
+//! House, from the town or by login, prints `=== Area: Mog House 1F ===`; a
+//! floor change prints the line for the floor entered (bead
+//! kuluu-next-f6s0.24.7, paired trial on game 30261102_0).
 
 use std::sync::Arc;
 
@@ -40,18 +40,17 @@ impl AreaNames {
             .or_else(|| ffxi_zone::zone_name(zone_id).map(|name| name.replace('_', " ")))
     }
 
-    /// The line for an entry to `zone_id`. An entry to the Mog House from the
-    /// town has none. A login on the first floor has the Mog House line; a
-    /// login on the second floor was not observed and has none.
+    /// The line for an entry to `zone_id`. Inside the Mog House the line
+    /// names the floor, whether the player logged in or came from the town.
     pub(crate) fn entry_line(
         &self,
         zone_id: u16,
-        mog_house: Option<MogHouseEntry>,
+        mog_house: Option<MogHouseFloor>,
     ) -> Option<ChatLine> {
         let name = match mog_house {
             None => self.name(zone_id)?,
-            Some(MogHouseEntry::LoginFirstFloor) => "Mog House 1F".to_string(),
-            Some(MogHouseEntry::Other) => return None,
+            Some(MogHouseFloor::First) => "Mog House 1F".to_string(),
+            Some(MogHouseFloor::Second) => "Mog House 2F".to_string(),
         };
         Some(ChatLine::plain(
             ChatChannel::Area,
@@ -61,13 +60,11 @@ impl AreaNames {
     }
 }
 
-/// How the player came to be in the Mog House.
+/// The Mog House floor the player entered.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum MogHouseEntry {
-    /// The session began on the first floor.
-    LoginFirstFloor,
-    /// A zone change into the house, or a login on another floor.
-    Other,
+pub(crate) enum MogHouseFloor {
+    First,
+    Second,
 }
 
 #[cfg(test)]
@@ -100,14 +97,14 @@ mod tests {
     }
 
     #[test]
-    fn only_a_login_on_the_first_floor_names_the_mog_house() {
-        assert!(names().entry_line(1, Some(MogHouseEntry::Other)).is_none());
-        assert_eq!(
-            names()
-                .entry_line(1, Some(MogHouseEntry::LoginFirstFloor))
-                .expect("login line")
-                .text,
-            "=== Area: Mog House 1F ==="
-        );
+    fn the_mog_house_line_names_the_floor() {
+        for (floor, text) in [
+            (MogHouseFloor::First, "=== Area: Mog House 1F ==="),
+            (MogHouseFloor::Second, "=== Area: Mog House 2F ==="),
+        ] {
+            let line = names().entry_line(1, Some(floor)).expect("house line");
+            assert_eq!(line.channel, ChatChannel::Area);
+            assert_eq!(line.text, text);
+        }
     }
 }

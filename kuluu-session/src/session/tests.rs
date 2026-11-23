@@ -8775,3 +8775,44 @@ fn wait_longer_and_started_casts_keep_the_gate() {
     release_refused_cast(0xCAFE, &refusal_029(0xCAFE, 40), &mut cast);
     assert!(cast.is_some(), "a started cast stays locked");
 }
+
+/// The area line a zone-in announces, for each Mog House floor and for the
+/// town. The Mog House line does not depend on login versus zone change.
+#[test]
+fn zone_in_announces_the_mog_house_floor_or_the_town() {
+    fn area_lines(mog: SelfMogState) -> Vec<String> {
+        let sender = EventSender::new(16);
+        let mut rx = sender.subscribe();
+        InZoneAnnouncement {
+            area_names: crate::area_line::AreaNames::default(),
+            welcome: None,
+            cert_sha256: None,
+        }
+        .publish(&sender, &mog, 235, Diagnostics::default());
+        let mut lines = Vec::new();
+        while let Ok(ev) = rx.try_recv() {
+            if let AgentEvent::ChatLine { line } = ev {
+                lines.push(line.text);
+            }
+        }
+        lines
+    }
+    let house = |sub_map| SelfMogState {
+        in_myroom: true,
+        myroom: Some(crate::state::MyRoomInfo {
+            model: 1,
+            sub_map,
+            exit_bit: 0,
+        }),
+        ..SelfMogState::default()
+    };
+    assert_eq!(area_lines(house(1)), ["=== Area: Mog House 1F ==="]);
+    assert_eq!(
+        area_lines(house(decode::ServerLoginMyroom::SUB_MAP_2F)),
+        ["=== Area: Mog House 2F ==="]
+    );
+    assert_eq!(
+        area_lines(SelfMogState::default()),
+        ["=== Area: Bastok Markets ==="]
+    );
+}

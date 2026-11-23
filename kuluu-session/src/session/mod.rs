@@ -856,7 +856,6 @@ async fn run_map_session(
         welcome: (iteration == 1)
             .then(|| crate::server_message::welcome_line(world_name))
             .flatten(),
-        first_login: iteration == 1,
         cert_sha256,
     };
     // InZone needs the self position seed: without it the session cannot
@@ -929,7 +928,6 @@ async fn run_map_session(
 struct InZoneAnnouncement {
     area_names: crate::area_line::AreaNames,
     welcome: Option<crate::state::ChatLine>,
-    first_login: bool,
     cert_sha256: Option<String>,
 }
 
@@ -943,10 +941,10 @@ impl InZoneAnnouncement {
                 .myroom
                 .as_ref()
                 .is_some_and(|room| room.sub_map == decode::ServerLoginMyroom::SUB_MAP_2F);
-            if self.first_login && !second_floor {
-                crate::area_line::MogHouseEntry::LoginFirstFloor
+            if second_floor {
+                crate::area_line::MogHouseFloor::Second
             } else {
-                crate::area_line::MogHouseEntry::Other
+                crate::area_line::MogHouseFloor::First
             }
         });
         if let Some(line) = self.area_names.entry_line(zone, mog_entry) {

@@ -91,5 +91,5 @@
       "The native 0x0FA request was not captured from the wire in a running client; its bytes come from the builder test."
     ]
   },
-  "login_area_line": "Both trials began with a login inside the house on its first floor. The first log line was '=== Area: Mog House 1F ===' in the area line colour. A login on the second floor was not observed."
+  "login_area_line": "Both trials began with a login inside the house on its first floor. The first log line was '=== Area: Mog House 1F ===' in the area line colour. A login on the second floor was not observed. Bead kuluu-next-f6s0.24.7 (survey-61fc, game 30261102_0): entry from the town also prints '=== Area: Mog House 1F ===', and a floor change prints the line for the floor entered."
 }
