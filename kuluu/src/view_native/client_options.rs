@@ -120,12 +120,9 @@ impl Switch {
             Switch::BattleMusicSelfOnly => "battle_music_self_only",
             Switch::BellSounds => "bell_sounds",
             Switch::JobMasteryDisplay => "job_mastery_display",
-            // Whether the reference keeps showtp across a relaunch is unobserved.
-            Switch::BlockHelp
-            | Switch::MuteBgm
-            | Switch::MuteSfx
-            | Switch::Names
-            | Switch::PartyTp => return None,
+            // The reference showed the showtp numeral again on the next launch.
+            Switch::PartyTp => "party_tp",
+            Switch::BlockHelp | Switch::MuteBgm | Switch::MuteSfx | Switch::Names => return None,
         })
     }
 

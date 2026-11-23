@@ -197,6 +197,7 @@ mod tests {
     use bevy::prelude::*;
     use kuluu_render::nameplate_billboard::OverheadNames;
     use kuluu_render::snapshot::ChatTimestamp;
+    use kuluu_render::hud::party_frame::PartyFrameSettings;
     use kuluu_render::SceneState;
     use kuluu_snapshot::SceneSnapshot;
     use std::time::{SystemTime, UNIX_EPOCH};
@@ -224,6 +225,7 @@ mod tests {
         });
         app.init_resource::<AutoAttack>()
             .init_resource::<OverheadNames>()
+            .init_resource::<PartyFrameSettings>()
             .add_plugins(OptionCommandsPlugin)
             .insert_resource(OptionStoreRes::new(Some(OptionStore::new(path))))
             .add_systems(Update, sync_client_options.after(OptionCommandSet));
@@ -276,6 +278,43 @@ mod tests {
             second.world().resource::<SceneState>().chat_timestamp,
             ChatTimestamp::Minutes
         );
+        std::fs::remove_file(&path).ok();
+    }
+
+    #[test]
+    fn a_relaunch_restores_the_party_tp_numeral_either_way() {
+        let path = tmp_path();
+        let shown = |app: &App| {
+            app.world()
+                .resource::<PartyFrameSettings>()
+                .show_tp
+        };
+        let mut first = app(path.clone(), 7);
+        first.update();
+        send(&mut first, OptionCommand::PartyInfo, "/partyinfo showtp on");
+        let mut second = app(path.clone(), 7);
+        second.update();
+        assert!(shown(&second));
+        send(&mut second, OptionCommand::PartyInfo, "/partyinfo showtp off");
+        let mut third = app(path.clone(), 7);
+        third.update();
+        assert!(!shown(&third));
+        std::fs::remove_file(&path).ok();
+    }
+
+    #[test]
+    fn a_settings_file_without_the_party_tp_key_leaves_the_numeral_hidden() {
+        let path = tmp_path();
+        let store = OptionStore::new(path.clone());
+        let mut saved = SavedOptions::default();
+        saved.switches.insert("auto_target".to_owned(), false);
+        store.save_for(7, &saved).unwrap();
+        let mut app = app(path.clone(), 7);
+        app.update();
+        let frame = app.world().resource::<PartyFrameSettings>();
+        assert!(!frame.show_tp);
+        let options = app.world().resource::<ClientOptions>();
+        assert!(!options.get(Switch::AutoTarget));
         std::fs::remove_file(&path).ok();
     }
 
