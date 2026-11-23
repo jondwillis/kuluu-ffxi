@@ -48,8 +48,12 @@ fn panel_width(scale: f32) -> Val {
 }
 
 /// A hidden map menu window at the shared panel width.
-fn panel_frame() -> (Node, BackgroundColor, BorderColor) {
-    let (mut n, bg, bd) = style::window_frame();
+fn panel_frame() -> (
+    Node,
+    BackgroundColor,
+    (BorderColor, crate::hud::chrome::PanelChrome),
+) {
+    let (mut n, bg, bd) = crate::hud::chrome::menu_frame();
     n.width = panel_width(1.0);
     n.display = Display::None;
     (n, bg, bd)
@@ -244,8 +248,8 @@ impl MapZoom {
 
     /// Hold a zoom key for `secs`. `direction` is positive to zoom in.
     pub fn hold(&mut self, direction: f32, secs: f32) {
-        self.0 = (self.0 + direction.signum() * Self::RATE_PER_SEC * secs)
-            .clamp(Self::MIN, Self::MAX);
+        self.0 =
+            (self.0 + direction.signum() * Self::RATE_PER_SEC * secs).clamp(Self::MIN, Self::MAX);
     }
 }
 
@@ -609,8 +613,15 @@ pub fn widescan_entry_focus(snap: &SceneSnapshot, act_index: u16) -> Option<Vec2
     let world = match snap.entities.iter().find(|e| e.act_index == act_index) {
         Some(ent) => crate::scene::ffxi_to_bevy(ent.pos),
         None => {
-            let me = snap.entities.iter().find(|e| Some(e.id) == snap.self_char_id)?;
-            let entry = snap.widescan.entries.iter().find(|e| e.act_index == act_index)?;
+            let me = snap
+                .entities
+                .iter()
+                .find(|e| Some(e.id) == snap.self_char_id)?;
+            let entry = snap
+                .widescan
+                .entries
+                .iter()
+                .find(|e| e.act_index == act_index)?;
             widescan_dot_world(crate::scene::ffxi_to_bevy(me.pos), entry.rel_x, entry.rel_z)
         }
     };
@@ -620,7 +631,7 @@ pub fn widescan_entry_focus(snap: &SceneSnapshot, act_index: u16) -> Option<Vec2
 /// The prompt the reference asks when Wide Scan is chosen while tracking.
 pub const STOP_TRACKING_PROMPT: &str =
     "Stop tracking current target and proceed with wide area scan?";
-/// The prompt's rows. The cursor opens on No, as in the reference.
+/// The prompt's choices, Yes then No. The cursor opens on No, as in the reference.
 pub const STOP_TRACKING_ROWS: [&str; 2] = ["Yes", "No"];
 pub const STOP_TRACKING_DEFAULT: usize = 1;
 
@@ -637,6 +648,22 @@ fn side_menu_rows(state: &MapScreenState) -> Vec<(&'static str, bool)> {
             .iter()
             .map(|(label, mode)| (*label, *mode == state.mode))
             .collect(),
+    }
+}
+
+/// Shows the stop-tracking question in the shared Yes | No window while the
+/// map holds it. The command panel behind it stays as it was.
+pub(crate) fn publish_stop_tracking_prompt(
+    mode: Res<InputMode>,
+    map_state: Res<MapScreenState>,
+    mut prompt: ResMut<crate::hud::yes_no_prompt::YesNoPrompt>,
+) {
+    let want = map_open(&mode)
+        .then_some(map_state.stop_tracking_prompt)
+        .flatten()
+        .map(|cursor| (STOP_TRACKING_PROMPT.to_string(), cursor));
+    if prompt.0 != want {
+        prompt.0 = want;
     }
 }
 
@@ -668,16 +695,6 @@ fn panel_rows(
 ) -> Vec<PanelRow> {
     let cursor = state.cursor;
     match state.mode {
-        MapSubMode::Command if state.stop_tracking_prompt.is_some() => STOP_TRACKING_ROWS
-            .iter()
-            .enumerate()
-            .map(|(i, label)| PanelRow {
-                text: label.to_string(),
-                detail: String::new(),
-                color: theme::TEXT,
-                is_cursor: Some(i) == state.stop_tracking_prompt,
-            })
-            .collect(),
         MapSubMode::Command => COMMAND_ROWS
             .iter()
             .enumerate()
@@ -1047,23 +1064,21 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
                         });
                 }
             });
-            root.spawn((
-                Node {
-                    position_type: PositionType::Absolute,
-                    // Under the help bar, which carries the map title.
-                    top: style::space::BELOW_TOP_ROW.val(),
-                    left: style::space::MARGIN.plus(style::space::GUTTER).val(),
-                    ..default()
-                },
-            ))
-            .with_children(|title| {
-                title.spawn((
-                    MapGridLabel,
-                    Text::new(""),
-                    style::text_font(13.0),
-                    TextColor(theme::TEXT),
-                ));
-            });
+            root.spawn((Node {
+                position_type: PositionType::Absolute,
+                // Under the help bar, which carries the map title.
+                top: style::space::BELOW_TOP_ROW.val(),
+                left: style::space::MARGIN.plus(style::space::GUTTER).val(),
+                ..default()
+            },))
+                .with_children(|title| {
+                    title.spawn((
+                        MapGridLabel,
+                        Text::new(""),
+                        style::text_font(13.0),
+                        TextColor(theme::TEXT),
+                    ));
+                });
         });
 
     // Top-right command / submode panel, above the map.
@@ -1659,7 +1674,11 @@ pub(crate) fn update_map_side_menu(
         if text.0 != want_text {
             text.0 = want_text;
         }
-        let want = if highlighted { theme::CURSOR } else { theme::TEXT };
+        let want = if highlighted {
+            theme::CURSOR
+        } else {
+            theme::TEXT
+        };
         if color.0 != want {
             color.0 = want;
         }
@@ -1683,7 +1702,13 @@ pub(crate) fn update_map_panel(
         ),
     >,
     mut row_q: Query<
-        (&MapPanelRow, &mut Text, &mut TextColor, &mut Node, &mut TextLayout),
+        (
+            &MapPanelRow,
+            &mut Text,
+            &mut TextColor,
+            &mut Node,
+            &mut TextLayout,
+        ),
         (
             Without<MapPanelRoot>,
             Without<MapPanelTitle>,
@@ -1849,7 +1874,9 @@ mod tests {
             assert_eq!(rows.len(), 10);
             assert_eq!(rows[0].text, first);
             assert!(rows[0].is_cursor);
-            assert!(rows[1..].iter().all(|row| row.text.is_empty() && !row.is_cursor));
+            assert!(rows[1..]
+                .iter()
+                .all(|row| row.text.is_empty() && !row.is_cursor));
         }
     }
 
@@ -1870,7 +1897,10 @@ mod tests {
             state.viewed_zone_name(Some(234), &resolver).as_deref(),
             Some("Bastok Markets")
         );
-        assert_eq!(MapScreenState::default().viewed_zone_name(None, &resolver), None);
+        assert_eq!(
+            MapScreenState::default().viewed_zone_name(None, &resolver),
+            None
+        );
     }
     use kuluu_snapshot::{Entity, EntityKind, Vec3, WidescanEntry, WidescanList};
 
@@ -1967,7 +1997,11 @@ mod tests {
         // PANEL_ROWS/2, never drift toward the clipped bottom (kuluu-pfpt).
         let last = 40;
         assert_eq!(last - panel_scroll_start(last, PANEL_ROWS), PANEL_ROWS / 2);
-        assert_eq!(panel_scroll_start(3, PANEL_ROWS), 0, "short lists start at the top");
+        assert_eq!(
+            panel_scroll_start(3, PANEL_ROWS),
+            0,
+            "short lists start at the top"
+        );
         let visible = visible_rows(MapSubMode::WideScan);
         assert_eq!(visible, 10);
         assert_eq!(last - panel_scroll_start(last, visible), visible / 2);
@@ -2054,16 +2088,32 @@ mod tests {
             ..Default::default()
         };
         let mut me = test_entity(1, 1);
-        me.pos = Vec3 { x: 10.0, y: 20.0, z: 0.0 };
+        me.pos = Vec3 {
+            x: 10.0,
+            y: 20.0,
+            z: 0.0,
+        };
         let mut npc = test_entity(0x100_0007, 7);
-        npc.pos = Vec3 { x: -5.0, y: 6.0, z: 0.0 };
+        npc.pos = Vec3 {
+            x: -5.0,
+            y: 6.0,
+            z: 0.0,
+        };
         snap.entities.extend([me, npc]);
-        let spawned = crate::scene::ffxi_to_bevy(Vec3 { x: -5.0, y: 6.0, z: 0.0 });
+        let spawned = crate::scene::ffxi_to_bevy(Vec3 {
+            x: -5.0,
+            y: 6.0,
+            z: 0.0,
+        });
         assert_eq!(
             widescan_entry_focus(&snap, 7),
             Some(bevy::math::Vec2::new(spawned.x, spawned.z))
         );
-        let me_world = crate::scene::ffxi_to_bevy(Vec3 { x: 10.0, y: 20.0, z: 0.0 });
+        let me_world = crate::scene::ffxi_to_bevy(Vec3 {
+            x: 10.0,
+            y: 20.0,
+            z: 0.0,
+        });
         let offset = widescan_dot_world(me_world, 3, 4);
         assert_eq!(
             widescan_entry_focus(&snap, 9),
@@ -2441,14 +2491,23 @@ mod tests {
                 state.mode = MapSubMode::WideScan;
                 state.widescan_action = Some(0);
             }
-            app.world_mut().run_system_once(update_map_side_menu).unwrap();
+            app.world_mut()
+                .run_system_once(update_map_side_menu)
+                .unwrap();
             assert_eq!(
                 side_menu_text(app.world_mut()),
-                vec![("  Track".to_string(), true), ("  Remote Scan".to_string(), false)]
+                vec![
+                    ("  Track".to_string(), true),
+                    ("  Remote Scan".to_string(), false)
+                ]
             );
 
-            app.world_mut().resource_mut::<MapScreenState>().widescan_action = None;
-            app.world_mut().run_system_once(update_map_side_menu).unwrap();
+            app.world_mut()
+                .resource_mut::<MapScreenState>()
+                .widescan_action = None;
+            app.world_mut()
+                .run_system_once(update_map_side_menu)
+                .unwrap();
             assert_eq!(side_menu_text(app.world_mut()).len(), 3);
         }
 
@@ -2456,11 +2515,15 @@ mod tests {
         fn the_map_menu_stays_open_beside_the_wide_scan_list() {
             let mut app = app_with_map();
             *app.world_mut().resource_mut::<InputMode>() = map_mode();
-            app.world_mut().run_system_once(update_map_side_menu).unwrap();
+            app.world_mut()
+                .run_system_once(update_map_side_menu)
+                .unwrap();
             assert_eq!(side_menu_display(app.world_mut()), Display::None);
 
             app.world_mut().resource_mut::<MapScreenState>().mode = MapSubMode::WideScan;
-            app.world_mut().run_system_once(update_map_side_menu).unwrap();
+            app.world_mut()
+                .run_system_once(update_map_side_menu)
+                .unwrap();
             assert_eq!(side_menu_display(app.world_mut()), Display::Flex);
             let world = app.world_mut();
             assert_eq!(
@@ -2473,7 +2536,9 @@ mod tests {
             );
 
             *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
-            app.world_mut().run_system_once(update_map_side_menu).unwrap();
+            app.world_mut()
+                .run_system_once(update_map_side_menu)
+                .unwrap();
             assert_eq!(side_menu_display(app.world_mut()), Display::None);
         }
 

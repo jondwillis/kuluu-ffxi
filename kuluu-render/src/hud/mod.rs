@@ -69,6 +69,7 @@ pub mod event_map_preview;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod map_change;
 pub mod map_screen;
+pub mod yes_no_prompt;
 pub mod menu;
 pub mod menu_help_bar;
 pub mod mog_house_menu;
@@ -548,6 +549,7 @@ impl Plugin for HudPlugin {
                 map_screen::update_map_placed_markers,
                 map_screen::update_map_panel,
                 map_screen::update_map_side_menu,
+                map_screen::publish_stop_tracking_prompt,
                 map_screen::update_map_no_map_stamp
                     .after(crate::minimap::retail::MapOwnershipSet),
             ),
@@ -622,6 +624,7 @@ pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut
         delivery::DeliveryPresentationPlugin::new(schedule.clone()),
         key_item_window::KeyItemWindowPlugin::new(schedule.clone()),
         party_member_list::PartyMemberListWindowPlugin::new(schedule.clone()),
+        yes_no_prompt::YesNoPromptPlugin::new(schedule.clone()),
     ));
     app.add_systems(schedule.clone(), quick_commands::spawn_quick_commands);
     app.add_plugins(auction::AuctionPresentationPlugin::new(schedule.clone()));
