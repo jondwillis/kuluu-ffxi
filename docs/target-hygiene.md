@@ -191,6 +191,30 @@ Standard streams go to `/dev/null`; the two structured reports provide bounded o
 Removing the job leaves configuration and reports available for inspection.
 The job requires this workspace and interpreter to remain at their installed paths.
 
+## Source provenance
+
+Cargo compares timestamps, so another checkout's older sources can look fresh.
+`scripts/cargo_provenance.py` stores a source receipt in each output directory and removes stale fingerprints before Cargo starts.
+The receipt records one digest for each local package root and one global digest.
+Local packages include workspace members and path packages outside the member list, such as `[patch]` entries.
+
+A changed package invalidates itself and each package whose files name a path inside it.
+Examples are `#[path]`, `include_str!`, C includes and symlinks.
+Then the guard also invalidates every package that depends on an invalidated package.
+Other packages stay cached.
+
+These changes invalidate every local package and its dependents:
+
+- a file outside every package root, such as `docs/` or `vendor/server`
+- any `Cargo.toml`, `Cargo.lock`, `rust-toolchain` or `rust-toolchain.toml`
+- any file below a `.cargo` directory, or a changed package layout or dependency graph
+- a missing receipt, a receipt from an older schema, or a different source root
+- `cargo metadata` that does not give the complete local package set
+
+Build-script and procedural-macro code that calls `parent()` or `ancestors()` reads every package.
+The guard does not see paths that a build script gets from environment variables or data files.
+The guard keeps the whole-workspace check that fails with "Sources changed during Cargo".
+
 ## Verification and provenance
 
 ```sh

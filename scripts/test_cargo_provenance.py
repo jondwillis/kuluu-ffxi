@@ -428,5 +428,218 @@ class CargoIntegration(unittest.TestCase):
         self.assertEqual(process.returncode, 0, output)
 
 
+def scoped_layout(roots, graph=(), targets=None):
+    """Build a Layout from synthetic metadata; `graph` holds (dependent, dependency) names."""
+    base = Path("/fixture")
+    packages = []
+    for root in roots:
+        name = Path(root).name
+        packages.append({"id": name, "name": name, "source": None,
+                         "manifest_path": str(base / root / "Cargo.toml"),
+                         "targets": (targets or {}).get(root, [{"kind": ["lib"],
+                                                               "src_path": str(base / root / "src/lib.rs")}])})
+    nodes = [{"id": Path(root).name, "deps": [{"pkg": dependency} for dependent, dependency in graph
+                                              if dependent == Path(root).name]} for root in roots]
+    with patch.object(Path, "resolve", lambda self, strict=False: self):
+        return provenance.Layout({"packages": packages, "resolve": {"nodes": nodes}}, base)
+
+
+class ScopedOwnership(unittest.TestCase):
+    def test_global_inputs_and_deepest_owner(self):
+        layout = scoped_layout(["app", "vendor/extra"])
+        self.assertEqual(layout.owner("app/src/main.rs"), "app")
+        self.assertEqual(layout.owner("vendor/extra/src/lib.rs"), "vendor/extra")
+        for name in ("Cargo.toml", "Cargo.lock", "app/Cargo.toml", "vendor/extra/Cargo.lock",
+                     "rust-toolchain.toml", "rust-toolchain", ".cargo/config.toml", "app/.cargo/config",
+                     "docs/notes.json", "vendor/README.md", "appendix/lib.rs"):
+            self.assertIsNone(layout.owner(name), name)
+
+    def test_readers_follow_path_tokens_links_and_dynamic_build_code(self):
+        build = {"kind": ["custom-build"], "src_path": "/fixture/script/build.rs"}
+        library = {"kind": ["lib"], "src_path": "/fixture/script/src/lib.rs"}
+        layout = scoped_layout(["donor", "peer", "lonely", "script", "vendor/extra", "linked"],
+                               targets={"script": [build, library]})
+        texts = {
+            ("peer", "peer/src/main.rs"): '#[path = "../../donor/src/shared.rs"] mod shared;',
+            ("lonely", "lonely/src/lib.rs"): 'include_str!("../../docs/data.json"); "../src/own.rs"',
+            ("lonely", "lonely/data.txt"): "../",
+            ("script", "script/src/lib.rs"): "fn f(p: &Path) { p.parent(); }",
+        }
+        readers = layout.readers(texts, {("linked", "linked/vendor"): "../vendor"})
+        self.assertEqual(readers["donor"], {"peer"})
+        self.assertEqual(readers["vendor/extra"], {"linked"})
+        self.assertEqual(readers["lonely"], set())
+        texts[("script", "script/build.rs")] = 'let up = Path::new(".").parent();'
+        readers = layout.readers(texts, {})
+        self.assertTrue(all("script" in readers[root] for root in layout.roots if root != "script"))
+
+    def test_affected_closes_over_readers_and_dependents(self):
+        layout = scoped_layout(["base", "mid", "app", "donor", "peer", "lonely"],
+                               graph=[("mid", "base"), ("app", "mid")])
+        readers = {"donor": {"peer"}}
+        self.assertEqual(layout.affected({"base"}, readers), {"base", "mid", "app"})
+        self.assertEqual(layout.affected({"donor"}, readers), {"donor", "peer"})
+        self.assertEqual(layout.everything(), {"base", "mid", "app", "donor", "peer", "lonely"})
+
+    def test_missing_old_or_global_receipts_invalidate_everything(self):
+        layout = scoped_layout(["base", "lonely"])
+        snapshot = SimpleSnapshot(shared="g", owners={"base": "b2", "lonely": "l1"})
+        current = {"schema": provenance.SCHEMA, "packages": ["old"],
+                   "scope": {"global": "g", "owners": {"base": "b1", "lonely": "l1"}}}
+        self.assertEqual(provenance.stale_packages(current, snapshot, layout, ["base"]), {"base"})
+        everything = {"base", "lonely", "old"}
+        for previous in ({}, {**current, "schema": 1}, {**current, "scope": None},
+                         {**current, "scope": {"global": "other", "owners": current["scope"]["owners"]}},
+                         {**current, "scope": {"global": "g", "owners": {"base": "b1"}}}):
+            expected = {"base", "lonely"} | set(previous.get("packages", []))
+            self.assertEqual(provenance.stale_packages(previous, snapshot, layout, ["base"]), expected)
+        self.assertEqual(provenance.stale_packages(current, snapshot, None, ["base"]), {"base", "old"})
+        snapshot.configured = True
+        self.assertEqual(provenance.stale_packages(current, snapshot, layout, ["base"]), everything)
+        unchanged = SimpleSnapshot(shared="g", owners={"base": "b1", "lonely": "l1"})
+        self.assertEqual(provenance.stale_packages(current, unchanged, layout, ["base"]), everything)
+
+
+class SimpleSnapshot:
+    def __init__(self, shared, owners):
+        self.shared, self.owners, self.configured, self.texts, self.links = shared, owners, False, {}, {}
+
+
+SCOPED_CRATES = {
+    # name: (dependencies, library source, binary source)
+    "base": ((), "pub fn value() -> u32 { 1 }\n", None),
+    "mid": (("base",), "pub fn value() -> u32 { base::value() * 10 }\n", None),
+    "app": (("mid",), None, 'fn main() { println!("{}", mid::value()); }\n'),
+    "lonely": (("vendor/extra",), "pub fn lonely() -> u32 { extra::extra() }\n", None),
+    "donor": ((), "pub mod shared;\n", None),
+    "peer": ((), None, '#[path = "../../donor/src/shared.rs"]\nmod shared;\n'
+             'fn main() { println!("{}", shared::shared()); }\n'),
+    "vendor/extra": ((), "pub fn extra() -> u32 { 3 }\n", None),
+}
+
+
+class ScopedCargoIntegration(unittest.TestCase):
+    """A real workspace whose packages share one target directory in the system temporary directory."""
+
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory(prefix="kuluu-scoped-provenance-")
+        self.addCleanup(self.temporary.cleanup)
+        self.source = Path(self.temporary.name).resolve() / "workspace"
+        self.target = Path(self.temporary.name).resolve() / "target"
+        members = [name for name in SCOPED_CRATES if not name.startswith("vendor/")]
+        self.write("Cargo.toml", '[workspace]\nresolver = "2"\nmembers = [%s]\nexclude = ["vendor/extra"]\n'
+                   % ", ".join(f'"{name}"' for name in members))
+        for name, (dependencies, library, binary) in SCOPED_CRATES.items():
+            relative = os.path.relpath(self.source, self.source / name)
+            manifest = f'[package]\nname = "{Path(name).name}"\nversion = "0.1.0"\nedition = "2021"\n[dependencies]\n'
+            manifest += "".join(f'{Path(d).name} = {{ path = "{relative}/{d}" }}\n' for d in dependencies)
+            self.write(f"{name}/Cargo.toml", manifest)
+            if library:
+                self.write(f"{name}/src/lib.rs", library)
+            if binary:
+                self.write(f"{name}/src/main.rs", binary)
+        self.write("donor/src/shared.rs", "pub fn shared() -> u32 { 5 }\n")
+        self.write("README.md", "fixture\n")
+        self.environment = {key: value for key, value in os.environ.items() if key != "RUSTC_WRAPPER"}
+        subprocess.run(["git", "init", "-q", str(self.source)], check=True)
+        subprocess.run(["git", "add", "."], cwd=self.source, check=True)
+        self.first = self.build()
+
+    def write(self, name, text, old=False):
+        path = self.source / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+        if old:
+            os.utime(path, ns=(OLD_TIMESTAMP_NS, OLD_TIMESTAMP_NS))
+
+    def arguments(self, *extra):
+        return ["build", "--offline", "--workspace", "-v", *extra,
+                "--manifest-path", str(self.source / "Cargo.toml"), "--target-dir", str(self.target)]
+
+    def build(self, expected=0, guarded=True):
+        arguments = self.arguments()
+        with provenance.source_session(arguments, self.source) if guarded else contextlib.nullcontext():
+            result = subprocess.run(["cargo", *arguments], cwd=self.source, env=self.environment, text=True,
+                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=120)
+        self.assertEqual(result.returncode, expected, result.stdout)
+        return result.stdout
+
+    def compiled(self, output):
+        names = {Path(name).name for name in SCOPED_CRATES}
+        return {line.split()[1] for line in output.splitlines()
+                if line.strip().startswith("Compiling") and line.split()[1] in names}
+
+    def fresh(self, output):
+        return {line.split()[1] for line in output.splitlines() if line.strip().startswith("Fresh")}
+
+    def run_binary(self, name):
+        suffix = ".exe" if os.name == "nt" else ""
+        result = subprocess.run([str(self.target / "debug" / (name + suffix))], capture_output=True,
+                                text=True, timeout=10, check=True)
+        return result.stdout.strip()
+
+    def test_nonmember_path_packages_are_local(self):
+        layout = provenance.layout(self.arguments(), self.source, self.source)
+        self.assertIn("vendor/extra", layout.roots)
+        _, _, members = provenance.metadata(self.arguments(), self.source)
+        self.assertNotIn("extra", members)
+
+    def test_old_edit_rebuilds_package_and_dependents_only(self):
+        self.assertEqual(self.compiled(self.first), {Path(name).name for name in SCOPED_CRATES})
+        self.assertEqual(self.compiled(self.build()), set())
+        self.write("base/src/lib.rs", "pub fn value() -> u32 { 2 }\n", old=True)
+        self.assertIn("base", self.fresh(self.build(guarded=False)))
+        output = self.build()
+        self.assertEqual(self.compiled(output), {"base", "mid", "app"})
+        self.assertTrue({"lonely", "extra", "donor", "peer"} <= self.fresh(output))
+        self.assertEqual(self.run_binary("app"), "20")
+
+    def test_old_new_module_rebuilds_its_package(self):
+        self.write("mid/src/lib.rs", "pub mod added;\npub fn value() -> u32 { added::scale() }\n", old=True)
+        self.write("mid/src/added.rs", "pub fn scale() -> u32 { missing_name }\n", old=True)
+        self.assertIn("missing_name", self.build(expected=101))
+        self.write("mid/src/added.rs", "pub fn scale() -> u32 { 7 }\n", old=True)
+        output = self.build()
+        self.assertEqual(self.compiled(output), {"mid", "app"})
+        self.assertTrue({"base", "lonely", "donor", "peer"} <= self.fresh(output))
+        self.assertEqual(self.run_binary("app"), "7")
+
+    def test_cross_package_reader_and_nonmember_dependency(self):
+        self.write("donor/src/shared.rs", "pub fn shared() -> u32 { 6 }\n", old=True)
+        output = self.build()
+        self.assertEqual(self.compiled(output), {"donor", "peer"})
+        self.assertEqual(self.run_binary("peer"), "6")
+        self.write("vendor/extra/src/lib.rs", "pub fn extra() -> u32 { 4 }\n", old=True)
+        self.assertEqual(self.compiled(self.build()), {"extra", "lonely"})
+
+    def test_global_inputs_invalidate_every_package(self):
+        everything = {Path(name).name for name in SCOPED_CRATES}
+        changes = (
+            ("Cargo.toml", (self.source / "Cargo.toml").read_text() + "# comment\n"),
+            ("lonely/Cargo.toml", (self.source / "lonely/Cargo.toml").read_text() + "# comment\n"),
+            ("README.md", "changed\n"),
+            (".cargo/config.toml", "[term]\nverbose = false\n"),
+        )
+        for name, text in changes:
+            with self.subTest(name=name):
+                self.write(name, text, old=True)
+                self.assertEqual(self.compiled(self.build()), everything)
+        lock = self.source / "Cargo.lock"
+        # Cargo keeps a supported older lockfile version, so this edit survives the build.
+        self.write("Cargo.lock", lock.read_text().replace("version = 4", "version = 3"), old=True)
+        self.assertIn("version = 3", lock.read_text())
+        self.assertEqual(self.compiled(self.build()), everything)
+        self.assertIn("version = 3", lock.read_text())
+
+    def test_sources_changed_during_cargo_drop_the_receipt(self):
+        receipt = self.target / ".kuluu-provenance.json"
+        self.assertEqual(json.loads(receipt.read_text())["schema"], provenance.SCHEMA)
+        with self.assertRaisesRegex(provenance.ProvenanceError, "Sources changed"):
+            with provenance.source_session(self.arguments(), self.source):
+                self.write("lonely/src/lib.rs", "pub fn lonely() -> u32 { 9 }\n", old=True)
+        self.assertFalse(receipt.exists())
+        self.assertEqual(self.compiled(self.build()), {Path(name).name for name in SCOPED_CRATES})
+
+
 if __name__ == "__main__":
     unittest.main()
