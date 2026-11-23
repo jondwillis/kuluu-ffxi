@@ -13489,9 +13489,9 @@
    "family": "map",
    "scenario": "Wide Scan: tracking a living actor out of local view and back, and clearing a true despawn",
    "status": "different",
-   "bead": "kuluu-next-rvly.8",
-   "evidence": "docs/wide-scan-tracking-observations-20261120.json",
-   "reason": "Both clients retained tracking past 151 yalms and upon returning to about 31 yalms. The reference kept its named cyan arrow and asked before rescanning. Kuluu kept its nameless magenta marker and immediately listed creatures. In the separate nearby despawn test only the reference cleared tracking. Re-trial 2026-11-23 after 4ff9d734: Kuluu now names the target with a cyan arrow; retention past 151 yalms, the return, the nearby-despawn clear and the reference's stop-tracking prompt on rescan were not re-run and the prompt is not implemented (kuluu-next-rvly.8).",
+   "bead": "kuluu-next-rvly.10",
+   "evidence": "docs/wide-scan-tracking-observations-20261120.json; Kuluu b115f7ed artifacts/rvly.8-c7a1/t3/prompt.png, no.png, yes3.png vs artifacts/survey-f643-btl/tracking/ref-rescan.png",
+   "reason": "Both clients retained tracking past 151 yalms and upon returning to about 31 yalms. The reference kept its named cyan arrow and asked before rescanning. Kuluu kept its nameless magenta marker and immediately listed creatures. In the separate nearby despawn test only the reference cleared tracking. Re-trial 2026-11-23 after 4ff9d734: Kuluu now names the target with a cyan arrow; retention past 151 yalms, the return, the nearby-despawn clear and the reference's stop-tracking prompt on rescan were not re-run and the prompt is not implemented (kuluu-next-rvly.8). Re-trial 2026-11-23 after b115f7ed: the stop-tracking prompt on rescan now matches (bottom-left window, wrapped question, Yes | No with No default; No keeps tracking, Yes clears and lists). Retention, return and the nearby-despawn clear still not re-run (kuluu-next-rvly.10).",
    "reason_class": "needs-fix"
   },
   {
