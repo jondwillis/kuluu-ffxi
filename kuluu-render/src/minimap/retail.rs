@@ -41,6 +41,9 @@ pub struct CurrentMapCell {
     /// `None` when no row matches or the row names no map key item; the
     /// label is then `(?-?)`.
     pub cell: Option<(char, u8)>,
+    /// A map row applies to the position: the exact row, else the zone's sub 0
+    /// row. The current-area Map window refuses when this is false.
+    pub available: bool,
 }
 
 impl CurrentMapCell {
@@ -52,12 +55,22 @@ impl CurrentMapCell {
         let cell = record
             .filter(|rec| rec.key_item.is_some())
             .map(|rec| zone_map_to_aabb(&rec).world_to_grid(feet));
+        let available = record.is_some()
+            || records
+                .iter()
+                .any(|rec| rec.zone_id == zone && rec.sub_zone_id == 0);
         Self {
             zone: Some(zone),
             map_number,
             record,
             cell,
+            available,
         }
+    }
+
+    /// The position is in a zone and no map row applies to it.
+    pub fn no_applicable_map(&self) -> bool {
+        self.zone.is_some() && !self.available
     }
 
     /// The `(%c-%d)` text the clock and `<pos>` print, `None` for `(?-?)`.
@@ -222,13 +235,17 @@ pub fn update_current_map_cell(
     }
     *evaluated = Some((zone, feet));
     let map_number = collision.map_or(0, |c| c.map_number_at(feet));
-    let records = dat_root
+    let dll_rows = dat_root
         .0
         .as_ref()
         .and_then(|root| calib.ensure_dll(root.root()))
-        .map(|dll| dll.zone_maps(zone))
-        .unwrap_or_default();
-    current.set_if_neq(CurrentMapCell::select(zone, map_number, &records, feet));
+        .map(|dll| dll.zone_maps(zone));
+    let dll_present = dll_rows.is_some();
+    let records = dll_rows.unwrap_or_default();
+    let mut selected = CurrentMapCell::select(zone, map_number, &records, feet);
+    // Without the game DLL no row can be judged, so nothing is refused.
+    selected.available |= !dll_present;
+    current.set_if_neq(selected);
 }
 
 fn graphic_flags_present(bytes: &[u8]) -> Vec<String> {
@@ -490,6 +507,33 @@ mod tests {
         ungated[0].key_item = None;
         let got = CurrentMapCell::select(200, 1, &ungated, feet);
         assert_eq!((got.record, got.cell), (Some(ungated[0]), None));
+    }
+
+    #[test]
+    fn no_applicable_row_is_unavailable_unless_sub_zero_exists() {
+        let row = ZoneMapRecord {
+            zone_id: 200,
+            sub_zone_id: 3,
+            file_id: 0,
+            key_item: Some(402),
+            size: 512,
+            x_offset: 0,
+            y_offset: 0,
+        };
+        let feet = Vec3::ZERO;
+        let exact = CurrentMapCell::select(200, 3, &[row], feet);
+        assert!(exact.available && !exact.no_applicable_map());
+        let miss = CurrentMapCell::select(200, 0, &[row], feet);
+        assert!(miss.no_applicable_map(), "no row for map number 0");
+        let other_zone = CurrentMapCell::select(201, 3, &[row], feet);
+        assert!(other_zone.no_applicable_map());
+        let sub0 = ZoneMapRecord {
+            sub_zone_id: 0,
+            ..row
+        };
+        let fallback = CurrentMapCell::select(200, 9, &[row, sub0], feet);
+        assert!(fallback.available && fallback.record.is_none());
+        assert!(!CurrentMapCell::default().no_applicable_map());
     }
 
     #[test]

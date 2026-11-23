@@ -955,6 +955,21 @@ fn refuse_check_with_window_open(outcome: &mut SlashOutcome, check_window_open: 
     }
 }
 
+/// `/map` stays in the world and prints the no-map line when no zone-map row
+/// applies to the player's position (artifacts/rvly.6-c7a1).
+fn refuse_map_without_area(
+    outcome: &mut SlashOutcome,
+    cell: Option<&kuluu_render::minimap::retail::CurrentMapCell>,
+) {
+    use crate::view_native::command_surface::{CommandFeedback, MessageResource};
+    if matches!(outcome, SlashOutcome::OpenMap) && cell.is_some_and(|c| c.no_applicable_map()) {
+        *outcome = SlashOutcome::Feedback(CommandFeedback::game_message(
+            MessageResource::Refusals,
+            ffxi_dat::xistring::refusal_text::NO_MAP_FOR_AREA as u16,
+        ));
+    }
+}
+
 fn apply_chat_action(
     action: ChatAction,
     mode: &mut InputMode,
@@ -1110,6 +1125,7 @@ fn apply_chat_action(
                 );
                 resolve_line_tokens(&mut outcome, trimmed, scene_state, target.id, slash_writers);
                 refuse_check_with_window_open(&mut outcome, slash_writers.check_target.open);
+                refuse_map_without_area(&mut outcome, slash_writers.map_cell.as_deref());
                 tracing::debug!(buffer = %trimmed, outcome = ?outcome, "chat submit: slash");
 
                 match &outcome {
@@ -3844,6 +3860,36 @@ mod sub_target_pick_tests {
     /// (vendor/server/src/map/packets/s2c/0x058_assist.cpp) is in flight and
     /// closes the moment the main target lands on the sent candidate — the
     /// swap the frame shows is the server's commit, not our send.
+    #[test]
+    fn map_command_refuses_when_no_map_row_applies() {
+        use crate::view_native::command_surface::{CommandFeedback, MessageResource};
+        use kuluu_render::minimap::retail::CurrentMapCell;
+        let unavailable = CurrentMapCell {
+            zone: Some(200),
+            ..Default::default()
+        };
+        let mapped = CurrentMapCell {
+            available: true,
+            ..unavailable.clone()
+        };
+        let refused = |cell: Option<&CurrentMapCell>| {
+            let mut outcome = SlashOutcome::OpenMap;
+            refuse_map_without_area(&mut outcome, cell);
+            matches!(
+                outcome,
+                SlashOutcome::Feedback(CommandFeedback::GameMessage {
+                    index: 97,
+                    resource: MessageResource::Refusals,
+                    ..
+                })
+            )
+        };
+        assert!(refused(Some(&unavailable)));
+        assert!(!refused(Some(&mapped)));
+        assert!(!refused(Some(&CurrentMapCell::default())), "no zone yet");
+        assert!(!refused(None), "no map backend");
+    }
+
     #[test]
     fn pick_sub_picker_closes_when_the_server_commits_the_candidate() {
         let (cmd_tx, _cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);

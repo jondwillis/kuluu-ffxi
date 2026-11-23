@@ -17,6 +17,17 @@ const ENTRY_LEN: usize = 12;
 /// retail-2026-10 install), such as `%s's title: %s`.
 pub const FORMAT_TEXT_FILE_ID: u32 = 55649;
 
+/// DAT file id of the client's refusal strings (`ROM/97/35.DAT` on the
+/// retail-2026-11 install), such as `There is no map for this area.`.
+pub const REFUSAL_TEXT_FILE_ID: u32 = 47;
+
+/// Entries of [`REFUSAL_TEXT_FILE_ID`] on the [`FORMAT_TEXT_CLIENTS`] installs.
+pub mod refusal_text {
+    /// `There is no map for this area.`: the line `/map` prints in the world
+    /// when the current position has no applicable zone-map row.
+    pub const NO_MAP_FOR_AREA: usize = 97;
+}
+
 /// KNOWN_CLIENTS rows whose [`FORMAT_TEXT_FILE_ID`] entries
 /// [`format_text`] describes. The table is byte-identical on these installs
 /// (docs/november-game-data-diff.json).

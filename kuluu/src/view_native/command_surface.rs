@@ -403,6 +403,10 @@ pub enum MessageResource {
     /// observed here in [`NOTICE_MESSAGE_CHAT_MODE`]
     /// (docs/command-feedback-observations.json).
     Formats,
+    /// The table of client refusal strings, such as `There is no map for this
+    /// area.`. Its entries carry no chat mode; the reference printed the one
+    /// observed here in [`NOTICE_MESSAGE_CHAT_MODE`].
+    Refusals,
 }
 
 /// Entries of [`MessageResource::System`].
