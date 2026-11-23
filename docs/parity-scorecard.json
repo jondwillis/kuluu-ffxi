@@ -5518,12 +5518,10 @@
   {
    "family": "vendor",
    "scenario": "Limited-stock merchandise rows (guild shop: sold-out rows dim, count / stock control)",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.28.1",
-   "evidence": "artifacts/parity-survey-61fc/w10/pairs/gs1.png, ref2/gs2.png, ref2/gs4.png + notes.md",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference guild merchant Kueh Igunahmori opens Buy/Sell; Guild Shop list dims sold-out rows and the quantity control shows '1 / 2'; Kuluu prints the greeting and opens no menu (16:42 build 27a2f450806fcb38)."
+   "evidence": "artifacts/parity-survey-61fc/w10/pairs/gs1.png, ref2/gs2.png, ref2/gs4.png + notes.md; re-trial 2026-11-23 Kuluu 2fb2dced, Surveyfoun at Kueh Igunahmori during guild hours: artifacts/f6s0.28.1-c7a1/b1.png, c1.png, e3.png, p2.png — Buy/Sell menu, Guild Shop list with the same 8 items in order, Current Gil, item card, count control 'All < 1 /2 > 1'; the reference's dim rows are unaffordable at 6071 G (server stock 12), and Kuluu dims unaffordable rows the same way. Stock-zero rows, Sell list and closed lines unobserved: kuluu-next-f6s0.28.4",
+   "identity": "november"
   },
   {
    "family": "world-render",
