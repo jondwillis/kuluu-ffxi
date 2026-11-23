@@ -10727,12 +10727,11 @@
   {
    "family": "communication",
    "scenario": "Mentor icon after the mentor flag is unlocked",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.63",
-   "evidence": "artifacts/parity-survey-61fc/w11/notes.md + artifacts/parity-survey-61fc/w11/pairs/mt01.png, artifacts/parity-survey-61fc/w11/pairs/mt02.png",
+   "evidence": "artifacts/parity-survey-61fc/w11/notes.md, pairs/mt01.png, mt02.png, c-mt03r.png (reference); artifacts/zdd.63-c7a1/t2/mentor-on.png, mentor-off.png (own plate) and artifacts/zdd.63-retrial-c7a1/A/a-sees-b-on2.png, a-sees-b-off.png (observer), Kuluu b4482bd8",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "After /mentor the reference draws a blue M icon before the name (own and other); Kuluu keeps the pearl or ? marker in both directions."
+   "reason": "Re-trial 2026-11-23 after b4482bd8/c6f55196: after /mentor, Kuluu draws the blue M globe before the name on the player's own plate and on another player's plate, replacing the '?', and restores the '?' when toggled off, as in the reference."
   },
   {
    "family": "communication",
