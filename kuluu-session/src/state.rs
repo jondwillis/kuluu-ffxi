@@ -799,6 +799,11 @@ pub struct SessionState {
     /// ListStart/ListEnd frames; `tracked` follows s2c 0x0F5.
     #[serde(default)]
     pub widescan: WidescanList,
+
+    /// A local stop (c2s 0x0F6) ended tracking. Late s2c 0x0F5 positions that
+    /// were already in flight are ignored until the next Track request.
+    #[serde(skip)]
+    pub widescan_track_stopped: bool,
 }
 
 /// s2c 0x0CA INSPECT_MESSAGE: the checked PC's bazaar/seek message.
@@ -3563,9 +3568,22 @@ impl SessionState {
                 changed
             }
             AgentEvent::WidescanTrackUpdated { tracked } => {
+                if self.widescan_track_stopped {
+                    return false;
+                }
                 let changed = self.widescan.tracked != *tracked;
                 self.widescan.tracked = *tracked;
                 changed
+            }
+            AgentEvent::WidescanTrackStopped => {
+                let changed = self.widescan.tracked.is_some();
+                self.widescan.tracked = None;
+                self.widescan_track_stopped = true;
+                changed
+            }
+            AgentEvent::WidescanTrackRequested => {
+                self.widescan_track_stopped = false;
+                false
             }
             AgentEvent::AuctionMenuOpened => {
                 self.auction.open = true;
@@ -4521,6 +4539,13 @@ pub enum AgentEvent {
     WidescanTrackUpdated {
         tracked: Option<WidescanPos>,
     },
+
+    /// The player stopped tracking (c2s 0x0F6). Clears the tracked marker and
+    /// ignores s2c 0x0F5 positions until the next Track request.
+    WidescanTrackStopped,
+
+    /// The player asked to track an entity (c2s 0x0F5); 0x0F5 positions apply again.
+    WidescanTrackRequested,
 
     /// s2c 0x04C Open: the AH counter menu opened (lua_baseentity sendMenu).
     AuctionMenuOpened,

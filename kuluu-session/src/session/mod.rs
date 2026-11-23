@@ -4180,6 +4180,7 @@ async fn keepalive_loop(
                         }
                     }
                     Some(AgentCommand::WidescanTrack { act_index }) => {
+                        let _ = event_tx.send(AgentEvent::WidescanTrackRequested);
                         let payload = build_subpacket_tracking_start(sub_seq, act_index);
                         sub_seq = sub_seq.wrapping_add(1);
                         if let Err(e) = map
@@ -4209,7 +4210,7 @@ async fn keepalive_loop(
                         // like retail's client does — otherwise the compass
                         // pointer and map marker freeze on the last streamed
                         // position forever.
-                        let _ = event_tx.send(AgentEvent::WidescanTrackUpdated { tracked: None });
+                        let _ = event_tx.send(AgentEvent::WidescanTrackStopped);
                     }
                     Some(AgentCommand::FishingRequest { mode, para, para2 }) => {
                         let payload = build_subpacket_fishing(

@@ -121,6 +121,17 @@ fn widescan_list_builds_between_start_and_end_and_clears_on_zone_change() {
     s.apply_event(&AgentEvent::WidescanTrackUpdated { tracked: None });
     assert_eq!(s.widescan.tracked, None);
 
+    // A local stop ignores late 0x0F5 positions until the next Track request.
+    s.apply_event(&AgentEvent::WidescanTrackUpdated { tracked: Some(pos) });
+    s.apply_event(&AgentEvent::WidescanTrackStopped);
+    assert_eq!(s.widescan.tracked, None);
+    s.apply_event(&AgentEvent::WidescanTrackUpdated { tracked: Some(pos) });
+    assert_eq!(s.widescan.tracked, None);
+    s.apply_event(&AgentEvent::WidescanTrackRequested);
+    s.apply_event(&AgentEvent::WidescanTrackUpdated { tracked: Some(pos) });
+    assert_eq!(s.widescan.tracked, Some(pos));
+    s.apply_event(&AgentEvent::WidescanTrackUpdated { tracked: None });
+
     s.apply_event(&AgentEvent::WidescanListStart);
     s.apply_event(&AgentEvent::WidescanEntryReceived { entry: entry(4) });
     s.apply_event(&AgentEvent::ZoneChanged {
@@ -3006,6 +3017,8 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::WidescanEntryReceived { .. } => (),
         AgentEvent::WidescanListEnd { .. } => (),
         AgentEvent::WidescanTrackUpdated { .. } => (),
+        AgentEvent::WidescanTrackStopped => (),
+        AgentEvent::WidescanTrackRequested => (),
         AgentEvent::AuctionMenuOpened { .. } => (),
         AgentEvent::AuctionOpStarted { .. } => (),
         AgentEvent::AuctionBrowseResults { .. } => (),
