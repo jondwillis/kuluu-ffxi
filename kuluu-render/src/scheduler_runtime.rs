@@ -191,9 +191,17 @@ pub struct ActiveScheduler {
 
     branches: Branches,
 
-    /// The per-routine task graph when this entry runs an item completion. Its stages are
-    /// appended to `stages` as they dispatch, so stage queries read the same timeline.
+    /// The per-routine task graph when this entry runs a spell or item completion. Its stages
+    /// are appended to `stages` as they dispatch, so stage queries read the same timeline.
     tasks: Option<routine_tasks::RoutineTasks>,
+
+    /// True for an item completion task graph, whose Motion stages play on their authored clock.
+    item_motion: bool,
+
+    /// The asset set of the effect DAT this routine came from. Stage consumers resolve against
+    /// it before the entity's [`ActionAssets`], which keeps only its first writer: a Cure that
+    /// starts while a Stone routine still runs must find its sounds in the Cure DAT.
+    assets: Option<std::sync::Arc<ActionAssets>>,
 }
 
 impl ActiveScheduler {
@@ -231,6 +239,8 @@ impl ActiveScheduler {
             done_reported: false,
             branches,
             tasks: None,
+            item_motion: false,
+            assets: None,
         }
     }
 
@@ -280,6 +290,8 @@ impl ActiveScheduler {
             done_reported: false,
             branches,
             tasks: None,
+            item_motion: false,
+            assets: None,
         })
     }
 
@@ -302,13 +314,23 @@ impl ActiveScheduler {
             done_reported: false,
             branches,
             tasks: None,
+            item_motion: false,
+            assets: None,
         })
     }
 
-    /// An item completion `main` that runs its links as separate tasks, so blocking links hold
-    /// their callers (see [`routine_tasks`]). Falls back to the flatten when the graph needs a
-    /// feature the task executor does not model.
+    /// An item completion `main` run by [`Self::task_graph`]. Its Motion stages play on their
+    /// authored clock (docs/item-use-blocking-observations.json `item_motion_contract`).
     pub fn item_completion(lookup: &RoutineLookup) -> Option<Self> {
+        let mut active = Self::task_graph(lookup)?;
+        active.item_motion = active.tasks.is_some();
+        Some(active)
+    }
+
+    /// A completion `main` that runs its links as separate tasks, so blocking links hold their
+    /// callers (see [`routine_tasks`]). Falls back to the flatten when the graph needs a feature
+    /// the task executor does not model.
+    pub fn task_graph(lookup: &RoutineLookup) -> Option<Self> {
         let Some(tasks) = routine_tasks::RoutineTasks::from_main(lookup) else {
             return Self::from_routine(lookup, b"main");
         };
@@ -318,6 +340,12 @@ impl ActiveScheduler {
         });
         active.tasks = Some(tasks);
         Some(active)
+    }
+
+    /// Attaches the asset set of the effect DAT this routine was read from.
+    pub fn with_assets(mut self, assets: std::sync::Arc<ActionAssets>) -> Self {
+        self.assets = Some(assets);
+        self
     }
 
     /// Advances the task graph by `dt` seconds and returns the stages it dispatched, each
@@ -517,7 +545,15 @@ impl ActiveSchedulers {
     pub fn runs_item_tasks(&self, instance: u64) -> bool {
         self.routines
             .iter()
-            .any(|r| r.instance == instance && r.tasks.is_some())
+            .any(|r| r.instance == instance && r.item_motion)
+    }
+
+    /// The effect DAT assets of the routine instance `instance`, when it was dispatched with them.
+    pub fn routine_assets(&self, instance: u64) -> Option<&ActionAssets> {
+        self.routines
+            .iter()
+            .find(|r| r.instance == instance)
+            .and_then(|r| r.assets.as_deref())
     }
 
     /// True while any entry's AnimationLock interval covers its own current frame - the refcount>0
@@ -634,6 +670,18 @@ pub struct SchedulerStageEvent {
     pub stage: TimedStage,
 
     pub scheduler: [u8; 4],
+}
+
+/// The routine-DAT asset tier for `ev`: the emitting routine's own effect DAT assets when it
+/// carries them, else the entity's [`ActionAssets`].
+pub fn stage_dat_assets<'a>(
+    ev: &SchedulerStageEvent,
+    scheds: Option<&'a ActiveSchedulers>,
+    entity_assets: Option<&'a ActionAssets>,
+) -> Option<&'a ActionAssets> {
+    scheds
+        .and_then(|s| s.routine_assets(ev.identity.routine_instance))
+        .or(entity_assets)
 }
 
 /// A cutscene motion routine the cue `(actor, key)` named has finished - or
@@ -1614,7 +1662,7 @@ pub(crate) fn poll_global_effect_dir(
 #[cfg(not(target_arch = "wasm32"))]
 pub struct ParsedActionDat {
     pub schedulers: Vec<Scheduler>,
-    pub assets: ActionAssets,
+    pub assets: Arc<ActionAssets>,
 
     /// The kind 0x06 camera routes of the file, keyed by four-char name; a scheduler's
     /// CameraRoute stage names one of these (research/XIClient Game/Scheduler/Tags/0x04.cpp).
@@ -1661,8 +1709,8 @@ enum PendingActionDispatch {
     Action {
         actor_id: u32,
         target_id: Option<u32>,
-        /// Category 5: `main` runs as a task graph so its blocking links hold their callers.
-        item_completion: bool,
+        /// How the completion `main` runs.
+        executor: CompletionExecutor,
     },
     /// A named routine out of a file, on an actor, with a partner. Emotes and cutscene
     /// motions (the SCHEDULOR, LOADEVENTSCHEDULER2, LOADEXTSCHEDULER and MAPSCHEDULOR cues,
@@ -1748,7 +1796,7 @@ fn load_action_dat(root: Option<Arc<ffxi_dat::DatRoot>>, file_id: u32) -> Parsed
     report_effect_coverage(file_id, &report);
     ParsedActionDat {
         schedulers,
-        assets,
+        assets: Arc::new(assets),
         cameras,
     }
 }
@@ -1789,10 +1837,36 @@ fn report_effect_coverage(file_id: u32, report: &EffectCoverageReport) {
     }
 }
 
+/// How a completion effect DAT's `main` runs.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CompletionExecutor {
+    /// Every link is inlined at its call frame.
+    Flatten,
+    /// Links run as tasks, so blocking links hold their callers.
+    Tasks,
+    /// [`Self::Tasks`] with the item motion contract.
+    ItemTasks,
+}
+
+impl CompletionExecutor {
+    /// Spell and item completions run as task graphs. A spell `main` blocks on the caster's
+    /// finish routine (0x3C `shbk`), which blocks on the global `wash`, so the spell's own
+    /// sounds wait for the finish motion. Weapon skills, abilities and mob skills keep the
+    /// flatten.
+    pub fn for_category(action_kind: u8) -> Self {
+        match action_kind {
+            ffxi_proto::melee::CATEGORY_ITEM_FINISH => Self::ItemTasks,
+            ffxi_proto::melee::CATEGORY_MAGIC_FINISH => Self::Tasks,
+            _ => Self::Flatten,
+        }
+    }
+}
+
 /// Queue the spell's `main` routine on the caster with its assets and target. A completion
 /// effect alongside a running cast (or vice versa) is normal retail behaviour: the routine
 /// pushes instead of replacing, and the first writer's ActionAssets/ActionTarget stay put
-/// (the `_if_new` inserts keep them when the component was already present).
+/// (the `_if_new` inserts keep them when the component was already present). The routine
+/// carries its own DAT's assets, so its stages still resolve against this DAT.
 #[cfg(not(target_arch = "wasm32"))]
 fn apply_action_dispatch(
     parsed: &ParsedActionDat,
@@ -1800,11 +1874,11 @@ fn apply_action_dispatch(
     global: Option<&GlobalEffectDir>,
     actor_entity: Entity,
     target_entity: Option<Entity>,
-    item_completion: bool,
+    executor: CompletionExecutor,
     commands: &mut Commands,
 ) {
     // A spell DAT's `main` links the caster's own finish routine (0x3C `shbk`), which in turn
-    // links global-dir routines — so the flatten must span all three tiers.
+    // links global-dir routines — so the lookup must span all three tiers.
     let mut lookup = RoutineLookup::new().with_dat(&parsed.schedulers);
     if let Some(r) = actor_routines {
         lookup = lookup.with_actor(r);
@@ -1812,10 +1886,10 @@ fn apply_action_dispatch(
     if let Some(g) = global {
         lookup = lookup.with_dat(&g.schedulers);
     }
-    let active = if item_completion {
-        ActiveScheduler::item_completion(&lookup)
-    } else {
-        ActiveScheduler::from_routine(&lookup, b"main")
+    let active = match executor {
+        CompletionExecutor::ItemTasks => ActiveScheduler::item_completion(&lookup),
+        CompletionExecutor::Tasks => ActiveScheduler::task_graph(&lookup),
+        CompletionExecutor::Flatten => ActiveScheduler::from_routine(&lookup, b"main"),
     };
     let active = active.or_else(|| {
         parsed
@@ -1824,10 +1898,16 @@ fn apply_action_dispatch(
             .map(ActiveScheduler::from_scheduler)
     });
     let Some(active) = active else { return };
-    enqueue_routine(commands, actor_entity, active.with_target(target_entity));
+    enqueue_routine(
+        commands,
+        actor_entity,
+        active
+            .with_target(target_entity)
+            .with_assets(Arc::clone(&parsed.assets)),
+    );
     commands
         .entity(actor_entity)
-        .try_insert_if_new(parsed.assets.clone())
+        .try_insert_if_new((*parsed.assets).clone())
         .try_insert_if_new(ActionTarget(target_entity));
 }
 
@@ -2207,7 +2287,7 @@ pub fn poll_action_dat_tasks(
             PendingActionDispatch::Action {
                 actor_id,
                 target_id,
-                item_completion,
+                executor,
             } => {
                 let Some(&actor_entity) = tracked.by_id.get(&actor_id) else {
                     continue;
@@ -2220,7 +2300,7 @@ pub fn poll_action_dat_tasks(
                     global.as_deref(),
                     actor_entity,
                     target_entity,
-                    item_completion,
+                    executor,
                     &mut commands,
                 );
             }
@@ -2378,7 +2458,7 @@ pub fn poll_action_dat_tasks(
                     continue;
                 };
                 let assets = if let Some(parsed_b) = &parsed_b {
-                    let mut merged = parsed.assets.clone();
+                    let mut merged = (*parsed.assets).clone();
                     let mut a_ids: std::collections::HashSet<ffxi_dat::datid::DatId> =
                         merged.animations.iter().map(|an| an.id).collect();
                     merged.animations.extend(
@@ -2391,7 +2471,7 @@ pub fn poll_action_dat_tasks(
                     );
                     merged
                 } else {
-                    parsed.assets.clone()
+                    (*parsed.assets).clone()
                 };
                 if active
                     .stages
@@ -2438,6 +2518,7 @@ pub fn poll_action_dat_tasks(
 pub fn dispatch_sound_stages(
     mut events: MessageReader<SchedulerStageEvent>,
     q_actors: Query<&ActionAssets>,
+    q_scheds: Query<&ActiveSchedulers>,
     q_children: Query<&Children>,
     q_render: Query<&crate::ffxi_actor_render::FfxiRenderActor>,
     q_target: Query<&ActionTarget>,
@@ -2475,7 +2556,7 @@ pub fn dispatch_sound_stages(
             .and_then(|c| c.iter().find_map(|child| q_render.get(child).ok()))
             .map(|a| a.action_assets());
         let tiers = [
-            q_actors.get(ev.actor).ok(),
+            stage_dat_assets(ev, q_scheds.get(ev.actor).ok(), q_actors.get(ev.actor).ok()),
             actor_assets,
             global.as_ref().map(|g| &g.assets),
         ];
@@ -2498,7 +2579,11 @@ pub fn dispatch_sound_stages(
             sfx_writer.write(crate::audio::SfxEvent::new(res.se_id));
             continue;
         }
-        let target = q_target.get(ev.actor).ok().and_then(|t| t.0);
+        // The routine's own target first: the entity's ActionTarget keeps its first writer, so
+        // a self-cast Cure that starts during a Stone on a mob would site at the mob.
+        let target = ev
+            .target
+            .or_else(|| q_target.get(ev.actor).ok().and_then(|t| t.0));
         let origin = sound_origin_entity(res.on_caster, ev.actor, target);
         // The emitter's authored AudioRangeSetup (stage payload or the generator's 0x4C
         // block) drives the retail Calc3D law; an unauthored range falls to its class
@@ -2541,12 +2626,12 @@ pub fn dispatch_motion_stages(
             .is_ok_and(|s| s.runs_item_tasks(ev.identity.routine_instance));
         // research/xim EffectRoutineInterpolatedEffects.kt SkeletonAnimationInstance animationDirs — a skill's body motion is
         // resolved against the skill DAT's own clips first, then the caster's animation
-        // directories. ActionAssets lives on the tracked entity the scheduler runs on; the
-        // render actor is its child.
+        // directories. The skill DAT's clips ride on the routine (or on the tracked entity's
+        // ActionAssets); the render actor is the entity's child.
         let stage = ev.stage.stage;
         let clip = ffxi_dat::datid::DatId::from_name(&stage.id);
         let local_clips: &[ffxi_dat::skel_anim::SkeletonAnimation] = assets_holding(
-            q_assets.get(ev.actor).ok(),
+            stage_dat_assets(ev, q_scheds.get(ev.actor).ok(), q_assets.get(ev.actor).ok()),
             None,
             global.as_ref().map(|g| &g.assets),
             |a| {
@@ -3441,7 +3526,7 @@ pub fn dispatch_action_started(
             .get(actor_entity)
             .ok()
             .and_then(|l| skeleton_race_byte(&l.0));
-        let item_completion = action_kind == ffxi_proto::melee::CATEGORY_ITEM_FINISH;
+        let executor = CompletionExecutor::for_category(action_kind);
         let Some(file_id) = action_dat_file_id(
             action_id,
             animation,
@@ -3461,7 +3546,7 @@ pub fn dispatch_action_started(
                     global.as_deref(),
                     actor_entity,
                     target_entity,
-                    item_completion,
+                    executor,
                     &mut commands,
                 );
             }
@@ -3470,7 +3555,7 @@ pub fn dispatch_action_started(
                 PendingActionDispatch::Action {
                     actor_id,
                     target_id,
-                    item_completion,
+                    executor,
                 },
             ),
         }
@@ -6238,6 +6323,63 @@ mod tests {
         });
         app.update();
         std::mem::take(&mut app.world_mut().resource_mut::<CapturedSfx>().0)
+    }
+
+    /// A Cure completion that starts while a Stone routine still runs on the caster: the entity's
+    /// ActionAssets still hold the Stone DAT, which has no `0303` sep. The Cure routine's own
+    /// DAT assets resolve its se003037 on the caster and on its own target, not Stone's.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn a_routine_resolves_sounds_in_its_own_dat_over_the_entitys_first_writer() {
+        const STONE_SEP: [u8; 4] = *b"0301";
+        const CURE_SEP: [u8; 4] = *b"0303";
+        let mut app = App::new();
+        app.add_message::<SchedulerStageEvent>()
+            .add_message::<CutsceneMotionDone>()
+            .add_message::<crate::audio::SfxEvent>()
+            .init_resource::<Time>()
+            .init_resource::<CapturedSfx>()
+            .add_systems(
+                Update,
+                (tick_active_schedulers, dispatch_sound_stages, capture_sfx).chain(),
+            );
+        let mob_pos = Vec3::new(5.0, 0.0, 0.0);
+        let caster_pos = Vec3::new(0.0, 0.0, 1.0);
+        let mob = app
+            .world_mut()
+            .spawn(Transform::from_translation(mob_pos))
+            .id();
+        let cure = ActiveScheduler::from_scheduler(&make_scheduler(
+            *b"main",
+            vec![
+                stage(0, StageKind::SoundOnCaster, 0x53, CURE_SEP),
+                stage(0, StageKind::SoundOnTarget, 0x0b, CURE_SEP),
+            ],
+        ));
+        let caster = app
+            .world_mut()
+            .spawn((
+                Transform::from_translation(caster_pos),
+                sep_assets(STONE_SEP, 3015),
+                ActionTarget(Some(mob)),
+            ))
+            .id();
+        app.world_mut()
+            .entity_mut(caster)
+            .insert(ActiveSchedulers::one(
+                cure.with_target(Some(caster))
+                    .with_assets(Arc::new(sep_assets(CURE_SEP, 3037))),
+            ));
+        app.update();
+        let played = std::mem::take(&mut app.world_mut().resource_mut::<CapturedSfx>().0);
+        assert_eq!(
+            played.iter().map(|ev| ev.se_id).collect::<Vec<_>>(),
+            [3037, 3037]
+        );
+        assert!(
+            played.iter().all(|ev| ev.emitter == Some(caster_pos)),
+            "a self-target routine sites both sounds on the caster: {played:?}"
+        );
     }
 
     #[cfg(not(target_arch = "wasm32"))]
@@ -10262,7 +10404,7 @@ mod tests {
     fn empty_parsed() -> Arc<ParsedActionDat> {
         Arc::new(ParsedActionDat {
             schedulers: Vec::new(),
-            assets: ActionAssets::default(),
+            assets: Arc::default(),
             cameras: ActionDatCameras::new(),
         })
     }

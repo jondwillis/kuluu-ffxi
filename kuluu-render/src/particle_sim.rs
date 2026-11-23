@@ -1404,6 +1404,7 @@ fn arm_rumble_effect(
 pub fn spawn_particle_generators(
     mut events: MessageReader<SchedulerStageEvent>,
     q_actors: Query<(&Transform, Option<&ActionAssets>)>,
+    q_scheds: Query<&crate::scheduler_runtime::ActiveSchedulers>,
     q_action_target: Query<&crate::scheduler_runtime::ActionTarget>,
     attach: AttachQueries,
     global: Option<Res<GlobalEffectDir>>,
@@ -1423,9 +1424,14 @@ pub fn spawn_particle_generators(
         if ev.stage.stage.kind != StageKind::Particle {
             continue;
         }
-        let Ok((actor_xf, local_assets)) = q_actors.get(ev.actor) else {
+        let Ok((actor_xf, entity_assets)) = q_actors.get(ev.actor) else {
             continue;
         };
+        let local_assets = crate::scheduler_runtime::stage_dat_assets(
+            ev,
+            q_scheds.get(ev.actor).ok(),
+            entity_assets,
+        );
         let actor_assets = attach
             .children
             .get(ev.actor)

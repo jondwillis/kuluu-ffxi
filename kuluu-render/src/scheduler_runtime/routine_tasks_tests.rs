@@ -312,3 +312,97 @@ fn control_flow_graphs_keep_the_flatten() {
         "no main"
     );
 }
+
+// The shape of the Stone effect DAT (spell file 0xAF0 + 159): `main` blocks on the caster's
+// `shbk`, whose cast-finish sound generator fires at once and which then blocks on the global
+// `wash` for 60 units. The spell's own sound waits for both, about one second, as the
+// reference sound log shows (se005009, then se003015 1.14 s later).
+#[test]
+fn a_spell_main_sound_waits_for_the_blocking_finish_routine() {
+    let mut sound = stage(StageKind::SoundOnTarget, *b"0301", 0);
+    sound.stage.raw_type = 0x0b;
+    let mut wash_link = blocking(*b"wash", 0);
+    wash_link.stage.raw_type = 0x3b;
+    let schedulers = vec![
+        Scheduler {
+            name: *b"main",
+            stages: vec![blocking(*b"shbk", 2), sound, end()],
+        },
+        Scheduler {
+            name: *b"shbk",
+            stages: vec![marker(*b"ge3s", 1), wash_link, end()],
+        },
+        Scheduler {
+            name: *b"wash",
+            stages: vec![stage(StageKind::AnimationLock, [0; 4], 60), end()],
+        },
+    ];
+    let lookup = RoutineLookup::new().with_dat(&schedulers);
+    let mut active = ActiveScheduler::task_graph(&lookup).expect("spell graph");
+    let mut fired = HashMap::new();
+    for frame in 0..240u32 {
+        for (_, stage) in active.tick_tasks(1.0 / ROUTINE_FPS) {
+            fired.entry(stage.stage.id).or_insert(frame);
+        }
+    }
+    let finish = fired[b"ge3s"];
+    let spell_sound = fired[b"0301"];
+    assert!(
+        (60..=70).contains(&(spell_sound - finish)),
+        "the spell sound follows the finish sound by the held wash ({finish} -> {spell_sound})"
+    );
+    let flat = ActiveScheduler::from_routine(&lookup, b"main").unwrap();
+    let flat_frame = |id: &[u8; 4]| {
+        flat.stages
+            .iter()
+            .find(|stage| stage.stage.id == *id)
+            .unwrap()
+            .frame
+    };
+    assert!(
+        flat_frame(b"0301") - flat_frame(b"ge3s") < 5,
+        "the flatten never holds the caller"
+    );
+}
+
+#[test]
+fn spell_task_graphs_keep_the_completion_motion_path() {
+    let schedulers = vec![Scheduler {
+        name: *b"main",
+        stages: vec![marker(*b"a001", 1), end()],
+    }];
+    let lookup = RoutineLookup::new().with_dat(&schedulers);
+    let mut scheds = ActiveSchedulers::one(ActiveScheduler::task_graph(&lookup).unwrap());
+    let spell = scheds.routines[0].instance;
+    scheds.push(ActiveScheduler::item_completion(&lookup).unwrap());
+    let item = scheds.routines[1].instance;
+    assert!(scheds.routines[0].tasks.is_some());
+    assert!(!scheds.runs_item_tasks(spell));
+    assert!(scheds.runs_item_tasks(item));
+}
+
+#[test]
+fn only_spell_and_item_completions_run_task_graphs() {
+    use ffxi_proto::melee::{
+        CATEGORY_ABILITY_FINISH, CATEGORY_ITEM_FINISH, CATEGORY_MAGIC_FINISH,
+        CATEGORY_MOB_SKILL_FINISH, CATEGORY_SKILL_FINISH,
+    };
+    assert_eq!(
+        CompletionExecutor::for_category(CATEGORY_MAGIC_FINISH),
+        CompletionExecutor::Tasks
+    );
+    assert_eq!(
+        CompletionExecutor::for_category(CATEGORY_ITEM_FINISH),
+        CompletionExecutor::ItemTasks
+    );
+    for category in [
+        CATEGORY_SKILL_FINISH,
+        CATEGORY_ABILITY_FINISH,
+        CATEGORY_MOB_SKILL_FINISH,
+    ] {
+        assert_eq!(
+            CompletionExecutor::for_category(category),
+            CompletionExecutor::Flatten
+        );
+    }
+}

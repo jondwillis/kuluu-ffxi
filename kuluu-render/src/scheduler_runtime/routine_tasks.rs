@@ -1,4 +1,4 @@
-//! Per-instance routine tasks for item completion effects.
+//! Per-instance routine tasks for item and spell completion effects.
 //!
 //! The generic flatten inlines every link at its call frame, so a blocking link (0x3B/0x3C)
 //! never holds its caller. An item `main` blocks on the caster's `shit`, which blocks on the
@@ -20,8 +20,9 @@
 //! - New children run before their creator on later passes, so a child destroyed in a pass
 //!   releases a parent that can still update in that pass.
 //!
-//! Only item completion selects this executor. Spell, weapon skill and melee routines keep the
-//! flatten.
+//! Item and spell completions select this executor. A spell `main` blocks on the caster's finish
+//! routine (`shbk`), which blocks on `wash`, so the spell's own sounds and sparks wait for it.
+//! Weapon skill, ability and melee routines keep the flatten.
 
 use super::*;
 
@@ -60,7 +61,7 @@ struct Task {
     lifecycle: Lifecycle,
 }
 
-/// The running task graph of one item completion routine instance.
+/// The running task graph of one completion routine instance.
 #[derive(Debug, Clone)]
 pub struct RoutineTasks {
     program: Arc<Program>,
