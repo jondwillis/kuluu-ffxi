@@ -1,0 +1,671 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-r5i5.4.2",
+ "scope": "Stacked nonuniform ancestor scale through the original ordinary actor matrix dispatch, and live confirmation on model 2620 idle. Research only.",
+ "identity": {
+  "original_execution": {
+   "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+   "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+   "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+   "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+   "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+   "game_version": "30261006_0",
+   "local_reference_changes": "none",
+   "settings": "Direct original-instruction execution with initialized contexts. No renderer, baseline profile, account, server, fonts, addons or overlays were exercised."
+  },
+  "live_reference": {
+   "reference": "build/reference-november (4cb22de), launcher baseline profile, effective settings match=true",
+   "game_version": "30261102_0",
+   "ffximain_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+   "code_identity": "Generated C for the dispatcher (0x100347d0), actor caller (0x1002a140), consumer (0x10034620) and right-scale helper (0x10027e90) is instruction-identical between the research build and 30261102_0 apart from data addresses."
+  }
+ },
+ "method": {
+  "original_execution": "Extends artifacts/root-motion-dispatch-20261108/verify.py (sha256 f8aaa4ac93ff9d3fb68b7a0163cf5343bdd253d94966a8d1e9ae84e68d84e8fc). Continuous caller contexts run preparation, consumption and both dispatch passes on a three-joint chain with scaled parent and child. A direct N-joint entry runs original consumption and the two dispatch calls the caller issues.",
+  "verifier": "artifacts/r5i5.4.2-c7a1/stacked-scale/verify.py (untracked)",
+  "verifier_sha256": "64036023dff2c6bed4fc4edf90b91893d55e4a57944b171497017000b631b10f",
+  "report_sha256": "d4b52c5d46f90fbd157b35fc267bb7e51abd9f6c33e5f24add7c6b3515374e68",
+  "live": "Read-only guest-memory getters on an owned baseline reference: entity ActorPointer, skeleton object at actor+0x6b8, published joint matrices at object+0x14; skinned mesh output arrays of the model mesh resources.",
+  "matrix_absolute_tolerance": 5e-05,
+  "arithmetic": "Python finite arithmetic approximates bounded x87 instructions."
+ },
+ "coverage": {
+  "caller_contexts": 128,
+  "caller_contexts_differing_from_direct_affine": 95,
+  "scale_pairs": [
+   [
+    "negative_mixed",
+    [
+     -1.0,
+     2.0,
+     3.0
+    ],
+    [
+     1.5,
+     -0.5,
+     2.0
+    ]
+   ],
+   [
+    "nonuniform_non_reciprocal",
+    [
+     2.0,
+     3.0,
+     4.0
+    ],
+    [
+     0.5,
+     2.0,
+     1.5
+    ]
+   ],
+   [
+    "reciprocal",
+    [
+     0.5,
+     1.5,
+     0.5
+    ],
+    [
+     2.0,
+     0.6666666666666666,
+     2.0
+    ]
+   ],
+   [
+    "uniform_non_reciprocal",
+    [
+     1.4,
+     1.4,
+     1.4
+    ],
+    [
+     0.6,
+     0.6,
+     0.6
+    ]
+   ]
+  ],
+  "rotations": {
+   "identity": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "z_quarter": [
+    0,
+    0,
+    0.7071067811865475,
+    0.7071067811865476
+   ],
+   "x_quarter": [
+    0.7071067811865475,
+    0,
+    0,
+    0.7071067811865476
+   ],
+   "oblique": [
+    0.20739033894608505,
+    -0.4147806778921701,
+    0.3110855084191276,
+    0.8295613557843402
+   ]
+  },
+  "root_record_scales": [
+   [
+    1,
+    1,
+    1
+   ],
+   [
+    1.5,
+    0.5,
+    2.0
+   ]
+  ],
+  "direct_entry_crosscheck_max_error": 0.0,
+  "model_contexts": [
+   {
+    "dump": "m2620-idl0.json",
+    "anim": "idl0",
+    "frame": 0,
+    "joints": 81,
+    "cumulative_rule_error": 3.4393016978828683e-07,
+    "direct_affine_error": 0.6573995316774159
+   },
+   {
+    "dump": "m2620-idl0.json",
+    "anim": "idl0",
+    "frame": 8,
+    "joints": 81,
+    "cumulative_rule_error": 4.503049296777917e-07,
+    "direct_affine_error": 0.6460980775655933
+   },
+   {
+    "dump": "m2620-idl0.json",
+    "anim": "idl0",
+    "frame": 16,
+    "joints": 81,
+    "cumulative_rule_error": 3.3093314533161333e-07,
+    "direct_affine_error": 0.6567055348379873
+   },
+   {
+    "dump": "m2620-idl0.json",
+    "anim": "idl0",
+    "frame": 24,
+    "joints": 81,
+    "cumulative_rule_error": 3.8399145152467895e-07,
+    "direct_affine_error": 0.6574256290525189
+   },
+   {
+    "dump": "m2620-idl0.json",
+    "anim": "idl0",
+    "frame": 32,
+    "joints": 81,
+    "cumulative_rule_error": 3.4393016978828683e-07,
+    "direct_affine_error": 0.6573995316774159
+   }
+  ]
+ },
+ "observations": [
+  {
+   "name": "stacked_cumulative_scale",
+   "contract": "Each joint carries the componentwise product of its own sampled scale and its parent cumulative scale. Two or more scaled ancestors multiply; reciprocal scales cancel."
+  },
+  {
+   "name": "child_offset_scale",
+   "contract": "A child offset is scaled by the parent cumulative scale in the parent unscaled frame before hierarchy composition."
+  },
+  {
+   "name": "final_basis_scale",
+   "contract": "The final pass scales each completed unscaled world basis row by the joint cumulative scale. Rotated intermediate joints introduce no shear."
+  },
+  {
+   "name": "model_2620_idle_live",
+   "contract": "Live model 2620 idle joint 30 publishes an orthogonal basis of length 0.85 (actor scale) under joint 29 scale [0.5,1.5,0.5]. Four live snapshots fit the cumulative rule within 0.004 and differ from direct affine by 0.64."
+  },
+  {
+   "name": "model_2620_skinning_live",
+   "contract": "The reference skinned output of both model 2620 meshes equals Kuluu-decoded vertices skinned by the live joint matrices within 0.0013."
+  }
+ ],
+ "vectors": [
+  {
+   "scale_pair": "reciprocal",
+   "parent_scale": [
+    0.5,
+    1.5,
+    0.5
+   ],
+   "child_scale": [
+    2.0,
+    0.6666666666666666,
+    2.0
+   ],
+   "parent_rotation": "z_quarter",
+   "child_rotation": "x_quarter",
+   "parents": [
+    0,
+    0,
+    1
+   ],
+   "matrices": [
+    [
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     1.7114270889351246e-08,
+     0.4999999701976776,
+     0.0,
+     0.0,
+     -1.4999998807907104,
+     5.134281266805374e-08,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.5,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     3.422854177870249e-08,
+     0.9999999403953552,
+     0.0,
+     0.0,
+     -3.4228538225988814e-08,
+     1.1715931027525724e-15,
+     0.9999999403953552,
+     0.0,
+     0.9999998807907104,
+     -3.4228538225988814e-08,
+     3.422854177870249e-08,
+     0.0,
+     -1.999999761581421,
+     1.0268562533610748e-07,
+     0.0,
+     1.0
+    ]
+   ],
+   "direct_affine_error": 2.0000001192092896
+  },
+  {
+   "scale_pair": "reciprocal",
+   "parent_scale": [
+    0.5,
+    1.5,
+    0.5
+   ],
+   "child_scale": [
+    2.0,
+    0.6666666666666666,
+    2.0
+   ],
+   "parent_rotation": "oblique",
+   "child_rotation": "oblique",
+   "parents": [
+    0,
+    0,
+    1
+   ],
+   "matrices": [
+    [
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     0.2311827838420868,
+     0.17204302549362183,
+     0.40860214829444885,
+     0.0,
+     -1.0322580337524414,
+     1.0806450843811035,
+     0.1290322244167328,
+     0.0,
+     -0.2795698940753937,
+     -0.301075279712677,
+     0.2849462330341339,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     -0.47993990778923035,
+     -0.08509654551744461,
+     0.8731644749641418,
+     0.0,
+     -0.8620648980140686,
+     0.2304312139749527,
+     -0.4513816833496094,
+     0.0,
+     -0.1627933531999588,
+     -0.9693606495857239,
+     -0.18395189940929413,
+     0.0,
+     -1.0645160675048828,
+     2.161290168762207,
+     0.2580644488334656,
+     1.0
+    ]
+   ],
+   "direct_affine_error": 0.8676147232897533
+  },
+  {
+   "scale_pair": "uniform_non_reciprocal",
+   "parent_scale": [
+    1.4,
+    1.4,
+    1.4
+   ],
+   "child_scale": [
+    0.6,
+    0.6,
+    0.6
+   ],
+   "parent_rotation": "x_quarter",
+   "child_rotation": "z_quarter",
+   "parents": [
+    0,
+    0,
+    1
+   ],
+   "matrices": [
+    [
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     1.399999976158142,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     4.7919957779640754e-08,
+     1.3999998569488525,
+     0.0,
+     0.0,
+     -1.3999998569488525,
+     4.7919957779640754e-08,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     2.875197679941266e-08,
+     2.875197324669898e-08,
+     0.8399999141693115,
+     0.0,
+     -0.8399999737739563,
+     9.841382528989729e-16,
+     2.875197324669898e-08,
+     0.0,
+     0.0,
+     -0.8399999737739563,
+     2.875197679941266e-08,
+     0.0,
+     1.0,
+     9.583991555928151e-08,
+     2.799999713897705,
+     1.0
+    ]
+   ],
+   "direct_affine_error": 2.861022947442393e-07
+  },
+  {
+   "scale_pair": "nonuniform_non_reciprocal",
+   "parent_scale": [
+    2.0,
+    3.0,
+    4.0
+   ],
+   "child_scale": [
+    0.5,
+    2.0,
+    1.5
+   ],
+   "parent_rotation": "identity",
+   "child_rotation": "identity",
+   "parents": [
+    0,
+    0,
+    1
+   ],
+   "matrices": [
+    [
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     2.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     3.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     4.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     6.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     6.0,
+     0.0,
+     1.0,
+     6.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "direct_affine_error": 0.0
+  },
+  {
+   "scale_pair": "nonuniform_non_reciprocal",
+   "parent_scale": [
+    2.0,
+    3.0,
+    4.0
+   ],
+   "child_scale": [
+    0.5,
+    2.0,
+    1.5
+   ],
+   "parent_rotation": "oblique",
+   "child_rotation": "z_quarter",
+   "parents": [
+    0,
+    0,
+    1
+   ],
+   "matrices": [
+    [
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     0.9247311353683472,
+     0.6881721019744873,
+     1.6344085931777954,
+     0.0,
+     -2.064516067504883,
+     2.161290168762207,
+     0.2580644488334656,
+     0.0,
+     -2.2365591526031494,
+     -2.408602237701416,
+     2.2795698642730713,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     -0.6881719827651978,
+     0.7204300165176392,
+     0.08602150529623032,
+     0.0,
+     -2.774193286895752,
+     -2.064516067504883,
+     -4.903225421905518,
+     0.0,
+     -3.3548388481140137,
+     -3.612903356552124,
+     3.4193549156188965,
+     0.0,
+     -3.1290321350097656,
+     4.322580337524414,
+     0.5161288976669312,
+     1.0
+    ]
+   ],
+   "direct_affine_error": 1.6344082176044417
+  },
+  {
+   "scale_pair": "negative_mixed",
+   "parent_scale": [
+    -1.0,
+    2.0,
+    3.0
+   ],
+   "child_scale": [
+    1.5,
+    -0.5,
+    2.0
+   ],
+   "parent_rotation": "x_quarter",
+   "child_rotation": "oblique",
+   "parents": [
+    0,
+    0,
+    1
+   ],
+   "matrices": [
+    [
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     -1.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     6.845708355740499e-08,
+     1.9999998807907104,
+     0.0,
+     0.0,
+     -2.999999761581421,
+     1.0268562533610748e-07,
+     0.0,
+     1.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    [
+     -0.693548321723938,
+     1.2258063554763794,
+     -0.5161290764808655,
+     0.0,
+     0.6881720423698425,
+     0.08602145314216614,
+     -0.7204300165176392,
+     0.0,
+     -3.3548388481140137,
+     -3.4193549156188965,
+     -3.612903118133545,
+     0.0,
+     1.0,
+     1.3691416711480997e-07,
+     3.999999761581421,
+     1.0
+    ]
+   ],
+   "direct_affine_error": 4.903225710315089
+  }
+ ],
+ "kuluu_comparison": {
+  "composition": "Kuluu HierarchyComposition::ActorDispatch already implements this contract. No composition change was required.",
+  "runtime": "A Kuluu bone trace of the same live NPC fits the cumulative rule within 0.004 in joint position and matches joint 29 and 30 basis lengths.",
+  "visual": "Paired captures at four NPC headings match in pose. Residual framing differences come from camera placement and actor root height, which this study does not cover."
+ },
+ "limits": [
+  "Root record scale is applied by the dispatcher. The covered sampler keeps root scale at unity (skeletal-chain-readiness observations), so Kuluu ignores it.",
+  "Live reading covers model 2620 idle only. Models 1307 and 2510 were compared visually, not by readback.",
+  "The earlier trial conclusion that the reference matches direct affine was a visual inference at one heading. These readbacks supersede it."
+ ],
+ "related": [
+  "docs/skeletal-actor-matrix-dispatch-observations.json"
+ ],
+ "evidence_directory": "artifacts/r5i5.4.2-c7a1"
+}

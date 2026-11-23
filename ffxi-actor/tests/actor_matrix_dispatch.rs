@@ -108,6 +108,39 @@ fn observation(variable: &str, expected_sha256: &str) -> Value {
     serde_json::from_slice(&bytes).unwrap()
 }
 
+/// Original-execution vectors with a scaled parent and a scaled child, recorded in the tracked observation document.
+#[test]
+fn stacked_ancestor_scale_matches_original_vectors() {
+    let doc: Value = serde_json::from_str(include_str!(
+        "../../docs/skeletal-actor-stacked-scale-observations.json"
+    ))
+    .unwrap();
+    let rotations = &doc["coverage"]["rotations"];
+    let vectors = doc["vectors"].as_array().unwrap();
+    assert!(vectors.len() >= 6);
+    let mut max_error = 0.0;
+    let mut differs_from_affine = 0;
+    for (index, case) in vectors.iter().enumerate() {
+        let mut records = vec![KeyFrameTransform::default(); 3];
+        records[1].rotation = floats(&rotations[case["parent_rotation"].as_str().unwrap()]);
+        records[1].scale = floats(&case["parent_scale"]);
+        records[2].rotation = floats(&rotations[case["child_rotation"].as_str().unwrap()]);
+        records[2].scale = floats(&case["child_scale"]);
+        let skeleton = rig(&case["parents"], true, [0.0; 3]);
+        compare(
+            &pose(&skeleton, &records, 0),
+            &case["matrices"],
+            &format!("stacked {index}"),
+            &mut max_error,
+        );
+        if case["direct_affine_error"].as_f64().unwrap() > 5e-5 {
+            differs_from_affine += 1;
+        }
+    }
+    // The selection must include rotated stacked cases that the direct-affine policy cannot reproduce.
+    assert!(differs_from_affine >= 4);
+}
+
 #[test]
 #[ignore = "Requires explicitly supplied immutable original-observation reports"]
 fn original_actor_dispatch_matrices_match() {
