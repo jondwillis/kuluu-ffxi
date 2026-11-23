@@ -826,13 +826,32 @@ pub struct ActionAssets {
     pub sph_names: HashSet<[u8; 4]>,
 }
 
+/// When the client reads the resource file an asset set came from. This decides the scale of
+/// its D3m vertex colours.
+///
+/// FFXiMain.dll (reference-november) doubles D3m vertex colour bytes in place, clamped at
+/// 0xFF, only while its zone loader reads the zone DAT. Guest-memory readbacks agree: Al
+/// Zahbi's zone meshes authored at `40404040` are resident as `80808080`. The ROM/0/0.DAT
+/// meshes and Wasp Sting's effect DAT 0x81EA meshes keep their authored bytes.
+#[cfg(not(target_arch = "wasm32"))]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum EffectFileLoad {
+    /// Part of the zone load: the zone DAT and the weather and sky meshes it carries. Its
+    /// meshes keep the doubled form that [`ffxi_dat::d3m::D3m::parse`] produces.
+    ZoneLoad,
+    /// Read at any other time: the global effect files at startup and the per-action effect
+    /// DATs on demand. Its meshes get the raw D3DCOLOR scale.
+    OutsideZoneLoad,
+}
+
 #[cfg(not(target_arch = "wasm32"))]
 impl ActionAssets {
-    /// Gives every mesh the raw vertex colours of a resource loaded outside a zone load
-    /// ([`ffxi_dat::d3m::D3m::keep_raw_vertex_colors`]). The client loads the primary global
-    /// effect file at startup, so its meshes are never doubled. The secondary half and the
-    /// per-action effect files keep the doubled form until their resident bytes are read back.
-    pub(crate) fn keep_raw_d3m_vertex_colors(&mut self) {
+    /// Gives every mesh the vertex colour scale of a file read in the `load` context. Call it
+    /// once, on the assets of one freshly parsed file, before it merges into another tier.
+    pub(crate) fn apply_d3m_load_context(&mut self, load: EffectFileLoad) {
+        if load == EffectFileLoad::ZoneLoad {
+            return;
+        }
         for d3m in self.d3ms.values_mut().chain(self.d3ms_by_dir.values_mut()) {
             d3m.keep_raw_vertex_colors();
         }
@@ -1457,8 +1476,9 @@ fn read_global_effect_file(
     let (scheds, mut file_assets, report, _cameras) = parse_action_bytes_reporting(&bytes);
     if primary {
         schedulers.extend(scheds);
-        file_assets.keep_raw_d3m_vertex_colors();
     }
+    // Both halves load at startup, never inside a zone load.
+    file_assets.apply_d3m_load_context(EffectFileLoad::OutsideZoneLoad);
     assets.extend_missing_from(&file_assets);
     report_effect_coverage(file_id, &report);
     Ok(path)
@@ -1721,8 +1741,10 @@ impl ActionDatCache {
 // pre-existing "no effect" behaviour instead of re-spawning a load per cast.
 #[cfg(not(target_arch = "wasm32"))]
 fn load_action_dat(root: Option<Arc<ffxi_dat::DatRoot>>, file_id: u32) -> ParsedActionDat {
-    let (schedulers, assets, report, cameras) =
+    let (schedulers, mut assets, report, cameras) =
         parse_action_bytes_reporting(&read_dat_bytes(root, file_id));
+    // An action requests its effect DAT on demand, after the zone load has finished.
+    assets.apply_d3m_load_context(EffectFileLoad::OutsideZoneLoad);
     report_effect_coverage(file_id, &report);
     ParsedActionDat {
         schedulers,
@@ -7940,6 +7962,80 @@ mod tests {
         let far = mesh.vertices[2].color;
         assert_eq!(far[..3], [0.0; 3]);
         assert!((far[3] - raw).abs() < 1e-6, "{far:?}");
+    }
+
+    // Wasp Sting's effect DAT 0x81EA authors its `2111` mesh at 80808080. The reference reads
+    // the file on demand and keeps that byte, so the loaded mesh carries 0x80/255.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn installed_action_dat_meshes_keep_raw_vertex_colors() {
+        const WASP_STING_EFFECT_DAT: u32 = 0x81EA;
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let parsed = load_action_dat(Some(Arc::new(root)), WASP_STING_EFFECT_DAT);
+        let mesh = parsed
+            .assets
+            .d3ms
+            .get(b"2111")
+            .expect("0x81EA holds mesh 2111");
+        let raw = 128.0 / 255.0;
+        for v in &mesh.vertices {
+            for c in v.color {
+                assert!((c - raw).abs() < 1e-6, "{:?}", v.color);
+            }
+        }
+    }
+
+    // The secondary global file (ROM/1/0.DAT) is read at startup like the primary, and it holds
+    // no D3m mesh at all, so it has no vertex colours to scale.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn installed_secondary_global_file_carries_no_d3m_meshes() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let assets = read_global_effect_secondary(Some(&root));
+        assert!(!assets.mmbs.is_empty(), "the secondary half did not load");
+        assert!(assets.d3ms.is_empty() && assets.d3ms_by_dir.is_empty());
+    }
+
+    // A zone-load file keeps the doubled byte/128 form; any other file gets byte/255.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn d3m_load_context_doubles_only_zone_load_meshes() {
+        const MESH: [u8; 4] = *b"arf1";
+        let authored = 0x40 as f32 / ffxi_dat::d3m::VERTEX_COLOR_DIVISOR;
+        let mesh = ffxi_dat::d3m::D3m {
+            name: MESH,
+            num_triangles: 1,
+            texture_name: [b' '; 16],
+            vertices: vec![
+                ffxi_dat::d3m::D3mVertex {
+                    pos: [0.0; 3],
+                    normal: [0.0, 1.0, 0.0],
+                    color: [authored; 4],
+                    uv: [0.0; 2],
+                };
+                3
+            ],
+        };
+        let assets_for = |load| {
+            let mut assets = ActionAssets::default();
+            assets.d3ms.insert(MESH, mesh.clone());
+            assets.d3ms_by_dir.insert((*b"soke", MESH), mesh.clone());
+            assets.apply_d3m_load_context(load);
+            assets
+        };
+        let zone = assets_for(EffectFileLoad::ZoneLoad);
+        let other = assets_for(EffectFileLoad::OutsideZoneLoad);
+        for (assets, want) in [(&zone, 0x40 as f32 / 128.0), (&other, 0x40 as f32 / 255.0)] {
+            for d3m in [&assets.d3ms[&MESH], &assets.d3ms_by_dir[&(*b"soke", MESH)]] {
+                for c in d3m.vertices[0].color {
+                    assert!((c - want).abs() < 1e-6, "{c} != {want}");
+                }
+            }
+        }
     }
 
     #[cfg(not(target_arch = "wasm32"))]
