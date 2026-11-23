@@ -13470,12 +13470,11 @@
   {
    "family": "map",
    "scenario": "Map: Change Map picker (Search by Area region list)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-rvly.3",
-   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e8 (pairs/chmap_65063.png, chmap2_65088.png)",
+   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e8 (pairs/chmap_65063.png, chmap2_65088.png); Kuluu a86cde91 artifacts/rvly.3-c7a1/s2/b-regions.png, c-scrolled.png, s3/d-areas.png",
    "identity": "november-instrumented-audio",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu lists Floor 1-5 plus unrelated zones; reference lists Current Area and owned-map regions with counts"
+   "reason": "Re-trial 2026-11-23 after a86cde91: Change Map lists Current Area then the owned-map regions with counts (San d'Oria [4], Ronfaure [2], Zulkheim [3], Norvallen [1], ...) in the reference order, then the region's areas with short names; choosing returns to the Map menu with Change Map focused."
   },
   {
    "family": "map",
