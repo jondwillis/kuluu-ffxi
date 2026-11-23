@@ -473,6 +473,7 @@ pub mod text_size {
 /// highlight on the focused row/slot. These are deliberate tunings (retail
 /// ships no palette file to scrape), named here per no-magic-numbers.
 pub mod theme {
+    use bevy::color::palettes::css;
     use bevy::prelude::Color;
 
     pub const FRAME_BG: Color = Color::srgba(0.05, 0.07, 0.16, 0.88);
@@ -487,6 +488,9 @@ pub mod theme {
     pub const TITLE: Color = Color::srgb(0.80, 0.89, 1.0);
     pub const TEXT: Color = Color::srgb(0.91, 0.92, 0.95);
     pub const MUTED: Color = Color::srgb(0.58, 0.63, 0.74);
+    pub const COIN_HIGHLIGHT: Color = Color::Srgba(css::KHAKI);
+    pub const COIN_FACE: Color = Color::Srgba(css::GOLD);
+    pub const COIN_EDGE: Color = Color::Srgba(css::DARK_GOLDENROD);
     pub const CURSOR: Color = Color::srgb(1.0, 0.84, 0.36);
     pub const CURSOR_BG: Color = Color::srgba(0.20, 0.28, 0.45, 0.65);
     pub const CELL_BG: Color = Color::srgba(0.10, 0.13, 0.24, 0.85);

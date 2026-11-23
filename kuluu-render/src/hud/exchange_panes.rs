@@ -30,7 +30,6 @@ const GRID_COLS: u16 = 4;
 pub(super) const CELL_PX: f32 = 32.0;
 const BUTTON_PX: f32 = 34.0;
 const GIL_FIELD_SIZE: (f32, f32) = (84.0, 16.0);
-const COIN_PX: f32 = 14.0;
 /// The flat fill of the gil field until its art loads.
 pub(super) const GIL_FIELD_BG: Color = Color::srgba(0.62, 0.30, 0.40, 0.9);
 
@@ -173,16 +172,7 @@ pub(super) fn spawn_gil_row(
                     TextColor(theme::TEXT),
                     TextLayout::no_wrap(),
                 ));
-                gil.spawn((
-                    super::gil_panel::GilCoin,
-                    Node {
-                        width: Val::Px(COIN_PX),
-                        height: Val::Px(COIN_PX),
-                        display: Display::None,
-                        ..default()
-                    },
-                    ImageNode::default(),
-                ));
+                gil.spawn(super::gil_panel::gil_coin());
             });
     });
 }
@@ -263,6 +253,9 @@ mod tests {
         let inner = PANE_WIDTH_PX - 2.0 * (PANE_PADDING_PX + 1.0);
         assert!(grid + GAP_PX + BUTTON_PX <= inner);
         // The amount, its unit and the coin leave room for a name.
-        assert!(GIL_FIELD_SIZE.0 + COIN_PX + 4.0 * GAP_PX + 12.0 < inner - 40.0);
+        assert!(
+            GIL_FIELD_SIZE.0 + super::super::gil_panel::COIN_SIZE.pt() + 4.0 * GAP_PX + 12.0
+                < inner - 40.0
+        );
     }
 }

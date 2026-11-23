@@ -168,7 +168,7 @@
    "description": "Lines that use Val::Px",
    "crates": {
     "kuluu": 179,
-    "kuluu-render": 920
+    "kuluu-render": 916
    },
    "files": {
     "kuluu-render/src/byte_space_ui/bevy_phase_oracle.rs": 21,
@@ -197,9 +197,9 @@
     "kuluu-render/src/hud/equipment_screen/wardrobe_badges.rs": 15,
     "kuluu-render/src/hud/event_query.rs": 10,
     "kuluu-render/src/hud/event_subtitle.rs": 2,
-    "kuluu-render/src/hud/exchange_panes.rs": 22,
+    "kuluu-render/src/hud/exchange_panes.rs": 20,
     "kuluu-render/src/hud/gauge.rs": 8,
-    "kuluu-render/src/hud/gil_panel.rs": 6,
+    "kuluu-render/src/hud/gil_panel.rs": 4,
     "kuluu-render/src/hud/graphics_debug.rs": 8,
     "kuluu-render/src/hud/help_desk.rs": 22,
     "kuluu-render/src/hud/item_grid.rs": 5,

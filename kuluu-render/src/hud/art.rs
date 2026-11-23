@@ -22,7 +22,7 @@ impl PluginGroup for HudArtPlugins {
     }
 }
 
-/// Selects Kuluu's scalable artwork for shared pointers and compact item slots.
+/// Selects Kuluu's scalable artwork for shared pointers, compact item slots and gil coins.
 pub struct OwnedVectorArtPlugin;
 
 impl Plugin for OwnedVectorArtPlugin {
@@ -36,7 +36,7 @@ impl Plugin for OwnedVectorArtPlugin {
     }
 }
 
-/// Selects client-install artwork for shared pointers and compact item slots during comparison runs.
+/// Selects client-install artwork for shared pointers, compact item slots and gil coins during comparison runs.
 pub struct ClientDatArtPlugin;
 
 impl Plugin for ClientDatArtPlugin {
@@ -46,7 +46,8 @@ impl Plugin for ClientDatArtPlugin {
             "select only one HUD art provider"
         );
         app.insert_resource(ClientDatCompactPlates)
-            .insert_resource(HudCursorArt::ClientDat);
+            .insert_resource(HudCursorArt::ClientDat)
+            .add_systems(Update, super::gil_panel::load_comparison_coins);
     }
 }
 
