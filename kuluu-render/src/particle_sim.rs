@@ -8726,6 +8726,68 @@ mod tests {
         assert!(z_at(1.0) > 3.5, "end height {}", z_at(1.0));
     }
 
+    // The Detonation skillchain DAT (spell table 0xCC6, ROM/13/12.DAT) opens with two gold rings,
+    // ren_/rn00 and rn01. Each is a screen (Xyz) billboard of the flat XY quad `rn  `, so the
+    // ring faces the camera around the target, as the reference draws it from an off-axis camera. Its x/y tracks rnx0 run 0 -> 0, seeded from the 1.7 init
+    // scale, so the ring closes in on the target over its life instead of never drawing.
+    #[test]
+    fn real_dat_detonation_ring_faces_the_camera_and_closes_in() {
+        const DETONATION_FILE_ID: u32 = 0xCC6;
+        const DIR: [u8; 4] = *b"ren_";
+        let Some(bytes) = zone_bytes(DETONATION_FILE_ID) else {
+            return;
+        };
+        let assets = crate::scheduler_runtime::parse_action_bytes(&bytes).1;
+        let Some(def) = assets.particle_defs_by_dir.get(&(DIR, *b"rn00")).copied() else {
+            eprintln!("skipping: this install has no ren_/rn00");
+            return;
+        };
+        assert_eq!(def.billboard, ParticleBillboard::Xyz);
+        assert_eq!(particle_orientation(&def), None, "a screen billboard");
+        let d3m = assets
+            .d3ms_by_dir
+            .get(&(DIR, def.mesh_id))
+            .expect("the ring mesh ships beside its generator");
+        let mut g = live_scheduled(def, def.max_life_frames, &assets);
+        g.tracks = GeneratorTracks::resolve(&def, DIR, &assets, None);
+        g.template = sprite_template(d3m).expect("ring quad");
+        emit(&mut g, def.max_life_frames);
+        let clock = ParticleSimulator::default().clock;
+        let scale_at = |g: &LiveGenerator, progress: f32| {
+            let mut p = g.particles[0].clone();
+            p.age_frames = progress * def.max_life_frames;
+            particle_draw(g, &p, &clock).scale.x
+        };
+        assert!((scale_at(&g, 0.0) - def.init_scale[0]).abs() < 1e-4);
+        assert!(scale_at(&g, 0.25) > scale_at(&g, 0.75));
+        assert!(scale_at(&g, 0.75) > 0.0);
+
+        advance(&mut g, def.max_life_frames * 0.5);
+        // An off-axis camera, turned and pitched down as the chase camera is.
+        let cam = view(Quat::from_rotation_y(1.1) * Quat::from_rotation_x(-0.35));
+        let mut mesh = empty_mesh();
+        rebuild_mesh(&g, cam, &clock, &mut mesh);
+        let positions: Vec<Vec3> = mesh
+            .attribute(Mesh::ATTRIBUTE_POSITION)
+            .and_then(|v| v.as_float3())
+            .expect("positions")
+            .iter()
+            .map(|p| Vec3::from_array(*p))
+            .collect();
+        let centre = positions.iter().copied().sum::<Vec3>() / positions.len() as f32;
+        let forward = cam.rot * Vec3::NEG_Z;
+        let up = cam.rot * Vec3::Y;
+        let height = positions
+            .iter()
+            .map(|p| (*p - centre).dot(up).abs())
+            .fold(0.0f32, f32::max);
+        assert!(height > 0.1, "the ring has screen height: {height}");
+        for p in &positions {
+            let depth = (*p - centre).dot(forward);
+            assert!(depth.abs() < 1e-4, "the ring plane faces the eye: {depth}");
+        }
+    }
+
     // Bibiki Bay's weather DAT (file 104) authors weat/fine/sun3 with init scale (40, 30, 100)
     // and y/z time-of-day tracks k003/k004. The reference client draws it at these scales in
     // steady fine weather. Skips without an install that ships that generator.
