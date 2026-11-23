@@ -13743,21 +13743,19 @@
   {
    "family": "movement",
    "scenario": "Walk through a town NPC",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-qsxo",
-   "reason_class": "needs-fix",
-   "reason": "Reference blocks the walking character at a town NPC (stops about 0.6 yd short, 2 of 2 runs); this Kuluu build walks through it.",
-   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (movement; mv-n1.json mv-n3.json reference, mv-n2.json Kuluu)",
+   "reason": "Within tolerance: re-trial 2026-11-23 after a6040406. Kuluu stops at Aaveleon and holds across repeated short holds, as the reference does; it stops 0.91 yd short against the reference 0.61-0.66 yd (contact size refinement in kuluu-next-f6s0.45).",
+   "evidence": "artifacts/parity-survey-61fc/g9/notes.md (movement; mv-n1.json mv-n3.json reference, mv-n2.json Kuluu); Kuluu a6040406 artifacts/qsxo-c7a1/after/a1-end.png and position traces",
    "identity": "november"
   },
   {
    "family": "movement",
    "scenario": "Walk through an idle monster",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-qsxo",
-   "reason": "Idle monster fixture found (!mobhere, SLEEP_I plus BIND, NO_MOVE). Reference stops 0.75 yd short of the hare centre and holds for 5 more steps. Kuluu has one short step then walks through (two runs).",
-   "evidence": "artifacts/parity-survey-e366/g1/notes.md, walk-idle5.json, walk-idle3.json, nwalk-idle1.json, nwalk-idle2.json; reference pin 4cb22de game 30261102_0 baseline; Kuluu target/survey-61fc/kuluu-1642",
-   "reason_class": "needs-fix"
+   "reason": "Within tolerance: re-trial 2026-11-23 after a6040406. Kuluu stops 0.92 yd short of the idle hare (reference 0.75 yd) and holds across further steps, as the reference does (contact size refinement in kuluu-next-f6s0.45).",
+   "evidence": "artifacts/parity-survey-e366/g1/notes.md, walk-idle5.json, walk-idle3.json, nwalk-idle1.json, nwalk-idle2.json; reference pin 4cb22de game 30261102_0 baseline; Kuluu target/survey-61fc/kuluu-1642; Kuluu a6040406 artifacts/qsxo-c7a1/after/m1-end.png and position traces"
   },
   {
    "family": "movement",
