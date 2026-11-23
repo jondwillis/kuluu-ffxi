@@ -5042,12 +5042,11 @@
   {
    "family": "transport",
    "scenario": "Ferry boarding announcements: 'ready to board' and 'All aboard!' lines",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.12",
-   "evidence": "artifacts/parity-survey-61fc/w6/ref3/chk4.png; nat2/dw25.png; nat2/events.jsonl; ref4 and nat3 Mhaura lines (notes.md)",
+   "evidence": "artifacts/parity-survey-61fc/w6/ref3/chk4.png and notes.md (reference); artifacts/yxn4.12-c7a1/t1/s1.png, t1 and t2 events.jsonl (Kuluu a623b38f)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prints the announcements without the 'Humilitie : ' speaker name."
+   "reason": "Re-trial 2026-11-23: Kuluu prints 'Humilitie : Attention, passengers! The ship to Mhaura is here and ready to board!' and 'Humilitie : All aboard!' in Selbina, and the Mhaura ferry line with 'Dieh Yamilsiah' as speaker, as in the reference (fixed by bf507ddb)."
   },
   {
    "family": "transport",
