@@ -12585,12 +12585,11 @@
   {
    "family": "combat",
    "scenario": "Enemy casts a spell: casting effect on the mob",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ptu4.10",
-   "evidence": "artifacts/parity-survey-61fc/g2/pairs/ct-worm.png, artifacts/parity-survey-61fc/g2/ref1/ct-04.png, artifacts/parity-survey-61fc/g2/nat1/ct-06.png",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/ct-worm.png, artifacts/parity-survey-61fc/g2/ref1/ct-04.png, artifacts/parity-survey-61fc/g2/nat1/ct-06.png; Kuluu 1d297b98 artifacts/ptu4.10-c7a1/pair-ptu4.10-fitfactor.png, nat-n1-stone-sheet.png; reference draw-log readback in the ptu4.10 Bead",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws tall cyan streaks rising beside the worm; Kuluu shows only small sparkles at its base in the same 2 s window."
+   "reason": "Within tolerance: re-trial 2026-11-23 after 26a94401 and 1d297b98. Kuluu draws tall cyan, blue and green streaks rising beside the casting worm with the reference length relative to the worm (model fit 0.76 read back from the reference draw matrices); interrupted casts let drawn streaks finish without new ones in both clients."
   },
   {
    "family": "combat",
