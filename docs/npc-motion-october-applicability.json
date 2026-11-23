@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "bead": "kuluu-next-wws.16.3.1.1.1.2",
-  "status": "partial; October behavioral acceptance remains open",
+  "status": "Bounded October original-span and provider applicability. Live pairing remains open.",
   "source_identities": {
     "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
     "september_packed": "f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4",
@@ -38,9 +38,24 @@
     "evidence_root": "artifacts/npc-october-applicability-20261109",
     "qualification": "Instruction-level applicability for these bounded arithmetic and selection owners. This is not complete reached-provider or executable equivalence."
   },
+  "actor_provider_audit": {
+    "source": "The September v9 probe recorded the same four actor virtual targets in all 296 archived samples. The published fit used 293 accepted samples.",
+    "method": "Decode complete function ranges for each recorded target. Check their slots together in both identified images. Require exact instruction bytes for each target.",
+    "providers": [
+      "Filtered actor position",
+      "Planar movement flag",
+      "Current movement speed",
+      "Base animation speed"
+    ],
+    "result": "Seven table candidates in each image share the same four targets. Each October target has byte-identical instructions at the same address.",
+    "negative_control": "Swapping the current and base speed slots yields zero matching October tables.",
+    "scope": "The shared slot contract carries to October. The candidate tables do not identify the dynamic actor class selected during an October login.",
+    "adapter_sha256": "3101cb5b337a4b247062caba503e2317dd6db610076dc9261b639e1f33965d14",
+    "report_sha256": "822383fbacba1be817946d98da6a6b976f1e81dedcaf250d484a17b8d1a07593"
+  },
   "missing_prerequisites": [
-    "No accepted current October hot equipped race5 fixture exists. Historic Zon-Fobun seed row is absent, and no suitable existing race5 NPC was found. Fixture report supplied by implement_pending_ack; no database mutation performed here.",
-    "Reached virtual dispatch providers, runtime clock object and pose-playhead advancement provider have not been sealed for the target October scenario. Complete owner-span equality does not establish those runtime choices."
+    "No fresh paired October race-5 patrol capture is recorded. The November port smoke confirmed the fixture in a later installation.",
+    "The target October scenario still needs evidence of dynamic table selection, clock-object selection, and the pose-playhead provider. Complete owner spans do not establish runtime selection."
   ],
   "limits": [
     "No October client execution, account access, Cargo command, production edit, legacy repository edit or pin advance.",
