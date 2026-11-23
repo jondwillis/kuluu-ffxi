@@ -11526,12 +11526,10 @@
   {
    "family": "combat",
    "scenario": "/attack on a distant target: out-of-range log line",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.22.12",
-   "evidence": "artifacts/parity-survey-61fc/w10/pairs/eb2.png + nat1/client.log + notes.md",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference got 'Unable to see' then 'The Carrion Worm is out of range.' twice; Kuluu received and printed only 'Unable to see the Carrion Worm.' (server facing check, likely Kuluu's reported heading)."
+   "evidence": "Paired trial 2026-11-23 (implement-c7a1-engage; reference pin 4cb22de baseline, sv3ref1114; Kuluu sv3nat1114; West Ronfaure, Carrion Worm 17186884 at ~14 y): both log 'Unable to see the Carrion Worm.' when facing away (reference seq 171/177, heading 0) and 'The Carrion Worm is out of range.' when facing it (reference seq 197, heading -1.08; Kuluu heading 26 vs bearing 24). Neither turns on /attack. Results on kuluu-next-f6s0.22.12; raw frames not retained. Survey w10 difference came from end headings. Engaged-menu and repeat interval: kuluu-next-f6s0.22.15",
+   "identity": "november"
   },
   {
    "family": "combat",
