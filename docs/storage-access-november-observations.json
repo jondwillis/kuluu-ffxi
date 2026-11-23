@@ -1,5 +1,5 @@
 {
-  "scope": "Outside View House selector, Case focus, Safe 2, Satchel and Locker. No item activation, transfer or sort.",
+  "scope": "Inside and outside View House selector, Case focus, Safe 2, Satchel and Locker. Trials opened and navigated containers without activating items.",
   "reference": {
     "commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
     "local_changes": "none",
@@ -32,5 +32,23 @@
     "character": "Shadecheck, account 1004, same existing outside character in sequential clients.",
     "observation": "Both clients focus the unavailable Mog Safe 2 row. Confirmation leaves the selector open.",
     "limit": "This one fixture does not establish upper-bit handling or inside-house behavior."
+  },
+  "inside_unavailable": {
+    "character": "Launchone, account 1002, character 4, inside own Mog House in zone 231. Both clients used the existing fixture without staging.",
+    "kuluu": "Baseline menu, Minimum graphics, UI scale 1, 1280x720 at 30 FPS. Executable SHA-256 38eeee6df31eef597cf377281129999ac91c4e391a15ee7631196c9fa92d5930.",
+    "reference": "The November baseline above ran with verified effective settings and a private USER directory.",
+    "selector": "Both clients focus unavailable Mog Safe 2 and Mog Satchel. Confirm keeps the selector on that row.",
+    "locker": "Both open Locker 0/0 with one read-only pane, an empty detail strip and the Locker access message. Escape retains Mog Locker.",
+    "case": "Both open a two-pane Case. Right focuses Items 6/30 and displays Hume M Gloves details. Both show the same six rows in order. Escape retains Mog Case.",
+    "cleanup": "Both processes exited with code zero. The account was offline. Character location, house, expansion flag, storage row and every inventory row matched their pretrial values.",
+    "limits": "Case order applies to this character. No trial changed the display order or activated an item."
+  },
+  "inside_available": {
+    "character": "Surveyfour, account 1012, staged in own Mog House. Both clients used the same positive access fixture.",
+    "kuluu": "Baseline menu, Minimum graphics. Executable SHA-256 afe8e60186a3599c3f140f1f523ed24473fb3cc43028fe6a97935317747aacd0.",
+    "reference": "November baseline above. All three paired open frames show the storage pane beside inventory.",
+    "counts": {"Safe 2": "0/50", "Locker": "0/30", "Satchel": "0/50"},
+    "cleanup": "Both processes exited normally. The account was offline. The trial restored the staged pose, Locker capacity and inserted lease variables.",
+    "preservation_limit": "Six character-table hashes still differed after cleanup. The prior full row values were unavailable. The owning Bead records the table names and snapshot paths."
   }
 }
