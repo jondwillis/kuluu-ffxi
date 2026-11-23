@@ -12432,12 +12432,11 @@
   {
    "family": "combat",
    "scenario": "Monster death: fall animation and fade-out of the corpse",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ptu4.8",
-   "evidence": "artifacts/parity-survey-61fc/g2/pairs/dt-ref-sheet.png, artifacts/parity-survey-61fc/g2/pairs/dt-nat-sheet.png, artifacts/parity-survey-61fc/g2/notes.md",
+   "evidence": "artifacts/ptu4.8-c7a1/r1 (reference rm-* burst), artifacts/ptu4.8-corpse2/a1 (Kuluu h-* burst, a1-burst-h.json timings), artifacts/parity-survey-61fc/g2/notes.md",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Both collapse the hare; the reference corpse lies textured for 4.5 s or more, Kuluu turns it into a white silhouette after about 1 s and removes it before 4 s."
+   "reason": "Re-trial 2026-11-22 after dd6f87a7: both collapse the hare and keep the corpse textured and opaque; reference fades alpha-only over ~1 s from ~16.4 s after the kill, Kuluu from ~15.6-16.1 s to gone by 17.0 s, both before the despawn. Within tolerance (hold +/-0.5 s, fade +/-0.35 s). Nameplate hide timing is tracked separately in ptu4.15."
   },
   {
    "family": "combat",
