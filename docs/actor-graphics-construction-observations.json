@@ -45,5 +45,56 @@
     "completed_scheduler_updates": 0,
     "next": "Qualify viewport publication and owner selection before resuming the scalar-input probe.",
     "limits": "Actual device startup, completed schedules, teardown and paired renders remain unverified."
+  },
+  "viewport_admission": {
+    "scope": "Controlled viewport publication to the recording device on the same October image.",
+    "writers": [
+      "Default publication copies supplied dimensions into the selected entry. Its origin is zero and its depth range is zero to one.",
+      "Explicit publication copies all six input fields to the selected entry. The device receives the caller’s viewport."
+    ],
+    "consumer": "For the tested projection helper, scale normalized X plus one and one minus normalized Y by truncated half dimensions.",
+    "verification": {
+      "viewport_cases": 12,
+      "projection_vectors": 36,
+      "selectors": [
+        0,
+        1
+      ],
+      "sizes": [
+        [
+          1280,
+          720
+        ],
+        [
+          641,
+          479
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "established": "The inactive slot stays untouched. The selected slot, device arguments, caller registers, stack and floating-point control pass.",
+      "negative_control": "The preceding strict probe stops on unproduced viewport height when publication is omitted.",
+      "region_hashes": {
+        "default": [
+          "22a76b2d285161269cf49437c9757d9c98d0b60964984459ed4cc707d38f1813"
+        ],
+        "explicit": [
+          "3106b16268f79dadd613cc16c6b3a94c54b0b1ad6301fc4f8cbbea1b1a39c84c"
+        ],
+        "read": [
+          "3558b3caa902c1d4ec1c58ff7d0cdddea05c03a07fcbd2265e6bb7e524590331"
+        ],
+        "project": [
+          "5cd71838c56906363f77c53c0ed2aa97d56ff0bd0a285d6026680795ba4e2921"
+        ]
+      },
+      "recipe_sha256": "54d2c07e8c818c4ae246ce7d9e492f1c48d8bc79045568fe6ec1af31935e6f96",
+      "case_report_sha256": "a680e1aff2c7599a85ccfd7bdd4b79c54091c24b1f5e34bf831a3b87b4e5d1a8",
+      "actor_probe_log_sha256": "2431f2b639feb63c2a81f96027c1543267671844dc749eb4cf7771a7c0a0714c"
+    },
+    "actor_handoff": "Admit prepared 1280 by 720 dimensions through the original default writer. The strict actor probe reaches the scalar-input dependency with zero completed updates.",
+    "limits": "Live dimension producers, active-index selection, device startup and paired rendering remain open."
   }
 }
