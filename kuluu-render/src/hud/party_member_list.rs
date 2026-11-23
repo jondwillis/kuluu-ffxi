@@ -33,7 +33,7 @@ const DETAIL_WIDTH: Length = Length::points(116.0);
 const MARK_SIZE: Length = Length::points(14.0);
 const LABEL_SIZE: Length = Length::points(12.0);
 /// Name colour of the observed rows, a pale yellow.
-const NAME_TINT: Color = Color::srgb_u8(255, 245, 158);
+pub(super) const NAME_TINT: Color = Color::srgb_u8(255, 245, 158);
 
 pub struct PartyMemberListWindowPlugin {
     spawn_schedule: bevy::ecs::schedule::InternedScheduleLabel,
@@ -142,7 +142,7 @@ pub fn project_row(row: &PartyMemberListRow) -> RowView {
 
 /// Race tag after the details. Only Hume was observed; the others follow the
 /// same three-letter pattern and stay unverified.
-fn race_abbrev(race: Option<u8>) -> &'static str {
+pub(super) fn race_abbrev(race: Option<u8>) -> &'static str {
     match race {
         Some(1 | 2) => "Hum",
         Some(3 | 4) => "Elv",
@@ -162,7 +162,7 @@ fn clip_name(name: &str) -> String {
     out
 }
 
-fn emblem_color(nation: u8) -> Color {
+pub(super) fn emblem_color(nation: u8) -> Color {
     match nation {
         // San d'Oria was observed red. The other two are unobserved.
         0 => Color::srgb_u8(199, 46, 56),

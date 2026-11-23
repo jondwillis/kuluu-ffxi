@@ -157,6 +157,46 @@ async fn query_party_list<S: AsyncRead + AsyncWrite + Unpin>(
     Ok(search::parse_group_list(&body)?.players)
 }
 
+/// The members of linkshell `shell_id` in server order: the TCP_GROUP_LIST
+/// query behind Link List. The server can split a long roster over several
+/// frames; this returns once the final frame arrived.
+pub async fn linkshell_roster(
+    endpoint: &SearchEndpoint,
+    shell_id: u32,
+) -> Result<Vec<SearchPlayer>> {
+    tokio::time::timeout(SEARCH_TIMEOUT, async {
+        let mut stream = connect(endpoint).await?;
+        let key = next_client_key();
+        query_linkshell_roster(&mut stream, shell_id, key, key).await
+    })
+    .await
+    .context("linkshell roster request timed out")?
+}
+
+async fn query_linkshell_roster<S: AsyncRead + AsyncWrite + Unpin>(
+    stream: &mut S,
+    shell_id: u32,
+    client_key: u32,
+    seed: u32,
+) -> Result<Vec<SearchPlayer>> {
+    let mut crypto = SearchCrypto::new();
+    let request = crypto.encode_linkshell_list_request_seeded(shell_id, client_key, seed);
+    stream
+        .write_all(&request)
+        .await
+        .context("sending linkshell roster request")?;
+    let mut players = Vec::new();
+    loop {
+        let frame = read_frame(stream).await?;
+        let body = crypto.decrypt_response(&frame)?;
+        let page = search::parse_player_list_frame(&body)?;
+        players.extend(page.players);
+        if page.is_final {
+            return Ok(players);
+        }
+    }
+}
+
 async fn connect(endpoint: &SearchEndpoint) -> Result<TcpStream> {
     let SearchEndpoint { host, port } = endpoint;
     TcpStream::connect((host.as_str(), *port))
@@ -458,5 +498,30 @@ mod tests {
                 ("Surveyfour", Some(15), Some(230), 0x6008),
             ]
         );
+    }
+
+    /// Replays the reference's Link List exchange for a one-member shell.
+    #[tokio::test]
+    async fn linkshell_roster_replays_the_reference_capture() {
+        const CAPTURE: &str =
+            include_str!("../../ffxi-proto/testdata/search/linkshell_list_singleton.hex");
+        let request = hex_line(CAPTURE, "request ");
+        let response = hex_line(CAPTURE, "response ");
+        let client_key = u32::from_le_bytes(request[request.len() - 4..].try_into().unwrap());
+        // The reference's plaintext `len-0x18` word, recovered by decrypting the captured request.
+        let seed = 0x093D_CEE2;
+        let (mut client, mut server) = tokio::io::duplex(4096);
+        let serve = tokio::spawn(async move {
+            let sent = read_request(&mut server).await;
+            server.write_all(&response).await.unwrap();
+            sent
+        });
+        let players = query_linkshell_roster(&mut client, 7, client_key, seed)
+            .await
+            .expect("roster");
+        assert_eq!(serve.await.unwrap(), request);
+        assert_eq!(players.len(), 1);
+        assert_eq!(players[0].name, "Surveythrr");
+        assert_eq!(players[0].linkshells.unwrap().ids, [7, 0, 0]);
     }
 }

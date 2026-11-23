@@ -4883,6 +4883,15 @@ async fn keepalive_loop(
                             }
                         }
                     }
+                    Some(AgentCommand::LinkshellRoster { shell_id, request }) => {
+                        // The search server answers on its own connection; the
+                        // map session only announces the pending query.
+                        let _ = event_tx.send(AgentEvent::LinkshellRosterRequested {
+                            shell_id,
+                            request,
+                        });
+                        spawn_linkshell_roster(&event_tx, search_endpoint.clone(), shell_id, request);
+                    }
                     Some(AgentCommand::RequestCurrencies { page }) => {
                         let payload = build_subpacket_currencies(sub_seq, page);
                         sub_seq = sub_seq.wrapping_add(1);
@@ -9204,6 +9213,34 @@ fn spawn_party_list(
             Err(e) => {
                 tracing::warn!(error = %format!("{e:#}"), group_id, "party list unavailable");
                 AgentEvent::PartyMemberListUnavailable { group_id }
+            }
+        };
+        let _ = event_tx.send(event);
+    });
+}
+
+/// Runs one Link List search-server round trip off the session loop and
+/// publishes its rows or its failure under the caller's request id.
+fn spawn_linkshell_roster(
+    event_tx: &EventSender,
+    endpoint: crate::search_client::SearchEndpoint,
+    shell_id: u32,
+    request: u64,
+) {
+    let event_tx = event_tx.clone();
+    tokio::spawn(async move {
+        let event = match crate::search_client::linkshell_roster(&endpoint, shell_id).await {
+            Ok(members) => {
+                tracing::info!(shell_id, members = members.len(), "linkshell roster answered");
+                AgentEvent::LinkshellRosterResults {
+                    shell_id,
+                    request,
+                    members,
+                }
+            }
+            Err(e) => {
+                tracing::warn!(error = %format!("{e:#}"), shell_id, "linkshell roster unavailable");
+                AgentEvent::LinkshellRosterUnavailable { shell_id, request }
             }
         };
         let _ = event_tx.send(event);

@@ -793,6 +793,7 @@ pub struct SessionState {
     /// keeps the last answer until the next request.
     #[serde(default)]
     pub party_member_list: PartyMemberList,
+    pub linkshell_roster: LinkshellRoster,
 
     /// Server-driven wide-scan (tracking) list, accumulated between the s2c 0x0F6
     /// ListStart/ListEnd frames; `tracked` follows s2c 0x0F5.
@@ -904,6 +905,36 @@ pub enum PartyMemberList {
     },
     /// The query failed; a window shows no rows.
     Unavailable { group_id: u32 },
+}
+
+/// Linkshell > Link List rows from the search server. `request` is the id the
+/// menu chose for the query; only the pending request's answer is accepted.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum LinkshellRoster {
+    #[default]
+    Idle,
+    Pending {
+        shell_id: u32,
+        request: u64,
+    },
+    Rows {
+        shell_id: u32,
+        request: u64,
+        members: Vec<ffxi_proto::search::SearchPlayer>,
+    },
+    Unavailable {
+        shell_id: u32,
+        request: u64,
+    },
+}
+
+impl LinkshellRoster {
+    fn pending_request(&self) -> Option<(u32, u64)> {
+        match self {
+            Self::Pending { shell_id, request } => Some((*shell_id, *request)),
+            _ => None,
+        }
+    }
 }
 
 /// Which retail spinner the in-flight AH op renders ("Downloading data .." /
@@ -3525,6 +3556,38 @@ impl SessionState {
                 self.party_member_list = PartyMemberList::Idle;
                 changed
             }
+            AgentEvent::LinkshellRosterRequested { shell_id, request } => {
+                self.linkshell_roster = LinkshellRoster::Pending {
+                    shell_id: *shell_id,
+                    request: *request,
+                };
+                true
+            }
+            AgentEvent::LinkshellRosterResults {
+                shell_id,
+                request,
+                members,
+            } => {
+                if self.linkshell_roster.pending_request() != Some((*shell_id, *request)) {
+                    return false;
+                }
+                self.linkshell_roster = LinkshellRoster::Rows {
+                    shell_id: *shell_id,
+                    request: *request,
+                    members: members.clone(),
+                };
+                true
+            }
+            AgentEvent::LinkshellRosterUnavailable { shell_id, request } => {
+                if self.linkshell_roster.pending_request() != Some((*shell_id, *request)) {
+                    return false;
+                }
+                self.linkshell_roster = LinkshellRoster::Unavailable {
+                    shell_id: *shell_id,
+                    request: *request,
+                };
+                true
+            }
             AgentEvent::PartyGroupId { group_id } => {
                 let next = if *group_id == 0 {
                     PartyMemberList::Rows {
@@ -4049,6 +4112,26 @@ pub enum AgentEvent {
     /// malformed reply). Detail goes to tracing only.
     PartyMemberListUnavailable {
         group_id: u32,
+    },
+
+    /// A Link List query for `shell_id` left the client. Rows of an earlier
+    /// query no longer apply.
+    LinkshellRosterRequested {
+        shell_id: u32,
+        request: u64,
+    },
+
+    /// The search server answered the Link List query `request`.
+    LinkshellRosterResults {
+        shell_id: u32,
+        request: u64,
+        members: Vec<ffxi_proto::search::SearchPlayer>,
+    },
+
+    /// The Link List query `request` failed. Detail goes to tracing only.
+    LinkshellRosterUnavailable {
+        shell_id: u32,
+        request: u64,
     },
 
     LowHp {
@@ -5180,6 +5263,13 @@ pub enum AgentCommand {
     /// Create a linkpearl from the shell equipped as No.1, or as No.2 when `second` (c2s 0x0C3).
     LinkshellCreatePearl {
         second: bool,
+    },
+
+    /// Ask the search server for the members of linkshell `shell_id`. `request`
+    /// is the caller's id for this query and comes back with its answer.
+    LinkshellRoster {
+        shell_id: u32,
+        request: u64,
     },
 }
 

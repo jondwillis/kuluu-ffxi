@@ -160,7 +160,8 @@ pub use self_chat::*;
 // v81: CutsceneCue::ActorModelHidden - an event's model hold apart from its hide flag.
 // v82: SceneSnapshot.party_member_list - the Party > Member List search answer.
 // v83: ViewerEvent::AdditionalEffect - the first result's add-effect kind of one 0x028.
-pub const PROTOCOL_VERSION: u32 = 83;
+// v84: SceneSnapshot.linkshell_roster - the Linkshell > Link List search answer.
+pub const PROTOCOL_VERSION: u32 = 84;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -806,7 +807,9 @@ pub enum ChatChannel {
     /// A line from a game message table printed without a speaker: a zone
     /// dialog entry or a system message. `log_mode` is the chat-log message
     /// type the entry selects, when it carries one.
-    GameMessage { log_mode: Option<u8> },
+    GameMessage {
+        log_mode: Option<u8>,
+    },
 }
 
 impl ChatChannel {
@@ -937,6 +940,48 @@ pub struct PartyMemberListRow {
     pub race: Option<u8>,
     pub nation: Option<u8>,
     pub rank: Option<u8>,
+}
+
+/// The Link List answer for one request. `request` and `shell_id` identify the
+/// query the rows answer; a consumer applies rows only for the request it sent.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LinkshellRosterView {
+    pub state: LinkshellRosterState,
+    pub shell_id: u32,
+    pub request: u64,
+    /// Rows in server order; filled when `state` is `Rows`.
+    pub rows: Vec<LinkshellRosterRow>,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum LinkshellRosterState {
+    /// No request since the session started.
+    #[default]
+    Idle,
+    /// The query is in flight.
+    Pending,
+    Rows,
+    /// The query failed.
+    Unavailable,
+}
+
+/// One Link List row. An anonymous member has no nation, jobs, levels or race.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LinkshellRosterRow {
+    /// The member's character id, when the search server sent one.
+    pub id: Option<u32>,
+    pub name: String,
+    /// The zone the member is in.
+    pub zone: Option<u16>,
+    pub anonymous: bool,
+    /// Main and sub job ids.
+    pub jobs: Option<(u8, u8)>,
+    /// Main and sub levels.
+    pub levels: Option<(u8, u8)>,
+    pub race: Option<u8>,
+    pub nation: Option<u8>,
+    /// The member's rank in their nation.
+    pub nation_rank: Option<u8>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -1355,6 +1400,10 @@ pub struct SceneSnapshot {
     /// Party > Member List: the search server's answer for the last request.
     #[serde(default)]
     pub party_member_list: PartyMemberListView,
+
+    /// Linkshell > Link List: the search server's answer for the last request.
+    #[serde(default)]
+    pub linkshell_roster: LinkshellRosterView,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -3021,6 +3070,7 @@ mod tests {
             widescan: WidescanList::default(),
             death_menu_offer: None,
             party_member_list: PartyMemberListView::default(),
+            linkshell_roster: LinkshellRosterView::default(),
         }
     }
 
@@ -3241,7 +3291,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 83;
+        const VERSION: u32 = 84;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -3662,6 +3712,7 @@ mod tests {
             "currencies_1",
             "currencies_2",
             "party_member_list",
+            "linkshell_roster",
             "containers",
             "stats",
             "bazaar",
@@ -3858,7 +3909,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "0000000000000000000000000000000019190000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn conquest_receipts_roundtrip_and_legacy_json_is_unknown() {

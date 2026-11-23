@@ -106,6 +106,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         currencies_1: s.currencies_1.clone(),
         currencies_2: s.currencies_2.clone(),
         party_member_list: party_member_list_to_wire(&s.party_member_list),
+        linkshell_roster: linkshell_roster_to_wire(&s.linkshell_roster),
         conquest_world: s.conquest_world.clone(),
         conquest_points: s.conquest_points.clone(),
 
@@ -1036,6 +1037,52 @@ pub fn party_member_list_to_wire(list: &crate::state::PartyMemberList) -> wire::
         ),
     };
     wire::PartyMemberListView { state, rows }
+}
+
+pub fn linkshell_roster_to_wire(
+    list: &crate::state::LinkshellRoster,
+) -> wire::LinkshellRosterView {
+    use crate::state::LinkshellRoster;
+    use ffxi_proto::search::player_flag;
+    use wire::LinkshellRosterState as State;
+    let (state, shell_id, request, rows) = match list {
+        LinkshellRoster::Idle => (State::Idle, 0, 0, Vec::new()),
+        LinkshellRoster::Pending { shell_id, request } => {
+            (State::Pending, *shell_id, *request, Vec::new())
+        }
+        LinkshellRoster::Unavailable { shell_id, request } => {
+            (State::Unavailable, *shell_id, *request, Vec::new())
+        }
+        LinkshellRoster::Rows {
+            shell_id,
+            request,
+            members,
+        } => (
+            State::Rows,
+            *shell_id,
+            *request,
+            members
+                .iter()
+                .map(|m| wire::LinkshellRosterRow {
+                    id: m.id,
+                    name: m.name.clone(),
+                    zone: m.zone,
+                    anonymous: m.has_flag(player_flag::ANONYMOUS),
+                    jobs: m.jobs.map(|j| (j.main, j.sub)),
+                    levels: m.levels.map(|l| (l.main, l.sub)),
+                    race: m.race,
+                    nation: m.nation,
+                    nation_rank: m.rank,
+                })
+                .collect(),
+        ),
+    };
+    wire::LinkshellRosterView {
+        state,
+        shell_id,
+        request,
+        rows,
+    }
 }
 
 pub fn party_to_wire(m: &PartyMember) -> wire::PartyMember {

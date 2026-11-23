@@ -36,9 +36,40 @@ pub struct LinkshellItemView {
 /// One row of the Link List page.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct LinkshellMemberView {
-    /// Main and support job with levels, such as `[WHM99/      ]`.
+    /// Main and support job with levels and the race tag, such as
+    /// `[WHM99/WHM49]Hum`. A member who hides their details shows `[ / ]`.
     pub jobs: String,
+    /// Nation and nation rank of the badge after the details; none for a hidden member.
+    pub emblem: Option<(u8, u8)>,
     pub name: String,
+    /// The member's zone when it differs from the player's own; an empty cell otherwise.
+    pub zone: Option<u16>,
+}
+
+impl LinkshellMemberView {
+    /// The row for one search-server entry. `own_zone` blanks the zone cell of a member in the player's zone.
+    pub fn from_roster(row: &kuluu_snapshot::LinkshellRosterRow, own_zone: Option<u16>) -> Self {
+        let shown = !row.anonymous;
+        let jobs = match (shown, row.jobs, row.levels) {
+            (true, Some((main, sub)), Some((main_level, sub_level))) => format!(
+                "[{}{main_level}/{}{sub_level}]{}",
+                super::status_panel::job_abbrev(main),
+                super::status_panel::job_abbrev(sub),
+                super::party_member_list::race_abbrev(row.race),
+            ),
+            _ => "[      /      ]".to_string(),
+        };
+        let emblem = match (shown, row.nation, row.nation_rank) {
+            (true, Some(nation), Some(rank)) => Some((nation, rank)),
+            _ => None,
+        };
+        Self {
+            jobs,
+            emblem,
+            name: row.name.clone(),
+            zone: row.zone.filter(|zone| Some(*zone) != own_zone),
+        }
+    }
 }
 
 #[derive(Resource, Default, Clone, Debug, PartialEq, Eq)]
@@ -55,18 +86,37 @@ pub enum LinkshellPage {
     Actions(u8),
     Naming(u8),
     Members(u8),
+    /// The menu of one Link List member. `key` is [`member_key`] of the row.
+    MemberActions(u8, u32),
     DropConfirm(u8),
     /// The question before an item replaces the item in linkshell slot No.1, or No.2 when `true`.
     SwitchConfirm(u8, bool),
 }
 
+/// Page ids at or above this bit belong to member menus; their key sits above the index byte.
+const MEMBER_ACTIONS_CLASS: u64 = 1 << 40;
+
+/// Identity of a Link List row inside one roster: the member's character id,
+/// or a position past the id range when the server sent none.
+pub fn member_key(id: Option<u32>, position: usize) -> u32 {
+    id.unwrap_or((1 << 24) | position as u32)
+}
+
 impl LinkshellPage {
+    /// Whether the Link List rows stay drawn on this page.
+    pub fn shows_members(self) -> bool {
+        matches!(self, Self::Members(_) | Self::MemberActions(..))
+    }
+
     pub fn id(self) -> MenuPageId {
         let (class, index) = match self {
             Self::Root => return MenuPageId::ROOT,
             Self::Actions(index) => (1, index),
             Self::Naming(index) => (2, index),
             Self::Members(index) => (3, index),
+            Self::MemberActions(index, key) => {
+                return MenuPageId(MEMBER_ACTIONS_CLASS | u64::from(key) << 8 | u64::from(index))
+            }
             Self::DropConfirm(index) => (4, index),
             Self::SwitchConfirm(index, false) => (5, index),
             Self::SwitchConfirm(index, true) => (6, index),
@@ -79,6 +129,10 @@ impl LinkshellPage {
             return Some(Self::Root);
         }
         let index = u8::try_from(page.0 & 0xFF).ok()?;
+        if page.0 & MEMBER_ACTIONS_CLASS != 0 {
+            let key = u32::try_from(page.0 >> 8 & 0xFFFF_FFFF).ok()?;
+            return (page.0 >> 41 == 0).then_some(Self::MemberActions(index, key));
+        }
         match page.0 >> 8 {
             1 => Some(Self::Actions(index)),
             2 => Some(Self::Naming(index)),
@@ -258,6 +312,28 @@ struct HeldIcon {
 #[derive(Component)]
 struct SlotTwoBadge(usize);
 
+/// The cells a Link List row draws beside its details, by row.
+#[derive(Component, Clone, Copy)]
+struct MemberCell {
+    row: usize,
+    part: MemberPart,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum MemberPart {
+    /// The nation badge; its child text is the rank.
+    Emblem,
+    Name,
+    Zone,
+}
+
+/// Where each cell starts, as a share of the row width.
+const EMBLEM_START: f32 = 47.0;
+const NAME_START: f32 = 55.0;
+const ZONE_START: f32 = 77.0;
+const EMBLEM_SIZE: style::Length = style::Length::points(14.0);
+const MEMBER_TEXT: style::Length = style::Length::points(11.0);
+
 #[derive(Component)]
 struct EmptyLinkshellSurface;
 
@@ -275,7 +351,7 @@ impl Plugin for LinkshellPresentationPlugin {
                 Update,
                 (
                     update_surface,
-                    (update_held_surface, update_naming_form)
+                    (update_held_surface, update_member_cells, update_naming_form)
                         .chain()
                         .before(MenuListSet),
                 )
@@ -500,7 +576,23 @@ fn open_page(mode: Option<&InputMode>) -> Option<(LinkshellPage, usize, usize)> 
         .levels
         .iter()
         .find(|level| level.kind == LinkshellPage::Root.kind())?;
-    Some((page, level.cursor, root.cursor))
+    // A member menu keeps the member row it opened from marked.
+    let cursor = match page {
+        LinkshellPage::MemberActions(..) => {
+            stack
+                .levels
+                .iter()
+                .find(|level| {
+                    matches!(
+                        LinkshellPage::of(level.kind),
+                        Some(LinkshellPage::Members(_))
+                    )
+                })?
+                .cursor
+        }
+        _ => level.cursor,
+    };
+    Some((page, cursor, root.cursor))
 }
 
 fn spawn_naming_form(parent: &mut ChildSpawnerCommands) {
@@ -728,7 +820,7 @@ fn update_held_surface(
         }
         return;
     };
-    let members = matches!(page, LinkshellPage::Members(_));
+    let members = page.shows_members();
     if surfaces.is_empty() {
         let (mut header, header_fill, header_border) = menu_frame();
         header.width = Val::Percent(100.0);
@@ -790,6 +882,7 @@ fn update_held_surface(
                                         Some(slot),
                                     );
                                 }
+                                spawn_member_cells(children, slot);
                             });
                         });
                     });
@@ -802,13 +895,13 @@ fn update_held_surface(
                 .members
                 .iter()
                 .map(|member| MenuListRow {
-                    note: Some(member.name.clone()),
-                    detail_column: true,
+                    leading_icon: true,
                     ..MenuListRow::new(&member.jobs)
                 })
                 .collect(),
             cursor: Some(page_cursor),
-            focused: true,
+            // A member menu takes input from the list it opened from.
+            focused: matches!(page, LinkshellPage::Members(_)),
             ..default()
         }
     } else {
@@ -841,10 +934,15 @@ fn update_held_surface(
         );
     }
     for (icon, mut node) in &mut icons {
-        let item = screen
-            .items
-            .get(icon.row.unwrap_or(cursor))
-            .filter(|_| icon.row.is_none() || !members);
+        // A member row shows the badge of the shell whose list is open.
+        let item = match icon.row {
+            None => screen.items.get(cursor),
+            Some(row) if members => screen
+                .items
+                .get(cursor)
+                .filter(|_| row < screen.members.len()),
+            Some(row) => screen.items.get(row),
+        };
         let want = item.is_some_and(|item| icon.kind.shows(&item.kind));
         let display = if want { Display::Flex } else { Display::None };
         if node.display != display {
@@ -874,9 +972,184 @@ fn update_held_surface(
     }
 }
 
+fn spawn_member_cells(row: &mut ChildSpawnerCommands, slot: usize) {
+    let cell = |part: MemberPart, start: f32| {
+        (
+            MemberCell { row: slot, part },
+            Node {
+                display: Display::None,
+                position_type: PositionType::Absolute,
+                left: Val::Percent(start),
+                ..default()
+            },
+        )
+    };
+    let mut emblem = cell(MemberPart::Emblem, EMBLEM_START);
+    emblem.1.width = EMBLEM_SIZE.val();
+    emblem.1.height = EMBLEM_SIZE.val();
+    emblem.1.align_items = AlignItems::Center;
+    emblem.1.justify_content = JustifyContent::Center;
+    emblem.1.border = UiRect::all(style::Length::points(1.0).val());
+    emblem.1.border_radius = BorderRadius::all(style::Length::points(3.0).val());
+    row.spawn((
+        emblem,
+        BackgroundColor(Color::NONE),
+        BorderColor::all(style::theme::FRAME_EDGE),
+    ))
+    .with_children(|badge| {
+        badge.spawn((
+            Text::new(""),
+            style::text_font(text_size::SMALL),
+            TextColor(Color::WHITE),
+        ));
+    });
+    for (part, start) in [
+        (MemberPart::Name, NAME_START),
+        (MemberPart::Zone, ZONE_START),
+    ] {
+        row.spawn((
+            cell(part, start),
+            Text::new(""),
+            TextLayout::no_wrap(),
+            style::text_font(MEMBER_TEXT),
+            style::text_outline(),
+            TextColor(style::theme::TEXT),
+            CatalogueItalic,
+        ));
+    }
+}
+
+/// Fills the Link List cells beside each row's details.
+fn update_member_cells(
+    mode: Option<Res<InputMode>>,
+    screen: Res<LinkshellScreen>,
+    short_names: Option<Res<super::party_frame::ZoneShortNames>>,
+    mut cells: Query<(
+        &MemberCell,
+        &mut Node,
+        Option<&mut Text>,
+        Option<&mut TextColor>,
+        Option<&mut BackgroundColor>,
+        Option<&Children>,
+    )>,
+    mut texts: Query<&mut Text, Without<MemberCell>>,
+) {
+    let open = open_page(mode.as_deref());
+    let cursor = open
+        .filter(|(page, _, _)| page.shows_members())
+        .map(|(_, cursor, _)| cursor);
+    for (cell, mut node, text, color, fill, children) in &mut cells {
+        let member = cursor.and_then(|_| screen.members.get(cell.row));
+        let display = if member.is_some()
+            && (cell.part != MemberPart::Emblem || member.is_some_and(|m| m.emblem.is_some()))
+        {
+            Display::Flex
+        } else {
+            Display::None
+        };
+        if node.display != display {
+            node.display = display;
+        }
+        let Some(member) = member else {
+            continue;
+        };
+        match cell.part {
+            MemberPart::Emblem => {
+                let Some((nation, rank)) = member.emblem else {
+                    continue;
+                };
+                let want = super::party_member_list::emblem_color(nation);
+                if let Some(mut fill) = fill {
+                    if fill.0 != want {
+                        fill.0 = want;
+                    }
+                }
+                for child in children.into_iter().flat_map(|children| children.iter()) {
+                    if let Ok(mut text) = texts.get_mut(child) {
+                        let rank = rank.to_string();
+                        if text.0 != rank {
+                            text.0 = rank;
+                        }
+                    }
+                }
+            }
+            MemberPart::Name => {
+                if let Some(mut text) = text {
+                    if text.0 != member.name {
+                        text.0 = member.name.clone();
+                    }
+                }
+                if let Some(mut color) = color {
+                    let want = if cursor == Some(cell.row) {
+                        super::party_member_list::NAME_TINT
+                    } else {
+                        style::theme::TEXT
+                    };
+                    if color.0 != want {
+                        color.0 = want;
+                    }
+                }
+            }
+            MemberPart::Zone => {
+                let name = member
+                    .zone
+                    .and_then(|zone| short_names.as_ref().and_then(|names| names.get(zone)))
+                    .unwrap_or("");
+                if let Some(mut text) = text {
+                    if text.0 != name {
+                        text.0 = name.to_owned();
+                    }
+                }
+            }
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn roster_row(name: &str) -> kuluu_snapshot::LinkshellRosterRow {
+        kuluu_snapshot::LinkshellRosterRow {
+            name: name.into(),
+            zone: Some(230),
+            jobs: Some((3, 3)),
+            levels: Some((99, 49)),
+            race: Some(1),
+            nation: Some(0),
+            nation_rank: Some(1),
+            ..default()
+        }
+    }
+
+    #[test]
+    fn member_rows_show_details_badge_and_remote_zone_only() {
+        let shown = LinkshellMemberView::from_roster(&roster_row("Surveytwor"), Some(100));
+        assert_eq!(shown.jobs, "[WHM99/WHM49]Hum");
+        assert_eq!(shown.emblem, Some((0, 1)));
+        assert_eq!(shown.zone, Some(230));
+        let same_zone = LinkshellMemberView::from_roster(&roster_row("Surveytwor"), Some(230));
+        assert_eq!(
+            same_zone.zone, None,
+            "a member in the player's zone has a blank cell"
+        );
+    }
+
+    #[test]
+    fn hidden_members_show_empty_brackets_without_a_badge_but_keep_their_zone() {
+        let mut row = roster_row("Surveyref");
+        row.anonymous = true;
+        row.zone = Some(246);
+        row.jobs = None;
+        row.levels = None;
+        row.race = None;
+        row.nation = None;
+        row.nation_rank = None;
+        let view = LinkshellMemberView::from_roster(&row, Some(230));
+        assert_eq!(view.jobs, "[      /      ]");
+        assert_eq!(view.emblem, None);
+        assert_eq!(view.zone, Some(246));
+    }
 
     #[test]
     fn page_ids_round_trip() {
@@ -885,6 +1158,9 @@ mod tests {
             LinkshellPage::Actions(12),
             LinkshellPage::SwitchConfirm(12, false),
             LinkshellPage::SwitchConfirm(12, true),
+            LinkshellPage::Members(12),
+            LinkshellPage::MemberActions(12, 0xF_FFFF),
+            LinkshellPage::MemberActions(0, member_key(None, 3)),
         ] {
             assert_eq!(LinkshellPage::from_id(page.id()), Some(page));
         }

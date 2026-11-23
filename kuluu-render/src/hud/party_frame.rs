@@ -1262,7 +1262,7 @@ pub struct ZoneShortNames {
 }
 
 impl ZoneShortNames {
-    fn get(&self, zone_no: u16) -> Option<&str> {
+    pub(super) fn get(&self, zone_no: u16) -> Option<&str> {
         self.names
             .get(zone_no as usize)
             .map(String::as_str)

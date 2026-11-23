@@ -1,0 +1,6 @@
+# TCP 58002 TCP_GROUP_LIST exchange of the reference Link List, kuluu-next-mwmc.3.5.
+# Reference pin 4cb22de, game 30261102_0, baseline profile; FFXI_NET_TRACE socket trace.
+# Surveythrr in West Ronfaure opened Link List on equipped shell 7: selectors [0,0,7,0].
+# One final frame holds one anonymous member (char 13, zone 100). Frames as sent and received.
+request 4c0000004958464629ad4e51bfb5e7a8cf2f52d8955c81cd14be272d4e7f4a24cf2f52d8955c81cdcf2f52d8955c81cd7e6b7f5c4d731059cdcb49fdc040bc07e78e825a03e340b2b7581a19
+response 5a00000049584646bd823c3f52c22a226def94154778969ff81c82fa7aa3300f9dacdd46b664cc34ceeaa27e9b481628c49839a6e6cb054ceb82780eabe620a0c78746109b269214e123f32d5001b43e6efd5254261bb7581a19

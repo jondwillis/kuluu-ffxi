@@ -90,6 +90,10 @@ pub const GROUP_LIST_REQUEST_SIZE: u16 = 0x24;
 pub const GROUP_LIST_REQUEST_FLAGS_OFFSET: usize = 0x0A;
 pub const GROUP_LIST_REQUEST_FLAGS: u8 = 0x80;
 pub const GROUP_LIST_PARTY_ID_OFFSET: usize = 0x10;
+/// The request carries four u32 group selectors from 0x10: party, alliance,
+/// linkshell one, linkshell two. A selector of zero asks for nothing.
+pub const GROUP_LIST_SELECTOR_OFFSET: usize = GROUP_LIST_PARTY_ID_OFFSET;
+pub const GROUP_LIST_SELECTOR_COUNT: usize = 4;
 
 pub const GROUP_LIST_RESPONSE_TYPE: u8 = 0x80 | TCP_GROUP_LIST;
 pub const GROUP_LIST_COUNT_OFFSET: usize = 0x0E;
@@ -106,6 +110,8 @@ pub mod player_tag {
     pub const RACE: u8 = 0x05;
     pub const FLAGS1: u8 = 0x06;
     pub const ID: u8 = 0x08;
+    /// Three 8-bit linkshell ranks, then three 32-bit linkshell ids.
+    pub const LINKSHELLS: u8 = 0x0D;
     pub const UNKNOWN_0E: u8 = 0x0E;
     pub const RANK: u8 = 0x10;
     pub const COMMENT: u8 = 0x11;
@@ -304,6 +310,32 @@ impl SearchCrypto {
         client_key: u32,
         seed: u32,
     ) -> Vec<u8> {
+        self.encode_selector_request([party_id, 0, 0, 0], client_key, seed)
+    }
+
+    /// TCP_GROUP_LIST for linkshell `shell_id` in slot one: the request the
+    /// reference sends for Link List. The capture in
+    /// `testdata/search/linkshell_list_singleton.hex` replays it.
+    pub fn encode_linkshell_list_request(&mut self, shell_id: u32, client_key: u32) -> Vec<u8> {
+        self.encode_linkshell_list_request_seeded(shell_id, client_key, client_key)
+    }
+
+    /// As [`Self::encode_linkshell_list_request`], with an explicit `len-0x18` word.
+    pub fn encode_linkshell_list_request_seeded(
+        &mut self,
+        shell_id: u32,
+        client_key: u32,
+        seed: u32,
+    ) -> Vec<u8> {
+        self.encode_selector_request([0, 0, shell_id, 0], client_key, seed)
+    }
+
+    fn encode_selector_request(
+        &mut self,
+        selectors: [u32; GROUP_LIST_SELECTOR_COUNT],
+        client_key: u32,
+        seed: u32,
+    ) -> Vec<u8> {
         self.encode_request(
             GROUP_LIST_REQUEST_LEN,
             TCP_GROUP_LIST,
@@ -313,8 +345,10 @@ impl SearchCrypto {
                 frame[GROUP_LIST_REQUEST_SIZE_OFFSET..GROUP_LIST_REQUEST_SIZE_OFFSET + 2]
                     .copy_from_slice(&GROUP_LIST_REQUEST_SIZE.to_le_bytes());
                 frame[GROUP_LIST_REQUEST_FLAGS_OFFSET] = GROUP_LIST_REQUEST_FLAGS;
-                frame[GROUP_LIST_PARTY_ID_OFFSET..GROUP_LIST_PARTY_ID_OFFSET + 4]
-                    .copy_from_slice(&party_id.to_le_bytes());
+                for (i, selector) in selectors.iter().enumerate() {
+                    let at = GROUP_LIST_SELECTOR_OFFSET + 4 * i;
+                    frame[at..at + 4].copy_from_slice(&selector.to_le_bytes());
+                }
             },
         )
     }
@@ -518,6 +552,16 @@ pub struct SearchPlayer {
     pub flags2: u32,
     pub comment_type: Option<u32>,
     pub languages: u16,
+    /// Linkshell ranks and ids of the entry; present in linkshell answers.
+    pub linkshells: Option<LinkshellMembership>,
+}
+
+/// The tag-0x0D field of a player entry: one rank and one id for each of the
+/// player's three linkshell slots. An empty slot carries zero.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct LinkshellMembership {
+    pub ranks: [u8; 3],
+    pub ids: [u32; 3],
 }
 
 impl SearchPlayer {
@@ -601,6 +645,16 @@ fn parse_search_player(fields: &[u8], offset: usize) -> Result<SearchPlayer, Sea
             player_tag::RACE => p.race = Some(read(4)? as u8),
             player_tag::FLAGS1 => p.flags1 = read(16)? as u16,
             player_tag::ID => p.id = Some(read(20)?),
+            player_tag::LINKSHELLS => {
+                let mut membership = LinkshellMembership::default();
+                for rank in &mut membership.ranks {
+                    *rank = read(8)? as u8;
+                }
+                for id in &mut membership.ids {
+                    *id = read(32)?;
+                }
+                p.linkshells = Some(membership);
+            }
             player_tag::UNKNOWN_0E => {
                 read(32)?;
             }
@@ -651,6 +705,56 @@ pub fn parse_group_list(body: &[u8]) -> Result<GroupListPage, SearchError> {
         off = end;
     }
     Ok(GroupListPage { players })
+}
+
+/// One frame of a linkshell answer.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PlayerListFrame {
+    pub players: Vec<SearchPlayer>,
+    /// The server marks its last frame; later frames of the same answer follow otherwise.
+    pub is_final: bool,
+}
+
+/// Parse a decrypted player-list frame by scanning its length-prefixed
+/// entries to the body end. A linkshell answer can span several frames, and
+/// the count at 0x0E covers all of them, so the count is not used here.
+pub fn parse_player_list_frame(body: &[u8]) -> Result<PlayerListFrame, SearchError> {
+    if body.len() < MIN_FRAME_LEN {
+        return Err(SearchError::TooShort(body.len()));
+    }
+    let got = body[RESPONSE_TYPE_OFFSET];
+    if got != GROUP_LIST_RESPONSE_TYPE {
+        return Err(SearchError::UnexpectedType {
+            got,
+            want: GROUP_LIST_RESPONSE_TYPE,
+        });
+    }
+    let body_size = rd_u16(body, RESPONSE_BODY_SIZE_OFFSET);
+    let entries_end = body_size as usize;
+    if entries_end < GROUP_LIST_ENTRIES_OFFSET || entries_end > body.len() - HASH_FROM_END {
+        return Err(SearchError::BadBodySize {
+            field: body_size,
+            actual: body.len(),
+        });
+    }
+    let mut players = Vec::new();
+    let mut off = GROUP_LIST_ENTRIES_OFFSET;
+    while off < entries_end {
+        let start = off + 1;
+        let end = start + body[off] as usize;
+        if end > entries_end {
+            return Err(SearchError::BadPlayerEntry {
+                offset: off,
+                reason: "entry runs past the body",
+            });
+        }
+        players.push(parse_search_player(&body[start..end], off)?);
+        off = end;
+    }
+    Ok(PlayerListFrame {
+        players,
+        is_final: body[RESPONSE_FLAGS_OFFSET] & RESPONSE_FINAL_FLAG != 0,
+    })
 }
 
 #[cfg(test)]
@@ -1104,6 +1208,79 @@ mod tests {
         assert_eq!(frame, request);
     }
 
+    const LINKSHELL_CAPTURE: &str = include_str!("../testdata/search/linkshell_list_singleton.hex");
+
+    /// Link List request and its one-member answer, as the reference exchanged
+    /// them. The server-side decrypt supplies the connection words.
+    #[test]
+    fn linkshell_list_replays_the_reference_capture() {
+        let (mut request, response) = capture(LINKSHELL_CAPTURE);
+        let sent = request.clone();
+        let mut server = LsbServer::new();
+        server.decrypt(&mut request);
+        assert!(server.validate(&request));
+        assert_eq!(request[REQUEST_TYPE_OFFSET], TCP_GROUP_LIST);
+        let selectors: Vec<u32> = (0..GROUP_LIST_SELECTOR_COUNT)
+            .map(|i| rd_u32(&request, GROUP_LIST_SELECTOR_OFFSET + 4 * i))
+            .collect();
+        assert_eq!(selectors, [0, 0, 7, 0]);
+
+        let client_key = rd_u32(&sent, sent.len() - TRAILER_KEY_SIZE);
+        let seed = rd_u32(&server.key, SERVER_KEY_SPLICE);
+        let mut client = SearchCrypto::new();
+        assert_eq!(
+            client.encode_linkshell_list_request_seeded(7, client_key, seed),
+            sent
+        );
+        let body = client.decrypt_response(&response).expect("decrypt");
+        let frame = parse_player_list_frame(&body).expect("parse");
+        assert!(frame.is_final);
+        assert_eq!(frame.players.len(), 1);
+        let member = &frame.players[0];
+        assert_eq!(
+            (member.name.as_str(), member.id, member.zone),
+            ("Surveythrr", Some(13), Some(100))
+        );
+        assert!(member.has_flag(player_flag::ANONYMOUS));
+        assert_eq!(
+            member.linkshells,
+            Some(LinkshellMembership {
+                ranks: [1, 0, 0],
+                ids: [7, 0, 0]
+            })
+        );
+    }
+
+    #[test]
+    fn player_list_frames_scan_to_the_body_end_and_report_the_final_flag() {
+        let entry = |name: &str, id: u32| {
+            let mut fields = vec![(player_tag::NAME as u32, 5), (name.len() as u32, 4)];
+            fields.extend(name.bytes().map(|b| (b as u32, 7)));
+            fields.extend([
+                (player_tag::LINKSHELLS as u32, 5),
+                (2, 8),
+                (0, 8),
+                (0, 8),
+                (9, 32),
+                (0, 32),
+                (0, 32),
+                (player_tag::ID as u32, 5),
+                (id, 20),
+            ]);
+            pack(&fields)
+        };
+        // The count field covers the whole answer, so it stays larger than this frame.
+        let mut body = group_list_body(&[entry("Ann", 1), entry("Bo", 2)]);
+        body[GROUP_LIST_COUNT_OFFSET] = 9;
+        let frame = parse_player_list_frame(&body).expect("parse");
+        assert!(!frame.is_final);
+        assert_eq!(frame.players.len(), 2);
+        assert_eq!(frame.players[1].name, "Bo");
+        assert_eq!(frame.players[1].linkshells.unwrap().ranks, [2, 0, 0]);
+        body[RESPONSE_FLAGS_OFFSET] = RESPONSE_FINAL_FLAG;
+        assert!(parse_player_list_frame(&body).unwrap().is_final);
+    }
+
     #[test]
     fn group_list_request_decodes_on_the_server_side() {
         let mut frame = SearchCrypto::new().encode_group_list_request(0x0102_0304, CLIENT_KEY);
@@ -1170,6 +1347,7 @@ mod tests {
                 flags2: 0x2008,
                 comment_type: None,
                 languages: 2,
+                linkshells: None,
             }
         );
     }

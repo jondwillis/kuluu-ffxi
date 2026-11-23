@@ -1,9 +1,13 @@
 //! Publishes the Linkshell item list, its item actions, the naming form and the Link List.
+//!
+//! Opening a Link List page asks the search server for the equipped shell's
+//! members. The page shows the answer to that request only; a reopen asks
+//! again, and an answer for a closed page or another shell is dropped.
 
 use bevy::input::keyboard::{Key, KeyboardInput};
 use bevy::prelude::*;
 use kuluu_render::hud::linkshell::{
-    LinkshellItemView, LinkshellMemberView, LinkshellNamingForm, LinkshellPage,
+    member_key, LinkshellItemView, LinkshellMemberView, LinkshellNamingForm, LinkshellPage,
     LinkshellPresentationReady, LinkshellScreen, NamingField, COLOUR_LEVEL_MAX, NAME_LETTER_LIMIT,
 };
 use kuluu_render::hud::menu_navigation::{
@@ -11,9 +15,10 @@ use kuluu_render::hud::menu_navigation::{
     MenuProviderRow, MenuProviders, MenuRoute, MenuRowAction, MenuRowId, MenuSurface,
     MenuVerticalPolicy, ProviderMenuInputAvailable,
 };
+use kuluu_render::input_mode::ChatBuffer;
 use kuluu_render::{Action, Bindings, InputMode, SceneState};
 use kuluu_session::state::AgentCommand;
-use kuluu_snapshot::{SceneSnapshot, Stage};
+use kuluu_snapshot::{LinkshellRosterState, SceneSnapshot, Stage};
 
 use super::provider_menu::{NativeProviderMenuSet, ProviderMenuAction};
 use super::{KeyEventStreams, WorldKeyClaims};
@@ -34,12 +39,14 @@ impl Plugin for LinkshellMenuPlugin {
             .expect("Linkshell requires one route owner");
         app.init_resource::<WorldKeyClaims>()
             .init_resource::<LinkshellNamingForm>()
+            .init_resource::<RosterQuery>()
             .add_message::<ProviderMenuAction>()
             .add_message::<KeyboardInput>()
             .add_message::<PadKeyEvent>()
             .add_systems(
                 Update,
                 (
+                    request_roster.before(publish),
                     publish.in_set(MenuNavigationSet::Providers),
                     naming_keys
                         .after(handle_input_system)
@@ -52,9 +59,159 @@ impl Plugin for LinkshellMenuPlugin {
     }
 }
 
-fn reset(mut providers: ResMut<MenuProviders>, mut form: ResMut<LinkshellNamingForm>) {
+fn reset(
+    mut providers: ResMut<MenuProviders>,
+    mut form: ResMut<LinkshellNamingForm>,
+    mut query: ResMut<RosterQuery>,
+) {
     providers.clear_route(MenuRoute::Linkshell);
     *form = LinkshellNamingForm::default();
+    query.active = None;
+}
+
+/// The Link List query the open page waits on.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct ActiveQuery {
+    index: u8,
+    shell_id: u32,
+    request: u64,
+}
+
+#[derive(Resource, Default)]
+struct RosterQuery {
+    last_request: u64,
+    active: Option<ActiveQuery>,
+}
+
+/// The linkshell id of a named item: the first word of its item data.
+fn shell_id(row: &HeldRow) -> Option<u32> {
+    let bytes = row.metadata.as_ref()?;
+    Some(u32::from_le_bytes(bytes[..4].try_into().ok()?))
+}
+
+/// The item index of the Link List page on top of the menu, if one is.
+fn open_roster_index(mode: &InputMode) -> Option<u8> {
+    let InputMode::Menu(stack) = mode else {
+        return None;
+    };
+    match LinkshellPage::of(stack.current()?.kind)? {
+        LinkshellPage::Members(index) | LinkshellPage::MemberActions(index, _) => Some(index),
+        _ => None,
+    }
+}
+
+/// Sends one roster query each time a Link List page opens for an equipped
+/// shell. The query lives while that page, or a member menu above it, stays open.
+fn request_roster(
+    scene: Option<Res<SceneState>>,
+    mode: Option<Res<InputMode>>,
+    command: Option<Res<CommandTx>>,
+    mut query: ResMut<RosterQuery>,
+) {
+    let target = (|| {
+        let index = open_roster_index(mode.as_deref()?)?;
+        let rows = held_rows(&scene.as_ref()?.snapshot)?;
+        let row = rows
+            .into_iter()
+            .find(|row| row.index == index && row.equipped.is_some())?;
+        Some((index, shell_id(&row)?))
+    })();
+    match roster_step(&query, target) {
+        RosterStep::Clear => query.active = None,
+        RosterStep::Keep => {}
+        RosterStep::Send(next) => {
+            let Some(command) = command else {
+                return;
+            };
+            if command
+                .0
+                .try_send(AgentCommand::LinkshellRoster {
+                    shell_id: next.shell_id,
+                    request: next.request,
+                })
+                .is_ok()
+            {
+                query.last_request = next.request;
+                query.active = Some(next);
+            }
+        }
+    }
+}
+
+#[derive(Debug, PartialEq, Eq)]
+enum RosterStep {
+    /// No Link List page is open for an equipped shell.
+    Clear,
+    /// The open page already waits on its query.
+    Keep,
+    Send(ActiveQuery),
+}
+
+/// What the open page needs given the shell it shows, as an item index and shell id.
+fn roster_step(query: &RosterQuery, target: Option<(u8, u32)>) -> RosterStep {
+    let Some((index, shell_id)) = target else {
+        return RosterStep::Clear;
+    };
+    if query
+        .active
+        .is_some_and(|active| (active.index, active.shell_id) == (index, shell_id))
+    {
+        return RosterStep::Keep;
+    }
+    RosterStep::Send(ActiveQuery {
+        index,
+        shell_id,
+        request: query.last_request + 1,
+    })
+}
+
+/// One answered Link List row with its menu identity.
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct RosterRow {
+    key: u32,
+    view: LinkshellMemberView,
+    name: String,
+    /// The player's own row has no member menu.
+    is_self: bool,
+}
+
+/// The rows the answer to `query` carries. Nothing shows while the query is
+/// in flight or after it failed, and an answer to another query never shows.
+fn roster_rows(snapshot: &SceneSnapshot, query: Option<ActiveQuery>) -> Vec<RosterRow> {
+    let Some(query) = query else {
+        return Vec::new();
+    };
+    let roster = &snapshot.linkshell_roster;
+    if roster.state != LinkshellRosterState::Rows
+        || roster.request != query.request
+        || roster.shell_id != query.shell_id
+    {
+        return Vec::new();
+    }
+    roster
+        .rows
+        .iter()
+        .enumerate()
+        .map(|(position, row)| RosterRow {
+            key: member_key(row.id, position),
+            view: LinkshellMemberView::from_roster(row, snapshot.zone_id),
+            name: row.name.clone(),
+            is_self: row.id.is_some() && row.id == snapshot.self_char_id,
+        })
+        .collect()
+}
+
+/// A member menu's Tell action. Item actions use the low 16 bits and no high bits.
+const TELL_CLASS: u64 = 1 << 32;
+
+/// The chat line a member's Tell opens: a prefix for the player to finish.
+fn tell_draft(roster: &[RosterRow], key: u32) -> Option<ChatBuffer> {
+    let member = roster.iter().find(|row| row.key == key && !row.is_self)?;
+    Some(ChatBuffer::with_prefix(&format!("/tell {} ", member.name)))
+}
+
+fn tell_action(key: u32) -> MenuActionId {
+    MenuActionId(TELL_CLASS | u64::from(key))
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -314,23 +471,6 @@ fn action_rows(row: &HeldRow) -> Vec<MenuProviderRow> {
     }
 }
 
-/// The player's own Link List row. The support job stays blank until its source is known.
-fn own_member(snapshot: &SceneSnapshot) -> Option<LinkshellMemberView> {
-    let self_id = snapshot.self_char_id?;
-    let name = snapshot
-        .entities
-        .iter()
-        .find(|entity| entity.id == self_id)?
-        .name
-        .clone()?;
-    let job = ffxi_vocab::job_names::abbrev(snapshot.main_job.into())?;
-    let level = snapshot.job_levels.get(usize::from(snapshot.main_job))?;
-    Some(LinkshellMemberView {
-        jobs: format!("[{job}{level}/      ]"),
-        name,
-    })
-}
-
 fn page_content(
     title: &str,
     rows: Vec<MenuProviderRow>,
@@ -352,7 +492,7 @@ fn page_content(
 /// Every page of the route for the held rows, the root page first.
 fn pages(
     rows: &[HeldRow],
-    member: Option<&LinkshellMemberView>,
+    roster: Option<(u8, &[RosterRow])>,
 ) -> Vec<(MenuPageId, MenuPageContent)> {
     let root_rows = rows
         .iter()
@@ -407,16 +547,48 @@ fn pages(
                 ),
             ));
         }
-        if let (Some(_), Some(member)) = (row.equipped, member) {
+        if row.equipped.is_some() {
+            let members = roster
+                .filter(|(open, _)| *open == index)
+                .map_or(&[][..], |(_, members)| members);
+            let member_rows = members
+                .iter()
+                .map(|member| {
+                    let action = if member.is_self {
+                        MenuRowAction::ReadOnly
+                    } else {
+                        MenuRowAction::OpenPage(
+                            LinkshellPage::MemberActions(index, member.key).id(),
+                        )
+                    };
+                    action_row(u64::from(member.key), &member.view.jobs, "", action)
+                })
+                .collect();
             pages.push((
                 LinkshellPage::Members(index).id(),
                 page_content(
                     "Linkshell",
-                    vec![action_row(0, &member.jobs, "", MenuRowAction::ReadOnly)],
+                    member_rows,
                     MenuVerticalPolicy::Clamp,
                     MenuSurface::FeatureOwned,
                 ),
             ));
+            for member in members.iter().filter(|member| !member.is_self) {
+                pages.push((
+                    LinkshellPage::MemberActions(index, member.key).id(),
+                    page_content(
+                        "Linkshell",
+                        vec![action_row(
+                            0,
+                            "Tell",
+                            "Send a chat message directly to this member.",
+                            MenuRowAction::Domain(tell_action(member.key)),
+                        )],
+                        MenuVerticalPolicy::Wrap,
+                        MenuSurface::Generic,
+                    ),
+                ));
+            }
         }
         if row.equipped.is_none() {
             let question = |title: &str, yes: ItemAction| {
@@ -463,6 +635,7 @@ fn publish(
     presenter: Option<Res<LinkshellPresentationReady>>,
     mut screen: Option<ResMut<LinkshellScreen>>,
     mut providers: ResMut<MenuProviders>,
+    query: Res<RosterQuery>,
     mut published: Local<Vec<MenuPageId>>,
 ) {
     let rows = scene
@@ -482,7 +655,10 @@ fn publish(
         published.clear();
         return;
     };
-    let member = scene.as_ref().and_then(|scene| own_member(&scene.snapshot));
+    let roster = scene
+        .as_ref()
+        .map(|scene| roster_rows(&scene.snapshot, query.active))
+        .unwrap_or_default();
     let views: Vec<_> = rows
         .iter()
         .map(|row| LinkshellItemView {
@@ -492,7 +668,7 @@ fn publish(
             colour: colour_levels(row),
         })
         .collect();
-    let members: Vec<_> = member.iter().cloned().collect();
+    let members: Vec<_> = roster.iter().map(|row| row.view.clone()).collect();
     if let Some(screen) = screen.as_deref_mut() {
         if screen.items != views {
             screen.items = views;
@@ -501,7 +677,10 @@ fn publish(
             screen.members = members;
         }
     }
-    let pages = pages(&rows, member.as_ref());
+    let pages = pages(
+        &rows,
+        query.active.map(|active| (active.index, roster.as_slice())),
+    );
     for page in published.drain(..) {
         if pages.iter().all(|(id, _)| *id != page) {
             providers.clear_page(MenuRoute::Linkshell, page);
@@ -564,12 +743,24 @@ fn apply_actions(
     providers: Res<MenuProviders>,
     scene: Option<Res<SceneState>>,
     command: Option<Res<CommandTx>>,
+    query: Res<RosterQuery>,
     mut mode: Option<ResMut<InputMode>>,
 ) {
     for action in actions.read() {
         if action.selection.projection.route != MenuRoute::Linkshell
             || providers.resolve(action.selection).is_err()
         {
+            continue;
+        }
+        if action.action.0 & TELL_CLASS != 0 {
+            // The draft only fills the chat line; nothing leaves before the player submits it.
+            let key = (action.action.0 & u64::from(u32::MAX)) as u32;
+            let draft = scene
+                .as_ref()
+                .and_then(|scene| tell_draft(&roster_rows(&scene.snapshot, query.active), key));
+            if let (Some(draft), Some(mode)) = (draft, mode.as_deref_mut()) {
+                *mode = InputMode::Chat(draft);
+            }
             continue;
         }
         let Some((item_action, index)) = ItemAction::decode(action.action) else {
@@ -1305,6 +1496,155 @@ mod tests {
         assert_eq!(form_key(&Key::Escape, true, None), Some(FormKey::Cancel));
         assert_eq!(form_key(&Key::Backspace, true, None), Some(FormKey::Erase));
         assert_eq!(form_key(&letter, false, None), None);
+    }
+
+    fn roster_row(id: u32, name: &str, zone: u16) -> kuluu_snapshot::LinkshellRosterRow {
+        kuluu_snapshot::LinkshellRosterRow {
+            id: Some(id),
+            name: name.into(),
+            zone: Some(zone),
+            jobs: Some((3, 3)),
+            levels: Some((99, 49)),
+            race: Some(1),
+            nation: Some(0),
+            nation_rank: Some(1),
+            ..Default::default()
+        }
+    }
+
+    fn answered(shell_id: u32, request: u64) -> SceneSnapshot {
+        let mut value = snapshot();
+        value.zone_id = Some(100);
+        value.linkshell_roster = kuluu_snapshot::LinkshellRosterView {
+            state: LinkshellRosterState::Rows,
+            shell_id,
+            request,
+            rows: vec![
+                roster_row(12, "Surveytwon", 100),
+                roster_row(11, "Surveytwor", 230),
+            ],
+        };
+        value
+    }
+
+    fn query(index: u8, shell_id: u32, request: u64) -> ActiveQuery {
+        ActiveQuery {
+            index,
+            shell_id,
+            request,
+        }
+    }
+
+    #[test]
+    fn rows_show_only_the_answer_to_the_open_query() {
+        let value = answered(5, 2);
+        let rows = roster_rows(&value, Some(query(6, 5, 2)));
+        let names: Vec<_> = rows.iter().map(|row| row.name.as_str()).collect();
+        assert_eq!(names, ["Surveytwon", "Surveytwor"]);
+        assert_eq!(rows[0].view.zone, None, "a member in the player's zone");
+        assert_eq!(rows[1].view.zone, Some(230));
+        assert_eq!(rows[1].view.jobs, "[WHM99/WHM49]Hum");
+        assert!(roster_rows(&value, None).is_empty(), "no page is open");
+        assert!(
+            roster_rows(&value, Some(query(6, 5, 3))).is_empty(),
+            "late answer"
+        );
+        assert!(
+            roster_rows(&value, Some(query(6, 9, 2))).is_empty(),
+            "another shell"
+        );
+        let mut waiting = value;
+        waiting.linkshell_roster.state = LinkshellRosterState::Pending;
+        assert!(roster_rows(&waiting, Some(query(6, 5, 2))).is_empty());
+    }
+
+    #[test]
+    fn rows_mark_the_player_and_keep_the_server_order() {
+        let mut value = answered(5, 2);
+        value.self_char_id = Some(11);
+        let rows = roster_rows(&value, Some(query(6, 5, 2)));
+        assert_eq!(
+            rows.iter().map(|row| row.is_self).collect::<Vec<_>>(),
+            [false, true]
+        );
+    }
+
+    #[test]
+    fn a_page_opening_sends_one_query_and_a_reopen_sends_the_next() {
+        let mut state = RosterQuery::default();
+        assert_eq!(roster_step(&state, None), RosterStep::Clear);
+        let RosterStep::Send(first) = roster_step(&state, Some((6, 5))) else {
+            panic!("an opening page asks");
+        };
+        assert_eq!((first.shell_id, first.request), (5, 1));
+        state.last_request = first.request;
+        state.active = Some(first);
+        assert_eq!(roster_step(&state, Some((6, 5))), RosterStep::Keep);
+        // Closing the page clears the query; the next opening asks again.
+        state.active = None;
+        let RosterStep::Send(second) = roster_step(&state, Some((6, 5))) else {
+            panic!("a reopened page asks again");
+        };
+        assert_eq!(second.request, 2);
+        // Another shell under the same page replaces the query.
+        state.active = Some(second);
+        assert!(matches!(
+            roster_step(&state, Some((6, 8))),
+            RosterStep::Send(next) if next.shell_id == 8
+        ));
+    }
+
+    #[test]
+    fn member_rows_open_a_tell_menu_except_the_players_own() {
+        let equipped = [row(6, HeldKind::Shell, 5, Some(0))];
+        let mut value = answered(5, 2);
+        value.self_char_id = Some(12);
+        let roster = roster_rows(&value, Some(query(6, 5, 2)));
+        let pages = pages(&equipped, Some((6, roster.as_slice())));
+        let page = |wanted: MenuPageId| pages.iter().find(|(id, _)| *id == wanted).map(|(_, c)| c);
+        let members = page(LinkshellPage::Members(6).id()).unwrap();
+        assert_eq!(members.rows.len(), 2);
+        assert_eq!(members.rows[0].action, MenuRowAction::ReadOnly);
+        assert_eq!(
+            members.rows[1].action,
+            MenuRowAction::OpenPage(LinkshellPage::MemberActions(6, 11).id())
+        );
+        assert_eq!(members.rows[1].id, MenuRowId(11));
+        let tell = page(LinkshellPage::MemberActions(6, 11).id()).unwrap();
+        assert_eq!(tell.rows.len(), 1);
+        assert_eq!(tell.rows[0].label, "Tell");
+        assert_eq!(
+            tell.rows[0].help,
+            "Send a chat message directly to this member."
+        );
+        assert_eq!(tell.rows[0].action, MenuRowAction::Domain(tell_action(11)));
+        assert!(page(LinkshellPage::MemberActions(6, 12).id()).is_none());
+    }
+
+    #[test]
+    fn an_unanswered_list_still_publishes_an_empty_members_page() {
+        let equipped = [row(6, HeldKind::Shell, 5, Some(0))];
+        let pages = pages(&equipped, None);
+        let members = pages
+            .iter()
+            .find(|(id, _)| *id == LinkshellPage::Members(6).id())
+            .expect("the page exists so that opening it can ask");
+        assert!(members.1.rows.is_empty());
+        assert_eq!(shell_id(&equipped[0]), Some(5));
+    }
+
+    #[test]
+    fn tell_fills_the_chat_line_with_the_member_name_and_nothing_else() {
+        let value = answered(5, 2);
+        let roster = roster_rows(&value, Some(query(6, 5, 2)));
+        let draft = tell_draft(&roster, 11).expect("another member");
+        assert_eq!(draft.text, "/tell Surveytwor ");
+        assert_eq!(draft.cursor(), draft.text.len());
+        assert!(tell_draft(&roster, 99).is_none());
+        let mut own = answered(5, 2);
+        own.self_char_id = Some(11);
+        let roster = roster_rows(&own, Some(query(6, 5, 2)));
+        assert!(tell_draft(&roster, 11).is_none());
     }
 
     #[test]

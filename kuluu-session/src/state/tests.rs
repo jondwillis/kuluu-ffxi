@@ -2711,6 +2711,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::LinkshellEquip { .. } => (),
         AgentCommand::LinkshellUnequip { .. } => (),
         AgentCommand::LinkshellCreatePearl { .. } => (),
+        AgentCommand::LinkshellRoster { .. } => (),
         AgentCommand::NpcTrade { .. } => (),
         AgentCommand::TradeRequest { .. } => (),
         AgentCommand::TradeRespond { .. } => (),
@@ -2941,6 +2942,9 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::PartyGroupId { .. } => (),
         AgentEvent::PartyMemberListResults { .. } => (),
         AgentEvent::PartyMemberListUnavailable { .. } => (),
+        AgentEvent::LinkshellRosterRequested { .. } => (),
+        AgentEvent::LinkshellRosterResults { .. } => (),
+        AgentEvent::LinkshellRosterUnavailable { .. } => (),
         AgentEvent::LowHp { .. } => (),
         AgentEvent::PartyMemberLowHp { .. } => (),
         AgentEvent::EngagedBy { .. } => (),
@@ -5621,4 +5625,67 @@ fn party_member_list_snapshot_projects_rows_and_resets_on_request() {
     assert!(s.apply_event(&AgentEvent::PartyMemberListRequested));
     let snap = crate::wire_translate::state_to_snapshot(&s);
     assert_eq!(snap.party_member_list, Default::default());
+}
+
+/// Only the pending request's answer lands. A late answer for a replaced
+/// request or another shell changes nothing, and the snapshot carries the
+/// rows with their identity, zone and anonymity.
+#[test]
+fn linkshell_roster_accepts_only_the_pending_request() {
+    use ffxi_proto::search::{player_flag, MainSub, SearchPlayer};
+    let mut s = SessionState::default();
+    let members = vec![
+        SearchPlayer {
+            name: "Anon".into(),
+            id: Some(9),
+            zone: Some(246),
+            flags1: player_flag::ANONYMOUS,
+            ..Default::default()
+        },
+        SearchPlayer {
+            name: "Shown".into(),
+            id: Some(11),
+            zone: Some(230),
+            nation: Some(0),
+            jobs: Some(MainSub { main: 3, sub: 3 }),
+            levels: Some(MainSub { main: 99, sub: 49 }),
+            race: Some(1),
+            rank: Some(1),
+            ..Default::default()
+        },
+    ];
+    let answer = |shell_id, request| AgentEvent::LinkshellRosterResults {
+        shell_id,
+        request,
+        members: members.clone(),
+    };
+    assert!(!s.apply_event(&answer(5, 1)), "no request is pending");
+    assert!(s.apply_event(&AgentEvent::LinkshellRosterRequested {
+        shell_id: 5,
+        request: 2
+    }));
+    assert!(!s.apply_event(&answer(5, 1)), "an older request");
+    assert!(!s.apply_event(&answer(6, 2)), "another shell");
+    assert!(s.apply_event(&answer(5, 2)));
+    let snap = crate::wire_translate::state_to_snapshot(&s).linkshell_roster;
+    assert_eq!((snap.shell_id, snap.request), (5, 2));
+    assert_eq!(snap.state, kuluu_snapshot::LinkshellRosterState::Rows);
+    assert!(snap.rows[0].anonymous && snap.rows[0].jobs.is_none());
+    assert_eq!(snap.rows[0].zone, Some(246));
+    assert_eq!(snap.rows[1].id, Some(11));
+    assert_eq!(snap.rows[1].jobs, Some((3, 3)));
+    assert_eq!(snap.rows[1].nation_rank, Some(1));
+    assert!(!s.apply_event(&answer(5, 2)), "the answer already landed");
+
+    assert!(s.apply_event(&AgentEvent::LinkshellRosterRequested {
+        shell_id: 5,
+        request: 3
+    }));
+    assert!(s.apply_event(&AgentEvent::LinkshellRosterUnavailable {
+        shell_id: 5,
+        request: 3
+    }));
+    let snap = crate::wire_translate::state_to_snapshot(&s).linkshell_roster;
+    assert_eq!(snap.state, kuluu_snapshot::LinkshellRosterState::Unavailable);
+    assert!(snap.rows.is_empty());
 }
