@@ -3292,6 +3292,34 @@ fn apply_self_battle2_to_cast(
     }
 }
 
+/// Releases an armed, not yet started cast when the server refuses it.
+///
+/// The re-issue gate is armed at send, before the server has accepted the cast.
+/// A refusal addressed to the caster arrives as a 0x029 message and no
+/// MagicStart follows, so without this the gate would block the next spell for
+/// the whole cast time. A started cast keeps its gate; "wait longer" answers a
+/// second request and says nothing about the one in flight.
+fn release_refused_cast(
+    self_char_id: u32,
+    data: &[u8],
+    cast_in_flight: &mut Option<CastInFlight>,
+) {
+    if data.len() < 24 || u32::from_le_bytes(data[0..4].try_into().unwrap()) != self_char_id {
+        return;
+    }
+    let message_num = u16::from_le_bytes(data[20..22].try_into().unwrap());
+    if message_num == MSG_BASIC_WAIT_LONGER || !BATTLE_REJECTION_IDS.contains(&message_num) {
+        return;
+    }
+    let started = cast_in_flight
+        .as_ref()
+        .and_then(|c| c.bar.as_ref())
+        .is_some_and(|bar| bar.started_at.is_some());
+    if !started {
+        *cast_in_flight = None;
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 async fn keepalive_loop(
     map: &mut MapClient,
@@ -6335,6 +6363,10 @@ async fn keepalive_loop(
                                         );
                                     }
                                 }
+                            }
+
+                            if sub.opcode == ffxi_proto::map::s2c::BATTLE_MESSAGE {
+                                release_refused_cast(self_char_id, sub.data, &mut cast_in_flight);
                             }
 
                             if sub.opcode == ffxi_proto::map::s2c::BATTLE2 {

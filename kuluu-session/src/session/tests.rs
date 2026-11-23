@@ -8743,3 +8743,35 @@ fn event_speech_colours_every_item_it_names() {
     let joined: String = spans.iter().map(|s| s.text.as_str()).collect();
     assert_eq!(joined, text);
 }
+
+fn refusal_029(cas: u32, message_num: u16) -> Vec<u8> {
+    let mut data = vec![0u8; 24];
+    data[0..4].copy_from_slice(&cas.to_le_bytes());
+    data[4..8].copy_from_slice(&cas.to_le_bytes());
+    data[20..22].copy_from_slice(&message_num.to_le_bytes());
+    data
+}
+
+/// Escape refused with the area message must free the gate for the next spell.
+#[test]
+fn area_refusal_releases_an_unstarted_cast() {
+    let mut cast = armed_cast(5_000);
+    release_refused_cast(0xCAFE, &refusal_029(0xBEEF, 40), &mut cast);
+    assert!(cast.is_some(), "another actor's refusal is not ours");
+    release_refused_cast(0xCAFE, &refusal_029(0xCAFE, 40), &mut cast);
+    assert!(cast.is_none(), "a refusal of ours releases the armed cast");
+}
+
+#[test]
+fn wait_longer_and_started_casts_keep_the_gate() {
+    let mut cast = armed_cast(5_000);
+    release_refused_cast(
+        0xCAFE,
+        &refusal_029(0xCAFE, MSG_BASIC_WAIT_LONGER),
+        &mut cast,
+    );
+    assert!(cast.is_some(), "wait longer answers a second request");
+    cast.as_mut().unwrap().bar.as_mut().unwrap().started_at = Some(std::time::Instant::now());
+    release_refused_cast(0xCAFE, &refusal_029(0xCAFE, 40), &mut cast);
+    assert!(cast.is_some(), "a started cast stays locked");
+}
