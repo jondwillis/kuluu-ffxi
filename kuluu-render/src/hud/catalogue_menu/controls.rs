@@ -13,13 +13,8 @@ pub(super) fn spawn_controls(
     }
     surface
         .spawn(Node {
-            position_type: PositionType::Absolute,
-            right: style::space::PANEL_COLUMN_RIGHT.val(),
-            top: style::space::BELOW_TOP_ROW.val(),
-            width: style::space::PANEL_WIDTH.val(),
-            flex_direction: FlexDirection::Column,
             row_gap: style::space::MARGIN.plus(style::space::GUTTER).val(),
-            ..default()
+            ..right_menu_column()
         })
         .with_children(|column| {
             if model.options != CatalogueOptions::None {
@@ -290,8 +285,9 @@ mod tests {
         assert_eq!(children.last().copied(), Some(confirmation.0));
         let node = world.get::<Node>(column).unwrap();
         assert_eq!(node.flex_direction, FlexDirection::Column);
-        assert_eq!(node.right, style::space::PANEL_COLUMN_RIGHT.val());
-        assert_eq!(node.top, style::space::BELOW_TOP_ROW.val());
+        assert_eq!(node.position_type, PositionType::Relative);
+        assert_eq!(node.margin.right, style::space::PANEL_COLUMN_RIGHT.val());
+        assert_eq!(node.margin.top, style::space::BELOW_TOP_ROW.val());
         assert_ne!(node.row_gap, Val::ZERO);
     }
 

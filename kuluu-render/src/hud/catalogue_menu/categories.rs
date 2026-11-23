@@ -9,17 +9,7 @@ pub(super) fn spawn(
     focused: bool,
 ) {
     surface
-        .spawn((
-            CataloguePanel,
-            Node {
-                position_type: PositionType::Absolute,
-                right: style::space::PANEL_COLUMN_RIGHT.val(),
-                top: style::space::BELOW_TOP_ROW.val(),
-                width: style::space::PANEL_WIDTH.val(),
-                flex_direction: FlexDirection::Column,
-                ..default()
-            },
-        ))
+        .spawn((CataloguePanel, right_menu_column()))
         .with_children(|column| {
             column.spawn((
                 Text::new(if route == MenuRoute::Magic {
@@ -83,7 +73,10 @@ mod tests {
                     bevy::text::TextPlugin,
                     bevy::ui::UiPlugin,
                 ));
-                app.add_plugins(menu_list::MenuListPlugin);
+                app.add_plugins((
+                    menu_list::MenuListPlugin,
+                    crate::hud::layout::HudLayoutPlugin::new(Startup),
+                ));
                 app.insert_resource(UiScale(ui_scale));
                 let physical = UVec2::new((1280.0 * scale) as u32, (720.0 * scale) as u32);
                 app.world_mut().spawn((
@@ -132,15 +125,12 @@ mod tests {
                     .unwrap();
                 app.world_mut()
                     .commands()
-                    .spawn(Node {
-                        width: Val::Percent(100.0),
-                        height: Val::Percent(100.0),
-                        ..default()
-                    })
+                    .spawn((HudPlace::at(HudRegion::Window), catalogue_surface_node()))
                     .with_children(|surface| spawn(surface, MenuRoute::Magic, root, 0, true));
                 app.world_mut().flush();
                 app.finish();
                 app.cleanup();
+                app.world_mut().run_schedule(Startup);
                 for _ in 0..3 {
                     app.world_mut().run_schedule(Update);
                     app.world_mut().run_schedule(PostUpdate);
@@ -163,8 +153,16 @@ mod tests {
                         < 1.0,
                     "right={right}"
                 );
-                let column = world.get::<ComputedNode>(parent.parent()).unwrap();
-                assert!((column.size().x - expected).abs() < 1.0);
+                let column = parent.parent();
+                let size = world.get::<ComputedNode>(column).unwrap().size();
+                assert!((size.x - expected).abs() < 1.0);
+                let top = world.get::<UiGlobalTransform>(column).unwrap().translation.y
+                    - size.y * 0.5;
+                let expected_top = style::space::BELOW_TOP_ROW.pt() * scale * ui_scale;
+                assert!((top - expected_top).abs() < 1.0, "top={top}");
+                let surface = world.get::<ChildOf>(column).unwrap().parent();
+                let region = world.get::<ChildOf>(surface).unwrap().parent();
+                assert_eq!(world.get::<HudRegion>(region), Some(&HudRegion::Window));
             }
         }
     }

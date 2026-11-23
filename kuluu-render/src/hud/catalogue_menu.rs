@@ -7,6 +7,7 @@ use super::catalogue_layout::{
     CatalogueChatAnchor, CatalogueLayoutPlugin, CataloguePanel, CATALOGUE_HEIGHT, CATALOGUE_WIDTH,
 };
 use super::item_dat_root::ItemDatRoot;
+use super::layout::{HudPlace, HudRegion};
 use super::menu::{DynamicMenu, MenuRowActivated};
 use super::menu_list::{MenuList, MenuListRow, MenuListSet};
 use super::menu_navigation::{
@@ -768,6 +769,30 @@ fn load_cursor(
         });
 }
 
+fn catalogue_surface_node() -> Node {
+    Node {
+        position_type: PositionType::Absolute,
+        width: Val::Percent(100.0),
+        height: Val::Percent(100.0),
+        flex_direction: FlexDirection::Column,
+        align_items: AlignItems::FlexEnd,
+        ..default()
+    }
+}
+
+fn right_menu_column() -> Node {
+    Node {
+        width: style::space::PANEL_WIDTH.val(),
+        flex_direction: FlexDirection::Column,
+        margin: UiRect {
+            right: style::space::PANEL_COLUMN_RIGHT.val(),
+            top: style::space::BELOW_TOP_ROW.val(),
+            ..default()
+        },
+        ..default()
+    }
+}
+
 #[derive(Component)]
 struct Surface {
     key: MenuProjectionKey,
@@ -1242,12 +1267,8 @@ fn paint(
             self_top,
             category: category.clone(),
         },
-        Node {
-            position_type: PositionType::Absolute,
-            width: Val::Percent(100.0),
-            height: Val::Percent(100.0),
-            ..default()
-        },
+        HudPlace::at(HudRegion::Window),
+        catalogue_surface_node(),
         GlobalZIndex(style::WINDOW_Z),
     ));
     surface_entity.with_children(|surface| {
@@ -1268,7 +1289,7 @@ fn paint(
         if page != MenuPageId::ROOT {
             let node = Node {
                 position_type: PositionType::Absolute,
-                left: Val::Px(16.0),
+                left: style::space::MARGIN.val(),
                 top: Val::Px(geometry.top()),
                 width: Val::Px(CATALOGUE_WIDTH),
                 height: Val::Px(CATALOGUE_HEIGHT),
@@ -1411,8 +1432,8 @@ fn paint(
                 if !lines.is_empty() {
                     let node = Node {
                         position_type: PositionType::Absolute,
-                        right: Val::Px(16.0),
-                        top: Val::Px(self_top - COUNTER_PANE_HEIGHT - 2.0),
+                        right: style::space::PANEL_COLUMN_RIGHT.val(),
+                        top: Val::Px(self_top - COUNTER_PANE_HEIGHT - style::space::GUTTER.pt()),
                         width: Val::Px(COUNTER_PANE_WIDTH),
                         height: Val::Px(COUNTER_PANE_HEIGHT),
                         ..default()
