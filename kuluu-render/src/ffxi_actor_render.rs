@@ -6634,6 +6634,28 @@ pub struct FrameScratch {
     /// at Bevy's 16-parameter limit, so this rides in FrameScratch rather than as a Local.
     pending_routine_inserts:
         std::collections::HashMap<Entity, Vec<crate::scheduler_runtime::ActiveScheduler>>,
+    /// Special-pose and load routines triggered before their actor's model loaded, in trigger
+    /// order. Cross-frame memory like `prev_hp`: each runs once when its actor appears and is
+    /// dropped when its entity leaves the tracked set.
+    waiting_routines: Vec<(u32, [u8; 4])>,
+}
+
+/// Moves the routines whose actor model is resident out of `waiting`, in trigger order. Newly
+/// triggered routines join the queue behind the ones already waiting. A routine whose entity is
+/// no longer tracked is dropped, so a despawned entity never runs a stale `init`.
+fn take_ready_routines(
+    waiting: &mut Vec<(u32, [u8; 4])>,
+    triggered: impl IntoIterator<Item = (u32, [u8; 4])>,
+    tracked: impl Fn(u32) -> bool,
+    model_loaded: impl Fn(u32) -> bool,
+) -> Vec<(u32, [u8; 4])> {
+    waiting.extend(triggered);
+    waiting.retain(|&(world_id, _)| tracked(world_id));
+    let (ready, still_waiting) = std::mem::take(waiting)
+        .into_iter()
+        .partition(|&(world_id, _)| model_loaded(world_id));
+    *waiting = still_waiting;
+    ready
 }
 
 /// Status effects that freeze the character's animations, so a swing in
@@ -6925,13 +6947,23 @@ pub fn tick_live_ffxi_actors(
     // it carries a world-space Transform (the particle/sound origin) and is what the
     // stage-dispatch systems read `(Transform, Option<ActionAssets>)` off. The actor's own
     // ActionAssets hold this DAT's SEPs and dirt generators, so they ride along for resolution.
-    for (world_id, routine) in special_routines {
+    // A routine triggered before its model loaded waits for it. The reference builds the actor
+    // with its model and runs `init` then, and `init` can start the condition routine that
+    // stops the model's auto-run generators.
+    let ready_routines = take_ready_routines(
+        &mut frame_scratch.waiting_routines,
+        special_routines,
+        |world_id| tracked.by_id.contains_key(&world_id),
+        |world_id| {
+            q_actors
+                .iter()
+                .any(|(_, a, _, _, _)| a.world_id == world_id)
+        },
+    );
+    for (world_id, routine) in ready_routines {
         let Some(&wire_e) = tracked.by_id.get(&world_id) else {
             continue;
         };
-        // Model not loaded yet (scheduler_runtime.rs effects_only): the clip still plays from
-        // the pose pass; only the dirt and sound are lost. Acceptable degradation — the load
-        // lands within a few frames.
         let Some((_, actor, _, _, _)) = q_actors
             .iter()
             .find(|(_, a, _, _, _)| a.world_id == world_id)
@@ -16236,3 +16268,7 @@ mod pose_graph_tests;
 
 #[cfg(test)]
 mod role_admission_tests;
+
+#[cfg(test)]
+#[path = "ffxi_actor_render/waiting_routine_tests.rs"]
+mod waiting_routine_tests;
