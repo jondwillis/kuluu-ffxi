@@ -2792,6 +2792,7 @@ impl SessionState {
             | AgentEvent::SkillLevelUp { .. }
             | AgentEvent::EngageRefused { .. }
             | AgentEvent::Knockbacks { .. }
+            | AgentEvent::AdditionalEffect(_)
             | AgentEvent::VanaTimeSynced { .. } => false,
             AgentEvent::InventoryUpdated { container, update } => {
                 let entry = self.inventory.containers.entry(*container).or_default();
@@ -3651,6 +3652,16 @@ pub struct KnockbackHit {
     pub level: u8,
 }
 
+/// The add-effect block of a 0x028's first target's first result: `kind` is the wire's 6-bit
+/// proc kind (vendor/server/src/map/packets/s2c/0x028_battle2.cpp GP_SERV_COMMAND_BATTLE2::pack),
+/// never zero here. A weapon skill that closes a skillchain carries the chain property.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AdditionalEffect {
+    pub actor_id: u32,
+    pub target_id: u32,
+    pub kind: u8,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum AgentEvent {
@@ -4211,6 +4222,9 @@ pub enum AgentEvent {
         actor_id: u32,
         hits: Vec<KnockbackHit>,
     },
+
+    /// The first target's first result of one s2c 0x028 carried a non-zero add-effect kind.
+    AdditionalEffect(AdditionalEffect),
 
     /// Self has cast a line: the server set FISHING_START with this hook delay (frames).
     /// Decoded from 0x037 GP_SERV_SERVERSTATUS.

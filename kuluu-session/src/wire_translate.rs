@@ -522,6 +522,11 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
             actor_id,
             hits: hits.iter().map(|h| (h.target_id, h.level)).collect(),
         }),
+        AgentEvent::AdditionalEffect(effect) => Some(wire::ViewerEvent::AdditionalEffect {
+            actor_id: effect.actor_id,
+            target_id: effect.target_id,
+            kind: effect.kind,
+        }),
         AgentEvent::ActionStarted {
             actor_id,
             action_id,

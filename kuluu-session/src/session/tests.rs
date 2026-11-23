@@ -6687,6 +6687,69 @@ fn battle2_knockbacks_are_none_without_a_level() {
     assert!(super::decode_battle2_knockbacks(&w.into_bytes()).is_none());
 }
 
+/// One weapon-skill result body (vendor/server/src/map/packets/s2c/0x028_battle2.cpp
+/// GP_SERV_COMMAND_BATTLE2::pack field order) whose first result carries `proc_kind` in an
+/// add-effect block, or no block for `None`.
+fn battle2_weapon_skill_with_proc(proc_kind: Option<u64>) -> Vec<u8> {
+    let mut w = BattleBitWriter::new(8);
+    w.write(0xCAFEu64, 32);
+    w.write(1, 6);
+    w.write(1, 4);
+    w.write(3, 4);
+    w.write(19, 32);
+    w.write(0, 32);
+    w.write(0xBEEFu64, 32);
+    w.write(1, 4);
+    w.write(0, 3);
+    w.write(0, 2);
+    w.write(34, 12);
+    w.write(0, 5);
+    w.write(0, 2);
+    w.write(0, 3);
+    w.write(591, 17);
+    w.write(185, 10);
+    w.write(0, 31);
+    match proc_kind {
+        Some(kind) => {
+            w.write(1, 1);
+            w.write(kind, 6);
+            w.write(0, 4);
+            w.write(383, 17);
+            w.write(300, 10);
+        }
+        None => w.write(0, 1),
+    }
+    w.write(0, 1);
+    w.into_bytes()
+}
+
+/// Gust Slash closing Detonation: the first result's add-effect kind 13 reaches the client.
+#[test]
+fn battle2_additional_effect_reads_the_first_result_proc_kind() {
+    const DETONATION: u64 = 13;
+    let effect =
+        super::decode_battle2_additional_effect(&battle2_weapon_skill_with_proc(Some(DETONATION)))
+            .expect("an add-effect block");
+    assert_eq!(
+        effect,
+        crate::state::AdditionalEffect {
+            actor_id: 0xCAFE,
+            target_id: 0xBEEF,
+            kind: DETONATION as u8,
+        }
+    );
+}
+
+#[test]
+fn battle2_additional_effect_is_none_without_a_block_or_a_kind() {
+    assert!(
+        super::decode_battle2_additional_effect(&battle2_weapon_skill_with_proc(None)).is_none()
+    );
+    assert!(
+        super::decode_battle2_additional_effect(&battle2_weapon_skill_with_proc(Some(0))).is_none()
+    );
+}
+
 /// kuluu-next-r6z: the audit replay started InZone at 230, overflowed a
 /// one-slot broadcast, lost ZoneChanged(234), and published 230 as live. The
 /// real folder must see every zone, self-seed, inventory, and modal mutation

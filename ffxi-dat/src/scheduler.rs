@@ -141,6 +141,15 @@ const HAND_ROUTINE_HAND_OFFSET: usize = ID_OFFSET + 2;
 // 0x83320). The handler reads nothing past delay/duration; Hume M's draw and sheathe routines (ROM/32/13 `in 0`,
 // `in 1`, `out0`, `out1`) carry the stage as three dwords, the third zero.
 const BUSY_FOR_OPCODE: u8 = 0x1F;
+// FFXiMain.dll 30261102_0 jump-table cell for 0x80 (table VA 0x1005DC1C, handler VA 0x1005BAA0): start the action's
+// additional-effect effect when the action's first result carries a non-zero add-effect kind. No installed DAT
+// authors this byte. The client writes it over the first stage of the global `proc` routine at startup
+// (VA 0x1006B31B..0x1006B345), so every routine that links `proc` reaches it. See
+// [`arm_additional_effect_routine`].
+pub const ADDITIONAL_EFFECT_OPCODE: u8 = 0x80;
+/// The global routine whose first stage the client turns into [`ADDITIONAL_EFFECT_OPCODE`]. ROM/0/0.DAT
+/// ships it as one 0x01 stage; weapon-skill and spell `main` routines link it after their hit.
+pub const ADDITIONAL_EFFECT_ROUTINE: [u8; 4] = *b"proc";
 
 // research/xim EffectRoutineParser.kt — parseSection2 reads delay(+4) and duration(+6)
 // for EVERY opcode before dispatching, so the shortest stage the encoding admits is 8 bytes.
@@ -688,6 +697,11 @@ pub enum StageKind {
     /// every shot with one.
     ShotDissolve,
 
+    /// [`ADDITIONAL_EFFECT_OPCODE`] - play the effect of the action's additional effect, such
+    /// as a skillchain, argument-less. The host reads the add-effect kind of the action's
+    /// first result. Zero plays nothing.
+    AdditionalEffect,
+
     /// 0x01 - StartRoutineMarker: argument-less; retail's handler is a no-op
     /// (research/xim EffectRoutineInstance.kt handleEffect: StartRoutineMarker ->
     /// EffectResult.noop()), so the stage only marks the routine's start on the timeline.
@@ -803,6 +817,7 @@ pub const fn argless_stage_opcode(raw_type: u8) -> bool {
             | TARGET_LOOP_NEXT_OPCODE
             | ANIMATION_LOCK_MAGIC_OPCODE
             | SHOT_DISSOLVE_OPCODE
+            | ADDITIONAL_EFFECT_OPCODE
     )
 }
 
@@ -871,6 +886,7 @@ impl StageKind {
             // research/xim EffectRoutineParser.kt parseSection2 - StartRoutineMarker:
             // argument-less; retail's handler is a no-op.
             START_ROUTINE_MARKER_OPCODE => Self::StartRoutineMarker,
+            ADDITIONAL_EFFECT_OPCODE => Self::AdditionalEffect,
             TARGET_LOOP_LABEL_OPCODE => Self::TargetLoopLabel,
             TARGET_LOOP_NEXT_OPCODE => Self::TargetLoopNext,
             SHOT_DISSOLVE_OPCODE => Self::ShotDissolve,
@@ -982,6 +998,22 @@ pub const NO_LOCAL_DIR: [u8; 4] = [0; 4];
 // A stage built in code rather than decoded from a DAT spans no dwords at all, and a length the
 // encoding cannot produce (`STAGE_LENGTH_MASK` counts the opcode's own dword) says so.
 pub const SYNTHESIZED_STAGE_WORDS: u8 = 0;
+
+/// Turns the first stage of the first [`ADDITIONAL_EFFECT_ROUTINE`] in `schedulers` into the
+/// additional-effect stage, as the client does to the global effect directory at startup.
+/// Returns whether a stage changed. Run it on ROM/0/0.DAT's schedulers only.
+pub fn arm_additional_effect_routine(schedulers: &mut [Scheduler]) -> bool {
+    let Some(first) = schedulers
+        .iter_mut()
+        .find(|s| s.name == ADDITIONAL_EFFECT_ROUTINE)
+        .and_then(|s| s.stages.first_mut())
+    else {
+        return false;
+    };
+    first.stage.raw_type = ADDITIONAL_EFFECT_OPCODE;
+    first.stage.kind = StageKind::AdditionalEffect;
+    true
+}
 
 impl Scheduler {
     pub fn parse(name: [u8; 4], body: &[u8]) -> Result<Self> {
@@ -1737,6 +1769,38 @@ mod tests {
         assert_eq!(s.stages[0].stage.duration_frames, 152);
     }
 
+    // ROM/0/0.DAT `proc`: one 0x01 stage, then the end stage. Arming turns that first stage
+    // into the additional-effect stage and leaves other routines alone.
+    #[test]
+    fn arming_turns_the_global_proc_start_into_the_additional_effect_stage() {
+        let mut body = vec![0u8; SCHEDULER_HEADER_LEN];
+        body.extend_from_slice(&[START_ROUTINE_MARKER_OPCODE, 0x02, 0, 0, 0, 0, 0, 0]);
+        body.extend_from_slice(&[END_ROUTINE_OPCODE, 0x02, 0, 0, 0, 0, 0, 0]);
+        let other = Scheduler::parse(*b"mdam", &body).unwrap();
+        let proc = Scheduler::parse(ADDITIONAL_EFFECT_ROUTINE, &body).unwrap();
+        assert_eq!(proc.stages[0].stage.kind, StageKind::StartRoutineMarker);
+        let mut schedulers = vec![other, proc];
+
+        assert!(arm_additional_effect_routine(&mut schedulers));
+        let armed = &schedulers[1].stages[0].stage;
+        assert_eq!(armed.kind, StageKind::AdditionalEffect);
+        assert_eq!(armed.raw_type, ADDITIONAL_EFFECT_OPCODE);
+        assert_eq!(
+            schedulers[0].stages[0].stage.kind,
+            StageKind::StartRoutineMarker
+        );
+        assert!(!arm_additional_effect_routine(&mut schedulers[..1]));
+    }
+
+    #[test]
+    fn opcode_0x80_stage_is_the_additional_effect_stage() {
+        assert_eq!(
+            StageKind::from_stage(ADDITIONAL_EFFECT_OPCODE, 2),
+            StageKind::AdditionalEffect
+        );
+        assert!(argless_stage_opcode(ADDITIONAL_EFFECT_OPCODE));
+    }
+
     #[test]
     fn opcode_3c_is_blocking_subroutine_and_2d_is_stop_particle() {
         let mut body = vec![0u8; SCHEDULER_HEADER_LEN];
@@ -1868,6 +1932,37 @@ mod tests {
                 .any(|t| t.stage.kind == StageKind::DamageCallback),
             "mdam holds the 0x2B damage callback"
         );
+    }
+
+    // Retail-byte guard (skips without an install): ROM/0/0.DAT ships `proc` as a lone 0x01
+    // stage, so arming it is what gives weapon-skill routines their additional-effect stage.
+    #[test]
+    fn real_dat_global_proc_routine_arms_into_the_additional_effect_stage() {
+        const GLOBAL_EFFECT_DIR_FILE: u32 = 0;
+
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        let Ok(loc) = root.resolve(GLOBAL_EFFECT_DIR_FILE) else {
+            return;
+        };
+        let Ok(bytes) = std::fs::read(loc.path_under(&root)) else {
+            return;
+        };
+        let mut schedulers =
+            crate::resource_dir::ResourceDir::from_bytes(bytes).collect_schedulers();
+        let proc = schedulers
+            .iter()
+            .find(|s| s.name == ADDITIONAL_EFFECT_ROUTINE)
+            .expect("global effect dir has the proc routine");
+        assert_eq!(proc.stages[0].stage.raw_type, START_ROUTINE_MARKER_OPCODE);
+
+        assert!(arm_additional_effect_routine(&mut schedulers));
+        let proc = schedulers
+            .iter()
+            .find(|s| s.name == ADDITIONAL_EFFECT_ROUTINE)
+            .unwrap();
+        assert_eq!(proc.stages[0].stage.kind, StageKind::AdditionalEffect);
     }
 
     const MODEL_TRANSFORM_WORDS: u8 = (MODEL_TRANSFORM_PAYLOAD_LEN / 4) as u8;

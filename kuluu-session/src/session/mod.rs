@@ -1997,6 +1997,9 @@ fn handle_sub_packet(
             if let Some((actor_id, hits)) = decode_battle2_knockbacks(sub.data) {
                 let _ = event_tx.send(AgentEvent::Knockbacks { actor_id, hits });
             }
+            if let Some(effect) = decode_battle2_additional_effect(sub.data) {
+                let _ = event_tx.send(AgentEvent::AdditionalEffect(effect));
+            }
         }
         s2c::ASSIST => {
             if let Ok(a) =
@@ -7436,6 +7439,41 @@ fn decode_battle2_knockbacks(data: &[u8]) -> Option<(u32, Vec<crate::state::Knoc
         }
     }
     (!hits.is_empty()).then_some((actor_id, hits))
+}
+
+/// The add-effect kind of the first target's first result of a 0x028 (the same bit layout
+/// `decode_battle2_action` reads), the only result the client's additional-effect stage reads.
+/// `None` when that result carries no add-effect block or its kind is zero, so the caller sends
+/// nothing.
+fn decode_battle2_additional_effect(data: &[u8]) -> Option<crate::state::AdditionalEffect> {
+    let mut br = BattleBitReader::new(data, 8);
+    let actor_id = br.read(32)? as u32;
+    let trg_sum = br.read(6)?;
+    let _res_sum = br.read(4)?;
+    let _cmd_no = br.read(4)?;
+    let _cmd_arg = br.read(32)?;
+    let _info = br.read(32)?;
+    if trg_sum == 0 {
+        return None;
+    }
+    let target_id = br.read(32)? as u32;
+    if br.read(4)? == 0 {
+        return None;
+    }
+    // resolution(3), kind(2), animation(12), info(5), hitDistortion(2), knockback(3),
+    // value(17), message(10), modifier(31).
+    for bits in [3, 2, 12, 5, 2, 3, 17, 10, 31] {
+        br.read(bits)?;
+    }
+    if br.read(1)? == 0 {
+        return None;
+    }
+    let kind = br.read(6)? as u8;
+    (kind != 0).then_some(crate::state::AdditionalEffect {
+        actor_id,
+        target_id,
+        kind,
+    })
 }
 
 fn build_battle2_line(

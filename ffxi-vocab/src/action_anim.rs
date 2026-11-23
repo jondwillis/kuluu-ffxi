@@ -61,6 +61,23 @@ pub fn mob_skill_file_id(animation: u16) -> u32 {
     a + base
 }
 
+// FFXiMain.dll 30261102_0 VA 0x1035CC3C: the spell animation index of each add-effect kind, read
+// by the additional-effect stage handler (VA 0x100A8E30). Kinds 1..=16 are the skillchain
+// properties in the server's sub-effect order (Light, Darkness, Gravitation, Fragmentation,
+// Distortion, Fusion, Compression, Liquefaction, Induration, Reverberation, Transfixion,
+// Scission, Detonation, Impaction, Radiance, Umbra). Zero entries play nothing.
+const ADDITIONAL_EFFECT_SPELL_ANIMATION: [u16; 18] = [
+    0, 479, 480, 475, 476, 477, 478, 467, 469, 474, 471, 472, 473, 470, 468, 1013, 1014, 0,
+];
+
+/// The effect DAT the client plays for an action result's add-effect kind (the 6-bit proc kind
+/// of s2c 0x028): the spell file-table base plus the kind's animation index. `None` when the
+/// kind plays nothing. Detonation (13) is file 0xCC6, ROM/13/12.DAT.
+pub fn additional_effect_file_id(kind: u8) -> Option<u32> {
+    let index = *ADDITIONAL_EFFECT_SPELL_ANIMATION.get(usize::from(kind))?;
+    (index != 0).then_some(SPELL_FILE_TABLE_OFFSET + u32::from(index))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -122,5 +139,18 @@ mod tests {
         assert_eq!(mob_skill_file_id(b1 as u16), base2 + b1);
         assert_eq!(mob_skill_file_id((b2 - 1) as u16), base2 + b2 - 1);
         assert_eq!(mob_skill_file_id(b2 as u16), base3 + b2);
+    }
+
+    #[test]
+    fn additional_effect_kinds_map_onto_the_spell_table() {
+        const DETONATION: u8 = 13;
+        const SCISSION: u8 = 12;
+        assert_eq!(additional_effect_file_id(DETONATION), Some(0xCC6));
+        assert_eq!(additional_effect_file_id(SCISSION), Some(0xCC9));
+        assert_eq!(additional_effect_file_id(1), Some(0xCCF));
+        assert_eq!(additional_effect_file_id(16), Some(0xEE6));
+        assert_eq!(additional_effect_file_id(0), None);
+        assert_eq!(additional_effect_file_id(17), None);
+        assert_eq!(additional_effect_file_id(63), None);
     }
 }

@@ -30,6 +30,8 @@ use ffxi_event::vm::scene::{EVENT_COORD_UNITS, EVENT_HEADING_UNITS, EVENT_SPEED_
 #[cfg(not(target_arch = "wasm32"))]
 use kuluu_snapshot::{CutsceneCue, ExtSchedulerMotion};
 
+#[cfg(not(target_arch = "wasm32"))]
+pub mod additional_effect;
 mod control_flow;
 #[cfg(not(target_arch = "wasm32"))]
 mod death;
@@ -1563,8 +1565,10 @@ fn read_global_effect_file(
     let path = loc.path_under(root);
     let bytes = std::fs::read(&path)
         .map_err(|e| format!("file id {file_id} at {} is unreadable: {e}", path.display()))?;
-    let (scheds, mut file_assets, report, _cameras) = parse_action_bytes_reporting(&bytes);
+    let (mut scheds, mut file_assets, report, _cameras) = parse_action_bytes_reporting(&bytes);
     if primary {
+        // The client arms the global `proc` routine as it loads this directory.
+        ffxi_dat::scheduler::arm_additional_effect_routine(&mut scheds);
         schedulers.extend(scheds);
     }
     // Both halves load at startup, never inside a zone load.

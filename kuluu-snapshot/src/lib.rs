@@ -159,7 +159,8 @@ pub use self_chat::*;
 // v80: Publish independent Conquest world and points receipts.
 // v81: CutsceneCue::ActorModelHidden - an event's model hold apart from its hide flag.
 // v82: SceneSnapshot.party_member_list - the Party > Member List search answer.
-pub const PROTOCOL_VERSION: u32 = 82;
+// v83: ViewerEvent::AdditionalEffect - the first result's add-effect kind of one 0x028.
+pub const PROTOCOL_VERSION: u32 = 83;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -2572,6 +2573,15 @@ pub enum ViewerEvent {
         hits: Vec<(u32, u8)>,
     },
 
+    /// The first target's first result of one 0x028 carried this non-zero add-effect kind
+    /// (for a weapon skill, the skillchain property). The client plays its effect when the
+    /// action's routine reaches the additional-effect stage.
+    AdditionalEffect {
+        actor_id: u32,
+        target_id: u32,
+        kind: u8,
+    },
+
     /// One-shot emote broadcast (s2c 0x05A MOTIONMES): `emote_id` is the wire
     /// MesNum (job emotes arrive as 74..=95), `mode` the EmoteMode byte.
     EntityEmoted {
@@ -3228,7 +3238,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 82;
+        const VERSION: u32 = 83;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

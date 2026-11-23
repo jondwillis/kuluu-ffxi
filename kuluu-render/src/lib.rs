@@ -387,6 +387,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             teleport_body::BaselineTeleportBodyPlugin,
             transport::TransportPlugin,
             static_look_model::StaticLookModelPlugin,
+            scheduler_runtime::additional_effect::SkillchainEffectPlugin,
         ));
 
         #[cfg(not(target_arch = "wasm32"))]
