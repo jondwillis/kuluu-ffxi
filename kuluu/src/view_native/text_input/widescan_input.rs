@@ -8,8 +8,54 @@ use super::map_screen::{nav_dir, page_cursor, page_dir, return_to_command, wrap_
 use super::*;
 
 /// The map's Wide Scan row asks the server for a fresh list (0x0F4).
-pub(super) fn begin(cmd_tx: &Sender<AgentCommand>) {
+fn begin(
+    map_state: &mut kuluu_render::hud::map_screen::MapScreenState,
+    cmd_tx: &Sender<AgentCommand>,
+) {
+    super::map_screen::enter_submode(
+        kuluu_render::hud::map_screen::MapSubMode::WideScan,
+        map_state,
+    );
     let _ = cmd_tx.try_send(AgentCommand::WidescanRequest);
+}
+
+/// The Wide Scan row was chosen. While a target is tracked the reference first
+/// asks whether to stop tracking, with No selected; otherwise the list opens.
+pub(super) fn choose(
+    scene_state: &SceneState,
+    map_state: &mut kuluu_render::hud::map_screen::MapScreenState,
+    cmd_tx: &Sender<AgentCommand>,
+) {
+    if scene_state.snapshot.widescan.tracked.is_some() {
+        map_state.stop_tracking_prompt = Some(kuluu_render::hud::map_screen::STOP_TRACKING_DEFAULT);
+    } else {
+        begin(map_state, cmd_tx);
+    }
+}
+
+/// One key on the stop-tracking prompt. Yes ends tracking (0x0F6) and opens a
+/// new list; No and Cancel return to the command menu with tracking kept.
+pub(super) fn handle_stop_prompt_key(
+    key: &Key,
+    bindings: &Bindings,
+    map_state: &mut kuluu_render::hud::map_screen::MapScreenState,
+    cmd_tx: &Sender<AgentCommand>,
+) {
+    use kuluu_render::hud::map_screen::STOP_TRACKING_ROWS;
+    let Some(cursor) = map_state.stop_tracking_prompt else {
+        return;
+    };
+    if let Some(dir) = nav_dir(bindings, key) {
+        map_state.stop_tracking_prompt = Some(wrap_cursor(cursor, STOP_TRACKING_ROWS.len(), dir));
+    } else if bindings.matches_logical(Action::NavConfirm, key) {
+        map_state.stop_tracking_prompt = None;
+        if cursor == 0 {
+            let _ = cmd_tx.try_send(AgentCommand::WidescanEnd);
+            begin(map_state, cmd_tx);
+        }
+    } else if bindings.matches_logical(Action::NavCancel, key) {
+        map_state.stop_tracking_prompt = None;
+    }
 }
 
 /// One key in the Wide Scan submode. Track closes the map to the world.
@@ -95,4 +141,72 @@ fn handle_action_key(
         map_state.widescan_action = None;
     }
     false
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use kuluu_render::hud::map_screen::{MapScreenState, MapSubMode, STOP_TRACKING_DEFAULT};
+
+    fn tracking(on: bool) -> SceneState {
+        let mut scene = SceneState::default();
+        if on {
+            scene.snapshot.widescan.tracked = Some(kuluu_snapshot::WidescanTracked {
+                act_index: 60,
+                x: 0.0,
+                y: 0.0,
+                z: 0.0,
+            });
+        }
+        scene
+    }
+
+    fn drain(rx: &mut tokio::sync::mpsc::Receiver<AgentCommand>) -> Vec<AgentCommand> {
+        std::iter::from_fn(|| rx.try_recv().ok()).collect()
+    }
+
+    #[test]
+    fn choosing_wide_scan_while_tracking_asks_with_no_selected() {
+        let (tx, mut rx) = tokio::sync::mpsc::channel(8);
+        let mut map = MapScreenState::default();
+        choose(&tracking(true), &mut map, &tx);
+        assert_eq!(map.stop_tracking_prompt, Some(STOP_TRACKING_DEFAULT));
+        assert_eq!(STOP_TRACKING_DEFAULT, 1);
+        assert_eq!(map.mode, MapSubMode::Command);
+        assert!(drain(&mut rx).is_empty());
+    }
+
+    #[test]
+    fn choosing_wide_scan_without_tracking_opens_the_list() {
+        let (tx, mut rx) = tokio::sync::mpsc::channel(8);
+        let mut map = MapScreenState::default();
+        choose(&tracking(false), &mut map, &tx);
+        assert_eq!(map.mode, MapSubMode::WideScan);
+        assert!(matches!(
+            drain(&mut rx).as_slice(),
+            [AgentCommand::WidescanRequest]
+        ));
+    }
+
+    #[test]
+    fn no_keeps_tracking_and_yes_ends_it_before_the_list() {
+        let bindings = Bindings::default();
+        let (tx, mut rx) = tokio::sync::mpsc::channel(8);
+        let mut map = MapScreenState {
+            stop_tracking_prompt: Some(STOP_TRACKING_DEFAULT),
+            ..Default::default()
+        };
+        handle_stop_prompt_key(&Key::Enter, &bindings, &mut map, &tx);
+        assert_eq!(map.stop_tracking_prompt, None);
+        assert_eq!(map.mode, MapSubMode::Command);
+        assert!(drain(&mut rx).is_empty());
+
+        map.stop_tracking_prompt = Some(0);
+        handle_stop_prompt_key(&Key::Enter, &bindings, &mut map, &tx);
+        assert_eq!(map.mode, MapSubMode::WideScan);
+        assert!(matches!(
+            drain(&mut rx).as_slice(),
+            [AgentCommand::WidescanEnd, AgentCommand::WidescanRequest]
+        ));
+    }
 }

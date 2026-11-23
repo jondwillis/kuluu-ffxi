@@ -137,6 +137,10 @@ pub(super) fn handle_map_key(
 
     match map_state.mode {
         MapSubMode::Command => {
+            if map_state.stop_tracking_prompt.is_some() {
+                super::widescan_input::handle_stop_prompt_key(key, bindings, map_state, cmd_tx);
+                return None;
+            }
             if let Some(dir) = nav_dir(bindings, key) {
                 map_state.cursor = wrap_cursor(map_state.cursor, COMMAND_ROWS.len(), dir);
                 return None;
@@ -146,8 +150,7 @@ pub(super) fn handle_map_key(
                     // Without a Wide Scan provider the row stays inert.
                     if *sub == MapSubMode::WideScan {
                         if widescan_input {
-                            enter_submode(*sub, map_state);
-                            super::widescan_input::begin(cmd_tx);
+                            super::widescan_input::choose(scene_state, map_state, cmd_tx);
                         }
                     } else {
                         enter_submode(*sub, map_state);
@@ -360,7 +363,7 @@ pub(super) fn wrap_cursor(cursor: usize, len: usize, dir: i32) -> usize {
 
 /// Drill from the command submenu into a submode, initializing its cursor.
 /// The Wide Scan request (0x0F4) belongs to `widescan_input`.
-fn enter_submode(
+pub(super) fn enter_submode(
     sub: kuluu_render::hud::map_screen::MapSubMode,
     map_state: &mut kuluu_render::hud::map_screen::MapScreenState,
 ) {
@@ -381,6 +384,7 @@ pub(super) fn return_to_command(map_state: &mut kuluu_render::hud::map_screen::M
     map_state.map_cursor = None;
     map_state.marker_entry = None;
     map_state.widescan_action = None;
+    map_state.stop_tracking_prompt = None;
 }
 
 /// Close the Map screen: stop tracking (0x0F6), reset the submode, and pop back

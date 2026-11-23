@@ -453,6 +453,8 @@ impl Plugin for HudPlugin {
                     compass::update_compass,
                     compass::update_compass_dots,
                     #[cfg(not(target_arch = "wasm32"))]
+                    compass::assign_track_pointer_art,
+                    #[cfg(not(target_arch = "wasm32"))]
                     compass::update_compass_track_pointer
                         .after(widescan_tracking::WideScanTrackingSet),
                 ),

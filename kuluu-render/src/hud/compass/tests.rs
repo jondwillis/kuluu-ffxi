@@ -455,3 +455,16 @@ fn reentry_recreates_one_compass_without_duplicate_rose_or_labels() {
         assert_eq!(spikes, ROSE_SPIKES.len());
     }
 }
+
+#[test]
+#[cfg(not(target_arch = "wasm32"))]
+fn track_arrow_mask_is_a_downward_triangle() {
+    let side = 32u32;
+    let mask = down_triangle_mask(side);
+    let alpha = |x: u32, y: u32| mask[((y * side + x) * 4 + 3) as usize];
+    assert_eq!(alpha(side / 2, side / 2), 255);
+    assert_eq!(alpha(1, side / 2), 0);
+    assert_eq!(alpha(side - 2, side / 2), 0);
+    assert!(alpha(3, 1) > 0);
+    assert_eq!(alpha(3, side - 2), 0);
+}

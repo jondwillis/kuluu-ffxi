@@ -213,6 +213,9 @@ pub struct MapScreenState {
     /// The cursor on [`WIDESCAN_ACTIONS`] after the player chooses a Wide Scan
     /// row. `None` while the list owns `cursor`.
     pub widescan_action: Option<usize>,
+    /// The cursor on [`STOP_TRACKING_ROWS`] while the stop-tracking prompt is
+    /// up over the command menu. `None` otherwise.
+    pub stop_tracking_prompt: Option<usize>,
     /// The Change Map page showing, with the pages and cursors it opened from.
     pub change_page: ChangeMapPage,
     pub change_stack: Vec<(ChangeMapPage, usize)>,
@@ -614,6 +617,13 @@ pub fn widescan_entry_focus(snap: &SceneSnapshot, act_index: u16) -> Option<Vec2
     Some(Vec2::new(world.x, world.z))
 }
 
+/// The prompt the reference asks when Wide Scan is chosen while tracking.
+pub const STOP_TRACKING_PROMPT: &str =
+    "Stop tracking current target and proceed with wide area scan?";
+/// The prompt's rows. The cursor opens on No, as in the reference.
+pub const STOP_TRACKING_ROWS: [&str; 2] = ["Yes", "No"];
+pub const STOP_TRACKING_DEFAULT: usize = 1;
+
 /// The side menu's rows as (label, highlighted). A chosen Wide Scan row
 /// replaces the Map commands with its actions.
 fn side_menu_rows(state: &MapScreenState) -> Vec<(&'static str, bool)> {
@@ -658,6 +668,16 @@ fn panel_rows(
 ) -> Vec<PanelRow> {
     let cursor = state.cursor;
     match state.mode {
+        MapSubMode::Command if state.stop_tracking_prompt.is_some() => STOP_TRACKING_ROWS
+            .iter()
+            .enumerate()
+            .map(|(i, label)| PanelRow {
+                text: label.to_string(),
+                detail: String::new(),
+                color: theme::TEXT,
+                is_cursor: Some(i) == state.stop_tracking_prompt,
+            })
+            .collect(),
         MapSubMode::Command => COMMAND_ROWS
             .iter()
             .enumerate()

@@ -71,7 +71,7 @@ const CARDINALS: [(&str, Vec2, usize); 4] = [
 ];
 
 #[cfg(not(target_arch = "wasm32"))]
-const TRACK_POINTER_PX: f32 = 11.0;
+const TRACK_POINTER_SIZE: Vec2 = Vec2::new(12.0, 10.0);
 #[cfg(not(target_arch = "wasm32"))]
 const TRACK_POINTER_GAP_PX: f32 = 4.0;
 
@@ -86,24 +86,76 @@ fn centered_node(offset: Vec2, size: Vec2) -> Node {
     }
 }
 
-/// The tracking arrow is a rounded teardrop whose tip points down, sitting
-/// just outside the flattened rim. It stays upright and only moves around the
-/// rim (docs/wide-scan-tracking-observations-20261120.json). The shape is
-/// Kuluu-owned, built from node geometry so it scales with the HUD.
+/// The tracking arrow is a small downward-pointing triangle, sitting just
+/// outside the flattened rim. It stays upright and only moves around the rim
+/// (docs/wide-scan-tracking-observations-20261120.json). The shape is a
+/// Kuluu-owned mask that [`assign_track_pointer_art`] fills in, tinted by the
+/// node colour.
 #[cfg(not(target_arch = "wasm32"))]
 fn spawn_track_pointer_as_child(p: &mut ChildSpawnerCommands) {
-    use crate::minimap::overlay::PIN_TIP_BEARING;
     p.spawn((
         CompassTrackPointer,
         Node {
             display: Display::None,
-            border_radius: crate::minimap::overlay::pin_border_radius(TRACK_POINTER_PX),
-            ..centered_node(Vec2::ZERO, Vec2::splat(TRACK_POINTER_PX))
+            ..centered_node(Vec2::ZERO, TRACK_POINTER_SIZE)
         },
-        BackgroundColor(theme::TRACK_ARROW),
-        UiTransform::from_rotation(Rot2::radians(std::f32::consts::PI - PIN_TIP_BEARING)),
+        ImageNode {
+            color: theme::TRACK_ARROW,
+            image_mode: NodeImageMode::Stretch,
+            ..default()
+        },
         bevy::picking::Pickable::IGNORE,
     ));
+}
+
+/// Coverage of a triangle with its apex at the bottom centre and its base on
+/// the top edge, as an RGBA mask `side` pixels square.
+#[cfg(not(target_arch = "wasm32"))]
+fn down_triangle_mask(side: u32) -> Vec<u8> {
+    const SAMPLES: u32 = 4;
+    let mut data = Vec::with_capacity((side * side * 4) as usize);
+    for y in 0..side {
+        for x in 0..side {
+            let mut hit = 0;
+            for sy in 0..SAMPLES {
+                for sx in 0..SAMPLES {
+                    let u = (x * SAMPLES + sx) as f32 / (side * SAMPLES) as f32;
+                    let v = (y * SAMPLES + sy) as f32 / (side * SAMPLES) as f32;
+                    // The half-width shrinks from 0.5 at the top to 0 at the apex.
+                    if (u - 0.5).abs() <= 0.5 * (1.0 - v) {
+                        hit += 1;
+                    }
+                }
+            }
+            let alpha = (hit * 255 / (SAMPLES * SAMPLES)) as u8;
+            data.extend_from_slice(&[255, 255, 255, alpha]);
+        }
+    }
+    data
+}
+
+/// Give a new tracking arrow its triangle mask.
+#[cfg(not(target_arch = "wasm32"))]
+pub fn assign_track_pointer_art(
+    mut images: ResMut<Assets<Image>>,
+    mut arrows: Query<&mut ImageNode, Added<CompassTrackPointer>>,
+) {
+    use bevy::asset::RenderAssetUsages;
+    use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
+    const SIDE: u32 = 64;
+    for mut node in &mut arrows {
+        node.image = images.add(Image::new(
+            Extent3d {
+                width: SIDE,
+                height: SIDE,
+                depth_or_array_layers: 1,
+            },
+            TextureDimension::D2,
+            down_triangle_mask(SIDE),
+            TextureFormat::Rgba8UnormSrgb,
+            RenderAssetUsages::default(),
+        ));
+    }
 }
 
 /// One lens-shaped spike of the owned rose, placed in the rose's own square
@@ -482,7 +534,7 @@ pub fn update_compass_track_pointer(
     for mut node in ptr_q.iter_mut() {
         match offset {
             Some(offset) => {
-                let at = centered_node(offset, Vec2::splat(TRACK_POINTER_PX));
+                let at = centered_node(offset, TRACK_POINTER_SIZE);
                 if node.left != at.left || node.top != at.top {
                     node.left = at.left;
                     node.top = at.top;

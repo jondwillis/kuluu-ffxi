@@ -909,6 +909,9 @@ pub fn update_menu_help_bar(
                                 }
                                 // The reference titles the map with its zone
                                 // (reference-v23-map 84-pos0-a).
+                                MenuKind::Map if sources.map_stop_tracking_prompt() => {
+                                    crate::hud::map_screen::STOP_TRACKING_PROMPT.to_string()
+                                }
                                 MenuKind::Map => sources
                                     .map_zone_name(scene.snapshot.zone_id)
                                     .unwrap_or_default(),
@@ -1235,6 +1238,19 @@ impl HelpSources<'_> {
         #[cfg(not(target_arch = "wasm32"))]
         {
             self.map.as_ref().is_some_and(|map| map.event_view)
+        }
+        #[cfg(target_arch = "wasm32")]
+        {
+            false
+        }
+    }
+
+    fn map_stop_tracking_prompt(&self) -> bool {
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            self.map
+                .as_ref()
+                .is_some_and(|map| map.stop_tracking_prompt.is_some())
         }
         #[cfg(target_arch = "wasm32")]
         {
