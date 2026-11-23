@@ -708,3 +708,35 @@ fn the_page_shows_the_lock_a_slash_command_set() {
     app.update();
     assert_eq!(value(&app, server_fields::STYLE_LOCK), 1);
 }
+
+#[test]
+fn effect_relation_rows_publish_to_the_effect_filter() {
+    use kuluu_render::effect_filter::EffectParty;
+    let rows = ConfigPageId::Effects.list().unwrap().rows;
+    let mut app = App::new();
+    app.init_resource::<EffectFilter>()
+        .insert_resource(ConfigStoreRes::new(None))
+        .add_systems(Update, apply_effect_filter);
+    app.update();
+    let removes = |app: &App, source, target| {
+        app.world()
+            .resource::<EffectFilter>()
+            .removes(source, target)
+    };
+    assert!(!removes(&app, EffectParty::Monster, EffectParty::You));
+    // Row 6 of the page is Monster -> you; the All row and Screen shaking do
+    // not publish.
+    let mut store = app.world_mut().resource_mut::<ConfigStoreRes>();
+    store.values.insert(rows[5].key, 1);
+    store.values.insert(rows[0].key, 1);
+    store.values.insert(rows[17].key, 1);
+    app.update();
+    for source in EffectParty::ALL {
+        for target in EffectParty::ALL {
+            assert_eq!(
+                removes(&app, source, target),
+                (source, target) == (EffectParty::Monster, EffectParty::You)
+            );
+        }
+    }
+}

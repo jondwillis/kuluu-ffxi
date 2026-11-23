@@ -1094,6 +1094,7 @@ pub struct AttachQueries<'w, 's> {
     children: Query<'w, 's, &'static Children>,
     render: Query<'w, 's, &'static FfxiRenderActor>,
     cam: Query<'w, 's, &'static GlobalTransform, With<OperatorCamera>>,
+    gate: crate::effect_filter::EffectGate<'w, 's>,
 }
 
 impl AttachQueries<'_, '_> {
@@ -1604,6 +1605,9 @@ pub fn spawn_particle_generators(
     let tracing = trace.is_some_and(|t| t.0);
     for ev in events.read() {
         if ev.stage.stage.kind != StageKind::Particle {
+            continue;
+        }
+        if attach.gate.removes(ev.actor, ev.target) {
             continue;
         }
         let Ok((actor_xf, entity_assets)) = q_actors.get(ev.actor) else {

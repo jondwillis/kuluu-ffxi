@@ -16,7 +16,8 @@
 //! | Misc. 2 > Macro Palette Size, Position | [`ConfigStore`], per character, published as [`MacroPaletteLayout`] |
 //! | Misc. Character Information, Misc. 3 Style Lock | Session requests ([`server_fields`]); Style Lock reads `StyleLockState` |
 //! | Every other field | [`ConfigStore`], per character |
-//! | Chat Filters and Effects rows | [`ConfigStore`], per character |
+//! | Effects relation rows | [`ConfigStore`], per character, published as [`EffectFilter`] |
+//! | Chat Filters rows and the other Effects rows | [`ConfigStore`], per character |
 //!
 //! The Mouse/Cam. axis rows are stored and drive [`CameraAxes`]; Mouse Control
 //! and Camera View are stored and drive [`MouseControl`] and [`CameraView`].
@@ -35,15 +36,16 @@ use bevy::input::ButtonState;
 use bevy::prelude::*;
 use kuluu_render::audio::AudioMuteState;
 use kuluu_render::camera::{AxisSense, CameraAxes, CameraView};
+use kuluu_render::effect_filter::EffectFilter;
 use kuluu_render::graphics_settings::GraphicsSettings;
 use kuluu_render::hud::config_page::{
-    open_page, ConfigFieldEdited, ConfigFieldValues, ConfigKey, ConfigPageCursors,
+    open_page, ConfigFieldEdited, ConfigFieldValues, ConfigKey, ConfigPageCursors, ConfigPageId,
     ConfigPagePresenterPlugin, ConfigPagePresenterSet, ListPageCursors, PageKey, PageOutcome,
 };
 use kuluu_render::hud::config_submenu::{line_limit_follow, CHAT_TIMESTAMP, MULTI_WINDOW};
 use kuluu_render::hud::item_detail::{ItemAutoSort, ItemSortType};
-use kuluu_render::hud::window_pattern::{WindowPattern, WindowType};
 use kuluu_render::hud::macro_bar::{MacroPaletteLayout, MacroPalettePosition, MacroPaletteSize};
+use kuluu_render::hud::window_pattern::{WindowPattern, WindowType};
 use kuluu_render::input_mode::InputMode;
 use kuluu_render::mouse::MouseControl;
 use kuluu_render::snapshot::SceneState;
@@ -78,6 +80,7 @@ impl Plugin for ConfigPagesPlugin {
             .init_resource::<AudioMuteState>()
             .init_resource::<MacroPaletteLayout>()
             .init_resource::<WindowPattern>()
+            .init_resource::<EffectFilter>()
             .insert_resource(ConfigStoreRes::load_or_default())
             .add_systems(
                 Update,
@@ -93,6 +96,7 @@ impl Plugin for ConfigPagesPlugin {
                     sync_config_store,
                     apply_macro_palette_layout,
                     apply_window_pattern,
+                    apply_effect_filter,
                     server_fields::dispatch_character_information,
                     server_fields::dispatch_style_lock,
                     publish_config_values,
@@ -315,6 +319,26 @@ pub(super) fn apply_macro_palette_layout(
     };
     if *layout != next {
         *layout = next;
+    }
+}
+
+/// Publishes the Effects relation rows (rows 2 to 17, source-major) to the
+/// effect scheduler. Row 1 and the Screen shaking row stay stored only.
+pub(super) fn apply_effect_filter(store: Res<ConfigStoreRes>, mut filter: ResMut<EffectFilter>) {
+    let Some(page) = ConfigPageId::Effects.list() else {
+        return;
+    };
+    let relations = page
+        .rows
+        .iter()
+        .skip(1)
+        .take(16)
+        .enumerate()
+        .filter(|(_, row)| store.values.get(&row.key).copied().unwrap_or(row.initial) != 0)
+        .fold(0u16, |bits, (i, _)| bits | 1 << i);
+    let next = EffectFilter::from_relations(relations);
+    if *filter != next {
+        *filter = next;
     }
 }
 
