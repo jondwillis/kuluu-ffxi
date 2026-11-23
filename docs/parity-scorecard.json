@@ -2929,11 +2929,11 @@
    "family": "communication",
    "scenario": "Link List with several members: '[ / ]' job column, italic names, zone column (blank for own zone)",
    "status": "different",
-   "bead": "kuluu-next-mwmc.3.2",
-   "evidence": "artifacts/parity-survey-61fc/w6/ref1/ls13.png, artifacts/rtcomm/pair-sheet-b.png (row 3), artifacts/rtcomm/26-linklist.png",
+   "bead": "kuluu-next-mwmc.3.6",
+   "evidence": "artifacts/parity-survey-61fc/w6/ref1/ls13.png, artifacts/rtcomm/pair-sheet-b.png (row 3), artifacts/rtcomm/26-linklist.png; re-trial 2026-11-23 Kuluu 214aae46, two members (Surveyfivn zone 230, Surveythrn zone 101, shell 5): artifacts/mwmc.3.2-c7a1/d1/r2.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Kuluu trial 2026-11-17: main 505a8fd2 binary sha256 094886118cf54b6724bfb0a17c9e1798206a1dd3d38cf331e0a73ae026b65070, baseline menu, Minimum 30 FPS, 1280x720 logical, game 30261102_0, Surveythrn (item 512 staged offline, fixture restored identical). Reference half stored: pin 4cb22de, game 30261102_0, baseline (artifacts/mwmc3-a40b, kuluu-next-ww3q). Link List opens from the equipped shell, but lists only the own row '[SMN99/ ] Surveythrn' without the race tag, rank badge or italic name, and without the empty member cells the reference draws. Kuluu has no other members or member menu. Needs mwmc.3.2."
+   "reason": "Re-trial 2026-11-23 (cb0bf962, 214aae46): Kuluu now lists every linked member from the search server with shell badge, [job/sub]race tag, rank badge, italic name and short zone (blank for own zone); anonymous members show '[ / ]'; member Enter opens Tell with a prefilled draft. Still different: no empty member cells below the rows, and the Tell draft replaces the list instead of drawing over it (kuluu-next-mwmc.3.6)."
   },
   {
    "family": "combat",
@@ -6786,10 +6786,10 @@
    "family": "communication",
    "scenario": "Linkshell: Link List member rows",
    "status": "different",
-   "bead": "kuluu-next-mwmc.3.2",
-   "evidence": "artifacts/rtcomm/pair-sheet-b.png (row 3), artifacts/rtcomm/26-linklist.png",
+   "bead": "kuluu-next-mwmc.3.6",
+   "evidence": "artifacts/rtcomm/pair-sheet-b.png (row 3), artifacts/rtcomm/26-linklist.png; re-trial 2026-11-23 Kuluu 214aae46, two members (Surveyfivn zone 230, Surveythrn zone 101, shell 5): artifacts/mwmc.3.2-c7a1/d1/r2.png",
    "reason_class": "needs-fix",
-   "reason": "Kuluu trial 2026-11-17: main 505a8fd2 binary sha256 094886118cf54b6724bfb0a17c9e1798206a1dd3d38cf331e0a73ae026b65070, baseline menu, Minimum 30 FPS, 1280x720 logical, game 30261102_0, Surveythrn (item 512 staged offline, fixture restored identical). Reference half stored: pin 4cb22de, game 30261102_0, baseline (artifacts/mwmc3-a40b, kuluu-next-ww3q). Link List shows only the own row with job column; race tag, rank badge, italics, other member rows and empty cells are absent. Needs mwmc.3.2.",
+   "reason": "Re-trial 2026-11-23 (cb0bf962, 214aae46): Kuluu now lists every linked member from the search server with shell badge, [job/sub]race tag, rank badge, italic name and short zone (blank for own zone); anonymous members show '[ / ]'; member Enter opens Tell with a prefilled draft. Still different: no empty member cells below the rows, and the Tell draft replaces the list instead of drawing over it (kuluu-next-mwmc.3.6).",
    "identity": "november"
   },
   {
