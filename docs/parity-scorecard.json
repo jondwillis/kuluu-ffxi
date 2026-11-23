@@ -5513,12 +5513,12 @@
   {
    "family": "vendor",
    "scenario": "Regional merchant: closed/open dialogue line carries the NPC speaker name (Apairemant : ...)",
-   "status": "different",
-   "bead": "kuluu-next-yxn4.12",
-   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/ap2.png ap4.png",
+   "status": "unverified",
+   "bead": "kuluu-next-yxn4.34",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/ap2.png ap4.png; Kuluu 3c362de9 artifacts/yxn4.12-retrial-c7a1/k1/ap-open-log2.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference prints mode-142 NPC lines as 'Apairemant : text'; Kuluu drops the speaker name (same gap as transport announcements)."
+   "reason": "Re-trial 2026-11-23: the open-region line now matches ('Apairemant : Might you be interested in produce from Gustaberg?'). The closed-region line could not be staged (conquest tally did not take effect on the shared server); re-trial it under kuluu-next-yxn4.34."
   },
   {
    "family": "vendor",
@@ -10259,11 +10259,11 @@
    "family": "content",
    "scenario": "Synergy furnace: claim message (Synergy crucible set ... within 1 minute.)",
    "status": "different",
-   "bead": "kuluu-next-yxn4.12",
-   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/sf2.png",
+   "bead": "kuluu-next-yxn4.4",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/sf2.png; Kuluu 3c362de9 artifacts/yxn4.12-retrial-c7a1/k1/sf-claim.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference prefixes the player as speaker ('Surveythrr : '), uses the lower-case key item form 'Synergy crucible' and 'minute'; Kuluu has no speaker, 'Synergy Crucible' and 'minute[/s]' (also yxn4.4, yxn4.2)."
+   "reason": "Re-trial 2026-11-23: the speaker prefix now matches ('Shadenative : ...'). Still different: Kuluu prints 'Synergy Crucible' (capitalised, key-item coloured) and 'minute[/s]' where the reference prints 'Synergy crucible' and 'minute' (event-text choice resolution, kuluu-next-yxn4.4)."
   },
   {
    "family": "content",
@@ -10387,12 +10387,11 @@
   {
    "family": "content",
    "scenario": "Synergy furnace: synergy messages carry the player as speaker (Surveythrr : Commencing synergy process.)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.12",
-   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/sy4.png artifacts/parity-survey-61fc/w16/pairs/sf2.png",
+   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/sy4.png artifacts/parity-survey-61fc/w16/pairs/sf2.png; Kuluu 3c362de9 artifacts/yxn4.12-retrial-c7a1/k1/sy-commence.png, sy-end2.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference prefixes 'Surveythrr : '; Kuluu prints no speaker."
+   "reason": "Re-trial 2026-11-23 after bf507ddb: 'Shadenative : Commencing synergy process.', 'Smooth synergizing!' and the relinquish line carry the player as speaker, and 'You remove ... from the furnace.' has none, as in the reference."
   },
   {
    "family": "content",
