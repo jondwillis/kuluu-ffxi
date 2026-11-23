@@ -13002,12 +13002,11 @@
   {
    "family": "items",
    "scenario": "Key Items: categories, list, description and new-item marker",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.65",
-   "evidence": "artifacts/parity-survey-61fc/g5/notes.md",
+   "evidence": "artifacts/parity-survey-61fc/g5/pairs/k3c.png and notes.md (reference), artifacts/zdd.65-c7a1/t2/b3.png, b4.png, b5.png (Kuluu 2b34efa4)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Same top list (Temporary, Permanent, Abyssea, Voidwatch, Geas Fete, Mounts, Mog Garden, Magical Maps) and Permanent order. Reference: Enter asks 'Examine job breaker?' Yes/No then shows the description in the list window; new items use a larger orb bullet. Kuluu: description shows beside the list while browsing, new items get a '(new)' text suffix, and the Job breaker row (reference third row) is absent"
+   "reason": "Within tolerance: re-trial 2026-11-22 after 2b34efa4. Same category list and Permanent order (key-item table order; Job breaker ahead of the Job gesture rows). Enter asks 'Examine <item>?' with Yes/No inside the list window under the category header, then shows the bulleted name and description there; new items use an orb, seen items a small bullet. Residual presentation differences (detail line pitch, pointer inset, white rather than yellow orb) are tracked in kuluu-next-zdd.73."
   },
   {
    "family": "status",
