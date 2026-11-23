@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-vxne.7",
+  "scope": "Config > Mouse/Cam. Camera View (Normal / Chase Cam) and Mouse Control (Type 1 / Type 2): observed third-person camera and pointer-walking behaviour. Screen Edge Panning is out of scope (kuluu-next-lg9.10).",
+  "date": "2026-11-23",
+  "identity": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "reference_tracked_changes": false,
+    "runtime": "build/reference-november, xi-runtime 0.2.40",
+    "game": "30261102_0",
+    "FFXiMain_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "profile": "scripts/run-reference.py --reference-profile baseline (generated manifest artifacts/vxne.7-ref-c7a1/reference-profile.json): fx off, no bundled textures or DAT overrides, no addons beyond control, --fps-divisor 2 (30 FPS), 1280x720, muted.",
+    "server": "local xi-trial (orbstack context), account svref1111, character Surveyref (charid 9, GM5)",
+    "evidence_root": "artifacts/vxne.7-ref-c7a1 (untracked)"
+  },
+  "method": {
+    "camera_readout": "Host debug log FFXI_MOTIONLOG (host/frame.c motion_log): one row per presented frame with player position and the third-person camera eye and look-at points. Read only; no game behaviour changes.",
+    "player_readout": "Per-frame control-port Lua sampler (xi.game.entity Heading, positions) aligned to the motion log by the shared monotonic clock.",
+    "keyboard_input": "xi.input.inject from the same per-frame Lua coroutine (DirectInput key state).",
+    "pointer_input": "SDL_PushEvent of SDL mouse motion/button events through the control addon's LuaJIT FFI (same route as survey artifacts/parity-survey-61fc/g7/rptr.py). The host feeds these into both window messages and the DirectInput relative mouse. GetCursorPos still reads the real OS cursor, which did not move.",
+    "conventions": "Heading h: facing = (cos h, -sin h) in (x, z); h increases when turning right. Camera yaw uses the same convention for (look - eye). rel = camera yaw - character heading (0 = directly behind). hd = horizontal eye-to-player distance in yalms. One frame = one 30 FPS game frame.",
+    "scenario": "Each trial starts with GM !pos -426 -50 375 100 (West Ronfaure, heading 0). Zone-in camera: eye 4.000 yalms behind, 2.640 above feet, pitch -0.359 rad.",
+    "settings_checked": "Applied rows inspected on screen before each set: Mouse Control Type 1/Type 2, Screen Edge Panning OFF, Third-Person Y/X Inverted, First-Person Y/X Normal. Keyboard Size: character started at Compact 2; camera sets ran in Compact 2 and again in Full with identical results; pointer sets ran in Full. Final state restored to Type 1, Camera Normal, Compact 2."
+  },
+  "camera_view": {
+    "shared_by_both_modes": [
+      "Arrow Left/Right orbit the camera at 0.0558 rad per frame (1.676 rad/s), start and stop without easing. Standing still, the camera keeps any manual offset indefinitely in both modes.",
+      "Numpad 8/2/4/6 move camera-relative at 0.17 yalm per frame; the character turns toward the move direction over about 10 frames.",
+      "Eye leash: the eye stays fixed until the look-at point is about 6 yalms away, then trails at about 7.5 yalms horizontal while walking, and settles to about 5.81 after stopping. Walking toward the camera pushes the eye back with a 3.0 minimum.",
+      "Straight forward walking, and walking after a manual offset, gave identical traces in Normal and Chase Cam (character turns to the camera direction, so rel is near 0)."
+    ],
+    "normal": "No automatic swing. The camera yaw changes only through manual input or leash drag. Example: numpad 6 for 30 frames ended with rel -1.228 and the camera stopped 14 frames after the character.",
+    "chase_cam": {
+      "trigger": "Character movement. Standing still, the camera never swings (manual offset of 0.838 rad held for 7 s).",
+      "swing": "The eye orbits around the player toward the point behind the character's heading. With the player stationary the remaining angle shrinks by about 5.7 percent per frame (0.0566-0.059 measured; about 2.9 percent per 1/60 s). While walking it adds to the leash drag (observed 0.08-0.13 rad per frame).",
+      "continues_after_stop": "Yes. A 6-frame numpad 6 tap kept swinging 41 frames after movement ended.",
+      "stop_deadzone": "The swing stops abruptly when |rel| is below about 0.14 rad (final rel -0.139 to -0.141 in 5 trials; consistent with cos(rel) > 0.99). It never fully centres.",
+      "suppression": "No swing while the character faces the camera: pure numpad 2 walking swung for 4 frames then stopped once |rel| passed about 1.9-2.2 rad (consistent with 120 degrees) and stayed at rel -3.07.",
+      "manual_rotation": "Arrow keys still orbit the camera in Chase Cam, standing or walking.",
+      "distance": "Chase swing shortens hd (3.4-3.7 after a sidestep, versus 4.9 in Normal); pitch follows from that distance.",
+      "feedback": "Because movement is camera-relative, holding numpad 6 in Chase Cam walks a continuous circle (heading changes about 0.087 rad per frame, rel steady near -0.92)."
+    }
+  },
+  "mouse_control": {
+    "pointer_roles_both_types": [
+      "Right-button drag orbits the camera: 120 px right gave +0.48 rad yaw (0.004 rad/px) with the rotation rate-limited to about 0.026 rad per frame, so it finished 13 frames after the pointer stopped.",
+      "Right-button drag up 120 px raised the view (pitch -0.359 to +0.377 in Type 1; the eye dropped and hit terrain, hd 3.0).",
+      "Left-button drag walks the character. Middle-button drag, left+right hold and a single left click on open ground produced no movement or camera change."
+    ],
+    "type_1": "Reference point = press position. The walk direction is the drag displacement in screen space mapped camera-relative (up = forward, right = camera-right). Horizontal starts when displacement exceeds 60 px (started at 70 px), vertical when it exceeds 34 px (started at 40 px). Speed 0.17 yalm per frame. Walking stops on release.",
+    "type_2": "Reference point = screen centre (640,360), not the press position. The walk direction is the cursor position relative to the centre. Movement begins as soon as the drag activates if the cursor is outside the deadzone.",
+    "discriminating_trials": [
+      {"press_and_drag": "press (900,360), drag to (820,360)", "type_1": "walks camera-left", "type_2": "walks camera-right"},
+      {"press_and_drag": "press (640,600), drag to (640,520)", "type_1": "walks forward", "type_2": "walks backward (toward camera)"},
+      {"press_and_drag": "press (400,200), drag to (480,200)", "type_1": "walks camera-right", "type_2": "walks forward-left about 0.74-0.80 rad left of camera forward"},
+      {"press_and_drag": "press centre, drag right 80 or up 80", "type_1": "right / forward", "type_2": "right / forward"}
+    ],
+    "camera_drag_difference": "Type 2 right-drag showed cross-coupling: 120 px right gave yaw +0.498 and pitch -0.114; 120 px up gave pitch +0.659 and yaw +0.021. Type 1 had no cross-coupling. Cause unqualified."
+  },
+  "uncertain": [
+    "Exact Chase swing gain law (rate drifts 0.050-0.059 with distance) and the exact suppression angle.",
+    "Whether the Type 2 reference is the screen centre or the character's projected position (character drawn near the centre; data fit the centre to within about 0.06 rad).",
+    "Type 2 camera-drag cross-coupling.",
+    "Pointer delivery used pushed SDL events; the real OS cursor did not move, so any path that reads GetCursorPos was not exercised.",
+    "60 FPS pacing, first-person view, gamepad, Chase Cam with lock-on, and slopes or collision geometry were not observed."
+  ]
+}
