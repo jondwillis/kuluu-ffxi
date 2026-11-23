@@ -394,23 +394,24 @@ pub fn sort_rows(category: u8) -> Vec<(&'static str, SortChoice, String)> {
 // Dates
 // ---------------------------------------------------------------------------
 
-/// `YY/M/D` (e.g. `26/8/4`) from a unix `sell_date`, UTC. Days-to-civil per
-/// Howard Hinnant's algorithm; no chrono dependency.
+/// `YY/M/D` (e.g. `26/8/4`) from a unix `sell_date`, as the calendar day in
+/// the host's local timezone at that instant.
 pub fn format_sell_date(unix: u32) -> String {
-    let days = (unix / 86_400) as i64;
-    let z = days + 719_468;
-    let era = z.div_euclid(146_097);
-    let doe = z - era * 146_097;
-    let yoe = (doe - doe / 1_460 + doe / 36_524 - doe / 146_096) / 365;
-    let mut y = yoe + era * 400;
-    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
-    let mp = (5 * doy + 2) / 153;
-    let d = doy - (153 * mp + 2) / 5 + 1;
-    let m = if mp < 10 { mp + 3 } else { mp - 9 };
-    if m <= 2 {
-        y += 1;
+    format_sell_date_in(&chrono::Local, unix)
+}
+
+/// [`format_sell_date`] for an explicit timezone, so tests need no host zone.
+pub fn format_sell_date_in<Tz: chrono::TimeZone>(tz: &Tz, unix: u32) -> String {
+    use chrono::Datelike;
+    match tz.timestamp_opt(i64::from(unix), 0).single() {
+        Some(dt) => format!(
+            "{:02}/{}/{}",
+            dt.year().rem_euclid(100),
+            dt.month(),
+            dt.day()
+        ),
+        None => format!("unix {unix}"),
     }
-    format!("{:02}/{m}/{d}", y.rem_euclid(100))
 }
 
 /// Seller/buyer names ellipsize past this width (record: `Firedra…`).
@@ -427,9 +428,14 @@ pub fn ellipsize(name: &str, max: usize) -> String {
 
 /// One rendered price-history row: `date  seller -> buyer  price G`.
 pub fn history_row_text(sale: &AhSaleView) -> String {
+    history_row_text_in(&chrono::Local, sale)
+}
+
+/// [`history_row_text`] for an explicit timezone.
+pub fn history_row_text_in<Tz: chrono::TimeZone>(tz: &Tz, sale: &AhSaleView) -> String {
     format!(
         "{}  {} \u{2192} {}",
-        format_sell_date(sale.sell_date),
+        format_sell_date_in(tz, sale.sell_date),
         ellipsize(&sale.seller, HISTORY_NAME_MAX),
         ellipsize(&sale.buyer, HISTORY_NAME_MAX),
     )
@@ -2273,11 +2279,29 @@ mod tests {
 
     #[test]
     fn sell_dates_format_yy_m_d() {
-        assert_eq!(format_sell_date(0), "70/1/1");
+        let utc = chrono::Utc;
+        assert_eq!(format_sell_date_in(&utc, 0), "70/1/1");
         // 2001-09-09 01:46:40 UTC.
-        assert_eq!(format_sell_date(1_000_000_000), "01/9/9");
+        assert_eq!(format_sell_date_in(&utc, 1_000_000_000), "01/9/9");
         // 2026-08-04 12:00:00 UTC.
-        assert_eq!(format_sell_date(1_785_844_800), "26/8/4");
+        assert_eq!(format_sell_date_in(&utc, 1_785_844_800), "26/8/4");
+    }
+
+    #[test]
+    fn sell_dates_use_the_local_calendar_day() {
+        let utc = chrono::Utc;
+        let pst = chrono::FixedOffset::west_opt(8 * 3600).unwrap();
+        let jst = chrono::FixedOffset::east_opt(9 * 3600).unwrap();
+        // Reference capture: 2026-11-23 05:26:30 UTC showed 26/11/22 in PST.
+        assert_eq!(format_sell_date_in(&pst, 1_795_411_590), "26/11/22");
+        assert_eq!(format_sell_date_in(&utc, 1_795_411_590), "26/11/23");
+        // 2026-11-23 00:00:00 UTC: the western day is still the 22nd.
+        assert_eq!(format_sell_date_in(&pst, 1_795_392_000), "26/11/22");
+        assert_eq!(format_sell_date_in(&utc, 1_795_392_000), "26/11/23");
+        // 2026-11-22 23:59:59 UTC: the eastern day is already the 23rd.
+        assert_eq!(format_sell_date_in(&utc, 1_795_391_999), "26/11/22");
+        assert_eq!(format_sell_date_in(&jst, 1_795_391_999), "26/11/23");
+        assert_eq!(format_sell_date_in(&pst, 1_795_391_999), "26/11/22");
     }
 
     #[test]
@@ -2288,7 +2312,7 @@ mod tests {
             seller: "Firedragon".into(),
             buyer: "Bob".into(),
         };
-        let row = history_row_text(&sale);
+        let row = history_row_text_in(&chrono::Utc, &sale);
         assert!(row.starts_with("26/8/4"));
         assert!(row.contains("Firedra\u{2026}"));
         assert!(row.contains("Bob"));
