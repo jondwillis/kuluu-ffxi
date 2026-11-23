@@ -1723,6 +1723,54 @@ mod tests {
     }
 
     #[test]
+    fn selected_entry_waits_for_the_bootstrap_message() {
+        let strings = strings_with(&[b"opening\x00", b"continued\x00"]);
+        let bootstrap = [OP_MESSAGE, 0, 0x80, OP_MESWAIT];
+        let selected = [OP_MESWAIT, OP_MESSAGE, 1, 0x80, OP_MESWAIT, OP_END];
+        let mut block = one_event_block([bootstrap.as_slice(), &selected].concat(), vec![0, 1]);
+        block.actor = 0x0100_0013;
+        block.event_ids = vec![0, 7];
+        block.event_offsets = vec![0, bootstrap.len() as u16];
+        let mut runner = DialogRunner::start(&block, 7, 5, vec![]).unwrap();
+
+        let DialogStep::Frame(opening) = runner.advance(None, &strings) else {
+            panic!("expected the bootstrap message");
+        };
+        assert_eq!(opening.text, "opening");
+        assert_eq!(opening.speaker_index, Some(19));
+        assert!(runner.take_frames().is_empty());
+        assert_eq!(runner.tick(0.0, &strings), DialogStep::Waiting);
+        let DialogStep::Frame(continued) = runner.advance(None, &strings) else {
+            panic!("expected the selected entry to continue after dismissal");
+        };
+        assert_eq!(continued.text, "continued");
+        assert!(runner.take_frames().is_empty());
+    }
+
+    #[test]
+    fn bootstrap_sendtag_reaches_the_selected_poll_without_resubmission() {
+        use crate::vm::{scene::SceneAction, OP_SENDTAG};
+
+        let bootstrap = [OP_SENDTAG, 0, OP_SENDTAG, 1];
+        let selected = [OP_SENDTAG, 1, OP_END];
+        let mut block = one_event_block([bootstrap.as_slice(), &selected].concat(), vec![]);
+        block.event_ids = vec![0, 7];
+        block.event_offsets = vec![0, bootstrap.len() as u16];
+        let mut runner = DialogRunner::start(&block, 7, 5, vec![]).unwrap();
+        let strings = empty_strings();
+        let request = PendingTag::SendTag { end_para: 0 };
+        assert_eq!(runner.pending_tag(), Some(request.clone()));
+        assert_eq!(
+            runner.advance(None, &strings),
+            DialogStep::AwaitServerAck(request.clone())
+        );
+        assert_eq!(runner.take_scene_actions(), [SceneAction::PendingTag(request)]);
+        assert_eq!(runner.ack_server(&strings), DialogStep::Waiting);
+        assert!(runner.pending_tag().is_none());
+        assert!(runner.take_scene_actions().is_empty());
+    }
+
+    #[test]
     fn message_publication_is_available_alongside_task_retirement() {
         let strings = strings_with(&[b"last words\x00"]);
         let block = one_event_block(vec![OP_MESSAGE, 0, 0x80, OP_END], vec![0]);

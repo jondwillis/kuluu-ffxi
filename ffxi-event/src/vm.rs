@@ -376,7 +376,7 @@ const OP_DOOR_CLOSE2: u8 = 0x8F;
 const OP_EVENT_HIDE_ALWAYS: u8 = 0x90;
 const OP_SETBITWORK: u8 = 0x40;
 const OP_GETBITWORK: u8 = 0x41;
-const OP_SENDTAG: u8 = 0x43;
+pub(crate) const OP_SENDTAG: u8 = 0x43;
 /// The position-tag opcodes scale their work-slot raw values by this to get
 /// the c2s float coordinates (research/XiEvents/OpCodes/0x0047.md).
 const XZY_COORD_SCALE: f32 = 0.001;
@@ -892,26 +892,44 @@ impl EventVm {
         let mut vm = Self::start_at(block, exec_pointer, speaker_index, params.clone());
         vm.initial_tag = ordinal as u8;
         if ordinal != 0 {
-            vm.bootstrap_actor_work(block, speaker_index, params);
+            vm.run_initial_entry(block, speaker_index, params);
         }
         Some(vm)
     }
 
-    /// Run the block's entry zero once, ahead of the selected event, so the
-    /// actor-local work it stores (for example a query hide mask) is in place
-    /// when the selected program reads it. The original task setup runs entry
-    /// zero first, then seeds the selected entry on the same actor context
-    /// (docs/event-bootstrap-handoff-observations.json). This keeps only that
-    /// retained work: the pass runs on a scratch VM until its first yield or
-    /// end, and its cues, messages and scene actions are dropped. Running them
-    /// belongs to kuluu-next-f6s0.18.11.4.
-    fn bootstrap_actor_work(&mut self, block: &EventBlock, speaker_index: u16, params: Vec<i32>) {
+    /// Entry zero and the selected entry share actor work. An opened MESSAGE
+    /// and an outstanding SENDTAG survive the change of instruction pointer.
+    /// Other initial scene effects still require their own handoff.
+    fn run_initial_entry(&mut self, block: &EventBlock, speaker_index: u16, params: Vec<i32>) {
         let Some(&entry) = block.event_offsets.first() else {
             return;
         };
-        let mut scratch = Self::start_at(block, usize::from(entry), speaker_index, params);
+        let speaker = ActorLookup(block.actor)
+            .target_index()
+            .unwrap_or(speaker_index);
+        let mut scratch = Self::start_at(block, usize::from(entry), speaker, params);
         scratch.actor_state = self.actor_state.clone();
         scratch.step();
+
+        self.message_publications = scratch.message_publications;
+        let initial = scratch.event_signals.lock().unwrap();
+        let mut selected = self.event_signals.lock().unwrap();
+        if scratch.message_uses_outbox {
+            self.message_uses_outbox = true;
+            self.pending_message = scratch.pending_message;
+            selected.message_open = initial.message_open;
+        }
+        selected.send_tag_pending = initial.send_tag_pending;
+        self.pending_ack = scratch
+            .pending_ack
+            .filter(|tag| matches!(tag, PendingTag::SendTag { .. }));
+        self.scene_actions
+            .extend(scratch.scene_actions.into_iter().filter(|action| {
+                matches!(
+                    action,
+                    scene::SceneAction::PendingTag(PendingTag::SendTag { .. })
+                )
+            }));
     }
 
     pub fn driving_block(

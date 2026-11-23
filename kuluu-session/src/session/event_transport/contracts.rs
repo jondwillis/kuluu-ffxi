@@ -1998,6 +1998,46 @@ async fn publication_begin(host: &mut Host) -> Vec<(u32, u16, u16, u32)> {
 }
 
 #[tokio::test]
+async fn bootstrap_message_and_sendtag_reach_the_initial_session_step_once() {
+    let mut program = Vec::new();
+    publication_message(&mut program, 0);
+    program.extend([0x43, 0, 0x43, 1]);
+    let selected = program.len() as u16;
+    program.extend([0x43, 1, OP_EXECEND]);
+    let mut actor = block(program, vec![0]);
+    actor.event_ids = vec![0, EVENT];
+    actor.event_offsets = vec![0, selected];
+    let (mut host, listener) = pending_outbox_host(EventDat {
+        blocks: vec![actor],
+    });
+
+    assert!(publication_begin(&mut host).await.is_empty());
+    let mut order = Vec::new();
+    while let Ok(event) = host.receiver.try_recv() {
+        match event {
+            AgentEvent::EventStart { .. } => order.push("start"),
+            AgentEvent::EventDialog { .. } => order.push("dialog"),
+            _ => {}
+        }
+    }
+    assert_eq!(order, ["start", "dialog"]);
+    let mut bytes = [0; 4096];
+    assert!(listener.recv(&mut bytes).unwrap() > 0);
+    assert!(host.dialog.has_pending_tag());
+    let poll = host.step(Drive::Tick(0.0));
+    assert!(poll.dialogs.is_empty());
+    assert!(poll.payload.is_empty());
+    poll.send(&mut host.map, 0, &mut host.dialog, &mut host.pending)
+        .await
+        .unwrap();
+    pending_outbox_no_datagram(&listener);
+
+    host.dialog.clear();
+    assert!(!host.dialog.has_pending_tag());
+    assert!(host.dialog.take_published_dialogs().is_empty());
+}
+
+#[tokio::test]
 async fn message_publication_begin_emits_every_frame_after_one_start() {
     let mut program = vec![];
     publication_message(&mut program, 0);
