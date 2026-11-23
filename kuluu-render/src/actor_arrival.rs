@@ -10,6 +10,9 @@
 //! `enhanced_actor_arrival` is set. Otherwise the baseline owner takes them. Without either
 //! plugin, a published look draws opaque from its first frame.
 //!
+//! [`BaselineActorFadePlugin`] also presents departure fades ([`WholeActorFadeKind::Departure`])
+//! through the same composite. [`crate::corpse_fade`] starts them on mob corpses.
+//!
 //! # Baseline composite approximation
 //!
 //! The reference renders the opaque actor into an intermediate target. It composites that image
@@ -144,6 +147,41 @@ impl Plugin for BaselineActorFadePlugin {
 pub struct WholeActorFade {
     pub elapsed: f32,
     pub actor_root: Entity,
+    pub kind: WholeActorFadeKind,
+}
+
+/// The opacity curve of a [`WholeActorFade`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WholeActorFadeKind {
+    /// The composite ramp in, after a look publication. The fade removes itself when the
+    /// actor draws directly.
+    Arrival,
+    /// A linear ramp out over [`CORPSE_FADE_SECS`]. The faded actor then stays invisible
+    /// until its owner removes the fade or the actor.
+    Departure,
+}
+
+/// Seconds that a departure fade takes from opaque to invisible.
+pub const CORPSE_FADE_SECS: f32 = 1.0;
+/// Composite gain of a finished departure. The shader treats zero gain as opaque, so the
+/// invisible actor keeps the smallest positive gain.
+const DEPARTED_GAIN: f32 = f32::MIN_POSITIVE;
+
+impl WholeActorFade {
+    /// The composite gain for this fade, or `None` when the actor draws directly again.
+    fn gain(&self) -> Option<f32> {
+        match self.kind {
+            WholeActorFadeKind::Arrival => composite_vertex_alpha(self.elapsed).map(composite_gain),
+            WholeActorFadeKind::Departure => {
+                Some((1.0 - self.elapsed.max(0.0) / CORPSE_FADE_SECS).max(DEPARTED_GAIN))
+            }
+        }
+    }
+
+    /// A departure fade that has reached zero opacity.
+    fn departed(&self) -> bool {
+        self.kind == WholeActorFadeKind::Departure && self.elapsed >= CORPSE_FADE_SECS
+    }
 }
 
 /// A part that draws blended into the composite of its actor.
@@ -245,6 +283,7 @@ fn start_whole_actor_fade(
             wire.try_insert(WholeActorFade {
                 elapsed: 0.0,
                 actor_root: look.actor_root,
+                kind: WholeActorFadeKind::Arrival,
             });
         }
     }
@@ -271,7 +310,8 @@ fn begin_whole_actor_fade(
     let Ok(fade) = fades.get(trigger.event().event_target()) else {
         return;
     };
-    let gain = composite_gain(composite_vertex_alpha(0.0).unwrap_or(0));
+    let gain = fade.gain().unwrap_or(0.0);
+    let departed = fade.departed();
     let Ok(root_children) = children.get(fade.actor_root) else {
         return;
     };
@@ -293,6 +333,10 @@ fn begin_whole_actor_fade(
                 depth: false,
             },
         ));
+        // An invisible actor needs no depth draw.
+        if departed {
+            continue;
+        }
         // The sibling shares the part's instance record through its tag. It carries no
         // FfxiInstanceSlot, so its despawn leaves the part's slot allocated.
         commands.spawn((
@@ -327,12 +371,15 @@ fn tick_whole_actor_fade(
             commands.entity(wire).remove::<WholeActorFade>();
             continue;
         };
+        if fade.departed() {
+            continue;
+        }
         fade.elapsed += time.delta_secs();
-        let Some(alpha) = composite_vertex_alpha(fade.elapsed) else {
+        let Some(gain) = fade.gain() else {
             commands.entity(wire).remove::<WholeActorFade>();
             continue;
         };
-        let gain = composite_gain(alpha);
+        let departed = fade.departed();
         for &part in root_children {
             let Ok((slot, layers)) = parts.get(part) else {
                 continue;
@@ -343,6 +390,11 @@ fn tick_whole_actor_fade(
                 let Ok(current) = depth_layers.get(sibling) else {
                     continue;
                 };
+                // An invisible actor must not hide later transparent draws behind its depth.
+                if departed {
+                    commands.entity(sibling).try_despawn();
+                    continue;
+                }
                 if current != layers {
                     match layers {
                         Some(layers) => commands.entity(sibling).insert(layers.clone()),
