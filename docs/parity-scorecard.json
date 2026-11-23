@@ -12168,30 +12168,30 @@
    "family": "config",
    "scenario": "Config > Mouse/Cam.: Camera View Normal/Chase Cam choice",
    "status": "different",
-   "bead": "kuluu-next-vxne.7",
-   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/pg_mouse.png)",
+   "bead": "kuluu-next-vxne.18",
+   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/pg_mouse.png); re-trial 2026-11-23 Kuluu main edc83050, Surveynat, West Ronfaure, 1280x720, saved 30 FPS profile (client 12-15 FPS): artifacts/vxne.7-c7a1/{a2-normal-t1,b-normal-t1,c-normal-t2,d-chase}/compare-*.json vs docs/mouse-cam-view-and-mouse-control-observations.json",
    "reason_class": "needs-fix",
-   "reason": "The field is on the page and matches. Chase Cam is not implemented and not observed. (Page fields paired 2026-11-16 against artifacts/vxne2-spec.)",
+   "reason": "Re-trial 2026-11-23: Normal has no swing in both; Chase Cam final angle 0.141 vs reference 0.139-0.141 and standing offset held. Outside tolerance: swing ends 5-6 frames early; walking straight back Kuluu turns the body at once and never swings (reference swings 4 frames). Trials ran at 12-15 FPS (kuluu-next-vxne.18).",
    "identity": "november"
   },
   {
    "family": "config",
    "scenario": "Config > Mouse/Cam.: Mouse Control Type 1/Type 2 and Screen Edge Panning ON/OFF",
    "status": "different",
-   "bead": "kuluu-next-vxne.7",
-   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/pg_mouse.png)",
+   "bead": "kuluu-next-lg9.10",
+   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/pg_mouse.png); re-trial 2026-11-23 Kuluu main edc83050, Surveynat, West Ronfaure, 1280x720, saved 30 FPS profile (client 12-15 FPS): artifacts/vxne.7-c7a1/{a2-normal-t1,b-normal-t1,c-normal-t2,d-chase}/compare-*.json vs docs/mouse-cam-view-and-mouse-control-observations.json",
    "reason_class": "needs-fix",
-   "reason": "The fields are on the page and match. Kuluu stores the values only. (Page fields paired 2026-11-16 against artifacts/vxne2-spec.)",
+   "reason": "Re-trial 2026-11-23: Mouse Control Type 1 left-drag walks match direction within 0.01 rad and start within 1 frame; Type 2 directions match (2 of 6 drags start 4-5 frames late, kuluu-next-vxne.18). Screen Edge Panning is stored only, blocked on kuluu-next-lg9.10.",
    "identity": "november"
   },
   {
    "family": "config",
    "scenario": "Config > Mouse/Cam.: Third-person and first-person Y/X Axis Normal/Inverted fields",
    "status": "different",
-   "bead": "kuluu-next-vxne.7",
+   "bead": "kuluu-next-vxne.18",
    "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/pg_mouse.png, cam0.png, cam1.png; nat2/cam1n.png)",
    "reason_class": "needs-fix",
-   "reason": "The fields are on the page and match and drive the camera axes in tests. The effect is not yet paired in a live trial. (Page fields paired 2026-11-16 against artifacts/vxne2-spec.)",
+   "reason": "The fields are on the page and match and drive the camera axes in tests. The effect is not yet paired in a live trial. (Page fields paired 2026-11-16 against artifacts/vxne2-spec.) The vxne.7 trials did not pair inverted axes; live pairing moved to kuluu-next-vxne.18.",
    "identity": "november"
   },
   {
