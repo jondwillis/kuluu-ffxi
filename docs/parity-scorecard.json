@@ -13850,11 +13850,10 @@
   {
    "family": "world-render",
    "scenario": "Monster families (crab, sheep and wasp): walk, attack and special-move animations",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.14",
-   "evidence": "artifacts/parity-survey-e366/g22 (r1-/n1- cwl, csp, swl, ssp, wwl, wsp sheets; pair-sheepcharge.png; n1-wsp5-check.png; r1/effective-settings.json)",
-   "reason": "Overall: different because of one defect. Per family: Crab (Thickshell, Bubble Shower 442): walk, melee and special matched. Mad Sheep: walk and melee matched; Sheep Charge matched in sequence (rear back, charge, flash, knockback) but Kuluu leaves a larger, longer white dust cloud over the target than the reference's short ring and sparks; the Kuluu camera was closer, so this is judged inside tolerance and noted only. Huge Wasp: walk and melee matched; Wasp Sting (server category 3, animation 31) differs: the reference plays a sting flash then purple poison bubbles, Kuluu receives the action and poison status but draws no effect (kuluu-next-fk50.14). Baseline reference (settings match true), Kuluu 10e78103 saved Low graphics, La Theine zone 102.",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/parity-survey-e366/g22 (r1-/n1- cwl, csp, swl, ssp, wwl, wsp sheets; pair-sheepcharge.png; n1-wsp5-check.png; r1/effective-settings.json); artifacts/fk50.23-c7a1/n1-wsp-sheet.png, ref-r1-wsp-sheet.png",
+   "reason": "Re-trial 2026-11-22 after kuluu-next-fk50.14 and its chain (830a1ad4, 5c515928, 33eb7d4b, b0018ade): the one defect, Huge Wasp's Wasp Sting, now plays the reference sequence — white vertical streaks, cyan ring with a pink burst on the target, purple poison bubble rings, recovery (artifacts/fk50.23-c7a1/n1-wsp-sheet.png vs g22 r1-wsp-sheet.png). Crab and sheep families matched before (Sheep Charge dust judged inside tolerance)."
   },
   {
    "family": "npc",
