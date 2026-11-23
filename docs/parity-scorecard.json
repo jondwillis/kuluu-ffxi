@@ -12951,7 +12951,7 @@
    "family": "items",
    "scenario": "Items > Options > Sort (Auto): resulting order of the Items list",
    "status": "different",
-   "bead": "kuluu-next-zdd.64",
+   "bead": "kuluu-next-zdd.71",
    "evidence": "artifacts/parity-survey-61fc/g5/notes.md",
    "identity": "november",
    "reason_class": "needs-fix",
@@ -12960,22 +12960,20 @@
   {
    "family": "items",
    "scenario": "Items: Drop with confirm and log line (whole stack)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.64",
-   "evidence": "artifacts/parity-survey-61fc/g5/notes.md",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Drop confirm differs in prompt text: reference 'Dispose of item?' Yes/No; Kuluu 'Drop this item?'; both drop the whole stack without a quantity step and log 'You throw away N <items>.' (mode 121); Kuluu Item menu also lists Put in Mog Satchel/Case/Wardrobe rows the reference lacks"
+   "evidence": "artifacts/parity-survey-61fc/g5/notes.md; re-trial 2026-11-23 Kuluu main 6f3b6a1c, Shadenative, Southern San d'Oria outdoors: artifacts/yxn4.12-retrial-c7a1/zdd64/i1.png (Item box), i2.png (Dispose prompt) vs reference g5 d2c/d3c; Item box shows Use and Drop only outdoors; Drop asks 'Dispose of item?' with Yes/No in a Commands box, No default, as in the reference. Whole-stack drop and 'You throw away N <items>.' (mode 121) matched in the survey.",
+   "identity": "november"
   },
   {
    "family": "items",
    "scenario": "Items: Recycle Bin view of dropped items",
    "status": "different",
-   "bead": "kuluu-next-zdd.64",
+   "bead": "kuluu-next-zdd.71",
    "evidence": "artifacts/parity-survey-61fc/g5/notes.md",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference Recycle Bin is its own window 'Recycle Bin' with the dropped items beside the inventory list and help 'Move an item to your inventory.'; Kuluu shows the bin as a tab-like pane titled Items with the dropped stack"
+   "reason": "Reference Recycle Bin is its own window 'Recycle Bin' with the dropped items beside the inventory list and help 'Move an item to your inventory.'; Kuluu shows the bin as a tab-like pane titled Items with the dropped stack Re-trial 2026-11-23 (6f3b6a1c): help-bar title 'Recycle Bin' and hint now match; the side-by-side window layout remains (kuluu-next-zdd.71)."
   },
   {
    "family": "items",
