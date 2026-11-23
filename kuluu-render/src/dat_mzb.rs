@@ -224,6 +224,10 @@ pub struct MzbCollisionBlock {
     /// object's map number ([`TerrainContactPlacement::map_number`]). Empty or
     /// short means map 0, as for an object without contact metadata.
     pub tri_map_number: Vec<u8>,
+    /// Per triangle, parallel to `indices.chunks(3)`: the owning collision
+    /// object's place code ([`TerrainContactPlacement::place_code`]). Empty or
+    /// short means a clear code.
+    pub tri_place_code: Vec<bool>,
 
     /// Which shell [`Self::for_each_hit_in_column`] walks past. Retail suppresses
     /// at query time rather than by rebuilding the block —
@@ -270,6 +274,8 @@ pub struct TerrainContactPlacement {
     /// `ffxi_dat::mzb::CollisionContact::map_number`: the zone-map sub id the
     /// clock and Map window select while the player stands on this object.
     pub map_number: u8,
+    /// `ffxi_dat::mzb::CollisionContact::place_code`.
+    pub place_code: bool,
 }
 
 /// Every loaded zone block's collision, queried as one surface.
@@ -457,6 +463,14 @@ const STEP_UP_REACH_EPSILON: f32 = 5e-4;
 const MAP_QUERY_START_OFFSET: f32 = 0.51;
 const MAP_QUERY_DOWN_REACH: f32 = 9.49;
 const MAP_QUERY_UP_REACH: f32 = 14.49;
+
+/// Place-code query segments, in yalms from the feet
+/// ([`MzbCollisionGeometry::place_code_at`]). FFXiMain VA 0x101813F0,
+/// game 30261102_0, casts from 0.51 above the feet to 100 yalms below that
+/// start. On a miss it casts from 0.51 below the feet to 15 above them.
+const PLACE_QUERY_START_OFFSET: f32 = 0.51;
+const PLACE_QUERY_DOWN_REACH: f32 = 100.0 - PLACE_QUERY_START_OFFSET;
+const PLACE_QUERY_UP_REACH: f32 = 15.0;
 
 impl MzbCollisionBlock {
     pub fn tri_count(&self) -> usize {
@@ -851,28 +865,66 @@ impl MzbCollisionGeometry {
     /// the recorded points each cross one object
     /// (docs/map-cell-selection-observations.md).
     pub fn map_number_at(&self, feet: Vec3) -> u8 {
-        let mut down: Option<(f32, u8, usize)> = None;
-        let mut up: Option<(f32, u8, usize)> = None;
-        self.for_each_hit_in_column(feet.xz(), |slot, tri, height, _| {
-            let rel = height - feet.y;
-            if (-MAP_QUERY_DOWN_REACH..=MAP_QUERY_START_OFFSET).contains(&rel)
-                && down.is_none_or(|(best, _, _)| height > best)
-            {
-                down = Some((height, slot, tri));
-            }
-            if (-MAP_QUERY_START_OFFSET..=MAP_QUERY_UP_REACH).contains(&rel)
-                && up.is_none_or(|(best, _, _)| height < best)
-            {
-                up = Some((height, slot, tri));
-            }
-        });
-        down.or(up).map_or(0, |(_, slot, tri)| {
+        self.object_hit_at(
+            feet,
+            MAP_QUERY_START_OFFSET,
+            MAP_QUERY_DOWN_REACH,
+            MAP_QUERY_UP_REACH,
+        )
+        .map_or(0, |(slot, tri)| {
             self.block(slot)
                 .tri_map_number
                 .get(tri)
                 .copied()
                 .unwrap_or(0)
         })
+    }
+
+    /// Place code of the collision object under `feet`, false when nothing is hit.
+    ///
+    /// The segments are longer than the map-number query's; the hit choice is
+    /// the same assumption.
+    pub fn place_code_at(&self, feet: Vec3) -> bool {
+        self.object_hit_at(
+            feet,
+            PLACE_QUERY_START_OFFSET,
+            PLACE_QUERY_DOWN_REACH,
+            PLACE_QUERY_UP_REACH,
+        )
+        .is_some_and(|(slot, tri)| {
+            self.block(slot)
+                .tri_place_code
+                .get(tri)
+                .copied()
+                .unwrap_or(false)
+        })
+    }
+
+    // The downward cast keeps the highest hit and the upward cast the lowest:
+    // each keeps the hit nearest its start.
+    fn object_hit_at(
+        &self,
+        feet: Vec3,
+        start_offset: f32,
+        down_reach: f32,
+        up_reach: f32,
+    ) -> Option<(u8, usize)> {
+        let mut down: Option<(f32, u8, usize)> = None;
+        let mut up: Option<(f32, u8, usize)> = None;
+        self.for_each_hit_in_column(feet.xz(), |slot, tri, height, _| {
+            let rel = height - feet.y;
+            if (-down_reach..=start_offset).contains(&rel)
+                && down.is_none_or(|(best, _, _)| height > best)
+            {
+                down = Some((height, slot, tri));
+            }
+            if (-start_offset..=up_reach).contains(&rel)
+                && up.is_none_or(|(best, _, _)| height < best)
+            {
+                up = Some((height, slot, tri));
+            }
+        });
+        down.or(up).map(|(_, slot, tri)| (slot, tri))
     }
 
     /// Whether any up-facing floor in this column, from `from_y` down to
@@ -967,6 +1019,7 @@ pub fn build_collision_geometry(
     let mut tri_lighting = Vec::new();
     let mut tri_water_height = Vec::new();
     let mut tri_map_number = Vec::new();
+    let mut tri_place_code = Vec::new();
     let mut missing = 0usize;
 
     for inst in instances {
@@ -1021,6 +1074,7 @@ pub fn build_collision_geometry(
             tri_lighting.push(inst.lighting);
             tri_water_height.push(inst.water_height_bevy);
             tri_map_number.push(inst.contact.map_or(0, |contact| contact.map_number));
+            tri_place_code.push(inst.contact.is_some_and(|contact| contact.place_code));
         }
     }
 
@@ -1068,6 +1122,7 @@ pub fn build_collision_geometry(
         tri_lighting,
         tri_water_height,
         tri_map_number,
+        tri_place_code,
         suppressed: None,
         source_file_id: file_id,
     }
@@ -1460,6 +1515,7 @@ pub fn load_mzb_placed(
                     extended: header.collision_flags & 4 != 0,
                 },
                 map_number: contact.map_number(),
+                place_code: contact.place_code(),
             }),
         });
     }
@@ -3562,6 +3618,7 @@ pub(crate) mod ground_tests {
             tri_lighting: Vec::new(),
             tri_water_height: Vec::new(),
             tri_map_number: Vec::new(),
+            tri_place_code: Vec::new(),
             suppressed: None,
             cell_index: std::collections::HashMap::new(),
             source_file_id: None,
@@ -3615,6 +3672,29 @@ pub(crate) mod ground_tests {
         assert_eq!(geom.map_number_at(Vec3::Y * -2.0), LOWER, "the up cast");
         assert_eq!(geom.map_number_at(Vec3::Y * -15.0), 0, "past the up reach");
         assert_eq!(geom.map_number_at(Vec3::Y * 30.0), 0, "nothing in reach");
+    }
+
+    #[test]
+    fn place_code_reads_the_object_under_the_feet_over_the_longer_segments() {
+        let mut block = slab_block(&[(0.0, Vec3::Y), (12.0, Vec3::NEG_Y)]);
+        block.tri_place_code = vec![true, true, false, false];
+        let geom = MzbCollisionGeometry::from_block(block);
+        assert!(geom.place_code_at(Vec3::ZERO));
+        assert!(!geom.place_code_at(Vec3::Y * 13.0), "the upper object");
+        assert!(
+            geom.place_code_at(Vec3::Y * -14.0),
+            "the up cast reaches 15"
+        );
+
+        let mut block = slab_block(&[(0.0, Vec3::Y)]);
+        block.tri_place_code = vec![true, true];
+        let geom = MzbCollisionGeometry::from_block(block);
+        assert!(
+            geom.place_code_at(Vec3::Y * 99.0),
+            "the down cast reaches 99.49"
+        );
+        assert!(!geom.place_code_at(Vec3::Y * 100.0), "nothing in reach");
+        assert!(!geom.place_code_at(Vec3::Y * -16.0), "past the up reach");
     }
 
     fn slabs(slabs: &[(f32, Vec3)]) -> MzbCollisionGeometry {
@@ -5232,6 +5312,7 @@ mod terrain_contact_metadata_tests {
                     extended: false,
                 },
                 map_number: 0,
+                place_code: false,
             }),
         };
         let block = build_collision_geometry(&[sub], &[instance], None);

@@ -650,7 +650,18 @@ impl CollisionContact {
         let high = (self.flags >> MAP_NUMBER_HIGH_SHIFT) & MAP_NUMBER_HIGH_MASK;
         (high << 3 | low) as u8
     }
+
+    /// The place code: `flags` bit 2.
+    ///
+    /// On zone entry the reference stores this bit from the object under the
+    /// player as the zone's place code. A set code selects the `indo` ambient
+    /// beds. Decode at FFXiMain VA 0x10169A1C, game 30261102_0.
+    pub fn place_code(&self) -> bool {
+        self.flags & PLACE_CODE_BIT != 0
+    }
 }
+
+const PLACE_CODE_BIT: u32 = 1 << 2;
 
 #[derive(Debug, Clone, Copy)]
 pub struct MzbPlacement {
@@ -1704,6 +1715,21 @@ mod tests {
         assert_eq!(map_number(0x0400_0030), 14);
         assert_eq!(map_number(0x0C00_0038), 31);
         assert_eq!(map_number(!0x0C00_0038), 0, "no other bit contributes");
+    }
+
+    #[test]
+    fn place_code_is_flag_bit_2_alone() {
+        let place_code = |flags: u32| {
+            CollisionContact {
+                source_order_supported: false,
+                flags,
+                normal_transform: [0.0; 9],
+                vertical_bounds: [0.0; 2],
+            }
+            .place_code()
+        };
+        assert!(place_code(0x4));
+        assert!(!place_code(!0x4));
     }
 
     fn synth_mzb() -> Vec<u8> {

@@ -452,6 +452,8 @@ pub struct WeatherSet {
     pub indoor: Vec<WeatherRecord>,
     pub outdoor_ambient: Vec<AmbientCue>,
     pub indoor_ambient: Vec<AmbientCue>,
+    /// Whether the weather container has an `indo` child, with or without beds.
+    pub has_indoor_dir: bool,
 }
 
 impl WeatherSet {
@@ -462,8 +464,15 @@ impl WeatherSet {
             && self.indoor_ambient.is_empty()
     }
 
-    pub fn ambient(&self, indoor: bool) -> &[AmbientCue] {
-        if indoor && !self.indoor_ambient.is_empty() {
+    /// The bed candidates for the zone's place code.
+    ///
+    /// The reference sound lookup (FFXiMain VA 0x10189CA0, game 30261102_0)
+    /// splits the beds on the `indo` child of the weather container. A set place
+    /// code admits only the beds inside `indo`, so an `indo` without beds gives
+    /// silence. A clear code admits only the beds outside it. A container
+    /// without `indo` admits its beds for either code.
+    pub fn ambient(&self, place_code: bool) -> &[AmbientCue] {
+        if place_code && self.has_indoor_dir {
             &self.indoor_ambient
         } else {
             &self.outdoor_ambient
@@ -631,6 +640,7 @@ fn harvest_weat_dir(weat: &ChunkNode, by_type: &mut WeatherSetsByType, ambient: 
         for child in &type_node.children {
             if child.chunk.kind == ChunkKind::Rmp as u8 && child.chunk.name == INDO_DIR {
                 push_weather_records(child, &mut set.indoor);
+                set.has_indoor_dir |= matches!(ambient, HarvestAmbient::Yes);
             }
         }
         if matches!(ambient, HarvestAmbient::Yes) {
@@ -1691,6 +1701,59 @@ mod tests {
             "`thnd` is a generator payload, not a bed: {:?}",
             thdr.outdoor_ambient
         );
+    }
+
+    #[test]
+    fn place_code_splits_the_beds_on_the_indo_container() {
+        let set = WeatherSet {
+            outdoor_ambient: vec![cue(360, 1005), cue(1080, 1007)],
+            indoor_ambient: vec![cue(0, 1056)],
+            has_indoor_dir: true,
+            ..Default::default()
+        };
+        assert_eq!(set.ambient(true), [cue(0, 1056)]);
+        assert_eq!(set.ambient(false), [cue(360, 1005), cue(1080, 1007)]);
+
+        let silent = WeatherSet {
+            outdoor_ambient: vec![cue(0, 1090)],
+            has_indoor_dir: true,
+            ..Default::default()
+        };
+        assert!(
+            silent.ambient(true).is_empty(),
+            "an indo without beds is silent"
+        );
+
+        let no_indo = WeatherSet {
+            outdoor_ambient: vec![cue(0, 1090)],
+            ..Default::default()
+        };
+        assert_eq!(no_indo.ambient(true), [cue(0, 1090)]);
+    }
+
+    // The reference sound log (game 30261102_0) has se 1056 in West Ronfaure at 14:22
+    // and 22:50, and se 1081 in Southern San d'Oria at 13:54 and 23:00.
+    #[test]
+    fn real_dat_place_code_selects_the_reference_beds() {
+        const WEST_RONFAURE_DAT: u32 = 200;
+        const SOUTHERN_SAN_DORIA_DAT: u32 = 330;
+        let Some(f_ro) = ambient_zone_dat(WEST_RONFAURE_DAT) else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        let day = 14 * 60 + 22;
+        let night = 22 * 60 + 50;
+        for tag in [b"suny", b"clod", b"mist", b"fine"] {
+            let beds = f_ro.by_type[tag].ambient(true);
+            for minute in [day, night] {
+                assert_eq!(select_ambient(beds, minute).unwrap().se_id, 1056);
+            }
+        }
+        let s_sd = ambient_zone_dat(SOUTHERN_SAN_DORIA_DAT).unwrap();
+        let beds = s_sd.by_type[b"suny"].ambient(false);
+        for minute in [13 * 60 + 54, 23 * 60] {
+            assert_eq!(select_ambient(beds, minute).unwrap().se_id, 1081);
+        }
     }
 
     // Census guard: an over- or under-collecting filter is silent otherwise. Measured over

@@ -387,7 +387,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         ));
 
         #[cfg(not(target_arch = "wasm32"))]
-        app.add_plugins(audio::AudioPlugin);
+        app.add_plugins(audio::AudioPlugins);
 
         app.add_plugins(weather::WeatherPlugin);
 

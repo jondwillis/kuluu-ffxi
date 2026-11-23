@@ -123,21 +123,23 @@ impl ZoneWeather {
     /// zone's weather, not of the block the player stands on. The area containers ship no
     /// beds at all (`ffxi_dat::weather` harvests them only from `weat`), so routing this
     /// through the area map silences the bed inside every modelled interior.
-    pub fn ambient_cues(&self) -> &[ffxi_dat::weather::AmbientCue] {
+    ///
+    /// `place_code` is the zone's place code
+    /// ([`crate::audio::ZonePlaceCode`]), which picks the `indo` beds or the others.
+    pub fn ambient_cues(&self, place_code: bool) -> &[ffxi_dat::weather::AmbientCue] {
         let Some((want, _)) = self.selected else {
             return &[];
         };
         weather_type_preference(want)
             .find_map(|id| self.sets.by_type.get(&id))
             .or_else(|| self.sets.by_type.values().next())
-            .map(|set| set.ambient(self.indoor()))
+            .map(|set| set.ambient(place_code))
             .unwrap_or_default()
     }
 
-    /// Always false: no zone-indoor flag is sourced in viewer-core yet, so the
-    /// `indoor`-keyed halves of the DAT harvest (`WeatherSet::indoor`,
-    /// `WeatherSet::indoor_ambient`) stay unreachable. Retail splits on
-    /// `XiZone::zone->PlaceCode` (WeatherTransition.cpp WeatherTransition::FindPrevSound) — kuluu-dldr.
+    /// Always false: no zone-indoor flag is sourced for the 0x2F records yet, so
+    /// `WeatherSet::indoor` stays unreachable. The ambient beds take the place code
+    /// instead ([`Self::ambient_cues`]) — kuluu-dldr.
     pub fn indoor(&self) -> bool {
         self.selected.map(|(_, indoor)| indoor).unwrap_or(false)
     }
@@ -975,10 +977,10 @@ mod tests {
             });
         zone_weather.selected = Some((*b"suny", false));
 
-        assert_eq!(zone_weather.ambient_cues()[0].se_id, BED_SE);
+        assert_eq!(zone_weather.ambient_cues(false)[0].se_id, BED_SE);
         zone_weather.area = ffxi_dat::mzb::area_resource_id_from_dir_name(b"ev01");
         assert_eq!(
-            zone_weather.ambient_cues()[0].se_id,
+            zone_weather.ambient_cues(false)[0].se_id,
             BED_SE,
             "the area container ships no beds; falling through to it silences the zone"
         );

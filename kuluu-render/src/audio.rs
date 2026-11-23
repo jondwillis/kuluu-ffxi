@@ -13,6 +13,9 @@ use serde::{Deserialize, Serialize};
 
 pub mod footstep;
 pub mod weapon_draw;
+pub mod zone_ambience;
+
+pub use zone_ambience::{ZoneAmbiencePlugin, ZoneAmbientBed, ZonePlaceCode};
 
 #[derive(Asset, Debug, Clone, TypePath)]
 pub struct PcmAudio {
@@ -1217,21 +1220,6 @@ pub const WEATHER_FADE_SECS: f32 = 1.0;
 
 pub const BGM_FADE_SECS: f32 = 1.5;
 
-/// The zone's 2D ambient bed.
-///
-/// research/XIClient/src/XIClient/source/World/Zone/XiZone.cpp XiZone::SysMove hands the current
-/// area's `SoundEffectResource` to `CYySoundElem::SetZoneSound` every frame, and
-/// CYySoundElem.cpp CYySoundElem::SetZoneSound (re)plays it at `PAN_CENTER_INDEX` only when the resource
-/// changes — a 2D cue at system volume, not a world emitter.
-#[derive(Resource, Debug, Default)]
-pub struct ZoneAmbientBed {
-    /// `(zone DAT file, se id)`. Keyed on the resolved se rather than on the weather
-    /// container so the weathers that share a bed (West Ronfaure's suny/clod/mist/fine all
-    /// resolve to se001005) cross-fade the loop onto itself.
-    pub playing: Option<(Option<u32>, u32)>,
-    pub entity: Option<Entity>,
-}
-
 #[derive(Component, Debug, Clone, Copy)]
 pub struct AudioFade {
     pub from: f32,
@@ -1270,65 +1258,6 @@ impl AudioFade {
             ..self
         }
     }
-}
-
-/// Resolves the bed for the area, weather and Vana'diel minute the zone environment is
-/// currently sampled at, then cross-fades it in when the se id moves.
-pub fn observe_zone_ambient_bed(
-    zone_weather: Res<crate::weather::ZoneWeather>,
-    vana_clock: Res<crate::vana_time::VanaClock>,
-    slots: Res<BgmSlots>,
-    mute: Res<AudioMuteState>,
-    mut cache: ResMut<SfxCache>,
-    mut pcm_assets: ResMut<Assets<PcmAudio>>,
-    mut bed: ResMut<ZoneAmbientBed>,
-    mut commands: Commands,
-) {
-    let sky = crate::sun_moon::vana_sky_from_clock(&vana_clock);
-    let time_minutes = (sky.hour * 60.0).rem_euclid(1440.0) as u32;
-    let cue = (!mute.sfx)
-        .then(|| ffxi_dat::weather::select_ambient(zone_weather.ambient_cues(), time_minutes))
-        .flatten()
-        .copied();
-
-    let want = cue.map(|c| (zone_weather.file_id, c.se_id));
-    if want == bed.playing {
-        return;
-    }
-    bed.playing = want;
-
-    if let Some(e) = bed.entity.take() {
-        if let Ok(mut ent) = commands.get_entity(e) {
-            ent.insert(AudioFade::fade_out(WEATHER_FADE_SECS).on_effects());
-        }
-    }
-
-    let Some(cue) = cue else { return };
-    let Some(install) = slots.install_root.clone() else {
-        return;
-    };
-    let Some(handle) = cache.handle(&install, &mut pcm_assets, cue.se_id, cue.loops) else {
-        return;
-    };
-
-    bed.entity = Some(
-        commands
-            .spawn((
-                InGameEntity,
-                AudioPlayer(handle),
-                PlaybackSettings::ONCE.with_volume(bevy::audio::Volume::Linear(0.0)),
-                AudioFade::fade_in(WEATHER_FADE_SECS).on_effects(),
-            ))
-            .id(),
-    );
-    info!(
-        "audio: zone ambient bed se={} (activates {:02}:{:02}, loops={}) in DAT {:?}",
-        cue.se_id,
-        cue.time_minutes / 60,
-        cue.time_minutes % 60,
-        cue.loops,
-        zone_weather.file_id,
-    );
 }
 
 pub fn tick_audio_fades(
@@ -1404,10 +1333,7 @@ impl Plugin for AudioPlugin {
             .insert_resource(SystemSfxTable::reference_baseline())
             .init_resource::<SystemSfxCursor>()
             .init_resource::<CombatSfxState>()
-            .init_resource::<ZoneAmbientBed>()
             .add_message::<SfxEvent>()
-            .add_plugins(footstep::FootstepSoundPlugin)
-            .add_plugins(weapon_draw::WeaponDrawSoundPlugin)
             .add_systems(
                 Update,
                 (
@@ -1418,19 +1344,26 @@ impl Plugin for AudioPlugin {
                     fire_system_sfx_events,
                     fire_combat_sfx_events,
                     observe_ui_mode_transitions,
-                    // The launcher backdrop mirrors its flythrough zone into SceneState, so
-                    // ZoneWeather is fully loaded at character select; without an in-game
-                    // gate the backdrop zone's wind loop plays over the character list.
-                    observe_zone_ambient_bed.run_if(crate::camera::in_game),
                     play_sfx_system,
                     tick_audio_fades,
                     apply_master_volume_on_change,
                 )
                     .chain()
-                    // The bed reads the environment set `sample_zone_weather` selects, so
-                    // a zone warp cannot start a loop from the previous zone's cues.
                     .after(crate::weather::WeatherSampleSet),
             );
+    }
+}
+
+/// Music and sound effects, with each optional sound feature as its own plugin.
+pub struct AudioPlugins;
+
+impl PluginGroup for AudioPlugins {
+    fn build(self) -> bevy::app::PluginGroupBuilder {
+        bevy::app::PluginGroupBuilder::start::<Self>()
+            .add(AudioPlugin)
+            .add(footstep::FootstepSoundPlugin)
+            .add(ZoneAmbiencePlugin)
+            .add(weapon_draw::WeaponDrawSoundPlugin)
     }
 }
 
@@ -2692,17 +2625,101 @@ mod tests {
             .init_resource::<AudioMuteState>()
             .init_resource::<SfxCache>()
             .init_resource::<ZoneAmbientBed>()
+            .insert_resource(ZonePlaceCode {
+                zone_file: Some(WEST_RONFAURE_ZONE_DAT),
+                place_code: Some(false),
+            })
             .init_resource::<crate::weather_fx::CurrentWeather>()
             .init_resource::<crate::vana_time::VanaClock>()
             .add_systems(
                 Update,
                 (
                     crate::weather::sample_zone_weather,
-                    observe_zone_ambient_bed,
+                    zone_ambience::observe_zone_ambient_bed,
                 )
                     .chain(),
             );
         app
+    }
+
+    // With the place code set, West Ronfaure's real `indo` bed plays at
+    // day and at night; before the code is latched nothing plays.
+    #[test]
+    fn zone_ambient_bed_follows_the_place_code_into_the_indo_bed() {
+        use kuluu_snapshot::Weather;
+        const WEST_RONFAURE_ZONE_DAT: u32 = 200;
+        const INDO_BED: u32 = 1056;
+
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        let loc = root.resolve(WEST_RONFAURE_ZONE_DAT).unwrap();
+        let bytes = std::fs::read(loc.path_under(&root)).unwrap();
+        let mut app = bed_app(root.root().to_path_buf());
+        app.world_mut()
+            .resource_mut::<crate::weather::ZoneWeather>()
+            .sets = ffxi_dat::weather::collect_zone_weather_sets(&bytes);
+
+        app.insert_resource(ZonePlaceCode {
+            zone_file: Some(WEST_RONFAURE_ZONE_DAT),
+            place_code: None,
+        });
+        assert_eq!(step_bed(&mut app, 14.4, Weather::Sunshine), None);
+
+        app.insert_resource(ZonePlaceCode {
+            zone_file: Some(WEST_RONFAURE_ZONE_DAT),
+            place_code: Some(true),
+        });
+        let day = step_bed(&mut app, 14.4, Weather::Sunshine).expect("day bed spawns");
+        assert_eq!(
+            app.world().resource::<ZoneAmbientBed>().playing,
+            Some((Some(WEST_RONFAURE_ZONE_DAT), INDO_BED))
+        );
+        assert_eq!(
+            step_bed(&mut app, 22.8, Weather::Sunshine),
+            Some(day),
+            "the indo bed has one key, so night keeps the same loop"
+        );
+
+        app.insert_resource(ZonePlaceCode {
+            zone_file: Some(WEST_RONFAURE_ZONE_DAT),
+            place_code: Some(false),
+        });
+        step_bed(&mut app, 22.8, Weather::Sunshine);
+        assert_eq!(
+            app.world().resource::<ZoneAmbientBed>().playing,
+            Some((Some(WEST_RONFAURE_ZONE_DAT), 1007)),
+            "a clear code takes the outdoor night bed"
+        );
+    }
+
+    #[test]
+    fn omitting_zone_ambience_keeps_music_and_sound_effects() {
+        fn build(omit_ambience: bool) -> App {
+            let mut app = App::new();
+            app.add_plugins(bevy::MinimalPlugins);
+            app.add_plugins(bevy::asset::AssetPlugin::default());
+            let group = AudioPlugins.build();
+            if omit_ambience {
+                app.add_plugins(group.disable::<ZoneAmbiencePlugin>());
+            } else {
+                app.add_plugins(group);
+            }
+            app
+        }
+        let full = build(false);
+        assert!(full.world().contains_resource::<ZoneAmbientBed>());
+        assert!(full.world().contains_resource::<ZonePlaceCode>());
+
+        let without = build(true);
+        assert!(!without.world().contains_resource::<ZoneAmbientBed>());
+        assert!(!without.world().contains_resource::<ZonePlaceCode>());
+        assert!(without.world().contains_resource::<BgmSlots>());
+        assert!(without.world().contains_resource::<SfxCache>());
+        assert!(without.is_plugin_added::<AudioPlugin>());
+        assert!(without.is_plugin_added::<footstep::FootstepSoundPlugin>());
+        assert!(without.is_plugin_added::<weapon_draw::WeaponDrawSoundPlugin>());
     }
 
     fn step_bed(app: &mut App, hour: f32, weather: kuluu_snapshot::Weather) -> Option<Entity> {

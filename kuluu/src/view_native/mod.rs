@@ -958,7 +958,7 @@ fn despawn_ingame_entities(
     mut last_zone: ResMut<LastAutoLoadedZone>,
     mut last_atmo: ResMut<LastAtmosphereZone>,
     mut bgm: ResMut<BgmSlots>,
-    mut ambient_bed: ResMut<kuluu_render::audio::ZoneAmbientBed>,
+    ambient_bed: Option<ResMut<kuluu_render::audio::ZoneAmbientBed>>,
     mut combat_sfx: ResMut<kuluu_render::audio::CombatSfxState>,
     mut system_sfx_cursor: ResMut<kuluu_render::audio::SystemSfxCursor>,
     mut engagement_chat_cursor: ResMut<kuluu_render::debug_chat::EngagementChatCursor>,
@@ -1010,8 +1010,10 @@ fn despawn_ingame_entities(
     bgm.bgm_loop_counter = None;
     bgm.bgm_loops_reported = 0;
 
-    ambient_bed.entity = None;
-    ambient_bed.playing = None;
+    if let Some(mut ambient_bed) = ambient_bed {
+        ambient_bed.entity = None;
+        ambient_bed.playing = None;
+    }
 
     *combat_sfx = kuluu_render::audio::CombatSfxState::default();
 
