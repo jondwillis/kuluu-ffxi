@@ -70,6 +70,8 @@ enhanced-buff-timers = ["kuluu-render?/enhanced-buff-timers"]
 enhanced-cast-bar = ["kuluu-render?/enhanced-cast-bar"]
 # Enhanced (non-retail) always-visible treasure pool list. See kuluu-render.
 enhanced-treasure-list = ["kuluu-render?/enhanced-treasure-list"]
+# Enhanced (non-retail) bag tab strip above the Items list. See kuluu-render.
+enhanced-item-bag-tabs = ["kuluu-render?/enhanced-item-bag-tabs"]
 # Enhanced (non-retail) mob/pet HP readout on nameplates: the green bar under
 # the billboard plate plus the "{name} {pct}%" suffix in the UI plates. Retail
 # shows no mob HP; without this feature a persisted `mob_hp_under` can never

@@ -25,7 +25,9 @@ const PICKED: Color = Color::srgb(1.0, 0.55, 0.40);
 
 const DETAIL_ICON_PX: f32 = 32.0;
 
-const LIST_WIDTH_PX: f32 = 182.0;
+pub(crate) const LIST_WIDTH_PX: f32 = 182.0;
+/// The gap between the Recycle Bin list and the inventory list beside it.
+const COMPANION_GAP_PX: f32 = 2.0;
 
 const DETAIL_WIDTH_PX: f32 = 366.0;
 const DETAIL_FONT_PX: f32 = 13.0;
@@ -112,33 +114,6 @@ pub fn container_accessible(snap: &kuluu_snapshot::SceneSnapshot, id: u8) -> boo
     // this predicate still offers.
     let flag_ok = id != c::LOC_MOGSAFE2 || snap.mh_2f_unlocked == Some(true);
     granted && flag_ok && (!mh_only || snap.myroom.is_some())
-}
-
-/// Short bag names for the tab strip; the header still shows the full
-/// `container::name`.
-pub fn tab_label(id: u8) -> &'static str {
-    use ffxi_proto::map::container as c;
-    match id {
-        c::LOC_INVENTORY => "Inv",
-        c::LOC_MOGSAFE => "Safe",
-        c::LOC_MOGSAFE2 => "Safe2",
-        c::LOC_STORAGE => "Storage",
-        c::LOC_MOGLOCKER => "Locker",
-        c::LOC_MOGSATCHEL => "Satchel",
-        c::LOC_MOGSACK => "Sack",
-        c::LOC_MOGCASE => "Case",
-        c::LOC_WARDROBE => "Wdr1",
-        c::LOC_WARDROBE2 => "Wdr2",
-        c::LOC_WARDROBE3 => "Wdr3",
-        c::LOC_WARDROBE4 => "Wdr4",
-        c::LOC_WARDROBE5 => "Wdr5",
-        c::LOC_WARDROBE6 => "Wdr6",
-        c::LOC_WARDROBE7 => "Wdr7",
-        c::LOC_WARDROBE8 => "Wdr8",
-        c::LOC_TEMPITEMS => "Temp",
-        c::LOC_RECYCLEBIN => "Bin",
-        _ => "?",
-    }
 }
 
 /// The bags the window can flip through, in display order.
@@ -361,18 +336,29 @@ pub(crate) struct ItemScrollTrack;
 #[derive(Component)]
 pub(crate) struct ItemScrollThumb;
 
-/// The bag tab strip above the item list; hidden while only one bag is
-/// accessible.
+/// The row holding the active bag's list and, in the Recycle Bin, the
+/// inventory list beside it.
 #[derive(Component)]
-pub(crate) struct BagTabRow;
+struct ItemListPair;
 
-/// One tab in the strip; the index is a position into
-/// `accessible_containers`, not a container id.
-#[derive(Component, Clone, Copy)]
-pub(crate) struct BagTab(usize);
+/// The read-only inventory list the Recycle Bin window shows beside the bin.
+#[derive(Component)]
+pub(crate) struct ItemCompanionBox;
 
-#[derive(Component, Clone, Copy)]
-pub(crate) struct BagTabText(usize);
+#[derive(Component)]
+pub(crate) struct CompanionRowBar;
+
+#[derive(Component)]
+pub(crate) struct CompanionRowTag;
+
+#[derive(Component)]
+pub(crate) struct CompanionIcon(usize);
+
+#[derive(Component)]
+pub(crate) struct CompanionBadge(usize);
+
+#[derive(Component)]
+pub(crate) struct CompanionLabel(usize);
 
 /// Which list the item window is showing. Inventory is the full main-menu bag
 /// browser (tabs + options + per-item submenu on select); Usable is the action
@@ -481,8 +467,20 @@ pub(crate) fn spawn_item_screen(mut commands: Commands, mut images: ResMut<Asset
             ZIndex(item_ui::WINDOW_Z),
         ))
         .with_children(|col| {
-            spawn_bag_tabs(col);
-            spawn_list_box(col, placeholder);
+            col.spawn((
+                ItemListPair,
+                Pickable::IGNORE,
+                Node {
+                    flex_direction: FlexDirection::Row,
+                    align_items: AlignItems::FlexStart,
+                    column_gap: Val::Px(COMPANION_GAP_PX),
+                    ..default()
+                },
+            ))
+            .with_children(|pair| {
+                spawn_list_box(pair, placeholder.clone());
+                spawn_companion_box(pair, placeholder);
+            });
         });
 
     commands
@@ -583,44 +581,30 @@ pub fn spawn_item_detail_card_as_child(col: &mut ChildSpawnerCommands, placehold
         });
 }
 
-fn spawn_bag_tabs(col: &mut ChildSpawnerCommands) {
-    col.spawn((
-        BagTabRow,
-        Node {
-            width: Val::Px(LIST_WIDTH_PX),
-            max_width: Val::Percent(100.0),
-            flex_direction: FlexDirection::Row,
-            flex_wrap: FlexWrap::Wrap,
-            column_gap: Val::Px(3.0),
-            row_gap: Val::Px(3.0),
-            display: Display::None,
-            ..default()
-        },
-    ))
-    .with_children(|strip| {
-        for i in 0..BAG_DISPLAY_ORDER.len() {
-            strip
-                .spawn((
-                    BagTab(i),
-                    Button,
-                    Hovered::default(),
-                    Node {
-                        padding: UiRect::axes(Val::Px(6.0), Val::Px(2.0)),
-                        display: Display::None,
-                        ..default()
-                    },
-                    BackgroundColor(theme::CELL_BG),
-                ))
-                .with_children(|tab| {
-                    tab.spawn((
-                        BagTabText(i),
-                        Text::new(""),
-                        text_font(11.0),
-                        TextColor(theme::MUTED),
-                    ));
-                });
-        }
-    });
+/// The inventory list beside the Recycle Bin (g5 rb8c.png). It has no cursor
+/// or scrollbar: the bin list owns the cursor and the window moves items
+/// from bin to inventory.
+fn spawn_companion_box(pair: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
+    let (mut n, bg, bd) = menu_frame();
+    n.width = Val::Px(LIST_WIDTH_PX);
+    n.padding = UiRect::axes(Val::Px(2.0), Val::Px(3.0));
+    n.flex_direction = FlexDirection::Column;
+    n.row_gap = Val::Px(0.0);
+    n.display = Display::None;
+    pair.spawn((ItemCompanionBox, Pickable::IGNORE, n, bg, bd))
+        .with_children(|list| {
+            for i in 0..ITEM_LIST_ROWS {
+                list_view::spawn_compact_item_row(
+                    list,
+                    placeholder.clone(),
+                    CompanionRowTag,
+                    CompanionRowBar,
+                    CompanionIcon(i),
+                    CompanionBadge(i),
+                    CompanionLabel(i),
+                );
+            }
+        });
 }
 
 /// Counts overlay the compact icons without contributing to row layout.
@@ -739,7 +723,7 @@ fn spawn_text(p: &mut ChildSpawnerCommands, role: ItemRole, size: f32, color: Co
     ));
 }
 
-fn set_display(node: &mut Node, visible: bool) {
+pub(crate) fn set_display(node: &mut Node, visible: bool) {
     let want = if visible {
         Display::Flex
     } else {
@@ -1029,6 +1013,162 @@ fn options_key_line(key: Option<&str>, mode: ItemScreenMode) -> String {
     }
 }
 
+/// Whether the window shows the inventory list beside the active bag: only in
+/// the Recycle Bin, where items move to the inventory.
+pub(crate) fn companion_shown(mode: ItemScreenMode, bag: u8) -> bool {
+    mode == ItemScreenMode::Inventory && bag == ffxi_proto::map::container::LOC_RECYCLEBIN
+}
+
+/// The list parts the Recycle Bin's inventory column fills.
+#[derive(bevy::ecs::system::SystemParam)]
+pub(crate) struct CompanionParts<'w, 's> {
+    boxes: Query<'w, 's, &'static mut Node, (With<ItemCompanionBox>, Without<CompanionIcon>)>,
+    labels: Query<
+        'w,
+        's,
+        (
+            &'static CompanionLabel,
+            &'static mut Text,
+            &'static mut Node,
+        ),
+        (
+            Without<CompanionIcon>,
+            Without<ItemCompanionBox>,
+            Without<CompanionBadge>,
+        ),
+    >,
+    badges: Query<
+        'w,
+        's,
+        (
+            &'static CompanionBadge,
+            &'static mut Text,
+            &'static mut Node,
+        ),
+        (
+            Without<CompanionIcon>,
+            Without<ItemCompanionBox>,
+            Without<CompanionLabel>,
+        ),
+    >,
+    icons: Query<
+        'w,
+        's,
+        (
+            &'static CompanionIcon,
+            &'static mut Node,
+            &'static mut ImageNode,
+        ),
+        (
+            Without<ItemCompanionBox>,
+            Without<CompanionLabel>,
+            Without<CompanionBadge>,
+        ),
+    >,
+}
+
+/// The item art the Recycle Bin's inventory column loads names and icons from.
+#[derive(bevy::ecs::system::SystemParam)]
+pub(crate) struct CompanionArt<'w> {
+    dat_root: Res<'w, ItemDatRoot>,
+    icon_cache: ResMut<'w, ItemIconCache>,
+    images: ResMut<'w, Assets<Image>>,
+}
+
+/// Fills the inventory list beside the Recycle Bin from the first page of the
+/// inventory in the shown order.
+pub(crate) fn update_item_companion(
+    mode: Res<InputMode>,
+    state: Res<SceneState>,
+    sort: Res<SortOptions>,
+    active_bag: Res<ItemScreenContainer>,
+    mut art: CompanionArt,
+    mut parts: CompanionParts,
+) {
+    let CompanionArt {
+        dat_root,
+        icon_cache,
+        images,
+    } = &mut art;
+    let dat_root: &ItemDatRoot = dat_root;
+    let CompanionParts {
+        boxes,
+        labels,
+        badges,
+        icons,
+    } = &mut parts;
+    let Some(screen_mode) = item_screen_mode(&mode) else {
+        return;
+    };
+    let shown = companion_shown(screen_mode, active_bag.0);
+    if let Ok(mut node) = boxes.single_mut() {
+        set_display(&mut node, shown);
+    }
+    if !shown {
+        return;
+    }
+    let snap = &state.snapshot;
+    let mut rows =
+        menu::inventory_rows(snap, ffxi_proto::map::container::LOC_INVENTORY, &sort.order);
+    rows.truncate(ITEM_LIST_ROWS);
+    if let Some(table) = icon_cache.table(dat_root) {
+        for row in &mut rows {
+            let name = row
+                .action
+                .item_no()
+                .and_then(|n| table.lookup(n))
+                .map(|s| s.name);
+            if let Some(name) = name.filter(|n| !n.is_empty()) {
+                row.label = name;
+            }
+        }
+    }
+    let slot_of = |row: &DynamicMenuRow| {
+        row.action
+            .item_slot()
+            .and_then(|(container, index)| crate::hud::item_meta::find_slot(snap, container, index))
+    };
+    for (tag, mut text, mut node) in labels.iter_mut() {
+        let label = rows.get(tag.0).map(|r| r.label.as_str());
+        set_display(&mut node, label.is_some());
+        if let Some(label) = label {
+            if **text != label {
+                **text = label.to_string();
+            }
+        }
+    }
+    for (tag, mut text, mut node) in badges.iter_mut() {
+        let count = rows
+            .get(tag.0)
+            .and_then(slot_of)
+            .and_then(|it| stack_count_label(it.item_no, it.quantity));
+        set_display(&mut node, count.is_some());
+        if let Some(count) = count {
+            if **text != count {
+                **text = count;
+            }
+        }
+    }
+    for (tag, mut node, mut image) in icons.iter_mut() {
+        let handle = rows
+            .get(tag.0)
+            .and_then(|r| r.action.item_no())
+            .and_then(|n| icon_cache.ensure(n, dat_root, images));
+        match handle {
+            Some(h) => {
+                if image.image != h {
+                    image.image = h;
+                }
+                if image.color.alpha() != 1.0 {
+                    image.color.set_alpha(1.0);
+                }
+                set_display(&mut node, true);
+            }
+            None => set_display(&mut node, false),
+        }
+    }
+}
+
 /// The list's scrollbar: thumb top/height are the viewport's share of the list.
 pub(crate) fn update_item_scrollbar(
     mode: Res<InputMode>,
@@ -1274,93 +1414,6 @@ pub(crate) fn item_row_mouse_click_system(
                 slot: list_idx,
                 provider: None,
             });
-        }
-    }
-}
-
-/// Drives the tab strip: one tab per accessible bag in display order, active
-/// bag highlighted. Split from `update_item_screen` so the tab queries stay
-/// disjoint from the window's text/icon queries.
-pub(crate) fn update_bag_tabs(
-    mode: Res<InputMode>,
-    state: Res<SceneState>,
-    active_bag: Res<ItemScreenContainer>,
-    mut strip_q: Query<&mut Node, (With<BagTabRow>, Without<BagTab>)>,
-    mut tab_q: Query<(&BagTab, &mut Node, &mut BackgroundColor), Without<BagTabRow>>,
-    mut text_q: Query<(&BagTabText, &mut Text, &mut TextColor)>,
-) {
-    if !items_open(&mode) {
-        return;
-    }
-    // Bag tabs belong to the full inventory browser; the action-ring Usable list
-    // is a flat cross-container list with no bags to flip.
-    let inventory = item_screen_mode(&mode) == Some(ItemScreenMode::Inventory);
-    let bags = items_window_bags(&state.snapshot);
-    let strip_visible =
-        inventory && bags.len() > 1 && !unleased_locker_pane(&state.snapshot, active_bag.0);
-    if let Ok(mut node) = strip_q.single_mut() {
-        set_display(&mut node, strip_visible);
-    }
-    for (tab, mut node, mut bg) in tab_q.iter_mut() {
-        let visible = strip_visible && tab.0 < bags.len();
-        set_display(&mut node, visible);
-        if visible {
-            let active = bags[tab.0] == active_bag.0;
-            let want_bg = if active {
-                theme::CURSOR_BG
-            } else {
-                theme::CELL_BG
-            };
-            if bg.0 != want_bg {
-                bg.0 = want_bg;
-            }
-        }
-    }
-    for (tag, mut text, mut color) in text_q.iter_mut() {
-        let Some(&id) = bags.get(tag.0) else {
-            continue;
-        };
-        let want = tab_label(id);
-        if **text != want {
-            **text = want.to_string();
-        }
-        let want_color = if id == active_bag.0 {
-            theme::TITLE
-        } else {
-            theme::MUTED
-        };
-        if color.0 != want_color {
-            color.0 = want_color;
-        }
-    }
-}
-
-/// Clicking a tab jumps straight to that bag (the keyboard path is the
-/// "Select active window" key stepping through the panes).
-pub(crate) fn bag_tab_mouse_system(
-    mut mode: ResMut<InputMode>,
-    state: Res<SceneState>,
-    mut active_bag: ResMut<ItemScreenContainer>,
-    tabs: Query<&BagTab>,
-    mut presses: MessageReader<PointerPress>,
-    parents: Query<&ChildOf>,
-) {
-    let pressed_rows = super::primary_pressed_rows(&mut presses, &tabs, &parents);
-    if !items_open(&mode) {
-        return;
-    }
-    for tab in pressed_rows {
-        let bags = items_window_bags(&state.snapshot);
-        let Some(&id) = bags.get(tab.0) else {
-            continue;
-        };
-        if id != active_bag.0 {
-            active_bag.0 = id;
-            if let InputMode::Menu(stack) = &mut *mode {
-                if let Some(level) = stack.current_mut() {
-                    level.cursor = 0;
-                }
-            }
         }
     }
 }
@@ -1794,13 +1847,6 @@ mod tests {
     }
 
     #[test]
-    fn every_display_order_bag_has_a_tab_label() {
-        for &id in BAG_DISPLAY_ORDER {
-            assert_ne!(tab_label(id), "?", "container {id} missing a tab label");
-        }
-    }
-
-    #[test]
     fn recycle_bin_opens_only_when_granted() {
         use ffxi_proto::map::container as c;
         let mut active = ItemScreenContainer(c::LOC_INVENTORY);
@@ -1821,6 +1867,24 @@ mod tests {
             !open_recycle_bin(&granted, &mut active, &mut focus),
             "already showing the bin: no cursor reset"
         );
+    }
+
+    #[test]
+    fn the_inventory_list_sits_beside_only_the_recycle_bin() {
+        use ffxi_proto::map::container as c;
+        assert!(companion_shown(
+            ItemScreenMode::Inventory,
+            c::LOC_RECYCLEBIN
+        ));
+        assert!(!companion_shown(
+            ItemScreenMode::Inventory,
+            c::LOC_INVENTORY
+        ));
+        assert!(!companion_shown(
+            ItemScreenMode::Inventory,
+            c::LOC_MOGSATCHEL
+        ));
+        assert!(!companion_shown(ItemScreenMode::Usable, c::LOC_RECYCLEBIN));
     }
 
     #[test]

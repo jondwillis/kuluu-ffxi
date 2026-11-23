@@ -39,6 +39,7 @@ mod gil_panel;
 pub mod help_desk;
 pub mod linkshell;
 pub mod own_bazaar;
+pub mod item_bag_tabs;
 pub mod item_dat_root;
 pub mod item_detail;
 pub mod item_grid;
@@ -521,7 +522,7 @@ impl Plugin for HudPlugin {
                     .after(menu_list::MenuListSet),
                 item_screen::update_item_screen.after(menu::refresh_dynamic_menu_rows),
                 item_screen::update_item_scrollbar.after(item_screen::update_item_screen),
-                item_screen::update_bag_tabs.after(item_screen::update_item_screen),
+                item_screen::update_item_companion.after(item_screen::update_item_screen),
                 check_view::update_check_view,
                 bazaar_view::update_bazaar_view,
                 bazaar_view::update_bazaar_scrollbar.after(bazaar_view::update_bazaar_view),
@@ -569,7 +570,6 @@ impl Plugin for HudPlugin {
                 item_screen::item_row_mouse_click_system,
                 item_screen::sort_option_mouse_system,
                 item_detail::sort_arriving_items_system,
-                item_screen::bag_tab_mouse_system,
                 dialog::dialog_mouse_hover_system,
                 dialog::dialog_mouse_click_system,
             ),
@@ -650,6 +650,8 @@ pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut
 
     #[cfg(feature = "enhanced-treasure-list")]
     app.add_plugins(treasure_pool::TreasurePoolListPlugin::new(schedule.clone()));
+
+    item_bag_tabs::add_when_enhanced(app);
 
     app.add_systems(
         schedule.clone(),
