@@ -2702,6 +2702,10 @@ pub fn dispatch_motion_stages(
 // skipping when the model is animation-locked. This is the visual half of a hit reaction: the
 // victim's `damg`/`ldam` routines are sound-only, so without this consumer a hit lands as SE +
 // attacker-side sparks while the victim stands still.
+// The 0x5A/0x5B defend-pose stage of a PC's `gurd` (Guard), `gur1` (Block) and `pary` (Parry) routines is the same
+// reaction with the guard or parry clip. FFXiMain.dll retail-2026-09 sends both to one pose player (RVA 0xCD920):
+// the flinch through RVA 0xCDD60, the guard and parry poses through RVA 0xCDE70 and 0xCDF00. The defend
+// callers keep the flinch's lock tests and pass their own animationDuration, so this system plays both.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn dispatch_flinch_stages(
     mut events: MessageReader<SchedulerStageEvent>,
@@ -2712,9 +2716,14 @@ pub fn dispatch_flinch_stages(
     q_target: Query<&ActionTarget>,
 ) {
     for ev in events.read() {
-        let host = match ev.stage.stage.kind {
+        let stage = &ev.stage.stage;
+        let host = match stage.kind {
             StageKind::FlinchOnCaster => Some(ev.actor),
             StageKind::FlinchOnTarget => q_target.get(ev.actor).ok().and_then(|t| t.0),
+            StageKind::DefendPoseOnCaster if stage.defend_pose.is_some() => Some(ev.actor),
+            StageKind::DefendPoseOnTarget if stage.defend_pose.is_some() => {
+                q_target.get(ev.actor).ok().and_then(|t| t.0)
+            }
             _ => continue,
         };
         let Some(host) = host else { continue };
@@ -2739,14 +2748,18 @@ pub fn dispatch_flinch_stages(
                 tracing::debug!(target: "combat", "COMBAT_FLINCH host={} skip-not-idle", host.index());
                 continue;
             }
-            let Some(clip) = actor.flinch_clip(pc) else {
-                tracing::debug!(target: "combat", "COMBAT_FLINCH host={} no-flinch-clip pc={pc}", host.index());
+            let (clip, anim_dur) = match stage.defend_pose {
+                Some(pose) => (actor.defend_clip(pose.motion, pc), pose.animation_duration),
+                None => (actor.flinch_clip(pc), stage.flinch_duration.unwrap_or(0.0)),
+            };
+            let Some(clip) = clip else {
+                tracing::debug!(target: "combat", "COMBAT_FLINCH host={} no-reaction-clip kind={:?} pc={pc}", host.index(), stage.kind);
                 continue;
             };
             // animationDuration drives the transition in/out in half-frame u16 units
             // (research/xim EffectRoutineInterpolatedEffects.kt), so passing it whole yields
             // animationDuration/2 frames each side; no payload means no transition window.
-            let anim_dur = ev.stage.stage.flinch_duration.unwrap_or(0.0).max(0.0);
+            let anim_dur = anim_dur.max(0.0);
             tracing::debug!(target: "combat", "COMBAT_FLINCH host={} clip={} pc={pc} dur={anim_dur}",
                     host.index(),
                     clip.as_str());
@@ -6687,6 +6700,7 @@ mod tests {
                 actor_fade: None,
                 idle_transition_time: None,
                 flinch_duration: None,
+                defend_pose: None,
                 model_visibility: None,
                 actor_rotation: None,
                 turn_toward_step_degrees: None,
@@ -10093,6 +10107,117 @@ mod tests {
             assert!(
                 clip.as_str().starts_with(want_prefix),
                 "{kind:?} host plays the {want_prefix}? family, got {clip:?}"
+            );
+        }
+    }
+
+    // Retail-DAT guard (skips without an install). dam0 hands each melee resolution to its
+    // victim routine, and the PC battle DAT's routine poses the victim: a Hit flinches with
+    // dfm?, and Guard, Block and Parry run gurd, gur1 and pary, whose 0x5A stage plays the
+    // gdm? or pym? pose. The fixture is the paired block scenario: a HumeM PLD with a Bronze
+    // Sword and a Kite Shield.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn real_dat_melee_resolution_selects_the_pc_victim_pose() {
+        const BRONZE_SWORD_LOOK: u16 = 0x6000 | 268;
+        const KITE_SHIELD_LOOK: u16 = 0x7000 | 25;
+        const HUME_M: u8 = 1;
+        use ffxi_proto::melee::ActionResolution;
+
+        let (Some(root), Some((global, _))) =
+            (ffxi_dat::archive::open_test_install(), global_effect_dir())
+        else {
+            return;
+        };
+        let main = crate::look_resolver::resolve_equipment_slot(BRONZE_SWORD_LOOK, HUME_M);
+        let sub = crate::look_resolver::resolve_equipment_slot(KITE_SHIELD_LOOK, HUME_M);
+        let mut equipment: Vec<u32> = main.into_iter().chain(sub).collect();
+        equipment.extend(
+            (1u16..=5).filter_map(|slot| {
+                crate::look_resolver::resolve_equipment_slot(slot << 12, HUME_M)
+            }),
+        );
+        let loaded =
+            crate::ffxi_actor_render::load_pc(&root, HUME_M, false, &equipment, None, main, sub)
+                .expect("the HumeM PLD loads from the install");
+        let new_actor =
+            || crate::ffxi_actor_render::make_render_actor(&loaded, 0, Vec::new(), 8, 0.0, 1.0);
+        let routines_owner = new_actor();
+        let lookup = RoutineLookup::new()
+            .with_actor(routines_owner.routines())
+            .with_dat(&global);
+
+        for (resolution, routine, pose_prefix) in [
+            (ActionResolution::Hit, *b"damg", "dfm"),
+            (ActionResolution::Guard, *b"gurd", "gdm"),
+            (ActionResolution::Block, *b"gur1", "gdm"),
+            (ActionResolution::Parry, *b"pary", "pym"),
+        ] {
+            let ctx = HitContext {
+                resolution: resolution.to_wire().into(),
+                info: 0,
+                attacker_id: ffxi_dat::npc_names::compose_id(0, 1),
+                offhand_context: Some(false),
+            };
+            assert_eq!(
+                evaluate_switch(&lookup, b"dam0", &ctx, UnknownFieldPolicy::Random),
+                vec![routine],
+                "{resolution:?}"
+            );
+            let reaction = lookup
+                .get(&routine)
+                .unwrap_or_else(|| panic!("the PC ships {}", fourcc(routine)))
+                .stages
+                .iter()
+                .find(|t| {
+                    matches!(
+                        t.stage.kind,
+                        StageKind::FlinchOnCaster | StageKind::DefendPoseOnCaster
+                    )
+                })
+                .copied()
+                .unwrap_or_else(|| panic!("{} carries a victim pose stage", fourcc(routine)));
+            if reaction.stage.kind == StageKind::DefendPoseOnCaster {
+                assert_eq!(
+                    reaction.stage.defend_pose.map(|p| p.animation_duration),
+                    Some(16.0),
+                    "{} pose duration",
+                    fourcc(routine)
+                );
+            }
+
+            let mut app = App::new();
+            app.add_message::<SchedulerStageEvent>()
+                .add_systems(Update, dispatch_flinch_stages);
+            let child = app.world_mut().spawn(new_actor()).id();
+            let parent = app
+                .world_mut()
+                .spawn(crate::components::WorldEntity {
+                    id: 8,
+                    act_index: 0,
+                    kind: kuluu_snapshot::EntityKind::Pc,
+                })
+                .id();
+            app.world_mut().entity_mut(child).insert(ChildOf(parent));
+            app.world_mut().write_message(SchedulerStageEvent {
+                identity: Default::default(),
+                actor: parent,
+                target: None,
+                stage: reaction,
+                scheduler: routine,
+            });
+            app.update();
+
+            let clip = app
+                .world()
+                .entity(child)
+                .get::<crate::ffxi_actor_render::FfxiRenderActor>()
+                .unwrap()
+                .active_action_clip()
+                .unwrap_or_else(|| panic!("{resolution:?} started no victim pose"));
+            assert!(
+                clip.as_str().starts_with(pose_prefix),
+                "{resolution:?} plays {pose_prefix}?, got {clip:?}"
             );
         }
     }

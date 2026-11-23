@@ -136,6 +136,7 @@ mod tests {
                 actor_fade: None,
                 idle_transition_time: None,
                 flinch_duration: None,
+                defend_pose: None,
                 model_visibility: None,
                 actor_rotation: None,
                 turn_toward_step_degrees: None,

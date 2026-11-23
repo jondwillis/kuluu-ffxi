@@ -45,6 +45,10 @@ pub const TARGET_LOOP_LABEL_OPCODE: u8 = 0x31;
 pub const TARGET_LOOP_NEXT_OPCODE: u8 = 0x32;
 const FLINCH_CASTER_OPCODE: u8 = 0x21;
 const FLINCH_TARGET_OPCODE: u8 = 0x25;
+// FFXiMain.dll retail-2026-09 jump-table cells RVA 0x5DD7C and 0x5DD80 send these bytes to handlers RVA 0x5A778 and
+// 0x5A7FB. Both play one guard or parry pose. The first plays it on the routine's actor and the second on its target.
+const DEFEND_POSE_CASTER_OPCODE: u8 = 0x5A;
+const DEFEND_POSE_TARGET_OPCODE: u8 = 0x5B;
 const TRANSITION_TO_IDLE_OPCODE: u8 = 0x28;
 const ACTOR_FADE_CASTER_OPCODE: u8 = 0x29;
 const ACTOR_FADE_TARGET_OPCODE: u8 = 0x2A;
@@ -171,6 +175,13 @@ const MODEL_TRANSFORM_SUBCHUNK_OFFSET: usize = 20;
 const FLINCH_ANIMATION_DURATION_OFFSET: usize = 24;
 const FLINCH_PAYLOAD_LEN: usize = FLINCH_ANIMATION_DURATION_OFFSET + 4;
 
+// The defend-pose handlers (RVA 0x5A778 and 0x5A7FB) test the word at +14: zero plays the guard pose (RVA
+// 0xCDE70), nonzero the parry pose (RVA 0xCDF00). They pass the dword at +20 to the pose player where the flinch
+// passes its animationDuration. The guard routines of the shipped PC battle DATs carry 16.0 there.
+const DEFEND_POSE_PARRY_OFFSET: usize = 14;
+const DEFEND_POSE_ANIMATION_DURATION_OFFSET: usize = 20;
+const DEFEND_POSE_PAYLOAD_LEN: usize = DEFEND_POSE_ANIMATION_DURATION_OFFSET + 4;
+
 // research/xim EffectRoutineParser.kt parseSoundEffectEmitter — after id(+8) come a zero32(+12),
 // an unused u32(+16), far f32(+20), near f32(+24) and an unused f32(+28): the emitter's own
 // AudioRangeSetup. A stage shorter than this ships no authored range; Calc3D substitutes its
@@ -284,6 +295,43 @@ pub struct ModelVisibility {
     pub hidden: bool,
     pub slot: u16,
     pub if_engaged: bool,
+}
+
+/// The pose family a [`StageKind::DefendPoseOnCaster`] or [`StageKind::DefendPoseOnTarget`] stage plays.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DefendMotion {
+    /// The `gd` clips (`gdm?` for a PC model, `gdi?` otherwise).
+    Guard,
+    /// The `py` clips (`pym?` for a PC model, `pyi?` otherwise).
+    Parry,
+}
+
+/// The payload of a defend-pose stage.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct DefendPose {
+    pub motion: DefendMotion,
+    /// The f32 the stage passes in the flinch's animationDuration position.
+    pub animation_duration: f32,
+}
+
+/// Decodes a defend-pose stage record, header included. `None` for any other kind or a short record.
+fn defend_pose_payload(kind: StageKind, record: &[u8]) -> Option<DefendPose> {
+    if !matches!(
+        kind,
+        StageKind::DefendPoseOnCaster | StageKind::DefendPoseOnTarget
+    ) {
+        return None;
+    }
+    let selector = record.get(DEFEND_POSE_PARRY_OFFSET..DEFEND_POSE_PARRY_OFFSET + 2)?;
+    let duration = record.get(DEFEND_POSE_ANIMATION_DURATION_OFFSET..DEFEND_POSE_PAYLOAD_LEN)?;
+    Some(DefendPose {
+        motion: if selector == [0, 0] {
+            DefendMotion::Guard
+        } else {
+            DefendMotion::Parry
+        },
+        animation_duration: f32::from_le_bytes(duration.try_into().ok()?),
+    })
 }
 
 /// Which family a model resolves its motion ids against, as switched by
@@ -411,6 +459,10 @@ pub struct SchedulerStage {
     // FlinchAnimationInstance), and for the knockback kind (the f32 at +12,
     // parseSection2 0x5E / 0xBF; the bf0? knock-down's length, KnockBackInstance).
     pub flinch_duration: Option<f32>,
+
+    /// `Some` for the two defend-pose kinds when the stage carries the full payload. Their +8 dword is a float, not a
+    /// DatId, so `id` is `NO_STAGE_ID` there.
+    pub defend_pose: Option<DefendPose>,
 
     // `Some` exactly for `SetModelVisibility`, whose payload (hidden u32, slot u16, ifEngaged
     // u16) occupies the dwords the generic decoder reads `id` from (research/xim
@@ -668,6 +720,11 @@ pub enum StageKind {
     FlinchOnCaster,
     FlinchOnTarget,
 
+    /// 0x5A (the routine's actor) / 0x5B (its target) - one guard or parry pose. The PC `gurd` (Guard), `gur1`
+    /// (Block) and `pary` (Parry) routines carry the caster form. See [`DefendPose`].
+    DefendPoseOnCaster,
+    DefendPoseOnTarget,
+
     /// 0x5E / 0xBF - knockback (research/xim EffectRoutineParser.kt parseSection2
     /// KnockBackRoutine).
     Knockback,
@@ -821,6 +878,8 @@ impl StageKind {
             // picks the dfi/dbi/dfm/dbm front/back clip by hit direction).
             FLINCH_CASTER_OPCODE => Self::FlinchOnCaster,
             FLINCH_TARGET_OPCODE => Self::FlinchOnTarget,
+            DEFEND_POSE_CASTER_OPCODE => Self::DefendPoseOnCaster,
+            DEFEND_POSE_TARGET_OPCODE => Self::DefendPoseOnTarget,
             // research/xim EffectRoutineParser.kt parseSection2 - TransitionToIdleEffect; the f32 at
             // +8 is the transition time.
             TRANSITION_TO_IDLE_OPCODE => Self::TransitionToIdle,
@@ -1121,6 +1180,9 @@ impl Scheduler {
                     ),
                     _ => None,
                 };
+                let defend_pose = body
+                    .get(cursor..cursor + stage_bytes)
+                    .and_then(|record| defend_pose_payload(kind, record));
                 // Flinch and knockback payloads are floats/ints from +8 on (research/xim
                 // EffectRoutineParser.kt parseSection2), so their id slot is not a DatId either.
                 let non_id_payload = model_transform.is_some()
@@ -1136,6 +1198,8 @@ impl Scheduler {
                         kind,
                         StageKind::FlinchOnCaster
                             | StageKind::FlinchOnTarget
+                            | StageKind::DefendPoseOnCaster
+                            | StageKind::DefendPoseOnTarget
                             | StageKind::Knockback
                             | StageKind::JointSnapshot
                             | StageKind::SpellEffect
@@ -1185,6 +1249,7 @@ impl Scheduler {
                         actor_fade,
                         idle_transition_time,
                         flinch_duration,
+                        defend_pose,
                         model_visibility,
                         actor_rotation,
                         turn_toward_step_degrees,
@@ -1498,6 +1563,53 @@ mod tests {
             assert_eq!(st.kind, want_kind, "opcode of stage {i}");
             assert_eq!(st.flinch_duration, Some(10.0), "animationDuration at +24");
             assert_eq!(&st.id, &[0; 4]);
+        }
+    }
+
+    // The bytes mirror the HumeM `gur1` (guard pose, delay 2) and `pary` (parry pose) stages:
+    // f32 1.0, i16 4, u16 pose selector, f32 1.0, f32 16.0, u32 0.
+    #[test]
+    fn defend_pose_stage_reads_its_motion_and_animation_duration() {
+        let mut body = vec![0u8; SCHEDULER_HEADER_LEN];
+        let cases = [
+            (
+                DEFEND_POSE_CASTER_OPCODE,
+                0u16,
+                StageKind::DefendPoseOnCaster,
+                DefendMotion::Guard,
+            ),
+            (
+                DEFEND_POSE_TARGET_OPCODE,
+                1u16,
+                StageKind::DefendPoseOnTarget,
+                DefendMotion::Parry,
+            ),
+        ];
+        for (op, selector, _, _) in cases {
+            body.extend_from_slice(&[op, 7, 0, 0]);
+            body.extend_from_slice(&2u16.to_le_bytes());
+            body.extend_from_slice(&0u16.to_le_bytes());
+            body.extend_from_slice(&1.0f32.to_le_bytes());
+            body.extend_from_slice(&4i16.to_le_bytes());
+            body.extend_from_slice(&selector.to_le_bytes());
+            body.extend_from_slice(&1.0f32.to_le_bytes());
+            body.extend_from_slice(&16.0f32.to_le_bytes());
+            body.extend_from_slice(&0u32.to_le_bytes());
+        }
+
+        let s = Scheduler::parse(*b"gur1", &body).unwrap();
+        assert_eq!(s.stages.len(), 2);
+        for (i, (_, _, kind, motion)) in cases.into_iter().enumerate() {
+            let st = s.stages[i].stage;
+            assert_eq!(st.kind, kind, "opcode of stage {i}");
+            assert_eq!(
+                st.defend_pose,
+                Some(DefendPose {
+                    motion,
+                    animation_duration: 16.0
+                })
+            );
+            assert_eq!(st.id, NO_STAGE_ID, "the +8 float is not a DatId");
         }
     }
 

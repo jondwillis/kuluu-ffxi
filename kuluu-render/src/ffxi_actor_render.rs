@@ -2222,13 +2222,37 @@ impl FfxiRenderActor {
     /// test), falling back to the other family when only one ships - HumeM carries no dfi?, and
     /// a mob hit by a PC must still flinch. None when the model carries neither.
     pub fn flinch_clip(&self, pc: bool) -> Option<DatId> {
+        self.reaction_clip(if pc { ["dfm", "dfi"] } else { ["dfi", "dfm"] })
+    }
+
+    /// The guard or parry pose a defend-pose stage plays. FFXiMain.dll retail-2026-09 picks `gdm?`/`pym?` for a PC
+    /// model and `gdi?`/`pyi?` otherwise (RVA 0xCDEA1..0xCDEB6 and 0xCDF31..0xCDF46). The fallback to the other
+    /// family matches [`Self::flinch_clip`]. None when the model carries neither.
+    pub fn defend_clip(
+        &self,
+        motion: ffxi_dat::scheduler::DefendMotion,
+        pc: bool,
+    ) -> Option<DatId> {
+        use ffxi_dat::scheduler::DefendMotion;
+        let [pc_family, other] = match motion {
+            DefendMotion::Guard => ["gdm", "gdi"],
+            DefendMotion::Parry => ["pym", "pyi"],
+        };
+        let order = if pc {
+            [pc_family, other]
+        } else {
+            [other, pc_family]
+        };
+        self.reaction_clip(order)
+    }
+
+    fn reaction_clip(&self, order: [&str; 2]) -> Option<DatId> {
         let ships = |prefix: &str| {
             self.animations
                 .iter()
                 .chain(self.battle_clips.iter())
                 .any(|a| a.id.starts_with(prefix))
         };
-        let order = if pc { ["dfm", "dfi"] } else { ["dfi", "dfm"] };
         order
             .into_iter()
             .find(|prefix| ships(prefix))
@@ -12502,6 +12526,7 @@ mod pose_resolution_tests {
                             actor_fade: None,
                             idle_transition_time: None,
                             flinch_duration: None,
+                            defend_pose: None,
                             model_visibility: None,
                             spell_effect: None,
                         },
@@ -12559,6 +12584,7 @@ mod pose_resolution_tests {
                             actor_fade: None,
                             idle_transition_time: None,
                             flinch_duration: None,
+                            defend_pose: None,
                             model_visibility: None,
                             spell_effect: None,
                         },
