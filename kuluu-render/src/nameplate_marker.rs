@@ -38,6 +38,11 @@ pub mod glyph {
     /// `!playerConfig.NewAdventurerOffFlg` — bit 10 of the `chars.settings`
     /// u32 (vendor/server/src/map/packets/char_update.cpp CCharUpdatePacket::updateWith, common/mmo.h).
     pub const NEW_PLAYER: u8 = 0xA1;
+    /// Mentor marker — the blue globe with an "M". It sits in the same shape
+    /// group as the other icons and is drawn when `Flags3.MentorFlag` is set
+    /// (`/mentor` on, via `SAVE_CONF.MentorFlg`). The reference shows it in place
+    /// of both the linkshell pearl and the New Adventurer question mark.
+    pub const MENTOR: u8 = 0xA2;
     /// AutoPartyFlag — accepting invites automatically.
     pub const AUTO_PARTY: u8 = 0x9D;
     /// Ballista/besieged nation markers, selected by `Flags3.BallistaTeam`
@@ -206,6 +211,12 @@ fn primary_marker(flags: &CharFlags, monstrosity: bool) -> Option<u8> {
     if flags.lfg {
         return Some(glyph::SEEKING);
     }
+    // Observed above the pearl and the New Adventurer mark. Its rank against
+    // away, GM, auto-party and seeking has not been observed, so the slot just
+    // above New Adventurer is provisional.
+    if flags.mentor {
+        return Some(glyph::MENTOR);
+    }
     if flags.new_character {
         return Some(glyph::NEW_PLAYER);
     }
@@ -289,6 +300,20 @@ mod tests {
     #[test]
     fn a_plain_player_gets_no_icons() {
         assert!(nameplate_markers(&pc()).is_empty());
+    }
+
+    #[test]
+    fn mentor_replaces_the_new_adventurer_mark_and_the_pearl() {
+        let mut e = pc();
+        e.char_flags.linkshell = true;
+        e.char_flags.new_character = true;
+        assert_eq!(nameplate_markers(&e), vec![glyph::NEW_PLAYER]);
+        e.char_flags.mentor = true;
+        assert_eq!(nameplate_markers(&e), vec![glyph::MENTOR]);
+        e.char_flags.new_character = false;
+        assert_eq!(nameplate_markers(&e), vec![glyph::MENTOR]);
+        e.char_flags.mentor = false;
+        assert_eq!(nameplate_markers(&e), vec![glyph::LINKSHELL]);
     }
 
     #[test]

@@ -403,6 +403,7 @@ fn label_for_glyph(code: u8) -> Option<&'static str> {
         | g::NATION_BEAUFORT
         | g::NATION_RABANASTRE => Some("NAT"),
         g::NEW_PLAYER => Some("?"),
+        g::MENTOR => Some("MTR"),
         g::BESIEGED_EVEN | g::BESIEGED_ODD => Some("BSG"),
         g::MONSTROSITY => Some("MON"),
         g::JOB_MASTER => Some("JM"),
