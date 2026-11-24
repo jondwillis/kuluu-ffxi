@@ -1099,6 +1099,7 @@ pub(crate) fn update_delivery_screen(
     mut text_q: Query<
         (
             &DeliveryText,
+            Option<&ChildOf>,
             &mut Text,
             &mut TextColor,
             &mut Node,
@@ -1167,12 +1168,6 @@ pub(crate) fn update_delivery_screen(
         .filter(|s| s.item_no == GIL_ITEM_NO)
         .map(|s| s.quantity)
         .sum();
-    // Button art carries its own caption, and every button's art loads from
-    // the same list.
-    let button_art = frame_q
-        .iter()
-        .any(|(tag, .., loaded)| loaded && matches!(tag.0, FrameId::Button(_)));
-
     // Detail: the item under focus (inventory row or grid slot).
     let focus_item = match focus {
         DeliveryFocus::InvRow(i) => inv.rows.get(i).map(|r| r.item_no),
@@ -1201,13 +1196,17 @@ pub(crate) fn update_delivery_screen(
     let inv_start = screen.viewport.start.min(ListViewport::max_start(total));
 
     // Text nodes.
-    for (tag, mut text, mut color, mut node, background) in text_q.iter_mut() {
+    for (tag, parent, mut text, mut color, mut node, background) in text_q.iter_mut() {
         if let Some(mut background) = background {
             let want = spinner_slot_bg(&screen, tag.0);
             if background.0 != want {
                 background.0 = want;
             }
         }
+        let button_art = matches!(tag.0, Role::Button(_))
+            && parent
+                .and_then(|parent| frame_q.get(parent.parent()).ok())
+                .is_some_and(|(.., loaded)| loaded);
         let (s, c, visible) = text_value(
             tag.0,
             d,
@@ -1600,10 +1599,7 @@ mod tests {
     #[derive(bevy::ecs::schedule::ScheduleLabel, Debug, Clone, PartialEq, Eq, Hash)]
     struct EnterGame;
 
-    /// The plugin alone, with its required providers, spawns one window on
-    /// its schedule and keeps it out of the layout while no box is open.
-    #[test]
-    fn the_plugin_spawns_one_closed_window_on_its_schedule() {
+    fn delivery_app() -> App {
         let mut app = App::new();
         app.add_plugins(bevy::asset::AssetPlugin::default());
         app.init_asset::<Image>();
@@ -1614,6 +1610,14 @@ mod tests {
         app.init_resource::<Time>();
         app.init_schedule(EnterGame);
         app.add_plugins(DeliveryPresentationPlugin::new(EnterGame));
+        app
+    }
+
+    /// The plugin alone, with its required providers, spawns one window on
+    /// its schedule and keeps it out of the layout while no box is open.
+    #[test]
+    fn the_plugin_spawns_one_closed_window_on_its_schedule() {
+        let mut app = delivery_app();
         app.update();
         let roots = |app: &mut App| {
             let world = app.world_mut();
@@ -1626,19 +1630,38 @@ mod tests {
         assert_eq!(roots(&mut app), [Display::None]);
     }
 
+    #[test]
+    fn a_ready_grid_button_only_hides_its_own_fallback_caption() {
+        let mut app = delivery_app();
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .delivery_box = Some(DeliveryBoxState {
+            box_no: DeliveryBoxNo::Outgoing,
+            slots: vec![None; GRID_SLOTS],
+            ..default()
+        });
+        app.world_mut().run_schedule(EnterGame);
+        app.update();
+        app.update();
+        let world = app.world_mut();
+        let mut labels = world.query::<(&DeliveryText, &Node)>();
+        let mut caption = |id| {
+            labels
+                .iter(world)
+                .find_map(|(role, node)| (role.0 == Role::Button(id)).then_some(node.display))
+                .unwrap()
+        };
+        assert_eq!(caption(BtnId::Send), Display::None);
+        assert_eq!(caption(BtnId::Cancel), Display::None);
+        assert_eq!(caption(BtnId::RecipientOk), Display::Flex);
+        assert_eq!(caption(BtnId::Exit), Display::Flex);
+    }
+
     /// The send window covers the compass and clock like the shop does.
     #[test]
     fn the_window_root_covers_the_compass_and_clock() {
-        let mut app = App::new();
-        app.add_plugins(bevy::asset::AssetPlugin::default());
-        app.init_asset::<Image>();
-        app.init_resource::<ItemDatRoot>();
-        app.init_resource::<ItemIconCache>();
-        app.init_resource::<SceneState>();
-        app.init_resource::<crate::hud::party_frame::PartyFrameSettings>();
-        app.init_resource::<Time>();
-        app.init_schedule(EnterGame);
-        app.add_plugins(DeliveryPresentationPlugin::new(EnterGame));
+        let mut app = delivery_app();
         app.world_mut().run_schedule(EnterGame);
         let world = app.world_mut();
         let mut q = world.query_filtered::<(), (

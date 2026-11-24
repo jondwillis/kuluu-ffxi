@@ -1,6 +1,6 @@
 //! Shared exchange slot, button and pointer presentation.
 //!
-//! The comparison slot plates and button groups come from the install's English menu DAT.
+//! The comparison controls and remaining client-drawn buttons use the English menu DAT.
 //! The definitions `menu    delivery`, `menu    stringdl`, `menu    post1` and
 //! `menu    post2` name them, and `menu    trade` uses the same slot, OK,
 //! Cancel and gil field groups.
@@ -13,11 +13,12 @@
 //! pointer of each kind exists; it moves to the cell that asks for it, so a
 //! window must set its cells to [`MenuCellCursor::Hidden`] when it closes.
 
-mod slot;
+mod button;
+mod owned;
 
 use bevy::prelude::*;
 
-use super::{art::ClientDatSlotPlates, HudCursorArt};
+use super::{art::ClientDatCellArt, HudCursorArt};
 use crate::hud::list_view::{POINTER_FRAMES, POINTER_FRAME_SECS, POINTER_SIDE};
 use crate::ui_element_atlas::{
     merge_flush_quads, spawn_element_quads, UiAdditiveMaterial, UiElementAtlas, UiElementDatRoot,
@@ -147,8 +148,8 @@ impl Plugin for MenuCellArtPlugin {
         app.init_resource::<MenuPointerReady>().add_systems(
             Update,
             (
-                slot::release_previous.run_if(resource_changed_or_removed::<ClientDatSlotPlates>),
-                slot::draw_owned.run_if(not(resource_exists::<ClientDatSlotPlates>)),
+                owned::release_previous.run_if(resource_changed_or_removed::<ClientDatCellArt>),
+                owned::draw_owned.run_if(not(resource_exists::<ClientDatCellArt>)),
                 load_menu_cell_art,
                 apply_menu_cell_focus,
                 update_menu_pointer,

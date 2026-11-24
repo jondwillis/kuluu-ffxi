@@ -228,7 +228,7 @@ mod tests {
 
     #[test]
     fn compact_plate_selection_preserves_focus_and_releases_only_its_decorations() {
-        use crate::hud::art::ClientDatSlotPlates;
+        use crate::hud::art::ClientDatCellArt;
         let Some(root) = ffxi_dat::archive::open_test_install() else {
             return;
         };
@@ -293,7 +293,7 @@ mod tests {
             super::super::SLOT_FACE
         );
 
-        app.insert_resource(ClientDatSlotPlates);
+        app.insert_resource(ClientDatCellArt);
         app.update();
         let world = app.world_mut();
         assert_eq!(world.query::<&PlateArt>().iter(world).count(), 2);
@@ -333,7 +333,7 @@ mod tests {
                 }
             );
         }
-        world.remove_resource::<ClientDatSlotPlates>();
+        world.remove_resource::<ClientDatCellArt>();
         app.update();
         let world = app.world_mut();
         assert_eq!(world.query::<&PlateArt>().iter(world).count(), 0);
@@ -350,7 +350,7 @@ mod tests {
             .iter()
             .all(|icon| world.get::<ImageNode>(*icon).is_some()));
         let root = world.resource_mut::<UiElementDatRoot>().0.take();
-        app.insert_resource(ClientDatSlotPlates);
+        app.insert_resource(ClientDatCellArt);
         app.update();
         let world = app.world_mut();
         assert_eq!(world.query::<&PlateArt>().iter(world).count(), 0);

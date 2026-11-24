@@ -2,7 +2,7 @@ use bevy::color::palettes::css;
 use bevy::prelude::*;
 
 use super::{
-    mark_cell_ready, tinted, MenuCellArt, MenuCellArtLoaded, MenuCellArtVariant, FOCUS_TINT,
+    button, mark_cell_ready, tinted, MenuCellArt, MenuCellArtLoaded, MenuCellArtVariant, FOCUS_TINT,
 };
 use crate::hud::{
     exchange_panes::CELL_PX,
@@ -16,7 +16,7 @@ pub(super) fn release_previous(
     variants: Query<(), With<MenuCellArtVariant>>,
 ) {
     for (layer, art, cell, children) in &layers {
-        if *art != MenuCellArt::Slot {
+        if !supports(*art) {
             continue;
         }
         for child in children.iter() {
@@ -40,7 +40,7 @@ pub(super) fn draw_owned(
     pending: Query<(Entity, &MenuCellArt, &ChildOf), Without<MenuCellArtLoaded>>,
 ) {
     for (layer, art, parent) in &pending {
-        if *art != MenuCellArt::Slot {
+        if !supports(*art) {
             continue;
         }
         mark_cell_ready(&mut commands, parent.parent());
@@ -49,9 +49,14 @@ pub(super) fn draw_owned(
             .insert(MenuCellArtLoaded)
             .with_children(|plate| {
                 for focused in [false, true] {
-                    plate.spawn((
+                    let button = button::ExchangeButton::for_art(*art);
+                    let face = match button {
+                        Some(_) => button::face(focused),
+                        None => slot_face(focused),
+                    };
+                    let mut variant = plate.spawn((
                         MenuCellArtVariant { focused },
-                        face(focused),
+                        face,
                         if focused {
                             Visibility::Hidden
                         } else {
@@ -59,12 +64,19 @@ pub(super) fn draw_owned(
                         },
                         Pickable::IGNORE,
                     ));
+                    if let Some(button) = button {
+                        variant.with_children(|frame| button.draw(frame, focused));
+                    }
                 }
             });
     }
 }
 
-fn face(focused: bool) -> (Node, BackgroundColor, BorderColor) {
+fn supports(art: MenuCellArt) -> bool {
+    art == MenuCellArt::Slot || button::ExchangeButton::for_art(art).is_some()
+}
+
+fn slot_face(focused: bool) -> (Node, BackgroundColor, BorderColor) {
     let base = Color::Srgba(css::LIGHT_STEEL_BLUE).mix(&Color::Srgba(css::DARK_SLATE_BLUE), 0.48);
     let shade = |target, amount| {
         let color = base.mix(&target, amount).with_alpha(0.88);
@@ -96,16 +108,14 @@ fn face(focused: bool) -> (Node, BackgroundColor, BorderColor) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::hud::art::ClientDatSlotPlates;
+    use crate::hud::art::ClientDatCellArt;
     use crate::hud::menu_cell_art::{MenuCellArtPlugin, MenuCellFocus, MenuPointerAnchor};
     use crate::ui_element_atlas::{UiElementAtlas, UiElementDatRoot};
 
-    fn exchange_slot(app: &mut App) -> (Entity, Entity, Entity, Entity) {
+    fn exchange_cell(app: &mut App, art: MenuCellArt) -> (Entity, Entity, Entity, Entity) {
         let world = app.world_mut();
         let cell = world.spawn(MenuCellFocus(false)).id();
-        let layer = world
-            .spawn((MenuCellArt::Slot, MenuPointerAnchor, ChildOf(cell)))
-            .id();
+        let layer = world.spawn((art, MenuPointerAnchor, ChildOf(cell))).id();
         let pointer = world.spawn(ChildOf(layer)).id();
         let item = world.spawn((ImageNode::default(), ChildOf(cell))).id();
         (cell, layer, pointer, item)
@@ -131,7 +141,7 @@ mod tests {
     fn owned_exchange_slot_projects_focus_without_install_art() {
         let mut app = App::new();
         app.add_plugins(MenuCellArtPlugin);
-        let (cell, layer, pointer, item) = exchange_slot(&mut app);
+        let (cell, layer, pointer, item) = exchange_cell(&mut app, MenuCellArt::Slot);
         app.update();
         let resting = faces(&app, layer);
         assert_eq!(resting.len(), 2);
@@ -148,6 +158,32 @@ mod tests {
     }
 
     #[test]
+    fn exchange_buttons_keep_one_visible_caption_in_each_focus_state() {
+        let mut app = App::new();
+        app.add_plugins(MenuCellArtPlugin);
+        for (art, expected) in [(MenuCellArt::Ok, "OK"), (MenuCellArt::Cancel, "Cancel")] {
+            let (cell, layer, _, _) = exchange_cell(&mut app, art);
+            for selected in [false, true] {
+                app.world_mut().get_mut::<MenuCellFocus>(cell).unwrap().0 = selected;
+                app.update();
+                let world = app.world();
+                let captions: Vec<_> = world
+                    .get::<Children>(layer)
+                    .unwrap()
+                    .iter()
+                    .filter(|id| {
+                        world.get::<MenuCellArtVariant>(*id).is_some()
+                            && world.get::<Visibility>(*id) == Some(&Visibility::Inherited)
+                    })
+                    .flat_map(|id| world.get::<Children>(id).unwrap().iter())
+                    .filter_map(|id| world.get::<Text>(id).map(|text| text.as_str()))
+                    .collect();
+                assert_eq!(captions, [expected]);
+            }
+        }
+    }
+
+    #[test]
     fn switching_exchange_plate_sources_replaces_only_the_two_faces() {
         let Some(root) = ffxi_dat::archive::open_test_install() else {
             return;
@@ -156,9 +192,9 @@ mod tests {
         app.init_resource::<Assets<Image>>()
             .init_resource::<UiElementAtlas>()
             .add_plugins(MenuCellArtPlugin);
-        let (cell, layer, pointer, item) = exchange_slot(&mut app);
+        let (cell, layer, pointer, item) = exchange_cell(&mut app, MenuCellArt::Slot);
         app.update();
-        app.insert_resource(ClientDatSlotPlates);
+        app.insert_resource(ClientDatCellArt);
         app.update();
         assert_eq!(app.world().get::<Children>(layer).unwrap().len(), 1);
         app.insert_resource(UiElementDatRoot(Some(std::sync::Arc::new(root))));
@@ -178,7 +214,7 @@ mod tests {
                 .iter()
                 .any(|id| world.get::<ImageNode>(id).is_some()));
         }
-        app.world_mut().remove_resource::<ClientDatSlotPlates>();
+        app.world_mut().remove_resource::<ClientDatCellArt>();
         app.update();
         assert_eq!(faces(&app, layer).len(), 2);
         assert!(faces(&app, layer).iter().all(|v| v.2.is_some()));
