@@ -5055,11 +5055,11 @@
    "family": "transport",
    "scenario": "Ferry ticket key item obtained line",
    "status": "different",
-   "bead": "kuluu-next-0x8c.10",
-   "evidence": "artifacts/parity-survey-61fc/w6/notes.md row 512",
+   "bead": "kuluu-next-3khw",
+   "evidence": "artifacts/parity-survey-61fc/w6/notes.md row 512 ; Kuluu re-trial 2026-11-24 artifacts/0x8c.10-c7a1 at 5933ca27 (ferry.png)",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Kuluu prints 'Ferry Ticket' (reference 'Ferry ticket') and before the GM echo line."
+   "reason": "Kuluu now prints 'Ferry ticket' in violet, but before the GM line; the reference prints the GM line first, in violet under a SystemMessage header, then the Obtained line."
   },
   {
    "family": "transport",
@@ -13852,12 +13852,10 @@
   {
    "family": "activities",
    "scenario": "Chocobo Hot and Cold: three-map prerequisite dialogue after selecting Let’s play",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0x8c.10",
-   "evidence": "artifacts/survey-f643/keturah/next-{ref,kuluu}.png, next-log.json, natural-prompt-{ref,kuluu}.png and effective-settings.json; see kuluu-next-f6s0.27.4",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Both clients require the three starting-area maps. The reference marks all three map names in blue with log-form capitalization. Kuluu marks the first name in green, leaves the others white, and uses title case."
+   "evidence": "artifacts/survey-f643/keturah/next-{ref,kuluu}.png, next-log.json, natural-prompt-{ref,kuluu}.png and effective-settings.json; see kuluu-next-f6s0.27.4 ; Kuluu re-trial 2026-11-24 artifacts/0x8c.10-c7a1 at 5933ca27",
+   "identity": "november"
   },
   {
    "family": "jobs",
