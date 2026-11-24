@@ -1,5 +1,17 @@
 use super::*;
 
+/// UV where placement starts: the player's map position, or the map centre
+/// while the view has no AABB.
+fn placement_start(
+    scene_state: &SceneState,
+    visible_aabb: Option<kuluu_render::minimap::MinimapAabb>,
+) -> bevy::math::Vec2 {
+    let player = kuluu_render::ffxi_to_bevy(scene_state.snapshot.self_pos.pos);
+    visible_aabb
+        .map(|aabb| aabb.world_to_uv(player))
+        .unwrap_or(bevy::math::Vec2::splat(0.5))
+}
+
 /// UV moved per arrow press by the Markers placement cursor.
 const MAP_CURSOR_STEP_UV: f32 = 0.02;
 
@@ -339,7 +351,8 @@ fn handle_markers_key(
         match action {
             SlotMenuAction::Mark => return None,
             SlotMenuAction::Place => {
-                map_state.map_cursor = Some(bevy::math::Vec2::splat(0.5));
+                // The reference starts placement on the player's position.
+                map_state.map_cursor = Some(placement_start(scene_state, visible_aabb));
             }
             SlotMenuAction::ChangeName => {
                 map_state.marker_entry = Some(held.map(|m| m.label).unwrap_or_default());
@@ -998,6 +1011,48 @@ mod tests {
         assert_eq!(
             state.marker_menu_cursor, 1,
             "the slot menu keeps its cursor"
+        );
+    }
+
+    #[test]
+    fn placement_starts_on_the_player_and_escape_returns_to_the_list() {
+        let aabb = kuluu_render::minimap::MinimapAabb {
+            min: bevy::math::Vec2::splat(-100.0),
+            max: bevy::math::Vec2::splat(100.0),
+        };
+        let mut scene_state = SceneState::default();
+        assert_eq!(
+            placement_start(&scene_state, Some(aabb)),
+            bevy::math::Vec2::splat(0.5)
+        );
+        scene_state.snapshot.self_pos.pos = kuluu_snapshot::Vec3 {
+            x: 50.0,
+            y: -50.0,
+            z: 0.0,
+        };
+        let player = kuluu_render::ffxi_to_bevy(scene_state.snapshot.self_pos.pos);
+        let start = placement_start(&scene_state, Some(aabb));
+        assert_eq!(start, aabb.world_to_uv(player));
+        assert_ne!(start, bevy::math::Vec2::splat(0.5));
+        assert_eq!(
+            placement_start(&scene_state, None),
+            bevy::math::Vec2::splat(0.5)
+        );
+
+        let (.., mut world) = map_key_harness(None);
+        let mut state = markers_state();
+        markers_press(
+            &mut state,
+            &mut world,
+            &[Key::Enter, Key::ArrowDown, Key::Enter],
+        );
+        assert!(state.map_cursor.is_some());
+        markers_press(&mut state, &mut world, &[Key::Escape]);
+        assert_eq!(state.map_cursor, None);
+        assert!(!state.marker_menu_open, "Escape returns to the slot list");
+        assert_eq!(
+            state.mode,
+            kuluu_render::hud::map_screen::MapSubMode::Markers
         );
     }
 
