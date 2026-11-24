@@ -22,6 +22,7 @@ pub mod event_dat;
 pub mod event_locate;
 pub mod footstep;
 pub mod ftable;
+pub mod furnishing;
 pub mod generator;
 /// Sourced directly from ffxi-install rather than a crate dependency: an
 /// ffxi-install crate dependency would drag its unconditional native deps

@@ -391,6 +391,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             transport::TransportPlugin,
             static_look_model::StaticLookModelPlugin,
             combat_popup::CombatPresentationPlugins,
+            mog_house::MogHousePlugins,
         ));
 
         #[cfg(not(target_arch = "wasm32"))]
@@ -765,6 +766,8 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
     }
 }
 
+#[cfg(not(target_arch = "wasm32"))]
+pub mod mog_house;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod static_look_model;
 #[cfg(not(target_arch = "wasm32"))]

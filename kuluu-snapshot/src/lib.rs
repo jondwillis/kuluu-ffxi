@@ -164,7 +164,8 @@ pub use self_chat::*;
 // v85: ViewerEvent::CombatPopups - the damage numbers and misses of one 0x028.
 // v86: LinkshellRosterRow.linkshell_rank - each member's shell, sack or pearl rank.
 // v87: guild shop sell list and sell_complete (s2c 0x085).
-pub const PROTOCOL_VERSION: u32 = 87;
+// v88: SceneSnapshot.furnishings - placed Mog House furnishings from item extdata.
+pub const PROTOCOL_VERSION: u32 = 88;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1215,6 +1216,12 @@ pub struct SceneSnapshot {
     #[serde(default)]
     pub containers: Vec<ContainerView>,
 
+    /// Placed furnishings among the container items, in container and slot
+    /// order. Each comes from the item's own extdata, so it follows the item
+    /// as it moves or leaves.
+    #[serde(default)]
+    pub furnishings: Vec<FurnishingPlacement>,
+
     #[serde(default)]
     pub stats: Option<CharStats>,
 
@@ -2016,6 +2023,22 @@ pub struct InventoryItem {
     /// on sale (`GP_SERV_COMMAND_ITEM_ATTR` Price).
     #[serde(default)]
     pub bazaar_price: u32,
+}
+
+/// A furnishing the player has placed in their Mog House, as stored in the
+/// item's extdata (s2c 0x020).
+#[derive(Debug, Clone, Copy, Eq, PartialEq, Serialize, Deserialize)]
+pub struct FurnishingPlacement {
+    pub container: u8,
+    pub slot: u8,
+    pub item: u16,
+    /// 0 for the ground floor, 1 for the second floor.
+    pub floor: u8,
+    pub column: i8,
+    pub level: i8,
+    pub row: i8,
+    /// Quarter turns, 0 to 3.
+    pub rotation: i8,
 }
 
 #[derive(Debug, Clone, Default, Eq, PartialEq, Serialize, Deserialize)]
@@ -3111,6 +3134,7 @@ mod tests {
             conquest_world: None,
             conquest_points: None,
             containers: Vec::new(),
+            furnishings: Vec::new(),
             stats: None,
             bazaar: None,
             auction: sample_auction(),
@@ -3355,7 +3379,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 87;
+        const VERSION: u32 = 88;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -3819,6 +3843,7 @@ mod tests {
             "received_miscdata_job_operands",
             "conquest_world",
             "conquest_points",
+            "furnishings",
         ];
         want.sort();
         assert_eq!(got, want, "SceneSnapshot fields changed: additive-only, update this pin deliberately and rebuild relay consumers together");
@@ -3973,7 +3998,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "0000000000000000000000000000000019190000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn conquest_receipts_roundtrip_and_legacy_json_is_unknown() {

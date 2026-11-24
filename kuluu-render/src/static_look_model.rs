@@ -40,7 +40,8 @@ pub(crate) struct LoadingStaticLookModel {
     task: Task<Vec<usize>>,
 }
 
-fn mmb_chunks(root: &DatRoot, file_id: u32) -> Vec<usize> {
+/// The MMB chunk indices of a whole model file; empty when it cannot be read.
+pub(crate) fn mmb_chunks(root: &DatRoot, file_id: u32) -> Vec<usize> {
     let Some(bytes) = root
         .resolve(file_id)
         .ok()
@@ -106,6 +107,7 @@ fn load_static_look_models(
                 chunk_idx,
                 world_pos: Vec3::ZERO,
                 entity_id: Some(world.id),
+                parent: None,
                 world_transform: None,
                 lod: None,
                 door: None,

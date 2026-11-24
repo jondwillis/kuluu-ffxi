@@ -176,6 +176,50 @@ mod extdata {
     pub(crate) const FLAG_READY: u8 = 0x40;
 }
 
+/// Layout cell of a placed furnishing, from its item extdata.
+///
+/// The reference reads this from any item it builds as furniture
+/// (`FFXiMain.dll` 30261102_0 VA 0x101CEE80): byte 1 bit 0x40 marks the item
+/// placed and its low two bits pick the floor; bytes 6 to 9 are signed column,
+/// level, row and rotation. Callers decide which items are furnishings.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FurnishingExtdata {
+    pub floor: u8,
+    pub column: i8,
+    pub level: i8,
+    pub row: i8,
+    pub rotation: i8,
+}
+
+mod furnishing_extdata {
+    pub(crate) const OFF_FLAGS: usize = 1;
+    pub(crate) const FLAG_PLACED: u8 = 0x40;
+    pub(crate) const FLOOR_MASK: u8 = 0x03;
+    pub(crate) const OFF_COLUMN: usize = 6;
+    pub(crate) const OFF_LEVEL: usize = 7;
+    pub(crate) const OFF_ROW: usize = 8;
+    pub(crate) const OFF_ROTATION: usize = 9;
+}
+
+impl FurnishingExtdata {
+    /// The placed cell, or `None` when the placed bit is clear.
+    pub fn decode(extdata: &[u8; 24]) -> Option<Self> {
+        use furnishing_extdata::*;
+        let flags = extdata[OFF_FLAGS];
+        if flags & FLAG_PLACED == 0 {
+            return None;
+        }
+        let signed = |offset: usize| extdata[offset] as i8;
+        Some(Self {
+            floor: flags & FLOOR_MASK,
+            column: signed(OFF_COLUMN),
+            level: signed(OFF_LEVEL),
+            row: signed(OFF_ROW),
+            rotation: signed(OFF_ROTATION),
+        })
+    }
+}
+
 impl ItemAttr {
     pub(crate) const SIZE: usize = 37;
     pub fn decode(body: &[u8]) -> Result<Self, DecodeError> {
@@ -240,6 +284,48 @@ impl EquipList {
 #[cfg(test)]
 mod item_tests {
     use super::*;
+
+    fn extdata(prefix: &[u8]) -> [u8; 24] {
+        let mut out = [0u8; 24];
+        out[..prefix.len()].copy_from_slice(prefix);
+        out
+    }
+
+    #[test]
+    fn furnishing_extdata_reads_the_stored_cell_of_a_placed_item() {
+        // Trial-server rows for a placed Simple Bed and Armor Box.
+        let bed = FurnishingExtdata::decode(&extdata(&[0, 0x40, 0, 0, 0, 0, 0, 0, 6])).unwrap();
+        assert_eq!(
+            bed,
+            FurnishingExtdata {
+                floor: 0,
+                column: 0,
+                level: 0,
+                row: 6,
+                rotation: 0
+            }
+        );
+        let upstairs =
+            FurnishingExtdata::decode(&extdata(&[0, 0x41, 0, 0, 0, 0, 4, 0xFF, 3, 3])).unwrap();
+        assert_eq!(
+            upstairs,
+            FurnishingExtdata {
+                floor: 1,
+                column: 4,
+                level: -1,
+                row: 3,
+                rotation: 3
+            }
+        );
+    }
+
+    #[test]
+    fn furnishing_extdata_without_the_placed_bit_is_not_placed() {
+        assert_eq!(
+            FurnishingExtdata::decode(&extdata(&[0, 0, 0, 0, 0, 0, 4, 0, 3])),
+            None
+        );
+    }
 
     #[test]
     fn item_max_decodes_legacy_and_wide_capacity() {

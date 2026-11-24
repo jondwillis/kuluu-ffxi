@@ -304,6 +304,7 @@ pub(super) fn apply_slash_outcome(
                 chunk_idx,
                 world_pos: bevy_pos,
                 entity_id,
+                parent: None,
                 world_transform: None,
                 lod: None,
                 door: None,

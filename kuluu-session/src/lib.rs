@@ -17,6 +17,7 @@ pub mod delivery_box;
 pub mod event_bus;
 pub mod event_dialog;
 pub mod fishing;
+pub mod furnishing;
 pub mod goal_store;
 pub mod local_menu;
 

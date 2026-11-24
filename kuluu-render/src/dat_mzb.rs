@@ -3188,6 +3188,7 @@ fn spawn_mzb_overlay(
                     chunk_idx: s.chunk_idx,
                     world_pos: Vec3::ZERO,
                     entity_id: None,
+                    parent: None,
                     world_transform: Some(offset * s.bevy_transform),
                     light_bindings: s.light_bindings,
                     area_id: s.area_id,

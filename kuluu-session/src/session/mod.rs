@@ -2856,6 +2856,16 @@ fn handle_sub_packet(
                         },
                     },
                 });
+                if crate::furnishing::is_furnishing_item(a.item_no) {
+                    let _ = event_tx.send(AgentEvent::InventoryUpdated {
+                        container: a.category,
+                        update: InventoryUpdate::FurnishingChanged {
+                            index: a.index,
+                            item_no: a.item_no,
+                            placement: crate::furnishing::placement(&a),
+                        },
+                    });
+                }
             }
         }
         s2c::ITEM_SEARCH_RESULT => {

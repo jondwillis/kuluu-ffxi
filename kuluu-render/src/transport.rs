@@ -136,6 +136,7 @@ fn load_transport_models(
                     chunk_idx,
                     world_pos: Vec3::ZERO,
                     entity_id: Some(world.id),
+                    parent: None,
                     world_transform: None,
                     lod: None,
                     door: None,

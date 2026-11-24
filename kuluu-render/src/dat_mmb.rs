@@ -132,6 +132,11 @@ pub struct LoadMmbRequest {
     pub world_pos: Vec3,
     pub entity_id: Option<u32>,
 
+    /// Attaches the model under this entity instead of a tracked world
+    /// entity or a new placement. The caller owns the entity; a request whose
+    /// parent is gone by spawn time is dropped.
+    pub parent: Option<Entity>,
+
     pub world_transform: Option<Mat4>,
 
     pub lod: Option<crate::dat_mzb::ZoneMeshLod>,
@@ -440,6 +445,26 @@ fn mmb_load_order_key(req: &LoadMmbRequest, self_pos: Vec3, radii: MmbLoadRadii)
 /// the camera and let it float over terrain that should occlude it, so the water
 /// material keeps z_bias_level 0. A sea sheet hangs off a water generator, so it
 /// takes the two-stage CMoD3m chain with the water tint as its TEXTUREFACTOR.
+/// Where a model request attaches: its caller-owned parent, its tracked world
+/// entity, or nowhere (a new placement).
+#[derive(bevy::ecs::system::SystemParam)]
+pub struct MmbParents<'w> {
+    tracked: Res<'w, TrackedEntities>,
+    entities: &'w bevy::ecs::entity::Entities,
+}
+
+impl MmbParents<'_> {
+    /// `None` drops the request: its parent is gone, or its world entity is
+    /// not tracked. `Some(None)` spawns a new placement root.
+    fn resolve(&self, req: &LoadMmbRequest) -> Option<Option<Entity>> {
+        match (req.parent, req.entity_id) {
+            (Some(parent), _) => self.entities.contains(parent).then_some(Some(parent)),
+            (None, Some(id)) => self.tracked.by_id.get(&id).map(|&e| Some(e)),
+            (None, None) => Some(None),
+        }
+    }
+}
+
 pub fn process_load_mmb_requests(
     mut events: MessageReader<LoadMmbRequest>,
     mut commands: Commands,
@@ -447,7 +472,7 @@ pub fn process_load_mmb_requests(
     mut materials: ResMut<Assets<FfxiZoneMaterial>>,
     mut images: ResMut<Assets<Image>>,
     mut toasts: MessageWriter<crate::snapshot::ToastEvent>,
-    tracked: Res<TrackedEntities>,
+    parents: MmbParents,
     mut handle_cache: ResMut<MmbHandleCache>,
     mut queue: ResMut<MmbLoadQueue>,
     mut parse_cache: ResMut<MmbParseCache>,
@@ -669,18 +694,12 @@ pub fn process_load_mmb_requests(
                     );
                 }
 
-                if req
-                    .entity_id
-                    .is_some_and(|id| !tracked.by_id.contains_key(&id))
-                {
+                let Some(owner) = parents.resolve(&req) else {
                     continue;
-                }
-                let is_static_placement = req
-                    .entity_id
-                    .and_then(|id| tracked.by_id.get(&id))
-                    .is_none();
-                let parent = match req.entity_id.and_then(|id| tracked.by_id.get(&id)) {
-                    Some(&bevy_e) => {
+                };
+                let is_static_placement = req.entity_id.is_none();
+                let parent = match owner {
+                    Some(bevy_e) => {
                         commands.entity(bevy_e).remove::<Mesh3d>();
                         bevy_e
                     }
@@ -850,7 +869,7 @@ pub fn process_load_mmb_requests(
                 }
 
                 let is_zone_spawn = req.entity_id.is_none() && req.world_transform.is_some();
-                if !is_zone_spawn {
+                if !is_zone_spawn && req.parent.is_none() {
                     let where_ = match req.entity_id {
                         Some(id) => format!("on entity {id}"),
                         None => format!(
@@ -1083,6 +1102,7 @@ mod tests {
             chunk_idx: 0,
             world_pos: Vec3::ZERO,
             entity_id: None,
+            parent: None,
             world_transform: Some(Mat4::from_translation(pos)),
             lod: None,
             door: None,
@@ -1100,6 +1120,7 @@ mod tests {
             chunk_idx: 0,
             world_pos: pos,
             entity_id: Some(7),
+            parent: None,
             world_transform: None,
             lod: None,
             door: None,

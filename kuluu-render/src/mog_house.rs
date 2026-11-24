@@ -1,0 +1,322 @@
+#![cfg(not(target_arch = "wasm32"))]
+
+//! Mog House scene features.
+//!
+//! [`PlacedFurnitureViewPlugin`] draws the furnishings the player has placed,
+//! from [`SceneSnapshot::furnishings`]. It reconciles the drawn set against
+//! the snapshot every frame, so entry, Layout changes, leaving, and a zone or
+//! session reset all take the same path. It does not depend on the Layout UI.
+//!
+//! The pose of a floor furnishing comes from
+//! [`ffxi_dat::furnishing::FurnishingRecord::floor_pose`] and the model from
+//! [`ffxi_dat::vehicle::static_model_file_id`], the reference's furniture
+//! model map. Wall furnishings, mannequins and the other special builders are
+//! not drawn yet, and a guest sees no furniture: their rules are unobserved.
+//!
+//! [`SceneSnapshot::furnishings`]: kuluu_snapshot::SceneSnapshot::furnishings
+
+use std::sync::Arc;
+
+use bevy::prelude::*;
+use bevy::tasks::{futures_lite::future, AsyncComputeTaskPool, Task};
+use ffxi_dat::furnishing::{FurnishingCell, FurnishingTable, FURNISHING_DATA_FILE_ID};
+use ffxi_dat::vehicle::static_model_file_id;
+use kuluu_snapshot::{FurnishingPlacement, SceneSnapshot};
+
+use crate::dat_mmb::LoadMmbRequest;
+
+/// The Mog House scene features. The reference baseline draws placed
+/// furniture; the Layout editor joins this group when it exists.
+pub struct MogHousePlugins;
+
+impl PluginGroup for MogHousePlugins {
+    fn build(self) -> bevy::app::PluginGroupBuilder {
+        bevy::app::PluginGroupBuilder::start::<Self>().add(PlacedFurnitureViewPlugin)
+    }
+}
+
+/// Spawns and despawns placed furniture to match the latest snapshot.
+pub struct PlacedFurnitureViewPlugin;
+
+/// Runs the reconciliation, after the scene snapshot has been applied.
+#[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
+pub struct PlacedFurnitureSet;
+
+impl Plugin for PlacedFurnitureViewPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<FurnishingTableSource>().add_systems(
+            Update,
+            (sync_placed_furniture, request_furniture_models)
+                .chain()
+                .in_set(PlacedFurnitureSet)
+                .after(crate::scene::sync_entities_system),
+        );
+    }
+}
+
+/// One drawn furnishing. The model's MMB meshes are its children.
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PlacedFurniture(pub FurnishingPlacement);
+
+#[derive(Component)]
+struct LoadingFurnitureModel {
+    file_id: u32,
+    task: Task<Vec<usize>>,
+}
+
+/// The furnishing table, read once from the install.
+#[derive(Resource, Default)]
+enum FurnishingTableSource {
+    #[default]
+    Unread,
+    Reading(Task<Option<FurnishingTable>>),
+    Ready(Option<Arc<FurnishingTable>>),
+}
+
+impl FurnishingTableSource {
+    /// The table once it has been read. `Some(None)` means the install has
+    /// no readable table, so nothing is drawn.
+    fn poll(
+        &mut self,
+        root: Option<&Arc<ffxi_dat::DatRoot>>,
+    ) -> Option<Option<Arc<FurnishingTable>>> {
+        match self {
+            Self::Unread => {
+                let root = root?.clone();
+                *self = Self::Reading(AsyncComputeTaskPool::get().spawn(async move {
+                    let location = root.resolve(FURNISHING_DATA_FILE_ID).ok()?;
+                    let bytes = std::fs::read(location.path_under(&root)).ok()?;
+                    FurnishingTable::parse(&bytes)
+                }));
+                None
+            }
+            Self::Reading(task) => {
+                let table = future::block_on(future::poll_once(task))?;
+                if table.is_none() {
+                    warn!("furnishing table unreadable; placed furniture is not drawn");
+                }
+                *self = Self::Ready(table.map(Arc::new));
+                None
+            }
+            Self::Ready(table) => Some(table.clone()),
+        }
+    }
+}
+
+/// The placements the current room shows: the player's own Mog House, and
+/// only the furnishings stored on the floor the player stands on.
+fn shown_placements(snapshot: &SceneSnapshot) -> impl Iterator<Item = &FurnishingPlacement> {
+    let floor = snapshot
+        .myroom
+        .map(|room| u8::from(room.sub_map == ffxi_proto::decode::ServerLoginMyroom::SUB_MAP_2F));
+    let own_room = snapshot.self_in_mog_house() && !snapshot.self_in_another_mog_house();
+    snapshot
+        .furnishings
+        .iter()
+        .filter(move |placement| own_room && Some(placement.floor) == floor)
+}
+
+/// The DAT-space transform of `placement`, or `None` when it has no floor
+/// pose or no model.
+fn furniture_transform(
+    table: &FurnishingTable,
+    placement: &FurnishingPlacement,
+) -> Option<(Transform, u32)> {
+    let record = table.record(placement.item)?;
+    let file_id = static_model_file_id(u32::from(placement.item))?;
+    let (position, yaw) = record.floor_pose(FurnishingCell {
+        floor: placement.floor,
+        column: placement.column,
+        level: placement.level,
+        row: placement.row,
+        rotation: placement.rotation,
+    })?;
+    let transform = crate::transport::native_model_transform(Vec3::from_array(position), yaw);
+    Some((transform, file_id))
+}
+
+fn sync_placed_furniture(
+    mut commands: Commands,
+    scene: Res<crate::snapshot::SceneState>,
+    dat_root: Res<crate::dat_root::SharedDatRoot>,
+    mut source: ResMut<FurnishingTableSource>,
+    drawn: Query<(Entity, &PlacedFurniture)>,
+) {
+    let Some(table) = source.poll(dat_root.get()) else {
+        return;
+    };
+    let shown: Vec<FurnishingPlacement> = shown_placements(&scene.snapshot).copied().collect();
+    for (entity, furniture) in &drawn {
+        if !shown.contains(&furniture.0) {
+            commands.entity(entity).despawn();
+        }
+    }
+    let Some(table) = table else {
+        return;
+    };
+    for placement in shown {
+        if drawn.iter().any(|(_, furniture)| furniture.0 == placement) {
+            continue;
+        }
+        let Some((transform, file_id)) = furniture_transform(&table, &placement) else {
+            continue;
+        };
+        let mut furniture = commands.spawn((
+            PlacedFurniture(placement),
+            crate::components::InGameEntity,
+            transform,
+            Visibility::default(),
+        ));
+        if let Some(root) = dat_root.get().cloned() {
+            furniture.insert(LoadingFurnitureModel {
+                file_id,
+                task: AsyncComputeTaskPool::get()
+                    .spawn(async move { crate::static_look_model::mmb_chunks(&root, file_id) }),
+            });
+        }
+    }
+}
+
+fn request_furniture_models(
+    mut commands: Commands,
+    mut loading: Query<(Entity, &Transform, &mut LoadingFurnitureModel)>,
+    mut models: MessageWriter<LoadMmbRequest>,
+) {
+    for (entity, transform, mut pending) in &mut loading {
+        let Some(chunks) = future::block_on(future::poll_once(&mut pending.task)) else {
+            continue;
+        };
+        for chunk_idx in chunks {
+            models.write(LoadMmbRequest {
+                light_bindings: Default::default(),
+                area_id: 0,
+                file_id: pending.file_id,
+                chunk_idx,
+                world_pos: transform.translation,
+                entity_id: None,
+                parent: Some(entity),
+                world_transform: None,
+                lod: None,
+                door: None,
+                slot: 0,
+                sub_area_link: 0,
+                voyage_backdrop: false,
+            });
+        }
+        commands.entity(entity).remove::<LoadingFurnitureModel>();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use kuluu_snapshot::MyRoom;
+
+    fn bed() -> FurnishingPlacement {
+        FurnishingPlacement {
+            container: 1,
+            slot: 2,
+            item: 2,
+            floor: 0,
+            column: 0,
+            level: 0,
+            row: 6,
+            rotation: 0,
+        }
+    }
+
+    fn table() -> FurnishingTable {
+        let mut body = vec![0u8; 0x400 * 8];
+        body[2 * 8..3 * 8].copy_from_slice(&[0, 0, 2, 0, 4, 6, 0x46, 0]);
+        body[0x27A * 8..0x27B * 8].copy_from_slice(&[1, 0, 0x7A, 0x0E, 1, 1, 0xF0, 0]);
+        let mut dat = b"furn".to_vec();
+        let units = (16 + body.len()) / 16;
+        dat.extend_from_slice(&(0x59u32 | (units as u32) << 7).to_le_bytes());
+        dat.extend_from_slice(&[0; 8]);
+        dat.extend_from_slice(&body);
+        FurnishingTable::parse(&dat).unwrap()
+    }
+
+    fn snapshot(placements: Vec<FurnishingPlacement>, sub_map: Option<u8>) -> SceneSnapshot {
+        SceneSnapshot {
+            furnishings: placements,
+            myroom: sub_map.map(|sub_map| MyRoom {
+                model: 0x0101,
+                sub_map,
+            }),
+            ..Default::default()
+        }
+    }
+
+    fn app(snap: SceneSnapshot) -> App {
+        let mut app = App::new();
+        app.add_plugins(bevy::MinimalPlugins)
+            .add_message::<LoadMmbRequest>()
+            .insert_resource(crate::snapshot::SceneState {
+                snapshot: snap,
+                ..Default::default()
+            })
+            .insert_resource(crate::dat_root::SharedDatRoot::default())
+            .insert_resource(FurnishingTableSource::Ready(Some(Arc::new(table()))))
+            .add_systems(Update, sync_placed_furniture);
+        app
+    }
+
+    fn drawn(app: &mut App) -> Vec<FurnishingPlacement> {
+        let mut query = app.world_mut().query::<&PlacedFurniture>();
+        query.iter(app.world()).map(|f| f.0).collect()
+    }
+
+    #[test]
+    fn only_the_own_room_and_the_current_floor_show_furniture() {
+        let upstairs = FurnishingPlacement { floor: 1, ..bed() };
+        let shown = |snap: &SceneSnapshot| shown_placements(snap).copied().collect::<Vec<_>>();
+        assert_eq!(shown(&snapshot(vec![bed(), upstairs], Some(0))), [bed()]);
+        assert_eq!(shown(&snapshot(vec![bed(), upstairs], Some(2))), [upstairs]);
+        assert!(shown(&snapshot(vec![bed()], None)).is_empty(), "outside");
+        let mut guest = snapshot(vec![bed()], Some(0));
+        guest.mh_guest = Some(true);
+        assert!(shown(&guest).is_empty(), "another player's room");
+    }
+
+    #[test]
+    fn the_bed_pose_uses_its_footprint_and_the_furniture_model_map() {
+        let (transform, file_id) = furniture_transform(&table(), &bed()).unwrap();
+        assert_eq!(file_id, 0x80A1);
+        let expected = crate::transport::native_model_transform(Vec3::new(-4.8, 0.0, -1.8), 0.0);
+        assert!(transform.translation.distance(expected.translation) < 1e-5);
+        let clock = FurnishingPlacement {
+            item: 0xE7A,
+            ..bed()
+        };
+        assert!(furniture_transform(&table(), &clock).is_none(), "wall item");
+    }
+
+    #[test]
+    fn entering_spawns_and_leaving_despawns_the_furniture() {
+        let mut app = app(snapshot(vec![bed()], Some(0)));
+        app.update();
+        assert_eq!(drawn(&mut app), [bed()]);
+        app.update();
+        assert_eq!(
+            drawn(&mut app).len(),
+            1,
+            "a steady snapshot keeps one entity"
+        );
+
+        let moved = FurnishingPlacement { row: 7, ..bed() };
+        app.world_mut()
+            .resource_mut::<crate::snapshot::SceneState>()
+            .snapshot
+            .furnishings = vec![moved];
+        app.update();
+        assert_eq!(drawn(&mut app), [moved], "a changed cell respawns");
+
+        app.world_mut()
+            .resource_mut::<crate::snapshot::SceneState>()
+            .snapshot
+            .myroom = None;
+        app.update();
+        assert!(drawn(&mut app).is_empty(), "leaving the room");
+    }
+}

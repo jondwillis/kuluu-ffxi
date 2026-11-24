@@ -551,6 +551,12 @@ pub struct SessionState {
     #[serde(default)]
     pub inventory: Inventory,
 
+    /// Placed furnishings, one per container slot, in container and slot
+    /// order. Only s2c 0x020 carries extdata, so a later 0x01F for the same
+    /// item keeps its entry; a different item or an emptied slot drops it.
+    #[serde(default)]
+    pub furnishings: Vec<kuluu_snapshot::FurnishingPlacement>,
+
     #[serde(default)]
     pub current_goal: Option<ReactorGoalSnapshot>,
 
@@ -1597,6 +1603,14 @@ pub enum InventoryUpdate {
         quantity: u32,
         locked: bool,
     },
+
+    /// The extdata layout of a furnishing in this slot; `None` when it is
+    /// not placed.
+    FurnishingChanged {
+        index: u8,
+        item_no: u16,
+        placement: Option<kuluu_snapshot::FurnishingPlacement>,
+    },
 }
 
 /// GP_CLI_COMMAND_PBX_BOXNO (vendor/server/src/map/packets/c2s/0x04d_pbx.h).
@@ -1856,6 +1870,47 @@ pub struct PartyMember {
 const CHAT_HISTORY_CAP: usize = 256;
 
 impl SessionState {
+    /// Keeps [`Self::furnishings`] in step with the container slots.
+    fn apply_furnishing_update(&mut self, container: u8, update: &InventoryUpdate) {
+        let in_slot = |p: &kuluu_snapshot::FurnishingPlacement, slot: u8| {
+            p.container == container && p.slot == slot
+        };
+        match update {
+            InventoryUpdate::Capacities { .. } => {}
+            InventoryUpdate::SlotChanged { slot } => {
+                let kept = slot.quantity != 0;
+                self.furnishings
+                    .retain(|p| !in_slot(p, slot.index) || (kept && p.item == slot.item_no));
+            }
+            InventoryUpdate::QuantityChanged {
+                index, quantity, ..
+            } => {
+                if *quantity == 0 {
+                    self.furnishings.retain(|p| !in_slot(p, *index));
+                }
+            }
+            InventoryUpdate::FurnishingChanged {
+                index,
+                item_no,
+                placement,
+            } => {
+                self.furnishings.retain(|p| !in_slot(p, *index));
+                if let Some(placement) = placement {
+                    let placement = kuluu_snapshot::FurnishingPlacement {
+                        container,
+                        slot: *index,
+                        item: *item_no,
+                        ..*placement
+                    };
+                    let pos = self
+                        .furnishings
+                        .partition_point(|p| (p.container, p.slot) < (container, *index));
+                    self.furnishings.insert(pos, placement);
+                }
+            }
+        }
+    }
+
     /// The one append path for chat, so `chat_dropped` cannot drift from the
     /// evictions that make it true.
     pub fn push_chat(&mut self, line: ChatLine) {
@@ -2906,6 +2961,7 @@ impl SessionState {
             | AgentEvent::CombatPopups { .. }
             | AgentEvent::VanaTimeSynced { .. } => false,
             AgentEvent::InventoryUpdated { container, update } => {
+                self.apply_furnishing_update(*container, update);
                 let entry = self.inventory.containers.entry(*container).or_default();
                 match update {
                     InventoryUpdate::Capacities { capacities } => {
@@ -2970,6 +3026,7 @@ impl SessionState {
                             existing.locked = *locked;
                         }
                     }
+                    InventoryUpdate::FurnishingChanged { .. } => {}
                 }
                 true
             }
