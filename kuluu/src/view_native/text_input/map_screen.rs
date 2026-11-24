@@ -214,12 +214,15 @@ pub(super) fn handle_map_key(
     }
 }
 
-/// Markers submode. The slot list holds the arrows: up and down move the
-/// slot cursor and wrap, left and right turn the marker page, as the
-/// reference does. Confirm starts placement: the arrows then move the
-/// placement cursor, and Confirm fixes it and opens naming. Cancel steps back
-/// one stage: naming and placement return to the list, and the list returns
-/// to the command menu.
+/// Markers submode, in the reference's steps. The slot list holds the
+/// arrows: up and down move the slot cursor and wrap, left and right turn the
+/// marker page. Confirm opens the slot menu beside the cursor slot. Its rows
+/// depend on whether the slot holds a marker: Mark (dim), Markers and Change
+/// Name, or Check, Delete and Change Name. Markers starts placement: the
+/// arrows move the placement cursor, and Confirm fixes it and opens naming in
+/// the slot row. Change Name opens naming on the slot's current name. Cancel
+/// closes the slot menu or placement, and the list returns to the command
+/// menu.
 fn handle_markers_key(
     key: &Key,
     bindings: &Bindings,
@@ -231,47 +234,46 @@ fn handle_markers_key(
     mut map_markers: Mut<kuluu_render::hud::map_screen::MapMarkers>,
     visible_aabb: Option<kuluu_render::minimap::MinimapAabb>,
 ) -> Option<InputMode> {
-    use kuluu_render::hud::map_screen::{MapMarker, MARKER_PAGES, MARKER_SLOT_ROWS};
+    use kuluu_render::hud::map_screen::{
+        slot_menu, MapMarker, SlotMenuAction, EMPTY_SLOT_MENU, MARKER_PAGES, MARKER_SLOT_ROWS,
+    };
 
-    // Text-entry step: naming the marker fixed at the placement cursor.
+    let zone = scene_state.snapshot.zone_id;
+    let slot = map_state.marker_slot();
+    let held = zone.and_then(|zone| map_markers.slots(zone)[slot].cloned());
+
+    // Naming step: the name is typed into the cursor slot's row.
     if let Some(entry) = map_state.marker_entry.as_mut() {
+        // The reference keeps the typed name on Escape as well as on Enter.
         if bindings.matches_logical(Action::ChatSubmit, key)
             || bindings.matches_logical(Action::NavConfirm, key)
-        {
-            let label = std::mem::take(entry);
-            map_state.marker_entry = None;
-            let label = if label.trim().is_empty() {
-                "Marker".to_string()
-            } else {
-                label.trim().to_string()
-            };
-            if let (Some(zone), Some(uv), Some(aabb)) = (
-                scene_state.snapshot.zone_id,
-                map_state.map_cursor,
-                visible_aabb,
-            ) {
-                let xz = aabb.uv_to_world(uv);
-                map_markers
-                    .by_zone
-                    .entry(zone)
-                    .or_default()
-                    .push(MapMarker {
-                        world: kuluu_snapshot::Vec3 {
-                            x: xz.x,
-                            y: 0.0,
-                            z: xz.y,
-                        },
-                        label,
-                    });
-            }
-            map_state.map_cursor = None;
-            return None;
-        }
-        if bindings.matches_logical(Action::ChatExit, key)
+            || bindings.matches_logical(Action::ChatExit, key)
             || bindings.matches_logical_outside_text(Action::NavCancel, key)
         {
+            let label = std::mem::take(entry).trim().to_string();
             map_state.marker_entry = None;
-            map_state.map_cursor = None;
+            let placed = map_state
+                .map_cursor
+                .take()
+                .zip(visible_aabb)
+                .map(|(uv, aabb)| aabb.uv_to_world(uv))
+                .map(|xz| kuluu_snapshot::Vec3 {
+                    x: xz.x,
+                    y: 0.0,
+                    z: xz.y,
+                });
+            if let Some(zone) = zone {
+                let world = placed.or(held.as_ref().and_then(|m| m.world));
+                map_markers.set_slot(
+                    zone,
+                    slot,
+                    Some(MapMarker {
+                        world,
+                        label,
+                        slot: None,
+                    }),
+                );
+            }
             return None;
         }
         if bindings.matches_logical(Action::ChatBackspace, key) {
@@ -308,10 +310,54 @@ fn handle_markers_key(
         if let Some(d) = delta {
             *cursor = (*cursor + d).clamp(bevy::math::Vec2::ZERO, bevy::math::Vec2::ONE);
         } else if bindings.matches_logical(Action::NavConfirm, key) {
-            map_state.marker_entry = Some(String::new());
+            // Naming starts on the slot's current name.
+            map_state.marker_entry = Some(held.map(|m| m.label).unwrap_or_default());
         } else if bindings.matches_logical(Action::NavCancel, key) {
             map_state.map_cursor = None;
         }
+        return None;
+    }
+
+    // Slot menu step.
+    if map_state.marker_menu_open {
+        if let Some(dir) = nav_dir(bindings, key) {
+            map_state.marker_menu_cursor =
+                wrap_cursor(map_state.marker_menu_cursor, EMPTY_SLOT_MENU.len(), dir);
+            return None;
+        }
+        if bindings.matches_logical(Action::NavCancel, key) {
+            map_state.marker_menu_open = false;
+            return None;
+        }
+        if !bindings.matches_logical(Action::NavConfirm, key) {
+            return None;
+        }
+        let world = held.as_ref().and_then(|m| m.world);
+        let Some((_, action)) = slot_menu(world.is_some()).get(map_state.marker_menu_cursor) else {
+            return None;
+        };
+        match action {
+            SlotMenuAction::Mark => return None,
+            SlotMenuAction::Place => {
+                map_state.map_cursor = Some(bevy::math::Vec2::splat(0.5));
+            }
+            SlotMenuAction::ChangeName => {
+                map_state.marker_entry = Some(held.map(|m| m.label).unwrap_or_default());
+            }
+            SlotMenuAction::Check => {
+                map_state.focus = world.map(|w| bevy::math::Vec2::new(w.x, w.z));
+            }
+            SlotMenuAction::Delete => {
+                if let (Some(zone), Some(held)) = (zone, held) {
+                    let named = MapMarker {
+                        world: None,
+                        ..held
+                    };
+                    map_markers.set_slot(zone, slot, Some(named));
+                }
+            }
+        }
+        map_state.marker_menu_open = false;
         return None;
     }
 
@@ -325,7 +371,7 @@ fn handle_markers_key(
         return None;
     }
     if bindings.matches_logical(Action::NavConfirm, key) {
-        map_state.map_cursor = Some(bevy::math::Vec2::splat(0.5));
+        map_state.marker_menu_open = true;
         return None;
     }
     if bindings.matches_logical(Action::NavCancel, key) {
@@ -389,6 +435,8 @@ pub(super) fn enter_submode(
     map_state.command_cursor = map_state.cursor;
     map_state.cursor = 0;
     if sub == MapSubMode::Markers {
+        // The reference keeps the slot cursor from the last visit.
+        map_state.cursor = map_state.marker_cursor;
         map_state.marker_page = 0;
     }
 }
@@ -399,11 +447,13 @@ pub(super) fn return_to_command(map_state: &mut kuluu_render::hud::map_screen::M
     // The reference map does not keep a pan made while placing markers.
     if map_state.mode == kuluu_render::hud::map_screen::MapSubMode::Markers {
         map_state.focus = None;
+        map_state.marker_cursor = map_state.cursor;
     }
     map_state.mode = kuluu_render::hud::map_screen::MapSubMode::Command;
     map_state.cursor = map_state.command_cursor;
     map_state.map_cursor = None;
     map_state.marker_entry = None;
+    map_state.marker_menu_open = false;
     map_state.widescan_action = None;
     map_state.stop_tracking_prompt = None;
 }
@@ -902,15 +952,24 @@ mod tests {
     }
 
     #[test]
-    fn confirm_places_then_names_a_marker_and_returns_to_the_list() {
+    fn confirm_opens_the_slot_menu_and_markers_places_and_names_the_cursor_slot() {
         use kuluu_render::hud::map_screen::MapSubMode;
         let (.., mut world) = map_key_harness(None);
         let mut state = markers_state();
+        markers_press(
+            &mut state,
+            &mut world,
+            &[Key::ArrowDown, Key::ArrowDown, Key::ArrowDown, Key::Enter],
+        );
+        assert!(state.marker_menu_open);
+        assert_eq!((state.marker_menu_cursor, state.map_cursor), (0, None));
         markers_press(&mut state, &mut world, &[Key::Enter]);
+        assert!(state.marker_menu_open, "Mark is dim on an empty slot");
+        markers_press(&mut state, &mut world, &[Key::ArrowDown, Key::Enter]);
+        assert!(!state.marker_menu_open);
         assert_eq!(state.map_cursor, Some(bevy::math::Vec2::splat(0.5)));
         markers_press(&mut state, &mut world, &[Key::ArrowRight, Key::ArrowDown]);
-        assert_eq!(state.cursor, 0, "placement keeps the slot cursor still");
-        assert_eq!(state.marker_page, 0);
+        assert_eq!(state.cursor, 3, "placement keeps the slot cursor still");
         assert_eq!(
             state.map_cursor,
             Some(bevy::math::Vec2::new(
@@ -925,32 +984,130 @@ mod tests {
             &mut world,
             &[Key::Character("Home".into()), Key::Enter],
         );
-        assert_eq!(state.marker_entry, None);
-        assert_eq!(state.map_cursor, None);
-        assert_eq!(state.mode, MapSubMode::Markers);
-        let markers = world.resource::<MapMarkers>().for_zone(100);
-        assert_eq!(markers.len(), 1);
-        assert_eq!(markers[0].label, "Home");
-    }
-
-    #[test]
-    fn cancel_steps_back_from_placement_to_the_list_then_to_the_command_menu() {
-        use kuluu_render::hud::map_screen::MapSubMode;
-        let (.., mut world) = map_key_harness(None);
-        let mut state = markers_state();
-        markers_press(&mut state, &mut world, &[Key::Enter, Key::Enter]);
-        assert!(state.marker_entry.is_some());
-        markers_press(&mut state, &mut world, &[Key::Escape]);
         assert_eq!(
             (state.marker_entry.as_deref(), state.map_cursor),
             (None, None)
         );
         assert_eq!(state.mode, MapSubMode::Markers);
+        let markers = world.resource::<MapMarkers>();
+        let slots = markers.slots(100);
+        let home = slots[3].expect("the marker goes into the cursor slot");
+        assert_eq!(home.label, "Home");
+        assert!(home.world.is_some());
+        assert_eq!(slots.iter().flatten().count(), 1);
+        assert_eq!(
+            state.marker_menu_cursor, 1,
+            "the slot menu keeps its cursor"
+        );
+    }
+
+    fn seed_marker(world: &mut World, slot: u8, label: &str) -> kuluu_snapshot::Vec3 {
+        let at = kuluu_snapshot::Vec3 {
+            x: 12.0,
+            y: 0.0,
+            z: -30.0,
+        };
+        world.resource_mut::<MapMarkers>().by_zone.insert(
+            100,
+            vec![kuluu_render::hud::map_screen::MapMarker {
+                slot: Some(slot),
+                ..kuluu_render::hud::map_screen::MapMarker::at(at, label)
+            }],
+        );
+        at
+    }
+
+    #[test]
+    fn a_placed_slot_menu_checks_deletes_and_renames() {
+        let (.., mut world) = map_key_harness(None);
+        let at = seed_marker(&mut world, 2, "Camp");
+        let mut state = markers_state();
+        state.cursor = 2;
+        markers_press(&mut state, &mut world, &[Key::Enter, Key::Enter]);
+        assert!(!state.marker_menu_open);
+        assert_eq!(state.focus, Some(bevy::math::Vec2::new(at.x, at.z)));
+        // Delete removes the marker at once and keeps the name.
+        markers_press(
+            &mut state,
+            &mut world,
+            &[Key::Enter, Key::ArrowDown, Key::Enter],
+        );
+        let camp = world.resource::<MapMarkers>().slots(100)[2]
+            .cloned()
+            .unwrap();
+        assert_eq!((camp.label.as_str(), camp.world), ("Camp", None));
+        // The slot is empty now. Down from the remembered row reaches Change
+        // Name, which starts on the old name.
+        markers_press(
+            &mut state,
+            &mut world,
+            &[Key::Enter, Key::ArrowDown, Key::Enter],
+        );
+        assert_eq!(state.marker_entry.as_deref(), Some("Camp"));
+        assert_eq!(state.map_cursor, None);
+        markers_press(
+            &mut state,
+            &mut world,
+            &[Key::Character("X".into()), Key::Escape],
+        );
+        assert_eq!(state.marker_entry, None, "Escape keeps the typed name");
+        let camp = world.resource::<MapMarkers>().slots(100)[2]
+            .cloned()
+            .unwrap();
+        assert_eq!((camp.label.as_str(), camp.world), ("CampX", None));
+    }
+
+    #[test]
+    fn change_name_on_an_empty_slot_names_it_without_a_marker() {
+        let (.., mut world) = map_key_harness(None);
+        let mut state = markers_state();
+        markers_press(
+            &mut state,
+            &mut world,
+            &[Key::Enter, Key::ArrowUp, Key::Enter],
+        );
+        assert_eq!(state.marker_entry.as_deref(), Some(""));
+        markers_press(
+            &mut state,
+            &mut world,
+            &[Key::Character("Ab".into()), Key::Enter],
+        );
+        let ab = world.resource::<MapMarkers>().slots(100)[0]
+            .cloned()
+            .unwrap();
+        assert_eq!((ab.label.as_str(), ab.world), ("Ab", None));
+    }
+
+    #[test]
+    fn cancel_steps_back_from_each_marker_step_to_the_command_menu() {
+        use kuluu_render::hud::map_screen::MapSubMode;
+        let (.., mut world) = map_key_harness(None);
+        let mut state = markers_state();
         markers_press(&mut state, &mut world, &[Key::Enter, Key::Escape]);
+        assert!(!state.marker_menu_open);
+        assert_eq!(state.mode, MapSubMode::Markers);
+        markers_press(
+            &mut state,
+            &mut world,
+            &[Key::Enter, Key::ArrowDown, Key::Enter, Key::Escape],
+        );
         assert_eq!(state.map_cursor, None);
         assert_eq!(state.mode, MapSubMode::Markers);
         markers_press(&mut state, &mut world, &[Key::Escape]);
         assert_eq!(state.mode, MapSubMode::Command);
         assert!(world.resource::<MapMarkers>().for_zone(100).is_empty());
+    }
+
+    #[test]
+    fn the_slot_cursor_is_kept_when_markers_closes_and_reopens() {
+        let (.., mut world) = map_key_harness(None);
+        let mut state = markers_state();
+        markers_press(&mut state, &mut world, &[Key::ArrowDown, Key::ArrowDown]);
+        markers_press(&mut state, &mut world, &[Key::Escape]);
+        enter_submode(
+            kuluu_render::hud::map_screen::MapSubMode::Markers,
+            &mut state,
+        );
+        assert_eq!(state.cursor, 2);
     }
 }

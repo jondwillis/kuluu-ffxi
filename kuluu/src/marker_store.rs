@@ -260,10 +260,7 @@ mod tests {
     }
 
     fn marker(x: f32, z: f32, label: &str) -> MapMarker {
-        MapMarker {
-            world: Vec3 { x, y: 0.0, z },
-            label: label.to_string(),
-        }
+        MapMarker::at(Vec3 { x, y: 0.0, z }, label)
     }
 
     #[test]
@@ -325,6 +322,40 @@ mod tests {
 
         assert!(store.load_for(7).unwrap().contains_key(&231));
         assert_eq!(store.load_for(9).unwrap().get(&100).unwrap()[0].label, "AH");
+        std::fs::remove_file(store.path()).ok();
+    }
+
+    #[test]
+    fn markers_saved_before_slots_load_placed_and_slotted_ones_round_trip() {
+        let store = MarkerStore::new(tmp_path());
+        std::fs::write(
+            store.path(),
+            br#"{"version":1,"chars":{"7":{"100":[{"world":{"x":1.0,"y":0.0,"z":2.0},"label":"Old"}]}}}"#,
+        )
+        .unwrap();
+        let loaded = store.load_for(7).unwrap();
+        let old = &loaded.get(&100).unwrap()[0];
+        assert_eq!(
+            (old.world, old.slot),
+            (
+                Some(Vec3 {
+                    x: 1.0,
+                    y: 0.0,
+                    z: 2.0
+                }),
+                None
+            )
+        );
+
+        let named = MapMarker {
+            world: None,
+            label: "Ab".into(),
+            slot: Some(3),
+        };
+        let mut by_zone = HashMap::new();
+        by_zone.insert(100u16, vec![named.clone()]);
+        store.save_for(7, &by_zone).unwrap();
+        assert_eq!(store.load_for(7).unwrap().get(&100).unwrap()[0], named);
         std::fs::remove_file(store.path()).ok();
     }
 

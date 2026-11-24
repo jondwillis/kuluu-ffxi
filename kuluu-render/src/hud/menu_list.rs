@@ -5,8 +5,8 @@
 //! draws every list from it. The row treatment is therefore one contract:
 //! font labels at a fixed pitch, the focus colour and the side pointer on the
 //! cursor row, dim labels on disabled rows, and a mark on a row that opens a
-//! list sideways. A row can ask for a slot pill, which shows the row when
-//! it has no label. A list that asks a question shows it on the first line, with
+//! list sideways. A row can ask for a pill button, or for a slot pill, which
+//! shows the row when it has no label. A list that asks a question shows it on the first line, with
 //! the answers side by side under it.
 //!
 //! A list owns no menu state and reads no input. Its owner keeps the cursor,
@@ -78,6 +78,9 @@ pub(super) struct MenuListRow {
     /// Draws the row as a slot pill with a round icon of this colour at its
     /// left end, so a row with no label still shows its slot.
     pub slot_pill: Option<Color>,
+    /// Draws the row as a pill button without an icon, as the reference Map
+    /// menus do.
+    pub pill: bool,
 }
 
 impl MenuListRow {
@@ -93,6 +96,15 @@ impl MenuListRow {
             detail_column: false,
             label_width: None,
             slot_pill: None,
+            pill: false,
+        }
+    }
+
+    /// A pill button row.
+    pub fn pill(label: impl Into<String>) -> Self {
+        Self {
+            pill: true,
+            ..Self::new(label)
         }
     }
 }
@@ -291,8 +303,9 @@ fn label_cell() -> Node {
 
 /// The cursor row's bar: the focus colour, strongest under the label start
 /// and gone at the row end. It is an intended remaster of the reference's
-/// per-row pills: the rows stay plain outlined text. A slot pill row is
-/// the exception, because its pill shows a slot that has no label.
+/// per-row pills: the rows stay plain outlined text. Pill rows are the
+/// exception: an owner asks for them where the pill carries meaning, such
+/// as a slot that has no label.
 fn focus_fill(focused: bool) -> BackgroundGradient {
     if !focused {
         return BackgroundGradient::default();
@@ -463,9 +476,10 @@ fn draw_menu_lists(
                         cell_node.flex_shrink = if grow == 0.0 { 0.0 } else { 1.0 };
                     }
                     let on_cursor = list.cursor == Some(slot);
-                    let (want, radius) = match row.slot_pill {
-                        Some(_) => (slot_pill::pill_fill(on_cursor), slot_pill::PILL_RADIUS),
-                        None => (focus_fill(on_cursor), FOCUS_BAR_RADIUS),
+                    let (want, radius) = if row.pill || row.slot_pill.is_some() {
+                        (slot_pill::pill_fill(on_cursor), slot_pill::PILL_RADIUS)
+                    } else {
+                        (focus_fill(on_cursor), FOCUS_BAR_RADIUS)
                     };
                     if *fill != want {
                         *fill = want;
@@ -774,6 +788,32 @@ mod tests {
             assert_eq!(
                 world.get::<Node>(cell).unwrap().border_radius,
                 BorderRadius::all(FOCUS_BAR_RADIUS.val())
+            );
+        }
+    }
+
+    #[test]
+    fn a_pill_row_draws_its_pill_without_an_icon() {
+        let (app, entity) = app(MenuList {
+            rows: vec![MenuListRow::pill("Markers"), MenuListRow::pill("Wide Scan")],
+            cursor: Some(1),
+            focused: true,
+            ..default()
+        });
+        for (slot, (cell, icon)) in cells_and_icons(&app, entity).into_iter().enumerate() {
+            let world = app.world();
+            assert_eq!(
+                world.get::<BackgroundGradient>(cell).unwrap(),
+                &slot_pill::pill_fill(slot == 1)
+            );
+            assert_eq!(
+                world.get::<Node>(cell).unwrap().border_radius,
+                BorderRadius::all(slot_pill::PILL_RADIUS.val())
+            );
+            assert_eq!(world.get::<Node>(icon).unwrap().display, Display::None);
+            assert_eq!(
+                world.get::<Node>(cell).unwrap().padding.left,
+                LABEL_INSET.val()
             );
         }
     }

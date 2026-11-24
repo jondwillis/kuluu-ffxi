@@ -19,8 +19,6 @@ pub use marquee::MenuHelpScrollSet;
 
 use crate::hud::item_detail::{ItemMenuFocus, SortOptionId};
 use crate::hud::layout::{HudPlace, HudRegion};
-#[cfg(not(target_arch = "wasm32"))]
-use crate::hud::map_screen::MapSubMode;
 use crate::hud::menu::{self, DynamicMenu, DynamicMenuAction};
 use crate::hud::style::{self, theme};
 use crate::input_mode::{InputMode, MenuKind, PassiveCursorFocus};
@@ -855,11 +853,9 @@ pub fn update_menu_help_bar(
                                 // (reference-v15-mines-shots 40-adv-25).
                                 String::new()
                             } else if let Some(title) = (l.kind == MenuKind::Map)
-                                .then(|| sources.map_wide_scan_title())
+                                .then(|| sources.map_submode_title())
                                 .flatten()
                             {
-                                // The reference titles these submodes Wide Scan and
-                                // Search by Area.
                                 title.to_string()
                             } else if l.kind == MenuKind::Items
                                 && active_bag.0 == ffxi_proto::map::container::LOC_RECYCLEBIN
@@ -1242,14 +1238,10 @@ impl HelpSources<'_> {
         }
     }
 
-    fn map_wide_scan_title(&self) -> Option<&'static str> {
+    fn map_submode_title(&self) -> Option<&'static str> {
         #[cfg(not(target_arch = "wasm32"))]
         {
-            match self.map.as_ref()?.mode {
-                MapSubMode::WideScan => Some(MapSubMode::WideScan.title()),
-                MapSubMode::ChangeMap => Some(crate::hud::map_change::SEARCH_BY_AREA_TITLE),
-                _ => None,
-            }
+            self.map.as_ref()?.help_title()
         }
         #[cfg(target_arch = "wasm32")]
         {

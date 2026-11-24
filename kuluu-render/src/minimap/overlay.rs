@@ -262,9 +262,10 @@ pub fn update_minimap_placed_markers(
     let placed = markers.for_zone(zone);
     let aabb = view.visible_aabb;
     for (marker, mut node) in q.iter_mut() {
-        let uv = placed.get(marker.slot).zip(aabb).and_then(|(m, a)| {
-            a.world_to_uv_or_offscreen(bevy::math::Vec3::new(m.world.x, m.world.y, m.world.z))
-        });
+        let world = placed.get(marker.slot).and_then(|m| m.world);
+        let uv = world
+            .zip(aabb)
+            .and_then(|(w, a)| a.world_to_uv_or_offscreen(bevy::math::Vec3::new(w.x, w.y, w.z)));
         match uv {
             Some(uv) => {
                 node.left = Val::Percent(uv.x * 100.0);

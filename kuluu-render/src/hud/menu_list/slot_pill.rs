@@ -2,8 +2,9 @@
 //!
 //! A slot pill row draws its label cell as a rounded pill with a shaded
 //! round icon over the pill's left end. The reference Markers list draws its
-//! slots this way, so a slot with no label still shows. The art is owned
-//! vector shapes: gradients on rounded UI nodes.
+//! slots this way, so a slot with no label still shows. A pill button row
+//! draws the same pill without the icon, as the reference Map menus do. The
+//! art is owned vector shapes: gradients on rounded UI nodes.
 
 use bevy::prelude::*;
 

@@ -551,6 +551,7 @@ impl Plugin for HudPlugin {
                 map_screen::update_map_self_marker,
                 map_screen::animate_map_self_marker,
                 map_screen::update_map_panel,
+                map_screen::update_map_marker_menu,
                 map_screen::update_map_side_menu,
                 map_screen::publish_stop_tracking_prompt,
                 map_screen::update_map_no_map_stamp

@@ -1,4 +1,8 @@
+mod marker_menu;
 mod self_marker;
+pub(crate) use marker_menu::update_map_marker_menu;
+use marker_menu::{spawn_page_arrows, spawn_slot_menu};
+pub use marker_menu::{MapPageArrow, MapSlotMenuRoot};
 use self_marker::spawn_self_marker;
 pub(crate) use self_marker::{animate_map_self_marker, update_map_self_marker};
 pub use self_marker::{self_marker_blink, MapSelfFacing, MapSelfMarker, MapSelfPaint};
@@ -45,12 +49,10 @@ const NO_MAP_PARCHMENT: Color = Color::srgb_u8(112, 97, 61);
 /// The embossed NO MAP stamp: a darker brown, faint like the reference's.
 const NO_MAP_STAMP_COLOR: Color = Color::srgba_u8(64, 48, 26, 140);
 
-/// Width of the command and submode panel.
-const PANEL_WIDTH_PX: f32 = 190.0;
-
-/// The panel width, `scale` times the shared width.
+/// The panel width, `scale` times the shared panel width. The reference Map
+/// menu, Markers list and Wide Scan list are each one shared width wide.
 fn panel_width(scale: f32) -> Val {
-    Val::Px(PANEL_WIDTH_PX * scale)
+    style::space::PANEL_WIDTH.times(scale).val()
 }
 
 /// A hidden map menu window at the shared panel width.
@@ -87,8 +89,9 @@ pub const PANEL_ROWS: usize = 24;
 /// Rows the reference Change Map list shows at once.
 const CHANGE_MAP_VISIBLE_ROWS: usize = 5;
 /// The Change Map list is wider than the other panels: the reference keeps the
-/// longest area name and its short name on one line.
-const CHANGE_MAP_WIDTH_SCALE: f32 = 1.7;
+/// longest area name and its short name on one line, in about three and a
+/// quarter panel widths.
+const CHANGE_MAP_WIDTH_SCALE: f32 = 3.25;
 /// Rows the reference Wide Scan list shows at once.
 const WIDESCAN_VISIBLE_ROWS: usize = 10;
 
@@ -109,6 +112,11 @@ pub const MARKER_PAGES: usize = 2;
 /// second, as the reference draws them.
 const MARKER_PAGE_ICONS: [Color; MARKER_PAGES] =
     [Color::srgb_u8(128, 46, 96), Color::srgb_u8(60, 146, 40)];
+/// A slot with a marker lights its icon: the page colour mixed this far
+/// toward white.
+const MARKER_LIT_MIX: f32 = 0.6;
+/// The caret after the name being typed into a slot row.
+const MARKER_NAME_CARET: &str = "|";
 
 const TRACKED_MARKER_PX: f32 = 14.0;
 const TRACKED_MARKER_RING_PX: f32 = 2.0;
@@ -174,12 +182,71 @@ pub const COMMAND_ROWS: [(&str, MapSubMode); 3] = [
     ("Change Map", MapSubMode::ChangeMap),
 ];
 
-/// A user-placed map marker. Rendered on both the full-screen map and the
-/// minimap; persisted per character + zone by the client's marker store.
+/// What a slot menu row does.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SlotMenuAction {
+    /// Dim on a slot with no marker; Confirm does nothing.
+    Mark,
+    /// Start placing the slot's marker.
+    Place,
+    ChangeName,
+    /// Centre the map on the slot's marker.
+    Check,
+    /// Remove the slot's marker and keep its name.
+    Delete,
+}
+
+/// The slot menu of a slot with no marker, in reference order.
+pub const EMPTY_SLOT_MENU: [(&str, SlotMenuAction); 3] = [
+    ("Mark", SlotMenuAction::Mark),
+    ("Markers", SlotMenuAction::Place),
+    ("Change Name", SlotMenuAction::ChangeName),
+];
+
+/// The slot menu of a slot with a marker, in reference order.
+pub const PLACED_SLOT_MENU: [(&str, SlotMenuAction); 3] = [
+    ("Check", SlotMenuAction::Check),
+    ("Delete", SlotMenuAction::Delete),
+    ("Change Name", SlotMenuAction::ChangeName),
+];
+
+/// The slot menu rows for a slot with or without a marker.
+pub fn slot_menu(placed: bool) -> &'static [(&'static str, SlotMenuAction); 3] {
+    if placed {
+        &PLACED_SLOT_MENU
+    } else {
+        &EMPTY_SLOT_MENU
+    }
+}
+
+/// Marker slots per map: ten on each marker page.
+pub const MARKER_SLOTS: usize = MARKER_SLOT_ROWS * MARKER_PAGES;
+
+/// One Markers list slot. A slot can hold a name without a marker: Change
+/// Name on an empty slot names it, and Delete removes the marker but keeps
+/// the name. Rendered on both the full-screen map and the minimap; persisted
+/// per character + zone by the client's marker store.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct MapMarker {
-    pub world: kuluu_snapshot::Vec3,
+    /// Where the marker stands. `None` for a named slot with no marker.
+    #[serde(default)]
+    pub world: Option<kuluu_snapshot::Vec3>,
     pub label: String,
+    /// The slot in the Markers list. Markers saved before the list had slots
+    /// carry none and fill the free slots in their saved order.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub slot: Option<u8>,
+}
+
+impl MapMarker {
+    /// A marker at `world` with no slot of its own.
+    pub fn at(world: kuluu_snapshot::Vec3, label: impl Into<String>) -> Self {
+        Self {
+            world: Some(world),
+            label: label.into(),
+            slot: None,
+        }
+    }
 }
 
 /// Placed markers keyed by zone id. Owned here (viewer-core) so both surfaces
@@ -192,6 +259,45 @@ pub struct MapMarkers {
 impl MapMarkers {
     pub fn for_zone(&self, zone: u16) -> &[MapMarker] {
         self.by_zone.get(&zone).map(|v| v.as_slice()).unwrap_or(&[])
+    }
+
+    /// The zone's Markers list: each marker in its own slot, then the markers
+    /// without a slot in the free slots in order. Markers past the last slot
+    /// are not listed.
+    pub fn slots(&self, zone: u16) -> [Option<&MapMarker>; MARKER_SLOTS] {
+        let mut slots = [None; MARKER_SLOTS];
+        let markers = self.for_zone(zone);
+        for marker in markers {
+            let slot = marker.slot.map(usize::from);
+            if let Some(slot) = slot.filter(|&s| s < MARKER_SLOTS && slots[s].is_none()) {
+                slots[slot] = Some(marker);
+            }
+        }
+        let mut unslotted = markers.iter().filter(|m| m.slot.is_none());
+        for slot in &mut slots {
+            if slot.is_none() {
+                *slot = unslotted.next();
+            }
+        }
+        slots
+    }
+
+    /// Replaces what `slot` of the zone's list holds. Every listed marker
+    /// takes the slot it lists in, so markers without a slot keep their
+    /// place.
+    pub fn set_slot(&mut self, zone: u16, slot: usize, marker: Option<MapMarker>) {
+        let mut listed = self.slots(zone).map(|m| m.cloned());
+        if let Some(held) = listed.get_mut(slot) {
+            *held = marker;
+        }
+        let zone_markers = self.by_zone.entry(zone).or_default();
+        zone_markers.clear();
+        for (index, held) in listed.into_iter().enumerate() {
+            if let Some(mut held) = held {
+                held.slot = u8::try_from(index).ok();
+                zone_markers.push(held);
+            }
+        }
     }
 }
 
@@ -212,10 +318,19 @@ pub struct MapScreenState {
     pub map_cursor: Option<Vec2>,
     /// The Markers page the slot list shows.
     pub marker_page: usize,
+    /// The slot list cursor, parked while the command menu owns `cursor`.
+    /// The reference keeps it when the list closes.
+    pub marker_cursor: usize,
+    /// The slot menu shows beside the cursor slot.
+    pub marker_menu_open: bool,
+    /// The slot menu cursor. The reference keeps it from one slot menu to
+    /// the next, for both kinds of slot.
+    pub marker_menu_cursor: usize,
     /// The (zone, map_index) the image shows. `None` = the live zone, index 0;
     /// `Some` = a Change Map override.
     pub viewed: Option<(u16, u8)>,
-    /// Active text-entry buffer while naming a new marker.
+    /// The name being typed into the cursor slot's row, after placement or
+    /// from Change Name.
     pub marker_entry: Option<String>,
     /// Map magnification. At 1.0 the map image is as wide as the window.
     /// Independent of the minimap zoom.
@@ -305,6 +420,26 @@ impl MapScreenState {
             zoom: self.zoom,
             ..Self::default()
         };
+    }
+
+    /// The marker slot under the Markers list cursor.
+    pub fn marker_slot(&self) -> usize {
+        (self.marker_page % MARKER_PAGES) * MARKER_SLOT_ROWS + self.cursor % MARKER_SLOT_ROWS
+    }
+
+    /// The help bar's title cell for the open submode, when the submode
+    /// names it. The reference leaves the cell blank while a marker is being
+    /// placed.
+    pub fn help_title(&self) -> Option<&'static str> {
+        match self.mode {
+            MapSubMode::WideScan => Some(MapSubMode::WideScan.title()),
+            MapSubMode::ChangeMap => Some(crate::hud::map_change::SEARCH_BY_AREA_TITLE),
+            MapSubMode::Markers if self.map_cursor.is_some() && self.marker_entry.is_none() => {
+                Some("")
+            }
+            MapSubMode::Markers => Some(MapSubMode::Markers.title()),
+            MapSubMode::Command => None,
+        }
     }
 
     /// Name of the zone whose map is shown, for the help bar.
@@ -654,8 +789,9 @@ fn side_menu_list(state: &MapScreenState) -> MenuList {
             (COMMAND_ROWS.iter().map(|(l, _)| *l).collect(), cursor, open)
         }
     };
+    // The reference draws the Map menu rows as pill buttons.
     MenuList {
-        rows: labels.into_iter().map(MenuListRow::new).collect(),
+        rows: labels.into_iter().map(MenuListRow::pill).collect(),
         cursor: Some(cursor),
         focused,
         ..default()
@@ -717,7 +853,7 @@ struct PanelRow {
 fn panel_rows(
     state: &MapScreenState,
     snap: &SceneSnapshot,
-    markers: &[MapMarker],
+    slots: &[Option<&MapMarker>],
     catalog: &ChangeMapCatalog,
 ) -> Vec<PanelRow> {
     let cursor = state.cursor;
@@ -756,31 +892,34 @@ fn panel_rows(
                 .collect()
         }
         MapSubMode::Markers => {
-            // While naming a marker, the panel is the live text field so the
-            // player sees what they type (retail shows an inline entry box).
-            if let Some(entry) = &state.marker_entry {
-                return vec![PanelRow {
-                    text: format!("Name: {entry}_"),
-                    detail: String::new(),
-                    color: theme::CURSOR,
-                    is_cursor: false,
-                    slot_icon: None,
-                }];
-            }
             // The reference list always shows the ten slots of its page;
             // unused slots have no text (docs/feature-census-october-map.json
-            // map-02).
+            // map-02). A slot with a marker lights its icon. The name being
+            // typed shows in the cursor slot with a caret, and the icon lights
+            // as soon as the marker is fixed.
             let page = state.marker_page % MARKER_PAGES;
+            let icon = MARKER_PAGE_ICONS[page];
             (0..MARKER_SLOT_ROWS)
-                .map(|i| PanelRow {
-                    text: markers
-                        .get(page * MARKER_SLOT_ROWS + i)
-                        .map(|m| m.label.clone())
-                        .unwrap_or_default(),
-                    detail: String::new(),
-                    color: theme::TEXT,
-                    is_cursor: i == cursor,
-                    slot_icon: Some(MARKER_PAGE_ICONS[page]),
+                .map(|i| {
+                    let is_cursor = i == cursor;
+                    let held = slots.get(page * MARKER_SLOT_ROWS + i).copied().flatten();
+                    let typing = state.marker_entry.as_ref().filter(|_| is_cursor);
+                    let lit = held.is_some_and(|m| m.world.is_some())
+                        || (typing.is_some() && state.map_cursor.is_some());
+                    PanelRow {
+                        text: match typing {
+                            Some(entry) => format!("{entry}{MARKER_NAME_CARET}"),
+                            None => held.map(|m| m.label.clone()).unwrap_or_default(),
+                        },
+                        detail: String::new(),
+                        color: theme::TEXT,
+                        is_cursor,
+                        slot_icon: Some(if lit {
+                            icon.mix(&Color::WHITE, MARKER_LIT_MIX)
+                        } else {
+                            icon
+                        }),
+                    }
                 })
                 .collect()
         }
@@ -897,8 +1036,8 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
             root.spawn((
                 Node {
                     position_type: PositionType::Absolute,
-                    top: Val::Px(0.0),
-                    left: Val::Px(0.0),
+                    top: Val::ZERO,
+                    left: Val::ZERO,
                     width: Val::Percent(100.0),
                     height: Val::Percent(100.0),
                     ..default()
@@ -918,8 +1057,8 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
                 },
                 Node {
                     position_type: PositionType::Absolute,
-                    top: Val::Px(0.0),
-                    left: Val::Px(0.0),
+                    top: Val::ZERO,
+                    left: Val::ZERO,
                     width: Val::Percent(100.0),
                     height: Val::Percent(100.0),
                     ..default()
@@ -930,8 +1069,8 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
                 MapScreenOverlayLayer,
                 Node {
                     position_type: PositionType::Absolute,
-                    top: Val::Px(0.0),
-                    left: Val::Px(0.0),
+                    top: Val::ZERO,
+                    left: Val::ZERO,
                     width: Val::Percent(100.0),
                     height: Val::Percent(100.0),
                     ..default()
@@ -980,7 +1119,7 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
                         cross.spawn((
                             Node {
                                 position_type: PositionType::Absolute,
-                                left: Val::Px(0.0),
+                                left: Val::ZERO,
                                 top: Val::Percent(50.0),
                                 width: Val::Percent(100.0),
                                 height: Val::Px(WIDESCAN_CURSOR_CROSS_THICKNESS_PX),
@@ -995,7 +1134,7 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
                         cross.spawn((
                             Node {
                                 position_type: PositionType::Absolute,
-                                top: Val::Px(0.0),
+                                top: Val::ZERO,
                                 left: Val::Percent(50.0),
                                 height: Val::Percent(100.0),
                                 width: Val::Px(WIDESCAN_CURSOR_CROSS_THICKNESS_PX),
@@ -1111,6 +1250,8 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
                 style::spawn_title(row, MapPanelTitle, "Map");
             });
             menu_list::spawn_slots(col, PANEL_ROWS, |_, _| {});
+            spawn_page_arrows(col);
+            spawn_slot_menu(col);
         });
 
     let (n, bg, bd) = panel_frame();
@@ -1638,9 +1779,10 @@ pub(crate) fn update_map_placed_markers(
     let markers = map_markers.for_zone(zone);
 
     for (dot, mut node) in dot_q.iter_mut() {
-        let uv = markers.get(dot.slot).zip(aabb).and_then(|(m, a)| {
-            a.world_to_uv_or_offscreen(Vec3::new(m.world.x, m.world.y, m.world.z))
-        });
+        let world = markers.get(dot.slot).and_then(|m| m.world);
+        let uv = world
+            .zip(aabb)
+            .and_then(|(w, a)| a.world_to_uv_or_offscreen(Vec3::new(w.x, w.y, w.z)));
         set_overlay_marker(&mut node, uv);
     }
     for (label, mut text) in label_q.iter_mut() {
@@ -1683,15 +1825,26 @@ fn panel_list(state: &MapScreenState, rows: &[PanelRow], start: usize, visible: 
             .clone()
             .map(|entry| MenuListRow {
                 note: (!entry.detail.is_empty()).then(|| entry.detail.clone()),
-                label_tint: (!entry.is_cursor && entry.color != theme::TEXT).then_some(entry.color),
+                // The reference keeps marker slot names white on the cursor
+                // slot; only its pill takes the focus colour.
+                label_tint: (entry.slot_icon.is_some()
+                    || (!entry.is_cursor && entry.color != theme::TEXT))
+                    .then_some(entry.color),
                 slot_pill: entry.slot_icon,
                 ..MenuListRow::new(&entry.text)
             })
             .collect(),
         cursor: window.clone().position(|entry| entry.is_cursor),
-        focused: state.widescan_action.is_none(),
+        focused: state.widescan_action.is_none() && !marker_step_open(state),
         ..default()
     }
+}
+
+/// A Markers step past the slot list holds input: the slot menu, placement
+/// or naming. The reference hides the list pointer during each.
+fn marker_step_open(state: &MapScreenState) -> bool {
+    state.mode == MapSubMode::Markers
+        && (state.marker_menu_open || state.map_cursor.is_some() || state.marker_entry.is_some())
 }
 
 pub(crate) fn update_map_panel(
@@ -1709,8 +1862,8 @@ pub(crate) fn update_map_panel(
     let shown = open && map_state.mode != MapSubMode::Command;
     let snap = &scene_state.snapshot;
     let want = shown.then(|| {
-        let markers = map_markers.for_zone(snap.zone_id.unwrap_or(0));
-        let rows = panel_rows(&map_state, snap, markers, &catalog);
+        let slots = map_markers.slots(snap.zone_id.unwrap_or(0));
+        let rows = panel_rows(&map_state, snap, &slots, &catalog);
         let visible = visible_rows(map_state.mode);
         panel_list(
             &map_state,
@@ -1736,6 +1889,16 @@ pub(crate) fn update_map_panel(
         });
         if node.width != width {
             node.width = width;
+        }
+        // The scrolling lists clip their rows. The Markers list never
+        // scrolls, and its slot menu and page arrows stand outside it.
+        let overflow = if map_state.mode == MapSubMode::Markers {
+            Overflow::visible()
+        } else {
+            Overflow::clip_y()
+        };
+        if node.overflow != overflow {
+            node.overflow = overflow;
         }
         menu_list::present_with_min_width(&mut node, &mut list, want, width);
     }
@@ -1795,50 +1958,51 @@ mod tests {
         assert!(!panel_list(&state, &rows, 0, 5).focused);
     }
 
+    fn origin() -> kuluu_snapshot::Vec3 {
+        kuluu_snapshot::Vec3 {
+            x: 0.0,
+            y: 0.0,
+            z: 0.0,
+        }
+    }
+
+    fn marker_rows(state: &MapScreenState, markers: Vec<MapMarker>) -> Vec<PanelRow> {
+        let mut by_zone = MapMarkers::default();
+        by_zone.by_zone.insert(0, markers);
+        panel_rows(
+            state,
+            &SceneSnapshot::default(),
+            &by_zone.slots(0),
+            &ChangeMapCatalog::default(),
+        )
+    }
+
     #[test]
     fn the_markers_list_shows_ten_slots_with_the_first_selected() {
         let state = MapScreenState {
             mode: MapSubMode::Markers,
             ..Default::default()
         };
-        let marker = MapMarker {
-            world: kuluu_snapshot::Vec3 {
-                x: 0.0,
-                y: 0.0,
-                z: 0.0,
-            },
-            label: "Arva".into(),
-        };
-        for (markers, first) in [(vec![], ""), (vec![marker], "Arva")] {
-            let rows = panel_rows(
-                &state,
-                &SceneSnapshot::default(),
-                &markers,
-                &ChangeMapCatalog::default(),
-            );
+        let plain = MARKER_PAGE_ICONS[0];
+        let lit = plain.mix(&Color::WHITE, MARKER_LIT_MIX);
+        let arva = MapMarker::at(origin(), "Arva");
+        for (markers, first, icon) in [(vec![], "", plain), (vec![arva], "Arva", lit)] {
+            let rows = marker_rows(&state, markers);
             assert_eq!(rows.len(), 10);
             assert_eq!(rows[0].text, first);
+            assert_eq!(rows[0].slot_icon, Some(icon));
             assert!(rows[0].is_cursor);
             assert!(rows[1..]
                 .iter()
                 .all(|row| row.text.is_empty() && !row.is_cursor));
-            assert!(rows
-                .iter()
-                .all(|row| row.slot_icon == Some(MARKER_PAGE_ICONS[0])));
+            assert!(rows[1..].iter().all(|row| row.slot_icon == Some(plain)));
         }
     }
 
     #[test]
     fn the_second_marker_page_shows_slots_eleven_to_twenty_with_its_icon() {
-        let markers: Vec<MapMarker> = (0..12)
-            .map(|i| MapMarker {
-                world: kuluu_snapshot::Vec3 {
-                    x: 0.0,
-                    y: 0.0,
-                    z: 0.0,
-                },
-                label: format!("M{i}"),
-            })
+        let markers = (0..12)
+            .map(|i| MapMarker::at(origin(), format!("M{i}")))
             .collect();
         let state = MapScreenState {
             mode: MapSubMode::Markers,
@@ -1846,25 +2010,72 @@ mod tests {
             marker_page: 1,
             ..Default::default()
         };
-        let rows = panel_rows(
-            &state,
-            &SceneSnapshot::default(),
-            &markers,
-            &ChangeMapCatalog::default(),
-        );
+        let rows = marker_rows(&state, markers);
         assert_eq!(rows.len(), MARKER_SLOT_ROWS);
         assert_eq!(rows[0].text, "M10");
         assert_eq!(rows[1].text, "M11");
         assert!(rows[1].is_cursor);
         assert!(rows[2..].iter().all(|row| row.text.is_empty()));
-        assert!(rows
-            .iter()
-            .all(|row| row.slot_icon == Some(MARKER_PAGE_ICONS[1])));
+        let plain = MARKER_PAGE_ICONS[1];
+        let lit = plain.mix(&Color::WHITE, MARKER_LIT_MIX);
+        assert!(rows[..2].iter().all(|row| row.slot_icon == Some(lit)));
+        assert!(rows[2..].iter().all(|row| row.slot_icon == Some(plain)));
         let list = panel_list(&state, &rows, 0, MARKER_SLOT_ROWS);
-        assert!(list
-            .rows
-            .iter()
-            .all(|row| row.slot_pill == Some(MARKER_PAGE_ICONS[1])));
+        assert_eq!(list.rows[5].slot_pill, Some(plain));
+        assert_eq!(
+            list.rows[1].label_tint,
+            Some(theme::TEXT),
+            "the cursor slot name stays white"
+        );
+    }
+
+    #[test]
+    fn a_named_slot_without_a_marker_keeps_its_name_and_a_dim_icon() {
+        let state = MapScreenState {
+            mode: MapSubMode::Markers,
+            cursor: 2,
+            ..Default::default()
+        };
+        let named = MapMarker {
+            world: None,
+            label: "Ab".into(),
+            slot: Some(2),
+        };
+        let rows = marker_rows(&state, vec![named]);
+        assert_eq!(rows[2].text, "Ab");
+        assert_eq!(rows[2].slot_icon, Some(MARKER_PAGE_ICONS[0]));
+        assert!(rows[..2].iter().all(|row| row.text.is_empty()));
+    }
+
+    #[test]
+    fn the_name_being_typed_shows_in_the_cursor_slot_and_the_pointer_hides() {
+        let mut state = MapScreenState {
+            mode: MapSubMode::Markers,
+            cursor: 3,
+            marker_entry: Some("Cam".into()),
+            ..Default::default()
+        };
+        let rows = marker_rows(&state, vec![]);
+        assert_eq!(rows[3].text, "Cam|");
+        assert_eq!(rows[3].slot_icon, Some(MARKER_PAGE_ICONS[0]));
+        assert!(!panel_list(&state, &rows, 0, MARKER_SLOT_ROWS).focused);
+        // Naming after placement lights the icon at once.
+        state.map_cursor = Some(Vec2::splat(0.5));
+        let rows = marker_rows(&state, vec![]);
+        assert_eq!(
+            rows[3].slot_icon,
+            Some(MARKER_PAGE_ICONS[0].mix(&Color::WHITE, MARKER_LIT_MIX))
+        );
+        assert_eq!(state.help_title(), Some("Markers"));
+        state.marker_entry = None;
+        assert_eq!(state.help_title(), Some(""), "placement blanks the title");
+    }
+
+    #[test]
+    fn the_map_menu_and_the_markers_list_take_the_shared_panel_width() {
+        assert_eq!(panel_width(1.0), style::space::PANEL_WIDTH.val());
+        let state = MapScreenState::default();
+        assert!(side_menu_list(&state).rows.iter().all(|row| row.pill));
     }
 
     #[test]
@@ -2295,19 +2506,6 @@ mod tests {
         assert!((moved_px - 30.0).abs() < 1e-3, "{moved_px}");
     }
 
-    #[test]
-    fn marker_entry_renders_as_live_text_field() {
-        let state = MapScreenState {
-            mode: MapSubMode::Markers,
-            marker_entry: Some("Camp".to_string()),
-            ..Default::default()
-        };
-        let snap = SceneSnapshot::default();
-        let rows = panel_rows(&state, &snap, &[], &ChangeMapCatalog::default());
-        assert_eq!(rows.len(), 1);
-        assert_eq!(rows[0].text, "Name: Camp_");
-    }
-
     /// Headless draw-level proof for event 503 (Southern San d'Oria new-character
     /// CS): the MAPSCHEDULOR beat opens the full-screen Map with Ailevia's marker
     /// while HIDE_HUD is live — assert the map roots actually flip visible and the
@@ -2656,14 +2854,14 @@ mod tests {
             let mut markers = app.world_mut().resource_mut::<MapMarkers>();
             markers.by_zone.insert(
                 230,
-                vec![MapMarker {
-                    world: Vec3 {
+                vec![MapMarker::at(
+                    Vec3 {
                         x: AILEVIA_X,
                         y: 0.0,
                         z: AILEVIA_Z,
                     },
-                    label: "Ailevia".into(),
-                }],
+                    "Ailevia",
+                )],
             );
             app.world_mut().resource_mut::<MapView>().visible_aabb = Some(test_aabb());
             run_draw(&mut app);
@@ -2760,14 +2958,14 @@ mod tests {
             let mut markers = app.world_mut().resource_mut::<MapMarkers>();
             markers.by_zone.insert(
                 230,
-                vec![MapMarker {
-                    world: Vec3 {
+                vec![MapMarker::at(
+                    Vec3 {
                         x: AILEVIA_X,
                         y: 0.0,
                         z: AILEVIA_Z,
                     },
-                    label: "Ailevia".into(),
-                }],
+                    "Ailevia",
+                )],
             );
             app.world_mut().resource_mut::<MapView>().visible_aabb = Some(test_aabb());
             run_draw(&mut app);

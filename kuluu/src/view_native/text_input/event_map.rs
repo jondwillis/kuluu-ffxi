@@ -86,9 +86,9 @@ fn upsert_event_marker(
     };
     let zone = markers.by_zone.entry(map_id).or_default();
     if let Some(slot) = zone.iter_mut().find(|m| m.label == label) {
-        slot.world = world;
+        slot.world = Some(world);
     } else {
-        zone.push(kuluu_render::hud::map_screen::MapMarker { world, label });
+        zone.push(kuluu_render::hud::map_screen::MapMarker::at(world, label));
     }
     world
 }
@@ -253,8 +253,8 @@ mod tests {
         let markers = world.resource::<MapMarkers>();
         assert_eq!(markers.for_zone(230).len(), 1);
         assert_eq!(markers.for_zone(230)[0].label, "Ailevia");
-        assert_eq!(markers.for_zone(230)[0].world.x, -10.264);
-        assert_eq!(markers.for_zone(230)[0].world.z, -0.363);
+        assert_eq!(markers.for_zone(230)[0].world.unwrap().x, -10.264);
+        assert_eq!(markers.for_zone(230)[0].world.unwrap().z, -0.363);
 
         push(
             &mut world,
@@ -269,7 +269,7 @@ mod tests {
 
         let markers = world.resource::<MapMarkers>();
         assert_eq!(markers.for_zone(230).len(), 1);
-        assert_eq!(markers.for_zone(230)[0].world.x, -10.0);
+        assert_eq!(markers.for_zone(230)[0].world.unwrap().x, -10.0);
     }
 
     #[test]
@@ -339,7 +339,7 @@ mod tests {
             "the marker persists for the player's later /map"
         );
         assert_eq!(markers.for_zone(230)[0].label, "Ailevia");
-        assert_eq!(markers.for_zone(230)[0].world.x, -10.264);
-        assert_eq!(markers.for_zone(230)[0].world.z, -0.363);
+        assert_eq!(markers.for_zone(230)[0].world.unwrap().x, -10.264);
+        assert_eq!(markers.for_zone(230)[0].world.unwrap().z, -0.363);
     }
 }
