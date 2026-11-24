@@ -6114,30 +6114,26 @@
    "family": "transport",
    "scenario": "Chocobo rental refusal line names the 'chocobo license' key item",
    "status": "different",
-   "bead": "kuluu-next-f6s0.43",
-   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + pairs/cr3.png",
+   "bead": "kuluu-next-0x8c.1",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + pairs/cr3.png ; Kuluu re-trial 2026-11-23 artifacts/f6s0.43-c7a1 (t4 crop-02, crop-04; t1 crop-06) at 374e1b4a",
    "reason_class": "needs-fix",
-   "reason": "Kuluu prints 'you must possess  and have a high enough job level.' with the key item name missing.",
+   "reason": "Wording and key-item span now match ('a chocobo license'); Kuluu colours the key item in the green item colour, the reference in pale violet.",
    "identity": "november"
   },
   {
    "family": "transport",
    "scenario": "Chocobo stable debug menu header shows the chocobo name",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.43",
-   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + pairs/cr1.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prints unresolved '{ChocoboName:0}{ChocoboName:1}' placeholders.",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + pairs/cr1.png ; Kuluu re-trial 2026-11-23 artifacts/f6s0.43-c7a1 (t4 crop-02, crop-04; t1 crop-06) at 374e1b4a",
    "identity": "november"
   },
   {
    "family": "transport",
    "scenario": "Chocobo time-limit label (minutes) beside the mount icon",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.43",
-   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + pairs/ch1.png, pairs/cr8.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference labels the icon '44m'/'29m'; Kuluu draws the icon without minutes.",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + pairs/ch1.png, pairs/cr8.png ; Kuluu re-trial 2026-11-23 artifacts/f6s0.43-c7a1 (t4 crop-02, crop-04; t1 crop-06) at 374e1b4a",
    "identity": "november"
   },
   {
