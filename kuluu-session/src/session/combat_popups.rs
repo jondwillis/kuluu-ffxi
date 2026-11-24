@@ -1,11 +1,13 @@
 //! The 0x028 results the client shows as floating text over their target.
 //!
 //! Observed on the pinned reference (game 30261102_0, baseline profile): a melee hit, a
-//! critical hit and weapon-skill damage show their number, including zero; a melee miss
-//! shows "Miss!"; a closed skillchain shows its damage as a second number; a Cure that
-//! restores HP shows nothing. Spell damage and magic-burst damage show numbers in the
-//! earlier survey captures. Other result messages (parry, ranged attacks, job abilities,
-//! additional-effect damage) were not observed showing text and stay silent.
+//! critical hit, weapon-skill damage, spell damage, a ranged hit and Jump's damage show their
+//! number, including zero; a melee or ranged miss shows "Miss!"; a closed skillchain shows its
+//! damage as a second number; a Cure that restores HP shows nothing. Magic-burst damage shows a
+//! number in the earlier survey captures. docs/combat-popup-observations.md lists the trials.
+//! Ranged critical and "pummels" hits share the observed ranged hit's family and show too.
+//! Other result messages (parry, other job-ability forms, additional-effect damage) were not
+//! observed showing text and stay silent.
 
 use kuluu_snapshot::{CombatPopupResult, CombatPopupText};
 
@@ -19,6 +21,13 @@ const MSG_HIT_CRIT: u16 = 67;
 const MSG_DAMAGE: u16 = 185;
 const MSG_MAGIC_BURST_DAMAGE: u16 = 252;
 const MSG_DAMAGE_SECONDARY: u16 = 264;
+/// "<user> uses <ability>. <target> takes <n> points of damage.", Jump's result.
+const MSG_USES_JA_TAKE_DAMAGE: u16 = 317;
+const MSG_RANGED_HIT: u16 = 352;
+const MSG_RANGED_CRIT: u16 = 353;
+const MSG_RANGED_MISS: u16 = 354;
+const MSG_RANGED_SQUARELY: u16 = 576;
+const MSG_RANGED_PUMMELS: u16 = 577;
 /// "Skillchain: <property>. <target> takes <n> points of damage." for each chain property,
 /// Light (288) through Cosmic Elucidation (302).
 const MSG_SKILLCHAIN: std::ops::RangeInclusive<u16> = 288..=302;
@@ -30,8 +39,13 @@ fn main_text(message: u16, value: u32) -> Option<CombatPopupText> {
         | MSG_HIT_CRIT
         | MSG_DAMAGE
         | MSG_MAGIC_BURST_DAMAGE
-        | MSG_DAMAGE_SECONDARY => Some(CombatPopupText::Damage(value)),
-        MSG_HIT_MISS => Some(CombatPopupText::Miss),
+        | MSG_DAMAGE_SECONDARY
+        | MSG_USES_JA_TAKE_DAMAGE
+        | MSG_RANGED_HIT
+        | MSG_RANGED_CRIT
+        | MSG_RANGED_SQUARELY
+        | MSG_RANGED_PUMMELS => Some(CombatPopupText::Damage(value)),
+        MSG_HIT_MISS | MSG_RANGED_MISS => Some(CombatPopupText::Miss),
         _ => None,
     }
 }
@@ -216,6 +230,34 @@ mod tests {
         w.put(1, 4);
         w.result(0, 70, None);
         assert!(decode_battle2_popups(&w.bytes).is_none());
+    }
+
+    #[test]
+    fn ranged_hits_misses_and_jump_damage_show_text() {
+        let mut w = Bits::header(PC, 1, 2);
+        w.put(HARE, 32);
+        w.put(3, 4);
+        w.result(70, 352, None);
+        w.result(0, 354, None);
+        w.result(71, 576, None);
+        let (_, kind, results) = decode_battle2_popups(&w.bytes).expect("ranged popups");
+        assert_eq!(kind, 2);
+        let texts: Vec<_> = results.iter().map(|r| r.text).collect();
+        assert_eq!(
+            texts,
+            vec![
+                CombatPopupText::Damage(70),
+                CombatPopupText::Miss,
+                CombatPopupText::Damage(71)
+            ]
+        );
+
+        let mut w = Bits::header(PC, 1, 3);
+        w.put(HARE, 32);
+        w.put(1, 4);
+        w.result(46, 317, None);
+        let (_, _, results) = decode_battle2_popups(&w.bytes).expect("jump popup");
+        assert_eq!(results[0].text, CombatPopupText::Damage(46));
     }
 
     #[test]

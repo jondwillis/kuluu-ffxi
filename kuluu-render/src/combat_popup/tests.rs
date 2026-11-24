@@ -129,6 +129,51 @@ fn results_without_a_callback_show_after_the_fallback() {
     assert!(pending.is_empty());
 }
 
+#[test]
+fn a_spell_waits_past_the_swing_fallback_for_its_callback() {
+    let mut pending = PendingCombatPopups::default();
+    pending.park(PLAYER, 4, &[damage(HARE, 200)], 1.0);
+    let mut out = Vec::new();
+    pending.expire(1.0 + CALLBACK_FALLBACK_SECS + 1.6, &mut out);
+    assert!(out.is_empty(), "Stone reaches its callback about 4.6 s in");
+    pending.hit(PLAYER, &mut out);
+    assert_eq!(out, vec![damage(HARE, 200)]);
+
+    pending.park(PLAYER, 3, &[damage(HARE, 46)], 10.0);
+    out.clear();
+    pending.expire(10.0 + ACTION_CALLBACK_FALLBACK_SECS, &mut out);
+    assert_eq!(out, vec![damage(HARE, 46)], "an actor without a routine");
+}
+
+#[test]
+fn a_ranged_finish_shows_at_its_impact_delay() {
+    let mut pending = PendingCombatPopups::default();
+    pending.park(
+        PLAYER,
+        ffxi_proto::melee::CATEGORY_RANGED_FINISH,
+        &[damage(HARE, 70)],
+        1.0,
+    );
+    let mut out = Vec::new();
+    pending.expire(1.0 + RANGED_RELEASE_SECS - 0.01, &mut out);
+    assert!(out.is_empty());
+    pending.expire(1.0 + RANGED_RELEASE_SECS, &mut out);
+    assert_eq!(out, vec![damage(HARE, 70)]);
+}
+
+#[test]
+fn damage_on_another_player_shows_nothing_but_a_miss_still_shows() {
+    const OTHER: u32 = 0x0000_0008;
+    let pc = Some(kuluu_snapshot::EntityKind::Pc);
+    let mob = Some(kuluu_snapshot::EntityKind::Mob);
+    let me = Some(PLAYER);
+    assert!(!shows_on_screen(damage(OTHER, 1), pc, me));
+    assert!(shows_on_screen(miss(OTHER), pc, me));
+    assert!(shows_on_screen(damage(PLAYER, 1), pc, me));
+    assert!(shows_on_screen(damage(HARE, 43), mob, me));
+    assert!(shows_on_screen(damage(HARE, 43), None, me), "kind unknown");
+}
+
 fn popup_app(with_popups: bool) -> App {
     bevy::tasks::AsyncComputeTaskPool::get_or_init(Default::default);
     let mut app = App::new();
@@ -210,7 +255,7 @@ fn overlapping_popups_on_one_actor_coexist() {
         .resource_mut::<EventLog>()
         .push(ViewerEvent::CombatPopups {
             actor_id: PLAYER,
-            action_kind: ffxi_proto::melee::CATEGORY_SKILL_FINISH,
+            action_kind: ffxi_proto::melee::CATEGORY_BASIC_ATTACK,
             results: vec![damage(HARE, 591)],
         });
     app.update();

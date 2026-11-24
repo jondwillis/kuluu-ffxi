@@ -1,7 +1,8 @@
 //! Floating combat text: the damage number or "Miss!" a 0x028 result shows over its target.
 //!
 //! Observable baseline (pinned reference, game 30261102_0, baseline profile, 30 fps bursts):
-//! - One popup per result, centred above the struck actor just under its nameplate. A new
+//! - One popup per result, centred above the struck actor just under its nameplate. Damage on
+//!   another player character shows nothing, even in the party; a miss on one still shows. A new
 //!   popup on the same actor draws at the same place over an older one; popups do not stack.
 //! - Damage on another actor is near white over pink; damage on the local player is salmon
 //!   red; "Miss!" is light green. All have a dark outline and bold oblique wide glyphs, and
@@ -10,7 +11,10 @@
 //!   linear fade. During the first ten frames it bounces vertically in world space (a number
 //!   rises, drops and settles lower; "Miss!" mirrors that) and then holds still.
 //! - A popup appears when the attacker's routine reaches its damage callback (the hit), not on
-//!   packet arrival. A closed skillchain's number follows the chain effect by about 0.9 s.
+//!   packet arrival: a spell's number after its effect lands, a ranged number with the impact
+//!   spark. A closed skillchain's number follows the chain effect by about 0.9 s.
+//!
+//! docs/combat-popup-observations.md records the action-type and observer trials.
 //!
 //! Kuluu draws the text with its own DejaVu face and approximates the reference's vertical
 //! fill gradient with two tones.
@@ -20,7 +24,7 @@ use std::collections::{HashMap, VecDeque};
 use bevy::prelude::*;
 use bevy::text::{Font, FontSource};
 use ffxi_dat::scheduler::StageKind;
-use kuluu_snapshot::{CombatPopupResult, CombatPopupText, ViewerEvent};
+use kuluu_snapshot::{CombatPopupResult, CombatPopupText, EntityKind, ViewerEvent};
 
 use crate::camera::{nameplate_anchor, OperatorCamera};
 use crate::components::{InGameEntity, MountedRider, WorldEntity};
@@ -38,9 +42,15 @@ const FADE_IN_ALPHA: f32 = 0.45;
 /// The last fully opaque frame. Opacity falls linearly to zero at [`LIFETIME_FRAMES`].
 const FADE_OUT_START: f32 = 13.0;
 
-/// How long a 0x028's results wait for the attacker's damage callback. A weapon skill reaches
-/// it about two seconds in; an actor without a running routine releases its results here.
+/// How long a basic attack's swings wait for the attacker's damage callback. An actor without a
+/// running routine releases its results here.
 const CALLBACK_FALLBACK_SECS: f32 = 3.0;
+/// The same wait for every other category. A weapon skill reaches its callback about two seconds
+/// after its 0x028, Stone about 4.6 s; the reference shows Stone's number about 4.8 s after it.
+const ACTION_CALLBACK_FALLBACK_SECS: f32 = 8.0;
+/// A ranged finish runs no routine with a damage callback here, so its results show this long
+/// after the 0x028: the reference number fades in with the impact spark about 0.9 s after it.
+const RANGED_RELEASE_SECS: f32 = 0.9;
 /// Delay from the attacker's additional-effect stage to the skillchain number (reference:
 /// chain ring at frame 90, its number at frame 117).
 const SKILLCHAIN_DELAY_SECS: f32 = 0.9;
@@ -278,13 +288,19 @@ impl PendingCombatPopups {
     fn park(&mut self, actor_id: u32, action_kind: u8, results: &[CombatPopupResult], now: f32) {
         let (chain, main): (Vec<_>, Vec<_>) = results.iter().partition(|r| r.skillchain);
         if !main.is_empty() {
+            let swings = action_kind == ffxi_proto::melee::CATEGORY_BASIC_ATTACK;
+            let wait = match action_kind {
+                ffxi_proto::melee::CATEGORY_BASIC_ATTACK => CALLBACK_FALLBACK_SECS,
+                ffxi_proto::melee::CATEGORY_RANGED_FINISH => RANGED_RELEASE_SECS,
+                _ => ACTION_CALLBACK_FALLBACK_SECS,
+            };
             self.batches
                 .entry(actor_id)
                 .or_default()
                 .push_back(PendingBatch {
-                    swings: action_kind == ffxi_proto::melee::CATEGORY_BASIC_ATTACK,
+                    swings,
                     results: main.into_iter().collect(),
-                    deadline: now + CALLBACK_FALLBACK_SECS,
+                    deadline: now + wait,
                 });
         }
         if !chain.is_empty() {
@@ -418,7 +434,28 @@ fn release_combat_popups(
     pending.expire(now, &mut due);
     let self_id = state.snapshot.self_char_id;
     for result in due {
-        spawn_popup(&mut commands, &face, result, self_id);
+        let target_kind = q_id
+            .iter()
+            .find(|w| w.id == result.target_id)
+            .map(|w| w.kind);
+        if shows_on_screen(result, target_kind, self_id) {
+            spawn_popup(&mut commands, &face, result, self_id);
+        }
+    }
+}
+
+/// Whether a released result draws. Damage on a player character other than the local player
+/// shows nothing, in or out of the party; a miss on that player still shows "Miss!".
+fn shows_on_screen(
+    result: CombatPopupResult,
+    target_kind: Option<EntityKind>,
+    self_id: Option<u32>,
+) -> bool {
+    match result.text {
+        CombatPopupText::Miss => true,
+        CombatPopupText::Damage(_) => {
+            target_kind != Some(EntityKind::Pc) || self_id == Some(result.target_id)
+        }
     }
 }
 
