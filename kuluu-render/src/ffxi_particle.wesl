@@ -73,6 +73,9 @@ const PATH_MMB_TEXTURED: f32 = 2.0;
 // gamma-space output is linearised before fog and blending (kuluu-next-39d: the
 // N San d'Oria canal sheets wt00..wt12 and the fountain surface funs).
 const PATH_MMB_UNTEXTURED: f32 = 3.0;
+// The same table for additive sheets: the alpha-weighted sum is linearised as one value just
+// before blending (the San d'Oria Mog House hearth glow dn00).
+const PATH_MMB_UNTEXTURED_ADD: f32 = 4.0;
 
 // d3d8types.h D3DTOP_MODULATE2X / MODULATE4X — the per-stage gains of every table above.
 const STAGE_MODULATE_2X: f32 = 2.0;
@@ -237,6 +240,11 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
         {
             let ray = normalize(in.world_position.xyz - view_bindings::view.world_position);
             return sky_layer_add(sky, ray, color.rgb, color.a);
+        }
+        // The reference adds this gamma-space sum to the stored bytes. Adding its linear
+        // value is exact over black, and somewhat darker than the gamma sum over lit geometry.
+        if (data.params.w == PATH_MMB_UNTEXTURED_ADD) {
+            return vec4<f32>(srgb_to_linear(color.rgb * color.a), 0.0);
         }
         @if(SOFT_LAMP_GLOW)
         return vec4<f32>(color.rgb * color.a / (vec3<f32>(1.0) + color.rgb * color.a), 0.0);

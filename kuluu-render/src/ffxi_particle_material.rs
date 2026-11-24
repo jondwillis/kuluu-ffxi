@@ -36,6 +36,7 @@ const PATH_D3M_TEXTURED: f32 = 0.0;
 const PATH_D3M_UNTEXTURED: f32 = 1.0;
 const PATH_MMB_TEXTURED: f32 = 2.0;
 const PATH_MMB_UNTEXTURED: f32 = 3.0;
+pub(crate) const PATH_MMB_UNTEXTURED_ADD: f32 = 4.0;
 
 // Forward depth bias for every particle element. Wash volumes like South Gustaberg's
 // ghu1 are copies of the wall geometry drawn additively on top of it; without a bias
@@ -61,15 +62,18 @@ impl D3mDrawPath {
         }
     }
 
-    /// The untextured MMB table linearises its gamma-space output only for
-    /// alpha-blended sheets, the case matched against the reference
-    /// (kuluu-next-39d: N San d'Oria canal WT00 and fountain funs). Additive and
-    /// subtractive sheets (lamp cut-outs) keep the shared table.
+    /// D3D blends the untextured MMB table's output as stored gamma bytes, and the
+    /// view target is linear. An alpha-blended sheet linearises its colour before
+    /// blending (kuluu-next-39d: N San d'Oria canal WT00 and fountain funs). An
+    /// additive sheet linearises its alpha-weighted sum, which is exact over black
+    /// (kuluu-next-fk50.34: the San d'Oria Mog House hearth glow dn00 over the
+    /// brick). Subtractive sheets keep the shared table; no reference comparison
+    /// covers them yet (kuluu-next-cpc).
     fn stage_selector(self, blend: D3mBlendMode) -> f32 {
-        if self == Self::MmbUntextured && blend == D3mBlendMode::Blended {
-            PATH_MMB_UNTEXTURED
-        } else {
-            self.selector()
+        match (self, blend) {
+            (Self::MmbUntextured, D3mBlendMode::Blended) => PATH_MMB_UNTEXTURED,
+            (Self::MmbUntextured, D3mBlendMode::Additive) => PATH_MMB_UNTEXTURED_ADD,
+            _ => self.selector(),
         }
     }
 }
@@ -496,10 +500,10 @@ mod tests {
         assert!(FfxiParticleMaterialKey::from(&m).depth_write);
     }
 
-    /// kuluu-next-39d: only an alpha-blended untextured MMB sheet linearises its
-    /// output; additive ones and the untextured D3m table keep the shared table.
+    /// Blended and additive untextured MMB sheets linearise their gamma output;
+    /// subtractive ones and the untextured D3m table keep the shared table.
     #[test]
-    fn only_blended_untextured_mmb_linearises() {
+    fn untextured_mmb_blended_and_additive_linearise() {
         let mut def = ParticleGeneratorDef {
             blend: ParticleBlend::Blend,
             ..Default::default()
@@ -521,8 +525,13 @@ mod tests {
         def.blend = ParticleBlend::Additive;
         assert_eq!(
             selector(&def, D3mDrawPath::MmbUntextured),
+            PATH_MMB_UNTEXTURED_ADD
+        );
+        assert_eq!(
+            selector(&def, D3mDrawPath::D3mUntextured),
             PATH_D3M_UNTEXTURED
         );
+        assert_eq!(selector(&def, D3mDrawPath::Mmb), PATH_MMB_TEXTURED);
         def.blend = ParticleBlend::Subtract;
         assert_eq!(
             selector(&def, D3mDrawPath::MmbUntextured),

@@ -8393,6 +8393,44 @@ mod tests {
         );
     }
 
+    // The San d'Oria Mog House (myroom 289, file 389) lights its hearth with zone generator
+    // `lig1`, an additive glow on the untextured MMB shell `dn00` drawn over the brick back.
+    // It must ride the untextured MMB table and linearise its additive sum; adding the gamma
+    // value as linear light drew the opening as a flat pale panel. Skips without a retail
+    // install.
+    #[test]
+    fn mog_house_hearth_glow_linearises_its_additive_sum() {
+        const SANDORIA_MOG_HOUSE: u32 = 389;
+        const HEARTH_GLOW_MESH: [u8; 4] = *b"dn00";
+        let Some(assets) = retail_assets(SANDORIA_MOG_HOUSE) else {
+            return;
+        };
+        let root = ffxi_dat::archive::open_test_install().expect("retail_assets opened it");
+        let bytes = std::fs::read(root.resolve(SANDORIA_MOG_HOUSE).unwrap().path_under(&root))
+            .expect("retail_assets read it");
+        let def = ffxi_dat::walk(&bytes)
+            .filter_map(Result::ok)
+            .filter(|c| {
+                ffxi_dat::ChunkKind::from_u8(c.kind) == Some(ffxi_dat::ChunkKind::Generator)
+            })
+            .filter_map(|c| ParticleGeneratorDef::parse(c.data).ok().flatten())
+            .find(|d| d.mesh_id == HEARTH_GLOW_MESH)
+            .expect("file 389 declares the hearth glow generator");
+        assert!(def.auto_run);
+        assert_eq!(def.blend, ffxi_dat::particle_gen::ParticleBlend::Additive);
+
+        let mut images = Assets::<Image>::default();
+        let (_, _, tex, path) =
+            resolve_zone_mesh(&assets, &def, &mut images, false).expect("dn00 resolves");
+        assert_eq!(path, D3mDrawPath::MmbUntextured);
+        assert!(tex.is_none(), "dn00 carries no texture name");
+        let material = FfxiParticleMaterial::for_def(&def, tex, 0, path);
+        assert_eq!(
+            material.data.params.w,
+            crate::ffxi_particle_material::PATH_MMB_UNTEXTURED_ADD
+        );
+    }
+
     // Only an axial camera billboard reorients with the eye position, so only it may put the
     // camera translation in the rebuild key; every other generator would rebuild its mesh on
     // every step the camera takes (kuluu-b5nt).
