@@ -2947,12 +2947,12 @@
   {
    "family": "combat",
    "scenario": "Floating damage numbers and 'Miss!' over the struck actor (melee, weapon skill, skillchain, spell)",
-   "status": "missing",
-   "bead": "kuluu-next-ptu4.3",
-   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/eng3.png, artifacts/parity-survey-61fc/w8/pairs/sc1-a-ref2.png, artifacts/parity-survey-61fc/w8/pairs/sc1-b-ref2.png, artifacts/parity-survey-61fc/w8/pairs/sc1-a-nat2.png",
+   "status": "different",
+   "bead": "kuluu-next-ptu4.20",
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/eng3.png, artifacts/parity-survey-61fc/w8/pairs/sc1-a-ref2.png, artifacts/parity-survey-61fc/w8/pairs/sc1-b-ref2.png, artifacts/parity-survey-61fc/w8/pairs/sc1-a-nat2.png ; Kuluu re-trial 2026-11-23 artifacts/ptu4.3-c7a1/n2 and pair-miss-number.png at fca3cf44: melee, weapon skill, skillchain and Miss! match",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference shows '349', '12', 'Miss!' over the target; Kuluu shows none."
+   "reason": "Melee, weapon skill, skillchain and Miss! popups now match the reference; spell damage popups are not yet paired."
   },
   {
    "family": "combat",
@@ -12020,7 +12020,7 @@
    "family": "config",
    "scenario": "Config > Misc.: On-screen damage display Log/Both/Screen choice",
    "status": "missing",
-   "bead": "kuluu-next-ptu4.3",
+   "bead": "kuluu-next-vxne.22",
    "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/pg_misc.png)",
    "identity": "november",
    "reason_class": "needs-fix",
