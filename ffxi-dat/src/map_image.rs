@@ -18,7 +18,9 @@ pub fn status_icon_at(dat_bytes: &[u8], status_id: u16) -> Option<GraphicImage> 
     let block_start = id * STATUS_ICON_BLOCK_STRIDE + STATUS_ICON_GRAPHIC_OFFSET;
     let block_end = (id + 1) * STATUS_ICON_BLOCK_STRIDE;
     let chunk = dat_bytes.get(block_start..block_end)?;
-    parse_graphic(chunk).ok().flatten().map(|(img, _)| img)
+    // Status icons are flag 0x91 but their 8bpp palettes carry half-range alpha
+    // (transparent background), like item icons.
+    parse_graphic_icon(chunk).ok().flatten().map(|(img, _)| img)
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -563,5 +565,34 @@ mod tests {
 
         assert_eq!(&img.rgba[8..12], &[0xFF, 0, 0, 0xFF]);
         assert_eq!(&img.rgba[12..16], &[0, 0, 0, 0xFF]);
+    }
+
+    #[test]
+    fn status_icon_at_honors_half_range_palette_alpha() {
+        let mut graphic = vec![0x91u8];
+        graphic.extend_from_slice(b"sts_icon");
+        graphic.extend_from_slice(b"st02_8  ");
+        graphic.extend_from_slice(&40u32.to_le_bytes());
+        graphic.extend_from_slice(&2i32.to_le_bytes());
+        graphic.extend_from_slice(&1i32.to_le_bytes());
+        graphic.extend_from_slice(&1u16.to_le_bytes());
+        graphic.extend_from_slice(&8u16.to_le_bytes());
+        graphic.extend_from_slice(&0u32.to_le_bytes());
+        graphic.extend_from_slice(&[0u8; 12]);
+        graphic.extend_from_slice(&2u32.to_le_bytes());
+        graphic.extend_from_slice(&[0u8; 4]);
+        graphic.extend_from_slice(&[0, 0, 0, 0, 0x11, 0x22, 0x33, 0x80]);
+        graphic.extend_from_slice(&[0, 1, 0, 0]);
+
+        let mut sheet = vec![0u8; STATUS_ICON_BLOCK_STRIDE];
+        sheet[STATUS_ICON_GRAPHIC_OFFSET..STATUS_ICON_GRAPHIC_OFFSET + graphic.len()]
+            .copy_from_slice(&graphic);
+
+        let img = status_icon_at(&sheet, 0).expect("block 0 decodes");
+        assert_eq!(
+            img.rgba[3], 0,
+            "palette index 0 is the transparent background"
+        );
+        assert_eq!(&img.rgba[4..8], &[0x33, 0x22, 0x11, 0xFF]);
     }
 }
