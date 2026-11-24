@@ -1,0 +1,23 @@
+{
+  "scenario": "Survival Guide ordinary travel between Bastok Mines and Zeruhn Mines",
+  "reference": {
+    "pin": "4cb22de1",
+    "game": "30261102_0",
+    "profile": "baseline-z8ag552f",
+    "settings": "36 effective scalar settings matched; no White key item"
+  },
+  "kuluu": {
+    "binary_sha256": "d69c8a09e521551798c04eb6a8e377ff1276a806a4ead11efbcbb8168ad2979b",
+    "profile": "Minimum, 30 FPS, scale 1"
+  },
+  "fixture": "Both characters had both guides registered, 1999 gil and 49 tabs; Rhapsody in White absent.",
+  "observations": [
+    "Both refused the 50-tab option with You do not have enough tabs. Currency and position remained unchanged.",
+    "Both accepted the 1000-gil fare, displayed a departure effect, retained 49 tabs and arrived at Zeruhn Mines zone 172, (-10.050, 0, 5.810), with 999 gil.",
+    "Both refused the 1000-gil return fare with You do not have enough gil. Currency and position remained unchanged."
+  ],
+  "limits": "Effect timing, packet count, discounted offers and settlement were not compared.",
+  "evidence": "artifacts/guide11-gil-20261123: tabs-short-attempt, gil-arrival and gil-short-attempt captures; seed.tsv, tabs-short.tsv, gil-paid.tsv and gil-short.tsv.",
+  "cleanup": "Both clients exited normally; both private fixture snapshots restored byte-for-byte; owned session cleared and services stopped.",
+  "bead": "kuluu-next-f6s0.20.11"
+}

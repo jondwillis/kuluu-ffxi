@@ -13850,6 +13850,15 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "With Area Display on, the reference draws a blue ground circle while selecting self. With it off, the circle disappears. Kuluu shows the target prompt and cursor but omits the circle with either setting."
+  },
+  {
+   "family": "npc",
+   "scenario": "Survival Guide: gil fare and one-short refusals",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20.11",
+   "evidence": "docs/survival-guide-gil-trial-20261123.json",
+   "identity": "november",
+   "reason": "Both refused 50 tabs at 49, accepted 1,000 gil from 1,999 and arrived at the same destination, then refused a 1,000-gil return at 999. Refusals retained balances and position. Discount and effect timing remain separate."
   }
  ]
 }
