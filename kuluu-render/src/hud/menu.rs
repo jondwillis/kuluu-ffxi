@@ -1246,11 +1246,16 @@ fn apply_display_order(order: &[u8], rows: &mut [DynamicMenuRow]) {
     });
 }
 
-/// The display order Options Auto writes on Yes: the Inventory's rows in
-/// [`items_auto_sort_key`] order.
-pub fn items_auto_order(snap: &kuluu_snapshot::SceneSnapshot) -> Vec<u8> {
+/// The display order Sort Type 1 writes on Auto Yes and on an item arrival:
+/// the Inventory's rows by [`ItemSortValues::key`], ties in slot order.
+///
+/// [`ItemSortValues::key`]: super::item_detail::ItemSortValues::key
+pub fn items_auto_order(
+    snap: &kuluu_snapshot::SceneSnapshot,
+    values: &super::item_detail::ItemSortValues,
+) -> Vec<u8> {
     let mut rows = inventory_rows(snap, ffxi_proto::map::container::LOC_INVENTORY, &[]);
-    rows.sort_by_key(items_auto_sort_key);
+    rows.sort_by_key(|row| values.key(item_row_sort_key(row)));
     rows.iter().filter_map(item_row_slot).collect()
 }
 
@@ -1396,20 +1401,12 @@ pub fn emote_command_word(id: u8) -> String {
         .unwrap_or_else(|| format!("emote{id}"))
 }
 
-/// Items Auto order: usable items, then weapons, then armor, then everything
-/// else, each by item id (docs/config-page-observations.md, "Gameplay
-/// consumers": crystals, medicine and food, Onion Sword, armor ascending,
-/// ores). Groups follow the item DAT id ranges. Only ids 4096 to 4509 were
-/// seen in the first group; the rest of its range is assumed.
-fn items_auto_sort_key(row: &DynamicMenuRow) -> (u8, u16) {
-    item_auto_sort_key(item_row_sort_key(row))
-}
-
 pub(super) const SORT_GROUP_WEAPON: u8 = 1;
 pub(super) const SORT_GROUP_ARMOR: u8 = 2;
 
-/// Shared category/item order for Items Auto and Equipment.
-/// Equipment ignores the Items window's saved display order.
+/// Item category by DAT id range: usable items, weapons, armor, then the
+/// rest. Items and Equipment sort by the DAT sort value; this is their
+/// approximate fallback when the item DAT is unavailable.
 pub(super) fn item_auto_sort_key(id: u16) -> (u8, u16) {
     let group = match id {
         0x1000..=0x1FFF => 0,
@@ -2891,7 +2888,7 @@ mod tests {
     }
 
     #[test]
-    fn items_auto_orders_usables_weapons_armor_then_the_rest() {
+    fn items_auto_fallback_orders_usables_weapons_armor_then_the_rest() {
         // zdd16-sort inventory: slots 1-6 Boots, Slacks, Tunic, Gloves,
         // Onion Sword, Adventurer Cpn.; frame 29 is the Auto order. Meat
         // Jerky and Fire Crystal lead it in the Gameplay consumers trial.
@@ -2907,7 +2904,8 @@ mod tests {
                 },
             })
             .collect();
-        rows.sort_by_key(items_auto_sort_key);
+        let values = crate::hud::item_detail::ItemSortValues::default();
+        rows.sort_by_key(|row| values.key(item_row_sort_key(row)));
         let ids: Vec<u16> = rows.iter().map(item_row_sort_key).collect();
         assert_eq!(ids, [4096, 4376, 16534, 12631, 12754, 12883, 13005, 536]);
     }
@@ -2953,7 +2951,10 @@ mod tests {
 
     #[test]
     fn auto_order_lists_the_inventory_in_auto_key_order() {
-        let order = items_auto_order(&mh_snapshot());
+        let order = items_auto_order(
+            &mh_snapshot(),
+            &crate::hud::item_detail::ItemSortValues::default(),
+        );
         assert_eq!(order, [1]);
     }
 

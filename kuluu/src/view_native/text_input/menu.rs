@@ -1120,11 +1120,9 @@ pub(super) fn handle_menu_key(
                             level.cursor = 0;
                         }
                     }
-                    // Auto answered Yes: send ITEM_STACK and list the server's
-                    // refreshed inventory in slot order. The reference rebuilds
-                    // the list from the server's reply (g5 b5-9, kuluu-next-zdd.71).
+                    // Auto answered Yes: send ITEM_STACK. The display order
+                    // follows the Sort Type in item_detail::apply_items_auto_order.
                     Some(SortOptionId::Auto) => {
-                        sort_options.order.clear();
                         if let Err(e) = cmd_tx.try_send(AgentCommand::StackInventory {
                             container: ffxi_proto::map::container::LOC_INVENTORY,
                         }) {

@@ -105,9 +105,9 @@ kuluu-next-vxne.5.
   sends nothing on arrival; the new item is appended to the display order.
 - Items > Options > Auto > Yes sends the same 0x03A, with Sort ON or OFF.
   Manual moves send nothing.
-- Type 1 re-sorts the display order on arrival and on Auto. Category order:
-  general items (crystals first), weapons, armor, then materials. Inside a
-  category the order is ascending item id.
+- Type 1 re-sorts the display order on arrival and on Auto. The order is
+  ascending item DAT sort value, then item id
+  (docs/items-auto-sort-observations.md).
 - Type 2 sends the same 0x03A but did not change the display order, on
   arrival or on Auto. New items were appended. Its name sort and stacking
   were not observable against this LSB server.

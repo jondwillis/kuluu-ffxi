@@ -215,14 +215,19 @@ fn format_races(races_mask: u16) -> String {
 /// (artifacts/zdd16-sort-20261031 frames 12, 33, 57, 60).
 ///
 /// `order` is the Inventory display order as slot indices. The reference
-/// keeps it client-side and per character across relogs; Auto Yes rewrites
-/// it and Manual moves edit it (artifacts/zdd19-items-20261031). Empty means
-/// slot order. The kuluu crate loads and saves it per character.
+/// keeps it client-side and per character across relogs; Auto Yes under
+/// Sort Type 1 rewrites it and Manual moves edit it
+/// (docs/items-auto-sort-observations.md). Empty means slot order. The kuluu
+/// crate loads and saves it per character.
+///
+/// `auto_pending` is set by an Auto Yes from either input path.
+/// [`apply_items_auto_order`] applies the configured Sort Type and clears it.
 #[derive(Resource, Debug, Clone, Default)]
 pub struct SortOptions {
     pub auto: bool,
     pub cursor: SortOptionId,
     pub order: Vec<u8>,
+    pub auto_pending: bool,
 }
 
 /// Which pane of the Items window has keyboard focus. The item list owns focus
@@ -378,6 +383,7 @@ pub fn sort_pane_key(
             }
             SortPaneKey::Confirm if yes => {
                 sort.auto = true;
+                sort.auto_pending = true;
                 focus.exit_sort();
                 Some(SortOptionId::Auto)
             }
@@ -413,13 +419,128 @@ pub struct ItemAutoSort {
     pub kind: ItemSortType,
 }
 
-/// Type 1 re-sorts the Items list when an item arrives. Type 2 leaves the
-/// list as it is (docs/config-page-observations.md, "Gameplay consumers").
+/// Type 1 re-sorts the Items list on Auto Yes and when an item arrives with
+/// Sort ON. Type 2 sends the same request but leaves the list as it is
+/// (docs/items-auto-sort-observations.md).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum ItemSortType {
     #[default]
     One,
     Two,
+}
+
+/// Items sort state: arrival detection, DAT sort values, Auto Yes policy.
+/// The Items menu owns the list and its input; this plugin owns only the
+/// display order those inputs request.
+pub struct ItemAutoSortPlugin;
+
+impl Plugin for ItemAutoSortPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<InventoryArrivals>()
+            .init_resource::<ItemSortValues>()
+            .add_systems(
+                Update,
+                (
+                    prepare_item_sort_values,
+                    apply_items_auto_order,
+                    sort_arriving_items_system,
+                )
+                    .chain(),
+            );
+    }
+}
+
+/// Item DAT sort values for the Inventory's items, keyed by item id. `None`
+/// records an item the DAT has no value for.
+///
+/// The reference's Type 1 order is ascending DAT sort value, then item id
+/// (docs/items-auto-sort-observations.md). Equipment uses the same value.
+#[derive(Resource, Debug, Default)]
+pub struct ItemSortValues {
+    values: std::collections::HashMap<u16, Option<u16>>,
+}
+
+impl ItemSortValues {
+    /// Sort key for `item`. Without a DAT value it falls back to an
+    /// approximate value for the item's id range, so usable items lead,
+    /// then weapons, armor and everything else.
+    pub fn key(&self, item: u16) -> (u16, u16) {
+        let value = self
+            .values
+            .get(&item)
+            .copied()
+            .flatten()
+            .unwrap_or_else(|| match super::menu::item_auto_sort_key(item).0 {
+                0 => 200,
+                super::menu::SORT_GROUP_WEAPON => 10_000,
+                super::menu::SORT_GROUP_ARMOR => 50_000,
+                _ => 65_000,
+            });
+        (value, item)
+    }
+
+    #[cfg(test)]
+    pub(crate) fn insert(&mut self, item: u16, value: Option<u16>) {
+        self.values.insert(item, value);
+    }
+}
+
+/// Reads DAT sort values for Inventory items not yet looked up. Waits while
+/// the item DAT is unavailable; [`ItemSortValues::key`] falls back meanwhile.
+fn prepare_item_sort_values(
+    scene: Res<crate::snapshot::SceneState>,
+    root: Option<Res<super::item_dat_root::ItemDatRoot>>,
+    cache: Option<ResMut<super::item_dat_root::ItemIconCache>>,
+    mut sort_values: ResMut<ItemSortValues>,
+) {
+    let (Some(root), Some(mut cache)) = (root, cache) else {
+        return;
+    };
+    if !scene.is_changed() {
+        return;
+    }
+    let Some(bag) = scene
+        .snapshot
+        .container(ffxi_proto::map::container::LOC_INVENTORY)
+    else {
+        return;
+    };
+    let mut missing: Vec<u16> = bag
+        .items
+        .iter()
+        .map(|item| item.item_no)
+        .filter(|id| !sort_values.values.contains_key(id))
+        .collect();
+    if missing.is_empty() {
+        return;
+    }
+    let Some(table) = cache.table(&root) else {
+        return;
+    };
+    missing.sort_unstable();
+    missing.dedup();
+    for id in missing {
+        sort_values.values.insert(id, table.sort_value(id));
+    }
+}
+
+/// Applies an Auto Yes: Type 1 rewrites the display order to
+/// [`super::menu::items_auto_order`]; Type 2 keeps it. The ITEM_STACK
+/// request goes out from the input path that answered the prompt.
+pub fn apply_items_auto_order(
+    auto_sort: Option<Res<ItemAutoSort>>,
+    scene: Res<crate::snapshot::SceneState>,
+    sort_values: Res<ItemSortValues>,
+    mut sort: ResMut<SortOptions>,
+) {
+    if !sort.auto_pending {
+        return;
+    }
+    sort.auto_pending = false;
+    let kind = auto_sort.map(|a| a.kind).unwrap_or_default();
+    if kind == ItemSortType::One {
+        sort.order = super::menu::items_auto_order(&scene.snapshot, &sort_values);
+    }
 }
 
 /// The Inventory as last seen in a zone, to tell an arriving item from a
@@ -444,8 +565,9 @@ fn item_arrived(before: &[(u8, u16, u32)], now: &[(u8, u16, u32)]) -> bool {
 
 /// Inventory Sort ON: each item arrival sends ITEM_STACK (c2s 0x03A), and
 /// Type 1 also rewrites the display order to the Auto order. With Sort OFF
-/// the new item follows the saved order, at the end of the list
-/// (docs/config-page-observations.md, "Gameplay consumers").
+/// the new item follows the saved order, at the end of the list, also when
+/// it lands in a slot an earlier merge emptied
+/// (docs/items-auto-sort-observations.md).
 ///
 /// The reference sends the request about 0.4 s after the arrival; this sends
 /// it on the frame the arrival shows. The Inventory is not compared during an
@@ -454,6 +576,7 @@ fn item_arrived(before: &[(u8, u16, u32)], now: &[(u8, u16, u32)]) -> bool {
 pub fn sort_arriving_items_system(
     auto_sort: Option<Res<ItemAutoSort>>,
     scene: Res<crate::snapshot::SceneState>,
+    sort_values: Res<ItemSortValues>,
     mut arrivals: ResMut<InventoryArrivals>,
     mut sort: ResMut<SortOptions>,
     mut sort_req: MessageWriter<InventorySortRequested>,
@@ -476,12 +599,23 @@ pub fn sort_arriving_items_system(
     let Some(before) = arrivals.seen.replace(now.clone()) else {
         return;
     };
+    // A slot that empties leaves the display order, so a later item in that
+    // slot is appended like any arrival. Observed after an Auto merge; drops
+    // and uses are assumed to behave the same.
+    let vacated: Vec<u8> = before
+        .iter()
+        .map(|&(index, ..)| index)
+        .filter(|&index| !now.iter().any(|&(i, ..)| i == index))
+        .collect();
+    if sort.order.iter().any(|slot| vacated.contains(slot)) {
+        sort.order.retain(|slot| !vacated.contains(slot));
+    }
     let auto_sort = auto_sort.map(|auto_sort| *auto_sort).unwrap_or_default();
     if !auto_sort.enabled || !item_arrived(&before, &now) {
         return;
     }
     if auto_sort.kind == ItemSortType::One {
-        sort.order = super::menu::items_auto_order(snap);
+        sort.order = super::menu::items_auto_order(snap, &sort_values);
     }
     sort_req.write(InventorySortRequested {
         container: CONTAINER,
@@ -537,6 +671,7 @@ mod tests {
         app.add_message::<InventorySortRequested>()
             .init_resource::<crate::snapshot::SceneState>()
             .init_resource::<InventoryArrivals>()
+            .init_resource::<ItemSortValues>()
             .init_resource::<SortOptions>()
             .insert_resource(auto_sort)
             .add_systems(Update, sort_arriving_items_system);
@@ -584,6 +719,94 @@ mod tests {
         assert_eq!(sort_requests(&mut app), 0, "one request for one arrival");
     }
 
+    /// Sort values from the 30261102_0 item DAT for the zdd.72 fixture.
+    fn fixture_values() -> ItemSortValues {
+        let mut values = ItemSortValues::default();
+        for (item, value) in [
+            (4096, 0),
+            (4098, 0),
+            (605, 200),
+            (4112, 200),
+            (16465, 10199),
+            (17284, 12272),
+            (21272, 11499),
+            (28652, 50099),
+            (12631, 50299),
+            (536, 65000),
+            (856, 65000),
+        ] {
+            values.insert(item, Some(value));
+        }
+        values
+    }
+
+    #[test]
+    fn the_sort_key_is_the_dat_value_then_the_item_id() {
+        let values = fixture_values();
+        let mut ids = [
+            856u16, 12631, 4112, 28652, 17284, 605, 21272, 4098, 536, 16465, 4096,
+        ];
+        ids.sort_by_key(|&id| values.key(id));
+        // docs/items-auto-sort-observations.md: Pickaxe after the crystals,
+        // Troll Gun before Chakram, the shield before the tunic.
+        assert_eq!(
+            ids,
+            [4096, 4098, 605, 4112, 16465, 21272, 17284, 28652, 12631, 536, 856]
+        );
+        // Without a DAT value an item falls back to its id range.
+        assert_eq!(values.key(4413), (200, 4413));
+        assert_eq!(values.key(17174), (10_000, 17174));
+        assert_eq!(values.key(13005), (50_000, 13005));
+        assert_eq!(values.key(1126), (65_000, 1126));
+        let mut values = values;
+        values.insert(1126, None);
+        assert_eq!(values.key(1126), (65_000, 1126));
+    }
+
+    fn auto_yes_app(kind: ItemSortType) -> App {
+        let mut app = App::new();
+        app.init_resource::<crate::snapshot::SceneState>()
+            .insert_resource(fixture_values())
+            .insert_resource(ItemAutoSort {
+                enabled: false,
+                kind,
+            })
+            .insert_resource(SortOptions {
+                order: vec![2, 1],
+                auto_pending: true,
+                ..Default::default()
+            })
+            .add_systems(Update, apply_items_auto_order);
+        // Slots: Chakram, Troll Gun, Pickaxe, Fire Crystal.
+        set_inventory(
+            &mut app,
+            &[
+                slot(1, 17284, 1),
+                slot(2, 21272, 1),
+                slot(3, 605, 1),
+                slot(4, 4096, 8),
+            ],
+        );
+        app.update();
+        app
+    }
+
+    #[test]
+    fn auto_yes_under_type_1_writes_the_dat_order() {
+        let app = auto_yes_app(ItemSortType::One);
+        let sort = app.world().resource::<SortOptions>();
+        assert_eq!(sort.order, [4, 3, 2, 1]);
+        assert!(!sort.auto_pending);
+    }
+
+    #[test]
+    fn auto_yes_under_type_2_keeps_the_display_order() {
+        let app = auto_yes_app(ItemSortType::Two);
+        let sort = app.world().resource::<SortOptions>();
+        assert_eq!(sort.order, [2, 1]);
+        assert!(!sort.auto_pending);
+    }
+
     #[test]
     fn sort_on_type_2_asks_the_server_and_keeps_the_list() {
         let mut app = arrival_app(ItemAutoSort {
@@ -593,6 +816,20 @@ mod tests {
         crystal_arrives(&mut app);
         assert_eq!(sort_requests(&mut app), 1);
         assert!(app.world().resource::<SortOptions>().order.is_empty());
+    }
+
+    #[test]
+    fn an_item_in_a_vacated_slot_is_appended() {
+        let mut app = arrival_app(ItemAutoSort::default());
+        app.world_mut().resource_mut::<SortOptions>().order = vec![2, 1];
+        // A merge empties slot 1; the next item lands there.
+        set_inventory(&mut app, &[slot(2, 640, 1)]);
+        app.update();
+        assert_eq!(app.world().resource::<SortOptions>().order, [2]);
+        set_inventory(&mut app, &[slot(1, 4097, 1), slot(2, 640, 1)]);
+        app.update();
+        assert_eq!(app.world().resource::<SortOptions>().order, [2]);
+        assert_eq!(sort_requests(&mut app), 0);
     }
 
     #[test]
@@ -895,6 +1132,7 @@ mod tests {
             Some(SortOptionId::Auto)
         );
         assert!(sort.auto);
+        assert!(sort.auto_pending, "Yes asks for the Sort Type's order");
         assert_eq!(focus, ItemMenuFocus::List);
     }
 
@@ -912,6 +1150,7 @@ mod tests {
         sort_pane_key(&mut focus, &mut sort, SortPaneKey::Exit);
         assert_eq!(focus, ItemMenuFocus::Sort(SortOptionId::Auto));
         assert!(!sort.auto);
+        assert!(!sort.auto_pending);
     }
 
     #[test]
