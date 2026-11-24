@@ -904,6 +904,46 @@ mod tests {
             .all(|node| node.position_type == PositionType::Absolute));
     }
 
+    /// The mounted effect (252) is an ordinary status-list entry: the ribbon
+    /// shows one chip while it is present and hides it once the server drops it.
+    #[test]
+    fn mounted_effect_shows_one_chip_until_it_leaves_the_status_list() {
+        use bevy::ecs::system::RunSystemOnce;
+
+        let mut app = App::new();
+        app.init_resource::<Assets<Image>>()
+            .init_resource::<StatusIconDatRoot>()
+            .init_resource::<StatusIconCache>()
+            .init_resource::<SceneState>();
+        app.world_mut()
+            .run_system_once(spawn_status_ribbon)
+            .unwrap();
+
+        let shown = |world: &mut World| {
+            let mut query = world.query::<(&StatusChip, &Node)>();
+            query
+                .iter(world)
+                .filter(|(_, node)| node.display != Display::None)
+                .count()
+        };
+
+        let mut state = app.world_mut().resource_mut::<SceneState>();
+        state.dirty = true;
+        state.snapshot.status_icons = vec![252];
+        app.world_mut()
+            .run_system_once(update_status_ribbon)
+            .unwrap();
+        assert_eq!(shown(app.world_mut()), 1);
+
+        let mut state = app.world_mut().resource_mut::<SceneState>();
+        state.dirty = true;
+        state.snapshot.status_icons = Vec::new();
+        app.world_mut()
+            .run_system_once(update_status_ribbon)
+            .unwrap();
+        assert_eq!(shown(app.world_mut()), 0);
+    }
+
     #[test]
     fn cache_without_root_does_not_latch() {
         let mut cache = StatusIconCache::default();
