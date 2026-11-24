@@ -147,6 +147,8 @@ pub fn spawn_mog_house_menu(mut commands: Commands) {
         .spawn((
             crate::components::InGameEntity,
             MogHouseMenuWindow,
+            // The reference draws no compass or clock while this menu shows.
+            crate::hud::item_screen::CoversCompassClock,
             // The window stands on the chat log and follows its top edge.
             HudPlace::at(HudRegion::AboveChat),
             menu_list::frame(),
@@ -268,6 +270,8 @@ fn menu_rows(choices: &[String], cursor: Option<usize>, home_house: bool) -> Men
             .take(MOG_MENU_ROWS)
             .map(|label| MenuListRow {
                 enabled: !dim.contains(&label.as_str()),
+                // The reference draws the root rows as pill buttons.
+                pill: true,
                 ..MenuListRow::new(label.as_str())
             })
             .collect(),
@@ -342,6 +346,7 @@ mod tests {
         assert_eq!(list.cursor, Some(1));
         assert!(list.focused);
         assert!(list.rows[0].enabled);
+        assert!(list.rows.iter().all(|row| row.pill));
         assert!(!list.rows[1].enabled);
         assert!(!menu_rows(&choices, None, false).focused);
         assert!(menu_rows(&choices, Some(1), true).rows[1].enabled);
@@ -400,6 +405,22 @@ mod tests {
                 "Select furniture to place in your room.".into()
             ))
         );
+    }
+
+    /// The compass and clock yield to the menu window, not the safe chooser.
+    #[test]
+    fn only_the_menu_window_covers_the_compass_and_clock() {
+        use crate::hud::item_screen::CoversCompassClock;
+        let mut app = App::new();
+        app.add_systems(Update, spawn_mog_house_menu);
+        app.update();
+        let world = app.world_mut();
+        let mut windows =
+            world.query_filtered::<Has<CoversCompassClock>, With<MogHouseMenuWindow>>();
+        assert!(windows.iter(world).all(|covers| covers));
+        let mut choosers =
+            world.query_filtered::<Has<CoversCompassClock>, With<MogSafeChooserWindow>>();
+        assert!(choosers.iter(world).all(|covers| !covers));
     }
 
     #[test]
