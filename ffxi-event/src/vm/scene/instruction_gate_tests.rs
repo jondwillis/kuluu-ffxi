@@ -20,11 +20,11 @@ fn reseed_fixture(bootstrap: Vec<u8>, after: Vec<u8>) -> EventVm {
     data.push(OP_ACTOR_NOP);
     data.extend(ROOT.to_le_bytes());
     data.extend(after);
-    EventVm::start(&block(ROOT, data, vec![0]), 7, 1, vec![]).unwrap()
+    EventVm::start_at(&block(ROOT, data, vec![0]), 0, 1, vec![])
 }
 
 fn controller(root: EventBlock, others: Vec<EventBlock>) -> EventVm {
-    let mut vm = EventVm::start(&root, 7, 1, vec![]).unwrap();
+    let mut vm = EventVm::start_at(&root, 0, 1, vec![]);
     let actor = root.actor;
     let mut blocks = vec![root];
     blocks.extend(others);

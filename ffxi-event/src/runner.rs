@@ -119,13 +119,28 @@ impl DialogRunner {
         params: Vec<i32>,
         elapsed: Duration,
     ) -> Option<Self> {
-        Some(Self {
-            vm: EventVm::start_with_elapsed(block, event_id, speaker_index, params, elapsed)?,
+        Self::start_configured(block, event_id, speaker_index, params, elapsed, |_| {})
+    }
+
+    /// Bind host providers before the initial entry can issue actions or request completion.
+    pub fn start_configured(
+        block: &EventBlock,
+        event_id: u16,
+        speaker_index: u16,
+        params: Vec<i32>,
+        elapsed: Duration,
+        configure: impl FnOnce(&mut Self),
+    ) -> Option<Self> {
+        let mut runner = Self {
+            vm: EventVm::prepare(block, event_id, speaker_index, params, elapsed)?,
             pending: Pending::Start,
             published_frames: Vec::new(),
             shown_choice: None,
             queries: 0,
-        })
+        };
+        configure(&mut runner);
+        runner.vm.run_initial_entry(block);
+        Some(runner)
     }
 
     /// Publish or revoke one current full actor identity and its table position.
@@ -1710,7 +1725,7 @@ mod tests {
         assert_eq!(runner.routine_length(0xDEAD_0001, *b"s082", 0), None);
     }
     #[test]
-    fn message_publication_decodes_all_frames_without_extra_dispatches() {
+    fn message_publication_decodes_both_initial_and_selected_passes() {
         let strings = strings_with(&[b"first\x00", b"second\x00"]);
         let block = one_event_block(
             vec![OP_MESSAGE, 0, 0x80, OP_MESSAGE, 1, 0x80, OP_MESWAIT, OP_END],
@@ -1724,7 +1739,7 @@ mod tests {
         let earlier = runner.take_frames();
         assert_eq!(
             earlier.iter().map(|f| f.text.as_str()).collect::<Vec<_>>(),
-            ["first"]
+            ["first", "second", "first"]
         );
         assert_eq!(runner.tick(0.0, &strings), DialogStep::Waiting);
         assert!(runner.take_frames().is_empty());

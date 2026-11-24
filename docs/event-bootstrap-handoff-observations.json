@@ -247,6 +247,17 @@
           "adapter_sha256": "4b9822328432bc5eb0aa4648ed25246c80cdb24f81bdd4bdc0e68a2965f995fc",
           "report_sha256": "17c1d6e9a139fc2798365a13c8fffc8473f4c2f1ef9fd2a252c3949574dc1dc3",
           "observation": "Two additional executions write 123 to global result work before MESSAGE and EXECEND. Both builds retain 123 through readiness, phase control and dispatch."
+        },
+        "installed_fixture": {
+          "zone": 158,
+          "actor": 17424548,
+          "event_id": 65535,
+          "event_dat_file_id": 5978,
+          "block_sha256": "3441a8c2ac431e1066d18d33565763ec68ac8267003eb206f2f48e00e2a3f1de",
+          "adapter_sha256": "704fb1ca0e5b58b8a18a64c5ffde77e2e92b15a2ff9f44dd9c6585feab40022d",
+          "report_sha256": "798eb56d635f377cae4d2ea564927c406330eb98a21986a013e626298402745a",
+          "observation": "Both installs contain the same event block. Both original builds retire its selected record before dispatch, after bootstrap requests completion.",
+          "scope": "Controlled admission of the installed actor and event. Live server trigger reachability remains open."
         }
       },
       "participants": {

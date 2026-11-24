@@ -17,7 +17,7 @@ fn block(actor: u32, program: Vec<u8>, entries: Vec<u16>) -> EventBlock {
 fn controller(first: Vec<u8>, second: Vec<u8>) -> EventVm {
     let root = block(FIRST, first, vec![0]);
     let other = block(SECOND, second, vec![0, 1]);
-    let mut vm = EventVm::start(&root, 7, 1, vec![]).unwrap();
+    let mut vm = EventVm::start_at(&root, 0, 1, vec![]);
     vm.attach_scene(
         Arc::new(EventDat {
             blocks: vec![root, other.clone()],
@@ -25,7 +25,7 @@ fn controller(first: Vec<u8>, second: Vec<u8>) -> EventVm {
         FIRST,
         EventPosition::default(),
     );
-    vm.spawn_owner(&other, 0);
+    vm.enqueue_request(SECOND, OWNER_REQUEST_PRIORITY, 0, Some(0)).unwrap();
     vm
 }
 

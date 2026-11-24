@@ -2237,14 +2237,10 @@ mod tests {
         let strings = empty_strings();
         let mut runner = ffxi_event::DialogRunner::start(&block, EVENT_ID, 0, Vec::new())
             .expect("block authors the event");
-        assert_eq!(
-            runner.advance(None, &strings),
-            ffxi_event::DialogStep::Waiting
-        );
-        let step = runner.tick(0.0, &strings);
+        let step = runner.advance(None, &strings);
         assert!(
             matches!(step, ffxi_event::DialogStep::Ended { .. }),
-            "choreography-only script completes after the reset pass: {step:?}"
+            "the initial fade requests completion before selected dispatch: {step:?}"
         );
 
         let (tx, mut rx) = crate::event_bus::EventSender::channel(32);

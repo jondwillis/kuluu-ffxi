@@ -1048,7 +1048,7 @@ impl EventVm {
         self.enqueue_request(actor, priority, tag, None).is_ok()
     }
 
-    /// Publish a nonzero ordinal's bootstrap effects before selected tasks dispatch.
+    /// Publish the admitted participant's initial effects before selected tasks dispatch.
     /// The directory ordinal selects the program, while its low byte identifies the record.
     pub fn spawn_owner(&mut self, block: &EventBlock, ordinal: usize) {
         let Some(&entry) = block.event_offsets.get(ordinal) else {
@@ -1062,19 +1062,21 @@ impl EventVm {
         ) else {
             return;
         };
-        if ordinal == 0 {
-            return;
-        }
         let elapsed_secs = self.bootstrap_elapsed_secs;
-        if let Some((messages, actions)) = self.with_task_vm(key, |participant| {
-            participant.run_initial_entry(block, elapsed_secs);
+        if let Some((messages, actions, cues)) = self.with_task_vm(key, |participant| {
+            participant.bootstrap_elapsed_secs = elapsed_secs;
+            participant.run_initial_entry(block);
             (
                 participant.take_message_publications(),
                 participant.take_scene_actions(),
+                participant.take_cues(),
             )
         }) {
             self.message_publications.extend(messages);
             self.scene_actions.extend(actions);
+            self.cues.extend(cues.into_iter().map(|cue| {
+                cue.resolve_event_actor(ActorLookup(block.actor))
+            }));
         }
     }
 
@@ -1617,7 +1619,7 @@ mod actor_state_tests {
         vm.spawn_owner(&owner, 0);
         assert_eq!(vm.step(), StepResult::Waiting);
         let context = vm.with_child_vm(ACTOR, 0, |vm| vm.actor_state.clone());
-        assert_eq!(context.lock().unwrap().jump_index, 1);
+        assert_eq!(context.lock().unwrap().jump_index, 2);
         assert_eq!(context.lock().unwrap().work_local[0], 7);
         assert!(vm.push_request(ACTOR, 8, 1));
         assert!(Arc::ptr_eq(
@@ -1625,7 +1627,7 @@ mod actor_state_tests {
             &vm.with_child_vm(ACTOR, 1, |vm| vm.actor_state.clone())
         ));
         assert_eq!(vm.step(), StepResult::Waiting);
-        assert_eq!(context.lock().unwrap().jump_index, 0);
+        assert_eq!(context.lock().unwrap().jump_index, 1);
         assert_eq!(context.lock().unwrap().work_local[0], 9);
         assert_eq!(vm.with_child_vm(ACTOR, 0, |vm| vm.exec_pointer), 16);
         assert_eq!(vm.active_requests(ACTOR).len(), 1);
@@ -1646,6 +1648,7 @@ mod actor_state_tests {
             &retained,
             &vm.with_child_vm(ACTOR, 0, |vm| vm.actor_state.clone())
         ));
+        retained.lock().unwrap().work_local[0] = 99;
         drop(retained);
         vm.force_cancel();
         assert_eq!(vm.step(), StepResult::Cancelled);
@@ -1655,7 +1658,7 @@ mod actor_state_tests {
         next.spawn_owner(&owner, 0);
         assert_eq!(
             next.with_child_vm(ACTOR, 0, |vm| vm.actor_state.lock().unwrap().work_local[0]),
-            0
+            7
         );
         assert_eq!(
             next.with_child_vm(ACTOR, 0, |vm| vm.actor_state.lock().unwrap().jump_index),

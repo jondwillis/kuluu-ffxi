@@ -15,7 +15,7 @@ fn block(actor: u32, program: Vec<u8>, entries: Vec<u16>) -> EventBlock {
 }
 
 fn controller(root: EventBlock, others: Vec<EventBlock>) -> EventVm {
-    let mut vm = EventVm::start(&root, 7, 1, vec![]).unwrap();
+    let mut vm = EventVm::start_at(&root, usize::from(root.event_offsets[0]), 1, vec![]);
     let actor = root.actor;
     let mut blocks = vec![root];
     blocks.extend(others);
@@ -589,8 +589,8 @@ fn answered_frames_close_while_their_root_or_child_task_is_preempted() {
             let mut vm = if root {
                 controller(owner, vec![])
             } else {
-                let mut vm = waiting_root(vec![owner.clone()]);
-                vm.spawn_owner(&owner, 0);
+                let mut vm = waiting_root(vec![owner]);
+                vm.enqueue_request(FIRST, OWNER_REQUEST_PRIORITY, 0, Some(0)).unwrap();
                 vm
             };
             let result = vm.step();

@@ -448,38 +448,39 @@ impl DialogSession {
                 "event program resolved on another participating actor"
             );
         }
-        let Some(mut runner) = DialogRunner::start_with_elapsed(
+        let Some(mut runner) = DialogRunner::start_configured(
             block,
             event_id,
             act_index,
             params,
             crate::session::EVENT_TICK_PERIOD,
+            |runner| {
+                runner.set_actor_types(&self.entity_types);
+                runner.set_entity_positions(&self.entity_positions);
+                if let Some(forecast) = self.weather_forecast.clone() {
+                    runner.set_weather_forecast(forecast);
+                }
+                if let Some(rects) = self.zone_rects.clone() {
+                    runner.set_zone_rects(rects);
+                }
+                runner.set_current_zone(event_zone as i32);
+                // Bootstrap waits need motion lengths from the install that supplied this event.
+                runner.set_dat_root(self.dat_root.clone());
+                if let Some(position) = self.player_position {
+                    runner.attach_scene(dat.clone(), block.actor, position);
+                    for (&actor, &table_position) in &self.actor_table_positions {
+                        runner.set_actor_presence(actor, Some(table_position));
+                    }
+                }
+            },
         ) else {
             return undriveable(UndriveableReason::NoEventEntry);
         };
-        runner.set_actor_types(&self.entity_types);
-        runner.set_entity_positions(&self.entity_positions);
-        if let Some(forecast) = self.weather_forecast.clone() {
-            runner.set_weather_forecast(forecast);
-        }
-        if let Some(rects) = self.zone_rects.clone() {
-            runner.set_zone_rects(rects);
-        }
-        runner.set_current_zone(event_zone as i32);
-        // The event system reads the motion DATs itself to time its WAIT* holds
-        // off the authored routine lengths (research/XiEvents/OpCodes/0x0045.md),
-        // so it gets the same install the event DAT came from.
-        runner.set_dat_root(self.dat_root.clone());
-        if let Some(position) = self.player_position {
-            runner.attach_scene(dat.clone(), block.actor, position);
-            // Plan every admitted context before dispatch, including wildcard and initially empty participants.
+        if self.player_position.is_some() {
             for (owner, ordinal) in ffxi_event::EventVm::owner_blocks(dat, event_id) {
                 if owner.actor != block.actor {
                     runner.spawn_owner(owner, ordinal);
                 }
-            }
-            for (&actor, &table_position) in &self.actor_table_positions {
-                runner.set_actor_presence(actor, Some(table_position));
             }
         }
         let step = runner.advance(None, strings);
@@ -3761,16 +3762,33 @@ pub(crate) mod tests {
         }
     }
 
+    /// Run the supplied program as a selected event after an empty initial entry.
+    fn selected_event(
+        actor: u32,
+        event: u16,
+        mut program: Vec<u8>,
+        references: Vec<u32>,
+    ) -> ffxi_dat::event_dat::EventBlock {
+        let initial = u16::try_from(program.len()).unwrap();
+        program.push(0);
+        ffxi_dat::event_dat::EventBlock {
+            actor,
+            event_ids: vec![u16::MAX, event],
+            event_offsets: vec![initial, 0],
+            event_data: program,
+            references,
+        }
+    }
+
     fn position_update_session() -> (DialogSession, EventTrigger) {
         const ZONE: u16 = 248;
         const EVENT: u16 = 221;
-        let block = ffxi_dat::event_dat::EventBlock {
-            actor: NPC,
-            event_ids: vec![EVENT],
-            event_offsets: vec![0],
-            references: vec![33_762, (-31_432i32) as u32, (-2_558i32) as u32, 0],
-            event_data: vec![0x47, 0, 0, 0x80, 1, 0x80, 2, 0x80, 3, 0x80, 0x47, 1, 0x21],
-        };
+        let block = selected_event(
+            NPC,
+            EVENT,
+            vec![0x47, 0, 0, 0x80, 1, 0x80, 2, 0x80, 3, 0x80, 0x47, 1, 0x21],
+            vec![33_762, (-31_432i32) as u32, (-2_558i32) as u32, 0],
+        );
         let mut session = DialogSession::new(None, "Test".into());
         session.loaded_event_zone = Some(ZONE);
         session.loaded_string_zone = Some(ZONE);
@@ -4194,13 +4212,7 @@ pub(crate) mod tests {
         program.extend(KEY); // key @24
         program.push(0x21); // END @28
                             // research/XiEvents/OpCodes/0x005B.md
-        let block = ffxi_dat::event_dat::EventBlock {
-            actor: NPC,
-            event_ids: vec![EVENT],
-            event_offsets: vec![0],
-            references: vec![5],
-            event_data: program,
-        };
+        let block = selected_event(NPC, EVENT, program, vec![5]);
         let mut session = DialogSession::new(Some(Arc::new(root)), "Test".into());
         session.loaded_event_zone = Some(ZONE);
         session.loaded_string_zone = Some(ZONE);
@@ -4272,13 +4284,7 @@ pub(crate) mod tests {
         program.extend(KEY); // key @22
         program.push(0x21); // END @26
                             // research/XiEvents/OpCodes/0x002D.md
-        let block = ffxi_dat::event_dat::EventBlock {
-            actor: NPC,
-            event_ids: vec![EVENT],
-            event_offsets: vec![0],
-            references: vec![],
-            event_data: program,
-        };
+        let block = selected_event(NPC, EVENT, program, vec![]);
         let mut session = DialogSession::new(Some(Arc::new(root)), "Test".into());
         session.loaded_event_zone = Some(ZONE);
         session.loaded_string_zone = Some(ZONE);
@@ -4349,13 +4355,7 @@ pub(crate) mod tests {
         const NPC: u32 = 0x010E_6032;
         const EVENT: u16 = 503;
         const ZONE: u16 = 248;
-        let block = ffxi_dat::event_dat::EventBlock {
-            actor: NPC,
-            event_ids: vec![EVENT],
-            event_offsets: vec![0],
-            references: vec![],
-            event_data: program,
-        };
+        let block = selected_event(NPC, EVENT, program, vec![]);
         let mut session = DialogSession::new(None, "Test".into());
         session.loaded_event_zone = Some(ZONE);
         session.loaded_string_zone = Some(ZONE);
@@ -4658,12 +4658,10 @@ pub(crate) mod tests {
                 session.event_dat = Some(Arc::new(EventDat {
                     blocks: vec![block(NPC, vec![1, 3, 0, 0x21])],
                 }));
-                assert!(matches!(session.begin(trigger()).unwrap(), Begin::Waiting));
                 assert!(matches!(
-                    session.tick(0.0),
-                    Advance::Ended { end_para: 0, .. }
+                    session.begin(trigger()).unwrap(),
+                    Begin::Ended { end_para: 0 }
                 ));
-                accept_completion_for_test(&mut session);
                 assert!(session.active_end().is_none());
             }
         }
@@ -4712,11 +4710,15 @@ pub(crate) mod tests {
                 .unwrap(),
             Begin::Waiting
         ));
-        assert!(
-            matches!(session.take_cues().as_slice(), [ResolvedCue::Scene(CutsceneCue::ActorHide {
-            target: CutsceneActor::Entity { server_id }, hide: true,
-        })] if *server_id == NPC + 1)
-        );
+        let cues = session.take_cues();
+        assert_eq!(cues.len(), 2);
+        assert!(cues.iter().all(|cue| matches!(
+            cue,
+            ResolvedCue::Scene(CutsceneCue::ActorHide {
+                target: CutsceneActor::Entity { server_id },
+                hide: true,
+            }) if *server_id == NPC + 1
+        )));
         assert!(session.active_end().is_some());
         session.clear();
         assert!(session.runner.is_none());
@@ -5107,7 +5109,7 @@ pub(crate) mod tests {
         let dat = Arc::make_mut(session.event_dat.as_mut().unwrap());
         let mut companion = dat.blocks[0].clone();
         companion.actor += 1;
-        dat.blocks[0].event_data = vec![0];
+        dat.blocks[0].event_data.fill(0);
         dat.blocks.push(companion);
         assert!(matches!(session.begin(trigger).unwrap(), Begin::Waiting));
         assert_eq!(session.active_end(), Some(original));

@@ -1,7 +1,7 @@
 use super::*;
 use crate::vm::{
-    OP_END, OP_JUMP, OP_MESSAGE, OP_MESWAIT, OP_RETURN, OP_SENDTAG, OP_SLEEP, OP_WAIT,
-    OP_YIELD_FOREVER,
+    OP_END, OP_EXECEND, OP_GET_STORE, OP_JUMP, OP_MESSAGE, OP_MESWAIT, OP_RETURN, OP_SENDTAG,
+    OP_SLEEP, OP_WAIT, OP_YIELD_FOREVER,
 };
 use ffxi_dat::event_dat::EVENT_ID_WILDCARD;
 
@@ -69,6 +69,137 @@ fn root_initial_tag_uses_its_directory_ordinal() {
     assert_eq!(vm.exec_pointer(), 1);
     assert!(vm.request_queued(ROOT, 1));
     assert!(!vm.request_queued(ROOT, 0));
+}
+
+#[test]
+fn selected_first_entry_repeats_publication_after_initialization() {
+    for (event, ids, selected) in [
+        (7, vec![7], 0),
+        (7, vec![EVENT_ID_WILDCARD, 8], 0),
+        (7, vec![7, 7], 0),
+        (7, vec![0, 7], 1),
+        (u16::MAX, vec![u16::MAX, 7], 0),
+        (u16::MAX, vec![EVENT_ID_WILDCARD, 8], 0),
+        (u16::MAX, vec![u16::MAX, u16::MAX], 0),
+    ] {
+        let offsets = (0..ids.len()).map(|i| if i == 0 { 0 } else { 4 }).collect();
+        let mut root = block(
+            ROOT,
+            ids,
+            offsets,
+            vec![OP_MESSAGE, 0, 0x80, OP_MESWAIT, OP_MESWAIT],
+        );
+        root.references = vec![11];
+        let mut other = root.clone();
+        other.actor = OTHER;
+        let mut vm = controller(root, vec![other.clone()], event);
+        vm.spawn_owner(&other, selected);
+        assert!(vm.request_queued(ROOT, selected as u8));
+        assert!(vm.request_queued(OTHER, selected as u8));
+        assert_eq!(vm.exec_pointer(), selected * 4);
+        let speakers = |vm: &mut EventVm| {
+            vm.take_message_publications()
+                .into_iter()
+                .map(|message| message.speaker_index)
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(speakers(&mut vm), [Some(1), Some(2)]);
+        assert_eq!(vm.step(), StepResult::Waiting);
+        let selected_speakers = speakers(&mut vm);
+        if selected == 0 {
+            assert_eq!(selected_speakers, [Some(1), Some(2)]);
+            assert_eq!(vm.exec_pointer(), 3);
+        } else {
+            assert!(selected_speakers.is_empty());
+            assert_eq!(vm.exec_pointer(), 4);
+        }
+        assert_eq!(vm.step(), StepResult::Waiting);
+        assert!(speakers(&mut vm).is_empty());
+    }
+}
+
+#[test]
+fn bootstrap_completion_retires_the_selected_record_before_dispatch() {
+    for selected in [0, 1] {
+        let ids = if selected == 0 {
+            vec![7, 8]
+        } else {
+            vec![8, 7]
+        };
+        let mut root = block(
+            ROOT,
+            ids,
+            vec![0, 9],
+            vec![
+                OP_GET_STORE,
+                1,
+                0x10,
+                0,
+                0x80,
+                OP_MESSAGE,
+                0,
+                0x80,
+                OP_EXECEND,
+                OP_MESSAGE,
+                0,
+                0x80,
+                OP_MESWAIT,
+            ],
+        );
+        root.references = vec![11];
+        let mut vm = controller(root, vec![], 7);
+        assert_eq!(vm.take_message_publications().len(), 1);
+        assert!(vm.request_queued(ROOT, selected));
+        assert_eq!(vm.step(), StepResult::Done);
+        assert_eq!(vm.completion_result(), Some(11));
+        assert!(!vm.request_queued(ROOT, selected));
+        assert!(vm.take_message_publications().is_empty());
+    }
+}
+
+#[test]
+fn installed_ordinal_zero_completion_retires_before_its_first_selected_update() {
+    let Some(install) = ffxi_dat::archive::open_test_install() else {
+        return;
+    };
+    let zone = 158;
+    let actor = 17_424_548;
+    let entry = install.resolve(ffxi_dat::event_locate::event_dat_file_id(zone)).unwrap();
+    let data = std::fs::read(entry.path_under(&install)).unwrap();
+    let dat = Arc::new(EventDat::parse(&data).unwrap());
+    let owner = dat.block_for_actor(actor).unwrap();
+    assert_eq!(owner.event_ordinal(u16::MAX), Some(0));
+    let speaker = ActorLookup(actor).target_index().unwrap();
+    let mut vm = EventVm::start(owner, u16::MAX, speaker, vec![]).unwrap();
+    vm.attach_scene(dat, actor, EventPosition::default());
+    assert!(vm.request_queued(actor, 0));
+    assert_eq!(vm.step(), StepResult::Done);
+    assert!(!vm.request_queued(actor, 0));
+    assert!(vm.take_message_publications().is_empty());
+}
+
+#[test]
+fn selecting_the_initial_send_submits_again_then_polls() {
+    let root = participant(
+        ROOT,
+        &[OP_MESSAGE, 0, 0x80, OP_MESWAIT],
+        &[OP_YIELD_FOREVER],
+        vec![11],
+    );
+    let other = block(OTHER, vec![7], vec![0], vec![OP_SENDTAG, 0, OP_SENDTAG, 1]);
+    let mut vm = controller(root, vec![other.clone()], 7);
+    vm.spawn_owner(&other, 0);
+    let initial = vm.take_scene_actions();
+    assert!(matches!(
+        initial.as_slice(),
+        [SceneAction::PendingTag(
+            crate::vm::PendingTag::SendTag { .. }
+        )]
+    ));
+    assert!(matches!(vm.step(), StepResult::AwaitServerAck(_)));
+    assert_eq!(vm.take_scene_actions(), initial);
+    assert!(matches!(vm.step(), StepResult::AwaitServerAck(_)));
+    assert!(vm.take_scene_actions().is_empty());
 }
 
 #[test]

@@ -1876,13 +1876,12 @@ async fn pending_outbox_preserves_requests_from_multiple_actors() {
         &host.events,
     );
     let encoded = packets(&prepared);
-    assert_eq!(encoded.len(), 2);
     assert_eq!(
         encoded
             .iter()
             .map(|packet| u32::from_le_bytes(packet.data[4..8].try_into().unwrap()))
             .collect::<Vec<_>>(),
-        vec![42, 99]
+        [42, 99, 42, 99]
     );
     let again = prepare_initial(
         &mut host.dialog,
@@ -2055,10 +2054,44 @@ async fn message_publication_begin_emits_every_frame_after_one_start() {
             _ => {}
         }
     }
-    assert_eq!(order, ["start", "dialog", "dialog"]);
+    assert_eq!(order, ["start", "dialog", "dialog", "dialog", "dialog"]);
     let step = host.step(Drive::Tick(0.0));
     assert!(step.dialogs.is_empty());
     assert!(matches!(step.advance, Advance::Waiting));
+}
+
+fn take_published_prompt_prefixes(host: &mut Host) -> Vec<String> {
+    let mut prefixes = Vec::new();
+    while let Ok(event) = host.receiver.try_recv() {
+        if let AgentEvent::EventDialog { dialog } = event {
+            let prompt = dialog.prompt.unwrap();
+            prefixes.push(prompt.split_whitespace().next().unwrap().to_owned());
+        }
+    }
+    prefixes
+}
+
+#[tokio::test]
+async fn selecting_the_initial_entry_publishes_both_passes_to_the_session() {
+    let speaking = |actor, string| EventBlock {
+        actor,
+        event_ids: vec![EVENT],
+        event_offsets: vec![0],
+        event_data: vec![OP_MESSAGE, 0, 0x80, OP_MESSAGE_WAIT],
+        references: vec![string],
+    };
+    let (mut host, _listener) = pending_outbox_host(EventDat {
+        blocks: vec![speaking(NPC, 0), speaking(NPC + 1, 1)],
+    });
+    host.dialog.note_actor_table_position(NPC + 1, INDEX + 1);
+    assert!(publication_begin(&mut host).await.is_empty());
+    assert_eq!(
+        take_published_prompt_prefixes(&mut host),
+        ["Balance", "Accepted:", "Balance", "Accepted:"]
+    );
+    assert!(host.step(Drive::Tick(0.0)).dialogs.is_empty());
+    host.dialog.clear();
+    assert!(host.dialog.take_published_dialogs().is_empty());
 }
 
 #[tokio::test]
@@ -2082,17 +2115,10 @@ async fn participant_bootstrap_frames_precede_the_roots_selected_frame() {
         blocks: vec![root, other],
     });
     assert!(publication_begin(&mut host).await.is_empty());
-    let mut prompts = Vec::new();
-    while let Ok(event) = host.receiver.try_recv() {
-        if let AgentEvent::EventDialog { dialog } = event {
-            prompts.push(dialog.prompt.unwrap());
-        }
-    }
-    let words: Vec<_> = prompts
-        .iter()
-        .map(|line| line.split_whitespace().next().unwrap())
-        .collect();
-    assert_eq!(words, ["Balance", "Insufficient:", "Accepted:"]);
+    assert_eq!(
+        take_published_prompt_prefixes(&mut host),
+        ["Balance", "Insufficient:", "Accepted:"]
+    );
     assert!(host.step(Drive::Tick(0.0)).dialogs.is_empty());
     host.dialog.clear();
     assert!(host.dialog.take_published_dialogs().is_empty());
@@ -2120,13 +2146,15 @@ async fn initial_event_clock_reaches_the_selected_wait_before_its_first_tick() {
 
 #[tokio::test]
 async fn message_publication_survives_initial_completion_request() {
-    let mut program = vec![];
+    let mut program = vec![OP_SET];
+    operand(&mut program, 0x1001);
+    operand(&mut program, REFERENCE + 1);
     publication_message(&mut program, 0);
     program.push(OP_EXECEND);
     let (mut host, _listener) = pending_outbox_host(EventDat {
-        blocks: vec![block(program, vec![0])],
+        blocks: vec![block(program, vec![0, 42])],
     });
-    let _automatic = publication_begin(&mut host).await;
+    let automatic = publication_begin(&mut host).await;
     let mut order = Vec::new();
     while let Ok(event) = host.receiver.try_recv() {
         match event {
@@ -2136,10 +2164,8 @@ async fn message_publication_survives_initial_completion_request() {
         }
     }
     assert_eq!(order, ["start", "dialog"]);
-    assert!(host.dialog.active_end().is_some());
-    let step = host.step(Drive::Tick(0.0));
-    assert!(matches!(step.advance, Advance::Ended { .. }));
-    assert!(step.dialogs.is_empty());
+    assert_eq!(automatic, [(NPC, INDEX, EVENT, 42)]);
+    assert!(host.dialog.active_end().is_none());
     assert!(host.dialog.take_published_dialogs().is_empty());
 }
 

@@ -78,7 +78,8 @@ fn zero_boundary_and_initial_elapsed_match_in_scene_and_standalone() {
 
 #[test]
 fn active_wait_does_not_reload_a_changed_work_operand() {
-    let root = block(ACTOR, vec![OP_WAIT, 0, 0x10, OP_END], vec![0], vec![]);
+    let mut root = block(ACTOR, vec![OP_WAIT, 0, 0x10, OP_END], vec![3, 0], vec![]);
+    root.event_ids = vec![0, 7];
     let mut vm = controller(root, vec![]);
     vm.work_zone.lock().unwrap()[0] = 60;
     assert_eq!(vm.step(), StepResult::Waiting);

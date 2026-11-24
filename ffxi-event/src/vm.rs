@@ -900,58 +900,44 @@ impl EventVm {
         params: Vec<i32>,
         elapsed: Duration,
     ) -> Option<Self> {
+        let mut vm = Self::prepare(block, event_id, speaker_index, params, elapsed)?;
+        vm.run_initial_entry(block);
+        Some(vm)
+    }
+
+    pub(crate) fn prepare(
+        block: &EventBlock,
+        event_id: u16,
+        speaker_index: u16,
+        params: Vec<i32>,
+        elapsed: Duration,
+    ) -> Option<Self> {
         let ordinal = block.event_ordinal(event_id)?;
         let exec_pointer = usize::from(block.event_offsets[ordinal]);
         let mut vm = Self::start_at(block, exec_pointer, speaker_index, params);
         vm.initial_tag = ordinal as u8;
         vm.bootstrap_elapsed_secs = elapsed.as_secs_f32();
-        if ordinal != 0 {
-            vm.run_initial_entry(block, vm.bootstrap_elapsed_secs);
-        }
         Some(vm)
     }
 
-    /// Entry zero leaves its timer on the selected record and return state on the actor.
-    /// An opened MESSAGE and an outstanding SENDTAG survive the change of instruction pointer.
-    /// Other initial scene effects still require their own handoff.
-    fn run_initial_entry(&mut self, block: &EventBlock, elapsed_secs: f32) {
+    /// Entry zero uses this participant's providers, actor work, timer and event-wide outputs.
+    /// Selected dispatch restarts at its directory offset with fresh task-local yield state.
+    pub(crate) fn run_initial_entry(&mut self, block: &EventBlock) {
         let Some(&entry) = block.event_offsets.first() else {
             return;
         };
-        let speaker = ActorLookup(block.actor)
-            .target_index()
-            .unwrap_or(self.speaker_index);
-        let mut scratch = Self::start_at(block, usize::from(entry), speaker, self.params());
-        scratch.actor_state = self.actor_state.clone();
-        {
-            let current = self.event_signals.lock().unwrap();
-            let mut initial = scratch.event_signals.lock().unwrap();
-            initial.message_open = current.message_open;
-            initial.send_tag_pending = current.send_tag_pending;
-        }
-        scratch.step_elapsed = Some(elapsed_secs);
-        scratch.step();
-        self.set_task_wait_remaining(scratch.task_wait_remaining());
-
-        self.message_publications = scratch.message_publications;
-        let initial = scratch.event_signals.lock().unwrap();
-        let mut selected = self.event_signals.lock().unwrap();
-        if scratch.message_uses_outbox {
-            self.message_uses_outbox = true;
-            self.pending_message = scratch.pending_message;
-            selected.message_open = initial.message_open;
-        }
-        selected.send_tag_pending = initial.send_tag_pending;
-        self.pending_ack = scratch
-            .pending_ack
-            .filter(|tag| matches!(tag, PendingTag::SendTag { .. }));
-        self.scene_actions
-            .extend(scratch.scene_actions.into_iter().filter(|action| {
-                matches!(
-                    action,
-                    scene::SceneAction::PendingTag(PendingTag::SendTag { .. })
-                )
-            }));
+        let selected_entry = std::mem::replace(&mut self.exec_pointer, usize::from(entry));
+        let selected_speaker = self.speaker_index;
+        self.speaker_index = ActorLookup(block.actor).target_index().unwrap_or(selected_speaker);
+        self.step_elapsed = Some(self.bootstrap_elapsed_secs);
+        self.step_inner();
+        self.step_elapsed = None;
+        self.exec_pointer = selected_entry;
+        self.speaker_index = selected_speaker;
+        self.finished = false;
+        self.wait = None;
+        self.parked_on_request = false;
+        self.update_yielded = false;
     }
 
     pub fn driving_block(
@@ -3640,8 +3626,9 @@ mod tests {
         }
     }
 
+    /// Execute an instruction fixture independently of event initialization.
     fn vm(event_data: Vec<u8>, references: Vec<u32>) -> EventVm {
-        EventVm::start(&block(event_data, references), 7, 5, vec![]).unwrap()
+        EventVm::start_at(&block(event_data, references), 0, 5, vec![])
     }
 
     #[test]
@@ -3731,6 +3718,11 @@ mod tests {
             }
         }
 
+        let hide_owner = EventCue::ActorHide {
+            target: ActorLookup(NPC_SERVER_ID),
+            hide: true,
+        };
+        assert_eq!(e.take_cues(), [hide_owner.clone()]);
         assert_eq!(
             e.step(),
             StepResult::Waiting,
@@ -3751,10 +3743,7 @@ mod tests {
         );
         assert_eq!(
             e.take_cues(),
-            [EventCue::ActorHide {
-                target: ActorLookup(NPC_SERVER_ID),
-                hide: true,
-            }],
+            [hide_owner],
             "owner A's cue bubbles up with owner A as the event entity"
         );
     }
@@ -3846,6 +3835,10 @@ mod tests {
                 e.spawn_owner(owner, entry);
             }
         }
+        assert_eq!(
+            e.take_scene_actions(),
+            [scene::SceneAction::PendingTag(PendingTag::SendTag { end_para: 0 })]
+        );
 
         assert_eq!(
             e.step(),
@@ -5110,7 +5103,7 @@ mod tests {
             OP_QUERYWAIT,
             OP_END,
         ];
-        let mut e = EventVm::start(&block(data, vec![900, 0]), 7, 5, params.clone()).unwrap();
+        let mut e = EventVm::start_at(&block(data, vec![900, 0]), 0, 5, params.clone());
         assert_eq!(e.step(), StepResult::Waiting);
         assert_eq!(
             e.take_message_publications(),
@@ -8971,6 +8964,13 @@ mod tests {
         );
         e.spawn_owner(&first, 0);
         e.spawn_owner(&second, 0);
+        assert_eq!(
+            e.take_message_publications()
+                .iter()
+                .map(|m| m.message_id)
+                .collect::<Vec<_>>(),
+            [123, 456]
+        );
         assert_eq!(e.step(), StepResult::Waiting);
         let messages = e.take_message_publications();
         assert_eq!(

@@ -127,7 +127,7 @@ fn actor_movement_state_is_released_with_the_event_scope() {
         vec![0, 3],
         vec![100],
     );
-    let mut vm = controller(root.clone(), vec![]);
+    let mut vm = controller(root, vec![]);
     assert_eq!(vm.step(), StepResult::Waiting);
     assert!(vm.push_request(ACTOR, 8, 1));
     let state = Arc::downgrade(&vm.actor_state);
@@ -137,7 +137,7 @@ fn actor_movement_state_is_released_with_the_event_scope() {
     drop(vm);
     assert!(state.upgrade().is_none());
     assert!(player.upgrade().is_none());
-    let next = controller(root, vec![]);
+    let next = controller(block(ACTOR, vec![OP_YIELD_FOREVER], vec![0], vec![]), vec![]);
     assert_eq!(next.movement_speed(), 0);
     assert_eq!(
         next.shared_player_position(),
