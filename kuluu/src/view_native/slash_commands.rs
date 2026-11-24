@@ -128,6 +128,8 @@ pub struct SlashFacts<'a> {
     pub abilities: Option<AbilityFacts<'a>>,
     /// The player rides a mount, as the server's own status reports it.
     pub mounted: bool,
+    /// An event frame is up.
+    pub in_event: bool,
 }
 
 /// The server's ability lists as `/pet` and `/bstpet` read them.
@@ -1640,14 +1642,14 @@ const COMMANDS: &[(&str, &[Command])] = &[
                 usage: "[on|off]",
                 summary: "request logout (30s LeaveGame timer)",
 
-                handler: |c| parse_reqlogout(c.rest,  false),
+                handler: |c| parse_reqlogout(c, false),
             },
             Command {
                 names: &["shutdown"],
                 set: CommandSet::Retail,
                 usage: "[on|off]",
                 summary: "request shutdown (LeaveGame, then close)",
-                handler: |c| parse_reqlogout(c.rest,  true),
+                handler: |c| parse_reqlogout(c, true),
             },
             Command {
                 names: &["exit"],
@@ -2613,9 +2615,9 @@ fn chat_channel_or_error(
     }
 }
 
-fn parse_reqlogout(rest: &str, shutdown: bool) -> SlashOutcome {
+fn parse_reqlogout(c: &SlashCtx, shutdown: bool) -> SlashOutcome {
     let label = if shutdown { "/shutdown" } else { "/logout" };
-    let arg = rest.trim().to_ascii_lowercase();
+    let arg = c.rest.trim().to_ascii_lowercase();
     let kind = match (arg.as_str(), shutdown) {
         ("", false) => ReqLogoutKind::LogoutToggle,
         ("on", false) => ReqLogoutKind::LogoutOn,
@@ -2634,6 +2636,16 @@ fn parse_reqlogout(rest: &str, shutdown: bool) -> SlashOutcome {
             | ReqLogoutKind::ShutdownToggle
             | ReqLogoutKind::ShutdownOn,
     );
+    // The reference refused `/logout` while an event frame was up, and the
+    // event stayed open. Its `/shutdown` refusal text was not captured; that
+    // client kept running and its account stayed online. Whether either sent
+    // a request packet was not observed.
+    if arms && c.facts.in_event {
+        return SlashOutcome::Feedback(CommandFeedback::game_message(
+            MessageResource::Errors,
+            error_message::NOT_AT_THIS_TIME,
+        ));
+    }
     if arms {
         SlashOutcome::Commands(vec![
             AgentCommand::ReqLogout { kind },
@@ -6290,6 +6302,52 @@ mod tests {
             other => panic!("expected single Command(ReqLogout(ShutdownOff)), got {other:?}"),
         }
     }
+    /// The arming forms are refused while an event frame is up and send
+    /// nothing; the `off` forms, unobserved there, still go out.
+    #[test]
+    fn logout_and_shutdown_are_refused_during_an_event() {
+        let parse = |line: &str| {
+            parse_slash_with(
+                line,
+                &all_plugin_commands(),
+                &test_surface(),
+                &empty_entities(),
+                origin(),
+                None,
+                None,
+                Some(1),
+                &[],
+                kuluu_render::fishing_spot::FishingGate::Ready,
+                None,
+                None,
+                SlashFacts {
+                    in_event: true,
+                    ..Default::default()
+                },
+            )
+        };
+        for line in ["/logout", "/logout on", "/shutdown", "/shutdown on"] {
+            let out = parse(line);
+            assert!(
+                matches!(
+                    out,
+                    SlashOutcome::Feedback(CommandFeedback::GameMessage {
+                        resource: MessageResource::Errors,
+                        index: error_message::NOT_AT_THIS_TIME,
+                        ..
+                    })
+                ),
+                "{line}: {out:?}"
+            );
+        }
+        assert!(matches!(
+            parse("/logout off"),
+            SlashOutcome::Command(AgentCommand::ReqLogout {
+                kind: ReqLogoutKind::LogoutOff
+            })
+        ));
+    }
+
     #[test]
     fn logout_rejects_unknown_arg() {
         for s in ["/logout please", "/logout 1", "/shutdown maybe"] {

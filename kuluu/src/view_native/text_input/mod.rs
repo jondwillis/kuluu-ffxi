@@ -1126,6 +1126,7 @@ fn apply_chat_action(
                             },
                         ),
                         mounted: scene_state.snapshot.self_mount.is_some(),
+                        in_event: scene_state.snapshot.dialog.is_some(),
                     },
                 );
                 resolve_line_tokens(&mut outcome, trimmed, scene_state, target.id, slash_writers);

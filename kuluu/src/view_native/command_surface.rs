@@ -446,6 +446,10 @@ pub mod error_message {
     pub const WHILE_MOUNTED: u16 = 75;
     /// "You cannot use that command while healing."
     pub const WHILE_HEALING: u16 = 81;
+    /// "You cannot use that command at this time." The reference printed it
+    /// for `/logout` typed while an event frame was up; entry 67 holds this
+    /// text on the 2026-10 and 2026-11 installs.
+    pub const NOT_AT_THIS_TIME: u16 = 67;
     /// "You can only use that command during battle."
     pub const ONLY_DURING_BATTLE: u16 = 82;
     /// "You cannot perform that action while sitting."

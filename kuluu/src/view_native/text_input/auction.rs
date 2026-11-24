@@ -158,6 +158,12 @@ pub fn auction_mode_sync_system(
         sync.seen_generation = generation;
         opened |= state.snapshot.auction.open;
     }
+    // The reference dropped an open that arrived while an event frame was
+    // up. The frame kept the cursor, and the window did not appear after the
+    // event ended (kuluu-next-yxn4.28).
+    if state.snapshot.dialog.is_some() {
+        opened = false;
+    }
 
     if opened && !screen.active {
         screen.open();
@@ -1501,6 +1507,73 @@ mod plugin_tests {
             .set(AppPhase::InGame);
         app.update();
         server_open(&mut app, 1);
+        assert!(matches!(mode(&app), InputMode::Auction));
+    }
+
+    /// The airship-arrival query with `!ah` sent while it is up: the query
+    /// keeps the cursor and its keys under the cutscene lock, Enter answers
+    /// the row the cursor is on, and the dropped open does not appear after
+    /// the event. A later open still activates the screen.
+    #[test]
+    fn an_open_during_an_event_frame_is_dropped() {
+        use super::super::DialogUiPlugin;
+        let (cmd_tx, mut rx) = tokio::sync::mpsc::channel::<AgentCommand>(8);
+        let mut app = super::super::cs_input_lock_tests::gate_app(cmd_tx);
+        app.insert_resource(InputMode::World)
+            .init_resource::<Time>()
+            .add_plugins(bevy::state::app::StatesPlugin)
+            .init_state::<AppPhase>()
+            .add_plugins((AuctionUiPlugin, DialogUiPlugin));
+        app.world_mut()
+            .resource_mut::<NextState<AppPhase>>()
+            .set(AppPhase::InGame);
+        app.update();
+        app.world_mut()
+            .resource_mut::<kuluu_render::cutscene::CutsceneMode>()
+            .active = true;
+        app.world_mut().resource_mut::<SceneState>().snapshot.dialog =
+            Some(kuluu_snapshot::DialogState {
+                npc_id: 17,
+                prompt: Some("Start Abyssea?".into()),
+                choices: vec!["Yes (View cutscene).".into(), "Maybe later.".into()],
+                default_choice: Some(1),
+                ..Default::default()
+            });
+        app.update();
+        let cursor = |app: &App| match mode(app) {
+            InputMode::Dialog(c) => Some(c.cursor),
+            _ => None,
+        };
+        assert_eq!(cursor(&app), Some(1), "the query opens on its default row");
+
+        server_open(&mut app, 1);
+        assert_eq!(cursor(&app), Some(1), "the open does not take the cursor");
+        assert!(!app.world().resource::<AuctionScreenState>().active);
+        press(&mut app, Key::ArrowUp);
+        assert_eq!(cursor(&app), Some(0));
+        press(&mut app, Key::ArrowDown);
+        press(&mut app, Key::Enter);
+        let sent: Vec<_> = std::iter::from_fn(|| rx.try_recv().ok()).collect();
+        assert_eq!(
+            sent,
+            [AgentCommand::EndEventChoice {
+                event_id: 17,
+                act_index: 0,
+                event_num: 0,
+                choice: 1,
+            }]
+        );
+
+        app.world_mut()
+            .resource_mut::<kuluu_render::cutscene::CutsceneMode>()
+            .active = false;
+        app.world_mut().resource_mut::<SceneState>().snapshot.dialog = None;
+        app.update();
+        app.update();
+        assert!(matches!(mode(&app), InputMode::World));
+        assert!(!app.world().resource::<AuctionScreenState>().active);
+
+        server_open(&mut app, 2);
         assert!(matches!(mode(&app), InputMode::Auction));
     }
 
