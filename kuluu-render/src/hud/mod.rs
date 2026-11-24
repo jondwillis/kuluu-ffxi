@@ -20,6 +20,7 @@ pub mod command_menu;
 pub mod conquest_cursor;
 pub mod conquest_map;
 pub mod conquest_presenter;
+pub mod region_maps;
 pub mod commands_context;
 pub mod compass;
 pub mod widescan_tracking;

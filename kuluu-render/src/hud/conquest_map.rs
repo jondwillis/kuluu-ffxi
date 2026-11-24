@@ -25,7 +25,8 @@ pub struct ConquestRegionContent {
     pub label_side: ffxi_dat::conquest_regions::LabelSide,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+/// The default value has no markers. A map without marker data opens on its middle.
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct ConquestMapLocations {
     pub cities: Vec<ConquestRegionContent>,
     pub regions: Vec<ConquestRegionContent>,
@@ -125,7 +126,7 @@ impl ConquestMapContent {
         let root = root?;
         if !self.attempted {
             self.attempted = true;
-            self.image = load_map_image(root, images);
+            self.image = load_map_image(root, CONQUEST_MAP_FILE, CONQUEST_MAP_TEXTURE, images);
         }
         self.image.clone()
     }
@@ -202,10 +203,16 @@ fn load_locations(root: &DatRoot) -> Option<ConquestMapLocations> {
     })
 }
 
-fn load_map_image(root: &DatRoot, images: &mut Assets<Image>) -> Option<Handle<Image>> {
-    let path = root.resolve(CONQUEST_MAP_FILE).ok()?.path_under(root);
+/// Decodes the map texture `name` from install file `file`.
+pub(super) fn load_map_image(
+    root: &DatRoot,
+    file: u32,
+    name: &str,
+    images: &mut Assets<Image>,
+) -> Option<Handle<Image>> {
+    let path = root.resolve(file).ok()?.path_under(root);
     let bytes = std::fs::read(path).ok()?;
-    let mut texture = find_texture(&bytes, CONQUEST_MAP_TEXTURE)?;
+    let mut texture = find_texture(&bytes, name)?;
     if texture.alpha_scale == AlphaScale::Stored {
         apply_ffxi_alpha_remap(&mut texture.rgba);
     }

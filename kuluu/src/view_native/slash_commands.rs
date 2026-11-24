@@ -909,16 +909,49 @@ fn macro_palette(c: &SlashCtx) -> SlashOutcome {
     }
 }
 
-pub(crate) const REGION_INFO_COMMANDS: &[Command] = &[Command {
-    names: &["regionmap", "rmap"],
-    set: CommandSet::Retail,
-    usage: "",
-    summary: "open the Conquest map",
-    handler: |_| SlashOutcome::OpenProviderDirect {
-        route: kuluu_render::hud::menu_navigation::MenuRoute::RegionInfo,
-        page: kuluu_render::hud::conquest_map::CONQUEST_PAGE,
+/// Each Region Info map command opens its page directly, without a chat line.
+pub(crate) const REGION_INFO_COMMANDS: &[Command] = &[
+    Command {
+        names: &["regionmap", "rmap"],
+        set: CommandSet::Retail,
+        usage: "",
+        summary: "open the Conquest map",
+        handler: |_| SlashOutcome::OpenProviderDirect {
+            route: kuluu_render::hud::menu_navigation::MenuRoute::RegionInfo,
+            page: kuluu_render::hud::conquest_map::CONQUEST_PAGE,
+        },
     },
-}];
+    Command {
+        names: &["besiegemap", "bmap"],
+        set: CommandSet::Retail,
+        usage: "",
+        summary: "open the Besieged map",
+        handler: |_| SlashOutcome::OpenProviderDirect {
+            route: kuluu_render::hud::menu_navigation::MenuRoute::RegionInfo,
+            page: kuluu_render::hud::region_maps::RegionMap::Besieged.page(),
+        },
+    },
+    Command {
+        names: &["campaignmap", "cmap"],
+        set: CommandSet::Retail,
+        usage: "",
+        summary: "open the Campaign map",
+        handler: |_| SlashOutcome::OpenProviderDirect {
+            route: kuluu_render::hud::menu_navigation::MenuRoute::RegionInfo,
+            page: kuluu_render::hud::region_maps::RegionMap::Campaign.page(),
+        },
+    },
+    Command {
+        names: &["colonizationmap", "colmap"],
+        set: CommandSet::Retail,
+        usage: "",
+        summary: "open the Colonization map",
+        handler: |_| SlashOutcome::OpenProviderDirect {
+            route: kuluu_render::hud::menu_navigation::MenuRoute::RegionInfo,
+            page: kuluu_render::hud::region_maps::RegionMap::Colonization.page(),
+        },
+    },
+];
 
 pub(crate) const HELP_DESK_COMMANDS: &[Command] = &[Command {
     names: &["supportdesk"],
@@ -4595,15 +4628,29 @@ mod tests {
     }
 
     #[test]
-    fn conquest_region_map_aliases_share_a_direct_provider_intent() {
+    fn region_map_aliases_share_a_direct_provider_intent() {
         use ffxi_dat::main_dll::{ClientCommand, CommandTable};
+        use kuluu_render::hud::conquest_map::CONQUEST_PAGE;
         use kuluu_render::hud::menu_navigation::MenuRoute;
+        use kuluu_render::hud::region_maps::RegionMap;
+        let aliases = [
+            ("regionmap", CONQUEST_PAGE),
+            ("rmap", CONQUEST_PAGE),
+            ("besiegemap", RegionMap::Besieged.page()),
+            ("bmap", RegionMap::Besieged.page()),
+            ("campaignmap", RegionMap::Campaign.page()),
+            ("cmap", RegionMap::Campaign.page()),
+            ("colonizationmap", RegionMap::Colonization.page()),
+            ("colmap", RegionMap::Colonization.page()),
+        ];
+        // Each long and short pair shares one table id, as in the install.
         let surface = CommandSurface::new(CommandTable::from_entries(
-            ["regionmap", "rmap"]
-                .into_iter()
-                .map(|name| ClientCommand {
-                    name: name.into(),
-                    id: 42,
+            aliases
+                .iter()
+                .zip(0u16..)
+                .map(|((name, _), index)| ClientCommand {
+                    name: (*name).into(),
+                    id: 42 + index / 2,
                     flags: 0,
                 })
                 .collect(),
@@ -4612,7 +4659,7 @@ mod tests {
         registry
             .register("Region Info", REGION_INFO_COMMANDS)
             .unwrap();
-        for word in ["regionmap", "rmap"] {
+        for (word, expected) in aliases {
             let outcome = parse_slash_with(
                 &format!("/{word}"),
                 &registry,
@@ -4628,13 +4675,16 @@ mod tests {
                 None,
                 SlashFacts::default(),
             );
-            assert!(matches!(
-                outcome,
-                SlashOutcome::OpenProviderDirect {
-                    route: MenuRoute::RegionInfo,
-                    page: kuluu_render::hud::conquest_map::CONQUEST_PAGE
-                }
-            ));
+            assert!(
+                matches!(
+                    outcome,
+                    SlashOutcome::OpenProviderDirect {
+                        route: MenuRoute::RegionInfo,
+                        page,
+                    } if page == expected
+                ),
+                "/{word}"
+            );
         }
     }
 

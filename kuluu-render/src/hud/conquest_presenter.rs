@@ -326,7 +326,7 @@ fn sync_surface(
     spawn_panel(&mut commands, &key);
 }
 
-fn place_map(node: &mut Node, view: &MapView) {
+pub(super) fn place_map(node: &mut Node, view: &MapView) {
     let (left, top) = (
         Val::Vh(view.origin.x * 100.0),
         Val::Vh(view.origin.y * 100.0),
@@ -586,6 +586,11 @@ fn spawn_map(
 }
 
 fn panel_frame(key: &SurfaceKey, place: HudPlace) -> impl Bundle {
+    (Surface(key.clone()), map_panel_frame(place))
+}
+
+/// A framed column panel drawn over a Region Info map.
+pub(super) fn map_panel_frame(place: HudPlace) -> impl Bundle {
     let (mut node, background, border) = chrome::menu_frame();
     node.min_width = style::space::PANEL_WIDTH.val();
     node.flex_direction = FlexDirection::Column;
@@ -593,7 +598,6 @@ fn panel_frame(key: &SurfaceKey, place: HudPlace) -> impl Bundle {
     node.padding = UiRect::all(style::space::GUTTER.val());
     (
         InGameEntity,
-        Surface(key.clone()),
         place,
         GlobalZIndex(style::WINDOW_Z - 1),
         node,
@@ -602,7 +606,7 @@ fn panel_frame(key: &SurfaceKey, place: HudPlace) -> impl Bundle {
     )
 }
 
-fn panel_text(text: impl Into<String>, color: Color, node: Node) -> impl Bundle {
+pub(super) fn panel_text(text: impl Into<String>, color: Color, node: Node) -> impl Bundle {
     (
         Text::new(text),
         style::text_font(Length::points(11.0)),

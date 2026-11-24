@@ -7,6 +7,7 @@ use kuluu_render::hud::menu_navigation::{
     MenuProviderRow, MenuProviders, MenuRoute, MenuRowAction, MenuRowId, MenuSurface,
     MenuVerticalPolicy, ProviderMenuInputAvailable,
 };
+use kuluu_render::hud::region_maps::{RegionMap, RegionMapsPresentationReady};
 use kuluu_render::snapshot::SceneState;
 use kuluu_session::state::AgentCommand;
 use kuluu_snapshot::Stage;
@@ -45,15 +46,26 @@ fn clear_region_info(mut providers: ResMut<MenuProviders>) {
     providers.clear_route(MenuRoute::RegionInfo);
 }
 
+/// The presenters that the selected composition provides.
+#[derive(bevy::ecs::system::SystemParam)]
+struct RegionInfoPresenters<'w> {
+    conquest: Option<Res<'w, ConquestPresentationReady>>,
+    maps: Option<Res<'w, RegionMapsPresentationReady>>,
+}
+
+/// Publishes the selector and one page for each available presenter. A row
+/// whose presenter is absent stays in the selector, disabled.
 fn publish_region_info(
     scene: Option<Res<SceneState>>,
     input: Option<Res<ProviderMenuInputAvailable>>,
-    presenter: Option<Res<ConquestPresentationReady>>,
+    presenters: RegionInfoPresenters,
     cursor_help: Option<Res<ConquestHelp>>,
     mut providers: ResMut<MenuProviders>,
 ) {
+    let conquest = presenters.conquest.is_some_and(|value| value.0);
+    let maps = presenters.maps.is_some();
     let ready = input.is_some()
-        && presenter.is_some_and(|value| value.0)
+        && (conquest || maps)
         && scene.is_some_and(|scene| {
             scene.snapshot.stage == Stage::InZone
                 && scene.snapshot.self_char_id.is_some_and(|id| id != 0)
@@ -62,20 +74,20 @@ fn publish_region_info(
         providers.clear_route(MenuRoute::RegionInfo);
         return;
     }
-    let rows = ["Conquest", "Besieged", "Campaign", "Colonization"]
-        .iter()
-        .enumerate()
-        .map(|(index, label)| MenuProviderRow {
-            id: MenuRowId(index as u64),
-            label: (*label).into(),
-            help: ROOT_HELP.into(),
-            enabled: index == 0,
-            action: if index == 0 {
-                MenuRowAction::OpenPage(CONQUEST_PAGE)
-            } else {
-                MenuRowAction::ReadOnly
-            },
-        })
+    let row = |index: u64, label: &str, page: Option<MenuPageId>| MenuProviderRow {
+        id: MenuRowId(index),
+        label: label.into(),
+        help: ROOT_HELP.into(),
+        enabled: page.is_some(),
+        action: page.map_or(MenuRowAction::ReadOnly, MenuRowAction::OpenPage),
+    };
+    let rows = std::iter::once(row(0, "Conquest", conquest.then_some(CONQUEST_PAGE)))
+        .chain(
+            RegionMap::ALL
+                .iter()
+                .zip(1..)
+                .map(|(map, index)| row(index, map.title(), maps.then_some(map.page()))),
+        )
         .collect();
     providers
         .publish(
@@ -87,28 +99,44 @@ fn publish_region_info(
             rows,
         )
         .expect("Region Info owns its entry page");
-    providers
-        .publish_presented(
-            MenuRoute::RegionInfo,
-            OWNER,
-            CONQUEST_PAGE,
-            MenuPageContent {
-                title: "Conquest".into(),
-                rows: vec![MenuProviderRow {
-                    id: MenuRowId(0),
-                    label: String::new(),
-                    help: cursor_help.map(|help| help.0.clone()).unwrap_or_default(),
-                    enabled: true,
-                    action: MenuRowAction::ReadOnly,
-                }],
-                vertical: MenuVerticalPolicy::Clamp,
-                presentation: MenuPresentation {
-                    surface: MenuSurface::FeatureOwned,
-                    ..default()
-                },
-            },
-        )
-        .expect("Region Info owns its Conquest page");
+    if !conquest {
+        providers.clear_page(MenuRoute::RegionInfo, CONQUEST_PAGE);
+    }
+    let conquest_help = cursor_help.map(|help| help.0.clone()).unwrap_or_default();
+    let pages = conquest
+        .then_some((CONQUEST_PAGE, "Conquest", conquest_help))
+        .into_iter()
+        .chain(
+            RegionMap::ALL
+                .into_iter()
+                .filter(|_| maps)
+                .map(|map| (map.page(), map.title(), map.pending_help().to_owned())),
+        );
+    for (page, title, help) in pages {
+        providers
+            .publish_presented(MenuRoute::RegionInfo, OWNER, page, map_page(title, help))
+            .expect("Region Info owns its map pages");
+    }
+}
+
+/// A full-screen map page. Its presenter draws the map; the menu frame
+/// shows the title and the help line.
+fn map_page(title: &str, help: String) -> MenuPageContent {
+    MenuPageContent {
+        title: title.into(),
+        rows: vec![MenuProviderRow {
+            id: MenuRowId(0),
+            label: String::new(),
+            help,
+            enabled: true,
+            action: MenuRowAction::ReadOnly,
+        }],
+        vertical: MenuVerticalPolicy::Clamp,
+        presentation: MenuPresentation {
+            surface: MenuSurface::FeatureOwned,
+            ..default()
+        },
+    }
 }
 
 #[derive(Resource, Default)]
@@ -165,6 +193,130 @@ mod tests {
     use super::*;
     use bevy::ecs::system::RunSystemOnce;
     use kuluu_snapshot::{ConquestControl, ConquestPoints, ConquestWorld};
+
+    /// An in-zone app with the Region Info provider and the given presenters.
+    fn region_info_app(conquest: Option<bool>, maps: bool) -> App {
+        let mut app = App::new();
+        let mut scene = SceneState::default();
+        scene.snapshot.stage = Stage::InZone;
+        scene.snapshot.self_char_id = Some(7);
+        app.add_plugins(bevy::state::app::StatesPlugin)
+            .init_state::<AppPhase>();
+        app.world_mut()
+            .resource_mut::<NextState<AppPhase>>()
+            .set(AppPhase::InGame);
+        app.insert_resource(scene)
+            .insert_resource(ProviderMenuInputAvailable)
+            .add_plugins(RegionInfoMenuPlugin);
+        if let Some(ready) = conquest {
+            app.insert_resource(ConquestPresentationReady(ready));
+        }
+        if maps {
+            app.insert_resource(RegionMapsPresentationReady);
+        }
+        app.update();
+        app
+    }
+
+    fn selector_actions(app: &App) -> Vec<(String, bool, MenuRowAction)> {
+        app.world()
+            .resource::<MenuProviders>()
+            .projection(MenuRoute::RegionInfo, MenuPageId::ROOT)
+            .expect("Region Info selector")
+            .rows
+            .iter()
+            .map(|row| (row.label.clone(), row.enabled, row.action))
+            .collect()
+    }
+
+    #[test]
+    fn each_map_row_opens_its_titled_page_with_the_pending_help() {
+        let app = region_info_app(Some(true), true);
+        let row = |label: &str, page| (label.to_owned(), true, MenuRowAction::OpenPage(page));
+        assert_eq!(
+            selector_actions(&app),
+            [
+                row("Conquest", CONQUEST_PAGE),
+                row("Besieged", RegionMap::Besieged.page()),
+                row("Campaign", RegionMap::Campaign.page()),
+                row("Colonization", RegionMap::Colonization.page()),
+            ]
+        );
+        let providers = app.world().resource::<MenuProviders>();
+        for (map, help) in [
+            (RegionMap::Besieged, ""),
+            (
+                RegionMap::Campaign,
+                "Now obtaining information from server.",
+            ),
+            (RegionMap::Colonization, ""),
+        ] {
+            let page = providers
+                .projection(MenuRoute::RegionInfo, map.page())
+                .expect("published map page");
+            assert_eq!(page.title, map.title());
+            assert_eq!(page.rows[0].help, help);
+            assert_eq!(page.presentation.surface, MenuSurface::FeatureOwned);
+        }
+    }
+
+    #[test]
+    fn omitting_the_map_presenter_keeps_conquest_and_disables_the_map_rows() {
+        let app = region_info_app(Some(true), false);
+        let actions = selector_actions(&app);
+        assert_eq!(
+            actions[0],
+            (
+                "Conquest".into(),
+                true,
+                MenuRowAction::OpenPage(CONQUEST_PAGE)
+            )
+        );
+        for (action, map) in actions[1..].iter().zip(RegionMap::ALL) {
+            assert_eq!(
+                action,
+                &(map.title().to_owned(), false, MenuRowAction::ReadOnly)
+            );
+            assert!(app
+                .world()
+                .resource::<MenuProviders>()
+                .projection(MenuRoute::RegionInfo, map.page())
+                .is_none());
+        }
+    }
+
+    #[test]
+    fn omitting_the_conquest_presenter_keeps_the_map_pages() {
+        for conquest in [None, Some(false)] {
+            let app = region_info_app(conquest, true);
+            let actions = selector_actions(&app);
+            assert_eq!(
+                actions[0],
+                ("Conquest".into(), false, MenuRowAction::ReadOnly)
+            );
+            assert!(actions[1..].iter().all(|(_, enabled, _)| *enabled));
+            let providers = app.world().resource::<MenuProviders>();
+            assert!(providers
+                .projection(MenuRoute::RegionInfo, CONQUEST_PAGE)
+                .is_none());
+            assert!(providers
+                .projection(MenuRoute::RegionInfo, RegionMap::Campaign.page())
+                .is_some());
+        }
+    }
+
+    #[test]
+    fn map_pages_clear_on_disconnect() {
+        let mut app = region_info_app(None, true);
+        app.world_mut().resource_mut::<SceneState>().snapshot.stage = Stage::Disconnected;
+        app.update();
+        let providers = app.world().resource::<MenuProviders>();
+        for map in RegionMap::ALL {
+            assert!(providers
+                .projection(MenuRoute::RegionInfo, map.page())
+                .is_none());
+        }
+    }
 
     #[test]
     fn region_info_projection_requires_the_presenter_and_clears_on_disconnect() {
