@@ -5948,30 +5948,26 @@
    "family": "map",
    "scenario": "Map: side menu skin and cursor",
    "status": "different",
-   "bead": "kuluu-next-d5xd",
-   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-d5xd)",
+   "bead": "kuluu-next-rvly.13",
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-d5xd) ; Kuluu re-trial 2026-11-23 artifacts/d5xd-c7a1/w2/map1.png and s1/map1.png at commit 1b3306db (kuluu-next-d5xd, kuluu-next-ne5l)",
    "reason_class": "needs-fix",
-   "reason": "Reference map side menu uses the normal menu frame with the title 'Map' on its border and the hand cursor; Kuluu draws a flat dark box with 'Map' as a first text row and a '>' text cursor.",
+   "reason": "Kuluu now uses the standard menu frame with 'Map' on the border rule; it still draws a '>' text cursor and plain rows where the reference uses the hand cursor and pill rows.",
    "identity": "november"
   },
   {
    "family": "map",
    "scenario": "Map: own position marker",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-d5xd",
-   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-d5xd)",
-   "reason_class": "needs-fix",
-   "reason": "Reference marks the own position with a small red marker; Kuluu draws a large cyan dot.",
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-d5xd) ; Kuluu re-trial 2026-11-23 artifacts/d5xd-c7a1/w2/map1.png and s1/map1.png at commit 1b3306db (kuluu-next-d5xd, kuluu-next-ne5l)",
    "identity": "november"
   },
   {
    "family": "map",
    "scenario": "Map: log and nameplates hidden while open",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-d5xd",
-   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-d5xd)",
-   "reason_class": "needs-fix",
-   "reason": "Reference hides the chat log and nameplates while the map is open; Kuluu keeps the log over the map and another player's nameplate shows through.",
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-d5xd) ; Kuluu re-trial 2026-11-23 artifacts/d5xd-c7a1/w2/map1.png and s1/map1.png at commit 1b3306db (kuluu-next-d5xd, kuluu-next-ne5l)",
    "identity": "november"
   },
   {
@@ -11573,11 +11569,9 @@
   {
    "family": "map",
    "scenario": "Map help bar zone name with an apostrophe",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ne5l",
-   "evidence": "ref-sh104/nat-sh104 pairs/ws-a.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference map help bar shows the zone name with its apostrophe; Kuluu drops the apostrophe.",
+   "evidence": "ref-sh104/nat-sh104 pairs/ws-a.png ; Kuluu re-trial 2026-11-23 artifacts/d5xd-c7a1/w2/map1.png and s1/map1.png at commit 1b3306db (kuluu-next-d5xd, kuluu-next-ne5l)",
    "identity": "november"
   },
   {
