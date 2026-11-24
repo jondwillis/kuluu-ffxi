@@ -282,10 +282,9 @@ pub const SORT_RACE: &str = "Race";
 pub const SORT_ALPHABETICAL: &str = "Alphabetical";
 pub const HELP_SORT_DAMAGE: &str = "Sort by highest damage rating.";
 pub const HELP_SORT_DELAY: &str = "Sort by shortest delay.";
-/// Help for the armor-only rows is unobserved; the reference frames show only
-/// Reset List and Race (kuluu-next-f6s0.41, parity-survey-61fc w9 as2/as8).
+/// Armor Sort row help, read from the reference armor Sort menu.
 pub const HELP_SORT_DEFENSE: &str = "Sort by highest defense rating.";
-pub const HELP_SORT_RESISTANCE: &str = "Sort by highest elemental resistance.";
+pub const HELP_SORT_RESISTANCE: &str = "Sort by elemental resistance.";
 pub const HELP_SORT_LEVEL: &str = "Sort by highest required level.";
 pub const HELP_SORT_JOB: &str = "Narrow down list to weapons usable by current job.";
 // The record only captured "…by your race."; full phrasing provisional.
@@ -1784,7 +1783,7 @@ impl ItemFacts {
         ItemFacts {
             races_mask: item.races_mask,
             defense: description_value(&item.description, "DEF:"),
-            resistance: resistance_total(&item.description),
+            resistance: resistance_max(&item.description),
         }
     }
 
@@ -1812,18 +1811,27 @@ fn leading_number(text: &str) -> u32 {
         .unwrap_or(0)
 }
 
-/// Sum of the numbers that follow "Resist" marks in a description, such as
-/// "Fire resistance+10".
-fn resistance_total(text: &str) -> u32 {
-    let lower = text.to_ascii_lowercase();
-    let mut total = 0;
-    let mut rest = lower.as_str();
-    while let Some(at) = rest.find("resist") {
-        rest = &rest[at + "resist".len()..];
-        let tail = rest.trim_start_matches(|c: char| c.is_ascii_alphabetic());
-        total += leading_number(tail);
+/// The largest single-element resistance in a description. The item DAT
+/// writes one as the marker `\u{ef}` plus an element byte in `0x1f..=0x26`,
+/// then `+N`; By Resistance in the reference ranks by that largest value, not
+/// by the sum (Black Ribbon, eight +12 marks, sorts below a lone +15).
+fn resistance_max(text: &str) -> u32 {
+    let mut best = 0;
+    let mut chars = text.char_indices();
+    while let Some((at, c)) = chars.next() {
+        if c != '\u{ef}' {
+            continue;
+        }
+        let rest = &text[at + c.len_utf8()..];
+        if rest
+            .chars()
+            .next()
+            .is_some_and(|e| ('\u{1f}'..='\u{26}').contains(&e))
+        {
+            best = best.max(leading_number(&rest[1..]));
+        }
     }
-    total
+    best
 }
 
 /// The player's race id from their entity look, if known.
@@ -2638,10 +2646,11 @@ mod tests {
         let facts = ItemFacts {
             races_mask: 0x0080,
             defense: description_value("DEF:68 STR+9", "DEF:"),
-            resistance: resistance_total("Fire resistance+10 Ice resistance +5"),
+            resistance: resistance_max("\u{ef}\u{1f}+12 \u{ef} +15 \u{ef}!+12"),
         };
         assert_eq!(facts.defense, 68);
         assert_eq!(facts.resistance, 15);
+        assert_eq!(resistance_max("DEF:42 Attack+6"), 0);
         assert!(facts.usable_by_race(7));
         assert!(!facts.usable_by_race(1));
         assert!(ItemFacts::default().usable_by_race(1));
