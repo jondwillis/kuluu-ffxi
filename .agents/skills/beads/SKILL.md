@@ -9,9 +9,7 @@ Use Beads as the shared project task system. Local plans, scratch files, and per
 
 ## First Step
 
-After compaction or a subsystem switch, reload the applicable skills from disk before selecting tools or implementation work.
-
-Run:
+When Beads context is missing or stale, run:
 
 ```bash
 bd prime

@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """Validate docs/parity-scorecard.json and print parity and Bead coverage per family.
 
-usage: parity_scorecard.py [--check-beads] [register.json]
+usage: parity_scorecard.py [--check-beads] [--check-census] [register.json]
 
 A row's status is the observation. Its reason_class is the decision about a difference.
 A `different` row that is `intentional` is settled: it counts with matched rows, not as debt.
-With --check-beads, open rows whose owning Bead is closed print as the re-trial queue.
+With --check-beads, count re-trials for unsettled rows whose owning Bead is closed.
+With --check-census, also check the census gap register next to the scorecard.
 """
 import collections
 import json
+from pathlib import Path
 import subprocess
 import sys
 
@@ -85,6 +87,45 @@ def retrial_queue(rows, states):
     return queue, unknown
 
 
+def census_errors(gaps, rows, states):
+    """Check dispositions against the scorecard and the same Bead snapshot."""
+    by_scenario = {f"{row['family']}: {row['scenario']}": row for row in rows
+                   if row.get('family') and row.get('scenario')}
+    errors = []
+    for gap in gaps:
+        if not isinstance(gap, dict) or not gap.get('family') or not gap.get('scenario'):
+            errors.append('census gap needs a family and scenario')
+            continue
+        scenario = f"{gap['family']}: {gap['scenario']}"
+        owner = gap.get('owner_bead')
+        disposition = str(gap.get('state') or '').split(maxsplit=1)
+        disposition = disposition[0] if disposition else ''
+        if not isinstance(owner, str) or owner not in states:
+            errors.append(f'{scenario}: census gap has no known owning Bead ({owner!r})')
+        if disposition == 'excluded':
+            if not str(gap.get('reason') or '').strip():
+                errors.append(f'{scenario}: excluded census gap needs a reason')
+        elif disposition in ('scored', 'alias'):
+            links = gap.get('scorecard_rows', [scenario] if disposition == 'scored' else [])
+            if not isinstance(links, list) or not links or any(
+                not isinstance(link, str) for link in links
+            ):
+                errors.append(f'{scenario}: {disposition} census gap needs scorecard_rows')
+                continue
+            for link in links:
+                row = by_scenario.get(link, {})
+                status = row.get('status')
+                if status == 'matched' or (
+                    status in ('different', 'missing')
+                    and row.get('reason_class') in ('needs-fix', 'intentional')
+                ):
+                    continue
+                errors.append(f'{scenario}: no classified scorecard coverage for {link!r}')
+        else:
+            errors.append(f"{scenario}: unresolved census gap ({owner or 'unowned'})")
+    return errors
+
+
 def summarize(doc):
     table = collections.defaultdict(collections.Counter)
     for row in doc['rows']:
@@ -103,16 +144,29 @@ def summarize(doc):
 
 
 def main(argv):
-    check_beads = '--check-beads' in argv
+    check_census = '--check-census' in argv
+    check_beads = '--check-beads' in argv or check_census
     paths = [a for a in argv if not a.startswith('--')]
-    path = paths[0] if paths else 'docs/parity-scorecard.json'
-    doc = json.load(open(path))
+    path = Path(paths[0] if paths else 'docs/parity-scorecard.json')
+    doc = json.loads(path.read_text(encoding='utf-8'))
     errors = validate(doc)
     queue = []
     if check_beads:
-        queue, unknown = retrial_queue(doc['rows'], bead_states())
+        states = bead_states()
+        queue, unknown = retrial_queue(doc['rows'], states)
         for row in unknown:
             errors.append(f"{row['scenario']!r}: owning Bead {row['bead']} is unknown")
+    if check_census:
+        census_path = path.with_name('feature-census-gaps.json')
+        try:
+            gaps = json.loads(census_path.read_text(encoding='utf-8'))['gaps']
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            sys.exit(f'{census_path}: {error}')
+        if not isinstance(gaps, list):
+            sys.exit(f"{census_path}: 'gaps' must be a list")
+        gap_errors = census_errors(gaps, doc['rows'], states)
+        print(f'census gap register: {len(gaps)} gaps, {len(gap_errors)} issues')
+        errors.extend(gap_errors)
     for family, counts in summarize(doc):
         scope = sum(v for k, v in counts.items() if k not in ('excluded', 'undecided'))
         done = counts['matched'] + counts['intentional']

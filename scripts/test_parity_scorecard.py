@@ -49,5 +49,33 @@ class ReasonClassTests(unittest.TestCase):
         self.assertEqual([r['bead'] for r in unknown], ['gone'])
 
 
+class CensusTests(unittest.TestCase):
+    def errors(self, **fields):
+        gap = {'family': 'f', 'scenario': 's', 'owner_bead': 'coverage', **fields}
+        rows = [row(), row(scenario='pending', status='unverified')]
+        return SCORECARD['census_errors']([gap], rows, {'coverage': 'open'})
+
+    def test_open_gap_blocks_completion_even_with_an_owner_and_row(self):
+        self.assertIn('unresolved census gap', self.errors(state='open')[0])
+        self.assertIn('unresolved census gap', self.errors(state='partly scored')[0])
+
+    def test_scored_gap_needs_exact_or_explicit_coverage(self):
+        self.assertEqual(self.errors(state='scored 2026-11-15'), [])
+        errors = self.errors(state='scored', scenario='other', existing_row='f: s')
+        self.assertIn('no classified scorecard coverage', errors[0])
+        self.assertEqual(self.errors(state='scored', scenario='other', scorecard_rows=['f: s']), [])
+        errors = self.errors(state='scored', scorecard_rows=['f: s', 'f: pending'])
+        self.assertIn('f: pending', errors[0])
+
+    def test_alias_and_exclusion_require_explicit_dispositions(self):
+        self.assertIn('needs scorecard_rows', self.errors(state='alias')[0])
+        self.assertEqual(self.errors(state='alias', scorecard_rows=['f: s']), [])
+        self.assertIn('needs a reason', self.errors(state='excluded')[0])
+        self.assertEqual(self.errors(state='excluded', reason='Background diagnostic only'), [])
+
+    def test_a_resolved_gap_requires_a_known_owner(self):
+        self.assertIn('no known owning Bead', self.errors(state='scored', owner_bead='gone')[0])
+
+
 if __name__ == '__main__':
     unittest.main()

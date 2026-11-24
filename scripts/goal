@@ -56,9 +56,10 @@ case "$harness" in
     instructions=$(python3 -c 'import json,sys; print(json.dumps(open(sys.argv[1]).read()))' "$style_file")
     cmd=(codex -c "developer_instructions=$instructions" "$@" "/goal $goal") ;;
   pi)
-    # pi has no /goal; the session runs until the agent settles, then waits for input.
     echo "pi: no built-in goal loop. The goal runs as the first prompt; continue it manually." >&2
-    cmd=(pi --append-system-prompt "$style_file" "$@" "$goal") ;;
+    pi_style=$(cat "$style_file")
+    pi_style+=$'\nPi has no automatic next turn. Continue available work in this turn or return a resumable checkpoint.'
+    cmd=(pi --append-system-prompt "$pi_style" "$@" "$goal") ;;
   *) echo "unknown harness: $harness" >&2; exit 2 ;;
 esac
 

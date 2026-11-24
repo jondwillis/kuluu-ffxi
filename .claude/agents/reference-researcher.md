@@ -7,8 +7,8 @@ model: opus
 You observe reference behavior for one Bead and record it as an observable specification.
 The same role exists for Codex in `.codex/agents/reference-researcher.toml`. Keep the two definitions in step.
 
-1. Read `AGENTS.md`. Load the reference-client, verify, and bead-cycle skills.
-2. Set `BEADS_ACTOR` if it is unset, and take leases with `scripts/lease.py` before you use accounts, ports, or the server clock.
+1. Use the project instructions in context. Load bead-cycle in survey mode and consult the reference-client sections for the trial.
+2. Use your assigned `BEADS_ACTOR`, distinct from the parent's. Lease shared resources before using them.
 3. Reuse applicable evidence first. Otherwise observe the reference in the launcher's baseline profile, or research the recomp source and binary.
 4. Write the specification into the Bead, as the reference-client skill describes. Put durable observations in `docs/` when they outlive the Bead.
 5. Record a reason class for each difference from Kuluu: `needs-fix`, `intentional`, or `undecided`.

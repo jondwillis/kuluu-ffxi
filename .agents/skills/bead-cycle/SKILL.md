@@ -1,6 +1,6 @@
 ---
 name: bead-cycle
-description: Run the Kuluu fidelity loop on Beads in `survey` or `implement` mode, including coordination with concurrent agent sessions. Use at the start of each Bead, after compaction, and when a goal prompt names this skill.
+description: Run the Kuluu fidelity loop on Beads in `survey` or `implement` mode and coordinate concurrent agent sessions.
 ---
 
 # Bead cycle
@@ -15,12 +15,12 @@ The fidelity target and the way-forward rules are in `AGENTS.md`. Apply them in 
 
 ## Every Bead
 
-1. Reload the skills this Bead touches from disk: reference-client, verify, client-plugins, beads.
+1. Use the project instructions already in context. Read `AGENTS.md` if the harness did not supply it.
 2. Pick work from `bd ready`, highest priority first. Respect standing priorities in `bd memories`.
 3. Search for related Beads before you create or claim one (`bd search`, `bd find-duplicates`, `bd children`).
 4. Restructure what you find, as the [Beads skill](../beads/SKILL.md#keep-the-backlog-coherent) describes.
 5. Claim the Bead with `bd update <id> --claim`. Work related Beads in parallel or back to back to keep context.
-6. Apply the [reference evidence gate](../reference-client/SKILL.md#before-changing-client-behavior).
+6. Apply the [reference evidence gate](../reference-client/SKILL.md#before-changing-client-behavior). Read the skill sections needed for the next step.
 7. Finish the Bead before you open follow-ups. Record a new finding as a lower-priority Bead and continue.
 
 When evidence is missing, collect it. That is usually the next step, not a blocker.
@@ -35,6 +35,7 @@ Other agents may run at the same time, in any harness. Coordinate through files 
 
 Set `BEADS_ACTOR` to `<role>-<short-id>`, for example `implement-7f3a`. Beads and leases use it as the owner.
 `scripts/goal` sets it and holds a `session:$BEADS_ACTOR` lease while the harness runs.
+Give each worker a distinct actor. Set it in the worker environment or prefix each `bd` and lease command with it.
 In a session started another way, take `python3 scripts/lease.py acquire active:$BEADS_ACTOR --ttl 8h` and renew it.
 Without one of these leases, your claims look abandoned once they are 36 hours old.
 
@@ -54,7 +55,7 @@ python3 scripts/lease.py acquire --pool kuluu --note kuluu-next-abcd  # one Kulu
 python3 scripts/lease.py acquire reference-port:54300 --ttl 30m
 python3 scripts/lease.py acquire server-clock --ttl 20m --note "!addtime for dusk lighting"
 python3 scripts/lease.py list
-python3 scripts/lease.py release --all
+python3 scripts/lease.py release reference-port:54300
 ```
 
 Account leases print the character names and the private credential path from `docs/trial-characters.json`.
@@ -74,9 +75,11 @@ Record fixture changes in Beads memories. The registry holds identities only.
   Without `--yes` it only shows the process. It ends only reference executables, and never one under another owner's live lease.
   Record each clear in Beads; a forced exit can leave the account logged in on the server until timeout.
 - Trial server clock: `!addtime` shifts time for every session. Lease `server-clock`, restore `!addtime 0`, and note it in Beads.
-- Build directories: build into `target/idx-$BEADS_ACTOR`, from a private worktree when the shared tree is unstable.
+- Build directories: reuse a suitable target with its `build:<path>` lease. Allocate an auxiliary target when concurrent runs need isolation.
   Never rebuild a target directory while a client runs from it. Launch with `scripts/run-client.py --executable`.
-  `scripts/cargo.py` queues compilations in two machine-wide slots. A `build slots:` line means the build waits; do not restart it.
+  `scripts/cargo.py` queues compilations in two machine-wide slots. A `build slots:` line means the build is waiting.
+- Trial fixtures: stage changes on the leased account. Save the original state before mutations and verify restoration before releasing it.
+  Use `scripts/fixture_restore_sql.py` when restoring an existing character from a complete row dump.
 - Shared working tree: stage only your own files. Never run `cargo fmt` there. Format your files with `rustfmt --edition 2021`.
 
 ### Messages between roles
@@ -99,11 +102,13 @@ Harness messaging tools can supplement this. They are not visible to other harne
 - Score a presentation difference inside the 0.9:1 tolerance as matched. State the question for the user on an `undecided` row.
 - Write the architecture into `design`: plugin boundary, semantic contracts, ordering, profile, and layout units.
 - Group findings under epics so the implementer can work related Beads back to back.
+- Audit discovery surfaces and reconcile known gaps before declaring Survey complete. Follow [the census completion audit](../../../docs/feature-census.md#completion-audit).
 
 ## Implement mode
 
 1. Confirm the Bead meets the handoff contract. If it does not, fill the gap yourself when evidence allows. Otherwise create a `survey-request`.
-2. Implement through Bevy Plugins, as [client-plugins](../client-plugins/SKILL.md) describes.
+2. Before editing, consult the relevant sections of [client-plugins](../client-plugins/SKILL.md) and [verify](../verify/SKILL.md).
+   Implement through Bevy plugins.
 3. Restructure code the change touches when it improves clarity, performance, or fidelity. Preserve other sessions' work.
 4. Verify with [verify](../verify/SKILL.md): targeted tests, and Kuluu rendered output against the Bead's recorded reference observation.
 5. Review your own comments against `docs/comment-policy.md`. Commit locally with only your files.
@@ -115,21 +120,23 @@ Launch it when the observation is missing, stale against the pin, or too thin to
 ## Re-trial pass
 
 Closing a Bead does not change a scorecard row. A row moves to matched only after a paired comparison.
-Run `python3 scripts/parity_scorecard.py --check-beads`. It prints the rows whose owning Bead is closed, grouped by family.
-Take one family at a time. One fixture and one Kuluu launch can cover every queued row in that family.
+Run `python3 scripts/parity_scorecard.py --check-beads` for counts by family after Bead closures or scorecard changes, and at completion.
+Lease `retrial:<family>` with `scripts/lease.py`. Refresh the family's scenarios before starting work.
+Use one build, fixture, and launch for compatible scenarios. Do independent work when another worker owns the family.
 
-1. Capture each queued scenario in Kuluu on the baseline profile.
-2. Compare it with the row's stored reference evidence. Check that the reference pin, game, settings, and scenario still apply.
-3. Launch the reference only when the stored evidence does not apply, or the row depends on timing, motion, audio, or packet order.
+1. Reuse paired captures only if they cover the landed behavior, reference pin, game, settings, and scenario.
+2. Capture missing Kuluu scenarios on the baseline profile. Compare each with the applicable reference observation.
+3. Run a live reference trial for uncovered scenarios, timing, motion, audio, and packet order.
 4. Score the row. For a row that still differs, record what differs and reopen its Bead or create a follow-up Bead.
 
-Either mode can run this pass. Run it when a family has several queued rows, or once a day.
+Either mode can run this pass. Batch queued rows by family and release the family lease when done.
 
 ## Handoff contract
 
 A Bead is ready to implement when it records:
 
-- Observed reference baseline, with evidence identity, settings, and scenario.
+- For each case, name the observation's path and section, exact frame or trace slice, and evidence identity.
+- Record settings, starting fixture, ordered inputs, and expected output. Identify which cases still require a fresh trial.
 - Reason class and intended enhancements, if any.
 - Architecture in `design`: current owner, target plugin, contracts, system ordering, cleanup, and profile selection.
 - Acceptance checks for closure, and the paired scenario that the re-trial pass will use to score the row.
@@ -137,22 +144,23 @@ A Bead is ready to implement when it records:
 
 ## Subagents
 
-Delegate independent work: parallel observations, separate Beads, verification runs, and wide searches.
-Give each subagent its Bead id, acceptance checks, file boundaries, and its own leases.
+Delegate independent research and edits. Group work that shares a build, account, fixture, or integration boundary.
+Give workers Bead IDs, evidence locators, acceptance checks, worktree and file boundaries, actor, and known resource exclusions.
+Assign integration and closure explicitly. The worker reports commits, checks, evidence, remaining gaps, and released leases once.
 Concurrent code edits need separate files or a private worktree.
 Wait for running subagents to report before you close a Bead.
+Keep standing setup, capture defaults, and cleanup in the shared skills. Use commit attribution supplied by the harness.
 
 The optional `reference-researcher` agent observes the reference or researches the binary, then writes the observable specification into the Bead.
 Use it to keep long traces and dumps out of the main context. It does not implement.
 
 Harness specifics:
 
-- Claude Code: use the Agent tool. Name `reference-researcher` as the subagent type (`.claude/agents/`). Set a model per task: haiku for lookups, sonnet for scoped work, opus for design or fidelity judgment.
-- Codex: ask for the named agent, for example "spawn reference-researcher" (`.codex/agents/`). Codex spawns subagents only when asked.
+- Claude Code: use the Agent tool and choose a model for the task. Ordinary workers inherit loaded project instructions.
+- Codex: ask for the named agent, for example "spawn reference-researcher" (`.codex/agents/`).
 - pi: has no built-in subagents. Work sequentially, or install a subagent extension such as `pi-subagents` and record that choice.
 
 ## Unattended runs
 
-`scripts/goal` starts a long-running session for a mode in Claude Code, Codex, or pi. Goal texts live in `.agents/goals/`.
-In a long run, keep working through ready Beads. Put status notes alongside your next action instead of stopping to report.
-Stop only when no ready Bead can advance without a human, or before a risky, outward-facing, or irreversible action.
+`scripts/goal` starts a native goal in Claude Code or Codex and supplies the initial task in Pi.
+Report progress by batch. On explicit user invocation, use [wrap-goal](../wrap-goal/SKILL.md) to end the run early.

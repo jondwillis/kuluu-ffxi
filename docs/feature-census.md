@@ -46,6 +46,19 @@ The [visited-zone register](feature-census-zone-visits.json) counts an area when
 
 ## Completion audit
 
+Run `python3 scripts/parity_scorecard.py --check-census` before calling Survey complete.
+It checks the known gap register against the parity scorecard and the Beads tracker.
+Use the discovery audit below to find missing candidates and reconcile their coverage.
+
+Each gap needs a known `owner_bead` and a resolved disposition:
+
+- `scored` — use an exact scorecard scenario or list the covering `scorecard_rows` as `family: scenario` strings.
+- `alias` — identify the covering `scorecard_rows` and explain the shared behavior in the gap evidence.
+- `excluded` — record the reason and supporting evidence for excluding the candidate from the census.
+
+Use exact scenario links when a gap spans multiple rows. The legacy `existing_row` field can point to a nearby scenario.
+Open or partly scored entries still require survey work even when they have an owner.
+
 The [completeness review](feature-census-completeness.json) separates named candidates, executable observations, native implementation leads and paired acceptance. It ranks remaining player workflows and explains why closed scenario counts cannot establish global coverage.
 
 The [UI citation contract audit](reference-citation-ui-contracts.json) separates executable witnesses from inherited implementation claims. Seven batches review 36 indexed citations across 10 of 22 cohort files. The linked audits cover target actions, maps, shops, dialog/items, weather/zone transitions, nameplate colors and graphics. Reviewed citations can retain unresolved behavioral contracts. Twelve cohort files remain unaudited; Beads retains those evidence gaps.
