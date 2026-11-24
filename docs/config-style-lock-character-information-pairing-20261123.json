@@ -1,0 +1,51 @@
+{
+  "date_local": "2026-11-23",
+  "beads": ["kuluu-next-vxne.19", "kuluu-next-vxne.9"],
+  "builds_on": "docs/config-field-consumer-trials-20261120.json",
+  "raw_evidence": "artifacts/vxne.19-c7a1 (ref/ for the reference, t1/ for Kuluu)",
+  "reference": {
+    "commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "app_root": "build/reference-november",
+    "game": "30261102_0",
+    "FFXiMain_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "profile": "Launcher baseline (launches/baseline-thf022n0/runtime/reference-profile.json, sha256 d66ceed8b593b7411b30e0b4b8c2be4807997c8642b63208d9701412308c2b12). Empty texture and DAT overrides, built-in control addon only, 1280x720, muted.",
+    "control_port": 54471,
+    "character": "Shadecheck (7), La Theine Plateau, solo, Style Lock on at start",
+    "capture": "Passive xi.events packet_out/packet_in listeners (artifacts/vxne.19-c7a1/packets.lua); chat lines from the control addon log."
+  },
+  "kuluu": {
+    "source_commit": "69c69bc5",
+    "binary_sha256": "d75ea3201bfc6a5a7c0efed6225a810b6aa9ed8aa14a2c77ab85bf16c2d668a1",
+    "features": "native-window,relay",
+    "settings": "baseline menu profile, isolated minimal-ui graphics, 1280x720 logical, hidden window, offscreen screenshots",
+    "character": "Shadenative (8), Bastok Mines, solo, Hume Tunic in inventory slot 3, Style Lock off at start"
+  },
+  "style_lock_refusal": {
+    "status": "matched",
+    "reference": "Misc. 3 with Static applied. Enter on Normal sent 0x053 mode 0 and printed 'Style lock mode disabled.'. Right and Enter on Static 2.6 s later sent no packet and printed no line. The pointer stayed on Static and the underline stayed on Normal. Enter on Static about 12 s later sent mode 4 and printed 'Style lock mode enabled.'.",
+    "kuluu": "Misc. 3 with the lock unknown (Normal underlined). Enter on Static sent mode 4; the server replied 'Style lock mode enabled.'. Left and Enter on Normal inside the wait sent nothing and printed nothing. The pointer stayed on Normal and the underline stayed on Static. Reopening Misc. 3 later underlined Static.",
+    "evidence": ["ref/r09-focus.png", "ref/r10-a.png", "ref/r10-b.png", "ref/r10-a-packets.json", "ref/r10-b-packets.json", "ref/r10-log.json", "ref/r12-static-after-wait.png", "t1/k04-static.png", "t1/k05-normal-refused.png", "t1/k14-misc3.png"],
+    "note": "Directions are mirrored (reference refused Static, Kuluu refused Normal). Both refuse the other option inside the wait with the same page result."
+  },
+  "style_lock_appearance": {
+    "status": "matched",
+    "reference": "From docs/config-field-consumer-trials-20261120.json: removing the tunic cleared body slot 5 in both modes. Static kept the tunic model; Normal drew the bare shirt until the tunic returned.",
+    "kuluu": "Static: /equip body cleared slot 5 (equip_updated index 0) and 0x051 kept body model 8; the rendered body kept the tunic. Restore set index 3. Normal (after 'Style lock mode disabled.'): removal cleared slot 5 and 0x051 sent body 0; the bare shirt was drawn. Restore sent body 8 and drew the tunic.",
+    "evidence": ["t1/k01-tunic-on.png", "t1/k06-static-bare.png", "t1/k07-static-restored.png", "t1/k16-normal.png", "t1/k17-normal-bare.png", "t1/k18-normal-restored.png", "t1/events.jsonl"]
+  },
+  "character_information_search": {
+    "status": "matched",
+    "observer": "Reference Shadecheck, /sea all Shadenative, while Kuluu Shadenative changed the field.",
+    "before": "[COR99/ ]Hum, rank 1, Shadenative, BastokMine; one result (ref/o1-visible.png).",
+    "hide_page_open": "Kuluu confirmed Hide with Misc. open; observer search unchanged (ref/o2-hide-page-open.png, t1/k23-hide-applied.png).",
+    "hide_after_exit": "Leaving Misc. printed 'Your character information is now hidden.' on Kuluu and its own name turned to the anonymous colour. Observer kept the name, area and one-result count, cleared job, race and rank, and drew the question-mark icon (ref/o3-hidden.png, t1/k24-hide-exit.png). Same as the reference primary in o-search-hidden-world.png.",
+    "reopen": "Reopening Misc. put the pointer and underline on Hide (t1/k25-reopen.png), as in p-hide-reenter.png.",
+    "unchanged": "Reconfirming Hide and leaving produced one server acknowledgement (anonymous true) and no new feedback line, as the reference did.",
+    "show_after_exit": "Show then exit printed 'Your character information is now shown.'; observer search restored COR99, Hum and rank 1 (ref/o4-restored.png)."
+  },
+  "unobserved": [
+    "Character Information confirmed with Misc. open when a zone change or logout closes the page.",
+    "Style Lock page state when the client does not know the lock; Kuluu shows Normal, the reference reads its saved record."
+  ],
+  "cleanup": "Reference Style Lock restored to Static and confirmed by /lockstyle; Shadecheck Character Information unchanged. Shadenative ended with Show and Style Lock off, as it started; the body slot is restored separately (see Bead comment). Both clients exited normally."
+}

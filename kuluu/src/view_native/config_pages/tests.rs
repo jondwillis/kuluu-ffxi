@@ -702,6 +702,20 @@ fn style_lock_sends_its_mode_on_enter_and_repeats_wait() {
     );
 }
 
+/// The reference refused the other option inside the wait without a request
+/// or a line. The underline stayed on the lock it held
+/// (docs/config-style-lock-character-information-pairing-20261123.json).
+#[test]
+fn a_refused_change_keeps_the_held_lock_underlined() {
+    let (mut app, mut rx) = server_app(ConfigPageId::Misc3);
+    press(&mut app, &[Key::ArrowDown, Key::ArrowRight, Key::Enter]);
+    assert_eq!(style_modes(drain(&mut rx)), [StyleLockMode::On]);
+    press(&mut app, &[Key::ArrowLeft, Key::Enter]);
+    app.update();
+    assert!(style_modes(drain(&mut rx)).is_empty(), "inside the wait");
+    assert_eq!(value(&app, server_fields::STYLE_LOCK), 1);
+}
+
 #[test]
 fn the_page_shows_the_lock_a_slash_command_set() {
     let (mut app, _rx) = server_app(ConfigPageId::Misc3);
