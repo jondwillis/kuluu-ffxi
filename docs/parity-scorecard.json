@@ -9338,11 +9338,9 @@
   {
    "family": "items",
    "scenario": "Items window after a refused use",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.84",
-   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p60-tconf.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference keeps the Items window and description open; Kuluu closes it. Not re-trialled after 64a24687: the zdd.53 trial did not stage a refused use.",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p60-tconf.png ; Kuluu re-trial 2026-11-24 at ce902f93 on Surveytwon (inventory full, Toolbag (Uchi) use): artifacts/items2-c7a1/pairs/z84-refused-use.png, Items window, cursor and description stay open. Refusal line colour tracked by kuluu-next-0x8c.2 (kuluu-next-zdd.84)",
    "identity": "november"
   },
   {
