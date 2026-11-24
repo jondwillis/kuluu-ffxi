@@ -23,7 +23,8 @@ impl Plugin for DialogUiPlugin {
             .add_systems(
                 Update,
                 (
-                    dialog_mode_sync_system
+                    (event_start_closes_menus_system, dialog_mode_sync_system)
+                        .chain()
                         .after(kuluu_render::chase_camera_system)
                         .before(super::bazaar_mode_sync_system),
                     // After the shared dispatcher, which ignores Dialog mode and the
@@ -86,6 +87,55 @@ pub(crate) fn cutscene_input_locked(
     cutscene_mode.active && scene_state.snapshot.dialog.is_some()
 }
 
+/// An event start closes a menu the player opened. The reference closed the
+/// map, the Commands menu and the Items window when an event began, and did
+/// not restore them after it (kuluu-next-yxn4.35). The frame then takes
+/// `InputMode::Dialog` through [`dialog_mode_sync_system`]. A map that the
+/// event itself opened stays open.
+fn event_start_closes_menus_system(
+    events: Res<kuluu_render::EventLog>,
+    map_state: Res<kuluu_render::hud::map_screen::MapScreenState>,
+    mut seen: Local<u64>,
+    mut mode: ResMut<InputMode>,
+) {
+    let total = events.pushed_total;
+    let first_global = total.saturating_sub(events.recent.len() as u64);
+    let started = ((*seen).max(first_global)..total).any(|global| {
+        matches!(
+            events.recent[(global - first_global) as usize],
+            kuluu_snapshot::ViewerEvent::CutsceneStarted { .. }
+        )
+    });
+    *seen = total;
+    if started && matches!(*mode, InputMode::Menu(_)) && !map_state.event_view {
+        *mode = InputMode::World;
+    }
+}
+
+/// The cursor of a locked event frame answered outside `InputMode::Dialog`,
+/// such as one over an event-opened map. It opens on the frame's authored
+/// default row and keeps its row until another frame replaces it.
+#[derive(Default)]
+pub(crate) struct LockedFrameCursor {
+    frame: Option<u64>,
+    cursor: DialogCursor,
+}
+
+impl LockedFrameCursor {
+    fn reconcile(&mut self, dialog: Option<&kuluu_snapshot::DialogState>) -> &mut DialogCursor {
+        let frame = dialog.map(frame_id);
+        if frame != self.frame {
+            self.frame = frame;
+            let first_row = dialog.and_then(default_grid_choice).unwrap_or_default();
+            self.cursor = DialogCursor {
+                cursor: dialog.and_then(|d| d.default_choice).unwrap_or(first_row),
+                ..Default::default()
+            };
+        }
+        &mut self.cursor
+    }
+}
+
 pub fn dialog_mode_sync_system(
     state: Res<SceneState>,
     mut mode: ResMut<InputMode>,
@@ -139,6 +189,7 @@ pub fn dialog_mode_sync_system(
 pub(crate) fn dialog_input_system(
     mut events: KeyEventStreams,
     mut mode: ResMut<InputMode>,
+    mut lock_cursor: Local<LockedFrameCursor>,
     cutscene_mode: Res<kuluu_render::cutscene::CutsceneMode>,
     bindings: Res<Bindings>,
     cmd_tx: Res<CommandTx>,
@@ -152,10 +203,9 @@ pub(crate) fn dialog_input_system(
             continue;
         }
         let locked = cutscene_input_locked(&cutscene_mode, &scene_state);
-        let mut lock_cursor = DialogCursor::default();
         let cursor = match &mut *mode {
             InputMode::Dialog(cursor) => cursor,
-            _ if locked => &mut lock_cursor,
+            _ if locked => lock_cursor.reconcile(scene_state.snapshot.dialog.as_ref()),
             _ => return,
         };
         if let Some(next) = handle_dialog_key(
@@ -549,5 +599,85 @@ mod plugin_tests {
         assert!(!sent(&mut rx)
             .iter()
             .any(|c| matches!(c, AgentCommand::EndEventChoice { .. })));
+    }
+
+    /// Starts a locked event over `stack` and opens a two-row query whose
+    /// authored default is "No" (row 1), as event 324's "Maybe later." is.
+    fn start_locked_query(app: &mut App, stack: MenuStack) {
+        app.insert_resource(InputMode::Menu(stack));
+        app.insert_resource(kuluu_render::cutscene::CutsceneMode::active_locked());
+        app.world_mut()
+            .resource_mut::<kuluu_render::EventLog>()
+            .push(kuluu_snapshot::ViewerEvent::CutsceneStarted { event_id: 17 });
+        app.update();
+        app.world_mut().resource_mut::<SceneState>().snapshot.dialog = Some(DialogState {
+            npc_id: 17,
+            prompt: Some("Choose".into()),
+            choices: vec!["Yes".into(), "No".into()],
+            default_choice: Some(1),
+            ..Default::default()
+        });
+        app.update();
+    }
+
+    fn map_stack() -> MenuStack {
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Map);
+        stack
+    }
+
+    /// Reference, kuluu-next-yxn4.35: an event that starts over the player's map
+    /// closes it. The query takes input on its default row, Up and Down move
+    /// the one cursor, and Enter answers the drawn row.
+    #[test]
+    fn an_event_start_closes_the_player_menu_and_the_frame_keeps_one_cursor() {
+        for stack in [MenuStack::root(), map_stack()] {
+            let (mut app, mut rx) = app(true);
+            start_locked_query(&mut app, stack);
+            let InputMode::Dialog(cursor) = mode(&app) else {
+                panic!("the frame takes input, got {:?}", mode(&app));
+            };
+            assert_eq!(cursor.cursor, 1, "the authored default row");
+            press(&mut app, Key::ArrowUp);
+            assert!(matches!(mode(&app), InputMode::Dialog(ref c) if c.cursor == 0));
+            press(&mut app, Key::ArrowDown);
+            press(&mut app, Key::Enter);
+            assert_eq!(sent(&mut rx), vec![answer(1)]);
+        }
+    }
+
+    /// A map that the event opened stays open under its frame. Keys reach the
+    /// frame through the lock, on one cursor that opens on the authored row.
+    #[test]
+    fn an_event_map_stays_and_its_locked_frame_keeps_one_cursor() {
+        let (mut app, mut rx) = app(true);
+        app.world_mut()
+            .resource_mut::<kuluu_render::hud::map_screen::MapScreenState>()
+            .event_view = true;
+        start_locked_query(&mut app, map_stack());
+        assert!(
+            matches!(mode(&app), InputMode::Menu(_)),
+            "the event map stays"
+        );
+        press(&mut app, Key::Enter);
+        assert_eq!(sent(&mut rx), vec![answer(1)], "Enter answers the default");
+
+        press(&mut app, Key::ArrowUp);
+        press(&mut app, Key::Enter);
+        assert_eq!(sent(&mut rx), vec![answer(0)], "Up moves the kept row");
+        press(&mut app, Key::ArrowDown);
+        press(&mut app, Key::Enter);
+        assert_eq!(sent(&mut rx), vec![answer(1)], "Down moves it back");
+        assert!(matches!(mode(&app), InputMode::Menu(_)));
+    }
+
+    /// Without an event start, a menu opened over a frame stays open.
+    #[test]
+    fn a_menu_without_an_event_start_stays_open() {
+        let (mut app, _rx) = app(true);
+        open_frame(&mut app);
+        app.insert_resource(InputMode::Menu(map_stack()));
+        app.update();
+        assert!(matches!(mode(&app), InputMode::Menu(_)));
     }
 }
