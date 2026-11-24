@@ -2503,6 +2503,7 @@ pub fn substitute_entity_names(text: String, params: &[i32], items: &ItemWording
     substitute_param_marker(text, MARKER_ITEM, &|index| {
         items.slot_name(u16::try_from(*params.get(index)?).ok()?)
     })
+    .replace(CAPITALIZE_OPEN, "")
 }
 
 /// Resolve `{AreaName:N}`: `params[N]` is a zone id and the text is its name
@@ -2559,6 +2560,8 @@ pub fn spanned_entity_names(
 
     let mut spans: Vec<Span> = Vec::new();
     let push_text = |spans: &mut Vec<Span>, text: &str| {
+        let text = text.replace(CAPITALIZE_OPEN, "");
+        let text = text.as_str();
         if text.is_empty() {
             return;
         }
@@ -2596,10 +2599,24 @@ pub fn spanned_entity_names(
             Some((article, name, end + 1))
         });
 
-        push_text(&mut spans, &rest[..at]);
+        let before = &rest[..at];
+        let (before, capitalize) = match before.strip_suffix(CAPITALIZE_OPEN) {
+            Some(before) => (before, true),
+            None => (before, false),
+        };
+        push_text(&mut spans, before);
         match resolved {
             Some((article, name, consumed)) => {
+                let name = match (article, capitalize) {
+                    (None, true) => capitalize_first(&name),
+                    _ => name,
+                };
                 if let Some(article) = article {
+                    let article = if capitalize {
+                        capitalize_first(article)
+                    } else {
+                        article.to_string()
+                    };
                     push_text(&mut spans, &format!("{article} "));
                 }
                 spans.push(Span { text: name, kind });
@@ -2616,6 +2633,17 @@ pub fn spanned_entity_names(
     }
     push_text(&mut spans, rest);
     spans
+}
+
+/// The capitalise flag as the decoder writes it ([`MARKER_CAPITALIZE`]).
+const CAPITALIZE_OPEN: &str = "{Capitalize}";
+
+fn capitalize_first(name: &str) -> String {
+    let mut chars = name.chars();
+    match chars.next() {
+        Some(first) => first.to_uppercase().chain(chars).collect(),
+        None => String::new(),
+    }
 }
 
 fn substitute_param_marker(
@@ -2639,7 +2667,13 @@ fn substitute_param_marker(
         });
         match resolved {
             Some((value, consumed)) => {
-                out.push_str(&value);
+                match out.strip_suffix(CAPITALIZE_OPEN) {
+                    Some(before) => {
+                        out.truncate(before.len());
+                        out.push_str(&capitalize_first(&value));
+                    }
+                    None => out.push_str(&value),
+                }
                 rest = &rest[consumed..];
             }
             None => {
@@ -5447,6 +5481,37 @@ pub(crate) mod tests {
                 ("job breaker".to_string(), SpanKind::KeyItem),
                 (".".to_string(), SpanKind::Text),
             ]
+        );
+    }
+
+    #[test]
+    fn the_capitalise_flag_capitalises_only_the_name_it_precedes() {
+        use ffxi_dat::sysmes::SpanKind;
+        let wording = two_key_item_wording();
+        let text = "Obtained key item: {Capitalize}{KeyItem:0}, not {KeyItem:1}.";
+        let params = [2544, 606];
+        assert_eq!(
+            substitute_entity_names(text.to_string(), &params, &wording),
+            "Obtained key item: Job breaker, not limit breaker."
+        );
+        let kinds: Vec<_> = spanned_entity_names(text, &params, &wording)
+            .into_iter()
+            .map(|s| (s.text, s.kind))
+            .collect();
+        assert_eq!(
+            kinds,
+            [
+                ("Obtained key item: ".to_string(), SpanKind::Text),
+                ("Job breaker".to_string(), SpanKind::KeyItem),
+                (", not ".to_string(), SpanKind::Text),
+                ("limit breaker".to_string(), SpanKind::KeyItem),
+                (".".to_string(), SpanKind::Text),
+            ]
+        );
+        assert_eq!(
+            substitute_entity_names("a{Capitalize}b".to_string(), &[], &wording),
+            "ab",
+            "a flag with no name after it prints nothing"
         );
     }
 

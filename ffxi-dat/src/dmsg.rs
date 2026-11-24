@@ -52,6 +52,9 @@ pub(crate) const CC_AUTO: u8 = 0x7f;
 const AUTO_GENDER_CHOICE: u8 = 0x85;
 /// `0x7F 0x94 <n>`: numeric parameter `n` printed with at least two digits.
 const AUTO_PADDED_NUM: u8 = 0x94;
+/// `0x7F 0x80 <n>`: capitalise the next substituted name; see
+/// [`MARKER_CAPITALIZE`].
+const AUTO_CAPITALIZE: u8 = 0x80;
 /// `0x7F <kind> <n>`: one calendar field of the timestamp in parameter `n`,
 /// for the Mog Locker lease lines. The year, month and day kinds are 0xA0,
 /// 0xA1 and 0xA2; the hour, minute and second kinds are 0xA3, 0xA9 and 0xAA.
@@ -165,6 +168,10 @@ pub const MARKER_DATE_SECOND: &str = "DateSecond";
 pub const MARKER_CHOCOBO_NAME: &str = "ChocoboName";
 pub const MARKER_SET_COLOR: &str = "SetColor";
 pub const MARKER_AUTO: &str = "Auto";
+/// `7F 80 <n>`: the next substituted name starts with a capital letter. The
+/// code opens "Obtained key item: <name>." and the item lines that start with
+/// a name; a name in mid-sentence ("a chocobo license") has no such code.
+pub const MARKER_CAPITALIZE: &str = "Capitalize";
 
 /// `{Auto` — prefix the render layer strips (an `{Auto:N}` formatting terminator,
 /// or bare `{Auto}`); derived from [`MARKER_AUTO`].
@@ -739,6 +746,10 @@ fn decode_dialog_entry(bytes: &[u8]) -> (String, Option<u8>) {
                 log_mode = log_mode.or(bytes.get(i).copied());
             }
             CC_AUTO => match bytes.get(i + 1) {
+                Some(&AUTO_CAPITALIZE) if i + 2 < bytes.len() => {
+                    push_plain(&mut out, MARKER_CAPITALIZE);
+                    i += 2;
+                }
                 Some(&AUTO_PADDED_NUM) if i + 2 < bytes.len() => {
                     out.push_str(&format!("{{{MARKER_PADDED_NUM}:{}}}", bytes[i + 2]));
                     i += 2;
@@ -1355,7 +1366,7 @@ mod tests {
             b'.',
         ];
         let dat = StringDat::parse(&synth(&[&key_item])).expect("parse");
-        assert_eq!(dat.text(0).as_deref(), Some("ki: {Auto:128}{KeyItem:0}."));
+        assert_eq!(dat.text(0).as_deref(), Some("ki: {Capitalize}{KeyItem:0}."));
 
         // Zone 234 entry 6781: "possess <articled key item param 7> and".
         let articled = [
