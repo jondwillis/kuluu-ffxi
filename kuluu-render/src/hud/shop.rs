@@ -894,8 +894,13 @@ pub(super) fn update_shop_panel_system(
     // A list behind the quantity picker or the answers keeps its cursor
     // row's colour and loses the bar and the pointer.
     let list_focused = matches!(screen.focus, ShopFocus::List);
+    // A guild stack list emptied by a sale keeps its cursor on the first,
+    // blank row: the reference drew the bar and pointer there.
+    let blank_cursor =
+        rows.is_empty() && guild_sell && screen.guild_sell != GuildSellView::Merchandise;
     for (bar, mut visibility) in &mut bars {
-        let on_cursor = start + bar.0 == screen.cursor && screen.cursor < rows.len();
+        let on_cursor = start + bar.0 == screen.cursor
+            && (screen.cursor < rows.len() || (blank_cursor && bar.0 == 0));
         let want = if list_focused && on_cursor {
             Visibility::Inherited
         } else {
@@ -1746,5 +1751,40 @@ mod tests {
         assert_eq!(row_price(&hide, &s, true), "187 G");
         s.guild_sell = GuildSellView::Inventory;
         assert_eq!(row_price(&hide, &s, true), "");
+    }
+
+    #[test]
+    fn an_emptied_guild_stack_list_keeps_the_bar_on_its_first_row() {
+        for view in [GuildSellView::Item(858), GuildSellView::Merchandise] {
+            let mut app = App::new();
+            app.init_resource::<Assets<Image>>()
+                .init_resource::<ItemDatRoot>()
+                .init_resource::<ItemIconCache>()
+                .insert_resource(SceneState {
+                    snapshot: guild_snapshot(&[]),
+                    ..Default::default()
+                })
+                .insert_resource(ShopScreenState {
+                    mode: ShopMode::Sell,
+                    focus: ShopFocus::List,
+                    guild_sell: view,
+                    ..Default::default()
+                })
+                .add_systems(Startup, spawn_shop_panel)
+                .add_systems(Update, update_shop_panel_system);
+            app.update();
+            let mut bars = app.world_mut().query::<(&ShopRowBar, &Visibility)>();
+            let shown: Vec<usize> = bars
+                .iter(app.world())
+                .filter(|(_, v)| **v != Visibility::Hidden)
+                .map(|(bar, _)| bar.0)
+                .collect();
+            match view {
+                GuildSellView::Merchandise => {
+                    assert_eq!(shown, [0], "the inventory row has the cursor")
+                }
+                _ => assert_eq!(shown, [0], "the blank first row keeps the cursor"),
+            }
+        }
     }
 }
