@@ -9240,21 +9240,17 @@
   {
    "family": "items",
    "scenario": "Temporary items listed first in the Items window with the Tmp badge",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.58",
-   "evidence": "artifacts/parity-survey-61fc/w5/pairs/t2-crop.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference lists temp items at the top in salmon with their own count and Rare/Ex/Tmp badges; Kuluu does not show them outside the Mog House.",
+   "evidence": "artifacts/parity-survey-61fc/w5/pairs/t2-crop.png ; Kuluu re-trial 2026-11-24 at 64a24687/1fc58f8a on Shadenative, minimal-ui: artifacts/items-c7a1/pairs/z58-temp-row.png, z58-desc-badges.png: temporary rows first in salmon, 2/50 header, Tmp badge (kuluu-next-zdd.58)",
    "identity": "november"
   },
   {
    "family": "items",
    "scenario": "Temporary items cleared from the Items list on zone",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.58",
-   "evidence": "artifacts/parity-survey-61fc/w5/pairs/t6.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference rows vanish after !zone 101; Kuluu never lists them, so the clearing view is absent.",
+   "evidence": "artifacts/parity-survey-61fc/w5/pairs/t6.png ; Kuluu re-trial 2026-11-24 at 64a24687/1fc58f8a on Shadenative, minimal-ui: artifacts/items-c7a1/pairs/z58-after-zone.png (k58b): temporary rows gone after the zone change (kuluu-next-zdd.58)",
    "identity": "november"
   },
   {
@@ -9346,7 +9342,7 @@
    "bead": "kuluu-next-zdd.53",
    "evidence": "artifacts/parity-survey-61fc/w3/pairs/p60-tconf.png",
    "reason_class": "needs-fix",
-   "reason": "Reference keeps the Items window and description open; Kuluu closes it.",
+   "reason": "Reference keeps the Items window and description open; Kuluu closes it. Not re-trialled after 64a24687: the zdd.53 trial did not stage a refused use.",
    "identity": "november"
   },
   {
@@ -10973,21 +10969,17 @@
   {
    "family": "items",
    "scenario": "Items > Use: help text during the target step",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.53",
-   "evidence": "artifacts/parity-survey-61fc/w2/pairs/it-10.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows Select target to use item on.; Kuluu help bar is empty",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/it-10.png ; Kuluu re-trial 2026-11-24 at 64a24687/1fc58f8a on Shadenative, minimal-ui: artifacts/items-c7a1/pairs/z53-target-step.png: Select target to use item on. (kuluu-next-zdd.53)",
    "identity": "november"
   },
   {
    "family": "items",
    "scenario": "Items > Use: return to the Items list with the target kept after use",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.53",
-   "evidence": "artifacts/parity-survey-61fc/w2/pairs/it-11.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference returns to the Items list; Kuluu returns to the world with no target",
+   "evidence": "artifacts/parity-survey-61fc/w2/pairs/it-11.png ; Kuluu re-trial 2026-11-24 at 64a24687/1fc58f8a on Shadenative, minimal-ui: artifacts/items-c7a1/pairs/z53-after-use.png: Items list back, self target kept (kuluu-next-zdd.53)",
    "identity": "november"
   },
   {
