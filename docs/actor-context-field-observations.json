@@ -39,6 +39,29 @@
     "complete_scheduler_updates": 0,
     "next_dependency": "The actor path reaches a separate graphics configuration gate. The selected initializer writes its reset value."
   },
+  "graphics_configuration_gate": {
+    "scope": "Original configuration default and opening branch of the optional actor-rendering path.",
+    "observations": [
+      "The original configuration initializer writes zero to the gate and overwrites each tested prior value.",
+      "The consumer clears its two per-actor flags before any decision.",
+      "A zero gate bypasses the optional path without reading the published context.",
+      "A nonzero gate admits the path only when both tested context markers equal one.",
+      "The admitted prefix sets both per-actor flags to one."
+    ],
+    "verification": {
+      "initializer_cases": 3,
+      "branch_cases": 28,
+      "controls": [
+        "Inverting the gate branch reaches the wrong destination.",
+        "Enabling the gate without publishing its context fails on the required read."
+      ],
+      "recipe_sha256": "3471171a9f72bde6035700431c8a29051c40a4ba2ae03572511782d051cc727d",
+      "case_report_sha256": "adfef1ab7596032bdfcfac6123498a88f51da80e3074db7befdfc4be67afd207",
+      "replay_log_sha256": "36d14f69fbaf2c1827274c42462abe4187acbbfac89d5c7aaccc90a4c0e59bc9"
+    },
+    "actor_probe": "The strict fixture runs only the newly qualified initializer store. It records three transforms before reaching a second graphics-device method.",
+    "limits": "The active branch is qualified only through admission. The strict fixture still completes zero actor scheduler updates."
+  },
   "limits": [
     "The packet test stops after the field admission branch.",
     "The probe establishes no live packet timing or complete actor scheduler update.",
