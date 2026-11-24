@@ -56,23 +56,8 @@ pub const LAYOUT_MOOGLE_LINE: &str =
     "Moogle : You can place new furnishings by selecting \"Layout,\" kupo!";
 pub const CANCEL_ROW: &str = "Cancel";
 
-pub const STORAGE_PROMPT: &str = "Check all items in your Mog Safe and other storage systems.";
 pub const MOG_SAFE_ROW: &str = "Mog Safe";
 pub const MOG_SAFE2_ROW: &str = "Mog Safe 2";
-pub const MOG_LOCKER_ROW: &str = "Mog Locker";
-pub const MOG_SATCHEL_ROW: &str = "Mog Satchel";
-pub const MOG_SACK_ROW: &str = "Mog Sack";
-pub const MOG_CASE_ROW: &str = "Mog Case";
-pub const MOG_WARDROBE_ROWS: [&str; 8] = [
-    "Mog Wardrobe",
-    "Mog Wardrobe 2",
-    "Mog Wardrobe 3",
-    "Mog Wardrobe 4",
-    "Mog Wardrobe 5",
-    "Mog Wardrobe 6",
-    "Mog Wardrobe 7",
-    "Mog Wardrobe 8",
-];
 
 pub const DELIVERY_PROMPT: &str = "Use the delivery system.";
 pub const RECEIVE_ROW: &str = "Receive";
@@ -172,9 +157,6 @@ enum Action {
         job: u8,
     },
     OpenStorageList,
-    OpenStorage {
-        container: u8,
-    },
     OpenDeliveryBox,
     /// Start the 0x04D open flow for `box_no` (Receive/Send rows).
     DeliveryOpen {
@@ -249,11 +231,10 @@ pub enum Advance {
         main_job: Option<u8>,
         sub_job: Option<u8>,
     },
-    /// A storage row: close the menu and browse `container` (an LSB
-    /// CONTAINER_ID). The native viewer opens its Items window on it.
-    OpenStorage {
-        container: u8,
-    },
+    /// The Storage row: close the menu. The native viewer draws the Storage
+    /// list and its storage windows, and reopens the Mog Menu when the list
+    /// closes (docs/moogle-storage-observations.md).
+    OpenStorageList,
     /// An unimplemented row: surface `notice` as a system chat line and keep the
     /// menu open with `frame`.
     Stub {
@@ -324,7 +305,6 @@ pub struct LocalMenuSession {
     /// levels below it wait to be unwound back into.
     suspended: bool,
     job_info: Option<JobInfoState>,
-    container_caps: Option<Vec<u16>>,
     /// The Mog House is in a city of the player's home nation.
     home_house: bool,
     /// The house is open to visitors.
@@ -462,16 +442,8 @@ impl LocalMenuSession {
     }
 
     /// The Mog Menu (opened by s2c 0x02E or `AgentCommand::OpenMogMenu`).
-    /// `container_caps` (0x01C ITEM_MAX, indexed by CONTAINER_ID) hides storage
-    /// rows the server never granted — e.g. the Mog Locker on a pre-ToAU era
-    /// server — since LSB rejects moves into a zero-size container.
-    pub fn open_mog_menu(
-        &mut self,
-        job_info: Option<JobInfoState>,
-        container_caps: Option<&[u16]>,
-    ) -> DialogState {
+    pub fn open_mog_menu(&mut self, job_info: Option<JobInfoState>) -> DialogState {
         self.job_info = job_info;
-        self.container_caps = container_caps.map(<[u16]>::to_vec);
         self.open_root(mog_menu(self.home_house, self.house_open))
     }
 
@@ -690,11 +662,8 @@ impl LocalMenuSession {
                 }
             }
             Action::OpenStorageList => {
-                Advance::Frame(self.push(storage_menu(self.container_caps.as_deref())))
-            }
-            Action::OpenStorage { container } => {
                 self.clear();
-                Advance::OpenStorage { container }
+                Advance::OpenStorageList
             }
             // Retail lets you choose which box to open (Receive default); the
             // dedicated screen also toggles between them in-window.
@@ -934,63 +903,6 @@ fn layout_place_menu() -> Menu {
         MogHouseMenuLevel::LayoutPlace,
         vec![(String::new(), Action::Inert)],
     )
-}
-
-/// Retail Storage submenu order: Safe, Safe 2, Storage, Locker, Satchel, Sack,
-/// Case, Wardrobe 1-8. The label→container pairs live here (the emitter);
-/// consumers map labels back via [`storage_row_container`].
-pub fn storage_rows() -> [(&'static str, u8); 15] {
-    use ffxi_proto::map::container as c;
-    [
-        (MOG_SAFE_ROW, c::LOC_MOGSAFE),
-        (MOG_SAFE2_ROW, c::LOC_MOGSAFE2),
-        (STORAGE_ROW, c::LOC_STORAGE),
-        (MOG_LOCKER_ROW, c::LOC_MOGLOCKER),
-        (MOG_SATCHEL_ROW, c::LOC_MOGSATCHEL),
-        (MOG_SACK_ROW, c::LOC_MOGSACK),
-        (MOG_CASE_ROW, c::LOC_MOGCASE),
-        (MOG_WARDROBE_ROWS[0], c::LOC_WARDROBE),
-        (MOG_WARDROBE_ROWS[1], c::LOC_WARDROBE2),
-        (MOG_WARDROBE_ROWS[2], c::LOC_WARDROBE3),
-        (MOG_WARDROBE_ROWS[3], c::LOC_WARDROBE4),
-        (MOG_WARDROBE_ROWS[4], c::LOC_WARDROBE5),
-        (MOG_WARDROBE_ROWS[5], c::LOC_WARDROBE6),
-        (MOG_WARDROBE_ROWS[6], c::LOC_WARDROBE7),
-        (MOG_WARDROBE_ROWS[7], c::LOC_WARDROBE8),
-    ]
-}
-
-pub fn storage_row_container(label: &str) -> Option<u8> {
-    storage_rows()
-        .iter()
-        .find(|(row, _)| *row == label)
-        .map(|&(_, container)| container)
-}
-
-/// `container_caps` (0x01C ITEM_MAX, indexed by CONTAINER_ID) hides containers
-/// the server never granted (wardrobes on a pre-ToAU era server, say), since
-/// LSB rejects moves into a zero-size container. The Mog Locker stays listed:
-/// the reference shows it without a lease and refuses it when chosen. Unknown
-/// capacities (no 0x01C yet) show every row; the Items window then simply
-/// renders an empty bag.
-fn storage_menu(container_caps: Option<&[u16]>) -> Menu {
-    let granted = |id: u8| {
-        id == ffxi_proto::map::container::LOC_MOGLOCKER
-            || container_caps.is_none_or(|caps| caps.get(id as usize).copied().unwrap_or(0) > 0)
-    };
-    let rows = storage_rows()
-        .iter()
-        .filter(|&&(_, container)| granted(container))
-        .map(|&(label, container)| (label.to_string(), Action::OpenStorage { container }))
-        .chain(std::iter::once((CANCEL_ROW.to_string(), Action::Back)))
-        .collect();
-    Menu {
-        level: None,
-        npc_id: MOG_MENU_ID,
-        npc_name: MOG_MENU_NPC_NAME,
-        prompt: STORAGE_PROMPT.to_string(),
-        rows,
-    }
 }
 
 fn delivery_menu() -> Menu {
@@ -1250,16 +1162,16 @@ mod tests {
     #[test]
     fn esc_unwinds_one_level_and_closes_only_at_the_root() {
         let mut s = LocalMenuSession::new();
-        let root = s.open_mog_menu(Some(job_info()), None);
+        let root = s.open_mog_menu(Some(job_info()));
         assert!(s.pop().is_none(), "root has nothing to back out to");
 
-        let storage = match pick(&mut s, &root, STORAGE_ROW) {
+        let delivery = match pick(&mut s, &root, DELIVERY_BOX_ROW) {
             Advance::Frame(f) => f,
             other => panic!("{other:?}"),
         };
-        assert!(storage.choices.iter().any(|c| c == MOG_SAFE_ROW));
+        assert!(delivery.choices.iter().any(|c| c == RECEIVE_ROW));
 
-        let back = s.pop().expect("storage backs out to the root");
+        let back = s.pop().expect("Delivery Box backs out to the root");
         assert_eq!(back.choices, root.choices);
         assert!(s.pop().is_none(), "back at the root");
     }
@@ -1269,7 +1181,7 @@ mod tests {
         for home in [false, true] {
             let mut s = LocalMenuSession::new();
             s.set_house(home, false);
-            let root = s.open_mog_menu(Some(job_info()), None);
+            let root = s.open_mog_menu(Some(job_info()));
             match pick(&mut s, &root, LAYOUT_ROW) {
                 Advance::LayoutEntered { frame } if home => {
                     assert!(matches!(
@@ -1301,7 +1213,7 @@ mod tests {
     fn open_mog_toggles_the_label_and_dims_layout_while_open() {
         let mut s = LocalMenuSession::new();
         s.set_house(true, false);
-        let root = s.open_mog_menu(Some(job_info()), None);
+        let root = s.open_mog_menu(Some(job_info()));
         let open = match pick(&mut s, &root, OPEN_MOG_HOUSE_ROW) {
             Advance::HouseOpen { open: true, frame } => frame,
             other => panic!("{other:?}"),
@@ -1321,7 +1233,7 @@ mod tests {
         // A menu opened while the house is open starts with Close Mog.
         let mut s = LocalMenuSession::new();
         s.set_house(true, true);
-        let root = s.open_mog_menu(Some(job_info()), None);
+        let root = s.open_mog_menu(Some(job_info()));
         assert_eq!(root.choices[5], CLOSE_MOG_HOUSE_ROW);
     }
 
@@ -1336,7 +1248,7 @@ mod tests {
         };
         let mut s = LocalMenuSession::new();
         s.set_house(true, false);
-        let root = s.open_mog_menu(Some(job_info()), None);
+        let root = s.open_mog_menu(Some(job_info()));
         let safes = match pick(&mut s, &root, GARDENING_ROW) {
             Advance::Frame(frame) => frame,
             other => panic!("{other:?}"),
@@ -1398,12 +1310,11 @@ mod tests {
     #[test]
     fn cancel_rows_back_out_one_level() {
         for (row, child) in [
-            (STORAGE_ROW, MOG_SAFE_ROW),
             (DELIVERY_BOX_ROW, RECEIVE_ROW),
             (CHANGE_JOBS_ROW, MAIN_JOB_ROW),
         ] {
             let mut s = LocalMenuSession::new();
-            let root = s.open_mog_menu(Some(job_info()), None);
+            let root = s.open_mog_menu(Some(job_info()));
             let sub = match pick(&mut s, &root, row) {
                 Advance::Frame(f) => f,
                 other => panic!("{row}: {other:?}"),
@@ -1421,7 +1332,7 @@ mod tests {
     #[test]
     fn suspended_panel_resumes_onto_the_level_that_opened_it() {
         let mut s = LocalMenuSession::new();
-        let root = s.open_mog_menu(Some(job_info()), None);
+        let root = s.open_mog_menu(Some(job_info()));
         let submenu = match pick(&mut s, &root, DELIVERY_BOX_ROW) {
             Advance::Frame(f) => f,
             other => panic!("{other:?}"),
@@ -1655,7 +1566,7 @@ mod tests {
     #[test]
     fn job_pick_produces_change_job() {
         let mut s = LocalMenuSession::new();
-        let f = s.open_mog_menu(Some(job_info()), None);
+        let f = s.open_mog_menu(Some(job_info()));
         assert_eq!(f.npc_id, MOG_MENU_ID);
         let f = match pick(&mut s, &f, CHANGE_JOBS_ROW) {
             Advance::Frame(f) => f,
@@ -1689,7 +1600,7 @@ mod tests {
             sub_job_unlocked: false,
             ..job_info()
         };
-        let f = s.open_mog_menu(Some(info), None);
+        let f = s.open_mog_menu(Some(info));
         let f = match pick(&mut s, &f, CHANGE_JOBS_ROW) {
             Advance::Frame(f) => f,
             _ => panic!("Change Jobs opens the type chooser"),
@@ -1701,7 +1612,7 @@ mod tests {
     #[test]
     fn support_pick_fills_sub_job_only() {
         let mut s = LocalMenuSession::new();
-        let f = s.open_mog_menu(Some(job_info()), None);
+        let f = s.open_mog_menu(Some(job_info()));
         let f = match pick(&mut s, &f, CHANGE_JOBS_ROW) {
             Advance::Frame(f) => f,
             _ => panic!(),
@@ -1724,7 +1635,7 @@ mod tests {
     #[test]
     fn mog_menu_matches_retail_order() {
         let mut s = LocalMenuSession::new();
-        let f = s.open_mog_menu(None, None);
+        let f = s.open_mog_menu(None);
         assert_eq!(
             f.choices,
             vec![
@@ -1740,79 +1651,18 @@ mod tests {
         s.clear();
     }
 
-    /// Storage is a submenu (retail): Safe, Safe 2, Storage, Locker, Satchel,
-    /// Sack, Case, Wardrobe 1-8, each a terminal OpenStorage carrying its LSB
-    /// CONTAINER_ID; Cancel returns to the root Mog Menu.
+    /// The native viewer draws the Storage list, so the Storage row closes
+    /// the Mog Menu and hands over (docs/moogle-storage-observations.md).
     #[test]
-    fn storage_rows_open_their_containers_in_retail_order() {
+    fn the_storage_row_closes_the_menu_and_hands_over() {
         let mut s = LocalMenuSession::new();
-        let f = s.open_mog_menu(None, None);
-        let sub = match pick(&mut s, &f, STORAGE_ROW) {
-            Advance::Frame(f) => f,
-            _ => panic!("Storage opens the container submenu"),
-        };
-        assert_eq!(sub.prompt.as_deref(), Some(STORAGE_PROMPT));
-        let expected: Vec<&str> = storage_rows()
-            .iter()
-            .map(|&(label, _)| label)
-            .chain(std::iter::once(CANCEL_ROW))
-            .collect();
-        assert_eq!(sub.choices, expected);
-
-        for (label, container) in storage_rows() {
-            let mut s = LocalMenuSession::new();
-            let f = s.open_mog_menu(None, None);
-            let sub = match pick(&mut s, &f, STORAGE_ROW) {
-                Advance::Frame(f) => f,
-                _ => panic!(),
-            };
-            match pick(&mut s, &sub, label) {
-                Advance::OpenStorage { container: c } => {
-                    assert_eq!(c, container, "{label}");
-                    assert_eq!(storage_row_container(label), Some(container));
-                }
-                _ => panic!("`{label}` must open storage"),
-            }
-            assert!(!s.active(), "storage rows close the menu");
-        }
-    }
-
-    #[test]
-    fn zero_capacity_hides_storage_rows() {
-        use ffxi_proto::map::container::{LOC_MOGLOCKER, LOC_MOGSAFE, LOC_STORAGE};
-        let mut caps = [0u16; 18];
-        caps[LOC_MOGSAFE as usize] = 60;
-        caps[LOC_STORAGE as usize] = 8;
-        // Pre-ToAU era (e.g. Horizon): the locker capacity never arrives.
-        assert_eq!(caps[LOC_MOGLOCKER as usize], 0);
-
-        let mut s = LocalMenuSession::new();
-        let f = s.open_mog_menu(None, Some(&caps));
-        let sub = match pick(&mut s, &f, STORAGE_ROW) {
-            Advance::Frame(f) => f,
-            _ => panic!(),
-        };
-        assert!(sub.choices.iter().any(|c| c == MOG_SAFE_ROW));
-        assert!(sub.choices.iter().any(|c| c == STORAGE_ROW));
-        // The reference lists the Locker without a lease.
-        assert!(sub.choices.iter().any(|c| c == MOG_LOCKER_ROW));
-        assert!(!sub.choices.iter().any(|c| c == MOG_SAFE2_ROW));
-        s.clear();
-    }
-
-    #[test]
-    fn storage_cancel_returns_to_root() {
-        let mut s = LocalMenuSession::new();
-        let f = s.open_mog_menu(None, None);
-        let sub = match pick(&mut s, &f, STORAGE_ROW) {
-            Advance::Frame(f) => f,
-            _ => panic!(),
-        };
-        match pick(&mut s, &sub, CANCEL_ROW) {
-            Advance::Frame(root) => assert_eq!(root.choices, f.choices),
-            _ => panic!("submenu Cancel must return to the root Mog Menu"),
-        }
-        assert!(s.active());
+        let f = s.open_mog_menu(None);
+        assert!(matches!(
+            pick(&mut s, &f, STORAGE_ROW),
+            Advance::OpenStorageList
+        ));
+        assert!(!s.active(), "the Storage row closes the menu");
+        assert!(!s.has_levels());
     }
 
     #[test]
@@ -1824,7 +1674,7 @@ mod tests {
             (SEND_ROW, DeliveryBoxNo::Outgoing),
         ] {
             let mut s = LocalMenuSession::new();
-            let f = s.open_mog_menu(None, None);
+            let f = s.open_mog_menu(None);
             let sub = match pick(&mut s, &f, DELIVERY_BOX_ROW) {
                 Advance::Frame(f) => f,
                 _ => panic!("Delivery Box opens the Receive/Send chooser"),
@@ -1958,11 +1808,11 @@ mod tests {
     #[test]
     fn dismiss_and_out_of_range_close() {
         let mut s = LocalMenuSession::new();
-        let f = s.open_mog_menu(None, None);
+        let f = s.open_mog_menu(None);
         assert!(matches!(s.advance(None), Advance::Close));
         assert!(!s.active());
 
-        let f2 = s.open_mog_menu(None, None);
+        let f2 = s.open_mog_menu(None);
         assert_eq!(f.choices, f2.choices);
         assert!(matches!(s.advance(Some(99)), Advance::Close));
         assert!(!s.active());

@@ -3,7 +3,8 @@ use super::*;
 use crate::view_native::command_feedback::CommandFeedbackEmitted;
 
 use kuluu_render::hud::dialog::DialogChoiceActivated;
-use kuluu_render::hud::item_screen::ItemScreenContainer;
+
+use super::view_house::{MoogleStorageOpen, MoogleStorageRequest};
 
 /// Owns NPC dialogue and event-frame input (kuluu-next-7m8.4): mode
 /// reconciliation with the session's dialog frame, per-menu cursor memory,
@@ -17,6 +18,7 @@ impl Plugin for DialogUiPlugin {
     fn build(&self, app: &mut App) {
         use crate::view_native::{input::dispatch_target_change_system, AppPhase};
         app.init_resource::<DialogCursors>()
+            .init_resource::<MoogleStorageRequest>()
             .init_resource::<kuluu_render::hud::command_menu::MogHouseMenuAvailable>()
             .add_message::<DialogChoiceActivated>()
             .add_message::<CommandFeedbackEmitted>()
@@ -194,9 +196,9 @@ pub(crate) fn dialog_input_system(
     bindings: Res<Bindings>,
     cmd_tx: Res<CommandTx>,
     mut scene_state: ResMut<SceneState>,
-    mut item_bag: ResMut<ItemScreenContainer>,
-    mut feedback: MessageWriter<CommandFeedbackEmitted>,
+    mut moogle_storage: Option<ResMut<MoogleStorageRequest>>,
 ) {
+    let mut unowned = MoogleStorageRequest::default();
     let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
     for ev in events.keyboard.read().chain(pad_synth.iter()) {
         if ev.state != ButtonState::Pressed {
@@ -214,25 +216,30 @@ pub(crate) fn dialog_input_system(
             cursor,
             &mut scene_state,
             &cmd_tx.0,
-            &mut item_bag,
+            moogle_storage.as_deref_mut().unwrap_or(&mut unowned),
         ) {
-            if matches!(next, InputMode::Menu(_)) {
-                refuse_unleased_locker(&scene_state, item_bag.0, &mut feedback);
-            }
             *mode = next;
         }
+    }
+    warn_unowned_storage_request(&unowned);
+}
+
+/// The Storage row closed the Mog Menu, but no plugin draws the Moogle's
+/// Storage list in this composition.
+fn warn_unowned_storage_request(request: &MoogleStorageRequest) {
+    if request.0.is_some() {
+        tracing::warn!("moogle storage: no Storage list owner for the Mog Menu row");
     }
 }
 
 /// A click on a dialog choice moves the cursor there and confirms it, the
 /// same as pressing Enter on that row.
-fn dialog_mouse_system(
+pub(crate) fn dialog_mouse_system(
     mut clicks: MessageReader<DialogChoiceActivated>,
     mut mode: ResMut<InputMode>,
     cmd_tx: Res<CommandTx>,
     mut scene_state: ResMut<SceneState>,
-    mut item_bag: ResMut<ItemScreenContainer>,
-    mut feedback: MessageWriter<CommandFeedbackEmitted>,
+    mut moogle_storage: Option<ResMut<MoogleStorageRequest>>,
 ) {
     for ev in clicks.read() {
         let InputMode::Dialog(cursor) = &mut *mode else {
@@ -248,22 +255,15 @@ fn dialog_mouse_system(
             continue;
         }
         cursor.cursor = ev.choice;
-        if let Some(container) = confirm_dialog_choice(ev.choice, &mut scene_state, &cmd_tx.0) {
-            *mode = open_items_on_bag(container, &mut item_bag);
-            refuse_unleased_locker(&scene_state, container, &mut feedback);
+        if confirm_dialog_choice(ev.choice, &mut scene_state, &cmd_tx.0) {
+            let open = MoogleStorageOpen {
+                origin: cursor.mog_house_origin.clone(),
+            };
+            match moogle_storage.as_deref_mut() {
+                Some(request) => request.0 = Some(open),
+                None => warn_unowned_storage_request(&MoogleStorageRequest(Some(open))),
+            }
         }
-    }
-}
-
-/// The Mog Menu opens the Locker window either way; without a lease the
-/// reference also prints its access refusal.
-fn refuse_unleased_locker(
-    scene_state: &SceneState,
-    container: u8,
-    feedback: &mut MessageWriter<CommandFeedbackEmitted>,
-) {
-    if let Some(notice) = super::view_house::locker_notice(&scene_state.snapshot, container) {
-        feedback.write(CommandFeedbackEmitted(notice));
     }
 }
 
@@ -343,57 +343,31 @@ mod plugin_tests {
         }
     }
 
-    /// The Storage submenu's Mog Locker row opens the Locker window either
-    /// way; only an unleased Locker also prints the access refusal.
+    /// Enter on the Mog Menu's Storage row asks for the Moogle's Storage
+    /// list and leaves the mode to its owner; the other rows do not.
     #[test]
-    fn the_locker_row_prints_its_refusal_only_without_a_lease() {
-        use crate::view_native::command_surface::{
-            error_message, CommandFeedback, MessageResource,
-        };
-        use kuluu_session::local_menu::{MOG_MENU_ID, STORAGE_PROMPT};
-        for (leased, expected) in [(false, 1), (true, 0)] {
+    fn the_mog_menu_storage_row_requests_the_moogle_storage_list() {
+        for (row, requested) in [(0, true), (1, false)] {
             let (mut app, _commands) = app(true);
-            {
-                let mut scene = app.world_mut().resource_mut::<SceneState>();
-                scene.snapshot.myroom = Some(kuluu_snapshot::MyRoom {
-                    model: 1,
-                    sub_map: 0,
-                });
-                scene.snapshot.storage_access = Some(kuluu_snapshot::StorageAccessFacts {
-                    legacy_display_capacities: vec![30; 18],
-                    satchel_selectable: true,
-                    locker_access: leased,
-                });
-                scene.snapshot.dialog = Some(DialogState {
-                    npc_id: MOG_MENU_ID,
-                    prompt: Some(STORAGE_PROMPT.into()),
-                    choices: vec!["Mog Safe".into(), "Mog Locker".into()],
-                    ..Default::default()
-                });
-            }
+            app.world_mut().resource_mut::<SceneState>().snapshot.dialog = Some(DialogState {
+                npc_id: kuluu_snapshot::MOG_MENU_NPC_ID,
+                prompt: Some(kuluu_snapshot::MOG_MENU_ROOT_PROMPT.into()),
+                choices: vec!["Storage".into(), "Delivery Box".into()],
+                ..Default::default()
+            });
             app.update();
             let InputMode::Dialog(cursor) = &mut *app.world_mut().resource_mut::<InputMode>()
             else {
                 panic!("the frame takes input");
             };
-            cursor.cursor = 1;
+            cursor.cursor = row;
             press(&mut app, Key::Enter);
-            assert!(matches!(mode(&app), InputMode::Menu(_)));
-            let messages = app.world().resource::<Messages<CommandFeedbackEmitted>>();
-            let printed: Vec<_> = messages
-                .iter_current_update_messages()
-                .map(|m| m.0.clone())
-                .collect();
-            assert_eq!(printed.len(), expected, "leased: {leased}");
-            if let Some(line) = printed.first() {
-                assert_eq!(
-                    *line,
-                    CommandFeedback::game_message(
-                        MessageResource::Errors,
-                        error_message::NO_MOG_LOCKER_ACCESS
-                    )
-                );
-            }
+            assert!(matches!(mode(&app), InputMode::Dialog(_)), "row {row}");
+            assert_eq!(
+                app.world().resource::<MoogleStorageRequest>().0.is_some(),
+                requested,
+                "row {row}"
+            );
         }
     }
 

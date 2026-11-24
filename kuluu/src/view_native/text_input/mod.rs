@@ -1970,15 +1970,15 @@ fn dispatch_dynamic_menu_action(
     }
 }
 
-/// Sends the choice to the session; returns the container to browse when the
-/// choice was a Mog Menu storage row (the session closes the menu from the same
-/// choice, the viewer opens its Items window on the bag).
+/// Sends the choice to the session. Returns true for the Mog Menu's Storage
+/// row: the session closes the menu from the same choice, and the viewer
+/// opens the Moogle's Storage list.
 fn confirm_dialog_choice(
     choice: u32,
     scene_state: &mut SceneState,
     cmd_tx: &Sender<AgentCommand>,
-) -> Option<u8> {
-    let mut open_storage = None;
+) -> bool {
+    let mut open_storage = false;
     if let Some(d) = scene_state.snapshot.dialog.as_ref() {
         // The player answered the frame manually: the auto-enter clock holds
         // its fire while this timestamp is inside its guard window, so the
@@ -1991,9 +1991,9 @@ fn confirm_dialog_choice(
                 title: d.prompt.clone().unwrap_or_default(),
                 option: d.choices.get(choice as usize).cloned(),
             });
-            return None;
+            return false;
         }
-        open_storage = mog_menu_storage_choice(d, choice);
+        open_storage = mog_menu_storage_row(d, choice);
         // EVENT_END validates against the event id, which the trigger carries in
         // EventPara (event_num is the zone) — see event_trigger in session/mod.rs.
         let _ = cmd_tx.try_send(AgentCommand::EndEventChoice {
@@ -2006,28 +2006,10 @@ fn confirm_dialog_choice(
     open_storage
 }
 
-fn mog_menu_storage_choice(d: &kuluu_snapshot::DialogState, choice: u32) -> Option<u8> {
-    use kuluu_session::local_menu::{storage_row_container, MOG_MENU_ID, STORAGE_PROMPT};
-    if d.npc_id != MOG_MENU_ID {
-        return None;
-    }
-    // Storage rows only exist inside the Storage submenu; the prompt check keeps
-    // the root menu's "Storage" row (which opens that submenu) from matching.
-    if d.prompt.as_deref() != Some(STORAGE_PROMPT) {
-        return None;
-    }
-    storage_row_container(d.choices.get(choice as usize)?.as_str())
-}
-
-/// The Items window opened directly on `container` (from a Mog Menu storage row).
-fn open_items_on_bag(
-    container: u8,
-    item_bag: &mut kuluu_render::hud::item_screen::ItemScreenContainer,
-) -> InputMode {
-    item_bag.0 = container;
-    let mut stack = MenuStack::root();
-    stack.push(MenuKind::Items);
-    InputMode::Menu(stack)
+fn mog_menu_storage_row(d: &kuluu_snapshot::DialogState, choice: u32) -> bool {
+    use kuluu_session::local_menu::STORAGE_ROW;
+    d.is_mog_house_root_menu()
+        && d.choices.get(choice as usize).map(String::as_str) == Some(STORAGE_ROW)
 }
 
 /// The mouse-activation streams `mouse_nav_dispatch_system` consumes, bundled
@@ -2117,7 +2099,7 @@ fn handle_dialog_key(
     cursor: &mut DialogCursor,
     scene_state: &mut SceneState,
     cmd_tx: &Sender<AgentCommand>,
-    item_bag: &mut kuluu_render::hud::item_screen::ItemScreenContainer,
+    moogle_storage: &mut view_house::MoogleStorageRequest,
 ) -> Option<InputMode> {
     // Free-text frame (delivery-box recipient prompt): edit a line buffer and
     // answer with TextInput; characters must not fall through to nav bindings.
@@ -2215,10 +2197,10 @@ fn handle_dialog_key(
         return None;
     }
     if bindings.matches_logical(Action::NavConfirm, key) {
-        if let Some(container) =
-            confirm_dialog_choice(cursor.cursor.min(max_index), scene_state, cmd_tx)
-        {
-            return Some(open_items_on_bag(container, item_bag));
+        if confirm_dialog_choice(cursor.cursor.min(max_index), scene_state, cmd_tx) {
+            moogle_storage.0 = Some(view_house::MoogleStorageOpen {
+                origin: cursor.mog_house_origin.clone(),
+            });
         }
         return None;
     }
@@ -2932,7 +2914,7 @@ mod dialog_esc_gate_tests {
     fn down_on_the_last_mog_house_row_wraps_and_other_selections_clamp() {
         let bindings = Bindings::default();
         let (cmd_tx, _cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
-        let mut item_bag = kuluu_render::hud::item_screen::ItemScreenContainer::default();
+        let mut moogle_storage = view_house::MoogleStorageRequest::default();
         for (npc_id, want) in [(kuluu_snapshot::MOG_MENU_NPC_ID, 0), (17, 1)] {
             let mut scene_state = SceneState::default();
             scene_state.snapshot.dialog = Some(DialogState {
@@ -2951,7 +2933,7 @@ mod dialog_esc_gate_tests {
                 &mut cursor,
                 &mut scene_state,
                 &cmd_tx,
-                &mut item_bag,
+                &mut moogle_storage,
             );
             assert_eq!(cursor.cursor, want, "npc {npc_id}");
         }
@@ -2972,7 +2954,7 @@ mod dialog_esc_gate_tests {
         scene_state.snapshot.dialog = Some(dialog);
 
         let (cmd_tx, mut cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
-        let mut item_bag = kuluu_render::hud::item_screen::ItemScreenContainer::default();
+        let mut moogle_storage = view_house::MoogleStorageRequest::default();
 
         assert!(handle_dialog_key(
             &Key::Escape,
@@ -2980,7 +2962,7 @@ mod dialog_esc_gate_tests {
             &mut cursor,
             &mut scene_state,
             &cmd_tx,
-            &mut item_bag
+            &mut moogle_storage
         )
         .is_none());
 
@@ -3004,7 +2986,7 @@ mod dialog_esc_gate_tests {
         scene_state.snapshot.dialog = Some(dialog);
 
         let (cmd_tx, mut cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
-        let mut item_bag = kuluu_render::hud::item_screen::ItemScreenContainer::default();
+        let mut moogle_storage = view_house::MoogleStorageRequest::default();
 
         assert!(handle_dialog_key(
             &Key::Escape,
@@ -3012,7 +2994,7 @@ mod dialog_esc_gate_tests {
             &mut cursor,
             &mut scene_state,
             &cmd_tx,
-            &mut item_bag
+            &mut moogle_storage
         )
         .is_none());
 

@@ -11,6 +11,7 @@ use super::chrome::menu_frame;
 use super::detail_badges::DetailBadges;
 use super::item_dat_root::{ItemDatRoot, ItemIconCache};
 use super::item_ui::{self, text_font, theme};
+use super::layout::{HudPlace, HudRegion};
 use super::menu::{DynamicMenu, MenuRowActivated};
 use super::menu_list::{self, MenuList, MenuListRow, MenuListSet};
 use super::menu_navigation::{
@@ -40,6 +41,17 @@ pub struct ViewHousePresentationAvailable;
 pub struct ViewHouseScreen {
     pub revision: u64,
     pub active: Option<StorageView>,
+    pub selector: StorageSelector,
+}
+
+/// Which list presents the container rows. The Commands menu's View House
+/// list stands at the upper right. The Moogle's Storage list stands on the
+/// chat log in the Mog Menu's column (docs/moogle-storage-observations.md).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum StorageSelector {
+    #[default]
+    ViewHouse,
+    Moogle,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -87,8 +99,17 @@ impl StorageView {
     /// Recycling Bin (docs/storage-command-observations.json). A full
     /// container of nonzero capacity was not observed.
     fn accepts_items(&self) -> bool {
-        self.storage_capacity != 0
-            && self.container != ffxi_proto::map::container::LOC_RECYCLEBIN
+        self.storage_capacity != 0 && self.container != ffxi_proto::map::container::LOC_RECYCLEBIN
+    }
+
+    /// Whether an inventory item with this DAT equipment slot mask can move
+    /// into the container. A Mog Wardrobe takes only equipment: the reference
+    /// dimmed every item without an equipment slot, Linkpearl and Pickaxe
+    /// included, and kept ammunition and fishing rods bright. Unknown item
+    /// data does not dim the row.
+    fn accepts(&self, slot_mask: Option<u16>) -> bool {
+        self.accepts_items()
+            && (!is_wardrobe(self.container) || slot_mask.is_none_or(|mask| mask != 0))
     }
 
     fn rows(&self, pane: StoragePane) -> (&[InventoryItem], usize, usize) {
@@ -99,6 +120,11 @@ impl StorageView {
             }
         }
     }
+}
+
+fn is_wardrobe(container: u8) -> bool {
+    use ffxi_proto::map::container::{LOC_WARDROBE, LOC_WARDROBE2, LOC_WARDROBE8};
+    container == LOC_WARDROBE || (LOC_WARDROBE2..=LOC_WARDROBE8).contains(&container)
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -188,6 +214,7 @@ enum Surface {
     Storage,
     Inventory,
     Containers,
+    MoogleContainers,
     Options,
     Detail,
 }
@@ -322,6 +349,23 @@ fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
                 });
             });
         });
+    // The Moogle's list follows the chat log's top edge, as the Mog Menu does.
+    commands
+        .spawn((
+            crate::components::InGameEntity,
+            Surface::MoogleContainers,
+            HudPlace::at(HudRegion::AboveChat),
+            menu_list::frame(),
+            ZIndex(item_ui::WINDOW_Z),
+        ))
+        .with_children(|list| {
+            menu_list::spawn_slots(list, CONTAINER_ROWS, |row, slot| {
+                row.insert(ContainerRow {
+                    slot,
+                    selection: None,
+                });
+            });
+        });
     let (_, mut options, bg, border) = menu_list::frame();
     place_right(&mut options);
     // The labels line up with the container labels in the same corner.
@@ -357,16 +401,17 @@ fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
                     ..default()
                 })
                 .with_children(|row| {
-                    row.spawn(menu_list::focus_cell(false)).with_children(|cell| {
-                        style::spawn_outlined(
-                            cell,
-                            Node::default(),
-                            (OptionButton, MenuLabelFace),
-                            button,
-                            menu_list::LABEL_SIZE,
-                            theme::TEXT,
-                        );
-                    });
+                    row.spawn(menu_list::focus_cell(false))
+                        .with_children(|cell| {
+                            style::spawn_outlined(
+                                cell,
+                                Node::default(),
+                                (OptionButton, MenuLabelFace),
+                                button,
+                                menu_list::LABEL_SIZE,
+                                theme::TEXT,
+                            );
+                        });
                 });
             }
         });
@@ -488,10 +533,16 @@ fn update_surface(
             }
             Surface::Containers => {
                 projection.is_some()
+                    && screen.selector == StorageSelector::ViewHouse
                     && view.is_none_or(|v| {
                         v.composition == StorageComposition::ReadOnly
                             && v.origin == StorageOrigin::Selector
                     })
+            }
+            // The reference hid the Moogle's list behind every window it
+            // opened, the read-only Mog Locker included.
+            Surface::MoogleContainers => {
+                projection.is_some() && screen.selector == StorageSelector::Moogle && view.is_none()
             }
         };
         if let Some(mut list) = list {
@@ -601,9 +652,8 @@ fn update_rows(
                 rows.get(start.saturating_add(tag.slot))
             })
             .and_then(|item| live_item(item, &scene.as_ref()?.snapshot));
-        let metadata = item.and_then(|item| {
-            cache.table(&root).and_then(|t| t.lookup(item.item_no))
-        });
+        let metadata =
+            item.and_then(|item| cache.table(&root).and_then(|t| t.lookup(item.item_no)));
         **text = item
             .map(|item| {
                 metadata
@@ -615,7 +665,7 @@ fn update_rows(
             })
             .unwrap_or_default();
         let blocked = tag.pane == StoragePane::Inventory
-            && active.is_some_and(|view| !view.accepts_items());
+            && active.is_some_and(|view| !view.accepts(metadata.as_ref().map(|s| s.slot_mask)));
         color.0 = if item.is_some_and(|item| {
             blocked
                 || item.unselectable
@@ -855,7 +905,10 @@ mod tests {
             .map(|(text, parent)| (text.0.clone(), parent.parent()))
             .collect();
         assert_eq!(
-            shown.iter().map(|(text, _)| text.as_str()).collect::<Vec<_>>(),
+            shown
+                .iter()
+                .map(|(text, _)| text.as_str())
+                .collect::<Vec<_>>(),
             OPTION_BUTTONS
         );
         for (_, holder) in shown {
@@ -916,6 +969,7 @@ mod tests {
                 storage_start: 0,
                 inventory_start: 0,
             }),
+            ..default()
         }
     }
 
@@ -1231,6 +1285,78 @@ mod tests {
         }
     }
 
+    /// A Mog Wardrobe takes only items with an equipment slot; other
+    /// containers take every item.
+    #[test]
+    fn a_wardrobe_accepts_only_equipment() {
+        let mut view = screen().active.unwrap();
+        view.storage_capacity = 80;
+        for (container, mask, accepted) in [
+            (8, Some(0), false),
+            (8, Some(0x0010), true),
+            (8, None, true),
+            (16, Some(0), false),
+            (9, Some(0), true),
+            (7, Some(0), true),
+        ] {
+            view.container = container;
+            assert_eq!(view.accepts(mask), accepted, "{container} {mask:?}");
+        }
+    }
+
+    /// The Moogle's list draws in its own window; the View House list stays
+    /// hidden while it shows, and the reverse.
+    #[test]
+    fn the_selector_chooses_which_container_list_draws() {
+        let shown = |app: &mut App| {
+            let world = app.world_mut();
+            let mut surfaces = world.query::<(&Surface, &Node)>();
+            surfaces
+                .iter(world)
+                .filter(|(_, node)| node.display == Display::Flex)
+                .filter_map(|(surface, _)| match surface {
+                    Surface::Containers => Some(StorageSelector::ViewHouse),
+                    Surface::MoogleContainers => Some(StorageSelector::Moogle),
+                    _ => None,
+                })
+                .collect::<Vec<_>>()
+        };
+        let mut app = presented_app(false);
+        assert_eq!(shown(&mut app), vec![StorageSelector::ViewHouse]);
+        {
+            let mut screen = app.world_mut().resource_mut::<ViewHouseScreen>();
+            screen.selector = StorageSelector::Moogle;
+            screen.revision += 1;
+        }
+        app.update();
+        assert_eq!(shown(&mut app), vec![StorageSelector::Moogle]);
+        // A read-only Mog Locker opened from the Moogle's list hides it; the
+        // View House list stays beside the same window.
+        let mut locker = screen().active.unwrap();
+        locker.composition = StorageComposition::ReadOnly;
+        locker.origin = StorageOrigin::Selector;
+        for (selector, expected) in [
+            (StorageSelector::Moogle, vec![]),
+            (StorageSelector::ViewHouse, vec![StorageSelector::ViewHouse]),
+        ] {
+            {
+                let mut screen = app.world_mut().resource_mut::<ViewHouseScreen>();
+                screen.selector = selector;
+                screen.active = Some(locker.clone());
+                screen.revision += 1;
+            }
+            app.update();
+            assert_eq!(shown(&mut app), expected, "{selector:?}");
+        }
+        let world = app.world_mut();
+        let mut places = world.query_filtered::<&HudPlace, With<Surface>>();
+        assert_eq!(
+            places.iter(world).count(),
+            1,
+            "only the Moogle list follows the chat log"
+        );
+    }
+
     #[test]
     fn omitted_mode_draws_no_surface_or_empty_item_prompt() {
         let mut app = App::new();
@@ -1240,14 +1366,14 @@ mod tests {
         app.update();
         let world = app.world_mut();
         let mut surfaces = world.query_filtered::<&Node, With<Surface>>();
-        assert_eq!(surfaces.iter(world).count(), 5);
+        assert_eq!(surfaces.iter(world).count(), 6);
         assert!(surfaces
             .iter(world)
             .all(|node| node.display == Display::None));
         let mut texts = world.query_filtered::<&Text, With<DetailText>>();
         assert!(texts.iter(world).all(|text| text.0.is_empty()));
         let mut rows = world.query::<&ContainerRow>();
-        assert_eq!(rows.iter(world).count(), CONTAINER_ROWS);
+        assert_eq!(rows.iter(world).count(), 2 * CONTAINER_ROWS);
         assert!(rows.iter(world).all(|row| row.selection.is_none()));
     }
 }

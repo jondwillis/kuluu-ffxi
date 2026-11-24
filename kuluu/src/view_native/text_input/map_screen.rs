@@ -120,7 +120,7 @@ pub(super) fn handle_map_key(
 
     if let Some(d) = scene_state.snapshot.dialog.as_ref() {
         if bindings.matches_logical(Action::NavConfirm, key) {
-            let _ = super::confirm_dialog_choice(0, scene_state, cmd_tx);
+            super::confirm_dialog_choice(0, scene_state, cmd_tx);
             return None;
         }
         if bindings.matches_logical(Action::NavCancel, key) {

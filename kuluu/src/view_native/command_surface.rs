@@ -514,6 +514,9 @@ pub enum CommandFeedback {
     },
     /// Text Kuluu composes for its own commands.
     ExtensionText(String),
+    /// A fixed line the reference printed in one chat mode, with no install
+    /// table entry known to supply it.
+    ModeLine { log_mode: u8, text: String },
 }
 
 impl CommandFeedback {

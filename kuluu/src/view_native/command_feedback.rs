@@ -250,6 +250,7 @@ pub fn chat_lines(
             }
             line.map(table_lines).unwrap_or_default()
         }
+        CommandFeedback::ModeLine { log_mode, text } => vec![mode_line(Some(log_mode), text)],
         CommandFeedback::ExtensionText(text) => text
             .split('\n')
             .map(|line| kuluu_render::snapshot::system_chat_line(line.to_owned()))

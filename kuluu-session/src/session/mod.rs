@@ -151,9 +151,6 @@ struct SelfMogState {
     nation: Option<u8>,
     /// The player opened the house to visitors in this zone visit.
     house_open: bool,
-    /// Per-container capacities from the last 0x01C ITEM_MAX, indexed by LSB
-    /// CONTAINER_ID; gates which storage rows the Mog Menu offers.
-    container_caps: Option<[u16; decode::ItemMax::CONTAINER_COUNT]>,
     /// The item number in each occupied slot, by (container, slot), from
     /// s2c 0x01F and 0x020. The item search answer reads it.
     held_items: std::collections::BTreeMap<(u8, u8), u16>,
@@ -2722,7 +2719,6 @@ fn handle_sub_packet(
                         server_ts: 0,
                     },
                 });
-                mog.container_caps = Some(m.capacities);
                 let _ = event_tx.send(AgentEvent::StorageAccessUpdated {
                     facts: kuluu_snapshot::StorageAccessFacts {
                         legacy_display_capacities: m.legacy_display_capacities.to_vec(),
@@ -3784,11 +3780,9 @@ async fn keepalive_loop(
                                 }
                                 // Storage bags are browsed client-side (the server
                                 // already streamed every container); the native
-                                // viewer opens its Items window from the same choice.
-                                crate::local_menu::Advance::OpenStorage { container } => {
+                                // viewer opens its Storage list from the same choice.
+                                crate::local_menu::Advance::OpenStorageList => {
                                     let _ = event_tx.send(AgentEvent::EventEnded);
-                                    // The reference prints no line when a bag opens.
-                                    tracing::debug!(container, "mog storage bag opened");
                                 }
                                 crate::local_menu::Advance::DeliveryOpen { box_no } => {
                                     // The dedicated screen (gated on the snapshot's
@@ -5469,7 +5463,7 @@ async fn keepalive_loop(
                                 mog.house_open,
                             );
                             let dialog = local_menu
-                                .open_mog_menu(mog.job_info, mog.container_caps.as_ref().map(|c| c.as_slice()));
+                                .open_mog_menu(mog.job_info);
                             let _ = event_tx.send(AgentEvent::EventDialog { dialog });
                         }
                     }
@@ -6097,7 +6091,7 @@ async fn keepalive_loop(
                                         mog.house_open,
                                     );
                                     let dialog = local_menu
-                                        .open_mog_menu(mog.job_info, mog.container_caps.as_ref().map(|c| c.as_slice()));
+                                        .open_mog_menu(mog.job_info);
                                     let _ = event_tx.send(AgentEvent::EventDialog { dialog });
                                 }
                                 continue;

@@ -12,17 +12,20 @@ use kuluu_render::hud::menu_navigation::{
     MenuVerticalPolicy, ProviderMenuInputAvailable,
 };
 use kuluu_render::hud::view_house::{
-    StorageComposition, StorageOrigin, StoragePane, StorageView, ViewHouseItemIdentity,
-    ViewHousePresentationAvailable, ViewHouseRowHovered, ViewHouseRowPressed,
-    ViewHouseRowSelection, ViewHouseScreen,
+    StorageComposition, StorageOrigin, StoragePane, StorageSelector, StorageView,
+    ViewHouseItemIdentity, ViewHousePresentationAvailable, ViewHouseRowHovered,
+    ViewHouseRowPressed, ViewHouseRowSelection, ViewHouseScreen,
 };
-use kuluu_render::{Action, Bindings, InputMode, MenuKind, SceneState};
+use kuluu_render::input_mode::{DialogCursor, MogHouseMenuOrigin};
+use kuluu_render::{Action, Bindings, InputMode, MenuKind, MenuStack, SceneState};
+use kuluu_session::state::AgentCommand;
 use kuluu_snapshot::{InventoryItem, SceneSnapshot, Stage};
 
 use super::provider_menu::{NativeProviderMenuSet, ProviderMenuAction, ProviderMenuBridge};
 use super::{KeyEventStreams, WorldKeyClaims};
 use crate::view_native::command_feedback::{CommandFeedbackEmitted, CommandFeedbackSet};
 use crate::view_native::command_surface::{error_message, CommandFeedback, MessageResource};
+use crate::view_native::input::CommandTx;
 use crate::view_native::slash_commands::StorageCommandIssued;
 use crate::view_native::{input::handle_input_system, AppPhase};
 
@@ -161,6 +164,32 @@ const RECYCLE_BIN: Container = Container {
     move_help: "",
 };
 
+/// The help bar title and line of a row in the Moogle's Storage list
+/// (docs/moogle-storage-observations.md). The Mog Locker row keeps its full
+/// name, and the Mog House safes and Storage describe the Moogle's care.
+fn moogle_row(container: Container) -> (&'static str, &'static str) {
+    use ffxi_proto::map::container::{LOC_MOGLOCKER, LOC_MOGSAFE, LOC_MOGSAFE2, LOC_STORAGE};
+    match container.id {
+        LOC_MOGSAFE | LOC_MOGSAFE2 => (container.title, MOOGLE_CARE_HELP),
+        LOC_STORAGE => (
+            container.title,
+            "Leave items in the extra storage space of your Mog House furniture.",
+        ),
+        LOC_MOGLOCKER => (container.label, container.help),
+        _ => (container.title, container.help),
+    }
+}
+
+const MOOGLE_CARE_HELP: &str = "Leave items in the care of your moogle.";
+
+/// The line the reference printed each time the Moogle's Storage list opened
+/// a two-pane storage window. The read-only Locker printed none.
+const MOOGLE_STORAGE_LINE: &str = "Moogle : I'll look after your items, kupo!";
+
+/// The chat mode of [`MOOGLE_STORAGE_LINE`]
+/// (docs/storage-command-observations.json).
+const MOOGLE_LINE_CHAT_MODE: u8 = 141;
+
 fn container(id: u8) -> Option<Container> {
     CONTAINERS
         .iter()
@@ -171,6 +200,18 @@ fn container(id: u8) -> Option<Container> {
 
 pub struct ViewHouseMenuPlugin;
 
+/// The Mog Menu's Storage row asks for the Moogle's Storage list. The dialog
+/// input owner sets it; [`ViewHouseMenuPlugin`] takes it on the same frame.
+#[derive(Resource, Default)]
+pub struct MoogleStorageRequest(pub Option<MoogleStorageOpen>);
+
+#[derive(Debug, Clone)]
+pub struct MoogleStorageOpen {
+    /// The Commands menu beneath the Mog Menu, when the Mog Menu opened from
+    /// it. Closing the list reopens the Mog Menu over the same parent.
+    pub origin: Option<MogHouseMenuOrigin>,
+}
+
 #[derive(Resource, Default)]
 struct ViewHouseRuntime {
     context: Option<(u32, u64, bool)>,
@@ -179,6 +220,15 @@ struct ViewHouseRuntime {
     available: bool,
     remembered_container: Option<u8>,
     selector_open: bool,
+    /// Set while the container list is the Moogle's Storage list.
+    moogle: Option<MoogleStorageOpen>,
+    /// The Moogle list's row when it last closed. The reference reopened the
+    /// list there in the same visit, even on a row that opened nothing.
+    moogle_row: Option<u8>,
+    /// The mode Escape on the Moogle list hands back to, applied on the next
+    /// frame. Dialog input runs later in the frame and would read the same
+    /// Escape as a cancel of the reopened Mog Menu.
+    moogle_return: Option<InputMode>,
 }
 
 impl Plugin for ViewHouseMenuPlugin {
@@ -186,6 +236,7 @@ impl Plugin for ViewHouseMenuPlugin {
         app.init_resource::<MenuProviders>()
             .init_resource::<ViewHouseScreen>()
             .init_resource::<ViewHouseRuntime>()
+            .init_resource::<MoogleStorageRequest>()
             .init_resource::<WorldKeyClaims>()
             .add_message::<ProviderMenuAction>()
             .add_message::<StorageCommandIssued>()
@@ -209,6 +260,12 @@ impl Plugin for ViewHouseMenuPlugin {
             storage_keys
                 .after(handle_input_system)
                 .before(super::text_input_system)
+                .run_if(in_state(AppPhase::InGame)),
+        )
+        .add_systems(
+            Update,
+            open_moogle_list
+                .after(super::dialog::dialog_mouse_system)
                 .run_if(in_state(AppPhase::InGame)),
         )
         .add_systems(
@@ -417,14 +474,20 @@ fn reconcile(
         runtime.suppress_keys = owns_mode(&mode);
         runtime.remembered_container = None;
         runtime.selector_open = false;
-        if screen.active.take().is_some() || changed {
+        runtime.moogle = None;
+        runtime.moogle_row = None;
+        runtime.moogle_return = None;
+        let selector = std::mem::take(&mut screen.selector);
+        if screen.active.take().is_some() || changed || selector != StorageSelector::ViewHouse {
             bump(&mut screen);
         }
         providers.clear_route(ROUTE);
         return;
     }
     if !owns_mode(&mode) {
-        if screen.active.take().is_some() {
+        runtime.moogle = None;
+        let selector = std::mem::take(&mut screen.selector);
+        if screen.active.take().is_some() || selector != StorageSelector::ViewHouse {
             bump(&mut screen);
         }
         return;
@@ -465,11 +528,13 @@ fn publish(
     scene: Res<SceneState>,
     screen: Res<ViewHouseScreen>,
     runtime: Res<ViewHouseRuntime>,
+    mode: Res<InputMode>,
     mut providers: ResMut<MenuProviders>,
 ) {
     if !runtime.available || runtime.suppress_keys || !ready(&scene.snapshot) {
         return;
     }
+    let moogle = runtime.moogle.is_some();
     let active = screen.active.as_ref();
     let (title, counter, active_help) = active
         .map(|view| {
@@ -499,13 +564,27 @@ fn publish(
                 )
             }
         })
-        .unwrap_or_else(|| ("View House".into(), None, None));
+        .unwrap_or_else(|| {
+            // The Moogle's list titles the help bar with the cursor row.
+            let title = moogle
+                .then(|| list_cursor(&mode))
+                .flatten()
+                .and_then(|row| CONTAINERS.get(row))
+                .map_or("View House", |container| moogle_row(*container).0);
+            (title.into(), None, None)
+        });
     let rows = CONTAINERS
         .iter()
         .map(|container| MenuProviderRow {
             id: MenuRowId(u64::from(container.id)),
             label: container.label.into(),
-            help: active_help.clone().unwrap_or_else(|| container.help.into()),
+            help: active_help.clone().unwrap_or_else(|| {
+                if moogle {
+                    moogle_row(*container).1.into()
+                } else {
+                    container.help.into()
+                }
+            }),
             enabled: selectable(&scene.snapshot, *container),
             action: MenuRowAction::Domain(MenuActionId(u64::from(container.id))),
         })
@@ -518,7 +597,12 @@ fn publish(
             MenuPageContent {
                 title,
                 rows,
-                vertical: MenuVerticalPolicy::Clamp,
+                // Down on the Moogle list's last row returned to its first.
+                vertical: if moogle {
+                    MenuVerticalPolicy::Wrap
+                } else {
+                    MenuVerticalPolicy::Clamp
+                },
                 presentation: MenuPresentation {
                     surface: MenuSurface::FeatureOwned,
                     retain_root_backdrop: false,
@@ -540,7 +624,12 @@ fn restore_container_selection(
     if !opening {
         return;
     }
-    let Some(container) = runtime.remembered_container else {
+    let remembered = if runtime.moogle.is_some() {
+        runtime.moogle_row
+    } else {
+        runtime.remembered_container
+    };
+    let Some(container) = remembered else {
         return;
     };
     let row = providers
@@ -553,7 +642,11 @@ fn restore_container_selection(
                 .position(|row| row.id == MenuRowId(u64::from(container)))
         });
     let Some(row) = row else {
-        runtime.remembered_container = None;
+        if runtime.moogle.is_some() {
+            runtime.moogle_row = None;
+        } else {
+            runtime.remembered_container = None;
+        }
         return;
     };
     if let InputMode::Menu(stack) = &mut *mode {
@@ -610,16 +703,111 @@ fn open_container(
             if let Some(notice) = locker_notice(&scene.snapshot, container.id) {
                 feedback.write(CommandFeedbackEmitted(notice));
             }
+            if runtime.moogle.is_some() && view.composition == StorageComposition::Bank {
+                feedback.write(CommandFeedbackEmitted(CommandFeedback::ModeLine {
+                    log_mode: MOOGLE_LINE_CHAT_MODE,
+                    text: MOOGLE_STORAGE_LINE.into(),
+                }));
+            }
             screen.active = Some(view);
             bump(&mut screen);
         }
     }
 }
 
+/// The cursor row of the container list while View House owns the input.
+fn list_cursor(mode: &InputMode) -> Option<usize> {
+    let InputMode::Menu(stack) = mode else {
+        return None;
+    };
+    owns_mode(mode).then(|| stack.current().map(|level| level.cursor))?
+}
+
+/// Opens the Moogle's Storage list over the Commands menu the Mog Menu came
+/// from. The Mog Menu is not drawn while the list is open.
+fn open_moogle_list(
+    mut request: ResMut<MoogleStorageRequest>,
+    scene: Res<SceneState>,
+    mut mode: ResMut<InputMode>,
+    mut runtime: ResMut<ViewHouseRuntime>,
+    mut screen: ResMut<ViewHouseScreen>,
+) {
+    let Some(open) = request.0.take() else {
+        return;
+    };
+    if !runtime.available || runtime.suppress_keys || !ready(&scene.snapshot) {
+        tracing::warn!("moogle storage: the list cannot open yet");
+        return;
+    }
+    let mut stack = open
+        .origin
+        .as_ref()
+        .map_or_else(MenuStack::root, |origin| (*origin.parent).clone());
+    stack.push(MenuKind::Provided {
+        route: ROUTE,
+        page: MenuPageId::ROOT,
+    });
+    *mode = InputMode::Menu(stack);
+    runtime.moogle = Some(open);
+    runtime.selector_open = false;
+    screen.active = None;
+    screen.selector = StorageSelector::Moogle;
+    bump(&mut screen);
+}
+
+/// Escape on the Moogle's list reopens the Mog Menu, which the session
+/// draws again on its Storage row. The list keeps the input until the next
+/// frame applies the returned mode.
+fn close_moogle_list(
+    mode: &InputMode,
+    runtime: &mut ViewHouseRuntime,
+    providers: &MenuProviders,
+    commands: &CommandTx,
+) {
+    let row = list_cursor(mode)
+        .and_then(|row| providers.projection(ROUTE, MenuPageId::ROOT)?.rows.get(row))
+        .and_then(|row| u8::try_from(row.id.0).ok());
+    let Some(open) = runtime.moogle.as_ref() else {
+        return;
+    };
+    runtime.moogle_row = row;
+    runtime.moogle_return = Some(if commands.0.try_send(AgentCommand::OpenMogMenu).is_err() {
+        tracing::warn!("moogle storage: the Mog Menu request was dropped");
+        InputMode::World
+    } else {
+        match open.origin.clone() {
+            Some(origin) => InputMode::Dialog(DialogCursor {
+                mog_house_origin: Some(MogHouseMenuOrigin {
+                    opened: false,
+                    ..origin
+                }),
+                ..Default::default()
+            }),
+            // The session's frame enters Dialog mode from the world.
+            None => InputMode::World,
+        }
+    });
+}
+
+/// Hands the input back from a closed Moogle list.
+fn apply_moogle_return(
+    mode: &mut InputMode,
+    runtime: &mut ViewHouseRuntime,
+    screen: &mut ViewHouseScreen,
+) {
+    let Some(next) = runtime.moogle_return.take() else {
+        return;
+    };
+    runtime.moogle = None;
+    *mode = next;
+    screen.selector = StorageSelector::ViewHouse;
+    bump(screen);
+}
+
 /// The line the reference prints as the Mog Locker opens inside a Mog House
 /// without a lease; the window still opens read-only. Outdoors it prints
 /// nothing (docs/storage-opening-feedback-observations.json).
-pub(super) fn locker_notice(snapshot: &SceneSnapshot, container: u8) -> Option<CommandFeedback> {
+fn locker_notice(snapshot: &SceneSnapshot, container: u8) -> Option<CommandFeedback> {
     let leased = snapshot
         .storage_access
         .as_ref()
@@ -766,9 +954,11 @@ fn storage_keys(
     mut events: KeyEventStreams,
     mut mode: ResMut<InputMode>,
     bindings: Res<Bindings>,
-    runtime: Res<ViewHouseRuntime>,
+    mut runtime: ResMut<ViewHouseRuntime>,
     cutscene: Option<Res<kuluu_render::cutscene::CutsceneMode>>,
     scene: Res<SceneState>,
+    providers: Option<Res<MenuProviders>>,
+    commands: Option<Res<CommandTx>>,
     mut claims: ResMut<WorldKeyClaims>,
     mut screen: ResMut<ViewHouseScreen>,
 ) {
@@ -779,7 +969,25 @@ fn storage_keys(
         .filter(|event| event.state == bevy::input::ButtonState::Pressed)
         .map(|event| event.logical_key.clone())
         .collect();
+    apply_moogle_return(&mut mode, &mut runtime, &mut screen);
     let active = owns_mode(&mode) && screen.active.is_some();
+    let moogle_list = owns_mode(&mode)
+        && screen.active.is_none()
+        && runtime.moogle.is_some()
+        && !runtime.suppress_keys;
+    if moogle_list {
+        let (Some(commands), Some(providers)) = (commands.as_ref(), providers.as_ref()) else {
+            return;
+        };
+        if let Some(key) = keys
+            .iter()
+            .find(|key| bindings.matches_logical(Action::NavCancel, key))
+        {
+            claims.claim(key);
+            close_moogle_list(&mode, &mut runtime, providers, commands);
+        }
+        return;
+    }
     if !active && !runtime.suppress_keys {
         return;
     }
@@ -866,9 +1074,14 @@ fn storage_pointer(
 fn reset(
     mut screen: ResMut<ViewHouseScreen>,
     mut runtime: ResMut<ViewHouseRuntime>,
+    request: Option<ResMut<MoogleStorageRequest>>,
     mut providers: ResMut<MenuProviders>,
 ) {
+    if let Some(mut request) = request {
+        request.0 = None;
+    }
     screen.active = None;
+    screen.selector = StorageSelector::ViewHouse;
     bump(&mut screen);
     *runtime = ViewHouseRuntime::default();
     providers.clear_route(ROUTE);
@@ -1888,6 +2101,7 @@ mod tests {
         let mut screen = ViewHouseScreen {
             revision: 7,
             active: Some(view),
+            ..default()
         };
         let valid = ViewHouseRowSelection {
             revision: 7,
@@ -1946,6 +2160,7 @@ mod tests {
             .insert_resource(ViewHouseScreen {
                 revision: 1,
                 active: storage_view(&snapshot(false, true), CONTAINERS[0], &[]),
+                ..default()
             })
             .init_resource::<WorldKeyClaims>()
             .add_message::<KeyboardInput>()
@@ -2125,5 +2340,208 @@ mod tests {
                 boundary == 0
             );
         }
+    }
+
+    /// The View House owner with the Moogle's list requested from a Mog Menu
+    /// that opened over the Commands menu.
+    fn moogle_app() -> (
+        App,
+        std::path::PathBuf,
+        tokio::sync::mpsc::Receiver<AgentCommand>,
+    ) {
+        let (mut app, path) = policy_app(snapshot(true, false));
+        let (tx, rx) = tokio::sync::mpsc::channel(8);
+        app.insert_resource(InputMode::Dialog(DialogCursor::default()))
+            .insert_resource(CommandTx(tx))
+            .insert_resource(Bindings::default())
+            .init_resource::<WorldKeyClaims>()
+            .init_resource::<MoogleStorageRequest>()
+            .add_message::<KeyboardInput>()
+            .add_message::<crate::view_native::gamepad_input::PadKeyEvent>()
+            .add_message::<ProviderMenuAction>()
+            .add_message::<CommandFeedbackEmitted>()
+            .add_systems(
+                Update,
+                (storage_keys, open_moogle_list)
+                    .chain()
+                    .before(MenuNavigationSet::Providers),
+            )
+            .add_systems(
+                Update,
+                (restore_container_selection, open_container, publish)
+                    .chain()
+                    .in_set(NativeProviderMenuSet::Effects)
+                    .after(MenuNavigationSet::Providers),
+            );
+        app.update();
+        request_moogle_list(&mut app);
+        (app, path, rx)
+    }
+
+    fn request_moogle_list(app: &mut App) {
+        let mut parent = MenuStack::root();
+        parent.current_mut().unwrap().cursor = 15;
+        app.world_mut().resource_mut::<MoogleStorageRequest>().0 = Some(MoogleStorageOpen {
+            origin: Some(MogHouseMenuOrigin {
+                parent: Box::new(parent),
+                self_char_id: Some(3),
+                zone_generation: 0,
+                opened: true,
+            }),
+        });
+        app.update();
+    }
+
+    fn set_cursor(app: &mut App, row: usize) {
+        let mut mode = app.world_mut().resource_mut::<InputMode>();
+        let InputMode::Menu(stack) = &mut *mode else {
+            panic!("expected the list");
+        };
+        stack.current_mut().unwrap().cursor = row;
+    }
+
+    fn list_page(app: &App) -> kuluu_render::hud::menu_navigation::MenuProjection {
+        app.world()
+            .resource::<MenuProviders>()
+            .projection(ROUTE, MenuPageId::ROOT)
+            .unwrap()
+            .clone()
+    }
+
+    #[test]
+    fn the_moogle_list_titles_and_helps_each_row_and_wraps() {
+        let (mut app, path, _rx) = moogle_app();
+        let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+            panic!("the list takes the input");
+        };
+        assert_eq!(
+            stack.levels.len(),
+            2,
+            "the list stands over the Commands menu"
+        );
+        assert!(owns_mode(app.world().resource::<InputMode>()));
+        assert_eq!(
+            app.world().resource::<ViewHouseScreen>().selector,
+            StorageSelector::Moogle
+        );
+        let page = list_page(&app);
+        assert_eq!(page.vertical, MenuVerticalPolicy::Wrap);
+        assert_eq!(page.rows.len(), 15, "no Cancel row");
+        assert_eq!(page.title, "Mog Safe");
+        let helps: Vec<_> = page.rows.iter().map(|row| row.help.as_str()).collect();
+        assert_eq!(helps[0], "Leave items in the care of your moogle.");
+        assert_eq!(helps[1], "Leave items in the care of your moogle.");
+        assert_eq!(
+            helps[2],
+            "Leave items in the extra storage space of your Mog House furniture."
+        );
+        assert_eq!(
+            helps[3],
+            "View content of Mog Locker. Items can only be removed or stored when inside your Mog House."
+        );
+        assert_eq!(
+            helps[8],
+            "Remove or store items in your second Mog Wardrobe."
+        );
+        for (row, title) in [
+            (1, "Safe 2"),
+            (3, "Mog Locker"),
+            (4, "Satchel"),
+            (7, "M.Ward."),
+        ] {
+            set_cursor(&mut app, row);
+            app.update();
+            assert_eq!(list_page(&app).title, title, "row {row}");
+        }
+        std::fs::remove_dir_all(path).unwrap();
+    }
+
+    #[test]
+    fn escape_on_the_moogle_list_reopens_the_mog_menu_and_keeps_the_row() {
+        let (mut app, path, mut rx) = moogle_app();
+        set_cursor(&mut app, 4);
+        app.update();
+        press(&mut app, Key::Escape, KeyCode::Escape);
+        assert_eq!(rx.try_recv().unwrap(), AgentCommand::OpenMogMenu);
+        assert!(
+            owns_mode(app.world().resource::<InputMode>()),
+            "dialog input must not read the same Escape"
+        );
+        app.update();
+        let InputMode::Dialog(cursor) = app.world().resource::<InputMode>() else {
+            panic!("the Mog Menu takes the input back");
+        };
+        let origin = cursor.mog_house_origin.as_ref().unwrap();
+        assert!(!origin.opened, "the reopened frame has not arrived yet");
+        assert_eq!(origin.parent.current().unwrap().cursor, 15);
+        assert_eq!(
+            app.world().resource::<ViewHouseScreen>().selector,
+            StorageSelector::ViewHouse
+        );
+        request_moogle_list(&mut app);
+        app.update();
+        let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+            panic!("the list takes the input");
+        };
+        assert_eq!(stack.current().unwrap().cursor, 4, "Mog Satchel again");
+        std::fs::remove_dir_all(path).unwrap();
+    }
+
+    fn drain_feedback(app: &mut App) -> Vec<CommandFeedback> {
+        app.world_mut()
+            .resource_mut::<Messages<CommandFeedbackEmitted>>()
+            .drain()
+            .map(|emitted| emitted.0)
+            .collect()
+    }
+
+    #[test]
+    fn a_moogle_storage_window_prints_the_moogle_line_and_escape_returns_to_the_list() {
+        let (mut app, path, _rx) = moogle_app();
+        drain_feedback(&mut app);
+        // The help bar title follows the cursor, so the row is published
+        // before Enter selects it.
+        set_cursor(&mut app, 7);
+        app.update();
+        queue_container(&mut app, 8);
+        app.update();
+        assert_eq!(
+            drain_feedback(&mut app),
+            vec![CommandFeedback::ModeLine {
+                log_mode: 141,
+                text: "Moogle : I'll look after your items, kupo!".into()
+            }]
+        );
+        let view = app
+            .world()
+            .resource::<ViewHouseScreen>()
+            .active
+            .clone()
+            .unwrap();
+        assert_eq!(view.caption, "M.Ward.");
+        assert_eq!(view.composition, StorageComposition::Bank);
+        press(&mut app, Key::Escape, KeyCode::Escape);
+        assert!(app.world().resource::<ViewHouseScreen>().active.is_none());
+        assert!(
+            owns_mode(app.world().resource::<InputMode>()),
+            "back on the list"
+        );
+        assert_eq!(
+            app.world().resource::<ViewHouseScreen>().selector,
+            StorageSelector::Moogle
+        );
+        // The read-only Locker prints its refusal and no Moogle line.
+        set_cursor(&mut app, 3);
+        app.update();
+        queue_container(&mut app, 4);
+        app.update();
+        assert_eq!(
+            drain_feedback(&mut app),
+            vec![CommandFeedback::game_message(
+                MessageResource::Errors,
+                error_message::NO_MOG_LOCKER_ACCESS
+            )]
+        );
+        std::fs::remove_dir_all(path).unwrap();
     }
 }
