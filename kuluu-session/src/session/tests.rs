@@ -5528,8 +5528,24 @@ fn chat_std_decoder_maps_each_channel() {
         (k::LINKSHELL, ChatChannel::Linkshell),
         (k::YELL, ChatChannel::Yell),
         (k::UNITY, ChatChannel::Unity),
-        (k::SYSTEM_1, ChatChannel::System),
-        (k::SYSTEM_3, ChatChannel::System),
+        (
+            k::SYSTEM_1,
+            ChatChannel::GameMessage {
+                log_mode: Some(200),
+            },
+        ),
+        (
+            k::SYSTEM_2,
+            ChatChannel::GameMessage {
+                log_mode: Some(200),
+            },
+        ),
+        (
+            k::SYSTEM_3,
+            ChatChannel::GameMessage {
+                log_mode: Some(121),
+            },
+        ),
         (k::EMOTION, ChatChannel::Emote),
         (k::NS_PARTY, ChatChannel::Party),
         (k::LINKSHELL2, ChatChannel::Linkshell),
@@ -6505,6 +6521,48 @@ fn speaker_attribution_reads_the_latest_event_rename_first() {
     rename(&mut scope, b"Pieuje");
     scope.end(EventSessionExit::ZoneChanged, &tx);
     assert_eq!(speaker(&scope, &no_targets, Some(349)), "???");
+}
+
+#[test]
+fn system_chat_kinds_log_under_the_system_message_header() {
+    use ffxi_proto::map::chat_kind as k;
+    let events = |kind: u8| {
+        let mut body = vec![0u8; 19];
+        body[0] = kind;
+        body.extend_from_slice(b"Key item 101 was given to Shadenative.\n\0");
+        sub_packet_events(ffxi_proto::map::s2c::CHAT, &body)
+    };
+    let texts = |kind: u8| {
+        events(kind)
+            .into_iter()
+            .filter_map(|e| match e {
+                AgentEvent::ChatLine { line } => Some((line.channel, line.text)),
+                _ => None,
+            })
+            .collect::<Vec<_>>()
+    };
+    let violet = ChatChannel::GameMessage {
+        log_mode: Some(200),
+    };
+    for kind in [k::SYSTEM_1, k::SYSTEM_2] {
+        assert_eq!(
+            texts(kind),
+            vec![
+                (violet, "----== SystemMessage ==----".to_owned()),
+                (violet, "Key item 101 was given to Shadenative.".to_owned()),
+            ],
+        );
+    }
+    // Kind 29 carries mode 121 and no header.
+    assert_eq!(
+        texts(k::SYSTEM_3),
+        vec![(
+            ChatChannel::GameMessage {
+                log_mode: Some(121)
+            },
+            "Key item 101 was given to Shadenative.".to_owned()
+        )],
+    );
 }
 
 #[test]

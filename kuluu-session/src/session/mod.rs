@@ -2588,6 +2588,11 @@ fn handle_sub_packet(
                 };
                 let _ = event_tx.send(AgentEvent::EventDialog { dialog });
             } else if let Some(line) = decode_chat_std(sub.data, autotranslate_names) {
+                if sub.data.first().is_some_and(|kind| has_system_header(*kind)) {
+                    let _ = event_tx.send(AgentEvent::ChatLine {
+                        line: ChatLine::plain(line.channel, "", SYSTEM_MESSAGE_HEADER),
+                    });
+                }
                 let _ = event_tx.send(AgentEvent::ChatLine { line });
             }
         }
@@ -6028,6 +6033,7 @@ async fn keepalive_loop(
                     // ack of our client seq (LSB MapSession::client_packet_id, written by
                     // preparePacket at vendor/server/src/map/map_networking.cpp MapNetworking::preparePacket).
                     net_health.on_recv(server_last_seq, header.sync_in);
+                    let mut zone_message_tail: Vec<(u16, Vec<u8>)> = Vec::new();
                     for sub in framing::walk_sub_packets(&buf[framing::FFXI_HEADER_SIZE..]).flatten() {
                         if sub.opcode == ffxi_proto::map::s2c::LOGOUT {
                             if let Ok(logout) = decode::ServerLogout::decode(sub.data) {
@@ -6291,15 +6297,7 @@ async fn keepalive_loop(
                             // dialog DAT that dialog_session owns, so it can't
                             // live in handle_sub_packet.
                             if ZONE_MESSAGE_OPCODES.contains(&sub.opcode) {
-                                emit_zone_message_chat(
-                                    sub.opcode,
-                                    sub.data,
-                                    &mut dialog_session,
-                                    current_zone_id,
-                                    &character_name,
-                                    &name_cache,
-                                    &event_tx,
-                                );
+                                zone_message_tail.push((sub.opcode, sub.data.to_vec()));
                                 continue;
                             }
 
@@ -6563,6 +6561,21 @@ async fn keepalive_loop(
                                 }
                             }
                         }
+                    }
+                    // The reference logs the datagram's zone-text lines (0x02A family) after its
+                    // chat lines: a GM `!addkeyitem` answers 0x02A "Obtained key item" then 0x017
+                    // chat, and the log shows the GM text first. Only the log line moves; every
+                    // other packet in the datagram applies in arrival order.
+                    for (opcode, body) in zone_message_tail {
+                        emit_zone_message_chat(
+                            opcode,
+                            &body,
+                            &mut dialog_session,
+                            current_zone_id,
+                            &character_name,
+                            &name_cache,
+                            &event_tx,
+                        );
                     }
                 } else if let Ok(Err(e)) = res {
                     // The whole datagram is dropped; no partial bundle reaches semantic state.
@@ -9119,14 +9132,46 @@ fn decode_chat_std(
     } else {
         trim_nul_string(&data[4..PREFIX])
     };
-    let text = decode_chat_text(&data[PREFIX..], names);
+    let mut text = decode_chat_text(&data[PREFIX..], names);
+    let channel = match chat_log_mode(kind) {
+        Some(log_mode) => {
+            // The server ends these lines with a newline; the log shows none.
+            text.truncate(text.trim_end_matches('\n').len());
+            ChatChannel::GameMessage {
+                log_mode: Some(log_mode),
+            }
+        }
+        None => ChatChannel::from_chat_kind(kind),
+    };
     Some(ChatLine {
         spans: Vec::new(),
-        channel: ChatChannel::from_chat_kind(kind),
+        channel,
         sender,
         text,
         server_ts: 0,
     })
+}
+
+/// The header the reference logs on its own line before each system-1 and
+/// system-2 chat line.
+const SYSTEM_MESSAGE_HEADER: &str = "----== SystemMessage ==----";
+
+/// The chat-log mode the reference gives a server system chat kind. It
+/// colours kinds 6 and 7, both printed under [`SYSTEM_MESSAGE_HEADER`], as mode
+/// 200 and kind 29 as mode 121 with no header (GM `printToPlayer` trials on
+/// the November reference).
+fn chat_log_mode(kind: u8) -> Option<u8> {
+    use ffxi_proto::map::chat_kind as k;
+    match kind {
+        k::SYSTEM_1 | k::SYSTEM_2 => Some(200),
+        k::SYSTEM_3 => Some(121),
+        _ => None,
+    }
+}
+
+fn has_system_header(kind: u8) -> bool {
+    use ffxi_proto::map::chat_kind as k;
+    matches!(kind, k::SYSTEM_1 | k::SYSTEM_2)
 }
 
 /// The `MESSAGE_NS_*` "No speaker object displayed" chat kinds
