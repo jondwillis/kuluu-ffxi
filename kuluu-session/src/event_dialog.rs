@@ -2309,8 +2309,8 @@ fn local_utc_offset_secs() -> i32 {
 /// two digits (four for the year). An index with no parameter is left as it
 /// is.
 pub fn substitute_dates(text: String, params: &[i32], utc_offset_secs: i32) -> String {
-    use ffxi_dat::dmsg as d;
     use chrono::{Datelike, Timelike};
+    use ffxi_dat::dmsg as d;
     let field = |index: usize, pick: &dyn Fn(&chrono::NaiveDateTime) -> String| {
         let vana = u32::try_from(*params.get(index)?).ok()?;
         let unix = i64::from(vana) + ffxi_vocab::vana_time::VANA_EPOCH_UNIX as i64;
@@ -5301,6 +5301,39 @@ pub(crate) mod tests {
             .map(|s| s.text.as_str())
             .collect();
         assert_eq!(item, ["adventurer coupon"]);
+    }
+
+    /// The Attohwa Chasm excavation lines (zone 7 entries 7232 and 7236) as
+    /// the reference prints them: the article and the log form for both the
+    /// articled slot and the plain tool slot.
+    #[test]
+    fn gathering_point_lines_use_the_game_wording() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        let items = ItemWording::new(Some(Arc::new(root)));
+        let pickaxe = 605;
+        let little_worm = 17396;
+        let examine = "Mining is possible here if you have {ItemArticle:0} {Item:0}.";
+        assert_eq!(
+            substitute_entity_names(examine.to_string(), &[pickaxe], &items),
+            "Mining is possible here if you have a pickaxe."
+        );
+        let broke = "You dig up {ItemArticle:0} {Item:0}, but your {Item:7} breaks in the process.";
+        let params = [little_worm, 0, 0, 0, 0, 0, 0, pickaxe];
+        let spans = spanned_entity_names(broke, &params, &items);
+        let text: String = spans.iter().map(|s| s.text.as_str()).collect();
+        assert_eq!(
+            text,
+            "You dig up a little worm, but your pickaxe breaks in the process."
+        );
+        let named: Vec<&str> = spans
+            .iter()
+            .filter(|s| s.kind == ffxi_dat::sysmes::SpanKind::Item)
+            .map(|s| s.text.as_str())
+            .collect();
+        assert_eq!(named, ["little worm", "pickaxe"]);
     }
 
     fn forecast_wording() -> ItemWording {
