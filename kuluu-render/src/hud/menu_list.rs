@@ -5,11 +5,14 @@
 //! draws every list from it. The row treatment is therefore one contract:
 //! font labels at a fixed pitch, the focus colour and the side pointer on the
 //! cursor row, dim labels on disabled rows, and a mark on a row that opens a
-//! list sideways. A list that asks a question shows it on the first line, with
+//! list sideways. A row can ask for a slot pill, which shows the row when
+//! it has no label. A list that asks a question shows it on the first line, with
 //! the answers side by side under it.
 //!
 //! A list owns no menu state and reads no input. Its owner keeps the cursor,
 //! and adds its own components to the rows for pointer hits.
+
+mod slot_pill;
 
 use bevy::ecs::system::EntityCommands;
 use bevy::picking::hover::Hovered;
@@ -38,10 +41,10 @@ const QUESTION_GAP: Length = Length::points(24.0);
 /// Room between a list frame's rules and its first and last rows.
 pub(super) const FRAME_PADDING: Length = Length::points(4.0);
 /// The focus bar leaves a thin gap to the next row.
-const FOCUS_BAR_HEIGHT: Length = Length::points(14.0);
+pub(super) const FOCUS_BAR_HEIGHT: Length = Length::points(14.0);
 const FOCUS_BAR_RADIUS: Length = Length::points(3.0);
 /// Room between the focus bar's left end and its label.
-const LABEL_INSET: Length = Length::points(4.0);
+pub(super) const LABEL_INSET: Length = Length::points(4.0);
 
 /// The rows of one menu list, as its owner wants them drawn.
 #[derive(Component, Clone, Debug, Default, PartialEq)]
@@ -72,6 +75,9 @@ pub(super) struct MenuListRow {
     /// A fixed width for the label cell, so cells the owner adds after it
     /// line up from row to row. The cell grows to fill the row otherwise.
     pub label_width: Option<Length>,
+    /// Draws the row as a slot pill with a round icon of this colour at its
+    /// left end, so a row with no label still shows its slot.
+    pub slot_pill: Option<Color>,
 }
 
 impl MenuListRow {
@@ -86,6 +92,7 @@ impl MenuListRow {
             label_tint: None,
             detail_column: false,
             label_width: None,
+            slot_pill: None,
         }
     }
 }
@@ -214,6 +221,7 @@ pub(super) fn spawn_slots(
             row.spawn((MenuCellCursor::Hidden, label_cell(), focus_fill(false)))
                 .with_children(|cell| {
                     menu_cell_art::spawn_list_pointer_anchor(cell);
+                    slot_pill::spawn_icon(cell);
                     // The reference outlines its labels, which keeps them
                     // readable over a bright scene.
                     style::spawn_outlined(
@@ -283,7 +291,8 @@ fn label_cell() -> Node {
 
 /// The cursor row's bar: the focus colour, strongest under the label start
 /// and gone at the row end. It is an intended remaster of the reference's
-/// per-row pills: the rows stay plain outlined text.
+/// per-row pills: the rows stay plain outlined text. A slot pill row is
+/// the exception, because its pill shows a slot that has no label.
 fn focus_fill(focused: bool) -> BackgroundGradient {
     if !focused {
         return BackgroundGradient::default();
@@ -337,6 +346,17 @@ fn draw_menu_lists(
             Without<MenuCellCursor>,
             Without<MenuListSlot>,
             Without<RowPart>,
+            Without<slot_pill::SlotPillIcon>,
+        ),
+    >,
+    mut icons: Query<
+        (&mut Node, &mut BackgroundGradient),
+        (
+            With<slot_pill::SlotPillIcon>,
+            Without<MenuCellCursor>,
+            Without<MenuListSlot>,
+            Without<RowPart>,
+            Without<MenuList>,
         ),
     >,
 ) {
@@ -419,6 +439,8 @@ fn draw_menu_lists(
                     };
                     let inset = if let Some(inset) = row.label_inset {
                         inset.val()
+                    } else if row.slot_pill.is_some() {
+                        slot_pill::PILL_LABEL_INSET.val()
                     } else if row.leading_icon {
                         style::space::TOP_ROW.times(1.25).val()
                     } else {
@@ -440,9 +462,32 @@ fn draw_menu_lists(
                     if cell_node.flex_shrink != if grow == 0.0 { 0.0 } else { 1.0 } {
                         cell_node.flex_shrink = if grow == 0.0 { 0.0 } else { 1.0 };
                     }
-                    let want = focus_fill(list.cursor == Some(slot));
+                    let on_cursor = list.cursor == Some(slot);
+                    let (want, radius) = match row.slot_pill {
+                        Some(_) => (slot_pill::pill_fill(on_cursor), slot_pill::PILL_RADIUS),
+                        None => (focus_fill(on_cursor), FOCUS_BAR_RADIUS),
+                    };
                     if *fill != want {
                         *fill = want;
+                    }
+                    let radius = BorderRadius::all(radius.val());
+                    if cell_node.border_radius != radius {
+                        cell_node.border_radius = radius;
+                    }
+                    for &part in cell_children {
+                        if let Ok((mut icon, mut icon_fill)) = icons.get_mut(part) {
+                            let shown = row.slot_pill.is_some();
+                            set_display(
+                                &mut icon,
+                                if shown { Display::Flex } else { Display::None },
+                            );
+                            if let Some(color) = row.slot_pill {
+                                let want = slot_pill::icon_fill(color);
+                                if *icon_fill != want {
+                                    *icon_fill = want;
+                                }
+                            }
+                        }
                     }
                     // Each label sits in an outline holder beside the pointer.
                     let labels = cell_children
@@ -657,6 +702,80 @@ mod tests {
             .unwrap();
         assert_eq!(world.get::<Node>(note).unwrap().width, Val::Percent(50.0));
         assert_eq!(world.get::<TextColor>(note).unwrap().0, theme::TEXT);
+    }
+
+    /// The label cell and slot icon of each visible row, by slot.
+    fn cells_and_icons(app: &App, list: Entity) -> Vec<(Entity, Entity)> {
+        let world = app.world();
+        shown(world, list)
+            .iter()
+            .map(|row| {
+                let cell = world
+                    .get::<Children>(row.entity)
+                    .unwrap()
+                    .iter()
+                    .find(|child| world.get::<MenuCellCursor>(*child).is_some())
+                    .unwrap();
+                let icon = world
+                    .get::<Children>(cell)
+                    .unwrap()
+                    .iter()
+                    .find(|child| world.get::<slot_pill::SlotPillIcon>(*child).is_some())
+                    .unwrap();
+                (cell, icon)
+            })
+            .collect()
+    }
+
+    #[test]
+    fn an_empty_slot_pill_row_still_draws_its_pill_and_icon() {
+        let icon_color = Color::srgb_u8(128, 46, 96);
+        let mut slots = rows(&["", "", "Home"]);
+        for row in &mut slots {
+            row.slot_pill = Some(icon_color);
+        }
+        let (mut app, entity) = app(MenuList {
+            rows: slots,
+            cursor: Some(1),
+            focused: true,
+            ..default()
+        });
+        let parts = cells_and_icons(&app, entity);
+        assert_eq!(parts.len(), 3);
+        for (slot, (cell, icon)) in parts.iter().enumerate() {
+            let world = app.world();
+            assert_eq!(
+                world.get::<BackgroundGradient>(*cell).unwrap(),
+                &slot_pill::pill_fill(slot == 1)
+            );
+            assert_eq!(world.get::<Node>(*icon).unwrap().display, Display::Flex);
+            assert_eq!(
+                world.get::<BackgroundGradient>(*icon).unwrap(),
+                &slot_pill::icon_fill(icon_color)
+            );
+            assert_eq!(
+                world.get::<Node>(*cell).unwrap().padding.left,
+                slot_pill::PILL_LABEL_INSET.val()
+            );
+        }
+
+        // A plain list on the same slots drops the pills and icons.
+        *app.world_mut().get_mut::<MenuList>(entity).unwrap() = MenuList {
+            rows: rows(&["A", "B", "C"]),
+            cursor: Some(1),
+            focused: true,
+            ..default()
+        };
+        app.update();
+        assert_eq!(bars(&app, entity), vec![false, true, false]);
+        for (cell, icon) in cells_and_icons(&app, entity) {
+            let world = app.world();
+            assert_eq!(world.get::<Node>(icon).unwrap().display, Display::None);
+            assert_eq!(
+                world.get::<Node>(cell).unwrap().border_radius,
+                BorderRadius::all(FOCUS_BAR_RADIUS.val())
+            );
+        }
     }
 
     #[test]

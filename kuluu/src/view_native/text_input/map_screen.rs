@@ -1,6 +1,6 @@
 use super::*;
 
-/// UV moved per arrow press by the Markers placement crosshair.
+/// UV moved per arrow press by the Markers placement cursor.
 const MAP_CURSOR_STEP_UV: f32 = 0.02;
 
 /// Zoom the open map while a camera-zoom or page key is held, as the chase
@@ -214,9 +214,12 @@ pub(super) fn handle_map_key(
     }
 }
 
-/// Markers submode: a placement crosshair (arrow keys), Confirm to name+place a
-/// marker (text entry), and the placed-marker list (delete with Confirm on a row
-/// once naming is done). Cancel exits text entry, then the submode.
+/// Markers submode. The slot list holds the arrows: up and down move the
+/// slot cursor and wrap, left and right turn the marker page, as the
+/// reference does. Confirm starts placement: the arrows then move the
+/// placement cursor, and Confirm fixes it and opens naming. Cancel steps back
+/// one stage: naming and placement return to the list, and the list returns
+/// to the command menu.
 fn handle_markers_key(
     key: &Key,
     bindings: &Bindings,
@@ -228,9 +231,9 @@ fn handle_markers_key(
     mut map_markers: Mut<kuluu_render::hud::map_screen::MapMarkers>,
     visible_aabb: Option<kuluu_render::minimap::MinimapAabb>,
 ) -> Option<InputMode> {
-    use kuluu_render::hud::map_screen::MapMarker;
+    use kuluu_render::hud::map_screen::{MapMarker, MARKER_PAGES, MARKER_SLOT_ROWS};
 
-    // Text-entry step: naming the marker being placed at the crosshair.
+    // Text-entry step: naming the marker fixed at the placement cursor.
     if let Some(entry) = map_state.marker_entry.as_mut() {
         if bindings.matches_logical(Action::ChatSubmit, key)
             || bindings.matches_logical(Action::NavConfirm, key)
@@ -261,12 +264,14 @@ fn handle_markers_key(
                         label,
                     });
             }
+            map_state.map_cursor = None;
             return None;
         }
         if bindings.matches_logical(Action::ChatExit, key)
             || bindings.matches_logical_outside_text(Action::NavCancel, key)
         {
             map_state.marker_entry = None;
+            map_state.map_cursor = None;
             return None;
         }
         if bindings.matches_logical(Action::ChatBackspace, key) {
@@ -287,31 +292,43 @@ fn handle_markers_key(
         return None;
     }
 
-    // Crosshair movement across the map (UV space, clamped).
-    let cursor = map_state
-        .map_cursor
-        .get_or_insert(bevy::math::Vec2::splat(0.5));
-    let delta = if bindings.matches_logical(Action::NavLeft, key) {
-        Some(bevy::math::Vec2::new(-MAP_CURSOR_STEP_UV, 0.0))
-    } else if bindings.matches_logical(Action::NavRight, key) {
-        Some(bevy::math::Vec2::new(MAP_CURSOR_STEP_UV, 0.0))
-    } else if bindings.matches_logical(Action::NavUp, key) {
-        Some(bevy::math::Vec2::new(0.0, -MAP_CURSOR_STEP_UV))
-    } else if bindings.matches_logical(Action::NavDown, key) {
-        Some(bevy::math::Vec2::new(0.0, MAP_CURSOR_STEP_UV))
-    } else {
-        None
-    };
-    if let Some(d) = delta {
-        *cursor = (*cursor + d).clamp(bevy::math::Vec2::ZERO, bevy::math::Vec2::ONE);
+    // Placement step: the arrows move the cursor across the map (UV, clamped).
+    if let Some(cursor) = map_state.map_cursor.as_mut() {
+        let delta = if bindings.matches_logical(Action::NavLeft, key) {
+            Some(bevy::math::Vec2::new(-MAP_CURSOR_STEP_UV, 0.0))
+        } else if bindings.matches_logical(Action::NavRight, key) {
+            Some(bevy::math::Vec2::new(MAP_CURSOR_STEP_UV, 0.0))
+        } else if bindings.matches_logical(Action::NavUp, key) {
+            Some(bevy::math::Vec2::new(0.0, -MAP_CURSOR_STEP_UV))
+        } else if bindings.matches_logical(Action::NavDown, key) {
+            Some(bevy::math::Vec2::new(0.0, MAP_CURSOR_STEP_UV))
+        } else {
+            None
+        };
+        if let Some(d) = delta {
+            *cursor = (*cursor + d).clamp(bevy::math::Vec2::ZERO, bevy::math::Vec2::ONE);
+        } else if bindings.matches_logical(Action::NavConfirm, key) {
+            map_state.marker_entry = Some(String::new());
+        } else if bindings.matches_logical(Action::NavCancel, key) {
+            map_state.map_cursor = None;
+        }
+        return None;
+    }
+
+    // Slot list step.
+    if let Some(dir) = nav_dir(bindings, key) {
+        map_state.cursor = wrap_cursor(map_state.cursor, MARKER_SLOT_ROWS, dir);
+        return None;
+    }
+    if let Some(dir) = page_dir(bindings, key) {
+        map_state.marker_page = wrap_cursor(map_state.marker_page, MARKER_PAGES, dir);
         return None;
     }
     if bindings.matches_logical(Action::NavConfirm, key) {
-        map_state.marker_entry = Some(String::new());
+        map_state.map_cursor = Some(bevy::math::Vec2::splat(0.5));
         return None;
     }
     if bindings.matches_logical(Action::NavCancel, key) {
-        map_state.map_cursor = None;
         return_to_command(map_state);
     }
     None
@@ -372,7 +389,7 @@ pub(super) fn enter_submode(
     map_state.command_cursor = map_state.cursor;
     map_state.cursor = 0;
     if sub == MapSubMode::Markers {
-        map_state.map_cursor = Some(bevy::math::Vec2::splat(0.5));
+        map_state.marker_page = 0;
     }
 }
 
@@ -793,5 +810,147 @@ mod tests {
     fn wrap_cursor_wraps_where_page_cursor_clamps() {
         assert_eq!(wrap_cursor(0, 5, -1), 4);
         assert_eq!(page_cursor(0, 5, -1, PANEL_ROWS), 0);
+    }
+
+    /// Presses `keys` in order on the Markers submode of `map_state`.
+    fn markers_press(map_state: &mut MapScreenState, world: &mut World, keys: &[Key]) {
+        let (mut scene_state, mut stack, cmd_tx, _cmd_rx, _) = map_key_harness(None);
+        scene_state.snapshot.zone_id = Some(100);
+        let map_view = MapView {
+            visible_aabb: Some(kuluu_render::minimap::MinimapAabb {
+                min: bevy::math::Vec2::splat(-100.0),
+                max: bevy::math::Vec2::splat(100.0),
+            }),
+            ..Default::default()
+        };
+        for key in keys {
+            let code = match key {
+                Key::ArrowUp => KeyCode::ArrowUp,
+                Key::ArrowDown => KeyCode::ArrowDown,
+                Key::ArrowLeft => KeyCode::ArrowLeft,
+                Key::ArrowRight => KeyCode::ArrowRight,
+                Key::Escape => KeyCode::Escape,
+                _ => KeyCode::Enter,
+            };
+            handle_map_key(
+                key,
+                code,
+                &Bindings::default(),
+                &mut stack,
+                &mut scene_state,
+                &cmd_tx,
+                map_state,
+                world.resource_mut::<MapMarkers>(),
+                &map_view,
+                &ChangeMapCatalog::default(),
+                true,
+            );
+        }
+    }
+
+    fn markers_state() -> MapScreenState {
+        let mut state = MapScreenState::default();
+        enter_submode(
+            kuluu_render::hud::map_screen::MapSubMode::Markers,
+            &mut state,
+        );
+        state
+    }
+
+    #[test]
+    fn the_markers_list_arrows_move_the_slot_cursor_and_wrap_without_a_placement_cursor() {
+        let (.., mut world) = map_key_harness(None);
+        let mut state = markers_state();
+        assert_eq!(state.map_cursor, None);
+        markers_press(
+            &mut state,
+            &mut world,
+            &[Key::ArrowDown, Key::ArrowDown, Key::ArrowDown],
+        );
+        assert_eq!(state.cursor, 3);
+        assert_eq!(state.map_cursor, None);
+        markers_press(
+            &mut state,
+            &mut world,
+            &[Key::ArrowUp, Key::ArrowUp, Key::ArrowUp, Key::ArrowUp],
+        );
+        assert_eq!(state.cursor, 9, "up from the first slot wraps to the tenth");
+        assert_eq!(state.map_cursor, None);
+        assert_eq!(state.focus, None, "the arrows do not pan the map");
+    }
+
+    #[test]
+    fn left_and_right_turn_the_marker_page_and_keep_the_slot() {
+        let (.., mut world) = map_key_harness(None);
+        let mut state = markers_state();
+        state.cursor = 9;
+        markers_press(&mut state, &mut world, &[Key::ArrowLeft]);
+        assert_eq!(state.marker_page, 1);
+        markers_press(&mut state, &mut world, &[Key::ArrowRight]);
+        assert_eq!(state.marker_page, 0);
+        markers_press(&mut state, &mut world, &[Key::ArrowRight]);
+        assert_eq!(state.marker_page, 1);
+        assert_eq!(state.cursor, 9);
+        assert_eq!(state.map_cursor, None);
+        // Leaving and reopening Markers starts on the first page.
+        markers_press(&mut state, &mut world, &[Key::Escape]);
+        enter_submode(
+            kuluu_render::hud::map_screen::MapSubMode::Markers,
+            &mut state,
+        );
+        assert_eq!(state.marker_page, 0);
+    }
+
+    #[test]
+    fn confirm_places_then_names_a_marker_and_returns_to_the_list() {
+        use kuluu_render::hud::map_screen::MapSubMode;
+        let (.., mut world) = map_key_harness(None);
+        let mut state = markers_state();
+        markers_press(&mut state, &mut world, &[Key::Enter]);
+        assert_eq!(state.map_cursor, Some(bevy::math::Vec2::splat(0.5)));
+        markers_press(&mut state, &mut world, &[Key::ArrowRight, Key::ArrowDown]);
+        assert_eq!(state.cursor, 0, "placement keeps the slot cursor still");
+        assert_eq!(state.marker_page, 0);
+        assert_eq!(
+            state.map_cursor,
+            Some(bevy::math::Vec2::new(
+                0.5 + MAP_CURSOR_STEP_UV,
+                0.5 + MAP_CURSOR_STEP_UV
+            ))
+        );
+        markers_press(&mut state, &mut world, &[Key::Enter]);
+        assert_eq!(state.marker_entry.as_deref(), Some(""));
+        markers_press(
+            &mut state,
+            &mut world,
+            &[Key::Character("Home".into()), Key::Enter],
+        );
+        assert_eq!(state.marker_entry, None);
+        assert_eq!(state.map_cursor, None);
+        assert_eq!(state.mode, MapSubMode::Markers);
+        let markers = world.resource::<MapMarkers>().for_zone(100);
+        assert_eq!(markers.len(), 1);
+        assert_eq!(markers[0].label, "Home");
+    }
+
+    #[test]
+    fn cancel_steps_back_from_placement_to_the_list_then_to_the_command_menu() {
+        use kuluu_render::hud::map_screen::MapSubMode;
+        let (.., mut world) = map_key_harness(None);
+        let mut state = markers_state();
+        markers_press(&mut state, &mut world, &[Key::Enter, Key::Enter]);
+        assert!(state.marker_entry.is_some());
+        markers_press(&mut state, &mut world, &[Key::Escape]);
+        assert_eq!(
+            (state.marker_entry.as_deref(), state.map_cursor),
+            (None, None)
+        );
+        assert_eq!(state.mode, MapSubMode::Markers);
+        markers_press(&mut state, &mut world, &[Key::Enter, Key::Escape]);
+        assert_eq!(state.map_cursor, None);
+        assert_eq!(state.mode, MapSubMode::Markers);
+        markers_press(&mut state, &mut world, &[Key::Escape]);
+        assert_eq!(state.mode, MapSubMode::Command);
+        assert!(world.resource::<MapMarkers>().for_zone(100).is_empty());
     }
 }

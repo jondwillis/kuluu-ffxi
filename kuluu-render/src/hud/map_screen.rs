@@ -101,8 +101,14 @@ pub fn visible_rows(mode: MapSubMode) -> usize {
         _ => PANEL_ROWS,
     }
 }
-/// Marker slots the reference Markers list shows.
-const MARKER_SLOT_ROWS: usize = 10;
+/// Marker slots the reference Markers list shows on one page.
+pub const MARKER_SLOT_ROWS: usize = 10;
+/// Marker pages. The reference turns between them with left and right.
+pub const MARKER_PAGES: usize = 2;
+/// Slot icon colour of each marker page: crimson on the first, green on the
+/// second, as the reference draws them.
+const MARKER_PAGE_ICONS: [Color; MARKER_PAGES] =
+    [Color::srgb_u8(128, 46, 96), Color::srgb_u8(60, 146, 40)];
 
 const TRACKED_MARKER_PX: f32 = 14.0;
 const TRACKED_MARKER_RING_PX: f32 = 2.0;
@@ -201,8 +207,11 @@ pub struct MapScreenState {
     /// row (the generic `MenuStack` gets this per-level; this bespoke state
     /// mirrors it, kuluu-xavp).
     pub command_cursor: usize,
-    /// Markers placement crosshair, in map UV (0..1). `None` until Markers opens.
+    /// Markers placement cursor, in map UV (0..1). `None` while the slot list
+    /// holds the arrows.
     pub map_cursor: Option<Vec2>,
+    /// The Markers page the slot list shows.
+    pub marker_page: usize,
     /// The (zone, map_index) the image shows. `None` = the live zone, index 0;
     /// `Some` = a Change Map override.
     pub viewed: Option<(u16, u8)>,
@@ -699,6 +708,8 @@ struct PanelRow {
     detail: String,
     color: Color,
     is_cursor: bool,
+    /// The slot icon colour of a marker slot row.
+    slot_icon: Option<Color>,
 }
 
 /// Build the top-right panel's title and rows for the current submode. Kept
@@ -719,6 +730,7 @@ fn panel_rows(
                 detail: String::new(),
                 color: theme::TEXT,
                 is_cursor: i == cursor,
+                slot_icon: None,
             })
             .collect(),
         MapSubMode::WideScan => {
@@ -729,6 +741,7 @@ fn panel_rows(
                     detail: String::new(),
                     color: theme::MUTED,
                     is_cursor: false,
+                    slot_icon: None,
                 }];
             }
             rows.into_iter()
@@ -738,6 +751,7 @@ fn panel_rows(
                     detail: String::new(),
                     color: r.color,
                     is_cursor: i == cursor,
+                    slot_icon: None,
                 })
                 .collect()
         }
@@ -750,17 +764,23 @@ fn panel_rows(
                     detail: String::new(),
                     color: theme::CURSOR,
                     is_cursor: false,
+                    slot_icon: None,
                 }];
             }
-            // The reference list always shows its marker slots; unused slots
-            // have no text (docs/feature-census-october-map.json map-02).
-            let slots = markers.len().max(MARKER_SLOT_ROWS);
-            (0..slots)
+            // The reference list always shows the ten slots of its page;
+            // unused slots have no text (docs/feature-census-october-map.json
+            // map-02).
+            let page = state.marker_page % MARKER_PAGES;
+            (0..MARKER_SLOT_ROWS)
                 .map(|i| PanelRow {
-                    text: markers.get(i).map(|m| m.label.clone()).unwrap_or_default(),
+                    text: markers
+                        .get(page * MARKER_SLOT_ROWS + i)
+                        .map(|m| m.label.clone())
+                        .unwrap_or_default(),
                     detail: String::new(),
                     color: theme::TEXT,
                     is_cursor: i == cursor,
+                    slot_icon: Some(MARKER_PAGE_ICONS[page]),
                 })
                 .collect()
         }
@@ -772,6 +792,7 @@ fn panel_rows(
                 detail: row.detail,
                 color: theme::TEXT,
                 is_cursor: i == cursor,
+                slot_icon: None,
             })
             .collect(),
     }
@@ -1663,6 +1684,7 @@ fn panel_list(state: &MapScreenState, rows: &[PanelRow], start: usize, visible: 
             .map(|entry| MenuListRow {
                 note: (!entry.detail.is_empty()).then(|| entry.detail.clone()),
                 label_tint: (!entry.is_cursor && entry.color != theme::TEXT).then_some(entry.color),
+                slot_pill: entry.slot_icon,
                 ..MenuListRow::new(&entry.text)
             })
             .collect(),
@@ -1755,6 +1777,7 @@ mod tests {
             detail: detail.into(),
             color: theme::TEXT,
             is_cursor,
+            slot_icon: None,
         };
         let rows = [
             row("a", "", false),
@@ -1799,7 +1822,49 @@ mod tests {
             assert!(rows[1..]
                 .iter()
                 .all(|row| row.text.is_empty() && !row.is_cursor));
+            assert!(rows
+                .iter()
+                .all(|row| row.slot_icon == Some(MARKER_PAGE_ICONS[0])));
         }
+    }
+
+    #[test]
+    fn the_second_marker_page_shows_slots_eleven_to_twenty_with_its_icon() {
+        let markers: Vec<MapMarker> = (0..12)
+            .map(|i| MapMarker {
+                world: kuluu_snapshot::Vec3 {
+                    x: 0.0,
+                    y: 0.0,
+                    z: 0.0,
+                },
+                label: format!("M{i}"),
+            })
+            .collect();
+        let state = MapScreenState {
+            mode: MapSubMode::Markers,
+            cursor: 1,
+            marker_page: 1,
+            ..Default::default()
+        };
+        let rows = panel_rows(
+            &state,
+            &SceneSnapshot::default(),
+            &markers,
+            &ChangeMapCatalog::default(),
+        );
+        assert_eq!(rows.len(), MARKER_SLOT_ROWS);
+        assert_eq!(rows[0].text, "M10");
+        assert_eq!(rows[1].text, "M11");
+        assert!(rows[1].is_cursor);
+        assert!(rows[2..].iter().all(|row| row.text.is_empty()));
+        assert!(rows
+            .iter()
+            .all(|row| row.slot_icon == Some(MARKER_PAGE_ICONS[1])));
+        let list = panel_list(&state, &rows, 0, MARKER_SLOT_ROWS);
+        assert!(list
+            .rows
+            .iter()
+            .all(|row| row.slot_pill == Some(MARKER_PAGE_ICONS[1])));
     }
 
     #[test]
