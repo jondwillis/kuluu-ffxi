@@ -1145,10 +1145,15 @@ fn unstamped_line_runs(l: &ChatLine, palette: Option<&ChatPalette>) -> Vec<(Stri
 // .agents/skills/retail-observe/references/2026-09-14-chat-windows.md Observed
 const ITEM_NAME_COLOR: Color = Color::srgb(0.65, 1.00, 0.15);
 
+/// Key-item names in log lines: the modal text-body pixel of the reference's
+/// pale violet name run, measured across several baseline-profile frames.
+const KEY_ITEM_NAME_COLOR: Color = Color::srgb_u8(158, 151, 255);
+
 pub fn span_color(kind: ChatSpanKind, base: Color) -> Color {
     match kind {
         ChatSpanKind::Text => base,
-        ChatSpanKind::Item | ChatSpanKind::KeyItem => ITEM_NAME_COLOR,
+        ChatSpanKind::Item => ITEM_NAME_COLOR,
+        ChatSpanKind::KeyItem => KEY_ITEM_NAME_COLOR,
     }
 }
 
@@ -2455,6 +2460,14 @@ mod tests {
         assert_eq!(segs[1].1, ITEM_NAME_COLOR);
         assert_eq!(segs[0].1, segs[2].1, "the text around it shares one colour");
         assert_ne!(segs[0].1, ITEM_NAME_COLOR);
+    }
+
+    #[test]
+    fn key_item_spans_use_their_own_colour() {
+        let base = Color::WHITE;
+        assert_eq!(span_color(ChatSpanKind::KeyItem, base), KEY_ITEM_NAME_COLOR);
+        assert_ne!(KEY_ITEM_NAME_COLOR, ITEM_NAME_COLOR);
+        assert_eq!(span_color(ChatSpanKind::Text, base), base);
     }
 
     #[test]

@@ -8990,7 +8990,7 @@ fn event_speech_item_spans(
                 ChatSpanKind::Item,
             ),
             (
-                ffxi_vocab::key_item_names::lookup(id).map(str::to_string),
+                items.key_item_name(id),
                 ChatSpanKind::KeyItem,
             ),
         ];

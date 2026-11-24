@@ -2365,12 +2365,25 @@ impl ItemWording {
     /// The article and in-text name the install writes for a key item
     /// ("a", "chocobo license").
     fn articled_key_item(&self, key_item_id: u16) -> Option<(&'static str, String)> {
-        let table = self.key_items.get_or_init(|| match self.root.as_deref() {
+        let row = self.key_item_table().get(key_item_id)?;
+        Some((row.article()?, row.name.clone()))
+    }
+
+    fn key_item_table(&self) -> &ffxi_dat::KeyItemTextTable {
+        self.key_items.get_or_init(|| match self.root.as_deref() {
             Some(root) => ffxi_dat::KeyItemTextTable::open_from_root(root),
             None => ffxi_dat::KeyItemTextTable::default(),
-        });
-        let row = table.get(key_item_id)?;
-        Some((row.article()?, row.name.clone()))
+        })
+    }
+
+    /// A key item's name as the install writes it in a line ("job breaker"),
+    /// else the scraped display name.
+    pub fn key_item_name(&self, key_item_id: u16) -> Option<String> {
+        self.key_item_table()
+            .get(key_item_id)
+            .map(|row| row.name.clone())
+            .filter(|name| !name.is_empty())
+            .or_else(|| ffxi_vocab::key_item_names::lookup(key_item_id).map(str::to_string))
     }
 
     /// A wording with the weather names given, for tests without an install.
@@ -2485,8 +2498,7 @@ pub fn substitute_entity_names(text: String, params: &[i32], items: &ItemWording
         Some(format!("{article} {name}"))
     });
     let text = substitute_param_marker(text, MARKER_KEY_ITEM, &|index| {
-        let id = u16::try_from(*params.get(index)?).ok()?;
-        ffxi_vocab::key_item_names::lookup(id).map(str::to_string)
+        items.key_item_name(u16::try_from(*params.get(index)?).ok()?)
     });
     substitute_param_marker(text, MARKER_ITEM, &|index| {
         items.slot_name(u16::try_from(*params.get(index)?).ok()?)
@@ -2577,7 +2589,7 @@ pub fn spanned_entity_names(
                     let (article, name) = items.articled_key_item(id)?;
                     (Some(article), name)
                 }
-                SpanKind::KeyItem => (None, ffxi_vocab::key_item_names::lookup(id)?.to_string()),
+                SpanKind::KeyItem => (None, items.key_item_name(id)?),
                 _ if open.contains(MARKER_ITEM_LOG) => (None, items.log_name(id)?),
                 _ => (None, items.slot_name(id)?),
             };
@@ -5394,6 +5406,48 @@ pub(crate) mod tests {
         ItemWording::with_key_items(ffxi_dat::KeyItemTextTable::from_entries(
             [(138, row)].into_iter().collect(),
         ))
+    }
+
+    fn two_key_item_wording() -> ItemWording {
+        let row = |name: &str| ffxi_dat::KeyItemText {
+            category: 1,
+            section: None,
+            name: name.to_string(),
+            description: Vec::new(),
+        };
+        ItemWording::with_key_items(ffxi_dat::KeyItemTextTable::from_entries(
+            [(2544, row("job breaker")), (606, row("limit breaker"))]
+                .into_iter()
+                .collect(),
+        ))
+    }
+
+    #[test]
+    fn key_item_markers_print_the_install_log_form_in_each_span() {
+        use ffxi_dat::sysmes::SpanKind;
+        let wording = two_key_item_wording();
+        let text = "You find {KeyItem:0}, {KeyItem:1} and {KeyItem:2}.";
+        let params = [2544, 606, 2544];
+        assert_eq!(
+            substitute_entity_names(text.to_string(), &params, &wording),
+            "You find job breaker, limit breaker and job breaker."
+        );
+        let kinds: Vec<_> = spanned_entity_names(text, &params, &wording)
+            .into_iter()
+            .map(|s| (s.text, s.kind))
+            .collect();
+        assert_eq!(
+            kinds,
+            [
+                ("You find ".to_string(), SpanKind::Text),
+                ("job breaker".to_string(), SpanKind::KeyItem),
+                (", ".to_string(), SpanKind::Text),
+                ("limit breaker".to_string(), SpanKind::KeyItem),
+                (" and ".to_string(), SpanKind::Text),
+                ("job breaker".to_string(), SpanKind::KeyItem),
+                (".".to_string(), SpanKind::Text),
+            ]
+        );
     }
 
     #[test]
