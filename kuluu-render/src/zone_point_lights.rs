@@ -656,6 +656,53 @@ mod tests {
         }
     }
 
+    /// The Reference composition omits the flicker enhancement. Every Reference
+    /// quality level still feeds the authored lamps, without point shadows.
+    #[test]
+    fn reference_cells_keep_lamps_without_the_flicker_plugin() {
+        use crate::graphics_settings::{FidelityMode, GraphicsSettings, QualityPreset};
+
+        for preset in [
+            QualityPreset::Minimum,
+            QualityPreset::Low,
+            QualityPreset::Medium,
+            QualityPreset::High,
+            QualityPreset::Ultra,
+            QualityPreset::Maximum,
+        ] {
+            let mut app = App::new();
+            app.init_resource::<Time>()
+                .init_resource::<SceneState>()
+                .init_resource::<crate::dat_root::SharedDatRoot>()
+                .insert_resource(crate::vana_time::VanaClock::anchored_at_hour(22.0))
+                .insert_resource(GraphicsSettings::for_level(preset, FidelityMode::Reference))
+                .add_plugins(
+                    ZoneLightingPlugins
+                        .build()
+                        .disable::<EnhancedLampFlickerPlugin>(),
+                );
+            app.world_mut()
+                .spawn((crate::camera::OperatorCamera, GlobalTransform::default()));
+            app.world_mut().resource_mut::<ZonePointLights>().lights = vec![light(Vec3::X, 10.0)];
+            app.update();
+            app.update();
+
+            assert_eq!(
+                app.world().resource::<ActiveSceneLights>().lights.len(),
+                1,
+                "{preset:?}"
+            );
+            assert!(!app.world().contains_resource::<SyntheticLampFlicker>());
+            let shadows: Vec<bool> = app
+                .world_mut()
+                .query_filtered::<&PointLight, With<FaithfulZoneLight>>()
+                .iter(app.world())
+                .map(|light| light.shadow_maps_enabled)
+                .collect();
+            assert_eq!(shadows, [false], "{preset:?}");
+        }
+    }
+
     #[test]
     fn actor_samples_the_strongest_point_once_at_its_origin() {
         const RANGE: f32 = 10.0;

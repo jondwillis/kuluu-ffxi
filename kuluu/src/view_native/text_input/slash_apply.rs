@@ -562,6 +562,7 @@ pub(super) fn apply_slash_outcome(
                     } else {
                         DynamicLights::Off
                     };
+                    g.reconcile_fidelity();
                     format!("/lights: {}", g.dynamic_lights.label())
                 }
                 LightsOp::Shadowed(v) => {

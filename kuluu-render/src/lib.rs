@@ -176,8 +176,8 @@ pub use cutscene_camera::{advance_cutscene_camera_task, CutsceneCameraTasks};
 pub use entity_table::{EntityRecord, EntityTable};
 pub use graphics_settings::{
     config_fields, dlss_config_fields, graphics_fields, AaMode, CharacterRenderPath, DlssQuality,
-    DynamicLights, GraphicsField, GraphicsSettings, MinimapRadar, ParityValue, QualityPreset,
-    TextureFiltering, ZoneLineDisplay,
+    DynamicLights, FidelityMode, GraphicsField, GraphicsSettings, MinimapRadar, ParityValue,
+    QualityPreset, TextureFiltering, ZoneLineDisplay,
 };
 pub use hud::{add_hud_spawners, HudPlugin};
 pub use input_mode::{

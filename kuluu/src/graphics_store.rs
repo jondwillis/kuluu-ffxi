@@ -76,10 +76,14 @@ fn take<T: serde::de::DeserializeOwned>(v: &serde_json::Value, key: &str) -> Opt
 /// round-trip: they are user choices that must survive a restart (default off
 /// when absent). A pre-rename file carries the former `dynamic_light_count`
 /// key; both spellings load.
+///
+/// A file without `fidelity` predates the fidelity axis and is migrated by
+/// `GraphicsSettings::adopt_legacy_preset`. A Reference file whose levers leave
+/// the Reference clamp (a hand edit) loads as Enhanced.
 fn parse_graphics_settings(bytes: &[u8]) -> Result<GraphicsSettings> {
     use kuluu_render::{
-        AaMode, CharacterRenderPath, DlssQuality, DynamicLights, MinimapRadar, QualityPreset,
-        TextureFiltering, ZoneLineDisplay,
+        AaMode, CharacterRenderPath, DlssQuality, DynamicLights, FidelityMode, MinimapRadar,
+        QualityPreset, TextureFiltering, ZoneLineDisplay,
     };
 
     let v: serde_json::Value = serde_json::from_slice(bytes)?;
@@ -208,6 +212,12 @@ fn parse_graphics_settings(bytes: &[u8]) -> Result<GraphicsSettings> {
         s.mob_hp_under = x;
     }
 
+    match take::<FidelityMode>(&v, "fidelity") {
+        Some(x) => s.fidelity = x,
+        None => s.adopt_legacy_preset(),
+    }
+    s.reconcile_fidelity();
+
     Ok(s)
 }
 
@@ -297,6 +307,55 @@ mod tests {
                 .unwrap()
                 .enhanced_actor_arrival
         );
+    }
+
+    /// Files written before the fidelity axis load. Minimum becomes Reference
+    /// Minimum with the zone lamps; other presets keep their levers on Enhanced.
+    #[test]
+    fn graphics_json_without_fidelity_migrates() {
+        use kuluu_render::{DynamicLights, FidelityMode};
+
+        let legacy_minimum = br#"{"preset": "Minimum", "fps_cap": 30, "ui_scale": 1.5,
+            "dynamic_lights": "Off", "draw_distance_scale": 0.5, "shadowed_lights": 0,
+            "light_flicker": false, "model_light_count": 4, "shadow_max_distance": 100.0,
+            "faithful_shadow_receive": false}"#;
+        let loaded = parse_graphics_settings(legacy_minimum).unwrap();
+        let mut expected =
+            GraphicsSettings::for_level(QualityPreset::Minimum, FidelityMode::Reference);
+        expected.fps_cap = 30;
+        expected.ui_scale = 1.5;
+        assert_eq!(loaded, expected);
+        assert_eq!(loaded.dynamic_lights, DynamicLights::Vanilla);
+
+        for preset in [
+            QualityPreset::Low,
+            QualityPreset::Medium,
+            QualityPreset::High,
+            QualityPreset::Ultra,
+            QualityPreset::Maximum,
+        ] {
+            let old = GraphicsSettings::for_preset(preset);
+            let mut v = serde_json::to_value(&old).unwrap();
+            v.as_object_mut().unwrap().remove("fidelity");
+            let loaded = parse_graphics_settings(&serde_json::to_vec(&v).unwrap()).unwrap();
+            assert_eq!(loaded, old, "{preset:?}");
+            assert_eq!(loaded.fidelity, FidelityMode::Enhanced);
+        }
+
+        let custom = br#"{"preset": "Custom", "bloom_intensity": 0.08}"#;
+        let loaded = parse_graphics_settings(custom).unwrap();
+        assert_eq!(loaded.fidelity, FidelityMode::Enhanced);
+        assert_eq!(loaded.bloom_intensity, 0.08);
+
+        let hand_edited =
+            br#"{"preset": "Low", "fidelity": "Reference", "zone_shadow_cast": true}"#;
+        let loaded = parse_graphics_settings(hand_edited).unwrap();
+        assert_eq!(loaded.fidelity, FidelityMode::Enhanced);
+        assert!(loaded.zone_shadow_cast);
+
+        let current = GraphicsSettings::for_level(QualityPreset::High, FidelityMode::Reference);
+        let loaded = parse_graphics_settings(&serde_json::to_vec(&current).unwrap()).unwrap();
+        assert_eq!(loaded, current);
     }
 
     #[test]

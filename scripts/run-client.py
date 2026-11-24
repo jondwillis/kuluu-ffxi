@@ -37,10 +37,12 @@ def prepare_graphics_profile(env, profile, ui_scale=1.0):
         config = Path(env['XDG_CONFIG_HOME']) / 'kuluu'
     config.mkdir(parents=True)
     # GraphicsStore overlays Low defaults; a preset label alone changes no knobs.
+    # These are the Reference Minimum cell (GraphicsSettings::for_level): lowest
+    # quality, every authored reference effect kept, including zone lamps.
     settings = {
-        'preset': 'Minimum', 'fps_cap': 30, 'vsync': True,
+        'preset': 'Minimum', 'fidelity': 'Reference', 'fps_cap': 30, 'vsync': True,
         'anti_aliasing': 'Off', 'texture_filtering': 'Vanilla',
-        'draw_distance_scale': 0.5, 'dynamic_lights': 'Off',
+        'draw_distance_scale': 0.5, 'dynamic_lights': 'Vanilla',
         'shadow_max_distance': 100.0, 'shadowed_lights': 0,
         'light_flicker': False, 'model_light_count': 4,
         'character_shadow_cast': False, 'zone_shadow_cast': False,
@@ -74,7 +76,7 @@ def main():
     parser.add_argument('--sound', action='store_true', help='Enable game audio; muted by default.')
     parser.add_argument('--character', default=os.environ.get('KULUU_CHARACTER') or None, help='Select this exact character name (default: KULUU_CHARACTER); combine with --credentials for automatic login.')
     parser.add_argument('--menu-profile', choices=['baseline', 'enhanced'], default=os.environ.get('KULUU_MENU_PROFILE', 'enhanced'), help='Command menu composition; enhanced retains native Graphics/Debug access.')
-    parser.add_argument('--graphics-profile', choices=['minimal-ui', 'saved'], default=os.environ.get('KULUU_VERIFICATION_GRAPHICS_PROFILE', 'minimal-ui'), help='minimal-ui isolates Minimum graphics at 30 FPS; saved retains caller settings for matched graphics/timing tests.')
+    parser.add_argument('--graphics-profile', choices=['minimal-ui', 'saved'], default=os.environ.get('KULUU_VERIFICATION_GRAPHICS_PROFILE', 'minimal-ui'), help='minimal-ui isolates Reference Minimum graphics at 30 FPS; saved retains caller settings for matched graphics/timing tests.')
     parser.add_argument('--focus', action='store_true', default=os.environ.get('KULUU_LAUNCH_FOCUS') == '1', help='Let the window take keyboard focus at launch (default: KULUU_LAUNCH_FOCUS=1); it opens unfocused otherwise.')
     parser.add_argument('--ui-scale', type=float, default=1.0, help='UI Scale for the minimal-ui profile, 0.5 to 2.0 (default 1.0); for layout checks at another scale.')
     args = parser.parse_args()
@@ -113,7 +115,7 @@ def main():
         command.append('--unfocused')
     runtime = prepare_graphics_profile(env, args.graphics_profile, args.ui_scale)
     if runtime:
-        print(f'[run-client] minimal-ui: Minimum, 30 FPS, UI Scale {args.ui_scale}; isolated settings: {runtime}', flush=True)
+        print(f'[run-client] minimal-ui: Reference Minimum, 30 FPS, UI Scale {args.ui_scale}; isolated settings: {runtime}', flush=True)
     if not args.focus:
         keep_user_focus()
     os.execve(exe, command, env)

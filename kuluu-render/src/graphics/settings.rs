@@ -174,6 +174,33 @@ impl ParityValue for QualityPreset {
     }
 }
 
+/// The second preset axis beside [`QualityPreset`]. `Reference` keeps every
+/// authored reference effect at every quality level; quality then changes only
+/// cost levers and reference Config fields. `Enhanced` keeps the Kuluu
+/// enhancement levers each level selects, and covers any explicit departure
+/// from the reference, including reductions such as Dynamic Lights Off.
+/// See docs/graphics-presets.md for the lever classification.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum FidelityMode {
+    #[default]
+    Reference,
+    Enhanced,
+}
+
+impl ParityValue for FidelityMode {
+    fn name(self) -> &'static str {
+        match self {
+            FidelityMode::Reference => VANILLA,
+            FidelityMode::Enhanced => ENHANCED,
+        }
+    }
+
+    /// The value names already are the parity words, so they stay untagged.
+    fn parity(self) -> Parity {
+        Parity::Neutral
+    }
+}
+
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum AaMode {
     #[default]
@@ -439,6 +466,7 @@ impl TextureFiltering {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum GraphicsField {
     Preset,
+    Fidelity,
     ShadowMapSize,
     ShadowCascadeCount,
     ShadowMaxDistance,
@@ -502,6 +530,7 @@ impl GraphicsField {
     pub const fn label(self) -> &'static str {
         match self {
             GraphicsField::Preset => "Preset",
+            GraphicsField::Fidelity => "Fidelity",
             GraphicsField::ShadowMapSize => "Shadow Quality",
             GraphicsField::ShadowCascadeCount => "Shadow Cascades",
             GraphicsField::ShadowMaxDistance => "Shadow Distance",
@@ -618,6 +647,10 @@ fn default_camera_spring() -> bool {
 #[derive(Resource, Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct GraphicsSettings {
     pub preset: QualityPreset,
+    /// The fidelity axis of the preset. A file without this key is migrated by
+    /// [`GraphicsSettings::adopt_legacy_preset`].
+    #[serde(default)]
+    pub fidelity: FidelityMode,
     pub shadow_map_size: u32,
     pub shadow_cascade_count: u32,
     pub shadow_max_distance: f32,
@@ -880,7 +913,7 @@ fn default_render_scale() -> f32 {
 
 impl Default for GraphicsSettings {
     fn default() -> Self {
-        Self::for_preset(QualityPreset::Low)
+        Self::for_level(QualityPreset::Low, FidelityMode::Reference)
     }
 }
 
@@ -984,14 +1017,27 @@ const FPS_CAP_SLOTS: &[u32] = &[0, 30, 60, 120];
 const RENDER_SCALE_SLOTS: &[f32] = &[0.5, 0.67, 0.75, 0.85, 1.0, 1.25, 1.5, 2.0];
 
 impl GraphicsSettings {
-    /// Settings for a quality preset. Minimum puts every lever at its cheapest
-    /// (no shadow pass casters, no DAT point lights, the shortest view
-    /// distance) — the floor a "Reset" returns to.
+    /// Settings for one cell of the preset table: a quality level on one
+    /// fidelity axis. A Reference cell is the Enhanced cell after
+    /// [`Self::reference_clamped`], so the two axes of a level differ only in
+    /// enhancement levers.
+    pub fn for_level(preset: QualityPreset, fidelity: FidelityMode) -> Self {
+        let enhanced = Self::for_preset(preset);
+        match fidelity {
+            FidelityMode::Enhanced => enhanced,
+            FidelityMode::Reference => enhanced.reference_clamped(),
+        }
+    }
+
+    /// The Enhanced cell of a quality level: the preset table from before the
+    /// fidelity axis. Enhanced Minimum puts every lever at its cheapest (no
+    /// shadow pass casters, no DAT point lights, the shortest view distance).
     pub fn for_preset(preset: QualityPreset) -> Self {
         let aa_default = AaMode::Msaa4;
         match preset {
             QualityPreset::Minimum => Self {
                 preset,
+                fidelity: FidelityMode::Enhanced,
                 shadow_map_size: 1024,
                 shadow_cascade_count: 2,
                 shadow_max_distance: 100.0,
@@ -1040,6 +1086,7 @@ impl GraphicsSettings {
             },
             QualityPreset::Low => Self {
                 preset,
+                fidelity: FidelityMode::Enhanced,
                 shadow_map_size: 1024,
                 shadow_cascade_count: 2,
                 shadow_max_distance: 200.0,
@@ -1088,6 +1135,7 @@ impl GraphicsSettings {
             },
             QualityPreset::Medium => Self {
                 preset,
+                fidelity: FidelityMode::Enhanced,
                 shadow_map_size: 2048,
                 shadow_cascade_count: 3,
                 shadow_max_distance: 300.0,
@@ -1136,6 +1184,7 @@ impl GraphicsSettings {
             },
             QualityPreset::High => Self {
                 preset,
+                fidelity: FidelityMode::Enhanced,
                 shadow_map_size: 2048,
                 shadow_cascade_count: 3,
                 shadow_max_distance: 700.0,
@@ -1184,6 +1233,7 @@ impl GraphicsSettings {
             },
             QualityPreset::Ultra => Self {
                 preset,
+                fidelity: FidelityMode::Enhanced,
                 shadow_map_size: 4096,
                 shadow_cascade_count: 4,
                 shadow_max_distance: 1100.0,
@@ -1237,6 +1287,7 @@ impl GraphicsSettings {
 
             QualityPreset::Maximum => Self {
                 preset,
+                fidelity: FidelityMode::Enhanced,
                 shadow_map_size: 4096,
                 shadow_cascade_count: 4,
                 shadow_max_distance: 1100.0,
@@ -1318,6 +1369,7 @@ impl GraphicsSettings {
     pub fn value_label(&self, field: GraphicsField) -> String {
         match field {
             GraphicsField::Preset => self.preset.label(),
+            GraphicsField::Fidelity => self.fidelity.label(),
             GraphicsField::ShadowMapSize => format!("{}px", self.shadow_map_size),
             GraphicsField::ShadowCascadeCount => format!("{}", self.shadow_cascade_count),
             GraphicsField::ShadowMaxDistance => format!("{:.0}m", self.shadow_max_distance),
@@ -1457,7 +1509,87 @@ impl GraphicsSettings {
         }
     }
 
-    /// Cycles one menu row by `delta` slots. Preset pulls the per-frame-cost
+    /// Cycles one menu row by `delta` slots, then keeps the fidelity axis
+    /// honest. Preset and Fidelity rows land on a clamped cell in Reference.
+    /// Any other row that leaves a Reference cell switches the axis to
+    /// Enhanced, so Reference never draws an enhancement or a reduction.
+    pub fn cycle(&mut self, field: GraphicsField, delta: i32) {
+        let before = self.clone();
+        self.cycle_lever(field, delta);
+        // A refused or zero step leaves the selection as it was.
+        if *self == before {
+            return;
+        }
+        match field {
+            GraphicsField::Preset | GraphicsField::Fidelity => {
+                if self.fidelity == FidelityMode::Reference {
+                    *self = self.reference_clamped();
+                }
+            }
+            _ => self.reconcile_fidelity(),
+        }
+    }
+
+    /// A copy on the Reference axis: every enhancement lever at its reference
+    /// value, cost levers and reference Config fields unchanged. The
+    /// classification behind each line is in docs/graphics-presets.md.
+    pub fn reference_clamped(&self) -> Self {
+        Self {
+            fidelity: FidelityMode::Reference,
+            // DLSS clamps with the other modes: the reference anti-aliases nothing.
+            anti_aliasing: AaMode::Off,
+            neural_uplift: false,
+            texture_filtering: TextureFiltering::Vanilla,
+            bloom_intensity: 0.0,
+            volumetric_fog: false,
+            // Clipping Plane spans 0.50 to 1.00 of the authored distance.
+            draw_distance_scale: self
+                .draw_distance_scale
+                .min(ffxi_dat::mzb::RETAIL_DRAW_DISTANCE_SCALE),
+            fov_deg: DEFAULT_FOV_DEG,
+            // Off removes authored lamps and Lamps + Shadows adds point shadows.
+            dynamic_lights: DynamicLights::Vanilla,
+            character_render_path: CharacterRenderPath::FfxiFaithful,
+            realistic_character_lighting: false,
+            character_shadow_cast: false,
+            zone_shadow_cast: false,
+            depth_of_field: false,
+            enhanced_actor_arrival: false,
+            ..self.clone()
+        }
+    }
+
+    /// True when these levers equal their Reference clamp, whichever axis is
+    /// selected.
+    pub fn is_reference_clean(&self) -> bool {
+        let reference = self.reference_clamped();
+        Self {
+            fidelity: FidelityMode::Reference,
+            ..self.clone()
+        } == reference
+    }
+
+    /// Moves a Reference selection to Enhanced when a direct write (a slash
+    /// command, a hand-edited file) left an enhancement or reduction on.
+    pub fn reconcile_fidelity(&mut self) {
+        if self.fidelity == FidelityMode::Reference && !self.is_reference_clean() {
+            self.fidelity = FidelityMode::Enhanced;
+        }
+    }
+
+    /// Gives a graphics.json written before the fidelity axis its axis. The
+    /// Minimum preset becomes Reference Minimum, which restores the authored
+    /// lamps the old Minimum turned off. Every other preset, Custom included,
+    /// keeps its levers on the Enhanced axis.
+    pub fn adopt_legacy_preset(&mut self) {
+        if self.preset == QualityPreset::Minimum {
+            *self = self.reference_clamped();
+        } else {
+            self.fidelity = FidelityMode::Enhanced;
+        }
+    }
+
+    /// Cycles one row's value; [`Self::cycle`] wraps it. Preset pulls the per-frame-cost
     /// lighting/shadow levers (light mode, zone casting, the realistic
     /// shading path) from the preset so "Low" means low, while the Enhanced
     /// fine knobs and shadow receipt stay sticky (inert or cheap); presets do
@@ -1471,7 +1603,7 @@ impl GraphicsSettings {
     /// DLSS off lands on AA Off. DlssQuality flows into the live camera via
     /// the AA respawn key, with no preset reset. The live NR rows refuse
     /// while not selectable.
-    pub fn cycle(&mut self, field: GraphicsField, delta: i32) {
+    fn cycle_lever(&mut self, field: GraphicsField, delta: i32) {
         match field {
             GraphicsField::Preset => {
                 let (sl, lf) = (self.shadowed_lights, self.light_flicker);
@@ -1497,7 +1629,7 @@ impl GraphicsSettings {
                 );
                 let next =
                     cycle_slot(self.preset, PRESET_CYCLE, delta).unwrap_or(QualityPreset::Low);
-                *self = Self::for_preset(next);
+                *self = Self::for_level(next, self.fidelity);
                 self.shadowed_lights = sl;
                 self.light_flicker = lf;
                 self.faithful_shadow_receive = receive;
@@ -1522,6 +1654,20 @@ impl GraphicsSettings {
                 ) = nr;
                 if was_dlss {
                     self.anti_aliasing = AaMode::Dlss;
+                }
+            }
+            GraphicsField::Fidelity => {
+                if delta == 0 {
+                    return;
+                }
+                self.fidelity = match self.fidelity {
+                    FidelityMode::Reference => FidelityMode::Enhanced,
+                    FidelityMode::Enhanced => FidelityMode::Reference,
+                };
+                // A named level takes its cell on the new axis. Custom keeps
+                // its levers; the Reference clamp in `cycle` still applies.
+                if self.preset != QualityPreset::Custom {
+                    self.cycle_lever(GraphicsField::Preset, 0);
                 }
             }
             GraphicsField::ShadowMapSize => {
@@ -1724,8 +1870,8 @@ impl GraphicsSettings {
     /// Capability is runtime-detected, not a preference: a menu reset must
     /// not un-detect DLSS support (the availability system only writes it
     /// once at startup). The Vanilla+ gates are user choices too — a reset
-    /// returns quality knobs to Minimum but keeps the menu/Job/Mob-HP
-    /// decisions.
+    /// returns quality knobs to Minimum on the selected fidelity axis but
+    /// keeps the menu/Job/Mob-HP decisions.
     pub fn reset_to_minimum(&mut self) {
         let dlss_supported = self.dlss_supported;
         let dlss_menu_enabled = self.dlss_menu_enabled;
@@ -1737,7 +1883,7 @@ impl GraphicsSettings {
             self.chat_layout,
             self.debug_chat,
         );
-        *self = Self::for_preset(QualityPreset::Minimum);
+        *self = Self::for_level(QualityPreset::Minimum, self.fidelity);
         (
             self.minimap_radar,
             self.ui_scale,
@@ -1920,7 +2066,7 @@ pub struct GraphicsSection {
 pub const GRAPHICS_SECTIONS: &[GraphicsSection] = &[
     GraphicsSection {
         header: "Quality",
-        fields: &[GraphicsField::Preset],
+        fields: &[GraphicsField::Preset, GraphicsField::Fidelity],
     },
     GraphicsSection {
         header: "Display",
@@ -2722,7 +2868,9 @@ mod tests {
             (With<OperatorCamera>, With<crate::components::InGameEntity>),
         >();
         let camera = cameras.single(app.world()).unwrap();
-        app.world_mut().resource_mut::<GraphicsSettings>().set_changed();
+        app.world_mut()
+            .resource_mut::<GraphicsSettings>()
+            .set_changed();
         app.update();
         assert_eq!(cameras.single(app.world()).unwrap(), camera);
     }
@@ -3973,5 +4121,265 @@ mod tests {
             app.world().get::<Window>(window).unwrap().mode,
             bevy::window::WindowMode::Windowed
         ));
+    }
+
+    /// Levers whose Reference value differs from an Enhanced cell. Every other
+    /// field of a Reference cell equals the Enhanced cell of the same level.
+    fn assert_reference_levers(s: &GraphicsSettings, context: &str) {
+        assert_eq!(s.fidelity, FidelityMode::Reference, "{context}");
+        assert_eq!(
+            s.dynamic_lights,
+            DynamicLights::Vanilla,
+            "{context}: Reference keeps the authored zone lamps"
+        );
+        assert_eq!(s.anti_aliasing, AaMode::Off, "{context}");
+        assert!(!s.neural_uplift, "{context}");
+        assert_eq!(s.texture_filtering, TextureFiltering::Vanilla, "{context}");
+        assert!(s.bloom_intensity <= 1e-3, "{context}");
+        assert!(!s.volumetric_fog, "{context}");
+        assert!(
+            s.draw_distance_scale <= ffxi_dat::mzb::RETAIL_DRAW_DISTANCE_SCALE,
+            "{context}: Clipping Plane tops out at the authored distance"
+        );
+        assert!(s.draw_distance_scale >= 0.5, "{context}");
+        assert_eq!(s.fov_deg, DEFAULT_FOV_DEG, "{context}");
+        assert_eq!(
+            s.character_render_path,
+            CharacterRenderPath::FfxiFaithful,
+            "{context}"
+        );
+        assert!(!s.realistic_character_lighting, "{context}");
+        assert!(!s.character_shadow_cast, "{context}");
+        assert!(!s.zone_shadow_cast, "{context}");
+        assert!(!s.depth_of_field, "{context}");
+        assert!(!s.enhanced_actor_arrival, "{context}");
+        assert!(s.is_reference_clean(), "{context}");
+    }
+
+    #[test]
+    fn preset_table_covers_both_axes_and_reference_keeps_lamps_at_every_level() {
+        for &preset in PRESET_CYCLE {
+            let enhanced = GraphicsSettings::for_level(preset, FidelityMode::Enhanced);
+            let reference = GraphicsSettings::for_level(preset, FidelityMode::Reference);
+            assert_eq!(enhanced, GraphicsSettings::for_preset(preset), "{preset:?}");
+            assert_eq!(enhanced.fidelity, FidelityMode::Enhanced, "{preset:?}");
+            assert_eq!(reference.preset, preset);
+            assert_reference_levers(&reference, &format!("Reference {preset:?}"));
+            assert_eq!(reference, enhanced.reference_clamped(), "{preset:?}");
+            // Cost levers and reference Config fields follow the quality level
+            // on both axes.
+            assert_eq!(reference.shadow_map_size, enhanced.shadow_map_size);
+            assert_eq!(
+                reference.shadow_cascade_count,
+                enhanced.shadow_cascade_count
+            );
+            assert_eq!(reference.shadow_max_distance, enhanced.shadow_max_distance);
+            assert_eq!(reference.fog_step_count, enhanced.fog_step_count);
+            assert_eq!(reference.model_light_count, enhanced.model_light_count);
+            assert_eq!(
+                reference.faithful_shadow_receive,
+                enhanced.faithful_shadow_receive
+            );
+            assert_eq!(reference.render_scale, enhanced.render_scale);
+            assert_eq!(
+                reference.draw_distance_scale,
+                enhanced
+                    .draw_distance_scale
+                    .min(ffxi_dat::mzb::RETAIL_DRAW_DISTANCE_SCALE)
+            );
+        }
+        let lowest = GraphicsSettings::for_level(QualityPreset::Minimum, FidelityMode::Reference);
+        assert_eq!(lowest.draw_distance_scale, 0.5, "Clipping Plane minimum");
+        assert_eq!(
+            GraphicsSettings::default(),
+            GraphicsSettings::for_level(QualityPreset::Low, FidelityMode::Reference)
+        );
+    }
+
+    #[test]
+    fn enhanced_levels_keep_the_pre_axis_preset_values() {
+        use AaMode::*;
+        use DynamicLights as L;
+        use TextureFiltering as T;
+        // (level, lights, AA, filtering, bloom, draw distance, character cast,
+        // zone cast, DoF, volumetric fog, shadow map, model lights, receive)
+        #[rustfmt::skip]
+        let table = [
+            (QualityPreset::Minimum, L::Off, Off, T::Vanilla, 0.0, 0.5, false, false, false, false, 1024, 4, false),
+            (QualityPreset::Low, L::Vanilla, Off, T::Vanilla, 0.0, 1.0, false, false, false, false, 1024, 8, true),
+            (QualityPreset::Medium, L::Vanilla, Msaa4, T::Aniso2x, 0.04, 1.0, false, false, false, false, 2048, 8, true),
+            (QualityPreset::High, L::Vanilla, Msaa4, T::Aniso4x, 0.08, 1.0, true, false, false, false, 2048, 8, true),
+            (QualityPreset::Ultra, L::Enhanced, Msaa8, T::Aniso8x, 0.12, 1.5, true, false, false, true, 4096, 12, true),
+            (QualityPreset::Maximum, L::Enhanced, Msaa8, T::Aniso16x, 0.16, 2.0, true, true, true, true, 4096, 16, true),
+        ];
+        for (preset, lights, aa, tf, bloom, draw, cast, zone, dof, fog, map, model, receive) in
+            table
+        {
+            let s = GraphicsSettings::for_level(preset, FidelityMode::Enhanced);
+            assert_eq!(s.dynamic_lights, lights, "{preset:?}");
+            assert_eq!(s.anti_aliasing, aa, "{preset:?}");
+            assert_eq!(s.texture_filtering, tf, "{preset:?}");
+            assert_eq!(s.bloom_intensity, bloom, "{preset:?}");
+            assert_eq!(s.draw_distance_scale, draw, "{preset:?}");
+            assert_eq!(s.character_shadow_cast, cast, "{preset:?}");
+            assert_eq!(s.zone_shadow_cast, zone, "{preset:?}");
+            assert_eq!(s.depth_of_field, dof, "{preset:?}");
+            assert_eq!(s.volumetric_fog, fog, "{preset:?}");
+            assert_eq!(s.shadow_map_size, map, "{preset:?}");
+            assert_eq!(s.model_light_count, model, "{preset:?}");
+            assert_eq!(s.faithful_shadow_receive, receive, "{preset:?}");
+        }
+    }
+
+    #[test]
+    fn both_axes_are_selectable_from_the_quality_section() {
+        let quality = &GRAPHICS_SECTIONS[0];
+        assert_eq!(quality.header, "Quality");
+        assert_eq!(
+            quality.fields,
+            &[GraphicsField::Preset, GraphicsField::Fidelity]
+        );
+        let mut s = GraphicsSettings::default();
+        assert_eq!(s.value_label(GraphicsField::Fidelity), VANILLA);
+        for _ in 0..PRESET_CYCLE.len() {
+            s.cycle(GraphicsField::Preset, 1);
+            assert_reference_levers(&s, &format!("after cycling to {:?}", s.preset));
+            let cell = GraphicsSettings::for_level(s.preset, FidelityMode::Reference);
+            assert_eq!(s.draw_distance_scale, cell.draw_distance_scale);
+            assert_eq!(s.shadow_map_size, cell.shadow_map_size);
+        }
+        let mut s = GraphicsSettings::for_level(QualityPreset::Minimum, FidelityMode::Reference);
+        s.cycle(GraphicsField::Fidelity, 1);
+        assert_eq!(s.value_label(GraphicsField::Fidelity), ENHANCED);
+        assert_eq!(s, GraphicsSettings::for_preset(QualityPreset::Minimum));
+        s.cycle(GraphicsField::Fidelity, -1);
+        assert_eq!(
+            s,
+            GraphicsSettings::for_level(QualityPreset::Minimum, FidelityMode::Reference)
+        );
+        s.cycle(GraphicsField::Fidelity, 0);
+        assert_eq!(
+            s.fidelity,
+            FidelityMode::Reference,
+            "a zero step changes nothing"
+        );
+    }
+
+    #[test]
+    fn preset_and_fidelity_cycles_keep_user_preferences() {
+        let mut s = GraphicsSettings::for_level(QualityPreset::High, FidelityMode::Enhanced);
+        s.ui_scale = 1.5;
+        s.fps_cap = 30;
+        s.vsync = false;
+        s.enhanced_actor_arrival = true;
+        s.cycle(GraphicsField::Fidelity, 1);
+        assert_eq!((s.ui_scale, s.fps_cap, s.vsync), (1.5, 30, false));
+        assert!(
+            !s.enhanced_actor_arrival,
+            "Reference omits the arrival enhancement"
+        );
+        s.cycle(GraphicsField::Preset, -1);
+        assert_eq!(s.preset, QualityPreset::Medium);
+        assert_eq!((s.ui_scale, s.fps_cap, s.vsync), (1.5, 30, false));
+        assert_reference_levers(&s, "Reference Medium");
+    }
+
+    #[test]
+    fn leaving_the_reference_clamp_switches_to_enhanced() {
+        let reference = GraphicsSettings::default();
+
+        // A cost lever or a reference Config field keeps the Reference axis.
+        let mut s = reference.clone();
+        s.cycle(GraphicsField::ShadowMapSize, 1);
+        assert_eq!(
+            (s.preset, s.fidelity),
+            (QualityPreset::Custom, FidelityMode::Reference)
+        );
+        let mut s = reference.clone();
+        s.cycle(GraphicsField::DrawDistanceScale, -1);
+        assert_eq!(s.fidelity, FidelityMode::Reference);
+        let mut s = reference.clone();
+        s.cycle(GraphicsField::CharacterShadowReceive, 1);
+        assert_eq!(s.fidelity, FidelityMode::Reference);
+
+        // Enhancements and reductions leave it.
+        for (field, delta) in [
+            (GraphicsField::DynamicLights, 1),
+            (GraphicsField::DynamicLights, -1),
+            (GraphicsField::DrawDistanceScale, 1),
+            (GraphicsField::AntiAliasing, 1),
+            (GraphicsField::TextureFiltering, 1),
+            (GraphicsField::BloomIntensity, 1),
+            (GraphicsField::VolumetricFog, 1),
+            (GraphicsField::DepthOfField, 1),
+            (GraphicsField::ZoneShadowCast, 1),
+            (GraphicsField::CharacterShadowCast, 1),
+            (GraphicsField::CharacterLighting, 1),
+            (GraphicsField::ActorArrival, 1),
+            (GraphicsField::Fov, 1),
+        ] {
+            let mut s = reference.clone();
+            s.cycle(field, delta);
+            assert_eq!(s.fidelity, FidelityMode::Enhanced, "{field:?} {delta}");
+        }
+
+        // A direct write is reconciled the same way.
+        let mut s = reference.clone();
+        s.dynamic_lights = DynamicLights::Off;
+        s.reconcile_fidelity();
+        assert_eq!(s.fidelity, FidelityMode::Enhanced);
+
+        // Custom selects Reference by clamping its levers, keeping the rest.
+        let mut s = GraphicsSettings::for_level(QualityPreset::Ultra, FidelityMode::Enhanced);
+        s.cycle(GraphicsField::ShadowMapSize, -1);
+        assert_eq!(s.preset, QualityPreset::Custom);
+        let custom = s.clone();
+        s.cycle(GraphicsField::Fidelity, 1);
+        assert_eq!(s.preset, QualityPreset::Custom);
+        assert_eq!(s, custom.reference_clamped());
+        assert_reference_levers(&s, "Reference Custom");
+        s.cycle(GraphicsField::Fidelity, 1);
+        assert_eq!(s.fidelity, FidelityMode::Enhanced);
+        assert_eq!(s.shadow_map_size, custom.shadow_map_size);
+    }
+
+    #[test]
+    fn reset_keeps_the_fidelity_axis() {
+        let mut s = GraphicsSettings::for_level(QualityPreset::High, FidelityMode::Reference);
+        s.reset_to_minimum();
+        assert_eq!(
+            s,
+            GraphicsSettings::for_level(QualityPreset::Minimum, FidelityMode::Reference)
+        );
+    }
+
+    #[test]
+    fn graphics_json_from_before_the_fidelity_axis_migrates() {
+        fn legacy(s: &GraphicsSettings) -> GraphicsSettings {
+            let mut v = serde_json::to_value(s).unwrap();
+            assert!(v.as_object_mut().unwrap().remove("fidelity").is_some());
+            let mut old: GraphicsSettings = serde_json::from_value(v).unwrap();
+            old.adopt_legacy_preset();
+            old
+        }
+        for &preset in PRESET_CYCLE {
+            let old = GraphicsSettings::for_preset(preset);
+            let migrated = legacy(&old);
+            if preset == QualityPreset::Minimum {
+                assert_eq!(
+                    migrated,
+                    GraphicsSettings::for_level(preset, FidelityMode::Reference),
+                    "old Minimum becomes Reference Minimum with lamps"
+                );
+            } else {
+                assert_eq!(migrated, old, "{preset:?} keeps its levers on Enhanced");
+            }
+        }
+        let mut custom = GraphicsSettings::for_preset(QualityPreset::Low);
+        custom.preset = QualityPreset::Custom;
+        custom.fps_cap = 60;
+        let migrated = legacy(&custom);
+        assert_eq!(migrated.fidelity, FidelityMode::Enhanced);
+        assert_eq!(migrated.fps_cap, 60);
     }
 }

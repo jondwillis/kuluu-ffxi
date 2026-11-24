@@ -560,6 +560,37 @@ mod tests {
 
     const FRAME: Duration = Duration::from_nanos(1_000_000_000 / 30);
 
+    /// Reference graphics cells never hand an arrival to the enhanced owner,
+    /// even when the plugin is installed and the preference was on.
+    #[test]
+    fn reference_cells_never_select_the_enhanced_arrival() {
+        use crate::graphics_settings::{FidelityMode, QualityPreset};
+        for preset in [
+            QualityPreset::Minimum,
+            QualityPreset::Low,
+            QualityPreset::Medium,
+            QualityPreset::High,
+            QualityPreset::Ultra,
+            QualityPreset::Maximum,
+        ] {
+            let mut settings = GraphicsSettings::for_level(preset, FidelityMode::Enhanced);
+            settings.enhanced_actor_arrival = true;
+            assert!(enhanced_selected(
+                Some(&EnhancedActorArrivalAvailable),
+                Some(&settings)
+            ));
+            let reference = settings.reference_clamped();
+            assert!(!enhanced_selected(
+                Some(&EnhancedActorArrivalAvailable),
+                Some(&reference)
+            ));
+            assert_eq!(
+                reference,
+                GraphicsSettings::for_level(preset, FidelityMode::Reference)
+            );
+        }
+    }
+
     fn arrival_app<M>(plugins: impl bevy::app::Plugins<M>, enhanced: bool) -> App {
         arrival_app_from(App::new(), plugins, enhanced)
     }

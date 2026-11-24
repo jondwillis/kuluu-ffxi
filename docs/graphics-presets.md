@@ -1,0 +1,92 @@
+# Graphics presets: quality level and fidelity
+
+Bead: kuluu-next-fk50.36 (user direction 2026-11-24). Owner: `kuluu-render/src/graphics/settings.rs`.
+
+Graphics presets have two axes:
+
+- Quality level (`QualityPreset`): Minimum, Low, Medium, High, Ultra, Maximum, or Custom.
+- Fidelity (`FidelityMode`): Reference or Enhanced. The menu shows them as "Vanilla" and "Enhanced".
+
+`GraphicsSettings::for_level(quality, fidelity)` returns one cell of the table.
+
+- An Enhanced cell is the preset table from before this change (`for_preset`). Its values did not change.
+- A Reference cell is the Enhanced cell after `reference_clamped`. That function sets each enhancement lever to its reference value.
+- In Reference, quality changes only cost levers and reference Config fields. Every level draws the authored zone lamps.
+- Enhanced also covers an explicit departure from the reference, such as Dynamic Lights Off.
+
+## Lever classification
+
+Classes:
+
+- **reference-visible**: the reference draws this effect. Reference mode keeps the reference value.
+- **reference Config field**: the original client exposes the same choice in Config. Quality may set any reference value.
+- **cost-only**: no visible change inside the 0.9 tolerance while the Reference levers are set. Quality may change it.
+- **enhancement**: Kuluu draws something the reference does not. Reference mode sets the reference value.
+- **not preset-owned**: host, interface, or debug preference. Neither axis changes it.
+
+Evidence identities, unless a row states otherwise: reference pin `4cb22de`, game `30261102_0`, launcher baseline profile.
+
+| Lever | Class | Reference value | Evidence and limits |
+| --- | --- | --- | --- |
+| `dynamic_lights` | reference-visible (Lamps); Off is a reduction; Lamps + Shadows is an enhancement | Lamps (`Vanilla`) at every level | Own San d'Oria Mog House, fixed crops: reference 63.8/63.7/48.0/68.6, Kuluu Lamps 54.4/54.1/47.4/70.2, Off 34.2/34.0/18.0/16.6 (`artifacts/gomb-c7a1/pair-mh-lamps.png`, `pair-mh-lightsoff.png`; kuluu-next-gomb). The reference has no Config switch for these lamps (`docs/config-page-observations.md`). |
+| `shadowed_lights`, `light_flicker` | enhancement sub-levers | per level; inert while lights are Lamps | Used only with Lamps + Shadows. Flicker belongs to `EnhancedLampFlickerPlugin`; the waveform has no reference counterpart (`zone_point_lights.rs`, `docs/optional-lamp-flicker-recovery-verification.json`). |
+| `model_light_count` | cost; reference value unknown | per level (4 at Minimum, 8 at Low to High) | How many authored lights the original applies to one model is not observed. Rooms with one lamp, such as the Mog House, do not show a difference. |
+| `draw_distance_scale` | reference Config field (Clipping Plane) from 0.5 to 1.0; enhancement above 1.0 | per level, at most 1.0 | Clipping Plane positions 0 to 25 set both original draw factors to (value + 25) × 0.02, from 0.50 to 1.00. Far West Ronfaure trees disappear at the minimum (`docs/config-field-consumer-trials-20261120.json`). Kuluu also scales the zone fog range by this factor. The original fog response to Clipping Plane is not observed. |
+| `anti_aliasing` (MSAA, TAA, DLSS) | enhancement | Off | No original Config field (`artifacts/vxne2-spec/*.json`). The edge treatment of reference frames is not measured. |
+| `neural_uplift` and NR strengths, `dlss_quality` | enhancement | NR off; tiers kept | Host DLSS features. They act only while DLSS is the anti-aliasing mode. |
+| `texture_filtering` | enhancement above Bilinear; reference 3D sampling unknown | Bilinear | Reference HUD draws use nearest magnification and linear minification. Zone, model and cloud sampling are not observed (`docs/reference-citation-graphics-contracts.json`, line 432 entry). The anisotropic levels are Kuluu host choices. |
+| `bloom_intensity` | enhancement | 0 | No original Config field. The baseline reference profile turns off host post effects (`.agents/skills/reference-client/SKILL.md`). |
+| `volumetric_fog` | enhancement | Off | Same as bloom. |
+| `fog_step_count` | cost (volumetric fog quality) | per level; inert | Used only with volumetric fog. |
+| `depth_of_field`, `dof_aperture_f_stops` | enhancement | Off | Same as bloom. |
+| `fov_deg` | reference-visible at the default; enhancement otherwise | 57.5 degrees (default) | Every level already used the default. The default derives from a legacy focal-length citation, which is not yet verified (`docs/reference-citation-graphics-contracts.json`, line 834 entry). |
+| `character_shadow_cast` | enhancement | Off | Sun shadow-map casting replaces the baseline ground shadow (`character_shadow.rs`). The original Config Shadows field offers High, Normal and Off character shadows. Their help texts are "detailed", "simple" and "remove" (`artifacts/vxne2-spec/misc.json`). That field is owned by kuluu-next-vxne.6, not by this lever. High has not been compared with sun casting. |
+| `zone_shadow_cast` | enhancement | Off | No original Config field. The legacy claim that the original draws no zone shadow map has no canonical evidence (`docs/reference-citation-graphics-contracts.json`, line 772 entry). |
+| `shadow_map_size`, `shadow_cascade_count`, `shadow_max_distance` | cost | per level; inert | Only the two casting levers above write into the sun shadow map. Both are off in Reference. |
+| `faithful_shadow_receive` | cost while no caster is on; reference behaviour unknown | per level (off at Minimum) | It lets actors receive sun and point shadows. Reference mode enables no caster. The original receiver behaviour is not observed (`docs/reference-citation-graphics-contracts.json`, line 564 entry). |
+| `realistic_character_lighting` | enhancement | FFXI shading | Kuluu shading model. |
+| `character_render_path` | enhancement (Bevy path) | FFXI path | The Bevy path is a Kuluu alternative. |
+| `enhanced_actor_arrival` | enhancement | Fade | Baseline fade observed in `docs/actor-arrival.md`. The dissolve belongs to `EnhancedActorArrivalPlugin`. |
+| `render_scale` | cost | 1.0 at every level | Presets never change it. Values below 1.0 soften the image and values above 1.0 supersample. Both are explicit user choices. |
+| `vsync`, `fps_cap`, `fullscreen`, `windowed_fullscreen`, `ui_scale`, `vibration` | not preset-owned (host) | kept | Host display and input preferences. |
+| `camera_spring`, `camera_leash_yalms`, `chat_layout`, `debug_chat`, `zone_line_display`, `minimap_radar` | not preset-owned | kept | Config and Debug page preferences. Their own rows show the Vanilla or Enhanced choice. |
+| `dlss_menu_enabled`, `job_display`, `mob_hp_under`, `ignore_knockback_self` | not preset-owned (feature gates) | kept | Debug-menu gates behind compile-time `enhanced-*` features. |
+
+## Enhancement plugins
+
+Two enhancement levers have their own plugin. Omit the plugin to remove the enhancement at build time.
+
+| Lever | Plugin | Group |
+| --- | --- | --- |
+| `light_flicker` (with Lamps + Shadows) | `EnhancedLampFlickerPlugin` | `ZoneLightingPlugins` in `ViewerPlugins` |
+| `enhanced_actor_arrival` | `EnhancedActorArrivalPlugin` | `ActorArrivalPlugins` |
+
+Reference settings never select these plugins. Composition tests show that the Reference cells keep the lamps without them.
+The other enhancement levers have no plugin owner yet. They are runtime switches inside shared renderers.
+
+## Menu behaviour
+
+- The Graphics page "Quality" section has a Preset row and a Fidelity row. Both cycle in the in-game menu and the launcher.
+- A Preset or Fidelity change on a named level selects that cell. It keeps user preferences, as before.
+- Fidelity on Custom keeps the levers. Reference then applies the clamp.
+- In Reference, a row change that leaves the clamp selects Enhanced. Examples: Lamps + Shadows, Off, MSAA, or draw distance above 1.0.
+- A cost lever or a Config-field value inside its reference range keeps Reference.
+- `/lights` reconciles the axis in the same way.
+- "Reset to Minimum" keeps the selected fidelity.
+
+## Saved graphics.json migration
+
+`kuluu/src/graphics_store.rs` reads files field by field.
+
+- A file without `fidelity` predates this change. `GraphicsSettings::adopt_legacy_preset` assigns its axis.
+  - Preset Minimum becomes Reference Minimum, which turns the authored lamps back on.
+  - Every other preset, Custom included, keeps all its levers and becomes Enhanced.
+- A file with `fidelity: "Reference"` whose levers leave the clamp loads as Enhanced. Only a hand edit can cause this.
+
+## Verification profile
+
+`scripts/run-client.py --graphics-profile minimal-ui` writes the Reference Minimum cell, with a 30 FPS cap.
+The `saved` profile keeps the caller's file. The migration above applies to it.
+
+Indoor frames taken with minimal-ui before this change used Dynamic Lights Off.
+They are darker than the reference. Do not use them for lighting comparisons.
