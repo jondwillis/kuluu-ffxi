@@ -5756,21 +5756,17 @@
   {
    "family": "auction",
    "scenario": "Bid > Sort rows for armor (By Defense, By Resistance, By Level, Job, Race)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.41",
-   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + ref1/as2.png, nat1/as4.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu shows weapon rows By Damage and By Delay for armor and lacks By Defense and By Resistance; help text differs.",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + ref1/as2.png, nat1/as4.png ; paired trial 2026-11-23 artifacts/f6s0.41-c7a1/ref and kuluu (pin 4cb22de baseline, game 30261102_0; Kuluu at d9caab8e+0320df5f): rows, help, Defense/Resistance order and Race narrow match",
    "identity": "november"
   },
   {
    "family": "auction",
    "scenario": "Bid > Sort > Race filter",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.41",
-   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + nat1/as6.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prints '[auction] Race sort is not implemented yet.'",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + nat1/as6.png ; paired trial 2026-11-23 artifacts/f6s0.41-c7a1/ref and kuluu (pin 4cb22de baseline, game 30261102_0; Kuluu at d9caab8e+0320df5f): rows, help, Defense/Resistance order and Race narrow match",
    "identity": "november"
   },
   {
