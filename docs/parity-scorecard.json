@@ -2948,11 +2948,11 @@
    "family": "combat",
    "scenario": "Floating damage numbers and 'Miss!' over the struck actor (melee, weapon skill, skillchain, spell)",
    "status": "different",
-   "bead": "kuluu-next-ptu4.24",
-   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/eng3.png, artifacts/parity-survey-61fc/w8/pairs/sc1-a-ref2.png, artifacts/parity-survey-61fc/w8/pairs/sc1-b-ref2.png, artifacts/parity-survey-61fc/w8/pairs/sc1-a-nat2.png ; Kuluu re-trial 2026-11-23 artifacts/ptu4.3-c7a1/n2 and pair-miss-number.png at fca3cf44: melee, weapon skill, skillchain and Miss! match ; Paired re-trial 2026-11-24 artifacts/ptu4.19-c7a1 (pair-spell.png, pair-ranged.png, n5-g-ja-strip.png) at babb65b2: spell, ranged and Jump numbers and other-PC hiding match",
+   "bead": "kuluu-next-91aj",
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/eng3.png, artifacts/parity-survey-61fc/w8/pairs/sc1-a-ref2.png, artifacts/parity-survey-61fc/w8/pairs/sc1-b-ref2.png, artifacts/parity-survey-61fc/w8/pairs/sc1-a-nat2.png ; Kuluu re-trial 2026-11-23 artifacts/ptu4.3-c7a1/n2 and pair-miss-number.png at fca3cf44: melee, weapon skill, skillchain and Miss! match ; Paired re-trial 2026-11-24 artifacts/ptu4.19-c7a1 (pair-spell.png, pair-ranged.png, n5-g-ja-strip.png) at babb65b2: spell, ranged and Jump numbers and other-PC hiding match ; Measured pair 2026-11-24 artifacts/ptu4.24-c7a1 (pair-hare.png, pair-goob-after.png) at 5384d0ef: near Forest Hare glyph size, width, placement and gradient within tolerance",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Spell, ranged, Jump and other-player popups now match the reference (babb65b2). Kuluu's popup sits higher over small mobs, draws larger glyphs and approximates the gradient with two tones (kuluu-next-ptu4.24)."
+   "reason": "Near popups now match in size, placement and gradient (5384d0ef). On a far large model Kuluu's popup sits lower and draws smaller because of the far nameplate depth sizing and closer camera framing (kuluu-next-91aj); Kuluu draws the number in front of the name, the reference behind (kuluu-next-ptu4.25)."
   },
   {
    "family": "combat",
