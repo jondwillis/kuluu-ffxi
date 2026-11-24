@@ -2331,6 +2331,7 @@ impl FfxiRenderActor {
             cast_pose: false,
             settle: None,
             authored_rate,
+            item_preparation: false,
         });
     }
 
@@ -2761,6 +2762,10 @@ struct ActionPlayback {
     /// Clip frames per skeleton frame for an item Motion stage, shared by every layer.
     /// `None` plays each clip at its natural rate.
     authored_rate: Option<f32>,
+
+    /// True for an item preparation (category 9 start). Movement ends it before the server's
+    /// interruption arrives; see [`advance_actor_pose`].
+    item_preparation: bool,
 }
 
 impl ActionPlayback {
@@ -4068,6 +4073,14 @@ fn advance_actor_pose(
     let battle_clips: &[SkeletonAnimation] = battle_clips;
 
     let action_pre = action.is_some();
+    // Moving ends an item preparation at once, before the server's interruption arrives. The
+    // reference shows running 0.07-0.14 s after key down and receives `spit` 0.72 s after it
+    // (docs/item-use-precision-observations.json `interrupt`). The pose does not come back
+    // when the actor stops; the later `spit` finds nothing to drop.
+    if inputs.moving && action.as_ref().is_some_and(|a| a.item_preparation) {
+        *action = None;
+        action_clips.clear();
+    }
     let action_id = match action.as_mut() {
         Some(act) => {
             act.remaining -= elapsed_frames;
@@ -7709,6 +7722,7 @@ pub fn dispatch_action_overlay(
                     cast_pose: action_kind == MAGIC_START_CATEGORY,
                     settle,
                     authored_rate: None,
+                    item_preparation: action_kind == ffxi_proto::melee::CATEGORY_ITEM_START,
                 });
             }
         }
@@ -13227,6 +13241,7 @@ mod pose_resolution_tests {
             cast_pose: false,
             settle: Some(settled),
             authored_rate: None,
+            item_preparation: true,
         });
 
         advance_actor_pose_standalone(&mut actor, 1.0, None);
@@ -13248,6 +13263,58 @@ mod pose_resolution_tests {
                 .is_some_and(|c| c.parameterized_match(&settled)),
             "the settled stage owns the pose until the use resolves"
         );
+    }
+
+    // Retail-DAT guard (skips without an install). Moving ends an item preparation before the
+    // server's `spit` arrives (docs/item-use-precision-observations.json `interrupt`). A held
+    // spell cast keeps its pose under the same input.
+    #[test]
+    fn moving_ends_an_item_preparation_but_not_a_cast() {
+        let Some(loaded) = load_hume_m() else {
+            return;
+        };
+        let routines = loaded.all_routines();
+        let routine = DatId::from_str("cait");
+        let wind_up = routine_motion_clip(&routines, &[], routine).expect("HumeM cait wind-up");
+        let settled =
+            settle_motion_clip(&routines, &[], routine, wind_up).expect("HumeM cait settles");
+        let playback = |item_preparation: bool| ActionPlayback {
+            clip_id: wind_up,
+            looping: !item_preparation,
+            remaining: CAST_TIMEOUT_FRAMES,
+            num_loops: None,
+            transition_in: LOCOMOTION_XFADE_IN,
+            transition_out: LOCOMOTION_XFADE_OUT,
+            cast_pose: !item_preparation,
+            settle: item_preparation.then_some(settled),
+            authored_rate: None,
+            item_preparation,
+        };
+
+        for item_preparation in [true, false] {
+            let mut actor = make_render_actor(&loaded, 0, Vec::new(), 1, 0.0, 1.0);
+            actor.action = Some(playback(item_preparation));
+            advance_actor_pose_standalone(&mut actor, 1.0, None);
+            assert!(actor.action.is_some(), "standing keeps the pose");
+
+            actor.inputs.moving = true;
+            actor.inputs.forward_vel = 1.0;
+            advance_actor_pose_standalone(&mut actor, 1.0, None);
+            assert_eq!(
+                actor.action.is_none(),
+                item_preparation,
+                "item_preparation={item_preparation}"
+            );
+
+            actor.inputs.moving = false;
+            actor.inputs.forward_vel = 0.0;
+            advance_actor_pose_standalone(&mut actor, 1.0, None);
+            assert_eq!(
+                actor.action.is_none(),
+                item_preparation,
+                "stopping does not bring the preparation back"
+            );
+        }
     }
 
     // Retail-DAT guard (skips without an install): the cast-start effects now run through the
