@@ -6211,7 +6211,7 @@
   },
   {
    "family": "auction",
-   "scenario": "Auction bid: success line in the log",
+   "scenario": "Auction bid: success line visibility under the open list",
    "status": "missing",
    "bead": "kuluu-next-mq8x",
    "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build (kuluu-next-mq8x)",
@@ -7760,7 +7760,7 @@
   },
   {
    "family": "mog-house",
-   "scenario": "Mog House > Layout: top-down view, menu rows, help and Moogle line",
+   "scenario": "Mog House > Layout: menu rows, help and Moogle line",
    "status": "matched",
    "bead": null,
    "evidence": "Survey trials ref-sh43 and nat-sh43, 2026-11-13, November build, Kuluu build ff679b40, own Mog Houses; pair r4",
@@ -8090,7 +8090,7 @@
   },
   {
    "family": "lobby",
-   "scenario": "Character list: Settings Management Load / Save",
+   "scenario": "Character list: Settings Management Load / Save affordances",
    "status": "missing",
    "bead": "kuluu-next-f6s0.32.1",
    "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-tt1 vs nat-tt1, Kuluu build ca7b284b099aa9c5; ref-tt1/tt-b.png",
@@ -9559,7 +9559,7 @@
   },
   {
    "family": "combat",
-   "scenario": "Treasure casket combination number input",
+   "scenario": "Brown casket: opening the combination number input",
    "status": "missing",
    "bead": "kuluu-next-yxn4.7",
    "evidence": "artifacts/parity-survey-61fc/w5/pairs/k9.png",
@@ -10242,7 +10242,7 @@
   },
   {
    "family": "render",
-   "scenario": "Synergy furnace: furnace model at animation sub-state 5 (open lid, no effect)",
+   "scenario": "Synergy furnace: pre-operation open lid and appearance",
    "status": "different",
    "bead": "kuluu-next-fk50.5",
    "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/sf1.png sf2.png",
@@ -10370,7 +10370,7 @@
   },
   {
    "family": "content",
-   "scenario": "Synergy furnace: open furnace after End synergy (animation_sub 5)",
+   "scenario": "Synergy furnace: lid reopens after End synergy",
    "status": "different",
    "bead": "kuluu-next-fk50.5",
    "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/se5.png",
@@ -11739,13 +11739,13 @@
   },
   {
    "family": "chat",
-   "scenario": "Chat input editing: the input length limit (120 characters) and caret-following scroll of a long line",
+   "scenario": "Chat input: typed ASCII draft limit and caret-following scroll",
    "status": "different",
    "bead": "kuluu-next-0x8c.7",
    "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-8); ref1/i6rc.png; nat1/i6c.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference stops accepting characters at 120 and scrolls the line to keep the caret visible; Kuluu accepts over 130 characters and draws the line from its start, clipped under the party box."
+   "reason": "For 300 typed ASCII digits, the reference draft readback stops at 120 and the line follows the caret. Kuluu accepts over 130 and clips the tail. Unicode, paste, command prefix and send limits were not established."
   },
   {
    "family": "chat",
@@ -11834,7 +11834,7 @@
    "reason": "Text 'Surveysixr bows.' and 'Surveysixr cheers!' identical in Kuluu; a bent bow pose is drawn in both clients (bw-sheet.png)."
   },
   {
-   "scenario": "Emote motions for the remaining gestures of the 48",
+   "scenario": "Emote body motions for /doubt, /shocked, /huh and /hurray",
    "status": "different",
    "bead": "kuluu-next-1yjl.33",
    "reason": "Paired 9-12 frame bursts for 38 emotes with each client on its own character (own-view rear camera). About 33 show the same body motion class (salute point sigh think joy panic no yes psych kneel poke laugh cry nod wave goodbye welcome clap praise smile stagger comfort surprised amazed stare blush angry disgusted muted grin fume sulk toss). Differences: /doubt reference raises a hand to the head, Kuluu stays still; /shocked reference arm-out turn, Kuluu no motion (Kuluu table says no body routine); /huh reference open arm, Kuluu crouches; /hurray reference arm raise, Kuluu crouches (weapon-keyed variant falls back to em00); /slap reference no visible motion from behind, Kuluu raises arm (recheck from front). Not covered: doze, dance, dance1-4, aim, jobemote.",
@@ -11899,7 +11899,7 @@
   },
   {
    "family": "macros",
-   "scenario": "Macro editor: button Options Copy and Paste",
+   "scenario": "Macro button Options Copy and Paste transfers the slot label",
    "status": "matched",
    "bead": "kuluu-next-zdd.20",
    "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-23); ref2/ri1.png-ri4.png; nat2/ch2.png ch4.png",
@@ -11970,7 +11970,7 @@
   },
   {
    "family": "config",
-   "scenario": "Config > Log: Window 1 / Window 2 / Default routing lists (Chat, For Self, For Others, System) choose which log lines go to which window",
+   "scenario": "Config > Log: Window 1 / Window 2 routing lists",
    "status": "different",
    "bead": "kuluu-next-vxne.14",
    "evidence": "Reference artifacts/vxne3-log-research (NOTES.md, frames2, frames3; pin 4cb22de, game 30261102_0, baseline, Shadecheck, Bibiki Bay, 2026-11-15/16); Kuluu artifacts/vxne3-kuluu (builds sha256 c686c8c9fdb328ea and 58f66419a91aaebf, baseline menu profile, Shadenative, West Ronfaure, 2026-11-16) d1_c.png",
@@ -13179,7 +13179,7 @@
   },
   {
    "family": "quests-roe",
-   "scenario": "Missions: Seekers, Adoulin, Rhapsodies and Add-on scenario categories with arrow paging",
+   "scenario": "Missions: expansion selector and journal arrow paging",
    "status": "missing",
    "bead": "kuluu-next-zdd.26",
    "evidence": "artifacts/parity-survey-61fc/g5/notes.md",
@@ -13343,7 +13343,7 @@
   },
   {
    "family": "craft",
-   "scenario": "Fishing: successful catch line and fish added",
+   "scenario": "Fishing: catch and release item wording",
    "status": "different",
    "bead": "kuluu-next-vvao",
    "evidence": "artifacts/parity-survey-e366p/b18/fishloop-ref.log, fishloop-nat.log, ref-chatlog-b18.json, nat-chatlog-b18.json",
@@ -13535,7 +13535,7 @@
   },
   {
    "family": "audio",
-   "scenario": "Defeat (K.O.) music",
+   "scenario": "Defeat (K.O.) sound cue presence",
    "status": "different",
    "bead": "kuluu-next-zm81.6",
    "evidence": "artifacts/parity-survey-e366/g10/n1/client.log; n1/ko2.png; artifacts/parity-survey-61fc/g4/notes.md",
@@ -13554,7 +13554,7 @@
   },
   {
    "family": "audio",
-   "scenario": "Victory sound after defeating a monster",
+   "scenario": "Battle-end sword sheathe and zone-music ordering",
    "status": "different",
    "bead": "kuluu-next-zm81.11",
    "evidence": "artifacts/parity-survey-e366/g5/notes.md; artifacts/parity-survey-e366/g5/r1/client.log (snd2.py) and artifacts/parity-survey-e366/g5/n1/client.log (nlog.py), marks-ref.txt/marks-nat.txt; ref pin 4cb22de+null-audio log patch, game 30261102_0, baseline; Kuluu fb8477ec sha256 ef934db5133b5609; artifacts/zm81.8-c7a1/t1/sfx-excerpt.txt",
@@ -13758,12 +13758,12 @@
   },
   {
    "family": "config",
-   "scenario": "Config > Windows > Shared: Window Effect ON/OFF opening and closing animation",
+   "scenario": "Config > Windows > Shared: Window Effect opening presentation",
    "status": "different",
    "bead": "kuluu-next-zqlo.17",
    "evidence": "Reference artifacts/vxne3-log-research/NOTES.md B.4 (frames2/we0-we6, effoff*, effon*; pin 4cb22de, game 30261102_0, baseline, 2026-11-16); Kuluu main cbd02f54: artifacts/zqlo.6-c7a1/t1/eoff2.png, eon1.png",
    "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-11-23: OFF shows the complete page on the first frame, as in the reference. ON grows the window from its centre, but Kuluu scales the whole window with its content where the reference grows an empty frame. Duration (0.2 s) and close animation not measured on the reference (kuluu-next-zqlo.17).",
+   "reason": "Re-trial 2026-11-23: OFF shows the complete page on the first frame, as in the reference. ON grows the window from its centre, but Kuluu scales the whole window with its content where the reference grows an empty frame. Reference duration and close animation were not measured (kuluu-next-zqlo.17).",
    "identity": "november"
   },
   {
