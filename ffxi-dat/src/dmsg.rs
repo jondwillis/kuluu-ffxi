@@ -103,6 +103,11 @@ pub(crate) const INLINE_KIND_ITEM_ANY: u8 = 0x28;
 pub(crate) const INLINE_KIND_ITEM_COUNTED: u8 = 0x29;
 pub(crate) const INLINE_KIND_ITEM_COUNTED_PLURAL: u8 = 0x2a;
 pub(crate) const INLINE_KIND_KEY_ITEM: u8 = 0x33;
+/// Key-item name behind its own article. Zone 234 entry 6781 (game
+/// 30261102_0), "you must possess <tag> and have ...", uses it with the
+/// key-item id in parameter 7. The pinned reference prints "a chocobo
+/// license" there.
+pub(crate) const INLINE_KIND_KEY_ITEM_ARTICLED: u8 = 0x36;
 /// Status-effect name. Observed in the basic-message table's effect lines,
 /// whose LSB counterpart names the slot `<status>`
 /// (vendor/server/src/map/enums/msg_basic.h MsgBasic UsesSkillGainsEffect).
@@ -138,6 +143,8 @@ pub const MARKER_PADDED_NUM: &str = "PaddedNum";
 pub const MARKER_CHOICE: &str = "Choice";
 pub const MARKER_ITEM: &str = "Item";
 pub const MARKER_KEY_ITEM: &str = "KeyItem";
+/// A key-item name with its article in front ("a chocobo license").
+pub const MARKER_KEY_ITEM_ARTICLED: &str = "KeyItemArticled";
 /// The area name of the zone id in the parameter.
 pub const MARKER_AREA_NAME: &str = "AreaName";
 /// The noun form of the weather name for the weather id in the parameter.
@@ -223,7 +230,7 @@ pub fn plain_marker(name: &str) -> String {
 /// parameter selects a *name* the packet carries as a string, and
 /// [`MARKER_AUTO`] / [`MARKER_SET_COLOR`] because their byte is a formatting
 /// kind, not a parameter index.
-const NUM_PARAM_MARKERS: [&str; 13] = [
+const NUM_PARAM_MARKERS: [&str; 14] = [
     MARKER_DATE_YEAR,
     MARKER_DATE_MONTH,
     MARKER_DATE_DAY,
@@ -235,6 +242,7 @@ const NUM_PARAM_MARKERS: [&str; 13] = [
     MARKER_CHOICE,
     MARKER_ITEM,
     MARKER_KEY_ITEM,
+    MARKER_KEY_ITEM_ARTICLED,
     MARKER_WEATHER,
     MARKER_WEATHER_ADJECTIVE,
 ];
@@ -837,6 +845,7 @@ pub(crate) fn parse_inline_tag(bytes: &[u8], at: usize) -> Option<InlineTag> {
         | INLINE_KIND_ITEM_COUNTED
         | INLINE_KIND_ITEM_COUNTED_PLURAL => Some(MARKER_ITEM),
         INLINE_KIND_KEY_ITEM => Some(MARKER_KEY_ITEM),
+        INLINE_KIND_KEY_ITEM_ARTICLED => Some(MARKER_KEY_ITEM_ARTICLED),
         INLINE_KIND_AREA_NAME => Some(MARKER_AREA_NAME),
         INLINE_KIND_WEATHER => Some(MARKER_WEATHER),
         INLINE_KIND_WEATHER_ADJECTIVE => Some(MARKER_WEATHER_ADJECTIVE),
@@ -1347,6 +1356,24 @@ mod tests {
         ];
         let dat = StringDat::parse(&synth(&[&key_item])).expect("parse");
         assert_eq!(dat.text(0).as_deref(), Some("ki: {Auto:128}{KeyItem:0}."));
+
+        // Zone 234 entry 6781: "possess <articled key item param 7> and".
+        let articled = [
+            b'x',
+            b' ',
+            CC_INLINE_TAG,
+            0x05,
+            INLINE_KIND_KEY_ITEM_ARTICLED,
+            0x82,
+            0x87,
+            0x80,
+            0x80,
+            b' ',
+            b'y',
+        ];
+        let dat = StringDat::parse(&synth(&[&articled])).expect("parse");
+        assert_eq!(dat.text(0).as_deref(), Some("x {KeyItemArticled:7} y"));
+        assert_eq!(dat.param_slots(0), Some(1 << 7));
 
         let obtain = [
             b'g',

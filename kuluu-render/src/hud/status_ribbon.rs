@@ -161,7 +161,8 @@ impl Default for StatusTimerDisplay {
     }
 }
 
-/// Baseline countdown under a status icon: the remaining whole seconds.
+/// Baseline countdown under a status icon: whole seconds under a minute, then
+/// whole minutes.
 #[cfg(not(feature = "enhanced-buff-timers"))]
 pub mod baseline_timer {
     use super::*;
@@ -172,13 +173,19 @@ pub mod baseline_timer {
     const TIMER_FONT_PX: f32 = 10.0;
     /// The digits straddle the lower edge of the icon.
     const TIMER_DROP_PX: f32 = 5.0;
-    /// The observation covers one effect under a minute. The format of longer times is
-    /// not observed, so those icons carry no number.
-    const OBSERVED_SECS: std::ops::Range<u32> = 1..60;
+    /// Times shown as whole seconds.
+    const SECONDS_RANGE: std::ops::Range<u32> = 1..60;
+    /// Times shown as whole minutes with an `m` suffix. The reference shows
+    /// "44m" after a GM chocobo, "29m" after a 30-minute rental and "59m" on
+    /// one-hour effects, so the minutes round down. Times of an hour or more
+    /// ("1h" on Light Arts) are not covered here and carry no label.
+    const MINUTES_RANGE: std::ops::Range<u32> = 60..3600;
 
     pub fn timer_label(remaining_secs: u32) -> String {
-        if OBSERVED_SECS.contains(&remaining_secs) {
+        if SECONDS_RANGE.contains(&remaining_secs) {
             remaining_secs.to_string()
+        } else if MINUTES_RANGE.contains(&remaining_secs) {
+            format!("{}m", remaining_secs / 60)
         } else {
             String::new()
         }
@@ -235,11 +242,15 @@ pub mod baseline_timer {
         use super::*;
 
         #[test]
-        fn the_label_is_whole_seconds_within_the_observed_range() {
+        fn the_label_is_whole_seconds_then_whole_minutes() {
             assert_eq!(timer_label(42), "42");
             assert_eq!(timer_label(7), "7");
             assert_eq!(timer_label(0), "");
-            assert_eq!(timer_label(60), "");
+            assert_eq!(timer_label(60), "1m");
+            assert_eq!(timer_label(1799), "29m");
+            assert_eq!(timer_label(2699), "44m");
+            assert_eq!(timer_label(3599), "59m");
+            assert_eq!(timer_label(3600), "");
         }
     }
 }

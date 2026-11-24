@@ -10,8 +10,8 @@ use std::sync::Arc;
 
 use crate::event_bus::EventSender;
 use ffxi_dat::dmsg::{
-    plain_marker, StringDat, MARKER_CHOCOBO_NAME, MARKER_ITEM, MARKER_KEY_ITEM, MARKER_NUM,
-    MARKER_PLAYER_NAME, MARKER_SPEAKER_NAME,
+    plain_marker, StringDat, MARKER_CHOCOBO_NAME, MARKER_ITEM, MARKER_KEY_ITEM,
+    MARKER_KEY_ITEM_ARTICLED, MARKER_NUM, MARKER_PLAYER_NAME, MARKER_SPEAKER_NAME,
 };
 use ffxi_dat::event_dat::{EventBlockSource, EventDat};
 use ffxi_dat::DatRoot;
@@ -2202,15 +2202,13 @@ fn frame_to_dialog(
             &params,
         );
         let text = substitute_entity_names(text, &params, items);
+        let text = clear_event_chocobo_names(text);
         substitute_weather_names(substitute_area_names(text, &params, items), &params, items)
     };
-    let item_marker = format!("{{{MARKER_ITEM}:");
-    let key_item_marker = format!("{{{MARKER_KEY_ITEM}:");
-    let contains_item = text.contains(&item_marker)
-        || text.contains(&key_item_marker)
-        || choices
-            .iter()
-            .any(|c| c.contains(&item_marker) || c.contains(&key_item_marker));
+    let markers =
+        [MARKER_ITEM, MARKER_KEY_ITEM, MARKER_KEY_ITEM_ARTICLED].map(|m| format!("{{{m}:"));
+    let names_item = |t: &String| markers.iter().any(|m| t.contains(m.as_str()));
+    let contains_item = names_item(&text) || choices.iter().any(names_item);
     let choices_empty = choices.is_empty();
     DialogState {
         event_id: active.agent_event_id,
@@ -2273,6 +2271,15 @@ pub fn substitute_text_params(text: String, name: Option<&str>) -> String {
     }
 }
 
+/// Clear the `{ChocoboName:N}` slots of event text. The event path has no
+/// source for their strings. For a character with no named chocobo, the
+/// reference prints nothing for both slots of the Chocobo NPC debug header in
+/// Bastok Mines ("Debug menu for :"). The text of a named chocobo is not
+/// observed.
+fn clear_event_chocobo_names(text: String) -> String {
+    substitute_param_marker(text, MARKER_CHOCOBO_NAME, &|_| Some(String::new()))
+}
+
 /// Resolve the parameterized number markers the dmsg decoder leaves in dialog
 /// text: `{Num:N}` → `params[N]` (the event's numeric parameters). A marker
 /// whose index is out of range is left as-is so the missing parameter stays
@@ -2333,6 +2340,7 @@ pub struct ItemWording {
     table: std::sync::OnceLock<ffxi_dat::item_dat::ItemTable>,
     areas: std::sync::OnceLock<crate::area_line::AreaNames>,
     weather: std::sync::OnceLock<Option<ffxi_dat::weather_names::WeatherNames>>,
+    key_items: std::sync::OnceLock<ffxi_dat::KeyItemTextTable>,
 }
 
 impl ItemWording {
@@ -2342,7 +2350,27 @@ impl ItemWording {
             table: std::sync::OnceLock::new(),
             areas: std::sync::OnceLock::new(),
             weather: std::sync::OnceLock::new(),
+            key_items: std::sync::OnceLock::new(),
         }
+    }
+
+    /// A wording with the key-item table given, for tests without an install.
+    #[cfg(test)]
+    fn with_key_items(table: ffxi_dat::KeyItemTextTable) -> Self {
+        let wording = Self::default();
+        let _ = wording.key_items.set(table);
+        wording
+    }
+
+    /// The article and in-text name the install writes for a key item
+    /// ("a", "chocobo license").
+    fn articled_key_item(&self, key_item_id: u16) -> Option<(&'static str, String)> {
+        let table = self.key_items.get_or_init(|| match self.root.as_deref() {
+            Some(root) => ffxi_dat::KeyItemTextTable::open_from_root(root),
+            None => ffxi_dat::KeyItemTextTable::default(),
+        });
+        let row = table.get(key_item_id)?;
+        Some((row.article()?, row.name.clone()))
     }
 
     /// A wording with the weather names given, for tests without an install.
@@ -2444,13 +2472,18 @@ fn place_articles(text: String, params: &[i32], items: &ItemWording) -> String {
 /// Resolve `{KeyItem:N}` / `{Item:N}` (dmsg control codes 0x1a / 0x19):
 /// `params[N]` is a key-item / item id. An item prints the install's singular
 /// log name, as the reference does ("a good Orcish armor plate"), else the
-/// scraped LSB name; a key item uses the scraped table. Unresolvable markers are
-/// left as-is, like [`substitute_nums`].
+/// scraped LSB name; a key item uses the scraped table. `{KeyItemArticled:N}`
+/// prints the install's article and in-text name ("a chocobo license").
+/// Unresolvable markers are left as-is, like [`substitute_nums`].
 pub fn substitute_entity_names(text: String, params: &[i32], items: &ItemWording) -> String {
     let text =
         substitute_param_marker(place_articles(text, params, items), MARKER_ITEM_LOG, &|i| {
             items.log_name(u16::try_from(*params.get(i)?).ok()?)
         });
+    let text = substitute_param_marker(text, MARKER_KEY_ITEM_ARTICLED, &|index| {
+        let (article, name) = items.articled_key_item(u16::try_from(*params.get(index)?).ok()?)?;
+        Some(format!("{article} {name}"))
+    });
     let text = substitute_param_marker(text, MARKER_KEY_ITEM, &|index| {
         let id = u16::try_from(*params.get(index)?).ok()?;
         ffxi_vocab::key_item_names::lookup(id).map(str::to_string)
@@ -2499,8 +2532,9 @@ pub fn spanned_entity_names(
 ) -> Vec<ffxi_dat::sysmes::Span> {
     use ffxi_dat::sysmes::{Span, SpanKind};
 
-    const MARKERS: [(&str, SpanKind); 3] = [
+    const MARKERS: [(&str, SpanKind); 4] = [
         (MARKER_KEY_ITEM, SpanKind::KeyItem),
+        (MARKER_KEY_ITEM_ARTICLED, SpanKind::KeyItem),
         (MARKER_ITEM, SpanKind::Item),
         (MARKER_ITEM_LOG, SpanKind::Item),
     ];
@@ -2537,17 +2571,25 @@ pub fn spanned_entity_names(
         let resolved = after_open.find('}').and_then(|end| {
             let index: usize = after_open[..end].parse().ok()?;
             let id = u16::try_from(*params.get(index)?).ok()?;
-            let name = match kind {
-                SpanKind::KeyItem => ffxi_vocab::key_item_names::lookup(id)?.to_string(),
-                _ if open.contains(MARKER_ITEM_LOG) => items.log_name(id)?,
-                _ => items.slot_name(id)?,
+            // The reference colours only the name; the article stays text.
+            let (article, name) = match kind {
+                _ if open.contains(MARKER_KEY_ITEM_ARTICLED) => {
+                    let (article, name) = items.articled_key_item(id)?;
+                    (Some(article), name)
+                }
+                SpanKind::KeyItem => (None, ffxi_vocab::key_item_names::lookup(id)?.to_string()),
+                _ if open.contains(MARKER_ITEM_LOG) => (None, items.log_name(id)?),
+                _ => (None, items.slot_name(id)?),
             };
-            Some((name, end + 1))
+            Some((article, name, end + 1))
         });
 
         push_text(&mut spans, &rest[..at]);
         match resolved {
-            Some((name, consumed)) => {
+            Some((article, name, consumed)) => {
+                if let Some(article) = article {
+                    push_text(&mut spans, &format!("{article} "));
+                }
                 spans.push(Span { text: name, kind });
                 rest = &after_open[consumed..];
             }
@@ -5340,6 +5382,82 @@ pub(crate) mod tests {
         assert_eq!(dialog.prompt.as_deref(), Some("Trion: 250 gil, Zeid."));
         assert_eq!(dialog.choices, vec!["Pay 250.", "Decline."]);
         assert!(dialog.cancel_armed, "the VM's cancel flag rides the frame");
+    }
+
+    fn chocobo_license_wording() -> ItemWording {
+        let row = ffxi_dat::KeyItemText {
+            category: 2,
+            section: None,
+            name: "chocobo license".to_string(),
+            description: Vec::new(),
+        };
+        ItemWording::with_key_items(ffxi_dat::KeyItemTextTable::from_entries(
+            [(138, row)].into_iter().collect(),
+        ))
+    }
+
+    #[test]
+    fn articled_key_item_prints_the_install_article_and_name() {
+        let wording = chocobo_license_wording();
+        let text = "you must possess {KeyItemArticled:7} and have";
+        let params = [0, 0, 0, 0, 0, 0, 0, 138];
+        assert_eq!(
+            substitute_entity_names(text.to_string(), &params, &wording),
+            "you must possess a chocobo license and have"
+        );
+        let spans = spanned_entity_names(text, &params, &wording);
+        let kinds: Vec<_> = spans.iter().map(|s| (s.text.as_str(), s.kind)).collect();
+        use ffxi_dat::sysmes::SpanKind;
+        assert_eq!(
+            kinds,
+            [
+                ("you must possess a ", SpanKind::Text),
+                ("chocobo license", SpanKind::KeyItem),
+                (" and have", SpanKind::Text),
+            ]
+        );
+        assert_eq!(
+            substitute_entity_names(text.to_string(), &[], &wording),
+            text,
+            "a missing parameter stays visible"
+        );
+    }
+
+    #[test]
+    fn event_text_flags_the_articled_key_item_and_clears_chocobo_names() {
+        let active = ActiveEvent {
+            unique_no: 17735730,
+            act_index: 50,
+            event_id: 1,
+            agent_event_id: 1,
+            npc_name: Some("Azette".to_string()),
+        };
+        let frame = |text: &str, params: Vec<i32>| ffxi_event::DialogFrame {
+            speaker_index: Some(50),
+            text: text.to_string(),
+            choices: Vec::new(),
+            params,
+            prompt: ffxi_dat::dmsg::DialogPrompt::Manual,
+            default_choice: 0,
+            choice_ids: Vec::new(),
+            map_rows: Vec::new(),
+            query_serial: 1,
+        };
+        let wording = chocobo_license_wording();
+        let license = frame(
+            "you must possess {KeyItemArticled:7} and have",
+            vec![0, 0, 0, 0, 0, 0, 0, 138],
+        );
+        let dialog = frame_to_dialog(&active, license, "Zeid", &wording, false);
+        assert_eq!(
+            dialog.prompt.as_deref(),
+            Some("you must possess a chocobo license and have")
+        );
+        assert!(dialog.contains_item, "the log colours the key item");
+
+        let header = frame("Debug menu for {ChocoboName:0}{ChocoboName:1}:", Vec::new());
+        let dialog = frame_to_dialog(&active, header, "Zeid", &wording, false);
+        assert_eq!(dialog.prompt.as_deref(), Some("Debug menu for :"));
     }
 
     fn drain(rx: &mut tokio::sync::broadcast::Receiver<AgentEvent>) -> Vec<AgentEvent> {

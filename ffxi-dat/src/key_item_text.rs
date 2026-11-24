@@ -56,6 +56,8 @@ pub enum KeyItemTextError {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct KeyItemText {
+    /// The table's second column. [`KeyItemText::article`] reads it as the
+    /// article code of [`Self::name`].
     pub category: u32,
     /// Index into [`KeyItemTextTable::sections`]: the menu category whose
     /// header row follows this row. `None` after the last header.
@@ -64,6 +66,23 @@ pub struct KeyItemText {
     pub name: String,
     /// Lines split at the table's explicit newlines; a leading empty line is kept.
     pub description: Vec<String>,
+}
+
+/// Article codes of the key-item table's second column, from the names they
+/// accompany in game 30261102_0: 1 heads titles and proper names ("Annals of
+/// Truth"), 2 consonant names ("chocobo license"), 3 vowel names ("airship
+/// pass") and 4 mass nouns ("cold medicine").
+const ARTICLES: [(u32, &str); 4] = [(1, "the"), (2, "a"), (3, "an"), (4, "some")];
+
+impl KeyItemText {
+    /// The article the game writes in front of the in-text name, or `None`
+    /// for a code outside the table above.
+    pub fn article(&self) -> Option<&'static str> {
+        ARTICLES
+            .iter()
+            .find(|(code, _)| *code == self.category)
+            .map(|(_, word)| *word)
+    }
 }
 
 pub(crate) fn read_u16_le(b: &[u8], off: usize) -> Option<u16> {
@@ -365,6 +384,7 @@ mod tests {
         assert_eq!(table.len(), 1, "the id-0 header row is skipped");
         let row = table.get(1738).unwrap();
         assert_eq!(row.category, 2);
+        assert_eq!(row.article(), Some("a"));
         assert_eq!(row.name, "job gesture: warrior");
         assert_eq!(
             row.description,
@@ -377,6 +397,20 @@ mod tests {
         let bytes = synth_table(false, &[(1, 1, "Zeruhn report", "\n\"The Galka,")]);
         let table = parse_key_item_text(&bytes).unwrap();
         assert_eq!(table.get(1).unwrap().description, ["", "\"The Galka,"]);
+    }
+
+    #[test]
+    fn article_codes_map_to_words() {
+        let row = |category| KeyItemText {
+            category,
+            section: None,
+            name: String::new(),
+            description: Vec::new(),
+        };
+        assert_eq!(row(1).article(), Some("the"));
+        assert_eq!(row(3).article(), Some("an"));
+        assert_eq!(row(4).article(), Some("some"));
+        assert_eq!(row(0).article(), None);
     }
 
     #[test]

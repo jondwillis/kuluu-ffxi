@@ -8808,6 +8808,28 @@ fn event_speech_colours_every_item_it_names() {
     assert_eq!(joined, text);
 }
 
+/// Azette's license line: the key item is the one coloured span, and the
+/// zero parameters around it colour nothing.
+#[test]
+fn event_speech_zero_params_colour_nothing() {
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        eprintln!("skipping: no FFXI install");
+        return;
+    };
+    let items = crate::event_dialog::ItemWording::new(Some(std::sync::Arc::new(root)));
+    let text = "If you wish to ride a chocobo, you must possess a chocobo license and have a high enough job level.";
+    let spans = event_speech_item_spans(text, &[0, 0, 0, 0, 0, 0, 0, 138], &items);
+    let coloured: Vec<(&str, crate::state::ChatSpanKind)> = spans
+        .iter()
+        .filter(|s| s.kind != crate::state::ChatSpanKind::Text)
+        .map(|s| (s.text.as_str(), s.kind))
+        .collect();
+    assert_eq!(
+        coloured,
+        [("chocobo license", crate::state::ChatSpanKind::KeyItem)]
+    );
+}
+
 fn refusal_029(cas: u32, message_num: u16) -> Vec<u8> {
     let mut data = vec![0u8; 24];
     data[0..4].copy_from_slice(&cas.to_le_bytes());

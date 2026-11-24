@@ -8976,7 +8976,13 @@ fn event_speech_item_spans(
     use crate::state::{ChatSpan, ChatSpanKind};
     let folded = text.to_ascii_lowercase();
     let mut found: Vec<(usize, usize, ChatSpanKind)> = Vec::new();
-    for id in nums.iter().filter_map(|&n| u16::try_from(n).ok()) {
+    // Id 0 names no item. Without this filter, a zero parameter matched the
+    // closing full stop of Azette's license line and coloured it as an item.
+    for id in nums
+        .iter()
+        .filter_map(|&n| u16::try_from(n).ok())
+        .filter(|&id| id != 0)
+    {
         let names = [
             (items.item_log_name(id), ChatSpanKind::Item),
             (
