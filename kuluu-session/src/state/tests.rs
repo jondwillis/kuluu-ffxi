@@ -148,6 +148,57 @@ fn widescan_list_builds_between_start_and_end_and_clears_on_zone_change() {
 }
 
 #[test]
+fn widescan_tracking_ends_when_the_tracked_actor_despawns_nearby_only() {
+    let place = |s: &mut SessionState, id: u32, x: f32| {
+        let mut e = make_test_entity(id, Some("Forest Hare"), EntityKind::Mob);
+        e.pos = Vec3 { x, y: 0.0, z: 0.0 };
+        s.apply_event(&AgentEvent::EntityUpserted {
+            entity: e,
+            pos_present: true,
+        });
+    };
+    let track = |s: &mut SessionState, act_index: u16| {
+        s.apply_event(&AgentEvent::WidescanTrackRequested);
+        s.apply_event(&AgentEvent::WidescanTrackUpdated {
+            tracked: Some(WidescanPos {
+                act_index,
+                x: 0.0,
+                y: 0.0,
+                z: 0.0,
+            }),
+        });
+    };
+    let mut s = SessionState::default();
+    s.char_id = Some(1);
+    place(&mut s, 1, 0.0);
+    place(&mut s, 60, 150.0);
+    track(&mut s, 60);
+    // Leaving view range keeps tracking and the stream.
+    s.apply_event(&AgentEvent::EntityRemoved { id: 60 });
+    assert!(s.widescan.tracked.is_some());
+    // An unrelated nearby removal does not end it.
+    place(&mut s, 61, 5.0);
+    s.apply_event(&AgentEvent::EntityRemoved { id: 61 });
+    assert!(s.widescan.tracked.is_some());
+    // A nearby despawn ends it and late positions are ignored.
+    place(&mut s, 60, 5.0);
+    assert!(s.apply_event(&AgentEvent::EntityRemoved { id: 60 }));
+    assert_eq!(s.widescan.tracked, None);
+    s.apply_event(&AgentEvent::WidescanTrackUpdated {
+        tracked: Some(WidescanPos {
+            act_index: 60,
+            x: 1.0,
+            y: 1.0,
+            z: 1.0,
+        }),
+    });
+    assert_eq!(s.widescan.tracked, None);
+    // A new Track request after the cleanup tracks again.
+    track(&mut s, 60);
+    assert!(s.widescan.tracked.is_some());
+}
+
+#[test]
 fn zone_change_sets_and_clears_myroom() {
     let mut s = SessionState {
         char_id: Some(0xCAFE),

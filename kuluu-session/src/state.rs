@@ -1101,6 +1101,10 @@ impl From<ffxi_proto::decode::WidescanEntry> for WidescanEntry {
     }
 }
 
+/// Horizontal distance inside which removing the tracked actor counts as a
+/// despawn rather than leaving view range.
+pub const WIDESCAN_NEARBY_DESPAWN_YALMS: f32 = 30.0;
+
 /// Tracked-entity absolute position. Serde mirror of
 /// `ffxi_proto::decode::WidescanPos` (raw server coordinates).
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
@@ -1869,6 +1873,36 @@ impl SessionState {
         ffxi_proto::decode::animation::is_mounted(self.self_server_status)
     }
 
+    /// The server removes an entity both when it leaves view range and when it
+    /// despawns. The reference kept Wide Scan tracking at 87 and 150 yalms
+    /// with the entity removed, and cleared it within three seconds of a GM
+    /// despawn beside the player (docs/wide-scan-tracking-observations-20261120.json).
+    /// A removal of the tracked actor within [`WIDESCAN_NEARBY_DESPAWN_YALMS`]
+    /// therefore ends tracking, and later 0x0F5 positions are ignored until
+    /// the next Track request. The threshold sits between those cases and is
+    /// not measured.
+    fn end_widescan_tracking_on_nearby_despawn(&mut self, removed_id: u32) -> bool {
+        let Some(tracked) = self.widescan.tracked else {
+            return false;
+        };
+        let (Some(me), Some(gone)) = (
+            self.self_position(),
+            self.entities.iter().find(|e| e.id == removed_id),
+        ) else {
+            return false;
+        };
+        if gone.act_index != tracked.act_index || gone.id == self.char_id.unwrap_or(0) {
+            return false;
+        }
+        let distance = (gone.pos.x - me.pos.x).hypot(gone.pos.y - me.pos.y);
+        if distance > WIDESCAN_NEARBY_DESPAWN_YALMS {
+            return false;
+        }
+        self.widescan.tracked = None;
+        self.widescan_track_stopped = true;
+        true
+    }
+
     pub fn self_position(&self) -> Option<Position> {
         let char_id = self.char_id?;
         self.entities
@@ -2425,6 +2459,7 @@ impl SessionState {
                     self.clear_self_effect_receipt();
                     self.clear_spell_recasts();
                 }
+                let tracking_ended = self.end_widescan_tracking_on_nearby_despawn(*id);
                 if let Some(act_index) = self
                     .entities
                     .iter()
@@ -2446,7 +2481,7 @@ impl SessionState {
                     self.pending_entity_upserts.remove(id);
                     self.pending_entity_removals.insert(*id);
                 }
-                self.entities.len() != before || readiness_changed
+                self.entities.len() != before || readiness_changed || tracking_ended
             }
             AgentEvent::EntityPetSet {
                 owner_act_index,
