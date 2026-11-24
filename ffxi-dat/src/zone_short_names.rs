@@ -63,4 +63,18 @@ mod tests {
         assert_eq!(names[1], "PhanauetCh");
         assert_eq!(names[255], "WindRA");
     }
+
+    #[test]
+    fn install_area_names_keep_apostrophes_for_ru_lude_gardens() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        let Some(names) = read_zone_names(&root) else {
+            eprintln!("SKIP (real-DAT guard): file id 65 not placed");
+            return;
+        };
+        eprintln!("zone 243 area name: {:?}", names.get(243));
+        assert_eq!(names[230], "Southern San d'Oria");
+        assert_eq!(names[243], "Ru'Lude Gardens");
+    }
 }

@@ -9,6 +9,7 @@ use crate::hud::layout::{HudPlace, HudRegion};
 pub use crate::hud::map_change::{
     change_map_rows, ChangeMapCatalog, ChangeMapChoice, ChangeMapPage, ChangeMapRow, ChangeMapStep,
 };
+use crate::hud::menu_list::{self, MenuList, MenuListRow};
 use crate::hud::style::{self, theme};
 use crate::hud::zone_flash::ZoneNameResolver;
 use crate::hud_hide::HudHideExempt;
@@ -655,19 +656,30 @@ pub const STOP_TRACKING_PROMPT: &str =
 pub const STOP_TRACKING_ROWS: [&str; 2] = ["Yes", "No"];
 pub const STOP_TRACKING_DEFAULT: usize = 1;
 
-/// The side menu's rows as (label, highlighted). A chosen Wide Scan row
-/// replaces the Map commands with its actions.
-fn side_menu_rows(state: &MapScreenState) -> Vec<(&'static str, bool)> {
-    match state.widescan_action {
-        Some(cursor) => WIDESCAN_ACTIONS
-            .iter()
-            .enumerate()
-            .map(|(i, label)| (*label, i == cursor))
-            .collect(),
-        None => COMMAND_ROWS
-            .iter()
-            .map(|(label, mode)| (*label, *mode == state.mode))
-            .collect(),
+/// The side menu's list. The Map commands show with the cursor on the
+/// command under it, or on the open submode while a list holds input. A
+/// chosen Wide Scan row replaces them with its actions.
+fn side_menu_list(state: &MapScreenState) -> MenuList {
+    let (labels, cursor, focused): (Vec<&str>, usize, bool) = match state.widescan_action {
+        Some(cursor) => (WIDESCAN_ACTIONS.to_vec(), cursor, true),
+        None => {
+            let open = state.mode == MapSubMode::Command;
+            let cursor = if open {
+                state.cursor
+            } else {
+                COMMAND_ROWS
+                    .iter()
+                    .position(|(_, mode)| *mode == state.mode)
+                    .unwrap_or(0)
+            };
+            (COMMAND_ROWS.iter().map(|(l, _)| *l).collect(), cursor, open)
+        }
+    };
+    MenuList {
+        rows: labels.into_iter().map(MenuListRow::new).collect(),
+        cursor: Some(cursor),
+        focused,
+        ..default()
     }
 }
 
@@ -1147,6 +1159,7 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
         .spawn((
             InGameEntity,
             MapSideMenuRoot,
+            MenuList::default(),
             HudPlace::at(HudRegion::RightMenus),
             HudHideExempt,
             n,
@@ -1158,14 +1171,13 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
             crate::hud::chrome::spawn_title_row(col, |row| {
                 style::spawn_title(row, (), MapSubMode::Command.title());
             });
-            for (slot, (label, _)) in COMMAND_ROWS.iter().enumerate() {
-                col.spawn((
-                    MapSideMenuRow { slot },
-                    Text::new(format!("  {label}")),
-                    style::text_font(13.0),
-                    TextColor(theme::TEXT),
-                ));
-            }
+            menu_list::spawn_slots(
+                col,
+                COMMAND_ROWS.len().max(WIDESCAN_ACTIONS.len()),
+                |row, slot| {
+                    row.insert(MapSideMenuRow { slot });
+                },
+            );
         });
 }
 
@@ -1747,54 +1759,19 @@ pub(crate) fn update_map_placed_markers(
     }
 }
 
-type SideMenuRowItem = (
-    &'static MapSideMenuRow,
-    &'static mut Text,
-    &'static mut TextColor,
-    &'static mut Node,
-);
-
-/// Show the parent Map menu beside the Wide Scan list, with the Wide Scan
-/// row highlighted as the open submode, or the chosen row's actions.
+/// Show the Map command menu top-right: as the open command list, and beside
+/// the Wide Scan list with its row marked as the open submode or the chosen
+/// row's actions.
 pub(crate) fn update_map_side_menu(
     mode: Res<InputMode>,
     map_state: Res<MapScreenState>,
-    mut root_q: Query<&mut Node, (With<MapSideMenuRoot>, Without<MapSideMenuRow>)>,
-    mut row_q: Query<SideMenuRowItem>,
+    mut root_q: Query<(&mut Node, &mut MenuList), With<MapSideMenuRoot>>,
 ) {
-    let shown = map_open(&mode) && map_state.mode == MapSubMode::WideScan;
-    let want = if shown { Display::Flex } else { Display::None };
-    for mut node in &mut root_q {
-        if node.display != want {
-            node.display = want;
-        }
-    }
-    if !shown {
-        return;
-    }
-    let rows = side_menu_rows(&map_state);
-    for (row, mut text, mut color, mut node) in &mut row_q {
-        let Some(&(label, highlighted)) = rows.get(row.slot) else {
-            if node.display != Display::None {
-                node.display = Display::None;
-            }
-            continue;
-        };
-        if node.display != Display::Flex {
-            node.display = Display::Flex;
-        }
-        let want_text = format!("  {label}");
-        if text.0 != want_text {
-            text.0 = want_text;
-        }
-        let want = if highlighted {
-            theme::CURSOR
-        } else {
-            theme::TEXT
-        };
-        if color.0 != want {
-            color.0 = want;
-        }
+    let shown =
+        map_open(&mode) && matches!(map_state.mode, MapSubMode::Command | MapSubMode::WideScan);
+    let want = shown.then(|| side_menu_list(&map_state));
+    for (mut node, mut list) in &mut root_q {
+        menu_list::present_with_min_width(&mut node, &mut list, want.clone(), panel_width(1.0));
     }
 }
 
@@ -1842,7 +1819,12 @@ pub(crate) fn update_map_panel(
 ) {
     let open = map_open(&mode);
     if let Ok((mut node, mut place)) = panel_root_q.single_mut() {
-        let want = if open { Display::Flex } else { Display::None };
+        // The command menu is the side menu's list, not this panel's.
+        let want = if open && map_state.mode != MapSubMode::Command {
+            Display::Flex
+        } else {
+            Display::None
+        };
         if node.display != want {
             node.display = want;
         }
@@ -1880,7 +1862,12 @@ pub(crate) fn update_map_panel(
 
     let snap = &scene_state.snapshot;
     let zone = snap.zone_id.unwrap_or(0);
-    let submode_name = map_state.mode.title();
+    // The help bar names the Wide Scan list, so its frame carries no title.
+    let submode_name = if map_state.mode == MapSubMode::WideScan {
+        ""
+    } else {
+        map_state.mode.title()
+    };
 
     if let Ok(mut t) = title_q.single_mut() {
         if **t != *submode_name {
@@ -2500,6 +2487,9 @@ mod tests {
                 .run_system_once(update_map_placed_markers)
                 .unwrap();
             app.world_mut().run_system_once(update_map_panel).unwrap();
+            app.world_mut()
+                .run_system_once(update_map_side_menu)
+                .unwrap();
         }
 
         #[test]
@@ -2577,7 +2567,8 @@ mod tests {
                 .run_system_once(update_map_no_map_stamp)
                 .unwrap();
             assert_eq!(stamp_display(app.world_mut()), Display::Flex);
-            // The command panel is a separate root, so it stays reachable.
+            // The list panel is a separate root, so it stays reachable.
+            app.world_mut().resource_mut::<MapScreenState>().mode = MapSubMode::Markers;
             app.world_mut().run_system_once(update_map_panel).unwrap();
             assert_ne!(panel_display(app.world_mut()), Display::None);
             *app.world_mut().resource_mut::<MapOwnership>() = MapOwnership {
@@ -2618,14 +2609,16 @@ mod tests {
 
         /// The shown side menu rows as (text, highlighted), in slot order.
         fn side_menu_text(world: &mut World) -> Vec<(String, bool)> {
-            let mut rows: Vec<_> = world
-                .query::<(&MapSideMenuRow, &Text, &TextColor, &Node)>()
-                .iter(world)
-                .filter(|(.., node)| node.display != Display::None)
-                .map(|(row, text, color, _)| (row.slot, text.0.clone(), color.0 == theme::CURSOR))
-                .collect();
-            rows.sort_by_key(|(slot, ..)| *slot);
-            rows.into_iter().map(|(_, text, hl)| (text, hl)).collect()
+            let list = world
+                .query_filtered::<&MenuList, With<MapSideMenuRoot>>()
+                .single(world)
+                .expect("side menu spawned")
+                .clone();
+            list.rows
+                .iter()
+                .enumerate()
+                .map(|(i, row)| (row.label.clone(), list.cursor == Some(i)))
+                .collect()
         }
 
         #[test]
@@ -2643,8 +2636,8 @@ mod tests {
             assert_eq!(
                 side_menu_text(app.world_mut()),
                 vec![
-                    ("  Track".to_string(), true),
-                    ("  Remote Scan".to_string(), false)
+                    ("Track".to_string(), true),
+                    ("Remote Scan".to_string(), false)
                 ]
             );
 
@@ -2664,7 +2657,12 @@ mod tests {
             app.world_mut()
                 .run_system_once(update_map_side_menu)
                 .unwrap();
-            assert_eq!(side_menu_display(app.world_mut()), Display::None);
+            // The command list itself is the side menu, with the cursor on its row.
+            assert_eq!(side_menu_display(app.world_mut()), Display::Flex);
+            assert_eq!(
+                side_menu_text(app.world_mut())[0],
+                ("Markers".to_string(), true)
+            );
 
             app.world_mut().resource_mut::<MapScreenState>().mode = MapSubMode::WideScan;
             app.world_mut()
@@ -2675,9 +2673,9 @@ mod tests {
             assert_eq!(
                 side_menu_text(world),
                 vec![
-                    ("  Markers".to_string(), false),
-                    ("  Wide Scan".to_string(), true),
-                    ("  Change Map".to_string(), false),
+                    ("Markers".to_string(), false),
+                    ("Wide Scan".to_string(), true),
+                    ("Change Map".to_string(), false),
                 ]
             );
 
@@ -2753,9 +2751,9 @@ mod tests {
                 "map root must flip visible"
             );
             assert_eq!(
-                panel_display(app.world_mut()),
+                side_menu_display(app.world_mut()),
                 Display::Flex,
-                "command panel must draw"
+                "command menu must draw"
             );
 
             let dot = placed_dot_node(app.world_mut());

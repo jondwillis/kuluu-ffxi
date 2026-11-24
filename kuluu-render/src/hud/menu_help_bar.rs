@@ -1123,7 +1123,7 @@ pub fn update_menu_help_bar(
         };
     }
 
-    let no_page_action = matches!(&*mode, InputMode::Menu(stack) if stack.current().is_some_and(|l| matches!(l.kind, MenuKind::Provided { .. } | MenuKind::UsableItems | MenuKind::Equipment | MenuKind::EquipSlot(_) | MenuKind::EquipInventory | MenuKind::EquipmentStorage)));
+    let no_page_action = matches!(&*mode, InputMode::Menu(stack) if stack.current().is_some_and(|l| matches!(l.kind, MenuKind::Map | MenuKind::Provided { .. } | MenuKind::UsableItems | MenuKind::Equipment | MenuKind::EquipSlot(_) | MenuKind::EquipInventory | MenuKind::EquipmentStorage)));
     for (mut node, page, counter) in &mut views.controls {
         let shown = if page {
             is_menu && !no_page_action
@@ -1756,7 +1756,9 @@ mod tests {
         }
         for (kind, expected) in [
             (MenuKind::Root, Display::Flex),
-            (MenuKind::Map, Display::Flex),
+            // The reference Map help bar carries no page key hint
+            // (artifacts/parity-survey-20261111/ref-sh104/ws-a.png).
+            (MenuKind::Map, Display::None),
             (MenuKind::Equipment, Display::None),
             (MenuKind::EquipSlot(0), Display::None),
             (MenuKind::EquipInventory, Display::None),
