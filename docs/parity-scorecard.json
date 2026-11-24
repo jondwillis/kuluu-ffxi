@@ -2948,11 +2948,11 @@
    "family": "combat",
    "scenario": "Floating damage numbers and 'Miss!' over the struck actor (melee, weapon skill, skillchain, spell)",
    "status": "different",
-   "bead": "kuluu-next-ptu4.19",
-   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/eng3.png, artifacts/parity-survey-61fc/w8/pairs/sc1-a-ref2.png, artifacts/parity-survey-61fc/w8/pairs/sc1-b-ref2.png, artifacts/parity-survey-61fc/w8/pairs/sc1-a-nat2.png ; Kuluu re-trial 2026-11-23 artifacts/ptu4.3-c7a1/n2 and pair-miss-number.png at fca3cf44: melee, weapon skill, skillchain and Miss! match",
+   "bead": "kuluu-next-ptu4.24",
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/eng3.png, artifacts/parity-survey-61fc/w8/pairs/sc1-a-ref2.png, artifacts/parity-survey-61fc/w8/pairs/sc1-b-ref2.png, artifacts/parity-survey-61fc/w8/pairs/sc1-a-nat2.png ; Kuluu re-trial 2026-11-23 artifacts/ptu4.3-c7a1/n2 and pair-miss-number.png at fca3cf44: melee, weapon skill, skillchain and Miss! match ; Paired re-trial 2026-11-24 artifacts/ptu4.19-c7a1 (pair-spell.png, pair-ranged.png, n5-g-ja-strip.png) at babb65b2: spell, ranged and Jump numbers and other-PC hiding match",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Melee, weapon skill, skillchain and Miss! popups now match the reference; spell damage popups are not yet paired."
+   "reason": "Spell, ranged, Jump and other-player popups now match the reference (babb65b2). Kuluu's popup sits higher over small mobs, draws larger glyphs and approximates the gradient with two tones (kuluu-next-ptu4.24)."
   },
   {
    "family": "combat",
