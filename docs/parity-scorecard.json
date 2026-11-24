@@ -3721,11 +3721,9 @@
   {
    "family": "menus-level-2",
    "scenario": "Map > Markers list and slot menu",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-z9kp",
-   "evidence": "Separately driven frames, survey trials ref-l1 and nat-l1, 2026-11-11 (kuluu-next-z9kp)",
-   "reason_class": "needs-fix",
-   "reason": "Reference Markers is a styled list of ten slots with a Mark / Markers / Change Name menu; Kuluu opens a plain panel with one empty row that goes straight to a 'Name: _' entry.",
+   "evidence": "Separately driven frames, survey trials ref-l1 and nat-l1, 2026-11-11 (kuluu-next-z9kp) ; Paired trial 2026-11-24 artifacts/z9kp-c7a1/pairs (ref1 vs k1, West Ronfaure, reference 4cb22de, Kuluu 34cf56af): ten pill slots, page arrows, Mark/Markers/Change Name and Check/Delete/Change Name slot menus, inline naming, help-bar titles match; marker dot and placement cursor art in kuluu-next-rvly.21 (kuluu-next-z9kp)",
    "identity": "october"
   },
   {
@@ -5943,11 +5941,9 @@
   {
    "family": "map",
    "scenario": "Map: side menu skin and cursor",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-rvly.11",
-   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-d5xd) ; Kuluu re-trial 2026-11-23 artifacts/d5xd-c7a1/w2/map1.png and s1/map1.png at commit 1b3306db (kuluu-next-d5xd, kuluu-next-ne5l) ; Kuluu re-trial 2026-11-24 artifacts/rvly.13-c7a1/r1/ws1.png at daeee18e ; Kuluu re-trial 2026-11-24 artifacts/rvly.14-c7a1/r1/17-widescan-open.png at 1b18ddd8",
-   "reason_class": "needs-fix",
-   "reason": "The Map side menu and Wide Scan, Markers and Change Map lists now share the menu list pointer and focus bar (1b18ddd8); the reference draws blue pill button rows (kuluu-next-rvly.11).",
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-d5xd) ; Kuluu re-trial 2026-11-23 artifacts/d5xd-c7a1/w2/map1.png and s1/map1.png at commit 1b3306db (kuluu-next-d5xd, kuluu-next-ne5l) ; Kuluu re-trial 2026-11-24 artifacts/rvly.13-c7a1/r1/ws1.png at daeee18e ; Kuluu re-trial 2026-11-24 artifacts/rvly.14-c7a1/r1/17-widescan-open.png at 1b18ddd8 ; Paired trial 2026-11-24 artifacts/z9kp-c7a1/pairs/01-map.png: pill button rows, brown focus pill and pointer match (kuluu-next-rvly.11)",
    "identity": "november"
   },
   {
@@ -12918,12 +12914,10 @@
   {
    "family": "items",
    "scenario": "Items > Options > Sort (Auto): resulting order of the Items list",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.72",
-   "evidence": "artifacts/parity-survey-61fc/g5/notes.md; re-trial 2026-11-23 Kuluu 194d5269: artifacts/zdd.71-c7a1/run1/s6.png",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-11-23 (194d5269): Kuluu now sends 0x03A and shows the server's refreshed order (stacks merge, no client weapons-first reorder). Not paired: a matched fixture with identical slots and capacity is needed to compare order and header count with the reference (kuluu-next-zdd.72)."
+   "evidence": "artifacts/parity-survey-61fc/g5/notes.md; re-trial 2026-11-23 Kuluu 194d5269: artifacts/zdd.71-c7a1/run1/s6.png ; Paired trial 2026-11-24 identical slots 1-35 and capacity 40, artifacts/zdd.72-c7a1/pair-auto-yes-after.png and pair-ice-off-after.png: 31/40 rows, quantities and DAT sort-value order match; Sort OFF append and Type 1 re-sort match (kuluu-next-zdd.72)",
+   "identity": "november"
   },
   {
    "family": "items",
