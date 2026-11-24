@@ -7041,11 +7041,9 @@
   {
    "family": "gathering",
    "scenario": "Excavation point: examine message and pickaxe trade result line",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.42",
-   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + ref1/ex11.png, nat1/events.jsonl",
-   "reason_class": "needs-fix",
-   "reason": "Same flow; Kuluu text 'if you have  Pickaxe.' and 'your Pickaxe breaks' differ in item-name form and article from the reference 'a pickaxe' (likely install/vocab mismatch).",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + ref1/ex11.png, nat1/events.jsonl ; Kuluu re-trial 2026-11-24 artifacts/f6s0.42-c7a1/kuluu-talk.png and kuluu-dig.png at 5450dabc through Tab and Commands > Trade: 'if you have a pickaxe.' and 'You dig up a little worm, but your pickaxe breaks in the process.' match the reference wording; the dug item differs by server roll (kuluu-next-f6s0.42)",
    "identity": "november"
   },
   {
