@@ -1120,6 +1120,24 @@ mod tests {
         }
     }
 
+    // A D3D8 point light stops at its range with no fade, and retail lights terrain per
+    // vertex. Enhanced Dynamic Lights adds only the cube shadow: Bevy's smooth range
+    // falloff left lamp-lit interior walls as dark as with the lamps off, and a
+    // per-pixel term drew the range as a hard circle on the walls.
+    #[test]
+    fn shadowed_point_lights_only_add_the_shadow() {
+        for (name, src) in [("zone", ZONE_WGSL), ("actor", ACTOR_WGSL)] {
+            assert!(
+                !src.contains("getRangeFalloff"),
+                "{name} shader fades point lights towards their range"
+            );
+        }
+        assert!(
+            ZONE_WGSL.contains("point_light *= point_shadow_share("),
+            "zone shader no longer keeps the per-vertex lamp term under Enhanced lights"
+        );
+    }
+
     // research/XIClient Rendering/ZoneRenderer.cpp ZoneRenderer::ApplyDefaultRenderState over the saturated
     // fixed-function T&L diffuse of Direct3D8Manager.cpp Direct3D8Manager::InitializeRenderStateBlocks,390,393,395.
     fn d3d_zone_stage_chain(vertex_rgb: Vec3, irradiance: Vec3, texel: Vec3) -> Vec3 {

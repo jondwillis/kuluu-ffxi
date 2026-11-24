@@ -2,7 +2,6 @@ import bevy_pbr::render::{
     mesh_functions,
     mesh_view_bindings as view_bindings,
     mesh_view_types,
-    pbr_lighting::getRangeFalloff,
     view_transformations::position_world_to_clip,
 };
 import kuluu_render::directional_shadow::directional_shadow_factor;
@@ -153,8 +152,14 @@ fn authored_point_irradiance(n: vec3<f32>, p: vec3<f32>) -> vec3<f32> {
     return rgb;
 }
 
-fn shadowed_point_irradiance(n: vec3<f32>, p: vec3<f32>, frag: vec2<f32>) -> vec3<f32> {
-    var rgb = vec3<f32>(0.0);
+// The share of the authored point light at `p` that reaches it past the lights'
+// cube shadows, 1 where no light reaches. Enhanced Dynamic Lights scales the
+// per-vertex term by this, so only the shadows change. Evaluating the light itself
+// per pixel instead cut it off on a visible circle at its range, and Bevy's smooth
+// range falloff left lamp-lit walls near black (kuluu-next-gomb).
+fn point_shadow_share(n: vec3<f32>, p: vec3<f32>, frag: vec2<f32>) -> f32 {
+    var reached = 0.0;
+    var total = 0.0;
     for (var i = 0u; i < 4u; i += 1u) {
         let range = points.colors[i].w;
         if (range <= 0.0) { continue; }
@@ -164,11 +169,13 @@ fn shadowed_point_irradiance(n: vec3<f32>, p: vec3<f32>, frag: vec2<f32>) -> vec
         let a = points.attenuation[i].xyz;
         let denom = a.x + a.y * dist + a.z * dist * dist;
         let nl = max(dot(n, to_light / max(dist, 1e-5)), 0.0);
-        let shadow = point_shadow_factor(p, n, points.positions[i].xyz, frag);
-        let range_fade = getRangeFalloff(dist * dist, 1.0 / (range * range));
-        rgb += range_fade * shadow * nl * points.colors[i].rgb / max(denom, 1e-5);
+        let c = points.colors[i].rgb;
+        let weight = nl * max(c.r, max(c.g, c.b)) / max(denom, 1e-5);
+        if (weight <= 0.0) { continue; }
+        total += weight;
+        reached += weight * point_shadow_factor(p, n, points.positions[i].xyz, frag);
     }
-    return rgb;
+    return select(1.0, reached / total, total > 0.0);
 }
 
 fn encode_srgb(l: vec3<f32>) -> vec3<f32> {
@@ -262,7 +269,7 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     );
     var point_light = in.point_light;
     if (lighting.time_params.z > 0.0) {
-        point_light = shadowed_point_irradiance(n, in.world_position, in.clip_position.xy);
+        point_light *= point_shadow_share(n, in.world_position, in.clip_position.xy);
     }
     let lit = (scene_irradiance(n, in.world_position, shadow_scale, in.clip_position.xy) + point_light) * in.color.rgb;
     // research/xim ParticleGeneratorParser.kt:431-434: ToD color.rgb is a setter folded
