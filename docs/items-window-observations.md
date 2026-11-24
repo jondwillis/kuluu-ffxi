@@ -31,3 +31,16 @@ Scenario: Southern San d'Oria, `!addtempitem 5431 1`, then `!addtempitem 5394 1`
 
 Unobserved: the temporary rows inside the Mog House, an order rule beyond these two items, and other badge combinations.
 Kuluu keeps its Temporary pane inside the Mog House and lists temporary rows in slot order.
+
+## Usable item rows (kuluu-next-zdd.83)
+
+Source: stored baseline frames from survey 61fc (Items lists in w3 p28 and p60, w5 temporary-row frame).
+Item flags come from the item DAT of game `30261102_0`.
+
+- Rows of usable items draw yellow: Potion, Antidote, Hare Meat, Apple Pie, Fire and Wind Crystal, Stone, all four Toolbags.
+  Each of them has item flag bit 0x0200.
+- Rows without that bit draw white: Rabbit Hide, Arrowwood Log, Little Worm, Linkpearl, Bronze Bullet, Troll Gun, fishing rod, arrows, Hume gear.
+- The glyph gradient runs from about (255, 255, 170) at the top to (255, 255, 200) at the bottom.
+- The cursor row stays white (Toolbag (Uchi) in p60). Worn rows stay green. Temporary rows stay salmon.
+- Unobserved: a usable row that is also dim (charges spent), the Usable list, the treasure pool and bag panes other than Inventory.
+  Kuluu draws yellow in the Inventory pane only.

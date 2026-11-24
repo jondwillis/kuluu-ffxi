@@ -935,6 +935,20 @@ pub(crate) fn update_item_screen(
         .iter()
         .map(|slot| slot.is_some_and(|it| item_ui::is_equipped(it, snap)))
         .collect();
+    // The cursor row stays white in the reference. Only the drawn page reads the item DAT;
+    // the pool and other lists keep plain names.
+    let usable: Vec<bool> = rows
+        .iter()
+        .enumerate()
+        .map(|(idx, row)| {
+            screen_mode == ItemScreenMode::Inventory
+                && idx != cursor
+                && (start..start + list_view::LIST_ROWS).contains(&idx)
+                && item_ui::focus_flags(row.action.item_no(), &dat_root, &mut icon_cache)
+                    & ffxi_dat::item_dat::ITEM_FLAG_USABLE
+                    != 0
+        })
+        .collect();
     // A slot the player has cast lots on draws its name orange.
     let lotted: Vec<bool> = rows
         .iter()
@@ -1016,6 +1030,7 @@ pub(crate) fn update_item_screen(
             &focus,
             &dim,
             &equipped,
+            &usable,
             &lotted,
             screen_mode,
         );
@@ -1286,6 +1301,7 @@ fn role_value(
     focus: &ItemMenuFocus,
     dim: &[bool],
     equipped: &[bool],
+    usable: &[bool],
     lotted: &[bool],
     screen_mode: ItemScreenMode,
 ) -> RoleValue {
@@ -1319,6 +1335,8 @@ fn role_value(
                         item_ui::TEMPORARY
                     } else if dim.get(list_idx) == Some(&true) {
                         theme::MUTED
+                    } else if usable.get(list_idx) == Some(&true) {
+                        item_ui::USABLE
                     } else {
                         theme::TEXT
                     };
@@ -1608,7 +1626,7 @@ mod tests {
             },
         };
         let rows = [row(16534, 5), row(536, 6)];
-        let value = |i, equipped: &[bool]| {
+        let value = |i, equipped: &[bool], usable: &[bool]| {
             role_value(
                 ItemRole::ListRowText(i),
                 &rows,
@@ -1621,16 +1639,24 @@ mod tests {
                 &ItemMenuFocus::List,
                 &[false, false],
                 equipped,
+                usable,
                 &[false, false],
                 ItemScreenMode::Inventory,
             )
         };
-        let cursor = value(0, &[false, false]);
+        let cursor = value(0, &[false, false], &[false, false]);
         assert_eq!(cursor.text, "item 16534", "no cursor glyph");
         assert_eq!(cursor.color, theme::TEXT);
-        assert_eq!(value(0, &[true, false]).color, item_ui::EQUIPPED);
+        assert_eq!(
+            value(0, &[true, false], &[true, false]).color,
+            item_ui::EQUIPPED
+        );
+        assert_eq!(
+            value(1, &[false, false], &[false, true]).color,
+            item_ui::USABLE
+        );
         assert!(
-            !value(2, &[false, false]).visible,
+            !value(2, &[false, false], &[false, false]).visible,
             "empty rows carry no text"
         );
     }
@@ -1664,6 +1690,7 @@ mod tests {
                 &[],
                 "+ :Spoils Options",
                 &ItemMenuFocus::List,
+                &[false, false],
                 &[false, false],
                 &[false, false],
                 &[true, false],

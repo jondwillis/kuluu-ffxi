@@ -114,6 +114,10 @@ pub const ITEM_FLAG_RARE: u16 = 0x8000;
 
 pub const ITEM_FLAG_EX: u16 = 0x4000;
 
+/// Set on items the Items window can use: food, medicine, crystals, toolbags
+/// and enchanted gear. Food and medicine rows draw yellow in the reference.
+pub const ITEM_FLAG_USABLE: u16 = 0x0200;
+
 /// Element and storage shown in a furnishing's item detail.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Furnishing {

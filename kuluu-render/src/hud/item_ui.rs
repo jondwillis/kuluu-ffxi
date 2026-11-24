@@ -118,6 +118,11 @@ pub const EQUIPPED: Color = Color::srgb(150.0 / 255.0, 245.0 / 255.0, 170.0 / 25
 /// (255, 205, 172) in the reference Items window (docs/items-window-observations.md).
 pub const TEMPORARY: Color = Color::srgb(1.0, 205.0 / 255.0, 172.0 / 255.0);
 
+/// Usable items' list rows (food, medicine, crystals, toolbags): a yellow
+/// glyph core. The reference gradient runs from about (255, 255, 170) at the
+/// top of a glyph to (255, 255, 200) at the bottom (docs/items-window-observations.md).
+pub const USABLE: Color = Color::Srgba(bevy::color::Srgba::new(1.0, 1.0, 185.0 / 255.0, 1.0));
+
 /// An inventory-first Equipment candidate awaiting its destination slot.
 pub const PENDING_EQUIPMENT: Color = Color::srgb(1.0, 157.0 / 255.0, 117.0 / 255.0);
 
