@@ -2,9 +2,9 @@
 
 use std::collections::{HashMap, HashSet};
 
-use bevy::asset::{AssetId, embedded_asset};
-use bevy::camera::{CameraMainTextureUsages, CompositingSpace, visibility::InheritedVisibility};
-use bevy::core_pipeline::{Core2d, Core2dSystems, Core3d, Core3dSystems, upscaling::upscaling};
+use bevy::asset::{embedded_asset, AssetId};
+use bevy::camera::{visibility::InheritedVisibility, CameraMainTextureUsages, CompositingSpace};
+use bevy::core_pipeline::{upscaling::upscaling, Core2d, Core2dSystems, Core3d, Core3dSystems};
 #[cfg(test)]
 use bevy::ecs::schedule::Schedules;
 use bevy::ecs::schedule::{IntoSystemSet, ScheduleCleanupPolicy};
@@ -22,7 +22,7 @@ use bevy::render::render_resource::{
     binding_types::{sampler, texture_2d, uniform_buffer_sized},
     *,
 };
-use bevy::render::renderer::{RenderContext, RenderDevice, ViewQuery};
+use bevy::render::renderer::{RenderContext, RenderDevice, RenderQueue, ViewQuery};
 use bevy::render::sync_world::MainEntity;
 use bevy::render::texture::GpuImage;
 use bevy::render::view::{ExtractedView, ResolvedCompositingSpace, ViewTarget};
@@ -33,7 +33,7 @@ use bevy::ui::{
 };
 use bevy::ui_render::{TransparentUi, UiCameraMap, UiCameraView, UiViewTarget};
 
-use crate::ui_element_atlas::{PreparedUiQuad, tint_loaded_rgba};
+use crate::ui_element_atlas::{tint_loaded_rgba, PreparedUiQuad};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ByteSpaceUiBlend {
@@ -99,6 +99,7 @@ impl Plugin for ByteSpaceUiPlugin {
         let render = app.sub_app_mut(RenderApp);
         render
             .init_resource::<ExtractedQuads>()
+            .init_resource::<PreparedPatches>()
             .configure_sets(
                 Render,
                 ByteSpaceUiPreparationSet
@@ -112,7 +113,11 @@ impl Plugin for ByteSpaceUiPlugin {
             )
             .add_systems(RenderStartup, init_gpu)
             .add_systems(Render, queue_quads.in_set(RenderSystems::Queue))
-            .add_systems(Render, prepare_scratch.in_set(ByteSpaceUiPreparationSet));
+            .add_systems(Render, prepare_scratch.in_set(ByteSpaceUiPreparationSet))
+            .add_systems(
+                Render,
+                prepare_patches.in_set(RenderSystems::PrepareBindGroups),
+            );
     }
 
     fn finish(&self, app: &mut App) {
@@ -331,7 +336,11 @@ fn clipped_vertices(
             ] {
                 polygon = clip_plane(&polygon, |v| {
                     let p = rect.world_to_clip_local.transform_point2(v.position)[axis];
-                    if lower { p - bound } else { bound - p }
+                    if lower {
+                        p - bound
+                    } else {
+                        bound - p
+                    }
                 });
             }
         }
@@ -848,9 +857,94 @@ pub(crate) fn required_quads_ready(world: &World, camera: Entity, required: &[Ma
     })
 }
 
-fn byte_space_ui_pass(
-    world: &World,
-    view: ViewQuery<&UiCameraView>,
+/// Grow-only GPU buffer that keeps its allocation across frames.
+struct ReusedBuffer {
+    label: &'static str,
+    usage: BufferUsages,
+    buffer: Option<Buffer>,
+}
+
+impl ReusedBuffer {
+    fn new(label: &'static str, usage: BufferUsages) -> Self {
+        Self {
+            label,
+            usage,
+            buffer: None,
+        }
+    }
+
+    fn write(&mut self, device: &RenderDevice, queue: &RenderQueue, bytes: &[u8]) {
+        if bytes.is_empty() {
+            return;
+        }
+        let needed = bytes.len() as u64;
+        if self.buffer.as_ref().is_none_or(|b| b.size() < needed) {
+            self.buffer = Some(device.create_buffer(&BufferDescriptor {
+                label: Some(self.label),
+                size: needed.next_power_of_two().max(256),
+                usage: self.usage | BufferUsages::COPY_DST,
+                mapped_at_creation: false,
+            }));
+        }
+        queue.write_buffer(self.buffer.as_ref().unwrap(), 0, bytes);
+    }
+}
+
+/// One draw call inside a patch: consecutive quads with the same pipeline and image.
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct PatchDraw {
+    pipeline: CachedRenderPipelineId,
+    image: AssetId<Image>,
+    vertices: std::ops::Range<u32>,
+}
+
+/// Appends a quad's vertex range, extending the previous draw only when it is compatible and contiguous.
+fn push_draw(
+    draws: &mut Vec<PatchDraw>,
+    pipeline: CachedRenderPipelineId,
+    image: AssetId<Image>,
+    vertices: std::ops::Range<u32>,
+) {
+    if let Some(last) = draws.last_mut() {
+        if last.pipeline == pipeline && last.image == image && last.vertices.end == vertices.start {
+            last.vertices.end = vertices.end;
+            return;
+        }
+    }
+    draws.push(PatchDraw {
+        pipeline,
+        image,
+        vertices,
+    });
+}
+
+/// One scratch round trip for a run of adjacent byte-space phase items.
+/// No ordinary item draws inside the run, so one copy of the union rectangle,
+/// in-order draws into scratch and one copy back produce the bytes of one round trip per quad.
+struct PatchRun {
+    items: std::ops::Range<usize>,
+    rect: URect,
+    draws: Vec<PatchDraw>,
+    /// Byte offsets of the HDR seed and restore offset uniforms.
+    offsets: (u64, u64),
+}
+
+struct ViewPatches {
+    vertices: ReusedBuffer,
+    offsets: ReusedBuffer,
+    runs: Vec<PatchRun>,
+}
+
+/// Per-camera patch plans and image bind groups, rebuilt each frame into retained GPU storage.
+#[derive(Resource, Default)]
+struct PreparedPatches {
+    views: HashMap<Entity, ViewPatches>,
+    bind_groups: HashMap<AssetId<Image>, (TextureViewId, BindGroup)>,
+}
+
+fn prepare_patches(
+    quads: Res<ExtractedQuads>,
+    gpu: Option<Res<ByteSpaceGpu>>,
     ui_views: Query<(&ExtractedView, &UiViewTarget)>,
     targets: Query<(
         &ViewTarget,
@@ -858,9 +952,195 @@ fn byte_space_ui_pass(
         Option<&ResolvedCompositingSpace>,
     )>,
     phases: Res<ViewSortedRenderPhases<TransparentUi>>,
+    images: Res<RenderAssets<GpuImage>>,
+    device: Res<RenderDevice>,
+    queue: Res<RenderQueue>,
+    cache: Res<PipelineCache>,
+    mut prepared: ResMut<PreparedPatches>,
+) {
+    let prepared = &mut *prepared;
+    for view in prepared.views.values_mut() {
+        view.runs.clear();
+    }
+    let Some(gpu) = gpu.as_deref() else {
+        prepared.views.clear();
+        prepared.bind_groups.clear();
+        return;
+    };
+    let stride = u64::from(device.limits().min_uniform_buffer_offset_alignment).max(16);
+    let layout = cache.get_bind_group_layout(&gpu.layout);
+    let mut used_views = HashSet::new();
+    let mut used_images = HashSet::new();
+    for (extracted, target_entity) in &ui_views {
+        let camera_entity = target_entity.0;
+        let Ok((target, camera, space)) = targets.get(camera_entity) else {
+            continue;
+        };
+        // Buffers stay allocated while the camera exists, so reopening a menu reuses them.
+        used_views.insert(camera_entity);
+        let Some(phase) = phases.get(&extracted.retained_view_entity) else {
+            continue;
+        };
+        let Some(format) = patch_format(target.main_texture_format(), space) else {
+            continue;
+        };
+        let hdr = target.main_texture_format() == TextureFormat::Rgba16Float;
+        let size = UVec2::new(
+            target.main_texture().width(),
+            target.main_texture().height(),
+        );
+        if !gpu
+            .scratch
+            .get(&camera_entity)
+            .is_some_and(|s| s.size == size && s.format == format)
+        {
+            continue;
+        }
+        let (origin, viewport_size) = camera
+            .viewport
+            .as_ref()
+            .map(|v| (v.physical_position.as_vec2(), v.physical_size.as_vec2()))
+            .unwrap_or((Vec2::ZERO, size.as_vec2()));
+        let markers =
+            phase.items.iter().enumerate().filter_map(|(index, item)| {
+                quads.0.contains_key(&item.1.entity.0).then_some(index)
+            });
+        let mut runs = Vec::new();
+        let mut vertex_bytes = Vec::new();
+        let mut offset_bytes = Vec::new();
+        let mut vertex_count = 0u32;
+        for step in phase_steps(phase.items.len(), markers) {
+            let PhaseStep::ByteSpace(items) = step else {
+                continue;
+            };
+            // Quads whose pipeline is still compiling stay in the plan; the pass skips their draws.
+            let members: Vec<_> = items
+                .clone()
+                .filter_map(|index| {
+                    let quad = &quads.0[&phase.items[index].entity.0];
+                    let pipeline = *gpu.pipelines.get(&(format, quad.blend, quad.alpha_test))?;
+                    let image = images.get(quad.image)?;
+                    if image.texture_descriptor.format != TextureFormat::Rgba8Unorm {
+                        return None;
+                    }
+                    let rect = patch_rect(&quad.vertices, origin, viewport_size, size)?;
+                    Some((quad, pipeline, image, rect))
+                })
+                .collect();
+            let Some(rect) = members
+                .iter()
+                .map(|member| member.3)
+                .reduce(|a, b| a.union(b))
+            else {
+                continue;
+            };
+            let mut draws = Vec::new();
+            for (quad, pipeline, image, _) in members {
+                let entry = prepared.bind_groups.entry(quad.image).or_insert_with(|| {
+                    (
+                        image.texture_view.id(),
+                        image_bind_group(&device, &layout, gpu, image),
+                    )
+                });
+                if entry.0 != image.texture_view.id() {
+                    *entry = (
+                        image.texture_view.id(),
+                        image_bind_group(&device, &layout, gpu, image),
+                    );
+                }
+                used_images.insert(quad.image);
+                let start = vertex_count;
+                push_patch_vertices(&mut vertex_bytes, &quad.vertices, origin, rect);
+                vertex_count += quad.vertices.len() as u32;
+                push_draw(&mut draws, pipeline, quad.image, start..vertex_count);
+            }
+            let offsets = if hdr {
+                let seed = offset_bytes.len() as u64;
+                push_offset(&mut offset_bytes, rect.min.as_ivec2(), stride);
+                let restore = offset_bytes.len() as u64;
+                push_offset(&mut offset_bytes, -rect.min.as_ivec2(), stride);
+                (seed, restore)
+            } else {
+                (0, 0)
+            };
+            runs.push(PatchRun {
+                items,
+                rect,
+                draws,
+                offsets,
+            });
+        }
+        if runs.is_empty() {
+            continue;
+        }
+        let view = prepared
+            .views
+            .entry(camera_entity)
+            .or_insert_with(|| ViewPatches {
+                vertices: ReusedBuffer::new("byte_space_ui_vertices", BufferUsages::VERTEX),
+                offsets: ReusedBuffer::new("byte_space_ui_offsets", BufferUsages::UNIFORM),
+                runs: Vec::new(),
+            });
+        view.vertices.write(&device, &queue, &vertex_bytes);
+        view.offsets.write(&device, &queue, &offset_bytes);
+        view.runs = runs;
+    }
+    prepared
+        .views
+        .retain(|entity, _| used_views.contains(entity));
+    prepared
+        .bind_groups
+        .retain(|image, _| used_images.contains(image));
+}
+
+fn image_bind_group(
+    device: &RenderDevice,
+    layout: &BindGroupLayout,
+    gpu: &ByteSpaceGpu,
+    image: &GpuImage,
+) -> BindGroup {
+    device.create_bind_group(
+        "byte_space_ui",
+        layout,
+        &BindGroupEntries::sequential((&image.texture_view, &gpu.sampler)),
+    )
+}
+
+/// Writes clip-space positions relative to the patch rectangle, which maps to the scratch origin.
+fn push_patch_vertices(bytes: &mut Vec<u8>, vertices: &[Vertex], origin: Vec2, rect: URect) {
+    for vertex in vertices {
+        let position = (vertex.position + origin - rect.min.as_vec2()) / rect.size().as_vec2();
+        for value in [
+            position.x * 2.0 - 1.0,
+            1.0 - position.y * 2.0,
+            vertex.uv.x,
+            vertex.uv.y,
+            vertex.color.x,
+            vertex.color.y,
+            vertex.color.z,
+            vertex.color.w,
+        ] {
+            bytes.extend_from_slice(&value.to_le_bytes());
+        }
+    }
+}
+
+fn push_offset(bytes: &mut Vec<u8>, offset: IVec2, stride: u64) {
+    for value in [offset.x, offset.y, 0, 0] {
+        bytes.extend_from_slice(&value.to_le_bytes());
+    }
+    bytes.resize(bytes.len() + stride as usize - 16, 0);
+}
+
+fn byte_space_ui_pass(
+    view: ViewQuery<&UiCameraView>,
+    world: &World,
+    ui_views: Query<(&ExtractedView, &UiViewTarget)>,
+    targets: Query<(&ViewTarget, &ExtractedCamera)>,
+    phases: Res<ViewSortedRenderPhases<TransparentUi>>,
     quads: Res<ExtractedQuads>,
     gpu: Option<Res<ByteSpaceGpu>>,
-    images: Res<RenderAssets<GpuImage>>,
+    prepared: Res<PreparedPatches>,
     device: Res<RenderDevice>,
     cache: Res<PipelineCache>,
     mut ctx: RenderContext,
@@ -869,12 +1149,13 @@ fn byte_space_ui_pass(
     let Ok((extracted, target_entity)) = ui_views.get(ui_entity) else {
         return;
     };
-    let Ok((target, camera, space)) = targets.get(target_entity.0) else {
+    let Ok((target, camera)) = targets.get(target_entity.0) else {
         return;
     };
     let Some(phase) = phases.get(&extracted.retained_view_entity) else {
         return;
     };
+    let patches = prepared.views.get(&target_entity.0);
     let markers = phase
         .items
         .iter()
@@ -885,19 +1166,27 @@ fn byte_space_ui_pass(
             PhaseStep::Ordinary(range) => {
                 render_ordinary(phase, range, world, ui_entity, target, camera, &mut ctx)
             }
-            PhaseStep::ByteSpace(index) => {
-                if let Some(gpu) = gpu.as_deref() {
-                    let quad = &quads.0[&phase.items[index].entity.0];
+            PhaseStep::ByteSpace(items) => {
+                let (Some(gpu), Some(patches)) = (gpu.as_deref(), patches) else {
+                    continue;
+                };
+                let Ok(index) = patches
+                    .runs
+                    .binary_search_by_key(&items.start, |run| run.items.start)
+                else {
+                    continue;
+                };
+                let run = &patches.runs[index];
+                if run.items == items {
                     draw_patch(
-                        quad,
+                        run,
+                        patches,
+                        &prepared.bind_groups,
                         target_entity.0,
                         target,
-                        camera,
-                        space,
                         gpu,
                         &device,
                         &cache,
-                        &images,
                         &mut ctx,
                     );
                 }
@@ -909,17 +1198,25 @@ fn byte_space_ui_pass(
 #[derive(Debug, PartialEq, Eq)]
 enum PhaseStep {
     Ordinary(std::ops::Range<usize>),
-    ByteSpace(usize),
+    /// Adjacent byte-space items share one scratch round trip.
+    ByteSpace(std::ops::Range<usize>),
 }
 
 fn phase_steps(count: usize, markers: impl Iterator<Item = usize>) -> Vec<PhaseStep> {
     let mut start = 0;
     let mut steps = Vec::new();
     for index in markers {
+        if let Some(PhaseStep::ByteSpace(run)) = steps.last_mut() {
+            if run.end == index {
+                run.end = index + 1;
+                start = index + 1;
+                continue;
+            }
+        }
         if start < index {
             steps.push(PhaseStep::Ordinary(start..index));
         }
-        steps.push(PhaseStep::ByteSpace(index));
+        steps.push(PhaseStep::ByteSpace(index..index + 1));
         start = index + 1;
     }
     if start < count {
@@ -984,147 +1281,87 @@ fn patch_rect(
 }
 
 fn draw_patch(
-    quad: &ExtractedQuad,
+    run: &PatchRun,
+    patches: &ViewPatches,
+    bind_groups: &HashMap<AssetId<Image>, (TextureViewId, BindGroup)>,
     view: Entity,
     target: &ViewTarget,
-    camera: &ExtractedCamera,
-    space: Option<&ResolvedCompositingSpace>,
     gpu: &ByteSpaceGpu,
     device: &RenderDevice,
     cache: &PipelineCache,
-    images: &RenderAssets<GpuImage>,
     ctx: &mut RenderContext,
 ) {
-    let Some(format) = patch_format(target.main_texture_format(), space) else {
-        return;
-    };
     let hdr = target.main_texture_format() == TextureFormat::Rgba16Float;
-    if !hdr
-        && !target
-            .main_texture()
-            .usage()
-            .contains(TextureUsages::COPY_SRC | TextureUsages::COPY_DST)
-    {
+    let required = if hdr {
+        TextureUsages::TEXTURE_BINDING | TextureUsages::RENDER_ATTACHMENT
+    } else {
+        TextureUsages::COPY_SRC | TextureUsages::COPY_DST
+    };
+    if !target.main_texture().usage().contains(required) {
         return;
     }
-    let Some(pipeline) = gpu
-        .pipelines
-        .get(&(format, quad.blend, quad.alpha_test))
-        .and_then(|id| cache.get_render_pipeline(*id))
-    else {
+    let Some(vertices) = patches.vertices.buffer.as_ref() else {
         return;
     };
-    let Some(image) = images.get(quad.image) else {
-        return;
-    };
-    if image.texture_descriptor.format != TextureFormat::Rgba8Unorm {
-        return;
-    }
     let size = UVec2::new(
         target.main_texture().width(),
         target.main_texture().height(),
     );
-    let (origin, viewport_size) = camera
-        .viewport
-        .as_ref()
-        .map(|v| (v.physical_position.as_vec2(), v.physical_size.as_vec2()))
-        .unwrap_or((Vec2::ZERO, size.as_vec2()));
-    let Some(rect) = patch_rect(&quad.vertices, origin, viewport_size, size) else {
+    let Some(scratch) = gpu.scratch.get(&view).filter(|s| s.size == size) else {
         return;
     };
-    let Some(scratch) = gpu
-        .scratch
-        .get(&view)
-        .filter(|s| s.size == size && s.format == format)
-    else {
+    // Pipelines can finish compiling after preparation; draws still waiting are skipped this frame.
+    let draws: Vec<_> = run
+        .draws
+        .iter()
+        .filter_map(|draw| {
+            Some((
+                draw,
+                cache.get_render_pipeline(draw.pipeline)?,
+                &bind_groups.get(&draw.image)?.1,
+            ))
+        })
+        .collect();
+    if draws.is_empty() {
         return;
-    };
-    let mut bytes = Vec::with_capacity(quad.vertices.len() * 32);
-    for vertex in &quad.vertices {
-        let position = (vertex.position + origin - rect.min.as_vec2()) / rect.size().as_vec2();
-        for value in [
-            position.x * 2.0 - 1.0,
-            1.0 - position.y * 2.0,
-            vertex.uv.x,
-            vertex.uv.y,
-            vertex.color.x,
-            vertex.color.y,
-            vertex.color.z,
-            vertex.color.w,
-        ] {
-            bytes.extend_from_slice(&value.to_le_bytes());
-        }
     }
-    let buffer = device.create_buffer_with_data(&BufferInitDescriptor {
-        label: Some("byte_space_ui_vertices"),
-        contents: &bytes,
-        usage: BufferUsages::VERTEX,
-    });
-    let layout = cache.get_bind_group_layout(&gpu.layout);
-    let bind = device.create_bind_group(
-        "byte_space_ui",
-        &layout,
-        &BindGroupEntries::sequential((&image.texture_view, &gpu.sampler)),
-    );
+    let rect = run.rect;
     let extent = Extent3d {
         width: rect.width(),
         height: rect.height(),
         depth_or_array_layers: 1,
     };
     let conversions = if hdr {
-        if !target
-            .main_texture()
-            .usage()
-            .contains(TextureUsages::TEXTURE_BINDING | TextureUsages::RENDER_ATTACHMENT)
-        {
-            return;
-        }
         let Some((seed_id, restore_id)) = gpu.conversions else {
             return;
         };
-        let (Some(seed), Some(restore), Some(srgb)) = (
+        let (Some(seed), Some(restore), Some(srgb), Some(offsets)) = (
             cache.get_render_pipeline(seed_id),
             cache.get_render_pipeline(restore_id),
             scratch.srgb_view.as_ref(),
+            patches.offsets.buffer.as_ref(),
         ) else {
             return;
         };
         let layout = cache.get_bind_group_layout(&gpu.conversion_layout);
-        let make_offset = |x: i32, y: i32| {
-            let mut bytes = Vec::with_capacity(16);
-            for value in [x, y, 0, 0] {
-                bytes.extend_from_slice(&value.to_le_bytes());
-            }
-            device.create_buffer_with_data(&BufferInitDescriptor {
-                label: Some("byte_space_ui_offset"),
-                contents: &bytes,
-                usage: BufferUsages::UNIFORM,
+        let offset = |at: u64| {
+            BindingResource::Buffer(BufferBinding {
+                buffer: offsets,
+                offset: at,
+                size: BufferSize::new(16),
             })
         };
-        let seed_offset = make_offset(rect.min.x as i32, rect.min.y as i32);
-        let restore_offset = make_offset(-(rect.min.x as i32), -(rect.min.y as i32));
         let seed_bind = device.create_bind_group(
             "byte_space_ui_seed",
             &layout,
-            &BindGroupEntries::sequential((
-                target.main_texture_view(),
-                seed_offset.as_entire_binding(),
-            )),
+            &BindGroupEntries::sequential((target.main_texture_view(), offset(run.offsets.0))),
         );
         let restore_bind = device.create_bind_group(
             "byte_space_ui_restore",
             &layout,
-            &BindGroupEntries::sequential((srgb, restore_offset.as_entire_binding())),
+            &BindGroupEntries::sequential((srgb, offset(run.offsets.1))),
         );
-        Some((
-            seed,
-            restore,
-            srgb,
-            seed_bind,
-            restore_bind,
-            seed_offset,
-            restore_offset,
-        ))
+        Some((seed, restore, srgb, seed_bind, restore_bind))
     } else {
         None
     };
@@ -1144,7 +1381,7 @@ fn draw_patch(
         origin: Origin3d::ZERO,
         aspect: TextureAspect::All,
     };
-    if let Some((seed, _, srgb, seed_bind, _, _, _)) = &conversions {
+    if let Some((seed, _, srgb, seed_bind, _)) = &conversions {
         let mut pass = ctx.begin_tracked_render_pass(RenderPassDescriptor {
             label: Some("ui_byte_space_hdr_seed"),
             color_attachments: &[Some(RenderPassColorAttachment {
@@ -1194,8 +1431,6 @@ fn draw_patch(
             occlusion_query_set: None,
             multiview_mask: None,
         });
-        pass.set_render_pipeline(pipeline);
-        pass.set_bind_group(0, &bind, &[]);
         pass.set_viewport(
             0.0,
             0.0,
@@ -1205,10 +1440,14 @@ fn draw_patch(
             1.0,
         );
         pass.set_scissor_rect(0, 0, rect.width(), rect.height());
-        pass.set_vertex_buffer(0, buffer.slice(..));
-        pass.draw(0..quad.vertices.len() as u32, 0..1);
+        pass.set_vertex_buffer(0, vertices.slice(..));
+        for (draw, pipeline, bind) in &draws {
+            pass.set_render_pipeline(pipeline);
+            pass.set_bind_group(0, bind, &[]);
+            pass.draw(draw.vertices.clone(), 0..1);
+        }
     }
-    if let Some((_, restore, _, _, restore_bind, _, _)) = &conversions {
+    if let Some((_, restore, _, _, restore_bind)) = &conversions {
         let mut pass = ctx.begin_tracked_render_pass(RenderPassDescriptor {
             label: Some("ui_byte_space_hdr_restore"),
             color_attachments: &[Some(RenderPassColorAttachment {
@@ -1236,9 +1475,11 @@ fn draw_patch(
             1.0,
         );
         pass.set_scissor_rect(rect.min.x, rect.min.y, rect.width(), rect.height());
-        // Restore only covered gauge triangles; rounded bounds may include untouched HDR texels.
-        pass.set_vertex_buffer(0, buffer.slice(..));
-        pass.draw(0..quad.vertices.len() as u32, 0..1);
+        // Restore only drawn gauge triangles; rounded bounds may include untouched HDR texels.
+        pass.set_vertex_buffer(0, vertices.slice(..));
+        for (draw, _, _) in &draws {
+            pass.draw(draw.vertices.clone(), 0..1);
+        }
     } else {
         ctx.command_encoder()
             .copy_texture_to_texture(scratch_copy, main_copy, extent);
@@ -1255,18 +1496,23 @@ mod tests {
             phase_steps(5, [1, 3].into_iter()),
             vec![
                 PhaseStep::Ordinary(0..1),
-                PhaseStep::ByteSpace(1),
+                PhaseStep::ByteSpace(1..2),
                 PhaseStep::Ordinary(2..3),
-                PhaseStep::ByteSpace(3),
+                PhaseStep::ByteSpace(3..4),
                 PhaseStep::Ordinary(4..5),
             ]
         );
         assert_eq!(
             phase_steps(3, [0, 1, 2].into_iter()),
+            vec![PhaseStep::ByteSpace(0..3)]
+        );
+        assert_eq!(
+            phase_steps(6, [0, 1, 3, 4].into_iter()),
             vec![
-                PhaseStep::ByteSpace(0),
-                PhaseStep::ByteSpace(1),
-                PhaseStep::ByteSpace(2)
+                PhaseStep::ByteSpace(0..2),
+                PhaseStep::Ordinary(2..3),
+                PhaseStep::ByteSpace(3..5),
+                PhaseStep::Ordinary(5..6),
             ]
         );
         assert_eq!(
@@ -1274,6 +1520,66 @@ mod tests {
             vec![PhaseStep::Ordinary(0..3)]
         );
         assert!(phase_steps(0, [].into_iter()).is_empty());
+    }
+
+    #[test]
+    fn draws_merge_only_contiguous_neighbours_with_the_same_pipeline_and_image() {
+        let image = |n: u128| AssetId::<Image>::Uuid {
+            uuid: bevy::asset::uuid::Uuid::from_u128(n),
+        };
+        let pipeline = CachedRenderPipelineId::new;
+        let mut draws = Vec::new();
+        push_draw(&mut draws, pipeline(1), image(1), 0..6);
+        push_draw(&mut draws, pipeline(1), image(1), 6..12);
+        push_draw(&mut draws, pipeline(2), image(1), 12..18);
+        push_draw(&mut draws, pipeline(1), image(1), 18..24);
+        push_draw(&mut draws, pipeline(1), image(2), 24..30);
+        push_draw(&mut draws, pipeline(1), image(2), 33..36);
+        let draw = |p, i, vertices| PatchDraw {
+            pipeline: pipeline(p),
+            image: image(i),
+            vertices,
+        };
+        // A different blend or alpha test selects a different pipeline, so it splits the draw.
+        assert_eq!(
+            draws,
+            vec![
+                draw(1, 1, 0..12),
+                draw(2, 1, 12..18),
+                draw(1, 1, 18..24),
+                draw(1, 2, 24..30),
+                draw(1, 2, 33..36),
+            ]
+        );
+    }
+
+    #[test]
+    fn patch_vertices_map_the_patch_rectangle_to_clip_space_and_offsets_keep_alignment() {
+        let vertex = |x, y| Vertex {
+            position: Vec2::new(x, y),
+            uv: Vec2::new(0.25, 0.5),
+            color: Vec4::new(0.1, 0.2, 0.3, 0.4),
+        };
+        let mut bytes = Vec::new();
+        push_patch_vertices(
+            &mut bytes,
+            &[vertex(2.0, 4.0), vertex(12.0, 24.0)],
+            Vec2::new(8.0, 6.0),
+            URect::new(10, 10, 20, 30),
+        );
+        let floats: Vec<f32> = bytes
+            .chunks(4)
+            .map(|c| f32::from_le_bytes(c.try_into().unwrap()))
+            .collect();
+        assert_eq!(
+            floats,
+            [-1.0, 1.0, 0.25, 0.5, 0.1, 0.2, 0.3, 0.4, 1.0, -1.0, 0.25, 0.5, 0.1, 0.2, 0.3, 0.4]
+        );
+        let mut offsets = Vec::new();
+        push_offset(&mut offsets, IVec2::new(3, -4), 256);
+        push_offset(&mut offsets, IVec2::new(-3, 4), 256);
+        assert_eq!(offsets.len(), 512);
+        assert_eq!(&offsets[256..264], &[253, 255, 255, 255, 4, 0, 0, 0]);
     }
 
     #[test]
@@ -1311,17 +1617,15 @@ mod tests {
             );
             assert!((vertex.color.x - local.x * 128.0 / 255.0).abs() < 0.00001);
         }
-        assert!(
-            clipped_vertices(
-                Vec2::ONE,
-                Affine2::IDENTITY,
-                uv,
-                colors,
-                0x8080_8080,
-                Some(&CalculatedClip::FullyClipped)
-            )
-            .is_empty()
-        );
+        assert!(clipped_vertices(
+            Vec2::ONE,
+            Affine2::IDENTITY,
+            uv,
+            colors,
+            0x8080_8080,
+            Some(&CalculatedClip::FullyClipped)
+        )
+        .is_empty());
     }
 
     #[test]
@@ -1364,13 +1668,11 @@ mod tests {
             TextureFormat::Rgba8Unorm,
             ByteSpaceUiBlend::Opaque,
         );
-        assert!(
-            opaque.fragment.unwrap().targets[0]
-                .as_ref()
-                .unwrap()
-                .blend
-                .is_none()
-        );
+        assert!(opaque.fragment.unwrap().targets[0]
+            .as_ref()
+            .unwrap()
+            .blend
+            .is_none());
         let over = pipeline_descriptor(
             Handle::default(),
             layout.clone(),
@@ -1705,7 +2007,12 @@ mod tests {
         let mut direct = quad.clone();
         direct.prepared.material = None;
         let direct_entity = world.spawn((Node::default(), direct)).id();
-        assert!(!world.get::<LayoutConfig>(direct_entity).unwrap().use_rounding);
+        assert!(
+            !world
+                .get::<LayoutConfig>(direct_entity)
+                .unwrap()
+                .use_rounding
+        );
         assert!(world.get::<LayoutConfig>(ordinary).is_none());
         assert!(LayoutConfig::default().use_rounding);
         let explicit = world
