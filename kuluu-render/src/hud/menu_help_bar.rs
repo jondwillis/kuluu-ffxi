@@ -89,7 +89,7 @@ struct CatalogueHelpSurface {
 #[derive(SystemParam)]
 pub struct CatalogueHelpViews<'w, 's> {
     commands: Commands<'w, 's>,
-    art: CatalogueArtAccess<'w>,
+    art: CatalogueArtAccess<'w, 's>,
     surfaces: Query<'w, 's, (Entity, &'static CatalogueHelpSurface)>,
     windows: Query<'w, 's, &'static Window, With<PrimaryWindow>>,
     scale: Option<Res<'w, UiScale>>,

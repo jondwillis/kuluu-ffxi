@@ -11,7 +11,7 @@ use super::layout::{HudPlace, HudRegion};
 use super::menu::{DynamicMenu, MenuRowActivated};
 use super::menu_list::{MenuList, MenuListRow, MenuListSet};
 use super::menu_navigation::{
-    MenuNavigationSet, MenuPageId, MenuProjectionKey, MenuProviderHovered, MenuRoute,
+    MenuNavigationSet, MenuPageId, MenuProjectionKey, MenuProviderHovered, MenuRoute, MenuRowId,
     MenuRowSelection,
 };
 use super::{chrome, list_view, menu_list, style};
@@ -28,7 +28,8 @@ use crate::ui_element_atlas::{
     spawn_element_quads, UiElementAtlas, UiElementDatRoot, UiElementQuad,
 };
 use crate::{InputMode, MenuKind};
-use bevy::ecs::system::SystemParam;
+use bevy::ecs::change_detection::Tick;
+use bevy::ecs::system::{SystemChangeTick, SystemParam};
 use bevy::picking::{events::PointerPress, hover::Hovered};
 use bevy::prelude::*;
 use bevy::ui_widgets::Button;
@@ -36,7 +37,7 @@ use ffxi_dat::catalogue_icons::{CatalogueIconOption, CatalogueIconSelectors};
 use ffxi_dat::command_text::CommandOrdinal;
 use ffxi_dat::DatRoot;
 use std::collections::BTreeMap;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 /// Selected native appearance. Missing choices keep the owned catalogue unavailable.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -106,7 +107,7 @@ pub struct CatalogueCommandMetadataId(pub u16);
 
 /// Shared art/source qualification for publication and painting. This is not per-view GPU readiness.
 #[derive(SystemParam)]
-pub struct CatalogueArtAccess<'w> {
+pub struct CatalogueArtAccess<'w, 's> {
     pub(super) art: Option<Res<'w, CatalogueArt>>,
     ordinary_face: Option<Res<'w, CatalogueOrdinaryFaceSelection>>,
     anchor: Option<Res<'w, CatalogueChatAnchor>>,
@@ -117,8 +118,35 @@ pub struct CatalogueArtAccess<'w> {
     runner: Option<Res<'w, ByteSpaceUiAvailable>>,
     gate: Option<Res<'w, CataloguePanelGateAvailable>>,
     pub(super) images: Option<Res<'w, Assets<Image>>>,
+    ticks: SystemChangeTick,
+    glyph_memo: Local<'s, OrdinaryGlyphMemo>,
 }
-impl CatalogueArtAccess<'_> {
+
+/// Ordinary glyph readiness for one system run.
+/// Art and images cannot change while the run holds them, so the run tick is the whole key.
+#[derive(Default)]
+pub struct OrdinaryGlyphMemo(Mutex<Option<OrdinaryGlyphReadiness>>);
+struct OrdinaryGlyphReadiness {
+    run: Tick,
+    face: CatalogueOrdinaryFace,
+    ready: [bool; ORDINARY_GLYPH_COUNT],
+}
+const ORDINARY_GLYPH_COUNT: usize = (b'~' - b' ' + 1) as usize;
+fn ordinary_text(text: &str) -> bool {
+    text.chars()
+        .all(|character| (' '..='~').contains(&character))
+}
+
+/// Page art found by reference. Readiness checks stop here; only painting clones it.
+struct QualifiedArt<'a> {
+    art: &'a CatalogueArt,
+    images: &'a Assets<Image>,
+    list: Option<&'a PreparedCatalogueElement>,
+    counter: Option<&'a PreparedCatalogueElement>,
+    icons: Vec<(MenuRowId, &'a PreparedCatalogueElement)>,
+}
+
+impl CatalogueArtAccess<'_, '_> {
     pub fn identity(&self) -> Option<CatalogueArtIdentity> {
         let art = self.art.as_deref()?;
         let appearance = *self.appearance.as_deref()?;
@@ -148,12 +176,7 @@ impl CatalogueArtAccess<'_> {
             return Some(OrdinaryLineArt::Compatibility);
         };
         self.identity()?;
-        if self
-            .anchor
-            .as_deref()
-            .and_then(|anchor| anchor.geometry)
-            .is_some_and(|geometry| geometry.viewport != Vec2::new(1280.0, 720.0))
-        {
+        if self.compatibility_viewport() {
             return Some(OrdinaryLineArt::Compatibility);
         }
         prepare_ordinary_line(
@@ -164,11 +187,50 @@ impl CatalogueArtAccess<'_> {
             width,
         )
     }
+    fn compatibility_viewport(&self) -> bool {
+        self.anchor
+            .as_deref()
+            .and_then(|anchor| anchor.geometry)
+            .is_some_and(|geometry| geometry.viewport != Vec2::new(1280.0, 720.0))
+    }
+    /// Equals `ordinary_line(text, width).is_some()` for every width, without preparing draw parts.
+    /// Publishers check every row each frame, so this path must not clone art.
+    pub(super) fn ordinary_line_ready(&self, text: &str) -> bool {
+        let Some(face) = self.ordinary_face() else {
+            return true;
+        };
+        if self.identity().is_none() {
+            return false;
+        }
+        if self.compatibility_viewport() || !ordinary_text(text) {
+            return true;
+        }
+        let (Some(art), Some(images)) = (self.art.as_deref(), self.images.as_deref()) else {
+            return false;
+        };
+        let run = self.ticks.this_run();
+        let mut memo = self
+            .glyph_memo
+            .0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let table = match &mut *memo {
+            Some(table) if table.run == run && table.face == face => table,
+            slot => slot.insert(OrdinaryGlyphReadiness {
+                run,
+                face,
+                ready: std::array::from_fn(|index| {
+                    let character = char::from(b' ' + index as u8);
+                    art.ordinary_glyph(Some(face), character)
+                        .is_ok_and(|glyph| element_present(glyph.element, images))
+                }),
+            }),
+        };
+        text.bytes()
+            .all(|byte| table.ready[usize::from(byte - b' ')])
+    }
     pub fn help_ready(&self, title: &str, hints: &[&str]) -> bool {
-        self.ordinary_line(title, 104.0).is_some()
-            && hints
-                .iter()
-                .all(|hint| self.ordinary_line(hint, 1008.0).is_some())
+        self.ordinary_line_ready(title) && hints.iter().all(|hint| self.ordinary_line_ready(hint))
     }
     pub fn page_ready_with_title(
         &self,
@@ -177,7 +239,7 @@ impl CatalogueArtAccess<'_> {
         title: &str,
         rows: &[super::menu_navigation::MenuProviderRow],
     ) -> bool {
-        self.ordinary_line(title, 104.0).is_some() && self.page_ready(route, model, rows)
+        self.ordinary_line_ready(title) && self.page_ready(route, model, rows)
     }
     pub fn command_selectors(
         &self,
@@ -195,14 +257,15 @@ impl CatalogueArtAccess<'_> {
         model: &CataloguePage,
         rows: &[super::menu_navigation::MenuProviderRow],
     ) -> bool {
-        self.resolve(route, model, rows).is_some()
+        self.qualify(route, model, rows).is_some()
     }
-    fn resolve(
+    /// Checks every page requirement by reference. Publishers call this for every page each frame.
+    fn qualify(
         &self,
         route: MenuRoute,
         model: &CataloguePage,
         rows: &[super::menu_navigation::MenuProviderRow],
-    ) -> Option<ResolvedArt> {
+    ) -> Option<QualifiedArt<'_>> {
         if matches!(
             model.context,
             CataloguePageContext::WorldMagicCategories
@@ -226,41 +289,37 @@ impl CatalogueArtAccess<'_> {
                 }
                 CataloguePhase::Categories => unreachable!(),
             };
-            Some(
-                art.body(CatalogueBody::List, Some(style), profile)
-                    .ok()?
-                    .clone(),
-            )
+            Some(art.body(CatalogueBody::List, Some(style), profile).ok()?)
         } else {
             None
         };
-        let counter = if !counter_lines(model).is_empty() {
+        let counter_lines = counter_lines(model);
+        let counter = if !counter_lines.is_empty() {
             Some(
                 art.body(
                     CatalogueBody::Counter,
                     Some(CatalogueBodyStyle::Standard),
                     profile,
                 )
-                .ok()?
-                .clone(),
+                .ok()?,
             )
         } else {
             None
         };
         let images = self.images.as_deref()?;
-        for element in [&counter, &list].into_iter().flatten() {
+        for element in [counter, list].into_iter().flatten() {
             if !element_present(element, images) {
                 return None;
             }
         }
-        let mut icons = BTreeMap::new();
+        let list_rows = model
+            .sort
+            .as_ref()
+            .map_or(rows, |sort| sort.list_rows.as_slice());
+        let mut icons = Vec::new();
         if model.phase != CataloguePhase::Categories {
             let selectors = model.icons.as_ref()?;
-            let rows = model
-                .sort
-                .as_ref()
-                .map_or(rows, |sort| sort.list_rows.as_slice());
-            for row in rows {
+            for row in list_rows {
                 let icon = match art.icon(*selectors.get(&row.id)?, identity.appearance.icon_option)
                 {
                     Ok(icon) => icon,
@@ -275,13 +334,43 @@ impl CatalogueArtAccess<'_> {
                 if !element_present(icon, images) {
                     return None;
                 }
-                icons.insert(row.id, icon.clone());
+                icons.push((row.id, icon));
             }
         }
-        let mut ordinary_rows = BTreeMap::new();
-        for row in rows {
-            self.ordinary_line(&row.help, 1008.0)?;
+        if !rows.iter().all(|row| self.ordinary_line_ready(&row.help)) {
+            return None;
         }
+        if model.phase != CataloguePhase::Categories
+            && !list_rows
+                .iter()
+                .all(|row| self.ordinary_line_ready(&row.label))
+        {
+            return None;
+        }
+        if !counter_lines
+            .into_iter()
+            .enumerate()
+            .all(|(index, line)| prepare_counter_line(art, images, line, index).is_some())
+        {
+            return None;
+        }
+        Some(QualifiedArt {
+            art,
+            images,
+            list,
+            counter,
+            icons,
+        })
+    }
+    /// Prepares owned draw parts for the one projected page being painted.
+    fn resolve(
+        &self,
+        route: MenuRoute,
+        model: &CataloguePage,
+        rows: &[super::menu_navigation::MenuProviderRow],
+    ) -> Option<ResolvedArt> {
+        let qualified = self.qualify(route, model, rows)?;
+        let mut ordinary_rows = BTreeMap::new();
         if model.phase != CataloguePhase::Categories {
             for row in model
                 .sort
@@ -294,12 +383,16 @@ impl CatalogueArtAccess<'_> {
         let counter_lines = counter_lines(model)
             .into_iter()
             .enumerate()
-            .map(|(index, line)| prepare_counter_line(art, images, line, index))
+            .map(|(index, line)| prepare_counter_line(qualified.art, qualified.images, line, index))
             .collect::<Option<Vec<_>>>()?;
         Some(ResolvedArt {
-            icons,
-            counter,
-            list,
+            icons: qualified
+                .icons
+                .into_iter()
+                .map(|(id, icon)| (id, icon.clone()))
+                .collect(),
+            counter: qualified.counter.cloned(),
+            list: qualified.list.cloned(),
             counter_lines,
             ordinary_rows,
         })
@@ -1933,6 +2026,55 @@ pub(super) mod tests {
                 .ordinary_line("Cure", 146.0),
             Some(OrdinaryLineArt::Compatibility)
         ));
+    }
+
+    #[test]
+    fn ordinary_line_readiness_matches_prepared_lines_and_refreshes_each_run() {
+        let mut app = App::new();
+        let (root, _) = synthetic_art(&mut app);
+        app.add_plugins(CatalogueOrdinaryTypographyPlugin);
+        let mut params = bevy::ecs::system::SystemState::<CatalogueArtAccess>::new(app.world_mut());
+        let texts = [
+            "Cure",
+            "Cure II",
+            "é",
+            "",
+            "W W W W W W W W W W W W W W W W W W",
+        ];
+        let agree = |app: &App, params: &mut bevy::ecs::system::SystemState<CatalogueArtAccess>| {
+            let art = params.get(app.world()).unwrap();
+            for text in texts {
+                assert_eq!(
+                    art.ordinary_line_ready(text),
+                    art.ordinary_line(text, 146.0).is_some(),
+                    "{text:?}"
+                );
+            }
+            art.ordinary_line_ready("Cure")
+        };
+        assert!(agree(&app, &mut params));
+        let Some(OrdinaryLineArt::Glyphs(glyphs)) =
+            params.get(app.world()).unwrap().ordinary_line("C", 146.0)
+        else {
+            panic!("glyphs unavailable")
+        };
+        let image = glyphs[0].element.parts()[0].prepared.image.clone();
+        let saved = app
+            .world_mut()
+            .resource_mut::<Assets<Image>>()
+            .remove(image.id())
+            .unwrap();
+        // The memo from the previous run must not hide the lost glyph image.
+        assert!(!agree(&app, &mut params));
+        app.world_mut()
+            .resource_mut::<Assets<Image>>()
+            .insert(image.id(), saved)
+            .unwrap();
+        assert!(agree(&app, &mut params));
+        app.world_mut().remove_resource::<UiElementDatRoot>();
+        assert!(!agree(&app, &mut params));
+        app.insert_resource(UiElementDatRoot(Some(root)));
+        assert!(agree(&app, &mut params));
     }
 
     #[test]
