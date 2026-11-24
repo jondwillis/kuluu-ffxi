@@ -43,6 +43,8 @@ Both clients received the same slot, so the comparison still holds.
   Type 2 help starts "Sort items by name when organizing them and stacking
   them wh…" (the text is clipped at 1280x720).
 - On zone entry the list is in server slot order. The header shows 35/40.
+- The equipped Linkshell row (Linkshell 1) is dim, name and icon. The
+  unequipped Linkpearl row is bright. No gear was worn in this fixture.
 - Options > Auto opens "Sort items?" with Yes and No. No is the default.
   The header count is hidden while the prompt is open.
 - No returns to Options on Auto. The title is "Auto-sort" and the help is

@@ -874,9 +874,15 @@ pub(crate) fn update_item_screen(
             })
         })
         .collect();
-    let unusable: Vec<bool> = slots
+    // Spent or busy items and the equipped Linkshell draw dim.
+    let dim: Vec<bool> = slots
         .iter()
-        .map(|slot| slot.is_some_and(|it| crate::hud::item_meta::item_unusable(it, now_vana)))
+        .map(|slot| {
+            slot.is_some_and(|it| {
+                crate::hud::item_meta::item_unusable(it, now_vana)
+                    || item_ui::is_equipped_linkshell(it, snap)
+            })
+        })
         .collect();
     let equipped: Vec<bool> = slots
         .iter()
@@ -956,7 +962,7 @@ pub(crate) fn update_item_screen(
             &detail_rows,
             &sort_label,
             &focus,
-            &unusable,
+            &dim,
             &equipped,
             &lotted,
             screen_mode,
@@ -1226,7 +1232,7 @@ fn role_value(
     detail_rows: &[String],
     sort_label: &str,
     focus: &ItemMenuFocus,
-    unusable: &[bool],
+    dim: &[bool],
     equipped: &[bool],
     lotted: &[bool],
     screen_mode: ItemScreenMode,
@@ -1257,7 +1263,7 @@ fn role_value(
                         PICKED
                     } else if equipped.get(list_idx) == Some(&true) {
                         item_ui::EQUIPPED
-                    } else if unusable.get(list_idx) == Some(&true) {
+                    } else if dim.get(list_idx) == Some(&true) {
                         theme::MUTED
                     } else {
                         theme::TEXT

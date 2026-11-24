@@ -127,6 +127,27 @@ pub fn is_equipped(
     item.locked && snap.equipped.contains(&Some(item.item_no))
 }
 
+/// Whether an inventory item is the Linkshell, Pearlsack or Linkpearl in
+/// linkshell slot 1 or 2. The reference dims that row in the Items list and
+/// in a storage window's inventory pane (docs/items-auto-sort-observations.md,
+/// docs/moogle-storage-observations.md). `equipped` has no linkshell slots, so
+/// this joins the slot receipts in `self_chat_sources` to the item by slot.
+pub fn is_equipped_linkshell(
+    item: &kuluu_snapshot::InventoryItem,
+    snap: &kuluu_snapshot::SceneSnapshot,
+) -> bool {
+    let Some(chat) = snap.self_chat_sources.as_ref() else {
+        return false;
+    };
+    (513..=515).contains(&item.item_no)
+        && item.index != 0
+        && snap.self_char_id == Some(chat.self_id)
+        && chat.linkshells.iter().any(|slot| {
+            slot.reference.value.container == item.container
+                && slot.reference.value.index == item.index
+        })
+}
+
 /// A log name with a capital first letter: "onion sword" reads "Onion sword"
 /// (17f frame 68, zdd15 frames 04-09).
 pub fn detail_title(log_name: &str) -> String {
@@ -166,6 +187,56 @@ mod tests {
         assert!(
             !is_equipped(&item(513, true), &snap),
             "a linkshell is locked, not worn"
+        );
+    }
+
+    fn chat_sources(self_id: u32, slots: [(u8, u8); 2]) -> kuluu_snapshot::SelfChatSources {
+        use kuluu_snapshot::{
+            ChatLinkshellItem, ChatLinkshellReference, ChatLinkshellSource, ChatSourceValue,
+        };
+        kuluu_snapshot::SelfChatSources {
+            self_id,
+            zone_generation: 0,
+            epoch: 1,
+            revision: 1,
+            linkshells: slots.map(|(container, index)| ChatLinkshellSource {
+                reference: ChatSourceValue::received(ChatLinkshellReference { container, index }),
+                item: ChatSourceValue::initialized(ChatLinkshellItem::default()),
+            }),
+            linkshell_bypass: ChatSourceValue::initialized(0),
+            unity_affiliation: ChatSourceValue::initialized(0),
+            unity_ready: ChatSourceValue::initialized(false),
+        }
+    }
+
+    #[test]
+    fn the_shell_or_pearl_in_either_linkshell_slot_reads_as_equipped() {
+        let mut snap = kuluu_snapshot::SceneSnapshot {
+            self_char_id: Some(12),
+            ..Default::default()
+        };
+        let at = |index, item_no| kuluu_snapshot::InventoryItem {
+            index,
+            ..item(item_no, true)
+        };
+        assert!(!is_equipped_linkshell(&at(9, 513), &snap), "no receipts");
+        snap.self_chat_sources = Some(chat_sources(12, [(0, 9), (0, 14)]));
+        assert!(is_equipped_linkshell(&at(9, 513), &snap), "slot 1 shell");
+        assert!(is_equipped_linkshell(&at(14, 515), &snap), "slot 2 pearl");
+        assert!(
+            !is_equipped_linkshell(&at(10, 513), &snap),
+            "a spare shell stays bright"
+        );
+        assert!(
+            !is_equipped_linkshell(&at(9, 4413), &snap),
+            "another item moved into the referenced slot"
+        );
+        snap.self_chat_sources = Some(chat_sources(12, [(0, 0), (0, 0)]));
+        assert!(!is_equipped_linkshell(&at(0, 513), &snap), "empty slots");
+        snap.self_chat_sources = Some(chat_sources(11, [(0, 9), (0, 0)]));
+        assert!(
+            !is_equipped_linkshell(&at(9, 513), &snap),
+            "another character's receipts"
         );
     }
 }

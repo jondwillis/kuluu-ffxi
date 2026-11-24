@@ -676,9 +676,10 @@ fn update_rows(
                     metadata.as_ref().is_some_and(|s| s.furnishing.is_some()),
                 )
                 || (tag.pane == StoragePane::Inventory
-                    && scene
-                        .as_ref()
-                        .is_some_and(|s| item_ui::is_equipped(item, &s.snapshot)))
+                    && scene.as_ref().is_some_and(|s| {
+                        item_ui::is_equipped(item, &s.snapshot)
+                            || item_ui::is_equipped_linkshell(item, &s.snapshot)
+                    }))
         }) {
             theme::MUTED
         } else {
