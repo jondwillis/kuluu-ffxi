@@ -610,6 +610,111 @@ fn items_manual_move_picks_and_inserts_at_the_cursor_row() {
     );
 }
 
+/// Items > Potion > Use: the target step remembers the Items list. The
+/// confirm sends the use and returns to that list with its cursor. After a
+/// zone change the confirm returns to the world instead.
+#[test]
+fn item_use_from_the_items_window_returns_to_its_list() {
+    const SELF: u32 = 0x0100_0001;
+    let mut harness = Harness::new();
+    let snap = &mut harness.scene_state.snapshot;
+    snap.stage = kuluu_snapshot::Stage::InZone;
+    snap.self_char_id = Some(SELF);
+    snap.zone_generation = 4;
+    let mut me = crate::view_native::text_input::sub_target_pick_tests::ent(
+        SELF,
+        kuluu_snapshot::EntityKind::Pc,
+        0.0,
+    );
+    me.act_index = 1026;
+    snap.entities = vec![me];
+    snap.containers = vec![kuluu_snapshot::ContainerView {
+        id: 0,
+        capacity: 30,
+        items: vec![kuluu_snapshot::InventoryItem {
+            container: 0,
+            index: 5,
+            item_no: 4112,
+            quantity: 1,
+            locked: false,
+            unselectable: false,
+            charges_remaining: None,
+            next_use_vana_ts: None,
+            use_delay_end_vana_ts: None,
+            ready: None,
+            bazaar_price: 0,
+        }],
+    }];
+    harness.dynamic.rows = kuluu_render::hud::menu::item_action_rows(snap, 0, 5, 4112);
+    let mut stack = MenuStack::root();
+    stack.push(MenuKind::Items);
+    stack.current_mut().unwrap().cursor = 3;
+    stack.push(MenuKind::ItemAction {
+        container: 0,
+        index: 5,
+        item_no: 4112,
+    });
+    let mut world = marker_world();
+    let next = harness.key(
+        &Key::Enter,
+        KeyCode::Enter,
+        &mut stack,
+        world.resource_mut::<MapMarkers>(),
+    );
+    let Some(InputMode::SubTarget(mut picker)) = next else {
+        panic!("Use opens the target step: {next:?}");
+    };
+    let origin = picker.item_origin.clone().expect("the Items list origin");
+    assert_eq!(
+        origin
+            .list
+            .current()
+            .map(|level| (level.kind, level.cursor)),
+        Some((MenuKind::Items, 3))
+    );
+    assert_eq!(picker.candidate, Some(SELF));
+    let mut after_zone = picker.clone();
+
+    let entities = harness.scene_state.snapshot.entities.clone();
+    let next = handle_sub_target_key(
+        &Key::Enter,
+        &harness.bindings,
+        &mut picker,
+        &mut harness.scene_state,
+        &entities,
+        &harness.cmd_tx,
+    );
+    let Some(InputMode::Menu(list)) = next else {
+        panic!("the confirm returns to the Items list: {next:?}");
+    };
+    assert_eq!(
+        list.current().map(|level| (level.kind, level.cursor)),
+        Some((MenuKind::Items, 3))
+    );
+    assert!(picker.item_origin.is_none(), "the confirm takes the origin");
+    assert!(matches!(
+        harness._cmd_rx.try_recv(),
+        Ok(AgentCommand::UseItem {
+            container: 0,
+            slot: 5,
+            item_no: 4112,
+            target_id: SELF,
+            ..
+        })
+    ));
+
+    harness.scene_state.snapshot.zone_generation += 1;
+    let next = handle_sub_target_key(
+        &Key::Enter,
+        &harness.bindings,
+        &mut after_zone,
+        &mut harness.scene_state,
+        &entities,
+        &harness.cmd_tx,
+    );
+    assert!(matches!(next, Some(InputMode::World)), "{next:?}");
+}
+
 /// Reference frames 40-47: Enter -> Examine (cursor on Yes); Yes replaces
 /// the confirm with the detail; Escape and No return to the list cursor.
 #[test]

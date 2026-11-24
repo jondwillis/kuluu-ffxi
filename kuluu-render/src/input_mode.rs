@@ -87,9 +87,40 @@ pub struct ProviderTargetOrigin {
     pub confirm_to: Option<MenuStack>,
 }
 
+/// The Items list that an item use opened from the Items window returns to.
+/// The reference shows that list again after the target confirm, with the
+/// target kept (docs/items-window-observations.md). The origin belongs to one
+/// character in one zone; after a zone change or logout the confirm goes to the world.
+#[derive(Debug, Clone)]
+pub struct ItemListOrigin {
+    /// The menu stack with the Items list level on top.
+    pub list: MenuStack,
+    pub self_id: u32,
+    pub zone_generation: u64,
+}
+
+impl ItemListOrigin {
+    pub fn new(list: MenuStack, snapshot: &kuluu_snapshot::SceneSnapshot) -> Option<Self> {
+        Some(Self {
+            list,
+            self_id: snapshot.self_char_id?,
+            zone_generation: snapshot.zone_generation,
+        })
+    }
+
+    /// Whether the character and zone that opened the list are still current.
+    pub fn is_current(&self, snapshot: &kuluu_snapshot::SceneSnapshot) -> bool {
+        snapshot.stage == kuluu_snapshot::Stage::InZone
+            && snapshot.self_char_id == Some(self.self_id)
+            && snapshot.zone_generation == self.zone_generation
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct SubTargetState {
     pub provider_origin: Option<ProviderTargetOrigin>,
+    /// Set when the Items window opened this pick; see [`ItemListOrigin`].
+    pub item_origin: Option<ItemListOrigin>,
     pub action: SubTargetAction,
 
     /// TARGETTYPE bitmask for the pending action (ffxi-proto valid_target).
@@ -120,6 +151,7 @@ impl SubTargetState {
         Self {
             action,
             provider_origin: None,
+            item_origin: None,
             flags,
             candidate_filter: None,
             candidate: None,

@@ -427,6 +427,53 @@ fn items_cursor(mode: &InputMode) -> usize {
     }
 }
 
+/// The page start and cursor after the list changed to `total` rows. The
+/// cursor stays on a row. When the page must move up to stay full, a cursor
+/// on that page keeps its drawn row. The reference did this when a Potion
+/// use removed a row near the end (docs/items-window-observations.md).
+pub fn reconciled_list_cursor(start: usize, cursor: usize, total: usize) -> (usize, usize) {
+    let last = total.saturating_sub(1);
+    let max_start = list_view::ListViewport::max_start(total);
+    if start > max_start && cursor >= start {
+        return (max_start, (max_start + (cursor - start)).min(last));
+    }
+    (start.min(max_start), cursor.min(last))
+}
+
+/// Keeps the item list cursor on a row when rows leave the list, such as a
+/// used-up stack.
+pub(crate) fn reconcile_item_list_cursor(
+    mut mode: ResMut<InputMode>,
+    state: Res<SceneState>,
+    sort: Res<SortOptions>,
+    active_bag: Res<ItemScreenContainer>,
+    mut viewport: ResMut<ItemListViewport>,
+) {
+    let Some(screen_mode) = item_screen_mode(&mode) else {
+        return;
+    };
+    let total = list_rows(&state.snapshot, screen_mode, active_bag.0, &sort).len();
+    let InputMode::Menu(stack) = mode.bypass_change_detection() else {
+        return;
+    };
+    let Some(level) = stack
+        .levels
+        .iter_mut()
+        .rev()
+        .find(|l| !is_item_submenu(l.kind))
+    else {
+        return;
+    };
+    let (start, cursor) = reconciled_list_cursor(viewport.start, level.cursor, total);
+    if viewport.start != start {
+        viewport.start = start;
+    }
+    if level.cursor != cursor {
+        level.cursor = cursor;
+        mode.set_changed();
+    }
+}
+
 /// The rows the window lists for its mode: the active bag's slots (Inventory)
 /// or every usable item across bags (Usable). Built here rather than read from
 /// `DynamicMenu` because that resource follows the top level, which is the
@@ -1732,6 +1779,21 @@ mod tests {
         assert_eq!(step_cursor(5, 59, false), 4);
         assert_eq!(step_cursor(58, 59, true), 58);
         assert_eq!(step_cursor(0, 0, true), 0);
+    }
+
+    #[test]
+    fn a_shrinking_list_keeps_the_cursor_on_its_drawn_row() {
+        // 30 rows drawn from row 20; the cursor on row 28 (the first of two
+        // Potions) is the ninth drawn row. A used-up row leaves 29 rows, the
+        // page moves up to row 19, and the cursor stays the ninth drawn row.
+        assert_eq!(reconciled_list_cursor(20, 28, 29), (19, 27));
+        // The last row leaving clamps the cursor to the new last row.
+        assert_eq!(reconciled_list_cursor(0, 4, 4), (0, 3));
+        // A cursor above a stale page keeps its row; the page follows it later.
+        assert_eq!(reconciled_list_cursor(20, 0, 15), (5, 0));
+        // An unchanged list keeps both.
+        assert_eq!(reconciled_list_cursor(20, 28, 30), (20, 28));
+        assert_eq!(reconciled_list_cursor(3, 2, 0), (0, 0));
     }
 
     pub(super) fn snapshot_with_bags(caps: &[(u8, u16)]) -> kuluu_snapshot::SceneSnapshot {

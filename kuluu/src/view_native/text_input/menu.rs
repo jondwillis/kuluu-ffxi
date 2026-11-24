@@ -499,7 +499,11 @@ pub(super) fn confirm_menu_at_cursor(
                 // self, else the nearest candidate (initial_candidate). Esc
                 // restores this menu with its cursor intact.
                 let return_to = InputMode::Menu(stack.clone());
-                return open_sub_target(sub_action, target_id, scene_state, return_to);
+                let mut next = open_sub_target(sub_action, target_id, scene_state, return_to);
+                if let Some(InputMode::SubTarget(state)) = next.as_mut() {
+                    state.item_origin = items_list_origin(stack, &scene_state.snapshot);
+                }
+                return next;
             }
             let moved = matches!(action, A::MoveItem { .. });
             let entities = scene_state.snapshot.entities.clone();
@@ -1415,6 +1419,24 @@ fn treasure_decision(
             format!("[menu] treasure dispatch dropped: {e}"),
         );
     }
+}
+
+/// The Items list under a Use row, without its item submenus. The usable
+/// list of the target menu has its own observed return and gets no origin.
+pub(super) fn items_list_origin(
+    stack: &MenuStack,
+    snapshot: &kuluu_snapshot::SceneSnapshot,
+) -> Option<kuluu_render::input_mode::ItemListOrigin> {
+    let mut list = stack.clone();
+    while list
+        .current()
+        .is_some_and(|level| kuluu_render::hud::item_screen::is_item_submenu(level.kind))
+        && list.pop()
+    {}
+    if list.current()?.kind != MenuKind::Items {
+        return None;
+    }
+    kuluu_render::input_mode::ItemListOrigin::new(list, snapshot)
 }
 
 #[cfg(test)]

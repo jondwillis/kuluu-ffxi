@@ -324,7 +324,7 @@ pub(crate) fn text_input_system(
     mut bindings: ResMut<Bindings>,
     mut keybinds_state: ResMut<KeybindsStateRes>,
     mut mode: ResMut<InputMode>,
-    target: ResMut<Target>,
+    mut target: ResMut<Target>,
     mut scene_state: ResMut<SceneState>,
 
     mut slash_writers: SlashWriters,
@@ -352,25 +352,7 @@ pub(crate) fn text_input_system(
 
     let target_changed = target.is_changed();
 
-    if let InputMode::SubTarget(st) = &mut *mode {
-        let main_target_gone = matches!(
-            st.action,
-            kuluu_render::input_mode::SubTargetAction::PickSub
-        ) && st.pending_switch.is_none()
-            && target.id.is_none();
-        let close = main_target_gone
-            || st.pending_switch.is_some_and(|sent| {
-                target.id == Some(sent)
-                    || st
-                        .pending_since
-                        .is_some_and(|since| since.elapsed() >= SWITCH_ANSWER_TIMEOUT)
-            });
-        if close {
-            st.pending_switch = None;
-            st.pending_since = None;
-            *mode = InputMode::World;
-        }
-    }
+    close_settled_sub_target(&mut *mode, target.id, &scene_state.snapshot);
 
     let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
     // ChatInputPlugin reads synchronous handoffs and qualified deferred remainders from its own event stream.
@@ -567,6 +549,7 @@ pub(crate) fn text_input_system(
                     *mode = InputMode::World;
                     continue;
                 }
+                let item_use = state.item_origin.is_some();
                 if let Some(next) = handle_sub_target_key(
                     &ev.logical_key,
                     &bindings,
@@ -575,6 +558,12 @@ pub(crate) fn text_input_system(
                     &entities,
                     &cmd_tx.0,
                 ) {
+                    // The confirm takes the origin. Back on the Items list,
+                    // the pick stays the target (docs/items-window-observations.md).
+                    if item_use && state.item_origin.is_none() && matches!(next, InputMode::Menu(_))
+                    {
+                        target.id = state.candidate;
+                    }
                     *mode = next;
                 }
             }
@@ -1330,6 +1319,41 @@ fn push_local_tell_echo(scene_state: &mut SceneState, to: String, text: String) 
     });
 }
 
+/// Closes the sub-target picker once its wait has ended: a Switch Target
+/// answer landed or lapsed, the main target left, or the Items list it came
+/// from belongs to an earlier zone or character.
+fn close_settled_sub_target(
+    mode: &mut InputMode,
+    target: Option<u32>,
+    snapshot: &kuluu_snapshot::SceneSnapshot,
+) {
+    let InputMode::SubTarget(st) = mode else {
+        return;
+    };
+    let main_target_gone = matches!(
+        st.action,
+        kuluu_render::input_mode::SubTargetAction::PickSub
+    ) && st.pending_switch.is_none()
+        && target.is_none();
+    let item_list_gone = st
+        .item_origin
+        .as_ref()
+        .is_some_and(|origin| !origin.is_current(snapshot));
+    let close = main_target_gone
+        || item_list_gone
+        || st.pending_switch.is_some_and(|sent| {
+            target == Some(sent)
+                || st
+                    .pending_since
+                    .is_some_and(|since| since.elapsed() >= SWITCH_ANSWER_TIMEOUT)
+        });
+    if close {
+        st.pending_switch = None;
+        st.pending_since = None;
+        *mode = InputMode::World;
+    }
+}
+
 /// Menu actions that take retail's sub-target confirm step before firing:
 /// every spell, ability, weapon skill, ranged attack and usable item, SELF-only
 /// ones included (the cursor lands on the player and waits for Enter). Move,
@@ -1660,6 +1684,14 @@ fn handle_sub_target_key(
             cmd_tx,
             scene_state,
         );
+        // An Items window use returns to its list. The server's refusal of
+        // a sent use arrives while that list is up, as in the reference.
+        if let Some(origin) = state.item_origin.take() {
+            if origin.is_current(&scene_state.snapshot) {
+                return Some(InputMode::Menu(origin.list));
+            }
+            return Some(InputMode::World);
+        }
         if submitted == DynamicActionSubmission::Submitted {
             if let Some(continuation) = state
                 .provider_origin

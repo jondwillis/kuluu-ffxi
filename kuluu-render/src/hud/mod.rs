@@ -524,6 +524,9 @@ impl Plugin for HudPlugin {
                 item_screen::yield_compass_and_clock
                     .after(item_screen::update_item_screen_layout)
                     .after(menu_list::MenuListSet),
+                item_screen::reconcile_item_list_cursor
+                    .after(menu::refresh_dynamic_menu_rows)
+                    .before(item_screen::update_item_screen),
                 item_screen::update_item_screen.after(menu::refresh_dynamic_menu_rows),
                 item_screen::update_item_scrollbar.after(item_screen::update_item_screen),
                 item_screen::update_item_companion.after(item_screen::update_item_screen),

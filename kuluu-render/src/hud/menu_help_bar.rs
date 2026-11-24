@@ -559,6 +559,9 @@ pub const ITEM_DROP_CONFIRM_HELP: &str = "Dispose of item?";
 pub const RECYCLE_BIN_TITLE: &str = "Recycle Bin";
 pub const RECYCLE_BIN_HINT: &str = "Move an item to your inventory.";
 
+/// Help-bar hint while an Items window use waits for its target.
+const ITEM_TARGET_HINT: &str = "Select target to use item on.";
+
 /// Help-bar title and hint while the Items window's Options box has focus
 /// (.agents/skills/retail-observe/references/2026-09-11-items-window.md).
 const SORT_CONFIRM_HINT: &str = "Sort items?";
@@ -985,6 +988,23 @@ pub fn update_menu_help_bar(
                     &scene.snapshot,
                     sources.provider_input.is_some(),
                 ),
+                false,
+            )
+        }
+        // A use from the Items window keeps the window title and asks for the
+        // target (docs/items-window-observations.md).
+        InputMode::SubTarget(st)
+            if st
+                .item_origin
+                .as_ref()
+                .is_some_and(|origin| origin.is_current(&scene.snapshot)) =>
+        {
+            (
+                Some(BarContent {
+                    title: help_bar_title(MenuKind::Items).to_string(),
+                    counter: None,
+                    hint: ITEM_TARGET_HINT.to_string(),
+                }),
                 false,
             )
         }
@@ -1576,7 +1596,45 @@ mod tests {
 
         // An item target step entered from another menu has no observed bar.
         let other = InputMode::Menu(MenuStack::direct(MenuKind::Items));
-        app.insert_resource(InputMode::SubTarget(SubTargetState::open(action, 0, other)));
+        app.insert_resource(InputMode::SubTarget(SubTargetState::open(
+            action,
+            0,
+            other.clone(),
+        )));
+        app.update();
+        let world = app.world_mut();
+        let bar = world
+            .query_filtered::<&Node, With<MenuHelpBar>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(bar.display, Display::None);
+
+        // A use from the Items window keeps its title and asks for the target
+        // until the zone changes.
+        let snapshot = &mut world.resource_mut::<crate::snapshot::SceneState>().snapshot;
+        snapshot.stage = kuluu_snapshot::Stage::InZone;
+        snapshot.self_char_id = Some(7);
+        let snapshot = snapshot.clone();
+        let mut picker = SubTargetState::open(action, 0, other);
+        picker.item_origin =
+            crate::input_mode::ItemListOrigin::new(MenuStack::direct(MenuKind::Items), &snapshot);
+        app.insert_resource(InputMode::SubTarget(picker));
+        app.update();
+        let world = app.world_mut();
+        let title = world
+            .query_filtered::<&Text, With<MenuHelpTitle>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(title.0, "Items");
+        let hint = world
+            .query_filtered::<&Text, With<MenuHelpHint>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(hint.0, "Select target to use item on.");
+        world
+            .resource_mut::<crate::snapshot::SceneState>()
+            .snapshot
+            .zone_generation += 1;
         app.update();
         let world = app.world_mut();
         let bar = world
