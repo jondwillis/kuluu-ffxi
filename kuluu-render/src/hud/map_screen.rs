@@ -1,8 +1,10 @@
 mod marker_menu;
+mod placed_marker;
 mod self_marker;
 pub(crate) use marker_menu::update_map_marker_menu;
 use marker_menu::{spawn_page_arrows, spawn_slot_menu};
 pub use marker_menu::{MapPageArrow, MapSlotMenuRoot};
+use placed_marker::spawn_placed_markers;
 use self_marker::spawn_self_marker;
 pub(crate) use self_marker::{animate_map_self_marker, update_map_self_marker};
 pub use self_marker::{self_marker_blink, MapSelfFacing, MapSelfMarker, MapSelfPaint};
@@ -120,16 +122,6 @@ const MARKER_NAME_CARET: &str = "|";
 
 const TRACKED_MARKER_PX: f32 = 14.0;
 const TRACKED_MARKER_RING_PX: f32 = 2.0;
-
-/// Marker placement crosshair size (Markers submode).
-const PLACE_CURSOR_PX: f32 = 16.0;
-
-/// Placed-marker dot size and pool cap (per-zone user markers drawn on the map).
-const PLACED_MARKER_PX: f32 = 9.0;
-const PLACED_MARKER_POOL: usize = 32;
-
-/// Placed-marker fill, distinct from entity dots and the tracked-target color.
-const PLACED_MARKER_COLOR: Color = Color::srgb(1.0, 0.55, 0.10);
 
 /// Distinct color for the currently tracked (0x0F5) target, kept clear of the
 /// per-kind list palette and the minimap's target/lock colors.
@@ -1148,62 +1140,7 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
                         ));
                     });
                 spawn_self_marker(overlay_layer);
-                let phalf = PLACE_CURSOR_PX * 0.5;
-                overlay_layer.spawn((
-                    MapPlaceCursor,
-                    Node {
-                        position_type: PositionType::Absolute,
-                        width: Val::Px(PLACE_CURSOR_PX),
-                        height: Val::Px(PLACE_CURSOR_PX),
-                        margin: UiRect {
-                            left: Val::Px(-phalf),
-                            top: Val::Px(-phalf),
-                            ..default()
-                        },
-                        border: UiRect::all(Val::Px(2.0)),
-                        display: Display::None,
-                        ..default()
-                    },
-                    BorderColor::all(theme::CURSOR),
-                ));
-                let mhalf = PLACED_MARKER_PX * 0.5;
-                for slot in 0..PLACED_MARKER_POOL {
-                    overlay_layer
-                        .spawn((
-                            MapPlacedMarker { slot },
-                            Node {
-                                position_type: PositionType::Absolute,
-                                width: Val::Px(PLACED_MARKER_PX),
-                                height: Val::Px(PLACED_MARKER_PX),
-                                margin: UiRect {
-                                    left: Val::Px(-mhalf),
-                                    top: Val::Px(-mhalf),
-                                    ..default()
-                                },
-                                border: UiRect::all(Val::Px(1.0)),
-                                flex_direction: FlexDirection::Column,
-                                display: Display::None,
-                                border_radius: BorderRadius::MAX,
-                                ..default()
-                            },
-                            BackgroundColor(PLACED_MARKER_COLOR),
-                            BorderColor::all(Color::WHITE),
-                        ))
-                        .with_children(|dot| {
-                            dot.spawn((
-                                MapPlacedLabel { slot },
-                                Text::new(""),
-                                style::text_font(11.0),
-                                TextColor(theme::TITLE),
-                                Node {
-                                    position_type: PositionType::Absolute,
-                                    left: Val::Px(PLACED_MARKER_PX),
-                                    top: Val::Px(-2.0),
-                                    ..default()
-                                },
-                            ));
-                        });
-                }
+                spawn_placed_markers(overlay_layer);
             });
             root.spawn((
                 MapGridAnchor,
