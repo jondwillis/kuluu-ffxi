@@ -1,0 +1,198 @@
+{
+ "bead": "kuluu-next-mwmc.3.1.1",
+ "parent": "kuluu-next-mwmc.3.1",
+ "date": "2026-11-23",
+ "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+ "reference_local_changes": "none (git status clean in build/reference-november)",
+ "reference_executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+ "game": "30261102_0",
+ "game_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+ "reference_profiles": {
+  "A": "baseline-d43ihwi5",
+  "B": "baseline-m_2fai1r",
+  "C": "baseline-1mo8jea4"
+ },
+ "settings": "Launcher baseline profile, 1280x720 windowed, muted, empty texture and DAT overrides; effective-settings.json match=true for all three clients.",
+ "server": "Local LSB trial server (docker xi-trial-*), map UDP 58430.",
+ "capture_method": "Passive xi.events packet_out/packet_in listeners installed through the control port after zone readiness (packets.lua). Excluded noise ids: out 0x015; in 0x00D,0x00E,0x028,0x037,0x05E,0x061,0x063,0x067. Chat lines read from the control addon text_in log.",
+ "fixture": {
+  "shell": "Linkshell 5 'Surveyls' (existing). Every survey character holds Linkshell 513 at inventory 9 and Linkpearl 515 at inventory 14 of that shell.",
+  "A": "Surveyfivn (char 18, account sv5nat1114), Linkshell equipped as No.1, Southern San d'Oria.",
+  "B": "Surveyfivr (char 17, account sv5ref1114), staged offline to wear the Linkpearl as No.1, Southern San d'Oria (same zone as A).",
+  "C": "Surveythrn (char 14, account sv3nat1114), staged offline to wear the Linkpearl as No.1, East Ronfaure (other zone).",
+  "other_members_seen": "Surveyref and Surveytwor (other sessions, Linkshell holders) came online during the trial; they were only viewed, never targeted."
+ },
+ "wire_contracts": {
+  "provenance": "Observed bytes from the pinned reference in this trial. Offsets are from the packet start; byte 1 holds the size in 4-byte words; bytes 2-3 are the sequence.",
+  "c2s_0x077_change_permission": {
+   "size": 24,
+   "fields": {
+    "0x04": "target character name, 16 bytes, ASCII, NUL padded",
+    "0x14": "u8 group kind, 1 = linkshell",
+    "0x15": "u8 new rank: 2 = Pearlsack (To Sack), 3 = Linkpearl (To Pearl)",
+    "0x16": "u16 zero"
+   },
+   "examples": {
+    "To Sack Surveyfivr": "770c7a015375727665796669767200000000000001020000",
+    "To Pearl Surveyfivr": "770cfc035375727665796669767200000000000001030000",
+    "To Sack Surveythrn (other zone)": "770cb0035375727665797468726e00000000000001020000"
+   },
+   "count": "Exactly one packet per confirmed action; no packet when opening Link List or the member menu."
+  },
+  "c2s_0x071_kick": {
+   "size": 28,
+   "fields": {
+    "0x04": "6 bytes zero",
+    "0x0A": "u8 group kind, 1 = linkshell",
+    "0x0B": "u8 zero",
+    "0x0C": "target character name, 16 bytes, ASCII, NUL padded"
+   },
+   "example": "710e3d07000000000000010053757276657966697672000000000000",
+   "count": "One packet after Yes in the confirmation; none for No."
+  },
+  "s2c_to_target_on_rank_change": {
+   "order": [
+    "0x01F",
+    "0x0E0",
+    "0x020",
+    "0x01D"
+   ],
+   "timing": "All four in the same receive batch.",
+   "0x01F": "16 bytes: u32 quantity 1, u16 item id (514 Pearlsack or 515 Linkpearl), u8 container 0, u8 slot 14, u8 status 0. Example 1f083801010000000202000e00000000",
+   "0x0E0": "8 bytes: u8 linkshell slot 1, u8 inventory index 14. Example e0043801010e0000",
+   "0x020": "44 bytes: u32 quantity, u32 price 0, u16 item id, u8 container, u8 slot, u8 lock flag 0x13, then 24-byte item extra: u32 linkshell id 5, u16 0, u16 colour 0xF777, u8 item kind (1 shell, 2 sack, 3 pearl, 4 broken), packed name. Example 2016380101000000000000000202000e1305000000000077f702b55496159313fc0000000000000000000000",
+   "0x01D": "12 bytes inventory finish. Example 1d06380101120000ffff0300"
+  },
+  "s2c_to_target_on_kick": {
+   "order": [
+    "0x01F",
+    "0x0E0",
+    "0x020",
+    "0x01D",
+    "0x009",
+    "0x0DF"
+   ],
+   "0x01F": "item 515 stays, slot 14, status 0",
+   "0x0E0": "linkshell slot 1, inventory index 0 (slot emptied). Example e0047a0601000000",
+   "0x020": "item 515, lock flag 0x00, extra kind byte 4 (broken). Example 20167a0601000000000000000302000e0005000000000077f704b55496159313fc0000000000000000000000",
+   "0x009": "message id 0x006D at offset 0x0A. Example 09087a060000000000006d0000000000",
+   "0x0DF": "character update"
+  },
+  "s2c_to_initiator": "None for To Sack, To Pearl, or Kick. Other members not targeted receive nothing."
+ },
+ "log_lines": {
+  "rank_change": "No chat or system line in the initiator, the target, or a third member.",
+  "kick_target": "mode 121: 'You have been kicked out of the linkshell group.'",
+  "kick_initiator": "No line."
+ },
+ "menus": {
+  "link_list": "Rows sorted by name. Icon shows the member's item kind (shell, sack, pearl). Same-zone members show no zone; other-zone members show a short zone name (ERonfaure, SSandOria, SGustaberg). Help bar is empty on the list. Opening the list sent no UDP packet.",
+  "help_text": {
+   "Tell": "Send a chat message directly to this member.",
+   "To Sack": "Make this member an administrator.",
+   "To Pearl": "Remove administrator privileges and return to normal member.",
+   "Kick": "Remove this member from linkshell group."
+  },
+  "rank_matrix": {
+   "provenance": "Rows shown in the member side menu titled Linkshell when the viewer selects the member in Link List.",
+   "Linkshell holder": {
+    "self": "Tell",
+    "other Linkshell holder": "Tell",
+    "Pearlsack holder": "Tell, To Pearl, Kick",
+    "Linkpearl holder": "Tell, To Sack, Kick"
+   },
+   "Pearlsack holder": {
+    "Linkshell holder": "Tell, Kick (dim)",
+    "self": "Tell, Kick (dim)",
+    "other Pearlsack holder": "Tell, Kick (dim)",
+    "Linkpearl holder": "Tell, Kick (enabled)"
+   },
+   "Linkpearl holder": {
+    "Linkshell holder": "Tell",
+    "Pearlsack holder": "Tell",
+    "self": "Tell"
+   },
+   "dim_row": "A dim Kick is drawn with muted text; focused, its highlight is brown with pink text instead of yellow. Enter on it does nothing: no prompt and no packet."
+  },
+  "item_side_menu": {
+   "Pearlsack equipped": "Link List, Unequip, Create Pearl",
+   "Linkpearl equipped": "Link List, Unequip"
+  },
+  "after_to_sack_or_to_pearl": "No confirmation. The member menu and Link List close at once (menu link5 within 0.3 s) and the Linkshell item list returns with the cursor on the first row and help 'Select a Linkshell, Pearlsack, or Linkpearl.'. The Commands column is shown again.",
+  "kick_confirmation": "Kick opens a Yes|No window at the lower left: 'Remove <Name> from your linkshell group?'. No is selected; Yes is on the left; Left selects Yes. The help bar is empty and Link List stays drawn behind it.",
+  "after_kick_yes_or_no": "Both answers return to the Linkshell item list with the cursor on the first row, even when the chosen item was the second row. No sends nothing.",
+  "target_after_rank_change": "Target's own Linkshell window shows the new item kind on the next open: 'Pearlsack Surveyls' in green (equipped); To Pearl restores 'Linkpearl'.",
+  "target_after_kick": "Target's pearl row reads 'Linkpearl  Broken' and is dim; the pearl is unequipped."
+ },
+ "other_zone": "To Sack on a member in East Ronfaure sent the same 0x077 and the member received the same four packets. Link List shows the other zone name on that row.",
+ "offline_target": "With the member menu open on Surveythrn, that client shut down and its account went offline. Confirming To Pearl still sent 0x077 (770c18095375727665797468726e00000000000001030000), returned to the item list, and produced no s2c packet or log line. The trial server left the offline member's Pearlsack unchanged. That result is server behaviour, not a client contract.",
+ "reason_classes": {
+  "member menu rows, rank matrix, help text": "needs-fix (Kuluu has no Link List member menu in the recorded build)",
+  "0x077 To Sack/To Pearl request": "needs-fix",
+  "0x071 Kick request and confirmation": "needs-fix",
+  "target item update from 0x01F/0x0E0/0x020/0x01D": "needs-fix (unverified in Kuluu; check after implementation)",
+  "menu return to first row": "needs-fix",
+  "intended enhancements": "none"
+ },
+ "unobserved": [
+  "A Linkpearl holder viewing a different Linkpearl holder (expected Tell only; not captured).",
+  "Kick issued by the Linkshell holder (the sack holder's kick was captured; the request layout is expected to be the same).",
+  "Kick on a Pearlsack holder by the Linkshell holder.",
+  "Link List member data transport: no UDP packet appeared, so it likely uses the search server TCP port; not captured.",
+  "Retail server messages for rank change, if any; the LSB trial server sent none.",
+  "Linkshell No.2 (slot 2) rank changes."
+ ],
+ "cleanup": "All three clients exited with code 0. The drivers' post-exit offline poll failed because they had set HOME to the trial home, which hid the docker context; a separate check confirmed all three accounts offline and the owned processes absent. Restored offline: Surveythrn and Surveyfivr item 14 to Linkpearl 515 kind 3, char_equip Linkshell rows to inventory 9 (Surveyfivr's row re-inserted after the kick removed it), Surveythrn rotation 24 to 25. pre.txt and post.txt (inventory, equipment, position, linkshells) are identical.",
+ "artifacts": {
+  "artifacts/mwmc311-lsobs/ref.py": "d92970d5ab982453a207581d3a683e437002688fd92510ddfc1f3ddbf8aaa527",
+  "artifacts/mwmc311-lsobs/common.py": "c08c608b5dd23ceb66e3169e010961b922eea0b4e6b7c1dfadb255c174ff57bc",
+  "artifacts/mwmc311-lsobs/packets.lua": "c64b27042784adaa0b837092ce9df257cb76aba1e42c2ce4c4356a11fa8685de",
+  "artifacts/mwmc311-lsobs/dump.py": "5666b247e41c237ef9820f8152cb2ef1d55db4334708501bd6c7eb6962095262",
+  "artifacts/mwmc311-lsobs/log.py": "34e59ccc39b56c98f1aa37e943a8d09a4dfa5de511967b6c41cb3a62d9cc1953",
+  "artifacts/mwmc311-lsobs/pre.txt": "28ebc5516fbf4774dff6bb9ec931c47f9010b2db9ba27901a8d07bf35ef4d4aa",
+  "artifacts/mwmc311-lsobs/post.txt": "28ebc5516fbf4774dff6bb9ec931c47f9010b2db9ba27901a8d07bf35ef4d4aa",
+  "artifacts/mwmc311-lsobs/a1/identity.json": "8f4daf334bb364ad7c1cc6291910b6b05acb6eec130530eadf4e1aa1e5fadca9",
+  "artifacts/mwmc311-lsobs/b1/identity.json": "6a348247a2a2634a92bbc2fd769568402c79af2811e43cccbaade5269ceecfa1",
+  "artifacts/mwmc311-lsobs/c1/identity.json": "734e0dd06785758ab3cd386d0cacf33bfbc004f1b02d11400ec07f01b16eac54",
+  "artifacts/mwmc311-lsobs/a1/effective-settings.json": "e4305b4e8111261b695e0aa924f8a114f84c7913541c0578aace2b3f8be2ae41",
+  "artifacts/mwmc311-lsobs/b1/effective-settings.json": "33f1aa40216876154d8d51d68c88a0e95f916d3a2c5f5e38d1412b7854d4a4f1",
+  "artifacts/mwmc311-lsobs/c1/effective-settings.json": "df780ac7d877dd3fbbf49b3b5ec7b5ddf12e34a7daee15aa2689f59aca613895",
+  "artifacts/mwmc311-lsobs/a1/launch-cleanup.json": "bb4ad02ea03e8ed0ca9efc46061405c3d294a7f0a7a44139263de96329a95b86",
+  "artifacts/mwmc311-lsobs/b1/launch-cleanup.json": "bb4ad02ea03e8ed0ca9efc46061405c3d294a7f0a7a44139263de96329a95b86",
+  "artifacts/mwmc311-lsobs/c1/launch-cleanup.json": "bb4ad02ea03e8ed0ca9efc46061405c3d294a7f0a7a44139263de96329a95b86",
+  "artifacts/mwmc311-lsobs/a1/tosack-A-packets.json": "811cb7467aaa85282b96ef722211aeabfbbf8a7eee6f14635b8498f30f982232",
+  "artifacts/mwmc311-lsobs/b1/tosack-B-packets.json": "3d8d386fdc2638b2f23a8e617e9b0017c73c1847ca98999bcdf5a8549be00803",
+  "artifacts/mwmc311-lsobs/a1/tosackC-A-packets.json": "16261b6f63ea061630170818b4fc1c1f6a20509f6bcc31dd2ab94f1e17b04f34",
+  "artifacts/mwmc311-lsobs/c1/tosackC-C-packets.json": "0645b34e49819fc1c964af6f8b879242dd6eee2c9f3d23fbaafbb59f5b8eb224",
+  "artifacts/mwmc311-lsobs/a1/topearl-A-packets.json": "1476182c514c7496a6da91f96adb0e15146ab537c663f255b7a1d059ea9ffecb",
+  "artifacts/mwmc311-lsobs/b1/topearl-B-packets.json": "aaffe7db4e35bc89f2866af8471aea9d530691f36f033f2e8929420f506a9d34",
+  "artifacts/mwmc311-lsobs/c1/kick-C-packets.json": "492c6d9e988b869de2841fe37504914286669b05865f95d9729f152c0a264a28",
+  "artifacts/mwmc311-lsobs/b1/kick-B-packets.json": "c4bac0c4c9a7bb1370c916ef9e53a026b9949a39f76874fc8f7dbbcd2d7e68aa",
+  "artifacts/mwmc311-lsobs/a1/offline-A-packets.json": "3a19550b5ffcc0fe0b822421a7c06dedbd8f74f6eb8b8e765dc050c69a76c234",
+  "artifacts/mwmc311-lsobs/a1/m04.png": "9594167f2d152f6124033f73a30582b74d4b35f88a2b95932950dda777272fb3",
+  "artifacts/mwmc311-lsobs/a1/m06.png": "752f0c719f3e613bc348f9ed413dcf024bde19464e5dad1bbd429112db9aba7b",
+  "artifacts/mwmc311-lsobs/a1/m07-crop.png": "6a453c734fc8f7a83d4f31344458a0654ff19d0923ffbd67ad719ef5300cee56",
+  "artifacts/mwmc311-lsobs/a1/m08-crop.png": "87f73ebddc8ffd2caf6d7362258dc11521bd9805477296fe3cfbc5477d7e5609",
+  "artifacts/mwmc311-lsobs/a1/p02.png": "35aed2a87b386452add1ce542d2002612ecb3c289c7836daa28d381833573817",
+  "artifacts/mwmc311-lsobs/a1/o020304.png": "56e370b97f695333cd6afa075576a39724ff4558a2133e960a36ba7cb2662a8d",
+  "artifacts/mwmc311-lsobs/a1/p04-crop.png": "09d3c14193ec24025d1aa3b27911b8c6000a9263e3237fe8a4373428ed8cf12e",
+  "artifacts/mwmc311-lsobs/a1/f02-crop.png": "5ce44ae203a8f0c66150fbb36186b4ab9303a4b7617caa169f60fcb899d95efc",
+  "artifacts/mwmc311-lsobs/a1/f03-crop.png": "d221c1dc8b9f580743f6d801805b019bd7ffa05253b80910742aa6d17ddb1549",
+  "artifacts/mwmc311-lsobs/b1/s02.png": "ade9e43da7ececfb31564ad0b7175d97e5bcf95030c351fb3b41a1d93616c80c",
+  "artifacts/mwmc311-lsobs/b1/s03-crop.png": "c913998f09f7e2f6a409cb5208ebfb53c739b64a03469a4fd706e2200eb4a55f",
+  "artifacts/mwmc311-lsobs/b1/s06-crop.png": "99bc15cf8355a7a3fb5b9a493f9585edd416753ac2538eb5ee9010987053aeaa",
+  "artifacts/mwmc311-lsobs/b1/s09-crop.png": "667924f7913632a95bf7351c151e39ba57ec191756e67f66725cd7f1644d1896",
+  "artifacts/mwmc311-lsobs/b1/s10-crop.png": "e7dea84c0dc9667e0eb29bc0c88e990941a4e39bc5b64b25c669b4b5381dcd24",
+  "artifacts/mwmc311-lsobs/b1/x03-crop.png": "fd54ca1219162be6123aba9555fa2bd01b4e6f9265bde79defde8c5089388527",
+  "artifacts/mwmc311-lsobs/c1/q02-crop.png": "ec926d12fcf36ab09818af9ae9ca9c1089dd3bdb2a8939ad5f6ff087dc029010",
+  "artifacts/mwmc311-lsobs/c1/q04-crop.png": "a6d9bb36da9e336f6714aaa2993ff9967edb3d77a6fd594aae06d56e27191a9d",
+  "artifacts/mwmc311-lsobs/c1/q0506.png": "39163e7d6275056fac5ed38d2511e3a92a4647da5fc40b43a205e57a51bd1e0e",
+  "artifacts/mwmc311-lsobs/c1/k06.png": "691c44ee2bb714a352bc40bd0b41f18d4743e625226c68a6cd6046e278667bc3",
+  "artifacts/mwmc311-lsobs/c1/k08-crop.png": "d406d2d18b03a914c799c9387458ee93e7c17578185901f12c8098e462b2f7ed",
+  "artifacts/mwmc311-lsobs/c1/k13.png": "c91ddaefe233ee016a35bd6c933579a70026214584ba8153334a08a33ed6fad4",
+  "artifacts/mwmc311-lsobs/c1/k14.png": "1448c69cc66ef6e87224d1099b289f21aa73b386b96e5a54d488a43f320342d7",
+  "artifacts/mwmc311-lsobs/c1/k16-crop.png": "edab177568a1119e262ac459e00baf8e87d96544fa6a1df7a3c67df46c383318",
+  "artifacts/mwmc311-lsobs/kickcmp.png": "7aaf51d45bd5e011f8d09018628c61ad7426ccafd077d50eebab7a15950ea2ec",
+  "artifacts/mwmc311-lsobs/kickcmp2.png": "63d4420dd4513c857fcc114bd16bb9d5e67ab00b9a8261cea2f3016132e9d38b"
+ }
+}
