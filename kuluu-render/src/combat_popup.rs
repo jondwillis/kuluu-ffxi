@@ -5,8 +5,12 @@
 //!   another player character shows nothing, even in the party; a miss on one still shows. A new
 //!   popup on the same actor draws at the same place over an older one; popups do not stack.
 //! - Damage on another actor is near white over pink; damage on the local player is salmon
-//!   red; "Miss!" is light green. All have a dark outline and bold oblique wide glyphs, and
-//!   keep one screen size at any distance.
+//!   red; "Miss!" is light green. All have a dark outline and bold oblique glyphs, filled with a
+//!   vertical gradient. A popup shrinks with distance as the nameplate does, staying about twice
+//!   the nameplate's letter height.
+//! - Near the camera a settled number sits under the nameplate; far from it, the number rises
+//!   onto the nameplate line. A world drop below the nameplate anchor plus a fixed screen lift
+//!   reproduces both (docs/combat-popup-observations.md, "Placement, size and fill").
 //! - Each popup lives 21 frames at 30 fps: one fading-in frame, opaque to frame 13, then a
 //!   linear fade. During the first ten frames it bounces vertically in world space (a number
 //!   rises, drops and settles lower; "Miss!" mirrors that) and then holds still.
@@ -16,11 +20,11 @@
 //!
 //! docs/combat-popup-observations.md records the action-type and observer trials.
 //!
-//! Kuluu draws the text with its own DejaVu face and approximates the reference's vertical
-//! fill gradient with two tones.
+//! Kuluu draws the text with its own DejaVu face and builds the gradient from horizontal bands.
 
 use std::collections::{HashMap, VecDeque};
 
+use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use bevy::text::{Font, FontSource};
 use ffxi_dat::scheduler::StageKind;
@@ -29,6 +33,9 @@ use kuluu_snapshot::{CombatPopupResult, CombatPopupText, EntityKind, ViewerEvent
 use crate::camera::{nameplate_anchor, OperatorCamera};
 use crate::components::{InGameEntity, MountedRider, WorldEntity};
 use crate::hud::style::Length;
+use crate::nameplate_billboard::{
+    legibility_scale_for_view_depth, scale_for_view_depth, NameplateLettering,
+};
 use crate::scene::NameplateLocator;
 use crate::scheduler_runtime::{tick_active_schedulers, SchedulerStageEvent};
 use crate::snapshot::{EventLog, SceneState};
@@ -57,31 +64,43 @@ const SKILLCHAIN_DELAY_SECS: f32 = 0.9;
 /// How long skillchain damage waits for the additional-effect stage before it shows anyway.
 const SKILLCHAIN_FALLBACK_SECS: f32 = 8.0;
 
-/// Horizontal stretch of the glyphs. The reference numerals are wider than they are tall
-/// (a two-digit number spans about three times its height); its "Miss!" is less stretched.
-const NUMBER_STRETCH: f32 = 1.9;
+/// Horizontal stretch of the glyphs. A reference numeral is about as wide as it is tall: a
+/// two-digit number spans about 2.1 times its height, and "Miss!" four times.
+const NUMBER_STRETCH: f32 = 1.3;
 const MISS_STRETCH: f32 = 1.3;
-/// Upper fraction of the glyph box drawn in the upper fill tone.
-const UPPER_TONE_FRACTION: f32 = 52.0;
+/// Horizontal bands that make up the vertical fill gradient. At full size each band is about
+/// two pixels of a 720-line frame, too fine to show as steps.
+const FILL_BANDS: usize = 12;
+/// Where the numerals' tops and baseline fall in the text line box, as fractions of its height
+/// (the face's cap height and ascent over its line height). The gradient runs between them, so
+/// the glyphs, not the empty line space, span the measured top and bottom colours.
+const GLYPH_TOP: f32 = 0.17;
+const GLYPH_BASELINE: f32 = 0.8;
 /// Outline thickness at UI Scale 1.
 const OUTLINE: Length = Length::points(1.5);
 const OUTLINE_COLOR: Color = Color::BLACK;
 const NUMBER_SIZE: Length = Length::points(33.0);
 const MISS_SIZE: Length = Length::points(28.0);
 
-/// The three observed fill styles, as (upper, lower) tones.
+/// The three observed fill styles, as the (top, bottom) ends of their vertical gradient. The
+/// damage-on-monster ends are measured; the other two extend the measured upper and lower
+/// half tones to the glyph edges.
 const OTHER_DAMAGE_FILL: (Color, Color) =
-    (Color::srgb_u8(255, 245, 243), Color::srgb_u8(250, 200, 200));
+    (Color::srgb_u8(252, 248, 248), Color::srgb_u8(251, 194, 194));
 const SELF_DAMAGE_FILL: (Color, Color) =
-    (Color::srgb_u8(247, 124, 120), Color::srgb_u8(242, 106, 101));
-const MISS_FILL: (Color, Color) = (Color::srgb_u8(225, 255, 225), Color::srgb_u8(180, 236, 180));
+    (Color::srgb_u8(248, 128, 124), Color::srgb_u8(240, 100, 96));
+const MISS_FILL: (Color, Color) = (Color::srgb_u8(230, 255, 230), Color::srgb_u8(172, 232, 172));
 
-/// World-space drop below the nameplate anchor of the popup's resting point on its first
-/// opaque frame, fitted on the player: a settled number centres on the top of the head and a
-/// settled "Miss!" a little lower. Kuluu's nameplate anchor stands in for the reference anchor,
-/// which is not identified; on a hare the reference number sits somewhat lower than this.
-const NUMBER_DROP: f32 = 0.24;
-const MISS_DROP: f32 = 0.55;
+/// World-space drop below the nameplate anchor of the popup's first opaque frame. With the
+/// number's settled bounce it rests 0.5 yalm under the anchor, then [`POPUP_LIFT`] raises it on
+/// screen. The reference offset below the name fits that pair at every observed depth: about
+/// 34 px under a near hare's name, on the name line over far hares and large models. "Miss!" is
+/// fitted on the player only.
+const NUMBER_DROP: f32 = 0.41;
+const MISS_DROP: f32 = 0.65;
+/// Screen-space rise of every popup above its projected point: half the full-size numeral
+/// height. It does not shrink with distance, which is what brings a far number up to the name.
+const POPUP_LIFT: Length = Length::points(12.0);
 
 /// Vertical world offset per 30 fps frame from the first visible frame, up positive. The last
 /// value holds for the rest of the popup's life. Measured at the player's depth, where one
@@ -459,6 +478,14 @@ fn shows_on_screen(
     }
 }
 
+/// Colour of fill band `band`, counted from the top: the gradient sampled at the band's middle,
+/// interpolated in sRGB like the measured pixel values.
+fn band_color((top, bottom): (Color, Color), band: usize) -> Color {
+    let middle = (band as f32 + 0.5) / FILL_BANDS as f32;
+    let t = ((middle - GLYPH_TOP) / (GLYPH_BASELINE - GLYPH_TOP)).clamp(0.0, 1.0);
+    Color::from(top.to_srgba().mix(&bottom.to_srgba(), t))
+}
+
 fn glyph_font(face: &CombatPopupFont, size: Length) -> TextFont {
     TextFont {
         font: FontSource::Handle(face.0.clone()),
@@ -479,7 +506,7 @@ fn spawn_popup(
         CombatPopupText::Miss => "Miss!".to_string(),
     };
     tracing::debug!(target: "combat", "POPUP target={} text={text} style={style:?}", result.target_id);
-    let (upper, lower) = style.fill();
+    let (top, bottom) = style.fill();
     let size = style.size();
     let outline = OUTLINE.rem();
     commands
@@ -493,6 +520,7 @@ fn spawn_popup(
             Node {
                 position_type: PositionType::Absolute,
                 display: Display::None,
+                margin: UiRect::top(-POPUP_LIFT.val()),
                 ..default()
             },
             UiTransform {
@@ -522,32 +550,44 @@ fn spawn_popup(
                     ));
                 }
             }
+            // The in-flow layer sizes the popup and shows the bottom colour; each band above
+            // clips a copy of the text to its slice of the glyph box.
             popup.spawn((
-                PopupGlyph(lower),
+                PopupGlyph(bottom),
                 Text::new(text.clone()),
                 glyph_font(face, size),
-                TextColor(lower),
+                TextColor(bottom),
                 TextLayout::no_wrap(),
             ));
-            popup
-                .spawn(Node {
-                    position_type: PositionType::Absolute,
-                    left: Val::ZERO,
-                    top: Val::ZERO,
-                    width: Val::Percent(100.0),
-                    height: Val::Percent(UPPER_TONE_FRACTION),
-                    overflow: Overflow::clip(),
-                    ..default()
-                })
-                .with_children(|clip| {
-                    clip.spawn((
-                        PopupGlyph(upper),
-                        Text::new(text),
-                        glyph_font(face, size),
-                        TextColor(upper),
-                        TextLayout::no_wrap(),
-                    ));
-                });
+            let band_height = 100.0 / FILL_BANDS as f32;
+            for band in 0..FILL_BANDS - 1 {
+                let color = band_color((top, bottom), band);
+                popup
+                    .spawn(Node {
+                        position_type: PositionType::Absolute,
+                        left: Val::ZERO,
+                        top: Val::Percent(band as f32 * band_height),
+                        width: Val::Percent(100.0),
+                        height: Val::Percent(band_height),
+                        overflow: Overflow::clip(),
+                        ..default()
+                    })
+                    .with_children(|clip| {
+                        clip.spawn((
+                            PopupGlyph(color),
+                            Text::new(text.clone()),
+                            glyph_font(face, size),
+                            TextColor(color),
+                            TextLayout::no_wrap(),
+                            Node {
+                                position_type: PositionType::Absolute,
+                                left: Val::ZERO,
+                                top: Val::Percent(-100.0 * band as f32),
+                                ..default()
+                            },
+                        ));
+                    });
+            }
         });
 }
 
@@ -563,15 +603,64 @@ type ActorAnchorQuery<'w, 's> = Query<
     Without<CombatPopup>,
 >;
 
-/// Ages every popup, places it over its target's projected anchor and applies its opacity.
-/// A popup whose target left the scene goes with it.
+/// The depth factor an overhead name of `lettering` takes at this view depth, relative to its
+/// full size, or `None` where names are not drawn. It mirrors the plate sizing in
+/// `nameplate_billboard`: legible lettering keeps its floor; the baseline letterings follow the
+/// raw depth ramp, except that the local player's own name stays full size.
+fn name_depth_scale(
+    lettering: NameplateLettering,
+    view_depth_yalms: f32,
+    is_self: bool,
+) -> Option<f32> {
+    let legible = legibility_scale_for_view_depth(view_depth_yalms)?;
+    Some(match lettering {
+        NameplateLettering::Legible => legible,
+        NameplateLettering::Owned | NameplateLettering::ShapeGroup if is_self => 1.0,
+        NameplateLettering::Owned | NameplateLettering::ShapeGroup => {
+            scale_for_view_depth(view_depth_yalms).unwrap_or(legible)
+        }
+    })
+}
+
+/// What a popup needs to size itself like the name over its target.
+#[derive(SystemParam)]
+struct NameScale<'w> {
+    state: Res<'w, SceneState>,
+    lettering: Option<Res<'w, NameplateLettering>>,
+}
+
+impl NameScale<'_> {
+    fn at(&self, target_id: u32, view_depth: f32) -> Option<f32> {
+        name_depth_scale(
+            self.lettering.as_deref().copied().unwrap_or_default(),
+            view_depth,
+            self.state.snapshot.self_char_id == Some(target_id),
+        )
+    }
+}
+
+/// The text layers under each popup, for the per-frame opacity pass.
+#[derive(SystemParam)]
+struct PopupLayers<'w, 's> {
+    children: Query<'w, 's, &'static Children>,
+    glyphs: Query<'w, 's, (&'static PopupGlyph, &'static mut TextColor)>,
+}
+
+/// Ages every popup, places it over its target's projected anchor, scales it with the
+/// target's nameplate and applies its opacity. A popup whose target left the scene goes with it.
 fn layout_combat_popups(
     time: Res<Time>,
+    names: NameScale,
     cam_q: Query<(&Camera, &Transform), With<OperatorCamera>>,
     actors: ActorAnchorQuery,
-    mut popups: Query<(Entity, &mut CombatPopup, &mut Node, &Children)>,
-    children: Query<&Children>,
-    mut glyphs: Query<(&PopupGlyph, &mut TextColor)>,
+    mut popups: Query<(
+        Entity,
+        &mut CombatPopup,
+        &mut Node,
+        &mut UiTransform,
+        &Children,
+    )>,
+    mut text_layers: PopupLayers,
     mut commands: Commands,
 ) {
     if popups.is_empty() {
@@ -589,7 +678,7 @@ fn layout_combat_popups(
         ))
     });
     let dt = time.delta_secs();
-    for (entity, mut popup, mut node, layers) in &mut popups {
+    for (entity, mut popup, mut node, mut transform, layers) in &mut popups {
         let frame = popup.age * FRAME_RATE;
         popup.age += dt;
         let (Some(alpha), Some(anchor)) = (popup_alpha(frame), anchors.get(&popup.target_id))
@@ -601,23 +690,26 @@ fn layout_combat_popups(
             .zip(camera.as_ref())
             .and_then(|(anchor, (camera, global, size))| {
                 let world = anchor + Vec3::Y * popup_rise(popup.style, frame);
+                let depth = (world - global.translation()).dot(*global.forward());
+                let scale = names.at(popup.target_id, depth)?;
                 let point = camera.world_to_viewport(global, world).ok()?;
-                Some(point / *size * 100.0)
+                Some((point / *size * 100.0, scale))
             });
         match screen {
-            Some(at) => {
+            Some((at, scale)) => {
                 node.display = Display::Flex;
                 node.left = Val::Vw(at.x);
                 node.top = Val::Vh(at.y);
+                transform.scale = Vec2::new(popup.style.stretch() * scale, scale);
             }
             None => node.display = Display::None,
         }
         let mut stack: Vec<Entity> = layers.iter().collect();
         while let Some(layer) = stack.pop() {
-            if let Ok((glyph, mut color)) = glyphs.get_mut(layer) {
+            if let Ok((glyph, mut color)) = text_layers.glyphs.get_mut(layer) {
                 color.0 = glyph.0.with_alpha(glyph.0.alpha() * alpha);
             }
-            if let Ok(nested) = children.get(layer) {
+            if let Ok(nested) = text_layers.children.get(layer) {
                 stack.extend(nested.iter());
             }
         }

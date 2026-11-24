@@ -240,7 +240,11 @@ fn a_popup_spawns_over_its_target_and_is_gone_after_its_lifetime() {
         .iter(app.world())
         .map(|(_, text)| text.0.clone())
         .collect();
-    assert_eq!(texts.len(), 10, "eight outline copies and two fill tones");
+    assert_eq!(
+        texts.len(),
+        8 + FILL_BANDS,
+        "eight outline copies, the in-flow fill and one copy per upper band"
+    );
     assert!(texts.iter().all(|t| t == "42"));
     for _ in 0..8 {
         advance(&mut app, 0.1);
@@ -325,4 +329,55 @@ fn omitting_the_popup_plugin_removes_only_popups() {
         .is_some());
     advance(&mut with, CALLBACK_FALLBACK_SECS + 0.05);
     assert_eq!(popups(&mut with).len(), 1);
+}
+
+#[test]
+fn the_fill_runs_from_the_top_colour_to_the_bottom_colour_without_a_step() {
+    let fill = PopupStyle::OtherDamage.fill();
+    let greens: Vec<f32> = (0..FILL_BANDS)
+        .map(|band| band_color(fill, band).to_srgba().green)
+        .collect();
+    assert!(greens.windows(2).all(|w| w[1] <= w[0]), "{greens:?}");
+    // Bands over the glyphs step evenly; bands in the empty line space hold the end colours.
+    let glyph_bands: Vec<f32> = greens
+        .iter()
+        .copied()
+        .filter(|g| *g < fill.0.to_srgba().green - 1e-5 && *g > fill.1.to_srgba().green + 1e-5)
+        .collect();
+    assert!(glyph_bands.len() >= 5, "{greens:?}");
+    let step = glyph_bands[0] - glyph_bands[1];
+    assert!(step > 0.0);
+    assert!(glyph_bands
+        .windows(2)
+        .all(|w| (w[0] - w[1] - step).abs() < 1e-4));
+    assert!((greens[0] - fill.0.to_srgba().green).abs() < 1e-5);
+    assert!((greens[FILL_BANDS - 1] - fill.1.to_srgba().green).abs() < 1e-5);
+}
+
+#[test]
+fn a_settled_number_rests_half_a_yalm_under_the_anchor() {
+    let settled = popup_rise(PopupStyle::OtherDamage, 12.0);
+    assert!((settled + 0.51).abs() < 0.01, "{settled}");
+    assert!(POPUP_LIFT.pt() > 0.0);
+}
+
+#[test]
+fn numerals_are_about_as_wide_as_they_are_tall() {
+    assert!((1.2..=1.4).contains(&PopupStyle::OtherDamage.stretch()));
+}
+
+#[test]
+fn popups_size_like_the_name_over_their_target() {
+    use NameplateLettering::*;
+    assert_eq!(name_depth_scale(Owned, 3.0, false), Some(1.0));
+    assert_eq!(
+        name_depth_scale(Owned, 30.0, false),
+        scale_for_view_depth(30.0)
+    );
+    assert_eq!(name_depth_scale(Owned, 30.0, true), Some(1.0));
+    assert_eq!(
+        name_depth_scale(Legible, 30.0, false),
+        legibility_scale_for_view_depth(30.0)
+    );
+    assert_eq!(name_depth_scale(ShapeGroup, 0.5, false), None);
 }
