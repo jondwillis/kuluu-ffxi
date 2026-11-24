@@ -9339,7 +9339,7 @@
    "family": "items",
    "scenario": "Items window after a refused use",
    "status": "different",
-   "bead": "kuluu-next-zdd.53",
+   "bead": "kuluu-next-zdd.84",
    "evidence": "artifacts/parity-survey-61fc/w3/pairs/p60-tconf.png",
    "reason_class": "needs-fix",
    "reason": "Reference keeps the Items window and description open; Kuluu closes it. Not re-trialled after 64a24687: the zdd.53 trial did not stage a refused use.",
