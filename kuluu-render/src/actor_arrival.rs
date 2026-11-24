@@ -584,9 +584,9 @@ mod tests {
                 Some(&EnhancedActorArrivalAvailable),
                 Some(&reference)
             ));
-            assert_eq!(
-                reference,
-                GraphicsSettings::for_level(preset, FidelityMode::Reference)
+            assert!(
+                !GraphicsSettings::for_level(preset, FidelityMode::Reference)
+                    .enhanced_actor_arrival
             );
         }
     }

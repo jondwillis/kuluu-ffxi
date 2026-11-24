@@ -10,8 +10,8 @@ Graphics presets have two axes:
 `GraphicsSettings::for_level(quality, fidelity)` returns one cell of the table.
 
 - An Enhanced cell is the preset table from before this change (`for_preset`). Its values did not change.
-- A Reference cell is the Enhanced cell after `reference_clamped`. That function sets each enhancement lever to its reference value.
-- In Reference, quality changes only cost levers and reference Config fields. Every level draws the authored zone lamps.
+- A Reference cell is the Enhanced cell after `reference_clamped`, at the full Clipping Plane distance. `reference_clamped` sets each enhancement lever to its reference value.
+- In Reference, quality changes only cost levers. Every level draws the authored zone lamps at the full draw distance.
 - Enhanced also covers an explicit departure from the reference, such as Dynamic Lights Off.
 
 ## Lever classification
@@ -31,7 +31,7 @@ Evidence identities, unless a row states otherwise: reference pin `4cb22de`, gam
 | `dynamic_lights` | reference-visible (Lamps); Off is a reduction; Lamps + Shadows is an enhancement | Lamps (`Vanilla`) at every level | Own San d'Oria Mog House, fixed crops: reference 63.8/63.7/48.0/68.6, Kuluu Lamps 54.4/54.1/47.4/70.2, Off 34.2/34.0/18.0/16.6 (`artifacts/gomb-c7a1/pair-mh-lamps.png`, `pair-mh-lightsoff.png`; kuluu-next-gomb). The reference has no Config switch for these lamps (`docs/config-page-observations.md`). |
 | `shadowed_lights`, `light_flicker` | enhancement sub-levers | per level; inert while lights are Lamps | Used only with Lamps + Shadows. Flicker belongs to `EnhancedLampFlickerPlugin`; the waveform has no reference counterpart (`zone_point_lights.rs`, `docs/optional-lamp-flicker-recovery-verification.json`). |
 | `model_light_count` | cost; reference value unknown | per level (4 at Minimum, 8 at Low to High) | How many authored lights the original applies to one model is not observed. Rooms with one lamp, such as the Mog House, do not show a difference. |
-| `draw_distance_scale` | reference Config field (Clipping Plane) from 0.5 to 1.0; enhancement above 1.0 | per level, at most 1.0 | Clipping Plane positions 0 to 25 set both original draw factors to (value + 25) × 0.02, from 0.50 to 1.00. Far West Ronfaure trees disappear at the minimum (`docs/config-field-consumer-trials-20261120.json`). Kuluu also scales the zone fog range by this factor. The original fog response to Clipping Plane is not observed. |
+| `draw_distance_scale` | reference Config field (Clipping Plane) from 0.5 to 1.0; enhancement above 1.0 | 1.0 in every cell; a user value from 0.5 to 1.0 keeps Reference | Clipping Plane positions 0 to 25 set both original draw factors to (value + 25) × 0.02, from 0.50 to 1.00. Far West Ronfaure trees disappear at the minimum (`docs/config-field-consumer-trials-20261120.json`). Kuluu also scales the zone fog range by this factor, and the original fog response is not observed. At 0.5 the Mog House walls fell from 54.6 to 36.9 mean luma (reference 63.8), so no Reference cell lowers it (`artifacts/fk50.36-c7a1/k2`, `k3`). The Config field binding belongs to kuluu-next-vxne.6. |
 | `anti_aliasing` (MSAA, TAA, DLSS) | enhancement | Off | No original Config field (`artifacts/vxne2-spec/*.json`). The edge treatment of reference frames is not measured. |
 | `neural_uplift` and NR strengths, `dlss_quality` | enhancement | NR off; tiers kept | Host DLSS features. They act only while DLSS is the anti-aliasing mode. |
 | `texture_filtering` | enhancement above Bilinear; reference 3D sampling unknown | Bilinear | Reference HUD draws use nearest magnification and linear minification. Zone, model and cloud sampling are not observed (`docs/reference-citation-graphics-contracts.json`, line 432 entry). The anisotropic levels are Kuluu host choices. |
@@ -79,7 +79,7 @@ The other enhancement levers have no plugin owner yet. They are runtime switches
 `kuluu/src/graphics_store.rs` reads files field by field.
 
 - A file without `fidelity` predates this change. `GraphicsSettings::adopt_legacy_preset` assigns its axis.
-  - Preset Minimum becomes Reference Minimum, which turns the authored lamps back on.
+  - Preset Minimum becomes the Reference Minimum cell. The authored lamps come back on and the draw distance returns to 1.0.
   - Every other preset, Custom included, keeps all its levers and becomes Enhanced.
 - A file with `fidelity: "Reference"` whose levers leave the clamp loads as Enhanced. Only a hand edit can cause this.
 

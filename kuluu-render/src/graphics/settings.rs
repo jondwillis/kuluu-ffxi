@@ -1019,13 +1019,19 @@ const RENDER_SCALE_SLOTS: &[f32] = &[0.5, 0.67, 0.75, 0.85, 1.0, 1.25, 1.5, 2.0]
 impl GraphicsSettings {
     /// Settings for one cell of the preset table: a quality level on one
     /// fidelity axis. A Reference cell is the Enhanced cell after
-    /// [`Self::reference_clamped`], so the two axes of a level differ only in
-    /// enhancement levers.
+    /// [`Self::reference_clamped`], at the full Clipping Plane distance.
     pub fn for_level(preset: QualityPreset, fidelity: FidelityMode) -> Self {
         let enhanced = Self::for_preset(preset);
         match fidelity {
             FidelityMode::Enhanced => enhanced,
-            FidelityMode::Reference => enhanced.reference_clamped(),
+            FidelityMode::Reference => Self {
+                // Kuluu scales the zone fog range with this lever too, and the
+                // original fog response to Clipping Plane is unobserved. A
+                // lower value darkened the Mog House walls by 40%
+                // (artifacts/fk50.36-c7a1), so cells keep the Config default.
+                draw_distance_scale: ffxi_dat::mzb::RETAIL_DRAW_DISTANCE_SCALE,
+                ..enhanced.reference_clamped()
+            },
         }
     }
 
@@ -1583,7 +1589,10 @@ impl GraphicsSettings {
     /// keeps its levers on the Enhanced axis.
     pub fn adopt_legacy_preset(&mut self) {
         if self.preset == QualityPreset::Minimum {
-            *self = self.reference_clamped();
+            *self = Self {
+                draw_distance_scale: ffxi_dat::mzb::RETAIL_DRAW_DISTANCE_SCALE,
+                ..self.reference_clamped()
+            };
         } else {
             self.fidelity = FidelityMode::Enhanced;
         }
@@ -4165,7 +4174,14 @@ mod tests {
             assert_eq!(enhanced.fidelity, FidelityMode::Enhanced, "{preset:?}");
             assert_eq!(reference.preset, preset);
             assert_reference_levers(&reference, &format!("Reference {preset:?}"));
-            assert_eq!(reference, enhanced.reference_clamped(), "{preset:?}");
+            assert_eq!(
+                reference,
+                GraphicsSettings {
+                    draw_distance_scale: ffxi_dat::mzb::RETAIL_DRAW_DISTANCE_SCALE,
+                    ..enhanced.reference_clamped()
+                },
+                "{preset:?}"
+            );
             // Cost levers and reference Config fields follow the quality level
             // on both axes.
             assert_eq!(reference.shadow_map_size, enhanced.shadow_map_size);
@@ -4183,13 +4199,12 @@ mod tests {
             assert_eq!(reference.render_scale, enhanced.render_scale);
             assert_eq!(
                 reference.draw_distance_scale,
-                enhanced
-                    .draw_distance_scale
-                    .min(ffxi_dat::mzb::RETAIL_DRAW_DISTANCE_SCALE)
+                ffxi_dat::mzb::RETAIL_DRAW_DISTANCE_SCALE,
+                "{preset:?}: cells keep the full Clipping Plane distance"
             );
         }
         let lowest = GraphicsSettings::for_level(QualityPreset::Minimum, FidelityMode::Reference);
-        assert_eq!(lowest.draw_distance_scale, 0.5, "Clipping Plane minimum");
+        assert_eq!(lowest.dynamic_lights, DynamicLights::Vanilla);
         assert_eq!(
             GraphicsSettings::default(),
             GraphicsSettings::for_level(QualityPreset::Low, FidelityMode::Reference)

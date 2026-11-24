@@ -42,7 +42,7 @@ def prepare_graphics_profile(env, profile, ui_scale=1.0):
     settings = {
         'preset': 'Minimum', 'fidelity': 'Reference', 'fps_cap': 30, 'vsync': True,
         'anti_aliasing': 'Off', 'texture_filtering': 'Vanilla',
-        'draw_distance_scale': 0.5, 'dynamic_lights': 'Vanilla',
+        'draw_distance_scale': 1.0, 'dynamic_lights': 'Vanilla',
         'shadow_max_distance': 100.0, 'shadowed_lights': 0,
         'light_flicker': False, 'model_light_count': 4,
         'character_shadow_cast': False, 'zone_shadow_cast': False,
