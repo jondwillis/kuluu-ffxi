@@ -333,14 +333,14 @@ mod tests {
         for map in RegionMap::ALL {
             assert_eq!(RegionMap::from_page(map.page()), Some(map));
             assert_eq!(open_map(&page(map.page())), Some(map));
-            // The chat log hides under each page as it does under the Map screen.
-            assert!(super::super::map_screen::full_screen_map_open(&page(
-                map.page()
-            )));
+            // The chat log hides under each page.
+            assert!(page_open(&page(map.page())));
         }
-        assert!(!super::super::map_screen::full_screen_map_open(&page(
-            MenuPageId::ROOT
-        )));
+        assert!(!page_open(&page(MenuPageId::ROOT)));
+        // The Map screen leaves the log to its idle hide.
+        let mut map_screen = MenuStack::root();
+        map_screen.push(MenuKind::Map);
+        assert!(!page_open(&InputMode::Menu(map_screen)));
         assert_eq!(open_map(&page(CONQUEST_PAGE)), None);
         assert_eq!(open_map(&InputMode::World), None);
     }

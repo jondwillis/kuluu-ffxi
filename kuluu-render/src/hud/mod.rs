@@ -549,6 +549,7 @@ impl Plugin for HudPlugin {
                 map_screen::update_map_widescan_dots.after(map_screen::update_map_view),
                 map_screen::update_map_placed_markers,
                 map_screen::update_map_self_marker,
+                map_screen::animate_map_self_marker,
                 map_screen::update_map_panel,
                 map_screen::update_map_side_menu,
                 map_screen::publish_stop_tracking_prompt,

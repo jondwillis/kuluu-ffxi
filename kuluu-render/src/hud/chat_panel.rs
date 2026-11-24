@@ -743,7 +743,7 @@ pub fn update_chat_panel(
         || log_settings.as_ref().is_some_and(|log| log.is_changed())
         || prompt.as_ref().is_some_and(|prompt| prompt.is_changed());
     let held = prompt.as_ref().and_then(|prompt| prompt.0.as_ref());
-    let map_covers_log = crate::hud::map_screen::full_screen_map_open(&mode);
+    let region_map_covers_log = crate::hud::region_maps::page_open(&mode);
 
     let mut all = refill.then(|| rendered_chat(&state));
 
@@ -850,9 +850,10 @@ pub fn update_chat_panel(
         if node.height != want_h {
             node.height = want_h;
         }
-        // The reference draws no chat log over the Map window or a Region
-        // Info expansion map (kuluu-next-d5xd, kuluu-next-zdd.23.8).
-        let want_visibility = if map_covers_log {
+        // The reference draws no chat log over a Region Info expansion map
+        // (kuluu-next-zdd.23.8). Over the Map window the log keeps its usual
+        // idle hide: a new line shows it and it idles out again.
+        let want_visibility = if region_map_covers_log {
             Visibility::Hidden
         } else if chat_expanded || decay.drawn_rows > 0.0 {
             Visibility::Inherited

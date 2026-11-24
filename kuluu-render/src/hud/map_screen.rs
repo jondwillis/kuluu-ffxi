@@ -1,3 +1,8 @@
+mod self_marker;
+use self_marker::spawn_self_marker;
+pub(crate) use self_marker::{animate_map_self_marker, update_map_self_marker};
+pub use self_marker::{self_marker_blink, MapSelfFacing, MapSelfMarker, MapSelfPaint};
+
 use std::collections::HashMap;
 
 use bevy::prelude::*;
@@ -127,18 +132,13 @@ pub(crate) const TRACKED_MARKER_COLOR: Color = Color::srgb(1.0, 0.30, 0.95);
 /// pixels across at 1280x720.
 const WIDESCAN_DOT_PX: f32 = 4.0;
 
-/// Retail marks the wide-scan list's selected entry with a large orange
-/// crosshair centered on the entity (vanilla Wide Scan reference, kuluu-lf42).
-const WIDESCAN_CURSOR_CROSS_SPAN_PX: f32 = 56.0;
+/// The reference marks the Wide Scan list's selected entry with an orange
+/// crosshair centred on the entity. Each arm is about 114 px long at 1280x720
+/// and darkens toward its end.
+const WIDESCAN_CURSOR_CROSS_SPAN_PX: f32 = 114.0;
 const WIDESCAN_CURSOR_CROSS_THICKNESS_PX: f32 = 2.0;
-/// The player's own position on the Map: a thin orange crosshair with a small
-/// red dot at its centre, as the reference draws it (kuluu-next-d5xd).
-const SELF_CROSS_SPAN_PX: f32 = 112.0;
-const SELF_CROSS_THICKNESS_PX: f32 = 1.5;
-const SELF_CROSS_COLOR: Color = WIDESCAN_CURSOR_COLOR;
-const SELF_DOT_PX: f32 = 7.0;
-const SELF_DOT_COLOR: Color = Color::Srgba(bevy::color::palettes::css::RED);
-const WIDESCAN_CURSOR_COLOR: Color = Color::srgba(1.0, 0.35, 0.10, 0.90);
+const WIDESCAN_CURSOR_COLOR: Color = Color::srgb_u8(223, 93, 24);
+const WIDESCAN_CURSOR_END_COLOR: Color = Color::srgb_u8(86, 44, 15);
 
 /// The Map screen's four sub-modes. Retail opens on a floating command submenu
 /// (Markers / Wide Scan / Change Map); selecting a row drills into that mode.
@@ -461,10 +461,6 @@ pub struct MapWidescanCursorMarker;
 #[derive(Component)]
 pub struct MapPlaceCursor;
 
-/// The player's crosshair and dot on the Map surface.
-#[derive(Component)]
-pub struct MapSelfMarker;
-
 #[derive(Component, Clone, Copy)]
 pub struct MapPlacedMarker {
     pub slot: usize,
@@ -517,12 +513,6 @@ pub fn map_open(mode: &InputMode) -> bool {
         mode,
         InputMode::Menu(stack) if stack.current().map(|l| l.kind) == Some(MenuKind::Map)
     )
-}
-
-/// A full-screen map is on top of the menu stack: the Map screen or a
-/// Region Info expansion map. The reference draws no chat log over either.
-pub fn full_screen_map_open(mode: &InputMode) -> bool {
-    map_open(mode) || super::region_maps::page_open(mode)
 }
 
 /// One wide-scan list row for display, in the server's reply order. Shared by the
@@ -1035,7 +1025,7 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
                                 },
                                 ..default()
                             },
-                            BackgroundColor(WIDESCAN_CURSOR_COLOR),
+                            widescan_cursor_arm(LinearGradient::TO_RIGHT),
                         ));
                         cross.spawn((
                             Node {
@@ -1050,7 +1040,7 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
                                 },
                                 ..default()
                             },
-                            BackgroundColor(WIDESCAN_CURSOR_COLOR),
+                            widescan_cursor_arm(LinearGradient::TO_BOTTOM),
                         ));
                     });
                 spawn_self_marker(overlay_layer);
@@ -1181,58 +1171,18 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
         });
 }
 
-/// Spawns the player's crosshair and dot, hidden until placed. The root's
-/// margins centre it on the position the map view gives it.
-fn spawn_self_marker(layer: &mut ChildSpawnerCommands) {
-    let centred = |size: f32| UiRect {
-        left: px(-size * 0.5),
-        top: px(-size * 0.5),
+/// One Wide Scan cursor arm: brightest at the crossing, darker at both ends.
+fn widescan_cursor_arm(angle: f32) -> BackgroundGradient {
+    LinearGradient {
+        angle,
+        stops: vec![
+            ColorStop::percent(WIDESCAN_CURSOR_END_COLOR, 0.0),
+            ColorStop::percent(WIDESCAN_CURSOR_COLOR, 50.0),
+            ColorStop::percent(WIDESCAN_CURSOR_END_COLOR, 100.0),
+        ],
         ..default()
-    };
-    layer
-        .spawn((
-            MapSelfMarker,
-            Node {
-                position_type: PositionType::Absolute,
-                width: px(SELF_CROSS_SPAN_PX),
-                height: px(SELF_CROSS_SPAN_PX),
-                margin: centred(SELF_CROSS_SPAN_PX),
-                display: Display::None,
-                ..default()
-            },
-        ))
-        .with_children(|cross| {
-            for horizontal in [true, false] {
-                let (long, thin) = (percent(100.0), px(SELF_CROSS_THICKNESS_PX));
-                cross.spawn((
-                    Node {
-                        position_type: PositionType::Absolute,
-                        left: if horizontal { px(0.0) } else { percent(50.0) },
-                        top: if horizontal { percent(50.0) } else { px(0.0) },
-                        width: if horizontal { long } else { thin },
-                        height: if horizontal { thin } else { long },
-                        margin: centred(SELF_CROSS_THICKNESS_PX),
-                        ..default()
-                    },
-                    BackgroundColor(SELF_CROSS_COLOR),
-                ));
-            }
-            cross.spawn((
-                Node {
-                    position_type: PositionType::Absolute,
-                    left: percent(50.0),
-                    top: percent(50.0),
-                    width: px(SELF_DOT_PX),
-                    height: px(SELF_DOT_PX),
-                    margin: centred(SELF_DOT_PX),
-                    border: UiRect::all(px(1.0)),
-                    border_radius: BorderRadius::MAX,
-                    ..default()
-                },
-                BackgroundColor(SELF_DOT_COLOR),
-                BorderColor::all(SELF_CROSS_COLOR),
-            ));
-        });
+    }
+    .into()
 }
 
 /// Shows the blank NO MAP parchment while the player lacks the map's key item.
@@ -1490,7 +1440,7 @@ pub(crate) fn update_map_screen_markers(
     let (Some(aabb), Ok(overlay_layer)) = (map_view.visible_aabb, q_overlay_layer.single()) else {
         return;
     };
-    // The Map draws the player as a crosshair (`MapSelfMarker`), not a dot.
+    // The Map draws the player as its own bead and wedge (`MapSelfMarker`).
     let mut filters = *markers.filters;
     filters.set(overlay::MarkerCategory::SelfMarker, false);
     let ctx = MarkerContext::new(
@@ -1686,30 +1636,6 @@ fn set_overlay_marker(node: &mut Node, uv: Option<Vec2>) {
                 node.display = Display::None;
             }
         }
-    }
-}
-
-/// Place the player's crosshair at their map position. A Change Map preview of
-/// another zone has no live position, so the crosshair hides there.
-pub(crate) fn update_map_self_marker(
-    mode: Res<InputMode>,
-    scene_state: Res<SceneState>,
-    map_view: Res<MapView>,
-    map_state: Res<MapScreenState>,
-    q_self: Query<&Transform, With<IsSelf>>,
-    mut marker_q: Query<&mut Node, With<MapSelfMarker>>,
-) {
-    let uv = (map_open(&mode)
-        && map_state
-            .viewed_override(scene_state.snapshot.zone_id.unwrap_or(0))
-            .is_none())
-    .then(|| {
-        let aabb = map_view.visible_aabb?;
-        aabb.world_to_uv_or_offscreen(q_self.single().ok()?.translation)
-    })
-    .flatten();
-    for mut node in &mut marker_q {
-        set_overlay_marker(&mut node, uv);
     }
 }
 
@@ -2510,7 +2436,7 @@ mod tests {
         }
 
         #[test]
-        fn the_player_draws_as_a_crosshair_at_the_map_position_and_hides_with_the_map() {
+        fn the_player_bead_sits_at_the_map_position_and_hides_with_the_map() {
             let mut app = app_with_map();
             app.world_mut()
                 .spawn((IsSelf, Transform::from_xyz(-10.0, 0.0, 25.0)));
@@ -2540,6 +2466,42 @@ mod tests {
                 .single(app.world())
                 .unwrap();
             assert_eq!(node.display, Display::None);
+        }
+
+        #[test]
+        fn the_wedge_turns_to_the_player_facing() {
+            let mut app = app_with_map();
+            // Heading 0 faces world +X, east on the map; a quarter turn faces
+            // +Z, south (reference rot 0 and rot 64).
+            let self_id = app
+                .world_mut()
+                .spawn((
+                    IsSelf,
+                    Transform::from_rotation(crate::scene::heading_to_quat(0)),
+                ))
+                .id();
+            app.world_mut().insert_resource(map_mode());
+            app.world_mut().insert_resource(Time::<()>::default());
+            let angle = |app: &mut App| {
+                app.world_mut()
+                    .run_system_once(animate_map_self_marker)
+                    .unwrap();
+                app.world_mut()
+                    .query_filtered::<&UiTransform, With<MapSelfFacing>>()
+                    .single(app.world())
+                    .unwrap()
+                    .rotation
+                    .as_radians()
+            };
+            assert!(angle(&mut app).abs() < 1e-4);
+            app.world_mut()
+                .entity_mut(self_id)
+                .insert(Transform::from_rotation(crate::scene::heading_to_quat(64)));
+            let down = angle(&mut app);
+            assert!(
+                (down - std::f32::consts::FRAC_PI_2).abs() < 1e-4,
+                "a quarter turn points the wedge down the screen, got {down}"
+            );
         }
 
         fn stamp_display(world: &mut World) -> Display {
