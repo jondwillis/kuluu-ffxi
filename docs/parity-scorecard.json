@@ -5944,27 +5944,31 @@
    "family": "map",
    "scenario": "Map: side menu skin and cursor",
    "status": "different",
-   "bead": "kuluu-next-rvly.13",
-   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-d5xd) ; Kuluu re-trial 2026-11-23 artifacts/d5xd-c7a1/w2/map1.png and s1/map1.png at commit 1b3306db (kuluu-next-d5xd, kuluu-next-ne5l)",
+   "bead": "kuluu-next-rvly.14",
+   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-d5xd) ; Kuluu re-trial 2026-11-23 artifacts/d5xd-c7a1/w2/map1.png and s1/map1.png at commit 1b3306db (kuluu-next-d5xd, kuluu-next-ne5l) ; Kuluu re-trial 2026-11-24 artifacts/rvly.13-c7a1/r1/ws1.png at daeee18e",
    "reason_class": "needs-fix",
-   "reason": "Kuluu now uses the standard menu frame with 'Map' on the border rule; it still draws a '>' text cursor and plain rows where the reference uses the hand cursor and pill rows.",
+   "reason": "Kuluu side menu now uses the shared menu list pointer and focus bar (daeee18e); the reference draws blue pill rows, and the Wide Scan roster and panels still use a '>' text cursor.",
    "identity": "november"
   },
   {
    "family": "map",
    "scenario": "Map: own position marker",
-   "status": "matched",
-   "bead": "kuluu-next-d5xd",
+   "status": "different",
+   "bead": "kuluu-next-rvly.15",
    "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-d5xd) ; Kuluu re-trial 2026-11-23 artifacts/d5xd-c7a1/w2/map1.png and s1/map1.png at commit 1b3306db (kuluu-next-d5xd, kuluu-next-ne5l)",
-   "identity": "november"
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "The reference ordinary Map shows a small red position marker with a facing wedge (artifacts/survey-f643-btl/tracking/ref-map.png). Kuluu shows a red dot joined to long crosshairs, without the wedge. Reference states conflict; see kuluu-next-rvly.15."
   },
   {
    "family": "map",
    "scenario": "Map: log and nameplates hidden while open",
-   "status": "matched",
-   "bead": "kuluu-next-d5xd",
+   "status": "different",
+   "bead": "kuluu-next-rvly.15",
    "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-d5xd) ; Kuluu re-trial 2026-11-23 artifacts/d5xd-c7a1/w2/map1.png and s1/map1.png at commit 1b3306db (kuluu-next-d5xd, kuluu-next-ne5l)",
-   "identity": "november"
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "The reference shows the populated chat log beneath ordinary Map (artifacts/survey-f643-btl/tracking/ref-map.png); Kuluu hides it. Earlier trial ref-sh3 was read as hiding it; see kuluu-next-rvly.15."
   },
   {
    "family": "map",
