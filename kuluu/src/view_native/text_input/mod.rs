@@ -352,7 +352,7 @@ pub(crate) fn text_input_system(
 
     let target_changed = target.is_changed();
 
-    close_settled_sub_target(&mut *mode, target.id, &scene_state.snapshot);
+    close_settled_sub_target(&mut mode, target.id, &scene_state.snapshot);
 
     let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
     // ChatInputPlugin reads synchronous handoffs and qualified deferred remainders from its own event stream.

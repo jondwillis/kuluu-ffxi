@@ -1,7 +1,8 @@
-//! Rare, Alt and Ex badges at the top right of an item detail card
+//! Rare, Alt, Ex and Tmp badges at the top right of an item detail card
 //! (kuluu-next-zdd.14.3). The reference draws them as `menu    windowps`
 //! shape art instead of a text row: Hume M boots show Alt then Ex, the
-//! Adventurer coupon shows Rare (artifacts/zdd15-detail-20261030 frames 16, 18).
+//! Adventurer coupon shows Rare (artifacts/zdd15-detail-20261030 frames 16, 18),
+//! and a temporary Dusty potion shows Rare, Ex, Tmp (docs/items-window-observations.md).
 
 use bevy::prelude::*;
 
@@ -25,6 +26,8 @@ pub enum Badge {
     Rare,
     Alt,
     Ex,
+    /// From the item's bag, not its flags: temporary items.
+    Tmp,
 }
 
 impl Badge {
@@ -32,6 +35,7 @@ impl Badge {
         match self {
             Badge::Rare => 294,
             Badge::Ex => 295,
+            Badge::Tmp => 296,
             Badge::Alt => 842,
         }
     }
@@ -41,6 +45,7 @@ impl Badge {
             Badge::Rare => "Rare",
             Badge::Alt => "Alt",
             Badge::Ex => "Ex",
+            Badge::Tmp => "Tmp",
         }
     }
 }
@@ -59,18 +64,29 @@ pub fn badges(flags: u16) -> Vec<Badge> {
     .collect()
 }
 
+/// [`badges`], then Tmp for an item in the temporary bag. Rare, Ex, Tmp is
+/// observed; Tmp's place beside Alt is not.
+pub fn item_badges(flags: u16, temporary: bool) -> Vec<Badge> {
+    let mut out = badges(flags);
+    if temporary {
+        out.push(Badge::Tmp);
+    }
+    out
+}
+
 /// The badge row of one detail card; its owner writes the focused item's
-/// flags, or 0 when nothing is focused.
+/// flags, or 0 when nothing is focused, and whether it is a temporary item.
 #[derive(Component, Default)]
 pub struct DetailBadges {
     pub flags: u16,
-    drawn: Option<u16>,
+    pub temporary: bool,
+    drawn: Option<(u16, bool)>,
 }
 
 impl DetailBadges {
     /// Reserves title space for authored badges and wider text fallbacks.
     pub fn title_right_inset(&self, computed: &ComputedNode) -> f32 {
-        let count = badges(self.flags).len();
+        let count = item_badges(self.flags, self.temporary).len();
         if count == 0 {
             return 0.0;
         }
@@ -127,12 +143,13 @@ fn draw_detail_badges(
 ) {
     let mut atlas = atlas.filter(|_| dat_root.as_ref().is_some_and(|d| d.0.is_some()));
     for (row, mut state) in &mut rows {
-        if state.drawn == Some(state.flags) {
+        let key = (state.flags, state.temporary);
+        if state.drawn == Some(key) {
             continue;
         }
-        state.drawn = Some(state.flags);
+        state.drawn = Some(key);
         commands.entity(row).despawn_children();
-        for badge in badges(state.flags) {
+        for badge in item_badges(state.flags, state.temporary) {
             let art = match (atlas.as_mut(), dat_root.as_ref()) {
                 (Some(atlas), Some(dat_root)) => {
                     atlas.ensure_element(BADGE_LIST, badge.art(), dat_root, &mut images)
@@ -174,6 +191,17 @@ mod tests {
     }
 
     #[test]
+    fn a_temporary_item_ends_its_row_with_tmp() {
+        // Dusty potion (5431) carries flags 63040 (0xF640): Rare and Ex.
+        assert_eq!(
+            item_badges(63040, true),
+            [Badge::Rare, Badge::Ex, Badge::Tmp]
+        );
+        assert_eq!(item_badges(63040, false), [Badge::Rare, Badge::Ex]);
+        assert_eq!(item_badges(0, true), [Badge::Tmp]);
+    }
+
+    #[test]
     fn real_dat_badge_art_resolves() {
         let Some(root) = ffxi_dat::archive::open_test_install() else {
             return;
@@ -181,7 +209,7 @@ mod tests {
         let dat_root = UiElementDatRoot(Some(std::sync::Arc::new(root)));
         let mut atlas = UiElementAtlas::default();
         let mut images = Assets::<Image>::default();
-        for badge in [Badge::Rare, Badge::Alt, Badge::Ex] {
+        for badge in [Badge::Rare, Badge::Alt, Badge::Ex, Badge::Tmp] {
             let Some(quads) = atlas.ensure_element(BADGE_LIST, badge.art(), &dat_root, &mut images)
             else {
                 // Older installs lack the `menu    itm2genr` art; Alt falls back to text.

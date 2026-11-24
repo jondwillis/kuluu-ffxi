@@ -1147,7 +1147,7 @@ pub fn refresh_dynamic_menu_rows(
             }));
             out
         }
-        MenuKind::Items => inventory_rows(snap, active_bag.0, &sort.order),
+        MenuKind::Items => items_window_rows(snap, active_bag.0, &sort.order),
         MenuKind::KeyItemCategories => key_item_category_rows(key_item_texts.as_deref()),
         MenuKind::KeyItems { section } => key_item_rows(snap, key_item_texts.as_deref(), section),
         MenuKind::EmoteList => emote_rows(snap),
@@ -1225,10 +1225,40 @@ pub fn inventory_rows(
     rows
 }
 
-/// The inventory slot an Items row lists.
+/// The Items window list for `bag`. Outside the Mog House the window has no
+/// Temporary pane, so the temporary items lead the inventory rows in slot
+/// order (docs/items-window-observations.md). Each row keeps its own bag.
+pub fn items_window_rows(
+    snap: &kuluu_snapshot::SceneSnapshot,
+    bag: u8,
+    order: &[u8],
+) -> Vec<DynamicMenuRow> {
+    use ffxi_proto::map::container as c;
+    let rows = inventory_rows(snap, bag, order);
+    if bag != c::LOC_INVENTORY || super::item_screen::items_window_shows(snap, c::LOC_TEMPITEMS) {
+        return rows;
+    }
+    let mut merged = inventory_rows(snap, c::LOC_TEMPITEMS, &[]);
+    merged.extend(rows);
+    merged
+}
+
+/// Whether an Items window row lists a temporary item.
+pub fn is_temporary_row(row: &DynamicMenuRow) -> bool {
+    row.action
+        .item_slot()
+        .is_some_and(|(container, _)| container == ffxi_proto::map::container::LOC_TEMPITEMS)
+}
+
+/// The inventory slot an Items row lists. Rows of other bags have none, so
+/// the inventory display order and Manual move skip them.
 pub fn item_row_slot(row: &DynamicMenuRow) -> Option<u8> {
     match row.action {
-        DynamicMenuAction::OpenItemAction { index, .. } => Some(index),
+        DynamicMenuAction::OpenItemAction {
+            container: ffxi_proto::map::container::LOC_INVENTORY,
+            index,
+            ..
+        } => Some(index),
         _ => None,
     }
 }
@@ -1261,8 +1291,14 @@ pub fn items_auto_order(
 
 /// The display order after a Manual move: the shown `rows` with the `picked`
 /// slot reinserted at row `to`, shifting the rows between by one
-/// (artifacts/zdd19-items-20261031 frames 12-17).
+/// (artifacts/zdd19-items-20261031 frames 12-17). Rows of other bags above
+/// `to`, such as temporary items, do not count toward the inventory position.
 pub fn items_moved_order(rows: &[DynamicMenuRow], picked: u8, to: usize) -> Vec<u8> {
+    let to = rows
+        .iter()
+        .take(to)
+        .filter(|row| item_row_slot(row).is_some())
+        .count();
     let mut slots: Vec<u8> = rows.iter().filter_map(item_row_slot).collect();
     if let Some(from) = slots.iter().position(|&s| s == picked) {
         let slot = slots.remove(from);
@@ -2885,6 +2921,50 @@ mod tests {
             })
             .collect();
         assert_eq!(slots, [1]);
+    }
+
+    /// Outside the Mog House the temporary rows lead the inventory rows and
+    /// keep their bag; inside it the Temporary pane lists them instead.
+    #[test]
+    fn items_window_lists_temporary_items_first_outside_the_mog_house() {
+        use ffxi_proto::map::container as c;
+        let mut snap = mh_snapshot();
+        let second = kuluu_snapshot::InventoryItem {
+            index: 1,
+            item_no: 5394,
+            ..snap.containers[3].items[0]
+        };
+        snap.containers[3].items.push(second);
+        snap.containers[3].items[0].item_no = 5431;
+        let slots = |rows: &[DynamicMenuRow]| -> Vec<(u8, u8)> {
+            rows.iter().filter_map(|r| r.action.item_slot()).collect()
+        };
+        let inside = items_window_rows(&snap, c::LOC_INVENTORY, &[]);
+        assert_eq!(slots(&inside), [(c::LOC_INVENTORY, 1)]);
+
+        snap.myroom = None;
+        let outside = items_window_rows(&snap, c::LOC_INVENTORY, &[]);
+        assert_eq!(
+            slots(&outside),
+            [
+                (c::LOC_TEMPITEMS, 0),
+                (c::LOC_TEMPITEMS, 1),
+                (c::LOC_INVENTORY, 1)
+            ]
+        );
+        assert!(is_temporary_row(&outside[0]) && !is_temporary_row(&outside[2]));
+        assert_eq!(item_row_slot(&outside[0]), None, "no inventory slot");
+        assert_eq!(
+            outside.iter().filter_map(item_row_slot).collect::<Vec<_>>(),
+            [1]
+        );
+
+        // The server empties the bag on a zone change; the list follows it.
+        snap.containers[3].items.clear();
+        assert_eq!(
+            slots(&items_window_rows(&snap, c::LOC_INVENTORY, &[])),
+            [(c::LOC_INVENTORY, 1)]
+        );
     }
 
     #[test]

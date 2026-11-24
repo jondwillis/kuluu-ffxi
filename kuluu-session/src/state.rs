@@ -2195,7 +2195,18 @@ impl SessionState {
                 self.myroom = *myroom;
                 self.mog_zone_flag = *mog_zone_flag;
                 // Invalidate access conservatively; reference transition behavior remains unverified.
-                // Legacy inventory caches retain their existing lifecycle.
+                // Legacy inventory caches retain their existing lifecycle,
+                // except temporary items: the server deletes them on a zone
+                // change and sends no empty slots for them. This login packet
+                // comes before the zone-in item lists, so any it still holds
+                // arrive again (docs/items-window-observations.md).
+                if let Some(temporary) = self
+                    .inventory
+                    .containers
+                    .get_mut(&ffxi_proto::map::container::LOC_TEMPITEMS)
+                {
+                    temporary.slots.clear();
+                }
                 self.storage_access = None;
                 self.mh_2f_unlocked = None;
                 self.mh_guest = None;

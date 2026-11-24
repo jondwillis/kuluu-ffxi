@@ -681,6 +681,20 @@ fn help_bar_title(kind: MenuKind) -> &'static str {
     }
 }
 
+/// The bag whose fill the Items title shows: the temporary bag while the
+/// cursor is on a temporary row, else the shown bag. The reference reads
+/// 2/50 on a temporary row and 38/40 on an inventory row
+/// (docs/items-window-observations.md).
+fn counter_bag(kind: MenuKind, cursor: usize, dynamic: &DynamicMenu, active_bag: u8) -> u8 {
+    let temporary =
+        kind == MenuKind::Items && dynamic.rows.get(cursor).is_some_and(menu::is_temporary_row);
+    if temporary {
+        ffxi_proto::map::container::LOC_TEMPITEMS
+    } else {
+        active_bag
+    }
+}
+
 /// Retail shows bag fill (used/capacity, not cursor position) beside the title
 /// for item lists (kuluu-5ndh: "20/58" fixed while the cursor scrolled), and
 /// drops it while the per-item submenu is up.
@@ -874,13 +888,15 @@ pub fn update_menu_help_bar(
                             } else {
                                 help_bar_title(l.kind).to_string()
                             },
-                            counter: bag_counter(l.kind, &scene.snapshot, active_bag.0).filter(
-                                |_| {
-                                    l.kind != MenuKind::Items
-                                        || active_bag.0
-                                            != ffxi_proto::map::container::LOC_RECYCLEBIN
-                                },
-                            ),
+                            counter: bag_counter(
+                                l.kind,
+                                &scene.snapshot,
+                                counter_bag(l.kind, l.cursor, &dynamic, active_bag.0),
+                            )
+                            .filter(|_| {
+                                l.kind != MenuKind::Items
+                                    || active_bag.0 != ffxi_proto::map::container::LOC_RECYCLEBIN
+                            }),
                             hint: match l.kind {
                                 MenuKind::Items
                                     if active_bag.0
@@ -1543,6 +1559,30 @@ mod tests {
             provider_bar_content(kind, 0, &dynamic).unwrap().hint,
             super::super::linkshell::EMPTY_HELP
         );
+    }
+
+    #[test]
+    fn a_temporary_row_counts_the_temporary_bag() {
+        use ffxi_proto::map::container as c;
+        let row = |container| crate::hud::menu::DynamicMenuRow {
+            label: String::new(),
+            action: DynamicMenuAction::OpenItemAction {
+                container,
+                index: 1,
+                item_no: 5431,
+            },
+        };
+        let dynamic = DynamicMenu {
+            rows: vec![row(c::LOC_TEMPITEMS), row(c::LOC_INVENTORY)],
+            ..Default::default()
+        };
+        let inv = c::LOC_INVENTORY;
+        assert_eq!(
+            counter_bag(MenuKind::Items, 0, &dynamic, inv),
+            c::LOC_TEMPITEMS
+        );
+        assert_eq!(counter_bag(MenuKind::Items, 1, &dynamic, inv), inv);
+        assert_eq!(counter_bag(MenuKind::UsableItems, 0, &dynamic, inv), inv);
     }
 
     #[test]

@@ -135,7 +135,7 @@ impl HitboxAssets {
         Self {
             mesh: meshes.add(Cuboid::new(1.0, 1.0, 1.0)),
             material: materials.add(StandardMaterial {
-                base_color: Color::srgba(0.0, 0.0, 0.0, 0.0),
+                base_color: Color::NONE,
                 alpha_mode: AlphaMode::Blend,
                 unlit: true,
                 ..default()

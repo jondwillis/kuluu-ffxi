@@ -485,7 +485,7 @@ pub(crate) fn list_rows(
     sort: &SortOptions,
 ) -> Vec<DynamicMenuRow> {
     match mode {
-        ItemScreenMode::Inventory => menu::inventory_rows(snap, bag, &sort.order),
+        ItemScreenMode::Inventory => menu::items_window_rows(snap, bag, &sort.order),
         ItemScreenMode::Usable => menu::usable_item_rows(snap),
         ItemScreenMode::Treasure => menu::treasure_pool_rows(snap),
     }
@@ -962,10 +962,15 @@ pub(crate) fn update_item_screen(
         .map(|card| card.size().x * card.inverse_scale_factor())
         .filter(|width| *width > 0.0)
         .unwrap_or(DETAIL_WIDTH_PX);
+    let temporary = focused_slot
+        .is_some_and(|(container, _)| container == ffxi_proto::map::container::LOC_TEMPITEMS);
     let mut right_inset = DETAIL_INSET_X + 1.0;
     for (mut badges, computed) in &mut badges_q {
         if badges.flags != flags {
             badges.flags = flags;
+        }
+        if badges.temporary != temporary {
+            badges.temporary = temporary;
         }
         right_inset = right_inset.max(badges.title_right_inset(computed));
     }
@@ -1310,6 +1315,8 @@ fn role_value(
                         PICKED
                     } else if equipped.get(list_idx) == Some(&true) {
                         item_ui::EQUIPPED
+                    } else if menu::is_temporary_row(entry) {
+                        item_ui::TEMPORARY
                     } else if dim.get(list_idx) == Some(&true) {
                         theme::MUTED
                     } else {

@@ -114,6 +114,10 @@ pub fn focus_flags(
 /// core; kuluu-next-o5e).
 pub const EQUIPPED: Color = Color::srgb(150.0 / 255.0, 245.0 / 255.0, 170.0 / 255.0);
 
+/// Temporary items' list rows: a light salmon glyph core, about
+/// (255, 205, 172) in the reference Items window (docs/items-window-observations.md).
+pub const TEMPORARY: Color = Color::srgb(1.0, 205.0 / 255.0, 172.0 / 255.0);
+
 /// An inventory-first Equipment candidate awaiting its destination slot.
 pub const PENDING_EQUIPMENT: Color = Color::srgb(1.0, 157.0 / 255.0, 117.0 / 255.0);
 

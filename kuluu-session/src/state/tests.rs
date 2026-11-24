@@ -1487,7 +1487,10 @@ fn entity_patched_away_and_anonymous_reach_the_self_flags() {
     assert!(s.apply_event(&patch(false, true)));
     let flags = s.entities[0].char_flags.expect("materialized by the patch");
     assert!(flags.away && !flags.anonymous);
-    assert!(!s.apply_event(&patch(false, true)), "a repeat is a no-op fold");
+    assert!(
+        !s.apply_event(&patch(false, true)),
+        "a repeat is a no-op fold"
+    );
     assert!(s.apply_event(&patch(true, false)));
     let flags = s.entities[0].char_flags.unwrap();
     assert!(flags.anonymous && !flags.away);
@@ -1855,6 +1858,41 @@ fn inventory_fold_slot_changed_inserts_then_updates_then_removes() {
         update: InventoryUpdate::SlotChanged { slot: removed },
     });
     assert!(s.inventory.containers[&0].slots.is_empty());
+}
+
+/// The server deletes temporary items on a zone change without sending empty
+/// slots; the zone change drops them and keeps the other bags.
+#[test]
+fn zone_change_drops_temporary_items_only() {
+    let mut s = SessionState::default();
+    let slot = |index, item_no| ItemSlot {
+        index,
+        item_no,
+        quantity: 1,
+        locked: false,
+        unselectable: false,
+        price: 0,
+        charges_remaining: None,
+        next_use_vana_ts: None,
+        use_delay_end_vana_ts: None,
+        ready: None,
+    };
+    for (container, item_no) in [(3u8, 5431u16), (0, 4112)] {
+        s.apply_event(&AgentEvent::InventoryUpdated {
+            container,
+            update: InventoryUpdate::SlotChanged {
+                slot: slot(1, item_no),
+            },
+        });
+    }
+    assert!(s.apply_event(&AgentEvent::ZoneChanged {
+        from: Some(234),
+        to: 235,
+        myroom: None,
+        mog_zone_flag: false,
+    }));
+    assert!(s.inventory.containers[&3].slots.is_empty());
+    assert_eq!(s.inventory.containers[&0].slots.len(), 1);
 }
 
 #[test]
@@ -3618,14 +3656,21 @@ fn party_invitation_clears_when_an_unchanged_roster_confirms_self_membership() {
 #[test]
 fn skills_update_reaches_the_snapshot() {
     let mut state = SessionState::default();
-    assert!(crate::wire_translate::state_to_snapshot(&state).skill_base.is_empty());
+    assert!(crate::wire_translate::state_to_snapshot(&state)
+        .skill_base
+        .is_empty());
     let mut skill_base = vec![0u16; 64];
     skill_base[1] = 5;
     skill_base[9] = 0x8000;
-    let event = AgentEvent::SkillsUpdated { skill_base: skill_base.clone() };
+    let event = AgentEvent::SkillsUpdated {
+        skill_base: skill_base.clone(),
+    };
     assert!(state.apply_event(&event));
     assert!(!state.apply_event(&event), "repeat is unchanged");
-    assert_eq!(crate::wire_translate::state_to_snapshot(&state).skill_base, skill_base);
+    assert_eq!(
+        crate::wire_translate::state_to_snapshot(&state).skill_base,
+        skill_base
+    );
 }
 
 /// kuluu-next-zdd.9.2: each CURRENCIES page lands in its own snapshot slot.
@@ -3633,8 +3678,14 @@ fn skills_update_reaches_the_snapshot() {
 fn currencies_update_fills_the_page_slot() {
     let mut state = SessionState::default();
     let body = vec![7u8; 240];
-    assert!(state.apply_event(&AgentEvent::CurrenciesUpdated { page: 2, body: body.clone() }));
-    assert!(!state.apply_event(&AgentEvent::CurrenciesUpdated { page: 2, body: body.clone() }));
+    assert!(state.apply_event(&AgentEvent::CurrenciesUpdated {
+        page: 2,
+        body: body.clone()
+    }));
+    assert!(!state.apply_event(&AgentEvent::CurrenciesUpdated {
+        page: 2,
+        body: body.clone()
+    }));
     let snap = crate::wire_translate::state_to_snapshot(&state);
     assert_eq!(snap.currencies_2, body);
     assert!(snap.currencies_1.is_empty());
@@ -5517,9 +5568,15 @@ fn player_pet_update_replaces_only_that_players_relationship() {
     assert!(!state.apply_event(&update(1026, Some(63))));
     assert!(state.apply_event(&update(1027, Some(64))));
     assert!(state.apply_event(&update(1026, Some(1809))));
-    assert_eq!(state.entity_masters, std::collections::BTreeMap::from([(64, 1027), (1809, 1026)]));
+    assert_eq!(
+        state.entity_masters,
+        std::collections::BTreeMap::from([(64, 1027), (1809, 1026)])
+    );
     assert!(state.apply_event(&update(1026, None)));
-    assert_eq!(state.entity_masters, std::collections::BTreeMap::from([(64, 1027)]));
+    assert_eq!(
+        state.entity_masters,
+        std::collections::BTreeMap::from([(64, 1027)])
+    );
     assert!(!state.apply_event(&update(1026, None)));
 }
 
@@ -5547,7 +5604,10 @@ fn removed_pet_owner_index_cannot_name_a_replacement_player() {
         entity: replacement,
         pos_present: true,
     });
-    assert_eq!(state.entity_masters, std::collections::BTreeMap::from([(64, 1027)]));
+    assert_eq!(
+        state.entity_masters,
+        std::collections::BTreeMap::from([(64, 1027)])
+    );
 }
 
 #[test]
@@ -5569,11 +5629,9 @@ fn player_pet_relationships_end_at_zone_and_disconnect_boundaries() {
             pet_act_index: Some(1809),
         });
         state.apply_event(&boundary);
-        assert!(
-            crate::wire_translate::state_to_snapshot(&state)
-                .entity_masters
-                .is_empty()
-        );
+        assert!(crate::wire_translate::state_to_snapshot(&state)
+            .entity_masters
+            .is_empty());
     }
 }
 
@@ -5679,7 +5737,10 @@ fn party_member_list_snapshot_projects_rows_and_resets_on_request() {
         },
     ];
     s.apply_event(&AgentEvent::PartyGroupId { group_id: 15 });
-    s.apply_event(&AgentEvent::PartyMemberListResults { group_id: 15, members });
+    s.apply_event(&AgentEvent::PartyMemberListResults {
+        group_id: 15,
+        members,
+    });
     let snap = crate::wire_translate::state_to_snapshot(&s);
     assert_eq!(
         snap.party_member_list.state,
@@ -5755,6 +5816,9 @@ fn linkshell_roster_accepts_only_the_pending_request() {
         request: 3
     }));
     let snap = crate::wire_translate::state_to_snapshot(&s).linkshell_roster;
-    assert_eq!(snap.state, kuluu_snapshot::LinkshellRosterState::Unavailable);
+    assert_eq!(
+        snap.state,
+        kuluu_snapshot::LinkshellRosterState::Unavailable
+    );
     assert!(snap.rows.is_empty());
 }
