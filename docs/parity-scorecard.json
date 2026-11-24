@@ -12102,21 +12102,17 @@
   {
    "family": "config",
    "scenario": "Config > Misc.: Character Information Show/Hide (help: make character data public for party and Friend List searches)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.19",
-   "evidence": "docs/config-field-consumer-trials-20261120.json; re-trial 2026-11-23 Kuluu 5373df0b (Surveynat, Minimum UI): artifacts/vxne.9-c7a1/t1",
-   "reason_class": "needs-fix",
-   "reason": "Both menus show the field. On leaving Misc., the reference applies the visibility setting. Another player’s search keeps the name and result count but hides job, race and rank. Kuluu stores the value locally. Re-trial 2026-11-23: Kuluu now applies the setting on leaving Misc. (server confirms anonymous true/false and logs 'Your character information is now shown.'). Another player's search result not yet paired (kuluu-next-vxne.19).",
+   "evidence": "docs/config-field-consumer-trials-20261120.json; re-trial 2026-11-23 Kuluu 5373df0b (Surveynat, Minimum UI): artifacts/vxne.9-c7a1/t1 ; Paired trial 2026-11-23 Kuluu 69c69bc5 vs reference 4cb22de: docs/config-style-lock-character-information-pairing-20261123.json, artifacts/vxne.19-c7a1 (ref, t1, t2): observer search hides job, race and rank after Misc. exit; Static keeps the unequipped tunic; refused Style Lock change inside the wait keeps the held lock (kuluu-next-vxne.19)",
    "identity": "november"
   },
   {
    "family": "config",
    "scenario": "Config > Misc. 3: Area Display ON/OFF, Target Expressions, Weapon Effect, Style Lock, Party Icon Display fields",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.19",
-   "evidence": "docs/config-field-consumer-trials-20261120.json; docs/november-field-survey-20261120.json (song area); artifacts/parity-survey-61fc/g3/ref1/pg_misc3.png; re-trial 2026-11-23 Kuluu 5373df0b (Surveynat, Minimum UI): artifacts/vxne.9-c7a1/t1",
-   "reason_class": "needs-fix",
-   "reason": "Both pages expose these switches. Reference Style Lock applies on Enter and retains the unequipped tunic’s appearance in Static mode. Kuluu stores Style Lock and Weapon Effect locally. The song ground indicator has a separate row. Re-trial 2026-11-23: Kuluu Style Lock now applies on Enter ('Style lock mode enabled/disabled', shared /lockstyle wait). Static appearance of an unequipped body piece not yet paired (kuluu-next-vxne.19).",
+   "evidence": "docs/config-field-consumer-trials-20261120.json; docs/november-field-survey-20261120.json (song area); artifacts/parity-survey-61fc/g3/ref1/pg_misc3.png; re-trial 2026-11-23 Kuluu 5373df0b (Surveynat, Minimum UI): artifacts/vxne.9-c7a1/t1 ; Paired trial 2026-11-23 Kuluu 69c69bc5 vs reference 4cb22de: docs/config-style-lock-character-information-pairing-20261123.json, artifacts/vxne.19-c7a1 (ref, t1, t2): observer search hides job, race and rank after Misc. exit; Static keeps the unequipped tunic; refused Style Lock change inside the wait keeps the held lock (kuluu-next-vxne.19)",
    "identity": "november"
   },
   {
