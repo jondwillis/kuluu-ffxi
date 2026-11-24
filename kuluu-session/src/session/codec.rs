@@ -15,6 +15,9 @@ pub(crate) const GROUP_SOLICIT_RES: u16 = 0x074;
 pub(crate) const GROUP_CHANGE2: u16 = 0x077;
 /// vendor/server/src/map/enums/party_kind.h PartyKind::Party.
 const PARTY_KIND_PARTY: u8 = 0;
+/// The group kind byte of c2s 0x071 and 0x077 for linkshell No.1 (reference
+/// capture, kuluu-next-mwmc.3.1.1).
+const PARTY_KIND_LINKSHELL: u8 = 1;
 
 // GP_CLI_COMMAND_GROUP_SOLICIT_REQ (0x06E): UniqueNo u32, ActIndex u16,
 // Kind u8, padding u8. The reference sends ActIndex 0 and the invitee's
@@ -72,9 +75,19 @@ fn party_command_name(name: &str) -> [u8; 16] {
 // Kind u8, padding u8, then the name. The reference sends it for any name,
 // a party member or not (reference capture, kuluu-next-1yjl.27).
 pub fn build_subpacket_group_kick(sync: u16, name: &str) -> Vec<u8> {
+    build_subpacket_group_strike(sync, PARTY_KIND_PARTY, name)
+}
+
+/// Linkshell > Link List > Kick after Yes: the party kick layout with the
+/// linkshell kind byte (reference capture, kuluu-next-mwmc.3.1.1).
+pub fn build_subpacket_linkshell_kick(sync: u16, name: &str) -> Vec<u8> {
+    build_subpacket_group_strike(sync, PARTY_KIND_LINKSHELL, name)
+}
+
+fn build_subpacket_group_strike(sync: u16, kind: u8, name: &str) -> Vec<u8> {
     let mut buf = vec![0u8; 28];
     buf[0..4].copy_from_slice(&build_subpacket_header(GROUP_STRIKE, 7, sync));
-    buf[10] = PARTY_KIND_PARTY;
+    buf[10] = kind;
     buf[12..28].copy_from_slice(&party_command_name(name));
     buf
 }
@@ -86,6 +99,20 @@ pub fn build_subpacket_group_leader(sync: u16, name: &str) -> Vec<u8> {
     let mut buf = vec![0u8; 24];
     buf[0..4].copy_from_slice(&build_subpacket_header(GROUP_CHANGE2, 6, sync));
     buf[4..20].copy_from_slice(&party_command_name(name));
+    buf
+}
+
+/// Linkshell > Link List > To Sack or To Pearl: the name, the linkshell kind
+/// byte, the new rank byte, then two zero bytes (reference capture,
+/// kuluu-next-mwmc.3.1.1).
+pub fn build_subpacket_linkshell_rank(
+    sync: u16,
+    name: &str,
+    rank: crate::state::LinkshellMemberRank,
+) -> Vec<u8> {
+    let mut buf = build_subpacket_group_leader(sync, name);
+    buf[20] = PARTY_KIND_LINKSHELL;
+    buf[21] = rank as u8;
     buf
 }
 
@@ -1169,6 +1196,10 @@ pub(crate) fn linkshell_requests(command: &crate::state::AgentCommand, sync: u16
         AgentCommand::LinkshellCreatePearl { second } => {
             vec![build_subpacket_linkshell_create_pearl(sync, *second)]
         }
+        AgentCommand::LinkshellSetRank { name, rank } => {
+            vec![build_subpacket_linkshell_rank(sync, name, *rank)]
+        }
+        AgentCommand::LinkshellKick { name } => vec![build_subpacket_linkshell_kick(sync, name)],
         _ => Vec::new(),
     }
 }
@@ -1833,5 +1864,39 @@ mod tests {
             rgb: [7; 3],
         };
         assert!(linkshell_requests(&unnamed, 1).is_empty());
+    }
+
+    /// Bytes from docs/linkshell-rank-change-observations-20261123.json.
+    #[test]
+    fn linkshell_rank_and_kick_requests_match_the_reference_capture() {
+        use crate::state::{AgentCommand, LinkshellMemberRank};
+        let sack = AgentCommand::LinkshellSetRank {
+            name: "Surveyfivr".into(),
+            rank: LinkshellMemberRank::Pearlsack,
+        };
+        assert_eq!(
+            linkshell_requests(&sack, 0x017a),
+            vec![hex("770c7a015375727665796669767200000000000001020000")]
+        );
+        let pearl = AgentCommand::LinkshellSetRank {
+            name: "Surveyfivr".into(),
+            rank: LinkshellMemberRank::Linkpearl,
+        };
+        assert_eq!(
+            linkshell_requests(&pearl, 0x03fc),
+            vec![hex("770cfc035375727665796669767200000000000001030000")]
+        );
+        let kick = AgentCommand::LinkshellKick {
+            name: "Surveyfivr".into(),
+        };
+        assert_eq!(
+            linkshell_requests(&kick, 0x073d),
+            vec![hex(
+                "710e3d07000000000000010053757276657966697672000000000000"
+            )]
+        );
+        // The party commands keep the party kind byte.
+        assert_eq!(build_subpacket_group_kick(0x073d, "Surveyfivr")[10], 0);
+        assert_eq!(build_subpacket_group_leader(1, "Surveyfivr")[20..], [0; 4]);
     }
 }

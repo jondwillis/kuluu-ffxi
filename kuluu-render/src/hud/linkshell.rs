@@ -44,6 +44,8 @@ pub struct LinkshellMemberView {
     pub name: String,
     /// The member's zone when it differs from the player's own; an empty cell otherwise.
     pub zone: Option<u16>,
+    /// The member's rank in the listed shell: 1 Linkshell, 2 Pearlsack, 3 Linkpearl.
+    pub rank: Option<u8>,
 }
 
 impl LinkshellMemberView {
@@ -68,6 +70,7 @@ impl LinkshellMemberView {
             emblem,
             name: row.name.clone(),
             zone: row.zone.filter(|zone| Some(*zone) != own_zone),
+            rank: row.linkshell_rank,
         }
     }
 }
@@ -91,10 +94,14 @@ pub enum LinkshellPage {
     DropConfirm(u8),
     /// The question before an item replaces the item in linkshell slot No.1, or No.2 when `true`.
     SwitchConfirm(u8, bool),
+    /// The question before a Link List member is removed. `key` is [`member_key`] of the row.
+    KickConfirm(u8, u32),
 }
 
-/// Page ids at or above this bit belong to member menus; their key sits above the index byte.
+/// Page ids with this bit belong to member menus; their key sits above the index byte.
 const MEMBER_ACTIONS_CLASS: u64 = 1 << 40;
+/// Page ids with this bit belong to kick questions, keyed like member menus.
+const KICK_CONFIRM_CLASS: u64 = 1 << 41;
 
 /// Identity of a Link List row inside one roster: the member's character id,
 /// or a position past the id range when the server sent none.
@@ -105,7 +112,10 @@ pub fn member_key(id: Option<u32>, position: usize) -> u32 {
 impl LinkshellPage {
     /// Whether the Link List rows stay drawn on this page.
     pub fn shows_members(self) -> bool {
-        matches!(self, Self::Members(_) | Self::MemberActions(..))
+        matches!(
+            self,
+            Self::Members(_) | Self::MemberActions(..) | Self::KickConfirm(..)
+        )
     }
 
     pub fn id(self) -> MenuPageId {
@@ -116,6 +126,9 @@ impl LinkshellPage {
             Self::Members(index) => (3, index),
             Self::MemberActions(index, key) => {
                 return MenuPageId(MEMBER_ACTIONS_CLASS | u64::from(key) << 8 | u64::from(index))
+            }
+            Self::KickConfirm(index, key) => {
+                return MenuPageId(KICK_CONFIRM_CLASS | u64::from(key) << 8 | u64::from(index))
             }
             Self::DropConfirm(index) => (4, index),
             Self::SwitchConfirm(index, false) => (5, index),
@@ -129,9 +142,13 @@ impl LinkshellPage {
             return Some(Self::Root);
         }
         let index = u8::try_from(page.0 & 0xFF).ok()?;
-        if page.0 & MEMBER_ACTIONS_CLASS != 0 {
+        if page.0 & (MEMBER_ACTIONS_CLASS | KICK_CONFIRM_CLASS) != 0 {
             let key = u32::try_from(page.0 >> 8 & 0xFFFF_FFFF).ok()?;
-            return (page.0 >> 41 == 0).then_some(Self::MemberActions(index, key));
+            return match page.0 >> 40 {
+                1 => Some(Self::MemberActions(index, key)),
+                2 => Some(Self::KickConfirm(index, key)),
+                _ => None,
+            };
         }
         match page.0 >> 8 {
             1 => Some(Self::Actions(index)),
@@ -276,6 +293,16 @@ enum IconKind {
 }
 
 impl IconKind {
+    /// The icon of a Link List member's rank.
+    fn of_rank(rank: u8) -> Option<Self> {
+        match rank {
+            1 => Some(Self::Shell),
+            2 => Some(Self::Sack),
+            3 => Some(Self::Pearl),
+            _ => None,
+        }
+    }
+
     fn shows(self, kind: &str) -> bool {
         match self {
             Self::Shell => matches!(kind, "New Linkshell" | "Linkshell"),
@@ -576,9 +603,9 @@ fn open_page(mode: Option<&InputMode>) -> Option<(LinkshellPage, usize, usize)> 
         .levels
         .iter()
         .find(|level| level.kind == LinkshellPage::Root.kind())?;
-    // A member menu keeps the member row it opened from marked.
+    // A member menu and its kick question keep the member row they opened from marked.
     let cursor = match page {
-        LinkshellPage::MemberActions(..) => {
+        LinkshellPage::MemberActions(..) | LinkshellPage::KickConfirm(..) => {
             stack
                 .levels
                 .iter()
@@ -935,16 +962,26 @@ fn update_held_surface(
         );
     }
     for (icon, mut node) in &mut icons {
-        // A member row shows the badge of the shell whose list is open.
-        let item = match icon.row {
-            None => screen.items.get(cursor),
-            Some(row) if members => screen
+        // A member row shows the member's rank, or the open shell's badge when the rank is unknown.
+        let want = match icon.row {
+            None => screen
                 .items
                 .get(cursor)
-                .filter(|_| row < screen.members.len()),
-            Some(row) => screen.items.get(row),
+                .is_some_and(|item| icon.kind.shows(&item.kind)),
+            Some(row) if members => screen.members.get(row).is_some_and(|member| {
+                match member.rank.and_then(IconKind::of_rank) {
+                    Some(kind) => kind == icon.kind,
+                    None => screen
+                        .items
+                        .get(cursor)
+                        .is_some_and(|item| icon.kind.shows(&item.kind)),
+                }
+            }),
+            Some(row) => screen
+                .items
+                .get(row)
+                .is_some_and(|item| icon.kind.shows(&item.kind)),
         };
-        let want = item.is_some_and(|item| icon.kind.shows(&item.kind));
         let display = if want { Display::Flex } else { Display::None };
         if node.display != display {
             node.display = display;
@@ -1174,6 +1211,9 @@ mod tests {
             LinkshellPage::SwitchConfirm(12, true),
             LinkshellPage::Members(12),
             LinkshellPage::MemberActions(12, 0xF_FFFF),
+            LinkshellPage::KickConfirm(12, 0xF_FFFF),
+            LinkshellPage::KickConfirm(0, u32::MAX),
+            LinkshellPage::MemberActions(3, u32::MAX),
             LinkshellPage::MemberActions(0, member_key(None, 3)),
         ] {
             assert_eq!(LinkshellPage::from_id(page.id()), Some(page));

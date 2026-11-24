@@ -1095,6 +1095,7 @@ pub fn linkshell_roster_to_wire(
                     race: m.race,
                     nation: m.nation,
                     nation_rank: m.rank,
+                    linkshell_rank: m.linkshell_rank(*shell_id),
                 })
                 .collect(),
         ),

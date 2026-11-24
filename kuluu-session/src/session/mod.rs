@@ -4920,7 +4920,9 @@ async fn keepalive_loop(
                         command @ (AgentCommand::LinkshellName { .. }
                         | AgentCommand::LinkshellEquip { .. }
                         | AgentCommand::LinkshellUnequip { .. }
-                        | AgentCommand::LinkshellCreatePearl { .. }),
+                        | AgentCommand::LinkshellCreatePearl { .. }
+                        | AgentCommand::LinkshellSetRank { .. }
+                        | AgentCommand::LinkshellKick { .. }),
                     ) => {
                         for payload in linkshell_requests(&command, sub_seq) {
                             sub_seq = sub_seq.wrapping_add(1);

@@ -568,6 +568,14 @@ impl SearchPlayer {
     pub fn has_flag(&self, flag: u16) -> bool {
         self.flags1 & flag != 0
     }
+
+    /// The entry's rank in linkshell `shell_id`: 1 Linkshell, 2 Pearlsack, 3 Linkpearl.
+    /// `None` when the entry carries no rank for that shell.
+    pub fn linkshell_rank(&self, shell_id: u32) -> Option<u8> {
+        let membership = self.linkshells?;
+        let slot = membership.ids.iter().position(|id| *id == shell_id)?;
+        Some(membership.ranks[slot]).filter(|rank| *rank != 0)
+    }
 }
 
 /// A TCP_GROUP_LIST answer: the party's players in server order.
@@ -1277,6 +1285,9 @@ mod tests {
         assert_eq!(frame.players.len(), 2);
         assert_eq!(frame.players[1].name, "Bo");
         assert_eq!(frame.players[1].linkshells.unwrap().ranks, [2, 0, 0]);
+        assert_eq!(frame.players[1].linkshell_rank(9), Some(2));
+        assert_eq!(frame.players[1].linkshell_rank(0), None);
+        assert_eq!(frame.players[1].linkshell_rank(7), None);
         body[RESPONSE_FLAGS_OFFSET] = RESPONSE_FINAL_FLAG;
         assert!(parse_player_list_frame(&body).unwrap().is_final);
     }

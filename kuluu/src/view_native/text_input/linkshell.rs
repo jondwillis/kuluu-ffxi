@@ -1,4 +1,5 @@
-//! Publishes the Linkshell item list, its item actions, the naming form and the Link List.
+//! Publishes the Linkshell item list, its item actions, the naming form, the
+//! Link List and the menus of its members.
 //!
 //! Opening a Link List page asks the search server for the equipped shell's
 //! members. The page shows the answer to that request only; a reopen asks
@@ -18,7 +19,7 @@ use kuluu_render::hud::menu_navigation::{
 use kuluu_render::hud::yes_no_prompt::YesNoPrompt;
 use kuluu_render::input_mode::ChatBuffer;
 use kuluu_render::{Action, Bindings, InputMode, SceneState};
-use kuluu_session::state::AgentCommand;
+use kuluu_session::state::{AgentCommand, LinkshellMemberRank};
 use kuluu_snapshot::{LinkshellRosterState, SceneSnapshot, Stage};
 
 use super::provider_menu::{NativeProviderMenuSet, ProviderMenuAction};
@@ -76,7 +77,18 @@ fn reset(
 }
 
 fn is_own_question(text: &str) -> bool {
-    text == DROP_QUESTION || text == SWITCH_QUESTION
+    text == DROP_QUESTION
+        || text == SWITCH_QUESTION
+        || text
+            .strip_prefix(KICK_QUESTION_PREFIX)
+            .is_some_and(|rest| rest.ends_with(KICK_QUESTION_SUFFIX))
+}
+
+const KICK_QUESTION_PREFIX: &str = "Remove ";
+const KICK_QUESTION_SUFFIX: &str = " from your linkshell group?";
+
+fn kick_question(name: &str) -> String {
+    format!("{KICK_QUESTION_PREFIX}{name}{KICK_QUESTION_SUFFIX}")
 }
 
 fn clear_own_prompt(prompt: &mut YesNoPrompt) {
@@ -89,8 +101,13 @@ fn clear_own_prompt(prompt: &mut YesNoPrompt) {
     }
 }
 
-/// Shows the open discard or switch question in the shared Yes | No window.
-fn publish_prompt(mode: Option<Res<InputMode>>, prompt: Option<ResMut<YesNoPrompt>>) {
+/// Shows the open discard, switch or kick question in the shared Yes | No window.
+fn publish_prompt(
+    mode: Option<Res<InputMode>>,
+    scene: Option<Res<SceneState>>,
+    query: Option<Res<RosterQuery>>,
+    prompt: Option<ResMut<YesNoPrompt>>,
+) {
     let Some(mut prompt) = prompt else {
         return;
     };
@@ -100,11 +117,15 @@ fn publish_prompt(mode: Option<Res<InputMode>>, prompt: Option<ResMut<YesNoPromp
         };
         let level = stack.current()?;
         let text = match LinkshellPage::of(level.kind)? {
-            LinkshellPage::DropConfirm(_) => DROP_QUESTION,
-            LinkshellPage::SwitchConfirm(..) => SWITCH_QUESTION,
+            LinkshellPage::DropConfirm(_) => DROP_QUESTION.to_owned(),
+            LinkshellPage::SwitchConfirm(..) => SWITCH_QUESTION.to_owned(),
+            LinkshellPage::KickConfirm(_, key) => {
+                let roster = roster_rows(&scene.as_ref()?.snapshot, query.as_ref()?.active);
+                kick_question(&roster.iter().find(|row| row.key == key)?.name)
+            }
             _ => return None,
         };
-        Some((text.to_owned(), level.cursor.min(1)))
+        Some((text, level.cursor.min(1)))
     });
     match want {
         Some(want) => {
@@ -142,7 +163,9 @@ fn open_roster_index(mode: &InputMode) -> Option<u8> {
         return None;
     };
     match LinkshellPage::of(stack.current()?.kind)? {
-        LinkshellPage::Members(index) | LinkshellPage::MemberActions(index, _) => Some(index),
+        LinkshellPage::Members(index)
+        | LinkshellPage::MemberActions(index, _)
+        | LinkshellPage::KickConfirm(index, _) => Some(index),
         _ => None,
     }
 }
@@ -248,17 +271,128 @@ fn roster_rows(snapshot: &SceneSnapshot, query: Option<ActiveQuery>) -> Vec<Rost
         .collect()
 }
 
-/// A member menu's Tell action. Item actions use the low 16 bits and no high bits.
-const TELL_CLASS: u64 = 1 << 32;
-
 /// The chat line a member's Tell opens: a prefix for the player to finish.
 fn tell_draft(roster: &[RosterRow], key: u32) -> Option<ChatBuffer> {
     let member = roster.iter().find(|row| row.key == key && !row.is_self)?;
     Some(ChatBuffer::with_prefix(&format!("/tell {} ", member.name)))
 }
 
-fn tell_action(key: u32) -> MenuActionId {
-    MenuActionId(TELL_CLASS | u64::from(key))
+/// An action of a member menu or its kick question. The class sits above
+/// bit 32 and the member key below it; item actions use the low 16 bits only.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum MemberAction {
+    Tell = 1,
+    ToSack,
+    ToPearl,
+    Kick,
+    KickYes,
+    KickNo,
+}
+
+impl MemberAction {
+    const ALL: [Self; 6] = [
+        Self::Tell,
+        Self::ToSack,
+        Self::ToPearl,
+        Self::Kick,
+        Self::KickYes,
+        Self::KickNo,
+    ];
+
+    fn id(self, key: u32) -> MenuActionId {
+        MenuActionId((self as u64) << 32 | u64::from(key))
+    }
+
+    fn decode(id: MenuActionId) -> Option<(Self, u32)> {
+        let action = Self::ALL
+            .into_iter()
+            .find(|action| *action as u64 == id.0 >> 32)?;
+        Some((action, (id.0 & u64::from(u32::MAX)) as u32))
+    }
+}
+
+/// A Link List member's rank in the listed shell (search-server rank byte).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum MemberRank {
+    Shell,
+    Sack,
+    Pearl,
+}
+
+impl MemberRank {
+    fn of(row: &RosterRow) -> Option<Self> {
+        match row.view.rank? {
+            1 => Some(Self::Shell),
+            2 => Some(Self::Sack),
+            3 => Some(Self::Pearl),
+            _ => None,
+        }
+    }
+}
+
+const TELL_HELP: &str = "Send a chat message directly to this member.";
+const TO_SACK_HELP: &str = "Make this member an administrator.";
+const TO_PEARL_HELP: &str = "Remove administrator privileges and return to normal member.";
+const KICK_HELP: &str = "Remove this member from linkshell group.";
+
+/// The member menu rows and whether each is enabled, by the viewer's item and
+/// the member's rank (reference rank matrix, kuluu-next-mwmc.3.1.1). Rank and
+/// kick rows appear only for linkshell No.1; No.2 is unobserved.
+fn member_actions(viewer: &HeldRow, member: &RosterRow) -> Vec<(MemberAction, bool)> {
+    let mut rows = vec![(MemberAction::Tell, true)];
+    if viewer.equipped != Some(0) || viewer.broken {
+        return rows;
+    }
+    let rank = MemberRank::of(member);
+    match (viewer.kind, member.is_self, rank) {
+        (HeldKind::Shell, false, Some(MemberRank::Pearl)) => {
+            rows.extend([(MemberAction::ToSack, true), (MemberAction::Kick, true)]);
+        }
+        (HeldKind::Shell, false, Some(MemberRank::Sack)) => {
+            rows.extend([(MemberAction::ToPearl, true), (MemberAction::Kick, true)]);
+        }
+        (HeldKind::Sack, is_self, rank) => {
+            // A sack holder sees Kick on every row; only a pearl holder can be removed.
+            rows.push((
+                MemberAction::Kick,
+                !is_self && rank == Some(MemberRank::Pearl),
+            ));
+        }
+        _ => {}
+    }
+    rows
+}
+
+/// The request a member action sends when the viewer may still take it.
+fn member_request(
+    action: MemberAction,
+    viewer: &HeldRow,
+    member: &RosterRow,
+) -> Option<AgentCommand> {
+    let allowed = |wanted: MemberAction| {
+        member_actions(viewer, member)
+            .into_iter()
+            .any(|(action, enabled)| action == wanted && enabled)
+    };
+    let name = member.name.clone();
+    match action {
+        MemberAction::ToSack if allowed(MemberAction::ToSack) => {
+            Some(AgentCommand::LinkshellSetRank {
+                name,
+                rank: LinkshellMemberRank::Pearlsack,
+            })
+        }
+        MemberAction::ToPearl if allowed(MemberAction::ToPearl) => {
+            Some(AgentCommand::LinkshellSetRank {
+                name,
+                rank: LinkshellMemberRank::Linkpearl,
+            })
+        }
+        MemberAction::KickYes if allowed(MemberAction::Kick) => {
+            Some(AgentCommand::LinkshellKick { name })
+        }
+        _ => None,
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -287,7 +421,12 @@ struct HeldRow {
     name: Option<String>,
     metadata: Option<[u8; 24]>,
     equipped: Option<usize>,
+    /// The item data marks the item broken, as after its holder was kicked.
+    broken: bool,
 }
+
+/// The item-kind byte of linkshell item data for a broken item.
+const BROKEN_ITEM_KIND: u8 = 4;
 
 fn held_rows(snapshot: &SceneSnapshot) -> Option<Vec<HeldRow>> {
     let self_id = snapshot.self_char_id.filter(|id| *id != 0)?;
@@ -336,12 +475,14 @@ fn held_rows(snapshot: &SceneSnapshot) -> Option<Vec<HeldRow>> {
                 && slot.reference.value.index == item.index
                 && item.index != 0
         });
+        let broken = metadata.is_some_and(|bytes| bytes[8] == BROKEN_ITEM_KIND);
         rows.push(HeldRow {
             index: item.index,
             kind,
             name,
             metadata,
             equipped,
+            broken,
         });
     }
     rows.sort_by_key(|row| row.index);
@@ -404,6 +545,9 @@ fn occupied(rows: &[HeldRow], slot: usize) -> bool {
 /// An item whose group already has an equipped item cannot be selected.
 /// An unopened shell cannot be selected while No.1 holds an item.
 fn selectable(row: &HeldRow, rows: &[HeldRow]) -> bool {
+    if row.broken {
+        return false;
+    }
     if row.kind == HeldKind::New {
         return !occupied(rows, 0);
     }
@@ -540,6 +684,26 @@ fn page_content(
     }
 }
 
+/// A Yes | No question page. With the shared prompt drawn the page is
+/// feature-owned and side by side with a blank title, which leaves the help
+/// bar empty as in the reference.
+fn question_content(
+    title: &str,
+    rows: Vec<MenuProviderRow>,
+    prompt_drawn: bool,
+) -> MenuPageContent {
+    if prompt_drawn {
+        page_content(
+            "",
+            rows,
+            MenuVerticalPolicy::SideBySide,
+            MenuSurface::FeatureOwned,
+        )
+    } else {
+        page_content(title, rows, MenuVerticalPolicy::Wrap, MenuSurface::Generic)
+    }
+}
+
 /// Every page of the route for the held rows, the root page first.
 /// `prompt_drawn` tells that the shared Yes | No window draws the questions.
 /// Then their pages are feature-owned and side by side with a blank title,
@@ -609,13 +773,9 @@ fn pages(
             let member_rows = members
                 .iter()
                 .map(|member| {
-                    let action = if member.is_self {
-                        MenuRowAction::ReadOnly
-                    } else {
-                        MenuRowAction::OpenPage(
-                            LinkshellPage::MemberActions(index, member.key).id(),
-                        )
-                    };
+                    let action = MenuRowAction::OpenPage(
+                        LinkshellPage::MemberActions(index, member.key).id(),
+                    );
                     action_row(u64::from(member.key), &member.view.jobs, "", action)
                 })
                 .collect();
@@ -628,21 +788,58 @@ fn pages(
                     MenuSurface::FeatureOwned,
                 ),
             ));
-            for member in members.iter().filter(|member| !member.is_self) {
+            for member in members {
+                let actions = member_actions(row, member);
+                let menu_rows = actions
+                    .iter()
+                    .map(|&(action, enabled)| {
+                        let (label, help) = match action {
+                            MemberAction::Tell => ("Tell", TELL_HELP),
+                            MemberAction::ToSack => ("To Sack", TO_SACK_HELP),
+                            MemberAction::ToPearl => ("To Pearl", TO_PEARL_HELP),
+                            _ => ("Kick", KICK_HELP),
+                        };
+                        MenuProviderRow {
+                            enabled,
+                            ..action_row(
+                                action as u64,
+                                label,
+                                help,
+                                MenuRowAction::Domain(action.id(member.key)),
+                            )
+                        }
+                    })
+                    .collect();
                 pages.push((
                     LinkshellPage::MemberActions(index, member.key).id(),
                     page_content(
                         "Linkshell",
-                        vec![action_row(
-                            0,
-                            "Tell",
-                            "Send a chat message directly to this member.",
-                            MenuRowAction::Domain(tell_action(member.key)),
-                        )],
+                        menu_rows,
                         MenuVerticalPolicy::Wrap,
                         MenuSurface::Generic,
                     ),
                 ));
+                if actions.contains(&(MemberAction::Kick, true)) {
+                    let answer = |action: MemberAction, label: &str| {
+                        action_row(
+                            action as u64,
+                            label,
+                            "",
+                            MenuRowAction::Domain(action.id(member.key)),
+                        )
+                    };
+                    pages.push((
+                        LinkshellPage::KickConfirm(index, member.key).id(),
+                        question_content(
+                            &kick_question(&member.name),
+                            vec![
+                                answer(MemberAction::KickYes, "Yes"),
+                                answer(MemberAction::KickNo, "No"),
+                            ],
+                            prompt_drawn,
+                        ),
+                    ));
+                }
             }
         }
         if row.equipped.is_none() {
@@ -656,16 +853,7 @@ fn pages(
                     )
                 };
                 let rows = vec![answer(yes, "Yes"), answer(ItemAction::No, "No")];
-                if prompt_drawn {
-                    page_content(
-                        "",
-                        rows,
-                        MenuVerticalPolicy::SideBySide,
-                        MenuSurface::FeatureOwned,
-                    )
-                } else {
-                    page_content(title, rows, MenuVerticalPolicy::Wrap, MenuSurface::Generic)
-                }
+                question_content(title, rows, prompt_drawn)
             };
             pages.push((
                 LinkshellPage::DropConfirm(index).id(),
@@ -724,7 +912,12 @@ fn publish(
         .iter()
         .map(|row| LinkshellItemView {
             kind: row.kind.label().to_owned(),
-            name: row.name.clone(),
+            // A broken item shows the word in place of its group name.
+            name: if row.broken {
+                Some("Broken".to_owned())
+            } else {
+                row.name.clone()
+            },
             equipped: row.equipped,
             colour: colour_levels(row),
         })
@@ -753,6 +946,20 @@ fn publish(
             .publish_presented(MenuRoute::Linkshell, OWNER, page, content)
             .expect("Linkshell owns its pages");
         published.push(page);
+    }
+}
+
+/// Closes every page above the item list and puts its cursor on the first row,
+/// as the reference does after a member action.
+fn return_to_first_item(mode: &mut InputMode) {
+    return_to_list(mode);
+    if let InputMode::Menu(stack) = mode {
+        if let Some(level) = stack
+            .current_mut()
+            .filter(|level| level.kind == LinkshellPage::Root.kind())
+        {
+            level.cursor = 0;
+        }
     }
 }
 
@@ -814,14 +1021,16 @@ fn apply_actions(
         {
             continue;
         }
-        if action.action.0 & TELL_CLASS != 0 {
-            // The draft only fills the chat line; nothing leaves before the player submits it.
-            let key = (action.action.0 & u64::from(u32::MAX)) as u32;
-            let draft = scene
-                .as_ref()
-                .and_then(|scene| tell_draft(&roster_rows(&scene.snapshot, query.active), key));
-            if let (Some(draft), Some(mode)) = (draft, mode.as_deref_mut()) {
-                *mode = InputMode::Chat(draft);
+        if let Some((member_action, key)) = MemberAction::decode(action.action) {
+            if let Some(mode) = mode.as_deref_mut() {
+                apply_member_action(
+                    member_action,
+                    key,
+                    scene.as_deref(),
+                    query.active,
+                    command.as_deref(),
+                    mode,
+                );
             }
             continue;
         }
@@ -867,6 +1076,61 @@ fn apply_actions(
             continue;
         }
         return_to_list(mode);
+    }
+}
+
+/// Applies one member menu action. A member who left the answered roster, or
+/// whose rank no longer allows the action, sends nothing.
+fn apply_member_action(
+    action: MemberAction,
+    key: u32,
+    scene: Option<&SceneState>,
+    query: Option<ActiveQuery>,
+    command: Option<&CommandTx>,
+    mode: &mut InputMode,
+) {
+    let roster = scene
+        .map(|scene| roster_rows(&scene.snapshot, query))
+        .unwrap_or_default();
+    match action {
+        MemberAction::Tell => {
+            // The draft only fills the chat line; nothing leaves before the player submits it.
+            if let Some(draft) = tell_draft(&roster, key) {
+                *mode = InputMode::Chat(draft);
+            }
+            return;
+        }
+        MemberAction::KickNo => {
+            return_to_first_item(mode);
+            return;
+        }
+        _ => {}
+    }
+    let viewer = query.and_then(|query| {
+        held_rows(&scene?.snapshot)?
+            .into_iter()
+            .find(|row| row.index == query.index && row.equipped.is_some())
+    });
+    let (Some(viewer), Some(member)) = (viewer, roster.iter().find(|row| row.key == key)) else {
+        return;
+    };
+    if action == MemberAction::Kick {
+        if member_actions(&viewer, member).contains(&(MemberAction::Kick, true)) {
+            if let InputMode::Menu(stack) = mode {
+                stack.push(LinkshellPage::KickConfirm(viewer.index, key).kind());
+                // The question opens on No.
+                if let Some(level) = stack.current_mut() {
+                    level.cursor = 1;
+                }
+            }
+        }
+        return;
+    }
+    let (Some(request), Some(command)) = (member_request(action, &viewer, member), command) else {
+        return;
+    };
+    if command.0.try_send(request).is_ok() {
+        return_to_first_item(mode);
     }
 }
 
@@ -1134,6 +1398,7 @@ mod tests {
                 name: None,
                 metadata: None,
                 equipped: None,
+                broken: false,
             }])
         );
         value.held_linkshell_items.as_mut().unwrap().epoch += 1;
@@ -1199,6 +1464,7 @@ mod tests {
             name: (kind != HeldKind::New).then(|| "Group".into()),
             metadata: (kind != HeldKind::New).then_some(bytes),
             equipped,
+            broken: false,
         }
     }
 
@@ -1706,30 +1972,372 @@ mod tests {
     }
 
     #[test]
-    fn member_rows_open_a_tell_menu_except_the_players_own() {
+    fn every_member_row_opens_its_menu_with_the_observed_help() {
         let equipped = [row(6, HeldKind::Shell, 5, Some(0))];
         let mut value = answered(5, 2);
         value.self_char_id = Some(12);
+        value.linkshell_roster.rows[1].linkshell_rank = Some(3);
         let roster = roster_rows(&value, Some(query(6, 5, 2)));
         let pages = pages(&equipped, Some((6, roster.as_slice())), true);
         let page = |wanted: MenuPageId| pages.iter().find(|(id, _)| *id == wanted).map(|(_, c)| c);
         let members = page(LinkshellPage::Members(6).id()).unwrap();
         assert_eq!(members.rows.len(), 2);
-        assert_eq!(members.rows[0].action, MenuRowAction::ReadOnly);
+        assert_eq!(members.rows[0].help, "", "the list has an empty help bar");
         assert_eq!(
             members.rows[1].action,
             MenuRowAction::OpenPage(LinkshellPage::MemberActions(6, 11).id())
         );
         assert_eq!(members.rows[1].id, MenuRowId(11));
-        let tell = page(LinkshellPage::MemberActions(6, 11).id()).unwrap();
-        assert_eq!(tell.rows.len(), 1);
-        assert_eq!(tell.rows[0].label, "Tell");
+        // The player's own row opens a menu too: the shell holder sees Tell.
+        let own = page(LinkshellPage::MemberActions(6, 12).id()).unwrap();
+        assert_eq!(own.rows.len(), 1);
+        let pearl = page(LinkshellPage::MemberActions(6, 11).id()).unwrap();
+        let shown: Vec<_> = pearl
+            .rows
+            .iter()
+            .map(|row| (row.label.as_str(), row.help.as_str(), row.enabled))
+            .collect();
         assert_eq!(
-            tell.rows[0].help,
-            "Send a chat message directly to this member."
+            shown,
+            [
+                ("Tell", TELL_HELP, true),
+                ("To Sack", TO_SACK_HELP, true),
+                ("Kick", KICK_HELP, true)
+            ]
         );
-        assert_eq!(tell.rows[0].action, MenuRowAction::Domain(tell_action(11)));
-        assert!(page(LinkshellPage::MemberActions(6, 12).id()).is_none());
+        assert_eq!(TELL_HELP, "Send a chat message directly to this member.");
+        assert_eq!(
+            pearl.rows[0].action,
+            MenuRowAction::Domain(MemberAction::Tell.id(11))
+        );
+        assert_eq!(
+            pearl.rows[1].action,
+            MenuRowAction::Domain(MemberAction::ToSack.id(11))
+        );
+        let kick = page(LinkshellPage::KickConfirm(6, 11).id()).unwrap();
+        assert_eq!(kick.title, "");
+        assert_eq!(kick.vertical, MenuVerticalPolicy::SideBySide);
+        assert_eq!(
+            kick.rows
+                .iter()
+                .map(|row| row.help.as_str())
+                .collect::<Vec<_>>(),
+            ["", ""]
+        );
+        assert!(page(LinkshellPage::KickConfirm(6, 12).id()).is_none());
+        for action in MemberAction::ALL {
+            assert_eq!(
+                MemberAction::decode(action.id(0xF_FFFF)),
+                Some((action, 0xF_FFFF))
+            );
+            assert_eq!(ItemAction::decode(action.id(3)), None);
+        }
+        assert_eq!(MemberAction::decode(ItemAction::Drop.id(9)), None);
+    }
+
+    fn member(key: u32, rank: u8, is_self: bool) -> RosterRow {
+        let mut row = roster_row(key, "Member", 100);
+        row.linkshell_rank = Some(rank);
+        RosterRow {
+            key,
+            view: LinkshellMemberView::from_roster(&row, Some(100)),
+            name: "Member".into(),
+            is_self,
+        }
+    }
+
+    fn menu(viewer: &HeldRow, member: &RosterRow) -> Vec<(MemberAction, bool)> {
+        member_actions(viewer, member)
+    }
+
+    #[test]
+    fn member_menus_follow_the_observed_rank_matrix() {
+        use MemberAction::{Kick, Tell, ToPearl, ToSack};
+        let shell = row(6, HeldKind::Shell, 5, Some(0));
+        assert_eq!(menu(&shell, &member(1, 1, true)), [(Tell, true)]);
+        assert_eq!(menu(&shell, &member(2, 1, false)), [(Tell, true)]);
+        assert_eq!(
+            menu(&shell, &member(3, 2, false)),
+            [(Tell, true), (ToPearl, true), (Kick, true)]
+        );
+        assert_eq!(
+            menu(&shell, &member(4, 3, false)),
+            [(Tell, true), (ToSack, true), (Kick, true)]
+        );
+        let sack = row(6, HeldKind::Sack, 5, Some(0));
+        assert_eq!(
+            menu(&sack, &member(1, 1, false)),
+            [(Tell, true), (Kick, false)]
+        );
+        assert_eq!(
+            menu(&sack, &member(2, 2, true)),
+            [(Tell, true), (Kick, false)]
+        );
+        assert_eq!(
+            menu(&sack, &member(3, 2, false)),
+            [(Tell, true), (Kick, false)]
+        );
+        assert_eq!(
+            menu(&sack, &member(4, 3, false)),
+            [(Tell, true), (Kick, true)]
+        );
+        let pearl = row(6, HeldKind::Pearl, 5, Some(0));
+        for (key, rank, own) in [(1, 1, false), (2, 2, false), (3, 3, true)] {
+            assert_eq!(menu(&pearl, &member(key, rank, own)), [(Tell, true)]);
+        }
+        // Linkshell No.2 is unobserved, so its list offers Tell only.
+        let second = row(6, HeldKind::Shell, 5, Some(1));
+        assert_eq!(menu(&second, &member(4, 3, false)), [(Tell, true)]);
+        let mut unranked = member(4, 3, false);
+        unranked.view.rank = None;
+        assert_eq!(menu(&shell, &unranked), [(Tell, true)]);
+    }
+
+    #[test]
+    fn member_requests_check_the_current_ranks() {
+        let shell = row(6, HeldKind::Shell, 5, Some(0));
+        let sack = row(6, HeldKind::Sack, 5, Some(0));
+        let pearl_member = member(4, 3, false);
+        assert_eq!(
+            member_request(MemberAction::ToSack, &shell, &pearl_member),
+            Some(AgentCommand::LinkshellSetRank {
+                name: "Member".into(),
+                rank: LinkshellMemberRank::Pearlsack
+            })
+        );
+        assert_eq!(
+            member_request(MemberAction::ToPearl, &shell, &member(3, 2, false)),
+            Some(AgentCommand::LinkshellSetRank {
+                name: "Member".into(),
+                rank: LinkshellMemberRank::Linkpearl
+            })
+        );
+        // A rank that changed since the menu opened sends nothing.
+        assert_eq!(
+            member_request(MemberAction::ToPearl, &shell, &pearl_member),
+            None
+        );
+        assert_eq!(
+            member_request(MemberAction::KickYes, &sack, &pearl_member),
+            Some(AgentCommand::LinkshellKick {
+                name: "Member".into()
+            })
+        );
+        // The dim Kick on a sack holder sends nothing.
+        assert_eq!(
+            member_request(MemberAction::KickYes, &sack, &member(3, 2, false)),
+            None
+        );
+        for action in [MemberAction::Tell, MemberAction::Kick, MemberAction::KickNo] {
+            assert_eq!(member_request(action, &shell, &pearl_member), None);
+        }
+    }
+
+    /// A scene that holds a Linkshell of group 5 at index 6, equipped as No.1,
+    /// with the Link List answer of [`answered`] and member 11 holding a pearl.
+    fn ranked_scene() -> SceneState {
+        let mut value = answered(5, 2);
+        value.containers[0].items.push(InventoryItem {
+            container: 0,
+            index: 6,
+            item_no: 513,
+            quantity: 1,
+            locked: false,
+            unselectable: false,
+            charges_remaining: None,
+            next_use_vana_ts: None,
+            use_delay_end_vana_ts: None,
+            ready: None,
+            bazaar_price: 0,
+        });
+        let mut data = [0u8; 24];
+        data[0] = 5;
+        data[8] = 1;
+        value.held_linkshell_items.as_mut().unwrap().items.push(
+            kuluu_snapshot::HeldLinkshellItem {
+                container: 0,
+                index: 6,
+                item: ChatSourceValue::received(ChatLinkshellItem {
+                    item_number: 513,
+                    name: Some("Surveyls".into()),
+                    metadata: kuluu_snapshot::ChatItemMetadata::Received(data),
+                }),
+            },
+        );
+        value.self_chat_sources.as_mut().unwrap().linkshells[0].reference =
+            ChatSourceValue::initialized(ChatLinkshellReference {
+                container: 0,
+                index: 6,
+            });
+        value.linkshell_roster.rows[1].linkshell_rank = Some(3);
+        SceneState {
+            snapshot: value,
+            ..Default::default()
+        }
+    }
+
+    fn member_menu_stack(top: LinkshellPage) -> InputMode {
+        let mut stack = kuluu_render::MenuStack::default();
+        stack.push(LinkshellPage::Root.kind());
+        stack.current_mut().unwrap().cursor = 1;
+        for page in [
+            LinkshellPage::Actions(6),
+            LinkshellPage::Members(6),
+            LinkshellPage::MemberActions(6, 11),
+        ] {
+            stack.push(page.kind());
+        }
+        if top != LinkshellPage::MemberActions(6, 11) {
+            stack.push(top.kind());
+        }
+        InputMode::Menu(stack)
+    }
+
+    fn top(mode: &InputMode) -> (Option<LinkshellPage>, usize) {
+        let InputMode::Menu(stack) = mode else {
+            panic!("the menu stays open");
+        };
+        let level = stack.current().unwrap();
+        (LinkshellPage::of(level.kind), level.cursor)
+    }
+
+    #[test]
+    fn to_sack_sends_once_and_returns_to_the_first_item() {
+        let scene = ranked_scene();
+        let active = Some(query(6, 5, 2));
+        let (tx, mut rx) = tokio::sync::mpsc::channel(4);
+        let command = CommandTx(tx);
+        let mut mode = member_menu_stack(LinkshellPage::MemberActions(6, 11));
+        apply_member_action(
+            MemberAction::ToSack,
+            11,
+            Some(&scene),
+            active,
+            Some(&command),
+            &mut mode,
+        );
+        assert_eq!(
+            rx.try_recv().ok(),
+            Some(AgentCommand::LinkshellSetRank {
+                name: "Surveytwor".into(),
+                rank: LinkshellMemberRank::Pearlsack
+            })
+        );
+        assert!(rx.try_recv().is_err(), "one request per input");
+        assert_eq!(top(&mode), (Some(LinkshellPage::Root), 0));
+        // A member who left the answered roster sends nothing.
+        let mut mode = member_menu_stack(LinkshellPage::MemberActions(6, 11));
+        apply_member_action(
+            MemberAction::ToSack,
+            99,
+            Some(&scene),
+            active,
+            Some(&command),
+            &mut mode,
+        );
+        assert!(rx.try_recv().is_err());
+        assert_eq!(top(&mode).0, Some(LinkshellPage::MemberActions(6, 11)));
+        // Without a current answer, as after a zone change, nothing leaves.
+        apply_member_action(
+            MemberAction::ToSack,
+            11,
+            Some(&scene),
+            Some(query(6, 5, 3)),
+            Some(&command),
+            &mut mode,
+        );
+        assert!(rx.try_recv().is_err());
+    }
+
+    #[test]
+    fn kick_asks_on_no_and_either_answer_returns_to_the_first_item() {
+        let scene = ranked_scene();
+        let active = Some(query(6, 5, 2));
+        let (tx, mut rx) = tokio::sync::mpsc::channel(4);
+        let command = CommandTx(tx);
+        let mut mode = member_menu_stack(LinkshellPage::MemberActions(6, 11));
+        apply_member_action(
+            MemberAction::Kick,
+            11,
+            Some(&scene),
+            active,
+            Some(&command),
+            &mut mode,
+        );
+        assert!(rx.try_recv().is_err(), "the question sends nothing");
+        assert_eq!(top(&mode), (Some(LinkshellPage::KickConfirm(6, 11)), 1));
+        apply_member_action(
+            MemberAction::KickNo,
+            11,
+            Some(&scene),
+            active,
+            Some(&command),
+            &mut mode,
+        );
+        assert!(rx.try_recv().is_err(), "No sends nothing");
+        assert_eq!(top(&mode), (Some(LinkshellPage::Root), 0));
+        let mut mode = member_menu_stack(LinkshellPage::KickConfirm(6, 11));
+        apply_member_action(
+            MemberAction::KickYes,
+            11,
+            Some(&scene),
+            active,
+            Some(&command),
+            &mut mode,
+        );
+        assert_eq!(
+            rx.try_recv().ok(),
+            Some(AgentCommand::LinkshellKick {
+                name: "Surveytwor".into()
+            })
+        );
+        assert_eq!(top(&mode), (Some(LinkshellPage::Root), 0));
+    }
+
+    #[test]
+    fn the_kick_question_names_the_member_in_the_shared_prompt() {
+        let mut app = App::new();
+        app.init_resource::<YesNoPrompt>()
+            .insert_resource(ranked_scene())
+            .insert_resource(RosterQuery {
+                last_request: 2,
+                active: Some(query(6, 5, 2)),
+            })
+            .insert_resource(member_menu_stack(LinkshellPage::KickConfirm(6, 11)))
+            .add_systems(Update, publish_prompt);
+        if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            stack.current_mut().unwrap().cursor = 1;
+        }
+        app.update();
+        assert_eq!(
+            app.world().resource::<YesNoPrompt>().0,
+            Some(("Remove Surveytwor from your linkshell group?".to_owned(), 1))
+        );
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        app.update();
+        assert_eq!(app.world().resource::<YesNoPrompt>().0, None);
+    }
+
+    #[test]
+    fn a_broken_pearl_shows_broken_and_cannot_be_selected() {
+        let mut scene = ranked_scene();
+        let items = &mut scene.snapshot.held_linkshell_items.as_mut().unwrap().items;
+        items[0].item.value.item_number = 515;
+        if let kuluu_snapshot::ChatItemMetadata::Received(data) = &mut items[0].item.value.metadata
+        {
+            data[8] = BROKEN_ITEM_KIND;
+        }
+        scene.snapshot.containers[0].items[0].item_no = 515;
+        scene
+            .snapshot
+            .self_chat_sources
+            .as_mut()
+            .unwrap()
+            .linkshells[0]
+            .reference = ChatSourceValue::initialized(ChatLinkshellReference::default());
+        let rows = held_rows(&scene.snapshot).unwrap();
+        assert!(rows[0].broken);
+        assert!(!selectable(&rows[0], &rows));
     }
 
     #[test]

@@ -5331,12 +5331,32 @@ pub enum AgentCommand {
         second: bool,
     },
 
+    /// Give the named member of the No.1 linkshell a new item kind (c2s 0x077).
+    /// The server answers the target only; the sender gets nothing back.
+    LinkshellSetRank {
+        name: String,
+        rank: LinkshellMemberRank,
+    },
+
+    /// Remove the named member from the No.1 linkshell group (c2s 0x071).
+    LinkshellKick {
+        name: String,
+    },
+
     /// Ask the search server for the members of linkshell `shell_id`. `request`
     /// is the caller's id for this query and comes back with its answer.
     LinkshellRoster {
         shell_id: u32,
         request: u64,
     },
+}
+
+/// The item kind a linkshell rank change gives its member. The discriminant
+/// is the rank byte of c2s 0x077 (reference capture, kuluu-next-mwmc.3.1.1).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum LinkshellMemberRank {
+    Pearlsack = 2,
+    Linkpearl = 3,
 }
 
 impl AgentCommand {

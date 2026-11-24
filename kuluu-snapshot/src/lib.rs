@@ -162,7 +162,8 @@ pub use self_chat::*;
 // v83: ViewerEvent::AdditionalEffect - the first result's add-effect kind of one 0x028.
 // v84: SceneSnapshot.linkshell_roster - the Linkshell > Link List search answer.
 // v85: ViewerEvent::CombatPopups - the damage numbers and misses of one 0x028.
-pub const PROTOCOL_VERSION: u32 = 85;
+// v86: LinkshellRosterRow.linkshell_rank - each member's shell, sack or pearl rank.
+pub const PROTOCOL_VERSION: u32 = 86;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -983,6 +984,9 @@ pub struct LinkshellRosterRow {
     pub nation: Option<u8>,
     /// The member's rank in their nation.
     pub nation_rank: Option<u8>,
+    /// The member's rank in the listed shell: 1 Linkshell, 2 Pearlsack, 3 Linkpearl.
+    #[serde(default)]
+    pub linkshell_rank: Option<u8>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -3343,7 +3347,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 85;
+        const VERSION: u32 = 86;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

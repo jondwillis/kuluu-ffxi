@@ -2722,6 +2722,8 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::LinkshellEquip { .. } => (),
         AgentCommand::LinkshellUnequip { .. } => (),
         AgentCommand::LinkshellCreatePearl { .. } => (),
+        AgentCommand::LinkshellSetRank { .. } => (),
+        AgentCommand::LinkshellKick { .. } => (),
         AgentCommand::LinkshellRoster { .. } => (),
         AgentCommand::NpcTrade { .. } => (),
         AgentCommand::TradeRequest { .. } => (),
