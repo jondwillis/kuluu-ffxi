@@ -3711,11 +3711,9 @@
   {
    "family": "menus-level-2",
    "scenario": "Map title text",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-z9kp",
-   "evidence": "Separately driven frames, survey trials ref-l1 and nat-l1, 2026-11-11 (kuluu-next-z9kp)",
-   "reason_class": "needs-fix",
-   "reason": "Reference map help bar reads 'Northern San d'Oria'; Kuluu reads 'Northern San dOria' (apostrophe lost).",
+   "evidence": "Separately driven frames, survey trials ref-l1 and nat-l1, 2026-11-11 (kuluu-next-z9kp) ; Kuluu re-trial 2026-11-24 artifacts/maptitle-c7a1/map-nsdo.png at 4f1f3119 (Surveynat, zone 231, minimal-ui): help bar reads 'Northern San d'Oria' with the apostrophe, as the reference (kuluu-next-z9kp, fix from kuluu-next-ne5l)",
    "identity": "october"
   },
   {
