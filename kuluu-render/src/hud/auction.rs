@@ -10,6 +10,7 @@ use bevy::picking::events::PointerPress;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 use kuluu_snapshot::{AhSaleView, SceneSnapshot};
+use std::collections::HashMap;
 
 use crate::hud::bazaar_view::group_digits;
 use crate::hud::chrome::menu_frame;
@@ -228,6 +229,11 @@ pub fn leaf_ids() -> Vec<u8> {
     out
 }
 
+/// Whether the category belongs to the Armor menu: Shields through Rings.
+pub fn is_armor_category(id: u8) -> bool {
+    (16..=26).contains(&id)
+}
+
 /// Whether the category gets the equipment sort menu (Damage/Delay/Level/Job/
 /// Race) — the Weapons + Armor subtrees. Others get Alphabetical only.
 pub fn is_equipment_category(id: u8) -> bool {
@@ -261,17 +267,25 @@ pub const ITEM_MENU_BID: &str = "Bid";
 pub const ITEM_MENU_SORT: &str = "Sort";
 pub const HELP_ITEM_PRICE_HISTORY: &str = "View recent sales data for this merchandise.";
 pub const HELP_ITEM_BID: &str = "Place a bid on this merchandise.";
+/// Reset List help in the reference armor Sort menu (as2).
+pub const HELP_ITEM_SORT_RESET: &str = "Return to list of merchandise on auction.";
 pub const HELP_ITEM_SORT: &str = "Rearrange the order of listed items.";
 
 pub const SORT_RESET: &str = "Reset List";
 pub const SORT_BY_DAMAGE: &str = "By Damage";
 pub const SORT_BY_DELAY: &str = "By Delay";
+pub const SORT_BY_DEFENSE: &str = "By Defense";
+pub const SORT_BY_RESISTANCE: &str = "By Resistance";
 pub const SORT_BY_LEVEL: &str = "By Level";
 pub const SORT_JOB: &str = "Job";
 pub const SORT_RACE: &str = "Race";
 pub const SORT_ALPHABETICAL: &str = "Alphabetical";
 pub const HELP_SORT_DAMAGE: &str = "Sort by highest damage rating.";
 pub const HELP_SORT_DELAY: &str = "Sort by shortest delay.";
+/// Help for the armor-only rows is unobserved; the reference frames show only
+/// Reset List and Race (kuluu-next-f6s0.41, parity-survey-61fc w9 as2/as8).
+pub const HELP_SORT_DEFENSE: &str = "Sort by highest defense rating.";
+pub const HELP_SORT_RESISTANCE: &str = "Sort by highest elemental resistance.";
 pub const HELP_SORT_LEVEL: &str = "Sort by highest required level.";
 pub const HELP_SORT_JOB: &str = "Narrow down list to weapons usable by current job.";
 // The record only captured "…by your race."; full phrasing provisional.
@@ -349,11 +363,50 @@ pub enum SortChoice {
     /// Client-side narrow (LSB comments: Job/Race filter client-side).
     JobFilter,
     RaceFilter,
+    /// Client-side order over the received list, highest first.
+    Client(ClientSort),
+}
+
+/// Orders the reference offers for armor that the search server does not act
+/// on, so the list is rearranged here.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ClientSort {
+    Defense,
+    Resistance,
 }
 
 pub fn sort_rows(category: u8) -> Vec<(&'static str, SortChoice, String)> {
     use ffxi_proto::search as s;
-    if is_equipment_category(category) {
+    if is_armor_category(category) {
+        vec![
+            (
+                SORT_RESET,
+                SortChoice::Reset,
+                HELP_ITEM_SORT_RESET.to_string(),
+            ),
+            (
+                SORT_BY_DEFENSE,
+                SortChoice::Client(ClientSort::Defense),
+                HELP_SORT_DEFENSE.to_string(),
+            ),
+            (
+                SORT_BY_RESISTANCE,
+                SortChoice::Client(ClientSort::Resistance),
+                HELP_SORT_RESISTANCE.to_string(),
+            ),
+            (
+                SORT_BY_LEVEL,
+                SortChoice::Param(s::SORT_LEVEL_DESC),
+                HELP_SORT_LEVEL.to_string(),
+            ),
+            (SORT_JOB, SortChoice::JobFilter, HELP_SORT_JOB.to_string()),
+            (
+                SORT_RACE,
+                SortChoice::RaceFilter,
+                HELP_SORT_RACE.to_string(),
+            ),
+        ]
+    } else if is_equipment_category(category) {
         vec![
             (SORT_RESET, SortChoice::Reset, HELP_ITEM_SORT.to_string()),
             (
@@ -590,7 +643,11 @@ impl Plugin for AuctionPresentationPlugin {
             .add_systems(
                 Update,
                 (
-                    (rebuild_sell_inventory, update_auction_screen)
+                    (
+                        rebuild_sell_inventory,
+                        cache_listing_facts,
+                        update_auction_screen,
+                    )
                         .chain()
                         .before(MenuListSet),
                     auction_chat_echo_system,
@@ -615,6 +672,12 @@ pub struct AuctionScreenState {
     pub sorts: Vec<u32>,
     /// Client-side Job narrow (LSB: Job/Race filter client-side).
     pub job_filter: bool,
+    /// Client-side Race narrow: keeps items the character race can use.
+    pub race_filter: bool,
+    /// Client-side order chosen from the Sort menu.
+    pub client_sort: Option<ClientSort>,
+    /// Item DAT facts for the listed items, filled by `cache_listing_facts`.
+    pub item_facts: HashMap<u16, ItemFacts>,
     /// Catalog cursor stashed while History/BidPrice sit on top.
     pub catalog_cursor: usize,
     /// An `AhSell` quote request is in flight; the mode-sync system promotes
@@ -632,6 +695,9 @@ impl Default for AuctionScreenState {
             browse_leaf: 0,
             sorts: Vec::new(),
             job_filter: false,
+            race_filter: false,
+            client_sort: None,
+            item_facts: HashMap::new(),
             catalog_cursor: 0,
             awaiting_quote: false,
             pending_listing: None,
@@ -1502,7 +1568,11 @@ fn frame_model(
                             .then(|| crate::hud::item_detail::stack_size(items, row.item_id)),
                         is_cursor: idx == *cursor,
                         muted: false,
-                        fixed_color: Some(if row.stack { STACK_ROW_NAME } else { theme::TEXT }),
+                        fixed_color: Some(if row.stack {
+                            STACK_ROW_NAME
+                        } else {
+                            theme::TEXT
+                        }),
                     })
                     .collect();
                 model.detail = rows.get(*cursor).map(|row| row.item_id);
@@ -1700,8 +1770,76 @@ fn sell_history_header(h: &kuluu_snapshot::AhHistoryView, stack: bool, quantity:
     out
 }
 
-/// Catalog listings with the client-side Job narrow applied (LSB: the Job/Race
-/// sort entries filter client-side).
+/// What the Sort menu reads from an item's DAT record.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct ItemFacts {
+    /// Race bits, bit N for race id N (Hume M = 1 ... Galka = 8); 0 means all.
+    pub races_mask: u16,
+    pub defense: u32,
+    pub resistance: u32,
+}
+
+impl ItemFacts {
+    pub fn from_static(item: &ffxi_dat::item_dat::ItemStatic) -> Self {
+        ItemFacts {
+            races_mask: item.races_mask,
+            defense: description_value(&item.description, "DEF:"),
+            resistance: resistance_total(&item.description),
+        }
+    }
+
+    pub fn usable_by_race(&self, race: u8) -> bool {
+        const ALL_RACE_BITS: u16 = 0x01FE;
+        self.races_mask == 0
+            || self.races_mask & ALL_RACE_BITS == ALL_RACE_BITS
+            || (1..=8).contains(&race) && self.races_mask & (1 << race) != 0
+    }
+}
+
+/// The unsigned number right after `key` in a description, or 0.
+fn description_value(text: &str, key: &str) -> u32 {
+    text.find(key)
+        .map(|at| leading_number(&text[at + key.len()..]))
+        .unwrap_or(0)
+}
+
+fn leading_number(text: &str) -> u32 {
+    text.trim_start_matches([' ', '+'])
+        .chars()
+        .take_while(char::is_ascii_digit)
+        .collect::<String>()
+        .parse()
+        .unwrap_or(0)
+}
+
+/// Sum of the numbers that follow "Resist" marks in a description, such as
+/// "Fire resistance+10".
+fn resistance_total(text: &str) -> u32 {
+    let lower = text.to_ascii_lowercase();
+    let mut total = 0;
+    let mut rest = lower.as_str();
+    while let Some(at) = rest.find("resist") {
+        rest = &rest[at + "resist".len()..];
+        let tail = rest.trim_start_matches(|c: char| c.is_ascii_alphabetic());
+        total += leading_number(tail);
+    }
+    total
+}
+
+/// The player's race id from their entity look, if known.
+pub fn self_race(snap: &SceneSnapshot) -> Option<u8> {
+    let id = snap.self_char_id?;
+    snap.entities
+        .iter()
+        .find(|e| e.id == id)
+        .and_then(|e| match e.look {
+            Some(kuluu_snapshot::EntityLook::Equipped { race, .. }) => Some(race),
+            _ => None,
+        })
+}
+
+/// Catalog listings with the client-side Job and Race narrows and the
+/// Defense/Resistance order applied. The search server acts on none of them.
 pub fn filtered_listings(
     state: &AuctionScreenState,
     snap: &SceneSnapshot,
@@ -1709,21 +1847,79 @@ pub fn filtered_listings(
     let Some(browse) = snap.auction.browse.as_ref() else {
         return Vec::new();
     };
-    if !state.job_filter {
-        return browse.listings.clone();
-    }
-    let main_job = crate::snapshot::self_jobs(snap).map_or(0, |jobs| jobs.main);
-    browse
-        .listings
-        .iter()
-        .filter(|l| {
+    let mut out = browse.listings.clone();
+    if state.job_filter {
+        let main_job = crate::snapshot::self_jobs(snap).map_or(0, |jobs| jobs.main);
+        out.retain(|l| {
             main_job == 0
                 || ffxi_vocab::equip_info::lookup(l.item_id)
                     .map(|info| ffxi_vocab::equip_info::fits_job(&info, main_job))
                     .unwrap_or(true)
+        });
+    }
+    if state.race_filter {
+        if let Some(race) = self_race(snap) {
+            out.retain(|l| {
+                state
+                    .item_facts
+                    .get(&l.item_id)
+                    .is_none_or(|f| f.usable_by_race(race))
+            });
+        }
+    }
+    if let Some(order) = state.client_sort {
+        let key = |l: &kuluu_snapshot::AhListingView| {
+            state.item_facts.get(&l.item_id).map_or(0, |f| match order {
+                ClientSort::Defense => f.defense,
+                ClientSort::Resistance => f.resistance,
+            })
+        };
+        out.sort_by_key(|l| std::cmp::Reverse(key(l)));
+    }
+    out
+}
+
+/// Fills `item_facts` for the listed items once the item DAT is readable.
+fn cache_listing_facts(
+    state: Res<SceneState>,
+    dat_root: Res<ItemDatRoot>,
+    mut icon_cache: ResMut<ItemIconCache>,
+    screen: Res<AuctionScreenState>,
+    mut commands: Commands,
+) {
+    if !screen.active {
+        return;
+    }
+    let Some(browse) = state.snapshot.auction.browse.as_ref() else {
+        return;
+    };
+    let missing: Vec<u16> = browse
+        .listings
+        .iter()
+        .map(|l| l.item_id)
+        .filter(|id| !screen.item_facts.contains_key(id))
+        .collect();
+    if missing.is_empty() {
+        return;
+    }
+    let Some(table) = icon_cache.table(&dat_root) else {
+        return;
+    };
+    let facts: Vec<(u16, ItemFacts)> = missing
+        .into_iter()
+        .map(|id| {
+            let facts = table
+                .lookup(id)
+                .map(|s| ItemFacts::from_static(&s))
+                .unwrap_or_default();
+            (id, facts)
         })
-        .copied()
-        .collect()
+        .collect();
+    commands.queue(move |world: &mut World| {
+        if let Some(mut screen) = world.get_resource_mut::<AuctionScreenState>() {
+            screen.item_facts.extend(facts);
+        }
+    });
 }
 
 /// The dock's rows. A tab of the open catalogue keeps the cursor colour
@@ -2412,6 +2608,48 @@ mod tests {
         assert!(is_equipment_category(16));
         assert!(is_equipment_category(62));
         assert!(!is_equipment_category(33));
+    }
+
+    #[test]
+    fn armor_sort_menu_uses_defense_and_resistance() {
+        let body = sort_rows(18);
+        let labels: Vec<&str> = body.iter().map(|(l, _, _)| *l).collect();
+        assert_eq!(
+            labels,
+            vec![
+                SORT_RESET,
+                SORT_BY_DEFENSE,
+                SORT_BY_RESISTANCE,
+                SORT_BY_LEVEL,
+                SORT_JOB,
+                SORT_RACE
+            ]
+        );
+        assert_eq!(body[0].2, "Return to list of merchandise on auction.");
+        assert_eq!(
+            body[5].2,
+            "Narrow down list to weapons usable by your race."
+        );
+        assert_eq!(body[1].1, SortChoice::Client(ClientSort::Defense));
+    }
+
+    #[test]
+    fn item_facts_race_and_defense() {
+        let facts = ItemFacts {
+            races_mask: 0x0080,
+            defense: description_value("DEF:68 STR+9", "DEF:"),
+            resistance: resistance_total("Fire resistance+10 Ice resistance +5"),
+        };
+        assert_eq!(facts.defense, 68);
+        assert_eq!(facts.resistance, 15);
+        assert!(facts.usable_by_race(7));
+        assert!(!facts.usable_by_race(1));
+        assert!(ItemFacts::default().usable_by_race(1));
+        assert!(ItemFacts {
+            races_mask: 0x01FE,
+            ..Default::default()
+        }
+        .usable_by_race(8));
     }
 
     #[test]

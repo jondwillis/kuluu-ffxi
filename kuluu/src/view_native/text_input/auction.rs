@@ -525,6 +525,8 @@ pub(super) fn auction_confirm(
                 Some(AhNode::Leaf(l)) => {
                     screen.sorts.clear();
                     screen.job_filter = false;
+                    screen.race_filter = false;
+                    screen.client_sort = None;
                     screen.browse_path = path.clone();
                     screen.browse_leaf = cursor;
                     let category = l.id;
@@ -600,22 +602,24 @@ pub(super) fn auction_confirm(
                 SortChoice::Reset => {
                     screen.sorts.clear();
                     screen.job_filter = false;
+                    screen.race_filter = false;
+                    screen.client_sort = None;
                     browse(screen, scene_state, cmd_tx, leaf.id);
                 }
                 SortChoice::Param(p) => {
                     screen.sorts = vec![*p];
+                    screen.client_sort = None;
                     browse(screen, scene_state, cmd_tx, leaf.id);
                 }
                 SortChoice::JobFilter => {
                     screen.job_filter = !screen.job_filter;
                 }
                 SortChoice::RaceFilter => {
-                    // Race is a client-side narrow per LSB; the snapshot does
-                    // not surface the player's race yet — deferred.
-                    push_system_chat_line(
-                        scene_state,
-                        "[auction] Race sort is not implemented yet.".to_string(),
-                    );
+                    screen.race_filter = !screen.race_filter;
+                }
+                SortChoice::Client(order) => {
+                    screen.sorts.clear();
+                    screen.client_sort = Some(*order);
                 }
             }
             screen.screen = AhScreen::Catalog {
