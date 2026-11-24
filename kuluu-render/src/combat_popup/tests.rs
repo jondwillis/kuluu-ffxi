@@ -482,3 +482,30 @@ fn a_popup_draws_in_the_name_pass_behind_the_name_at_its_depth() {
     let anchor_depth = (anchor - cam.translation).dot(forward);
     assert!(sort_depth > anchor_depth, "{sort_depth} vs {anchor_depth}");
 }
+
+#[test]
+fn popup_push_follows_the_measured_reference_offsets() {
+    // Reference samples at 1280 px: (lateral yalms, depth, number centre minus name centre).
+    // Kuluu's name centre sits 656 px per unit of lateral / depth from the view axis.
+    for (lateral, depth, reference_px) in [
+        (6.0_f32, 9.439_f32, 48.5_f32),
+        (-3.0, 9.353, -22.0),
+        (5.0, 15.145, 15.5),
+        (-6.0, 15.0, -15.5),
+        (10.0, 20.09, 16.0),
+    ] {
+        let px = popup_push(lateral, depth) * 656.0 / depth;
+        assert!(
+            (px - reference_px).abs() <= 2.5,
+            "lateral {lateral} depth {depth}: {px} px vs {reference_px}"
+        );
+    }
+}
+
+#[test]
+fn popup_push_vanishes_on_the_view_axis_and_stays_finite_near_the_eye() {
+    assert_eq!(popup_push(0.0, 12.0), 0.0);
+    assert!(popup_push(1.0, 0.2).is_finite());
+    assert!(popup_push(1.0, 0.2) < 1.0);
+    assert!(popup_push(-4.0, 9.0) < 0.0, "mirrors to the left");
+}

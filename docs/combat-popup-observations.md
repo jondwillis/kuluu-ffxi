@@ -237,3 +237,65 @@ Pairs: `artifacts/91aj-c7a1/pair-overlap-ref-before-after.png`, `pair-near-popup
 - The name letters now cover the number where they overlap, as in the reference.
 - Size and position are unchanged from the earlier Kuluu frames.
 - The horizontal offset of the reference number (`kuluu-next-ptu4.26`) and the wider reference projection (`kuluu-next-tmsm`) remain.
+
+## Horizontal offset of the number from the name
+
+Bead `kuluu-next-ptu4.26` holds the trial record. Recorded before the Kuluu change.
+
+Identity: reference pin `4cb22de`, game `30261102_0`, launcher baseline profile at 1280x720, control port 54382, camera focal 350.0 (confirmed with `d3d8_get_transform`).
+Account `sv2ref1114`, character Surveytwor, WHM99 with BLM sub, or BLM main at a lower level. Date: 2026-11-24.
+Frames: `artifacts/ptu4.26-c7a1/ref/` (`st-*`, `st1-*`, `st2-*`).
+
+Scenario: West Ronfaure, player at (-432, -50.2, 368) and later (-420, -50.2, 368), heading 64. Forest Hares are pinned (`NO_MOVE`, unkillable) at set positions.
+Each sample is one Stone from `/ma "Stone" <t>` after targeting the hare through the control port.
+View depth and lateral offset come from `d3d8_get_transform`; lateral is yalms right of the view axis (screen right is -x).
+Name centre is the bounding box of the pink name text in the frame after the burst. Number centre is the box of the bright fill at the settled frames.
+The 1- and 2-digit numbers come from lowering the caster's level and raising the hare's magic defence (`xi.mod.MDEF`).
+
+| Lateral | View depth | Digits | Name centre (px) | Number centre (px) | Number minus name |
+| --- | --- | --- | --- | --- | --- |
+| +6 | 9.44 | 3 ("173") | 1103.5 | 1152.0 | +48.5 |
+| +6 | 9.42 | 2 ("32") | 1104 | 1153.0 | +49 |
+| +6 | 9.42 | 1 ("7") | 1106 | 1154–1156 | +48–50 |
+| -3 | 9.35 | 3 ("173") | 403.0 | 381.5 | -21.5 |
+| -3 | 9.35 | 2 ("64") | 403.0 | 380.5 | -22.5 |
+| +5 | 15.15 | 3 | 875.5 | 891.0 | +15.5 |
+| -6 | 15.0 | 3 | 351.5 | 336.0 | -15.5 |
+| 0 | 15.0 | 3 | 639.0 | 640.0 | +1.0 |
+| +10 | 20.09 | 3 | 993.0 | 1009.0 | +16.0 |
+| +2 | 9.53 | 3 ("142") | – | – | +17 (earlier trial) |
+| +5 | 15.15 | 3 ("142") | – | – | +14.5 (earlier trial) |
+
+Findings:
+
+- The number is centred on its own x for every digit count: 1, 2 and 3 digits give the same centre within 1 px, while the left and right edges move. It is not left- or right-aligned at a fixed point.
+- The offset is not a constant. It is zero on the view axis, changes sign with the side, and grows with the name's distance from the screen centre and with nearness.
+- Offset over name distance from centre falls with depth: 0.101 at 9.4 yalms, 0.059 at 15, 0.043 at 20. Its inverse is linear in depth.
+  So `offset = 0.8 * (name centre - 640) / (depth - 1.5)` within 1.5 px at every sample.
+  That is the projection of a point about 1 yalm nearer the camera than the name's anchor.
+- The reference name centre is itself about 5% farther from the screen centre than the actor's model (the wider reference projection of `kuluu-next-tmsm`).
+
+Not observed: depths beyond 20 yalms (Stone is out of range at 25), a 1-digit number on the left, "Miss!" off the axis, melee and ranged hits at an offset.
+
+### Specification for Kuluu
+
+- Push the number sideways, away from the view axis, by `0.94 * lateral / (depth - 1.5)` yalms. Lateral is the anchor's offset along the camera's right axis. Depth is the anchor's view depth.
+  The coefficient is 0.8 scaled for Kuluu's name and number positions, which sit about 5% nearer the screen centre than the reference's.
+- Keep the centre alignment, size and vertical placement.
+- Tolerance: number centre minus name centre within 2 px of the reference at the samples above, at 1280x720.
+
+### Results after the change
+
+Kuluu: this change on top of `f2b4e03c`, saved graphics with a private empty HOME, baseline menu profile, 1280x720 logical (2560x1440 capture, halved to compare). Trial `k2`, same scenario and hares, same Stone casts from Surveytwon.
+A first coefficient of 0.887 left the right-hand samples 3 px short (+43.5 and +12); 0.94 gave the table below. Frames: `artifacts/ptu4.26-c7a1/k1`, `k2`, pair `pair-d94-right.png`.
+
+| Lateral, depth | Digits | Reference | Kuluu before | Kuluu after |
+| --- | --- | --- | --- | --- |
+| +6, 9.4 | 2 | +49 | 0 | +46.5 to +49 |
+| -3, 9.35 | 3 | -21.5 to -22.5 | 0 | -23 to -24 |
+| +5, 15 | 3 | +15.5 | 0 | +14.5 |
+| 0, 15 | 3 | +1 | 0 | 0 |
+
+- All four are within 2 px of the reference. Kuluu's name centre is itself 22 px nearer the screen centre than the reference's at lateral 6 (`kuluu-next-tmsm`), so the pixel positions differ even though the offsets agree.
+- Not paired: 20 yalms (the Kuluu hare was behind a tree trunk and could not be cast on), "Miss!" and melee off axis.
+- Vertical placement is unchanged. At 15 yalms in this layout the number top touches the name's lower edge in both clients (reference rows 171 to 184 under a name at row 171); this was not measured to better than a few pixels.

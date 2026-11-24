@@ -105,6 +105,26 @@ const MISS_DROP: f32 = 0.65;
 /// height. It does not shrink with distance, which is what brings a far number up to the name.
 /// A point of a 720-line frame, like the sizes.
 const POPUP_LIFT: Length = Length::points(12.0);
+/// Sideways push of a popup away from the view centre line: this fraction of the anchor's
+/// lateral view offset, divided by its view depth less [`POPUP_PUSH_DEPTH_BIAS`].
+/// The reference draws every number centred on its own x, but that x sits a little farther from
+/// the screen centre than the name above it: 49 px right at 9.4 yalms and 6 yalms right of the
+/// view axis, 16 px at 20 yalms and 10 yalms right, the mirror on the left, and nothing on the
+/// axis. Digit count does not change it. The coefficient is fitted against Kuluu's own
+/// projection, so it folds in the horizontal scale difference recorded for the wider reference
+/// projection; revisit it if that projection changes.
+const POPUP_PUSH: f32 = 0.94;
+/// Depth removed before the push divides by it, in yalms. The fit makes the push fall as
+/// `1 / (depth - 1.5)`, as if the number were drawn about that much nearer than the name.
+const POPUP_PUSH_DEPTH_BIAS: f32 = 1.5;
+/// Smallest divisor of the push, so a popup on an actor at the camera does not fly off.
+const POPUP_PUSH_MIN_DEPTH: f32 = 1.0;
+
+/// World shift along the camera's right axis for an anchor at `lateral` yalms right of the view
+/// axis and `depth` yalms in front of the eye.
+fn popup_push(lateral: f32, depth: f32) -> f32 {
+    POPUP_PUSH * lateral / (depth - POPUP_PUSH_DEPTH_BIAS).max(POPUP_PUSH_MIN_DEPTH)
+}
 
 /// Vertical world offset per 30 fps frame from the first visible frame, up positive. The last
 /// value holds for the rest of the popup's life. Measured at the player's depth, where one
@@ -611,8 +631,11 @@ fn layout_combat_popups(
                 let view_height = 2.0 * depth * half_fov_tan;
                 let em = popup.style.size().pt() / FRAME_LINES * view_height * scale;
                 let lift = POPUP_LIFT.pt() / FRAME_LINES * view_height;
-                let center = world + Vec3::from(cam.up()) * lift;
                 let anchor_depth = (anchor - cam.translation).dot(forward);
+                let lateral = (anchor - cam.translation).dot(Vec3::from(cam.right()));
+                let center = world
+                    + Vec3::from(cam.up()) * lift
+                    + Vec3::from(cam.right()) * popup_push(lateral, anchor_depth);
                 let behind = anchor_depth - (center - cam.translation).dot(forward);
                 let placement = Transform {
                     translation: center,
