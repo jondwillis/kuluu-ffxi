@@ -1812,26 +1812,21 @@ fn leading_number(text: &str) -> u32 {
 }
 
 /// The largest single-element resistance in a description. The item DAT
-/// writes one as the marker `\u{ef}` plus an element byte in `0x1f..=0x26`,
-/// then `+N`; By Resistance in the reference ranks by that largest value, not
-/// by the sum (Black Ribbon, eight +12 marks, sorts below a lone +15).
+/// writes one as an element icon character (private-use, from
+/// `ffxi_dat::item_dat`) then `+N`; By Resistance in the reference ranks by
+/// that largest value, not by the sum (Black Ribbon, eight +12 marks, sorts
+/// below a lone +15).
 fn resistance_max(text: &str) -> u32 {
-    let mut best = 0;
-    let mut chars = text.char_indices();
-    while let Some((at, c)) = chars.next() {
-        if c != '\u{ef}' {
-            continue;
-        }
-        let rest = &text[at + c.len_utf8()..];
-        if rest
-            .chars()
-            .next()
-            .is_some_and(|e| ('\u{1f}'..='\u{26}').contains(&e))
-        {
-            best = best.max(leading_number(&rest[1..]));
-        }
-    }
-    best
+    let icons = ffxi_dat::dmsg::ELEMENT_ICON_BASE
+        ..=char::from_u32(
+            ffxi_dat::dmsg::ELEMENT_ICON_BASE as u32 + ffxi_dat::dmsg::ELEMENT_ICON_COUNT - 1,
+        )
+        .unwrap_or(ffxi_dat::dmsg::ELEMENT_ICON_BASE);
+    text.char_indices()
+        .filter(|(_, c)| icons.contains(c))
+        .map(|(at, c)| leading_number(&text[at + c.len_utf8()..]))
+        .max()
+        .unwrap_or(0)
 }
 
 /// The player's race id from their entity look, if known.
@@ -2646,7 +2641,7 @@ mod tests {
         let facts = ItemFacts {
             races_mask: 0x0080,
             defense: description_value("DEF:68 STR+9", "DEF:"),
-            resistance: resistance_max("\u{ef}\u{1f}+12 \u{ef} +15 \u{ef}!+12"),
+            resistance: resistance_max("\u{e000}+12 \u{e001} +15 \u{e005}+12"),
         };
         assert_eq!(facts.defense, 68);
         assert_eq!(facts.resistance, 15);

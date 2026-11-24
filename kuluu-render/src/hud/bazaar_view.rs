@@ -385,7 +385,10 @@ pub(crate) fn update_bazaar_view(
                 None => ("Nothing for sale.".to_string(), theme::MUTED),
             },
             BazaarRole::DetailBody => match focused.and_then(|e| static_of(e.item_no)) {
-                Some(s) => (s.description.clone(), theme::TEXT),
+                Some(s) => (
+                    crate::ui_font::drawable_text(&s.description).into_owned(),
+                    theme::TEXT,
+                ),
                 None => (String::new(), theme::TEXT),
             },
         };

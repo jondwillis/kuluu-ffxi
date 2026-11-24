@@ -94,7 +94,11 @@ pub(crate) fn detail_rows(detail: &ItemDetail) -> Vec<String> {
             format_races(s.races_mask)
         ));
     }
-    rows.extend(s.description.lines().map(str::to_string));
+    rows.extend(
+        s.description
+            .lines()
+            .map(|line| crate::ui_font::drawable_text(line).into_owned()),
+    );
     if equipment && s.skill != FISHING_SKILL {
         rows.push(format!("Lv.{} {}", s.level, format_jobs(s.jobs_mask)));
     }

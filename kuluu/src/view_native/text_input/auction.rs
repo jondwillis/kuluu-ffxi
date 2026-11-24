@@ -523,13 +523,21 @@ pub(super) fn auction_confirm(
                     screen.screen = AhScreen::Category { path, cursor: 0 };
                 }
                 Some(AhNode::Leaf(l)) => {
+                    // The reference keeps a chosen Defense or Resistance
+                    // order across leaving and re-entering a category and
+                    // drops the Race narrow (f6s0.47). Job is unpaired and
+                    // clears with Race.
                     screen.sorts.clear();
                     screen.job_filter = false;
                     screen.race_filter = false;
-                    screen.client_sort = None;
+                    let category = l.id;
+                    screen.client_sort = screen.client_sort.filter(|kept| {
+                        auction::sort_rows(category).iter().any(
+                            |(_, choice, _)| matches!(choice, SortChoice::Client(o) if o == kept),
+                        )
+                    });
                     screen.browse_path = path.clone();
                     screen.browse_leaf = cursor;
-                    let category = l.id;
                     browse(screen, scene_state, cmd_tx, category);
                     screen.screen = AhScreen::Catalog {
                         cursor: 0,
