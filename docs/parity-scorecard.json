@@ -5055,7 +5055,7 @@
    "family": "transport",
    "scenario": "Ferry ticket key item obtained line",
    "status": "different",
-   "bead": "kuluu-next-0x8c.1",
+   "bead": "kuluu-next-0x8c.10",
    "evidence": "artifacts/parity-survey-61fc/w6/notes.md row 512",
    "identity": "november",
    "reason_class": "needs-fix",
@@ -6113,11 +6113,9 @@
   {
    "family": "transport",
    "scenario": "Chocobo rental refusal line names the 'chocobo license' key item",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0x8c.1",
-   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + pairs/cr3.png ; Kuluu re-trial 2026-11-23 artifacts/f6s0.43-c7a1 (t4 crop-02, crop-04; t1 crop-06) at 374e1b4a",
-   "reason_class": "needs-fix",
-   "reason": "Wording and key-item span now match ('a chocobo license'); Kuluu colours the key item in the green item colour, the reference in pale violet.",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + pairs/cr3.png ; Kuluu re-trial 2026-11-23 artifacts/f6s0.43-c7a1 (t4 crop-02, crop-04; t1 crop-06) at 374e1b4a ; Kuluu re-trial 2026-11-24 artifacts/0x8c.1-c7a1/r2 (ki-2544, azette) at ec09180f",
    "identity": "november"
   },
   {
@@ -8824,11 +8822,9 @@
   {
    "family": "chat-log",
    "scenario": "Obtained key item line: name case and colour",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0x8c.1",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh61 vs nat-sh61, Kuluu build 29e27e452c081f50; pairs/mq-b, mq-d",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints 'Obtained key item: Job breaker.' with the name in pale blue; Kuluu prints 'Job Breaker.' in the green item colour.",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh61 vs nat-sh61, Kuluu build 29e27e452c081f50; pairs/mq-b, mq-d ; Kuluu re-trial 2026-11-24 artifacts/0x8c.1-c7a1/r2 (ki-2544, azette) at ec09180f",
    "identity": "november"
   },
   {
@@ -13857,7 +13853,7 @@
    "family": "activities",
    "scenario": "Chocobo Hot and Cold: three-map prerequisite dialogue after selecting Let’s play",
    "status": "different",
-   "bead": "kuluu-next-0x8c.1",
+   "bead": "kuluu-next-0x8c.10",
    "evidence": "artifacts/survey-f643/keturah/next-{ref,kuluu}.png, next-log.json, natural-prompt-{ref,kuluu}.png and effective-settings.json; see kuluu-next-f6s0.27.4",
    "identity": "november",
    "reason_class": "needs-fix",
