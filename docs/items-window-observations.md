@@ -44,3 +44,9 @@ Item flags come from the item DAT of game `30261102_0`.
 - The cursor row stays white (Toolbag (Uchi) in p60). Worn rows stay green. Temporary rows stay salmon.
 - Unobserved: a usable row that is also dim (charges spent), the Usable list, the treasure pool and bag panes other than Inventory.
   Kuluu draws yellow in the Inventory pane only.
+
+## Refused use (kuluu-next-zdd.84)
+
+Scenario: Kuluu with a full inventory (30/30), a Toolbag (Uchi), main menu > Items > Toolbag > Use > Enter.
+After the refusal line the Items list, its cursor and the item description stay open, as in the reference.
+Kuluu prints the first refusal line only. The reference adds `Unable to use item.` and colours the lines differently (other Beads).
