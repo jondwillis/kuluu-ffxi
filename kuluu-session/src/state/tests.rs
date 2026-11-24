@@ -2830,6 +2830,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::ShopSellCancel { .. } => (),
         AgentCommand::CloseShop { .. } => (),
         AgentCommand::GuildShopList { .. } => (),
+        AgentCommand::GuildSell { .. } => (),
         AgentCommand::CheckTarget { .. } => (),
         AgentCommand::OpenBazaar { .. } => (),
         AgentCommand::BuyBazaarItem { .. } => (),

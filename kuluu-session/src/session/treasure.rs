@@ -138,8 +138,21 @@ impl SysMesResolver {
         (!lines.is_empty()).then_some(lines)
     }
 
-    /// The line for a completed shop purchase of `count` of one item.
-    pub(super) fn shop_buy_line(&mut self, item_id: u16, count: u32) -> Option<Vec<ChatLine>> {
+    /// The install the resolver reads, for callers that compose from other
+    /// tables of it.
+    pub(super) fn dat_root(&self) -> Option<&ffxi_dat::DatRoot> {
+        self.root.as_deref()
+    }
+
+    /// The line for a completed trade of `count` of one item, composed from
+    /// the system-message entry `message`, such as [`sysmes::shop::BUY`] or
+    /// [`sysmes::guild::SELL`].
+    pub(super) fn trade_line(
+        &mut self,
+        message: usize,
+        item_id: u16,
+        count: u32,
+    ) -> Option<Vec<ChatLine>> {
         let item = self.item_forms(item_id);
         let mut params = SysMesParams::default();
         params.numbers[0] = i64::from(item_id);
@@ -147,7 +160,7 @@ impl SysMesResolver {
         if let Some(item) = &item {
             item.fill(&mut params, 0);
         }
-        let line = self.table()?.message(sysmes::shop::BUY, &params)?;
+        let line = self.table()?.message(message, &params)?;
         let lines = chat_lines(&line);
         (!lines.is_empty()).then_some(lines)
     }

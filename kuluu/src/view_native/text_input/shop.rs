@@ -3,8 +3,8 @@ use super::*;
 use tokio::sync::mpsc::error::TrySendError;
 
 use kuluu_render::hud::shop::{
-    self, ShopFocus, ShopMode, ShopRegion, ShopRow, ShopRowActivated, ShopScreenState, SHOP_NO,
-    VENDOR_RANGE_YALMS,
+    self, GuildSellView, ShopFocus, ShopMode, ShopRegion, ShopRow, ShopRowActivated,
+    ShopScreenState, INVENTORY_ROW_ITEM, SHOP_NO, VENDOR_RANGE_YALMS,
 };
 use kuluu_render::hud::stack_count::StackCount;
 
@@ -148,8 +148,9 @@ pub fn shop_mode_sync_system(
         return;
     }
 
-    let len = shop::rows_for(screen.mode, &state.snapshot).len();
-    screen.clamp(len);
+    let len = shop::screen_rows(&screen, &state.snapshot).len();
+    let hold_empty = shop::holds_empty_list(&screen, &state.snapshot);
+    screen.clamp(len, hold_empty);
 }
 
 /// A full queue leaves the window up so the next frame retries the close; a
@@ -206,7 +207,7 @@ pub fn shop_mouse_activate_system(
         if scene_state.snapshot.shop.is_none() || screen.dismissed {
             continue;
         }
-        let rows = shop::rows_for(screen.mode, &scene_state.snapshot);
+        let rows = shop::screen_rows(&screen, &scene_state.snapshot);
         match (event.region, screen.focus) {
             (ShopRegion::Menu, ShopFocus::Menu) => {
                 enter_list(&mut screen, &mut scene_state, &cmd_tx.0)
@@ -235,7 +236,7 @@ fn handle_shop_key(
     if scene_state.snapshot.shop.is_none() || screen.dismissed {
         return Some(InputMode::World);
     }
-    let rows = shop::rows_for(screen.mode, &scene_state.snapshot);
+    let rows = shop::screen_rows(screen, &scene_state.snapshot);
 
     match screen.focus {
         ShopFocus::Menu => handle_menu_key(key, bindings, screen, scene_state, cmd_tx),
@@ -283,19 +284,16 @@ fn handle_menu_key(
 }
 
 /// Open the list of the highlighted side. A guild lists its wares only on
-/// request, so choosing Buy there asks for the current stock first.
+/// request, so choosing either side there asks for that side's list first.
 fn enter_list(
     screen: &mut ShopScreenState,
     scene_state: &mut SceneState,
     cmd_tx: &Sender<AgentCommand>,
 ) {
     screen.enter_list();
-    if shop::is_guild(&scene_state.snapshot) && matches!(screen.mode, ShopMode::Buy) {
-        submit(
-            cmd_tx,
-            scene_state,
-            AgentCommand::GuildShopList { sell: false },
-        );
+    if shop::is_guild(&scene_state.snapshot) {
+        let sell = matches!(screen.mode, ShopMode::Sell);
+        submit(cmd_tx, scene_state, AgentCommand::GuildShopList { sell });
     }
 }
 
@@ -326,13 +324,57 @@ fn handle_list_key(
         return;
     }
     if bindings.matches_logical(Action::NavCancel, key) {
-        screen.focus = ShopFocus::Menu;
+        leave_list(screen, &scene_state.snapshot);
         return;
     }
     if !bindings.matches_logical(Action::NavConfirm, key) {
         return;
     }
     activate_row(screen, scene_state, cmd_tx, rows);
+}
+
+/// Cancel on a list. A guild's inventory lists return to its sell list with
+/// the cursor on the row that opened them, as the reference returned to
+/// "Select from your inventory."; every other list returns to the picker.
+fn leave_list(screen: &mut ShopScreenState, snap: &kuluu_snapshot::SceneSnapshot) {
+    if !shop::is_guild(snap) || screen.mode != ShopMode::Sell {
+        screen.focus = ShopFocus::Menu;
+        return;
+    }
+    let opener = match screen.guild_sell {
+        GuildSellView::Merchandise => {
+            screen.focus = ShopFocus::Menu;
+            return;
+        }
+        GuildSellView::Inventory => INVENTORY_ROW_ITEM,
+        GuildSellView::Item(item_no) => item_no,
+    };
+    screen.guild_sell = GuildSellView::Merchandise;
+    let rows = shop::screen_rows(screen, snap);
+    let cursor = rows
+        .iter()
+        .position(|row| row.item_no == opener)
+        .unwrap_or(0);
+    screen.show_guild_sell(GuildSellView::Merchandise, cursor, rows.len());
+    screen.sale_vendor = None;
+}
+
+/// Enter on a guild's sell list. The inventory row opens the whole
+/// inventory and a ware the player holds opens its stacks; both remember the
+/// merchant so a sale sized there names it.
+fn open_guild_stacks(
+    screen: &mut ShopScreenState,
+    snap: &kuluu_snapshot::SceneSnapshot,
+    row: &ShopRow,
+) {
+    let view = match row.item_no {
+        INVENTORY_ROW_ITEM => GuildSellView::Inventory,
+        item_no => GuildSellView::Item(item_no),
+    };
+    screen.guild_sell = view;
+    let len = shop::screen_rows(screen, snap).len();
+    screen.show_guild_sell(view, 0, len);
+    screen.sale_vendor = snap.shop.as_ref().map(|shop| shop.vendor_id);
 }
 
 /// Answer the row the cursor is on. A sell row has no price until the server
@@ -351,7 +393,16 @@ fn activate_row(
     if !row.sellable {
         return;
     }
-    if matches!(screen.mode, ShopMode::Sell) && screen.appraised_price(&row).is_none() {
+    let guild_sell = shop::is_guild(&scene_state.snapshot) && matches!(screen.mode, ShopMode::Sell);
+    if guild_sell && screen.guild_sell == GuildSellView::Merchandise {
+        open_guild_stacks(screen, &scene_state.snapshot, &row);
+        return;
+    }
+    // A guild's sell list already priced the ware, so no quote is asked for.
+    if matches!(screen.mode, ShopMode::Sell)
+        && !guild_sell
+        && screen.appraised_price(&row).is_none()
+    {
         clear_appraisal(scene_state);
         request_appraisal(cmd_tx, scene_state, &row, 1);
         return;
@@ -472,6 +523,9 @@ fn answer_confirm(
                 shop_index: buy.shop_index,
                 qty: buy.quantity,
             }),
+            ShopMode::Sell if shop::is_guild(&scene_state.snapshot) => {
+                guild_sale(screen, &scene_state.snapshot)
+            }
             ShopMode::Sell => screen.pending_sell.map(|(item_index, item_no, qty)| {
                 AgentCommand::ShopSellConfirm {
                     qty,
@@ -484,6 +538,32 @@ fn answer_confirm(
     if command.is_none_or(|command| submit(cmd_tx, scene_state, command)) {
         decline(screen);
     }
+}
+
+/// The guild sale the answers confirm, or `None` when its stack has changed
+/// since it was sized: the slot must still hold enough of the item, unlocked.
+/// The session checks the merchant and the guild's list.
+fn guild_sale(
+    screen: &ShopScreenState,
+    snap: &kuluu_snapshot::SceneSnapshot,
+) -> Option<AgentCommand> {
+    let (item_index, item_no, qty) = screen.pending_sell?;
+    let vendor_id = screen.sale_vendor?;
+    let qty = u8::try_from(qty).ok()?;
+    snap.inventory_main()
+        .iter()
+        .any(|it| {
+            it.index == item_index
+                && it.item_no == item_no
+                && !it.locked
+                && it.quantity >= u32::from(qty)
+        })
+        .then_some(AgentCommand::GuildSell {
+            vendor_id,
+            item_no,
+            item_index,
+            qty,
+        })
 }
 
 /// Leave the answers for the list. The reference returns to the list from the
@@ -1152,19 +1232,263 @@ mod plugin_tests {
     }
 
     #[test]
-    fn choosing_buy_at_a_guild_asks_for_its_stock_and_a_plain_shop_does_not() {
+    fn choosing_a_side_at_a_guild_asks_for_its_list_and_a_plain_shop_does_not() {
         let bindings = Bindings::default();
-        for (mut scene, asks) in [(open_shop_scene(true), true), (open_shop_scene(false), false)] {
-            let (tx, mut rx) = tokio::sync::mpsc::channel(4);
-            let mut screen = ShopScreenState::default();
-            handle_menu_key(&Key::Enter, &bindings, &mut screen, &mut scene, &tx);
-            assert_eq!(screen.focus, ShopFocus::List);
-            match rx.try_recv() {
-                Ok(AgentCommand::GuildShopList { sell: false }) => assert!(asks),
-                Err(_) => assert!(!asks),
-                Ok(other) => panic!("unexpected {other:?}"),
+        for sell in [false, true] {
+            for (mut scene, asks) in [
+                (open_shop_scene(true), true),
+                (open_shop_scene(false), false),
+            ] {
+                let (tx, mut rx) = tokio::sync::mpsc::channel(4);
+                let mut screen = ShopScreenState::default();
+                if sell {
+                    screen.move_menu_cursor(1);
+                }
+                handle_menu_key(&Key::Enter, &bindings, &mut screen, &mut scene, &tx);
+                assert_eq!(screen.focus, ShopFocus::List);
+                match rx.try_recv() {
+                    Ok(AgentCommand::GuildShopList { sell: asked }) => {
+                        assert!(asks);
+                        assert_eq!(asked, sell);
+                    }
+                    Err(_) => assert!(!asks),
+                    Ok(other) => panic!("unexpected {other:?}"),
+                }
             }
         }
+    }
+
+    const GUILD_VENDOR: u32 = 17_719_384;
+    const WOLF_HIDE: u16 = 858;
+    const DHALMEL_HIDE: u16 = 857;
+
+    fn stack(index: u8, item_no: u16, quantity: u32) -> kuluu_snapshot::InventoryItem {
+        kuluu_snapshot::InventoryItem {
+            container: ffxi_proto::map::container::LOC_INVENTORY,
+            index,
+            item_no,
+            quantity,
+            locked: false,
+            unselectable: false,
+            charges_remaining: None,
+            next_use_vana_ts: None,
+            use_delay_end_vana_ts: None,
+            ready: None,
+            bazaar_price: 0,
+        }
+    }
+
+    /// Kueh Igunahmori's sell list as the reference showed it, Dhalmel Hide
+    /// at 300 G and Wolf Hide at 187 G, with `wolf_hides` held in slot 42.
+    fn guild_sell_scene(wolf_hides: u32) -> SceneState {
+        let ware = |item_no, price| kuluu_snapshot::GuildWare {
+            item_no,
+            count: 0,
+            max: 120,
+            price,
+        };
+        let mut items = vec![stack(1, 13_014, 1)];
+        if wolf_hides > 0 {
+            items.push(stack(42, WOLF_HIDE, wolf_hides));
+        }
+        SceneState {
+            snapshot: kuluu_snapshot::SceneSnapshot {
+                shop: Some(kuluu_snapshot::ShopState {
+                    opened: true,
+                    vendor_id: GUILD_VENDOR,
+                    guild: Some(kuluu_snapshot::GuildShop {
+                        sell: vec![ware(DHALMEL_HIDE, 300), ware(WOLF_HIDE, 187)],
+                        sell_complete: true,
+                        ..Default::default()
+                    }),
+                    ..Default::default()
+                }),
+                containers: vec![kuluu_snapshot::ContainerView {
+                    id: ffxi_proto::map::container::LOC_INVENTORY,
+                    capacity: 80,
+                    items,
+                }],
+                ..Default::default()
+            },
+            ..Default::default()
+        }
+    }
+
+    fn guild_sell_screen() -> ShopScreenState {
+        let mut screen = ShopScreenState::default();
+        screen.move_menu_cursor(1);
+        screen.enter_list();
+        screen
+    }
+
+    fn press_shop(
+        key: Key,
+        screen: &mut ShopScreenState,
+        scene: &mut SceneState,
+        tx: &Sender<AgentCommand>,
+    ) {
+        let bindings = Bindings::default();
+        let _ = handle_shop_key(&key, &bindings, screen, scene, tx);
+    }
+
+    #[test]
+    fn the_guild_sell_list_opens_on_the_inventory_row_and_dims_unheld_wares() {
+        let scene = guild_sell_scene(1);
+        let screen = guild_sell_screen();
+        let rows = shop::screen_rows(&screen, &scene.snapshot);
+        assert_eq!(
+            rows.iter()
+                .map(|r| (r.item_no, r.price, r.sellable))
+                .collect::<Vec<_>>(),
+            [
+                (INVENTORY_ROW_ITEM, 0, true),
+                (DHALMEL_HIDE, 300, false),
+                (WOLF_HIDE, 187, true),
+            ]
+        );
+        assert_eq!(screen.cursor, 0, "the inventory row has the cursor");
+    }
+
+    /// The reference's single wolf hide: Enter on the ware opens its stack,
+    /// Enter on the stack skips the count and asks Sell/Cancel on Cancel,
+    /// Cancel sends nothing, and Sell sends one 0x0AC for slot 42.
+    #[test]
+    fn one_held_ware_skips_the_count_and_one_confirmed_sale_is_sent() {
+        let (tx, mut rx) = tokio::sync::mpsc::channel(8);
+        let mut scene = guild_sell_scene(1);
+        let mut screen = guild_sell_screen();
+        press_shop(Key::ArrowDown, &mut screen, &mut scene, &tx);
+        press_shop(Key::ArrowDown, &mut screen, &mut scene, &tx);
+        press_shop(Key::Enter, &mut screen, &mut scene, &tx);
+        assert_eq!(screen.guild_sell, GuildSellView::Item(WOLF_HIDE));
+        let rows = shop::screen_rows(&screen, &scene.snapshot);
+        assert_eq!(
+            rows.iter()
+                .map(|r| (r.index, r.item_no, r.price, r.quantity))
+                .collect::<Vec<_>>(),
+            [(42, WOLF_HIDE, 187, 1)]
+        );
+        assert!(rx.try_recv().is_err(), "opening the stack sends nothing");
+
+        press_shop(Key::Enter, &mut screen, &mut scene, &tx);
+        assert_eq!(screen.focus, ShopFocus::Confirm);
+        assert!(!screen.confirm_yes, "Cancel is the default answer");
+        press_shop(Key::Enter, &mut screen, &mut scene, &tx);
+        assert_eq!(screen.focus, ShopFocus::List);
+        assert!(rx.try_recv().is_err(), "Cancel sends nothing");
+
+        press_shop(Key::Enter, &mut screen, &mut scene, &tx);
+        press_shop(Key::ArrowUp, &mut screen, &mut scene, &tx);
+        press_shop(Key::Enter, &mut screen, &mut scene, &tx);
+        match rx.try_recv() {
+            Ok(AgentCommand::GuildSell {
+                vendor_id,
+                item_no,
+                item_index,
+                qty,
+            }) => assert_eq!(
+                (vendor_id, item_no, item_index, qty),
+                (GUILD_VENDOR, WOLF_HIDE, 42, 1)
+            ),
+            other => panic!("expected one guild sale, got {other:?}"),
+        }
+        assert!(rx.try_recv().is_err(), "one answer sends one sale");
+    }
+
+    #[test]
+    fn a_held_stack_opens_the_count_control() {
+        let (tx, mut rx) = tokio::sync::mpsc::channel(8);
+        let mut scene = guild_sell_scene(12);
+        let mut screen = guild_sell_screen();
+        screen.set_cursor(2, 3);
+        press_shop(Key::Enter, &mut screen, &mut scene, &tx);
+        press_shop(Key::Enter, &mut screen, &mut scene, &tx);
+        assert_eq!(screen.focus, ShopFocus::Quantity);
+        let count = screen.quantity.expect("count control");
+        assert_eq!((count.value, count.max), (1, 12));
+        press_shop(Key::Escape, &mut screen, &mut scene, &tx);
+        assert_eq!(screen.focus, ShopFocus::List);
+        assert!(rx.try_recv().is_err(), "leaving the count sends nothing");
+    }
+
+    #[test]
+    fn a_stack_that_changed_before_the_answer_is_not_sold() {
+        let (tx, mut rx) = tokio::sync::mpsc::channel(8);
+        let mut scene = guild_sell_scene(1);
+        let mut screen = guild_sell_screen();
+        screen.set_cursor(2, 3);
+        press_shop(Key::Enter, &mut screen, &mut scene, &tx);
+        press_shop(Key::Enter, &mut screen, &mut scene, &tx);
+        press_shop(Key::ArrowUp, &mut screen, &mut scene, &tx);
+        // The hide leaves slot 42 before the player answers.
+        scene.snapshot.containers[0]
+            .items
+            .retain(|it| it.index != 42);
+        press_shop(Key::Enter, &mut screen, &mut scene, &tx);
+        assert!(rx.try_recv().is_err(), "a stale slot sends nothing");
+        assert_eq!(screen.focus, ShopFocus::List);
+    }
+
+    #[test]
+    fn the_inventory_row_opens_every_stack_and_cancel_returns_to_it() {
+        let (tx, _rx) = tokio::sync::mpsc::channel(8);
+        let mut scene = guild_sell_scene(1);
+        let mut screen = guild_sell_screen();
+        press_shop(Key::Enter, &mut screen, &mut scene, &tx);
+        assert_eq!(screen.guild_sell, GuildSellView::Inventory);
+        let rows = shop::screen_rows(&screen, &scene.snapshot);
+        assert_eq!(
+            rows.iter()
+                .map(|r| (r.index, r.sellable))
+                .collect::<Vec<_>>(),
+            [(1, false), (42, true)],
+            "every stack is listed; only the guild's ware can be sold"
+        );
+        // A stack the guild does not buy does nothing.
+        press_shop(Key::Enter, &mut screen, &mut scene, &tx);
+        assert_eq!(screen.focus, ShopFocus::List);
+
+        press_shop(Key::Escape, &mut screen, &mut scene, &tx);
+        assert_eq!(screen.guild_sell, GuildSellView::Merchandise);
+        assert_eq!((screen.focus, screen.cursor), (ShopFocus::List, 0));
+        press_shop(Key::Escape, &mut screen, &mut scene, &tx);
+        assert_eq!(screen.focus, ShopFocus::Menu);
+    }
+
+    #[test]
+    fn cancel_from_a_ware_returns_to_its_row() {
+        let (tx, _rx) = tokio::sync::mpsc::channel(8);
+        let mut scene = guild_sell_scene(1);
+        let mut screen = guild_sell_screen();
+        screen.set_cursor(2, 3);
+        press_shop(Key::Enter, &mut screen, &mut scene, &tx);
+        press_shop(Key::Escape, &mut screen, &mut scene, &tx);
+        assert_eq!(screen.guild_sell, GuildSellView::Merchandise);
+        assert_eq!(screen.cursor, 2);
+        assert_eq!(screen.sale_vendor, None);
+    }
+
+    /// After the last hide sells, the reference kept the emptied stack list
+    /// up; a plain shop's emptied list returns to the picker.
+    #[test]
+    fn an_emptied_guild_stack_list_keeps_focus() {
+        let (tx, _rx) = tokio::sync::mpsc::channel(8);
+        let mut scene = guild_sell_scene(0);
+        // No vendor anchor, so the range check leaves the window up.
+        scene.snapshot.shop.as_mut().unwrap().vendor_id = 0;
+        let mut app = App::new();
+        app.init_resource::<InputMode>()
+            .insert_resource(CommandTx(tx))
+            .insert_resource(scene);
+        let mut screen = guild_sell_screen();
+        screen.guild_sell = GuildSellView::Item(WOLF_HIDE);
+        app.insert_resource(screen);
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Shop;
+        app.add_systems(Update, shop_mode_sync_system);
+        app.update();
+        let screen = app.world().resource::<ShopScreenState>();
+        assert_eq!(screen.focus, ShopFocus::List);
+        assert_eq!(screen.guild_sell, GuildSellView::Item(WOLF_HIDE));
     }
 
     #[test]
@@ -1184,6 +1508,10 @@ mod plugin_tests {
         assert_eq!(count(2, 6_071), Some(2), "stock 2, purse for 2");
         assert_eq!(count(1, 6_071), None, "one in stock needs no count");
         assert_eq!(count(9, 6_071), Some(2), "the purse caps it");
-        assert_eq!(count(9, 100_000), Some(9u32.min(stack)), "stock or stack caps it");
+        assert_eq!(
+            count(9, 100_000),
+            Some(9u32.min(stack)),
+            "stock or stack caps it"
+        );
     }
 }

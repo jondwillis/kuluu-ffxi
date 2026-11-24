@@ -2319,6 +2319,13 @@ pub struct GuildShop {
     pub stock: Vec<GuildWare>,
     /// The final s2c 0x083 page has landed.
     pub complete: bool,
+    /// Wares of the last s2c 0x085 listing, in packet order: what the guild
+    /// buys and the unit price it pays.
+    #[serde(default)]
+    pub sell: Vec<GuildWare>,
+    /// The final s2c 0x085 page has landed.
+    #[serde(default)]
+    pub sell_complete: bool,
 }
 
 /// One row of a guild shop listing.

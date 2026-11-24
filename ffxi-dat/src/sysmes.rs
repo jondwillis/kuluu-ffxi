@@ -392,6 +392,16 @@ pub mod shop {
     pub const BUY: usize = 230;
 }
 
+/// Entries for guild shop trades. The reference printed "You buy a wolf hide
+/// from the guild.", "You buy 12 wolf hides from the guild." and "You sell a
+/// wolf hide to the guild." for single and stacked trades.
+pub mod guild {
+    /// `You buy <count or article> <item> from the guild.`
+    pub const BUY: usize = 165;
+    /// `You sell <count or article> <item> to the guild.`
+    pub const SELL: usize = 167;
+}
+
 /// Which `[a/b]` alternative the pending `0x7F` code selects.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Alt {

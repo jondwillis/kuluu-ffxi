@@ -1500,6 +1500,14 @@ pub struct GuildShop {
     pub stock: Vec<GuildWare>,
     /// The final s2c 0x083 page (Stat bit 7) has landed.
     pub complete: bool,
+    /// Wares the last s2c 0x085 listing carried, in packet order: what the
+    /// guild buys and the unit price it pays. The listing also names wares the
+    /// player holds none of.
+    #[serde(default)]
+    pub sell: Vec<GuildWare>,
+    /// The final s2c 0x085 page has landed.
+    #[serde(default)]
+    pub sell_complete: bool,
 }
 
 /// One row of a guild shop listing.
@@ -5104,6 +5112,16 @@ pub enum AgentCommand {
     /// (c2s 0x0AD). Ignored while no guild shop is open.
     GuildShopList {
         sell: bool,
+    },
+
+    /// Sell `qty` of the item in inventory slot `item_index` to the open guild
+    /// shop (c2s 0x0AC). The session drops it unless the guild of `vendor_id`
+    /// is still open and its sell list names `item_no`.
+    GuildSell {
+        vendor_id: u32,
+        item_no: u16,
+        item_index: u8,
+        qty: u8,
     },
 
     CheckTarget {

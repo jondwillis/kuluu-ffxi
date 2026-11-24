@@ -97,6 +97,27 @@ pub struct ShopRow {
     pub sellable: bool,
 }
 
+/// `item_no` of the guild sell list's first row, "Select from your
+/// inventory.", which opens the player's whole inventory. No item has number
+/// 0, so the row cannot be mistaken for a ware.
+pub const INVENTORY_ROW_ITEM: u16 = 0;
+
+/// Label of [`INVENTORY_ROW_ITEM`].
+pub const INVENTORY_ROW_LABEL: &str = "Select from your inventory.";
+
+/// Which list a guild's Sell side shows. The reference opens on the guild's
+/// sell list headed by [`INVENTORY_ROW_LABEL`]; that row opens the whole
+/// inventory, and a ware the player holds opens the inventory filtered to it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum GuildSellView {
+    #[default]
+    Merchandise,
+    /// The whole inventory.
+    Inventory,
+    /// The inventory stacks of one ware.
+    Item(u16),
+}
+
 /// A price the server has quoted for one of the player's stacks (s2c 0x03D,
 /// vendor/server/src/map/packets/s2c/0x03d_shop_sell.cpp).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -156,6 +177,11 @@ pub struct ShopScreenState {
     pub pending_buy: Option<PendingBuy>,
     /// A sale the player has sized: inventory slot, item and count.
     pub pending_sell: Option<(u8, u16, u32)>,
+    /// The guild merchant a sized guild sale belongs to. The sale is sent
+    /// with it, so a window another merchant replaced refuses the sale.
+    pub sale_vendor: Option<u32>,
+    /// The list a guild's Sell side shows.
+    pub guild_sell: GuildSellView,
 
     /// The client has closed the window but the snapshot still carries the
     /// stock: `CloseShop` has to reach the session and the cleared state has to
@@ -181,6 +207,8 @@ impl Default for ShopScreenState {
             quantity: None,
             pending_buy: None,
             pending_sell: None,
+            sale_vendor: None,
+            guild_sell: GuildSellView::default(),
             dismissed: false,
             confirm_yes: CONFIRM_DEFAULT_YES,
         }
@@ -296,6 +324,15 @@ impl ShopScreenState {
         self.appraised.clear();
         self.quantity = None;
         self.pending_buy = None;
+        self.guild_sell = GuildSellView::Merchandise;
+    }
+
+    /// Show another guild sell list with the cursor on `cursor`.
+    pub fn show_guild_sell(&mut self, view: GuildSellView, cursor: usize, len: usize) {
+        self.guild_sell = view;
+        self.cursor = 0;
+        self.viewport = ListViewport::default();
+        self.set_cursor(cursor, len);
     }
 
     /// Open the answers with the cursor on Cancel.
@@ -305,9 +342,19 @@ impl ShopScreenState {
     }
 
     /// Keep the cursor inside a list the server or the player's bag shrank.
-    pub fn clamp(&mut self, len: usize) {
+    /// An empty list returns to the picker unless `hold_empty`: a guild list
+    /// still on its way, or a guild inventory list, which the reference kept
+    /// open and empty after selling the last of its ware.
+    pub fn clamp(&mut self, len: usize, hold_empty: bool) {
         self.cursor = self.cursor.min(len.saturating_sub(1));
         self.viewport.follow(self.cursor, len);
+        if len == 0 && hold_empty {
+            if matches!(self.focus, ShopFocus::Quantity) {
+                self.quantity = None;
+                self.focus = ShopFocus::List;
+            }
+            return;
+        }
         if len == 0 && matches!(self.focus, ShopFocus::List | ShopFocus::Quantity) {
             self.focus = ShopFocus::Menu;
             self.quantity = None;
@@ -349,9 +396,7 @@ pub fn rows_for(mode: ShopMode, snap: &SceneSnapshot) -> Vec<ShopRow> {
                 None => shop.items.iter().map(buy_row).collect(),
             })
             .unwrap_or_default(),
-        // A guild's sell list has no reference observation yet, so the guild
-        // window offers none (kuluu-next-f6s0.28.1).
-        ShopMode::Sell if is_guild(snap) => Vec::new(),
+        ShopMode::Sell if is_guild(snap) => guild_sell_rows(GuildSellView::Merchandise, snap),
         ShopMode::Sell => snap
             .inventory_main()
             .iter()
@@ -369,9 +414,95 @@ pub fn rows_for(mode: ShopMode, snap: &SceneSnapshot) -> Vec<ShopRow> {
     }
 }
 
+/// The rows the screen's list shows: [`rows_for`] its mode, or the guild
+/// sell list the screen has open.
+pub fn screen_rows(screen: &ShopScreenState, snap: &SceneSnapshot) -> Vec<ShopRow> {
+    match screen.mode {
+        ShopMode::Sell if is_guild(snap) => guild_sell_rows(screen.guild_sell, snap),
+        mode => rows_for(mode, snap),
+    }
+}
+
+/// Whether the screen's list stays up while empty; see
+/// [`ShopScreenState::clamp`].
+pub fn holds_empty_list(screen: &ShopScreenState, snap: &SceneSnapshot) -> bool {
+    let Some(guild) = snap.shop.as_ref().and_then(|shop| shop.guild.as_ref()) else {
+        return false;
+    };
+    match screen.mode {
+        ShopMode::Buy => !guild.complete,
+        ShopMode::Sell => true,
+    }
+}
+
 /// Whether a guild merchant opened the window.
 pub fn is_guild(snap: &SceneSnapshot) -> bool {
     snap.shop.as_ref().is_some_and(|shop| shop.guild.is_some())
+}
+
+/// A guild's Sell side. On the guild's list, [`INVENTORY_ROW_ITEM`] heads the
+/// wares, and a ware the player holds no unlocked stack of is listed dim: the
+/// reference listed Wolf Hide dim before the player bought one and bright
+/// after. A row's index there is the ware's place in the list. The inventory
+/// lists carry slots and the guild's price. The whole inventory lists every
+/// stack bright, as the reference did; only a stack of a ware the guild buys
+/// can be sold.
+fn guild_sell_rows(view: GuildSellView, snap: &SceneSnapshot) -> Vec<ShopRow> {
+    let Some(guild) = snap.shop.as_ref().and_then(|shop| shop.guild.as_ref()) else {
+        return Vec::new();
+    };
+    let stacks = || {
+        snap.inventory_main().iter().filter(|it| {
+            it.index != 0 && it.item_no != 0 && it.item_no != ffxi_proto::map::GIL_ITEM_NO
+        })
+    };
+    let price_of = |item_no: u16| {
+        guild
+            .sell
+            .iter()
+            .find(|ware| ware.item_no == item_no)
+            .map(|ware| ware.price)
+    };
+    let stack_row = |it: &kuluu_snapshot::InventoryItem| ShopRow {
+        index: it.index,
+        item_no: it.item_no,
+        price: price_of(it.item_no).unwrap_or(0),
+        quantity: it.quantity,
+        sellable: !it.locked && price_of(it.item_no).is_some(),
+    };
+    match view {
+        GuildSellView::Merchandise => {
+            let held = |item_no: u16| -> u32 {
+                stacks()
+                    .filter(|it| it.item_no == item_no && !it.locked)
+                    .map(|it| it.quantity)
+                    .sum()
+            };
+            std::iter::once(ShopRow {
+                index: 0,
+                item_no: INVENTORY_ROW_ITEM,
+                price: 0,
+                quantity: 0,
+                sellable: true,
+            })
+            .chain(guild.sell.iter().enumerate().map(|(index, ware)| {
+                let quantity = held(ware.item_no);
+                ShopRow {
+                    index: u8::try_from(index).unwrap_or(u8::MAX),
+                    item_no: ware.item_no,
+                    price: ware.price,
+                    quantity,
+                    sellable: quantity > 0,
+                }
+            }))
+            .collect()
+        }
+        GuildSellView::Inventory => stacks().map(stack_row).collect(),
+        GuildSellView::Item(item_no) => stacks()
+            .filter(|it| it.item_no == item_no)
+            .map(stack_row)
+            .collect(),
+    }
 }
 
 /// A row of a guild's buy list. The row index is the ware's place in the
@@ -412,6 +543,9 @@ pub fn help_bar_content(state: &ShopScreenState, snap: &SceneSnapshot) -> Option
             },
             match state.mode {
                 ShopMode::Buy => HELP_BUY,
+                // The reference's guild sell lists leave the line blank; the
+                // count control and the answers say "Sell merchandise.".
+                ShopMode::Sell if is_guild(snap) && state.focus == ShopFocus::List => "",
                 ShopMode::Sell => HELP_SELL,
             },
         ),
@@ -529,9 +663,9 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
                                 ShopText(ShopTextRole::RowName(i)),
                             )
                             .with_children(|row| {
-                                row.spawn(list_view::row_value(ShopText(
-                                    ShopTextRole::RowPrice(i),
-                                )));
+                                row.spawn(list_view::row_value(ShopText(ShopTextRole::RowPrice(
+                                    i,
+                                ))));
                             });
                         }
                     });
@@ -643,7 +777,9 @@ fn picker_list(screen: &ShopScreenState, snap: &SceneSnapshot) -> Option<MenuLis
         rows: ShopMode::ROWS
             .iter()
             .map(|mode| MenuListRow {
-                enabled: !rows_for(*mode, snap).is_empty(),
+                // A guild fetches each list when its side is chosen; the
+                // reference offered both sides before either list arrived.
+                enabled: is_guild(snap) || !rows_for(*mode, snap).is_empty(),
                 ..MenuListRow::new(mode.label())
             })
             .collect(),
@@ -746,8 +882,10 @@ pub(super) fn update_shop_panel_system(
         }
     }
 
-    let rows = rows_for(screen.mode, snap);
+    let rows = screen_rows(&screen, snap);
     let gil = current_gil(snap);
+    let guild_sell = is_guild(snap) && screen.mode == ShopMode::Sell;
+    let whole_inventory = guild_sell && screen.guild_sell == GuildSellView::Inventory;
     let start = screen
         .viewport
         .start
@@ -770,19 +908,22 @@ pub(super) fn update_shop_panel_system(
 
     let table = icon_cache.table(&dat_root);
     // The list shows the item's short name, such as "Eye Drops".
-    let row_name = |row: &ShopRow| crate::hud::item_detail::list_name(table.as_deref(), row.item_no);
+    let row_name = |row: &ShopRow| match row.item_no {
+        INVENTORY_ROW_ITEM => INVENTORY_ROW_LABEL.to_string(),
+        item_no => crate::hud::item_detail::list_name(table.as_deref(), item_no),
+    };
     let enabled = |row: &ShopRow| match screen.mode {
         ShopMode::Buy => affordable(row, gil) && row.sellable,
-        ShopMode::Sell => row.sellable,
+        ShopMode::Sell => row.sellable || whole_inventory,
     };
-    let (detail_name, detail_rows) = item_ui::focus_detail(
-        focused.map(|r| r.item_no),
-        None,
-        snap,
-        &dat_root,
-        &mut icon_cache,
-    );
-    let flags = item_ui::focus_flags(focused.map(|r| r.item_no), &dat_root, &mut icon_cache);
+    // The inventory row has no item to describe; the reference leaves the
+    // detail box empty there.
+    let focused_item = focused
+        .map(|r| r.item_no)
+        .filter(|&item_no| item_no != INVENTORY_ROW_ITEM);
+    let (detail_name, detail_rows) =
+        item_ui::focus_detail(focused_item, None, snap, &dat_root, &mut icon_cache);
+    let flags = item_ui::focus_flags(focused_item, &dat_root, &mut icon_cache);
     for mut badges in &mut badges_q {
         if badges.flags != flags {
             badges.flags = flags;
@@ -800,7 +941,7 @@ pub(super) fn update_shop_panel_system(
             },
             ShopTextRole::RowPrice(i) => match rows.get(start + i) {
                 Some(row) => (
-                    row_price(row, &screen),
+                    row_price(row, &screen, guild_sell),
                     row_color(start + i == screen.cursor && enabled(row), enabled(row)),
                 ),
                 None => (String::new(), theme::TEXT),
@@ -820,8 +961,11 @@ pub(super) fn update_shop_panel_system(
                 }
                 (label, tint)
             }
-            ShopTextRole::DetailName => match focused {
+            ShopTextRole::DetailName => match focused_item {
                 Some(_) => (detail_name.clone(), theme::TITLE),
+                // The inventory row and an emptied guild inventory list leave
+                // the box blank on the reference.
+                None if guild_sell => (String::new(), theme::MUTED),
                 None => (empty_list_prompt(screen.mode).to_string(), theme::MUTED),
             },
             ShopTextRole::DetailBody => {
@@ -845,11 +989,13 @@ pub(super) fn update_shop_panel_system(
     for (icon, mut node, mut image) in icon_q.iter_mut() {
         let handle = rows
             .get(start + icon.0)
+            .filter(|r| r.item_no != INVENTORY_ROW_ITEM)
             .and_then(|r| icon_cache.ensure(r.item_no, &dat_root, &mut images));
         list_view::set_slot_icon(&mut node, &mut image, handle);
     }
     if let Ok(mut image) = detail_icon_q.single_mut() {
-        let handle = focused.and_then(|r| icon_cache.ensure(r.item_no, &dat_root, &mut images));
+        let handle =
+            focused_item.and_then(|item_no| icon_cache.ensure(item_no, &dat_root, &mut images));
         set_icon(&mut image, handle);
     }
 }
@@ -870,7 +1016,7 @@ pub(crate) fn update_shop_scrollbar(
     if !shop_open(&state, &screen) {
         return;
     }
-    let total = rows_for(screen.mode, &state.snapshot).len();
+    let total = screen_rows(&screen, &state.snapshot).len();
     if let (Ok(mut track), Ok(mut thumb)) = (track_q.single_mut(), thumb_q.single_mut()) {
         list_view::apply_scrollbar(&mut track, &mut thumb, screen.viewport.start, total);
     }
@@ -906,7 +1052,7 @@ pub(crate) fn shop_mouse_hover_system(
     if !shop_open(&state, &screen) {
         return;
     }
-    let len = rows_for(screen.mode, &state.snapshot).len();
+    let len = screen_rows(&screen, &state.snapshot).len();
     let start = screen.viewport.start;
     for (interaction, row) in &hot {
         if !interaction.0 {
@@ -974,7 +1120,7 @@ pub(crate) fn shop_wheel_scroll_system(
     if !list_q.iter().any(|rel| rel.cursor_over()) {
         return;
     }
-    let len = rows_for(screen.mode, &state.snapshot).len();
+    let len = screen_rows(&screen, &state.snapshot).len();
     let (cursor, frac) = list_view::apply_wheel_delta(screen.cursor, *accum, -delta, len);
     *accum = frac;
     screen.set_cursor(cursor, len);
@@ -1008,10 +1154,17 @@ pub fn buy_limit(row: &ShopRow, gil: u32) -> u32 {
 
 /// A sell row starts blank — the server only reveals a price in the 0x03D
 /// appraisal a confirm asks for (vendor/server/src/map/packets/s2c/0x03d_shop_sell.cpp) —
-/// and keeps the quote once it lands.
-fn row_price(row: &ShopRow, screen: &ShopScreenState) -> String {
+/// and keeps the quote once it lands. A guild's sell list carries its prices;
+/// the reference showed them on the guild's list and on the filtered
+/// inventory, and none on the whole inventory or the inventory row.
+fn row_price(row: &ShopRow, screen: &ShopScreenState, guild_sell: bool) -> String {
     match screen.mode {
         ShopMode::Buy => format!("{} G", group_digits(row.price)),
+        ShopMode::Sell if guild_sell => match screen.guild_sell {
+            GuildSellView::Inventory => String::new(),
+            _ if row.item_no == INVENTORY_ROW_ITEM => String::new(),
+            _ => format!("{} G", group_digits(row.price)),
+        },
         ShopMode::Sell => screen
             .appraised_price(row)
             .map(|unit| format!("{} G", group_digits(unit)))
@@ -1102,7 +1255,10 @@ mod tests {
                 let shown = menu_list::probe::shown(app.world(), answers.expect("answers"));
                 let cursor = if selected { 0 } else { 1 };
                 assert_eq!(
-                    shown.iter().map(|row| row.label.as_str()).collect::<Vec<_>>(),
+                    shown
+                        .iter()
+                        .map(|row| row.label.as_str())
+                        .collect::<Vec<_>>(),
                     [action, "Cancel"]
                 );
                 for row in &shown {
@@ -1148,7 +1304,9 @@ mod tests {
         };
         let rows = rows_for(ShopMode::Sell, &snap);
         assert_eq!(
-            rows.iter().map(|r| (r.index, r.sellable)).collect::<Vec<_>>(),
+            rows.iter()
+                .map(|r| (r.index, r.sellable))
+                .collect::<Vec<_>>(),
             [(1, true), (2, false), (3, false)],
             "gil is not listed; NoSale and locked slots are listed and not taken"
         );
@@ -1276,7 +1434,7 @@ mod tests {
         };
         let mut s = ShopScreenState::opened();
         s.mode = ShopMode::Sell;
-        assert_eq!(row_price(&crystals, &s), "");
+        assert_eq!(row_price(&crystals, &s, false), "");
 
         s.record_appraisal(&ShopSale {
             item_index: crystals.index,
@@ -1284,17 +1442,17 @@ mod tests {
             unit_price: 1_250,
             count: 1,
         });
-        assert_eq!(row_price(&crystals, &s), "1,250 G");
+        assert_eq!(row_price(&crystals, &s, false), "1,250 G");
         let second_stack = ShopRow {
             index: 11,
             ..crystals
         };
         assert_eq!(
-            row_price(&second_stack, &s),
+            row_price(&second_stack, &s, false),
             "1,250 G",
             "one quote prices every stack of the item"
         );
-        assert_eq!(row_price(&ore, &s), "", "another item is not priced");
+        assert_eq!(row_price(&ore, &s, false), "", "another item is not priced");
 
         s.record_appraisal(&ShopSale {
             item_index: ore.index,
@@ -1303,11 +1461,11 @@ mod tests {
             count: 1,
         });
         assert_eq!(
-            row_price(&crystals, &s),
+            row_price(&crystals, &s, false),
             "1,250 G",
             "a second quote does not displace the first"
         );
-        assert_eq!(row_price(&ore, &s), "40 G");
+        assert_eq!(row_price(&ore, &s, false), "40 G");
 
         s.record_appraisal(&ShopSale {
             item_index: crystals.index,
@@ -1317,7 +1475,7 @@ mod tests {
         });
         assert_eq!(s.appraised.len(), 2);
         assert_eq!(
-            row_price(&crystals, &s),
+            row_price(&crystals, &s, false),
             "1,300 G",
             "a new quote for the item replaces the earlier one"
         );
@@ -1326,7 +1484,7 @@ mod tests {
         s.enter_list();
         assert_eq!(s.mode, ShopMode::Sell);
         assert_eq!(
-            row_price(&crystals, &s),
+            row_price(&crystals, &s, false),
             "",
             "quotes belong to the list that collected them"
         );
@@ -1339,7 +1497,7 @@ mod tests {
             cursor: 3,
             ..Default::default()
         };
-        s.clamp(0);
+        s.clamp(0, false);
         assert_eq!(s.focus, ShopFocus::Menu);
         assert_eq!(s.cursor, 0);
     }
@@ -1384,7 +1542,11 @@ mod tests {
         s.enter_confirm();
         let answers = confirm_list(&s).expect("the answers have focus");
         assert_eq!(answers.question, None);
-        assert_eq!(answers.cursor, Some(CONFIRM_YES_SLOT + 1), "Cancel is the default");
+        assert_eq!(
+            answers.cursor,
+            Some(CONFIRM_YES_SLOT + 1),
+            "Cancel is the default"
+        );
     }
 
     #[test]
@@ -1401,7 +1563,6 @@ mod tests {
         assert_eq!(buy_limit(&antidote, 1_000), 3, "what the purse covers");
         assert_eq!(buy_limit(&antidote, 10), 1, "never below one");
     }
-
 
     #[test]
     fn the_picker_has_no_help_bar_and_each_list_names_its_side() {
@@ -1427,7 +1588,11 @@ mod tests {
         };
         let picker = picker_list(&s, &snap).expect("the picker has focus");
         assert_eq!(
-            picker.rows.iter().map(|row| row.label.as_str()).collect::<Vec<_>>(),
+            picker
+                .rows
+                .iter()
+                .map(|row| row.label.as_str())
+                .collect::<Vec<_>>(),
             ["Buy", "Sell"]
         );
         assert_eq!(picker.cursor, Some(1));
@@ -1451,6 +1616,7 @@ mod tests {
                 })
                 .collect(),
             complete: true,
+            ..Default::default()
         });
         SceneSnapshot {
             shop: Some(shop),
@@ -1468,9 +1634,13 @@ mod tests {
                 .collect::<Vec<_>>(),
             vec![(0, 848, 2_709, 2, true), (1, 850, 7_350, 0, false)]
         );
-        assert!(
-            rows_for(ShopMode::Sell, &snap).is_empty(),
-            "the guild sell list is not offered yet"
+        assert_eq!(
+            rows_for(ShopMode::Sell, &snap)
+                .iter()
+                .map(|r| r.item_no)
+                .collect::<Vec<_>>(),
+            [INVENTORY_ROW_ITEM],
+            "before its list arrives, the guild's Sell side holds the inventory row"
         );
     }
 
@@ -1493,5 +1663,88 @@ mod tests {
             help_bar_content(&screen, &plain).map(|(title, _)| title),
             Some("Shop".to_string())
         );
+    }
+
+    #[test]
+    fn a_guild_offers_both_sides_before_either_list_arrives() {
+        let snap = guild_snapshot(&[]);
+        let shown = picker_list(&ShopScreenState::opened(), &snap).expect("picker");
+        assert!(shown.rows.iter().all(|row| row.enabled));
+    }
+
+    #[test]
+    fn a_guild_sell_list_leaves_the_help_line_blank_until_a_sale_is_sized() {
+        let snap = guild_snapshot(&[]);
+        let mut screen = ShopScreenState::opened();
+        screen.move_menu_cursor(1);
+        screen.enter_list();
+        assert_eq!(
+            help_bar_content(&screen, &snap),
+            Some(("Guild Shop".to_string(), String::new()))
+        );
+        for focus in [ShopFocus::Quantity, ShopFocus::Confirm] {
+            screen.focus = focus;
+            assert_eq!(
+                help_bar_content(&screen, &snap).map(|(_, hint)| hint),
+                Some("Sell merchandise.".to_string())
+            );
+        }
+    }
+
+    #[test]
+    fn a_guild_list_on_its_way_or_a_guild_stack_list_holds_focus_while_empty() {
+        let mut snap = guild_snapshot(&[]);
+        let mut screen = ShopScreenState {
+            focus: ShopFocus::List,
+            ..Default::default()
+        };
+        if let Some(guild) = snap.shop.as_mut().and_then(|shop| shop.guild.as_mut()) {
+            guild.complete = false;
+        }
+        assert!(
+            holds_empty_list(&screen, &snap),
+            "the buy list is on its way"
+        );
+        screen.clamp(0, holds_empty_list(&screen, &snap));
+        assert_eq!(screen.focus, ShopFocus::List);
+        if let Some(guild) = snap.shop.as_mut().and_then(|shop| shop.guild.as_mut()) {
+            guild.complete = true;
+        }
+        assert!(
+            !holds_empty_list(&screen, &snap),
+            "an empty complete buy list"
+        );
+        screen.mode = ShopMode::Sell;
+        screen.guild_sell = GuildSellView::Item(858);
+        assert!(holds_empty_list(&screen, &snap));
+        let plain = SceneSnapshot {
+            shop: Some(shop_with(&[])),
+            ..Default::default()
+        };
+        assert!(!holds_empty_list(&screen, &plain));
+    }
+
+    #[test]
+    fn guild_sell_prices_show_on_the_ware_lists_but_not_the_whole_inventory() {
+        let hide = ShopRow {
+            index: 42,
+            item_no: 858,
+            price: 187,
+            quantity: 1,
+            sellable: true,
+        };
+        let inventory_row = ShopRow {
+            item_no: INVENTORY_ROW_ITEM,
+            price: 0,
+            ..hide
+        };
+        let mut s = ShopScreenState::opened();
+        s.mode = ShopMode::Sell;
+        assert_eq!(row_price(&hide, &s, true), "187 G");
+        assert_eq!(row_price(&inventory_row, &s, true), "");
+        s.guild_sell = GuildSellView::Item(858);
+        assert_eq!(row_price(&hide, &s, true), "187 G");
+        s.guild_sell = GuildSellView::Inventory;
+        assert_eq!(row_price(&hide, &s, true), "");
     }
 }

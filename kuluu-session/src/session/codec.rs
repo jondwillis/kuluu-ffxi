@@ -156,6 +156,22 @@ pub fn build_subpacket_guild_buy(sync: u16, item_no: u16, qty: u8) -> Vec<u8> {
     buf
 }
 
+// GP_CLI_COMMAND_GUILD_SELL, vendor/server/src/map/packets/c2s/0x0ac_guild_sell.h:
+// ItemNo u16, PropertyItemIndex u8 (the LOC_INVENTORY slot), ItemNum u8. The reference
+// sent item 858, slot 42 and count 1 for one wolf hide.
+pub fn build_subpacket_guild_sell(sync: u16, item_no: u16, slot: u8, qty: u8) -> Vec<u8> {
+    let mut buf = vec![0u8; 8];
+    buf[0..4].copy_from_slice(&build_subpacket_header(
+        ffxi_proto::map::c2s::GUILD_SELL,
+        2,
+        sync,
+    ));
+    buf[4..6].copy_from_slice(&item_no.to_le_bytes());
+    buf[6] = slot;
+    buf[7] = qty;
+    buf
+}
+
 // GP_CLI_COMMAND_GUILD_BUYLIST and GP_CLI_COMMAND_GUILD_SELLLIST,
 // vendor/server/src/map/packets/c2s/0x0ab_guild_buylist.h and 0x0ad_guild_selllist.h:
 // header-only requests for the stock list of the open guild shop.

@@ -399,6 +399,8 @@ pub fn shop_to_wire(s: &ShopState) -> wire::ShopState {
                 })
                 .collect(),
             complete: g.complete,
+            sell: g.sell.iter().map(wire::GuildWare::from).collect(),
+            sell_complete: g.sell_complete,
         }),
     }
 }

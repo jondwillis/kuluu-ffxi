@@ -42,7 +42,17 @@ pub mod format_text {
     /// when the player lacks the zone's map key item
     /// (docs/map-ownership-observations.md).
     pub const NO_MAP_LINE: usize = 7;
+    /// `The shop is closed.` and `This shop's hours are %d to %d.`, two log
+    /// lines: a guild merchant's answer outside its opening hours.
+    pub const GUILD_CLOSED_HOURS: usize = 25;
+    /// `The shop is closed.` and `%s is this shop's weekly holiday.`: a guild
+    /// merchant's answer on its holiday, with the weekday's name.
+    pub const GUILD_HOLIDAY: usize = 26;
 }
+
+/// DAT file id of the weekday names (`ROM/97/45.DAT` on the retail-2026-11
+/// install), Firesday first, in the order of the Vana'diel week.
+pub const WEEKDAY_NAME_FILE_ID: u32 = 57;
 
 fn read_u32(b: &[u8], o: usize) -> Option<usize> {
     Some(u32::from_le_bytes(b.get(o..o + 4)?.try_into().ok()?) as usize)
