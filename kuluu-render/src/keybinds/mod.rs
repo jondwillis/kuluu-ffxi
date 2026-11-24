@@ -53,6 +53,8 @@ pub enum Action {
     TargetParty4,
     TargetParty5,
     TargetParty6,
+    /// Selects the nearest on-screen NPC, as the reference's F8 does.
+    TargetNearestNpc,
 
     SelectActiveWindow,
 

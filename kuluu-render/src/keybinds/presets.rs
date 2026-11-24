@@ -76,6 +76,7 @@ fn shared() -> Vec<(Action, KeyBind)> {
         (Action::TargetParty4, KeyBind::new(KeyCode::F4)),
         (Action::TargetParty5, KeyBind::new(KeyCode::F5)),
         (Action::TargetParty6, KeyBind::new(KeyCode::F6)),
+        (Action::TargetNearestNpc, KeyBind::new(KeyCode::F8)),
         (Action::NavUp, KeyBind::new(KeyCode::ArrowUp)),
         (Action::NavDown, KeyBind::new(KeyCode::ArrowDown)),
         (Action::NavLeft, KeyBind::new(KeyCode::ArrowLeft)),
@@ -367,6 +368,10 @@ mod tests {
             let b = preset.bindings();
             assert_eq!(b.get(Action::TargetSelf), Some(KeyBind::new(KeyCode::F1)));
             assert_eq!(b.get(Action::TargetParty6), Some(KeyBind::new(KeyCode::F6)));
+            assert_eq!(
+                b.get(Action::TargetNearestNpc),
+                Some(KeyBind::new(KeyCode::F8))
+            );
             assert_eq!(b.get(Action::CycleTarget), Some(KeyBind::new(KeyCode::Tab)));
             assert_eq!(
                 b.get(Action::TogglePassiveCursor),
