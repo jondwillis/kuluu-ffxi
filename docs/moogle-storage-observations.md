@@ -82,26 +82,44 @@ Mog Satchel 10, Mog Sack 0, Mog Case 80, each Wardrobe 80.
 
 ## Options and Switch
 
-- Numpad+ in the `bank` window opens Options (`itmsortw`) on Auto. The chat
-  log is hidden while Options has focus.
+A second trial on 2026-11-24 (same pin, game, profile and character; frames
+`artifacts/zdd.76-c7a1/r1` in the main checkout) added the wrap, memory and
+chat log rows. The Mog Wardrobe was empty (0/80) in that trial.
+
+- Numpad+ in the `bank` window opens Options (`itmsortw`) on Auto. The pane
+  cursor bar is not drawn while Options has focus.
+- Options does not hide the chat log. With a fresh Moogle line the log stayed
+  shown while Options had focus. The first trial's hidden log was the idle
+  hide.
 - Help: Auto "Auto-sort | Automatically rearrange items.", Manual "Manual Sort
   | Manually rearrange items.", Switch "Switch | Display a different storage
-  system."
-- Escape from Options returns to the `bank` window.
-- Enter on Switch opens `itmstora` at the upper right: Inventory, then the 15
-  Storage rows. The open container, Mog Locker and Mog Satchel are dim.
-  Inventory has the help "Inventory | Move an item to or from your inventory."
-  The other rows have the Storage list help.
+  system." The title cell shows no count.
+- Up on Auto wraps to Switch. Down on Switch wraps to Auto.
+- Escape from Options returns to the `bank` window. Numpad+ again opens
+  Options on the row it left, also after the window closed to the Storage list
+  and opened again.
+- Enter on Switch opens `itmstora` at the upper right in the Options box's
+  place: Inventory, then the 15 Storage rows, as pill buttons. The open
+  container, Mog Locker and Mog Satchel are dim. Inventory has the help
+  "Inventory | Move an item to or from your inventory." The other rows have
+  the Storage list title and help.
+- Up on Inventory wraps to Mog Wardrobe 8. Enter on the dim Mog Locker does
+  nothing. The list reopens on the row it left.
 - Escape from that list returns to Options on Switch.
 - Enter on Mog Safe there shows the Mog Safe `bank` window in place with the
-  container focused. Escape then returns to the Storage list on Mog Wardrobe,
-  the row that opened the first window.
+  container focused. It prints no Moogle line. Numpad+ there opens Options on
+  Switch. Escape then returns to the Storage list on Mog Wardrobe, the row
+  that opened the first window.
 
 ## Unobserved or unresolved
 
 - Enter on Inventory in the Switch list showed help "Select item to move." on
   the Wardrobe window. Its meaning and the two Escapes after it were not
   qualified.
-- Item transfers, Auto and Manual inside a storage window.
+- Item transfers, Auto and Manual inside a storage window. Kuluu leaves Enter
+  on Auto, Manual and the Switch list's Inventory row inert.
+- Whether the Options and Switch rows are remembered after the Storage list
+  closes. Kuluu forgets them when View House gives up the input.
+- Options in a window opened by a typed command or from the View House list.
 - Pointer input.
 - A Mog Locker with a lease, and a selectable Mog Satchel, in this list.

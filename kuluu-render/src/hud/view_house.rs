@@ -18,7 +18,6 @@ use super::menu_navigation::{
     MenuNavigationSet, MenuPageId, MenuProjection, MenuProviderHovered, MenuRoute,
     MenuRowSelection, MenuSurface,
 };
-use super::typography::MenuLabelFace;
 use super::{item_meta, list_view, style};
 use crate::input_mode::{InputMode, MenuKind};
 use crate::snapshot::SceneState;
@@ -29,9 +28,12 @@ const CONTAINER_ROWS: usize = 15;
 const DETAIL_LINES: usize = 12;
 /// The Options box's header lines.
 const OPTION_HEADER: [&str; 2] = ["Options", "+ : Sort"];
-/// The Options box's sort buttons. None is selected: the box only shows the
-/// choices.
-const OPTION_BUTTONS: [&str; 3] = ["Auto", "Manual", "Switch"];
+/// The Options box's buttons, in [`StorageOptionsFocus::Options`] row order.
+pub const OPTION_BUTTONS: [&str; 3] = ["Auto", "Manual", "Switch"];
+/// The Options row that opens the Switch list.
+pub const SWITCH_OPTION: usize = 2;
+/// The Switch list's rows: Inventory, then the fifteen storage rows.
+const SWITCH_ROWS: usize = CONTAINER_ROWS + 1;
 
 #[derive(Resource, Default)]
 pub struct ViewHousePresentationAvailable;
@@ -91,6 +93,30 @@ pub struct StorageView {
     pub inventory_cursor: usize,
     pub storage_start: usize,
     pub inventory_start: usize,
+    /// Set while the Options box or its Switch list holds the input instead
+    /// of the window's panes.
+    pub options: Option<StorageOptionsFocus>,
+    /// The Switch list's rows, which native policy enables.
+    pub switch_rows: Vec<StorageSwitchRow>,
+}
+
+/// Which list beside a storage window holds the input
+/// (docs/moogle-storage-observations.md). Numpad+ focuses the Options box.
+/// Its Switch row opens the Switch list in the box's place.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StorageOptionsFocus {
+    /// The Options box, on a row of [`OPTION_BUTTONS`].
+    Options(usize),
+    /// The Switch list, on a row of [`StorageView::switch_rows`].
+    Switch(usize),
+}
+
+/// One row of the Switch list. Container 0 is the Inventory row.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StorageSwitchRow {
+    pub container: u8,
+    pub label: String,
+    pub enabled: bool,
 }
 
 impl StorageView {
@@ -216,6 +242,7 @@ enum Surface {
     Containers,
     MoogleContainers,
     Options,
+    Switch,
     Detail,
 }
 
@@ -224,9 +251,6 @@ struct ContainerRow {
     slot: usize,
     selection: Option<MenuRowSelection>,
 }
-
-#[derive(Component)]
-struct OptionButton;
 
 #[derive(Component)]
 struct StorageRow {
@@ -366,14 +390,15 @@ fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
                 });
             });
         });
-    let (_, mut options, bg, border) = menu_list::frame();
+    // The Options box is a menu list under its header lines, so its buttons
+    // take the shared pill and focus treatment.
+    let (list, mut options, bg, border) = menu_list::frame();
     place_right(&mut options);
-    // The labels line up with the container labels in the same corner.
-    options.padding.left = menu_list::FRAME_PADDING.val();
     commands
         .spawn((
             crate::components::InGameEntity,
             Surface::Options,
+            list,
             options,
             bg,
             border,
@@ -385,7 +410,7 @@ fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
                 style::spawn_outlined(
                     list,
                     Node {
-                        margin: UiRect::left(menu_list::FRAME_PADDING.val()),
+                        margin: UiRect::left(menu_list::FRAME_PADDING.times(2.0).val()),
                         ..default()
                     },
                     (),
@@ -394,26 +419,24 @@ fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
                     theme::MUTED,
                 );
             }
-            for button in OPTION_BUTTONS {
-                list.spawn(Node {
-                    height: menu_list::ROW_HEIGHT.val(),
-                    align_items: AlignItems::Center,
-                    ..default()
-                })
-                .with_children(|row| {
-                    row.spawn(menu_list::focus_cell(false))
-                        .with_children(|cell| {
-                            style::spawn_outlined(
-                                cell,
-                                Node::default(),
-                                (OptionButton, MenuLabelFace),
-                                button,
-                                menu_list::LABEL_SIZE,
-                                theme::TEXT,
-                            );
-                        });
-                });
-            }
+            menu_list::spawn_slots(list, OPTION_BUTTONS.len(), |_, _| {});
+        });
+    // The Switch list takes the Options box's place in the same corner.
+    let (list, mut switch, bg, border) = menu_list::frame();
+    place_right(&mut switch);
+    commands
+        .spawn((
+            crate::components::InGameEntity,
+            Surface::Switch,
+            list,
+            switch,
+            bg,
+            border,
+            ZIndex(item_ui::WINDOW_Z),
+            Pickable::IGNORE,
+        ))
+        .with_children(|list| {
+            menu_list::spawn_slots(list, SWITCH_ROWS, |_, _| {});
         });
     let (_, bg, border) = menu_frame();
     let mut detail = frame_at(Some(16.0), None, 240.0, DETAIL_WIDTH);
@@ -514,6 +537,42 @@ fn read_only_detail_bottom(anchor: &CatalogueChatAnchor) -> f32 {
         .unwrap_or(16.0)
 }
 
+/// The Options box or the Switch list beside a bank window. The reference
+/// draws both as pill buttons and marks no Options row until Numpad+ focuses
+/// the box.
+fn options_list(surface: &Surface, view: &StorageView) -> MenuList {
+    if matches!(surface, Surface::Switch) {
+        let cursor = match view.options {
+            Some(StorageOptionsFocus::Switch(row)) => Some(row),
+            _ => None,
+        };
+        return MenuList {
+            question: None,
+            rows: view
+                .switch_rows
+                .iter()
+                .take(SWITCH_ROWS)
+                .map(|row| MenuListRow {
+                    enabled: row.enabled,
+                    ..MenuListRow::pill(row.label.as_str())
+                })
+                .collect(),
+            cursor,
+            focused: cursor.is_some(),
+        };
+    }
+    let cursor = match view.options {
+        Some(StorageOptionsFocus::Options(row)) => Some(row),
+        _ => None,
+    };
+    MenuList {
+        question: None,
+        rows: OPTION_BUTTONS.into_iter().map(MenuListRow::pill).collect(),
+        cursor,
+        focused: cursor.is_some(),
+    }
+}
+
 fn update_surface(
     screen: Res<ViewHouseScreen>,
     mode: Option<Res<InputMode>>,
@@ -525,12 +584,18 @@ fn update_surface(
     let level = owned_projection(mode.as_deref(), dynamic.as_deref());
     let projection = level.map(|(projection, _)| projection);
     let view = projection.and(screen.active.as_ref());
-    for (surface, mut node, list) in &mut surfaces {
+    for (surface, mut node, mut list) in &mut surfaces {
+        let switch = view.and_then(|v| match v.options {
+            Some(StorageOptionsFocus::Switch(row)) => Some(row),
+            _ => None,
+        });
         let show = match surface {
             Surface::Storage | Surface::Detail => view.is_some(),
-            Surface::Inventory | Surface::Options => {
-                view.is_some_and(|v| v.composition == StorageComposition::Bank)
+            Surface::Inventory => view.is_some_and(|v| v.composition == StorageComposition::Bank),
+            Surface::Options => {
+                view.is_some_and(|v| v.composition == StorageComposition::Bank) && switch.is_none()
             }
+            Surface::Switch => switch.is_some(),
             Surface::Containers => {
                 projection.is_some()
                     && screen.selector == StorageSelector::ViewHouse
@@ -545,6 +610,15 @@ fn update_surface(
                 projection.is_some() && screen.selector == StorageSelector::Moogle && view.is_none()
             }
         };
+        if let (Some(list), Some(view)) = (
+            list.as_mut()
+                .filter(|_| matches!(surface, Surface::Options | Surface::Switch)),
+            view,
+        ) {
+            let want = show.then(|| options_list(surface, view));
+            menu_list::present(&mut node, list, want);
+            continue;
+        }
         if let Some(mut list) = list {
             let want = level.filter(|_| show).map(|(projection, cursor)| MenuList {
                 question: None,
@@ -606,6 +680,7 @@ fn selected_row(
 ) -> Option<ViewHouseRowSelection> {
     let view = screen.active.as_ref()?;
     if pane != view.focused
+        || view.options.is_some()
         || (pane == StoragePane::Inventory && view.composition != StorageComposition::Bank)
     {
         return None;
@@ -718,7 +793,9 @@ fn update_rows(
     for (tag, mut visible) in &mut bars {
         let focused = active.is_some_and(|v| {
             let (rows, cursor, start) = v.rows(tag.pane);
+            // The reference drew no pane cursor while Options held the input.
             v.focused == tag.pane
+                && v.options.is_none()
                 && start.saturating_add(tag.slot) == cursor
                 && (cursor < rows.len() || (rows.is_empty() && cursor == 0))
         });
@@ -895,36 +972,103 @@ fn pointer_intents(
 mod tests {
     use super::*;
 
-    #[test]
-    fn the_options_box_lists_its_header_and_unselected_buttons() {
-        let mut app = App::new();
-        app.init_resource::<Assets<Image>>()
-            .add_systems(Startup, spawn_surface);
-        app.update();
+    fn options_lists(app: &mut App) -> (Option<MenuList>, Option<MenuList>) {
         let world = app.world_mut();
-        let mut buttons = world.query_filtered::<(&Text, &ChildOf), With<OptionButton>>();
-        let shown: Vec<_> = buttons
-            .iter(world)
-            .map(|(text, parent)| (text.0.clone(), parent.parent()))
-            .collect();
+        let mut lists = world.query::<(&Surface, &Node, &MenuList)>();
+        let mut options = None;
+        let mut switch = None;
+        for (surface, node, list) in lists.iter(world) {
+            let shown = (node.display != Display::None).then(|| list.clone());
+            match surface {
+                Surface::Options => options = shown,
+                Surface::Switch => switch = shown,
+                _ => {}
+            }
+        }
+        (options, switch)
+    }
+
+    fn set_options(app: &mut App, options: Option<StorageOptionsFocus>) {
+        let mut screen = app.world_mut().resource_mut::<ViewHouseScreen>();
+        let view = screen.active.as_mut().unwrap();
+        view.composition = StorageComposition::Bank;
+        view.switch_rows = vec![
+            StorageSwitchRow {
+                container: 0,
+                label: "Inventory".into(),
+                enabled: true,
+            },
+            StorageSwitchRow {
+                container: 1,
+                label: "Mog Safe".into(),
+                enabled: false,
+            },
+        ];
+        view.options = options;
+        app.update();
+    }
+
+    /// The Options box shows its header and three pill buttons, unmarked
+    /// until it takes the input. The Switch list replaces it in its corner.
+    #[test]
+    fn the_options_box_marks_its_focus_and_gives_way_to_the_switch_list() {
+        let mut app = presented_app(true);
+        {
+            let world = app.world_mut();
+            let mut texts = world.query::<&Text>();
+            for line in OPTION_HEADER {
+                assert!(texts.iter(world).any(|text| text.0 == line));
+            }
+        }
+        set_options(&mut app, None);
+        let (options, switch) = options_lists(&mut app);
+        let options = options.unwrap();
         assert_eq!(
-            shown
-                .iter()
-                .map(|(text, _)| text.as_str())
-                .collect::<Vec<_>>(),
-            OPTION_BUTTONS
+            options.rows,
+            OPTION_BUTTONS.map(MenuListRow::pill).to_vec(),
+            "pill buttons in order"
         );
-        for (_, holder) in shown {
-            let cell = world.get::<ChildOf>(holder).unwrap().parent();
-            assert_eq!(
-                world.get::<BackgroundGradient>(cell),
-                Some(&BackgroundGradient::default())
-            );
-        }
-        let mut texts = world.query::<&Text>();
-        for line in OPTION_HEADER {
-            assert!(texts.iter(world).any(|text| text.0 == line));
-        }
+        assert_eq!((options.cursor, options.focused), (None, false));
+        assert!(switch.is_none());
+
+        set_options(&mut app, Some(StorageOptionsFocus::Options(1)));
+        let options = options_lists(&mut app).0.unwrap();
+        assert_eq!((options.cursor, options.focused), (Some(1), true));
+
+        set_options(&mut app, Some(StorageOptionsFocus::Switch(1)));
+        let (options, switch) = options_lists(&mut app);
+        assert!(options.is_none());
+        let switch = switch.unwrap();
+        assert_eq!(
+            switch.rows,
+            vec![
+                MenuListRow::pill("Inventory"),
+                MenuListRow {
+                    enabled: false,
+                    ..MenuListRow::pill("Mog Safe")
+                },
+            ]
+        );
+        assert_eq!((switch.cursor, switch.focused), (Some(1), true));
+    }
+
+    /// The window's panes draw no cursor bar while Options holds the input.
+    #[test]
+    fn the_pane_cursor_hides_while_options_has_focus() {
+        let bar_shown = |app: &mut App| {
+            let world = app.world_mut();
+            let mut bars = world.query::<(&RowBar, &Visibility)>();
+            bars.iter(world).any(|(bar, visibility)| {
+                bar.pane == StoragePane::Storage
+                    && bar.slot == 0
+                    && *visibility == Visibility::Inherited
+            })
+        };
+        let mut app = presented_app(true);
+        set_options(&mut app, None);
+        assert!(bar_shown(&mut app));
+        set_options(&mut app, Some(StorageOptionsFocus::Options(0)));
+        assert!(!bar_shown(&mut app));
     }
 
     fn item() -> InventoryItem {
@@ -971,6 +1115,8 @@ mod tests {
                 inventory_cursor: 0,
                 storage_start: 0,
                 inventory_start: 0,
+                options: None,
+                switch_rows: Vec::new(),
             }),
             ..default()
         }
@@ -1387,7 +1533,7 @@ mod tests {
         app.update();
         let world = app.world_mut();
         let mut surfaces = world.query_filtered::<&Node, With<Surface>>();
-        assert_eq!(surfaces.iter(world).count(), 6);
+        assert_eq!(surfaces.iter(world).count(), 7);
         assert!(surfaces
             .iter(world)
             .all(|node| node.display == Display::None));

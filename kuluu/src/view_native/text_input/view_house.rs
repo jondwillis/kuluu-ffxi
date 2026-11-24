@@ -12,9 +12,10 @@ use kuluu_render::hud::menu_navigation::{
     MenuVerticalPolicy, ProviderMenuInputAvailable,
 };
 use kuluu_render::hud::view_house::{
-    StorageComposition, StorageOrigin, StoragePane, StorageSelector, StorageView,
-    ViewHouseItemIdentity, ViewHousePresentationAvailable, ViewHouseRowHovered,
-    ViewHouseRowPressed, ViewHouseRowSelection, ViewHouseScreen,
+    StorageComposition, StorageOptionsFocus, StorageOrigin, StoragePane, StorageSelector,
+    StorageSwitchRow, StorageView, ViewHouseItemIdentity, ViewHousePresentationAvailable,
+    ViewHouseRowHovered, ViewHouseRowPressed, ViewHouseRowSelection, ViewHouseScreen,
+    OPTION_BUTTONS, SWITCH_OPTION,
 };
 use kuluu_render::input_mode::{DialogCursor, MogHouseMenuOrigin};
 use kuluu_render::{Action, Bindings, InputMode, MenuKind, MenuStack, SceneState};
@@ -229,6 +230,11 @@ struct ViewHouseRuntime {
     /// frame. Dialog input runs later in the frame and would read the same
     /// Escape as a cancel of the reopened Mog Menu.
     moogle_return: Option<InputMode>,
+    /// The Options row and Switch list row where each last had the cursor.
+    /// The reference reopened both there while the Storage list stayed open,
+    /// across closing and reopening a window.
+    options_row: usize,
+    switch_row: usize,
 }
 
 impl Plugin for ViewHouseMenuPlugin {
@@ -416,8 +422,40 @@ fn storage_view(
         inventory_cursor: 0,
         storage_start: 0,
         inventory_start: 0,
+        options: None,
+        switch_rows: switch_rows(snapshot, container.id),
     })
 }
+
+/// The Switch list beside an open window: Inventory, then the storage rows.
+/// The reference dimmed the open container and the rows it could not open as
+/// a two-pane window, such as the Mog Locker without a lease.
+fn switch_rows(snapshot: &SceneSnapshot, open: u8) -> Vec<StorageSwitchRow> {
+    std::iter::once(StorageSwitchRow {
+        container: ffxi_proto::map::container::LOC_INVENTORY,
+        label: "Inventory".into(),
+        enabled: true,
+    })
+    .chain(CONTAINERS.iter().map(|container| StorageSwitchRow {
+        container: container.id,
+        label: container.label.into(),
+        enabled: container.id != open
+            && selectable(snapshot, *container)
+            && composition(snapshot, container.id) == StorageComposition::Bank,
+    }))
+    .collect()
+}
+
+/// The help bar title and line of the Inventory row in the Switch list.
+const SWITCH_INVENTORY_HELP: (&str, &str) =
+    ("Inventory", "Move an item to or from your inventory.");
+
+/// The help bar title and line of each Options row.
+const OPTION_HELP: [(&str, &str); 3] = [
+    ("Auto-sort", "Automatically rearrange items."),
+    ("Manual Sort", "Manually rearrange items."),
+    ("Switch", "Display a different storage system."),
+];
 
 fn preserve_cursor(previous: &[InventoryItem], cursor: usize, next: &[InventoryItem]) -> usize {
     previous
@@ -477,6 +515,8 @@ fn reconcile(
         runtime.moogle = None;
         runtime.moogle_row = None;
         runtime.moogle_return = None;
+        runtime.options_row = 0;
+        runtime.switch_row = 0;
         let selector = std::mem::take(&mut screen.selector);
         if screen.active.take().is_some() || changed || selector != StorageSelector::ViewHouse {
             bump(&mut screen);
@@ -486,6 +526,9 @@ fn reconcile(
     }
     if !owns_mode(&mode) {
         runtime.moogle = None;
+        // Whether the rows survive leaving the Storage list was not observed.
+        runtime.options_row = 0;
+        runtime.switch_row = 0;
         let selector = std::mem::take(&mut screen.selector);
         if screen.active.take().is_some() || selector != StorageSelector::ViewHouse {
             bump(&mut screen);
@@ -501,11 +544,14 @@ fn reconcile(
         }
         let next = next.map(|mut next| {
             next.origin = previous.origin;
-            next.focused = if next.composition == StorageComposition::Bank {
+            let bank = next.composition == StorageComposition::Bank;
+            next.focused = if bank {
                 previous.focused
             } else {
                 StoragePane::Storage
             };
+            // Only a bank window has the Options box.
+            next.options = previous.options.filter(|_| bank);
             next.storage_cursor =
                 preserve_cursor(&previous.storage, previous.storage_cursor, &next.storage);
             next.inventory_cursor = preserve_cursor(
@@ -538,7 +584,9 @@ fn publish(
     let active = screen.active.as_ref();
     let (title, counter, active_help) = active
         .map(|view| {
-            if view.focused == StoragePane::Inventory {
+            if let Some((title, help)) = options_help(view, moogle) {
+                (title.into(), None, Some(help.into()))
+            } else if view.focused == StoragePane::Inventory {
                 (
                     "Items".into(),
                     Some((view.inventory.len(), usize::from(view.inventory_capacity))),
@@ -611,6 +659,27 @@ fn publish(
             },
         )
         .expect("View House owns its unique container rows");
+}
+
+/// The help bar title and line while the Options box or the Switch list has
+/// the cursor. The Switch list's storage rows reuse the help of the list
+/// that opened the window.
+fn options_help(view: &StorageView, moogle: bool) -> Option<(&'static str, &'static str)> {
+    match view.options? {
+        StorageOptionsFocus::Options(row) => OPTION_HELP.get(row).copied(),
+        StorageOptionsFocus::Switch(row) => {
+            let entry = view.switch_rows.get(row)?;
+            if entry.container == ffxi_proto::map::container::LOC_INVENTORY {
+                return Some(SWITCH_INVENTORY_HELP);
+            }
+            let container = container(entry.container)?;
+            Some(if moogle {
+                moogle_row(container)
+            } else {
+                (container.title, container.help)
+            })
+        }
+    }
 }
 
 fn prepare_selector(
@@ -961,6 +1030,82 @@ fn navigate_storage(
     false
 }
 
+/// Moves a list cursor one row up or down. Both lists beside the window wrap
+/// at either end, as the reference's did.
+fn wrap_step(cursor: usize, len: usize, down: bool) -> usize {
+    match (len, down) {
+        (0, _) => 0,
+        (_, true) => (cursor + 1) % len,
+        (_, false) => cursor.checked_sub(1).unwrap_or(len - 1).min(len - 1),
+    }
+}
+
+/// Handles a key while the Options box or the Switch list has the input.
+/// Returns the container to open in the window's place when Enter selects an
+/// enabled storage row of the Switch list. Auto, Manual and the Inventory row
+/// do nothing: their effects were not observed.
+fn navigate_options(
+    view: &mut StorageView,
+    key: &bevy::input::keyboard::Key,
+    bindings: &Bindings,
+    runtime: &mut ViewHouseRuntime,
+) -> Option<u8> {
+    let up = bindings.matches_logical(Action::NavUp, key);
+    let down = bindings.matches_logical(Action::NavDown, key);
+    let confirm = bindings.matches_logical(Action::NavConfirm, key);
+    let cancel = bindings.matches_logical(Action::NavCancel, key);
+    match view.options? {
+        StorageOptionsFocus::Options(row) => {
+            if cancel {
+                view.options = None;
+            } else if up || down {
+                runtime.options_row = wrap_step(row, OPTION_BUTTONS.len(), down);
+                view.options = Some(StorageOptionsFocus::Options(runtime.options_row));
+            } else if confirm && row == SWITCH_OPTION {
+                let row = runtime
+                    .switch_row
+                    .min(view.switch_rows.len().saturating_sub(1));
+                view.options = Some(StorageOptionsFocus::Switch(row));
+            }
+            None
+        }
+        StorageOptionsFocus::Switch(row) => {
+            if cancel {
+                view.options = Some(StorageOptionsFocus::Options(SWITCH_OPTION));
+            } else if up || down {
+                runtime.switch_row = wrap_step(row, view.switch_rows.len(), down);
+                view.options = Some(StorageOptionsFocus::Switch(runtime.switch_row));
+            } else if confirm {
+                return view
+                    .switch_rows
+                    .get(row)
+                    .filter(|entry| {
+                        entry.enabled
+                            && entry.container != ffxi_proto::map::container::LOC_INVENTORY
+                    })
+                    .map(|entry| entry.container);
+            }
+            None
+        }
+    }
+}
+
+/// Numpad+ in a bank window focuses the Options box on its last row.
+fn focus_options(
+    view: &mut StorageView,
+    key: &bevy::input::keyboard::Key,
+    bindings: &Bindings,
+    runtime: &ViewHouseRuntime,
+) -> bool {
+    let focus = view.options.is_none()
+        && view.composition == StorageComposition::Bank
+        && bindings.matches_logical(Action::SelectActiveWindow, key);
+    if focus {
+        view.options = Some(StorageOptionsFocus::Options(runtime.options_row));
+    }
+    focus
+}
+
 fn storage_keys(
     mut events: KeyEventStreams,
     mut mode: ResMut<InputMode>,
@@ -972,6 +1117,7 @@ fn storage_keys(
     commands: Option<Res<CommandTx>>,
     mut claims: ResMut<WorldKeyClaims>,
     mut screen: ResMut<ViewHouseScreen>,
+    sort: Option<Res<SortOptions>>,
 ) {
     let keys: Vec<_> = events
         .keyboard
@@ -1010,7 +1156,25 @@ fn storage_keys(
         claims.claim(&key);
         if let Some(view) = screen.active.as_mut().filter(|_| active) {
             let before = view.clone();
-            if navigate_storage(view, &key, &bindings) {
+            if view.options.is_some() {
+                let switched = navigate_options(view, &key, &bindings, &mut runtime);
+                let origin = view.origin;
+                // The chosen container replaces the window in place. Escape
+                // from it still returns to the row that opened the first one.
+                if let Some(mut next) = switched
+                    .and_then(container)
+                    .zip(sort.as_ref())
+                    .and_then(|(next, sort)| storage_view(&scene.snapshot, next, &sort.order))
+                {
+                    next.origin = origin;
+                    screen.active = Some(next);
+                }
+                if screen.active.as_ref() != Some(&before) {
+                    bump(&mut screen);
+                }
+            } else if focus_options(view, &key, &bindings, &runtime) {
+                bump(&mut screen);
+            } else if navigate_storage(view, &key, &bindings) {
                 // A command window closes to the world; one opened from the
                 // container list returns to the list.
                 if view.origin == StorageOrigin::Command {
@@ -1032,7 +1196,7 @@ fn select_pointer(screen: &mut ViewHouseScreen, selection: ViewHouseRowSelection
     let Some(view) = screen.active.as_mut() else {
         return;
     };
-    if view.focused != selection.pane {
+    if view.focused != selection.pane || view.options.is_some() {
         return;
     }
     let (rows, cursor, start) = match selection.pane {
@@ -2596,6 +2760,196 @@ mod tests {
                 error_message::NO_MOG_LOCKER_ACCESS
             )]
         );
+        std::fs::remove_dir_all(path).unwrap();
+    }
+
+    fn window(app: &App) -> StorageView {
+        app.world()
+            .resource::<ViewHouseScreen>()
+            .active
+            .clone()
+            .expect("a storage window is open")
+    }
+
+    fn title(app: &App) -> String {
+        list_page(app).title
+    }
+
+    /// Opens the Moogle's Mog Wardrobe window with Numpad+ bound to Select
+    /// Active Window, as the reference's full keyboard binds it.
+    fn moogle_wardrobe() -> (
+        App,
+        std::path::PathBuf,
+        tokio::sync::mpsc::Receiver<AgentCommand>,
+    ) {
+        let (mut app, path, rx) = moogle_app();
+        app.world_mut().resource_mut::<Bindings>().insert(
+            Action::SelectActiveWindow,
+            kuluu_render::keybinds::KeyBind::new(KeyCode::NumpadAdd),
+        );
+        set_cursor(&mut app, 7);
+        app.update();
+        queue_container(&mut app, 8);
+        app.update();
+        drain_feedback(&mut app);
+        (app, path, rx)
+    }
+
+    fn numpad_plus(app: &mut App) {
+        press(app, Key::Character("+".into()), KeyCode::NumpadAdd);
+    }
+
+    #[test]
+    fn numpad_plus_focuses_options_whose_rows_title_the_help_bar_and_wrap() {
+        let (mut app, path, _rx) = moogle_wardrobe();
+        assert_eq!(window(&app).options, None);
+        numpad_plus(&mut app);
+        assert_eq!(window(&app).options, Some(StorageOptionsFocus::Options(0)));
+        assert_eq!(title(&app), "Auto-sort");
+        assert_eq!(help_line(&app), "Automatically rearrange items.");
+        assert_eq!(list_page(&app).presentation.counter, None);
+        press(&mut app, Key::ArrowDown, KeyCode::ArrowDown);
+        assert_eq!(title(&app), "Manual Sort");
+        assert_eq!(help_line(&app), "Manually rearrange items.");
+        press(&mut app, Key::ArrowDown, KeyCode::ArrowDown);
+        assert_eq!(title(&app), "Switch");
+        assert_eq!(help_line(&app), "Display a different storage system.");
+        press(&mut app, Key::ArrowDown, KeyCode::ArrowDown);
+        assert_eq!(title(&app), "Auto-sort", "Down on Switch wraps to Auto");
+        press(&mut app, Key::ArrowUp, KeyCode::ArrowUp);
+        assert_eq!(title(&app), "Switch", "Up on Auto wraps to Switch");
+        // Enter on Manual changes nothing until its effect is observed.
+        press(&mut app, Key::ArrowUp, KeyCode::ArrowUp);
+        let before = window(&app);
+        press(&mut app, Key::Enter, KeyCode::Enter);
+        assert_eq!(window(&app), before);
+        press(&mut app, Key::Escape, KeyCode::Escape);
+        let view = window(&app);
+        assert_eq!(view.options, None, "Escape returns to the window");
+        assert_eq!(view.focused, StoragePane::Storage);
+        assert_eq!(title(&app), "M.Ward.");
+        // Numpad+ reopens Options on the row it left, even after the window
+        // closes to the Storage list and opens again.
+        press(&mut app, Key::Escape, KeyCode::Escape);
+        assert!(app.world().resource::<ViewHouseScreen>().active.is_none());
+        queue_container(&mut app, 8);
+        app.update();
+        numpad_plus(&mut app);
+        assert_eq!(window(&app).options, Some(StorageOptionsFocus::Options(1)));
+        std::fs::remove_dir_all(path).unwrap();
+    }
+
+    #[test]
+    fn the_switch_list_dims_unusable_rows_and_replaces_the_window_in_place() {
+        let (mut app, path, _rx) = moogle_wardrobe();
+        numpad_plus(&mut app);
+        press(&mut app, Key::ArrowUp, KeyCode::ArrowUp);
+        press(&mut app, Key::Enter, KeyCode::Enter);
+        let view = window(&app);
+        assert_eq!(view.options, Some(StorageOptionsFocus::Switch(0)));
+        assert_eq!(title(&app), "Inventory");
+        assert_eq!(help_line(&app), "Move an item to or from your inventory.");
+        let rows: Vec<_> = view
+            .switch_rows
+            .iter()
+            .map(|row| (row.label.as_str(), row.enabled))
+            .collect();
+        // This fixture has no Mog Safe 2, Satchel or Locker lease. The open
+        // Mog Wardrobe is dim too.
+        assert_eq!(
+            rows[..9],
+            [
+                ("Inventory", true),
+                ("Mog Safe", true),
+                ("Mog Safe 2", false),
+                ("Storage", true),
+                ("Mog Locker", false),
+                ("Mog Satchel", false),
+                ("Mog Sack", true),
+                ("Mog Case", true),
+                ("Mog Wardrobe", false),
+            ]
+        );
+        assert_eq!(rows.len(), 16);
+        press(&mut app, Key::ArrowUp, KeyCode::ArrowUp);
+        assert_eq!(title(&app), "M.Ward. 8", "Up on Inventory wraps");
+        assert_eq!(
+            help_line(&app),
+            "Remove or store items in your eighth Mog Wardrobe."
+        );
+        // Escape returns to Options on Switch; the list keeps its row.
+        press(&mut app, Key::Escape, KeyCode::Escape);
+        assert_eq!(window(&app).options, Some(StorageOptionsFocus::Options(2)));
+        press(&mut app, Key::Enter, KeyCode::Enter);
+        assert_eq!(window(&app).options, Some(StorageOptionsFocus::Switch(15)));
+        // Enter on the dim Locker row and on Inventory does nothing.
+        for _ in 0..11 {
+            press(&mut app, Key::ArrowUp, KeyCode::ArrowUp);
+        }
+        assert_eq!(title(&app), "Mog Locker");
+        let before = window(&app);
+        press(&mut app, Key::Enter, KeyCode::Enter);
+        assert_eq!(window(&app), before);
+        for _ in 0..4 {
+            press(&mut app, Key::ArrowUp, KeyCode::ArrowUp);
+        }
+        assert_eq!(title(&app), "Inventory");
+        let before = window(&app);
+        press(&mut app, Key::Enter, KeyCode::Enter);
+        assert_eq!(window(&app), before);
+        // Mog Safe replaces the window with its container focused and prints
+        // no Moogle line.
+        press(&mut app, Key::ArrowDown, KeyCode::ArrowDown);
+        press(&mut app, Key::Enter, KeyCode::Enter);
+        let view = window(&app);
+        assert_eq!(view.container, 1);
+        assert_eq!(view.caption, "Mog Safe");
+        assert_eq!(view.origin, StorageOrigin::Selector);
+        assert_eq!(view.options, None);
+        assert_eq!(view.focused, StoragePane::Storage);
+        assert!(drain_feedback(&mut app).is_empty());
+        numpad_plus(&mut app);
+        assert_eq!(
+            window(&app).options,
+            Some(StorageOptionsFocus::Options(2)),
+            "Options reopens on Switch"
+        );
+        press(&mut app, Key::Escape, KeyCode::Escape);
+        press(&mut app, Key::Escape, KeyCode::Escape);
+        assert!(app.world().resource::<ViewHouseScreen>().active.is_none());
+        let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+            panic!("the Storage list takes the input");
+        };
+        assert_eq!(
+            stack.current().unwrap().cursor,
+            7,
+            "back on the row that opened the first window"
+        );
+        std::fs::remove_dir_all(path).unwrap();
+    }
+
+    /// Numpad+ belongs to the storage window only while View House owns the
+    /// input, so the Items window keeps its own Select Active Window path.
+    #[test]
+    fn numpad_plus_outside_a_storage_window_is_left_to_its_owner() {
+        let (mut app, path, _rx) = moogle_wardrobe();
+        press(&mut app, Key::Escape, KeyCode::Escape);
+        // On the Storage list, Numpad+ does nothing and stays unclaimed.
+        app.world_mut().resource_mut::<WorldKeyClaims>().0.clear();
+        numpad_plus(&mut app);
+        assert!(app.world().resource::<ViewHouseScreen>().active.is_none());
+        assert!(app.world().resource::<WorldKeyClaims>().0.is_empty());
+        let mut items = MenuStack::root();
+        items.push(MenuKind::Items);
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(items);
+        app.update();
+        app.world_mut().resource_mut::<WorldKeyClaims>().0.clear();
+        numpad_plus(&mut app);
+        let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+            panic!("the Items window keeps the input");
+        };
+        assert_eq!(stack.current().unwrap().kind, MenuKind::Items);
+        assert!(app.world().resource::<WorldKeyClaims>().0.is_empty());
         std::fs::remove_dir_all(path).unwrap();
     }
 }
