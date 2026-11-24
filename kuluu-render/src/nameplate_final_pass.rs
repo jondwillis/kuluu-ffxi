@@ -425,6 +425,20 @@ fn plate_pipeline_descriptor(
     }
 }
 
+/// A camera-facing textured quad that another owner draws in this pass, so it
+/// shares the plates' depth test and far-to-near blend order. The entity's
+/// GlobalTransform places and sizes the unit quad, as a plate's does; the
+/// texture holds premultiplied texels.
+#[derive(Component, Clone, Debug)]
+pub struct FinalPassQuad {
+    pub texture: Handle<Image>,
+    /// Fade multiplier, 0 to 1.
+    pub alpha: f32,
+    /// Yalms the quad sorts behind its own position, along the view direction.
+    /// A plate at the same depth then blends over it.
+    pub sort_behind: f32,
+}
+
 /// CPU description of one drawable plate for the current frame. `matrix` is the
 /// billboard's GlobalTransform — the unit quad scaled to world size and rotated
 /// camera-facing, the same quad core_3d drew through the overlay camera.
@@ -653,6 +667,7 @@ fn extract_nameplates(
             &Visibility,
         )>,
     >,
+    quad_q: Extract<Query<(Entity, &GlobalTransform, &FinalPassQuad, &Visibility)>>,
     materials: Extract<Res<Assets<StandardMaterial>>>,
     bb_debug: Extract<Res<crate::nameplate_billboard::NameplateBillboardDebug>>,
 ) {
@@ -702,6 +717,20 @@ fn extract_nameplates(
             center: gt.translation(),
             alpha: np.last_alpha.clamp(0.0, 1.0),
             texture_handle: tex.clone(),
+            binding: None,
+        });
+    }
+    for (entity, gt, quad, vis) in &quad_q {
+        if matches!(vis, Visibility::Hidden) || quad.alpha <= 0.0 {
+            continue;
+        }
+        // The quad faces the camera, so its forward axis is the view direction.
+        plates.push(PlateDraw {
+            entity,
+            matrix: gt.to_matrix(),
+            center: gt.translation() + gt.forward() * quad.sort_behind,
+            alpha: quad.alpha.min(1.0),
+            texture_handle: quad.texture.clone(),
             binding: None,
         });
     }

@@ -169,3 +169,71 @@ Sizes below use 720p logical pixels.
   The residual gap and smaller glyph follow Kuluu's far nameplate ramp and framing. kuluu-next-91aj owns them.
 - The fill now runs smoothly from light to dark with no visible step.
 - The reference draws the number behind the name text. Kuluu draws it in front. kuluu-next-ptu4.25 owns this.
+
+## Matched camera: name depth, far popup and draw order
+
+Beads `kuluu-next-91aj` and `kuluu-next-ptu4.25` hold the trial record. Recorded before the Kuluu change.
+
+Identity: reference pin `4cb22de`, game `30261102_0`, launcher baseline profile at 1280x720, control port 54382.
+Server `xi-trial`. Date: 2026-11-24.
+Kuluu: commit `757653d0`, saved graphics with a private empty HOME, baseline menu profile, 1280x720 logical (2560x1440 capture).
+Both clients read the same game install. Kuluu pixel values below are halved to the 720-line frame.
+Frames: `artifacts/91aj-c7a1/` (`ref/`, `k1/`, `pair-f350-L3-before.png`).
+
+Scenario: West Ronfaure. Surveyref (reference) and Surveynat (Kuluu) stand at (-432, -50.242, 368), heading 64.
+Forest Hares 17186877, 17186879, 17186881 and 17186876 are pinned with `NO_MOVE` and unkillable, at view depths 9.53, 15.14, 23.29 and 34.28 yalms.
+The reference view and projection come from `d3d8_get_transform` through the control port. Kuluu's come from `camera_trace`.
+
+### Camera
+
+- Both clients put the eye 4.00 yalms behind and 2.64 above the feet, at the same pitch. The view matrices agree.
+- The reference projection has a 0.1 near plane and no far plane, which the name depth ramp assumes.
+- The reference zoned in at focal 542. ptu4.24's reference was zoomed out. Kuluu starts at 350.
+  The "1.2 times closer" framing in the section above came from that zoom state, not from a camera parameter.
+- Holding comma for 480 ms brought the reference to focal 350.0. All rows below use focal 350 in both clients.
+- The reference projects 5.5% wider across: x scale 1.0815 against Kuluu's 1.0254 (aspect 1.686 against 1.778).
+  The port rewrites the game's camera aspect from its screen size every frame. The original stretches a non-4:3 window.
+
+### Names at four depths ("Forest Hare", letter rows and width)
+
+| View depth | Reference rows | Kuluu rows | Reference width | Kuluu width |
+| --- | --- | --- | --- | --- |
+| 9.53 | 246–255 | 246–255 | 136 | 124 |
+| 15.14 | 195–201 | 195.5–201 | 88 | 81 |
+| 23.29 | 223.8–227 | 223.8–227 | 61 | 55 |
+| 34.28 | 228.8–232 | 228.8–232 | 47 | 44 |
+
+- Letter height and height above the model agree within 1 px at every depth. The depth ramp is unchanged.
+- The name centres move apart by the wider reference projection (9 to 23.5 px). Reference names are also 7–11% wider.
+
+### Far popup and draw order
+
+Stone from Surveyref on the hare at 15.1 yalms: reference burst `ref/stone3` f173–f186, Kuluu `k1/stone3-05` and `-06`.
+
+- Glyph height 9–10 px against 9; "142" 28 px wide in both. The settled top is at row 202 against 201, just under the name rows 195–201.
+- The reference number centre sits 14.5 px right of the name centre. Kuluu centres it (one sample).
+- Where they overlap, the reference name's letters and outline cover the number (`work/overlap-ref-top-kuluu-bottom.png`). Kuluu drew the number over the name.
+
+### Specification for Kuluu
+
+- Keep the name depth ramp and the chase camera.
+- Draw the popup in the nameplate pass as a camera-facing quad, sorted a step behind the names at its anchor's depth.
+  Scenery in front then hides it with the name, as the occlusion note above records.
+- Keep the size and placement from "Placement, size and fill", now as points of a 720-line frame that scale with the viewport height.
+- Fill with a continuous gradient between the measured top and bottom colours.
+- Tolerance: overlap order exact; size and position within 1 px of the earlier Kuluu frames at 1280x720.
+
+### Results after the change
+
+Kuluu: `757653d0` plus the `kuluu-next-ptu4.25` change, same settings and scenario. Trial `k3`, reference at focal 350.
+Pairs: `artifacts/91aj-c7a1/pair-overlap-ref-before-after.png`, `pair-near-popup-after.png` and `pair-far-popup-after.png`.
+
+| Check | Reference | Kuluu before | Kuluu after |
+| --- | --- | --- | --- |
+| Overlap at 15.1 yalms | name over number | number over name | name over number |
+| Far "142" box, 15.1 yalms | 30 × 10 | 30.5 × 10, rows 200.5–210.5 | 30.5 × 10, rows 200.5–210.5 |
+| Near "156" box, 9.5 yalms | 44 × 15, top 264 | not captured | 47 × 14.5, top 264.5 |
+
+- The name letters now cover the number where they overlap, as in the reference.
+- Size and position are unchanged from the earlier Kuluu frames.
+- The horizontal offset of the reference number (`kuluu-next-ptu4.26`) and the wider reference projection (`kuluu-next-tmsm`) remain.

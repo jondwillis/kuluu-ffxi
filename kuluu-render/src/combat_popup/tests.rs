@@ -179,7 +179,7 @@ fn popup_app(with_popups: bool) -> App {
     let mut app = App::new();
     app.set_error_handler(bevy::ecs::error::ignore);
     app.init_resource::<Time>()
-        .init_resource::<Assets<Font>>()
+        .init_resource::<Assets<Image>>()
         .init_resource::<SceneState>()
         .init_resource::<EventLog>()
         .init_resource::<crate::scene::TrackedEntities>()
@@ -235,17 +235,14 @@ fn a_popup_spawns_over_its_target_and_is_gone_after_its_lifetime() {
     assert_eq!(live.len(), 1);
     assert_eq!(live[0].target_id, HARE);
     assert_eq!(live[0].style, PopupStyle::OtherDamage);
-    let mut glyphs = app.world_mut().query::<(&PopupGlyph, &Text)>();
-    let texts: Vec<String> = glyphs
-        .iter(app.world())
-        .map(|(_, text)| text.0.clone())
-        .collect();
-    assert_eq!(
-        texts.len(),
-        8 + FILL_BANDS,
-        "eight outline copies, the in-flow fill and one copy per upper band"
+    let mut quads = app.world_mut().query::<(&FinalPassQuad, &PopupExtent)>();
+    let (quad, extent) = quads.single(app.world()).unwrap();
+    let texture = quad.texture.clone();
+    assert!(
+        extent.height_em > 1.2 && extent.width_em > 1.0,
+        "a padded line box around two numerals: {extent:?}"
     );
-    assert!(texts.iter().all(|t| t == "42"));
+    assert!(app.world().resource::<Assets<Image>>().contains(&texture));
     for _ in 0..8 {
         advance(&mut app, 0.1);
     }
@@ -331,27 +328,85 @@ fn omitting_the_popup_plugin_removes_only_popups() {
     assert_eq!(popups(&mut with).len(), 1);
 }
 
+fn popup_raster(text: &str) -> raster::PopupRaster {
+    let face = CombatPopupFont::default();
+    let style = PopupStyle::OtherDamage;
+    raster::raster_popup(
+        &face.0,
+        text,
+        style.fill(),
+        OUTLINE_COLOR,
+        OUTLINE.pt() / style.size().pt(),
+    )
+}
+
 #[test]
 fn the_fill_runs_from_the_top_colour_to_the_bottom_colour_without_a_step() {
     let fill = PopupStyle::OtherDamage.fill();
-    let greens: Vec<f32> = (0..FILL_BANDS)
-        .map(|band| band_color(fill, band).to_srgba().green)
+    let top = fill.0.to_srgba().green;
+    let bottom = fill.1.to_srgba().green;
+    assert!((raster::fill_at(fill, 0.0).to_srgba().green - top).abs() < 1e-5);
+    assert!((raster::fill_at(fill, 1.0).to_srgba().green - bottom).abs() < 1e-5);
+    let greens: Vec<f32> = (0..=40)
+        .map(|i| raster::fill_at(fill, i as f32 / 40.0).to_srgba().green)
         .collect();
     assert!(greens.windows(2).all(|w| w[1] <= w[0]), "{greens:?}");
-    // Bands over the glyphs step evenly; bands in the empty line space hold the end colours.
-    let glyph_bands: Vec<f32> = greens
-        .iter()
-        .copied()
-        .filter(|g| *g < fill.0.to_srgba().green - 1e-5 && *g > fill.1.to_srgba().green + 1e-5)
-        .collect();
-    assert!(glyph_bands.len() >= 5, "{greens:?}");
-    let step = glyph_bands[0] - glyph_bands[1];
-    assert!(step > 0.0);
-    assert!(glyph_bands
+    // Across the glyphs the fill changes in many small steps, not one jump.
+    let largest = greens
         .windows(2)
-        .all(|w| (w[0] - w[1] - step).abs() < 1e-4));
-    assert!((greens[0] - fill.0.to_srgba().green).abs() < 1e-5);
-    assert!((greens[FILL_BANDS - 1] - fill.1.to_srgba().green).abs() < 1e-5);
+        .map(|w| w[0] - w[1])
+        .fold(0.0f32, f32::max);
+    assert!(largest < (top - bottom) / 8.0, "{largest}");
+}
+
+#[test]
+fn the_popup_raster_is_premultiplied_and_outlined() {
+    let raster = popup_raster("43");
+    let image = &raster.image;
+    let width = image.width() as usize;
+    let data = image.data.as_ref().unwrap();
+    let texels = &data[..width * image.height() as usize * 4];
+    let mut filled = 0;
+    let mut dark = 0;
+    for px in texels.as_chunks::<4>().0 {
+        for c in &px[..3] {
+            assert!(
+                raster::unpremultiply(*c, px[3]) <= 1.0 + 1e-2,
+                "no texel outshines its coverage"
+            );
+        }
+        if px[3] == 255 {
+            if px[1] > 150 {
+                filled += 1;
+            } else if px[1] < 20 {
+                dark += 1;
+            }
+        }
+    }
+    assert!(filled > 200, "{filled}");
+    assert!(dark > 200, "the outline rings the fill: {dark}");
+    // Corners hold empty padding around the outline.
+    assert_eq!(texels[3], 0);
+}
+
+#[test]
+fn a_popup_numeral_is_a_cap_height_of_its_font_size() {
+    let raster = popup_raster("4");
+    let image = &raster.image;
+    let width = image.width() as usize;
+    let data = image.data.as_ref().unwrap();
+    let rows: Vec<usize> = (0..image.height() as usize)
+        .filter(|y| {
+            data[y * width * 4..(y + 1) * width * 4]
+                .as_chunks::<4>()
+                .0
+                .iter()
+                .any(|px| px[3] == 255 && px[1] > 150)
+        })
+        .collect();
+    let fill_em = (rows[rows.len() - 1] - rows[0] + 1) as f32 / raster::EM_PX;
+    // The face's numerals stand about 0.73 em, as the same face's UI text drew them.
+    assert!((0.68..0.78).contains(&fill_em), "{fill_em}");
 }
 
 #[test]
@@ -380,4 +435,50 @@ fn popups_size_like_the_name_over_their_target() {
         legibility_scale_for_view_depth(30.0)
     );
     assert_eq!(name_depth_scale(ShapeGroup, 0.5, false), None);
+}
+
+#[test]
+fn a_popup_draws_in_the_name_pass_behind_the_name_at_its_depth() {
+    let mut app = popup_app(true);
+    app.world_mut().spawn((
+        OperatorCamera,
+        Transform::from_xyz(0.0, 2.6, 4.0).looking_at(Vec3::new(0.0, 0.5, -10.0), Vec3::Y),
+        Projection::Perspective(PerspectiveProjection {
+            fov: 1.0,
+            ..default()
+        }),
+    ));
+    let mut actors = app
+        .world_mut()
+        .query_filtered::<Entity, With<WorldEntity>>();
+    let hare = actors.single(app.world()).unwrap();
+    app.world_mut().entity_mut(hare).insert((
+        Transform::from_xyz(1.0, 0.0, -8.0),
+        crate::scene::NameplateLocator {
+            offset: Some(Vec3::Y * 1.7),
+            root_attached: false,
+            model_scale: 1.0,
+        },
+    ));
+    // The release frame also places the new popup.
+    advance(&mut app, CALLBACK_FALLBACK_SECS + 0.05);
+    let mut q = app
+        .world_mut()
+        .query::<(&FinalPassQuad, &Transform, &Visibility)>();
+    let (quad, placed, vis) = q.single(app.world()).unwrap();
+    let (quad, placed, vis) = (quad.clone(), *placed, *vis);
+    assert_eq!(vis, Visibility::Visible);
+    assert!(quad.alpha > 0.0);
+    assert!(quad.sort_behind >= SORT_BEHIND_NAME);
+    let mut cams = app
+        .world_mut()
+        .query_filtered::<&Transform, With<OperatorCamera>>();
+    let cam = *cams.single(app.world()).unwrap();
+    assert_eq!(placed.rotation, cam.rotation, "faces the camera");
+    // Sorted no nearer than the name anchor, so the name blends over it.
+    let anchor = Vec3::new(1.0, 1.7, -8.0);
+    let forward = Vec3::from(cam.forward());
+    let sort_depth = (placed.translation - cam.translation).dot(forward) + quad.sort_behind;
+    let anchor_depth = (anchor - cam.translation).dot(forward);
+    assert!(sort_depth > anchor_depth, "{sort_depth} vs {anchor_depth}");
 }
