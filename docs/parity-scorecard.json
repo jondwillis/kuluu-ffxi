@@ -2981,13 +2981,13 @@
   },
   {
    "family": "slash-commands",
-   "scenario": "/acmd, outdoors, no party or linkshell",
+   "scenario": "/acmd with no argument, solo outdoors",
    "status": "missing",
    "bead": "kuluu-next-1yjl.12",
-   "evidence": "docs/command-sweep-20261111-b.json",
+   "evidence": "docs/slash-command-november-retrial-observations.json; historical: docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
    "reason": "The bare alliance alias is silent in the solo outdoor reference fixture. Kuluu reports /alliancecmd as unsupported. The positive add and breakup observations use two led parties.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -2999,13 +2999,13 @@
   },
   {
    "family": "slash-commands",
-   "scenario": "/ag, outdoors, no party or linkshell",
+   "scenario": "/ag with no argument, solo outdoors",
    "status": "missing",
    "bead": "kuluu-next-1yjl.12",
-   "evidence": "docs/command-sweep-20261111-b.json",
+   "evidence": "docs/slash-command-november-retrial-observations.json; historical: docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
    "reason": "The bare autogroup alias is silent in the solo outdoor reference fixture. Kuluu reports /autogroup as unsupported.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -3025,13 +3025,13 @@
   },
   {
    "family": "slash-commands",
-   "scenario": "/blist, outdoors, no party or linkshell",
+   "scenario": "/blist with no argument, solo outdoors",
    "status": "missing",
    "bead": "kuluu-next-1yjl.7",
-   "evidence": "docs/command-sweep-20261111-b.json",
+   "evidence": "docs/slash-command-november-retrial-observations.json; historical: docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
    "reason": "The reference alias opens Blacklist without a new chat line. Kuluu opens no window and reports /blacklist as unsupported.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -3075,13 +3075,13 @@
   },
   {
    "family": "slash-commands",
-   "scenario": "/cm, outdoors, no party or linkshell",
+   "scenario": "/cm with no argument, solo outdoors with /say selected",
    "status": "missing",
    "bead": "kuluu-next-1yjl.6",
-   "evidence": "docs/command-sweep-20261111-b.json",
+   "evidence": "docs/slash-command-november-retrial-observations.json; historical no-linkshell trial: docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
    "reason": "The reference chat-mode alias reports '(chatmode : /say )'. Kuluu reports /chatmode as unsupported.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -3137,13 +3137,13 @@
   },
   {
    "family": "slash-commands",
-   "scenario": "/flist, outdoors, no party or linkshell",
+   "scenario": "/flist with no argument, solo outdoors",
    "status": "missing",
    "bead": "kuluu-next-1yjl.7",
-   "evidence": "docs/command-sweep-20261111-b.json",
+   "evidence": "docs/slash-command-november-retrial-observations.json; historical: docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
    "reason": "The reference alias opens the in-game Friend List without a new chat line. Kuluu opens no window and reports /friendlist as unsupported.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -3231,13 +3231,13 @@
   },
   {
    "family": "slash-commands",
-   "scenario": "/ls2mes, outdoors, no party or linkshell",
+   "scenario": "/ls2mes with no argument and slot 2 empty",
    "status": "missing",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/slash-command-empty-fixture-observations.json (November reference); docs/command-sweep-20261111-b.json (October pair)",
+   "evidence": "docs/slash-command-november-retrial-observations.json; historical: docs/slash-command-empty-fixture-observations.json (November reference); docs/command-sweep-20261111-b.json (October pair)",
    "reason_class": "needs-fix",
-   "reason": "With both slots empty, the reference reported that no linkshell item was equipped. It sent no command request. Kuluu displayed an unsupported-command line.",
-   "identity": "october"
+   "reason": "With slot 2 empty, the reference reported that no linkshell item was equipped. Kuluu displayed an unsupported-command line. Packet behavior is outside this paired observation.",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -3327,13 +3327,13 @@
   },
   {
    "family": "slash-commands",
-   "scenario": "/mlist, outdoors, no party or linkshell",
+   "scenario": "/mlist with no argument, solo outdoors",
    "status": "missing",
    "bead": "kuluu-next-1yjl.7",
-   "evidence": "docs/command-sweep-20261111-b.json",
+   "evidence": "docs/slash-command-november-retrial-observations.json; historical: docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
    "reason": "The reference alias opens Search Results and prints 'Search result: 0 people found in all known areas.' Kuluu opens no window and reports /mutelist as unsupported.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -3353,13 +3353,13 @@
   },
   {
    "family": "slash-commands",
-   "scenario": "/playlog, outdoors, no party or linkshell",
+   "scenario": "/playlog with no argument, solo outdoors",
    "status": "missing",
    "bead": "kuluu-next-1yjl.6",
-   "evidence": "docs/command-sweep-20261111-b.json",
+   "evidence": "docs/slash-command-november-retrial-observations.json; historical no-linkshell trial: docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
    "reason": "The reference playtime alias reports days, hours, minutes and seconds in mode 139. Kuluu reports /playtime as unsupported.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -3393,13 +3393,13 @@
   },
   {
    "family": "slash-commands",
-   "scenario": "/rlist, outdoors, no party or linkshell",
+   "scenario": "/rlist with no argument, solo outdoors",
    "status": "missing",
    "bead": "kuluu-next-1yjl.7",
-   "evidence": "docs/command-sweep-20261111-b.json",
+   "evidence": "docs/slash-command-november-retrial-observations.json; historical: docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
    "reason": "The reference alias opens Search Results and prints 'Search result: 0 people found in all known areas.' Kuluu opens no window and reports /recruitlist as unsupported.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -3436,13 +3436,13 @@
   },
   {
    "family": "slash-commands",
-   "scenario": "/sea, outdoors, no party or linkshell",
+   "scenario": "/sea with no argument, solo outdoors",
    "status": "missing",
    "bead": "kuluu-next-zdd.52",
-   "evidence": "docs/command-sweep-20261111-b.json; docs/slash-command-november-followup-observations.json (supplementary November fixture)",
+   "evidence": "docs/slash-command-november-retrial-observations.json; historical: docs/command-sweep-20261111-b.json; docs/slash-command-november-followup-observations.json (supplementary November fixture)",
    "reason_class": "needs-fix",
    "reason": "The reference alias opens Current Area Search Results and prints the number of people found in the area. Kuluu opens no window and reports /search as unsupported.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -3454,13 +3454,13 @@
   },
   {
    "family": "slash-commands",
-   "scenario": "/servmes, outdoors, no party or linkshell",
+   "scenario": "/servmes with no argument, solo outdoors",
    "status": "missing",
    "bead": "kuluu-next-1yjl.6",
-   "evidence": "docs/command-sweep-20261111-b.json",
+   "evidence": "docs/slash-command-november-retrial-observations.json; historical: docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
    "reason": "The reference replays the three configured login-message lines in mode 200. Kuluu reports /servmes as unsupported.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -3484,13 +3484,13 @@
   },
   {
    "family": "slash-commands",
-   "scenario": "/smes, outdoors, no party or linkshell",
+   "scenario": "/smes with no argument, solo outdoors",
    "status": "missing",
    "bead": "kuluu-next-1yjl.6",
-   "evidence": "docs/command-sweep-20261111-b.json",
+   "evidence": "docs/slash-command-november-retrial-observations.json; historical: docs/command-sweep-20261111-b.json",
    "reason_class": "needs-fix",
    "reason": "The reference server-message alias replays the three configured login-message lines in mode 200. Kuluu reports /servmes as unsupported.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "slash-commands",
