@@ -9,6 +9,20 @@
     "profile": "baseline, effective settings verified, 1280x720 at 30 FPS",
     "assets": "Original fonts; empty texture and DAT overrides. Only the built-in control addon was loaded."
   },
+  "guest_selector": {
+    "fixture": "Banktrial visited Launchone's Mog House on the local trial server. Banktrial had an unlocked Satchel with capacity 50.",
+    "inputs": "From Commands page two, focus View House and confirm twice. Escape to the world, enter /satchel, then press Escape.",
+    "reference": "Each confirm kept View House selected on Commands page two and added one pink refusal line. The container selector stayed closed.",
+    "feedback": "You cannot use that command inside another character's Mog House.",
+    "direct_command": "From the world, /satchel opened Satchel 0/50 with the inventory pane beside it. Escape returned to the world.",
+    "kuluu": "Baseline menus, Minimum graphics, UI scale 1, 1280x720 at 30 FPS. Executable SHA-256 5bd18786ce56a189b5e498afc6754ae2e7ad73c9281b2d93e118cd1b0b081799.",
+    "comparison": "Both clients retained the focused row and added one refusal per confirm. Both opened the two-pane Satchel directly and returned to the world on Escape.",
+    "integration_retrial": {
+      "source_base": "bbd78f2a",
+      "executable_sha256": "fcd0aa49239c024fcb66ce8aa03a6b071cfbf2f45e4b522a91a782d257b393e3",
+      "checks": "All 29 View House tests passed. The live check confirmed two refusals, retained focus, two-pane Satchel 0/50, and Escape to the world."
+    }
+  },
   "outside_case": {
     "reference_scenario": "Surveyref in Port San d'Oria, Case empty and inventory populated.",
     "kuluu_scenario": "Surveysixn in Southern San d'Oria, Case empty and inventory populated; minimal-ui, UI Scale 1.",

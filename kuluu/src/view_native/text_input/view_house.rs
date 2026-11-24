@@ -285,7 +285,7 @@ impl Plugin for ViewHouseMenuPlugin {
         )
         .add_systems(
             Update,
-            (restore_container_selection, open_container, publish)
+            (prepare_selector, open_container, publish)
                 .chain()
                 .in_set(NativeProviderMenuSet::Effects)
                 .run_if(in_state(AppPhase::InGame)),
@@ -613,8 +613,10 @@ fn publish(
         .expect("View House owns its unique container rows");
 }
 
-fn restore_container_selection(
+fn prepare_selector(
     mut mode: ResMut<InputMode>,
+    scene: Res<SceneState>,
+    mut feedback: MessageWriter<CommandFeedbackEmitted>,
     providers: Res<MenuProviders>,
     mut runtime: ResMut<ViewHouseRuntime>,
 ) {
@@ -622,6 +624,15 @@ fn restore_container_selection(
     let opening = active && !runtime.selector_open;
     runtime.selector_open = active;
     if !opening {
+        return;
+    }
+    let InputMode::Menu(stack) = &mut *mode else {
+        return;
+    };
+    // Direct container commands have no parent. They use their own access rules.
+    if scene.snapshot.self_in_another_mog_house() && stack.pop() {
+        feedback.write(CommandFeedbackEmitted(another_mog_house_refusal()));
+        runtime.selector_open = false;
         return;
     }
     let remembered = if runtime.moogle.is_some() {
@@ -649,10 +660,8 @@ fn restore_container_selection(
         }
         return;
     };
-    if let InputMode::Menu(stack) = &mut *mode {
-        if let Some(level) = stack.current_mut() {
-            level.cursor = row;
-        }
+    if let Some(level) = stack.current_mut() {
+        level.cursor = row;
     }
 }
 
@@ -848,9 +857,11 @@ fn command_refusal(
     // with them.
     (matches!(container.id, LOC_MOGSAFE | LOC_MOGSAFE2 | LOC_STORAGE)
         && snapshot.self_in_another_mog_house())
-    .then(|| {
-        CommandFeedback::game_message(MessageResource::Errors, error_message::ANOTHER_MOG_HOUSE)
-    })
+    .then(another_mog_house_refusal)
+}
+
+fn another_mog_house_refusal() -> CommandFeedback {
+    CommandFeedback::game_message(MessageResource::Errors, error_message::ANOTHER_MOG_HOUSE)
 }
 
 /// Answers a typed container command: opens the window alone, or prints the
@@ -1216,7 +1227,7 @@ mod tests {
             .add_message::<CommandFeedbackEmitted>()
             .add_systems(
                 Update,
-                (restore_container_selection, open_container, publish)
+                (prepare_selector, open_container, publish)
                     .chain()
                     .in_set(NativeProviderMenuSet::Effects)
                     .after(MenuNavigationSet::Providers),
@@ -1477,6 +1488,47 @@ mod tests {
                 .unwrap()
                 .container,
             7
+        );
+        std::fs::remove_dir_all(path).unwrap();
+    }
+
+    #[test]
+    fn guest_view_house_confirm_keeps_its_parent_and_refuses_each_attempt() {
+        let mut data = snapshot(true, true);
+        data.mh_guest = Some(true);
+        let (mut app, path) = command_app(data);
+        app.add_systems(Update, prepare_selector.after(MenuNavigationSet::Providers));
+        app.insert_resource(mode());
+        for attempt in 0..2 {
+            if attempt > 0 {
+                enter_selector(&mut app);
+            }
+            app.update();
+            let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+                panic!("expected the View House parent");
+            };
+            assert_eq!(stack.levels.len(), 1);
+            assert_eq!(stack.current().unwrap().cursor, 15);
+            assert!(app.world().resource::<ViewHouseScreen>().active.is_none());
+            let messages: Vec<_> = app
+                .world_mut()
+                .resource_mut::<Messages<CommandFeedbackEmitted>>()
+                .drain()
+                .map(|message| message.0)
+                .collect();
+            assert_eq!(messages, [another_mog_house_refusal()]);
+        }
+
+        app.insert_resource(InputMode::World);
+        assert!(issue(&mut app, 5, "/satchel").is_empty());
+        let screen = app.world().resource::<ViewHouseScreen>();
+        assert_eq!(
+            screen.active.as_ref().unwrap().origin,
+            StorageOrigin::Command
+        );
+        assert_eq!(
+            screen.active.as_ref().unwrap().composition,
+            StorageComposition::Bank
         );
         std::fs::remove_dir_all(path).unwrap();
     }
@@ -1753,6 +1805,8 @@ mod tests {
             .unwrap();
         let mut isolated = App::new();
         isolated
+            .init_resource::<SceneState>()
+            .add_message::<CommandFeedbackEmitted>()
             .insert_resource(providers)
             .insert_resource(mode())
             .insert_resource(ViewHouseRuntime {
@@ -1760,7 +1814,7 @@ mod tests {
                 remembered_container: Some(7),
                 ..default()
             })
-            .add_systems(Update, restore_container_selection);
+            .add_systems(Update, prepare_selector);
         isolated.update();
         assert_eq!(
             isolated
@@ -2368,7 +2422,7 @@ mod tests {
             )
             .add_systems(
                 Update,
-                (restore_container_selection, open_container, publish)
+                (prepare_selector, open_container, publish)
                     .chain()
                     .in_set(NativeProviderMenuSet::Effects)
                     .after(MenuNavigationSet::Providers),
