@@ -379,6 +379,10 @@ pub(super) fn enter_submode(
 /// Return from a submode to the command submenu, restoring the command cursor
 /// so backing out of Wide Scan lands on the Wide Scan row, not Markers.
 pub(super) fn return_to_command(map_state: &mut kuluu_render::hud::map_screen::MapScreenState) {
+    // The reference map does not keep a pan made while placing markers.
+    if map_state.mode == kuluu_render::hud::map_screen::MapSubMode::Markers {
+        map_state.focus = None;
+    }
     map_state.mode = kuluu_render::hud::map_screen::MapSubMode::Command;
     map_state.cursor = map_state.command_cursor;
     map_state.map_cursor = None;

@@ -81,13 +81,6 @@ fn panel_region(mode: MapSubMode) -> HudRegion {
     }
 }
 
-/// Retail's list box is a fixed-size frame; a content-sized panel jumps in
-/// height whenever the scroll window slides past rows that wrap to two lines
-/// (kuluu-xavp). The command submenu stays content-sized like retail's small
-/// button stack.
-/// The height is a share of the window height.
-const PANEL_LIST_HEIGHT_VH: f32 = 55.0;
-
 /// Rows in the reusable panel pool — sized for the Change Map zone list, the
 /// longest submode list.
 pub const PANEL_ROWS: usize = 24;
@@ -449,6 +442,11 @@ pub struct MapNoMapStamp;
 #[derive(Component)]
 pub struct MapGridLabel;
 
+/// The node that places the [`MapGridLabel`] under the help bar. The Wide Scan
+/// list stands at the same corner, so the label moves clear of it.
+#[derive(Component)]
+pub struct MapGridAnchor;
+
 #[derive(Component)]
 pub struct MapTrackedMarker;
 
@@ -486,24 +484,6 @@ pub struct MapSideMenuRoot;
 /// [`side_menu_rows`].
 #[derive(Component, Clone, Copy)]
 pub struct MapSideMenuRow {
-    pub slot: usize,
-}
-
-#[derive(Component, Clone, Copy)]
-pub struct MapPanelRow {
-    pub slot: usize,
-}
-
-/// The flex row that holds one pooled panel row and its detail. It shows
-/// exactly when the row does.
-#[derive(Component, Clone, Copy)]
-pub struct MapPanelRowBox {
-    pub slot: usize,
-}
-
-/// The right-edge text of a [`MapPanelRow`], such as a count or short name.
-#[derive(Component, Clone, Copy)]
-pub struct MapPanelRowDetail {
     pub slot: usize,
 }
 
@@ -757,7 +737,7 @@ fn panel_rows(
                     text: r.label,
                     detail: String::new(),
                     color: r.color,
-                    is_cursor: i == cursor && state.widescan_action.is_none(),
+                    is_cursor: i == cursor,
                 })
                 .collect()
         }
@@ -863,42 +843,6 @@ fn spawn_no_map_stamp(root: &mut ChildSpawnerCommands) {
                 ));
             });
     });
-}
-
-/// Spawns the pooled panel rows, hidden.
-fn spawn_panel_rows(col: &mut ChildSpawnerCommands) {
-    for slot in 0..PANEL_ROWS {
-        // The row text and its right-edge detail share a flex row, so
-        // the detail stays at the panel's right edge at any scale.
-        col.spawn((
-            MapPanelRowBox { slot },
-            Node {
-                flex_direction: FlexDirection::Row,
-                justify_content: JustifyContent::SpaceBetween,
-                column_gap: style::space::GUTTER.val(),
-                display: Display::None,
-                ..default()
-            },
-        ))
-        .with_children(|line| {
-            line.spawn((
-                MapPanelRow { slot },
-                Text::new(""),
-                style::text_font(13.0),
-                TextColor(theme::TEXT),
-                Node {
-                    display: Display::None,
-                    ..default()
-                },
-            ));
-            line.spawn((
-                MapPanelRowDetail { slot },
-                Text::new(""),
-                style::text_font(13.0),
-                TextColor(theme::TEXT),
-            ));
-        });
-    }
 }
 
 pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
@@ -1101,21 +1045,24 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
                         });
                 }
             });
-            root.spawn((Node {
-                position_type: PositionType::Absolute,
-                // Under the help bar, which carries the map title.
-                top: style::space::BELOW_TOP_ROW.val(),
-                left: style::space::MARGIN.plus(style::space::GUTTER).val(),
-                ..default()
-            },))
-                .with_children(|title| {
-                    title.spawn((
-                        MapGridLabel,
-                        Text::new(""),
-                        style::text_font(13.0),
-                        TextColor(theme::TEXT),
-                    ));
-                });
+            root.spawn((
+                MapGridAnchor,
+                Node {
+                    position_type: PositionType::Absolute,
+                    // Under the help bar, which carries the map title.
+                    top: style::space::BELOW_TOP_ROW.val(),
+                    left: style::space::MARGIN.plus(style::space::GUTTER).val(),
+                    ..default()
+                },
+            ))
+            .with_children(|title| {
+                title.spawn((
+                    MapGridLabel,
+                    Text::new(""),
+                    style::text_font(13.0),
+                    TextColor(theme::TEXT),
+                ));
+            });
         });
 
     // Top-right command / submode panel, above the map.
@@ -1130,6 +1077,7 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
             // event-opened window, not the HUD that 0x67 hides
             // (research/XiEvents/OpCodes/0x0067.md).
             MapPanelRoot,
+            MenuList::default(),
             HudPlace::at(panel_region(MapSubMode::default())),
             HudHideExempt,
             n,
@@ -1141,7 +1089,7 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, mut images: ResMut<Assets
             crate::hud::chrome::spawn_title_row(col, |row| {
                 style::spawn_title(row, MapPanelTitle, "Map");
             });
-            spawn_panel_rows(col);
+            menu_list::spawn_slots(col, PANEL_ROWS, |_, _| {});
         });
 
     let (n, bg, bd) = panel_frame();
@@ -1693,85 +1641,71 @@ pub(crate) fn update_map_side_menu(
     map_state: Res<MapScreenState>,
     mut root_q: Query<(&mut Node, &mut MenuList), With<MapSideMenuRoot>>,
 ) {
-    let shown =
-        map_open(&mode) && matches!(map_state.mode, MapSubMode::Command | MapSubMode::WideScan);
+    let shown = map_open(&mode)
+        && matches!(
+            map_state.mode,
+            MapSubMode::Command | MapSubMode::WideScan | MapSubMode::ChangeMap
+        );
     let want = shown.then(|| side_menu_list(&map_state));
     for (mut node, mut list) in &mut root_q {
         menu_list::present_with_min_width(&mut node, &mut list, want.clone(), panel_width(1.0));
     }
 }
 
-#[allow(clippy::type_complexity)]
+/// The list panel's rows for the scroll window starting at `start`, with the
+/// cursor row relative to the window. A Wide Scan row that opened its actions
+/// keeps the cursor mark, but the side menu holds the pointer.
+fn panel_list(state: &MapScreenState, rows: &[PanelRow], start: usize, visible: usize) -> MenuList {
+    let window = rows.iter().skip(start).take(visible);
+    MenuList {
+        rows: window
+            .clone()
+            .map(|entry| MenuListRow {
+                note: (!entry.detail.is_empty()).then(|| entry.detail.clone()),
+                label_tint: (!entry.is_cursor && entry.color != theme::TEXT).then_some(entry.color),
+                ..MenuListRow::new(&entry.text)
+            })
+            .collect(),
+        cursor: window.clone().position(|entry| entry.is_cursor),
+        focused: state.widescan_action.is_none(),
+        ..default()
+    }
+}
+
 pub(crate) fn update_map_panel(
     mode: Res<InputMode>,
     map_state: Res<MapScreenState>,
     scene_state: Res<SceneState>,
     map_markers: Res<MapMarkers>,
     catalog: Res<ChangeMapCatalog>,
-    mut panel_root_q: Query<(&mut Node, &mut HudPlace), (With<MapPanelRoot>, Without<MapPanelRow>)>,
-    mut title_q: Query<
-        &mut Text,
-        (
-            With<MapPanelTitle>,
-            Without<MapGridLabel>,
-            Without<MapPanelRow>,
-        ),
-    >,
-    mut row_q: Query<
-        (
-            &MapPanelRow,
-            &mut Text,
-            &mut TextColor,
-            &mut Node,
-            &mut TextLayout,
-        ),
-        (
-            Without<MapPanelRoot>,
-            Without<MapPanelTitle>,
-            Without<MapGridLabel>,
-            Without<MapPanelRowDetail>,
-            Without<MapPanelRowBox>,
-        ),
-    >,
-    mut box_q: Query<(&MapPanelRowBox, &mut Node), (Without<MapPanelRow>, Without<MapPanelRoot>)>,
-    mut detail_q: Query<
-        (&MapPanelRowDetail, &mut Text, &mut TextColor),
-        (
-            Without<MapPanelRow>,
-            Without<MapPanelTitle>,
-            Without<MapGridLabel>,
-        ),
-    >,
+    mut panel_root_q: Query<(&mut Node, &mut HudPlace, &mut MenuList), With<MapPanelRoot>>,
+    mut title_q: Query<&mut Text, (With<MapPanelTitle>, Without<MapGridLabel>)>,
+    mut grid_anchor_q: Query<&mut Node, (With<MapGridAnchor>, Without<MapPanelRoot>)>,
 ) {
     let open = map_open(&mode);
-    if let Ok((mut node, mut place)) = panel_root_q.single_mut() {
-        // The command menu is the side menu's list, not this panel's.
-        let want = if open && map_state.mode != MapSubMode::Command {
-            Display::Flex
-        } else {
-            Display::None
-        };
-        if node.display != want {
-            node.display = want;
-        }
+    // The command menu is the side menu's list, not this panel's.
+    let shown = open && map_state.mode != MapSubMode::Command;
+    let snap = &scene_state.snapshot;
+    let want = shown.then(|| {
+        let markers = map_markers.for_zone(snap.zone_id.unwrap_or(0));
+        let rows = panel_rows(&map_state, snap, markers, &catalog);
+        let visible = visible_rows(map_state.mode);
+        panel_list(
+            &map_state,
+            &rows,
+            panel_scroll_start(map_state.cursor, visible),
+            visible,
+        )
+    });
+    if let Ok((mut node, mut place, mut list)) = panel_root_q.single_mut() {
         let region = panel_region(map_state.mode);
         if place.region != region {
             place.region = region;
         }
-        // The ten marker slots never scroll, so that list is content-sized too.
-        let height = if matches!(
-            map_state.mode,
-            MapSubMode::Command
-                | MapSubMode::Markers
-                | MapSubMode::WideScan
-                | MapSubMode::ChangeMap
-        ) {
-            Val::Auto
-        } else {
-            Val::Vh(PANEL_LIST_HEIGHT_VH)
-        };
-        if node.height != height {
-            node.height = height;
+        // The lists are content-sized: the ten marker slots never scroll and
+        // the others show a fixed window.
+        if node.height != Val::Auto {
+            node.height = Val::Auto;
         }
         let width = panel_width(if map_state.mode == MapSubMode::ChangeMap {
             CHANGE_MAP_WIDTH_SCALE
@@ -1781,93 +1715,31 @@ pub(crate) fn update_map_panel(
         if node.width != width {
             node.width = width;
         }
+        menu_list::present_with_min_width(&mut node, &mut list, want, width);
+    }
+    // The grid label stands to the right of the Wide Scan list, not over it.
+    let label_room = if shown && map_state.mode == MapSubMode::WideScan {
+        panel_width(1.0)
+    } else {
+        Val::ZERO
+    };
+    for mut node in &mut grid_anchor_q {
+        if node.padding.left != label_room {
+            node.padding.left = label_room;
+        }
     }
     if !open {
         return;
     }
-
-    let snap = &scene_state.snapshot;
-    let zone = snap.zone_id.unwrap_or(0);
     // The help bar names the Wide Scan list, so its frame carries no title.
     let submode_name = if map_state.mode == MapSubMode::WideScan {
         ""
     } else {
         map_state.mode.title()
     };
-
     if let Ok(mut t) = title_q.single_mut() {
         if **t != *submode_name {
             **t = submode_name.to_string();
-        }
-    }
-
-    let markers = map_markers.for_zone(zone);
-    let rows = panel_rows(&map_state, snap, markers, &catalog);
-
-    let visible = visible_rows(map_state.mode);
-    let start = panel_scroll_start(map_state.cursor, visible);
-
-    // Change Map rows stay on one line; the other lists wrap.
-    let linebreak = if map_state.mode == MapSubMode::ChangeMap {
-        bevy::text::LineBreak::NoWrap
-    } else {
-        bevy::text::LineBreak::WordBoundary
-    };
-    for (row, mut text, mut color, mut node, mut layout) in row_q.iter_mut() {
-        if layout.linebreak != linebreak {
-            layout.linebreak = linebreak;
-        }
-        let idx = start + row.slot;
-        match rows.get(idx).filter(|_| row.slot < visible) {
-            Some(entry) => {
-                let (prefix, want_color) = if entry.is_cursor {
-                    ("> ", theme::CURSOR)
-                } else {
-                    ("  ", entry.color)
-                };
-                let want = format!("{prefix}{}", entry.text);
-                if node.display != Display::Flex {
-                    node.display = Display::Flex;
-                }
-                if text.0 != want {
-                    text.0 = want;
-                }
-                if color.0 != want_color {
-                    color.0 = want_color;
-                }
-            }
-            None => {
-                if node.display != Display::None {
-                    node.display = Display::None;
-                }
-            }
-        }
-    }
-    for (line, mut node) in box_q.iter_mut() {
-        let want = if rows.get(start + line.slot).is_some() && line.slot < visible {
-            Display::Flex
-        } else {
-            Display::None
-        };
-        if node.display != want {
-            node.display = want;
-        }
-    }
-    for (detail, mut text, mut color) in detail_q.iter_mut() {
-        let entry = rows
-            .get(start + detail.slot)
-            .filter(|_| detail.slot < visible);
-        let want = entry.map(|e| e.detail.as_str()).unwrap_or_default();
-        if text.0 != want {
-            text.0 = want.to_string();
-        }
-        let want_color = match entry {
-            Some(e) if e.is_cursor => theme::CURSOR,
-            Some(e) => e.color,
-            None => theme::TEXT,
-        };
-        if color.0 != want_color {
-            color.0 = want_color;
         }
     }
 }
@@ -1875,6 +1747,30 @@ pub(crate) fn update_map_panel(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_list_panel_marks_the_cursor_row_and_carries_the_detail_column() {
+        let row = |text: &str, detail: &str, is_cursor| PanelRow {
+            text: text.into(),
+            detail: detail.into(),
+            color: theme::TEXT,
+            is_cursor,
+        };
+        let rows = [
+            row("a", "", false),
+            row("b", "[2]", true),
+            row("c", "", false),
+        ];
+        let mut state = MapScreenState::default();
+        let list = panel_list(&state, &rows, 1, 5);
+        assert_eq!(list.rows.len(), 2);
+        assert_eq!(list.cursor, Some(0));
+        assert!(list.focused);
+        assert_eq!(list.rows[0].note.as_deref(), Some("[2]"));
+        // A chosen Wide Scan row keeps its mark while its actions hold input.
+        state.widescan_action = Some(0);
+        assert!(!panel_list(&state, &rows, 0, 5).focused);
+    }
 
     #[test]
     fn the_markers_list_shows_ten_slots_with_the_first_selected() {
@@ -2554,7 +2450,7 @@ mod tests {
 
         fn panel_display(world: &mut World) -> Display {
             world
-                .query_filtered::<&Node, (With<MapPanelRoot>, Without<MapPanelRow>)>()
+                .query_filtered::<&Node, With<MapPanelRoot>>()
                 .iter(world)
                 .next()
                 .expect("panel root spawned")
@@ -2754,7 +2650,7 @@ mod tests {
                 .expect("map root");
             let panel = app
                 .world_mut()
-                .query_filtered::<Entity, (With<MapPanelRoot>, Without<MapPanelRow>)>()
+                .query_filtered::<Entity, With<MapPanelRoot>>()
                 .iter(app.world())
                 .next()
                 .expect("panel root");
