@@ -1,0 +1,460 @@
+{
+ "schema_version": 1,
+ "beads": [
+  "kuluu-next-f6s0.38.2.3"
+ ],
+ "reason_class": "needs-fix",
+ "scope": "Trial-to-trial spread of the self-use Apple Pie and Potion particle tail end in the pinned reference. Observation only; no Kuluu or reference code changed.",
+ "identity": {
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "reference_root": "build/reference-november",
+  "reference_dirty": "",
+  "binary_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+  "game_version": "30261102_0",
+  "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "server_image": "sha256:3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db",
+  "profile": "baseline",
+  "window": [
+   1280,
+   720
+  ],
+  "muted": true
+ },
+ "settings": "Launcher baseline profile (scripts/run-reference.py prepare_profile via tools/ref.py). Live gfx getters match the baseline expectation (launch1/effective-settings.json match=true). fps divisor 2, nameplates off, ui-aspect off, draw distance 1x1, lod game, cexi off, empty texture and DAT overrides, addons not auto-loaded.",
+ "scenario": {
+  "character": "Surveyref (svref1111, charid 9), Hume male, same actor as docs/item-use-precision-observations.json",
+  "position": "West Ronfaure, DB pos_x -248.4, pos_y -29.5, pos_z 0.45, rot 128",
+  "camera": "Default behind-actor camera, no target, no menu",
+  "inputs": "/item \"Apple Pie\" <me> or /item \"Potion\" <me> through the chat command 0.5 s after capture start",
+  "between_trials": "!exec player:delStatusEffect(xi.effect.FOOD) before each Pie; !hp 1000 before each Potion",
+  "game_time": "Vana time about 19:52 at login (evening light)",
+  "background_activity": "Wandering Forest Hares and another mob sometimes crossed the field; the detector region and static-run rule exclude them; every last positive was checked by eye."
+ },
+ "method": {
+  "capture": "tools/capture.lua (byte-identical to artifacts/item-precision-dd85/capture.lua). Present-hook backbuffer capture of every frame with monotonic request and completion stamps; passive 0x028 receipt stamps on the same clock.",
+  "anchor": "Receipt time of the received 0x028 category-5 Finish packet for the item (animation 26 Pie, 30 Potion). This is the anchor of the canonical intervals.",
+  "detector": "tools/reftail.py. Violet pixel test B>=110, B-G>=40, B-R>=10 (the same colour test as the Kuluu artifacts/item-clock-c7a1/tools/tail.py), inside x 350-950, y 100-700, outside the actor nameplate, and not violet in any frame at Finish+7 s or later. Pixels violet in each of the previous 12 frames are static scenery. Positive = at least 1 pixel.",
+  "interval": "[request time of the last positive frame, completion time of the first clear frame] minus the anchor. This matches the Kuluu tail.py definition [source update of last positive, extraction of first clear].",
+  "visual_check": "Zoomed strips around each last-positive pixel (ref-spread/last-positive-strips-0.png, -1.png) show a fading violet sparkle in every case. A fainter residue is often visible 1-2 frames (0.03-0.07 s) later, below the mask threshold."
+ },
+ "items": {
+  "apple_pie": {
+   "item_id": 4413,
+   "trials": [
+    {
+     "trial": "pie1",
+     "finish_receipt_at": "514968.800171000",
+     "finish_animation": 26,
+     "last_positive_frame": 236,
+     "first_clear_frame": 237,
+     "last_positive_pixels": 11,
+     "interval_seconds": [
+      5.923542,
+      5.992088
+     ],
+     "midpoint_seconds": 5.957815,
+     "capture_median_gap_seconds": 0.034195,
+     "capture_max_gap_seconds": 0.036677,
+     "frames": 322
+    },
+    {
+     "trial": "pie2",
+     "finish_receipt_at": "515068.440313000",
+     "finish_animation": 26,
+     "last_positive_frame": 225,
+     "first_clear_frame": 226,
+     "last_positive_pixels": 2,
+     "interval_seconds": [
+      5.791601,
+      5.860223
+     ],
+     "midpoint_seconds": 5.825912,
+     "capture_median_gap_seconds": 0.034151,
+     "capture_max_gap_seconds": 0.03559,
+     "frames": 322
+    },
+    {
+     "trial": "pie3",
+     "finish_receipt_at": "515171.995374000",
+     "finish_animation": 26,
+     "last_positive_frame": 231,
+     "first_clear_frame": 232,
+     "last_positive_pixels": 12,
+     "interval_seconds": [
+      5.753431,
+      5.821263
+     ],
+     "midpoint_seconds": 5.787347,
+     "capture_median_gap_seconds": 0.034318,
+     "capture_max_gap_seconds": 0.036162,
+     "frames": 322
+    },
+    {
+     "trial": "pie4",
+     "finish_receipt_at": "515284.365495000",
+     "finish_animation": 26,
+     "last_positive_frame": 229,
+     "first_clear_frame": 230,
+     "last_positive_pixels": 2,
+     "interval_seconds": [
+      5.779743,
+      5.848709
+     ],
+     "midpoint_seconds": 5.814226,
+     "capture_median_gap_seconds": 0.03427,
+     "capture_max_gap_seconds": 0.035463,
+     "frames": 322
+    },
+    {
+     "trial": "pie5",
+     "finish_receipt_at": "515380.506742000",
+     "finish_animation": 26,
+     "last_positive_frame": 228,
+     "first_clear_frame": 229,
+     "last_positive_pixels": 2,
+     "interval_seconds": [
+      5.790236,
+      5.859132
+     ],
+     "midpoint_seconds": 5.824684,
+     "capture_median_gap_seconds": 0.034296,
+     "capture_max_gap_seconds": 0.03528,
+     "frames": 322
+    },
+    {
+     "trial": "pie7",
+     "finish_receipt_at": "515917.681303000",
+     "finish_animation": 26,
+     "last_positive_frame": 230,
+     "first_clear_frame": 231,
+     "last_positive_pixels": 3,
+     "interval_seconds": [
+      5.754877,
+      5.824179
+     ],
+     "midpoint_seconds": 5.789528,
+     "capture_median_gap_seconds": 0.034295,
+     "capture_max_gap_seconds": 0.035927,
+     "frames": 322
+    },
+    {
+     "trial": "pie8",
+     "finish_receipt_at": "515962.287660000",
+     "finish_animation": 26,
+     "last_positive_frame": 244,
+     "first_clear_frame": 245,
+     "last_positive_pixels": 3,
+     "interval_seconds": [
+      5.780028,
+      5.847969
+     ],
+     "midpoint_seconds": 5.813999,
+     "capture_median_gap_seconds": 0.034177,
+     "capture_max_gap_seconds": 0.041126,
+     "frames": 322
+    }
+   ],
+   "statistics_seconds": {
+    "last_positive": {
+     "n": 7,
+     "mean": 5.796,
+     "sd": 0.058,
+     "min": 5.753,
+     "max": 5.924
+    },
+    "first_clear": {
+     "n": 7,
+     "mean": 5.865,
+     "sd": 0.058,
+     "min": 5.821,
+     "max": 5.992
+    },
+    "midpoint": {
+     "n": 7,
+     "mean": 5.831,
+     "sd": 0.058,
+     "min": 5.787,
+     "max": 5.958
+    }
+   },
+   "excluded": [
+    {
+     "trial": "pie6",
+     "reason": "Capture stalled 2.9 s (238 of 322 frames); tail not covered. Not scored."
+    }
+   ],
+   "canonical_capture_remeasured": {
+    "source": "artifacts/item-precision-dd85/pie (docs/item-use-precision-observations.json)",
+    "manual_interval_seconds": [
+     5.886612,
+     5.98815
+    ],
+    "detector_interval_seconds": [
+     5.85223,
+     5.920101
+    ],
+    "note": "Same capture, this detector. The manual envelope starts at the detector first-clear frame and adds two frames for faint residue."
+   },
+   "statistics_with_canonical_capture": {
+    "n": 8,
+    "mean": 5.837,
+    "sd": 0.057,
+    "min": 5.787,
+    "max": 5.958
+   },
+   "reference_pair_strict_pass": {
+    "tolerance_seconds": 0.2,
+    "metric": "max(|Alo-Bhi|,|Ahi-Blo|)",
+    "pairs_passing": 22,
+    "pairs": 28,
+    "scope": "7 fresh + canonical capture"
+   }
+  },
+  "potion": {
+   "item_id": 4112,
+   "trials": [
+    {
+     "trial": "potion1",
+     "finish_receipt_at": "514728.477135000",
+     "finish_animation": 30,
+     "last_positive_frame": 228,
+     "first_clear_frame": 229,
+     "last_positive_pixels": 1,
+     "interval_seconds": [
+      5.589106,
+      5.656318
+     ],
+     "midpoint_seconds": 5.622712,
+     "capture_median_gap_seconds": 0.034382,
+     "capture_max_gap_seconds": 0.038067,
+     "frames": 322
+    },
+    {
+     "trial": "potion2",
+     "finish_receipt_at": "515017.731955000",
+     "finish_animation": 30,
+     "last_positive_frame": 216,
+     "first_clear_frame": 217,
+     "last_positive_pixels": 2,
+     "interval_seconds": [
+      5.439736,
+      5.508159
+     ],
+     "midpoint_seconds": 5.473947,
+     "capture_median_gap_seconds": 0.034173,
+     "capture_max_gap_seconds": 0.03532,
+     "frames": 322
+    },
+    {
+     "trial": "potion3",
+     "finish_receipt_at": "515121.506712000",
+     "finish_animation": 30,
+     "last_positive_frame": 230,
+     "first_clear_frame": 231,
+     "last_positive_pixels": 10,
+     "interval_seconds": [
+      5.197724,
+      5.266017
+     ],
+     "midpoint_seconds": 5.23187,
+     "capture_median_gap_seconds": 0.034074,
+     "capture_max_gap_seconds": 0.035686,
+     "frames": 322
+    },
+    {
+     "trial": "potion4",
+     "finish_receipt_at": "515218.302448000",
+     "finish_animation": 30,
+     "last_positive_frame": 239,
+     "first_clear_frame": 240,
+     "last_positive_pixels": 1,
+     "interval_seconds": [
+      5.467524,
+      5.535935
+     ],
+     "midpoint_seconds": 5.501729,
+     "capture_median_gap_seconds": 0.034223,
+     "capture_max_gap_seconds": 0.036089,
+     "frames": 322
+    },
+    {
+     "trial": "potion5",
+     "finish_receipt_at": "515328.828566000",
+     "finish_animation": 30,
+     "last_positive_frame": 213,
+     "first_clear_frame": 214,
+     "last_positive_pixels": 1,
+     "interval_seconds": [
+      5.434803,
+      5.502553
+     ],
+     "midpoint_seconds": 5.468678,
+     "capture_median_gap_seconds": 0.034186,
+     "capture_max_gap_seconds": 0.039097,
+     "frames": 322
+    },
+    {
+     "trial": "potion6",
+     "finish_receipt_at": "515427.726000000",
+     "finish_animation": 30,
+     "last_positive_frame": 224,
+     "first_clear_frame": 225,
+     "last_positive_pixels": 2,
+     "interval_seconds": [
+      5.443721,
+      5.511937
+     ],
+     "midpoint_seconds": 5.477829,
+     "capture_median_gap_seconds": 0.034217,
+     "capture_max_gap_seconds": 0.03548,
+     "frames": 322
+    },
+    {
+     "trial": "potion7",
+     "finish_receipt_at": "516004.284742000",
+     "finish_animation": 30,
+     "last_positive_frame": 239,
+     "first_clear_frame": 240,
+     "last_positive_pixels": 1,
+     "interval_seconds": [
+      5.482593,
+      5.548836
+     ],
+     "midpoint_seconds": 5.515714,
+     "capture_median_gap_seconds": 0.034271,
+     "capture_max_gap_seconds": 0.03782,
+     "frames": 322
+    }
+   ],
+   "statistics_seconds": {
+    "last_positive": {
+     "n": 7,
+     "mean": 5.436,
+     "sd": 0.118,
+     "min": 5.198,
+     "max": 5.589
+    },
+    "first_clear": {
+     "n": 7,
+     "mean": 5.504,
+     "sd": 0.118,
+     "min": 5.266,
+     "max": 5.656
+    },
+    "midpoint": {
+     "n": 7,
+     "mean": 5.47,
+     "sd": 0.118,
+     "min": 5.232,
+     "max": 5.623
+    }
+   },
+   "canonical_capture_remeasured": {
+    "source": "artifacts/item-precision-dd85/potion",
+    "manual_interval_seconds": [
+     5.439069,
+     5.541336
+    ],
+    "detector_interval_seconds": [
+     5.507062,
+     5.574742
+    ],
+    "note": "Same capture, this detector. Within one to two frames of the manual envelope."
+   },
+   "statistics_with_canonical_capture": {
+    "n": 8,
+    "mean": 5.479,
+    "sd": 0.112,
+    "min": 5.232,
+    "max": 5.623
+   },
+   "reference_pair_strict_pass": {
+    "tolerance_seconds": 0.2,
+    "metric": "max(|Alo-Bhi|,|Ahi-Blo|)",
+    "pairs_passing": 18,
+    "pairs": 28,
+    "scope": "7 fresh + canonical capture"
+   }
+  }
+ },
+ "kuluu_comparison": {
+  "source": "artifacts/item-clock-c7a1/t5/{main,f195}/trials.jsonl (same colour test, Shadenative at the same West Ronfaure position, about 29 fps)",
+  "main_dfb74da3": {
+   "apple_pie_midpoints": [
+    5.844,
+    5.835,
+    5.675,
+    5.794
+   ],
+   "apple_pie_mean": 5.787,
+   "apple_pie_sd": 0.078,
+   "apple_pie_mean_minus_reference_mean": -0.044,
+   "welch_t": -0.98,
+   "inside_reference_midpoint_range": "2/3 (potion3 is 0.065 s above the reference maximum)",
+   "potion_midpoints": [
+    5.572,
+    5.411,
+    5.688
+   ],
+   "potion_mean": 5.557,
+   "potion_mean_minus_reference_mean": 0.087,
+   "verdict": "Pie tail is about 0.04 s early on average, within the reference spread (sd 0.058 s); not significant at n=4. One of four trials is early beyond any reference trial. The earlier 0.10-0.29 s early figure came from the single canonical manual interval, which sits at the late end of the distribution and includes 1-2 frames of eye-visible residue."
+  },
+  "candidate_f195da10_as_9003ecee": {
+   "apple_pie_midpoints_at_29fps": [
+    5.976,
+    6.057,
+    5.981
+   ],
+   "apple_pie_mean_at_29fps": 6.005,
+   "apple_pie_mean_minus_reference_mean": 0.174,
+   "inside_reference_midpoint_range": "0/3",
+   "potion_midpoints": [
+    5.191,
+    5.897,
+    5.816
+   ],
+   "verdict": "Pie tail is late at 29 fps: every trial ends after the latest reference trial. Potion is outside the reference range in both directions. Not closer to the reference than main."
+  }
+ },
+ "acceptance_implication": {
+  "observation": "The reference tail end varies trial to trial: Pie midpoint sd 0.058 s (range 0.171 s), Potion sd 0.118 s (range 0.391 s, one early outlier at 5.232 s). A strict single-trial 0.2 s cross-endpoint check fails 6 of 28 Pie and 10 of 28 Potion reference-versus-reference pairs.",
+  "proposal": "Compare distributions: Kuluu mean within 0.2 s of the reference mean and Kuluu trials within the reference range widened by 0.2 s, with at least 4 Kuluu trials. The tolerance value is unchanged; the decision on the rule belongs to the Bead owner.",
+  "status": "undecided"
+ },
+ "differences": [
+  {
+   "reason_class": "needs-fix",
+   "scope": "Kuluu main Pie and Potion tail ends sit inside the reference spread on average, but individual trials (main pie3, potion3) fall outside the reference range. Kuluu spread (Pie sd 0.078 s) is wider than the reference (0.058 s)."
+  },
+  {
+   "reason_class": "undecided",
+   "scope": "Whether parity scoring for this row uses the distribution rule above or the strict single-trial rule."
+  }
+ ],
+ "limitations": [
+  "Seven valid trials per item, one scene, one character, one game time. Different backgrounds change faint-sparkle visibility.",
+  "The mask ends 1-2 frames before the last eye-visible residue. Compare only with Kuluu intervals measured by the same colour test.",
+  "Capture forces a readback per frame; cadence stayed 0.0342 s median, max gap 0.041 s in valid trials.",
+  "The cause of the spread (random particle life draw, emission timing, frame phase) is not separated here."
+ ],
+ "evidence": {
+  "root": "artifacts/item-clock-c7a1/ref-spread/",
+  "readme": "README.txt",
+  "summary": "summary.txt",
+  "per_trial": "launch1/<trial>/{trace.json,actions.json,resolution.json,conversion.json,tail.json,NNNN.png from Finish+4 s}",
+  "tools": "tools/{ref.py,req.py,run.py,trial.sh,capture.lua,actions.py,analyze.py,compress.py,reftail.py,restore.py}",
+  "reftail_sha256": "d0f114ff59935bcabf25c6a45f2284c5c54f0c214ca8a6b16f4c64eba10d5ddb",
+  "capture_lua_sha256": "5f614ffd06ef0af02c23644d640295b09775c91f985625242660f0a02926b5f1"
+ },
+ "cleanup": {
+  "reference_exit_code": 0,
+  "account_offline": true,
+  "fixture": "Surveyref chars, char_inventory, char_storage, char_effects, char_stats, char_recast and char_points rows restored exactly (fixture-before.sql equals fixture-after-restore.sql).",
+  "leases_released": [
+   "account:svref1111",
+   "reference-port:54431"
+  ]
+ },
+ "provenance": "Executable observation of the pinned reference only. No recomp output, disassembly or game assets are copied here."
+}
