@@ -163,7 +163,8 @@ pub use self_chat::*;
 // v84: SceneSnapshot.linkshell_roster - the Linkshell > Link List search answer.
 // v85: ViewerEvent::CombatPopups - the damage numbers and misses of one 0x028.
 // v86: LinkshellRosterRow.linkshell_rank - each member's shell, sack or pearl rank.
-pub const PROTOCOL_VERSION: u32 = 86;
+// v87: guild shop sell list and sell_complete (s2c 0x085).
+pub const PROTOCOL_VERSION: u32 = 87;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -3354,7 +3355,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 86;
+        const VERSION: u32 = 87;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
