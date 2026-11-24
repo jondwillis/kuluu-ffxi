@@ -19,6 +19,7 @@
 //! - The help line follows the field, and on a choice row the option, under
 //!   the cursor.
 
+mod key_assign;
 mod keyboard_preview;
 mod list;
 mod list_pages;
@@ -30,6 +31,10 @@ use std::collections::BTreeMap;
 
 use bevy::prelude::*;
 
+pub use key_assign::{
+    KeyAssignOutcome, KeyAssignScreen, KeyAssignTables, KeyAssignView, COMMANDS_BUTTON,
+    DEFAULT_BUTTON, KEYBOARD_TITLE, MOVEMENT_BUTTON, RESET_QUESTION,
+};
 pub use keyboard_preview::KeyboardLayoutPreview;
 pub use list::{ListCursor, ListPage, ListPageCursors, ListRow, ListStates};
 pub use list_presenter::ListPagePresenterPlugin;

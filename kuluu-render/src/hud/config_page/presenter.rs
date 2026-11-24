@@ -116,10 +116,12 @@ impl Plugin for ConfigPagePresenterPlugin {
                     super::keyboard_preview::show_keyboard_preview,
                     style_slider_values,
                     publish_config_help,
+                    super::key_assign::present_systems(),
                 )
                     .chain()
                     .in_set(ConfigPagePresenterSet),
             );
+        super::key_assign::add_systems(app, self.spawn_schedule);
         app.world_mut()
             .resource_mut::<crate::hud::menu::DynamicMenu>()
             .config_pages = true;
@@ -553,13 +555,15 @@ fn spawn_track(row: &mut ChildSpawnerCommands, field: usize) {
 fn rebuild_config_page(
     mut commands: Commands,
     mode: Res<InputMode>,
+    key_assign: Res<super::KeyAssignView>,
     mut window: Query<&mut Node, With<ConfigPageWindow>>,
     mut body: Query<(Entity, &mut ConfigPageBody)>,
     mut title: Query<&mut Text, With<ConfigPageTitle>>,
 ) {
     let open = open_field_page(&mode);
     if let Ok(mut node) = window.single_mut() {
-        let want = if open.is_some() {
+        // A Key Assignment list takes the page's place.
+        let want = if open.is_some() && key_assign.list().is_none() {
             Display::Flex
         } else {
             Display::None
@@ -591,6 +595,7 @@ fn style_config_page(
     mode: Res<InputMode>,
     values: Res<ConfigFieldValues>,
     cursors: Res<ConfigPageCursors>,
+    key_assign: Res<super::KeyAssignView>,
     mut options: Query<(&ConfigOptionCell, &mut MenuCellCursor, &mut BackgroundColor)>,
     mut marks: Query<(&ConfigSliderMark, &mut MenuCellCursor), Without<ConfigOptionCell>>,
     mut underlines: Query<(&ConfigOptionUnderline, &mut Visibility)>,
@@ -607,10 +612,13 @@ fn style_config_page(
         return;
     };
     let cursor = cursors.get(page);
+    // A Key Assignment window holds the pointer; the opening button keeps
+    // its highlight under the Default prompt.
+    let pointed = !key_assign.is_open();
     let fields: Vec<&ConfigField> = page.page().fields().collect();
     for (cell, mut pointer, mut fill) in &mut options {
         let here = cell.field == cursor.field && cell.option == cursor.option;
-        let want = if here {
+        let want = if here && pointed {
             MenuCellCursor::Side
         } else {
             MenuCellCursor::Hidden
@@ -634,7 +642,7 @@ fn style_config_page(
     }
     for (mark, mut pointer) in &mut marks {
         // The reference hides the pointer while a slider is grabbed.
-        let want = if mark.field == cursor.field && !cursor.grabbed {
+        let want = if mark.field == cursor.field && !cursor.grabbed && pointed {
             MenuCellCursor::Side
         } else {
             MenuCellCursor::Hidden

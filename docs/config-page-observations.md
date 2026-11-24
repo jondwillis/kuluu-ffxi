@@ -152,6 +152,14 @@ rows, where ON is 1.
 - Key Assignment holds no value and draws no underline. Movement and
   Commands open a "Keyboard" window with a key list. Escape returns to the
   same button.
+- In a key list, pressing a key assigns it to the cursor row at once; Enter
+  does nothing. The row's own key clears it. A key moves from the row that
+  held it. The two lists are independent. The list opens on its first row
+  and clamps at both ends. Full shows the same Movement rows as Compact 1.
+- Default asks "Reset keyboard assignment to default?" with the cursor on
+  No. Yes resets both lists and keeps Keyboard Size. Keyboard Size changes
+  keep custom assignments. Details and frames:
+  `docs/key-assignment-observations-20261124.json`.
 - While the cursor is on Compact 1, a key layout preview overlays the lower
   left of the window. It shows "Move" keys W / A S D, "Move Camera/Cursor"
   keys I / J K L, and R Autorun, Y Confirm, F Select Window, H Heal,

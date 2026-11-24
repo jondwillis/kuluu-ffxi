@@ -30,6 +30,8 @@ fn app_on(page: ConfigPageId) -> App {
         .init_resource::<SceneState>()
         .init_resource::<ButtonInput<KeyCode>>()
         .init_resource::<Time>()
+        .init_resource::<kuluu_render::hud::config_page::KeyAssignView>()
+        .init_resource::<kuluu_render::hud::config_page::KeyAssignTables>()
         .insert_resource(ConfigStoreRes::new(None))
         .add_systems(
             Update,
@@ -41,6 +43,7 @@ fn app_on(page: ConfigPageId) -> App {
                 apply_window_pattern,
                 server_fields::dispatch_character_information,
                 server_fields::dispatch_style_lock,
+                key_assignment::publish_key_tables,
                 publish_config_values,
                 apply_camera_axes,
                 apply_mouse_cam_modes,
@@ -739,4 +742,116 @@ fn effect_relation_rows_publish_to_the_effect_filter() {
             );
         }
     }
+}
+
+/// Sends a printable key, as a letter or symbol key arrives.
+fn type_key(app: &mut App, code: KeyCode, text: &str) {
+    app.world_mut()
+        .resource_mut::<Messages<KeyboardInput>>()
+        .write(KeyboardInput {
+            key_code: code,
+            logical_key: Key::Character(text.into()),
+            state: ButtonState::Pressed,
+            text: Some(text.into()),
+            repeat: false,
+            window: Entity::PLACEHOLDER,
+        });
+    app.update();
+}
+
+fn key_view(app: &App) -> kuluu_render::hud::config_page::KeyAssignView {
+    *app.world()
+        .resource::<kuluu_render::hud::config_page::KeyAssignView>()
+}
+
+fn saved_assignments(path: &std::path::Path) -> kuluu_render::KeyAssignments {
+    crate::keybinds_store::KeybindsStore::new(path)
+        .load()
+        .unwrap()
+        .unwrap_or_default()
+        .assignments
+}
+
+const TO_KEY_ASSIGNMENT: [Key; 5] = [
+    Key::ArrowDown,
+    Key::ArrowDown,
+    Key::ArrowDown,
+    Key::ArrowDown,
+    Key::ArrowDown,
+];
+
+#[test]
+fn movement_opens_its_window_assigns_a_key_and_escape_returns_to_the_button() {
+    use kuluu_render::AssignList;
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("keybinds.json");
+    let mut app = keyboard_app(&path, Some(kuluu_render::Preset::Compact2));
+    press(&mut app, &TO_KEY_ASSIGNMENT);
+    press(&mut app, &[Key::Enter]);
+    assert_eq!(key_view(&app).list(), Some(AssignList::Movement));
+    // Move Camera Up is the ninth row and starts unbound.
+    press(&mut app, &[const { Key::ArrowDown }; 8]);
+    type_key(&mut app, KeyCode::KeyP, "p");
+    let row = &AssignList::Movement.all_rows()[8];
+    assert_eq!(
+        saved_assignments(&path).key(AssignList::Movement, row),
+        Some(KeyCode::KeyP)
+    );
+    assert_eq!(
+        app.world()
+            .resource::<ConfigPageCursors>()
+            .get(ConfigPageId::Misc2)
+            .field,
+        5,
+        "keys in the window leave the page cursor alone"
+    );
+    type_key(&mut app, KeyCode::KeyP, "p");
+    assert!(
+        saved_assignments(&path).is_default(),
+        "P again clears the row"
+    );
+    press(&mut app, &[Key::Escape]);
+    assert!(!key_view(&app).is_open());
+    let cursor = app
+        .world()
+        .resource::<ConfigPageCursors>()
+        .get(ConfigPageId::Misc2);
+    assert_eq!((cursor.field, cursor.option), (5, 0), "back on Movement");
+    assert!(
+        open_page(app.world().resource::<InputMode>()).is_some(),
+        "Escape closes only the window"
+    );
+}
+
+#[test]
+fn default_asks_first_and_yes_resets_both_tables() {
+    use kuluu_render::AssignList;
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("keybinds.json");
+    let mut app = keyboard_app(&path, Some(kuluu_render::Preset::Compact1));
+    press(&mut app, &TO_KEY_ASSIGNMENT);
+    press(&mut app, &[Key::ArrowRight, Key::Enter]);
+    assert_eq!(key_view(&app).list(), Some(AssignList::Commands));
+    press(&mut app, &[const { Key::ArrowDown }; 15]);
+    type_key(&mut app, KeyCode::KeyG, "g");
+    assert!(!saved_assignments(&path).is_default());
+    press(&mut app, &[Key::Escape, Key::ArrowRight, Key::Enter]);
+    assert!(key_view(&app).is_open());
+    press(&mut app, &[Key::Enter]);
+    assert!(!key_view(&app).is_open());
+    assert!(
+        !saved_assignments(&path).is_default(),
+        "No keeps the tables"
+    );
+    press(&mut app, &[Key::Enter, Key::ArrowLeft, Key::Enter]);
+    assert!(saved_assignments(&path).is_default());
+    assert_eq!(
+        crate::keybinds_store::KeybindsStore::new(&path)
+            .load()
+            .unwrap()
+            .unwrap()
+            .preset,
+        kuluu_render::Preset::Compact1,
+        "Default keeps the keyboard size"
+    );
 }

@@ -4,9 +4,11 @@ use bevy::input::keyboard::{Key, KeyCode};
 use bevy::input::ButtonInput;
 use bevy::prelude::Resource;
 
+pub mod assignment;
 pub mod pad;
 pub mod presets;
 
+pub use assignment::{AssignList, AssignRow, KeyAssignments};
 pub use pad::{PadAction, PadBindings};
 pub use presets::Preset;
 

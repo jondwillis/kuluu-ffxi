@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result};
 use bevy::prelude::Resource;
-use kuluu_render::{Action, Bindings, KeyBind, Preset};
+use kuluu_render::{Action, Bindings, KeyAssignments, KeyBind, Preset};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -13,6 +13,11 @@ pub struct PersistedKeybinds {
 
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub overrides: BTreeMap<Action, KeyBind>,
+
+    /// Config > Misc. 2 > Key Assignment tables. Keyboard Size changes keep
+    /// them, as the reference does.
+    #[serde(default, skip_serializing_if = "KeyAssignments::is_default")]
+    pub assignments: KeyAssignments,
 }
 
 impl PersistedKeybinds {
@@ -28,6 +33,7 @@ impl PersistedKeybinds {
         Self {
             preset,
             overrides: BTreeMap::new(),
+            assignments: KeyAssignments::default(),
         }
     }
 }
@@ -44,14 +50,31 @@ pub struct KeybindsStateRes {
 }
 
 impl KeybindsStateRes {
+    /// Selects `preset` and drops per-action overrides. The Key Assignment
+    /// tables stay.
     pub fn apply_preset(&mut self, preset: Preset) -> (Bindings, std::io::Result<()>) {
-        self.persisted = PersistedKeybinds::from_preset(preset);
+        let assignments = std::mem::take(&mut self.persisted.assignments);
+        self.persisted = PersistedKeybinds {
+            assignments,
+            ..PersistedKeybinds::from_preset(preset)
+        };
         let new_bindings = self.persisted.clone().into_bindings();
-        let save_result = self
-            .store
+        (new_bindings, self.save())
+    }
+
+    /// Replaces the Key Assignment tables and saves them.
+    pub fn set_assignments(&mut self, assignments: KeyAssignments) -> std::io::Result<()> {
+        if self.persisted.assignments == assignments {
+            return Ok(());
+        }
+        self.persisted.assignments = assignments;
+        self.save()
+    }
+
+    fn save(&self) -> std::io::Result<()> {
+        self.store
             .save(&self.persisted)
-            .map_err(|e| std::io::Error::other(format!("save keybinds: {e}")));
-        (new_bindings, save_result)
+            .map_err(|e| std::io::Error::other(format!("save keybinds: {e}")))
     }
 
     pub fn apply_reset(&mut self) -> (Bindings, std::io::Result<()>) {
@@ -175,6 +198,7 @@ mod tests {
         let kb = PersistedKeybinds {
             preset: Preset::Custom,
             overrides,
+            ..Default::default()
         };
         store.save(&kb).unwrap();
 
@@ -201,6 +225,7 @@ mod tests {
         let kb = PersistedKeybinds {
             preset: Preset::Compact2,
             overrides,
+            ..Default::default()
         };
         let bindings = kb.into_bindings();
 
@@ -221,5 +246,31 @@ mod tests {
         let json = serde_json::to_string(&kb).unwrap();
 
         assert!(!json.contains("overrides"), "got: {json}");
+        assert!(!json.contains("assignments"), "got: {json}");
+    }
+
+    #[test]
+    fn assignments_persist_and_survive_a_preset_change() {
+        use kuluu_render::AssignList;
+        let store = KeybindsStore::new(tmp_path());
+        let mut state = KeybindsStateRes {
+            store: store.clone(),
+            persisted: PersistedKeybinds::from_preset(Preset::Compact1),
+        };
+        let mut table = KeyAssignments::default();
+        let row = &AssignList::Movement.all_rows()[8];
+        assert!(table.press(AssignList::Movement, row, KeyCode::KeyP));
+        state.set_assignments(table.clone()).unwrap();
+        assert_eq!(store.load().unwrap().unwrap().assignments, table);
+
+        let _ = state.apply_preset(Preset::Compact2);
+        let loaded = store.load().unwrap().unwrap();
+        assert_eq!(loaded.preset, Preset::Compact2);
+        assert_eq!(loaded.assignments, table, "Keyboard Size keeps the tables");
+
+        state.set_assignments(KeyAssignments::default()).unwrap();
+        let json = std::fs::read_to_string(store.path()).unwrap();
+        assert!(!json.contains("assignments"), "got: {json}");
+        std::fs::remove_file(store.path()).ok();
     }
 }

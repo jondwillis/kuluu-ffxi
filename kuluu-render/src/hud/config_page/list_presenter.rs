@@ -17,9 +17,9 @@ use crate::hud::style::{self, theme, Length};
 use crate::input_mode::InputMode;
 
 /// The reference window spans a little under a third of a 1280 px frame.
-const PAGE_WIDTH: Length = Length::points(372.0);
+pub(super) const PAGE_WIDTH: Length = Length::points(372.0);
 const ROW_HEIGHT: Length = Length::points(16.0);
-const HEADING_INDENT: Length = Length::points(8.0);
+pub(super) const HEADING_INDENT: Length = Length::points(8.0);
 /// Room left of the labels for the pointer hand.
 const POINTER_GUTTER: Length = Length::points(14.0);
 const ROW_GAP: Length = Length::points(2.0);
@@ -120,7 +120,7 @@ fn spawn_list_window(mut commands: Commands) {
             border,
         ))
         .with_children(|window| {
-            spawn_title(window);
+            spawn_title(window, ListTitle);
             window
                 .spawn(Node {
                     flex_direction: FlexDirection::Row,
@@ -139,12 +139,13 @@ fn spawn_list_window(mut commands: Commands) {
                             spawn_row(rows, slot);
                         }
                     });
-                    spawn_scroll_bar(body);
+                    spawn_scroll_bar(body, ListThumb);
                 });
         });
 }
 
-fn spawn_title(window: &mut ChildSpawnerCommands) {
+/// The title strip at the top of a list window. `title` marks its text.
+pub(super) fn spawn_title(window: &mut ChildSpawnerCommands, title: impl Bundle) {
     window
         .spawn((
             Node {
@@ -158,14 +159,7 @@ fn spawn_title(window: &mut ChildSpawnerCommands) {
             ])),
         ))
         .with_children(|strip| {
-            style::spawn_outlined(
-                strip,
-                Node::default(),
-                ListTitle,
-                "",
-                LABEL_SIZE,
-                theme::TEXT,
-            );
+            style::spawn_outlined(strip, Node::default(), title, "", LABEL_SIZE, theme::TEXT);
         });
 }
 
@@ -230,7 +224,9 @@ fn spawn_row(rows: &mut ChildSpawnerCommands, slot: usize) {
     });
 }
 
-fn spawn_scroll_bar(body: &mut ChildSpawnerCommands) {
+/// The scroll track at a list window's right edge. `thumb` marks the thumb,
+/// which [`thumb_extent`] places.
+pub(super) fn spawn_scroll_bar(body: &mut ChildSpawnerCommands, thumb: impl Bundle) {
     body.spawn((
         Node {
             width: SCROLL_WIDTH.val(),
@@ -241,7 +237,7 @@ fn spawn_scroll_bar(body: &mut ChildSpawnerCommands) {
         BackgroundColor(SCROLL_TRACK),
     ))
     .with_child((
-        ListThumb,
+        thumb,
         Node {
             position_type: PositionType::Absolute,
             width: Val::Percent(100.0),
@@ -363,7 +359,7 @@ fn style_list_rows(
 }
 
 /// The scroll thumb's top and height as shares of the track.
-fn thumb_extent(cursor: ListCursor, count: usize) -> (Val, Val) {
+pub(super) fn thumb_extent(cursor: ListCursor, count: usize) -> (Val, Val) {
     let count = count.max(VISIBLE_ROWS) as f32;
     (
         Val::Percent(cursor.top as f32 * 100.0 / count),

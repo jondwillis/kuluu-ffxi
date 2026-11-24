@@ -1,0 +1,98 @@
+{
+ "bead": "kuluu-next-vxne.8.1",
+ "parent": "kuluu-next-vxne.8",
+ "date": "2026-11-23",
+ "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+ "reference_runtime": "0.2.40 (build/reference-november/build/runtime.json)",
+ "reference_local_changes": "none known; build/reference-november worktree of the pinned submodule",
+ "game": "30261102_0",
+ "game_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+ "reference_profile": "baseline-pjx_2g5v",
+ "settings": "Launcher baseline profile (scripts/run-reference.py --reference-profile baseline), 1280x720 windowed, muted, empty texture and DAT overrides, 30 FPS divisor.",
+ "server": "Local LSB trial server, account svref1111, character Surveyref (char 9), South Gustaberg.",
+ "frames": "/Users/jon/src/kuluu/artifacts/vxne.8.1-c7a1/reference/ (ignored path; names below)",
+ "earlier_evidence": "artifacts/vxne2-spec/misc2.json and frames misc2_keyassign_*.png (Shadecheck, same pin and game). This trial confirms them.",
+ "initial_state": "Surveyref had Keyboard Size Compact 2 saved. Every key assignment was at its default: Default with Yes cleared only the probe bindings set during this trial.",
+ "navigation": "Main menu (minus), Right to page 2, Config, Misc. 2, Down x5 to Key Assignment > Movement. Arrow keys navigate the lists.",
+ "windows": {
+  "common": {
+   "top_bar_title": "Keyboard",
+   "placement": "In the Config page slot at the left (frame x16..381, y50..295), Config category list stays at the right.",
+   "visible_rows": 14,
+   "row_layout": "Key in brackets at the left ('[W]'), blank between the brackets when unbound ('[ ]'), action label in a second column.",
+   "scrollbar": "Right edge of the window, thumb proportional to visible rows.",
+   "help": "One help line for the whole window; it does not change per row.",
+   "cursor_open": "Row 0 on every open; the previous row is not kept.",
+   "cursor_ends": "Up on row 0 and Down on the last row stay put (no wrap).",
+   "scroll": "Moving down past the window keeps the cursor on the bottom visible row; moving up past it keeps the cursor on the top visible row.",
+   "escape": "Returns to Misc. 2 with the cursor on the button that opened the window. No confirmation, no save prompt."
+  },
+  "movement": {
+   "menu": "k1assign",
+   "window_title": "Key Assignment (Movement/Camera/Cursor, etc.)",
+   "help": "Assign keys for movement, cursor, and camera controls. (Only when using compact keyboard.)",
+   "help_index": 277,
+   "rows_default": [
+    ["W", "Move Up"], ["S", "Move Down"], ["A", "Move Left"], ["D", "Move Right"],
+    ["I", "Menu Cursor & Camera Up"], ["K", "Menu Cursor & Camera Down"],
+    ["J", "Menu Cursor & Camera Left"], ["L", "Menu Cursor & Camera Right"],
+    ["", "Move Camera Up"], ["", "Move Camera Down"], ["", "Move Camera Left"], ["", "Move Camera Right"],
+    [".", "Zoom In"], [",", "Zoom Out"],
+    ["", "Menu/Target Cursor Up"], ["", "Menu/Target Cursor Down"],
+    ["", "Menu/Target Cursor Left"], ["", "Menu/Target Cursor Right"],
+    ["Y", "Confirm"], ["N", "Cancel"], ["V", "Change View"], ["R", "Autorun"], ["H", "Heal"],
+    ["F", "Select Window"], ["-", "Open Main Menu"], ["Z", "Toggle Walk/Run"],
+    ["]", "Hide/Show Window"], ["[", "Take Screenshot"],
+    ["E", "Turn Right"], ["Q", "Turn Left"]
+   ],
+   "rows_by_keyboard_size": "Compact 2: all 30 rows. Full and Compact 1: the first 28 rows; Turn Right and Turn Left are absent.",
+   "frames": ["movement_c2_top.png", "movement_c2_end.png", "movement_c2_end_clamp.png", "movement_full_end.png", "movement_compact1_end.png"]
+  },
+  "commands": {
+   "menu": "k2assign",
+   "window_title": "Key Assignment (Shortcut Commands)",
+   "help": "Assign keys for shortcut commands.",
+   "help_index": [152, 278],
+   "rows_default": [
+    ["A", "Attack"], ["I", "Items"], ["M", "Magic"], ["J", "Abilities"], ["W", "Weapon Skills"],
+    ["B", "Pet Commands"], ["Y", "Confirm"], ["N", "Cancel"], ["-", "Open Main Menu"],
+    ["F", "Select Window"], ["]", "Hide/Show Window"], ["[", "Take Screenshot"],
+    ["Z", "Toggle Walk/Run"], [".", "Zoom In"], [",", "Zoom Out"],
+    ["", "Ranged Attack"], ["", "Call For Help"], ["E", "Equipment"], ["V", "Change View"],
+    ["H", "Heal"], ["C", "Check"], ["S", "Chat: /Say"], ["P", "Chat: /Party"], ["T", "Chat: /Tell"],
+    ["L", "Chat: /Linkshell"], ["R", "Chat: /Reply to tell"], ["U", "Chat: /Unity"],
+    ["X", "Chat: /Linkshell2"], ["Q", "Chat: /AssistE or /AssistJ"]
+   ],
+   "rows_by_keyboard_size": "Same 29 rows under Full, Compact 1 and Compact 2.",
+   "frames": ["commands_top.png", "commands_end.png", "commands_full_end.png", "commands_compact1_end.png", "commands_scroll_up_cursor_top.png"]
+  }
+ },
+ "key_capture": {
+  "trigger": "No capture mode. With the cursor on a row, pressing an assignable key assigns it at once. Enter on a row changes nothing visible.",
+  "same_key": "Pressing the key the row already holds clears the row ('[Q]' -> '[ ]'); pressing it again assigns it back.",
+  "conflict_in_list": "A key belongs to at most one row of a list. Assigning Q to Turn Right (was E) gave Turn Right [Q] and cleared Turn Left (was Q); E was then unbound.",
+  "across_lists": "Movement and Commands are independent. Clearing Commands Zoom Out left Movement Zoom Out at [,]; default sets already reuse letters (W is Move Up and Weapon Skills).",
+  "assignable_observed": "Letters, digits (1 shown as '[1]'), period, comma. Arrow keys navigate, Escape closes the window, Enter does nothing.",
+  "unobserved": "Space, Tab, Backspace, function keys, numpad keys, modifier keys, and whether a key already used by the other list or by a fixed menu key is refused.",
+  "frames": ["capture_same_key_clears.png", "capture_key_moves_rows.png", "capture_no_enter_needed.png", "capture_digit.png", "lists_independent.png"]
+ },
+ "default": {
+  "prompt": "Enter on Default opens a Yes/No window at the lower left (frame x130..380, y617..703), menu comyn, text 'Reset keyboard assignment to default?', options Yes and No with the cursor on No. The help bar empties.",
+  "no": "Enter on No or Escape closes the prompt; the cursor returns to Default; nothing changes.",
+  "yes": "Resets both lists to the default rows above. A probe G on Commands Ranged Attack and P on Movement Move Camera Up were cleared. No message. Cursor returns to Default.",
+  "keyboard_size": "Default does not change Keyboard Size (Compact 1 stayed applied).",
+  "frames": ["default_prompt_no.png", "default_prompt_yes.png", "default_after_yes.png", "default_cleared_commands.png", "default_cleared_movement.png"]
+ },
+ "keyboard_size_interaction": {
+  "assignments_kept": "Changing Keyboard Size keeps custom assignments: P on Move Camera Up survived Compact 1 -> Compact 2.",
+  "movement_button": "Movement is enabled and opens the same list under Full; its help still says compact keyboard only.",
+  "frames": ["misc2_full_applied.png", "custom_survives_size_change.png"]
+ },
+ "restoration": "Every probe binding was cleared or reset with Default, and Keyboard Size was set back to Compact 2 (misc2_restored_compact2.png). Normal /shutdown. USER/9 files were rewritten at logout as on every session; a pre-trial copy is at /tmp/c7a1ref/USER9-backup.",
+ "uncertainty": [
+  "Whether a key that a fixed menu key (Enter, Escape, arrows) uses can be assigned at all; Enter was ignored.",
+  "Effect of the Movement list in play under Full (help says compact keyboard only).",
+  "Whether the assignments are stored per character or per install."
+ ],
+ "kuluu_tolerance": "Same rows, order and key text per keyboard size; same window title, top-bar title and help; 14 visible rows with a scrollbar; capture, clear and move-between-rows behaviour; no wrap; Escape returns to the opening button; Default prompt text, No default, and full reset."
+}

@@ -12,6 +12,7 @@
 //! | Windows > Timestamp | `SceneState::chat_timestamp`, shared with `/timestamp` |
 //! | Windows > Multi-window | [`GraphicsSettings::chat_layout`], shared with the graphics menu |
 //! | Misc. 2 > Keyboard Size | The saved key preset ([`KeybindsStateRes`](crate::keybinds_store::KeybindsStateRes)), shared with `/keybinds preset` |
+//! | Misc. 2 > Key Assignment windows and Default | The saved key tables in [`KeybindsStateRes`](crate::keybinds_store::KeybindsStateRes) ([`key_assignment`]) |
 //! | Windows > Window Type, Window Effect | [`ConfigStore`], per character, published as [`WindowPattern`] |
 //! | Misc. 2 > Macro Palette Size, Position | [`ConfigStore`], per character, published as [`MacroPaletteLayout`] |
 //! | Misc. Character Information, Misc. 3 Style Lock | Session requests ([`server_fields`]); Style Lock reads `StyleLockState` |
@@ -24,8 +25,8 @@
 //! Screen Edge Panning is stored only. The
 //! Inventory Sort and Type rows are stored and drive [`ItemAutoSort`]. Other
 //! stored fields show, edit and persist, but nothing consumes them yet; each
-//! has a follow-up Bead under kuluu-next-vxne. Action buttons do nothing
-//! yet. Omitting this plugin leaves the Config category rows inert.
+//! has a follow-up Bead under kuluu-next-vxne. Omitting this plugin leaves
+//! the Config category rows and the Key Assignment buttons inert.
 
 use std::collections::BTreeMap;
 use std::time::Duration;
@@ -61,9 +62,11 @@ use super::input::handle_input_system;
 use super::text_input::{text_input_system, KeyEventStreams, WorldKeyClaims};
 use super::{AppPhase, DatRootRes};
 
+mod key_assignment;
 mod keyboard_size;
 mod server_fields;
 
+use key_assignment::KeyAssignOwner;
 use keyboard_size::KeyboardOwner;
 
 /// Volume sliders have 100 levels; the gain is the level over 100.
@@ -99,6 +102,7 @@ impl Plugin for ConfigPagesPlugin {
                     apply_effect_filter,
                     server_fields::dispatch_character_information,
                     server_fields::dispatch_style_lock,
+                    key_assignment::publish_key_tables,
                     publish_config_values,
                     apply_camera_axes,
                     apply_mouse_cam_modes,
@@ -159,6 +163,7 @@ struct PageInput<'w> {
     cursors: ResMut<'w, ConfigPageCursors>,
     lists: ResMut<'w, ListPageCursors>,
     values: ResMut<'w, ConfigFieldValues>,
+    key_assign: KeyAssignOwner<'w>,
 }
 
 impl PageInput<'_> {
@@ -179,6 +184,9 @@ impl PageInput<'_> {
         };
         match outcome {
             PageOutcome::Stay => {}
+            PageOutcome::Action(action) if action.key == KEY_ASSIGNMENT => {
+                self.key_assign.open(action.value);
+            }
             PageOutcome::Action(action) => {
                 tracing::debug!(?action, "Config: action button has no owner yet");
             }
@@ -228,7 +236,16 @@ fn config_page_input_system(
             return;
         }
         claims.claim(&key);
-        let Some(page_key) = page_key(&bindings, &key) else {
+        let nav = page_key(&bindings, &key);
+        if page.key_assign.is_open() {
+            // A held key assigns once; held Up and Down keep scrolling.
+            if !repeat || matches!(nav, Some(PageKey::Up | PageKey::Down)) {
+                page.key_assign.press(key_code, nav);
+            }
+            *hold = None;
+            continue;
+        }
+        let Some(page_key) = nav else {
             continue;
         };
         let step = page.grabbed() && matches!(page_key, PageKey::Left | PageKey::Right);
@@ -296,6 +313,8 @@ pub(super) fn apply_config_edits(
         }
     }
 }
+
+const KEY_ASSIGNMENT: ConfigKey = ConfigKey::new("key_assignment");
 
 const MACRO_PALETTE_SIZE: ConfigKey = ConfigKey::new("macro_palette_size");
 const MACRO_PALETTE_POSITION: ConfigKey = ConfigKey::new("macro_palette_position");

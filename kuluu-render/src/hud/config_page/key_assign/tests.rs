@@ -1,0 +1,270 @@
+use super::super::presenter::ConfigPageWindow;
+use super::super::ConfigPagePresenterPlugin;
+use super::*;
+use crate::hud::menu_list::probe;
+use crate::input_mode::{MenuKind, MenuStack};
+use ffxi_dat::MenuTextTable;
+
+fn tables(preset: Preset) -> KeyAssignTables {
+    KeyAssignTables {
+        assignments: KeyAssignments::default(),
+        preset,
+    }
+}
+
+fn down(view: &mut KeyAssignView, tables: &KeyAssignTables, times: usize) {
+    for _ in 0..times {
+        view.press(tables, KeyCode::ArrowDown, Some(PageKey::Down));
+    }
+}
+
+#[test]
+fn buttons_open_their_windows_on_the_first_row() {
+    let mut view = KeyAssignView {
+        cursor: ListCursor { row: 9, top: 3 },
+        ..default()
+    };
+    view.open(MOVEMENT_BUTTON);
+    assert_eq!(view.list(), Some(AssignList::Movement));
+    assert_eq!(view.cursor, ListCursor::default());
+    view.open(COMMANDS_BUTTON);
+    assert_eq!(view.list(), Some(AssignList::Commands));
+    view.open(DEFAULT_BUTTON);
+    assert_eq!(
+        view.screen,
+        Some(KeyAssignScreen::ResetPrompt { yes: false }),
+        "the prompt opens on No"
+    );
+}
+
+#[test]
+fn the_list_clamps_and_scrolls_like_the_reference() {
+    let tables = tables(Preset::Compact2);
+    let mut view = KeyAssignView::default();
+    view.open(MOVEMENT_BUTTON);
+    view.press(&tables, KeyCode::ArrowUp, Some(PageKey::Up));
+    assert_eq!(view.cursor, ListCursor::default());
+    down(&mut view, &tables, 14);
+    assert_eq!((view.cursor.row, view.cursor.top), (14, 1));
+    down(&mut view, &tables, 40);
+    assert_eq!((view.cursor.row, view.cursor.top), (29, 16), "Turn Left");
+    let full = KeyAssignTables {
+        preset: Preset::Standard,
+        ..tables.clone()
+    };
+    let mut view = KeyAssignView::default();
+    view.open(MOVEMENT_BUTTON);
+    down(&mut view, &full, 40);
+    assert_eq!(view.cursor.row, 27, "Full ends at Take Screenshot");
+}
+
+#[test]
+fn a_key_assigns_on_the_cursor_row_and_enter_does_nothing() {
+    let tables = tables(Preset::Compact2);
+    let mut view = KeyAssignView::default();
+    view.open(MOVEMENT_BUTTON);
+    down(&mut view, &tables, 29);
+    assert_eq!(
+        view.press(&tables, KeyCode::Enter, Some(PageKey::Confirm)),
+        KeyAssignOutcome::Stay
+    );
+    let KeyAssignOutcome::Assign { list, row, key } = view.press(&tables, KeyCode::KeyQ, None)
+    else {
+        panic!("Q assigns");
+    };
+    assert_eq!(
+        (list, row.label, key),
+        (AssignList::Movement, "Turn Left", KeyCode::KeyQ)
+    );
+    // N cancels on the compact layouts, but it assigns in a list.
+    assert!(matches!(
+        view.press(&tables, KeyCode::KeyN, Some(PageKey::Cancel)),
+        KeyAssignOutcome::Assign { .. }
+    ));
+    assert!(view.is_open());
+    view.press(&tables, KeyCode::Escape, Some(PageKey::Cancel));
+    assert!(!view.is_open(), "Escape returns to Misc. 2");
+}
+
+#[test]
+fn the_prompt_resets_only_on_yes() {
+    let tables = tables(Preset::Compact2);
+    let mut view = KeyAssignView::default();
+    view.open(DEFAULT_BUTTON);
+    assert_eq!(
+        view.press(&tables, KeyCode::Enter, Some(PageKey::Confirm)),
+        KeyAssignOutcome::Stay
+    );
+    assert!(!view.is_open(), "No closes the prompt");
+    view.open(DEFAULT_BUTTON);
+    view.press(&tables, KeyCode::Escape, Some(PageKey::Cancel));
+    assert!(!view.is_open(), "Escape closes the prompt");
+    view.open(DEFAULT_BUTTON);
+    view.press(&tables, KeyCode::ArrowLeft, Some(PageKey::Left));
+    assert_eq!(
+        view.screen,
+        Some(KeyAssignScreen::ResetPrompt { yes: true })
+    );
+    assert_eq!(
+        view.press(&tables, KeyCode::Enter, Some(PageKey::Confirm)),
+        KeyAssignOutcome::Reset
+    );
+    assert!(!view.is_open());
+}
+
+fn app() -> App {
+    let mut app = App::new();
+    app.add_plugins(ConfigPagePresenterPlugin::new(Startup));
+    probe::add_draw(&mut app);
+    let mut stack = MenuStack::direct(MenuKind::ConfigCategories);
+    stack.push(MenuKind::ConfigPage(ConfigPageId::Misc2));
+    app.insert_resource(InputMode::Menu(stack));
+    app.world_mut().resource_mut::<ConfigPageText>().help =
+        MenuTextTable::from_entries((0..1000).map(|i| format!("help {i}")).collect());
+    app.insert_resource(tables(Preset::Compact2));
+    app.update();
+    app
+}
+
+fn list_entity(app: &mut App) -> Entity {
+    let mut query = app
+        .world_mut()
+        .query_filtered::<Entity, With<KeyAssignList>>();
+    query.single(app.world()).unwrap()
+}
+
+fn actions(app: &mut App) -> Vec<String> {
+    let mut query = app.world_mut().query::<(&KeyAssignAction, &Text)>();
+    let mut rows: Vec<_> = query
+        .iter(app.world())
+        .map(|(slot, text)| (slot.0, text.0.clone()))
+        .collect();
+    rows.sort();
+    rows.into_iter()
+        .map(|(_, text)| text)
+        .filter(|text| !text.is_empty())
+        .collect()
+}
+
+fn page_display(app: &mut App) -> Display {
+    let mut query = app
+        .world_mut()
+        .query_filtered::<&Node, With<ConfigPageWindow>>();
+    query.single(app.world()).unwrap().display
+}
+
+fn window_display(app: &mut App) -> Display {
+    let mut query = app
+        .world_mut()
+        .query_filtered::<&Node, With<KeyAssignWindow>>();
+    query.single(app.world()).unwrap().display
+}
+
+#[test]
+fn the_movement_window_replaces_the_page_and_shows_keys_and_actions() {
+    let mut app = app();
+    assert_eq!(window_display(&mut app), Display::None);
+    app.world_mut()
+        .resource_mut::<KeyAssignView>()
+        .open(MOVEMENT_BUTTON);
+    app.update();
+    app.update();
+    assert_eq!(window_display(&mut app), Display::Flex);
+    assert_eq!(page_display(&mut app), Display::None);
+    let list = list_entity(&mut app);
+    let shown = probe::shown(app.world(), list);
+    assert_eq!(shown.len(), VISIBLE_ROWS);
+    let keys: Vec<_> = shown.iter().map(|row| row.label.as_str()).collect();
+    assert_eq!(keys[..4], ["[W]", "[S]", "[A]", "[D]"]);
+    assert_eq!(keys[8], "[ ]");
+    assert!(shown[0].pointer, "the pointer starts on the first row");
+    let actions = actions(&mut app);
+    assert_eq!(actions[0], "Move Up");
+    assert_eq!(actions[13], "Zoom Out");
+    assert_eq!(
+        app.world().resource::<ConfigPageHelp>().0,
+        Some((KEYBOARD_TITLE.into(), "help 277".into()))
+    );
+    let mut title = app.world_mut().query::<(&KeyAssignTitle, &Text)>();
+    assert_eq!(
+        title.single(app.world()).unwrap().1 .0,
+        AssignList::Movement.title()
+    );
+}
+
+#[test]
+fn an_assignment_and_the_end_of_the_list_redraw() {
+    let mut app = app();
+    {
+        let mut view = app.world_mut().resource_mut::<KeyAssignView>();
+        view.open(COMMANDS_BUTTON);
+        view.cursor = ListCursor { row: 28, top: 15 };
+    }
+    let ranged = &AssignList::Commands.all_rows()[15];
+    app.world_mut()
+        .resource_mut::<KeyAssignTables>()
+        .assignments
+        .press(AssignList::Commands, ranged, KeyCode::KeyG);
+    app.update();
+    app.update();
+    let list = list_entity(&mut app);
+    let shown = probe::shown(app.world(), list);
+    assert_eq!(shown[0].label, "[G]");
+    assert!(shown[13].pointer);
+    let actions = actions(&mut app);
+    assert_eq!(actions[0], "Ranged Attack");
+    assert_eq!(actions[13], "Chat: /AssistE or /AssistJ");
+    assert_eq!(
+        app.world().resource::<ConfigPageHelp>().0,
+        Some((KEYBOARD_TITLE.into(), "help 278".into()))
+    );
+}
+
+#[test]
+fn the_prompt_keeps_the_page_and_empties_the_help_bar() {
+    let mut app = app();
+    app.world_mut()
+        .resource_mut::<KeyAssignView>()
+        .open(DEFAULT_BUTTON);
+    app.update();
+    app.update();
+    assert_eq!(window_display(&mut app), Display::None);
+    assert_eq!(page_display(&mut app), Display::Flex);
+    let mut prompt = app
+        .world_mut()
+        .query_filtered::<Entity, With<ResetPrompt>>();
+    let prompt = prompt.single(app.world()).unwrap();
+    assert_eq!(
+        probe::question(app.world(), prompt).as_deref(),
+        Some(RESET_QUESTION)
+    );
+    let answers = probe::shown(app.world(), prompt);
+    assert_eq!(answers.len(), 2);
+    assert!(answers[1].pointer, "No takes the cursor");
+    assert_eq!(
+        app.world().resource::<ConfigPageHelp>().0,
+        Some((String::new(), String::new()))
+    );
+}
+
+#[test]
+fn leaving_the_page_closes_the_window() {
+    let mut app = app();
+    app.world_mut()
+        .resource_mut::<KeyAssignView>()
+        .open(MOVEMENT_BUTTON);
+    app.update();
+    app.insert_resource(InputMode::Menu(MenuStack::direct(
+        MenuKind::ConfigCategories,
+    )));
+    app.update();
+    app.update();
+    assert!(!app.world().resource::<KeyAssignView>().is_open());
+    assert_eq!(window_display(&mut app), Display::None);
+    let list = list_entity(&mut app);
+    assert_eq!(
+        app.world().get::<MenuList>(list).unwrap().cursor,
+        None,
+        "a closed list leaves the shared pointer"
+    );
+}
