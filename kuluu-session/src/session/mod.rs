@@ -22,6 +22,7 @@ use ffxi_dat::sysmes::{self, MesBasicDat};
 
 mod battle_log_mode;
 mod codec;
+mod combat_popups;
 mod guild_shop;
 mod key_items;
 mod spell_recasts;
@@ -2004,6 +2005,15 @@ fn handle_sub_packet(
             }
             if let Some(effect) = decode_battle2_additional_effect(sub.data) {
                 let _ = event_tx.send(AgentEvent::AdditionalEffect(effect));
+            }
+            if let Some((actor_id, action_kind, results)) =
+                combat_popups::decode_battle2_popups(sub.data)
+            {
+                let _ = event_tx.send(AgentEvent::CombatPopups {
+                    actor_id,
+                    action_kind,
+                    results,
+                });
             }
         }
         s2c::ASSIST => {

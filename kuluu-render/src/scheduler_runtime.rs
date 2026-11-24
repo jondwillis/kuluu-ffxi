@@ -1049,7 +1049,7 @@ const MAX_SUBROUTINE_DEPTH: usize = 6;
 /// impact frame, and it holds the DamageCallback that hands off to the victim reaction.
 /// When flattening cannot inline it (the global dir degraded to empty), the CALL survives as a
 /// marker stage so `dispatch_damage_callback_stages` still fires on that frame.
-const DADA_IMPACT_MARKER: [u8; 4] = *b"dada";
+pub(crate) const DADA_IMPACT_MARKER: [u8; 4] = *b"dada";
 
 // Knuth's MMIX LCG. Every DAT-driven choice the format leaves unauthored (random routine
 // branches, particle spawn spread, sound-emitter jitter) advances this same recurrence, so the

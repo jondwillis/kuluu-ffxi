@@ -23,6 +23,8 @@ pub mod first_person_aim;
 pub mod celestial_particles;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod character_shadow;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod combat_popup;
 pub mod combat_stance;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod corpse_fade;
@@ -388,7 +390,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             teleport_body::BaselineTeleportBodyPlugin,
             transport::TransportPlugin,
             static_look_model::StaticLookModelPlugin,
-            scheduler_runtime::additional_effect::SkillchainEffectPlugin,
+            combat_popup::CombatPresentationPlugins,
         ));
 
         #[cfg(not(target_arch = "wasm32"))]

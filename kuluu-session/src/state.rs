@@ -2860,6 +2860,7 @@ impl SessionState {
             | AgentEvent::EngageRefused { .. }
             | AgentEvent::Knockbacks { .. }
             | AgentEvent::AdditionalEffect(_)
+            | AgentEvent::CombatPopups { .. }
             | AgentEvent::VanaTimeSynced { .. } => false,
             AgentEvent::InventoryUpdated { container, update } => {
                 let entry = self.inventory.containers.entry(*container).or_default();
@@ -4357,6 +4358,13 @@ pub enum AgentEvent {
 
     /// The first target's first result of one s2c 0x028 carried a non-zero add-effect kind.
     AdditionalEffect(AdditionalEffect),
+
+    /// The results of one s2c 0x028 shown as floating text over their targets.
+    CombatPopups {
+        actor_id: u32,
+        action_kind: u8,
+        results: Vec<kuluu_snapshot::CombatPopupResult>,
+    },
 
     /// Self has cast a line: the server set FISHING_START with this hook delay (frames).
     /// Decoded from 0x037 GP_SERV_SERVERSTATUS.

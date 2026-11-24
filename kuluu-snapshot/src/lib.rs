@@ -161,7 +161,8 @@ pub use self_chat::*;
 // v82: SceneSnapshot.party_member_list - the Party > Member List search answer.
 // v83: ViewerEvent::AdditionalEffect - the first result's add-effect kind of one 0x028.
 // v84: SceneSnapshot.linkshell_roster - the Linkshell > Link List search answer.
-pub const PROTOCOL_VERSION: u32 = 84;
+// v85: ViewerEvent::CombatPopups - the damage numbers and misses of one 0x028.
+pub const PROTOCOL_VERSION: u32 = 85;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -2543,6 +2544,24 @@ pub enum CutsceneCue {
     },
 }
 
+/// The text one 0x028 result shows over its target.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum CombatPopupText {
+    /// The result's damage, including zero.
+    Damage(u32),
+    Miss,
+}
+
+/// One 0x028 result shown as text over `target_id`. `skillchain` marks the
+/// damage of a closed skillchain, which the result carries in its add-effect
+/// block and the client shows after the chain effect, not with the weapon skill.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CombatPopupResult {
+    pub target_id: u32,
+    pub text: CombatPopupText,
+    pub skillchain: bool,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum ViewerEvent {
     ZoneChanged {
@@ -2656,6 +2675,15 @@ pub enum ViewerEvent {
         actor_id: u32,
         target_id: u32,
         kind: u8,
+    },
+
+    /// The results of one 0x028 that the client shows as text over their target, in
+    /// packet order. `action_kind` is the 0x028 category, so the presenter can tell a
+    /// basic attack's separate swings from one action's simultaneous results.
+    CombatPopups {
+        actor_id: u32,
+        action_kind: u8,
+        results: Vec<CombatPopupResult>,
     },
 
     /// One-shot emote broadcast (s2c 0x05A MOTIONMES): `emote_id` is the wire
@@ -3315,7 +3343,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 84;
+        const VERSION: u32 = 85;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
