@@ -22,8 +22,9 @@ use crate::{InputMode, MenuKind};
 
 use super::conquest_cursor::{MapView, MAP_SIDE};
 use super::conquest_map::{load_map_image, ConquestMapLocations};
-use super::conquest_presenter::{map_panel_frame, panel_text, place_map};
+use super::conquest_presenter::{map_panel_frame, panel_text, place_map, points_box_frame};
 use super::layout::{HudPlace, HudRegion};
+use super::map_screen::{MAP_BACKDROP_ALPHA, MAP_IMAGE_ALPHA};
 use super::menu_navigation::{MenuNavigationSet, MenuPageId, MenuRoute};
 use super::style::Length;
 use super::{chrome, style};
@@ -162,6 +163,11 @@ impl Plugin for RegionMapsPresentationPlugin {
     }
 }
 
+/// One of the three expansion map pages is on top of the menu stack.
+pub fn page_open(mode: &InputMode) -> bool {
+    open_map(mode).is_some()
+}
+
 fn open_map(mode: &InputMode) -> Option<RegionMap> {
     let InputMode::Menu(stack) = mode else {
         return None;
@@ -210,9 +216,10 @@ fn sync_surface(
     spawn_points(&mut commands, &key);
 }
 
-/// The map scrolled to its middle. Marker data would choose the opening
-/// point; without it the page opens where the Conquest map opens without a
-/// current zone marker.
+/// The map scrolled to its middle, over the Map screen's scrim and with its
+/// image alpha, so the page covers the scene and the world HUD as the Map
+/// screen does. Marker data would choose the opening point; without it the
+/// page opens where the Conquest map opens without a current zone marker.
 fn spawn_map(commands: &mut Commands, key: &SurfaceKey, aspect: f32) {
     let root = commands
         .spawn((
@@ -226,6 +233,15 @@ fn spawn_map(commands: &mut Commands, key: &SurfaceKey, aspect: f32) {
                 ..default()
             },
             ZIndex(style::WINDOW_Z - 2),
+        ))
+        .with_child((
+            Node {
+                position_type: PositionType::Absolute,
+                width: Val::Percent(100.0),
+                height: Val::Percent(100.0),
+                ..default()
+            },
+            BackgroundColor(Color::BLACK.with_alpha(MAP_BACKDROP_ALPHA)),
         ))
         .id();
     let Some(image) = key.image.clone() else {
@@ -243,7 +259,7 @@ fn spawn_map(commands: &mut Commands, key: &SurfaceKey, aspect: f32) {
         ImageNode {
             image,
             image_mode: NodeImageMode::Stretch,
-            color: Color::WHITE.with_alpha(0.8),
+            color: Color::WHITE.with_alpha(MAP_IMAGE_ALPHA),
             ..default()
         },
         node,
@@ -272,10 +288,7 @@ fn spawn_points(commands: &mut Commands, key: &SurfaceKey) {
         return;
     };
     commands
-        .spawn((
-            Surface(key.clone()),
-            map_panel_frame(HudPlace::at(HudRegion::RightColumn).order(0)),
-        ))
+        .spawn((Surface(key.clone()), points_box_frame()))
         .with_children(|panel| {
             // One size below the panel text keeps "Imperial Standing" on one
             // line inside the party-width column, as on the reference.
@@ -320,7 +333,14 @@ mod tests {
         for map in RegionMap::ALL {
             assert_eq!(RegionMap::from_page(map.page()), Some(map));
             assert_eq!(open_map(&page(map.page())), Some(map));
+            // The chat log hides under each page as it does under the Map screen.
+            assert!(super::super::map_screen::full_screen_map_open(&page(
+                map.page()
+            )));
         }
+        assert!(!super::super::map_screen::full_screen_map_open(&page(
+            MenuPageId::ROOT
+        )));
         assert_eq!(open_map(&page(CONQUEST_PAGE)), None);
         assert_eq!(open_map(&InputMode::World), None);
     }

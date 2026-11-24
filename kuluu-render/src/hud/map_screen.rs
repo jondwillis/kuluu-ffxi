@@ -25,10 +25,10 @@ use crate::snapshot::SceneState;
 /// reference-v15-mines-shots and reference-v21-map): plain parchment reads near
 /// sRGB (112, 96, 62) by day and by night, and about 7 percent of the scene
 /// shows through.
-const MAP_IMAGE_ALPHA: f32 = 0.50;
+pub(crate) const MAP_IMAGE_ALPHA: f32 = 0.50;
 
 /// Black scrim between the scene and the map image.
-const MAP_BACKDROP_ALPHA: f32 = 0.88;
+pub(crate) const MAP_BACKDROP_ALPHA: f32 = 0.88;
 
 /// Blank parchment the Map window shows without the zone's map key item. It is
 /// the plain-parchment reading of [`MAP_IMAGE_ALPHA`] over the scrim, so the
@@ -516,6 +516,12 @@ pub fn map_open(mode: &InputMode) -> bool {
         mode,
         InputMode::Menu(stack) if stack.current().map(|l| l.kind) == Some(MenuKind::Map)
     )
+}
+
+/// A full-screen map is on top of the menu stack: the Map screen or a
+/// Region Info expansion map. The reference draws no chat log over either.
+pub fn full_screen_map_open(mode: &InputMode) -> bool {
+    map_open(mode) || super::region_maps::page_open(mode)
 }
 
 /// One wide-scan list row for display, in the server's reply order. Shared by the

@@ -591,11 +591,26 @@ fn panel_frame(key: &SurfaceKey, place: HudPlace) -> impl Bundle {
 
 /// A framed column panel drawn over a Region Info map.
 pub(super) fn map_panel_frame(place: HudPlace) -> impl Bundle {
+    framed_column(place, UiRect::ZERO)
+}
+
+/// The points box of a Region Info map, first in the right column. The
+/// party panel's title stands above its top rule, so the box keeps that
+/// protrusion clear below it.
+pub(super) fn points_box_frame() -> impl Bundle {
+    framed_column(
+        HudPlace::at(HudRegion::RightColumn).order(0),
+        UiRect::bottom(style::space::TITLE_PROTRUSION.val()),
+    )
+}
+
+fn framed_column(place: HudPlace, margin: UiRect) -> impl Bundle {
     let (mut node, background, border) = chrome::menu_frame();
     node.min_width = style::space::PANEL_WIDTH.val();
     node.flex_direction = FlexDirection::Column;
     node.align_items = AlignItems::Stretch;
     node.padding = UiRect::all(style::space::GUTTER.val());
+    node.margin = margin;
     (
         InGameEntity,
         place,
@@ -621,10 +636,7 @@ pub(super) fn panel_text(text: impl Into<String>, color: Color, node: Node) -> i
 
 fn spawn_points(commands: &mut Commands, key: &SurfaceKey) {
     commands
-        .spawn(panel_frame(
-            key,
-            HudPlace::at(HudRegion::RightColumn).order(0),
-        ))
+        .spawn((Surface(key.clone()), points_box_frame()))
         .with_children(|panel| {
             panel.spawn(panel_text(
                 "Conquest Points",
