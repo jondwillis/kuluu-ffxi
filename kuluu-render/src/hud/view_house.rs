@@ -554,6 +554,8 @@ fn update_surface(
                     .take(CONTAINER_ROWS)
                     .map(|entry| MenuListRow {
                         enabled: entry.enabled,
+                        // The reference draws the Moogle's rows as pill buttons.
+                        pill: matches!(surface, Surface::MoogleContainers),
                         ..MenuListRow::new(entry.label.as_str())
                     })
                     .collect(),
@@ -1301,6 +1303,24 @@ mod tests {
         ] {
             view.container = container;
             assert_eq!(view.accepts(mask), accepted, "{container} {mask:?}");
+        }
+    }
+
+    /// The Moogle's rows are pill buttons; the View House list stays plain.
+    #[test]
+    fn only_the_moogle_list_draws_pill_rows() {
+        let mut app = presented_app(false);
+        {
+            let mut screen = app.world_mut().resource_mut::<ViewHouseScreen>();
+            screen.selector = StorageSelector::Moogle;
+            screen.revision += 1;
+        }
+        app.update();
+        let world = app.world_mut();
+        let mut lists = world.query::<(&Surface, &MenuList)>();
+        for (surface, list) in lists.iter(world) {
+            let pill = matches!(surface, Surface::MoogleContainers);
+            assert!(list.rows.iter().all(|row| row.pill == pill), "{pill}");
         }
     }
 
