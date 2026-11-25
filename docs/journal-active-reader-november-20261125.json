@@ -1,0 +1,51 @@
+{
+  "scope": "November active-objective packet reader and one recorded packet replay; partial journal contract",
+  "identity": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "reference_local_changes": "none",
+    "reference_build_metadata_sha256": "2ef41db2088a2b58bdf5edfaf95c159061e43fe31774eb2551786b1e793ac708",
+    "october_game_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "october_unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "november_game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "november_unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869"
+  },
+  "matching": "The October reader registered for incoming 0x111 has one November text match after masking relocated 32-bit addresses. The November registration associates that match with the same packet ID. The selected reader and its direct selector have no declared generated patch, hook, or wrap overlap. Matching and original instruction details remain in ignored adapters.",
+  "controlled_execution": {
+    "cases": 5,
+    "mutation_controls": 4,
+    "observations": [
+      "On supplied complete packet storage, the reader copies 64 consecutive 32-bit payload words into its active table, preserving the exact words and surrounding sentinels.",
+      "It preserves other readiness bits while setting the active-table readiness bit before invoking an optional callback.",
+      "The direct selector reads the low 12 bits of the final copied word. The reader remembers that value and calls a separate notification with argument 1 when the value is nonzero and differs from the previous value.",
+      "Four deliberately wrong variants for copy length, readiness bit, selector mask, and notification gating fail the checks."
+    ],
+    "limits": "The packet buffer, previous value, readiness state, callback and notification are controlled. The callback and notification implementations are stubbed. The reader assumes a complete packet here; upstream length checks, concurrent updates, actual callback effects and live buffer observations are not established."
+  },
+  "recorded_packet": {
+    "source": "artifacts/journal-au53-four/trace.json",
+    "trace_sha256": "985be79f87e1a6d22036e017b00208bb3eb8909e775514ae25f0449e315510a2",
+    "packet_sha256": "eb0925c80ed20c26a028d31bb9feb17d239b802df7fa5edc042f22cd3f05c571",
+    "observation": "The recorded 260-byte incoming packet contains one nonzero table word: the last word has low 12-bit value 4016 and upper bits zero. Controlled replay copied all 64 words and selected 4016. The same session showed Current 1/30 and named a timed objective at login; it did not capture the Current-list row or prove that 4016 names that objective.",
+    "asset_cross_check": {
+      "file_id": 55672,
+      "resolved_path": "ROM/307/16.DAT",
+      "sha256": "b2a8886cd83a02943b563ba812a00d61e59a38c19bf5232262bb953caa6fa31e",
+      "method": "Apply the previously qualified October fixed-record index and byte rotation to the November installed asset.",
+      "controls": "Record 1 contains First Step Forward; record 4016 contains Vanquish Amorphs and Limited-time Challenge. The November asset hash differs from the earlier October asset.",
+      "interpretation": "This independently correlates the packet value with the login objective name under the October-derived decoder. It does not establish November live metadata lookup, Current-list membership, or nonzero progress semantics.",
+      "script": "artifacts/journal-active-f2c3/decode-records.py",
+      "script_sha256": "1b5b9b1082918b9f8b91374648514f710fcb6b16eb0461cd2cd1427477b3b366",
+      "output_sha256": "87859d77e5a7383d7a9ebf07d08b86912f60b20e885d5efd6d235eafd7db9c2c"
+    }
+  },
+  "artifacts": {
+    "matcher": "artifacts/journal-active-f2c3/match.py",
+    "matcher_sha256": "a690026e482298a1f20b62756791d9cd2890cf47f4b88175af3c22efcca2669e",
+    "matching_output_sha256": "38d2b5957c9281841b3dc6c6680f0ca7931f060078010a24ccf4e35b2e6e4004",
+    "execution": "artifacts/journal-active-f2c3/execute.py",
+    "execution_sha256": "d3f187f9e4f3e78e281818ea2b896f7e5d10412e1be37a471f744aa73ad9b8f8",
+    "execution_output_sha256": "883bec3dd1959c2aeeba7f97553ff18cc5cf31802b86f8b61ec7bb7242e59724",
+    "mutation_output_sha256": "53efccf939ca03fd5bbc61f1c51c5d01c331646b1f3c12cf5f79c2e13c3939af"
+  },
+  "remaining": "Capture the actual Current-list row and its identity with a nonzero progress value. Observe live publication and consumer behavior, packet replacement and reconnect, and qualify mission and quest progress providers. Do not infer objective mapping or complete journal readiness from this controlled replay."
+}
