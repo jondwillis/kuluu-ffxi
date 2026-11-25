@@ -1,0 +1,40 @@
+{
+  "bead": "kuluu-next-45l",
+  "scope": "Identity and source-frame audit for two retained November lamp comparison sheets. No new client, clock or fixture was used.",
+  "reference": {
+    "commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "local_changes": "none",
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "settings": "Baseline launcher, 1280x720, empty DAT and texture overrides. Each run records all 36 effective graphics getters matching the baseline."
+  },
+  "kuluu": {
+    "binary_sha256": "31a0d8c41a161aa946dad499d58031cc1a84a9007ce5000c1012ab1ac3e7b1e2",
+    "source": "82ddb9c9fe840696423c88ef785b2bfce6baff8b plus native-image-dirty.patch",
+    "game_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "settings": "Private saved Low settings: Vanilla dynamic lights, light_flicker true, bloom 0, volumetric fog false, render and UI scale 1, fps cap 0."
+  },
+  "method": {
+    "adapter": "artifacts/lamp-provenance-chrm-f2c3/verify.py",
+    "adapter_sha256": "8b503625c4a3c31627e1173969d0e94bacf411f33fa80ea7c0f1347210031673",
+    "report": "artifacts/lamp-provenance-chrm-f2c3/report.json",
+    "report_sha256": "c12adcc568cb65e6e319c5f92bc5d52ab12d27ab4b5109ccd6a4bba804b98f9f",
+    "check": "Both sheet halves match the recorded source frames pixel-for-pixel. Kuluu frames were reduced from 2560x1440 to 1280x720 with Lanczos first."
+  },
+  "samples": [
+    {
+      "name": "North plaza",
+      "sheet": "artifacts/parity-survey-20261111/sheets/sh2-lamp-night.png",
+      "reference": "artifacts/parity-survey-20261111/ref-sh2/sh2-00-arrive.png",
+      "kuluu": "artifacts/parity-survey-20261111/nat-sh2/sh2-00-arrive.png",
+      "scope": "Northern San d'Oria zone 231. The staged characters shared a heading and stood 1.7 yalms apart. The historical note records 1:48."
+    },
+    {
+      "name": "Gate tunnel",
+      "sheet": "artifacts/parity-survey-20261111/sheets/c2-lamps.png",
+      "reference": "artifacts/parity-survey-20261111/ref-sh4/c2.png",
+      "kuluu": "artifacts/parity-survey-20261111/nat-sh4/c2.png",
+      "scope": "West Ronfaure zone 100. Captured characters were mounted and stood about 6.4 yalms apart. The historical note records 23:57."
+    }
+  ],
+  "limits": "The separate pairs/c2.png is not the tunnel pair. The historical clients used different game builds. Kuluu's Low preset had flicker enabled. Weather and exact fog state are unknown. These still frames do not establish animation timing or current Kuluu behavior. A fresh matched-game, matched-settings trial remains necessary."
+}
