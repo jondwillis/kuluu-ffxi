@@ -1,0 +1,38 @@
+{
+  "scope": "Controlled original October actor initialization and retirement. This does not establish live repeated-start admission or a live defect.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+  },
+  "fixture": {
+    "context": "Bounded original initialization spans clear context storage and select its first entry. Full context construction is not executed.",
+    "graphics": "Two synthetic successful shader handles and a synthetic non-null receiver. Configuration uses the selected original default; the separate flag uses loader-initial state.",
+    "scheduler": "Actual selected actor construction, initialization start, scheduler ticks and deleting destructor. Existing adapters retain declared providers and retired-storage guards."
+  },
+  "observations": [
+    "The selected original configuration initializer sets the reached graphics field to one in three poisoned-state cases.",
+    "One constructed actor with two injected starts completed six scheduler ticks. Both tasks were freed and no task remained registered.",
+    "With two injected starts, deleting the actor before ticking led to a guarded retired-actor read on the first subsequent tick.",
+    "With one start, the same deletion and six ticks freed the task without a guarded retired-actor read."
+  ],
+  "receipts": {
+    "root": "artifacts/implement-c7d2-actor-shader",
+    "initializer_recipe_sha256": "2ed695e6adf1ced3e2a25c9cfc6705356ed7e56550f2d486ccd95232d0156202",
+    "overlap_recipe_sha256": "e80ec8bfb4b26afa189f084fe3bf8e3dd930e90a9e903d78a3bf084b3c308cbd",
+    "overlap_log_sha256": "033144638de5c36d6e5afc3eaaee2c80e56ef7cc540b5d5fb8fab64f185aee05",
+    "retirement_recipe_sha256": "7e6ef57717feca4b28006def2b9230c4dd0ae79cebeca1ccdc27e9b1597b95e4",
+    "retirement_log_sha256": "fe3a454efbdc2700c5f1c6c39e242ddbc6efc8e7d60637b1d7c7c87e8d4c3170",
+    "control_recipe_sha256": "4efffa1ddd89c222a44bfadbc947f832208ab74ab108f09d5c4604aaaf453620",
+    "control_log_sha256": "2074ccbbf2d89de4cd71fe0f7b8074f75be3e6567b7942d78a4bf2304af548fa"
+  },
+  "limits": [
+    "This is October binary evidence. November applicability is unverified.",
+    "Full startup, receiver construction, device failure, resource readiness failure, multiple actors and disconnect are not covered.",
+    "The repeated start is injected. Its real caller reachability and retirement ordering remain open.",
+    "No Kuluu behavior or scorecard row was changed."
+  ],
+  "owner": "kuluu-next-2z6w.9.14.2.2"
+}
