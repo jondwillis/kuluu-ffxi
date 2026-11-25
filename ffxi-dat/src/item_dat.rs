@@ -159,6 +159,9 @@ pub struct ItemStatic {
 
     pub furnishing: Option<Furnishing>,
 
+    /// Raw preparation scalar for retail usable items. Zero remains distinct from an unqualified table.
+    pub preparation_scalar: Option<u16>,
+
     /// How many of the item one inventory slot holds; 1 for an item that
     /// does not stack.
     pub stack_size: u16,
@@ -194,6 +197,12 @@ fn decode_item_static(block: &[u8], layout: ItemBlockLayout) -> Option<ItemStati
     let stack_size = read_u16_le(block.get(stack_off..stack_off + 2)?);
     let type_off = ITEM_TYPE_OFFSET + layout.header_shift();
     let item_type = read_u16_le(block.get(type_off..type_off + 2)?);
+    let preparation_scalar =
+        if layout == ItemBlockLayout::Retail2026 && (0x1000..0x2000).contains(&stored_id) {
+            Some(read_u16_le(block.get(0x10..0x12)?))
+        } else {
+            None
+        };
     // The qualified retail layout carries furnishing element and storage here.
     // The older block layout has not been qualified for these fields.
     let furnishing = if layout == ItemBlockLayout::Retail2026 && matches!(item_type, 10 | 12 | 14) {
@@ -266,6 +275,7 @@ fn decode_item_static(block: &[u8], layout: ItemBlockLayout) -> Option<ItemStati
         recast_base,
         item_type: item_type.min(u8::MAX as u16) as u8,
         furnishing,
+        preparation_scalar,
         stack_size,
         icon,
     })
@@ -708,6 +718,52 @@ mod tests {
                 .furnishing,
             None
         );
+    }
+
+    #[test]
+    fn preparation_scalar_is_scoped_to_retail_usable_items() {
+        let mut block = vec![0; 0x1400];
+        block[0..4].copy_from_slice(&4112u32.to_le_bytes());
+        block[16..18].copy_from_slice(&4u16.to_le_bytes());
+        assert_eq!(
+            decode_item_static(&block, ItemBlockLayout::Retail2026)
+                .unwrap()
+                .preparation_scalar,
+            Some(4)
+        );
+        block[16..18].copy_from_slice(&0u16.to_le_bytes());
+        assert_eq!(
+            decode_item_static(&block, ItemBlockLayout::Retail2026)
+                .unwrap()
+                .preparation_scalar,
+            Some(0)
+        );
+        block[0..4].copy_from_slice(&2u32.to_le_bytes());
+        assert_eq!(
+            decode_item_static(&block, ItemBlockLayout::Retail2026)
+                .unwrap()
+                .preparation_scalar,
+            None
+        );
+        block[0..4].copy_from_slice(&4112u32.to_le_bytes());
+        assert_eq!(
+            decode_item_static(&block, ItemBlockLayout::Legacy)
+                .unwrap()
+                .preparation_scalar,
+            None
+        );
+    }
+
+    #[test]
+    #[ignore = "requires the qualified November game install"]
+    fn installed_usable_preparation_scalars_match_reference_records() {
+        let root = DatRoot::open(std::env::var_os("FFXI_DAT_PATH").expect("set FFXI_DAT_PATH"))
+            .unwrap()
+            .with_overlays(Vec::new());
+        let table = ItemTable::open_from_root(&root);
+        for (id, scalar) in [(4098, 0), (4112, 4), (4116, 4), (4120, 16), (4124, 8)] {
+            assert_eq!(table.lookup(id).unwrap().preparation_scalar, Some(scalar));
+        }
     }
 
     #[test]
