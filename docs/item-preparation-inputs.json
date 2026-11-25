@@ -42,5 +42,15 @@
     "The traces do not synchronize transport submission, incoming messages, HP and inventory writes to individual presentation frames.",
     "Hi-Potion and Max-Potion still have static budgets only. O12 verifies the second duration through X-Potion.",
     "Other eligibility combinations, send failure, exceptional container routes, other actors and action modifiers remain outside this scope."
-  ]
+  ],
+  "november_receipt_join": {
+    "scope": "One ordinary self-use each of Potion and X-Potion. Frame callbacks and packet hooks are sampled; scanout identity is not established.",
+    "identity": "Reference 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, executable SHA-256 34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36, game 30261102_0, FFXiMain SHA-256 d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb. All 36 baseline FX getters matched.",
+    "scenario": "Shadecheck, WHM99, La Theine; held items, reduced HP, self-targeted chat commands, private USER, muted 1280x720.",
+    "potion": "Gauge kind 1 appeared at sample 484 with 80 remaining; category 9 arrived after sample 495. The last active sample was 524 at zero; category 5 arrived after sample 531.",
+    "x_potion": "Gauge kind 1 appeared at sample 682 with 320 remaining; category 9 arrived after sample 684. Category 5 arrived after sample 813; the last active sample was 842 at zero.",
+    "interpretation": "Local gauge publication preceded received item-start feedback in both samples. Keep this presentation event separate from server acceptance. The X-Potion first fraction retained the prior completed value; its first visible frame is unqualified.",
+    "evidence": "artifacts/item-gauge-f2c3/samples.json, SHA-256 602db6ced1beafe86c575f0680fc69d98cdb6eb5aedbc0f5f31bafabf41d2178. Both successful recovery messages were observed. All 32 scoped fixture tables were restored exactly.",
+    "limits": "This does not establish cancellation, refusal termination, other routes or the causal owner of pane removal."
+  }
 }
