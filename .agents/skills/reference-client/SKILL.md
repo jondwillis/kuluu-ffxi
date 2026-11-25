@@ -301,6 +301,13 @@ Report unresolved cleanup once, with its cause. Release the account reservation 
 
 ## Failures and evidence
 
+On this macOS host, restricted launches have aborted during SDL application registration.
+Run the reference with host WindowServer access. Do not retry the same abort in a restricted process.
+Python Unicorn probes have also faulted in `init_cache_info` under the restricted context.
+Run these probes with host execution permission; a host-permission initialization passed on 2026-11-25.
+In Codex, request `require_escalated`. In Claude Code or pi, use the harness host-execution approval.
+These are launch precautions. They do not prove every application abort has the same cause.
+
 `FFXI-3201` reports that the character is already logged in. An active session or stale reservation can cause it.
 Stop login attempts on this error. Preserve the other session and record the inspected dialog in Beads.
 Continue with a separate account, or wait for a coordinated normal logout and reservation expiry before retrying.
