@@ -1,0 +1,21 @@
+{
+  "scope": "Bounded original request insertion and initial caller phases, with synthetic actors.",
+  "identity": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game_version": "30261102_0",
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "original_text_sha256": "eac3ab436626b7f3930649e21e9f3b5495dbd971d839690872532e16717db993",
+    "adapter_overlap": "No declared generated patch, hook, or wrapper intersects the reached instructions."
+  },
+  "insertion": {
+    "vectors": 300,
+    "result": "November matched October for the tested free slots, tags, duplicates and priorities. An unused zero tag did not reject insertion. An active zero tag rejected a duplicate. Signed high-tag comparisons retained the earlier behavior.",
+    "control": "Inverting the unused-slot branch changed the unused-zero case from insertion to duplicate."
+  },
+  "callers": {
+    "vectors": 160,
+    "distinct_instructions": 295,
+    "result": "The two request callers matched October for tested empty, duplicate and full queues, admitted and missing actors, two program counters and five tags. Program counter, yield, phase and target records matched."
+  },
+  "limits": "The actor records and provider outcomes were controlled fixtures. These observations do not establish real event reachability, later wait phases, rendering, or a paired Kuluu trial."
+}
