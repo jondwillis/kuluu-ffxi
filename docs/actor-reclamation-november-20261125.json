@@ -20,7 +20,7 @@
     "The disposal, deletion and unlink spans differ in six absolute operands. Each changed operand advances by the same offset. All other instruction bytes in these spans agree."
   ],
   "limits": "The static comparison does not prove relocated globals have identical live roles or initialization. The controlled replay does not establish live actor callers, real callback effects, replacement admission, queued-source retention, or allocator generation safety.",
-  "next": "Identify the November global owners and the unresolved named-request dispatch path. Qualify real source/clip retention across replacement, equipment changes, unload and disconnect.",
+  "next": "Identify the November global owners and real callback effects. Qualify source retention across live replacement, equipment changes, unload and disconnect.",
   "controlled_november_replay": {
     "adapter": "artifacts/actor-reclaim-chrm-f2c3/replay-nov.py",
     "adapter_sha256": "fea5128310cb1cb26e95f63b94fd5cdb62a493a00c31bbbba28f08b6450cddee",
@@ -30,5 +30,15 @@
     "checks": "121 controlled cases pass, including owner guards, graph traversal, deletion staging and slot release. Four deliberate guard or release mutations fail the checks. The 239 traced instruction starts have no declared November patch, hook or wrap overlap.",
     "observed": "In these controlled contexts, live owner counts suppress reclamation. Permitted reclamation visits the child chain before the root. Deletion staging and slot release preserve the checked ordering and occupancy rules.",
     "limits": "The fixture and virtual callbacks do not establish real actor ownership, live replacement, linked-resource branches, queue-held lifetime or allocation reuse. October caller assumptions are not a live November witness."
+  },
+  "queue_retention_replay": {
+    "adapter": "artifacts/actor-reclaim-chrm-f2c3/replay-queue-nov.py",
+    "adapter_sha256": "4d0c6ba33307d55dcd114c2a22462dfd48dcafc5dcdc52d499eaa886976169cd",
+    "report": "artifacts/actor-reclaim-chrm-f2c3/reclamation-queue-report.json",
+    "report_sha256": "523c58ddad33484db9c8a99b3aec82f1f1188eac6306025e0fbf506724a9929e",
+    "method": "The controlled November replay extends the guard cases with one named-request and queue-cleanup scenario. It mirrors selected relocated setup globals and floating constants. It loads a small static table from the identified November image. An existing controlled decimal-conversion provider replaces the relocated helper. Virtual detach and destruction are controlled callbacks.",
+    "checks": "122 controlled cases pass. Five mutations are detected, including omission of queue cleanup. The 826 traced instruction starts have no declared November patch, hook or wrap overlap.",
+    "observation": "In this fixture, the original named request retains the clip and its root. Releasing the controlled root owner leaves reclamation blocked. Original queue cleanup releases the remaining references. A later reclamation visits the clip before the root.",
+    "limits": "The owner release, static table and helper provider are controlled. This is not a live loader, replacement or disconnect trial. It does not prove allocation generation safety or real destructor effects."
   }
 }
