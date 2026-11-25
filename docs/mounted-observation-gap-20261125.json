@@ -1,0 +1,26 @@
+{
+  "bead": "kuluu-next-sbci",
+  "scope": "Read-only timing analysis of one retained enhanced Kuluu mounted observer run. No new client, packet replay or HorizonXI fixture was used.",
+  "identity": {
+    "source_commit": "c6a923b6",
+    "observer_binary_sha256": "35697a791d7c106e1e9b3ee6021619a95121d0676de1945ed89f96a62302382e",
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "settings": "Historical local trial, enhanced remote-PC motion, Minimum graphics, 30 FPS requested and 1280x720."
+  },
+  "method": {
+    "adapter": "artifacts/sbci-gap-chrm-f2c3/analyze.py",
+    "adapter_sha256": "2276a7025d2812f692638832d0aad30474fec57682822ffbc224be5b065a75be",
+    "report": "artifacts/sbci-gap-chrm-f2c3/report.json",
+    "report_sha256": "017c282ec6e34799b7fd14c89dd89507322737bc3f19d2195a8cf9dddc45aa00",
+    "source_log_sha256": "5ab642b979233b30231d57e47c96af54d7a59db9602e0998a55511c2c815de35",
+    "pass_file_sha256": "457e0b38c03736bbc6276ffd41bf9e540417ca226b9d9922cf6b5f6482de62e4",
+    "calculation": "After each two-second warmup, derive horizontal speed from consecutive logged positions and the latter frame delta. A stall is below 0.3 yalms per second. Compare wall-clock distance to the preceding and following logged moved observations."
+  },
+  "observations": [
+    "The four sampled passes contain 7, 2, 11 and 5 stalls. Every stall had at most 0.001 yalm of horizontal gap to the latest logged server position.",
+    "Median time since the preceding logged moved observation was 0.364, 0.306, 0.283 and 0.514 seconds for stalled frames. For moving frames it was 0.178, 0.190, 0.164 and 0.195 seconds.",
+    "The fourth pass has 39 included frames. Two late frames lack a subsequent moved observation and are excluded from the paired timing calculation. The earlier speed-only analysis counted 41."
+  ],
+  "limits": "The log emits observation records on movement or mover changes, not every packet. Positions are rounded to 0.001 yalm. Wall timestamps and simulation deltas are different clocks. These correlations do not identify the sole cause, establish teleport behavior, or reproduce the HorizonXI mounted video.",
+  "next": "Replay exact timed reports against candidate policies. Test stops, turns, teleports and irregular gaps. Then inspect a matched rendered mounted trial."
+}
