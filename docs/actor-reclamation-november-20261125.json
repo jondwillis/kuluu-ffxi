@@ -1,0 +1,24 @@
+{
+  "scope": "Cross-build comparison of six original reclamation helper instruction spans. No live actor or production behavior is exercised.",
+  "identity": {
+    "october_reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "october_unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "november_reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "november_unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+    "method": "Offline identified original instructions. No client, account, server, graphics settings, addons, or overlays were used."
+  },
+  "method": {
+    "prior_evidence": "docs/actor-source-reclamation-observations.json",
+    "adapter": "artifacts/actor-reclaim-chrm-f2c3/compare.py",
+    "adapter_sha256": "8cf3f01beb59495450724647a4919db6c2b4ae4ab88aaba9befe3a8149ab1adc",
+    "report": "artifacts/actor-reclaim-chrm-f2c3/compare.json",
+    "report_sha256": "e3d452b45325b86a2b178128a1873be7ea7bad94aff0bb6d809780697ad44eb1",
+    "checks": "Six metadata-defined function ranges agree in instruction boundaries, sizes and mnemonics. November generated patches, hooks and wraps do not overlap those ranges."
+  },
+  "observations": [
+    "The reclaim, manager-detach and slot-release spans are byte-identical across the two builds.",
+    "The disposal, deletion and unlink spans differ in six absolute operands. Each changed operand advances by the same offset. All other instruction bytes in these spans agree."
+  ],
+  "limits": "This comparison does not prove the relocated globals have the same role or initial state. It does not execute the November helpers or establish their callers, callback effects, actor lifecycle, source ownership or allocator generation safety. The October controlled execution cannot be relabeled as a November runtime trial.",
+  "next": "Identify the November global owners and execute the relevant retention and deletion paths with original callbacks. Then qualify live replacement, equipment changes, unload and disconnect."
+}
