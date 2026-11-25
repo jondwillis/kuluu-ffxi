@@ -55,6 +55,8 @@ const CC_LOG_MODE: u8 = 0x1f;
 const CC_TEXT_PARAM: u8 = 0x1c;
 /// `0x12 <n>`: numeric parameter `n`, a second family alongside [`CC_NUM`].
 const CC_NUM2: u8 = 0x12;
+/// `0x14 <n>`: parameter `n` as hours, minutes, and seconds.
+const CC_DURATION: u8 = 0x14;
 
 /// `0x01 0x01 <slot>` — a bare substitution slot, sharing its prefix with the
 /// emote table's caster/target slots (0x10/0x11).
@@ -642,6 +644,19 @@ fn compose(entry: &[u8], params: &SysMesParams) -> Composed {
             continue;
         }
 
+        if b == CC_DURATION {
+            let slot = entry.get(i + 1).copied().unwrap_or(0) as usize;
+            let seconds = params.numbers.get(slot).copied().unwrap_or(0).max(0);
+            c.push_text(&format!(
+                "{}:{:02}:{:02}",
+                seconds / 3600,
+                seconds / 60 % 60,
+                seconds % 60
+            ));
+            i += 2;
+            continue;
+        }
+
         if matches!(b, CC_NUM | CC_NUM2) {
             let slot = entry.get(i + 1).copied().unwrap_or(0) as usize;
             let n = params.numbers.get(slot).copied().unwrap_or(0);
@@ -873,6 +888,19 @@ mod tests {
         let line = compose(entry, &p).line;
         assert_eq!(line.log_mode, Some(0x79));
         assert_eq!(line.to_plain(), "Daisy rolls 7!");
+    }
+
+    #[test]
+    fn duration_slot_formats_elapsed_seconds() {
+        let mut p = SysMesParams::default();
+        for (seconds, expected) in [(59, "0:00:59"), (60, "0:01:00"), (3661, "1:01:01")] {
+            p.numbers[0] = seconds;
+            assert_eq!(
+                compose(b"Time left: (\x14\x00)", &p).line.to_plain(),
+                format!("Time left: ({expected})")
+            );
+        }
+        assert_eq!(compose(b"Next: \x0a\x01", &p).line.to_plain(), "Next: 0");
     }
 
     #[test]

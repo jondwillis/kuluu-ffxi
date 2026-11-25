@@ -3224,6 +3224,34 @@ fn a_job_ability_line_is_composed_from_the_installed_table() {
     );
 }
 
+#[test]
+fn captured_time_left_message_uses_seconds_and_reference_mode() {
+    let Some(root) = test_dat_root() else {
+        return;
+    };
+    let Some(table) = MesBasicDat::open(&root) else {
+        return;
+    };
+    let table = MesBasicTables::from_dat(table);
+    let packet = [
+        8, 0, 0, 0, 8, 0, 0, 0, 0x4d, 0x0e, 0, 0, 0, 0, 0, 0, 0, 4, 0, 4, 0xca, 0, 0, 0,
+    ];
+    let lines = super::decode_battle_message(
+        &packet,
+        &std::collections::HashMap::new(),
+        &std::collections::HashMap::new(),
+        true,
+        Some(&table),
+        8,
+    );
+    assert_eq!(lines.len(), 1);
+    assert_eq!(lines[0].text, "Time left: (1:01:01)");
+    assert_eq!(
+        lines[0].channel,
+        ChatChannel::GameMessage { log_mode: Some(209) }
+    );
+}
+
 /// A BATTLE_MESSAGE2 body as the server sent the Trust summon: message 711 with
 /// the speech table entry index in the first data word.
 fn trust_party_packet(speaker_id: u32, index: u32) -> Vec<u8> {

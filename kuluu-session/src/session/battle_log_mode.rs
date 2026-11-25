@@ -18,6 +18,7 @@ const MSG_MISS: u16 = 15;
 const MSG_RECOVER_HP: u16 = 24;
 /// "<caster> scores a critical hit!" and the damage line under it.
 const MSG_CRITICAL_HIT: u16 = 67;
+const MSG_TIME_LEFT: u16 = 202;
 
 /// The mode of `/check` and `/checkparam` result lines, observed in the
 /// reference log whoever the target is.
@@ -38,6 +39,9 @@ pub(super) fn battle_log_mode(
         return None;
     }
     let on_self = target == self_id;
+    if message_num == MSG_TIME_LEFT && caster == self_id && on_self {
+        return Some(209);
+    }
     let by_self = caster == self_id && !on_self;
     Some(match (message_num, on_self, by_self) {
         (MSG_HIT | MSG_CRITICAL_HIT, true, _) => 28,
@@ -87,6 +91,7 @@ mod tests {
         assert_eq!(mode(MSG_RECOVER_HP, ME, ME), Some(31));
         assert_eq!(mode(MSG_HIT, ME, MOB), Some(20));
         assert_eq!(mode(MSG_MISS, ME, MOB), Some(21));
+        assert_eq!(mode(MSG_TIME_LEFT, ME, ME), Some(209));
     }
 
     #[test]
