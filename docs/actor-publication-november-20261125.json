@@ -1,0 +1,38 @@
+{
+  "scope": "Controlled November original actor-source publication and instance-stamp replay.",
+  "identity": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "packed_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869"
+  },
+  "method": "The October controlled publication matrix executes decoded November instructions at the selected function addresses. Three seed globals are mirrored to their observed relocated addresses. The instance-stamp counter is supplied at its November location. Model access, application, feature query and metadata outcomes remain controlled providers. The interpreter is not a general CPU emulator.",
+  "cases": {
+    "publication_matrix": 2304,
+    "instance_stamp_and_stale_guard": 3,
+    "same_instance_ordered_candidates": 1,
+    "executed_instruction_starts": 231,
+    "mutation_controls": [
+      "instance_guard",
+      "primary_retain",
+      "primary_destination",
+      "instance_stamp"
+    ]
+  },
+  "observations": [
+    "The controlled matrix preserves the qualified October expected primary and fallback publication choices and explicit retain counts.",
+    "The selected instance-stamp stage increments the controlled counter and the callback rejects a mismatched instance token.",
+    "The selected same-instance sequence preserves its recorded candidate order in this fixture.",
+    "The traced instruction bytes do not overlap declared November generated patches, hooks or wraps."
+  ],
+  "limits": "Synthetic sources, descriptors, readiness and controlled provider results do not establish live actor taxonomy, real model loading or application, concurrent replacement, allocator reuse, or lifetime through disconnect. The report retains inherited October metadata for unexecuted regions; its November identity and traced instruction overlap check apply only to this replay. No rendered behavior or Kuluu comparison was performed.",
+  "verification": {
+    "adapter": "artifacts/actor-publication-chrm-f2c3/replay.py",
+    "adapter_sha256": "d97691d52508673fe5768efa7e4021e25474fef6a2def2d8bf1c56acbf11c007",
+    "report": "artifacts/actor-publication-chrm-f2c3/report.json",
+    "report_sha256": "9041ed02783658a564dc7a3e19331ac887c4533a39ccbe6bbdf9f0c031859197",
+    "interpreter_sha256": "687768d1a9511903dbca630d7c0cc063bf8ce2f2bd1a65286b19df9137673580",
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/actor-publication-chrm-f2c3/replay.py"
+  },
+  "remaining": "Identify actual actor/model callers and publication admission. Observe live replacement and retained-source lifetime through unload and disconnect. Then compare a matched Kuluu scenario."
+}
