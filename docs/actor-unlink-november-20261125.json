@@ -1,0 +1,27 @@
+{
+  "scope": "November original model and resource-node list unlink helpers under controlled synthetic ownership",
+  "identity": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "reference_local_changes": "none",
+    "game_version": "30261102_0",
+    "packed_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+    "metadata_sha256": "598cfe47128e177bf5bf1a041bcf6ed73b7e319ed413ef4ceae451627e779c28",
+    "settings": "Offline original-instruction execution. Synthetic lists and virtual destructor; no client, account, server, graphics settings or overlays."
+  },
+  "method": {
+    "prior_contract": "docs/actor-model-unlink-observations.json",
+    "adapter": "artifacts/actor-unlink-nov-f2c3/replay.py",
+    "adapter_sha256": "4826baf2a4d71f384e5e7ebf7824671f622a33c35b7055e112e9401d8c48f0c0",
+    "result_sha256": "2a679e760a66f042ae30735216404bd7b1e93646455869a65a3ffe987917ea7b",
+    "mutations_sha256": "86253e4e037b2305102892d2de1bccd6c85177cf2a9852ca0543810982905fc9",
+    "checks": "Four selected November helper spans are byte-identical to the earlier October spans and have no declared generated patch, hook or wrap overlap. Fourteen cases cover empty, single and three-element lists, present and absent targets, and repeated removal for both helper families. Four mutations are detected."
+  },
+  "observations": [
+    "A present member is unlinked from its predecessor and has its next link cleared before the virtual destructor is invoked with argument 1.",
+    "In the synthetic lists, removing head, middle or tail preserves the order of survivors. An absent or repeated removal returns failure and does not invoke the destructor.",
+    "Suppressing either predecessor update or next-link clearing for either helper family fails the checks."
+  ],
+  "limits": "The virtual destructor is a controlled stub. This experiment does not establish actual freeing, source reference ownership, installed models, allocator generation safety, automatic replacement callers, live actor lifecycle or rendering. The earlier October constructed-actor lifetime experiment is not repeated here. Guest fields and addresses remain in the ignored adapter.",
+  "remaining": "Identify original live replacement admission and source publication owners, then qualify real source/clip retention and disposal across replacement, equipment changes, unload and disconnect. Pair matched reference and Kuluu behavior before activating the native router."
+}

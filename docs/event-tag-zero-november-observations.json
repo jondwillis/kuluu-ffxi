@@ -17,5 +17,11 @@
     "distinct_instructions": 295,
     "result": "The two request callers matched October for tested empty, duplicate and full queues, admitted and missing actors, two program counters and five tags. Program counter, yield, phase and target records matched."
   },
-  "limits": "The actor records and provider outcomes were controlled fixtures. These observations do not establish real event reachability, later wait phases, rendering, or a paired Kuluu trial."
+  "limits": "The actor records and provider outcomes were controlled fixtures. These observations do not establish real event reachability, rendered behavior, or a paired Kuluu trial.",
+  "later_wait": {
+    "vectors": 240,
+    "distinct_instructions": 341,
+    "result": "Both request callers matched October across tested wait phases, current, other and absent tags, admitted and missing actors, and five tags. Program counter, yield, phase and target records matched.",
+    "limits": "These are synthetic phase and status fixtures."
+  }
 }
