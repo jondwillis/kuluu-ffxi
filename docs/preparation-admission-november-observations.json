@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-7m8.9.18.10.1",
+  "scope": "Bounded November original-instruction replay of the active-state predicates and upstream dispatch segment. No live admission or production change.",
+  "identity": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game_version": "30261102_0",
+    "packed_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+    "settings": "Original-instruction research only. No client, graphics settings, addons, or overlays were exercised."
+  },
+  "method": {
+    "private_replay_sha256": "2c0e95645316b4e987800ab34c6e56b5e26e2004e653a51e1a544b321ca134c6",
+    "october_verifier_sha256": "3c2468e87ed11152fdac64bdd58235a161cf66688a36ef7c4a38d77dacc22070",
+    "provenance": "The replay adapts the bounded interpreter and test cases from docs/preparation-admission-branch-observations.json. It checks the November unpacked hash and October verifier hash before execution. The Bead records private evidence paths.",
+    "checks": "260 active-state cases, 16412 dispatch cases, eight wide-filter cases, three mutable-helper checks, and one private branch mutation control passed.",
+    "limits": "Only the active-state predicates and upstream dispatch segment execute. Actor resolution, selection, and menu helpers use synthetic outcomes. The replay does not execute their complete call graphs or establish live actor and status mappings."
+  },
+  "observations": [
+    "The tested November active-state rejection set agrees with the bounded October specification.",
+    "The tested dispatch decisions agree with the October case expectations under the same synthetic inputs.",
+    "A synthetic selection callback can change a filter operand before the later filter reads it.",
+    "The private branch mutation admits an invalid actor in the negative control; the unmodified branch rejects it."
+  ],
+  "remaining": "Qualify the complete helper call graphs and live actor, target, status, and scope mappings. Verify receipt freshness and lifecycle against current source before enabling an admission provider."
+}
