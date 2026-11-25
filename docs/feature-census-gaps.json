@@ -2480,17 +2480,6 @@
   },
   {
    "family": "equipment",
-   "scenario": "/displayhead: headgear hidden on the model",
-   "basis": "docs/feature-census-system-messages.json message.appearance (headgear toggling)",
-   "existing_row": "slash-commands: /displayhead with no argument, outdoors",
-   "reachability": "LSB trial/private",
-   "owner_bead": "kuluu-next-fk50.15",
-   "priority": 3,
-   "confidence": "exists",
-   "state": "open"
-  },
-  {
-   "family": "equipment",
    "scenario": "Main/Sub/Range/Ammo restrictions: two-handed weapon clears Sub, grip slot",
    "basis": "knowledge of the retail client",
    "existing_row": null,

@@ -8686,6 +8686,15 @@
   },
   {
    "family": "equipment",
+   "scenario": "/displayhead hides and restores worn headgear on the wearer",
+   "status": "unverified",
+   "bead": "kuluu-next-fk50.15",
+   "evidence": "docs/social-status-observations.json headgear and native_rerun.paired; reference-v76-head-a and native-v194-head-b",
+   "identity": "october",
+   "reason": "An October paired trial showed a worn Bronze Cap hide and return on the wearer. The current November reference and Kuluu composition require a fresh paired comparison; remote observation and other equipment states are outside this row."
+  },
+  {
+   "family": "equipment",
    "scenario": "Equip. Set > Change Name edits the set row inline",
    "status": "missing",
    "bead": "kuluu-next-kdo9",
