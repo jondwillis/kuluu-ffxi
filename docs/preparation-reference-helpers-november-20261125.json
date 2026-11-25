@@ -1,0 +1,28 @@
+{
+  "scope": "Controlled current-pin execution of the acting-reference and target-cursor/reference helpers used by preparation admission",
+  "identity": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "reference_local_changes": "none",
+    "game_version": "30261102_0",
+    "packed_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+    "build_metadata_sha256": "2ef41db2088a2b58bdf5edfaf95c159061e43fe31774eb2551786b1e793ac708",
+    "settings": "Offline original-instruction execution with synthetic storage. No game client, settings, overlays, account or server was used."
+  },
+  "method": {
+    "prior_match": "artifacts/preparation-admission-nov-au53/matches.txt and calls.py identified the November helpers and their original caller relationships.",
+    "adapter": "artifacts/preparation-admission-ref-f2c3/replay.py",
+    "adapter_sha256": "bbc0986d4e23dd8c4b7693d09a79c23bb2dbd0b7ca41606e6b0bcac53c6b9e1c",
+    "result_sha256": "90524fd86efb8f94110f3400b800bba16653a951bc2c3f9908b382dc8ce7422e",
+    "mutation_result_sha256": "439cdc1950411f97f9d88f333480d727966ff7cf9189a9c422de93644c2f04cd",
+    "checks": "69 synthetic cases and four deliberate branch mutations passed. The three selected helper spans have no declared generated-patch, hook or wrap overlap."
+  },
+  "observations": [
+    "The acting-reference helper returns no reference when its manager, reference record or referenced actor is absent, the actor eligibility bit is clear, or the stored identity token differs. When all checks pass, it returns the actor's stored reference value.",
+    "The target cursor skips target-reference lookup when the selected byte equals the manager's entry count. With coherent count and capacity, other tested out-of-range selections return no reference.",
+    "For a selected in-range target, the target-reference helper applies the same tested record, actor, eligibility-bit and identity-token checks before returning the actor's stored reference value.",
+    "Forcing target eligibility rejection, bypassing either identity comparison, or bypassing the cursor sentinel branch is detected by the fixture."
+  ],
+  "limits": "All actor, manager and reference records are synthetic. The tests do not identify the live producer or semantics of the eligibility bit or identity token. Target cases use byte-domain selections with count and capacity both two. Inconsistent count/capacity, negative indices, malformed pointers, updates during a call, slot reuse, and live lifecycle are untested. The selection and menu helpers remain outside this execution. Do not install a live admission provider from these results alone.",
+  "remaining": "Qualify real producer state and receipt-boundary identity, status and scope; execute or qualify remaining selection and menu helper dependencies; verify source loss, slot replacement, reconnect and delayed-event behavior before provider activation."
+}
