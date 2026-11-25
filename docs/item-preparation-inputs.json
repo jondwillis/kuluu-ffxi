@@ -51,6 +51,13 @@
     "x_potion": "Gauge kind 1 appeared at sample 682 with 320 remaining; category 9 arrived after sample 684. Category 5 arrived after sample 813; the last active sample was 842 at zero.",
     "interpretation": "Local gauge publication preceded received item-start feedback in both samples. Keep this presentation event separate from server acceptance. The X-Potion first fraction retained the prior completed value; its first visible frame is unqualified.",
     "evidence": "artifacts/item-gauge-f2c3/samples.json, SHA-256 602db6ced1beafe86c575f0680fc69d98cdb6eb5aedbc0f5f31bafabf41d2178. Both successful recovery messages were observed. All 32 scoped fixture tables were restored exactly.",
-    "limits": "This does not establish cancellation, refusal termination, other routes or the causal owner of pane removal."
+    "limits": "This does not establish other routes or every cause of pane removal."
+  },
+  "november_terminal_controls": {
+    "scope": "The same pinned game, reference executable and baseline settings as the November receipt join. One X-Potion movement interruption and one full-health Potion refusal.",
+    "interruption": "The X-Potion gauge began at 320 units. After movement, category 9 spit arrived between active sample 555 at 40 remaining and inactive sample 556. The failure message followed; no completion was observed.",
+    "refusal": "At full HP, Potion showed an 80-unit gauge and received an Unable to use item message. No category 9 start was observed. The gauge stayed active until its counter reached zero.",
+    "evidence": "artifacts/item-gauge-control-f2c3/samples.json, SHA-256 0adced27a140e4b9b4b0a371e93708161dee519893f886f97a53c782086e4c06. Screenshots and position snapshots are in its ref directory. All 32 scoped fixture tables were restored exactly.",
+    "limits": "The sampler brackets packet and frame callbacks; it does not establish instruction-level order or exact scanout identity. These controls do not cover other item routes or modifiers."
   }
 }
