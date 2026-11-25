@@ -19,7 +19,9 @@
     "With one start, the same deletion and six ticks freed the task without a guarded retired-actor read.",
     "Two constructed actors completed six scheduler ticks. Both tasks were freed and no task remained registered.",
     "Deleting the first of two constructed actors before ticking freed both tasks. The second actor task field was empty after six ticks.",
-    "Changing the descriptor category to zero after construction retained the same guarded-read contrast between two injected starts and the single-start control."
+    "Changing the descriptor category to zero after construction retained the same guarded-read contrast between two injected starts and the single-start control.",
+    "With the selected source marked pending, both injected tasks remained registered after six ticks and neither was freed.",
+    "Retiring that actor before ticking produced the same guarded retired-actor read on the first tick."
   ],
   "receipts": {
     "root": "artifacts/implement-c7d2-actor-shader",
@@ -37,7 +39,11 @@
     "category_zero_recipe_sha256": "a4b204051c5af7a105e1b88fbcb798d6fcbc6e92672e1be5115b3f3ea5ea1ed3",
     "category_zero_log_sha256": "fe3a454efbdc2700c5f1c6c39e242ddbc6efc8e7d60637b1d7c7c87e8d4c3170",
     "category_zero_control_recipe_sha256": "d5215ed1f88f8c790ddd0c74ed22210ff52c6a295b6e38e679360a80666bd3c5",
-    "category_zero_control_log_sha256": "2074ccbbf2d89de4cd71fe0f7b8074f75be3e6567b7942d78a4bf2304af548fa"
+    "category_zero_control_log_sha256": "2074ccbbf2d89de4cd71fe0f7b8074f75be3e6567b7942d78a4bf2304af548fa",
+    "pending_recipe_sha256": "451b1ecda7202d18f8d1d131915ece39f429c7f452fd10129b8cfd9d91112631",
+    "pending_log_sha256": "75d05cb3639edfaac8a0ad3c5e1e82928f8a4ed9bcc00704bcd8bcbd97c39992",
+    "pending_retirement_recipe_sha256": "0c21e5cfa3d328ead317ceced4a859e40e95ef6ad5e179da31a357c753e8a185",
+    "pending_retirement_log_sha256": "fe3a454efbdc2700c5f1c6c39e242ddbc6efc8e7d60637b1d7c7c87e8d4c3170"
   },
   "limits": [
     "This is October binary evidence. November applicability is unverified.",
