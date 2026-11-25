@@ -1,0 +1,25 @@
+{
+  "scope": "Controlled original-instruction execution with two prepared actor contexts. No production code or live actor state was changed.",
+  "identity": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game_version": "30261102_0",
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "november_text_sha256": "eac3ab436626b7f3930649e21e9f3b5495dbd971d839690872532e16717db993",
+    "method": "Offline execution of identified October and November original instructions. No client, graphics, addon, account or server was used."
+  },
+  "method": {
+    "prior": "docs/event-actor-state-november-observations.json",
+    "adapter": "artifacts/event-actor-isolation-f2c3/verify.py",
+    "adapter_sha256": "07932513959f26b2d05aef6c32ea096ecd90b6455f98ce6749ddc855e1f8c49b",
+    "report": "artifacts/event-actor-isolation-f2c3/report.json",
+    "report_sha256": "b51006a9dd626b2b328008e26584635751ca32afa650e9c86a0364d29461dddb",
+    "checks": "Sixteen local-work value pairs and one call/return sequence matched October and November. No declared November patch, hook or wrap overlaps the 142 reached instruction starts."
+  },
+  "observations": [
+    "The two prepared contexts used separate local-work buffers. Writing each context preserved the other buffer across the tested values.",
+    "An alias-buffer negative control broke the expected isolation. It tests the fixture assertion, not the original allocator.",
+    "The first actor called, the second actor called, and the first actor returned. Selected depth and PC snapshots were [(1,8),(0,0)], [(1,8),(1,12)], then [(0,3),(1,12)]."
+  ],
+  "limits": "The fixture supplies distinct context and work-buffer addresses. It does not prove real actor allocation, reuse, ownership across retirement or global lifecycle. It does not cover interleaved writes beyond the tested order, live event behavior, rendering or paired Kuluu fidelity.",
+  "next": "Exercise allocation, completion and cancellation through original providers, then compare reached multi-actor reference and Kuluu scenarios."
+}
