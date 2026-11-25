@@ -73,6 +73,13 @@
       "limits": "Execution stops before the base destructor. It does not establish live admission, detachment, actor deletion or a live defect.",
       "recipe_sha256": "820a38f8c2f19f4fd4cde980a0b46926298aac4fdd9099a75b86c1ba8bf016af",
       "report_sha256": "e088a7facd9a8d82a2170581e49fea353e9061c6d1b58309b2a129656f11fe55"
+    },
+    "controlled_scheduler": {
+      "observation": "Two injected starts register two tasks. Deleting the newer task detaches it, but the older task remains registered and later invokes its controlled callback. Both tasks are eventually freed.",
+      "control": "Removing an unlink pointer update trips the freed-task guard.",
+      "limits": "Actor admission, readiness, callback and allocation are controlled providers. Actor deletion, disconnect, real resource behavior and live repeated-start admission are not established.",
+      "recipe_sha256": "9508b46ce7113a8b5a66ba27c84093045f2fe578fe365be35ab6d9e124206c8f",
+      "report_sha256": "7a7d966672a526406c158485b5372bfbe689d7e3234cecbd4922f72a81199f56"
     }
   }
 }
