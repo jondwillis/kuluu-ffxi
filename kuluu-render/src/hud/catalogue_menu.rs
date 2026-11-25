@@ -915,25 +915,30 @@ fn text(
     width: f32,
     color: Color,
 ) {
-    parent.spawn((
-        Text::new(label),
-        style::text_font(14.0),
-        style::text_outline(),
-        TextColor(color),
-        TextLayout {
-            linebreak: bevy::text::LineBreak::NoWrap,
-            ..default()
-        },
-        Node {
-            position_type: PositionType::Absolute,
-            left: Val::Px(left),
-            top: Val::Px(top),
+    parent
+        .spawn(Node {
+            margin: UiRect {
+                left: Val::Px(left),
+                top: Val::Px(top),
+                ..default()
+            },
             width: Val::Px(width),
             height: Val::Px(18.0),
             overflow: Overflow::clip(),
             ..default()
-        },
-    ));
+        })
+        .with_children(|row| {
+            row.spawn((
+                Text::new(label),
+                style::text_font(14.0),
+                style::text_outline(),
+                TextColor(color),
+                TextLayout {
+                    linebreak: bevy::text::LineBreak::NoWrap,
+                    ..default()
+                },
+            ));
+        });
 }
 
 pub(super) fn spawn_prepared(
@@ -1027,11 +1032,8 @@ fn active_row_offset(phase: CataloguePhase, selected: bool) -> Vec2 {
 }
 fn row_content_plane() -> Node {
     Node {
-        position_type: PositionType::Absolute,
-        left: Val::Px(0.0),
-        top: Val::Px(0.0),
-        width: Val::Px(180.0),
-        height: Val::Px(16.0),
+        width: Val::Percent(100.0),
+        height: menu_list::ROW_HEIGHT.val(),
         ..default()
     }
 }
@@ -2897,11 +2899,12 @@ pub(super) mod tests {
                 assert_eq!(children.iter().position(|child| child == *entity), Some(1));
                 let glyph = children[0];
                 assert_eq!(
-                    world.get::<Node>(glyph).unwrap().left,
+                    world.get::<Node>(glyph).unwrap().margin.left,
                     Val::Px(34.0 + offset.x)
                 );
+                let text = world.get::<Children>(glyph).unwrap()[0];
                 assert_eq!(
-                    world.get::<TextColor>(glyph).unwrap().0,
+                    world.get::<TextColor>(text).unwrap().0,
                     if index == 0 {
                         selected_color()
                     } else {
@@ -3002,7 +3005,9 @@ pub(super) mod tests {
             assert!(world.get::<ImageNode>(children[0]).is_some());
         }
         let plane = row_content_plane();
-        assert_eq!((plane.left, plane.top), (Val::Px(0.0), Val::Px(0.0)));
+        assert_eq!(plane.position_type, PositionType::Relative);
+        assert_eq!(plane.width, Val::Percent(100.0));
+        assert_eq!(plane.height, menu_list::ROW_HEIGHT.val());
     }
     #[test]
     #[should_panic(expected = "catalogue appearance already owned")]
