@@ -1984,6 +1984,15 @@
   },
   {
    "family": "communication",
+   "scenario": "/away and /online change another player's world nameplate marker",
+   "status": "unverified",
+   "bead": "kuluu-next-1yjl.34",
+   "evidence": "docs/social-status-observations.json seen_by_another_client and native_rerun.paired; artifacts/nameplate-size-20261110/reference-v75-pair-social and native-v191-pair-social",
+   "identity": "october",
+   "reason": "An October paired trial showed and cleared the nearby player's away marker in both client roles. The current November pin and Kuluu composition need a fresh paired comparison; Friend List and PlayOnline presence are outside this row."
+  },
+  {
+   "family": "communication",
    "scenario": "Emote List window",
    "status": "different",
    "bead": "kuluu-next-9c7g",
