@@ -3622,6 +3622,30 @@ pub fn dispatch_action_started(
         return;
     }
     for ev in events.recent.iter().rev().take(new_count).rev() {
+        match ev {
+            kuluu_snapshot::ViewerEvent::ZoneChanged { .. }
+            | kuluu_snapshot::ViewerEvent::Disconnected { .. } => {
+                cache.pending.retain(|(_, dispatch)| {
+                    !matches!(
+                        dispatch,
+                        PendingActionDispatch::Action {
+                            executor: CompletionExecutor::ItemTasks,
+                            ..
+                        }
+                    )
+                });
+                continue;
+            }
+            kuluu_snapshot::ViewerEvent::EntityRemoved { id } => {
+                cache.pending.retain(|(_, dispatch)| {
+                    !matches!(dispatch, PendingActionDispatch::Action {
+                        actor_id, executor: CompletionExecutor::ItemTasks, ..
+                    } if actor_id == id)
+                });
+                continue;
+            }
+            _ => {}
+        }
         let kuluu_snapshot::ViewerEvent::ActionStarted {
             actor_id,
             action_id,
@@ -6321,6 +6345,65 @@ mod tests {
         let files: Vec<u32> = cache.pending.iter().map(|(file, _)| *file).collect();
         assert_eq!(files, [4942]);
         assert!(cache.tasks.contains_key(&4942));
+    }
+
+    #[test]
+    fn item_finish_after_zone_or_disconnect_does_not_reuse_old_pending_effects() {
+        for boundary in [
+            kuluu_snapshot::ViewerEvent::ZoneChanged {
+                from: Some(1),
+                to: 2,
+            },
+            kuluu_snapshot::ViewerEvent::Disconnected {
+                reason: String::new(),
+            },
+        ] {
+            let (mut app, _) = item_dispatch_app();
+            push_item_action(&mut app, 5, 4112, 30);
+            app.world_mut()
+                .resource_mut::<crate::snapshot::EventLog>()
+                .push(boundary);
+            push_item_action(&mut app, 5, 4112, 31);
+            app.update();
+            let cache = app.world().resource::<ActionDatCache>();
+            let files: Vec<_> = cache.pending.iter().map(|(file, _)| *file).collect();
+            assert_eq!(files, [4943]);
+        }
+    }
+
+    #[test]
+    fn removing_actor_clears_only_its_pending_item_effects() {
+        let (mut app, actor) = item_dispatch_app();
+        let mut cache = app.world_mut().resource_mut::<ActionDatCache>();
+        for (actor_id, executor) in [
+            (ITEM_USER, CompletionExecutor::ItemTasks),
+            (ITEM_USER + 1, CompletionExecutor::ItemTasks),
+            (ITEM_USER, CompletionExecutor::Flatten),
+        ] {
+            cache.pending.push((
+                4942,
+                PendingActionDispatch::Action {
+                    actor_id,
+                    actor_entity: actor,
+                    target_id: None,
+                    executor,
+                },
+            ));
+        }
+        app.world_mut()
+            .resource_mut::<crate::snapshot::EventLog>()
+            .push(kuluu_snapshot::ViewerEvent::EntityRemoved { id: ITEM_USER });
+        app.update();
+        let cache = app.world().resource::<ActionDatCache>();
+        assert_eq!(cache.pending.len(), 2);
+        assert!(cache.pending.iter().any(|(_, dispatch)| matches!(dispatch,
+            PendingActionDispatch::Action { actor_id, executor: CompletionExecutor::ItemTasks, .. }
+            if *actor_id == ITEM_USER + 1
+        )));
+        assert!(cache.pending.iter().any(|(_, dispatch)| matches!(dispatch,
+            PendingActionDispatch::Action { actor_id, executor: CompletionExecutor::Flatten, .. }
+            if *actor_id == ITEM_USER
+        )));
     }
 
     #[test]
