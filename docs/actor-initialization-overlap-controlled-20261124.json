@@ -26,7 +26,6 @@
     "Replacing the selected source slot with the fixture invalid sentinel left both tasks registered after six further ticks, with or without clearing the old source pending flag."
   ],
   "receipts": {
-    "root": "artifacts/implement-c7d2-actor-shader",
     "initializer_recipe_sha256": "2ed695e6adf1ced3e2a25c9cfc6705356ed7e56550f2d486ccd95232d0156202",
     "overlap_recipe_sha256": "e80ec8bfb4b26afa189f084fe3bf8e3dd930e90a9e903d78a3bf084b3c308cbd",
     "overlap_log_sha256": "033144638de5c36d6e5afc3eaaee2c80e56ef7cc540b5d5fb8fab64f185aee05",
@@ -59,5 +58,14 @@
     "No Kuluu behavior or scorecard row was changed.",
     "The invalid-slot cases do not establish a completed worker failure, error policy or leak."
   ],
-  "owner": "kuluu-next-2z6w.9.14.2.2"
+  "owner": "kuluu-next-2z6w.9.14.2.2",
+  "november_static_triage": {
+    "november_original_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "november_unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "observation": "Selected task and actor destructor metadata spans retain instruction addresses, lengths and mnemonics. Three and eight operands change, including a changed actor callee.",
+    "limits": "Static comparison does not qualify moved globals, the changed callee, actual scheduling, or behavior equivalence. The October fixture cannot run unchanged.",
+    "recipe_sha256": "3d99c9e68f2013cc0cff522c6c7f0f9fcb4d8f9bde72573837963806f156ae12",
+    "report_sha256": "1ba7884c345a5d2fc781b9ed6681751e12c030c6d91cf90f8a5ecd77029146b4"
+  }
 }
