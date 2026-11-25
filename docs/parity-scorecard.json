@@ -11661,10 +11661,20 @@
   },
   {
    "family": "status",
-   "scenario": "Gain lines and icons for bind, petrification, stun and terror",
+   "scenario": "Icon presence for bind, petrification, stun and terror",
    "status": "matched",
    "bead": "",
    "evidence": "pairs/sg-sheet.png"
+  },
+  {
+   "family": "status",
+   "scenario": "Gain-line effect-name case for bind, petrification, stun and terror",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.35.1",
+   "evidence": "artifacts/parity-survey-20261111/ref-sh107/sg-7.png, sg-10.png, sg-11.png and sg-28.png; nat-sh106/events.jsonl",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "The reference frames show lowercase effect names, while the paired Kuluu chat events contain capitalized names. Kuluu's chat panel is hidden in the cited frames, so rendered color and presentation remain unverified."
   },
   {
    "family": "items",
