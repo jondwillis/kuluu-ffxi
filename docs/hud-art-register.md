@@ -26,7 +26,7 @@ The replacement Beads retain reference observation and paired-render acceptance.
 
 ## Changes since the audit
 
-The baseline `HudArtPlugins` group selects `OwnedVectorArtPlugin` for shared side pointers, compact item-slot plates, exchange slots, exchange OK and Cancel buttons, and gil coins.
+The baseline `HudArtPlugins` group selects `OwnedVectorArtPlugin` for shared side pointers, compact item-slot plates, exchange slots, exchange OK and Cancel buttons, gil coins, and network arrows.
 For comparison, disable that constituent and add `ClientDatArtPlugin` to the group.
 Both providers set `HudCursorArt`. Menu and item-list presenters retain focus, animation, and cleanup ownership.
 The owned plate uses Bevy fill and borders. The comparison provider loads the client plate behind the item icon.
@@ -37,6 +37,9 @@ Other Delivery buttons keep their fallback captions until their own art resolves
 
 The shared Current Gil and exchange headers use one rem-sized coin with a round Bevy border and a gold gradient.
 The comparison provider replaces that face when the installed coin image resolves.
+
+Network arrows use scalable geometry and the existing network status animation clock.
+The comparison provider loads the installed arrow sprites. The presenter replaces its art on provider changes.
 
 The engaged HP, MP and TP panel (`hud/combat_vitals_presentation.rs`) no longer reads client art.
 It draws HUD text and the shared `hud::gauge` widget, so it left the lettering and gauge rows below.
@@ -78,7 +81,7 @@ One replacement Bead can own several consumers of the same family.
 | Detail and wardrobe badges | `hud/detail_badges.rs`, `hud/equipment_screen/wardrobe_badges.rs`; Rare/Ex/Alt and wardrobe frames | U, `windowps`, `framesus`/`itemslot`; variable crops; digits belong to typography | Vector redraw; `ArtRole::MenuBadge`; `kuluu-next-zqlo.3` |
 | Vitals, target, and casting gauges | `hud/party_frame.rs`, `hud/target_panel.rs`, `hud/casting_time.rs`; HP/MP/TP, target, cast bar | U and catalogue preparations; `windowps`, `framesus`, `gauge`, `colorbal`; variable crops | Vector redraw; `ArtRole::Gauge`; `kuluu-next-zqlo.3` |
 | World target arrow | `target_cursor.rs`; animated overhead target/subtarget cursor | U, `anc     anc_l`; per-frame component crops and authored bounds | Vector redraw; `ArtRole::TargetArrow`; `kuluu-next-zqlo.3`; behavior remains with `kuluu-next-5gx` |
-| Network arrows | `hud/network_status.rs`; help-bar network readout | U, `menu    netmeter`, four phases; per-component crops | Vector redraw; `ArtRole::NetworkIndicator`; `kuluu-next-zqlo.3` |
+| Network arrows | `hud/network_status.rs`; help-bar network readout | U, `menu    netmeter`, four phases; per-component crops | Baseline uses owned geometry; comparison uses client art. Healthy reference scope: `docs/network-arrows-november-observations.json`. |
 | Compass rose and cardinal labels | `hud/compass.rs`; compass | U, `menu    compass`; rose element 0 and four cardinal elements; variable crops; cardinal widget size is 16 | Baseline draws an owned vector rose (ring, lens spikes, hub, north tinted) and `Text` cardinals; `menu    compass` loads only under `ClientDatArtPlugin`; `kuluu-next-zqlo.5` |
 
 `OwnedVectorArtPlugin` is the target provider for every replacement row.

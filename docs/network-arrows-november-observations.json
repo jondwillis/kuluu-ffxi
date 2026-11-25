@@ -1,0 +1,23 @@
+{
+  "scope": "Healthy network indicator, current reference baseline. This observation does not cover degraded or disconnected states.",
+  "identity": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "reference_dirty": false,
+    "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "game": "30261102_0",
+    "ffxi_main_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb"
+  },
+  "settings": "Baseline profile, 1280x720, FPS divisor 2, live FX settings matched baseline, empty texture and DAT overrides, no auto-loaded addons.",
+  "fixture": "Shadecheck in La Theine Plateau, healthy connection, no inputs or fixture mutation.",
+  "observation": "Send and receive arrows point right and left beside the network percentage. Their green highlights change together. Twenty-four consecutive internal captures, each requested one frame apart, show four distinct arrow crops repeating in order six times. Every capture reported an advancing successful serial.",
+  "evidence": "artifacts/network-arrows-f2c3/identity.json, effective-settings.json, RESPONSE.json, frame-contact.png, four.png and f01.xif through f04.xif. Full sequence: /private/tmp/kuluu-chrm-f2c3-ref2/f01.xif through f24.xif.",
+  "limitations": "The trial does not establish yellow, red, disconnected, or activity-specific behavior. Captures establish a four-frame visual cycle under this launch's pacing, not cross-clock synchronization with Kuluu.",
+  "kuluu_verification": {
+    "candidate": "network_status.rs SHA256 fe3fac4a5e952c0f390de840c4931fae7b28566d71a248ea39f7ae98d103bab1; artifacts/network-arrows-f2c3/scale1/identity.json records the executable SHA256.",
+    "settings": "Minimum graphics, 30 FPS, baseline menu, 1280x720 logical window. Scale 1 and scale 2 used separately.",
+    "result": "Healthy arrows appear beside the network percentage at both scales. Their opposing directions and four-phase highlight are visible. Owned geometry remains sharp at scale 2. The owned green is brighter and simpler than reference art.",
+    "comparison": "An isolated build at 13316376 used the same network candidate with ClientDatArtPlugin selected. artifacts/network-arrows-f2c3/dat/00-world.png shows installed client arrow sprites. Its identity.json records the binary hash.",
+    "checks": "Thirteen targeted network tests passed, including installed DAT loading and provider replacement. Source-shape check passed.",
+    "limits": "The screenshot burst samples animation more slowly than frame rate. The test checks the common phase clock; the rendered burst confirms visible changes, not phase-by-phase synchronization with the reference. Other health states remain unverified."
+  }
+}
