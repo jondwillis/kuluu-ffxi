@@ -19,6 +19,16 @@
     "The reclaim, manager-detach and slot-release spans are byte-identical across the two builds.",
     "The disposal, deletion and unlink spans differ in six absolute operands. Each changed operand advances by the same offset. All other instruction bytes in these spans agree."
   ],
-  "limits": "This comparison does not prove the relocated globals have the same role or initial state. It does not execute the November helpers or establish their callers, callback effects, actor lifecycle, source ownership or allocator generation safety. The October controlled execution cannot be relabeled as a November runtime trial.",
-  "next": "Identify the November global owners and execute the relevant retention and deletion paths with original callbacks. Then qualify live replacement, equipment changes, unload and disconnect."
+  "limits": "The static comparison does not prove relocated globals have identical live roles or initialization. The controlled replay does not establish live actor callers, real callback effects, replacement admission, queued-source retention, or allocator generation safety.",
+  "next": "Identify the November global owners and the unresolved named-request dispatch path. Qualify real source/clip retention across replacement, equipment changes, unload and disconnect.",
+  "controlled_november_replay": {
+    "adapter": "artifacts/actor-reclaim-chrm-f2c3/replay-nov.py",
+    "adapter_sha256": "fea5128310cb1cb26e95f63b94fd5cdb62a493a00c31bbbba28f08b6450cddee",
+    "report": "artifacts/actor-reclaim-chrm-f2c3/reclamation-report.json",
+    "report_sha256": "9173c4dff3711426dbebda82c869fb23dbc9d139169bc5e04fa8159f5ded9023",
+    "method": "The prior controlled interpreter executes November original instructions. Its synthetic setup mirrors three selected initialized globals at the November locations. Virtual detach and destruction remain controlled callbacks. The queue-held case is omitted because its November dispatch path is unresolved.",
+    "checks": "121 controlled cases pass, including owner guards, graph traversal, deletion staging and slot release. Four deliberate guard or release mutations fail the checks. The 239 traced instruction starts have no declared November patch, hook or wrap overlap.",
+    "observed": "In these controlled contexts, live owner counts suppress reclamation. Permitted reclamation visits the child chain before the root. Deletion staging and slot release preserve the checked ordering and occupancy rules.",
+    "limits": "The fixture and virtual callbacks do not establish real actor ownership, live replacement, linked-resource branches, queue-held lifetime or allocation reuse. October caller assumptions are not a live November witness."
+  }
 }
