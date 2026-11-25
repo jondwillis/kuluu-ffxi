@@ -1879,6 +1879,14 @@ impl ActionDatCache {
         }
         self.pending.push((file_id, dispatch));
     }
+
+    fn cancel_pending_item_actor(&mut self, id: u32) {
+        self.pending.retain(|(_, dispatch)| {
+            !matches!(dispatch, PendingActionDispatch::Action {
+                actor_id, executor: CompletionExecutor::ItemTasks, ..
+            } if *actor_id == id)
+        });
+    }
 }
 
 // An unresolvable/unreadable file caches as an empty parse, so a broken DAT path degrades to the
@@ -3637,11 +3645,7 @@ pub fn dispatch_action_started(
                 continue;
             }
             kuluu_snapshot::ViewerEvent::EntityRemoved { id } => {
-                cache.pending.retain(|(_, dispatch)| {
-                    !matches!(dispatch, PendingActionDispatch::Action {
-                        actor_id, executor: CompletionExecutor::ItemTasks, ..
-                    } if actor_id == id)
-                });
+                cache.cancel_pending_item_actor(*id);
                 continue;
             }
             _ => {}

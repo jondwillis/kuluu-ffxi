@@ -67,6 +67,7 @@ pub(super) fn dispatch_death_transitions(
     q_children: Query<&Children>,
     q_render: Query<&crate::ffxi_actor_render::FfxiRenderActor>,
     mut q_active: Query<&mut ActiveSchedulers>,
+    mut cache: ResMut<super::ActionDatCache>,
     global: Option<Res<GlobalEffectDir>>,
     mut transitions: Local<DeathTransitions>,
     mut commands: Commands,
@@ -106,6 +107,9 @@ pub(super) fn dispatch_death_transitions(
         .retain(|entity, _| q_world.get(*entity).is_ok());
     for (entity, world) in &q_world {
         let dead = health.get(&world.id).copied().flatten();
+        if dead == Some(true) || defeated.contains(&world.id) {
+            cache.cancel_pending_item_actor(world.id);
+        }
         let life = transitions.lives.entry(entity).or_default();
         if life.observe(dead, defeated.contains(&world.id)) {
             if let Ok(mut active) = q_active.get_mut(entity) {
@@ -142,7 +146,120 @@ pub(super) fn dispatch_death_transitions(
 
 #[cfg(test)]
 mod tests {
+    use super::super::{ActionDatCache, CompletionExecutor, PendingActionDispatch};
     use super::*;
+
+    fn wire_actor(id: u32, hp: u8) -> kuluu_snapshot::Entity {
+        kuluu_snapshot::Entity {
+            id,
+            act_index: id as u16,
+            kind: kuluu_snapshot::EntityKind::Pc,
+            name: None,
+            pos: Default::default(),
+            heading: 0,
+            hp_pct: Some(hp),
+            bt_target_id: 0,
+            name_vis: None,
+            face_target: 0,
+            position_update: None,
+            claim_id: 0,
+            speed: 0,
+            speed_base: 0,
+            look: None,
+            animation: 0,
+            animationsub: 0,
+            mount: None,
+            status: 0,
+            char_flags: Default::default(),
+            monstrosity: false,
+        }
+    }
+
+    #[test]
+    fn death_clears_only_the_affected_pending_item_finish() {
+        let mut app = App::new();
+        app.init_resource::<crate::snapshot::SceneState>()
+            .init_resource::<crate::snapshot::EventLog>()
+            .init_resource::<ActionDatCache>()
+            .add_systems(Update, dispatch_death_transitions);
+        let actors: Vec<_> = (1..=2)
+            .map(|id| {
+                app.world_mut()
+                    .spawn(WorldEntity {
+                        id,
+                        act_index: id as u16,
+                        kind: kuluu_snapshot::EntityKind::Pc,
+                    })
+                    .id()
+            })
+            .collect();
+        app.world_mut()
+            .resource_mut::<crate::snapshot::SceneState>()
+            .snapshot
+            .entities = vec![wire_actor(1, 0), wire_actor(2, 100)];
+        for (id, actor, executor) in [
+            (1, actors[0], CompletionExecutor::ItemTasks),
+            (2, actors[1], CompletionExecutor::ItemTasks),
+            (1, actors[0], CompletionExecutor::Flatten),
+        ] {
+            app.world_mut()
+                .resource_mut::<ActionDatCache>()
+                .pending
+                .push((
+                    4942,
+                    PendingActionDispatch::Action {
+                        actor_id: id,
+                        actor_entity: actor,
+                        target_id: None,
+                        executor,
+                    },
+                ));
+        }
+        app.update();
+        assert_eq!(app.world().resource::<ActionDatCache>().pending.len(), 2);
+        app.world_mut()
+            .resource_mut::<crate::snapshot::SceneState>()
+            .snapshot
+            .entities[0]
+            .hp_pct = Some(100);
+        app.world_mut()
+            .resource_mut::<ActionDatCache>()
+            .pending
+            .push((
+                4942,
+                PendingActionDispatch::Action {
+                    actor_id: 1,
+                    actor_entity: actors[0],
+                    target_id: None,
+                    executor: CompletionExecutor::ItemTasks,
+                },
+            ));
+        app.update();
+        assert_eq!(app.world().resource::<ActionDatCache>().pending.len(), 3);
+        app.world_mut()
+            .resource_mut::<crate::snapshot::EventLog>()
+            .push(kuluu_snapshot::ViewerEvent::ActionStarted {
+                actor_id: 1,
+                action_id: 0,
+                action_kind: ffxi_proto::melee::CATEGORY_BASIC_ATTACK,
+                target_id: Some(2),
+                result: None,
+                animation: None,
+                outcome: Some((ffxi_proto::melee::INFO_DEFEATED, 0, 0)),
+                first_value: None,
+            });
+        app.update();
+        let cache = app.world().resource::<ActionDatCache>();
+        assert_eq!(cache.pending.len(), 2);
+        assert!(!cache.pending.iter().any(|(_, d)| matches!(
+            d,
+            PendingActionDispatch::Action {
+                actor_id: 2,
+                executor: CompletionExecutor::ItemTasks,
+                ..
+            }
+        )));
+    }
 
     #[test]
     fn action_and_snapshot_notifications_admit_once_in_either_order() {
