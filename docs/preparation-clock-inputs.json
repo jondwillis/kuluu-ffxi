@@ -89,5 +89,12 @@
     "O12 captured raw ring, scale, engine counter and preparation together. Obtain an interval that changes the published factor. See docs/preparation-clock-october-samples.json.",
     "Capture a div-one reference run and a separately identified player-uncapped run only if those profiles enter acceptance. Measure transitions, timer reset and first-update phase separately."
   ],
-  "limits": "Bevy Update order, renderer presentation time, actor/network action arrival, and the original pacer sampling instant can differ. The mapping between these phases requires paired evidence."
+  "limits": "Bevy Update order, renderer presentation time, actor/network action arrival, and the original pacer sampling instant can differ. The mapping between these phases requires paired evidence.",
+  "november_divisor_four_diagnostic": {
+    "identity": "Reference 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, FFXiMain SHA-256 d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb. Baseline providers and FX settings were retained; host divisor 4 was an explicit non-baseline diagnostic.",
+    "clock": "At idle, 301 guarded samples were usable. Each showed divisor 4 and published delta 4. The median callback interval was 67.199 ms, and the maximum was 68.556 ms.",
+    "gauge": "A later Apple Pie use in the same session initialized 80 units. Twenty sampled updates reduced the counter by four units each. The last active sample showed zero.",
+    "evidence": "artifacts/prep-clock-f2c3/samples.jsonl SHA-256 9daa700a6f106acfe270b373f6ca57f4aa730b80335a04204c6bba908d1ed507; pie-samples.json SHA-256 52e8f46534a4f875d96ed18f065455c9987cd2ee0bf4338d4fef59243a5b3449. The 32 scoped fixture tables were restored byte-for-byte.",
+    "limits": "The clock and gauge were sampled in separate phases. This does not establish same-frame consumption, a factor transition, a stall, pause, startup behavior, or a Kuluu mapping."
+  }
 }
