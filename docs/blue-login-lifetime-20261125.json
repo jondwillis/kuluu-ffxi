@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.32.17.1",
+  "scope": "Natural logout and same-character re-entry in the pinned November reference. The same-owner repeated LOGIN case remains uncovered.",
+  "identity": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game_version": "30261102_0",
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "diagnostic_executable_sha256": "a47ed437aacb5426f9de6804235ecae902553d2a7e8664b7f388184e4b4ff571",
+    "diagnostic_source_sha256": "f998e32e496d47cff1243edd49863a1d167065aa54ea48b32d5de96f0600ff15",
+    "diagnostic_patch_sha256": "aad1391631b8d1d14a644f1df55cc44f3cbd0e82e746b5aad8163aee48c74a1b",
+    "profile": "baseline-qehkwh0i",
+    "settings": "All 36 baseline graphics getters matched. The launch used empty texture and DAT overrides, built-in control, and an opt-in callback observer.",
+    "viewport": "1280x720; 30 FPS requested"
+  },
+  "fixture": {
+    "character": "Surveythrr",
+    "zone": "West Ronfaure",
+    "jobs": "Blue Mage main, level 99; no subjob",
+    "selection": "The first Blue spell selection was 5. The other 19 selection bytes were zero.",
+    "inputs": ["Enter the staged character.", "Log out normally to the title screen.", "Select and confirm the same character.", "Shut down normally."],
+    "cleanup": "The account went offline. Guarded restoration reproduced the complete saved character-scoped dump."
+  },
+  "observation": {
+    "accepted_logins": "Both accepted LOGIN callbacks carried the same character ID, actor index, zone and job pair.",
+    "callback_sequence": ["init", "login", "record", "record", "teardown", "clear", "init", "login", "record", "record", "teardown", "clear"],
+    "record": "Four accepted Blue record callbacks targeted the active owner. Each after-state contained first selection 5.",
+    "lifecycle": "The first teardown cleared the global owner. A new initialization preceded the second LOGIN and started with an empty first selection.",
+    "limit": "Allocator address reuse cannot prove continuity. This trial does not show an accepted repeated LOGIN on one continuous owner."
+  },
+  "verification": {
+    "callback_identity": "The original registration identifies the selected LOGIN and Blue record handlers. Selected function ranges avoid declared reference patches and hooks.",
+    "forwarding": "Five mock wrappers forwarded exactly once and preserved the original resulting Guest state. Ten mock snapshots preserved callback pairing and input correlation.",
+    "live_trace": "Twenty-four uncapped before/after records formed twelve callback pairs. The trace captured both complete LOGIN inputs and four accepted Blue records.",
+    "trace_sha256": "31b7469679bc881157e664eb54ec6e5c870e33f84d1bd9d4096462530b35afda",
+    "analysis_sha256": "68b0d883322f4a2c42139da744c1ac83215450a874a823f7e0b06e3af185e039",
+    "fixture_before_and_restored_sha256": "6949e8a4b7ae03c29580456ff8d48c6188ab5a12d204adc17d5b8a347baf4301"
+  },
+  "remaining": "Qualify a natural same-owner re-admission before using it to choose a retention policy. The conservative Kuluu lifecycle remains a host policy."
+}
