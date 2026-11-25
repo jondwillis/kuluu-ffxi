@@ -1984,6 +1984,15 @@
   },
   {
    "family": "communication",
+   "scenario": "/anon changes another player's nameplate and Check information",
+   "status": "unverified",
+   "bead": "kuluu-next-1yjl.34",
+   "evidence": "docs/social-status-observations.json seen_by_another_client and native_rerun.paired; artifacts/nameplate-size-20261110/reference-v75-pair-social and native-v191-pair-social",
+   "identity": "october",
+   "reason": "An October paired trial showed the anonymous player's name in blue and concealed job information in Check, in both client roles. The current November pin and Kuluu composition need a fresh paired comparison; Search is outside this row."
+  },
+  {
+   "family": "communication",
    "scenario": "/away and /online change another player's world nameplate marker",
    "status": "unverified",
    "bead": "kuluu-next-1yjl.34",
