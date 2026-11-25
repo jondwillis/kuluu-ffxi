@@ -8,7 +8,7 @@ use ffxi_proto::decode::PosHead;
 fn decode_battle_message(
     data: &[u8],
     name_cache: &std::collections::HashMap<u32, String>,
-    kind_cache: &std::collections::HashMap<u32, crate::state::EntityKind>,
+    kind_cache: &std::collections::HashMap<u32, CachedEntityKind>,
     is_029: bool,
 ) -> Option<ChatLine> {
     super::decode_battle_message(data, name_cache, kind_cache, is_029, None, 0)
@@ -19,7 +19,7 @@ fn decode_battle_message(
 fn decode_battle2_action(
     data: &[u8],
     name_cache: &std::collections::HashMap<u32, String>,
-    kind_cache: &std::collections::HashMap<u32, crate::state::EntityKind>,
+    kind_cache: &std::collections::HashMap<u32, CachedEntityKind>,
 ) -> Vec<ChatLine> {
     super::decode_battle2_action(data, name_cache, kind_cache, None, 0)
 }
@@ -240,7 +240,7 @@ fn sub_packet_events_with_kind_cache(
     body: &[u8],
     names: &ffxi_dat::autotranslate_names::InstalledNames,
     self_char_id: u32,
-    kinds: &mut std::collections::HashMap<u32, EntityKind>,
+    kinds: &mut std::collections::HashMap<u32, CachedEntityKind>,
 ) -> Vec<AgentEvent> {
     let (tx, mut rx) = crate::event_bus::EventSender::channel(64);
     handle_sub_packet(
@@ -2933,8 +2933,8 @@ fn battle_message_6_defeats_strips_baked_article_for_pc_subject() {
     names.insert(pc_id, "Atti".to_string());
     names.insert(mob_id, "Tunnel Worm".to_string());
     let mut kinds = HashMap::new();
-    kinds.insert(pc_id, EntityKind::Pc);
-    kinds.insert(mob_id, EntityKind::Mob);
+    kinds.insert(pc_id, EntityKind::Pc.into());
+    kinds.insert(mob_id, EntityKind::Mob.into());
 
     let line = decode_battle_message(&data, &names, &kinds, true).expect("decoded");
     assert_eq!(
@@ -2965,8 +2965,8 @@ fn battle_message_6_defeats_keeps_article_for_mob_subject() {
     names.insert(mob_a, "Goblin Smithy".to_string());
     names.insert(mob_b, "Forest Hare".to_string());
     let mut kinds = HashMap::new();
-    kinds.insert(mob_a, EntityKind::Mob);
-    kinds.insert(mob_b, EntityKind::Mob);
+    kinds.insert(mob_a, EntityKind::Mob.into());
+    kinds.insert(mob_b, EntityKind::Mob.into());
 
     let line = decode_battle_message(&data, &names, &kinds, true).expect("decoded");
     assert_eq!(
@@ -8991,4 +8991,100 @@ fn guild_request_packets_match_the_server_structs() {
             1
         );
     }
+}
+
+#[test]
+fn battle_articles_follow_fresh_trust_receipts_and_despawn() {
+    let mut body = [0_u8; 72];
+    let actor = 0x0106_4040_u32;
+    let target = 0x0106_4041_u32;
+    body[..4].copy_from_slice(&actor.to_le_bytes());
+    body[6] = 0x04;
+    body[36] = 1;
+    let names = ffxi_dat::autotranslate_names::InstalledNames::default();
+    let mut kinds = std::collections::HashMap::new();
+    sub_packet_events_with_kind_cache(ffxi_proto::map::s2c::CHAR_NPC, &body, &names, 0, &mut kinds);
+    assert!(battle_name_is_articleless(actor, &kinds));
+    assert!(!is_pc(actor, &kinds));
+    assert!(!battle_name_is_articleless(target, &kinds));
+
+    body[6] = 0x01;
+    body[36] = 0;
+    sub_packet_events_with_kind_cache(ffxi_proto::map::s2c::CHAR_NPC, &body, &names, 0, &mut kinds);
+    assert!(battle_name_is_articleless(actor, &kinds));
+
+    body[6] = 0x20;
+    sub_packet_events_with_kind_cache(ffxi_proto::map::s2c::CHAR_NPC, &body, &names, 0, &mut kinds);
+    assert!(!battle_name_is_articleless(actor, &kinds));
+    body[6] = 0x04;
+    sub_packet_events_with_kind_cache(ffxi_proto::map::s2c::CHAR_NPC, &body, &names, 0, &mut kinds);
+    assert!(!battle_name_is_articleless(actor, &kinds));
+}
+
+#[test]
+fn battle_article_policy_keeps_trust_and_target_roles_distinct() {
+    let mut kinds = std::collections::HashMap::new();
+    kinds.insert(
+        10,
+        CachedEntityKind {
+            kind: EntityKind::Pet,
+            trust: true,
+        },
+    );
+    kinds.insert(20, EntityKind::Mob.into());
+    let text = substitute_battle_placeholders(
+        "The <user> defeats the <target>.",
+        "Shantotto",
+        "Forest Hare",
+        battle_name_is_articleless(10, &kinds),
+        battle_name_is_articleless(20, &kinds),
+        0,
+        0,
+        6,
+        None,
+    );
+    assert_eq!(text, "Shantotto defeats the Forest Hare.");
+    let unknown = substitute_battle_placeholders(
+        "The <user> defeats the <target>.",
+        "Unknown",
+        "Forest Hare",
+        battle_name_is_articleless(30, &kinds),
+        battle_name_is_articleless(20, &kinds),
+        0,
+        0,
+        6,
+        None,
+    );
+    assert_eq!(unknown, "The Unknown defeats the Forest Hare.");
+}
+
+#[test]
+fn trust_defeat_uses_installed_article_controls() {
+    let Some(root) = test_dat_root() else { return };
+    let Some(tables) = MesBasicTables::open(&root) else {
+        return;
+    };
+    let mut kinds = std::collections::HashMap::new();
+    kinds.insert(
+        10,
+        CachedEntityKind {
+            kind: EntityKind::Pet,
+            trust: true,
+        },
+    );
+    kinds.insert(20, EntityKind::Mob.into());
+    let lines = super::build_battle2_line(
+        Some(&tables),
+        6,
+        "Shantotto",
+        "Forest Hare",
+        battle_name_is_articleless(10, &kinds),
+        battle_name_is_articleless(20, &kinds),
+        0,
+        0,
+        0,
+        [0; sysmes::PARAM_SLOTS],
+    );
+    assert_eq!(lines.len(), 1);
+    assert_eq!(lines[0].text, "Shantotto defeats the Forest Hare.");
 }

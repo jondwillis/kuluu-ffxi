@@ -617,7 +617,7 @@ async fn run_map_session(
 
     let mut target_cache: std::collections::HashMap<u16, u32> = Default::default();
 
-    let mut kind_cache: std::collections::HashMap<u32, crate::state::EntityKind> =
+    let mut kind_cache: std::collections::HashMap<u32, CachedEntityKind> =
         Default::default();
 
     let mut claim_cache: std::collections::HashMap<u32, u32> = Default::default();
@@ -1024,7 +1024,7 @@ async fn drain_zone_flood(
     self_act_index: &mut Option<u16>,
     name_cache: &mut std::collections::HashMap<u32, String>,
     target_cache: &mut std::collections::HashMap<u16, u32>,
-    kind_cache: &mut std::collections::HashMap<u32, crate::state::EntityKind>,
+    kind_cache: &mut std::collections::HashMap<u32, CachedEntityKind>,
     claim_cache: &mut std::collections::HashMap<u32, u32>,
     name_miss_dedup: &mut std::collections::HashMap<
         (u32, crate::state::NameMissKind),
@@ -1238,7 +1238,7 @@ fn handle_sub_packet(
 
     target_cache: &mut std::collections::HashMap<u16, u32>,
 
-    kind_cache: &mut std::collections::HashMap<u32, crate::state::EntityKind>,
+    kind_cache: &mut std::collections::HashMap<u32, CachedEntityKind>,
 
     claim_cache: &mut std::collections::HashMap<u32, u32>,
 
@@ -1444,7 +1444,7 @@ fn handle_sub_packet(
                     *self_act_index = Some(login.act_index);
                     npc_name_resolver.seed_zone(login.zone_no, target_cache, name_cache);
 
-                    kind_cache.insert(login.unique_no, EntityKind::Pc);
+                    kind_cache.insert(login.unique_no, CachedEntityKind::from(EntityKind::Pc));
 
                     let raw_pos = Vec3 {
                         x: head.x,
@@ -1546,7 +1546,9 @@ fn handle_sub_packet(
                     // Position-only packets omit the ownership flag; only a General update can revoke it.
                     let owned_by_pc = owned_by_pc
                         || (head.send_flag & UPDATE_HP == 0
-                            && kind_cache.get(&head.unique_no) == Some(&EntityKind::Pet));
+                            && kind_cache
+                                .get(&head.unique_no)
+                                .is_some_and(|cached| cached.kind == EntityKind::Pet));
                     let kind =
                         classify_char_npc(look_size, head.act_index, owned_by_pc, monster_flag);
                     if matches!(look_size, Some(0) | Some(5) | Some(6)) {
@@ -1562,14 +1564,24 @@ fn handle_sub_packet(
                     kind
                 };
 
+                let trust = (op == s2c::CHAR_NPC && head.send_flag & UPDATE_HP != 0)
+                    .then(|| decode::CharFlags::from_pos_head(&head, None).trust);
                 kind_cache
                     .entry(head.unique_no)
                     .and_modify(|existing| {
                         if !matches!(kind, EntityKind::Other) {
-                            *existing = kind;
+                            existing.kind = kind;
+                        }
+                        if op == s2c::CHAR_PC {
+                            existing.trust = false;
+                        } else if let Some(trust) = trust {
+                            existing.trust = trust;
                         }
                     })
-                    .or_insert(kind);
+                    .or_insert(CachedEntityKind {
+                        kind,
+                        trust: trust.unwrap_or(false),
+                    });
                 if op == s2c::CHAR_PC && head.unique_no == self_char_id {
                     *self_act_index = Some(head.act_index);
 
@@ -3378,7 +3390,7 @@ async fn keepalive_loop(
     event_end: EventEndPolicy,
     mut name_cache: std::collections::HashMap<u32, String>,
     mut target_cache: std::collections::HashMap<u16, u32>,
-    mut kind_cache: std::collections::HashMap<u32, crate::state::EntityKind>,
+    mut kind_cache: std::collections::HashMap<u32, CachedEntityKind>,
     mut claim_cache: std::collections::HashMap<u32, u32>,
     mut name_miss_dedup: std::collections::HashMap<
         (u32, crate::state::NameMissKind),
@@ -7103,7 +7115,7 @@ fn battle_line_channel(message_num: u16) -> ChatChannel {
 fn decode_battle_message(
     data: &[u8],
     name_cache: &std::collections::HashMap<u32, String>,
-    kind_cache: &std::collections::HashMap<u32, crate::state::EntityKind>,
+    kind_cache: &std::collections::HashMap<u32, CachedEntityKind>,
     is_029: bool,
     mes_basic: Option<&MesBasicTables>,
     self_id: u32,
@@ -7121,7 +7133,7 @@ fn decode_battle_message(
 fn decode_battle_message_lines(
     data: &[u8],
     name_cache: &std::collections::HashMap<u32, String>,
-    kind_cache: &std::collections::HashMap<u32, crate::state::EntityKind>,
+    kind_cache: &std::collections::HashMap<u32, CachedEntityKind>,
     is_029: bool,
     mes_basic: Option<&MesBasicTables>,
 ) -> Vec<ChatLine> {
@@ -7145,8 +7157,8 @@ fn decode_battle_message_lines(
 
     let cas_name = name_for_id(cas_id, name_cache);
     let tar_name = name_for_id(tar_id, name_cache);
-    let cas_is_pc = is_pc(cas_id, kind_cache);
-    let tar_is_pc = is_pc(tar_id, kind_cache);
+    let cas_articleless = battle_name_is_articleless(cas_id, kind_cache);
+    let tar_articleless = battle_name_is_articleless(tar_id, kind_cache);
     let sender = if subject_is_tar(message_num) {
         tar_name.clone()
     } else {
@@ -7161,8 +7173,8 @@ fn decode_battle_message_lines(
             message_num,
             &cas_name,
             &tar_name,
-            cas_is_pc,
-            tar_is_pc,
+            cas_articleless,
+            tar_articleless,
             numbers,
             &cas_name,
         ) {
@@ -7194,8 +7206,8 @@ fn decode_battle_message_lines(
         message_num,
         &cas_name,
         &tar_name,
-        cas_is_pc,
-        tar_is_pc,
+        cas_articleless,
+        tar_articleless,
         numbers,
         &sender,
     ) {
@@ -7209,8 +7221,8 @@ fn decode_battle_message_lines(
         &raw,
         &cas_name,
         &tar_name,
-        cas_is_pc,
-        tar_is_pc,
+        cas_articleless,
+        tar_articleless,
         data1,
         data2,
         message_num,
@@ -7400,7 +7412,7 @@ pub fn decode_battle2_header(data: &[u8]) -> Option<Battle2Header> {
 fn decode_battle2_action(
     data: &[u8],
     name_cache: &std::collections::HashMap<u32, String>,
-    kind_cache: &std::collections::HashMap<u32, crate::state::EntityKind>,
+    kind_cache: &std::collections::HashMap<u32, CachedEntityKind>,
     mes_basic: Option<&MesBasicTables>,
     self_id: u32,
 ) -> Vec<ChatLine> {
@@ -7423,7 +7435,7 @@ fn decode_battle2_action(
     let _info = br.read(32);
 
     let cas_name = name_for_id(actor_id, name_cache);
-    let cas_is_pc = is_pc(actor_id, kind_cache);
+    let cas_articleless = battle_name_is_articleless(actor_id, kind_cache);
 
     for _t in 0..trg_sum.min(15) {
         let Some(target_id) = br.read(32) else {
@@ -7431,7 +7443,7 @@ fn decode_battle2_action(
         };
         let result_sum = br.read(4).unwrap_or(0) as usize;
         let tar_name = name_for_id(target_id as u32, name_cache);
-        let tar_is_pc = is_pc(target_id as u32, kind_cache);
+        let tar_articleless = battle_name_is_articleless(target_id as u32, kind_cache);
 
         for _r in 0..result_sum.min(8) {
             let _miss = br.read(3);
@@ -7482,8 +7494,8 @@ fn decode_battle2_action(
                     continue;
                 }
                 let mut lines = build_battle2_line(
-                    mes_basic, num, &cas_name, &tar_name, cas_is_pc, tar_is_pc, amount, cmd_arg,
-                    cmd_no, numbers,
+                    mes_basic, num, &cas_name, &tar_name, cas_articleless, tar_articleless, amount,
+                    cmd_arg, cmd_no, numbers,
                 );
                 battle_log_mode::classify(&mut lines, num, actor_id, target_id as u32, self_id);
                 out.extend(lines);
@@ -7593,8 +7605,8 @@ fn build_battle2_line(
     message_num: u16,
     cas_name: &str,
     tar_name: &str,
-    cas_is_pc: bool,
-    tar_is_pc: bool,
+    cas_articleless: bool,
+    tar_articleless: bool,
     amount: u32,
     action_id: u32,
     category: u8,
@@ -7610,8 +7622,8 @@ fn build_battle2_line(
         message_num,
         cas_name,
         tar_name,
-        cas_is_pc,
-        tar_is_pc,
+        cas_articleless,
+        tar_articleless,
         numbers,
         sender,
     ) {
@@ -7630,8 +7642,8 @@ fn build_battle2_line(
         &raw,
         cas_name,
         tar_name,
-        cas_is_pc,
-        tar_is_pc,
+        cas_articleless,
+        tar_articleless,
         amount,
         0,
         message_num,
@@ -7698,8 +7710,8 @@ fn compose_mes_basic(
     message_num: u16,
     cas_name: &str,
     tar_name: &str,
-    cas_is_pc: bool,
-    tar_is_pc: bool,
+    cas_articleless: bool,
+    tar_articleless: bool,
     numbers: [i64; sysmes::PARAM_SLOTS],
     sender: &str,
 ) -> Option<Vec<ChatLine>> {
@@ -7719,9 +7731,9 @@ fn compose_mes_basic(
     let mut params = sysmes::SysMesParams {
         numbers,
         caster_name: Some(cas_name),
-        caster_article: !cas_is_pc,
+        caster_article: !cas_articleless,
         target_name: Some(tar_name),
-        target_article: !tar_is_pc,
+        target_article: !tar_articleless,
         ..Default::default()
     };
     for (r, name) in refs.iter().zip(&resolved) {
@@ -8277,8 +8289,31 @@ fn name_for_id(id: u32, name_cache: &std::collections::HashMap<u32, String>) -> 
         .unwrap_or_else(|| format!("#{:08X}", id))
 }
 
-fn is_pc(id: u32, kind_cache: &std::collections::HashMap<u32, crate::state::EntityKind>) -> bool {
-    matches!(kind_cache.get(&id), Some(crate::state::EntityKind::Pc))
+#[derive(Clone, Copy)]
+struct CachedEntityKind {
+    kind: crate::state::EntityKind,
+    trust: bool,
+}
+
+impl From<crate::state::EntityKind> for CachedEntityKind {
+    fn from(kind: crate::state::EntityKind) -> Self {
+        Self { kind, trust: false }
+    }
+}
+
+fn is_pc(id: u32, kind_cache: &std::collections::HashMap<u32, CachedEntityKind>) -> bool {
+    kind_cache
+        .get(&id)
+        .is_some_and(|cached| cached.kind == crate::state::EntityKind::Pc)
+}
+
+fn battle_name_is_articleless(
+    id: u32,
+    kind_cache: &std::collections::HashMap<u32, CachedEntityKind>,
+) -> bool {
+    kind_cache
+        .get(&id)
+        .is_some_and(|cached| cached.kind == crate::state::EntityKind::Pc || cached.trust)
 }
 
 /// Compose the chat line for a 0x05A MOTIONMES from the client-side emote
@@ -8290,7 +8325,7 @@ fn emote_chat_line(
     self_char_id: u32,
     self_char_name: &str,
     name_cache: &std::collections::HashMap<u32, String>,
-    kind_cache: &std::collections::HashMap<u32, crate::state::EntityKind>,
+    kind_cache: &std::collections::HashMap<u32, CachedEntityKind>,
     emote_text: &mut EmoteTextResolver,
 ) -> ChatLine {
     let name_of = |id: u32| -> String {
@@ -8342,8 +8377,8 @@ fn fallback_emote_text(cas_name: &str, mes_num: u16) -> String {
     format!("{cas_name} uses /{command}.")
 }
 
-fn replace_named_token(s: &str, tok: &str, name: &str, entity_is_pc: bool) -> String {
-    if entity_is_pc {
+fn replace_named_token(s: &str, tok: &str, name: &str, articleless: bool) -> String {
+    if articleless {
         s.replace(&format!("The {tok}"), name)
             .replace(&format!("the {tok}"), name)
             .replace(tok, name)
@@ -8356,8 +8391,8 @@ fn substitute_battle_placeholders(
     raw: &str,
     cas_name: &str,
     tar_name: &str,
-    cas_is_pc: bool,
-    tar_is_pc: bool,
+    cas_articleless: bool,
+    tar_articleless: bool,
     data1: u32,
     data2: u32,
     message_num: u16,
@@ -8366,18 +8401,19 @@ fn substitute_battle_placeholders(
     let mut s = raw.to_string();
 
     for tag in ["<user>", "<attacker>", "<caster>", "<entity>"] {
-        s = replace_named_token(&s, tag, cas_name, cas_is_pc);
+        s = replace_named_token(&s, tag, cas_name, cas_articleless);
     }
 
-    let (player_name, target_name, player_is_pc, target_is_pc) = if subject_is_tar(message_num) {
-        (tar_name, cas_name, tar_is_pc, cas_is_pc)
-    } else {
-        (cas_name, tar_name, cas_is_pc, tar_is_pc)
-    };
-    s = replace_named_token(&s, "<player>", player_name, player_is_pc);
-    s = replace_named_token(&s, "<target>", target_name, target_is_pc);
+    let (player_name, target_name, player_articleless, target_articleless) =
+        if subject_is_tar(message_num) {
+            (tar_name, cas_name, tar_articleless, cas_articleless)
+        } else {
+            (cas_name, tar_name, cas_articleless, tar_articleless)
+        };
+    s = replace_named_token(&s, "<player>", player_name, player_articleless);
+    s = replace_named_token(&s, "<target>", target_name, target_articleless);
 
-    s = replace_named_token(&s, "<mob>", target_name, target_is_pc);
+    s = replace_named_token(&s, "<mob>", target_name, target_articleless);
     let amount = data1.to_string();
     for tag in ["<amount>", "<number>"] {
         s = s.replace(tag, &amount);
