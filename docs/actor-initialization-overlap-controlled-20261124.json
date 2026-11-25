@@ -22,7 +22,8 @@
     "Changing the descriptor category to zero after construction retained the same guarded-read contrast between two injected starts and the single-start control.",
     "With the selected source marked pending, both injected tasks remained registered after six ticks and neither was freed.",
     "Retiring that actor before ticking produced the same guarded retired-actor read on the first tick.",
-    "After three pending ticks, the fixture marked the source ready. Both tasks then completed and were freed within six further ticks."
+    "After three pending ticks, the fixture marked the source ready. Both tasks then completed and were freed within six further ticks.",
+    "Replacing the selected source slot with the fixture invalid sentinel left both tasks registered after six further ticks, with or without clearing the old source pending flag."
   ],
   "receipts": {
     "root": "artifacts/implement-c7d2-actor-shader",
@@ -46,13 +47,17 @@
     "pending_retirement_recipe_sha256": "0c21e5cfa3d328ead317ceced4a859e40e95ef6ad5e179da31a357c753e8a185",
     "pending_retirement_log_sha256": "fe3a454efbdc2700c5f1c6c39e242ddbc6efc8e7d60637b1d7c7c87e8d4c3170",
     "pending_ready_recipe_sha256": "0c3dc32e3220fe482c86518329c39ae8fabce9d621bdc59e2a99692cad3add40",
-    "pending_ready_log_sha256": "c6cfac9d755f4019b82d5836507059c09cf47890b5f2aadab232daaf46ee2c18"
+    "pending_ready_log_sha256": "c6cfac9d755f4019b82d5836507059c09cf47890b5f2aadab232daaf46ee2c18",
+    "invalid_pending_recipe_sha256": "27a71065cb4477f1d15bf971d2e0084eb34bac72dc3494502fa1b0158a7cc26e",
+    "invalid_ready_recipe_sha256": "03cb58992d08ae8dd67aae798dc1e3bd8fac10495da23423ce17cec9904f482d",
+    "invalid_slot_log_sha256": "fe5b8911c08e28684471e01d1d2916ce17aa338d2e806599a43c61e040e82f92"
   },
   "limits": [
     "This is October binary evidence. November applicability is unverified.",
     "Full startup, receiver construction, device failure, resource readiness failure and disconnect are not covered.",
     "The repeated start is injected. Its real caller reachability and retirement ordering remain open.",
-    "No Kuluu behavior or scorecard row was changed."
+    "No Kuluu behavior or scorecard row was changed.",
+    "The invalid-slot cases do not establish a completed worker failure, error policy or leak."
   ],
   "owner": "kuluu-next-2z6w.9.14.2.2"
 }
