@@ -5145,6 +5145,15 @@
   },
   {
    "family": "world-render",
+   "scenario": "Raptor mount model and rider appearance",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.30",
+   "evidence": "artifacts/mount-lines-568a/r-raptor.png and k-raptor.png; docs/mounted-zone-transition-observations-20261122.json",
+   "identity": "november",
+   "reason": "Both captures show a mounted Raptor and rider at the same staged position. Camera pitch, distance and animation phase differ, and the Kuluu binary's exact source revision is not established. A matched current-source comparison is required."
+  },
+  {
+   "family": "world-render",
    "scenario": "Lift: gate blocks until the deck arrives, boarding and descent rate",
    "status": "matched",
    "bead": null,
@@ -6541,6 +6550,15 @@
    "reason_class": "needs-fix",
    "reason": "Reference draws the three conquest update lines grey and flush left; Kuluu draws them white and indents the second line.",
    "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Curaga recovery log lines for two party targets",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.19",
+   "evidence": "artifacts/aoe-heal-chrm-f2c3/reference-chat.json and nat/events.jsonl; kuluu-next-f6s0.19 trial notes",
+   "identity": "november",
+   "reason": "In one paired Curaga event, both clients reported the cast and one 95 HP recovery line for each of the two party targets in the same order. This checks log text and order only, not color, timing, enemy area effects or abilities."
   },
   {
    "family": "combat",
