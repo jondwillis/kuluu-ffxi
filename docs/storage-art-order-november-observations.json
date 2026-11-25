@@ -70,5 +70,30 @@
     "after_restart": "Items and the Case inventory pane both showed Gloves, Slacks, Boots, Tunic, Adventurer Cpn., Onion Sword and Beastmen's Seal in that order.",
     "comparison": "Both clients retained the deliberate Boots and Slacks move across restart in both views. Their characters had different inventory contents.",
     "limits": "This compares two distinct inventory items outside a Mog House. Inside-house pane selection, Auto, duplicate items and other containers require separate observations."
+  },
+  "art_recheck_20261125": {
+    "scenario": "Shadecheck, La Theine Plateau; private cloned USER, existing inventory; no sorting, transfer or Switch activation.",
+    "identity": "Reference pin 4cb22de1, game 30261102_0, installed FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, file 39542 ROM/119/51.DAT e488c2ca6eb41547534faa56ac92ade7b3f7083e68d36aeda383debf7994bb57.",
+    "settings": "Baseline launcher manifest baseline-32gtpjge, 1280x720, 30 FPS requested; all 36 live FX getters matched. Empty DAT and texture overrides; original fonts; built-in control addon only.",
+    "order": "Items and Case inventory both showed Hume M Boots, Hume Slacks, Hume Tunic, Hume M Gloves, Onion Sword, Antidote, Potion, Potion, Potion, Ctn. Purse (Alx.) as the ten visible rows. Duplicate Potions were not individually identified.",
+    "selector": "In safe-draws, selected Safe plate draw 798 used ARGB a9613c20 and blend 5/2; unselected dim Satchel draw 850 used 61616180 and 5/6. In satchel-draws, selected dim Satchel draw 786 used 61613c20 and 5/6.",
+    "options": "The Auto, Manual and Switch selected first plate quads were respectively draws 894, 902 and 917, each ARGB a9613c20 with blend 5/2; unselected controls used a9616180. Each first quad was 48x16; second was 40x16 on the same 64x64 texture.",
+    "limits": "Single frames; selected resources and frame identifiers are not emitted. Static candidates and UV correspondence do not prove runtime frame binding. No animation or Auto, other-container or duplicate identity ordering policy is inferred. Draw logs were captured after separate screenshots, while each selected state remained stable.",
+    "cleanup": "Normal shutdown exit 0; account offline. All 32 charid tables were snapshotted before and after; inventory matched. Login changed style lock 0 to 1; an offline identity/value/session guarded UPDATE restored 0. Final chars differed only in playtime and logout/update timestamps. Seven char_recast rows retained their identities and recast values; only time differed and was preserved. Private USER was used; shared USER was not written by this client.",
+    "artifacts": {
+      "artifacts/storage-f2c3/items.png": "81df14be702e9a77ba33cdd1057dfc3c5513bc16c97a4e6361944010f6d2da4b",
+      "artifacts/storage-f2c3/selector.png": "33916818cf4c934ea654e14e05ec01e323f0e68efd1e173b98d2c5bf864ab8d0",
+      "artifacts/storage-f2c3/satchel.png": "9ad9773fb1f6f65909398db1a68d6b98778f8b11ddcf8ada3ed502c0b3e2df02",
+      "artifacts/storage-f2c3/case.png": "05e8d6c4bd8d7217a54f2207f25d6a20445dcb8473fe143c9e4e281061266015",
+      "artifacts/storage-f2c3/auto.png": "a12065630cece30ca4362539f676bc55f0e32cb97e2c3483e5a0418bf4f352d0",
+      "artifacts/storage-f2c3/manual.png": "cbe5f4d88fc11e811de328385ef57758ee3cf0326f5717c5677557f6b08556e1",
+      "artifacts/storage-f2c3/switch.png": "8340c65e388938e9a5fa817d04648ae86f9da692044f377de1d38a554f60e300",
+      "artifacts/storage-f2c3/safe-draws.txt": "1127458e3832aa1a27cd6c8a0ec84ce2a44c9cefaa9b7df7c9dd01084bd61090",
+      "artifacts/storage-f2c3/satchel-draws.txt": "940f12b1a570ed75b05ee7d1daa7ebfe443bcc95eb6bd81e2cfe57cdaac08db6",
+      "artifacts/storage-f2c3/auto-draws.txt": "aa99d10a2cc3aaacad9f82ddb1bd8adf1f2bad5186cba80fe8adb7e95aa92663",
+      "artifacts/storage-f2c3/manual-draws.txt": "81319dcb57594890bb05105f05580385678917fcb62fbd41291c4e50bc4223e0",
+      "artifacts/storage-f2c3/switch-draws.txt": "68949200a156a595f5182e05271049ed38cf5454f169f0cad20927ab764ce2ad",
+      "artifacts/storage-f2c3/settings.json": "49d0a84e3704f779f44fa9ee27880a832679835ad00c47133926cb919a76f544"
+    }
   }
 }
