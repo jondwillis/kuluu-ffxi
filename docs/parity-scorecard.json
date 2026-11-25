@@ -6535,6 +6535,15 @@
   },
   {
    "family": "combat",
+   "scenario": "Level-down line after GM-staged EXP reduction",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.19",
+   "evidence": "artifacts/level-loss-f2c3/reference-late.png and artifacts/level-loss-f2c3/kuluu.png; kuluu-next-f6s0.19 trial notes",
+   "identity": "november",
+   "reason": "After the same GM EXP reduction from Corsair level 99 to 98, both clients show the yellow level-down line. The reference image was captured after later movement; this compares retained text and color, not timing or a natural defeat."
+  },
+  {
+   "family": "combat",
    "scenario": "Defeat: EXP loss line below level cap",
    "status": "matched",
    "bead": "kuluu-next-ewrr",
