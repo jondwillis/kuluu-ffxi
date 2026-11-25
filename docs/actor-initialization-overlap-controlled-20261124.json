@@ -21,7 +21,8 @@
     "Deleting the first of two constructed actors before ticking freed both tasks. The second actor task field was empty after six ticks.",
     "Changing the descriptor category to zero after construction retained the same guarded-read contrast between two injected starts and the single-start control.",
     "With the selected source marked pending, both injected tasks remained registered after six ticks and neither was freed.",
-    "Retiring that actor before ticking produced the same guarded retired-actor read on the first tick."
+    "Retiring that actor before ticking produced the same guarded retired-actor read on the first tick.",
+    "After three pending ticks, the fixture marked the source ready. Both tasks then completed and were freed within six further ticks."
   ],
   "receipts": {
     "root": "artifacts/implement-c7d2-actor-shader",
@@ -43,7 +44,9 @@
     "pending_recipe_sha256": "451b1ecda7202d18f8d1d131915ece39f429c7f452fd10129b8cfd9d91112631",
     "pending_log_sha256": "75d05cb3639edfaac8a0ad3c5e1e82928f8a4ed9bcc00704bcd8bcbd97c39992",
     "pending_retirement_recipe_sha256": "0c21e5cfa3d328ead317ceced4a859e40e95ef6ad5e179da31a357c753e8a185",
-    "pending_retirement_log_sha256": "fe3a454efbdc2700c5f1c6c39e242ddbc6efc8e7d60637b1d7c7c87e8d4c3170"
+    "pending_retirement_log_sha256": "fe3a454efbdc2700c5f1c6c39e242ddbc6efc8e7d60637b1d7c7c87e8d4c3170",
+    "pending_ready_recipe_sha256": "0c3dc32e3220fe482c86518329c39ae8fabce9d621bdc59e2a99692cad3add40",
+    "pending_ready_log_sha256": "c6cfac9d755f4019b82d5836507059c09cf47890b5f2aadab232daaf46ee2c18"
   },
   "limits": [
     "This is October binary evidence. November applicability is unverified.",
