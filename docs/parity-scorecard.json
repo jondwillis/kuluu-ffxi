@@ -4153,6 +4153,15 @@
   },
   {
    "family": "status",
+   "scenario": "Compact 2 body turns with GM-applied effect 19",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.35.6",
+   "evidence": "docs/status-movement-lock-observations.md; artifacts/status-input-c79a/qe.json and kuluu-compact2.json",
+   "identity": "november",
+   "reason": "With fresh publication of GM-applied effect 19, Q and E changed body heading in both clients while horizontal position remained fixed. This covers the staged effect and Compact 2 turn admission only, not natural Sleep II, translation or rendered timing."
+  },
+  {
+   "family": "status",
    "scenario": "Status: 13 row labels, dim state and help lines",
    "status": "matched",
    "bead": null,
