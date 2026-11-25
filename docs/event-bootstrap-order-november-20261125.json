@@ -1,0 +1,30 @@
+{
+  "scope": "Controlled November global event initialization loop with prepopulated synthetic actor contexts",
+  "identity": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "reference_local_changes": "none",
+    "game_version": "30261102_0",
+    "packed_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+    "settings": "Offline original-instruction execution with synthetic actor contexts and controlled service callbacks. No client, account, server, settings or overlays."
+  },
+  "method": {
+    "prior": "docs/event-global-init-observations.json contains the broader October constructed-context and bootstrap tests.",
+    "matcher": "artifacts/event-bootstrap-order-nov-f2c3/match.py",
+    "matcher_sha256": "d37b770add127f990db79544b7761cb3236b71eab5e74ac24accce7bc0a1b22f",
+    "matching_result_sha256": "56f62851f8cd0299a1f9b55419b9c49b5549baa72f08c9934be3c1c6a1e068fd",
+    "adapter": "artifacts/event-bootstrap-order-nov-f2c3/replay.py",
+    "adapter_sha256": "a4d0caec2f4883c41d806c0e9a9fb46594a6749c4624ef2b3c0c97eb4304d3bf",
+    "result_sha256": "56998ed3b441330baeb6fa191850cc3ab410176099aa6a298eed9509f1948344",
+    "mutation_result_sha256": "3a9aad0ebf8fdc7d0ac1eea87e17e75dc942fc2dd9bfcadb0f0395b342aba859",
+    "checks": "The October global initializer has one November match after masking relocated addresses. The selected November span has no declared generated patch, hook or wrap overlap. Four controlled cases and three branch mutations passed."
+  },
+  "observations": [
+    "With contexts prepared in order 3, 1, 2 and ready services, the original loop invokes the controlled initializer in actor-table order 1, 2, 3.",
+    "The tested inactive actor and already-initialized context are skipped. For each initialized actor, the loop copies its three stored position fields before invoking the initializer.",
+    "A pass that invokes at least one initializer returns not ready. The following pass, with all eligible contexts marked initialized, returns ready without invoking them again. An empty table returns ready on both passes.",
+    "Bypassing the tested actor gate, initialized gate or post-initialization return branch is detected by the fixture."
+  ],
+  "limits": "The file services, install operation and actor initializer are controlled stubs. Contexts already exist before the tested call. This verifies loop behavior on those inputs, not original loader admission, task bytecode execution, actor requests during bootstrap, real allocation, packet timing or live reference behavior. Guest layouts and addresses remain in ignored adapters.",
+  "remaining": "Qualify the current-pin loader and actor initializer as a joined path with reversed directory/table order and cross-actor requests. Integrate the existing native staged bootstrap candidate only after its behavior and cleanup contracts are independently verified; retain paired live acceptance."
+}
