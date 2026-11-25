@@ -1,0 +1,34 @@
+{
+  "scope": "Instrumented current-pin local MAPLOAD zero-context resource-start correlation",
+  "identity": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game_version": "30261102_0",
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "original_unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+    "instrumented_executable_sha256": "551406e19b9c39cb713e174b3a2742783af6980ac2099533cd88779399513bd2",
+    "instrumentation_patch_sha256": "55898e2861c187eded4c4cd78140bf32286630b2897b728183c13a076a5e672b",
+    "profile": "Baseline launcher, 36 effective graphics values matched, 1280x720, divisor 2, muted, private USER, empty DAT and texture overrides, no automatic addon beyond built-in control."
+  },
+  "scenario": "Surveyref in Monarch Linn at the local entry, then local server command !cs 15. The command is a synthetic trigger, not proof of natural story admission. The rendered continuation displayed Bahamut dialogue against a blue background.",
+  "instrumentation": "A private reference checkout wraps the identified original MAPLOAD handler and selected resource-start, attachment, initialization, constructor and callback functions. Wrappers call each original once and log nested calls; a controlled Guest stub passed seven forwarding checks. The host logging and wrappers alter timing. The tracked callback uses the latest constructed instance and can miss an internal first call or confuse later address reuse. It does not establish an independent completion signal.",
+  "observations": [
+    "Three handler invocations recorded the shared counter transitions 0 to 1, 1 to 300, and 300 to 0.",
+    "Within the third handler invocation, the original called the instrumented resource-start entry with selector 6. One tracked constructor returned before resource attachment and initialization calls. The call nesting directly correlates this start with the MAPLOAD handler rather than a nearby startup call.",
+    "The attachment populated a primary reference with the same observed pointer value that was present before the handler. This is an identity observation, not proof of ownership, content or reuse semantics.",
+    "The tracked callback returned raw value 1 in the sampled calls. Its meaning as full load completion is not established, and later instance-address reuse remains possible.",
+    "In separate controlled original-instruction tests, selector 6 produced lookup key 106. Selectors 599, 600 and 700 exercised the neighboring mapping branches; two mutations were detected. The resource manager lookup was a stub.",
+    "Installed VTABLE/FTABLE resolution maps file ID 106 to ROM3/0/5.DAT, SHA-256 8969a72bca339adab5ab3510a3eb29ce7ea1ddde12dd315fc56636533fc4c69b. This is a candidate association: the live lookup's key-to-file interpretation and completed content were not established."
+  ],
+  "evidence": {
+    "trace": "artifacts/mapload-marker-f2c3/trace.jsonl",
+    "trace_sha256": "54d29fc158377624dd29ee369759f95b98e72c8fc1947a5bcae3485433739e48",
+    "event_frame_sha256": "81a008da354429f2d71657a035043ee24c91d8d57f267eaf09ec1ee11a507d63",
+    "effective_settings_sha256": "ccde0983ae0f8005beee4bece1279620cc018158637835fe6b28d743e1639a3a",
+    "forwarding_check_sha256": "82c787c25723bf01babce63860c88d02e24fcf080c2d75441f3a2087a92cbff2",
+    "lookup_adapter_sha256": "64401fb3de0603fe519952f53d5c51383cc5c2f2bdc4cd40ef037243ae57df3e",
+    "lookup_result_sha256": "aa71015578a6b2441aa376c9e35821c0d2f78f829df75fadd388aa8c47cd1a8a",
+    "lookup_mutations_sha256": "5f99ae6be63032fcac2048a72cae8d02e9147db6b857c2cadf4cdd73cd6807d9"
+  },
+  "cleanup": "Normal shutdown unloaded the control addon but the owned process remained alive and was terminated. After natural account reservation expiry, guarded offline updates restored the changed character, flag and recast rows. All 32 character-scoped table snapshots matched their fresh pre-trial rows. Account, port and private build leases were released.",
+  "remaining": "Qualify live lookup-key interpretation and content readiness, retained-context writer and path, missing actor/model and failure cases, transitions, reset and cleanup. Compare Kuluu against a completed address-free specification before closing the implementation Bead."
+}
