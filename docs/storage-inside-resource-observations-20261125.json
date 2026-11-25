@@ -1,0 +1,40 @@
+{
+  "bead": "kuluu-next-zdd.27.7",
+  "scope": "Passive resource-list observations for the inside-Mog-House storage selector. No asset is imported into Kuluu.",
+  "identity": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "reference_local_changes": "none",
+    "game": "30261102_0",
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "asset_file_id": 39542,
+    "asset_path": "ROM/119/51.DAT",
+    "asset_sha256": "e488c2ca6eb41547534faa56ac92ade7b3f7083e68d36aeda383debf7994bb57",
+    "settings": "Baseline launcher, 1280x720, empty overrides and original fonts. All 36 effective graphics getters matched. The built-in control addon was the only addon."
+  },
+  "scenario": "Surveytwor, char11, Mog House 1F. Commands > Mog House > Storage. Capture Safe focus, then move to the dim Satchel row. No item transfer, sorting or Switch activation.",
+  "method": {
+    "menu_locator": "A passive memory signature identifies the current menu. It has one match in the identified November image. Its signature span has no declared patch, hook or wrap overlap.",
+    "sampling": "After each visible selection, read the current storage menu's 15 row resources and their component lists. The reads do not call or write guest code.",
+    "catalog": "Compare texture names and all four UV vertices in component order against the retained windowps catalog. The installed November DAT hash matches the revalidated catalog source.",
+    "catalog_sha256": "1b4895f31234968377259b798d57c23eaba14806ab8df24e34004acd51fa0a15",
+    "adapter": "artifacts/storage-binding-chrm-f2c3/correlate.py",
+    "adapter_sha256": "2d834b3971fc58b5f713f68cb11827311b4b97d6ff19dcec6557089dd886aedf",
+    "report": "artifacts/storage-binding-chrm-f2c3/correlation.json",
+    "report_sha256": "5552737bdb1667ef9515482c9f7c74f48779bfcff7a725d147d8d11037e794d4"
+  },
+  "observations": [
+    "All 15 row resource identities and their component identities remained stable between the two samples. Their texture and UV sequences also remained stable.",
+    "Within the retained windowps catalog, the Safe, Safe 2 and Locker sequences each have one match: frames 65, 769 and 45 respectively.",
+    "Storage matches frames 505 and 524. Satchel, Sack, Case and the eight Wardrobe rows each retain two matching frame candidates. The report lists every candidate."
+  ],
+  "limits": "The samples follow separate screenshots and are not a same-frame draw-argument trace. Signature correspondence is not proof of an exact runtime frame identifier. The comparison excludes position and color; it does not establish animation, tint transitions or the outside-house selector. Selected Safe and dim Satchel were sampled, not every focus and availability combination.",
+  "evidence": {
+    "safe_screenshot": "artifacts/storage-binding-chrm-f2c3/ref/selector.png",
+    "safe_screenshot_sha256": "c19623c7257da69a8c1f1b9bd64be80730676de23f9ceabf0afc2dc57546d2b2",
+    "satchel_screenshot": "artifacts/storage-binding-chrm-f2c3/ref/selected-satchel.png",
+    "satchel_screenshot_sha256": "5350e0e3887f9243f3816a46b54308cddb362077b695695415e0b2cded012925",
+    "safe_sample_sha256": "5f07295193d736fa00dddcdceadc6955e525f45e7e714fbf5a5ef327c31808dd",
+    "satchel_sample_sha256": "cc6feb052fe496e4d8a261f10b17be93d44961d7233e216a498a6eec1e4fb16a"
+  },
+  "cleanup": "The client exited normally and the account was offline. One guarded update restored the Mog House entry counter. Before and final 31-table snapshots differ only in preserved login timestamps, playtime, effect timestamps and recast times. The private USER was isolated and both leases were released."
+}
