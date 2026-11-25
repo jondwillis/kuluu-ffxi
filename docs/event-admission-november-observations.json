@@ -1,0 +1,13 @@
+{
+  "scope": "Bounded original request admission with controlled actor records.",
+  "identity": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game_version": "30261102_0",
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "original_text_sha256": "eac3ab436626b7f3930649e21e9f3b5495dbd971d839690872532e16717db993",
+    "adapter_overlap": "No declared generated patch, hook, or wrapper intersects the 331 reached instructions."
+  },
+  "observation": "Across 432 controlled combinations, the three request callers matched October. Admission required both actor records, matching complete identities and both participation markers. The admitted request stored the source actor identity as peer. Twelve combinations admitted a request.",
+  "control": "Inverting the identity mismatch branch accepted a different complete identity in the direct helper fixture.",
+  "limits": "Presence, identities and markers were prepared inputs. This does not establish live membership updates, suppression producers, event reachability, rendering or a paired Kuluu trial."
+}
