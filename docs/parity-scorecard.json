@@ -6571,6 +6571,15 @@
   },
   {
    "family": "combat",
+   "scenario": "Dodge battle-message wording",
+   "status": "unverified",
+   "bead": "kuluu-next-ynvc",
+   "evidence": "artifacts/parity-survey-61fc/g2/notes.md, ref-chatlog-magic.json and nat-chatlog-magic.jsonl",
+   "identity": "november",
+   "reason": "The retained paired logs contain the distinct dodge message in a GM-staged fight. The reference hook adds a trailing sentinel, and rendered text and color were not independently inspected. A current-source rendered comparison is needed."
+  },
+  {
+   "family": "combat",
    "scenario": "Curaga recovery log lines for two party targets",
    "status": "matched",
    "bead": "kuluu-next-f6s0.19",
