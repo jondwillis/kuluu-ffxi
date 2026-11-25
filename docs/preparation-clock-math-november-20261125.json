@@ -1,0 +1,30 @@
+{
+  "scope": "Controlled November original clock ring arithmetic, not live pacing or native clock mapping",
+  "identity": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "reference_local_changes": "none",
+    "game_version": "30261102_0",
+    "packed_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+    "settings": "Offline original-instruction execution with synthetic ring and clock values. No client, account, server, settings or overlays."
+  },
+  "method": {
+    "prior_contract": "docs/preparation-clock-inputs.json",
+    "matcher": "artifacts/preparation-clock-math-f2c3/match.py",
+    "matcher_sha256": "7f616bd4158898e17e9f8203f662712f8facdc2aaef978a07d475e415f5c30e4",
+    "matching_output_sha256": "c90af526576374cf6d140c636994e6ea91d65a63dc63626bf2412975ed8bc686",
+    "adapter": "artifacts/preparation-clock-math-f2c3/replay.py",
+    "adapter_sha256": "0c45210c5e4d85a3c663ca3dcc978fdecf9295fd9246d114bb4c38ad8642d5bd",
+    "result_sha256": "d3679685816a60dc0c59c99c8a5ce8a7a0ae305e0fecd7529dbcff235f7d6b9a",
+    "mutation_result_sha256": "a789658600824d588b7ca902f3fe31f764fa3e3acb43637b86ba81ea518f0d94",
+    "checks": "The October arithmetic segment has one November match after masking relocated addresses. The original conversion helper is byte-identical. The executed arithmetic and conversion spans have no declared generated patch, hook or wrap overlap. Five windows, one consecutive rolling sequence and three branch mutations passed."
+  },
+  "observations": [
+    "For synthetic four-sample raw windows [2.04, 2.04, 2.04, 2.04], [2.04, 2.04, 2.04, 6.0] and [2.04, 2.04, 2.04, 120.0], divisor 2 produced factors 2, 3 and 20 respectively.",
+    "A synthetic all-1 window with divisor 4 produced factor 4; an all-8 window with divisor 2 produced factor 8.",
+    "With a prefilled 2.04 ring and divisor 2, inserting 6.0 and then four 2.04 samples produced factors [3, 3, 3, 3, 2]. The larger sample remained in the ring until replaced.",
+    "Forcing incorrect accumulation, minimum or maximum branches fails the controlled checks."
+  ],
+  "limits": "Raw samples and divisor are supplied directly. The corresponding millisecond windows are derived examples, not observations from this execution. Timer sampling, sleep, startup, pause, receipt ordering, rendered gauge timing, skipped frames and native clock mapping were not executed. The reference host frame hook starts immediately after this segment; this experiment does not qualify host behavior or uncapped mode.",
+  "remaining": "Observe a live factor transition and correlate the original clock, receipts and rendered gauge. Establish the native clock phase and ordinal mapping, including delayed updates and profile variants, before claiming paired pacing."
+}
