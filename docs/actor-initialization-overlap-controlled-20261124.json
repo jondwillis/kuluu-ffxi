@@ -16,7 +16,10 @@
     "The selected original configuration initializer sets the reached graphics field to one in three poisoned-state cases.",
     "One constructed actor with two injected starts completed six scheduler ticks. Both tasks were freed and no task remained registered.",
     "With two injected starts, deleting the actor before ticking led to a guarded retired-actor read on the first subsequent tick.",
-    "With one start, the same deletion and six ticks freed the task without a guarded retired-actor read."
+    "With one start, the same deletion and six ticks freed the task without a guarded retired-actor read.",
+    "Two constructed actors completed six scheduler ticks. Both tasks were freed and no task remained registered.",
+    "Deleting the first of two constructed actors before ticking freed both tasks. The second actor task field was empty after six ticks.",
+    "Changing the descriptor category to zero after construction retained the same guarded-read contrast between two injected starts and the single-start control."
   ],
   "receipts": {
     "root": "artifacts/implement-c7d2-actor-shader",
@@ -26,11 +29,19 @@
     "retirement_recipe_sha256": "7e6ef57717feca4b28006def2b9230c4dd0ae79cebeca1ccdc27e9b1597b95e4",
     "retirement_log_sha256": "fe3a454efbdc2700c5f1c6c39e242ddbc6efc8e7d60637b1d7c7c87e8d4c3170",
     "control_recipe_sha256": "4efffa1ddd89c222a44bfadbc947f832208ab74ab108f09d5c4604aaaf453620",
-    "control_log_sha256": "2074ccbbf2d89de4cd71fe0f7b8074f75be3e6567b7942d78a4bf2304af548fa"
+    "control_log_sha256": "2074ccbbf2d89de4cd71fe0f7b8074f75be3e6567b7942d78a4bf2304af548fa",
+    "two_actors_recipe_sha256": "a56b2b7ba2a7884760fc930dada8d5512684d77368b9e0d67bec15e37a469a58",
+    "two_actors_log_sha256": "ffcf465265283f564c69dbbe3cb25dc0ea40b6ecf3b434b95f5b2890e254223e",
+    "two_actors_retire_recipe_sha256": "9fce51f908bcedcc72d4c44c7c986cff0b4367a575a078b1fcdfdfe75e875c06",
+    "two_actors_retire_log_sha256": "b01350c013cfcd6844fcd8d1bc5cab7e803e0c4849ce9aa0f71a87a746ef0de4",
+    "category_zero_recipe_sha256": "a4b204051c5af7a105e1b88fbcb798d6fcbc6e92672e1be5115b3f3ea5ea1ed3",
+    "category_zero_log_sha256": "fe3a454efbdc2700c5f1c6c39e242ddbc6efc8e7d60637b1d7c7c87e8d4c3170",
+    "category_zero_control_recipe_sha256": "d5215ed1f88f8c790ddd0c74ed22210ff52c6a295b6e38e679360a80666bd3c5",
+    "category_zero_control_log_sha256": "2074ccbbf2d89de4cd71fe0f7b8074f75be3e6567b7942d78a4bf2304af548fa"
   },
   "limits": [
     "This is October binary evidence. November applicability is unverified.",
-    "Full startup, receiver construction, device failure, resource readiness failure, multiple actors and disconnect are not covered.",
+    "Full startup, receiver construction, device failure, resource readiness failure and disconnect are not covered.",
     "The repeated start is injected. Its real caller reachability and retirement ordering remain open.",
     "No Kuluu behavior or scorecard row was changed."
   ],
