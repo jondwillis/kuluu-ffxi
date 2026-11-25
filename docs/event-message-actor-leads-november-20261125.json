@@ -1,0 +1,33 @@
+{
+  "scope": "Bounded static search for multiple actor entries that can reach ordinary MESSAGE before a metadata-marked yield",
+  "identity": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game_version": "30261102_0",
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "opcode_metadata_sha256": "a4fd9264a154e6e92b96b149c46e558ee8aac2458731a1868a382a71213f610a",
+    "overlays": []
+  },
+  "method": {
+    "scanner": "artifacts/message-actor-branch-f2c3/scan.py",
+    "scanner_sha256": "9b2a11b02f4b144c89d707cff1ab2910678bd50cc33684b4f50c88bc8d9e3883",
+    "result_sha256": "12fc5617d5f1d6d312aebec4945c70df90b8cc33f2abe9b66a960156e7b0a866",
+    "inspection_sha256": "75c50f79e355596df7d350eba99ea5237120223cbcfdbca25ed04bee19005d72",
+    "independent_pair_check": "artifacts/message-actor-branch-f2c3/check-pair.py",
+    "pair_check_sha256": "ecf67c3f1193420fc894cb3faa7b67a208bff92949609b38e3e2008e2f93920d",
+    "pair_result_sha256": "1b0e873722e064d775b7a1f2068f9a82be5916e1ac712e3db14a4452b2da4326",
+    "limits": "Follow absolute branches, both conditional outcomes, calls and returns. Stop at metadata-marked yields, unsupported jumps or widths, and terminal operations. Bound each nonzero/non-65535 entry to 64 instructions, 1500 distinct states and four nested calls. Treat opcode metadata as a locator, not original-binary proof. Branch values, actor admission, bootstrap effects and scheduler order are unmodeled."
+  },
+  "results": {
+    "zone_directories": 299,
+    "event_blocks": 22087,
+    "nonzero_entries_examined": 62174,
+    "entries_with_message_candidates": 3192,
+    "multi_actor_event_candidates": 7,
+    "state_capped_entries": 0,
+    "step_cut_paths": 371,
+    "call_depth_cut_paths": 0,
+    "examples": "Zone 53 event 239 has two candidate actors; zone 247 event 72 and zone 252 event 121 each have three. Zone 236 events 150, 151 and 152 and zone 250 event 10015 have two each."
+  },
+  "independent_pair_check": "Zone 53 event 239, actor IDs 16994379 and 16994380, occurs in installed event DAT ROM4/0/58.DAT SHA-256 a42432acc8cdb1c34e36a3d749dacc365396114c5c9210696bc6290af5e69909. An independent raw-DAT read verified the two entries have identical event programs and reference tables, the same conditional fallthrough path, and the same message reference. The local trial database has no npc_list row for those actor IDs; their live identity and trigger are not established.",
+  "limits_and_next_step": "Candidates do not prove mutually satisfiable branch values, original opcode boundaries or yield semantics, actor inclusion, or two publications in one update. This search omits later post-yield actor paths, unsupported dynamic widths and branches beyond its bounds. Qualify the selected candidate against original instruction decoding, bootstrap admission and a controlled reference trace; then capture simultaneous publication and rendered replacement/input cadence. Use a private fixture if no reachable server route exists."
+}
