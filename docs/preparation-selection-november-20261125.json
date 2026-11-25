@@ -1,0 +1,31 @@
+{
+  "scope": "Controlled November original preparation selection query and two helper dependencies",
+  "identity": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "reference_local_changes": "none",
+    "game_version": "30261102_0",
+    "packed_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+    "settings": "Offline original-instruction execution using synthetic records. No game client, account, server, settings or overlays."
+  },
+  "method": {
+    "prior": "docs/preparation-admission-november-observations.json identified the November query and selection-state call. Its earlier upstream replay stubbed this dependency.",
+    "matcher": "artifacts/preparation-selection-f2c3/match.py",
+    "matcher_sha256": "bcafbb6b5c87a335378faf8c85c2baaf441fa5db6402586b03ff72a86948e0ec",
+    "match_result_sha256": "2c6559f37790b52a59689e351ee0ea17ad21eedddf35fc83e87def44194b948b",
+    "adapter": "artifacts/preparation-selection-f2c3/replay.py",
+    "adapter_sha256": "fe513671de5ac7318f65a46b4d69517d4ac2bb0f48ea5e29e12e362fd2abba11",
+    "result_sha256": "f730fa15a7edf925917fd3c15b6bd4ac71af6f13ca54f90bd94c24a503094fe5",
+    "mutation_result_sha256": "ed0f82f0676265b0ebd93905c0e8db048b0318c4128faba5e5b17ce5b45f2407",
+    "checks": "Both newly examined dependency spans have unique November matches to the identified October spans after masking relocated addresses. The November query and its three called spans have no declared generated patch, hook or wrap overlap. All 128 controlled cases and four branch mutations passed."
+  },
+  "observations": [
+    "The query returns false for a missing selection record, a disabled record, or a failed record consistency check.",
+    "For a valid record in tested mode 1, the selection-state helper returns that record without consulting the actor-table helper.",
+    "For tested mode 0, a valid record additionally requires an existing table actor with the tested eligibility bit set and a matching identity token. The query returns a boolean derived from the resulting reference.",
+    "The record consistency check depends on the record's address and two stored values. The bounded fixture computes matching and nonmatching controls; these fields do not by themselves establish semantic ownership or lifetime.",
+    "Bypassing record consistency, forcing the mode-1 path through actor validation, bypassing actor eligibility, or forcing identity equality is detected by the tests."
+  ],
+  "limits": "Selection records, actor table, flags and tokens are synthetic. Only modes 0 and 1 and one in-range table index were exercised. The live producers, record lifetime, other modes, malformed indices and pointers, current selection transitions, receipt boundaries and upstream menu policy are not established. Do not activate a live preparation provider from this evidence alone.",
+  "remaining": "Qualify live selection and actor/status producer semantics, menu and restriction contexts, receipt-scoped freshness and source loss. Reconcile these with the existing ordered receipt stream before enabling the baseline provider."
+}
