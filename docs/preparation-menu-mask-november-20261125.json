@@ -1,0 +1,25 @@
+{
+  "scope": "Controlled original November preparation menu-mask helper and traversal dependencies",
+  "identity": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "reference_local_changes": "none",
+    "game_version": "30261102_0",
+    "packed_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+    "settings": "Offline original instructions with synthetic linked records; no client, account, server, settings, or overlays."
+  },
+  "method": {
+    "prior": "docs/preparation-admission-november-observations.json used a synthetic menu query result. Earlier mapping identified this November helper and its caller.",
+    "adapter": "artifacts/preparation-menu-f2c3/replay.py",
+    "adapter_sha256": "e88b33a3b68eea9542705c5b3a318eee3372c8da6a6225ca4d55df856ca022ef",
+    "result_sha256": "01aa9de200a7fd52cd857f55977c5cd8f78f1836ffba75fd929e3ea5a3bd380a",
+    "checks": "The query and three executed traversal spans have no declared generated patch, hook, or wrap overlaps. Sixty-four controlled cases passed, including eight instruction-budget cases. Mask, type and hidden-entry mutation controls were detected."
+  },
+  "observations": [
+    "An empty synthetic chain returns false. A visible traversed entry returns true when its mask intersects the requested mask and its type differs from 14.",
+    "A traversed entry with a hidden byte set is ignored. A rejected first entry permits a qualifying second entry to return true.",
+    "The traversal helper skips nodes with its tested node byte set. A synthetic chain ending in such a node did not return within 1000 instructions. Its iterator remains pointed at that node after the helper finds no successor. This does not establish that a live list can have that shape."
+  ],
+  "limits": "The two-node chain, requested mask, types, node state, and visibility are synthetic. This does not establish live list invariants, field semantics, menu ownership, transition timing, or receipt freshness. The helper result only controls a selection-related request in the previously qualified upstream branch; it is not a direct gauge-dispatch rejection. No provider activation follows.",
+  "remaining": "Qualify live menu and restriction producers, actor and status identity, and receipt-scoped freshness. Determine whether live list invariants allow a skipped terminal node before drawing a runtime conclusion."
+}
