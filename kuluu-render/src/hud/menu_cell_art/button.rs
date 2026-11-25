@@ -12,13 +12,21 @@ use crate::hud::{
 pub(super) enum ExchangeButton {
     Confirm,
     Cancel,
+    Take,
+    Drop,
+    Exit,
+    Return,
 }
 
 impl ExchangeButton {
     pub(super) fn for_art(art: MenuCellArt) -> Option<Self> {
         match art {
-            MenuCellArt::Ok => Some(Self::Confirm),
+            MenuCellArt::Ok | MenuCellArt::OkPlain => Some(Self::Confirm),
             MenuCellArt::Cancel => Some(Self::Cancel),
+            MenuCellArt::Take => Some(Self::Take),
+            MenuCellArt::Drop => Some(Self::Drop),
+            MenuCellArt::Exit => Some(Self::Exit),
+            MenuCellArt::Return => Some(Self::Return),
             _ => None,
         }
     }
@@ -27,6 +35,10 @@ impl ExchangeButton {
         let (caption, color) = match self {
             Self::Confirm => ("OK", Color::Srgba(css::SPRING_GREEN)),
             Self::Cancel => ("Cancel", Color::Srgba(css::HOT_PINK)),
+            Self::Take => ("Take", Color::Srgba(css::SPRING_GREEN)),
+            Self::Drop => ("Drop", Color::Srgba(css::HOT_PINK)),
+            Self::Exit => ("Exit", Color::Srgba(css::AQUA)),
+            Self::Return => ("Return", Color::Srgba(css::AQUA)),
         };
         let color = if focused {
             tinted(color, FOCUS_TINT)
@@ -46,18 +58,49 @@ impl ExchangeButton {
                 Pickable::IGNORE,
             ))
             .with_children(|mark| match self {
-                Self::Confirm => {
+                Self::Confirm | Self::Take => {
                     mark.spawn(stroke(3.0, 7.0, color));
                     mark.spawn(stroke(3.0, 3.0, color));
                 }
-                Self::Cancel => {
+                Self::Cancel | Self::Drop => {
                     mark.spawn(stroke(10.0, 2.5, color));
+                }
+                Self::Exit | Self::Return => {
+                    mark.spawn((
+                        Node {
+                            width: Length::points(11.0).val(),
+                            height: Length::points(9.0).val(),
+                            position_type: PositionType::Relative,
+                            ..default()
+                        },
+                        Pickable::IGNORE,
+                    ))
+                    .with_children(|arrow| {
+                        arrow.spawn(positioned_stroke(2.0, 4.0, 9.0, 3.0, color));
+                        arrow.spawn(positioned_stroke(8.0, 0.0, 3.0, 6.0, color));
+                        for angle in [-0.65_f32, 0.65] {
+                            arrow.spawn((
+                                positioned_stroke(
+                                    0.0,
+                                    if angle < 0.0 { 2.0 } else { 5.0 },
+                                    5.0,
+                                    3.0,
+                                    color,
+                                ),
+                                UiTransform::from_rotation(Rot2::radians(angle)),
+                            ));
+                        }
+                    });
                 }
             });
         frame.spawn((
             Text::new(caption),
             MenuLabelFace,
-            style::text_font(Length::points(9.5)),
+            style::text_font(Length::points(if matches!(self, Self::Return) {
+                8.0
+            } else {
+                9.5
+            })),
             TextColor(if focused { theme::CURSOR } else { theme::TEXT }),
             TextLayout::no_wrap(),
             style::text_outline(),
@@ -69,6 +112,22 @@ impl ExchangeButton {
 fn stroke(width: f32, height: f32, color: Color) -> impl Bundle {
     (
         Node {
+            width: Length::points(width).val(),
+            height: Length::points(height).val(),
+            border_radius: BorderRadius::MAX,
+            ..default()
+        },
+        BackgroundColor(color),
+        Pickable::IGNORE,
+    )
+}
+
+fn positioned_stroke(left: f32, top: f32, width: f32, height: f32, color: Color) -> impl Bundle {
+    (
+        Node {
+            position_type: PositionType::Absolute,
+            left: Length::points(left).val(),
+            top: Length::points(top).val(),
             width: Length::points(width).val(),
             height: Length::points(height).val(),
             border_radius: BorderRadius::MAX,

@@ -1,0 +1,17 @@
+{
+  "scope": "Delivery action faces and captions. This does not score the full Delivery window or transaction behavior.",
+  "reference": {
+    "identity": "Clean 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2; binary 34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36; game 30261102_0, FFXiMain d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb.",
+    "settings": "Baseline, 1280x720 and requested 30 FPS; original fonts and textures, empty overrides, no graphical overlay. See artifacts/delivery-capacity-568a/observation.json and reference-effective.json.",
+    "scenario": "Surveythrr in own Mog House. Commands > Mog House > Delivery Box. ref-staged-gil.png shows the outgoing recipient OK focused and Exit idle. ref-receive-eight-settled.png shows incoming buttons idle. ref-seed-actions.png shows focused Take.",
+    "observation": "Cool square faces show one colored mark above each caption: green exclamation for OK and Take, pink dash for Drop, cyan left-bending arrow for Exit and Return. The selected face warms and retains its separate side pointer."
+  },
+  "kuluu": {
+    "source": "Rendered button.rs SHA256 13a7f8f29f0f1b6b88fa221c0d4c1477929d522d2e929b00eb8e3d4a06269643. Final button.rs SHA256 619d943cea1ecb5eabaecc2a0ebabe3e414ca7aa53a5cd48e38e6e216b736ad3 replaces two identical cyan literals with Bevy css::AQUA. owned.rs SHA256 6a6d744fb1928d760ccfd40d62d1fdfac3a3c3ec8f0dea3810fa0f387af82a06; delivery.rs c06d8c2ec8c1470b85db413cbd5264cd58fc883078eebeecbcd55bb8e87e34c0. Isolated checkout base 13316376 also included the earlier network-arrow change. The test checkout used a temporary unrelated test type annotation.",
+    "settings": "Minimum graphics, 30 FPS, baseline menu and 1280x720 logical window. Scales 1 and 2 used separate launches. Executable hashes and launch state are in artifacts/delivery-buttons-f2c3/scale1 and scale2.",
+    "fixture": "Surveytwor, leased account 1008, already in its Mog House. A single marked incoming Hatchet was staged while offline; no mail action was submitted. The marked row was removed offline. Full delivery rows, inventory and sampled pose match before and after byte-for-byte; fixture snapshots are in artifacts/delivery-buttons-f2c3.",
+    "result": "At both scales, the incoming row shows the three distinct colored marks with single captions; focused Take has a warm face and separate pointer. The outgoing row shows recipient OK and Exit, and focused recipient OK retains the pointer and warm face. The revised Return caption fits its face at both scales. Focus captures for outgoing and the first incoming version precede the Return-only size adjustment; revised incoming captures show final source.",
+    "comparison": "An isolated build selected ClientDatArtPlugin; artifacts/delivery-buttons-f2c3/dat/receive.png and send.png show installed sprite faces. Its identity.json records the binary hash.",
+    "limitations": "The owned faces use simpler bevels and geometric marks. The trial does not establish the unobserved reference focus states or the broader window's existing layout differences. At UI scale 2 the existing chat panel overlaps the detail area, outside the button slice."
+  }
+}

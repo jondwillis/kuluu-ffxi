@@ -1631,7 +1631,7 @@ mod tests {
     }
 
     #[test]
-    fn a_ready_grid_button_only_hides_its_own_fallback_caption() {
+    fn a_ready_button_only_hides_its_own_fallback_caption() {
         let mut app = delivery_app();
         app.world_mut()
             .resource_mut::<SceneState>()
@@ -1642,6 +1642,13 @@ mod tests {
             ..default()
         });
         app.world_mut().run_schedule(EnterGame);
+        let world = app.world_mut();
+        let mut layers = world.query::<(Entity, &MenuCellArt)>();
+        let exit = layers
+            .iter(world)
+            .find_map(|(entity, art)| (*art == MenuCellArt::Exit).then_some(entity))
+            .unwrap();
+        world.entity_mut(exit).remove::<MenuCellArt>();
         app.update();
         app.update();
         let world = app.world_mut();
@@ -1654,7 +1661,7 @@ mod tests {
         };
         assert_eq!(caption(BtnId::Send), Display::None);
         assert_eq!(caption(BtnId::Cancel), Display::None);
-        assert_eq!(caption(BtnId::RecipientOk), Display::Flex);
+        assert_eq!(caption(BtnId::RecipientOk), Display::None);
         assert_eq!(caption(BtnId::Exit), Display::Flex);
     }
 

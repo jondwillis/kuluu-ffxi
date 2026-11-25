@@ -161,7 +161,15 @@ mod tests {
     fn exchange_buttons_keep_one_visible_caption_in_each_focus_state() {
         let mut app = App::new();
         app.add_plugins(MenuCellArtPlugin);
-        for (art, expected) in [(MenuCellArt::Ok, "OK"), (MenuCellArt::Cancel, "Cancel")] {
+        for (art, expected) in [
+            (MenuCellArt::Ok, "OK"),
+            (MenuCellArt::OkPlain, "OK"),
+            (MenuCellArt::Cancel, "Cancel"),
+            (MenuCellArt::Take, "Take"),
+            (MenuCellArt::Drop, "Drop"),
+            (MenuCellArt::Exit, "Exit"),
+            (MenuCellArt::Return, "Return"),
+        ] {
             let (cell, layer, _, _) = exchange_cell(&mut app, art);
             for selected in [false, true] {
                 app.world_mut().get_mut::<MenuCellFocus>(cell).unwrap().0 = selected;
@@ -220,5 +228,56 @@ mod tests {
         assert!(faces(&app, layer).iter().all(|v| v.2.is_some()));
         assert_eq!(app.world().get::<ChildOf>(pointer).unwrap().parent(), layer);
         assert_eq!(app.world().get::<ChildOf>(item).unwrap().parent(), cell);
+    }
+
+    #[test]
+    fn delivery_actions_replace_owned_faces_when_dat_arrives() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let mut app = App::new();
+        app.init_resource::<Assets<Image>>()
+            .init_resource::<UiElementAtlas>()
+            .add_plugins(MenuCellArtPlugin);
+        let cells: Vec<_> = [
+            MenuCellArt::OkPlain,
+            MenuCellArt::Exit,
+            MenuCellArt::Take,
+            MenuCellArt::Drop,
+            MenuCellArt::Return,
+        ]
+        .into_iter()
+        .map(|art| exchange_cell(&mut app, art))
+        .collect();
+        app.update();
+        app.insert_resource(ClientDatCellArt);
+        app.update();
+        for &(_, layer, pointer, _) in &cells {
+            assert_eq!(app.world().get::<Children>(layer).unwrap().len(), 1);
+            assert_eq!(app.world().get::<ChildOf>(pointer).unwrap().parent(), layer);
+        }
+        app.insert_resource(UiElementDatRoot(Some(std::sync::Arc::new(root))));
+        app.update();
+        for &(_, layer, _, _) in &cells {
+            let world = app.world();
+            let variants: Vec<_> = world
+                .get::<Children>(layer)
+                .unwrap()
+                .iter()
+                .filter(|id| world.get::<MenuCellArtVariant>(*id).is_some())
+                .collect();
+            assert_eq!(variants.len(), 2);
+            assert!(variants.iter().all(|variant| world
+                .get::<Children>(*variant)
+                .unwrap()
+                .iter()
+                .any(|id| world.get::<ImageNode>(id).is_some())));
+        }
+        app.world_mut().remove_resource::<ClientDatCellArt>();
+        app.update();
+        for &(_, layer, pointer, _) in &cells {
+            assert_eq!(faces(&app, layer).len(), 2);
+            assert_eq!(app.world().get::<ChildOf>(pointer).unwrap().parent(), layer);
+        }
     }
 }
