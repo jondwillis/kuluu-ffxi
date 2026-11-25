@@ -148,6 +148,7 @@ pub fn dispatch_additional_effect_stages(
             file_id,
             PendingActionDispatch::Action {
                 actor_id: caster.id,
+                actor_entity: ev.actor,
                 target_id: Some(effect.target_id),
                 executor: CompletionExecutor::Flatten,
             },
@@ -331,6 +332,7 @@ mod tests {
                 actor_id: CASTER,
                 target_id: Some(HARE),
                 executor: CompletionExecutor::Flatten,
+                ..
             }
         ));
         assert_eq!(pending_kind(&world, CASTER), None);

@@ -1803,6 +1803,7 @@ impl ActionDatLru {
 enum PendingActionDispatch {
     Action {
         actor_id: u32,
+        actor_entity: Entity,
         target_id: Option<u32>,
         /// How the completion `main` runs.
         executor: CompletionExecutor,
@@ -2381,12 +2382,18 @@ pub fn poll_action_dat_tasks(
         match dispatch {
             PendingActionDispatch::Action {
                 actor_id,
+                actor_entity,
                 target_id,
                 executor,
             } => {
-                let Some(&actor_entity) = tracked.by_id.get(&actor_id) else {
+                let Some(&current_actor) = tracked.by_id.get(&actor_id) else {
                     continue;
                 };
+                // A server ID can identify a new actor by the time this item DAT loads.
+                if executor == CompletionExecutor::ItemTasks && current_actor != actor_entity {
+                    continue;
+                }
+                let actor_entity = current_actor;
                 let target_entity = target_id.and_then(|id| tracked.by_id.get(&id).copied());
                 let actor_routines = actor_routines_via_mut(actor_entity, &q_children, &q_actors);
                 apply_action_dispatch(
@@ -3662,6 +3669,7 @@ pub fn dispatch_action_started(
                 file_id,
                 PendingActionDispatch::Action {
                     actor_id,
+                    actor_entity,
                     target_id,
                     executor,
                 },
@@ -6313,6 +6321,66 @@ mod tests {
         let files: Vec<u32> = cache.pending.iter().map(|(file, _)| *file).collect();
         assert_eq!(files, [4942]);
         assert!(cache.tasks.contains_key(&4942));
+    }
+
+    #[test]
+    fn deferred_item_finish_does_not_follow_a_replaced_actor() {
+        let mut app = App::new();
+        app.add_message::<CutsceneMotionDone>()
+            .init_resource::<ActionDatCache>()
+            .init_resource::<crate::scene::TrackedEntities>()
+            .init_resource::<CutsceneCameraTasks>()
+            .init_resource::<crate::camera::CameraMode>()
+            .init_resource::<crate::snapshot::SceneState>()
+            .add_systems(Update, poll_action_dat_tasks);
+        let original = app.world_mut().spawn_empty().id();
+        let replacement = app.world_mut().spawn_empty().id();
+        let valid = app.world_mut().spawn_empty().id();
+        app.world_mut()
+            .resource_mut::<crate::scene::TrackedEntities>()
+            .by_id
+            .insert(ITEM_USER, replacement);
+        app.world_mut()
+            .resource_mut::<crate::scene::TrackedEntities>()
+            .by_id
+            .insert(ITEM_USER + 1, valid);
+        let mut cache = app.world_mut().resource_mut::<ActionDatCache>();
+        cache.lru.insert(
+            4942,
+            Arc::new(ParsedActionDat {
+                schedulers: vec![make_scheduler(
+                    *b"main",
+                    vec![stage(0, StageKind::Particle, 2, *b"test")],
+                )],
+                assets: Arc::new(ActionAssets::default()),
+                cameras: Default::default(),
+            }),
+        );
+        cache.pending.push((
+            4942,
+            PendingActionDispatch::Action {
+                actor_id: ITEM_USER,
+                actor_entity: original,
+                target_id: None,
+                executor: CompletionExecutor::ItemTasks,
+            },
+        ));
+        cache.pending.push((
+            4942,
+            PendingActionDispatch::Action {
+                actor_id: ITEM_USER + 1,
+                actor_entity: valid,
+                target_id: None,
+                executor: CompletionExecutor::ItemTasks,
+            },
+        ));
+        app.update();
+        assert!(app.world().resource::<ActionDatCache>().pending.is_empty());
+        assert!(!app
+            .world()
+            .entity(replacement)
+            .contains::<ActiveSchedulers>());
+        assert!(app.world().entity(valid).contains::<ActiveSchedulers>());
     }
 
     // A 0x0B SoundOnTarget is the victim's impact, a 0x53 SoundOnCaster the attacker's whoosh;
