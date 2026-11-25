@@ -1,0 +1,13 @@
+{
+  "scope": "Bounded original actor return-stack and integer-work observations with synthetic state.",
+  "identity": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game_version": "30261102_0",
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "original_text_sha256": "eac3ab436626b7f3930649e21e9f3b5495dbd971d839690872532e16717db993",
+    "adapter_overlap": "No declared generated patch, hook, or wrapper intersects the 181 reached instructions."
+  },
+  "return_stack": "A prepared actor nested a call, queued a higher-priority request, switched task and returned. Selected slot, stack depth and program counter matched October at each boundary. Resetting depth before the switch changed the result.",
+  "integer_work": "For four boundary values, two selected task slots wrote different values through the same actor-local work table. November matched October.",
+  "limits": "Synthetic actor and instruction bytes do not establish distinct-actor isolation, live event reachability, rendered behavior, or a paired Kuluu trial."
+}
