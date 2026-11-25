@@ -1,0 +1,29 @@
+{
+  "scope": "Bounded static lead search for authored forecast requests, not executable lifecycle evidence",
+  "identity": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game_version": "30261102_0",
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "lower_jeuno_event_dat_sha256": "94a10cf70dffa1de440dfe728ed7d327520842626bd0643bd18908c0ce3b3956",
+    "opcode_metadata_sha256": "a4fd9264a154e6e92b96b149c46e558ee8aac2458731a1868a382a71213f610a",
+    "overlays": []
+  },
+  "method": {
+    "script": "artifacts/forecast-branch-f2c3/scan.py",
+    "script_sha256": "132bd0bbab50abeab7e413768ce8ace86351eeb61338dd3f0f80ca6537e9dd44",
+    "result": "artifacts/forecast-branch-f2c3/leads.json",
+    "result_sha256": "1c13d6486fe9cbc71e51c4c76ec60ddf44b24a55d6a1316c996c05d71121a4f2",
+    "limits": "Explore fixed-width metadata, absolute branches, conditional alternatives, calls and returns. Follow fallthrough after yields as a lead only. Bound each nonzero, non-65535 entry to 128 steps, 1500 distinct states and four nested calls. Stop at unsupported jumps or widths and terminal operations. Conditional values, actor scheduling, request acceptance, event triggering and callback timing are not modeled. Legacy opcode metadata is a locator, not independent original-binary evidence. Step-limit and call-depth cutoffs are not separately counted."
+  },
+  "result": {
+    "zone_directories": 299,
+    "event_blocks": 22087,
+    "nonzero_entries_examined": 62174,
+    "entries_with_forecast_candidates": 235,
+    "multi_actor_request_candidates": 0,
+    "entries_with_state_limit_hit": 198,
+    "entries_with_three_request_and_read_candidate_sites": 233,
+    "example": "Zone 245, event 10012, actor 17780853 has a candidate route through three request/read pairs. The third request path crosses 33 unconstrained conditionals and assumes continuation after yields. A separate raw-DAT check confirmed all six candidate opcode/mode byte sequences at their scanned sites; it did not validate the route."
+  },
+  "limits_and_next_step": "Candidate paths do not prove that their conditions are mutually satisfiable, that the named event can be triggered, or that multiple requests overlap. The scan excludes ID zero and 65535, other event sources, unsupported dispatch, deeper paths and unmodeled dynamic widths. Validate the zone 245 candidate against original instruction decoding and a controlled real event trace. Capture request, callback, consumption and scope-cleanup order; use a separate candidate or controlled fixture for simultaneous actors. Keep failed callback ownership and native behavior unqualified until those checks pass."
+}
