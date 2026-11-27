@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-7m8.9.18.13",
+  "scope": "Identified November original post-admission item request branches. Controlled execution only; no live client or visible presentation.",
+  "identity": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "packed_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+    "settings": "Offline synthetic storage; no graphics, fonts, textures, addons, overlays, account or server."
+  },
+  "provenance": {
+    "prior_source": "docs/item-preparation-inputs.json and artifacts/feature-census-item-duration/report.json",
+    "prior_report_sha256": "4eba93a865b841e848fc639b8710809f97c04c4ace0b229596b2ae6ee450c3aa",
+    "matching": "Caller and both builders have unique address-masked October-to-November matches. Caller includes its failure-return tail.",
+    "initializer_matching": "Two initializer-shaped spans match. The unique item caller directly identifies the executed initializer.",
+    "span_sha256": {
+      "item_use": "41da5dcc1e25866a5aabf77f71d24c52946305c1b89c30a0b7ae4394aaa5f7de",
+      "request_standard": "dfc3a0c6b54707ab4e05228fe2ea514fcecdc894f4131c812537e9f9c9e4f51f",
+      "request_alternate_container": "d2295c4b8ec4b791f82ab4acbe0551620656e413116e4a257c578806e2eba860",
+      "called_initializer": "964d4b970c0af7e80007cfcd358667b7600b8518aa10a0445a4b7404290f8d34"
+    },
+    "private_evidence_sha256": {
+      "match.py": "9647d39f77002c363ad1d2b55aabf3d96b319a61c02494cadd573a060bb32f0a",
+      "matches.private.json": "1499caa4b5fbcf2757050571bfee502e442a24793d56ac27a7feb961ce8ca306",
+      "replay.py": "e3fca2f0febb4ef569e06a4a978c0a05d348faa16e847793729cec4dcbad3072",
+      "replay.private.json": "eacaf4d4ca03a52ed5ddadf9b3014bfa7a45c43851e0ee399dd577cb0ef3375a",
+      "mutation.stderr": "7d4caec3ddc66a34ecd8a75475b7d68590739c965f91884b8402d6fdd9508fca"
+    },
+    "interpreter": "Private research environment: Unicorn2.1.4, pefile2024.8.26, Capstone5.0.7; host execution.",
+    "patch_overlaps": [],
+    "hook_wrap_overlaps": []
+  },
+  "method": {
+    "executed": "Original post-admission caller stage, gauge initializer, ordinary builder and alternate-container builder.",
+    "synthetic": "Item timing scalar, target record, stack, gauge storage and request-manager presence.",
+    "stubbed": "Restriction result, menu request, command allocation and queue submission.",
+    "cases": 18,
+    "parameters": "Containers0/3; scalars0/4/16; absent manager, failed allocation, and successful allocation.",
+    "mutation_control": "Removing the initializer call fails the positive-budget trace assertion. Zero-budget controls still pass.",
+    "restricted_attempts": "Two restricted probes exited132 before results. Approved host execution passed; no game process was launched."
+  },
+  "observations": [
+    "Positive item scalars initialize item kind1 and total/remaining to scalar times20 before command allocation.",
+    "An absent request manager returns failure while initialized gauge state remains unchanged.",
+    "Allocation failure returns failure without resetting initialized gauge state.",
+    "Successful allocation queues the request after initialization. The builder returns success regardless of the stubbed queue return value.",
+    "A zero scalar skips initialization and preserves preexisting synthetic gauge fields.",
+    "Both tested container branches have the same preparation-before-request order."
+  ],
+  "limits": [
+    "Admission was bypassed at an identified interior stage; live item eligibility remains unqualified.",
+    "The menu helper was stubbed. Pane visibility, animation, timing, clock advancement and live failure were not observed.",
+    "Kuluu channel Full and Closed are host contracts. These cases do not establish correspondence to either original failure.",
+    "Queue return behavior does not establish transport delivery, server acceptance, inventory consumption or authoritative outcomes.",
+    "Alternate-container execution is synthetic; it does not qualify that complete live route."
+  ],
+  "next": [
+    "Use qualified positive-budget ordering for an explicit local intent provider after independent eligibility checks.",
+    "Preserve clock/presenter ownership; qualify native phase mapping under7m8.9.18.3.",
+    "Run fresh paired Potion, X-Potion, refusal and interruption checks after desktop access returns."
+  ]
+}
