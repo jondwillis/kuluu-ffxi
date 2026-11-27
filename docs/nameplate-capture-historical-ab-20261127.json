@@ -102,7 +102,7 @@
     "actual_zone_game_time": 785979583,
     "actual_zone_phase": "15:32:55"
   },
-  "conclusion": "Original-source controlled orbit reproduces all-label dropout. Cause and full current-path acceptance remain open.",
+  "conclusion": "Pure original reproduces all-label dropout. Order-only and current MSAA4 controls retain names; original same-phase causal control and current visible-transition acceptance remain open.",
   "implementation": "No production source change.",
   "qualified_original_window_transition": {
     "trial": "artifacts/nameplate-cdx27-l",
@@ -139,6 +139,59 @@
     "patch": "artifacts/nameplate-cdx27-historical/order-only.patch",
     "scope": "Three processed-frame pass registrations and shared ordering helper. Original single-entry nameplate pipeline cache unchanged.",
     "tests": "2 processed_frame_order tests passed.",
-    "status": "App build in progress; no runtime result."
+    "status": "Stable fresh trial retains names; exact-phase original repeat pending. No causal pass.",
+    "executable_sha256": "410504c60640e6e12545a54559f8234ce9e296a9e54d9c6b3b4367c1c6b73ae0",
+    "build_receipt": "artifacts/nameplate-cdx27-historical/order-build-receipt.json",
+    "excluded_trial": {
+      "trial": "artifacts/nameplate-cdx27-n",
+      "cause": "All16 frames show Downloading data; stage remained zoning until clock restoration. A clock packet and published world snapshot were insufficient readiness.",
+      "weather": "1, versus original2. No local override in this excluded attempt.",
+      "clock_restore": "!addtime0, rezone and getter1795792040 match host1795792040.7. Shared clock lease released and workers notified.",
+      "exit": {
+        "returncode": 0,
+        "exe_unchanged": true
+      }
+    },
+    "stable_fresh_trial": {
+      "trial": "artifacts/nameplate-cdx27-o",
+      "receipt": "artifacts/nameplate-cdx27-o/stable-phase-run.json",
+      "observation": "All16 exact-yaw samples retain self labels and visible NPC labels.",
+      "actual_phase": "16:15\u201316:22, later than original15:34; provisional until original same-phase repeat.",
+      "camera_vs_original": {
+        "max_eye_distance_yalms": 3.162277661172129e-05,
+        "fov_values": [
+          "1.0034915208816528"
+        ]
+      },
+      "weather_control": "Existing local //weather2, feedback Clouds; host-only diagnostic.",
+      "clock_operator_receipt": "artifacts/monster-families-cdx27/batch2/clock-window.json",
+      "exit": {
+        "returncode": 0,
+        "exe_unchanged": true
+      }
+    }
+  },
+  "current_source_msaa4_control": {
+    "trial": "artifacts/nameplate-cdx27-p",
+    "pid": 11497,
+    "executable_sha256": "f750a7daf5fe1df2d1c12cc9981d087db02dfdb4d8de73715439ec1f0ddd6ce2",
+    "source": "Same frozen root source as current_source_control.",
+    "graphics_diff_vs_current_AAOff": {
+      "anti_aliasing": [
+        "Off",
+        "Msaa4"
+      ]
+    },
+    "receipt": "artifacts/nameplate-cdx27-p/stable-phase-run.json",
+    "route": "offscreen_image",
+    "observation": "All16 exact-yaw samples retain self and visible NPC nameplates; unrelated chat/minimap/HUD retained.",
+    "retarget_admissions": 24,
+    "camera_restorations": 24,
+    "clock_and_weather": "Natural clock and server weather; no local override.",
+    "exit": {
+      "returncode": 0,
+      "exe_unchanged": true
+    },
+    "reader_handback": "Root notified after normal exit and unchanged executable SHA."
   }
 }
