@@ -13950,6 +13950,25 @@
    "identity": "november",
    "evidence": "docs/monster-animation-family-trials-batch2-20261127.json",
    "reason": "Tunnel Worm424 on actor17186832 shows orange converging rays and gold points while preparing Tremors427. The synchronized Kuluu capture covers the same full preparation interval without those lights. The bursts start12milliseconds apart and begin before the request. Scope is the monster-centered ready effect; target-bound finish particles and fine pose timing remain unqualified. Reference4cb22de, game30261102_0, Kuluu f750a7da."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster special move: Bandersnatch Howling body poses and order (owned-target first-person trial)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "evidence": "docs/monster-animation-family-trials-batch3-20261127.json: hound_howling and graphics_provenance;120 per-frame hashes",
+   "reason": "Model364/ability465 shows crouch, bow, upright head raise, release and recovery in both owned-target first-person trials. Only body poses and order are matched. Fine timing remains unverified in its separate row. Ready lights remain fk50.43; the selection ring remains zft9."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster special move: Bandersnatch Howling fine phase timing and event latency",
+   "status": "unverified",
+   "reason_class": "undecided",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "evidence": "docs/monster-animation-family-trials-batch3-20261127.json: hound_howling and graphics_provenance",
+   "reason": "Reference sampling is median0.254s/max0.538s; Kuluu is median0.243s/max0.285s. These samples do not establish fine phase timing or event latency. Collect a qualified timing trial before classification; no timing defect is inferred."
   }
  ]
 }
