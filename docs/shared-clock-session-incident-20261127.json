@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "scope": "Observed cross-session side effect of coordinated shared-clock latch; further shared-clock shifts stopped.",
+  "operator": "implement-cdx27-monsters",
+  "account": 1008,
+  "character": 11,
+  "clock_lease_owner": "implement-cdx27-capture",
+  "nonce": "1o7p-05db-afternoon-20261127-w",
+  "target_server_epoch": 1795790311,
+  "actual_shift": {
+    "offset": -6644,
+    "sent_at": 1795796955.347372,
+    "acknowledged_at": 1795796955.824845,
+    "server_epoch": 1795790311,
+    "vana": 785979511
+  },
+  "actual_restoration": {
+    "restore_sent_at": 1795796964.8673012,
+    "duration_seconds": 9.51992917060852,
+    "ack_server_epoch": 1795796965,
+    "ack_vana": 785986165,
+    "getter_status": "pending",
+    "restore_cause": "validated world marker"
+  },
+  "world_ready": {
+    "nonce": "1o7p-05db-afternoon-20261127-w",
+    "actor": "implement-cdx27-capture",
+    "published_host": 1795796964.827213,
+    "pid": 69710,
+    "in_zone": true,
+    "world_png_sha256": "7dd54898b5abec7f3b8b5b4af9bb39988cafb607400b380b8c53ea188fcb28e7",
+    "latched_time_events": [
+      {
+        "type": "vana_time_synced",
+        "game_time": 785979517
+      },
+      {
+        "type": "vana_time_synced",
+        "game_time": 785979517
+      }
+    ]
+  },
+  "observed_effect": "Map cleanupSessions removed four connected characters after clock restoration. Original operator subsequently echoed commands locally without server responses; reconnect required. Kuluu char12 retained its session.",
+  "exact_log_excerpt": [
+    "[11/27/26 16:29:25:510][map][debug] Clearing map server session for player: 'Surveyref' in zone: 'West_Ronfaure' (On other map server = No) (cleanupSessions:241)",
+    "[11/27/26 16:29:25:520][map][debug] CZone:: West_Ronfaure DecreaseZoneCounter <1> Surveyref (DecreaseZoneCounter:632)",
+    "[11/27/26 16:29:25:535][map][debug] Clearing map server session for player: 'Surveytwor' in zone: 'Southern_San_dOria' (On other map server = No) (cleanupSessions:241)",
+    "[11/27/26 16:29:25:542][map][debug] CZone:: Southern_San_dOria DecreaseZoneCounter <3> Surveytwor (DecreaseZoneCounter:632)",
+    "[11/27/26 16:29:25:562][map][debug] Clearing map server session for player: 'Surveyfivr' in zone: 'Southern_San_dOria' (On other map server = No) (cleanupSessions:241)",
+    "[11/27/26 16:29:25:569][map][debug] CZone:: Southern_San_dOria DecreaseZoneCounter <2> Surveyfivr (DecreaseZoneCounter:632)",
+    "[11/27/26 16:29:25:584][map][debug] Clearing map server session for player: 'Shadenative' in zone: 'Southern_San_dOria' (On other map server = No) (cleanupSessions:241)",
+    "[11/27/26 16:29:25:600][map][debug] CZone:: Southern_San_dOria DecreaseZoneCounter <1> Shadenative (DecreaseZoneCounter:632)"
+  ],
+  "excerpt_sha256": "400eb356e93da7889fcf9951a57fb7a4a207180e252c53d6455ef7571a36852b",
+  "artifact_path": "artifacts/monster-families-cdx27/batch4/clock-session-cleanup-excerpt.log",
+  "decision": "No further shared-clock shifts. Use natural phase or an isolated server. Do not drive or restore foreign accounts.",
+  "receipt_contract": "Actual zero acknowledgement published immediately before optional getter. Missing getter leaves pending status and preserves confirmed ACK.",
+  "limitation": "The excerpt shows session removal coincident with clock restoration. Underlying cleanup time arithmetic has not been audited here."
+}
