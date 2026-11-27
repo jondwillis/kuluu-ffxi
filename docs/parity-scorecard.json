@@ -115,11 +115,10 @@
   {
    "family": "slash-commands",
    "scenario": "/random with no argument, outdoors",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-1yjl.3",
-   "evidence": "docs/slash-command-november-retrial-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference displayed the named dice roll. The tested Kuluu executable reported that /random was unsupported.",
+   "evidence": "docs/slash-command-november-retrial-observations.json (reference r20.png); artifacts/random-e0d9/after-random.png",
+   "reason": "Re-trial 2026-11-27 (kuluu-next-1yjl.3): Kuluu 2c178b9d, minimal-ui, Bastok Mines, printed 'Dice roll! Shadenative rolls 701!' as the last log line in near-white mode 121. Reference r20.png (pin 4cb22de, game 30261102_0, baseline) shows 'Dice roll! Surveyref rolls 652!' in the same form, colour and placement.",
    "identity": "november"
   },
   {
