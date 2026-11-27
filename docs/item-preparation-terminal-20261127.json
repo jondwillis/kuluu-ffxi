@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-7m8.9.18.13",
+  "scope": "Original item-start preservation and interruption removal request, plus one retained live interruption packet/frame join.",
+  "identity": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869"
+  },
+  "original_execution": {
+    "cases": 72,
+    "inputs": "Kinds8/9/10; ca, sp and another low word; with/without upper bits; local/other actor; present/absent gauge object.",
+    "authority": "Unique address-masked matches of previously identified original local-action dispatch and item-end helper.",
+    "executed": "Shared received-action interior and item-end helper.",
+    "stubbed": "Local actor resolver, downstream actor presentation, unrelated spell/ability helpers and final menu-removal operation.",
+    "source_spans": {
+      "local_actions": "63d60d9ea81419fd1722273321553088049fd83bd4f8cfe49af6d26a201be760",
+      "item_end": "b0a5f181ea8965b543c5e30d04c33af8d2d8e04e051d768434de208455339dc7"
+    },
+    "artifact_sha256": {
+      "match-terminal.py": "49504b78ea8a414b4287e919f4d594ab57323d0122de2d0b37463d3d4cfcaf4e",
+      "matches-terminal.private.json": "7c218246d0ca1e3c92155819cee22cde8fd3efe76c0c4aaf3eea53fa17de305e",
+      "replay-terminal.py": "fdd72f6e34e26ac4a89c736a5046ed5bfd1ab6c1f4d4de90747b663841c0c519",
+      "terminal.private.json": "b90a4d869d663bb1c9ccf45f2b5f0fd4b315174162dd826c98bebec760b0aba0"
+    },
+    "patch_overlaps": [],
+    "hook_wrap_overlaps": [],
+    "adapter_correction": "Initial non-item control lacked its synthetic result record and failed before completing. The corrected72-case run passed."
+  },
+  "observations": [
+    "For category9 and the local actor, a parameter with low word ca preserves the existing item preparation state.",
+    "A different low word invokes the item-end helper. Upper parameter bits do not change this selection.",
+    "That helper requests shared gauge-menu removal only when its gauge-object provider is present.",
+    "Other actors and tested category8/10 controls do not invoke the item-end helper.",
+    "The item-end helper requests menu removal; it does not directly reset the inspected gauge counters."
+  ],
+  "retained_live_control": {
+    "source": "docs/item-preparation-inputs.json: november_terminal_controls",
+    "samples": "artifacts/item-gauge-control-f2c3/samples.json",
+    "samples_sha256": "0adced27a140e4b9b4b0a371e93708161dee519893f886f97a53c782086e4c06",
+    "start": {
+      "sample_bracket": 426,
+      "actor": 7,
+      "target": 7,
+      "kind": 9,
+      "parameter_low_word": "ca",
+      "first_value": 4120
+    },
+    "interruption": {
+      "sample_bracket": 555,
+      "actor": 7,
+      "target": 7,
+      "kind": 9,
+      "parameter_low_word": "sp",
+      "first_value": 0
+    },
+    "visible_state": "Sample555 has40 remaining; sample556 is inactive. This brackets receipt/frame order without identifying exact scanout."
+  },
+  "limits": [
+    "Synthetic execution starts after upstream admission. It does not qualify live identity, target, status or session-admission producers.",
+    "Final menu removal and non-item helpers are stubbed. Their internal effects and visual transition timing are not established.",
+    "The existing live control covers one X-Potion movement interruption, not all item terminals or modifiers.",
+    "No native clock mapping or current Kuluu parity is established."
+  ],
+  "intended_integration": "An optional item receipt publisher can preserve ca starts and emit semantic End for admitted local category9 non-ca receipts. Preserve unrelated spell ownership."
+}
