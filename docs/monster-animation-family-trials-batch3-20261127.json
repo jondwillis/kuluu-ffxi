@@ -64,7 +64,7 @@
       "key_drive_port": 9659,
       "agent_socket": "/tmp/monster-cdx27-b3-agent.sock",
       "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
-      "graphics_profile": "saved with private empty HOME (Low defaults)",
+      "graphics_profile": "saved explicit Reference/Low3D settings; runtime-persisted values verified",
       "menu_profile": "baseline",
       "window": [
         1280,
@@ -342,5 +342,158 @@
     "path": "artifacts/monster-families-cdx27/batch3/artifact-hashes.json",
     "sha256": "950d56e56698dd79f4578299c0f1ed374353712542dedc28995c41b0de91e3ab",
     "files": 552
+  },
+  "graphics_provenance": {
+    "saved_input": {
+      "path": "artifacts/monster-families-cdx27/batch3/saved-graphics.json",
+      "sha256": "64052bed161a2e591e308580f7a914f6410cba78b7582e9c3f974f31b2344df3"
+    },
+    "runtime_persisted": {
+      "path": "artifacts/monster-families-cdx27/batch3/n1/home/Library/Application Support/kuluu/graphics.json",
+      "sha256": "434078c45f170bb75e578fcc506a227faa5cd4e171db706a09d87e3a5ab7577a",
+      "mtime": 1795793514.423122,
+      "ready_mtime": 1795793523.3536415,
+      "value_equal_to_saved_input": true
+    },
+    "effective_values": {
+      "preset": "Low",
+      "fidelity": "Reference",
+      "shadow_map_size": 1024,
+      "shadow_cascade_count": 2,
+      "shadow_max_distance": 200.0,
+      "anti_aliasing": "Off",
+      "dlss_quality": "Auto",
+      "neural_uplift": false,
+      "nr_intensity": 1.01,
+      "nr_local_tone_strength": 1.0,
+      "nr_structure_strength": 1.0,
+      "dlss_menu_enabled": false,
+      "job_display": false,
+      "mob_hp_under": false,
+      "ignore_knockback_self": false,
+      "texture_filtering": "Vanilla",
+      "bloom_intensity": 0.0,
+      "volumetric_fog": false,
+      "fog_step_count": 32,
+      "draw_distance_scale": 1.0,
+      "vsync": true,
+      "vibration": true,
+      "fps_cap": 30,
+      "fov_deg": 57.49583,
+      "ui_scale": 1.0,
+      "camera_spring": true,
+      "camera_leash_yalms": 0.0,
+      "chat_layout": "Unified",
+      "debug_chat": false,
+      "dynamic_lights": "Vanilla",
+      "shadowed_lights": 2,
+      "light_flicker": true,
+      "model_light_count": 8,
+      "character_render_path": "FfxiFaithful",
+      "realistic_character_lighting": false,
+      "faithful_shadow_receive": true,
+      "character_shadow_cast": false,
+      "zone_shadow_cast": false,
+      "depth_of_field": false,
+      "dof_aperture_f_stops": 2.8,
+      "zone_line_display": "Off",
+      "enhanced_actor_arrival": false,
+      "minimap_radar": "Vanilla",
+      "render_scale": 1.0,
+      "fullscreen": false,
+      "windowed_fullscreen": false
+    },
+    "effective_basis": "Private input file was written before launch. GraphicsStore parses explicit fields, reconciles fidelity, inserts loaded resource and persists the live GraphicsSettings resource. Persisted file has runtime serde field order, predates READY and remains Reference. No graphics interaction was sent.",
+    "frozen_source_root": "/private/tmp/kuluu-cdx27-flex",
+    "frozen_source_sha256": {
+      "kuluu/src/graphics_store.rs": "e1da1c4c23bc10200eb71334e48dac2a24f756cd91663d43c2de1717ea9bdb3d",
+      "kuluu/src/view_native/mod.rs": "f5872e1d184aaf3083f563ec874c39ce63c29f45fb5623a95e991019a1087f63",
+      "kuluu-render/src/graphics/settings.rs": "7e8f427bc4ea117d36f0ba5a1a8bd57aae40ccbd7cebd72a381f3dc52bfaf825",
+      "kuluu-render/src/lib.rs": "c5cafd977b2cea23f9b3cf8f17b41773ae28f0dd90eae8777f863911743c1796",
+      "kuluu-render/src/actor_pose.rs": "5b05dcf8cca6e12ba4b2f1cf3c29443498f3ee684796c84a0732e514d1c839e4",
+      "kuluu-render/src/actor_motion.rs": "300dc828f800030e9f5fa997484ac884a6ef5d667c2e9474afe8da757fef4490",
+      "kuluu-render/src/ffxi_actor_render.rs": "6a9f3d75da44e8079f151782b8570cbcbfe91f0974e2f483d0fbf74c0b2c264d",
+      "kuluu-render/src/scheduler_runtime.rs": "21c51fffc8e4ced36cc01401ed39f5625a97806464f1a70c3849428215dcc7b9",
+      "kuluu-render/src/particle_sim.rs": "229348905e04bf81ca5c011f20b67af51a50936452d63c50f68861049d5ade5e",
+      "kuluu-render/src/ffxi_particle_material.rs": "79b75f70871db0ad3e81021b7f144cc98ffcd9f01ea9e1783c6c7e9973df479d"
+    },
+    "policy_audit": [
+      {
+        "file": "kuluu/src/graphics_store.rs",
+        "lines": [
+          83,
+          219,
+          224,
+          251
+        ],
+        "finding": "Explicit fields load without reapplying the Low preset; reconcile_fidelity changes nonreference selections. Persistence serializes the live resource."
+      },
+      {
+        "file": "kuluu/src/view_native/mod.rs",
+        "lines": [
+          337,
+          595
+        ],
+        "finding": "Loaded graphics resource is inserted directly."
+      },
+      {
+        "file": "kuluu-render/src/graphics/settings.rs",
+        "lines": [
+          1024,
+          1542
+        ],
+        "finding": "Reference clamp fixes baseline texture, lighting, FOV and enhancement settings. Low quality is a cost preset, not an animation/FX toggle."
+      },
+      {
+        "file": "kuluu-render/src/lib.rs",
+        "lines": [
+          270,
+          272
+        ],
+        "finding": "Baseline pose policy ACTOR_BASELINE and role admission ObservedSeven are explicit defaults."
+      },
+      {
+        "file": "kuluu-render/src/actor_pose.rs",
+        "lines": [
+          121,
+          131,
+          136
+        ],
+        "finding": "Pose context uses typed pose policy and shared clock; no quality/fidelity/LOD suppression branch."
+      },
+      {
+        "file": "kuluu-render/src/ffxi_actor_render.rs",
+        "lines": [
+          3075,
+          5814,
+          7733,
+          7908
+        ],
+        "finding": "GraphicsSettings consumers control shadow casting, texture filtering, lighting and point-light count. No Low preset animation or actor LOD branch."
+      },
+      {
+        "file": "kuluu-render/src/scheduler_runtime.rs",
+        "lines": [
+          82,
+          2981,
+          3023
+        ],
+        "finding": "Skeletal divisor2 is fixed. Production GraphicsSettings dependency affects self-knockback only; no Low effect suppression."
+      },
+      {
+        "file": "kuluu-render/src/particle_sim.rs",
+        "finding": "GraphicsSettings references occur in tests. Production particle simulation has no quality/fidelity preset suppression."
+      },
+      {
+        "file": "kuluu-render/src/ffxi_particle_material.rs",
+        "lines": [
+          307,
+          311
+        ],
+        "finding": "GraphicsSettings controls enhanced lamp soft-glow blending; no ready-effect suppression."
+      }
+    ],
+    "reference_mapping": "Original baseline flags retain game LOD, fps divisor2, 1x1 draw distance and enhancements off. Effective original settings match baseline manifest. Both near-range actors are visible. This mapping qualifies the scoped visible pose/order comparison, not full pixel rendering or exact timing.",
+    "ready_effect_policy": "The explicit Reference/Low settings do not gate scheduler or particle admission. Ready-effect absence is not explained by Low preset suppression in this frozen source."
   }
 }
