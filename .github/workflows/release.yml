@@ -205,6 +205,9 @@ jobs:
       RUSTFLAGS: "-C target-feature=+crt-static"
     steps:
       - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
       - uses: ./.github/actions/setup-build
         with:
           cache-key: release-windows
@@ -219,7 +222,7 @@ jobs:
         # into a separate .pdb, so the .exe ships lean without a strip step.
         run: |
           New-Item -ItemType Directory -Force -Path dist | Out-Null
-          Compress-Archive -Path target/release/kuluu.exe -DestinationPath "dist/kuluu-$env:TAG-x86_64-windows.zip"
+          python scripts/package-windows.py target/release/kuluu.exe "dist/kuluu-$env:TAG-x86_64-windows.zip"
 
       - name: Check packaged Windows executable
         env:
@@ -251,6 +254,9 @@ jobs:
       RUSTFLAGS: "-C target-feature=+crt-static"
     steps:
       - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
       - uses: ./.github/actions/setup-build
         with:
           cache-key: release-windows-arm
@@ -263,7 +269,7 @@ jobs:
           TAG: ${{ needs.setup.outputs.tag }}
         run: |
           New-Item -ItemType Directory -Force -Path dist | Out-Null
-          Compress-Archive -Path target/release/kuluu.exe -DestinationPath "dist/kuluu-$env:TAG-aarch64-windows.zip"
+          python scripts/package-windows.py target/release/kuluu.exe "dist/kuluu-$env:TAG-aarch64-windows.zip"
 
       - name: Check packaged Windows executable
         env:
@@ -305,7 +311,9 @@ jobs:
           TAG: ${{ needs.setup.outputs.tag }}
         run: |
           mkdir -p dist
+          python3 scripts/package-notices.py kuluu-viewer-wasm/dist/THIRD_PARTY_NOTICES browser-wasm
           ( cd kuluu-viewer-wasm/dist && zip -r "../../dist/kuluu-viewer-wasm-${TAG}.zip" . )
+          python3 scripts/check-package-notices.py "dist/kuluu-viewer-wasm-${TAG}.zip" --profile browser-wasm
 
       - uses: actions/upload-artifact@v7
         with:

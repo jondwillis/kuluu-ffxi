@@ -403,6 +403,13 @@
         "sha256": "b4a6c3e4faab8773f4ff761d56451646409f29abedd68f05d38c2df667d3c582"
       },
       "notice": "kuluu-render/assets/fonts/DejaVu-LICENSE.txt"
+    },
+    {
+      "asset": {
+        "path": "kuluu-render/assets/fonts/DejaVuSansCondensed-BoldOblique.ttf",
+        "sha256": "43f9fd6b77edf174553cf94857c77c63de7ddb0c6751fd1390e73223518e128f"
+      },
+      "notice": "kuluu-render/assets/fonts/DejaVu-LICENSE.txt"
     }
   ],
   "other_assets": {
@@ -526,15 +533,80 @@
   "package_scope": {
     "reviewed_scripts": [
       {
+        "path": "Cargo.toml",
+        "sha256": "1d0f4fe3f72041645fbdaef1ed910e5599c32e8a9e745387c47fa8d2f69b0ad3"
+      },
+      {
         "path": "scripts/package-linux.sh",
-        "sha256": "5a7b2ba75cfbdb3f41a97a23af7bf50831e8129afc5dba733091dc114ef24696"
+        "sha256": "1ed394df4d24aca3c9233c2a1962481098159117ab9e424dc3b82d259b911509"
       },
       {
         "path": "scripts/package-macos.sh",
-        "sha256": "37f931c96561ffc7f721c8fe56a0b3544ecf26685e25668fc232a51224974133"
+        "sha256": "7470746c072d65615874e456d8dfffcf5ffb6dd5dc26cfad2f14b10acc3a6894"
+      },
+      {
+        "path": "scripts/package-windows.py",
+        "sha256": "54fac979fe06d153aa7133a24e59d086e105e406a85d5ca1c8901044a1d7e110"
+      },
+      {
+        "path": "scripts/package-notices.py",
+        "sha256": "79109ab1599ee2d8f3babe1cb5dabd3b6a3bdfb1fc279efdc2612538617b7e41"
+      },
+      {
+        "path": "scripts/check-package-notices.py",
+        "sha256": "f2d0bcb8c042bb6ddc89f388e7a994d22086056da1b92a8439652b53831c92e5"
+      },
+      {
+        "path": ".github/workflows/release.yml",
+        "sha256": "41e946126efdce672ee72e09bec1793ccf6ca73098950ddb7c5ea87c88d5b6fc"
+      },
+      {
+        "path": ".github/workflows/release-wasm.yml",
+        "sha256": "908960dda7e7ad16b5dd3732308922e360b5de2987ca451f11e34c4640be811d"
       }
     ],
-    "observation": "These scripts stage executables and branding but no license or attribution files. This is an artifact-coverage observation, not a legal-compliance conclusion.",
+    "release_artifact_notice_profiles": {
+      "native-window": {
+        "features": "kuluu --no-default-features --features native-window; DLSS is excluded.",
+        "targets": [
+          "x86_64-unknown-linux-gnu",
+          "aarch64-unknown-linux-gnu",
+          "aarch64-apple-darwin",
+          "x86_64-pc-windows-msvc",
+          "aarch64-pc-windows-msvc"
+        ],
+        "exclusions": [
+          "The pinned reference executable and its notices are not shipped in Kuluu release archives.",
+          "Optional DLSS and neural-uplift components are disabled by this feature selection."
+        ],
+        "notices": [
+          "LICENSE",
+          "vendor/server/LICENSE",
+          "vendor/cab/LICENSE",
+          "vendor/bevy_framepace/LICENSE-MIT",
+          "vendor/bevy_framepace/LICENSE-APACHE",
+          "vendor/recastnavigation-rs/LICENSE.txt",
+          "vendor/recastnavigation-rs/recastnavigation/License.txt",
+          "kuluu-render/assets/fonts/DejaVu-LICENSE.txt"
+        ]
+      },
+      "browser-wasm": {
+        "features": "kuluu-viewer-wasm with its declared Bevy webgl2 renderer features.",
+        "targets": [
+          "browser wasm bundle"
+        ],
+        "exclusions": [
+          "The pinned reference executable and its notices are not shipped in Kuluu release archives.",
+          "Native-only audio, frame pacing, navigation, and DLSS components are not in the browser viewer dependency graph."
+        ],
+        "notices": [
+          "LICENSE",
+          "vendor/server/LICENSE",
+          "kuluu-render/assets/fonts/DejaVu-LICENSE.txt"
+        ]
+      }
+    },
+    "observation": "Release archives carry the source-inventory notices selected for each workflow feature profile. This coverage does not establish complete dependency notices or legal clearance.",
     "followup": "kuluu-next-8d5l"
   },
   "limits": [

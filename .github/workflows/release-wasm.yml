@@ -54,7 +54,9 @@ jobs:
       - name: Package
         run: |
           mkdir -p dist
+          python3 scripts/package-notices.py kuluu-viewer-wasm/dist/THIRD_PARTY_NOTICES browser-wasm
           ( cd kuluu-viewer-wasm/dist && zip -r "../../dist/kuluu-viewer-wasm.zip" . )
+          python3 scripts/check-package-notices.py dist/kuluu-viewer-wasm.zip --profile browser-wasm
 
       - uses: actions/upload-artifact@v7
         with:

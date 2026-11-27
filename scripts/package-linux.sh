@@ -16,4 +16,6 @@ for size in 16 24 32 48 64 128 256 512; do
     mkdir -p "$destination"
     cp "$repo/kuluu/assets/branding/png/kuluu-$size.png" "$destination/$app_id.png"
 done
-tar -C "$stage" -czf "$archive" kuluu install-local.sh share
+python3 "$repo/scripts/package-notices.py" "$stage/THIRD_PARTY_NOTICES" native-window
+COPYFILE_DISABLE=1 tar -C "$stage" -czf "$archive" kuluu install-local.sh share THIRD_PARTY_NOTICES
+python3 "$repo/scripts/check-package-notices.py" "$archive" --profile native-window

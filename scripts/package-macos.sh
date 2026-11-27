@@ -12,6 +12,8 @@ mkdir -p "$contents/MacOS" "$contents/Resources"
 install -m 755 "$binary" "$stage/kuluu"
 install -m 755 "$binary" "$contents/MacOS/kuluu"
 cp "$repo/kuluu/assets/branding/kuluu.icns" "$contents/Resources/kuluu.icns"
+python3 "$repo/scripts/package-notices.py" "$stage/THIRD_PARTY_NOTICES" native-window
+cp -R "$stage/THIRD_PARTY_NOTICES" "$contents/Resources/ThirdPartyNotices"
 python3 - "$contents/Info.plist" "$version" <<'PY'
 import plistlib
 import sys
@@ -31,4 +33,5 @@ Path(sys.argv[1]).write_bytes(plistlib.dumps({
 }))
 PY
 codesign --force --sign - "$stage/Kuluu.app"
-tar -C "$stage" -czf "$archive" kuluu Kuluu.app
+COPYFILE_DISABLE=1 tar -C "$stage" -czf "$archive" kuluu Kuluu.app THIRD_PARTY_NOTICES
+python3 "$repo/scripts/check-package-notices.py" "$archive" --profile native-window --layout macos
