@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-eww3.4",
+  "scope": "Static layout and preserved menu behavior; no scorecard row status changes.",
+  "candidate": {
+    "base_commit": "2ba2f436da1fb708c2a69f167a0b5513a9ce0a2e",
+    "patch_sha256": "050898d79cfbf3acd762d3a313817c989d3a7f2bdecf7deeb21d78a3796232aa",
+    "executable_sha256": "f750a7daf5fe1df2d1c12cc9981d087db02dfdb4d8de73715439ec1f0ddd6ce2",
+    "features": [
+      "native-window",
+      "relay"
+    ],
+    "source_files": {
+      "kuluu-render/src/hud/catalogue_menu.rs": "75106e22aeb9df331b5f8f9c83f2033990f11687c5f1c051aee21230f5b5ab31",
+      "kuluu-render/src/hud/catalogue_menu/categories.rs": "8e760e3a181e9a629d1083614dbb5194032cab84d51cee8fa58ce944ed7783c9",
+      "kuluu-render/src/hud/catalogue_layout.rs": "6c2592126c6bfa2bfb28201673234b22444c94f7d5764186c6ae388a434f6ccc",
+      "kuluu-render/src/hud/layout.rs": "db4605c41fb868c433d4fb656b05fc7d98e1d69f4a565b968b41024bcde94050",
+      "kuluu-render/src/hud/menu_list.rs": "71d6600056367ebe2826d015fbca448b2389239fb41efa21936e3fceb2e5229a"
+    }
+  },
+  "reference": {
+    "source_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "settings": "Recorded effective baseline settings, original UI and empty overrides; static captures reused.",
+    "observations": [
+      "docs/catalogue-menu-owned-lists.md#recorded-reference",
+      "artifacts/flex-53b/empty-reference/white.png",
+      "artifacts/parity-survey-61fc/w4/ref1/jt1.png",
+      "artifacts/parity-survey-61fc/w8/ref2/ws2.png",
+      "artifacts/zdd3229-a40b/r11-menu.png"
+    ]
+  },
+  "kuluu_fixture": {
+    "character": "Surveytwon",
+    "character_id": 12,
+    "job": "WHM99",
+    "game_view": "Read-only installed asset symlinks and private empty USER.",
+    "profiles": "baseline menus, isolated Minimum graphics, 30 FPS requested, muted",
+    "viewports": [
+      {
+        "logical": [
+          1280,
+          720
+        ],
+        "capture": [
+          2560,
+          1440
+        ],
+        "ui_scale": 1.0
+      },
+      {
+        "logical": [
+          960,
+          600
+        ],
+        "capture": [
+          1920,
+          1200
+        ],
+        "ui_scale": 1.5
+      }
+    ],
+    "staging": "Moved only the owned character from vendor stall to outdoor town pose for an empty-world menu capture.",
+    "restoration": "Both clients exited zero. All32 character-table scopes exactly match the pre-login snapshot; account offline.",
+    "snapshot_sha256": "3eaf5b09f419a12dcecd6e99b35d96c1109d60c21c6a92b5284f0d53e0c0cca9",
+    "restored_snapshot_sha256": "3eaf5b09f419a12dcecd6e99b35d96c1109d60c21c6a92b5284f0d53e0c0cca9"
+  },
+  "checks": {
+    "focused_catalogue": {
+      "passed": 71,
+      "ignored": 13
+    },
+    "explicit_november_cursor_dat": {
+      "passed": 2
+    },
+    "client_build": "passed",
+    "source_shape": "passed; kuluu-render Val::Px lines883 to876",
+    "format_and_diff": "passed",
+    "comment_review": "Owned changes reviewed against docs/comment-policy.md."
+  },
+  "observed_cases": [
+    {
+      "case": "Magic categories",
+      "result": "Eight categories keep order, upper-right grouping and initial White Magic focus."
+    },
+    {
+      "case": "White Magic",
+      "result": "Eleven readable rows retain order; Down selects CureII and cost24, hover selects CureIII and cost46 without activation."
+    },
+    {
+      "case": "Completed chat anchor",
+      "result": "The list moves above the exposed chat line and returns to the collapsed anchor. Counters remain above the self panel."
+    },
+    {
+      "case": "Abilities and Traits",
+      "result": "Six categories retain order. Opening Traits retains the selected category and shows one content pointer."
+    },
+    {
+      "case": "Commands",
+      "result": "Self target has seven rows. The empty-ground click opens five rows at Chat with no target. Escape closes the surface."
+    },
+    {
+      "case": "Small viewport",
+      "result": "At960x600 and UI scale1.5, category/list/counter panes remain inside the viewport with readable rows and preserved focus."
+    }
+  ],
+  "captures": {
+    "scale1/magic-categories.png": "2f4ce4d82eb4b7d4ce7d2cad33e0f61cb112dd0b1cd231db73ef1a19d2afc841",
+    "scale1/white.png": "ec5b4cc4f4677a75a0649ce5dd3972aab4efcc7661965a0cb6015a486c33b0c4",
+    "scale1/white-next.png": "6882d704bde7edabe6c04b23f85ac475637f4115490d893f913af6b4688a03c8",
+    "scale1/white-hover.png": "ab58cfff9954f45524fd80531e3c9cb02a3dc89a9a4b691100fb5ddda783272d",
+    "scale1/exposed-white.png": "437223d079c29ec10c50ff110b5ab3f2ea91955c31d97dc04f9e456277cfd409",
+    "scale1/abilities-categories.png": "74cefae510d1b13030b330652c334d17463e6d14df37ff42cab004afd682d592",
+    "scale1/traits.png": "785c42aa584882a2cc0d232eda901e2519d0bd739dba240e97cd09a70fa36015",
+    "scale1/commands-self.png": "587b402e55e49d48b13e5589f9db9495cb744c3271a5199bb5453cff78955553",
+    "scale1/quick-empty-world.png": "11b0c084f799dafa1503471ced5c529c9937f924a834368a2ef3fa389d0c897f",
+    "scale1/quick-closed.png": "e65bd88c032b98895545794538bac15e04781c386382a82d3c66bae78948a878",
+    "scale15/magic-categories.png": "996b730cbdd4d33fb945542a239d5fd46d67026d66e1d833e127177db3e75407",
+    "scale15/white.png": "092535bdfe172b773290d55f90172972006195fce539ee18f6ec03015fe3ff66",
+    "scale15/white-next.png": "e143748489764c7a3c4a375d440f3f8d69de71a0174679698e983655f9d65321",
+    "scale15/closed.png": "3da3adc7cb718dd859d20baca0fa8adde396846a7f51125b1a105c9a93c19974"
+  },
+  "limits": [
+    "The vendor-stall empty-click attempts selected actors and are excluded from untargeted acceptance.",
+    "Reference and Kuluu jobs, scene and item contents differ in some static captures; comparisons cover layout roles and order only.",
+    "Target-relative TP placement remains with kuluu-next-zdd.29.66.",
+    "No timing, audio, packet-order or whole-menu fidelity claim is made."
+  ]
+}

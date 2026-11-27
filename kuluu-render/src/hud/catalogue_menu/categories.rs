@@ -61,9 +61,14 @@ mod tests {
     use bevy::camera::{ComputedCameraValues, RenderTargetInfo, Viewport};
 
     #[test]
-    fn completed_category_layout_keeps_the_shared_pane_width_at_different_scales() {
+    fn completed_grid_keeps_categories_and_anchored_content_independent() {
         for scale in [1.0, 2.0] {
-            for ui_scale in [1.0, 1.5] {
+            for (ui_scale, width, height, exposed) in [
+                (1.0, 1280.0, 720.0, false),
+                (1.0, 1280.0, 720.0, true),
+                (1.5, 960.0, 600.0, true),
+                (1.5, 1920.0, 1080.0, false),
+            ] {
                 let mut app = App::new();
                 app.add_plugins((
                     MinimalPlugins,
@@ -78,7 +83,14 @@ mod tests {
                     crate::hud::layout::HudLayoutPlugin::new(Startup),
                 ));
                 app.insert_resource(UiScale(ui_scale));
-                let physical = UVec2::new((1280.0 * scale) as u32, (720.0 * scale) as u32);
+                let physical = UVec2::new((width * scale) as u32, (height * scale) as u32);
+                let viewport = Vec2::new(width, height) / ui_scale;
+                let geometry = super::super::super::catalogue_layout::CatalogueChatGeometry {
+                    viewport,
+                    exposed_top: exposed.then_some(viewport.y - 80.0),
+                    collapsed_bottom: viewport.y - 16.0,
+                };
+                let self_top = viewport.y - 50.0;
                 app.world_mut().spawn((
                     Camera2d,
                     Camera {
@@ -123,10 +135,25 @@ mod tests {
                 let root = providers
                     .projection(MenuRoute::Magic, MenuPageId::ROOT)
                     .unwrap();
-                app.world_mut()
+                let mut panes = Vec::new();
+                let surface = app
+                    .world_mut()
                     .commands()
                     .spawn((HudPlace::at(HudRegion::Window), catalogue_surface_node()))
-                    .with_children(|surface| spawn(surface, MenuRoute::Magic, root, 0, true));
+                    .with_children(|surface| {
+                        spawn(surface, MenuRoute::Magic, root, 0, true);
+                        panes.push(
+                            surface
+                                .spawn((CataloguePanel, content_panel_node(geometry.top())))
+                                .id(),
+                        );
+                        panes.push(
+                            surface
+                                .spawn((CataloguePanel, counter_panel_node(self_top)))
+                                .id(),
+                        );
+                    })
+                    .id();
                 app.world_mut().flush();
                 app.finish();
                 app.cleanup();
@@ -156,11 +183,43 @@ mod tests {
                 let column = parent.parent();
                 let size = world.get::<ComputedNode>(column).unwrap().size();
                 assert!((size.x - expected).abs() < 1.0);
-                let top = world.get::<UiGlobalTransform>(column).unwrap().translation.y
+                let top = world
+                    .get::<UiGlobalTransform>(column)
+                    .unwrap()
+                    .translation
+                    .y
                     - size.y * 0.5;
                 let expected_top = style::space::BELOW_TOP_ROW.pt() * scale * ui_scale;
                 assert!((top - expected_top).abs() < 1.0, "top={top}");
-                let surface = world.get::<ChildOf>(column).unwrap().parent();
+                assert_eq!(world.get::<ChildOf>(column).unwrap().parent(), surface);
+                for (index, pane) in panes.into_iter().enumerate() {
+                    assert_eq!(world.get::<ChildOf>(pane).unwrap().parent(), surface);
+                    assert_eq!(
+                        world.get::<Node>(pane).unwrap().position_type,
+                        PositionType::Relative
+                    );
+                    let computed = world.get::<ComputedNode>(pane).unwrap();
+                    let center = world.get::<UiGlobalTransform>(pane).unwrap().translation;
+                    let min = center - computed.size() * 0.5;
+                    let max = center + computed.size() * 0.5;
+                    let factor = scale * ui_scale;
+                    if index == 0 {
+                        assert!((min.x - style::space::MARGIN.pt() * factor).abs() < 1.0);
+                        assert!((min.y - geometry.top() * factor).abs() < 1.0);
+                        assert!((computed.size().y - CATALOGUE_HEIGHT * factor).abs() < 1.0);
+                    } else {
+                        assert!(
+                            (max.x - (physical.x as f32 - style::space::MARGIN.pt() * factor))
+                                .abs()
+                                < 1.0
+                        );
+                        assert!(
+                            (max.y - (self_top - style::space::GUTTER.pt()) * factor).abs() < 1.0
+                        );
+                    }
+                    assert!(min.cmpge(Vec2::ZERO).all());
+                    assert!(max.cmple(physical.as_vec2()).all());
+                }
                 let region = world.get::<ChildOf>(surface).unwrap().parent();
                 assert_eq!(world.get::<HudRegion>(region), Some(&HudRegion::Window));
             }

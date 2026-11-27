@@ -10,6 +10,17 @@ The category selection remains emphasized while Traits owns the pointer.
 Spell and ability content keep their existing icons, counters, source qualification, and presentation gates.
 These lists retain the modern outlined-label treatment selected for Commands.
 
+The catalogue surface uses one grid cell for independently anchored panes.
+Categories and options retain their shared flex column at the upper right.
+Content follows completed chat geometry; counters follow completed self-panel geometry.
+Pane sizes and fixed insets use the shared HUD scale.
+Only prepared art and pointer layers retain absolute placement.
+
+Every pane remains below the same surface and readiness request.
+This preserves atomic visibility, image readiness, pointer identity, and source-loss cleanup.
+Moving a pane into another HUD region would sever that ownership contract.
+The grid changes layout without transferring input, command, or presentation ownership.
+
 ## Recorded reference
 
 Static reference captures use commit `4cb22de1a9997df324e0b25e77bd2eda1dac0ef2`, executable SHA-256

@@ -864,17 +864,21 @@ fn load_cursor(
 
 fn catalogue_surface_node() -> Node {
     Node {
-        position_type: PositionType::Absolute,
+        display: Display::Grid,
         width: Val::Percent(100.0),
         height: Val::Percent(100.0),
-        flex_direction: FlexDirection::Column,
-        align_items: AlignItems::FlexEnd,
+        grid_template_columns: vec![GridTrack::flex(1.0)],
+        grid_template_rows: vec![GridTrack::flex(1.0)],
         ..default()
     }
 }
 
 fn right_menu_column() -> Node {
     Node {
+        grid_row: GridPlacement::start(1),
+        grid_column: GridPlacement::start(1),
+        align_self: AlignSelf::Start,
+        justify_self: JustifySelf::End,
         width: style::space::PANEL_WIDTH.val(),
         flex_direction: FlexDirection::Column,
         margin: UiRect {
@@ -882,6 +886,40 @@ fn right_menu_column() -> Node {
             top: style::space::BELOW_TOP_ROW.val(),
             ..default()
         },
+        ..default()
+    }
+}
+
+fn content_panel_node(top: f32) -> Node {
+    Node {
+        grid_row: GridPlacement::start(1),
+        grid_column: GridPlacement::start(1),
+        align_self: AlignSelf::Start,
+        justify_self: JustifySelf::Start,
+        margin: UiRect {
+            left: style::space::MARGIN.val(),
+            top: Val::Px(top),
+            ..default()
+        },
+        width: style::Length::points(CATALOGUE_WIDTH).val(),
+        height: style::Length::points(CATALOGUE_HEIGHT).val(),
+        ..default()
+    }
+}
+
+fn counter_panel_node(self_top: f32) -> Node {
+    Node {
+        grid_row: GridPlacement::start(1),
+        grid_column: GridPlacement::start(1),
+        align_self: AlignSelf::Start,
+        justify_self: JustifySelf::End,
+        margin: UiRect {
+            right: style::space::PANEL_COLUMN_RIGHT.val(),
+            top: Val::Px(self_top - COUNTER_PANE_HEIGHT - style::space::GUTTER.pt()),
+            ..default()
+        },
+        width: style::Length::points(COUNTER_PANE_WIDTH).val(),
+        height: style::Length::points(COUNTER_PANE_HEIGHT).val(),
         ..default()
     }
 }
@@ -1382,14 +1420,7 @@ fn paint(
             );
         }
         if page != MenuPageId::ROOT {
-            let node = Node {
-                position_type: PositionType::Absolute,
-                left: style::space::MARGIN.val(),
-                top: Val::Px(geometry.top()),
-                width: Val::Px(CATALOGUE_WIDTH),
-                height: Val::Px(CATALOGUE_HEIGHT),
-                ..default()
-            };
+            let node = content_panel_node(geometry.top());
             surface
                 .spawn((CataloguePanel, node))
                 .with_children(|panel| {
@@ -1525,14 +1556,7 @@ fn paint(
             if let Some(self_top) = self_top {
                 let lines = &resolved.counter_lines;
                 if !lines.is_empty() {
-                    let node = Node {
-                        position_type: PositionType::Absolute,
-                        right: style::space::PANEL_COLUMN_RIGHT.val(),
-                        top: Val::Px(self_top - COUNTER_PANE_HEIGHT - style::space::GUTTER.pt()),
-                        width: Val::Px(COUNTER_PANE_WIDTH),
-                        height: Val::Px(COUNTER_PANE_HEIGHT),
-                        ..default()
-                    };
+                    let node = counter_panel_node(self_top);
                     surface
                         .spawn((CataloguePanel, node))
                         .with_children(|panel| {
@@ -3698,12 +3722,11 @@ pub(super) mod tests {
                 Option<&super::super::layout::HudPlace>,
                 Option<&super::super::menu::MainMenu>,
             ), With<CataloguePanel>>();
-            assert!(q
-                .iter(world)
-                .any(|(node, column, menu)| node.height == Val::Px(200.0)
-                    && node.top == Val::Px(504.0)
-                    && column.is_none()
-                    && menu.is_none()));
+            assert!(q.iter(world).any(|(node, column, menu)| node.height
+                == style::Length::points(CATALOGUE_HEIGHT).val()
+                && node.margin.top == Val::Px(504.0)
+                && column.is_none()
+                && menu.is_none()));
         }
         app.world_mut()
             .get_mut::<ComputedNode>(solo)
@@ -3731,13 +3754,13 @@ pub(super) mod tests {
             let matches = counters
                 .iter(world)
                 .filter(|node| {
-                    node.height == Val::Px(COUNTER_PANE_HEIGHT)
-                        && node.width == Val::Px(COUNTER_PANE_WIDTH)
+                    node.height == style::Length::points(COUNTER_PANE_HEIGHT).val()
+                        && node.width == style::Length::points(COUNTER_PANE_WIDTH).val()
                 })
                 .collect::<Vec<_>>();
             assert_eq!(matches.len(), usize::from(top.is_some()));
             if top.is_some() {
-                assert_eq!(matches[0].top, Val::Px(pane_top));
+                assert_eq!(matches[0].margin.top, Val::Px(pane_top));
             }
         };
         app.world_mut().entity_mut(solo).insert((
