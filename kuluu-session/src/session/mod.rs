@@ -7798,8 +7798,11 @@ fn mes_basic_resource_name(
             .map(str::to_string)
             .unwrap_or_else(|| format!("skill #{id}")),
         sysmes::MesBasicResource::JobAbility => ability_name(id),
-        sysmes::MesBasicResource::StatusEffect => ffxi_vocab::status_names::lookup(id as u16)
-            .map(str::to_string)
+        // The install's noun keeps the table's own case ("stun", "Protect").
+        // The built-in names are capitalized menu forms and stay a fallback.
+        sysmes::MesBasicResource::StatusEffect => tables
+            .status_noun(id as u16)
+            .or_else(|| ffxi_vocab::status_names::lookup(id as u16).map(str::to_string))
             .unwrap_or_else(|| format!("status #{id}")),
         // The install's adjective form ("paralyzed"). Without the install table
         // the noun is the closest wording left.
@@ -7823,8 +7826,8 @@ pub(crate) struct MesBasicTables {
     /// built-in table drops ("Utsusemi: Ichi"). `None` when the install's
     /// spell catalog could not be read.
     spell_names: Option<std::collections::HashMap<u16, String>>,
-    /// The install's status-effect name table, which holds the adjective
-    /// forms the "is <status>" lines print.
+    /// The install's status-effect name table, which holds the noun and
+    /// adjective forms that battle lines print.
     status_names: Option<sysmes::StatusNameDat>,
     /// The install's combat-skill name table, whose upper entries are the
     /// `/check` difficulty phrases.
@@ -7887,6 +7890,11 @@ impl MesBasicTables {
     /// 64..=71, from the install table.
     fn check_phrase(&self, id: u32) -> Option<String> {
         self.skill_names.as_ref()?.check_phrase(id as usize)
+    }
+
+    /// A status effect's noun form ("stun") from the install table.
+    fn status_noun(&self, status_id: u16) -> Option<String> {
+        self.status_names.as_ref()?.noun(status_id)
     }
 
     /// A status effect's adjective form ("paralyzed") from the install table.

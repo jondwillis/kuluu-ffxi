@@ -227,36 +227,54 @@ pub enum MesBasicResource {
     StatusAdjective,
 }
 
-/// The status-effect name table, `ROM/27/74.DAT` on the horizonxi-2023 row.
-/// Entry `id` holds the effect's noun ("paralysis") and entry
-/// `id + ADJECTIVE_OFFSET` its adjective ("paralyzed"), which is the form
-/// the basic-message table's "is <status>" lines print.
-pub const STATUS_NAME_FILE_ID: u32 = 7029;
-const STATUS_ADJECTIVE_OFFSET: usize = 512;
+/// The English status-effect name table, `ROM/180/102.DAT` on the
+/// retail-2026-10 and retail-2026-11 installs. The original status loader
+/// selects it (docs/feature-census-status-effects.json). Row `id` is a
+/// `d_msg` entry whose first field is the noun a gain or wear-off line
+/// prints ("stun", "Protect") and whose second field is the adjective an
+/// "is <status>" line prints ("stunned", "weighed down").
+pub const STATUS_NAME_FILE_ID: u32 = 55732;
+const STATUS_NOUN_FIELD: usize = 0;
+const STATUS_ADJECTIVE_FIELD: usize = 1;
 const STATUS_NAME_PROBE_INDEX: usize = 4;
 const STATUS_NAME_PROBE_TEXT: &str = "paralysis";
 
 pub struct StatusNameDat {
-    dat: StringDat,
+    rows: Vec<Vec<u8>>,
 }
 
 impl StatusNameDat {
     pub fn open(root: &crate::DatRoot) -> Option<Self> {
         let path = root.resolve(STATUS_NAME_FILE_ID).ok()?.path_under(root);
-        let bytes = std::fs::read(path).ok()?;
-        let dat = StringDat::parse(&bytes).ok()?;
-        dat.text(STATUS_NAME_PROBE_INDEX)?
-            .eq_ignore_ascii_case(STATUS_NAME_PROBE_TEXT)
-            .then_some(Self { dat })
+        Self::parse(&std::fs::read(path).ok()?)
+    }
+
+    /// `None` unless `bytes` is a `d_msg` table whose paralysis row reads
+    /// "paralysis".
+    pub fn parse(bytes: &[u8]) -> Option<Self> {
+        let rows = crate::menu_text::parse_dmsg_entries(bytes).ok()?;
+        let table = Self { rows };
+        table
+            .field(STATUS_NAME_PROBE_INDEX as u16, STATUS_NOUN_FIELD)?
+            .eq(STATUS_NAME_PROBE_TEXT)
+            .then_some(table)
+    }
+
+    /// The effect's noun form, `None` for a placeholder or absent entry.
+    pub fn noun(&self, status_id: u16) -> Option<String> {
+        self.field(status_id, STATUS_NOUN_FIELD)
     }
 
     /// The effect's adjective form, `None` for a placeholder or absent entry.
     pub fn adjective(&self, status_id: u16) -> Option<String> {
-        let text = self
-            .dat
-            .text(STATUS_ADJECTIVE_OFFSET + status_id as usize)?;
+        self.field(status_id, STATUS_ADJECTIVE_FIELD)
+    }
+
+    fn field(&self, status_id: u16, field: usize) -> Option<String> {
+        let text = crate::key_item_text::text(self.rows.get(status_id as usize)?, field)?;
         let placeholder = text.is_empty()
-            || text == "(None)"
+            || text == "."
+            || (text.starts_with('(') && text.ends_with(')'))
             || (text.starts_with("ST") && text[2..].bytes().all(|b| b.is_ascii_digit()));
         (!placeholder).then_some(text)
     }
@@ -1161,5 +1179,49 @@ mod tests {
         let entry = b"\x1fy\x1c\x07 finds \x01\x05'\x82\x87\x80\x80 at \x0a\x07.";
         let line = compose(entry, &SysMesParams::default()).line;
         assert_eq!(line.to_plain(), " finds  at 0.");
+    }
+
+    /// The reference gain, wear-off and "is no longer" lines name these forms
+    /// (kuluu-next-f6s0.35.1 paired trials). Self-skips without game files.
+    #[test]
+    fn install_status_names_keep_the_table_case_and_adjectives() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        let Some(names) = StatusNameDat::open(&root) else {
+            eprintln!("SKIP (real-DAT guard): status name table {STATUS_NAME_FILE_ID} not read");
+            return;
+        };
+        let cases: [(u16, &str, &str); 12] = [
+            (3, "poison", "poisoned"),
+            (10, "stun", "stunned"),
+            (12, "weight", "weighed down"),
+            (13, "slow", "slowed"),
+            (16, "amnesia", "amnesic"),
+            (28, "terror", "terrorized"),
+            (40, "Protect", "Protect"),
+            (41, "Shell", "Shell"),
+            (42, "Regen", "regenerating"),
+            (177, "encumbrance", "encumbered"),
+            (251, "Food", "Food"),
+            (259, "encumbrance", "encumbered"),
+        ];
+        for (id, noun, adjective) in cases {
+            assert_eq!(names.noun(id).as_deref(), Some(noun), "noun {id}");
+            assert_eq!(
+                names.adjective(id).as_deref(),
+                Some(adjective),
+                "adjective {id}"
+            );
+        }
+        for marker_row in [24, 232, 244, 255, 372, 640, 1023, 4096] {
+            assert_eq!(names.noun(marker_row), None, "row {marker_row}");
+        }
+    }
+
+    #[test]
+    fn status_names_reject_a_table_without_the_paralysis_row() {
+        assert!(StatusNameDat::parse(b"d_msg\0\0\0").is_none());
+        assert!(StatusNameDat::parse(b"XISTRING").is_none());
     }
 }

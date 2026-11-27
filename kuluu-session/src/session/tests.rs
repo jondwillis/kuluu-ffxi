@@ -8923,6 +8923,48 @@ fn resist_and_effect_gain_lines_are_unchanged() {
     );
 }
 
+/// Gain lines name the effect with the install table's noun and its case,
+/// as the reference prints them: "gains the effect of stun." and
+/// "encumbrance" for both Encumbrance ids. Self-skips without game files.
+#[test]
+fn gain_lines_use_the_install_status_noun() {
+    let Some(root) = test_dat_root() else {
+        eprintln!("skipping: no FFXI install");
+        return;
+    };
+    let Some(table) = MesBasicTables::open(&root) else {
+        eprintln!("skipping: install has no basic-message table");
+        return;
+    };
+    const TARGET_GAINS_EFFECT: u16 = 266;
+    let cases: [(i64, &str); 6] = [
+        (10, "stun"),
+        (28, "terror"),
+        (177, "encumbrance"),
+        (259, "encumbrance"),
+        (40, "Protect"),
+        (251, "Food"),
+    ];
+    for (status, noun) in cases {
+        let mut numbers = [0i64; sysmes::PARAM_SLOTS];
+        numbers[MES_PARAM_MAIN_VALUE] = status;
+        let lines = super::compose_mes_basic(
+            Some(&table),
+            TARGET_GAINS_EFFECT,
+            "Surveynat",
+            "Surveynat",
+            true,
+            true,
+            numbers,
+            "Surveynat",
+        )
+        .expect("gain line composes");
+        let texts: Vec<&str> = lines.iter().map(|l| l.text.as_str()).collect();
+        let expected = format!("Surveynat gains the effect of {noun}.");
+        assert_eq!(texts, [expected.as_str()], "status {status}");
+    }
+}
+
 /// Every item the event line names is its own green span, in the line's own
 /// wording (kuluu-next-yxn4.25).
 #[test]
