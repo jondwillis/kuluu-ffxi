@@ -235,8 +235,7 @@ pub enum Advance {
     /// list and its storage windows, and reopens the Mog Menu when the list
     /// closes (docs/moogle-storage-observations.md).
     OpenStorageList,
-    /// An unimplemented row: surface `notice` as a system chat line and keep the
-    /// menu open with `frame`.
+    /// No local action is emitted; keep `frame` open and carry `notice` for diagnostics.
     Stub {
         notice: &'static str,
         frame: DialogState,

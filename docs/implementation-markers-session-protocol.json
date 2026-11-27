@@ -1,0 +1,423 @@
+{
+  "schema_version": 1,
+  "scope": "Review of all 39 retained Session and protocol hits in the implementation-marker scan. Source dispositions do not establish runtime parity.",
+  "reference_boundary": "No client, reference process, account, settings, database, server, or game asset was changed or driven. The live event test was inspected but not run.",
+  "source_commit": "e706198b03cf59dbfc33076118d16035161a0bea",
+  "scan": {
+    "path": "artifacts/implementation-marker-audit/hits.json",
+    "sha256": "7413abc79625c7b8efae55c544b0b66858e7b5baf738b64d44a4e7a5fda81030"
+  },
+  "source_sha256": {
+    "ffxi-proto/src/decode/login.rs": "c3ad0684302bd42aef6d58c5fb948d78f7e83971db22863cbe37e6e2c1730aa6",
+    "ffxi-proto/src/decode/widescan.rs": "27f9293cb8ceb44007b88db5ec7d1e51e1ab7922088e08c8664248f71359cecb",
+    "kuluu-session/src/event_dialog.rs": "857fcfd4bbe1e67992a9dc73a5cc8c4199a06baf0af6c4107d8d825a452c92d3",
+    "kuluu-session/src/local_menu.rs": "4849bc77264ae7138f77e785540214da83c45fb533b59eeb386345ad933656d8",
+    "kuluu-session/src/pol_inhouse.rs": "b89c3c502b09f1322cc7b917bdf0208d0295fa902a4ef9514328456cb6937429",
+    "kuluu-session/src/session/mod.rs": "083d697c8021db236daf2817931c4bc15c8876f198454ad4ff2071d7b8871960",
+    "kuluu-session/src/session/tests.rs": "153a02bcb7b7f20f4c65a90f2faa429518eaae203cc4dba8dd3826cce09f1a8c",
+    "kuluu-session/src/session/treasure.rs": "e392bb3ff8570a7ae04695e3ad7ec318ad9325c5036f20688599095209aad145",
+    "kuluu-session/src/state.rs": "1a5a803aab7e1fd68b778d345c58c8e5cc3826833903549c6d9d9ae142903ef8",
+    "kuluu-session/tests/event_531_live.rs": "64be6427bb20a3e8b368aee4e36bac764108721e640c4911ae9cd08a72a4cef0",
+    "kuluu-session/tests/install_conformance.rs": "dba91b951ce4cf4c0258ba274203c5c4a86f77b8cbeb1611c6e1735d23f92db9"
+  },
+  "disposition_definitions": {
+    "corrected_source_comment": "A source comment was corrected to reflect the current implementation.",
+    "data_contract": "A packet, state, or fallback contract handled by current code.",
+    "evidence_limit": "A safe placeholder or source note that does not prove missing runtime behavior.",
+    "stale_source_snapshot": "The retained marker text no longer exists in current source; a related closure or current Bead explains its status.",
+    "test_fixture": "Synthetic or explicitly excluded input used by tests.",
+    "tracked_runtime_gap": "An unsupported runtime path linked to an active owning Bead.",
+    "upstream_only_example": "A vendored server TODO or behavior note, not a Kuluu implementation marker.",
+    "verification_gate": "A live integration test defines a failure condition but is not itself a run result."
+  },
+  "counts": {
+    "corrected_source_comment": 1,
+    "data_contract": 8,
+    "evidence_limit": 10,
+    "stale_source_snapshot": 4,
+    "test_fixture": 8,
+    "tracked_runtime_gap": 3,
+    "upstream_only_example": 4,
+    "verification_gate": 1
+  },
+  "limitations": [
+    "The retained scan is lexical and does not enumerate every unfinished feature.",
+    "Closed kuluu-next-smjg.5 removes the four Mog House tracker strings; open kuluu-next-f6s0.24 children retain unobserved service actions.",
+    "The event 531 integration test was not executed; the source does not identify the stopped opcode or prove a current failure.",
+    "Vendored server comments and translated-source citations were not accepted as canonical correctness evidence.",
+    "Per-file hashes scope dispositions to reviewed source content."
+  ],
+  "entries": [
+    {
+      "path": "kuluu-session/src/event_dialog.rs",
+      "snapshot_line": 82,
+      "current_line": 80,
+      "snapshot_hit": "kuluu-session/src/event_dialog.rs:82 Self::StoppedOnOpcode => \"unimplemented opcode\",",
+      "disposition": "tracked_runtime_gap",
+      "reason": "The typed stopped-on-opcode outcome is a real unsupported VM path. The active event VM Bead owns a feature-wide dispatch and route inventory; this marker alone identifies no specific opcode.",
+      "related_beads": [
+        "kuluu-next-f6s0.18"
+      ]
+    },
+    {
+      "path": "kuluu-session/src/event_dialog.rs",
+      "snapshot_line": 1027,
+      "current_line": 1271,
+      "snapshot_hit": "kuluu-session/src/event_dialog.rs:1027 /// placeholder.",
+      "disposition": "evidence_limit",
+      "reason": "This placeholder path preserves uncertainty when event text, actor names, or protocol evidence is absent; it avoids inventing a line and does not by itself identify a missing behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-session/src/event_dialog.rs",
+      "snapshot_line": 1053,
+      "current_line": 1305,
+      "snapshot_hit": "kuluu-session/src/event_dialog.rs:1053 \"zone message names a menu entry, not a chat line; keeping the placeholder\"",
+      "disposition": "evidence_limit",
+      "reason": "This placeholder path preserves uncertainty when event text, actor names, or protocol evidence is absent; it avoids inventing a line and does not by itself identify a missing behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-session/src/event_dialog.rs",
+      "snapshot_line": 1069,
+      "current_line": 1322,
+      "snapshot_hit": "kuluu-session/src/event_dialog.rs:1069 /// another line entirely, or the menu-guard placeholder.",
+      "disposition": "evidence_limit",
+      "reason": "This placeholder path preserves uncertainty when event text, actor names, or protocol evidence is absent; it avoids inventing a line and does not by itself identify a missing behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-session/src/event_dialog.rs",
+      "snapshot_line": 1582,
+      "current_line": 1884,
+      "snapshot_hit": "kuluu-session/src/event_dialog.rs:1582 /// prints the placeholder rather than a guess.",
+      "disposition": "evidence_limit",
+      "reason": "This placeholder path preserves uncertainty when event text, actor names, or protocol evidence is absent; it avoids inventing a line and does not by itself identify a missing behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-session/src/event_dialog.rs",
+      "snapshot_line": 2680,
+      "current_line": 3475,
+      "snapshot_hit": "kuluu-session/src/event_dialog.rs:2680 /// land on real lines — must not guess: placeholder and keep learning.",
+      "disposition": "evidence_limit",
+      "reason": "This placeholder path preserves uncertainty when event text, actor names, or protocol evidence is absent; it avoids inventing a line and does not by itself identify a missing behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-session/src/local_menu.rs",
+      "snapshot_line": 210,
+      "current_line": 202,
+      "snapshot_hit": "kuluu-session/src/local_menu.rs:210 Stub(&'static str),",
+      "disposition": "data_contract",
+      "reason": "This generic local-menu fallback retains the current dialog frame and diagnostic reason; the active session consumer logs it and emits no user-facing line.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-session/src/local_menu.rs",
+      "snapshot_line": 234,
+      "current_line": 238,
+      "snapshot_hit": "kuluu-session/src/local_menu.rs:234 /// An unimplemented row: surface `notice` as a system chat line and keep the",
+      "disposition": "corrected_source_comment",
+      "reason": "The snapshot comment claimed a system chat line, but the session logs the notice for diagnostics and keeps the menu frame. Corrected the rustdoc to match the current consumer.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-session/src/local_menu.rs",
+      "snapshot_line": 236,
+      "current_line": 239,
+      "snapshot_hit": "kuluu-session/src/local_menu.rs:236 Stub {",
+      "disposition": "data_contract",
+      "reason": "This generic local-menu fallback retains the current dialog frame and diagnostic reason; the active session consumer logs it and emits no user-facing line.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-session/src/local_menu.rs",
+      "snapshot_line": 445,
+      "current_line": 507,
+      "snapshot_hit": "kuluu-session/src/local_menu.rs:445 Action::Stub(\"Specify a recipient before placing items.\")",
+      "disposition": "data_contract",
+      "reason": "This generic local-menu fallback retains the current dialog frame and diagnostic reason; the active session consumer logs it and emits no user-facing line.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-session/src/local_menu.rs",
+      "snapshot_line": 447,
+      "current_line": 509,
+      "snapshot_hit": "kuluu-session/src/local_menu.rs:447 DeliveryBoxNo::Incoming => Action::Stub(\"This slot is empty.\"),",
+      "disposition": "data_contract",
+      "reason": "This generic local-menu fallback retains the current dialog frame and diagnostic reason; the active session consumer logs it and emits no user-facing line.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-session/src/local_menu.rs",
+      "snapshot_line": 580,
+      "current_line": 644,
+      "snapshot_hit": "kuluu-session/src/local_menu.rs:580 None => Advance::Stub {",
+      "disposition": "data_contract",
+      "reason": "This generic local-menu fallback retains the current dialog frame and diagnostic reason; the active session consumer logs it and emits no user-facing line.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-session/src/local_menu.rs",
+      "snapshot_line": 587,
+      "current_line": 644,
+      "snapshot_hit": "kuluu-session/src/local_menu.rs:587 None => Advance::Stub {",
+      "disposition": "data_contract",
+      "reason": "This generic local-menu fallback retains the current dialog frame and diagnostic reason; the active session consumer logs it and emits no user-facing line.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-session/src/local_menu.rs",
+      "snapshot_line": 666,
+      "current_line": 727,
+      "snapshot_hit": "kuluu-session/src/local_menu.rs:666 Action::Stub(notice) => Advance::Stub {",
+      "disposition": "data_contract",
+      "reason": "This generic local-menu fallback retains the current dialog frame and diagnostic reason; the active session consumer logs it and emits no user-facing line.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-session/src/local_menu.rs",
+      "snapshot_line": 747,
+      "current_line": null,
+      "snapshot_hit": "kuluu-session/src/local_menu.rs:747 Action::Stub(\"Gardening is not yet implemented — tracked as kuluu-jdwl.\"),",
+      "disposition": "stale_source_snapshot",
+      "reason": "The Gardening tracker string is absent from current source. Closed kuluu-next-smjg.5 records the chooser implementation; remaining furnishing and planting actions are tracked under open kuluu-next-f6s0.24 children.",
+      "related_beads": [
+        "kuluu-next-smjg.5",
+        "kuluu-next-f6s0.24.4"
+      ]
+    },
+    {
+      "path": "kuluu-session/src/local_menu.rs",
+      "snapshot_line": 753,
+      "current_line": null,
+      "snapshot_hit": "kuluu-session/src/local_menu.rs:753 Action::Stub(\"Layout is not yet implemented — tracked as kuluu-6a0.\"),",
+      "disposition": "stale_source_snapshot",
+      "reason": "The Layout tracker string is absent from current source. Closed kuluu-next-smjg.5 records the Layout entry view; open kuluu-next-f6s0.24.3 covers item selection and placement.",
+      "related_beads": [
+        "kuluu-next-smjg.5",
+        "kuluu-next-f6s0.24.3"
+      ]
+    },
+    {
+      "path": "kuluu-session/src/local_menu.rs",
+      "snapshot_line": 757,
+      "current_line": null,
+      "snapshot_hit": "kuluu-session/src/local_menu.rs:757 Action::Stub(\"Open Mog House is not yet implemented — tracked as kuluu-6a0.\"),",
+      "disposition": "stale_source_snapshot",
+      "reason": "The Open Mog tracker string is absent from current source. Closed kuluu-next-smjg.5 records the open/close toggle observation and implementation.",
+      "related_beads": [
+        "kuluu-next-smjg.5"
+      ]
+    },
+    {
+      "path": "kuluu-session/src/local_menu.rs",
+      "snapshot_line": 761,
+      "current_line": null,
+      "snapshot_hit": "kuluu-session/src/local_menu.rs:761 Action::Stub(\"Remodel is not yet implemented — tracked as kuluu-6a0.\"),",
+      "disposition": "stale_source_snapshot",
+      "reason": "The Remodel tracker string is absent from current source. Closed kuluu-next-smjg.5 removed the player-facing tracker text; open kuluu-next-f6s0.24.6 covers Remodel.",
+      "related_beads": [
+        "kuluu-next-smjg.5",
+        "kuluu-next-f6s0.24.6"
+      ]
+    },
+    {
+      "path": "kuluu-session/src/pol_inhouse.rs",
+      "snapshot_line": 243,
+      "current_line": 243,
+      "snapshot_hit": "kuluu-session/src/pol_inhouse.rs:243 // Placeholder credentials throughout: the id satisfies the format the",
+      "disposition": "test_fixture",
+      "reason": "Synthetic credentials are used by an in-process socket test and are explicitly not anyone’s account.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-session/src/session/mod.rs",
+      "snapshot_line": 2792,
+      "current_line": 3220,
+      "snapshot_hit": "kuluu-session/src/session/mod.rs:2792 \"[event] cutscene {event_id} {EVENT_AUTO_SKIPPED_MARKER} (unimplemented opcode 0x{op:02X})\"",
+      "disposition": "tracked_runtime_gap",
+      "reason": "The session emits an auto-skip reason when an event VM stops on an unsupported opcode. The event VM epic owns the broader event-route acceptance; this marker does not identify a narrower child.",
+      "related_beads": [
+        "kuluu-next-f6s0.18"
+      ]
+    },
+    {
+      "path": "kuluu-session/src/session/mod.rs",
+      "snapshot_line": 2995,
+      "current_line": 3472,
+      "snapshot_hit": "kuluu-session/src/session/mod.rs:2995 // Events the VM produced no frame for (frameless completion, unimplemented",
+      "disposition": "tracked_runtime_gap",
+      "reason": "This branch retires events with no frame, including unsupported opcodes. It is part of the active event VM coverage epic, not a standalone marker-only issue.",
+      "related_beads": [
+        "kuluu-next-f6s0.18"
+      ]
+    },
+    {
+      "path": "kuluu-session/src/session/mod.rs",
+      "snapshot_line": 3216,
+      "current_line": 3762,
+      "snapshot_hit": "kuluu-session/src/session/mod.rs:3216 crate::local_menu::Advance::Stub { notice, frame } => {",
+      "disposition": "evidence_limit",
+      "reason": "Marker reviewed in current source; no distinct current Kuluu gap is established by this text alone.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-session/src/session/mod.rs",
+      "snapshot_line": 5886,
+      "current_line": 6888,
+      "snapshot_hit": "kuluu-session/src/session/mod.rs:5886 // the text degrades to the placeholder — but the mini-game",
+      "disposition": "evidence_limit",
+      "reason": "Marker reviewed in current source; no distinct current Kuluu gap is established by this text alone.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-session/src/session/mod.rs",
+      "snapshot_line": 5929,
+      "current_line": 6951,
+      "snapshot_hit": "kuluu-session/src/session/mod.rs:5929 /// {Item:N}). Degrades to a placeholder when the zone's string DAT is",
+      "disposition": "evidence_limit",
+      "reason": "Marker reviewed in current source; no distinct current Kuluu gap is established by this text alone.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-session/src/session/mod.rs",
+      "snapshot_line": 7537,
+      "current_line": 8949,
+      "snapshot_hit": "kuluu-session/src/session/mod.rs:7537 const PLACEHOLDER: u16 = 0x00FF;",
+      "disposition": "evidence_limit",
+      "reason": "Marker reviewed in current source; no distinct current Kuluu gap is established by this text alone.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-session/src/session/mod.rs",
+      "snapshot_line": 7554,
+      "current_line": 8965,
+      "snapshot_hit": "kuluu-session/src/session/mod.rs:7554 if icon == PLACEHOLDER || icon == 0 {",
+      "disposition": "evidence_limit",
+      "reason": "Marker reviewed in current source; no distinct current Kuluu gap is established by this text alone.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-session/src/session/tests.rs",
+      "snapshot_line": 1544,
+      "current_line": 1810,
+      "snapshot_hit": "kuluu-session/src/session/tests.rs:1544 \"placeholder must expose the masked index and params: {}\",",
+      "disposition": "test_fixture",
+      "reason": "This marker appears in a deterministic packet/text assertion or a no-DAT fixture; it is not a live user-facing TODO.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-session/src/session/tests.rs",
+      "snapshot_line": 1652,
+      "current_line": 2171,
+      "snapshot_hit": "kuluu-session/src/session/tests.rs:1652 /// placeholder without a DAT, never dropping silently.",
+      "disposition": "test_fixture",
+      "reason": "This marker appears in a deterministic packet/text assertion or a no-DAT fixture; it is not a live user-facing TODO.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-session/src/session/tests.rs",
+      "snapshot_line": 1672,
+      "current_line": 2192,
+      "snapshot_hit": "kuluu-session/src/session/tests.rs:1672 \"no-DAT replay degrades to the placeholder: {}\",",
+      "disposition": "test_fixture",
+      "reason": "This marker appears in a deterministic packet/text assertion or a no-DAT fixture; it is not a live user-facing TODO.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-session/src/session/tests.rs",
+      "snapshot_line": 1710,
+      "current_line": 2238,
+      "snapshot_hit": "kuluu-session/src/session/tests.rs:1710 \"{opcode:#05X} placeholder must expose the index: {}\",",
+      "disposition": "test_fixture",
+      "reason": "This marker appears in a deterministic packet/text assertion or a no-DAT fixture; it is not a live user-facing TODO.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-session/src/session/treasure.rs",
+      "snapshot_line": 101,
+      "current_line": 255,
+      "snapshot_hit": "kuluu-session/src/session/treasure.rs:101 // TODO) and announces gil through battle message 565 instead, so this",
+      "disposition": "upstream_only_example",
+      "reason": "The TODO describes the vendored local server leaving the Gold field empty. Kuluu handles a nonzero field, but this server-side note does not establish retail behavior or unfinished client code.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-session/src/state.rs",
+      "snapshot_line": 940,
+      "current_line": 1090,
+      "snapshot_hit": "kuluu-session/src/state.rs:940 /// Server sName, or — when sent empty (0x0f4_tracking_list.cpp TODO) — the",
+      "disposition": "data_contract",
+      "reason": "The session data shape preserves a server-supplied name and has a DAT-name fallback when the server sends an empty name; the upstream TODO is not used as correctness authority.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-session/tests/event_531_live.rs",
+      "snapshot_line": 281,
+      "current_line": 281,
+      "snapshot_hit": "kuluu-session/tests/event_531_live.rs:281 \"event 531 auto-skipped with an unimplemented-opcode line instead of \\",
+      "disposition": "verification_gate",
+      "reason": "This live integration test fails if event 531 auto-skips, but its source is an acceptance guard, not evidence that the current test passed or that a specific opcode caused the skip.",
+      "related_beads": [
+        "kuluu-next-f6s0.18"
+      ]
+    },
+    {
+      "path": "kuluu-session/tests/install_conformance.rs",
+      "snapshot_line": 352,
+      "current_line": 352,
+      "snapshot_hit": "kuluu-session/tests/install_conformance.rs:352 /// enabled\", a placeholder with no zone DAT behind it.",
+      "disposition": "test_fixture",
+      "reason": "The placeholder zone is explicitly excluded from retail-install conformance because no zone DAT exists; the test checks the remaining measured population.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-session/tests/install_conformance.rs",
+      "snapshot_line": 355,
+      "current_line": 355,
+      "snapshot_hit": "kuluu-session/tests/install_conformance.rs:355 /// high-branch threshold, 44 at or above it, one of which is the placeholder.",
+      "disposition": "test_fixture",
+      "reason": "The placeholder zone is explicitly excluded from retail-install conformance because no zone DAT exists; the test checks the remaining measured population.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-session/tests/install_conformance.rs",
+      "snapshot_line": 393,
+      "current_line": 393,
+      "snapshot_hit": "kuluu-session/tests/install_conformance.rs:393 {} (all but the placeholder)\",",
+      "disposition": "test_fixture",
+      "reason": "The placeholder zone is explicitly excluded from retail-install conformance because no zone DAT exists; the test checks the remaining measured population.",
+      "related_beads": []
+    },
+    {
+      "path": "ffxi-proto/src/decode/login.rs",
+      "snapshot_line": 157,
+      "current_line": 157,
+      "snapshot_hit": "ffxi-proto/src/decode/login.rs:157 /// `WeatherNumber`/`WeatherTime` under a `// TODO: Previous weather` — so",
+      "disposition": "upstream_only_example",
+      "reason": "The comment points to a vendored server TODO or coordinate note. The decoder exposes packet fields; the server comment is not a Kuluu implementation marker or canonical reference proof.",
+      "related_beads": []
+    },
+    {
+      "path": "ffxi-proto/src/decode/widescan.rs",
+      "snapshot_line": 17,
+      "current_line": 17,
+      "snapshot_hit": "ffxi-proto/src/decode/widescan.rs:17 /// sName[16]; LSB currently leaves this empty (0x0f4_tracking_list.cpp TODO).",
+      "disposition": "upstream_only_example",
+      "reason": "The comment points to a vendored server TODO or coordinate note. The decoder exposes packet fields; the server comment is not a Kuluu implementation marker or canonical reference proof.",
+      "related_beads": []
+    },
+    {
+      "path": "ffxi-proto/src/decode/widescan.rs",
+      "snapshot_line": 56,
+      "current_line": 56,
+      "snapshot_hit": "ffxi-proto/src/decode/widescan.rs:56 /// Coordinates are raw server values (LSB does not swap Y/Z here; see the .cpp TODO).",
+      "disposition": "upstream_only_example",
+      "reason": "The comment points to a vendored server TODO or coordinate note. The decoder exposes packet fields; the server comment is not a Kuluu implementation marker or canonical reference proof.",
+      "related_beads": []
+    }
+  ],
+  "source_tree_note": "source_commit is the HEAD before this audit. source_sha256 records the exact reviewed files, including this audit’s local-menu rustdoc correction."
+}
