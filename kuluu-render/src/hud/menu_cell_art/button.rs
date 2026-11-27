@@ -8,6 +8,8 @@ use crate::hud::{
     typography::MenuLabelFace,
 };
 
+const FACE_BORDER_PT: f32 = 1.5;
+
 #[derive(Clone, Copy)]
 pub(super) enum ExchangeButton {
     Confirm,
@@ -31,14 +33,31 @@ impl ExchangeButton {
         }
     }
 
+    fn caption(self) -> &'static str {
+        match self {
+            Self::Confirm => "OK",
+            Self::Cancel => "Cancel",
+            Self::Take => "Take",
+            Self::Drop => "Drop",
+            Self::Exit => "Exit",
+            Self::Return => "Return",
+        }
+    }
+
+    /// Six-letter captions use a smaller size so their ink stays inside the face.
+    fn caption_points(self) -> f32 {
+        match self {
+            Self::Cancel | Self::Return => 8.0,
+            _ => 9.5,
+        }
+    }
+
     pub(super) fn draw(self, frame: &mut ChildSpawnerCommands, focused: bool) {
-        let (caption, color) = match self {
-            Self::Confirm => ("OK", Color::Srgba(css::SPRING_GREEN)),
-            Self::Cancel => ("Cancel", Color::Srgba(css::HOT_PINK)),
-            Self::Take => ("Take", Color::Srgba(css::SPRING_GREEN)),
-            Self::Drop => ("Drop", Color::Srgba(css::HOT_PINK)),
-            Self::Exit => ("Exit", Color::Srgba(css::AQUA)),
-            Self::Return => ("Return", Color::Srgba(css::AQUA)),
+        let caption = self.caption();
+        let color = match self {
+            Self::Confirm | Self::Take => Color::Srgba(css::SPRING_GREEN),
+            Self::Cancel | Self::Drop => Color::Srgba(css::HOT_PINK),
+            Self::Exit | Self::Return => Color::Srgba(css::AQUA),
         };
         let color = if focused {
             tinted(color, FOCUS_TINT)
@@ -96,11 +115,7 @@ impl ExchangeButton {
         frame.spawn((
             Text::new(caption),
             MenuLabelFace,
-            style::text_font(Length::points(if matches!(self, Self::Return) {
-                8.0
-            } else {
-                9.5
-            })),
+            style::text_font(Length::points(self.caption_points())),
             TextColor(if focused { theme::CURSOR } else { theme::TEXT }),
             TextLayout::no_wrap(),
             style::text_outline(),
@@ -157,7 +172,7 @@ pub(super) fn face(focused: bool) -> (Node, BackgroundColor, BorderColor) {
             flex_direction: FlexDirection::Column,
             align_items: AlignItems::Center,
             justify_content: JustifyContent::Center,
-            border: UiRect::all(Length::points(1.5).val()),
+            border: UiRect::all(Length::points(FACE_BORDER_PT).val()),
             ..default()
         },
         BackgroundColor(shade(theme::FRAME_BG, 0.30).with_alpha(0.93)),
@@ -168,4 +183,56 @@ pub(super) fn face(focused: bool) -> (Node, BackgroundColor, BorderColor) {
             bottom: shade(Color::BLACK, 0.60),
         },
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use ab_glyph::{Font as _, FontArc, PxScale, ScaleFont as _};
+
+    use super::*;
+
+    const ALL: [ExchangeButton; 6] = [
+        ExchangeButton::Confirm,
+        ExchangeButton::Cancel,
+        ExchangeButton::Take,
+        ExchangeButton::Drop,
+        ExchangeButton::Exit,
+        ExchangeButton::Return,
+    ];
+
+    /// Horizontal ink extent of one line at an em size, as Bevy text sizes it.
+    fn ink_width(font: &FontArc, em: f32, text: &str) -> f32 {
+        let units_per_em = font.units_per_em().unwrap();
+        let scaled = font.as_scaled(PxScale::from(em * font.height_unscaled() / units_per_em));
+        let mut pen = 0.0;
+        let (mut left, mut right) = (f32::MAX, f32::MIN);
+        for ch in text.chars() {
+            let glyph = scaled.scaled_glyph(ch);
+            let advance = scaled.h_advance(glyph.id);
+            let mut placed = glyph;
+            placed.position = ab_glyph::point(pen, 0.0);
+            if let Some(outline) = font.outline_glyph(placed) {
+                let bounds = outline.px_bounds();
+                left = left.min(bounds.min.x);
+                right = right.max(bounds.max.x);
+            }
+            pen += advance;
+        }
+        right - left
+    }
+
+    #[test]
+    fn every_caption_and_its_outline_fit_inside_the_face_border() {
+        let font = FontArc::try_from_slice(crate::hud::typography::MENU_FONT).unwrap();
+        let interior = CELL_PX - 2.0 * FACE_BORDER_PT;
+        let shadow = style::text_outline().offset.x;
+        for button in ALL {
+            let width = ink_width(&font, button.caption_points(), button.caption()) + shadow;
+            assert!(
+                width <= interior,
+                "{} needs {width:.1} of {interior:.1}",
+                button.caption()
+            );
+        }
+    }
 }
