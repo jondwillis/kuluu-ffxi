@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-7m8.9.18.13.1",
+  "scope": "Kuluu checks of the extracted local submission owner against applicable stored current-pin input observations. No gauge or timing comparison.",
+  "implementation_commit": "b5b487482aef33190678443f9a98916a2e761f7e",
+  "executable_sha256": "89f574313da953f9f601d5234b5266d428362eb917a77b25997e635c9cc41c92",
+  "reference": [
+    "docs/items-window-observations.md: Use target step and return",
+    "docs/item-preparation-inputs.json: november_receipt_join and november_terminal_controls"
+  ],
+  "reference_identity": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, executable34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36, game30261102_0, DLLd809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb. Stored reference matched all36 baseline FX getters.",
+  "kuluu_fixture": {
+    "character": 14,
+    "name": "Surveythrn",
+    "account": 1011,
+    "zone": 101,
+    "job": "SMN99",
+    "settings": "Isolated Minimum, 30FPS, baseline menu, UI Scale1, muted. Hidden and unfocused; no activation watcher, OS capture or clock change.",
+    "game_user": "Private empty USER/SYS/TEMP. Immutable game files linked from the November installation.",
+    "viewport": "1280x720 logical; internal render2560x1440 on the host.",
+    "differences": "Location, job, inventory layout and persistent GM effects differ from the reference fixtures. Regen changed HP during successful uses."
+  },
+  "observations": [
+    {
+      "case": "Named Potion",
+      "capture": "02-named-potion.png",
+      "slot": 13,
+      "result": "Resolved container0/item4112/self14/index1024. One received category9 and5 pair; only slot13 cleared."
+    },
+    {
+      "case": "Named X-Potion",
+      "capture": "03-named-xpotion.png",
+      "slot": 26,
+      "result": "Resolved container0/item4120/self14/index1024. One received category9 and5 pair; only slot26 cleared."
+    },
+    {
+      "case": "Menu Potion cancellation",
+      "captures": [
+        "05-potion-actions.png",
+        "06-potion-target-picker.png",
+        "07-potion-cancel-return.png"
+      ],
+      "result": "Use hides the list and shows Items/Select target to use item on. The picker starts on self. Cancel restores the action selector without use."
+    },
+    {
+      "case": "Menu Potion confirmation",
+      "captures": [
+        "08-menu-potion-picker.png",
+        "09-menu-potion-immediate-return.png",
+        "10-menu-potion-complete.png"
+      ],
+      "slot": 16,
+      "result": "The list returns immediately; self14 remains selected with index1024. One category9/5 pair; only slot16 clears. The count changes31/40 to30/40."
+    },
+    {
+      "case": "Numeric host route",
+      "capture": "11-numeric-potion.png",
+      "slot": 20,
+      "result": "One category9/5 pair targets self14; only selected slot20 clears. This dev route has no claimed reference counterpart."
+    },
+    {
+      "case": "Named full-HP refusal",
+      "capture": "12-fullhp-refusal.png",
+      "slot": 23,
+      "result": "One Unable to use item message, no category9/5 and no consumption."
+    },
+    {
+      "case": "Missing item and unrelated echo",
+      "captures": [
+        "13-missing-item.png",
+        "14-unrelated-echo.png"
+      ],
+      "result": "Missing item shows the command error without item actions. Echo displays boundary-control without item actions."
+    },
+    {
+      "case": "Menu full-HP refusal",
+      "captures": [
+        "19-corrected-refusal-action.png",
+        "20-menu-refusal-picker.png",
+        "21-menu-refusal-return.png"
+      ],
+      "slot": 23,
+      "result": "Items, cursor and Potion description remain after refusal. No category9/5 or consumption. The stored menu refusal has a different cause; this is a local regression control."
+    }
+  ],
+  "evidence": "artifacts/item-boundary-cdx27/native1/runtime-results.json, events.jsonl, client.log and matching world-input captures.",
+  "limits": [
+    "Exact outgoing0x037 packet counts were not exposed by the existing trace. App routing tests establish one command and exact fields; runtime checks establish resolution and resulting actions/inventory.",
+    "No gauge budget, phase, first visible frame or local channel-failure equivalence is claimed.",
+    "Inventory fixtures differ. Exact cursor-row movement after consumption is not qualified.",
+    "Frames15\u201317 are excluded: retained root cursor navigation opened Party. Corrected frames19\u201321 cover the intended refusal.",
+    "No scorecard row is changed by this structural extraction."
+  ],
+  "cleanup": {
+    "exit_code": 0,
+    "pid": 69400,
+    "driver_pid": 69379,
+    "both_absent": true,
+    "exe_unchanged": true,
+    "account_offline": true,
+    "fixture_scopes": 35,
+    "fixture_sha256": "e3425f461261d7a6b93f1d42bf0368665ac334214605e01cd8a56f4192292ff8",
+    "method": "Locked exact-current-row updates of reviewed runtime fields; one exact created consumable row removed. All baseline inventory rows preserved.",
+    "counter": "items_used7\u219211 corresponds to four successful activations; restored to7.",
+    "warning": "Unknown winit Destroyed warning was retained; the process still exited normally with code0."
+  }
+}
