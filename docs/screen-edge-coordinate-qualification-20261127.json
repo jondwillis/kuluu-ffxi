@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-lg9.10",
+  "recorded_utc": "2026-11-27",
+  "status": "Qualified for the recorded Full and Compact 2 scenarios.",
+  "scope": "Original screen-edge prerequisites and reference-host coordinate provenance. No Kuluu implementation or paired fidelity score is included.",
+  "authority": {
+    "primary_reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game_version": "30261102_0",
+    "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "original_unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+    "edge_producer_region_sha256": "140a9569304dbfa2b25d9f4897db1d1c4850e5f362dff368a66883362e8c6ea2",
+    "source_archive": "The lg9.16 archive contains the November pin plus the bounded pointer-provider patch from feca21f0 through 70efe81.",
+    "source_archive_manifest_sha256": "804d2afe6012b1cf62b4ceb4c29e7b3e78a10c3092c26f945aca9ec682c849e4",
+    "host_observer_patch_sha256": "4b9d4706f103b5b865a453c70b2a5440335c72246ed38f0b14b11468c414bc7e",
+    "host_observer_scope": "Marker-gated logging of naturally executed window, cursor and metric imports. No guest calls, writes, FFI or modified original code.",
+    "executable_sha256": "966d048a2434e88b0cd49e6a4c07f7e097ba2e42428465e6a78b65d07e2026d1",
+    "application_identity": "Final Fantasy XI.app / Final Fantasy XI",
+    "private_reference_root": "/private/tmp/xi-cursor-cdx27",
+    "private_game_namespace": "/private/tmp/xi-cursor-cdx27-game",
+    "source_change": "Only runtime/portable/user32.c changed from the sealed archive.",
+    "build_checks": "Private app build and standalone observer checks passed. Missing marker, signed values, JSON and the record bound were checked."
+  },
+  "baseline": {
+    "profile": "baseline",
+    "manifest": "baseline-5_z668qe",
+    "viewport": [
+      1280,
+      720
+    ],
+    "requested_fps": 30,
+    "actual_cadence": "Not measured.",
+    "effective_managed_scalars": 36,
+    "effective_settings_evidence": "pass2/effective-fx.json",
+    "settings_check": "All managed scalar values matched before scenario input and canonical captures.",
+    "fonts_textures": "Zero replacements, empty DAT overrides, original game font data, no selected replacement font pack.",
+    "addons": "Built-in control and a temporary passive original-cursor frame observer. No external addon or overlay.",
+    "fixture": "Shadecheck stood idle in Southern San d’Oria, status 0, third-person Normal camera and Mouse Control Type 1.",
+    "starting_pose": {
+      "x": 159,
+      "y": -2,
+      "z": 158.7,
+      "rotation": 227
+    },
+    "entry_settings": "Screen Edge Panning OFF and Keyboard Size Compact 2. Third-person X and Y axes were Normal.",
+    "server_image": "sha256:3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db",
+    "private_user": "A fresh empty USER namespace was sealed before the canonical launch."
+  },
+  "ordered_scenario": [
+    "Inspect the identified player, normal floor, baseline scalars and ten original cursor signatures.",
+    "Activate the exact owned process and require accepted neutral pointer delivery with a 1280 by 720 viewport.",
+    "Select Full through Config > Misc. 2. Confirm original member 0 and the visible Full label.",
+    "With panning OFF, hold the right boundary for 30 host frames without a button.",
+    "Select ON through Config > Mouse/Cam. Repeat the right boundary and adjacent interior points.",
+    "Hold left, top and bottom boundaries for 20 host frames each.",
+    "Select Compact 2 while retaining ON. Repeat the right boundary for 20 host frames.",
+    "Restore OFF and Compact 2. Remove observers, release input and shut down normally."
+  ],
+  "coordinate_layers": {
+    "host_delivery": "Every canonical pointer case completed phase 3 on the owned process.",
+    "guest_cursor_return": "No numeric GetCursorPos or ScreenToClient return was inferred. The observed edge producer does not consume either API.",
+    "consumer_coverage": [
+      "Both identified original DLL import tables omit GetCursorPos and ScreenToClient.",
+      "The independently rechecked original edge producer reads its internal cursor directly.",
+      "Its windowed branch calls GetWindowRect and the three GetSystemMetrics entries observed below.",
+      "The host registry resolves those import names to the instrumented shims.",
+      "Runtime signatures, matching return sequences and direction publication identify the observed branch.",
+      "This proof concerns the sampled producer. It does not establish that arbitrary dynamic getters never execute elsewhere."
+    ],
+    "natural_returns": {
+      "GetWindowRect": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "horizontal_frame_metric": 4,
+      "vertical_frame_metric": 4,
+      "caption_metric": 23,
+      "observed_return_sequences": 503
+    },
+    "conversion_witness": [
+      {
+        "raw_host": [
+          1264,
+          360
+        ],
+        "internal_guest": [
+          1271,
+          376
+        ],
+        "horizontal_direction": 0,
+        "matching_samples": 21
+      },
+      {
+        "raw_host": [
+          1265,
+          360
+        ],
+        "internal_guest": [
+          1272,
+          376
+        ],
+        "horizontal_direction": 1,
+        "matching_samples": 21
+      }
+    ],
+    "interpretation": "Adjacent observations establish the consumed right margin after the original window-metric conversion. Raw host coordinates remain a separate adapter contract.",
+    "retail_limit": "The metric values and raw delivery mapping belong to this reference host. They are not universal retail Windows constants."
+  },
+  "observed_behavior": {
+    "full_off_right": "Internal (1279,376) published zero directions and no edge activity. The inspected camera view remained unchanged.",
+    "full_on_right": "Internal (1279,376) published horizontal +1. The inspected view rotated around the stationary player.",
+    "full_on_left": "Internal (0,376) published horizontal -1 and reversed camera rotation.",
+    "full_on_top": "Internal (644,0) published vertical -1. The camera lowered to look upward.",
+    "full_on_bottom": "Internal (644,719) published vertical +1. The camera rose to look downward.",
+    "compact2_on_right": "Internal (1279,376) published zero directions and no edge activity for 21 samples.",
+    "handoff": "Returning to an interior physical pointer position cleared output. A physical pointer still at an edge could retain activity.",
+    "player_pose": "Recorded player coordinates and heading remained unchanged through the canonical cases.",
+    "earlier_all_edge_off": "The November 23 baseline trial covers all four Full/OFF boundaries. Its identity and settings remain recorded separately."
+  },
+  "unqualified_scope": [
+    "Compact 1, Type 2 mouse, other camera views, diagonal corners and other frame rates were not qualified.",
+    "No numeric Win32 cursor getter return was sampled. Original branch inspection establishes why it is not the consumed input here.",
+    "No Kuluu parity row was matched. The implementation owner remains kuluu-next-vxne.21."
+  ],
+  "cleanup": {
+    "normal_exit_codes": [
+      0,
+      0
+    ],
+    "owned_processes_absent": true,
+    "account_offline": true,
+    "original_entry_setting_readbacks": "OFF value 1 and Compact 2 member 2, predicate true.",
+    "all_charid_table_scopes_restored": 32,
+    "restore_method": "Guarded UPDATE-only chars and recast restoration; exact row comparison against complete snapshots.",
+    "canonical_private_user_restored": "Returned to the sealed empty namespace after preserving generated files.",
+    "first_diagnostic_user_limit": "The first pass captured shared character USER after login. Its 34-file snapshot was restored, but prelaunch bytes remain unverified.",
+    "input_cleanup": "Passive observer removed; released 0 held keys; no marker remains.",
+    "clock_changes": false,
+    "primary_reference_pin_changed": false
+  },
+  "evidence": {
+    "root": "artifacts/cursor-return-cdx27-20261127",
+    "canonical_summary": "pass2-summary.json",
+    "canonical_log": "reference2.log",
+    "diagnostic_log": "reference.log",
+    "canonical_frames": [
+      "pass2/ready.png",
+      "pass2/off-right-settled.png",
+      "pass2/on-right-settled.png",
+      "pass2/on-inner-exact-settled.png",
+      "pass2/on-boundary-exact-settled.png",
+      "pass2/on-left-settled.png",
+      "pass2/on-top-settled.png",
+      "pass2/on-bottom-settled.png",
+      "pass2/compact2-on-right-settled.png"
+    ],
+    "original_research": "edge-producer.private.json and import-sites.private.json. Raw bytes and addresses remain private.",
+    "manifest_sha256": "7b8fd860df4bc63c714750fa2f2494535511ea2c752df3f9239da27673e861ef",
+    "original_import_tables": "original-import-coverage.json"
+  }
+}
