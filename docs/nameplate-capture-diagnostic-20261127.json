@@ -330,7 +330,7 @@
       "Qualify relevant MSAA variants, wall/depth control and unchanged HUD.",
       "Establish source-identified acceptance executable."
     ],
-    "current_next_step": "Wait for account reservation expiry, then repeat on the root source-identified candidate. Preserve live occlusion and debug-counter limits."
+    "current_next_step": "Repeat on the root source-identified candidate. Preserve live occlusion and debug-counter limits."
   },
   "implementation": "No production source edit.",
   "excluded_trial": {
@@ -373,9 +373,10 @@
   },
   "cleanup_after_g": {
     "own_processes": "PIDs72771 and75729 confirmed absent. Port9641 has no listener.",
-    "account_session_count": 1,
-    "reservation_scope": "Forced follow-up exit can leave a stale server reservation. No further login until count returns to zero. Lease retained.",
+    "reservation_scope": "The reservation expired naturally. A fresh zero-count readback permits later owned login.",
     "stored_pose": "Exact initial narrow pose retained.",
-    "driver_admission_fix": "Require absent agent socket, successful exclusive control-port bind, and account session count zero before launch."
+    "driver_admission_fix": "Require absent agent socket, successful exclusive control-port bind, and account session count zero before launch.",
+    "account_session_count_at_first_cleanup_check": 1,
+    "account_session_count_after_natural_expiry": 0
   }
 }
