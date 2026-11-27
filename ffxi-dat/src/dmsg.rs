@@ -55,6 +55,10 @@ const AUTO_PADDED_NUM: u8 = 0x94;
 /// `0x7F 0x80 <n>`: capitalise the next substituted name; see
 /// [`MARKER_CAPITALIZE`].
 const AUTO_CAPITALIZE: u8 = 0x80;
+/// `0x7F 0x92 <n>`: the `[singular/plural]` alternative that follows is
+/// chosen by numeric parameter `n`; see [`MARKER_PLURAL`]. Zone 230 entry 63
+/// reads `within <n1> minute 7F 92 01 [/s].`.
+const AUTO_PLURAL: u8 = 0x92;
 /// `0x7F <kind> <n>`: one calendar field of the timestamp in parameter `n`,
 /// for the Mog Locker lease lines. The year, month and day kinds are 0xA0,
 /// 0xA1 and 0xA2; the hour, minute and second kinds are 0xA3, 0xA9 and 0xAA.
@@ -196,6 +200,12 @@ pub const SET_COLOR_MARKER_PREFIX: &str = "{SetColor";
 /// `{Choice:` — prefix the render layer resolves (`{Choice:N}[a/b]`); derived from
 /// [`MARKER_CHOICE`].
 pub const CHOICE_MARKER_PREFIX: &str = "{Choice:";
+/// `{Plural:N}` directly before a `[singular/plural]` alternative: the
+/// alternative follows the number in parameter `N`.
+pub const MARKER_PLURAL: &str = "Plural";
+/// `{Plural:` — prefix the render layer resolves (`{Plural:N}[a/b]`); derived
+/// from [`MARKER_PLURAL`].
+pub const PLURAL_MARKER_PREFIX: &str = "{Plural:";
 
 // The event-message box's continue-prompt codes (research/cexi-docs/dialog/
 // format.md): the box renders the entry's text and then waits at the prompt
@@ -768,6 +778,10 @@ fn decode_dialog_entry(bytes: &[u8]) -> (String, Option<u8>) {
                     out.push_str(&format!("{{{MARKER_PADDED_NUM}:{}}}", bytes[i + 2]));
                     i += 2;
                 }
+                Some(&AUTO_PLURAL) if i + 2 < bytes.len() => {
+                    out.push_str(&format!("{{{MARKER_PLURAL}:{}}}", bytes[i + 2]));
+                    i += 2;
+                }
                 Some(&kind)
                     if i + 2 < bytes.len() && AUTO_DATE_FIELDS.iter().any(|(k, _)| *k == kind) =>
                 {
@@ -1187,6 +1201,7 @@ mod tests {
         assert!(AUTO_MARKER_PREFIX.ends_with(MARKER_AUTO));
         assert!(SET_COLOR_MARKER_PREFIX.ends_with(MARKER_SET_COLOR));
         assert_eq!(CHOICE_MARKER_PREFIX, format!("{{{MARKER_CHOICE}:"));
+        assert_eq!(PLURAL_MARKER_PREFIX, format!("{{{MARKER_PLURAL}:"));
     }
 
     /// The zone-245 forecast entry: kind 0x17 names the adjective of
@@ -1487,6 +1502,43 @@ mod tests {
         ];
         let dat = StringDat::parse(&synth(&[&row])).expect("parse");
         assert_eq!(dat.text(0).as_deref(), Some("{AreaName:2} #{Num:18}."));
+    }
+
+    /// The Synergy furnace claim line of zone 230 (entry 63): the plural
+    /// code names parameter 1 and keeps the alternative after it.
+    #[test]
+    fn a_plural_code_names_its_parameter() {
+        let line = [
+            b'w',
+            b'i',
+            b't',
+            b'h',
+            b'i',
+            b'n',
+            b' ',
+            CC_NUM,
+            0x01,
+            b' ',
+            b'm',
+            b'i',
+            b'n',
+            b'u',
+            b't',
+            b'e',
+            CC_AUTO,
+            AUTO_PLURAL,
+            0x01,
+            b'[',
+            b'/',
+            b's',
+            b']',
+            b'.',
+        ];
+        let dat = StringDat::parse(&synth(&[&line])).expect("parse");
+        assert_eq!(
+            dat.text(0).as_deref(),
+            Some("within {Num:1} minute{Plural:1}[/s].")
+        );
     }
 
     /// A row of the title changer's menu in zone 230 (entry 8991): the

@@ -5833,6 +5833,31 @@ pub(crate) mod tests {
         assert_eq!(rows[2], "New Adventurer.");
     }
 
+    /// The installed Synergy furnace claim line, zone 230 entry 63 of the
+    /// November build. The reference prints "within 1 minute." where Kuluu
+    /// printed "1 minute[/s]." (kuluu-next-yxn4.4). Self-skips on another
+    /// install.
+    #[test]
+    fn installed_synergy_claim_line_resolves_the_plural() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        if root.profile().name() != "retail-2026-11" {
+            eprintln!("skipping: entry numbers observed on retail-2026-11 only");
+            return;
+        }
+        let dat = load_strings(Some(&root), 230).expect("zone 230 text");
+        let raw = dat.text(63).expect("claim entry");
+        let one = substitute_nums(ffxi_event::clean_display(&raw, &[0, 1]), &[0, 1]);
+        assert!(
+            one.ends_with("initiate the synergy process within 1 minute."),
+            "{one:?}"
+        );
+        let two = substitute_nums(ffxi_event::clean_display(&raw, &[0, 2]), &[0, 2]);
+        assert!(two.ends_with("within 2 minutes."), "{two:?}");
+    }
+
     #[test]
     fn an_unknown_title_id_leaves_its_marker() {
         let wording = ItemWording::with_titles(ffxi_dat::MenuTextTable::from_entries(vec![

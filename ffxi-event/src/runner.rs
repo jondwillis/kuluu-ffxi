@@ -4,7 +4,8 @@
 use std::time::Duration;
 
 use ffxi_dat::dmsg::{
-    DialogPrompt, StringDat, AUTO_MARKER_PREFIX, CHOICE_MARKER_PREFIX, SET_COLOR_MARKER_PREFIX,
+    DialogPrompt, StringDat, AUTO_MARKER_PREFIX, CHOICE_MARKER_PREFIX, PLURAL_MARKER_PREFIX,
+    SET_COLOR_MARKER_PREFIX,
 };
 use ffxi_dat::event_dat::EventBlock;
 
@@ -611,13 +612,14 @@ fn choice_text(
 
 /// Strip the formatting markers the dmsg decoder emits (`{Auto:N}` layout
 /// terminators, `{SetColor:N}` text-color codes) and resolve `{Choice:N}[a/b/…]`
-/// alternatives (see [`resolve_choice_brackets`]). The remaining substitution
+/// and `{Plural:N}[a/b]` alternatives (see [`resolve_choice_brackets`] and
+/// [`resolve_plural_brackets`]). The remaining substitution
 /// placeholders (`{PlayerName}`, `{SpeakerName}`, `{Num:N}`, …) are left for the
 /// caller, which has the runtime names/parameters they need.
 pub fn clean_display(s: &str, params: &[i32]) -> String {
     let stripped = strip_marker(s, AUTO_MARKER_PREFIX);
     let stripped = strip_marker(&stripped, SET_COLOR_MARKER_PREFIX);
-    resolve_choice_brackets(&stripped, params)
+    resolve_plural_brackets(&resolve_choice_brackets(&stripped, params), params)
         .trim()
         .to_string()
 }
@@ -654,39 +656,70 @@ const UNRESOLVED_CHOICE_ALT: usize = 0;
 /// that parameter is unavailable we take [`UNRESOLVED_CHOICE_ALT`]. A
 /// `{Choice:N}` with no immediately-following bracket is left verbatim.
 fn resolve_choice_brackets(s: &str, params: &[i32]) -> String {
+    resolve_brackets(s, CHOICE_MARKER_PREFIX, true, |index, _| {
+        Some(
+            index
+                .and_then(|i| params.get(i))
+                .and_then(|&v| usize::try_from(v).ok())
+                .unwrap_or(UNRESOLVED_CHOICE_ALT),
+        )
+    })
+}
+
+/// Collapse `{Plural:N}[singular/plural]` runs (dmsg code `7F 92 N`) to the
+/// singular when `params[N]` is 1 and to the plural otherwise. The reference
+/// prints "within 1 minute." and "(2 uses remain.)" from such runs. Without
+/// the parameter the bracket stays as text. A marker with no bracket after
+/// it is dropped, like other formatting markers.
+fn resolve_plural_brackets(s: &str, params: &[i32]) -> String {
+    resolve_brackets(s, PLURAL_MARKER_PREFIX, false, |index, _| {
+        let n = *params.get(index?)?;
+        Some(usize::from(n != 1))
+    })
+}
+
+/// Replace each `<prefix>N}[a/b/…]` run with the alternative `select` picks
+/// from the parameter index `N` and the number of alternatives. When `select`
+/// returns `None`, the bracket stays as text. A marker without a bracket is
+/// kept when `keep_bare` is set and dropped otherwise.
+fn resolve_brackets(
+    s: &str,
+    prefix: &str,
+    keep_bare: bool,
+    select: impl Fn(Option<usize>, usize) -> Option<usize>,
+) -> String {
     let mut out = String::with_capacity(s.len());
     let mut rest = s;
-    while let Some(pos) = rest.find(CHOICE_MARKER_PREFIX) {
-        let after_tag = &rest[pos + CHOICE_MARKER_PREFIX.len()..];
+    while let Some(pos) = rest.find(prefix) {
+        let after_tag = &rest[pos + prefix.len()..];
         let Some(close) = after_tag.find('}') else {
             break;
         };
         let tail = &after_tag[close + 1..];
+        out.push_str(&rest[..pos]);
         match tail
             .strip_prefix('[')
             .and_then(|b| b.find(']').map(|e| (b, e)))
         {
             Some((inner, end)) => {
-                out.push_str(&rest[..pos]);
                 let alts: Vec<&str> = inner[..end].split('/').collect();
-                let selected = after_tag[..close]
-                    .parse::<usize>()
-                    .ok()
-                    .and_then(|n| params.get(n))
-                    .and_then(|&v| usize::try_from(v).ok())
-                    .unwrap_or(UNRESOLVED_CHOICE_ALT);
-                let chosen = alts
-                    .get(selected)
-                    .or_else(|| alts.first())
-                    .copied()
-                    .unwrap_or("");
-                out.push_str(chosen);
+                let index = after_tag[..close].parse::<usize>().ok();
+                match select(index, alts.len()) {
+                    Some(selected) => out.push_str(
+                        alts.get(selected)
+                            .or_else(|| alts.first())
+                            .copied()
+                            .unwrap_or(""),
+                    ),
+                    None => out.push_str(&tail[..end + 2]),
+                }
                 rest = &inner[end + 1..];
             }
             None => {
-                let consumed = pos + CHOICE_MARKER_PREFIX.len() + close + 1;
-                out.push_str(&rest[..consumed]);
-                rest = &rest[consumed..];
+                if keep_bare {
+                    out.push_str(&rest[pos..pos + prefix.len() + close + 1]);
+                }
+                rest = tail;
             }
         }
     }
@@ -1036,6 +1069,28 @@ mod tests {
             clean_display("Good luck, {Choice:0}[citizen/comrade]. See you.", &[]),
             "Good luck, citizen. See you."
         );
+    }
+
+    /// Zone 230 Synergy lines: "within 1 minute." and "2 minutes have
+    /// elapsed." as the reference prints them, from `7F 92 01` runs.
+    #[test]
+    fn clean_display_resolves_plural_alternatives_by_their_number() {
+        let claim = "within {Num:1} minute{Plural:1}[/s].{Auto:49}";
+        assert_eq!(clean_display(claim, &[0, 1]), "within {Num:1} minute.");
+        assert_eq!(clean_display(claim, &[0, 2]), "within {Num:1} minutes.");
+        assert_eq!(clean_display(claim, &[0, 0]), "within {Num:1} minutes.");
+        let elapsed = "{Num:0} {Plural:0}[minute has/minutes have] elapsed.";
+        assert_eq!(clean_display(elapsed, &[1]), "{Num:0} minute has elapsed.");
+        assert_eq!(
+            clean_display(elapsed, &[3]),
+            "{Num:0} minutes have elapsed."
+        );
+    }
+
+    #[test]
+    fn plural_without_its_parameter_keeps_the_bracket_and_a_bare_marker_drops() {
+        assert_eq!(clean_display("day{Plural:4}[/s]", &[1]), "day[/s]");
+        assert_eq!(clean_display("days{Plural:0}.", &[2]), "days.");
     }
 
     #[test]
@@ -1792,7 +1847,10 @@ mod tests {
             runner.advance(None, &strings),
             DialogStep::AwaitServerAck(request.clone())
         );
-        assert_eq!(runner.take_scene_actions(), [SceneAction::PendingTag(request)]);
+        assert_eq!(
+            runner.take_scene_actions(),
+            [SceneAction::PendingTag(request)]
+        );
         assert_eq!(runner.ack_server(&strings), DialogStep::Waiting);
         assert!(runner.pending_tag().is_none());
         assert!(runner.take_scene_actions().is_empty());
