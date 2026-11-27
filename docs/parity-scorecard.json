@@ -13940,6 +13940,16 @@
    "identity": "november",
    "evidence": "docs/monster-animation-family-trials-20261127.json",
    "reason": "Forest Funguar376 on actor17186901 shows orange converging rays and gold points during the reference Frogkick preparation. The paired Kuluu preparation samples lack them. Scope is the visible ready effect; fine timing and the short finish remain unqualified. Reference4cb22de, game30261102_0, Kuluu f750a7da."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster special-move preparation: orange ready rays and gold points around Tunnel Worm preparing Tremors",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-fk50.43",
+   "identity": "november",
+   "evidence": "docs/monster-animation-family-trials-batch2-20261127.json",
+   "reason": "Tunnel Worm424 on actor17186832 shows orange converging rays and gold points while preparing Tremors427. The synchronized Kuluu capture covers the same full preparation interval without those lights. The bursts start12milliseconds apart and begin before the request. Scope is the monster-centered ready effect; target-bound finish particles and fine pose timing remain unqualified. Reference4cb22de, game30261102_0, Kuluu f750a7da."
   }
  ]
 }
