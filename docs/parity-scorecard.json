@@ -13930,6 +13930,16 @@
    "evidence": "docs/survival-guide-gil-trial-20261123.json",
    "identity": "november",
    "reason": "Both refused 50 tabs at 49, accepted 1,000 gil from 1,999 and arrived at the same destination, then refused a 1,000-gil return at 999. Refusals retained balances and position. Discount and effect timing remain separate."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster special-move preparation: orange ready rays and gold points around Forest Funguar preparing Frogkick",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-fk50.43",
+   "identity": "november",
+   "evidence": "docs/monster-animation-family-trials-20261127.json",
+   "reason": "Forest Funguar376 on actor17186901 shows orange converging rays and gold points during the reference Frogkick preparation. The paired Kuluu preparation samples lack them. Scope is the visible ready effect; fine timing and the short finish remain unqualified. Reference4cb22de, game30261102_0, Kuluu f750a7da."
   }
  ]
 }
