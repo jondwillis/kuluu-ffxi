@@ -123,7 +123,7 @@ for key, values in sorted(groups.items(), key=lambda kv: kv[1][0]['model_index']
         'fixture_species': sorted({str(f['species']) for f in candidates}),
         'representative_fixture': candidates[0] if candidates else None,
         'fixture_candidates': len(candidates), 'paired_status': 'not-yet-qualified'})
-report = {'schema_version': 1, 'scope': 'Candidate ordinary appearance indices 0..4095; resource equality only, not an original semantic monster-family census.',
+report = {'schema_version': 2, 'scope': 'Candidate ordinary appearance indices 0..4095; resource equality only, not an original semantic monster-family census.',
     'game_dll_sha256': digest((GAME/'FFXiMain.dll').read_bytes()),
     'recipe_sha256': digest(Path(__file__).read_bytes()),
     'tables': [{'path':str(p.relative_to(GAME)), 'sha256':digest(b)} for _,vt,ft,vp,fp in tables for p,b in [(vp,vt),(fp,ft)]],
@@ -134,6 +134,18 @@ report = {'schema_version': 1, 'scope': 'Candidate ordinary appearance indices 0
     'roster': roster, 'records': records}
 args.output.write_text(json.dumps(report, indent=2)+'\n')
 if args.public_output:
+    symbol_groups = collections.defaultdict(list)
+    for record in records:
+        if record.get('skeletons') and record.get('motions') and record.get('skinned_mesh_chunks'):
+            symbol_groups[tuple(s['name_hex'] for s in record['skeletons'])].append(record)
+    symbol_buckets = []
+    for symbols, values in sorted(symbol_groups.items(), key=lambda entry: entry[1][0]['model_index']):
+        symbol_buckets.append({'skeleton_names_hex': list(symbols),
+            'skeleton_names_ascii': [bytes.fromhex(name).decode('ascii', errors='replace') for name in symbols],
+            'model_indices': [value['model_index'] for value in values],
+            'skeleton_resource_variants': len({tuple(s['sha256'] for s in value['skeletons']) for value in values}),
+            'motion_resource_variants': len({tuple(m['sha256'] for m in value['motions']) for value in values}),
+            'classification': 'authored-symbol candidate; semantic identity and composition require observation'})
     skeleton_groups = collections.defaultdict(list)
     for group in roster:
         key = tuple(skeleton['sha256'] for skeleton in group['skeletons'])
@@ -144,6 +156,7 @@ if args.public_output:
         candidates = [fixture for model in models for fixture in fixtures[model]]
         candidates.sort(key=lambda f:(f['zone'] != 'west_ronfaure', bool(f['spawn_type']), f['zone'], f['actor_id']))
         families.append({'skeleton_sha256': list(key), 'model_indices': models,
+            'skeleton_names_hex': [s['name_hex'] for s in groups[0]['skeletons']],
             'joint_counts': [s['joints'] for s in groups[0]['skeletons']],
             'topology_sha256': [s['topology_sha256'] for s in groups[0]['skeletons']],
             'motion_resource_variants': len(groups),
@@ -155,6 +168,8 @@ if args.public_output:
         'fixture_sources_sha256': digest(json.dumps(sources, sort_keys=True).encode()),
         'fixture_source_count': len(sources),
         'skeleton_resource_groups': len(families),
+        'authored_symbol_bucket_count': len(symbol_buckets),
+        'authored_symbol_buckets': symbol_buckets,
         'skeleton_groups_with_fixture_candidates': sum(bool(f['representative_fixture']) for f in families),
         'families': families,
         'unresolved_models': [{key: record[key] for key in ['model_index', 'file_id', 'dat_path', 'dat_sha256', 'resource_format', 'parse_errors']}

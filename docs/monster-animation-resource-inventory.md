@@ -24,6 +24,10 @@ Within each skeleton group, separate motion-resource fingerprints remain distinc
 Parent-topology equality is recorded but never merges groups.
 Geometry and texture variations can share these animation resources.
 
+The scanner also groups the original four-byte skeleton resource symbols.
+These authored symbols provide another relation between variants; equal symbols alone do not establish equal semantic families.
+The public report retains their exact hexadecimal bytes, readable forms, model indices, and separate skeleton and motion variant counts.
+
 Fixture candidates come from `xi-trial-map-1`, image `3177d4f6aeff`, on Docker context `orbstack`.
 Its zone YAML files provide actor IDs, template names, species labels, spawn conditions, regions, and skill-list IDs.
 These are server fixture leads, not correctness authorities or proof of client receipt.
@@ -50,6 +54,17 @@ Of the present files, 2,785 contain local skeletons, motions, and skinned meshes
 They partition into 770 exact skeleton-resource groups and 1,458 skeleton-and-motion variants.
 The groups contain 459 distinct parent-topology fingerprints.
 These counts include non-monster appearances and cannot serve as the final monster-family denominator.
+
+The self-contained resources contain 406 ordered skeleton-symbol buckets.
+This smaller relation preserves the 770 exact skeleton groups and 1,458 binding variants.
+It does not merge them into 406 verified monster families.
+
+Fresh received appearances connect Forest Funguar model `376` with symbol `mico`, and Tunnel Worm model `424` with symbol `mimi`.
+The `mico` bucket contains models `376`, `377`, `2249`, and `3637`, with two skeleton and two motion variants.
+The `mimi` bucket contains thirteen appearances, with three skeleton and five motion variants.
+Their English family labels are established for the received representatives; other bucket members retain candidate status.
+For example, resource equality does not prove that an unused appearance slot initializes as a visible worm.
+This distinction also prevents treating motion variants as new semantic families automatically.
 
 The remaining 625 present files require separate classification.
 Among them, 100 contain skinned meshes without a local skeleton.

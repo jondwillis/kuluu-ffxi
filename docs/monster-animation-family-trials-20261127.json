@@ -570,5 +570,17 @@
       "path": "artifacts/monster-families-cdx27/character-14-restore-result.json",
       "sha256": "6299284b8a2f0b262271c38203bc6d5bfbbda47c6438f3b88df27f970dc50d98"
     }
+  ],
+  "scorecard_row_proposals": [
+    {
+      "family": "world-render",
+      "scenario": "Monster special-move preparation: orange ready rays and gold points around Forest Funguar preparing Frogkick",
+      "status": "different",
+      "reason_class": "needs-fix",
+      "bead": "kuluu-next-fk50.43",
+      "identity": "november",
+      "evidence": "docs/monster-animation-family-trials-20261127.json",
+      "reason": "Forest Funguar376 on actor17186901 shows orange converging rays and gold points during the reference Frogkick preparation. The paired Kuluu preparation samples lack them. Scope is the visible ready effect; fine timing and the short finish remain unqualified. Reference4cb22de, game30261102_0, Kuluu f750a7da."
+    }
   ]
 }
