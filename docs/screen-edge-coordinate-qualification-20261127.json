@@ -35,14 +35,14 @@
     "settings_check": "All managed scalar values matched before scenario input and canonical captures.",
     "fonts_textures": "Zero replacements, empty DAT overrides, original game font data, no selected replacement font pack.",
     "addons": "Built-in control and a temporary passive original-cursor frame observer. No external addon or overlay.",
-    "fixture": "Shadecheck stood idle in Southern San d’Oria, status 0, third-person Normal camera and Mouse Control Type 1.",
+    "fixture": "Shadecheck stood idle in Southern San d\u2019Oria, status 0, third-person Normal camera and Mouse Control Type 1.",
     "starting_pose": {
       "x": 159,
       "y": -2,
       "z": 158.7,
       "rotation": 227
     },
-    "entry_settings": "Screen Edge Panning OFF and Keyboard Size Compact 2. Third-person X and Y axes were Normal.",
+    "entry_settings": "Screen Edge Panning OFF, Keyboard Size Compact 2, third-person axes Inverted. Canonical pass2/mousecam.png shows both Inverted selections.",
     "server_image": "sha256:3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db",
     "private_user": "A fresh empty USER namespace was sealed before the canonical launch."
   },
@@ -117,7 +117,8 @@
     "compact2_on_right": "Internal (1279,376) published zero directions and no edge activity for 21 samples.",
     "handoff": "Returning to an interior physical pointer position cleared output. A physical pointer still at an edge could retain activity.",
     "player_pose": "Recorded player coordinates and heading remained unchanged through the canonical cases.",
-    "earlier_all_edge_off": "The November 23 baseline trial covers all four Full/OFF boundaries. Its identity and settings remain recorded separately."
+    "earlier_all_edge_off": "The November 23 baseline trial covers all four Full/OFF boundaries. Its identity and settings remain recorded separately.",
+    "axis_scope": "Direction publications above belong to the captured Inverted axes. They do not qualify Normal-axis output signs."
   },
   "unqualified_scope": [
     "Compact 1, Type 2 mouse, other camera views, diagonal corners and other frame rates were not qualified.",
@@ -159,5 +160,11 @@
     "original_research": "edge-producer.private.json and import-sites.private.json. Raw bytes and addresses remain private.",
     "manifest_sha256": "7b8fd860df4bc63c714750fa2f2494535511ea2c752df3f9239da27673e861ef",
     "original_import_tables": "original-import-coverage.json"
+  },
+  "correction_20261127": {
+    "cause": "Reinspection of canonical pass2/mousecam.png identified Inverted third-person axes; the original Normal context label was incorrect.",
+    "preserved": "Reference pin, game, executable, cursor/window metric returns, raw/internal boundary samples and Full/Compact2 gate observations remain unchanged.",
+    "superseded": "Earlier Normal-axis attribution and any Normal signed-direction inference are superseded. Single settled-camera frames do not establish a per-frame rate.",
+    "replacement": "Fresh explicitly Normal-axis observations and camera/elapsed-tick traces belong to vxne.21; docs/screen-edge-implementation-20261127.json records their final scope."
   }
 }
