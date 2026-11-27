@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-9hub",
+  "scope": "metadata reconciliation only; raw run records are unchanged",
+  "evidence_root": "artifacts/fishing-recovery-implementation-20261105",
+  "shared_corrections": {
+    "bead": {
+      "raw_value": "kuluu-next-tcf0",
+      "correct_value": "kuluu-next-f5dh",
+      "basis": [
+        "source-manifest.json",
+        "source-manifest-final.json",
+        "validation.json",
+        "validation-final.json"
+      ]
+    },
+    "source": {
+      "raw_value": "Existing curated private verification tree plus five tcf0 files",
+      "correction": "Use the scoped source manifest listed for each run. The raw summary and nine-entry source_hashes map are inherited metadata, not the f5dh source identity."
+    },
+    "source_hashes": {
+      "raw_map_entries": 9,
+      "base_commit_matches": 7,
+      "nonmatching_entries": {
+        "kuluu/src/view_native/fishing.rs": "97f355747f4c2cfe9a305bffa38f8c46e94a3c353a6cf75ceca9c60de4882cb4",
+        "kuluu-session/src/fishing.rs": "87a42193585606c8f1ce7b294f0337b0a7053724da8d9637c16176c26833de02"
+      },
+      "correction": "The map mixes base and earlier fishing-source hashes. Do not use it as a complete f5dh build identity; use each run's source_manifest."
+    },
+    "startup_setting_owner": {
+      "raw_value": "artifacts/fishing-confirm-implementation-20261105/startup-setting-native-v3/provenance.json",
+      "correction": "The f5dh startup evidence is in startup-setting-native/, startup-setting-native-final/, and startup-setting-root-check/. Their per-run linkage is incomplete; see startup_evidence."
+    },
+    "implementation_manifest": {
+      "correction": "For native, ../source-manifest.json resolves to the initial manifest. For native-final, native-final-130, and root-check, the same relative value resolves to the initial manifest and is stale; use source-manifest-final.json, as recorded by source_manifest."
+    }
+  },
+  "scopes": [
+    {
+      "name": "native",
+      "provenance": "native/provenance.json",
+      "validation": "validation.json",
+      "declared_identity": {
+        "source_manifest": "source-manifest.json",
+        "source_manifest_sha256": "fd905c7d5d7ce12b48816f9dd5146beab271ccae4e9ff813ee9b3b70d4634ffd",
+        "binary_sha256": "2e1a42f67fae0e45b8d89c5a666e1c598afb06f217f8805cb53add8251f085d7",
+        "base_commit": "9bda1165e383f6e31e27aa88f464d92262a66c74",
+        "workspace": "/tmp/kuluu-f5dh"
+      },
+      "source_status": "unresolved_initial_source_snapshot",
+      "verified_source_subset": "The manifest hashes for kuluu-session/src/reactor.rs and kuluu-session/src/reactor/tests.rs match commit 9a17a720e09a2b12e5b8bafd84eebaaa4b8b44e3.",
+      "reason": "The manifest's kuluu-session/src/fishing.rs hash is 20299f018996ce81b46d21a8c5a5d5fd09e345abf5061007ce0068cb4af9d145. The private workspace and its declared target/idx-test/debug/kuluu are absent, and no retained Git revision contains that file hash. The manifest and run record agree on the binary hash, but the original source and executable are unavailable at their declared paths for independent rehashing.",
+      "resume": "Recover the original workspace or executable and its build/helper records from an archive. If unavailable, keep this scope unverified and exclude it from implementation acceptance."
+    },
+    {
+      "name": "native-final",
+      "provenance": "native-final/provenance.json",
+      "validation": "validation-final.json",
+      "declared_identity": {
+        "source_manifest": "source-manifest-final.json",
+        "source_manifest_sha256": "a7d84f2418ecd7eb19231e2ecf3c6479fee7ea326413149c58ef2d73e36c55c3",
+        "binary_sha256": "9efc0bae543afd6ce58d81bd12e1d34467baa59cd7af262b8cf9612e743ee74b",
+        "base_commit": "9bda116",
+        "source_commit": "9a17a720e09a2b12e5b8bafd84eebaaa4b8b44e3"
+      },
+      "source_status": "source_manifest_matches_committed_files; binary_digest_recorded_not_rehashed",
+      "verification": "All three files listed by source-manifest-final.json match their SHA-256 values at commit 9a17a720e09a2b12e5b8bafd84eebaaa4b8b44e3. The run record, validation-final.json, and manifest record the same binary hash. The binary was not independently rehashed in this audit."
+    },
+    {
+      "name": "native-final-130",
+      "provenance": "native-final-130/provenance.json",
+      "validation": "validation-final.json",
+      "declared_identity": {
+        "source_manifest": "source-manifest-final.json",
+        "source_manifest_sha256": "a7d84f2418ecd7eb19231e2ecf3c6479fee7ea326413149c58ef2d73e36c55c3",
+        "binary_sha256": "9efc0bae543afd6ce58d81bd12e1d34467baa59cd7af262b8cf9612e743ee74b",
+        "base_commit": "9bda116",
+        "source_commit": "9a17a720e09a2b12e5b8bafd84eebaaa4b8b44e3"
+      },
+      "source_status": "source_manifest_matches_committed_files; binary_digest_recorded_not_rehashed",
+      "verification": "All three files listed by source-manifest-final.json match their SHA-256 values at commit 9a17a720e09a2b12e5b8bafd84eebaaa4b8b44e3. The run record, validation-final.json, and manifest record the same binary hash. The binary was not independently rehashed in this audit."
+    },
+    {
+      "name": "root-check",
+      "provenance": "root-check/provenance.json",
+      "validation": "root-check/validation.json",
+      "declared_identity": {
+        "source_manifest": "source-manifest-final.json",
+        "source_manifest_sha256": "a7d84f2418ecd7eb19231e2ecf3c6479fee7ea326413149c58ef2d73e36c55c3",
+        "binary_sha256": "9efc0bae543afd6ce58d81bd12e1d34467baa59cd7af262b8cf9612e743ee74b",
+        "base_commit": "9bda116",
+        "source_commit": "9a17a720e09a2b12e5b8bafd84eebaaa4b8b44e3"
+      },
+      "source_status": "source_manifest_matches_committed_files; binary_digest_recorded_not_rehashed",
+      "verification": "All three files listed by source-manifest-final.json match their SHA-256 values at commit 9a17a720e09a2b12e5b8bafd84eebaaa4b8b44e3. The run record, validation-final.json, and manifest record the same binary hash. The binary was not independently rehashed in this audit."
+    }
+  ],
+  "startup_evidence": {
+    "setting": "map.FISHING_ENABLE",
+    "container": "xi-trial-map-1",
+    "expected_original_sha256": "15dac1ab611a86fadc22edc2f0b3c3b36491e0ee4d9fd8c61ce153b84542025b",
+    "temporary_sha256_recorded": "884607ed6a58e962dc253af7201e6dc419b345cec096471295f1409467ffd918",
+    "records": [
+      "startup-setting-native/provenance.json",
+      "startup-setting-native-final/provenance.json",
+      "startup-setting-root-check/provenance.json"
+    ],
+    "verified": "Each record identifies f5dh, owner impl-01a19adb, temporary enablement, restoration, and offline accounts. Each retained map.lua.original matches the expected original hash.",
+    "scope_mapping": [
+      {
+        "scope": "native",
+        "client_log_interval_utc": "2026-11-05 11:16:21-11:17:37",
+        "startup_record": "startup-setting-native/provenance.json",
+        "startup_interval_utc": "2026-11-05 11:15:39-11:18:09"
+      },
+      {
+        "scope": "native-final",
+        "client_log_interval_utc": "2026-11-05 11:25:56-11:29:41",
+        "startup_record": "startup-setting-native-final/provenance.json",
+        "startup_interval_utc": "2026-11-05 11:25:12-11:32:49"
+      },
+      {
+        "scope": "native-final-130",
+        "client_log_interval_utc": "2026-11-05 11:30:32-11:32:26",
+        "startup_record": "startup-setting-native-final/provenance.json",
+        "startup_interval_utc": "2026-11-05 11:25:12-11:32:49"
+      },
+      {
+        "scope": "root-check",
+        "client_log_interval_utc": "2026-11-05 11:39:48-11:40:21",
+        "startup_record": "startup-setting-root-check/provenance.json",
+        "startup_interval_utc": "2026-11-05 11:38:57-11:40:52"
+      }
+    ],
+    "unresolved": "The modified map.lua bytes are not retained. Preserve the recorded temporary digest as a claim, not a reverified file identity."
+  },
+  "helper_lineage": {
+    "recorded_source_root": "/tmp/kuluu-f5dh",
+    "workspace_retained": false,
+    "helper_source_retained_in_evidence_root": false,
+    "resolved": "The final build source set is independently tied to commit 9a17a720e09a2b12e5b8bafd84eebaaa4b8b44e3 by matching file hashes.",
+    "related_but_not_equivalent_helper": {
+      "path": "artifacts/input-acceptance-20261105/fishing/enabled-native/driver-executed.py",
+      "sha256": "0b5c9ea11dd26bc3bd4521239823247fb3369654414172755cc0b5a33bdb2790",
+      "reason_not_used": "It names /tmp/kuluu-input-acceptance and source revision 9805271; it does not establish f5dh helper ancestry."
+    },
+    "unresolved": "The exact per-run launch and startup helper revisions and hashes cannot be recovered from the retained records."
+  },
+  "resume_requirement": "Search for the original /tmp/kuluu-f5dh snapshot, initial native executable, modified startup bytes, and helper source. If these cannot be recovered, retain native as unverified; do not use it to support behavior claims. Final source identity is supported by the committed source manifest, while its binary digest remains recorded rather than rehashed."
+}
