@@ -1,0 +1,183 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-w7r7",
+  "status": "active; owned readers live",
+  "artifact_root": "artifacts/monster-families-cdx27/batch5",
+  "identity": {
+    "r1": {
+      "pid": 24285,
+      "driver_pid": 24244,
+      "exe": "/Users/jon/src/kuluu/build/reference-november/build/Final Fantasy XI.app/Contents/MacOS/Final Fantasy XI",
+      "binary_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+      "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+      "reference_dirty": "",
+      "account_id": 1008,
+      "character_id": 11,
+      "control_port": 54360,
+      "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+      "game_root": "/Users/jon/src/kuluu/artifacts/monster-families-cdx27/batch5/r1/game",
+      "settings": "/Users/jon/src/kuluu/artifacts/monster-families-cdx27/batch5/r1/reference/launches/baseline-pmr0sii5/runtime",
+      "profile": "baseline",
+      "flags": [
+        "--fps-divisor",
+        "2",
+        "--nameplates",
+        "off",
+        "--nameplate-scale",
+        "1",
+        "--ui-aspect",
+        "off",
+        "--draw-distance",
+        "1x1",
+        "--lod",
+        "game",
+        "--cexi",
+        "off",
+        "--textures",
+        "/Users/jon/src/kuluu/artifacts/monster-families-cdx27/batch5/r1/reference/launches/baseline-pmr0sii5/runtime/empty-overrides",
+        "--dats",
+        "/Users/jon/src/kuluu/artifacts/monster-families-cdx27/batch5/r1/reference/launches/baseline-pmr0sii5/runtime/empty-overrides"
+      ],
+      "window": [
+        1280,
+        720
+      ],
+      "muted": true,
+      "stage": {
+        "gmlevel": 5,
+        "pos_zone": 173,
+        "pos_prevzone": 173,
+        "pos_x": 238.59,
+        "pos_y": 0.02515608,
+        "pos_z": 91.794,
+        "pos_rot": 152,
+        "moghouse": 0
+      }
+    },
+    "n1": {
+      "pid": 24419,
+      "driver_pid": 24390,
+      "exe": "/Users/jon/src/kuluu/target/idx-implement-d67a-flex/debug/kuluu",
+      "binary_sha256": "f750a7daf5fe1df2d1c12cc9981d087db02dfdb4d8de73715439ec1f0ddd6ce2",
+      "source_commit": "2ba2f436 + catalogue-grid050898d79cfbf3acd762d3a313817c989d3a7f2bdecf7deeb21d78a3796232aa; frozen reader batch5",
+      "account_id": 1009,
+      "character_id": 12,
+      "key_drive_port": 9659,
+      "agent_socket": "/tmp/monster-cdx27-b5-agent.sock",
+      "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+      "graphics_profile": "saved with private empty HOME (Low defaults)",
+      "menu_profile": "baseline",
+      "window": [
+        1280,
+        720
+      ],
+      "muted": true,
+      "master_volume": null,
+      "stage": {
+        "gmlevel": 5,
+        "pos_zone": 230,
+        "pos_prevzone": 230,
+        "pos_x": 10,
+        "pos_y": -0.01,
+        "pos_z": 0,
+        "pos_rot": 192,
+        "moghouse": 0
+      }
+    }
+  },
+  "graphics_policy": "Explicit savedReference53fields and baseline reference; same immutablef750 source policy qualified in86d9f3ec.",
+  "snapshot_sha256": "24f7fbb213f4364cb853c3a43051438c75a1482e3e30721f3656e7bdd294313b",
+  "excluded_attempts": [
+    {
+      "prefix": "r1/ref-slime-ready-only",
+      "method": "Forced unengaged FluidToss432.",
+      "result": "No readies or uses acknowledgement within captured interval.",
+      "evidence": "ref-slime-ready-only-events.json",
+      "limit": "No ability comparison qualified. Cause is unresolved; server fixture range lead15units does not explain all AI preconditions."
+    },
+    {
+      "prefix": "ref-slime-nohit-events.json",
+      "result": "Preflight found unengaged; capture did not start.",
+      "cause": "Numeric legacy addStatusEffect signature was rejected. Current server requires effect plus options table.",
+      "fixture_api_provenance": "Current /server/scripts/globals/job_utils/thief.lua400. Fixture control only; not a client correctness authority."
+    },
+    {
+      "prefix": "nat-slime-nohit-events.json",
+      "result": "Preflight found actor unengaged and stopped before capture.",
+      "cause": "Owned char12 temporary status was absent after zoning. In-zone reapplication has exactservertrue proof innative-pd-field-true.json."
+    }
+  ],
+  "temporary_status_ownership": {
+    "effect": "PERFECT_DODGE",
+    "before": {
+      "11": false,
+      "12": false
+    },
+    "before_evidence": [
+      "reference-status-before.json",
+      "native-status-before.json"
+    ],
+    "application_duration_seconds": 600,
+    "applied_observers": [
+      11,
+      12
+    ],
+    "cleanup_required": "Remove only added status, verifyfalse, then exact32-table character restoration.",
+    "actual_original_guard": "artifacts/monster-families-cdx27/batch5/ref-slime-nohit-b-events.json",
+    "active_owned_status_observers": [
+      11
+    ],
+    "original_removed_readback": "reference-slime-cleanup.json",
+    "native_removed_readback": "native-slime-cleanup.json"
+  },
+  "controls": [
+    {
+      "actor": 17485853,
+      "model": 292,
+      "ability": 432,
+      "observer": 11,
+      "prefix": "r1/ref-slime-nohit-b",
+      "status": "original no-hit interval admitted; paired comparison pending",
+      "evidence": "ref-slime-nohit-b-events.json",
+      "guards": {
+        "engaged": true,
+        "perfect_dodge": true,
+        "ordinary_hit_messages": 0
+      },
+      "outcome": "Fluid Toss readies and uses, misses Surveytwor.",
+      "cleanup": "PD_afterfalse and589/0/false acknowledged inreference-slime-cleanup.json."
+    },
+    {
+      "actor": 17485853,
+      "model": 292,
+      "ability": 432,
+      "observer": 12,
+      "prefix": "n1/nat-slime-nohit-b",
+      "status": "paired no-hit interval admitted; root review pending",
+      "evidence": [
+        "nat-slime-nohit-b-events.json",
+        "native-slime-nohit-b-after.json"
+      ],
+      "guards": {
+        "engaged": true,
+        "perfect_dodge": true,
+        "ordinary_hit_messages": 0
+      },
+      "outcome": "Fluid Toss readies and uses, misses Surveytwon.",
+      "cleanup": "PD12false and589/0/false acknowledged innative-slime-cleanup.json."
+    },
+    {
+      "actor": 17580045,
+      "model": 572,
+      "ability": 478,
+      "observer": 11,
+      "prefix": "r1/ref-skeleton-nohit",
+      "status": "capture active",
+      "before_evidence": "reference-skeleton-before.json"
+    }
+  ],
+  "cleanup": {
+    "status": "pending; owned readers live"
+  },
+  "slime_bounded_conclusion": "The large magenta plume is not reproduced with ordinary hits excluded. Original pre-use sample16 has amber rays/gold points; Kuluu sample10 does not. This does not establish absence between samples or an exact scale ratio."
+}

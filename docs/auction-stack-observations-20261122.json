@@ -1,0 +1,185 @@
+{
+  "bead": "kuluu-next-56mk.1",
+  "game_version": "30261102_0",
+  "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "reference": {
+    "commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "source": "Clean pinned executable. Local addon callback observed only AH packet IDs.",
+    "launch_manifest": "baseline-ndpbee1h",
+    "settings": "1280×720, requested 30 FPS, original fonts and textures with zero overrides, built-in control and a temporary narrow auction packet observer.",
+    "effective_settings": {
+      "path": "artifacts/auction-stack-568a/reference-effective.json",
+      "sha256": "6153b1fc58830d4d53c58c8e7e2ccd8fa619da0f06f89801b6a0a143dc780ad8"
+    },
+    "scoped_wire": [
+      {
+        "direction": "out",
+        "opcode": "0x04e",
+        "length": 60,
+        "command": "0x0e",
+        "work_index": 0,
+        "result": 0,
+        "bid_price": 5,
+        "item_id": 610,
+        "selector_or_quantity": 0
+      },
+      {
+        "direction": "in",
+        "opcode": "0x04c",
+        "length": 60,
+        "command": "0x0e",
+        "work_index": 0,
+        "result": 1,
+        "bid_price": 5,
+        "item_id": 610,
+        "selector_or_quantity": 12
+      },
+      {
+        "direction": "out",
+        "opcode": "0x04e",
+        "length": 60,
+        "command": "0x0e",
+        "work_index": 0,
+        "result": 0,
+        "bid_price": 3,
+        "item_id": 610,
+        "selector_or_quantity": 1
+      },
+      {
+        "direction": "in",
+        "opcode": "0x04c",
+        "length": 60,
+        "command": "0x0e",
+        "work_index": 0,
+        "result": 1,
+        "bid_price": 3,
+        "item_id": 610,
+        "selector_or_quantity": 1
+      }
+    ]
+  },
+  "kuluu": {
+    "executable_sha256": "83b04135d0596f1cf423d6fc0706d5e7913896e1ad93b9f62efd470ec3eb0e76",
+    "source_revision": "Unknown for this executable.",
+    "settings": "Baseline menu, same DATs, isolated Minimum 30 FPS, logical 1280x720, scale 1.0, offscreen 2560x1440.",
+    "wire_scope": "Bid validated by rendered result and database quantity/sale. Kuluu raw request was not captured."
+  },
+  "fixture": "Owned Surveythrr (13) West Ronfaure, Surveyfour (15) Southern San d’Oria. Local xi-trial, official auction-menu path opened by !ah. Four temporary inventory rows, one stack and one single flour each. No existing flour auctions, sale proceeds or flour inventory on either character. Guarded all bid sources.",
+  "cases": [
+    {
+      "name": "99-unit ammunition stack row",
+      "status": "matched",
+      "item": "Gold Arrow (17317)",
+      "input": "Auction > Bid > Weapons > Ammo&Misc. > Ammunition. Browse to Gold Arrow.",
+      "observation": "Both display a single row followed by a pink 99 stack row.",
+      "reference": {
+        "path": "artifacts/auction-stack-568a/ref-ammunition-later.png",
+        "sha256": "30c4721bc39dc855045ed8526cf5250922b5af8acc52455dec51b73941f3751d"
+      },
+      "kuluu": {
+        "path": "artifacts/auction-stack-568a/kuluu-gold-arrow-stack.png",
+        "sha256": "b12b822e30626cb15f54ceabe8d36b0490bdd4864c5bb7ce8800d6b3c8b510ea"
+      }
+    },
+    {
+      "name": "Selected 12-unit bid purchases full peer stack",
+      "status": "matched",
+      "input": "Bid on stack row for flour item 610. Each client bought the sole owned peer stack in turn.",
+      "observation": "Reference bought seller 15 at 5 gil and gained 12 units. Kuluu bought seller 13 at 7 gil and gained 12 units. The competing 3-gil single remained after the reference stack bid. Bid question UI remains mq8x.",
+      "reference": {
+        "path": "artifacts/auction-stack-568a/ref-stack-purchase.png",
+        "sha256": "6863eb1e80beb30d3f55c5bf588be648273c1452c68cf53195c8d42aea961111"
+      },
+      "kuluu": {
+        "path": "artifacts/auction-stack-568a/kuluu-reverse-stack-submit.png",
+        "sha256": "22b80bfe93c3e1bb34e57a08f1f08cdd4eb9a84fa34ec2661d6caf674d6796b6"
+      },
+      "reference_sale_and_single_still_listed": {
+        "path": "artifacts/auction-stack-568a/after-reference-stack.tsv",
+        "sha256": "94a876142651bbafce992c85afee152ce4f5e7c2aff102bd00ce660ee0ce7710"
+      },
+      "paired_sale_rows_and_inventory": {
+        "path": "artifacts/auction-stack-568a/bid-results.tsv",
+        "sha256": "bc0af574ea1a7ef538d5bf41c5fd9a9b70ae81c3d286a31e02a09869280efcba"
+      }
+    },
+    {
+      "name": "Price History partitions single and stack results",
+      "status": "matched",
+      "input": "Both clients opened both completed history views after 5-gil stack and 3-gil single purchases, before the reverse stack sale.",
+      "observation": "Each history shows only the corresponding price and seller/buyer row.",
+      "reference_single": {
+        "path": "artifacts/auction-stack-568a/ref-single-history.png",
+        "sha256": "37008ecc89ea48306448d49f14be817613d01db780e6f807075346bbe2cde6c0"
+      },
+      "reference_stack": {
+        "path": "artifacts/auction-stack-568a/ref-stack-history.png",
+        "sha256": "044e814a478adefa14848348dd4bdf490d7cb08a93bd9d0137e633e5d5ae9a2b"
+      },
+      "kuluu_single": {
+        "path": "artifacts/auction-stack-568a/kuluu-flour-single-history.png",
+        "sha256": "6820c35154d24583f2217f3e0a6227a24e476449a3f69defbad905518c821d34"
+      },
+      "kuluu_stack": {
+        "path": "artifacts/auction-stack-568a/kuluu-flour-stack-history-paired.png",
+        "sha256": "7832b8b10fbddc47ef7288c6450c024ff39c239ac846c629a537023093f7b985"
+      }
+    },
+    {
+      "name": "Price History local calendar date",
+      "status": "different",
+      "reason_class": "needs-fix",
+      "observation": "For timestamp 1795411590 the reference shows 26/11/22 in local PST (21:26:30). Kuluu shows 26/11/23, the UTC day (05:26:30). The single sale timestamp 1795411736 showed the same local/UTC split.",
+      "reference": {
+        "path": "artifacts/auction-stack-568a/ref-stack-history.png",
+        "sha256": "044e814a478adefa14848348dd4bdf490d7cb08a93bd9d0137e633e5d5ae9a2b"
+      },
+      "kuluu": {
+        "path": "artifacts/auction-stack-568a/kuluu-flour-stack-history-paired.png",
+        "sha256": "7832b8b10fbddc47ef7288c6450c024ff39c239ac846c629a537023093f7b985"
+      },
+      "related": "g0ha owns shared item detail card in loaded and empty price history."
+    },
+    {
+      "name": "Price History item description below loaded sales",
+      "status": "different",
+      "reason_class": "needs-fix",
+      "bead": "kuluu-next-g0ha",
+      "observation": "The reference places an icon, name and description below the loaded sales list. Kuluu places only the item name above the sales.",
+      "reference": {
+        "path": "artifacts/auction-stack-568a/ref-single-history.png",
+        "sha256": "37008ecc89ea48306448d49f14be817613d01db780e6f807075346bbe2cde6c0"
+      },
+      "kuluu": {
+        "path": "artifacts/auction-stack-568a/kuluu-flour-single-history.png",
+        "sha256": "6820c35154d24583f2217f3e0a6227a24e476449a3f69defbad905518c821d34"
+      }
+    },
+    {
+      "name": "Full Flour stack listing question",
+      "status": "different",
+      "reason_class": "needs-fix",
+      "bead": "kuluu-next-fnn6",
+      "observation": "The reference uses plural contextual item wording. Kuluu uses the singular menu display label. Bid amounts differ by fixture.",
+      "reference": {
+        "path": "artifacts/auction-stack-568a/ref-owned-stack-final-question.png",
+        "sha256": "dfa17948d4ec468d723d9395490f64fb8be6c8bf5ddc4e46e166fa67d52f004f"
+      },
+      "kuluu": {
+        "path": "artifacts/auction-stack-568a/kuluu-seller-stack-posted.png",
+        "sha256": "e714c20bcb62ea27f3ed437867a24374bf6adef00a0240bf388096599a52644a"
+      }
+    }
+  ],
+  "cleanup": {
+    "observation": "Both clients exited with normal shutdown. Scoped item, gil, sale and delivery state is byte-for-byte identical to the before snapshot.",
+    "before_sha256": "3f58112c0f1c11eba14b3f5493ff289872d7cef01ae7725d940d14bd89eabbc1",
+    "restored_sha256": "3f58112c0f1c11eba14b3f5493ff289872d7cef01ae7725d940d14bd89eabbc1",
+    "restore_counts": {
+      "path": "artifacts/auction-stack-568a/cleanup-rows.tsv",
+      "sha256": "b52bc833ff1365d9d6c62746ce56b93a32f0fc94f6b006cf669475411209c6fa"
+    }
+  },
+  "official_stack_history": "https://www.playonline.com/ff11us/polnews/news21030.shtml"
+}

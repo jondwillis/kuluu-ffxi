@@ -9,6 +9,7 @@ Observable specification for the original Config pages that Kuluu draws through
 | Trial | Reference | Game | Profile | Scenario |
 | --- | --- | --- | --- | --- |
 | Control vocabulary | pin 4cb22de | 30261102_0 | launcher baseline, 1280x720 | Surveyfivr, Southern San d'Oria, 2026-11-15 |
+| Gameplay slider re-trial | pin 4cb22de | 30261102_0 | launcher baseline, 1280x720 | Shadecheck, Southern San d'Oria, 2026-11-20 |
 | Gameplay help and cursor | pin 4cb22de | 30261102_0 | launcher baseline, 1280x720 | Surveyref, West Ronfaure, 2026-11-15 |
 | Gameplay consumers | pin 4cb22de | 30261102_0 | launcher baseline, 1280x720 | Shadecheck, Bibiki Bay, 2026-11-15 |
 | Misc. to Misc. 4 | pin 4cb22de | 30261102_0 | launcher baseline, 1280x720 | Shadecheck, Bibiki Bay, 2026-11-15 |
@@ -65,8 +66,55 @@ index below was matched to the text the reference showed.
   50 Left presses empty the red slider.
 - Steps clamp at both ends.
 - A held key repeats about 14 steps a second after a short delay.
-- The value applies during the edit. Escape releases the grab and keeps the
-  value. A second Escape closes the page.
+- The value applies during the edit. Enter and Escape each release the grab
+  and keep the value on Gameplay. Escape from an ungrabbed row closes the page.
+- Up and Down leave the Gameplay slider grabbed and keep the cursor on its row.
+
+### Gameplay sound slider re-trial
+
+Open Commands page 2, Config, and Gameplay. Move down to Sound Effects Volume.
+A Left tap leaves its full value unchanged. Press Enter and tap Left eight
+times. Both clients hide the cursor and reduce the fill to about 92%.
+Escape releases the slider at that value. In a second pass, Down while grabbed
+leaves the same row active. Enter also releases it and keeps its value.
+Escape returns to the Gameplay category. Reopen Gameplay to see the cursor
+on Sound Effects Volume and the reduced fill. Restore the slider to full
+with eight Right taps while grabbed.
+
+The paired trial frames are listed in kuluu-next-ctw2.1. The reference ran
+runtime 0.2.40 at 30 FPS with the launcher's baseline settings, normal game
+fonts and textures, empty DAT overrides, the built-in control addon only,
+and dummy audio. Kuluu ran executable SHA-256
+`dc37993b080d3921340915da397ce2d9ef5bbc97ad957dd31cd4906b207b0677`, with
+baseline menus, isolated Minimum graphics at 30 FPS and the same game
+install. The Kuluu fixture was Shadenative in West Ronfaure, with a
+1280×720 logical window and 2560×1440 backing capture. Both clients were
+muted. The comparison covers menu behavior and visible state in one session.
+
+The unpacked November `FFXiMain.dll` confirms these controls come from the
+original client. The original Config category dispatcher at `0x10197d40`
+opens the Gameplay window `conf2win`. Its handler at `0x10198a40` handles
+confirmation, cancellation, and 0–100 volume and gamma steps. The reference
+host's `modern.c` wraps category dispatch for Advanced and Gamepad.
+Square Enix documents the original keyboard route and changes to retail
+Config defaults. The paired trial establishes values for its fixtures.
+[Key Assignment update](https://www.playonline.com/comnewsus/200310210583.html)
+[July 2026 default changes](https://forum.square-enix.com/ffxi/threads/threads/threads/threads/threads/64429-July-9-2026-%28JST%29-Version-Update?mode=linear&p=676223&s=11f5f0e33d5e893160c44379cf3d64b9)
+
+### Gameplay pointer trial
+
+Shadecheck opened Gameplay in La Theine Plateau on November 23, 2026.
+The reference used November pin `4cb22de1`, baseline launch `baseline-8on89p66`, and the bounded pointer host from `kuluu-next-lg9.16`.
+The game and menu rendered at 1280×720 and 30 FPS with original textures and empty overrides.
+
+Inventory Type began at Type 1. Keyboard focus moved to Type 2 while the red underline stayed under Type 1.
+Enter moved the underline to Type 2. A completed left click at (130,312) applied Type 1.
+A click at (240,312) applied Type 2 again.
+
+A left drag from (280,123) to (180,123) grabbed Sound Effects Volume and left the track full.
+Eight Left taps then reduced the fill to about 92% without an intervening Enter.
+Eight Right taps restored full volume. A final page reopen showed full volume and Type 1.
+The coordinates describe this foreground host and capture geometry.
 
 ## Gameplay
 

@@ -1,0 +1,61 @@
+{
+  "bead": "kuluu-next-f6s0.28.2",
+  "fixture": "Loopback trial in two leased Mog Houses. Eight active Hatchet parcels seeded on each recipient. Both characters use normal Send and Receive. Live reciprocal parcels are seven gil and one Flour. Players take one Hatchet to create a vacant active slot.",
+  "reference": {
+    "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "exe_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "game": "30261102_0",
+    "game_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "configuration": "baseline-otev83wn. Original fonts and textures, zero replacements, requested 30 FPS. Effective settings file and paired 1280×720 frames retained. Narrow delivery packet observation used during the trial."
+  },
+  "kuluu": {
+    "exe_sha256": "f0e38eab360d6b629460d7bfb0b37d795b67d4d75428baeb9045c38ae8cab83b",
+    "configuration": "Isolated Minimum at 30 FPS, baseline menu, offscreen. Exact source revision for the retained executable is unqualified."
+  },
+  "observations": [
+    "Each sender typed the other character’s name and staged seven gil. Wallets fell from 6082 to 6075 and from 4384 to 4377. A separate grid OK submitted without another charge.",
+    "The reference displays the Price Set help and direction cues in a wide strip beside Current Gil. Kuluu omits the help and draws a short selector on another row.",
+    "The active grid stayed at eight parcels while gil and Flour were queued. Taking an active parcel left a vacant cell. The next reopen moved the first queued parcel, gil, into that cell. The second reopen after taking gil moved Flour into the cell.",
+    "Both players took the received seven gil and returned to the starting wallet amounts. Both took the Flour into inventory. Filled-slot help, sender layout and take wording remain tracked under kuluu-next-zdd.40."
+  ],
+  "cleanup": "Both clients signed out. Scoped before and restored snapshots matched exactly.",
+  "cleanup_snapshot_sha256": "94a2cb73f30930ef9c5c9e42dbf4e774fc619f54387b3466736282fb8c19d2a6",
+  "limits": "Capacity trial checks the active grid and two pending parcels. Maximum backlog and server-side backlog notices remain outside this fixture.",
+  "artifacts": {
+    "artifacts/delivery-capacity-568a/ref-amount-prompt.png": "efd8d94d213a2ff8c4ea0e026546e69ec1009201056cadee97020e839177ad9b",
+    "artifacts/delivery-capacity-568a/ref-amount-seven.png": "b5dff3e582dc36807faeafd6aa0bd95781426dce626ff1ed9cd6d97f98b02841",
+    "artifacts/delivery-capacity-568a/ref-staged-gil.png": "7399f74c4b095e6806b32841b22f5d749cfdda76e3135ba534c1f3fbf46f2fd5",
+    "artifacts/delivery-capacity-568a/ref-sent-gil.png": "7a594f5181e9e78325dfc60b679ea631fce98604b0a520dbebf40442a8bd054f",
+    "artifacts/delivery-capacity-568a/ref-receive-eight-settled.png": "cb7794dd01a5f3b04a91033fcc62675b5bec98788967960b95704c9fc2759c63",
+    "artifacts/delivery-capacity-568a/ref-visible-gil.png": "8595fca51e5d60980a1be9e013c0ed729edc8df8e2c1195be47c643d770d996f",
+    "artifacts/delivery-capacity-568a/ref-take-gil.png": "3936da2e17419af365ea07b5c539c1ce69e50aad91582f80808e704e0befc050",
+    "artifacts/delivery-capacity-568a/ref-visible-flour.png": "321afecedfa9ec3c997460a836138d5d9bdfa51c00d48a6259dab8c15e0fd529",
+    "artifacts/delivery-capacity-568a/ref-take-flour.png": "ebbea0b505e9c5b25469a05862991559c04b20b71f14ec1c34197d1da3bc0b50",
+    "artifacts/delivery-capacity-568a/kuluu-amount-prompt.png": "aa335bdcf51c724682e3e9d34047f07c28233e5af2ef8622475c526f5ac5691d",
+    "artifacts/delivery-capacity-568a/kuluu-amount-seven.png": "f93398b6a3dbb751b4ee0615cb0bc53d74e58dfb5a9c0d44ab9bbd071a67e24a",
+    "artifacts/delivery-capacity-568a/kuluu-staged-gil.png": "8a6ef26fa0c285a625ab036a30ec678328c1feea18a5ec97b0b4c15e1b174c2f",
+    "artifacts/delivery-capacity-568a/kuluu-sent-gil.png": "f704ef2a70a73e7d3b1d6f42a5500d6f03974ff42f598211aa7e5ab5ab289b77",
+    "artifacts/delivery-capacity-568a/kuluu-receive-eight-settled.png": "4c5a3704d1c42e5102a597de2c285a0d73a90c4fc427a4a37b467ec5d5a95eee",
+    "artifacts/delivery-capacity-568a/kuluu-visible-gil.png": "26d932b89d8f8ffc31821130fccb78f5ff2a4d49f84140bbbd329fb53bc4b284",
+    "artifacts/delivery-capacity-568a/kuluu-take-gil.png": "a31e44c6916f3bd68ca5dd6eb92d00176bcaecc6c57d4835fdec10d4def15875",
+    "artifacts/delivery-capacity-568a/kuluu-visible-flour.png": "ca2db0af1f5a8d7288e4c17e9d21d185e702d9396866e5ca9c3c2ad9e5c78035",
+    "artifacts/delivery-capacity-568a/kuluu-take-flour.png": "79aea01eb1223a86e25eaf359afd0bc0d27fd53a48d77af0aa13f408abf81291",
+    "artifacts/delivery-capacity-568a/ref-take-seed-settled.png": "e6bd41504fee68add1a26a75fffdc7efd0ab99f1136e05d22490ea84b5741acc",
+    "artifacts/delivery-capacity-568a/kuluu-take-seed-wait.png": "c005cac39e0f08db3a975ca39d176ac7b02b9f160e026b35704fa4079b7f89c8",
+    "artifacts/delivery-capacity-568a/reference-effective.json": "1d2b4006aff7d582b3e69be9dc76672fc241a1cf5617964b02c6c6ca0e06f7ca"
+  },
+  "reference_delivery_wire": [
+    "Sender recipient Query then Set slot 0 from inventory slot 0; Set success identified item 65535 qty 7. Send pending then success.",
+    "Second Query then Set slot 1 from inventory slot 16; Set success identified item 610 qty 1. Send pending then success.",
+    "First Receive open issued PostOpen, Work, and Check. Check returned zero. Taking a Hatchet performed Accept then Get. No further Check while the window stayed open.",
+    "First reopen issued PostOpen, Work and Check, which returned one. Recv succeeded for item 65535 qty 7, then Accept and Get took it.",
+    "Second reopen repeated Check=1, then Recv for item 610 qty 1. Accept and Get took it."
+  ],
+  "official_historical_source": "https://www.playonline.com/pcd/update/ff11us/20060221pJb1z1/detail.html",
+  "scope_exclusions": [
+    "No trial of the server hard pending cap, one-million-gil boundary, or simultaneous multiple gil stage entries.",
+    "Reference packet trace supports ordering only on the reference side. Kuluu evidence is rendered output, world input state, and scoped server state. No cross-client packet timing claim.",
+    "Official February 2006 notes describe a 1,000,000-gil delivery limit and one outgoing currency slot. This trial does not establish those bounds on the pinned November build."
+  ],
+  "trial_server_revision": "73e015192696e3208d0e3af46215db8fc79fb49c"
+}

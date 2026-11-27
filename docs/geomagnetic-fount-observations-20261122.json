@@ -1,0 +1,21 @@
+{
+  "bead": "kuluu-next-f6s0.20.4",
+  "fixture": "Same loaded Geomagnetic Fount, Garlaige Citadel zone 200. Leased characters 12 and 22. Compared active mission and device, subsequent interaction, then no mission. Fixture was restored exactly after interrupted agent session.",
+  "reference": "Clean pinned 4cb22de reference, 30261102_0, isolated baseline-gs6sbmj2. Verified effective settings retained.",
+  "kuluu": "Same November install, isolated Minimum, 30 FPS requested. Exact retained executable was not established from the interrupted session log.",
+  "observations": [
+    "Inactive branch: both display that faint energy wafts up from the ground.",
+    "First eligible interaction: both display the attunement result. Reference highlights lower-case geomagnetron in pale blue. Kuluu highlights capitalized Geomagnetron in green.",
+    "Repeat: both display the already-attuned result. Repeated Kuluu lines in the captured log do not establish single-input duplication."
+  ],
+  "limits": "Message outcome only. Standalone acquisition, persistent destination list, packet counts and mode equivalence remain outside these rows.",
+  "artifacts": {
+    "artifacts/geomagnetron-568a/ref-fount.json": "d669f0eb3dbb37f24d99f8dd873067607ac08a0c34850bd6803f30b22f37167d",
+    "artifacts/geomagnetron-568a/ref-effective.json": "fe8cbcd080a369f699c9bfd997957f2badbd8fd679c9303c8a349735d126dc0f",
+    "artifacts/geomagnetron-568a/ref-branch-lines.json": "b6e9dc3055d367bcee30061783d728db90d4f3c447b33254324578d08248ec02",
+    "artifacts/geomagnetron-568a/binary.json": "86e5eccfa729326330a316a01b084e10cddd7ad1f1ca9dc71e8d5687c839d255",
+    "artifacts/geomagnetron-568a/first-ki-chat.png": "148f3a27590e3ec55ada4560ea73deee28401d3dce557e921f1b6d50de7afc6f",
+    "artifacts/geomagnetron-568a/repeat-final-chat.png": "c12fa9d46fb0730e233fe0dd98353c0981415d7ba4668ca327c7b5917e0b7fc6",
+    "artifacts/geomagnetron-568a/inactive-final-chat.png": "c33cc24206310682b7668e376befc69847de84ce041bfc043ec5c778a58c06c5"
+  }
+}

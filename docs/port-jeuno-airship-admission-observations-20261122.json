@@ -1,0 +1,120 @@
+{
+  "date": "2026-11-22",
+  "beads": [
+    "kuluu-next-f6s0.30.5",
+    "kuluu-next-yxn4.32"
+  ],
+  "reference": {
+    "commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "profile": "Clean baseline at 1280x720, requested 30 FPS. All 36 baseline scalar settings matched live. No texture or DAT replacements. Built-in control addon only."
+  },
+  "kuluu": {
+    "executable_sha256": "443beed217a26a17c7228eb2faaa06b76296addf28cab78360d8b95d9d01196a",
+    "source_revision": "Unavailable for this retained executable",
+    "profile": "Baseline menu, isolated Minimum 30 FPS, 1280x720 logical, 2560x1440 offscreen captures."
+  },
+  "game": {
+    "build": "30261102_0",
+    "ffximain_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "port_dialog_dat": "ROM/25/55.DAT",
+    "port_dialog_sha256": "fcc5c15893b3bdbe5ad853486d260e6b676d88096df66303e93a597bda0dffa9"
+  },
+  "fixture": "Loopback xi-trial server. Leased Surveyref and Surveynat, staged near Purequane (17784846) in Port Jeuno, zone 246. Deferred the reference optional story prompt. Both started without the Airship Pass. Granted key item 8 to both after recording the refusal.",
+  "observations": [
+    {
+      "case": "No pass",
+      "reference": "Clerk names the airship pass and the 200-gil fare.",
+      "kuluu": "The corresponding key-item name is blank. The fare remains visible."
+    },
+    {
+      "case": "Pass present",
+      "both": "Clerk advances to a Yes/No prompt and defaults to No.",
+      "reference": "The query includes the 200-gil fare.",
+      "kuluu": "The query contains the literal {Num:7} marker in place of the fare."
+    },
+    {
+      "case": "Yes selected",
+      "both": "The character draws past the door in the clerk event. The trial database recorded exactly 200 gil deducted for each character. Both could walk onward to the corridor."
+    }
+  ],
+  "original_dialog_operands": {
+    "table": "Port Jeuno ROM/25/55.DAT in the identified November install.",
+    "7093": "Inline kind 0x36 reads slot 1 at the pass-name position. The numeric fare reads slot 0.",
+    "7095": "The eligible greeting reads numeric slot 7.",
+    "7096": "The Yes/No fare query reads numeric slot 7.",
+    "corroboration": "Kind 0x36 also appears in Port Jeuno entries 6682 and 6690 for the chocobo-license requirement. ROM/25/39.DAT entries 6606 and 6615 use it for map purchase and ownership.",
+    "limit": "These are authored text operands. The live event provider for the slot-7 value and the formatting variants of kind 0x36 remain open."
+  },
+  "limits": [
+    "The scorecard comparison covers the admission text. It excludes the route, dock timing and aircraft deck behavior.",
+    "Source identity for the exact Kuluu executable is unknown. Parameter source was not traced during the fare captures."
+  ],
+  "evidence": [
+    {
+      "path": "artifacts/survey-568a-airship/clerk2-ref.png",
+      "sha256": "30df8468de7795f466edc78fa9da8ba0e73b16c08edbb2c03bbcb5db84f70b43"
+    },
+    {
+      "path": "artifacts/survey-568a-airship/clerk2-kuluu.png",
+      "sha256": "ec1ccda88a1e6354b9f0788bfb80c44c8beba50f711f251a016e195b2b404b67"
+    },
+    {
+      "path": "artifacts/survey-568a-airship/fare-ref.png",
+      "sha256": "fddb5fa01d7f528e313f0220e133dc82dd728f9447c0e583495c8786621eae97"
+    },
+    {
+      "path": "artifacts/survey-568a-airship/fare-kuluu.png",
+      "sha256": "0b485c85976d0d765a1c0b5248914ffcbfb65e24865b07ab7231a7edc9dcdefd"
+    },
+    {
+      "path": "artifacts/survey-568a-airship/paid-ref.png",
+      "sha256": "e436259c13e208d0ef7dc912f7adb6b83836d99b845f67804f5e27abf6383318"
+    },
+    {
+      "path": "artifacts/survey-568a-airship/paid-kuluu.png",
+      "sha256": "b2038216a916159f453c9ddd757ca67dc0ac2aed65b76076fa24df0b23493fd1"
+    },
+    {
+      "path": "artifacts/survey-568a-airship/reference-effective.json",
+      "sha256": "b7da4287a5a2b2d405db99ac955ed5aa3fd93ba95c8cd3437c819ce492ad724f"
+    },
+    {
+      "path": "artifacts/survey-568a-airship/walkway-ref.json",
+      "sha256": "96f3c4c1dfc633369123d19439bd3ec4105fee6dacb915e7c851992b539158e6"
+    },
+    {
+      "path": "artifacts/survey-568a-airship/walkway-kuluu.json",
+      "sha256": "bfd473ac19b4459d271046bdee592b1108c9ed3ae0efa7611f5a2f5fb966f813"
+    },
+    {
+      "path": "artifacts/survey-568a-airship/terminal-dat-witness.json",
+      "sha256": "b1278ce57d7a077a93c1f11aea0ef88f672400bea2ff116c3cc510ececfda8c1"
+    },
+    {
+      "path": "artifacts/survey-568a-airship/boarding-server-witness.log",
+      "sha256": "74daca2211f75da5e07d2827dffb30d392536f5c3522f30bcb82cf3d47fabe8a"
+    },
+    {
+      "path": "artifacts/survey-568a-airship/entitlement-cleanup.json",
+      "sha256": "911ebd9c58423017f8f78addc8e7203c07cee35d722381c70568e4ebc7199109"
+    }
+  ],
+  "binary_witness": {
+    "event_file_id": 6066,
+    "dialog_file_id": 6666,
+    "script_actor": 17784917,
+    "entry_points": {
+      "38": [
+        7095,
+        7096
+      ],
+      "46": [
+        7093
+      ]
+    },
+    "scope": "Resolved the two authored event entry points against the identified November game. Refusal line 7093 contains a key-item operand and numeric slot 0. Eligible lines 7095 and 7096 share numeric slot 7. No claim about the runtime source of those slots."
+  },
+  "partial_route_witness": "The paired berth capture window ended in Port Jeuno. A later server log shows the reference character entered the airship zone during shutdown. This is server-only evidence of boarding. Kuluu had closed and no cabin or arrival comparison was captured.",
+  "cleanup": "Both owned clients exited and the server cleared their reservations. The reference needed TERM during shutdown. Original poses, key-item bytes and gil balances were restored and checked."
+}

@@ -1,0 +1,47 @@
+{
+  "bead": "kuluu-next-yxn4.34",
+  "reference": {
+    "commit": "4cb22de",
+    "game": "30261102_0",
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "profile": "November baseline, 1280 × 720",
+    "capture_scope": "Stored November w13 paired frames, reference in the top half"
+  },
+  "kuluu": {
+    "binary_sha256": "591c135695a110d2441f5155d5f1f67c5a2e97aaa3e0f478d18c2a9652358d6c",
+    "profile": "baseline",
+    "graphics": "saved with private explicit 30FPS baseline settings",
+    "window": [
+      1280,
+      720
+    ]
+  },
+  "scenario": {
+    "npc": "Apairemant",
+    "target_id": 17719306,
+    "target_index": 10,
+    "zone": "Southern San d’Oria (230)",
+    "fixture": "Isolated xi-survey server. The map loaded Gustaberg under San d’Oria control for the open control and Bastok control for the closed trial."
+  },
+  "observations": [
+    "Under San d’Oria control, both clients render the speaker prefix and the invitation to buy produce from Gustaberg.",
+    "Under Bastok control, both clients render the speaker prefix and the closed-region dialogue. The chat log and the Kuluu sender event agree."
+  ],
+  "kuluu_lines": {
+    "open": "Might you be interested in produce from Gustaberg？",
+    "closed": "I'd love to import produce from Gustaberg, but the foreign powers in control there make me feel unsafe!"
+  },
+  "cleanup": "The private conquest row and the character position returned to their pre-trial values. No owned account reservation remained. The isolated services were stopped.",
+  "artifacts": {
+    "artifacts/parity-survey-61fc/w13/pairs/ap2.png": "1737c124c5d57b5e2f552154ff080e9fa41e551cd43f1cb4eba375c427fde9a4",
+    "artifacts/parity-survey-61fc/w13/pairs/ap4.png": "cf63654730d55a1ccac22e5763e4982fbd9e6011578df25f2be793723e29f959",
+    "artifacts/yxn4.34-retrial-568a/closed3/merchant-control.png": "355e56fee61306043a2437d625fe2e2e56dfb2ff097545225f197a7d4049d5c3",
+    "artifacts/yxn4.34-retrial-568a/bastok-final/closed-region.png": "7c4ed3c9da376362a61b15b463cfea175c897a524f0596ecb5bf00dc142fe40e",
+    "artifacts/yxn4.34-retrial-568a/bastok-final/identity.json": "2ca7365e513bfb28f3f3d6a6bb325a4739e1ddf42696dffd4e7177af6a300723",
+    "artifacts/yxn4.34-retrial-568a/bastok-final/cleanup.json": "523dc8d3d61d24b31487d3a1b52bd5732bc3851b3a88bab051434889254cf391",
+    "artifacts/yxn4.34-retrial-568a/gustaberg-before.tsv": "52934bea85cfb3cb2905909dd458ff55183c22f1914b7f0caa3ae19bec23c581",
+    "artifacts/yxn4.34-retrial-568a/gustaberg-closed.tsv": "f0db047203042ffc87389088b231d1dc9bfe7b0bee8071dc0b2f5adcc58f4171",
+    "artifacts/yxn4.34-retrial-568a/gustaberg-restored.tsv": "52934bea85cfb3cb2905909dd458ff55183c22f1914b7f0caa3ae19bec23c581",
+    "artifacts/yxn4.34-retrial-568a/character-restored.tsv": "755416748cd207e0fefe0b4297f686991354bf9872ec96e8c24bec440112571a"
+  }
+}

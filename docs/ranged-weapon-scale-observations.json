@@ -365,5 +365,19 @@
       1.0000002340101604
     ],
     "initial_clock_interpretation": "Motion node clocks are initialized to zero or one quarter. No live clock producer executes."
+  },
+  "alternate_armor_admission": {
+    "bead": "kuluu-next-djvk",
+    "original": "Identified November original admission, sampled pose, consumption and ordinary actor matrix dispatcher, through the sealed expanded offline adapter above.",
+    "fixtures": "Hume male, model 1 or model 7 in each of equipment slots 1 through 5. The face and main-hand selections remain unchanged.",
+    "motion": "Three installed idle layers at clock zero and three run layers at clock 0.25. Gun resource 9559 supplied the ranged mesh.",
+    "with_gun": "Both armor sets admitted 55 joints, including joint 89. Its sampled scale was zero on all axes and its final world basis collapsed.",
+    "identity_control": "Replacing sampled zero scales with ones changed only world matrices 89 through 93. Every other admitted body basis stayed within 0.00005 of unit length.",
+    "without_gun": "Removing resource 9559 excluded joints 89 through 93 from admission. Joint 89 retained unit sample scale, flag zero and a noncollapsed ordinary world basis.",
+    "body_control": "Removing the gun preserved every commonly admitted body matrix below joint 89 to absolute tolerance 0.00005.",
+    "implementation": "Kuluu commit 17adb8de already preserves authored constant zero scale. Joint admission and root policy remain separate from DAT decoding.",
+    "limits": "The resource and clock providers were controlled. GPU skinning, other rigs, attachment overrides and paired rendered captures of these two armor sets remain open.",
+    "receipts": "artifacts/hume89-20261123/result.json",
+    "sha256": "91d41dd53251cd3207d89e52017ccae6af6858c387c486bbd3034ce8de962ba0"
   }
 }

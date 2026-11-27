@@ -3,7 +3,7 @@
   "bead": "kuluu-next-lg9.10",
   "reason_class": "undecided",
   "scope": "November original screen-edge prerequisites. Successful UI and read-only observations are separate from refused pointer delivery.",
-  "status": "Blocked by temporary normal host pointer focus/window admission. Matched edge OFF/ON consumption and internal boundary acceptance remain open.",
+  "status": "The November 23 focused trial qualified all four edges with Full keyboard and the right-edge exclusion with Compact 2.",
   "authority": {
     "pinned_reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
     "selected_reference_commit": "4738c55207cd4c55f9d3b787e403058c5095bd40",
@@ -184,12 +184,23 @@
     "guard_bypass": false
   },
   "cleanup_detail": "UI restored OFF and Compact2 with readbacks; Camera Normal and third-person view restored. Three original private USER files restored exactly after preserving30 generated logout files.",
+  "focused_trial": {
+    "date": "2026-11-23",
+    "host_sha256": "20c547c97878ed688eba4fa6e208ec00e27fbabc2c038d0ed5aa6e6bbd999c06",
+    "manifest": "baseline-3_u57yh3",
+    "scenario": "Surveytwor stood idle in Mog House 1F with Mouse Control Type 1 and third-person Normal camera.",
+    "settings": "1280×720, 30 FPS requested, 36 effective settings matched, empty overrides, built-in control and a temporary read-only observer.",
+    "off": "Full keyboard with panning OFF produced no direction or camera movement during four 60-frame edge holds.",
+    "on": "With panning ON, right and left rotated the camera in opposite directions around the stationary character.",
+    "pitch": "The top edge lowered the camera to look up. The bottom edge raised it to look down.",
+    "internal_cursor": "The horizontal holds reached (0,376) and (1279,376). The vertical holds reached (644,0) and (644,719).",
+    "directions": "Left and right produced horizontal −1 and +1. Top and bottom produced vertical −1 and +1. Release cleared the output.",
+    "compact_2": "With panning ON, the right edge held for 61 observed samples without horizontal output or rotation.",
+    "cleanup": "Original OFF and Compact 2 readbacks were restored. The observer was removed and normal shutdown returned zero."
+  },
   "remaining_acceptance": [
-    "Normal host pointer admission.",
-    "Matched OFF/ON with actual internal comparison-space boundary reached.",
-    "Host endpoint, returned Win32 coordinates, internal cursor and adjusted coordinates recorded separately.",
-    "Direction publication and rendered camera consumption in the same bounded observation.",
-    "Additional mouse/view/layout branches remain unqualified."
+    "The guest Win32 cursor return and intermediate metric conversion were not independently sampled.",
+    "Other mouse modes, camera views, layouts, frame rates and diagonal corners remain unqualified."
   ],
   "implementation_boundary": "No Kuluu camera policy or main source was changed. Parent lg9 and its broader fidelity acceptance remain open.",
   "evidence": {

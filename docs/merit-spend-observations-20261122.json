@@ -1,0 +1,40 @@
+{
+  "bead": "kuluu-next-f6s0.23.1",
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "game_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "reference_profile": "baseline-ubzf9hcd",
+  "kuluu_executable_sha256": "b7646e4c5d40063c2db6fbbf95df34b0ad47942b623c1ecef8a92eef7f990781",
+  "kuluu_settings": "Minimum UI, 30 FPS requested, offscreen",
+  "fixture": "Both level-99 leased characters in their own Mog Houses with Limit Breaker, Job Breaker, one merit point and no category upgrades.",
+  "observations": [
+    "Reference Max HP Raise: select Raise, choose Yes in the vertical prompt, then Yes in the horizontal confirmation. Balance 1 to 0, Max HP level 0 to 1.",
+    "At zero, Enter on the unraised Max MP row leaves the category list visible and emits no new log line.",
+    "Reference Max HP Lower uses both confirmations. Max HP level 1 to 0; balance remains zero.",
+    "Kuluu Status Merit Points remains dim. None of the three actions can be reached."
+  ],
+  "cleanup": "Both clients closed. Original poses, key items, merit balances, mode and category values restored and independently checked.",
+  "limits": "Mode Switch and other categories were outside this comparison.",
+  "artifacts": {
+    "artifacts/survey-568a-merit/before-logout-status.txt": "3c1e1fe02db425855eeb583def9816fe86b650f7bf985d7e170aea902724938a",
+    "artifacts/survey-568a-merit/kuluu-merit-attempt-kuluu.png": "4f617893ae5b6ba364a2966c0f69822d88e0daec6e408e225b10f9cf0c445e5a",
+    "artifacts/survey-568a-merit/kuluu-merit-attempt-ref.png": "c5c1b03c31932813484ae3446c9b60696ede09789bd3990b30f8279f50b053b4",
+    "artifacts/survey-568a-merit/merit-result-lines.json": "160aac7b5021a993676028c82356c36b120a2141b6c8ef0b906d7136d56c91b2",
+    "artifacts/survey-568a-merit/ref-insufficient-kuluu.png": "728045bb2f57029dd1734fc38b4c15f2b45d4b84bb4ac173454c258c8eff0be5",
+    "artifacts/survey-568a-merit/ref-insufficient-ref.png": "6fee8a85bfb18f9de1ea5ec7e566ae3d5876592aea6143dd74d129c3ba8cc7c1",
+    "artifacts/survey-568a-merit/ref-lower-committed-kuluu.png": "17c4a8cac53777f194dc66c9450533a0cdae3d8ca441fdf3a180403a8122212c",
+    "artifacts/survey-568a-merit/ref-lower-committed-ref.png": "06498d4c3db7547f9c25bb6a041d7cb2940afca44fc4060e07c217ab5300847e",
+    "artifacts/survey-568a-merit/ref-lower-open-kuluu.png": "813ec74040cd1d150833b7d25607b2c4f3c83bfcd54077523a0994f964c607be",
+    "artifacts/survey-568a-merit/ref-lower-open-ref.png": "7323acccc7a307278cebf506e347fc9cc19e886f4f4ff488b296bfa21ae0f55e",
+    "artifacts/survey-568a-merit/ref-lower-question-kuluu.png": "1ddb0686066ea1b0e6570c4e8c127ba6f2ac9fcb30a5af483e6be0061b520a6d",
+    "artifacts/survey-568a-merit/ref-lower-question-ref.png": "4642f443e388b3f5e88aceed49570b6937a9dcdac6bd860377b4fdca09b5fa76",
+    "artifacts/survey-568a-merit/ref-lower-settled-kuluu.png": "4232341f54f3a78bb01152019e5a95f2cf26be56d5ef165e3c5e01a54be4c68f",
+    "artifacts/survey-568a-merit/ref-lower-settled-ref.png": "3993bb65f1673615f417f27bfcd78638609bb9564e66d0147745e45a7e7ffb8b",
+    "artifacts/survey-568a-merit/ref-raise-committed-kuluu.png": "9e495a5fa595e0be6e74d19878900b4692fa8ecaa25f5743aa6dedc187050c99",
+    "artifacts/survey-568a-merit/ref-raise-committed-ref.png": "8a8fea27a06eca9c6fc6300e1a9b2cc52de0d64b91d8bf588165171d3d59ecf5",
+    "artifacts/survey-568a-merit/ref-raise-question-kuluu.png": "edd2a44aa236b83b08111fae396453584cdaad50813d5cc70fe8d80e52ae4331",
+    "artifacts/survey-568a-merit/ref-raise-question-ref.png": "1384226e1940f9c28523124c8c8ded0f997e12185ee2a09918e2edfaa633276b",
+    "artifacts/survey-568a-merit/ref-raise-yes-kuluu.png": "842af490930cb9fcc385725edbe15fa2c5d4496482e66e7aad781e5d767a68c0",
+    "artifacts/survey-568a-merit/ref-raise-yes-ref.png": "c929220bf6d14b7adcb41915f72f46912cd9db71440dab722f96d0fd1e066a80"
+  }
+}

@@ -350,5 +350,24 @@
   "artifacts": "artifacts/source-publication-writers-20261109",
   "implementation_separation": "Only ignored research/receipt artifacts and public specifications changed. No production source was edited.",
   "cached_dispatch_extension": "docs/actor-cached-source-dispatch-observations.json",
-  "component_write_followup": "docs/actor-component-write-observations.json"
+  "component_write_followup": "docs/actor-component-write-observations.json",
+  "size_four_input_domain": {
+    "bead": "kuluu-next-32i9",
+    "builds": [
+      "30261006_0",
+      "30261102_0"
+    ],
+    "authority": "Original instructions from both identified unpacked images, with selected packet-store and model-build entry conditions supplied. Object initialization services were controlled.",
+    "route": "The size-four packet branch stores the entire 32-bit model word. The static model constructor forwards the same word when the entity animation is 55.",
+    "domain": "The static file mapper receives all 32 bits. The earlier narrow actor-component routes describe separate acquisition paths.",
+    "controls": "All 15 tested words with bit 31 clear agreed, including 0x10000 and 0x10013B. Both above-range controls selected file 0x809F.",
+    "difference": "Seven synthetic words with bit 31 set produced different file selections. For 0xFFFFFFFF the original requested 0x809E; Kuluu selected 0x809F.",
+    "wrapped_zero": "For 0xFFFF7F61 the original submitted a zero file argument. The resource manager was outside the trial.",
+    "kuluu": "The compiled LookData::decode_char_npc and size4_model entry points were exercised. Source inspection confirmed the session, snapshot and render handoffs preserve the u32.",
+    "architecture": "Keep the packet and snapshot field unsigned and lossless. The static model file mapper owns the signed comparison. Static and transport routing remain separate.",
+    "limits": "The model-build branch was entered with valid objects and animation 55. Production server use of these high-bit words and their rendered outcomes remain unknown.",
+    "reason_class": "needs-fix",
+    "receipt": "artifacts/static-selector-20261123/results.json",
+    "receipt_sha256": "853dbfc4479502190719dc7da358c5105d4d9364d128c6ffd26bbce06652afb1"
+  }
 }

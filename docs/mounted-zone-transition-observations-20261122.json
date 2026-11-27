@@ -1,0 +1,265 @@
+{
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "reference_local_changes": "clean pinned reference",
+  "game": "30261102_0",
+  "dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "reference_profile": "baseline 1280x720; ref.log identifies the launch manifest. ref-effective-initial.json records effective scalars. Empty overrides, no texture replacements or automatic addon loading.",
+  "kuluu": "target/idx-implement-c7a1-nomap/debug/kuluu sha256 83b04135d0596f1cf423d6fc0706d5e7913896e1ad93b9f62efd470ec3eb0e76; isolated Minimum, 30 FPS, 2560x1440",
+  "setup": "Surveysevr and Surveytwon, staged with Trainer’s Whistle, Chocobo License and Raptor Companion. Both ran /mount Raptor in West Ronfaure. GM moves between trials only staged approaches. Each measured crossing used forward movement against the real zone line.",
+  "routes": {
+    "z2s4": "West Ronfaure to East Ronfaure (100 to 101), field",
+    "z2s0": "West Ronfaure to Southern San d’Oria (100 to 230), town"
+  },
+  "route_identity": "Original ROM zone100 interaction data through FTABLE fid200. z2s4 center (-11.697,-53.643,140); z2s0 center (-119.065,-65.707,280.921). Kuluu logs 0x05e MAPRECT 879964794 and 812855930. Camera-aligned town approaches differ slightly. The first Kuluu mounted town trajectory ran into the wall. The first reference walking town trajectory missed the trigger. Both successful retries cross z2s0.",
+  "transitions": {
+    "mounted-east/r": [
+      {
+        "index": 0,
+        "elapsed": 0.0,
+        "zone": 100,
+        "ref_player_status": 85,
+        "kuluu_stage": null
+      },
+      {
+        "index": 7,
+        "elapsed": 4.1,
+        "zone": null,
+        "ref_player_status": null,
+        "kuluu_stage": null
+      },
+      {
+        "index": 13,
+        "elapsed": 7.62,
+        "zone": 101,
+        "ref_player_status": 85,
+        "kuluu_stage": null
+      }
+    ],
+    "mounted-east/k": [
+      {
+        "index": 0,
+        "elapsed": 0.0,
+        "zone": 100,
+        "ref_player_status": null,
+        "kuluu_stage": "in_zone"
+      },
+      {
+        "index": 6,
+        "elapsed": 5.06,
+        "zone": null,
+        "ref_player_status": null,
+        "kuluu_stage": "zoning"
+      },
+      {
+        "index": 9,
+        "elapsed": 6.82,
+        "zone": 101,
+        "ref_player_status": null,
+        "kuluu_stage": "zoning"
+      },
+      {
+        "index": 10,
+        "elapsed": 7.63,
+        "zone": 101,
+        "ref_player_status": null,
+        "kuluu_stage": "in_zone"
+      }
+    ],
+    "mounted-town/r": [
+      {
+        "index": 0,
+        "elapsed": 0.0,
+        "zone": 100,
+        "ref_player_status": 85,
+        "kuluu_stage": null
+      },
+      {
+        "index": 8,
+        "elapsed": 4.7,
+        "zone": null,
+        "ref_player_status": null,
+        "kuluu_stage": null
+      },
+      {
+        "index": 14,
+        "elapsed": 8.22,
+        "zone": 230,
+        "ref_player_status": 0,
+        "kuluu_stage": null
+      }
+    ],
+    "mounted-town-k/k": [
+      {
+        "index": 0,
+        "elapsed": 0.0,
+        "zone": 100,
+        "ref_player_status": null,
+        "kuluu_stage": "in_zone"
+      },
+      {
+        "index": 4,
+        "elapsed": 2.59,
+        "zone": null,
+        "ref_player_status": null,
+        "kuluu_stage": "zoning"
+      },
+      {
+        "index": 7,
+        "elapsed": 4.35,
+        "zone": 230,
+        "ref_player_status": null,
+        "kuluu_stage": "zoning"
+      },
+      {
+        "index": 8,
+        "elapsed": 5.77,
+        "zone": 230,
+        "ref_player_status": null,
+        "kuluu_stage": "in_zone"
+      }
+    ],
+    "foot-east/r": [
+      {
+        "index": 0,
+        "elapsed": 0.0,
+        "zone": 100,
+        "ref_player_status": 0,
+        "kuluu_stage": null
+      },
+      {
+        "index": 9,
+        "elapsed": 5.28,
+        "zone": null,
+        "ref_player_status": null,
+        "kuluu_stage": null
+      },
+      {
+        "index": 15,
+        "elapsed": 8.8,
+        "zone": 101,
+        "ref_player_status": 0,
+        "kuluu_stage": null
+      }
+    ],
+    "foot-east/k": [
+      {
+        "index": 0,
+        "elapsed": 0.0,
+        "zone": 100,
+        "ref_player_status": null,
+        "kuluu_stage": "in_zone"
+      },
+      {
+        "index": 5,
+        "elapsed": 4.28,
+        "zone": null,
+        "ref_player_status": null,
+        "kuluu_stage": "zoning"
+      },
+      {
+        "index": 8,
+        "elapsed": 6.04,
+        "zone": 101,
+        "ref_player_status": null,
+        "kuluu_stage": "zoning"
+      },
+      {
+        "index": 9,
+        "elapsed": 6.62,
+        "zone": 101,
+        "ref_player_status": null,
+        "kuluu_stage": "in_zone"
+      }
+    ],
+    "foot-town-ref/r": [
+      {
+        "index": 0,
+        "elapsed": 0.0,
+        "zone": 100,
+        "ref_player_status": 0,
+        "kuluu_stage": null
+      },
+      {
+        "index": 10,
+        "elapsed": 5.84,
+        "zone": null,
+        "ref_player_status": null,
+        "kuluu_stage": null
+      },
+      {
+        "index": 16,
+        "elapsed": 9.37,
+        "zone": 230,
+        "ref_player_status": 0,
+        "kuluu_stage": null
+      }
+    ],
+    "foot-town/k": [
+      {
+        "index": 0,
+        "elapsed": 0.0,
+        "zone": 100,
+        "ref_player_status": null,
+        "kuluu_stage": "in_zone"
+      },
+      {
+        "index": 3,
+        "elapsed": 2.26,
+        "zone": null,
+        "ref_player_status": null,
+        "kuluu_stage": "zoning"
+      },
+      {
+        "index": 6,
+        "elapsed": 4.02,
+        "zone": 230,
+        "ref_player_status": null,
+        "kuluu_stage": "zoning"
+      },
+      {
+        "index": 8,
+        "elapsed": 5.19,
+        "zone": 230,
+        "ref_player_status": null,
+        "kuluu_stage": "in_zone"
+      }
+    ]
+  },
+  "presentation": "Both field runs showed mounted rider, black loading phase, then mounted rider and yellow mount icon in the destination. Both town runs showed mounted rider, black loading phase, then standing player without mount icon. The only new zone line in each client chat was the area name. No separate mount flight was visible in the sampled departure frames. Unmounted controls arrived standing on both routes. Reference status 85 to 85/0 agrees with rendered self. Kuluu self_status_effects_received includes 252 in the field and drops it in the town. The early persistent SQL row may lag client state; it is ancillary.",
+  "timer": "Reference mount icon reads 29m after summon, 28m after field arrival. Kuluu draws the yellow icon without these minute labels.",
+  "limits": "Rendered phase order, final zone, mount status and icon presence only. No frame-exact timing, audio, or gate camera alignment equivalence.",
+  "artifacts": "Each named branch directory has JPG bursts, monotonic timestamps, per-side before/end and samples; reference branches have chat. Full-size R/K arrivals and starts use label prefixes. k-events.jsonl has Kuluu effect lists, stages, chat and poses. before.txt and after.txt record off-line fixture state.",
+  "GM_chocobo_control": "In East Ronfaure, both used !mount 0 from a standing state. Both showed the yellow icon in the one-, five-, and eight-second capture sequence. Both removed the icon after /dismount. See gm-chocobo-icons.png and original frames; labels are post-input minimum waits with screenshot overhead.",
+  "observed_cases": [
+    {
+      "scenario": "Raptor: remain mounted across the West Ronfaure to East Ronfaure zone line",
+      "status": "matched",
+      "observation": "Both reached East Ronfaure through z2s4. The mounted rider and yellow icon returned after the loading screen. The on-foot control stayed on foot."
+    },
+    {
+      "scenario": "Raptor: dismount automatically when entering Southern San d’Oria from West Ronfaure",
+      "status": "matched",
+      "observation": "Both reached the town through z2s0 on a raptor and returned from loading on foot with the mount icon removed. Both displayed the area announcement. The on-foot controls stayed on foot."
+    },
+    {
+      "scenario": "Raptor: show remaining minutes below the mount icon before and after a field zone line",
+      "status": "different",
+      "observation": "The reference displayed 29m after calling the raptor and 28m after entering East Ronfaure. Kuluu retained the yellow icon in both fields without minute text."
+    },
+    {
+      "scenario": "Mount: status icon shown while riding",
+      "status": "matched",
+      "observation": "East Ronfaure paired re-trial with !mount 0. Both displayed the yellow mount icon in the 1-, 5-, and 8-second capture sequence and removed it after /dismount."
+    }
+  ],
+  "capture_hashes": {
+    "artifacts/mount-lines-568a/field-town-icon-crops.png": "c3905ca80b5f66563592f2843970a7454ca773ba755c9667e1f20570658fdaa0",
+    "artifacts/mount-lines-568a/gm-chocobo-icons.png": "408c47c14e63346ba3b8fbbfbfce3f066bc6df4b4c6fcec5e0b84a439b9ff459",
+    "artifacts/mount-lines-568a/r-mounted-town-arrival.json": "668816044cb068866c16b2f9bdd275530bdb480aa63d0ae8021ee37820ce8e1b",
+    "artifacts/mount-lines-568a/k-mounted-town-arrival.json": "b28bc82f65625df9cf87a57e7262b11f9ddfe97385cea3ff7cc7c739064b4240",
+    "artifacts/mount-lines-568a/k-mount-timer-on.png": "dce1ddb55fe7bb745b6f600550925e8ebf59e1960588d0233e1771db21f9f2cc",
+    "artifacts/mount-lines-568a/r-foot-town-ref-arrival.json": "ecca9af0a15316e365dc33893e7327e051cb7f202c5ee0213a8832c1c57dd658",
+    "artifacts/mount-lines-568a/k-foot-town-arrival.json": "aed69a0e675bb76ff9f4e3020749b8311d1b49ffef7c84281c5ad905d26600d8"
+  },
+  "cleanup": "Both scoped account snapshots were independently restored after normal shutdown."
+}

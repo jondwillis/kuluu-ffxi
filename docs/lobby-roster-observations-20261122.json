@@ -1,0 +1,33 @@
+{
+  "bead": "kuluu-next-f6s0.32.1",
+  "fixture": "Loopback trial. Shadecheck and Shadenative, one character on each leased account. Reference auto-accepted the agreement; neither launch selected a character automatically. Kuluu was signed in by Enter from populated credentials.",
+  "reference": {
+    "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "game": "30261102_0",
+    "game_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "configuration": "Baseline launcher, 1280×720, 30 FPS requested, zero textures and DAT overrides; launch log captures effective host settings."
+  },
+  "kuluu": {
+    "executable_sha256": "b7646e4c5d40063c2db6fbbf95df34b0ad47942b623c1ecef8a92eef7f990781",
+    "configuration": "Isolated Minimum graphics, baseline menu, requested 30 FPS, offscreen. Exact source commit not qualified."
+  },
+  "observations": [
+    "Reference showed the title menu before selecting the roster. Kuluu sign-in landed on a character list.",
+    "Reference displayed world, race, job, level, area, slot grid, registration counts and Load and Save. Kuluu showed a compact one-row list without those fields and controls.",
+    "Enter on the occupied reference slot selected Yes in a named login confirmation. Right then Enter selected No and restored the occupied slot without entering the world. Enter on Kuluu’s roster led directly to the in-world state for the leased character.",
+    "The reference Load chord was tested both as a combined chord and as separately held modifiers. Neither attempt produced a captured Load picker. No configuration save, load, deletion or overwrite was confirmed."
+  ],
+  "limits": "The first reference exited normally during menu navigation. An owned retry reported its control port still in use after the earlier exit and was stopped after PID verification. The title Config was not re-observed. Server backup behavior and keyboard input delivery remain open.",
+  "historical_source": "https://www.playonline.com/pcd/update/ff11us/20080311cPxl31/detail.html",
+  "artifacts": {
+    "artifacts/survey-568a-lobby-title/title-start-ref.png": "04cbda97eaa6f367ecddeab799504302a9909ca9ccd034b919c82c50c08cf864",
+    "artifacts/survey-568a-lobby-title/paired-roster-ref.png": "94ee78f66c77edc3cf9586e691587c8382d523b34f07a7d7691c658fb21b95b7",
+    "artifacts/survey-568a-lobby-title/paired-roster-kuluu.png": "73aa10ea669f79259153e3cc737a201e846e5fd252390bde156c32e5d8425eb8",
+    "artifacts/survey-568a-lobby-title/login-confirm-open-ref.png": "03e3e8d3c5a8a0248b08f47bf9f3590ef5d0fed4d853a8226825efc8f05df85a",
+    "artifacts/survey-568a-lobby-title/login-confirm-no-ref.png": "a9cd7cefc7cb7d689e4f8c8e2ce01a7ba729a8e77e3b67cb6d6b1174696c82e3",
+    "artifacts/survey-568a-lobby-title/load-held-modifiers-ref.png": "a55ec85ecdfce5d99a333af03e6595f5893088c4c2663d4bf32f4b95d37bfd46",
+    "artifacts/survey-568a-lobby-title/kuluu-enter-world.json": "c7f50ef9c097b6b940865aba33577596d2a728be31f0f415f1af1644e4489f8c",
+    "artifacts/survey-568a-lobby-title/kuluu-enter-world.png": "55644cbe194a8eb693ef07b36ac78bc6a9b41418e0d271845df876fad9a14a22"
+  }
+}

@@ -1,0 +1,302 @@
+{
+  "reference": {
+    "source_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game_version": "30261102_0",
+    "game_build": "2026-11-02",
+    "game": "build/game-installs/30261102_0",
+    "reference_root": "build/reference-november",
+    "FFXiMain.dll": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "FFXi.dll": "4174a494067c058d9190b73a0212deb934625838f625ac360b5784c43bd8ffd7",
+    "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36"
+  },
+  "settings_checks": [
+    "ref-effective-initial.json",
+    "ref-effective-white.json",
+    "ref-effective-bastok.json"
+  ],
+  "kuluu": {
+    "executable": "target/idx-implement-c7a1-nomap/debug/kuluu",
+    "sha256": "83b04135d0596f1cf423d6fc0706d5e7913896e1ad93b9f62efd470ec3eb0e76",
+    "graphics": "Minimum at 30 FPS, baseline menu"
+  },
+  "fixtures": [
+    "Surveysevr: reference character 22",
+    "Surveytwon: Kuluu character 12"
+  ],
+  "authority": "Paired local trial. Official March 11, 2008 version update supplied the spell names and levels. Local LSB fixture definitions identify test setup only.",
+  "web_lead": "https://www.playonline.com/pcd/update/ff11us/20080311cPxl31/detail.html",
+  "casts": {
+    "escape-garlaige": {
+      "r": {
+        "origin_zone": 200,
+        "end_zone": 200,
+        "frames": 42,
+        "timing_file": "escape-garlaige/r-sample-times.json"
+      },
+      "k": {
+        "origin_zone": 200,
+        "end_zone": 120,
+        "frames": 40,
+        "timing_file": "escape-garlaige/k-sample-times.json"
+      }
+    },
+    "escape-garlaige-settled": {
+      "r": {
+        "origin_zone": 200,
+        "end_zone": 120,
+        "frames": 42,
+        "timing_file": "escape-garlaige-settled/r-sample-times.json"
+      }
+    },
+    "escape-outside": {
+      "r": {
+        "origin_zone": 100,
+        "end_zone": 100,
+        "frames": 7,
+        "timing_file": "escape-outside/r-sample-times.json"
+      },
+      "k": {
+        "origin_zone": 100,
+        "end_zone": 100,
+        "frames": 3,
+        "timing_file": "escape-outside/k-sample-times.json"
+      }
+    },
+    "recall-jugner": {
+      "r": {
+        "origin_zone": 100,
+        "end_zone": 82,
+        "frames": 57,
+        "timing_file": "recall-jugner/r-sample-times.json"
+      },
+      "k": {
+        "origin_zone": 100,
+        "end_zone": 82,
+        "frames": 47,
+        "timing_file": "recall-jugner/k-sample-times.json"
+      }
+    },
+    "recall-meriph": {
+      "r": {
+        "origin_zone": 90,
+        "end_zone": 97,
+        "frames": 57,
+        "timing_file": "recall-meriph/r-sample-times.json"
+      },
+      "k": {
+        "origin_zone": 90,
+        "end_zone": 97,
+        "frames": 51,
+        "timing_file": "recall-meriph/k-sample-times.json"
+      }
+    },
+    "recall-no-key": {
+      "r": {
+        "origin_zone": 100,
+        "end_zone": 100,
+        "frames": 46,
+        "timing_file": "recall-no-key/r-sample-times.json"
+      },
+      "k": {
+        "origin_zone": 100,
+        "end_zone": 100,
+        "frames": 39,
+        "timing_file": "recall-no-key/k-sample-times.json"
+      }
+    },
+    "recall-pashh": {
+      "r": {
+        "origin_zone": 82,
+        "end_zone": 90,
+        "frames": 57,
+        "timing_file": "recall-pashh/r-sample-times.json"
+      },
+      "k": {
+        "origin_zone": 82,
+        "end_zone": 90,
+        "frames": 55,
+        "timing_file": "recall-pashh/k-sample-times.json"
+      }
+    },
+    "retrace-bastok": {
+      "r": {
+        "origin_zone": 97,
+        "end_zone": 87,
+        "frames": 37,
+        "timing_file": "retrace-bastok/r-sample-times.json"
+      },
+      "k": {
+        "origin_zone": 97,
+        "end_zone": 87,
+        "frames": 33,
+        "timing_file": "retrace-bastok/k-sample-times.json"
+      }
+    },
+    "retrace-sandy": {
+      "r": {
+        "origin_zone": 100,
+        "end_zone": 80,
+        "frames": 34,
+        "timing_file": "retrace-sandy/r-sample-times.json"
+      },
+      "k": {
+        "origin_zone": 100,
+        "end_zone": 80,
+        "frames": 25,
+        "timing_file": "retrace-sandy/k-sample-times.json"
+      }
+    },
+    "retrace-unaligned": {
+      "r": {
+        "origin_zone": 100,
+        "end_zone": 100,
+        "frames": 11,
+        "timing_file": "retrace-unaligned/r-sample-times.json"
+      },
+      "k": {
+        "origin_zone": 100,
+        "end_zone": 100,
+        "frames": 5,
+        "timing_file": "retrace-unaligned/k-sample-times.json"
+      }
+    },
+    "retrace-unaligned-repeat": {
+      "r": {
+        "origin_zone": 80,
+        "end_zone": 80,
+        "frames": 8,
+        "timing_file": "retrace-unaligned-repeat/r-sample-times.json"
+      },
+      "k": {
+        "origin_zone": 80,
+        "end_zone": 80,
+        "frames": 8,
+        "timing_file": "retrace-unaligned-repeat/k-sample-times.json"
+      }
+    },
+    "retrace-windurst": {
+      "r": {
+        "origin_zone": 87,
+        "end_zone": 94,
+        "frames": 37,
+        "timing_file": "retrace-windurst/r-sample-times.json"
+      },
+      "k": {
+        "origin_zone": 87,
+        "end_zone": 94,
+        "frames": 34,
+        "timing_file": "retrace-windurst/k-sample-times.json"
+      }
+    }
+  },
+  "scope": "Self-targeted cast flows, refusals, named effects and destinations. The Minimum Kuluu profile and independently sampled frames do not qualify exact motion, rendering or duration. Pending server input at zone entry was retried after readiness.",
+  "fixture_restoration": {
+    "before": "before.txt",
+    "after": "after.txt",
+    "restored": "Both accounts signed out. Scalar snapshots match for position, rotation, previous zone, jobs, HP/MP and allegiance. Both learned all five spells before the test. Removed staged crystals 963/964/965. Historical table 1 snapshots for chars 12 and 22 contained only 520 and 606. The no-crystal control verified missing 963 on both. Visited flags for 82, 87, 90, 94, 97 and 120 restored from the early live snapshot.",
+    "qualification": "Original visited flag for zone 80 was not sampled before the first Retrace. Its current visit registration was retained."
+  },
+  "observations": [
+    {
+      "scenario": "Escape: cannot use the learned spell outdoors in West Ronfaure",
+      "status": "matched",
+      "owner": "kuluu-next-yxn4.30",
+      "reason": "Both level-99 black mages targeted themselves and immediately received the same area refusal. Both remained in West Ronfaure. See escape-outside frames and state."
+    },
+    {
+      "scenario": "Escape: leave Garlaige Citadel for Sauromugue Champaign",
+      "status": "matched",
+      "owner": "kuluu-next-yxn4.30",
+      "reason": "At (204,0,20), both cast Escape on self, displayed the vanish message and arrived in Sauromugue Champaign near (-112,-24,-403). The reference cast ran after zone readiness. See escape-garlaige-settled (reference) and escape-garlaige (Kuluu)."
+    },
+    {
+      "scenario": "Retrace: refuse an unaligned self target",
+      "status": "matched",
+      "owner": "kuluu-next-yxn4.30",
+      "reason": "From Southern San d’Oria [S] with Campaign allegiance cleared, both displayed the named uncastable-target refusal and stayed in the zone. See retrace-unaligned-repeat."
+    },
+    {
+      "scenario": "Retrace: San d’Oria allegiance arrives in Southern San d’Oria [S]",
+      "status": "matched",
+      "owner": "kuluu-next-yxn4.30",
+      "reason": "With San d’Oria Campaign allegiance, both cast on self in West Ronfaure, showed the vanish line and arrived at (-98,1,-41) in Southern San d’Oria [S]. See retrace-sandy and the retrace-arrival frames."
+    },
+    {
+      "scenario": "Recall-Jugner: cast without the Jugner gate crystal",
+      "status": "matched",
+      "owner": "kuluu-next-yxn4.30",
+      "reason": "Both white mages completed the self cast in West Ronfaure. Both displayed the named no-effect message and stayed at the outpost. See recall-no-key."
+    },
+    {
+      "scenario": "Recall-Jugner: arrive at Jugner Forest [S] with its gate crystal",
+      "status": "matched",
+      "owner": "kuluu-next-yxn4.30",
+      "reason": "With the named crystal, both white mages self-cast, displayed the vanish line and arrived at Jugner Forest [S] near (-122.862,0.000,-163.154). See recall-jugner, its arrival frames and landing coordinates."
+    },
+    {
+      "scenario": "Recall-Pashh: arrive at Pashhow Marshlands [S] with its gate crystal",
+      "status": "matched",
+      "owner": "kuluu-next-yxn4.30",
+      "reason": "With the named crystal, both white mages self-cast, displayed the vanish line and arrived at Pashhow Marshlands [S] near (345.472,24.280,-114.731). See recall-pashh, its arrival frames and landing coordinates."
+    },
+    {
+      "scenario": "Recall-Meriph: arrive at Meriphataud Mountains [S] with its gate crystal",
+      "status": "matched",
+      "owner": "kuluu-next-yxn4.30",
+      "reason": "With the named crystal, both white mages self-cast, displayed the vanish line and arrived at Meriphataud Mountains [S] near (305.989,-14.978,18.960). See recall-meriph, its arrival frames and landing coordinates."
+    },
+    {
+      "scenario": "Retrace: Bastok allegiance arrives in Bastok Markets [S]",
+      "status": "matched",
+      "owner": "kuluu-next-yxn4.30",
+      "reason": "Both level-99 black mages self-cast with Bastok Campaign allegiance and reached Bastok Markets [S] near (-292.921,-10.000,-105.802). See retrace-bastok, its arrival frames and landing coordinates."
+    },
+    {
+      "scenario": "Retrace: Windurst allegiance arrives in Windurst Waters [S]",
+      "status": "matched",
+      "owner": "kuluu-next-yxn4.30",
+      "reason": "Both level-99 black mages self-cast with Windurst Campaign allegiance and reached Windurst Waters [S] near (-31.442,-5.000,129.202). See retrace-windurst, its arrival frames and landing coordinates."
+    },
+    {
+      "scenario": "Retrace: unaligned self-target five seconds after an area refusal for Escape",
+      "status": "different",
+      "owner": "kuluu-next-yxn4.33",
+      "reason": "Both refused Escape in Windurst Waters [S]. At 5.055 and 5.087 seconds, the reference named Retrace and its target. Kuluu displayed the generic inability to cast. In the standalone control both named the unaligned target."
+    }
+  ],
+  "cleanup": "Both clients signed out and poses, inventories of learned spells, jobs, vitals and allegiance were restored. The Southern San d’Oria [S] visit flag was retained because its pre-trial state was unavailable.",
+  "limits": "Scopes are travel success, destination, named refusal and functional transitions. Frame sampling does not establish exact timing or animation fidelity.",
+  "artifacts": {
+    "artifacts/travel-spells-568a/after.txt": "592b7ce01e0471dc38a45666815e7d3891a88305faff2b787ed49d3b0f1b8ec0",
+    "artifacts/travel-spells-568a/before.txt": "592b7ce01e0471dc38a45666815e7d3891a88305faff2b787ed49d3b0f1b8ec0",
+    "artifacts/travel-spells-568a/escape-garlaige/k-sample-times.json": "d46b8fce42a9f24f2946cc8a2bbb3887c766875c49f55b16eeb3ad6b40811b67",
+    "artifacts/travel-spells-568a/escape-garlaige/r-sample-times.json": "bdb4285f312e343fa8f605d915873bfcda5fad5bc679672ce807cb11b7422f37",
+    "artifacts/travel-spells-568a/escape-garlaige-settled/r-sample-times.json": "8dae7eee09811dfafb312c2576acd76db8a5ab85d34998e433aa671e0e170c19",
+    "artifacts/travel-spells-568a/escape-outside/k-sample-times.json": "fc7d85b005a883d2487b1267b7112cbd174bd1e6d5d0b567a26f8393870eefb7",
+    "artifacts/travel-spells-568a/escape-outside/r-sample-times.json": "af40816965bef388dd458874925ae84d17a5c7963bcf7b9c533967c6a0ed43e9",
+    "artifacts/travel-spells-568a/recall-jugner/k-sample-times.json": "d6d146194109e813db5defe0b2b2bca81edc98d8ae83bfaec69bf18324fb21ef",
+    "artifacts/travel-spells-568a/recall-jugner/r-sample-times.json": "a1d815a1e38d58f635d88766fbe3f9131c67a8acd2995461537c19ae2b1a65f7",
+    "artifacts/travel-spells-568a/recall-meriph/k-sample-times.json": "d2ad43d97d671c021e67d92588e4d19f01f8b3659a79a1a12e26167c80c5973d",
+    "artifacts/travel-spells-568a/recall-meriph/r-sample-times.json": "9c7d6325e1578aed766047319dd54510d15ff9ad276053ad61b1f852923302f5",
+    "artifacts/travel-spells-568a/recall-no-key/k-sample-times.json": "0c896a78b7d663b50f693f54de0fe3e46b0ecdf10a084634415a08ebceb71b5e",
+    "artifacts/travel-spells-568a/recall-no-key/r-sample-times.json": "bc331027639fc12adcb09cfdeabf8d1d96a6fb8bc45e7670957f35f94a3a3c9e",
+    "artifacts/travel-spells-568a/recall-pashh/k-sample-times.json": "b90fa20e38fae4d26ac541627fd694fbc46c58dd46ffce405800efc583737875",
+    "artifacts/travel-spells-568a/recall-pashh/r-sample-times.json": "9be1b12fbb5780882f6dfb5e44911bc7968703f1ef50dfd90114126e1eef07b0",
+    "artifacts/travel-spells-568a/ref-effective-bastok.json": "2685cb6859827f95ba5b4d62624f8bf9475293e09c313193b9e24f9ea5f23f68",
+    "artifacts/travel-spells-568a/ref-effective-initial.json": "a419f54afd7ad2379736d9ba5d5155a91778b1b1c61269d69f2effe63201eab1",
+    "artifacts/travel-spells-568a/ref-effective-relaunch.json": "2685cb6859827f95ba5b4d62624f8bf9475293e09c313193b9e24f9ea5f23f68",
+    "artifacts/travel-spells-568a/ref-effective-white.json": "c6037fd55e6256c6975f14e455e6e8087a83f79a0f5c7b89d6bf56f6cfbf5107",
+    "artifacts/travel-spells-568a/repeat1-results.json": "08fcdf854f91dc10aef2875702a8777914195f74e98137da552f41ccc62b5bd9",
+    "artifacts/travel-spells-568a/repeat2-results.json": "845480986c95d18fca5aabcfa640d2b95493df26d7438e501ce90f8004a938f3",
+    "artifacts/travel-spells-568a/retrace-bastok/k-sample-times.json": "d701d00412212f39cfaa5f57cd01f961bd27985d856aed37ed217edd02f1c7dc",
+    "artifacts/travel-spells-568a/retrace-bastok/r-sample-times.json": "20dc1bec33464c1ebb31f38d39f46ea1a2a8e0e8b9e6c3e9c7ed856b9a5bf93a",
+    "artifacts/travel-spells-568a/retrace-sandy/k-sample-times.json": "ad2ee97b30fc48a802d002d131a489379d5b75d8b36636fad1d4ab27829877d2",
+    "artifacts/travel-spells-568a/retrace-sandy/r-sample-times.json": "2669c51977d2179aee94fcdc67c34e9d7409d46373c3171623e7824776f78675",
+    "artifacts/travel-spells-568a/retrace-unaligned/k-sample-times.json": "6eb7a8ae43f471459181f323d687124f980b5ce5aafd2ab0ca4732a6f718da29",
+    "artifacts/travel-spells-568a/retrace-unaligned/r-sample-times.json": "10dd0b6f01c4126994ffecf22b6c7c847cce43e2f05254a22d3b057e31db80f6",
+    "artifacts/travel-spells-568a/retrace-unaligned-repeat/k-sample-times.json": "8b8fee1ce8eb60d45811a10f10fd7541232ae6f2987f862d93b305dfc3876266",
+    "artifacts/travel-spells-568a/retrace-unaligned-repeat/r-sample-times.json": "60f5f75abf2b8edd4ca63247bebed31b4d82cfc766e47c4e177bf40ae2aa3f5e",
+    "artifacts/travel-spells-568a/retrace-windurst/k-sample-times.json": "d4057243b86acbbb57c99ec186e3c1d5ae33fcdadc639ce9656f47fad476f853",
+    "artifacts/travel-spells-568a/retrace-windurst/r-sample-times.json": "32a92b2f40223c34b2fb194f581320c40a54fcb10b55abe9e050ade87967357f"
+  }
+}

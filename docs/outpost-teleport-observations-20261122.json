@@ -1,0 +1,88 @@
+{
+  "bead": "kuluu-next-yxn4.31",
+  "fixture": "Local trial server. Jeanvirgaud, Northern San d’Oria. Two level-99 San d’Oria characters. Start with no unlocked outposts, then enable Ronfaure only. Use 100 conquest points for the paid trials. Check before and after values independently.",
+  "reference": {
+    "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "game_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "configuration": "Baseline launch with effective host settings captured. See ref-effective-initial.json."
+  },
+  "kuluu": {
+    "exe_sha256": "83b04135d0596f1cf423d6fc0706d5e7913896e1ad93b9f62efd470ec3eb0e76",
+    "configuration": "Minimum graphics and 30 FPS."
+  },
+  "observations": [
+    {
+      "scenario": "Regional teleport: Jeanvirgaud with no unlocked outpost",
+      "observation": "Two level-99 San d’Oria characters with zero outpost flags saw the same supply-quest explanation and no-destination refusal. Dismissal returned to world without travel. See no1 and no-routes-close pairs."
+    },
+    {
+      "scenario": "Regional teleport: Ronfaure destination, payment choices and Later",
+      "observation": "With the Ronfaure flag, both listed Ronfaure, the teleport explanation and Nowhere. Each quoted 300 gil or 30 conquest points. Gil, conquest points and Later appeared in that order with Later selected. Confirming Later returned to town without a fee. See r-e1 through r-e5, k-intro-eligible through k-e3, and cp-route."
+    },
+    {
+      "scenario": "Regional teleport: pay gil and arrive at the West Ronfaure outpost",
+      "observation": "Both charged exactly 300 gil and no conquest points, leaving 4589 and 4584 gil respectively. They arrived at x -437.688, z -219.227, West Ronfaure. Both displayed the outpost and the zone announcement. See paid-gil snapshots and balances."
+    },
+    {
+      "scenario": "Regional teleport: pay conquest points and arrive at the West Ronfaure outpost",
+      "observation": "With 100 conquest points, both charged 30 and left gil unchanged. Both arrived at the same outpost as the gil route. See cp-quote, cp-focus, cp-finish, paid-cp and paired server balances."
+    },
+    {
+      "scenario": "Regional teleport: inflect the conquest-point unit in the price quote",
+      "observation": "The reference displayed 30 conquest points. Kuluu displayed 30 conquest [point/points] at the same fee. The existing shared NPC event-text handoff covers parameter-selected alternatives. See the cp-quote and cp-pay pairs."
+    }
+  ],
+  "limits": "Eligibility was staged by changing the Ronfaure flag. Supply-quest completion and other regional routes remain outside the trial. The gil arrival samples agree in x and z, with a 0.455 vertical difference between the two post-arrival snapshots.",
+  "artifacts": {
+    "artifacts/outpost-568a/after.txt": "906d492cc99989595c8e6cb26323dc78228e5ac05021177b6728e815915900ca",
+    "artifacts/outpost-568a/before.txt": "906d492cc99989595c8e6cb26323dc78228e5ac05021177b6728e815915900ca",
+    "artifacts/outpost-568a/k-cp-finish.json": "3997a2b84536f70dba0adafe3a31f153732e78372f12ad1989dcff08661a2bed",
+    "artifacts/outpost-568a/k-cp-finish.png": "a88ee6adaf49548aa0b65f1ecbea01794fc5cf7e2bc3493b5f781b8edef6b22e",
+    "artifacts/outpost-568a/k-cp-focus.json": "19a09c72cd1865eaa026b74cbd1cb0248ea57dee7e9d3b4e1bb9fadcd9458040",
+    "artifacts/outpost-568a/k-cp-focus.png": "3498a7d23cd75491f3d205f9f0ab4c37d97cbea827c3292927de9b069a226036",
+    "artifacts/outpost-568a/k-cp-pay.json": "19a09c72cd1865eaa026b74cbd1cb0248ea57dee7e9d3b4e1bb9fadcd9458040",
+    "artifacts/outpost-568a/k-cp-pay.png": "27de2422f15182568906b11bfc7e01b67881c91b010a8019ffeea45e6d009b36",
+    "artifacts/outpost-568a/k-cp-quote.json": "3997a2b84536f70dba0adafe3a31f153732e78372f12ad1989dcff08661a2bed",
+    "artifacts/outpost-568a/k-cp-quote.png": "23942dfe676c542c7ff8fcf2a4d7012fc49af5843a4d6655e321baf1a2af8f87",
+    "artifacts/outpost-568a/k-e1.json": "2f0eca9501b7d03fa6ae58b059772adf7f0ce145d4183c0de93624e8734e0be6",
+    "artifacts/outpost-568a/k-e1.png": "9829072e6f84d3bf41378a7820270547a69b5cc7d69eacfee26fc9ec72bbd362",
+    "artifacts/outpost-568a/k-e2.json": "e4744af82d6cd35adefe990b6709bbb20802e56354d8fd4a4bc3771bf8cd2d58",
+    "artifacts/outpost-568a/k-e2.png": "49e38c453b371dcca8bc06e2ffcf066b3b82b9f28877de5b526a9995d4892169",
+    "artifacts/outpost-568a/k-e3.json": "2f0eca9501b7d03fa6ae58b059772adf7f0ce145d4183c0de93624e8734e0be6",
+    "artifacts/outpost-568a/k-e3.png": "6a1f709e369d0521ea4488bed22644709b0cacaf2a5cd81a066489d982b218c9",
+    "artifacts/outpost-568a/k-no-routes-close.json": "e3d7fa4c702b120c5cf78f8dc338e4db2035b1b15b2d637de253771c476d44da",
+    "artifacts/outpost-568a/k-no-routes-close.png": "28153bf2b97781f0ce3531e4c672dab9c5d80b949ca4083c6dee25d196dd9ae3",
+    "artifacts/outpost-568a/k-no1.json": "0cfd0c386ff9f7ccf453e66ac0eacc9ea6cbbb2a2e2f6e6527ae4e5d5e3dbad1",
+    "artifacts/outpost-568a/k-no1.png": "7d111e8fa9a6163ada501654c5cdeb03749c5fc5db8835733cb910260f0adf57",
+    "artifacts/outpost-568a/k-paid-cp.json": "570219b9a4ccd9daf640fb818134bc4ac5ca327f475731df375f6159103004b8",
+    "artifacts/outpost-568a/k-paid-cp.png": "60df801fe83422260ab80af1d58b2ed0d3a2ee49eb24fb57605c7f14527f55ab",
+    "artifacts/outpost-568a/k-paid-gil.json": "017b3f4741a976be159160cfda58b45453b74441f92e97a584340996a4b82f59",
+    "artifacts/outpost-568a/k-paid-gil.png": "6d2cb808a904ea45a1759c8b5991879d50107dd751690b204de5b4c06d73aa8d",
+    "artifacts/outpost-568a/paid-cp.txt": "687ff8c1f4f7079c88f336793279a5f5c7fa80932cb83fa0085fbaba339f8724",
+    "artifacts/outpost-568a/paid-gil.txt": "5a6de31f7a1ee99b448f718c7c50e23a27a79a482cd0d5aa83d8e319b5f766df",
+    "artifacts/outpost-568a/r-cp-finish.json": "2260133228a6b7ecdfc6591f967e48607fcaf0ea69fd42f5faf5e056a116f09c",
+    "artifacts/outpost-568a/r-cp-finish.png": "eccb8682959431258d1a043bb826cf86a9e0ccf618f57692aadbd09ccc52f6e6",
+    "artifacts/outpost-568a/r-cp-focus.json": "592e0d4175120a6691e435a99129f47b6d9f6d1a7bdfb1c8151a175927725a55",
+    "artifacts/outpost-568a/r-cp-focus.png": "72038dcdaea2cfd2eef315028a77ea297fa5592c3ca20793e4e72dd90f9a9ba0",
+    "artifacts/outpost-568a/r-cp-pay.json": "592e0d4175120a6691e435a99129f47b6d9f6d1a7bdfb1c8151a175927725a55",
+    "artifacts/outpost-568a/r-cp-pay.png": "e857e284d7341c7e64ade264a24a4cd00568037dea74cd998ecedb17d559b447",
+    "artifacts/outpost-568a/r-cp-quote.json": "638155369907fe12ad9f7ba04a8ebb24e0c8af8238b38e43779b8841f3622202",
+    "artifacts/outpost-568a/r-cp-quote.png": "8490376402406410b0ae80a48827e63dc5bc4b2d2f33eb7a49e0806f08ccd070",
+    "artifacts/outpost-568a/r-e1.json": "fd07247c03282d916f99d8ff2b0455211e263eda8bcdd0a94cc03ec13b11b882",
+    "artifacts/outpost-568a/r-e1.png": "11c98f81704712433d4c85584a53e769dbf10c1dd4209548a357d6b1d2c57fab",
+    "artifacts/outpost-568a/r-e2.json": "f9b1daffc4808f9f821055888a19defc6255d02c96476f53d806b83f89ad5a6b",
+    "artifacts/outpost-568a/r-e2.png": "28f5020cbd2add2f06118c2efa5e7a56bbe0d01439a4ec3e7b8757513bd1abb3",
+    "artifacts/outpost-568a/r-e3.json": "fd07247c03282d916f99d8ff2b0455211e263eda8bcdd0a94cc03ec13b11b882",
+    "artifacts/outpost-568a/r-e3.png": "2dcb585e66a401d2e7e431eb84b38a1dd5ae9982207ee5c2d3976ddfe3dddb29",
+    "artifacts/outpost-568a/r-no-routes-close.json": "980ebaf64bf458c1af8040889a56122a123123f6b65e1300e4386fb7f689746b",
+    "artifacts/outpost-568a/r-no-routes-close.png": "7c232c613316f4af69edb6df20a08f372777a8be13413ab40e74f8922f204488",
+    "artifacts/outpost-568a/r-no1.json": "3f3c368489e51719011a96c3d884206c404498267aa768d0848e959b60bf67c1",
+    "artifacts/outpost-568a/r-no1.png": "85841150bc0e150f2501104c0b6b04ea730b75ad1e9deba70cc4ba88fa77e845",
+    "artifacts/outpost-568a/r-paid-cp.json": "bc82b9132567a27b8c5395a1a80316117b79f337511338ff2b26796bbc4f3ba2",
+    "artifacts/outpost-568a/r-paid-cp.png": "7918dc84fe38b6eef42640e7d7b555c04ac3f1d72ef87c416ca78409168d0764",
+    "artifacts/outpost-568a/r-paid-gil.json": "c087baa161f130e5fe30b8eb30071de08cc9d771dd4569826077ab6a8c55fe9b",
+    "artifacts/outpost-568a/r-paid-gil.png": "0062076e409ca5c4b967201268843cbd5957c5fb26e2d56022cd4c9a00abdac5",
+    "artifacts/outpost-568a/ref-effective-initial.json": "698c8ad0fe029882b7c8cf7ad6ad08aa6dac82ee3c34593272d810204599a642"
+  }
+}

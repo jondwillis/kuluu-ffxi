@@ -73,5 +73,23 @@
     "private_report_sha256": "f6adb64767a9ea54e7fb48f60d4ee7108dd3aa81e8dc953dfffca0a9d0ed89a0",
     "private_seal": "artifacts/event-cancel-binding-20261109/seal.json",
     "command": "reference/xi-on-anything/build/venv/bin/python artifacts/event-cancel-binding-20261109/verify_binding.py"
+  },
+  "november_retrial": {
+    "bead": "kuluu-next-f6s0.18.22",
+    "game_version": "30261102_0",
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+    "authority": "Offline execution of identified original November instructions and initialized binding tables. Keyboard and optional controller states were controlled.",
+    "method": "Reidentified the query, its initialized first callback and keyboard dispatcher. Matched full instruction sequences while allowing relocated image addresses.",
+    "query": "128 cases varied provider presence, keyboard and controller bits, category mask and input blocking. The query preserved the tested device bits.",
+    "late_event": "64 cases joined the guarded late event branch to the actual logical query. An active, enabled, ready event with its message marker clear queried input.",
+    "acceptance": "Only a successful query called the controlled cancellation service and set all three observed result markers. Other guard combinations skipped the query.",
+    "writers": "12 original handler executions confirmed desired/current enable behavior for ready and unready fixtures. Both advanced the actor instruction cursor across wraparound.",
+    "boundaries": "The environment predicate and downstream services were controlled. Physical controller mapping, live choice and transition states, timing, and complete reset coverage remain open.",
+    "receipts": {
+      "directory": "artifacts/event-cancel-november-20261123",
+      "results_sha256": "da2134e892e3ef6dcf5a0dae0effb1adfa88b39b8183bf40bdb6ff6370dde399",
+      "lifecycle_sha256": "327866b1446ea1020b39686c5401734b68e65a257a2b54aa651aa1f55d25dda9"
+    }
   }
 }

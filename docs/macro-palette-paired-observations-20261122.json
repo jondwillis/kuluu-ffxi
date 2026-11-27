@@ -1,0 +1,262 @@
+{
+  "beads": [
+    "kuluu-next-vxne.8.5",
+    "kuluu-next-vxne.8.2"
+  ],
+  "date_local": "2026-11-22",
+  "game_version": "30261102_0",
+  "game_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "reference": {
+    "commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "local_changes": "Clean reference checkout. Built-in control only, original fonts and textures, empty overlays. Baseline launch baseline-cg14kc1b, 1280x720, requested 30 FPS.",
+    "effective_settings": {
+      "path": "artifacts/macro-palette-568a/reference-effective.json",
+      "sha256": "a419f54afd7ad2379736d9ba5d5155a91778b1b1c61269d69f2effe63201eab1"
+    },
+    "contact": {
+      "path": "artifacts/macro-palette-568a/reference-matrix-contact.png",
+      "sha256": "7d567b12c94beeb29738a838742ddc112bfea546eea6e555cb3d2f390243e64d"
+    }
+  },
+  "kuluu": {
+    "executable_sha256": "83b04135d0596f1cf423d6fc0706d5e7913896e1ad93b9f62efd470ec3eb0e76",
+    "source_identity": "Existing target/idx-implement-c7a1-nomap/debug/kuluu. Exact source revision unavailable. Hash previously recorded under artifacts/rvly.2-c7a1/t1/identity.json.",
+    "settings": "Baseline menu; isolated Minimum at 30 FPS cap, scale 1.0, 1280x720 logical. Offscreen readback 2560x1440.",
+    "selections": {
+      "path": "artifacts/macro-palette-568a/kuluu-config-selections.png",
+      "sha256": "df97ea3c7c676ff68a1fa4ca8a6a671e2f51400325c1a0f4276eecfd3adb125e"
+    },
+    "contact": {
+      "path": "artifacts/macro-palette-568a/kuluu-matrix-contact.png",
+      "sha256": "eccdcce4829c4f9bcbcb180d778a20a0771183f10fd034a2094a2a99b90115a5"
+    }
+  },
+  "fixture": "Same reserved Surveythrr character 13, West Ronfaure on xi-trial. Book01 set 1, Ctrl row, slot 1. Reference had populated slot descriptors; Kuluu had empty labels. No macro was executed or edited.",
+  "method": [
+    "Standing and engaged variants. Reference engaged with Carrion Worm at x=-432,z=-50.2436,y=368 as reported by the control port. Kuluu refused the worm from that entry and then engaged a nearby Forest Hare. The active arm pose and upper-left HP/MP/TP verify the Kuluu combat context. This comparison covers layout while engaged.",
+    "In Config > Misc. 2, confirmed options and left the page. Held Ctrl in the world. Kuluu held a control-driver Ctrl+F4 chord to sustain the modifier for the capture. F4 found no party target in Solo, and no macro ran.",
+    "The reference compact slot pitch is about 55% of Full at the sampled viewport. Both keep ten slots and the same vertical row. Compact clips some visible slot names. Static reserves the HP/MP/TP footprint while standing or engaged. Dynamic uses the regular gutter when standing and reserves the footprint when engaged. Kuluu underlines confirmed values but used unchanged left-aligned Full presentation in every sample. The Kuluu palette overlaps the combat vitals in every engaged sample."
+  ],
+  "scope": [
+    "The comparison covers panel geometry. Name sources, combat targeting, input timing, and relaunch persistence remain outside this trial.",
+    "Reference Alt Full Dynamic standing and Kuluu Alt Full Dynamic standing are supplemental entry checks."
+  ],
+  "cleanup": "Full and Dynamic restored in both clients. Normal shutdown; character offline. Original gate coordinates restored by local trial command in both clients and original heading restored after shutdown.",
+  "cleanup_fixture": {
+    "path": "artifacts/macro-palette-568a/fixture-restored.tsv",
+    "sha256": "664f1a27c8ded4b0a126d6800ad1d73350f34f306fc236be822de793db9c5883"
+  },
+  "official_discovery_url": "https://forum.square-enix.com/ffxi/threads/20744",
+  "binary_menu_names": "Clean November unpacked DLL sha256 9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869 contains mcr1/2long and mcr1/2pall. Captured menu state establishes the variant used.",
+  "cases": [
+    {
+      "size": "full",
+      "position": "dynamic",
+      "mode": "standing",
+      "reference_frame": {
+        "path": "artifacts/macro-palette-568a/ref-full-dynamic-field.png",
+        "sha256": "909fdbdd98f5fd2823a445a4e922eb634a828d52a7a6139c4bfb1f5bfcff5e68"
+      },
+      "reference_state": {
+        "path": "artifacts/macro-palette-568a/ref-full-dynamic-field.json",
+        "sha256": "135f9fd9bad49f6273103951ebfb36f68432fa6e4fca934fe6a4e4936175d333"
+      },
+      "kuluu_frame": {
+        "path": "artifacts/macro-palette-568a/kuluu-full-dynamic-final-field.png",
+        "sha256": "57515272252ee44d565669207dfaacdc579a38dd38ce91d5d4e356e848bc0698"
+      },
+      "kuluu_state": {
+        "path": "artifacts/macro-palette-568a/kuluu-full-dynamic-final-field.json",
+        "sha256": "46f73678a4edd1015777d74aa327185770f13f2ccdde7462e273bc0c9c14b5a0"
+      },
+      "reference_anchor": "left_gutter",
+      "reference_slot_width": "full",
+      "kuluu_anchor": "fixed_left",
+      "kuluu_slot_width": "unchanged_from_full",
+      "kuluu_vitals_overlap": false
+    },
+    {
+      "size": "full",
+      "position": "dynamic",
+      "mode": "engaged",
+      "reference_frame": {
+        "path": "artifacts/macro-palette-568a/ref-full-dynamic-engaged.png",
+        "sha256": "3744f6d651f85aba84c180d69bce7a2be2195054c1261182d9466b79b5c3f9f6"
+      },
+      "reference_state": {
+        "path": "artifacts/macro-palette-568a/ref-full-dynamic-engaged.json",
+        "sha256": "d8c1b170344300cb43c0c1740ce5573da4393cce519296de6738be0340f90d5a"
+      },
+      "kuluu_frame": {
+        "path": "artifacts/macro-palette-568a/kuluu-full-dynamic-actual-engaged.png",
+        "sha256": "4eb9d2a163522f1fe21582d5bd3e3fd2c50a738aa73af6f4daec33ef99aa08c8"
+      },
+      "kuluu_state": {
+        "path": "artifacts/macro-palette-568a/kuluu-full-dynamic-actual-engaged.json",
+        "sha256": "46f73678a4edd1015777d74aa327185770f13f2ccdde7462e273bc0c9c14b5a0"
+      },
+      "reference_anchor": "beside_vitals",
+      "reference_slot_width": "full",
+      "kuluu_anchor": "fixed_left",
+      "kuluu_slot_width": "unchanged_from_full",
+      "kuluu_vitals_overlap": true
+    },
+    {
+      "size": "full",
+      "position": "static",
+      "mode": "standing",
+      "reference_frame": {
+        "path": "artifacts/macro-palette-568a/ref-full-static-field.png",
+        "sha256": "6aed9ec828f47df7657c87ac0018b3f90fa43ec269d17add565a7145a039308b"
+      },
+      "reference_state": {
+        "path": "artifacts/macro-palette-568a/ref-full-static-field.json",
+        "sha256": "135f9fd9bad49f6273103951ebfb36f68432fa6e4fca934fe6a4e4936175d333"
+      },
+      "kuluu_frame": {
+        "path": "artifacts/macro-palette-568a/kuluu-full-static-field.png",
+        "sha256": "10d1dd02f75d3a1a9e70301d49a34a72b4f2b58bf6eb24d2b7ecffcd84269973"
+      },
+      "kuluu_state": {
+        "path": "artifacts/macro-palette-568a/kuluu-full-static-field.json",
+        "sha256": "46f73678a4edd1015777d74aa327185770f13f2ccdde7462e273bc0c9c14b5a0"
+      },
+      "reference_anchor": "beside_vitals",
+      "reference_slot_width": "full",
+      "kuluu_anchor": "fixed_left",
+      "kuluu_slot_width": "unchanged_from_full",
+      "kuluu_vitals_overlap": false
+    },
+    {
+      "size": "full",
+      "position": "static",
+      "mode": "engaged",
+      "reference_frame": {
+        "path": "artifacts/macro-palette-568a/ref-full-static-engaged.png",
+        "sha256": "8ef057ebed836364804906d3b06a77250960f0bed41675ee48d2712fb5fb9968"
+      },
+      "reference_state": {
+        "path": "artifacts/macro-palette-568a/ref-full-static-engaged.json",
+        "sha256": "d8c1b170344300cb43c0c1740ce5573da4393cce519296de6738be0340f90d5a"
+      },
+      "kuluu_frame": {
+        "path": "artifacts/macro-palette-568a/kuluu-full-static-engaged.png",
+        "sha256": "7924e95e2461425fba433952c6e67c5b2474fa0ddfef37852c32f0d569ca8a1a"
+      },
+      "kuluu_state": {
+        "path": "artifacts/macro-palette-568a/kuluu-full-static-engaged.json",
+        "sha256": "46f73678a4edd1015777d74aa327185770f13f2ccdde7462e273bc0c9c14b5a0"
+      },
+      "reference_anchor": "beside_vitals",
+      "reference_slot_width": "full",
+      "kuluu_anchor": "fixed_left",
+      "kuluu_slot_width": "unchanged_from_full",
+      "kuluu_vitals_overlap": true
+    },
+    {
+      "size": "compact",
+      "position": "dynamic",
+      "mode": "standing",
+      "reference_frame": {
+        "path": "artifacts/macro-palette-568a/ref-compact-dynamic-engaged.png",
+        "sha256": "fe6f854f4f3f2e603b3d417d9343328c56d6af461107863aceb9bb9d49f90c90"
+      },
+      "reference_state": {
+        "path": "artifacts/macro-palette-568a/ref-compact-dynamic-engaged.json",
+        "sha256": "212619040ea585148f6ee78cb88d5187a294d0810e82a2550431ddc6afe7e7cf"
+      },
+      "kuluu_frame": {
+        "path": "artifacts/macro-palette-568a/kuluu-compact-dynamic-field.png",
+        "sha256": "555316357f0424077239ace1a454ff746d639fbde3534b191853ff1cf2cef333"
+      },
+      "kuluu_state": {
+        "path": "artifacts/macro-palette-568a/kuluu-compact-dynamic-field.json",
+        "sha256": "46f73678a4edd1015777d74aa327185770f13f2ccdde7462e273bc0c9c14b5a0"
+      },
+      "reference_anchor": "left_gutter",
+      "reference_slot_width": "compact",
+      "kuluu_anchor": "fixed_left",
+      "kuluu_slot_width": "unchanged_from_full",
+      "kuluu_vitals_overlap": false
+    },
+    {
+      "size": "compact",
+      "position": "dynamic",
+      "mode": "engaged",
+      "reference_frame": {
+        "path": "artifacts/macro-palette-568a/ref-compact-dynamic-livebattle.png",
+        "sha256": "7930247ac40eee1beb7362c372cee1c87171ea26178565999c26cb1bb131305f"
+      },
+      "reference_state": {
+        "path": "artifacts/macro-palette-568a/ref-compact-dynamic-livebattle.json",
+        "sha256": "a7163faa1cf869819b3b7c2788c3ffbe8da04b4d20678a186b4909a6828bd0c1"
+      },
+      "kuluu_frame": {
+        "path": "artifacts/macro-palette-568a/kuluu-compact-dynamic-engaged.png",
+        "sha256": "0e89b76dc735bdb55461676375f67aa28ae9b4641a5790661004f208dcce6813"
+      },
+      "kuluu_state": {
+        "path": "artifacts/macro-palette-568a/kuluu-compact-dynamic-engaged.json",
+        "sha256": "46f73678a4edd1015777d74aa327185770f13f2ccdde7462e273bc0c9c14b5a0"
+      },
+      "reference_anchor": "beside_vitals",
+      "reference_slot_width": "compact",
+      "kuluu_anchor": "fixed_left",
+      "kuluu_slot_width": "unchanged_from_full",
+      "kuluu_vitals_overlap": true
+    },
+    {
+      "size": "compact",
+      "position": "static",
+      "mode": "standing",
+      "reference_frame": {
+        "path": "artifacts/macro-palette-568a/ref-compact-static-livebattle.png",
+        "sha256": "4a85b6293f30e8dcfe5694af5e967ea20cb3b84b8606e147378c3ae4bcc07920"
+      },
+      "reference_state": {
+        "path": "artifacts/macro-palette-568a/ref-compact-static-livebattle.json",
+        "sha256": "212619040ea585148f6ee78cb88d5187a294d0810e82a2550431ddc6afe7e7cf"
+      },
+      "kuluu_frame": {
+        "path": "artifacts/macro-palette-568a/kuluu-compact-static-field.png",
+        "sha256": "57be84905e7e76577ce0565df6771ac9afa33024df8f0353a00248555bdd8721"
+      },
+      "kuluu_state": {
+        "path": "artifacts/macro-palette-568a/kuluu-compact-static-field.json",
+        "sha256": "46f73678a4edd1015777d74aa327185770f13f2ccdde7462e273bc0c9c14b5a0"
+      },
+      "reference_anchor": "beside_vitals",
+      "reference_slot_width": "compact",
+      "kuluu_anchor": "fixed_left",
+      "kuluu_slot_width": "unchanged_from_full",
+      "kuluu_vitals_overlap": false
+    },
+    {
+      "size": "compact",
+      "position": "static",
+      "mode": "engaged",
+      "reference_frame": {
+        "path": "artifacts/macro-palette-568a/ref-compact-static-engaged.png",
+        "sha256": "e7cb9c3395a9be4aa9ac908e8f718cab66de5585b9c21e18b43c0f757e350e8d"
+      },
+      "reference_state": {
+        "path": "artifacts/macro-palette-568a/ref-compact-static-engaged.json",
+        "sha256": "a7163faa1cf869819b3b7c2788c3ffbe8da04b4d20678a186b4909a6828bd0c1"
+      },
+      "kuluu_frame": {
+        "path": "artifacts/macro-palette-568a/kuluu-compact-static-engaged.png",
+        "sha256": "1a1a95168079bc1c4bd37f2a6dce5a05e2016e618a31ec3a533ff5b54dcb328a"
+      },
+      "kuluu_state": {
+        "path": "artifacts/macro-palette-568a/kuluu-compact-static-engaged.json",
+        "sha256": "46f73678a4edd1015777d74aa327185770f13f2ccdde7462e273bc0c9c14b5a0"
+      },
+      "reference_anchor": "beside_vitals",
+      "reference_slot_width": "compact",
+      "kuluu_anchor": "fixed_left",
+      "kuluu_slot_width": "unchanged_from_full",
+      "kuluu_vitals_overlap": true
+    }
+  ]
+}

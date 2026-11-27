@@ -1,0 +1,100 @@
+{
+  "bead": "kuluu-next-f6s0.29.7",
+  "game_version": "30261102_0",
+  "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "reference": {
+    "commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "settings": "Clean baseline-q2vy4mqz. Original fonts and textures, empty overrides and built-in control only. 1280x720 at requested 30 FPS.",
+    "effective_settings": {
+      "path": "artifacts/escutcheon-568a/reference-effective.json",
+      "sha256": "698c8ad0fe029882b7c8cf7ad6ad08aa6dac82ee3c34593272d810204599a642"
+    }
+  },
+  "kuluu": {
+    "executable_sha256": "83b04135d0596f1cf423d6fc0706d5e7913896e1ad93b9f62efd470ec3eb0e76",
+    "source_revision": "Exact source revision unavailable for the executable.",
+    "settings": "Same game data, baseline menu, isolated Minimum at 30 FPS, UI scale 1.0, logical 1280x720, offscreen 2560x1440.",
+    "diagnostics": "SoleOwnerElsewhere located Faulpie for the GM event trigger addressed to player char15. Input mode returned to world after the last line."
+  },
+  "official_provenance": "https://forum.square-enix.com/ffxi/threads/64890",
+  "server": {
+    "revision": "73e015192696e3208d0e3af46215db8fc79fb49c",
+    "image": "sha256:3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db",
+    "fixture_scope": "No customer-order progression hook identified in this trial image. Mewk default event 414 and Faulpie generic guild event 648 are present. The replay is the existing zone event, started by the local GM command. Fictitious parameters do not create quest progress or authorize an item. No real synth or hand-in performed."
+  },
+  "fixture": {
+    "character": "Surveyfour, char15, local xi-trial; sequential reference and Kuluu.",
+    "zone_id": 230,
+    "actor": "Faulpie",
+    "actor_id": 17719379,
+    "pose": "Temporary !pos -177.0 -1.0 9.891 230.",
+    "input": "!cs 3581 851 1 1 0 0 0 0 1",
+    "parameters": [
+      851,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    "steps": "After opening, use Enter once per Faulpie line to reach the choice. Accept the first choice, then press Enter to close.",
+    "wire": "Reference s2c 0x034 event 3581 with eight parameters. First advance sends c2s 0x05B mode 1 tag option 1. Server sends s2c 0x052 mode 1 ack. Final c2s 0x05B mode 0 carries 0x40000000. Replay scope is the reminder event."
+  },
+  "install_resources": {
+    "event_dat": "ROM/21/39.DAT, file id 6050, SHA-256 9af8ffee2523e77e3bb857303fa6e39df2a573081d7a619a30c5599a120caa81",
+    "dialog_dat": "ROM/25/39.DAT, SHA-256 d76c2d2a57fabe3698338a4036b99e6521099ca099b3b3c99cbae53b6b3a9a93",
+    "event_directory": "Actor 0x010e6053, entry event 3581 at block +0x1800; events 3576 and 3582 also call the shared selector at +0x1fec.",
+    "branch_map": "Request indices 1–3 use entry 16584; 4–6 use 16585; 7–9 use 16586. All nine append 16589. Indices 10–12 use entry 16587 then 16588, which exempts the craft from proximity. This latter branch is supported by the original data and was not separately run.",
+    "zone_tag": "Entry 16584 contains inline kind 0x37 with literal packed zone argument 100 (West Ronfaure). Payload 82 e4 80 80. Neighbor entries have arguments 236 and 245, consistent with their named destinations."
+  },
+  "cases": [
+    {
+      "name": "Proximity instruction and continuation under original adapter replay",
+      "status": "matched",
+      "result": "Faulpie names the assignment, tells the player to craft near the customer, asks how the request is going, and offers the two choices. Both clients advance and return to world input. Scope is text and order for the proximity line and continuation.",
+      "reference": [
+        {
+          "path": "artifacts/escutcheon-568a/ref-corrected-proximity.png",
+          "sha256": "52f416431d0950b9d35b55c6bc30bd031629f9cc910a126be94396d4f517d65c"
+        },
+        {
+          "path": "artifacts/escutcheon-568a/ref-corrected-choice.png",
+          "sha256": "a7344ee87f5eaec0940caa9b19db3e24503e7582a791839e85ec23a95a5670ba"
+        }
+      ],
+      "kuluu": [
+        {
+          "path": "artifacts/escutcheon-568a/kuluu-proximity.png",
+          "sha256": "06e8077f66417938e17deb9e33dce8d90ecebcc67ef32a6326647ca4c5145447"
+        },
+        {
+          "path": "artifacts/escutcheon-568a/kuluu-choice.png",
+          "sha256": "25fa421ed2c02652b7c8a769441f23c325dfa6ce085e09d4652abebead1bc8a8"
+        },
+        {
+          "path": "artifacts/escutcheon-568a/kuluu-closed.json",
+          "sha256": "1534ec19639642757eb01dd8e2964cdba469f5804815292e38374d0cd4cffde5"
+        }
+      ]
+    },
+    {
+      "name": "Customer-assignment destination area",
+      "status": "different",
+      "reason_class": "needs-fix",
+      "result": "Reference reads “... at the watch tower in West Ronfaure.” Kuluu reads “... at the watch tower in .”.",
+      "ref": {
+        "path": "artifacts/escutcheon-568a/ref-corrected-delivery.png",
+        "sha256": "62f83c46a48b35893d1ab917daa834ead2bfac5b71b111b713a1c075457d6c06"
+      },
+      "kuluu": {
+        "path": "artifacts/escutcheon-568a/kuluu-delivery.png",
+        "sha256": "c3238ae0cdbc94e358049a3623f5a45623568b3780dc14a851185a65b65ccf2f"
+      }
+    }
+  ],
+  "limits": "No natural Escutcheon progression or synthesis proximity-enforcement check. Kuluu adds its centered dialogue panel during this replay. That general presentation difference is outside the line-and-continuation match and is tracked through the event presentation owners.",
+  "cleanup": "Both clients shut down. The exact pre-trial pose, heading, GM setting and scoped quest-row count were independently restored."
+}

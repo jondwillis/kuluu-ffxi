@@ -45,6 +45,33 @@ Its displacement results are excluded from this specification.
 Acceptance requires no displacement while each locking effect persists.
 Hard locks must preserve heading exactly; bind must allow facing changes without translation.
 Movement must resume after effect removal.
-These observations cover W, A, and D in chase mode.
-First-person, lock-on, Q/E, mouse, gamepad, follow, autorun termination, and forced movement remain unqualified.
-Natural spell applications were not observed.
+The first paired trial covered W, A, and D in chase mode.
+
+## Compact 2 turns, follow and autorun
+
+The November 20 trial used the same reference pin and game in West Ronfaure.
+Kuluu used build `10e78103`, executable SHA256 prefix `dc37993b`, and an isolated Compact 2 preset.
+The unrestricted Q/E control turned the body in both clients.
+Wait for fresh status publication before holding Q and E for one second each.
+
+| Effect | Reference body heading | Kuluu body heading |
+| --- | --- | --- |
+| Sleep I, petrification, stun, terror | Fixed | Fixed |
+| Bind | Turns in place | Fixed |
+| GM fixture 19 | Turns in place | Turns in place |
+
+The camera orbited in both clients for all six effects.
+Neither client translated during the Q/E samples.
+The trial measures turn admission.
+
+Reference follow retained the target during Sleep I, petrification, stun, and terror.
+The follower stayed still and resumed pursuit when the effect cleared.
+Bind canceled follow. Fixture 19 permitted pursuit throughout.
+Reference autorun cleared on Bind.
+Sleep I, petrification, and stun paused travel and preserved autorun, which resumed on removal.
+Terror retained the flag during the lock. Terrain made its release sample inconclusive.
+Fixture 19 permitted autorun throughout.
+
+The Bead `kuluu-next-f6s0.35.6` records evidence and remaining trials.
+Kuluu follow and autorun lack paired effect transitions.
+First-person, lock-on, mouse, gamepad, forced movement, and natural application still need observation.

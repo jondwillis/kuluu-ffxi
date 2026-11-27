@@ -155,5 +155,28 @@
     "Compare matched reference and native reached scenarios, including repeated overflow, sibling tasks, interruption, and completion acknowledgements.",
     "Collect nation-introduction and repeatable-quest traces with released account ownership and verified baseline settings.",
     "Keep f6s0.18, dwfc.3, and unobserved opcode/content coverage open. No whole-client fidelity ratio is measured here."
-  ]
+  ],
+  "opcode_da_retrial": {
+    "bead": "kuluu-next-f6s0.18.5",
+    "builds": [
+      "30261006_0",
+      "30261102_0"
+    ],
+    "authority": "Executed each original dispatch target and its six complete helper spans. Both builds had zero declared patch, hook or wrapper overlap across those spans.",
+    "reads": "Opcode 0xDA queries provider entry 67 for a 32-bit value. A missing manager or entry table supplies 0xFFFFFFFF.",
+    "writes": "The following little-endian word selects the store destination. Tests covered two actor-local slots, two shared slots and a read-only operand.",
+    "advance": "The handler advances three bytes, including 16-bit cursor wraparound. A rejected read-only store still advances. No motion service occurs on these paths.",
+    "trials": "90 cases per original build varied source presence and value, operand class, and instruction cursor. Adjacent provider entries held distinct sentinels.",
+    "content": "Both installed zone 112 DATs contain the candidate at actor 17236375, event 68, bytecode offset 39905. The following byte at offset 39908 is opcode 0x02.",
+    "reachability": "The directory entry starts at 39066. Execution from event entry to the candidate remains unobserved. No scanned directory entry began with 0xDA across 299 resolved zones per build.",
+    "kuluu": "A bounded VM replay starting at the candidate emitted six ActorMotion cues and consumed 174 bytes before its sentinel. Both installed site excerpts gave this result.",
+    "architecture": "EventVm should read the provider through a typed data dependency, use its existing destination writer and advance three bytes. Keep motion scheduling outside this opcode.",
+    "limits": "The physical meaning and live owner of provider entry 67 remain unqualified. No original event progression, live timing or Kuluu gameplay comparison was performed.",
+    "reason_class": "needs-fix",
+    "receipts": {
+      "original": "artifacts/event-da-20261123/results.json",
+      "corpus": "artifacts/event-da-20261123/content.json",
+      "kuluu": "artifacts/event-da-20261123/kuluu-results.txt"
+    }
+  }
 }

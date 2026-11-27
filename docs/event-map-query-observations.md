@@ -145,6 +145,23 @@ Decoded Home Point entries (record 0xF600) [data]:
 - For ids 0..19, home point id equals the registration bit index [data]. 121 Home Point entries exist across the 20 records [data].
 - Id 17 (zone 238) uses sub-map 1. This shows that the sub-map byte is in use [data].
 
+#### November Eschan Portal map ownership
+
+The November install's `ROM/320/26.DAT` has SHA-256
+`d60289184b31f10a2d1aae732a65b8a25f6af15ef714fa0e67d99d7834421422`.
+The same decoding rule gives these destination entries in record `0xF613`.
+
+| Destination | Marker ID | Category | Zone | Sub-map | Registration bit |
+|---|---:|---:|---:|---:|---:|
+| Zi’Tah Portal #2 | 609 | 10 | 288 | 0 | 1 |
+| Ru’Aun Portal #2 | 617 | 10 | 289 | 0 | 9 |
+
+In each November pair, Portal #2 was registered and both characters lacked the zone map key item.
+After the 49-silt refusal, the reference kept the destination list and reported the missing map.
+Kuluu displayed the map sheet while its state probe still published Dialog.
+Portal registration and map entitlement are distinct in this scenario.
+The owned-map counterpart and exact original denial branch remain open under `kuluu-next-f6s0.20.9`.
+
 ### R7. Secondary preview (sub-case 2 callback) [bin]
 
 - The callback passes word 0, flag byte 3, and an optional data pointer to another window. The pointer is descriptor bytes 4..31 when byte 2 is nonzero.

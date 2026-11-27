@@ -111,6 +111,23 @@ Screenshots and identity are under `artifacts/ww3q-eq53-slot2/pearl/`.
 
 ## Limits and fixture record
 
+### Naming and discard branches
+
+The November baseline trial used Surveytwor in the Southern San d'Oria Mog House.
+Reference pin `4cb22de1a`, game `30261102_0`, 1280×720, and empty texture and DAT overrides.
+The character held the existing Surveyls shell and pearl and one disposable New Linkshell.
+
+- Confirming OK with an empty name kept the form open and focus on OK.
+- Left from OK focused the blue slider. Left from Cancel focused OK.
+- Unequip on a Linkpearl in slot No.2 showed “Activate Linkshell item and participate in its chat channel.”
+- Drop on the New Linkshell opened the confirmation with blank help and focus on No.
+  Confirming Yes removed the item, highlighted the last remaining row, and printed the discard line.
+
+Frames and state snapshots are recorded in `kuluu-next-mwmc.3.3`.
+The trial restored the shell to No.1 and left the pearl unequipped.
+Packet emission, occupied No.2 replacement, and other containers still need observation.
+The Kuluu comparison entered the world, but its backbuffer capture was black.
+
 `ref-ls1` and `ref-sh11` cleanup records report normal exit and offline accounts.
 The first naming trial left the named shell and pearl on its survey character.
 The `w6` and `g1` notes record cloned and staged shell fixtures.

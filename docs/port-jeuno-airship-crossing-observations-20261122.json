@@ -1,0 +1,122 @@
+{
+  "date": "2026-11-22",
+  "beads": [
+    "kuluu-next-f6s0.30.5",
+    "kuluu-next-f6s0.30.1"
+  ],
+  "reference": {
+    "commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "profile": "Clean baseline, 1280x720, requested 30 FPS. All 36 live scalar options matched. Original textures and fonts, empty overrides. Built-in control and passive event observer."
+  },
+  "kuluu": {
+    "executable_sha256": "443beed217a26a17c7228eb2faaa06b76296addf28cab78360d8b95d9d01196a",
+    "source_revision": "Exact source revision unavailable",
+    "profile": "Baseline menu, isolated Minimum and 30 FPS cap. 1280x720 logical, 2560x1440 offscreen."
+  },
+  "game": {
+    "build": "30261102_0",
+    "ffximain_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb"
+  },
+  "fixture": "Same local trial server and current schedule. Leased Surveyref and Surveynat were placed at the known Port Jeuno berth before login and received the Airship Pass. The prior comparison independently covered clerk admission and fare. No clock adjustment, direct cabin placement, or travel confirmation input.",
+  "route": {
+    "zones": [
+      246,
+      223,
+      232
+    ],
+    "reference_boarding_utc": "2026-11-23T04:58:45.344Z",
+    "kuluu_boarding_utc": "2026-11-23T04:58:43.344Z",
+    "reference_arrival_utc": "2026-11-23T05:02:40.479Z",
+    "kuluu_arrival_utc": "2026-11-23T05:02:38.093Z",
+    "scope": "Timestamps are local server zone insertion receipts. Client frames after boarding and arrival corroborate the zone sequence. Both reached the same port pose, with comparable rear camera placement after settling."
+  },
+  "chart": "Both opened Map in cabin 223 and canceled before arrival. The reference displayed the full route without a side menu. Kuluu cropped toward the upper-left and showed the generic Map controls and A-1. After closing, the reference hid the compass and Kuluu showed it.",
+  "limits": [
+    "A state sample missed the first instant of arrival. Recovery produced current settled frames and server logs cover both zone insertions. Exact rendered duration and packet-order agreement across both clients remain unmeasured.",
+    "Ordinary walking from the terminal corridor to the berth was bypassed for this run. The missed-boarding branch, announcements and ferry comparisons are open."
+  ],
+  "evidence": [
+    {
+      "path": "artifacts/survey-568a-airship-board/reference-effective.json",
+      "sha256": "29da4c03a188b30606b5518645694e2972b0220adbf7f79c26192a57b1fecb84"
+    },
+    {
+      "path": "artifacts/survey-568a-airship-board/trial-route-config.txt",
+      "sha256": "5fa9161e03182a9e16ac92568ed2ac51e7a9c7e4e4f2ad48574bceef9aec6823"
+    },
+    {
+      "path": "artifacts/survey-568a-airship-board/both-ready-ref.png",
+      "sha256": "ce0cf4f7560508b054c5409bfd78c85e9d12960e0ee8aa4aa3097929822276bd"
+    },
+    {
+      "path": "artifacts/survey-568a-airship-board/both-ready-kuluu.png",
+      "sha256": "ea92be18f0bdf58cff4cde76665ade612b62739d8185dd76148ac71b84da8b9b"
+    },
+    {
+      "path": "artifacts/survey-568a-airship-board/berth-timeline.jsonl",
+      "sha256": "6a8f7b2df5b1fbc7b7288eefcc1563fc69cd5790d56ca5d8b818ebb51f4b8b89"
+    },
+    {
+      "path": "artifacts/survey-568a-airship-board/berth-monitor-450-ref.png",
+      "sha256": "3bf23b24c21cd3cd7f16989aec334b8efc475f51494287a443351c92be68badb"
+    },
+    {
+      "path": "artifacts/survey-568a-airship-board/berth-monitor-450-kuluu.png",
+      "sha256": "690a5129ffa4f8d09cc839f491e0add89da0946b34284b4003fa98c87ed3ad57"
+    },
+    {
+      "path": "artifacts/survey-568a-airship-board/cabin-chart-ref.png",
+      "sha256": "5d275dc77c6b1da9e9d882e89266e6bcba5810073a994e4252c8f1e5e686bfb7"
+    },
+    {
+      "path": "artifacts/survey-568a-airship-board/cabin-chart-kuluu.png",
+      "sha256": "1131dda5ad41e54954a23f255107acdc3a3f21add7a64281a8057907f14f54ae"
+    },
+    {
+      "path": "artifacts/survey-568a-airship-board/chart-closed-ref.png",
+      "sha256": "604179b9028d78579fd9c16aa08700f64975dc421114b1323108d183d52ef556"
+    },
+    {
+      "path": "artifacts/survey-568a-airship-board/chart-closed-kuluu.png",
+      "sha256": "5811fe53bfba3c0e44cae2ee0cfbd6e50ea246c2eba48990d9411497b7403f4a"
+    },
+    {
+      "path": "artifacts/survey-568a-airship-board/arrival-timeline.jsonl",
+      "sha256": "15884d61d8db86427e145ce5c76d57e5f01f2a1c02b103c5f32fb33e4cf35649"
+    },
+    {
+      "path": "artifacts/survey-568a-airship-board/arrival-recovery.jsonl",
+      "sha256": "bfb6c86c401575490c81c936ecf709243d2748dd8db50ea3da102399c3d9f4c7"
+    },
+    {
+      "path": "artifacts/survey-568a-airship-board/arrival-final-0-ref.png",
+      "sha256": "64d02b9e13e58a3de1734bf63a2f8e62950cb5373ca75f2ae5925be01e807c6f"
+    },
+    {
+      "path": "artifacts/survey-568a-airship-board/arrival-final-0-kuluu.png",
+      "sha256": "e6d737326033eb4a1ddf5ea00e076f5d385258e2ea890b6a4e5fa9311336e94a"
+    },
+    {
+      "path": "artifacts/survey-568a-airship-board/arrival-final-0-ref.json",
+      "sha256": "a98a0421a34886bb7b37f71b9328418d1f92a40a03f4eefa7cce647c108dce05"
+    },
+    {
+      "path": "artifacts/survey-568a-airship-board/arrival-final-0-kuluu.json",
+      "sha256": "13ec0909679ef2c163f95323e0a725c6e8dd1bf4b1ab26d66de2baa3a23fec96"
+    },
+    {
+      "path": "artifacts/survey-568a-airship-board/reference-transition-packets.json",
+      "sha256": "ec6763a9cd5daea6a10585404e1348ac174bd45ffec430827e72c129b0c74acd"
+    },
+    {
+      "path": "artifacts/survey-568a-airship-board/server-route-witness.log",
+      "sha256": "4ba666b4d3cdb08e7984f5e4f090033bcdbb0c1985a19eec204ee0097ab1916d"
+    },
+    {
+      "path": "artifacts/survey-568a-airship-board/entitlement-cleanup.json",
+      "sha256": "961c8a8e6c2ed743060981438ac5bbc679bac272581693383df689f62877cd26"
+    }
+  ],
+  "cleanup": "Both trial clients exited normally. Both accounts cleared before restoration. Original poses, key-item bytes and gil balances were restored and checked."
+}

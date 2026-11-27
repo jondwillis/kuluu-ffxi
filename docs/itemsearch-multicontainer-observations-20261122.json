@@ -1,0 +1,184 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-22",
+  "bead": "kuluu-next-1yjl.41",
+  "scenario": "Type /itemsearch outdoors after login and inventory loading. Use the same character in both clients.",
+  "fixture": {
+    "server": "Local xi-trial, West Ronfaure (100)",
+    "character": "Surveytwon (12), stationary and disengaged",
+    "containers": "Inventory held Fire Crystal stacks of 12 and 1 and one Wind Crystal. Mog Safe held six Fire Crystals and a Simple Bed. Ice Crystal was absent.",
+    "method": "Reused the existing character and inventory sequentially. No staging writes or item moves."
+  },
+  "reference": {
+    "commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "game_version": "30261102_0",
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "host": "Clean pinned reference checkout on macOS Metal. Launcher baseline at 1280x720 and 30 FPS.",
+    "profile": "All 36 effective graphics settings matched. Original fonts and textures, zero replacements, empty overlays, built-in control only.",
+    "entry_point": "Reference control chat_send, followed by client chat log, backbuffer capture, and passive request and reply observation.",
+    "effective_settings": {
+      "path": "artifacts/itemsearch-568a/reference-effective.json",
+      "sha256": "456a308ef1f8dd880d5533a70b8acd7444ad0ce87ccbddc0063b65e41d1261a0"
+    },
+    "trace": {
+      "path": "artifacts/itemsearch-568a/reference-stable-itemsearch.json",
+      "sha256": "bbdd83d866202816354ccbd4c3bc8d66f73814d495794bc29132eb71fb52d7af"
+    }
+  },
+  "kuluu": {
+    "source_identity": "main 92dbcbd3, as recorded by the build owner for the same executable hash in artifacts/fk50.14-wasp2/n1/identity.json",
+    "executable_sha256": "4bafec79ac883f81b547653bce2d76e4336179c11a4d145dbd46a77c6c816a1f",
+    "game_version": "30261102_0",
+    "profile": "Baseline menu, isolated Minimum at 30 FPS, UI Scale 1.0, 1280x720 logical. Offscreen readback at 2560x1440.",
+    "entry_point": "Literal text and Enter through the key driver. ChatLine events came from the session socket. Captures used KULUU_WINDOW_HIDDEN=1.",
+    "trace": {
+      "path": "artifacts/itemsearch-568a/kuluu-itemsearch.json",
+      "sha256": "16323d3723ac22c02f87a21c391b4146a6d47816bf8b00cf2d757cc703065124"
+    }
+  },
+  "outcomes": [
+    {
+      "case": "multi",
+      "input": "/itemsearch \"Fire Crystal\"",
+      "text": [
+        "Instances of fire crystals were found in the following systems:",
+        "Inventory",
+        "Mog Safe"
+      ],
+      "scope": "One line per populated container in this pair. No quantity or slot labels. Inventory precedes Mog Safe.",
+      "reference_frame": {
+        "path": "artifacts/itemsearch-568a/reference-stable-multi.png",
+        "sha256": "6029b79ea53bfe28b37536b50bc6099b328c9820479bcfc8bfadb4103e1e8db7"
+      },
+      "kuluu_frame": {
+        "path": "artifacts/itemsearch-568a/kuluu-hidden-multi.png",
+        "sha256": "0e6052897c0f654ef56849ba59c47afe4b6732117e69207cbeeb3607d383297b"
+      },
+      "comparison": {
+        "path": "artifacts/itemsearch-568a/compare-multi.png",
+        "sha256": "c566fff5a3990b30a6ff8fbd157bf9cf432b3379ace06299402aecd63bfa827d"
+      }
+    },
+    {
+      "case": "one",
+      "input": "/itemsearch \"Wind Crystal\"",
+      "text": [
+        "Instances of wind crystals were found in the following systems:",
+        "Inventory"
+      ],
+      "reference_frame": {
+        "path": "artifacts/itemsearch-568a/reference-stable-one.png",
+        "sha256": "2c5b42ba941721e70f30d467da13a8edee4526e5e139359ddc2f3659b682e004"
+      },
+      "kuluu_frame": {
+        "path": "artifacts/itemsearch-568a/kuluu-hidden-one.png",
+        "sha256": "e05d153d1e49ff75e307137a656bd73a44f644df1dfe1428a851058b2b794bdf"
+      },
+      "comparison": {
+        "path": "artifacts/itemsearch-568a/compare-one.png",
+        "sha256": "f6298992b569ae524aa2bc23be0d36f6e79c39bf6bd03ec8ed22211650f86e37"
+      }
+    },
+    {
+      "case": "safe-only",
+      "input": "/itemsearch \"Simple Bed\"",
+      "text": [
+        "Instances of simple beds were found in the following systems:",
+        "Mog Safe"
+      ],
+      "reference_frame": {
+        "path": "artifacts/itemsearch-568a/reference-stable-safe-only.png",
+        "sha256": "7aa9b5dee398964e9bec2f132d13cae545a559c0b60c58c98cf71ddc4e77b883"
+      },
+      "kuluu_frame": {
+        "path": "artifacts/itemsearch-568a/kuluu-hidden-safe-only.png",
+        "sha256": "a68293c49e62d20d9733816700de9eaa01e1c0bf3fdd1cc306c4d6a345e5279d"
+      },
+      "comparison": {
+        "path": "artifacts/itemsearch-568a/compare-safe-only.png",
+        "sha256": "2a6c14edc13cc36f39af9638fcf30b568c5aa7e468946db43d30fc8682ef4fd1"
+      }
+    },
+    {
+      "case": "miss",
+      "input": "/itemsearch \"Ice Crystal\"",
+      "text": [
+        "No instances of that item were found."
+      ],
+      "reference_frame": {
+        "path": "artifacts/itemsearch-568a/reference-stable-miss.png",
+        "sha256": "0ab68668e8415e3651f09a5a90541dc77aa7b9159922adcc967fc18487a1ddcd"
+      },
+      "kuluu_frame": {
+        "path": "artifacts/itemsearch-568a/kuluu-hidden-miss.png",
+        "sha256": "840ea27ce4cad2dfbdec1cb3aadb3a743b33ca9467412645746430511950a9f3"
+      },
+      "comparison": {
+        "path": "artifacts/itemsearch-568a/compare-miss.png",
+        "sha256": "2a81596a9180fc0a98014ff780456a12b5822174a350f37ccd6694be2d45abcb"
+      }
+    },
+    {
+      "case": "bare",
+      "input": "/itemsearch",
+      "text": [
+        ">> /itemsearch",
+        "...A command error occurred."
+      ],
+      "reference_frame": {
+        "path": "artifacts/itemsearch-568a/reference-stable-bare.png",
+        "sha256": "8c62d43b246278cae8753541c7a2b4657ff13314e47d995e0d7fc1ff89ac5267"
+      },
+      "kuluu_frame": {
+        "path": "artifacts/itemsearch-568a/kuluu-hidden-bare.png",
+        "sha256": "a8302f62cb8d89feb6ace9ec7c2e6d212a62c6bd70a98d85cdf9f47c3e33469d"
+      },
+      "comparison": {
+        "path": "artifacts/itemsearch-568a/compare-bare.png",
+        "sha256": "65a85dfde205cba5950361afb7f1ba35d0521b4d8ed654fc468a34ecdfaaa399"
+      }
+    }
+  ],
+  "additional_event_cases": "An unknown term and unquoted Fire Crystal report no instances. Lowercase quoted fire crystal with a trailing word returns the two-container result.",
+  "packet_scope": "Reference sends 0x02C and receives 0x049 for a name; bare sends no item-search packet. The reply returns the item ID and name. The client supplies the container list. Kuluu received 0x049 and emitted the observed chat. Kuluu datagram byte and ordering parity were outside this comparison.",
+  "binary_discovery": {
+    "unpacked_dll_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+    "itemsearch_file_offset": "0x2cc58",
+    "scope": "The original command string corroborates discovery. Executable observations establish the results."
+  },
+  "official_discovery": "https://forum.square-enix.com/ffxi/threads/44090",
+  "limits": [
+    "The rendered comparison covers Inventory and Mog Safe, one existing fixture, and the listed inputs.",
+    "The partyinfo row is separate. Initial Kuluu captures were black; the offscreen mode produced the reviewed frames.",
+    "All other bag kinds, the time before inventory loading, and cross-character isolation were outside the trial."
+  ],
+  "related_bare_partyinfo_trial": {
+    "bead": "kuluu-next-1yjl.6",
+    "reference_source": "Same reference pin and fixture. Bare /partyinfo added no command feedback line to the login chat.",
+    "reference_frame": {
+      "path": "artifacts/itemsearch-568a/reference-stable-partyinfo.png",
+      "sha256": "f2a698a9c8222387a81e5da2eec0f37d46dc3023df76dcee5a168aa486904951"
+    },
+    "kuluu_binary_sha256": "83b04135d0596f1cf423d6fc0706d5e7913896e1ad93b9f62efd470ec3eb0e76",
+    "kuluu_source_provenance": "Prior capture identity artifacts/rvly.2-c7a1/t1/identity.json identifies this executable hash. Exact source revision was unavailable.",
+    "kuluu_observed": "Typed bare /partyinfo and pressed Enter. The composer closed and no command feedback line appeared. The following showtp on displayed the grey 0 TP numeral; showtp off restored the initial Solo view. The older Kuluu build in the item-search runs still printed an unsupported warning.",
+    "kuluu_before": {
+      "path": "artifacts/itemsearch-568a/kuluu-current-initial.png",
+      "sha256": "90faca309f410bd3a150d4b6d995fb5747bb1d3dfe0ee9cb02453fe52f86282e"
+    },
+    "kuluu_after": {
+      "path": "artifacts/itemsearch-568a/kuluu-current-partyinfo.png",
+      "sha256": "1670b48ddbaf606bbc3d4e4fefda0d96408dcd001297d791f86b052cc848dd74"
+    },
+    "kuluu_dispatch_control": {
+      "path": "artifacts/itemsearch-568a/kuluu-current-showtp-dispatch-check.png",
+      "sha256": "5500884128d51b8dfc65e60497b363a7ed0c7d2fe7278851019447485da9dd51"
+    },
+    "kuluu_restore": {
+      "path": "artifacts/itemsearch-568a/kuluu-current-restored.png",
+      "sha256": "6de051d3c10e0ff4f54353e8da2bb781fe314e21b2732a2ca3c38c39941bc9b5"
+    },
+    "scope": "Bare Solo command only. Higher TP, another party member, and saved-state persistence remain with kuluu-next-7m8.9.6.4."
+  }
+}

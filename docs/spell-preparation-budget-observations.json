@@ -196,5 +196,23 @@
     "Invalid spell identities, status freshness and unavailable-provider recovery remain unspecified.",
     "Shared preparation-clock mapping and item preparation inputs retain their separate acceptance tasks.",
     "The baseline Casting Time parent remains open for implementation and paired visual, lifecycle and timing acceptance."
-  ]
+  ],
+  "signed_rotation_retrial": {
+    "bead": "kuluu-next-mtwf",
+    "builds": [
+      "30261006_0",
+      "30261102_0"
+    ],
+    "authority": "Executed both identified original record decoders and the compiled Kuluu parse_spell_table entry point on identical synthetic inputs.",
+    "coverage": "The 25 synthetic records cover every possible signed factor from -8 through 16. Both originals decoded spell ID 1 in every case.",
+    "difference": "Kuluu rejected factors -8, -7, -6, -4, -3, -2 and -1 with an index mismatch. It accepted the remaining 18 cases.",
+    "example": "At factor -6, both originals decoded spell ID 1. Kuluu decoded ID 2 at position 1 and rejected the table.",
+    "installed": "The October and November assets are identical. Each original decoded all 1,024 record IDs correctly. Neither installation contained a negative factor.",
+    "kuluu_installed": "Kuluu accepted both assets and returned all 1,023 nonzero spell IDs.",
+    "reason_class": "needs-fix",
+    "owner": "The shared ffxi-dat record decoder owns rotation before index validation. All downstream spell consumers should use that decoder.",
+    "runtime_limit": "No installed asset exercised a differing input; the observed discrepancy is confined to synthetic records.",
+    "receipt": "artifacts/spell-rotation-20261123/results.json",
+    "receipt_sha256": "9472b4401bb390259233af0e607fd24afee04dbf2288258044bad6f0876d49c3"
+  }
 }

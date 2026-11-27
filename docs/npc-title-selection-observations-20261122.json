@@ -1,0 +1,170 @@
+{
+  "date": "2026-11-22",
+  "beads": [
+    "kuluu-next-yxn4.1",
+    "kuluu-next-yxn4.29"
+  ],
+  "reference": {
+    "commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "profile": "Baseline 1280x720, 30 FPS requested. All 36 scalar settings matched live. No replacement textures or DATs."
+  },
+  "kuluu": {
+    "executable_sha256": "443beed217a26a17c7228eb2faaa06b76296addf28cab78360d8b95d9d01196a",
+    "source_revision": "Exact source revision unavailable",
+    "profile": "Baseline menu, isolated Minimum 30 FPS, 1280x720 logical. Offscreen backbuffer capture."
+  },
+  "game": {
+    "version": "30261102_0",
+    "ffximain_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "event_resource": 6050,
+    "event_id": 675
+  },
+  "scenario": "Surveyref and Surveynat talk to Moozo-Koozo (17719498), Southern San d’Oria, at the same staged pose. Advance to the fee list, enter the 200-gil category, confirm default None first, then reopen and select the second row and finish the song.",
+  "results": [
+    "Fee list starts on Nothing in both. Reference shows three visible rows in a scroll window. Kuluu lays out all seven visible choices in a centered dialogue.",
+    "Reference labels row 2 New Adventurer. Kuluu shows a punctuation-only row and exposes an unresolved name parameter at the opening. Both start on None.",
+    "Selecting None ended the branch at unchanged sampled balances in both. The second-row selection and normal event completion spent 200 gil in both.",
+    "Both saved title ID 206 after logout. The visible client title update, any nearby announcement and the random/repeat choices remain unqualified."
+  ],
+  "cleanup": "Both account reservations cleared. Before-trial titles, balances and poses were restored and verified.",
+  "evidence": [
+    {
+      "path": "artifacts/survey-568a-title/bard-talk-ref.png",
+      "sha256": "5c9bcd9672e9d8223fa38fce824fe2e3a5ddbb60528848498054427910b71473"
+    },
+    {
+      "path": "artifacts/survey-568a-title/bard-talk-kuluu.png",
+      "sha256": "7291de955574f2912902a80e9a8671b17f1fd8f4b692b80f5d067303ab182c7b"
+    },
+    {
+      "path": "artifacts/survey-568a-title/bard-next-4-ref.png",
+      "sha256": "52b30016dd76a1317699ca36cf93b99cbac183c8b34970dfca8e9290d3857b4d"
+    },
+    {
+      "path": "artifacts/survey-568a-title/bard-next-4-kuluu.png",
+      "sha256": "ecd12d81dec6242e6c3c0de7dd88f1e91f3aead7613234c19f0d3ca3596e3082"
+    },
+    {
+      "path": "artifacts/survey-568a-title/bard-titles-ref.png",
+      "sha256": "f176ed1911b56b8904818b9bb1c0fb2ec2cb8dd420576ffe67a63d23a493e8e5"
+    },
+    {
+      "path": "artifacts/survey-568a-title/bard-titles-kuluu.png",
+      "sha256": "512f1eeb42f35adc5867f556999058eb04a3be3fdac476b5b7e64df5b1d92722"
+    },
+    {
+      "path": "artifacts/survey-568a-title/bard-none-ref.png",
+      "sha256": "00fac1c0f139ad5a590e4544d223b371e652d89964be92ed1501211fd80b1189"
+    },
+    {
+      "path": "artifacts/survey-568a-title/bard-none-kuluu.png",
+      "sha256": "4dffd5e0fe4e3f3ec5975ee602b3bd8253125a73c29a1bc25e513a8f11d859aa"
+    },
+    {
+      "path": "artifacts/survey-568a-title/bard-paid-choice-ref.png",
+      "sha256": "c69ee489244eb16da8122b195fcb0429097e0eadd9673f531f59bb6247882c76"
+    },
+    {
+      "path": "artifacts/survey-568a-title/bard-paid-choice-kuluu.png",
+      "sha256": "1d1050186d94a73047f1c0611200c8e0cdd14d4846ed3f038dbfa6da55dbb338"
+    },
+    {
+      "path": "artifacts/survey-568a-title/bard-paid-result-ref.png",
+      "sha256": "d51047802c61201faad4824a5acd879e88dfe9dcc4d42f719d49811a3c72cfc3"
+    },
+    {
+      "path": "artifacts/survey-568a-title/bard-paid-result-kuluu.png",
+      "sha256": "8416d3917698dcb43a68c2cdaeb0e06f2090392ed6fe2ae832f65d251a12c89a"
+    },
+    {
+      "path": "artifacts/survey-568a-title/bard-paid-end-2-ref.png",
+      "sha256": "739ea237c74acbcefbe47eb8d67ab81ce277bd476c941b2227a6b668e4aac4a4"
+    },
+    {
+      "path": "artifacts/survey-568a-title/bard-paid-end-2-kuluu.png",
+      "sha256": "7ec3937fa7f1d40103dcde5042a42011d8c0841975d1fb564290aea75011682b"
+    },
+    {
+      "path": "artifacts/survey-568a-title/reference-effective.json",
+      "sha256": "ffbe7c71c6e9946fdff3587734052726c753c58c776abf1459bd3da3f939a0e2"
+    },
+    {
+      "path": "artifacts/survey-568a-title/reference-completed-log.json",
+      "sha256": "3cf57454f8c59e8411e71757913af867604b7a94aefcc0f17143f32725efec5d"
+    },
+    {
+      "path": "artifacts/survey-568a-title/title-dat-witness.json",
+      "sha256": "fb82ac99ad0b664204386ec5ba865e5732cc5b9457949a513c2db54360f81eaa"
+    },
+    {
+      "path": "artifacts/survey-568a-title/browse-balances.tsv",
+      "sha256": "2395f9308d4fc488c0659f860422389fcb21bca119f3d69896d45cc0ff6c363b"
+    },
+    {
+      "path": "artifacts/survey-568a-title/none-balances.tsv",
+      "sha256": "2395f9308d4fc488c0659f860422389fcb21bca119f3d69896d45cc0ff6c363b"
+    },
+    {
+      "path": "artifacts/survey-568a-title/paid-before.tsv",
+      "sha256": "396e281e2f4fc37d4aec42c72ee201968258c1ac618479d605a6ebc0047c7629"
+    },
+    {
+      "path": "artifacts/survey-568a-title/paid-after-logout.tsv",
+      "sha256": "8259aa0726af60e504c9d6daba0c2583f40374cab4ff43f0abf90c55fcb29546"
+    },
+    {
+      "path": "artifacts/survey-568a-title/title-finance-restored.tsv",
+      "sha256": "396e281e2f4fc37d4aec42c72ee201968258c1ac618479d605a6ebc0047c7629"
+    }
+  ],
+  "earned_title_followup": {
+    "reference": {
+      "source_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+      "game_version": "30261102_0",
+      "game_build": "2026-11-02",
+      "game": "build/game-installs/30261102_0",
+      "reference_root": "build/reference-november",
+      "FFXiMain.dll": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+      "FFXi.dll": "4174a494067c058d9190b73a0212deb934625838f625ac360b5784c43bd8ffd7"
+    },
+    "baseline": "ref.log, ref-effective-initial.json; 36 effective settings, baseline 1280x720.",
+    "kuluu": {
+      "sha256": "83b04135d0596f1cf423d6fc0706d5e7913896e1ad93b9f62efd470ec3eb0e76",
+      "profile": "baseline menu, Minimum 30 FPS. Title comparison uses the rendered Status > Profile."
+    },
+    "fixture": "Both level-99 San d’Oria characters at (82,0,122), NPC Moozo-Koozo. Both began with active 206 and available 206/45. Characters alternated in selector and observer roles; peer stayed out of the event.",
+    "profiles": [
+      "r-profile-before.png",
+      "r-profile-after.png",
+      "k-profile-before.png",
+      "k-profile-after.png"
+    ],
+    "paid_outcome": "Both paid exactly 200, then saved title 45 after real logout. The reference showed New Adventurer before / Bean Cuisine Salter after. Kuluu omitted Title before and after. See paid-logout.txt and the initial gil columns in before.txt.",
+    "peer": "During the other player’s completed paid selection, each received exactly the two positive-control Say lines. No bard line was delivered. See r-observer-chat.json and k-observer-chat.json. No affirmative title broadcast was available on the ordinary local provider.",
+    "browse": "Ordinary fee list has Nothing and six fee tiers. Nothing returned to world, leaving title 45 and gil unchanged. See free-fee, fee-bottom, free-nothing and k-events.jsonl.",
+    "original_data": {
+      "event": 675,
+      "actor": 17719498,
+      "resource_event": 6050,
+      "event_sha256": "9af8ffee2523e77e3bb857303fa6e39df2a573081d7a619a30c5599a120caa81",
+      "resource_strings": 6650,
+      "text_sha256": "d76c2d2a57fabe3698338a4036b99e6521099ca099b3b3c99cbae53b6b3a9a93",
+      "findings": "The original fee list at string index 8988 contains a distinct bard-decides option. Event offset 0x6A tests bit 31 of parameter seven. A clear bit masks option seven at offset 0x7B. Choosing option seven at 0x27B dispatches three local lines and returns 0xFFFFFFFF. The local provider supplies 1 for parameter seven and handles paid group/slot selections only. All 12 local title-changer entry scripts share that provider."
+    },
+    "resume": "Use a private fixture enabling parameter-seven bit 31 for one character. Provide legitimate server responses to the random completion, a once-per-Vana-day record and nearby title delivery. Compare first free draw, immediate repeat and next-day availability without shifting the shared clock. Record actual positive peer delivery, mode and relative ordering.",
+    "historical_source": "https://www.playonline.com/pcd/update/ff11us/20050715Pm01B1/detail.html",
+    "cleanup": "before.txt and after.txt match including all title entitlement and visited-zone bytes, exact coordinates, previous zone, active title and gil.",
+    "artifacts": {
+      "artifacts/title-568a-census/r-profile-before.png": "e4aef6e40b91e0e3bfa003af7ceea3ad9448e6ca653a72d8b1636817b2a80fea",
+      "artifacts/title-568a-census/r-profile-after.png": "8280efdb2d7fda43aea509b11da53c85262751e74c47f8f37e0cccda8259d466",
+      "artifacts/title-568a-census/k-profile-before.png": "02e32c3b8777b4ff5b436a3d766daa620c0ca7965e3ab4cded4f60532df17871",
+      "artifacts/title-568a-census/k-profile-after.png": "65ad3bae2da616df97ef3bda648c7715cf7bd2ca112993de98e087ee69d0e675",
+      "artifacts/title-568a-census/paid-logout.txt": "360f6ffb7c150c6ab663d7d7bd66a09238886b0821d2524ac581a0f466a5b710",
+      "artifacts/title-568a-census/r-free-nothing.png": "1d370a47adf061402afda8c7f54512fa2870148a99022964e36d8b4a0d9bc2fe",
+      "artifacts/title-568a-census/k-free-nothing.png": "a12e9b9913eed622dbe3e3e439d00131747ba97264c323c9538f7ede8bd63851",
+      "artifacts/title-568a-census/r-observer-chat.json": "b4361adf8724c4c86ff23bc17bc47dd343534df00ce97b3afacc1caf30d0c41b",
+      "artifacts/title-568a-census/k-observer-chat.json": "e907552f7ad0870122079498d7ce3cc5c590ac69e4984cd9a614576079e71767"
+    }
+  }
+}
