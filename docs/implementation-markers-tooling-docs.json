@@ -1,0 +1,378 @@
+{
+  "schema_version": 1,
+  "scope": "Review of all 30 Tooling and documentation hits in the retained implementation-marker scan. Each entry distinguishes product/runtime claims from fixtures, policy and evidence limits.",
+  "reference_boundary": "No client, executable, account, database, settings or server was changed or driven. Existing source routes were inspected, but this lexical/source audit is not paired runtime fidelity evidence.",
+  "source_commit": "bfa0e088cd6e74b064be1216e748f7bdbefbb457",
+  "scan": {
+    "path": "artifacts/implementation-marker-audit/hits.json",
+    "sha256": "7413abc79625c7b8efae55c544b0b66858e7b5baf738b64d44a4e7a5fda81030"
+  },
+  "source_sha256": {
+    ".agents/skills/beads/SKILL.md": "28553e4a2618be0042efc234b04dcb6be4a5cb58609610b5a40c5ef429b03726",
+    "AGENTS.md": "c1ce80fddc863ae9855e4496cc2b113227d1e2ab2c830918d8fb4cef96d760bc",
+    "artifacts/comment-policy-20261101/audit.json": "2445fcdc2d89418a934b9db9d166506814690d578972ed5e45d04327e9c96d0e",
+    "artifacts/comment-policy-20261101/proposal.json": "54aaf254c62bab36a6da45f703c44ea3362f9b78b13fda5d679c51396bde2e8c",
+    "artifacts/comment-policy-20261101/sources.json": "8cc829945ece0a57d285a3cb050a37cf79a02a9401570209965381ad920e883a",
+    "docs/contextual-spell-filter-observations.json": "54d2dc42a5104c9b9d398412e8fbcd44341f636bfdd51cdec8c8da19e3b21216",
+    "docs/feature-census-command-trials.json": "f528c9ba60006d9d74cc84e328504e6d40f1d39a04858c3ce43dc41c90a37029",
+    "docs/feature-census-completeness.json": "3942a3787990b956cbfc7f8b3586bb28397bf96563cbebe33196a396f63063f5",
+    "docs/feature-census-menu-data-remainder.json": "15e958bac9f5b745425416a16b0d985f113a5ff7aa4c73ab3d6e114b6c95407a",
+    "docs/feature-census-october-addon-pages.json": "4ba9134c297a4b23be4ddd200dc6c65aa915f02128511ed55b4ace5dc1475f76",
+    "docs/feature-census-zone-names.json": "507f38708c89e551cf096065d89d7049fcf5e4e452965a3b7eb98ffa01ed40c1",
+    "docs/first-person-eye-pose.md": "ac841b3b5aa7d5e72aeb74b2ecd476e32a667dd236aa02e8cd41a119e286948b",
+    "docs/gameplay-coverage.json": "c53b30c9e3cb40dd6ffe63128bcc2843b2da4058af6d64cc8c7687e9eccb8ff0",
+    "docs/help-desk-entry-verification.json": "6d678a2e74f8bc031f5329a6af25e50a91264fdfbc535965d37e31c1a55b0440",
+    "docs/inventory-snapshot-readiness.json": "a1dc9a3f64170235439027d72e2fec3ccde281672c98f8e36df3e3ab72f5215d",
+    "docs/journal-adoulin-projection-observations.json": "cfa8f11de3d8018182e9ed0aa8e997295418d13f8b546d8c2a35b7d19c62d1fb",
+    "docs/journal-nation-observations.json": "43fb08287ad77707aa7e4943dee991ee5af5ff70a3173e9036ea3a042dc700dd",
+    "docs/key-item-character-isolation.json": "c4351f7cbca5c5bda670d858042e00cf7cea2b32b36a06a698df7c77961296f2",
+    "docs/menu-provider-runtime-verification.json": "426b50390fe3cd4b17fd075b7593af19694d45025d27fdef3e35280990feb46d",
+    "docs/solo-combat-loop-observations.json": "a3af183dc3be29d4186fe9f7b9e3db8859d82ecacf0855b259d87213a143f7f9",
+    "docs/spell-cost-metadata-observations.json": "0fa124c0c75fc138045ac69d4ac15fc1cdcda3909e247ed95d640fd33497f36f",
+    "docs/spell-job-target-metadata-observations.json": "6ae6e41ab5a2187f25aaaefb2e55398a078f17a150488b589fc767f064977d8d",
+    "docs/spell-name-comparison.json": "3e838a971a5a50625c7d46b93c5f06bf9e845ca57e0419e7909573da08dce97b",
+    "docs/trait-membership-namespace-observations.json": "f5769cfae62eac4bc613e06072b2535bb32310e7711dff53ea48eeffa80f4ad7",
+    "docs/trust-context-observations.json": "d06baf6f1b04796a543f3353f1469a5978b09993b157fefe93c756d718c25478",
+    "scripts/test_comment_review_hook.py": "f962f5841738e75654b07eb39a243039003803a3d202438c4ae37a9bb4e888ef"
+  },
+  "supporting_sources_sha256": {
+    "ffxi-dat/src/texture.rs": "56dcf1351216176baa4214f2c437de4f585952ab2968f539b3f9eb1d01b78ca4",
+    "kuluu/src/view_native/text_input/world_commands.rs": "59d1a97e7d5453ab7a708bf18ff6e5cf90c7fdb28ff1bea686bde0a00d2440bc",
+    "kuluu/src/view_native/text_input/catalogue_menu.rs": "195afbe063c313883c0dccce7a42217b83a72a050851c5e2a09d155917404b22",
+    "kuluu/src/view_native/text_input/provider_menu.rs": "c8886ade6fd7a60e6c40f23355b43f865a9c0e09f313052cfd827cbccf1b2daf",
+    "kuluu/src/view_native/text_input/view_house.rs": "6291279a39fdb4ac6da832250a9ee796d12f8c6d8b49a3053e885228acd21d37",
+    "kuluu/src/view_native/text_input/help_desk.rs": "d0525dcadda6e657ffde7f4dd7225473182e5f97910fda0937f3e4fd8c422978"
+  },
+  "disposition_definitions": {
+    "project_policy": "Repository or workflow instruction, not product code.",
+    "test_fixture": "Synthetic input or trial placeholder, not a runtime implementation marker.",
+    "tracked_runtime_gap": "A bounded user-facing gap already has an actionable open Bead.",
+    "stale_source_snapshot": "The referenced source state changed; retain the historical evidence, but do not report it as current behavior.",
+    "stale_scoped_snapshot": "A verification artifact states its own limited scope; current production code or open Beads narrow the claim.",
+    "evidence_limit": "The text explicitly limits what the data proves.",
+    "data_contract": "A data/format distinction, not an unfinished user-facing feature.",
+    "observed_placeholder": "A placeholder is part of the recorded empty/selected UI or data fixture.",
+    "implementation_handoff": "A consumer contract or future-use note, not a current feature claim.",
+    "upstream_only_example": "An external repository example, not Kuluu implementation debt."
+  },
+  "counts": {
+    "build_scoped_snapshot": 1,
+    "coverage_schema": 1,
+    "data_contract": 3,
+    "evidence_limit": 4,
+    "historical_audit_record": 1,
+    "implementation_handoff": 1,
+    "observed_placeholder": 3,
+    "policy_guidance": 2,
+    "project_policy": 2,
+    "stale_scoped_snapshot": 1,
+    "stale_source_snapshot": 4,
+    "test_fixture": 3,
+    "tracked_runtime_gap": 3,
+    "upstream_only_example": 1
+  },
+  "limitations": [
+    "The retained marker scan is lexical; it does not enumerate every unfinished feature.",
+    "Source routes establish code presence only. Runtime behavior and reference parity require their owning Bead checks.",
+    "Several source documents have concurrent local edits; per-file SHA-256 values scope these dispositions to the reviewed content.",
+    "Current implementation gaps link to existing actionable Beads. The historical kuluu-tm7m identifier no longer resolves; its current source marker is routed to the separate Data and installation audit."
+  ],
+  "entries": [
+    {
+      "path": ".agents/skills/beads/SKILL.md",
+      "snapshot_line": 126,
+      "current_line": 145,
+      "snapshot_hit": ".agents/skills/beads/SKILL.md:126 - Do not create markdown TODO files as the source of truth when Beads is available.",
+      "disposition": "project_policy",
+      "reason": "Beads workflow instruction, not a product TODO. Current matching instruction moved to line 145.",
+      "related_beads": []
+    },
+    {
+      "path": "AGENTS.md",
+      "snapshot_line": 123,
+      "current_line": 161,
+      "snapshot_hit": "AGENTS.md:123 - Use `bd` for all task tracking; do not create markdown TODO lists.",
+      "disposition": "project_policy",
+      "reason": "Beads tracking instruction, not a product TODO. Current matching instruction moved to line 161.",
+      "related_beads": []
+    },
+    {
+      "path": "artifacts/comment-policy-20261101/audit.json",
+      "snapshot_line": 187,
+      "current_line": 187,
+      "snapshot_hit": "artifacts/comment-policy-20261101/audit.json:187 \"comment\": \"// there are unimplemented (kuluu-tm7m caveat): decode_palettized assumes the\",",
+      "disposition": "historical_audit_record",
+      "reason": "Archived comment-review sample. It cites a tracker ID that no longer resolves; the current source caveat is separately owned by the Data and installation marker audit. No correctness claim is made from this archived string.",
+      "related_beads": [
+        "kuluu-next-bwse",
+        "kuluu-next-y6mp.2"
+      ]
+    },
+    {
+      "path": "artifacts/comment-policy-20261101/proposal.json",
+      "snapshot_line": 12,
+      "current_line": 12,
+      "snapshot_hit": "artifacts/comment-policy-20261101/proposal.json:12 \"Allow a tracker reference for a concrete limitation, temporary workaround, actionable TODO or unusually valuable bug history. Explain the current rea",
+      "disposition": "policy_guidance",
+      "reason": "Comment-policy proposal describing when a tracker reference may be useful. It is guidance, not a product marker.",
+      "related_beads": []
+    },
+    {
+      "path": "artifacts/comment-policy-20261101/proposal.json",
+      "snapshot_line": 18,
+      "current_line": 18,
+      "snapshot_hit": "artifacts/comment-policy-20261101/proposal.json:18 \"migration\": \"Apply to new and edited comments. Handle existing references when their code is touched. Preserve technical explanations before removing",
+      "disposition": "policy_guidance",
+      "reason": "Comment-policy migration proposal. It explicitly rejects converting every old reference into a TODO.",
+      "related_beads": []
+    },
+    {
+      "path": "artifacts/comment-policy-20261101/sources.json",
+      "snapshot_line": 52,
+      "current_line": 52,
+      "snapshot_hit": "artifacts/comment-policy-20261101/sources.json:52 \"finding\": \"Gas Town uses the Beads SDK and contains TODO(#2120) with a concrete duplication problem, proposed shared package and circular-import cons",
+      "disposition": "upstream_only_example",
+      "reason": "Gas Town TODO is a cited external example, not Kuluu source or a Kuluu implementation claim.",
+      "related_beads": []
+    },
+    {
+      "path": "docs/contextual-spell-filter-observations.json",
+      "snapshot_line": 61,
+      "current_line": 61,
+      "snapshot_hit": "docs/contextual-spell-filter-observations.json:61 \"availability\": \"Missing source/metadata remains distinct from present numeric zero or a placeholder name.\",",
+      "disposition": "data_contract",
+      "reason": "Observation distinguishes missing source metadata from numeric zero and placeholder names. It is an evidence boundary, not an unfinished runtime route.",
+      "related_beads": []
+    },
+    {
+      "path": "docs/feature-census-command-trials.json",
+      "snapshot_line": 148,
+      "current_line": 148,
+      "snapshot_hit": "docs/feature-census-command-trials.json:148 \"prerequisite\": \"Control chat submission with log hidden. Placeholder denotes trial text.\",",
+      "disposition": "test_fixture",
+      "reason": "“Placeholder” names trial text used by the control procedure; it does not mark a client feature as unimplemented.",
+      "related_beads": []
+    },
+    {
+      "path": "docs/feature-census-completeness.json",
+      "snapshot_line": 84,
+      "current_line": 84,
+      "snapshot_hit": "docs/feature-census-completeness.json:84 \"native_implementation_snapshot\": \"Pet/action/mount data paths and generic spell machinery exist; target-action Trust activation is explicitly unimple",
+      "disposition": "stale_source_snapshot",
+      "reason": "The old source-gap wording is not current: WorldCommand::Trust now routes to the MAGIC_TRUST provider page when published. The open Trust visibility/runtime acceptance remains in 1fs; this audit does not claim paired fidelity.",
+      "related_beads": [
+        "kuluu-next-1fs"
+      ]
+    },
+    {
+      "path": "docs/feature-census-menu-data-remainder.json",
+      "snapshot_line": 1177,
+      "current_line": 1177,
+      "snapshot_hit": "docs/feature-census-menu-data-remainder.json:1177 \"The undecidable group retains context-free nation names, family and attack-type labels, abbreviations, punctuation, templates and a placeholder. No m",
+      "disposition": "evidence_limit",
+      "reason": "The undecidable group describes ambiguous vocabulary with no established menu owner. Do not turn these labels or placeholder text into implementation gaps.",
+      "related_beads": []
+    },
+    {
+      "path": "docs/feature-census-october-addon-pages.json",
+      "snapshot_line": 206,
+      "current_line": 206,
+      "snapshot_hit": "docs/feature-census-october-addon-pages.json:206 \"chrome\": \"Page arrows flank the header. The Current row starts selected, including placeholder and allegiance messages. Completed appears below.\",",
+      "disposition": "observed_placeholder",
+      "reason": "This records a selected Current row containing placeholder and allegiance messages in the observed page. It is presentation evidence, not an unimplemented route.",
+      "related_beads": []
+    },
+    {
+      "path": "docs/feature-census-zone-names.json",
+      "snapshot_line": 527,
+      "current_line": 527,
+      "snapshot_hit": "docs/feature-census-zone-names.json:527 \"Neither pair establishes which table a specific original UI reads for a conflicting ID. Blank and placeholder positions retain their numeric identiti",
+      "disposition": "evidence_limit",
+      "reason": "Blank and placeholder rows retain their numeric IDs; the observation does not identify a conflicting-ID table or establish an implementation omission.",
+      "related_beads": []
+    },
+    {
+      "path": "docs/first-person-eye-pose.md",
+      "snapshot_line": 81,
+      "current_line": 81,
+      "snapshot_hit": "docs/first-person-eye-pose.md:81 The unresolved conditional height cap remains unimplemented; this check does not establish Galka or mount behavior.",
+      "disposition": "tracked_runtime_gap",
+      "reason": "The unresolved conditional eye-height cap is an implementation gap, not proof of Galka or mount behavior. Existing P2 Bead wws.16 owns measured first-person eye-pose behavior.",
+      "related_beads": [
+        "kuluu-next-wws.16"
+      ]
+    },
+    {
+      "path": "docs/gameplay-coverage.json",
+      "snapshot_line": 11,
+      "current_line": 11,
+      "snapshot_hit": "docs/gameplay-coverage.json:11 \"missing\": \"Explicit inert/unimplemented route was inspected.\"",
+      "disposition": "coverage_schema",
+      "reason": "This line defines the report meaning of “missing.” It is a rubric definition, not itself a missing feature.",
+      "related_beads": []
+    },
+    {
+      "path": "docs/gameplay-coverage.json",
+      "snapshot_line": 177,
+      "current_line": 177,
+      "snapshot_hit": "docs/gameplay-coverage.json:177 \"native_implementation\": \"Pet/action/mount data paths and generic spell machinery exist; target-action Trust activation is explicitly unimplemented.\",",
+      "disposition": "stale_source_snapshot",
+      "reason": "The recorded Trust source omission predates the current WorldCommand::Trust to MAGIC_TRUST route. The open 1fs acceptance still requires Trust visibility and runtime confirmation; this source audit is not a paired result.",
+      "related_beads": [
+        "kuluu-next-1fs"
+      ]
+    },
+    {
+      "path": "docs/help-desk-entry-verification.json",
+      "snapshot_line": 4,
+      "current_line": 4,
+      "snapshot_hit": "docs/help-desk-entry-verification.json:4 \"scope\": \"Observed Help Desk entry, focus, help and cancellation. Deeper services remain unimplemented.\",",
+      "disposition": "tracked_runtime_gap",
+      "reason": "The record scopes observed Help Desk entry/focus/cancel behavior and leaves deeper row services open. P2 Bead p67v owns those actions.",
+      "related_beads": [
+        "kuluu-next-p67v"
+      ]
+    },
+    {
+      "path": "docs/help-desk-entry-verification.json",
+      "snapshot_line": 146,
+      "current_line": 146,
+      "snapshot_hit": "docs/help-desk-entry-verification.json:146 \"Keyword input and other row confirmations are not implemented or accepted here. No support submission was made.\",",
+      "disposition": "tracked_runtime_gap",
+      "reason": "Keyword input and other row confirmations were not accepted in the recorded trial. P2 Bead p67v has concrete paired acceptance for the remaining rows.",
+      "related_beads": [
+        "kuluu-next-p67v"
+      ]
+    },
+    {
+      "path": "docs/inventory-snapshot-readiness.json",
+      "snapshot_line": 30,
+      "current_line": 30,
+      "snapshot_hit": "docs/inventory-snapshot-readiness.json:30 \"scope\": \"No renderer consumes the new readiness field. ViewHouse remains unimplemented; last native executable9856b1ab is unchanged and predates this",
+      "disposition": "build_scoped_snapshot",
+      "reason": "This statement is explicitly scoped to executable 9856b1ab, before the metadata commit. A production ViewHouseMenuPlugin now exists, while the observed browse slice remains open in P1 Bead zdd.27. Do not reuse this snapshot as current renderer evidence.",
+      "related_beads": [
+        "kuluu-next-zdd.27"
+      ]
+    },
+    {
+      "path": "docs/journal-adoulin-projection-observations.json",
+      "snapshot_line": 60,
+      "current_line": 60,
+      "snapshot_hit": "docs/journal-adoulin-projection-observations.json:60 \"section_order\": \"Current header, current entry or empty placeholder, Completed header, completed entries or one empty placeholder.\"",
+      "disposition": "observed_placeholder",
+      "reason": "Empty Current/Completed row placeholders describe the observed journal projection when entries are absent; they are not a TODO.",
+      "related_beads": []
+    },
+    {
+      "path": "docs/journal-nation-observations.json",
+      "snapshot_line": 60,
+      "current_line": 60,
+      "snapshot_hit": "docs/journal-nation-observations.json:60 \"section_order\": \"Current header, current entry or category-specific state, Completed header, completed entries or one empty-completed placeholder.\",",
+      "disposition": "observed_placeholder",
+      "reason": "Empty Current/Completed row placeholders describe the observed journal projection when entries are absent; they are not a TODO.",
+      "related_beads": []
+    },
+    {
+      "path": "docs/key-item-character-isolation.json",
+      "snapshot_line": 50,
+      "current_line": 50,
+      "snapshot_hit": "docs/key-item-character-isolation.json:50 \"account_event_limit\": \"Agent connected account_id0 is a placeholder;actual account identities come from guarded DB readback.\",",
+      "disposition": "test_fixture",
+      "reason": "account_id0 is an explicitly documented placeholder in an event fixture. Actual account identities come from guarded readback.",
+      "related_beads": []
+    },
+    {
+      "path": "docs/menu-provider-runtime-verification.json",
+      "snapshot_line": 138,
+      "current_line": 138,
+      "snapshot_hit": "docs/menu-provider-runtime-verification.json:138 \"Actual Missions, Quests and View House data providers are not implemented here. Their roots remain disabled without a provider.\",",
+      "disposition": "stale_scoped_snapshot",
+      "reason": "The verification artifact is a scoped snapshot: Missions and Quests still have no production route provider (their only route references are test fixtures), but ViewHouseMenuPlugin is now registered in production. Open zdd.26/zdd.27 own the observed browse slices; 7m8.30.1 owns shared routing. Do not read “not implemented here” as a current blanket status.",
+      "related_beads": [
+        "kuluu-next-zdd.26",
+        "kuluu-next-zdd.27",
+        "kuluu-next-7m8.30.1"
+      ]
+    },
+    {
+      "path": "docs/solo-combat-loop-observations.json",
+      "snapshot_line": 156,
+      "current_line": 156,
+      "snapshot_hit": "docs/solo-combat-loop-observations.json:156 \"verified_source_gap\": \"Current action_model.rs excludes Trust for hostile targets and can hide it when no trusts are available. target_action.rs stil",
+      "disposition": "stale_source_snapshot",
+      "reason": "The cited target_action.rs Trust stub is gone. Current source publishes a Trust catalogue page through WorldCommand::Trust; the open 1fs Bead retains Trust visibility/runtime acceptance. This audit makes no combat-loop parity claim.",
+      "related_beads": [
+        "kuluu-next-1fs"
+      ]
+    },
+    {
+      "path": "docs/spell-cost-metadata-observations.json",
+      "snapshot_line": 138,
+      "current_line": 138,
+      "snapshot_hit": "docs/spell-cost-metadata-observations.json:138 \"zero_base_records\": \"Among nonzero IDs,286 records have base MP0. Valid named Songs, Ninjutsu and Trust examples demonstrate that zero is not a place",
+      "disposition": "data_contract",
+      "reason": "Zero base-cost records include valid named Songs, Ninjutsu and Trust entries. Zero is not a placeholder or implementation-gap test.",
+      "related_beads": []
+    },
+    {
+      "path": "docs/spell-cost-metadata-observations.json",
+      "snapshot_line": 140,
+      "current_line": 140,
+      "snapshot_hit": "docs/spell-cost-metadata-observations.json:140 \"placeholder_limit\": \"Preserve literal fields. Metadata presence, nonempty text, placeholder names and base cost do not establish learned membership o",
+      "disposition": "evidence_limit",
+      "reason": "Metadata presence and placeholder text do not establish learned membership or action eligibility. This prevents an unsupported implementation claim.",
+      "related_beads": []
+    },
+    {
+      "path": "docs/spell-job-target-metadata-observations.json",
+      "snapshot_line": 580,
+      "current_line": 580,
+      "snapshot_hit": "docs/spell-job-target-metadata-observations.json:580 \"missing_source\": \"Keep existing asset, extent, hash, decode and lookup errors distinct from valid numeric zeros or present placeholder records.\",",
+      "disposition": "data_contract",
+      "reason": "Missing assets and decode/lookup errors remain distinct from valid zeros and placeholders. This is source-data error semantics, not an unfinished feature marker.",
+      "related_beads": []
+    },
+    {
+      "path": "docs/spell-name-comparison.json",
+      "snapshot_line": 89,
+      "current_line": 89,
+      "snapshot_hit": "docs/spell-name-comparison.json:89 \"An installed record can represent a placeholder, unused row or server-specific capability.\",",
+      "disposition": "evidence_limit",
+      "reason": "An installed row may be a placeholder, unused row or server-specific capability; name presence alone is not an action contract.",
+      "related_beads": []
+    },
+    {
+      "path": "docs/trait-membership-namespace-observations.json",
+      "snapshot_line": 70,
+      "current_line": 70,
+      "snapshot_hit": "docs/trait-membership-namespace-observations.json:70 \"future_consumer\": \"A metadata-aware consumer can validate the recorded family contract. Different DAT identities require revalidation; this handoff d",
+      "disposition": "implementation_handoff",
+      "reason": "The line defines a future metadata-aware consumer and warns that DAT identities require revalidation. Current trait-membership qualification Beads zdd.29.2/.4 are closed; no player-facing gap follows from this handoff.",
+      "related_beads": [
+        "kuluu-next-zdd.29.2",
+        "kuluu-next-zdd.29.4"
+      ]
+    },
+    {
+      "path": "docs/trust-context-observations.json",
+      "snapshot_line": 211,
+      "current_line": 211,
+      "snapshot_hit": "docs/trust-context-observations.json:211 \"result\": \"Trust confirmation prints [menu] Trust — not implemented yet and returns World; no list route.\"",
+      "disposition": "stale_source_snapshot",
+      "reason": "The cited target_action.rs “not implemented yet” stub is no longer present. Current source routes WorldCommand::Trust to the MAGIC_TRUST catalogue page if published. Bead 1fs remains open for Trust visibility/runtime acceptance; this audit does not certify use behavior.",
+      "related_beads": [
+        "kuluu-next-1fs"
+      ]
+    },
+    {
+      "path": "scripts/test_comment_review_hook.py",
+      "snapshot_line": 80,
+      "current_line": 80,
+      "snapshot_hit": "scripts/test_comment_review_hook.py:80 second = self.handle(session_id=\"other\", tool_input={\"command\": \"// TODO(issue-id): investigate\"})",
+      "disposition": "test_fixture",
+      "reason": "The TODO(issue-id) string is synthetic tool input for the hook test, not a source comment or product TODO.",
+      "related_beads": []
+    }
+  ]
+}
