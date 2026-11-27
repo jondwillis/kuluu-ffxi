@@ -172,6 +172,7 @@ pub(super) fn confirm_menu_at_cursor(
     dynamic: &kuluu_render::hud::menu::DynamicMenu,
     target_id: Option<u32>,
     self_pos: kuluu_snapshot::Vec3,
+    item_boundary: Option<&super::super::slash_commands::ItemSubmissionBoundary>,
 ) -> Option<InputMode> {
     let (kind, cursor) = {
         let level = stack.current()?;
@@ -370,6 +371,7 @@ pub(super) fn confirm_menu_at_cursor(
                     &entities,
                     cmd_tx,
                     scene_state,
+                    item_boundary,
                 );
             }
             return None;
@@ -514,6 +516,7 @@ pub(super) fn confirm_menu_at_cursor(
                 &entities,
                 cmd_tx,
                 scene_state,
+                item_boundary,
             );
             // Slot-first confirmations return to the grid on submission, including
             // rejected attempts. Item moves retain the bag; one-shot actions close it.
@@ -915,6 +918,7 @@ pub(super) fn handle_menu_key(
     map_view: &kuluu_render::hud::map_screen::MapView,
     change_map_catalog: &kuluu_render::hud::map_screen::ChangeMapCatalog,
     widescan_input: bool,
+    item_boundary: Option<&super::super::slash_commands::ItemSubmissionBoundary>,
 ) -> Option<InputMode> {
     let top_kind = stack.current()?.kind;
 
@@ -1353,6 +1357,7 @@ pub(super) fn handle_menu_key(
             dynamic,
             target_id,
             self_pos,
+            item_boundary,
         );
         if kind == MenuKind::Root && stack.current().is_some_and(|l| l.kind == MenuKind::Items) {
             item_bag.0 = ffxi_proto::map::container::LOC_INVENTORY;

@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-7m8.9.18.13.1",
+  "scope": "Shared synchronous submission for local menu, subtarget and slash UseItem commands. Transport acceptance and gauge presentation remain separate.",
+  "ownership": {
+    "plugin": "ItemActionDispatchPlugin",
+    "service": "ItemSubmissionBoundary",
+    "request": "ItemUseRequest",
+    "caller_routes": [
+      "menu confirmation and pointer confirmation",
+      "subtarget confirmation",
+      "named /item",
+      "numeric /item and //useitem"
+    ],
+    "omission": "Named /item is unregistered. Other item routes reject submission without a fallback sender. Unrelated commands retain their sender."
+  },
+  "contracts": [
+    "Preserve container, slot, item number, target identity and target index exactly.",
+    "Return the immediate try_send result. Do not retain failed requests for retry.",
+    "Invoke the synchronous hook once before each admitted item send attempt, including Full and Closed channel outcomes.",
+    "Omission and unrelated commands never invoke the item hook.",
+    "The hook identifies an attempt. It does not establish local eligibility or server acceptance.",
+    "Preserve numeric inputs and the existing unresolved menu target fallback. Consumers must qualify them independently.",
+    "Keep cancellation and stale picker cleanup in their current input owners. The boundary retains no pending state.",
+    "Preserve visible slash failure text and existing suppression of menu diagnostic toasts."
+  ],
+  "reference_observation": {
+    "source": "docs/item-preparation-inputs.json november_receipt_join and november_terminal_controls",
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "settings": "All 36 effective baseline FX getters matched. Private USER and muted 1280x720 capture.",
+    "covered": "Ordinary self-targeted Potion and X-Potion commands; local gauge, received actions and authoritative outcomes remain distinct.",
+    "limits": "The local channel, optional plugin omission and dev numeric commands are host contracts. No reference-equivalent send failure is inferred."
+  },
+  "composition_checks": [
+    "Selected plugin owns the named route and service once.",
+    "Real keyboard/chat application paths submit one exact request.",
+    "Omission preserves unrelated cancellation.",
+    "Full and Closed channels preserve immediate route outcomes.",
+    "Missing input, cancellation, zone/disconnect and removed owner cannot replay a request."
+  ],
+  "reuse_provenance": {
+    "candidate_actor": "implement-chrm-f2c3",
+    "candidate_base": "16505f21",
+    "candidate_patch_sha256": "390647b7d973dc1f74e94b10aa7342f3a877aff2b43f152e3b390718acc61da2",
+    "integration_base": "3cebc6a37aba91f7eeef7e71e62cfba3d2629428"
+  },
+  "gauge_boundary": "No gauge policy, budget, clock or renderer owner is implemented here. A preparation producer must independently qualify its inputs."
+}

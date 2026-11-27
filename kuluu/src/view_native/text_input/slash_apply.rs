@@ -185,7 +185,12 @@ pub(super) fn apply_slash_outcome(
                     ..
                 }
             );
-            let send_result = cmd_tx.try_send(cmd);
+            let send_result = super::super::slash_commands::submit_action(
+                slash_writers.item_submission.as_deref(),
+                cmd_tx,
+                cmd,
+                |_| {},
+            );
             if let Err(e) = send_result {
                 push_system_chat_line(scene_state, format!("command dropped (channel issue): {e}"));
             } else {

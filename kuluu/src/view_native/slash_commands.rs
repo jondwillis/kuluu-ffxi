@@ -17,6 +17,7 @@ use crate::view_native::command_surface::{
 
 mod item;
 pub use item::ItemActionDispatchPlugin;
+pub(crate) use item::{submit_action, ItemSubmissionBoundary, ItemUseRequest};
 
 const MAX_ZONE_ID: u16 = 600;
 
@@ -7818,6 +7819,25 @@ mod tests {
             parse_slash_t("/item 0 4 4112", &empty_entities(), origin(), None, None),
             SlashOutcome::OpenSubTarget { .. }
         ));
+    }
+
+    #[test]
+    fn item_slash_routes_submit_one_resolved_command() {
+        let entities = vec![ent(7, "Mob", EntityKind::Mob, 0.0, 0.0)];
+        let boundary = ItemSubmissionBoundary;
+        for outcome in [
+            parse_slash_t("/item 0 4 4112 7", &entities, origin(), Some(7), None),
+            parse_slash_t("//useitem 0 4 4112 7", &entities, origin(), Some(7), None),
+            parse_equipping("/item \"Antidote\" <me>"),
+        ] {
+            let SlashOutcome::Command(command @ AgentCommand::UseItem { .. }) = outcome else {
+                panic!("expected resolved item command");
+            };
+            let (tx, mut rx) = tokio::sync::mpsc::channel(1);
+            submit_action(Some(&boundary), &tx, command, |_| {}).unwrap();
+            assert!(matches!(rx.try_recv(), Ok(AgentCommand::UseItem { .. })));
+            assert!(rx.try_recv().is_err());
+        }
     }
 
     #[test]

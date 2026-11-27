@@ -108,6 +108,7 @@ pub struct CaptureMode {
 
 #[derive(SystemParam)]
 pub struct SlashWriters<'w, 's> {
+    pub(crate) item_submission: Option<Res<'w, super::slash_commands::ItemSubmissionBoundary>>,
     pub chat_log: Option<Res<'w, kuluu_render::hud::chat_log_settings::ChatLogSettings>>,
     pub chat_availability: Option<Res<'w, chat_availability::SelfChatAvailability>>,
     pub default_chat_mode: Option<Res<'w, kuluu_render::input_mode::DefaultChatMode>>,
@@ -269,6 +270,7 @@ pub(crate) struct SessionGates<'w> {
 
 #[derive(SystemParam)]
 pub struct MenuConfirmWriters<'w> {
+    pub(crate) item_submission: Option<Res<'w, super::slash_commands::ItemSubmissionBoundary>>,
     pub provider_menu: ProviderMenuBridge<'w>,
     pub engaged_menu: Option<ResMut<'w, EngagedActionMenuOwner>>,
     pub graphics: ResMut<'w, kuluu_render::GraphicsSettings>,
@@ -499,6 +501,7 @@ pub(crate) fn text_input_system(
                     &slash_writers.map_view,
                     &slash_writers.change_map_catalog,
                     slash_writers.widescan_input.is_some(),
+                    slash_writers.item_submission.as_deref(),
                 ) {
                     *mode = next;
                 }
@@ -557,6 +560,7 @@ pub(crate) fn text_input_system(
                     &mut scene_state,
                     &entities,
                     &cmd_tx.0,
+                    slash_writers.item_submission.as_deref(),
                 ) {
                     // The confirm takes the origin. Back on the Items list,
                     // the pick stays the target (docs/items-window-observations.md).
@@ -1601,6 +1605,7 @@ fn handle_sub_target_key(
     scene_state: &mut SceneState,
     entities: &[kuluu_snapshot::Entity],
     cmd_tx: &Sender<AgentCommand>,
+    item_boundary: Option<&super::slash_commands::ItemSubmissionBoundary>,
 ) -> Option<InputMode> {
     use ffxi_vocab::valid_target::TargetFlags;
     use kuluu_render::input_mode::SubTargetAction;
@@ -1683,6 +1688,7 @@ fn handle_sub_target_key(
             entities,
             cmd_tx,
             scene_state,
+            item_boundary,
         );
         // An Items window use returns to its list. The server's refusal of
         // a sent use arrives while that list is up, as in the reference.
@@ -1725,6 +1731,7 @@ fn dispatch_dynamic_menu_action(
     entities: &[kuluu_snapshot::Entity],
     cmd_tx: &Sender<AgentCommand>,
     scene_state: &mut SceneState,
+    item_boundary: Option<&super::slash_commands::ItemSubmissionBoundary>,
 ) -> DynamicActionSubmission {
     use kuluu_render::hud::menu::DynamicMenuAction as A;
     // Refuse an ability still on recast client-side (retail blocks it locally rather
@@ -1994,7 +2001,12 @@ fn dispatch_dynamic_menu_action(
             }
         }
     };
-    if let Err(e) = cmd_tx.try_send(cmd) {
+    if let Err(e) = super::slash_commands::submit_action(
+        item_boundary,
+        cmd_tx,
+        cmd,
+        |_: &super::slash_commands::ItemUseRequest| {},
+    ) {
         push_system_chat_line(scene_state, format!("[menu] {kind_name} dropped: {e}"));
         DynamicActionSubmission::NotSubmitted
     } else {
@@ -2106,6 +2118,7 @@ pub fn mouse_nav_dispatch_system(
                 &dynamic_menu,
                 current_target,
                 self_pos,
+                menu_writers.item_submission.as_deref(),
             ) {
                 *mode = next;
             }
@@ -2742,6 +2755,56 @@ mod equipment_identity_tests {
     use super::*;
 
     #[test]
+    fn item_menu_submission_preserves_receipt_and_target() {
+        use kuluu_render::hud::menu::DynamicMenuAction;
+        let mut scene = SceneState::default();
+        let (tx, mut rx) = tokio::sync::mpsc::channel(1);
+        let boundary = super::super::slash_commands::ItemSubmissionBoundary;
+        let action = DynamicMenuAction::UseItem {
+            container: 8,
+            index: 5,
+            item_no: 4112,
+        };
+        let send = |scene: &mut SceneState| {
+            dispatch_dynamic_menu_action(
+                action,
+                None,
+                kuluu_snapshot::Vec3::default(),
+                &[],
+                &tx,
+                scene,
+                Some(&boundary),
+            )
+        };
+        assert_eq!(send(&mut scene), DynamicActionSubmission::Submitted);
+        assert_eq!(send(&mut scene), DynamicActionSubmission::NotSubmitted);
+        assert!(matches!(
+            rx.try_recv(),
+            Ok(AgentCommand::UseItem {
+                container: 8,
+                slot: 5,
+                item_no: 4112,
+                target_id: 0,
+                target_index: 0,
+            })
+        ));
+        assert!(rx.try_recv().is_err());
+        assert_eq!(
+            dispatch_dynamic_menu_action(
+                action,
+                None,
+                kuluu_snapshot::Vec3::default(),
+                &[],
+                &tx,
+                &mut scene,
+                None,
+            ),
+            DynamicActionSubmission::NotSubmitted,
+        );
+        assert!(rx.try_recv().is_err());
+    }
+
+    #[test]
     fn only_reselecting_the_equipped_instance_sends_unequip() {
         use kuluu_render::hud::menu::DynamicMenuAction;
         use kuluu_snapshot::EquippedRef;
@@ -2765,6 +2828,7 @@ mod equipment_identity_tests {
                 &[],
                 &tx,
                 &mut scene,
+                None,
             );
             let command = rx.try_recv().unwrap();
             assert!(
@@ -2787,6 +2851,7 @@ mod equipment_identity_tests {
             &[],
             &tx,
             &mut scene,
+            None,
         );
         assert!(matches!(
             rx.try_recv().unwrap(),
@@ -3679,6 +3744,7 @@ mod sub_target_pick_tests {
             &mut scene,
             &entities,
             &cmd_tx,
+            None,
         );
         assert!(
             next.is_none(),
@@ -3735,6 +3801,7 @@ mod sub_target_pick_tests {
             &mut scene,
             &entities,
             &cmd_tx,
+            None,
         );
         assert!(
             next.is_none(),
@@ -3857,6 +3924,7 @@ mod sub_target_pick_tests {
             &mut scene,
             &entities,
             &cmd_tx,
+            None,
         );
         assert!(
             st.pending_switch.is_some(),
@@ -3869,6 +3937,7 @@ mod sub_target_pick_tests {
             &mut scene,
             &entities,
             &cmd_tx,
+            None,
         );
         assert_eq!(
             st.pending_switch, None,
@@ -4124,3 +4193,6 @@ mod fishing_command_target_tests {
         }
     }
 }
+
+#[cfg(test)]
+mod item_submission_tests;

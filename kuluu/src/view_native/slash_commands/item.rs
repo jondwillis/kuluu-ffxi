@@ -28,7 +28,8 @@ pub struct ItemActionDispatchPlugin;
 
 impl Plugin for ItemActionDispatchPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<SlashCommandRegistry>();
+        app.init_resource::<SlashCommandRegistry>()
+            .init_resource::<ItemSubmissionBoundary>();
         app.world_mut()
             .resource_mut::<SlashCommandRegistry>()
             .register("Item actions", COMMANDS)
@@ -124,5 +125,217 @@ fn parse_numeric_item(ctx: &SlashCtx, parts: &[String]) -> SlashOutcome {
             narrow,
         },
         Err(_) => command_error(ctx),
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct ItemUseRequest {
+    pub container: u8,
+    pub slot: u8,
+    pub item_no: u32,
+    pub target_id: u32,
+    pub target_index: u16,
+}
+
+impl From<ItemUseRequest> for AgentCommand {
+    fn from(request: ItemUseRequest) -> Self {
+        Self::UseItem {
+            container: request.container,
+            slot: request.slot,
+            item_no: request.item_no,
+            target_id: request.target_id,
+            target_index: request.target_index,
+        }
+    }
+}
+
+/// Synchronous item submission, owned by the item action plugin.
+#[derive(bevy::prelude::Resource, Default)]
+pub(crate) struct ItemSubmissionBoundary;
+
+impl ItemSubmissionBoundary {
+    /// Publishes the attempt before transport, including rejected channel sends.
+    /// The hook does not establish item eligibility or server acceptance.
+    pub fn submit(
+        &self,
+        sender: &tokio::sync::mpsc::Sender<AgentCommand>,
+        request: ItemUseRequest,
+        before_submit: impl FnOnce(&ItemUseRequest),
+    ) -> Result<(), tokio::sync::mpsc::error::TrySendError<AgentCommand>> {
+        before_submit(&request);
+        sender.try_send(request.into())
+    }
+}
+
+#[cfg(test)]
+mod submission_boundary_tests {
+    use super::*;
+    use bevy::prelude::App;
+    use tokio::sync::mpsc::{channel, error::TrySendError};
+
+    fn request() -> ItemUseRequest {
+        ItemUseRequest {
+            container: 8,
+            slot: 5,
+            item_no: 4112,
+            target_id: 0x1234,
+            target_index: 42,
+        }
+    }
+
+    fn assert_item(command: AgentCommand) {
+        assert!(matches!(
+            command,
+            AgentCommand::UseItem {
+                container: 8,
+                slot: 5,
+                item_no: 4112,
+                target_id: 0x1234,
+                target_index: 42
+            }
+        ));
+    }
+
+    #[test]
+    fn submission_preserves_item_and_target_and_returns_immediately() {
+        let (tx, mut rx) = channel(2);
+        let boundary = ItemSubmissionBoundary;
+        assert!(boundary.submit(&tx, request(), |_| {}).is_ok());
+        assert_item(rx.try_recv().unwrap());
+        assert!(rx.try_recv().is_err());
+    }
+
+    #[test]
+    fn full_and_closed_channels_return_the_unsent_request() {
+        let (tx, rx) = channel(1);
+        let boundary = ItemSubmissionBoundary;
+        boundary.submit(&tx, request(), |_| {}).unwrap();
+        match boundary.submit(&tx, request(), |_| {}) {
+            Err(TrySendError::Full(command)) => assert_item(command),
+            result => panic!("expected full channel: {result:?}"),
+        }
+        drop(rx);
+        match boundary.submit(&tx, request(), |_| {}) {
+            Err(TrySendError::Closed(command)) => assert_item(command),
+            result => panic!("expected closed channel: {result:?}"),
+        }
+    }
+
+    #[test]
+    fn semantic_hook_precedes_transport_and_observes_failed_attempts() {
+        let (tx, mut rx) = channel(1);
+        let boundary = ItemSubmissionBoundary;
+        let mut calls = Vec::new();
+        boundary
+            .submit(&tx, request(), |item| {
+                assert_eq!(tx.capacity(), 1);
+                calls.push(*item);
+            })
+            .unwrap();
+        assert_item(rx.try_recv().unwrap());
+        assert_eq!(calls, [request()]);
+        tx.try_send(AgentCommand::Cancel).unwrap();
+        assert!(matches!(
+            boundary.submit(&tx, request(), |item| calls.push(*item)),
+            Err(TrySendError::Full(_))
+        ));
+        drop(rx);
+        assert!(matches!(
+            boundary.submit(&tx, request(), |item| calls.push(*item)),
+            Err(TrySendError::Closed(_))
+        ));
+        assert_eq!(calls, [request(); 3]);
+    }
+
+    #[test]
+    fn plugin_owns_boundary_and_omission_keeps_it_absent() {
+        let mut app = App::new();
+        assert!(!app.world().contains_resource::<ItemSubmissionBoundary>());
+        app.add_plugins(ItemActionDispatchPlugin);
+        assert!(app.world().contains_resource::<ItemSubmissionBoundary>());
+    }
+}
+
+impl TryFrom<AgentCommand> for ItemUseRequest {
+    type Error = AgentCommand;
+
+    fn try_from(command: AgentCommand) -> Result<Self, Self::Error> {
+        match command {
+            AgentCommand::UseItem {
+                container,
+                slot,
+                item_no,
+                target_id,
+                target_index,
+            } => Ok(Self {
+                container,
+                slot,
+                item_no,
+                target_id,
+                target_index,
+            }),
+            other => Err(other),
+        }
+    }
+}
+
+#[derive(Debug)]
+pub(crate) enum SubmissionError {
+    ItemOwnerUnavailable,
+    Channel(tokio::sync::mpsc::error::TrySendError<AgentCommand>),
+}
+
+impl std::fmt::Display for SubmissionError {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::ItemOwnerUnavailable => formatter.write_str("item action owner unavailable"),
+            Self::Channel(error) => std::fmt::Display::fmt(error, formatter),
+        }
+    }
+}
+
+pub(crate) fn submit_action(
+    boundary: Option<&ItemSubmissionBoundary>,
+    sender: &tokio::sync::mpsc::Sender<AgentCommand>,
+    command: AgentCommand,
+    before_item_submit: impl FnOnce(&ItemUseRequest),
+) -> Result<(), SubmissionError> {
+    match (boundary, ItemUseRequest::try_from(command)) {
+        (Some(boundary), Ok(item)) => boundary
+            .submit(sender, item, before_item_submit)
+            .map_err(SubmissionError::Channel),
+        (None, Ok(_)) => Err(SubmissionError::ItemOwnerUnavailable),
+        (_, Err(other)) => sender.try_send(other).map_err(SubmissionError::Channel),
+    }
+}
+
+#[cfg(test)]
+mod submission_route_tests {
+    use super::*;
+    use tokio::sync::mpsc::channel;
+
+    #[test]
+    fn omission_rejects_item_and_preserves_other_commands() {
+        let (tx, mut rx) = channel(2);
+        let item = AgentCommand::UseItem {
+            container: 0,
+            slot: 5,
+            item_no: 4112,
+            target_id: 7,
+            target_index: 1024,
+        };
+        assert!(matches!(
+            submit_action(None, &tx, item, |_| panic!(
+                "omitted item owner must not publish"
+            )),
+            Err(SubmissionError::ItemOwnerUnavailable)
+        ));
+        assert!(rx.try_recv().is_err());
+        submit_action(None, &tx, AgentCommand::Cancel, |_| {
+            panic!("unrelated commands must not publish")
+        })
+        .unwrap();
+        assert!(matches!(rx.try_recv().unwrap(), AgentCommand::Cancel));
+        assert!(rx.try_recv().is_err());
     }
 }

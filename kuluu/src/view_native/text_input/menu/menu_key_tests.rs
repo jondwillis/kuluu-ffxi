@@ -96,6 +96,7 @@ impl Harness {
             &self.map_view,
             &self.change_map_catalog,
             true,
+            None,
         )
     }
 }
@@ -683,6 +684,7 @@ fn item_use_from_the_items_window_returns_to_its_list() {
         &mut harness.scene_state,
         &entities,
         &harness.cmd_tx,
+        Some(&crate::view_native::slash_commands::ItemSubmissionBoundary),
     );
     let Some(InputMode::Menu(list)) = next else {
         panic!("the confirm returns to the Items list: {next:?}");
@@ -711,6 +713,7 @@ fn item_use_from_the_items_window_returns_to_its_list() {
         &mut harness.scene_state,
         &entities,
         &harness.cmd_tx,
+        None,
     );
     assert!(matches!(next, Some(InputMode::World)), "{next:?}");
 }

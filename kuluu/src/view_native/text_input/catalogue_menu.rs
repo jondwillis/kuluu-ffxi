@@ -2570,6 +2570,7 @@ mod tests {
                     &mut scene,
                     &entities,
                     &cmd.0,
+                    None,
                 ) {
                     *mode = next;
                 }
@@ -4195,6 +4196,7 @@ mod tests {
                 &entities,
                 tx,
                 scene,
+                None,
             )
         };
         assert_eq!(send(&mut scene, &tx), DynamicActionSubmission::Submitted);
