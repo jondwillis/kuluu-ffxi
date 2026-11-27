@@ -1,0 +1,472 @@
+{
+  "schema_version": 1,
+  "scope": "Review of all 32 retained Event VM hits in the implementation-marker scan. The audit separates current unsupported paths from stale snapshot text, test vectors and conservative safety stops.",
+  "reference_boundary": "No client, reference process, account, settings, database, server, or game asset was changed or driven. No runtime event test was run. Community research and translated-source citations are not correctness authority.",
+  "source_commit": "17e63d9f8c3192a3fb65f194a4b2b7ca88e6a184",
+  "scan": {
+    "path": "artifacts/implementation-marker-audit/hits.json",
+    "sha256": "7413abc79625c7b8efae55c544b0b66858e7b5baf738b64d44a4e7a5fda81030"
+  },
+  "source_sha256": {
+    "ffxi-event/src/lib.rs": "51060c5d8bbffc11d5c0f1b2a3173b2018d4f206c7ef058f24f4aa9a37ae6ad8",
+    "ffxi-event/src/opcode_meta.rs": "a4fd9264a154e6e92b96b149c46e558ee8aac2458731a1868a382a71213f610a",
+    "ffxi-event/src/runner.rs": "adb9f02758c4401072aea92de95d89e14b6304698b19bacd8d3d346d14043599",
+    "ffxi-event/src/vm.rs": "5a7bcf1a0bdd75190180852da597245a0cdeaafa7d25d97ce978fd3bdee26a9f",
+    "ffxi-event/src/vm/scene.rs": "da30d291b04122640a9129a628eea9f02b8b49e41f1e96ec62e4851c188f5c36"
+  },
+  "disposition_definitions": {
+    "data_contract": "A guarded bytecode safety contract implemented by the VM.",
+    "evidence_limit": "A conservative path whose source alone does not establish retail reachability or behavior.",
+    "stale_source_snapshot": "The marker text no longer describes current source; the linked Bead retains any broader live acceptance.",
+    "test_fixture": "Synthetic event-directory data used to exercise parser or request-selection logic.",
+    "tracked_runtime_gap": "A current unsupported path linked to active event VM work."
+  },
+  "counts": {
+    "data_contract": 3,
+    "evidence_limit": 2,
+    "stale_source_snapshot": 5,
+    "test_fixture": 1,
+    "tracked_runtime_gap": 21
+  },
+  "limitations": [
+    "The retained scan is lexical and does not enumerate all unsupported bytecode paths.",
+    "One historical GETWEATHER unimplemented test marker is stale; the current handler still has open provider/yield acceptance.",
+    "Generic unsupported outcomes do not identify opcode reachability by themselves. The parent event inventory and scoped child Beads retain those questions.",
+    "Current line candidates include repeated identical fallback statements; the snapshot hit plus source SHA-256 defines the exact reviewed historical marker."
+  ],
+  "entries": [
+    {
+      "path": "ffxi-event/src/lib.rs",
+      "snapshot_line": 12,
+      "current_lines": [
+        12
+      ],
+      "snapshot_hit": "ffxi-event/src/lib.rs:12 //! is the minimal dialog flow; unimplemented opcodes are skipped by their",
+      "disposition": "data_contract",
+      "reason": "This documents the safe policy for unknown bytecode: skip only when the width is known and no jump can occur; otherwise stop rather than desynchronize. The open event safety Bead owns the limits of this policy.",
+      "related_beads": [
+        "kuluu-next-f6s0.18.6"
+      ]
+    },
+    {
+      "path": "ffxi-event/src/lib.rs",
+      "snapshot_line": 13,
+      "current_lines": [
+        13
+      ],
+      "snapshot_hit": "ffxi-event/src/lib.rs:13 //! documented size when safe, or stop the VM ([`StepResult::Unimplemented`])",
+      "disposition": "data_contract",
+      "reason": "This documents the safe policy for unknown bytecode: skip only when the width is known and no jump can occur; otherwise stop rather than desynchronize. The open event safety Bead owns the limits of this policy.",
+      "related_beads": [
+        "kuluu-next-f6s0.18.6"
+      ]
+    },
+    {
+      "path": "ffxi-event/src/opcode_meta.rs",
+      "snapshot_line": 8,
+      "current_lines": [
+        8
+      ],
+      "snapshot_hit": "ffxi-event/src/opcode_meta.rs:8 //!   the VM must not skip an unimplemented one by size — it would desync.",
+      "disposition": "data_contract",
+      "reason": "This documents the safe policy for unknown bytecode: skip only when the width is known and no jump can occur; otherwise stop rather than desynchronize. The open event safety Bead owns the limits of this policy.",
+      "related_beads": [
+        "kuluu-next-f6s0.18.6"
+      ]
+    },
+    {
+      "path": "ffxi-event/src/runner.rs",
+      "snapshot_line": 404,
+      "current_lines": [
+        563
+      ],
+      "snapshot_hit": "ffxi-event/src/runner.rs:404 StepResult::Unimplemented(op) | StepResult::Spun(op) => {",
+      "disposition": "tracked_runtime_gap",
+      "reason": "The runner propagates unsupported-opcode and spin outcomes to the host; exact corrections belong to the scoped opcode/host Beads under the event VM epic.",
+      "related_beads": [
+        "kuluu-next-f6s0.18",
+        "kuluu-next-f6s0.18.6"
+      ]
+    },
+    {
+      "path": "ffxi-event/src/vm.rs",
+      "snapshot_line": 118,
+      "current_lines": [
+        141
+      ],
+      "snapshot_hit": "ffxi-event/src/vm.rs:118 Unimplemented(u8),",
+      "disposition": "evidence_limit",
+      "reason": "The marker is a guarded stop or test behavior; this text alone does not establish a reachable baseline script or a missing reference behavior.",
+      "related_beads": [
+        "kuluu-next-f6s0.18.6"
+      ]
+    },
+    {
+      "path": "ffxi-event/src/vm.rs",
+      "snapshot_line": 123,
+      "current_lines": [
+        146
+      ],
+      "snapshot_hit": "ffxi-event/src/vm.rs:123 /// [`StepResult::Unimplemented`]; it is split off so the corpus sweep can",
+      "disposition": "tracked_runtime_gap",
+      "reason": "This is an unsupported opcode/value path in the VM. The active safety/coverage task owns its classification; opcode-specific behavior must be split into observed or binary-qualified work before implementation.",
+      "related_beads": [
+        "kuluu-next-f6s0.18.6"
+      ]
+    },
+    {
+      "path": "ffxi-event/src/vm.rs",
+      "snapshot_line": 1922,
+      "current_lines": [
+        2294
+      ],
+      "snapshot_hit": "ffxi-event/src/vm.rs:1922 return StepResult::Unimplemented(op);",
+      "disposition": "tracked_runtime_gap",
+      "reason": "This is an unsupported opcode/value path in the VM. The active safety/coverage task owns its classification; opcode-specific behavior must be split into observed or binary-qualified work before implementation.",
+      "related_beads": [
+        "kuluu-next-f6s0.18.53",
+        "kuluu-next-f6s0.18.6"
+      ]
+    },
+    {
+      "path": "ffxi-event/src/vm.rs",
+      "snapshot_line": 1975,
+      "current_lines": [
+        2364
+      ],
+      "snapshot_hit": "ffxi-event/src/vm.rs:1975 return StepResult::Unimplemented(op);",
+      "disposition": "tracked_runtime_gap",
+      "reason": "This is an unsupported opcode/value path in the VM. The active safety/coverage task owns its classification; opcode-specific behavior must be split into observed or binary-qualified work before implementation.",
+      "related_beads": [
+        "kuluu-next-f6s0.18.6"
+      ]
+    },
+    {
+      "path": "ffxi-event/src/vm.rs",
+      "snapshot_line": 2343,
+      "current_lines": [
+        2741
+      ],
+      "snapshot_hit": "ffxi-event/src/vm.rs:2343 OP_SMOVE => return StepResult::Unimplemented(op),",
+      "disposition": "tracked_runtime_gap",
+      "reason": "The player SMOVE path and its regression test remain explicitly unimplemented. The active task owns signed task-local budget and selected-tick advancement.",
+      "related_beads": [
+        "kuluu-next-f6s0.18.11.8.4"
+      ]
+    },
+    {
+      "path": "ffxi-event/src/vm.rs",
+      "snapshot_line": 2370,
+      "current_lines": [
+        2958
+      ],
+      "snapshot_hit": "ffxi-event/src/vm.rs:2370 _ => return StepResult::Unimplemented(op),",
+      "disposition": "tracked_runtime_gap",
+      "reason": "This is an unsupported opcode/value path in the VM. The active safety/coverage task owns its classification; opcode-specific behavior must be split into observed or binary-qualified work before implementation.",
+      "related_beads": [
+        "kuluu-next-f6s0.18.6"
+      ]
+    },
+    {
+      "path": "ffxi-event/src/vm.rs",
+      "snapshot_line": 2536,
+      "current_lines": [
+        3055
+      ],
+      "snapshot_hit": "ffxi-event/src/vm.rs:2536 _ => return StepResult::Unimplemented(op),",
+      "disposition": "tracked_runtime_gap",
+      "reason": "This is an unsupported opcode/value path in the VM. The active safety/coverage task owns its classification; opcode-specific behavior must be split into observed or binary-qualified work before implementation.",
+      "related_beads": [
+        "kuluu-next-f6s0.18.6"
+      ]
+    },
+    {
+      "path": "ffxi-event/src/vm.rs",
+      "snapshot_line": 2633,
+      "current_lines": [
+        3108
+      ],
+      "snapshot_hit": "ffxi-event/src/vm.rs:2633 _ => return StepResult::Unimplemented(op),",
+      "disposition": "tracked_runtime_gap",
+      "reason": "This is an unsupported opcode/value path in the VM. The active safety/coverage task owns its classification; opcode-specific behavior must be split into observed or binary-qualified work before implementation.",
+      "related_beads": [
+        "kuluu-next-f6s0.18.6"
+      ]
+    },
+    {
+      "path": "ffxi-event/src/vm.rs",
+      "snapshot_line": 2686,
+      "current_lines": [
+        3183
+      ],
+      "snapshot_hit": "ffxi-event/src/vm.rs:2686 return StepResult::Unimplemented(op);",
+      "disposition": "tracked_runtime_gap",
+      "reason": "This is an unsupported opcode/value path in the VM. The active safety/coverage task owns its classification; opcode-specific behavior must be split into observed or binary-qualified work before implementation.",
+      "related_beads": [
+        "kuluu-next-f6s0.18.6"
+      ]
+    },
+    {
+      "path": "ffxi-event/src/vm.rs",
+      "snapshot_line": 2761,
+      "current_lines": [
+        3188
+      ],
+      "snapshot_hit": "ffxi-event/src/vm.rs:2761 return StepResult::Unimplemented(op);",
+      "disposition": "tracked_runtime_gap",
+      "reason": "This is an unsupported opcode/value path in the VM. The active safety/coverage task owns its classification; opcode-specific behavior must be split into observed or binary-qualified work before implementation.",
+      "related_beads": [
+        "kuluu-next-f6s0.18.14",
+        "kuluu-next-f6s0.18.15"
+      ]
+    },
+    {
+      "path": "ffxi-event/src/vm.rs",
+      "snapshot_line": 2766,
+      "current_lines": [
+        3191
+      ],
+      "snapshot_hit": "ffxi-event/src/vm.rs:2766 return StepResult::Unimplemented(op);",
+      "disposition": "tracked_runtime_gap",
+      "reason": "This is an unsupported opcode/value path in the VM. The active safety/coverage task owns its classification; opcode-specific behavior must be split into observed or binary-qualified work before implementation.",
+      "related_beads": [
+        "kuluu-next-f6s0.18.6"
+      ]
+    },
+    {
+      "path": "ffxi-event/src/vm.rs",
+      "snapshot_line": 2769,
+      "current_lines": [
+        2743
+      ],
+      "snapshot_hit": "ffxi-event/src/vm.rs:2769 return StepResult::Unimplemented(op);",
+      "disposition": "stale_source_snapshot",
+      "reason": "The retained line marks the GETWEATHER opcode itself unimplemented. Current source has a handler at the corresponding branch; live provider and yield acceptance remains open in kuluu-next-f6s0.18.17.",
+      "related_beads": [
+        "kuluu-next-f6s0.18.17"
+      ]
+    },
+    {
+      "path": "ffxi-event/src/vm.rs",
+      "snapshot_line": 2845,
+      "current_lines": [
+        3288
+      ],
+      "snapshot_hit": "ffxi-event/src/vm.rs:2845 _ => return StepResult::Unimplemented(op),",
+      "disposition": "tracked_runtime_gap",
+      "reason": "This is an unsupported opcode/value path in the VM. The active safety/coverage task owns its classification; opcode-specific behavior must be split into observed or binary-qualified work before implementation.",
+      "related_beads": [
+        "kuluu-next-f6s0.18.6"
+      ]
+    },
+    {
+      "path": "ffxi-event/src/vm.rs",
+      "snapshot_line": 5032,
+      "current_lines": [
+        5695
+      ],
+      "snapshot_hit": "ffxi-event/src/vm.rs:5032 StepResult::Unimplemented(op),",
+      "disposition": "tracked_runtime_gap",
+      "reason": "This is an unsupported opcode/value path in the VM. The active safety/coverage task owns its classification; opcode-specific behavior must be split into observed or binary-qualified work before implementation.",
+      "related_beads": [
+        "kuluu-next-f6s0.18.14",
+        "kuluu-next-f6s0.18.15"
+      ]
+    },
+    {
+      "path": "ffxi-event/src/vm.rs",
+      "snapshot_line": 5101,
+      "current_lines": [
+        5764
+      ],
+      "snapshot_hit": "ffxi-event/src/vm.rs:5101 StepResult::Unimplemented(op),",
+      "disposition": "tracked_runtime_gap",
+      "reason": "This is an unsupported opcode/value path in the VM. The active safety/coverage task owns its classification; opcode-specific behavior must be split into observed or binary-qualified work before implementation.",
+      "related_beads": [
+        "kuluu-next-f6s0.18.14",
+        "kuluu-next-f6s0.18.15"
+      ]
+    },
+    {
+      "path": "ffxi-event/src/vm.rs",
+      "snapshot_line": 5419,
+      "current_lines": [
+        6117
+      ],
+      "snapshot_hit": "ffxi-event/src/vm.rs:5419 assert_eq!(e.step(), StepResult::Unimplemented(OP_MESSAGE_ACTOR_PAIR));",
+      "disposition": "evidence_limit",
+      "reason": "The test preserves a conservative stop for one MESSAGE_ACTOR_PAIR flag. The source cites a translated-source claim; canonical reachability and retail behavior remain unproved, so this is not counted as a verified product gap.",
+      "related_beads": [
+        "kuluu-next-f6s0.18.6"
+      ]
+    },
+    {
+      "path": "ffxi-event/src/vm.rs",
+      "snapshot_line": 5736,
+      "current_lines": [
+        6468
+      ],
+      "snapshot_hit": "ffxi-event/src/vm.rs:5736 assert_eq!(e.step(), StepResult::Unimplemented(OP_SMOVE));",
+      "disposition": "tracked_runtime_gap",
+      "reason": "The player SMOVE path and its regression test remain explicitly unimplemented. The active task owns signed task-local budget and selected-tick advancement.",
+      "related_beads": [
+        "kuluu-next-f6s0.18.11.8.4"
+      ]
+    },
+    {
+      "path": "ffxi-event/src/vm.rs",
+      "snapshot_line": 5804,
+      "current_lines": [
+        6475,
+        6510,
+        6530
+      ],
+      "snapshot_hit": "ffxi-event/src/vm.rs:5804 assert_eq!(e.step(), StepResult::Unimplemented(OP_GETWEATHER));",
+      "disposition": "stale_source_snapshot",
+      "reason": "The retained test expected GETWEATHER to stop as unimplemented. Current tests exercise its implemented modes; provider, yield and cancellation acceptance remains open in kuluu-next-f6s0.18.17.",
+      "related_beads": [
+        "kuluu-next-f6s0.18.17"
+      ]
+    },
+    {
+      "path": "ffxi-event/src/vm.rs",
+      "snapshot_line": 6137,
+      "current_lines": [
+        6982
+      ],
+      "snapshot_hit": "ffxi-event/src/vm.rs:6137 assert_eq!(e.step(), StepResult::Unimplemented(OP_MAP_QUERY));",
+      "disposition": "tracked_runtime_gap",
+      "reason": "MAP_QUERY has implemented subcases and an open city-landmark route. This marker covers an unsupported query case; the active landmark Bead owns that service scenario, not every subcase.",
+      "related_beads": [
+        "kuluu-next-f6s0.18.52",
+        "kuluu-next-f6s0.18.6"
+      ]
+    },
+    {
+      "path": "ffxi-event/src/vm.rs",
+      "snapshot_line": 6153,
+      "current_lines": [
+        6998
+      ],
+      "snapshot_hit": "ffxi-event/src/vm.rs:6153 StepResult::Unimplemented(op),",
+      "disposition": "tracked_runtime_gap",
+      "reason": "MAP_QUERY has implemented subcases and an open city-landmark route. This marker covers an unsupported query case; the active landmark Bead owns that service scenario, not every subcase.",
+      "related_beads": [
+        "kuluu-next-f6s0.18.53",
+        "kuluu-next-f6s0.18.6"
+      ]
+    },
+    {
+      "path": "ffxi-event/src/vm.rs",
+      "snapshot_line": 7010,
+      "current_lines": [
+        7977
+      ],
+      "snapshot_hit": "ffxi-event/src/vm.rs:7010 /// An NPC block with 17 placeholder entries, all starting at offset 0 of a",
+      "disposition": "stale_source_snapshot",
+      "reason": "The exact comment about 17 placeholder entries no longer exists. The current test still documents a placeholder event ID in its request-selection fixture at the linked location.",
+      "related_beads": []
+    },
+    {
+      "path": "ffxi-event/src/vm.rs",
+      "snapshot_line": 7081,
+      "current_lines": [
+        7977
+      ],
+      "snapshot_hit": "ffxi-event/src/vm.rs:7081 /// The NPC block's second entry carries the placeholder event id; REQSET",
+      "disposition": "test_fixture",
+      "reason": "These comments describe a synthetic event directory with placeholder offsets/ID used to test request selection; they are not missing VM behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "ffxi-event/src/vm/scene.rs",
+      "snapshot_line": 363,
+      "current_lines": [
+        563
+      ],
+      "snapshot_hit": "ffxi-event/src/vm/scene.rs:363 StepResult::Unimplemented(op) | StepResult::Spun(op) => {",
+      "disposition": "stale_source_snapshot",
+      "reason": "The retained combined Unimplemented/Spun match is no longer in this scene file; current runner handling is in ffxi-event/src/runner.rs. No additional gap is inferred from the moved marker.",
+      "related_beads": [
+        "kuluu-next-f6s0.18.6"
+      ]
+    },
+    {
+      "path": "ffxi-event/src/vm/scene.rs",
+      "snapshot_line": 607,
+      "current_lines": [],
+      "snapshot_hit": "ffxi-event/src/vm/scene.rs:607 // placeholder.",
+      "disposition": "stale_source_snapshot",
+      "reason": "The retained comment line no longer exists at this location; the current line is executable call-stack logic. No unfinished behavior is inferred from the stale marker.",
+      "related_beads": []
+    },
+    {
+      "path": "ffxi-event/src/vm/scene.rs",
+      "snapshot_line": 853,
+      "current_lines": [
+        1247,
+        1276,
+        1302,
+        1426
+      ],
+      "snapshot_hit": "ffxi-event/src/vm/scene.rs:853 return Some(StepResult::Unimplemented(op));",
+      "disposition": "tracked_runtime_gap",
+      "reason": "The scene adapter returns an unsupported result for this opcode/operand path. Existing event motion and VM safety Beads own the applicable contracts; do not assume correctness from source similarity.",
+      "related_beads": [
+        "kuluu-next-f6s0.18.6",
+        "kuluu-next-f6s0.18.11.8"
+      ]
+    },
+    {
+      "path": "ffxi-event/src/vm/scene.rs",
+      "snapshot_line": 880,
+      "current_lines": [
+        1247,
+        1276,
+        1302,
+        1426
+      ],
+      "snapshot_hit": "ffxi-event/src/vm/scene.rs:880 return Some(StepResult::Unimplemented(op));",
+      "disposition": "tracked_runtime_gap",
+      "reason": "The scene adapter returns an unsupported result for this opcode/operand path. Existing event motion and VM safety Beads own the applicable contracts; do not assume correctness from source similarity.",
+      "related_beads": [
+        "kuluu-next-f6s0.18.6",
+        "kuluu-next-f6s0.18.11.8"
+      ]
+    },
+    {
+      "path": "ffxi-event/src/vm/scene.rs",
+      "snapshot_line": 906,
+      "current_lines": [
+        1247,
+        1276,
+        1302,
+        1426
+      ],
+      "snapshot_hit": "ffxi-event/src/vm/scene.rs:906 return Some(StepResult::Unimplemented(op));",
+      "disposition": "tracked_runtime_gap",
+      "reason": "The scene adapter returns an unsupported result for this opcode/operand path. Existing event motion and VM safety Beads own the applicable contracts; do not assume correctness from source similarity.",
+      "related_beads": [
+        "kuluu-next-f6s0.18.6",
+        "kuluu-next-f6s0.18.11.8"
+      ]
+    },
+    {
+      "path": "ffxi-event/src/vm/scene.rs",
+      "snapshot_line": 1038,
+      "current_lines": [
+        1247,
+        1276,
+        1302,
+        1426
+      ],
+      "snapshot_hit": "ffxi-event/src/vm/scene.rs:1038 return Some(StepResult::Unimplemented(op));",
+      "disposition": "tracked_runtime_gap",
+      "reason": "The scene adapter returns an unsupported result for this opcode/operand path. Existing event motion and VM safety Beads own the applicable contracts; do not assume correctness from source similarity.",
+      "related_beads": [
+        "kuluu-next-f6s0.18.6",
+        "kuluu-next-f6s0.18.11.8"
+      ]
+    }
+  ]
+}
