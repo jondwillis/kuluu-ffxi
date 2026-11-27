@@ -45,7 +45,15 @@
     "scope_limit": "Historical baseline captured31 tables, not all32charid tables. Four omitted scopes audited current-empty; no historicalhelp_deskbaseline. Fresh unfiltered32+3extra=35-table baseline captured before final original control.",
     "fresh_complete_before_final": "artifacts/nameplate-cdx27-historical/before-final-original-full.json",
     "fresh_complete_before_final_sha256": "d9bd32624f97a760bf8da8dfa3ec2aa372bf1cabbfa7a5c1e5606cc4a7084025",
-    "eminence_restore_review": "artifacts/nameplate-cdx27-historical/eminence-review.json"
+    "eminence_restore_review": "artifacts/nameplate-cdx27-historical/eminence-review.json",
+    "restoration": {
+      "historical31_exact": true,
+      "historical31_sha256": "e7fcb91e2cf3b6d73fb2d9d9b890f6a7cf26feb7d1f291c9d279c204e0fd3816",
+      "fresh35_exact_after_v": true,
+      "fresh35_sha256": "be73147955d52679808d7920d95e6a20c33dc1f21039d8d2854026732b27822d",
+      "full_snapshot": "artifacts/nameplate-cdx27-historical/restored-v-full.json",
+      "historical_limit": "The original help_desk baseline was not captured. Fresh complete coverage does not retroactively establish that earlier scope."
+    }
   },
   "current_source_control": {
     "source_commit": "2ba2f436da1fb708c2a69f167a0b5513a9ce0a2e",
@@ -107,8 +115,8 @@
     "actual_zone_game_time": 785979583,
     "actual_zone_phase": "15:32:55"
   },
-  "conclusion": "Pure original reproduces all-label dropout. Order-only and current MSAA4 controls retain names; original same-phase causal control and current visible-transition acceptance remain open.",
-  "implementation": "No production source change.",
+  "conclusion": "Current warmed capture contracts pass. Pure original shows repeatable daylight all-label losses at angles 5 and 6. Daytime window/consecutive causality remains open.",
+  "implementation": "No production source change. Existing ordering and cache fixes remain under scoped verification.",
   "qualified_original_window_transition": {
     "trial": "artifacts/nameplate-cdx27-l",
     "pid": 2236,
@@ -227,5 +235,88 @@
     },
     "foreground": "Released after actual unhide and restoredOS capture.",
     "reader_handback": "Root notified after PID absent, accountoffline0 and executablef750 unchanged."
+  },
+  "original_daylight_repeat": {
+    "trial": "artifacts/nameplate-cdx27-s",
+    "receipt": "artifacts/nameplate-cdx27-s/stable-phase-run.json",
+    "actual_HUD_phase": "16:51\u201316:58",
+    "result": "All labels disappear at angles 5 and 6. Adjacent angles 4 and 7 retain them.",
+    "camera_vs_order_variant": {
+      "max_eye_distance_yalms": 3.605551276608441e-05,
+      "max_forward_vector_distance": 7.600480247937089e-06,
+      "fov_values": [
+        "1.0034915208816528"
+      ]
+    },
+    "sun_predicate_audit": "artifacts/nameplate-cdx27-historical/sun-effect-comparison.json",
+    "cause_limit": "All 16 daylight and front-of-eye gate signs agree. Actual sun vectors, phase and calendar still differ.",
+    "exit": {
+      "returncode": 0,
+      "exe_unchanged": true
+    }
+  },
+  "original_and_order_night_window_controls": {
+    "angles": [
+      0,
+      5,
+      6
+    ],
+    "original": {
+      "trial": "artifacts/nameplate-cdx27-t",
+      "pid": 79068,
+      "receipt": "artifacts/nameplate-cdx27-t/three-angle-route.json",
+      "exit": {
+        "returncode": 0,
+        "exe_unchanged": true
+      }
+    },
+    "order_only": {
+      "trial": "artifacts/nameplate-cdx27-u",
+      "pid": 82326,
+      "receipt": "artifacts/nameplate-cdx27-u/three-angle-route.json",
+      "exit": {
+        "returncode": 0,
+        "exe_unchanged": true
+      }
+    },
+    "observation": "Self and visible NPC labels survive ordinary, first hidden, repeated hidden and restored captures at each angle.",
+    "actual_route": "Exact owned-window capture; guarded actual hide/unhide; explicit //screenshot occluded feedback.",
+    "limits": "Natural night disables the flare. An external Surveytwon actor enters the scene. No foreign actor was driven.",
+    "cache_scope": "Both retain the original single-entry nameplate pipeline cache. No capture-specific loss was reproduced in this nighttime route.",
+    "foreground": "Released after the last owned window was restored."
+  },
+  "preserved_intermediate_afternoon_receipt_failure": {
+    "trial": "artifacts/nameplate-cdx27-v",
+    "pid": 19417,
+    "executable_sha256": "05dbdf2edb5a49272c7084b52189b8bdecb62b51992e69807d94f7f41e53ef47",
+    "source_commit": "0b1fc638b1bb903ec46fe5b1c44a6c9202120bb2",
+    "receipt": "artifacts/nameplate-cdx27-v/receipt-gate-result.json",
+    "actual_default_yaw_radians": 2.380738864894672,
+    "actual_default_angle_ordinal": 6.0625017369436005,
+    "frames": 90,
+    "actual_HUD_phase": "15:37\u201315:39",
+    "received_weather": 2,
+    "latch_observation": "The afternoon clock survives global restoration. The automatic batch finishes before receipt recovery.",
+    "qualification": "The requested 0/5/6 steering and actual OS-window comparison did not run. They remain open.",
+    "source_relevance_limit": "This source adds FrameSequenceCapturePlugin and diagnostic composition. Its graph hook prevents a pure cache-only causal comparison.",
+    "actual_clock_restore": {
+      "server_clock": 1795795554,
+      "raw_vana": 785984754,
+      "acknowledged_host": "approximately 1795795554",
+      "marker_published_host": 1795795740.4670029,
+      "marker": "artifacts/nameplate-cdx27-v-latch/restored.json"
+    },
+    "exit": {
+      "returncode": 0,
+      "exe_unchanged": true
+    }
+  },
+  "private_handshake_repair": {
+    "operator": "artifacts/monster-families-cdx27/batch3/clock-latch-operator.py",
+    "replay_proof": "artifacts/monster-families-cdx27/batch3/clock-latch-replay.json",
+    "watcher": "artifacts/nameplate-cdx27-historical/latch-sequence-retry.py",
+    "contract": "Publish the actual restore acknowledgement before optional getter recovery. Keep the global 75-second restoration watchdog.",
+    "sampler": "Prewarm and steer independently of receipt recovery. Run OS captures asynchronously. Validate the receipt before final classification.",
+    "status": "Repaired and replay checked. A fresh owned GM operator is pending."
   }
 }
