@@ -1,12 +1,12 @@
-//! Rare, Alt, Ex and Tmp badges at the top right of an item detail card
-//! (kuluu-next-zdd.14.3). The reference draws them as `menu    windowps`
-//! shape art instead of a text row: Hume M boots show Alt then Ex, the
-//! Adventurer coupon shows Rare (artifacts/zdd15-detail-20261030 frames 16, 18),
-//! and a temporary Dusty potion shows Rare, Ex, Tmp (docs/items-window-observations.md).
+//! Item flags and container state determine an ordered row of detail badges.
+//! Rare and Ex support owned scalable marks and an explicit client-art selection.
+//! Alt and Tmp retain DAT art with a text fallback.
 
+use bevy::color::palettes::css;
 use bevy::prelude::*;
 
 use crate::hud::item_detail::flag;
+use crate::hud::{style, HudCursorArt};
 use crate::ui_element_atlas::{
     spawn_element_quads, UiAdditiveMaterial, UiElementAtlas, UiElementDatRoot,
 };
@@ -29,6 +29,9 @@ pub enum Badge {
     /// From the item's bag, not its flags: temporary items.
     Tmp,
 }
+
+#[derive(Component)]
+struct OwnedDetailBadge;
 
 impl Badge {
     fn art(self) -> usize {
@@ -80,11 +83,11 @@ pub fn item_badges(flags: u16, temporary: bool) -> Vec<Badge> {
 pub struct DetailBadges {
     pub flags: u16,
     pub temporary: bool,
-    drawn: Option<(u16, bool)>,
+    drawn: Option<(u16, bool, HudCursorArt, bool)>,
 }
 
 impl DetailBadges {
-    /// Reserves title space for authored badges and wider text fallbacks.
+    /// Reserves title space for badge art and text fallbacks.
     pub fn title_right_inset(&self, computed: &ComputedNode) -> f32 {
         let count = item_badges(self.flags, self.temporary).len();
         if count == 0 {
@@ -131,25 +134,34 @@ impl Plugin for DetailBadgesPlugin {
     }
 }
 
-/// Rebuilds a row when its flags change. Without the menu DAT the badges
-/// fall back to their names.
+/// Rebuilds rows when flags, the selected provider, or DAT source availability changes.
+/// Unavailable client art uses a text fallback.
 fn draw_detail_badges(
     mut commands: Commands,
+    selection: Option<Res<HudCursorArt>>,
     atlas: Option<ResMut<UiElementAtlas>>,
     dat_root: Option<Res<UiElementDatRoot>>,
     mut images: ResMut<Assets<Image>>,
     mut additive: Option<ResMut<Assets<UiAdditiveMaterial>>>,
     mut rows: Query<(Entity, &mut DetailBadges)>,
 ) {
+    let selection = selection.as_deref().copied().unwrap_or_default();
+    let dat_ready = atlas.is_some() && dat_root.as_ref().is_some_and(|d| d.0.is_some());
     let mut atlas = atlas.filter(|_| dat_root.as_ref().is_some_and(|d| d.0.is_some()));
     for (row, mut state) in &mut rows {
-        let key = (state.flags, state.temporary);
+        let key = (state.flags, state.temporary, selection, dat_ready);
         if state.drawn == Some(key) {
             continue;
         }
         state.drawn = Some(key);
         commands.entity(row).despawn_children();
         for badge in item_badges(state.flags, state.temporary) {
+            if selection == HudCursorArt::Owned && matches!(badge, Badge::Rare | Badge::Ex) {
+                commands
+                    .entity(row)
+                    .with_children(|r| spawn_owned_badge(r, badge));
+                continue;
+            }
             let art = match (atlas.as_mut(), dat_root.as_ref()) {
                 (Some(atlas), Some(dat_root)) => {
                     atlas.ensure_element(BADGE_LIST, badge.art(), dat_root, &mut images)
@@ -178,13 +190,45 @@ fn draw_detail_badges(
     }
 }
 
+fn spawn_owned_badge(parent: &mut ChildSpawnerCommands, badge: Badge) {
+    let size = style::Length::points(BADGE_PX);
+    let color = match badge {
+        Badge::Rare => Color::Srgba(css::LIGHT_YELLOW),
+        Badge::Ex => Color::Srgba(css::PALE_GREEN),
+        _ => unreachable!(),
+    };
+    parent
+        .spawn((
+            OwnedDetailBadge,
+            Node {
+                width: size.val(),
+                height: size.val(),
+                align_items: AlignItems::Center,
+                justify_content: JustifyContent::Center,
+                border_radius: BorderRadius::MAX,
+                ..default()
+            },
+            BackgroundColor(color),
+            Pickable::IGNORE,
+        ))
+        .with_children(|circle| {
+            circle.spawn((
+                Text::new(badge.label()),
+                style::text_font(style::Length::points(6.5)),
+                TextColor(Color::BLACK),
+                TextLayout::no_wrap(),
+                Pickable::IGNORE,
+            ));
+        });
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
     fn observed_items_carry_their_badges() {
-        // zdd15: Hume M boots 0x7850, Adventurer coupon 0x9004, Onion sword 0x1804.
+        // Hume M boots 0x7850, Adventurer coupon 0x9004, Onion sword 0x1804.
         assert_eq!(badges(0x7850), [Badge::Alt, Badge::Ex]);
         assert_eq!(badges(0x9004), [Badge::Rare]);
         assert!(badges(0x1804).is_empty());
@@ -232,9 +276,135 @@ mod tests {
         app.world_mut().get_mut::<DetailBadges>(row).unwrap().flags = 0x7850;
         app.update();
         let count = |app: &App| app.world().get::<Children>(row).map_or(0, |c| c.len());
-        assert_eq!(count(&app), 2, "Alt and Ex, as text without the DAT");
+        assert_eq!(count(&app), 2, "Alt fallback and owned Ex without the DAT");
         app.world_mut().get_mut::<DetailBadges>(row).unwrap().flags = 0;
         app.update();
         assert_eq!(count(&app), 0);
+    }
+
+    #[test]
+    fn owned_badges_need_no_dat_and_preserve_unrelated_roles_and_row_lifetime() {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<Assets<Image>>()
+            .add_plugins(DetailBadgesPlugin);
+        let row = app.world_mut().spawn(DetailBadges::node()).id();
+        app.world_mut().get_mut::<DetailBadges>(row).unwrap().flags = flag::RARE | flag::EX;
+        app.update();
+        let children = app
+            .world()
+            .get::<Children>(row)
+            .unwrap()
+            .iter()
+            .collect::<Vec<_>>();
+        assert_eq!(children.len(), 2);
+        assert!(children
+            .iter()
+            .all(|id| app.world().get::<OwnedDetailBadge>(*id).is_some()));
+        let labels = |app: &mut App| {
+            app.world_mut()
+                .query::<&Text>()
+                .iter(app.world())
+                .map(|text| text.as_str().to_owned())
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(labels(&mut app), ["Rare", "Ex"]);
+        app.update();
+        assert_eq!(
+            app.world()
+                .get::<Children>(row)
+                .unwrap()
+                .iter()
+                .collect::<Vec<_>>(),
+            children
+        );
+        app.insert_resource(HudCursorArt::ClientDat);
+        app.update();
+        assert_eq!(
+            app.world_mut()
+                .query::<&OwnedDetailBadge>()
+                .iter(app.world())
+                .count(),
+            0
+        );
+        assert_eq!(labels(&mut app), ["Rare", "Ex"]);
+        app.world_mut().remove_resource::<HudCursorArt>();
+        {
+            let mut badges = app.world_mut().get_mut::<DetailBadges>(row).unwrap();
+            badges.flags = FLAG_ALT | flag::EX;
+            badges.temporary = true;
+        }
+        app.update();
+        assert_eq!(
+            app.world_mut()
+                .query::<&OwnedDetailBadge>()
+                .iter(app.world())
+                .count(),
+            1
+        );
+        let mut current = labels(&mut app);
+        current.sort();
+        assert_eq!(current, ["Alt", "Ex", "Tmp"]);
+        app.world_mut().despawn(row);
+        app.update();
+        assert_eq!(
+            app.world_mut()
+                .query::<&OwnedDetailBadge>()
+                .iter(app.world())
+                .count(),
+            0
+        );
+        assert!(labels(&mut app).is_empty());
+    }
+
+    #[test]
+    fn rare_and_ex_switch_providers_and_recover_when_dat_arrives() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<Assets<Image>>()
+            .init_resource::<UiElementAtlas>()
+            .init_resource::<HudCursorArt>()
+            .add_plugins(DetailBadgesPlugin);
+        let row = app.world_mut().spawn(DetailBadges::node()).id();
+        app.world_mut().get_mut::<DetailBadges>(row).unwrap().flags = 63040;
+        app.update();
+        let owned = |app: &App| {
+            app.world()
+                .get::<Children>(row)
+                .unwrap()
+                .iter()
+                .filter(|id| app.world().get::<OwnedDetailBadge>(*id).is_some())
+                .filter_map(|id| app.world().get::<Children>(id))
+                .flat_map(|children| children.iter())
+                .filter_map(|id| {
+                    app.world()
+                        .get::<Text>(id)
+                        .map(|text| text.as_str().to_owned())
+                })
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(owned(&app), ["Rare", "Ex"]);
+        *app.world_mut().resource_mut::<HudCursorArt>() = HudCursorArt::ClientDat;
+        app.update();
+        assert!(owned(&app).is_empty());
+        app.insert_resource(UiElementDatRoot(Some(std::sync::Arc::new(root))));
+        app.update();
+        let children = app.world().get::<Children>(row).unwrap();
+        assert_eq!(children.len(), 2);
+        assert!(children
+            .iter()
+            .all(|id| app.world().get::<Children>(id).is_some()));
+        *app.world_mut().resource_mut::<HudCursorArt>() = HudCursorArt::Owned;
+        app.update();
+        assert_eq!(owned(&app), ["Rare", "Ex"]);
+        app.world_mut().get_mut::<DetailBadges>(row).unwrap().flags = 0;
+        app.update();
+        assert!(app
+            .world()
+            .get::<Children>(row)
+            .is_none_or(|c| c.is_empty()));
     }
 }

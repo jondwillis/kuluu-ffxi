@@ -1,7 +1,7 @@
 use bevy::app::PluginGroupBuilder;
 use bevy::prelude::*;
 
-/// Selects the artwork for shared menu and item-list pointers.
+/// Selects owned or client-install artwork for HUD roles with both providers.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum HudCursorArt {
     #[default]
@@ -22,7 +22,7 @@ impl PluginGroup for HudArtPlugins {
     }
 }
 
-/// Selects Kuluu's scalable pointers, item slots, exchange controls, gil coins and compass.
+/// Selects scalable pointers, compact slots, exchange controls, gil coins, compass art, and supported item badges.
 pub struct OwnedVectorArtPlugin;
 
 impl Plugin for OwnedVectorArtPlugin {
@@ -36,7 +36,7 @@ impl Plugin for OwnedVectorArtPlugin {
     }
 }
 
-/// Selects client-install pointers, item slots, exchange controls, gil coins and compass for comparison.
+/// Selects client-install artwork for supported HUD roles when comparing their presentation.
 pub struct ClientDatArtPlugin;
 
 impl Plugin for ClientDatArtPlugin {

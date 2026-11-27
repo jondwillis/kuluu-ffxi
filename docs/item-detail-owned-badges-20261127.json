@@ -1,0 +1,290 @@
+{
+  "bead": "kuluu-next-zqlo.3.4",
+  "status": "Scoped implementation verified.",
+  "observable_specification": {
+    "scenario": "Items: focus Warp Ring without activation.",
+    "reference": {
+      "bead": "kuluu-next-zqlo.3.4",
+      "source_reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+      "reference_executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+      "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+      "baseline_effective_scalars": 36,
+      "effective_equals_expected": true,
+      "identity_sha256": "bc42cb3170882bec791c9211371f6bda5cb5c938d602551ef618b393cb29e89a",
+      "effective_settings_sha256": "f249996bc48a6213e4d841fdb99b7f8fe169598e79797ab43ebe6dca6683d38a",
+      "warp_reference_sha256": "be737b88211584e5403e22c1adff9940897526c1da23501d2c007c4fffd3342e",
+      "scope": "Static Warp Ring title with Rare then Ex; no motion/timing assertion."
+    },
+    "source": "Pinned executable screenshot, not generated code.",
+    "expected": "Two small circular title-right marks, pale yellow Rare followed by pale green Ex, dark readable labels.",
+    "limits": [
+      "Static title and badge grouping only.",
+      "Alt and Tmp retain existing DAT/fallback ownership.",
+      "No cooldown, motion, or wider chrome acceptance."
+    ]
+  },
+  "implementation": {
+    "owner": "DetailBadgesPlugin",
+    "provider": "HudArtPlugins selects HudCursorArt; default Owned, explicit ClientDat.",
+    "layout": "Scalable Bevy UI flex row with round nodes, shared Length units, centered owned font, no pointer interception.",
+    "invalidation": "Flags, temporary state, selected provider, and DAT availability rebuild only row children.",
+    "cleanup": "Badge children follow the detail row lifetime.",
+    "source_patch_sha256": "38bf09c62cc454cd3156e80f6ee6ef5fc412a3073d938df986ee6a3c909fbd72"
+  },
+  "tested": {
+    "detail_badges": 6,
+    "provider_composition": 3,
+    "real_dat": "November30261102_0; overlays empty; DLL identity recorded above.",
+    "strict_production_clippy": "V8 both changed packages: exit0.",
+    "owned_static_trials": [
+      {
+        "directory": "artifacts/cdx27-badges/owned-v8-scale1",
+        "identity": {
+          "pid": 38033,
+          "driver_pid": 38014,
+          "exe": "/Users/jon/src/kuluu/target/idx-implement-d67a-chrome/debug/kuluu",
+          "binary_sha256": "3e02ad48ac99ae04a5be3d2366428920f3ab12aac7c608eaaa91c263a95806be",
+          "source_commit": "defc8ef2 plus badge38bf edge-v8-0181 lint28ef; frozen3e02ad48 verified receipt",
+          "account_id": 1011,
+          "character_id": 14,
+          "key_drive_port": 9628,
+          "agent_socket": "/tmp/cdx27-badges.sock",
+          "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+          "graphics_profile": "minimal-ui",
+          "menu_profile": "baseline",
+          "window": "1280x720",
+          "muted": true,
+          "stage": {}
+        },
+        "review": {
+          "review": "Root inspected full frames and stored paired Warp Ring crop. Rare pale yellow precedes Ex pale green. Dark labels are legible; circles sit at title right without overlap. Hume M boots preserves Alt DAT badge with owned Ex. Warp Ring focused only, never activated.",
+          "scope": "Static badges/title only; cooldown text and broader chrome are outside acceptance. Edge v8 is independently unaccepted.",
+          "images": {
+            "04-items-open.png": "31c24c6818d9570924746d3bff0c67e4eef8c39f6b10b2f59b9d0d0b11f602fc",
+            "06-warp-ring-owned.png": "de5863eeff9d6b81644d3df897e52d4da26993a007ce0e27b5f258b7c40d85fa"
+          }
+        },
+        "cleanup": {
+          "errors": [],
+          "exit_code": 0,
+          "owned_pid_absent": true,
+          "account_offline": true,
+          "row_after": "5:101:100:86.131:-62.000:273.861:25:0:0"
+        }
+      },
+      {
+        "directory": "artifacts/cdx27-badges/owned-v8-scale2-gpu",
+        "identity": {
+          "pid": 64827,
+          "driver_pid": 64805,
+          "exe": "/Users/jon/src/kuluu/target/idx-implement-d67a-chrome/debug/kuluu",
+          "binary_sha256": "3e02ad48ac99ae04a5be3d2366428920f3ab12aac7c608eaaa91c263a95806be",
+          "source_commit": "defc8ef2 plus badge38bf edge-v8-0181 lint28ef; frozen3e02ad48; edge unaccepted; static badge scope",
+          "account_id": 1011,
+          "character_id": 14,
+          "key_drive_port": 9628,
+          "agent_socket": "/tmp/cdx27-badges.sock",
+          "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+          "graphics_profile": "minimal-ui",
+          "menu_profile": "baseline",
+          "window": "1280x720",
+          "muted": true,
+          "stage": {}
+        },
+        "review": {
+          "review": "Root inspected scale2 Warp Ring and Hume M boots frames. Rare then Ex retain circles, pale yellow/green, dark readable labels. At1280x720 logical scale2 the existing Items list covers the detail title. After existing key-drive resize request2560x1440, the window provides enough space: Warp ring title, icon, both badges, text and chat visible without overlap.",
+          "limits": "Badge geometry/text scale accepted at2. Small-window layout overlap remains outside badge owner and requires owning layout follow-up. Actual backing sizes recorded because the window manager may constrain requested logical height. No item activation.",
+          "images": {
+            "01-items-open.png": {
+              "sha256": "463bdeff229c5fa0f2da7ec18b4fb50ae4c96c7786efa2b390a155f1e6ca1fe7",
+              "pixels": [
+                2560,
+                1440
+              ]
+            },
+            "02-warp-ring-owned.png": {
+              "sha256": "c2deee21fbffb01cdd7ee14550715c26369aacf8221fe2d5102efdf22895b123",
+              "pixels": [
+                2560,
+                1440
+              ]
+            },
+            "03-warp-scale2-roomy.png": {
+              "sha256": "2873bbc1a692a914bf20114bea2149d0c7a0cd95c9f308c58b27acb45be59683",
+              "pixels": [
+                5120,
+                2102
+              ]
+            }
+          }
+        },
+        "cleanup": {
+          "errors": [],
+          "exit_code": 0,
+          "owned_pid_absent": true,
+          "account_offline": true,
+          "row_after": "5:101:100:86.131:-62.000:273.861:25:0:0"
+        }
+      }
+    ],
+    "selected_dat_trial": {
+      "directory": "artifacts/cdx27-badges/dat-v9-scale1",
+      "identity": {
+        "pid": 479,
+        "driver_pid": 472,
+        "exe": "/Users/jon/src/kuluu/target/idx-implement-d67a-chrome/debug/kuluu",
+        "binary_sha256": "7110f24448064fa743d0ef15107a3036fb79f535a49c0a7655c2bc834580aed0",
+        "source_commit": "defc8ef2 badge38bf edge-v9-08d0 lint28ef; explicit ClientDat comparison; dat-v9-app-receipt.json",
+        "account_id": 1011,
+        "character_id": 14,
+        "key_drive_port": 9628,
+        "agent_socket": "/tmp/cdx27-badges.sock",
+        "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+        "graphics_profile": "minimal-ui",
+        "menu_profile": "baseline",
+        "window": "1280x720",
+        "muted": true,
+        "stage": {}
+      },
+      "review": {
+        "review": "Root inspected full Warp Ring frame. Explicit ClientDat selection restores atlas Rare/Ex marks in correct order at the same title-right location. Title, item detail and inventory focus remain visible. Owned circles/text are replaced, without duplicated marks.",
+        "image_sha256": "b5776ec4c3b1d8b5774a6e7be095513838070302299c79e8b31bf67400777f37",
+        "scope": "Static selected-provider comparison only. No item activation and no camera parity claim."
+      },
+      "cleanup": {
+        "errors": [],
+        "exit_code": 0,
+        "owned_pid_absent": true,
+        "account_offline": true,
+        "row_after": "5:101:100:86.131:-62.000:273.861:25:0:0"
+      },
+      "build": {
+        "source_receipt": "artifacts/cdx27-badges/dat-v9-source-receipt.json",
+        "exe": "/Users/jon/src/kuluu/target/idx-implement-d67a-chrome/debug/kuluu",
+        "sha256": "7110f24448064fa743d0ef15107a3036fb79f535a49c0a7655c2bc834580aed0",
+        "clippy_exit_code": 0,
+        "build_exit_code": 0,
+        "build_log_sha256": "7fce3bf8e6982302ebdb224829b4ee998f09f3f82d04dbd04734130f02d50f8e",
+        "scope": "Private ClientDat comparison only. No baseline camera qualification."
+      }
+    },
+    "fixture": {
+      "scopes": 32,
+      "exact_baseline": true,
+      "owned_account_offline": true,
+      "updates": [
+        {
+          "table": "chars",
+          "columns": [
+            "playtime",
+            "last_logout",
+            "lastupdate"
+          ]
+        },
+        {
+          "table": "char_effects",
+          "columns": [
+            "timestamp"
+          ]
+        },
+        {
+          "table": "char_effects",
+          "columns": [
+            "timestamp"
+          ]
+        },
+        {
+          "table": "char_effects",
+          "columns": [
+            "timestamp"
+          ]
+        },
+        {
+          "table": "char_effects",
+          "columns": [
+            "timestamp"
+          ]
+        },
+        {
+          "table": "char_effects",
+          "columns": [
+            "timestamp"
+          ]
+        },
+        {
+          "table": "char_effects",
+          "columns": [
+            "timestamp"
+          ]
+        },
+        {
+          "table": "char_flags",
+          "columns": [
+            "disconnecting"
+          ]
+        },
+        {
+          "table": "char_recast",
+          "columns": [
+            "time"
+          ]
+        },
+        {
+          "table": "char_recast",
+          "columns": [
+            "time"
+          ]
+        },
+        {
+          "table": "char_recast",
+          "columns": [
+            "time"
+          ]
+        },
+        {
+          "table": "char_recast",
+          "columns": [
+            "time"
+          ]
+        },
+        {
+          "table": "char_recast",
+          "columns": [
+            "time"
+          ]
+        },
+        {
+          "table": "char_recast",
+          "columns": [
+            "time"
+          ]
+        }
+      ],
+      "method": "Locked, exact-current-row guarded updates of runtime bookkeeping only; no row deletion or replacement."
+    },
+    "source_shape": "Passed on isolated candidate and main after hash-guarded two-file integration.",
+    "format_and_diff": "Own files rustfmt and git diff checks passed.",
+    "strict_v9_dat_production_clippy": {
+      "exit_code": 0,
+      "scope": "kuluu-render and kuluu production lib/bin, native-window,relay, --no-deps -D warnings",
+      "log_sha256": "ec5072ec6a6efc3f9441f119b36840da57afd2b702bf7c74c2fc6011135cd2cd"
+    }
+  },
+  "limits": [
+    "Scale2 logical1280x720 Items list covers title. The HUD layout owner eww3 has this witness.",
+    "V8 combined camera bridge is independently unaccepted; badge static evidence does not establish camera behavior.",
+    "This closes the badge implementation slice. Broader Alt/Tmp and menu chrome/layout acceptance remain open in their existing owners. Scorecard classification requires its separate paired re-trial pass."
+  ],
+  "pending": [],
+  "provenance": {
+    "reference_identity": "artifacts/parity-survey-61fc/w3/ref1/identity.json",
+    "reference_settings": "artifacts/parity-survey-61fc/w3/ref1/effective-settings.json",
+    "reference_source_dirty": "",
+    "reference_profile": "baseline",
+    "reference_overrides": {},
+    "reference_game": "30261102_0",
+    "reference_frame": "artifacts/parity-survey-61fc/w3/ref1/p38-warp.png",
+    "owned_font_source": "kuluu-render/assets/fonts/SOURCES.md",
+    "no_reference_art_copy": "Owned Rare/Ex use round UI nodes and existing Kuluu font; DAT mode loads installed client art explicitly."
+  }
+}
