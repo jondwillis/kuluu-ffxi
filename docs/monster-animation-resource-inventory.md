@@ -86,3 +86,7 @@ Before a paired trial, identify the received model and binding, then verify effe
 Record idle, locomotion, melee, and a reachable signature action with matched fixture and camera conditions.
 Motion and timing require a live reference comparison.
 An actor listing, source fingerprint, passing parser, or old still frame does not establish those outcomes.
+
+The [first live family batch](monster-animation-family-trials-20261127.json) records fresh funguar and worm witnesses.
+It includes a paired Frogkick sequence, a missing ready-effect finding, sampling limits, excluded diagnostics, and verified character restoration.
+It does not complete either family or the census.

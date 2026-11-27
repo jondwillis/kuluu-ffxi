@@ -1,0 +1,574 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-w7r7",
+  "date": "2026-11-27",
+  "scope": "Two candidate families have fresh client witnesses. The full family census and implementation acceptance remain open.",
+  "identity": {
+    "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "reference_local_changes": "",
+    "reference_executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "game_version": "30261102_0",
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "kuluu_executable_sha256": "f750a7daf5fe1df2d1c12cc9981d087db02dfdb4d8de73715439ec1f0ddd6ce2",
+    "kuluu_source": "2ba2f436 plus catalogue grid patch050898d79cfbf3acd762d3a313817c989d3a7f2bdecf7deeb21d78a3796232aa",
+    "kuluu_build_receipt": "artifacts/cdx27-flex/build-receipt.json"
+  },
+  "settings": {
+    "reference": "Launcher baseline, effective graphics flags matched. Empty texture and DAT overrides. Bundled replacements disabled. Built-in control plus one read-only frame observer. No-device audio route.",
+    "reference_manifest": "artifacts/monster-families-cdx27/r1/reference/launches/baseline-gef62jf_/runtime/reference-profile.json",
+    "kuluu": "Saved private Reference Low profile, explicit30FPS, Vanilla texture filtering and lights, unit render/UI scale, no extra shadow casters or post effects. Baseline menu profile.",
+    "effect_filter_scope": "The private Kuluu client-config.json file was absent. Source defaults leave all16 relation filters disabled. This is configuration provenance, not a live filter-resource getter.",
+    "viewports": {
+      "reference": [
+        1280,
+        720
+      ],
+      "kuluu_logical": [
+        1280,
+        720
+      ],
+      "kuluu_backing": [
+        2560,
+        1440
+      ]
+    },
+    "camera": "First-person during Frogkick. A small lateral separation removed the other player from each main sightline. Camera angles and distances differ slightly."
+  },
+  "fixtures": {
+    "server": "xi-trial on Docker context orbstack; map image3177d4f6aeff.",
+    "characters": [
+      {
+        "id": 13,
+        "account_id": 1010,
+        "name": "Surveythrr"
+      },
+      {
+        "id": 14,
+        "account_id": 1011,
+        "name": "Surveythrn"
+      }
+    ],
+    "clock": "This worker made no clock mutation. The capture worker proposed a shift, then confirmed no shift occurred.",
+    "before_snapshot": "artifacts/monster-families-cdx27/characters-before.sql.private"
+  },
+  "cases": [
+    {
+      "family_lead": "funguar",
+      "model_index": 376,
+      "skeleton_sha256": [
+        "00af6d66333b53aea64013aedebc54c93eaed7aa72441b837db72f821a67b6e2"
+      ],
+      "actor_id": 17186901,
+      "reference_entity_index": 85,
+      "witnesses": [
+        "Reference original Look.Hair getter returned376. The rendered subject was inspected.",
+        "Kuluu relay published Standard376, graph size0, status1 and a fresh position receipt. The rendered subject was inspected."
+      ],
+      "idle": "Both draw the orange cap, pale body and long articulated legs in the same resting configuration. No whole-family matched verdict is claimed.",
+      "special": {
+        "name": "Frogkick",
+        "server_skill_id": 308,
+        "ordered_inputs": [
+          "Approach the same actor near its home region in both clients.",
+          "Move back through ordinary world input. Select the actor and enable target lock.",
+          "Enter first-person and separate the observers laterally.",
+          "Through the reference-owned server chat route, request GetMobByID(17186901):useMobAbility(308,player).",
+          "Capture both clients concurrently, then read reference chat and Kuluu event lines."
+        ],
+        "observed": [
+          "Both received readies Frogkick, uses Frogkick, and Surveythrr takes1 point of damage.",
+          "Both show raised-leg and open-mouth preparation poses.",
+          "Reference frames01..03 show orange converging lines and gold points. These are absent from the sampled Kuluu sequence.",
+          "Kuluu shows the finish jump, dust and recovery. Reference sampling does not qualify that short finish phase."
+        ],
+        "ready_effect_reason_class": "needs-fix",
+        "ready_effect_owner": "kuluu-next-fk50.43",
+        "source_frames": {
+          "reference": "artifacts/monster-families-cdx27/r1/paired-frogkick-00.png through35.png",
+          "kuluu": "artifacts/monster-families-cdx27/n1/paired-frogkick-00.png through35.png"
+        }
+      },
+      "locomotion_and_melee": "Unqualified. The far-from-home staged approach produced no usable comparison. Resume near the normal home region."
+    },
+    {
+      "family_lead": "worm",
+      "model_index": 424,
+      "skeleton_sha256": [
+        "1ab7176f7be8a07265afc0032874cc37259698cfb012e2ba4701e1739670d73c"
+      ],
+      "actor_id": 17186832,
+      "reference_entity_index": 16,
+      "reference_witness": "Original Look.Hair getter returned424. The rendered Tunnel Worm was inspected.",
+      "reference_idle": "The emerged segmented body and natural disappearance/reappearance were observed. Positions changed between emergence locations.",
+      "scope_limit": "No Kuluu worm scenario or dynamic pair was completed. Missing wlk/run names in this DAT do not prove absent locomotion.",
+      "resume": "Use natural burrow/relocation, melee and Dust Cloud258 near the owned worm fixture. Confirm both client publications before inputs."
+    }
+  ],
+  "timing_limits": {
+    "reference_capture_gaps_seconds": "The concurrent Frogkick sequence spans24.603s across36 frames. Several gaps exceed1s.",
+    "kuluu_capture_gaps_seconds": "The concurrent Frogkick sequence spans8.527s across36 frames.",
+    "reference_frame_observer": {
+      "samples": 1371,
+      "coarse_clock_span": 47,
+      "scope": "Read-only actor position, status and available animation metadata. Metadata is not a decoded pose trace."
+    },
+    "verdict": "Fine timing and short finish motion remain unverified. Use denser reference capture or a qualified event/render timing trace."
+  },
+  "excluded_diagnostics": [
+    "The manually guessed-height funguar view showed invalid floor placement and was excluded. Grounded positions were restored through gotoid and ordinary movement.",
+    "The first idle burst used an unwanted camera view and did not contain the subject. It was excluded.",
+    "The far-from-home mob staging and approach did not yield usable locomotion or melee evidence. It was excluded."
+  ],
+  "cleanup": {
+    "visible_clients": "Reference56665 and Kuluu8951 exited0 and were confirmed absent.",
+    "reference_readback_error": "The reference driver encountered a transient Docker offline-query failure after its process exited. A direct query subsequently confirmed both accounts offline.",
+    "mob": "Owned enmity cleared. Position and rotation were reset from the recorded snapshot. TP0, rotation41 and unengaged state were read back.",
+    "mob_level_limit": "The far-stage attempt was followed by a level4/HP79 generation. Original level was not directly sampled. Template level5 was restored, consistent with original full HP99; later headless readback confirmed HP99/maxHP99/level5.",
+    "headless": "Headless50679 restored/read back HP99. An overlong additional read was rejected locally before transmission. Normal shutdown timed out; only this owned process was terminated. Its account session cleared.",
+    "character_restore": "Both characters were offline. Exact original rows were restored across all32 charid-bearing tables. chars restoration used UPDATE only. Unkeyed child effects were replaced only after a no-trigger audit.",
+    "accounts": "Both account leases were released. Warp Ring28540 remains in character14 slot19, quantity1. Root received explicit account14 handoff.",
+    "build": "Final frozen executable SHA matched its initial hash. All reader PIDs were absent before root handoff.",
+    "leases": "Both accounts, character USER scopes, reference/input/relay ports, both mob fixtures and the reference build reservation were released."
+  },
+  "remaining_acceptance": [
+    "Classify semantic families separately from skeleton and motion variants.",
+    "Resolve remaining composed appearance resources.",
+    "Complete near-home funguar locomotion and melee, denser finish/timing comparison, and the ready-effect correction.",
+    "Complete the Kuluu worm half and paired burrow/melee/signature cases.",
+    "Continue the remaining candidate families with identified model bindings and matched settings."
+  ],
+  "artifacts": [
+    {
+      "path": "artifacts/monster-families-cdx27/r1/funguar-visible-idle-00.png",
+      "sha256": "d729e85a70d5cb64d7cd126fbd6c5ad586a5b4e0865a7e1f2873de68a7c5694a"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/funguar-visible-idle-01.png",
+      "sha256": "98063dd9899d7f0b5078abd9f170ae9c3247c04d92cdc45ed6ca106e300cf346"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/funguar-visible-idle-02.png",
+      "sha256": "34452877412b75ba0fa156846850c93d327f5b90f4e8efc81a2c8804ba5a60b4"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/funguar-visible-idle-03.png",
+      "sha256": "0b25ffbc4a1fa396e35b8634a44fa33d29a208bfff5c5b9898f76ba923ff70f7"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/funguar-visible-idle-04.png",
+      "sha256": "4fbe109f136be46478b3dbec9c4587c99450188f540f22cc58463f1cd39c0978"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/funguar-visible-idle-05.png",
+      "sha256": "ab5ec7a8c2bdcb3de234e385fd3292a46ec6db44dea228685f65bf4e072e077e"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/funguar-visible-idle-06.png",
+      "sha256": "fddcdca67921d6c1c7122da83314827178b43c41c800c2b5e158fffae5137017"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/funguar-visible-idle-07.png",
+      "sha256": "cc9a9fd9d20ae935eb8a0272c5b6004507065a6bfcca284230e3241dc9ae4808"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/funguar-visible-idle-08.png",
+      "sha256": "500fc9782ee2cf22880df5df87adc101ea8163350a0cda7a72cff533b70d079a"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/funguar-visible-idle-09.png",
+      "sha256": "05d7470e7ef46ae68480996b1a3c9e1b997d3aea3cbc620948145e648f310085"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/worm-idle-00.png",
+      "sha256": "84efd4b0a7f1aa14ff5e5ecd63e1131778db6c4e6ec4e2de223318a523ee69b7"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/worm-idle-01.png",
+      "sha256": "c74a8940a00edd92e73a6dbc9ef0bc9d0b46c2121286ee02c27b499b7266429b"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/worm-idle-02.png",
+      "sha256": "8a67d8b7f98b98ee9b9cd3d1d9193bd386d04c4732eefab4dbede39dcd6210d9"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/worm-idle-03.png",
+      "sha256": "330ffcfb2a590286182567dbbe5799e4af5e1ecba75b66baa02d62e426efac88"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/worm-idle-04.png",
+      "sha256": "6576994388e829bd38e5a34d588f168d5523bc07ba63f3015cd0659ba833fad4"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/worm-idle-05.png",
+      "sha256": "57b2a879e0d8408c6baa9c93c8ee0b653638996ac43699546c21275d5d03b39a"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/worm-idle-06.png",
+      "sha256": "44f24df3a4f60cc3018fd8706941bddac3b7ca5e54e7b9635939ede3c6830852"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/worm-idle-07.png",
+      "sha256": "a457d3f7127f296d06c88b5d70894b2a218c2c305c605caa275e54d1778a9ce4"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/worm-idle-08.png",
+      "sha256": "7e961c198c5a465fb2aa33d9b9427238b063b44a316f28591911d8d74c8d2bc7"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/worm-idle-09.png",
+      "sha256": "dc66c347cbc9594ded666ddb01d7ef27044fea3ec1f7a8e5ca7feb71bfb0f7bf"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/worm-idle-10.png",
+      "sha256": "4e7278ef727bd7695e488995644f29ff78e2b013f09633acd9134277ef29ae3e"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/worm-idle-11.png",
+      "sha256": "ce0bfa4544a4cae91bcea7c9676a1db0fca9103ffec83a193aa0c073da34ce1f"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/paired-frogkick-00.png",
+      "sha256": "31fec68591682fe56dac6b508a3250d14fa41b83a2a3bfa3d0b698ce887c02f7"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/paired-frogkick-01.png",
+      "sha256": "4f14356e4688d04ed4a6ab453059e3a134e124c186a76756077215e6d77e95ca"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/paired-frogkick-02.png",
+      "sha256": "62e877f07192519fda972e077e62560618b7b7c22a7ebed924abc77e7cda4282"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/paired-frogkick-03.png",
+      "sha256": "183467e850331e9814ba82ed725817f94808ab7c485e99dcf26fdd200b4714d1"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/paired-frogkick-04.png",
+      "sha256": "121910ac48de2084b546ced69baef50cddb36a4e848d35e57e9ef515d3e9c7ac"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/paired-frogkick-05.png",
+      "sha256": "9e2467201f1be074740c17e98e9091a02ee8999d65238a97ab47eab4428101c7"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/paired-frogkick-06.png",
+      "sha256": "4dd2130f53fb267c0522e41c3947302718e2b0cd553aa61332cedc98a67dcf59"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/paired-frogkick-07.png",
+      "sha256": "21a97d06d39a834022e4e43c40a3a741ae396caee3a557937cb3effe9604498e"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/paired-frogkick-08.png",
+      "sha256": "d31cd5ef313a6c1775fc563ef4b7e3ed834bd8c3325e8f7e827b25f7a12a9c74"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/paired-frogkick-09.png",
+      "sha256": "9edc70764919adf1fe759cfc707073ce2ca9983b1ccf5ac75fa4460072d7fdf5"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/paired-frogkick-10.png",
+      "sha256": "3703dbbec97b62204e1f35f1e40a05ecd04e82d6974eefd483635ad0907feb85"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/paired-frogkick-11.png",
+      "sha256": "80e13247a4ce70fb0d548d1186052384694864393f9765c98dda4b507641eeb2"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/paired-frogkick-12.png",
+      "sha256": "a14b20e8637274986ff105e3f519731d8f2740a4a97a1e2f35a6147b253bd74e"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/paired-frogkick-13.png",
+      "sha256": "813c7fb215d9247bac65eade073ee429963cd4add92c26b8783484b8fc19e980"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/paired-frogkick-14.png",
+      "sha256": "abaf0ccb6b32a9f87757d1114c06929b2e25097592b757e4e70190754b67d977"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/paired-frogkick-15.png",
+      "sha256": "ef288a1ec40dbb0c4b52d6a4371abd70a88d95e150ce2266e36f699b07aea448"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/paired-frogkick-16.png",
+      "sha256": "32e747e333082444fa97a84363ee8eab73b87f4b1b17ddf2672831aee3988d20"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/paired-frogkick-17.png",
+      "sha256": "1e045040ef63328e0f9424f0b5ceca920f6b749a16d0f2ee8f86432e46c1e7ea"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/paired-frogkick-18.png",
+      "sha256": "07acb577d16a891f79b44601ee7e0c8c41232546145beb40430ff2eee0a1d8a9"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/paired-frogkick-19.png",
+      "sha256": "42741aa73f3e03055fc8d4522ae329ff86bbe2f354390c40d71e152c264d3c11"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/paired-frogkick-20.png",
+      "sha256": "7c57ed9b3c217821ec63c3d8548dc66439ea6d04277e5a0e1804082970650e07"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/paired-frogkick-21.png",
+      "sha256": "4cc052a292e996dceaf37538956462de5b9ff1293d58ee9706e298f7b9cfdacf"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/paired-frogkick-22.png",
+      "sha256": "300e81df74a9a4283e66dc86fa4a7e431e850ab24bc3cbf982960c0d66e81a40"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/paired-frogkick-23.png",
+      "sha256": "0df8a83a243895239155d66491812ee75c9e8c181582a58cdc1eda5f01205d90"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/paired-frogkick-24.png",
+      "sha256": "1613be0565a28427ab55454ddf4eaa1204bcdaa1aa8adbc43389bc1e94477f23"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/paired-frogkick-25.png",
+      "sha256": "ff19fa5ba01c7d90bcc674691ee1c7c8f112c2ed042092b20d921326ced269cf"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/paired-frogkick-26.png",
+      "sha256": "4630ea00dcb601ebac984c7fd13beb14dbc195a78416250a24d918151a147f4a"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/paired-frogkick-27.png",
+      "sha256": "c6b318dcab5f9b2f788357d3523eb61458faccf281a370afb580539bfaf583a8"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/paired-frogkick-28.png",
+      "sha256": "988fa90fc1dbbcbd2122ea4adbaa4598a06febe2269681faeb2659950e4de6f5"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/paired-frogkick-29.png",
+      "sha256": "e75700ee20ed2b5b30914b77b5ca55a1c80f79d6e29461dc70acf9804ff598b6"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/paired-frogkick-30.png",
+      "sha256": "4fe8b7c2a2f2b48f175f4638b86d444762960166de7b26069db2cee6a7c1c290"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/paired-frogkick-31.png",
+      "sha256": "6eabb6befcd762d67f0bb534c771efbc60961ef4b72c2eb41444c3cdc7fb7303"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/paired-frogkick-32.png",
+      "sha256": "bd27c2952398c6e2eb08407ce055ed3cbc09eeb129e9503587052c54e9b27969"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/paired-frogkick-33.png",
+      "sha256": "1c3b2d7167f747ad81f6040e4394a04371852ca5b8f79176e0d485b31f0628fb"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/paired-frogkick-34.png",
+      "sha256": "57ca1e205b3aeef65a3ecb902a7d69c0497072aab79c1f290320d24e8a676131"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/paired-frogkick-35.png",
+      "sha256": "f3166e6b21765fc39f467d36026391e9097890e439dfe9962b39153360e171bc"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/n1/paired-frogkick-00.png",
+      "sha256": "300e1cd74cb31ff1c294624fabea230ee23d6500518b6cd74b8511fd80a74e82"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/n1/paired-frogkick-01.png",
+      "sha256": "cb6a3435078ba1eb2c3aa1914d243fd1b76760113103a8a200ee4714793b6ad6"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/n1/paired-frogkick-02.png",
+      "sha256": "673086b984a09099d67f57c96740cbb3e1f030067f1e7631a8cf44f8ebed8305"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/n1/paired-frogkick-03.png",
+      "sha256": "7ad384e03260b4839911127462a08049fdd53db590f4f5ab807fa1739568d624"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/n1/paired-frogkick-04.png",
+      "sha256": "797d6f80b1a2e503640a73547778729fcf43746d275aa8aaf2f398850e5bb2c1"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/n1/paired-frogkick-05.png",
+      "sha256": "d1ba8f95bb653a13ccd600e248f44ddd1e8ac9a66cd75b45afa74e4a108a3e2b"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/n1/paired-frogkick-06.png",
+      "sha256": "e66ebb58580f06006dd9ff8b4f065e385532bdd52b96395fca9cae533dbcb62b"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/n1/paired-frogkick-07.png",
+      "sha256": "9aa9d39934f180beb3a6cd83318de389948c57133c3e8a73bd884ce31dcb6b75"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/n1/paired-frogkick-08.png",
+      "sha256": "d9221f296eb152ca34fee369dc22a8a09bb6c5ff793dd55ca8816c1633d8ef8c"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/n1/paired-frogkick-09.png",
+      "sha256": "c11d954992283f7b710745db70dc318fb6c1aeca833b8e689a3fb70aa3990a29"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/n1/paired-frogkick-10.png",
+      "sha256": "a3ea28d38bb877f41f476ee94f7b4dd5a41bed152141e67066111133ffb515f2"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/n1/paired-frogkick-11.png",
+      "sha256": "d064e8197b906b5b06615ef8003f8ee9bd67c7022d49c943e7f6491f7064172d"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/n1/paired-frogkick-12.png",
+      "sha256": "dae869226317897b0d3f536409c3083b6524dfeb3d599243bcef6b6b768e3a24"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/n1/paired-frogkick-13.png",
+      "sha256": "e83f7f07144e52037244d58b0046df26e8095374c1818909ef3226c727236f40"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/n1/paired-frogkick-14.png",
+      "sha256": "a3ed4916833d96d9df2bcc7f2f0f44743590f02e862ad873afaa7c7bd698592b"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/n1/paired-frogkick-15.png",
+      "sha256": "d0ea0fd00c5edead11157c764f36815be3cf302179d8f4d45b7facb14ececfe3"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/n1/paired-frogkick-16.png",
+      "sha256": "2979f34d02bba3d8c06c9b3ea2f20fa633a0f2e441601456b413392db6e23e4e"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/n1/paired-frogkick-17.png",
+      "sha256": "50810c2893386179e46deec58de7e52956df0c0a8d390fdec7e5562d67ea9778"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/n1/paired-frogkick-18.png",
+      "sha256": "5baaddffea62d522c984169fe161333abb15038f237ba424d927ae4f0731f074"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/n1/paired-frogkick-19.png",
+      "sha256": "89c70aace7eecd2e0b99f005ec56a94c1a4456bc6e83139dc9c43e9e52c3d20d"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/n1/paired-frogkick-20.png",
+      "sha256": "2768ced77a90ba0819b838044911401c643f571df3eeb2e0fd6d03bf056a1fc0"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/n1/paired-frogkick-21.png",
+      "sha256": "b5fc145475cebcb8b9aacf87a47093a58da21a6bceda588e6eb335d4475def33"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/n1/paired-frogkick-22.png",
+      "sha256": "95c8c92b4c393343986fd0ff0c5427790a09d630ff1cc0f6c22012dcbe8c085b"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/n1/paired-frogkick-23.png",
+      "sha256": "f25d07068638cf33549bb7d5295c49c807acc67d978e83356e6e5e5224ddbe89"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/n1/paired-frogkick-24.png",
+      "sha256": "e34fae3951707e989e821f8b2d71b000fbc8894aaac3e4ffd9d187a1e7f268e7"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/n1/paired-frogkick-25.png",
+      "sha256": "58ef5d171e6173aa0b5b3b1d32771ea29cf1abf911f7ffd9c2c18440b5051f0b"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/n1/paired-frogkick-26.png",
+      "sha256": "4e886985becab779ae8802e43b03450b33c5a2eec846f21656bb65a499342317"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/n1/paired-frogkick-27.png",
+      "sha256": "714a9ea1576d5acd75b5e111a0acb0e697b69b6d26f624d560cf324acddce61f"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/n1/paired-frogkick-28.png",
+      "sha256": "435c81dfff4e09c18d1c63786f0ac53dc13f9795e0b9f502105ccb1707366d15"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/n1/paired-frogkick-29.png",
+      "sha256": "f8c651ab32c3bc2077a117ff73d9be192f0edabcdc16fbfdbb0f60e47cc066c4"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/n1/paired-frogkick-30.png",
+      "sha256": "4f1f928c5e8462355f810be6dbcef4d3b3f63e7c68d54a095510aa9fbf06e211"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/n1/paired-frogkick-31.png",
+      "sha256": "ae1c072ec6ec1f484dd53a4498338359fe1ec21247be42cb7ec430f7dd27255f"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/n1/paired-frogkick-32.png",
+      "sha256": "393bb00bd160960b4d53c2c23755391f9f5ccb6d42abd94d5e94a980cadc1142"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/n1/paired-frogkick-33.png",
+      "sha256": "f9ecffc7ef95a1dda7f805b6535cf983d7f6b978169bf5d5ab833b89d5b2cfee"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/n1/paired-frogkick-34.png",
+      "sha256": "b3e6eb04c2f27e4360abf716ec1670bc60b402bfab55c698caa2894a3d5936e2"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/n1/paired-frogkick-35.png",
+      "sha256": "f82980b16ddd66413b4b07904f930dff99367fa5c0e8ca9a8b5907c387281cbc"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/frogkick-reference-sheet.png",
+      "sha256": "1a3dfe9bba2d1757f632a821d31a728c3c7b04d07e9a100cbae0184187b6e5db"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/frogkick-kuluu-sheet.png",
+      "sha256": "90a5762c1da5f5658d49f005b927a292e9141f10487ba6085960b9c1e0396594"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/n1/funguar-received-relay.json",
+      "sha256": "d579a81cc98d90acbf3559816ec2f95f974fc86961b95e1ca76ce04e576f0dec"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/funguar-model.json",
+      "sha256": "259301b02c2e123f45c77c04cdb44c1b639274b7e0b5ac3351e606c94f7b87f4"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/worm-model.json",
+      "sha256": "3e3c7719b68ab3e9419210efcf9822e8748fe0e2b8f2125ce66696739f081f0c"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/reference/launches/baseline-gef62jf_/runtime/reference-profile.json",
+      "sha256": "432025460e3c70fe0387c0812ee72625da2533115aedd0bc53dfd05b04dabfd6"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/effective-settings.json",
+      "sha256": "fc71ab8cb3b29570922c40293b562d07bbfdeab0adc01fedccda84606cc4a820"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/n1/home/Library/Application Support/kuluu/graphics.json",
+      "sha256": "434078c45f170bb75e578fcc506a227faa5cd4e171db706a09d87e3a5ab7577a"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/requests.jsonl",
+      "sha256": "51904c71ed7051dba63b65eaea4fed9f6faef77b6b4a44dae4bbea76be7c0168"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/n1/requests.jsonl",
+      "sha256": "f6f7a72160fb0ed2fd992c12f15ebc98b54bf5aaa37f0d6637bf75afdeb436d2"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/r1/paired-frogkick-frame-trace.json",
+      "sha256": "24a9d4236f85cb3d16c6940402c800bf609b207bd91001b0e6d9349366e0bac2"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/headless-cleanup-result.json",
+      "sha256": "3a5924109418333349873bf9a7d690734c44e80acba38d80a1467cd105c76b6d"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/character-13-restore-result.json",
+      "sha256": "c1e855146eafd912bb15622284a0d9aaaf640df969f5a805739e69c2df425d5b"
+    },
+    {
+      "path": "artifacts/monster-families-cdx27/character-14-restore-result.json",
+      "sha256": "6299284b8a2f0b262271c38203bc6d5bfbbda47c6438f3b88df27f970dc50d98"
+    }
+  ]
+}
