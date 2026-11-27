@@ -1,0 +1,141 @@
+diff --git a/runtime/portable/dsound.c b/runtime/portable/dsound.c
+index a2a354c..7ed38d0 100644
+--- a/runtime/portable/dsound.c
++++ b/runtime/portable/dsound.c
+@@ -20,6 +20,7 @@
+ #include "gthread.h"
+ #include "gwin.h"
+ #include "kobj.h"
++#include "plat.h"
+ #include "thunk.h"
+ 
+ #define DS_OK 0u
+@@ -77,6 +78,32 @@ static uint32_t g_ds;      /* the IDirectSound8 object */
+ static int32_t g_ds_refs;
+ static uint32_t g_vtbl_ds, g_vtbl_buf, g_vtbl_notify;
+ static float g_master = 1.0f;
++static SDL_Thread* g_null; /* FFXI_NULL_AUDIO=1: the mixer's clock, with no output device */
++
++/* FFXI_NULL_AUDIO=1 and FFXI_SOUND_LOG=1 (off by default): see null_sink and sound_log */
++static int env_on(const char* name)
++{
++    const char* e = getenv(name);
++    return e && *e == '1';
++}
++
++/* FFXI_SOUND_LOG=1: one line per buffer started or stopped, for comparing what plays without speakers.
++ * t is wall-clock milliseconds since 1970. The hash is FNV-1a of the buffer's samples at Play, so a sound played again prints the same hash. */
++static void sound_log(const char* what, const Buf* b)
++{
++    static int on = -1;
++    if (on < 0)
++        on = env_on("FFXI_SOUND_LOG");
++    if (!on || !b)
++        return;
++    uint32_t h = 2166136261u, size = b->data ? b->data->size : 0;
++    const uint8_t* m = size ? GUEST_PTR(b->data->mem) : NULL;
++    for (uint32_t i = 0; i < size; ++i)
++        h = (h ^ m[i]) * 16777619u;
++    rt_log("[sound] t=%llu %s buf=%d bytes=%u rate=%u ch=%u bits=%u loop=%d vol=%d pan=%d hash=%08x\n",
++           (unsigned long long)plat_wall_ms(), what, (int)(b - g_bufs), size, b->freq, b->channels,
++           b->bits, b->looping, b->volume, b->pan, h);
++}
+ 
+ static const uint8_t IID_IUnknown[16] = { 0, 0, 0, 0, 0, 0, 0, 0, 0xC0, 0, 0, 0, 0, 0, 0, 0x46 };
+ static const uint8_t IID_IDirectSoundBuffer[16] = { 0x85, 0xFA, 0x9A, 0x27, 0x81, 0x49, 0xCE, 0x11,
+@@ -195,10 +222,38 @@ static void SDLCALL audio_callback(void* user, SDL_AudioStream* stream, int addi
+     }
+ }
+ 
++/* The mixer at the normal rate, 10 ms at a time, into nothing: cursors and notifications move as
++ * with a device, and no device is opened. */
++static int SDLCALL null_sink(void* user)
++{
++    (void)user;
++    float chunk[2 * 480];
++    Uint64 next = SDL_GetTicksNS();
++    for (;;)
++    {
++        SDL_LockMutex(g_mix);
++        mix(chunk, 480);
++        SDL_UnlockMutex(g_mix);
++        next += 10000000u;
++        Uint64 now = SDL_GetTicksNS();
++        if (next > now)
++            SDL_DelayNS(next - now);
++        else if (now - next > 100000000u)
++            next = now; /* stalled: do not catch up in a burst */
++    }
++    return 0;
++}
++
+ static int audio_open(void)
+ {
+-    if (g_stream)
++    if (g_stream || g_null)
+         return 1;
++    if (env_on("FFXI_NULL_AUDIO"))
++    {
++        g_null = SDL_CreateThread(null_sink, "dsound-null", NULL);
++        rt_log("[recomp] dsound: %s\n", g_null ? "null audio sink (FFXI_NULL_AUDIO=1): 48000 Hz, no output device" : SDL_GetError());
++        return g_null != NULL;
++    }
+     if (!SDL_InitSubSystem(SDL_INIT_AUDIO))
+     {
+         rt_log("[recomp] dsound: SDL audio: %s\n", SDL_GetError());
+@@ -530,8 +585,11 @@ static void DSB_Play(Guest* g)
+     Buf* b = buf(ARG(0));
+     if (b)
+     {
++        int was = b->playing;
+         b->playing = 1;
+         b->looping = (ARG(3) & DSBPLAY_LOOPING) != 0;
++        if (!was)
++            sound_log("play", b);
+     }
+     SDL_UnlockMutex(g_mix);
+     RET(b ? DS_OK : DSERR_INVALIDPARAM, 4);
+@@ -615,6 +673,7 @@ static void DSB_Stop(Guest* g)
+     {
+         b->playing = 0;
+         notify_stop(b);
++        sound_log("stop", b);
+     }
+     SDL_UnlockMutex(g_mix);
+     RET(b ? DS_OK : DSERR_INVALIDPARAM, 1);
+diff --git a/runtime/portable/k32_io.c b/runtime/portable/k32_io.c
+index 32e1ca5..d191a71 100644
+--- a/runtime/portable/k32_io.c
++++ b/runtime/portable/k32_io.c
+@@ -189,6 +189,23 @@ static void trace_miss(const char* api, const char* path)
+         fprintf(stderr, "[trace] %s failed: %s\n", api, path);
+ }
+ 
++/* FFXI_SOUND_LOG=1: the guest path of every music (.bgw) or sound effect (.spw) file opened */
++static void trace_sound_open(const char* path, uint32_t handle)
++{
++    static int on = -1;
++    if (on < 0)
++    {
++        const char* e = getenv("FFXI_SOUND_LOG");
++        on = e && *e == '1';
++    }
++    size_t n = on ? strlen(path) : 0;
++    char ext[4] = { 0 };
++    for (int i = 0; n > 4 && i < 3; ++i)
++        ext[i] = (char)(path[n - 3 + i] | 0x20);
++    if (n > 4 && path[n - 4] == '.' && (!strcmp(ext, "bgw") || !strcmp(ext, "spw")))
++        rt_log("[sound] t=%llu open %s handle=%08x\n", (unsigned long long)plat_wall_ms(), path, handle);
++}
++
+ static void sh_CreateFileA(Guest* g)
+ {
+     char host[1400];
+@@ -218,6 +235,7 @@ static void sh_CreateFileA(Guest* g)
+         RET(INVALID_HANDLE, 7);
+     }
+     uint32_t h = k_new(K_FILE, f, file_close);
++    trace_sound_open(ARGS(0), h);
+     gt_set_error((disp == 2 || disp == 4) && existed ? ERROR_ALREADY_EXISTS : 0);
+     RET(h, 7);
+ }

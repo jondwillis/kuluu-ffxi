@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "origin": "survey-61fc worker w18, 2026-11-15",
+  "source_evidence": "artifacts/parity-survey-61fc/w18/reference-null-audio-sound-log.patch",
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "sha256": "2d8426900c332ddb2bb8d14f635002af943a70581dbdb9e7a2d51597e82a73ae",
+  "license": "silent-sound-diagnostics.LICENSE",
+  "reuse": "Exact retained platform-host patch; no generated or original game code included.",
+  "application": [
+    "Create isolated pinned reference worktree.",
+    "Apply this patch in that worktree.",
+    "Build canonical app with limited parallelism.",
+    "Launch through run-reference.py --silent-audio, with FFXI_SOUND_LOG=1.",
+    "Require supervised null-sink marker and record effective settings."
+  ],
+  "limitations": [
+    "Buffer starts occur only on not-playing to playing transitions.",
+    "File opens identify files, not every cached replay.",
+    "Hash equality and nearby file opens alone do not establish universal sound identity.",
+    "No acoustic onset or waveform comparison is established."
+  ]
+}
