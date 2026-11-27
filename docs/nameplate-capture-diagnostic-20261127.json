@@ -281,6 +281,44 @@
         "cleanup": "Key-up and reset on each owned persistent key-drive connection."
       },
       "scope_limit": "AA Off only; no same-process hide/unhide transition or debug-counter matrix; source identity still diagnostic."
+    },
+    {
+      "id": "f",
+      "directory": "artifacts/nameplate-cdx27-f",
+      "pid": 72771,
+      "route": "offscreen_image",
+      "control": "Frozen executable with parked window and requested MSAA4.",
+      "observed_output": "Full self and Neigepance labels retained in the two-label frame and all six inspected repeat cycles.",
+      "effective_graphics_difference_from_AA_Off": {
+        "fidelity": [
+          "Reference",
+          "Enhanced"
+        ],
+        "anti_aliasing": [
+          "Off",
+          "Msaa4"
+        ]
+      },
+      "settings_scope": "Changing anti_aliasing to Msaa4 automatically selects Enhanced fidelity. Other effective graphics fields equal the AA Off profile. This is an explicit host diagnostic variant.",
+      "retargeted_cameras_per_capture": 1,
+      "restored_cameras_per_capture": 1,
+      "captures_before_excluded_followup": true,
+      "capture_sha256": {
+        "msaa4-offscreen-initial.png": "60fc58064d146883ad7219716e6114c624620ecf4fe02eb0bd2f02ec4e647dd2",
+        "msaa4-both-labels.png": "d25f5b68d01d41406c4aae63d12c9f05d575059326735213b0aaeebeb0a54c7c",
+        "msaa4-repeat-0.png": "6cd54ecc119b003fceec237b143dd45d8c56e54e64b4d28a09f32e3eb04360e9",
+        "msaa4-repeat-1.png": "8d5b436237b5f6b628fac202023f70579075793c2eb213c3aee28accfb7ac9e2",
+        "msaa4-repeat-2.png": "ce58687d818e089d572260e62dddae93b1e4535e847c3bbf59694d91442dc920",
+        "msaa4-repeat-3.png": "67413cc776adadc841380eaf940bc2a8d9399fc11312a79041529ede75e5664f",
+        "msaa4-repeat-4.png": "e1f08e60031eaaeb776a24bd852891734f7d5fc9c59b106cab6bd56746c7aa46",
+        "msaa4-repeat-5.png": "71a4690990b4cef43d5b5ec269947bdca206598b8e3cce39cd7892cd93f9f440"
+      },
+      "inspected_montage": "artifacts/nameplate-cdx27-f/repeat-label-montage.png",
+      "exit": {
+        "returncode": 0,
+        "exe_unchanged": true
+      },
+      "shutdown_scope": "Agent shutdown request did not end the prior process before follow-up admission. Normal key-drive close then exited0."
     }
   ],
   "pending": {
@@ -292,7 +330,7 @@
       "Qualify relevant MSAA variants, wall/depth control and unchanged HUD.",
       "Establish source-identified acceptance executable."
     ],
-    "current_next_step": "Repeat on the root source-identified candidate, then qualify live occlusion/MSAA and debug counters if the omission recurs."
+    "current_next_step": "Wait for account reservation expiry, then repeat on the root source-identified candidate. Preserve live occlusion and debug-counter limits."
   },
   "implementation": "No production source edit.",
   "excluded_trial": {
@@ -322,5 +360,22 @@
     "Unfocused blank output is a separate launch-activation limitation under the frozen executable.",
     "Existing offscreen-image path retained the self label and restored its camera in two captures.",
     "Current evidence does not reproduce the original nameplate omission or establish its historical cause."
-  ]
+  ],
+  "excluded_trial_g": {
+    "scope": "Excluded diagnostic attempt; no captures accepted.",
+    "cause": "Launched before prior process exit was confirmed. Port9641 and agent socket still belonged to prior own PID72771. Candidate PID75729 could not own its agent socket.",
+    "cleanup": "Sent SIGTERM only to own candidate PID75729 because normal socket controls targeted prior PID. Requested normal key-drive close only from verified prior listener PID72771.",
+    "fixture": "No intentional fixture mutation; account reservation requires checked logout.",
+    "exit": {
+      "returncode": -15,
+      "exe_unchanged": true
+    }
+  },
+  "cleanup_after_g": {
+    "own_processes": "PIDs72771 and75729 confirmed absent. Port9641 has no listener.",
+    "account_session_count": 1,
+    "reservation_scope": "Forced follow-up exit can leave a stale server reservation. No further login until count returns to zero. Lease retained.",
+    "stored_pose": "Exact initial narrow pose retained.",
+    "driver_admission_fix": "Require absent agent socket, successful exclusive control-port bind, and account session count zero before launch."
+  }
 }
