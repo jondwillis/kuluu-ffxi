@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.32.3",
+  "date": "2026-11-27",
+  "scope": "Ordinary untargeted Commands entry, five-row presentation, qualified continuations and return paths. Other contextual menus retain separate acceptance.",
+  "reference": {
+    "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "ffximain_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "executable_sha256": "966d048a2434e88b0cd49e6a4c07f7e097ba2e42428465e6a78b65d07e2026d1",
+    "host_changes": "lg9.16 bounded pointer adapter plus marker-gated observation of natural window/metric/cursor/conversion calls; no guest behavior edits. lg9.10 records observer provenance.",
+    "profile": "baseline-din0q1sw",
+    "settings": "All 36 launcher-managed scalars matched live before input. 1280x720 at 30 FPS, baseline enhancements disabled, built-in control only, no overlays or replacements.",
+    "user": "Private game namespace with empty USER sealed before launch. Shared installation USER untouched."
+  },
+  "kuluu": {
+    "source": "2ba2f436 plus root-owned catalogue grid patch",
+    "executable": "target/idx-implement-d67a-flex/debug/kuluu",
+    "sha256": "f750a7daf5fe1df2d1c12cc9981d087db02dfdb4d8de73715439ec1f0ddd6ce2",
+    "patch": "artifacts/cdx27-flex/candidate.patch",
+    "patch_sha256": "050898d79cfbf3acd762d3a313817c989d3a7f2bdecf7deeb21d78a3796232aa",
+    "build_receipt": "artifacts/cdx27-flex/build-receipt.json",
+    "profile": "baseline menus; isolated Reference Minimum30FPS,UIscale1,1280x720 logical,2560x1440 backing, muted.",
+    "keyboard": "Standard default for paired run; field run explicitly saved Standard with no overrides.",
+    "identity": "No executable copies, renames or rebuilds occurred while reading frozen target."
+  },
+  "fixture": {
+    "pair": [
+      "Surveyfivr (char 17)",
+      "Surveyfivn (char 18)"
+    ],
+    "zone": 230,
+    "pose": {
+      "x": 159,
+      "elevation": -2,
+      "z": 130,
+      "heading": 0
+    },
+    "jobs": "SCH99/WHM49",
+    "normalization": "Owned18 inventory, unlocked jobs and MP temporarily matched17 after complete offline32-table snapshots.",
+    "eligibility": "Ordinary in-zone World, no target, no engagement; both normal floor and loaded Liaison inspected.",
+    "excluded": "Crowded original159,158.7 trials selected nearby PCs. Post-warp Kuluu chat receipts were retired; those Chat-right attempts are diagnostic only.",
+    "fresh_chat": "Fresh Kuluu connection published non-null chat sources at zone_generation2. Linkshell1Surveyls, Linkshell2absent and Unityabsent matched reference."
+  },
+  "observations": [
+    {
+      "case": "uncrowded-empty and oldpoint",
+      "input": "One click at900,500 or480,380 from World.",
+      "reference": "Frame samples1-6 World;7-23 playermo. Twenty-two advancing fresh capture receipts sealed per flow.",
+      "kuluu": "Commands five rows at Chat, input_mode menu, no target.",
+      "conclusion": "Matched World-to-Commands transition. Current matched fixture does not reproduce the earlier unpaired Say endpoint."
+    },
+    {
+      "case": "matrix-open / magic-right",
+      "reference": "Chat,Magic,Abilities,Trust,Items. FirstChat; corresponding help, side indicators and one active pointer.",
+      "kuluu": "Same membership/order, firstChat/help, side indicators and one focused pane.",
+      "presentation": "Owned scalable typography and flex MenuList replace bitmap pills. User shared-style direction supersedes earlier exact bitmap/two-pixel replication.",
+      "geometry": "Collapsed visible Chat center about628/627 and Items692/691 logical. Chat growth moves both panels above their chat regions."
+    },
+    {
+      "case": "hover-items",
+      "input": "Motion only over Items.",
+      "result": "Both focus Items with Use an item help and retain Commands; no submenu activates."
+    },
+    {
+      "case": "click-items-effective / click-items-center",
+      "reference": "Raw68,662 yields original internal68,691 before inventor activation. Visible collapsed Items center near692.",
+      "kuluu": "Logical68,691 activates the visible Items row. Both show8/29 inventory with Apple Pie first; Escape restores Items focus.",
+      "conclusion": "Normalized game/UI coordinate activation matches. Raw host-coordinate equality is not an acceptance criterion.",
+      "adapter_limit": "Reference raw68,692 only focused Items. lg9.17 owns the unresolved host-to-game transform; no Kuluu hitbox displacement follows."
+    },
+    {
+      "case": "pointer-chat-final / pointer-chat-return",
+      "result": "Each effective visible Chat point opens an empty Party editor. Escape goes directly to World; no text is sent.",
+      "limit": "Chat logs had expanded during this case; recorded row coordinates differ from collapsed Items. No fixed raw-coordinate equivalence claimed."
+    },
+    {
+      "case": "fresh-chat-right / fresh-party-editor / fresh-party-return",
+      "result": "Right opens seven Chat choices. Party Enter opens empty Party; Escape returns CommandsChat. Direct Chat Enter retainsParty; Escape returnsWorld."
+    },
+    {
+      "case": "magic-right / magic-white / magic-white-return / magic-direct / magic-direct-return",
+      "result": "Right opens seven Magic categories atWhite. Enter opensWhiteMagic. Escape returns directly CommandsMagic. DirectMagic enters list; Escape restoresMagic.",
+      "safety": "No spell was confirmed."
+    },
+    {
+      "case": "ability-category / ability-list / ability-list-return / ability-category-return",
+      "result": "Abilities opens five categories atJobAbilities. Enter opens DivineSeal-first list; Escape returns categories, then CommandsAbilities.",
+      "safety": "No ability was confirmed."
+    },
+    {
+      "case": "trust-list / trust-return / items-keyboard / items-keyboard-return",
+      "result": "Trust listsShantotto,Kupipi; Escape restoresTrust. Items Enter opens inventory; Escape restoresItems.",
+      "safety": "No Trust was summoned or item used."
+    },
+    {
+      "case": "inactive-ls2 / inactive-unity / say-editor-restore / say-restore-return",
+      "result": "Unavailable LS2 andUnity remain focusable but Enter leaves selector open. Say restored both; emptySay Escape returns CommandsChat."
+    }
+  ],
+  "keyboard_fallback": {
+    "reference_record": "docs/world-keyboard-november-observations.md; commits6c7bc83,45b1aa7; sameNovemberpin/game andStandard.",
+    "scenario": "Owned18 fresh login at retained WestRonfaure100 position(-432,-50.24,368). Normal floor, World/in_zone/gen2/no_target inspected.",
+    "result": "FirstEnter acquiredScarabBeetle. After clear and1.5sRight, Enter acquiredCarrionWorm. Four further bounded.35sRight turns reached no-target five-rowCommandsChat.",
+    "alternate": "EscapeWorld; StandardNumpadEnter opens samefive/no_target; EscapeWorld.",
+    "limit": "Dynamic actors and exact camera orientation differ from stored reference. This verifies fallback behavior, not the full acquisition predicate.",
+    "cases": [
+      "kuluu-field/field-initial",
+      "kuluu-field/field-search-4",
+      "kuluu-field/field-numpad-enter",
+      "kuluu-field/field-numpad-return"
+    ]
+  },
+  "architecture": {
+    "model": "WorldCommandsPlugin publishes stable provider rows and validates actor, zone, source and session identity before effects.",
+    "ordering": "Provider publication precedes shared navigation effects; chained session/publish/effects/session/publish retires old row events.",
+    "presenter": "QuickCommandsPanelPlugin uses shared owned MenuListPlugin with flex layout and single focused pane.",
+    "superseded_gate": "Commands no longer requires the prepared bitmap CPU/GPU presenter. Bitmap atlas-loss/readable-fallback and GPU-warmup acceptance are superseded for this owned vector panel.",
+    "retained_gates": "Catalogue child lists retain independent asset/GPU gates and scoped coverage. Missing required capabilities revoke Commands takeover.",
+    "cleanup": "OnExit InGame resets Commands; shared navigation owns close/reopen and stale projection rejection."
+  },
+  "verification": {
+    "renderer": "Parent stable-source immutable test binary: world_commands11,quick_commands5,menu_navigation18; all passed. Ten explicit NovemberDAT cases passed separately.",
+    "native": "Combined v7 library: world_commands 15 plus 10 explicit ignored/DAT, target_action 6, provider_menu::tests 17, screen_edge_bridge_tests 2, preserved mouse_control_and_camera_view 1. All 51 passed; another 20 map checks passed. Initial --bin selection 0 is excluded.",
+    "build": "Parent full application build passed for frozen executable.",
+    "paired_rendering": "All named frames inspected directly. No scorecard promotion inferred from passing tests.",
+    "native_receipt": "artifacts/cdx27-badges/native-test-results.json",
+    "source_scope": "Native tests used defc8ef2 plus badge, screen-edge v7 and root lint changes. Commands owner/interfaces match the earlier frozen paired source. Broader session naming and optional edge-camera dependencies differ.",
+    "remaining": [],
+    "strict_lint": "Root strict production Clippy passed kuluu-render and kuluu with --no-deps,-Dwarnings on combined v8 source plus lint commit 28ef49f1. V8 changes one module comment from the tested v7 bodies.",
+    "combined_app": "V8 app 3e02ad48 compiled, passed root in-zone startup and owned18 world/Commands entry/return. Exact source receipt: artifacts/cdx27-badges/combined-app-receipt-v8.json. Prior c9495a7c startup failure remains excluded.",
+    "current_source_corroboration": "artifacts/commands-cdx27-20261127/current-v8-corroboration.json",
+    "independent_camera_limit": "V8 has a separately identified screen-edge Config polarity defect and lacked actual focused-window eligibility. Those findings belong to vxne.21; these captures establish Commands UI behavior only."
+  },
+  "packet_scope": {
+    "reference": "Passive packet_out after fixture warp/reset recorded only0x015(3575); zero0x01A/0x0B5.",
+    "kuluu": "Fresh paired log contains one initial-login0x01A(sequence8, before menu cases). No later0x01A or chat send from menu checks.",
+    "claim": "No spell,item,ability,Trust or ordinary chat submission. GMfixture commands precede canonical comparison scope."
+  },
+  "cleanup": {
+    "database": "Original17/18 dumps restored byteexact across all32 charid-bearing table scopes each. Offline guarded transactions used UPDATE for chars; no charsDELETE/REPLACE.",
+    "user": "Private USER generated files archived under ignored evidence; namespace restored empty exactly.",
+    "processes": {
+      "reference12546": "normalexit0",
+      "kuluu12331": "normalexit0",
+      "kuluu58413": "Serverlogout succeeded; accountoffline and socketsclosed. AppExit/windowdestroyed teardown stalled; owned residual process terminated143.",
+      "kuluu15192": "normalshutdownexit0; cleanwinit/tokio/main checkpoints"
+    },
+    "frozen_hash": "Unchanged f750a7da after all readers exited. Exact four PIDs absent.",
+    "leases": "All account,port,foreground and reference-build leases released. Active documentation lease retained until handback.",
+    "clock": "No clock mutations in these comparisons."
+  },
+  "followups": {
+    "pointer_adapter": "kuluu-next-lg9.17",
+    "shutdown_residual": "kuluu-next-opq"
+  },
+  "evidence_root": "artifacts/commands-cdx27-20261127",
+  "evidence_manifest": "artifacts/commands-cdx27-20261127/evidence-hashes.json",
+  "limits": [
+    "No whole-client fidelity claim. No target-specific Commands scorecard row is promoted.",
+    "External owned actors and effect chat changed between some screenshots. Quiet matched slice and collapsed layout cases are identified explicitly.",
+    "No source code changed for this verification.",
+    "The current-source corroboration uses supported focus-independent key-drive input. It does not qualify camera behavior."
+  ],
+  "status": "Complete existing Commands acceptance. No production source change was required."
+}
