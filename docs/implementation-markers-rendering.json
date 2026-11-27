@@ -1,0 +1,1644 @@
+{
+  "schema_version": 1,
+  "scope": "Review of all 135 retained Rendering hits in the implementation-marker scan. Repeated placeholders are grouped by their current rendering contract; explicit gaps are linked to owning Beads.",
+  "reference_boundary": "No client, reference executable, account, settings, database, server, or game asset was changed or driven. This lexical/source audit makes no paired fidelity claim.",
+  "source_commit": "6f0b629a86da558b6b732ef38123ccecab142eb2",
+  "scan": {
+    "path": "artifacts/implementation-marker-audit/hits.json",
+    "sha256": "7413abc79625c7b8efae55c544b0b66858e7b5baf738b64d44a4e7a5fda81030"
+  },
+  "source_sha256": {
+    "kuluu-render/src/celestial_particles.rs": "cc8dd116fe5429bff8131e3e2a1959e4c0d2e43fdea6a7b4a39129e2f1dc0142",
+    "kuluu-render/src/character_shadow.rs": "7e124111f31314848b15fd1d9985f5255cf6cfdbd7969e69f56701ecec575027",
+    "kuluu-render/src/cutscene_camera.rs": "33ad1f24eb79ca4f6297eb3fc86a45372e33d405eed0f2c3a2e61b4e87e83dbf",
+    "kuluu-render/src/dat_mzb.rs": "92b836fb3c83472fe1e279ead2631e25be9a06970f8a98afe92f1ce11ebcf420",
+    "kuluu-render/src/ffxi_actor_render.rs": "6a9f3d75da44e8079f151782b8570cbcbfe91f0974e2f483d0fbf74c0b2c264d",
+    "kuluu-render/src/graphics/settings.rs": "7e8f427bc4ea117d36f0ba5a1a8bd57aae40ccbd7cebd72a381f3dc52bfaf825",
+    "kuluu-render/src/hud/auction.rs": "513c698627dbf6df05d56fe213c356742dd8020bc9af0abb9cd23f0849275096",
+    "kuluu-render/src/hud/bazaar_view.rs": "d8931716460610f85a599172133efe7951ea814e920522d9fd2ffa7bd36998cd",
+    "kuluu-render/src/hud/catalogue_menu.rs": "502305d023324ec212f9ac00db43a2328a3ef2d2529c01de7290fa834a6bf7de",
+    "kuluu-render/src/hud/check_view.rs": "98a97b0998722b19f7babc5c9ff33c19d58ac8febade7aaf0f6ccefccf57e464",
+    "kuluu-render/src/hud/delivery.rs": "c06d8c2ec8c1470b85db413cbd5264cd58fc883078eebeecbcd55bb8e87e34c0",
+    "kuluu-render/src/hud/dialog.rs": "635d8834f273969b966e6df69230bc05e65e964aa703e6af426e1878dc02df46",
+    "kuluu-render/src/hud/entity_hover_card.rs": "3f1785b22b1e7cb66d9051832024eabd7ceb82410263ddae3ffb97b61be8fa02",
+    "kuluu-render/src/hud/equipment_screen.rs": "f0240f8de4bdc892749fc15ddf2846c400b1589f70cc95349e2476b176ac1de0",
+    "kuluu-render/src/hud/equipment_screen/pointer.rs": "146edd2a159437a5bb18504d298692d3573e28ab46e48a3434e10cfc65d338f8",
+    "kuluu-render/src/hud/item_grid.rs": "057f9b9b16415e07139f7af1d36d276dad47724bc80062d30a33da0338da89ab",
+    "kuluu-render/src/hud/item_screen.rs": "c7953367c03d89ecc9b09d7926e5b6e7e6f32304c9843df4bd8762127d92eef1",
+    "kuluu-render/src/hud/item_screen/pointer_tests.rs": "9890cb8d0c6e35b3eea664a37a3bcd815bf1d50edb40934f9f4c7b3a03b7f294",
+    "kuluu-render/src/hud/item_ui.rs": "1ec35c8e54d41561fca112f313b40007119b5507c7a49ec63be1fee958f0fc77",
+    "kuluu-render/src/hud/map_screen.rs": "4ff452cb0908cf3b5bc3c3b8b79d194373450e93b9ac303be09669392bf5a812",
+    "kuluu-render/src/hud/menu.rs": "0c332755d79a95ab2f874f993cd7245ddce8ff210eeb50b46d06e0be83ce9f78",
+    "kuluu-render/src/hud/party_frame.rs": "37d8fb325ad5ce3d9a41fe13912acad6164fccb2dacc4e4f52959ad2b193602c",
+    "kuluu-render/src/hud/self_fishing.rs": "286b828a2b75c523f40dfc1044803070ec257c5fcad7c7a001fd7b7c9f89c676",
+    "kuluu-render/src/hud/shop.rs": "0054b83604f990938eaf7463f91c27197264be224b5c7398122888719296b903",
+    "kuluu-render/src/hud/status_ribbon.rs": "d6e876169e39de1e029c051336f575c006ee4883bc85b73299d9c7343273159d",
+    "kuluu-render/src/hud/trade.rs": "798a680cb3649c38b9682a7c9c766fd9abecbed897111383dfe98e2dfda5003e",
+    "kuluu-render/src/hud/vana_clock.rs": "b173cef29ccdb41b3366bb5d4b2175c7ff157e0e48332a0289bc3299daab9aaa",
+    "kuluu-render/src/hud/view_house.rs": "21e737b77423a4e71559135dfa54fb2c868b47f8646fd1fda2a53b4f8ba70052",
+    "kuluu-render/src/minimap/input.rs": "212bea6500e912e1ec288adf0eb4998b71be0c86bf94909d5ce58fdaaa6c7c27",
+    "kuluu-render/src/minimap/mod.rs": "a110f79da551033a676fca4c1f729a7c60f3058881bbb524f90e0d812f0b0811",
+    "kuluu-render/src/mouse.rs": "8c7c944ea0e66d265f187b7c77776afca93b81df86aa02bb3712fd7a9b2972e8",
+    "kuluu-render/src/nameplate_billboard.rs": "ef680ee448e8aa0574d05d9d4b1196cf47607dd735163845ba22d080ac2c5a70",
+    "kuluu-render/src/nameplate_color.rs": "276d8b55b0a3e1ab079636059f316a45f5a160ff9196cab918cf6133effae16c",
+    "kuluu-render/src/nameplate_marker.rs": "f9a91eea36d1ca23833f4c773c46900da2491153d77be1886113b2b157d39c68",
+    "kuluu-render/src/particle_sim.rs": "229348905e04bf81ca5c011f20b67af51a50936452d63c50f68861049d5ade5e",
+    "kuluu-render/src/picking.rs": "d209e7bd4e8e500c9d820238064aad9ceb98bd2ba8872b426e8e922268b9c596",
+    "kuluu-render/src/scene.rs": "c34c58f2ce819cb6b7da502e2ad5c988582a0abd67dc5f930acf50bb94833bc4",
+    "kuluu-render/src/scheduler_runtime.rs": "21c51fffc8e4ced36cc01401ed39f5625a97806464f1a70c3849428215dcc7b9",
+    "kuluu-render/src/skybox.rs": "2a5e839b2a987779ce9256a5a0f8e44940b5b5707bc9663629f24400b0650e41",
+    "kuluu-render/src/skybox.wesl": "83fbc2957ca67a168790ee5ae06d31b009234e7b985839c86e4c82c86f0bae2a",
+    "kuluu-render/src/sub_area_activation.rs": "d4a8021d15bc3788201647eb00ac02e4e0a20c7d18a3a65840c06156fe1d5cdb",
+    "kuluu-render/src/weather_particles.rs": "845c4d5ced9b6493cb6227febbfcc8301a340fabb3974884f3f8fff2b93345bc",
+    "kuluu-render/src/zone_particles.rs": "30a9d2aa5fe2b342927cdea4c6f95c6eebf332e0966fb7048dd89eca65e47449",
+    "kuluu-render/tests/rabbit_tester.rs": "f3c0e6df92a43a117f411288b0a57d9d893bde5d0d3c141275ae01e801a72400"
+  },
+  "missing_source_paths": [
+    "kuluu-render/src/hud/quick_action.rs"
+  ],
+  "disposition_definitions": {
+    "data_contract": "An explicit empty, fallback, or sub-area-shell state handled by current code.",
+    "ecs_sentinel": "Bevy Entity::PLACEHOLDER used as an unbound/sentinel entity ID.",
+    "evidence_limit": "A source caveat that does not prove a reference behavior or current runtime failure.",
+    "layout_sentinel": "Placeholder content used only to preserve UI geometry.",
+    "stale_source_snapshot": "The retained scan text or source file no longer exists in the current checkout.",
+    "test_fixture": "Synthetic or integration-test data used to exercise a path.",
+    "tracked_runtime_gap": "A known current visual gap linked to an actionable existing or new Bead.",
+    "transient_spawn_state": "A temporary value replaced by the existing load/camera tracker before normal rendering.",
+    "transparent_asset_sentinel": "An intentionally transparent image handle reserved for empty/deferred UI artwork.",
+    "upstream_only_example": "A TODO located in an upstream engine comment, not unfinished Kuluu code."
+  },
+  "counts": {
+    "data_contract": 55,
+    "ecs_sentinel": 24,
+    "evidence_limit": 1,
+    "layout_sentinel": 1,
+    "stale_source_snapshot": 11,
+    "test_fixture": 12,
+    "tracked_runtime_gap": 9,
+    "transient_spawn_state": 6,
+    "transparent_asset_sentinel": 15,
+    "upstream_only_example": 1
+  },
+  "limitations": [
+    "The retained scan is lexical and does not enumerate every unfinished rendering feature.",
+    "Research and translated-source comments were not accepted as correctness authority.",
+    "Source presence, a test, and an ECS sentinel do not establish reference parity.",
+    "The party job-icon, character reflection-colour and Ice Spikes rate questions remain open under their Beads.",
+    "Current line arrays include all exact occurrences when the same source line repeats; snapshot line and file hash preserve the precise review scope."
+  ],
+  "entries": [
+    {
+      "path": "kuluu-render/src/celestial_particles.rs",
+      "snapshot_line": 106,
+      "current_lines": [
+        158
+      ],
+      "snapshot_hit": "kuluu-render/src/celestial_particles.rs:106 // Placeholder: track_celestial_bodies rewrites this from the camera before",
+      "disposition": "transient_spawn_state",
+      "reason": "The placeholder is initialized before the camera or loaded record is available, then the existing tracker updates it before normal rendering. It is a lifecycle seed, not a permanent visual asset.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/character_shadow.rs",
+      "snapshot_line": 325,
+      "current_lines": [
+        331
+      ],
+      "snapshot_hit": "kuluu-render/src/character_shadow.rs:325 let mut placeholder = ShadowMeshData::default();",
+      "disposition": "data_contract",
+      "reason": "The placeholder is an explicit temporary, empty, or deferred value consumed by the surrounding render path; it is not by itself evidence of missing behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/character_shadow.rs",
+      "snapshot_line": 327,
+      "current_lines": [
+        333
+      ],
+      "snapshot_hit": "kuluu-render/src/character_shadow.rs:327 placeholder.push(Vec3::ZERO, Vec2::ZERO, 0.0);",
+      "disposition": "data_contract",
+      "reason": "The placeholder is an explicit temporary, empty, or deferred value consumed by the surrounding render path; it is not by itself evidence of missing behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/character_shadow.rs",
+      "snapshot_line": 329,
+      "current_lines": [
+        335
+      ],
+      "snapshot_hit": "kuluu-render/src/character_shadow.rs:329 placeholder.write_to(&mut mesh);",
+      "disposition": "data_contract",
+      "reason": "The placeholder is an explicit temporary, empty, or deferred value consumed by the surrounding render path; it is not by itself evidence of missing behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/cutscene_camera.rs",
+      "snapshot_line": 1021,
+      "current_lines": [
+        970,
+        1010,
+        1044,
+        1061,
+        1082
+      ],
+      "snapshot_hit": "kuluu-render/src/cutscene_camera.rs:1021 Entity::PLACEHOLDER,",
+      "disposition": "ecs_sentinel",
+      "reason": "Entity::PLACEHOLDER is Bevy’s sentinel entity ID used in deferred ownership, unbound hit data, or test setup; it does not denote unfinished rendered content.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/cutscene_camera.rs",
+      "snapshot_line": 1061,
+      "current_lines": [
+        970,
+        1010,
+        1044,
+        1061,
+        1082
+      ],
+      "snapshot_hit": "kuluu-render/src/cutscene_camera.rs:1061 Entity::PLACEHOLDER,",
+      "disposition": "ecs_sentinel",
+      "reason": "Entity::PLACEHOLDER is Bevy’s sentinel entity ID used in deferred ownership, unbound hit data, or test setup; it does not denote unfinished rendered content.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/cutscene_camera.rs",
+      "snapshot_line": 1095,
+      "current_lines": [
+        1044
+      ],
+      "snapshot_hit": "kuluu-render/src/cutscene_camera.rs:1095 Some(attach_start(Entity::PLACEHOLDER, 21, 1.0, start)),",
+      "disposition": "ecs_sentinel",
+      "reason": "Entity::PLACEHOLDER is Bevy’s sentinel entity ID used in deferred ownership, unbound hit data, or test setup; it does not denote unfinished rendered content.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/cutscene_camera.rs",
+      "snapshot_line": 1112,
+      "current_lines": [
+        1061
+      ],
+      "snapshot_hit": "kuluu-render/src/cutscene_camera.rs:1112 Some(attach_start(Entity::PLACEHOLDER, 21, 0.5, start)),",
+      "disposition": "ecs_sentinel",
+      "reason": "Entity::PLACEHOLDER is Bevy’s sentinel entity ID used in deferred ownership, unbound hit data, or test setup; it does not denote unfinished rendered content.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/cutscene_camera.rs",
+      "snapshot_line": 1133,
+      "current_lines": [
+        1082
+      ],
+      "snapshot_hit": "kuluu-render/src/cutscene_camera.rs:1133 Some(attach_start(Entity::PLACEHOLDER, 21, 0.0, initial)),",
+      "disposition": "ecs_sentinel",
+      "reason": "Entity::PLACEHOLDER is Bevy’s sentinel entity ID used in deferred ownership, unbound hit data, or test setup; it does not denote unfinished rendered content.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/dat_mzb.rs",
+      "snapshot_line": 214,
+      "current_lines": [
+        214
+      ],
+      "snapshot_hit": "kuluu-render/src/dat_mzb.rs:214 /// Per triangle, parallel to `indices.chunks(3)`: the placeholder shell it",
+      "disposition": "data_contract",
+      "reason": "The marker describes the exterior sub-area shell that stands in for an interior and is suppressed when that interior is active. Retail clearing/undeclared-link behavior remains under the separate evidence Bead.",
+      "related_beads": [
+        "kuluu-next-7r2t"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/dat_mzb.rs",
+      "snapshot_line": 1177,
+      "current_lines": [
+        1322
+      ],
+      "snapshot_hit": "kuluu-render/src/dat_mzb.rs:1177 /// `mzb::drawn_placements` can demote the placeholder shell it stands in for",
+      "disposition": "data_contract",
+      "reason": "The marker describes the exterior sub-area shell that stands in for an interior and is suppressed when that interior is active. Retail clearing/undeclared-link behavior remains under the separate evidence Bead.",
+      "related_beads": [
+        "kuluu-next-7r2t"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/dat_mzb.rs",
+      "snapshot_line": 2540,
+      "current_lines": [
+        2687
+      ],
+      "snapshot_hit": "kuluu-render/src/dat_mzb.rs:2540 // placeholder srgba(0.20, 0.30, 0.31, 0.40). The procedural ripple texture",
+      "disposition": "data_contract",
+      "reason": "The placeholder is an explicit temporary, empty, or deferred value consumed by the surrounding render path; it is not by itself evidence of missing behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/dat_mzb.rs",
+      "snapshot_line": 3525,
+      "current_lines": [
+        3722
+      ],
+      "snapshot_hit": "kuluu-render/src/dat_mzb.rs:3525 /// the player on the room's floor, not on the placeholder that stood there.",
+      "disposition": "data_contract",
+      "reason": "The marker describes the exterior sub-area shell that stands in for an interior and is suppressed when that interior is active. Retail clearing/undeclared-link behavior remains under the separate evidence Bead.",
+      "related_beads": [
+        "kuluu-next-7r2t"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/dat_mzb.rs",
+      "snapshot_line": 4473,
+      "current_lines": [
+        4697
+      ],
+      "snapshot_hit": "kuluu-render/src/dat_mzb.rs:4473 parent: Entity::PLACEHOLDER,",
+      "disposition": "ecs_sentinel",
+      "reason": "Entity::PLACEHOLDER is Bevy’s sentinel entity ID used in deferred ownership, unbound hit data, or test setup; it does not denote unfinished rendered content.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/dat_mzb.rs",
+      "snapshot_line": 4663,
+      "current_lines": [
+        4887
+      ],
+      "snapshot_hit": "kuluu-render/src/dat_mzb.rs:4663 \"naming {id:#x} must drop its placeholder shell; it is the same build otherwise \\",
+      "disposition": "test_fixture",
+      "reason": "This is an assertion in a sub-area naming test; it verifies the placeholder shell is dropped in the selected case and is not itself a product TODO.",
+      "related_beads": [
+        "kuluu-next-7r2t"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "snapshot_line": 1447,
+      "current_lines": [
+        1530
+      ],
+      "snapshot_hit": "kuluu-render/src/ffxi_actor_render.rs:1447 // Preserve that coverage while reflection colour remains unimplemented. Custom selectors need separate evidence.",
+      "disposition": "tracked_runtime_gap",
+      "reason": "The default path preserves reflection alpha coverage, but source explicitly says reflection colour remains unimplemented. The new scoped evidence Bead separates RGB reflection from alpha and cutout.",
+      "related_beads": [
+        "kuluu-next-fk50.41"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/ffxi_actor_render.rs",
+      "snapshot_line": 2875,
+      "current_lines": [
+        3273
+      ],
+      "snapshot_hit": "kuluu-render/src/ffxi_actor_render.rs:2875 /// A stub actor carrying the skeleton's clip set, the way load_pc fills",
+      "disposition": "test_fixture",
+      "reason": "The stub actor carries a skeleton clip set for a focused loader/test path; it is not a player-facing actor model.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/graphics/settings.rs",
+      "snapshot_line": 2227,
+      "current_lines": [
+        2382
+      ],
+      "snapshot_hit": "kuluu-render/src/graphics/settings.rs:2227 // exists, and our sun/moon always carry one — see the `TODO: needs better",
+      "disposition": "upstream_only_example",
+      "reason": "The TODO belongs to Bevy PBR volumetric-fog cleanup, not Kuluu source. Kuluu respawns the camera as its current cleanup policy.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/graphics/settings.rs",
+      "snapshot_line": 3701,
+      "current_lines": [
+        3936
+      ],
+      "snapshot_hit": "kuluu-render/src/graphics/settings.rs:3701 /// placeholder, not an option: anything on this page responds once DLSS is",
+      "disposition": "data_contract",
+      "reason": "This is a non-selectable placeholder row that is inert while DLSS is unavailable; it is not an implemented graphics option.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/auction.rs",
+      "snapshot_line": 1145,
+      "current_lines": [
+        1267
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/auction.rs:1145 let placeholder = transparent_placeholder(&mut images);",
+      "disposition": "transparent_asset_sentinel",
+      "reason": "The transparent image handle reserves a UI image slot while data is empty or supplied later. Empty inventory cells remain visually transparent; this is not missing visible artwork.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/auction.rs",
+      "snapshot_line": 1180,
+      "current_lines": [
+        1291
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/auction.rs:1180 spawn_list_row(p, i, placeholder.clone());",
+      "disposition": "data_contract",
+      "reason": "The placeholder is an explicit temporary, empty, or deferred value consumed by the surrounding render path; it is not by itself evidence of missing behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/auction.rs",
+      "snapshot_line": 1204,
+      "current_lines": [
+        1315,
+        1352
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/auction.rs:1204 ImageNode::new(placeholder.clone()),",
+      "disposition": "data_contract",
+      "reason": "The placeholder is an explicit temporary, empty, or deferred value consumed by the surrounding render path; it is not by itself evidence of missing behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/auction.rs",
+      "snapshot_line": 1241,
+      "current_lines": [
+        1315,
+        1352
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/auction.rs:1241 ImageNode::new(placeholder.clone()),",
+      "disposition": "data_contract",
+      "reason": "The placeholder is an explicit temporary, empty, or deferred value consumed by the surrounding render path; it is not by itself evidence of missing behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/auction.rs",
+      "snapshot_line": 1344,
+      "current_lines": [
+        1453
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/auction.rs:1344 fn spawn_list_row(p: &mut ChildSpawnerCommands, i: usize, placeholder: Handle<Image>) {",
+      "disposition": "data_contract",
+      "reason": "The placeholder is an explicit temporary, empty, or deferred value consumed by the surrounding render path; it is not by itself evidence of missing behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/auction.rs",
+      "snapshot_line": 1371,
+      "current_lines": [],
+      "snapshot_hit": "kuluu-render/src/hud/auction.rs:1371 ImageNode::new(placeholder),",
+      "disposition": "stale_source_snapshot",
+      "reason": "The exact retained scan line no longer occurs in the current hash-scoped source. This entry records historical wording, not a current behavior claim.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/bazaar_view.rs",
+      "snapshot_line": 140,
+      "current_lines": [
+        140
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/bazaar_view.rs:140 let placeholder = transparent_placeholder(&mut images);",
+      "disposition": "transparent_asset_sentinel",
+      "reason": "The transparent image handle reserves a UI image slot while data is empty or supplied later. Empty inventory cells remain visually transparent; this is not missing visible artwork.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/bazaar_view.rs",
+      "snapshot_line": 180,
+      "current_lines": [
+        180,
+        252
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/bazaar_view.rs:180 ImageNode::new(placeholder.clone()),",
+      "disposition": "data_contract",
+      "reason": "The placeholder is an explicit temporary, empty, or deferred value consumed by the surrounding render path; it is not by itself evidence of missing behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/bazaar_view.rs",
+      "snapshot_line": 252,
+      "current_lines": [
+        180,
+        252
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/bazaar_view.rs:252 ImageNode::new(placeholder.clone()),",
+      "disposition": "data_contract",
+      "reason": "The placeholder is an explicit temporary, empty, or deferred value consumed by the surrounding render path; it is not by itself evidence of missing behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/catalogue_menu.rs",
+      "snapshot_line": 4111,
+      "current_lines": [
+        3363
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/catalogue_menu.rs:4111 hits.insert(target, HitData::new(Entity::PLACEHOLDER, 0.0, None, None));",
+      "disposition": "ecs_sentinel",
+      "reason": "Entity::PLACEHOLDER is Bevy’s sentinel entity ID used in deferred ownership, unbound hit data, or test setup; it does not denote unfinished rendered content.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/catalogue_menu.rs",
+      "snapshot_line": 4284,
+      "current_lines": [
+        3536
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/catalogue_menu.rs:4284 hit: HitData::new(Entity::PLACEHOLDER, 0.0, None, None),",
+      "disposition": "ecs_sentinel",
+      "reason": "Entity::PLACEHOLDER is Bevy’s sentinel entity ID used in deferred ownership, unbound hit data, or test setup; it does not denote unfinished rendered content.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/check_view.rs",
+      "snapshot_line": 113,
+      "current_lines": [
+        113
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/check_view.rs:113 let placeholder = transparent_placeholder(&mut images);",
+      "disposition": "transparent_asset_sentinel",
+      "reason": "The transparent image handle reserves a UI image slot while data is empty or supplied later. Empty inventory cells remain visually transparent; this is not missing visible artwork.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/check_view.rs",
+      "snapshot_line": 155,
+      "current_lines": [
+        155
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/check_view.rs:155 placeholder.clone(),",
+      "disposition": "data_contract",
+      "reason": "The placeholder is an explicit temporary, empty, or deferred value consumed by the surrounding render path; it is not by itself evidence of missing behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/check_view.rs",
+      "snapshot_line": 207,
+      "current_lines": [
+        207
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/check_view.rs:207 ImageNode::new(placeholder.clone()),",
+      "disposition": "data_contract",
+      "reason": "The placeholder is an explicit temporary, empty, or deferred value consumed by the surrounding render path; it is not by itself evidence of missing behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/delivery.rs",
+      "snapshot_line": 526,
+      "current_lines": [
+        727
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/delivery.rs:526 let placeholder = transparent_placeholder(&mut images);",
+      "disposition": "transparent_asset_sentinel",
+      "reason": "The transparent image handle reserves a UI image slot while data is empty or supplied later. Empty inventory cells remain visually transparent; this is not missing visible artwork.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/delivery.rs",
+      "snapshot_line": 586,
+      "current_lines": [],
+      "snapshot_hit": "kuluu-render/src/hud/delivery.rs:586 placeholder.clone(),",
+      "disposition": "stale_source_snapshot",
+      "reason": "The exact retained scan line no longer occurs in the current hash-scoped source. This entry records historical wording, not a current behavior claim.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/delivery.rs",
+      "snapshot_line": 639,
+      "current_lines": [],
+      "snapshot_hit": "kuluu-render/src/hud/delivery.rs:639 spawn_inv_row(p, i, placeholder.clone());",
+      "disposition": "stale_source_snapshot",
+      "reason": "The exact retained scan line no longer occurs in the current hash-scoped source. This entry records historical wording, not a current behavior claim.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/delivery.rs",
+      "snapshot_line": 661,
+      "current_lines": [
+        857
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/delivery.rs:661 ImageNode::new(placeholder.clone()),",
+      "disposition": "data_contract",
+      "reason": "The placeholder is an explicit temporary, empty, or deferred value consumed by the surrounding render path; it is not by itself evidence of missing behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/delivery.rs",
+      "snapshot_line": 723,
+      "current_lines": [
+        986
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/delivery.rs:723 fn spawn_inv_row(p: &mut ChildSpawnerCommands, i: usize, placeholder: Handle<Image>) {",
+      "disposition": "data_contract",
+      "reason": "The placeholder is an explicit temporary, empty, or deferred value consumed by the surrounding render path; it is not by itself evidence of missing behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/delivery.rs",
+      "snapshot_line": 742,
+      "current_lines": [
+        945
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/delivery.rs:742 ImageNode::new(placeholder),",
+      "disposition": "data_contract",
+      "reason": "The placeholder is an explicit temporary, empty, or deferred value consumed by the surrounding render path; it is not by itself evidence of missing behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/dialog.rs",
+      "snapshot_line": 74,
+      "current_lines": [
+        164
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/dialog.rs:74 let placeholder = transparent_placeholder(&mut images);",
+      "disposition": "transparent_asset_sentinel",
+      "reason": "The transparent image handle reserves a UI image slot while data is empty or supplied later. Empty inventory cells remain visually transparent; this is not missing visible artwork.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/dialog.rs",
+      "snapshot_line": 141,
+      "current_lines": [
+        225
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/dialog.rs:141 placeholder.clone(),",
+      "disposition": "data_contract",
+      "reason": "The placeholder is an explicit temporary, empty, or deferred value consumed by the surrounding render path; it is not by itself evidence of missing behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/entity_hover_card.rs",
+      "snapshot_line": 239,
+      "current_lines": [
+        239
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/entity_hover_card.rs:239 vec![(*surface, HitData::new(Entity::PLACEHOLDER, 0.0, None, None))],",
+      "disposition": "ecs_sentinel",
+      "reason": "Entity::PLACEHOLDER is Bevy’s sentinel entity ID used in deferred ownership, unbound hit data, or test setup; it does not denote unfinished rendered content.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/entity_hover_card.rs",
+      "snapshot_line": 246,
+      "current_lines": [
+        246
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/entity_hover_card.rs:246 vec![(plate, HitData::new(Entity::PLACEHOLDER, 5.0, None, None))],",
+      "disposition": "ecs_sentinel",
+      "reason": "Entity::PLACEHOLDER is Bevy’s sentinel entity ID used in deferred ownership, unbound hit data, or test setup; it does not denote unfinished rendered content.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/equipment_screen.rs",
+      "snapshot_line": 282,
+      "current_lines": [
+        282
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/equipment_screen.rs:282 let placeholder = transparent_placeholder(&mut images);",
+      "disposition": "transparent_asset_sentinel",
+      "reason": "The transparent image handle reserves a UI image slot while data is empty or supplied later. Empty inventory cells remain visually transparent; this is not missing visible artwork.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/equipment_screen.rs",
+      "snapshot_line": 360,
+      "current_lines": [
+        357
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/equipment_screen.rs:360 spawn_cell(line, slot, placeholder.clone());",
+      "disposition": "data_contract",
+      "reason": "The placeholder is an explicit temporary, empty, or deferred value consumed by the surrounding render path; it is not by itself evidence of missing behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/equipment_screen.rs",
+      "snapshot_line": 488,
+      "current_lines": [
+        485,
+        558
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/equipment_screen.rs:488 ImageNode::new(placeholder.clone()),",
+      "disposition": "data_contract",
+      "reason": "The placeholder is an explicit temporary, empty, or deferred value consumed by the surrounding render path; it is not by itself evidence of missing behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/equipment_screen.rs",
+      "snapshot_line": 561,
+      "current_lines": [
+        485,
+        558
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/equipment_screen.rs:561 ImageNode::new(placeholder.clone()),",
+      "disposition": "data_contract",
+      "reason": "The placeholder is an explicit temporary, empty, or deferred value consumed by the surrounding render path; it is not by itself evidence of missing behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/equipment_screen.rs",
+      "snapshot_line": 740,
+      "current_lines": [
+        737
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/equipment_screen.rs:740 fn spawn_cell(p: &mut ChildSpawnerCommands, slot: EquipmentIndex, placeholder: Handle<Image>) {",
+      "disposition": "data_contract",
+      "reason": "The placeholder is an explicit temporary, empty, or deferred value consumed by the surrounding render path; it is not by itself evidence of missing behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/equipment_screen.rs",
+      "snapshot_line": 755,
+      "current_lines": [
+        752
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/equipment_screen.rs:755 placeholder,",
+      "disposition": "data_contract",
+      "reason": "The placeholder is an explicit temporary, empty, or deferred value consumed by the surrounding render path; it is not by itself evidence of missing behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/equipment_screen/pointer.rs",
+      "snapshot_line": 251,
+      "current_lines": [
+        251
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/equipment_screen/pointer.rs:251 HitData::new(Entity::PLACEHOLDER, 0.0, None, None)",
+      "disposition": "ecs_sentinel",
+      "reason": "Entity::PLACEHOLDER is Bevy’s sentinel entity ID used in deferred ownership, unbound hit data, or test setup; it does not denote unfinished rendered content.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/equipment_screen/pointer.rs",
+      "snapshot_line": 397,
+      "current_lines": [
+        397
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/equipment_screen/pointer.rs:397 window: Entity::PLACEHOLDER,",
+      "disposition": "ecs_sentinel",
+      "reason": "Entity::PLACEHOLDER is Bevy’s sentinel entity ID used in deferred ownership, unbound hit data, or test setup; it does not denote unfinished rendered content.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/item_grid.rs",
+      "snapshot_line": 124,
+      "current_lines": [
+        124,
+        146,
+        190
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/item_grid.rs:124 placeholder: Handle<Image>,",
+      "disposition": "data_contract",
+      "reason": "The placeholder is an explicit temporary, empty, or deferred value consumed by the surrounding render path; it is not by itself evidence of missing behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/item_grid.rs",
+      "snapshot_line": 132,
+      "current_lines": [
+        132,
+        177,
+        180
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/item_grid.rs:132 placeholder,",
+      "disposition": "data_contract",
+      "reason": "The placeholder is an explicit temporary, empty, or deferred value consumed by the surrounding render path; it is not by itself evidence of missing behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/item_grid.rs",
+      "snapshot_line": 146,
+      "current_lines": [
+        124,
+        146,
+        190
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/item_grid.rs:146 placeholder: Handle<Image>,",
+      "disposition": "data_contract",
+      "reason": "The placeholder is an explicit temporary, empty, or deferred value consumed by the surrounding render path; it is not by itself evidence of missing behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/item_grid.rs",
+      "snapshot_line": 177,
+      "current_lines": [
+        177,
+        180
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/item_grid.rs:177 spawn_cell_icon(c, icon_marker, placeholder, size.icon);",
+      "disposition": "data_contract",
+      "reason": "The placeholder is an explicit temporary, empty, or deferred value consumed by the surrounding render path; it is not by itself evidence of missing behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/item_grid.rs",
+      "snapshot_line": 180,
+      "current_lines": [
+        177,
+        180
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/item_grid.rs:180 spawn_cell_icon(c, icon_marker, placeholder, size.icon);",
+      "disposition": "data_contract",
+      "reason": "The placeholder is an explicit temporary, empty, or deferred value consumed by the surrounding render path; it is not by itself evidence of missing behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/item_grid.rs",
+      "snapshot_line": 190,
+      "current_lines": [
+        124,
+        146,
+        190
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/item_grid.rs:190 placeholder: Handle<Image>,",
+      "disposition": "data_contract",
+      "reason": "The placeholder is an explicit temporary, empty, or deferred value consumed by the surrounding render path; it is not by itself evidence of missing behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/item_grid.rs",
+      "snapshot_line": 202,
+      "current_lines": [
+        202
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/item_grid.rs:202 ImageNode::new(placeholder),",
+      "disposition": "data_contract",
+      "reason": "The placeholder is an explicit temporary, empty, or deferred value consumed by the surrounding render path; it is not by itself evidence of missing behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/item_grid.rs",
+      "snapshot_line": 224,
+      "current_lines": [
+        224
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/item_grid.rs:224 let placeholder = transparent_placeholder(&mut images);",
+      "disposition": "transparent_asset_sentinel",
+      "reason": "The transparent image handle reserves a UI image slot while data is empty or supplied later. Empty inventory cells remain visually transparent; this is not missing visible artwork.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/item_grid.rs",
+      "snapshot_line": 231,
+      "current_lines": [
+        231
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/item_grid.rs:231 spawn_item_cell(p, Frame, Icon, Overlay, overlay, placeholder);",
+      "disposition": "data_contract",
+      "reason": "The placeholder is an explicit temporary, empty, or deferred value consumed by the surrounding render path; it is not by itself evidence of missing behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/item_screen.rs",
+      "snapshot_line": 397,
+      "current_lines": [
+        499
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/item_screen.rs:397 let placeholder = item_ui::transparent_placeholder(&mut images);",
+      "disposition": "transparent_asset_sentinel",
+      "reason": "The transparent image handle reserves a UI image slot while data is empty or supplied later. Empty inventory cells remain visually transparent; this is not missing visible artwork.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/item_screen.rs",
+      "snapshot_line": 419,
+      "current_lines": [],
+      "snapshot_hit": "kuluu-render/src/hud/item_screen.rs:419 spawn_list_box(col, placeholder);",
+      "disposition": "stale_source_snapshot",
+      "reason": "The exact retained scan line no longer occurs in the current hash-scoped source. This entry records historical wording, not a current behavior claim.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/item_screen.rs",
+      "snapshot_line": 440,
+      "current_lines": [
+        549
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/item_screen.rs:440 pub fn spawn_item_detail_card_as_child(col: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {",
+      "disposition": "data_contract",
+      "reason": "The placeholder is an explicit temporary, empty, or deferred value consumed by the surrounding render path; it is not by itself evidence of missing behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/item_screen.rs",
+      "snapshot_line": 470,
+      "current_lines": [
+        580
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/item_screen.rs:470 ImageNode::new(placeholder),",
+      "disposition": "data_contract",
+      "reason": "The placeholder is an explicit temporary, empty, or deferred value consumed by the surrounding render path; it is not by itself evidence of missing behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/item_screen.rs",
+      "snapshot_line": 562,
+      "current_lines": [
+        658
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/item_screen.rs:562 fn spawn_list_box(col: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {",
+      "disposition": "data_contract",
+      "reason": "The placeholder is an explicit temporary, empty, or deferred value consumed by the surrounding render path; it is not by itself evidence of missing behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/item_screen.rs",
+      "snapshot_line": 609,
+      "current_lines": [],
+      "snapshot_hit": "kuluu-render/src/hud/item_screen.rs:609 ImageNode::new(placeholder.clone()),",
+      "disposition": "stale_source_snapshot",
+      "reason": "The exact retained scan line no longer occurs in the current hash-scoped source. This entry records historical wording, not a current behavior claim.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/item_screen/pointer_tests.rs",
+      "snapshot_line": 174,
+      "current_lines": [
+        175
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/item_screen/pointer_tests.rs:174 hit: HitData::new(Entity::PLACEHOLDER, 0.0, None, None),",
+      "disposition": "test_fixture",
+      "reason": "This marker belongs to a synthetic or integration-test placeholder used to exercise readiness, picking, or fallback behavior; it is not a product TODO.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/item_ui.rs",
+      "snapshot_line": 2,
+      "current_lines": [
+        2
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/item_ui.rs:2 //! transparent icon placeholder and item-detail composition. Window chrome",
+      "disposition": "transparent_asset_sentinel",
+      "reason": "The transparent image handle reserves a UI image slot while data is empty or supplied later. Empty inventory cells remain visually transparent; this is not missing visible artwork.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/map_screen.rs",
+      "snapshot_line": 636,
+      "current_lines": [
+        1001
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/map_screen.rs:636 let placeholder = crate::hud::item_ui::transparent_placeholder(&mut images);",
+      "disposition": "transparent_asset_sentinel",
+      "reason": "The transparent image handle reserves a UI image slot while data is empty or supplied later. Empty inventory cells remain visually transparent; this is not missing visible artwork.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/map_screen.rs",
+      "snapshot_line": 679,
+      "current_lines": [
+        1042
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/map_screen.rs:679 image: placeholder,",
+      "disposition": "data_contract",
+      "reason": "The placeholder is an explicit temporary, empty, or deferred value consumed by the surrounding render path; it is not by itself evidence of missing behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/menu.rs",
+      "snapshot_line": 2573,
+      "current_lines": [
+        2615
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/menu.rs:2573 hit: HitData::new(Entity::PLACEHOLDER, 0.0, None, None),",
+      "disposition": "ecs_sentinel",
+      "reason": "Entity::PLACEHOLDER is Bevy’s sentinel entity ID used in deferred ownership, unbound hit data, or test setup; it does not denote unfinished rendered content.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/party_frame.rs",
+      "snapshot_line": 159,
+      "current_lines": [
+        180
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/party_frame.rs:159 /// Empty placeholder rows kept under the live members (retail-style).",
+      "disposition": "data_contract",
+      "reason": "The marker documents the stable fallback for rows whose name or job data is unavailable. The visible job-icon slot itself is separately linked to its owning Bead.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/party_frame.rs",
+      "snapshot_line": 377,
+      "current_lines": [
+        397
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/party_frame.rs:377 /// Cycles/toggles one setting. MinRows floors the placeholder row count at",
+      "disposition": "data_contract",
+      "reason": "The marker documents the stable fallback for rows whose name or job data is unavailable. The visible job-icon slot itself is separately linked to its owning Bead.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/party_frame.rs",
+      "snapshot_line": 683,
+      "current_lines": [
+        730
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/party_frame.rs:683 /// hiding, and min_rows keeps dimmed placeholder rows under the live members.",
+      "disposition": "data_contract",
+      "reason": "The marker documents the stable fallback for rows whose name or job data is unavailable. The visible job-icon slot itself is separately linked to its owning Bead.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/party_frame.rs",
+      "snapshot_line": 1465,
+      "current_lines": [
+        1518
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/party_frame.rs:1465 /// placeholder text until icon textures land, with no background box: the",
+      "disposition": "tracked_runtime_gap",
+      "reason": "The current party row uses placeholder text in the job icon slot while Kuluu-owned scalable art is missing. The new Bead owns reference qualification and the replacement.",
+      "related_beads": [
+        "kuluu-next-ucg3.14"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/hud/party_frame.rs",
+      "snapshot_line": 1914,
+      "current_lines": [
+        1970
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/party_frame.rs:1914 /// stable \"Z{id}\" placeholder when no name is known. Word slicing is",
+      "disposition": "data_contract",
+      "reason": "The marker documents the stable fallback for rows whose name or job data is unavailable. The visible job-icon slot itself is separately linked to its owning Bead.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/party_frame.rs",
+      "snapshot_line": 2822,
+      "current_lines": [],
+      "snapshot_hit": "kuluu-render/src/hud/party_frame.rs:2822 \"no resolver falls back to the placeholder\"",
+      "disposition": "test_fixture",
+      "reason": "This is a party-frame test assertion for the no-resolver fallback, not the visible job-icon slot gap.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/quick_action.rs",
+      "snapshot_line": 214,
+      "current_lines": [],
+      "snapshot_hit": "kuluu-render/src/hud/quick_action.rs:214 hit: HitData::new(Entity::PLACEHOLDER, 0.0, None, None),",
+      "disposition": "stale_source_snapshot",
+      "reason": "The source file no longer exists in the current checkout; this retained scan entry is historical, not current rendering behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/self_fishing.rs",
+      "snapshot_line": 267,
+      "current_lines": [
+        267
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/self_fishing.rs:267 // Non-empty placeholder keeps the row height stable so the panel",
+      "disposition": "layout_sentinel",
+      "reason": "A non-empty layout string keeps the fishing panel row height stable; the visible content is owned by the fishing status provider.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/shop.rs",
+      "snapshot_line": 501,
+      "current_lines": [
+        620
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/shop.rs:501 let placeholder = transparent_placeholder(&mut images);",
+      "disposition": "transparent_asset_sentinel",
+      "reason": "The transparent image handle reserves a UI image slot while data is empty or supplied later. Empty inventory cells remain visually transparent; this is not missing visible artwork.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/shop.rs",
+      "snapshot_line": 559,
+      "current_lines": [
+        712
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/shop.rs:559 ImageNode::new(placeholder.clone()),",
+      "disposition": "data_contract",
+      "reason": "The placeholder is an explicit temporary, empty, or deferred value consumed by the surrounding render path; it is not by itself evidence of missing behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/shop.rs",
+      "snapshot_line": 671,
+      "current_lines": [
+        712
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/shop.rs:671 ImageNode::new(placeholder.clone()),",
+      "disposition": "data_contract",
+      "reason": "The placeholder is an explicit temporary, empty, or deferred value consumed by the surrounding render path; it is not by itself evidence of missing behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/status_ribbon.rs",
+      "snapshot_line": 153,
+      "current_lines": [
+        259
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/status_ribbon.rs:153 let placeholder = transparent_placeholder(&mut images);",
+      "disposition": "transparent_asset_sentinel",
+      "reason": "The transparent image handle reserves a UI image slot while data is empty or supplied later. Empty inventory cells remain visually transparent; this is not missing visible artwork.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/status_ribbon.rs",
+      "snapshot_line": 194,
+      "current_lines": [
+        296
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/status_ribbon.rs:194 ImageNode::new(placeholder.clone()),",
+      "disposition": "data_contract",
+      "reason": "The placeholder is an explicit temporary, empty, or deferred value consumed by the surrounding render path; it is not by itself evidence of missing behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/trade.rs",
+      "snapshot_line": 659,
+      "current_lines": [
+        642
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/trade.rs:659 let placeholder = transparent_placeholder(&mut images);",
+      "disposition": "transparent_asset_sentinel",
+      "reason": "The transparent image handle reserves a UI image slot while data is empty or supplied later. Empty inventory cells remain visually transparent; this is not missing visible artwork.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/trade.rs",
+      "snapshot_line": 744,
+      "current_lines": [
+        671
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/trade.rs:744 Some(placeholder.clone()),",
+      "disposition": "data_contract",
+      "reason": "The placeholder is an explicit temporary, empty, or deferred value consumed by the surrounding render path; it is not by itself evidence of missing behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/trade.rs",
+      "snapshot_line": 760,
+      "current_lines": [],
+      "snapshot_hit": "kuluu-render/src/hud/trade.rs:760 spawn_partner_box(left, &placeholder);",
+      "disposition": "stale_source_snapshot",
+      "reason": "The exact retained scan line no longer occurs in the current hash-scoped source. This entry records historical wording, not a current behavior claim.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/trade.rs",
+      "snapshot_line": 781,
+      "current_lines": [
+        704,
+        762,
+        921
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/trade.rs:781 ImageNode::new(placeholder.clone()),",
+      "disposition": "data_contract",
+      "reason": "The placeholder is an explicit temporary, empty, or deferred value consumed by the surrounding render path; it is not by itself evidence of missing behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/trade.rs",
+      "snapshot_line": 830,
+      "current_lines": [
+        704,
+        762,
+        921
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/trade.rs:830 ImageNode::new(placeholder.clone()),",
+      "disposition": "data_contract",
+      "reason": "The placeholder is an explicit temporary, empty, or deferred value consumed by the surrounding render path; it is not by itself evidence of missing behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/trade.rs",
+      "snapshot_line": 958,
+      "current_lines": [],
+      "snapshot_hit": "kuluu-render/src/hud/trade.rs:958 fn spawn_partner_box(p: &mut ChildSpawnerCommands, placeholder: &Handle<Image>) {",
+      "disposition": "stale_source_snapshot",
+      "reason": "The exact retained scan line no longer occurs in the current hash-scoped source. This entry records historical wording, not a current behavior claim.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/trade.rs",
+      "snapshot_line": 1041,
+      "current_lines": [
+        704,
+        762,
+        921
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/trade.rs:1041 ImageNode::new(placeholder.clone()),",
+      "disposition": "data_contract",
+      "reason": "The placeholder is an explicit temporary, empty, or deferred value consumed by the surrounding render path; it is not by itself evidence of missing behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/vana_clock.rs",
+      "snapshot_line": 8,
+      "current_lines": [],
+      "snapshot_hit": "kuluu-render/src/hud/vana_clock.rs:8 // Placeholder cell when no PlayerMapGrid is available: pre-load on native, and",
+      "disposition": "stale_source_snapshot",
+      "reason": "The exact retained scan line no longer occurs in the current hash-scoped source. This entry records historical wording, not a current behavior claim.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/view_house.rs",
+      "snapshot_line": 264,
+      "current_lines": [
+        315
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/view_house.rs:264 let placeholder = item_ui::transparent_placeholder(&mut images);",
+      "disposition": "transparent_asset_sentinel",
+      "reason": "The transparent image handle reserves a UI image slot while data is empty or supplied later. Empty inventory cells remain visually transparent; this is not missing visible artwork.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/view_house.rs",
+      "snapshot_line": 314,
+      "current_lines": [],
+      "snapshot_hit": "kuluu-render/src/hud/view_house.rs:314 ImageNode::new(placeholder.clone()),",
+      "disposition": "stale_source_snapshot",
+      "reason": "The exact retained scan line no longer occurs in the current hash-scoped source. This entry records historical wording, not a current behavior claim.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/view_house.rs",
+      "snapshot_line": 469,
+      "current_lines": [
+        478
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/view_house.rs:469 ImageNode::new(placeholder),",
+      "disposition": "data_contract",
+      "reason": "The placeholder is an explicit temporary, empty, or deferred value consumed by the surrounding render path; it is not by itself evidence of missing behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/hud/view_house.rs",
+      "snapshot_line": 1075,
+      "current_lines": [
+        1260
+      ],
+      "snapshot_hit": "kuluu-render/src/hud/view_house.rs:1075 hit: HitData::new(Entity::PLACEHOLDER, 0.0, None, None),",
+      "disposition": "ecs_sentinel",
+      "reason": "Entity::PLACEHOLDER is Bevy’s sentinel entity ID used in deferred ownership, unbound hit data, or test setup; it does not denote unfinished rendered content.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/minimap/input.rs",
+      "snapshot_line": 180,
+      "current_lines": [
+        180
+      ],
+      "snapshot_hit": "kuluu-render/src/minimap/input.rs:180 window: Entity::PLACEHOLDER,",
+      "disposition": "ecs_sentinel",
+      "reason": "Entity::PLACEHOLDER is Bevy’s sentinel entity ID used in deferred ownership, unbound hit data, or test setup; it does not denote unfinished rendered content.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/minimap/mod.rs",
+      "snapshot_line": 351,
+      "current_lines": [
+        358
+      ],
+      "snapshot_hit": "kuluu-render/src/minimap/mod.rs:351 let placeholder = images.add(transparent_placeholder_image());",
+      "disposition": "transparent_asset_sentinel",
+      "reason": "The transparent image handle reserves a UI image slot while data is empty or supplied later. Empty inventory cells remain visually transparent; this is not missing visible artwork.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/minimap/mod.rs",
+      "snapshot_line": 374,
+      "current_lines": [
+        381
+      ],
+      "snapshot_hit": "kuluu-render/src/minimap/mod.rs:374 ImageNode::new(placeholder).with_mode(NodeImageMode::Stretch),",
+      "disposition": "data_contract",
+      "reason": "The placeholder is an explicit temporary, empty, or deferred value consumed by the surrounding render path; it is not by itself evidence of missing behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/mouse.rs",
+      "snapshot_line": 697,
+      "current_lines": [
+        887,
+        920,
+        948,
+        962,
+        1232
+      ],
+      "snapshot_hit": "kuluu-render/src/mouse.rs:697 window: Entity::PLACEHOLDER,",
+      "disposition": "ecs_sentinel",
+      "reason": "Entity::PLACEHOLDER is Bevy’s sentinel entity ID used in deferred ownership, unbound hit data, or test setup; it does not denote unfinished rendered content.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/mouse.rs",
+      "snapshot_line": 730,
+      "current_lines": [
+        887,
+        920,
+        948,
+        962,
+        1232
+      ],
+      "snapshot_hit": "kuluu-render/src/mouse.rs:730 window: Entity::PLACEHOLDER,",
+      "disposition": "ecs_sentinel",
+      "reason": "Entity::PLACEHOLDER is Bevy’s sentinel entity ID used in deferred ownership, unbound hit data, or test setup; it does not denote unfinished rendered content.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/mouse.rs",
+      "snapshot_line": 758,
+      "current_lines": [
+        887,
+        920,
+        948,
+        962,
+        1232
+      ],
+      "snapshot_hit": "kuluu-render/src/mouse.rs:758 window: Entity::PLACEHOLDER,",
+      "disposition": "ecs_sentinel",
+      "reason": "Entity::PLACEHOLDER is Bevy’s sentinel entity ID used in deferred ownership, unbound hit data, or test setup; it does not denote unfinished rendered content.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/mouse.rs",
+      "snapshot_line": 772,
+      "current_lines": [
+        887,
+        920,
+        948,
+        962,
+        1232
+      ],
+      "snapshot_hit": "kuluu-render/src/mouse.rs:772 window: Entity::PLACEHOLDER,",
+      "disposition": "ecs_sentinel",
+      "reason": "Entity::PLACEHOLDER is Bevy’s sentinel entity ID used in deferred ownership, unbound hit data, or test setup; it does not denote unfinished rendered content.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/mouse.rs",
+      "snapshot_line": 1041,
+      "current_lines": [
+        887,
+        920,
+        948,
+        962,
+        1232
+      ],
+      "snapshot_hit": "kuluu-render/src/mouse.rs:1041 window: Entity::PLACEHOLDER,",
+      "disposition": "ecs_sentinel",
+      "reason": "Entity::PLACEHOLDER is Bevy’s sentinel entity ID used in deferred ownership, unbound hit data, or test setup; it does not denote unfinished rendered content.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/nameplate_billboard.rs",
+      "snapshot_line": 150,
+      "current_lines": [
+        260
+      ],
+      "snapshot_hit": "kuluu-render/src/nameplate_billboard.rs:150 /// one even when its resolved colour happens to match the placeholder.",
+      "disposition": "data_contract",
+      "reason": "The placeholder describes a color/identity fallback used before a concrete marker or DAT result; adjacent source keeps those states distinct.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/nameplate_color.rs",
+      "snapshot_line": 225,
+      "current_lines": [
+        225
+      ],
+      "snapshot_hit": "kuluu-render/src/nameplate_color.rs:225 /// not hold a white placeholder waiting on a DAT read. The rows that matter at",
+      "disposition": "data_contract",
+      "reason": "The placeholder describes a color/identity fallback used before a concrete marker or DAT result; adjacent source keeps those states distinct.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/nameplate_marker.rs",
+      "snapshot_line": 141,
+      "current_lines": [
+        156
+      ],
+      "snapshot_hit": "kuluu-render/src/nameplate_marker.rs:141 /// Deliberately NOT implemented, with reasons (do not re-derive):",
+      "disposition": "tracked_runtime_gap",
+      "reason": "The source deliberately omits marker states under stated transport and glyph limitations. Open nameplate Beads own the remaining self-marker and mastery-display questions; source notes alone do not prove the retail contract.",
+      "related_beads": [
+        "kuluu-next-fk50.12",
+        "kuluu-next-upe3"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/particle_sim.rs",
+      "snapshot_line": 839,
+      "current_lines": [
+        1063
+      ],
+      "snapshot_hit": "kuluu-render/src/particle_sim.rs:839 // research/xim ParticleUpdaters.kt VelocityRotator — \"TODO - 0.5 is needed for Ice Spikes to",
+      "disposition": "evidence_limit",
+      "reason": "The 0.5 VelocityRotator rate is implemented, but its source note says retail verification is pending and cites a non-authoritative reconstruction. The new Bead owns the Ice Spikes paired qualification.",
+      "related_beads": [
+        "kuluu-next-fk50.42"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/particle_sim.rs",
+      "snapshot_line": 4384,
+      "current_lines": [
+        4905
+      ],
+      "snapshot_hit": "kuluu-render/src/particle_sim.rs:4384 entity: Entity::PLACEHOLDER,",
+      "disposition": "ecs_sentinel",
+      "reason": "Entity::PLACEHOLDER is Bevy’s sentinel entity ID used in deferred ownership, unbound hit data, or test setup; it does not denote unfinished rendered content.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/particle_sim.rs",
+      "snapshot_line": 4396,
+      "current_lines": [
+        4918
+      ],
+      "snapshot_hit": "kuluu-render/src/particle_sim.rs:4396 emit_rng: emit_seed(Entity::PLACEHOLDER),",
+      "disposition": "ecs_sentinel",
+      "reason": "Entity::PLACEHOLDER is Bevy’s sentinel entity ID used in deferred ownership, unbound hit data, or test setup; it does not denote unfinished rendered content.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/picking.rs",
+      "snapshot_line": 216,
+      "current_lines": [
+        224
+      ],
+      "snapshot_hit": "kuluu-render/src/picking.rs:216 // The placeholder ball rides the entity root with a blocking Pickable;",
+      "disposition": "data_contract",
+      "reason": "The placeholder is an explicit temporary, empty, or deferred value consumed by the surrounding render path; it is not by itself evidence of missing behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/picking.rs",
+      "snapshot_line": 627,
+      "current_lines": [
+        655
+      ],
+      "snapshot_hit": "kuluu-render/src/picking.rs:627 HitData::new(Entity::PLACEHOLDER, depth, None, None)",
+      "disposition": "ecs_sentinel",
+      "reason": "Entity::PLACEHOLDER is Bevy’s sentinel entity ID used in deferred ownership, unbound hit data, or test setup; it does not denote unfinished rendered content.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/picking.rs",
+      "snapshot_line": 693,
+      "current_lines": [
+        721,
+        761,
+        766
+      ],
+      "snapshot_hit": "kuluu-render/src/picking.rs:693 window: Entity::PLACEHOLDER,",
+      "disposition": "ecs_sentinel",
+      "reason": "Entity::PLACEHOLDER is Bevy’s sentinel entity ID used in deferred ownership, unbound hit data, or test setup; it does not denote unfinished rendered content.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/scene.rs",
+      "snapshot_line": 110,
+      "current_lines": [
+        110
+      ],
+      "snapshot_hit": "kuluu-render/src/scene.rs:110 /// Fully transparent stand-in for a placeholder orb whose owner must not be",
+      "disposition": "tracked_runtime_gap",
+      "reason": "The placeholder actor orb is the temporary actor-render state. The active actor-arrival Bead owns first-visible-frame completeness and reveal timing.",
+      "related_beads": [
+        "kuluu-next-39np"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/scene.rs",
+      "snapshot_line": 507,
+      "current_lines": [
+        592
+      ],
+      "snapshot_hit": "kuluu-render/src/scene.rs:507 // model child and the placeholder orb with it. The nameplate is",
+      "disposition": "tracked_runtime_gap",
+      "reason": "The placeholder actor orb is the temporary actor-render state. The active actor-arrival Bead owns first-visible-frame completeness and reveal timing.",
+      "related_beads": [
+        "kuluu-next-39np"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/scene.rs",
+      "snapshot_line": 534,
+      "current_lines": [],
+      "snapshot_hit": "kuluu-render/src/scene.rs:534 // zone/MMB geometry — so the placeholder orb would render as a",
+      "disposition": "stale_source_snapshot",
+      "reason": "The exact retained scan line no longer occurs in the current hash-scoped source. This entry records historical wording, not a current behavior claim.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/scene.rs",
+      "snapshot_line": 654,
+      "current_lines": [
+        741
+      ],
+      "snapshot_hit": "kuluu-render/src/scene.rs:654 /// mouse-pickable. So this hides the actor root and blanks the placeholder orb instead;",
+      "disposition": "tracked_runtime_gap",
+      "reason": "The placeholder actor orb is the temporary actor-render state. The active actor-arrival Bead owns first-visible-frame completeness and reveal timing.",
+      "related_beads": [
+        "kuluu-next-39np"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/scene.rs",
+      "snapshot_line": 1277,
+      "current_lines": [
+        1477
+      ],
+      "snapshot_hit": "kuluu-render/src/scene.rs:1277 // as the bare placeholder orb for the whole session.",
+      "disposition": "tracked_runtime_gap",
+      "reason": "The placeholder actor orb is the temporary actor-render state. The active actor-arrival Bead owns first-visible-frame completeness and reveal timing.",
+      "related_beads": [
+        "kuluu-next-39np"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/scene.rs",
+      "snapshot_line": 1341,
+      "current_lines": [
+        1541
+      ],
+      "snapshot_hit": "kuluu-render/src/scene.rs:1341 /// Flags1.InvisFlag (bit 29) hides the actor root and blanks the placeholder orb,",
+      "disposition": "tracked_runtime_gap",
+      "reason": "The placeholder actor orb is the temporary actor-render state. The active actor-arrival Bead owns first-visible-frame completeness and reveal timing.",
+      "related_beads": [
+        "kuluu-next-39np"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/scene.rs",
+      "snapshot_line": 1366,
+      "current_lines": [
+        1566
+      ],
+      "snapshot_hit": "kuluu-render/src/scene.rs:1366 // placeholder orb material, transparent hitbox child with explicit Visible.",
+      "disposition": "tracked_runtime_gap",
+      "reason": "The placeholder actor orb is the temporary actor-render state. The active actor-arrival Bead owns first-visible-frame completeness and reveal timing.",
+      "related_beads": [
+        "kuluu-next-39np"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/scene.rs",
+      "snapshot_line": 1443,
+      "current_lines": [
+        1643
+      ],
+      "snapshot_hit": "kuluu-render/src/scene.rs:1443 \"placeholder orb is blanked to the shared transparent handle\"",
+      "disposition": "test_fixture",
+      "reason": "This is a unit-test assertion that the placeholder orb is blanked to the transparent handle; it checks the safety fallback and does not demonstrate a visible parity failure.",
+      "related_beads": [
+        "kuluu-next-39np"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/scheduler_runtime.rs",
+      "snapshot_line": 8550,
+      "current_lines": [
+        9767
+      ],
+      "snapshot_hit": "kuluu-render/src/scheduler_runtime.rs:8550 \"the stub must own the cast clip\"",
+      "disposition": "test_fixture",
+      "reason": "The stub owns a cast clip in a scheduler test, exercising clip ownership rather than standing in for a missing production implementation.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/skybox.rs",
+      "snapshot_line": 95,
+      "current_lines": [
+        95
+      ],
+      "snapshot_hit": "kuluu-render/src/skybox.rs:95 // placeholder ramp only shows before a record loads, but it has to",
+      "disposition": "transient_spawn_state",
+      "reason": "The placeholder is initialized before the camera or loaded record is available, then the existing tracker updates it before normal rendering. It is a lifecycle seed, not a permanent visual asset.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/skybox.wesl",
+      "snapshot_line": 27,
+      "current_lines": [
+        27
+      ],
+      "snapshot_hit": "kuluu-render/src/skybox.wesl:27 // mismatch. The `constants::MATERIAL_BIND_GROUP` placeholder is substituted",
+      "disposition": "transient_spawn_state",
+      "reason": "The placeholder is initialized before the camera or loaded record is available, then the existing tracker updates it before normal rendering. It is a lifecycle seed, not a permanent visual asset.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/sub_area_activation.rs",
+      "snapshot_line": 339,
+      "current_lines": [
+        339
+      ],
+      "snapshot_hit": "kuluu-render/src/sub_area_activation.rs:339 /// The closed-up placeholder's surface, standing where the interior's own",
+      "disposition": "data_contract",
+      "reason": "The marker describes the exterior sub-area shell that stands in for an interior and is suppressed when that interior is active. Retail clearing/undeclared-link behavior remains under the separate evidence Bead.",
+      "related_beads": [
+        "kuluu-next-7r2t"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/sub_area_activation.rs",
+      "snapshot_line": 370,
+      "current_lines": [
+        370
+      ],
+      "snapshot_hit": "kuluu-render/src/sub_area_activation.rs:370 /// block reduced to the shell placeholder the interior stands in for.",
+      "disposition": "data_contract",
+      "reason": "The marker describes the exterior sub-area shell that stands in for an interior and is suppressed when that interior is active. Retail clearing/undeclared-link behavior remains under the separate evidence Bead.",
+      "related_beads": [
+        "kuluu-next-7r2t"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/sub_area_activation.rs",
+      "snapshot_line": 613,
+      "current_lines": [
+        613
+      ],
+      "snapshot_hit": "kuluu-render/src/sub_area_activation.rs:613 \"outside, the placeholder floors the column\"",
+      "disposition": "test_fixture",
+      "reason": "This is a collision test assertion for the outside placeholder floor; the separate evidence Bead qualifies retail latch and undeclared-shell behavior.",
+      "related_beads": [
+        "kuluu-next-7r2t"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/sub_area_activation.rs",
+      "snapshot_line": 627,
+      "current_lines": [
+        627
+      ],
+      "snapshot_hit": "kuluu-render/src/sub_area_activation.rs:627 \"the placeholder is suppressed and the interior has not landed\"",
+      "disposition": "test_fixture",
+      "reason": "This is a collision test assertion for suppression before the interior lands; it does not establish the reference clear condition.",
+      "related_beads": [
+        "kuluu-next-7r2t"
+      ]
+    },
+    {
+      "path": "kuluu-render/src/weather_particles.rs",
+      "snapshot_line": 168,
+      "current_lines": [
+        168
+      ],
+      "snapshot_hit": "kuluu-render/src/weather_particles.rs:168 // Placeholder: track_weather_particles rewrites it from the camera before the first",
+      "disposition": "transient_spawn_state",
+      "reason": "The placeholder is initialized before the camera or loaded record is available, then the existing tracker updates it before normal rendering. It is a lifecycle seed, not a permanent visual asset.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/weather_particles.rs",
+      "snapshot_line": 441,
+      "current_lines": [
+        468
+      ],
+      "snapshot_hit": "kuluu-render/src/weather_particles.rs:441 // hand-authored placeholder would leave that weather with no visible precipitation at all.",
+      "disposition": "transient_spawn_state",
+      "reason": "The placeholder is initialized before the camera or loaded record is available, then the existing tracker updates it before normal rendering. It is a lifecycle seed, not a permanent visual asset.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/src/zone_particles.rs",
+      "snapshot_line": 84,
+      "current_lines": [
+        84
+      ],
+      "snapshot_hit": "kuluu-render/src/zone_particles.rs:84 /// generators start at the origin as a placeholder; track_zone_particles",
+      "disposition": "transient_spawn_state",
+      "reason": "The placeholder is initialized before the camera or loaded record is available, then the existing tracker updates it before normal rendering. It is a lifecycle seed, not a permanent visual asset.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/tests/rabbit_tester.rs",
+      "snapshot_line": 810,
+      "current_lines": [
+        811
+      ],
+      "snapshot_hit": "kuluu-render/tests/rabbit_tester.rs:810 /// The (scale, movement_type) of an entity's LIVE render root, or None while the placeholder",
+      "disposition": "test_fixture",
+      "reason": "This marker belongs to a synthetic or integration-test placeholder used to exercise readiness, picking, or fallback behavior; it is not a product TODO.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/tests/rabbit_tester.rs",
+      "snapshot_line": 811,
+      "current_lines": [
+        812
+      ],
+      "snapshot_hit": "kuluu-render/tests/rabbit_tester.rs:811 /// (empty instance slots) still stands in. poll_load_actor_tasks despawns the placeholder and",
+      "disposition": "test_fixture",
+      "reason": "This marker belongs to a synthetic or integration-test placeholder used to exercise readiness, picking, or fallback behavior; it is not a product TODO.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/tests/rabbit_tester.rs",
+      "snapshot_line": 910,
+      "current_lines": [
+        912
+      ],
+      "snapshot_hit": "kuluu-render/tests/rabbit_tester.rs:910 panic!(\"bat never left the placeholder root within 900 frames\");",
+      "disposition": "test_fixture",
+      "reason": "This marker belongs to a synthetic or integration-test placeholder used to exercise readiness, picking, or fallback behavior; it is not a product TODO.",
+      "related_beads": []
+    },
+    {
+      "path": "kuluu-render/tests/rabbit_tester.rs",
+      "snapshot_line": 919,
+      "current_lines": [
+        921
+      ],
+      "snapshot_hit": "kuluu-render/tests/rabbit_tester.rs:919 panic!(\"walker never left the placeholder root within 900 frames\");",
+      "disposition": "test_fixture",
+      "reason": "This marker belongs to a synthetic or integration-test placeholder used to exercise readiness, picking, or fallback behavior; it is not a product TODO.",
+      "related_beads": []
+    }
+  ]
+}
