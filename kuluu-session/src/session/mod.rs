@@ -7139,9 +7139,40 @@ fn decode_battle_message(
         let cas_id = u32::from_le_bytes(data[0..4].try_into().unwrap());
         let tar_id = u32::from_le_bytes(data[4..8].try_into().unwrap());
         let message_num = u16::from_le_bytes(data[20..22].try_into().unwrap());
+        tracing::debug!(
+            target: "kuluu_session::battle_message",
+            message_num,
+            cas_id,
+            tar_id,
+            is_029,
+            lines = lines.len(),
+        );
+        if lines.is_empty() && message_num != MSG_TRUST_PARTY {
+            record_unrendered_battle_message(message_num);
+        }
         battle_log_mode::classify(&mut lines, message_num, cas_id, tar_id, self_id);
     }
     lines
+}
+
+/// Battle messages that produced no log line, counted for diagnostics. The
+/// baseline log prints nothing for them rather than an invented line.
+static UNRENDERED_BATTLE_MESSAGES: std::sync::atomic::AtomicU64 =
+    std::sync::atomic::AtomicU64::new(0);
+
+/// How many battle messages this process received but could not render.
+pub fn unrendered_battle_message_count() -> u64 {
+    UNRENDERED_BATTLE_MESSAGES.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+fn record_unrendered_battle_message(message_num: u16) {
+    let total = UNRENDERED_BATTLE_MESSAGES.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1;
+    tracing::warn!(
+        target: "kuluu_session::battle_message",
+        message_num,
+        total,
+        "battle message has no text in the install table or fallback; nothing logged"
+    );
 }
 
 fn decode_battle_message_lines(

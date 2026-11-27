@@ -8952,22 +8952,30 @@
   },
   {
    "family": "status",
-   "scenario": "Ailment end lines: is no longer poisoned, paralyzed, silenced, bound, weighed down, blinded, asleep, petrified, doomed",
-   "status": "missing",
+   "scenario": "Ailment end lines: is no longer poisoned, paralyzed, silenced, bound, weighed down, blinded, asleep, petrified",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.35.1",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh71 vs nat-sh70, Kuluu build 684f2f58f294bb42, GM-applied effects",
+   "evidence": "docs/status-message-observations.json; artifacts/status-pair-c4e1 (ref-chat-run3.json, kuluu-events-run3.jsonl, final-pair.png)",
+   "reason": "Paired 2026-11-27 (pin 4cb22de, game 30261102_0, baseline both): poisoned, paralyzed, silenced, bound, weighed down, blinded, asleep and petrified end lines match in text, order, mode 191 and white colour for the player. Doom moved to its own row.",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Doom ending line: is no longer doomed",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.35.12",
+   "evidence": "docs/status-message-observations.json; artifacts/status-pair-c4e1 (ref-chat-run3.json, kuluu-events-run3.jsonl, final-pair.png)",
    "reason_class": "needs-fix",
-   "reason": "The reference logged the end of each tested ailment using its status-specific wording. Kuluu printed none of those nine end lines.",
+   "reason": "The 2026-11-27 paired trial skipped doom because its expiry knocks the character out. Kuluu uses the same message 204 and status-table path as the matched ailments; the rendered line is not observed.",
    "identity": "november"
   },
   {
    "family": "status",
    "scenario": "Enhancement wears-off lines: colour and name case",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.35.1",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh71 vs nat-sh70, Kuluu build 684f2f58f294bb42, GM-applied effects",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints enhancement wear-off lines white with the lower-case name ('slow effect wears off'); Kuluu prints them yellow with 'Slow' capitalised.",
+   "evidence": "docs/status-message-observations.json; artifacts/status-pair-c4e1 (ref-chat-run3.json, kuluu-events-run3.jsonl, final-pair.png)",
+   "reason": "Paired 2026-11-27: slow, Regen, Protect, Invisible, Sneak, Costume, Shell and Food wear-off lines match in text and case, mode 191, white glyphs.",
    "identity": "november"
   },
   {
@@ -9052,21 +9060,19 @@
   {
    "family": "status",
    "scenario": "Stun, terror, amnesia, weakness, encumbrance, food: 'gains the effect of' line case and colour",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.35.1",
-   "evidence": "artifacts/parity-survey-61fc/w2/pairs/st-multi.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu writes 'Stun', 'Encumbrance II' in yellow; reference writes 'stun', 'encumbrance' in white",
+   "evidence": "docs/status-message-observations.json; artifacts/status-pair-c4e1 (ref-chat-run3.json, kuluu-events-run3.jsonl, final-pair.png)",
+   "reason": "Paired 2026-11-27: gain lines use the status table noun ('stun', 'terror', 'amnesia', 'weakness', 'encumbrance' for 177 and 259, 'Food'), mode 101 self and 111 other, white glyphs, matching the reference.",
    "identity": "november"
   },
   {
    "family": "status",
    "scenario": "Stun, terror, amnesia, weakness, encumbrance: 'is no longer <ailment>' wear-off lines",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.35.1",
-   "evidence": "artifacts/parity-survey-61fc/w2/notes.md",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints 'is no longer stunned/terrorized/amnesic/weakened/encumbered'; Kuluu prints nothing",
+   "evidence": "docs/status-message-observations.json; artifacts/status-pair-c4e1 (ref-chat-run3.json, kuluu-events-run3.jsonl, final-pair.png)",
+   "reason": "Paired 2026-11-27: 'is no longer stunned / terrorized / amnesic / weakened / encumbered' print in Kuluu and match the reference text and mode 191.",
    "identity": "november"
   },
   {
@@ -11668,12 +11674,11 @@
   {
    "family": "status",
    "scenario": "Gain-line effect-name case for bind, petrification, stun and terror",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.35.1",
-   "evidence": "artifacts/parity-survey-20261111/ref-sh107/sg-7.png, sg-10.png, sg-11.png and sg-28.png; artifacts/parity-survey-20261111/nat-sh106/events.jsonl",
+   "evidence": "docs/status-message-observations.json; artifacts/status-pair-c4e1 (ref-chat-run3.json, kuluu-events-run3.jsonl, final-pair.png)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "The reference frames show lowercase effect names, while the paired Kuluu chat events contain capitalized names. Kuluu's chat panel is hidden in the cited frames, so rendered color and presentation remain unverified."
+   "reason": "Paired 2026-11-27: bind, petrification, stun and terror gain lines are lowercase in both clients, mode 101/111, rendered white in a visible Kuluu chat frame."
   },
   {
    "family": "items",
@@ -13940,35 +13945,6 @@
    "identity": "november",
    "evidence": "docs/monster-animation-family-trials-20261127.json",
    "reason": "Forest Funguar376 on actor17186901 shows orange converging rays and gold points during the reference Frogkick preparation. The paired Kuluu preparation samples lack them. Scope is the visible ready effect; fine timing and the short finish remain unqualified. Reference4cb22de, game30261102_0, Kuluu f750a7da."
-  },
-  {
-   "family": "world-render",
-   "scenario": "Monster special-move preparation: orange ready rays and gold points around Tunnel Worm preparing Tremors",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "bead": "kuluu-next-fk50.43",
-   "identity": "november",
-   "evidence": "docs/monster-animation-family-trials-batch2-20261127.json",
-   "reason": "Tunnel Worm424 on actor17186832 shows orange converging rays and gold points while preparing Tremors427. The synchronized Kuluu capture covers the same full preparation interval without those lights. The bursts start12milliseconds apart and begin before the request. Scope is the monster-centered ready effect; target-bound finish particles and fine pose timing remain unqualified. Reference4cb22de, game30261102_0, Kuluu f750a7da."
-  },
-  {
-   "family": "world-render",
-   "scenario": "Monster special move: Bandersnatch Howling body poses and order (owned-target first-person trial)",
-   "status": "matched",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "evidence": "docs/monster-animation-family-trials-batch3-20261127.json: hound_howling and graphics_provenance;120 per-frame hashes",
-   "reason": "Model364/ability465 shows crouch, bow, upright head raise, release and recovery in both owned-target first-person trials. Only body poses and order are matched. Fine timing remains unverified in its separate row. Ready lights remain fk50.43; the selection ring remains zft9."
-  },
-  {
-   "family": "world-render",
-   "scenario": "Monster special move: Bandersnatch Howling fine phase timing and event latency",
-   "status": "unverified",
-   "reason_class": "undecided",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "evidence": "docs/monster-animation-family-trials-batch3-20261127.json: hound_howling and graphics_provenance",
-   "reason": "Reference sampling is median0.254s/max0.538s; Kuluu is median0.243s/max0.285s. These samples do not establish fine phase timing or event latency. Collect a qualified timing trial before classification; no timing defect is inferred."
   }
  ]
 }

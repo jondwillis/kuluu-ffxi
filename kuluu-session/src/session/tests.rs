@@ -4131,7 +4131,9 @@ fn battle_message_unknown_id_returns_none() {
     use std::collections::HashMap;
     let mut data = vec![0u8; 24];
     data[20..22].copy_from_slice(&0xFFFFu16.to_le_bytes());
-    assert!(decode_battle_message(&data, &HashMap::new(), &HashMap::new(), true).is_none());
+    let empty = std::collections::HashMap::new();
+    let empty_kinds = std::collections::HashMap::new();
+    assert!(decode_battle_message(&data, &empty, &empty_kinds, true).is_none());
 }
 
 fn check_message(message_num: u16, data1: u32, data2: u32, cas: u32, tar: u32) -> Vec<u8> {
@@ -9214,4 +9216,21 @@ fn trust_defeat_uses_installed_article_controls() {
     );
     assert_eq!(lines.len(), 1);
     assert_eq!(lines[0].text, "Shantotto defeats the Forest Hare.");
+}
+
+/// A battle message with no text anywhere logs nothing and is counted for
+/// diagnostics instead.
+#[test]
+fn unknown_battle_message_is_counted_and_not_logged() {
+    const NO_TEXT_ID: u16 = u16::MAX;
+    assert!(super::fallback_template(NO_TEXT_ID).is_none());
+    let mut data = [0u8; 28];
+    data[0..4].copy_from_slice(&0x1111_1111u32.to_le_bytes());
+    data[4..8].copy_from_slice(&0x1111_1111u32.to_le_bytes());
+    data[20..22].copy_from_slice(&NO_TEXT_ID.to_le_bytes());
+    let before = super::unrendered_battle_message_count();
+    let empty = std::collections::HashMap::new();
+    let empty_kinds = std::collections::HashMap::new();
+    assert!(decode_battle_message(&data, &empty, &empty_kinds, true).is_none());
+    assert!(super::unrendered_battle_message_count() > before);
 }

@@ -5,8 +5,10 @@
 //! and route the line (docs/config-page-observations.md, "Message
 //! classes"). Observed: damage to the player is mode 28 and a miss on the
 //! player 29; the player's own hit on another is 20 and the player's own
-//! miss 21; the player's HP recovery is 31. Lines between third parties and
-//! recovery of others were not observed and stay unclassified.
+//! miss 21; the player's HP recovery is 31. A status gain is 101 on the
+//! player and 111 on anyone else; a status end or wear-off is 191 for
+//! everyone (docs/status-message-observations.json). Lines between third
+//! parties and recovery of others were not observed and stay unclassified.
 
 use crate::state::{ChatChannel, ChatLine};
 
@@ -19,6 +21,14 @@ const MSG_RECOVER_HP: u16 = 24;
 /// "<caster> scores a critical hit!" and the damage line under it.
 const MSG_CRITICAL_HIT: u16 = 67;
 const MSG_TIME_LEFT: u16 = 202;
+/// "<target> is no longer <status>."
+const MSG_STATUS_NO_LONGER: u16 = 204;
+/// "<target>'s <status> effect wears off."
+const MSG_STATUS_WEARS_OFF: u16 = 206;
+/// "<target> gains the effect of <status>.", as the server sends it for an
+/// effect applied outside an action. Ids 205 and 266 share the wording but
+/// their modes were not observed.
+const MSG_STATUS_GAIN: u16 = 280;
 
 /// The mode of `/check` and `/checkparam` result lines, observed in the
 /// reference log whoever the target is.
@@ -44,6 +54,9 @@ pub(super) fn battle_log_mode(
     }
     let by_self = caster == self_id && !on_self;
     Some(match (message_num, on_self, by_self) {
+        (MSG_STATUS_GAIN, true, _) => 101,
+        (MSG_STATUS_GAIN, false, _) => 111,
+        (MSG_STATUS_NO_LONGER | MSG_STATUS_WEARS_OFF, _, _) => 191,
         (MSG_HIT | MSG_CRITICAL_HIT, true, _) => 28,
         (MSG_MISS, true, _) => 29,
         (MSG_RECOVER_HP, true, _) => 31,
@@ -92,6 +105,20 @@ mod tests {
         assert_eq!(mode(MSG_HIT, ME, MOB), Some(20));
         assert_eq!(mode(MSG_MISS, ME, MOB), Some(21));
         assert_eq!(mode(MSG_TIME_LEFT, ME, ME), Some(209));
+    }
+
+    #[test]
+    fn status_gains_split_by_target_and_endings_share_one_mode() {
+        let mode = |message, caster, target| battle_log_mode(message, caster, target, ME);
+        assert_eq!(mode(MSG_STATUS_GAIN, ME, ME), Some(101));
+        assert_eq!(mode(MSG_STATUS_GAIN, ALLY, ALLY), Some(111));
+        assert_eq!(mode(MSG_STATUS_GAIN, MOB, MOB), Some(111));
+        for end in [MSG_STATUS_NO_LONGER, MSG_STATUS_WEARS_OFF] {
+            assert_eq!(mode(end, ME, ME), Some(191));
+            assert_eq!(mode(end, ALLY, ALLY), Some(191));
+            // The issuer of a GM effect receives the ending with itself as caster.
+            assert_eq!(mode(end, ME, ALLY), Some(191));
+        }
     }
 
     #[test]

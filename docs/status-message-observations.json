@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.35.1",
+  "scope": "Chat log lines when a status effect is gained, ends, or wears off: wording, effect-name form, chat mode and colour, for the player and for another player nearby.",
+  "reference": {
+    "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "app": "build/reference-november",
+    "game": "30261102_0",
+    "FFXiMain.dll": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "profile": "launcher baseline (launch baseline-q4nwjdmv, empty overrides), 1280x720",
+    "date": "2026-11-27",
+    "character": "Surveyfour (charid 15), GM level 5, Southern San d'Oria (zone 230)"
+  },
+  "scenario": {
+    "other_player": "Surveyfoun (charid 16) on Kuluu, placed 3 yalms away in zone 230",
+    "inputs": "For each effect id in order 3,4,6,11,12,5,2,7,10,28,16,1,177,259,13,42,40,69,71,127,41,251: '!addeffect Surveyfour <id> 1 4', then '!addeffect Surveyfoun <id> 1 4' 2.5 s later, then wait 7 s for both to end.",
+    "capture": "Reference control chat_log (mode and plain text); Kuluu agent-socket ChatLine events (channel and log mode); one matched frame from each client."
+  },
+  "install_tables": {
+    "status_names": "File 55732 (ROM/180/102.DAT, sha256 d09721730c9a2b7d0f7afa426c4bb9db7a69172123a2da6d703218c24cdbf984). Field 0 is the noun the gain and wear-off lines print; field 1 is the adjective the 'is no longer' line prints. Both encumbrance ids 177 and 259 read 'encumbrance' / 'encumbered'.",
+    "basic_messages": "Message 280 '<target> gains the effect of <status>.'; 204 '<target> is no longer <status adjective>.'; 206 '<target>'s <status> effect wears off.'"
+  },
+  "lines": {
+    "gain": "Message 280. Mode 101 when the target is the player, 111 for another player. Examples: 'Surveyfour gains the effect of stun.', '... of weight.', '... of encumbrance.', '... of slow.', '... of Regen.', '... of Protect.', '... of Food.'",
+    "end": "Message 204, mode 191 for the player and for others. Examples: 'is no longer poisoned', 'paralyzed', 'silenced', 'bound', 'weighed down', 'blinded', 'asleep', 'petrified', 'stunned', 'terrorized', 'amnesic', 'weakened', 'encumbered'.",
+    "wear_off": "Message 206, mode 191 for the player and for others. Examples: 'Surveyfour's slow effect wears off.', 'Regen', 'Protect', 'Invisible', 'Sneak', 'Costume', 'Shell', 'Food'.",
+    "colour": "Modes 101, 111 and 191 draw pure white glyphs (255,255,255) in the reference log frame."
+  },
+  "delivery": "The trial server sends 204 and 206 to the effect's owner and to the GM who applied it. A third client therefore sees another player's ending only when it issued that command. This is server delivery: each client logs every ending it receives.",
+  "not_covered": "Doom ending (its expiry knocks the character out); gains through spells, abilities or weapon skills (messages 186, 194, 230, 319) and the 205/266 forms, whose modes were not observed; party members, whose modes may differ.",
+  "kuluu_comparison": {
+    "binary": "target/idx-implement-c4e1/debug/kuluu sha256 prefix 8806a5b8fa392fa2, from the commit that adds this file plus concurrent shared-tree edits",
+    "settings": "baseline menu profile, minimal-ui graphics, game 30261102_0",
+    "result": "All 44 gain lines match in text and mode (order within each command pair differs only by which character the GM command hit first). All 22 self endings match in text, order and mode 191. Kuluu glyphs for these modes are pure white. No battle message lacked text."
+  }
+}
