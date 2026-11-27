@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-1o7p",
+  "scope": "Historical Kuluu capture cause investigation; host-only, with no reference-fidelity claim.",
+  "original_observation": {
+    "source_commit": "996374c190249428c523b337700b2f390a4a5c1c",
+    "executable_sha256": "f481ce955407df1ef6706c2cf7cff96481949487572749835acc2f8128b36d89",
+    "recorded_path": "target/idx-check/debug/kuluu",
+    "game": "30261006_0",
+    "graphics_seed": "artifacts/enhanced-light-after-20261109/native/home/Library/Application Support/kuluu/graphics.json",
+    "comparison_receipt": "artifacts/enhanced-light-after-20261109/root-nameplate-initial-comparison.json",
+    "availability": "Recorded executable path now holds a later qualified binary. Original final executable was not found among managed target candidates."
+  },
+  "preserved_intermediate": {
+    "source_commit": "0b1fc638b1bb903ec46fe5b1c44a6c9202120bb2",
+    "path": "target/idx-check/debug/kuluu",
+    "sha256": "05dbdf2edb5a49272c7084b52189b8bdecb62b51992e69807d94f7f41e53ef47",
+    "build_receipt": "artifacts/local-mount-native-20261110/after-build/stable-result.json",
+    "source_ancestry": "After6cd9fa77 pipeline retention and before2b13917b processed-frame ordering.",
+    "trial": "artifacts/nameplate-cdx27-h",
+    "observation": "Nighttime initial offscreen image renders self and Rumoie labels.",
+    "qualification_limit": "Carried boundary261 differs from original boundary0. Agent chat commands lacked required kind and were rejected before execution. No time mutation occurred; typed preparation was cancelled before Enter.",
+    "exit": {
+      "returncode": 0,
+      "exe_unchanged": true
+    }
+  },
+  "corrected_fixture": {
+    "account_id": 1005,
+    "character_id": 8,
+    "zone": 230,
+    "position": {
+      "x": 159.5,
+      "vertical_y": -2.0,
+      "horizontal_z": 159.856,
+      "rotation": 95
+    },
+    "boundary": 0,
+    "before_snapshot": "artifacts/nameplate-cdx27-historical/before.json",
+    "before_sha256": "e7fcb91e2cf3b6d73fb2d9d9b890f6a7cf26feb7d1f291c9d279c204e0fd3816",
+    "staged_snapshot": "artifacts/nameplate-cdx27-historical/staged-boundary0.json",
+    "staged_sha256": "5ab4d97a30df3d4deeffd44dffa535f197110574dc1ed1df998d613e61648d06",
+    "restore_scope": "Complete31-table capture retained. Restore own staged fields with UPDATE, then compare all captured tables."
+  },
+  "current_source_control": {
+    "source_commit": "2ba2f436da1fb708c2a69f167a0b5513a9ce0a2e",
+    "patch": "artifacts/cdx27-flex/candidate.patch",
+    "patch_sha256": "050898d79cfbf3acd762d3a313817c989d3a7f2bdecf7deeb21d78a3796232aa",
+    "patch_scope": "Catalogue-only grid changes; capture owners unchanged.",
+    "executable": "target/idx-implement-d67a-flex/debug/kuluu",
+    "executable_sha256": "f750a7daf5fe1df2d1c12cc9981d087db02dfdb4d8de73715439ec1f0ddd6ce2",
+    "build_receipt": "artifacts/cdx27-flex/build-receipt.json",
+    "game": "30261006_0",
+    "game_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "effective_original_graphics_fields": "All45 fields equal original seed. One new field is recorded in effective settings.",
+    "effective_settings": "artifacts/nameplate-cdx27-i/effective-graphics.json",
+    "private_USER": "Empty private USER/SYS/TEMP, with immutable game asset links.",
+    "pid": 20050,
+    "trial": "artifacts/nameplate-cdx27-i",
+    "route": "offscreen_image",
+    "retargeted_cameras": 1,
+    "restored_cameras": 1,
+    "observation": "Seven inspected static captures retain self and Rumoie labels. Every retarget restores its camera.",
+    "inspected_montage": "artifacts/nameplate-cdx27-i/current-repeat-labels.png",
+    "captures_sha256": {
+      "current-october-idle.png": "dc822dd0abae2c396692485fcd36821e9332eb224faf502197ae52428c2ae270",
+      "current-october-repeat-0.png": "4b25f77828d65804ca400c3caebfca4ecaa070ac49f8dfb6b8594a0260123aa6",
+      "current-october-repeat-1.png": "6b11901d5210e10694f047416b78de68212efee59630a91b87877714671d5b76",
+      "current-october-repeat-2.png": "a3efb04e5656828f79517061fff5e3ffafa10d5e8ba9ec6f90d917044727f044",
+      "current-october-repeat-3.png": "9c7ebaab43a71cdbddd528e7afb100b7b94541fa5b6961e45e880c87372166bb",
+      "current-october-repeat-4.png": "09e5ac4a5c9d854c465928b48ef5abb529fef13c649d7a8de72124a4ee1e704e",
+      "current-october-repeat-5.png": "a3e13136c20a69a47ce273ec7ed67f99fafd36258e15921217ffb23c5b5fd314"
+    },
+    "exit": {
+      "returncode": 0,
+      "exe_unchanged": true
+    },
+    "reader_handback": "Root notified after confirmed normal exit and unchanged executable SHA."
+  },
+  "exact_original_source_rebuild": {
+    "source_commit": "996374c190249428c523b337700b2f390a4a5c1c",
+    "checkout": "/private/tmp/kuluu-cdx27-capture-996374c",
+    "target": "target/idx-implement-cdx27-capture-old",
+    "command": "python3 scripts/cargo.py build --manifest-path /private/tmp/kuluu-cdx27-capture-996374c/Cargo.toml -p kuluu --features native-window,relay --locked --target-dir /Users/jon/src/kuluu/target/idx-implement-cdx27-capture-old -j4",
+    "log": "artifacts/nameplate-cdx27-historical/original-build.log",
+    "status": "Build passed. Frozen executable used for trials j, l and m.",
+    "executable": "target/idx-implement-cdx27-capture-old/debug/kuluu",
+    "executable_sha256": "6c5d59d79f090b9674bd16567a4de5ab8a685cef092b3e89cef431a911b4833d",
+    "build_receipt": "artifacts/nameplate-cdx27-historical/original-build-receipt.json"
+  },
+  "clock_window": {
+    "trial": "artifacts/nameplate-cdx27-m",
+    "lease": "Released after !addtime0, own rezone and actual server-clock readback.",
+    "coordination": "Root and both workers approved bounded windows. Monster resumed after restoration notification.",
+    "offset_seconds": -577,
+    "duration_seconds": 15.963791131973267,
+    "prior_offset": "GetSystemTime agrees with host request/read interval, consistent with0.",
+    "restored_server_clock": 1795790977,
+    "restored_game_time": 785980176,
+    "restored_weather": 2,
+    "phase_limit": "Offset calculated before six prewarm captures; actual phase later than target15:31. Compare actual zone-clock and camera traces.",
+    "actual_zone_game_time": 785979583,
+    "actual_zone_phase": "15:32:55"
+  },
+  "conclusion": "Original-source controlled orbit reproduces all-label dropout. Cause and full current-path acceptance remain open.",
+  "implementation": "No production source change.",
+  "qualified_original_window_transition": {
+    "trial": "artifacts/nameplate-cdx27-l",
+    "pid": 2236,
+    "route": "Focused ordinary visible window, actual NSRunningApplication hide, //screenshot occluded fallback, unhide.",
+    "ordinary_window": 12607,
+    "before": "visible-ready.png",
+    "hidden_feedback": "hidden-route-feedback.png",
+    "actual_hidden_capture": "/tmp/1o7p-hidden.png",
+    "after": "restored-visible.png",
+    "observation": "Static self and Rumoie labels retained. Actual occluded feedback and camera retarget/restoration recorded.",
+    "helper_result": "request_accepted=false for both operations; actual hidden state changed false->true->false and owned onscreen windows disappeared/reappeared.",
+    "exit": {
+      "returncode": 0,
+      "exe_unchanged": true
+    }
+  },
+  "controlled_original_orbit": {
+    "trial": "artifacts/nameplate-cdx27-m",
+    "receipt": "artifacts/nameplate-cdx27-m/phase-run.json",
+    "camera_control": "Existing StairDrive absolute yaw; all movement axes zero. Existing camera_trace records actual eye, rotation, FOV and player positions.",
+    "graphics": "All45 original graphics fields equal. AA Off.",
+    "observation": "At yaw1.9634954084936207 and2.356194490192345, fully visible self and nearby actors lack all nameplates. Adjacent yaw1.5707963267948966 and2.748893571891069 retain labels.",
+    "images": "controlled-contact-sheet.png and controlled-label-crops.png",
+    "qualification": "Kuluu-only reproduction. Always-offscreen route does not prove the original visible-to-retarget discrepancy. Ordering-only causal comparison remains open.",
+    "confounds": "An external Surveyfour player was present. Actor animation and effect phase are not synchronized between launches.",
+    "exit": {
+      "returncode": 0,
+      "exe_unchanged": true
+    }
+  },
+  "order_only_comparison": {
+    "source": "artifacts/nameplate-cdx27-historical/order-only-source.json",
+    "patch": "artifacts/nameplate-cdx27-historical/order-only.patch",
+    "scope": "Three processed-frame pass registrations and shared ordering helper. Original single-entry nameplate pipeline cache unchanged.",
+    "tests": "2 processed_frame_order tests passed.",
+    "status": "App build in progress; no runtime result."
+  }
+}
