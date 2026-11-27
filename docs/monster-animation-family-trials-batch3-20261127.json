@@ -1,0 +1,346 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-w7r7",
+  "scope": "Sealed batch3 observations; census and exact motion timing remain open.",
+  "identity": {
+    "reference": {
+      "pid": 42411,
+      "driver_pid": 42364,
+      "exe": "/Users/jon/src/kuluu/build/reference-november/build/Final Fantasy XI.app/Contents/MacOS/Final Fantasy XI",
+      "binary_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+      "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+      "reference_dirty": "",
+      "account_id": 1008,
+      "character_id": 11,
+      "control_port": 54359,
+      "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+      "game_root": "/Users/jon/src/kuluu/artifacts/monster-families-cdx27/batch3/r1/game",
+      "settings": "/Users/jon/src/kuluu/artifacts/monster-families-cdx27/batch3/r1/reference/launches/baseline-fmtp21pz/runtime",
+      "profile": "baseline",
+      "flags": [
+        "--fps-divisor",
+        "2",
+        "--nameplates",
+        "off",
+        "--nameplate-scale",
+        "1",
+        "--ui-aspect",
+        "off",
+        "--draw-distance",
+        "1x1",
+        "--lod",
+        "game",
+        "--cexi",
+        "off",
+        "--textures",
+        "/Users/jon/src/kuluu/artifacts/monster-families-cdx27/batch3/r1/reference/launches/baseline-fmtp21pz/runtime/empty-overrides",
+        "--dats",
+        "/Users/jon/src/kuluu/artifacts/monster-families-cdx27/batch3/r1/reference/launches/baseline-fmtp21pz/runtime/empty-overrides"
+      ],
+      "window": [
+        1280,
+        720
+      ],
+      "muted": true,
+      "stage": {
+        "pos_zone": 196,
+        "pos_prevzone": 196,
+        "pos_x": -60.097,
+        "pos_y": -59.142,
+        "pos_z": -180.37,
+        "pos_rot": 36,
+        "moghouse": 0
+      },
+      "post_exit_binary_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36"
+    },
+    "kuluu": {
+      "pid": 42443,
+      "driver_pid": 42389,
+      "exe": "/Users/jon/src/kuluu/target/idx-implement-d67a-flex/debug/kuluu",
+      "binary_sha256": "f750a7daf5fe1df2d1c12cc9981d087db02dfdb4d8de73715439ec1f0ddd6ce2",
+      "source_commit": "2ba2f436 + catalogue-grid050898d79cfbf3acd762d3a313817c989d3a7f2bdecf7deeb21d78a3796232aa; frozen reader batch3",
+      "account_id": 1009,
+      "character_id": 12,
+      "key_drive_port": 9659,
+      "agent_socket": "/tmp/monster-cdx27-b3-agent.sock",
+      "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+      "graphics_profile": "saved with private empty HOME (Low defaults)",
+      "menu_profile": "baseline",
+      "window": [
+        1280,
+        720
+      ],
+      "muted": true,
+      "master_volume": null,
+      "stage": {
+        "pos_zone": 196,
+        "pos_prevzone": 196,
+        "pos_x": 23.484,
+        "pos_y": -59.875,
+        "pos_z": -212.305,
+        "pos_rot": 55,
+        "moghouse": 0
+      },
+      "post_exit_binary_sha256": "f750a7daf5fe1df2d1c12cc9981d087db02dfdb4d8de73715439ec1f0ddd6ce2"
+    }
+  },
+  "artifact_root": "artifacts/monster-families-cdx27/batch3",
+  "hound_howling": {
+    "method": "Sequential own-target combat trials. Other owned character parked away. Both first-person cameras face the same model at normal combat stopping range.",
+    "excluded": [
+      "Unengaged attempts allowed roaming and changing distance. A native attempt also had a foreground Ghoul. They do not establish pose parity."
+    ],
+    "observed_order": [
+      "battle crouch",
+      "bow",
+      "upright head raise",
+      "ring and purple release",
+      "battle recovery"
+    ],
+    "body_verdict": "Within tolerance for visible body poses and order; does not qualify the whole Hound family or fine timing.",
+    "ready_effect": "Original orange rays and gold points remain absent in Kuluu; existing owner kuluu-next-fk50.43.",
+    "timing_owner": "kuluu-next-w7r7",
+    "source_prefixes": {
+      "reference": "r1/ref-combat-howling",
+      "kuluu": "n1/nat-combat-howling"
+    },
+    "sample_cadence": {
+      "r1": {
+        "frames": 60,
+        "span_seconds": 15.736,
+        "median_gap_seconds": 0.254,
+        "max_gap_seconds": 0.5379999999999999,
+        "limit": "Sparse rendered samples do not establish exact event latency or subframe motion cadence."
+      },
+      "n1": {
+        "frames": 60,
+        "span_seconds": 14.295,
+        "median_gap_seconds": 0.24300000000000033,
+        "max_gap_seconds": 0.28500000000000014,
+        "limit": "Sparse rendered samples do not establish exact event latency or subframe motion cadence."
+      }
+    }
+  },
+  "cases": [
+    {
+      "family_lead": "Ghost",
+      "authored_skeleton_symbol": "ghos",
+      "actor": 17580089,
+      "model": 368,
+      "ability": {
+        "id": 474,
+        "name": "Fear Touch"
+      },
+      "method": "Sequential own-target combat; counterpart parked in zone230. Ordinary backstep elicited pursuit. Both readies/uses messages name Fear Touch and miss the observer.",
+      "reference_prefix": "r1/ref-ghost-trial",
+      "kuluu_prefix": "n1/nat-ghost-trial",
+      "observations": [
+        "Both show a floating draped body, tapered lower folds and reaching attack poses.",
+        "Reference actor pursuit spans1.0169 planar X and0.8771 planar Y units.",
+        "Natural casting overlaps the trial. Signature timing and individual particle attribution remain unqualified."
+      ],
+      "classification": "Paired representative evidence collected; no whole-family or fine-timing verdict.",
+      "cleanup": "Reference and Kuluu-role repetitions ended with HP723, TP0 and disengaged readbacks."
+    },
+    {
+      "family_lead": "Slime",
+      "model": 292,
+      "status": "Pending next batch. Gusgen17580118 had no coordinates; alternate Korroloka17485853 goto succeeded but initial client entity list omitted it. Refresh and check spawn state before selecting another live fixture.",
+      "resume": "Read active spawn state and receipt for17485853; alternate normal model292 fixture17588346 exists in Maze of Shakhrami."
+    }
+  ],
+  "cleanup": {
+    "owned_pids_absent": [
+      42411,
+      42443,
+      42364,
+      42389
+    ],
+    "reference": {
+      "errors": [
+        "AssertionError('Owned observation exceeded its bounded lease')",
+        "normal shutdown did not exit; terminating exact owned process without foreground input"
+      ],
+      "exit_code": 0
+    },
+    "kuluu": {
+      "errors": [],
+      "exit_code": 0,
+      "owned_pid_absent": true
+    },
+    "characters": [
+      {
+        "character": 11,
+        "account": 1008,
+        "tables_compared": 32,
+        "changed_tables": [
+          "chars",
+          "char_effects",
+          "char_flags",
+          "char_history",
+          "char_recast"
+        ],
+        "offline": true,
+        "exact_rows_restored": true,
+        "snapshot_sha256": "a60b0060fe7f7f4ee5ad75866dfc48638250a5b135ecca0742dc7783e6c2119f"
+      },
+      {
+        "character": 12,
+        "account": 1009,
+        "tables_compared": 32,
+        "changed_tables": [
+          "chars",
+          "char_effects",
+          "char_history",
+          "char_recast"
+        ],
+        "offline": true,
+        "exact_rows_restored": true,
+        "snapshot_sha256": "7738730d6d192fe6c7c6e76df211d07276249c31c608a2836d835ff22b01fc15"
+      }
+    ],
+    "clock": "Zero offset acknowledged before runtime expiry; delayed marker issue and replay repair retained in private operator receipts."
+  },
+  "scorecard_row_proposals": [
+    {
+      "feature": "Hound Howling body poses and order",
+      "scenario": "Gusgen actor17580063/model364; ability465; each observer is its own target at normal combat range, first person, counterpart parked away.",
+      "status": "matched",
+      "beads": [
+        "kuluu-next-w7r7"
+      ],
+      "evidence": [
+        "r1/ref-combat-howling-00.png through59",
+        "n1/nat-combat-howling-00.png through59"
+      ],
+      "limit": "Visible crouch, bow, head raise, release and recovery order only. Sample cadence reference median0.254s/max0.538s; Kuluu median0.243s/max0.285s. No precise event latency, subframe cadence or whole-family acceptance.",
+      "source_hashes": {
+        "n1/nat-combat-howling-34.png": "f76ed1d93f9b2837bd4d3e9821eed659f2ff90443002360b698ec811f5e481a7",
+        "n1/nat-combat-howling-20.png": "0ae9f680f30f154b2b7b45556a9d58d4afd82ed848c0072120a3167b9fec3c9b",
+        "n1/nat-combat-howling-08.png": "1b11858bac8a2e7ed91f2442528d0413ceb61726745e45f6c3cc041229a3aee2",
+        "n1/nat-combat-howling-09.png": "66cf704b53d1eeb60d5a3616df59ce21cadc2bc66e3f48c780770b80a92ea3db",
+        "n1/nat-combat-howling-21.png": "1e660fb2a95b341eecedd105381e49d40e8f48cb773463e377a9b5452777301d",
+        "n1/nat-combat-howling-35.png": "57a1256f262e1120cc452c9c88ca0047c9bc7ad390baeac9a7efa2d5fd103a7e",
+        "n1/nat-combat-howling-23.png": "8b408f52251e1b36fd18e3fc5f59bc460612dd9709c8f4ff16bb5a147c91ef64",
+        "n1/nat-combat-howling-37.png": "1b2aeca7a4d26e149169f231b416c0c0a2d06d1752fd9f72bdcb066733b23967",
+        "n1/nat-combat-howling-36.png": "70f3bcc60ab70779ae9557a9ff3973e47fc0b9d9dd93bd9b54a89204c2cb7fe5",
+        "n1/nat-combat-howling-22.png": "5ac33524ec4cf550f5af78f50085f80f337c72e1de7334bd84544e1084baf056",
+        "n1/nat-combat-howling-26.png": "78410b859d27ee3bd63a7e4ff0f6f863a79b5d6f2216e4bacb91a2717e631c23",
+        "n1/nat-combat-howling-32.png": "fb0355091cd67d74e53be791cf7f76b1aea4546dc0c817a7e3e04d345c1ad579",
+        "n1/nat-combat-howling-33.png": "48fb8a496ec0685f7807e150d9492d6552b3799318ee1badbd85d2cd01e4606d",
+        "n1/nat-combat-howling-27.png": "eb1a38a55cf22a09f06dd1f8228f5b71bbc4d374926e2c9684591296d5e09abc",
+        "n1/nat-combat-howling-19.png": "eef29cf62f7c4284c75617df94af164d2ede2e5023f27bcb65c1dc6f1aeef66f",
+        "n1/nat-combat-howling-31.png": "7b92da80d83b63ba04bc62e1e048c9b2a7490f33786cda2e409b89709d660196",
+        "n1/nat-combat-howling-25.png": "bb3c6ca5e0066ceac4064844d3195035fe442ef81d35bb44b397bf5f56dff400",
+        "n1/nat-combat-howling-24.png": "7a8f1f26c4fe0595e28651922ed7f42a276917431b0ee6b10792c4781a7c6ded",
+        "n1/nat-combat-howling-30.png": "b611d60057c38ae68dab8f524415a1a60bb58e6312b3db67a5258b5a99630b5e",
+        "n1/nat-combat-howling-18.png": "898c99270fb3389d7b5280a3ee5e9c5d56137259f9ed58d217ab57af7f7d16e1",
+        "n1/nat-combat-howling-57.png": "fc22e8ad248fb5f4306816deb95015157d2b7b208e49d87eb9a50ee1f772a5a3",
+        "n1/nat-combat-howling-43.png": "ae94b1f7fedcefc4e4837356c76278ed95544b7ddd7c3903a061d356fd91cfc6",
+        "n1/nat-combat-howling-42.png": "717ff55eab09a0c34002999ad1dae2fcc1a9d50f844ca409f0a14d8aad881453",
+        "n1/nat-combat-howling-56.png": "e62a68f7def6252affd4445dd0838811289000265de81aaf2878d99773346f91",
+        "n1/nat-combat-howling-40.png": "6a8b82856c77da5175fce29b2f293d05d4fd2391ef827f8adff07539f5c00e25",
+        "n1/nat-combat-howling-54.png": "9aaee27c81f43a6a1ea10309f56bcd3b23274e8bf989e9ec775ff42c1ef48469",
+        "n1/nat-combat-howling-55.png": "75df2e1f7a53b1e5b6f0aab14aea9f10bf38bbb75455df4e814a8646ca254d30",
+        "n1/nat-combat-howling-41.png": "fc3a2f7f9f25cd20a7471a691a74fa22b6696d59b5f3e029abbe57d131f6d60a",
+        "n1/nat-combat-howling-45.png": "08d800710abdd240e1d07567f1cde653cf541ef5c8aee47378bfa7f283796213",
+        "n1/nat-combat-howling-51.png": "c6e6c4d9dadd7acd09fc0fc8712a41dc6d6aba90f32d9521be6f8b21441f439a",
+        "n1/nat-combat-howling-50.png": "b62e9e8efdf8979f39ff8dd4e94cc3fdbbdfe922dc71053bbd6d26902857136c",
+        "n1/nat-combat-howling-44.png": "4369f20a8330a0523cf767b8f112ce8a6cc7efc52a786aeb9ac533b2cc3da1ee",
+        "n1/nat-combat-howling-52.png": "7f4eec515e12bcd6fa96321ab5a070d7423c8a26cec8e9322a405ba06cf123e8",
+        "n1/nat-combat-howling-46.png": "78253a5a9b5c5315484bdb8a8fb356490fc5d25d58fc74ca4012f9756e2b2b1d",
+        "n1/nat-combat-howling-47.png": "5434b5d5f707c391d597682c090c77281b61db0f49b30e7cd26df8f9be4314a2",
+        "n1/nat-combat-howling-53.png": "5846265cca27c839aeb5e6a83ef62b621b87c6b393510c2d16aa6c3e349bebf6",
+        "n1/nat-combat-howling-49.png": "5f8e8b5f3d7450c14d979af9663667e329b084b56ece5962e045c770cba5482a",
+        "n1/nat-combat-howling-48.png": "8bd161b92626cbb959123c5486ac09a8e0346928ac519b132ef2c183d8c4d7ed",
+        "n1/nat-combat-howling-58.png": "ee437872d44cf0c054cb7020a555545b270b12703c8424ef5dde1ef23121accf",
+        "n1/nat-combat-howling-59.png": "62e21e98981a90be4d9b5c4dba728a5662327f0615ccb3dff00adebf09d0a367",
+        "n1/nat-combat-howling-15.png": "68985ef2d6849fe2cceb2d2c76354f2b680c76d1183ed4643c1dde188f5cca7f",
+        "n1/nat-combat-howling-01.png": "d2b1eadca8ad0b35d17f8dd2d0b97d24b94631590b0cb84373c189a9bf799c90",
+        "n1/nat-combat-howling-29.png": "e7e6439a5bfe427984cd5c421cd95e1e4e07002856f0a914284e34262bb27246",
+        "n1/nat-combat-howling-28.png": "4c65a9800a594113128d4c5b8217c992f26547b51c49a39c0fa65f1f71001915",
+        "n1/nat-combat-howling-00.png": "a91842944aa133b52d596a41aeb3111b8cb4e4be6b3f8359c27efcc8121e1b51",
+        "n1/nat-combat-howling-14.png": "8941a01a71b382bccab162346123ff783fc50a313a3c3be9c49d829066b1eedb",
+        "n1/nat-combat-howling-02.png": "a81e91d545f36bd81d6b5a6c0fb7dce67d6508f5df3ea3309cc102d8a209ecde",
+        "n1/nat-combat-howling-16.png": "2aba63fd22028af0f40b9510f29ecc5e610dbf869fea8bbe1e5ddcdb5d8a2098",
+        "n1/nat-combat-howling-17.png": "1e1c8c7ccd5e2b5a309c1011f63e811abd87c770105e572d8815a314ba5355b9",
+        "n1/nat-combat-howling-03.png": "73afd842090bed133a04ec4299763d4002d812b6b2d7369adba0aea35fc2021c",
+        "n1/nat-combat-howling-07.png": "9adcfb0c35ffc5c20cede81023486c05b0601ba9f47204a84d45e51723269c87",
+        "n1/nat-combat-howling-13.png": "79154128174d40d684122840ffe5812a90e8b5ce3bc44009d4f28f9f65333037",
+        "n1/nat-combat-howling-12.png": "ae1fc01dfb8ff1241533c80fffae8fd891664b1e679d28ba130ee7d8616ab910",
+        "n1/nat-combat-howling-06.png": "3548184bdcc0646a52c698bb2c3047937725a34497ea782a0ce41ed34d30bfa2",
+        "n1/nat-combat-howling-38.png": "fad863eb7dcae494894cde5a1cfab8174ad78ae346d3c82b7054573379740857",
+        "n1/nat-combat-howling-10.png": "16e5eef8ce3867155e0e16b4905ffc43d4bf68c466d9566beb27d89329f48bc4",
+        "n1/nat-combat-howling-04.png": "74d4cef9fbc27a658f19251501e6f45d0e0931cf92112e9816f9229e28fc838a",
+        "n1/nat-combat-howling-05.png": "313165dbe5bb273382a000b49d61ac9cb52264c5c49305fe90084c6292e77854",
+        "n1/nat-combat-howling-11.png": "2e7eab845b2284b728018fd5cbb75029528d9f4a8862cf7c27e47f52ff8d4138",
+        "n1/nat-combat-howling-39.png": "82c9553e0409349819d9a8a7586940e25dd25d2dc2c39bfd0bbebf9ec03f84b3",
+        "r1/ref-combat-howling-57.png": "bd439fade1af805702727b3d028ed8e39f6da8bcd7bfd2091b568c9a4861052b",
+        "r1/ref-combat-howling-43.png": "cbddaa546391ae3f55078a6d6e94a06a5a6ad8c5faa0fbf06ff32a2cf7ad5b09",
+        "r1/ref-combat-howling-42.png": "75f8f4d8f384a59257c17692c7b7dd6a5a7e05b246323bab31ad0063ce82d7ce",
+        "r1/ref-combat-howling-56.png": "15b161ba675c7e432288066c1daadd368a24f7fc0bb59433a8444e28da9abcf4",
+        "r1/ref-combat-howling-40.png": "6f43e4114c0e29d509fb2a348e9029f3e3533104757849dfd64c4ae3979b0865",
+        "r1/ref-combat-howling-54.png": "fe1bb44bf96330959fee9df8598ad79ac995390de4e4ce529931b2649399e230",
+        "r1/ref-combat-howling-55.png": "78fbf38ea958260361c8cd4cb3b0d9b8a2a036978b0d9d423bb3450e9f369c48",
+        "r1/ref-combat-howling-41.png": "25b5de795316a0b92c90bc658308d6309afdebcc331190caf8dec63331d39817",
+        "r1/ref-combat-howling-45.png": "6fb5ebfa8ad4dc4d40388fb608a96c2b13799e393e677aaa9790ae49535705dc",
+        "r1/ref-combat-howling-51.png": "d80ba5405dcda3180fcccf2a2fecef172f0952d6ab52473cb7bcaaae2ab5b211",
+        "r1/ref-combat-howling-50.png": "204fab45e1409507bf05572cd3eeb81b5e1f7e9838b7330862bd58bd76575058",
+        "r1/ref-combat-howling-44.png": "63f768352721ff6bf4624d028f923f1e9cfd7196af3478de05947e8d409a3fed",
+        "r1/ref-combat-howling-52.png": "7ab63cb5dfe2e0d1e2d99daaa504402a79f95dade97af9e692a5d1f772e17eda",
+        "r1/ref-combat-howling-46.png": "a4ea5e269153fd95e7bdeeac4ab66c8bc0762429525a4058623aa411424220db",
+        "r1/ref-combat-howling-47.png": "c02db81d2165a54378900bd5e69ae43964f38289d41919578186c6bb15233c81",
+        "r1/ref-combat-howling-53.png": "c6a7a720bdc4b8ffd4d876038abd32235d2a25458aff09f70e98b0a7309a8bb9",
+        "r1/ref-combat-howling-08.png": "9930f553efb567cf404a3f009bcdbb6a20b2de8778029622662a0edad09bef7d",
+        "r1/ref-combat-howling-34.png": "dc213764385203d76946370f39fbdc2012bb82a1776628d5afc587c2c0648a0b",
+        "r1/ref-combat-howling-20.png": "6c3bbf4a5e4d1539789301863c0908e2f9b4b87a9f8caec742dca16baba29f4d",
+        "r1/ref-combat-howling-21.png": "7bbc631f5fbacbc8ae8fdaaf6ae03ffb3d161b9cd453389ff04766a819961c0d",
+        "r1/ref-combat-howling-35.png": "6213ff499e881d1cbb98142100818b8f6b4035f638dab0950925aa1a0e6021ba",
+        "r1/ref-combat-howling-09.png": "cf720819285ac0412ffe7f502f8d7b9a56c3400ed99e3f5caa794ccaeac25594",
+        "r1/ref-combat-howling-23.png": "1868afb2df24809a9c07f9790cd609f92ccf8301df14b6f411eaf5ae55c733f8",
+        "r1/ref-combat-howling-37.png": "b7fb92f6a299c434dd684b4637cecbfb2868d2dc5a7ac3474facfce5236ff2d9",
+        "r1/ref-combat-howling-36.png": "80e9b076ac4edcc802702a37eee97fdb29940325b305c7fea72f542be53b6621",
+        "r1/ref-combat-howling-22.png": "107106d1e689e4cf94c4b6acb7698553cc86967cd7c894ed4e4d9546d9844f91",
+        "r1/ref-combat-howling-26.png": "e3d920ddfc235e7c427596b4364ffe8950aef033caf1b09daf07a0882a8830a1",
+        "r1/ref-combat-howling-32.png": "246c89cde5603a882e97cd2ace69aa8c02111803b1faf427b94a435e7576ff88",
+        "r1/ref-combat-howling-33.png": "22d44e228931450a6bfe4b63feff230f63434955c3c9e943a1927f283e074b93",
+        "r1/ref-combat-howling-27.png": "1e4dcc13a9b4c1fd1dc0b748bbcf4da0b7b86f62b4ce02879b481a2d077828d4",
+        "r1/ref-combat-howling-31.png": "bd00257c8b5924acd9698dc878e5de71b90253bfdcfa5fd6842a5315a5391641",
+        "r1/ref-combat-howling-25.png": "c40dccbdce17b0598740204538d3b8fa4b5aac9833adfcce6307cd8b4c76851d",
+        "r1/ref-combat-howling-19.png": "d795a87b9b36409c00b1d86a73d0505655e8ffa861e77fed862f78cb9b4f7be1",
+        "r1/ref-combat-howling-18.png": "6aea2947810b2c0eb8f8836286d0a8becd70aaa1ba46ea1d77aa54c32259cd59",
+        "r1/ref-combat-howling-24.png": "18a24fa8e1dbbb4ab37cead036f3ba23c501d67c3fc32aae180f2315d065064f",
+        "r1/ref-combat-howling-30.png": "a074a76fe91fcd5620b437c83714cf4a5396d40947a2613394f5947537270b6e",
+        "r1/ref-combat-howling-29.png": "f94a37f16dac517cdd8822e134ce6a6b2c6f8823cf8c753013ab918e83cff943",
+        "r1/ref-combat-howling-15.png": "701c8dd2725193cf5fd0cd49e01b242f54ec940862f4850cd584c297101c788b",
+        "r1/ref-combat-howling-01.png": "21eb8f975c3e353858f535827adf849c9e0c5868872590cf58aad937398ae920",
+        "r1/ref-combat-howling-00.png": "03e833d52aa595476e406b47a25ca98f949562017ad21b7879935faad06725e9",
+        "r1/ref-combat-howling-14.png": "86fcd322ec9a3656b1a4c9e4c5db885029b0bf33392b55258d4c274ea25ad673",
+        "r1/ref-combat-howling-28.png": "3ebf27e6d1b7175a69c0f5c3942fec96301d8817487e4c64a9bbc5394f2073e7",
+        "r1/ref-combat-howling-02.png": "f47051d25d4735133d038a5b40872cf9e63b44c4f4ec29c006a3e930f5a2870d",
+        "r1/ref-combat-howling-16.png": "23d74a24af02473f03b12359ed2d0ae9288ceb3246b4afc5ab880778b08d9729",
+        "r1/ref-combat-howling-17.png": "0aecc9dfd45459ea014939481aa969e6588ea8b8c5a0b3aac1df01fffb92324c",
+        "r1/ref-combat-howling-03.png": "9f34f2617a85a9b2c062c24be2274f5c1a040caa4222aea96a97dd71bbefd1d5",
+        "r1/ref-combat-howling-07.png": "b8a4438754f3deb51fcc5e45f65ea66e2e5100c9012bfb2f5c40605e5090dcab",
+        "r1/ref-combat-howling-13.png": "a6f9d2287b0ceff607f464efc2908182b015a586ac7bbc2e0559bd68ed3dcbcc",
+        "r1/ref-combat-howling-12.png": "6016109c4b52cfa389babf1b25b4fa48f4eed6e8f7c1a1f7c52f91d96253b792",
+        "r1/ref-combat-howling-06.png": "8c83c04d896e840602264d18bcec43b47a7db75f3fa13267354cb395b67cd1fd",
+        "r1/ref-combat-howling-10.png": "494bd84d91a6daff7a50ada3f736c02f1532792713adbe4fc27a62c2e3e3cb90",
+        "r1/ref-combat-howling-04.png": "28976194c5cd4c6105126c1d66346ceb9c5417c284991e08ae25db12d068b776",
+        "r1/ref-combat-howling-38.png": "9fc2255f07035921ebdb4eb530599617258d6d729cbd706fe4b098d2579e839c",
+        "r1/ref-combat-howling-39.png": "aaa54fc7058daeff559004ed8a81e229ff8615dd1c3be54a5618e6cb9e9db0fc",
+        "r1/ref-combat-howling-05.png": "4b01cc0b38c5032a28a06498cbec9c2c628ea7b19f27742145fb4a59b04eec1f",
+        "r1/ref-combat-howling-11.png": "4e8107791784fef5dd92c5b402abdf05d1dbb4b308274a6f4548af797c342209",
+        "r1/ref-combat-howling-49.png": "17a93964486b0e60685561d97bb115e1e4a238d85ad4cd0a3ec1e1ca1d00f824",
+        "r1/ref-combat-howling-48.png": "827d043bd3090dc385e4a2f84047f001a5dbe797ff5bc663c4dae91e54f9cd7c",
+        "r1/ref-combat-howling-58.png": "d4ad9a678e4cf2fde87f8a9616ae795cc40c3fb930e22f83dbe0d35b44e5bd9b",
+        "r1/ref-combat-howling-59.png": "09cec742fb5a1356bbb632bcb6f2a751bf137bc6f312aff685e777a98db664d8"
+      }
+    }
+  ],
+  "artifact_manifest": {
+    "path": "artifacts/monster-families-cdx27/batch3/artifact-hashes.json",
+    "sha256": "950d56e56698dd79f4578299c0f1ed374353712542dedc28995c41b0de91e3ab",
+    "files": 552
+  }
+}
