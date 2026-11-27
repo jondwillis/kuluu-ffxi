@@ -624,12 +624,13 @@ fn compose(entry: &[u8], params: &SysMesParams) -> Composed {
                             .unwrap_or_default();
                         c.push_span(name, SpanKind::KeyItem);
                     }
-                    // No system message is known to name a weather or an
-                    // articled key item; the line stays not fully rendered,
-                    // as it was before the decoder named these tags.
+                    // No system message is known to name a weather, a title
+                    // or an articled key item; the line stays not fully
+                    // rendered, as it was before the decoder named these tags.
                     Some(
                         dmsg::MARKER_WEATHER
                         | dmsg::MARKER_WEATHER_ADJECTIVE
+                        | dmsg::MARKER_TITLE
                         | dmsg::MARKER_KEY_ITEM_ARTICLED,
                     ) => c.fully_rendered = false,
                     // The count ahead of a counted item. The reference

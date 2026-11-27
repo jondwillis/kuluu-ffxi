@@ -2204,6 +2204,7 @@ fn frame_to_dialog(
         );
         let text = substitute_entity_names(text, &params, items);
         let text = clear_event_chocobo_names(text);
+        let text = substitute_title_names(text, &params, items);
         substitute_weather_names(substitute_area_names(text, &params, items), &params, items)
     };
     let markers =
@@ -2342,6 +2343,7 @@ pub struct ItemWording {
     areas: std::sync::OnceLock<crate::area_line::AreaNames>,
     weather: std::sync::OnceLock<Option<ffxi_dat::weather_names::WeatherNames>>,
     key_items: std::sync::OnceLock<ffxi_dat::KeyItemTextTable>,
+    titles: std::sync::OnceLock<ffxi_dat::MenuTextTable>,
 }
 
 impl ItemWording {
@@ -2352,7 +2354,32 @@ impl ItemWording {
             areas: std::sync::OnceLock::new(),
             weather: std::sync::OnceLock::new(),
             key_items: std::sync::OnceLock::new(),
+            titles: std::sync::OnceLock::new(),
         }
+    }
+
+    /// A wording with the title names given, for tests without an install.
+    #[cfg(test)]
+    fn with_titles(table: ffxi_dat::MenuTextTable) -> Self {
+        let wording = Self::default();
+        let _ = wording.titles.set(table);
+        wording
+    }
+
+    /// The install's name for a title id ("New Adventurer" for 206). An empty
+    /// table entry counts as unresolved.
+    fn title_name(&self, title_id: u16) -> Option<String> {
+        self.titles
+            .get_or_init(|| match self.root.as_deref() {
+                Some(root) => ffxi_dat::MenuTextTable::open_from_root(
+                    root,
+                    ffxi_dat::menu_text::TITLE_NAME_FILE_ID,
+                ),
+                None => ffxi_dat::MenuTextTable::default(),
+            })
+            .get(title_id)
+            .filter(|name| !name.is_empty())
+            .map(str::to_string)
     }
 
     /// A wording with the key-item table given, for tests without an install.
@@ -2576,6 +2603,15 @@ pub fn substitute_entity_names(text: String, params: &[i32], items: &ItemWording
 pub fn substitute_area_names(text: String, params: &[i32], wording: &ItemWording) -> String {
     substitute_param_marker(text, ffxi_dat::dmsg::MARKER_AREA_NAME, &|index| {
         wording.area_name(u16::try_from(*params.get(index)?).ok()?)
+    })
+}
+
+/// Resolve `{Title:N}`: `params[N]` is a title id and the text is its name in
+/// the install's title table. The title changer in zone 230 lists earned
+/// titles this way. An unresolved marker is left as it is.
+pub fn substitute_title_names(text: String, params: &[i32], wording: &ItemWording) -> String {
+    substitute_param_marker(text, ffxi_dat::dmsg::MARKER_TITLE, &|index| {
+        wording.title_name(u16::try_from(*params.get(index)?).ok()?)
     })
 }
 
@@ -5719,6 +5755,96 @@ pub(crate) mod tests {
         let header = frame("Debug menu for {ChocoboName:0}{ChocoboName:1}:", Vec::new());
         let dialog = frame_to_dialog(&active, header, "Zeid", &wording, false);
         assert_eq!(dialog.prompt.as_deref(), Some("Debug menu for :"));
+    }
+
+    /// The title changer Moozo-Koozo in zone 230 (event 675): the song opens
+    /// with the title in parameter 6 and an empty string slot, and each menu
+    /// row names the title in its own parameter. The reference prints
+    /// "Fodderchief Flayer, a hero's story! The deeds of , in all their
+    /// glory" and the row "New Adventurer."
+    /// (docs/npc-title-selection-observations-20261122.json).
+    #[test]
+    fn event_text_names_titles_from_the_title_table() {
+        let active = ActiveEvent {
+            unique_no: 17719498,
+            act_index: 202,
+            event_id: 675,
+            agent_event_id: 675,
+            npc_name: Some("Moozo-Koozo".to_string()),
+        };
+        let mut names = vec![String::new(); 207];
+        names[0] = "N/A".to_string();
+        names[1] = "Fodderchief Flayer".to_string();
+        names[206] = "New Adventurer".to_string();
+        let wording = ItemWording::with_titles(ffxi_dat::MenuTextTable::from_entries(names));
+        let params = vec![0, 206, 0, 0, 0, 0, 1, 0];
+        let frame = ffxi_event::DialogFrame {
+            speaker_index: Some(202),
+            text: "{Title:6}, a hero's story! The deeds of {ChocoboName:0}, in all their glory"
+                .to_string(),
+            choices: vec!["None.".to_string(), "{Title:1}.".to_string()],
+            params,
+            prompt: ffxi_dat::dmsg::DialogPrompt::Manual,
+            default_choice: 0,
+            choice_ids: vec![0, 1],
+            map_rows: Vec::new(),
+            query_serial: 1,
+        };
+        let dialog = frame_to_dialog(&active, frame, "Surveynat", &wording, false);
+        assert_eq!(
+            dialog.prompt.as_deref(),
+            Some("Fodderchief Flayer, a hero's story! The deeds of , in all their glory")
+        );
+        assert_eq!(dialog.choices, ["None.", "New Adventurer."]);
+    }
+
+    /// The installed zone 230 text of the title changer, entries 8984 and
+    /// 8991 of the November build, prints the reference's song and menu row.
+    /// Self-skips on another install.
+    #[test]
+    fn installed_title_changer_text_names_the_titles() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        if root.profile().name() != "retail-2026-11" {
+            eprintln!("skipping: entry numbers observed on retail-2026-11 only");
+            return;
+        }
+        let dat = load_strings(Some(&root), 230).expect("zone 230 text");
+        let wording = ItemWording::new(Some(Arc::new(root)));
+        let params = [0, 206, 0, 0, 0, 0, 1, 0];
+        let song = dat.text(8984).expect("song entry");
+        let song = clear_event_chocobo_names(substitute_title_names(song, &params, &wording));
+        assert!(
+            song.starts_with("Fodderchief Flayer, a hero's story!"),
+            "{song:?}"
+        );
+        assert!(
+            song.contains("The deeds of , in all their glory"),
+            "{song:?}"
+        );
+        let menu = dat.text(8991).expect("menu entry");
+        let rows: Vec<String> = menu
+            .split('\n')
+            .map(|row| substitute_title_names(row.to_string(), &params, &wording))
+            .collect();
+        assert_eq!(rows[0], "Which title do you return to?");
+        assert_eq!(rows[2], "New Adventurer.");
+    }
+
+    #[test]
+    fn an_unknown_title_id_leaves_its_marker() {
+        let wording = ItemWording::with_titles(ffxi_dat::MenuTextTable::from_entries(vec![
+            "N/A".to_string(),
+            String::new(),
+        ]));
+        for params in [vec![1], vec![5], vec![-1], vec![]] {
+            assert_eq!(
+                substitute_title_names("{Title:0}.".to_string(), &params, &wording),
+                "{Title:0}."
+            );
+        }
     }
 
     fn drain(rx: &mut tokio::sync::broadcast::Receiver<AgentEvent>) -> Vec<AgentEvent> {

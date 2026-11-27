@@ -261,4 +261,23 @@ mod tests {
         bytes.truncate(bytes.len() - 8);
         assert!(parse_menu_text(&bytes).is_err());
     }
+
+    /// The installed title table holds the names the reference printed for
+    /// the title changer in zone 230: title 1 in the song and title 206 in
+    /// the menu row (docs/npc-title-selection-observations-20261122.json).
+    /// Self-skips without a supported install.
+    #[test]
+    fn installed_title_table_holds_the_observed_names() {
+        let Some(root) = crate::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        if !MENU_TEXT_CLIENTS.contains(&root.profile().name()) {
+            eprintln!("skipping: unsupported client {}", root.profile().name());
+            return;
+        }
+        let titles = MenuTextTable::open_from_root(&root, TITLE_NAME_FILE_ID);
+        assert_eq!(titles.get(1), Some("Fodderchief Flayer"));
+        assert_eq!(titles.get(206), Some("New Adventurer"));
+    }
 }

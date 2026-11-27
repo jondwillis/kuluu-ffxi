@@ -119,6 +119,11 @@ pub(crate) const INLINE_KIND_STATUS: u8 = 0x13;
 /// the parameter holds. The "is <status>" lines of the basic-message table
 /// (entries 203 and 236) use it.
 pub(crate) const INLINE_KIND_STATUS_ADJECTIVE: u8 = 0x14;
+/// Title name of the title id the parameter holds. The title changer's
+/// menu rows and song in zone 230 use it: entry 8991 lists rows for
+/// parameters 1 to 28, and entry 8984 opens with parameter 6
+/// (docs/npc-title-selection-observations-20261122.json).
+pub(crate) const INLINE_KIND_TITLE: u8 = 0x12;
 /// Weather name, adjective form ("dusty"), of the weather id the parameter
 /// holds. The weather forecaster's lines in zone 245 use it and
 /// [`INLINE_KIND_WEATHER`].
@@ -152,6 +157,8 @@ pub const MARKER_KEY_ITEM_ARTICLED: &str = "KeyItemArticled";
 pub const MARKER_AREA_NAME: &str = "AreaName";
 /// The noun form of the weather name for the weather id in the parameter.
 pub const MARKER_WEATHER: &str = "Weather";
+/// The title name of the title id in the parameter.
+pub const MARKER_TITLE: &str = "Title";
 /// The adjective form of the weather name for the weather id in the parameter.
 pub const MARKER_WEATHER_ADJECTIVE: &str = "WeatherAdjective";
 /// The a/an slot in front of an item name. Its parameter is the item's
@@ -866,6 +873,7 @@ pub(crate) fn parse_inline_tag(bytes: &[u8], at: usize) -> Option<InlineTag> {
         INLINE_KIND_KEY_ITEM => Some(MARKER_KEY_ITEM),
         INLINE_KIND_KEY_ITEM_ARTICLED => Some(MARKER_KEY_ITEM_ARTICLED),
         INLINE_KIND_AREA_NAME => Some(MARKER_AREA_NAME),
+        INLINE_KIND_TITLE => Some(MARKER_TITLE),
         INLINE_KIND_WEATHER => Some(MARKER_WEATHER),
         INLINE_KIND_WEATHER_ADJECTIVE => Some(MARKER_WEATHER_ADJECTIVE),
         // Recognized but not rendered: consumed whole so its data bytes never
@@ -1479,6 +1487,24 @@ mod tests {
         ];
         let dat = StringDat::parse(&synth(&[&row])).expect("parse");
         assert_eq!(dat.text(0).as_deref(), Some("{AreaName:2} #{Num:18}."));
+    }
+
+    /// A row of the title changer's menu in zone 230 (entry 8991): the
+    /// title name of parameter 1, then a full stop.
+    #[test]
+    fn a_title_tag_names_its_parameter() {
+        let row = [
+            CC_INLINE_TAG,
+            0x05,
+            INLINE_KIND_TITLE,
+            0x82,
+            0x81,
+            0x80,
+            0x80,
+            b'.',
+        ];
+        let dat = StringDat::parse(&synth(&[&row])).expect("parse");
+        assert_eq!(dat.text(0).as_deref(), Some("{Title:1}."));
     }
 
     #[test]
