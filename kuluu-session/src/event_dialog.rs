@@ -2421,6 +2421,16 @@ impl ItemWording {
         (!name.is_empty()).then_some(name)
     }
 
+    /// The install's plural log name for an item ("pickaxes"), else its
+    /// singular slot name.
+    fn plural_name(&self, item_id: u16) -> Option<String> {
+        self.table()?
+            .lookup(item_id)
+            .map(|item| item.log_name_plural)
+            .filter(|name| !name.is_empty())
+            .or_else(|| self.slot_name(item_id))
+    }
+
     /// The install's singular log name for an item ("Orcish armor plate").
     pub fn item_log_name(&self, item_id: u16) -> Option<String> {
         self.log_name(item_id)
@@ -2448,6 +2458,57 @@ impl ItemWording {
 /// An item marker that prints the singular log name. [`place_articles`] writes
 /// it; the dialog decoder does not.
 const MARKER_ITEM_LOG: &str = "ItemLog";
+
+/// An item marker that prints the plural log name. [`resolve_item_number`]
+/// writes it; the dialog decoder does not.
+const MARKER_ITEM_PLURAL_LOG: &str = "ItemPluralLog";
+
+/// Resolve the grammatical-number prefix the decoder writes before an item
+/// marker. A plural kind, and a counted kind whose count is not one, become
+/// [`MARKER_ITEM_PLURAL_LOG`]. A counted kind with a count of one keeps its
+/// singular item marker.
+fn resolve_item_number(text: String, params: &[i32]) -> String {
+    use ffxi_dat::dmsg::{MARKER_ITEM_NUMBER, MARKER_ITEM_PLURAL};
+    let plural_open = plain_marker(MARKER_ITEM_PLURAL);
+    let number_open = format!("{{{MARKER_ITEM_NUMBER}:");
+    if !text.contains(&plural_open) && !text.contains(&number_open) {
+        return text;
+    }
+    let item_open = format!("{{{MARKER_ITEM}:");
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text.as_str();
+    loop {
+        let next = [&plural_open, &number_open]
+            .into_iter()
+            .filter_map(|open| rest.find(open.as_str()).map(|at| (at, open)))
+            .min_by_key(|(at, _)| *at);
+        let Some((at, open)) = next else { break };
+        out.push_str(&rest[..at]);
+        let after_open = &rest[at + open.len()..];
+        let (plural, after) = if open == &plural_open {
+            (true, after_open)
+        } else {
+            let Some(end) = after_open.find('}') else {
+                rest = after_open;
+                continue;
+            };
+            let count = after_open[..end]
+                .parse::<usize>()
+                .ok()
+                .and_then(|i| params.get(i).copied());
+            (count != Some(1), &after_open[end + 1..])
+        };
+        rest = match after.strip_prefix(item_open.as_str()) {
+            Some(item) if plural => {
+                out.push_str(&format!("{{{MARKER_ITEM_PLURAL_LOG}:"));
+                item
+            }
+            _ => after,
+        };
+    }
+    out.push_str(rest);
+    out
+}
 
 /// Resolve each `{ItemArticle:N}`. Where the item's article and log name are
 /// known, the slot prints the article and the item marker behind it becomes a
@@ -2490,10 +2551,13 @@ fn place_articles(text: String, params: &[i32], items: &ItemWording) -> String {
 /// prints the install's article and in-text name ("a chocobo license").
 /// Unresolvable markers are left as-is, like [`substitute_nums`].
 pub fn substitute_entity_names(text: String, params: &[i32], items: &ItemWording) -> String {
-    let text =
-        substitute_param_marker(place_articles(text, params, items), MARKER_ITEM_LOG, &|i| {
-            items.log_name(u16::try_from(*params.get(i)?).ok()?)
-        });
+    let text = place_articles(resolve_item_number(text, params), params, items);
+    let text = substitute_param_marker(text, MARKER_ITEM_LOG, &|i| {
+        items.log_name(u16::try_from(*params.get(i)?).ok()?)
+    });
+    let text = substitute_param_marker(text, MARKER_ITEM_PLURAL_LOG, &|i| {
+        items.plural_name(u16::try_from(*params.get(i)?).ok()?)
+    });
     let text = substitute_param_marker(text, MARKER_KEY_ITEM_ARTICLED, &|index| {
         let (article, name) = items.articled_key_item(u16::try_from(*params.get(index)?).ok()?)?;
         Some(format!("{article} {name}"))
@@ -2546,13 +2610,14 @@ pub fn spanned_entity_names(
 ) -> Vec<ffxi_dat::sysmes::Span> {
     use ffxi_dat::sysmes::{Span, SpanKind};
 
-    const MARKERS: [(&str, SpanKind); 4] = [
+    const MARKERS: [(&str, SpanKind); 5] = [
         (MARKER_KEY_ITEM, SpanKind::KeyItem),
         (MARKER_KEY_ITEM_ARTICLED, SpanKind::KeyItem),
         (MARKER_ITEM, SpanKind::Item),
         (MARKER_ITEM_LOG, SpanKind::Item),
+        (MARKER_ITEM_PLURAL_LOG, SpanKind::Item),
     ];
-    let placed = place_articles(text.to_string(), params, items);
+    let placed = place_articles(resolve_item_number(text.to_string(), params), params, items);
     let text = placed.as_str();
     let opens: Vec<(String, SpanKind)> = MARKERS
         .iter()
@@ -2594,6 +2659,7 @@ pub fn spanned_entity_names(
                     (Some(article), name)
                 }
                 SpanKind::KeyItem => (None, items.key_item_name(id)?),
+                _ if open.contains(MARKER_ITEM_PLURAL_LOG) => (None, items.plural_name(id)?),
                 _ if open.contains(MARKER_ITEM_LOG) => (None, items.log_name(id)?),
                 _ => (None, items.slot_name(id)?),
             };
@@ -5246,6 +5312,47 @@ pub(crate) mod tests {
         assert_eq!(
             substitute_entity_names(text, &[0, 4509], &ItemWording::default()),
             "It's  Flask of Distilled Water."
+        );
+    }
+
+    /// The zone "You obtain" entry carries a counted item kind. The reference
+    /// prints the plural log name for a stack ("You obtain 12 pickaxes!"). A
+    /// count of one follows the system-message composer's singular rule.
+    #[test]
+    fn counted_item_slots_take_the_plural_log_name_unless_the_count_is_one() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        let items = ItemWording::new(Some(Arc::new(root)));
+        let text = "You obtain {Num:1} {ItemNumber:1}{Item:0}!";
+        let line = |params: &[i32]| {
+            let text = substitute_nums(text.to_string(), params);
+            let spans = spanned_entity_names(&text, params, &items);
+            let named: Vec<String> = spans
+                .iter()
+                .filter(|s| s.kind == ffxi_dat::sysmes::SpanKind::Item)
+                .map(|s| s.text.clone())
+                .collect();
+            (substitute_entity_names(text, params, &items), named)
+        };
+        assert_eq!(
+            line(&[605, 12]),
+            ("You obtain 12 pickaxes!".into(), vec!["pickaxes".into()])
+        );
+        assert_eq!(
+            line(&[605, 1]),
+            ("You obtain 1 pickaxe!".into(), vec!["pickaxe".into()])
+        );
+        assert_eq!(line(&[4112, 3]).0, "You obtain 3 potions!");
+        assert_eq!(line(&[5196, 6]).0, "You obtain 6 strips of buffalo jerky!");
+        assert_eq!(
+            substitute_entity_names("{ItemPlural}{Item:0}".into(), &[605], &items),
+            "pickaxes"
+        );
+        assert_eq!(
+            substitute_entity_names("Obtained: {Capitalize}{Item:0}.".into(), &[28540], &items),
+            "Obtained: Warp ring."
         );
     }
 

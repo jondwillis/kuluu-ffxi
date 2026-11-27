@@ -172,6 +172,13 @@ pub const MARKER_AUTO: &str = "Auto";
 /// code opens "Obtained key item: <name>." and the item lines that start with
 /// a name; a name in mid-sentence ("a chocobo license") has no such code.
 pub const MARKER_CAPITALIZE: &str = "Capitalize";
+/// `{ItemNumber:C}` directly before `{Item:N}`: a counted item kind (0x29,
+/// 0x2A) whose count is parameter `C`. A count other than one selects the
+/// plural log name ("You obtain 12 pickaxes!").
+pub const MARKER_ITEM_NUMBER: &str = "ItemNumber";
+/// `{ItemPlural}` directly before `{Item:N}`: a plural item kind (0x25, 0x28)
+/// that always prints the plural log name.
+pub const MARKER_ITEM_PLURAL: &str = "ItemPlural";
 
 /// `{Auto` — prefix the render layer strips (an `{Auto:N}` formatting terminator,
 /// or bare `{Auto}`); derived from [`MARKER_AUTO`].
@@ -786,6 +793,7 @@ fn decode_dialog_entry(bytes: &[u8]) -> (String, Option<u8>) {
             CC_INLINE_TAG => {
                 if let Some(tag) = parse_inline_tag(bytes, i) {
                     if let Some(marker) = tag.marker {
+                        push_item_number(&mut out, &tag);
                         out.push_str(&format!("{{{marker}:{}}}", tag.param));
                     }
                     i += tag.len - 1;
@@ -878,6 +886,22 @@ pub(crate) fn parse_inline_tag(bytes: &[u8], at: usize) -> Option<InlineTag> {
         count_param: last.and(first),
         len,
     })
+}
+
+/// Emit the grammatical-number prefix of an item tag: [`MARKER_ITEM_NUMBER`]
+/// for a counted kind, [`MARKER_ITEM_PLURAL`] for a plural kind. The rule
+/// matches the system-message composer's item name selection.
+fn push_item_number(out: &mut String, tag: &InlineTag) {
+    if tag.marker != Some(MARKER_ITEM) {
+        return;
+    }
+    match tag.count_param {
+        Some(count) => out.push_str(&format!("{{{MARKER_ITEM_NUMBER}:{count}}}")),
+        None if matches!(tag.kind, INLINE_KIND_ITEM_PLURAL | INLINE_KIND_ITEM_ANY) => {
+            push_plain(out, MARKER_ITEM_PLURAL)
+        }
+        None => {}
+    }
 }
 
 /// Emit `{name}` for a control code with no parameter.
@@ -1409,11 +1433,19 @@ mod tests {
             b'!',
         ];
         let dat = StringDat::parse(&synth(&[&obtain])).expect("parse");
-        assert_eq!(dat.text(0).as_deref(), Some("get {Num:1} {Item:0}!"));
+        assert_eq!(
+            dat.text(0).as_deref(),
+            Some("get {Num:1} {ItemNumber:1}{Item:0}!")
+        );
 
         let singular = [CC_INLINE_TAG, 0x05, INLINE_KIND_ITEM, 0x82, 0x80];
         let dat = StringDat::parse(&synth(&[&singular])).expect("parse");
         assert_eq!(dat.text(0).as_deref(), Some("{Item:0}"));
+
+        let plural = [CC_INLINE_TAG, 0x05, INLINE_KIND_ITEM_PLURAL, 0x82, 0x80];
+        let dat = StringDat::parse(&synth(&[&plural])).expect("parse");
+        assert_eq!(dat.text(0).as_deref(), Some("{ItemPlural}{Item:0}"));
+        assert_eq!(dat.param_slots(0), Some(1), "the prefix adds no slot");
 
         // The fishing/digging "caught a <item>!" lines use the 0x24 kind.
         let articled = [

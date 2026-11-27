@@ -556,7 +556,7 @@ const CONFORMANCE_PLAYER_NAME: &str = "Conformance";
 /// The shared block's stacked-item line, verbatim up to its first parameter.
 /// LSB sends it as `ITEM_OBTAINED + 9`
 /// (vendor/server/scripts/globals/npc_util.lua giveItem).
-const ITEM_OBTAINED_PLURAL_PREFIX: &str = "You obtain {Num:1} {Item:0}";
+const ITEM_OBTAINED_PLURAL_PREFIX: &str = "You obtain {Num:1} {ItemNumber:1}{Item:0}";
 /// `{Item:0}` + `{Num:1}` as `StringDat::param_slots` reports them.
 const ITEM_AND_COUNT_SLOTS: u32 = (1 << 0) | (1 << 1);
 /// The dispense that exposed the skew: a hatchling shield handing over a stack
