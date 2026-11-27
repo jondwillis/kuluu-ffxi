@@ -222,6 +222,41 @@ class StoragePolicy(unittest.TestCase):
         self.assertTrue(result['cleanup_target_unmet'])
         self.assertFalse(result['budget_coverage_unproven'])
 
+    def test_absolute_build_directory_lease_protects_native_and_cross_target_profiles(self):
+        kept = self.profile('target/idx-kept/debug')
+        cross = self.profile('target/idx-kept/aarch64-apple-darwin/release')
+        control = self.profile('target/idx-kept-other/debug')
+        self.grant_build(f'build:{kept.parent}')
+        result = self.sweep()
+        for profile in [kept, cross]:
+            self.assertTrue((profile / 'deps/libfixture.rlib').exists())
+            entry = next(item for item in result['profiles'] if item['path'] == str(profile))
+            self.assertIn(f'build:{kept.parent}', entry['skipped'])
+            self.assertGreater(entry['bytes'], 0)
+        self.assertFalse((control / 'deps/libfixture.rlib').exists())
+        with lease.locked_state(self.leases) as state:
+            state.pop(f'build:{kept.parent}')
+        self.sweep()
+        self.assertFalse((kept / 'deps/libfixture.rlib').exists())
+        self.assertFalse((cross / 'deps/libfixture.rlib').exists())
+
+    def test_absolute_profile_lease_does_not_protect_sibling_profiles(self):
+        kept = self.profile('target/debug')
+        control = self.profile('target/release')
+        self.grant_build(f'build:{kept}')
+        result = self.sweep()
+        self.assertTrue((kept / 'deps/libfixture.rlib').exists())
+        self.assertFalse((control / 'deps/libfixture.rlib').exists())
+        self.assertTrue(result['limits_unmet'])
+
+    def test_expired_and_unrelated_absolute_leases_allow_eviction(self):
+        profile = self.profile('target/idx-kept/debug')
+        self.grant_build(f'build:{profile.parent}', ttl=-1)
+        self.grant_build(f'build:{self.root.parent / "other-workspace" / "target" / "idx-kept"}')
+        result = self.sweep()
+        self.assertFalse((profile / 'deps/libfixture.rlib').exists())
+        self.assertGreater(result['removed_bytes'], 0)
+
     def test_expired_build_lease_allows_eviction(self):
         profile = self.profile('target/idx-expired/debug')
         self.grant_build('build:idx-expired', ttl=-1)

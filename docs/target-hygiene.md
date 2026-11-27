@@ -119,6 +119,9 @@ Deletion holds nonblocking exclusive locks on every existing Cargo profile lock:
 `.cargo-build-lock`, `.cargo-lock`, and `.cargo-artifact-lock`.
 Those files remain in place. Busy profiles are skipped without waiting.
 A live `build:idx-X` lease also preserves profiles below `target/idx-X`, including cross-target profiles between commands.
+An absolute `build:<directory>` lease preserves that enrolled directory and its descendant profiles.
+For example, `build:/Users/jon/src/kuluu/target/idx-X` protects the same profiles as `build:idx-X`.
+An absolute profile path protects that profile without protecting its siblings.
 Use `scripts/lease.py` to acquire, renew, and release that lease during a verification sequence.
 Lease-protected bytes remain counted; reports can show unmet limits while those profiles remain unavailable for eviction.
 The existing Git common-directory registry shares protection across linked worktrees; `KULUU_LEASE_DIR` selects the same explicit override.

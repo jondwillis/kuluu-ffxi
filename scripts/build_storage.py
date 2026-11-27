@@ -372,7 +372,16 @@ def build_lease_guard(profile, owner, *, apply):
                 if (not isinstance(expiry, (int, float)) or isinstance(expiry, bool)
                         or not math.isfinite(expiry)):
                     raise ValueError(f'Invalid lease expiration: {resource}')
-                if expiry > now and resource.startswith('build:') and resource[6:] in names:
+                if expiry <= now or not resource.startswith('build:'):
+                    continue
+                name = resource[6:]
+                leased = Path(name)
+                if leased.is_absolute():
+                    leased = Path(os.path.abspath(leased))
+                    matches = leased.is_relative_to(owner) and profile.is_relative_to(leased)
+                else:
+                    matches = name in names
+                if matches:
                     active.append(resource)
         except (OSError, ValueError, subprocess.SubprocessError, hygiene.Busy) as error:
             raise ValueError(f'Build lease registry unavailable: {error}') from error
