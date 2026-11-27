@@ -1,7 +1,7 @@
 mod marker_menu;
 mod placed_marker;
 mod self_marker;
-pub(crate) use marker_menu::update_map_marker_menu;
+pub(super) use marker_menu::update_map_marker_menu;
 use marker_menu::{spawn_page_arrows, spawn_slot_menu};
 pub use marker_menu::{MapPageArrow, MapSlotMenuRoot};
 use placed_marker::spawn_placed_markers;
@@ -1736,7 +1736,7 @@ pub(crate) fn update_map_placed_markers(
 /// Show the Map command menu top-right: as the open command list, and beside
 /// the Wide Scan list with its row marked as the open submode or the chosen
 /// row's actions.
-pub(crate) fn update_map_side_menu(
+pub(super) fn update_map_side_menu(
     mode: Res<InputMode>,
     map_state: Res<MapScreenState>,
     mut root_q: Query<(&mut Node, &mut MenuList), With<MapSideMenuRoot>>,
@@ -1784,7 +1784,7 @@ fn marker_step_open(state: &MapScreenState) -> bool {
         && (state.marker_menu_open || state.map_cursor.is_some() || state.marker_entry.is_some())
 }
 
-pub(crate) fn update_map_panel(
+pub(super) fn update_map_panel(
     mode: Res<InputMode>,
     map_state: Res<MapScreenState>,
     scene_state: Res<SceneState>,

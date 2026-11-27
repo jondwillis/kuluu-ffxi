@@ -106,7 +106,7 @@ pub(super) fn spawn_slot_menu(panel: &mut ChildSpawnerCommands) {
 }
 
 /// Shows the Markers page arrows and the slot menu beside the cursor slot.
-pub(crate) fn update_map_marker_menu(
+pub(in crate::hud) fn update_map_marker_menu(
     mode: Res<InputMode>,
     map_state: Res<MapScreenState>,
     scene_state: Res<SceneState>,

@@ -345,9 +345,7 @@ fn handle_markers_key(
             return None;
         }
         let world = held.as_ref().and_then(|m| m.world);
-        let Some((_, action)) = slot_menu(world.is_some()).get(map_state.marker_menu_cursor) else {
-            return None;
-        };
+        let (_, action) = slot_menu(world.is_some()).get(map_state.marker_menu_cursor)?;
         match action {
             SlotMenuAction::Mark => return None,
             SlotMenuAction::Place => {

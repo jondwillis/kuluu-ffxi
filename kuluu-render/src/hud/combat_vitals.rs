@@ -55,8 +55,8 @@ impl CombatTp {
             // At exactly a tier boundary the reference draws one steady full bar.
             1000 => return vec![TpLayer::new(TpTier::FullAt1000, 1000, 128)],
             2000 => return vec![TpLayer::new(TpTier::FullAt2000, 1000, 128)],
-            1000..=1999 => (TpTier::Low, Some(TpTier::Middle)),
-            2000..=2999 => (TpTier::Middle, Some(TpTier::High)),
+            1001..=1999 => (TpTier::Low, Some(TpTier::Middle)),
+            2001..=2999 => (TpTier::Middle, Some(TpTier::High)),
             _ => (TpTier::High, None),
         };
         let mut layers = vec![TpLayer::new(base, 1000, pulse_alpha)];
