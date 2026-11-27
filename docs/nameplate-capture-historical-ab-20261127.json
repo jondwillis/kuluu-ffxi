@@ -40,7 +40,12 @@
     "before_sha256": "e7fcb91e2cf3b6d73fb2d9d9b890f6a7cf26feb7d1f291c9d279c204e0fd3816",
     "staged_snapshot": "artifacts/nameplate-cdx27-historical/staged-boundary0.json",
     "staged_sha256": "5ab4d97a30df3d4deeffd44dffa535f197110574dc1ed1df998d613e61648d06",
-    "restore_scope": "Complete31-table capture retained. Restore own staged fields with UPDATE, then compare all captured tables."
+    "restore_scope": "Complete31-table capture retained. Restore own staged fields with UPDATE, then compare all captured tables.",
+    "scope_audit": "artifacts/nameplate-cdx27-historical/fixture-scope-audit.json",
+    "scope_limit": "Historical baseline captured31 tables, not all32charid tables. Four omitted scopes audited current-empty; no historicalhelp_deskbaseline. Fresh unfiltered32+3extra=35-table baseline captured before final original control.",
+    "fresh_complete_before_final": "artifacts/nameplate-cdx27-historical/before-final-original-full.json",
+    "fresh_complete_before_final_sha256": "d9bd32624f97a760bf8da8dfa3ec2aa372bf1cabbfa7a5c1e5606cc4a7084025",
+    "eminence_restore_review": "artifacts/nameplate-cdx27-historical/eminence-review.json"
   },
   "current_source_control": {
     "source_commit": "2ba2f436da1fb708c2a69f167a0b5513a9ce0a2e",
@@ -193,5 +198,34 @@
       "exe_unchanged": true
     },
     "reader_handback": "Root notified after normal exit and unchanged executable SHA."
+  },
+  "current_source_window_transition": {
+    "trial": "artifacts/nameplate-cdx27-q",
+    "receipt": "artifacts/nameplate-cdx27-q/route-result.json",
+    "pid": 21668,
+    "os_window": 12846,
+    "observation": "Warmed30 consecutive ordinary frames, first hidden image, explicit occluded //screenshot, feedback image,3 restored primary images and OSwindow retain self and Rumoie labels.",
+    "routes": {
+      "primary_window": 5,
+      "offscreen_image": 3,
+      "camera_restorations": 3
+    },
+    "graphics": "Equal currentAAOff settings from original seed.",
+    "warmup_limit": "fixed-visible.png was requested immediately after camera yaw change and lacks NPC label. All30 non-retargeted ordinary frames published5.7seconds later retain it; this does not establish a capture-specific cause.",
+    "exit": {
+      "returncode": -6,
+      "exe_unchanged": true
+    },
+    "shutdown_limit": {
+      "normal_request": "Agent req_logout kindshutdown_on",
+      "actual_returncode": -6,
+      "cause": "Existing exit-watchdog aborted after8seconds: AppExit observed, Bevy/winit/wgpu teardown beginning; last warning Destroyed for unknownwinit WindowId.",
+      "clock_and_account": "No clock mutation in this trial. After exit actualaccount1005 sessions0; exactPID21668 absent.",
+      "classification": "Captured output and camera restoration verified before shutdown; graceful process teardown is unverified and requires separate ownership.",
+      "owning_bead": "kuluu-next-opq",
+      "crash_evidence": "artifacts/nameplate-cdx27-q/crash-scoped.json"
+    },
+    "foreground": "Released after actual unhide and restoredOS capture.",
+    "reader_handback": "Root notified after PID absent, accountoffline0 and executablef750 unchanged."
   }
 }
