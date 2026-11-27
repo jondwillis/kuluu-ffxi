@@ -317,6 +317,60 @@
     "watcher": "artifacts/nameplate-cdx27-historical/latch-sequence-retry.py",
     "contract": "Publish the actual restore acknowledgement before optional getter recovery. Keep the global 75-second restoration watchdog.",
     "sampler": "Prewarm and steer independently of receipt recovery. Run OS captures asynchronously. Validate the receipt before final classification.",
-    "status": "Repaired and replay checked. A fresh owned GM operator is pending."
+    "status": "Repaired and replay checked. Trial W proved prompt acknowledgement publication; shared-clock trials are now quarantined."
+  },
+  "graph_and_teardown_source_audit": {
+    "receipt": "artifacts/nameplate-cdx27-historical/capture-graph-and-teardown-audit.json",
+    "graph_limit": "Active consecutive capture changes render attachments and submission work. It cannot be assumed irrelevant to a render-ordering defect.",
+    "cache_comparison_limit": "Preserved0b is cache-fixed and pre-order, with added diagnostic composition. It is not a pure single-variable cache control.",
+    "teardown_inference": "The captured stacks show a cyclic wait: main waits for render completion while render waits for main-queue window destruction.",
+    "teardown_owner": "kuluu-next-opq",
+    "source_integrity": "Audited local screenshot and pipelined-rendering files match the cached archive. The archive matches Cargo.lock."
+  },
+  "shared_clock_quarantine": {
+    "trial": "artifacts/nameplate-cdx27-w",
+    "receipt": "artifacts/nameplate-cdx27-w-latch/restored.json",
+    "actual_restore": {
+      "sent_host": 1795796964.8673012,
+      "server_epoch": 1795796965,
+      "raw_vana": 785986165,
+      "shift_duration_seconds": 9.51992917060852,
+      "proof": "Fresh addtime zero acknowledgement; independent getter remained pending."
+    },
+    "infrastructure_failure": "Map cleanupSessions expired Shadenative, Surveytwor, Surveyref and Surveyfivr when the clock returned to normal.",
+    "evidence_limit": "The retained world and 36 frames are host-render diagnostics. They do not establish connected gameplay or canonical timing.",
+    "policy": "No further shared-clock shifts. Use natural phase or a fully isolated fixture.",
+    "owned_cleanup": "Exact owned key-drive window close returned zero. No foreign session rows were changed."
+  },
+  "natural_phase_night_control": {
+    "trial": "artifacts/nameplate-cdx27-x",
+    "qualification": "artifacts/nameplate-cdx27-x/natural-x-qualification.json",
+    "pid": 98982,
+    "frames": 90,
+    "contiguous_admissions": true,
+    "connected_account_sessions": 1,
+    "angles": [
+      0,
+      5,
+      6
+    ],
+    "actual_LOGIN_phase": "19:21",
+    "result": "The ordinary-window and consecutive-frame route completed with actual-angle evidence.",
+    "limit": "The preparation missed afternoon. This nighttime control cannot settle the daylight ordering question.",
+    "exit": {
+      "returncode": 0,
+      "exe_unchanged": true
+    },
+    "restored_fixture": "artifacts/nameplate-cdx27-historical/restored-x-full.json",
+    "restored_scope": "All 32 current charid tables and three additional watch scopes equal their fresh baseline."
+  },
+  "next_natural_phase_control": {
+    "runner": "artifacts/nameplate-cdx27-historical/scheduled-natural-y.py",
+    "reserved_UTC": "2026-11-27 17:31:00 to 17:36:30",
+    "status": "Armed; results pending. No acceptance claim.",
+    "guards": "Recheck own leases, executable hashes, offline fixture, ports and public desktop. Skip foreground conflicts.",
+    "sequence": "Preserved 05db consecutive frames and actual windows at 0/5/6; original and order-only route controls if time permits.",
+    "clock_mutation": false,
+    "cleanup": "Normal shutdown between readers; fresh all-scope baseline and locked owned-row restoration."
   }
 }
