@@ -1,0 +1,326 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-1o7p",
+  "date": "2026-11-27",
+  "scope": "Host-only diagnostic capture comparison; no reference-fidelity claim.",
+  "actor": "implement-cdx27-capture",
+  "executable": {
+    "path": "target/debug/kuluu",
+    "sha256": "41f1d28a436a2af27ab97b2caa7794996ebc3d40153af7028a5f96ea83d8673a",
+    "source_scope": "Existing frozen executable. The target receipt predates this executable and cannot establish current HEAD source identity.",
+    "target_receipt_digest": "00318bf17683aff2603795c07dae68eba54d8970426cff02a7ff29308d87971a"
+  },
+  "current_source_context": {
+    "commit": "361bef1c3fa2d9d36cbe6109a06828c60a38b624",
+    "file_hashes": {
+      "kuluu/src/view_native/screenshot.rs": "6fca9f9abd0d183254a38d22060a6999102f9cba2c2734270b31941112e100de",
+      "kuluu/src/view_native/frame_capture.rs": "6a00538e036617453fa1958a451e4007105a528a736ba118e272d7bab800611a",
+      "kuluu-render/src/nameplate_final_pass.rs": "3dc1c6b46524d1a1db6aa4f02d856c1a6f33c905d26a29bfa7b181658674c2c6"
+    },
+    "note": "These current source hashes are context, not a build manifest for the executable."
+  },
+  "settings": {
+    "launcher": "scripts/run-client.py",
+    "profile": "minimal-ui",
+    "preset": "Minimum",
+    "fidelity": "Reference",
+    "fps_cap": 30,
+    "anti_aliasing": "Off",
+    "ui_scale": 1.0,
+    "requested_logical_window": [
+      1280,
+      720
+    ],
+    "capture_pixels": [
+      2560,
+      1440
+    ],
+    "menu_profile": "enhanced",
+    "menu_reason": "Preserve existing Nameplate Debug availability; no menu trial performed.",
+    "audio": "muted",
+    "USER": "Private empty USER/SYS/TEMP; shared USER untouched.",
+    "effective_graphics_equal_between_b_and_c": true
+  },
+  "fixture": {
+    "server": "xi-trial on explicit Docker context orbstack",
+    "account_id": 1005,
+    "character_id": 8,
+    "character": "Shadenative",
+    "zone_id": 234,
+    "before_position": {
+      "x": 49.495,
+      "y_vertical": 0.875,
+      "z_horizontal": -102.412,
+      "rotation": 233
+    },
+    "stage": "No intentional fixture changes or gameplay inputs."
+  },
+  "trials": [
+    {
+      "id": "b",
+      "directory": "artifacts/nameplate-cdx27-b",
+      "pid": 20871,
+      "readiness": {
+        "input_mode": "world",
+        "protocol_version": 88,
+        "published_self_pose": {
+          "heading": 233,
+          "pos": {
+            "x": 49.494998931884766,
+            "y": -102.41200256347656,
+            "z": 0.871999979019165
+          },
+          "speed": 50,
+          "speed_base": 50
+        },
+        "query": "world_input",
+        "selected_entity": null,
+        "selected_entity_status": "no_target",
+        "self_char_id": 8,
+        "session": {
+          "app_phase": "in_game",
+          "published_stage": "in_zone",
+          "self_char_id": 8,
+          "self_pose": {
+            "heading": 233,
+            "pos": {
+              "x": 49.494998931884766,
+              "y": -102.41200256347656,
+              "z": 0.871999979019165
+            },
+            "speed": 50,
+            "speed_base": 50
+          },
+          "status": "in_zone",
+          "zone_id": 234
+        },
+        "source": {
+          "input_mode": "ecs_input_mode",
+          "scene": "published_scene_snapshot",
+          "target": "ecs_target"
+        },
+        "status": "ok",
+        "target": {
+          "id": null
+        },
+        "zone_generation": 2,
+        "zone_id": 234
+      },
+      "exit": {
+        "returncode": 0,
+        "exe_unchanged": true
+      },
+      "effective_graphics": "artifacts/nameplate-cdx27-b/effective-graphics.json",
+      "route": "primary_window",
+      "window_id": 12193,
+      "onscreen": true,
+      "observed_output": "Ordinary OS capture has a uniformly grey client area. Socket capture is all black. All thirty completed consecutive-frame raw captures have zero nonzero RGB bytes.",
+      "control": "Unfocused ordinary launch.",
+      "sequence": {
+        "frames": 30,
+        "first_admission": 311,
+        "first_receipt": 314,
+        "summary": "artifacts/nameplate-cdx27-b/sequence-summary.json"
+      },
+      "captures": [
+        "ordinary-window.png",
+        "ordinary-socket.png"
+      ],
+      "capture_sha256": {
+        "ordinary-window.png": "19766e22da13f86a0fa864bc4a3c6f0f004701ddeb7fe6e72bbe2c326d9c194c",
+        "ordinary-socket.png": "ed6f44cc06b4c42b715f83d93d51659d6e5348eb0a91e6ec183925c2c28c0aec"
+      }
+    },
+    {
+      "id": "c",
+      "directory": "artifacts/nameplate-cdx27-c",
+      "pid": 25906,
+      "readiness": {
+        "input_mode": "world",
+        "protocol_version": 88,
+        "published_self_pose": {
+          "heading": 233,
+          "pos": {
+            "x": 49.494998931884766,
+            "y": -102.41200256347656,
+            "z": 0.8720703125
+          },
+          "speed": 50,
+          "speed_base": 50
+        },
+        "query": "world_input",
+        "selected_entity": null,
+        "selected_entity_status": "no_target",
+        "self_char_id": 8,
+        "session": {
+          "app_phase": "in_game",
+          "published_stage": "in_zone",
+          "self_char_id": 8,
+          "self_pose": {
+            "heading": 233,
+            "pos": {
+              "x": 49.494998931884766,
+              "y": -102.41200256347656,
+              "z": 0.8720703125
+            },
+            "speed": 50,
+            "speed_base": 50
+          },
+          "status": "in_zone",
+          "zone_id": 234
+        },
+        "source": {
+          "input_mode": "ecs_input_mode",
+          "scene": "published_scene_snapshot",
+          "target": "ecs_target"
+        },
+        "status": "ok",
+        "target": {
+          "id": null
+        },
+        "zone_generation": 2,
+        "zone_id": 234
+      },
+      "exit": {
+        "returncode": 0,
+        "exe_unchanged": true
+      },
+      "effective_graphics": "artifacts/nameplate-cdx27-c/effective-graphics.json",
+      "route": "offscreen_image",
+      "control": "KULUU_WINDOW_HIDDEN=1",
+      "observed_output": "Two inspected captures render Bastok Mines, HUD and Shadenative label. NPC label is partial at left edge, so full NPC-label acceptance is unqualified.",
+      "retargeted_cameras": 1,
+      "restored_cameras": 1,
+      "captures": [
+        "offscreen.png",
+        "offscreen-repeat.png"
+      ],
+      "capture_sha256": {
+        "offscreen.png": "25d4c33f590ae50807c7c607e7c8dd9a08e637757002158b8cff5365355cabc2",
+        "offscreen-repeat.png": "d67b7247cad3a49cd41a5ec7f88dead981b760db2c065896e6d37ec192e295bd"
+      }
+    },
+    {
+      "id": "e",
+      "directory": "artifacts/nameplate-cdx27-e",
+      "pid": 56282,
+      "window_id": 12222,
+      "route": "primary_window",
+      "control": "Supported launcher --focus; exact application inspection active=true.",
+      "readiness": {
+        "input_mode": "world",
+        "protocol_version": 88,
+        "published_self_pose": {
+          "heading": 233,
+          "pos": {
+            "x": 49.494998931884766,
+            "y": -102.41200256347656,
+            "z": 0.871999979019165
+          },
+          "speed": 50,
+          "speed_base": 50
+        },
+        "query": "world_input",
+        "selected_entity": null,
+        "selected_entity_status": "no_target",
+        "self_char_id": 8,
+        "session": {
+          "app_phase": "in_game",
+          "published_stage": "in_zone",
+          "self_char_id": 8,
+          "self_pose": {
+            "heading": 233,
+            "pos": {
+              "x": 49.494998931884766,
+              "y": -102.41200256347656,
+              "z": 0.871999979019165
+            },
+            "speed": 50,
+            "speed_base": 50
+          },
+          "status": "in_zone",
+          "zone_id": 234
+        },
+        "source": {
+          "input_mode": "ecs_input_mode",
+          "scene": "published_scene_snapshot",
+          "target": "ecs_target"
+        },
+        "status": "ok",
+        "target": {
+          "id": null
+        },
+        "zone_generation": 2,
+        "zone_id": 234
+      },
+      "exit": {
+        "returncode": 0,
+        "exe_unchanged": true
+      },
+      "observed_output": "Ordinary OS and socket captures render self and fully visible Neigepance labels after a bounded camera-only pan. All thirty consecutive raw captures render the self label; inspected montage retains it in every frame. A further camera pan records wall occlusion clipping the self actor and label. No nameplate omission reproduced.",
+      "sequence": {
+        "frames": 30,
+        "summary": "artifacts/nameplate-cdx27-e/sequence-summary.json",
+        "inspected_montage": "artifacts/nameplate-cdx27-e/self-label-sequence-montage.png"
+      },
+      "capture_sha256": {
+        "focused-window.png": "0d6fc3c0293e4d71303ba308a2149670fb51d4b4bbed5e160e704298ff53f752",
+        "focused-socket.png": "21a5154a0763ff0f94a11340549e46813f42636939710e0b8c13a0afa4a22921",
+        "focused-both-full.png": "e2926afc975cd1bab1a5cea7cbe239c1f5d64aef5e21447d1171550675b0bf64",
+        "both-full-window.png": "30e327cf360cf79399e512fcbd3a14f5bfc2214e7ff818eeb73bcdb4b78af9fc",
+        "focused-two-labels.png": "2fbde7de9a2c6075e06b070333ebe4fd23b7375b7a60e3abb491b139c0367ce9"
+      },
+      "inputs": {
+        "camera_left_holds_seconds": [
+          0.35,
+          0.4
+        ],
+        "camera_right_holds_seconds": [
+          0.18
+        ],
+        "cleanup": "Key-up and reset on each owned persistent key-drive connection."
+      },
+      "scope_limit": "AA Off only; no same-process hide/unhide transition or debug-counter matrix; source identity still diagnostic."
+    }
+  ],
+  "pending": {
+    "acceptance": [
+      "Identify capture or renderer ownership cause.",
+      "Obtain nonblank ordinary-window and consecutive-frame controls.",
+      "Compare self and fully visible NPC labels on same process before and after true occlusion.",
+      "Inspect Nameplate Debug cur/prev counters without treating samples as frame witnesses.",
+      "Qualify relevant MSAA variants, wall/depth control and unchanged HUD.",
+      "Establish source-identified acceptance executable."
+    ],
+    "current_next_step": "Repeat on the root source-identified candidate, then qualify live occlusion/MSAA and debug counters if the omission recurs."
+  },
+  "implementation": "No production source edit.",
+  "excluded_trial": {
+    "directory": "artifacts/nameplate-cdx27",
+    "cause": "Local diagnostic driver matched its result filenames as requests, reached filename limit and entered normal cleanup. Activation overlapped cleanup. Fixed with numeric request-name admission; trial excluded from cause analysis.",
+    "exit": {
+      "returncode": 0,
+      "exe_unchanged": true
+    }
+  },
+  "game": {
+    "build": "30261102_0",
+    "dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "asset_source": "build/game-installs/30261102_0",
+    "private_read_write_roots": true
+  },
+  "excluded_trial_d": {
+    "directory": "artifacts/nameplate-cdx27-d",
+    "cause": "Local request read raced a non-atomic file write before capture. Driver now defers incomplete JSON and requests publish through atomic rename.",
+    "exit": {
+      "returncode": 0,
+      "exe_unchanged": true
+    }
+  },
+  "conclusions": [
+    "Focused ordinary output is available.",
+    "Unfocused blank output is a separate launch-activation limitation under the frozen executable.",
+    "Existing offscreen-image path retained the self label and restored its camera in two captures.",
+    "Current evidence does not reproduce the original nameplate omission or establish its historical cause."
+  ]
+}
