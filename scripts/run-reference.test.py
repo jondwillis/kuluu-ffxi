@@ -41,7 +41,8 @@ class ReferenceProfileTests(unittest.TestCase):
         return ref, game, credentials
 
     def test_default_launcher_forwards_baseline_without_exposing_password(self):
-        with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {}, clear=True):
+        with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {
+                'FFXI_NULL_AUDIO': '1', 'FFXI_SOUND_LOG': '1', 'SDL_AUDIODRIVER': 'coreaudio'}, clear=True):
             root = Path(temp).resolve()
             ref, game, credentials = self.launcher_fixture(root)
             data = ref / 'build/milestone-evidence'
@@ -62,11 +63,126 @@ class ReferenceProfileTests(unittest.TestCase):
             self.assertEqual(os.environ['FFXI_ADDONS_LUA'], str(ref / 'host/addons/lua'))
             change_directory.assert_called_once_with(ref)
             self.assertEqual(os.environ['FFXI_FX'], '0')
+            self.assertEqual(os.environ['FFXI_AUDIO'], '0')
+            self.assertEqual(os.environ['FFXI_NULL_AUDIO'], '0')
+            self.assertEqual(os.environ['SDL_AUDIODRIVER'], 'dummy')
             self.assertNotIn('synthetic-secret', arguments)
             self.assertEqual(os.environ['FFXI_PASSWORD'], 'synthetic-secret')
             self.assertEqual(os.environ['SDL_WINDOW_ACTIVATE_WHEN_SHOWN'], '0')
             self.assertEqual(os.environ['SDL_WINDOW_ACTIVATE_WHEN_RAISED'], '0')
             self.assertEqual(os.environ['SDL_MAC_BACKGROUND_APP'], '1')
+            manifest = json.loads((runtime / 'reference-profile.json').read_text())
+            self.assertEqual(manifest['audio']['mode'], 'no-device')
+            self.assertEqual(manifest['audio']['environment']['SDL_AUDIODRIVER'], 'dummy')
+            self.assertEqual(manifest['audio']['environment']['FFXI_SOUND_LOG'], '1')
+            self.assertFalse(manifest['audio']['live_verified'])
+
+    def test_sound_clears_inherited_silent_audio_controls(self):
+        with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {
+                'FFXI_NULL_AUDIO': '1', 'SDL_AUDIODRIVER': 'dummy'}, clear=True):
+            root = Path(temp).resolve()
+            ref, _, credentials = self.launcher_fixture(root)
+            with patch.dict(REFERENCE['main'].__globals__, {
+                    'ROOT': root, 'capture_stderr': contextlib.nullcontext,
+                    'keep_user_focus': lambda: None}), \
+                    patch('sys.argv', ['run-reference.py', '--credentials', str(credentials), '--sound']), \
+                    patch('os.chdir'), patch('os.execv') as execute:
+                REFERENCE['main']()
+            self.assertEqual(os.environ['FFXI_AUDIO'], '1')
+            self.assertEqual(os.environ['FFXI_NULL_AUDIO'], '0')
+            self.assertNotIn('SDL_AUDIODRIVER', os.environ)
+            arguments = execute.call_args.args[1]
+            runtime = Path(arguments[arguments.index('--data-dir') + 1])
+            manifest_path = runtime / 'reference-profile.json'
+            manifest = json.loads(manifest_path.read_text())
+            self.assertEqual(manifest['audio']['mode'], 'normal-device')
+            self.assertEqual(manifest['audio']['environment']['SDL_AUDIODRIVER'], 'platform-default')
+
+    def test_silent_audio_requires_the_compiled_null_sink_marker(self):
+        with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {}, clear=True):
+            root = Path(temp).resolve()
+            ref, _, credentials = self.launcher_fixture(root)
+            with patch.dict(REFERENCE['main'].__globals__, {
+                    'ROOT': root, 'capture_stderr': contextlib.nullcontext,
+                    'keep_user_focus': lambda: None}), \
+                    patch('sys.argv', ['run-reference.py', '--credentials', str(credentials), '--silent-audio']), \
+                    patch('sys.stderr', new_callable=io.StringIO) as errors, patch('os.execv') as execute:
+                with self.assertRaises(SystemExit) as rejected:
+                    REFERENCE['main']()
+            self.assertEqual(rejected.exception.code, 2)
+            self.assertIn('requires a reference app built with the FFXI_NULL_AUDIO null sink', errors.getvalue())
+            execute.assert_not_called()
+            self.assertFalse((ref / 'build/milestone-evidence').exists())
+
+    def test_silent_audio_records_and_forwards_the_working_sink(self):
+        with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {
+                'FFXI_NULL_AUDIO': '0', 'FFXI_SOUND_LOG': '1', 'SDL_AUDIODRIVER': 'coreaudio'}, clear=True):
+            root = Path(temp).resolve()
+            ref, _, credentials = self.launcher_fixture(root)
+            executable = ref / 'build/Final Fantasy XI.app/Contents/MacOS/Final Fantasy XI'
+            executable.write_bytes(b'compiled null audio sink: null audio sink (FFXI_NULL_AUDIO=1)')
+            launch = {}
+
+            def supervise(command, manifest_path):
+                launch.update(command=command, manifest_path=manifest_path)
+                return 0
+
+            with patch.dict(REFERENCE['main'].__globals__, {
+                    'ROOT': root, 'keep_user_focus': lambda: None,
+                    'supervise_silent_audio': supervise}), \
+                    patch('sys.argv', ['run-reference.py', '--credentials', str(credentials), '--silent-audio']), \
+                    patch('os.chdir'):
+                self.assertEqual(REFERENCE['main'](), 0)
+            self.assertEqual(os.environ['FFXI_AUDIO'], '0')
+            self.assertEqual(os.environ['FFXI_NULL_AUDIO'], '1')
+            self.assertEqual(os.environ['SDL_AUDIODRIVER'], 'dummy')
+            arguments = launch['command']
+            self.assertEqual(arguments[0], str(executable))
+            runtime = Path(arguments[arguments.index('--data-dir') + 1])
+            manifest_path = runtime / 'reference-profile.json'
+            self.assertEqual(launch['manifest_path'], manifest_path)
+            manifest = json.loads(manifest_path.read_text())
+            self.assertEqual(manifest['audio']['mode'], 'silent-working-sink')
+            self.assertEqual(manifest['audio']['environment']['FFXI_NULL_AUDIO'], '1')
+            self.assertEqual(manifest['audio']['environment']['FFXI_SOUND_LOG'], '1')
+            self.assertEqual(manifest['audio']['executable_sha256'], hashlib.sha256(executable.read_bytes()).hexdigest())
+
+    def test_silent_audio_supervisor_confirms_sink_and_updates_manifest(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            executable = root / 'sink-probe'
+            executable.write_text(
+                '#!/usr/bin/env python3\n'
+                'import sys\n'
+                'sys.stderr.write("null audio sink (FFXI_NULL_AUDIO=1): 48000 Hz, no output device\\n")\n'
+                'sys.stderr.flush()\n'
+            )
+            executable.chmod(0o700)
+            manifest = root / 'reference-profile.json'
+            manifest.write_text(json.dumps({'audio': {'mode': 'silent-working-sink', 'live_verified': False}}))
+            status = REFERENCE['supervise_silent_audio']([str(executable)], manifest, startup_seconds=1)
+            self.assertEqual(status, 0)
+            saved = json.loads(manifest.read_text())
+            self.assertTrue(saved['audio']['live_verified'])
+            self.assertEqual(saved['audio']['sink_ready_marker'], 'null audio sink (FFXI_NULL_AUDIO=1)')
+
+    def test_silent_audio_supervisor_fails_on_device_fallback_or_missing_sink(self):
+        probes = (
+            ('fallback', 'import sys\nsys.stderr.write("dsound: SDL audio: Audio target dummy not available\\n")\nsys.stderr.flush()\n'),
+            ('missing', 'import time\ntime.sleep(2)\n'),
+        )
+        for name, body in probes:
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                executable = root / 'sink-probe'
+                executable.write_text('#!/usr/bin/env python3\n' + body)
+                executable.chmod(0o700)
+                manifest = root / 'reference-profile.json'
+                manifest.write_text(json.dumps({'audio': {'mode': 'silent-working-sink', 'live_verified': False}}))
+                status = REFERENCE['supervise_silent_audio']([str(executable)], manifest, startup_seconds=.1)
+                self.assertEqual(status, 1)
+                saved = json.loads(manifest.read_text())
+                self.assertFalse(saved['audio']['live_verified'])
 
     def test_focus_option_leaves_window_activation_to_the_host(self):
         with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ, {}, clear=True):

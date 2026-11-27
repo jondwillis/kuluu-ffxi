@@ -145,7 +145,11 @@ Use an already provisioned account. Do not copy or overwrite another session's c
 Trial ports: auth TCP 58431, data TCP 58430, view TCP 58001, map UDP 58430.
 Inspect running containers before assuming these mappings still apply.
 The launcher forces 1280x720 windowed output and isolated runtime settings.
-It mutes audio by default. Pass `--sound` for normal audio.
+By default, the launcher requests `SDL_AUDIODRIVER=dummy`. This pinned build omits SDL's dummy and disk audio backends. DirectSound cannot open a device, so the game follows its no-device path and opens no music or sound files.
+Pass `--sound` to use the system audio backend. The launcher clears inherited `SDL_AUDIODRIVER` and sets `FFXI_NULL_AUDIO=0`.
+Pass `--silent-audio` only with the patched reference null sink. The launcher checks its executable marker and enables `FFXI_NULL_AUDIO=1`.
+It also sets `SDL_AUDIODRIVER=dummy` to keep other SDL calls from opening system output. This build rejects those calls because its dummy backend is absent.
+The sink advances the software mixer and discards samples. It opens music and sound files without output. The launcher records the requested mode and environment in `reference-profile.json`.
 
 The launcher keeps the user's keyboard focus. It sets SDL's no-activate hints, so the host does not make its window key.
 macOS still activates the app when the launching terminal is frontmost; `scripts/launch_focus.py` then reactivates the previous app.
@@ -154,8 +158,7 @@ The window opens visible on the desktop. The guest receives its activation messa
 Do not activate a client window from a script or desktop tool unless the check requires real pointer or keyboard focus.
 
 The pinned app does not read `FFXI_AUDIO`; that variable alone leaves sound on.
-The launcher mutes with `SDL_AUDIODRIVER=dummy`: SDL takes the samples at the normal rate and plays nothing.
-Set the same variable for direct launches that must be silent.
+For direct launches, use `SDL_AUDIODRIVER=dummy` for this build's no-device path, or use the patched app with `FFXI_NULL_AUDIO=1` for silent streaming.
 `FFXI_CONTROL=1` enables port 54300; larger values select another loopback port.
 `scripts/run-reference.py` sets `FFXI_CONTROL` from `XI_CONTROL_PORT` (default 54300) and ignores an inherited `FFXI_CONTROL`.
 Set `XI_CONTROL_PORT` to the leased port. Drivers use the same variable.

@@ -112,6 +112,18 @@ def write_private(path, payload):
         stream.write(payload)
 
 
+def replace_private(path, payload):
+    """Atomically replace a private file without widening its permissions."""
+    descriptor, temporary = tempfile.mkstemp(prefix=f'.{Path(path).name}.', dir=Path(path).parent)
+    try:
+        with os.fdopen(descriptor, 'wb') as stream:
+            stream.write(payload)
+        os.replace(temporary, path)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
+
+
 NO_FOCUS_HINTS = {'SDL_MAC_BACKGROUND_APP': '1', 'SDL_WINDOW_ACTIVATE_WHEN_SHOWN': '0',
                   'SDL_WINDOW_ACTIVATE_WHEN_RAISED': '0'}
 
@@ -223,6 +235,137 @@ def check_game_build(ref, game):
             raise ValueError(f'{name} does not match reference build {build}; select a matching --game and --reference-root.')
 
 
+def inspect_executable(executable, marker=None):
+    """Hash an executable and detect an optional marker in bounded memory."""
+    digest = hashlib.sha256()
+    marker_found = False
+    overlap = b''
+    with executable.open('rb') as stream:
+        while chunk := stream.read(1024 * 1024):
+            digest.update(chunk)
+            haystack = overlap + chunk
+            if marker is not None and marker in haystack:
+                marker_found = True
+            if marker is not None:
+                overlap = haystack[-(len(marker) - 1):]
+    return digest.hexdigest(), marker_found
+
+
+def supervise_silent_audio(command, manifest_path, startup_seconds=60.0):
+    """Keep the app's stderr terminal and require its null-sink startup log."""
+    import errno
+    import select
+    import signal
+    import subprocess
+    import termios
+    import time
+    import tty
+
+    marker = b'null audio sink (FFXI_NULL_AUDIO=1)'
+    fallback_markers = (b'dsound: SDL audio:', b'dsound: no audio device')
+    master, slave = os.openpty()
+    process = None
+    saved_handlers = {}
+    eof = False
+    sink_ready = False
+    failure = None
+
+    def forward_signal(signum, _frame):
+        if process is not None and process.poll() is None:
+            try:
+                process.send_signal(signum)
+            except ProcessLookupError:
+                pass
+
+    def emit(data):
+        while data:
+            try:
+                written = os.write(2, data)
+            except OSError:
+                return
+            if written <= 0:
+                return
+            data = data[written:]
+
+    def stop_process():
+        if process is not None and process.poll() is None:
+            try:
+                process.terminate()
+            except ProcessLookupError:
+                pass
+            try:
+                process.wait(timeout=3)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait()
+
+    try:
+        tty.setraw(slave, termios.TCSANOW)
+        process = subprocess.Popen(command, stderr=slave)
+        os.close(slave)
+        slave = None
+        for signum in (signal.SIGINT, signal.SIGTERM):
+            saved_handlers[signum] = signal.getsignal(signum)
+            signal.signal(signum, forward_signal)
+
+        deadline = time.monotonic() + startup_seconds
+        tail = b''
+        tail_size = max(map(len, (marker, *fallback_markers))) - 1
+        child_exit_drain_deadline = None
+        while True:
+            readable = select.select([master], [], [], 0.1)[0] if not eof else []
+            if eof:
+                time.sleep(0.1)
+            if readable:
+                try:
+                    data = os.read(master, 65536)
+                except OSError as error:
+                    if error.errno != errno.EIO:
+                        raise
+                    data = b''
+                if not data:
+                    eof = True
+                else:
+                    emit(data)
+                    combined = tail + data
+                    if not sink_ready and any(token in combined for token in fallback_markers):
+                        failure = 'the reference reported an SDL or no-device audio fallback'
+                        break
+                    if not sink_ready and marker in combined:
+                        profile = json.loads(manifest_path.read_text())
+                        profile['audio']['live_verified'] = True
+                        profile['audio']['sink_ready_marker'] = marker.decode()
+                        replace_private(manifest_path, (json.dumps(profile, indent=2) + '\n').encode())
+                        sink_ready = True
+                        emit(b'[run-reference] verified silent audio sink startup\n')
+                    tail = combined[-tail_size:]
+
+            if not sink_ready and time.monotonic() >= deadline:
+                failure = f'no null-sink startup log arrived within {startup_seconds:g} seconds'
+                break
+            if process.poll() is not None:
+                if child_exit_drain_deadline is None:
+                    child_exit_drain_deadline = time.monotonic() + 1.0
+                if eof or time.monotonic() >= child_exit_drain_deadline:
+                    break
+
+        if failure is None and not sink_ready:
+            failure = 'the reference exited before confirming the null audio sink'
+        if failure is not None:
+            stop_process()
+            emit(f'[run-reference] silent audio check failed: {failure}\n'.encode())
+            return 1
+        status = process.wait()
+        return status if status >= 0 else 128 + abs(status)
+    finally:
+        stop_process()
+        for signum, handler in saved_handlers.items():
+            signal.signal(signum, handler)
+        if slave is not None:
+            os.close(slave)
+        os.close(master)
+
+
 def main():
     baseline = json.loads((ROOT / 'reference/baseline.json').read_text())
     ap = argparse.ArgumentParser(description=__doc__)
@@ -230,7 +373,10 @@ def main():
     ap.add_argument('--game', type=Path, default=ROOT / baseline['game'])
     ap.add_argument('--controller-trial-seed', action='store_true',
                     help='Seed the identified bundled controller entries into this launch registry.')
-    ap.add_argument('--sound', action='store_true', help='Use normal audio output instead of silent output.')
+    audio = ap.add_mutually_exclusive_group()
+    audio.add_argument('--sound', action='store_true', help='Use the system audio device and clear inherited mute controls.')
+    audio.add_argument('--silent-audio', action='store_true',
+                       help='Run the patched null audio sink; reject executables without its capability marker.')
     ap.add_argument('--reference-profile', choices=('baseline', 'enhanced'), default='baseline',
                     help='Baseline disables port enhancements and replacement textures/fonts; enhanced retains port settings.')
     ap.add_argument('--accept-agreement', '--skip-agreement', action=argparse.BooleanOptionalAction,
@@ -254,6 +400,22 @@ def main():
         check_game_build(ref, args.game)
     except (OSError, ValueError, KeyError) as error:
         ap.error(f'Invalid reference/game selection: {error}')
+    exe = ref / 'build/Final Fantasy XI.app/Contents/MacOS/Final Fantasy XI'
+    if not exe.is_file():
+        ap.error(f'No reference app under {ref}/build.')
+    try:
+        marker = b'null audio sink (FFXI_NULL_AUDIO=1)' if args.silent_audio else None
+        executable_sha256, supports_silent_audio = inspect_executable(exe, marker)
+    except OSError as error:
+        ap.error(f'Cannot inspect the reference app: {error}')
+    if args.silent_audio and not supports_silent_audio:
+        ap.error('--silent-audio requires a reference app built with the FFXI_NULL_AUDIO null sink.')
+    if args.silent_audio:
+        audio_mode = 'silent-working-sink'
+    elif args.sound:
+        audio_mode = 'normal-device'
+    else:
+        audio_mode = 'no-device'
     if args.character is not None and not args.character.isalpha():
         ap.error('Character must be a nonempty alphabetic name.')
     if stat.S_IMODE(args.credentials.stat().st_mode) & 0o077:
@@ -280,14 +442,35 @@ def main():
         values, source_record = controller_seed
         registry_text += ''.join(f'"{name}"="{value}"\n' for name, value in values.items())
     write_private(registry, registry_text.encode())
+    if audio_mode == 'normal-device':
+        os.environ.pop('SDL_AUDIODRIVER', None)
+        null_audio = '0'
+        ffxi_audio = '1'
+    else:
+        # Prevent other SDL audio calls from selecting an audible device.
+        os.environ['SDL_AUDIODRIVER'] = 'dummy'
+        null_audio = '1' if audio_mode == 'silent-working-sink' else '0'
+        ffxi_audio = '0'
     os.environ.update(FFXI_PASSWORD=credentials['password'], FFXI_DISCORD='0',
-                      FFXI_AUDIO='1' if args.sound else '0', FFXI_CONTROL=os.environ.get('XI_CONTROL_PORT', '54300'),
+                      FFXI_AUDIO=ffxi_audio, FFXI_NULL_AUDIO=null_audio,
+                      FFXI_CONTROL=os.environ.get('XI_CONTROL_PORT', '54300'),
                       FFXI_ACCEPT_AGREEMENT='1' if args.accept_agreement else '0',
                       FFXI_CHARACTER=args.character or '', FFXI_CACHE_DIR=str(data / 'cache'))
     manifest_path = runtime / 'reference-profile.json'
     manifest = json.loads(manifest_path.read_text())
     manifest.update(reference_root=str(ref), game=str(args.game),
                     registry={'path': str(registry), 'sha256': hashlib.sha256(registry.read_bytes()).hexdigest()})
+    manifest['audio'] = {
+        'mode': audio_mode,
+        'environment': {
+            'FFXI_AUDIO': ffxi_audio,
+            'FFXI_NULL_AUDIO': null_audio,
+            'FFXI_SOUND_LOG': os.environ.get('FFXI_SOUND_LOG', '0'),
+            'SDL_AUDIODRIVER': os.environ.get('SDL_AUDIODRIVER', 'platform-default'),
+        },
+        'executable_sha256': executable_sha256,
+        'live_verified': False,
+    }
     if controller_seed is not None:
         manifest['controller_trial_seed'] = {
             'source': source_record, 'selected_values': values,
@@ -295,10 +478,7 @@ def main():
         }
     manifest_path.write_text(json.dumps(manifest, indent=2) + '\n')
     print(f'[run-reference] profile manifest: {manifest_path}', file=sys.stderr, flush=True)
-    if not args.sound:
-        # The pinned app does not read FFXI_AUDIO. Every stream it plays goes through SDL, whose
-        # dummy driver takes the samples at the normal rate and plays nothing.
-        os.environ['SDL_AUDIODRIVER'] = 'dummy'
+    print(f'[run-reference] audio mode: {audio_mode}', file=sys.stderr, flush=True)
     if not args.focus:
         # SDL reads these hints from the environment. The app then neither activates at start nor
         # makes its window key, so a launch leaves the user's keyboard focus where it was. The guest
@@ -306,17 +486,17 @@ def main():
         os.environ.update(NO_FOCUS_HINTS)
     # Load the workspace adapter sources even when the app predates this patch.
     os.environ['FFXI_ADDONS_LUA'] = str(ref / 'host/addons/lua')
-    exe = ref / 'build/Final Fantasy XI.app/Contents/MacOS/Final Fantasy XI'
-    if not exe.is_file():
-        ap.error(f'No reference app under {ref}/build.')
     os.chdir(ref)
     if not args.focus:
         keep_user_focus()
+    command = [str(exe), '--game', str(args.game), '--server', '127.0.0.1', '--authport', '58431',
+               '--dataport', '58430', '--viewport', '58001', '--user', credentials['user'],
+               '--data-dir', str(runtime), '--reg-final', str(registry), *profile_flags]
+    if audio_mode == 'silent-working-sink':
+        return supervise_silent_audio(command, manifest_path)
     with capture_stderr():
-        os.execv(str(exe), [str(exe), '--game', str(args.game), '--server', '127.0.0.1', '--authport', '58431',
-                           '--dataport', '58430', '--viewport', '58001', '--user', credentials['user'],
-                           '--data-dir', str(runtime), '--reg-final', str(registry), *profile_flags])
+        os.execv(str(exe), command)
 
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())
