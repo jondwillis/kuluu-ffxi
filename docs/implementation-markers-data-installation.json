@@ -1,0 +1,409 @@
+{
+  "schema_version": 1,
+  "scope": "Review of all 38 retained Data and installation hits in the implementation-marker scan. Dispositions describe source context; they do not establish runtime fidelity.",
+  "reference_boundary": "No client or reference process, account, settings, database, server, or game asset was changed or driven. This source audit does not claim paired fidelity.",
+  "source_commit": "b967e011414d94bc5ad9c8bd29a9b2ab75d64f3f",
+  "scan": {
+    "path": "artifacts/implementation-marker-audit/hits.json",
+    "sha256": "7413abc79625c7b8efae55c544b0b66858e7b5baf738b64d44a4e7a5fda81030"
+  },
+  "source_sha256": {
+    "ffxi-dat/src/client_profile.rs": "5bb0af11916cf71d5b9dbc7e6aa73567be6a413681a244eb3edb5960062c94a0",
+    "ffxi-dat/src/dmsg.rs": "49bd2185a5be6cd47914d695faadb0f3f93bd1f5e02cf14a3b28269eb37cbcd5",
+    "ffxi-dat/src/event_dat.rs": "2c82a42422f9682be33b319056874d121017c9f285f9c2d990f852de3d727f5e",
+    "ffxi-dat/src/main_dll.rs": "3929d07fd0db5d2d097d26f08dc125fab8353bed8a2335bd9f14a37de660f221",
+    "ffxi-dat/src/map_image.rs": "f34a12529831d62966a3201518fefaaa2505fd5df5d91c07682e2fcebccaa9a5",
+    "ffxi-dat/src/mmb.rs": "7542cb30843703845937aafdda0e75d3ad35112560fbb4931e697ac3d190211f",
+    "ffxi-dat/src/mzb.rs": "db5433e36838324afc9876bac4f949ad91e28eff888b90b2160bb1d0d6bcc564",
+    "ffxi-dat/src/particle_gen.rs": "99e23ab05cb444be53030da0f5447fbc4018de182a572aba6cb661847b41eeba",
+    "ffxi-dat/src/pol1.rs": "e1dd3c2b6b54bad574420f961aa31cf590e74c0cd7c4f4b25099938c36446560",
+    "ffxi-dat/src/sub_area.rs": "d8842fa9e2c3698fb1e742b6771530b78612801b38bc1cc23479e0ce78c2829a",
+    "ffxi-dat/src/sysmes.rs": "1c22535b986f593ff15d95a115cd9e0f636660fbd1a362396af91c01fe7c1af9",
+    "ffxi-dat/src/texture.rs": "56dcf1351216176baa4214f2c437de4f585952ab2968f539b3f9eb1d01b78ca4",
+    "ffxi-dat/src/zone_short_names.rs": "c8f1771092732ab4b71bc756436ca3e30967d58480de7aaf9af22a1a0fa93ab8",
+    "ffxi-dat/tests/pol1_text.rs": "1d68ff0b894f931b828d2b4ded56ec8d45e7fa2d91d1e65598a5707978b715fc",
+    "ffxi-dat/tests/string_dat_locate.rs": "130c880ec64fd3c96fdb630e2e8f3ec04ad10a2230ed464b0a8abd0ff3a663bf",
+    "ffxi-install/src/lib.rs": "7a23ecb6b6092cc87fae53776f1f61c03f014390a34a133fde76eaafc6184b73",
+    "ffxi-vocab/build.rs": "98b3f469263d69282e1fc30296fda3d1184c4860766bb994867f887308d9157d",
+    "ffxi-vocab/src/status_effects.rs": "8ed77bad314052c197e4ba3a7b7db30f435bad8ead58afa7a8a7e3e0ce639e09"
+  },
+  "disposition_definitions": {
+    "data_contract": "A format, sentinel, or parser boundary that current code handles explicitly.",
+    "evidence_limit": "A source or fixture note that states what evidence covers; it does not prove retail behavior.",
+    "observed_placeholder": "A placeholder value intentionally present in a source data table.",
+    "test_fixture": "Synthetic input or scoped sample used to exercise a parser.",
+    "tracked_runtime_gap": "An explicit unresolved behavior or decoder caveat linked to an actionable Bead.",
+    "upstream_only_example": "A marker in upstream/server provenance, not a Kuluu implementation TODO.",
+    "stale_source_snapshot": "The retained marker text no longer matches current source; it is not a current behavior claim."
+  },
+  "counts": {
+    "data_contract": 18,
+    "observed_placeholder": 2,
+    "stale_source_snapshot": 3,
+    "test_fixture": 9,
+    "tracked_runtime_gap": 5,
+    "upstream_only_example": 1
+  },
+  "limitations": [
+    "The retained scan is lexical and does not enumerate every unfinished feature.",
+    "The historical kuluu-tm7m identifier does not resolve; current texture assumptions are linked to a new evidence Bead.",
+    "Research and translated-source citations in code comments were not accepted as correctness authority.",
+    "Per-file hashes scope the dispositions to the exact content reviewed, including concurrent edits."
+  ],
+  "entries": [
+    {
+      "path": "ffxi-dat/src/client_profile.rs",
+      "snapshot_line": 201,
+      "current_line": 201,
+      "snapshot_hit": "ffxi-dat/src/client_profile.rs:201 /// `AddressOfEntryPoint`: the POL1 unpacker stub, which runs before any",
+      "disposition": "data_contract",
+      "reason": "The entry-point stub RVA is metadata used to identify the packed client profile, not an unfinished code path.",
+      "related_beads": []
+    },
+    {
+      "path": "ffxi-dat/src/dmsg.rs",
+      "snapshot_line": 15,
+      "current_line": 15,
+      "snapshot_hit": "ffxi-dat/src/dmsg.rs:15 //! Text decode handles ASCII + the control-code placeholder system; Shift-JIS",
+      "disposition": "data_contract",
+      "reason": "The current parser documents and implements standard CP932 decoding and control-code handling; this is not an unfinished marker.",
+      "related_beads": []
+    },
+    {
+      "path": "ffxi-dat/src/dmsg.rs",
+      "snapshot_line": 284,
+      "current_line": 377,
+      "snapshot_hit": "ffxi-dat/src/dmsg.rs:284 // Untargeted /point carries an unresolved direction placeholder (0x1d)",
+      "disposition": "tracked_runtime_gap",
+      "reason": "The marker records the no-target /point text difference already described by the emote issue; the issue owns correction and paired trials.",
+      "related_beads": [
+        "kuluu-next-1yjl.13"
+      ]
+    },
+    {
+      "path": "ffxi-dat/src/dmsg.rs",
+      "snapshot_line": 1020,
+      "current_line": 1317,
+      "snapshot_hit": "ffxi-dat/src/dmsg.rs:1020 // Untargeted /point: \"points <0x1d>.\" — the placeholder drops, and so",
+      "disposition": "tracked_runtime_gap",
+      "reason": "This test comment records the same no-target /point difference and its cleanup behavior; the emote issue remains open.",
+      "related_beads": [
+        "kuluu-next-1yjl.13"
+      ]
+    },
+    {
+      "path": "ffxi-dat/src/event_dat.rs",
+      "snapshot_line": 33,
+      "current_line": 33,
+      "snapshot_hit": "ffxi-dat/src/event_dat.rs:33 /// A placeholder occupying an otherwise-real entry offset. It cannot be",
+      "disposition": "stale_source_snapshot",
+      "reason": "The retained scan says this placeholder cannot be requested. Current source changed the contract: directory ID 65535 is requestable by exact lookup and has a regression test. Treat the old scan text as stale, not as current behavior.",
+      "related_beads": []
+    },
+    {
+      "path": "ffxi-dat/src/event_dat.rs",
+      "snapshot_line": 74,
+      "current_line": null,
+      "snapshot_hit": "ffxi-dat/src/event_dat.rs:74 // The placeholder is not a requestable id, so it must not reach the",
+      "disposition": "stale_source_snapshot",
+      "reason": "The retained scan says the placeholder must not reach lookup. That code comment no longer exists; current source permits exact lookup of ID 65535. The scan entry is a stale source snapshot.",
+      "related_beads": []
+    },
+    {
+      "path": "ffxi-dat/src/event_dat.rs",
+      "snapshot_line": 493,
+      "current_line": 560,
+      "snapshot_hit": "ffxi-dat/src/event_dat.rs:493 \"a placeholder cannot be requested by id\"",
+      "disposition": "stale_source_snapshot",
+      "reason": "The retained test message says a placeholder cannot be requested. Current source instead asserts that ID 65535 selects its exact directory entry. The scan entry is a stale source snapshot.",
+      "related_beads": []
+    },
+    {
+      "path": "ffxi-dat/src/main_dll.rs",
+      "snapshot_line": 630,
+      "current_line": 667,
+      "snapshot_hit": "ffxi-dat/src/main_dll.rs:630 /// A minimal image: DOS stub pointer, `PE\\0\\0`, a COFF header naming two",
+      "disposition": "test_fixture",
+      "reason": "Synthetic minimal image, focused regression input, or documented install sample; it is not a runtime TODO.",
+      "related_beads": []
+    },
+    {
+      "path": "ffxi-dat/src/map_image.rs",
+      "snapshot_line": 239,
+      "current_line": 241,
+      "snapshot_hit": "ffxi-dat/src/map_image.rs:239 \"paletted bitmap with compression={compression}: RLE not implemented (FFXI maps observed so far are BI_RGB)\"",
+      "disposition": "data_contract",
+      "reason": "The decoder rejects compressed paletted maps with an explicit error. The source says sampled FFXI maps use BI_RGB; this is a bounded unsupported-format path, not evidence that a shipped map fails.",
+      "related_beads": [
+        null
+      ]
+    },
+    {
+      "path": "ffxi-dat/src/mmb.rs",
+      "snapshot_line": 132,
+      "current_line": 132,
+      "snapshot_hit": "ffxi-dat/src/mmb.rs:132 // stub (±20, zero mesh sections — the AABB is all it carries).",
+      "disposition": "data_contract",
+      "reason": "The stub describes an observed empty mesh sample whose payload still contains usable bounds; it is an explicit supported structural case.",
+      "related_beads": []
+    },
+    {
+      "path": "ffxi-dat/src/mzb.rs",
+      "snapshot_line": 984,
+      "current_line": 1013,
+      "snapshot_hit": "ffxi-dat/src/mzb.rs:984 /// The sub-area (building interior) whose geometry replaces this placeholder,",
+      "disposition": "data_contract",
+      "reason": "These comments and tests describe the placeholder link and render classification implemented for sub-area shells. Their cited research is not treated as canonical reference evidence.",
+      "related_beads": []
+    },
+    {
+      "path": "ffxi-dat/src/mzb.rs",
+      "snapshot_line": 987,
+      "current_line": 1016,
+      "snapshot_hit": "ffxi-dat/src/mzb.rs:987 /// research/xi-tools/docs/zone/subareas.md \"2. The placeholder link (`0x1C` object `0x50`)\").",
+      "disposition": "data_contract",
+      "reason": "These comments and tests describe the placeholder link and render classification implemented for sub-area shells. Their cited research is not treated as canonical reference evidence.",
+      "related_beads": []
+    },
+    {
+      "path": "ffxi-dat/src/mzb.rs",
+      "snapshot_line": 1305,
+      "current_line": 1334,
+      "snapshot_hit": "ffxi-dat/src/mzb.rs:1305 /// The chunk is the exterior placeholder for the sub-area that is currently",
+      "disposition": "data_contract",
+      "reason": "These comments and tests describe the placeholder link and render classification implemented for sub-area shells. Their cited research is not treated as canonical reference evidence.",
+      "related_beads": []
+    },
+    {
+      "path": "ffxi-dat/src/mzb.rs",
+      "snapshot_line": 1317,
+      "current_line": 1346,
+      "snapshot_hit": "ffxi-dat/src/mzb.rs:1317 /// its owner is the placeholder the interior is standing in for. Retail keeps the",
+      "disposition": "data_contract",
+      "reason": "These comments and tests describe the placeholder link and render classification implemented for sub-area shells. Their cited research is not treated as canonical reference evidence.",
+      "related_beads": []
+    },
+    {
+      "path": "ffxi-dat/src/mzb.rs",
+      "snapshot_line": 1319,
+      "current_line": 1348,
+      "snapshot_hit": "ffxi-dat/src/mzb.rs:1319 /// (ZoneRenderer.cpp ZoneRenderer::ZoneRenderer, :666), so a link of `0` — \"not a placeholder\"",
+      "disposition": "data_contract",
+      "reason": "These comments and tests describe the placeholder link and render classification implemented for sub-area shells. Their cited research is not treated as canonical reference evidence.",
+      "related_beads": []
+    },
+    {
+      "path": "ffxi-dat/src/mzb.rs",
+      "snapshot_line": 1320,
+      "current_line": 1349,
+      "snapshot_hit": "ffxi-dat/src/mzb.rs:1320 /// (research/xi-tools/docs/zone/subareas.md \"2. The placeholder link (`0x1C` object `0x50`)\") — must never match, the way the",
+      "disposition": "data_contract",
+      "reason": "These comments and tests describe the placeholder link and render classification implemented for sub-area shells. Their cited research is not treated as canonical reference evidence.",
+      "related_beads": []
+    },
+    {
+      "path": "ffxi-dat/src/mzb.rs",
+      "snapshot_line": 1331,
+      "current_line": 1349,
+      "snapshot_hit": "ffxi-dat/src/mzb.rs:1331 /// (research/xi-tools/docs/zone/subareas.md \"2. The placeholder link (`0x1C` object `0x50`)\").",
+      "disposition": "data_contract",
+      "reason": "These comments and tests describe the placeholder link and render classification implemented for sub-area shells. Their cited research is not treated as canonical reference evidence.",
+      "related_beads": []
+    },
+    {
+      "path": "ffxi-dat/src/mzb.rs",
+      "snapshot_line": 2898,
+      "current_line": 2961,
+      "snapshot_hit": "ffxi-dat/src/mzb.rs:2898 let placeholder = placement(0, SUB_AREA);",
+      "disposition": "test_fixture",
+      "reason": "Synthetic minimal image, focused regression input, or documented install sample; it is not a runtime TODO.",
+      "related_beads": []
+    },
+    {
+      "path": "ffxi-dat/src/mzb.rs",
+      "snapshot_line": 2900,
+      "current_line": 2963,
+      "snapshot_hit": "ffxi-dat/src/mzb.rs:2900 MmbRenderType::classify(&placeholder, None),",
+      "disposition": "test_fixture",
+      "reason": "Synthetic minimal image, focused regression input, or documented install sample; it is not a runtime TODO.",
+      "related_beads": []
+    },
+    {
+      "path": "ffxi-dat/src/mzb.rs",
+      "snapshot_line": 2904,
+      "current_line": 2967,
+      "snapshot_hit": "ffxi-dat/src/mzb.rs:2904 MmbRenderType::classify(&placeholder, Some(SUB_AREA + 1)),",
+      "disposition": "test_fixture",
+      "reason": "Synthetic minimal image, focused regression input, or documented install sample; it is not a runtime TODO.",
+      "related_beads": []
+    },
+    {
+      "path": "ffxi-dat/src/mzb.rs",
+      "snapshot_line": 2908,
+      "current_line": 2971,
+      "snapshot_hit": "ffxi-dat/src/mzb.rs:2908 MmbRenderType::classify(&placeholder, Some(SUB_AREA)),",
+      "disposition": "test_fixture",
+      "reason": "Synthetic minimal image, focused regression input, or documented install sample; it is not a runtime TODO.",
+      "related_beads": []
+    },
+    {
+      "path": "ffxi-dat/src/mzb.rs",
+      "snapshot_line": 2911,
+      "current_line": 2974,
+      "snapshot_hit": "ffxi-dat/src/mzb.rs:2911 assert!(!MmbRenderType::classify(&placeholder, Some(SUB_AREA)).is_drawn());",
+      "disposition": "test_fixture",
+      "reason": "Synthetic minimal image, focused regression input, or documented install sample; it is not a runtime TODO.",
+      "related_beads": []
+    },
+    {
+      "path": "ffxi-dat/src/particle_gen.rs",
+      "snapshot_line": 98,
+      "current_line": 98,
+      "snapshot_hit": "ffxi-dat/src/particle_gen.rs:98 /// 0x22 — screen-space distortion. linkedDataId is the placeholder string `dist`; no chunk",
+      "disposition": "data_contract",
+      "reason": "The literal dist is the linked-data identifier for screen-space distortion, which has no resource chunk to resolve.",
+      "related_beads": []
+    },
+    {
+      "path": "ffxi-dat/src/pol1.rs",
+      "snapshot_line": 2,
+      "current_line": 2,
+      "snapshot_hit": "ffxi-dat/src/pol1.rs:2 //! real bytes sit LZSS-packed in a `POL1` section that the entry-point stub",
+      "disposition": "data_contract",
+      "reason": "The entry-point stub is a structural part of the packed POL1 executable format; the parser handles it.",
+      "related_beads": []
+    },
+    {
+      "path": "ffxi-dat/src/pol1.rs",
+      "snapshot_line": 124,
+      "current_line": 124,
+      "snapshot_hit": "ffxi-dat/src/pol1.rs:124 /// `AddressOfEntryPoint`, which on a packed image is the POL1 unpacker stub.",
+      "disposition": "data_contract",
+      "reason": "The entry-point stub is a structural part of the packed POL1 executable format; the parser handles it.",
+      "related_beads": []
+    },
+    {
+      "path": "ffxi-dat/src/pol1.rs",
+      "snapshot_line": 331,
+      "current_line": 331,
+      "snapshot_hit": "ffxi-dat/src/pol1.rs:331 /// A minimal packed image: DOS stub pointer, `PE\\0\\0`, a COFF header naming",
+      "disposition": "test_fixture",
+      "reason": "Synthetic minimal image, focused regression input, or documented install sample; it is not a runtime TODO.",
+      "related_beads": []
+    },
+    {
+      "path": "ffxi-dat/src/sub_area.rs",
+      "snapshot_line": 116,
+      "current_line": 116,
+      "snapshot_hit": "ffxi-dat/src/sub_area.rs:116 /// `gcZoneSubMapChangeSet` is an `XICLIENT_CODE_MISSING` stub. The clear condition",
+      "disposition": "tracked_runtime_gap",
+      "reason": "The current latch uses an inferred entry rule and conservative clear margin. Its own comment says the retail clear condition remains unsettled; the new evidence Bead records that exact question.",
+      "related_beads": [
+        "kuluu-next-7r2t"
+      ]
+    },
+    {
+      "path": "ffxi-dat/src/sub_area.rs",
+      "snapshot_line": 205,
+      "current_line": 205,
+      "snapshot_hit": "ffxi-dat/src/sub_area.rs:205 /// never activate these, so their placeholder shells are permanently visible —",
+      "disposition": "tracked_runtime_gap",
+      "reason": "The current implementation detects and logs links without a matching trigger, but the claimed retail behavior is not canonically established. The new evidence Bead checks whether shipped zones exercise it and what the reference draws.",
+      "related_beads": [
+        "kuluu-next-7r2t"
+      ]
+    },
+    {
+      "path": "ffxi-dat/src/sub_area.rs",
+      "snapshot_line": 556,
+      "current_line": 556,
+      "snapshot_hit": "ffxi-dat/src/sub_area.rs:556 \"every declared sub-area has a placeholder shell to hide\"",
+      "disposition": "data_contract",
+      "reason": "An install-backed structural test checks that every declared sub-area link has a corresponding placeholder shell. It does not establish rendered parity or the unresolved latch clear condition.",
+      "related_beads": []
+    },
+    {
+      "path": "ffxi-dat/src/sysmes.rs",
+      "snapshot_line": 33,
+      "current_line": 35,
+      "snapshot_hit": "ffxi-dat/src/sysmes.rs:33 /// Entry whose NA text is the untranslated placeholder `sysmes262`, used to",
+      "disposition": "observed_placeholder",
+      "reason": "A data-table placeholder or sentinel is deliberately retained and interpreted by the current parser.",
+      "related_beads": []
+    },
+    {
+      "path": "ffxi-dat/src/texture.rs",
+      "snapshot_line": 211,
+      "current_line": 238,
+      "snapshot_hit": "ffxi-dat/src/texture.rs:211 // there are unimplemented (kuluu-tm7m caveat): decode_palettized assumes the",
+      "disposition": "tracked_runtime_gap",
+      "reason": "The current decoder routes flags 0x80 and 0x81 through the palettized decoder despite the comment describing unresolved retail format branches. The historical tracker is missing; the new evidence Bead owns canonical qualification.",
+      "related_beads": [
+        "kuluu-next-dr9d"
+      ]
+    },
+    {
+      "path": "ffxi-dat/src/zone_short_names.rs",
+      "snapshot_line": 9,
+      "current_line": 3,
+      "snapshot_hit": "ffxi-dat/src/zone_short_names.rs:9 //! \"unknown\" placeholder for zone 0. The install's count says 256, but the",
+      "disposition": "observed_placeholder",
+      "reason": "A data-table placeholder or sentinel is deliberately retained and interpreted by the current parser.",
+      "related_beads": []
+    },
+    {
+      "path": "ffxi-dat/tests/pol1_text.rs",
+      "snapshot_line": 2,
+      "current_line": 2,
+      "snapshot_hit": "ffxi-dat/tests/pol1_text.rs:2 //! [`KNOWN_CLIENTS`] row: the image hash and length, the stub the entry point",
+      "disposition": "test_fixture",
+      "reason": "Synthetic minimal image, focused regression input, or documented install sample; it is not a runtime TODO.",
+      "related_beads": []
+    },
+    {
+      "path": "ffxi-dat/tests/string_dat_locate.rs",
+      "snapshot_line": 12,
+      "current_line": 12,
+      "snapshot_hit": "ffxi-dat/tests/string_dat_locate.rs:12 /// DAT (`marked missing in VTABLE`), zones 49/199/214/219 ship a 4-byte stub, and zones 11/100/115/",
+      "disposition": "test_fixture",
+      "reason": "Synthetic minimal image, focused regression input, or documented install sample; it is not a runtime TODO.",
+      "related_beads": []
+    },
+    {
+      "path": "ffxi-install/src/lib.rs",
+      "snapshot_line": 3,
+      "current_line": 3,
+      "snapshot_hit": "ffxi-install/src/lib.rs:3 //! stub in front of the first volume) holding WiX MSIs plus their CAB",
+      "disposition": "data_contract",
+      "reason": "The stub is part of the documented Square Enix installer container (SFX/MSI/CAB), not missing installer logic.",
+      "related_beads": []
+    },
+    {
+      "path": "ffxi-install/src/lib.rs",
+      "snapshot_line": 253,
+      "current_line": 253,
+      "snapshot_hit": "ffxi-install/src/lib.rs:253 /// An SFX stub precedes the signature in part1; the stub here is ~300 KiB.",
+      "disposition": "data_contract",
+      "reason": "The stub is part of the documented Square Enix installer container (SFX/MSI/CAB), not missing installer logic.",
+      "related_beads": []
+    },
+    {
+      "path": "ffxi-vocab/build.rs",
+      "snapshot_line": 866,
+      "current_line": 866,
+      "snapshot_hit": "ffxi-vocab/build.rs:866 || low.starts_with(\"todo\")",
+      "disposition": "data_contract",
+      "reason": "The string matches a filter that skips non-message annotations in vocabulary input; it does not mark this parser implementation unfinished.",
+      "related_beads": []
+    },
+    {
+      "path": "ffxi-vocab/src/status_effects.rs",
+      "snapshot_line": 14,
+      "current_line": 14,
+      "snapshot_hit": "ffxi-vocab/src/status_effects.rs:14 /// (vendor/server/src/map/packets/c2s/0x0f1_buffcancel.cpp `// TODO`), so the",
+      "disposition": "upstream_only_example",
+      "reason": "The server-side source comment supplies provenance for the packet contract; it is not an unfinished Kuluu code marker. Kuluu gates this behavior in its own client data path.",
+      "related_beads": []
+    }
+  ]
+}
