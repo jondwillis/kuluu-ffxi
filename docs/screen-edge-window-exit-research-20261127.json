@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-vxne.21.1",
+  "date": "2026-11-27",
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "original_unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+  "scope": "Conditional original edge-producer and mouse-message behavior. Physical window exit/reentry is not a verified runtime scenario.",
+  "findings": [
+    "The identified original producer clears its four axes when its own pointer-enable flag is zero.",
+    "When enabled and otherwise admitted, its edge comparisons also admit coordinates beyond the client rectangle. It has no separate inside-rectangle test.",
+    "The identified original mouse-message receiver handles mouse messages in the move/button/wheel range. A mouse-leave message takes its default branch.",
+    "The identified mouse-move path updates and enables the original cursor. A separate activation-policy method can disable it while preserving two pointer modes.",
+    "In this reference host, SDL mouse-leave calls the overlay leave handler. Its user32 event dispatcher has no corresponding guest leave case. Focus loss is a separate explicit cancellation path."
+  ],
+  "decision": "Do not add a baseline gate from Bevy current-cursor absence alone. Keep the sealed v9 implementation unchanged until an applicable original window-exit contract is established.",
+  "limits": [
+    "These facts do not prove that every upstream original enable owner preserves or disables motion after physical window exit.",
+    "Host source observations describe this static-recomp platform, not universal retail Windows behavior.",
+    "Import absence is not proof against dynamically resolved or other-module paths.",
+    "No original code, addresses or byte dumps are copied into Kuluu."
+  ],
+  "resume": "With a valid baseline and unlocked desktop, use the owned focused original to compare edge hold, physical cursor exit without focus loss, outside hold and reentry. Record original cursor-enable state, axes, actual camera response and host events. Repeat applicable behavior in Kuluu.",
+  "private_evidence": "artifacts/screen-edge-cdx27-implementation/window-exit-research.private.json",
+  "private_evidence_sha256": "b6aa5d30d5ab750d2f9e8f06c2c19a847050c8fbe0f3b28d5428a77c958acd38",
+  "region_sha256": {
+    "edge_producer": "140a9569304dbfa2b25d9f4897db1d1c4850e5f362dff368a66883362e8c6ea2",
+    "enable_setter": "020b435621617afd0ef2d5a58437b89d4b965744ceebcbb2abddea470fc56bfa",
+    "activation_policy": "cdea9d91c5fc67c4f22ce8e66fd956402772a8ad351f8db0b8b3827c46e4499b",
+    "mouse_message_dispatch_prefix": "9b4720bada052db7737f78abb669b468f4aa767d89b96e2f7cb91e84ab1722e2",
+    "mouse_move_enable": "8cdc1ab3c67f61bfdf1e2bbb935bda1ec0103f5ce9de78428f1f2872405d943d"
+  },
+  "implementation_change": "None."
+}
