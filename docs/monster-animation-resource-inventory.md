@@ -66,6 +66,12 @@ Their English family labels are established for the received representatives; ot
 For example, resource equality does not prove that an unused appearance slot initializes as a visible worm.
 This distinction also prevents treating motion variants as new semantic families automatically.
 
+Additional received representatives connect Blade Bat `256` with `bat `, and the three-body Battue Bats `260` with `bat2`.
+The first bucket contains five appearances, two skeleton variants, and three motion variants.
+The second contains three appearances, two skeleton variants, and two motion variants.
+Bandersnatch `364` connects the hound representative with `hell`; Skeleton Warrior `572` connects its shield-and-club appearance with `skel`.
+These observations name representatives without qualifying every member or binding of their authored-symbol buckets.
+
 The remaining 625 present files require separate classification.
 Among them, 100 contain skinned meshes without a local skeleton.
 Another 64 contain motions without local skeletons or skinned meshes.
@@ -105,3 +111,7 @@ An actor listing, source fingerprint, passing parser, or old still frame does no
 The [first live family batch](monster-animation-family-trials-20261127.json) records fresh funguar and worm witnesses.
 It includes a paired Frogkick sequence, a missing ready-effect finding, sampling limits, excluded diagnostics, and verified character restoration.
 It does not complete either family or the census.
+
+The [second live family batch](monster-animation-family-trials-batch2-20261127.json) retains six representative cases, received looks, actor movement traces, and paired signature actions.
+It records a synchronized worm ready-effect difference, excluded camera diagnostics, unresolved pose timing, and exact character restoration.
+Its scoped results do not establish the complete semantic family denominator or blanket variant equivalence.
