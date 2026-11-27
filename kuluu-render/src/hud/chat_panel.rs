@@ -483,7 +483,7 @@ fn game_message_color(log_mode: Option<u8>) -> Option<Color> {
         Some(121 | 127 | 136 | 138) => ECHO_TEXT_COLOR,
         Some(123) => Color::srgb_u8(255, 127, 177),
         Some(122 | 141) => Color::srgb_u8(255, 255, 114),
-        Some(200) => SERVER_MESSAGE_TEXT_COLOR,
+        Some(200 | 209) => SERVER_MESSAGE_TEXT_COLOR,
         // Hits, misses and recoveries the session classified: the battle
         // colour until Font Colors changes the row.
         Some(20 | 21 | 28 | 29 | 31) => ACTION_TEXT_COLOR,
@@ -2959,7 +2959,11 @@ mod tests {
         let greeting = ChatChannel::GameMessage {
             log_mode: Some(142),
         };
+        let time_left = ChatChannel::GameMessage {
+            log_mode: Some(209),
+        };
         assert_eq!(channel_color(greeting), Color::WHITE);
+        assert_eq!(channel_color(time_left), SERVER_MESSAGE_TEXT_COLOR);
         assert_eq!(channel_color(faint), Color::srgb_u8(220, 214, 222));
         assert_eq!(channel_color(refusal), Color::srgb_u8(255, 127, 177));
         assert_eq!(

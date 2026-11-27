@@ -4,14 +4,24 @@
     "game": "30261102_0",
     "scenario": "Local trial server sent self-directed basic message 202 with controlled durations.",
     "results": [
-      {"seconds": 59, "text": "Time left: (0:00:59)", "log_mode": 209},
-      {"seconds": 3661, "text": "Time left: (1:01:01)", "log_mode": 209}
+      {
+        "seconds": 59,
+        "text": "Time left: (0:00:59)",
+        "log_mode": 209
+      },
+      {
+        "seconds": 3661,
+        "text": "Time left: (1:01:01)",
+        "log_mode": 209
+      }
     ],
     "packet": "0x029 carries the duration in its first data word. The installed basic-message entry uses control 0x14, slot 0.",
-    "limits": "The launcher baseline profile was requested. Individual effective graphics settings were not read. This controlled test does not qualify natural recast or battlefield timing."
+    "limits": "The launcher baseline profile was requested. Individual effective graphics settings were not read. This controlled test does not qualify natural recast or battlefield timing.",
+    "color": "The stored PUP recast capture shows purple glyph cores at RGB (206,108,255).",
+    "color_scenario": "2026-11-14, pinned reference 4cb22de, game 30261102_0, baseline effective settings matched, Surveyfour, West Ronfaure, Activate recast."
   },
   "kuluu": {
     "scenario": "The same controlled 3661-second message produced Time left: (1:01:01) on log mode 209.",
-    "limits": "The offscreen capture was black. Rendered color and natural ability and battlefield scenarios remain open."
+    "limits": "The hidden-window before capture showed yellow for mode 209. After-correction rendering, natural recast and battlefield scenarios remain open."
   }
 }
