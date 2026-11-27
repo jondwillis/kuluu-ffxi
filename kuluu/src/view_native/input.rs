@@ -124,6 +124,8 @@ pub struct KeyActionSources<'w> {
     pub keys: Res<'w, ButtonInput<KeyCode>>,
     pub bindings: Res<'w, Bindings>,
     pub pad: Res<'w, super::gamepad_input::PadPressed>,
+    pub pad_stick: Option<Res<'w, super::gamepad_input::PadStickIntent>>,
+    pub pointer_walk: Option<Res<'w, kuluu_render::mouse::PointerWalk>>,
 }
 
 #[derive(SystemParam)]
@@ -623,12 +625,41 @@ pub fn mode_swallows_keys(mode: &InputMode) -> bool {
     matches!(mode, InputMode::Chat(_))
 }
 
-pub fn autorun_after_toggle(phantom_forward: bool, toggle_just_pressed: bool) -> bool {
-    if toggle_just_pressed {
-        !phantom_forward
-    } else {
-        phantom_forward
+/// The auto-run latch after this frame's toggle press. The reference ignores the toggle at rest:
+/// it engages only while the player already holds a movement input, and always disengages.
+pub fn autorun_after_toggle(
+    phantom_forward: bool,
+    toggle_just_pressed: bool,
+    moving: bool,
+) -> bool {
+    match (toggle_just_pressed, phantom_forward) {
+        (false, latched) => latched,
+        (true, true) => false,
+        (true, false) => moving,
     }
+}
+
+/// Whether the player holds a movement key, the movement stick, or a pointer walk this frame.
+fn movement_input_held(input_src: &KeyActionSources) -> bool {
+    const MOVE_ACTIONS: [Action; 6] = [
+        Action::MoveForward,
+        Action::MoveBackward,
+        Action::StrafeLeft,
+        Action::StrafeRight,
+        Action::TurnLeft,
+        Action::TurnRight,
+    ];
+    MOVE_ACTIONS
+        .iter()
+        .any(|action| input_src.bindings.pressed(*action, &input_src.keys))
+        || input_src
+            .pad_stick
+            .as_deref()
+            .is_some_and(|stick| stick.movement != Vec2::ZERO)
+        || input_src
+            .pointer_walk
+            .as_deref()
+            .is_some_and(|walk| walk.0 != Vec2::ZERO)
 }
 
 #[derive(Resource, Default)]
@@ -874,8 +905,11 @@ pub fn handle_input_system(
             target.id = Some(id);
         }
     }
-    autorun.phantom_forward =
-        autorun_after_toggle(autorun.phantom_forward, just(Action::ToggleAutorun));
+    autorun.phantom_forward = autorun_after_toggle(
+        autorun.phantom_forward,
+        just(Action::ToggleAutorun),
+        movement_input_held(&input_src),
+    );
     if bindings.just_pressed(Action::ToggleWalk, keys) {
         walk_mode.walking = !walk_mode.walking;
     }
@@ -6192,19 +6226,27 @@ mod tests {
     }
 
     #[test]
-    fn autorun_toggle_engages_from_standstill() {
-        assert!(autorun_after_toggle(false, true));
+    fn autorun_toggle_at_rest_does_nothing() {
+        assert!(!autorun_after_toggle(false, true, false));
+    }
+
+    #[test]
+    fn autorun_toggle_engages_while_moving() {
+        assert!(autorun_after_toggle(false, true, true));
     }
 
     #[test]
     fn autorun_toggle_disengages_when_active() {
-        assert!(!autorun_after_toggle(true, true));
+        assert!(!autorun_after_toggle(true, true, false));
+        assert!(!autorun_after_toggle(true, true, true));
     }
 
     #[test]
     fn autorun_unchanged_without_toggle_press() {
-        assert!(!autorun_after_toggle(false, false));
-        assert!(autorun_after_toggle(true, false));
+        for moving in [false, true] {
+            assert!(!autorun_after_toggle(false, false, moving));
+            assert!(autorun_after_toggle(true, false, moving));
+        }
     }
 
     #[test]

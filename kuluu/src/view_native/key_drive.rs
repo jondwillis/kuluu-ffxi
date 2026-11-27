@@ -297,11 +297,17 @@ impl KeyMsg {
             "down" => (KeyCode::ArrowDown, Key::ArrowDown),
             "left" => (KeyCode::ArrowLeft, Key::ArrowLeft),
             "right" => (KeyCode::ArrowRight, Key::ArrowRight),
+            "numpad0" => (KeyCode::Numpad0, Key::Character("0".into())),
+            "numpad1" => (KeyCode::Numpad1, Key::Character("1".into())),
             "numpad2" => (KeyCode::Numpad2, Key::Character("2".into())),
-            "numpad8" => (KeyCode::Numpad8, Key::Character("8".into())),
-            "numpadsubtract" => (KeyCode::NumpadSubtract, Key::Character("-".into())),
+            "numpad3" => (KeyCode::Numpad3, Key::Character("3".into())),
             "numpad4" => (KeyCode::Numpad4, Key::Character("4".into())),
+            "numpad5" => (KeyCode::Numpad5, Key::Character("5".into())),
             "numpad6" => (KeyCode::Numpad6, Key::Character("6".into())),
+            "numpad7" => (KeyCode::Numpad7, Key::Character("7".into())),
+            "numpad8" => (KeyCode::Numpad8, Key::Character("8".into())),
+            "numpad9" => (KeyCode::Numpad9, Key::Character("9".into())),
+            "numpadsubtract" => (KeyCode::NumpadSubtract, Key::Character("-".into())),
             "numpadadd" => (KeyCode::NumpadAdd, Key::Character("+".into())),
             // F-keys and PrintScreen: the headless drive's reach into
             // keybind-only actions (screenshot = Action::Screenshot on
@@ -981,6 +987,28 @@ fn typed_key_parts(c: char) -> (KeyCode, Key) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn every_numpad_digit_resolves_to_its_physical_key() {
+        let digits = [
+            KeyCode::Numpad0,
+            KeyCode::Numpad1,
+            KeyCode::Numpad2,
+            KeyCode::Numpad3,
+            KeyCode::Numpad4,
+            KeyCode::Numpad5,
+            KeyCode::Numpad6,
+            KeyCode::Numpad7,
+            KeyCode::Numpad8,
+            KeyCode::Numpad9,
+        ];
+        for (digit, physical) in digits.into_iter().enumerate() {
+            assert_eq!(
+                KeyMsg::resolve(&format!("Numpad{digit}")),
+                Some((physical, Key::Character(digit.to_string().into())))
+            );
+        }
+    }
 
     #[test]
     fn enter_taps_keep_physical_identity_and_release_after_one_frame() {
