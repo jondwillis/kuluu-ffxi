@@ -1502,6 +1502,13 @@ const COMMANDS: &[(&str, &[Command])] = &[
             // "kneel" is deliberately NOT an alias here: retail /kneel is the
             // canned emote (id 3), resolved via the emote fallback.
             Command {
+                names: &["random"],
+                set: CommandSet::Retail,
+                usage: "",
+                summary: "roll a die; players in range see the result",
+                handler: |_| SlashOutcome::Command(AgentCommand::RollDice),
+            },
+            Command {
                 names: &["sit"],
                 set: CommandSet::Retail,
                 usage: "[on|off]",
@@ -6382,6 +6389,14 @@ mod tests {
         match parse_slash_t("/sit bogus", &empty_entities(), origin(), None, None) {
             SlashOutcome::SetSitStance(t) => assert_eq!(t, SitToggle::Toggle),
             other => panic!("expected SetSitStance(Toggle), got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn random_rolls_the_dice() {
+        match parse_slash_t("/random", &empty_entities(), origin(), None, None) {
+            SlashOutcome::Command(AgentCommand::RollDice) => {}
+            other => panic!("expected Command(RollDice), got {other:?}"),
         }
     }
 

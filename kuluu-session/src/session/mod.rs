@@ -38,7 +38,7 @@ pub use codec::{
     build_subpacket_auc_lot_in, build_subpacket_auc_work_check, build_subpacket_bazaar_buy,
     build_subpacket_bazaar_close, build_subpacket_bazaar_exit, build_subpacket_bazaar_itemset,
     build_subpacket_bazaar_list, build_subpacket_bazaar_message, build_subpacket_bazaar_open, build_subpacket_buffcancel,
-    build_subpacket_camp, build_subpacket_emote_list_req, build_subpacket_item_search,
+    build_subpacket_camp, build_subpacket_dice, build_subpacket_emote_list_req, build_subpacket_item_search,
     build_subpacket_sit,
     build_subpacket_style_lock, build_subpacket_house_open, build_subpacket_layout_end, build_subpacket_equip_inspect,
     build_subpacket_equip_set, build_subpacket_fishing, build_subpacket_item_move,
@@ -2480,13 +2480,14 @@ fn handle_sub_packet(
             } else if let Some(lines) = std_message_number(sub.data).and_then(|message_id| {
                 // The reference printed messages 260 and 261 as the installed
                 // system-table entries of the same number.
-                let [para, para2] = std_message_params(sub.data);
+                let params = std_message_text_params(sub.data);
+                let [para, para2] = params.numbers;
                 let message = decode::SystemMessage {
                     para,
                     para2,
                     message_id,
                 };
-                sysmes.system_message(&message, self_char_name)
+                sysmes.system_message_with_strings(&message, self_char_name, &params.strings)
             }) {
                 for line in lines {
                     let _ = event_tx.send(AgentEvent::ChatLine { line });
@@ -4200,6 +4201,19 @@ async fn keepalive_loop(
                             tracing::warn!(error = %e, "emote_list request send failed");
                             let _ = event_tx.send(AgentEvent::Error {
                                 message: format!("emote_list send: {e}"),
+                            });
+                        }
+                    }
+                    Some(AgentCommand::RollDice) => {
+                        let payload = build_subpacket_dice(sub_seq);
+                        sub_seq = sub_seq.wrapping_add(1);
+                        if let Err(e) = map
+                            .send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq)
+                            .await
+                        {
+                            tracing::warn!(error = %e, "dice request send failed");
+                            let _ = event_tx.send(AgentEvent::Error {
+                                message: format!("dice send: {e}"),
                             });
                         }
                     }
@@ -7951,26 +7965,43 @@ fn std_message_number(data: &[u8]) -> Option<u16> {
     ))
 }
 
-/// The first two numeric parameters of an s2c 0x009 body. The server writes
-/// them as text after the attribute byte: the sale reply carried
-/// "Para0 4148 Para1 2" (docs/shop-transaction-observations.json). A missing
-/// parameter is zero.
-fn std_message_params(data: &[u8]) -> [u32; 2] {
+/// The text parameters of an s2c 0x009 body. The server writes them as
+/// `<key> <value>` pairs after the attribute byte: the sale reply carried
+/// "Para0 4148 Para1 2" (docs/shop-transaction-observations.json) and the
+/// `/random` reply "string2 Surveyref string3 364"
+/// (artifacts/parity-survey-f643-commands/scope-check). A missing parameter
+/// is zero or absent.
+#[derive(Debug, Default, PartialEq)]
+struct StdMessageParams {
+    numbers: [u32; 2],
+    strings: [Option<String>; ffxi_dat::sysmes::PARAM_SLOTS],
+}
+
+fn std_message_text_params(data: &[u8]) -> StdMessageParams {
     const TEXT_OFFSET: usize = 9;
     let raw = data.get(TEXT_OFFSET..).unwrap_or_default();
     let end = raw.iter().position(|b| *b == 0).unwrap_or(raw.len());
     let text = std::str::from_utf8(&raw[..end]).unwrap_or_default();
-    let mut params = [0; 2];
+    let mut params = StdMessageParams::default();
     let mut words = text.split_ascii_whitespace();
     while let (Some(key), Some(value)) = (words.next(), words.next()) {
-        let slot = key.strip_prefix("Para").and_then(|n| n.parse::<usize>().ok());
-        if let (Some(slot), Ok(value)) = (slot, value.parse()) {
-            if let Some(param) = params.get_mut(slot) {
+        let slot = |prefix: &str| key.strip_prefix(prefix)?.parse::<usize>().ok();
+        if let Some(slot) = slot("Para") {
+            if let (Some(param), Ok(value)) = (params.numbers.get_mut(slot), value.parse()) {
                 *param = value;
+            }
+        } else if let Some(slot) = slot("string") {
+            if let Some(param) = params.strings.get_mut(slot) {
+                *param = Some(value.to_owned());
             }
         }
     }
     params
+}
+
+/// The first two numeric parameters of an s2c 0x009 body.
+fn std_message_params(data: &[u8]) -> [u32; 2] {
+    std_message_text_params(data).numbers
 }
 
 /// The shop row index and count of an s2c 0x03F purchase reply.

@@ -75,6 +75,11 @@ pub mod c2s {
     // s2c 0x11A (vendor/server/src/map/packets/c2s/0x119_emote_list.h).
     pub const EMOTE_LIST: u16 = 0x119;
 
+    // The `/random` dice request. The pinned reference sent it for a bare
+    // `/random` with one zero payload word, eight bytes in all
+    // (artifacts/parity-survey-f643-commands/scope-check, 2026-11-20).
+    pub const DICE: u16 = 0x0A2;
+
     pub const CHAT: u16 = 0x0B5;
 
     pub const SHOP_BUY: u16 = 0x083;

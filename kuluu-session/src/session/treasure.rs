@@ -121,6 +121,19 @@ impl SysMesResolver {
         message: &ffxi_proto::decode::SystemMessage,
         player_name: &str,
     ) -> Option<Vec<ChatLine>> {
+        self.system_message_with_strings(message, player_name, &Default::default())
+    }
+
+    /// [`Self::system_message`] with the text parameters the message carried.
+    /// A carried string fills its slot; slot 0 otherwise takes the local
+    /// player's name. The reference prints message 88 as "Dice roll!
+    /// Surveyref rolls 364!" from strings 2 and 3.
+    pub(super) fn system_message_with_strings(
+        &mut self,
+        message: &ffxi_proto::decode::SystemMessage,
+        player_name: &str,
+        strings: &[Option<String>; ffxi_dat::sysmes::PARAM_SLOTS],
+    ) -> Option<Vec<ChatLine>> {
         let item = u16::try_from(message.para)
             .ok()
             .and_then(|id| self.item_forms(id));
@@ -131,6 +144,11 @@ impl SysMesResolver {
             item.fill(&mut params, 0);
         }
         params.strings[0] = Some(player_name);
+        for (slot, carried) in params.strings.iter_mut().zip(strings) {
+            if let Some(carried) = carried {
+                *slot = Some(carried);
+            }
+        }
         let line = self
             .table()?
             .message(usize::from(message.message_id), &params)?;

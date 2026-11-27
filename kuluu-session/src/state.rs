@@ -5043,6 +5043,10 @@ pub enum AgentCommand {
     /// unlock bitfields (answered by s2c 0x11A).
     RequestEmoteList,
 
+    /// c2s 0x0A2: roll the `/random` dice. The server answers every player in
+    /// range with message 88.
+    RollDice,
+
     ReturnToHomePoint,
 
     SetFps {

@@ -2847,6 +2847,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::Action { .. } => (),
         AgentCommand::Emote { .. } => (),
         AgentCommand::RequestEmoteList { .. } => (),
+        AgentCommand::RollDice { .. } => (),
         AgentCommand::ReturnToHomePoint { .. } => (),
         AgentCommand::SetFps { .. } => (),
         AgentCommand::Follow { .. } => (),

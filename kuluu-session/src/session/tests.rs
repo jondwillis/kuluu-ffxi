@@ -4452,6 +4452,63 @@ fn std_message_reads_its_text_parameters() {
     assert_eq!(std_message_params(&[0u8; 4]), [0, 0]);
 }
 
+/// The s2c 0x009 body the pinned reference received for a bare `/random`
+/// (artifacts/parity-survey-f643-commands/scope-check, 2026-11-20).
+const DICE_REPLY_BODY: &str =
+    "00000000000058000073747269 6e67322053757276657972656620737472696e673320333634000000000000";
+
+fn hex_bytes(hex: &str) -> Vec<u8> {
+    let hex: String = hex.split_whitespace().collect();
+    (0..hex.len())
+        .step_by(2)
+        .map(|i| u8::from_str_radix(&hex[i..i + 2], 16).unwrap())
+        .collect()
+}
+
+#[test]
+fn std_message_reads_its_string_parameters() {
+    let data = hex_bytes(DICE_REPLY_BODY);
+    assert_eq!(std_message_number(&data), Some(88));
+    let params = std_message_text_params(&data);
+    assert_eq!(params.numbers, [0, 0]);
+    assert_eq!(params.strings[2].as_deref(), Some("Surveyref"));
+    assert_eq!(params.strings[3].as_deref(), Some("364"));
+    assert!(params.strings[0].is_none());
+}
+
+#[test]
+fn dice_request_is_the_header_and_one_zero_word() {
+    let packet = build_subpacket_dice(0x2e);
+    assert_eq!(packet, [0xa2, 0x04, 0x2e, 0x00, 0, 0, 0, 0]);
+}
+
+#[test]
+fn installed_dice_reply_composes_the_roll_line() {
+    let Some(dir) = std::env::var_os("FFXI_DAT_PATH") else {
+        return;
+    };
+    let root = std::sync::Arc::new(ffxi_dat::DatRoot::open(dir).expect("install"));
+    let mut sysmes = treasure::SysMesResolver::new(Some(root));
+    let data = hex_bytes(DICE_REPLY_BODY);
+    let params = std_message_text_params(&data);
+    let message = decode::SystemMessage {
+        para: 0,
+        para2: 0,
+        message_id: 88,
+    };
+    let lines = sysmes
+        .system_message_with_strings(&message, "Shadenative", &params.strings)
+        .expect("installed entry 88");
+    let text: Vec<_> = lines.iter().map(|l| l.text.as_str()).collect();
+    assert_eq!(text, ["Dice roll! Surveyref rolls 364!"]);
+    assert_eq!(
+        lines[0].channel,
+        ChatChannel::GameMessage {
+            log_mode: Some(121)
+        }
+    );
+}
+
 #[test]
 fn shop_buy_reply_gives_the_row_and_the_count() {
     assert_eq!(decode_shop_buy(&[1, 0, 0, 0, 2, 0, 0, 0]), Some((1, 2)));
