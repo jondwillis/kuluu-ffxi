@@ -110,7 +110,10 @@ fn ordinary_lives_draw_below_the_exclusive_bound() {
         assert_eq!(p.life_frames.fract(), 0.0);
         lives.insert(p.life_frames as u32);
     }
-    assert_eq!(lives, (36..=41).collect());
+    assert_eq!(
+        lives,
+        (36..=41).collect::<std::collections::BTreeSet<u32>>()
+    );
 }
 
 // regular_lifetime_tick: a particle expires once its remaining life is below one frame.
