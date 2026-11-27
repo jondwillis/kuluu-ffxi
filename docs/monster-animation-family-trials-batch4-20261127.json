@@ -213,7 +213,7 @@
       "observations": [
         "Both ordinary pursuit/melee and Fluid Toss own-role sequences rendered. Both Fluid Toss outcomes miss the observer.",
         "Bodies deform from low mound to raised lobes and outstretched side forms.",
-        "Preparing effects differ visibly: original small orange rays/gold points/purple bubbles; Kuluu very large magenta plume/red rays/gold points. Needs scoped row and owner coordination."
+        "Pre-use appearances differ, but preceding ordinary melee damage may contribute hit FX. Attribution and implementation ownership are unverified pending isolated repeat."
       ],
       "limits": [
         "Sparse capture cadence leaves precise timing open.",
@@ -284,7 +284,7 @@
       "observations": [
         "Both show hunched shield-side stance, approach, melee swings, overhead wind-up and broad slash/recovery.",
         "Original uses Hell Slash but misses observer; Kuluu uses Hell Slash. Do not compare target-bound hit response as identical outcomes.",
-        "Original preparation has small orange rays/gold points. Kuluu preparation has a purple plume."
+        "Original pre-use phase has small orange rays/gold points. Kuluu frame42 has magenta plume and orange points before uses text. Prior melee7damage may contribute lingering hit FX; causal attribution remains unverified."
       ],
       "limits": [
         "First original neutral idle overlaps a second skeleton and is excluded. Separate final idle control uses a changed camera angle and four-unit owned-observer staging; no mob position change.",
@@ -1114,34 +1114,37 @@
   },
   "scorecard_row_proposals": [
     {
-      "feature": "Slime Fluid Toss preparing effect envelope",
+      "feature": "Slime Fluid Toss pre-use effect envelope",
       "scenario": "Korroloka17485853/model292; own-target ability432, both outcomes miss; explicitReference graphics and baseline reference.",
-      "status": "different",
-      "reason": "needs-fix",
-      "owner": "kuluu-next-fk50.43",
-      "observation": "Original preparing effect has small orange rays/gold points/purple bubbles. Kuluu has a much larger magenta plume/red rays/gold points.",
+      "status": "unverified",
+      "reason": "undecided",
+      "owner": "kuluu-next-w7r7",
+      "observation": "Original pre-use appearance has small orange rays/gold points/purple bubbles. Kuluu has a much larger magenta plume/red rays/gold points.",
       "frames": [
         "r3/ref-slime-trial-24.png",
         "n1/nat-slime-trial-36.png"
       ],
-      "limit": "This scoped effect appearance observation does not establish exact event timing or all Slime variants."
+      "limit": "Pre-use appearance only. Prior melee hit FX is not isolated; no causal preparing attribution and no scale ratio. Implementation owner assignment is deferred.",
+      "resume": "Damage-free controlled ready repeat. Force signature without engagement after effect washout. Verify no preceding ordinary hit FX before assigning an implementation owner."
     },
     {
-      "feature": "Skeleton Hell Slash preparing effect appearance",
+      "feature": "Skeleton Hell Slash pre-use effect appearance",
       "scenario": "Gusgen17580045/model572; own-target ability478 before use; explicitReference graphics and baseline reference.",
-      "status": "different",
-      "reason": "needs-fix",
-      "owner": "kuluu-next-fk50.43",
-      "observation": "Original preparing effect has small orange rays/gold points; Kuluu has a purple plume.",
+      "status": "unverified",
+      "reason": "undecided",
+      "owner": "kuluu-next-w7r7",
+      "observation": "Original pre-use appearance has small orange rays/gold points; Kuluu has a purple plume.",
       "frames": [
         "r3/ref-skeleton-trial-36.png",
         "r3/ref-skeleton-trial-40.png",
-        "n1/nat-skeleton-trial-44.png"
+        "n1/nat-skeleton-trial-42.png"
       ],
-      "limit": "Compare preparing phase only. Different use outcomes do not qualify target-bound hit response."
+      "limit": "Pre-use appearance only. Prior melee hit FX is not isolated; no causal preparing attribution and no scale ratio. Implementation owner assignment is deferred.",
+      "resume": "Damage-free controlled ready repeat. Force signature without engagement after effect washout. Verify no preceding ordinary hit FX before assigning an implementation owner."
     }
   ],
   "resume": [
+    "Slime and skeleton ready controls must exclude prior melee hit FX. Both new effect proposals are unverified/undecided underw7 until that repeat.",
     "Leech preparing phase needs an unoccluded repeat: admit stable combat distance and visible body before starting capture, then ordinary backstep and signature.",
     "All three cases retain precise timing questions. Existing frozen key-drive exposes no pose-phase query; reuse a demonstrated consecutive-frame adapter or scoped observer work.",
     "Continue semantic authored-symbol bucket classification and independent reachable families; no blanket motion equivalence from data equality."
