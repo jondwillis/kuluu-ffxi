@@ -96,6 +96,139 @@ fn optional_publisher_without_providers_is_inactive_and_omission_preserves_state
 }
 
 #[test]
+fn item_terminals_preserve_starts_and_require_admission_without_spell_metadata() {
+    let mut app = App::new();
+    app.init_resource::<EventLog>()
+        .add_plugins((PreparationGaugePlugin, PreparationLifecyclePlugin));
+    app.world_mut().resource_mut::<PreparationScope>().0 = Some(7);
+    app.world_mut()
+        .resource_mut::<PreparationAdmissionSource>()
+        .0 = Some(PreparationAdmission {
+        scope: 7,
+        local_actor: 3,
+        first_event: 0,
+        receipts: HashMap::new(),
+    });
+    let action = app
+        .world_mut()
+        .resource_mut::<PreparationActionIds>()
+        .allocate(7, 1);
+    app.world_mut()
+        .resource_mut::<Messages<PreparationGaugeInput>>()
+        .write(PreparationGaugeInput {
+            scope: 7,
+            event: PreparationEvent::Begin {
+                action,
+                budget: NonZeroU32::new(80).unwrap(),
+            },
+        });
+    app.update();
+    send(&mut app, receipt(3, Some(3), 9, *b"ca\xff\0", Some(4112)));
+    app.update();
+    assert_eq!(sample(&app).action, Some(action));
+    assert_eq!(sample(&app).remaining, 80.0);
+    for event in [
+        receipt(4, Some(3), 9, *b"sp\0\0", Some(0)),
+        receipt(3, None, 9, *b"sp\0\0", None),
+        receipt(3, Some(4), 9, *b"sp\0\0", Some(0)),
+        receipt(3, Some(3), 8, *b"sp\0\0", Some(0)),
+    ] {
+        send(&mut app, event);
+        app.update();
+        assert_eq!(sample(&app).action, Some(action));
+    }
+    let missing = send(&mut app, receipt(3, Some(3), 9, *b"sp\0\0", Some(0)));
+    app.world_mut()
+        .resource_mut::<PreparationAdmissionSource>()
+        .0
+        .as_mut()
+        .unwrap()
+        .receipts
+        .remove(&missing);
+    app.update();
+    assert_eq!(sample(&app).action, Some(action));
+    let mismatch = send(&mut app, receipt(3, Some(3), 9, *b"sp\0\0", Some(0)));
+    app.world_mut()
+        .resource_mut::<PreparationAdmissionSource>()
+        .0
+        .as_mut()
+        .unwrap()
+        .receipts
+        .insert(
+            mismatch,
+            PreparationReceiptAdmission::Admitted {
+                target: 4,
+                status_effects: [None; 32],
+            },
+        );
+    app.update();
+    assert_eq!(sample(&app).action, Some(action));
+    let terminal = send(&mut app, receipt(3, Some(3), 9, *b"sp\xff\x77", None));
+    app.world_mut()
+        .resource_mut::<PreparationAdmissionSource>()
+        .0
+        .as_mut()
+        .unwrap()
+        .receipts
+        .insert(
+            terminal,
+            PreparationReceiptAdmission::Admitted {
+                target: 3,
+                status_effects: [Some(48); 32],
+            },
+        );
+    app.update();
+    assert!(sample(&app).action.is_none());
+    let next = app
+        .world_mut()
+        .resource_mut::<PreparationActionIds>()
+        .allocate(7, 1);
+    app.world_mut()
+        .resource_mut::<Messages<PreparationGaugeInput>>()
+        .write(PreparationGaugeInput {
+            scope: 7,
+            event: PreparationEvent::Begin {
+                action: next,
+                budget: NonZeroU32::new(320).unwrap(),
+            },
+        });
+    app.update();
+    assert_eq!(
+        sample(&app).action,
+        Some(next),
+        "Consumed terminals cannot remove a later action"
+    );
+}
+
+#[test]
+#[ignore = "requires explicit qualified November FFXI_DAT_PATH"]
+fn mixed_spell_and_item_receipts_keep_their_original_event_order() {
+    let mut app = canonical_app();
+    send(&mut app, receipt(3, Some(3), 8, *b"ca\0\0", Some(1)));
+    send(&mut app, receipt(3, Some(3), 9, *b"sp\0\0", Some(0)));
+    app.update();
+    assert!(sample(&app).action.is_none());
+    send(&mut app, receipt(3, Some(3), 9, *b"sp\0\0", Some(0)));
+    send(&mut app, receipt(3, Some(3), 8, *b"ca\0\0", Some(1)));
+    app.update();
+    assert!(sample(&app).action.is_some());
+    let spell = sample(&app).action;
+    send(&mut app, receipt(3, Some(3), 9, *b"ca\0\0", Some(4120)));
+    app.update();
+    assert_eq!(sample(&app).action, spell);
+    let missing = send(&mut app, receipt(3, Some(3), 9, *b"sp\0\0", Some(0)));
+    app.world_mut()
+        .resource_mut::<PreparationAdmissionSource>()
+        .0
+        .as_mut()
+        .unwrap()
+        .receipts
+        .remove(&missing);
+    app.update();
+    assert_eq!(sample(&app).action, spell);
+}
+
+#[test]
 #[ignore = "requires explicit qualified October FFXI_DAT_PATH"]
 fn canonical_receipts_gate_starts_preserve_values_and_end_current_in_order() {
     let mut app = canonical_app();

@@ -78,6 +78,7 @@ pub mod menu_navigation;
 pub mod mesh_debug;
 pub mod network_status;
 pub mod overlay;
+pub mod item_preparation;
 pub mod preparation_gauge;
 pub mod preparation_lifecycle;
 mod quick_commands;

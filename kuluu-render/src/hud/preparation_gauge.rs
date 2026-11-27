@@ -20,6 +20,7 @@ impl Plugin for PreparationGaugePlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<PreparationScope>()
             .init_resource::<PreparationGauge>()
+            .init_resource::<PreparationActionIds>()
             .add_message::<PreparationGaugeInput>()
             .configure_sets(
                 Update,
@@ -38,6 +39,28 @@ impl Plugin for PreparationGaugePlugin {
 /// Providers must use a fresh generation after reconnecting or zoning.
 #[derive(Resource, Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub struct PreparationScope(pub Option<u64>);
+
+/// Shared identity allocator for local and received preparation publishers.
+#[derive(Resource, Default)]
+pub(crate) struct PreparationActionIds {
+    scope: Option<u64>,
+    last: u64,
+}
+
+impl PreparationActionIds {
+    pub(crate) fn allocate(&mut self, scope: u64, minimum: u64) -> u64 {
+        if self.scope != Some(scope) {
+            self.scope = Some(scope);
+            self.last = 0;
+        }
+        self.last = self
+            .last
+            .checked_add(1)
+            .expect("preparation action identity exhausted")
+            .max(minimum);
+        self.last
+    }
+}
 
 /// Ordered semantic input from a qualified action or game-clock provider.
 #[derive(Message, Debug, Clone, Copy)]

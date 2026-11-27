@@ -8,8 +8,8 @@ use ffxi_dat::spell_catalog::SpellId;
 use kuluu_snapshot::ViewerEvent;
 
 use super::preparation_gauge::{
-    PreparationEvent, PreparationGauge, PreparationGaugeInput, PreparationGaugeSet,
-    PreparationScope,
+    PreparationActionIds, PreparationEvent, PreparationGauge, PreparationGaugeInput,
+    PreparationGaugeSet, PreparationScope,
 };
 use crate::snapshot::EventLog;
 use crate::spell_catalog::{OriginalSpellCatalog, OriginalSpellCatalogSet};
@@ -41,6 +41,7 @@ pub enum PreparationReceiptAdmission {
 pub struct PreparationAdmissionSource(pub Option<PreparationAdmission>);
 
 /// Optional receipt publisher; installs neither admission, metadata, clock nor presentation providers.
+/// Spell metadata gates spell publication; admitted item terminals remain independent of that provider.
 pub struct PreparationLifecyclePlugin;
 
 /// Receipt publication precedes same-frame clock callbacks and gauge application.
@@ -51,6 +52,7 @@ impl Plugin for PreparationLifecyclePlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<PreparationAdmissionSource>()
             .init_resource::<Cursor>()
+            .init_resource::<PreparationActionIds>()
             .add_message::<PreparationGaugeInput>()
             .add_systems(
                 Update,
@@ -88,15 +90,16 @@ fn publish(
     catalog: Option<Res<OriginalSpellCatalog>>,
     gauge: Option<Res<PreparationGauge>>,
     mut cursor: ResMut<Cursor>,
+    mut identities: ResMut<PreparationActionIds>,
     mut inputs: MessageWriter<PreparationGaugeInput>,
 ) {
     let qualified = admission.0.as_ref().filter(|witness| {
         witness.local_actor != 0 && scope.as_ref().and_then(|scope| scope.0) == Some(witness.scope)
     });
-    let providers = qualified.zip(events.as_deref()).zip(catalog.as_deref());
-    let Some(((admission, events), catalog)) = providers.filter(|((_, events), catalog)| {
-        catalog.catalog().is_ok() && events.pushed_total >= cursor.next_event
-    }) else {
+    let providers = qualified.zip(events.as_deref());
+    let Some((admission, events)) =
+        providers.filter(|(_, events)| events.pushed_total >= cursor.next_event)
+    else {
         cursor.release(&mut inputs);
         cursor.key = None;
         cursor.catalog_generation = None;
@@ -116,14 +119,21 @@ fn publish(
         cursor.key = Some(key);
         cursor.next_event = cursor.next_event.max(admission.first_event);
     }
-    if cursor
-        .catalog_generation
-        .is_some_and(|previous| previous != catalog.generation())
-    {
+    let catalog = catalog
+        .as_deref()
+        .filter(|catalog| catalog.catalog().is_ok());
+    let generation = catalog.map(OriginalSpellCatalog::generation);
+    let block_spells = catalog.is_none()
+        || cursor
+            .catalog_generation
+            .is_some_and(|previous| Some(previous) != generation);
+    let released_action = block_spells
+        .then(|| cursor.owned_action.map(|(_, action)| action))
+        .flatten();
+    if block_spells {
         cursor.release(&mut inputs);
-        cursor.next_event = events.pushed_total;
     }
-    cursor.catalog_generation = Some(catalog.generation());
+    cursor.catalog_generation = generation;
     let first_available = events
         .pushed_total
         .saturating_sub(events.recent.len() as u64);
@@ -134,26 +144,35 @@ fn publish(
         return;
     }
 
-    let mut current_action = gauge.as_ref().and_then(|gauge| gauge.sample().action);
+    let mut current_action = gauge
+        .as_ref()
+        .and_then(|gauge| gauge.sample().action)
+        .filter(|action| Some(*action) != released_action);
     for (ordinal, event) in events.recent_with_index() {
         if ordinal < cursor.next_event {
             continue;
         }
         let ViewerEvent::ActionStarted {
             actor_id,
-            action_kind: 8,
+            action_kind,
             action_id,
             target_id: Some(target),
-            first_value: Some(value),
+            first_value,
             ..
         } = event
         else {
             continue;
         };
-        if *actor_id != admission.local_actor {
+        if *actor_id != admission.local_actor
+            || !matches!(action_kind, 8 | 9)
+            || (*action_kind == 8 && (block_spells || first_value.is_none()))
+        {
             continue;
         }
         let Some(witness) = admission.receipts.get(&ordinal) else {
+            if *action_kind == 9 {
+                continue;
+            }
             if cursor
                 .owned_action
                 .is_some_and(|(_, action)| Some(action) == current_action)
@@ -174,7 +193,7 @@ fn publish(
             continue;
         }
         if action_id.to_le_bytes()[..2] != *b"ca" {
-            // The original end helper ignores the incoming spell identity and removes the current shared pane.
+            // Terminal receipts remove the shared pane without selecting another preparation.
             if let Some(action) = current_action.take() {
                 inputs.write(PreparationGaugeInput {
                     scope: admission.scope,
@@ -184,20 +203,22 @@ fn publish(
             cursor.owned_action = None;
             continue;
         }
-        if status_effects.contains(&Some(48)) {
+        if *action_kind == 9 || status_effects.contains(&Some(48)) {
             continue;
         }
         let Some(budget) = catalog
-            .catalog()
-            .ok()
-            .and_then(|catalog| catalog.metadata(SpellId(*value as u16)).ok())
+            .and_then(|catalog| catalog.catalog().ok())
+            .and_then(|catalog| catalog.metadata(SpellId(first_value.unwrap() as u16)).ok())
             .and_then(|spell| NonZeroU32::new(u32::from(spell.preparation_scalar) * 20))
         else {
             continue;
         };
-        let action = ordinal
-            .checked_add(1)
-            .expect("preparation action ordinal exhausted");
+        let action = identities.allocate(
+            admission.scope,
+            ordinal
+                .checked_add(1)
+                .expect("preparation action ordinal exhausted"),
+        );
         inputs.write(PreparationGaugeInput {
             scope: admission.scope,
             event: PreparationEvent::Begin { action, budget },

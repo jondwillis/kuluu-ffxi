@@ -1,0 +1,88 @@
+{
+  "bead": "kuluu-next-7m8.9.18.13",
+  "status": "Optional library component verified; parent runtime acceptance remains open.",
+  "source_sha256": {
+    "kuluu-render/src/hud/preparation_gauge.rs": "328b6d3f98217ebc1f652d206dd23a6f30e579ddc534376f282239b7651d50a3",
+    "kuluu-render/src/hud/preparation_lifecycle.rs": "489ca2b57efeb05d53088157e81690c9d694dd6150efbeaf41ea8a6de52c9b90",
+    "kuluu-render/src/hud/preparation_lifecycle/tests.rs": "30d97da19441a0b33afec391ccbc70bb4765434e73ed479d59eac371e9d2e0dd",
+    "kuluu-render/src/hud/casting_time.rs": "83cb74263ea19250cb0adc8c467d9100759d5445664fe4fbd1a67e7584e43f9f",
+    "kuluu-render/src/hud/mod.rs": "84512efa58f60263e6b03650939e9ddf23494ebf92beae17b90a61912b2d60a1",
+    "kuluu-render/src/hud/item_preparation.rs": "a849777fcae2fbe714142fa9540286a42827b664038577d3fc52e936fa22bc72",
+    "kuluu-render/src/hud/item_preparation/tests.rs": "72ec02faa6b65775ceed84f63c94d9d7df83c31a2376836e2f887fbcb91bce85"
+  },
+  "specification": [
+    "docs/item-preparation-inputs.json",
+    "docs/item-preparation-request-failure-20261127.json",
+    "docs/item-preparation-terminal-20261127.json"
+  ],
+  "architecture": {
+    "local_owner": "LocalItemPreparationPlugin derives positive budgets from selected item data and deduplicates qualified request ordinals.",
+    "admission": "Caller must qualify the exact held item, intended target, supported route and current session scope. A submission attempt is insufficient.",
+    "received_owner": "PreparationLifecyclePlugin keeps one ordered cursor for spell8 and item9 receipts. Item terminals do not require spell metadata.",
+    "identity": "PreparationActionIds allocates monotonically across both publishers, preserving receipt-ordinal minima and separating lifecycle cleanup.",
+    "ordering": "Receipt publication precedes local publication; both precede gauge application and presentation. Clock acquisition remains separate.",
+    "composition": "CastingTimePlugins includes the optional local publisher. Production bootstrap still does not select this group; no native scope/clock/input bridge is installed.",
+    "cleanup": "Stale scope and request ordinals are dropped. Local metadata/source loss ends only the matching local projection. Item ca feedback preserves progress; admitted non-ca terminals remove the current shared projection."
+  },
+  "checks": {
+    "binary": "/Users/jon/src/kuluu/target/idx-implement-d67a-chrome/debug/build/kuluu-render/a6edd1fadfc8b427/out/kuluu_render-a6edd1fadfc8b427",
+    "binary_sha256": "e1524da6403c0dc11e2b4cc71505a98e1d5020473dcaa6b8d31b1db89742b847",
+    "dat_root": "/Users/jon/src/kuluu/build/game-installs/30261102_0",
+    "checks": [
+      {
+        "name": "receipt",
+        "exit_code": 0,
+        "summary": "test result: ok. 2 passed; 0 failed",
+        "log_sha256": "252bb39c03b77b3397d794af623e7e6dc2b4d5d34c1d54a34af6e607a0e9b05a"
+      },
+      {
+        "name": "receipt-dat",
+        "exit_code": 0,
+        "summary": "test result: ok. 6 passed; 0 failed",
+        "log_sha256": "a0fc06efc77a2edd0aec4c646c4cf449fee9a11c8dad3dc72cda9800e704f3fd"
+      },
+      {
+        "name": "local",
+        "exit_code": 0,
+        "summary": "test result: ok. 2 passed; 0 failed",
+        "log_sha256": "7099524b58873c3a6aa95cc70abec103b43298787f155cf597e31c9ad51940d4"
+      },
+      {
+        "name": "local-dat",
+        "exit_code": 0,
+        "summary": "test result: ok. 1 passed; 0 failed",
+        "log_sha256": "debada9c4652ab5a6f658a2c23a806abe91fd4d550a7440c61c757ef6146c09b"
+      },
+      {
+        "name": "gauge",
+        "exit_code": 0,
+        "summary": "test result: ok. 9 passed; 0 failed",
+        "log_sha256": "549c8b84ac4cad8de53eb932aa863bfbb839db78092a658d6f287b52fe808ef2"
+      },
+      {
+        "name": "composition",
+        "exit_code": 0,
+        "summary": "test result: ok. 1 passed; 0 failed",
+        "log_sha256": "dcd9f565877df7aa0770a2bcdcf200c2900ba4127e6a8cf83531b2641d7dbb1c"
+      }
+    ]
+  },
+  "strict_clippy": {
+    "scope": "kuluu-render production lib --no-deps -D warnings",
+    "exit_code": 0,
+    "log_sha256": "f57ebc3e36a1236f506384c4ac16b2029922573bff637742a74356ed2a204d58"
+  },
+  "source_review": "Own source comments reviewed against docs/comment-policy.md. No original code was transcribed.",
+  "limits": [
+    "Tests cover semantic state and composition; no current rendered gauge or timing parity is established.",
+    "Request origins are lost in existing native lowering. Preserve a typed named/menu/dev route tag before wiring qualified input.",
+    "The native session-scope/admission bridge is not installed. Latest snapshots must not invent receipt-boundary witnesses.",
+    "Native clock-phase mapping remains7m8.9.18.3. No host elapsed timer was substituted."
+  ],
+  "remaining": [
+    "Integrate typed route and qualified native input/scope bridge.",
+    "Qualify and select one shared clock provider.",
+    "Run fresh paired visible Potion/X-Potion, refusal/interruption and packet-order comparisons.",
+    "Keep parent .13 and its scorecard acceptance open until those checks pass."
+  ]
+}

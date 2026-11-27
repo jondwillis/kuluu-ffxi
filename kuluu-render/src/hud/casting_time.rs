@@ -24,6 +24,7 @@ impl PluginGroup for CastingTimePlugins {
         PluginGroupBuilder::start::<Self>()
             .add(PreparationGaugePlugin)
             .add(super::preparation_lifecycle::PreparationLifecyclePlugin)
+            .add(super::item_preparation::LocalItemPreparationPlugin)
             .add(CastingTimePresentationPlugin)
     }
 }
