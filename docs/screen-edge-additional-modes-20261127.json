@@ -1,0 +1,211 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-vxne.21.1",
+  "date": "2026-11-27",
+  "reference_identity": "Same November pin/game/private observer and baseline-e2mhw3jp profile as screen-edge-implementation-20261127.json. Exact owned reference99378. No guest writes/calls.",
+  "fixture": "Surveyfivr17, zone230,159,-2,130,heading0. Actual camera radius reflects prior controls; angular/eye-height deltas describe response, not identical framing.",
+  "settings_evidence": "Applied red underlines in per-case setting frames distinguish selections from orange cursor. Final guarded Config read validates original values and keyboard member.",
+  "cases": {
+    "type2-right": {
+      "applied_scope": "Full, Type2, Normal camera, Normal axes",
+      "active_samples": 11,
+      "directions": [
+        [
+          -1,
+          0
+        ]
+      ],
+      "median_yaw_per_frame": -0.055849499999999996,
+      "median_original_eye_y_per_frame": 0.0,
+      "elapsed_ticks": [
+        2
+      ],
+      "keyboard_members": [
+        0
+      ]
+    },
+    "chase-right": {
+      "applied_scope": "Full, Type1, Chase Cam, Normal axes",
+      "active_samples": 11,
+      "directions": [
+        [
+          -1,
+          0
+        ]
+      ],
+      "median_yaw_per_frame": -0.055849999999999955,
+      "median_original_eye_y_per_frame": 0.0,
+      "elapsed_ticks": [
+        2
+      ],
+      "keyboard_members": [
+        0
+      ]
+    },
+    "inverted-right": {
+      "applied_scope": "Full, Type1, Normal camera, Y Inverted / X Normal",
+      "active_samples": 9,
+      "directions": [
+        [
+          -1,
+          0
+        ]
+      ],
+      "median_yaw_per_frame": -0.055849999999999955,
+      "median_original_eye_y_per_frame": 0.0,
+      "elapsed_ticks": [
+        2
+      ],
+      "keyboard_members": [
+        0
+      ]
+    },
+    "inverted-top": {
+      "applied_scope": "Full, Type1, Normal camera, Y Inverted / X Normal",
+      "active_samples": 9,
+      "directions": [
+        [
+          0,
+          -1
+        ]
+      ],
+      "median_yaw_per_frame": 0.0,
+      "median_original_eye_y_per_frame": 0.21333000000000002,
+      "elapsed_ticks": [
+        2
+      ],
+      "keyboard_members": [
+        0
+      ]
+    },
+    "compact1-right": {
+      "applied_scope": "Compact1, Type1, Normal camera, Y Normal / X Inverted",
+      "active_samples": 9,
+      "directions": [
+        [
+          1,
+          0
+        ]
+      ],
+      "median_yaw_per_frame": -0.055849999999999955,
+      "median_original_eye_y_per_frame": 0.0,
+      "elapsed_ticks": [
+        2
+      ],
+      "keyboard_members": [
+        1
+      ]
+    },
+    "chase-isolated-right": {
+      "applied_scope": "Compact1, Type1, Chase Cam, Normal axes",
+      "active_samples": 9,
+      "directions": [
+        [
+          -1,
+          0
+        ]
+      ],
+      "median_yaw_per_frame": -0.055849999999999955,
+      "median_original_eye_y_per_frame": 0.0,
+      "elapsed_ticks": [
+        2
+      ],
+      "keyboard_members": [
+        1
+      ]
+    },
+    "normal-top-left": {
+      "applied_scope": "Full, Type1, Normal camera, Normal axes",
+      "active_samples": 7,
+      "directions": [
+        [
+          1,
+          1
+        ]
+      ],
+      "median_yaw_per_frame": 0.05584900000000001,
+      "median_original_eye_y_per_frame": 0.21333000000000002,
+      "elapsed_ticks": [
+        2
+      ],
+      "keyboard_members": [
+        0
+      ]
+    },
+    "normal-top-right": {
+      "applied_scope": "Full, Type1, Normal camera, Normal axes",
+      "active_samples": 7,
+      "directions": [
+        [
+          -1,
+          1
+        ]
+      ],
+      "median_yaw_per_frame": -0.055848,
+      "median_original_eye_y_per_frame": 0.21333000000000002,
+      "elapsed_ticks": [
+        2
+      ],
+      "keyboard_members": [
+        0
+      ]
+    },
+    "normal-bottom-left": {
+      "applied_scope": "Full, Type1, Normal camera, Normal axes",
+      "active_samples": 7,
+      "directions": [
+        [
+          1,
+          -1
+        ]
+      ],
+      "median_yaw_per_frame": 0.05584850000000002,
+      "median_original_eye_y_per_frame": -0.21333000000000002,
+      "elapsed_ticks": [
+        2
+      ],
+      "keyboard_members": [
+        0
+      ]
+    },
+    "normal-bottom-right": {
+      "applied_scope": "Full, Type1, Normal camera, Normal axes",
+      "active_samples": 7,
+      "directions": [
+        [
+          -1,
+          -1
+        ]
+      ],
+      "median_yaw_per_frame": -0.05585000000000001,
+      "median_original_eye_y_per_frame": -0.21333000000000002,
+      "elapsed_ticks": [
+        2
+      ],
+      "keyboard_members": [
+        0
+      ]
+    }
+  },
+  "observed_contract": [
+    "Type2 right edge pans with Normal camera/axes.",
+    "Idle Chase Cam right edge pans with Type1/Normal axes. Moving/locked Chase Cam remains unqualified.",
+    "All four Normal corners publish both axes and update yaw plus eye height together.",
+    "Y inversion changes the published vertical axis while camera eye direction follows the recorded consumer transformation. Do not apply the same transformation twice.",
+    "Compact1 right-edge panning is admitted in the recorded axis/view combinations. Compact1 default-axis Normal-view isolation remains to collect."
+  ],
+  "limitations": [
+    "These are reference-only observations; candidate v6 intentionally excludes these additional modes. Kuluu behavior remains needs-fix/unverified under this follow-up.",
+    "inverted-applied selected only Y Inverted, X stayedNormal. axes-normal-restored selected Y Normal while X was Inverted. Names alone do not establish settings.",
+    "chase-isolated-right actually used Compact1; use chase-right for the Full/Type1 case.",
+    "First-person, X inversion in Full, other axis combinations, targeted/engaged/moving state, nested modals, key/pad arbitration and different cadences remain open.",
+    "Reference clock stayed natural during collected timing cases. Later foreground/clock handoff occurs after all cases."
+  ],
+  "restore": {
+    "frame": "artifacts/screen-edge-cdx27-implementation/modes/final-camera-normal.png",
+    "settings": "artifacts/screen-edge-cdx27-implementation/modes/fully-restored-settings.json",
+    "confirmed": "Full member0, Type1, Normal view, third-person Y/X Normal, edgeON, World neutral. Overall original fixture/USER restoration waits until paired batch cleanup."
+  },
+  "evidence_manifest": "artifacts/screen-edge-cdx27-implementation/modes/manifest.json",
+  "evidence_manifest_sha256": "51b9136201b5f27eb318f6e8d47669db7b9a84450a71bc8c5d1a1cd1edabef25"
+}
