@@ -86,6 +86,16 @@ details li { margin: 4px 0; color: var(--text-2); }
   <details><summary>Method and limits</summary><p class="sub" id="method"></p><ul id="limits"></ul></details>
 </section>
 
+<section>
+  <h2>Scorecard history</h2>
+  <p class="sub">Last first-parent scorecard or census-gap revision per commit date, plus the working tree. Counts use observed statuses. Expand a date for net transitions since the previous snapshot. Renamed scenarios appear as removals and additions.</p>
+  <p class="sub">Matched share uses recorded in-scope rows. Unverified rows await comparison. Open census gaps track absent or partial scenario coverage and can overlap rows. A dash means the register was unavailable.</p>
+  <label>Show <select id="history-series" aria-label="Scorecard graph status"></select></label>
+  <div id="history-chart"></div>
+  <div class="legend" id="history-legend"></div>
+  <div class="scroll"><table id="score-history"></table></div>
+</section>
+
 <div class="grid2">
   <section>
     <h2>Rows by family</h2>
@@ -151,6 +161,59 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 const count = (items, key) => items.reduce((m, x) => { const k = key(x); m[k] = (m[k] || 0) + 1; return m; }, {});
 const sw = (s) => `<i class="sw" style="background:var(--${s})"></i>`;
 
+const observed = STATUSES.filter(s => s !== 'intentional');
+const peak = Math.max(1, ...DATA.history.flatMap(h => Object.values(h.counts)));
+const seriesPicker = $('history-series');
+seriesPicker.innerHTML = '<option value="share">Matched share and uncharted gaps</option><option value="">All status counts</option>' +
+  observed.map(s => `<option>${esc(s)}</option>`).join('');
+function drawShares(snapshots) {
+  const bars = snapshots.map(h => {
+    const matched = h.counts.matched || 0;
+    const total = Object.entries(h.counts).reduce((n,[s,v]) => n + (s === 'excluded' ? 0 : v), 0);
+    const share = total ? 100 * matched / total : 0;
+    return `<tr><th scope="row">${esc(h.label)}</th><td style="width:50%">
+      <div class="bar" title="${matched} matched · ${total-matched} other in-scope rows"
+        style="background:${total ? 'var(--unverified)' : 'transparent'}"><div style="width:${share}%;background:var(--matched)"></div></div></td>
+      <td>${total ? share.toFixed(1)+'%' : '—'}</td><td>${h.open_gaps ?? '—'}</td></tr>`;
+  }).join('');
+  $('history-chart').innerHTML = `<table><thead><tr><th>Snapshot</th><th>In-scope rows</th><th>Matched</th><th>Open census gaps</th></tr></thead><tbody>${bars}</tbody></table>`;
+  $('history-legend').innerHTML = `<span>${sw('matched')}Matched</span><span>${sw('unverified')}Other in-scope rows</span>`;
+}
+function drawHistory() {
+  const snapshots = DATA.history;
+  if (seriesPicker.value === 'share') return drawShares(snapshots);
+  const series = seriesPicker.value ? [seriesPicker.value] : observed;
+  const max = Math.max(1, ...snapshots.flatMap(h => series.map(s => h.counts[s] || 0)));
+  const step = Math.max(1, Math.ceil(max / 4));
+  const x = i => 52 + 712 * i / Math.max(1, snapshots.length - 1);
+  const y = n => 180 - 160 * n / (4 * step);
+  const grid = Array.from({length: 5}, (_, i) =>
+    `<path d="M52 ${y(i*step)}h712" stroke="var(--line)"/>
+     <text x="44" y="${y(i*step)+4}" text-anchor="end">${i*step}</text>`).join('');
+  const lines = series.map(s => {
+    const points = snapshots.map((h,i) => [x(i), y(h.counts[s] || 0)]);
+    return `<polyline points="${points.join(' ')}" fill="none" stroke="var(--${s})" stroke-width="2.5"/>` +
+      points.map(([cx,cy], i) => `<circle cx="${cx}" cy="${cy}" r="3" fill="var(--${s})">
+        <title>${esc(snapshots[i].label)} · ${s} · ${snapshots[i].counts[s] || 0} rows</title></circle>`).join('');
+  }).join('');
+  const labels = snapshots.map((h,i) => {
+    if (i > 0 && i < snapshots.length-1 &&
+        (i % Math.ceil(snapshots.length/5) || x(snapshots.length-1)-x(i) < 100)) return '';
+    return `<text x="${x(i)}" y="204" text-anchor="${i === 0 ? 'start' : 'end'}">${esc(h.label)}</text>`;
+  }).join('');
+  $('history-chart').innerHTML = `<svg viewBox="0 0 780 215" width="100%" role="img"
+    aria-label="Scorecard row counts by snapshot" fill="currentColor" font-size="13">${grid}${lines}${labels}</svg>`;
+  $('history-legend').innerHTML = series.map(s => `<span>${sw(s)}${esc(s)}</span>`).join('');
+}
+seriesPicker.addEventListener('change', drawHistory);
+drawHistory();
+$('score-history').innerHTML = '<thead><tr><th>Snapshot</th>' +
+  observed.map(s => `<th>${esc(s)}</th>`).join('') + '</tr></thead><tbody>' +
+  DATA.history.map((h, i) => `<tr><td><details><summary>${esc(h.label)}</summary>${
+    h.changes.map(([a,b,n]) => `${esc(a)} → ${esc(b)} (${n})`).join('<br>') ||
+    (i ? 'No net transitions' : 'First snapshot')}</details></td>${
+    observed.map(s => `<td>${h.counts[s] || 0}<div style="height:4px;background:var(--${s});width:${100*(h.counts[s] || 0)/peak}%"></div></td>`).join('')}</tr>`).join('') + '</tbody>';
+
 const beads = new Map(DATA.beads.map((b) => [b.id, b]));
 const parentOf = (id) => {
   const b = beads.get(id);
@@ -194,18 +257,19 @@ function renderHeader() {
   $('method').textContent = DATA.method;
   $('limits').innerHTML = DATA.limits.map((l) => `<li>${esc(l)}</li>`).join('');
   const c = count(rows, (r) => r.status);
-  const openGaps = DATA.gaps.filter((g) => g.state === 'open').length;
+  const openGaps = DATA.gaps.filter((g) => g.state.split(' ')[0] === 'open').length;
   const stale = rows.filter(awaitingRetrial).length;
   const undecided = rows.filter((r) => r.reason_class === 'undecided').length;
+  const withinTolerance = rows.filter(r => r.status === 'matched' && /within tolerance/i.test(r.reason || '')).length;
   const tiles = [
-    ['matched', c.matched || 0, 'Matched', 'within 0.9 in a paired trial'],
-    ['intentional', c.intentional || 0, 'Intentional', 'different by decision, settled'],
+    ['matched', c.matched || 0, 'Matched', `${withinTolerance} matched rows explicitly cite tolerance`],
+    ['intentional', c.intentional || 0, 'Intentional departure', 'documented decision beyond tolerance'],
     ['different', c.different || 0, 'Different', 'present, behaves differently'],
     ['missing', c.missing || 0, 'Missing', 'absent in Kuluu'],
     ['unverified', c.unverified || 0, 'Unverified', 'no paired trial yet'],
     ['excluded', c.excluded || 0, 'Excluded', 'out of scope'],
   ].map(([s, n, l, d]) => `<button class="tile" data-status="${s}"><div class="l">${sw(s)}${l}</div><div class="n">${n}</div><div class="d">${d}</div></button>`);
-  tiles.push(`<button class="tile" data-jump="gaps"><div class="l">Uncharted gaps</div><div class="n">${openGaps}</div><div class="d">census behaviours with no row</div></button>`);
+  tiles.push(`<button class="tile" data-jump="gaps"><div class="l">Uncharted gaps</div><div class="n">${openGaps}</div><div class="d">workflows with absent or partial row coverage</div></button>`);
   tiles.push(`<button class="tile" data-owner="awaiting re-trial"><div class="l">Awaiting re-trial</div><div class="n">${stale}</div><div class="d">Bead closed, row not yet scored</div></button>`);
   tiles.push(`<button class="tile" data-reason="undecided"><div class="l">Undecided</div><div class="n">${undecided}</div><div class="d">needs a human ruling</div></button>`);
   $('tiles').innerHTML = tiles.join('');
@@ -342,9 +406,9 @@ function renderRows() {
 
 const gfilter = { state: 'open', family: '' };
 function renderGaps() {
-  options($('g-state'), 'Any state', [...new Set(DATA.gaps.map((g) => g.state))].sort(), gfilter.state);
+  options($('g-state'), 'Any state', [...new Set(DATA.gaps.map((g) => g.state.split(' ')[0]))].sort(), gfilter.state);
   options($('g-family'), 'Any family', [...new Set(DATA.gaps.map((g) => g.family))].sort(), gfilter.family);
-  const hit = DATA.gaps.filter((g) => (!gfilter.state || g.state === gfilter.state) && (!gfilter.family || g.family === gfilter.family));
+  const hit = DATA.gaps.filter((g) => (!gfilter.state || g.state.split(' ')[0] === gfilter.state) && (!gfilter.family || g.family === gfilter.family));
   $('g-count').textContent = `${hit.length} of ${DATA.gaps.length} gaps`;
   $('gaps').innerHTML = `<tr><th>Family</th><th>Behaviour</th><th>Reachability</th><th>Owner Bead</th><th class="num">P</th><th>State</th></tr>` +
     hit.map((g) => `<tr><td>${esc(g.family)}</td><td>${esc(g.scenario)}<div class="reason mono">${esc(g.basis)}</div></td><td class="muted">${esc(g.reachability)}</td>

@@ -6,6 +6,7 @@ usage: parity_dashboard.py [--out artifacts/parity-dashboard/index.html] [--open
 Reads docs/parity-scorecard.json, docs/feature-census-gaps.json, and `bd list --all --json`.
 The output embeds its data and needs no server.
 """
+from collections import Counter
 import argparse
 import datetime
 import json
@@ -27,6 +28,37 @@ def load_beads():
     return [{key: bead.get(key) for key in BEAD_FIELDS} for bead in json.loads(result.stdout)]
 
 
+def scorecard_history(current, current_gaps):
+    gap_path = "docs/feature-census-gaps.json"
+    path = 'docs/parity-scorecard.json'
+    log = subprocess.check_output(
+        ['git', 'log', '--first-parent', '--reverse', '--format=%cs %H', '--', path, gap_path],
+        cwd=ROOT, text=True)
+    days = {}
+    for line in log.splitlines():
+        day, commit = line.split()
+        days[day] = commit
+    history = []
+    previous = {}
+    for label, revision in [*days.items(), ('Working tree', None)]:
+        rows = current if revision is None else json.loads(subprocess.check_output(
+            ['git', 'show', f'{revision}:{path}'], cwd=ROOT))['rows']
+        gaps = current_gaps
+        if revision:
+            exists = subprocess.check_output(['git', 'ls-tree', '--name-only', revision, gap_path], cwd=ROOT)
+            gaps = json.loads(subprocess.check_output(
+                ['git', 'show', f'{revision}:{gap_path}'], cwd=ROOT))['gaps'] if exists else None
+        open_gaps = None if gaps is None else sum(g['state'].split()[0] == 'open' for g in gaps)
+        states = {(row['family'], row['scenario']): row['status'] for row in rows}
+        changes = Counter((previous.get(key, 'added'), states.get(key, 'removed'))
+                          for key in previous.keys() | states.keys()
+                          if previous.get(key) != states.get(key))
+        history.append(dict(label=label, open_gaps=open_gaps, counts=Counter(row['status'] for row in rows),
+                            changes=sorted((a, b, n) for (a, b), n in changes.items()) if history else []))
+        previous = states
+    return history
+
+
 def build(out):
     scorecard = json.loads((ROOT / 'docs/parity-scorecard.json').read_text())
     gaps_path = ROOT / 'docs/feature-census-gaps.json'
@@ -40,6 +72,7 @@ def build(out):
         'limits': scorecard.get('limits', []),
         'identities': scorecard.get('identities', {}),
         'rows': scorecard['rows'],
+        'history': scorecard_history(scorecard['rows'], gaps if gaps_path.exists() else None),
         'gaps': gaps,
         'beads': load_beads(),
     }
