@@ -658,6 +658,9 @@ async fn run_map_session(
         ReceivedSpellRecasts::new(bootstrap.char_id, spell_metadata, event_tx.clone());
 
     let mut flood_zone_messages: Vec<(u16, Vec<u8>)> = Vec::new();
+    // The character's config word, seeded by the login packet inside the flood and refreshed by
+    // each s2c 0x0B4; a toggle command reads it (see `track_config_word`).
+    let mut config_flags: u32 = 0;
     let self_login_received = drain_zone_flood(
         map,
         flood_deadline,
@@ -695,6 +698,7 @@ async fn run_map_session(
         &mut chat_receipts,
         &mut blue_magic_receipts,
         &mut vana_clock,
+        &mut config_flags,
     )
     .await;
     tracing::info!(
@@ -774,6 +778,7 @@ async fn run_map_session(
                 &mut chat_receipts,
                 &mut blue_magic_receipts,
                 &mut vana_clock,
+                &mut config_flags,
             )
             .await;
         };
@@ -916,6 +921,7 @@ async fn run_map_session(
         chat_receipts,
         blue_magic_receipts,
         vana_clock,
+        config_flags,
         iteration == 1,
     )
     .await
@@ -1047,6 +1053,7 @@ async fn drain_zone_flood(
     chat_receipts: &mut ChatReceiptScope,
     blue_magic_receipts: &mut BlueMagicReceiptScope,
     vana_clock: &mut ServerVanaClock,
+    config_flags: &mut u32,
 ) -> bool {
     let mut self_login_received = false;
     while std::time::Instant::now() < deadline {
@@ -1073,6 +1080,7 @@ async fn drain_zone_flood(
                         self_login_received |= decode::ServerLogin::decode(sub.data)
                             .is_ok_and(|login| login.unique_no == self_char_id);
                     }
+                    track_config_word(sub.opcode, sub.data, config_flags);
                     // GP_CLI_COMMAND_GAMEOK::process answers c2s 0x00C with ENTERZONE
                     // first (vendor/server/src/map/packets/c2s/0x00c_gameok.cpp), so on a
                     // fast link it lands inside this post-GAMEOK drain instead of the
@@ -1140,6 +1148,24 @@ async fn drain_zone_flood(
         }
     }
     self_login_received
+}
+
+/// Keeps the session's config word current. The login packet's `ConfData` seeds it and each
+/// s2c 0x0B4 replaces it; both carry the same `playerConfig` words. Both can land inside the
+/// zone-in flood, before the keepalive loop runs, so both receive loops call this. Without the
+/// seed, a bare toggle such as `/displayhead` would read a zero word and raise a flag that is
+/// already raised.
+fn track_config_word(opcode: u16, body: &[u8], config_flags: &mut u32) {
+    let word = match opcode {
+        ffxi_proto::map::s2c::LOGIN => decode::ServerLogin::config_word(body),
+        ffxi_proto::map::s2c::CONFIG_FLAGS => body
+            .get(0..4)
+            .map(|w| u32::from_le_bytes(w.try_into().unwrap())),
+        _ => None,
+    };
+    if let Some(word) = word {
+        *config_flags = word;
+    }
 }
 
 fn classify_char_npc(
@@ -3421,6 +3447,8 @@ async fn keepalive_loop(
     mut chat_receipts: ChatReceiptScope,
     mut blue_magic_receipts: BlueMagicReceiptScope,
     mut vana_clock: ServerVanaClock,
+    // The config word the zone-in drain left (see `track_config_word`).
+    mut config_flags: u32,
     // The reference shows the server message in the chat log after login
     // (artifacts/nameplate-size-20261110/reference-v30-mh). Its behaviour
     // after a zone change is not observed, so only the login zone asks.
@@ -3517,9 +3545,6 @@ async fn keepalive_loop(
 
     let mut is_healing = false;
 
-    // The character's config word as s2c 0x0B4 last reported it. A toggle
-    // command reads it.
-    let mut config_flags: u32 = 0;
     let mut search_comment: [String; 3] = Default::default();
     // The comment as last sent. The reference sent an unchanged comment
     // again only while it was empty.
@@ -6557,11 +6582,7 @@ async fn keepalive_loop(
                                 }
                             }
 
-                            if sub.opcode == ffxi_proto::map::s2c::CONFIG_FLAGS {
-                                if let Some(word) = sub.data.get(0..4) {
-                                    config_flags = u32::from_le_bytes(word.try_into().unwrap());
-                                }
-                            }
+                            track_config_word(sub.opcode, sub.data, &mut config_flags);
 
                             if sub.opcode == ffxi_proto::map::s2c::CHAR_PC {
                                 if let Ok(head) = decode::PosHead::decode(sub.data) {

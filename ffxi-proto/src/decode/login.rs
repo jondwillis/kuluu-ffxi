@@ -263,6 +263,19 @@ impl ServerLogin {
     /// research/XIClient/src/XIClient/include/Game/Net/Packets/s2c/0x00A.h).
     pub const DEAD_COUNTER_OFFSET: usize = 0xA0;
 
+    /// `ConfData`, the character's config word: the same `playerConfig` words s2c 0x0B4 carries
+    /// at its body start (vendor/server/src/map/packets/s2c/0x00a_login.h GP_SERV_COMMAND_LOGIN
+    /// ConfData and 0x0b4_config.h). Login is the first place the word arrives, so a toggle
+    /// command issued before any 0x0B4 reads it from here.
+    pub const CONF_DATA_OFFSET: usize = 0xF0;
+
+    /// The first word of `ConfData` (the flags a config toggle flips), or `None` when the body
+    /// stops short of it.
+    pub fn config_word(body: &[u8]) -> Option<u32> {
+        let word = body.get(Self::CONF_DATA_OFFSET..Self::CONF_DATA_OFFSET + 4)?;
+        Some(u32::from_le_bytes(word.try_into().ok()?))
+    }
+
     /// `PosHead.server_status` while a zone-in event is pending — the packet's
     /// event fields are only written then, and event id 0 is a real cutscene
     /// (Bastok Markets intro), so presence keys off the status byte
@@ -447,6 +460,11 @@ pin_s2c_offset!(
     ServerLogin::SELF_LOGIN_FORM_OFFSET,
     lsb::IS_MONSTROSITY,
     "GP_SERV_COMMAND_LOGIN.IsMonstrosity"
+);
+pin_s2c_offset!(
+    ServerLogin::CONF_DATA_OFFSET,
+    lsb::CONF_DATA,
+    "GP_SERV_COMMAND_LOGIN.ConfData"
 );
 pin_s2c_offset!(
     ServerLogin::DEAD_COUNTER_OFFSET,
@@ -640,6 +658,20 @@ mod server_login_tests {
         assert_eq!(myroom.exit_bit, 3);
         assert_eq!(myroom.mog_zone_flag, 1);
         assert_eq!(myroom.myroom_model(), Some(617));
+    }
+
+    // The config word rides at ConfData; HideHeadgear (0x08000000) raised there must reach a
+    // toggle before any 0x0B4 arrives.
+    #[test]
+    fn server_login_config_word_reads_conf_data() {
+        let mut buf = vec![0u8; ServerLogin::CONF_DATA_OFFSET + 12];
+        buf[ServerLogin::CONF_DATA_OFFSET..ServerLogin::CONF_DATA_OFFSET + 4]
+            .copy_from_slice(&0x0800_0004u32.to_le_bytes());
+        assert_eq!(ServerLogin::config_word(&buf), Some(0x0800_0004));
+        assert_eq!(
+            ServerLogin::config_word(&buf[..ServerLogin::CONF_DATA_OFFSET + 3]),
+            None
+        );
     }
 
     #[test]

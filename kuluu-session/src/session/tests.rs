@@ -9234,3 +9234,25 @@ fn unknown_battle_message_is_counted_and_not_logged() {
     assert!(decode_battle_message(&data, &empty, &empty_kinds, true).is_none());
     assert!(super::unrendered_battle_message_count() > before);
 }
+
+// A character that logs in with HideHeadgear raised: the login packet's ConfData seeds the word,
+// so the first bare /displayhead lowers the flag. A later 0x0B4 replaces the word; other packets
+// leave it alone.
+#[test]
+fn login_conf_data_seeds_the_config_word_a_toggle_reads() {
+    use crate::state::{ConfigFlag, FlagChange};
+    let offset = decode::ServerLogin::CONF_DATA_OFFSET;
+    let mut login = vec![0u8; offset + 12];
+    login[offset..offset + 4].copy_from_slice(&ConfigFlag::HideHeadgear.bits().to_le_bytes());
+
+    let mut word = 0;
+    assert!(FlagChange::Toggle.raises(ConfigFlag::HideHeadgear, word));
+    track_config_word(ffxi_proto::map::s2c::LOGIN, &login, &mut word);
+    assert!(!FlagChange::Toggle.raises(ConfigFlag::HideHeadgear, word));
+
+    track_config_word(ffxi_proto::map::s2c::CHAR_PC, &[0xFF; 64], &mut word);
+    assert_eq!(word, ConfigFlag::HideHeadgear.bits());
+
+    track_config_word(ffxi_proto::map::s2c::CONFIG_FLAGS, &0u32.to_le_bytes(), &mut word);
+    assert!(FlagChange::Toggle.raises(ConfigFlag::HideHeadgear, word));
+}

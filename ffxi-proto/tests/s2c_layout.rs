@@ -24,6 +24,8 @@ fn login_body_offsets_match_the_hand_walked_header() {
     assert_eq!(login::SHIP_END, 0x78);
     assert_eq!(login::LOGIN_STATE, 0x7C);
     assert_eq!(login::DEAD_COUNTER, 0xA0);
+    // GP_MYROOM_DANCER_PKT is 0x44 bytes from 0xAC, so ConfData starts at 0xF0.
+    assert_eq!(login::CONF_DATA, 0xF0);
     assert_eq!(login::MYROOM_SUB_MAP_NUMBER, 0xA4);
     assert_eq!(login::MYROOM_MAP_NUMBER, 0xA6);
     assert_eq!(login::MY_ROOM_EXIT_BIT, 0xAA);
