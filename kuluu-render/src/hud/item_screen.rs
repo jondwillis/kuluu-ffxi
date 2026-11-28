@@ -272,8 +272,19 @@ pub(crate) struct ItemScreenPresentationParts<'w, 's> {
     bars: Query<'w, 's, (&'static ItemRowBar, &'static mut Visibility)>,
     badges:
         Query<'w, 's, (&'static mut DetailBadges, &'static ComputedNode), With<ItemDetailBadges>>,
-    options_panel:
-        Query<'w, 's, (&'static mut MenuList, &'static mut Node), With<ItemOptionsPanel>>,
+    // Disjoint from `update_item_screen`'s other `&mut Node` queries, which Bevy otherwise
+    // rejects at startup (B0001).
+    options_panel: Query<
+        'w,
+        's,
+        (&'static mut MenuList, &'static mut Node),
+        (
+            With<ItemOptionsPanel>,
+            Without<ItemText>,
+            Without<ItemIcon>,
+            Without<ItemDetailTitleClip>,
+        ),
+    >,
 }
 
 #[derive(Component, Clone, Copy)]
