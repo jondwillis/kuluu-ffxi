@@ -1,0 +1,409 @@
+{
+ "title": "Config, input, macro and camera client-local paired observations (survey-8409-c)",
+ "date": "2026-11-28",
+ "actor": "survey-8409-c",
+ "beads": [
+  "kuluu-next-vxne.4.1",
+  "kuluu-next-vxne.4.2",
+  "kuluu-next-vxne.9.2.1",
+  "kuluu-next-vxne.4"
+ ],
+ "identities": {
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "ffximain_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+   "app_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+   "launch": "baseline-o40oqh5u",
+   "profile": "artifacts/survey-8409-c/ref1/reference-profile.json",
+   "settings": "run-reference.py --reference-profile baseline, 1280x720, fps-divisor 2, managed FX off, empty overrides; host default --aspect auto (not overridden)",
+   "control_port": 54372
+  },
+  "kuluu": {
+   "executable": "target/idx-survey-8409/debug/kuluu",
+   "sha256": "be28b1e6ca019a18a9a9dc2a956dee938606057dfe0d600165e44b6fe1c2569c",
+   "commit": "2d765263 (clean worktree, built 2026-11-27 by survey-8409-a)",
+   "settings": "run-client.py --menu-profile baseline, Minimum graphics 30 FPS, FFXI_WINDOW_SIZE=1280x720, isolated settings artifacts/verification-runtime/native-ui-3t6hl6eg"
+  },
+  "server": "xi-trial (OrbStack), shared; no clock changes"
+ },
+ "fixture": {
+  "reference_character": "Surveytwor (account 1008, char 11, WHM99/BLM6)",
+  "kuluu_character": "Surveytwon (account 1009, char 12, WHM99/BLM49)",
+  "zone": "Southern San d'Oria (230)",
+  "snapshot": "artifacts/survey-8409-c/fixture/before-chars-11-12.sql (all charid tables)",
+  "mutation": "char 11 moved out of the Mog House to (66.5, 2.0, 1.0) rot 126 by an offline UPDATE; Kuluu GM !pos 63 2 -7 then !pos 67 2 -1 for char 12",
+  "reference_user_backup": "artifacts/survey-8409-c/fixture/USER-b-before (USER/b)",
+  "restoration": "USER/b restored by rsync and verified with diff -r. chars pos/rot/moghouse, char_flags.disconnecting, char_stats.mp and char_history counters restored by UPDATE. artifacts/survey-8409-c/fixture/restored-chars-11-12.sql differs from the snapshot only in session bookkeeping: lastupdate, last_logout, playtime, effect and recast timestamps. chatfilters_1=0 and chatfilters_2=1638400 on both."
+ },
+ "drivers": "artifacts/survey-8409-c/drv (r.py reference control-port driver, knat.py/k.py Kuluu key drive, rcfg.py/kcfg.py Config navigation, admon.py idle monitor)",
+ "cases": [
+  {
+   "id": "escape-world",
+   "gap": "input: Escape behaviour in the world with no menu (clears target, closes chat)",
+   "inputs": [
+    "target an NPC, no menu, Escape",
+    "type text in the chat line, Escape, Escape (with a target)"
+   ],
+   "reference": "Escape clears the target. In an open chat line the first Escape clears the text and keeps the line, the second closes it, and the target is kept.",
+   "kuluu": "Same results.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-8409-c/ref1/r61-tab-h-h.png",
+     "artifacts/survey-8409-c/ref1/r62-h-notarget.png",
+     "artifacts/survey-8409-c/ref1/r15-chat.png",
+     "artifacts/survey-8409-c/ref1/r16-chat-esc.png",
+     "artifacts/survey-8409-c/ref1/r17-chat-esc2.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-8409-c/k1/k01-tab.png",
+     "artifacts/survey-8409-c/k1/k02-esc.png",
+     "artifacts/survey-8409-c/k1/k08-chat.png",
+     "artifacts/survey-8409-c/k1/k09-chat-esc.png",
+     "artifacts/survey-8409-c/k1/k10-chat-esc2.png"
+    ]
+   },
+   "outcome": "matched",
+   "note": "Escape while locked on is not observed in the reference. Kuluu keeps the target (k04)."
+  },
+  {
+   "id": "keyboard-zoom",
+   "gap": "input: Keyboard camera zoom",
+   "inputs": [
+    "Config > Misc. 2 Keyboard Size Compact 2",
+    "PageUp, PageDown, Numpad 9, Numpad 3, Period, Comma in turn"
+   ],
+   "reference": "PageUp, Numpad 9 and Period zoom in; PageDown, Numpad 3 and Comma zoom out.",
+   "kuluu": "Numpad 9 and Numpad 3 do nothing.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-8409-c/ref1/r11-z*.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-8409-c/k1/k70-z*.png",
+     "artifacts/survey-8409-c/k1/k11-z*.png"
+    ]
+   },
+   "outcome": "different/needs-fix",
+   "bead": "kuluu-next-n2df.14"
+  },
+  {
+   "id": "compact2-h",
+   "gap": "input: Compact keyboard layouts (Compact 1 / Compact 2) movement and menu keys",
+   "inputs": [
+    "Compact 2, target an NPC, H",
+    "H again",
+    "clear target, H"
+   ],
+   "reference": "H with a target locks on (IsCameraLockedOn 1); H again unlocks; H without a target heals (status 33).",
+   "kuluu": "H with a target heals (0x0E8 in client.log at 08:21:25Z).",
+   "outcome": "different/needs-fix",
+   "bead": "kuluu-next-n2df.14",
+   "note": "Other Compact 1/2 movement and menu keys were not run."
+  },
+  {
+   "id": "compact-preview-key-assignment",
+   "gap": "config: Config > Misc. 2 Compact previews, Key Assignment windows and active key map effects",
+   "inputs": [
+    "Misc. 2 Keyboard Size cursor on Compact 1",
+    "Key Assignment > Movement opens",
+    "Movement: rebind Move Up to O, exit, press O then W",
+    "restore W"
+   ],
+   "reference": "Compact 1 preview and the Movement window show. After rebinding, O moves the character and W no longer moves.",
+   "kuluu": "Preview and Movement window match (r63/k61, r65/k65). The list shows [O], but O does not move and W still moves.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-8409-c/ref1/r63-compact1-cursor.png",
+     "artifacts/survey-8409-c/ref1/r65-movement-list.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-8409-c/k1/k61-compact1-cursor.png",
+     "artifacts/survey-8409-c/k1/k65-movement-list.png"
+    ]
+   },
+   "outcome": "preview and windows matched; rebound key different/needs-fix",
+   "bead": "kuluu-next-vxne.8.6"
+  },
+  {
+   "id": "music-volume",
+   "gap": "config: Music Volume persists after closing and reopening Gameplay Config",
+   "inputs": [
+    "Gameplay > Music Volume Enter, step to 92, Enter",
+    "Escape to the category list, reopen Gameplay",
+    "restore"
+   ],
+   "reference": "92% and the cursor are kept.",
+   "kuluu": "Same.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-8409-c/ref1/r30-gp-music.png",
+     "artifacts/survey-8409-c/ref1/r34-gp-reopen.png",
+     "artifacts/survey-8409-c/ref1/r35-gp-restored.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-8409-c/k1/k30-gp-music.png",
+     "artifacts/survey-8409-c/k1/k34-gp-reopen.png",
+     "artifacts/survey-8409-c/k1/k35-gp-restored-closed.png"
+    ]
+   },
+   "outcome": "matched"
+  },
+  {
+   "id": "window1-minimum",
+   "gap": "config: Config > Windows > Window 1 Minimum lines changes the displayed chat log",
+   "inputs": [
+    "Window 1 Minimum lines 3, Reactive ON, Resize Time level 2",
+    "echo a 10-line burst, capture at 0-60 s"
+   ],
+   "reference": "10 rows shrink to 7 at 20 s, 5 at 30 s and 3 from 45 s, with a floor of 3.",
+   "kuluu": "Same.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-8409-c/ref1/minC-r*.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-8409-c/k1/sheet-minC*.png"
+    ]
+   },
+   "timing": "artifacts/survey-8409-c/minC-times.json",
+   "outcome": "matched"
+  },
+  {
+   "id": "resize-time-max",
+   "gap": "config: Config > Log: Reactive window sizing, Resize Time, Window Effect and Window Type change log behaviour",
+   "inputs": [
+    "Resize Time maximum",
+    "echo a 10-line burst, capture to 150 s"
+   ],
+   "reference": "10 rows to about 20 s, 9 at 40-60 s, 8 at 90 s, 7 at 120 s, 6 at 150 s.",
+   "kuluu": "Same.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-8409-c/ref1/rtmax-r*.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-8409-c/k1/sheet-rtmax*.png"
+    ]
+   },
+   "timing": "artifacts/survey-8409-c/rtmax-times.json, rtmax-long.json",
+   "outcome": "matched",
+   "note": "Window Effect and Window Type were not run. Window settings restored (r104, r108, r109, k108)."
+  },
+  {
+   "id": "background-aspect",
+   "gap": "config: Config > Misc. 2: Background Aspect Ratio changes the world aspect",
+   "inputs": [
+    "Misc. 2 Background Aspect Ratio to each option",
+    "capture the world"
+   ],
+   "reference": "No visible change at 1280x720. Confounded: the host defaults to --aspect auto, which overrides the scene aspect, and the baseline launcher does not pass --aspect off.",
+   "kuluu": "No visible change.",
+   "outcome": "blocked",
+   "blocker": "needs a reference launch with --aspect off (recorded on kuluu-next-vxne.6.1)"
+  },
+  {
+   "id": "software-keyboard",
+   "gap": "config: Config > Misc. 4: Software Keyboard Off, Full and Compact alter text entry",
+   "inputs": [
+    "Misc. 4 Software Keyboard, cursor on Compact, Enter",
+    "Full, open the chat line with the keyboard",
+    "restore Off"
+   ],
+   "reference": "Compact is drawn as a grey pill and Enter does not apply it. Full shows no on-screen keyboard during keyboard chat entry.",
+   "kuluu": "Enter applies Compact and the pill is orange. Full matches.",
+   "outcome": "different/needs-fix",
+   "bead": "kuluu-next-vxne.8.3",
+   "note": "The gamepad branch, where the software keyboard is expected to appear, was not observed."
+  },
+  {
+   "id": "icon-type",
+   "gap": "config: Config > Misc.: Icon Type 1/2 effect",
+   "inputs": [
+    "Icon Type 2 (default), open Magic > White Magic and Abilities > Job Abilities",
+    "Icon Type 1, reopen both lists",
+    "restore Type 2"
+   ],
+   "reference": "Type 1 shows one plain grey disc for every White Magic row and one generic 'Ab' tile for every Job Ability row.",
+   "kuluu": "Lists keep the Type 2 icons.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-8409-c/ref1/r53-magic-t2.png",
+     "artifacts/survey-8409-c/ref1/r57-magic-t1.png",
+     "artifacts/survey-8409-c/ref1/r54-abil-t2.png",
+     "artifacts/survey-8409-c/ref1/r58-abil-t1.png",
+     "artifacts/survey-8409-c/ref1/r59-icon2-restored.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-8409-c/k1/k75-magic-t2.png",
+     "artifacts/survey-8409-c/k1/k182-magic-t1.png",
+     "artifacts/survey-8409-c/k1/k78-abil-t2.png",
+     "artifacts/survey-8409-c/k1/k184-abil-t1.png",
+     "artifacts/survey-8409-c/k1/k185-icon2-restored.png"
+    ]
+   },
+   "outcome": "different/needs-fix",
+   "bead": "kuluu-next-vxne.27",
+   "note": "Items list, status icons and target marker were not captured. Elemental Seal in the Kuluu list is a fixture difference (BLM49 subjob)."
+  },
+  {
+   "id": "macro-books",
+   "gap": "macros: Macro books: rename, copy, paste and delete a book",
+   "inputs": [
+    "Macro book list: Copy book 1",
+    "Paste onto an empty book, Yes",
+    "Change Name, type text",
+    "Delete, Yes"
+   ],
+   "reference": "Copy works. Paste asks Yes/No and copies the macros and the name. Change Name appends typed text. Delete asks Yes/No, clears the macros and set titles, and keeps the list name.",
+   "kuluu": "Copy and Change Name do nothing.",
+   "outcome": "missing/needs-fix",
+   "bead": "kuluu-next-zdd.20"
+  },
+  {
+   "id": "macro-auto-translate",
+   "gap": "macros: Auto-translate phrases and non-ASCII text inside macro lines",
+   "inputs": [
+    "edit macro line 1, Tab (DirectInput and SDL)"
+   ],
+   "reference": "No picker opened by either route. Enter appended typed text to line 1 (undone by the USER restore).",
+   "kuluu": "No picker.",
+   "outcome": "inconclusive"
+  },
+  {
+   "id": "emote-reorder",
+   "gap": "communication: Emote List: reorder entries and persistence",
+   "inputs": [
+    "Emote List, Manual move /aim to row 3",
+    "close and reopen"
+   ],
+   "reference": "The new order is kept after close and reopen.",
+   "kuluu": "Numpad Add does nothing; no manual reorder.",
+   "outcome": "missing/needs-fix",
+   "bead": "kuluu-next-9c7g",
+   "note": "Persistence across relog not tested.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-8409-c/ref1/r150-emote.png",
+     "artifacts/survey-8409-c/ref1/r151-emote-moved.png"
+    ]
+   }
+  },
+  {
+   "id": "fullscreen-log",
+   "gap": "chat: Full-screen log channel selection by mouse or another control",
+   "inputs": [
+    "open the full-screen log",
+    "numpad +, numpad -, PageUp/PageDown, Home/End, Ctrl/Shift+Right",
+    "injected clicks on tabs"
+   ],
+   "reference": "Numpad + advances the channel tab. The other keys do nothing. Injected clicks did not select a tab (inconclusive).",
+   "kuluu": "No tab strip; numpad + and clicks do nothing.",
+   "outcome": "different/needs-fix (numpad +); pointer inconclusive",
+   "bead": "kuluu-next-0v2r",
+   "frames": {
+    "reference": [
+     "artifacts/survey-8409-c/ref1/r160-fulllog.png",
+     "artifacts/survey-8409-c/ref1/r161-click-say.png"
+    ]
+   }
+  },
+  {
+   "id": "chat-filter-say",
+   "gap": "Bead kuluu-next-vxne.4.1",
+   "inputs": [
+    "Chat Filters Say ON, exit",
+    "Say Hold, exit",
+    "Multi-window Vertical, Say lines under ON and Hold",
+    "restore Say OFF, Multi-window OFF"
+   ],
+   "reference": "Say ON sets server chars.chatfilters_1 to 1; Hold returns it to 0. No Say line was hidden under ON or Hold with Multi-window Vertical.",
+   "kuluu": "Say ON leaves chatfilters_1 at 0.",
+   "outcome": "different/needs-fix",
+   "bead": "kuluu-next-1yjl.20",
+   "note": "Single-window hiding was not paired on both sides. The Kuluu run was single-window, the reference run multi-window."
+  },
+  {
+   "id": "effects-scope",
+   "gap": "Bead kuluu-next-vxne.4.2",
+   "inputs": [
+    "Effects You->you ON, self Cure",
+    "All effects + You->you ON, idle out of battle, self Cure",
+    "All effects alone, self Cure",
+    "restore all OFF"
+   ],
+   "reference": "You->you ON keeps the casting sparkles and removes the result ring and aura. With All effects + You->you out of battle, the effects show. With All effects alone, the effects show.",
+   "kuluu": "You->you removes the casting particles too. All effects + You->you removes everything.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-8409-c/ref1/r144-effects-restored.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-8409-c/k1/k142-effects-restored.png"
+    ]
+   },
+   "outcome": "different/needs-fix",
+   "bead": "kuluu-next-vxne.4",
+   "note": "Screen shaking not tested: Comet needs BLM 94 main. In-battle scope not tested."
+  },
+  {
+   "id": "camera-axis",
+   "gap": "config: Third-person and first-person camera motion under each X/Y Normal/Inverted setting",
+   "inputs": [
+    "Mouse/Cam. Y Axis Normal vs Inverted, Up arrow"
+   ],
+   "reference": "Little pitch change under both settings.",
+   "kuluu": "Normal-axis frames are occluded by a wall.",
+   "outcome": "inconclusive",
+   "note": "Needs a camera readout (FFXI_MOTIONLOG as in vxne.7). Restored to Inverted (r122, k124)."
+  },
+  {
+   "id": "mouse-control-off",
+   "gap": "config: Config > Mouse/Cam.: Mouse Control OFF disables pointer targeting and camera drag",
+   "reference": "The in-game Config Mouse Control row offers only Type 1 and Type 2; there is no OFF.",
+   "evidence": "artifacts/feature-census-o1/mouse-cam-open.png; docs/feature-census-october-config-controls.json",
+   "outcome": "misdescribed (no OFF option in game)"
+  },
+  {
+   "id": "auto-disconnect",
+   "gap": "config: Config > Global: idle auto-disconnect timer logs the character out after the chosen minutes",
+   "inputs": [
+    "Config > Global Auto-Disconnect 10 minutes in both clients",
+    "no input from about 09:24:58Z (ref) and 09:25:07Z (Kuluu)",
+    "monitor every 60 s, then every 20 s after 8.5 min"
+   ],
+   "reference": "'Auto-disconnect in 60 seconds.' between 09:33:34Z and 09:34:34Z. 'Executing auto-disconnect.' between 09:34:34Z and 09:34:56Z. Then a dialog: 'There was no input within set time, so the program automatically disconnected itself from the game server. Now ending FINAL FANTASY XI and returning to PlayOnline.' [OK]. The process exited with code 0 before OK was pressed. The session row cleared about 1 minute later, and char_flags.disconnecting was left at 1 (restored).",
+   "kuluu": "No warning; stayed in_zone for 13.5 minutes idle.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-8409-c/ref1/ad-r549.png",
+     "artifacts/survey-8409-c/ref1/ad-r570.png",
+     "artifacts/survey-8409-c/ref1/ad-r592.png",
+     "artifacts/survey-8409-c/ref1/ad-r615.png",
+     "artifacts/survey-8409-c/ref1/ad-r636.png",
+     "artifacts/survey-8409-c/ref1/ad-r-final.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-8409-c/k1/ad-k549.png",
+     "artifacts/survey-8409-c/k1/ad-k570.png",
+     "artifacts/survey-8409-c/k1/ad-k592.png",
+     "artifacts/survey-8409-c/k1/ad-k615.png",
+     "artifacts/survey-8409-c/k1/ad-k636.png"
+    ]
+   },
+   "timing": "artifacts/survey-8409-c/ad-monitor.json",
+   "outcome": "missing/needs-fix",
+   "bead": "kuluu-next-vxne.28",
+   "note": "Timer reset by input and OFF not observed (kuluu-next-vxne.9.5)."
+  },
+  {
+   "id": "not-run",
+   "items": [
+    "Animation Frame Rate cadence (vxne.6.3)",
+    "HUD at other aspect ratios and window sizes (eww3; needs reference --window relaunches)",
+    "Macro set corruption notice (needs an isolated USER directory with a corrupted mcr file)",
+    "Window Effect and Window Type on the log (f6s0.44.2)"
+   ]
+  }
+ ]
+}
