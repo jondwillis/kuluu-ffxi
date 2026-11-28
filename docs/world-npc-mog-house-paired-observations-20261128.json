@@ -1,0 +1,444 @@
+{
+ "title": "World, NPC and Mog House paired observations (survey-8409-n)",
+ "date": "2026-11-28",
+ "actor": "survey-8409-n",
+ "identities": {
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "ffximain_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+   "app": "build/reference-november/build/Final Fantasy XI.app",
+   "profile": "baseline",
+   "profile_manifest": "build/reference-november/build/milestone-evidence/launches/baseline-yqe5y_kf/runtime/reference-profile.json",
+   "live_verified": false,
+   "window": "1280x720",
+   "control_port": 54390,
+   "character": "Surveytwor (charid 11, account 1008, lease account:sv2ref1114)",
+   "user_dir_note": "Character USER dir is the shared install build/game-installs/30261102_0/USER/b; its M23x00.MRK marker files changed during the marker trials (prior content unknown)."
+  },
+  "kuluu": {
+   "executable": "target/idx-survey-8409/debug/kuluu",
+   "sha256": "be28b1e6ca019a18a9a9dc2a956dee938606057dfe0d600165e44b6fe1c2569c",
+   "commit": "2d765263",
+   "settings": "minimal-ui Reference Minimum graphics, 30 FPS, baseline menu profile, FFXI_WINDOW_SIZE=1280x720, KULUU_WINDOW_HIDDEN=1, --mute",
+   "control": "key-drive 127.0.0.1:9690, agent socket /tmp/survey-8409-n.sock",
+   "character": "Surveytwon (charid 12, account 1009, lease account:sv2nat1114)"
+  },
+  "server": "shared xi-trial LSB (OrbStack containers xi-trial-*); no server clock change; GM commands as chat"
+ },
+ "fixture": {
+  "snapshot": "artifacts/survey-8409-n/characters-before-11.sql.private (sha256 34fae0011cd36a9769c805d959390dda76c630baf81a35d3b4d8febe392c889e), characters-before-12.sql.private (sha256 32b3355bbfd862fac9b4b28ba08d1b5035420ad80cb40e5d2c9b8d062df0d0b7); tables artifacts/survey-8409-n/snapshot-tables.json",
+  "restore": "artifacts/survey-8409-n/restore_characters.py 11 --apply and 12 --apply after both accounts were offline: PASS exact rows restored across 32 tables (UPDATE for chars, per-key child rows).",
+  "conquest": "conquest_system snapshot conquest-before.sql restored (conquest-restored.sql diff empty). The in-memory Ronfaure control stayed neutral until a server conquest refresh (bd memory conquest-tally-staging-20261128).",
+  "incidents": [
+   "Confirming Harvest on a GM-staged gardening pot crashed the shared map server (bd memory gardening-harvest-staging-crashes-map).",
+   "The reference /shutdown at the end unloaded the control addon but never logged out; after diagnostics (no logout on the map server, main loop running, parent exited) the owned PID 71602 got SIGTERM; the session cleared on server timeout."
+  ]
+ },
+ "logs": [
+  "artifacts/survey-8409-n/logs/ref-a.log",
+  "artifacts/survey-8409-n/logs/kul-a.log ... kul-d.log",
+  "artifacts/survey-8409-n/kpeer*/events.jsonl (Kuluu event logs)",
+  "artifacts/survey-8409-n/ref/marks.jsonl and kul/marks.jsonl (ordered inputs with timestamps)"
+ ],
+ "cases": [
+  {
+   "gap": "npc: Event choice grid with many rows: paging and default persistence",
+   "fixture": "!addallwarps; Southern San d'Oria home point crystal",
+   "inputs": [
+    "talk to the home point",
+    "Travel to another home point",
+    "scroll the region list down to wrap",
+    "pick a region, back out, reopen"
+   ],
+   "frames": [
+    "artifacts/survey-8409-n/ref/k00-hp.png",
+    "artifacts/survey-8409-n/kul/k00-hp.png",
+    "artifacts/survey-8409-n/ref/k01-scroll.png",
+    "artifacts/survey-8409-n/kul/k01-scroll.png",
+    "artifacts/survey-8409-n/ref/k02-region.png",
+    "artifacts/survey-8409-n/kul/k02-region.png",
+    "artifacts/survey-8409-n/ref/k03-d10.png",
+    "artifacts/survey-8409-n/kul/k03-d10.png",
+    "artifacts/survey-8409-n/ref/k04-dest.png",
+    "artifacts/survey-8409-n/kul/k04-dest.png",
+    "artifacts/survey-8409-n/ref/k05-back.png",
+    "artifacts/survey-8409-n/kul/k05-back.png",
+    "artifacts/survey-8409-n/ref/k06-reopen.png",
+    "artifacts/survey-8409-n/kul/k06-reopen.png",
+    "artifacts/survey-8409-n/ref/k07-region2.png",
+    "artifacts/survey-8409-n/kul/k07-region2.png",
+    "artifacts/survey-8409-n/ref/k08-wrap.png",
+    "artifacts/survey-8409-n/kul/k08-wrap.png"
+   ],
+   "outcome": "matched: same rows, order, scroll window and wrap; reopened menus start on the same row in both. Menu placement over the log is the existing 2okx difference."
+  },
+  {
+   "gap": "nameplate: GM name and icon",
+   "fixture": "!togglegm on each client",
+   "inputs": [
+    "!togglegm",
+    "view self and peer"
+   ],
+   "frames": [
+    "artifacts/survey-8409-n/ref/j00-pre.png",
+    "artifacts/survey-8409-n/kul/j00-pre.png",
+    "artifacts/survey-8409-n/ref/j01-refgm.png",
+    "artifacts/survey-8409-n/kul/j01-refgm.png",
+    "artifacts/survey-8409-n/ref/j02-sep.png",
+    "artifacts/survey-8409-n/kul/j02-sep.png",
+    "artifacts/survey-8409-n/ref/j03-sep.png",
+    "artifacts/survey-8409-n/kul/j03-sep.png",
+    "artifacts/survey-8409-n/ref/j04-sep.png",
+    "artifacts/survey-8409-n/kul/j04-sep.png",
+    "artifacts/survey-8409-n/ref/j05-kgm.png",
+    "artifacts/survey-8409-n/kul/j05-kgm.png",
+    "artifacts/survey-8409-n/ref/j06-kgm.png",
+    "artifacts/survey-8409-n/kul/j06-kgm.png",
+    "artifacts/survey-8409-n/kul/j10-kself.png"
+   ],
+   "outcome": "matched: GM icon and name presentation agree for self and peer."
+  },
+  {
+   "gap": "map: Map markers: persistence across a zone transition and logout/login",
+   "fixture": "Southern San d'Oria, manual marker 'Home' in slot 1",
+   "inputs": [
+    "Map > Markers > slot 1 > Mark > name 'Home'",
+    "zone to Port San d'Oria and back",
+    "log out and in"
+   ],
+   "frames": [
+    "artifacts/survey-8409-n/ref/o00-menu.png",
+    "artifacts/survey-8409-n/kul/o00-menu.png",
+    "artifacts/survey-8409-n/ref/o01-markers.png",
+    "artifacts/survey-8409-n/kul/o01-markers.png",
+    "artifacts/survey-8409-n/ref/o02-slot.png",
+    "artifacts/survey-8409-n/kul/o02-slot.png",
+    "artifacts/survey-8409-n/ref/o03-name.png",
+    "artifacts/survey-8409-n/kul/o03-name.png",
+    "artifacts/survey-8409-n/ref/o04-named.png",
+    "artifacts/survey-8409-n/kul/o04-named.png",
+    "artifacts/survey-8409-n/ref/p01-relog-mk.png",
+    "artifacts/survey-8409-n/kul/p01-relog-mk.png",
+    "artifacts/survey-8409-n/ref/p02-port-mk.png",
+    "artifacts/survey-8409-n/kul/p02-port-mk.png",
+    "artifacts/survey-8409-n/ref/p05-return-mk.png",
+    "artifacts/survey-8409-n/kul/p05-return-mk.png"
+   ],
+   "outcome": "matched: the manual marker persists across the zone change and relog in both. The reference cursor defaults to the first empty slot."
+  },
+  {
+   "gap": "map: City landmark annotation: repeat a tour, preserve manual markers and review marked city maps after relogging",
+   "fixture": "Rumoie (events 863/864), key item 385, manual 'Home' marker",
+   "inputs": [
+    "talk to Rumoie, accept the tour (repeat)",
+    "Map > Markers in Southern, Northern, Port San d'Oria",
+    "relog"
+   ],
+   "frames": [
+    "artifacts/survey-8409-n/ref/n00-rum.png",
+    "artifacts/survey-8409-n/kul/n00-rum.png",
+    "artifacts/survey-8409-n/ref/n01-rum.png",
+    "artifacts/survey-8409-n/kul/n01-rum.png",
+    "artifacts/survey-8409-n/ref/n02-rum.png",
+    "artifacts/survey-8409-n/kul/n02-rum.png",
+    "artifacts/survey-8409-n/ref/n10-accept.png",
+    "artifacts/survey-8409-n/kul/n10-accept.png",
+    "artifacts/survey-8409-n/ref/n11-tour6.png",
+    "artifacts/survey-8409-n/kul/n11-tour6.png",
+    "artifacts/survey-8409-n/ref/n12-tour14.png",
+    "artifacts/survey-8409-n/kul/n12-tour14.png",
+    "artifacts/survey-8409-n/ref/o10-after-tour.png",
+    "artifacts/survey-8409-n/kul/o10-after-tour.png",
+    "artifacts/survey-8409-n/ref/p01-relog-mk.png",
+    "artifacts/survey-8409-n/kul/p01-relog-mk.png",
+    "artifacts/survey-8409-n/ref/p05-return-mk.png",
+    "artifacts/survey-8409-n/kul/p05-return-mk.png",
+    "artifacts/survey-8409-n/ref/o13-north.png",
+    "artifacts/survey-8409-n/ref/o14-north-markers.png",
+    "artifacts/survey-8409-n/ref/o16-north-mk.png"
+   ],
+   "outcome": "different: the reference keeps only 'Home' in the slot list and draws landmarks as map dots; Kuluu fills slots 2-6 with the landmark names (kuluu-next-rvly.29). Rumoie's greeting resolves 'milord' in the reference; Kuluu shows '[milord/milady]' (kuluu-next-yxn4.41)."
+  },
+  {
+   "gap": "quests-roe: Fame level shown by NPCs and title changes from events",
+   "fixture": "!setfamelevel 0 9; Namonutice (event 31); title changer",
+   "inputs": [
+    "talk to Namonutice",
+    "change title via title changer",
+    "open Status > Profile"
+   ],
+   "frames": [
+    "artifacts/survey-8409-n/ref/q02-fame9.png",
+    "artifacts/survey-8409-n/kul/q02-fame9.png",
+    "artifacts/survey-8409-n/ref/q10-title.png",
+    "artifacts/survey-8409-n/kul/q10-title.png",
+    "artifacts/survey-8409-n/ref/q11.png",
+    "artifacts/survey-8409-n/kul/q11.png",
+    "artifacts/survey-8409-n/ref/q12.png",
+    "artifacts/survey-8409-n/kul/q12.png",
+    "artifacts/survey-8409-n/ref/q13-status.png",
+    "artifacts/survey-8409-n/kul/q13-status.png",
+    "artifacts/survey-8409-n/ref/q15-profile.png",
+    "artifacts/survey-8409-n/kul/q15-profile.png",
+    "artifacts/survey-8409-n/ref/q00.png",
+    "artifacts/survey-8409-n/ref/q01.png",
+    "artifacts/survey-8409-n/kul/q14m.png"
+   ],
+   "outcome": "Fame dialogue lines match except the gendered alternative (Sir/[Sir/Madam] style, kuluu-next-yxn4.41). Title change event completion matches; Profile display remains the existing 6cdn difference."
+  },
+  {
+   "gap": "quests-roe: Conquest: weekly tally and regional control change lines",
+   "fixture": "conquest_system rows staged via !updateconquest after reading commands/updateconquest.lua; restored after",
+   "inputs": [
+    "!updateconquest",
+    "zone in"
+   ],
+   "frames": [
+    "artifacts/survey-8409-n/ref/t00-cq2.png",
+    "artifacts/survey-8409-n/kul/t00-cq2.png",
+    "artifacts/survey-8409-n/ref/t01-tallystart.png",
+    "artifacts/survey-8409-n/kul/t01-tallystart.png",
+    "artifacts/survey-8409-n/ref/t02-control.png",
+    "artifacts/survey-8409-n/kul/t02-control.png",
+    "artifacts/survey-8409-n/ref/t03-control-back.png",
+    "artifacts/survey-8409-n/kul/t03-control-back.png"
+   ],
+   "outcome": "Tally and control-change text matches; colour and second-line indent differ (existing row combat: Zone-in conquest update lines, kuluu-next-byma)."
+  },
+  {
+   "gap": "quests-roe: Records of Eminence: repeatable objective and blocked rewards",
+   "fixture": "!exec xi.roe.onRecordTrigger(player,12,{progress=200,claim=true}) twice (record 12 repeatable, roe_records.lua)",
+   "inputs": [
+    "claim record 12",
+    "claim record 12 again"
+   ],
+   "frames": [
+    "artifacts/survey-8409-n/ref/u00-roe1.png",
+    "artifacts/survey-8409-n/kul/u00-roe1.png",
+    "artifacts/survey-8409-n/ref/u01-roe2.png",
+    "artifacts/survey-8409-n/kul/u01-roe2.png"
+   ],
+   "outcome": "different: the reference prints 'You have completed the following Records of Eminence objective: Vanquish Multiple Enemies I.' before the sparks, limit point and repeat lines; Kuluu drops that line both times (0 matches in kpeer/events.jsonl). Sparks totals (3000 first-time bonus, 1000 repeat, total 4000), 5000 limit points and 'This objective may be repeated...' match. Blocked (full-inventory) reward not run."
+  },
+  {
+   "gap": "npc: Dialogue interrupted by combat, logout or zoning",
+   "fixture": "Southern San d'Oria home point event; GM forced warp; Namonutice dialogue",
+   "inputs": [
+    "open an event, GM !pos the character away (l00-l01)",
+    "during Namonutice's waiting line press Space and type /wave (s00/s01)"
+   ],
+   "frames": [
+    "artifacts/survey-8409-n/ref/l00-ev.png",
+    "artifacts/survey-8409-n/kul/l00-ev.png",
+    "artifacts/survey-8409-n/ref/l01-z1.png",
+    "artifacts/survey-8409-n/kul/l01-z1.png",
+    "artifacts/survey-8409-n/ref/l01-z2.png",
+    "artifacts/survey-8409-n/kul/l01-z2.png",
+    "artifacts/survey-8409-n/ref/l01-z3.png",
+    "artifacts/survey-8409-n/kul/l01-z3.png",
+    "artifacts/survey-8409-n/ref/l01-z4.png",
+    "artifacts/survey-8409-n/kul/l01-z4.png",
+    "artifacts/survey-8409-n/ref/l01-z5.png",
+    "artifacts/survey-8409-n/kul/l01-z5.png",
+    "artifacts/survey-8409-n/ref/l01-z6.png",
+    "artifacts/survey-8409-n/kul/l01-z6.png",
+    "artifacts/survey-8409-n/kul/l02-ev.png",
+    "artifacts/survey-8409-n/kul/l03-z1.png",
+    "artifacts/survey-8409-n/kul/l03-z6.png",
+    "artifacts/survey-8409-n/ref/s01-ref-dialog-chat.png",
+    "artifacts/survey-8409-n/kul/s00-space.png",
+    "artifacts/survey-8409-n/ref/l04-typing.png",
+    "artifacts/survey-8409-n/ref/l05-after.png"
+   ],
+   "outcome": "Forced warp during an event: matched (event closes, zone change completes). Chat line during a waiting event line: reference opens it, Kuluu does not (kuluu-next-yxn4.49). Combat interruption and /logout during an event not run."
+  },
+  {
+   "gap": "npc: Event text entry (string input) in an event",
+   "fixture": "!completequest 3 10; Lower Jeuno !pos -13 -6 -40 245; Chululu (Rubbish_Day.lua event 199)",
+   "inputs": [
+    "talk to Chululu (Collect Tarut Cards re-offer: accept, card lines)",
+    "!completequest 3 10; talk again",
+    "Enter; Up to 'Yes, please.'; Enter; Enter at the Password line",
+    "reference: type 'Surveytwon', Enter"
+   ],
+   "frames": [
+    "artifacts/survey-8409-n/ref/v00-chululu-open.png",
+    "artifacts/survey-8409-n/kul/v00-chululu-open.png",
+    "artifacts/survey-8409-n/ref/v01-chululu-adv.png",
+    "artifacts/survey-8409-n/kul/v01-chululu-adv.png",
+    "artifacts/survey-8409-n/ref/v02-chululu-help.png",
+    "artifacts/survey-8409-n/kul/v02-chululu-help.png",
+    "artifacts/survey-8409-n/ref/v03-chululu-1.png",
+    "artifacts/survey-8409-n/kul/v03-chululu-1.png",
+    "artifacts/survey-8409-n/ref/v03-chululu-3.png",
+    "artifacts/survey-8409-n/kul/v03-chululu-3.png",
+    "artifacts/survey-8409-n/ref/v04-chululu-end.png",
+    "artifacts/survey-8409-n/kul/v04-chululu-end.png",
+    "artifacts/survey-8409-n/ref/v05-chululu-talk2.png",
+    "artifacts/survey-8409-n/kul/v05-chululu-talk2.png",
+    "artifacts/survey-8409-n/ref/v06-compat-1.png",
+    "artifacts/survey-8409-n/kul/v06-compat-1.png",
+    "artifacts/survey-8409-n/ref/v07-compat-yes.png",
+    "artifacts/survey-8409-n/kul/v07-compat-yes.png",
+    "artifacts/survey-8409-n/ref/v08-compat-next.png",
+    "artifacts/survey-8409-n/kul/v08-compat-next.png",
+    "artifacts/survey-8409-n/ref/v09-ref-typed.png",
+    "artifacts/survey-8409-n/ref/v10-ref-partner.png",
+    "artifacts/survey-8409-n/ref/v11-ref-end.png"
+   ],
+   "outcome": "missing: dialogue, menus and default cursors match up to the Password line. Reference opens a 'Password:' input bar and replies 'Well, not bad. Just don't expectaru too much.' to a nearby player's name; Kuluu prints 'Cutscene error: event 199 in zone 245 stalled at 0x71 (offset 294, unsupported opcode); cancelled.' (kuluu-next-yxn4.48). Census find: the Collect Tarut Cards re-offer and card grant lines match (card type random)."
+  },
+  {
+   "gap": "mog-house: Gardening: feed a crystal, growth stage examine, harvest and dry/abandon",
+   "fixture": "Brass flowerpot 217 placed, herb seeds sown, ExData stage staged via !exec setExData",
+   "inputs": [
+    "Mog House > Gardening > Mog Safe > pot",
+    "Feed Crystal",
+    "Examine",
+    "stage 10: Harvest (crash on confirm)",
+    "stage 6: Dry Flowers",
+    "Empty Pot"
+   ],
+   "frames": [
+    "artifacts/survey-8409-n/ref/c05-pot.png",
+    "artifacts/survey-8409-n/ref/c06-potmenu.png",
+    "artifacts/survey-8409-n/ref/c07-examine.png",
+    "artifacts/survey-8409-n/ref/c14-feed.png",
+    "artifacts/survey-8409-n/ref/c15-crystals.png",
+    "artifacts/survey-8409-n/ref/c16-feedconfirm.png",
+    "artifacts/survey-8409-n/ref/c17-fed.png",
+    "artifacts/survey-8409-n/ref/c18-examine-fed.png",
+    "artifacts/survey-8409-n/ref/c20-mature.png",
+    "artifacts/survey-8409-n/ref/c21-harvest.png",
+    "artifacts/survey-8409-n/ref/d12-pot6.png",
+    "artifacts/survey-8409-n/ref/d13-dry.png",
+    "artifacts/survey-8409-n/ref/d14-dried.png",
+    "artifacts/survey-8409-n/ref/d15-driedmenu.png",
+    "artifacts/survey-8409-n/ref/d16-empty.png",
+    "artifacts/survey-8409-n/ref/d17-emptied.png",
+    "artifacts/survey-8409-n/kul/c04-gard.png",
+    "artifacts/survey-8409-n/kul/c05-pot.png",
+    "artifacts/survey-8409-n/kul/c06-potmenu.png",
+    "artifacts/survey-8409-n/kul/c13-pot-s4.png"
+   ],
+   "outcome": "missing: Kuluu stays on the Mog Safe chooser and opens no pot. Reference Feed, Examine, Harvest prompt, Dry and Empty lines recorded (kuluu-next-f6s0.24.4.1). Reference harvest result unobserved (map crash)."
+  },
+  {
+   "gap": "mog-house: Mannequin: dress a mannequin and its pose",
+   "fixture": "Hume male mannequin in Mog Safe; !posemannequin (commands/posemannequin.lua)",
+   "inputs": [
+    "Layout > Mog Safe > mannequin > place",
+    "placed-mannequin menu > Equip",
+    "!posemannequin 1 1 Surveytwor"
+   ],
+   "frames": [
+    "artifacts/survey-8409-n/ref/f07-mq.png",
+    "artifacts/survey-8409-n/ref/f08-mqplace.png",
+    "artifacts/survey-8409-n/ref/f09-mqplaced.png",
+    "artifacts/survey-8409-n/ref/f10-mqmenu.png",
+    "artifacts/survey-8409-n/ref/f11-mqequip.png",
+    "artifacts/survey-8409-n/ref/f12-mqbody.png",
+    "artifacts/survey-8409-n/ref/f13-pose.png",
+    "artifacts/survey-8409-n/ref/f14-room.png",
+    "artifacts/survey-8409-n/kul/e01-layout.png",
+    "artifacts/survey-8409-n/kul/f02-layout.png",
+    "artifacts/survey-8409-n/kul/f04.png",
+    "artifacts/survey-8409-n/kul/f05-list.png",
+    "artifacts/survey-8409-n/kul/f06-list.png"
+   ],
+   "outcome": "Reference: placed-mannequin menu Equip / Rearrange / Remove / Layout / Remove All; Equip opens a slot grid (Main Sub Range / Head / Body Hands / Legs Feet / Unequip All) with 'Change the equipment on your mannequin.' and an empty item list ('Select an item.'). No dressed result or visible pose change was observed. Kuluu Layout has no furnishing list, so no mannequin can be placed (existing rows, kuluu-next-f6s0.24.3 / f6s0.24.3.2)."
+  },
+  {
+   "gap": "mog-house: Furniture layout: attempt to rotate an already placed wall furnishing and verify orientation",
+   "fixture": "wall clock placed via reference Layout",
+   "inputs": [
+    "Layout > clock > place",
+    "placed menu > Rearrange",
+    "probe keys: Insert/Delete/Home/End/PageUp/PageDown/Tab/Space, numpad 0, q/e/r/z/x/c/v, brackets, comma, period, slash, Ctrl+Left"
+   ],
+   "frames": [
+    "artifacts/survey-8409-n/ref/g03-clock.png",
+    "artifacts/survey-8409-n/ref/g04-clockplace.png",
+    "artifacts/survey-8409-n/ref/g05-clockplaced.png",
+    "artifacts/survey-8409-n/ref/g06-clockmenu.png",
+    "artifacts/survey-8409-n/ref/g07-rearr.png",
+    "artifacts/survey-8409-n/ref/g08-insert.png",
+    "artifacts/survey-8409-n/ref/g08-delete.png",
+    "artifacts/survey-8409-n/ref/g08-home.png",
+    "artifacts/survey-8409-n/ref/g08-end.png",
+    "artifacts/survey-8409-n/ref/g08-pageup.png",
+    "artifacts/survey-8409-n/ref/g08-pagedown.png",
+    "artifacts/survey-8409-n/ref/g15-q.png",
+    "artifacts/survey-8409-n/ref/g15-e.png",
+    "artifacts/survey-8409-n/ref/g15-r.png"
+   ],
+   "outcome": "Reference: placed wall clock menu Rearrange / Remove / Layout / Remove All; Rearrange shows a wall-plane frame; none of the probed keys changed the clock orientation (floor table and bed probes g11/g14 for comparison). Kuluu cannot place furniture (Layout list missing, kuluu-next-f6s0.24.3)."
+  },
+  {
+   "gap": "mog-house: Mog Patio: use a design plan, select the eligible style and visit the remodeled second floor",
+   "fixture": "mhflag 2F unlocked (globals/moghouse.lua), design plan",
+   "inputs": [
+    "reference remodel via Moogle",
+    "visit 2F"
+   ],
+   "frames": [
+    "artifacts/survey-8409-n/ref/h00-remodel.png",
+    "artifacts/survey-8409-n/ref/h01-patio.png",
+    "artifacts/survey-8409-n/ref/h02-patio-done.png"
+   ],
+   "outcome": "Reference remodel observed ('Your second floor has been successfully remodeled.'); Kuluu half not run (Kuluu Remodel is kuluu-next-f6s0.24.6)."
+  },
+  {
+   "gap": "mog-house: Mog House return camera framing after the loading overlay clears",
+   "fixture": "Mog House 1F/2F, door menus",
+   "inputs": [
+    "1F door > Change floors (to 2F)",
+    "2F door > Change floors (to 1F)"
+   ],
+   "frames": [
+    "artifacts/survey-8409-n/ref/h03-door.png",
+    "artifacts/survey-8409-n/ref/h05-doormenu.png",
+    "artifacts/survey-8409-n/ref/h06-up-1.png",
+    "artifacts/survey-8409-n/ref/h06-up-6.png",
+    "artifacts/survey-8409-n/ref/h10-offaxis.png",
+    "artifacts/survey-8409-n/ref/h11-2fdoormenu.png",
+    "artifacts/survey-8409-n/ref/h12-down-1.png",
+    "artifacts/survey-8409-n/ref/h12-down-12.png",
+    "artifacts/survey-8409-n/kul/h20-door.png",
+    "artifacts/survey-8409-n/kul/h23-doormenu.png",
+    "artifacts/survey-8409-n/kul/h24-up-1.png",
+    "artifacts/survey-8409-n/kul/h24-up-8.png",
+    "artifacts/survey-8409-n/kul/h25-offaxis.png",
+    "artifacts/survey-8409-n/kul/h26-menu.png",
+    "artifacts/survey-8409-n/kul/h27-down-1.png",
+    "artifacts/survey-8409-n/kul/h27-down-10.png"
+   ],
+   "outcome": "Reference returns to 1F (h12-down-12). Kuluu's 2F door menu 'Where to?' has three rows (no 'Select an area to exit to.', no Area help bar); its 'Change floors' row went to Mog Garden with a server 'Error executing: stack index 2, expected string, received number' line (kul/h27-down-10.png), so the 1F return framing could not be compared (kuluu-next-f6s0.24.5)."
+  },
+  {
+   "gap": "content: Venture Roll (both gaps)",
+   "fixture": "Lower Jeuno Game Table",
+   "inputs": [
+    "talk to the Game Table"
+   ],
+   "frames": [
+    "artifacts/survey-8409-n/ref/r00-gametable.png",
+    "artifacts/survey-8409-n/ref/r01-gametable.png",
+    "artifacts/survey-8409-n/kul/r00-gametable.png"
+   ],
+   "outcome": "blocked: /server/scripts/zones/Lower_Jeuno/npcs/Game_Table.lua is a TODO stub; Venture Roll is unimplemented on the trial server."
+  }
+ ],
+ "not_run": {
+  "audio (Mog House music, Orchestrion)": "needs the silent sound-effect log kuluu-next-zm81.1 (in progress under implement-a221)",
+  "config (Furniture Camera Collision, Character Models Displayed)": "retrial:config was held by survey-8409-m during the session",
+  "content: Lucky Roll wager/tally": "retrial:content was held by survey-8409-m; Rabao/npcs/Mileon.lua implements event 100",
+  "npc: NPC title selection announcement/daily random": "globals/title_changer.lua has no nearby announcement or daily random selection",
+  "npc: Gobbie Mystery Box (3 gaps)": "globals/gobbie_mystery_box.lua gates on character age (getTimeCreated vs GOBBIE_BOX_MIN_AGE) and marks point trade TODO",
+  "jobs: Job unlock quest": "not reached in budget",
+  "npc: Repeat greeting and disabled answer rows": "not reached in budget",
+  "quests-roe: Unity ranking/search": "not reached in budget",
+  "zone: Zone line refused while engaged": "not reached in budget; the Kuluu harness could not walk (key holds did not move the character)"
+ }
+}
