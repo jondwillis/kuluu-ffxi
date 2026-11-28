@@ -1,0 +1,636 @@
+{
+ "schema_version": 1,
+ "worker": "survey-8409-d",
+ "date": "2026-11-28",
+ "scope": "GM-staged solo combat gap set (artifacts/census-triage-8409/d-gaps.json, fixture group solo-combat-gm) and the Bandersnatch Howling fine timing row (kuluu-next-w7r7).",
+ "identity": {
+  "reference": {
+   "commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "dirty": "",
+   "app_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+   "game": "30261102_0",
+   "ffximain_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+   "profile": "baseline",
+   "profile_manifests": [
+    "build/reference-november/build/milestone-evidence/launches/baseline-84_kvj2i/runtime/reference-profile.json",
+    "build/reference-november/build/milestone-evidence/launches/baseline-dhblv6tm/runtime/reference-profile.json"
+   ],
+   "flags": "--fps-divisor 2 --nameplates off --nameplate-scale 1 --ui-aspect off --draw-distance 1x1 --lod game --cexi off, empty texture and DAT overrides; fx.txt sha256 b7ba3ab8 (generated baseline)",
+   "window": [
+    1280,
+    720
+   ],
+   "control_port": 54374,
+   "account": "sv3ref1114",
+   "character": "Surveythrr (char 13)"
+  },
+  "kuluu": {
+   "commit": "2d765263",
+   "binary": "target/idx-survey-8409/debug/kuluu",
+   "binary_sha256": "be28b1e6ca019a18a9a9dc2a956dee938606057dfe0d600165e44b6fe1c2569c",
+   "window": "FFXI_WINDOW_SIZE=1280x720 (captures 2560x1440 on the Retina host)",
+   "menu_profile": "baseline",
+   "account": "sv3nat1114",
+   "character": "Surveythrn (char 14)",
+   "ui_settings": "run-client minimal-ui: Reference Minimum, 30 FPS, UI scale 1.0, isolated settings; KULUU_WINDOW_HIDDEN=1 because the host screen was locked",
+   "timing_settings": {
+    "graphics_profile": "saved",
+    "HOME": "artifacts/survey-8409-d/home",
+    "graphics_json_input": "artifacts/monster-families-cdx27/batch3/saved-graphics.json sha256 64052bed161a2e591e308580f7a914f6410cba78b7582e9c3f974f31b2344df3",
+    "graphics_json_persisted_sha256": "434078c45f170bb75e578fcc506a227faa5cd4e171db706a09d87e3a5ab7577a (value-equal to input; same as batch3 runtime file)",
+    "effective": "Low preset, Reference fidelity, 30 FPS cap, AA off, Vanilla filtering and lights, bloom 0, UI scale 1.0",
+    "env": "RUST_LOG=info,clip=debug,combat=debug KULUU_CLIP_LOG=1 KULUU_SCREENSHOT_PROVENANCE=1 KULUU_SCREENSHOT_BURST=1 KULUU_WINDOW_HIDDEN=1"
+   }
+  },
+  "server": "xi-trial (OrbStack), LandSandBoat map image on Docker context orbstack; no clock changes"
+ },
+ "fixture": {
+  "recipe": "kuluu-next-zm81.1 comment by survey-e366c (2026-11-17), adapted: both characters at West Ronfaure (-500,-48,224) and (-500,-48,232) because survey-8409-a used the recipe spot; GM commands in chat; mobs 17186892 (reference) and 17186894/17186885 (Kuluu) moved next to the characters with NO_MOVE and Unkillable; second mobs 17186958/17186906 for /attack switching.",
+  "snapshots": "artifacts/survey-8409-d/characters-before-13.sql.private, artifacts/survey-8409-d/characters-before-14.sql.private (32 tables each); restore tool artifacts/survey-8409-d/restore_characters.py",
+  "restoration": "After each client session: both accounts offline, restore_characters.py 13/14 --apply, then dry run shows no changed tables (PASS exact rows across 32 tables). Mobs 17186892, 17186894, 17186958, 17186906 reset (Unkillable false, NO_MOVE 0) and despawned; 17186885 had despawned on its own. Hound 17580063 auto-attack re-enabled and disengaged; HP 536 and TP 0 read back.",
+  "input_log": "artifacts/survey-8409-d/ref/marks.jsonl and artifacts/survey-8409-d/kul/marks.jsonl (timestamped chat, keys and shots per client)"
+ },
+ "cases": [
+  {
+   "case": "b01-skillup",
+   "inputs": [
+    "!changejob RDM 99",
+    "!changesjob WAR 49",
+    "!capallskills",
+    "!setskill 3 150",
+    "!setskill 2 200",
+    "!setskill 35 250"
+   ],
+   "frames": [
+    "artifacts/survey-8409-d/ref/b01-skillup.png",
+    "artifacts/survey-8409-d/kul/b01-skillup.png"
+   ],
+   "outcome": "Reference: 'Surveythrr's sword skill reaches level 150.' and lower-case skill names (enfeebling magic, hand-to-hand, guard). Kuluu capitalises the skill names. Existing row 'combat: Skill-name case in skill-rise lines' (ynvc) re-observed."
+  },
+  {
+   "case": "b05-combatskl / b06-magicskl",
+   "inputs": [
+    "Main menu > Status > Combat Skills",
+    "Magic Skl."
+   ],
+   "frames": [
+    "artifacts/survey-8409-d/ref/b05-combatskl.png",
+    "artifacts/survey-8409-d/kul/b05-combatskl.png",
+    "artifacts/survey-8409-d/ref/b06-magicskl.png",
+    "artifacts/survey-8409-d/kul/b06-magicskl.png"
+   ],
+   "outcome": "Combat Skills values identical. Reference draws capped values (334/265/300) in blue; Kuluu draws all values white. Magic Skl. opens a grid with blue capped values in the reference; Kuluu opens no panel (existing missing row, 2mo6)."
+  },
+  {
+   "case": "c01-many",
+   "inputs": [
+    "!deleffect 47/48/88/170 on Kuluu (pre-existing effects)",
+    "!addeffect 33..75 (32 effects) 1 1200 on both"
+   ],
+   "frames": [
+    "artifacts/survey-8409-d/ref/c01-many.png",
+    "artifacts/survey-8409-d/kul/c01-many.png"
+   ],
+   "outcome": "Both cap at 32 icons in the same order. Reference wraps 9 icons per row; Kuluu wraps 16. Reference labels expiry-0 effects ('99h' under Blink, '19m' under Regen/Refresh); Kuluu shows no label for them."
+  },
+  {
+   "case": "c04-c13 timer display",
+   "inputs": [
+    "Main menu > Config > Misc. 3 > Timer Display OFF",
+    "check icons",
+    "restore ON"
+   ],
+   "frames": [
+    "artifacts/survey-8409-d/ref/c06-timeroff-page.png",
+    "artifacts/survey-8409-d/kul/c06-timeroff-page.png",
+    "artifacts/survey-8409-d/ref/c07-timeroff-icons.png",
+    "artifacts/survey-8409-d/kul/c07-timeroff-icons.png",
+    "artifacts/survey-8409-d/ref/c13-on.png",
+    "artifacts/survey-8409-d/kul/c13-on.png"
+   ],
+   "outcome": "Timer Display OFF removes the countdown labels in both; ON restores them. Side observation: the reference Config category list reopens on Misc. 3; Kuluu reopens on Gameplay."
+  },
+  {
+   "case": "d01-flash",
+   "inputs": [
+    "!addeffect 40 1 25 (Protect, 25 s) on both",
+    "dense capture bursts until removal"
+   ],
+   "frames": [
+    "artifacts/survey-8409-d/ref/d01-flash/",
+    "artifacts/survey-8409-d/kul/d01-flash/"
+   ],
+   "outcome": "Reference icon pulses dim/bright from about 11.7 s after the add until server removal at about 27 s; its seconds label stops at 6 and is hidden for the final seconds. Kuluu has no pulse and counts 5..1."
+  },
+  {
+   "case": "e01-e04, s04 petrification and stun",
+   "inputs": [
+    "!addeffect 7 1 20 / !addeffect 10 1 12, then 60 s",
+    "hold walk keys 1.2 s (reference w and a; Kuluu numpad8 and numpad4)",
+    "open main menu"
+   ],
+   "frames": [
+    "artifacts/survey-8409-d/ref/e01-petrify.png",
+    "artifacts/survey-8409-d/kul/e01-petrify.png",
+    "artifacts/survey-8409-d/ref/s04-eff7.png",
+    "artifacts/survey-8409-d/kul/s04-eff7.png",
+    "artifacts/survey-8409-d/ref/s04-eff10.png",
+    "artifacts/survey-8409-d/kul/s04-eff10.png"
+   ],
+   "outcome": "GM-applied: neither client greys the model or draws stun stars; both hold position; the main menu opens. Mob-inflicted petrification/stun was not staged."
+  },
+  {
+   "case": "f01-f05, s03 sleep",
+   "inputs": [
+    "!addeffect 2 1 25 (and 90)",
+    "hold each walk key 1.2 s in four directions",
+    "main and action menus",
+    "/ma \"Cure\" <me>"
+   ],
+   "frames": [
+    "artifacts/survey-8409-d/ref/f01-sleep.png",
+    "artifacts/survey-8409-d/kul/f01-sleep.png",
+    "artifacts/survey-8409-d/ref/f04-sleep-cure.png",
+    "artifacts/survey-8409-d/kul/f04-sleep-cure.png",
+    "artifacts/survey-8409-d/ref/s03-sleep-walk.png",
+    "artifacts/survey-8409-d/kul/s03-sleep-walk.png"
+   ],
+   "outcome": "Both hold position in all four directions, open the main and action menus and refuse /ma Cure without a line. Awake control casts in both (f05)."
+  },
+  {
+   "case": "charm-recheck (s02); f06-f08 superseded",
+   "inputs": [
+    "!addeffect 14 1 150 on both",
+    "hold each walk key 1.2 s: reference w/s/a/d, Kuluu numpad8/2/4/6; read reference state position and Kuluu self_pose"
+   ],
+   "frames": [
+    "artifacts/survey-8409-d/ref/s02-charm-walk.png",
+    "artifacts/survey-8409-d/kul/s02-charm-walk.png"
+   ],
+   "outcome": "Uncharmed control: 1.2 s moves the reference 6.3 yalms and Kuluu 5.4 yalms. Charmed: the reference stays at (-128.69, 267.28) for all four keys; Kuluu moves 6.8, 6.6, 5.9 and 6.4 yalms. Menu opens and no cast in both (f07, f08). The f06 attempt used an 80 ms reference tap and is not used for the verdict.",
+   "measurements": {
+    "reference_charmed": "(-128.69,267.28) before and after each of w,s,a,d",
+    "kuluu_charmed": [
+     [
+      -129.3,
+      267.3
+     ],
+     [
+      -126.8,
+      273.66
+     ],
+     [
+      -129.31,
+      267.31
+     ],
+     [
+      -134.34,
+      264.05
+     ],
+     [
+      -131.66,
+      269.87
+     ]
+    ]
+   }
+  },
+  {
+   "case": "h01-ws-lowtp",
+   "inputs": [
+    "!tp 0 <name>",
+    "/attack <t>",
+    "/ws \"Fast Blade\" <t>"
+   ],
+   "frames": [
+    "artifacts/survey-8409-d/ref/h01-ws-lowtp.png",
+    "artifacts/survey-8409-d/kul/h01-ws-lowtp.png"
+   ],
+   "outcome": "Both print '<name> does not have enough TP.' in yellow."
+  },
+  {
+   "case": "h02-h06 attack switch",
+   "inputs": [
+    "second mob placed with NO_MOVE/Unkillable",
+    "Tab / <stnpc> / /attack <t> on the second mob while engaged"
+   ],
+   "frames": [
+    "artifacts/survey-8409-d/ref/h03-tab2.png",
+    "artifacts/survey-8409-d/kul/h03-tab2.png",
+    "artifacts/survey-8409-d/ref/h06-attack2.png"
+   ],
+   "outcome": "Not resolved. Kuluu Tab while engaged did not move the target to the second mob; the reference control target call returned a placeholder index and the engaged command menu kept reopening. No paired switch was observed."
+  },
+  {
+   "case": "i01-dodge",
+   "inputs": [
+    "!addeffect 49 1 40 (reference) / 49 1 30 (Kuluu), Perfect Dodge",
+    "mob attacks"
+   ],
+   "frames": [
+    "artifacts/survey-8409-d/ref/i01-dodge.png",
+    "artifacts/survey-8409-d/kul/i01-dodge.png"
+   ],
+   "outcome": "Both print '<name> dodges the attack.' Reference draws the line white; Kuluu yellow (covered by 'combat: Combat log colours by message class', ynvc)."
+  },
+  {
+   "case": "j01-spikes",
+   "inputs": [
+    "!addeffect 94 20 60 (Enfire) and !addeffect 34 30 60 (Blaze Spikes) on both",
+    "mob attacks; character auto-attacks"
+   ],
+   "frames": [
+    "artifacts/survey-8409-d/ref/j01-spikes.png",
+    "artifacts/survey-8409-d/kul/j01-spikes.png"
+   ],
+   "outcome": "Both print 'Additional effect: The Forest Hare takes 20 additional points of damage.' and '<name>'s spikes deal 30 points of damage to the Forest Hare.'"
+  },
+  {
+   "case": "k01-k02 drain",
+   "inputs": [
+    "!changejob DRK 99",
+    "!addspell 245, 247",
+    "/ma \"Drain\" <t>",
+    "/ma \"Aspir\" <t>"
+   ],
+   "frames": [
+    "artifacts/survey-8409-d/ref/k01-drain.png",
+    "artifacts/survey-8409-d/kul/k01-drain.png",
+    "artifacts/survey-8409-d/ref/k02-aspir.png",
+    "artifacts/survey-8409-d/kul/k02-aspir.png"
+   ],
+   "outcome": "Both print '<name> casts Drain.' then '0 HP drained from the Forest Hare.' Aspir did not complete in either client; Absorb spells were not staged."
+  },
+  {
+   "case": "l01-l03 thief",
+   "inputs": [
+    "!changejob THF 99",
+    "/ja \"Steal\" <t>",
+    "!exec player:resetRecasts()",
+    "/ja \"Steal\" <t>",
+    "/ja \"Sneak Attack\" <me>"
+   ],
+   "frames": [
+    "artifacts/survey-8409-d/ref/l01-steal.png",
+    "artifacts/survey-8409-d/kul/l01-steal.png",
+    "artifacts/survey-8409-d/ref/l02-steal2.png",
+    "artifacts/survey-8409-d/kul/l02-steal2.png",
+    "artifacts/survey-8409-d/ref/l03-sa.png",
+    "artifacts/survey-8409-d/kul/l03-sa.png"
+   ],
+   "outcome": "Both print 'uses Steal.' then 'steals a San d'Orian carrot from the Forest Hare.' (item name green), then 'fails to steal from the Forest Hare.' after the recast reset; both print 'uses Sneak Attack.' Trick Attack needs a party member and was not staged. Side observation: after !changejob the reference Target box drops 'Locked'; Kuluu keeps it."
+  },
+  {
+   "case": "m01-m04 dual wield",
+   "inputs": [
+    "!changejob NIN 99",
+    "!additem 16465 2",
+    "/equip main \"Bronze Knife\"",
+    "/equip sub \"Bronze Knife\"",
+    "!changejob WAR 99",
+    "/equip sub \"Bronze Knife\""
+   ],
+   "frames": [
+    "artifacts/survey-8409-d/ref/m02-dw-nin.png",
+    "artifacts/survey-8409-d/kul/m02-dw-nin.png",
+    "artifacts/survey-8409-d/kul/m03-dw-nin-retry.png",
+    "artifacts/survey-8409-d/ref/m04-dw-war.png",
+    "artifacts/survey-8409-d/kul/m04-dw-war.png"
+   ],
+   "outcome": "Reference NIN equips the second knife in Sub with two 'Equipment changed.' lines; WAR prints 'You need the Dual Wield ability to equip that as a sub-weapon.' and 'You were unable to change your equipped items.' (mode 123). Kuluu /equip sub does nothing and prints nothing in both cases."
+  },
+  {
+   "case": "n01-n02 capture image",
+   "inputs": [
+    "!additem 18721, 18722 12",
+    "equip Soultrapper (ranged) and Blank Soul Plate (ammo)",
+    "/item \"Soultrapper\" <t>"
+   ],
+   "frames": [
+    "artifacts/survey-8409-d/ref/n02-soul.png",
+    "artifacts/survey-8409-d/kul/n02-soul.png"
+   ],
+   "outcome": "Reference: 'Surveythrr uses a Soultrapper.' then 'Surveythrr has successfully recorded the target's image onto a soul plate.' Kuluu sends nothing and prints nothing. The failure line was not observed."
+  },
+  {
+   "case": "o01-o03 block and guard",
+   "inputs": [
+    "PLD 99 with Lauan Shield, SHIELDBLOCKRATE 95, EVA -2000, /attack",
+    "MNK 99 with GUARD_PERCENT 95"
+   ],
+   "frames": [
+    "artifacts/survey-8409-d/ref/o02-block.png",
+    "artifacts/survey-8409-d/kul/o02-block.png",
+    "artifacts/survey-8409-d/ref/o03-guard.png",
+    "artifacts/survey-8409-d/kul/o03-guard.png"
+   ],
+   "outcome": "Kuluu action events show 14 Block and 1 Guard resolutions. Both clients print blocked and guarded hits as the ordinary 'The Forest Hare hits <name> for N points of damage.' line with no distinct block/guard line. Counter and parry lines also match."
+  },
+  {
+   "case": "p01-p05 weapon skills",
+   "inputs": [
+    "!setskill 3 175 <name>",
+    "!addallweaponskills <name>",
+    "Main menu > Abilities > Weapon Skills"
+   ],
+   "frames": [
+    "artifacts/survey-8409-d/ref/p02-learn.png",
+    "artifacts/survey-8409-d/kul/p02-learn.png",
+    "artifacts/survey-8409-d/ref/p05-ws.png",
+    "artifacts/survey-8409-d/kul/p05-ws.png"
+   ],
+   "outcome": "Both print '<name> learns \"Spirits Within\"!' and list the same 10 sword weapon skills (Fast Blade .. Chant du Cygne) with an Option/Sort/Manual box. Side observation (p04): Abilities > Mount is enabled in the reference and greyed in Kuluu."
+  },
+  {
+   "case": "q01-q05 natural defeat and level-down",
+   "inputs": [
+    "!setplayerlevel <name> 50",
+    "!takexp 7790 <name>",
+    "EVA -2000",
+    "!deleffect <name> 42",
+    "!hp 1 <name>",
+    "mob kills the character"
+   ],
+   "frames": [
+    "artifacts/survey-8409-d/ref/q03-death.png",
+    "artifacts/survey-8409-d/kul/q03-death.png",
+    "artifacts/survey-8409-d/ref/q04-dead.png",
+    "artifacts/survey-8409-d/kul/q04-dead.png",
+    "artifacts/survey-8409-d/ref/q05-hp1.png",
+    "artifacts/survey-8409-d/kul/q05-hp1.png"
+   ],
+   "outcome": "Both print 'was defeated by the Forest Hare.' and 'falls to level 49.' with no EXP-loss line. Order differs: the reference prints the defeat line before the killing hit line (chat_log 1194-1196, 1198-1200) for both characters; Kuluu prints the hit line first. K.O. window, Back to Home Point and the 'Return to Home Point?' prompt (default No) match. Side observation: Kuluu keeps the target in the Target box while K.O.; the reference clears it (kege/ewrr.1 rows)."
+  },
+  {
+   "case": "r01-r04 spell schools",
+   "inputs": [
+    "!changejob SMN 75",
+    "!addallspells",
+    "/ma \"Carbuncle\" <me> twice (dense bursts)",
+    "/pet \"Release\" <me>",
+    "!changejob BRD 75",
+    "/ma \"Valor Minuet\" <me>",
+    "!changejob GEO 75",
+    "/ma \"Indi-Regen\" <me>"
+   ],
+   "frames": [
+    "artifacts/survey-8409-d/ref/r01-carbuncle/",
+    "artifacts/survey-8409-d/kul/r01-carbuncle/",
+    "artifacts/survey-8409-d/ref/r02-carbuncle/",
+    "artifacts/survey-8409-d/kul/r02-carbuncle/",
+    "artifacts/survey-8409-d/ref/r03-minuet/",
+    "artifacts/survey-8409-d/kul/r03-minuet/",
+    "artifacts/survey-8409-d/ref/r04-indi/",
+    "artifacts/survey-8409-d/kul/r04-indi/"
+   ],
+   "outcome": "Summoning cast: same pose, green orbs, green/purple streaks and ground ring in both. Summon arrival: the reference draws a large blue crystal, light shafts and an orange ground rune at about 7 s; Kuluu draws only small blue rings (avatar still arrives). Song: both draw note, sharp and flat glyphs; the reference pose has arms low and open, Kuluu raises both hands to the head. Geomancy: the reference pose has hands near the chest with teal streaks and orange motes, then a gold ground-ring burst and raised-arm finish; Kuluu uses the hands-to-head pose with no aura or burst. Blue magic was not staged: Kuluu cannot set blue spells (kuluu-next-xfr0)."
+  }
+ ],
+ "howling_timing": {
+  "row": "world-render: Monster special move: Bandersnatch Howling fine phase timing and event latency",
+  "bead": "kuluu-next-w7r7",
+  "fixture": "Gusgen Mines (196), Bandersnatch 17580063 (model 364), HP 536, engaged on the trial character with auto-attack disabled (!exec ...setAutoAttackEnabled(false);m:updateEnmity(player)); trial character at (-60.1,-59.14,-180.37), the other character parked at (23.48,-59.88,-212.3). Reference camera locked on with /lockon; Kuluu /lockon is unsupported, so the hound is framed off-centre and the detector crop is placed on it.",
+  "trigger": "!exec local m=GetMobByID(17580063);m:setTP(0);m:useMobAbility(465,player) sent by the trial character; 5 repetitions per client.",
+  "reference_method": "artifacts/survey-8409-d/howl/observer.lua (sha256 fb406597): one sample per rendered frame (xi.events frame) of the hound entity fields plus every incoming 0x028 whose actor is the hound (category, param, xi.clock). From the category-7 packet it captures every frame (xi.ui.capture raw backbuffer) for 200 frames; converted to 640x360 PNG. Frame gap during capture median 34.0-34.2 ms, max 38.7 ms.",
+  "kuluu_method": "Pipelined key-drive screenshots every 60 ms with screenshot receipts (source frame and extraction Unix time); COMBAT_ACT (target combat) and CLIP_OK (target clip) log lines with microsecond UTC timestamps for the hound. Sample gap median 67-68 ms, max 93-181 ms.",
+  "detector": "One image detector for both clients (tools/howl_img.py): 160x120 crop around the hound in 640x360 space; release onset = first sample after the action packet with mean abs luminance change > 4.5 and > 700 pixels brightened by > 50 over the first sample; settle = first later sample below 2.0. Packet time: reference packet_in hook; Kuluu COMBAT_ACT kind=11.",
+  "reference": {
+   "per_rep": {
+    "rep1": {
+     "cat7_to_cat11_ms": 1233.8,
+     "onset_ms": 1853.3,
+     "onset_prev_ms": 1818.9,
+     "settle_ms": 2987.8,
+     "onset_frame": 156,
+     "settle_frame": 189,
+     "cat11_frame": 101,
+     "extra_cat11_ms": [
+      309.1
+     ]
+    },
+    "rep2": {
+     "cat7_to_cat11_ms": 1501.9,
+     "onset_ms": 1851.5,
+     "onset_prev_ms": 1816.9,
+     "settle_ms": 2976.7,
+     "onset_frame": 162,
+     "settle_frame": 195,
+     "cat11_frame": 107,
+     "extra_cat11_ms": []
+    },
+    "rep3": {
+     "cat7_to_cat11_ms": 1636.1,
+     "onset_ms": 1847.8,
+     "onset_prev_ms": 1813.7,
+     "settle_ms": 2940.5,
+     "onset_frame": 161,
+     "settle_frame": 193,
+     "cat11_frame": 106,
+     "extra_cat11_ms": []
+    },
+    "rep4": {
+     "cat7_to_cat11_ms": 1611.6,
+     "onset_ms": 1855.0,
+     "onset_prev_ms": 1820.1,
+     "settle_ms": 2944.5,
+     "onset_frame": 153,
+     "settle_frame": 185,
+     "cat11_frame": 98,
+     "extra_cat11_ms": []
+    },
+    "rep5": {
+     "cat7_to_cat11_ms": 1537.3,
+     "onset_ms": 1849.0,
+     "onset_prev_ms": 1815.3,
+     "settle_ms": 2975.1,
+     "onset_frame": 158,
+     "settle_frame": 191,
+     "cat11_frame": 103,
+     "extra_cat11_ms": []
+    }
+   },
+   "release_onset_ms": {
+    "n": 5,
+    "min": 1847.8,
+    "max": 1855.0,
+    "mean": 1851.3
+   },
+   "settle_ms": {
+    "n": 5,
+    "min": 2940.5,
+    "max": 2987.8,
+    "mean": 2964.9
+   },
+   "action_window": "ActionTimer1 rises one frame after the category-11 packet (+4.4 to +5.0 ms) and falls 122 frames later (+4167.6 to +4182.3 ms) in all 5 reps.",
+   "note": "Release ring onset is frame 55 after the packet frame in every rep (true onset between the listed onset_prev_ms and onset_ms). rep1 also received a second category-11 packet 309 ms after the first."
+  },
+  "kuluu": {
+   "per_rep": {
+    "rep1": {
+     "cat7_to_cat11_ms": 1413.7,
+     "onset_ms": 1862.8,
+     "onset_prev_ms": 1784.3,
+     "settle_ms": 3033.6,
+     "clips_ms": [
+      [
+       39.0,
+       "wz10"
+      ],
+      [
+       1795.7,
+       "wz00"
+      ],
+      [
+       3112.9,
+       "wz20"
+      ],
+      [
+       4125.2,
+       "btl?"
+      ]
+     ],
+     "sample_gap_median_ms": 67.4,
+     "sample_gap_max_ms": 111.7
+    },
+    "rep2": {
+     "cat7_to_cat11_ms": 1618.8,
+     "onset_ms": 1848.3,
+     "onset_prev_ms": 1781.5,
+     "settle_ms": 3057.9,
+     "clips_ms": [
+      [
+       38.5,
+       "wz10"
+      ],
+      [
+       1793.6,
+       "wz00"
+      ],
+      [
+       3102.7,
+       "wz20"
+      ],
+      [
+       4113.6,
+       "btl?"
+      ]
+     ],
+     "sample_gap_median_ms": 67.2,
+     "sample_gap_max_ms": 103.3
+    },
+    "rep3": {
+     "cat7_to_cat11_ms": 1584.4,
+     "onset_ms": 1842.7,
+     "onset_prev_ms": 1778.0,
+     "settle_ms": 3054.3,
+     "clips_ms": [
+      [
+       38.1,
+       "wz10"
+      ],
+      [
+       1818.7,
+       "wz00"
+      ],
+      [
+       3098.0,
+       "wz20"
+      ],
+      [
+       4108.1,
+       "btl?"
+      ]
+     ],
+     "sample_gap_median_ms": 67.3,
+     "sample_gap_max_ms": 92.9
+    },
+    "rep4": {
+     "cat7_to_cat11_ms": 1626.2,
+     "onset_ms": 1845.4,
+     "onset_prev_ms": 1778.8,
+     "settle_ms": 3046.5,
+     "clips_ms": [
+      [
+       44.1,
+       "wz10"
+      ],
+      [
+       1790.6,
+       "wz00"
+      ],
+      [
+       3086.8,
+       "wz20"
+      ],
+      [
+       4106.7,
+       "btl?"
+      ]
+     ],
+     "sample_gap_median_ms": 67.8,
+     "sample_gap_max_ms": 180.6
+    },
+    "rep5": {
+     "cat7_to_cat11_ms": 1935.4,
+     "onset_ms": 1877.5,
+     "onset_prev_ms": 1811.0,
+     "settle_ms": 2964.0,
+     "clips_ms": [
+      [
+       32.4,
+       "wz10"
+      ],
+      [
+       1788.7,
+       "wz00"
+      ],
+      [
+       3112.0,
+       "wz20"
+      ],
+      [
+       4114.9,
+       "btl?"
+      ]
+     ],
+     "sample_gap_median_ms": 67.4,
+     "sample_gap_max_ms": 115.6
+    }
+   },
+   "release_onset_ms": {
+    "n": 5,
+    "min": 1842.7,
+    "max": 1877.5,
+    "mean": 1855.3
+   },
+   "settle_ms": {
+    "n": 5,
+    "min": 2964.0,
+    "max": 3057.9,
+    "mean": 3031.3
+   },
+   "clips": "wz10 at +32 to +44 ms, wz00 at +1789 to +1819 ms, wz20 at +3087 to +3113 ms, btl at +4107 to +4125 ms after COMBAT_ACT kind=11."
+  },
+  "category7_to_11_ms": "Server-driven: reference 1234-1636 ms, Kuluu 1414-1935 ms; not a client property.",
+  "verdict": "matched",
+  "reason": "Release onset: reference mean 1851 ms (range 1848-1855), Kuluu mean 1855 ms (1843-1878); settle: reference mean 2965 ms (2941-2988), Kuluu mean 3031 ms (2964-3058). Kuluu means are within 0.2 s and every Kuluu trial is inside the reference range widened by 0.2 s. Action motion starts one frame after the packet in both (reference ActionTimer1, Kuluu wz10 clip). Return to battle: reference action window ends at +4.17 s, Kuluu btl clip at +4.11 s (different detectors, informative only). Ready rays stay with kuluu-next-fk50.43.",
+  "frames": {
+   "reference": "artifacts/survey-8409-d/howl/ref/rep1..rep5/NNNNN.png",
+   "kuluu": "artifacts/survey-8409-d/howl/kul/rep1..rep5/NNNN.png (+ .capture.json receipts)"
+  },
+  "artifact_sha256": {
+   "artifacts/survey-8409-d/howl/ref/phases.json": "acd92d19d7e80e1cee76eff58eb06deb3bebe55a6fd75011db0cdde356200464",
+   "artifacts/survey-8409-d/howl/kul/phases.json": "73eb931f9b0b70d7ac59f6a5389093d63134078b10b84cc0ce1c099a74f5d7db",
+   "artifacts/survey-8409-d/howl/ref/rep1/observer.json": "023dc1a63ec8f16f72db563b25a5008a86f282ba89b9cdb665d5d899a52fa09a",
+   "artifacts/survey-8409-d/howl/kul/rep1/events.json": "39eb80f5995992b9b4ea79261fc4d66017be7d520e506e19a45c783383bd6b9d"
+  }
+ },
+ "side_observations": [
+  "Kuluu '/lockon' prints '/lockon: not supported yet' (existing rows under kuluu-next-rpig).",
+  "Reference Config category list remembers Misc. 3; Kuluu resets to Gameplay (not scored here).",
+  "After !changejob the reference Target box drops the 'Locked' tag; Kuluu keeps it (not scored here).",
+  "Abilities > Mount is enabled in the reference and greyed in Kuluu (Mount rows under kuluu-next-zdd.29.28).",
+  "K.O.: Kuluu keeps the mob in the Target box and draws its own name blue; the reference clears the target and greys the name (existing kege/ewrr.1 rows).",
+  "Reference chat_send truncates lines near 150 characters and the server rejects chat over 136 bytes; keep !exec lines short."
+ ],
+ "tools": "artifacts/survey-8409-d/tools (R.py, K.py, kpeer.py, burst.py, sheet.py, strip.py, kstrip.py, howl_ref.py, howl_kul.py, howl_img.py, howl_ref_phases.py, howl_kul_phases.py)"
+}
