@@ -3768,6 +3768,7 @@ fn position_update_identity_survives_metadata_and_advances_on_repeated_packets()
         counter: 8190,
         previous_counter: None,
         revision: 500,
+        keeps_server_height: false,
     });
     let position = |entity: Entity| AgentEvent::EntityUpserted {
         entity,
@@ -3778,6 +3779,7 @@ fn position_update_identity_survives_metadata_and_advances_on_repeated_packets()
         counter: 8190,
         previous_counter: None,
         revision: 1,
+        keeps_server_height: false,
     };
     assert_eq!(state.entities[0].position_update, Some(first));
     for _ in 0..2 {
@@ -3799,6 +3801,7 @@ fn position_update_identity_survives_metadata_and_advances_on_repeated_packets()
         counter: 123,
         previous_counter: Some(999),
         revision: 999,
+        keeps_server_height: false,
     });
     assert!(!state.apply_event(&AgentEvent::EntityUpserted {
         entity: metadata,
@@ -3811,7 +3814,8 @@ fn position_update_identity_survives_metadata_and_advances_on_repeated_packets()
         Some(PositionUpdate {
             counter: 8190,
             previous_counter: Some(8190),
-            revision: 2
+            revision: 2,
+            keeps_server_height: false,
         })
     );
     for counter in [0, 53] {
@@ -3819,6 +3823,7 @@ fn position_update_identity_survives_metadata_and_advances_on_repeated_packets()
             counter,
             previous_counter: None,
             revision: 0,
+            keeps_server_height: false,
         });
         state.apply_event(&position(entity.clone()));
     }
@@ -3826,6 +3831,7 @@ fn position_update_identity_survives_metadata_and_advances_on_repeated_packets()
         counter: 53,
         previous_counter: Some(0),
         revision: 4,
+        keeps_server_height: false,
     };
     assert_eq!(
         crate::wire_translate::state_to_snapshot(&state).entities[0].position_update,

@@ -1655,8 +1655,10 @@ static GROUND_OFF_MESH_SEEN: OnceLock<Mutex<std::collections::HashSet<u32>>> = O
 /// DetourNavMeshQuery) and vendor/server/src/map/ai/helpers/pathfind/pathfind.cpp CPathFind::StepTo walks Y
 /// to that waypoint. Detour poly heights differ from the MZB collision surface by up to a navmesh
 /// cell height, so the POS packet Y is approximate: it picks the level, and this system places
-/// remote ground movers on their own collision mesh. Kuluu inference from the LSB navmesh model,
-/// not an observed retail client behavior.
+/// remote ground movers on their own collision mesh. The reference also snaps remote actors to the
+/// floor, and it keeps server Y while the latest 0x00E position update sets Flags0 bit 15
+/// (`docs/remote-actor-grounding-observations.md`). Its floor query differs from
+/// `ground_nearest`.
 ///
 /// Runs every frame on the RENDERED (x,z) so the model rides the slope during interpolation; no
 /// history, no distance test, no snap constant: the SnapBand bands own the jump decision already.
@@ -1678,6 +1680,7 @@ pub fn ground_remote_movers_system(
     q_render: Query<&crate::ffxi_actor_render::FfxiRenderActor>,
     q_dead: Query<(), With<crate::scheduler_runtime::DeadFromAction>>,
     mut trajectories: Option<ResMut<crate::npc_arrival_timing::NpcArrivalTrajectories>>,
+    table: Option<Res<crate::entity_table::EntityTable>>,
 ) {
     for (entity, world, mut transform) in &mut q {
         if !matches!(
@@ -1718,6 +1721,14 @@ pub fn ground_remote_movers_system(
             .and_then(|cache| cache.by_id.get_mut(&world.id))
         {
             trajectory.ground_reference = Some(sample.server_pos.y);
+        }
+        if table
+            .as_ref()
+            .and_then(|table| table.get(world.id))
+            .and_then(|record| record.entity.position_update)
+            .is_some_and(|update| update.keeps_server_height)
+        {
+            continue;
         }
         let xz = Vec2::new(transform.translation.x, transform.translation.z);
         match collision.ground_nearest(xz, sample.server_pos.y) {
@@ -1828,6 +1839,7 @@ mod tests {
             counter: 53,
             previous_counter: Some(0),
             revision: 1,
+            keeps_server_height: false,
         };
         prediction.observe_counter_timed_npc(1, Vec3::X * 0.3, 0, 13, 50, stamp);
         let sample = prediction.by_id[&1];
@@ -1846,6 +1858,7 @@ mod tests {
                 counter: 106,
                 previous_counter: Some(53),
                 revision: 2,
+                keeps_server_height: false,
             },
         );
         assert!(prediction.by_id[&1].has_authored_npc_timing());
@@ -1865,12 +1878,14 @@ mod tests {
                 counter: 0,
                 previous_counter: None,
                 revision: 1,
+                keeps_server_height: false,
             },
         );
         let stamp = kuluu_snapshot::PositionUpdate {
             counter: 53,
             previous_counter: Some(0),
             revision: 2,
+            keeps_server_height: false,
         };
         prediction.observe_counter_timed_npc(1, Vec3::X * 0.3, 0, 13, 50, stamp);
         let sample = prediction.by_id.get_mut(&1).unwrap();
@@ -2428,6 +2443,47 @@ mod tests {
             "server Y kept off-mesh"
         );
         assert!((t.translation.x - 100.0).abs() < 1e-4);
+    }
+
+    /// Bastok Mines Mandragora: the server places it on a crate NPC, above the street floor,
+    /// and its 0x00E updates set Flags0 bit 15. The reference draws it at server Y.
+    #[test]
+    fn a_server_height_update_keeps_server_y_until_an_update_clears_it() {
+        let mut app = grounding_app(2.0);
+        let mob = spawn_remote_mob(&mut app, 904);
+        let entity = |keeps_server_height: bool| -> kuluu_snapshot::Entity {
+            serde_json::from_value(serde_json::json!({
+                "id": 904, "act_index": 1, "kind": "mob", "name": null,
+                "pos": {"x": 0.5, "y": 1.5, "z": 0.0}, "heading": 0, "hp_pct": 100,
+                "bt_target_id": 0,
+                "position_update": {"counter": 1, "previous_counter": null, "revision": 1,
+                    "keeps_server_height": keeps_server_height},
+            }))
+            .unwrap()
+        };
+        let mut table = crate::entity_table::EntityTable::default();
+        table.upsert(&entity(true));
+        app.insert_resource(table);
+        app.world_mut().resource_mut::<EntityPrediction>().observe(
+            904,
+            Vec3::new(0.5, 1.5, 0.0),
+            0,
+            40,
+            40,
+        );
+        tick_frames(&mut app, 5);
+        let y = app.world().get::<Transform>(mob).unwrap().translation.y;
+        assert!((y - 1.5).abs() < 1e-6, "server Y kept, not the floor: {y}");
+
+        app.world_mut()
+            .resource_mut::<crate::entity_table::EntityTable>()
+            .upsert(&entity(false));
+        tick_frames(&mut app, 1);
+        let y = app.world().get::<Transform>(mob).unwrap().translation.y;
+        assert!(
+            (y - 2.0).abs() < 1e-4,
+            "a clear bit snaps to the floor: {y}"
+        );
     }
 
     #[test]

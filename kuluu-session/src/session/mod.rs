@@ -1792,6 +1792,8 @@ fn handle_sub_packet(
                             counter: head.mov_time(),
                             previous_counter: None,
                             revision: 0,
+                            // The reference reads this bit from 0x00E updates only.
+                            keeps_server_height: op == s2c::CHAR_NPC && head.keeps_server_height(),
                         }),
                         // UPDATE_HP-gated like its neighbours: entity_update.cpp CEntityUpdatePacket::updateWith
                         // write byte 0x2B only inside `if (updatemask & UPDATE_HP)`, and the

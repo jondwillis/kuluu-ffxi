@@ -147,6 +147,7 @@ mod tests {
                 counter: 0,
                 previous_counter: None,
                 revision: 1,
+                keeps_server_height: false,
             }),
             claim_id: 0,
             speed: 13,
@@ -367,6 +368,7 @@ mod tests {
             counter: 53,
             previous_counter: Some(0),
             revision: 2,
+            keeps_server_height: false,
         });
         publish(&mut app, &entity, 2.0);
         assert_eq!(
@@ -415,6 +417,7 @@ mod tests {
             counter: 106,
             previous_counter: Some(53),
             revision: 3,
+            keeps_server_height: false,
         });
         publish(&mut app, &entity, 2.0);
         assert_eq!(
@@ -430,6 +433,7 @@ mod tests {
             counter: 106,
             previous_counter: Some(106),
             revision: 4,
+            keeps_server_height: false,
         });
         publish(&mut app, &entity, 2.0);
         assert_eq!(
@@ -455,6 +459,7 @@ mod tests {
             counter: 5,
             previous_counter: Some(8190),
             revision: 2,
+            keeps_server_height: false,
         });
         publish(&mut app, &entity, 2.0);
         assert_eq!(
@@ -466,6 +471,7 @@ mod tests {
             counter: 0,
             previous_counter: Some(5),
             revision: 3,
+            keeps_server_height: false,
         });
         publish(&mut app, &entity, 2.0);
         assert_eq!(
@@ -485,6 +491,7 @@ mod tests {
                 counter: 53,
                 previous_counter: Some(0),
                 revision: 2,
+                keeps_server_height: false,
             });
             publish(&mut app, &entity, 2.0);
             assert_eq!(
@@ -505,6 +512,7 @@ mod tests {
                 counter: 53,
                 previous_counter: Some(0),
                 revision: 2,
+                keeps_server_height: false,
             });
             for _ in 0..fps {
                 publish(&mut app, &entity, 60.0 / fps as f32);
@@ -525,6 +533,7 @@ mod tests {
             counter: 53,
             previous_counter: Some(0),
             revision: 2,
+            keeps_server_height: false,
         });
         publish(&mut app, &entity, 2.0);
         let mut remaining = 59;

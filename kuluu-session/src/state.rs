@@ -2458,13 +2458,13 @@ impl SessionState {
                         entity
                             .position_update
                             .map(|stamp| kuluu_snapshot::PositionUpdate {
-                                counter: stamp.counter,
                                 previous_counter: existing
                                     .position_update
                                     .map(|previous| previous.counter),
                                 revision: existing
                                     .position_update
                                     .map_or(1, |previous| previous.revision.wrapping_add(1)),
+                                ..stamp
                             })
                     } else {
                         existing.position_update
@@ -2501,9 +2501,9 @@ impl SessionState {
                         inserted
                             .position_update
                             .map(|stamp| kuluu_snapshot::PositionUpdate {
-                                counter: stamp.counter,
                                 previous_counter: None,
                                 revision: 1,
+                                ..stamp
                             })
                     } else {
                         None

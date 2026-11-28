@@ -495,6 +495,10 @@ pub struct PositionUpdate {
     /// The preceding packet's counter, retained when several updates coalesce into one snapshot.
     pub previous_counter: Option<u16>,
     pub revision: u64,
+    /// The packet asks the client to draw the entity at its server height, without the
+    /// collision-floor snap. See `docs/remote-actor-grounding-observations.md`.
+    #[serde(default)]
+    pub keeps_server_height: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -3034,6 +3038,7 @@ mod tests {
                     counter: 0,
                     previous_counter: Some(8190),
                     revision: 2,
+                    keeps_server_height: false,
                 }),
                 claim_id: 0,
                 speed: 0,
@@ -3504,7 +3509,8 @@ mod tests {
                     Some(PositionUpdate {
                         counter: 0,
                         previous_counter: Some(8190),
-                        revision: 2
+                        revision: 2,
+                        keeps_server_height: false,
                     })
                 );
                 assert_eq!(s.chat[0].text, "hi");

@@ -274,6 +274,7 @@ mod tests {
                 counter: 53,
                 previous_counter: Some(0),
                 revision: 2,
+                keeps_server_height: false,
             }),
             claim_id: 0,
             speed: 13,
@@ -331,6 +332,7 @@ mod tests {
                 counter: 0,
                 previous_counter: None,
                 revision: 1,
+                keeps_server_height: false,
             },
         );
         prediction.observe_counter_timed_npc(
@@ -343,6 +345,7 @@ mod tests {
                 counter: 53,
                 previous_counter: Some(0),
                 revision: 2,
+                keeps_server_height: false,
             },
         );
         let root = app
@@ -468,6 +471,7 @@ mod tests {
                         counter: 0,
                         previous_counter: None,
                         revision: 1,
+                        keeps_server_height: false,
                     },
                 );
                 prediction.observe_counter_timed_npc(
@@ -480,6 +484,7 @@ mod tests {
                         counter: 21,
                         previous_counter: Some(0),
                         revision: 2,
+                        keeps_server_height: false,
                     },
                 );
             }

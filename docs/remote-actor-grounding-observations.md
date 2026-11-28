@@ -1,0 +1,59 @@
+# Remote actor grounding
+
+Bead: kuluu-next-fk50.55. Researched 2026-11-28 by implement-6500-r5.
+
+## Identity
+
+- Reference: `reference/xi-on-anything` pin `4cb22de`, November reference root `build/reference-november`.
+- Game: `30261102_0`, `FFXiMain.dll` sha256 `d809ebe3...7d48fb`, image base 0x10000000.
+- Method: static reading of the recomp disassembly comments, constants read from the DLL, and one live baseline trial.
+- Live trial: profile `baseline-v4urvnj4`, 1280x720, Surveytwor in Bastok Mines (234) and North Gustaberg (106).
+- Evidence: the trial captures and memory readings are listed in Bead kuluu-next-fk50.55.
+
+## Observable rule
+
+FFXI Y grows downward. "Snap" means the drawn Y becomes the zone collision floor from the ground query.
+
+1. Packet time. A `0x00E` position update stores the raw server position.
+   The client then snaps Y only when the entity id top byte is 0x01, Flags0 bit 15 is clear, and the model type is not door (2) or elevator (3).
+2. Every frame. The actor update snaps each remote actor at its current position.
+   It skips actors under event or cutscene control, actors with Flags0 bit 15 latched, and models whose ground predicate is false.
+   This covers other PCs and moving mobs. The local player uses a separate query.
+3. Ground query. Segment 1 runs from 2 yalms above the point to 50 below. The hit nearest its start wins.
+   If it misses, segment 2 runs from 2 below to 13 above. If both miss, Y is unchanged.
+   The start offset is 0.5 in zone 149. The down length differs in zones 42 and 185-188.
+
+No CIB movement-type test and no death test exist in these paths.
+Flags0 bit 15 is latched from every position-bearing `0x00E`.
+
+## Data contract
+
+`0x00E` Flags0 is the dword at packet offset 0x18 (Kuluu header-stripped body offset 0x14).
+Bit 15 (mask 0x8000) suppresses both snaps. Bits 0-12 are the move-time counter; bits 17-31 are the face target.
+The model type is the low three bits of the word at packet offset 0x30.
+
+Provenance: translated original code at VAs 0x1009B550 (`0x00E` handler, gate 0x1009BA3A-0x1009BAA5, latch 0x1009BB99-0x1009BC2B),
+0x1008F740 (actor update, branch 0x10090623-0x10090910), 0x100929D0 (re-place), 0x101828D0 (remote query),
+0x10182860 (self query), 0x1016A980 (segment cast), 0x1017A3C0 (start offset), 0x1018C970 (down length).
+
+## Verification
+
+| Actor | Raw Y | Drawn Y | Bit 15 |
+| --- | --- | --- | --- |
+| Mandragora Assistant 17735951 (zone 234) | -0.85 | -0.85 | set |
+| Crate NPC 17735952, model 2331 (zone 234) | 0 | 7.45e-08 | clear |
+| Survival Guide 17736037 (zone 234) | 0 | 7.45e-08 | clear |
+| Wobke 17735813 (zone 234) | 0.874 | 0.872 | clear |
+| Goblin Footprint 17212086 (zone 106) | 0.336 | 0.377 | clear |
+| Field Manual 17212110 (zone 106) | -1.045 | -1.020 | clear |
+
+The Bastok Mines guide crate is an NPC model, not zone collision.
+The Mandragora sits on it because the server sets Flags0 bit 15 (`moving: 32769`).
+
+## Open questions
+
+- A walking mob on a slope was not observed live.
+- Whether the segment cast rejects down-facing triangles.
+- Whether the `0x00D` handler snaps other PCs at packet time.
+- Which entities use model classes whose ground predicate is false.
+- How flying mobs keep their hover height in the reference.

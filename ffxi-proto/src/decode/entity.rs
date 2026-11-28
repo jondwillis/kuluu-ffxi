@@ -120,6 +120,15 @@ impl PosHead {
         (self.flags0 & Self::MOV_TIME_MASK) as u16
     }
 
+    /// Flags0 bit 15, above the MovTime counter. In a 0x00E position update it makes the
+    /// reference skip its collision-floor snap and draw the entity at its server height.
+    /// See `docs/remote-actor-grounding-observations.md`.
+    const KEEPS_SERVER_HEIGHT: u32 = 0x8000;
+
+    pub fn keeps_server_height(&self) -> bool {
+        self.flags0 & Self::KEEPS_SERVER_HEIGHT != 0
+    }
+
     // `Flags6.MountIndex` — the MOUNTTYPE this character last mounted. LSB's own
     // comment warns it stays set after dismounting
     // (vendor/server/src/map/packets/char_update.cpp,
@@ -1718,6 +1727,18 @@ mod pos_head_tests {
         let buf = vec![0u8; PosHead::SIZE];
         let h = PosHead::decode(&buf).unwrap();
         assert_eq!(h.facetarget(), 0);
+    }
+
+    #[test]
+    fn pos_head_server_height_bit_is_flags0_bit_15() {
+        // Bastok Mines Mandragora: moving 0x8001 (vendor/server/data/zones/bastok_mines/npcs.yaml).
+        let mut buf = vec![0u8; PosHead::SIZE];
+        buf[20..24].copy_from_slice(&0x8001u32.to_le_bytes());
+        let h = PosHead::decode(&buf).unwrap();
+        assert!(h.keeps_server_height());
+        assert_eq!(h.mov_time(), 1);
+        buf[20..24].copy_from_slice(&0x1FFFu32.to_le_bytes());
+        assert!(!PosHead::decode(&buf).unwrap().keeps_server_height());
     }
 
     #[test]
