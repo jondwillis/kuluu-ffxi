@@ -1,0 +1,3298 @@
+{
+ "title": "Solo items, commands, combat and HUD paired observations (survey-8409-l)",
+ "date": "2026-11-28",
+ "actor": "survey-8409-l",
+ "identities": {
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "ffximain_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+   "app_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+   "profile": "baseline (build/reference-november/build/milestone-evidence/launches/baseline-q4m4t26p/runtime/reference-profile.json, fps_divisor 2, effective settings verified)",
+   "control_port": 54386,
+   "window": "1280x720"
+  },
+  "kuluu": {
+   "executable": "target/idx-survey-8409/debug/kuluu",
+   "sha256": "be28b1e6ca019a18a9a9dc2a956dee938606057dfe0d600165e44b6fe1c2569c",
+   "source_commit": "2d765263",
+   "graphics": "minimal-ui (Reference Minimum, 30 FPS, UI scale 1.0)",
+   "window": "FFXI_WINDOW_SIZE=1280x720 (frames stored at 2560x1440 on a Retina backing store)",
+   "keyboard": "standard preset; switched to compact1 with //keybinds preset compact1 for auto-run cases"
+  },
+  "server": "shared xi-trial (OrbStack, LSB); map server crashed once at 18:21:08 UTC and was restarted (see case n)"
+ },
+ "fixture": {
+  "reference_character": "Surveyref (charid 9, account 1006)",
+  "kuluu_character": "Surveynat (charid 10, account 1007)",
+  "start": "West Ronfaure (zone 100) near (-432,-50.24,368); later Northern San d'Oria (porter moogle) and Lower Jeuno (Region Info)",
+  "staging": "GM chat commands (!changejob, !additem, !delitem, !exec, !gotoid, !zone, !pos); no !addtime",
+  "snapshot": "artifacts/survey-8409-l/characters-before-{9,10}.sql.private (32 tables)",
+  "restore": "artifacts/survey-8409-l/character-{9,10}-restore-result.json: PASS, exact rows restored across 32 tables; dry run reports no changed tables; accounts offline"
+ },
+ "tools": "artifacts/survey-8409-l/tools (reference control-port and SDL key drivers, Kuluu agent socket and key-drive drivers, burst and contact-sheet helpers)",
+ "logs": {
+  "reference": "artifacts/survey-8409-l/logs/ref-a.log",
+  "kuluu": [
+   "artifacts/survey-8409-l/logs/kul-a.log",
+   "artifacts/survey-8409-l/logs/kul-b.log"
+  ],
+  "kuluu_agent_events": [
+   "artifacts/survey-8409-l/kpeer-a/events.jsonl",
+   "artifacts/survey-8409-l/kpeer/events.jsonl"
+  ],
+  "marks": {
+   "reference": "artifacts/survey-8409-l/ref/marks.jsonl",
+   "reference_sha256": "32acc65f361450a854e04f86c7ad1f59fbabbefb73d8d8a69325eb1c7dacddc6",
+   "kuluu": "artifacts/survey-8409-l/kul/marks.jsonl",
+   "kuluu_sha256": "fc190501b6ca2b8ae80f5961c6592fb92d4e50fe8d77872dc75f6bd714ffa04a"
+  }
+ },
+ "input_note": "Inputs are grouped by the frame-name prefix of the following capture. Reference slash commands were typed with SDL key events; '!' lines were sent through chat_send. Kuluu lines went through the agent socket or FFXI_KEY_DRIVE.",
+ "cases": [
+  {
+   "id": "l-a-setup",
+   "case": "Fixture staging: jobs, items and West Ronfaure start",
+   "outcome": "Both characters staged with the same GM lines; start frames a00-start.",
+   "reference_capture": {
+    "inputs": [],
+    "frames": [
+     {
+      "t": 1795887397.04,
+      "path": "artifacts/survey-8409-l/ref/a00-start.png",
+      "sha256": "51853c7dec3207bcccd8948f909dd2879596c44f9953397264d49be0db0e4ce3"
+     }
+    ]
+   },
+   "kuluu_capture": {
+    "inputs": [],
+    "frames": [
+     {
+      "t": 1795887397.74,
+      "path": "artifacts/survey-8409-l/kul/a00-start.png",
+      "sha256": "4b07ed89b229c0aee94c8024ac5ea6ff1b0efd6407b77a358955c8f355bca7be"
+     }
+    ]
+   }
+  },
+  {
+   "id": "l-b-target-name",
+   "case": "/target <name>, /targetpc with and without a name; abbreviations /c, /cn, /as, /ta",
+   "reference": "/target Surveynat and /ta <self name> select the PC. /target Aaveleon (NPC), /ta Signpost and /ta Forest Hare select nothing. /targetpc Surveynat selects Surveynat; bare /targetpc selects Surveynat. /c <me> prints '<name> examines you'-style check text; /cn <t> and /as <t> print nothing.",
+   "kuluu": "/target Aaveleon selects the NPC by name. /targetpc with or without a name selects nothing. /c, /cn, /as and /ta <PC> match the reference.",
+   "score": {
+    "/ta <PC>, /c, /cn, /as": "matched",
+    "/target <NPC or mob name>": "different needs-fix",
+    "/targetpc [name]": "missing needs-fix (kuluu-next-1yjl.10)"
+   },
+   "reference_capture": {
+    "inputs": [
+     "1795887424.56 chat: !changejob WHM 99",
+     "1795887435.09 chat: !changesjob WAR 49",
+     "1795887438.06 chat: /c <me>",
+     "1795887441.44 chat: /cn <me>",
+     "1795887444.57 chat: /mo",
+     "1795887447.89 chat: /ms",
+     "1795887451.17 chat: /nin \"Utsusemi: Ichi\" <me>",
+     "1795887454.44 chat: /so \"Valor Minuet\" <me>",
+     "1795887457.78 chat: /ws \"Fast Blade\" <t>",
+     "1795887460.98 chat: /u hello",
+     "1795887474.80 keys: escape",
+     "1795887475.51 chat: /c <me>",
+     "1795887496.82 keys: escape",
+     "1795887498.31 chat: /cn <me>",
+     "1795887528.16 keys: enter",
+     "1795887537.79 chat: /ta Surveynat",
+     "1795887554.75 keys: enter",
+     "1795887555.29 typed: /ta Surveynat",
+     "1795887571.05 keys: enter",
+     "1795887571.52 typed: /cn <t>",
+     "1795887597.45 keys: enter",
+     "1795887597.95 typed: /as <t>",
+     "1795887629.28 keys: enter",
+     "1795887629.78 typed: /ta Aaveleon",
+     "1795887650.96 keys: enter",
+     "1795887651.47 typed: /ta Surveyref",
+     "1795887669.72 keys: enter",
+     "1795887670.23 typed: /ta Signpost",
+     "1795887677.11 keys: enter",
+     "1795887677.61 typed: /ta \"Forest Hare\"",
+     "1795887695.32 keys: escape",
+     "1795887701.89 keys: enter",
+     "1795887702.42 typed: /targetpc Surveynat",
+     "1795887745.30 keys: escape",
+     "1795887751.42 keys: enter",
+     "1795887751.89 typed: /targetpc Surveyref",
+     "1795887756.92 keys: enter",
+     "1795887757.42 typed: /targetpc"
+    ],
+    "frames": [
+     {
+      "t": 1795887485.73,
+      "path": "artifacts/survey-8409-l/ref/b01-c-me.png",
+      "sha256": "504a3bb08881c346879782018757037f49559b14af2aef31015ff802c1fe4b0b"
+     },
+     {
+      "t": 1795887503.5,
+      "path": "artifacts/survey-8409-l/ref/b02-cn.png",
+      "sha256": "74c59dc9e6a0cf119edbbbcaea9fc7681ae296a31367f24e99628dd6570f75f5"
+     },
+     {
+      "t": 1795887557.5,
+      "path": "artifacts/survey-8409-l/ref/b03-ta-pc.png",
+      "sha256": "6cbd903ff487ecd271646d2d0be0f224cee264f1cfe0f0e6b943f6802123d12c"
+     },
+     {
+      "t": 1795887582.67,
+      "path": "artifacts/survey-8409-l/ref/b04-cn-t.png",
+      "sha256": "9e94ceac40bcb0f673da516c7b803af59154436c61676397fe9e6240c5466c4d"
+     },
+     {
+      "t": 1795887603.47,
+      "path": "artifacts/survey-8409-l/ref/b05-as.png",
+      "sha256": "039849694c825680a587b8dd926eb916bf3174ee4c50466d229a06a14673b4a7"
+     },
+     {
+      "t": 1795887635.58,
+      "path": "artifacts/survey-8409-l/ref/b06-ta-npc.png",
+      "sha256": "56082c09a199d83dca720fc247ae881c2d5a5b50bad7106773a4c3bcbb9da647"
+     },
+     {
+      "t": 1795887653.56,
+      "path": "artifacts/survey-8409-l/ref/b07-ta-self.png",
+      "sha256": "482b417e6f00bf6343896bfebc6f230a3660e43360a3f71539f458c3d42dc1a8"
+     },
+     {
+      "t": 1795887672.27,
+      "path": "artifacts/survey-8409-l/ref/b08-ta-signpost.png",
+      "sha256": "2272f801a2d8bd7b20a7dee105d9024b7b1a2fd5497a61863b52f767f015ba4d"
+     },
+     {
+      "t": 1795887679.66,
+      "path": "artifacts/survey-8409-l/ref/b09-ta-hare.png",
+      "sha256": "d1acdbab7c919480c12189a7ae8f48e0e04f90ffac0c058958a3fe632d54547a"
+     },
+     {
+      "t": 1795887708.08,
+      "path": "artifacts/survey-8409-l/ref/b10-targetpc-name.png",
+      "sha256": "9ca6e784141d6c1449bbea6a0f063d3db2e09638a4fd028ff6bae6e76eed457f"
+     },
+     {
+      "t": 1795887753.88,
+      "path": "artifacts/survey-8409-l/ref/b11-targetpc-self.png",
+      "sha256": "e0e8e97215799ac62fda51b3f5a246c76101e5a934d30c7b4d55ecda205fdac2"
+     },
+     {
+      "t": 1795887759.38,
+      "path": "artifacts/survey-8409-l/ref/b12-targetpc-bare.png",
+      "sha256": "eb767736682ecff21469a3c45a2136b7ceb24aea9446f8637c1e685a00adbaf4"
+     }
+    ]
+   },
+   "kuluu_capture": {
+    "inputs": [
+     "1795887424.68 chat: !changejob WHM 99",
+     "1795887435.29 chat: !changesjob WAR 49",
+     "1795887438.36 chat: /c <me>",
+     "1795887441.58 chat: /cn <me>",
+     "1795887444.72 chat: /mo",
+     "1795887448.04 chat: /ms",
+     "1795887451.33 chat: /nin \"Utsusemi: Ichi\" <me>",
+     "1795887454.62 chat: /so \"Valor Minuet\" <me>",
+     "1795887457.92 chat: /ws \"Fast Blade\" <t>",
+     "1795887461.14 chat: /u hello",
+     "1795887475.70 key: {'key': 'space'}",
+     "1795887476.27 text: /c <me>",
+     "1795887477.19 key: {'key': 'enter'}",
+     "1795887497.37 key: {'key': 'escape'}",
+     "1795887498.48 key: {'key': 'space'}",
+     "1795887499.07 text: /cn <me>",
+     "1795887500.04 key: {'key': 'enter'}",
+     "1795887537.96 key: {'key': 'space'}",
+     "1795887538.54 text: /ta Surveyref",
+     "1795887539.79 key: {'key': 'enter'}",
+     "1795887571.65 key: {'key': 'space'}",
+     "1795887572.37 text: /cn <t>",
+     "1795887573.28 key: {'key': 'enter'}",
+     "1795887598.09 key: {'key': 'space'}",
+     "1795887598.71 text: /as <t>",
+     "1795887599.63 key: {'key': 'enter'}",
+     "1795887629.91 key: {'key': 'space'}",
+     "1795887630.50 text: /ta Aaveleon",
+     "1795887631.70 key: {'key': 'enter'}",
+     "1795887695.90 key: {'key': 'escape'}",
+     "1795887702.58 key: {'key': 'space'}",
+     "1795887703.23 text: /targetpc Surveyref",
+     "1795887704.86 key: {'key': 'enter'}"
+    ],
+    "frames": [
+     {
+      "t": 1795887486.44,
+      "path": "artifacts/survey-8409-l/kul/b01-c-me.png",
+      "sha256": "9cc78d54d9dc710deaa602f7b505a8b963fb7f3c4e725aa1750310b8cc8ab252"
+     },
+     {
+      "t": 1795887504.15,
+      "path": "artifacts/survey-8409-l/kul/b02-cn.png",
+      "sha256": "b6736d052d3b0c01d014acdf3c94c09d59f789a5ed8948c6552f7b04d37626d5"
+     },
+     {
+      "t": 1795887558.18,
+      "path": "artifacts/survey-8409-l/kul/b03-ta-pc.png",
+      "sha256": "9f886503a9011cce228b6bce84df19d6c8d3914b3f31fc979525fb81e4bad83f"
+     },
+     {
+      "t": 1795887583.36,
+      "path": "artifacts/survey-8409-l/kul/b04-cn-t.png",
+      "sha256": "9d3befaf8564f7be23626fa6ccbe812d6c08accd5f5e6bd175848913150907b4"
+     },
+     {
+      "t": 1795887604.15,
+      "path": "artifacts/survey-8409-l/kul/b05-as.png",
+      "sha256": "7315b26f68837a4927e40a14c979ba395c0235c1f718c6a2291202abfb73c592"
+     },
+     {
+      "t": 1795887636.27,
+      "path": "artifacts/survey-8409-l/kul/b06-ta-npc.png",
+      "sha256": "a5089670011e7b540aec12d6a663324389ee3faf781987e8223917ac4cfa7298"
+     },
+     {
+      "t": 1795887708.78,
+      "path": "artifacts/survey-8409-l/kul/b10-targetpc-name.png",
+      "sha256": "66a1e6528a6b288daac55e84ee9c6bc6cef247935ab7fb4039e0aa34ef025e39"
+     }
+    ]
+   }
+  },
+  {
+   "id": "l-c-focustarget",
+   "case": "/focustarget outside and inside a party; <ft> tokens",
+   "reference": "Outside a party: 'Focus targeting can only be applied to other party members.' In a party: 'Focus targeting is enabled. (Surveynat)'. /check <ft> and bare /focustarget while enabled: '...A command error occurred.' /echo <ft> Surveynat <fthpp> prints the tokens resolved as written in c06/c07.",
+   "kuluu": "Silent for /focustarget in both states; /echo prints '<ft>' literally.",
+   "score": {
+    "focus target set and lines": "missing needs-fix (kuluu-next-1yjl.10)",
+    "indicator": "not established: no on-screen indicator was identified in the reference frames"
+   },
+   "reference_capture": {
+    "inputs": [
+     "1795887785.19 keys: escape",
+     "1795887791.39 keys: enter",
+     "1795887791.86 typed: /focustarget Surveynat",
+     "1795887813.54 keys: enter",
+     "1795887814.05 typed: /pcmd add Surveynat",
+     "1795887844.63 keys: enter",
+     "1795887845.11 typed: /focustarget Surveynat",
+     "1795887876.01 keys: enter",
+     "1795887876.50 typed: /check <ft>",
+     "1795887882.29 keys: escape",
+     "1795887887.28 keys: enter",
+     "1795887887.79 typed: /focustarget",
+     "1795887917.03 keys: enter",
+     "1795887917.51 typed: /ta <ft>",
+     "1795887922.68 keys: enter",
+     "1795887923.16 typed: /ta <focust>",
+     "1795887931.41 keys: enter",
+     "1795887931.90 typed: /echo <ft> <focust> <fthpp>"
+    ],
+    "frames": [
+     {
+      "t": 1795887797.45,
+      "path": "artifacts/survey-8409-l/ref/c01-focus.png",
+      "sha256": "42c6d2aa479fdafca6528db3580dac935892edcd87aa00dc81133fb150129fc6"
+     },
+     {
+      "t": 1795887828.54,
+      "path": "artifacts/survey-8409-l/ref/c02-party.png",
+      "sha256": "5f01fd8d11108b020027f28df1541af53bc3fdafddefa3509afe627647a4d1aa"
+     },
+     {
+      "t": 1795887850.79,
+      "path": "artifacts/survey-8409-l/ref/c03-focus-party.png",
+      "sha256": "a87a5a2e113274e30820b61cf87633e548636135da8a670c0845acc87d489162"
+     },
+     {
+      "t": 1795887881.45,
+      "path": "artifacts/survey-8409-l/ref/c04-check-ft.png",
+      "sha256": "09020590e1b6bb3222539b5ecee6bf53b95b18b29003434459e181f3eb494c3d"
+     },
+     {
+      "t": 1795887892.98,
+      "path": "artifacts/survey-8409-l/ref/c05-focus-bare.png",
+      "sha256": "954540b00601e120c1d4ad6d61b3f1e938702acf61ce16a4861eef9924cd7aa3"
+     },
+     {
+      "t": 1795887934.27,
+      "path": "artifacts/survey-8409-l/ref/c06-ft-tokens.png",
+      "sha256": "a6457ecb895e5228299165087f564fccf633499c9b24acb4458418a5d3a186a0"
+     }
+    ]
+   },
+   "kuluu_capture": {
+    "inputs": [
+     "1795887718.48 key: {'key': 'space'}",
+     "1795887719.03 text: /targetpc Surveyref",
+     "1795887720.66 key: {'key': 'enter'}",
+     "1795887769.38 key: {'key': 'space'}",
+     "1795887769.96 text: /targetpc",
+     "1795887770.99 key: {'key': 'enter'}",
+     "1795887772.94 key: {'key': 'space'}",
+     "1795887773.56 text: /targetpc Surveynat",
+     "1795887775.15 key: {'key': 'enter'}",
+     "1795887791.98 key: {'key': 'space'}",
+     "1795887792.55 text: /focustarget Surveyref",
+     "1795887794.35 key: {'key': 'enter'}",
+     "1795887816.86 key: {'key': 'space'}",
+     "1795887817.44 text: /join",
+     "1795887818.20 key: {'key': 'enter'}",
+     "1795887845.26 key: {'key': 'space'}",
+     "1795887845.83 text: /focustarget Surveyref",
+     "1795887847.62 key: {'key': 'enter'}",
+     "1795887876.61 key: {'key': 'space'}",
+     "1795887877.23 text: /check <ft>",
+     "1795887878.40 key: {'key': 'enter'}",
+     "1795887882.87 key: {'key': 'escape'}",
+     "1795887888.10 key: {'key': 'space'}",
+     "1795887888.72 text: /focustarget",
+     "1795887889.92 key: {'key': 'enter'}",
+     "1795887950.89 key: {'key': 'escape'}",
+     "1795887951.27 key: {'key': 'space'}",
+     "1795887951.88 text: /echo <ft> <focust> <fthpp>",
+     "1795887953.96 key: {'key': 'enter'}",
+     "1795887955.74 key: {'key': 'space'}",
+     "1795887956.29 text: /ta <focust>",
+     "1795887957.52 key: {'key': 'enter'}",
+     "1795887971.42 key: {'key': 'space'}",
+     "1795887972.00 text: /echo <ft> <focust> <fthpp> x",
+     "1795887974.21 key: {'key': 'enter'}"
+    ],
+    "frames": [
+     {
+      "t": 1795887798.2,
+      "path": "artifacts/survey-8409-l/kul/c01-focus.png",
+      "sha256": "2754450d6b9b9e8cfcfc0deb28b28dff442ec8f1e966f5a9c91bb5f51d0658c8"
+     },
+     {
+      "t": 1795887829.2,
+      "path": "artifacts/survey-8409-l/kul/c02-party.png",
+      "sha256": "fcb077d54bae33fc5c8d671552556ff743ef054f58d36624780e9f193cfb055d"
+     },
+     {
+      "t": 1795887851.55,
+      "path": "artifacts/survey-8409-l/kul/c03-focus-party.png",
+      "sha256": "f36aa819917e461b6c6000b9de6db4f7f628e19b7e1fedb29ea011bd683cb7af"
+     },
+     {
+      "t": 1795887882.13,
+      "path": "artifacts/survey-8409-l/kul/c04-check-ft.png",
+      "sha256": "404c110d20c949ec1b64f32a46a715e5a6e113cb2b0444a2e3783a277f052ec2"
+     },
+     {
+      "t": 1795887893.67,
+      "path": "artifacts/survey-8409-l/kul/c05-focus-bare.png",
+      "sha256": "49d30b8babb58b1830d90d3c336717c6ca84f28e7fa688c19693d0f996842e37"
+     },
+     {
+      "t": 1795887959.87,
+      "path": "artifacts/survey-8409-l/kul/c06-ft-tokens.png",
+      "sha256": "2e4a3f456f525cd39e1c8556b33b40e73179aaa32e939b64fe70bda2b4dffbd8"
+     },
+     {
+      "t": 1795887975.77,
+      "path": "artifacts/survey-8409-l/kul/c07-ft-echo.png",
+      "sha256": "c10849f362f9939ded8d285530d9cd700bac2899bc28f804ce3ea65d89664efc"
+     }
+    ]
+   }
+  },
+  {
+   "id": "l-d-lastst",
+   "case": "<lastst> after a <stpc> selection",
+   "reference": "/check <lastst> examines the last sub-target; /echo <lastst> x prints 'Surveyref x'.",
+   "kuluu": "/check <lastst> does nothing; /echo prints '<lastst> x'.",
+   "score": "different needs-fix",
+   "reference_capture": {
+    "inputs": [
+     "1795887990.57 keys: escape",
+     "1795887995.66 keys: enter",
+     "1795887996.12 typed: /check <stpc>",
+     "1795888016.87 keys: enter",
+     "1795888019.72 keys: escape",
+     "1795888025.43 keys: enter",
+     "1795888025.94 typed: /echo <lastst> x",
+     "1795888034.36 keys: enter",
+     "1795888034.90 typed: /check <lastst>"
+    ],
+    "frames": [
+     {
+      "t": 1795888000.85,
+      "path": "artifacts/survey-8409-l/ref/d01-stpc.png",
+      "sha256": "df327e101f685ea0fd56ddbe66d9a056e4012958e510d53b3f8fb707c48217d8"
+     },
+     {
+      "t": 1795888029.4,
+      "path": "artifacts/survey-8409-l/ref/d02-lastst-echo.png",
+      "sha256": "8b8947481c3f37b2e5c784bb8c2ffc991a5785bc1e70d46283464af05e129f57"
+     },
+     {
+      "t": 1795888038.67,
+      "path": "artifacts/survey-8409-l/ref/d03-lastst-check.png",
+      "sha256": "991a133ea6926777575fd62bb8fd5ecfc9928f0573b4214bb99c585eb2b69f13"
+     }
+    ]
+   },
+   "kuluu_capture": {
+    "inputs": [
+     "1795887991.15 key: {'key': 'escape'}",
+     "1795887996.23 key: {'key': 'space'}",
+     "1795887996.81 text: /check <stpc>",
+     "1795887998.05 key: {'key': 'enter'}",
+     "1795888017.42 key: {'key': 'enter'}",
+     "1795888020.23 key: {'key': 'escape'}",
+     "1795888026.06 key: {'key': 'space'}",
+     "1795888026.62 text: /echo <lastst> x",
+     "1795888028.09 key: {'key': 'enter'}",
+     "1795888035.00 key: {'key': 'space'}",
+     "1795888035.58 text: /check <lastst>",
+     "1795888036.95 key: {'key': 'enter'}"
+    ],
+    "frames": [
+     {
+      "t": 1795888001.61,
+      "path": "artifacts/survey-8409-l/kul/d01-stpc.png",
+      "sha256": "472c78ccb2c87077c796581a88a2081095927d7127f29ee2e6979f1b86adad29"
+     },
+     {
+      "t": 1795888030.08,
+      "path": "artifacts/survey-8409-l/kul/d02-lastst-echo.png",
+      "sha256": "6c4498a0d3a7e62449bb8187a8d42177f6f35756da6938a851759db9938a0a95"
+     },
+     {
+      "t": 1795888039.36,
+      "path": "artifacts/survey-8409-l/kul/d03-lastst-check.png",
+      "sha256": "50042f6312cbd6f30b3ea17340eb4772303c70cec2719bdc72c42a81804f6e43"
+     }
+    ]
+   }
+  },
+  {
+   "id": "l-e-abbreviations",
+   "case": "Abbreviations /a /as /c /cn /h /mo /ms /nin /so /ta /ws /u",
+   "reference": "/a <t> engages. /mo and /ms: '...A command error occurred.' /ws outside battle: 'You can only use that command during battle.' /u hello: '{name} hello' then 'You are not participating in Unity chat.' /h: 'You cannot call for help at this time.' /nin \"Utsusemi: Ichi\" and /so with a known spell the job cannot cast (also /ninjutsu, /song, /ma): '...A command error occurred.'",
+   "kuluu": "Same as the reference for /a, /as, /c, /cn, /mo, /ms, /ta, /ws and /u. /h prints Kuluu's help listing (existing row /help, kuluu-next-f6s0.36.2). /nin and /so print 'Surveynat cannot cast Utsusemi: Ichi.' instead of the command error.",
+   "score": {
+    "/a /as /c /cn /mo /ms /ta /ws /u": "matched",
+    "/h": "different needs-fix (kuluu-next-f6s0.36.2)",
+    "/nin /so /ma with a job-incastable spell": "different needs-fix"
+   },
+   "reference_capture": {
+    "inputs": [
+     "1795888051.67 keys: escape",
+     "1795888114.22 keys: enter",
+     "1795888114.69 typed: /ninjutsu \"Utsusemi: Ichi\" <me>",
+     "1795888122.79 keys: enter",
+     "1795888123.33 typed: /song \"Valor Minuet\" <me>",
+     "1795888131.31 keys: enter",
+     "1795888131.78 typed: /ma \"Utsusemi: Ichi\" <me>",
+     "1795888137.60 keys: enter",
+     "1795888138.08 typed: /so \"Cure\" <me>",
+     "1795888141.18 keys: enter",
+     "1795888141.71 typed: /h"
+    ],
+    "frames": [
+     {
+      "t": 1795888143.91,
+      "path": "artifacts/survey-8409-l/ref/e02-ref-full.png",
+      "sha256": "48695579aef3c8f071869677b8889b5aedbab10d6b0611da69ebc692a2a546f7"
+     }
+    ]
+   },
+   "kuluu_capture": {
+    "inputs": [
+     "1795888052.18 key: {'key': 'escape'}",
+     "1795888065.15 key: {'key': 'space'}",
+     "1795888065.71 text: /mo",
+     "1795888066.40 key: {'key': 'enter'}",
+     "1795888069.57 key: {'key': 'space'}",
+     "1795888070.09 text: /ms",
+     "1795888070.75 key: {'key': 'enter'}",
+     "1795888073.63 key: {'key': 'space'}",
+     "1795888074.17 text: /nin \"Utsusemi: Ichi\" <me>",
+     "1795888076.23 key: {'key': 'enter'}",
+     "1795888079.10 key: {'key': 'space'}",
+     "1795888079.65 text: /so \"Valor Minuet\" <me>",
+     "1795888081.51 key: {'key': 'enter'}",
+     "1795888084.50 key: {'key': 'space'}",
+     "1795888085.07 text: /ws \"Fast Blade\" <t>",
+     "1795888086.80 key: {'key': 'enter'}",
+     "1795888089.67 key: {'key': 'space'}",
+     "1795888090.23 text: /u hello",
+     "1795888091.16 key: {'key': 'enter'}",
+     "1795888185.70 key: {'key': 'space'}",
+     "1795888186.30 text: /ma \"Utsusemi: Ichi\" <me>",
+     "1795888188.32 key: {'key': 'enter'}",
+     "1795888191.17 key: {'key': 'space'}",
+     "1795888191.76 text: /so \"Cure\" <me>",
+     "1795888193.16 key: {'key': 'enter'}",
+     "1795888195.97 key: {'key': 'space'}",
+     "1795888196.56 text: /h",
+     "1795888197.18 key: {'key': 'enter'}"
+    ],
+    "frames": [
+     {
+      "t": 1795888068.86,
+      "path": "artifacts/survey-8409-l/kul/e-abbr-00.png",
+      "sha256": "9b007f5c53eb82fed34fbb1b7d9e34a6f4dbd869bae3b2f75ae9bce74d4b820a"
+     },
+     {
+      "t": 1795888073.2,
+      "path": "artifacts/survey-8409-l/kul/e-abbr-01.png",
+      "sha256": "02807401e8a1b8215c8981bc748fdd971f570e28fc1842746d939b37e27c70bc"
+     },
+     {
+      "t": 1795888078.7,
+      "path": "artifacts/survey-8409-l/kul/e-abbr-02.png",
+      "sha256": "5fb1102b0e217261c650131bdd5ee1013663fe069f9f371e239f91c1e25a2784"
+     },
+     {
+      "t": 1795888083.98,
+      "path": "artifacts/survey-8409-l/kul/e-abbr-03.png",
+      "sha256": "4a72adb86ad4047ead408987f44b47cf5eb71005430a74237ce0e1ef61cc61d4"
+     },
+     {
+      "t": 1795888089.23,
+      "path": "artifacts/survey-8409-l/kul/e-abbr-04.png",
+      "sha256": "38f58e11cf9f01f68c5da7a69501d518cd97f3479dc65f31073615df6d0a4519"
+     },
+     {
+      "t": 1795888093.64,
+      "path": "artifacts/survey-8409-l/kul/e-abbr-05.png",
+      "sha256": "7db4969af705b374066cdbf0d108e81d0dc150f7ab8a65a71e8dd3958351f510"
+     },
+     {
+      "t": 1795888190.77,
+      "path": "artifacts/survey-8409-l/kul/e-abbr2-00.png",
+      "sha256": "b57af8df3a8bdc6f076e7c869ae72b4da9f8f9a9938571d8d52339430d5c825c"
+     },
+     {
+      "t": 1795888195.61,
+      "path": "artifacts/survey-8409-l/kul/e-abbr2-01.png",
+      "sha256": "6ea4ec7068ae20bd95dde2140301b5cfc70119cf89cd62a9f60374e8344e5df4"
+     },
+     {
+      "t": 1795888199.61,
+      "path": "artifacts/survey-8409-l/kul/e-abbr2-02.png",
+      "sha256": "1971364613549c92a9a0a4be489c1c6265baabdd3264a5c46ad87be35b545e30"
+     }
+    ]
+   }
+  },
+  {
+   "id": "l-f-helpdesk-keyword",
+   "case": "Help Desk Q&A keyword entry",
+   "reference": "Q&A shows 'You can search Q&A by typing in keywords.'; Enter shows 'Please enter a keyword.'; typing a keyword and Enter returns no results view (retail service absent).",
+   "kuluu": "Same lines and the same inert result.",
+   "score": "matched (result list itself needs the retail service)",
+   "reference_capture": {
+    "inputs": [
+     "1795888236.53 keys: enter",
+     "1795888237.04 typed: /helpdesk",
+     "1795888255.42 keys: enter"
+    ],
+    "frames": [
+     {
+      "t": 1795888241.49,
+      "path": "artifacts/survey-8409-l/ref/f01-helpdesk.png",
+      "sha256": "a9fbe01214c547bc2ec9eaaac8090fc4b9980f3417360b2b9b0aa36dce1ca5c4"
+     },
+     {
+      "t": 1795888258.06,
+      "path": "artifacts/survey-8409-l/ref/f02-qa-enter.png",
+      "sha256": "e0cc8f07151691b71387c502e082e75a1eda2fcf2e4816fc760bf0da325fd4ce"
+     },
+     {
+      "t": 1795888274.44,
+      "path": "artifacts/survey-8409-l/ref/f03-qa-typed.png",
+      "sha256": "5c251d363961ee3b139d1ede0e07aa7f4d79272b897fdf4eca0f9d5eafb8cdd0"
+     }
+    ]
+   },
+   "kuluu_capture": {
+    "inputs": [
+     "1795888237.18 key: {'key': 'space'}",
+     "1795888237.78 text: /helpdesk",
+     "1795888238.80 key: {'key': 'enter'}",
+     "1795888255.94 key: {'key': 'enter'}",
+     "1795888272.16 text: chocobo"
+    ],
+    "frames": [
+     {
+      "t": 1795888242.2,
+      "path": "artifacts/survey-8409-l/kul/f01-helpdesk.png",
+      "sha256": "4c983a336c2f8a7ebc04ccce78c2a3129562840dfac555e00aa8fa0cb6727ad1"
+     },
+     {
+      "t": 1795888258.75,
+      "path": "artifacts/survey-8409-l/kul/f02-qa-enter.png",
+      "sha256": "ab192f5afedfd93cdbc109c5b53ba20900f9b5f496ee913060e46eb1f1203d57"
+     },
+     {
+      "t": 1795888275.14,
+      "path": "artifacts/survey-8409-l/kul/f03-qa-typed.png",
+      "sha256": "24e806e4e7a5ecf2acc324ba6f7d7f325106a1e4e1cc40998e3aa4f80924269f"
+     }
+    ]
+   }
+  },
+  {
+   "id": "l-g-countdown",
+   "case": "Server countdown display (!exec player:countdown(75), then countdown(0))",
+   "reference": "A box at the upper left with an hourglass icon and an m:ss timer counts down (g02-cd-1 1:12 ...). The digits turn red near the end (0:23 frame), stop at 0:00, and countdown(0) leaves the box showing 0:00 (g03-cd-clear). No chat log line was seen; the System Lv.3 chat filter was not toggled.",
+   "kuluu": "Nothing is drawn.",
+   "score": "missing needs-fix",
+   "reference_capture": {
+    "inputs": [
+     "1795888293.28 keys: escape",
+     "1795888332.69 chat: !exec player:countdown(75)",
+     "1795888470.01 chat: !exec player:countdown(0)"
+    ],
+    "frames": [
+     {
+      "t": 1795888336.63,
+      "path": "artifacts/survey-8409-l/ref/g01-countdown.png",
+      "sha256": "289e902ff867305ec8e72b54fd0ad86189a1e8ff00ccbcb64db90f766e32a2cc"
+     },
+     {
+      "t": 1795888363.08,
+      "path": "artifacts/survey-8409-l/ref/g02-cd-1.png",
+      "sha256": "29945f21eeb673f266ecbb236e6e04593b60b81a17fa2525cd4a638b23241e1b"
+     },
+     {
+      "t": 1795888374.2,
+      "path": "artifacts/survey-8409-l/ref/g02-cd-2.png",
+      "sha256": "a4eb2f3cc6aa0e5f41d7836810358978600c6ef3d3cf383dee356401dd273d65"
+     },
+     {
+      "t": 1795888385.33,
+      "path": "artifacts/survey-8409-l/ref/g02-cd-3.png",
+      "sha256": "95d6608063a382ee74e9b572531b6fe7edf0d16b7e825a95c4104196e5128bae"
+     },
+     {
+      "t": 1795888396.43,
+      "path": "artifacts/survey-8409-l/ref/g02-cd-4.png",
+      "sha256": "761fa8ed96d261ee264ec398e1d69d5d92db1f13c06eef2f4e38e36d9a2047f7"
+     },
+     {
+      "t": 1795888407.48,
+      "path": "artifacts/survey-8409-l/ref/g02-cd-5.png",
+      "sha256": "7a9c825025dd4ed854d2aea8ef3af3ff8c6e53654fc05514ecb6ad264583a8cc"
+     },
+     {
+      "t": 1795888418.55,
+      "path": "artifacts/survey-8409-l/ref/g02-cd-6.png",
+      "sha256": "71bf6385468c17ef2b097c85db85536b5ccaf7ed95de95f0374f971b533e39be"
+     },
+     {
+      "t": 1795888429.62,
+      "path": "artifacts/survey-8409-l/ref/g02-cd-7.png",
+      "sha256": "524aa7a3b35a97925bb01654b8a0654753d7f04d513943fb4a8e133ce0f0beec"
+     },
+     {
+      "t": 1795888472.91,
+      "path": "artifacts/survey-8409-l/ref/g03-cd-clear.png",
+      "sha256": "3b07b3e76573f355a34d4c8d16145a99e5f8664f0e23d1c9d6cb8df1d4041b9d"
+     }
+    ]
+   },
+   "kuluu_capture": {
+    "inputs": [
+     "1795888293.76 key: {'key': 'escape'}",
+     "1795888332.82 chat: !exec player:countdown(75)"
+    ],
+    "frames": [
+     {
+      "t": 1795888337.32,
+      "path": "artifacts/survey-8409-l/kul/g01-countdown.png",
+      "sha256": "09deff5cc62d39fdb8069d778cdef04f75b14104031d6b8634abb863a7ce2a68"
+     },
+     {
+      "t": 1795888363.77,
+      "path": "artifacts/survey-8409-l/kul/g02-cd-1.png",
+      "sha256": "5cc4a6b10ff9072ead56c717035b0076439a06753365feb32e751d730c8fc5d5"
+     },
+     {
+      "t": 1795888374.88,
+      "path": "artifacts/survey-8409-l/kul/g02-cd-2.png",
+      "sha256": "76892931b7bbc6fdb6068d3d385427aaddd43928d7a9f7e2db933d3ee9566e64"
+     },
+     {
+      "t": 1795888386.03,
+      "path": "artifacts/survey-8409-l/kul/g02-cd-3.png",
+      "sha256": "0b7d344c4d58ca1d1281eb6dab4efead2f691a545b5e5eab4d774573cc628142"
+     },
+     {
+      "t": 1795888397.08,
+      "path": "artifacts/survey-8409-l/kul/g02-cd-4.png",
+      "sha256": "dc4a5024940df5d5b7dd2a27ede1f35d18ff2700460addb58b108a00c18397bb"
+     },
+     {
+      "t": 1795888408.14,
+      "path": "artifacts/survey-8409-l/kul/g02-cd-5.png",
+      "sha256": "6901392d424843ff6a3848a1a1942e68c6792d760c8de0dc020eeda60815f404"
+     },
+     {
+      "t": 1795888419.23,
+      "path": "artifacts/survey-8409-l/kul/g02-cd-6.png",
+      "sha256": "1c040e1e7c29cdda7325c4c01497b054afe1c361903611793a94b75c19dcfdc8"
+     },
+     {
+      "t": 1795888430.28,
+      "path": "artifacts/survey-8409-l/kul/g02-cd-7.png",
+      "sha256": "9152603c97f192dc82840b7669daf814f02fcaa1ccfcecbe799a25e3ea26b9a3"
+     }
+    ]
+   }
+  },
+  {
+   "id": "l-h-autorun",
+   "case": "Auto-run cancellation (compact keyboard)",
+   "reference": "S tap stops auto-run; W tap continues; opening the main menu and focusing chat input keep auto-run; H (Heal) stops movement. /lockon trials were confounded by the target state (h07-h12).",
+   "kuluu": "Same for S, W, menu, chat and H. /lockon is unsupported (kuluu-next-rpig).",
+   "score": {
+    "S, W, menu, chat, Heal": "matched",
+    "target lock": "not paired"
+   },
+   "reference_capture": {
+    "inputs": [
+     "1795888524.72 rkey: w:down sleep:15 r:tap sleep:10 w:up",
+     "1795888528.78 rkey: r:tap",
+     "1795888638.50 chat: !pos -432 -50.24 368",
+     "1795888641.74 rkey: w:down sleep:12 r:tap sleep:8 w:up",
+     "1795888645.27 rkey: s:tap",
+     "1795888657.95 keys: escape",
+     "1795888658.47 chat: !pos -432 -50.24 368",
+     "1795888661.71 rkey: w:down sleep:12 r:tap sleep:8 w:up",
+     "1795888665.24 rkey: w:tap",
+     "1795888670.53 rkey: r:tap",
+     "1795888676.67 chat: !pos -432 -50.24 368",
+     "1795888679.89 rkey: w:down sleep:12 r:tap sleep:8 w:up",
+     "1795888683.41 rkey: minus:tap",
+     "1795888706.85 rkey: r:tap escape:tap",
+     "1795888718.26 chat: !pos -432 -50.24 368",
+     "1795888721.48 rkey: w:down sleep:12 r:tap sleep:8 w:up",
+     "1795888725.01 rkey: minus:tap",
+     "1795888735.99 rkey: escape:tap sleep:5 r:tap",
+     "1795888737.56 chat: !pos -432 -50.24 368",
+     "1795888740.77 rkey: w:down sleep:12 r:tap sleep:8 w:up",
+     "1795888744.35 rkey: space:tap",
+     "1795888767.57 rkey: r:tap",
+     "1795888768.33 chat: !pos -432 -50.24 368",
+     "1795888771.48 rkey: w:down sleep:12 r:tap sleep:8 w:up",
+     "1795888799.43 keys: escape",
+     "1795888799.96 rkey: r:tap",
+     "1795888806.03 keys: enter",
+     "1795888806.48 typed: /ta Surveynat",
+     "1795888807.58 chat: !pos -432 -50.24 368",
+     "1795888810.74 rkey: w:down sleep:12 r:tap sleep:8 w:up",
+     "1795888823.73 rkey: r:tap",
+     "1795888823.98 chat: !pos -432 -50.24 368",
+     "1795888827.13 rkey: w:down sleep:12 r:tap sleep:8 w:up",
+     "1795888829.38 rkey: h:tap",
+     "1795888859.64 rkey: h:tap",
+     "1795888895.21 chat: !pos -432 -50.24 368",
+     "1795888902.61 keys: enter",
+     "1795888903.08 typed: /ta Surveynat",
+     "1795888904.18 rkey: w:down sleep:12 r:tap sleep:8 w:up",
+     "1795888908.33 keys: enter",
+     "1795888908.78 typed: /lockon",
+     "1795888926.60 keys: enter",
+     "1795888927.07 typed: /lockon",
+     "1795888927.26 chat: !pos -432 -50.24 368",
+     "1795888934.70 keys: enter",
+     "1795888935.18 typed: /ta Surveynat",
+     "1795888936.33 rkey: w:down sleep:12 r:tap sleep:8 w:up",
+     "1795888941.34 keys: enter",
+     "1795888941.78 typed: /lockon",
+     "1795888972.56 rkey: escape:tap sleep:5 escape:tap",
+     "1795888973.09 chat: !pos -432 -50.24 368",
+     "1795888976.81 rkey: w:down sleep:12 r:tap sleep:8 w:up",
+     "1795889020.39 keys: enter",
+     "1795889020.87 typed: /lockon",
+     "1795889021.53 rkey: escape:tap",
+     "1795889022.33 rkey: w:down sleep:12 r:tap sleep:8 w:up",
+     "1795889029.63 keys: enter",
+     "1795889030.13 typed: /ta Surveynat",
+     "1795889032.98 keys: enter",
+     "1795889033.47 typed: /lockon",
+     "1795889045.67 rkey: r:tap",
+     "1795889062.66 chat: !pos -432 -50.24 368",
+     "1795889070.88 keys: enter",
+     "1795889071.34 typed: /ta Surveynat",
+     "1795889073.20 rkey: w:down sleep:12 r:tap sleep:8 w:up",
+     "1795889076.64 keys: enter",
+     "1795889077.13 typed: /lockon"
+    ],
+    "frames": [
+     {
+      "t": 1795888649.83,
+      "path": "artifacts/survey-8409-l/ref/h01-ar-s.png",
+      "sha256": "3b8aa49bf765893944d61d26596d23933ab24a30b60129a852285c1aaa89e0c3"
+     },
+     {
+      "t": 1795888669.81,
+      "path": "artifacts/survey-8409-l/ref/h02-ar-w.png",
+      "sha256": "0d0b55d0abe056ddcc18c96b012f901cb4c8cfbe40e97b3de3f74f553760617a"
+     },
+     {
+      "t": 1795888687.91,
+      "path": "artifacts/survey-8409-l/ref/h03-ar-menu.png",
+      "sha256": "d70df63d4c87c9d25e737e1fa5ee4ec322ee0b2acf774113ef66417ea36b4fc2"
+     },
+     {
+      "t": 1795888729.66,
+      "path": "artifacts/survey-8409-l/ref/h04-ar-menu2.png",
+      "sha256": "df5673ad86a49a57f7f4943c08fcdea4096dab06e82772c3e404c350a804569e"
+     },
+     {
+      "t": 1795888749.28,
+      "path": "artifacts/survey-8409-l/ref/h05-ar-chat.png",
+      "sha256": "72f86fd4183d0e8a6a5ee3ba113aeed94962a4d9a7d1908a44964be575d3e15d"
+     },
+     {
+      "t": 1795888778.09,
+      "path": "artifacts/survey-8409-l/ref/h06-ar-chat-ref.png",
+      "sha256": "587abfd359a3ab32a571b6fa1307f18d9b761ddb7c05cee009a8ac260b0acd58"
+     },
+     {
+      "t": 1795888833.81,
+      "path": "artifacts/survey-8409-l/ref/h07-ar-lock-ref.png",
+      "sha256": "a8ede0f9440d14438f153a8b3ff5aff7c3f3363c27b44abf59b75c8284b4b8a0"
+     },
+     {
+      "t": 1795888913.05,
+      "path": "artifacts/survey-8409-l/ref/h08-ar-lockon-ref.png",
+      "sha256": "fec7b818f1ce2405e93d47a6ab3d70d1601ba6cb14245374cec6df1fc10ae206"
+     },
+     {
+      "t": 1795888946.66,
+      "path": "artifacts/survey-8409-l/ref/h09-ar-lockon-ref.png",
+      "sha256": "ed27d434ee3f9ad02e068dd432daa3ca0c7b35516ea1278fe9828fef6e15184f"
+     },
+     {
+      "t": 1795888988.71,
+      "path": "artifacts/survey-8409-l/ref/h10-check.png",
+      "sha256": "36a17eac62bc920fd1dd0222a3d9629d44d90a45a36329afcaeeec51c20445a1"
+     },
+     {
+      "t": 1795889039.23,
+      "path": "artifacts/survey-8409-l/ref/h11-ar-lockon.png",
+      "sha256": "8aada1597a5ad7191240969ac4b3129d2a5420407ea529bbb9bca342da2e0fef"
+     },
+     {
+      "t": 1795889073.02,
+      "path": "artifacts/survey-8409-l/ref/h12-pre-target.png",
+      "sha256": "8f200fd9b26978795cc87bbdecdbbc8041a902b017d6ca738c608f0b2f0fca30"
+     },
+     {
+      "t": 1795889083.83,
+      "path": "artifacts/survey-8409-l/ref/h12-ar-lockon.png",
+      "sha256": "0a04ee4d76a094e450d54ee5ca77b50e51445d9d213906b44c6706aa4a4c221a"
+     }
+    ]
+   },
+   "kuluu_capture": {
+    "inputs": [
+     "1795888470.12 chat: !exec player:countdown(0)",
+     "1795888537.92 key: {'key': 'w', 'down': True}",
+     "1795888538.69 key: {'key': 'r'}",
+     "1795888539.28 key: {'key': 'w', 'up': True}",
+     "1795888542.61 key: {'key': 'r'}",
+     "1795888553.25 key: {'key': 'numpad8', 'down': True}",
+     "1795888554.00 key: {'key': 'r'}",
+     "1795888554.56 key: {'key': 'numpad8', 'up': True}",
+     "1795888557.69 key: {'key': 'r'}",
+     "1795888606.43 key: {'key': 'space'}",
+     "1795888606.99 text: //keybinds preset compact1",
+     "1795888609.03 key: {'key': 'enter'}",
+     "1795888610.32 key: {'key': 'w', 'down': True}",
+     "1795888611.12 key: {'key': 'r'}",
+     "1795888611.72 key: {'key': 'w', 'up': True}",
+     "1795888614.95 key: {'key': 'r'}",
+     "1795888638.65 chat: !pos -432 -50.24 368",
+     "1795888642.64 key: {'key': 'w', 'down': True}",
+     "1795888643.28 key: {'key': 'r'}",
+     "1795888643.77 key: {'key': 'w', 'up': True}",
+     "1795888645.50 key: {'key': 's'}",
+     "1795888658.60 chat: !pos -432 -50.24 368",
+     "1795888662.62 key: {'key': 'w', 'down': True}",
+     "1795888663.26 key: {'key': 'r'}",
+     "1795888663.74 key: {'key': 'w', 'up': True}",
+     "1795888665.46 key: {'key': 'w'}",
+     "1795888670.75 key: {'key': 'r'}",
+     "1795888676.81 chat: !pos -432 -50.24 368",
+     "1795888680.78 key: {'key': 'w', 'down': True}",
+     "1795888681.42 key: {'key': 'r'}",
+     "1795888681.90 key: {'key': 'w', 'up': True}",
+     "1795888683.61 key: {'key': 'minus'}",
+     "1795888707.19 key: {'key': 'r'}",
+     "1795888707.93 key: {'key': 'minus'}",
+     "1795888709.05 key: {'key': 'escape'}",
+     "1795888709.28 key: {'key': 'Minus'}",
+     "1795888710.39 key: {'key': 'escape'}",
+     "1795888710.62 key: {'key': '-'}",
+     "1795888717.70 key: {'key': 'escape'}",
+     "1795888718.39 chat: !pos -432 -50.24 368",
+     "1795888722.37 key: {'key': 'w', 'down': True}",
+     "1795888723.00 key: {'key': 'r'}",
+     "1795888723.48 key: {'key': 'w', 'up': True}",
+     "1795888725.25 key: {'key': '-'}",
+     "1795888736.55 key: {'key': 'escape'}",
+     "1795888736.79 key: {'key': 'r'}",
+     "1795888737.66 chat: !pos -432 -50.24 368",
+     "1795888741.70 key: {'key': 'w', 'down': True}",
+     "1795888742.34 key: {'key': 'r'}",
+     "1795888742.83 key: {'key': 'w', 'up': True}",
+     "1795888744.60 key: {'key': 'space'}",
+     "1795888767.10 key: {'key': 'escape'}",
+     "1795888767.33 key: {'key': 'r'}",
+     "1795888800.22 chat: !pos -432 -50.24 368",
+     "1795888875.50 chat: !pos -432 -50.24 368",
+     "1795888878.58 key: {'key': 'w', 'down': True}",
+     "1795888879.22 key: {'key': 'r'}",
+     "1795888879.71 key: {'key': 'w', 'up': True}",
+     "1795888881.28 key: {'key': 'h'}"
+    ],
+    "frames": [
+     {
+      "t": 1795888650.48,
+      "path": "artifacts/survey-8409-l/kul/h01-ar-s.png",
+      "sha256": "2b91d1dd0cbb697341749ba11f0eb556ec271fa599019f5ca340bccba477041b"
+     },
+     {
+      "t": 1795888670.44,
+      "path": "artifacts/survey-8409-l/kul/h02-ar-w.png",
+      "sha256": "a913ab4ac59ed556d542a19424a1275a72fc588151e442376327f6b4bb2e6e8b"
+     },
+     {
+      "t": 1795888688.53,
+      "path": "artifacts/survey-8409-l/kul/h03-ar-menu.png",
+      "sha256": "f187224b453397ae7a8c20bf3583bed14b272cd47ffb3b69faacf6afe57e2288"
+     },
+     {
+      "t": 1795888730.3,
+      "path": "artifacts/survey-8409-l/kul/h04-ar-menu2.png",
+      "sha256": "044f6f6350774df15003cbbddd576e33583de87004c5cc0eb3ba9e2ec899985c"
+     },
+     {
+      "t": 1795888749.93,
+      "path": "artifacts/survey-8409-l/kul/h05-ar-chat.png",
+      "sha256": "b317ad6515360a089c122b8d75dd211dc172f87b7f338cd60635012df991f3ed"
+     },
+     {
+      "t": 1795888886.1,
+      "path": "artifacts/survey-8409-l/kul/h07-ar-heal.png",
+      "sha256": "980871cfb246fe0d9100cb657733644b4af3dc228ad35cf3519e9fd1abeebfe9"
+     }
+    ]
+   }
+  },
+  {
+   "id": "l-i-bt",
+   "case": "<bt> battle target in commands",
+   "reference": "/check <bt> and /ma \"Dia\" <bt> act on the engaged Forest Hare; /echo <bt> zz prints 'Forest Hare zz'.",
+   "kuluu": "/check <bt> and /ma \"Dia\" <bt> act on the same mob; /echo <bt> zz prints '<bt> zz'.",
+   "score": {
+    "<bt> in action commands": "matched",
+    "<bt>/<lastst> expansion in /echo text": "different needs-fix"
+   },
+   "reference_capture": {
+    "inputs": [
+     "1795889102.03 keys: enter",
+     "1795889102.50 typed: /lockon",
+     "1795889102.61 rkey: r:tap escape:tap",
+     "1795889103.01 chat: !pos -432 -50.24 368",
+     "1795889161.27 chat: !exec local m=GetMobByID(17186881) m:setPos(player:getXPos()+3,player:getYPos(),player:getZPos(),128)",
+     "1795889162.51 chat: !exec local m=GetMobByID(17186881) m:setMobMod(xi.mobMod.NO_MOVE,1) m:setUnkillable(true)",
+     "1795889174.22 rkey: tab:tap",
+     "1795889198.79 keys: enter",
+     "1795889199.26 typed: /a <t>",
+     "1795889223.78 rkey: escape:tap",
+     "1795889227.72 keys: enter",
+     "1795889228.18 typed: /echo <bt> zz",
+     "1795889236.19 keys: enter",
+     "1795889236.66 typed: /check <bt>"
+    ],
+    "frames": [
+     {
+      "t": 1795889179.2,
+      "path": "artifacts/survey-8409-l/ref/i00-targets.png",
+      "sha256": "1975395b2725094b110b31243b835cf6c55d5726e1f4decd1487945f706e51a1"
+     },
+     {
+      "t": 1795889205.37,
+      "path": "artifacts/survey-8409-l/ref/i01-a-t.png",
+      "sha256": "5ad721e104f26e6c5b68c16b398a8668b90e97e1546a773390fc315937bdfa33"
+     },
+     {
+      "t": 1795889232.11,
+      "path": "artifacts/survey-8409-l/ref/i02-bt-echo.png",
+      "sha256": "ff6d1a102d532e706c10efa55438f048f2b1ca0b3c6642c9b0b83580deab69d7"
+     },
+     {
+      "t": 1795889240.94,
+      "path": "artifacts/survey-8409-l/ref/i03-bt-check.png",
+      "sha256": "ce99147713412707d636f60fdd4de1b31f3624c684075fae0988dd74903c8518"
+     }
+    ]
+   },
+   "kuluu_capture": {
+    "inputs": [
+     "1795888893.94 key: {'key': 'h'}",
+     "1795888927.15 chat: !pos -432 -50.24 368",
+     "1795889062.52 chat: !pos -405 -50 368",
+     "1795889103.16 chat: !pos -432 -50.24 368",
+     "1795889156.90 chat: !pos -432 -50.24 358",
+     "1795889161.39 chat: !exec local m=GetMobByID(17186880) m:setPos(player:getXPos()+3,player:getYPos(),player:getZPos(),128)",
+     "1795889162.65 chat: !exec local m=GetMobByID(17186880) m:setMobMod(xi.mobMod.NO_MOVE,1) m:setUnkillable(true)",
+     "1795889174.49 key: {'key': 'space'}",
+     "1795889175.08 text: /ta Forest Hare",
+     "1795889176.46 key: {'key': 'enter'}",
+     "1795889199.38 key: {'key': 'space'}",
+     "1795889199.98 text: /a <t>",
+     "1795889200.82 key: {'key': 'enter'}",
+     "1795889228.29 key: {'key': 'space'}",
+     "1795889228.85 text: /echo <bt> zz",
+     "1795889230.12 key: {'key': 'enter'}",
+     "1795889236.78 key: {'key': 'space'}",
+     "1795889237.38 text: /check <bt>",
+     "1795889238.50 key: {'key': 'enter'}"
+    ],
+    "frames": [
+     {
+      "t": 1795889179.89,
+      "path": "artifacts/survey-8409-l/kul/i00-targets.png",
+      "sha256": "f71853fba7f09131c85c88a66c0eee3b7d32738a5fae546592dd466d257b711c"
+     },
+     {
+      "t": 1795889206.3,
+      "path": "artifacts/survey-8409-l/kul/i01-a-t.png",
+      "sha256": "cda152e3d424a38d86c99522fb01562e02349b09d604682dccd8ee0f134a4c79"
+     },
+     {
+      "t": 1795889232.76,
+      "path": "artifacts/survey-8409-l/kul/i02-bt-echo.png",
+      "sha256": "b102d8f09a50e6b237ea0a23b0e42237f927ce105831962b37c782010bea5f64"
+     },
+     {
+      "t": 1795889241.6,
+      "path": "artifacts/survey-8409-l/kul/i03-bt-check.png",
+      "sha256": "533b17a097a1a6d2bce0cede5e8c2e4301c88680065f9df387a86826554f0af8"
+     }
+    ]
+   }
+  },
+  {
+   "id": "l-j-spells",
+   "case": "Dia, Protect, Banish and Aspir cast bursts; Aspir and Absorb-STR log lines",
+   "reference": "Aspir (mob MP 300, caster MP 10): '<name> casts Aspir.' then 'N MP drained from the Forest Hare.' Absorb-STR: 'The Forest Hare's STR is drained.' Bursts j01-j04 captured.",
+   "kuluu": "Same Aspir and Absorb-STR lines. Absorb-TP diverged in outcome (Kuluu 'No effect', reference '7 TP drained') so it was not paired. Bursts j01-j04 captured.",
+   "score": {
+    "Aspir lines": "matched",
+    "Absorb-STR lines": "matched",
+    "cast bursts": "not scored: burst start times were not aligned to the cast-start packet (offsets up to 2 s), so phase pairing is unreliable"
+   },
+   "bursts": "artifacts/survey-8409-l/{ref,kul}/j01-dia, j02-protect, j03-banish, j04-aspir (10 frames each, times.json); start not aligned to cast start",
+   "reference_capture": {
+    "inputs": [
+     "1795889268.79 keys: enter",
+     "1795889269.30 typed: /ma \"Dia\" <bt>",
+     "1795889311.06 chat: !changejob WHM 99",
+     "1795889317.84 keys: enter",
+     "1795889318.04 cast: /ma \"Protect\" <me>",
+     "1795889384.83 keys: enter",
+     "1795889385.02 cast: /ma \"Banish\" <bt>",
+     "1795889414.99 chat: !changejob DRK 99",
+     "1795889417.55 chat: !exec local m=GetMobByID(17186881) m:setMod(xi.mod.MP,300) m:updateHealth() m:setMP(300) player:printToPlayer(m:getMP()..\" \"..m:getMaxMP())",
+     "1795889440.09 chat: !exec local m=GetMobByID(17186881) m:setMod(xi.mod.MP,300) m:updateHealth() m:setMP(300)",
+     "1795889441.06 chat: !exec player:printToPlayer(GetMobByID(17186881):getMP())",
+     "1795889450.54 chat: !exec player:printToPlayer(tostring(GetMobByID(17186881):getMP()))",
+     "1795889460.33 chat: !exec player:setMP(10)",
+     "1795889467.70 keys: enter",
+     "1795889467.91 cast: /ma \"Aspir\" <bt>",
+     "1795889506.36 keys: enter",
+     "1795889506.90 typed: /ma \"Absorb-STR\" <bt>"
+    ],
+    "frames": [
+     {
+      "t": 1795889483.01,
+      "path": "artifacts/survey-8409-l/ref/j05-aspir-log.png",
+      "sha256": "0ec3450f45fa989c91a13318c5bbae1cc46dc64efbc7427238997405b13ef14d"
+     },
+     {
+      "t": 1795889513.94,
+      "path": "artifacts/survey-8409-l/ref/j06-absorb-str.png",
+      "sha256": "550cdd554d6ebb29edb24758d5b249a1e03fa71859a78d24a39031f82c5abafa"
+     }
+    ]
+   },
+   "kuluu_capture": {
+    "inputs": [
+     "1795889264.92 key: {'key': 'space'}",
+     "1795889265.49 text: /ma \"Dia\" <bt>",
+     "1795889266.80 key: {'key': 'enter'}",
+     "1795889315.32 key: {'key': 'space'}",
+     "1795889315.88 text: /ma \"Protect\" <me>",
+     "1795889317.82 key: {'key': 'enter'}",
+     "1795889318.05 cast: /ma \"Protect\" <me>",
+     "1795889382.34 key: {'key': 'space'}",
+     "1795889382.95 text: /ma \"Banish\" <bt>",
+     "1795889384.81 key: {'key': 'enter'}",
+     "1795889385.02 cast: /ma \"Banish\" <bt>",
+     "1795889415.09 chat: !changejob DRK 99",
+     "1795889440.23 chat: !exec local m=GetMobByID(17186880) m:setMod(xi.mod.MP,300) m:updateHealth() m:setMP(300)",
+     "1795889441.18 chat: !exec player:printToPlayer(GetMobByID(17186880):getMP())",
+     "1795889450.69 chat: !exec player:printToPlayer(tostring(GetMobByID(17186880):getMP()))",
+     "1795889460.46 chat: !exec player:setMP(10)",
+     "1795889465.31 key: {'key': 'space'}",
+     "1795889465.86 text: /ma \"Aspir\" <bt>",
+     "1795889467.68 key: {'key': 'enter'}",
+     "1795889467.91 cast: /ma \"Aspir\" <bt>",
+     "1795889500.44 key: {'key': 'space'}",
+     "1795889501.00 text: /ma \"Absorb-STR\" <bt>",
+     "1795889502.73 key: {'key': 'enter'}"
+    ],
+    "frames": [
+     {
+      "t": 1795889483.66,
+      "path": "artifacts/survey-8409-l/kul/j05-aspir-log.png",
+      "sha256": "cccbe331a126ce425cbc7ee405d1496e4bc2c70c356d50904dad4c108329bbb6"
+     },
+     {
+      "t": 1795889514.62,
+      "path": "artifacts/survey-8409-l/kul/j06-absorb-str.png",
+      "sha256": "347898cc0c90589b555db7d62ba8db514c1ce2158f001472b6e81189262d68a2"
+     }
+    ]
+   }
+  },
+  {
+   "id": "l-k-thf",
+   "case": "Trick Attack and Sneak Attack lines (THF99, party, behind the target)",
+   "reference": "'Surveyref uses Trick Attack.' 'Surveyref scores a critical hit!' 'The Forest Hare takes 715 points of damage.' Sneak Attack: 'uses Sneak Attack.' then critical and 'takes 745 points of damage.'",
+   "kuluu": "Same order: Trick Attack 736 damage; Sneak Attack 752 damage. Melee line colour differs (yellow in Kuluu, white in the reference): kuluu-next-ynvc.",
+   "score": {
+    "Trick Attack": "matched",
+    "Sneak Attack damage lines": "matched",
+    "Steal": "not run"
+   },
+   "reference_capture": {
+    "inputs": [
+     "1795889522.68 chat: !exec GetMobByID(17186881):setTP(1000)",
+     "1795889529.52 keys: enter",
+     "1795889530.05 typed: /ma \"Absorb-TP\" <bt>",
+     "1795889554.88 chat: !changejob THF 99",
+     "1795889558.57 chat: !exec GetMobByID(17186881):setPos(-429.3,-50.4,368,128)",
+     "1795889558.87 chat: !exec player:setPos(-432.3,-50.24,368,0)",
+     "1795889569.73 rkey: tab:tap",
+     "1795889572.78 keys: enter",
+     "1795889573.25 typed: /a <t>",
+     "1795889582.30 keys: enter",
+     "1795889582.81 typed: /ja \"Trick Attack\" <me>",
+     "1795889608.95 keys: enter",
+     "1795889609.44 typed: /attackoff",
+     "1795889610.70 chat: !exec player:setPos(-430.8,-49.5,358,0)",
+     "1795889664.82 chat: !exec player:setPos(-427.6,-49.5,358,128)",
+     "1795889669.02 rkey: escape:tap sleep:5 tab:tap",
+     "1795889676.00 keys: enter",
+     "1795889676.47 typed: /ja \"Sneak Attack\" <me>",
+     "1795889680.87 keys: enter",
+     "1795889681.36 typed: /a <t>"
+    ],
+    "frames": [
+     {
+      "t": 1795889589.6,
+      "path": "artifacts/survey-8409-l/ref/k01-ta-ref.png",
+      "sha256": "3c005e17a13f37c8d19e7e107fb2618868dffc50e96cb9123978eaa4c058c5ad"
+     },
+     {
+      "t": 1795889688.07,
+      "path": "artifacts/survey-8409-l/ref/k03-sa-ref.png",
+      "sha256": "0ebea54e5b344f0672695482e0133ea09d1bb43e2626a65a73771adf9f48f252"
+     }
+    ]
+   },
+   "kuluu_capture": {
+    "inputs": [
+     "1795889522.84 chat: !exec GetMobByID(17186880):setTP(1000)",
+     "1795889524.00 key: {'key': 'space'}",
+     "1795889524.59 text: /ma \"Absorb-TP\" <bt>",
+     "1795889526.25 key: {'key': 'enter'}",
+     "1795889555.04 chat: !changejob THF 99",
+     "1795889558.72 chat: !exec player:setPos(-430.8,-50.3,368,0)",
+     "1795889610.55 chat: !exec GetMobByID(17186880):setPos(-429.3,-49.5,358,128)",
+     "1795889610.89 chat: !exec player:setPos(-432.3,-49.5,358,0)",
+     "1795889622.68 key: {'key': 'space'}",
+     "1795889623.27 text: /a <t>",
+     "1795889624.12 key: {'key': 'enter'}",
+     "1795889628.45 key: {'key': 'space'}",
+     "1795889629.06 text: /ja \"Trick Attack\" <me>",
+     "1795889630.93 key: {'key': 'enter'}",
+     "1795889700.76 chat: !exec player:setPos(-427.6,-50.4,368,128)",
+     "1795889704.98 key: {'key': 'escape'}",
+     "1795889705.27 key: {'key': 'space'}",
+     "1795889705.83 text: /ta Forest Hare",
+     "1795889707.21 key: {'key': 'enter'}",
+     "1795889708.59 key: {'key': 'space'}",
+     "1795889709.18 text: /ja \"Sneak Attack\" <me>",
+     "1795889711.04 key: {'key': 'enter'}",
+     "1795889713.36 key: {'key': 'space'}",
+     "1795889713.91 text: /a <t>",
+     "1795889714.74 key: {'key': 'enter'}"
+    ],
+    "frames": [
+     {
+      "t": 1795889637.88,
+      "path": "artifacts/survey-8409-l/kul/k02-ta-kul.png",
+      "sha256": "04e3caff0c6d2259590e5f587cd4e31b47ee249c8eefcda113899f44033eff43"
+     },
+     {
+      "t": 1795889721.9,
+      "path": "artifacts/survey-8409-l/kul/k04-sa-kul.png",
+      "sha256": "cfb089cb7479ccc108c90337d205881fa6941f9dc2f97ec06f6b05de47b3e234"
+     }
+    ]
+   }
+  },
+  {
+   "id": "l-l-attack-second",
+   "case": "/attack on a second mob while engaged",
+   "reference": "Server battle target switched to mob 17186877 (l07).",
+   "kuluu": "Server battle target switched to mob 17186879 (l11, l13). Kuluu printed repeated 'Unable to see the Forest Hare.' while facing away.",
+   "score": "not paired: reference log lines and facing were not captured at the same point",
+   "reference_capture": {
+    "inputs": [
+     "1795889700.15 keys: enter",
+     "1795889700.65 typed: /attackoff",
+     "1795889734.80 rkey: escape:tap sleep:4 tab:tap",
+     "1795889738.00 keys: enter",
+     "1795889738.50 typed: /a <t>",
+     "1795889741.66 rkey: escape:tap",
+     "1795889746.12 keys: enter",
+     "1795889746.61 typed: /attack <stnpc>",
+     "1795889748.17 rkey: tab:tap",
+     "1795889770.35 rkey: escape:tap",
+     "1795889770.63 chat: !exec local m=GetMobByID(17186877) m:setPos(-426.0,-49.5,356.3,64) m:setMobMod(xi.mobMod.NO_MOVE,1) m:setUnkillable(true)",
+     "1795889790.95 rkey: escape:tap",
+     "1795889795.87 keys: enter",
+     "1795889796.35 typed: /attack <stnpc>",
+     "1795889811.94 chat: /attack <stnpc>",
+     "1795889826.30 rkey: escape:tap",
+     "1795889842.09 chat: /attack <t>"
+    ],
+    "frames": [
+     {
+      "t": 1795889748.04,
+      "path": "artifacts/survey-8409-l/ref/l01-ref-stnpc.png",
+      "sha256": "554e8f8a9f410fc210b7550f846d02dc41d4e74f799a20510a6742006c7dbc42"
+     },
+     {
+      "t": 1795889749.57,
+      "path": "artifacts/survey-8409-l/ref/l02-ref-stnpc-tab.png",
+      "sha256": "a5a16b1e947fda3fa28a7fc370fb3f398c8594e612508950df2a4616943cd784"
+     },
+     {
+      "t": 1795889773.49,
+      "path": "artifacts/survey-8409-l/ref/l03-setup.png",
+      "sha256": "7ef57c99ab5f9a9d699a673c0efdda7f5fded38c70c3dce03999ea31ac1c2622"
+     },
+     {
+      "t": 1795889798.0,
+      "path": "artifacts/survey-8409-l/ref/l04-ref-stnpc.png",
+      "sha256": "f5885b2031e9f79b8b5d3a0864263c6e460dc3323aa2803ba3aff2df167d6482"
+     },
+     {
+      "t": 1795889813.64,
+      "path": "artifacts/survey-8409-l/ref/l05-ref-stnpc2.png",
+      "sha256": "0d38967e6252481e195ac405a6bea74f62a0dd30ddc1a67f2184ef65af043153"
+     },
+     {
+      "t": 1795889828.45,
+      "path": "artifacts/survey-8409-l/ref/l06-ref-target61.png",
+      "sha256": "c09fcce1d98da21bb116cc5ecf6d0fa307eb5526322a0a77277a418dd0a7e9d0"
+     },
+     {
+      "t": 1795889845.12,
+      "path": "artifacts/survey-8409-l/ref/l07-ref-attack2.png",
+      "sha256": "376d6d28dbdd000b83985b78a69f8fba50dfe6232567ea22a66fe666dd6c9581"
+     }
+    ]
+   },
+   "kuluu_capture": {
+    "inputs": [
+     "1795889770.82 chat: !exec local m=GetMobByID(17186879) m:setPos(-426,-50.4,369.7,192) m:setMobMod(xi.mobMod.NO_MOVE,1) m:setUnkillable(true)",
+     "1795889859.50 key: {'key': 'tab'}",
+     "1795889881.03 key: {'key': 'space'}",
+     "1795889881.61 text: /attack <stnpc>",
+     "1795889882.97 key: {'key': 'enter'}",
+     "1795889884.19 key: {'key': 'tab'}",
+     "1795889909.42 key: {'key': 'escape'}",
+     "1795889909.71 chat: !exec player:setPos(-426.6,-50.4,370.6,192)",
+     "1795889913.01 key: {'key': 'space'}",
+     "1795889913.61 text: /ta Forest Hare",
+     "1795889915.04 key: {'key': 'enter'}",
+     "1795889917.32 key: {'key': 'space'}",
+     "1795889917.96 text: /attack <t>",
+     "1795889919.18 key: {'key': 'enter'}",
+     "1795889967.97 chat: !exec local m=GetMobByID(17186879) m:setMobMod(xi.mobMod.NO_MOVE,1) m:setUnkillable(true)",
+     "1795889969.11 chat: !exec GetMobByID(17186879):setPos(-426.0,-50.4,371.2,192)",
+     "1795889984.17 key: {'key': 'space'}",
+     "1795889984.76 text: /ta Forest Hare",
+     "1795889986.15 key: {'key': 'enter'}",
+     "1795889988.35 key: {'key': 'space'}",
+     "1795889988.96 text: /attack <t>",
+     "1795889990.10 key: {'key': 'enter'}",
+     "1795890013.87 chat: !exec player:printToPlayer(tostring(player:getTarget():getID()))"
+    ],
+    "frames": [
+     {
+      "t": 1795889774.17,
+      "path": "artifacts/survey-8409-l/kul/l03-setup.png",
+      "sha256": "89d9c152381257aa341f6795456880d14b8f447bf39f7e76d3d717f26594c5a8"
+     },
+     {
+      "t": 1795889867.83,
+      "path": "artifacts/survey-8409-l/kul/l08-kul-tab.png",
+      "sha256": "6fa64f37a0551f32fd6f670fa9139733b27f1ab16937db0e735ff655f3585a57"
+     },
+     {
+      "t": 1795889885.79,
+      "path": "artifacts/survey-8409-l/kul/l09-kul-stnpc.png",
+      "sha256": "fcbe4cb21ee4595ff429d498ee61479e2f53ef18e2fb1bc865086d0d0567f386"
+     },
+     {
+      "t": 1795889917.15,
+      "path": "artifacts/survey-8409-l/kul/l10-kul-target2.png",
+      "sha256": "7039f73ae89fe8c9c8c4144a8857026ca6dc056039c5ac0eea53df1f37316498"
+     },
+     {
+      "t": 1795889922.58,
+      "path": "artifacts/survey-8409-l/kul/l11-kul-attack2.png",
+      "sha256": "b80cae6e34d6d57646d243bd85d44f02e544cae42fac4c635d523a27d292d2f2"
+     },
+     {
+      "t": 1795889988.25,
+      "path": "artifacts/survey-8409-l/kul/l12-kul-target2.png",
+      "sha256": "ab0082bb865f344e9637b7214a1b311ea74146cf5d12a59b37b672c8ce4bb5f6"
+     },
+     {
+      "t": 1795889994.06,
+      "path": "artifacts/survey-8409-l/kul/l13-kul-attack2.png",
+      "sha256": "5b6958543d65771571f47be38c1ed69f023ce87bb082854217a82b15c0c3c898"
+     },
+     {
+      "t": 1795890032.58,
+      "path": "artifacts/survey-8409-l/kul/l14-kul-after.png",
+      "sha256": "bff7baa2de1dc522fae54e51cf51b9b770651100423aaa315efd3ca71aca4ba4"
+     }
+    ]
+   }
+  },
+  {
+   "id": "l-m-petrify",
+   "case": "Mob-applied petrification (Petro Eyes) and stun",
+   "reference": "Player petrified: pose frozen, no grey tint (saturation unchanged; m02-petrified).",
+   "kuluu": "Resisted ('No effect on Surveynat'). The map server crashed before a retry (case n).",
+   "score": "not paired",
+   "bursts": "artifacts/survey-8409-l/{ref,kul}/m01-petro; kul/m03-petro-k.png",
+   "reference_capture": {
+    "inputs": [
+     "1795889940.58 chat: !exec for _,i in ipairs({17186877,17186879}) do local m=GetMobByID(i) player:printToPlayer(i..\" \"..tostring(m:isSpawned())..\" \"..m:getXPos()..\" \"..m:getZPos()) end",
+     "1795889950.17 chat: !exec local m=GetMobByID(17186877) player:printToPlayer(tostring(m:isSpawned())..' '..m:getXPos()..' '..m:getZPos())",
+     "1795889951.52 chat: !exec local m=GetMobByID(17186879) player:printToPlayer(tostring(m:isSpawned())..' '..m:getXPos()..' '..m:getZPos())",
+     "1795889969.31 chat: !exec local m=GetMobByID(17186877) m:setMobMod(xi.mobMod.NO_MOVE,1) m:setUnkillable(true)",
+     "1795889970.69 chat: !exec GetMobByID(17186877):setPos(-426.0,-49.5,356.3,64)",
+     "1795890014.07 chat: !exec player:printToPlayer(tostring(player:getTarget():getID()))",
+     "1795890061.17 chat: !exec GetMobByID(17186880):useMobAbility(648,player)"
+    ],
+    "frames": [
+     {
+      "t": 1795890110.97,
+      "path": "artifacts/survey-8409-l/ref/m02-petrified.png",
+      "sha256": "c0667d66a0b630eb256ccc98b3cefb977a991321b6183a6ab8ee13c45a31b744"
+     }
+    ]
+   },
+   "kuluu_capture": {
+    "inputs": [],
+    "frames": []
+   }
+  },
+  {
+   "id": "l-n-crash",
+   "case": "Shared map server crash and recovery",
+   "outcome": "Map server SIGSEGV at 18:21:08 UTC, 4-7 s after !exec GetMobByID(17186880):useMobAbility(648,player). Causation not proven. Both clients disconnected; the reference re-entered through the lobby and Kuluu was relaunched (logs/kul-b.log).",
+   "reference_capture": {
+    "inputs": [
+     "1795890269.57 keys: enter",
+     "1795890403.77 rkey: enter:tap",
+     "1795890426.57 keys: enter"
+    ],
+    "frames": [
+     {
+      "t": 1795890241.2,
+      "path": "artifacts/survey-8409-l/ref/n00-after-crash.png",
+      "sha256": "a439489a5a4987a90a0ecd732f8ff07e1c2177314a306d7c3abedd0385453925"
+     },
+     {
+      "t": 1795890414.53,
+      "path": "artifacts/survey-8409-l/ref/n01-lobby.png",
+      "sha256": "59d45ca351aee95e487229f511178fffc23685f1fc52032adc6210bfb105d428"
+     },
+     {
+      "t": 1795890429.5,
+      "path": "artifacts/survey-8409-l/ref/n02-confirm.png",
+      "sha256": "a21b83baac10cb45db23dbed24564e74d6fc53a22ae450c612cbaa52fe9bcc57"
+     }
+    ]
+   },
+   "kuluu_capture": {
+    "inputs": [
+     "1795890061.32 chat: !exec GetMobByID(17186879):useMobAbility(648,player)",
+     "1795890138.81 chat: !exec GetMobByID(17186879):useMobAbility(480,player)"
+    ],
+    "frames": [
+     {
+      "t": 1795890241.84,
+      "path": "artifacts/survey-8409-l/kul/n00-after-crash.png",
+      "sha256": "cd3770eeec5bc320ce190c6a719babe6684fd83892de51fd49959fb3d9659a9b"
+     }
+    ]
+   }
+  },
+  {
+   "id": "l-o-equipset",
+   "case": "Equip. Set with a missing item",
+   "reference": "Macros > Edit Equip. Set > Use Current stored Set001. After the slacks were deleted, a typed /equipset 1 printed no line and equipped body and hands only.",
+   "kuluu": "/equipset 1 prints a command error (no set editor; kuluu-next-kdo9). The macro-line path was not run in either client.",
+   "score": "macro path not run",
+   "reference_capture": {
+    "inputs": [
+     "1795890444.55 keys: enter",
+     "1795890555.28 chat: !additem 16465",
+     "1795890556.60 chat: !additem 12448",
+     "1795890565.44 keys: enter",
+     "1795890565.95 typed: /equip main \"Bronze Knife\"",
+     "1795890576.60 keys: enter",
+     "1795890577.09 typed: /equip head \"Bronze Cap\"",
+     "1795890581.74 keys: minus",
+     "1795890611.59 keys: escape",
+     "1795890618.17 keys: enter",
+     "1795890618.63 typed: /equip body \"Hume Tunic\"",
+     "1795890626.19 keys: enter",
+     "1795890626.64 typed: /equip legs \"Hume Slacks\"",
+     "1795890634.88 keys: enter",
+     "1795890635.37 typed: /equip hands \"Hume M Gloves\"",
+     "1795890636.93 keys: minus",
+     "1795890667.38 keys: up",
+     "1795890668.36 keys: up",
+     "1795890669.39 keys: up",
+     "1795890670.37 keys: up",
+     "1795890671.37 keys: up",
+     "1795890672.39 keys: up",
+     "1795890690.67 keys: right",
+     "1795890705.46 keys: up enter",
+     "1795890722.35 keys: down enter",
+     "1795890739.07 keys: enter",
+     "1795890755.14 keys: down down down down down enter",
+     "1795890773.85 keys: left enter",
+     "1795890775.54 keys: escape escape escape escape",
+     "1795890780.93 keys: enter",
+     "1795890781.40 typed: /equip legs",
+     "1795890782.76 chat: !delitem 12883 1",
+     "1795890793.25 chat: !delitem 12883",
+     "1795890798.62 keys: enter",
+     "1795890799.11 typed: /equip body",
+     "1795890804.36 keys: enter",
+     "1795890804.88 typed: /equipset 1"
+    ],
+    "frames": [
+     {
+      "t": 1795890583.82,
+      "path": "artifacts/survey-8409-l/ref/o01-menu.png",
+      "sha256": "5592cbc31872de686597e8d18db1c13c1eb838a450b99eb7ffdbd6dff5203c59"
+     },
+     {
+      "t": 1795890648.63,
+      "path": "artifacts/survey-8409-l/ref/o01-menu.png",
+      "sha256": "5592cbc31872de686597e8d18db1c13c1eb838a450b99eb7ffdbd6dff5203c59"
+     },
+     {
+      "t": 1795890673.78,
+      "path": "artifacts/survey-8409-l/ref/o02-menu-up.png",
+      "sha256": "31668a260237c2b5a98848db4a349c5f7d6d8feff057b7eaeef2f7057bae216c"
+     },
+     {
+      "t": 1795890692.21,
+      "path": "artifacts/survey-8409-l/ref/o03-menu-p2.png",
+      "sha256": "658bc84ac3887d77b2468add2b91bb3415cdde5762e5f5fc8b98b032ed102501"
+     },
+     {
+      "t": 1795890707.76,
+      "path": "artifacts/survey-8409-l/ref/o04-macros.png",
+      "sha256": "2a0c506372c4ea8f7eacf90487a9440b50c64a32bf93d575fdc652d05cd4a6b5"
+     },
+     {
+      "t": 1795890724.43,
+      "path": "artifacts/survey-8409-l/ref/o05-equipset.png",
+      "sha256": "6bab8853a18219177bfdffb37f5e5111b25637a28b64d6e59696823c58cd11ef"
+     },
+     {
+      "t": 1795890740.75,
+      "path": "artifacts/survey-8409-l/ref/o06-set1-options.png",
+      "sha256": "fb3afec0ea1120025b92f3288c7233b5c50f8187ced3a5c5a1834de4ccd96b91"
+     },
+     {
+      "t": 1795890758.57,
+      "path": "artifacts/survey-8409-l/ref/o07-usecurrent.png",
+      "sha256": "89338de12c8b82e1f1e4be924b3865da98610bb1920f29149ef0209534a4a3ec"
+     },
+     {
+      "t": 1795890800.81,
+      "path": "artifacts/survey-8409-l/ref/o08-before-equipset.png",
+      "sha256": "503a82e7011be81a7b37cc00f11beffa64b76933d649ce4edd7e157d90a3efd5"
+     },
+     {
+      "t": 1795890808.24,
+      "path": "artifacts/survey-8409-l/ref/o09-equipset-missing.png",
+      "sha256": "fa2322e2af4ddb9675ab27d1a5d14694d07f5cad1f7eb74e530d6430c6b5596d"
+     }
+    ]
+   },
+   "kuluu_capture": {
+    "inputs": [
+     "1795890555.44 chat: !additem 16465",
+     "1795890556.79 chat: !additem 12448",
+     "1795890566.05 key: {'key': 'space'}",
+     "1795890566.63 text: /equip main \"Bronze Knife\"",
+     "1795890568.64 key: {'key': 'enter'}",
+     "1795890577.21 key: {'key': 'space'}",
+     "1795890577.78 text: /equip head \"Bronze Cap\"",
+     "1795890579.70 key: {'key': 'enter'}",
+     "1795890834.86 key: {'key': 'space'}",
+     "1795890835.46 text: /equipset 1",
+     "1795890836.65 key: {'key': 'enter'}"
+    ],
+    "frames": [
+     {
+      "t": 1795890839.07,
+      "path": "artifacts/survey-8409-l/kul/o-kul-equipset-00.png",
+      "sha256": "02a78c5c7ab1a1cfb503f82069a46df8141be699d7b6c8563a0cb231c55eae48"
+     }
+    ]
+   }
+  },
+  {
+   "id": "l-p-quiver",
+   "case": "Beetle quiver used with a full bag and no partial stack",
+   "reference": "'Unable to use the beetle quiver. Surveyref's inventory is full.'; quiver kept.",
+   "kuluu": "Same line (via /item 0 6 4221 <me>); quiver kept.",
+   "score": "matched",
+   "reference_capture": {
+    "inputs": [
+     "1795890943.34 keys: escape",
+     "1795890947.24 keys: enter",
+     "1795890947.72 typed: /pcmd leave",
+     "1795890948.99 chat: !gotoid 17723669",
+     "1795890989.78 chat: !delitem 536",
+     "1795890993.00 chat: !additem 4221",
+     "1795891009.65 chat: !additem 12883",
+     "1795891030.37 keys: enter",
+     "1795891030.87 typed: /item \"Beetle Quiver\" <me>"
+    ],
+    "frames": [
+     {
+      "t": 1795891039.93,
+      "path": "artifacts/survey-8409-l/ref/p01-quiver-full.png",
+      "sha256": "a95dc105f03b505312828fc71a30f73c77633c186d6d2f106a9b6b9b5f66bde4"
+     }
+    ]
+   },
+   "kuluu_capture": {
+    "inputs": [
+     "1795890949.17 chat: !gotoid 17723669",
+     "1795890990.02 chat: !delitem 536",
+     "1795890993.25 chat: !additem 4221",
+     "1795891030.99 key: {'key': 'space'}",
+     "1795891031.59 text: /item 0 6 4221 <me>",
+     "1795891033.25 key: {'key': 'enter'}",
+     "1795891067.30 key: {'key': 'space'}",
+     "1795891067.91 text: /item 0 6 4221 <me>",
+     "1795891069.54 key: {'key': 'enter'}"
+    ],
+    "frames": [
+     {
+      "t": 1795891040.63,
+      "path": "artifacts/survey-8409-l/kul/p01-quiver-full.png",
+      "sha256": "b033e1c3b64e78b390e5d8984c5c637f5db1f9143c02263b9fe962ecd5b7bd96"
+     },
+     {
+      "t": 1795891072.03,
+      "path": "artifacts/survey-8409-l/kul/p02-quiver-full-k.png",
+      "sha256": "b7f9ff8593987e448db36658235d1130202c4f3abcb6b8e98c912f9eb519d223"
+     }
+    ]
+   }
+  },
+  {
+   "id": "l-q-drop-recycle",
+   "case": "Drop dialog, Recycle Bin retrieve, and stack overflow",
+   "reference": "Drop on a 12 fire-crystal stack: 'Dispose of item?' Yes/No with No as the default; no quantity step. No keeps 12; Yes prints 'You throw away 12 fire crystals.' The item moves to the Recycle Bin (location 17). Recycle Bin retrieve opens a quantity selector; 5 retrieved, 7 left, no log line. Full bag plus a 98 Judge's arrow stack: adding 1 or 2 prints 'You cannot obtain the Judge's arrow(s). Come back after sorting your inventory.'; with one free slot a new stack is created (no merge).",
+   "kuluu": "Same drop dialog, default and throw-away line; same overflow refusal and new-stack result. Recycle Bin: Enter on a bin item opens a different menu and retrieves nothing (q11, q12).",
+   "score": {
+    "drop dialog": "matched",
+    "stack overflow": "matched",
+    "Recycle Bin retrieve": "different needs-fix"
+   },
+   "reference_capture": {
+    "inputs": [
+     "1795891095.40 chat: !additem 17326 1",
+     "1795891099.06 chat: !additem 17326 1",
+     "1795891113.45 chat: !delitem 4221",
+     "1795891116.37 chat: !additem 17326 1",
+     "1795891119.57 chat: !additem 17326 2",
+     "1795891139.65 keys: escape",
+     "1795891140.51 keys: minus",
+     "1795891142.42 keys: down down down enter",
+     "1795891173.81 keys: escape escape",
+     "1795891175.27 keys: minus",
+     "1795891176.56 keys: up up up up up up enter",
+     "1795891189.55 keys: escape",
+     "1795891190.73 keys: down enter",
+     "1795891217.39 keys: down down down enter",
+     "1795891247.13 keys: down enter",
+     "1795891273.39 keys: enter",
+     "1795891299.73 keys: enter",
+     "1795891300.89 keys: up enter",
+     "1795891340.63 rkey: kpplus:tap",
+     "1795891359.02 keys: down down enter",
+     "1795891380.13 keys: enter",
+     "1795891401.69 keys: up up up up",
+     "1795891424.02 keys: enter"
+    ],
+    "frames": [
+     {
+      "t": 1795891147.87,
+      "path": "artifacts/survey-8409-l/ref/q01-items.png",
+      "sha256": "4e390ff5ea0ea33a3db70df160cbcb2dc8459467ded67e622ec0a804ea74e76f"
+     },
+     {
+      "t": 1795891181.08,
+      "path": "artifacts/survey-8409-l/ref/q01-items.png",
+      "sha256": "4e390ff5ea0ea33a3db70df160cbcb2dc8459467ded67e622ec0a804ea74e76f"
+     },
+     {
+      "t": 1795891193.52,
+      "path": "artifacts/survey-8409-l/ref/q01-items.png",
+      "sha256": "4e390ff5ea0ea33a3db70df160cbcb2dc8459467ded67e622ec0a804ea74e76f"
+     },
+     {
+      "t": 1795891228.03,
+      "path": "artifacts/survey-8409-l/ref/q02-item-enter.png",
+      "sha256": "b7f1b62bca82e522b3d87786899ccace4f8104b8442c12abfaa14276c5c459af"
+     },
+     {
+      "t": 1795891250.32,
+      "path": "artifacts/survey-8409-l/ref/q03-drop-qty.png",
+      "sha256": "995c84bdc5d024725d10656660cbeea7db5f87a8a331101a53aa75feae701e5d"
+     },
+     {
+      "t": 1795891276.02,
+      "path": "artifacts/survey-8409-l/ref/q04-drop-cancel.png",
+      "sha256": "f842833035b80619cb4a28f825213bca9ccc78a8adf459fbaf7a593281a0617c"
+     },
+     {
+      "t": 1795891307.58,
+      "path": "artifacts/survey-8409-l/ref/q05-dropped.png",
+      "sha256": "5d566e1ef763cb2fdc82fd5bbc1af609d00c61060c8cd2be1473930ff6b022d1"
+     },
+     {
+      "t": 1795891343.46,
+      "path": "artifacts/survey-8409-l/ref/q06-options.png",
+      "sha256": "ea15db773a2c6f73b235d4ce30173dba62bfa190c1d409b407c773fc4b9dac68"
+     },
+     {
+      "t": 1795891363.76,
+      "path": "artifacts/survey-8409-l/ref/q07-recycle-bin.png",
+      "sha256": "dd0ab2a7cb084fe7297d442511352304b9cc239b84b4e89d53b83f639d6b19ab"
+     },
+     {
+      "t": 1795891382.82,
+      "path": "artifacts/survey-8409-l/ref/q08-retrieve-enter.png",
+      "sha256": "20e1a293cd02ae5cdc1bdfa6debe14d1c2db2d8577d4c1fd2070c6db7f9b41e2"
+     },
+     {
+      "t": 1795891404.59,
+      "path": "artifacts/survey-8409-l/ref/q09-ref-qty5.png",
+      "sha256": "a8e9d9a7c1aeb41857dd18fd331ada779108e5435111f0587997d003093ccd44"
+     },
+     {
+      "t": 1795891426.61,
+      "path": "artifacts/survey-8409-l/ref/q10-ref-retrieved.png",
+      "sha256": "116e57348c6c9929739cfd831219523bff25ffcf274a3c8f390f1f2adc362d4f"
+     }
+    ]
+   },
+   "kuluu_capture": {
+    "inputs": [
+     "1795891095.69 chat: !additem 17326 1",
+     "1795891099.23 chat: !additem 17326 1",
+     "1795891113.70 chat: !delitem 4221",
+     "1795891116.50 chat: !additem 17326 1",
+     "1795891119.87 chat: !additem 17326 2",
+     "1795891140.17 key: {'key': 'escape'}",
+     "1795891141.20 key: {'key': '-'}",
+     "1795891144.00 tap: down down down enter",
+     "1795891218.93 tap: down down down down down down down down down down down down down down down down down down down down down down down down",
+     "1795891225.84 key: {'key': 'enter'}",
+     "1795891247.97 key: {'key': 'down'}",
+     "1795891248.37 key: {'key': 'enter'}",
+     "1795891273.92 key: {'key': 'enter'}",
+     "1795891301.76 key: {'key': 'enter'}",
+     "1795891302.48 key: {'key': 'down'}",
+     "1795891302.74 key: {'key': 'enter'}",
+     "1795891303.55 key: {'key': 'up'}",
+     "1795891303.86 key: {'key': 'enter'}",
+     "1795891341.97 key: {'key': 'NumpadAdd'}",
+     "1795891360.27 tap: down down enter",
+     "1795891380.70 key: {'key': 'enter'}",
+     "1795891404.69 key: {'key': 'down'}",
+     "1795891404.97 key: {'key': 'enter'}",
+     "1795891450.30 key: {'key': 'escape'}",
+     "1795891450.57 key: {'key': 'escape'}",
+     "1795891450.88 key: {'key': 'escape'}",
+     "1795891451.78 key: {'key': '-'}",
+     "1795891452.64 tap: down down down enter",
+     "1795891455.23 tap: down down down down down down down down down down down down down down down down down down down down down down down down",
+     "1795891461.70 key: {'key': 'enter'}",
+     "1795891462.39 key: {'key': 'down'}",
+     "1795891462.65 key: {'key': 'enter'}",
+     "1795891463.43 key: {'key': 'up'}",
+     "1795891463.68 key: {'key': 'enter'}",
+     "1795891465.45 key: {'key': 'escape'}",
+     "1795891465.71 key: {'key': 'escape'}",
+     "1795891465.95 key: {'key': 'escape'}",
+     "1795891483.40 key: {'key': '-'}",
+     "1795891498.55 tap: up up up enter",
+     "1795891501.07 tap: down down down down down down down down down down down down down down down down down down down down down down down down",
+     "1795891507.68 key: {'key': 'enter'}",
+     "1795891508.47 key: {'key': 'down'}",
+     "1795891508.75 key: {'key': 'enter'}"
+    ],
+    "frames": [
+     {
+      "t": 1795891148.59,
+      "path": "artifacts/survey-8409-l/kul/q01-items.png",
+      "sha256": "7b70ee43db94d547bca651f0148de2b5fc0c8c749cafca018a014b242715e0b1"
+     },
+     {
+      "t": 1795891228.71,
+      "path": "artifacts/survey-8409-l/kul/q02-item-enter.png",
+      "sha256": "a2227d94cbb652e4722f2220ef260470d666a7be3deeee71efc362d98adc4ea5"
+     },
+     {
+      "t": 1795891251.02,
+      "path": "artifacts/survey-8409-l/kul/q03-drop-qty.png",
+      "sha256": "eb96f273d21b3762c4f6c75f18f9924c27db87cc2cec3b117bf4c89ba8e4292e"
+     },
+     {
+      "t": 1795891276.72,
+      "path": "artifacts/survey-8409-l/kul/q04-drop-cancel.png",
+      "sha256": "b6ee9b060611ad27f325649a51c4c10213ab4a933d027e529cd2470d5784eb17"
+     },
+     {
+      "t": 1795891308.26,
+      "path": "artifacts/survey-8409-l/kul/q05-dropped.png",
+      "sha256": "8f67c9e874e8485959e8814f5d0b9b9e507e888576d2fbd9113c4eb4f03aa247"
+     },
+     {
+      "t": 1795891344.26,
+      "path": "artifacts/survey-8409-l/kul/q06-options.png",
+      "sha256": "3016e7c1ca1f8207339fe960594ca9084d055bad474a32bb564d29e37fbefc93"
+     },
+     {
+      "t": 1795891364.51,
+      "path": "artifacts/survey-8409-l/kul/q07-recycle-bin.png",
+      "sha256": "62c30ae52e85e5e41dd344aefd8fc561ffa15b8e5376772c0a9d26b2e43327fa"
+     },
+     {
+      "t": 1795891383.54,
+      "path": "artifacts/survey-8409-l/kul/q08-retrieve-enter.png",
+      "sha256": "4af8d687bb54628d037cdfb7429ba1354ba9c59eb40cdd369e60cd3333a3baa3"
+     },
+     {
+      "t": 1795891407.08,
+      "path": "artifacts/survey-8409-l/kul/q09-ref-qty5.png",
+      "sha256": "72ddddd608fc37b1dc81a165dd03a288501549031b489302473f66f0382eb5d4"
+     },
+     {
+      "t": 1795891475.29,
+      "path": "artifacts/survey-8409-l/kul/q11-kul-state.png",
+      "sha256": "80b13fafcaceb1b7e8c3a19509275d3270dd10684ca597350998aa3bf2d15dc2"
+     },
+     {
+      "t": 1795891485.18,
+      "path": "artifacts/survey-8409-l/kul/q12-k1.png",
+      "sha256": "a0c753a0ccf73ea15821119635fad6eaa0e0108354a2b8f4ade400c554f0e231"
+     },
+     {
+      "t": 1795891510.18,
+      "path": "artifacts/survey-8409-l/kul/q12-k2.png",
+      "sha256": "3b951ad019607fc2bf2575c4ee55e312f7e554e9158e9ca2b1f795811dfd43d2"
+     }
+    ]
+   }
+  },
+  {
+   "id": "l-r-recycle-relog",
+   "case": "Recycle Bin after logout",
+   "reference": "Bin empty after logout and login.",
+   "kuluu": "Bin empty after logout and login; DB shows no location-17 rows.",
+   "score": "matched",
+   "reference_capture": {
+    "inputs": [
+     "1795891448.75 keys: escape escape escape escape",
+     "1795891527.06 chat: !exec player:changeContainerSize(xi.inv.MOGSATCHEL,30)",
+     "1795891529.36 chat: !exec player:changeContainerSize(xi.inv.MOGSACK,30)",
+     "1795891543.82 keys: enter",
+     "1795891544.31 typed: /logout",
+     "1795891605.94 keys: enter",
+     "1795891608.29 keys: enter",
+     "1795891656.70 keys: enter",
+     "1795891686.10 keys: minus",
+     "1795891709.15 keys: enter",
+     "1795891711.27 rkey: kpplus:tap",
+     "1795891712.80 keys: down down enter",
+     "1795891741.72 keys: escape",
+     "1795891742.90 rkey: kpplus:tap",
+     "1795891744.00 keys: up",
+     "1795891763.09 rkey: kpplus:tap",
+     "1795891782.55 keys: down enter"
+    ],
+    "frames": [
+     {
+      "t": 1795891646.62,
+      "path": "artifacts/survey-8409-l/ref/r02-ref.png",
+      "sha256": "f2e118384fa294bd5df678d512e004945ad0b5fef2e163aeffefc8ab9c7e5acd"
+     },
+     {
+      "t": 1795891688.4,
+      "path": "artifacts/survey-8409-l/ref/r03-menu.png",
+      "sha256": "b3c14e8e4c1dd4985d9c8f41c86daa35d9620628746b68bb2315fd597e45d42a"
+     },
+     {
+      "t": 1795891717.28,
+      "path": "artifacts/survey-8409-l/ref/r04-bin-after-relog.png",
+      "sha256": "573e0c94e857393b2282a995009c63079ce3b77133529725ea6edcc48716803b"
+     },
+     {
+      "t": 1795891745.92,
+      "path": "artifacts/survey-8409-l/ref/r05.png",
+      "sha256": "5702089173337cbfe0e81e9743fe906724e44dd2ee306994facc508ec98e8f1c"
+     },
+     {
+      "t": 1795891765.16,
+      "path": "artifacts/survey-8409-l/ref/r06.png",
+      "sha256": "0902aa4232e4480906305480af6c1cf5e569a672f4e44f6042e8e430d2be179d"
+     },
+     {
+      "t": 1795891785.41,
+      "path": "artifacts/survey-8409-l/ref/r04-bin-after-relog.png",
+      "sha256": "573e0c94e857393b2282a995009c63079ce3b77133529725ea6edcc48716803b"
+     }
+    ]
+   },
+   "kuluu_capture": {
+    "inputs": [
+     "1795891523.82 key: {'key': 'up'}",
+     "1795891524.06 key: {'key': 'enter'}",
+     "1795891525.81 key: {'key': 'escape'}",
+     "1795891526.08 key: {'key': 'escape'}",
+     "1795891526.35 key: {'key': 'escape'}",
+     "1795891527.23 chat: !exec player:changeContainerSize(xi.inv.MOGSATCHEL,30)",
+     "1795891529.54 chat: !exec player:changeContainerSize(xi.inv.MOGSACK,30)",
+     "1795891544.46 key: {'key': 'space'}",
+     "1795891545.07 text: /logout",
+     "1795891545.98 key: {'key': 'enter'}",
+     "1795891608.81 key: {'key': 'enter'}",
+     "1795891688.60 key: {'key': '-'}",
+     "1795891709.85 key: {'key': 'enter'}",
+     "1795891711.62 key: {'key': 'NumpadAdd'}",
+     "1795891714.00 tap: down down enter",
+     "1795891803.19 key: {'key': 'escape'}",
+     "1795891803.52 key: {'key': 'escape'}",
+     "1795891803.86 key: {'key': 'escape'}",
+     "1795891804.23 key: {'key': 'escape'}",
+     "1795891805.11 key: {'key': '-'}",
+     "1795891806.08 key: {'key': 'enter'}"
+    ],
+    "frames": [
+     {
+      "t": 1795891587.56,
+      "path": "artifacts/survey-8409-l/kul/r01-kul-logout.png",
+      "sha256": "d91868b6d9993c851273bf06ba2eca8cf7cd58e4ffd9c2c60cc93d91ddb4b955"
+     },
+     {
+      "t": 1795891690.39,
+      "path": "artifacts/survey-8409-l/kul/r03-menu.png",
+      "sha256": "db78d37e1c6b7f0eccb830aa4632fdbbf2c1913cac28f44b7ac1764a506691de"
+     },
+     {
+      "t": 1795891718.07,
+      "path": "artifacts/survey-8409-l/kul/r04-bin-after-relog.png",
+      "sha256": "d35fa82f6f0d9c0b7761e0cde10b36e1b180c813faf837c5e44018225e40ed00"
+     },
+     {
+      "t": 1795891808.1,
+      "path": "artifacts/survey-8409-l/kul/r07-kul-items-relog.png",
+      "sha256": "d34bbb965afb25f78d58ae98bb90b715a4ac85740f75e09d0a5d5a04a917dfb5"
+     }
+    ]
+   }
+  },
+  {
+   "id": "l-s-satchel",
+   "case": "Move items between Inventory and Mog Satchel/Sack/Case outdoors (bags enlarged to 30 with changeContainerSize)",
+   "reference": "/satchel (and /sack, /case): Enter on an inventory item moves it into the bag; Enter on the bag item moves it back.",
+   "kuluu": "The bag windows open, but Enter moves nothing (s03, s04, s08).",
+   "score": "different needs-fix",
+   "reference_capture": {
+    "inputs": [
+     "1795891830.25 keys: escape escape escape escape",
+     "1795891836.58 keys: enter",
+     "1795891837.15 typed: /satchel",
+     "1795891862.67 keys: right down down down down down",
+     "1795891885.65 keys: enter",
+     "1795891940.33 keys: left enter",
+     "1795891964.00 keys: escape escape escape",
+     "1795891968.14 keys: enter",
+     "1795891968.65 typed: /sack",
+     "1795891973.01 keys: escape escape",
+     "1795891977.09 keys: enter",
+     "1795891977.62 typed: /case",
+     "1795892000.29 keys: right enter"
+    ],
+    "frames": [
+     {
+      "t": 1795891842.18,
+      "path": "artifacts/survey-8409-l/ref/s01-satchel.png",
+      "sha256": "260a96a0cb07ff743c75df60cd4f02192ce4c0d7fcac1323b5bd83890a308101"
+     },
+     {
+      "t": 1795891869.26,
+      "path": "artifacts/survey-8409-l/ref/s02-pick.png",
+      "sha256": "8ecd70f08b69de7c37a977c19bdabf7781ceaf8b3f04d0a3808b3dbe220c9d27"
+     },
+     {
+      "t": 1795891888.56,
+      "path": "artifacts/survey-8409-l/ref/s03-moved.png",
+      "sha256": "34dd043bf12703452239c303ddf378f7ec5b5460f3f862fb82ca526ee3a083a7"
+     },
+     {
+      "t": 1795891944.1,
+      "path": "artifacts/survey-8409-l/ref/s05-back.png",
+      "sha256": "c05ef4a0fabf6cb8594d212e275ee6cc0f30a97bd3ebdac0892e58eba1a45d07"
+     },
+     {
+      "t": 1795891972.14,
+      "path": "artifacts/survey-8409-l/ref/s06-sack.png",
+      "sha256": "88d86179e900471db00e68dc6e2f804d63ff2fd89556cc9c78136d594a10d4c1"
+     },
+     {
+      "t": 1795891981.14,
+      "path": "artifacts/survey-8409-l/ref/s07-case.png",
+      "sha256": "f14866bcce50a4d2fd57cf4cc0013dcf22ca47989c940159c1ee63a2a233e55a"
+     },
+     {
+      "t": 1795892003.5,
+      "path": "artifacts/survey-8409-l/ref/s08-case-move.png",
+      "sha256": "de256aaf14efb01187cfd3002313301bf0a5c95a902b0a71afa2d0fee2c9df61"
+     }
+    ]
+   },
+   "kuluu_capture": {
+    "inputs": [
+     "1795891831.88 key: {'key': 'escape'}",
+     "1795891832.23 key: {'key': 'escape'}",
+     "1795891832.61 key: {'key': 'escape'}",
+     "1795891837.34 key: {'key': 'space'}",
+     "1795891838.07 text: /satchel",
+     "1795891839.18 key: {'key': 'enter'}",
+     "1795891864.92 tap: right down down down down down down down down down",
+     "1795891886.21 key: {'key': 'enter'}",
+     "1795891912.75 key: {'key': 'enter'}",
+     "1795891965.21 key: {'key': 'escape'}",
+     "1795891965.49 key: {'key': 'escape'}",
+     "1795891965.75 key: {'key': 'escape'}",
+     "1795891968.78 key: {'key': 'space'}",
+     "1795891969.39 text: /sack",
+     "1795891970.20 key: {'key': 'enter'}",
+     "1795891973.90 key: {'key': 'escape'}",
+     "1795891974.18 key: {'key': 'escape'}",
+     "1795891977.75 key: {'key': 'space'}",
+     "1795891978.35 text: /case",
+     "1795891979.15 key: {'key': 'enter'}",
+     "1795891997.94 key: {'key': 'right'}",
+     "1795891998.51 key: {'key': 'enter'}"
+    ],
+    "frames": [
+     {
+      "t": 1795891842.95,
+      "path": "artifacts/survey-8409-l/kul/s01-satchel.png",
+      "sha256": "30ecbba65fb701ac87e09593d6b787d360997ba7f760b3e9ec3bb30d47f1705e"
+     },
+     {
+      "t": 1795891870.08,
+      "path": "artifacts/survey-8409-l/kul/s02-pick.png",
+      "sha256": "222a948f52e6bf96ef44cefb9309e61e30c4e7066c9c48feb560e369c388c368"
+     },
+     {
+      "t": 1795891889.3,
+      "path": "artifacts/survey-8409-l/kul/s03-moved.png",
+      "sha256": "4e7433070637456e93d43db4969d33eccdd699530506de6b4d78e60342c5958b"
+     },
+     {
+      "t": 1795891916.05,
+      "path": "artifacts/survey-8409-l/kul/s04-kul-enter2.png",
+      "sha256": "b670177a0b70c513d0ea9ed985798b6d599c17e8cf222c21fbe82a40a6fe042c"
+     },
+     {
+      "t": 1795891972.84,
+      "path": "artifacts/survey-8409-l/kul/s06-sack.png",
+      "sha256": "64062aa62af58ecba9a7bab43bc248407c94e9712a55c32520f7408fb2841ad2"
+     },
+     {
+      "t": 1795891981.86,
+      "path": "artifacts/survey-8409-l/kul/s07-case.png",
+      "sha256": "50361c15d583539af96d397482991b7af5d7f24135260a9ec12e3ff4c19d78e9"
+     },
+     {
+      "t": 1795892004.17,
+      "path": "artifacts/survey-8409-l/kul/s08-case-move.png",
+      "sha256": "303fcf8fef6b2744300d7a98d8514d9b6b606fddc26f904c2836f4b291a71c08"
+     }
+    ]
+   }
+  },
+  {
+   "id": "l-tuv-porter",
+   "case": "Porter Moogle (Northern San d'Oria) purchase, deposit, inspect, retrieve",
+   "reference": "Purchase full: 'You cannot obtain the moogle storage slip 01. Come back after sorting your inventory.' Free slot: 'Obtained: Moogle storage slip 01.' and -1000 gil; prompt text begins 'A moogle storage slip 01 will cost you 1000 gil.' with an item card beside the Buy list. Deposit Ares' mask + slip: 'An Ares' mask, yes? Very well! Your precious property is safe with me, kupo!'; apple pie + slip opens 'Is that a moogle storage slip 01 I see, kupo?'. Inspect: 'Moogle storage slip 01 (p. 1/11)' list with item card. Retrieve: 'Retrieve an item? (p. 1/1) An Ares' mask'; full bag: 'You cannot obtain the Ares' mask. Come back after sorting your inventory.' (item kept); free slot: 'You retrieve an Ares' mask from the porter moogle's care.'; re-storing with the same slip works.",
+   "kuluu": "Same purchase, full-bag refusal, gil change and deposit lines, but the line-start article is lower case ('a moogle storage slip 01 will cost you...', 'an Ares' mask, yes?') and the Buy list has no item card. Inspect shows '(p. 1/0)' with only Next page/Cancel. Retrieve list shows '(p. 1/0)' and Next page shows 'p. 2/0' with 'a ..' rows; nothing can be retrieved; the stored item is preserved on the server.",
+   "score": {
+    "purchase": "matched (case difference recorded separately)",
+    "deposit and ineligible offer": "matched (case difference recorded separately)",
+    "line-start article case": "different needs-fix",
+    "inspect, retrieve and slip reuse": "different needs-fix",
+    "full-bag retrieve preservation": "reference observed; Kuluu cannot reach the retrieve step"
+   },
+   "reference_capture": {
+    "inputs": [
+     "1795892020.49 keys: left enter",
+     "1795892022.53 keys: escape escape escape",
+     "1795892098.75 keys: enter",
+     "1795892099.22 typed: /ta \"Porter Moogle\"",
+     "1795892102.62 keys: enter",
+     "1795892122.00 keys: escape",
+     "1795892123.29 keys: enter",
+     "1795892140.91 keys: enter",
+     "1795892158.78 keys: down enter",
+     "1795892197.17 keys: enter",
+     "1795892216.72 keys: enter",
+     "1795892236.41 keys: enter",
+     "1795892258.33 keys: escape",
+     "1795892286.78 keys: enter",
+     "1795892289.85 keys: enter",
+     "1795892291.92 keys: down enter",
+     "1795892294.31 keys: enter",
+     "1795892296.90 keys: enter",
+     "1795892347.41 keys: enter",
+     "1795892349.66 keys: enter",
+     "1795892351.92 keys: enter",
+     "1795892354.28 keys: enter",
+     "1795892356.55 keys: enter",
+     "1795892358.80 keys: enter",
+     "1795892369.72 keys: enter",
+     "1795892371.75 keys: enter",
+     "1795892373.93 keys: enter",
+     "1795892376.01 keys: enter",
+     "1795892378.07 keys: enter",
+     "1795892380.20 keys: enter",
+     "1795892382.27 keys: enter",
+     "1795892384.34 keys: enter",
+     "1795892386.44 keys: enter",
+     "1795892388.50 keys: enter",
+     "1795892390.53 keys: enter",
+     "1795892392.58 keys: enter",
+     "1795892417.22 keys: down enter",
+     "1795892419.59 keys: enter",
+     "1795892422.26 keys: enter",
+     "1795892447.36 keys: down enter",
+     "1795892467.18 chat: !delitem 12883",
+     "1795892476.86 keys: enter",
+     "1795892480.73 keys: enter",
+     "1795892511.35 keys: enter",
+     "1795892533.87 keys: down enter",
+     "1795892536.96 keys: enter",
+     "1795892539.89 keys: enter",
+     "1795892561.61 keys: down enter"
+    ],
+    "frames": [
+     {
+      "t": 1795892106.62,
+      "path": "artifacts/survey-8409-l/ref/t01-porter-talk.png",
+      "sha256": "4dc0f6d7292a48ae37c42265f046bd3f66fe7155582acdf87e3d079168b7a3eb"
+     },
+     {
+      "t": 1795892127.08,
+      "path": "artifacts/survey-8409-l/ref/t01-porter-talk.png",
+      "sha256": "4dc0f6d7292a48ae37c42265f046bd3f66fe7155582acdf87e3d079168b7a3eb"
+     },
+     {
+      "t": 1795892143.94,
+      "path": "artifacts/survey-8409-l/ref/t02-porter-menu.png",
+      "sha256": "4f96a19732f67f2410df57d624cdf34cb10be5eed0a59f43a8c6f96f400853d4"
+     },
+     {
+      "t": 1795892162.37,
+      "path": "artifacts/survey-8409-l/ref/t03-buy-slip.png",
+      "sha256": "a933ba8c6d0ed2b53662c28a888e5cb742150b4f4b4ff4b69b89950072ba2593"
+     },
+     {
+      "t": 1795892200.7,
+      "path": "artifacts/survey-8409-l/ref/t04-buy-full.png",
+      "sha256": "29586a3ec398c1befb040dc06a5bcf2d75fa2fb9f18b264426821f572b139833"
+     },
+     {
+      "t": 1795892219.84,
+      "path": "artifacts/survey-8409-l/ref/t05-deal.png",
+      "sha256": "b1c727738fb42ebf06063bff135fb115813780181a80f3f7e0eb2630f5f01c71"
+     },
+     {
+      "t": 1795892240.03,
+      "path": "artifacts/survey-8409-l/ref/t06-check-storable.png",
+      "sha256": "a7c35ac3394b950f17c565ba3d420014387678a82ea22392b6ecb37b75d434ab"
+     },
+     {
+      "t": 1795892261.33,
+      "path": "artifacts/survey-8409-l/ref/t07-after-check.png",
+      "sha256": "6956be90ec30334a992dee19e9e0f57345bad691148de7f34c604f420860aafa"
+     },
+     {
+      "t": 1795892301.11,
+      "path": "artifacts/survey-8409-l/ref/t08-deal-menu.png",
+      "sha256": "30a748b584309865653d73afc28cdff32cfda081922c6c7477cf829f8bc9df83"
+     },
+     {
+      "t": 1795892331.84,
+      "path": "artifacts/survey-8409-l/ref/t10.png",
+      "sha256": "48218b23e8c270f0c662e8ffba7f71f3e2768ee330155da78cda7cd8d2ee3de4"
+     },
+     {
+      "t": 1795892395.21,
+      "path": "artifacts/survey-8409-l/ref/t11.png",
+      "sha256": "d67fce4c1544e883109e306010900fe92fb9c8c82a804e63e3c56ec5fc7d8015"
+     },
+     {
+      "t": 1795892424.75,
+      "path": "artifacts/survey-8409-l/ref/t12.png",
+      "sha256": "1fec65b88cfaeead20063361391b0190ad7404a8dc70b070c4ff1731eb8154e8"
+     },
+     {
+      "t": 1795892450.88,
+      "path": "artifacts/survey-8409-l/ref/t13-buy-full.png",
+      "sha256": "543e56fe1c0b2addc20b4440a9749d78c549b0254b40152109741d81ff3f24f5"
+     },
+     {
+      "t": 1795892484.29,
+      "path": "artifacts/survey-8409-l/ref/t14-menu2.png",
+      "sha256": "dc1f9a5a48e33046674c8a7d8e523a8b24b9717585ba37812cae59ea51684d0e"
+     },
+     {
+      "t": 1795892514.15,
+      "path": "artifacts/survey-8409-l/ref/t15-menu3.png",
+      "sha256": "0f568ce9561b7cbd710502fe5aacc1eff400cf42b8982a0bef17ff816c91b001"
+     },
+     {
+      "t": 1795892543.36,
+      "path": "artifacts/survey-8409-l/ref/t16-deal2.png",
+      "sha256": "ddd5b173c1182a3f3e8a6ab53732374046fbdac754af32646258e65af05621db"
+     },
+     {
+      "t": 1795892567.22,
+      "path": "artifacts/survey-8409-l/ref/t17-bought.png",
+      "sha256": "94cdeb00f07583ba69077a1d3b6e6a9cb10c4bc5a7608e765d74954890d21efc"
+     }
+    ]
+   },
+   "kuluu_capture": {
+    "inputs": [
+     "1795892023.69 key: {'key': 'escape'}",
+     "1795892023.92 key: {'key': 'escape'}",
+     "1795892024.16 key: {'key': 'escape'}",
+     "1795892052.77 chat: !additem 12448",
+     "1795892061.71 chat: !additem 12448",
+     "1795892099.31 key: {'key': 'space'}",
+     "1795892099.86 text: /ta Porter Moogle",
+     "1795892101.35 key: {'key': 'enter'}",
+     "1795892103.09 key: {'key': 'enter'}",
+     "1795892141.39 key: {'key': 'enter'}",
+     "1795892159.59 key: {'key': 'down'}",
+     "1795892159.83 key: {'key': 'enter'}",
+     "1795892197.64 key: {'key': 'enter'}",
+     "1795892217.21 key: {'key': 'enter'}",
+     "1795892236.91 key: {'key': 'enter'}",
+     "1795892258.86 key: {'key': 'down'}",
+     "1795892259.11 key: {'key': 'enter'}",
+     "1795892298.92 key: {'key': 'enter'}",
+     "1795892319.13 key: {'key': 'down'}",
+     "1795892319.37 key: {'key': 'enter'}",
+     "1795892467.36 chat: !delitem 12448",
+     "1795892477.42 key: {'key': 'enter'}",
+     "1795892481.36 key: {'key': 'enter'}",
+     "1795892501.94 key: {'key': 'escape'}",
+     "1795892502.56 key: {'key': 'space'}",
+     "1795892503.15 text: /ta Porter Moogle",
+     "1795892504.70 key: {'key': 'enter'}",
+     "1795892506.08 key: {'key': 'enter'}",
+     "1795892509.37 key: {'key': 'enter'}",
+     "1795892534.73 key: {'key': 'down'}",
+     "1795892535.00 key: {'key': 'enter'}",
+     "1795892537.48 key: {'key': 'enter'}",
+     "1795892540.42 key: {'key': 'enter'}",
+     "1795892562.48 key: {'key': 'down'}",
+     "1795892562.78 key: {'key': 'enter'}"
+    ],
+    "frames": [
+     {
+      "t": 1795892107.26,
+      "path": "artifacts/survey-8409-l/kul/t01-porter-talk.png",
+      "sha256": "74c832196b519d89a434fb9779d77a1e2010815a6b137cfa8bfcfa4a5d616be0"
+     },
+     {
+      "t": 1795892144.6,
+      "path": "artifacts/survey-8409-l/kul/t02-porter-menu.png",
+      "sha256": "5c11c6ca1417de4fae21b962877c7270db2f6f4c823b0fe8aba53f13f8847b06"
+     },
+     {
+      "t": 1795892163.01,
+      "path": "artifacts/survey-8409-l/kul/t03-buy-slip.png",
+      "sha256": "a011c12b64f20e42c319a9fd38560dc8d8a0ef7a37c912ef673aa290884f2964"
+     },
+     {
+      "t": 1795892201.36,
+      "path": "artifacts/survey-8409-l/kul/t04-buy-full.png",
+      "sha256": "757444e3344c1d370ec10967a13c1f4b74298c3c9483e1c2c8841f14b0189e1f"
+     },
+     {
+      "t": 1795892220.52,
+      "path": "artifacts/survey-8409-l/kul/t05-deal.png",
+      "sha256": "09ddbc26365368b3c10d29f9942f162f07a4e6942372a452fdf9975649c9e2c7"
+     },
+     {
+      "t": 1795892240.71,
+      "path": "artifacts/survey-8409-l/kul/t06-check-storable.png",
+      "sha256": "9eca7149c7f290b3ad2ca99beb60ac7556fe67f8ae27079e71f3c85d58381680"
+     },
+     {
+      "t": 1795892262.0,
+      "path": "artifacts/survey-8409-l/kul/t07-after-check.png",
+      "sha256": "8a62df4eaa4c7fedaea9634db9e03bd034dc6c8aeae3dbbc5354261e6aa7bc3e"
+     },
+     {
+      "t": 1795892301.86,
+      "path": "artifacts/survey-8409-l/kul/t08-deal-menu.png",
+      "sha256": "3d53c5946fc0f89541bbb111e78f0546c940637a61fd6a4616adb2fb87b945e3"
+     },
+     {
+      "t": 1795892322.85,
+      "path": "artifacts/survey-8409-l/kul/t09-kul-deal-full.png",
+      "sha256": "f061bb79ea42e925890f84a696a409b9564fbca353fc6d5780b6bda42c7c04a6"
+     },
+     {
+      "t": 1795892451.56,
+      "path": "artifacts/survey-8409-l/kul/t13-buy-full.png",
+      "sha256": "e4733a84a65758622fa8db4cf2e67e646bae4bbc4d9930fe23686d411248bddc"
+     },
+     {
+      "t": 1795892485.17,
+      "path": "artifacts/survey-8409-l/kul/t14-menu2.png",
+      "sha256": "38a7d7ad06621c31614201a5c477d5819fa7cf5a50bec1903ac5661e5befe786"
+     },
+     {
+      "t": 1795892514.9,
+      "path": "artifacts/survey-8409-l/kul/t15-menu3.png",
+      "sha256": "d6207bf9f9dfe529c53204dc34166be9d3e29c9acf50b8878bd726b24329c9b5"
+     },
+     {
+      "t": 1795892544.04,
+      "path": "artifacts/survey-8409-l/kul/t16-deal2.png",
+      "sha256": "24f6f8da2f62c605adc81e3568e3b7fc9afc5863a0999380c5bbe976bfb859f7"
+     },
+     {
+      "t": 1795892567.96,
+      "path": "artifacts/survey-8409-l/kul/t17-bought.png",
+      "sha256": "d5128061aec87413f702326088246b92769fb0789dc211a628ce9c2f35fdb373"
+     }
+    ]
+   }
+  },
+  {
+   "id": "l-u-porter-deposit",
+   "case": "Porter Moogle deposit continuation (Kuluu trade frames)",
+   "outcome": "See l-tuv-porter.",
+   "reference_capture": {
+    "inputs": [
+     "1795892588.06 chat: !delitem 4413",
+     "1795892590.29 chat: !additem 16084",
+     "1795892624.07 keys: enter",
+     "1795892624.53 typed: /trade <t>",
+     "1795892634.25 keys: enter",
+     "1795892651.73 keys: enter",
+     "1795892653.61 keys: down down enter",
+     "1795892657.02 keys: minus",
+     "1795892658.34 keys: down down down down",
+     "1795892673.58 keys: enter",
+     "1795892689.22 keys: enter",
+     "1795892703.16 keys: up up",
+     "1795892717.79 keys: down",
+     "1795892718.30 keys: down",
+     "1795892718.84 keys: down",
+     "1795892719.35 keys: down",
+     "1795892719.86 keys: down",
+     "1795892720.39 keys: down",
+     "1795892720.90 keys: down",
+     "1795892721.40 keys: down",
+     "1795892721.91 keys: down",
+     "1795892722.41 keys: down",
+     "1795892722.91 keys: down",
+     "1795892723.41 keys: down",
+     "1795892723.92 keys: down",
+     "1795892724.43 keys: down",
+     "1795892724.94 keys: down",
+     "1795892725.46 keys: down",
+     "1795892725.96 keys: down",
+     "1795892726.49 keys: down",
+     "1795892727.00 keys: down",
+     "1795892727.51 keys: down",
+     "1795892728.02 keys: down",
+     "1795892728.53 keys: down",
+     "1795892729.03 keys: down",
+     "1795892729.51 keys: down",
+     "1795892730.03 keys: down",
+     "1795892730.54 keys: down",
+     "1795892749.03 keys: up",
+     "1795892749.54 keys: up",
+     "1795892750.06 keys: up",
+     "1795892750.57 keys: up",
+     "1795892751.11 keys: up",
+     "1795892751.63 keys: up",
+     "1795892752.14 keys: up",
+     "1795892752.66 keys: up",
+     "1795892753.15 keys: up",
+     "1795892753.70 keys: up",
+     "1795892754.26 keys: up",
+     "1795892755.02 keys: up",
+     "1795892755.55 keys: up",
+     "1795892756.06 keys: up",
+     "1795892756.63 keys: up",
+     "1795892757.16 keys: up",
+     "1795892757.67 keys: up",
+     "1795892758.18 keys: up",
+     "1795892758.69 keys: up",
+     "1795892759.25 keys: up",
+     "1795892759.77 keys: up",
+     "1795892760.27 keys: up",
+     "1795892760.77 keys: up",
+     "1795892761.31 keys: up",
+     "1795892761.85 keys: up",
+     "1795892762.36 keys: up",
+     "1795892762.91 keys: up",
+     "1795892763.44 keys: up",
+     "1795892763.95 keys: up",
+     "1795892764.47 keys: up",
+     "1795892785.98 keys: escape escape escape escape",
+     "1795892788.01 keys: minus",
+     "1795892789.12 keys: up up up up enter",
+     "1795892808.11 keys: escape",
+     "1795892809.30 keys: escape",
+     "1795892810.40 keys: escape",
+     "1795892811.54 keys: escape",
+     "1795892812.69 keys: escape",
+     "1795892834.41 keys: enter",
+     "1795892836.03 keys: minus",
+     "1795892850.18 keys: left",
+     "1795892863.68 keys: up up up up enter",
+     "1795892884.02 keys: escape escape",
+     "1795892885.55 keys: minus",
+     "1795892886.63 keys: down down down down enter",
+     "1795892889.82 keys: enter",
+     "1795892890.89 keys: down",
+     "1795892891.36 keys: down",
+     "1795892891.80 keys: down",
+     "1795892892.28 keys: down",
+     "1795892892.77 keys: down",
+     "1795892893.25 keys: down",
+     "1795892893.72 keys: down",
+     "1795892894.20 keys: down",
+     "1795892894.69 keys: down",
+     "1795892895.17 keys: down",
+     "1795892895.65 keys: down",
+     "1795892896.15 keys: down",
+     "1795892896.63 keys: down",
+     "1795892897.11 keys: down",
+     "1795892897.58 keys: down",
+     "1795892898.06 keys: down",
+     "1795892898.53 keys: down",
+     "1795892899.01 keys: down",
+     "1795892899.50 keys: down",
+     "1795892899.97 keys: down",
+     "1795892900.45 keys: down",
+     "1795892900.93 keys: down",
+     "1795892901.39 keys: down",
+     "1795892901.88 keys: down",
+     "1795892902.36 keys: down",
+     "1795892902.84 keys: down",
+     "1795892903.35 keys: down",
+     "1795892903.83 keys: down",
+     "1795892904.32 keys: down",
+     "1795892904.80 keys: down",
+     "1795892905.27 keys: down",
+     "1795892905.74 keys: down",
+     "1795892906.23 keys: down",
+     "1795892906.71 keys: down",
+     "1795892919.74 keys: enter",
+     "1795892921.17 keys: right enter",
+     "1795892922.74 keys: down",
+     "1795892923.21 keys: down",
+     "1795892923.69 keys: down",
+     "1795892924.17 keys: down",
+     "1795892924.69 keys: down",
+     "1795892925.17 keys: down",
+     "1795892925.65 keys: down",
+     "1795892926.15 keys: down",
+     "1795892926.65 keys: down",
+     "1795892927.16 keys: down",
+     "1795892927.64 keys: down",
+     "1795892928.11 keys: down",
+     "1795892928.72 keys: down",
+     "1795892929.20 keys: down",
+     "1795892929.71 keys: down",
+     "1795892930.24 keys: down",
+     "1795892930.71 keys: down",
+     "1795892931.19 keys: down",
+     "1795892931.67 keys: down",
+     "1795892932.14 keys: down",
+     "1795892932.64 keys: down",
+     "1795892933.10 keys: down",
+     "1795892933.58 keys: down",
+     "1795892934.07 keys: down",
+     "1795892934.55 keys: down",
+     "1795892935.02 keys: down",
+     "1795892935.50 keys: down",
+     "1795892935.98 keys: down",
+     "1795892936.48 keys: down",
+     "1795892936.97 keys: down",
+     "1795892937.45 keys: down",
+     "1795892937.94 keys: down",
+     "1795892938.40 keys: down",
+     "1795892938.88 keys: down",
+     "1795892939.38 keys: up",
+     "1795892952.09 keys: enter",
+     "1795892966.93 keys: right right right",
+     "1795892981.14 keys: enter"
+    ],
+    "frames": [
+     {
+      "t": 1795892626.62,
+      "path": "artifacts/survey-8409-l/ref/u01.png",
+      "sha256": "b1bb3a812f392ab6a2705ea4347f0f7d4cb36d9e739ed3d603100b798a02cf4a"
+     },
+     {
+      "t": 1795892636.89,
+      "path": "artifacts/survey-8409-l/ref/u01.png",
+      "sha256": "b1bb3a812f392ab6a2705ea4347f0f7d4cb36d9e739ed3d603100b798a02cf4a"
+     },
+     {
+      "t": 1795892660.94,
+      "path": "artifacts/survey-8409-l/ref/u02.png",
+      "sha256": "d8ea0b29b0056690a143f018c4f3a7b73e15b59c37cc969e003d8fba94491ec7"
+     },
+     {
+      "t": 1795892676.23,
+      "path": "artifacts/survey-8409-l/ref/u03.png",
+      "sha256": "b492c27c3bd7911ca128c50d4e081d4b103a99cf4a40b62189c548f2ac7619d2"
+     },
+     {
+      "t": 1795892690.9,
+      "path": "artifacts/survey-8409-l/ref/u04.png",
+      "sha256": "b1a172c7c27e44e1adca36c1ebd4e603057099c7d82560365c36671201a85a4c"
+     },
+     {
+      "t": 1795892704.91,
+      "path": "artifacts/survey-8409-l/ref/u05.png",
+      "sha256": "34535b37cf3c46cdffa9a3a2dba61574a6f450a8474474525d05bde69f65f4cd"
+     },
+     {
+      "t": 1795892731.82,
+      "path": "artifacts/survey-8409-l/ref/u06.png",
+      "sha256": "59e5d2c8f6aa6a5a1c1a9b4ee27f6a49dbc387326b1058cbf878d41bd37e4a56"
+     },
+     {
+      "t": 1795892765.81,
+      "path": "artifacts/survey-8409-l/ref/u07.png",
+      "sha256": "1b6bc3e31ece6155e240ea6480b122a8e3985bcb6565ce5e2a6e26f33a617d0f"
+     },
+     {
+      "t": 1795892792.5,
+      "path": "artifacts/survey-8409-l/ref/u08.png",
+      "sha256": "2745cc1844ae212481c43b0a63ce0fdb7c9b7d5939c14bf214a7ff6bff02a90b"
+     },
+     {
+      "t": 1795892819.89,
+      "path": "artifacts/survey-8409-l/ref/u09.png",
+      "sha256": "82553645a905d32f188eec6b8a7cd152037b37dc3b9a130413c0a08c0668ab5a"
+     },
+     {
+      "t": 1795892837.37,
+      "path": "artifacts/survey-8409-l/ref/u10.png",
+      "sha256": "f3289ac4d2945aadd98d434b07d6651cc9acb2eae129b3f069f6250eeba645e6"
+     },
+     {
+      "t": 1795892851.42,
+      "path": "artifacts/survey-8409-l/ref/u11.png",
+      "sha256": "2920d13beedd44cf706c42721f6d04a2cae93f8faca332323083cc2daadf3c14"
+     },
+     {
+      "t": 1795892867.03,
+      "path": "artifacts/survey-8409-l/ref/u12.png",
+      "sha256": "527e81f4cd234fbe3c3eb10c743d31d997ec366d3c7030cb9e0637c735f76206"
+     },
+     {
+      "t": 1795892907.81,
+      "path": "artifacts/survey-8409-l/ref/u13.png",
+      "sha256": "d0589f6c4af4d6f4f7b9cd6cfdad5b80b79a22fb58a7204e8d1b1fdaf6bf344e"
+     },
+     {
+      "t": 1795892940.55,
+      "path": "artifacts/survey-8409-l/ref/u14.png",
+      "sha256": "b9890ebfdbbe66ee711d41c260dc4fa8129ac01babc907cf0dadb49cd437d244"
+     },
+     {
+      "t": 1795892953.69,
+      "path": "artifacts/survey-8409-l/ref/u15.png",
+      "sha256": "3155df24278ed2f2d195055fd1e7c464b7734e1427d9915a02d958dd4986c574"
+     },
+     {
+      "t": 1795892968.85,
+      "path": "artifacts/survey-8409-l/ref/u16.png",
+      "sha256": "8600445315153b3032862f4d30ffeb78eb6cd14e22b5bd54d65cbe2ad9a93ed7"
+     },
+     {
+      "t": 1795892985.77,
+      "path": "artifacts/survey-8409-l/ref/u17-deposit.png",
+      "sha256": "e1e1b42dfecc47104fe234cf75e560c6f912ba844c0c50874a03455b35345f81"
+     }
+    ]
+   },
+   "kuluu_capture": {
+    "inputs": [
+     "1795892588.42 chat: !delitem 4362",
+     "1795892590.48 chat: !additem 16084",
+     "1795892610.52 chat: !delitem 1126",
+     "1795892612.11 chat: !additem 16084",
+     "1795893002.23 key: {'key': 'escape'}",
+     "1795893002.56 key: {'key': 'space'}",
+     "1795893003.15 text: /ta Porter Moogle",
+     "1795893004.68 key: {'key': 'enter'}",
+     "1795893005.77 key: {'key': '-'}",
+     "1795893020.61 tap: down down down down enter",
+     "1795893039.10 key: {'key': 'enter'}",
+     "1795893039.85 tap: down down down down down down down",
+     "1795893042.14 key: {'key': 'enter'}",
+     "1795893043.03 key: {'key': 'right'}",
+     "1795893043.32 key: {'key': 'enter'}",
+     "1795893044.12 key: {'key': 'down'}",
+     "1795893044.41 key: {'key': 'down'}",
+     "1795893044.69 key: {'key': 'down'}",
+     "1795893044.97 key: {'key': 'down'}",
+     "1795893045.25 key: {'key': 'down'}",
+     "1795893045.55 key: {'key': 'down'}",
+     "1795893045.82 key: {'key': 'down'}",
+     "1795893046.10 key: {'key': 'down'}",
+     "1795893046.39 key: {'key': 'down'}",
+     "1795893046.72 key: {'key': 'down'}",
+     "1795893046.98 key: {'key': 'down'}",
+     "1795893047.26 key: {'key': 'down'}",
+     "1795893047.56 key: {'key': 'down'}",
+     "1795893047.82 key: {'key': 'down'}",
+     "1795893048.11 key: {'key': 'down'}",
+     "1795893048.37 key: {'key': 'down'}",
+     "1795893048.63 key: {'key': 'down'}",
+     "1795893048.90 key: {'key': 'down'}",
+     "1795893049.17 key: {'key': 'down'}",
+     "1795893049.47 key: {'key': 'down'}",
+     "1795893049.76 key: {'key': 'down'}",
+     "1795893050.02 key: {'key': 'down'}",
+     "1795893050.34 key: {'key': 'down'}",
+     "1795893050.62 key: {'key': 'down'}",
+     "1795893050.92 key: {'key': 'down'}",
+     "1795893051.25 key: {'key': 'down'}",
+     "1795893051.52 key: {'key': 'down'}",
+     "1795893051.81 key: {'key': 'down'}",
+     "1795893052.12 key: {'key': 'down'}",
+     "1795893052.44 key: {'key': 'down'}",
+     "1795893052.71 key: {'key': 'down'}",
+     "1795893052.98 key: {'key': 'down'}",
+     "1795893053.26 key: {'key': 'down'}",
+     "1795893053.53 key: {'key': 'down'}",
+     "1795893053.79 key: {'key': 'down'}",
+     "1795893054.06 key: {'key': 'down'}",
+     "1795893054.36 key: {'key': 'down'}",
+     "1795893054.67 key: {'key': 'down'}",
+     "1795893054.97 key: {'key': 'down'}",
+     "1795893055.28 key: {'key': 'down'}",
+     "1795893069.31 tap: up up up up up",
+     "1795893070.96 key: {'key': 'enter'}",
+     "1795893071.80 tap: right right right",
+     "1795893087.99 key: {'key': 'enter'}"
+    ],
+    "frames": [
+     {
+      "t": 1795893007.23,
+      "path": "artifacts/survey-8409-l/kul/u20-k-menu.png",
+      "sha256": "735d0571bf7d7db94e52e5a9e02867718c3188d81ee1aa471ebb356aec1972fc"
+     },
+     {
+      "t": 1795893024.66,
+      "path": "artifacts/survey-8409-l/kul/u21-k-trade.png",
+      "sha256": "7f87ad4c29921881b0e190087d6091473df7a3a4d8b492ec7e35e9dce60532ae"
+     },
+     {
+      "t": 1795893056.77,
+      "path": "artifacts/survey-8409-l/kul/u22-k-sel.png",
+      "sha256": "f0f8bcce5e32a8e41c6cc0444c287e227714f5a9d15afb64982e5cc8e8e143b4"
+     },
+     {
+      "t": 1795893073.85,
+      "path": "artifacts/survey-8409-l/kul/u23-k-ok.png",
+      "sha256": "2636aa28d3c6077b317e917f2453f2e2fcd00150ab4197fd3999cb0d9cd4742b"
+     },
+     {
+      "t": 1795893091.94,
+      "path": "artifacts/survey-8409-l/kul/u24-k-deposit.png",
+      "sha256": "c5307506f863d2e3fcb8554a1c26d80aa977e940797227bb1b8c3f111ecf32e5"
+     }
+    ]
+   }
+  },
+  {
+   "id": "l-v-porter-retrieve",
+   "case": "Porter Moogle retrieve continuation (Kuluu retrieve frames)",
+   "outcome": "See l-tuv-porter.",
+   "reference_capture": {
+    "inputs": [
+     "1795892999.91 keys: enter",
+     "1795893112.10 chat: !additem 4413",
+     "1795893124.97 keys: minus",
+     "1795893126.16 keys: down down down down enter",
+     "1795893129.50 keys: enter",
+     "1795893130.65 keys: down",
+     "1795893131.21 keys: down",
+     "1795893131.79 keys: down",
+     "1795893132.35 keys: down",
+     "1795893132.83 keys: down",
+     "1795893133.46 keys: down",
+     "1795893134.01 keys: down",
+     "1795893134.53 keys: down",
+     "1795893135.06 keys: down",
+     "1795893135.59 keys: down",
+     "1795893136.21 keys: down",
+     "1795893136.74 keys: down",
+     "1795893137.27 keys: down",
+     "1795893137.78 keys: down",
+     "1795893138.31 keys: down",
+     "1795893138.85 keys: down",
+     "1795893139.38 keys: down",
+     "1795893140.05 keys: down",
+     "1795893140.65 keys: down",
+     "1795893141.19 keys: down",
+     "1795893141.74 keys: down",
+     "1795893142.36 keys: down",
+     "1795893142.90 keys: down",
+     "1795893143.47 keys: down",
+     "1795893144.03 keys: down",
+     "1795893144.59 keys: down",
+     "1795893145.21 keys: down",
+     "1795893145.76 keys: down",
+     "1795893146.31 keys: down",
+     "1795893146.87 keys: down",
+     "1795893147.43 keys: down",
+     "1795893148.01 keys: down",
+     "1795893148.58 keys: down",
+     "1795893149.15 keys: down",
+     "1795893160.33 keys: escape",
+     "1795893161.66 keys: escape",
+     "1795893162.86 keys: escape",
+     "1795893164.28 keys: minus",
+     "1795893180.34 keys: up up up up enter",
+     "1795893183.63 keys: enter",
+     "1795893184.81 keys: down",
+     "1795893185.31 keys: down",
+     "1795893185.84 keys: down",
+     "1795893186.38 keys: down",
+     "1795893186.89 keys: down",
+     "1795893187.44 keys: down",
+     "1795893187.97 keys: down",
+     "1795893188.47 keys: down",
+     "1795893188.97 keys: down",
+     "1795893189.50 keys: down",
+     "1795893190.03 keys: down",
+     "1795893190.58 keys: down",
+     "1795893191.17 keys: down",
+     "1795893191.70 keys: down",
+     "1795893192.22 keys: down",
+     "1795893192.80 keys: down",
+     "1795893193.35 keys: down",
+     "1795893193.87 keys: down",
+     "1795893194.41 keys: down",
+     "1795893194.97 keys: down",
+     "1795893195.48 keys: down",
+     "1795893195.97 keys: down",
+     "1795893196.51 keys: down",
+     "1795893197.00 keys: down",
+     "1795893197.54 keys: down",
+     "1795893198.06 keys: down",
+     "1795893198.56 keys: down",
+     "1795893199.11 keys: down",
+     "1795893199.59 keys: down",
+     "1795893200.12 keys: down",
+     "1795893200.68 keys: down",
+     "1795893201.22 keys: down",
+     "1795893201.73 keys: down",
+     "1795893202.29 keys: down",
+     "1795893217.15 keys: enter",
+     "1795893218.28 keys: right enter",
+     "1795893219.65 keys: down",
+     "1795893220.16 keys: down",
+     "1795893220.63 keys: down",
+     "1795893221.11 keys: down",
+     "1795893221.59 keys: down",
+     "1795893222.08 keys: down",
+     "1795893222.59 keys: down",
+     "1795893223.14 keys: down",
+     "1795893223.68 keys: down",
+     "1795893224.30 keys: down",
+     "1795893224.85 keys: down",
+     "1795893225.45 keys: down",
+     "1795893225.98 keys: down",
+     "1795893226.60 keys: down",
+     "1795893227.11 keys: down",
+     "1795893227.69 keys: down",
+     "1795893228.30 keys: down",
+     "1795893228.81 keys: down",
+     "1795893229.29 keys: down",
+     "1795893229.79 keys: down",
+     "1795893230.30 keys: down",
+     "1795893230.79 keys: down",
+     "1795893231.29 keys: down",
+     "1795893231.78 keys: down",
+     "1795893232.26 keys: down",
+     "1795893232.75 keys: down",
+     "1795893233.27 keys: down",
+     "1795893233.78 keys: down",
+     "1795893234.31 keys: down",
+     "1795893234.80 keys: down",
+     "1795893235.33 keys: down",
+     "1795893235.81 keys: down",
+     "1795893236.37 keys: down",
+     "1795893236.87 keys: down",
+     "1795893237.34 keys: up enter",
+     "1795893238.79 keys: right right right",
+     "1795893253.12 keys: enter",
+     "1795893269.82 keys: enter",
+     "1795893284.56 keys: enter",
+     "1795893304.37 keys: enter",
+     "1795893323.82 chat: !delitem 4413",
+     "1795893325.93 keys: enter",
+     "1795893345.26 keys: down enter",
+     "1795893348.21 keys: minus",
+     "1795893349.36 keys: enter",
+     "1795893351.46 keys: enter",
+     "1795893352.55 keys: down",
+     "1795893353.16 keys: down",
+     "1795893353.71 keys: down",
+     "1795893354.27 keys: down",
+     "1795893354.84 keys: down",
+     "1795893355.45 keys: down",
+     "1795893356.41 keys: down",
+     "1795893357.05 keys: down",
+     "1795893357.62 keys: down",
+     "1795893358.17 keys: down",
+     "1795893358.71 keys: down",
+     "1795893359.30 keys: down",
+     "1795893359.87 keys: down",
+     "1795893360.43 keys: down",
+     "1795893360.95 keys: down",
+     "1795893361.52 keys: down",
+     "1795893362.28 keys: down",
+     "1795893362.92 keys: down",
+     "1795893363.83 keys: down",
+     "1795893364.46 keys: down",
+     "1795893365.12 keys: down",
+     "1795893365.71 keys: down",
+     "1795893366.29 keys: down",
+     "1795893366.87 keys: down",
+     "1795893367.56 keys: down",
+     "1795893368.30 keys: down",
+     "1795893369.00 keys: down",
+     "1795893369.72 keys: down",
+     "1795893370.45 keys: down",
+     "1795893371.22 keys: down",
+     "1795893371.83 keys: down",
+     "1795893372.42 keys: down",
+     "1795893373.02 keys: down",
+     "1795893373.60 keys: down"
+    ],
+    "frames": [
+     {
+      "t": 1795893150.65,
+      "path": "artifacts/survey-8409-l/ref/v01.png",
+      "sha256": "c7997769dc200f61161e0ba9b4c94f4f8ce3fbf8cd6f259490f273ec3b6e99e3"
+     },
+     {
+      "t": 1795893166.05,
+      "path": "artifacts/survey-8409-l/ref/v00.png",
+      "sha256": "3209d3a2cf17072c330d258b83a0bdb99525002c0ea26e116af1d6dde5156c0a"
+     },
+     {
+      "t": 1795893203.44,
+      "path": "artifacts/survey-8409-l/ref/v01.png",
+      "sha256": "c7997769dc200f61161e0ba9b4c94f4f8ce3fbf8cd6f259490f273ec3b6e99e3"
+     },
+     {
+      "t": 1795893240.56,
+      "path": "artifacts/survey-8409-l/ref/v02.png",
+      "sha256": "2639ae5a22f507856d005f7d9420bdcc5f74cdff10a8c18be108de86cfb8bfdc"
+     },
+     {
+      "t": 1795893257.22,
+      "path": "artifacts/survey-8409-l/ref/v03-ineligible.png",
+      "sha256": "a5505e456cbc371ff075792534f9ee09f742d5db5c257c22baf977ab53565d21"
+     },
+     {
+      "t": 1795893272.47,
+      "path": "artifacts/survey-8409-l/ref/v04-retrieve-list.png",
+      "sha256": "2df70faae78fcf0d2cfb16d7bcddffb1fa15051983bd0984f97435215822454c"
+     },
+     {
+      "t": 1795893286.9,
+      "path": "artifacts/survey-8409-l/ref/v05-retrieve.png",
+      "sha256": "917d9ff7aae1ab39f6479110b15399b1d3be0eb7bba98ffcfaf42b822fffd60e"
+     },
+     {
+      "t": 1795893307.43,
+      "path": "artifacts/survey-8409-l/ref/v06-retrieve-full.png",
+      "sha256": "331fef05b4eba0e44ad0ef87b5db3cefdff9c1da6b4837d9f31ba102382d3278"
+     },
+     {
+      "t": 1795893329.07,
+      "path": "artifacts/survey-8409-l/ref/v07-retrieved.png",
+      "sha256": "5f798001c90abf5040f48e91bae2468ece406f4cc2ffe8903b79b6e7a2d4e939"
+     },
+     {
+      "t": 1795893375.04,
+      "path": "artifacts/survey-8409-l/ref/v08.png",
+      "sha256": "c3463ffc701d5f8530fce983e7fcadf134f6f24b74d5179bca20a902cccdfdf3"
+     }
+    ]
+   },
+   "kuluu_capture": {
+    "inputs": [
+     "1795893110.70 key: {'key': 'enter'}",
+     "1795893112.25 chat: !additem 4413",
+     "1795893438.62 key: {'key': 'escape'}",
+     "1795893438.85 key: {'key': 'space'}",
+     "1795893439.37 text: /ta Porter Moogle",
+     "1795893440.84 key: {'key': 'enter'}",
+     "1795893441.87 key: {'key': '-'}",
+     "1795893442.72 tap: down down down down enter",
+     "1795893445.84 key: {'key': 'enter'}",
+     "1795893446.60 key: {'key': 'down'}",
+     "1795893446.84 key: {'key': 'down'}",
+     "1795893447.06 key: {'key': 'down'}",
+     "1795893447.29 key: {'key': 'down'}",
+     "1795893447.52 key: {'key': 'down'}",
+     "1795893447.75 key: {'key': 'down'}",
+     "1795893447.97 key: {'key': 'down'}",
+     "1795893448.19 key: {'key': 'down'}",
+     "1795893448.42 key: {'key': 'down'}",
+     "1795893448.65 key: {'key': 'down'}",
+     "1795893448.87 key: {'key': 'down'}",
+     "1795893449.09 key: {'key': 'down'}",
+     "1795893449.33 key: {'key': 'down'}",
+     "1795893449.56 key: {'key': 'down'}",
+     "1795893449.78 key: {'key': 'down'}",
+     "1795893450.01 key: {'key': 'down'}",
+     "1795893450.24 key: {'key': 'down'}",
+     "1795893450.46 key: {'key': 'down'}",
+     "1795893450.69 key: {'key': 'down'}",
+     "1795893450.92 key: {'key': 'down'}",
+     "1795893451.15 key: {'key': 'down'}",
+     "1795893451.39 key: {'key': 'down'}",
+     "1795893451.62 key: {'key': 'down'}",
+     "1795893451.85 key: {'key': 'down'}",
+     "1795893452.08 key: {'key': 'down'}",
+     "1795893452.30 key: {'key': 'down'}",
+     "1795893452.53 key: {'key': 'down'}",
+     "1795893452.74 key: {'key': 'down'}",
+     "1795893452.97 key: {'key': 'down'}",
+     "1795893453.20 key: {'key': 'down'}",
+     "1795893453.45 key: {'key': 'down'}",
+     "1795893453.68 key: {'key': 'down'}",
+     "1795893453.92 key: {'key': 'down'}",
+     "1795893454.16 key: {'key': 'down'}",
+     "1795893454.41 key: {'key': 'down'}",
+     "1795893454.65 key: {'key': 'down'}",
+     "1795893454.88 key: {'key': 'down'}",
+     "1795893455.12 key: {'key': 'down'}",
+     "1795893455.37 key: {'key': 'down'}",
+     "1795893455.60 key: {'key': 'down'}",
+     "1795893468.58 key: {'key': 'escape'}",
+     "1795893468.85 key: {'key': 'escape'}",
+     "1795893469.13 key: {'key': 'escape'}",
+     "1795893469.40 key: {'key': 'escape'}",
+     "1795893470.23 key: {'key': 'space'}",
+     "1795893470.80 text: /ta Porter Moogle",
+     "1795893472.35 key: {'key': 'enter'}",
+     "1795893473.46 key: {'key': '-'}",
+     "1795893489.38 tap: up up up up enter",
+     "1795893492.67 key: {'key': 'enter'}",
+     "1795893493.50 key: {'key': 'down'}",
+     "1795893493.77 key: {'key': 'down'}",
+     "1795893494.04 key: {'key': 'down'}",
+     "1795893494.34 key: {'key': 'down'}",
+     "1795893494.62 key: {'key': 'down'}",
+     "1795893494.95 key: {'key': 'down'}",
+     "1795893495.27 key: {'key': 'down'}",
+     "1795893495.56 key: {'key': 'down'}",
+     "1795893495.84 key: {'key': 'down'}",
+     "1795893496.16 key: {'key': 'down'}",
+     "1795893496.44 key: {'key': 'down'}",
+     "1795893496.74 key: {'key': 'down'}",
+     "1795893497.04 key: {'key': 'down'}",
+     "1795893497.33 key: {'key': 'down'}",
+     "1795893497.65 key: {'key': 'down'}",
+     "1795893497.92 key: {'key': 'down'}",
+     "1795893498.21 key: {'key': 'down'}",
+     "1795893498.53 key: {'key': 'down'}",
+     "1795893498.80 key: {'key': 'down'}",
+     "1795893499.06 key: {'key': 'down'}",
+     "1795893499.32 key: {'key': 'down'}",
+     "1795893499.62 key: {'key': 'down'}",
+     "1795893499.88 key: {'key': 'down'}",
+     "1795893500.16 key: {'key': 'down'}",
+     "1795893500.41 key: {'key': 'down'}",
+     "1795893500.68 key: {'key': 'down'}",
+     "1795893500.94 key: {'key': 'down'}",
+     "1795893501.20 key: {'key': 'down'}",
+     "1795893501.47 key: {'key': 'down'}",
+     "1795893501.73 key: {'key': 'down'}",
+     "1795893501.98 key: {'key': 'down'}",
+     "1795893502.24 key: {'key': 'down'}",
+     "1795893502.52 key: {'key': 'down'}",
+     "1795893502.77 key: {'key': 'down'}",
+     "1795893503.09 key: {'key': 'down'}",
+     "1795893503.36 key: {'key': 'down'}",
+     "1795893503.66 key: {'key': 'down'}",
+     "1795893503.94 key: {'key': 'down'}",
+     "1795893504.22 key: {'key': 'down'}",
+     "1795893504.53 key: {'key': 'down'}",
+     "1795893504.87 tap: up up up up up up up up up up up up up up up up up up up up up up",
+     "1795893525.07 key: {'key': 'enter'}",
+     "1795893526.00 key: {'key': 'right'}",
+     "1795893526.33 key: {'key': 'enter'}",
+     "1795893527.16 key: {'key': 'down'}",
+     "1795893527.46 key: {'key': 'down'}",
+     "1795893527.74 key: {'key': 'down'}",
+     "1795893528.00 key: {'key': 'down'}",
+     "1795893528.33 key: {'key': 'down'}",
+     "1795893528.63 key: {'key': 'down'}",
+     "1795893528.92 key: {'key': 'down'}",
+     "1795893529.24 key: {'key': 'down'}",
+     "1795893529.57 key: {'key': 'down'}",
+     "1795893529.89 key: {'key': 'down'}",
+     "1795893530.16 key: {'key': 'down'}",
+     "1795893530.44 key: {'key': 'down'}",
+     "1795893530.75 key: {'key': 'down'}",
+     "1795893531.05 key: {'key': 'down'}",
+     "1795893531.36 key: {'key': 'down'}",
+     "1795893531.64 key: {'key': 'down'}",
+     "1795893531.91 key: {'key': 'down'}",
+     "1795893532.20 key: {'key': 'down'}",
+     "1795893532.48 key: {'key': 'down'}",
+     "1795893532.78 key: {'key': 'down'}",
+     "1795893533.04 key: {'key': 'down'}",
+     "1795893533.32 key: {'key': 'down'}",
+     "1795893533.61 key: {'key': 'down'}",
+     "1795893533.88 key: {'key': 'down'}",
+     "1795893534.15 key: {'key': 'down'}",
+     "1795893534.42 key: {'key': 'down'}",
+     "1795893534.69 key: {'key': 'down'}",
+     "1795893534.97 key: {'key': 'down'}",
+     "1795893535.29 key: {'key': 'down'}",
+     "1795893535.60 key: {'key': 'down'}",
+     "1795893536.03 key: {'key': 'down'}",
+     "1795893536.46 key: {'key': 'down'}",
+     "1795893536.80 key: {'key': 'down'}",
+     "1795893537.09 key: {'key': 'down'}",
+     "1795893537.49 key: {'key': 'down'}",
+     "1795893537.76 key: {'key': 'down'}",
+     "1795893538.06 key: {'key': 'down'}",
+     "1795893538.36 key: {'key': 'down'}",
+     "1795893538.70 key: {'key': 'down'}",
+     "1795893539.05 key: {'key': 'down'}",
+     "1795893539.34 tap: up up up up up",
+     "1795893555.91 key: {'key': 'enter'}",
+     "1795893556.84 tap: right right right",
+     "1795893558.04 key: {'key': 'enter'}",
+     "1795893570.71 key: {'key': 'enter'}",
+     "1795893573.30 key: {'key': 'enter'}",
+     "1795893603.55 key: {'key': 'enter'}",
+     "1795893630.64 key: {'key': 'escape'}",
+     "1795893631.30 key: {'key': 'escape'}",
+     "1795893631.95 key: {'key': 'escape'}",
+     "1795893632.70 key: {'key': 'escape'}"
+    ],
+    "frames": [
+     {
+      "t": 1795893456.72,
+      "path": "artifacts/survey-8409-l/kul/v10-k.png",
+      "sha256": "03937a5b85a2334630caabd400a6a53fc47dc3c99b56bc55d119665ffaf577e1"
+     },
+     {
+      "t": 1795893474.92,
+      "path": "artifacts/survey-8409-l/kul/v11-k.png",
+      "sha256": "b4c19dd02edb7038664a2a600bd02ee844554a11638787cc63d634811627485c"
+     },
+     {
+      "t": 1795893511.08,
+      "path": "artifacts/survey-8409-l/kul/v12-k.png",
+      "sha256": "a03a4ef5f6f0d262038c874f67bcac66a3852d560c6159dff2881bba3d624d3b"
+     },
+     {
+      "t": 1795893541.9,
+      "path": "artifacts/survey-8409-l/kul/v13-k.png",
+      "sha256": "c48fcc716680df19d811e2418920b52d96e5fa277fe58b4001fd7059b010cb07"
+     },
+     {
+      "t": 1795893562.13,
+      "path": "artifacts/survey-8409-l/kul/v14-k-retrieve-prompt.png",
+      "sha256": "86ba25cbd76566529d22a0344444a98b2736206d8fe68813da9c6be8af40a60e"
+     },
+     {
+      "t": 1795893573.15,
+      "path": "artifacts/survey-8409-l/kul/v15-k-what.png",
+      "sha256": "8f95bd2bc66a3d54ab864953824ba90f93000888462255a4944b34fb3687c71d"
+     },
+     {
+      "t": 1795893575.7,
+      "path": "artifacts/survey-8409-l/kul/v16-k-list.png",
+      "sha256": "180caf2a1f8b44899f78e58f054393a4d9b47116e400bd9ac516b02150e5383e"
+     },
+     {
+      "t": 1795893605.86,
+      "path": "artifacts/survey-8409-l/kul/v17-k-next.png",
+      "sha256": "8bb647615906e677f017a0f0c7bf4deb58effd39b3b19a751d13a0258d8e0561"
+     },
+     {
+      "t": 1795893634.3,
+      "path": "artifacts/survey-8409-l/kul/v18-k-exit.png",
+      "sha256": "7103c3d191c95fd7b1fb56f2f64061017cb0787a03e5d44c9fa78e50363a51cc"
+     }
+    ]
+   }
+  },
+  {
+   "id": "l-w-region",
+   "case": "Region Info > Conquest in Lower Jeuno",
+   "reference": "Conquest map centred on Jeuno, purple region label, crest marker and help line 'This region is currently under the control of Jeuno.'",
+   "kuluu": "Map opens with a blank help line, a plain square marker and a white label.",
+   "score": {
+    "help line": "different needs-fix",
+    "crest marker": "different (kuluu-next-zdd.23.11)"
+   },
+   "reference_capture": {
+    "inputs": [
+     "1795893399.04 keys: enter",
+     "1795893400.22 keys: right enter",
+     "1795893401.82 keys: down",
+     "1795893402.44 keys: down",
+     "1795893403.15 keys: down",
+     "1795893403.75 keys: down",
+     "1795893404.35 keys: down",
+     "1795893405.08 keys: down",
+     "1795893405.84 keys: down",
+     "1795893406.52 keys: down",
+     "1795893407.10 keys: down",
+     "1795893407.68 keys: down",
+     "1795893408.26 keys: down",
+     "1795893408.87 keys: down",
+     "1795893409.47 keys: down",
+     "1795893410.03 keys: down",
+     "1795893410.59 keys: down",
+     "1795893411.15 keys: down",
+     "1795893411.73 keys: down",
+     "1795893412.27 keys: down",
+     "1795893412.90 keys: down",
+     "1795893413.53 keys: down",
+     "1795893414.12 keys: down",
+     "1795893414.83 keys: down",
+     "1795893415.52 keys: down",
+     "1795893416.08 keys: down",
+     "1795893416.70 keys: down",
+     "1795893417.25 keys: down",
+     "1795893417.83 keys: down",
+     "1795893418.44 keys: down",
+     "1795893419.02 keys: down",
+     "1795893419.55 keys: down",
+     "1795893420.15 keys: down",
+     "1795893420.67 keys: down",
+     "1795893421.24 keys: down",
+     "1795893421.79 keys: down",
+     "1795893422.34 keys: up enter",
+     "1795893423.82 keys: right right right enter",
+     "1795893429.23 keys: enter",
+     "1795893652.97 chat: !zone 245",
+     "1795893681.08 keys: minus",
+     "1795893682.84 keys: down down down down down down down down down down",
+     "1795893704.67 keys: down down down down down enter",
+     "1795893737.63 keys: enter"
+    ],
+    "frames": [
+     {
+      "t": 1795893688.96,
+      "path": "artifacts/survey-8409-l/ref/w01-menu.png",
+      "sha256": "0c61093ab1582aa19cc983182a65b7aeab5f275776525b0489aa39f811eece28"
+     },
+     {
+      "t": 1795893711.92,
+      "path": "artifacts/survey-8409-l/ref/w02-region.png",
+      "sha256": "d3f6f0984fec75a131ff1afff9c05966e268b5e50fd54e0861016ee4e4384f3f"
+     },
+     {
+      "t": 1795893742.57,
+      "path": "artifacts/survey-8409-l/ref/w03-conquest-jeuno.png",
+      "sha256": "5a1b1d4162f44e58d917a45cd2eb7203d86ee4dd128940c3cb0ed4e1cbff57a5"
+     }
+    ]
+   },
+   "kuluu_capture": {
+    "inputs": [
+     "1795893653.18 chat: !zone 245",
+     "1795893681.67 key: {'key': '-'}",
+     "1795893686.45 tap: up up",
+     "1795893706.94 tap: down down down down down enter",
+     "1795893738.18 key: {'key': 'enter'}"
+    ],
+    "frames": [
+     {
+      "t": 1795893689.69,
+      "path": "artifacts/survey-8409-l/kul/w01-menu.png",
+      "sha256": "ee6353627638424f1a0b127725f04efc56428a6e28a8c866a500971bcce91f9b"
+     },
+     {
+      "t": 1795893712.57,
+      "path": "artifacts/survey-8409-l/kul/w02-region.png",
+      "sha256": "53a1789cca31d27b2c76eda60e166decb9d88b8ab9299f8b00071c53b0a8a570"
+     },
+     {
+      "t": 1795893743.43,
+      "path": "artifacts/survey-8409-l/kul/w03-conquest-jeuno.png",
+      "sha256": "870ed3d8197da03bf70f50785d043bcc212ad879efe346837aa42c50db21ac2d"
+     }
+    ]
+   }
+  },
+  {
+   "id": "l-x-stun-mob",
+   "case": "Stun on a mob",
+   "outcome": "Abandoned: !stun needs the GM cursor target and mob addStatusEffect raised argument errors. Mob 17186884 reset (NO_MOVE 0, no stun) and verified.",
+   "reference_capture": {
+    "inputs": [
+     "1795893899.12 keys: escape escape escape",
+     "1795893901.88 chat: !pos -432 -50.24 368 100",
+     "1795893940.70 chat: !exec local m=GetMobByID(17186884) m:setMobMod(xi.mobMod.NO_MOVE,1)",
+     "1795893942.25 chat: !exec GetMobByID(17186884):setPos(-428.5,-50.4,371,160)",
+     "1795893944.98 chat: !stun",
+     "1795893965.80 chat: !exec GetMobByID(17186884):addStatusEffect(xi.effect.STUN,1,0,60)",
+     "1795893981.96 chat: !exec GetMobByID(17186884):addStatusEffect(xi.effect.STUN,{power=1,duration=60})",
+     "1795893995.76 chat: !exec GetMobByID(17186884):addStatusEffect(xi.effect.STUN,{power=1,duration=60,origin=player})"
+    ],
+    "frames": [
+     {
+      "t": 1795893952.41,
+      "path": "artifacts/survey-8409-l/ref/x01-stun-mob.png",
+      "sha256": "b2311d7eaded08562d78a016bbbb112cbd0f8f64a387fd8c690837e5ecd51a56"
+     },
+     {
+      "t": 1795893969.07,
+      "path": "artifacts/survey-8409-l/ref/x01-stun-mob.png",
+      "sha256": "b2311d7eaded08562d78a016bbbb112cbd0f8f64a387fd8c690837e5ecd51a56"
+     },
+     {
+      "t": 1795893985.08,
+      "path": "artifacts/survey-8409-l/ref/x01-stun-mob.png",
+      "sha256": "b2311d7eaded08562d78a016bbbb112cbd0f8f64a387fd8c690837e5ecd51a56"
+     },
+     {
+      "t": 1795893998.89,
+      "path": "artifacts/survey-8409-l/ref/x01-stun-mob.png",
+      "sha256": "b2311d7eaded08562d78a016bbbb112cbd0f8f64a387fd8c690837e5ecd51a56"
+     }
+    ]
+   },
+   "kuluu_capture": {
+    "inputs": [
+     "1795893900.48 key: {'key': 'escape'}",
+     "1795893900.88 key: {'key': 'escape'}",
+     "1795893901.29 key: {'key': 'escape'}",
+     "1795893902.19 chat: !pos -432 -50.24 368 100",
+     "1795893947.73 key: {'key': 'space'}",
+     "1795893948.40 text: /ta Carrion Worm",
+     "1795893949.97 key: {'key': 'enter'}"
+    ],
+    "frames": [
+     {
+      "t": 1795893953.17,
+      "path": "artifacts/survey-8409-l/kul/x01-stun-mob.png",
+      "sha256": "11a4bcc0a1dcf40422e5631ae02ec72a3b34ce4e84975e299e774cc990fbeb11"
+     },
+     {
+      "t": 1795893969.86,
+      "path": "artifacts/survey-8409-l/kul/x01-stun-mob.png",
+      "sha256": "11a4bcc0a1dcf40422e5631ae02ec72a3b34ce4e84975e299e774cc990fbeb11"
+     },
+     {
+      "t": 1795893985.81,
+      "path": "artifacts/survey-8409-l/kul/x01-stun-mob.png",
+      "sha256": "11a4bcc0a1dcf40422e5631ae02ec72a3b34ce4e84975e299e774cc990fbeb11"
+     },
+     {
+      "t": 1795893999.7,
+      "path": "artifacts/survey-8409-l/kul/x01-stun-mob.png",
+      "sha256": "11a4bcc0a1dcf40422e5631ae02ec72a3b34ce4e84975e299e774cc990fbeb11"
+     }
+    ]
+   }
+  }
+ ]
+}
