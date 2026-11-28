@@ -1,0 +1,8048 @@
+{
+ "title": "Job, pet, trust, menu and targeting paired observations under GM staging (survey-8409-h)",
+ "date": "2026-11-28",
+ "worker": "survey-8409-h",
+ "identities": {
+  "reference": {
+   "repo": "reference/xi-on-anything",
+   "commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "FFXiMain_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+   "app_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+   "profile": "launcher baseline",
+   "window": "1280x720",
+   "control": "xi_mcp.py port 54380"
+  },
+  "kuluu": {
+   "binary": "target/idx-survey-8409/debug/kuluu",
+   "sha256": "be28b1e6ca019a18a9a9dc2a956dee938606057dfe0d600165e44b6fe1c2569c",
+   "head": "2d765263",
+   "profile": "baseline minimal-ui, Reference Minimum graphics, 30 FPS, UI scale 1.0",
+   "env": {
+    "FFXI_WINDOW_SIZE": "1280x720",
+    "KULUU_WINDOW_HIDDEN": "1"
+   },
+   "control": "FFXI_KEY_DRIVE 127.0.0.1:9680 and agent socket /tmp/sh8409-agent.sock"
+  },
+  "server": "shared xi-trial (OrbStack), LSB; no server-clock changes"
+ },
+ "fixture": {
+  "zone": "East Ronfaure",
+  "reference_character": {
+   "charid": 11,
+   "name": "Surveytwor",
+   "account": 1008,
+   "lease": "account:sv2ref1114"
+  },
+  "kuluu_character": {
+   "charid": 12,
+   "name": "Surveytwon",
+   "account": 1009,
+   "lease": "account:sv2nat1114"
+  },
+  "staging": "GM chat commands (!changejob, !changesjob, !additem, !addspell/!delspell, !setrank, !addtitle, !exec spawn/setPos/setHP, !messagebasic, !raise, !tp <name>)",
+  "snapshots": [
+   "artifacts/survey-8409-h/characters-before-11.sql.private",
+   "artifacts/survey-8409-h/characters-before-12.sql.private"
+  ],
+  "restore": {
+   "tool": "artifacts/survey-8409-h/restore_characters.py",
+   "results": [
+    "artifacts/survey-8409-h/character-11-restore-result.json",
+    "artifacts/survey-8409-h/character-12-restore-result.json"
+   ],
+   "verified": "exact rows restored; dry run reports no changed tables for 11 and 12; accounts_sessions empty for 1008/1009",
+   "mobs": "touched East Ronfaure mobs reset (Unkillable false, NO_MOVE 0, despawned); NO_MOVE sum 0 for ids 17186893-17186980"
+  }
+ },
+ "cases": [
+  {
+   "id": "h01-trust-cast",
+   "family": "menus-level-2",
+   "frames": "t01..t04",
+   "outcome": "matched",
+   "reason": "Magic > Trust > Shantotto II: both print the cast line and her arrival speech, draw the model and nameplate, and add the party row (Shantot… 1047/808). The list returns to Magic Spells with Trust highlighted.",
+   "bead": "kuluu-next-1fs"
+  },
+  {
+   "id": "h02-magic-manual-sort",
+   "family": "menus-level-2",
+   "frames": "m10..m15",
+   "outcome": "matched",
+   "reason": "White Magic Options > Manual: Raise moved to the top in both.",
+   "bead": "kuluu-next-zdd.29.28"
+  },
+  {
+   "id": "h03-magic-auto-sort",
+   "family": "menus-level-2",
+   "frames": "m16..m24",
+   "outcome": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference: Auto-sort > 'Sort list?' Yes re-sorts White Magic by type and returns to the Magic List. Kuluu: the confirm opens with Yes selectable; Enter on Yes leaves 'Sort list?' open, the list keeps Raise first and No returns to Auto-sort.",
+   "bead": "kuluu-next-zdd.29.69"
+  },
+  {
+   "id": "h04-ability-sort",
+   "family": "menus-level-2",
+   "frames": "m03..m09",
+   "outcome": "missing",
+   "reason_class": "needs-fix",
+   "reason": "Reference: Num+ in Job Abilities opens Options with Sort Auto/Manual; Manual moves Boost above Mighty Strikes. Kuluu: Num+ opens nothing. Kuluu default order also started with Boost (unqualified).",
+   "bead": "kuluu-next-zdd.29.70"
+  },
+  {
+   "id": "h05-spell-learn-refusals",
+   "family": "combat",
+   "frames": "c01..c04",
+   "outcome": "matched",
+   "reason": "Scroll of Cure IV as WAR99/MNK49 and as WHM10: both print 'You cannot learn Cure IV. You do not meet the job or level requirements.' The already-known case was not run.",
+   "bead": "kuluu-next-f6s0.38"
+  },
+  {
+   "id": "h06-weapon-restrictions",
+   "family": "equipment",
+   "frames": "e01,e02,e06..e15",
+   "outcome": "matched",
+   "reason": "Two-handed Butterfly Axe clears the shield from Sub; Pole grip equips in Sub with the 2H weapon; a shield cannot go on 2H; a 1H weapon clears the grip. Same Sub list help and cards.",
+   "bead": "kuluu-next-f6s0.38"
+  },
+  {
+   "id": "h07-weapon-description",
+   "family": "items",
+   "frames": "e03..e05",
+   "outcome": "different",
+   "reason_class": "needs-fix",
+   "reason": "Naegling card: reference shows 'Lv.99 WAR/RDM/…/' wrapped jobs and '<Item Level:119>' with a down arrow after Sword skill +250; Kuluu shows Parrying skill and Magic Accuracy skill rows instead and no level/jobs or item-level line. Short cards (Butterfly axe, Pole grip, Maple shield) match.",
+   "bead": "kuluu-next-ucg3.17"
+  },
+  {
+   "id": "h08-bst-call-ready",
+   "family": "jobs",
+   "frames": "b01..b15",
+   "outcome": "different",
+   "reason_class": "needs-fix",
+   "reason": "Call Beast line matches. Ready: reference 'The HareFamiliar readies Foot Kick.'; Kuluu 'The HareFamiliar readies Foot Kick Jugpet.' (LSB mob_skills name). Reference shows the pet name/HP gauge; Kuluu none.",
+   "bead": "kuluu-next-0x8c.13"
+  },
+  {
+   "id": "h09-blu-learn",
+   "family": "jobs",
+   "frames": "k01..k05",
+   "outcome": "matched",
+   "reason": "Reference live: 'Surveytwor learns Foot Kick!'. Kuluu live learn not obtained; injected !messagebasic 419 577 renders 'Surveytwon learns Foot Kick!' with the same text in both.",
+   "bead": "kuluu-next-f6s0.25.1"
+  },
+  {
+   "id": "h10-cor",
+   "family": "jobs",
+   "frames": "q01..q06",
+   "outcome": "matched",
+   "reason": "Fire Shot line, Double-Up to bust ('Bust!', 'loses the effect of Chaos Roll.', Bust icon) and the no-roll refusal match.",
+   "bead": "kuluu-next-f6s0.25"
+  },
+  {
+   "id": "h11-dnc",
+   "family": "jobs",
+   "frames": "n01..n07",
+   "outcome": "different",
+   "reason_class": "needs-fix",
+   "reason": "Steps, FM count x5, Reverse Flourish and the 'not earned enough finishing moves' refusal match. The reference FM icon carries a '1h' remaining-time label; Kuluu draws none.",
+   "bead": "kuluu-next-7m8.9.15.1"
+  },
+  {
+   "id": "h12-drg",
+   "family": "jobs",
+   "frames": "j01..j06",
+   "outcome": "different",
+   "reason_class": "needs-fix",
+   "reason": "Jump and High Jump lines match. Healing Breath: reference 'Wyvern readies/uses Healing Breath IV.'; Kuluu 'The Wyvern readies/uses Healing Breath IV.'",
+   "bead": "kuluu-next-0x8c.14"
+  },
+  {
+   "id": "h13-geo",
+   "family": "jobs",
+   "frames": "x01..x05",
+   "outcome": "matched",
+   "reason": "Geo-Regen/Geo-Poison place the luopan at self/target and Full Circle prints 'uses Full Circle.' and removes it in both. Luopan gauge and visual differences stay on existing rows (f6s0.22.3, ptu4.1).",
+   "bead": "kuluu-next-f6s0.25"
+  },
+  {
+   "id": "h14-pup-automaton",
+   "family": "jobs",
+   "frames": "u00..u05",
+   "outcome": "missing",
+   "reason_class": "needs-fix",
+   "reason": "Reference Equipment offers Master/Automaton; the Automaton screen changes elemental capacity 0/5 to 0/6 with Valoredge Head. Kuluu has no Master/Automaton choice.",
+   "bead": "kuluu-next-zdd.57"
+  },
+  {
+   "id": "h15-pet-death-range",
+   "family": "pets",
+   "frames": "d00..d03,o01..o05",
+   "outcome": "missing",
+   "reason_class": "needs-fix",
+   "reason": "Reference removes the jug pet and wyvern gauge on death with no chat line, and keeps it at 60 yalms with no line. Kuluu prints no lines either but has no pet gauge to show or remove.",
+   "bead": "kuluu-next-f6s0.22.3"
+  },
+  {
+   "id": "h16-profile",
+   "family": "status",
+   "frames": "s01..s03",
+   "outcome": "different",
+   "reason_class": "needs-fix",
+   "reason": "Rank 6, title 120, Bastok: reference Profile shows title help, Nation flag, Race, Home Point, Rank 6 with Rank Points gauge, Mastery Rank, Mentor and Monstrosity group; Kuluu shows Nation Bastok and Rank 6 only.",
+   "bead": "kuluu-next-6cdn"
+  },
+  {
+   "id": "h17-groundtargetst",
+   "family": "targeting",
+   "frames": "y01,y02",
+   "outcome": "blocked",
+   "reason": "Reference readback 'Subtarget movement increment has been set to 5.' No ground-target action was found to show its effect.",
+   "bead": "kuluu-next-f6s0.37"
+  },
+  {
+   "id": "h18-shift-tab",
+   "family": "targeting",
+   "frames": "g3-*,g4-*,g14-*",
+   "outcome": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference Shift+Tab walks the Tab cycle backwards; Kuluu Shift+Tab keeps the target and Tab alternated two candidates.",
+   "bead": "kuluu-next-n2df.16"
+  },
+  {
+   "id": "h19-trust-combat",
+   "family": "trust",
+   "frames": "t05..t81",
+   "outcome": "matched",
+   "reason": "Shantotto II engages with the master and casts Thunder V/Blizzard V with matching cast and damage lines; neither client printed battle speech in these fights.",
+   "bead": "kuluu-next-f6s0.51"
+  },
+  {
+   "id": "h20-trust-zone-dismiss",
+   "family": "trust",
+   "frames": "z01..z03",
+   "outcome": "matched",
+   "reason": "Zoning with trusts out removes them silently and the party shows Solo in both. /refa farewell and the enmity refusal also match.",
+   "bead": "kuluu-next-f6s0.51"
+  },
+  {
+   "id": "h21-trust-party-growth",
+   "family": "trust",
+   "frames": "p01..p10",
+   "outcome": "blocked",
+   "reason": "LSB refused the invite while a trust was out ('You are not authorized to perform that action.' / 'You cannot invite that person at this time.'); the reference /join did not complete through chat_send or SDL key injection.",
+   "bead": "kuluu-next-f6s0.51"
+  },
+  {
+   "id": "h22-style-lock",
+   "family": "equipment",
+   "frames": "l01..l14",
+   "outcome": "missing",
+   "reason_class": "needs-fix",
+   "reason": "/lockstyle retention matches. After saving Set 001 via Macros > Edit Equip. Set, reference /lockstyleset 1 prints 'Style lock mode enabled.' and 'The apperance of your butterfly axe was unable to be locked.'; Kuluu prints '...A command error occurred.'",
+   "bead": "kuluu-next-1yjl.11.4"
+  },
+  {
+   "id": "h23-item-name",
+   "family": "slash-commands",
+   "frames": "c01..c04",
+   "outcome": "different",
+   "reason_class": "needs-fix",
+   "reason": "/item \"Scroll of Cure IV\" <me>: reference uses the scroll; Kuluu prints '...A command error occurred.' Numeric /item works.",
+   "bead": "kuluu-next-1yjl.47"
+  }
+ ],
+ "side_observations": [
+  "Kuluu /item \"Scroll of Cure IV\" <me> and the unquoted form give a command error; numeric /item 0 21 4612 <me> works (kuluu-next-1yjl.47).",
+  "LSB Quick Draw requires a marksmanship weapon in Ranged plus bullets in Ammo and cards; Chaos Roll requires player:addLearnedAbility(105).",
+  "!tp and !messagebasic act on the cursor target when one is set; name the player explicitly.",
+  "Server rejects chat lines over about 136 bytes.",
+  "Reference 'Unable to see' and 'too far away' refusals during melee came from facing; repositioning the mob helped partly."
+ ],
+ "ordered_inputs": {
+  "note": "Inputs between consecutive captures, from the per-client mark logs. Frame hashes are SHA-256.",
+  "reference": [
+   {
+    "frame": "artifacts/survey-8409-h/ref/a00-start.png",
+    "inputs": [],
+    "sha256": "b6bc36ef97a710d9ef43f1473def6b94ec47a5d0afafb18b4b00e828e8d1e138"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/c01-wrongjob.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!changejob WAR 99"
+     },
+     {
+      "kind": "chat",
+      "input": "!changesjob WHM 49"
+     },
+     {
+      "kind": "chat",
+      "input": "!changesjob MNK 49"
+     },
+     {
+      "kind": "chat",
+      "input": "!delspell 4"
+     },
+     {
+      "kind": "chat",
+      "input": "!additem 4612"
+     },
+     {
+      "kind": "chat",
+      "input": "!additem 4612"
+     },
+     {
+      "kind": "chat",
+      "input": "/item \"Scroll of Cure IV\" <me>"
+     }
+    ],
+    "sha256": "64253e3ac7e564b51f5260d7f80275de02e5a8008c28d3cadb108a626802fcd8"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/c02-lowlevel.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!changejob WHM 10"
+     },
+     {
+      "kind": "chat",
+      "input": "/item \"Scroll of Cure IV\" <me>"
+     }
+    ],
+    "sha256": "30a071d08ffde9658c9b5b5cdd66ad273826587abae560e341c2ab82b50346ed"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/c04-case.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "/item \"Cure IV\" <me>"
+     },
+     {
+      "kind": "chat",
+      "input": "/item \"scroll of cure iv\" <me>"
+     }
+    ],
+    "sha256": "bcb2d49af32247c1ee298d91bdc303b3f87f6baf2b19918e2e6a8d84e8582afe"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/s01-menu.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "minus"
+      ]
+     }
+    ],
+    "sha256": "f3e959757e62da91ff0481a8776837be317a69ccedc0967980ad2cf9b6f8d049"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/s02-status.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "d1c0e2bc37893e010c1d98dbfd4eaf14a5d915b5c036e6242ecd2a920c760fb7"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/s03-profile.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!setplayernation Surveytwor 1"
+     },
+     {
+      "kind": "chat",
+      "input": "!setrank Surveytwor 6"
+     },
+     {
+      "kind": "chat",
+      "input": "!addtitle 120 Surveytwor"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec player:setTitle(120)"
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "9ef8e49531a4655b613377693141ffb71ab9160dd1bcf5c0319bd8e3bbb19e6d"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/e01-sword-shield.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "chat",
+      "input": "!changejob WAR 99"
+     },
+     {
+      "kind": "chat",
+      "input": "!additem 21621"
+     },
+     {
+      "kind": "chat",
+      "input": "!additem 16535"
+     },
+     {
+      "kind": "chat",
+      "input": "!additem 12290"
+     },
+     {
+      "kind": "chat",
+      "input": "!additem 16704"
+     },
+     {
+      "kind": "chat",
+      "input": "!additem 19025"
+     },
+     {
+      "kind": "chat",
+      "input": "!additem 19025"
+     },
+     {
+      "kind": "chat",
+      "input": "/equip main \"Bronze Sword\""
+     },
+     {
+      "kind": "chat",
+      "input": "/equip sub \"Maple Shield\""
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "minus",
+       "down",
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "c64cc2c0b8ae1c55bf58b2d262a7882cdc61b56feb57a8e6f8083b0968b3fe62"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/e02-list.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "a987e80d79e1403dc67e0f0cd14e97b0f0ded1134bdce86f806d20d9d82c9a36"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/e03-naegling.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "down",
+       "down",
+       "down"
+      ]
+     }
+    ],
+    "sha256": "55d5659af2881e7642d50299c2091a376dc7e018f97320f42a6ba2462c2a50bf"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/e04-naegling-b.png",
+    "inputs": [],
+    "sha256": "4df080452f76afabe80b6e0fbc18654319206e3b5b23641c7a2c08f10710acc3"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/e05-naegling-1.png",
+    "inputs": [],
+    "sha256": "16bf9fab4589bec048d6e3430f9feefd1c29971c50b4ec84f43f439426245493"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/e05-naegling-2.png",
+    "inputs": [],
+    "sha256": "830e60a5d1acb6ee47701da1c557e67954c1278fa89cd1e6585eb0479b757ef8"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/e05-naegling-3.png",
+    "inputs": [],
+    "sha256": "565b0951c98be223433a20d5b3431427b935ccc2a8123014e57ebaf1ede6827e"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/e05-naegling-4.png",
+    "inputs": [],
+    "sha256": "9b05fe04e87fdb0790b2ad78720d3a78a3e0317dc2b068ac308ad7d5fe8058e0"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/e06-2h.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "chat",
+      "input": "/equip main \"Butterfly Axe\""
+     }
+    ],
+    "sha256": "d5d063eebe7b929663bbf58f462a58d5d67ce4f5086c426bcbcda08828dd2755"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/e07-2h-world.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "chat",
+      "input": "/equip main \"Butterfly Axe\""
+     }
+    ],
+    "sha256": "7e2cd5c6a899faedac521a9fe1f5914d370351dc002c9bbf9914e3c855dbba64"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/e08-2h-equip.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "minus",
+       "down",
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "14076b727d1e7d65eeb00e9b36e231250ca1fcd4cafd062f22ab7cd425c38cbc"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/e09-menu.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "minus"
+      ]
+     }
+    ],
+    "sha256": "da9d68550b4c40fce2fdf09ae01d6370e013b67a4b0c495707cd0ec8bb080532"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/e10-2h-equip.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "up",
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "a8f2ced28b1023a9b3b3694793f4d0c8f8ed4dade353657af5f43baaa04c4609"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/e11-sub-list.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "right",
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "0618b43143fbb35b65d58a24c9249e176cd3c17cd1a50c42c2ddeea29cab6f1c"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/e12-grip-hover.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "down",
+       "down",
+       "down",
+       "down",
+       "down"
+      ]
+     }
+    ],
+    "sha256": "4779418ea8b98b48ab2d1a1c36c512672d733dd264f53f31f751f758f32f70b0"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/e13-grip-equipped.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "4d4f610f641b73088288cf6a3098d90615d88f2a5ac67c3992deb05d7e17bfcc"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/e14-shield-on-2h.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "chat",
+      "input": "/equip sub \"Maple Shield\""
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "minus",
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "d5bf5cc48d6236edeac89f4d022ccad8ae2bcc58a719e0f6adab414284e057a7"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/e15-1h-after-grip.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "chat",
+      "input": "/equip main \"Butterfly Axe\""
+     },
+     {
+      "kind": "chat",
+      "input": "/equip sub \"Pole Grip\""
+     },
+     {
+      "kind": "chat",
+      "input": "/equip main \"Bronze Sword\""
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "minus",
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "43de1eca9f4448feb366479f856ad430802f0d8a9e7d3eb6731ea8aaa745baed"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/l01-lock-on.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "chat",
+      "input": "/lockstyle on"
+     }
+    ],
+    "sha256": "a102c7b55a60815e5860ad0166b84888740cd61b4611629b6352c3f97e0969dc"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/l02-axe-locked.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "/equip main \"Butterfly Axe\""
+     }
+    ],
+    "sha256": "690a7596ae309bb3d3a4bf6e8a286439cc8f57ec46a058af2538cb4d1805d204"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/l03-armor-locked.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "/equip body \"Hume Tunic\""
+     },
+     {
+      "kind": "chat",
+      "input": "/equip legs \"Hume Slacks\""
+     }
+    ],
+    "sha256": "5051f9315ff47c0d2c302fd4f1208318ba2f3f4fe872027a0d00155011ce89b1"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/l04-unlocked.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "/lockstyle off"
+     }
+    ],
+    "sha256": "ed3472d2e5af255019e119a025773c94ea9a90b6a64f09945793e9c5d5bdcce1"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/l05-menu-bottom.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "minus"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "up",
+       "up"
+      ]
+     }
+    ],
+    "sha256": "878f94cc43c7c42f117dec9ab674a64a30e1345f4a51dc78d6b8c42c47672df9"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/l06-menu-p2.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "right"
+      ]
+     }
+    ],
+    "sha256": "38199ef51eb88fc0cd9730ca3086191f2df4c436dbae7b96eecf40cbd06ae0a7"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/l07-macros-hl.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "up",
+       "up",
+       "up",
+       "up",
+       "up",
+       "up"
+      ]
+     }
+    ],
+    "sha256": "f574838874cfb7aa1522f2a931853ee4231f1d8276f7d222717455e25ae2300c"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/l08-macros.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "3f7b442082f656c484c5e5ccccef01879f7650490ba765eb0f83706cd2d1932c"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/l09-equipset.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "down",
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "71cde5ee72d4c8dcb66721ccc5967b761c3c2fae35229b036180b6a190c2a7f0"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/l10-set1.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "aac5d5ce9cfdbf36a6a030aef6debcf4c87a90aa724449343500d5cf1f4745de"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/l11-usecurrent.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "down",
+       "down",
+       "down",
+       "down",
+       "down"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "2e71f5cd0d6b8477e4d72f7aaf269839bd44b0917b9a7a032d20dc40408bb518"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/l12-saved.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "left",
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "69067b3a66ca1a056f8848bd05a54acb9652d6b4d08f28ee131fb10b15c868d0"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/l13-before-set.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "chat",
+      "input": "/equip main \"Bronze Sword\""
+     },
+     {
+      "kind": "chat",
+      "input": "/equip body \"Leather Vest\""
+     },
+     {
+      "kind": "chat",
+      "input": "/equip body"
+     }
+    ],
+    "sha256": "548af050bca6e44cd4665cd0241b89813e5df5bd8e86db0f0c533171aff5384e"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/l14-lockstyleset1.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "/lockstyleset 1"
+     }
+    ],
+    "sha256": "4d9d020d68684a8e84187b5ef2e23405ea4b722b4a47f64bb1a21d1a4e4fcf41"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/m01-menu.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "minus"
+      ]
+     }
+    ],
+    "sha256": "0b266f8586093533b1f8858e5f8ff4c3aba63230f08a0698213ea47877942608"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/m03-abilities.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "706f9fe6eb38e1b25b5e424eb81753236fa80993ba7dd656f00935420adc020c"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/m04-jobabil.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "down",
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "6a175ef37092888409531ffab3e11368dc619e15276244e54fee8c9bf11d32d9"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/m05-sortopen.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "add"
+      ]
+     }
+    ],
+    "sha256": "e378f760ed8a9e9e5649be7dfb61f7db9408f2f3f8432b4e1f543dc8b8d431be"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/m06-manual-sel.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "6dc1b77a94fc31e77e656e59ca727fbc5f4a603ce713d3b784ecc61706b08187"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/m07-boost-picked.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "down",
+       "down",
+       "down",
+       "down",
+       "down",
+       "down",
+       "down",
+       "down",
+       "down"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "cd00cbde5a6708bdd085bd757d5d2101e960ce27197781fb83d0b09e754be167"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/m08-boost-moved.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "up",
+       "up",
+       "up",
+       "up",
+       "up",
+       "up",
+       "up",
+       "up",
+       "up"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "a7a8203282a1f93d1ffd1134f5b061dcd54bd74214bba524f288926040e920d9"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/m10-menu.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "escape",
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "chat",
+      "input": "!changejob RDM 99"
+     },
+     {
+      "kind": "chat",
+      "input": "!changesjob WHM 49"
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "minus"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "up",
+       "up",
+       "up"
+      ]
+     }
+    ],
+    "sha256": "6753d5e0cf30ffa3a75eb0a4b26cec3fb6b4a1d590dbff85266756c5afd727d4"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/m11-magic.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "3ece24682db1daf1fb712778f09c617668642bad3ae153f429b4a30220d4be90"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/m12-white.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "7674e58e9b8e75c2cac01b704a5dc8be7b1929ee3f88773b5aa64150ff35b71f"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/m13-opts.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "add"
+      ]
+     }
+    ],
+    "sha256": "fb10166c40dc2b34b07703cdefb3e73e2faeb9c23f9d151d147175b5f7297072"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/m14-manual-raise.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "down",
+       "enter"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "down",
+       "down",
+       "down",
+       "down",
+       "down",
+       "down",
+       "down",
+       "down",
+       "down",
+       "down"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "enter"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "up",
+       "up",
+       "up",
+       "up",
+       "up",
+       "up",
+       "up",
+       "up",
+       "up",
+       "up"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "20736efae0dfc5f105ea56502564ed723c982f13ee8d94ee5dc66a745d3c8e3e"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/m15-after-esc.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     }
+    ],
+    "sha256": "c83cca1d191239b53282c73c2c109d47b22e371833fb46af2b37080635379036"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/m16-auto-hl.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "add"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "up"
+      ]
+     }
+    ],
+    "sha256": "7cb85427d9928add7654211c2de551e5d3420770f32d65897be54d3013212011"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/m17-auto-applied.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "e603d24b62d5d3e1af4b00730639111e0a138cbaa6026c3423ec127dc6da5659"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/m18-ref-add.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "add"
+      ]
+     }
+    ],
+    "sha256": "def9f23b98d29059347cd80865e76a96273f4079a643e44ae3155f96e116dbf2"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/m19-ref-auto.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "up"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "598ea9fedaa1da8e6e6ba9f933df90f4291b046428703359a97d6fba21cb0923"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/m20-sorted.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "up",
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "2fc78d5a9f637222420df5a7030a7886c0698ab5416bd3e5a082b4114a960294"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/m22-ref-sorted-p2.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "home"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "down",
+       "down",
+       "down",
+       "down",
+       "down",
+       "down",
+       "down",
+       "down",
+       "down",
+       "down",
+       "down",
+       "down"
+      ]
+     }
+    ],
+    "sha256": "92dd91ba63f19bcfaf6b457d0244968d532ec646c4cc28849b84ee7291e07513"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t01-trustlist.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "chat",
+      "input": "!addalltrusts"
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "minus",
+       "enter"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "up",
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "46ea331ffb0abaeb86ebd47355c6311b608e313c349e3752038f2dad8650c535"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t02-prompt.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "4d932d3cc4fad570571297af6427ba7318f1ad532fb7901cc63d0451963fca05"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t03-casting.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "a1ad190611ccd0b83e9a5a04124a58d28778b77ef0c6519c7b2a676d100aacf5"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t04-summoned.png",
+    "inputs": [],
+    "sha256": "6c9648d90ea0e0a9ff8780d87c9dcc51261e2cf563eda419031873a296377ffa"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t05-f8.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186899);m:setPos(-500,-48,219);m:setMobMod(xi.mobMod.NO_MOVE,1)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186965);m:setPos(-500,-49.5,237);m:setMobMod(xi.mobMod.NO_MOVE,1)"
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "f8"
+      ]
+     }
+    ],
+    "sha256": "9b885bc83f31dfbdc32e1402a472feebd675d9218f993b18666ed847a780bd8b"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t06-tab.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "tab"
+      ]
+     }
+    ],
+    "sha256": "bef19e5759711f80ea11d2b11871e0f5ad6696e95d17f6de5314e4442fa6deed"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/g-tab1.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "tab"
+      ]
+     }
+    ],
+    "sha256": "f8c24a39f878442ad4085ea6111dce0d4b61e14aadd5449004a2c30178e5844a"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/g-tab2.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "tab"
+      ]
+     }
+    ],
+    "sha256": "c16f652905ce5c9bb04b4f1b94e995e9bb8108856e453826bbe5f67c2788cb05"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/g-tab3.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "tab"
+      ]
+     }
+    ],
+    "sha256": "03849a467646f7616894007dbecd4b0a83877e88e43c713b9b015c853f3d703b"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/g2-1-tab tab tab stab stab stab stab.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "shift+tab"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "shift+tab"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "shift+tab"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "shift+tab"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "shift+tab"
+      ]
+     }
+    ],
+    "sha256": null
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/g2test.png",
+    "inputs": [],
+    "sha256": null
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/g3-1-tab.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "tab"
+      ]
+     }
+    ],
+    "sha256": "ca246bdbb80f6efee63222a8686231632b7f23c44eddb4cca219dd2ebd0eceea"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/g3-2-tab.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "tab"
+      ]
+     }
+    ],
+    "sha256": "dd263aa8275e98809ed8686fef155d90de607f386c217411a00edfc17cb334e2"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/g3-3-tab.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "tab"
+      ]
+     }
+    ],
+    "sha256": "6185ab6e8478270c54b419beae9846d605e3317cee8428a8983ed91a9ac2d73f"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/g3-4-stab.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "shift+tab"
+      ]
+     }
+    ],
+    "sha256": "db6acc496e02a1f736cdeb3fb63f958c5c93ccdedd2c29943a8a9d4dea079709"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/g3-5-stab.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "shift+tab"
+      ]
+     }
+    ],
+    "sha256": "400a893d8d86e2765f97e912c59d75c5105ba4a3935b370ecbc2f6896795204e"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/g3-6-stab.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "shift+tab"
+      ]
+     }
+    ],
+    "sha256": "669c9a36895330cc03c32663d981ba072cbdef2e794d4b7ae0b666596b597006"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/g3-7-stab.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "shift+tab"
+      ]
+     }
+    ],
+    "sha256": "533cd8dba80c45ae467e1add127a5955494f8ed90a7ccee33b7e554e7041e1fd"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/g4-1-tab.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186973 -504 -48 219);m:setPos(,,);m:setMobMod(xi.mobMod.NO_MOVE,1)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186980 -496 -48 219);m:setPos(,,);m:setMobMod(xi.mobMod.NO_MOVE,1)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186965 -500 -49 228);m:setPos(,,);m:setMobMod(xi.mobMod.NO_MOVE,1)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186976 -505 -49 229);m:setPos(,,);m:setMobMod(xi.mobMod.NO_MOVE,1)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186960 -495 -49 229);m:setPos(,,);m:setMobMod(xi.mobMod.NO_MOVE,1)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186973);m:setPos(-504,-48,219);m:setMobMod(xi.mobMod.NO_MOVE,1)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186980);m:setPos(-496,-48,219);m:setMobMod(xi.mobMod.NO_MOVE,1)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186965);m:setPos(-500,-49,228);m:setMobMod(xi.mobMod.NO_MOVE,1)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186976);m:setPos(-505,-49,229);m:setMobMod(xi.mobMod.NO_MOVE,1)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186960);m:setPos(-495,-49,229);m:setMobMod(xi.mobMod.NO_MOVE,1)"
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "tab"
+      ]
+     }
+    ],
+    "sha256": "ddb2afbed6fc1e59226cdd69bb11a01e465c9ed38419dfd4dd159ca9f18ed387"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/g4-2-tab.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "tab"
+      ]
+     }
+    ],
+    "sha256": "aafd669448e85e4c8c62e9ecf55a098f68443511579ea5e53c2f2e9596ce2e6b"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/g4-3-tab.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "tab"
+      ]
+     }
+    ],
+    "sha256": "dd451b87b73362916ad473536f170c9673a89f6d060483334fbc74a8f7878845"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/g4-4-tab.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "tab"
+      ]
+     }
+    ],
+    "sha256": "588988d71e41a50e78b091011c46fa279b97a277fdb29d6dd961e7b1bbae102c"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/g4-5-tab.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "tab"
+      ]
+     }
+    ],
+    "sha256": "a8de0d981c39e246d4333dc61463238c98b929d97fdae36a5cf33760fcf7b778"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/g4-6-stab.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "shift+tab"
+      ]
+     }
+    ],
+    "sha256": "f6fd938be7dc19fbd63e20883f0ce11c0b7cc5a1cff8838cbffd887629383aae"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/g4-7-stab.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "shift+tab"
+      ]
+     }
+    ],
+    "sha256": "c987e06606d32cf5631f6cf5835c4088ac5324aac568ef8e96816036a9f4fdee"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/g4-8-stab.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "shift+tab"
+      ]
+     }
+    ],
+    "sha256": "7950712055beb219a49d9385bab2887171c69bce522e001ae452f30b5822f961"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/g4-9-stab.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "shift+tab"
+      ]
+     }
+    ],
+    "sha256": "9c463c38f681a4993b3c2430ff4207e69cb6ac3666746b5819b1ce1efab9beb2"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/g4-10-stab.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "shift+tab"
+      ]
+     }
+    ],
+    "sha256": "5b9053f202cd23278542b42fefafde146ddc10e797d06bb608c75ba9e4509365"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t11-fight.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186965);m:setPos(-500,-50,237)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186976);m:setPos(-504,-50,237)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186960);m:setPos(-496,-50,237)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186965);m:setPos(-470,-47,219)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186976);m:setPos(-474,-47,219)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186960);m:setPos(-466,-47,219)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186960);m:setPos(-466,-47,219)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186965);m:setMobMod(xi.mobMod.NO_MOVE,1);m:setPos(-470,-47,219)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186976);m:setMobMod(xi.mobMod.NO_MOVE,1);m:setPos(-474,-47,219)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186960);m:setMobMod(xi.mobMod.NO_MOVE,1);m:setPos(-466,-47,219)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186965);player:printToPlayer(string.format(\"%.1f %.1f %.1f %s\",m:getXPos(),m:getYPos(),m:getZPos(),tostring(m:isSpawned())))"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186965);print(m:getXPos(),m:getZPos(),m:isSpawned())"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186965);player:printToPlayer(m:getXPos()..\",\"..m:getZPos())"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186893);m:setMobMod(xi.mobMod.NO_MOVE,1);m:setPos(-470,-45,219)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186906);m:setMobMod(xi.mobMod.NO_MOVE,1);m:setPos(-474,-45,219)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186952);m:setMobMod(xi.mobMod.NO_MOVE,1);m:setPos(-466,-45,219)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186906);m:setPos(-465,-46,224)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186952);m:setMobMod(xi.mobMod.NO_MOVE,1);m:setPos(-465,-46,228)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186893);m:setMobMod(xi.mobMod.NO_MOVE,1);m:setPos(-465,-46,220)"
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "chat",
+      "input": "/attack <t>"
+     }
+    ],
+    "sha256": "e6ada8d47fed9c4f6f7a62e52407725ef25bf47752f32af58db87bb9198d14ad"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t12-fight.png",
+    "inputs": [],
+    "sha256": "128550f9ed8934723d820e58afc77e2084c0e8c6752806c625a4c228f291c11e"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t13-fight.png",
+    "inputs": [],
+    "sha256": "96b0b38ae3c3137ccc9478e8696ee37a3912b9c86e115133a5072488d7372c5c"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t14-fight.png",
+    "inputs": [],
+    "sha256": "d068c932be59d448343ae7306955130e2dbd83cae4e85bfb2967c8de4c78ed75"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t15-fight.png",
+    "inputs": [],
+    "sha256": "31e343482e8f1434d98ce491650174383a0eb61e2ce03fbf82d460c923129a6e"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t16-fight.png",
+    "inputs": [],
+    "sha256": "3f1d7847bc8ad2558ae5ca0467f5a7d6569f7aebf81933a5d06ca7f4000b5cde"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t21-fight.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!exec GetMobByID(17186899):setPos(-500,-47.5,222)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec GetMobByID(17186906):setPos(-467.5,-46.5,224)"
+     }
+    ],
+    "sha256": "5378736b00ea14151d092aeb682c754b457b8263f6e0d38e64543238e9ed0570"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t22-fight.png",
+    "inputs": [],
+    "sha256": "9ce0709b09bb3ec7ce2679dfe34d33a7c388754fd31f7e7612dce191d906c1bb"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t23-fight.png",
+    "inputs": [],
+    "sha256": "ca126aa314ff9a9693420bfce6a42c8e2a5f1d48a97cc9030809e973f50a7408"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t24-fight.png",
+    "inputs": [],
+    "sha256": "13b57f1889d2016e2686d11ef61999bb53c785816a93103781eb879780530e87"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t25-fight.png",
+    "inputs": [],
+    "sha256": "65c06b0c62b02f8f3fd13a4ac15d1a096dcb92861f9a33396d9aa65164e5151f"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t26-fight.png",
+    "inputs": [],
+    "sha256": "a3de30c1f9c8aab4e241b4e4573996b0e35123c00aa6ec78c275b59ae32d506e"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t27-fight.png",
+    "inputs": [],
+    "sha256": "d9adc7c45997af7337e4cc49aa194bac9b7a92d4c8617f3198f9489020cd7954"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t28-fight.png",
+    "inputs": [],
+    "sha256": "0a927743d51a830ea862add6aabdc5da32478ed88dfc3408f1f16313a97365a3"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t30.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!exec GetMobByID(17186899):setPos(-500,-48.5,226.5)"
+     }
+    ],
+    "sha256": "46105df6a831892ff7b732f2d6fa99a87e9f44859d2d3dcc0e755f7f689246c9"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t41-fight.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "w"
+      ]
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186973);m:setUnkillable(true);m:setMobMod(xi.mobMod.NO_MOVE,1);m:setPos(-500,-48.5,226.5)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186952);m:setUnkillable(true);m:setPos(-467.5,-46.5,224)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186893);m:setUnkillable(true);m:setPos(-467.5,-46.5,223)"
+     },
+     {
+      "kind": "chat",
+      "input": "/attack <t>"
+     }
+    ],
+    "sha256": "950afe67147f7583ec0203470b74477208c23fa11204b14967bd6fb98f74b9dd"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t42-fight.png",
+    "inputs": [],
+    "sha256": "7c25dc0b425adc4e911569b27781d2e319b1e4eebf29cddfdf404d42342cbeed"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t43-fight.png",
+    "inputs": [],
+    "sha256": "a7b321673415342d5c874d32e7dabc987c8bd3df8a15a9892c2de04af9d4abb2"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t44-fight.png",
+    "inputs": [],
+    "sha256": "3d683582aed8903f6da14b5d86ea52ce27ea8186b0925f5ecfe5c5e024bb7cb6"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t45-fight.png",
+    "inputs": [],
+    "sha256": "981be2ea63eaa41f88d1034d5320a09e9bc29088c4cdda5ad77ac850fdc35cb0"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t46-fight.png",
+    "inputs": [],
+    "sha256": "b6743a463ece3da566a23811a056ac7e7649d976b5b10460c7c9094741d195c6"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t47-fight.png",
+    "inputs": [],
+    "sha256": "57560b34665596ec06a168d8506bd12f79cbc8c2c676718b22a33a96110f29f2"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t48-fight.png",
+    "inputs": [],
+    "sha256": "13ead823c77e1b53b42c064961012e3adffcd65918734b93ee62672f95cfcc5f"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t49-fight.png",
+    "inputs": [],
+    "sha256": "8ce9a88ab4da88d387a4b26b9b9a4143fc8a441f643c5bd7089885732ac5ce3e"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t410-fight.png",
+    "inputs": [],
+    "sha256": "ff39194bedf146b531857a72c66a75abca48ce3076193d51428d1e235cbe3ce3"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/tt1.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "tab"
+      ]
+     }
+    ],
+    "sha256": "2fc13634973df6f481bc523c287a4a6733c0eec3447c419a2fd5a09ed3ba5674"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/tt2.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "tab"
+      ]
+     }
+    ],
+    "sha256": "9bad3849c973f9fb0c12e9d7c774d78a6bfc24cb2b5a4b841f499aea84daf26d"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/tt3.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "tab"
+      ]
+     }
+    ],
+    "sha256": "d903e4f6799a04bfb89cd7e340bbe4bd01b55c68347097073ce3de44cd9fe694"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/tt4.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "tab"
+      ]
+     }
+    ],
+    "sha256": "ab68da2baf8306ec57789c2d3cd5b11521bfe0c6bf751b3275971e3743c4ff05"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/tt5.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "shift+tab",
+       "shift+tab",
+       "shift+tab"
+      ]
+     }
+    ],
+    "sha256": "8ce2e36841e8504c07624aafc951702ed9dd36ebc114e761f164fbfc801125a4"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t51-fight.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "/attack <t>"
+     }
+    ],
+    "sha256": "5dad1c0ae956fc300cd422b1b478abdde276a9cde5551845ddf5490c1ac5cebf"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t52-fight.png",
+    "inputs": [],
+    "sha256": "0358ef3d29373d61b24ffaa8879c34f5bac257bcc401ae1e5ef8d65cc3e9d359"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t53-fight.png",
+    "inputs": [],
+    "sha256": "9cacd47ccf2ba31bfa02b0ca15a800bfcd7825914d5e54e4df39c1e8ee6a7f08"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t54-fight.png",
+    "inputs": [],
+    "sha256": "a428d66b188b7e3781172d6ff1162db577bce252aa1b7d99cb929f2bd1b2d0ba"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t55-fight.png",
+    "inputs": [],
+    "sha256": "ffd6cddb763f28c7e7bfb8b9f70ff064bf2b83cd5d4470672cf26cd2a0c8f8c5"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t56-fight.png",
+    "inputs": [],
+    "sha256": "2ffa6ce04aae84c95a0b0dcd35347a61069c147c3a9496bb30e6e96405b3f09d"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t57-fight.png",
+    "inputs": [],
+    "sha256": "aca1e2047e44e34dbbdfb8c4df68475c9033087e6251d92980bd03e92b2f2a7d"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t58-fight.png",
+    "inputs": [],
+    "sha256": "b7315961f3738847a1aaa838e70a7e9215dde54aca76de7573a3b6d9278a646a"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t59-fight.png",
+    "inputs": [],
+    "sha256": "99523bd48e4fb8f6c293cbebebd3b2d47c405f2bee1d57c9568ee37783a348ca"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t510-fight.png",
+    "inputs": [],
+    "sha256": "06574d5d5b7e477da5c72884a9c0bfab63fc991206341a924f57f24c534b7dc2"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t511-fight.png",
+    "inputs": [],
+    "sha256": "c41e03bfa6e0a29ee7dce069e745cf5973b215288b5194a7d6afefc4ad1b4b28"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t512-fight.png",
+    "inputs": [],
+    "sha256": "b8f20bae3b49798daac457e99cb0f527945f27b9e33054f2c51e91f81966fb62"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t513-fight.png",
+    "inputs": [],
+    "sha256": "d9d152e6b839bf36c100b72965458ad403a5f48f817891c0d12f64699e7f72db"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t514-fight.png",
+    "inputs": [],
+    "sha256": "960f4732055d2f8f12421c9bd4b6c7eb315e659d694673221f3eda65a3612cbe"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t61-fight.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186973);player:printToPlayer(m:getXPos()..\",\"..m:getZPos()..\",\"..m:getHPP())"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186973);m:setPos(-500,-48.5,226);m:updateEnmity(player)"
+     },
+     {
+      "kind": "chat",
+      "input": "/attack <t>"
+     }
+    ],
+    "sha256": "480160e92381d5566c5768a12951051b2e0e2fb42f75eb49a3bd35250593b753"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t62-fight.png",
+    "inputs": [],
+    "sha256": "212b4c44338c1f0a44c8a9866c92cdbc63ab6601a9ff7dfb4dd5807f287f9a37"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t63-fight.png",
+    "inputs": [],
+    "sha256": "a090b301c9c8d4110e32ef2ef6e8af0d3910e89bfd345430be407c15f6a2e0ef"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t64-fight.png",
+    "inputs": [],
+    "sha256": "6f900a4580bad4dbc7ce4e2cbc881561dc05c7bf831264d3a76ba34664cd8808"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t65-fight.png",
+    "inputs": [],
+    "sha256": "b6f70bd73bd2fa4a58bae2bf4a9c53eba6e2123b45bfc22a138cf8a969ac6766"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t66-fight.png",
+    "inputs": [],
+    "sha256": "ef65e1323f1ce6573afdf225ef7fe1f664887eb634c27a728980860727d7f5d7"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t67-fight.png",
+    "inputs": [],
+    "sha256": "4d21318312f931a141dea6410e0a072414f685362469cf8d72ff373ab328c10f"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t68-fight.png",
+    "inputs": [],
+    "sha256": "e969b04c19929ee5733639e6c2cc0a6c763760e7d9c85988f791c6843d888f0e"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t69-fight.png",
+    "inputs": [],
+    "sha256": "8da1f792f4a229dae450040e6d4a69973528818a1ccfa32304e766091ba7fcbd"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t610-fight.png",
+    "inputs": [],
+    "sha256": "6eb299f17f95cedd1dd8ac57f1e4730fa7ff720287418ef01423fff8f62a77bf"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t611-fight.png",
+    "inputs": [],
+    "sha256": "617bc500a900fc4cda4c97575c66947e469f436b971a2c1bc20934ac83442246"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t612-fight.png",
+    "inputs": [],
+    "sha256": "63dc7a0f1ffacfe30fc41adc8df2ea4de615bc0c551bd4bc30013d9229ff207f"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t613-fight.png",
+    "inputs": [],
+    "sha256": "d16f163a08402a7a3d8dc64ffd0c51b1f5c4ff73a5a9fe345a7e12916b6ec402"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t614-fight.png",
+    "inputs": [],
+    "sha256": "df554118ffe8656f77c40cffc7382a4db2e278004e692034b24f5b150a6b23df"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t71-fight.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "/attack <t>"
+     }
+    ],
+    "sha256": "d02f8ad308c92c59f2f2ae8daefa490296b55c82e26bc200efc70075fca202af"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t72-fight.png",
+    "inputs": [],
+    "sha256": "785e6fd310f3bad394ceb1c61aaa6be22fd2e55a5259147ce70d06c7c358db1f"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t73-fight.png",
+    "inputs": [],
+    "sha256": "6c77bcdf3e3a1eda505dc3a0f2ab19389c07f3b216823f6d416e63cff3bc8e22"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t74-fight.png",
+    "inputs": [],
+    "sha256": "7c025b21a984059527eb2ebb3a4bddebadaeb5820f68ff2f443e68c7db9aa4ad"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t75-fight.png",
+    "inputs": [],
+    "sha256": "64cefaf52d748f29de7b1f71f848c5dab6249eab701cfc8e7c7af870739116ed"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t76-fight.png",
+    "inputs": [],
+    "sha256": "b21c2ba2b8b75bd09a86f074683ff497186474b9507d0e66579d902e805c261a"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t77-fight.png",
+    "inputs": [],
+    "sha256": "6fe4c6618b7bf8d1bcba80737a9006a9ef1bccf907a452ea5514281c7e4b27e6"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t78-fight.png",
+    "inputs": [],
+    "sha256": "4fa14267f6cc727697c49206428af3da8c0fdcee5324bf6691d31c7eaf0a3fcf"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t79-fight.png",
+    "inputs": [],
+    "sha256": "e3371c4c131ce501a267700147de5c01de28cbba3f230249663c6dc55d658cf6"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t710-fight.png",
+    "inputs": [],
+    "sha256": "04098a2efc1aa69f6b35cdf6582a77df8edcbe998e8f8a3e25c3928bfe3c71e5"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t711-fight.png",
+    "inputs": [],
+    "sha256": "7c23be245891a2091c5f23b9d45e83c0685b048bddcf83595442dcf95e018b9d"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t712-fight.png",
+    "inputs": [],
+    "sha256": "e656db7cc39e30a9bd89ddc01f0b5df0d81aa9b69437caed0e2eb5df3e04b666"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t713-fight.png",
+    "inputs": [],
+    "sha256": "37aa4410aca2fd848149b27e54bbf74ef177afed7dd8280f8b132667869571ea"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t714-fight.png",
+    "inputs": [],
+    "sha256": "0a87adc1af9d2036b9c4d0f6f6c5d66c7e1c7dc87cc518ed1b9e89a9f0419894"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t80.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186973);player:printToPlayer(m:getXPos()..\",\"..m:getYPos()..\",\"..m:getZPos()..\" \"..player:getXPos()..\",\"..player:getZPos())"
+     }
+    ],
+    "sha256": "8477e28132244c46960f4ad6ead5fcbed94da49b022b3e23be9e344ca94cd270"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/t81.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "s"
+      ]
+     },
+     {
+      "kind": "chat",
+      "input": "/attack <t>"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186973);player:printToPlayer(m:checkDistance(player)..\" \"..m:getZPos())"
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "ed76f5344b60b3c74b42510c361531dac16eeb60d0c378fb7a8d69691ea4dfbb"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/p01-invite.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "enter"
+      ]
+     },
+     {
+      "kind": "chat",
+      "input": "!pos -500 -48.5 224.5"
+     },
+     {
+      "kind": "chat",
+      "input": "/attack <t>"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186893);m:setUnkillable(false);m:setMobMod(xi.mobMod.NO_MOVE,0);DespawnMob(17186893)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186973);m:setUnkillable(false);m:setMobMod(xi.mobMod.NO_MOVE,0);DespawnMob(17186973)"
+     }
+    ],
+    "sha256": "51ca848ab810b4b1fa83085a420fafaddb4b86e52468a2df984a78524df417b1"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/p02-invite-ref.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "/pcmd add Surveytwon"
+     }
+    ],
+    "sha256": "0a694d80e12375ef16d806036fda3ff0ccda852443a4482eb003e07f65c0ad08"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/p03-invite2.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "/refa all"
+     }
+    ],
+    "sha256": "6b86353908f5412572191270eb2f65f71ffb9524a8a49482b044932250e88685"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/p04-joined.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "/join"
+     }
+    ],
+    "sha256": "ecd2fdb28ee7b6bbb0ee3a47713283f3e896abc447c7fddde21d13ca2e9e7633"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/p05-joined.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "escape",
+       "escape",
+       "escape"
+      ]
+     },
+     {
+      "kind": "chat",
+      "input": "/join"
+     }
+    ],
+    "sha256": "edd099ad87d8c244bfebb1916d0cf53564558e0465772ab7aee243bdb9906b37"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/p06-joined.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "space"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "slash",
+       "j",
+       "o",
+       "i",
+       "n"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "5611ec4952651e00665d6d315ba93db595d1681060c6bdb5fda919fb707646c5"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/p07-partymenu.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "slash"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "j",
+       "o",
+       "i",
+       "n"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "minus"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "down",
+       "down",
+       "down",
+       "down",
+       "down",
+       "down"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "f85113758b2680425c4ed0af30d93d56e2bdfed96754abf4b793dc11cb2be48e"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/p08-partymenu.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "up",
+       "up"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "4d3d7dda79e9b8060a9418944b035957e650afcbb7d6bca675b567d54dc61b25"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/z01-trusts.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "chat",
+      "input": "/ma \"Shantotto\" <me>"
+     },
+     {
+      "kind": "chat",
+      "input": "/ma \"Shantotto\" <me>"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec player:clearEnmityForEntity(player)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec print(player:hasEnmity())"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec player:printToPlayer(tostring(player:hasEnmity()))"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec for _,i in ipairs({17186952,17186973,17186980,17186965,17186976,17186960,17186893}) do local m=GetMobByID(i) if m:isEngaged() then player:printToPlayer(i) end end"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec for i=17186880,17187000 do local m=GetMobByID(i) if m and m:isEngaged() then player:printToPlayer(i) end end"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186952);m:setUnkillable(false);m:setMobMod(xi.mobMod.NO_MOVE,0);DespawnMob(17186952)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec player:printToPlayer(tostring(player:hasEnmity()))"
+     },
+     {
+      "kind": "chat",
+      "input": "!pos -500 -48 224 100"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec player:printToPlayer(tostring(player:hasEnmity()))"
+     },
+     {
+      "kind": "chat",
+      "input": "/ma \"Shantotto\" <me>"
+     }
+    ],
+    "sha256": "c8275c7bd1f9bcab999e0deb7d5c45794753ba4b79ef035b8107835480d232a5"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/z02-before.png",
+    "inputs": [],
+    "sha256": "fb7461903d7917b54813dd0a69d3c717a0f5a6b7c2fde841178e90d8cb66a3f8"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/z03-after.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!pos -500 -48 224 100"
+     }
+    ],
+    "sha256": "ed864bde60feaea280baa8cc693ccea802dbdc15fb948558fc9971b0ebd8f265"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/b01-callbeast.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "/ma \"Shantotto\" <me>"
+     },
+     {
+      "kind": "chat",
+      "input": "/pcmd add Surveytwon"
+     },
+     {
+      "kind": "chat",
+      "input": "/refa all"
+     },
+     {
+      "kind": "chat",
+      "input": "!changejob BST 99"
+     },
+     {
+      "kind": "chat",
+      "input": "!changesjob WAR 49"
+     },
+     {
+      "kind": "chat",
+      "input": "!additem 17860 3"
+     },
+     {
+      "kind": "chat",
+      "input": "/equip ammo \"Carrot Broth\""
+     },
+     {
+      "kind": "chat",
+      "input": "/ja \"Call Beast\" <me>"
+     }
+    ],
+    "sha256": "e269217019d3b112f93da8800d5b3f76a192e648efb09fd7e35f5870319f236d"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/b02-tab.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186958);m:setUnkillable(true);m:setMobMod(xi.mobMod.NO_MOVE,1);m:setPos(-500,-48,228)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186974);m:setUnkillable(true);m:setMobMod(xi.mobMod.NO_MOVE,1);m:setPos(-466,-46,224)"
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "tab"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "tab"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "tab"
+      ]
+     }
+    ],
+    "sha256": "429f22682c1fd492567edce7ea846eea886c184c2aa4284065a7040de69c53ec"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/b03-tab1.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "tab"
+      ]
+     }
+    ],
+    "sha256": "ff2042e3a802ca131e864086d4c75a61df8ec7ee048c78cae6fa1f7c432d0c83"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/b03-tab2.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "tab"
+      ]
+     }
+    ],
+    "sha256": "8bad36ba7f20475863e126e85536b7b8a702a70958541037cf1d4d336a2b895b"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/b03-tab3.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "tab"
+      ]
+     }
+    ],
+    "sha256": "4027a615c8b4ab2097385f3a05b346a86dfb19535713d7a6f0516a4ff5e3b822"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/b03-tab4.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "tab"
+      ]
+     }
+    ],
+    "sha256": "a8a1cf3ad878f062e86ea3b322a5ddb91b1389d38f56816501d6cfc6748c0f39"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/b04-tab1.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!exec GetMobByID(17186958):setPos(-500,-47.5,220.5)"
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "tab"
+      ]
+     }
+    ],
+    "sha256": "e496616a9ba33ca6fbd146be167aea12442751653bc905e85080adadb96b4bf9"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/b04-tab2.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "tab"
+      ]
+     }
+    ],
+    "sha256": "2cdd44a9631a1e3fa839e7759aecfdb26bdf30c3d62cc9f67024690cfb10ca9f"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/b04-tab3.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "tab"
+      ]
+     }
+    ],
+    "sha256": "06d6ec5e594b1bab8bd221af0c863ff2157835284ef2bb8864dfbcdb24ca5fe5"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/b04-tab4.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "tab"
+      ]
+     }
+    ],
+    "sha256": "4b4fb4c8601bb92ef91ba2fbef241a78561b5d0854ee9bd610813fae421275c4"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/b05.png",
+    "inputs": [],
+    "sha256": "517fd4b48cbcabcfa00dceccb5e58fe4e89c1ba8f8cb2f096102b808f1dd5bbd"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/b06-tab1.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186958);player:printToPlayer(m:getXPos()..\",\"..m:getZPos()..\",\"..tostring(m:isSpawned()))"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=SpawnMob(17186958);m:setUnkillable(true);m:setMobMod(xi.mobMod.NO_MOVE,1);m:setPos(-500,-47.5,220.5)"
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "tab"
+      ]
+     }
+    ],
+    "sha256": "5c58158d4f3d3f7f46517ade4979c4ca6fe73aedb08d97a879e8bba207b26e1c"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/b06-tab2.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "tab"
+      ]
+     }
+    ],
+    "sha256": "e10905c50dc0dcac285cda0b69bea33c0dc2c2a03b52a2257c5427cc2b8aa2af"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/b06-tab3.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "tab"
+      ]
+     }
+    ],
+    "sha256": "1f091a6373cd05e3adee8ad10e7f55b5b8ac02d51b6fb75a3a40add56a7075cf"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/b06-tab4.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "tab"
+      ]
+     }
+    ],
+    "sha256": "843aaf0f18cea1e00e6ee96d6522a489bd7e19a2b1f6208f3b91b220ea0c4317"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/b07-tab1.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!spawnmob 17186958"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186958);m:setUnkillable(true);m:setMobMod(xi.mobMod.NO_MOVE,1);m:setPos(-500,-47.5,220.5)"
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "tab"
+      ]
+     }
+    ],
+    "sha256": "164cd508e32c20f5a0ec2ddaa5ccfc70316f6c1d919d99e6f20dc0e37e8ef54f"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/b07-tab2.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "tab"
+      ]
+     }
+    ],
+    "sha256": "bde7f06c8e4ebc33181f1b7eea91e58f5741530e525e5fa016236383cd73c44d"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/b07-tab3.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "tab"
+      ]
+     }
+    ],
+    "sha256": "eb6d45f7b5de77c9d26128c169fbb61d9e62edefb4011edec09ab87cc4e50e5e"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/b07-tab4.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "tab"
+      ]
+     }
+    ],
+    "sha256": "083a1c22813022de70b7ab4dfacb4bbf5918fccda45077c80846c4be576c4ec4"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/b08-tab1.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!exec GetMobByID(17186958):setPos(-496.5,-48,224)"
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "tab"
+      ]
+     }
+    ],
+    "sha256": "0a4a9da7b02fd046402e822053064c4c402216cb235ce889aeb9f639ffcbec40"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/b08-tab2.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "tab"
+      ]
+     }
+    ],
+    "sha256": "f441dc0559e7aaa722340cbe7a88e8b9209688eac30e413b1c2b0c2c781fe68f"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/b08-tab3.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "tab"
+      ]
+     }
+    ],
+    "sha256": "b1cf2850cbf5653d1e092978c2a4a49085e614622de5d8dc71950641ce374c23"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/b08-tab4.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "tab"
+      ]
+     }
+    ],
+    "sha256": "48e651f6fb49dd418abc855c2befb479527428445ba1f4708cde3abe359a8ecb"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/b09-fight.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186958);m:setPos(-497,-48,224);m:updateEnmity(player)"
+     },
+     {
+      "kind": "chat",
+      "input": "/pet \"Fight\" <bt>"
+     }
+    ],
+    "sha256": "ea26d1d7ad0fcf4a246518f34f773bf535d53cbe6d22a8f25e78cbc110f0dd6a"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/b10-tab1.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "tab"
+      ]
+     }
+    ],
+    "sha256": "ac520a103fcd149ca064ea9294ff4af7157ab7c37de8627b09c2e2b95b8f6847"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/b10-tab2.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "tab"
+      ]
+     }
+    ],
+    "sha256": "4dd7e23a508d09d4b5bca21fdb263042d9e3ce76166971cbda8e9cdda014d161"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/b10-tab3.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "tab"
+      ]
+     }
+    ],
+    "sha256": "be9ee3bc9e89c5e5ea66c6e7fd2526d8cddfaac2c78f15f238f6df536aad0f28"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/b11-ready.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "/pet \"Fight\" <t>"
+     },
+     {
+      "kind": "chat",
+      "input": "/pet \"Foot Kick\" <t>"
+     }
+    ],
+    "sha256": "8d8e2f7d3080584c511e92f4a5cdbfc6aa761a7e39a5d30a030485d134818263"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/b12-turn.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!exec GetMobByID(17186958):setPos(-503.5,-48,224)"
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "left"
+      ]
+     }
+    ],
+    "sha256": "09c7beaddc2f234e9e694650c4913f29724fd147afc7974996c69b01d63424af"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/b13-tab1.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "tab"
+      ]
+     }
+    ],
+    "sha256": "21c454829f64a82b9f5bb07248a4bae754ff85c7e2a3986f2ecbd16d9a66ef08"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/b13-tab2.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "tab"
+      ]
+     }
+    ],
+    "sha256": "1d23e09a653fd79c3151980907df45f5e332a18dbdfe571561ad2936e241f501"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/b13-tab3.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "tab"
+      ]
+     }
+    ],
+    "sha256": "9c2aff5bc88c94f6b9ac5c07fac0301349e2c5764da4d2ec86366d53eab8c345"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/b14-ready.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "/pet \"Fight\" <t>"
+     },
+     {
+      "kind": "chat",
+      "input": "/pet \"Foot Kick\" <t>"
+     }
+    ],
+    "sha256": "663a7f78bcdd59a2c18ef402371a1970b4415d659e365b550d58256298f9444c"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/b15-petcmd.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "minus"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "down",
+       "down",
+       "down",
+       "down",
+       "down"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "enter"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "up",
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "726411d5fa13c71a13ffa98e25e4d7eb7f3a5cbce389e45d94f3a75be534f996"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/d00-before.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     }
+    ],
+    "sha256": "39e301fff2b824a93857c1815970a197dffcc2239f4b05de8c31a65f39a345f1"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/d01-petdeath.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!exec player:getPet():setHP(0)"
+     }
+    ],
+    "sha256": "ab43357469adb40014eec8256cdbb52b558abcc1865f88f0fc0c55abf952c3de"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/d02-petdeath-b.png",
+    "inputs": [],
+    "sha256": "9bdfab9697b690ea19b5d8edeadcba8c95b32e19b89563d2605efdfee86e7b71"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/d03.png",
+    "inputs": [],
+    "sha256": "77b079d5c475e8bf7a23bd414028379c43767bea1efa6f8f7cdb1d8410849af9"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/j01-jump.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!changejob DRG 99"
+     },
+     {
+      "kind": "chat",
+      "input": "!changesjob WHM 49"
+     },
+     {
+      "kind": "chat",
+      "input": "/ja \"Call Wyvern\" <me>"
+     },
+     {
+      "kind": "chat",
+      "input": "/ja \"Jump\" <t>"
+     }
+    ],
+    "sha256": "866fc9306c8500b25ed05985731d4827e5117108fc8fb1b548c2f8915104c976"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/j02-highjump.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "/ja \"High Jump\" <t>"
+     }
+    ],
+    "sha256": "fb6f526e206bafd8478efeb62053e448524f893ad421856fa87dd09ad72ad398"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/j05-breath.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!hp 300"
+     },
+     {
+      "kind": "chat",
+      "input": "/ma \"Cure\" <me>"
+     }
+    ],
+    "sha256": "9c3ad3be5ac0cdc9d2580065d4b4e4eb53f24323a449254429e39c2079d048b0"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/j06-breath.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!exec player:setHP(200)"
+     },
+     {
+      "kind": "chat",
+      "input": "/ma \"Cure\" <me>"
+     }
+    ],
+    "sha256": "fc7747a3a0ed08cd2134177c9628a8efdc5288d2a52af4e9cf5e77354dcbb23f"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/o01-far.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!exec player:setHP(2000)"
+     },
+     {
+      "kind": "chat",
+      "input": "!pos -560 -40 224"
+     }
+    ],
+    "sha256": "1fde3d73cf38fed6f64af0b278493dd205a3e5c544e6c4d41a6484a3269a6d34"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/o02-far.png",
+    "inputs": [],
+    "sha256": "56263dc8ded0344f3fc628b30bbaa3afa78e828b000b42eb5532666fbac7926a"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/o03-petdie.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!pos -500 -48 224"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186958);local p=player:getPet();m:setPos(p:getXPos()+1,p:getYPos(),p:getZPos());p:setHP(1);m:updateEnmity(p)"
+     }
+    ],
+    "sha256": "f573efca3de119fe7932e1009b38a579db68f14c9395d82d099f746035de0367"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/o04-petdie.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!exec player:getPet():takeDamage(9999,GetMobByID(17186958))"
+     }
+    ],
+    "sha256": "7ff6c4cfb26f70d556b735ecf48871bf34f112470babb7cdcf772cbc33ba1ee6"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/o05-petdie.png",
+    "inputs": [],
+    "sha256": "142d00245714d102d1d17b227a2dd92b62611c9530a1ebee9a0605a68335fa2c"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/q01-fireshot.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!changejob COR 99"
+     },
+     {
+      "kind": "chat",
+      "input": "!additem 2176 12"
+     },
+     {
+      "kind": "chat",
+      "input": "/equip range \"Troll Gun\""
+     },
+     {
+      "kind": "chat",
+      "input": "/ja \"Fire Shot\" <t>"
+     }
+    ],
+    "sha256": "c9e46b2a346f3324e681dc8be4fd8162453cfe58b6819ac764c694a979ece600"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/q02-fireshot.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "/equip ammo \"Bronze Bullet\""
+     },
+     {
+      "kind": "chat",
+      "input": "/ja \"Fire Shot\" <t>"
+     }
+    ],
+    "sha256": "677572150fc3aeeda01ead7242c50945f5d286c7f636c6a121bf90c9623067aa"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/q04-bust.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "/ja \"Fighter's Roll\" <me>"
+     },
+     {
+      "kind": "chat",
+      "input": "/ja \"Double-Up\" <me>"
+     },
+     {
+      "kind": "chat",
+      "input": "/ja \"Double-Up\" <me>"
+     },
+     {
+      "kind": "chat",
+      "input": "/ja \"Double-Up\" <me>"
+     },
+     {
+      "kind": "chat",
+      "input": "/ja \"Double-Up\" <me>"
+     },
+     {
+      "kind": "chat",
+      "input": "/ja \"Double-Up\" <me>"
+     },
+     {
+      "kind": "chat",
+      "input": "/ja \"Double-Up\" <me>"
+     }
+    ],
+    "sha256": "1cf65d46fcfd3e171ef895f9227c9f15ac2ea16abd45b3f3f212126961040233"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/q05-du1.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "/ja \"Chaos Roll\" <me>"
+     },
+     {
+      "kind": "chat",
+      "input": "/ja \"Double-Up\" <me>"
+     }
+    ],
+    "sha256": "5a4539f2d22df8a0ec96c918e2683801349bf1d0cbd4ae1df0f597d2c42f1b34"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/q05-du2.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "/ja \"Double-Up\" <me>"
+     }
+    ],
+    "sha256": "d05407db80c8e2a76293c75149575faf21e82400b9c49b4b5cb7f348b9fd7c49"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/q05-du3.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "/ja \"Double-Up\" <me>"
+     }
+    ],
+    "sha256": "1bbc38fda01618def3ea40d923c6e32fa057c92d441dd1dcbe28ccd093f52ee8"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/q05-du4.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "/ja \"Double-Up\" <me>"
+     }
+    ],
+    "sha256": "d548ef671973a0b174b3fc8104bb575d8d71fc35dc272b0573ea44a283f776e7"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/q05-du5.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "/ja \"Double-Up\" <me>"
+     }
+    ],
+    "sha256": "172c2b4b4817854aad7274c19a9f08f758ea0d81f4ebc10651b01194e571d6f5"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/q05-du6.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "/ja \"Double-Up\" <me>"
+     }
+    ],
+    "sha256": "58d995f5b050a3da4629a6d1cebaf4607f6de30356b50e72d5ad977cdf30eb04"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/q06-du1.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!exec player:addLearnedAbility(105)"
+     },
+     {
+      "kind": "chat",
+      "input": "/ja \"Chaos Roll\" <me>"
+     },
+     {
+      "kind": "chat",
+      "input": "/ja \"Double-Up\" <me>"
+     }
+    ],
+    "sha256": "9a4fbe84a4fee2c61c70247360d8fe16d6dd52efc8e2d421dacb6c380cefadc4"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/q06-du2.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "/ja \"Double-Up\" <me>"
+     }
+    ],
+    "sha256": "02e0368cbcddce07eae4744eb8375ef6e448635d0768d48218cb25e8cbb1857f"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/q06-du3.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "/ja \"Double-Up\" <me>"
+     }
+    ],
+    "sha256": "e93ae6f2a128b32b4e2f5114b9904602aa67ab4acfc4af79f1f441ad81793843"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/q06-du4.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "/ja \"Double-Up\" <me>"
+     }
+    ],
+    "sha256": "eaa66b65af9295edfb57197aa5ed646c4d447834cbf41285f88f777e957b35b6"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/q06-du5.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "/ja \"Double-Up\" <me>"
+     }
+    ],
+    "sha256": "cbea226a3473de36be255f2ccdbc5374dc0e27bd8c5b3c6c1d6822c4e5934d25"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/q06-du6.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "/ja \"Double-Up\" <me>"
+     }
+    ],
+    "sha256": "56a59aac32386b69fee73328a76c9f06dc1627d536e4b77ced02e51068951abc"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/n01-fm.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!changejob DNC 99"
+     },
+     {
+      "kind": "chat",
+      "input": "!tp 3000"
+     },
+     {
+      "kind": "chat",
+      "input": "/attack <t>"
+     },
+     {
+      "kind": "chat",
+      "input": "/ja \"Box Step\" <t>"
+     },
+     {
+      "kind": "chat",
+      "input": "/ja \"Quickstep\" <t>"
+     },
+     {
+      "kind": "chat",
+      "input": "/ja \"Feather Step\" <t>"
+     }
+    ],
+    "sha256": "b35e0d18ab3bbed059eef22a00a6b56be3d43d40e23e394c4d4e31985ff8b5fb"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/n02-t1.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "escape",
+       "escape"
+      ]
+     },
+     {
+      "kind": "chat",
+      "input": "!exec GetMobByID(17186958):setPos(-500,-48,225.5)"
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "left"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "tab"
+      ]
+     }
+    ],
+    "sha256": "6b0582d4837ccc8b8eed8e019ddc56f6bb66600e25f1794a5224ca00457664b8"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/n02-t2.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "tab"
+      ]
+     }
+    ],
+    "sha256": "1f99c2afebb0bc415c518090ac90472bfec2bdd9431bbf3a7d622321367e8966"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/n02-t3.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "tab"
+      ]
+     }
+    ],
+    "sha256": "46e70f7b5ca941470df85278a98e007799d6796aaad0e3edcf675adc61b1ddd5"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/n03-fm.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!tp 3000"
+     },
+     {
+      "kind": "chat",
+      "input": "/attack <t>"
+     },
+     {
+      "kind": "chat",
+      "input": "/ja \"Box Step\" <t>"
+     },
+     {
+      "kind": "chat",
+      "input": "/ja \"Quickstep\" <t>"
+     },
+     {
+      "kind": "chat",
+      "input": "/ja \"Feather Step\" <t>"
+     }
+    ],
+    "sha256": "e34f4af615bdd644293e5aee511ac07ef2e7e1dbc6ba680faaae861108dfef34"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/n04-fm.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!tp 3000"
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "chat",
+      "input": "!tp 3000 Surveytwor"
+     },
+     {
+      "kind": "chat",
+      "input": "/ja \"Box Step\" <t>"
+     },
+     {
+      "kind": "chat",
+      "input": "/ja \"Quickstep\" <t>"
+     },
+     {
+      "kind": "chat",
+      "input": "/ja \"Feather Step\" <t>"
+     }
+    ],
+    "sha256": "ce08814a7cec159f959da8835c05f5b624970d0df9bfbb62c2b20f7c86353c9d"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/n05-fm.png",
+    "inputs": [],
+    "sha256": "67e6c770bbed28483d18ae86ec16a6e7ba4636b22538838d802a998843fa9f05"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/n06-rev.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "/ja \"Reverse Flourish\" <me>"
+     }
+    ],
+    "sha256": "8d1e2c7a83afa09ff32d215e3e5fbedb43a3b51a5e6d21fbbbeb5e5902f0bcd8"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/n07-viol.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "/ja \"Violent Flourish\" <t>"
+     }
+    ],
+    "sha256": "3aca205e64d5ea569b4e33b771d29b4fef8dd12dde2acbb2b8ea88b8b6935b45"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/x01-magic.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "/attackoff"
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "escape",
+       "escape"
+      ]
+     },
+     {
+      "kind": "chat",
+      "input": "!changejob GEO 99"
+     },
+     {
+      "kind": "chat",
+      "input": "!changesjob WHM 49"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec player:setMP(2000)"
+     },
+     {
+      "kind": "chat",
+      "input": "/groundtargetst 5"
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "minus",
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "22265dccd16aa0f36b85da7da906c0b94e6a485f33f0522efbbe1f1a03963cd8"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/x02-georegen.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "chat",
+      "input": "/ma \"Geo-Regen\" <me>"
+     }
+    ],
+    "sha256": "f1ca5a9ee91ce37e1933e939d2062b6ef1a7652dbbd7b7d5c2aa7eb288105e87"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/x03-fullcircle.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "/ja \"Full Circle\" <me>"
+     }
+    ],
+    "sha256": "c1be4958775be3b2236518939bef141615d6959f3e99ace14335ae8d798fa364"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/x04-geopoison.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "/ma \"Geo-Poison\" <t>"
+     }
+    ],
+    "sha256": "5cd789196c9ec9fc505152687cb597364cd157c1d927eea3c1f8dd6b43bb337c"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/y01-st.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "/ja \"Full Circle\" <me>"
+     },
+     {
+      "kind": "chat",
+      "input": "/ma \"Indi-Regen\" <st>"
+     }
+    ],
+    "sha256": "2dd73c1096f97ed5c1ce7a604cc221e84acb457f61f30a50f661d508a6f827ec"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/y02-st-right.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "right"
+      ]
+     }
+    ],
+    "sha256": "4c621203f2466cc080fa08635e97ead2b1d14c7cfbb385479686beca48316717"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/u00-menu.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "chat",
+      "input": "!changejob PUP 99"
+     },
+     {
+      "kind": "chat",
+      "input": "!addallattachments"
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "minus"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "home"
+      ]
+     }
+    ],
+    "sha256": "fecc819e29ca96dc7330500a5233b0d1a77551f76d929db353004f73499aa3db"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/u01-equip.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "down",
+       "down",
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "c6b9bc278cb3f3eb9cc046095c2be87a86ff90851da7262df746ef534adde1fc"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/u02-automaton.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "down",
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "2812bb4dfcfcf800e45850b78ac1bf86f5c1e120dccf570d5f1df3a2073dc97a"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/u03-head.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "c8ecb6189a108a6c1eaa8a3234cd34751873e259c6340a9d6ba8988e463638cc"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/u04-valoredge.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "down"
+      ]
+     }
+    ],
+    "sha256": "ba8ff0e83159a40c8dfdfd4e06381b7bab5b011f2e85ec7af6d6745ba4175cc1"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/u05-valoredge-set.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "1002263191ec6b206ce986d23158f547b75edca725805518831481a43f4cbbe1"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/k01-learn.png",
+    "inputs": [
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "escape"
+      ]
+     },
+     {
+      "kind": "chat",
+      "input": "!changejob BLU 5"
+     },
+     {
+      "kind": "chat",
+      "input": "!changesjob WAR 2"
+     },
+     {
+      "kind": "chat",
+      "input": "!delspell 577"
+     },
+     {
+      "kind": "chat",
+      "input": "!capallskills"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186958);m:setUnkillable(false);player:printToPlayer(m:getMainLvl()..\" \"..m:getHP())"
+     },
+     {
+      "kind": "chat",
+      "input": "/attack <t>"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec GetMobByID(17186958):useMobAbility(257,player)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec GetMobByID(17186958):setHP(5)"
+     }
+    ],
+    "sha256": "0c98fd3c4751829eb522ce6909783a88d6c484688cca62fdce74d65af41b097b"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/k02-learn.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!exec GetMobByID(17186958):takeDamage(500,player)"
+     }
+    ],
+    "sha256": "27617a9476d81eb77337a389cba2384266feea804cb4fad594ea2380978cc68a"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/k05-learnmsg.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!exec DespawnMob(17186904)"
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "escape",
+       "escape"
+      ]
+     },
+     {
+      "kind": "chat",
+      "input": "!messagebasic 419 577"
+     }
+    ],
+    "sha256": "69fc2e0f8dbefd0477b5f45c6cdf3db50ed7f1566629cbc9b587769b245fa231"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/ref/p10-join.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!exec for _,i in ipairs({17186976,17186973,17186958,17186974,17186960,17186972,17186893}) do DespawnMob(i) end"
+     },
+     {
+      "kind": "keys",
+      "input": [
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "9c647fd3728baa5cd80b4c1ac81413c1ca14bf7458a0f70b3f277bfa6c6bb043"
+   }
+  ],
+  "kuluu": [
+   {
+    "frame": "artifacts/survey-8409-h/kul/a00-start.png",
+    "inputs": [],
+    "sha256": "92daaa85040a0a10eb0cedda8e2c45b75e7b101dfe83db18e413b7230620f595"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/c01-wrongjob.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!changejob WAR 99"
+     },
+     {
+      "kind": "chat",
+      "input": "!changesjob WHM 49"
+     },
+     {
+      "kind": "chat",
+      "input": "!changesjob MNK 49"
+     },
+     {
+      "kind": "chat",
+      "input": "!delspell 4"
+     },
+     {
+      "kind": "chat",
+      "input": "!additem 4612"
+     },
+     {
+      "kind": "chat",
+      "input": "!additem 4612"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/item \"Scroll of Cure IV\" <me>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "803d69be91d85ba7c493ee5ef077818d84d86367acfccc0ec4eae7eff1d7115b"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/c01b-unquoted.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/item Scroll of Cure IV <me>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "3dfb052f316de2fbf8f07c857066e31f9425b1358b1c59ce6a383f46908af0e0"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/c01c-numeric.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/item 0 21 4612 <me>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "e92504c44d56b2673e47c51fef8e2cb7569040330dc0e5d2ff30c5e178c34964"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/c02-lowlevel.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!changejob WHM 10"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/item 0 21 4612 <me>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "baa0575a93f456a471757695ef5312dcb4ba9796660e8abe0aea28e0bb98ed88"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/c03-names.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/item \"Cure IV\" <me>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/item \"scroll of Cure IV\" <me>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "d68f4cbdc49e35722d7c9488b209d584e5b56989046a74695a8097c7f120f997"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/c04-case.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/item \"scroll of cure iv\" <me>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "924b1dd73b22f05c5a4bcb2ce8f13cfb1e104404410d379490a661ef8128a40a"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/s01-menu.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "minus"
+      }
+     }
+    ],
+    "sha256": "c9f7ab59f0ba646ae3c1e3b5a721b03f1c8295d9d8eddde65563effe5002ab86"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/s01b-menu.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "-"
+      }
+     }
+    ],
+    "sha256": "3da7837d2ba00588b8749ab5713482de86d78107e646fe4405b55afd7874a9d0"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/s02-status.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "a5974d26233a99e31b0c0537e46a4aedcabf545bb1a6ea332ef00301e2bad1aa"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/s03-profile.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!setplayernation Surveytwon 1"
+     },
+     {
+      "kind": "chat",
+      "input": "!setrank Surveytwon 6"
+     },
+     {
+      "kind": "chat",
+      "input": "!addtitle 120 Surveytwon"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec player:setTitle(120)"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "d859c54615d037d010372e9e080a7b6b93c3a6aaf28e689da035d7793f1e4c1f"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/e01-sword-shield.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "chat",
+      "input": "!changejob WAR 99"
+     },
+     {
+      "kind": "chat",
+      "input": "!additem 21621"
+     },
+     {
+      "kind": "chat",
+      "input": "!additem 16535"
+     },
+     {
+      "kind": "chat",
+      "input": "!additem 12290"
+     },
+     {
+      "kind": "chat",
+      "input": "!additem 16704"
+     },
+     {
+      "kind": "chat",
+      "input": "!additem 19025"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/equip main \"Bronze Sword\""
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/equip sub \"Maple Shield\""
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     },
+     {
+      "kind": "tap",
+      "input": [
+       "-",
+       "down",
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "ac212a5f48ef35f51b9fd7ef31737e4f691b5156560d5aea2ff51ad1d9079a9d"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/e02-list.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "ab1ebbddf39c2ffea98eea598386d3ecd33e3b5153bd83a3e17bedeb9c1c26b7"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/e03-naegling.png",
+    "inputs": [
+     {
+      "kind": "tap",
+      "input": [
+       "down"
+      ]
+     }
+    ],
+    "sha256": "7fce8f01e5359e8db1037bff1b9d468415c438e639c3b6970c69b2466f8b499f"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/e04-naegling-b.png",
+    "inputs": [],
+    "sha256": "075d6ae063e6cf6da55e55cdc1e23b96f91586d60f80208fd2e74e0bddf94b85"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/e05-naegling-1.png",
+    "inputs": [],
+    "sha256": "fe8647a4dbfbee0b4a2dbad175250c4463200a5acc2e4ac1327d999b58d20d72"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/e05-naegling-2.png",
+    "inputs": [],
+    "sha256": "432831eaafb18f6518d4acf3103a5c86aae6c17afe0929ad4cb269981443a889"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/e05-naegling-3.png",
+    "inputs": [],
+    "sha256": "510ba84b3ffed6b12616e9372a50087d5f2eea93ae9c7ffb3912e64fd68d0dc1"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/e05-naegling-4.png",
+    "inputs": [],
+    "sha256": "641b5b1261e54c4cf3235f0ab6cf1489837dc99f9ce3861676ca11b32dce0811"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/e06-2h.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/equip main \"Butterfly Axe\""
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "fbcebf12f4827e88a9b95e194802d9043ad8ebc06ff944efa01c5f76de1a5146"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/e07-2h-world.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/equip main \"Butterfly Axe\""
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "2ed9809b42916355483afcad7a450212bf92aaaab92e4b33c0ff06134d9bece8"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/e08-2h-equip.png",
+    "inputs": [
+     {
+      "kind": "tap",
+      "input": [
+       "-",
+       "down",
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "c9a858b6cab51e8001663d4a9fe2d60a2f94adb178ac5c0d55d0bfa9ba4a2ce6"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/e09-menu.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "-"
+      }
+     }
+    ],
+    "sha256": "a4eb39e91795c255608141d3788753dc7398d297a47368909b3f870638a9d0f3"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/e10-2h-equip.png",
+    "inputs": [
+     {
+      "kind": "tap",
+      "input": [
+       "up",
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "1a3f0482070defe54189b5b2e5c35065f0c87aba674aa50cf27426684664a8c6"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/e11-sub-list.png",
+    "inputs": [
+     {
+      "kind": "tap",
+      "input": [
+       "right",
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "9f46f0a785b2476c96d67350e4f487ba1fe34228a7151bd7b458167f84dd1831"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/e12-grip-hover.png",
+    "inputs": [
+     {
+      "kind": "tap",
+      "input": [
+       "down",
+       "down",
+       "down"
+      ]
+     }
+    ],
+    "sha256": "381d79deae07f3d048ec07b259d5d7149b2d13ac0d932dd04e8b075279494ff3"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/e13-grip-equipped.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "330830fccef34994f116c2595aefb3e609f9989be5c10e02908a8d2b20fd1721"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/e14-shield-on-2h.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/equip sub \"Maple Shield\""
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     },
+     {
+      "kind": "tap",
+      "input": [
+       "-",
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "b9477718010d6b906d3da8c5b2c2441b66b9bf48b819ed1e3c834731c6cecd75"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/e15-1h-after-grip.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/equip main \"Butterfly Axe\""
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/equip sub \"Pole Grip\""
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/equip main \"Bronze Sword\""
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     },
+     {
+      "kind": "tap",
+      "input": [
+       "-",
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "48bb7ee98b72b873eee8fa6ffa2bf4fc3ff9f3149880884f677b746aa40cf4de"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/l01-lock-on.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/lockstyle on"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "8a2ea888a02cd9cb3cb0ef7ab3d2315ab623472d89c134539bd93b2564204008"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/l02-axe-locked.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/equip main \"Butterfly Axe\""
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "e6a3ed1d2be891d9e54b371f873b10484aaf0e859937c9304d9877933ea53396"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/l03-armor-locked.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/equip body \"Hume Tunic\""
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/equip legs \"Hume Slacks\""
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "6d0c797a5b2ee5e9b6d11b043128ee9e640e1dad3c2ea26cedbc254eb72fd6d2"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/l04-unlocked.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/lockstyle off"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "2cffe8ffb24e8fce3ed656112c7f5d09061836227c307de60a770a0ac6da8d92"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/l13-before-set.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/equip main \"Bronze Sword\""
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/equip body"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "70b336cbc1c1f735652e5f8787b78f5b2d9492a456e7acae64af2baeb163f84d"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/l14-lockstyleset1.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/lockstyleset 1"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "31e822ddbc08a8fd34a72c98c8482a8d7c8e0113c4a9e30c9cd5702fda5efae4"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/m01-menu.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "-"
+      }
+     }
+    ],
+    "sha256": "32bbbbce019dfe68c0d4621d6affc8f8e21a6549c6fc318bb0184d3887e00750"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/m02-k.png",
+    "inputs": [
+     {
+      "kind": "tap",
+      "input": [
+       "down",
+       "down",
+       "down"
+      ]
+     }
+    ],
+    "sha256": "1592d2d24bb15ebc36086ef877521ff40aaad7a1739185c0a847901a9b279a5b"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/m03-abilities.png",
+    "inputs": [
+     {
+      "kind": "tap",
+      "input": [
+       "down"
+      ]
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "061ef0a0b675246ba7eec8c21fbfe431daedff18bb1ca13f5fb732aa1e4064a2"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/m04-jobabil.png",
+    "inputs": [
+     {
+      "kind": "tap",
+      "input": [
+       "down",
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "a01e37bb4e6811c57d3e01c8cbc3917904dc6ccaf4f513be4b5d5a1f3679c79d"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/m05-sortopen.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "numpadadd"
+      }
+     }
+    ],
+    "sha256": "e45d46234276037383abc25a90041ff605125e3d85629f0a10b9a028576734a9"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/m09-k-last.png",
+    "inputs": [
+     {
+      "kind": "tap",
+      "input": [
+       "up"
+      ]
+     }
+    ],
+    "sha256": "6726fad22510ea46a7b0100447ad790571f87cf46b05c64e4223da0188ad03ec"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/m10-menu.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "chat",
+      "input": "!changejob RDM 99"
+     },
+     {
+      "kind": "chat",
+      "input": "!changesjob WHM 49"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "-"
+      }
+     },
+     {
+      "kind": "tap",
+      "input": [
+       "up",
+       "up",
+       "up"
+      ]
+     }
+    ],
+    "sha256": "c666815e84fa8e58ca5e7aca426e89020763991a16c31963eeb74f1abd4f0432"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/m11-magic.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "30a7a245657186321df081fba1ee65f4d1a08548e906d63cb85ad0d03f17f4ec"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/m12-white.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "9e4f3db2509f7bf304651054054bec3c508983c08a5662ff64de1b6c969711a6"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/m13-opts.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "numpadadd"
+      }
+     }
+    ],
+    "sha256": "5a6299d46d46e601869794eca7f2b7e04c2bcaa299e44cc44ecc198041ba0a94"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/m14-manual-raise.png",
+    "inputs": [
+     {
+      "kind": "tap",
+      "input": [
+       "down",
+       "enter"
+      ]
+     },
+     {
+      "kind": "tap",
+      "input": [
+       "down",
+       "down",
+       "down",
+       "down",
+       "down",
+       "down",
+       "down",
+       "down",
+       "down",
+       "down"
+      ]
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     },
+     {
+      "kind": "tap",
+      "input": [
+       "up",
+       "up",
+       "up",
+       "up",
+       "up",
+       "up",
+       "up",
+       "up",
+       "up",
+       "up"
+      ]
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "11326e8b05796667e21d1df0262af59c8bbf0ac5c5a78796e44d5cc9c618a361"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/m15-after-esc.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     }
+    ],
+    "sha256": "8def49d4e0f022fc30e569e8124c681615673c91962246b00fd7b95a0ec249b7"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/m16-auto-hl.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "numpadadd"
+      }
+     },
+     {
+      "kind": "tap",
+      "input": [
+       "up"
+      ]
+     }
+    ],
+    "sha256": "cf9b15cff7e8cc64cc00ed2aeda13e0fe3ddcd2814176d4fefb73e50085e3050"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/m17-auto-applied.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "98758756dfe886b05c5d4e9e7ad8880c4c35eccfea939b1fb6fa07e6800e6bae"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/m20-sorted.png",
+    "inputs": [
+     {
+      "kind": "tap",
+      "input": [
+       "up",
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "9132422330292d9ae5b14516a73b5f2e4578d897f150b92530ed6f1ff3b68a0a"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/m21-k-sorted.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "6ba922e4a3806043d21bff50e8384394c210bd73260da2901a529de769626640"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/m23-k-enter2.png",
+    "inputs": [
+     {
+      "kind": "hold",
+      "input": [
+       "enter",
+       "0.15"
+      ]
+     }
+    ],
+    "sha256": "8f4bc23c9b026950841bf65c178c7b0bd4d697e5618b113c7c4523dcdb00991b"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/m24-k-no.png",
+    "inputs": [
+     {
+      "kind": "tap",
+      "input": [
+       "down"
+      ]
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "e20d4e8f58defb0fbac9a08a2efdbb8d5dcc4f9c3a6b84a34d3a3d02359d5a11"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/t01-trustlist.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "chat",
+      "input": "!addalltrusts"
+     },
+     {
+      "kind": "tap",
+      "input": [
+       "-",
+       "enter"
+      ]
+     },
+     {
+      "kind": "tap",
+      "input": [
+       "up",
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "ddd264a0d0facd28629a24ff7429296eb74bf29c80feec79a939b89350015794"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/t02-prompt.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "4a51daefd0416b760810c8e8c2a457dbf1ec5485fe2d9c04ee2e2f544a8ab4ca"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/t03-casting.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "42b961e936933e1a38f2b5955f4489e71bcac19be53fd1be674d15beee024835"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/t04-summoned.png",
+    "inputs": [],
+    "sha256": "f011874ca4ce2c4fb15f80edde0fede06b6231dd71ffa73c231f324ca0cfe3be"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/t05-f8.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "f8"
+      }
+     }
+    ],
+    "sha256": "c36776cab7512732b7b5d162994503bec76cf306d959da5531d2c4ced2a5dc7c"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/t06-tab.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "tab"
+      }
+     }
+    ],
+    "sha256": "6535ea9795981e327a9fe08c827cc6900ca5230edf1e6149731f9b8776729f27"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/g-tab1.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "tab"
+      }
+     }
+    ],
+    "sha256": "c1040cb575d650d795bf64965a875c6ba17e52a7ec01288a3a6ef1fc68ea9673"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/g-tab2.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "tab"
+      }
+     }
+    ],
+    "sha256": "62f99383992dc82a5b021eeb1c6c6a30102d3724b837c7cd557cfda841ff71e7"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/g-tab3.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "tab"
+      }
+     }
+    ],
+    "sha256": "95a744d60d115ea8fec172ac9a9ab4716135db01d4c3a328a7969dcae04f9c8e"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/g2-1-tab tab tab stab stab stab stab.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "tab"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "tab"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "tab"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "tab"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "chord",
+      "input": {
+       "key": "tab",
+       "modifiers": [
+        "shift"
+       ]
+      }
+     }
+    ],
+    "sha256": null
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/g2test.png",
+    "inputs": [],
+    "sha256": null
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/g3-1-tab.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "tab"
+      }
+     }
+    ],
+    "sha256": "59c895ce63c44883508382809335110c80fb5176bb29d99824f1ce2378509b3a"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/g3-2-tab.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "tab"
+      }
+     }
+    ],
+    "sha256": "ef938548f33ecc7345439bf368ee329149e75999ffe0bc986d3bd95b25f2b02e"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/g3-3-tab.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "tab"
+      }
+     }
+    ],
+    "sha256": "0a90f57cab15cc8f246952f03574afbe22f823c6b76640d844195ee5409be56e"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/g3-4-stab.png",
+    "inputs": [
+     {
+      "kind": "chord",
+      "input": {
+       "key": "tab",
+       "modifiers": [
+        "shift"
+       ]
+      }
+     }
+    ],
+    "sha256": "877771301f9b4203a110bc4da7006791d8c561ee3d353e443aa3d915d9e5062e"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/g3-5-stab.png",
+    "inputs": [
+     {
+      "kind": "chord",
+      "input": {
+       "key": "tab",
+       "modifiers": [
+        "shift"
+       ]
+      }
+     }
+    ],
+    "sha256": "202a0d374210554c06a4cafa3244ac77fe24e441fa7a9f97a5b2b2cbb23070b4"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/g3-6-stab.png",
+    "inputs": [
+     {
+      "kind": "chord",
+      "input": {
+       "key": "tab",
+       "modifiers": [
+        "shift"
+       ]
+      }
+     }
+    ],
+    "sha256": "d9393fda32a563eb8287a77d3f87371f4a0dd5222b27c4aa2a04525b2c73bb1e"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/g3-7-stab.png",
+    "inputs": [
+     {
+      "kind": "chord",
+      "input": {
+       "key": "tab",
+       "modifiers": [
+        "shift"
+       ]
+      }
+     }
+    ],
+    "sha256": "08f7b2ca541b1c71033ac2ea79873ebdb32f93a98b5760867a88a6a5a029c931"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/g4-1-tab.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "tab"
+      }
+     }
+    ],
+    "sha256": "7b2349522ee074f90ee398d040b056ed07c51eb18e2586dbfd03eedf03078438"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/g4-2-tab.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "tab"
+      }
+     }
+    ],
+    "sha256": "613da6c926b84c2b7ea8bf1070f40284aa2ffc8bcf696c7056efa219a8ffe84e"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/g4-3-tab.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "tab"
+      }
+     }
+    ],
+    "sha256": "7d0d2b281898d91f4130af3d5aac5b0e7f895748c37b0c5c15f7d8536551654c"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/g4-4-tab.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "tab"
+      }
+     }
+    ],
+    "sha256": "17a2f12534422604353a78c2d69ab964f592f0404bde3f6f0f401fdcf297fe5a"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/g4-5-tab.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "tab"
+      }
+     }
+    ],
+    "sha256": "bacac75c155dc6e4aa6fd66e31046331ffd64c4b9ca787cd7818d7a368b7c7c3"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/g4-6-stab.png",
+    "inputs": [
+     {
+      "kind": "chord",
+      "input": {
+       "key": "tab",
+       "modifiers": [
+        "shift"
+       ]
+      }
+     }
+    ],
+    "sha256": "395ced6f400ed28de8883b43f276ec781de36c8b37ad3f726365cabcc941a6e8"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/g4-7-stab.png",
+    "inputs": [
+     {
+      "kind": "chord",
+      "input": {
+       "key": "tab",
+       "modifiers": [
+        "shift"
+       ]
+      }
+     }
+    ],
+    "sha256": "974f9c54040a234790935e544e8fbd24d50943fb08c194e2ae5e53fdf54fa088"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/g4-8-stab.png",
+    "inputs": [
+     {
+      "kind": "chord",
+      "input": {
+       "key": "tab",
+       "modifiers": [
+        "shift"
+       ]
+      }
+     }
+    ],
+    "sha256": "87c12ab665d885910ece1639c1c7ce087700491c85733b84fc4be1352966276a"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/g4-9-stab.png",
+    "inputs": [
+     {
+      "kind": "chord",
+      "input": {
+       "key": "tab",
+       "modifiers": [
+        "shift"
+       ]
+      }
+     }
+    ],
+    "sha256": "1ec70cbc8cb52e731874d92aea1216f7aef5a2fae19ff13e302b5d7f220d4d5f"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/g4-10-stab.png",
+    "inputs": [
+     {
+      "kind": "chord",
+      "input": {
+       "key": "tab",
+       "modifiers": [
+        "shift"
+       ]
+      }
+     }
+    ],
+    "sha256": "03fd2060fbfe2bcf7b302f7b6805b80efa1c6bcd5e2200e1e0f103e697e70092"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/g5-k.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/target Scarab Beetle"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "51b17fae05fd3fe1cdd4fcfc5dfb5d4db1c9f54e97283c85ac93f507e9038558"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/g6-k.png",
+    "inputs": [],
+    "sha256": "0267ccfe6d657d090d662241a3d5e733ae3f38bd2fc3a4a011c5deb43e02ed9a"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/g7-k.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!pos -470 -48 224"
+     }
+    ],
+    "sha256": "140ccd7fb18bd2e25e062888115de4454cf35a7e1e1cf1d5ef546fe868103b0a"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/g8-k.png",
+    "inputs": [],
+    "sha256": "fb5e471cd92c38e85f01653c369143dc2763116422ef265988d3e7a20606c62f"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/g9-k.png",
+    "inputs": [],
+    "sha256": "bfbd740abce02375e453dfc01fb6df9bdceb6433ba7382c0af7f3abbe970c1f4"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/g10-k.png",
+    "inputs": [
+     {
+      "kind": "hold",
+      "input": [
+       "right",
+       "0.6"
+      ]
+     }
+    ],
+    "sha256": "383ead5a03c38d8f533a09c9aded064f82de761b931a55d0e459bd5ff17b6fae"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/g11-k.png",
+    "inputs": [
+     {
+      "kind": "hold",
+      "input": [
+       "left",
+       "0.35"
+      ]
+     }
+    ],
+    "sha256": "c776d12883f0e99366397565dbfbf3dbe23e9c5d381756fa0736fd8c61ae4b5e"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/g12-k.png",
+    "inputs": [
+     {
+      "kind": "hold",
+      "input": [
+       "w",
+       "0.5"
+      ]
+     },
+     {
+      "kind": "hold",
+      "input": [
+       "left",
+       "0.25"
+      ]
+     }
+    ],
+    "sha256": "06e6731fe0e8a595df7fc4f1f9e7f5890b89282e47f690e27dc4f0dc89dbdce7"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/g13-k.png",
+    "inputs": [],
+    "sha256": "a89045240a0a106c941e4872a2c8c2860ce07cdf8e054093a492be30643a5954"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/g14-1-tab.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "tab"
+      }
+     }
+    ],
+    "sha256": "8803852f8d736e1132390ec52c02e232754be1cecd30147b59836de40a01d3d1"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/g14-2-tab.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "tab"
+      }
+     }
+    ],
+    "sha256": "3d6d1a4fcf9155e44874f3fdf19e38a14bdc5ab00dc7f82571d52e23460d60f6"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/g14-3-tab.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "tab"
+      }
+     }
+    ],
+    "sha256": "836ee04bac8d65db2e33b8c4b954b5e0fd85a2b132573fc619490adfc84b9c2d"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/g14-4-tab.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "tab"
+      }
+     }
+    ],
+    "sha256": "540f0142668414b2e6d5a8316d5f4ba0f742c81bc52b02fdae0fc295a98ec92b"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/g14-5-tab.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "tab"
+      }
+     }
+    ],
+    "sha256": "c814c16f779ad8f2f66703bb8fe814b149ab93ea3ac50b25fa8af701ae7e0b8a"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/g14-6-stab.png",
+    "inputs": [
+     {
+      "kind": "chord",
+      "input": {
+       "key": "tab",
+       "modifiers": [
+        "shift"
+       ]
+      }
+     }
+    ],
+    "sha256": "524828c8942e4e869011e58ea3f3f6151db0511064a383a20c2c05d932ee5679"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/g14-7-stab.png",
+    "inputs": [
+     {
+      "kind": "chord",
+      "input": {
+       "key": "tab",
+       "modifiers": [
+        "shift"
+       ]
+      }
+     }
+    ],
+    "sha256": "5439629423b54a41a7de6c4c219a88ae948e535fb5210078704d1549698b2f4a"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/g14-8-stab.png",
+    "inputs": [
+     {
+      "kind": "chord",
+      "input": {
+       "key": "tab",
+       "modifiers": [
+        "shift"
+       ]
+      }
+     }
+    ],
+    "sha256": "2f45b7e11ecf92e8c58a3fbb701494278dbaca69721947626aef74c270d9ff87"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/g14-9-stab.png",
+    "inputs": [
+     {
+      "kind": "chord",
+      "input": {
+       "key": "tab",
+       "modifiers": [
+        "shift"
+       ]
+      }
+     }
+    ],
+    "sha256": "c0af1a72cd4548281c892abf21fae2e12c09eef892bf38ffd7c59d8674001840"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/g14-10-stab.png",
+    "inputs": [
+     {
+      "kind": "chord",
+      "input": {
+       "key": "tab",
+       "modifiers": [
+        "shift"
+       ]
+      }
+     }
+    ],
+    "sha256": "959183f34a1ffceead521863cd02db944e107bf593bdb3f92ba1619e45eb2bc0"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/t11-fight.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/attack <t>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "19b71ae4b5705ba79977878fa4680b103220c386d2fadfe1be3c863a420c62ff"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/t12-fight.png",
+    "inputs": [],
+    "sha256": "0defe71878242943c6fc3104f26af6809511e7bd0228d603870b4be79a110961"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/t13-fight.png",
+    "inputs": [],
+    "sha256": "07ad327490f9fef99cfa882b991045166ab69654d20c2e8c96eacca9c58ee713"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/t14-fight.png",
+    "inputs": [],
+    "sha256": "c6acc5712708d1e71d2e3eef1243b6e5c105fded58bef8868f8776cf71609b1a"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/t15-fight.png",
+    "inputs": [],
+    "sha256": "16c6fd8bf7d634bd1bd8c0f9137a146245dade0f4b23b7c18258514cd7c759b5"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/t16-fight.png",
+    "inputs": [],
+    "sha256": "7e4aa1762110a47dfe2601cad927d2ccf68bb77363f46036da1e20abbbfff3a3"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/t21-fight.png",
+    "inputs": [],
+    "sha256": "f5dda5e93c44b81555031ca80ae5c4361eaa005b2e0bde9b9423ccaa4f18ccdb"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/t22-fight.png",
+    "inputs": [],
+    "sha256": "eafe11a81d9f6a1bbc1b96c726aa0e7411372fe5acf8bb408db3a599a0809ca2"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/t23-fight.png",
+    "inputs": [],
+    "sha256": "4c40f9ab0a4c71dedead887037fbd4e16e6f375e181bef7fac9db66c38b7e63d"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/t24-fight.png",
+    "inputs": [],
+    "sha256": "82d900d3d515d271f80a44074ede3fc6018357dfce1ccd36db7a28559f8062bd"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/t25-fight.png",
+    "inputs": [],
+    "sha256": "ba6fc7b552653612172b7a0ca06ecaa04c7c3fd567b7c79e3fc271c72495c93f"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/t26-fight.png",
+    "inputs": [],
+    "sha256": "fad2a643efb4ac320f14183ae37ef0ae1c9d2c1342106bc655609582467faa38"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/t27-fight.png",
+    "inputs": [],
+    "sha256": "2d7c5f71131a3ca88784f24386f4b146f606298e4db4217c75f80d89cf40d1bb"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/t28-fight.png",
+    "inputs": [],
+    "sha256": "893ff45845b7d0731bddac4a630932bba8d0773609f31a1c58a741f6c53df07b"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/t41-fight.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "tap",
+      "input": [
+       "tab"
+      ]
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "tab"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "tab"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "tab"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "tab"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/attack <t>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "f9a86cc4e772f2f657ad1fd3d165e531feb506a0132af2d3f897581265ef40ee"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/t42-fight.png",
+    "inputs": [],
+    "sha256": "ce844b53a7499404e66966a93f91ad525d8e0bfb10eb0a10a8ecb4325179bca5"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/t43-fight.png",
+    "inputs": [],
+    "sha256": "9d714a0c06b13e65654c7bc1768f644e010f328781e0d95036cdeed9d9cb8081"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/t44-fight.png",
+    "inputs": [],
+    "sha256": "96f4bf0c548332043004e8297e2517dbfb3faac6b268e002cbfb2fa67b86977a"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/t45-fight.png",
+    "inputs": [],
+    "sha256": "1080aea98cc7407e4dcac99cdc98a50bff2c66bf95dd21a3d81119134139fca1"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/t46-fight.png",
+    "inputs": [],
+    "sha256": "d4c0aab149602f48c1e4cb580205133e3d9de761de2bd5800f5e6c6082290d26"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/t47-fight.png",
+    "inputs": [],
+    "sha256": "f605510b75d2a2f196559dc2ced703860784381fa124326935bf61fabe822673"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/t48-fight.png",
+    "inputs": [],
+    "sha256": "c0aa4268bb4d9c9a1c023a6ed4ee7da29fa2120b7fa15f6477f2a5eb899fb97b"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/t49-fight.png",
+    "inputs": [],
+    "sha256": "f57b1f583bce29a748fd161b1e6150355dc3cde87a0e9f28dd62390f36ebea34"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/t410-fight.png",
+    "inputs": [],
+    "sha256": "386a0d211398528458eb5c3412f6f5f77a3b724ef5b199508fcbe49751c572e1"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/p01-invite.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/attackoff"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/pcmd add Surveytwor"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "48d9ebbdab9da66fd5944a2f1366e244dd2333440fe1fb256ac0d0841d3372a4"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/p02-invite-ref.png",
+    "inputs": [],
+    "sha256": "60e37d4daa0e0531fa0c8aa2ebcd0531fe895273ea41dd442cb5ab53ea9c5501"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/p03-invite2.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/pcmd add Surveytwor"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "cc6b7c5c98035a04f15bea3cabf40f47793a0f5f4cc2b8246918db21de4cd179"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/p04-joined.png",
+    "inputs": [],
+    "sha256": "92e97527e5fc8e4cade867c9c720e34ceeef28153283985d226fe61670608dfc"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/p05-joined.png",
+    "inputs": [],
+    "sha256": "f728ea8cc6a0a2f4f6eae9f64bb294a1dea8b9eeda75a4b02f7a4b37e5771445"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/p06-joined.png",
+    "inputs": [],
+    "sha256": "b64dafd4cc2be2bf0176c3c795a516817a3fe6d01e0a322510568c1cbf91973d"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/z01-trusts.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/decline"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/refa all"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/ma \"Shantotto\" <me>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "29847e6f18c9721f567783b09cbb609acffeb8e946e00cf9914177638e01cdf7"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/z02-before.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!pos -470 -48 224 100"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/ma \"Shantotto\" <me>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "1a045107b856399527c5df0e37488bf682c84d3a479b022e1e5490a96e58f06c"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/z03-after.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!pos -470 -48 224 100"
+     }
+    ],
+    "sha256": "aee5245f4b348bc90bf993fa8fbbca4c8a82e505cd6cc008547e8dbe1531d02e"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/b01-callbeast.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/decline"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     },
+     {
+      "kind": "chat",
+      "input": "!changejob BST 99"
+     },
+     {
+      "kind": "chat",
+      "input": "!changesjob WAR 49"
+     },
+     {
+      "kind": "chat",
+      "input": "!additem 17860 3"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/equip ammo \"Carrot Broth\""
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/ja \"Call Beast\" <me>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "6c73ab56f8faa2651938d56b5b2354616e5aaa24eda5164c1fb0675f9a0a120c"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/b09-fight.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "tab"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "tab"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "tab"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "tab"
+      }
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186974);m:setPos(-467,-46,224);m:updateEnmity(player)"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/pet \"Fight\" <bt>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "f8c605681420a42a0e247c2a7d564a16d89fc8c2b4fc7335980f6c9605b9b562"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/b11-ready.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "tab"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "tab"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/pet \"Fight\" <t>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/pet \"Foot Kick\" <t>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "6e52984b3b0896c8b76e4ec66f207d075773926156b51d43b064d4aa07bb3c62"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/b15-petcmd.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "-"
+      }
+     },
+     {
+      "kind": "tap",
+      "input": [
+       "down",
+       "down",
+       "down",
+       "down",
+       "down"
+      ]
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     },
+     {
+      "kind": "tap",
+      "input": [
+       "up",
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "5e4798a84e0238501d27b874f66f023d4140ff49eb20c33766a5d27de8130a9c"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/d00-before.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     }
+    ],
+    "sha256": "1d3667e4a4b5d9d29518b382fb1c5b1213ad7e88e50255a18113e09faf66112b"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/d01-petdeath.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!exec player:getPet():setHP(0)"
+     }
+    ],
+    "sha256": "7155ef6d4ff5a486d50e7e49ba20b1d0798bc0a98909e283324df25a798d7933"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/d02-petdeath-b.png",
+    "inputs": [],
+    "sha256": "54465c4d429aa60a34fb0e5cd3e37f63174c7c10f559aabbcf0ba508b1e977e8"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/d03.png",
+    "inputs": [],
+    "sha256": "be575ec119d3176104af2735ed2b016786539c05931c47fadcd277ca15f56015"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/j01-jump.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!changejob DRG 99"
+     },
+     {
+      "kind": "chat",
+      "input": "!changesjob WHM 49"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/ja \"Call Wyvern\" <me>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/ja \"Jump\" <t>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "c38d7cdbfceed2586a7f354a986e1420f5580c58064592593a4b63c2433ddde6"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/j02-highjump.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/ja \"High Jump\" <t>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "7fcc3071fefb83b8af27de26e584dcc5b9d1349167457f3c1356a8c6e01f9af4"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/j03-jump.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "tab"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "tab"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/ja \"Jump\" <t>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "23045344caff5a226c430d901c90bb34640d4155f58fbdde86bebede7425ae99"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/j04-highjump.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/ja \"High Jump\" <t>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "d71ce89c090625438276ac9fd6f8fbf8f2b8c08e2e0f549f9d52dcf25319639a"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/j05-breath.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!hp 300"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/ma \"Cure\" <me>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "2a3c3cd08c221d50e41769769589b1ee58a3af1251f2a41a58e70999618e0f87"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/j06-breath.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!exec player:setHP(200)"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/ma \"Cure\" <me>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "ef7dcf816b5824aeb80a8c449938af8cec441f1dce712698d4473e534e396031"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/o01-far.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!exec player:setHP(2000)"
+     },
+     {
+      "kind": "chat",
+      "input": "!pos -410 -40 224"
+     }
+    ],
+    "sha256": "e33746d8146557915d04372d6a67f0ce2423dc9310993c59405d7faf838b7bdd"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/o02-far.png",
+    "inputs": [],
+    "sha256": "6db92c4996f4d5efe438e2963efdc7ee298bf39bb9cc763b96e69da11c591f18"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/o03-petdie.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!pos -470 -48 224"
+     }
+    ],
+    "sha256": "073eaf55874b1474eb942736071fffa63da9838e9f55c272f01da990a586a3cc"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/o04-petdie.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!exec player:getPet():takeDamage(9999,GetMobByID(17186974))"
+     }
+    ],
+    "sha256": "951bf2718e201a970f4d1d557c7da20e515e6a40ff7831d10717191f0be292d3"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/o05-petdie.png",
+    "inputs": [],
+    "sha256": "cf99913c74f46f12f6c10a605522fcd47c41fe53fec83c780019d0ee708fd6a0"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/q01-fireshot.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!changejob COR 99"
+     },
+     {
+      "kind": "chat",
+      "input": "!additem 2176 12"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/equip range \"Troll Gun\""
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/ja \"Fire Shot\" <t>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "45d714d6fc1dd1d23a105e41d6f81b116422e79967dcdde7160c51bd03c0cea2"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/q02-fireshot.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/equip ammo \"Bronze Bullet\""
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/equip range \"Troll Gun\""
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/ja \"Fire Shot\" <t>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "d62f062b7a460682b67194da95b9f7f1d093693692c3446bccbba8dfdd9b730a"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/q03-fireshot.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "tab"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/ja \"Fire Shot\" <t>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "c172bd690fca6bbe7fd383778dd0d975198f4c98b37028d402cc1760156cefa2"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/q04-bust.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/ja \"Fighter's Roll\" <me>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/ja \"Double-Up\" <me>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/ja \"Double-Up\" <me>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/ja \"Double-Up\" <me>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/ja \"Double-Up\" <me>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/ja \"Double-Up\" <me>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/ja \"Double-Up\" <me>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "0d8323687201cb7891ac2d234bb9400ee01a70224b62804c3bddc90a3e32750e"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/q05-du1.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/ja \"Chaos Roll\" <me>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/ja \"Double-Up\" <me>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "2d44491dd0589984023382b05abbf2d6091089e1fa6ef02b60a24d15822b65ff"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/q05-du2.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/ja \"Double-Up\" <me>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "c1dcd8e6b72b7c8ca3c9146bd07902cc35cc8749869a07aa68966f3aa6180a05"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/q05-du3.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/ja \"Double-Up\" <me>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "84d96cb4029ddd855bd45a020b3583812e8655638c663334fa8ce96e9f8ccf31"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/q05-du4.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/ja \"Double-Up\" <me>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "6418218218e288b464822934e972c491839797394fdf9a89fcf28ce5dfa8a2a7"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/q05-du5.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/ja \"Double-Up\" <me>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "b08bdcc328e4b63dd1c3d0d427c3ddb3ad6a34addd195014b18e882131a205ec"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/q05-du6.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/ja \"Double-Up\" <me>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "ebf0bf387d7aca063c683e60468fa54bff06189bf808091dd4a276e58dcd7a54"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/q06-du1.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!exec player:addLearnedAbility(105)"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/ja \"Chaos Roll\" <me>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/ja \"Double-Up\" <me>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "fd0065bc75fcc3c4b328c29f26bc864eec0e9dd95fc85712a81fa0e61f31a0bd"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/q06-du2.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/ja \"Double-Up\" <me>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "9176336acda7aee2af9d260d26aa12dd79a79ba73973aa3171bc355b1a6d6d9f"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/q06-du3.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/ja \"Double-Up\" <me>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "be30fb417c052459d099af9f5451828a1541f68ad376af26a10020c03aafacdb"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/q06-du4.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/ja \"Double-Up\" <me>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "b1cd22a2d5ff044297917a841853faa7daf620c50225e66c88f225f538b7bf62"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/q06-du5.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/ja \"Double-Up\" <me>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "b65487bc562ac06e037a4dbc77cbb7fca8e179402495a7e62c29f72634cb35ed"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/q06-du6.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/ja \"Double-Up\" <me>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "3a770e826886b86da68683200cede2ca9046e3bac29ae5b5b581fd2b1830a229"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/n01-fm.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!changejob DNC 99"
+     },
+     {
+      "kind": "chat",
+      "input": "!tp 3000"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/attack <t>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/ja \"Box Step\" <t>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/ja \"Quickstep\" <t>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/ja \"Feather Step\" <t>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "5e68df78aa865d4e13772585e72533678e6d9e2f34bc522381ea35f003448bed"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/n05-fm.png",
+    "inputs": [],
+    "sha256": "497898a895129046f1147172ec812e2aa9465bf255a75ab1bed5151fe1ee855e"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/n06-rev.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/ja \"Reverse Flourish\" <me>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "13fe6e8e148cd5d7dc941669476c8322e1a17d4d8273513183ce22df8d7d15d9"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/n07-viol.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/ja \"Violent Flourish\" <t>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "7e39db771a2a37cd116d8a0f90416f9d1bd174d0f9bec95d55129b4030b73a2b"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/x01-magic.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/attackoff"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     },
+     {
+      "kind": "chat",
+      "input": "!changejob GEO 99"
+     },
+     {
+      "kind": "chat",
+      "input": "!changesjob WHM 49"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec player:setMP(2000)"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/groundtargetst 5"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     },
+     {
+      "kind": "tap",
+      "input": [
+       "-",
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "4426f9ae6351734f579961d872eaf97230a6083ccee64707d9c3ff2adbc63f58"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/x02-georegen.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/ma \"Geo-Regen\" <me>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "53f0dd02b9099c1a1231604b3504bae40894d252cd28e3bb26d9cd8904544e0a"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/x03-fullcircle.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/ja \"Full Circle\" <me>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "baec7e8c6b69d52c15bc10c702ef20a4e4932f545565be116bb1ef90ee9a9d1b"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/x04-geopoison.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/ma \"Geo-Poison\" <t>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "a32e3b5b35e402ad9a3ed0ffc58e2d7114a6281c0952d649861004ed68e41463"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/x05-geopoison.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "tab"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/ma \"Geo-Poison\" <t>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "a808340cfa18862800bb90e43ae27c1bd811213b15088b795301c67e240be814"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/u00-menu.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/ja \"Full Circle\" <me>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     },
+     {
+      "kind": "chat",
+      "input": "!changejob PUP 99"
+     },
+     {
+      "kind": "chat",
+      "input": "!addallattachments"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "-"
+      }
+     }
+    ],
+    "sha256": "95293689bb3cc5d20ba230ba16dbf51e3813a6494b69f74af813f5d1f78c0c48"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/u01-equip.png",
+    "inputs": [
+     {
+      "kind": "tap",
+      "input": [
+       "up",
+       "up",
+       "up",
+       "up",
+       "up",
+       "enter"
+      ]
+     }
+    ],
+    "sha256": "41f8ac7b2a48b0772cdf7ece98986f43eb453f7f0297f1d130feed8f5a0903a9"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/k01-learn.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "chat",
+      "input": "!changejob BLU 5"
+     },
+     {
+      "kind": "chat",
+      "input": "!changesjob WAR 2"
+     },
+     {
+      "kind": "chat",
+      "input": "!delspell 577"
+     },
+     {
+      "kind": "chat",
+      "input": "!capallskills"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186974);m:setUnkillable(false)"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/attack <t>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     },
+     {
+      "kind": "chat",
+      "input": "!exec GetMobByID(17186974):useMobAbility(257,player)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec GetMobByID(17186974):setHP(5)"
+     }
+    ],
+    "sha256": "b18494cd70431bf72307e0b307021a9422c5c0ba349d6c883dbc6bd2d5736e2b"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/k02-learn.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!exec GetMobByID(17186974):takeDamage(500,player)"
+     }
+    ],
+    "sha256": "c7da4e700662a790db5ceea83ca3987a14b107a7f6f2e06404b9ed9dd0408c58"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/k03-raise.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!exec DespawnMob(17186904)"
+     },
+     {
+      "kind": "chat",
+      "input": "!hp 9999"
+     },
+     {
+      "kind": "chat",
+      "input": "!raise"
+     }
+    ],
+    "sha256": "768b2050dd0b00bbd1c14a1cc52cf51f2fbb712256cb683177196a40e29db52e"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/k04.png",
+    "inputs": [
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     },
+     {
+      "kind": "chat",
+      "input": "!changejob BLU 5"
+     },
+     {
+      "kind": "chat",
+      "input": "!hp 9999"
+     }
+    ],
+    "sha256": "40c259993741bd3fbc7c7e2843d3dee6c110f56e9cb12557f9cdad5a68964d21"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/k05-learnmsg.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186972);m:setPos(-468,-46,224);m:updateEnmity(player)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec GetMobByID(17186972):useMobAbility(257,player)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec GetMobByID(17186972):takeDamage(500,player)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186960);m:setPos(-468,-46,224);m:updateEnmity(player)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec GetMobByID(17186960):useMobAbility(257,player)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec GetMobByID(17186960):takeDamage(500,player)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=GetMobByID(17186893);m:setPos(-468,-46,224);m:updateEnmity(player)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec GetMobByID(17186893):useMobAbility(257,player)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec GetMobByID(17186893):takeDamage(500,player)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=SpawnMob(17186976) or GetMobByID(17186976);m:setPos(-468,-46,224);m:updateEnmity(player)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec GetMobByID(17186976):useMobAbility(257,player)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec GetMobByID(17186976):takeDamage(500,player)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=SpawnMob(17186973) or GetMobByID(17186973);m:setPos(-468,-46,224);m:updateEnmity(player)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec GetMobByID(17186973):useMobAbility(257,player)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec GetMobByID(17186973):takeDamage(500,player)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=SpawnMob(17186958) or GetMobByID(17186958);m:setPos(-468,-46,224);m:updateEnmity(player)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec GetMobByID(17186958):useMobAbility(257,player)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec GetMobByID(17186958):takeDamage(500,player)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=SpawnMob(17186974) or GetMobByID(17186974);m:setPos(-468,-46,224);m:updateEnmity(player)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec GetMobByID(17186974):useMobAbility(257,player)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec GetMobByID(17186974):takeDamage(500,player)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=SpawnMob(17186960) or GetMobByID(17186960);m:setPos(-468,-46,224);m:updateEnmity(player)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec GetMobByID(17186960):useMobAbility(257,player)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec GetMobByID(17186960):takeDamage(500,player)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec local m=SpawnMob(17186972) or GetMobByID(17186972);m:setPos(-468,-46,224);m:updateEnmity(player)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec GetMobByID(17186972):useMobAbility(257,player)"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec GetMobByID(17186972):takeDamage(500,player)"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "escape"
+      }
+     },
+     {
+      "kind": "chat",
+      "input": "!messagebasic 419 577"
+     }
+    ],
+    "sha256": "5fec556de46f668d99ba23a98225908fb54afd27c251ff59f2ad3237924b9bd8"
+   },
+   {
+    "frame": "artifacts/survey-8409-h/kul/p10-join.png",
+    "inputs": [
+     {
+      "kind": "chat",
+      "input": "!exec player:printToPlayer(player:getHP()..\" \"..player:getMaxHP()..\" \"..player:getAnimation())"
+     },
+     {
+      "kind": "chat",
+      "input": "!raise"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     },
+     {
+      "kind": "chat",
+      "input": "!changejob WAR 99"
+     },
+     {
+      "kind": "chat",
+      "input": "!hp 9999"
+     },
+     {
+      "kind": "chat",
+      "input": "!exec player:printToPlayer(player:getHP()..\" \"..player:getAnimation())"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/ma \"Shantotto\" <me>"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "space"
+      }
+     },
+     {
+      "kind": "text",
+      "input": "/pcmd add Surveytwor"
+     },
+     {
+      "kind": "key",
+      "input": {
+       "key": "enter"
+      }
+     }
+    ],
+    "sha256": "b88c8c7f0daee1c21f750978fb9a259a5f76dd51f23bed92c0665153a8f8546e"
+   }
+  ],
+  "raw_marks": [
+   "artifacts/survey-8409-h/ref/marks.jsonl",
+   "artifacts/survey-8409-h/kul/marks.jsonl"
+  ]
+ },
+ "tools": [
+  "artifacts/survey-8409-h/tools/K.py",
+  "artifacts/survey-8409-h/tools/R.py",
+  "artifacts/survey-8409-h/tools/B.sh",
+  "artifacts/survey-8409-h/tools/ktype.sh",
+  "artifacts/survey-8409-h/tools/rtype.py",
+  "artifacts/survey-8409-h/tools/crop.py"
+ ]
+}
