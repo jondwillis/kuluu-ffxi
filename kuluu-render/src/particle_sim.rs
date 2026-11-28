@@ -198,18 +198,19 @@ impl ParticleSimulator {
         self.clock
     }
 
-    // research/xi-model-viewer/ui/js/particle/runtime.js updateAssociatedPosition:
-    // cameraAttachedBasePosition adds the base in fixed world axes, while followCamera anchors at
-    // the camera itself. Both refresh every frame, but a cameraAttachedBasePosition particle reads
-    // the result once — see `Particle::spawn_origin`.
-    pub fn set_camera_relative_origins(&mut self, cam_pos: Vec3) {
+    /// Re-anchors camera-relative generators to the camera. A camera-attached base (render
+    /// state 0x0400) is `(bx, by, -bz)` in view axes (FFXiMain.dll 30261102_0 ElemGenerate VA
+    /// 0x100513FD: the inverse view matrix transforms it). The reference view is right-handed
+    /// with -Z forward, as Bevy's camera is, so `(0, 0, 10)` sits 10 units ahead. An element
+    /// reads this origin once, at spawn (see `Particle::spawn_origin`).
+    pub fn set_camera_relative_origins(&mut self, cam_pos: Vec3, cam_rot: Quat) {
         for g in &mut self.generators {
             if !g.camera_relative {
                 continue;
             }
             let bp = g.def.base_position;
             g.origin = if g.def.camera_attached_base {
-                cam_pos + Vec3::new(-bp[0], bp[1], -bp[2])
+                cam_pos + cam_rot * Vec3::new(bp[0], bp[1], -bp[2])
             } else {
                 cam_pos + Vec3::from_array(bp) * g.vel_basis
             };
@@ -618,11 +619,10 @@ struct LiveGenerator {
     // outside the generator's authored camera-distance band the frame's emission is skipped.
     // Decided by sync_particle_meshes (the system that sees the camera), read by the next tick.
     emit_culled: bool,
-    // research/XIClient/src/XIClient/source/World/Generator/CYyGenerator.cpp CYyGenerator::Idle —
-    // `GetSomeGeneratorScalar() * 0.3` scales the per-emission count whenever field_DE bit 0 is
-    // set, which Open() arms for every generator under the `taew` (weat) container (:418-434).
-    // See weather_particles::WEATHER_EMIT_SCALE for why it is applied to batched generators too.
-    emit_scale: f32,
+    // Under the zone's `weat` container. FFXiMain.dll 30261102_0 Open() VA 0x10047E0D sets
+    // field_DE |= 0x83 there, which thins an unbatched emission (`emission_count`) and halves a
+    // batched element's drawn sub-particles (`batched_draw_count`).
+    weather_container: bool,
     emit_rng: u64,
     // CYyGenerator.cpp CYyGenerator::ElemGenerate case 0x1F — retail's stepped azimuth indexes
     // the generator's element counter (field_9C), advanced once per emitted element; it resets
@@ -886,7 +886,7 @@ impl LiveGenerator {
             stopped: false,
             camera_relative: false,
             emit_culled: false,
-            emit_scale: UNSCALED_EMISSION,
+            weather_container: false,
             emit_rng: emit_seed(entity),
             elements_emitted: 0,
             cam_view: Quat::IDENTITY,
@@ -915,9 +915,6 @@ impl LiveGenerator {
     }
 }
 
-// The count scale for a generator outside retail's `taew` container: its authored count, as is.
-const UNSCALED_EMISSION: f32 = 1.0;
-
 // Spawn-time knobs a zone/weather caller sets that the generator body cannot carry: retail derives
 // each of them from where the chunk sits in the DAT tree, not from its own fields.
 // element_sort.rs keeps equal sort keys in DAT chunk order; an effect DAT's routines carry no
@@ -929,7 +926,8 @@ pub struct ZoneGeneratorOptions {
     pub camera_relative: bool,
     // The generator chunk's byte offset in the zone DAT (element_sort.rs tie-break).
     pub dat_offset: usize,
-    pub emit_scale: f32,
+    /// Set by the weat/<type>/ precipitation set: see `LiveGenerator::weather_container`.
+    pub weather_container: bool,
     /// Set only by the weat/<type>/ celestial set, whose sheets carry FFXI's stored 4-bit alpha
     /// dither at a fixed on-screen size: see `dat_d3m.rs` decoded_sky_texture_to_image.
     pub resolve_alpha_dither: bool,
@@ -940,7 +938,7 @@ impl Default for ZoneGeneratorOptions {
         Self {
             camera_relative: false,
             dat_offset: NO_DAT_ORDER,
-            emit_scale: UNSCALED_EMISSION,
+            weather_container: false,
             resolve_alpha_dither: false,
         }
     }
@@ -1017,6 +1015,8 @@ struct Particle {
     child_gens: Vec<usize>,
     // Child-factory indices awaiting entity spawn, drained by the tick system after emit.
     pending_child_factories: Vec<usize>,
+    // The drawn sub-particles of a batched sheet element (`is_batched_sheet`); empty otherwise.
+    cloud: Vec<SubParticle>,
 }
 
 // research/xim ParticleGeneratorSettings.kt OscillationParams — the per-particle oscillation
@@ -2183,7 +2183,7 @@ pub fn spawn_zone_particle_generator(
         orientation: particle_orientation(&def),
         camera_relative: opts.camera_relative,
         emit_culled: def.emit_cull.is_some(),
-        emit_scale: opts.emit_scale,
+        weather_container: opts.weather_container,
         child_factories,
         ..LiveGenerator::new(
             def,
@@ -2199,14 +2199,11 @@ pub fn spawn_zone_particle_generator(
     Some(entity)
 }
 
-// research/XIClient/src/XIClient/source/World/Generator/CYyGenerator.cpp HandleOne — a batched
-// (CheckFlag29) D3a generator is the one element retail's reimplementation leaves as
-// SPDLOG_ERROR("0x11"), so what a batched sprite sheet actually draws is not transcribable. Its
-// sub-particles are camera-billboarded here: the precipitation curtains are what use the
-// combination (154 of the 155 in the shipped zone DATs sit under weat/), and a rain sheet pinned
-// to a world axis vanishes whenever the camera looks along its normal.
+// The fixed orientation a particle keeps, or None when its basis is rebuilt each draw. A batched
+// sheet element is one such case: it draws its sub-particle quads through the element's billboard
+// matrix (FFXiMain.dll 30261102_0 per-sub-particle quad writer VA 0x1003EFC0).
 fn particle_orientation(def: &ParticleGeneratorDef) -> Option<Quat> {
-    let batched_sheet = def.batched && def.mesh_kind == ParticleMeshKind::SpriteSheet;
+    let batched_sheet = is_batched_sheet(def);
     // An Xz element takes its basis from the camera each frame (`xz_billboard_basis`), so it has
     // no fixed orientation even though its DAT rotation still turns it. A Movement element takes
     // its basis from its velocity (`movement_orientation`).
@@ -3076,7 +3073,9 @@ fn advance_generator(g: &mut LiveGenerator, frames: f32) {
     let position_updater = g.def.position_updater;
     for p in g.particles.iter_mut().take(pre_emit_len) {
         p.age_frames += frames;
-        if let Some(a) = accel {
+        // A batched element's sec3 0x03 acceleration drives its sub-particles
+        // (`SubParticle::at`), not the element.
+        if let (Some(a), true) = (accel, p.cloud.is_empty()) {
             p.vel += a;
         }
         // sec3 0x26 VelocityRotator: rotateAmount × (0.5 × dt) into the velocity rotation; an
@@ -3260,35 +3259,129 @@ fn oscillation_delta(
     direction * delta
 }
 
+// A batched (CheckFlag29, flags 0x20000000) sprite-sheet generator. FFXiMain.dll 30261102_0
+// ElemGenerate case 1 VA 0x10050E8A builds it as one element that carries its own sub-particle
+// batch (`Particle::cloud`). Batched generators with other meshes keep the ordinary element path:
+// what they draw is not yet observed.
+fn is_batched_sheet(def: &ParticleGeneratorDef) -> bool {
+    def.batched && def.mesh_kind == ParticleMeshKind::SpriteSheet
+}
+
+// FFXiMain.dll 30261102_0 Idle VA 0x1004A750: the weat/ count scale, applied to the density
+// scalar (1.0 by default) on the unbatched arm only.
+const WEATHER_COUNT_SCALE: f32 = 0.3;
+
 // .agents/skills/retail-observe/references/2026-10-04-generator-emission-count.md Ordinary batch count:
 // an unscaled burst emits ppe + 1, so a ppe=0 def (hit2's g020/g022 spark emitters) fires one
-// particle every period. A scaled emit_scale is the weat/ stand-in for the batched-element branch
-// (weather_particles::WEATHER_EMIT_SCALE), not the record's density-reduced ordinary path, so it
-// keeps trunc(ppe * scale) with a floor of one and no closing iteration.
+// particle every period. Under weat/ the unbatched arm keeps trunc(ppe * 0.3) with a floor of one
+// and no closing iteration. A batched sheet emits one element per period (FFXiMain.dll 30261102_0
+// Idle VA 0x1004A6BE), which draws the population itself.
 fn emission_count(g: &LiveGenerator) -> u32 {
-    if g.emit_scale == UNSCALED_EMISSION {
+    if is_batched_sheet(&g.def) {
+        return 1;
+    }
+    if !g.weather_container {
         return g.def.particles_per_emission + 1;
     }
-    ((g.def.particles_per_emission as f32 * g.emit_scale) as u32).max(1)
+    ((g.def.particles_per_emission as f32 * WEATHER_COUNT_SCALE) as u32).max(1)
+}
+
+// A batch this small draws every record (FFXiMain.dll 30261102_0 sub-particle walker VA
+// 0x10063C80).
+const BATCH_FULL_DRAW_BELOW: u32 = 20;
+// The walker's halving for a batch under weat/ (field_DE bit 0).
+const WEATHER_BATCH_DRAW_SCALE: f32 = 0.5;
+
+// How many of a batch's `population` records the reference draws. The density scalar is taken
+// at its 1.0 default: game config id 59, which sets it, maps to no observed option yet.
+fn batched_draw_count(population: u32, weather_container: bool) -> u32 {
+    if population < BATCH_FULL_DRAW_BELOW {
+        return population;
+    }
+    let scale = if weather_container {
+        WEATHER_BATCH_DRAW_SCALE
+    } else {
+        1.0
+    };
+    (population as f32 * scale) as u32
+}
+
+// One record of a batched element's sub-particle population, in view axes.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct SubParticle {
+    offset: Vec3,
+    velocity: Vec3,
+}
+
+impl SubParticle {
+    // The offset from the element after `age` frames: P + tV + t²G/2. The sec3 0x2C term
+    // (k - 1)·D is left out, as its block-to-k mapping is not yet established.
+    fn at(&self, age: f32, accel: Vec3) -> Vec3 {
+        self.offset + self.velocity * age + accel * (0.5 * age * age)
+    }
+}
+
+// FFXiMain.dll 30261102_0 population routine VA 0x10064010, run by sec2 0x56 (VA 0x10051941):
+// ppe + 1 records, each from one (a, b, c) draw in [-1, 1). The offset is a uniform box scaled by
+// the 0x06/0x07 radius and the 0x07 axis scales. The velocity is the sec2 0x08 speed along that
+// draw's direction plus the sec2 0x02 velocity. Only the records the walker draws are kept.
+fn sub_particle_cloud(g: &mut LiveGenerator) -> Vec<SubParticle> {
+    let population = g.def.particles_per_emission + 1;
+    let drawn = batched_draw_count(population, g.weather_container);
+    let (radius, axis_scale) = g.def.position_variance.map_or((0.0, Vec3::ONE), |v| {
+        (v.radius_variance, Vec3::from_array(v.axis_scale))
+    });
+    let speed = g.def.relative_velocity.unwrap_or(0.0);
+    let base_velocity = Vec3::from_array(g.def.init_velocity);
+    (0..drawn)
+        .map(|_| {
+            let draw = Vec3::new(
+                next_unit(&mut g.emit_rng) * 2.0 - 1.0,
+                next_unit(&mut g.emit_rng) * 2.0 - 1.0,
+                next_unit(&mut g.emit_rng) * 2.0 - 1.0,
+            );
+            SubParticle {
+                offset: draw * radius * axis_scale,
+                velocity: draw.normalize_or_zero() * speed + base_velocity,
+            }
+        })
+        .collect()
+}
+
+// A batched element's sub-particle centres in the frame `rebuild_mesh` writes. FFXiMain.dll
+// 30261102_0 draw VA 0x1003F130 turns each offset by the inverse view rotation every draw, so the
+// cloud turns with the camera while the element stays where it spawned. View axes match Bevy's
+// camera axes (right-handed, -Z forward). The element or generator attach rotation the reference
+// also applies is taken as identity: no shipped weather element is confirmed to carry one.
+fn sub_particle_centres(
+    g: &LiveGenerator,
+    p: &Particle,
+    cam_rot: Quat,
+    element: Vec3,
+) -> Vec<Vec3> {
+    let accel = g.def.accel.map_or(Vec3::ZERO, Vec3::from_array);
+    p.cloud
+        .iter()
+        .map(|s| element + cam_rot * s.at(p.age_frames, accel))
+        .collect()
 }
 
 fn emit(g: &mut LiveGenerator, life_frames: f32) {
-    // research/XIClient/src/XIClient/source/World/Generator/CYyGenerator.cpp CYyGenerator::ElemGenerate applies the sec2 0x06/0x07 spawn spread to the
-    // elem, skipping it when CheckFlag29 is set because a batched elem carries its own
-    // sub-particles. Our Particle models the sub-particle in that case, so the spread applies
-    // either way — without it every drop of a rain curtain spawns on one point.
+    // A batched sheet element skips the 0x06 spread but keeps the 0x07 one (FFXiMain.dll
+    // 30261102_0 ElemGenerate VA 0x10051EA4 and 0x10051F53); its sub-particles carry the rest.
+    let batched = is_batched_sheet(&g.def);
 
     // The 0x08 relative velocity lives in the generator's local space (the space the 0x02
     // base is scaled into by vel_basis), so its direction comes off the pre-basis offset
     // (research/xim ParticleInitializers.kt RelativeVelocitySetup).
     let mut pos_local = match g.def.position_variance {
-        Some(v) => {
+        Some(v) if !batched || v.offsets_batched_element => {
             let u = next_unit(&mut g.emit_rng);
             let yaw = (next_unit(&mut g.emit_rng) * 2.0 - 1.0) * std::f32::consts::PI;
             let pitch = (next_unit(&mut g.emit_rng) * 2.0 - 1.0) * std::f32::consts::PI;
             Vec3::from_array(v.offset(u, yaw, pitch))
         }
-        None => Vec3::ZERO,
+        _ => Vec3::ZERO,
     };
     // 0x1F SphericalPositionVarianceFull: a spherical spawn spread whose azimuth is a random
     // draw or one of the generator's evenly spaced steps (CYyGenerator.cpp
@@ -3362,6 +3455,15 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
             rel_vel += add;
         }
     }
+    // Ops 0x02 and 0x08 do not move a batched element (FFXiMain.dll 30261102_0 ElemGenerate VA
+    // 0x1005159D and 0x100522BB); they drive its sub-particles instead.
+    let cloud = if batched {
+        vel = Vec3::ZERO;
+        rel_vel = Vec3::ZERO;
+        sub_particle_cloud(g)
+    } else {
+        Vec::new()
+    };
     // 0x67 ReverseDisplacementSetup: the particle spawns at the trajectory's endpoint and
     // traces the path backward — position'(t) = P0 + v × (maxAge − t)
     // (research/xim ParticleInitializers.kt ReverseDisplacementSetup — position gains the
@@ -3550,6 +3652,7 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
         id,
         child_gens: Vec::new(),
         pending_child_factories,
+        cloud,
     });
 }
 
@@ -4074,6 +4177,8 @@ struct ParticleKey {
     factor_rgb: [i32; 3],
     factor_alpha: i32,
     rotation: [i32; 3],
+    // A batched element's age: its sub-particles move with it while the element stays put.
+    cloud_age: Option<i32>,
 }
 
 fn quantized(v: f32, quantum: f32) -> i32 {
@@ -4119,6 +4224,7 @@ fn mesh_key(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock) -> MeshK
                     factor_rgb: draw.factor_rgb.to_array().map(color),
                     factor_alpha: color(draw.factor_alpha * m),
                     rotation: p.rotation.to_array().map(spatial),
+                    cloud_age: (!p.cloud.is_empty()).then(|| spatial(p.age_frames)),
                 }
             })
             .collect(),
@@ -4173,8 +4279,14 @@ fn generator_bounds(
     for p in &g.particles {
         let draw = particle_draw(g, p, clock);
         let sz = depth_scale(g, axial, &draw);
+        let accel = g.def.accel.map_or(Vec3::ZERO, Vec3::from_array);
+        let cloud_reach = p
+            .cloud
+            .iter()
+            .fold(0.0f32, |acc, s| acc.max(s.at(p.age_frames, accel).length()));
         let r =
-            g.bound_radius * draw.scale.x.abs().max(draw.scale.y.abs()).max(sz.abs()) * model_fit;
+            g.bound_radius * draw.scale.x.abs().max(draw.scale.y.abs()).max(sz.abs()) * model_fit
+                + cloud_reach;
         lo = lo.min(draw.world - r);
         hi = hi.max(draw.world + r);
     }
@@ -4366,40 +4478,50 @@ fn rebuild_mesh(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock, mesh
                 v
             }
         };
-        let base = positions.len() as u32;
-        for (i, ((tp, uv), vertex)) in tpl
-            .positions
-            .iter()
-            .zip(&tpl.uvs)
-            .zip(&tpl.colors)
-            .enumerate()
-        {
-            // A YZ sprite turns its face normal, local x, to the view axis.
-            let local = if yz_sprite {
-                Vec3::new(
-                    -tp.z * yz_sprite_depth_scale(g, &draw),
-                    tp.y * draw.scale.y,
-                    0.0,
-                )
-            } else {
-                Vec3::new(tp.x * draw.scale.x, tp.y * draw.scale.y, tp.z * sz)
-            } * g.model_fit;
-            let oriented = orient(local);
-            positions.push((draw.world + oriented).to_array());
-            uvs.push([uv[0] + g.tex_translate.x, uv[1] + g.tex_translate.y]);
-            let color = match tpl.normals.get(i).filter(|_| g.def.lit) {
-                Some(&n) => {
-                    let world_n = g.entity_world.affine().transform_vector3(orient(n));
-                    clock
-                        .element_light
-                        .shade(*vertex, world_n.normalize_or_zero())
-                }
-                None => *vertex,
-            };
-            colors.push(color.to_array());
-            factors.push(draw.factor_rgb.extend(draw.factor_alpha).to_array());
+        // A batched element draws one quad per sub-particle, all sharing its frame and colour.
+        let cloud_centres;
+        let centres: &[Vec3] = if p.cloud.is_empty() {
+            std::slice::from_ref(&draw.world)
+        } else {
+            cloud_centres = sub_particle_centres(g, p, cam.rot, draw.world);
+            &cloud_centres
+        };
+        for &centre in centres {
+            let base = positions.len() as u32;
+            for (i, ((tp, uv), vertex)) in tpl
+                .positions
+                .iter()
+                .zip(&tpl.uvs)
+                .zip(&tpl.colors)
+                .enumerate()
+            {
+                // A YZ sprite turns its face normal, local x, to the view axis.
+                let local = if yz_sprite {
+                    Vec3::new(
+                        -tp.z * yz_sprite_depth_scale(g, &draw),
+                        tp.y * draw.scale.y,
+                        0.0,
+                    )
+                } else {
+                    Vec3::new(tp.x * draw.scale.x, tp.y * draw.scale.y, tp.z * sz)
+                } * g.model_fit;
+                let oriented = orient(local);
+                positions.push((centre + oriented).to_array());
+                uvs.push([uv[0] + g.tex_translate.x, uv[1] + g.tex_translate.y]);
+                let color = match tpl.normals.get(i).filter(|_| g.def.lit) {
+                    Some(&n) => {
+                        let world_n = g.entity_world.affine().transform_vector3(orient(n));
+                        clock
+                            .element_light
+                            .shade(*vertex, world_n.normalize_or_zero())
+                    }
+                    None => *vertex,
+                };
+                colors.push(color.to_array());
+                factors.push(draw.factor_rgb.extend(draw.factor_alpha).to_array());
+            }
+            indices.extend(tpl.indices.iter().map(|&idx| base + idx));
         }
-        indices.extend(tpl.indices.iter().map(|&idx| base + idx));
     }
 
     if positions.is_empty() {
@@ -4914,7 +5036,7 @@ mod tests {
             stopped: false,
             camera_relative: false,
             emit_culled: false,
-            emit_scale: UNSCALED_EMISSION,
+            weather_container: false,
             emit_rng: emit_seed(Entity::PLACEHOLDER),
             elements_emitted: 0,
             cam_view: Quat::IDENTITY,
@@ -5624,11 +5746,11 @@ mod tests {
         assert_eq!(ambient.particles.len(), routine.particles.len());
     }
 
-    // La Theine's `~1ra` curtain is followCamera with a pure-Y base. The `rai2`/`~1du` sheets are
-    // cameraAttachedBasePosition, whose base stays in fixed world axes (research/xi-model-viewer
-    // ui/js/particle/runtime.js updateAssociatedPosition).
+    // La Theine's `~1ra` curtain is followCamera with a pure-Y base, which stays in world axes.
+    // A camera-attached base is (bx, by, -bz) in view axes (ElemGenerate VA 0x100513FD), so it
+    // turns with the camera.
     #[test]
-    fn camera_relative_origins_stay_in_world_axes() {
+    fn camera_relative_origins_place_the_attached_base_in_view_axes() {
         let cam_pos = Vec3::new(100.0, 5.0, 200.0);
 
         let mut curtain = def(60.0, 30.0, 1);
@@ -5651,7 +5773,7 @@ mod tests {
         sim.generators.push(sheet);
 
         let moved_cam = cam_pos + Vec3::new(5.0, -3.0, 9.0);
-        sim.set_camera_relative_origins(moved_cam);
+        sim.set_camera_relative_origins(moved_cam, Quat::IDENTITY);
         assert_eq!(
             sim.generators[0].origin,
             moved_cam + Vec3::new(0.0, 35.0, 0.0)
@@ -5661,14 +5783,18 @@ mod tests {
             moved_cam + Vec3::new(0.0, -10.0, -10.0)
         );
 
-        sim.set_camera_relative_origins(cam_pos);
+        // Facing +X (a quarter turn right from -Z): the curtain keeps its world offset and the
+        // attached base swings ahead of the camera.
+        let facing_x = Quat::from_rotation_y(-std::f32::consts::FRAC_PI_2);
+        sim.set_camera_relative_origins(cam_pos, facing_x);
         assert_eq!(
             sim.generators[0].origin,
             cam_pos + Vec3::new(0.0, 35.0, 0.0)
         );
-        assert_eq!(
-            sim.generators[1].origin,
-            cam_pos + Vec3::new(0.0, -10.0, -10.0)
+        assert!(
+            (sim.generators[1].origin - (cam_pos + Vec3::new(10.0, -10.0, 0.0))).length() < 1e-4,
+            "attached base: {}",
+            sim.generators[1].origin
         );
     }
 
@@ -5689,13 +5815,13 @@ mod tests {
         let mut sim = ParticleSimulator::default();
         sim.generators.push(sheet);
 
-        sim.set_camera_relative_origins(Vec3::ZERO);
+        sim.set_camera_relative_origins(Vec3::ZERO, Quat::IDENTITY);
         advance(&mut sim.generators[0], 10.0);
         let born = sim.generators[0].particles.len();
         assert!(born > 0);
 
         let moved = Vec3::new(100.0, 0.0, 0.0);
-        sim.set_camera_relative_origins(moved);
+        sim.set_camera_relative_origins(moved, Quat::IDENTITY);
         advance(&mut sim.generators[0], 10.0);
 
         let g = &sim.generators[0];
@@ -5719,19 +5845,129 @@ mod tests {
         }
     }
 
-    // La Theine's rain curtain authors 299 particles an emission on a 30-frame period with a
-    // 60-frame life. Retail scales that by ~0.3 for everything under weat/, so the steady state
-    // is two emissions' worth of drops, not 598.
+    // An unbatched generator authoring 299 particles on a 30-frame period with a 60-frame life.
+    // Under weat/ the reference scales the count by 0.3 (Idle VA 0x1004A750), so the steady
+    // state is two emissions' worth of drops, not 598.
     #[test]
-    fn weather_emit_scale_thins_the_authored_count() {
+    fn weather_container_thins_an_unbatched_count() {
         const AUTHORED: u32 = 299;
         const SCALED: usize = 89;
         let mut g = live(def(60.0, 30.0, AUTHORED), f32::MAX);
-        g.emit_scale = 0.3;
+        g.weather_container = true;
         advance(&mut g, 30.0);
         assert_eq!(g.particles.len(), SCALED);
         advance(&mut g, 30.0);
         assert_eq!(g.particles.len(), 2 * SCALED);
+    }
+
+    // Beaucedine's weat/snow `~1sn` (DAT 211): batched, ppe 249, period 20, life 70, base
+    // (0, 0, 10), 0x07 r=5, 0x02 v0 (-0.012, 0.015, 0.005), scale 0.04. fk50.2 records it.
+    fn snow_curtain() -> LiveGenerator {
+        let mut d = def(70.0, 20.0, 249);
+        d.batched = true;
+        d.mesh_kind = ffxi_dat::particle_gen::ParticleMeshKind::SpriteSheet;
+        d.camera_relative = true;
+        d.camera_attached_base = true;
+        d.base_position = [0.0, 0.0, 10.0];
+        d.init_velocity = [-0.012, 0.015, 0.005];
+        d.position_variance = Some(ffxi_dat::particle_gen::PositionVariance {
+            radius_variance: 5.0,
+            base_radius: 0.0,
+            axis_scale: [1.0, 0.6, 1.0],
+            offsets_batched_element: true,
+        });
+        let mut g = live(d, f32::MAX);
+        g.camera_relative = true;
+        g.weather_container = true;
+        g
+    }
+
+    // A batched sheet emits one element per period with no 0.3 thinning. Under weat/ it keeps
+    // half of its ppe + 1 records (snow: 125 of 250); a batch under 20 keeps them all.
+    #[test]
+    fn batched_sheet_emits_one_element_with_its_drawn_population() {
+        let mut g = snow_curtain();
+        advance(&mut g, 20.0);
+        assert_eq!(g.particles.len(), 1);
+        assert_eq!(g.particles[0].cloud.len(), 125);
+        advance(&mut g, 20.0);
+        assert_eq!(g.particles.len(), 2);
+
+        g.weather_container = false;
+        advance(&mut g, 20.0);
+        assert_eq!(g.particles[2].cloud.len(), 250);
+
+        assert_eq!(batched_draw_count(400, true), 200);
+        assert_eq!(batched_draw_count(19, true), 19);
+        assert_eq!(batched_draw_count(20, true), 10);
+    }
+
+    // Each record is a uniform box draw scaled by the 0x07 radius and axis scales, moving at
+    // the 0x02 velocity. Ops 0x02 and 0x08 do not move the element itself.
+    #[test]
+    fn batched_cloud_is_a_box_moving_at_the_base_velocity() {
+        let mut g = snow_curtain();
+        g.def.accel = Some([0.0, -0.001, 0.0]);
+        advance(&mut g, 20.0);
+        let p = g.particles[0].clone();
+        let spawn = p.pos;
+        let v0 = Vec3::new(-0.012, 0.015, 0.005);
+        for s in &p.cloud {
+            assert!(s.offset.x.abs() <= 5.0 && s.offset.y.abs() <= 3.0 && s.offset.z.abs() <= 5.0);
+            assert_eq!(s.velocity, v0);
+        }
+        let spread = p
+            .cloud
+            .iter()
+            .map(|s| s.offset.y)
+            .fold(0.0f32, |a, y| a.max(y.abs()));
+        assert!(spread > 2.0, "the box is filled, not collapsed: {spread}");
+
+        advance(&mut g, 10.0);
+        let p = &g.particles[0];
+        assert_eq!(p.pos, spawn, "the element stays where it spawned");
+        let accel = Vec3::new(0.0, -0.001, 0.0);
+        let t = p.age_frames;
+        let s = p.cloud[0];
+        assert!((s.at(t, accel) - (s.offset + v0 * t + accel * (0.5 * t * t))).length() < 1e-5);
+    }
+
+    // The element spawns 10 units ahead of the camera and stays there. Its sub-particles turn
+    // with the current camera every draw (draw VA 0x1003F130), and each draws one quad.
+    #[test]
+    fn batched_cloud_turns_with_the_camera() {
+        let mut g = snow_curtain();
+        let mut sim = ParticleSimulator::default();
+        sim.generators.push(g);
+        sim.set_camera_relative_origins(Vec3::ZERO, Quat::IDENTITY);
+        g = sim.generators.pop().unwrap();
+        advance(&mut g, 20.0);
+        let clock = CelestialClock::default();
+        let p = g.particles[0].clone();
+        let element = particle_draw(&g, &p, &clock).world;
+        assert!(
+            (element.z + 10.0).abs() < 5.0 + 1e-3,
+            "the element sits about 10 units ahead: {element}"
+        );
+
+        let turn = Quat::from_rotation_y(std::f32::consts::FRAC_PI_2);
+        let ahead = sub_particle_centres(&g, &p, Quat::IDENTITY, element);
+        let turned = sub_particle_centres(&g, &p, turn, element);
+        for (a, b) in ahead.iter().zip(&turned) {
+            assert!(((*b - element) - turn * (*a - element)).length() < 1e-4);
+        }
+
+        let mut mesh = empty_mesh();
+        rebuild_mesh(
+            &g,
+            CameraView {
+                rot: Quat::IDENTITY,
+                pos: Vec3::ZERO,
+            },
+            &clock,
+            &mut mesh,
+        );
+        assert_eq!(mesh.count_vertices(), 125 * g.template.positions.len());
     }
 
     // Everything outside weat/ emits its authored count plus retail's closing iteration, and an
@@ -5757,6 +5993,7 @@ mod tests {
             radius_variance: RADIUS,
             base_radius: 0.0,
             axis_scale: [1.0; 3],
+            offsets_batched_element: false,
         });
         let mut g = live(d, f32::MAX);
         advance(&mut g, 1.0);
@@ -6208,6 +6445,7 @@ mod tests {
                 id: 0,
                 child_gens: Vec::new(),
                 pending_child_factories: Vec::new(),
+                cloud: Vec::new(),
             });
             g
         }
@@ -7144,6 +7382,7 @@ mod tests {
             id: 0,
             child_gens: Vec::new(),
             pending_child_factories: Vec::new(),
+            cloud: Vec::new(),
         });
         for _ in 0..90 {
             advance(&mut g, 1.0);
@@ -7186,6 +7425,7 @@ mod tests {
                 id: 0,
                 child_gens: Vec::new(),
                 pending_child_factories: Vec::new(),
+                cloud: Vec::new(),
             });
             g
         }
@@ -7541,6 +7781,7 @@ mod tests {
             radius_variance: 1.0,
             base_radius: 1.0,
             axis_scale: [1.0; 3],
+            offsets_batched_element: false,
         });
         let mut child = live(def(ROUTINE_FPS, ROUTINE_FPS, 0), 0.0);
         child.entity = Entity::from_bits(2);
@@ -7798,6 +8039,7 @@ mod tests {
             radius_variance: 0.0,
             base_radius: 1.0,
             axis_scale: [1.0; 3],
+            offsets_batched_element: false,
         });
         d.relative_velocity = Some(0.5);
         let mut g = live(d, 30.0);
@@ -7834,6 +8076,7 @@ mod tests {
             radius_variance: 0.0,
             base_radius: 1.0,
             axis_scale: [1.0; 3],
+            offsets_batched_element: false,
         });
         d.relative_velocity = Some(0.5);
         d.relative_velocity_variance = Some(0.2);
@@ -8085,6 +8328,7 @@ mod tests {
             id: 0,
             child_gens: Vec::new(),
             pending_child_factories: Vec::new(),
+            cloud: Vec::new(),
         });
         g
     }
@@ -9310,6 +9554,7 @@ mod tests {
             id: 0,
             child_gens: Vec::new(),
             pending_child_factories: Vec::new(),
+            cloud: Vec::new(),
         };
         cont.particles = vec![particle(3.0)];
         spray.particles = vec![particle(3.0)];

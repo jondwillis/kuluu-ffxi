@@ -16,20 +16,6 @@ use crate::zone_clouds::{find_weat_type, CLOUD_CANOPY_GENERATOR_NAMES};
 // The directory holding a zone's per-weather environment subtrees.
 pub const WEAT_DIR: WeatherTypeId = *b"weat";
 
-// research/XIClient/src/XIClient/source/World/Generator/CYyGenerator.cpp CYyGenerator::Open — Open() walks up
-// to the `taew` (weat) container and ORs field_DE with 0x83, which arms the per-emission count
-// scale in the unbatched arm of the emit loop at :2817-2831 (`v161 *= GetSomeGeneratorScalar() *
-// 0.30000001`; the scalar defaults to 1.0, RegistryConfig.cpp MainRegistryConfig::SomeGeneratorScalar).
-//
-// Retail only reaches that arm when CheckFlag29 is clear (:2814); a batched generator — which the
-// precipitation curtains are — instead calls ElemGenerate once and lets the batched elem draw its
-// own sub-particles, and that element is the one retail's reimplementation leaves as
-// SPDLOG_ERROR("0x11"), so its population is not transcribable. `Particle` models the
-// sub-particle, so this scalar stands in for the batched draw with retail's own weat/ thinning
-// factor rather than a number of our own invention (same disclosure as
-// particle_sim::particle_orientation).
-const WEATHER_EMIT_SCALE: f32 = 0.3;
-
 // Subtrees under weat/<tag>/ that another module already draws: the lens-flare chain is projected
 // in screen space by lens_flare.rs, the star dome and the cloud canopies by zone_clouds.rs, and
 // the sun/moon billboards by celestial_particles.rs.
@@ -177,7 +163,8 @@ fn sync_weather_particles(
         };
         let opts = ZoneGeneratorOptions {
             camera_relative: def.camera_relative,
-            emit_scale: WEATHER_EMIT_SCALE,
+            // Every generator here sits under the weat/ container, which thins its emission.
+            weather_container: true,
             ..Default::default()
         };
         let entity = spawn_zone_particle_generator(
@@ -217,7 +204,7 @@ fn track_weather_particles(
     let Some(cam) = cam.iter().next() else {
         return;
     };
-    sim.set_camera_relative_origins(cam.translation());
+    sim.set_camera_relative_origins(cam.translation(), cam.rotation());
 }
 
 pub struct WeatherParticlesPlugin;

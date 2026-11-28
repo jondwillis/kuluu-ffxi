@@ -198,7 +198,7 @@ fn track_zone_particles(
     let Some(cam) = cam.iter().next() else {
         return;
     };
-    sim.set_camera_relative_origins(cam.translation());
+    sim.set_camera_relative_origins(cam.translation(), cam.rotation());
 }
 
 pub struct ZoneParticlesPlugin;

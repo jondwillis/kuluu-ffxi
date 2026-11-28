@@ -349,14 +349,15 @@ impl ParticleBillboard {
 // offset each new elem by a random direction (two rng angles) at a radius derived from
 // `fpos[1] + fpos[2]`. 0x07 additionally scales that offset per axis, which is how the
 // ground-splash rings (`~1h*`, scale [1.3, 0.0, 1.2]) spread as flat ellipses instead of balls.
-// Retail gates both cases on `CheckFlag29() == false` (:860), i.e. a batched generator's single
-// elem carries its own spread; the consumer decides whether that applies to it (see
-// `kuluu_render::particle_sim::emit`).
+// On a batched generator (CheckFlag29) only 0x07 still offsets the single element: FFXiMain.dll
+// 30261102_0 skips 0x06 for it (VA 0x10051EA4) but not 0x07 (VA 0x10051F53).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct PositionVariance {
     pub radius_variance: f32,
     pub base_radius: f32,
     pub axis_scale: [f32; 3],
+    /// Whether this spread came from 0x07 and so also offsets a batched generator's element.
+    pub offsets_batched_element: bool,
 }
 
 impl PositionVariance {
@@ -1884,6 +1885,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                     radius_variance: f32_le(body, payload),
                     base_radius: f32_le(body, payload + 4),
                     axis_scale: [1.0; 3],
+                    offsets_batched_element: false,
                 });
             }
             0x07 if payload + 20 <= body.len() => {
@@ -1895,6 +1897,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                         f32_le(body, payload + 12),
                         f32_le(body, payload + 16),
                     ],
+                    offsets_batched_element: true,
                 });
             }
             0x08 if payload + 4 <= body.len() => {
@@ -6574,6 +6577,7 @@ mod tests {
             radius_variance: 20.0,
             base_radius: 4.0,
             axis_scale: [1.0; 3],
+            offsets_batched_element: false,
         };
         assert_eq!(pv.max_radius(), 24.0);
         let len = |o: [f32; 3]| (o[0] * o[0] + o[1] * o[1] + o[2] * o[2]).sqrt();
