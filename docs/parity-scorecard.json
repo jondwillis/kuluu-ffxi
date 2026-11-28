@@ -8740,11 +8740,11 @@
   {
    "family": "equipment",
    "scenario": "/displayhead hides and restores worn headgear on the wearer",
-   "status": "unverified",
-   "bead": "kuluu-next-fk50.15",
-   "evidence": "docs/social-status-observations.json headgear and native_rerun.paired; reference-v76-head-a and native-v194-head-b",
-   "identity": "october",
-   "reason": "An October paired trial showed a worn Bronze Cap hide and return on the wearer. The current November reference and Kuluu composition require a fresh paired comparison; remote observation and other equipment states are outside this row."
+   "status": "matched",
+   "bead": "kuluu-next-fk50.15.4",
+   "evidence": "docs/displayhead-mount-doom-paired-observations-20261128.json displayhead_wearer (reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline); artifacts/fk50.15.4-6500/obs/cap-sheet.png, events.jsonl, identity.json (Kuluu binary cc0e133d181b7e9e43c3f22bf6f29fe01f7e6537e05b46e4113e1a41b7dbaa35; menu baseline, 1280x720, explicit 30 FPS); source commits recorded in kuluu-next-fk50.15.4",
+   "identity": "november",
+   "reason": "Post-fix Kuluu prints the expected mode-121 lines and toggles the cap through the recorded visible/hidden sequence. The same-day reference pair shows matching states."
   },
   {
    "family": "equipment",
