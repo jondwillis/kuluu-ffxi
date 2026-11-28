@@ -39,10 +39,10 @@ pub fn ability_file_id(ability_id: u32, animation: Option<u16>) -> Option<u32> {
     Some(ABILITY_FILE_TABLE_OFFSET + index as u32)
 }
 
-// research/xim MobAbilityTable.kt getFileTableOffset - a mob skill's animation id (LSB
-// mob_skills.mob_anim_id, carried per result in s2c 0x028 category 11) is an FTABLE index with a
-// range-dependent base. The DAT at that index holds the skill's `main` routine, whose Motion stage
-// names the caster's own `sp??` clip. Pet skills (category 13) share the table.
+// A mob skill's animation id (LSB mob_skills.mob_anim_id, carried per result in s2c 0x028
+// category 11) is an FTABLE index with a range-dependent base. The DAT at that index holds the
+// skill's `main` routine, whose Motion stage names the caster's own `sp??` clip. FFXiMain.dll
+// 30261102_0 VA 0x100A9430 bands only this base; pet skills use `pet_skill_file_id`.
 // (exclusive upper bound of the animation range, file-table base) per band.
 pub const MOB_SKILL_FILE_TABLE_BANDS: [(u32, u32); 4] = [
     (0x200, 0x0F3C),
@@ -59,6 +59,14 @@ pub fn mob_skill_file_id(animation: u16) -> u32 {
         .find(|(upper, _)| a < *upper)
         .unwrap_or(MOB_SKILL_FILE_TABLE_BANDS[MOB_SKILL_FILE_TABLE_BANDS.len() - 1]);
     a + base
+}
+
+// FFXiMain.dll 30261102_0 VA 0x100A8CF0: category 13 (pet skill finish) selects this base, and the
+// effect dispatcher adds the whole animation index without the mob-skill bands.
+pub const PET_SKILL_FILE_TABLE_OFFSET: u32 = 0xC0EF;
+
+pub fn pet_skill_file_id(animation: u16) -> u32 {
+    PET_SKILL_FILE_TABLE_OFFSET + u32::from(animation)
 }
 
 // FFXiMain.dll 30261102_0 VA 0x1035CC3C: the spell animation index of each add-effect kind, read
@@ -139,6 +147,16 @@ mod tests {
         assert_eq!(mob_skill_file_id(b1 as u16), base2 + b1);
         assert_eq!(mob_skill_file_id((b2 - 1) as u16), base2 + b2 - 1);
         assert_eq!(mob_skill_file_id(b2 as u16), base3 + b2);
+    }
+
+    #[test]
+    fn pet_skill_file_id_adds_the_animation_without_bands() {
+        let [(first_band_end, _), ..] = MOB_SKILL_FILE_TABLE_BANDS;
+        assert_eq!(pet_skill_file_id(3), 0xC0EF + 3);
+        assert_eq!(
+            pet_skill_file_id(first_band_end as u16),
+            0xC0EF + first_band_end
+        );
     }
 
     #[test]

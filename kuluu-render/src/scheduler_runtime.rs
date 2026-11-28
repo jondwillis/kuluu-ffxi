@@ -3398,12 +3398,11 @@ pub fn action_dat_file_id(
         CATEGORY_ITEM_FINISH => item_file_id(animation?),
         CATEGORY_MAGIC_FINISH => ffxi_vocab::action_anim::spell_file_id(action_id, animation),
         CATEGORY_ABILITY_FINISH => ffxi_vocab::action_anim::ability_file_id(action_id, animation),
-        // research/xim MobAbilityTable.kt getFileTableOffset - mob skills (category 11) and pet
-        // skills (category 13) key the effect DAT by the result's animation index with a range-
-        // dependent base; that DAT's `main` plays the caster's own sp?? clip.
-        CATEGORY_MOB_SKILL_FINISH | CATEGORY_PET_SKILL_FINISH => {
-            Some(ffxi_vocab::action_anim::mob_skill_file_id(animation?))
-        }
+        // Mob skills (category 11) and pet skills (category 13) key the effect DAT by the
+        // result's animation index on separate bases; that DAT's `main` plays the caster's own
+        // sp?? clip.
+        CATEGORY_MOB_SKILL_FINISH => Some(ffxi_vocab::action_anim::mob_skill_file_id(animation?)),
+        CATEGORY_PET_SKILL_FINISH => Some(ffxi_vocab::action_anim::pet_skill_file_id(animation?)),
         // RangedFinish (2) carries no effect DAT: research/xim EffectDisplayer.kt
         // displaySkill returns early for the ranged attack ("Displayed as an
         // auto-attack"); the shot is the actor's own `ls??` routine, which "shlg"
@@ -3679,6 +3678,13 @@ pub fn dispatch_action_started(
         ) else {
             continue;
         };
+        tracing::debug!(
+            target: "kuluu_render::scheduler_runtime",
+            file_id,
+            action_kind,
+            ?animation,
+            "action effect DAT"
+        );
 
         match cache.lru.get_and_promote(file_id) {
             Some(parsed) => {
@@ -6027,9 +6033,8 @@ mod tests {
         );
     }
 
-    // whirl_claws (mob skill 259) arrives as category 11 with animation 3; the effect DAT's file
-    // id is the range-dependent base plus that index (research/xim resource/table/MobAbilityTable.kt
-    // getFileTableOffset).
+    // Whirl Claws (mob skill 259) arrives as category 11 with animation 3 and keys the banded
+    // mob-skill base. A category 13 pet skill with the same animation keys the pet-skill base.
     #[test]
     fn mob_skill_categories_key_the_effect_dat_by_animation() {
         assert_eq!(
@@ -6038,7 +6043,7 @@ mod tests {
         );
         assert_eq!(
             action_dat_file_id(259, Some(3), 13, None, None),
-            Some(0x0F3C + 3)
+            Some(0xC0EF + 3)
         );
         assert_eq!(
             action_dat_file_id(259, None, 11, None, None),
@@ -6132,6 +6137,31 @@ mod tests {
         let bytes = read_dat(file_id).expect("Hume Wasp Sting DAT is installed");
         let (schedulers, _, _) = parse_action_bytes(&bytes);
         assert!(schedulers.iter().any(|s| &s.name == b"main"));
+    }
+
+    /// Pet skill animations 0..=185 name installed effect DATs with a `main` routine on the
+    /// pet-skill base, so a category 13 finish in that block draws its effect.
+    #[test]
+    fn installed_pet_skill_effects_carry_a_main_routine() {
+        const PET_SKILL: u8 = ffxi_proto::melee::CATEGORY_PET_SKILL_FINISH;
+        if read_dat(GLOBAL_EFFECT_DIR_FILE_ID).is_none() {
+            return;
+        }
+        let missing: Vec<u16> = (0..=185u16)
+            .filter(|&animation| {
+                let file_id =
+                    action_dat_file_id(0, Some(animation), PET_SKILL, None, None).unwrap();
+                let Some(bytes) = read_dat(file_id) else {
+                    return true;
+                };
+                let (schedulers, _, _) = parse_action_bytes(&bytes);
+                !schedulers.iter().any(|s| &s.name == b"main")
+            })
+            .collect();
+        assert!(
+            missing.is_empty(),
+            "pet animations without a main: {missing:?}"
+        );
     }
 
     /// Every animation 1..=254 names an installed effect DAT with a `main` routine on the shared
