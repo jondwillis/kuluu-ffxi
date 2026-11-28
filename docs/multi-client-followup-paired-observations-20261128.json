@@ -1,0 +1,136 @@
+{
+ "title": "Multi-client follow-up paired observations (survey-8409-p)",
+ "date": "2026-11-28",
+ "worker": "survey-8409-p",
+ "identities": {
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "local_changes": "none",
+   "game": "30261102_0",
+   "ffximain_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+   "app": "build/reference-november/build/Final Fantasy XI.app",
+   "app_executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+   "profile": "launcher baseline (scripts/run-reference.py --reference-profile baseline --accept-agreement), 1280x720, fps divisor 2, no texture/DAT overrides, nameplates off; live_verified false",
+   "manifests": [
+    "artifacts/survey-8409-p/ref1/reference-profile.json (launch baseline-lvgr4aus)",
+    "artifacts/survey-8409-p/ref2/reference-profile.json (launch baseline-73unqhvp)"
+   ],
+   "control_port": 54394,
+   "audio": "SDL dummy (no device); no null-sink sound log"
+  },
+  "kuluu": {
+   "executable": "target/idx-survey-8409/debug/kuluu",
+   "binary_sha256": "be28b1e6ca019a18a9a9dc2a956dee938606057dfe0d600165e44b6fe1c2569c",
+   "source_commit": "2d765263f3228f6b422d536288292ca01a0159fa (reused unchanged; not rebuilt)",
+   "graphics": "--graphics-profile saved; private HOME seeded with run-client minimal-ui Reference Minimum 30 FPS settings (k1/effective-graphics.json)",
+   "menu_profile": "baseline",
+   "window": "1280x720 (2560x1440 captures)",
+   "key_drive_port": 9801,
+   "identity_file": "artifacts/survey-8409-p/k1/identity.json"
+  },
+  "server": "xi-trial local LSB (OrbStack containers xi-trial-*)"
+ },
+ "fixture": {
+  "characters": "Reference Surveyref (char 9, acct 1006, SCH99/WHM49, Anonymous); Kuluu Surveynat (char 10, acct 1007, NIN99/WHM49). Both inventories full at start (30/30 plus gil).",
+  "zones": "West Ronfaure (100) for treasure-pool cases; Northern San d'Oria (231) for emote bursts, reference at setPos(3,0,80,0) and Kuluu at setPos(9,0,80,128), facing each other 6 yalms apart.",
+  "snapshot": "artifacts/survey-8409-p/fixture/before.sql sha256 ee873480edf338a695c5ba55015a63e82395d71bf500f195e0c5fca7f0d326fa (drv/dump.sh: all character-scoped tables for chars 9, 10, 15, 16 plus accounts_parties, char_blacklist, accounts_friends, linkshells, accounts_messages, accounts_profile)",
+  "mutations": "!setbag 35/40 and five Onion Swords (16534) per character; three Bronze Caps (12448) added to the pool with !addtreasure; party formed; GM !pos/setPos moves. Offline staging for a later linkshell case (not run): linkshells rows 18 'Surveypa' and 19 'Surveypb' and type-1 Linkshell items in chars 15 slot 41 and 16 slot 54 (drv/lsenc.py encodes the name).",
+  "restore": "artifacts/survey-8409-p/fixture/restore.sql (child tables DELETE/INSERT from the snapshot, chars by UPDATE only, linkshell rows 18/19 deleted); artifacts/survey-8409-p/fixture/after-restore.sql is byte-identical to before.sql (same sha256). All four characters offline.",
+  "constraints": "no !addtime; no GM useMobAbility or !mobskill"
+ },
+ "drivers": "artifacts/survey-8409-p/drv (pair.py: one input then both frames and both chat streams to cases/<case>/; burst.py: emote send then alternating captures on both clients; sheet.py: contact sheets; knat.py/k.py Kuluu owner; r.py/rk.py reference control)",
+ "cases": [
+  {
+   "id": "treasure-full-bag-lot-refusal",
+   "gap": "items: Full inventory: Treasure Pool result for a winning recipient with no free slot",
+   "inputs": [
+    "party (reference leader)",
+    "reference '!addtreasure 12448'",
+    "each client: F2 on the member, Enter, Treasure, Enter on Bronze Cap, Cast Lot, with a full inventory"
+   ],
+   "frames": [
+    "artifacts/survey-8409-p/cases/tp/r-pool.png",
+    "artifacts/survey-8409-p/cases/tp/r-popup.png",
+    "artifacts/survey-8409-p/cases/tp/r-lotfull.png",
+    "artifacts/survey-8409-p/k1/tp-k-tcmd.png",
+    "artifacts/survey-8409-p/k1/tp-k-lotfull.png"
+   ],
+   "reference": "Target command rows Chat, Magic, Abilities, Trust, Items, Trade, Treasure, Check. Cast Lot with a full bag prints 'You cannot cast lots. Your inventory is full.' (mode 123, pink-red glyphs about 240,112,144); no lot is sent; the pool window stays open.",
+   "kuluu": "Same rows and pool window. Same text, drawn in the system yellow (about 240,240,128); no lot is sent; the window stays open.",
+   "outcome": "different (colour only), needs-fix"
+  },
+  {
+   "id": "treasure-full-bag-winner",
+   "gap": "items: Full inventory: Treasure Pool result for a winning recipient with no free slot",
+   "inputs": [
+    "winner '!setbag 35' (5 free slots), Cast Lot",
+    "winner fills the bag with five '!additem 16534'",
+    "other member passes",
+    "roles swapped with a second Bronze Cap"
+   ],
+   "frames": [
+    "artifacts/survey-8409-p/cases/tp/award-pair.png",
+    "artifacts/survey-8409-p/cases/tp/r-award.png",
+    "artifacts/survey-8409-p/k1/tp-k-pass.png",
+    "artifacts/survey-8409-p/cases/tp-r-pass-kaward/chat.json",
+    "artifacts/survey-8409-p/cases/tp-k-pass-award/chat.json"
+   ],
+   "reference": "Lot line 'Surveyref's lot for the bronze cap: 434 points.' After the pass both members print 'You do not meet the requirements to obtain the bronze cap.' and 'Bronze cap lost.' (mode 121, item names highlighted); the pool empties and the window closes to Commands without the Treasure row.",
+   "kuluu": "Same lot line, same two result lines on both clients in both roles, item names highlighted, window closes to Commands without the Treasure row, cursor on Check.",
+   "outcome": "matched (mode-121 base colour differs as already tracked by kuluu-next-ynvc)"
+  },
+  {
+   "id": "treasure-free-slot-control",
+   "inputs": [
+    "reference '!setbag 40', third Bronze Cap, reference Cast Lot, Kuluu Pass"
+   ],
+   "frames": [
+    "artifacts/survey-8409-p/cases/tp-control/chat.json",
+    "artifacts/survey-8409-p/k1/tp-k-pass3.png"
+   ],
+   "reference": "'Surveyref's lot for the bronze cap: 275 points.' then 'Surveyref obtains a bronze cap.' (mode 127).",
+   "kuluu": "Same two lines.",
+   "outcome": "control; consistent with the existing matched row 'combat: Treasure pool lot and pass in a party'"
+  },
+  {
+   "id": "emote-own-view-bursts",
+   "gap": "communication: Own-view motions for the remaining 42 emotes, including a frontal /slap replay",
+   "inputs": "Each emote sent by the reference (4.5 s) then by Kuluu (6 s, typed); both clients capture alternately at about 0.4-1.4 s cadence (drv/burst.py). Completed for 24 emotes: amazed angry blush bow cheer clap comfort cry dance dance1 dance2 dance3 dance4 disgusted doubt doze farewell fume goodbye grin huh hurray joy kneel. Stopped for wrap-up before laugh..yes.",
+   "frames": [
+    "artifacts/survey-8409-p/cases/burst/<r|k>-<emote>/",
+    "artifacts/survey-8409-p/cases/sheets/<emote>.png (row 1 reference own view, row 2 Kuluu observer, row 3 Kuluu own view, row 4 reference observer)"
+   ],
+   "reviewed": {
+    "amazed": "both own views raise and open the arms; reference 1.5-3.0 s after send, Kuluu 1.9-3.1 s after the typed Enter. matched",
+    "farewell": "both own views wave the raised right arm (reference about 2.3 s, Kuluu 2.0-2.9 s). matched",
+    "doze, dance, grin": "no body motion visible from the rear camera in either client across the burst; not decided (doze nod and grin are head or face motion; rear view cannot show them)"
+   },
+   "unreviewed": "Sheets for the other 19 captured emotes are not yet compared; 23 emotes, /upset, /yes and the frontal /slap own view were not captured.",
+   "observer_note": "Kuluu's observer frames of the reference actor are partly hidden behind Kuluu's own nameplate and model at this placement; observer comparison needs an offset placement."
+  },
+  {
+   "id": "reference-hang-tab-on-colocated-mob",
+   "inputs": [
+    "reference '!mobhere 17186876' (Forest Hare placed on the reference character's position)",
+    "reference Tab twice"
+   ],
+   "frames": [
+    "artifacts/survey-8409-p/ref1/hang-sample.txt"
+   ],
+   "reference": "The game thread stopped answering control and ran at 100% CPU in guest code (f_1015a270 -> f_10083b40 -> f_10083430, funcs_009.c); no recovery after 3 minutes or after the server despawned the mob. The owned process was terminated (forced exit); the server dropped the session without FFXI-3201 on relaunch.",
+   "kuluu": "Not tried in this geometry.",
+   "outcome": "suspected reference translation defect or original-game loop; not investigated further"
+  }
+ ],
+ "blocked_or_not_run": {
+  "party: Invitation timeout lines for both sides": "Server cannot produce it: /server/settings/default/*.lua and /server/scripts have no invitation expiry setting or script, and xi_map strings carry no invite-expiry text; survey-8409-k and 61fc saw no expiry after 100 s.",
+  "chat: call sounds, tell chime; party: invite sound": "Silent sound-log reference (kuluu-next-zm81.1, in progress under implement-a221) is not available.",
+  "combat: AoE one line per target": "Started and abandoned: a !mobhere hare plus !tp 3000 printed 'You lose sight of the Forest Hare.' in Kuluu and no TP move; the earlier reference hang came from the same staging. Abilities (Warcry with a WAR subjob) and enemy AoE remain.",
+  "not run (wrap-up)": "Assist delivery, Friend List, Linkshell pearlsack and /breaklinkshell (shells staged then removed), mute list, Party Request, Search comment, trade to a partner already trading, Auto-Translate backspace, full-screen log character menu, speaker windows, same-account delivery marker, alliance /acmd leader/kick and three-party F-key selection, /upset and /yes own view, observer re-run."
+ },
+ "leads": {
+  "mute_list_route": "help75-dump lines 1043-1052 show the mute list is an Assist-channel moderation action: the log-line character menu offers 'Add to the Mute list?', 'Give a thumbs up?', and mentor/GM 'Issue a warning?' and 'Prohibit target player from chatting on Assist channels.' xi_map logs '{} was muted by player ID {}'.",
+  "assist_eligibility": "xi_map uses char vars '[ASSIST]Eligible', '[ASSIST][Warnings]Cooldown', '[ASSIST][ThumbsUp]Cooldown' and '[ASSIST][Evaluations]*'; main.lua ASSIST_CHANNEL_ENABLED true, membership 240 h, returnee gap 48 days.",
+  "disposable_linkshell": "Insert a linkshells row, then a char_inventory Linkshell (513) row with extra = lsid u32 LE, 0000, colour u16 LE, type 01, 6-bit name (drv/lsenc.py) padded to 24 bytes, and signature = name, while the owner is offline; '!givels <name> <player>' makes pearls."
+ }
+}
