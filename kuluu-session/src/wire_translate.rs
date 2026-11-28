@@ -864,29 +864,22 @@ pub fn vec3_to_wire(v: Vec3) -> wire::Vec3 {
     }
 }
 
-// MOUNTTYPE, vendor/server/src/map/entities/base_entity.h. Noble Chocobo
-// is a chocobo despite sitting at the far end of the enum — the server routes it
-// through ANIMATION_CHOCOBO like the plain one
-// (char_entity.cpp, CCharEntity::tryStartNextEvent).
-const MOUNT_CHOCOBO: u8 = 0;
-const MOUNT_NOBLE_CHOCOBO: u8 = 34;
-
-/// The mount an entity is riding, from the pair of fields that only mean
-/// something together: the animation byte says *whether*, the mount index says
-/// *which*, and the index keeps its last value after a dismount
-/// (vendor/server/src/map/packets/char_update.cpp, CCharUpdatePacket::updateWith).
+/// The mount an entity is riding. The status byte alone decides chocobo or
+/// mount: FFXiMain.dll 30261102_0 tests status 5 for the chocobo (VA 0x10095680)
+/// and 0x55 for any other mount (VA 0x100956A0), and never reads the mount index
+/// to choose between them. The index only names which mount, and it keeps its
+/// last value after a dismount.
 pub fn mount_to_wire(animation: u8, mount_id: u8) -> Option<wire::Mount> {
-    if !ffxi_proto::decode::animation::is_mounted(animation) {
-        return None;
-    }
-    Some(match mount_id {
-        MOUNT_CHOCOBO | MOUNT_NOBLE_CHOCOBO => wire::Mount::Chocobo {
+    use ffxi_proto::decode::animation::{CHOCOBO, MOUNT};
+    match animation {
+        CHOCOBO => Some(wire::Mount::Chocobo {
             // The colour lives in CustomProperties, which 0x037 has no room for
             // and which only a Personal Chocobo ever sets; a rented one is yellow.
             colour: wire::ChocoboColour::default(),
-        },
-        mount_id => wire::Mount::Other { mount_id },
-    })
+        }),
+        MOUNT => Some(wire::Mount::Other { mount_id }),
+        _ => None,
+    }
 }
 
 pub fn entity_to_wire(e: &Entity) -> wire::Entity {
@@ -1332,25 +1325,26 @@ mod tests {
     fn mount_is_read_from_the_animation_byte_not_the_stale_mount_index() {
         use ffxi_proto::decode::animation;
 
-        // LSB leaves Flags6.MountIndex set after a dismount, so the index alone
-        // would keep a phantom mount under the player forever.
-        assert_eq!(mount_to_wire(animation::NONE, MOUNT_NOBLE_CHOCOBO), None);
+        // The index stays set after a dismount, so it alone would keep a
+        // phantom mount under the player forever.
+        assert_eq!(mount_to_wire(animation::NONE, 34), None);
         assert_eq!(mount_to_wire(animation::ATTACK, 17), None);
 
-        // Both chocobo ids route to the chocobo model family; everything else
-        // carries its MOUNTTYPE through untouched.
-        assert!(matches!(
-            mount_to_wire(animation::CHOCOBO, MOUNT_CHOCOBO),
-            Some(wire::Mount::Chocobo { .. })
-        ));
-        assert!(matches!(
-            mount_to_wire(animation::CHOCOBO, MOUNT_NOBLE_CHOCOBO),
-            Some(wire::Mount::Chocobo { .. })
-        ));
-        assert_eq!(
-            mount_to_wire(animation::MOUNT, 17),
-            Some(wire::Mount::Other { mount_id: 17 })
-        );
+        // The chocobo status draws the chocobo whatever the index says.
+        for index in [0, 2, 34] {
+            assert!(matches!(
+                mount_to_wire(animation::CHOCOBO, index),
+                Some(wire::Mount::Chocobo { .. })
+            ));
+        }
+        // The mount status never falls back to a chocobo, even on index 0 or 34:
+        // a remote Raptor rider whose index reads 0 still rides a mount model.
+        for index in [0, 2, 17, 34] {
+            assert_eq!(
+                mount_to_wire(animation::MOUNT, index),
+                Some(wire::Mount::Other { mount_id: index })
+            );
+        }
     }
 
     #[test]

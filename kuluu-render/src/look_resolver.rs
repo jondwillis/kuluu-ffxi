@@ -224,12 +224,8 @@ pub fn dispatch_mount_models(
             // Every non-chocobo mount is an ordinary NPC-shaped model, in one
             // contiguous file-table block ordered by MOUNTTYPE.
             kuluu_snapshot::Mount::Other { mount_id } => {
-                let Some(file_id) = mount_dat_id(mount_id) else {
-                    warn!("mount id {mount_id} is outside the mount model block");
-                    continue;
-                };
                 crate::ffxi_actor_render::ActorSubject::Npc {
-                    file_id,
+                    file_id: mount_dat_id(mount_id),
                     graph_size: 0,
                 }
             }
@@ -245,16 +241,15 @@ pub fn dispatch_mount_models(
     }
 }
 
-/// File table index of a non-chocobo mount's model. The block runs from
-/// `MOUNT_QUEST_RAPTOR` (the first `MOUNTTYPE` with a model here) upward, one
-/// file per id — verified against the retail DAT 2026-08-04: 0x19131 raptor,
+/// File table index of a non-chocobo mount's model: one file per mount index
+/// from 0x19131, verified against the retail DAT 2026-08-04 (0x19131 raptor,
 /// 0x19133 tiger, 0x19136 bomb, 0x19141 hippogryph, each carrying a `moun`
-/// chunk. Both chocobo ids are absent, hence `checked_sub`.
-/// research/xim poc/game/event/ActorMountEvent.kt, ActorMountEvent.apply.
-fn mount_dat_id(mount_id: u8) -> Option<u32> {
+/// chunk). FFXiMain.dll 30261102_0 loads 0x19131 + (index - 1), and 0x19131 for
+/// index 0 (VA 0x100D33AC..0x100D33DE with the file rule at VA 0x100C5270).
+fn mount_dat_id(mount_id: u8) -> u32 {
     const MOUNT_BLOCK_BASE: u32 = 0x0001_9131;
     const FIRST_MODELLED_MOUNT: u8 = 1;
-    Some(MOUNT_BLOCK_BASE + u32::from(mount_id.checked_sub(FIRST_MODELLED_MOUNT)?))
+    MOUNT_BLOCK_BASE + u32::from(mount_id.saturating_sub(FIRST_MODELLED_MOUNT))
 }
 
 /// Dispatches look-driven model loads. Every PC part is named by the wired
@@ -687,7 +682,7 @@ mod tests {
     }
 
     #[test]
-    fn mount_dat_id_maps_the_block_and_rejects_the_chocobo_ids() {
+    fn mount_dat_id_maps_the_block_from_index_one() {
         /// Verified against the retail DAT 2026-08-04 by dumping each file's
         /// skeleton chunk: the block is MOUNTTYPE-ordered from QUEST_RAPTOR.
         /// The base stays literal here: it is the dump's second source, not
@@ -695,15 +690,14 @@ mod tests {
         const MOUNT_BLOCK_BASE_PINNED: u32 = 0x0001_9131;
         assert_eq!(
             mount_dat_id(1),
-            Some(MOUNT_BLOCK_BASE_PINNED),
+            MOUNT_BLOCK_BASE_PINNED,
             "MOUNT_QUEST_RAPTOR (wyve)"
         );
-        assert_eq!(mount_dat_id(3), Some(0x0001_9133)); // MOUNT_TIGER, "tige"
-        assert_eq!(mount_dat_id(17), Some(0x0001_9141)); // MOUNT_HIPPOGRYPH, "kiri"
+        assert_eq!(mount_dat_id(3), 0x0001_9133); // MOUNT_TIGER, "tige"
+        assert_eq!(mount_dat_id(17), 0x0001_9141); // MOUNT_HIPPOGRYPH, "kiri"
 
-        // MOUNT_CHOCOBO has no file here at all — it is a PC race config — so a
-        // chocobo must never reach this path.
-        assert_eq!(mount_dat_id(0), None);
+        // A mount status with index 0 loads the first file, as the reference does.
+        assert_eq!(mount_dat_id(0), MOUNT_BLOCK_BASE_PINNED);
     }
 
     #[test]
