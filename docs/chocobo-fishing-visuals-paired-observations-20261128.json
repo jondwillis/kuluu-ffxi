@@ -1,0 +1,151 @@
+{
+ "actor": "survey-8409-o",
+ "date_utc": "2026-11-28",
+ "scope": "Paired trials for census-triage-8409 o-gaps (chocobo activities, world rendering, fishing, mouse pointer). Run interrupted by a usage-limit pause (Kuluu client k1 ended on its bounded lease; relaunched as k2) and then by a user wrap-up request.",
+ "proposals": "artifacts/census-triage-8409/survey-8409-o-proposals.json",
+ "reference": {
+  "commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "working_tree": "clean",
+  "app_executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+  "profile": "scripts/run-reference.py --reference-profile baseline (launch baseline-qgttalyl; FFXI_FX*=0, empty texture overrides, control addon only, no-device audio)",
+  "control_port": 54392,
+  "character": "Shadecheck (char 7, account 1004)",
+  "window_pixels": [
+   1280,
+   720
+  ]
+ },
+ "kuluu": {
+  "commit": "2d765263f3228f6b422d536288292ca01a0159fa",
+  "executable": "target/idx-survey-8409/debug/kuluu",
+  "executable_sha256": "be28b1e6ca019a18a9a9dc2a956dee938606057dfe0d600165e44b6fe1c2569c",
+  "settings": "--graphics-profile saved with explicit Minimum-class settings at 30 FPS (requested == effective, see k1/k2 effective-graphics.json), baseline menu profile, 1280x720 logical (2560x1440 captures), hidden window, muted",
+  "identity_receipts": [
+   "artifacts/survey-8409-o/k1/identity.json",
+   "artifacts/survey-8409-o/k2/identity.json"
+  ],
+  "character": "Shadenative (char 8, account 1005)",
+  "key_drive_port": 9694
+ },
+ "game": {
+  "version": "30261102_0",
+  "FFXiMain.dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb"
+ },
+ "server": "xi-trial (OrbStack LSB, map container restarted ~1 h before the run). FISHING_ENABLE=true (settings/map.lua), FISHING_SKILL_MULTIPLIER=1.0, AUTO_FISHING_CONTEST=true with an ACCEPTING contest (fish 4469 Giant Catfish, size, greatest), ENABLE_CHOCOBO_RAISING=true, ENABLE_CHOCOBO_RACING=true, ENABLE_HELM_WAIT=false. Natural clock only (no !addtime).",
+ "fixture": {
+  "snapshot": "artifacts/survey-8409-o/fixture/before.sql.private sha256 993b2d7f51f5119bff92fd9352d7c2e30e65f93b89478cb387324a88f714fa21 (32 tables, chars 7 and 8)",
+  "staging": [
+   "offline SQL: both at Selbina 46,1.04,-47.5 (zone 248); char 8 Willow Fishing Rod and 12 Little Worm in slots 20/21, equipped (drv/stage1.sql)",
+   "GM: !setskill fishing 30 (both), !additem 17399 Sabiki Rig (both), !additem 17391 (Kuluu after its rod broke), !exec player:setPos(...) for heading, !pos to Beaucedine Glacier (111), Kuluu !changejob whm 99, !additem 21077 Mjollnir (both), !gotoid to two mobs"
+  ],
+  "restore": "drv/fixture.py restore --apply with both accounts offline: PASS, exact rows restored across 32 tables, post-restore diff empty (artifacts/survey-8409-o/fixture/restore-result.json)"
+ },
+ "shared_server_memory_edits": [],
+ "cases": [
+  {
+   "id": "fish-catch",
+   "gap": "craft: Fishing: successful catch line and fish added",
+   "inputs": "Selbina dock; Willow rod; Sabiki Rig; fishing skill 30; /fish repeated (ref drv/rfish.py presses the on-screen arrow and Enter when the Fish bar empties; Kuluu drv/kfish.py follows fishing_progress arrows)",
+   "reference": "'Something caught the hook!' / 'You have a bad feeling about this one.' then 'Shadecheck caught 2 bastore sardines!' (item name highlighted); client inventory slot 17 = 4360 x2 (xi.game.item getter)",
+   "kuluu": "Same hook and feeling lines; 'Shadenative caught 2 bastore sardines!' and 'Shadenative caught a bastore sardine!' (item highlighted); inventory slots 20 (4360 x2), 22 (x1), 23 (x2) from inventory_updated",
+   "other_player": "Both clients print the other character's catch lines ('Shadecheck caught a cobalt jellyfish!', 'Shadenative caught a rusty subligar!') in the same order",
+   "frames": [
+    "artifacts/survey-8409-o/cases/fish/s1-*",
+    "artifacts/survey-8409-o/cases/fish/t2-*",
+    "artifacts/survey-8409-o/cases/fishlog3/chat.json",
+    "artifacts/survey-8409-o/cases/fishlog2/chat.json"
+   ],
+   "outcome": "matched"
+  },
+  {
+   "id": "fish-bait-lure",
+   "gap": "craft: Fishing: bait consumption, lure retained and incompatible bait refusal",
+   "reference": "Little Worm 12 unchanged after a cobalt jellyfish and a rusty bucket catch; Sabiki Rig retained after the sardine catch (inventory 13:17396x12, 16:17399x1). Line-break bait loss on the same fixture and pin: docs/craft-commerce-paired-observations-20261128.json case fishing (bait 12 -> 7 over five lost bites).",
+   "kuluu": "Little Worm unchanged on catches (rusty subligar, rusty bucket), decremented on each 'Your line breaks.' and on 'Your rod breaks.' (12 -> 11 -> 10 -> 8); Sabiki Rig retained over three sardine catches and removed after 'Your line breaks.'",
+   "not_run": "incompatible bait refusal; /fish with no rod in the reference (Kuluu printed nothing for /fish after its rod broke)",
+   "outcome": "consumption/retention matched; refusal unrun"
+  },
+  {
+   "id": "fish-other-kuluu-only",
+   "reference": "not observed this session",
+   "kuluu": "'Your rod breaks.' then Broken Willow Rod (485) added and rod removed; quus fight: 'Your keen angler's senses tell you that this is the pull of a quus!', 'You don't know how much longer you can keep this one on the line...' then 'You lost your catch.'",
+   "frames": [
+    "artifacts/survey-8409-o/cases/fish/t3-c1-k-*",
+    "artifacts/survey-8409-o/cases/fish/ks1.log",
+    "artifacts/survey-8409-o/cases/rodbreak/chat.json"
+   ],
+   "outcome": "unpaired; leads for gathering-break and fishing rows"
+  },
+  {
+   "id": "fish-skill-level-line",
+   "inputs": "!setskill fishing 30 on both",
+   "reference": "'Shadecheck's fishing skill reaches level 30.' (lower-case skill name)",
+   "kuluu": "'Shadenative's Fishing skill reaches level 30.' (capitalised)",
+   "frames": [
+    "artifacts/survey-8409-o/cases/setskill/chat.json"
+   ],
+   "outcome": "different, needs-fix (lower-case skill names, kuluu-next-ynvc)",
+   "note": "No natural fishing skill-up occurred at skill 30 (catches were below skill), so the skill-up line itself is not paired."
+  },
+  {
+   "id": "sun-disk",
+   "gap": "world-render: Sun disk and lens flare: elements, visibility and occlusion by scenery",
+   "inputs": "Selbina dock, both !exec player:setPos(46,1.04,-47.5,128) then one numpad8 step; Vana'diel 16:27 natural; level view, then Up x6 (ref) / x15 (Kuluu); Kuluu camera then turned left in 12-press steps",
+   "reference": "Bright sun disk with large glow at the top centre of the west-facing level view; also low in the WNW at 17:25 during the water walk",
+   "kuluu": "No sun in the same west view; a soft disk with rays and a faint ring found about 40 degrees further left (south-west) with the camera tilted up",
+   "frames": [
+    "artifacts/survey-8409-o/cases/sunW0",
+    "artifacts/survey-8409-o/cases/sunW1",
+    "artifacts/survey-8409-o/k2/ksweep1.png",
+    "artifacts/survey-8409-o/cases/sunE",
+    "artifacts/survey-8409-o/cases/sunU1",
+    "artifacts/survey-8409-o/cases/sunU2"
+   ],
+   "outcome": "different, needs-fix kuluu-next-fk50.60 (position); flare-ring elements and occlusion not compared"
+  },
+  {
+   "id": "water-walk",
+   "gap": "world-render: Footstep Effects: footprints on snow and ripples in shallow water",
+   "inputs": "Selbina dock shallow water facing west, numpad8 held 3 s on both (drv/walkcap.py), capture at 1.6 s",
+   "reference": "Concentric ripple rings spread and trail behind the running character's feet",
+   "kuluu": "No ripple rings around or behind the running character; only the standing ring seen at arrival",
+   "frames": [
+    "artifacts/survey-8409-o/cases/wwater/r.png",
+    "artifacts/survey-8409-o/cases/wwater/k.png",
+    "artifacts/survey-8409-o/cases/start"
+   ],
+   "outcome": "different, needs-fix (kuluu-next-vdua)"
+  },
+  {
+   "id": "snow-walk",
+   "inputs": "Beaucedine Glacier -24.351,-60.421,-114.215; numpad8 held 3.5 s on both",
+   "reference": "No footprint decal distinguishable at 1280x720; dark blotches are terrain texture present before walking",
+   "kuluu": "Same terrain blotches before and after; no footprint decal distinguishable",
+   "frames": [
+    "artifacts/survey-8409-o/cases/snow0",
+    "artifacts/survey-8409-o/cases/wsnow"
+   ],
+   "outcome": "inconclusive; needs a close camera or before/after over fresh snow"
+  },
+  {
+   "id": "relic-glow",
+   "gap": "world-render: Relic/Empyrean weapon glow (Weapon Effect)",
+   "inputs": "Both WHM99 with Mjollnir (21077, Mjollnir 119 III) in main; sheathed idle at Beaucedine; /attack on a Bat Eye (ref engaged; Kuluu target lost) then Tundra Tiger ('Unable to see the Tundra Tiger.' on both)",
+   "reference": "Engaged frame shows coloured vertical streaks near the character (relic4/relic2 r.png); not yet attributed to the weapon",
+   "kuluu": "Not engaged; cyan vertical streaks near the character in relic2 k.png, unattributed",
+   "frames": [
+    "artifacts/survey-8409-o/cases/relic1",
+    "artifacts/survey-8409-o/cases/relic2",
+    "artifacts/survey-8409-o/cases/relic4"
+   ],
+   "outcome": "incomplete; no score"
+  }
+ ],
+ "not_run": {
+  "chocobo": "Circuit race entry/card/result, Chocobet, National races, raising care plan, Hot and Cold field dig, trophy combining, fodder ability reset: server Lua present (globals/hobbies/chocobo_racing/*, chocobo_raising/* with README NPC table and debug menu, chocobo_digging/logic.lua); not reached before wrap-up",
+  "fish_ranking": "Chenon (Selbina -13.472 -8.287 9.497) with ACCEPTING contest 4469; !addfish 4469 <len> <wt> available; not reached",
+  "zones": "Yorcia Weald, Temenos, Al Zahbi crowd, distortion effect: not reached",
+  "mouse_pointer": "needs visible windows and an OS capture that includes the cursor (screencapture -C); Kuluu runs hidden in this harness"
+ },
+ "cleanup": "Kuluu k1 ended on its 7200 s bounded lease during the usage pause (cleanup-failure.json with no errors, exit 0, account offline); k2 shut down normally (cleanup.json). Reference /shutdown unloaded the control addon but the process stayed in zone for >4 min (probably still engaged); the owned process 81791 was then sent SIGTERM and exited; the server session for account 1004 cleared after 60 s. Fixture restored exactly afterwards."
+}
