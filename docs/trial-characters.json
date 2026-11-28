@@ -22,7 +22,9 @@
     {"account": "sv6nat1114", "accid": 1017, "characters": [{"name": "Surveysixn", "charid": 21}], "credentials": "survey6-nat-login.json", "side": "kuluu", "pair": "sv6ref1114"},
     {"account": "sv7ref1114", "accid": 1018, "characters": [{"name": "Surveysevr", "charid": 22}], "credentials": "survey7-ref-login.json", "side": "any", "pair": "sv7nat1114"},
     {"account": "sv7nat1114", "accid": 1019, "characters": [{"name": "Surveysevn", "charid": 23}], "credentials": "survey7-nat-login.json", "side": "any", "pair": "sv7ref1114"},
-    {"account": "stored67a", "accid": 1020, "characters": [{"name": "Banktrial", "charid": 25}], "credentials": "storage-november-login.json", "side": "any"}
+    {"account": "stored67a", "accid": 1020, "characters": [{"name": "Banktrial", "charid": 25}], "credentials": "storage-november-login.json", "side": "any"},
+    {"account": "sv8ref1128", "accid": 1021, "characters": [{"name": "Lobbyrone", "charid": 26}, {"name": "Lobbyrtwo", "charid": 27}, {"name": "Lobbymithr", "charid": 30}], "credentials": "survey8-ref-login.json", "side": "reference", "pair": "sv8nat1128"},
+    {"account": "sv8nat1128", "accid": 1022, "characters": [{"name": "Lobbykone", "charid": 28}, {"name": "Lobbyktwo", "charid": 29}, {"name": "Lobbymithk", "charid": 32}], "credentials": "survey8-nat-login.json", "side": "kuluu", "pair": "sv8ref1128"}
   ],
   "excluded": [
     {"account": "verilight", "accid": 1000, "reason": "No agent credential file; treat as owned by the user."}

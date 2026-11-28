@@ -1,0 +1,335 @@
+{
+ "title": "Lobby and session lifecycle paired observations (survey-8409-m)",
+ "date": "2026-11-28",
+ "actor": "survey-8409-m",
+ "gap_set": "artifacts/census-triage-8409/m-gaps.json",
+ "identities": {
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "reference_dirty": "",
+   "game": "30261102_0",
+   "ffximain_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+   "app_binary": "build/reference-november/build/Final Fantasy XI.app/Contents/MacOS/Final Fantasy XI",
+   "app_binary_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+   "settings": "launcher.prepare_profile baseline; effective-settings.json match true for every run; 1280x720; fps divisor 2; nameplates off; ui-aspect off; draw distance 1x1; empty texture and DAT overrides; muted; no addons except the control addon",
+   "game_dir": "isolated per trial: symlinked install with private USER (--user-dir); PlayOnlineViewer dictionaries copied for the creator (r9)",
+   "control": "port 54388 (54389 for the second reference in the duplicate case) through tools/xi_mcp.py; window capture with screencapture -l for r11"
+  },
+  "kuluu": {
+   "commit": "2d765263f3228f6b422d536288292ca01a0159fa",
+   "binary": "target/idx-survey-8409/debug/kuluu",
+   "binary_sha256": "be28b1e6ca019a18a9a9dc2a956dee938606057dfe0d600165e44b6fe1c2569c",
+   "settings": "run-client.py, --graphics-profile saved seeded with Reference Minimum 30 FPS, --menu-profile baseline, FFXI_WINDOW_SIZE=1280x720, KULUU_WINDOW_HIDDEN=1, muted; key-drive 9788 (9789 second client); agent socket /tmp/survey-8409-m.sock"
+  },
+  "server": {
+   "name": "xi-trial",
+   "lsb_commit": "73e01519",
+   "CLIENT_VER": "30261006_0",
+   "VER_LOCK": 2,
+   "MAINT_MODE": 0,
+   "LOGIN_LIMIT": 0,
+   "note": "not restarted or reconfigured; the map process crashed once at 18:21:09Z from another session's 0xFE packet (gardenutils::CalculateResults) and auto-restarted"
+  }
+ },
+ "fixture": {
+  "accounts": [
+   {
+    "account": "sv8ref1128",
+    "accid": 1021,
+    "side": "reference",
+    "characters": [
+     [
+      "Lobbyrone",
+      26
+     ],
+     [
+      "Lobbyrtwo",
+      27
+     ],
+     [
+      "Lobbymithr",
+      30
+     ]
+    ]
+   },
+   {
+    "account": "sv8nat1128",
+    "accid": 1022,
+    "side": "kuluu",
+    "characters": [
+     [
+      "Lobbykone",
+      28
+     ],
+     [
+      "Lobbyktwo",
+      29
+     ],
+     [
+      "Lobbymithk",
+      32
+     ]
+    ]
+   }
+  ],
+  "provisioning": "artifacts/survey-8409-m/drv/provision.py (output fixture/provisioned.json); characters 30 and 32 created in-client during the creation case",
+  "baseline": "expansions 4094, features 253, gmlevel 5; chars 26/28 zone 230 (159,-2,158.7) rot 227; chars 27/29 zone 234 (49.495,0.872,-102.412) rot 0",
+  "staging": [
+   {
+    "case": "expansion",
+    "change": "accounts.expansions 4094->4086; chars 27/29 zone 50 (-34,0,-12)",
+    "snapshot": "artifacts/survey-8409-m/fixture/before-expansion.txt",
+    "restored": "UPDATE only; verified equal to snapshot"
+   },
+   {
+    "case": "shutdown countdown",
+    "change": "chars 26/28 gmlevel 5->0",
+    "snapshot": "artifacts/survey-8409-m/fixture/before-gmlevel.txt",
+    "restored": "UPDATE gmlevel=5; verified"
+   }
+  ],
+  "client_local": "reference USER dirs under r1/game/USER and Kuluu homes under k1/home are private to this survey"
+ },
+ "cases": [
+  {
+   "id": "roster-two",
+   "gap": "lobby: Character list with several characters: switch character and world",
+   "inputs": [
+    "sign in",
+    "roster with two characters",
+    "Down to the second",
+    "Escape",
+    "/logout from the world"
+   ],
+   "frames": [
+    "artifacts/survey-8409-m/r1/a01-list.png",
+    "artifacts/survey-8409-m/r1/a02-list-two.png",
+    "artifacts/survey-8409-m/k1/b01-list.png",
+    "artifacts/survey-8409-m/cases/p01.png"
+   ],
+   "reference": "16-slot grid; both models stand in the scene and the camera pans to the selected one; info block (name, World Nameless, Race, Job, Level, Area); help 'Select a character to play.'; Escape returns to the title; /logout returns to the title and the roster cursor resets to the first character",
+   "kuluu": "compact list with ids and Delete, '+ New character'; one preview model swaps; no info block; Down moves selection; /logout returns to the list",
+   "blocked": "world switch: single-world lobby (Nameless only); needs a multi-world provider"
+  },
+  {
+   "id": "settings-management",
+   "gap": "lobby: Settings Management (three gaps)",
+   "inputs": [
+    "numpad + (Options)",
+    "Enter on Save",
+    "Slot A",
+    "Yes",
+    "Save again (overwrite)",
+    "Load from empty Slot B",
+    "log in Lobbyrtwo after Load from Slot A",
+    "Shift+Alt+Ctrl+D on Lobbyrtwo: Escape, No, Yes",
+    "Save to Server"
+   ],
+   "frames": [
+    "artifacts/survey-8409-m/r1/a04-add.png",
+    "artifacts/survey-8409-m/r1/a06-save-open.png",
+    "artifacts/survey-8409-m/r1/a07-save-slotA-help.png",
+    "artifacts/survey-8409-m/r1/a09-reset-chord.png",
+    "artifacts/survey-8409-m/r1/a11-crop.png",
+    "artifacts/survey-8409-m/r1/a14-save-slotA-confirm.png",
+    "artifacts/survey-8409-m/r1/a17-crop.png",
+    "artifacts/survey-8409-m/r1/a18-load-empty-yes.png",
+    "artifacts/survey-8409-m/r2/f01-save-confirm.png",
+    "artifacts/survey-8409-m/r2/f03-save-result.png",
+    "artifacts/survey-8409-m/r2/f15-reset-result.png",
+    "artifacts/survey-8409-m/k1/b03-numpadadd.png",
+    "artifacts/survey-8409-m/k1/b05-reset-chord.png"
+   ],
+   "user_snapshots": [
+    "artifacts/survey-8409-m/r2/USER-after-logout1",
+    "artifacts/survey-8409-m/r2/USER-after-logout2",
+    "artifacts/survey-8409-m/r2/USER-before-load",
+    "artifacts/survey-8409-m/r2/USER-before-reset"
+   ],
+   "reference": "File Slot picker Server/Slot A-D with per-row help; save prompt names the character and slot with a timestamped slot line, default No; 'Settings file saved.'; empty slot 'Unable to load settings file. File not found.'; load copies acq.dat, cnf.dat, mcr.dat, mcr.sys, mcr.ttl, mcr_2.ttl and the second character then has the first character's options; reset prompt default No, Escape ignored, Yes 'Settings file deleted.' removes USER/<charid> only; Server slot 'Unable to save settings file.' at once; missing Viewer pub folder also gives 'Unable to save settings file.'",
+   "kuluu": "no Settings Management; numpad + and chords do nothing",
+   "blocked": "server slot round trip (no settings storage provider); per-category inclusion of equipment sets, map markers, tell history and AH bid sort not staged"
+  },
+  {
+   "id": "config-persistence",
+   "gap": "config: Config settings persist across logout and reload per character",
+   "inputs": [
+    "/ignorepet on",
+    "/hidetrust on",
+    "/groundtargetst 5",
+    "/timestamp on",
+    "/names off",
+    "/logout and log in again",
+    "log in character two",
+    "quit, relaunch, log in character one"
+   ],
+   "frames": [
+    "artifacts/survey-8409-m/cases/relog-log.png",
+    "artifacts/survey-8409-m/cases/two-log.png",
+    "artifacts/survey-8409-m/cases/reload.png",
+    "artifacts/survey-8409-m/cases/e01-02-grid.png",
+    "artifacts/survey-8409-m/cases/e05-grid.png",
+    "artifacts/survey-8409-m/k2/k2c-log.png",
+    "artifacts/survey-8409-m/r3/h01-reload.png"
+   ],
+   "reference": "relog keeps the four options and shows names again; character two has defaults and names shown; reload keeps the four options and shows names",
+   "kuluu": "relog keeps three options but loses timestamp and keeps names hidden; character two has defaults but names stay hidden; reload matches"
+  },
+  {
+   "id": "duplicate-login",
+   "gap": "session: Duplicate login: the older session is disconnected with a notice",
+   "inputs": [
+    "character in world in client A",
+    "client B logs in the same character (or another character on the same account)"
+   ],
+   "frames": [
+    "artifacts/survey-8409-m/r3/i01-older.png",
+    "artifacts/survey-8409-m/k4/i01-dup.png",
+    "artifacts/survey-8409-m/r4/j03-4s.png",
+    "artifacts/survey-8409-m/r4/j05-after-ok.png",
+    "artifacts/survey-8409-m/k3/j10-older-kuluu.png",
+    "artifacts/survey-8409-m/r3/k00.png",
+    "artifacts/survey-8409-m/k5/l02-dup-same-result.png"
+   ],
+   "reference": "newer: FFXI-3201 'Same character is already logged in. Please wait a few minutes before trying to reconnect.' OK -> title; older: 'bad packet' then FFXI-4001 'No response from the FINAL FANTASY XI server. Connection timed out. Press OK to shut down.' OK -> title",
+   "kuluu": "newer: 'Couldn't enter world / lobby select: lobby lpkt_next_login (view): server did not respond within 20s'; older: 60 s silence then 'Login failed / Disconnected from server'",
+   "unresolved": "in-process reference relog after a 4001/3001 recovery failed twice with FFXI-3001; a fresh process worked; the older reference process quit about 2 min after a Kuluu same-character login, cause not isolated"
+  },
+  {
+   "id": "system-message-probes",
+   "gap": "content free trial; lobby expansion; session server shutdown warnings",
+   "inputs": [
+    "!exec player:messageSystem(257)",
+    "(258)",
+    "(259)",
+    "(184)",
+    "(185)",
+    "(8,30)",
+    "(35,30)"
+   ],
+   "frames": [
+    "artifacts/survey-8409-m/cases/m01-sysmsg.png",
+    "artifacts/survey-8409-m/r6/m01-sysmsg.png",
+    "artifacts/survey-8409-m/k6/m01-sysmsg.png"
+   ],
+   "outcome": "text and line breaks identical; 257/259/184/185 red in reference vs pink in Kuluu; 8/35 countdown pale yellow vs white"
+  },
+  {
+   "id": "expansion-entitlement",
+   "gap": "lobby: Expansion entitlement and update notices in the lobby",
+   "inputs": [
+    "clear ToAU bit (4086)",
+    "move characters to zone 50",
+    "title",
+    "roster",
+    "log in"
+   ],
+   "frames": [
+    "artifacts/survey-8409-m/r8/p00-title.png",
+    "artifacts/survey-8409-m/cases/p01.png",
+    "artifacts/survey-8409-m/r8/p02-after-enter.png",
+    "artifacts/survey-8409-m/r8/p04-25s.png",
+    "artifacts/survey-8409-m/k8/p02-enter.png"
+   ],
+   "outcome": "reference title still shows all 11 banners; both rosters show Whitegate; both clients enter Aht Urhgan Whitegate without lobby error 24/25 or area refusal; LSB does not enforce accounts.expansions",
+   "blocked": "lobby errors 24/25 need a provider that enforces entitlement"
+  },
+  {
+   "id": "shut-down",
+   "gap": "session: Shutdown countdown wording and Shut Down menu action",
+   "inputs": [
+    "minus",
+    "right",
+    "Down x10 to Shut Down",
+    "Enter",
+    "Escape / No / Yes",
+    "typed /shutdown (Kuluu, gmlevel 0)"
+   ],
+   "frames": [
+    "artifacts/survey-8409-m/r6/n04-shutdown-prompt.png",
+    "artifacts/survey-8409-m/r6/n06-no.png",
+    "artifacts/survey-8409-m/k6/n01-02.png",
+    "artifacts/survey-8409-m/k6/n03-shutdown-row.png",
+    "artifacts/survey-8409-m/r11/t01-row.png",
+    "artifacts/survey-8409-m/r11/t02-prompt.png",
+    "artifacts/survey-8409-m/r11/t1-log-strip.png",
+    "artifacts/survey-8409-m/k10/s01-6s.png",
+    "artifacts/survey-8409-m/k10/s02-16s.png",
+    "artifacts/survey-8409-m/cases/s-shutdown-countdown.png",
+    "artifacts/survey-8409-m/k6/hang-sample.txt"
+   ],
+   "reference": "'Shut down?' Yes/No lower left, default No; Escape and No return to Commands page 2 with Shut Down highlighted; Yes (gmlevel 0): kneel, 'Executing shutdown in N seconds.' and 'Cancel healing to remain logged in.' every 5 s in pale yellow, root menu stays open, process exits about 35 s after Yes; Yes (gmlevel 5): exits about 4 s later; control port closes when shutdown starts",
+   "kuluu": "Commands rows match; Shut Down sends 0x0E7 at once without prompt; typed /shutdown countdown wording identical, white; exits after the countdown; after a server-ended Shut Down (gmlevel 5) the window closed but the process hung in pipelined render teardown and was ended with SIGTERM (PID 70943, account already offline)"
+  },
+  {
+   "id": "reconnect",
+   "gap": "session: Reconnect after a dropped connection and session recovery",
+   "inputs": [
+    "SIGSTOP both clients 20 s, SIGCONT, probe 257",
+    "SIGSTOP both 50 s, SIGCONT"
+   ],
+   "frames": [
+    "artifacts/survey-8409-m/r7/o01-after20.png",
+    "artifacts/survey-8409-m/r7/o04-final.png",
+    "artifacts/survey-8409-m/k7/o01-after20.png",
+    "artifacts/survey-8409-m/k7/o04-final.png",
+    "artifacts/survey-8409-m/cases/o-reconnect.png"
+   ],
+   "outcome": "20 s: both recover silently, server round trip works; 50 s: server clears both sessions about 14 s after resume, neither reconnects; reference FFXI-4001 box on black, Kuluu 'Login failed / Disconnected from server' after 60 s"
+  },
+  {
+   "id": "creation-mithra-gwp",
+   "gap": "lobby: Character creation on another race, other worlds and Gold World Pass",
+   "inputs": [
+    "Create Character",
+    "Mithra",
+    "Enter through face, hair, size, job",
+    "name",
+    "world Nameless",
+    "pass ZZZZ9999QQ",
+    "OK",
+    "empty pass",
+    "San d'Oria",
+    "Yes",
+    "OK"
+   ],
+   "frames": [
+    "artifacts/survey-8409-m/r9/q01-race-mithra.png",
+    "artifacts/survey-8409-m/r9/q05-pass.png",
+    "artifacts/survey-8409-m/r9/q07-pass-result.png",
+    "artifacts/survey-8409-m/r9/q08-after-ok.png",
+    "artifacts/survey-8409-m/r9/q11-confirm.png",
+    "artifacts/survey-8409-m/r9/q12-reg-2.png",
+    "artifacts/survey-8409-m/r9/q13-world.png",
+    "artifacts/survey-8409-m/k9/q02-new.png",
+    "artifacts/survey-8409-m/k9/q03-mithra.png",
+    "artifacts/survey-8409-m/k9/q05-after.png"
+   ],
+   "reference": "Mithra stats STR 8 DEX 9 VIT 6 AGI 8 INT 5 MND 5 CHR 5, default Size S; invalid pass 'Error code: FFXI-3316 / Incorrect Gold World Pass.' OK returns to the world stage with the pass cleared; registration then zone-in to Port San d'Oria (charid 30, race 7, size 0)",
+   "kuluu": "single form, Mithra preview, no world or pass field, default Build Medium; Create returns to the roster with charid 32 (race 7, size 1) and no notice",
+   "blocked": "other worlds (single-world lobby); valid Gold World Pass (needs an issued pass, kuluu-next-f6s0.32.5)"
+  },
+  {
+   "id": "blocked-provider",
+   "gaps": [
+    "session: Login refused: version mismatch, server full or maintenance",
+    "lobby: World Transfer: resolve a destination name collision from the yellow roster entry",
+    "lobby: Forced character rename at login (You need to change this character's name.)"
+   ],
+   "outcome": "not run; login refusals need the private xi-survey server with CLIENT_VER, LOGIN_LIMIT and MAINT_MODE changes; rename-required states need a lobby fixture or provider (LSB login has no rename flag)"
+  }
+ ],
+ "leases": [
+  "account:sv8ref1128",
+  "account:sv8nat1128",
+  "reference-port:54388",
+  "reference-port:54389",
+  "kuluu-control-port:9788",
+  "kuluu-control-port:9789",
+  "retrial:lobby",
+  "retrial:session",
+  "retrial:config",
+  "retrial:content",
+  "active:survey-8409-m"
+ ]
+}
