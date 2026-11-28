@@ -70,7 +70,7 @@ fn setup(movement_provider: bool) -> (App, Entity, Entity) {
     let row = app.world_mut().spawn((ItemListRow(1), Hovered(true))).id();
     let option = app
         .world_mut()
-        .spawn((ItemText(ItemRole::OptionsRow(0)), Hovered(false)))
+        .spawn((ItemOptionsAction::Sort(SortOptionId::Auto), Hovered(false)))
         .id();
     (app, row, option)
 }
@@ -207,10 +207,7 @@ fn missing_motion_provider_keeps_keyboard_focus_and_click_confirmation_remains_i
         .world()
         .resource::<Messages<item_detail::InventorySortRequested>>()
         .is_empty());
-    let confirm = app
-        .world_mut()
-        .spawn(ItemText(ItemRole::ConfirmRow(0)))
-        .id();
+    let confirm = app.world_mut().spawn(ItemOptionsAction::Confirm(0)).id();
     press(&mut app, confirm);
     app.update();
     assert_eq!(

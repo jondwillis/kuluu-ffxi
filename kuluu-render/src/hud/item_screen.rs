@@ -7,13 +7,15 @@ use bevy::prelude::*;
 use bevy::text::LineHeight;
 use bevy::ui_widgets::Button;
 
-use crate::hud::chrome::menu_frame;
+use crate::hud::chrome::{self, menu_frame};
 use crate::hud::detail_badges::DetailBadges;
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_detail::{self, ItemMenuFocus, SortOptionId, SortOptions, SORT_OPTIONS};
 use crate::hud::item_ui::{self, cursor_prefix, text_font, theme};
 use crate::hud::list_view;
 use crate::hud::menu::{self, DynamicMenuRow, MenuRowActivated};
+use crate::hud::menu_list::{self, MenuList, MenuListRow};
+use crate::hud::style;
 use crate::input_mode::{InputMode, MenuKind, MenuLevel, MenuStack};
 use crate::snapshot::SceneState;
 
@@ -35,8 +37,6 @@ const DETAIL_LINE_PX: f32 = 16.0;
 const DETAIL_INSET_X: f32 = 7.0;
 const DETAIL_ICON_GAP_PX: f32 = 11.0;
 const DETAIL_TEXT_LEFT_PX: f32 = 1.0 + DETAIL_INSET_X + DETAIL_ICON_PX + DETAIL_ICON_GAP_PX;
-
-const OPTIONS_WIDTH_PX: f32 = 132.0;
 
 pub const OPTIONS_TITLE: &str = "Options";
 
@@ -263,6 +263,24 @@ pub(crate) struct ItemWindowRoot;
 /// the slot the per-item submenu takes over while it is open.
 #[derive(Component)]
 pub(crate) struct ItemOptionsRoot;
+
+#[derive(Component)]
+struct ItemOptionsPanel;
+
+#[derive(bevy::ecs::system::SystemParam)]
+pub(crate) struct ItemScreenPresentationParts<'w, 's> {
+    bars: Query<'w, 's, (&'static ItemRowBar, &'static mut Visibility)>,
+    badges:
+        Query<'w, 's, (&'static mut DetailBadges, &'static ComputedNode), With<ItemDetailBadges>>,
+    options_panel:
+        Query<'w, 's, (&'static mut MenuList, &'static mut Node), With<ItemOptionsPanel>>,
+}
+
+#[derive(Component, Clone, Copy)]
+pub(crate) enum ItemOptionsAction {
+    Sort(SortOptionId),
+    Confirm(usize),
+}
 
 /// The item card docked above the chat log in the bottom-left stack; retail
 /// shows it in place of the compass and clock while the list is open.
@@ -722,39 +740,49 @@ fn spawn_list_box(col: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
 }
 
 fn spawn_options_box(root: &mut ChildSpawnerCommands) {
-    let (mut n, bg, bd) = menu_frame();
-    // The key hint stays on one line; a longer hint widens the box.
-    n.min_width = Val::Px(OPTIONS_WIDTH_PX);
-    root.spawn((n, bg, bd)).with_children(|p| {
-        spawn_text(p, ItemRole::OptionsTitle, 13.0, theme::TITLE);
-        p.spawn((
-            ItemText(ItemRole::OptionsSortLabel),
-            Text::new(""),
-            text_font(12.0),
-            TextColor(theme::MUTED),
-            TextLayout::no_wrap(),
-        ));
-        for i in 0..SORT_OPTIONS.len() {
+    let (list, node, bg, border) = menu_list::frame();
+    root.spawn((ItemOptionsPanel, list, node, bg, border))
+        .with_children(|p| {
+            chrome::spawn_title_row(p, |row| {
+                style::spawn_title(row, ItemText(ItemRole::OptionsTitle), OPTIONS_TITLE);
+            });
+            p.spawn(Node {
+                height: menu_list::ROW_HEIGHT.val(),
+                padding: UiRect::horizontal(menu_list::FRAME_PADDING.val()),
+                align_items: AlignItems::Center,
+                ..default()
+            })
+            .with_children(|row| {
+                style::spawn_outlined(
+                    row,
+                    Node::default(),
+                    ItemText(ItemRole::OptionsSortLabel),
+                    "",
+                    menu_list::LABEL_SIZE,
+                    theme::MUTED,
+                );
+            });
+            menu_list::spawn_slots(p, SORT_OPTIONS.len(), |row, slot| {
+                row.insert(ItemOptionsAction::Sort(SORT_OPTIONS[slot]));
+            });
             p.spawn((
-                ItemText(ItemRole::OptionsRow(i)),
-                Button,
-                Hovered::default(),
+                ItemText(ItemRole::OptionsRow(0)),
                 Text::new(""),
                 text_font(12.0),
                 TextColor(theme::TEXT),
             ));
-        }
-        spawn_text(p, ItemRole::ConfirmTitle, 13.0, theme::TITLE);
-        for i in 0..CONFIRM_ROWS.len() {
-            p.spawn((
-                ItemText(ItemRole::ConfirmRow(i)),
-                Button,
-                Text::new(""),
-                text_font(12.0),
-                TextColor(theme::TEXT),
-            ));
-        }
-    });
+            spawn_text(p, ItemRole::ConfirmTitle, 13.0, theme::TITLE);
+            for i in 0..CONFIRM_ROWS.len() {
+                p.spawn((
+                    ItemText(ItemRole::ConfirmRow(i)),
+                    ItemOptionsAction::Confirm(i),
+                    Button,
+                    Text::new(""),
+                    text_font(12.0),
+                    TextColor(theme::TEXT),
+                ));
+            }
+        });
 }
 
 /// The Auto prompt's rows; the prompt opens on No (zdd16-sort frame 20).
@@ -852,8 +880,7 @@ pub(crate) fn update_item_screen(
     dat_root: Res<ItemDatRoot>,
     mut icon_cache: ResMut<ItemIconCache>,
     mut images: ResMut<Assets<Image>>,
-    mut bars: Query<(&ItemRowBar, &mut Visibility)>,
-    mut badges_q: Query<(&mut DetailBadges, &ComputedNode), With<ItemDetailBadges>>,
+    mut presentation: ItemScreenPresentationParts,
     mut text_q: Query<
         (
             &ItemText,
@@ -878,6 +905,10 @@ pub(crate) fn update_item_screen(
     let Some(screen_mode) = item_screen_mode(&mode) else {
         return;
     };
+
+    if let Ok((mut list, mut node)) = presentation.options_panel.single_mut() {
+        menu_list::present(&mut node, &mut list, options_menu_list(screen_mode, *focus));
+    }
 
     let snap = &state.snapshot;
 
@@ -979,7 +1010,7 @@ pub(crate) fn update_item_screen(
     let temporary = focused_slot
         .is_some_and(|(container, _)| container == ffxi_proto::map::container::LOC_TEMPITEMS);
     let mut right_inset = DETAIL_INSET_X + 1.0;
-    for (mut badges, computed) in &mut badges_q {
+    for (mut badges, computed) in &mut presentation.badges {
         if badges.flags != flags {
             badges.flags = flags;
         }
@@ -1003,7 +1034,7 @@ pub(crate) fn update_item_screen(
     );
 
     let list_focused = matches!(*focus, ItemMenuFocus::List | ItemMenuFocus::Move { .. });
-    for (bar, mut visibility) in bars.iter_mut() {
+    for (bar, mut visibility) in presentation.bars.iter_mut() {
         let want = if list_focused && start + bar.0 == cursor && cursor < total {
             Visibility::Inherited
         } else {
@@ -1090,6 +1121,28 @@ fn options_key_line(key: Option<&str>, mode: ItemScreenMode) -> String {
 /// the Recycle Bin, where items move to the inventory.
 pub(crate) fn companion_shown(mode: ItemScreenMode, bag: u8) -> bool {
     mode == ItemScreenMode::Inventory && bag == ffxi_proto::map::container::LOC_RECYCLEBIN
+}
+
+fn options_menu_list(screen_mode: ItemScreenMode, focus: ItemMenuFocus) -> Option<MenuList> {
+    match screen_mode {
+        ItemScreenMode::Inventory => {
+            let rows = SORT_OPTIONS
+                .iter()
+                .map(|&id| MenuListRow::new(option_label(id)))
+                .collect();
+            let cursor = focus
+                .sort_selection()
+                .and_then(|selected| SORT_OPTIONS.iter().position(|&id| id == selected));
+            Some(MenuList {
+                rows,
+                cursor,
+                focused: focus.sort_focused(),
+                ..default()
+            })
+        }
+        ItemScreenMode::Usable => None,
+        ItemScreenMode::Treasure => Some(MenuList::default()),
+    }
 }
 
 /// The list parts the Recycle Bin's inventory column fills.
@@ -1370,23 +1423,7 @@ fn role_value(
         }
         ItemRole::OptionsTitle => plain(OPTIONS_TITLE.to_string(), theme::TITLE),
         ItemRole::OptionsSortLabel => plain(sort_label.to_string(), theme::MUTED),
-        // Retail paints Auto / Manual / Recycle Bin identically whichever
-        // mode is in effect; only the cursor row differs (.agents/skills/retail-observe/references/2026-09-11-items-window.md).
-        ItemRole::OptionsRow(i) => match SORT_OPTIONS.get(i).copied() {
-            Some(id) => {
-                let is_cursor = focus.sort_selection() == Some(id);
-                let color = if is_cursor {
-                    theme::CURSOR
-                } else {
-                    theme::TEXT
-                };
-                plain(
-                    format!("{}{}", cursor_prefix(is_cursor), option_label(id)),
-                    color,
-                )
-            }
-            None => hidden(),
-        },
+        ItemRole::OptionsRow(_) => hidden(),
         ItemRole::ConfirmTitle => match *focus {
             ItemMenuFocus::SortConfirm { .. } => plain(CONFIRM_TITLE.to_string(), theme::TITLE),
             _ => hidden(),
@@ -1503,8 +1540,8 @@ pub(crate) fn sort_option_mouse_system(
     mut focus: ResMut<ItemMenuFocus>,
     mut active_bag: ResMut<ItemScreenContainer>,
     mut sort_req: MessageWriter<item_detail::InventorySortRequested>,
-    rows: Query<(&Hovered, &ItemText)>,
-    targets: Query<&ItemText>,
+    rows: Query<(&Hovered, &ItemOptionsAction)>,
+    targets: Query<&ItemOptionsAction>,
     mut presses: MessageReader<PointerPress>,
     parents: Query<&ChildOf>,
     pointer_events: Option<Res<Messages<PointerInput>>>,
@@ -1517,30 +1554,24 @@ pub(crate) fn sort_option_mouse_system(
     }
     // The open Auto prompt keeps the pointer off the option rows.
     let prompt_open = matches!(*focus, ItemMenuFocus::SortConfirm { .. });
-    for (interaction, tag) in &rows {
-        let ItemRole::OptionsRow(i) = tag.0 else {
-            continue;
-        };
-        let Some(&id) = SORT_OPTIONS.get(i) else {
+    for (interaction, action) in &rows {
+        let ItemOptionsAction::Sort(id) = action else {
             continue;
         };
         if moved && interaction.0 && !prompt_open {
-            sort.cursor = id;
-            focus.enter_sort(id);
+            sort.cursor = *id;
+            focus.enter_sort(*id);
         }
     }
-    for tag in pressed_rows {
+    for action in pressed_rows {
         // Mouse activation follows the keyboard path (unobserved for the mouse).
-        let key = match tag.0 {
-            ItemRole::OptionsRow(i) if !prompt_open => {
-                let Some(&id) = SORT_OPTIONS.get(i) else {
-                    continue;
-                };
+        let key = match *action {
+            ItemOptionsAction::Sort(id) if !prompt_open => {
                 sort.cursor = id;
                 focus.enter_sort(id);
                 item_detail::SortPaneKey::Confirm
             }
-            ItemRole::ConfirmRow(i) if prompt_open => {
+            ItemOptionsAction::Confirm(i) if prompt_open => {
                 *focus = ItemMenuFocus::SortConfirm { yes: i == 0 };
                 item_detail::SortPaneKey::Confirm
             }
@@ -1745,6 +1776,44 @@ mod tests {
             .expect("option frame");
         assert_eq!(frame.width, Val::Auto, "a long hint widens the box");
         assert_ne!(frame.min_width, Val::Auto, "the box keeps its least width");
+    }
+
+    #[test]
+    fn inventory_sort_options_use_the_shared_row_order_and_focus() {
+        let list = options_menu_list(
+            ItemScreenMode::Inventory,
+            ItemMenuFocus::Sort(SortOptionId::Manual),
+        )
+        .expect("inventory options");
+        assert_eq!(
+            list.rows
+                .iter()
+                .map(|row| row.label.as_str())
+                .collect::<Vec<_>>(),
+            ["Auto", "Manual", "Recycle Bin"]
+        );
+        assert_eq!(list.cursor, Some(1));
+        assert!(list.focused);
+        assert!(list.rows.iter().all(|row| !row.pill));
+
+        let list = options_menu_list(ItemScreenMode::Inventory, ItemMenuFocus::List)
+            .expect("inventory options");
+        assert_eq!(list.cursor, None);
+        assert!(!list.focused);
+
+        let list = options_menu_list(
+            ItemScreenMode::Inventory,
+            ItemMenuFocus::SortConfirm { yes: false },
+        )
+        .expect("inventory options");
+        assert_eq!(list.cursor, None);
+        assert!(list.focused);
+
+        assert!(options_menu_list(ItemScreenMode::Usable, ItemMenuFocus::List).is_none());
+        assert!(
+            options_menu_list(ItemScreenMode::Treasure, ItemMenuFocus::List)
+                .is_some_and(|list| list.rows.is_empty())
+        );
     }
 
     #[test]

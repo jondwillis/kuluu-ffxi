@@ -3201,6 +3201,28 @@ mod tests {
         );
     }
 
+    #[test]
+    fn outdoors_equipment_and_linkshell_item_boxes_offer_use_and_drop_only() {
+        use ffxi_proto::map::container as c;
+
+        for (item_no, name) in [
+            (12631, "Hume Tunic"),
+            (512, "New Linkshell"),
+            (16534, "Onion Sword"),
+        ] {
+            let mut snap = mh_snapshot();
+            snap.myroom = None;
+            snap.containers[0].items[1].item_no = item_no;
+
+            let rows = item_action_rows(&snap, c::LOC_INVENTORY, 1, item_no);
+            assert_eq!(
+                labels(&rows),
+                [ITEM_ACTION_USE, ITEM_ACTION_DROP],
+                "{name}: {rows:?}"
+            );
+        }
+    }
+
     /// Gil and Temporary items never move (LSB 0x029 isValidMovement /
     /// validContainers); Gil cannot be dropped either, Temporary items can
     /// (0x028_item_dump.cpp validContainers).
