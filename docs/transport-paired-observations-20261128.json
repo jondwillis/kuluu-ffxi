@@ -1,0 +1,385 @@
+{
+ "date": "2026-11-28",
+ "worker": "survey-8409-f",
+ "scope": "Transport fixture groups teleport-npcs and transport-schedules: Survival Guide Rhapsody discount and departure effect, Runic Portal, Unity Concord, Silver Sea ferry Whitegate-Nashmau with timekeepers and a missed boat, Manaclipper Sunset Docks tours and Purgonorgo route, Escha Ru'Aun portal and droplet, Reisenjima Ethereal Ingress, Port Jeuno airship. Natural schedule only; no server clock changes.",
+ "identities": {
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "executable": "build/reference-november/build/Final Fantasy XI.app",
+   "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+   "profile": "baseline (scripts/run-reference.py --reference-profile baseline --accept-agreement)",
+   "launches": [
+    "baseline-yigx1k8m (crashed 01:38 PST, SIGBUS in wrap_parse_input after a ~190-character chat line; crash report ~/Library/Logs/DiagnosticReports/Final Fantasy XI-2026-11-28-013814.ips)",
+    "baseline-002opqk7 (all later cases)"
+   ],
+   "manifests": [
+    "artifacts/survey-8409-f/ref/reference-profile.json",
+    "artifacts/survey-8409-f/ref/reference-profile-2.json"
+   ],
+   "launcher_logs": [
+    "artifacts/survey-8409-f/ref/launcher-1-crashed.log",
+    "artifacts/survey-8409-f/ref/launcher.log"
+   ],
+   "effective_settings": "launcher log: all FFXI_FX scene effects 0, --fps-divisor 2 (30 FPS), 0 texture replacements, empty DAT overrides, built-in control addon only, 1280x720; manifest live_verified=false (no live fx getter on this control build)",
+   "control_port": 54378
+  },
+  "game": {
+   "version": "30261102_0",
+   "FFXiMain.dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb"
+  },
+  "kuluu": {
+   "commit": "2d765263",
+   "binary": "target/idx-survey-8409/debug/kuluu",
+   "binary_sha256": "be28b1e6ca019a18a9a9dc2a956dee938606057dfe0d600165e44b6fe1c2569c",
+   "settings": "saved graphics profile, low, 30 FPS; FFXI_WINDOW_SIZE 1280x720 (captures 2560x1440); driven via FFXI_KEY_DRIVE port 9791 and agent socket",
+   "effective_graphics": "artifacts/survey-8409-f/k1/effective-graphics.json",
+   "client_log": "artifacts/survey-8409-f/k1/client.log"
+  },
+  "server": "shared xi-trial (local LSB on OrbStack); Vana'diel time from the unmodified server clock"
+ },
+ "fixture": {
+  "characters": "Reference Surveyfivr (account 1014, char 17); Kuluu Surveyfivn (account 1015, char 18); both level 99, GM.",
+  "snapshot": "artifacts/survey-8409-f/fixture/before.sql (complete char-scoped rows before any mutation)",
+  "mutations": "GM !pos moves; key items 2884 (Rhapsody in White), 617 (Manaclipper ticket, consumed by one ride and re-added), plus Reisenjima/airship items listed per case; currencies valor_point 100, imperial_standing 400, unity_accolades 150, escha_silt; char_unlocks survivals, runic_portal 2, eschan_portals; Records of Eminence completions 1-10; unity_leader 1; gil changes from fares; temporary item 9148.",
+  "restore": "see restore block"
+ },
+ "cases": {
+  "survival-guide-first-touch-and-chapters": {
+   "inputs": [
+    "Bastok Mines Survival Guide (17736037, index 357), Enter (first touch)",
+    "Enter on the guide again",
+    "chapter list"
+   ],
+   "reference": "First-touch registration text, then 'None.' / 'Teleportation Assistance.' / 'Other mysteries.' with the cursor on 'None.'.",
+   "kuluu": "Same registration text, same three rows and default cursor.",
+   "outcome": "matched (rows and default cursor). Return cursor after a chapter not tested.",
+   "frames": [
+    "artifacts/survey-8409-f/cases/sg/01-first-talk",
+    "artifacts/survey-8409-f/cases/sg/02-menu",
+    "artifacts/survey-8409-f/cases/sg/02b-menu-ref",
+    "artifacts/survey-8409-f/cases/sg/03-chapter"
+   ]
+  },
+  "survival-guide-undiscounted-fare": {
+   "inputs": [
+    "Teleportation Assistance",
+    "region",
+    "Zeruhn Mines",
+    "fare menu",
+    "Not just yet. / cancel"
+   ],
+   "reference": "'Travel using 1000 gil. (4984 gil)' / 'Travel using 50 tabs. (100 total)' / 'Not just yet.'; cancel returns to the destination list; selecting a destination without the map prints 'You do not possess a map of Zeruhn Mines.' with no map.",
+   "kuluu": "Same three rows with plural 'tabs'; cancel returns to the destination list; Kuluu shows a full-screen map preview (kuluu-next-f6s0.20.9 comment).",
+   "outcome": "matched for fare rows and tab plural; map preview different (kuluu-next-f6s0.20.9)",
+   "frames": [
+    "artifacts/survey-8409-f/cases/sg/06-gustaberg",
+    "artifacts/survey-8409-f/cases/sg/07-fare-noki",
+    "artifacts/survey-8409-f/cases/sg/08-cancel",
+    "artifacts/survey-8409-f/cases/sg/24-z-dest",
+    "artifacts/survey-8409-f/cases/sg/25-z-fare"
+   ]
+  },
+  "survival-guide-rhapsody": {
+   "inputs": [
+    "!addkeyitem 2884 (Rhapsody in White) on both",
+    "Bastok Mines guide -> Zeruhn Mines fare menu",
+    "accept 200 gil (sg/17)",
+    "Zeruhn guide (17481856, index 128) -> Bastok Mines, accept 10 tabs (sg/27)"
+   ],
+   "reference": "Fare rows 'Travel using 200 gil.' and 'Travel using 10 tabs.'; gil 4984 -> 4784; tabs 100 -> 90; arrival Zeruhn (-10.05, 0, 5.81) and Bastok Mines. Departure light: thin gold shafts from ~1.0 s, effect ends ~4.3 s, continuous fade to black (~6 s), zone left 6.5-7.3 s after Enter.",
+   "kuluu": "Same fare rows, debits and arrival poses. Opaque white radial glow from ~0.5 s, effect ends ~3.3 s, scene dims then re-brightens before black, zone left 5.7-5.9 s after Enter.",
+   "outcome": "discount, settlement and arrival matched; departure effect and fade different (kuluu-next-f6s0.20.14)",
+   "frames": [
+    "artifacts/survey-8409-f/cases/sg/11-ki-open",
+    "artifacts/survey-8409-f/cases/sg/16-ki-fare",
+    "artifacts/survey-8409-f/cases/sg/17-ki-tabs-accept",
+    "artifacts/survey-8409-f/cases/sg/25-z-fare",
+    "artifacts/survey-8409-f/cases/sg/27-ki-tabs-accept"
+   ]
+  },
+  "survival-guide-census-find": {
+   "inputs": [
+    "Bastok Mines guide area, idle"
+   ],
+   "reference": "Mandragora Assistant actor beside the guide; no slab.",
+   "kuluu": "Mandragora Assistant not drawn; a stray translucent slab is drawn.",
+   "outcome": "different (kuluu-next-fk50.52)",
+   "frames": [
+    "artifacts/survey-8409-f/cases/sg/01-first-talk",
+    "artifacts/survey-8409-f/cases/sg/02-menu"
+   ]
+  },
+  "runic-portal": {
+   "inputs": [
+    "Whitegate Runic Portal (16982076, index 60), runic_portal=2, 400 Imperial Standing",
+    "talk",
+    "Down, Enter 'Azouph Isle (Leujaoam Sanctum).'",
+    "reference needs one Enter to advance",
+    "No (cancel)",
+    "reopen, accept"
+   ],
+   "reference": "Destination menu; 'You currently have 400 credits... It will cost 200 credits... Proceed?' with an advance arrow, then 'Spend Imperial Standing?' (No focused). Cancel keeps 400. Accept: glyph on the floor, full cutscene, arrival in Caedarva Mire (zone 79); 400 -> 200.",
+   "kuluu": "Same menus and texts; the choice menu opens with the message (no advance). Cancel keeps 400; accept debits 200 and arrives in zone 79. Floor glyph missing, cutscene about 6 s shorter, camera tumbling and a stray frame.",
+   "outcome": "menus, cancel, debit and arrival matched; advance before menu different (kuluu-next-yxn4.42); glyph and cutscene different (kuluu-next-f6s0.20.15)",
+   "frames": [
+    "artifacts/survey-8409-f/cases/rp/01-talk",
+    "artifacts/survey-8409-f/cases/rp/02-azouph",
+    "artifacts/survey-8409-f/cases/rp/03-ref-advance",
+    "artifacts/survey-8409-f/cases/rp/04-cancel",
+    "artifacts/survey-8409-f/cases/rp/06-azouph",
+    "artifacts/survey-8409-f/cases/rp/07-accept",
+    "artifacts/survey-8409-f/cases/rp/08-arrival"
+   ]
+  },
+  "unity-concord": {
+   "inputs": [
+    "stage: setEminenceCompleted(1..10), setUnityLeader(1), !addcurrency unity_accolades 150 (un/00-stage)",
+    "Bastok Markets Igsli (17739958, index 182), Enter",
+    "'Bring me to a Wanted encounter area.'",
+    "'Content level 99 and below.'",
+    "'South Gustaberg.'",
+    "advance",
+    "'Not now.' (un/10-cancel)",
+    "reselect, advance, 'Yes. (Cost: 100 accolades)'",
+    "'Teleport anyway?' Yes",
+    "later with 50 accolades: same route, Yes (un/32)"
+   ],
+   "vana_time": "20:00-21:00 (first), 15:30-16:00 (refusal)",
+   "reference": "Greeting 'A fair day to you, sir! How may I help you?'; member menu six rows; area list; 'Go to which area?' list; 'Understood. And away to South Gustaberg you go!' with advance; 'Go to South Gustaberg? (150 acc.)' / 'Yes. (Cost: 100 accolades)' / 'Not now.'; Not now returns to the destination list with the cursor on South Gustaberg; Yes -> 'Should you choose to be teleported... Teleport anyway?' / 'Yes, please.' / 'No, thank you.'; Yes closes the menu at once, gold light shafts, player fades, zone to South Gustaberg (-450, 38.75, -149); 150 -> 50. With 50: 'Oh dear! You don't have enough accolades to do that.'",
+   "kuluu": "Same menus, rows, order, cursor return, prompts, debit, arrival and refusal text. Differences: '[sir/ma'am]' unresolved (kuluu-next-yxn4.41); chat log hidden after ~5 s under an open menu (kuluu-next-2okx); 'Teleport anyway?' menu stays drawn 2-3 s after Yes (kuluu-next-yxn4.43); warp light with opaque glow, shorter, player does not fade, zone left ~1 s earlier (kuluu-next-f6s0.20.14).",
+   "outcome": "travel, cancel, debit and refusal matched; presentation rows different",
+   "frames": [
+    "artifacts/survey-8409-f/cases/un/02-talk",
+    "artifacts/survey-8409-f/cases/un/03-menu-bottom",
+    "artifacts/survey-8409-f/cases/un/04-warp-list",
+    "artifacts/survey-8409-f/cases/un/05-lv99",
+    "artifacts/survey-8409-f/cases/un/08-warp-advance",
+    "artifacts/survey-8409-f/cases/un/09-confirm",
+    "artifacts/survey-8409-f/cases/un/10-cancel",
+    "artifacts/survey-8409-f/cases/un/13-accept",
+    "artifacts/survey-8409-f/cases/un/14-teleport",
+    "artifacts/survey-8409-f/cases/un/31-advance",
+    "artifacts/survey-8409-f/cases/un/32-yes-insufficient"
+   ]
+  },
+  "silver-sea-whitegate-timekeeper": {
+   "inputs": [
+    "Whitegate Kuhn Tsahnpri (16982040, index 24), Enter at three phases"
+   ],
+   "vana_time": "arrival phase ~01:00, imminent ~04:10, docked ~05:30",
+   "reference": "'...arrive in about 4 hours (10 minutes in Earth time).'; '...less than an hour (1 minute in Earth time).'; docked '...depart in about 1 hour (4 minutes in Earth time).'; unsolicited 'Thank you for your patience. The ship has now arrived and is rrready for boarding!' and 'We are now departing.' with advance arrow.",
+   "kuluu": "Same texts and order; no advance arrow (kuluu-next-f6s0.30.7).",
+   "outcome": "matched (text, phase, order); arrow tracked on f6s0.30.7",
+   "frames": [
+    "artifacts/survey-8409-f/cases/fa/01-kuhn-arrival",
+    "artifacts/survey-8409-f/cases/fa/03-kuhn-imminent",
+    "artifacts/survey-8409-f/cases/fa/04-kuhn-docked"
+   ]
+  },
+  "silver-sea-boarding-ride-arrival": {
+   "inputs": [
+    "GM to Whitegate boarding area 570 at (20, 2, 152) before 08:00",
+    "idle through departure",
+    "ride",
+    "arrival at Nashmau ~13:00"
+   ],
+   "vana_time": "08:00 departure; 13:00 arrival",
+   "reference": "Docked ferry drawn at the berth; both zone into 58 about 53 s into the burst; cabin lamp-lit; 'We are nearing Nashmau.' / 'We are now docking in Nashmau.'; zone 53 about 35 s after.",
+   "kuluu": "Docked ship not drawn (kuluu-next-f6s0.30.11); departure cutscene shots, nameplate and wake differ (kuluu-next-yxn4.11); cabin almost black with reversed shadow (kuluu-next-f6s0.30.12); same lines; zone 53 reached; nameplate drawn in arrival cutscene and control ~13 s earlier (faster load).",
+   "outcome": "boarding, route, announcements and arrival matched; presentation rows different",
+   "frames": [
+    "artifacts/survey-8409-f/cases/fa/05-in-boarding-area",
+    "artifacts/survey-8409-f/cases/fa/06-departure",
+    "artifacts/survey-8409-f/cases/fa/07-onboard",
+    "artifacts/survey-8409-f/cases/fa/08-arrival"
+   ]
+  },
+  "silver-sea-nashmau-timekeeper": {
+   "inputs": [
+    "Nashmau Yohj Dukonlhy (16994324, index 20), Enter docked, then imminent, then departing"
+   ],
+   "vana_time": "13:30-16:00",
+   "reference": "docked '...depart in about 2 hours (5 minutes in Earth time).'; 'The ship bound for Al Zahbi is now departing.'",
+   "kuluu": "Same docked and departing text. Kuluu imminent text at 15:32: '...depart in less than an hour (1 minute in Earth time).'; reference not captured at that exact phase.",
+   "outcome": "docked and departing matched; imminent Kuluu-only",
+   "frames": [
+    "artifacts/survey-8409-f/cases/fa/09-yohj-docked",
+    "artifacts/survey-8409-f/cases/fa/10-yohj-imminent",
+    "artifacts/survey-8409-f/cases/fa/10b-yohj-imminent-ref",
+    "artifacts/survey-8409-f/cases/fa/10c-yohj-departing"
+   ]
+  },
+  "silver-sea-missed-boat": {
+   "inputs": [
+    "stand on the Nashmau pier at (11, -102) outside the boarding area through the 16:00 departure",
+    "Escape only"
+   ],
+   "vana_time": "15:50-16:30",
+   "reference": "'The ship bound for Al Zahbi is now departing.'; the hull pulls away (~20-28 s); player stays on the pier in zone 53; no other message.",
+   "kuluu": "Same line, hull departs at the same time, player stays in zone 53 at (11, -102). Water much lighter (kuluu-next-7nw4 comment).",
+   "outcome": "matched",
+   "frames": [
+    "artifacts/survey-8409-f/cases/fa/11-missed-boat/sheet-r.png",
+    "artifacts/survey-8409-f/cases/fa/11-missed-boat/sheet-k.png"
+   ]
+  },
+  "manaclipper-timekeeper": {
+   "inputs": [
+    "!addkeyitem 617, !pos 489 -3 705 4",
+    "Fheli Lapatzuo (16793982, index 382), Enter"
+   ],
+   "vana_time": "22:46 (arrival phase)",
+   "reference": "'The manaclipper bound for Dhalmel Rock will arrive in about 1 hour (3 minutes in Earth time).' with advance arrow; unsolicited 'The manaclipper has arrived. Please purrrchase a ticket prior to boarding.' at 00:10 and 'The manaclipper is about to depart. Please prrresent your ticket for collection.' at 00:50.",
+   "kuluu": "Same texts; no arrow (kuluu-next-f6s0.30.7). Kuluu docked-phase reply 'The manaclipper bound for Dhalmel Rock will depart shortly.' (reference docked reply not captured: its Enter advanced the announcement).",
+   "outcome": "arrival-phase reply and both announcements matched",
+   "frames": [
+    "artifacts/survey-8409-f/cases/mc/01-timekeeper-docked",
+    "artifacts/survey-8409-f/cases/mc/03-timekeeper-docked"
+   ]
+  },
+  "manaclipper-dhalmel-tour": {
+   "inputs": [
+    "stand at (489, -3, 705) through 00:10 arrival and 00:50 departure",
+    "Kuluu joined the ride by GM !pos 0 0 0 3 at 02:59 (see invalid_trials)",
+    "idle to 04:50 arrival"
+   ],
+   "vana_time": "00:10-04:50",
+   "reference": "Ship arrives and docks (~150 s), departure cutscene, zone 3; guide Khots Chalahko lines; arrival: black with 'Downloading data', arrival cutscene ship shot, then pier beside Fheli Lapatzuo at (489.76, -3.00, 708.85).",
+   "kuluu": "Docked manaclipper drawn; on deck the guide lines 'Ta-dah! Dhalmel Rock...', 'So long, Dhalmel Rock!...', 'And here we are at the end of our tour...' match. Compass drawn on deck (kuluu-next-f6s0.30.1). Arrival: pale cyan void with the player, then pier, then the cutscene ship shot, then pier (kuluu-next-f6s0.30.13). Same final pose.",
+   "outcome": "route, lines and arrival pose matched; arrival presentation order different",
+   "frames": [
+    "artifacts/survey-8409-f/cases/mc/02-arrive-depart",
+    "artifacts/survey-8409-f/cases/mc/04-depart-ride",
+    "artifacts/survey-8409-f/cases/mc/05-onboard",
+    "artifacts/survey-8409-f/cases/mc/06-ride-arrive",
+    "artifacts/survey-8409-f/cases/mc/06-ride-arrive/arrival.png"
+   ]
+  },
+  "manaclipper-refused-without-ticket": {
+   "inputs": [
+    "after the tour (ticket collected), !pos 489 -3 700 4 inside trigger area 1",
+    "idle through 12:10 arrival and 12:50 departure"
+   ],
+   "vana_time": "09:43-13:21",
+   "reference": "'You were refused passage for failing to present a manaclipper ticket!' then 'The manaclipper is about to depart...'; departure scene on deck; player set on the pier at (489, -3.004, 713).",
+   "kuluu": "Same line (key-item name coloured), same order, same deck scene timing, same pier pose (489, -3.000, 713).",
+   "outcome": "matched (census find)",
+   "frames": [
+    "artifacts/survey-8409-f/cases/mc/08-board-1250"
+   ]
+  },
+  "manaclipper-purgonorgo": {
+   "inputs": [
+    "!addkeyitem 617",
+    "!pos 489 -3 700 4",
+    "idle through 16:50 arrival and 17:30 departure",
+    "ride to Purgonorgo"
+   ],
+   "vana_time": "16:14-20:50",
+   "reference": "Both boarded; departure cutscene with deck and palm-tree shots, black ~25 s, zone 3 with Downloading data; guide 'The water here is prrretty deep...'.",
+   "kuluu": "Boarded at the same departure; cutscene shots over bright white water, no palm-tree shots (kuluu-next-yxn4.11 comment); zone 3 ~25 s; same guide line.",
+   "outcome": "boarding and route matched; cutscene camera different",
+   "frames": [
+    "artifacts/survey-8409-f/cases/mc/09-board-1730",
+    "artifacts/survey-8409-f/cases/mc/10-depart-1730",
+    "artifacts/survey-8409-f/cases/mc/11-ride-purgonorgo"
+   ]
+  },
+  "ruaun-first-touch": {
+   "inputs": [
+    "eschan_portals NULL, no temp items, !pos 8 -34 -460 289",
+    "target Eschan Portal #1 (17961713), Enter"
+   ],
+   "reference": "No text, no event; map log error at eschan_portals.lua:118 (missing BLINDING_LIGHT_OBSCURES_YOUR_VISION text ID).",
+   "kuluu": "Same (server-side failure). Portal drawn as a dark quad with a blue gradient (kuluu-next-f6s0.20.8 comment).",
+   "outcome": "blocked by server content; not scored",
+   "frames": [
+    "artifacts/survey-8409-f/cases/ru/01-first-touch",
+    "artifacts/survey-8409-f/cases/ru/02-first-touch"
+   ]
+  },
+  "ruaun-droplet": {
+   "inputs": [
+    "!pos -13 -34 -464 289",
+    "target ??? (17961728), Enter",
+    "Enter again",
+    "Portal #1 with the droplet"
+   ],
+   "reference": "Item 9148 added to temporary items with no text; second touch 'There is nothing out of the ordinary here.'; portal with droplet hits the same server error.",
+   "kuluu": "Same item and duplicate refusal text; target box names the point 'qm droplet' (kuluu-next-n2df.15); area line 'Escha RuAun' (kuluu-next-yxn4.44).",
+   "outcome": "pickup and single-item limit matched; sequential travel blocked by server content",
+   "frames": [
+    "artifacts/survey-8409-f/cases/ru/03-droplet-pickup",
+    "artifacts/survey-8409-f/cases/ru/04-droplet-duplicate",
+    "artifacts/survey-8409-f/cases/ru/05-portal-droplet"
+   ]
+  },
+  "reisenjima-cancel": {
+   "inputs": [
+    "!addcurrency escha_silt 300",
+    "!pos -493 -19 -474 291",
+    "Ethereal Ingress #1 (17969979), Enter x3 to the menu",
+    "Enter on 'Nowhere for now.'",
+    "!pos -402 -55 85 291, register Ingress #2 (17969980) the same way",
+    "reopen #2, Enter to the list, Down, Enter (first destination)",
+    "Enter on the focused 'Do not go into the light!'",
+    "Up, Enter to leave"
+   ],
+   "reference": "'Light begins to shimmer and twist as you pass your hand over it.' (advance arrow), 'Your pinches of escha silt trigger a faint reaction...', 'Travel to where?' / 'Nowhere for now.'; Enter closes. At #2 the list showed 'Nowhere for now.', 'Ethereal Ingress #5.', 'Ethereal Ingress #6.' (server mask corruption, same in both). Destination select prints 'You do not possess a map of Reisenjima.' then 'Traverse the light? (300 silt)' / 'Let's do it. (50 silt)' / 'Do not go into the light!' (focused); Enter returns to the list on the same row, printing the map line again; silt 300 and pose unchanged.",
+   "kuluu": "Same lines, menus, focus, return row, silt and pose. No map line (kuluu-next-f6s0.20.9 comment). Ingress drawn as a black quad with a gradient (kuluu-next-f6s0.20.8).",
+   "outcome": "both cancel branches matched; map warning missing",
+   "frames": [
+    "artifacts/survey-8409-f/cases/rj/01-register-1",
+    "artifacts/survey-8409-f/cases/rj/03-register-1-adv2",
+    "artifacts/survey-8409-f/cases/rj/04-nowhere",
+    "artifacts/survey-8409-f/cases/rj/r2-3/crop.png",
+    "artifacts/survey-8409-f/cases/rj/13-pick",
+    "artifacts/survey-8409-f/cases/rj/14-do-not-go"
+   ]
+  },
+  "reisenjima-blockers": {
+   "registration_mask": "char_unlocks.eschan_portals read back as ASCII text '8388608' (hex 38333838363038) after registering #1, then 959984440 after a zone change and registering #2; the list then offered #5 and #6 instead of #1. Server persistence defect; a nine-destination fixture cannot be built in-session.",
+   "droplet": "??? 17969989 at (220, -66.4, 181): two Enter attempts from (221.5, -66.4, 182) produced no server trigger log, no item and no text in either client (rj/20, rj/21).",
+   "outcome": "tenth destination and droplet acquisition/use not scored"
+  },
+  "port-jeuno-airship": {
+   "inputs": [
+    "!addkeyitem 8 (Airship Pass)",
+    "!pos -67.7 11 73 246 (Avijit landing)",
+    "Avijit (17784851), Enter",
+    "Escape",
+    "!pos -68 11 117 246 (inside berth 474)",
+    "idle 600 s through arrival and departure"
+   ],
+   "vana_time": "Avijit 03:00; berth wait 04:07-08:20",
+   "reference": "Avijit: 'The flight bound for San d'Oria will arrive in about 2 hours (6 minutes in Earth time).'. In the berth: no unsolicited dock announcement lines during arrival or departure; the airship docks (~300 s) and both are taken into the cabin scene; departure shot ~477 s; zone 223 at ~517 s.",
+   "kuluu": "Same Avijit text (plural minutes resolved). No dock announcement lines. Same docking and cabin scene timing; departure shot ~485 s; zone 223 reached in the same window.",
+   "outcome": "scheduled boarding from inside the berth and the absence of dock announcements matched; walk from Avijit to the berth and the before/after boundary attempts were not run",
+   "frames": [
+    "artifacts/survey-8409-f/cases/pj/02-avijit",
+    "artifacts/survey-8409-f/cases/pj/05-berth-cycle/sheet-r.png",
+    "artifacts/survey-8409-f/cases/pj/05-berth-cycle/sheet-k.png"
+   ]
+  }
+ },
+ "invalid_trials": [
+  "mc/02-arrive-depart and mc/04-depart-ride: Kuluu missed the 00:50 departure because its docked-phase timekeeper event stayed open (no confirm sent; client.log 13:05:57 opened, closed only by the later GM zone change). The reference's Enter had advanced an announcement instead. Not a Kuluu defect; repeated at 17:30 where both boarded.",
+  "un/20..un/26: Igsli inputs desynchronised (Kuluu target was the other player); both escaped and the route was repeated as un/27..un/33."
+ ],
+ "client_exits": {
+  "reference_launch_1": "baseline-yigx1k8m crashed (SIGBUS in wrap_parse_input/f_10313690) on a ~190-character chat line; relaunched as baseline-002opqk7.",
+  "reference_launch_2": "baseline-002opqk7 logged '[recomp] quit' at 07:49 PST after arriving in Port San d'Oria (232) while the session was unattended (worker paused by a usage limit); not initiated by this worker.",
+  "kuluu": "The knat driver's bounded 5 h lease expired at 06:20 PST during the airship flight; its cleanup sent a normal logout (0x0E7 ShutdownOn, server 0x00B) and terminated the client. Kuluu therefore did not record the airship arrival.",
+  "sessions": "accounts_sessions empty for chars 17 and 18 before restore."
+ },
+ "restore": {
+  "method": "One transaction: chars UPDATE-only from a session temporary copy of the before.sql rows (no DELETE/REPLACE on chars); DELETE+INSERT from before.sql for char_flags, char_history, char_inventory, char_points, char_profile, char_recast, char_unlocks, char_vars (chars 17/18 only).",
+  "files": [
+   "artifacts/survey-8409-f/fixture/before.sql",
+   "artifacts/survey-8409-f/fixture/after-trial.sql",
+   "artifacts/survey-8409-f/fixture/restore.sql",
+   "artifacts/survey-8409-f/fixture/after-restore.sql"
+  ],
+  "verification": "after-restore.sql is byte-identical to before.sql (SHA-256 prefix 19775fd61fd1aace)."
+ }
+}
