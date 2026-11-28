@@ -1,0 +1,302 @@
+{
+ "date": "2026-11-28",
+ "worker": "survey-8409-e",
+ "scope": "Two-client social fixture group: chat channels, emotes seen by an observer, search, blacklist and mute, polls, trade cancellation and refusal, bazaar between players, linkshell pearl, nameplate toggles, remote logout, /check <t>, nameplates during Emote List and Current Time.",
+ "identities": {
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "executable": "build/reference-november/build/Final Fantasy XI.app",
+   "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+   "profile": "baseline (scripts/run-reference.py --reference-profile baseline --accept-agreement)",
+   "manifests": [
+    "artifacts/survey-8409-e/ref1/reference-profile.json",
+    "artifacts/survey-8409-e/ref2/reference-profile.json"
+   ],
+   "live_verified": false,
+   "audio": "no-device (SDL dummy); no null-sink build available",
+   "window": "1280x720"
+  },
+  "game": {
+   "version": "30261102_0",
+   "FFXiMain.dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb"
+  },
+  "kuluu": {
+   "commit": "2d765263f3228f6b422d536288292ca01a0159fa",
+   "binary": "target/idx-survey-8409/debug/kuluu",
+   "binary_sha256": "be28b1e6ca019a18a9a9dc2a956dee938606057dfe0d600165e44b6fe1c2569c",
+   "settings": "saved graphics profile with private explicit 30 FPS Custom settings (effective-graphics.json per trial), menu profile baseline, FFXI_WINDOW_SIZE 1280x720 (capture 2560x1440), muted",
+   "identity_files": [
+    "artifacts/survey-8409-e/k1/identity.json",
+    "artifacts/survey-8409-e/k2/identity.json"
+   ]
+  },
+  "server": "xi-trial (local LSB, OrbStack)"
+ },
+ "fixture": {
+  "session_1": "Reference Surveyref (char 9, SCH99/WHM49, Anonymous flag set) and Kuluu Surveynat (char 10, NIN99/WHM49); West Ronfaure -> Bastok Markets -> Northern San d'Oria -> Southern San d'Oria by GM !pos.",
+  "session_2": "Roles swapped: reference Surveynat, Kuluu Surveyref; Southern San d'Oria.",
+  "mutations": "char_storage.inventory 30->40 for both (offline); !setgil, !additem 512, bazaar prices, a linkpearl trade, blacklist add/remove, /anon on Surveynat. All character-scoped rows restored byte-identical (before.sql == after-restore.sql, sha256 68ad20f2...) from artifacts/survey-8409-e/fixture/restore.sql (child-table rows and UPDATE of differing chars columns only).",
+  "driver": "artifacts/survey-8409-e/drv/ (pair.py captures both clients after one input and logs both chat streams to artifacts/survey-8409-e/cases.jsonl)"
+ },
+ "cases": {
+  "yell": {
+   "inputs": [
+    "West Ronfaure: reference '/yell hello'",
+    "Kuluu '/yell hello'",
+    "Bastok Markets: reference '/yell hello from ref'",
+    "Kuluu '/yell hello from k'"
+   ],
+   "reference": "West Ronfaure: own echo 'Surveyref[WRonfaure]: hello' (mode 3) followed by 'You cannot use that command in this area.' Bastok Markets: echo 'Surveyref[BastokMark]: hello from ref'; delivered to the other client.",
+   "kuluu": "Sending: '/yell: not supported yet' in both zones; nothing sent. Receiving the reference yell: '[Surveyref] : hello from ref' in yell colour.",
+   "frames": [
+    "artifacts/survey-8409-e/cases/yell-wr-ref",
+    "artifacts/survey-8409-e/cases/yell-wr-k",
+    "artifacts/survey-8409-e/cases/yell-bm-ref",
+    "artifacts/survey-8409-e/cases/yell-bm-k"
+   ],
+   "unobserved": "Reference receiver format of another player's yell (Kuluu cannot send)."
+  },
+  "assist": {
+   "inputs": [
+    "Bastok Markets: reference '/assistj hello assist', '/assiste hello assist e'; Kuluu same"
+   ],
+   "reference": "Echo 'Surveyref(J) : hello assist' (mode 219) and 'Surveyref(E) : hello assist e' (mode 221). Not received by Surveynat.",
+   "kuluu": "'/assistj: not supported yet', '/assiste: not supported yet'.",
+   "frames": [
+    "artifacts/survey-8409-e/cases/assistj-ref",
+    "artifacts/survey-8409-e/cases/assiste-ref",
+    "artifacts/survey-8409-e/cases/assistj-k",
+    "artifacts/survey-8409-e/cases/assiste-k"
+   ],
+   "unobserved": "Delivery and receiver format, warning lines; eligibility of the receiving character."
+  },
+  "emotes": {
+   "inputs": "Northern San d'Oria, characters 6 yalms apart facing each other. Each of 51 emote commands sent by the reference then by Kuluu; both clients captured 1.2 s after send (artifacts/survey-8409-e/drv/sweep_emotes.sh). Frontal 7-frame bursts for /slap (artifacts/survey-8409-e/drv/obsburst.py).",
+   "text": "All canned emote texts identical except /point (reference 'points east.'/'points south.', Kuluu 'points.'), /aim without a ranged weapon (reference 'Failed to execute command.' on both clients, Kuluu 'X readies his weapon.'), /jobemote with no argument (reference '>> /jobemote' + '...A command error occurred.', Kuluu no line). /upset 'looks disgusted.', /yes 'nods.', /farewell 'waves goodbye.' identical on sender and observer.",
+   "observer_motion": "Observer frames match for point, bow, salute, kneel, laugh, cry, no, wave, goodbye, welcome, joy, cheer, clap, praise, poke, stagger, sigh, comfort, amazed, blush, angry, disgusted, think, fume, sulk, psych, toss, dance1-4, upset, yes, farewell. Different: /slap (reference no visible body motion from front or rear across 0.8-2.7 s; Kuluu extends the arm forward 1.2-2.6 s), /huh and /hurray (reference hand gesture / hands together; Kuluu actor crouches low), /shocked (reference stance shift; Kuluu stands). Single 1.2 s frames do not decide doze, dance, muted, grin, panic, surprised, stare.",
+   "own_view": "Kuluu's own emote starts about 1.2-1.6 s after the typed send (salute burst artifacts/survey-8409-e/k1/burst-salute-*.png), so the 1.2 s own-view frames are timing-confounded; own-view motion for the 42 remaining emotes is not decided by this run.",
+   "frames": [
+    "artifacts/survey-8409-e/cases/emo-r-<emote>",
+    "artifacts/survey-8409-e/cases/emo-k-<emote>",
+    "artifacts/survey-8409-e/cases/burst-slap"
+   ]
+  },
+  "n2df_nameplates": {
+   "bead": "kuluu-next-n2df.12",
+   "inputs": [
+    "closed control",
+    "'-', Right, Down x9, Enter (Communication), Down, Enter (Emote List) with 0.4-0.55 s frame bursts",
+    "Escape out; '-', Right, Up (Current Time), Enter with bursts",
+    "close"
+   ],
+   "reference": "Own, peer and NPC nameplates stay visible with Emote List open (window bottom left) and after Current Time (menu stays open, two time lines printed).",
+   "kuluu": "Own and peer nameplates stay visible with Emote List open and after Current Time; the NPC label (Antonian) is hidden only where Kuluu's Emote List window (top right) overlaps it. No frame lost all nameplates.",
+   "result": "Both routes matched for nameplate visibility at a 0.4-0.55 s sampling cadence. The 100 ms transition burst was not achieved with screenshot capture.",
+   "frames": [
+    "artifacts/survey-8409-e/cases/n2df/",
+    "artifacts/survey-8409-e/k1/n2df-*.png"
+   ]
+  },
+  "check_player": {
+   "bead": "kuluu-next-1yjl.43",
+   "inputs": [
+    "reference Tab to Surveynat, '/check <t>'",
+    "Kuluu Tab to Surveyref (world_input target id 9), '/check <t>'"
+   ],
+   "reference": "'Surveynat's title: New Adventurer' and Check window; the target sees 'Surveyref examines you.'",
+   "kuluu": "'Surveyref's title: New Adventurer' and Check window; the reference target sees 'Surveynat examines you.' Kuluu Check info box shows the linkshell as garbled text ('0rKKul4d7'/'8rKKul4d7' for Surveyls).",
+   "frames": [
+    "artifacts/survey-8409-e/cases/chk-r-player",
+    "artifacts/survey-8409-e/cases/chk-k-player",
+    "artifacts/survey-8409-e/cases/baz-stale-sellerwin/k.png"
+   ],
+   "unobserved": "Monster /check <t> (no monster in town; not run)."
+  },
+  "names_hide": {
+   "inputs": [
+    "'/names' twice on each client",
+    "'/hide' on each, then '/online'"
+   ],
+   "reference": "/names off hides all nameplates (self, PC, NPC); second /names restores. /hide prints 'Your Friend List online status has been changed to \"Invisible.\"' and leaves nameplates; /online prints the Online line.",
+   "kuluu": "Same hiding and restoration; /hide prints the same Invisible line.",
+   "frames": [
+    "artifacts/survey-8409-e/cases/names-r1",
+    "artifacts/survey-8409-e/cases/names-k1",
+    "artifacts/survey-8409-e/cases/names-k2",
+    "artifacts/survey-8409-e/cases/hide-r1",
+    "artifacts/survey-8409-e/cases/hide-k1"
+   ]
+  },
+  "tell_ctrl_r": {
+   "inputs": [
+    "Kuluu '/tell Surveyref hi from k'",
+    "reference Ctrl+R, type 'reply r', Enter",
+    "Kuluu Ctrl+R chord through key drive"
+   ],
+   "reference": "Ctrl+R pre-fills '/tell Surveynat ' (last incoming sender); Enter sends; sender echo '>>Surveynat : reply r'; Kuluu receives the tell.",
+   "kuluu": "Ctrl+R opens nothing.",
+   "frames": [
+    "artifacts/survey-8409-e/cases/tell-k2r",
+    "artifacts/survey-8409-e/cases/ctrlr-r-send2",
+    "artifacts/survey-8409-e/k1/ctrlr-k-open.png"
+   ]
+  },
+  "blacklist": {
+   "inputs": [
+    "reference '/blist add Surveynat'",
+    "Kuluu '/say blocked line', '/tell Surveyref blocked tell'",
+    "reference '/blacklist', Enter on the row, Enter on the first side-menu row",
+    "Kuluu say and tell again",
+    "Kuluu '/blist add Surveyref'"
+   ],
+   "reference": "'Added to blacklist.'; Surveynat's say and tell are not shown; /blacklist opens the Blacklist window (menu blklist) listing Surveynat; Enter opens a side menu (blkmain); its first row removes the entry (char_blacklist empty); Surveynat's say and tell are shown again.",
+   "kuluu": "'/blacklist: not supported yet'; no window; reference say still shown.",
+   "frames": [
+    "artifacts/survey-8409-e/cases/blist-r-add",
+    "artifacts/survey-8409-e/cases/blist-r-window",
+    "artifacts/survey-8409-e/cases/blist-r-enter",
+    "artifacts/survey-8409-e/cases/blist-r-delete",
+    "artifacts/survey-8409-e/cases/blist-k-say2",
+    "artifacts/survey-8409-e/cases/blist-k-add"
+   ]
+  },
+  "mutelist": {
+   "inputs": [
+    "reference '/mutelist add Surveynat'",
+    "Kuluu '/mutelist add Surveyref'",
+    "Kuluu say"
+   ],
+   "reference": "Opens Search Results (menu scresult) with 'Search result: 0 people found in all known areas.'; Surveynat's say is still shown, so the argument form does not mute.",
+   "kuluu": "'/mutelist: not supported yet'.",
+   "frames": [
+    "artifacts/survey-8409-e/cases/mute-r",
+    "artifacts/survey-8409-e/cases/mute-k"
+   ],
+   "unobserved": "The reference route that adds a mute entry, and the mute effect."
+  },
+  "search": {
+   "inputs": [
+    "Kuluu '/anon' on Surveynat ('Your character information is now hidden.')",
+    "reference '/sea all'",
+    "Down, Enter (row Options)",
+    "Tell row, type, Enter",
+    "Options > Invite",
+    "reference '/sea whm 90-99'",
+    "Kuluu '/sea whm 90-99'"
+   ],
+   "reference": "'Search result: 6 people found in all known areas.'; Search Results window: anonymous players as a '?' icon and '[ / ]' with name and zone, others '[WHM99/BLM49]Hum' with rank badge. Options menu: Tell, Request, Cancel Request, Send Message, Invite. Tell pre-fills '/tell Surveynat ' and sends ('>>Surveynat : from search'). Invite delivers 'Surveyref invites you to join a party.' Job/level search: 'Search result: 2 people found in this area.', only non-anonymous WHM 90-99 rows.",
+   "kuluu": "'/search: not supported yet'; no window.",
+   "frames": [
+    "artifacts/survey-8409-e/cases/sea-r-all-anon",
+    "artifacts/survey-8409-e/cases/sea-r-row",
+    "artifacts/survey-8409-e/cases/sea-r-tellsend",
+    "artifacts/survey-8409-e/cases/sea-r-invite",
+    "artifacts/survey-8409-e/cases/sea-r-job",
+    "artifacts/survey-8409-e/cases/sea-k-job"
+   ],
+   "unobserved": "Another player's search comment display."
+  },
+  "polls": {
+   "inputs": [
+    "party formed through Search Invite and Kuluu '/join'",
+    "reference '/nominate Ready?'",
+    "Kuluu '/vote yes'",
+    "reference '/vote yes', '/vote 1', '/nominate Ready? yes no', '/vote 1'"
+   ],
+   "reference": "Nominate prints (mode 9) '[Ready?]' with rows '1:'..'8:' and \"Surveyref's proposal to all (cast vote with command: \\\"/vote ?\\\"): \". '/vote yes' -> 'Yes has not proposed anything.' (red). '/vote 1' -> ' 1[1] 2[0] ... 8[0]' and \"Surveyref's proposal - Current poll results:\". A second /nominate closes the poll: '[Ready?]' with '1[1]:'..'8[0]:' and \"Surveyref's proposal - Final poll results:\". Then '/vote 1' -> 'Surveyref has not proposed anything.'",
+   "kuluu": "No line for the received proposal; '/vote: not supported yet'.",
+   "frames": [
+    "artifacts/survey-8409-e/cases/poll-r-nominate",
+    "artifacts/survey-8409-e/cases/poll-k-vote",
+    "artifacts/survey-8409-e/cases/poll-r-vote1",
+    "artifacts/survey-8409-e/cases/poll-r-nominate2"
+   ]
+  },
+  "blockaid": {
+   "inputs": [
+    "party broken",
+    "reference '/blockaid', '/blockaid on'",
+    "Kuluu '/ma \"Cure\" Surveyref'",
+    "reference '/blockaid off'",
+    "Kuluu Cure again",
+    "roles reversed with Kuluu '/blockaid on', reference Cure, Kuluu '/blockaid off', '/blockaid'"
+   ],
+   "reference": "Caster: 'Target is currently blocking outside magical assistance, trades, and party invites.' Target: 'Interaction from a non-party character was blocked by /blockaid.' Off: 'Blockaid canceled.' + 'Magical assistance, trades, party invites etc. from non-party/alliance characters will be allowed.' Then Cure succeeds.",
+   "kuluu": "Same caster and target lines in both roles; same off lines; Kuluu '/blockaid on' prints 'Blockaid activated.' and two explanation lines.",
+   "note": "On this server '/blockaid' query answers 'Blockaid is currently active.' on both clients even after '/blockaid off'; reference '/blockaid on' printed no line while already active.",
+   "frames": [
+    "artifacts/survey-8409-e/cases/ba-k-cure",
+    "artifacts/survey-8409-e/cases/ba-k-cure2",
+    "artifacts/survey-8409-e/cases/ba-r-cure"
+   ],
+   "unobserved": "Party-member control."
+  },
+  "trade_cancel": {
+   "inputs": [
+    "open trade both ways (player menu > Trade, partner accepts)",
+    "partner '!exec player:setPos' 36 yalms away",
+    "partner '!pos' to another zone"
+   ],
+   "reference": "Out of range: the staying reference prints 'Target out of range.' and its trade window closes to the world; as the mover it prints 'Target out of range.' and returns to the player Commands menu. Zone: the reference prints red 'You cannot trade with Surveynat at this time.' and returns to the player Commands menu, as stayer and as mover.",
+   "kuluu": "Out of range (mover or stayer): 'You cannot trade with Surveyref at this time.' and the main Commands menu is open at Trade. Zone (Kuluu stays, reference zones): the same line in the default system colour, trade window closed, no menu open. Agent events trade_result kind 0 then 1.",
+   "frames": [
+    "artifacts/survey-8409-e/cases/trade-k-range",
+    "artifacts/survey-8409-e/cases/trade2-r-range",
+    "artifacts/survey-8409-e/cases/trade3-k-zone",
+    "artifacts/survey-8409-e/cases/trade3-k-zoned",
+    "artifacts/survey-8409-e/cases/trade4-r-zone",
+    "artifacts/survey-8409-e/cases/trade4-r-zone-b"
+   ]
+  },
+  "trade_busy": {
+   "bead": "kuluu-next-tbel.13",
+   "summary": "See the Bead: Kuluu opens a stuck local trade window when its offer goes to a busy partner; the reference prints 'You offer to trade with X.' then red 'You cannot trade with X at this time.'",
+   "frames": [
+    "artifacts/survey-8409-e/cases/busy3-r-cs",
+    "artifacts/survey-8409-e/cases/busy3-k-trade",
+    "artifacts/survey-8409-e/cases/busy4-r-trade",
+    "artifacts/survey-8409-e/cases/busy4-k-zoned"
+   ]
+  },
+  "bazaar": {
+   "bead": "kuluu-next-tbel.14",
+   "summary": "Insufficient gil: reference blocks the pick locally; Kuluu sends a refused purchase. Seller opens Set Prices while the buyer is inside: reference buyer prints \"Surveyref's bazaar was closed midway through your transaction.\" and returns to Check; Kuluu returns to Check silently. Re-price shows the new price on a fresh View Wares in both. Seller moving 48 yalms away did not close the bazaar.",
+   "frames": [
+    "artifacts/survey-8409-e/cases/baz-k-buy2",
+    "artifacts/survey-8409-e/cases/baz2-r-buy1",
+    "artifacts/survey-8409-e/cases/baz2-r-buy-rich",
+    "artifacts/survey-8409-e/cases/baz-stale-sellerwin",
+    "artifacts/survey-8409-e/cases/baz2-k-repricing",
+    "artifacts/survey-8409-e/cases/baz-k-buy-away2"
+   ]
+  },
+  "linkshell_pearl_give": {
+   "bead": "kuluu-next-mwmc.6",
+   "summary": "A Linkpearl moves by player trade ('Trade complete.'). Reference receiver lists and equips it and shows Link List with shell/pearl icons, rank badges and anonymous '[ / ]' rows. Kuluu receiver and Kuluu shell holder both see Commands > Linkshell greyed ('This command is not available yet.').",
+   "frames": [
+    "artifacts/survey-8409-e/cases/ls-r-ok",
+    "artifacts/survey-8409-e/cases/ls-k-ok",
+    "artifacts/survey-8409-e/k1/ls-k-lsrow.png",
+    "artifacts/survey-8409-e/k2/kls-1.png",
+    "artifacts/survey-8409-e/cases/ls-r-equip",
+    "artifacts/survey-8409-e/cases/ls-r-linklist"
+   ],
+   "unobserved": "Pearlsack display (no sack in the fixture)."
+  },
+  "remote_logout": {
+   "inputs": [
+    "reference '/shutdown' while Kuluu captures 25 frames at about 0.65 s",
+    "Kuluu '/logout' while the reference captures frames at about 0.5 s and polls its entity list"
+   ],
+   "reference": "Kuluu's character model and nameplate vanish together between 1.14 s and 1.67 s after /logout; the reference entity list still contains the character 70 s later.",
+   "kuluu": "The reference character's model and nameplate vanish together between 0.87 s and 1.57 s after /shutdown; Kuluu emitted entity_removed.",
+   "result": "Matched at the sampling cadence; no fade frame captured in either; a sub-0.5 s fade remains unmeasured.",
+   "frames": [
+    "artifacts/survey-8409-e/cases/logout-r",
+    "artifacts/survey-8409-e/cases/logout-k"
+   ]
+  },
+  "audio_blocker": "Call sounds, the tell chime and Dream Bell listeners need the silent instrumented reference (FFXI_NULL_AUDIO + FFXI_SOUND_LOG). Neither /tmp/xi-ref-61fc nor /private/tmp/xi-audio-cdx27 exists and no app under build/ carries the null-sink marker; kuluu-next-zm81.1 (in progress, implement-a221) owns the rebuild.",
+  "cleanup": "Reference session 1 left with /shutdown (launcher exit); Kuluu session 1 agent shutdown timed out and its owned process was terminated after the account had gone offline; session 2 both normal. Accounts 1006/1007 offline; fixture restored byte-identical; leases released."
+ }
+}
