@@ -1,0 +1,86 @@
+{
+ "schema": "instance-content-paired-observations/1",
+ "date": "2026-11-28",
+ "actor": "survey-8409-r",
+ "status": "no paired case run; session stopped by a coordinator wrap-up request after staging. Server-script reachability research only.",
+ "identities": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0 (FFXiMain d809ebe33301)",
+  "reference_profile": "baseline; manifest copied to artifacts/survey-8409-r/ref-profile.json (live_verified false)",
+  "reference_app_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+  "kuluu_binary": "target/idx-survey-8409/debug/kuluu sha256 be28b1e6ca019a18a9a9dc2a956dee938606057dfe0d600165e44b6fe1c2569c (HEAD 2d765263, not rebuilt)",
+  "kuluu_settings": "run-client.py minimal-ui (Reference Minimum, 30 FPS), FFXI_WINDOW_SIZE=1280x720, KULUU_WINDOW_HIDDEN=1 for the second launch",
+  "server": "xi-trial (OrbStack, docker context orbstack), scripts read from xi-trial-map-1:/server/scripts"
+ },
+ "fixture": {
+  "accounts": "sv3ref1114 (1010) Surveythrr char 13 reference; sv3nat1114 (1011) Surveythrn char 14 Kuluu; SMN99/WHM49, zone 111",
+  "snapshot": "artifacts/survey-8409-r/characters-before-{13,14}.sql.private (sha256 3345e672..., c8ce3f82...)",
+  "staging_applied": "none (both clients logged in to Beaucedine Glacier and out again; no GM command sent)",
+  "restore": "artifacts/survey-8409-r/restore_characters.py 13/14 --apply: PASS, exact rows across 32 tables; re-run dry check shows no changed tables"
+ },
+ "launch_notes": [
+  "First Kuluu launch without KULUU_WINDOW_HIDDEN gave all-black captures (kul/s00-start.png, s01-kcheck.png); relaunch with KULUU_WINDOW_HIDDEN=1 gave live frames (kul/s02-kcheck.png). Reference frame ref/s00-start.png live.",
+  "The docker CLI default context here is colima-swe; set DOCKER_CONTEXT=orbstack to reach xi-trial."
+ ],
+ "server_reachability": [
+  {
+   "gap": "Abyssea: visitant time HUD, lights and Atma",
+   "reachable": "yes",
+   "evidence": "globals/abyssea.lua afterZoneIn adds 304 s hidden VISITANT and ABYSSEA_TIME_OFFSET+5; effects/visitant.lua countdown at 300,240,180,120,60,30,10,5..1 s and expulsion event 2180; globals/abyssea/conflux_surveyor.lua event 2001 grants visitant status and calls displayAbysseaLights (LIGHTS_MESSAGE_1/2); commands addlights.lua (BODY_EMITS_OFFSET tier lines), addallatma.lua, addabytime.lua; Atma_Infusionist NPC in Abyssea-La_Theine. GM with visible GM level >= 3 gets permanent visitant (onZoneIn); keep GM flag hidden.",
+   "plan": "!pos into Abyssea-La Theine (132) or Cavernous Maw; record 5-minute line; Conflux Surveyor menu; !addlights pearl 10; !addallatma then Atma Infusionist; shorten VISITANT with !exec setDuration+resetStartTime for countdown and expulsion."
+  },
+  {
+   "gap": "Assault: objectives display, time remaining and Leujaoam rewards",
+   "reachable": "yes",
+   "evidence": "assaults/Leujaoam_Sanctum/leujaoam_cleansing.lua (requiredProgress 15, basePoints 1000, lockbox appraisal loot); globals/assault/container.lua RUNE_UNLOCKED_POS, ASSAULT_POINTS_OBTAINED, MISSION_FAILED, event 102 exit; globals/instance.lua updateInstanceTime: TIME_REMAINING_MINUTES/SECONDS at 600/300/60/30/10 s and PARTY_FALLEN wipe line. CInstance:setTimeLimit/setProgress exist (specs/core/CInstance.lua).",
+   "plan": "!instance 6900 per client; !exec instance:setTimeLimit(elapsed+598/298/58) for warnings; instance:setProgress(15) for completion; open Ancient Lockbox; Rune of Release (476, 8.479, 40) option 1 for points and exit to Caedarva Mire."
+  },
+  {
+   "gap": "Dynamis: time extension and remaining-time warnings",
+   "reachable": "yes",
+   "evidence": "globals/dynamis.lua zoneOnZoneIn grants DYNAMIS (3600 s, icon 0) to GMs and prints DYNAMIS_TIME_BEGIN; commands/adddynatime.lua prints DYNAMIS_TIME_EXTEND; effects/dynamis.lua prints DYNAMIS_TIME_UPDATE_1/2 at 600/300/60/30/10 s and DYNAMIS_TIME_EXPIRED then cutscene 100 eject.",
+   "plan": "!zone/!pos into Dynamis-Bastok (186); !adddynatime 5; shorten DYNAMIS with !exec e:setDuration(N) e:resetStartTime() for each warning and expiry."
+  },
+  {
+   "gap": "Hall capacity selection for five named halls",
+   "reachable": "menu only",
+   "evidence": "zones/Rolanberry_Fields/npcs/Mayuyu.lua starts event 8008 (0, legendary, capacity) with capacity bits from KI 1458 LEGION_TOME_PAGE_MINIMUS (+1) and 1453 LEGION_TOME_PAGE_MAXIMUS (+2); no onEventUpdate/onEventFinish, so Legion entry cannot complete on this server.",
+   "plan": "!pos 240 24.399 468 110; talk with no page, !addkeyitem 1458, 1453, both; record hall rows and capacity; remove KIs."
+  },
+  {
+   "gap": "Monstrosity: species change, instincts and Pankration participation",
+   "reachable": "partial",
+   "evidence": "globals/monstrosity/{species,teyrnon,belligerency,feretory}.lua; Teyrnon event 7 (infamy), Aengus event 13 (Belligerency); commands monstrosity.lua and addallmonstrosity.lua; ENABLE_MONSTROSITY = 1.",
+   "plan": "Feretory via Port Bastok Odyssean Passage (fk50.4 route); !addallmonstrosity; species/instinct menus; Aengus Belligerency menu."
+  },
+  {
+   "gap": "Nyzul Isle / Salvage / Einherjar / Limbus instance HUD and floors, including renewed multi-player Limbus",
+   "reachable": "Nyzul and Salvage yes; Einherjar disabled; Limbus no",
+   "evidence": "instance_list 7704 nyzul_isle_investigation (zones/Nyzul_Isle/instances: WELCOME_TO_FLOOR, OBJECTIVE_TEXT_OFFSET, TIME_TO_COMPLETE); 7300 zhayolm_remnants (SALVAGE_START, TIME_TO_COMPLETE 100). Einherjar: see below. Limbus: zones/Apollyon and zones/Temenos have Zone.lua/IDs.lua only, no npcs and no battlefields/Apollyon or battlefields/Temenos directory, so no entry exists.",
+   "plan": "!instance 7704 and !instance 7300 per client; split the gap into one row per instance."
+  },
+  {
+   "gap": "Battlefield loss: K.O. wipe and expulsion message order",
+   "reachable": "yes",
+   "evidence": "Stored November pair artifacts/parity-survey-e366p/b18 ref-chatlog-b18.json R138-R144 / nat-chatlog-b18.json N155-N162: both print 'falls to the ground.', the 3-minute warning, 'All party members have fallen in battle. Now leaving the battlefield.' in the same order; the reference was then moved with GM !pos, so the natural expulsion, its timing anchor and cleanup were not observed. Logs lack timestamps.",
+   "plan": "Balga's Dais Charming Trio with Cloudy Orb 1551 per client (separate areas); !hp 0; wait for natural expulsion; record host-timestamped lines, zone change and icon removal."
+  },
+  {
+   "gap": "Einherjar: enter Wings I-III through a reservation and Glowing Lamp admission",
+   "reachable": "no (disabled)",
+   "evidence": "zones/Hazhalm_Testing_Grounds/npcs/_260.lua onTrade returns when xi.einherjar.settings.EINHERJAR_ENABLED is false; globals/einherjar/settings.lua reads xi.settings.main.EINHERJAR_ENABLED, which settings/default/main.lua does not define. Reservation also needs TOAU IMMORTAL_SENTRIES complete and a Smoldering Lamp trade.",
+   "plan": "Needs an authorised server setting change (kuluu-next-f6s0.27.1 scope) or a runtime !exec flag flip agreed with the owner."
+  },
+  {
+   "gap": "Dynamis-Divergence: enter the shared area through the solo entrance",
+   "reachable": "no",
+   "evidence": "zones/Dynamis-{San_dOria,Bastok,Windurst,Jeuno}_[D] contain only IDs.lua and a stub Zone.lua (onInstanceZoneIn); no npcs, no instance_list row, no entrance NPC; globals/trust.lua:196 'TODO: handle Dynamis Divergence'."
+  },
+  {
+   "gap": "The Orb's Radiance: award mission-gated exclusive battlefield spoils",
+   "reachable": "no",
+   "evidence": "globals/missions.lua defines THE_ORBS_RADIANCE = 224 only; missions/rov ends at 2_25_Wisdom_of_Our_Forefathers.lua; no battlefield or loot script tests the mission."
+  }
+ ],
+ "paired_outcomes": []
+}
