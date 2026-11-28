@@ -13939,22 +13939,20 @@
   {
    "family": "world-render",
    "scenario": "Monster special-move preparation: orange ready rays and gold points around Forest Funguar preparing Frogkick",
-   "status": "different",
-   "reason_class": "needs-fix",
+   "status": "matched",
    "bead": "kuluu-next-fk50.43",
    "identity": "november",
-   "evidence": "docs/monster-animation-family-trials-20261127.json",
-   "reason": "Forest Funguar376 on actor17186901 shows orange converging rays and gold points during the reference Frogkick preparation. The paired Kuluu preparation samples lack them. Scope is the visible ready effect; fine timing and the short finish remain unqualified. Reference4cb22de, game30261102_0, Kuluu f750a7da."
+   "evidence": "Reference docs/monster-animation-family-trials-20261127.json, artifacts/monster-families-cdx27/frogkick-reference-sheet.png (pin 4cb22de, game 30261102_0, baseline). Kuluu artifacts/fk50.43-6500/frog2/fk-mob.png (frames fk-02..17), identity.json: Kuluu binary sha256 5191fb8229635a716242e9797f2cb170cf1d9b52f1d23c0b5614847c5c4875b7 (source of commit 1d2be31c), game 30261102_0 (FFXiMain d809ebe3...7d48fb), saved 30 FPS baseline settings, baseline menu, zone 100, Surveysevn char 23.",
+   "reason": "Re-trial 2026-11-28 (implement-6500): post-fix Kuluu draws orange converging rays and gold points around the Funguar through the Frogkick preparation and stops them at the finish, as the reference sheet does. Scope is the visible ready effect; fine timing and the short finish stay unqualified."
   },
   {
    "family": "world-render",
    "scenario": "Monster special-move preparation: orange ready rays and gold points around Tunnel Worm preparing Tremors",
-   "status": "different",
-   "reason_class": "needs-fix",
+   "status": "matched",
    "bead": "kuluu-next-fk50.43",
    "identity": "november",
-   "evidence": "docs/monster-animation-family-trials-batch2-20261127.json",
-   "reason": "Tunnel Worm424 on actor17186832 shows orange converging rays and gold points while preparing Tremors427. The synchronized Kuluu capture covers the same full preparation interval without those lights. The bursts start12milliseconds apart and begin before the request. Scope is the monster-centered ready effect; target-bound finish particles and fine pose timing remain unqualified. Reference4cb22de, game30261102_0, Kuluu f750a7da."
+   "evidence": "Reference docs/monster-animation-family-trials-batch2-20261127.json ready_effect_frames, artifacts/monster-families-cdx27/batch2/r1/worm-tremors-b-06..09.png (pin 4cb22de, game 30261102_0, baseline). Kuluu artifacts/fk50.43-6500/frog2/wm-mob.png (frames wm-12..27), identity.json: Kuluu binary sha256 5191fb8229635a716242e9797f2cb170cf1d9b52f1d23c0b5614847c5c4875b7 (source of commit 1d2be31c), game 30261102_0 (FFXiMain d809ebe3...7d48fb), saved 30 FPS baseline settings, baseline menu, zone 100, Surveysevn char 23.",
+   "reason": "Re-trial 2026-11-28 (implement-6500): post-fix Kuluu draws orange converging rays and gold points around the Worm through the Tremors preparation, as the reference frames do. The reference was captured at night and Kuluu by day; lighting is outside this row. Target-bound finish particles and fine pose timing stay unqualified."
   },
   {
    "family": "world-render",
