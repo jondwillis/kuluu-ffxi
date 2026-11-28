@@ -1,0 +1,62 @@
+{
+  "title": "Config follow-up paired observations (survey-8409-q): research and blockers",
+  "date": "2026-11-28",
+  "actor": "survey-8409-q",
+  "status": "Stopped early on a user wrap-up request. No paired case ran. This file records the research findings, the one reference launch and the fixture restore.",
+  "identities": {
+    "reference": {
+      "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+      "local_changes": "none",
+      "game": "30261102_0",
+      "ffximain_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+      "app_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+      "launch": "build/reference-november/build/milestone-evidence/launches/baseline-rm20nxzf/runtime/reference-profile.json",
+      "settings": "run-reference.py --reference-profile baseline --accept-agreement, 1280x720, control port 54396. Diagnostic environment FFXI_RECOMP_TRACE=1 (host file-miss and API trace; no game setting changed).",
+      "log": "artifacts/survey-8409-q/ref1/launch-filtered.log (per-call API trace lines removed; sha256 78afa72d11777ea1e3314034280cb874ce6e0c8134d87cb6c7b31eac58c1f627)"
+    },
+    "kuluu": {
+      "executable": "target/idx-survey-8409/debug/kuluu",
+      "sha256": "be28b1e6ca019a18a9a9dc2a956dee938606057dfe0d600165e44b6fe1c2569c",
+      "commit": "2d765263",
+      "launched": false
+    },
+    "server": "xi-trial (OrbStack), shared; no clock changes"
+  },
+  "fixture": {
+    "reference_character": "Surveytwor (account 1008, char 11), stayed in its Mog House in Southern San d'Oria (230)",
+    "kuluu_character": "Surveytwon (account 1009, char 12), not logged in",
+    "snapshot": "artifacts/survey-8409-q/fixture/characters-before-{11,12}.sql.private (32 charid tables, drv/restore_characters.py --snapshot)",
+    "reference_user_backup": "artifacts/survey-8409-q/fixture/USER-b-before (USER/b) and tig.dat.before",
+    "restoration": "USER/b restored with rsync --delete and verified with diff -r; tig.dat unchanged (cmp). Char 11 session bookkeeping (chars, char_effects, char_history, char_recast) restored by drv/restore_characters.py 11 --apply: PASS, 32 tables exact; a recheck shows no changed tables. Char 12 unchanged. No setting was changed in either client."
+  },
+  "findings": [
+    {
+      "id": "background-aspect-host",
+      "gap": "config: Config > Misc. 2: Background Aspect Ratio changes the world aspect",
+      "method": "Read-only source and binary inspection of the pinned host.",
+      "result": "The pinned host has no --aspect option. reference/xi-on-anything/host/host64.c documents '--aspect auto|off|<w:h>' (line 36), but main() never parses it, and g_aspect is never assigned. fix_aspect() runs every frame and writes the camera projection float (+0x2F0) from the window shape. `strings` on the app executable (sha256 34e15b01...) contains '--ui-aspect' but no '--aspect'. scripts/run-reference.py has no pass-through for it.",
+      "consequence": "At this pin the host overwrites the game's Background Aspect Ratio projection every frame. The option's world effect cannot be observed without a host change.",
+      "outcome": "blocked",
+      "resume": "Build a separately identified reference worktree whose host parses --aspect off (sets g_aspect < 0 so fix_aspect returns early); launch it with --reference-root; capture the same scene at each Background Aspect Ratio value at 1280x720 and at 1024x768. Record the patch hash separately from the pin."
+    },
+    {
+      "id": "chat-language-filter-vocabulary",
+      "gap": "config: Config > Global: Chat Language Filter filters potentially offensive words",
+      "method": "Strings in build/reference-november/generated/FFXiMain.unpacked.dll, then the host file-miss trace (FFXI_RECOMP_TRACE=1) during login.",
+      "result": "The DLL names 'Vulgar', 'vulgar2.dic', 'VulgarName' and 'entryz.dic'. During login the game probes C:\\PlayOnline\\SquareEnix\\PlayOnlineViewer\\data\\dic\\vulgar2.dic (twice) and ...\\dic\\entryz.dic; both FindFirstFileA calls fail. The reference install has no PlayOnlineViewer\\data\\dic directory.",
+      "consequence": "The reference runs without a Chat Language Filter vocabulary. This explains survey-8409-k's result that tested words showed unchanged. The filtering branch cannot be observed on this install.",
+      "outcome": "blocked",
+      "resume": "Obtain vulgar2.dic (and entryz.dic for word completion) from an identified retail PlayOnline Viewer install. Record its hash and provenance, place it at the mapped PlayOnlineViewer/data/dic path for the trial only, and repeat the two-client ON/OFF case. Kuluu reads no such dictionary (kuluu-render/src/hud/config_page/pages/global.rs holds the field only)."
+    },
+    {
+      "id": "term-filter-path",
+      "gap": "config: Config > Misc. 4: Term Filter On/Display Name Only/Off changes displayed names",
+      "method": "Read-only inspection of build/reference-november/generated/all/funcs_031.c (instruction comments) and the unpacked DLL.",
+      "result": "The Term Filter loader (101bedf0) loads 'prohibited.txt' (0x1037dbec) through the file object at [0x10663f84]. Only if that succeeds does it load 'allowed.txt' (0x1037dbe0). The path builder (101c53e0) formats '%s/%s' (0x1037dc68) from the object's directory at +0x4f4 and the file name. The setter 101c3dd0 (reached through the thunk at 101c6220) copies a 256-byte base path and appends '\\ffxiuser' (0x1037dc70). So the file is <base>\\ffxiuser/prohibited.txt. The base path's caller was not found in direct calls; it is reached through a vtable. The DLL also contains 'C:/image/ffxi/testUser' and 'USER' near these strings.",
+      "trace_attempt": "FFXI_RECOMP_TRACE=1 also traces every API call (about 850 MB in 6 minutes). Control calls timed out and menu keys repeated, so Config > Misc. 4 > Term Filter On was not reached and the failed prohibited.txt open was not captured.",
+      "outcome": "partial research; path base unresolved",
+      "resume": "Relaunch with FFXI_RECOMP_TRACE=1 and pipe stderr through `grep --line-buffered -v '^\\[trace\\] [0-9a-f]\\{8\\} '` to keep only miss lines; drive one key per call with 3 s gaps to Config > Misc. 4 > Term Filter On; read the failed path. Then create that prohibited.txt with one test term (record it and remove it afterwards), and pair On / Display Name Only / Off with a PC name or chat line containing the term."
+    }
+  ],
+  "not_run": "All other gaps in artifacts/census-triage-8409/q-gaps.json: no paired case ran before the wrap-up request. Each remains open on its owner Bead with the prior result from docs/config-client-local-paired-observations-20261128.json or docs/two-client-party-filter-paired-observations-20261128.json."
+}
