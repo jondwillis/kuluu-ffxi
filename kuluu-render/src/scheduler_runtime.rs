@@ -48,16 +48,54 @@ struct ModelRoutineContext {
     /// The special mode applied before the current one. Kuluu keeps no such history yet, so
     /// this is always `None`. That matches a freshly spawned entity in the reference.
     previous_mode: Option<u8>,
+
+    /// The caster's target index, for the ready-spark field. `None` when the routine runs on an
+    /// entity without a world identity.
+    act_index: Option<u16>,
 }
 
 // Condition field selectors a model routine reads from its caster
 // (docs/model-routine-condition-observations.json `fields`).
 const MODEL_FIELD_MODE: u32 = 0x3a;
 const MODEL_FIELD_PREVIOUS_MODE: u32 = 0x3c;
+// FFXiMain.dll 30261102_0 condition field 0x3D (read at VA 0x100629CD): 1 suppresses the global
+// `nrm0` ready sparks. It reads 1 for a caster whose target index is 0x700 or above (pets and
+// trusts). The reference also sets it for non-players with entity+0x12C bit 13 and exempts model
+// 2348; neither condition has an identified meaning yet, so Kuluu reads only the index.
+const MODEL_FIELD_READY_SPARKS_SUPPRESSED: u32 = 0x3d;
+const FIRST_DYNAMIC_ACT_INDEX: u16 = 0x700;
 // The value the previous-mode field reads when no mode was applied before.
 const MODEL_NO_PREVIOUS_MODE: u32 = 8;
 
 impl ModelRoutineContext {
+    /// Whether `routine` tests at least one condition and every one reads a field of its caster
+    /// that this context answers, so its branches can be decided where it is inlined. A
+    /// condition word without a readable operand counts as an unknown field.
+    fn decides(routine: &Scheduler) -> bool {
+        use ffxi_dat::scheduler::{CF_FIELD_SELECTOR_OP, CONTROL_FLOW_CONDITION};
+        let mut selectors = routine
+            .stages
+            .iter()
+            .filter(|timed| timed.stage.raw_type == CONTROL_FLOW_CONDITION)
+            .filter_map(|timed| match timed.stage.control_flow {
+                Some(arg) if arg.op == CF_FIELD_SELECTOR_OP => Some(arg.operand),
+                Some(_) => None,
+                None => Some(None),
+            })
+            .peekable();
+        selectors.peek().is_some()
+            && selectors.all(|selector| {
+                matches!(
+                    selector,
+                    Some(
+                        MODEL_FIELD_MODE
+                            | MODEL_FIELD_PREVIOUS_MODE
+                            | MODEL_FIELD_READY_SPARKS_SUPPRESSED
+                    )
+                )
+            })
+    }
+
     fn field(self, selector: u32) -> Option<u32> {
         match selector {
             MODEL_FIELD_MODE => Some(u32::from(self.displayed_mode & 3)),
@@ -65,6 +103,9 @@ impl ModelRoutineContext {
                 self.previous_mode
                     .map_or(MODEL_NO_PREVIOUS_MODE, |mode| u32::from(mode & 3)),
             ),
+            MODEL_FIELD_READY_SPARKS_SUPPRESSED => self
+                .act_index
+                .map(|index| u32::from(index >= FIRST_DYNAMIC_ACT_INDEX)),
             _ => None,
         }
     }
@@ -725,20 +766,23 @@ pub fn tick_active_schedulers(
     mut commands: Commands,
     #[cfg(not(target_arch = "wasm32"))] q_children: Query<&Children>,
     #[cfg(not(target_arch = "wasm32"))] q_render: Query<&crate::ffxi_actor_render::FfxiRenderActor>,
+    q_world: Query<&crate::components::WorldEntity>,
 ) {
     let dt = time.delta_secs();
     for (entity, mut scheds) in &mut q {
         #[cfg(not(target_arch = "wasm32"))]
-        let context = q_children
+        let mut context = q_children
             .get(entity)
             .ok()
             .and_then(|children| children.iter().find_map(|child| q_render.get(child).ok()))
             .map_or_else(ModelRoutineContext::default, |actor| ModelRoutineContext {
                 displayed_mode: actor.inputs.special.sub,
                 previous_mode: None,
+                act_index: None,
             });
         #[cfg(target_arch = "wasm32")]
-        let context = ModelRoutineContext::default();
+        let mut context = ModelRoutineContext::default();
+        context.act_index = q_world.get(entity).ok().map(|w| w.act_index);
         for sched in &mut scheds.routines {
             sched.elapsed += dt;
             let frame_now = sched.current_frame();
@@ -1168,10 +1212,12 @@ impl RoutineCompiler<'_, '_> {
                     // here would leave every branch undecided, so the CALL survives as a marker
                     // stage. `dada`, the swing's impact carrier, tail-calls such switches, and
                     // with a degraded global dir its DamageCallback would otherwise vanish.
+                    // A switch on caster fields alone, such as the `nrm0` ready sparks, is inlined.
                     match self.lookup.get(&timed.stage.id) {
                         Some(child)
                             if child.has_control_flow()
-                                && timed.stage.raw_type != START_SUBROUTINE_OPCODE =>
+                                && timed.stage.raw_type != START_SUBROUTINE_OPCODE
+                                && !ModelRoutineContext::decides(child) =>
                         {
                             self.out.push((timed, guards))
                         }
@@ -4530,9 +4576,57 @@ pub struct CastRoutine {
     pub posed: bool,
 }
 
+/// The `ca??` FourCC a monster's readying (category 7) started, held until the finish or the next
+/// ready stops it. FFXiMain.dll 30261102_0 keeps one such FourCC per actor (actor+0xA0, stored by
+/// VA 0x10085450).
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ReadyRoutine(pub [u8; 4]);
+
+/// What one category 7 or 11 event plays, in order, and the FourCC it leaves stored.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct ReadyRoutinePlan {
+    routines: [Option<[u8; 4]>; 2],
+    store: Option<[u8; 4]>,
+}
+
+/// `start` is the category 7 FourCC, or `None` for the category 11 finish.
+fn ready_routine_plan(
+    stored: Option<[u8; 4]>,
+    start: Option<ffxi_vocab::magic::MagicRoutine>,
+) -> ReadyRoutinePlan {
+    match start {
+        Some(m) if m.interrupt => ReadyRoutinePlan {
+            routines: [Some(m.id), None],
+            store: stored,
+        },
+        Some(m) => ReadyRoutinePlan {
+            routines: [stored.map(ready_stop_routine), Some(m.id)],
+            store: Some(m.id),
+        },
+        None => ReadyRoutinePlan {
+            routines: [stored.map(ready_stop_routine), None],
+            store: None,
+        },
+    }
+}
+
+/// The routine that stops a ready: the stored FourCC with its first two bytes replaced by `st`
+/// (`cate` becomes `stte`), as FFXiMain.dll 30261102_0 VA 0x10085450 builds it.
+fn ready_stop_routine(ready: [u8; 4]) -> [u8; 4] {
+    [b's', b't', ready[2], ready[3]]
+}
+
 // research/xim Actor.kt startCasting — a cast start runs the caster's full `ca<suffix>` model routine
-// (the `ner1` aura, its sounds, its sub-routines). Only the magic-start category is routed here:
-// the melee `ati0` routine carries its own sub-routines and would change every auto-attack swing.
+// (the `ner1` aura, its sounds, its sub-routines). Only the magic-start category and a skill
+// readying with its mob-skill finish are routed here: the melee `ati0` routine carries its own
+// sub-routines and would change every auto-attack swing.
+//
+// A readying (category 7) plays its cmd_arg routine the way FFXiMain.dll 30261102_0 does (start case
+// VA 0x1009E5A8): the actor's own DATs first, then the global effect directory. A monster's `cate`
+// reaches the global `nerm` ready sparks that way. A `ca??` start first stops a still-stored ready;
+// an `sp??` interrupt plays its own routine (`spte` stops the sparks) and leaves the stored FourCC;
+// the mob-skill finish (category 11) plays the stop routine and clears it (VA 0x100A8FE7). Item,
+// ability and ranged starts (9, 10, 12) share that reference path but are not routed here yet.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn dispatch_cast_routine_started(
     events: Res<crate::snapshot::EventLog>,
@@ -4541,6 +4635,7 @@ pub fn dispatch_cast_routine_started(
     q_render: Query<&crate::ffxi_actor_render::FfxiRenderActor>,
     global: Option<Res<GlobalEffectDir>>,
     q_cast: Query<&CastRoutine>,
+    q_ready: Query<&ReadyRoutine>,
     mut sim: ResMut<crate::particle_sim::ParticleSimulator>,
     mut spell_suffix: ResMut<crate::ffxi_actor_render::SpellSuffixCache>,
     mut q_scheds: Query<&mut ActiveSchedulers>,
@@ -4566,12 +4661,63 @@ pub fn dispatch_cast_routine_started(
         else {
             continue;
         };
-        if action_kind != crate::ffxi_actor_render::MAGIC_START_CATEGORY {
+        use ffxi_proto::melee::{CATEGORY_MOB_SKILL_FINISH, CATEGORY_SKILL_START};
+        let routed = matches!(
+            action_kind,
+            crate::ffxi_actor_render::MAGIC_START_CATEGORY
+                | CATEGORY_SKILL_START
+                | CATEGORY_MOB_SKILL_FINISH
+        );
+        if !routed {
             continue;
         }
         let Some(&actor_entity) = tracked.by_id.get(&actor_id) else {
             continue;
         };
+        if matches!(
+            action_kind,
+            CATEGORY_SKILL_START | CATEGORY_MOB_SKILL_FINISH
+        ) {
+            let target = target_id.and_then(|id| tracked.by_id.get(&id).copied());
+            let stored = q_ready.get(actor_entity).ok().map(|r| r.0);
+            // A category 7 cmd_arg that is no `ca??`/`sp??` FourCC names nothing to play.
+            let start = if action_kind == CATEGORY_SKILL_START {
+                match ffxi_vocab::magic::magic_start_routine(action_id) {
+                    Some(m) => Some(m),
+                    None => continue,
+                }
+            } else {
+                None
+            };
+            let plan = ready_routine_plan(stored, start);
+            if plan.routines.iter().all(Option::is_none) && plan.store == stored {
+                continue;
+            }
+            if let Some(actor_routines) =
+                actor_render_routines(actor_entity, &q_children, &q_render)
+            {
+                let mut lookup = RoutineLookup::new().with_actor(actor_routines);
+                if let Some(g) = global.as_ref() {
+                    lookup = lookup.with_dat(&g.schedulers);
+                }
+                for name in plan.routines.iter().flatten() {
+                    if let Some(active) = ActiveScheduler::effects_only(&lookup, name) {
+                        enqueue_routine(&mut commands, actor_entity, active.with_target(target));
+                    }
+                }
+            }
+            match plan.store {
+                Some(ready) => {
+                    commands
+                        .entity(actor_entity)
+                        .try_insert(ReadyRoutine(ready));
+                }
+                None => {
+                    commands.entity(actor_entity).remove::<ReadyRoutine>();
+                }
+            }
+            continue;
+        }
         // cmd_arg is the routine FourCC, not a spell id (magic_state.cpp CState); an "sp*" FourCC is
         // an interrupt on the same category (interrupts.cpp MagicInterrupt) and must tear the cast down.
         let magic = ffxi_vocab::magic::magic_start_routine(action_id);
@@ -12228,6 +12374,7 @@ mod tests {
         let context = ModelRoutineContext {
             displayed_mode: mode,
             previous_mode: None,
+            act_index: None,
         };
         routine.branches.decide_with(frame, |test| {
             context.field(test.field).map(|value| test.matches(value))
@@ -12279,6 +12426,35 @@ mod tests {
         decide_model(&mut replay, 7, 1);
         assert_eq!(admitted_ids(&replay), vec![*b"old?"]);
         assert_eq!(replay.end_frame(), 7);
+    }
+
+    #[test]
+    fn a_plain_call_into_a_caster_field_switch_is_decided_by_the_caster() {
+        // `nerm` calls `nrm0` with a plain sub-routine call; `nrm0` plays `nm00` while the ready
+        // sparks are not suppressed.
+        let mut sparks =
+            model_branch_root(MODEL_FIELD_READY_SPARKS_SUPPRESSED, 0, *b"nm00", *b"nm10");
+        sparks.name = *b"nrm0";
+        let schedulers = [
+            make_scheduler(*b"nerm", vec![stage(0, StageKind::SubRoutine, 3, *b"nrm0")]),
+            sparks,
+            make_scheduler(*b"nm00", vec![stage(0, StageKind::Motion, 5, *b"gnm1")]),
+            make_scheduler(*b"nm10", vec![stage(0, StageKind::Motion, 5, *b"none")]),
+        ];
+        let lookup = RoutineLookup::new().with_dat(&schedulers);
+        let decide = |act_index| {
+            let mut routine = ActiveScheduler::from_routine(&lookup, b"nerm").unwrap();
+            let context = ModelRoutineContext {
+                act_index: Some(act_index),
+                ..ModelRoutineContext::default()
+            };
+            routine.branches.decide_with(0, |test| {
+                context.field(test.field).map(|value| test.matches(value))
+            });
+            admitted_ids(&routine)
+        };
+        assert_eq!(decide(0x055), vec![*b"gnm1"], "a zone monster");
+        assert_eq!(decide(0x700), vec![*b"none"], "a pet");
     }
 
     #[test]
@@ -12364,5 +12540,35 @@ mod tests {
             ));
         app.update();
         assert!(!app.world().entity(entity).contains::<ActiveSchedulers>());
+    }
+
+    #[test]
+    fn a_ready_start_stores_its_fourcc_and_the_finish_plays_its_stop() {
+        let routine =
+            |id: &[u8; 4]| ffxi_vocab::magic::magic_start_routine(u32::from_le_bytes(*id));
+
+        let start = ready_routine_plan(None, routine(b"cate"));
+        assert_eq!(start.routines, [None, Some(*b"cate")]);
+        assert_eq!(start.store, Some(*b"cate"));
+
+        let finish = ready_routine_plan(Some(*b"cate"), None);
+        assert_eq!(finish.routines, [Some(*b"stte"), None]);
+        assert_eq!(finish.store, None);
+    }
+
+    #[test]
+    fn a_ready_interrupt_plays_its_own_routine_and_keeps_the_stored_fourcc() {
+        let interrupt = ffxi_vocab::magic::magic_start_routine(u32::from_le_bytes(*b"spte"));
+        let plan = ready_routine_plan(Some(*b"cate"), interrupt);
+        assert_eq!(plan.routines, [Some(*b"spte"), None]);
+        assert_eq!(plan.store, Some(*b"cate"));
+    }
+
+    #[test]
+    fn a_new_ready_stops_the_one_still_stored_first() {
+        let start = ffxi_vocab::magic::magic_start_routine(u32::from_le_bytes(*b"cabk"));
+        let plan = ready_routine_plan(Some(*b"cate"), start);
+        assert_eq!(plan.routines, [Some(*b"stte"), Some(*b"cabk")]);
+        assert_eq!(plan.store, Some(*b"cabk"));
     }
 }

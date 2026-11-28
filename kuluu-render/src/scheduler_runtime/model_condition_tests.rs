@@ -6,6 +6,7 @@ use super::*;
 const NO_HISTORY: ModelRoutineContext = ModelRoutineContext {
     displayed_mode: 0,
     previous_mode: None,
+    act_index: None,
 };
 
 fn decide(routine: &mut ActiveScheduler, context: ModelRoutineContext) {
@@ -130,6 +131,7 @@ fn a_started_condition_routine_selects_one_branch_from_the_caster_mode() {
     let mode = |displayed_mode, previous_mode| ModelRoutineContext {
         displayed_mode,
         previous_mode,
+        act_index: None,
     };
     assert_eq!(run_init(&lookup, mode(1, None)), vec![start]);
     assert_eq!(
@@ -162,19 +164,24 @@ fn a_started_condition_routine_waits_for_its_call_frame() {
     );
 }
 
-// Other call opcodes into a switch keep the marker that damage dispatch consumes.
+// A plain call (0x03) into a switch on caster fields alone is decided like a started one: the
+// global `nerm` ready sparks reach their `nrm0` switch this way. A switch on per-hit fields keeps
+// the marker that damage dispatch consumes.
 #[test]
-fn other_calls_into_a_condition_routine_stay_markers() {
+fn a_plain_call_into_a_caster_field_switch_is_decided_from_the_caster() {
     let schedulers = mse_routines(0x03);
     let lookup = RoutineLookup::new().with_dat(&schedulers);
     let routine = ActiveScheduler::from_routine(&lookup, b"init").expect("init flattens");
-    let kinds: Vec<_> = routine
+    assert!(!routine
         .stages
         .iter()
-        .map(|stage| (stage.stage.kind, stage.stage.id))
-        .collect();
-    assert!(kinds.contains(&(StageKind::SubRoutine, *b"mse0")));
-    assert!(!kinds.iter().any(|(_, id)| id == b"sn01"));
+        .any(|stage| stage.stage.kind == StageKind::SubRoutine && stage.stage.id == *b"mse0"));
+    let mut routine = routine;
+    decide(&mut routine, NO_HISTORY);
+    assert_eq!(
+        admitted(&routine),
+        vec![(StageKind::StopParticle, *b"sn01")]
+    );
 }
 
 fn installed_model_routines(model: u16) -> Option<Vec<Scheduler>> {
@@ -217,6 +224,7 @@ fn installed_2510_init_takes_the_reference_stop_branch() {
         ModelRoutineContext {
             displayed_mode: 1,
             previous_mode: None,
+            act_index: None,
         },
     );
     assert_eq!(ids(&started, StageKind::Particle), vec![*b"ctb1", *b"sn01"]);
@@ -247,10 +255,24 @@ fn installed_2620_init_takes_the_reference_dampen_branch() {
         ModelRoutineContext {
             displayed_mode: 0,
             previous_mode: Some(2),
+            act_index: None,
         },
     );
     assert_eq!(
         ids(&thunder_off, StageKind::StopParticle),
         vec![*b"ppt1", *b"thu1", *b"tp00"]
     );
+}
+
+#[test]
+fn ready_spark_field_reads_one_only_for_dynamic_entities() {
+    let at = |act_index| ModelRoutineContext {
+        act_index,
+        ..NO_HISTORY
+    };
+    let field = MODEL_FIELD_READY_SPARKS_SUPPRESSED;
+    assert_eq!(at(Some(0x0E5)).field(field), Some(0), "a zone monster");
+    assert_eq!(at(Some(0x6FF)).field(field), Some(0));
+    assert_eq!(at(Some(0x700)).field(field), Some(1), "a pet or trust");
+    assert_eq!(at(None).field(field), None);
 }
