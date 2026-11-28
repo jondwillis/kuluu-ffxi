@@ -1,0 +1,233 @@
+{
+ "actor": "survey-8409-j",
+ "date_utc": "2026-11-28",
+ "scope": "Paired craft and commerce trials for the 24 gaps in artifacts/census-triage-8409/j-gaps.json. No Kuluu source change.",
+ "proposals": "artifacts/census-triage-8409/survey-8409-j-proposals.json",
+ "reference": {
+  "commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "working_tree": "clean",
+  "app_executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+  "profile": "scripts/run-reference.py --reference-profile baseline (manifests baseline-qdws94xy, then baseline-v_omnmjz for the Mog House phase); original fonts and textures, empty overrides, control addon only",
+  "control_port": 54382,
+  "character": "Shadecheck (char 7, account 1004)",
+  "window_pixels": [
+   1280,
+   720
+  ]
+ },
+ "kuluu": {
+  "commit": "2d765263f3228f6b422d536288292ca01a0159fa",
+  "executable": "target/idx-survey-8409/debug/kuluu",
+  "executable_sha256": "be28b1e6ca019a18a9a9dc2a956dee938606057dfe0d600165e44b6fe1c2569c",
+  "settings": "--graphics-profile saved with explicit Minimum-class settings at 30 FPS, baseline menu profile, 1280x720 logical, hidden window, muted",
+  "identity_receipts": [
+   "artifacts/survey-8409-j/k1/identity.json",
+   "artifacts/survey-8409-j/k3/identity.json"
+  ],
+  "character": "Shadenative (char 8, account 1005)",
+  "key_drive_port": 9693
+ },
+ "game": {
+  "version": "30261102_0",
+  "FFXiMain.dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb"
+ },
+ "server": "xi-trial (OrbStack LSB). Relevant settings: AH_LIST_LIMIT=7, EXPIRE_AUCTIONS true with EXPIRE_DAYS=3 and hourly pass at hh:20 UTC (xi_search), DELIVERY_BOX_MAX_INFLIGHT=128, FISHING_ENABLE=true, ENABLE_EXCHANGE_LIMIT=1 with WEEKLY_EXCHANGE_LIMIT=100000, ENABLE_HELM_WAIT=false.",
+ "fixture": {
+  "snapshot": "artifacts/survey-8409-j/fixture/before.sql.private sha256 993b2d7f51f5119bff92fd9352d7c2e30e65f93b89478cb387324a88f714fa21 (32 tables for chars 7 and 8, auction_house rows they sell or buy, delivery_box rows they sent)",
+  "staging": [
+   "offline SQL items in slots 20-29 and position zone 230 (drv/stage1.sql)",
+   "auction_house ids 9011-9024, seven listings per seller, later aged by four days",
+   "GM commands !additem, !setskill, !setcraftrank, !setplayervar, !addcurrency, !addkeyitem, !setgil, !pos, !gotoname",
+   "offline Mog House staging: chars.moghouse=own id, zone 230 at 0,0,0; non-equipped sellable rows moved to the Mog Safe; 120 then 6 filler parcels per recipient (drv/stage2.py)"
+  ],
+  "restore": "drv/fixture.py restore --apply, all accounts offline: PASS, exact rows restored across 32 tables (artifacts/survey-8409-j/fixture/restore-result.json)"
+ },
+ "shared_server_memory_edits": [
+  "Chaupire guild shop Elm Log stock 84 -> 254 for the partial-fill case, restored to 84 with readback",
+  "xi.helm.dataTable[LOGGING].zone[101].breakRate 7.10 -> 100 for the break cases, restored to 7.1 with readback"
+ ],
+ "cases": [
+  {
+   "id": "ah-limit",
+   "inputs": "Seven staged listings each. Sell > Copper Ore > price 100 > Yes in both.",
+   "reference": "'You have to pay a transaction fee of 1 gil.' then 'Failed to place merchandise on auction.' (mode 121); gil unchanged",
+   "kuluu": "Same question; no fee line and no refusal line; gil unchanged",
+   "frames": [
+    "artifacts/survey-8409-j/cases/ah-limit-*",
+    "artifacts/survey-8409-j/cases/ah-sales-status"
+   ],
+   "outcome": "missing / needs-fix kuluu-next-56mk.2; fee line kuluu-next-3ke"
+  },
+  {
+   "id": "auction-expiry",
+   "inputs": "Listings aged by date - 4 days; xi_search pass at 13:20 UTC returned 14 listings; Mog House > Delivery Box > Receive.",
+   "reference": "Seven ore stacks, 'Sender: AH-Jeuno'",
+   "kuluu": "Same stacks and sender; sender on one line",
+   "frames": [
+    "artifacts/survey-8409-j/cases/mh-dbox",
+    "artifacts/survey-8409-j/cases/mh-recv"
+   ],
+   "outcome": "matched"
+  },
+  {
+   "id": "low-skill-synthesis",
+   "inputs": "Woodworking 0. Synthesis > Crystal Synthesis > Wind Crystal + Ebony Log.",
+   "reference": "'Synthesis canceled. That formula is beyond your current craft skill level.' (mode 121); materials kept",
+   "kuluu": "Synthesis dimmed in Commands",
+   "frames": [
+    "artifacts/survey-8409-j/ref/synth-01..11.png",
+    "artifacts/survey-8409-j/k1/synth-kuluu-commands2.png"
+   ],
+   "outcome": "missing / needs-fix kuluu-next-zdd.23.5"
+  },
+  {
+   "id": "recipe-advice",
+   "inputs": "Ramua > 'Information on synthesis materials.' > Amateur",
+   "reference": "Recipe list (None, Banquet tables, Flutes), then advice naming Woodworking, Earth crystal and three materials with quantities",
+   "kuluu": "'Cutscene error: event 625 in zone 231 stalled at 0x8C (offset 209, unsupported opcode); cancelled.'",
+   "frames": [
+    "artifacts/survey-8409-j/ref/advice-01..05.png",
+    "artifacts/survey-8409-j/cases/ramua-info-amateur"
+   ],
+   "outcome": "missing / needs-fix kuluu-next-oapa"
+  },
+  {
+   "id": "image-support",
+   "inputs": "Ramua free support; Ulycille with effect active, after removing it, with 10 gil and with 5000 gil; Accept and Decline",
+   "reference": "Same lines in all branches; 'Your woodworking skills went up a little.'; 5000 -> 4970 gil; status icon",
+   "kuluu": "Same",
+   "frames": [
+    "artifacts/survey-8409-j/cases/ramua-support*",
+    "artifacts/survey-8409-j/cases/uly-*"
+   ],
+   "outcome": "matched"
+  },
+  {
+   "id": "rank-up",
+   "inputs": "Woodworking 8, rank 0, Guild_Member set. Cheupirudaux test; trade Workbench.",
+   "reference": "'You are now recognized as a recruit of the Carpenters' Guild.'",
+   "kuluu": "Same; rank 1",
+   "frames": [
+    "artifacts/survey-8409-j/cases/rankup-1",
+    "artifacts/survey-8409-j/cases/rankup-trade"
+   ],
+   "outcome": "matched"
+  },
+  {
+   "id": "guild-points",
+   "inputs": "Rank 3. Andreas contract, trade holly pole, tally.",
+   "reference": "'Obtained: 423 guild points.' and tally",
+   "kuluu": "Same; '[sir/ma'am]' token (kuluu-next-yxn4.41)",
+   "frames": [
+    "artifacts/survey-8409-j/cases/andreas-*",
+    "artifacts/survey-8409-j/cases/gp-*"
+   ],
+   "outcome": "matched"
+  },
+  {
+   "id": "taulenne",
+   "inputs": "Iron Chainmail set (12424, 12552, 12680, 12808, 12936); deposit trade, list, retrieval, pay.",
+   "reference": "Claim slip key item; fee 150; five 'Obtained:' lines",
+   "kuluu": "Same; gil 4970 -> 4820",
+   "frames": [
+    "artifacts/survey-8409-j/cases/taul-*",
+    "artifacts/survey-8409-j/k1/taul-k-*.png"
+   ],
+   "outcome": "matched"
+  },
+  {
+   "id": "poudoruchant",
+   "inputs": "Trade Kadomatsu; list 'Furnishings 1'; 'I've changed my mind.'",
+   "reference": "Lower-left query window, green item name",
+   "kuluu": "Same rows in a centered titled panel, white name",
+   "frames": [
+    "artifacts/survey-8409-j/cases/poud-*",
+    "artifacts/survey-8409-j/cases/poud2-*"
+   ],
+   "outcome": "content matched; window needs-fix kuluu-next-yxn4.10"
+  },
+  {
+   "id": "guild-shop-sell",
+   "inputs": "Chaupire open hours; Elm Log stack of 2; stock 254/255.",
+   "reference": "Count control 'All < n/2 > 1'; sale with capacity 0 or 1 stalled, no line",
+   "kuluu": "No count control; sold one at once ('You sell an elm log to the guild.')",
+   "frames": [
+    "artifacts/survey-8409-j/ref/gshop-partial-*.png",
+    "artifacts/survey-8409-j/k1/gshop-k-list.png",
+    "artifacts/survey-8409-j/cases/gshop-*"
+   ],
+   "outcome": "missing / needs-fix kuluu-next-f6s0.28.12; partial fill unobserved"
+  },
+  {
+   "id": "sparks",
+   "inputs": "1000 sparks, weekly_sparks_spent 99990, key item memorandoll. Rolandienne > exchange > Items > Instant Warp > Yes; repeat.",
+   "reference": "'Obtained: Scroll of Instant Warp.'; second attempt prints the weekly maximum line",
+   "kuluu": "Same lines; DB 990 sparks and 100000 spent in both; list in a centered panel without the detail card",
+   "frames": [
+    "artifacts/survey-8409-j/cases/rol-*"
+   ],
+   "outcome": "matched; window needs-fix kuluu-next-yxn4.10; reset blocked (server clock)"
+  },
+  {
+   "id": "auction-sort",
+   "inputs": "!ah > Bid > Armor > Body > Sort > By Resistance; scroll 3 pages; Back; Body.",
+   "reference": "Order and ties as listed; retained after re-entry; some rows yellow",
+   "kuluu": "Same order and retention; all rows white",
+   "frames": [
+    "artifacts/survey-8409-j/cases/ah-byres*",
+    "artifacts/survey-8409-j/cases/ah-reenter"
+   ],
+   "outcome": "matched; yellow emphasis undecided"
+  },
+  {
+   "id": "auction-sell",
+   "inputs": "Mixed inventory (ah-sell-list, ah-dim-enter) and all-unsellable inventory in the Mog House: !ah > Sell > Enter on Hume M Boots; Sales Status.",
+   "reference": "All rows bright when none is sellable; Enter stays; card at lower left; Sales Status pink empty text with empty card",
+   "kuluu": "All rows dim; Enter stays; card below list; 'You have 0 items listed for sale.' in chat",
+   "frames": [
+    "artifacts/survey-8409-j/cases/ah2-sell",
+    "artifacts/survey-8409-j/cases/ah2-enter",
+    "artifacts/survey-8409-j/cases/ah2-status"
+   ],
+   "outcome": "Enter matched; brightness and card needs-fix kuluu-next-psyi; chat line kuluu-next-fnn6"
+  },
+  {
+   "id": "delivery-cap",
+   "inputs": "127 pending recipient rows. Mog House Send > recipient > OK > Price Set 7 > Price Set 3 > grid OK; recipient OK > refused slot > Enter.",
+   "reference": "First parcel accepted, second refused; 'Recipient's delivery box is full.' (mode 123); 'Recipient (canceled)'; 'You take the 3 gil out of delivery slot 4.'",
+   "kuluu": "Same DB outcome and wallet; '[delivery] The recipient's delivery box is at capacity.'; '(preparing)'; no take line",
+   "frames": [
+    "artifacts/survey-8409-j/cases/mh2-*",
+    "artifacts/survey-8409-j/cases/mh3-*"
+   ],
+   "outcome": "admission matched; presentation needs-fix kuluu-next-f6s0.28.13"
+  },
+  {
+   "id": "gathering",
+   "inputs": "East Ronfaure Logging Point 17191530; Hatchet trade x4; breakRate 100 for trades 2-4.",
+   "reference": "'You successfully cut off a maple log!'; 'Your hatchet breaks!'; 'You cut off a maple log, but your hatchet breaks in the process.'",
+   "kuluu": "'You are unable to log anything.'; 'You cut off a bag of fruit seeds, but your hatchet breaks in the process.'; ash log and arrowwood log break lines",
+   "frames": [
+    "artifacts/survey-8409-j/cases/log*"
+   ],
+   "outcome": "break-with-item line and point relocation matched; break-only line unpaired"
+  },
+  {
+   "id": "fishing",
+   "inputs": "Selbina (46, 1.04, -47.5); Willow Fishing Rod and Little Worm; /fish.",
+   "reference": "Five bites: line breaks or lost catches; bait 12 -> 7",
+   "kuluu": "Caught a rusty bucket ('Shadenative caught a rusty bucket!'); bait stayed 12",
+   "frames": [
+    "artifacts/survey-8409-j/cases/fish-*"
+   ],
+   "outcome": "unpaired; keep open"
+  }
+ ],
+ "not_run": [
+  "Unfinished Escutcheon detail (seeded exdata fixture not staged)",
+  "Escutcheon customer orders (no server handler)",
+  "Same-account delivery marker (no two-character account)",
+  "Unity allowance and weekly reset"
+ ],
+ "cleanup": "Both clients shut down normally (Kuluu reqlogout shutdown, reference /shutdown); both accounts offline before restore. Leases released after the report files were written."
+}
