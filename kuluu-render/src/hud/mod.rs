@@ -326,6 +326,19 @@ pub fn format_timer(secs: u32) -> String {
     }
 }
 
+/// Group a HUD counter into three-digit groups with commas.
+pub(crate) fn format_grouped_u32(value: u32) -> String {
+    let digits = value.to_string();
+    let mut grouped = String::with_capacity(digits.len() + digits.len().saturating_sub(1) / 3);
+    for (index, digit) in digits.bytes().enumerate() {
+        if index > 0 && (digits.len() - index) % 3 == 0 {
+            grouped.push(',');
+        }
+        grouped.push(char::from(digit));
+    }
+    grouped
+}
+
 pub struct HudPlugin;
 
 impl Plugin for HudPlugin {
@@ -687,6 +700,14 @@ pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut
 mod tests {
     use super::*;
     use bevy::ecs::system::RunSystemOnce;
+
+    #[test]
+    fn groups_hud_counters_in_threes() {
+        assert_eq!(format_grouped_u32(999), "999");
+        assert_eq!(format_grouped_u32(1_000), "1,000");
+        assert_eq!(format_grouped_u32(7_799), "7,799");
+        assert_eq!(format_grouped_u32(43_000), "43,000");
+    }
 
     #[test]
     fn bottom_left_stack_spawns_one_compass_with_four_cardinals() {

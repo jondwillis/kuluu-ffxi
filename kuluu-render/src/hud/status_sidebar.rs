@@ -163,8 +163,14 @@ pub fn status_sidebar_model(
             || "Level —".to_string(),
             |jobs| format!("Level {}", jobs.main_level),
         ),
-        exp: stats.map_or_else(|| "—".to_string(), |_| exp.to_string()),
-        next: stats.map_or_else(|| "—".to_string(), |_| next.to_string()),
+        exp: stats.map_or_else(
+            || "—".to_string(),
+            |_| super::format_grouped_u32(u32::from(exp)),
+        ),
+        next: stats.map_or_else(
+            || "—".to_string(),
+            |_| super::format_grouped_u32(u32::from(next)),
+        ),
         exp_fill: if next == 0 {
             0.0
         } else {
