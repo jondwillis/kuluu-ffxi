@@ -1,0 +1,347 @@
+{
+ "title": "Two-client party, chat filter, config, map and bazaar paired observations (survey-8409-k)",
+ "date": "2026-11-28",
+ "worker": "survey-8409-k",
+ "identities": {
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "local_changes": "none (git status clean)",
+   "game": "30261102_0",
+   "ffximain_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+   "app": "build/reference-november/build/Final Fantasy XI.app",
+   "app_executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+   "profile": "launcher baseline (all FFXI_FX off, nameplates off, original fonts, no texture packs, addons control only), 1280x720 windowed, fps divisor 2",
+   "launches": [
+    "build/reference-november/build/milestone-evidence/launches/baseline-bbj4t5fd (session 1)",
+    "build/reference-november/build/milestone-evidence/launches/baseline-88_ulstx/runtime/reference-profile.json (session 2)"
+   ],
+   "control_port": 54384,
+   "logs": [
+    "artifacts/survey-8409-k/ref1/launch.log",
+    "artifacts/survey-8409-k/ref2/launch.log"
+   ]
+  },
+  "kuluu": {
+   "executable": "target/idx-survey-8409/debug/kuluu",
+   "binary_sha256": "be28b1e6ca019a18a9a9dc2a956dee938606057dfe0d600165e44b6fe1c2569c",
+   "source_commit": "2d765263f3228f6b422d536288292ca01a0159fa (reused unchanged; not rebuilt)",
+   "graphics": "--graphics-profile saved; HOME seeded with run-client minimal-ui Reference Minimum 30 FPS settings",
+   "menu_profile": "baseline",
+   "window": "1280x720 (2560x1440 captures)",
+   "key_drive_port": 9795,
+   "identity_files": [
+    "artifacts/survey-8409-k/k1/identity.json",
+    "artifacts/survey-8409-k/k2/identity.json"
+   ]
+  },
+  "server": "local LSB trial server 127.0.0.1 (auth 58431, data 58430, view 58001, search 58002), database container xi-trial-database-1"
+ },
+ "fixture": {
+  "reference_character": "Surveyfour (charid 15, account 1012, PUP99/WHM49, gmlevel 5)",
+  "kuluu_character": "Surveyfoun (charid 16, account 1013, BLM99/WAR49, gmlevel 5)",
+  "zones": "Southern San d'Oria (230) for party/config/map/bazaar cases; West Ronfaure (100) for battle-line cases; Northern San d'Oria (231) for seller zoning",
+  "snapshot": "artifacts/survey-8409-k/fixture/before.sql sha256 07630926f5620492f14781dca293beab9372cb49614adc93b75415d1c225dc0f (drv/dump.sh, all character-scoped tables plus accounts_parties, char_blacklist, accounts_friends, linkshells)",
+  "restore": "child tables DELETE/INSERT from snapshot, chars by UPDATE only (artifacts/survey-8409-k/fixture/restore.sql); fixture/after-restore.sql is byte-identical to before.sql (same sha256)",
+  "constraints": "no !addtime; game install unchanged (temporary ffxiuser/prohibited.txt removed)"
+ },
+ "drivers": "artifacts/survey-8409-k/drv (pair.py captures both clients per case to cases/<case>/{r.png,k.png,chat.json}; all cases also in artifacts/survey-8409-k/cases.jsonl)",
+ "cases": [
+  {
+   "id": "party-nameplate-colour",
+   "gap": 18,
+   "inputs": [
+    "both anon, not in party: capture (np-solo)",
+    "Kuluu /join reference invite: capture (join-k)"
+   ],
+   "frames": [
+    "artifacts/survey-8409-k/cases/np-solo",
+    "artifacts/survey-8409-k/cases/join-k"
+   ],
+   "reference": "Observer nameplate of Surveyfoun goes from anon blue (128,192,248) to party cyan (192,248,248).",
+   "kuluu": "Observer nameplate of Surveyfour goes from (112,168,224) to (168,224,224).",
+   "outcome": "matched (party half); alliance half not run (needs a third character)"
+  },
+  {
+   "id": "random",
+   "gap": 22,
+   "inputs": [
+    "/random in party from each client (rand-r, rand-k)",
+    "/random out of party from each client (rand-np-r, rand-np-k)"
+   ],
+   "frames": [
+    "artifacts/survey-8409-k/cases/rand-r",
+    "artifacts/survey-8409-k/cases/rand-k",
+    "artifacts/survey-8409-k/cases/rand-np-r",
+    "artifacts/survey-8409-k/cases/rand-np-k"
+   ],
+   "reference": "'Dice roll! <name> rolls N!' (mode 121) for own and other player's roll, in and out of party.",
+   "kuluu": "Same line for both rolls, in and out of party.",
+   "outcome": "matched"
+  },
+  {
+   "id": "party-cursor-marker",
+   "gap": 25,
+   "inputs": [
+    "F2 targets the party member (tgt-r, tgt-k, pi3-tgt-r, pi3-tgt-k)"
+   ],
+   "frames": [
+    "artifacts/survey-8409-k/cases/tgt-r",
+    "artifacts/survey-8409-k/cases/tgt-k",
+    "artifacts/survey-8409-k/cases/pi3-tgt-r",
+    "artifacts/survey-8409-k/cases/pi3-tgt-k"
+   ],
+   "reference": "Target window shows the member; an arrow cursor sits left of the targeted member's party row.",
+   "kuluu": "Same arrow on the targeted member's party row; Target window shows the member.",
+   "outcome": "matched"
+  },
+  {
+   "id": "party-icon-display",
+   "gap": 21,
+   "inputs": [
+    "/statusparty toggles in each client (pi-q-*, pi3-off-*, pi4-on-*)",
+    "!addeffect Protect/Shell/Refresh/Regen on members (pi-eff-*, pi4-eff-*)",
+    "F2 target member (pi4-tgt)"
+   ],
+   "frames": [
+    "artifacts/survey-8409-k/cases/pi3-off-k",
+    "artifacts/survey-8409-k/cases/pi3-off-r",
+    "artifacts/survey-8409-k/cases/pi4-tgt",
+    "artifacts/survey-8409-k/cases/pi3-on",
+    "artifacts/survey-8409-k/cases/pi-on-tgt"
+   ],
+   "reference": "'Party member status icons are disabled.' / '...enabled.' toggle lines. Lua xi.game.party_icons(member) holds the member's effect ids (e.g. 40,43,434). No member status icon is visible in the captured Target or party windows in either setting.",
+   "kuluu": "Prints the same toggle lines; no member icons drawn.",
+   "outcome": "partial: toggle lines matched; visible ON/OFF effect not located in the reference frames, keep open"
+  },
+  {
+   "id": "member-list-options",
+   "gap": 26,
+   "inputs": [
+    "Party > Member List, Enter on a member row, browse rows, choose Tell (leader: ml-r/opt0-4; non-leader: nl-menu, nl-opt, nl-tell)"
+   ],
+   "frames": [
+    "artifacts/survey-8409-k/cases/ml-r",
+    "artifacts/survey-8409-k/k1/km5.png",
+    "artifacts/survey-8409-k/k1/kl2.png"
+   ],
+   "reference": "Options window: Tell, Request, Cancel Request, Send Message, Invite; no Check row. Tell prefills '/tell Surveyfour '.",
+   "kuluu": "Enter on a Member List row does nothing.",
+   "outcome": "missing needs-fix (kuluu-next-zdd.6.2.5); a targeted Check is not offered by the reference Member List"
+  },
+  {
+   "id": "chat-filter-off-on-hold",
+   "gap": 12,
+   "inputs": [
+    "reference Say ON, then Hold; other client says (cf-say-on-*, cf-say-hold-*)",
+    "reference Party Hold, Tell Hold (cf-party-hold-k, cf-tell-hold-k)",
+    "Kuluu Say/Tell/Party ON and Say Hold (cf-k-on-*, cf-k-hold-say)"
+   ],
+   "frames": [
+    "artifacts/survey-8409-k/cases/cf",
+    "artifacts/survey-8409-k/cases/cf-say-on-k",
+    "artifacts/survey-8409-k/cases/cf-say-hold-r",
+    "artifacts/survey-8409-k/cases/cf-k-on-say",
+    "artifacts/survey-8409-k/cases/cf-k-hold-say"
+   ],
+   "reference": "Cycle OFF->ON->Hold->OFF. With ON or Hold the other player's Say/Party/Tell lines still appear in the single log window.",
+   "kuluu": "Cycle OFF->ON->Hold; lines still appear.",
+   "outcome": "matched on the single-window log; the choices' effect (likely Log window routing) unresolved, keep open"
+  },
+  {
+   "id": "system-level-filters",
+   "gap": 3,
+   "inputs": [
+    "reference Chat Filters System Lv.3 ON, then Lv.1 OFF (cf-list)",
+    "Kuluu Lv.1 OFF, Lv.2 ON (k1/kcf4, kcf5)",
+    "Check the other client with Lv.1 ON / OFF (sys1-on-kcheck, sys1-off-kcheck2, sys1-on-rcheck)",
+    "Kuluu opens reference bazaar with reference System rows ON (baz-sys2-check, baz-sys2-wares)"
+   ],
+   "frames": [
+    "artifacts/survey-8409-k/cases/cf-list",
+    "artifacts/survey-8409-k/cases/sys1-on-kcheck",
+    "artifacts/survey-8409-k/cases/sys1-off-kcheck2",
+    "artifacts/survey-8409-k/cases/sys1-on-rcheck",
+    "artifacts/survey-8409-k/cases/baz-sys2-wares",
+    "artifacts/survey-8409-k/k1/kcf4.png",
+    "artifacts/survey-8409-k/k1/kcf5.png"
+   ],
+   "reference": "Rows are linked: Lv.3 ON sets Lv.1-2 ON; Lv.1 OFF clears Lv.2-3. Lv.1 ON suppresses '<name> examines you.'; with Lv.1 OFF it prints. With rows ON no 'begins to browse' seller line printed (setting state at that moment not separately verified).",
+   "kuluu": "Rows independent; with Lv.1 ON 'Surveyfour examines you.' still prints.",
+   "outcome": "different needs-fix (kuluu-next-1yjl.48); Lv.2 bazaar notices, Lv.3 countdowns, lot results and synthesis/fishing results unobserved"
+  },
+  {
+   "id": "chat-language-filter",
+   "gap": 5,
+   "inputs": [
+    "reference Global > Chat Language Filter default ON; other client says English profanity (lang-on-k, lang-on-r)"
+   ],
+   "frames": [
+    "artifacts/survey-8409-k/cases/lang-on-k",
+    "artifacts/survey-8409-k/cases/lang-on-r",
+    "artifacts/survey-8409-k/cases/cfg-m3/r-global.png"
+   ],
+   "reference": "Help 'Filter out words that could be interpreted as offensive.' Tested words shown unchanged.",
+   "kuluu": "Tested words shown unchanged.",
+   "outcome": "inconclusive: the filter vocabulary is unknown; keep open"
+  },
+  {
+   "id": "term-filter",
+   "gap": 8,
+   "inputs": [
+    "Config > Misc. 4 > Term Filter On, no prohibited.txt (cfg-m3/r-term-on, r-term-on2; ci-show-r chat)",
+    "Kuluu same (k1/kt1-kt3)"
+   ],
+   "frames": [
+    "artifacts/survey-8409-k/cases/cfg-m3/r-term-on.png",
+    "artifacts/survey-8409-k/cases/cfg-m3/r-term-on2.png",
+    "artifacts/survey-8409-k/k1/kt2.png"
+   ],
+   "reference": "Mode 123 'Unable to find prohibited.txt.\\n Create \\\\ffxiuser in prohibited.txt to activate the Term Filter.'; selection stays Off.",
+   "kuluu": "On applied silently.",
+   "outcome": "different needs-fix (kuluu-next-vxne.29); filtering effect blocked: the reference ffxiuser lookup path is unknown"
+  },
+  {
+   "id": "character-information",
+   "gap": 15,
+   "inputs": [
+    "reference Misc. Character Information Show/Hide and leave the page (ci-show-r, ci-show-leave-r, ci-np-hide, ci-rehide-leave-r)",
+    "Kuluu Show/Hide (kci-*)",
+    "Curaga <stpc> with Area Display ON/OFF (aoe-r-on, aoe-r-off)"
+   ],
+   "frames": [
+    "artifacts/survey-8409-k/cases/ci-show-leave-r",
+    "artifacts/survey-8409-k/cases/ci-np-hide",
+    "artifacts/survey-8409-k/cases/kci-show-leave",
+    "artifacts/survey-8409-k/cases/kci-hide2-leave",
+    "artifacts/survey-8409-k/cases/aoe-r-on.png",
+    "artifacts/survey-8409-k/cases/aoe-r-off.png"
+   ],
+   "reference": "'Your character information is now shown/hidden.' on page exit; observer nameplate white when shown, anon blue when hidden; re-confirming prints nothing. Area Display: no visible ring either way.",
+   "kuluu": "Same lines and observer nameplate colours both directions; re-confirm prints nothing.",
+   "outcome": "Character Information nameplate effect matched; Area Display effect inconclusive, keep open"
+  },
+  {
+   "id": "pc-armor-display",
+   "gap": 6,
+   "inputs": [
+    "reference Static/Normal; Kuluu equips/removes Hume Tunic (armor-static-equip3b, armor-normal-equip)",
+    "Kuluu Static; reference equips/removes (karmor-static-requip2, karmor-static-runequip)"
+   ],
+   "frames": [
+    "artifacts/survey-8409-k/cases/armor-static-equip3b",
+    "artifacts/survey-8409-k/cases/armor-normal-equip",
+    "artifacts/survey-8409-k/cases/karmor-static-requip2",
+    "artifacts/survey-8409-k/cases/karmor-static-runequip"
+   ],
+   "reference": "No visible difference between Static and Normal; remote gear changes appear at once.",
+   "kuluu": "Same.",
+   "outcome": "matched"
+  },
+  {
+   "id": "style-lock",
+   "gap": 7,
+   "inputs": [
+    "reference Misc. 3 Style Lock Static, /equip body (unequip), then Normal (sl-*)",
+    "Kuluu same (ksl-*)"
+   ],
+   "frames": [
+    "artifacts/survey-8409-k/cases/sl-unequip-r",
+    "artifacts/survey-8409-k/cases/sl-normal-after",
+    "artifacts/survey-8409-k/cases/ksl-static",
+    "artifacts/survey-8409-k/cases/ksl-unequip"
+   ],
+   "reference": "Static: 'Style lock mode enabled.'; wearer and observer keep the tunic after unequip. Normal: 'Style lock mode disabled.'; wearer shows no body, observer keeps the tunic. /lockstyle on right after: 'You must wait longer before repeating that action.'",
+   "kuluu": "Same lines and appearance in both roles.",
+   "outcome": "matched"
+  },
+  {
+   "id": "party-leave",
+   "gap": null,
+   "inputs": [
+    "member /pcmd leave in each role (leave-r, leave-r2, leave2-k)"
+   ],
+   "frames": [
+    "artifacts/survey-8409-k/cases/leave-r",
+    "artifacts/survey-8409-k/cases/leave-r2",
+    "artifacts/survey-8409-k/cases/leave2-k"
+   ],
+   "reference": "Leaver shows Solo; remaining leader keeps the 'Party' header with itself only.",
+   "kuluu": "Same in both roles.",
+   "outcome": "matched (additional row)"
+  },
+  {
+   "id": "bazaar-removal-and-seller-zone",
+   "gap": 0,
+   "inputs": [
+    "seller sets one item to price 0 and closes; buyer reopens View Wares (baz-rm-wares, baz-rm-r-wares2)",
+    "buyer keeps wares open; seller zones to Northern San d'Oria (baz-zone-k, baz-zone-r); Kuluu buyer tries a purchase (baz-zone-kbuy, baz-zone-kbuy2)"
+   ],
+   "frames": [
+    "artifacts/survey-8409-k/cases/baz-rm-wares",
+    "artifacts/survey-8409-k/cases/baz-rm-r-wares2",
+    "artifacts/survey-8409-k/cases/baz-zone-k",
+    "artifacts/survey-8409-k/cases/baz-zone-r",
+    "artifacts/survey-8409-k/cases/baz-zone-kbuy",
+    "artifacts/survey-8409-k/cases/baz-zone-kbuy2"
+   ],
+   "reference": "Removed item absent from a fresh View Wares. Seller zoning closes the buyer's wares window silently. 'begins to browse' seller line present.",
+   "kuluu": "Removal matched; 'begins to browse' present. Seller zoning leaves the wares window open; 'Purchase 1 Apple Pie for 5 gil?' confirm does nothing.",
+   "outcome": "removal matched; seller-zone close different needs-fix (kuluu-next-tbel.15); seller Set Prices close covered by kuluu-next-tbel.14"
+  },
+  {
+   "id": "map-same-party",
+   "gap": 16,
+   "inputs": [
+    "two-member party; compass radar while the member moves and after leaving (map-move-k, map-leave-r, map-mini, map-mini2)",
+    "/map in each client, then Map > Markers (fmap-*, fmap2-*)"
+   ],
+   "frames": [
+    "artifacts/survey-8409-k/cases/map-move-k",
+    "artifacts/survey-8409-k/cases/map-leave-r",
+    "artifacts/survey-8409-k/cases/fmap2-r",
+    "artifacts/survey-8409-k/cases/fmap2-k",
+    "artifacts/survey-8409-k/k1/kmk1.png"
+   ],
+   "reference": "Compass: member pink dot, blue after leaving. Plain Map: own marker only. Markers lists the member (blue square icon, 'Surveyf...') and draws a blue square marker.",
+   "kuluu": "Compass same. Plain Map draws a cyan member dot; Markers rows empty.",
+   "outcome": "minimap matched; full Map different needs-fix (kuluu-next-rvly.28); off-map and zone-change cleanup not run"
+  },
+  {
+   "id": "third-party-battle-lines",
+   "gap": 4,
+   "inputs": [
+    "party member Kuluu melees a Forest Hare, reference observes (fight1d-k)",
+    "non-party: reference kills a Forest Hare, Kuluu observes (others-r-fight6)",
+    "non-party reverse (others-k-fight1, others-k-fight2): Kuluu did not engage"
+   ],
+   "frames": [
+    "artifacts/survey-8409-k/cases/fight1d-k",
+    "artifacts/survey-8409-k/cases/others-r-fight6"
+   ],
+   "reference": "Observing party member: hits mode 25 white, 'The Forest Hare misses Surveyfoun' mode 33 white, 'defeats' mode 37 pale yellow, 'You find a rabbit hide' mode 121. Own lines: mode 20 white, defeat mode 36.",
+   "kuluu": "Observing non-party Surveyfour: 'scores a critical hit!', 'takes 250 points of damage.', 'defeats' drawn yellow in the battle channel.",
+   "outcome": "partial: the reference view of non-party others' lines was not captured, so the Kuluu yellow cannot yet be scored; keep open"
+  },
+  {
+   "id": "party-reinvite-refusal",
+   "gap": null,
+   "inputs": [
+    "reference invites Kuluu while Kuluu leads a one-member party (inv2-r), Kuluu /join"
+   ],
+   "frames": [
+    "artifacts/survey-8409-k/cases/inv2-r"
+   ],
+   "reference": "'You cannot invite that person at this time.'",
+   "kuluu": "/join: 'That request cannot be processed.' (different action; not a paired comparison)",
+   "outcome": "observation only"
+  }
+ ],
+ "blocked_or_not_run": {
+  "audio (gaps 20, 24, 28)": "silent sound log kuluu-next-zm81.1 not available",
+  "invitation timeout (gap 19)": "trial server never expires invitations",
+  "alliance (gaps 17, 23; alliance half of 18)": "needs three or four characters; not run",
+  "spam filters (gap 2)": "not run: no known way to make the trial server mark a Shout/Yell or Tell as spam; collect the server-side flag source first",
+  "treasure lot results (gap 3)": "/lot produced nothing in the reference; Kuluu has no /lot",
+  "not run for budget": "Friend List (1), Mog House visitor (9), Party Request (10), Auto-Translate backspace (11), Log Window routing (13), battle-category suppression (14), Damage Display matrix (27)"
+ }
+}
