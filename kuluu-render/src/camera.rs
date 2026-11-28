@@ -726,8 +726,8 @@ pub fn camera_transition_system(
     transition.active = false;
 }
 
-pub fn spawn_camera(mut commands: Commands, settings: Res<GraphicsSettings>) {
-    build_operator_camera(&mut commands, &settings, None);
+pub fn spawn_camera(mut commands: Commands, levers: crate::graphics::enhanced::GraphicsLevers) {
+    build_operator_camera(&mut commands, &levers.effective(), None);
 
     commands.insert_resource(ChaseCamera::default());
     commands.init_resource::<CameraAxes>();

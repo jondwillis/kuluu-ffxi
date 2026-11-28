@@ -174,6 +174,9 @@ pub use cutscene::{CutsceneMode, CutscenePlugins, ScreenFade};
 #[cfg(not(target_arch = "wasm32"))]
 pub use cutscene_camera::{advance_cutscene_camera_task, CutsceneCameraTasks};
 pub use entity_table::{EntityRecord, EntityTable};
+pub use graphics::enhanced::{
+    EnhancedGraphicsOwners, EnhancedGraphicsPlugins, EnhancedLever, GraphicsLevers,
+};
 pub use graphics_settings::{
     config_fields, dlss_config_fields, graphics_fields, AaMode, CharacterRenderPath, DlssQuality,
     DynamicLights, FidelityMode, GraphicsField, GraphicsSettings, MinimapRadar, ParityValue,
@@ -222,14 +225,30 @@ pub enum ActorPresentationSet {
 }
 
 /// Default viewer composition with selectable view and lighting features.
+/// The default includes every graphics enhancement plugin; [`Self::reference`]
+/// omits them.
 pub struct ViewerPlugins<S> {
     _marker: PhantomData<fn() -> S>,
+    enhanced_graphics: bool,
 }
 
 impl<S> Default for ViewerPlugins<S> {
     fn default() -> Self {
         Self {
             _marker: PhantomData,
+            enhanced_graphics: true,
+        }
+    }
+}
+
+impl<S> ViewerPlugins<S> {
+    /// The Reference graphics composition: no member of
+    /// [`graphics::enhanced::EnhancedGraphicsPlugins`] and no lamp flicker. Every
+    /// enhancement lever then acts at its reference value and reads N/A in menus.
+    pub fn reference() -> Self {
+        Self {
+            enhanced_graphics: false,
+            ..Self::default()
         }
     }
 }
@@ -238,8 +257,9 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
     for ViewerPlugins<S>
 {
     fn build(self) -> bevy::app::PluginGroupBuilder {
-        let group =
-            bevy::app::PluginGroupBuilder::start::<Self>().add(ViewerCorePlugin::<S>::default());
+        let group = bevy::app::PluginGroupBuilder::start::<Self>()
+            .add(ViewerCorePlugin::<S>::default())
+            .add_group(graphics::enhanced::EnhancedGraphicsPlugins);
         #[cfg(not(target_arch = "wasm32"))]
         let group = group
             .add(local_mount_view_visibility::LocalMountViewVisibilityPlugin)
@@ -247,8 +267,31 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             .add(fishing_rod::FishingActorPresentationPlugin)
             .add(water_ripple::WaterRipplePlugin)
             .add_group(zone_point_lights::ZoneLightingPlugins);
-        group
+        if self.enhanced_graphics {
+            group
+        } else {
+            omit_graphics_enhancements(group)
+        }
     }
+}
+
+/// Disables every graphics enhancement plugin in a viewer composition.
+fn omit_graphics_enhancements(
+    group: bevy::app::PluginGroupBuilder,
+) -> bevy::app::PluginGroupBuilder {
+    use graphics::enhanced::*;
+    let group = group
+        .disable::<EnhancedAntiAliasingPlugin>()
+        .disable::<EnhancedNeuralUpliftPlugin>()
+        .disable::<EnhancedBloomPlugin>()
+        .disable::<EnhancedVolumetricFogPlugin>()
+        .disable::<EnhancedDepthOfFieldPlugin>()
+        .disable::<EnhancedCharacterShadowCastPlugin>()
+        .disable::<EnhancedZoneShadowCastPlugin>()
+        .disable::<EnhancedCharacterShadingPlugin>();
+    #[cfg(not(target_arch = "wasm32"))]
+    let group = group.disable::<zone_point_lights::EnhancedLampFlickerPlugin>();
+    group
 }
 
 /// Shared viewer services. Use `ViewerPlugins` for the default lighting composition.
@@ -588,9 +631,6 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         app.add_systems(Update, ffxi_actor_render::apply_character_shadow_cast);
 
         #[cfg(not(target_arch = "wasm32"))]
-        app.add_systems(Update, dat_mmb::apply_zone_shadow_cast);
-
-        #[cfg(not(target_arch = "wasm32"))]
         app.add_systems(
             PostUpdate,
             ffxi_actor_render::update_actor_mesh_aabbs
@@ -717,8 +757,6 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             (
                 graphics_settings::apply_shadow_map_size_system,
                 graphics_settings::apply_cascade_config_system,
-                graphics_settings::apply_bloom_system,
-                graphics_settings::apply_volumetric_fog_system,
                 graphics_settings::apply_projection_system,
                 graphics_settings::apply_vsync_system,
                 graphics_settings::apply_fullscreen_system,
@@ -731,27 +769,6 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
 
         app.add_systems(Update, graphics_settings::apply_ui_scale_system);
 
-        #[cfg(all(not(target_arch = "wasm32"), feature = "dlss"))]
-        app.add_systems(
-            Update,
-            graphics::dlss::update_dlss_availability_system
-                .before(graphics_settings::apply_anti_aliasing_system),
-        );
-
-        // DLSS 5 Neural Uplift (NR): registers its main-world apply system +
-        // component extraction plugin, and the render-world prepare/node
-        // systems (see graphics/dlss_nr.rs). No-op without nvngx_dlssnr.dll.
-        #[cfg(all(target_os = "windows", feature = "enhanced-neural-uplift"))]
-        graphics::dlss_nr::register(app);
-
-        #[cfg(not(target_arch = "wasm32"))]
-        app.add_systems(
-            Update,
-            graphics_settings::apply_depth_of_field_system
-                .after(graphics_settings::apply_anti_aliasing_system)
-                .run_if(resource_changed::<GraphicsSettings>),
-        );
-
         // Runs every frame (not gated on settings changes) so the DepthPrepass
         // self-heals across the AA camera despawn/respawn.
         #[cfg(not(target_arch = "wasm32"))]
@@ -759,12 +776,6 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             Update,
             graphics_settings::apply_camera_prepass_system
                 .after(graphics_settings::apply_anti_aliasing_system),
-        );
-
-        #[cfg(not(target_arch = "wasm32"))]
-        app.add_systems(
-            Update,
-            graphics_settings::update_depth_of_field_focus_system,
         );
     }
 }

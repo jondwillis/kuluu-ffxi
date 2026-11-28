@@ -143,6 +143,7 @@ pub struct SlashWriters<'w, 's> {
     pub screenshot: MessageWriter<'w, super::screenshot::ScreenshotRequest>,
 
     pub graphics: ResMut<'w, kuluu_render::GraphicsSettings>,
+    pub graphics_owners: Option<Res<'w, kuluu_render::EnhancedGraphicsOwners>>,
 
     pub hud_verbosity: ResMut<'w, kuluu_render::hud::HudVerbosity>,
 
@@ -274,6 +275,7 @@ pub struct MenuConfirmWriters<'w> {
     pub provider_menu: ProviderMenuBridge<'w>,
     pub engaged_menu: Option<ResMut<'w, EngagedActionMenuOwner>>,
     pub graphics: ResMut<'w, kuluu_render::GraphicsSettings>,
+    pub graphics_owners: Option<Res<'w, kuluu_render::EnhancedGraphicsOwners>>,
     pub status_page: ResMut<'w, kuluu_render::hud::status_panel::StatusPageOpen>,
     pub hud_panels: ResMut<'w, kuluu_render::hud::HudPanels>,
     pub net_status: ResMut<'w, kuluu_render::hud::network_status::NetStatusVisible>,
@@ -483,6 +485,9 @@ pub(crate) fn text_input_system(
                     &cmd_tx.0,
                     &mut keybinds_state,
                     &mut slash_writers.graphics,
+                    kuluu_render::EnhancedGraphicsOwners::of(
+                        slash_writers.graphics_owners.as_deref(),
+                    ),
                     &mut slash_writers.status_page,
                     &mut slash_writers.hud_panels,
                     &mut slash_writers.net_status_visible,
@@ -2109,6 +2114,7 @@ pub fn mouse_nav_dispatch_system(
                 &cmd_tx.0,
                 &mut keybinds_state,
                 &mut menu_writers.graphics,
+                kuluu_render::EnhancedGraphicsOwners::of(menu_writers.graphics_owners.as_deref()),
                 &mut menu_writers.status_page,
                 &mut menu_writers.hud_panels,
                 &mut menu_writers.net_status,

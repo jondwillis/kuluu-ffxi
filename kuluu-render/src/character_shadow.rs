@@ -9,7 +9,8 @@
 //! `DrawTerrainShadow`, `DrawSystemShadow` and `DrawProjectedTextureShadow` lay it down.
 //!
 //! The enhanced `character_shadow_cast` setting replaces this with sun shadow maps, so
-//! the plugin draws nothing while that setting is on.
+//! the plugin draws nothing while that setting is on and `EnhancedCharacterShadowCastPlugin`
+//! is registered.
 
 use std::collections::HashMap;
 use std::f32::consts::{FRAC_PI_3, PI};
@@ -539,7 +540,10 @@ fn toward_light(
 fn update_character_shadows(
     mut commands: Commands,
     state: Res<CharacterShadowAssets>,
-    settings: Option<Res<crate::graphics_settings::GraphicsSettings>>,
+    (settings, owners): (
+        Option<Res<crate::graphics_settings::GraphicsSettings>>,
+        Option<Res<crate::graphics::enhanced::EnhancedGraphicsOwners>>,
+    ),
     geom: Option<Res<MzbCollisionGeometry>>,
     time: Res<Time>,
     mut meshes: ResMut<Assets<Mesh>>,
@@ -572,7 +576,9 @@ fn update_character_shadows(
     let Some(entities) = state.ready.as_ref() else {
         return;
     };
-    let enabled = !settings.is_some_and(|s| s.character_shadow_cast);
+    // Sun casting replaces this shadow only while its enhancement plugin owns it.
+    let owners = crate::graphics::enhanced::EnhancedGraphicsOwners::of(owners.as_deref());
+    let enabled = !settings.is_some_and(|s| owners.character_shadow_cast(&s));
     let (Some(geom), Ok(eye)) = (geom.filter(|_| enabled), eye.single()) else {
         set_shown(&mut visibility, entities, false, false);
         if let Ok((mut camera, _)) = cameras.get_mut(entities.camera) {
@@ -747,6 +753,7 @@ mod tests {
             character_shadow_cast: true,
             ..default()
         });
+        world.insert_resource(crate::graphics::enhanced::EnhancedGraphicsOwners::all());
         world.spawn((OperatorCamera, GlobalTransform::default()));
         let blob = world.spawn(Visibility::Inherited).id();
         let silhouette = world.spawn(Visibility::Inherited).id();

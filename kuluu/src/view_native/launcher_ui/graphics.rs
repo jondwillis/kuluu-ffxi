@@ -10,7 +10,7 @@ use bevy::ui_widgets::{Activate, ControlOrientation, Scrollbar, ScrollbarThumb};
 use kuluu_render::graphics_settings::{
     GraphicsSection, CONFIG_SECTIONS, DLSS_CONFIG_SECTIONS, GRAPHICS_SECTIONS,
 };
-use kuluu_render::{GraphicsField, GraphicsSettings};
+use kuluu_render::{GraphicsField, GraphicsLevers, GraphicsSettings};
 
 use super::common::{
     hint, panel_node_capped, row, screen_root, spawn_breadcrumb, title, Crumb, DefaultFocusTarget,
@@ -109,7 +109,7 @@ const DLSS_EXPANDED: &str = "v DLSS configuration";
 
 pub(super) fn spawn_ui(
     mut commands: Commands,
-    settings: Res<GraphicsSettings>,
+    settings: GraphicsLevers,
     server: Res<ServerInfo>,
     advanced: Res<GraphicsAdvancedOpen>,
     dlss_open: Res<GraphicsDlssOpen>,
@@ -428,16 +428,18 @@ fn first_focusable_field(
 /// One settings row. The main "DLSS" on/off row and the whole DLSS-configuration
 /// block are absent (not just N/A) when this build can't run DLSS - see
 /// redraw_dlss_visibility.
+/// A row whose graphics enhancement plugin is absent reads N/A and refuses steps.
 fn spawn_field_row(
     panel: &mut ChildSpawnerCommands,
     field: GraphicsField,
-    settings: &GraphicsSettings,
+    settings: &GraphicsLevers,
     group: RowGroup,
     advanced_open: bool,
     dlss_open: bool,
     default_focus: bool,
 ) {
     let value_color = Color::srgb(0.92, 0.92, 0.95);
+    let owners = settings.owners();
     let dlss_supported = settings.dlss_supported;
     let visible = match group {
         RowGroup::Main => !(field == GraphicsField::Dlss && !dlss_supported),
@@ -500,7 +502,7 @@ fn spawn_field_row(
         }
         dec.observe(
             move |_ev: On<Activate>, mut settings: ResMut<GraphicsSettings>| {
-                settings.cycle(field, -1);
+                owners.cycle(&mut settings, field, -1);
             },
         );
 
@@ -510,7 +512,7 @@ fn spawn_field_row(
                 justify_content: JustifyContent::Center,
                 ..default()
             },
-            Text::new(settings.value_label(field)),
+            Text::new(owners.value_label(settings, field)),
             TextFont {
                 font_size: ROW_FONT_SIZE.into(),
                 ..default()
@@ -533,21 +535,22 @@ fn spawn_field_row(
             })
             .observe(
                 move |_ev: On<Activate>, mut settings: ResMut<GraphicsSettings>| {
-                    settings.cycle(field, 1);
+                    owners.cycle(&mut settings, field, 1);
                 },
             );
     });
 }
 
 pub(super) fn redraw_graphics_system(
-    settings: Res<GraphicsSettings>,
+    settings: GraphicsLevers,
     mut q: Query<(&GraphicsValueText, &mut Text)>,
 ) {
     if !settings.is_changed() {
         return;
     }
+    let owners = settings.owners();
     for (cell, mut text) in q.iter_mut() {
-        let want = settings.value_label(cell.0);
+        let want = owners.value_label(&settings, cell.0);
         if text.0 != want {
             text.0 = want;
         }
@@ -656,7 +659,7 @@ pub(super) fn update_scrollbar_visibility(
 
 pub(super) fn spawn_config_ui(
     mut commands: Commands,
-    settings: Res<GraphicsSettings>,
+    settings: GraphicsLevers,
     server: Res<ServerInfo>,
 ) {
     let focus_field = first_focusable_field(CONFIG_SECTIONS, &settings);

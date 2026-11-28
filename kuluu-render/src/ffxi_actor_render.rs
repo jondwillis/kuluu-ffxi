@@ -3072,7 +3072,7 @@ fn shadow_cast_wanted(cast_enabled: bool, currently_blocked: bool, dist_to_camer
 // Runs every frame: the camera moves, so an actor's cast/no-cast state can flip
 // without any settings change. Commands are only issued on state flips.
 pub(crate) fn apply_character_shadow_cast(
-    settings: Res<crate::graphics_settings::GraphicsSettings>,
+    levers: crate::graphics::enhanced::GraphicsLevers,
     mut commands: Commands,
     q_cam: Query<&GlobalTransform, With<crate::camera::OperatorCamera>>,
     q_all: Query<
@@ -3081,13 +3081,10 @@ pub(crate) fn apply_character_shadow_cast(
     >,
 ) {
     let cam_pos = q_cam.iter().next().map(|t| t.translation());
+    let cast_enabled = levers.character_shadow_cast();
     for (e, tf, blocked) in &q_all {
         let want_cast = cam_pos.is_some_and(|cam| {
-            shadow_cast_wanted(
-                settings.character_shadow_cast,
-                blocked,
-                tf.translation().distance(cam),
-            )
+            shadow_cast_wanted(cast_enabled, blocked, tf.translation().distance(cam))
         });
         if want_cast == blocked {
             let mut ec = commands.entity(e);
@@ -7730,7 +7727,7 @@ pub fn dispatch_action_overlay(
 }
 
 pub fn update_ffxi_render_actor_lighting(
-    settings: Res<crate::graphics_settings::GraphicsSettings>,
+    settings: crate::graphics::enhanced::GraphicsLevers,
     ambient: Res<GlobalAmbientLight>,
     zone_lighting: Res<crate::weather::ZoneDirectionalLighting>,
     q_sun: Query<
@@ -7815,7 +7812,7 @@ pub fn update_ffxi_render_actor_lighting(
         (d0d, d0c, d1d, d1c)
     };
 
-    let realistic = if settings.realistic_character_lighting {
+    let realistic = if settings.realistic_shading() {
         1.0
     } else {
         0.0

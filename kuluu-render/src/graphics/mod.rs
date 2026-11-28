@@ -1,3 +1,4 @@
+pub mod enhanced;
 pub mod settings;
 
 /// DLSS runtime plumbing (capability probe, settings -> bevy mapping). Only

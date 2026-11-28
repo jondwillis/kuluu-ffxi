@@ -54,15 +54,27 @@ Evidence identities, unless a row states otherwise: reference pin `4cb22de`, gam
 
 ## Enhancement plugins
 
-Two enhancement levers have their own plugin. Omit the plugin to remove the enhancement at build time.
+Each enhancement lever below has its own plugin. Omit the plugin to remove the enhancement at build time.
 
 | Lever | Plugin | Group |
 | --- | --- | --- |
+| `anti_aliasing`, `dlss_quality` | `EnhancedAntiAliasingPlugin` | `EnhancedGraphicsPlugins` |
+| `neural_uplift`, `nr_*` strengths | `EnhancedNeuralUpliftPlugin` | `EnhancedGraphicsPlugins` |
+| `bloom_intensity` | `EnhancedBloomPlugin` | `EnhancedGraphicsPlugins` |
+| `volumetric_fog`, `fog_step_count` | `EnhancedVolumetricFogPlugin` | `EnhancedGraphicsPlugins` |
+| `depth_of_field`, `dof_aperture_f_stops` | `EnhancedDepthOfFieldPlugin` | `EnhancedGraphicsPlugins` |
+| `character_shadow_cast` | `EnhancedCharacterShadowCastPlugin` | `EnhancedGraphicsPlugins` |
+| `zone_shadow_cast` | `EnhancedZoneShadowCastPlugin` | `EnhancedGraphicsPlugins` |
+| `realistic_character_lighting` | `EnhancedCharacterShadingPlugin` | `EnhancedGraphicsPlugins` |
 | `light_flicker` (with Lamps + Shadows) | `EnhancedLampFlickerPlugin` | `ZoneLightingPlugins` in `ViewerPlugins` |
 | `enhanced_actor_arrival` | `EnhancedActorArrivalPlugin` | `ActorArrivalPlugins` |
 
+`ViewerPlugins` includes `EnhancedGraphicsPlugins` by default. `ViewerPlugins::reference()` omits it and `EnhancedLampFlickerPlugin`.
+Kuluu selects the composition with `KULUU_GRAPHICS_PLUGINS=enhanced|reference`. The default is `enhanced`.
+Each plugin records its lever in `EnhancedGraphicsOwners`. Shared renderers read a lever through that resource or the `GraphicsLevers` system parameter.
+An unowned lever acts at its reference value, and its menu row reads N/A and refuses steps. The stored `graphics.json` value is kept.
 Reference settings never select these plugins. Composition tests show that the Reference cells keep the lamps without them.
-The other enhancement levers have no plugin owner yet. They are runtime switches inside shared renderers.
+`texture_filtering`, `character_render_path` and the Lamps + Shadows point shadows have no plugin owner yet. They are runtime switches inside shared renderers.
 
 ## Menu behaviour
 

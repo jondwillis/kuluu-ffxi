@@ -6,7 +6,6 @@ use bevy::prelude::*;
 pub use kuluu_snapshot::Weather;
 
 use crate::camera::OperatorCamera;
-use crate::graphics_settings::GraphicsSettings;
 use crate::snapshot::SceneState;
 use crate::sun_moon::IsSun;
 
@@ -345,7 +344,7 @@ pub fn apply_weather_to_ambient_and_fog_system(
     mut q_cam: Query<Option<&mut DistanceFog>, With<OperatorCamera>>,
     mut commands: Commands,
     cam: Query<Entity, With<OperatorCamera>>,
-    settings: Res<GraphicsSettings>,
+    settings: crate::graphics::enhanced::GraphicsLevers,
 ) {
     let base = active.base_ambient_color.to_linear();
     let tint = active.modifier.ambient_tint.to_linear();
@@ -375,7 +374,7 @@ pub fn apply_weather_to_ambient_and_fog_system(
                     commands.entity(cam_entity).insert(new_fog);
                 }
 
-                (None, Some(_)) if settings.volumetric_fog => {
+                (None, Some(_)) if settings.volumetric_fog() => {
                     commands.entity(cam_entity).remove::<DistanceFog>();
                 }
                 (None, _) => {}

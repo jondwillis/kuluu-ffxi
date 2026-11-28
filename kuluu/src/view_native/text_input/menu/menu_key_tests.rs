@@ -78,6 +78,7 @@ impl Harness {
             &self.cmd_tx,
             &mut self.keybinds_state,
             &mut self.graphics,
+            kuluu_render::EnhancedGraphicsOwners::all(),
             &mut self.status_page,
             &mut self.hud_panels,
             &mut self.net_status,

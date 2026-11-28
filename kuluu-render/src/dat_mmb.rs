@@ -155,7 +155,8 @@ pub struct LoadMmbRequest {
 
 /// Keeps static placements out of the sun's shadow pass unless
 /// `GraphicsSettings::zone_shadow_cast` opts them in. Runs on settings edits
-/// only; the spawn path stamps new placements itself.
+/// only; the spawn path stamps new placements itself. Registered by
+/// `EnhancedZoneShadowCastPlugin`: without it, placements keep the spawn stamp.
 pub fn apply_zone_shadow_cast(
     settings: Res<GraphicsSettings>,
     mut commands: Commands,
@@ -477,7 +478,7 @@ pub fn process_load_mmb_requests(
     mut queue: ResMut<MmbLoadQueue>,
     mut parse_cache: ResMut<MmbParseCache>,
     mut tex_pools_res: ResMut<MmbTexPools>,
-    settings: Res<GraphicsSettings>,
+    settings: crate::graphics::enhanced::GraphicsLevers,
     draw: Res<crate::dat_mzb::DrawDistance>,
     self_q: Query<&GlobalTransform, With<crate::components::IsSelf>>,
     mut in_flight: ResMut<MmbLoadInFlight>,
@@ -845,7 +846,7 @@ pub fn process_load_mmb_requests(
                     }
 
                     if is_static_placement {
-                        if !settings.zone_shadow_cast {
+                        if !settings.zone_shadow_cast() {
                             child.insert(bevy::light::NotShadowCaster);
                         }
                         child.insert((
@@ -1350,7 +1351,7 @@ mod zone_shadow_cast_tests {
             zone_shadow_cast,
             ..GraphicsSettings::default()
         });
-        app.add_systems(Update, apply_zone_shadow_cast);
+        app.add_plugins(crate::graphics::enhanced::EnhancedZoneShadowCastPlugin);
         let placement = app
             .world_mut()
             .spawn((MmbOverlay, crate::components::CameraOccluder))

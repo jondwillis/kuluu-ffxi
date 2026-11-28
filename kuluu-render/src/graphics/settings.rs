@@ -1540,14 +1540,9 @@ impl GraphicsSettings {
     /// value, cost levers and reference Config fields unchanged. The
     /// classification behind each line is in docs/graphics-presets.md.
     pub fn reference_clamped(&self) -> Self {
-        Self {
+        let mut clamped = Self {
             fidelity: FidelityMode::Reference,
-            // DLSS clamps with the other modes: the reference anti-aliases nothing.
-            anti_aliasing: AaMode::Off,
-            neural_uplift: false,
             texture_filtering: TextureFiltering::Vanilla,
-            bloom_intensity: 0.0,
-            volumetric_fog: false,
             // Clipping Plane spans 0.50 to 1.00 of the authored distance.
             draw_distance_scale: self
                 .draw_distance_scale
@@ -1556,13 +1551,13 @@ impl GraphicsSettings {
             // Off removes authored lamps and Lamps + Shadows adds point shadows.
             dynamic_lights: DynamicLights::Vanilla,
             character_render_path: CharacterRenderPath::FfxiFaithful,
-            realistic_character_lighting: false,
-            character_shadow_cast: false,
-            zone_shadow_cast: false,
-            depth_of_field: false,
             enhanced_actor_arrival: false,
             ..self.clone()
+        };
+        for lever in super::enhanced::EnhancedLever::ALL {
+            lever.clamp(&mut clamped);
         }
+        clamped
     }
 
     /// True when these levers equal their Reference clamp, whichever axis is
@@ -2353,8 +2348,11 @@ pub fn apply_cascade_config_system(
 /// With DLSS active, keep Dlss as the respawn AA mode (msaa() already
 /// reported Off for it, so the reconstruction below would clobber it to
 /// AaMode::Off and the camera would come back without its Dlss component).
+///
+/// The shared camera owner: it reads anti-aliasing and volumetric fog through
+/// their enhancement owners, so an omitted plugin keeps the camera plain.
 pub fn apply_anti_aliasing_system(
-    settings: Res<GraphicsSettings>,
+    levers: super::enhanced::GraphicsLevers,
     mut commands: Commands,
     q_cam: Query<
         (Entity, &Transform, &Projection),
@@ -2363,6 +2361,7 @@ pub fn apply_anti_aliasing_system(
     caps: Option<Res<MsaaCaps>>,
     mut last_applied: Local<Option<(Msaa, bool, bool, bool, DlssQuality)>>,
 ) {
+    let settings = levers.effective();
     let target_msaa = caps
         .map(|c| c.clamp(settings.msaa()))
         .unwrap_or_else(|| settings.msaa());
@@ -2674,13 +2673,14 @@ pub fn update_depth_of_field_focus_system(
 /// self-heals across the AA camera respawn.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn apply_camera_prepass_system(
-    settings: Res<GraphicsSettings>,
+    levers: super::enhanced::GraphicsLevers,
     mut commands: Commands,
     q_cam: Query<(Entity, Option<&DepthPrepass>), With<OperatorCamera>>,
 ) {
     let Ok((entity, depth)) = q_cam.single() else {
         return;
     };
+    let settings = levers.effective();
     let keep_depth = settings.depth_of_field
         || settings.wants_taa()
         || settings.dlss_active()
@@ -2807,6 +2807,7 @@ mod tests {
         const ROOM_CAMERA_ORDER: isize = 3;
         let mut app = App::new();
         app.init_resource::<GraphicsSettings>()
+            .insert_resource(crate::graphics::enhanced::EnhancedGraphicsOwners::all())
             .add_systems(Update, apply_anti_aliasing_system);
         let room_camera = app
             .world_mut()
@@ -2890,6 +2891,7 @@ mod tests {
         const FOV: f32 = 0.5;
         let mut app = App::new();
         app.init_resource::<GraphicsSettings>()
+            .insert_resource(crate::graphics::enhanced::EnhancedGraphicsOwners::all())
             .add_systems(Update, apply_anti_aliasing_system);
         app.update();
         let pose = Transform::from_xyz(1.0, 2.0, 3.0);

@@ -310,6 +310,15 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         .unwrap_or_else(|_| "enhanced".into())
         .parse::<CommandMenuProfile>()
         .map_err(anyhow::Error::msg)?;
+    // The Enhanced composition carries every graphics enhancement plugin.
+    // Reference omits them, so each enhancement lever acts at its reference value.
+    let reference_graphics = match std::env::var("KULUU_GRAPHICS_PLUGINS").as_deref() {
+        Err(_) | Ok("enhanced") => false,
+        Ok("reference") => true,
+        Ok(other) => {
+            anyhow::bail!("KULUU_GRAPHICS_PLUGINS must be enhanced or reference, not {other:?}")
+        }
+    };
     let NativeRunArgs {
         server,
         ports,
@@ -687,7 +696,11 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
             .after(input::handle_input_system)
             .before(text_input::text_input_system),
     );
-    app.add_plugins(ViewerPlugins::<NativeSource>::default());
+    app.add_plugins(if reference_graphics {
+        ViewerPlugins::<NativeSource>::reference()
+    } else {
+        ViewerPlugins::<NativeSource>::default()
+    });
     app.add_plugins((
         kuluu_render::npc_presentation_adapter::RemoteNpcMotionPlugins,
         kuluu_render::source_receipts::SourceReceiptPlugin::<NativeSource>::default(),

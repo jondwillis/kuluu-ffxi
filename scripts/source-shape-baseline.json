@@ -348,7 +348,7 @@
    "description": "Bevy registration calls in the four central registration files",
    "crates": {
     "kuluu": 265,
-    "kuluu-render": 211
+    "kuluu-render": 207
    },
    "files": {
     "kuluu-render/src/hud/mod.rs": 89,

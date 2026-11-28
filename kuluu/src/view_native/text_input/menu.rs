@@ -25,16 +25,18 @@ enum MenuDispatch {
 }
 
 /// Header and action rows carry no value, so a cursor on one cycles nothing.
+/// A row whose graphics enhancement plugin is absent refuses the step.
 fn apply_settings_cycle(
     kind: MenuKind,
     cursor: usize,
     delta: i32,
     graphics: &mut kuluu_render::GraphicsSettings,
+    owners: kuluu_render::EnhancedGraphicsOwners,
 ) {
     if let Some(field) =
         kuluu_render::hud::menu::settings_field_at(kind, cursor, graphics.dlss_supported)
     {
-        graphics.cycle(field, delta);
+        owners.cycle(graphics, field, delta);
     }
 }
 
@@ -163,6 +165,7 @@ pub(super) fn confirm_menu_at_cursor(
     cmd_tx: &Sender<AgentCommand>,
     keybinds_state: &mut KeybindsStateRes,
     graphics: &mut kuluu_render::GraphicsSettings,
+    graphics_owners: kuluu_render::EnhancedGraphicsOwners,
     status_page: &mut kuluu_render::hud::status_panel::StatusPageOpen,
     hud_panels: &mut kuluu_render::hud::HudPanels,
     net_status: &mut kuluu_render::hud::network_status::NetStatusVisible,
@@ -295,7 +298,7 @@ pub(super) fn confirm_menu_at_cursor(
             }
             Some(MenuRow::Action(MenuAction::DlssConfig)) => stack.push(MenuKind::GraphicsDlss),
             Some(MenuRow::Action(MenuAction::Controls)) => stack.push(MenuKind::Controls),
-            _ => apply_settings_cycle(kind, cursor, 1, graphics),
+            _ => apply_settings_cycle(kind, cursor, 1, graphics, graphics_owners),
         }
         return None;
     }
@@ -896,6 +899,7 @@ pub(super) fn handle_menu_key(
     cmd_tx: &Sender<AgentCommand>,
     keybinds_state: &mut KeybindsStateRes,
     graphics: &mut kuluu_render::GraphicsSettings,
+    graphics_owners: kuluu_render::EnhancedGraphicsOwners,
     status_page: &mut kuluu_render::hud::status_panel::StatusPageOpen,
     hud_panels: &mut kuluu_render::hud::HudPanels,
     net_status: &mut kuluu_render::hud::network_status::NetStatusVisible,
@@ -1203,11 +1207,11 @@ pub(super) fn handle_menu_key(
         MenuKind::Config | MenuKind::Graphics | MenuKind::GraphicsDlss
     ) {
         if bindings.matches_logical(Action::NavLeft, key) {
-            apply_settings_cycle(kind, cursor, -1, graphics);
+            apply_settings_cycle(kind, cursor, -1, graphics, graphics_owners);
             return None;
         }
         if bindings.matches_logical(Action::NavRight, key) {
-            apply_settings_cycle(kind, cursor, 1, graphics);
+            apply_settings_cycle(kind, cursor, 1, graphics, graphics_owners);
             return None;
         }
     }
@@ -1348,6 +1352,7 @@ pub(super) fn handle_menu_key(
             cmd_tx,
             keybinds_state,
             graphics,
+            graphics_owners,
             status_page,
             hud_panels,
             net_status,
