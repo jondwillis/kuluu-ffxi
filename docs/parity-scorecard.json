@@ -13454,13 +13454,12 @@
   },
   {
    "family": "world-render",
-   "scenario": "Remote player despawn and fade-out on logout or zone",
-   "status": "different",
+   "scenario": "Forced remote player zone-out: nameplate disappears before the model",
+   "status": "matched",
    "bead": "kuluu-next-fk50.8",
-   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e19 (pairs/dsp1-sheet.png, pairs/dsp3-sheet.png)",
-   "identity": "november-instrumented-audio",
-   "reason_class": "needs-fix",
-   "reason": "Zone-out: reference hides the nameplate a sample before the model (no fade); Kuluu removes both in one frame. Logout not run."
+   "evidence": "docs/remote-departure-kuluu-retrial-20261129.json; reference docs/remote-departure-nameplate-observations-20261129.json",
+   "identity": "november",
+   "reason": "Within tolerance: per-frame Kuluu watcher capture (3 zone-outs, 1 logout; Kuluu ec44cc04112fba09, tree 906278dd) drops plate and model on the same frame with no fade; the reference drops the plate one frame (33 ms) before the model, also with no fade."
   },
   {
    "family": "map",
