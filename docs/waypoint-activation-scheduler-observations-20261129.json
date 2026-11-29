@@ -1,0 +1,147 @@
+{
+  "date": "2026-11-29",
+  "bead": "kuluu-next-fk50.6",
+  "observer": "implement-6500-r28 (reference-researcher)",
+  "scope": "Four scheduler behaviours of the Waypoint activation (DAT 70575 ROM/288/108 routines s000 and stp0) on Western Adoulin Waypoint 17825973 (index 181, model 2420): stage 0x3F, attach mode 9, a held Motion with max_loops 0, and the order of stp0 against the event end.",
+  "prior_spec": "docs/waypoint-device-observations-20261129.json (r23, commit 8efb2d37)",
+  "reference": {
+    "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "reference_root": "build/reference-november (clean worktree)",
+    "binary_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "game": "30261102_0",
+    "ffximain_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "settings": "launcher baseline profile; live gfx_fx values equal all baseline keys (artifacts/fk50.6-r28/live/effective-settings.json, match true); empty texture and DAT overrides; 1280x720 windowed; 30 FPS pacing; no extra addons; no-device audio",
+    "server": "local xi-trial (LSB image 3177d4f6)",
+    "character": "Surveyref (charid 9, account svref1111), GM level 5"
+  },
+  "method": {
+    "static": "Read the recomp of FFXiMain.dll as evidence: stage dispatcher (case = opcode - 2, jump table VA 0x1005DC1C); stage 0x3F handler VA 0x10059E8E; live-instance hand-off VA 0x10053A00 and per-instance hand-off VA 0x100538E0; clone constructor VA 0x100536C0; attach-frame mode switch VA 0x1003BE10 (mode table VA 0x1003C650, mode 9 entry VA 0x1003C379, reference remap VA 0x1003BD90); skeleton reference matrix VA 0x1002A900; motion stage handler VA 0x1005CB23. Behaviour is described only; no generated code is copied.",
+    "live": "Two activations in one owned baseline reference session. A read-only Lua frame hook listed every live generator instance of the 70575 and 52715 sets each frame (template name, clone flag, running/stopped flags), logged incoming packets, and in the second run logged the device skeleton joint 1-4 world matrices each frame (artifacts/fk50.6-r28/scripts/probe.lua, jprobe.lua, skel.lua).",
+    "scenario": "Surveyref DB-staged in zone 256, then GM setPos (8.885, 0, -4.04, rot 122), a side view 3.4 units from the device. Talk 1 attuned the waypoint (message only). Talk 2 opened event 5000; the menu was held about 35 s (run 1) and 18 s (run 2); 'Nothing.' ended it. Host frame rate 29.3 FPS; DAT stage times are 60 Hz frames, so 1 host frame is about 2 DAT frames.",
+    "evidence": {
+      "generator_log_run1": "artifacts/fk50.6-r28/live/probe-log.txt (first line: host frames of talk mark, Enter, Nothing)",
+      "packets_run1": "artifacts/fk50.6-r28/live/probe-packets.txt",
+      "generator_log_run2": "artifacts/fk50.6-r28/live/probe2-log.txt",
+      "packets_run2": "artifacts/fk50.6-r28/live/probe2-packets.txt",
+      "joints_run2": "artifacts/fk50.6-r28/live/probe2-joints.txt",
+      "frames": "artifacts/fk50.6-r28/live/03-talk-*.png, 04-menu-a.png, 05-menu-b.png, 06-nothing-*.png, 10-menu2.png, 11-nothing2-*.png",
+      "sheets": "artifacts/fk50.6-r28/crops/talk-activation-sheet.png, artifacts/fk50.6-r28/crops/nothing-release-sheet.png"
+    }
+  },
+  "dat_contracts": {
+    "provenance": "Interoperability layout read from ROM/288/108.DAT (file 70575) and ROM/288/107.DAT (file 52715) of game 30261102_0; offsets confirmed by the reference handlers named in method.static.",
+    "stage_0x3F": "7 dwords: header (opcode 0x3F, length 7), delay u16 and duration u16, X generator name (4 bytes), a zero dword (reference cache slot), Y generator name, a zero dword (cache slot), a zero dword. The handler resolves both names as generator (kind 5) resources of the routine's own directory.",
+    "motion_stage_0x05": "10 dwords: header, delay/duration, motion name with '?' as fourth byte, zero, two floats 1.0, u16 transition-in at +0x18, zero u16, u16 transition-out at +0x1C, max-loops byte at +0x1E (the handler masks it with 0x7F).",
+    "generator_life": "The u16 at op01 payload +0x22 of a generator is its element life in DAT frames; 0 means persistent. mj20 50, mj21 0, mj22 100; mj10/mj30/mj40 50, mj11/mj31/mj41 0, mj12/mj32 60, mj42 60.",
+    "skeleton_reference_record": "Model 2420 skeleton ROM/288/107 obj_/port (kind 0x29): 5 joints; reference records are 26 bytes (s16 joint, three rotation floats, three translation floats) after the joint table and a 4-byte count. Reference 28 is joint 4 with zero rotation and zero offset."
+  },
+  "s000_timeline": {
+    "rule": "A stage fires at the sum of the delays of the stages before it (the Kuluu scheduler already uses this rule).",
+    "fire_frames_dat": "kila, mot0, mj20 at 0; gr12 at 0; 0x3F mj20->mj21 at 40; mj13 at 120; mj43 at 125; pp01, gr10, pp05 at 130; rng1 at 135; mj10 at 170; mj40 at 180; mj30 at 190; 0x3F mj10->mj11 at 210; 0x3F mj40->mj41 at 220; 0x3F mj30->mj31 at 240.",
+    "observed_host_frames_run2": "0x034 event 5000 at 8908; s000 start (mj20, gr12 clones) 8911; mj20 removed and mj21 created in the same frame 8930 (+19 host = about 39 DAT); mj13 8970; mj43 8973; gr10/pp01/pp05 8975; rng1 8978; mj10 8995; mj40 9000; mj30 9005; mj10->mj11 9015; mj40->mj41 9020; mj30->mj31 9030. Run 1 matches within one host frame (first activation also waited 12 host frames for the 70575 load)."
+  },
+  "rules": {
+    "1_stage_0x3F_generator_hand_off": {
+      "rule": [
+        "At its fire time, stage 0x3F (X, Y) creates a new instance of generator Y and binds it to the routine's source and target actors, the same binding a 0x02 start in that routine uses.",
+        "It then finds every live instance of X started from the same template and bound to the routine's source actor (and matching target actor).",
+        "For each live element of each such X instance, Y makes one emission with that element passed as its parent, then the X element is deleted. Each matched X instance is then deleted.",
+        "After this, Y stops emitting (its emitter is marked finished). Its elements live for Y's own element life. With life 0 (mj11, mj21, mj31, mj41) they persist with no time limit.",
+        "If no live X instance exists, the new Y instance is destroyed in the same step. Y does not appear.",
+        "If X is unattached (mode 0, 14, 15 or 20) and persistent, the hand-off runs on the X template itself."
+      ],
+      "parent_element_use": "Only some section-2 initializer opcodes copy data from the parent element (0x45-0x4A, 0x79, 0x7A, 0x7E, 0x7F, 0x86, 0x94, 0x98-0x9D), plus the op01 branch for element kind 0x47. mj11/mj21/mj31/mj41/mj12/mj22/mj32/mj42 use none of these, so their elements are placed by their own attach frame (mode 9, reference 28), not at the X element position.",
+      "observed": "X and Y never overlap and never gap: mj20 disappears and mj21 appears in the same host frame (8930), likewise mj10->mj11 (9015), mj40->mj41 (9020), mj30->mj31 (9030), and in stp0 mj11->mj12, mj31->mj32, mj41->mj42 (9475) and mj21->mj22 (9554). Each Y instance shows the emitter-finished state from its first frame. The idle 52715 instances (yri1, grw1, grz1, grw2) are the same instances through both activations.",
+      "owner": "Y belongs to the routine's source actor. For the Waypoint cue that is the device: the persistent band and orb pieces sit at the device ring centre (r23 crops/depart-active-device.png; r28 04-menu-a.png).",
+      "lifetime_and_stop": [
+        "mj11/mj21/mj31/mj41 persist while the event menu is open (35 s observed in run 1, 18 s in run 2).",
+        "stp0 frame 0 hands mj11->mj12, mj31->mj32, mj41->mj42 (60-frame fade-out); stp0 frame 160 hands mj21->mj22 (100-frame fade-out). After the fade-outs no activation instance remains.",
+        "kila (run at the start of every s000, and by mot1) dampens mj11, mj21, mj31, mj41, gr10, gr11, gr12, dst1 and sounds 6159/6160, so a repeated activation never stacks persistent pieces."
+      ]
+    },
+    "2_attach_mode_9": {
+      "rule": [
+        "Mode 9 is not a weapon mode. Its frame is the full world matrix (rotation and translation) of the source actor's reference point number eid, as the actor reports it.",
+        "For a skeleton actor the reference matrix is the joint's world matrix multiplied by the reference record's own rotation (X, Y, Z) and translation.",
+        "The selector values 0x36-0x3C are remapped to references 0x7E, 0x7F, 0x66, 0x67, 0x68, 0x69, 0x6A. No other selector rule applies (0x30-0x35 are plain reference numbers here).",
+        "With no source actor the frame is the identity matrix.",
+        "Mode 1 differs: it takes only the reference position (plus the actor's height adjustment) and turns by the actor yaw. Mode 9 also takes the joint orientation, so the effect follows the animated joint."
+      ],
+      "waypoint_values": "Reference 28 on model 2420 is joint 4 with zero offset. Live joint matrices (run 2) put joint 4 on the device axis at (5.685, h, -5.64) with h between 1.428 and 1.453 above ground (an idle bob of about 188 DAT frames period). During the held activation pose joint 4's axes are x (0.71, 0.53, 0.47), y (-0.71, 0.55, 0.44) in FFXI world axes (y down). This agrees with r23's orb origin of about 1.40 measured from draw logs.",
+      "npc_vs_pc": "The attach switch has no PC or weapon branch for mode 9; it calls the source actor's own reference-matrix method. The Waypoint uses the skeleton path (verified live). Whether the PC actor class overrides that method was not verified; no installed reason suggests a weapon point."
+    },
+    "3_motion_max_loops_0": {
+      "rule": [
+        "The motion stage passes its max-loops byte to the actor's motion player and completes at once; the routine does not wait for the clip.",
+        "max_loops 0 means repeat without limit. The clip holds and repeats until another motion replaces it on the same actor or the hold is released."
+      ],
+      "observed": "aa0 rotates joints 2-4 from 8918 to about 8962 (rings rise; joint 2 ends turned 90 degrees, joint 3 about 45 degrees). From 8962 to 9474 (about 17 s) joints 2-4 keep exactly that pose while joint 1 keeps bobbing with a period of about 92 host frames (about 188 DAT frames, the aa1 length). No ring spin exists in the skeleton during the hold; the visible motion is the bob plus the effect meshes.",
+      "release": "The hold ends when stp0 starts (see rule 4), not when the menu closes on its own and not on the server end packet."
+    },
+    "4_event_end_order": {
+      "observed_run2": [
+        "9465: Enter on 'Nothing.'.",
+        "9475: stp0 starts (gr10 stops emitting; mj11->mj12, mj31->mj32, mj41->mj42; pp01 starts). This is 10 host frames after Enter and 8 frames before any server packet.",
+        "9475-9483: joints 2-4 blend from the held pose to the flat idle pose in about 8 host frames (about 16 DAT frames).",
+        "9483: 0x052 (release, type 1) arrives from the server.",
+        "9495 (stp0 + 40 DAT frames): aa2 starts. Joints 2-4 swing up from flat through vertical and back to flat by 9555 (about 122 DAT frames).",
+        "9554 (stp0 + 160): mj21->mj22 and gr12 stops emitting, 71 host frames after the 0x052.",
+        "9604: the last activation instance (mj22) expires. The device then shows only the idle 52715 effects and the idle bob."
+      ],
+      "run1_agrees": "stp0 3409, 0x052 3417, mj21->mj22 3488, last instance gone 3538; the release sheet (06-nothing) shows flat rings in frames 00-01, the aa2 swing in 02-12, flat from 13.",
+      "rule": [
+        "The client starts stp0 itself when the menu result is chosen, before the server's event-end packet.",
+        "The event end does not cut stp0. stp0 runs to completion: aa2 and every later stage (mj21->mj22 at 160, gr12 stop, sound 6160 dampen at 166) happen after the event has ended.",
+        "When stp0 starts, the held aa1 pose is released and the device blends back to its idle pose before aa2 plays.",
+        "After aa2 (max_loops 1) ends, the device remains in its idle motion. No 52715 effect instance is restarted; the idle crystal and glow are never removed during the activation."
+      ]
+    }
+  },
+  "kuluu_comparison": [
+    {
+      "item": "Stage 0x3F",
+      "kuluu": "No handler; mjX1 pieces never start (implement-6500 2026-11-29 16:11 comment).",
+      "reason_class": "needs-fix"
+    },
+    {
+      "item": "Attach mode 9",
+      "kuluu": "legacy_attach_point places mode 9 (named SourceActorWeapon) at the caster's feet.",
+      "reason_class": "needs-fix"
+    },
+    {
+      "item": "Held motion with max_loops 0",
+      "kuluu": "aa1 releases after one clip and the rings fall before the menu.",
+      "reason_class": "needs-fix"
+    },
+    {
+      "item": "stp0 order at event end",
+      "kuluu": "CutsceneEnded cuts stp0; release order is undefined.",
+      "reason_class": "needs-fix"
+    }
+  ],
+  "kuluu_test_expectations": [
+    "Unit: a 0x3F stage with a live X instance on the source actor removes X and creates Y in the same scheduler tick; Y emits once per X element and then stops emitting; with Y life 0 its elements stay alive indefinitely.",
+    "Unit: a 0x3F stage with no live X instance leaves no Y instance.",
+    "Unit: 0x3F matches only X instances from the same template on the routine's source actor; instances on another actor are untouched.",
+    "Unit (real DAT 70575): after s000 runs to its end, exactly mj11, mj21, mj31, mj41 (persistent) plus gr10 and gr12 (still emitting) are live on the device; mj10, mj20, mj30, mj40, mj13, mj43, rng1, pp01, pp05 have ended.",
+    "Unit (real DAT 70575): stp0 frame 0 replaces mj11/mj31/mj41 by mj12/mj32/mj42 (gone 60 DAT frames later); stp0 frame 160 replaces mj21 by mj22 (gone 100 DAT frames later).",
+    "Unit (real DAT 52715 + 70575): a mode 9 eid 28 generator on the Waypoint resolves to joint 4's world matrix: origin on the device axis about 1.43-1.45 above the device base, rotation equal to joint 4's animated rotation (not the actor yaw).",
+    "Unit: mode 9 with eid 0x36-0x3C uses references 0x7E, 0x7F, 0x66-0x6A; with no source actor the origin is the world origin.",
+    "Unit: a Motion stage with max_loops 0 keeps its clip looping beyond one clip length (for example 10 x 188 DAT frames for aa1) until another motion or the stp0 release replaces it.",
+    "Integration: on the event-end path, stp0 starts when the menu result is chosen and continues after CutsceneEnded; aa2 starts 40 DAT frames after stp0 start and mj22 appears 160 DAT frames after stp0 start.",
+    "Integration: at stp0 start the device leaves the held aa1 pose and blends to idle within about 16 DAT frames, then plays aa2 once, then stays idle.",
+    "Rendered Kuluu check against r28 sheets: rings raised with the band and orb at the ring centre throughout a menu held more than 10 s; after 'Nothing.' a short flat moment, one swing up and down (about 2 s), then flat rings with only the idle crystal and glow."
+  ],
+  "uncertainty": [
+    "The element counts in the probe log are not valid (the list walk used an assumed next pointer); per-element positions of Y were not read. Placement of Y rests on the static reading plus joint 4's live matrix and r23's orb origin.",
+    "Which routine object releases the aa1 hold at stp0 start (a 52715 idle routine run by the event VM, or the routine system stopping the earlier motion) was not traced. The observable timing is recorded.",
+    "The PC actor class's reference-matrix method was not checked for an override.",
+    "The emission count per hand-off (the hand-off sets a temporary per-emission count from the frame step) was not measured; one emission per X element is assumed visually equivalent.",
+    "Night-only grz1 alpha (tma1) remains unobserved, as in r23."
+  ],
+  "cleanup": {
+    "reference": "Owned reference shut down normally (exit 0, account offline): artifacts/fk50.6-r28/live/cleanup.json.",
+    "fixture": "Surveyref restored by UPDATE: chars row 5:100:107:-432.000:-50.242:368.000:9:0:0; char_unlocks.waypoints back to 000000000000000000000000 (the talk had set bit 0); kinetic_unit 0 and HP/MP 1356/946 unchanged. No rows deleted (artifacts/fk50.6-r28/fixture-restore.json).",
+    "leases": "account:svref1111 and reference-port:54391 released."
+  }
+}
