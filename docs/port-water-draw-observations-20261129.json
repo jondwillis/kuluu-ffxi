@@ -1,0 +1,131 @@
+{
+  "date": "2026-11-29",
+  "bead": "kuluu-next-7nw4",
+  "observer": "implement-6500-r20",
+  "scope": "What draws the Port San d'Oria harbour water surface at the fishing dock (H-8) in the pinned reference, its fixed-function state, its per-frame time-of-day values, and where Kuluu's current path differs. Behavior descriptions, measured values and DAT interoperability layouts only; no recomp output is reproduced.",
+  "reference": {
+    "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 (clean)",
+    "reference_root": "build/reference-november",
+    "app_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "game": "30261102_0",
+    "ffximain_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "profile": "launcher baseline (scripts/run-reference.py prepare_profile 'baseline'); all effective FX getters equal the baseline (artifacts/7nw4-r20/ref/effective-settings.json match=true; water=0, water_lift=0, fog_modern=0); empty texture and DAT overrides; --fps-divisor 2; --draw-distance 1x1; --lod game; 1280x720; no-device audio; FFXI_DRAWLOG enabled (host draw-log adapter in the pinned app)",
+    "host_water_flag": "Draw-log 'water 1' marks vertex buffers the host tagged as game water models. With baseline water=0 and water_lift=0 the host leaves these draws as the game issued them.",
+    "account": "sv3ref1114 / Surveythrr (char 13), lease implement-6500-r20; staged offline at zone 232 (-12, -2, -42) rot 0; later '!pos' moves; row restored to 5:111:100:-247.911:-79.723:260.207:248:0:0 and verified offline",
+    "server": "local LSB trial server; no !addtime and no server-clock lease; Vana clock from the OS; weather not set (no weather sheets drawn in the logs)",
+    "static_sources": [
+      "ROM/0/113.DAT (file id 332, zone 232 Port San d'Oria, root 't_sa')",
+      "build/reference-november/generated/all/funcs_004.c (instruction comments only) and generated/FFXiMain.unpacked.dll (jump table) for the 0x2E fade and the element distance method",
+      "build/reference-november/runtime/portable/d3d8.c (host draw log, water tag) and gfx_msl.c (host stage arguments: an unbound texture reads as white)"
+    ],
+    "evidence_dir": "artifacts/7nw4-r20/",
+    "evidence": [
+      "ref/00-world.png (Vana 11:32, camera above the water at (-12, 6, -42), looking down), ref/dock-h1-00.png (16:36), ref/dock-h2-00.png (18:18), ref/dock-night-00.png (19:27); dock pose (-12.885, -4, -66.408) rot 173",
+      "ref/drawlog/day1.txt, day2.txt + day2.146..175.bin (11:3x, top-down pose); dock1.txt, dock2.txt + dock2.900..924.bin (16:4x, dock pose); night1.txt, night2.txt + night2.960..979.bin (19:2x, dock pose)",
+      "ref/rt/*.png (render target after each listed draw), sea01-tex.png and sea02-tex.png (decoded DAT textures)",
+      "scripts/: water.lua, water2.lua, fit.lua, pos.lua (read-only element probes), mmbverts.py, dxt3.py, rt.py, px.py, pngpx.py, dl.py, ref.py, nat.py, common.py"
+    ],
+    "live_verified": true
+  },
+  "contracts": {
+    "water_generators_zone_232": {
+      "kind": "interoperability (DAT 332 chunk kind 5 generators, 0x2E MMBs, 0x20 textures, 0x19 keyframe tracks)",
+      "paths": {
+        "t_sa/effe/wate/down": "generator 'down' -> MMB t_sa/effe/wate/down ('down', untextured, 290 vertices)",
+        "t_sa/effe/wate/col1": "generator 'col1' -> MMB t_sa/effe/wate/'col ' (untextured, 492 vertices); tracks rtms, gtms, btms, cotm in the same directory",
+        "t_sa/effe/sea /sea1": "generator 'sea1' -> MMB t_sa/effe/sea /sea1 (texture name 'sea     sea01' = chunk t_sa/effe/sea /sea0, 2100 vertices)",
+        "t_sa/effe/sea /sea2": "generator 'sea2' -> MMB t_sa/effe/sea /sea2 (texture name 'sea     sea02' = chunk t_sa/effe/sea /sea1, 2100 vertices); track 'seen' in the same directory"
+      },
+      "link": "All four use link kind 0x0B. DAT 332 has no type-0x1F resource with these names, and none resolved from the global tier, so all four take the MMB-fallback mesh path (docs/particle-mesh-stage-tables-observations-20261129.json, mmb_fallback_mesh_path). Draw stacks run through the generic element mesh path (return chain 10185216 / 10040dc9).",
+      "auto_run": "Generator header word +0x68 is 0x00001000 for all four (auto-run zone statics). Elements have life 0 (persistent).",
+      "placement": "Creation op 0x01 base position (x, y, z) = (0, 6, 100) for down, (0, 1.55, 100) for col1, (0, 1.5, 100) for sea1, (0, 1.52, 100) for sea2 (FFXI axes, Y down). Op 0x09 rotation 0, op 0x0F scale (10, 10, 10). The sheets are fixed in world space: live element positions are stored in view space and equal the view transform of these world points at every camera position tested. They do not follow the camera.",
+      "setup_words": "down 0x08401000 (low u16 0x1000 = depth write; high u16 0x0840 = pinned draw 0x0040 + low-priority 0x0800); col1, sea1, sea2 0x00400000 (pinned draw only). No camera-attached bit, no lighting bit, no fog-disable bit.",
+      "blend_bytes": "down 0x44 and col1 0x44 (op 0x1E [0x44]); sea1 and sea2 carry no 0x1E op and read 0x48 live. Observed blends: 0x44 -> SRCBLEND SRCALPHA / DESTBLEND INVSRCALPHA; 0x48 -> SRCALPHA / ONE (additive).",
+      "colour_op_0x16": "down 0x80000000 (RGB 0, A 0x80); col1 0x64808080 (A 0x64, RGB 0x80 before the tracks); sea1 and sea2 0x78808080 (A 0x78, RGB 0x80). Values are the u32 as read; the live element colour is a D3DCOLOR (A in the top byte).",
+      "depth_offset_op_0x30": "col1 0.2, sea1 and sea2 -100; down none.",
+      "uv_scroll_ops": "sec3 0x27/0x28 per 1/60 s unit: sea1 (-0.0006, -0.0008), sea2 (+0.0001, -0.0010). Live UV offsets advance by exactly these rates (sea1 u/v ratio 0.75, sea2 0.1). The element texture transform byte (+0x17B & 3) is set for both sheets, so stage 0 uses a texture transform with COUNT2.",
+      "tod_ops": "col1: sec2 0x60/0x61/0x62/0x63 bind rtms/gtms/btms/cotm; sec3 0x3C/0x3D/0x3E assign R/G/B from the tracks at the Vana day fraction and 0x3F multiplies the element alpha factor by cotm. sea1/sea2: sec2 0x63 binds 'seen'; sec3 0x3F multiplies the alpha factor by seen. down has no time-of-day op.",
+      "tracks": {
+        "rtms": "(0, 0.0392) (0.6108, 0.0392) (0.7858, 0.12) (0.9214, 0.0392) (1, 0.0392)",
+        "gtms": "(0, 0.1569) (0.156, 0.16) (0.2612, 0.188) (0.3589, 0.162) (0.6471, 0.1569) (0.7794, 0.164) (0.9326, 0.1569) (1, 0.1569)",
+        "btms": "(0, 0.1969) (0.585, 0.1965) (0.7184, 0.12) (0.8716, 0.1765) (1, 0.1969)",
+        "cotm": "(0, 0.7031) (0.2266, 0.7031) (0.3599, 1.0156) (0.6466, 1.0156) (0.7466, 0.7031) (1, 0.7031)",
+        "seen": "(0, 0.7031) (0.225, 0.7031) (0.325, 1.1719) (0.675, 1.1719) (0.7901, 0.7031) (1, 0.7031)"
+      },
+      "draw_distance_op_0x2E": "sea1 and sea2 sec3 0x2E [near 10, far 700, flag 0]. See observations.distance_fade for the measured distance definition.",
+      "mmb_vertex_colours": "FVF 0x152 (pos, normal, D3DCOLOR at +0x18, uv), stride 36. down: RGB (0x00, 0x30, 0x4D), alpha 0x7F on 258 of 290 vertices, 0x42 and 0x00 at the rim. col: RGB 0x7D grey, alpha 0x7F on 243 of 492 vertices, 0x56..0x75 toward edges. sea1/sea2: RGB 0x7D grey, alpha painted per vertex from 0x00 to 0x7F (most common 0x00, 0x18, 0x30, 0x33, 0x42, 0x45), so the ripple sheets fade by vertex alpha.",
+      "mmb_bounds": "sea MMB header bounds x -16..20, y 0, z -18.95..26 (local units); half-diagonal 28.79. The fallback resource keeps this as its radius (resource +0xD4).",
+      "textures": "sea01 and sea02: flag 0xA1, FourCC 'DXT3' at chunk offset 57, blocks at 69, 128x256, wrap. sea01 mean RGB 66 grey, mean alpha 16 (0..68); sea02 mean RGB 74 grey, mean alpha 38 (17..102). Both are grey ripple masks; all hue comes from col1.",
+      "provenance": "DAT walk and decode by artifacts/7nw4-r20/scripts (dattree.py, genops.py, genpos.py, mmbverts.py, dxt3.py). Element words read live with water.lua / water2.lua (element +0xF8 colour, +0x120/+0x124 UV offset, +0x128 depth offset, +0x134/+0x138 alpha factors, +0x16C blend byte, +0x10C setup, +0x188..+0x190 view-space position)."
+    },
+    "fixed_function_state_observed": {
+      "draw_order_per_frame": "down first (dock2 #907, before other effects; z write ON), then other particles, then col1 (#912), sea2 (#915, texture sea02), sea1 (#916, texture sea01). Same order in day2 (#152, #168, #169, #170) and night2 (#971, #976, #979, #980).",
+      "down": "Untextured. Stage 0 colour MODULATE2X(DIFFUSE, TFACTOR), alpha MODULATE4X(DIFFUSE, TFACTOR); stage 1 disabled. Blend SRCALPHA/INVSRCALPHA, BLENDOP ADD. Alpha test on (func GREATER, ref 96, as for every element draw). Z enable, Z WRITE ON, func LESSEQUAL. Fog ON (table mode 3 linear). Lighting off. TFACTOR = (0, 0, 0, 0x80): colour 0, alpha 4 x 0x7F/255 x 0x80/255 = 1.00. Result: an opaque black (fogged) floor that writes depth.",
+      "col1": "Same untextured table and blend as down. Z enable, z write OFF. Fog ON. Lighting off. TFACTOR RGB from rtms/gtms/btms, alpha 0x64 x cotm. With vertex diffuse 0x7D/0x7F: colour = 2 x 0.490 x TFACTOR.rgb, alpha = 4 x 0.498 x TFACTOR.a.",
+      "sea1_sea2": "Textured MMB a0 table: stage 0 colour MODULATE(TEXTURE, TFACTOR), alpha MODULATE2X(TEXTURE, TFACTOR); stage 1 colour MODULATE4X(CURRENT, DIFFUSE) (alpha MODULATE4X per the static table). Blend SRCALPHA/ONE (additive). Z enable, z write OFF. Fog ON. Lighting off. Texture DXT3 128x256, filter LINEAR, UV transform scroll. TFACTOR = (0x80, 0x80, 0x80, 0x78 x seen x fade).",
+      "seabed": "At the top-down pose the zone seabed tiles under the harbour (world t (+-20, 6, -60/-20)) draw lit and untextured and come out black before 'down'. Where no seabed tile covers the view, the frame shows the fog-coloured clear until 'down' paints it black. In no captured frame does a lit seabed show through the water."
+    }
+  },
+  "observations": {
+    "time_of_day_values": [
+      {"vana": "11:32-12:08 (day fraction 0.506-0.561)", "col1_tfactor": "RGB (0x0A, 0x28, 0x32), A 0x64 x cotm 1.0156", "sea_alpha_factor": "seen 1.1719 x fade (0.3902 at camera (-15, -0.34, -42))", "down_tfactor": "(0, 0, 0, 0x80)"},
+      {"vana": "16:41 (0.695)", "col1_tfactor": "RGB (0x13, 0x28, 0x21), A 0x64 x cotm 0.8637", "sea_alpha_factor": "0.3806 = seen 1.0904 x fade 0.349 (camera (-16, -8, -70))", "down_tfactor": "(0, 0, 0, 0x80)"},
+      {"vana": "18:18 (0.763)", "col1_tfactor": "RGB (0x1B, 0x29, 0x22), A 0x64 x cotm 0.7031", "sea_alpha_factor": "0.2836", "down_tfactor": "(0, 0, 0, 0x80)"},
+      {"vana": "19:27 (0.812)", "col1_tfactor": "RGB (0x1A, 0x29, 0x27), A 0x64 x cotm 0.7031", "sea_alpha_factor": "0.2456 = seen 0.7031 x fade 0.349", "down_tfactor": "(0, 0, 0, 0x80)"}
+    ],
+    "distance_fade": {
+      "behavior": "Op 0x2E [near, far, flag]: each frame the element alpha factor is multiplied by 1 - (d - near) / (far - near) when near < d < far; it is set to 0 at or beyond far (and the element is killed when flag bit 0 is set); it is unchanged at or below near.",
+      "distance_definition": "d = (distance from the camera to the element origin) + (length of the linked resource's bounding radius scaled by the element transform). For the sea sheets the radius term is 10 x 28.79 = 287.9.",
+      "fit": "Five camera positions gave d - |camera - (0, 1.5, 100)| = 288.0, 287.9, 287.9, 287.9, 288.0 (seen = 1.1719 at those times). At the dock the fade is 0.35-0.42; a camera-to-origin distance alone would give 0.75-0.85.",
+      "provenance": "Element interpreter VA 0x1004a980 (jump table 0x1004e03c indexed by opcode - 1; op 0x2E at 0x1004b052); element distance method at vtable 0x1032bd80 + 0x44 = VA 0x10041a40."
+    },
+    "measured_composition": {
+      "dock_16_41": "Mean over changed water pixels (dock2): after down (24.2, 23.8, 23.0) where the seabed or fogged black was; after col1 (28.3, 38.9, 34.6); after sea2 (33.0, 43.5, 39.2); after sea1 (34.6, 45.2, 40.9). Predicted col1 result before fog (20.4, 34.2, 29.3); the remainder is fog toward (179, 178, 162).",
+      "top_down_11_3x": "day2: after col1 (10.0, 32.6, 40.3) over a near-black floor; predicted (9.4, 32.5, 40.4). sea2 adds +5.5 grey, sea1 adds +2.0 grey.",
+      "night_19_2x": "night2: after col1 (24.2, 29.6, 28.5); predicted before fog (21.5, 28.9, 27.6); sea2 adds +3.0 grey. Fog colour at night (163, 147, 129).",
+      "screenshot_boxes": "Near harbour water at the dock: 16:36 (31.3, 43.3, 39.4); 18:18 (28.0, 33.3, 29.7); 19:27 (25.7, 31.6, 30.5). Hue is teal-green (G and B above R by 5-12), dark, opaque; no seabed is visible."
+    },
+    "ripple_scale": "Each sheet is the MMB (local x -16..20, z -18.95..26) at scale 10, so it spans about 360 x 450 world units; its UVs run 0..2 by 0..1 across 2100 vertices, and the vertex alpha paints where ripples show. The ripple is two grey DXT3 masks added at low alpha (fade 0.35-0.42 x seen x vertex alpha), so ripples read as faint highlights."
+  },
+  "kuluu": {
+    "identity": "target/debug/kuluu sha256 94e4b8559e16289a24819a9a7543e06827850b9bfa7ceb5d9d4528315962234b (built 2026-11-29 02:14; HEAD at capture d9becd04). Not rebuilt.",
+    "capture": "artifacts/7nw4-r20/kuluu/ (sv3nat1114 / Surveythrn, saved graphics profile with the r16 30 FPS Custom settings; the runtime resolved 'fidelity': 'Enhanced' because that Custom set includes explicit departures). dock-k3-00.png (18:12) and dock-k-night-00.png (19:27) at (-12.88, -4, -66.41), camera looking down the harbour; the camera angle does not match the reference frames. Row restored to 5:111:101:-247.911:-79.724:260.207:248:0:0.",
+    "observed": "Kuluu spawns all four generators (perf log rebuilds: sea1, sea2, 'col ', down). Near harbour water box means: 18:12 (36.9, 37.3, 34.9); 19:27 (37.5, 38.7, 39.4) and (44.6, 43.4, 43.1) farther out. Hue is nearly neutral grey (G - R about 0..1) and 10-15 levels brighter than the reference; ripple highlights are more visible. This is a lead-quality comparison (unmatched camera, Enhanced fidelity), not a scored pair.",
+    "current_path": [
+      "Surface: kuluu-render/src/zone_particles.rs zone_static_defs spawns the four auto-run generators; particle_sim.rs resolve_zone_mesh falls back to the zone MMB and selects D3mDrawPath::Mmb (sea1/sea2) or MmbUntextured (col, down); the stage tables match the reference tables (docs/particle-mesh-stage-tables-observations-20261129.json).",
+      "Distance fade: particle_sim.rs draw_distance_alpha uses crate::rumble::distance_falloff(camera-to-element distance, near, far) without the bounding radius term.",
+      "Legacy MZB water plane: kuluu-render/src/dat_mzb.rs spawn_zone_water / simple_water_material (WATER_TINT (0.033, 0.073, 0.078, 0.40), procedural ripple, WATER_TEX_TILE 16, WATER_SCROLL_WORLD (0.55, 0.35)) is still registered, but spawn_mzb_overlay no longer queues WaterSpec entries (parameter _pending_water), so it draws nothing.",
+      "Orphaned doc at kuluu-render/src/dat_mmb.rs ~441 ('A sea sheet hangs off a water generator, so it takes the two-stage CMoD3m chain') no longer describes any code path; the sheets take the MMB table."
+    ]
+  },
+  "kuluu_differences": [
+    {
+      "item": "Ripple sheet distance fade (sea1, sea2 op 0x2E)",
+      "reference": "d = camera-to-origin distance + scaled resource bounding radius (287.9 here); fade 0.35-0.42 at the dock.",
+      "kuluu": "d = camera-to-element distance only; fade about 0.8 at the dock, so the ripple sheets add about twice the reference alpha.",
+      "reason_class": "needs-fix",
+      "note": "Applies to every 0x2E element, not only water. For an MMB-fallback mesh the radius is the MMB half-diagonal x element scale; for other link kinds the radius source is the resource's stored radius (not measured here)."
+    },
+    {
+      "item": "Harbour hue, brightness and opacity",
+      "reference": "Dark teal (col1 TFACTOR from rtms/gtms/btms at alpha 0x64 x cotm) over an opaque black 'down' floor and black seabed tiles; screenshot boxes 25-31 R, 31-43 G, 30-39 B.",
+      "kuluu": "Near-neutral grey 37-45 per channel in the current build (lead-quality capture). The doubled ripple alpha explains part of it; the rest (red raised about 12 levels and the lost green/blue lead) is unexplained by code reading.",
+      "reason_class": "needs-fix",
+      "note": "Next check: a per-layer Kuluu capture at the reference dock pose (Reference fidelity) that isolates down, col1, sea2 and sea1, then compares each layer with dock2/night2 per-draw values."
+    },
+    {
+      "item": "Dead MZB water plane code and stale sea-sheet doc",
+      "reference": "No reconstructed water plane exists; water is the four generator sheets.",
+      "kuluu": "dat_mzb.rs keeps WATER_TINT / spawn_zone_water and dat_mmb.rs keeps an orphaned doc that names the CMoD3m chain.",
+      "reason_class": "needs-fix",
+      "note": "No visible effect today. Remove or re-document so the zone water owner is the particle path."
+    }
+  ],
+  "open_questions": [
+    "Why the current Kuluu water is grey and brighter beyond the 0x2E fade: candidates are fog colour or density on blended particle meshes, tonemapping or colour-space handling of very dark blended values, or the down sheet not reaching full alpha or depth. A per-layer Kuluu capture decides it.",
+    "Whether the seabed tiles' black result comes from their material/vertex lighting or from the host reading an unbound texture as white with a black lit diffuse. Either way the reference output is black; Kuluu must not show a lit seabed there.",
+    "The below-surface view (camera under the sheets) was not observed in this trial; it needs the reachable-shore check the Bead describes.",
+    "Weather was not staged; rain or other weather could change fog and the col1 result.",
+    "Selbina (sea1/sea2/scol), Bibiki Bay and Nashmau use similar generator sets; their tracks and blend bytes were not read here."
+  ]
+}
