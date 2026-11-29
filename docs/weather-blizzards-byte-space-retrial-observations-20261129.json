@@ -1,0 +1,147 @@
+{
+ "date": "2026-11-29",
+ "bead": "kuluu-next-fk50.72",
+ "related": [
+  "kuluu-next-fk50.76"
+ ],
+ "observer": "implement-6500 (trial staged and run by implement-6500-r27, scored by implement-6500)",
+ "scorecard_row": "Weather particles: snow and Blizzards (family world-render)",
+ "scope": "Paired re-trial of the r21 Beaucedine Blizzards scenario with the byte-space particle pass. One !setweather from the reference reaches both clients in the same 0x057 packet.",
+ "identities": {
+  "reference": {
+   "checkout": "build/reference-november",
+   "commit": "4cb22de1",
+   "dirty": false,
+   "game": "30261102_0",
+   "game_dll_sha256_prefix": "d809ebe3",
+   "profile": "launcher baseline",
+   "effective_settings_match": true,
+   "window": [
+    1280,
+    720
+   ],
+   "account": "jwref1102",
+   "character": "Shadecheck (7)",
+   "control_port": 54393
+  },
+  "kuluu": {
+   "executable": "target/idx-pool-2/debug/kuluu",
+   "sha256_prefix": "db4bd3bbe82a4a6b",
+   "source": "tree b46c5f83 (d0eee08a byte-space particle pass, b46c5f83 flake drift frame) plus other sessions' uncommitted edits",
+   "graphics_file": "artifacts/45l-r12/nat-n1/graphics.json (--graphics-profile saved, 30 FPS, anti-aliasing off so the byte-space pass applies)",
+   "window": [
+    1280,
+    720
+   ],
+   "env": [
+    "KULUU_SCREENSHOT_BURST=1",
+    "KULUU_SCREENSHOT_PROVENANCE=1"
+   ],
+   "account": "jwnat1102",
+   "character": "Shadenative (8)",
+   "key_drive_port": 9911
+  }
+ },
+ "scenario": {
+  "zone": 111,
+  "pose": [
+   -247.911,
+   -79.723,
+   260.207
+  ],
+  "heading": 0,
+  "camera": "default",
+  "vana_time": "10:01 onward (window 16:21:36-16:31:12 UTC)",
+  "starting_weather": "12 settled (offset 16, weight 1.0 at 16:21:40 UTC)",
+  "runs": {
+   "a": {
+    "setweather13_offset": 11,
+    "D_s": 26.4
+   },
+   "b": {
+    "setweather13_offset": 4,
+    "D_s": 9.6
+   },
+   "c": {
+    "setweather13_offset": 22,
+    "D_s": 52.8
+   }
+  },
+  "offset_agreement": "Kuluu '0x057 weather change' offset_time 11, 4 and 22 for the three weather-13 packets; reference weather-object durations 26.4, 9.6 and 52.8 s."
+ },
+ "method": "r16/r21 near-box regression (x 380-900, y 330-540 at 1280x720; alpha = 1 - slope against the same client's settled-snow control median; snow = control luma >= 240; dark = control luma <= 110). Settled series at 55-62 s after !setweather 13. Scripts: artifacts/fk50.72-r27/scripts (copies of artifacts/fk50.64-r21/scripts with series/combine changes).",
+ "results": {
+  "a": {
+   "reference": {
+    "max": 0.41,
+    "p90": 0.35,
+    "median": 0.11,
+    "colour": 224,
+    "snow_min": -11,
+    "dark_max": 68
+   },
+   "kuluu": {
+    "max": 0.64,
+    "p90": 0.43,
+    "median": 0.15,
+    "colour": 219,
+    "snow_min": -20,
+    "dark_max": 99
+   }
+  },
+  "b": {
+   "reference": {
+    "max": 0.47,
+    "p90": 0.4,
+    "median": 0.11,
+    "colour": 233,
+    "snow_min": -9,
+    "dark_max": 79
+   },
+   "kuluu": {
+    "max": 0.55,
+    "p90": 0.36,
+    "median": 0.15,
+    "colour": 230,
+    "snow_min": -12,
+    "dark_max": 89
+   }
+  },
+  "c": {
+   "reference": {
+    "max": 0.52,
+    "p90": 0.27,
+    "median": 0.08,
+    "colour": 239,
+    "snow_min": -7,
+    "dark_max": 93
+   },
+   "kuluu": {
+    "max": 0.51,
+    "p90": 0.43,
+    "median": 0.18,
+    "colour": 235,
+    "snow_min": -9,
+    "dark_max": 85
+   }
+  }
+ },
+ "onset": "Both clients follow w = t/D_s through the fade. Run b (D 9.6 s): just after w reaches 1, Kuluu p90/settled is 1.42 and 1.33 before it falls to 0.6-0.9; the reference stays at 0.77-0.91.",
+ "comparison_with_r21": "Kuluu settled p90 0.36-0.43 against 0.49-0.57 before the byte-space pass; reference 0.27-0.40 in both trials. Sheet colour now within 5 levels at the same Vana time in every run.",
+ "verdict": "Acceptance not met. p90 is within the 0.9 tolerance in run b only (0.36 vs 0.40); run a 1.23x, run c 1.59x. Median 1.36x, 1.36x and 2.25x the reference. Snow min within 5 levels in runs b (-12 vs -9) and c (-9 vs -7), not in run a (-20 vs -11).",
+ "differences": [
+  {
+   "id": "B1",
+   "reason_class": "needs-fix",
+   "summary": "Settled sheet still stronger than the reference: median 1.4-2.3x, p90 up to 1.6x. Byte-space compositing removed most of the excess; the rest is not explained. Candidates: fog mixed in linear before byte encoding (w2 gap 3), per-element alpha or population."
+  },
+  {
+   "id": "B2",
+   "reason_class": "needs-fix",
+   "summary": "Run b: a 1.3-1.4x overshoot just after the fade ends, absent in the reference. Cause not traced."
+  }
+ ],
+ "proposed_row_status": "different (needs-fix, kuluu-next-fk50.72)",
+ "cleanup": "finish.sh stopped both clients, restored Shadecheck (7) to 5:102:102:-559.000:0.000:680.000:73:0:0 and Shadenative (8) to 5:234:100:49.495:0.872:-102.412:233:0:0 by UPDATE, verified them, and released account:jwref1102, account:jwnat1102, reference-port:54393, kuluu-control-port:9911, weather:zone-111 and active:implement-6500-r27. Zone 111 weather left at 12. No rows deleted; no clock change.",
+ "evidence": "artifacts/fk50.72-r27 (combine.out, combined.json, series-*-summary.json, pair-*-timeline.png, trial-*.log, nat-0x057.log, finish.out)"
+}
