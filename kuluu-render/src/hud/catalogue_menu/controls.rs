@@ -89,7 +89,7 @@ fn spawn_control_list(
     hint: Option<(&str, bool)>,
 ) {
     let (mut list, mut node, fill, border) = menu_list::frame();
-    menu_list::present(&mut node, &mut list, Some(want));
+    menu_list::present_unspawned(&mut node, &mut list, Some(want));
     let slots = list.rows.len();
     parent
         .spawn((CataloguePanel, list, node, fill, border))

@@ -3,6 +3,7 @@
 use super::provider_menu::{NativeProviderMenuSet, ProviderMenuAction};
 use super::*;
 use crate::view_native::AppPhase;
+use bevy::ecs::change_detection::Tick;
 use ffxi_dat::command_text::CommandOrdinal;
 use ffxi_dat::spell_catalog::SpellId;
 use kuluu_render::catalogue_text::{
@@ -74,14 +75,200 @@ struct CatalogueContext {
     text_generation: u64,
     art: CatalogueArtIdentity,
 }
+/// Every [`MagicReads`] fact that Magic publication uses, captured by value.
+///
+/// Values, not change ticks, key resources that other systems rewrite every frame:
+/// `SceneState`, `InputMode`, and the chat anchor. Keep this list in step with the
+/// reads of `publish_magic_pages` and its helpers; a verification run reports misses.
+#[derive(Clone, PartialEq)]
+struct MagicPublishInputs {
+    snapshot: Option<MagicSnapshotInputs>,
+    catalog: Option<(u64, Tick)>,
+    catalogue_text: Option<(u64, Tick)>,
+    presenter: Option<bool>,
+    cursor: Option<bool>,
+    anchor: Option<Option<Vec2>>,
+    input: bool,
+    mode: MagicModeInputs,
+    bindings: Option<Tick>,
+    art: kuluu_render::hud::catalogue_menu::CatalogueArtPublicationKey,
+    world_surface: bool,
+}
+
+#[derive(Clone, PartialEq)]
+struct MagicSnapshotInputs {
+    stage: Stage,
+    self_char_id: Option<u32>,
+    zone_id: Option<u16>,
+    zone_generation: u64,
+    received_self_login_form: Option<u16>,
+    received_clistatus_main_job: Option<u8>,
+    received_clistatus_jobs: Option<kuluu_snapshot::CliStatusJobContext>,
+    received_miscdata_job_operands: Option<[u16; 24]>,
+    spells_known_received: bool,
+    spells_known: Vec<u16>,
+    spell_recasts: Option<kuluu_snapshot::SpellRecastSnapshot>,
+    received_self_status_effects: Option<[Option<u16>; 32]>,
+    self_mp: Option<u32>,
+    ability_recasts_received: bool,
+    self_blue_magic_sources: Option<kuluu_snapshot::SelfBlueMagicSources>,
+}
+
+/// The menu-stack facts the Magic pages read: the current level and every Magic level's cursor.
+#[derive(Clone, PartialEq, Default)]
+struct MagicModeInputs {
+    menu: bool,
+    current: Option<(MenuKind, usize)>,
+    magic_levels: Vec<(MenuPageId, usize)>,
+}
+
+impl MagicPublishInputs {
+    fn capture(reads: &MagicReads) -> Self {
+        let MagicReads {
+            scene,
+            catalog,
+            catalogue_text,
+            presenter,
+            cursor,
+            anchor,
+            input,
+            mode,
+            bindings,
+            art,
+            world_surface,
+        } = reads;
+        let mode = match mode.as_deref() {
+            Some(InputMode::Menu(stack)) => MagicModeInputs {
+                menu: true,
+                current: stack.current().map(|level| (level.kind, level.cursor)),
+                magic_levels: stack
+                    .levels
+                    .iter()
+                    .filter_map(|level| match level.kind {
+                        MenuKind::Provided {
+                            route: MenuRoute::Magic,
+                            page,
+                        } => Some((page, level.cursor)),
+                        _ => None,
+                    })
+                    .collect(),
+            },
+            _ => MagicModeInputs::default(),
+        };
+        Self {
+            snapshot: scene.as_deref().map(|scene| {
+                let s = &scene.snapshot;
+                MagicSnapshotInputs {
+                    stage: s.stage,
+                    self_char_id: s.self_char_id,
+                    zone_id: s.zone_id,
+                    zone_generation: s.zone_generation,
+                    received_self_login_form: s.received_self_login_form,
+                    received_clistatus_main_job: s.received_clistatus_main_job,
+                    received_clistatus_jobs: s.received_clistatus_jobs,
+                    received_miscdata_job_operands: s.received_miscdata_job_operands,
+                    spells_known_received: s.spells_known_received,
+                    spells_known: s.spells_known.clone(),
+                    spell_recasts: s.spell_recasts.clone(),
+                    received_self_status_effects: s.received_self_status_effects,
+                    self_mp: self_mp(s),
+                    ability_recasts_received: s.ability_recasts_received,
+                    self_blue_magic_sources: s.self_blue_magic_sources.clone(),
+                }
+            }),
+            catalog: catalog.as_ref().map(|c| (c.generation(), c.last_changed())),
+            catalogue_text: catalogue_text
+                .as_ref()
+                .map(|t| (t.generation(), t.last_changed())),
+            presenter: presenter.as_deref().map(|p| p.magic),
+            cursor: cursor.as_deref().map(|c| c.0),
+            anchor: anchor.as_deref().map(|a| a.geometry.map(|g| g.viewport)),
+            input: input.is_some(),
+            mode,
+            bindings: bindings.as_ref().map(|b| b.last_changed()),
+            art: art.publication_key(),
+            world_surface: world_surface.ready(),
+        }
+    }
+}
+
+enum MemoCheck {
+    Run,
+    Skip,
+    Verify,
+}
+
+/// Lets `publish_magic` skip frames whose inputs and owned state are unchanged.
+///
+/// Both scheduled `publish_magic` runs share it. After any run it holds the inputs,
+/// the Magic route revision, and the state that run left. A skip writes nothing,
+/// so a skipped frame cannot invalidate the other run's memo.
 #[derive(Resource, Default)]
+pub(super) struct MagicPublishMemo {
+    inputs: Option<MagicPublishInputs>,
+    route_revision: u64,
+    state: MagicState,
+    memory_focus: Option<MenuRowSelection>,
+    memory_magic: std::collections::BTreeMap<MenuPageId, MenuRowId>,
+    skips: u32,
+}
+
+/// Every Nth consecutive skip publishes anyway and reports any change, bounding a
+/// missed input to this many frames.
+const MAGIC_MEMO_VERIFY_INTERVAL: u32 = 30;
+
+impl MagicPublishMemo {
+    fn check(
+        &mut self,
+        inputs: &MagicPublishInputs,
+        providers: &MenuProviders,
+        state: &MagicState,
+        memory: &CatalogueCategoryMemory,
+    ) -> MemoCheck {
+        let unchanged = self.inputs.as_ref() == Some(inputs)
+            && providers.route_revision(MenuRoute::Magic) == self.route_revision
+            && *state == self.state
+            && memory.focus == self.memory_focus
+            && memory.magic == self.memory_magic;
+        if !unchanged {
+            return MemoCheck::Run;
+        }
+        self.skips += 1;
+        if self.skips < MAGIC_MEMO_VERIFY_INTERVAL {
+            MemoCheck::Skip
+        } else {
+            MemoCheck::Verify
+        }
+    }
+
+    fn state_differs(&self, state: &MagicState) -> bool {
+        *state != self.state
+    }
+
+    fn store(
+        &mut self,
+        inputs: MagicPublishInputs,
+        providers: &MenuProviders,
+        state: &MagicState,
+        memory: &CatalogueCategoryMemory,
+    ) {
+        self.inputs = Some(inputs);
+        self.route_revision = providers.route_revision(MenuRoute::Magic);
+        self.state = state.clone();
+        self.memory_focus = memory.focus;
+        self.memory_magic = memory.magic.clone();
+        self.skips = 0;
+    }
+}
+
+#[derive(Resource, Default, Clone, PartialEq)]
 struct MagicState {
     context: Option<CatalogueContext>,
     order: Vec<u16>,
     sort: MagicSortState,
     blue_magic_source: Option<(u64, u64)>,
 }
-#[derive(Default)]
+#[derive(Default, Clone, PartialEq)]
 struct MagicSortState {
     option: usize,
     picked: Option<u16>,
@@ -143,6 +330,7 @@ impl Plugin for MagicMenuPlugin {
         app.init_resource::<MenuProviders>()
             .init_resource::<CatalogueModels>()
             .init_resource::<MagicState>()
+            .init_resource::<MagicPublishMemo>()
             .init_resource::<CatalogueCategoryMemory>()
             .add_message::<ProviderMenuAction>()
             .add_message::<CatalogueSortRequested>()
@@ -217,7 +405,9 @@ fn clear_magic(
     mut models: ResMut<CatalogueModels>,
     mut state: ResMut<MagicState>,
     mut memory: ResMut<CatalogueCategoryMemory>,
+    mut memo: ResMut<MagicPublishMemo>,
 ) {
+    *memo = MagicPublishMemo::default();
     memory.focus = None;
     memory.clear_magic();
     providers.clear_route(MenuRoute::Magic);
@@ -763,24 +953,70 @@ fn publish_contextual_magic_categories(
     models.magic.insert(context_page, model);
 }
 
-#[allow(clippy::too_many_arguments)]
+/// Resources and views that Magic publication reads but does not own.
+#[derive(SystemParam)]
+struct MagicReads<'w, 's> {
+    scene: Option<Res<'w, SceneState>>,
+    catalog: Option<Res<'w, OriginalSpellCatalog>>,
+    catalogue_text: Option<Res<'w, OriginalCatalogueText>>,
+    presenter: Option<Res<'w, CataloguePresentationAvailable>>,
+    cursor: Option<Res<'w, CatalogueCursorReady>>,
+    anchor: Option<Res<'w, CatalogueChatAnchor>>,
+    input: Option<Res<'w, ProviderMenuInputAvailable>>,
+    mode: Option<Res<'w, InputMode>>,
+    bindings: Option<Res<'w, Bindings>>,
+    art: CatalogueArtAccess<'w, 's>,
+    world_surface: WorldCommandsSurface<'w>,
+}
+
 fn publish_magic(
-    scene: Option<Res<SceneState>>,
-    catalog: Option<Res<OriginalSpellCatalog>>,
-    catalogue_text: Option<Res<OriginalCatalogueText>>,
-    presenter: Option<Res<CataloguePresentationAvailable>>,
-    cursor: Option<Res<CatalogueCursorReady>>,
-    anchor: Option<Res<CatalogueChatAnchor>>,
-    input: Option<Res<ProviderMenuInputAvailable>>,
-    mode: Option<Res<InputMode>>,
-    bindings: Option<Res<Bindings>>,
+    reads: MagicReads,
     mut providers: ResMut<MenuProviders>,
     mut models: ResMut<CatalogueModels>,
     mut state: ResMut<MagicState>,
     mut memory: ResMut<CatalogueCategoryMemory>,
-    art: CatalogueArtAccess,
-    world_surface: WorldCommandsSurface,
+    mut memo: ResMut<MagicPublishMemo>,
 ) {
+    let inputs = MagicPublishInputs::capture(&reads);
+    let verifying = match memo.check(&inputs, &providers, &state, &memory) {
+        MemoCheck::Skip => return,
+        MemoCheck::Verify => true,
+        MemoCheck::Run => false,
+    };
+    let revision_before = providers.route_revision(MenuRoute::Magic);
+    publish_magic_pages(&reads, &mut providers, &mut models, &mut state, &mut memory);
+    if verifying
+        && (providers.route_revision(MenuRoute::Magic) != revision_before
+            || memo.state_differs(&state))
+    {
+        warn!(
+            target: "perf",
+            "Magic publication changed on a memo verification frame; an unkeyed input changed"
+        );
+    }
+    memo.store(inputs, &providers, &state, &memory);
+}
+
+fn publish_magic_pages(
+    reads: &MagicReads,
+    providers: &mut MenuProviders,
+    models: &mut CatalogueModels,
+    state: &mut MagicState,
+    memory: &mut CatalogueCategoryMemory,
+) {
+    let MagicReads {
+        scene,
+        catalog,
+        catalogue_text,
+        presenter,
+        cursor,
+        anchor,
+        input,
+        mode,
+        bindings,
+        art,
+        world_surface,
+    } = reads;
     if providers.owner(MenuRoute::Magic).is_none() {
         providers
             .register(MenuRoute::Magic, MAGIC)
@@ -828,7 +1064,7 @@ fn publish_magic(
         return;
     };
     let snapshot = &scene.snapshot;
-    invalidate_contextual_magic_sources(snapshot, &mut state, &mut providers, &mut models);
+    invalidate_contextual_magic_sources(snapshot, state, providers, models);
     if state.context != Some(context) {
         providers.clear_route(MenuRoute::Magic);
         memory.clear_magic();
@@ -884,10 +1120,10 @@ fn publish_magic(
         publish_contextual_magic_categories(
             catalogue_text,
             title,
-            &world_surface,
+            world_surface,
             false,
-            &mut providers,
-            &mut models,
+            providers,
+            models,
         );
         return;
     }
@@ -1001,7 +1237,7 @@ fn publish_magic(
         })
     });
     publish_page(
-        &mut providers,
+        providers,
         MenuRoute::Magic,
         MAGIC,
         MenuPageId::ROOT,
@@ -1026,26 +1262,20 @@ fn publish_magic(
         CataloguePage::new(CataloguePhase::Categories),
     );
     for (page, rows, model) in pages {
-        publish_page(&mut providers, MenuRoute::Magic, MAGIC, page, title, rows);
+        publish_page(providers, MenuRoute::Magic, MAGIC, page, title, rows);
         models.magic.insert(page, model);
     }
-    publish_magic_sort_pages(
-        &mut providers,
-        &mut models,
-        &mut state,
-        mode.as_deref(),
-        &art,
-    );
+    publish_magic_sort_pages(providers, models, state, mode.as_deref(), art);
     publish_contextual_magic(
         snapshot,
         catalog,
         catalogue_text,
-        &art,
-        &world_surface,
+        art,
+        world_surface,
         &state.order,
         mode.as_deref(),
-        &mut providers,
-        &mut models,
+        providers,
+        models,
     );
     state.sort.suppress_actions = false;
 }

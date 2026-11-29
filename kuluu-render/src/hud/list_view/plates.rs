@@ -128,7 +128,11 @@ pub(crate) fn row_value(mark: impl Bundle) -> impl Bundle {
 }
 
 /// Shows `handle` on a slot icon, or leaves the empty plate.
-pub(crate) fn set_slot_icon(node: &mut Node, image: &mut ImageNode, handle: Option<Handle<Image>>) {
+pub(crate) fn set_slot_icon(
+    node: &mut Mut<Node>,
+    image: &mut Mut<ImageNode>,
+    handle: Option<Handle<Image>>,
+) {
     let want = if handle.is_some() {
         Display::Flex
     } else {

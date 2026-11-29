@@ -160,18 +160,36 @@ pub(super) fn frame() -> (MenuList, Node, BackgroundColor, (BorderColor, PanelCh
 
 /// Shows `want` in a list frame, or hides the frame. A hidden list keeps no
 /// cursor, so the shared pointer cannot stay on it.
-pub(super) fn present(node: &mut Node, list: &mut MenuList, want: Option<MenuList>) {
-    let width = if want.as_ref().is_some_and(|list| list.question.is_some()) {
-        style::space::PANEL_WIDTH.times(2.0).val()
-    } else {
-        style::space::PANEL_WIDTH.val()
-    };
+///
+/// Owners call this every frame, so it writes, and marks changed, only fields
+/// that differ. An unchanged list then skips the slot redraw and UI relayout.
+pub(super) fn present(node: &mut Mut<Node>, list: &mut Mut<MenuList>, want: Option<MenuList>) {
+    let width = present_width(want.as_ref());
     present_with_min_width(node, list, want, width);
 }
 
+/// [`present`] for a frame that is not spawned yet, so it has no change ticks.
+pub(super) fn present_unspawned(node: &mut Node, list: &mut MenuList, want: Option<MenuList>) {
+    node.display = if want.is_some() {
+        Display::Flex
+    } else {
+        Display::None
+    };
+    node.min_width = present_width(want.as_ref());
+    *list = want.unwrap_or_default();
+}
+
+fn present_width(want: Option<&MenuList>) -> Val {
+    if want.is_some_and(|list| list.question.is_some()) {
+        style::space::PANEL_WIDTH.times(2.0).val()
+    } else {
+        style::space::PANEL_WIDTH.val()
+    }
+}
+
 pub(super) fn present_with_min_width(
-    node: &mut Node,
-    list: &mut MenuList,
+    node: &mut Mut<Node>,
+    list: &mut Mut<MenuList>,
     want: Option<MenuList>,
     width: Val,
 ) {
@@ -186,10 +204,7 @@ pub(super) fn present_with_min_width(
     if node.min_width != width {
         node.min_width = width;
     }
-    let want = want.unwrap_or_default();
-    if *list != want {
-        *list = want;
-    }
+    list.set_if_neq(want.unwrap_or_default());
 }
 
 /// Spawns the question line and `slots` hidden rows under a list node. `mark`
@@ -317,13 +332,15 @@ fn focus_fill(focused: bool) -> BackgroundGradient {
     ]))
 }
 
-fn set_display(node: &mut Node, want: Display) {
+/// Reads through `Deref` and writes only a differing value, so an unchanged
+/// field leaves the component's change tick alone.
+fn set_display(node: &mut Mut<Node>, want: Display) {
     if node.display != want {
         node.display = want;
     }
 }
 
-fn set_text(text: &mut Text, want: &str) {
+fn set_text(text: &mut Mut<Text>, want: &str) {
     if text.0 != want {
         text.0 = want.into();
     }

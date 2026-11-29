@@ -30,7 +30,7 @@ class ClientProfileTests(unittest.TestCase):
             self.assertEqual(env['HOME'], str(first))
             self.assertEqual(env['FFXI_WINDOW_SIZE'], '960x540')
             self.assertEqual(settings['fps_cap'], 30)
-            self.assertEqual(settings['dynamic_lights'], 'Off')
+            self.assertEqual(settings['dynamic_lights'], 'Vanilla')
             self.assertFalse(settings['zone_shadow_cast'])
             self.assertEqual(player.read_bytes(), original)
 
@@ -43,6 +43,16 @@ class ClientProfileTests(unittest.TestCase):
                 runtime = prepare(env, 'minimal-ui', 1.5)
             manifest = json.loads((runtime / 'verification-profile.json').read_text())
             self.assertEqual(json.loads(Path(manifest['graphics']).read_text())['ui_scale'], 1.5)
+
+    def test_ui_profile_writes_the_requested_fps_cap(self):
+        prepare = LAUNCHER['prepare_graphics_profile']
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            env = {'HOME': str(root / 'player')}
+            with patch.dict(prepare.__globals__, {'ROOT': root}):
+                runtime = prepare(env, 'minimal-ui', 1.0, 15)
+            manifest = json.loads((runtime / 'verification-profile.json').read_text())
+            self.assertEqual(json.loads(Path(manifest['graphics']).read_text())['fps_cap'], 15)
 
     def test_saved_profile_does_not_change_environment_or_create_settings(self):
         prepare = LAUNCHER['prepare_graphics_profile']

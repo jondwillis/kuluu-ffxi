@@ -80,6 +80,8 @@ Record fixture changes in Beads memories. The registry holds identities only.
   `scripts/cargo.py` queues compilations in two machine-wide slots. A `build slots:` line means the build is waiting.
 - Trial fixtures: stage changes on the leased account. Save the original state before mutations and verify restoration before releasing it.
   Use `scripts/fixture_restore_sql.py` when restoring an existing character from a complete row dump.
+- Machine CPU: Kuluu clients, reference clients, and Cargo builds share the cores. Lower the Kuluu frame cap for checks that do not depend on timing.
+  The verify skill gives the settings. Shut down each client when its checks finish. Avoid concurrent builds during CPU or timing measurements.
 - Shared working tree: stage only your own files. Never run `cargo fmt` there. Format your files with `rustfmt --edition 2021`.
 
 ### Messages between roles

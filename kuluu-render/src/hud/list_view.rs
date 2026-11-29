@@ -545,14 +545,14 @@ fn thumb_geometry_for(start: usize, total: usize, page_size: usize) -> Option<(f
 }
 
 /// Drive a scrollbar spawned by [`spawn_scrollbar`] from the page it reports.
-pub fn apply_scrollbar(track: &mut Node, thumb: &mut Node, start: usize, total: usize) {
+pub fn apply_scrollbar(track: &mut Mut<Node>, thumb: &mut Mut<Node>, start: usize, total: usize) {
     apply_scrollbar_page(track, thumb, start, total, LIST_ROWS);
 }
 
 /// Supply the visible row count when a shared list has a nonstandard page size.
 pub fn apply_scrollbar_page(
-    track: &mut Node,
-    thumb: &mut Node,
+    track: &mut Mut<Node>,
+    thumb: &mut Mut<Node>,
     start: usize,
     total: usize,
     page_size: usize,

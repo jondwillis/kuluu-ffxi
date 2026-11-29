@@ -118,6 +118,7 @@ pub struct CatalogueArtAccess<'w, 's> {
     runner: Option<Res<'w, ByteSpaceUiAvailable>>,
     gate: Option<Res<'w, CataloguePanelGateAvailable>>,
     pub(super) images: Option<Res<'w, Assets<Image>>>,
+    image_presence: Option<Res<'w, crate::catalogue_art::ImagePresenceRevision>>,
     ticks: SystemChangeTick,
     glyph_memo: Local<'s, OrdinaryGlyphMemo>,
 }
@@ -146,7 +147,48 @@ struct QualifiedArt<'a> {
     icons: Vec<(MenuRowId, &'a PreparedCatalogueElement)>,
 }
 
+/// Every art and image fact that page readiness reads. Equal keys give equal
+/// [`CatalogueArtAccess::page_ready`] results for equal pages, so a publisher
+/// may skip a frame whose own inputs and this key are unchanged.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct CatalogueArtPublicationKey {
+    identity: Option<CatalogueArtIdentity>,
+    compatibility_viewport: bool,
+    art_changed: Option<Tick>,
+    images: Option<ImagePresenceKey>,
+}
+
+/// Which images exist. Readiness only asks `Assets::contains`, so content writes
+/// must not invalidate it. The length catches same-frame inserts and removals
+/// before their asset events are counted.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum ImagePresenceKey {
+    Counted {
+        len: usize,
+        revision: u64,
+    },
+    /// Without the counter, any change to `Assets<Image>` invalidates.
+    Changed(Tick),
+}
+
 impl CatalogueArtAccess<'_, '_> {
+    pub fn publication_key(&self) -> CatalogueArtPublicationKey {
+        CatalogueArtPublicationKey {
+            identity: self.identity(),
+            compatibility_viewport: self.compatibility_viewport(),
+            art_changed: self.art.as_ref().map(|art| art.last_changed()),
+            images: self
+                .images
+                .as_ref()
+                .map(|images| match self.image_presence.as_deref() {
+                    Some(revision) => ImagePresenceKey::Counted {
+                        len: images.len(),
+                        revision: revision.0,
+                    },
+                    None => ImagePresenceKey::Changed(images.last_changed()),
+                }),
+        }
+    }
     pub fn identity(&self) -> Option<CatalogueArtIdentity> {
         let art = self.art.as_deref()?;
         let appearance = *self.appearance.as_deref()?;

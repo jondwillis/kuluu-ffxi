@@ -33,7 +33,7 @@ pub fn transparent_placeholder(images: &mut Assets<Image>) -> Handle<Image> {
 /// Swap the art on an icon plate spawned over a [`transparent_placeholder`]. An
 /// empty row or slot keeps its plate but shows no art, so a list holds its
 /// height instead of collapsing.
-pub fn set_icon(image: &mut ImageNode, handle: Option<Handle<Image>>) {
+pub fn set_icon(image: &mut Mut<ImageNode>, handle: Option<Handle<Image>>) {
     let want_alpha = if handle.is_some() { 1.0 } else { 0.0 };
     if let Some(h) = handle {
         if image.image != h {

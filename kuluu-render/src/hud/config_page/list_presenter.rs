@@ -278,7 +278,7 @@ fn show_list_window(
     }
 }
 
-fn set_text(text: &mut Text, want: &str) {
+fn set_text(text: &mut Mut<Text>, want: &str) {
     if text.0 != want {
         text.0 = want.to_string();
     }

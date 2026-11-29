@@ -1186,7 +1186,33 @@ impl Plugin for CatalogueArtPlugin {
             ..Default::default()
         })
         .configure_sets(Update, CatalogueArtSet.before(MenuNavigationSet::Providers))
-        .add_systems(Update, refresh.in_set(CatalogueArtSet));
+        .add_systems(Update, refresh.in_set(CatalogueArtSet))
+        .init_resource::<ImagePresenceRevision>()
+        .add_systems(
+            PreUpdate,
+            count_image_presence.run_if(resource_exists::<Messages<AssetEvent<Image>>>),
+        );
+    }
+}
+
+/// Counts image insertions and removals reported by asset events.
+///
+/// Art readiness checks only whether images exist, while other systems rewrite
+/// image contents every frame. Publishers key on this count and the image count
+/// instead of the `Assets<Image>` change tick.
+#[derive(Resource, Default, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ImagePresenceRevision(pub u64);
+
+fn count_image_presence(
+    mut revision: ResMut<ImagePresenceRevision>,
+    mut events: MessageReader<AssetEvent<Image>>,
+) {
+    let changes = events
+        .read()
+        .filter(|event| matches!(event, AssetEvent::Added { .. } | AssetEvent::Removed { .. }))
+        .count() as u64;
+    if changes > 0 {
+        revision.0 = revision.0.wrapping_add(changes);
     }
 }
 

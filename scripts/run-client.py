@@ -15,7 +15,7 @@ from launch_focus import keep_user_focus
 
 ROOT = Path(__file__).resolve().parents[1]
 
-def prepare_graphics_profile(env, profile, ui_scale=1.0):
+def prepare_graphics_profile(env, profile, ui_scale=1.0, fps_cap=30):
     """Isolate UI verification settings without changing the player's files."""
     if profile == 'saved':
         return None
@@ -40,7 +40,7 @@ def prepare_graphics_profile(env, profile, ui_scale=1.0):
     # These are the Reference Minimum cell (GraphicsSettings::for_level): lowest
     # quality, every authored reference effect kept, including zone lamps.
     settings = {
-        'preset': 'Minimum', 'fidelity': 'Reference', 'fps_cap': 30, 'vsync': True,
+        'preset': 'Minimum', 'fidelity': 'Reference', 'fps_cap': fps_cap, 'vsync': True,
         'anti_aliasing': 'Off', 'texture_filtering': 'Vanilla',
         'draw_distance_scale': 1.0, 'dynamic_lights': 'Vanilla',
         'shadow_max_distance': 100.0, 'shadowed_lights': 0,
@@ -79,11 +79,16 @@ def main():
     parser.add_argument('--graphics-profile', choices=['minimal-ui', 'saved'], default=os.environ.get('KULUU_VERIFICATION_GRAPHICS_PROFILE', 'minimal-ui'), help='minimal-ui isolates Reference Minimum graphics at 30 FPS; saved retains caller settings for matched graphics/timing tests.')
     parser.add_argument('--focus', action='store_true', default=os.environ.get('KULUU_LAUNCH_FOCUS') == '1', help='Let the window take keyboard focus at launch (default: KULUU_LAUNCH_FOCUS=1); it opens unfocused otherwise.')
     parser.add_argument('--ui-scale', type=float, default=1.0, help='UI Scale for the minimal-ui profile, 0.5 to 2.0 (default 1.0); for layout checks at another scale.')
+    parser.add_argument('--fps-cap', type=int, default=int(os.environ.get('KULUU_VERIFICATION_FPS', '30')), help='Frame cap for the minimal-ui profile, 10 to 120 (default 30, or KULUU_VERIFICATION_FPS). Lower it for checks that do not depend on timing, motion, or frame pacing. Unfocused windows update at most 60 times a second.')
     args = parser.parse_args()
     if not 0.5 <= args.ui_scale <= 2.0:
         parser.error('--ui-scale must be between 0.5 and 2.0.')
     if args.ui_scale != 1.0 and args.graphics_profile == 'saved':
         parser.error('--ui-scale applies to the minimal-ui profile; the saved profile keeps its own UI Scale.')
+    if not 10 <= args.fps_cap <= 120:
+        parser.error('--fps-cap must be between 10 and 120.')
+    if args.fps_cap != 30 and args.graphics_profile == 'saved':
+        parser.error('--fps-cap applies to the minimal-ui profile; the saved profile keeps its own frame cap.')
     if args.game is None:
         args.game = default_game()
     try:
@@ -113,9 +118,9 @@ def main():
         command.extend(['--character', args.character])
     if not args.focus:
         command.append('--unfocused')
-    runtime = prepare_graphics_profile(env, args.graphics_profile, args.ui_scale)
+    runtime = prepare_graphics_profile(env, args.graphics_profile, args.ui_scale, args.fps_cap)
     if runtime:
-        print(f'[run-client] minimal-ui: Reference Minimum, 30 FPS, UI Scale {args.ui_scale}; isolated settings: {runtime}', flush=True)
+        print(f'[run-client] minimal-ui: Reference Minimum, {args.fps_cap} FPS, UI Scale {args.ui_scale}; isolated settings: {runtime}', flush=True)
     if not args.focus:
         keep_user_focus()
     os.execve(exe, command, env)

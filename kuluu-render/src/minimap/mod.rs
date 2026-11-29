@@ -569,7 +569,9 @@ impl MapImagePlacement {
         })
     }
 
-    pub fn apply(self, node: &mut Node) {
+    /// Writes only differing fields, so `node` may be a `Mut` that keeps its
+    /// change tick when the placement is unchanged.
+    pub fn apply(self, node: &mut impl std::ops::DerefMut<Target = Node>) {
         let left = Val::Percent(self.left_pct);
         let top = Val::Percent(self.top_pct);
         let width = Val::Percent(self.width_pct);

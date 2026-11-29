@@ -716,11 +716,16 @@ fn update_rows(
     mut counts: Query<(&RowCount, &mut Text, &mut Node), Without<RowLabel>>,
 ) {
     let active = owned_projection(mode.as_deref(), dynamic.as_deref()).and(screen.active.as_ref());
+    // This runs every frame, so each write below skips equal values and leaves
+    // change ticks, and therefore UI layout, alone.
     for mut row in &mut rows {
-        row.selection = scene
+        let selection = scene
             .as_ref()
             .filter(|_| active.is_some())
             .and_then(|s| selected_row(&screen, row.pane, row.slot, &s.snapshot));
+        if row.selection != selection {
+            row.selection = selection;
+        }
     }
     for (tag, mut text, mut color) in &mut labels {
         let item = active
@@ -731,8 +736,8 @@ fn update_rows(
             .and_then(|item| live_item(item, &scene.as_ref()?.snapshot));
         let metadata =
             item.and_then(|item| cache.table(&root).and_then(|t| t.lookup(item.item_no)));
-        **text = item
-            .map(|item| {
+        text.set_if_neq(Text(
+            item.map(|item| {
                 metadata
                     .as_ref()
                     .map(|s| s.name.clone())
@@ -740,26 +745,29 @@ fn update_rows(
                     .or_else(|| ffxi_vocab::item_names::lookup(item.item_no).map(str::to_string))
                     .unwrap_or_else(|| format!("Item #{}", item.item_no))
             })
-            .unwrap_or_default();
+            .unwrap_or_default(),
+        ));
         let blocked = tag.pane == StoragePane::Inventory
             && active.is_some_and(|view| !view.accepts(metadata.as_ref().map(|s| s.slot_mask)));
-        color.0 = if item.is_some_and(|item| {
-            blocked
-                || item.unselectable
-                || dim_locked_safe_furnishing(
-                    item,
-                    metadata.as_ref().is_some_and(|s| s.furnishing.is_some()),
-                )
-                || (tag.pane == StoragePane::Inventory
-                    && scene.as_ref().is_some_and(|s| {
-                        item_ui::is_equipped(item, &s.snapshot)
-                            || item_ui::is_equipped_linkshell(item, &s.snapshot)
-                    }))
-        }) {
-            theme::MUTED
-        } else {
-            theme::TEXT
-        };
+        color.set_if_neq(TextColor(
+            if item.is_some_and(|item| {
+                blocked
+                    || item.unselectable
+                    || dim_locked_safe_furnishing(
+                        item,
+                        metadata.as_ref().is_some_and(|s| s.furnishing.is_some()),
+                    )
+                    || (tag.pane == StoragePane::Inventory
+                        && scene.as_ref().is_some_and(|s| {
+                            item_ui::is_equipped(item, &s.snapshot)
+                                || item_ui::is_equipped_linkshell(item, &s.snapshot)
+                        }))
+            }) {
+                theme::MUTED
+            } else {
+                theme::TEXT
+            },
+        ));
     }
     for (tag, mut image) in &mut icons {
         let item = active
@@ -781,14 +789,19 @@ fn update_rows(
         let count = item.filter(|item| {
             item.quantity > 1 || ffxi_vocab::item_flags::stack_size(item.item_no) > 1
         });
-        **text = count
-            .map(|item| item.quantity.to_string())
-            .unwrap_or_default();
-        node.display = if count.is_some() {
+        text.set_if_neq(Text(
+            count
+                .map(|item| item.quantity.to_string())
+                .unwrap_or_default(),
+        ));
+        let display = if count.is_some() {
             Display::Flex
         } else {
             Display::None
         };
+        if node.display != display {
+            node.display = display;
+        }
     }
     for (tag, mut visible) in &mut bars {
         let focused = active.is_some_and(|v| {
@@ -799,11 +812,11 @@ fn update_rows(
                 && start.saturating_add(tag.slot) == cursor
                 && (cursor < rows.len() || (rows.is_empty() && cursor == 0))
         });
-        *visible = if focused {
+        visible.set_if_neq(if focused {
             Visibility::Inherited
         } else {
             Visibility::Hidden
-        };
+        });
     }
 }
 

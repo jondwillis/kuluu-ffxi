@@ -263,11 +263,11 @@ fn update_owned_arrow_art(
         let shaft_phase = if segment.send { phase } else { 3 - phase };
         let highlighted =
             segment.segment == shaft_phase || (segment.segment == 4 && phase % 2 == 1);
-        color.0 = if highlighted {
+        color.set_if_neq(BackgroundColor(if highlighted {
             base.mix(&Color::WHITE, 0.35)
         } else {
             base
-        };
+        }));
     }
 }
 

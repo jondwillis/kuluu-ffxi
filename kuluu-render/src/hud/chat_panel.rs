@@ -255,7 +255,7 @@ pub struct ChatTabBar;
 #[derive(Component)]
 pub struct ChatPanelGroup;
 
-#[derive(Component, Default)]
+#[derive(Component, Default, PartialEq)]
 pub struct ChatArea {
     pub horizontal: bool,
     pub panel_height: f32,
@@ -1422,21 +1422,26 @@ pub fn apply_chat_layout(
         horizontal = false;
         (region, panel_height) = layout_region(horizontal);
     }
+    // Runs every frame: write only differing values so layout stays clean.
     for (mut node, area, tab_bar) in &mut nodes {
+        let mut want = node.clone();
         if let Some(mut area) = area {
-            area.horizontal = horizontal;
-            area.panel_height = panel_height;
-            node.flex_direction = if horizontal {
+            area.set_if_neq(ChatArea {
+                horizontal,
+                panel_height,
+            });
+            want.flex_direction = if horizontal {
                 FlexDirection::Row
             } else {
                 FlexDirection::Column
             };
         } else if tab_bar {
-            node.display = if tabbed { Display::Flex } else { Display::None };
+            want.display = if tabbed { Display::Flex } else { Display::None };
         } else {
-            node.width = Val::Px(region.width());
-            node.max_width = Val::Auto;
+            want.width = Val::Px(region.width());
+            want.max_width = Val::Auto;
         }
+        node.set_if_neq(want);
     }
     let width_percent = |kind: ChatKind| {
         let level = log
@@ -1653,13 +1658,9 @@ pub fn update_chat_tab_visuals_system(
     }
 
     for (button, mut border, mut node, children) in &mut tab_q {
-        node.display = if ChatKind::available_in_layout(graphics.chat_layout, graphics.debug_chat)
-            .contains(&button.kind)
-        {
-            Display::Flex
-        } else {
-            Display::None
-        };
+        let shown = ChatKind::available_in_layout(graphics.chat_layout, graphics.debug_chat)
+            .contains(&button.kind);
+        super::item_screen::set_display(&mut node, shown);
         let is_active = button.kind == active.0;
         let is_unread = !is_active && unread.get(button.kind);
         let (border_c, label_c) = if is_active {

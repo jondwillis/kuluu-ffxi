@@ -84,7 +84,7 @@
   "clippy_complexity_allows": {
    "description": "allow/expect of too_many_arguments, too_many_lines, type_complexity in kuluu, kuluu-render, kuluu-session",
    "crates": {
-    "kuluu": 32,
+    "kuluu": 31,
     "kuluu-render": 93,
     "kuluu-session": 8
    },
@@ -152,7 +152,7 @@
     "kuluu/src/view_native/launcher_ui/settings.rs": 1,
     "kuluu/src/view_native/slash_commands.rs": 2,
     "kuluu/src/view_native/text_input/auction.rs": 2,
-    "kuluu/src/view_native/text_input/catalogue_menu.rs": 6,
+    "kuluu/src/view_native/text_input/catalogue_menu.rs": 5,
     "kuluu/src/view_native/text_input/delivery.rs": 1,
     "kuluu/src/view_native/text_input/macros.rs": 2,
     "kuluu/src/view_native/text_input/map_screen.rs": 1,

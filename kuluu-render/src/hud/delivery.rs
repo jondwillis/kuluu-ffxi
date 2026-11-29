@@ -1506,7 +1506,7 @@ fn cursor_for(id: FrameId, focus: DeliveryFocus, selector_active: bool) -> MenuC
     }
 }
 
-fn set_text(text: &mut Text, s: &str) {
+fn set_text(text: &mut Mut<Text>, s: &str) {
     if text.0 != s {
         text.0 = s.to_string();
     }

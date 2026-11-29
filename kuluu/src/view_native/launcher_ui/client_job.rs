@@ -415,7 +415,7 @@ fn detail_line(state: &LaneState) -> String {
     state.detail.clone()
 }
 
-fn set_text(text: &mut Text, value: &str) {
+fn set_text(text: &mut Mut<Text>, value: &str) {
     if text.0 != value {
         text.0.clear();
         text.0.push_str(value);

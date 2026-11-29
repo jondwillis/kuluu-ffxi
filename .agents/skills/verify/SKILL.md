@@ -178,6 +178,14 @@ Use `--ui-scale 1.5` to check layout at another UI Scale. It sets the isolated p
 Inspect `docs/network-import.md` for certificate setup and stable Kuluu application identity.
 Do not replace a running application's executable.
 
+### Frame cap and CPU
+
+The default `minimal-ui` profile runs Reference Minimum at 30 FPS. One client then uses about 0.8 of a core.
+For static UI, menu, text, and state checks, pass `--fps-cap 15` or set `KULUU_VERIFICATION_FPS=15`. This roughly halves client CPU.
+Keep 30 FPS, or `--graphics-profile saved`, for timing, motion, animation, particle, audio, and packet-order trials.
+An unfocused window updates at most 60 times a second, whatever its cap.
+`KULUU_COMPUTE_THREADS=<n>` sets the compute pool size. The default is at most 2; change it only for performance comparisons.
+
 ## Shut down owned clients
 
 Shut down each client you launched when its required checks finish, including failed or interrupted checks.
@@ -192,6 +200,7 @@ Record any forced exit and possible stale server reservation in Beads.
 Never terminate another session's client or restart shared containers for cleanup.
 Leave a client running only for a concrete remaining check or an explicit user request.
 Record its owner, process identity, purpose, and shutdown responsibility in Beads before handing it off.
+An idle client still costs CPU at its frame cap. Shut it down between checks; do not leave it parked.
 Report unresolved cleanup once, with its cause. Release the account reservation only after confirmed logout or shutdown.
 
 ## Observe and record
@@ -201,6 +210,8 @@ Build when needed with `python3 scripts/cargo.py build -p kuluu --features nativ
 Keep one input driver per client.
 Use available Kuluu control diagnostics for session readiness and bounded actions.
 Inspect a fresh screenshot for visible behavior; authentication alone does not establish zone entry.
+A locked screen or an occluded window can give blank captures. Launch with `KULUU_WINDOW_HIDDEN=1` and use the key-drive `{"screenshot":"frame.png"}` capture.
+Check that each PNG is not blank before you report a rendering defect.
 Record source identity, build hashes, game hashes, settings, server image, scenario, and inspected artifacts in Beads.
 Separate successful checks, intended differences, and unresolved failures.
 Keep incomplete acceptance criteria open. Report the specific blocked case and diagnostic once.

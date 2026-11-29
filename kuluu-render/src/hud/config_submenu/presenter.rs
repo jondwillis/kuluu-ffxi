@@ -481,10 +481,16 @@ fn spawn_editor(group: &mut ChildSpawnerCommands) {
     }
 }
 
-fn set<T: PartialEq>(slot: &mut T, want: T) {
-    if *slot != want {
-        *slot = want;
-    }
+/// Assigns a differing value only. The comparison reads through `Deref`, so
+/// an equal value leaves a `Mut` component's change tick, and UI layout, alone.
+/// A function taking `&mut field` would mark the component changed first.
+macro_rules! set {
+    ($slot:expr, $want:expr $(,)?) => {{
+        let want = $want;
+        if $slot != want {
+            $slot = want;
+        }
+    }};
 }
 
 /// Colour levels as 8-bit sRGB channels. The reference sample brightens
@@ -551,15 +557,15 @@ fn style_reset_box(
 ) {
     let open = matches!(open_list(&mode), Some(ConfigListId::Reset(_)));
     for mut node in &mut boxes {
-        set(
-            &mut node.display,
+        set!(
+            node.display,
             if open { Display::Flex } else { Display::None },
         );
     }
     for (option, mut pointer) in &mut options {
         let here = open && option.yes == cursors.reset_yes;
-        set(
-            &mut *pointer,
+        set!(
+            *pointer,
             if here {
                 MenuCellCursor::Side
             } else {
@@ -640,23 +646,23 @@ fn style_list_window(
         _ => None,
     };
     for mut node in &mut nodes.p0() {
-        set(&mut node.display, shown(log.is_some() || colors.is_some()));
+        set!(node.display, shown(log.is_some() || colors.is_some()));
     }
     for mut node in &mut nodes.p1() {
-        set(&mut node.display, shown(log.is_some()));
+        set!(node.display, shown(log.is_some()));
     }
     for mut node in &mut nodes.p2() {
-        set(&mut node.display, shown(colors.is_some()));
+        set!(node.display, shown(colors.is_some()));
     }
     let editor = colors.and_then(|(c, _)| c.editor);
     for mut node in &mut nodes.p3() {
-        set(&mut node.display, shown(editor.is_some()));
+        set!(node.display, shown(editor.is_some()));
     }
     // Every cell hides its pointer while its list is closed.
     for (chip, mut pointer) in &mut cells.p0() {
         let here = log.is_some() && chip.row == cursors.log_row;
-        set(
-            &mut *pointer,
+        set!(
+            *pointer,
             if here {
                 MenuCellCursor::Side
             } else {
@@ -666,8 +672,8 @@ fn style_list_window(
     }
     for (slot, mut pointer) in &mut cells.p1() {
         let here = colors.is_some_and(|(c, _)| c.editor.is_none() && c.top + slot.slot == c.row);
-        set(
-            &mut *pointer,
+        set!(
+            *pointer,
             if here {
                 MenuCellCursor::Side
             } else {
@@ -677,8 +683,8 @@ fn style_list_window(
     }
     for (stop, mut pointer, mut fill) in &mut cells.p2() {
         let here = editor.is_some_and(|e| e.focus == stop.0 && !e.grabbed);
-        set(
-            &mut *pointer,
+        set!(
+            *pointer,
             if here {
                 MenuCellCursor::Side
             } else {
@@ -687,8 +693,8 @@ fn style_list_window(
         );
         if !matches!(stop.0, EditorFocus::Channel(_)) {
             let focused = editor.is_some_and(|e| e.focus == stop.0);
-            set(
-                &mut fill.0,
+            set!(
+                fill.0,
                 if focused {
                     BUTTON_FOCUS_FILL
                 } else {
@@ -699,22 +705,22 @@ fn style_list_window(
     }
     if let Some((window, rows)) = log {
         for mut text in &mut texts.p0() {
-            set(&mut text.0, format!("Log Settings ({})", window.label()));
+            set!(text.0, format!("Log Settings ({})", window.label()));
         }
         for (mut node, line, _) in &mut nodes.p6() {
             if let Some(line) = line {
-                set(&mut node.display, shown(line.row < rows.len()));
+                set!(node.display, shown(line.row < rows.len()));
             }
         }
         for (chip, mut text) in &mut texts.p1() {
             let on = rows
                 .get(chip.row)
                 .is_some_and(|row| values.get(row.log[window.index()]) != 0);
-            set(&mut text.0, if on { "ON" } else { "OFF" }.to_string());
+            set!(text.0, if on { "ON" } else { "OFF" }.to_string());
         }
         for (line, mut text) in &mut texts.p4() {
             let want = rows.get(line.row).map_or("", |row| row.log_label);
-            set(&mut text.0, want.to_string());
+            set!(text.0, want.to_string());
         }
     }
     let Some((colors, rows)) = colors else {
@@ -745,12 +751,12 @@ fn style_color_list(
             Some(_) => editor_header(row.sample),
             None => row.sample.to_string(),
         };
-        set(&mut text.0, want);
-        set(&mut color.0, rgb(levels));
+        set!(text.0, want);
+        set!(color.0, rgb(levels));
     }
     for (slot, mut text) in &mut texts.p3() {
         let want = list.get(colors.top + slot.slot).map_or("", |row| row.label);
-        set(&mut text.0, want.to_string());
+        set!(text.0, want.to_string());
     }
     // The scroll bar shows only when rows are cut off.
     for (mut node, line, slot) in &mut nodes.p6() {
@@ -759,23 +765,20 @@ fn style_color_list(
             (None, Some(slot)) => colors.top + slot.slot < list.len(),
             (None, None) => list.len() > COLOR_LIST_ROWS,
         };
-        set(&mut node.display, shown(on));
+        set!(node.display, shown(on));
     }
     for (fill, mut node) in &mut nodes.p4() {
         let level = levels[fill.channel].min(COLOR_LEVELS);
-        set(
-            &mut node.width,
+        set!(
+            node.width,
             Val::Percent(f32::from(level) * 100.0 / f32::from(COLOR_LEVELS)),
         );
     }
     let rows = list.len() as f32;
     for mut node in &mut nodes.p5() {
-        set(
-            &mut node.top,
-            Val::Percent(colors.top as f32 * 100.0 / rows),
-        );
-        set(
-            &mut node.height,
+        set!(node.top, Val::Percent(colors.top as f32 * 100.0 / rows),);
+        set!(
+            node.height,
             Val::Percent(COLOR_LIST_ROWS as f32 * 100.0 / rows),
         );
     }
@@ -806,5 +809,5 @@ fn publish_submenu_help(
         }),
         _ => None,
     };
-    set(&mut *help, ConfigSubmenuHelp(want));
+    set!(*help, ConfigSubmenuHelp(want));
 }

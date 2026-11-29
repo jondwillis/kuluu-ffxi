@@ -1669,11 +1669,14 @@ pub(crate) fn update_map_widescan_dots(
     }
 }
 
-fn set_overlay_marker(node: &mut Node, uv: Option<Vec2>) {
+fn set_overlay_marker(node: &mut Mut<Node>, uv: Option<Vec2>) {
     match uv {
         Some(uv) => {
-            node.left = Val::Percent(uv.x * 100.0);
-            node.top = Val::Percent(uv.y * 100.0);
+            let (left, top) = (Val::Percent(uv.x * 100.0), Val::Percent(uv.y * 100.0));
+            if node.left != left || node.top != top {
+                node.left = left;
+                node.top = top;
+            }
             if node.display != Display::Flex {
                 node.display = Display::Flex;
             }

@@ -148,5 +148,111 @@
     "cleanup": "Normal client exit0; exact PID absent; account1003 offline; character state, inventory and global graphics unchanged. Private wrapper/socket removed.",
     "remaining": "Effective limiter/cadence diagnostics, useful CPU profile, matched saved-versus-minimal settings, focus modes, multiple clients and identified build-profile comparisons remain open.",
     "followup": "kuluu-next-t9qt.2"
+  },
+  "r3": {
+    "date": "2026-11-28",
+    "bead": "kuluu-next-t9qt.2",
+    "scope": "User report: about 150% CPU, 5-20% GPU and macOS Energy Impact about 3500 at Minimum and default settings. Measure, profile and remove measured CPU hotspots without changing observable behavior.",
+    "hardware": {
+      "model": "MacBookPro18,2 (Apple M1 Max)",
+      "logical_cpus": 10,
+      "memory_bytes": 68719476736,
+      "os": "macOS 27.0.1"
+    },
+    "builds": {
+      "base": {
+        "executable": "target/idx-perf-6563/base/debug/kuluu",
+        "sha256": "5f825190f0e4a458a070af3c399de4605b201df932b7946db5ab9b1618f7ee7d",
+        "source": "Working tree near 19:30 local with this change's files at HEAD 2f268056 content"
+      },
+      "final": {
+        "executable": "target/idx-perf-6563/debug/kuluu",
+        "sha256": "faa347664de0456f75ab39f903785d77c8ba980c2c900a5dc08dd23bc871ee08",
+        "source": "HEAD e716969a plus this change and concurrent uncommitted work"
+      },
+      "recipe": "python3 scripts/cargo.py build -p kuluu --features native-window; dev profile",
+      "confound": "Concurrent commits between the two builds changed actor and particle work: mesh churn 1332 vs 1074 per 5 s. Same-build thread trials isolate the thread ceiling."
+    },
+    "scenario": {
+      "character": "Shadenative",
+      "zone": 234,
+      "location": "Shadenative standing beside the Bastok Mines chocobo vendor; zone 102 is only the launcher backdrop", "window": "unfocused 1280x720 logical via scripts/run-client.py",
+      "graphics": "minimal-ui isolated Reference Minimum; fps cap as listed",
+      "active_clients": "One owned client; other sessions' clients and builds ran concurrently",
+      "power": "AC except where listed; screen locked from 19:44 local"
+    },
+    "measurement": {
+      "metric": "100 * ps CPU-time delta / wall time over three 10 s windows after three settled 5 s summaries; top -stats power as the energy proxy",
+      "interleaved_30fps": {
+        "base_cpu_percent": [
+          115.8,
+          120.4
+        ],
+        "final_cpu_percent": [
+          80.1,
+          75.8
+        ],
+        "base_power": [
+          107.2,
+          107.9
+        ],
+        "final_power": [
+          73.2,
+          71.2
+        ],
+        "fps": "29.2-29.6 both"
+      },
+      "same_build_threads_30fps": {
+        "compute_threads_6": 102.0,
+        "compute_threads_2": 86.6
+      },
+      "earlier_threads_60fps": {
+        "compute_threads_6": 190.3,
+        "compute_threads_3": 159.9,
+        "compute_threads_2": 149.2,
+        "fps": "56.4-58.3 all"
+      },
+      "fps_cap_15": {
+        "cpu_percent": 46.7,
+        "fps": 14.9
+      },
+      "battery_low_power_era": {
+        "note": "Before switching to AC: Minimum 30 FPS 120.3%, 15 FPS 59.1%; UTILITY QoS missed cadence (22 FPS at a 30 cap) and was rejected"
+      },
+      "variability": "Same-build repeats differ by up to about 8 points; only interleaved or same-build comparisons are claimed"
+    },
+    "profile": {
+      "tool": "xctrace Time Profiler attach, 10 s, exported time-profile table",
+      "before": "publish_magic 15.6% of samples (rebuilt every Magic page each frame); system bodies 57.9%; worker parking 7.5%",
+      "after_memo": "publish_magic 0.6%; system bodies 45.1%; worker parking 12.7%",
+      "remaining": "ui_layout_system full-tree walk about 6%; executor park/wake; MZB probes; mesh churn; character shadows about 1%"
+    },
+    "changes": [
+      "Magic publication skips frames whose by-value inputs, route revision and owned state are unchanged; every 30th skip republishes and warns on any difference",
+      "MenuProviders keeps a per-route revision; ImagePresenceRevision counts image Added/Removed events",
+      "Every-frame HUD presenters write only differing values, so unchanged nodes keep their change ticks and skip relayout",
+      "Compute pool held to COMPUTE_THREAD_CEILING = 2 workers; KULUU_COMPUTE_THREADS overrides",
+      "scripts/run-client.py --fps-cap / KULUU_VERIFICATION_FPS for minimal-ui launches"
+    ],
+    "validated": [
+      "kuluu lib tests 1465 pass; kuluu-render lib tests 2991 pass; run-client tests 6 pass",
+      "No memo verification warnings in five post-change trials",
+      "Frame spikes after warm-up not increased: base 5 and 11, final 5 and 3 per trial",
+      "Every trial client exited 0 after /shutdown"
+    ],
+    "unverified": [
+      "Visual Magic menu: Enter and Numpad Enter reached the adjacent vendor, so the paired visual check covered the shop list, Buy/Sell menu and HUD instead (identical in base and final, KULUU_WINDOW_HIDDEN=1 captures)",
+      "Focused 120 Hz and crowded-town thread ceiling (kuluu-next-t9qt.7)",
+      "Energy Impact as shown by Activity Monitor; top power column is a proxy"
+    ],
+    "follow_ups": [
+      "kuluu-next-t9qt.3",
+      "kuluu-next-t9qt.4",
+      "kuluu-next-t9qt.5",
+      "kuluu-next-t9qt.6",
+      "kuluu-next-t9qt.7",
+      "kuluu-next-t9qt.8"
+    ],
+    "evidence": "tmp/perf-6563/runs (local, untracked)"
   }
 }

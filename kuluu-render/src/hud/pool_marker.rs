@@ -81,7 +81,7 @@ pub fn spawn_pool_marker(row: &mut ChildSpawnerCommands) {
 }
 
 /// Shows the chest while `pool_has_items`.
-pub fn set_pool_marker(node: &mut Node, pool_has_items: bool) {
+pub fn set_pool_marker(node: &mut Mut<Node>, pool_has_items: bool) {
     let want = if pool_has_items {
         Display::Flex
     } else {

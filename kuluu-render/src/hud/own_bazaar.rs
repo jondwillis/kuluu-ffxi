@@ -455,7 +455,7 @@ fn text(role: PricesText, size: style::Length, color: Color) -> impl Bundle {
     )
 }
 
-fn set_display(node: &mut Node, shown: bool) {
+fn set_display(node: &mut Mut<Node>, shown: bool) {
     let want = if shown { Display::Flex } else { Display::None };
     if node.display != want {
         node.display = want;

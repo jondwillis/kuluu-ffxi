@@ -401,14 +401,19 @@ pub(crate) fn update_check_view(
     }
 }
 
-fn set_frame(border: &mut BorderColor, bg: &mut BackgroundColor, focused: bool, enabled: bool) {
+fn set_frame(
+    border: &mut Mut<BorderColor>,
+    bg: &mut Mut<BackgroundColor>,
+    focused: bool,
+    enabled: bool,
+) {
     let want_border = match (focused, enabled) {
         (true, _) => theme::CURSOR,
         (false, true) => theme::CELL_EDGE,
         (false, false) => theme::FAINT,
     };
     if border.left != want_border {
-        *border = BorderColor::all(want_border);
+        **border = BorderColor::all(want_border);
     }
     let want_bg = if focused {
         theme::CURSOR_BG

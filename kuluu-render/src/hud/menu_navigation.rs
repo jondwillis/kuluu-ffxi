@@ -180,11 +180,25 @@ pub struct MenuProviders {
     owners: BTreeMap<MenuRoute, MenuProviderId>,
     projections: BTreeMap<(MenuRoute, MenuPageId), MenuProjection>,
     generation: u64,
+    /// Bumped by every change to a route's owner or pages. Lets publishers skip
+    /// unchanged frames while still noticing another system's clear or replace.
+    route_revisions: BTreeMap<MenuRoute, u64>,
 }
 
 impl MenuProviders {
     pub fn owner(&self, route: MenuRoute) -> Option<MenuProviderId> {
         self.owners.get(&route).copied()
+    }
+
+    /// Changes whenever the route's owner or any of its pages change. Identical
+    /// republication keeps the revision.
+    pub fn route_revision(&self, route: MenuRoute) -> u64 {
+        self.route_revisions.get(&route).copied().unwrap_or(0)
+    }
+
+    fn touch(&mut self, route: MenuRoute) {
+        let revision = self.route_revisions.entry(route).or_insert(0);
+        *revision = revision.wrapping_add(1);
     }
 
     pub fn register(
@@ -196,6 +210,7 @@ impl MenuProviders {
             return Err(MenuProviderError::DuplicateOwner(route));
         }
         self.owners.insert(route, owner);
+        self.touch(route);
         Ok(())
     }
 
@@ -208,6 +223,7 @@ impl MenuProviders {
         self.owners.remove(&route);
         self.projections
             .retain(|(existing, _), _| *existing != route);
+        self.touch(route);
         Ok(())
     }
 
@@ -285,6 +301,7 @@ impl MenuProviders {
             },
         );
         self.generation = generation;
+        self.touch(route);
         Ok(key)
     }
 
@@ -319,17 +336,28 @@ impl MenuProviders {
     }
 
     pub fn clear_projections(&mut self) {
+        let routes: BTreeSet<MenuRoute> =
+            self.projections.keys().map(|(route, _)| *route).collect();
         self.projections.clear();
+        for route in routes {
+            self.touch(route);
+        }
     }
 
     pub fn clear_route(&mut self, route: MenuRoute) {
+        let before = self.projections.len();
         self.projections
             .retain(|(existing, _), _| *existing != route);
+        if self.projections.len() != before {
+            self.touch(route);
+        }
     }
 
     /// Removes one page while preserving generation monotonicity for republication.
     pub fn clear_page(&mut self, route: MenuRoute, page: MenuPageId) {
-        self.projections.remove(&(route, page));
+        if self.projections.remove(&(route, page)).is_some() {
+            self.touch(route);
+        }
     }
 
     fn require_owner(
@@ -503,6 +531,43 @@ mod tests {
                 rows,
             )
             .unwrap()
+    }
+
+    #[test]
+    fn route_revision_tracks_changes_to_one_route_only() {
+        let mut providers = MenuProviders::default();
+        providers.register(MenuRoute::Missions, OWNER).unwrap();
+        providers
+            .register(MenuRoute::Quests, MenuProviderId("quests"))
+            .unwrap();
+        let quests = providers.route_revision(MenuRoute::Quests);
+        let mut revision = providers.route_revision(MenuRoute::Missions);
+        let mut changed = |providers: &MenuProviders, expected: bool| {
+            let now = providers.route_revision(MenuRoute::Missions);
+            assert_eq!(now != revision, expected);
+            revision = now;
+        };
+        publish(&mut providers, vec![row(1, true)]);
+        changed(&providers, true);
+        publish(&mut providers, vec![row(1, true)]);
+        changed(&providers, false);
+        publish(&mut providers, vec![row(1, false)]);
+        changed(&providers, true);
+        providers.clear_page(MenuRoute::Missions, MenuPageId(9));
+        changed(&providers, false);
+        providers.clear_page(MenuRoute::Missions, PAGE);
+        changed(&providers, true);
+        providers.clear_route(MenuRoute::Missions);
+        changed(&providers, false);
+        publish(&mut providers, vec![row(1, true)]);
+        providers.clear_route(MenuRoute::Missions);
+        changed(&providers, true);
+        publish(&mut providers, vec![row(1, true)]);
+        providers.clear_projections();
+        changed(&providers, true);
+        providers.unregister(MenuRoute::Missions, OWNER).unwrap();
+        changed(&providers, true);
+        assert_eq!(providers.route_revision(MenuRoute::Quests), quests);
     }
 
     fn selection(projection: MenuProjectionKey, row: u64) -> MenuRowSelection {

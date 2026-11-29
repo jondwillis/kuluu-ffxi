@@ -809,7 +809,7 @@ fn spawn_text(p: &mut ChildSpawnerCommands, role: ItemRole, size: f32, color: Co
     ));
 }
 
-pub(crate) fn set_display(node: &mut Node, visible: bool) {
+pub(crate) fn set_display(node: &mut Mut<Node>, visible: bool) {
     let want = if visible {
         Display::Flex
     } else {

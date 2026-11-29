@@ -126,7 +126,7 @@ fn spawn_pane_rows(list: &mut ChildSpawnerCommands, pane: usize) {
     });
 }
 
-fn set_display(node: &mut Node, want: Display) {
+fn set_display(node: &mut Mut<Node>, want: Display) {
     if node.display != want {
         node.display = want;
     }

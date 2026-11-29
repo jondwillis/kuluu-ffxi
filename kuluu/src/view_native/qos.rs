@@ -105,10 +105,28 @@ mod imp {
 
 pub use imp::classify_current_thread;
 
+/// Default ceiling for compute pool workers, which run Bevy's parallel systems.
+///
+/// Measured 2026-11-28 on a 10-core Apple laptop in Bastok Mines: two workers
+/// held 30 and 60 FPS like six, at 87% against 102% and 149% against 190%
+/// process CPU. Most systems are short, so extra workers mostly park and wake.
+/// `KULUU_COMPUTE_THREADS` overrides it for comparison and for heavier machines.
+pub const COMPUTE_THREAD_CEILING: usize = 2;
+
+/// Compute pool size: Bevy's partition held to [`COMPUTE_THREAD_CEILING`],
+/// or a positive `KULUU_COMPUTE_THREADS` value.
+fn compute_threads(partitioned: usize, explicit: Option<&str>) -> usize {
+    explicit
+        .and_then(|value| value.trim().parse::<usize>().ok())
+        .filter(|threads| *threads > 0)
+        .unwrap_or_else(|| partitioned.min(COMPUTE_THREAD_CEILING))
+}
+
 // Mirrors bevy_app task_pool_plugin.rs TaskPoolOptions defaults (io 25% clamp
 // 1..=4 of total, async-compute likewise from the remainder, compute = rest)
-// so pool sizes match what TaskPoolPlugin would have built; get_or_init before
-// DefaultPlugins makes these pools win and create_default_pools no-op.
+// so pool sizes match what TaskPoolPlugin would have built before
+// `compute_threads` caps the compute pool; get_or_init before DefaultPlugins
+// makes these pools win and create_default_pools no-op.
 fn default_partition(total: usize) -> (usize, usize, usize) {
     // clamp AFTER min(remaining): bevy's formula lets min-floors oversubscribe
     // tiny machines rather than starve a pool.
@@ -123,6 +141,11 @@ pub fn init_task_pools_with_qos() {
     use bevy::tasks::{AsyncComputeTaskPool, ComputeTaskPool, IoTaskPool, TaskPoolBuilder};
     let total = std::thread::available_parallelism().map_or(1, |n| n.get());
     let (io, async_compute, compute) = default_partition(total);
+    let compute = compute_threads(
+        compute,
+        std::env::var("KULUU_COMPUTE_THREADS").ok().as_deref(),
+    );
+    bevy::log::info!(target: "perf", io, async_compute, compute, "task pool threads");
 
     IoTaskPool::get_or_init(|| {
         TaskPoolBuilder::new()
@@ -184,6 +207,16 @@ mod tests {
         assert_eq!(default_partition(8), (2, 2, 4));
         assert_eq!(default_partition(16), (4, 4, 8));
         assert_eq!(default_partition(32), (4, 4, 24));
+    }
+
+    #[test]
+    fn compute_threads_cap_the_partition_unless_overridden() {
+        assert_eq!(compute_threads(6, None), COMPUTE_THREAD_CEILING);
+        assert_eq!(compute_threads(1, None), 1);
+        assert_eq!(compute_threads(6, Some("4")), 4);
+        assert_eq!(compute_threads(6, Some(" 8 ")), 8);
+        assert_eq!(compute_threads(6, Some("0")), COMPUTE_THREAD_CEILING);
+        assert_eq!(compute_threads(6, Some("many")), COMPUTE_THREAD_CEILING);
     }
 
     #[test]
