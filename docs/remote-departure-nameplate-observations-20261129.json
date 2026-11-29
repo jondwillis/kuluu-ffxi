@@ -1,0 +1,381 @@
+{
+ "date": "2026-11-29",
+ "bead": "kuluu-next-fk50.8",
+ "related": [
+  "kuluu-next-7m8.11.1",
+  "kuluu-next-39np"
+ ],
+ "observer": "implement-6500-r22 (reference-researcher)",
+ "scope": "Watcher-side rendering of a remote PC leaving the zone (GM !zone 231) and leaving by /shutdown, in the pinned reference at launcher baseline. Reference observation only; no Kuluu watcher capture in this record.",
+ "identities": {
+  "reference": {
+   "checkout": "build/reference-november",
+   "commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "dirty": false,
+   "app_sha256_prefix": "34e15b0104e885b7",
+   "game": "30261102_0",
+   "game_dll_sha256_prefix": "d809ebe333019395",
+   "profile": "launcher baseline",
+   "manifests": [
+    "build/reference-november/build/milestone-evidence/launches/baseline-ung49ynb/runtime/reference-profile.json (watcher)",
+    "build/reference-november/build/milestone-evidence/launches/baseline-cb9ue3k2/runtime/reference-profile.json (reference departer)"
+   ],
+   "effective_settings": "runtime modern.cfg in both launches = fps_divisor=2, fps_limit=0, ui_aspect=0, hide=0, nameplates=0, nameplate_scale=1x1 (sha256 fb39bade4f7bd3d0, equal to the manifest); fx.txt sha256 b7ba3ab8c5f8b226 (generated baseline); addons.cfg empty; FFXI_BUNDLED_TEXTURES=0; empty DAT override dir; FX env all 0 except ANISO/SAT/DRAW/DRAW_ENTITIES=1 as the baseline manifest lists",
+   "effective_settings_match": true,
+   "window": [
+    1280,
+    720
+   ],
+   "audio": "no-device (SDL_AUDIODRIVER=dummy)",
+   "frame_pacing": "30 FPS (measured 33.8 ms median frame interval with per-frame capture)",
+   "watcher": {
+    "account": "jwref1102",
+    "character": "Shadecheck (charid 7, gmlevel 5)",
+    "control_port": 54381
+   },
+   "reference_departer": {
+    "account": "jwnat1102",
+    "character": "Shadenative (charid 8, gmlevel 5)",
+    "control_port": 54384
+   }
+  },
+  "kuluu_departer": {
+   "executable": "target/idx-implement-c4e1/debug/kuluu",
+   "sha256_prefix": "29af62aacdf994e0",
+   "built": "2026-11-27 12:40 local",
+   "role": "departing actor only (its rendering is not observed here)",
+   "launcher": "scripts/run-client.py minimal-ui 30 FPS",
+   "key_drive_port": 9681,
+   "account": "jwnat1102",
+   "character": "Shadenative (8)"
+  },
+  "server": "local LSB xi-trial (OrbStack containers xi-trial-*; map up 4 h at trial time)"
+ },
+ "scenario": {
+  "zone": 230,
+  "zone_name": "Southern San d'Oria",
+  "watcher_pose": [
+   159,
+   -2,
+   158.7
+  ],
+  "watcher_heading_rad": -0.7116,
+  "departer_pose": [
+   160.2,
+   -2,
+   162.0
+  ],
+  "distance_yalms": 3.51,
+  "camera": "default third-person behind watcher; departer nameplate at about x 440-640, y 232-252 and model at x 510-552, y 292-364 in 1280x720 frames",
+  "watcher_actor_index": "1025 (reference departer) / 1026 (Kuluu departer)",
+  "remote_server_id": 8,
+  "sequence": "Departer stands idle in view; observer armed; after 1 s the departer sends the command; watcher records every frame for 5-6 s (zone-out) or 1 frame in 10 then every frame for 60 frames after the despawn packet (shutdown). Departer returned with '!pos 160.2 -2 162 230' between runs.",
+  "utc": "2026-11-29 14:14-14:25"
+ },
+ "method": {
+  "probe": "Client Lua observer on the watcher's control port (artifacts/fk50.8-r22/tools/obs.lua): on every 'frame' event it records xi.clock(), entity fields of the departer slot (ServerId, Render.Flags0-4, ActorPointer, Status, SpawnFlags, ModelUpdateFlags, PopEffect, UpdateMask, Name, Distance) and requests xi.ui.capture of the presented back buffer; a 'packet_in' handler logs every incoming packet with frame number and clock, and full bytes of 0x00D/0x00E for server id 8.",
+  "pixel_test": "Mean absolute RGB difference of the plate and model regions against the last captured frame (actor absent). Plate present > 30, absent < 1.5 (L1 7.0 from a lighting change); model present 10-36, absent < 2.1 (L1 5.7). analyze.py/summary.json in artifacts/fk50.8-r22.",
+  "logger_check": "The same packet_in handler logged 0x0DF and 0x037 for the watcher's own /sit, so an empty log in idle periods means no packets arrived."
+ },
+ "packet_contract": {
+  "provenance": "bytes received by the pinned reference watcher from the local LSB trial server, 10/10 runs; interoperability contract, not client code",
+  "id": "0x00D (PC update)",
+  "size": 64,
+  "fields": {
+   "0x00 u16": "id 0x00D in low 9 bits, size 16 words in high 7 bits (bytes 0d 20)",
+   "0x02 u16": "sequence",
+   "0x04 u32": "server id of the departing PC (8)",
+   "0x08 u16": "its target index (1025 or 1026)",
+   "0x0A u8": "update mask 0x20 (despawn) only",
+   "0x0B..0x3F": "all zero: no position, status, name or look"
+  },
+  "other_packets": "No other packet for the departing actor reached the watcher in the observed windows (no earlier 0x00D with a hide bit, no 0x00E). The same single packet arrives for !zone and for /shutdown, from a reference or a Kuluu departer.",
+  "latency_command_to_packet_s": {
+   "reference_departer_zone": [
+    0.856,
+    1.332,
+    0.407,
+    1.397,
+    1.162
+   ],
+   "kuluu_departer_zone": [
+    0.612,
+    0.75,
+    0.574
+   ],
+   "shutdown": [
+    0.752,
+    0.474
+   ]
+  }
+ },
+ "reference_observations": {
+  "runs": [
+   {
+    "run": "z1",
+    "departer_client": "reference (Shadenative via 2nd reference, port 54384)",
+    "case": "zone-out",
+    "command": "!zone 231",
+    "packet_after_cmd_s": 0.856,
+    "packet_frame": 58,
+    "last_plate_frame": 58,
+    "first_plateless_frame": 59,
+    "last_model_frame": 59,
+    "first_modelless_frame": 60,
+    "plate_to_model_gap_frames": 1,
+    "plate_to_model_gap_s": 0.0304,
+    "first_plateless_after_packet_s": 0.0067,
+    "model_vs_end_last10": [
+     13.81,
+     13.89
+    ],
+    "model_vs_end_at_plateless": 13.81,
+    "plate_vs_end_at_plateless": 0.5,
+    "model_vs_end_after": 0.7,
+    "packet_hex": "0d20a901080000000104200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+   },
+   {
+    "run": "z2",
+    "departer_client": "reference (Shadenative via 2nd reference, port 54384)",
+    "case": "zone-out",
+    "command": "!zone 231",
+    "packet_after_cmd_s": 1.332,
+    "packet_frame": 72,
+    "last_plate_frame": 72,
+    "first_plateless_frame": 73,
+    "last_model_frame": 73,
+    "first_modelless_frame": 74,
+    "plate_to_model_gap_frames": 1,
+    "plate_to_model_gap_s": 0.0327,
+    "first_plateless_after_packet_s": 0.004,
+    "model_vs_end_last10": [
+     10.31,
+     10.43
+    ],
+    "model_vs_end_at_plateless": 10.31,
+    "plate_vs_end_at_plateless": 0.49,
+    "model_vs_end_after": 0.4,
+    "packet_hex": "0d20a902080000000104200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+   },
+   {
+    "run": "z3",
+    "departer_client": "reference (Shadenative via 2nd reference, port 54384)",
+    "case": "zone-out",
+    "command": "!zone 231",
+    "packet_after_cmd_s": 0.407,
+    "packet_frame": 45,
+    "last_plate_frame": 45,
+    "first_plateless_frame": 46,
+    "last_model_frame": 46,
+    "first_modelless_frame": 47,
+    "plate_to_model_gap_frames": 1,
+    "plate_to_model_gap_s": 0.0333,
+    "first_plateless_after_packet_s": 0.0038,
+    "model_vs_end_last10": [
+     9.94,
+     10.01
+    ],
+    "model_vs_end_at_plateless": 9.96,
+    "plate_vs_end_at_plateless": 0.51,
+    "model_vs_end_after": 0.3,
+    "packet_hex": "0d201003080000000104200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+   },
+   {
+    "run": "z4",
+    "departer_client": "reference (Shadenative via 2nd reference, port 54384)",
+    "case": "zone-out",
+    "command": "!zone 231",
+    "packet_after_cmd_s": 1.397,
+    "packet_frame": 74,
+    "last_plate_frame": 74,
+    "first_plateless_frame": 75,
+    "last_model_frame": 75,
+    "first_modelless_frame": 76,
+    "plate_to_model_gap_frames": 1,
+    "plate_to_model_gap_s": 0.0336,
+    "first_plateless_after_packet_s": 0.004,
+    "model_vs_end_last10": [
+     11.91,
+     12.13
+    ],
+    "model_vs_end_at_plateless": 11.91,
+    "plate_vs_end_at_plateless": 0.75,
+    "model_vs_end_after": 0.62,
+    "packet_hex": "0d206703080000000104200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+   },
+   {
+    "run": "z5",
+    "departer_client": "reference (Shadenative via 2nd reference, port 54384)",
+    "case": "zone-out",
+    "command": "!zone 231",
+    "packet_after_cmd_s": 1.162,
+    "packet_frame": 67,
+    "last_plate_frame": 67,
+    "first_plateless_frame": 68,
+    "last_model_frame": 68,
+    "first_modelless_frame": 69,
+    "plate_to_model_gap_frames": 1,
+    "plate_to_model_gap_s": 0.0332,
+    "first_plateless_after_packet_s": 0.0039,
+    "model_vs_end_last10": [
+     12.9,
+     13.16
+    ],
+    "model_vs_end_at_plateless": 12.97,
+    "plate_vs_end_at_plateless": 0.78,
+    "model_vs_end_after": 0.64,
+    "packet_hex": "0d20b803080000000104200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+   },
+   {
+    "run": "k1",
+    "departer_client": "Kuluu (Shadenative, key-drive typed chat)",
+    "case": "zone-out",
+    "command": "!zone 231",
+    "packet_after_cmd_s": 0.612,
+    "packet_frame": 97,
+    "last_plate_frame": 97,
+    "first_plateless_frame": 98,
+    "last_model_frame": 98,
+    "first_modelless_frame": 99,
+    "plate_to_model_gap_frames": 1,
+    "plate_to_model_gap_s": 0.0332,
+    "first_plateless_after_packet_s": 0.0036,
+    "model_vs_end_last10": [
+     26.58,
+     26.85
+    ],
+    "model_vs_end_at_plateless": 26.78,
+    "plate_vs_end_at_plateless": 0.68,
+    "model_vs_end_after": 1.13,
+    "packet_hex": "0d204906080000000204200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+   },
+   {
+    "run": "k2",
+    "departer_client": "Kuluu (Shadenative, key-drive typed chat)",
+    "case": "zone-out",
+    "command": "!zone 231",
+    "packet_after_cmd_s": 0.75,
+    "packet_frame": 101,
+    "last_plate_frame": 101,
+    "first_plateless_frame": 102,
+    "last_model_frame": 102,
+    "first_modelless_frame": 103,
+    "plate_to_model_gap_frames": 1,
+    "plate_to_model_gap_s": 0.0323,
+    "first_plateless_after_packet_s": 0.004,
+    "model_vs_end_last10": [
+     29.12,
+     29.55
+    ],
+    "model_vs_end_at_plateless": 29.15,
+    "plate_vs_end_at_plateless": 0.66,
+    "model_vs_end_after": 0.92,
+    "packet_hex": "0d20bb06080000000204200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+   },
+   {
+    "run": "k3",
+    "departer_client": "Kuluu (Shadenative, key-drive typed chat)",
+    "case": "zone-out",
+    "command": "!zone 231",
+    "packet_after_cmd_s": 0.574,
+    "packet_frame": 96,
+    "last_plate_frame": 96,
+    "first_plateless_frame": 97,
+    "last_model_frame": 97,
+    "first_modelless_frame": 98,
+    "plate_to_model_gap_frames": 1,
+    "plate_to_model_gap_s": 0.0332,
+    "first_plateless_after_packet_s": 0.0037,
+    "model_vs_end_last10": [
+     31.31,
+     31.61
+    ],
+    "model_vs_end_at_plateless": 31.31,
+    "plate_vs_end_at_plateless": 0.55,
+    "model_vs_end_after": 0.75,
+    "packet_hex": "0d201707080000000204200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+   },
+   {
+    "run": "L1",
+    "departer_client": "reference (Shadenative via 2nd reference, port 54384)",
+    "case": "shutdown (logout case)",
+    "command": "/shutdown",
+    "packet_after_cmd_s": 0.752,
+    "packet_frame": 55,
+    "last_plate_frame": 50,
+    "first_plateless_frame": 56,
+    "last_model_frame": 56,
+    "first_modelless_frame": 57,
+    "plate_to_model_gap_frames": 1,
+    "plate_to_model_gap_s": 0.0339,
+    "first_plateless_after_packet_s": 0.0041,
+    "model_vs_end_last10": [
+     20.04,
+     20.27
+    ],
+    "model_vs_end_at_plateless": 20.27,
+    "plate_vs_end_at_plateless": 7.01,
+    "model_vs_end_after": 5.74,
+    "packet_hex": "0d207704080000000104200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "note": "before the trigger the watcher captured every 10th frame; per-frame state rows show unchanged render state through the packet frame, so plate and model are inferred present through it"
+   },
+   {
+    "run": "L2",
+    "departer_client": "Kuluu (Shadenative, key-drive typed chat)",
+    "case": "shutdown (logout case)",
+    "command": "/shutdown",
+    "packet_after_cmd_s": 0.474,
+    "packet_frame": 93,
+    "last_plate_frame": 90,
+    "first_plateless_frame": 94,
+    "last_model_frame": 94,
+    "first_modelless_frame": 95,
+    "plate_to_model_gap_frames": 1,
+    "plate_to_model_gap_s": 0.0329,
+    "first_plateless_after_packet_s": 0.0036,
+    "model_vs_end_last10": [
+     35.58,
+     36.53
+    ],
+    "model_vs_end_at_plateless": 35.58,
+    "plate_vs_end_at_plateless": 1.44,
+    "model_vs_end_after": 2.09,
+    "packet_hex": "0d208a07080000000204200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "note": "before the trigger the watcher captured every 10th frame; per-frame state rows show unchanged render state through the packet frame, so plate and model are inferred present through it"
+   }
+  ],
+  "client_state_on_despawn": "On the first frame after the packet: Render.Flags0 0x40000200 -> 0x40003E00, Render.Flags1 0x02000400 -> 0x02000C00, ActorPointer -> 0, UpdateMask 31 -> 0. ServerId, Name and Distance stay in the entity slot for at least 6 s (end of capture). Internal state; recorded as a lead, not as a contract.",
+  "rule": "When the watcher receives a 0x00D for a remote PC with update mask 0x20 (despawn), the next presented frame no longer draws that PC's nameplate but still draws its model fully opaque; the frame after that no longer draws the model. The gap is exactly one presented frame (0.030-0.034 s at 30 FPS) in 10/10 runs. There is no fade or partial transparency before or at removal. The same order holds for zone-out and /shutdown."
+ },
+ "differences": [
+  {
+   "aspect": "plate-before-model order",
+   "reference": "plate gone one presented frame (about 33 ms) before the model",
+   "kuluu": "historical g4 nat1/dsp3 (build 2730534749ed29ea, 0.18 s bursts): plate and model vanish in the same sampled interval",
+   "assessment": "A one-frame order difference is below any 0.2 s sampling and inside the 0.9 tolerance for presentation timing. Re-score at the re-trial as matched when a current Kuluu per-frame capture shows both elements removed on the despawn packet within one frame and no fade. Reason class if kept as a difference: needs-fix (trivial: hide plate on despawn, drop model next frame)."
+  },
+  {
+   "aspect": "retained opaque model interval",
+   "reference": "no interval beyond one frame",
+   "kuluu": "n/a",
+   "assessment": "The Bead's design asks to retain the opaque model for a measured interval up to about 1 s. The measured interval is one frame; do not add a timed retention. The historical 1 fps frame at 3.0 s (plate gone, model opaque) was a sample that fell inside this one-frame window or an unexplained case; it is not reproduced in 10 runs."
+  }
+ ],
+ "uncertainty": [
+  "Frame attribution: the observer requests a capture in the frame handler and the host writes the next presented back buffer. Both elements use the same mapping, so the one-frame gap is reliable; the absolute packet-to-plate latency (about 4 ms of clock) is only good to one frame.",
+  "Only 30 FPS pacing (fps_divisor 2) was observed. At other pacing the gap is probably one frame, not 33 ms; not tested.",
+  "Only a nearby (3.5 yalm), in-view, idle Hume PC was observed. Distant, off-screen, mounted, targeted, party-member and NPC/mob despawns were not observed.",
+  "Logout with the 30 s countdown (/logout as a non-GM, or outside town) was not observed: GM /shutdown in town despawned at once (0.47-0.75 s). The shutdown case is labelled separately.",
+  "Packet content is the local LSB server's choice; retail may send other updates before the despawn. Client behavior was observed only for the 0x20-only 0x00D.",
+  "The watcher's own target state was none; targeted-actor despawn (cursor/target window) not observed."
+ ],
+ "cleanup": "Watcher reference and both departers shut down with /shutdown; processes exited; accounts_sessions empty for accids 1004/1005. Offline UPDATE restored chars 7 (zone 102, -559,0,680 rot 73, prevzone 102, boundary 0) and 8 (zone 234, 49.495,0.872,-102.412 rot 233, prevzone 100, boundary 261); pre-trial dump artifacts/fk50.8-r22/fixture/chars-before.sql. No rows deleted. Leases released: account:jwref1102, account:jwnat1102, reference-port:54381, reference-port:54384, build:idx-implement-c4e1, key-drive-port:9681. !addtime not used.",
+ "evidence": {
+  "root": "artifacts/fk50.8-r22 (ignored)",
+  "per_run": "runs/<run>/rows.csv (per-frame state), pk.csv (packets), meta.json (command clock), pixels.json; sheet.png crops around the transition for z1, z2, k1 and L1 only",
+  "summary": "runs/summary.json",
+  "tools": "tools/obs.lua, run.py, analyze.py, crops.py, summ.sh",
+  "setup_frames": "ref/setup2.png, kuluu/watcher-setup.png",
+  "raw_captures": "deleted after analysis (3.7 MB each)"
+ }
+}
