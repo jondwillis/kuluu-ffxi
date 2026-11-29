@@ -13600,11 +13600,11 @@
   {
    "family": "world-render",
    "scenario": "Thunder lightning draws the mesh the folder-tree link binds (Behemoth's Dominion, DAT 227 weat/thdr/lig1 'ligh')",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-fk50.69",
-   "evidence": "reference binding docs/particle-mesh-lookup-order-observations-20261129.json; Kuluu binding log artifacts/fk50.69-w4/bd127/client.log (no flash captured)",
+   "evidence": "docs/thunder-lightning-paired-observations-20261129.json (artifacts/fk50.69-r30); docs/particle-mesh-lookup-order-observations-20261129.json",
    "identity": "november",
-   "reason": "Kuluu now binds the reference resource (D3m f_qu/effe/zcry/ligh) by log, but neither client has a captured lightning frame at a matched pose. Needs a paired thunder capture in zone 127."
+   "reason": "Paired capture in zone 127 at (-270.985, -19.557, 63.525), Kuluu a0df8403: both bind D3m f_qu/effe/zcry/ligh for thdr/lig1. The reference places lig1 elements 316-326 units from the eye and draws no visible pixels from them; Kuluu shows no lig1-length event either. Visible bolts are thd1 in both, alike in shape, colour, duration (about 0.3 s) and rate (3.4 s vs about 3.3 s)."
   },
   {
    "family": "audio",
