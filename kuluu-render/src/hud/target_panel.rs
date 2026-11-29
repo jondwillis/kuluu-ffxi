@@ -42,6 +42,46 @@ fn engaged_row_text(engaged: bool, details: bool) -> &'static str {
 #[derive(Component)]
 pub struct TargetLockBadge;
 
+/// Ordering label for the target panel's presentation systems.
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct TargetPanelSet;
+
+/// Owns the target panel: its entities, its name, HP and lock rows, the New
+/// Adventurer marker, the lock art and the engaged badge pulse.
+///
+/// It reads [`Target`], [`LockOn`] and the scene snapshot and submits no
+/// command, so omitting it leaves targeting unchanged.
+pub struct TargetPanelPlugin {
+    spawn_schedule: bevy::ecs::schedule::InternedScheduleLabel,
+}
+
+impl TargetPanelPlugin {
+    /// `schedule` spawns the panel; the host despawns `InGameEntity` roots.
+    pub fn new(schedule: impl bevy::ecs::schedule::ScheduleLabel) -> Self {
+        Self {
+            spawn_schedule: schedule.intern(),
+        }
+    }
+}
+
+impl Plugin for TargetPanelPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<SwingPulse>()
+            .add_systems(self.spawn_schedule, spawn_target_panel)
+            .add_systems(
+                Update,
+                (
+                    update_target_panel_system,
+                    // The party frame loads its art from the same atlas first.
+                    (update_target_marker_system, update_target_lock_art_system)
+                        .after(crate::hud::party_frame::update_party_frame_system),
+                    (detect_swing_pulse_system, pulse_engaged_badge_color_system).chain(),
+                )
+                    .in_set(TargetPanelSet),
+            );
+    }
+}
+
 #[derive(Resource, Debug, Default, Clone, Copy)]
 pub struct SwingPulse {
     pub last_swing_secs: f32,
@@ -881,6 +921,32 @@ fn hp_color(pct: u8) -> Color {
         76..=100 => Color::srgb(0.30, 0.85, 0.30),
         26..=75 => Color::srgb(0.95, 0.75, 0.20),
         _ => Color::srgb(0.95, 0.20, 0.20),
+    }
+}
+
+#[cfg(test)]
+mod plugin_tests {
+    use super::*;
+
+    #[derive(bevy::ecs::schedule::ScheduleLabel, Debug, Clone, PartialEq, Eq, Hash)]
+    struct EnterGame;
+
+    /// The panel waits for the host schedule and then exists once, hidden
+    /// until a target is selected.
+    #[test]
+    fn the_plugin_spawns_one_hidden_panel_on_its_schedule() {
+        let mut app = App::new();
+        app.init_schedule(EnterGame);
+        app.add_plugins(TargetPanelPlugin::new(EnterGame));
+        let panels = |app: &mut App| {
+            let world = app.world_mut();
+            let mut q = world.query_filtered::<&Node, With<TargetPanel>>();
+            q.iter(world).map(|node| node.display).collect::<Vec<_>>()
+        };
+        assert!(panels(&mut app).is_empty());
+        app.world_mut().run_schedule(EnterGame);
+        assert_eq!(panels(&mut app), [Display::None]);
+        assert!(app.world().contains_resource::<SwingPulse>());
     }
 }
 

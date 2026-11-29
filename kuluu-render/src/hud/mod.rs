@@ -440,7 +440,6 @@ impl Plugin for HudPlugin {
             app.add_plugins(menu_list::MenuListPlugin);
         }
         app.add_plugins(quick_commands::QuickCommandsPanelPlugin);
-        app.init_resource::<target_panel::SwingPulse>();
 
         app.add_message::<menu::MenuRowActivated>();
         app.add_message::<menu_navigation::MenuProviderHovered>();
@@ -453,7 +452,6 @@ impl Plugin for HudPlugin {
                 diagnostics::update_diagnostics.run_if(dev_hud_shown),
                 chat_input::update_chat_input,
                 menu::update_main_menu.before(menu_list::MenuListSet),
-                target_panel::update_target_panel_system,
                 (
                     diagnostics::update_fps_system,
                     diagnostics::update_draws_system,
@@ -498,8 +496,6 @@ impl Plugin for HudPlugin {
             (
                 party_frame::update_party_dist_text_system,
                 party_frame::update_party_row_pointer_system,
-                target_panel::update_target_marker_system,
-                target_panel::update_target_lock_art_system,
             )
                 .after(party_frame::update_party_frame_system),
         );
@@ -582,14 +578,6 @@ impl Plugin for HudPlugin {
         app.add_systems(
             Update,
             (
-                target_panel::detect_swing_pulse_system,
-                target_panel::pulse_engaged_badge_color_system,
-            )
-                .chain(),
-        );
-        app.add_systems(
-            Update,
-            (
                 mesh_debug::update_hover_state,
                 mesh_debug::update_mesh_debug_hud,
                 stair_debug::update_stair_debug_hud,
@@ -634,7 +622,6 @@ pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut
             spawn_bottom_left_stack,
             diagnostics::spawn_diagnostics,
             menu::spawn_main_menu,
-            target_panel::spawn_target_panel,
             self_fishing::spawn_fishing_hud,
             party_frame::spawn_party_frames,
             status_ribbon::spawn_status_ribbon,
@@ -670,6 +657,7 @@ pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut
     app.add_plugins((
         shop::ShopPresentationPlugin::new(schedule.clone()),
         dialog::DialogPresentationPlugin::new(schedule.clone()),
+        target_panel::TargetPanelPlugin::new(schedule.clone()),
     ));
     // Depends on `crate::minimap` (wasm-gated).
     #[cfg(not(target_arch = "wasm32"))]
@@ -732,10 +720,11 @@ mod tests {
         );
     }
 
-    /// The shop window and the centred event panel each have one presentation
-    /// owner. Shop appraisals stay with the HUD's shared state.
+    /// The shop window, the centred event panel and the target panel each
+    /// have one presentation owner. Shop appraisals stay with the HUD's
+    /// shared state.
     #[test]
-    fn the_hud_composes_one_shop_and_one_dialog_presentation_owner() {
+    fn the_hud_composes_one_owner_per_extracted_window() {
         let mut app = App::new();
         app.add_plugins((
             MinimalPlugins,
@@ -753,6 +742,7 @@ mod tests {
         add_hud_spawners(&mut app, Startup);
         assert!(app.is_plugin_added::<shop::ShopPresentationPlugin>());
         assert!(app.is_plugin_added::<dialog::DialogPresentationPlugin>());
+        assert!(app.is_plugin_added::<target_panel::TargetPanelPlugin>());
         for (schedule, name) in [
             ("startup", "spawn_shop_panel"),
             ("startup", "spawn_dialog_panel"),
@@ -761,6 +751,10 @@ mod tests {
             ("update", "update_dialog_panel_system"),
             ("update", "dialog_mouse_click_system"),
             ("update", "record_shop_appraisals"),
+            ("startup", "spawn_target_panel"),
+            ("update", "update_target_panel_system"),
+            ("update", "update_target_lock_art_system"),
+            ("update", "pulse_engaged_badge_color_system"),
         ] {
             let count = match schedule {
                 "startup" => systems_named(&mut app, Startup, name),
