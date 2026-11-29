@@ -78,6 +78,8 @@ Record fixture changes in Beads memories. The registry holds identities only.
 - Build directories: reuse a suitable target with its `build:<path>` lease. Allocate an auxiliary target when concurrent runs need isolation.
   Never rebuild a target directory while a client runs from it. Launch with `scripts/run-client.py --executable`.
   `scripts/cargo.py` queues compilations in two machine-wide slots. A `build slots:` line means the build is waiting.
+- Disk space: use the [shared storage policy](../../../docs/target-hygiene.md) to assess Sidecar offload or unused worktree retirement.
+  Preserve active sessions and evidence, and record recovery and the next verification check in Beads.
 - Trial fixtures: stage changes on the leased account. Save the original state before mutations and verify restoration before releasing it.
   Use `scripts/fixture_restore_sql.py` when restoring an existing character from a complete row dump.
 - Machine CPU: Kuluu clients, reference clients, and Cargo builds share the cores. Lower the Kuluu frame cap for checks that do not depend on timing.

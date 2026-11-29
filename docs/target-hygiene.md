@@ -132,6 +132,67 @@ A shared maintenance lock serializes foreground and background cleanup.
 Cleanup refuses symlinked path components and unrecognized or remote filesystems.
 Profiles on another filesystem are reported, rather than used to satisfy this disk's reserve.
 
+## Sidecar storage and worktree retirement
+
+The reserve applies to the workspace filesystem, not to the sum of mounted volumes.
+Check both filesystems before selecting a storage action:
+
+```sh
+df -h / /Volumes/Sidecar
+python3 scripts/target_hygiene.py
+python3 scripts/lease.py list
+git worktree list --porcelain
+```
+
+If Sidecar is absent, do not create its mount point or redirect writes there.
+Confirm the mounted volume identity, writable space, and expected filesystem before use.
+A directory named `/Volumes/Sidecar` alone does not prove that the volume is mounted.
+The maintenance report estimates eligible intermediate savings; it does not authorize other deletion.
+
+Move an artifact directory only after its owner has finished writing and released its resources.
+Check leases, running processes, open files, and any associated build or trial session.
+A quiet process or an expired lease alone does not prove that a session is finished.
+Coordinate with its owner when ownership is unclear; preserve active evidence and runnable outputs.
+Do not move the Git common directory, the original `/Users/jon/src/ffxi`, or live databases.
+Do not replace a shared checkout, a running executable, or an active Cargo target.
+
+For an eligible artifact directory, use a unique destination on the mounted volume.
+`scripts/offload_artifacts.py` plans, prepares, and links direct children of `artifacts`.
+It requires the volume UUID and an owned `artifact:<absolute source>` lease.
+Review all other live leases and provide the exact inventory when the tool requests it.
+Run it without a mode flag for a read-only plan; use `--prepare` and then `--commit`.
+Use `--destination` to select a path below Sidecar when an existing verified copy is available.
+The tool keeps the local rollback directory and never deletes it.
+Copy without following symlinks, and preserve file contents, executable modes, links, and required metadata.
+Compare a complete source and destination manifest, including file hashes and symlink targets.
+Investigate hard links, extended attributes, and external links before accepting the copy.
+Keep the source unchanged while comparing, then check it again for concurrent writes.
+A successful copy command or matching aggregate size is not sufficient verification.
+
+While the owner and resources remain quiescent, retain a local rollback copy and replace the original path with a symlink.
+Use an absolute target under the verified mount and check that the link resolves to the verified destination.
+Read representative evidence and required executable or library files through the original path.
+After validation, retire the rollback copy only when its ownership and recovery requirements permit it.
+If the mount disappears or verification fails, stop the consumer and restore the original path from that copy.
+Never create a replacement directory at a missing mount path: it would write to the workspace disk.
+Record the source, destination, volume identity, checks, rollback state, and any affected Beads.
+
+The current hygiene tool does not follow symlinked targets or evict external-volume profiles.
+Moving a target behind a symlink removes it from this tool's enforced target budget and cleanup coverage.
+Do not assume an external target contributes to the workspace free-space reserve.
+Inspect both volumes separately, and do not weaken the existing symlink or filesystem guards.
+Builds also need their target, cache, leases, and executable provenance checked after a move.
+Prefer leaving active targets in place and using existing idle-intermediate cleanup first.
+
+A registered worktree is not unused merely because it is old or marked prunable.
+Before retiring one, check its owner, active sessions, leases, processes, builds, and open files.
+Inspect `git status`, untracked and ignored evidence, submodules, and commits not preserved elsewhere.
+Keep the worktree if any state or ownership is uncertain.
+For a confirmed unused worktree, use Git's worktree removal workflow from its owning repository.
+Do not force removal, prune shared metadata, or delete its branch without independently checking the consequences.
+Keep the original `/Users/jon/src/ffxi` repository unchanged unless explicitly authorized.
+Record the worktree, preserved changes and evidence, checks, and resulting free space in its Bead.
+
 ## Inspection and configuration
 
 Report without creating configuration, receipts, logs, or maintenance locks:

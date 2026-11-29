@@ -80,6 +80,7 @@ Custom LSB servers and the retail service are goals, not verified capabilities.
 - Run `python3 scripts/check-source-shape.py` to compare structural debt counts with `scripts/source-shape-baseline.json`.
 - Counts may only fall. Run it with `--update` and commit the baseline with the change that lowers a count.
 - Follow [the shared storage policy](docs/target-hygiene.md). Idle intermediate artifacts can be evicted; preserve final executables and runtime libraries.
+- When storage is constrained, consider verified Sidecar offload and retirement of unused worktrees under that policy.
 - Keep justified auxiliary targets discoverable below `target*` directories. Do not create isolated targets for routine builds.
 - Avoid `cargo clean`, age-based dependency deletion, and separate target directories unless a concrete requirement justifies them.
 - Use Beads for current work. Consult historical tasks only when relevant.
