@@ -1,3 +1,4 @@
 [submodule "reference/xi-on-anything"]
 	path = reference/xi-on-anything
-	url = https://github.com/rubymatrix/xi-on-anything.git
+	url = git@github.com:jondwillis/xi-on-anything.git
+	branch = kuluu-pin

@@ -116,6 +116,7 @@ Harness messaging tools can supplement this. They are not visible to other harne
 3. Restructure code the change touches when it improves clarity, performance, or fidelity. Preserve other sessions' work.
 4. Verify with [verify](../verify/SKILL.md): targeted tests, and Kuluu rendered output against the Bead's recorded reference observation.
 5. Review your own comments against `docs/comment-policy.md`. Commit locally with only your files.
+   Then run `python3 scripts/hub_push.py` from the `main` worktree, so the other machine receives the commit.
 6. Close the Bead with the evidence scope. Leave its scorecard rows as they are; the [re-trial pass](#re-trial-pass) scores them.
 
 Do not launch the reference to close a Bead when its recorded observation covers the scenario.

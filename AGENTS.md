@@ -135,7 +135,10 @@ Custom LSB servers and the retail service are goals, not verified capabilities.
 - Automatic hooks schedule this review. They do not classify prose or establish ownership from dirty files.
 - Local commits for completed, scoped work are permitted.
 - This rule overrides the `bd prime` default line "Git authority: no git operations in this context".
-- Ask before pushing, publishing, or synchronizing remotely.
+- GitHub `origin` branch `kuluu-main` is the shared hub for every machine. The repository is public.
+- After a local commit on `main`, publish it with `python3 scripts/hub_push.py`. It merges, scans, and pushes.
+- If the scan or merge fails, fix your own commits or report the conflict. Never force-push or bypass the scan.
+- Ask before any other push, publication, or remote synchronization, such as other branches, repositories, or Dolt remotes.
 - Stage only this session's changes. Preserve concurrent work.
 - Keep skills, goal prompts, and shared instructions harness-agnostic. Claude Code, Codex, and pi all work in this repository.
 - Label harness-specific guidance with its harness. Give the idiomatic equivalent for the other harnesses where one exists.

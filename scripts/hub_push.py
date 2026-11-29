@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""Publish local `main` commits to the GitHub hub branch after a safety scan.
+
+GitHub `origin` branch `kuluu-main` is the shared hub for every machine. The repository is public,
+so every push publishes. This script:
+
+  1. fetches the hub branch and merges it when both sides have new commits;
+  2. scans the outgoing commits for credentials, large files, and game or build output;
+  3. pushes `main` to the hub, and retries the merge when another machine pushed first.
+
+It never force-pushes and never stashes. A merge that would touch uncommitted files stops with
+an error, so concurrent sessions keep their working files.
+
+  python3 scripts/hub_push.py          fetch, merge, scan, push
+  python3 scripts/hub_push.py --check  fetch and scan only
+"""
+import argparse
+import re
+import subprocess
+import sys
+
+REMOTE, HUB, LOCAL = "origin", "kuluu-main", "main"
+MAX_BYTES = 2_000_000
+ATTEMPTS = 3
+
+# Added lines that look like a credential. Variable names alone, without a value, do not match.
+SECRET_LINES = [
+    re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
+    re.compile(r"\bsk-ant-[A-Za-z0-9_-]{20,}"),
+    re.compile(r"\bgh[opsu]_[A-Za-z0-9]{30,}"),
+    re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
+    # A quoted literal assigned to a credential name, as in code, JSON, or YAML.
+    re.compile(r"""(?i)\b(password|passwd|secret|api[_-]?key|token)\b["']?\s*[:=]\s*["'][^\s"'<>{}$]{6,}["']"""),
+    # An unquoted INI or shell assignment that fills the whole line.
+    re.compile(r"""(?i)^\+\s*(export\s+)?\w*(password|passwd|secret|api[_-]?key|token)\w*\s*=\s*[^\s()$]{6,}\s*$"""),
+]
+# Test fixtures and docs use these words in fake values; a line containing one is not a credential.
+PLACEHOLDER = re.compile(r"(?i)synthetic|example|dummy|placeholder|fake|redacted|changeme|<[a-z_-]+>")
+# Paths that hold game data, recompilation output, build output, or local credentials.
+BLOCKED_PATHS = re.compile(
+    r"(^|/)(build|target[^/]*|generated|artifacts)/"
+    r"|\.(dat|DAT|dll|DLL|exe|EXE|spw|bin)$"
+    r"|(^|/)\.beads/(embeddeddolt|dolt|credentials)"
+    r"|(^|/)(local-login|credentials|\.env)[^/]*$"
+)
+
+
+def git(*args, check=True):
+    result = subprocess.run(["git", *args], text=True, capture_output=True)
+    if check and result.returncode:
+        sys.exit(f"git {' '.join(args)} failed:\n{result.stderr.strip()}")
+    return result
+
+
+def scan(base):
+    """Return problems in the commits from base to HEAD."""
+    problems = []
+    rows = git("diff", "--numstat", "-z", "--no-renames", f"{base}..HEAD").stdout.split("\0")
+    for row in filter(None, rows):
+        added, _, path = row.split("\t", 2)
+        if BLOCKED_PATHS.search(path):
+            problems.append(f"blocked path: {path}")
+        if added == "-":
+            problems.append(f"binary file: {path}")
+        size = git("cat-file", "-s", f"HEAD:{path}", check=False).stdout.strip()
+        if size.isdigit() and int(size) > MAX_BYTES:
+            problems.append(f"file over {MAX_BYTES} bytes: {path}")
+    path = None
+    for line in git("diff", "-U0", "--no-renames", f"{base}..HEAD").stdout.splitlines():
+        if line.startswith("+++ "):
+            path = line[6:]
+        elif line.startswith("+") and any(p.search(line) for p in SECRET_LINES) and not PLACEHOLDER.search(line):
+            problems.append(f"possible credential in {path}: {line[1:80].strip()}")
+    return problems
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--check", action="store_true", help="Fetch and scan only; do not merge or push.")
+    args = parser.parse_args()
+
+    if git("rev-parse", "--abbrev-ref", "HEAD").stdout.strip() != LOCAL:
+        sys.exit(f"check out {LOCAL} in the main worktree first; worktree branches are merged there")
+    for attempt in range(ATTEMPTS):
+        git("fetch", "-q", REMOTE, HUB)
+        hub = f"{REMOTE}/{HUB}"
+        if git("merge-base", "--is-ancestor", "HEAD", hub, check=False).returncode == 0:
+            print(f"{LOCAL} has nothing to publish; {hub} contains it")
+            if not args.check and git("rev-parse", "HEAD").stdout != git("rev-parse", hub).stdout:
+                git("merge", "--ff-only", "-q", hub)
+                print(f"fast-forwarded {LOCAL} to {hub}")
+            return
+        problems = scan(hub)
+        if problems:
+            sys.exit("not pushing; fix or remove these commits first:\n  " + "\n  ".join(problems))
+        if args.check:
+            print(f"scan clean: {git('rev-list', '--count', f'{hub}..HEAD').stdout.strip()} commits to publish")
+            return
+        if git("merge-base", "--is-ancestor", hub, "HEAD", check=False).returncode:
+            merged = git("merge", "--no-edit", "-q", hub, check=False)
+            if merged.returncode:
+                git("merge", "--abort", check=False)
+                sys.exit(f"merging {hub} failed; resolve by hand:\n{merged.stderr.strip() or merged.stdout.strip()}")
+            print(f"merged {hub}")
+        pushed = git("push", "-q", REMOTE, f"HEAD:refs/heads/{HUB}", check=False)
+        if pushed.returncode == 0:
+            print(f"pushed {LOCAL} to {hub}")
+            return
+        if "rejected" not in pushed.stderr and "fetch first" not in pushed.stderr:
+            sys.exit(f"push failed:\n{pushed.stderr.strip()}")
+        print(f"{hub} moved during the push; retrying ({attempt + 1}/{ATTEMPTS})")
+    sys.exit(f"gave up after {ATTEMPTS} attempts; another machine keeps pushing")
+
+
+if __name__ == "__main__":
+    main()
