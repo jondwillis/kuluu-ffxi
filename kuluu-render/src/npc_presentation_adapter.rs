@@ -95,6 +95,7 @@ fn collect_frames(
     >,
 ) {
     let generation = scene.snapshot.zone_generation;
+    let window = crate::dat_mzb::RemoteGroundWindow::for_zone(scene.snapshot.zone_id);
     if scene.snapshot.stage != Stage::InZone || policy.is_none() {
         if feed.generation.take().is_some() {
             inputs.write(NpcMotionInput::Reset {
@@ -165,7 +166,7 @@ fn collect_frames(
             if let Some(reference) = trajectory.ground_reference {
                 if let Some(height) = collision
                     .as_ref()
-                    .and_then(|geometry| geometry.ground_nearest(position.xz(), reference))
+                    .and_then(|geometry| geometry.ground_remote(position.xz(), reference, window))
                 {
                     position.y = height;
                 }
@@ -513,7 +514,11 @@ mod tests {
                 let height = if slope {
                     app.world()
                         .resource::<crate::dat_mzb::MzbCollisionGeometry>()
-                        .ground_nearest(authority.xz(), prediction.by_id[&1].server_pos.y)
+                        .ground_remote(
+                            authority.xz(),
+                            prediction.by_id[&1].server_pos.y,
+                            crate::dat_mzb::RemoteGroundWindow::DEFAULT,
+                        )
                         .expect("slope must provide a floor")
                 } else {
                     0.0

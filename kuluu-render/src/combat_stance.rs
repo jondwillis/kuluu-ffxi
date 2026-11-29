@@ -1657,8 +1657,8 @@ static GROUND_OFF_MESH_SEEN: OnceLock<Mutex<std::collections::HashSet<u32>>> = O
 /// cell height, so the POS packet Y is approximate: it picks the level, and this system places
 /// remote ground movers on their own collision mesh. The reference also snaps remote actors to the
 /// floor, and it keeps server Y while the latest 0x00E position update sets Flags0 bit 15
-/// (`docs/remote-actor-grounding-observations.md`). Its floor query differs from
-/// `ground_nearest`.
+/// (`docs/remote-actor-grounding-observations.md`). The floor comes from
+/// `ground_remote` with the zone's window.
 ///
 /// Runs every frame on the RENDERED (x,z) so the model rides the slope during interpolation; no
 /// history, no distance test, no snap constant: the SnapBand bands own the jump decision already.
@@ -1681,7 +1681,11 @@ pub fn ground_remote_movers_system(
     q_dead: Query<(), With<crate::scheduler_runtime::DeadFromAction>>,
     mut trajectories: Option<ResMut<crate::npc_arrival_timing::NpcArrivalTrajectories>>,
     table: Option<Res<crate::entity_table::EntityTable>>,
+    scene: Option<Res<SceneState>>,
 ) {
+    let window = crate::dat_mzb::RemoteGroundWindow::for_zone(
+        scene.as_ref().and_then(|scene| scene.snapshot.zone_id),
+    );
     for (entity, world, mut transform) in &mut q {
         if !matches!(
             world.kind,
@@ -1731,7 +1735,7 @@ pub fn ground_remote_movers_system(
             continue;
         }
         let xz = Vec2::new(transform.translation.x, transform.translation.z);
-        match collision.ground_nearest(xz, sample.server_pos.y) {
+        match collision.ground_remote(xz, sample.server_pos.y, window) {
             Some(ground_y) => transform.translation.y = ground_y,
             None => {
                 if GROUND_OFF_MESH_SEEN

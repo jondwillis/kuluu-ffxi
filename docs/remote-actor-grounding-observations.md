@@ -21,7 +21,9 @@ FFXI Y grows downward. "Snap" means the drawn Y becomes the zone collision floor
    This covers other PCs and moving mobs. The local player uses a separate query.
 3. Ground query. Segment 1 runs from 2 yalms above the point to 50 below. The hit nearest its start wins.
    If it misses, segment 2 runs from 2 below to 13 above. If both miss, Y is unchanged.
-   The start offset is 0.5 in zone 149. The down length differs in zones 42 and 185-188.
+   Segment 2 always has length 15, so it ends 13 above with the default start offset.
+   The start offset is 0.5 in zone 149 and 2 elsewhere.
+   The down length is 50, except zone 42 (3), 185 (7), 186 (7), 187 (3) and 188 (4.8).
 
 No CIB movement-type test and no death test exist in these paths.
 Flags0 bit 15 is latched from every position-bearing `0x00E`.
@@ -35,6 +37,8 @@ The model type is the low three bits of the word at packet offset 0x30.
 Provenance: translated original code at VAs 0x1009B550 (`0x00E` handler, gate 0x1009BA3A-0x1009BAA5, latch 0x1009BB99-0x1009BC2B),
 0x1008F740 (actor update, branch 0x10090623-0x10090910), 0x100929D0 (re-place), 0x101828D0 (remote query),
 0x10182860 (self query), 0x1016A980 (segment cast), 0x1017A3C0 (start offset), 0x1018C970 (down length).
+The down lengths are floats in the table at 0x10378BB4 that 0x1018C970 indexes by zone id.
+They were read from the unpacked DLL (sha256 `9ffe724c...`) on 2026-11-28 for kuluu-next-fk50.61.
 
 ## Verification
 

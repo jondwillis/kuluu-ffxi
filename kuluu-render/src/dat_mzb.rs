@@ -439,6 +439,49 @@ pub const MZB_GRID_CELL: f32 = 8.0;
 /// out sideways, a flatter one carries the height. cos(45 deg).
 pub const FLOOR_NORMAL_MIN: f32 = 0.708;
 
+/// Length of the upward second segment of [`MzbCollisionGeometry::ground_remote`].
+pub const REMOTE_GROUND_UP_REACH: f32 = 15.0;
+
+/// The per-zone span of [`MzbCollisionGeometry::ground_remote`], in yalms.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RemoteGroundWindow {
+    /// How far over the point segment 1 starts, and how far under it segment 2 starts.
+    pub start_above: f32,
+    /// How far under the point segment 1 ends.
+    pub down: f32,
+}
+
+/// Zones whose segment 1 is shorter than the default. Read from the zone-load
+/// table of `FFXiMain.dll` 30261102_0 (`docs/remote-actor-grounding-observations.md`).
+const REMOTE_GROUND_DOWN_BY_ZONE: [(u16, f32); 5] =
+    [(42, 3.0), (185, 7.0), (186, 7.0), (187, 3.0), (188, 4.8)];
+
+/// The only zone whose start offset is not the default.
+const REMOTE_GROUND_SHORT_START_ZONE: u16 = 149;
+
+impl RemoteGroundWindow {
+    pub const DEFAULT: Self = Self {
+        start_above: 2.0,
+        down: 50.0,
+    };
+
+    pub fn for_zone(zone: Option<u16>) -> Self {
+        let Some(zone) = zone else {
+            return Self::DEFAULT;
+        };
+        let start_above = if zone == REMOTE_GROUND_SHORT_START_ZONE {
+            0.5
+        } else {
+            Self::DEFAULT.start_above
+        };
+        let down = REMOTE_GROUND_DOWN_BY_ZONE
+            .iter()
+            .find(|(id, _)| *id == zone)
+            .map_or(Self::DEFAULT.down, |(_, down)| *down);
+        Self { start_above, down }
+    }
+}
+
 /// Below this the placement matrix is singular and its inverse-transpose is all
 /// NaN, which would silently make every triangle in the placement non-grounding.
 const NORMAL_MATRIX_MIN_DET: f32 = 1e-6;
@@ -499,7 +542,9 @@ impl MzbCollisionBlock {
             );
         }
         self.indices
-            .as_chunks::<3>().0.iter()
+            .as_chunks::<3>()
+            .0
+            .iter()
             .enumerate()
             .filter(|(i, _)| desynced || !self.camera_skip.get(*i).copied().unwrap_or(false))
             .filter(|(i, _)| !self.is_suppressed(*i))
@@ -708,6 +753,36 @@ impl MzbCollisionGeometry {
             });
         });
         best
+    }
+
+    /// The reference floor for a remote actor whose height reference is `ref_y`.
+    ///
+    /// Rule 3 of `docs/remote-actor-grounding-observations.md`. Segment 1 runs
+    /// down from `window.start_above` over the point to `window.down` under it,
+    /// and its first hit is the highest floor in that span. If it misses,
+    /// segment 2 runs up from `window.start_above` under the point for
+    /// [`REMOTE_GROUND_UP_REACH`], and its first hit is the lowest floor there.
+    ///
+    /// The reference does not say if the cast rejects down-facing triangles.
+    /// This query keeps the [`FLOOR_NORMAL_MIN`] filter of the other floor queries.
+    pub fn ground_remote(&self, xz: Vec2, ref_y: f32, window: RemoteGroundWindow) -> Option<f32> {
+        let down_span = (ref_y - window.down)..=(ref_y + window.start_above);
+        let up_start = ref_y - window.start_above;
+        let up_span = up_start..=(up_start + REMOTE_GROUND_UP_REACH);
+        let mut down_hit: Option<f32> = None;
+        let mut up_hit: Option<f32> = None;
+        self.for_each_hit_in_column(xz, |_, _, hit_y, normal| {
+            if normal.y < FLOOR_NORMAL_MIN {
+                return;
+            }
+            if down_span.contains(&hit_y) {
+                down_hit = Some(down_hit.map_or(hit_y, |prev| prev.max(hit_y)));
+            }
+            if up_span.contains(&hit_y) {
+                up_hit = Some(up_hit.map_or(hit_y, |prev| prev.min(hit_y)));
+            }
+        });
+        down_hit.or(up_hit)
     }
 
     /// [`Self::ground_nearest`] restricted to floors the walker could actually
@@ -4012,6 +4087,69 @@ pub(crate) mod ground_tests {
         );
     }
 
+    /// The column ray starts high, so hit heights carry about 1e-4 yalm of noise.
+    fn remote_floor(geom: &MzbCollisionGeometry, window: RemoteGroundWindow) -> Option<f32> {
+        geom.ground_remote(Vec2::ZERO, 0.0, window)
+            .map(|y| (y * 1000.0).round() / 1000.0)
+    }
+
+    #[test]
+    fn ground_remote_prefers_the_highest_floor_up_to_the_start_offset() {
+        let geom = two_floors(-10.0, 1.9);
+        let window = RemoteGroundWindow::DEFAULT;
+        assert_eq!(remote_floor(&geom, window), Some(1.9));
+        let geom = two_floors(-0.5, 1.5);
+        assert_eq!(
+            remote_floor(&geom, window),
+            Some(1.5),
+            "the nearer lower floor loses to the first hit from the top"
+        );
+    }
+
+    #[test]
+    fn ground_remote_reaches_up_only_when_segment_1_misses() {
+        let window = RemoteGroundWindow::DEFAULT;
+        let geom = slabs(&[(3.0, Vec3::Y)]);
+        assert_eq!(remote_floor(&geom, window), Some(3.0));
+        let geom = two_floors(3.0, 9.0);
+        assert_eq!(
+            remote_floor(&geom, window),
+            Some(3.0),
+            "segment 2 takes its first hit going up"
+        );
+        let geom = two_floors(-49.0, 3.0);
+        assert_eq!(remote_floor(&geom, window), Some(-49.0));
+    }
+
+    #[test]
+    fn ground_remote_keeps_y_when_both_segments_miss() {
+        let window = RemoteGroundWindow::DEFAULT;
+        let geom = two_floors(-51.0, 13.5);
+        assert_eq!(remote_floor(&geom, window), None);
+    }
+
+    #[test]
+    fn remote_ground_window_follows_the_zone_table() {
+        assert_eq!(
+            RemoteGroundWindow::for_zone(None),
+            RemoteGroundWindow::DEFAULT
+        );
+        assert_eq!(
+            RemoteGroundWindow::for_zone(Some(234)),
+            RemoteGroundWindow::DEFAULT
+        );
+        assert_eq!(RemoteGroundWindow::for_zone(Some(149)).start_above, 0.5);
+        assert_eq!(RemoteGroundWindow::for_zone(Some(188)).down, 4.8);
+        let short = RemoteGroundWindow::for_zone(Some(42));
+        assert_eq!((short.start_above, short.down), (2.0, 3.0));
+        let geom = slabs(&[(-5.0, Vec3::Y)]);
+        assert_eq!(geom.ground_remote(Vec2::ZERO, 0.0, short), None);
+        assert_eq!(
+            geom.ground_remote(Vec2::ZERO, 0.0, RemoteGroundWindow::DEFAULT),
+            Some(-5.0)
+        );
+    }
+
     #[test]
     fn ground_nearest_is_fixed_point() {
         let geom = two_floors(0.0, 4.0);
@@ -5343,5 +5481,45 @@ mod terrain_contact_metadata_tests {
             .terrain_contact_candidates(center, center)
             .is_none());
         assert_eq!(geometry.ground_nearest(Vec2::splat(0.2), 0.0), Some(0.0));
+    }
+}
+
+/// The remote floor query against real Bastok Mines collision, at the NPCs whose
+/// drawn heights `docs/remote-actor-grounding-observations.md` records.
+#[cfg(test)]
+mod real_dat_remote_ground_tests {
+    use super::*;
+
+    #[test]
+    fn real_dat_bastok_mines_npcs_land_where_the_reference_draws_them() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        AsyncComputeTaskPool::get_or_init(Default::default);
+        let file = ffxi_dat::zone_dat::effective_zone_dat_file_id(Some(234), None).unwrap();
+        let (meshes, instances) = load_mzb_placed(&root, file, None).unwrap();
+        let geom = MzbCollisionGeometry::from_block(build_collision_geometry(
+            &meshes,
+            &instances,
+            Some(file),
+        ));
+        let window = RemoteGroundWindow::for_zone(Some(234));
+        // (name, server x, server height, server z, reference drawn height); FFXI
+        // height grows downward.
+        let cases = [
+            ("crate NPC", 20.5, 0.0, -108.5, 0.0),
+            ("Survival Guide", 20.0, 0.0, -115.0, 0.0),
+            ("Wobke", 29.028, 0.874, -111.626, 0.872),
+        ];
+        for (name, x, height, z, drawn) in cases {
+            let floor = geom
+                .ground_remote(Vec2::new(x, -z), -height, window)
+                .unwrap_or_else(|| panic!("{name} has a floor"));
+            assert!(
+                (-floor - drawn).abs() <= 0.01,
+                "{name}: drawn {} vs reference {drawn}",
+                -floor
+            );
+        }
     }
 }
