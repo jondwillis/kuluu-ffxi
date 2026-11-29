@@ -267,6 +267,17 @@ impl ParticleSimulator {
         }
     }
 
+    /// Stops every auto-run generator `owner` runs and clears its live particles, as the
+    /// reference does when it suspends a gated actor.
+    pub fn suspend_auto_run(&mut self, owner: Entity) {
+        for g in &mut self.generators {
+            if g.auto_owner.is_some_and(|(o, _)| o == owner) {
+                g.stopped = true;
+                g.particles.clear();
+            }
+        }
+    }
+
     pub fn stop_routine(&mut self, owner: Entity, routine: [u8; 4]) {
         self.stop_where(|o| o.owner == owner && o.routine == routine);
     }
@@ -2053,11 +2064,23 @@ impl AutoRunSuspension<'_, '_> {
     }
 }
 
-/// Starts an actor's auto-run generators when its effects resource arrives. They emit until a
-/// stop stage, suspension or the actor's despawn. Each mesh entity is a child of the actor root,
-/// so the effect follows the actor.
+/// Whether an actor's auto-run generators run, set by `spawn_actor_auto_run_particles`.
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ActorAutoRunState {
+    Running,
+    Suspended,
+}
+
+/// Starts an actor's auto-run generators when its effects resource arrives, and stops or
+/// restarts them as its visibility gate closes or opens. They emit until a stop stage,
+/// suspension or the actor's despawn. Each mesh entity is a child of the actor root, so the
+/// effect follows the actor.
+///
+/// An actor gated from the start runs nothing. On resume the reference reruns only its
+/// model-load starts (docs/actor-auto-run-generator-observations-20261129.json, rule
+/// `hidden-npc-gate`).
 pub fn spawn_actor_auto_run_particles(
-    q_added: Query<(Entity, &ActorAutoRunEffects), Added<ActorAutoRunEffects>>,
+    q_actors: Query<(Entity, &ActorAutoRunEffects, Option<&ActorAutoRunState>)>,
     q_parent: Query<&ChildOf>,
     suspension: AutoRunSuspension,
     global: Option<Res<GlobalEffectDir>>,
@@ -2067,13 +2090,27 @@ pub fn spawn_actor_auto_run_particles(
     mut sim: ResMut<ParticleSimulator>,
     mut commands: Commands,
 ) {
-    for (actor_root, fx) in &q_added {
-        if suspension.suspended(actor_root) {
-            continue;
-        }
+    for (actor_root, fx, state) in &q_actors {
+        let suspended = suspension.suspended(actor_root);
         // Routines run on the tracked entity that parents the actor root, so stop and dampen
         // stages name that entity.
         let owner = q_parent.get(actor_root).map_or(actor_root, ChildOf::parent);
+        let resuming = match (state, suspended) {
+            (Some(ActorAutoRunState::Running), false)
+            | (Some(ActorAutoRunState::Suspended), true) => continue,
+            (Some(ActorAutoRunState::Running), true) | (None, true) => {
+                sim.suspend_auto_run(owner);
+                commands
+                    .entity(actor_root)
+                    .insert(ActorAutoRunState::Suspended);
+                continue;
+            }
+            (Some(ActorAutoRunState::Suspended), false) => true,
+            (None, false) => false,
+        };
+        commands
+            .entity(actor_root)
+            .insert(ActorAutoRunState::Running);
         // The reference walks the directory in file order. The decoded map does not keep that
         // order, so names order the starts and choose which model-load starts pass the cap.
         let mut starts: Vec<_> = fx
@@ -2085,6 +2122,9 @@ pub fn spawn_actor_auto_run_particles(
         starts.sort_unstable_by_key(|(_, name, _)| **name);
         let mut model_load_starts = 0;
         for (when, name, def) in starts {
+            if resuming && when == ActorAutoStart::ResourceBuild {
+                continue;
+            }
             if when == ActorAutoStart::ModelLoad {
                 if model_load_starts == ACTOR_MODEL_LOAD_CAP {
                     continue;
@@ -11139,6 +11179,108 @@ mod tests {
         assert!(!started.contains(b"idle"));
         let model_load = started.iter().filter(|n| *n != b"rb00" && *n != b"rb20");
         assert_eq!(model_load.count(), ACTOR_MODEL_LOAD_CAP);
+    }
+
+    // A gated actor runs nothing. When the 0x077 list releases it, its model-load generators
+    // start, not its resource-build ones. When the gate closes again, they stop and clear.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn a_gated_actor_suspends_and_resumes_its_auto_run_generators() {
+        const ACTOR_ID: u32 = 17736072;
+        let mut generator = synthetic_attached_def();
+        generator.auto_run = true;
+        let mut assets = synthetic_assets(generator, *b"kir0");
+        let mut built = generator;
+        built.attach_mode = ffxi_dat::particle_gen::attach_mode::UNATTACHED;
+        assets.particle_defs.insert(*b"rb00", built);
+
+        let gated = |listed: bool| kuluu_snapshot::Entity {
+            id: ACTOR_ID,
+            act_index: 392,
+            kind: kuluu_snapshot::EntityKind::Npc,
+            name: None,
+            pos: kuluu_snapshot::Vec3 {
+                x: 0.0,
+                y: 0.0,
+                z: 0.0,
+            },
+            heading: 0,
+            hp_pct: None,
+            bt_target_id: 0,
+            face_target: 0,
+            position_update: None,
+            claim_id: 0,
+            speed: 0,
+            speed_base: 0,
+            look: None,
+            animation: 0,
+            animationsub: 0,
+            mount: None,
+            status: 0,
+            char_flags: kuluu_snapshot::CharFlags {
+                auto_party: true,
+                visibility_listed: listed,
+                ..Default::default()
+            },
+            monstrosity: false,
+            name_vis: None,
+        };
+        let mut app = particle_app();
+        app.add_systems(Update, spawn_actor_auto_run_particles);
+        let mut table = crate::entity_table::EntityTable::default();
+        table.upsert(&gated(false));
+        app.insert_resource(table);
+        let wire = app
+            .world_mut()
+            .spawn((
+                Transform::IDENTITY,
+                crate::components::WorldEntity {
+                    id: ACTOR_ID,
+                    act_index: 392,
+                    kind: kuluu_snapshot::EntityKind::Npc,
+                },
+            ))
+            .id();
+        app.world_mut().spawn((
+            Transform::IDENTITY,
+            ChildOf(wire),
+            ActorAutoRunEffects {
+                assets: std::sync::Arc::new(assets),
+            },
+        ));
+        let running = |app: &App| -> Vec<[u8; 4]> {
+            let mut names: Vec<_> = app
+                .world()
+                .resource::<ParticleSimulator>()
+                .generators
+                .iter()
+                .filter(|g| !g.stopped)
+                .filter_map(|g| g.auto_owner.map(|(_, name)| name))
+                .collect();
+            names.sort_unstable();
+            names
+        };
+
+        app.update();
+        assert!(running(&app).is_empty(), "a gated actor starts nothing");
+
+        let set_listed = |app: &mut App, listed: bool| {
+            app.world_mut()
+                .resource_mut::<crate::entity_table::EntityTable>()
+                .upsert(&gated(listed));
+            app.update();
+        };
+        set_listed(&mut app, true);
+        assert_eq!(running(&app), vec![*b"kir0"]);
+
+        set_listed(&mut app, false);
+        assert!(running(&app).is_empty());
+        assert!(app
+            .world()
+            .resource::<ParticleSimulator>()
+            .generators
+            .iter()
+            .all(|g| g.particles.is_empty()));
     }
 
     #[cfg(not(target_arch = "wasm32"))]

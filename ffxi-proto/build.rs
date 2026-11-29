@@ -58,6 +58,11 @@ const S2C_LAYOUTS: &[(&str, &str, &str)] = &[
         "GP_SERV_COMMAND_WEATHER::PacketData",
     ),
     (
+        "entity_vis",
+        "0x077_entity_vis.h",
+        "GP_SERV_COMMAND_ENTITY_VIS::PacketData",
+    ),
+    (
         "clistatus",
         "0x061_clistatus.h",
         "GP_SERV_COMMAND_CLISTATUS::PacketData",

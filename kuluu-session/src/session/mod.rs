@@ -2366,6 +2366,15 @@ fn handle_sub_packet(
                 });
             }
         }
+        s2c::ENTITY_VIS => {
+            if let Ok(packet) =
+                decode::EntityVis::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                if let Some(ids) = packet.replacement_list() {
+                    let _ = event_tx.send(AgentEvent::VisibilityListReplaced { ids });
+                }
+            }
+        }
         s2c::MISCDATA => {
             if self_char_id != 0 {
                 if let Some(operands) = decode::MiscDataJobOperands::decode(sub.data) {

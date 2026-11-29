@@ -30,6 +30,8 @@ pub use widescan::*;
 
 mod entity;
 pub use entity::*;
+mod entity_vis;
+pub use entity_vis::*;
 mod login;
 pub use login::*;
 mod status;

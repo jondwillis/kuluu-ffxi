@@ -209,21 +209,54 @@ pub fn actor_auto_run_sounds(assets: &ActionAssets) -> Vec<(SoundGeneratorDef, S
     out
 }
 
+/// Whether an actor's auto-run sound emitters run: `false` while its visibility gate
+/// suspends it.
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ActorAutoRunSounds {
+    running: bool,
+}
+
+/// Marks an emitter that `spawn_actor_auto_run_sounds` started for its parent actor.
+#[derive(Component, Debug)]
+pub struct ActorAutoRunSound;
+
+/// Starts an actor's auto-run sound emitters, and despawns or restarts them as its visibility
+/// gate closes or opens. A despawn takes the playing cue, which is the emitter's child.
+///
 /// The base position is in the actor's DAT-local frame; the root's transform
 /// carries the FFXI->Bevy basis, as it does for the actor's particle meshes.
 fn spawn_actor_auto_run_sounds(
-    q_added: Query<(Entity, &ActorAutoRunEffects), Added<ActorAutoRunEffects>>,
+    q_actors: Query<(
+        Entity,
+        &ActorAutoRunEffects,
+        Option<&ActorAutoRunSounds>,
+        Option<&Children>,
+    )>,
+    q_sounds: Query<(), With<ActorAutoRunSound>>,
     suspension: crate::particle_sim::AutoRunSuspension,
     mut commands: Commands,
 ) {
-    for (actor_root, fx) in &q_added {
-        if suspension.suspended(actor_root) {
+    for (actor_root, fx, state, children) in &q_actors {
+        let running = !suspension.suspended(actor_root);
+        if state.is_some_and(|s| s.running == running) {
+            continue;
+        }
+        commands
+            .entity(actor_root)
+            .insert(ActorAutoRunSounds { running });
+        if !running {
+            for child in children.into_iter().flatten() {
+                if q_sounds.contains(*child) {
+                    commands.entity(*child).try_despawn();
+                }
+            }
             continue;
         }
         for (index, (def, sep)) in actor_auto_run_sounds(&fx.assets).iter().enumerate() {
             let local = Vec3::from_array(def.base_position);
             commands.spawn((
                 InGameEntity,
+                ActorAutoRunSound,
                 ChildOf(actor_root),
                 Transform::from_translation(local),
                 emitter(def, sep, local, true, index),

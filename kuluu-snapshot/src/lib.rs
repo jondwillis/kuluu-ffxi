@@ -10,6 +10,8 @@ pub use self_blue_magic::*;
 pub mod self_chat;
 pub use self_chat::*;
 
+// v49: CharFlags.visibility_listed - the s2c 0x077 visibility list names the
+// entity, which releases a gated 0x00E actor (kuluu-next-fk50.66).
 // v48: SceneSnapshot.equipped_refs preserves equipment instance identity
 // across containers, independently from resolved item numbers.
 // v47: SceneSnapshot.player_trade - player-to-player trade from s2c
@@ -426,6 +428,10 @@ pub struct CharFlags {
     pub charm: bool,
     pub gm_icon: bool,
     pub auto_party: bool,
+    /// The last s2c 0x077 visibility list names this entity. It releases an actor that
+    /// [`Entity::visibility_gated`] would hide.
+    #[serde(default)]
+    pub visibility_listed: bool,
     pub trust: bool,
     pub lfg_master: bool,
     pub pet: bool,
@@ -699,14 +705,15 @@ impl Entity {
     }
 
     /// A 0x00E actor whose General update sets bit 31 of the word at packet offset
-    /// 0x24. The reference hides and suspends such an actor unless its id is in the
-    /// s2c 0x077 visibility list, so its auto-run effects never run
-    /// (`docs/actor-auto-run-generator-observations-20261129.json`). Kuluu does not
-    /// decode 0x077 yet, which matches the reference before a list arrives.
+    /// 0x24, and which the s2c 0x077 visibility list does not name. The reference hides
+    /// and suspends such an actor, so its auto-run effects stop
+    /// (`docs/actor-auto-run-generator-observations-20261129.json`).
     ///
     /// On a 0x00D player the same bit is the auto-party flag, so players are exempt.
     pub fn visibility_gated(&self) -> bool {
-        !matches!(self.kind, EntityKind::Pc) && self.char_flags.auto_party
+        !matches!(self.kind, EntityKind::Pc)
+            && self.char_flags.auto_party
+            && !self.char_flags.visibility_listed
     }
 
     /// LSB `Flags1.InvisFlag` (bit 29): player-invisibility — a GM hiding
@@ -3227,6 +3234,14 @@ mod tests {
             ..base.clone()
         };
         assert!(npc.visibility_gated() && npc.is_invisible());
+        let listed_npc = Entity {
+            char_flags: CharFlags {
+                visibility_listed: true,
+                ..gated_flags
+            },
+            ..npc.clone()
+        };
+        assert!(!listed_npc.visibility_gated() && !listed_npc.is_invisible());
         let open_npc = Entity {
             kind: EntityKind::Npc,
             ..base.clone()

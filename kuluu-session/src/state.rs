@@ -599,6 +599,12 @@ pub struct SessionState {
     #[serde(default)]
     pub current_weather: Option<u16>,
 
+    /// The ids of the last s2c 0x077 list. A gated actor stays hidden unless this list names
+    /// it. `None` until the first list arrives, which hides every gated actor
+    /// (docs/actor-auto-run-generator-observations-20261129.json, rule `hidden-npc-gate`).
+    #[serde(default)]
+    pub visibility_list: Option<Vec<u32>>,
+
     #[serde(default = "default_equipment")]
     pub equipment: [Option<EquippedRef>; EQUIPMENT_SLOTS],
 
@@ -3448,6 +3454,18 @@ impl SessionState {
                 self.current_weather = Some(*weather_number);
                 changed
             }
+            AgentEvent::VisibilityListReplaced { ids } => {
+                let previous = self.visibility_list.replace(ids.clone());
+                let previous = previous.unwrap_or_default();
+                // An entity whose listing flips must reach the next delta.
+                for id in ids.iter().chain(&previous) {
+                    if ids.contains(id) != previous.contains(id) && self.entity_index.contains_key(id)
+                    {
+                        self.pending_entity_upserts.insert(*id);
+                    }
+                }
+                previous != *ids
+            }
             AgentEvent::EventEnded => {
                 // The shop is deliberately untouched: it is not event-scoped
                 // (a vendor runs `showText` + `sendMenu`, not `startEvent` —
@@ -4150,6 +4168,11 @@ pub enum AgentEvent {
 
     WeatherUpdated {
         weather_number: u16,
+    },
+
+    /// s2c 0x077 with bit 0 set: these ids replace the visibility list.
+    VisibilityListReplaced {
+        ids: Vec<u32>,
     },
 
     VanaTimeSynced {

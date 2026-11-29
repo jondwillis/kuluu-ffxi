@@ -2729,6 +2729,67 @@ fn apply_event_dedupes_identical_entity_upserts() {
     assert!(s.apply_event(&AgentEvent::EntityRemoved { id: 999 }));
 }
 
+// A 0x077 list releases the gated actors it names and marks only those whose listing
+// changed for the next delta (docs/actor-auto-run-generator-observations-20261129.json).
+#[test]
+fn visibility_list_releases_the_named_gated_actor() {
+    let mut s = SessionState::default();
+    let gated = |id: u32| Entity {
+        id,
+        act_index: id as u16,
+        kind: EntityKind::Npc,
+        name: None,
+        pos: Vec3::default(),
+        heading: 0,
+        hp_pct: None,
+        bt_target_id: 0,
+        face_target: 0,
+        position_update: None,
+        name_vis: None,
+        claim_id: 0,
+        speed: 0,
+        speed_base: 0,
+        look: None,
+        npc_state: None,
+        status: 0,
+        char_flags: Some(ffxi_proto::decode::CharFlags {
+            auto_party: true,
+            ..Default::default()
+        }),
+        mount_id: None,
+        monstrosity: None,
+        job_master_display: None,
+    };
+    for id in [17736072, 17736073] {
+        s.apply_event(&AgentEvent::EntityUpserted {
+            entity: gated(id),
+            pos_present: true,
+        });
+    }
+    let wire_gated = |s: &SessionState, id: u32| {
+        let e = &s.entities[s.entity_index[&id]];
+        crate::wire_translate::entity_to_wire_in(s, e).visibility_gated()
+    };
+    assert!(wire_gated(&s, 17736072) && wire_gated(&s, 17736073));
+
+    s.pending_entity_upserts.clear();
+    assert!(s.apply_event(&AgentEvent::VisibilityListReplaced {
+        ids: vec![17736072]
+    }));
+    assert!(!wire_gated(&s, 17736072) && wire_gated(&s, 17736073));
+    assert_eq!(
+        s.pending_entity_upserts,
+        std::collections::HashSet::from([17736072])
+    );
+    assert!(!s.apply_event(&AgentEvent::VisibilityListReplaced {
+        ids: vec![17736072]
+    }));
+
+    // A later list that drops the id hides the actor again.
+    s.apply_event(&AgentEvent::VisibilityListReplaced { ids: vec![] });
+    assert!(wire_gated(&s, 17736072));
+}
+
 #[test]
 fn apply_event_dedupes_identical_self_position() {
     let mut s = SessionState::default();
@@ -3026,6 +3087,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::TreasurePoolUpdated { .. } => (),
         AgentEvent::TreasurePoolCleared { .. } => (),
         AgentEvent::WeatherUpdated { .. } => (),
+        AgentEvent::VisibilityListReplaced { .. } => (),
         AgentEvent::VanaTimeSynced { .. } => (),
         AgentEvent::LogoutCountdown { .. } => (),
         AgentEvent::LogoutCountdownCancelled { .. } => (),

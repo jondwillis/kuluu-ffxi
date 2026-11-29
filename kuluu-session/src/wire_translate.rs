@@ -15,7 +15,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         sub_area: s.sub_area,
         voyage: s.voyage,
         self_pos,
-        entities: s.entities.iter().map(entity_to_wire).collect(),
+        entities: s.entities.iter().map(|e| entity_to_wire_in(s, e)).collect(),
         party: s.party.iter().map(party_to_wire).collect(),
         zone_generation: s.zone_generation,
         chat: s.chat.iter().map(chat_to_wire).collect(),
@@ -882,6 +882,16 @@ pub fn mount_to_wire(animation: u8, mount_id: u8) -> Option<wire::Mount> {
     }
 }
 
+/// [`entity_to_wire`] plus the facts the session holds outside the entity record.
+pub fn entity_to_wire_in(s: &SessionState, e: &Entity) -> wire::Entity {
+    let mut wire = entity_to_wire(e);
+    wire.char_flags.visibility_listed = s
+        .visibility_list
+        .as_ref()
+        .is_some_and(|ids| ids.contains(&e.id));
+    wire
+}
+
 pub fn entity_to_wire(e: &Entity) -> wire::Entity {
     wire::Entity {
         id: e.id,
@@ -931,6 +941,8 @@ pub fn char_flags_to_wire(f: ffxi_proto::decode::CharFlags) -> wire::CharFlags {
         charm: f.charm,
         gm_icon: f.gm_icon,
         auto_party: f.auto_party,
+        // Set from the session's visibility list by `entity_to_wire_in`.
+        visibility_listed: false,
         trust: f.trust,
         lfg_master: f.lfg_master,
         pet: f.pet,

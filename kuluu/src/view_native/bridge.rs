@@ -15,7 +15,7 @@ use tokio::task::JoinHandle;
 
 use kuluu_session::state::{AgentEvent, EntityChanges, SessionState};
 use kuluu_session::wire_translate::{
-    entity_to_wire, event_to_viewer_event, position_to_wire, state_to_snapshot,
+    entity_to_wire_in, event_to_viewer_event, position_to_wire, state_to_snapshot,
 };
 
 // The session watch signals per folded packet event — far above frame rate in a
@@ -118,7 +118,7 @@ fn translate_frame(
                 if let Some(idx) = guard.entity_index.get(id).copied() {
                     delta
                         .entities_upserted
-                        .push(entity_to_wire(&guard.entities[idx]));
+                        .push(entity_to_wire_in(&guard, &guard.entities[idx]));
                 }
             }
             // `self_pos` is a snapshot scalar derived from the self record, and
