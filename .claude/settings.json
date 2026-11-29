@@ -21,6 +21,16 @@
             "timeout": 5
           }
         ]
+      },
+      {
+        "matcher": "^(Agent|Task)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/.agents/hooks/subagent_bucket.py\"",
+            "timeout": 5
+          }
+        ]
       }
     ],
     "SessionStart": [

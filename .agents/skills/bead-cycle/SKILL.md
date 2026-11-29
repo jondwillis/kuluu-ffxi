@@ -149,6 +149,17 @@ Give workers Bead IDs, evidence locators, acceptance checks, worktree and file b
 Assign integration and closure explicitly. The worker reports commits, checks, evidence, remaining gaps, and released leases once.
 Concurrent code edits need separate files or a private worktree.
 Wait for running subagents to report before you close a Bead.
+
+Choose each worker's capability from the expected difficulty of its task, not from the parent's model:
+
+- `light`: searches, lookups, log reading, and mechanical edits with an exact recipe.
+- `standard`: scoped implementation or verification from a written specification. This is the default.
+- `deep`: binary or recomp research, multi-crate design, or a fidelity question with conflicting evidence.
+
+Start the task description with the bucket, for example `[standard] implement fk50.61`.
+Move a stuck worker up one bucket rather than starting at `deep`.
+Each harness maps buckets to its own models or reasoning effort. Keep model names out of Beads and harness-agnostic text.
+
 Keep standing setup, capture defaults, and cleanup in the shared skills. Use commit attribution supplied by the harness.
 
 The optional `reference-researcher` agent observes the reference or researches the binary, then writes the observable specification into the Bead.
@@ -156,9 +167,9 @@ Use it to keep long traces and dumps out of the main context. It does not implem
 
 Harness specifics:
 
-- Claude Code: use the Agent tool and choose a model for the task. Ordinary workers inherit loaded project instructions.
-- Codex: ask for the named agent, for example "spawn reference-researcher" (`.codex/agents/`).
-- pi: has no built-in subagents. Work sequentially, or install a subagent extension such as `pi-subagents` and record that choice.
+- Claude Code: use the Agent tool and pass `model` from the bucket: `light` haiku, `standard` sonnet, `deep` opus. Ordinary workers inherit loaded project instructions.
+- Codex: ask for the named agent, for example "spawn reference-researcher" (`.codex/agents/`). Give each worker the model or reasoning effort that matches its bucket, where the session allows it.
+- pi: has no built-in subagents. Work sequentially, or install a subagent extension such as `pi-subagents` and record that choice. Give each worker the model that matches its bucket, where the extension allows it.
 
 ## Unattended runs
 
