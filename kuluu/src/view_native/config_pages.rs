@@ -65,6 +65,7 @@ use super::{AppPhase, DatRootRes};
 mod key_assignment;
 mod keyboard_size;
 mod server_fields;
+mod term_filter;
 
 use key_assignment::KeyAssignOwner;
 use keyboard_size::KeyboardOwner;
@@ -79,6 +80,7 @@ impl Plugin for ConfigPagesPlugin {
         app.add_plugins(ConfigPagePresenterPlugin::new(OnEnter(AppPhase::InGame)))
             .add_message::<ConfigFieldEdited>()
             .add_message::<OptionSwitchSet>()
+            .add_plugins(term_filter::TermFilterPlugin::default())
             .init_resource::<ClientOptions>()
             .init_resource::<AudioMuteState>()
             .init_resource::<MacroPaletteLayout>()
@@ -285,6 +287,9 @@ pub(super) fn apply_config_edits(
     mut keyboard: KeyboardOwner,
 ) {
     for edit in edits.read() {
+        if edit.key == term_filter::TERM_FILTER {
+            continue;
+        }
         if let Some(switch) = switch_for(edit.key) {
             switches.write(OptionSwitchSet {
                 switch,
