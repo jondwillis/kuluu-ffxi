@@ -5189,10 +5189,10 @@
    "family": "world-render",
    "scenario": "Weather particles: snow and Blizzards",
    "status": "different",
-   "bead": "kuluu-next-fk50.2",
-   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p14-blizzard-crop.png",
+   "bead": "kuluu-next-fk50.64",
+   "evidence": "artifacts/retrial-wr-6500/weather111-sheet.png, artifacts/retrial-wr-6500/weather111-char-crops.png (paired live trial 2026-11-28, implement-6500-r6)",
    "reason_class": "needs-fix",
-   "reason": "Reference sparse flakes and no fog; Kuluu no flakes and heavy fog under Blizzards.",
+   "reason": "2026-11-28 paired re-trial: flakes present in both (Kuluu fainter and fewer); Snow fog matches. Under Blizzards Kuluu veils the character in near fog at about 10 s and greys mid-distance snow at 60 s; the reference keeps the character crisp and only whitens distant cliffs.",
    "identity": "november"
   },
   {
@@ -13548,21 +13548,21 @@
    "family": "world-render",
    "scenario": "Weather change during play: transition between weathers",
    "status": "different",
-   "bead": "kuluu-next-fk50.2",
-   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e21 (pairs/wxt-ref-sheet.png, wxt-nat-sheet.png, wx9b_66199.png)",
+   "bead": "kuluu-next-fk50.65",
+   "evidence": "artifacts/retrial-wr-6500/mid-sandstorm-sheet.png, artifacts/retrial-wr-6500/dawn-sandstorm-sheet.png (paired live trial 2026-11-28, implement-6500-r6)",
    "identity": "november-instrumented-audio",
    "reason_class": "needs-fix",
-   "reason": "Sunshine to Sand Storm: reference scene unchanged; Kuluu fades in a dense brown fog the reference never draws"
+   "reason": "2026-11-28 paired re-trial: Sunshine to Sand Storm (midday) and Dust Storm to Sand Storm (6:20 dawn). The reference shows no visible scene change within 60 s; Kuluu draws large hard-edged brown translucent sheets from 3 s on."
   },
   {
    "family": "world-render",
    "scenario": "Weather visuals: sand storm",
    "status": "different",
-   "bead": "kuluu-next-fk50.2",
-   "evidence": "artifacts/parity-survey-61fc/g4/notes.md#e22 (pairs/wx9b_66199.png)",
+   "bead": "kuluu-next-fk50.65",
+   "evidence": "artifacts/retrial-wr-6500/dawn-710-pair.png, artifacts/retrial-wr-6500/mid-ss60-pair.png (paired live trial 2026-11-28, implement-6500-r6)",
    "identity": "november-instrumented-audio",
    "reason_class": "needs-fix",
-   "reason": "Kuluu dense brown haze over scene and character; reference none"
+   "reason": "2026-11-28 paired re-trial at 7:09 and at midday: Kuluu draws hard-edged brown translucent sheets over the canyon wall and ground; the reference scene is unchanged."
   },
   {
    "family": "world-render",
