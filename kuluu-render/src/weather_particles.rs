@@ -1,5 +1,8 @@
 #![cfg(not(target_arch = "wasm32"))]
 
+use std::sync::Arc;
+
+use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use ffxi_dat::chunk::ChunkNode;
 use ffxi_dat::particle_gen::{AttachType, ParticleGeneratorDef};
@@ -9,7 +12,7 @@ use kuluu_snapshot::Vec3 as WireVec3;
 
 use crate::particle_sim::{spawn_zone_particle_generator, ParticleSimulator, ZoneGeneratorOptions};
 use crate::scene::mzb_to_bevy;
-use crate::scheduler_runtime::parse_action_tree;
+use crate::scheduler_runtime::{parse_action_tree, ActionAssets};
 use crate::snapshot::{effective_zone_file_id, SceneState};
 use crate::zone_clouds::{find_weat_type, CLOUD_CANOPY_GENERATOR_NAMES};
 
@@ -69,10 +72,35 @@ fn collect_precipitation(node: &ChunkNode<'_>) -> Vec<([u8; 4], ParticleGenerato
     out
 }
 
+/// Whether the shelter gate keeps `def` from running while the player stands on
+/// a sheltered floor.
+///
+/// Rule from the reference weather activation path (Bead kuluu-next-fk50.65): a
+/// generator whose setup dword has 0x04000000 (`camera_attached_base`) is always
+/// gated. One with 0x4 (`follow_camera`) is gated unless it is persistent, which
+/// means continuous or a zero life.
+fn shelter_gated(def: &ParticleGeneratorDef) -> bool {
+    let persistent = def.continuous || def.max_life_frames == 0.0;
+    def.camera_attached_base || (def.follow_camera && !persistent)
+}
+
+/// A shelter-gated weather generator and the mesh entity of its current run.
+struct GatedGenerator {
+    name: [u8; 4],
+    def: ParticleGeneratorDef,
+    entity: Option<Entity>,
+}
+
 #[derive(Resource, Default)]
 pub struct WeatherParticles {
     loaded: Option<(Option<u32>, WeatherTypeId, bool)>,
     entities: Vec<Entity>,
+    gated: Vec<GatedGenerator>,
+    /// The weat/<tag> assets of the loaded set, kept to restart gated generators.
+    assets: Option<Arc<ActionAssets>>,
+    /// The place code of the collision object under the player. The reference
+    /// stores this bit as its weather shelter flag every frame.
+    sheltered: bool,
 }
 
 impl WeatherParticles {
@@ -81,6 +109,72 @@ impl WeatherParticles {
     /// guard can still match after `OnExit(InGame)` despawned every entity it names.
     pub fn clear(&mut self) {
         *self = Self::default();
+    }
+
+    fn despawn_all(&mut self, commands: &mut Commands) {
+        let gated = self.gated.drain(..).filter_map(|g| g.entity);
+        for e in self.entities.drain(..).chain(gated) {
+            commands.entity(e).try_despawn();
+        }
+    }
+}
+
+/// The resources every weather generator spawn needs.
+#[derive(SystemParam)]
+struct GeneratorSpawner<'w, 's> {
+    global: Option<Res<'w, crate::scheduler_runtime::GlobalEffectDir>>,
+    meshes: ResMut<'w, Assets<Mesh>>,
+    mats: ResMut<'w, Assets<crate::ffxi_particle_material::FfxiParticleMaterial>>,
+    images: ResMut<'w, Assets<Image>>,
+    sim: ResMut<'w, ParticleSimulator>,
+    commands: Commands<'w, 's>,
+}
+
+impl GeneratorSpawner<'_, '_> {
+    fn spawn(
+        &mut self,
+        name: [u8; 4],
+        def: &ParticleGeneratorDef,
+        assets: &ActionAssets,
+    ) -> Option<Entity> {
+        let bp = def.base_position;
+        let origin = if def.camera_relative {
+            // Placeholder: track_weather_particles rewrites it from the camera before the first
+            // mesh rebuild.
+            Vec3::ZERO
+        } else {
+            mzb_to_bevy(WireVec3 {
+                x: bp[0],
+                y: bp[1],
+                z: bp[2],
+            })
+        };
+        let opts = ZoneGeneratorOptions {
+            camera_relative: def.camera_relative,
+            // Every generator here sits under the weat/ container, which thins its emission.
+            weather_container: true,
+            ..Default::default()
+        };
+        let entity = spawn_zone_particle_generator(
+            *def,
+            assets,
+            self.global.as_ref().map(|g| &g.assets),
+            origin,
+            opts,
+            &mut self.meshes,
+            &mut self.mats,
+            &mut self.images,
+            &mut self.sim,
+            &mut self.commands,
+        );
+        if entity.is_none() {
+            debug!(
+                "weather_particles: {} has no resolvable mesh {}",
+                String::from_utf8_lossy(&name),
+                String::from_utf8_lossy(&def.mesh_id)
+            );
+        }
+        entity
     }
 }
 
@@ -92,18 +186,11 @@ fn sync_weather_particles(
     zone_weather: Res<crate::weather::ZoneWeather>,
     panels: Res<crate::hud::HudPanels>,
     mut store: ResMut<WeatherParticles>,
-    global: Option<Res<crate::scheduler_runtime::GlobalEffectDir>>,
-    mut meshes: ResMut<Assets<Mesh>>,
-    mut mats: ResMut<Assets<crate::ffxi_particle_material::FfxiParticleMaterial>>,
-    mut images: ResMut<Assets<Image>>,
-    mut sim: ResMut<ParticleSimulator>,
-    mut commands: Commands,
+    mut spawner: GeneratorSpawner,
     dat_root: Res<crate::dat_root::SharedDatRoot>,
 ) {
     if panels.weather_off {
-        for e in store.entities.drain(..) {
-            commands.entity(e).try_despawn();
-        }
+        store.despawn_all(&mut spawner.commands);
         store.clear();
         return;
     }
@@ -114,7 +201,7 @@ fn sync_weather_particles(
         .unwrap_or(ffxi_dat::weather::WEATHER_TYPE_FALLBACK);
     // The global effect dir loads off-thread, so the key carries its arrival: a set built before
     // it lands is missing every generator whose sheet lives there and has to be rebuilt once.
-    let key = (file_id, weather, global.is_some());
+    let key = (file_id, weather, spawner.global.is_some());
     if store.loaded == Some(key) {
         return;
     }
@@ -122,9 +209,8 @@ fn sync_weather_particles(
 
     // OnExit(InGame) does not fire on a zone warp, and a weather change swaps the whole set, so
     // the previous one is despawned explicitly here.
-    for e in store.entities.drain(..) {
-        commands.entity(e).try_despawn();
-    }
+    store.despawn_all(&mut spawner.commands);
+    store.assets = None;
 
     let Some(root) = dat_root.get() else {
         return;
@@ -146,55 +232,70 @@ fn sync_weather_particles(
         return;
     }
     let (_schedulers, assets, _cameras) = parse_action_tree(weat);
-    let global = global.as_ref().map(|g| &g.assets);
+    let assets = Arc::new(assets);
 
+    let sheltered = store.sheltered;
     for (name, def) in &defs {
-        let bp = def.base_position;
-        let origin = if def.camera_relative {
-            // Placeholder: track_weather_particles rewrites it from the camera before the first
-            // mesh rebuild.
-            Vec3::ZERO
-        } else {
-            mzb_to_bevy(WireVec3 {
-                x: bp[0],
-                y: bp[1],
-                z: bp[2],
-            })
-        };
-        let opts = ZoneGeneratorOptions {
-            camera_relative: def.camera_relative,
-            // Every generator here sits under the weat/ container, which thins its emission.
-            weather_container: true,
-            ..Default::default()
-        };
-        let entity = spawn_zone_particle_generator(
-            *def,
-            &assets,
-            global,
-            origin,
-            opts,
-            &mut meshes,
-            &mut mats,
-            &mut images,
-            &mut sim,
-            &mut commands,
-        );
-        match entity {
-            Some(e) => store.entities.push(e),
-            None => debug!(
-                "weather_particles: {} has no resolvable mesh {}",
-                String::from_utf8_lossy(name),
-                String::from_utf8_lossy(&def.mesh_id)
-            ),
+        if shelter_gated(def) {
+            let entity = if sheltered {
+                None
+            } else {
+                spawner.spawn(*name, def, &assets)
+            };
+            store.gated.push(GatedGenerator {
+                name: *name,
+                def: *def,
+                entity,
+            });
+        } else if let Some(e) = spawner.spawn(*name, def, &assets) {
+            store.entities.push(e);
         }
     }
+    store.assets = Some(assets);
 
     info!(
-        "weather_particles: DAT {file_id:?} weat/{} → {}/{} generator(s)",
+        "weather_particles: DAT {file_id:?} weat/{} → {}/{} generator(s), {} shelter-gated",
         String::from_utf8_lossy(&weather),
-        store.entities.len(),
+        store.entities.len() + store.gated.iter().filter(|g| g.entity.is_some()).count(),
         defs.len(),
+        store.gated.len(),
     );
+}
+
+/// Follows the player's place code and starts or stops the shelter-gated
+/// generators when it changes.
+///
+/// Entering shelter stops emission and lets live particles play out. Leaving it
+/// starts a new run. The reference does not tag gate-started generators with
+/// their weather, so it leaves them running across a weather change until the
+/// next zone-in; Kuluu replaces the whole set on a weather change instead.
+fn track_weather_shelter(
+    collision: Option<Res<crate::dat_mzb::MzbCollisionGeometry>>,
+    q_self: Query<&GlobalTransform, With<crate::components::IsSelf>>,
+    mut store: ResMut<WeatherParticles>,
+    mut spawner: GeneratorSpawner,
+) {
+    let sheltered = q_self.iter().next().is_some_and(|feet| {
+        collision
+            .as_ref()
+            .is_some_and(|c| c.place_code_at(feet.translation()))
+    });
+    if sheltered == store.sheltered {
+        return;
+    }
+    store.sheltered = sheltered;
+    let assets = store.assets.clone();
+    for gated in &mut store.gated {
+        if sheltered {
+            if let Some(entity) = gated.entity.take() {
+                spawner.sim.stop_generator_drawn_by(entity);
+            }
+        } else if let Some(assets) = assets.as_deref() {
+            if gated.entity.is_none() {
+                gated.entity = spawner.spawn(gated.name, &gated.def, assets);
+            }
+        }
+    }
 }
 
 fn track_weather_particles(
@@ -213,7 +314,11 @@ impl Plugin for WeatherParticlesPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<WeatherParticles>().add_systems(
             Update,
-            (sync_weather_particles, track_weather_particles)
+            (
+                track_weather_shelter,
+                sync_weather_particles,
+                track_weather_particles,
+            )
                 .chain()
                 // The weather key comes from the set sample_zone_weather selects; unordered,
                 // zone-in reads the whole DAT once against the `suny` fallback and again the
@@ -329,6 +434,122 @@ pub(crate) mod tests {
     // syst/effe/hit3. The zone-local assets alone drop the generator and the storm renders with
     // sound and no particles.
     const VALKURM_DUNES_ZONE_DAT: u32 = 203;
+
+    #[test]
+    fn the_shelter_gate_takes_camera_sheets_and_timed_camera_followers() {
+        let timed = ParticleGeneratorDef {
+            auto_run: true,
+            max_life_frames: 90.0,
+            ..Default::default()
+        };
+        assert!(!shelter_gated(&timed), "a placed emitter keeps running");
+        let sheet = ParticleGeneratorDef {
+            camera_attached_base: true,
+            ..timed
+        };
+        assert!(shelter_gated(&sheet));
+        let curtain = ParticleGeneratorDef {
+            follow_camera: true,
+            ..timed
+        };
+        assert!(shelter_gated(&curtain));
+        for persistent in [
+            ParticleGeneratorDef {
+                continuous: true,
+                ..curtain
+            },
+            ParticleGeneratorDef {
+                max_life_frames: 0.0,
+                ..curtain
+            },
+        ] {
+            assert!(
+                !shelter_gated(&persistent),
+                "persistent followers keep running"
+            );
+        }
+    }
+
+    #[test]
+    fn entering_shelter_stops_the_gated_run_and_leaving_restarts_it() {
+        let mut block = crate::dat_mzb::ground_tests::slab_block(&[(0.0, Vec3::Y)]);
+        block.tri_place_code = vec![true, true];
+        let mut app = App::new();
+        app.init_resource::<Assets<Mesh>>()
+            .init_resource::<Assets<crate::ffxi_particle_material::FfxiParticleMaterial>>()
+            .init_resource::<Assets<Image>>()
+            .init_resource::<ParticleSimulator>()
+            .insert_resource(crate::dat_mzb::MzbCollisionGeometry::from_block(block))
+            .init_resource::<WeatherParticles>()
+            .add_systems(Update, track_weather_shelter);
+        let run = app.world_mut().spawn_empty().id();
+        {
+            let mut store = app.world_mut().resource_mut::<WeatherParticles>();
+            store.assets = Some(Arc::new(ActionAssets::default()));
+            store.gated.push(GatedGenerator {
+                name: *b"~1du",
+                def: ParticleGeneratorDef::default(),
+                entity: Some(run),
+            });
+        }
+        let player = app
+            .world_mut()
+            .spawn((crate::components::IsSelf, GlobalTransform::default()))
+            .id();
+        app.update();
+        let store = app.world().resource::<WeatherParticles>();
+        assert!(store.sheltered);
+        assert_eq!(store.gated[0].entity, None, "shelter ends the run");
+
+        // Off the slab's footprint, nothing is under the player.
+        app.world_mut()
+            .entity_mut(player)
+            .insert(GlobalTransform::from_translation(Vec3::new(
+                500.0, 0.0, 500.0,
+            )));
+        app.update();
+        let store = app.world().resource::<WeatherParticles>();
+        assert!(!store.sheltered, "leaving shelter re-arms the gate");
+    }
+
+    // The setup dwords the reference trial read (Bead kuluu-next-fk50.65): the sand and blizzard
+    // sheets carry 0x04000000, the tornado columns do not.
+    #[test]
+    fn real_dat_sand_and_blizzard_sheets_are_shelter_gated() {
+        for (zone, tag, gated, open) in [
+            (114, *b"sand", &[*b"~1du"][..], &[*b"trd1"][..]),
+            (111, *b"bliz", &[*b"~1s1", *b"~1s2"][..], &[][..]),
+        ] {
+            let file = ffxi_dat::zone_dat::effective_zone_dat_file_id(Some(zone), None).unwrap();
+            let Some(bytes) = zone_dat(file) else {
+                return;
+            };
+            let tree = ffxi_dat::chunk::walk_tree(&bytes);
+            let weat = find_weat_type(&tree, tag).expect("weather set");
+            assert_eq!(weat.chunk.name, tag);
+            let defs = collect_precipitation(weat);
+            let def = |name: &[u8; 4]| {
+                defs.iter()
+                    .find(|(n, _)| n == name)
+                    .map(|(_, d)| *d)
+                    .unwrap_or_else(|| panic!("{} in zone {zone}", String::from_utf8_lossy(name)))
+            };
+            for name in gated {
+                assert!(
+                    shelter_gated(&def(name)),
+                    "{}",
+                    String::from_utf8_lossy(name)
+                );
+            }
+            for name in open {
+                assert!(
+                    !shelter_gated(&def(name)),
+                    "{}",
+                    String::from_utf8_lossy(name)
+                );
+            }
+        }
+    }
 
     #[test]
     fn real_dat_dust_storm_sheet_lives_in_the_global_effect_dir() {

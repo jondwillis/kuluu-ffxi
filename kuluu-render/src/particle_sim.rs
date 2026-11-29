@@ -257,6 +257,16 @@ impl ParticleSimulator {
         }
     }
 
+    /// Stops emission of the generator whose mesh entity is `entity`. Its live particles
+    /// play out, and the generator is reaped once they have expired.
+    pub fn stop_generator_drawn_by(&mut self, entity: Entity) {
+        for g in &mut self.generators {
+            if g.entity == entity {
+                g.stopped = true;
+            }
+        }
+    }
+
     pub fn stop_routine(&mut self, owner: Entity, routine: [u8; 4]) {
         self.stop_where(|o| o.owner == owner && o.routine == routine);
     }
