@@ -380,5 +380,126 @@
       "Delivered FPS at 120 Hz is render-bound near 80 in this scene for every executor setting"
     ],
     "evidence": "tmp/perf-6563/runs (local, untracked)"
+  },
+  "r5": {
+    "date": "2026-11-29",
+    "bead": "kuluu-next-t9qt.10",
+    "question": "User report: the reference uses about a tenth of Kuluu's CPU and energy at comparable GPU. Is the comparison like for like (debug vs release)?",
+    "hardware": "MacBookPro18,2 (Apple M1 Max), battery, low power mode (top powermode 1)",
+    "builds": {
+      "source": "HEAD 38b84cf4; d645f926 and 962f61cc arrived during the build and change no Rust",
+      "release": {
+        "executable": "target/idx-perf-6563/release/kuluu",
+        "sha256": "5e9d75bd13b7adaff838664604e5fe7e4b3bee0cf221274bb7ccfbeb8afd5bd4",
+        "profile": "release (opt-level 3, no debug assertions)"
+      },
+      "dev": {
+        "executable": "target/idx-perf-6563/debug/kuluu",
+        "sha256": "b825cb68eba88796f093581252823552545b6b6ec0244ffc2e18e1e78793a887",
+        "profile": "dev (own crates opt-level 1, deps opt-level 3, debug assertions on)"
+      },
+      "reference": "build/reference-november, clang -O2 (reference/xi-on-anything/tools/build_posix.py)",
+      "experiments": "Later release builds added temporary env-gated experiments; all were reverted. Each experiment compares variants of one binary in alternating runs."
+    },
+    "scenario": "Surveynat (account svnat1111), zone 100, pose (-432, 368, -50.2), stationary, KULUU_WINDOW_HIDDEN=1, minimal-ui Reference Minimum, 30 FPS cap. 3 x 10 s windows after settling; 25 s between logins. Driver artifacts/t9qt10-perf/trial.py.",
+    "metric": "Process CPU from CPU-time deltas (percent of one core); top -stats power",
+    "results": {
+      "dev_vs_release": {
+        "dev_cpu": [
+          72.0,
+          68.6
+        ],
+        "release_cpu": [
+          58.2,
+          56.9
+        ],
+        "dev_power": [
+          69.7,
+          66.9
+        ],
+        "release_power": [
+          56.7,
+          55.2
+        ],
+        "fps": "29.5-29.7 both",
+        "finding": "The dev profile costs about 20% more CPU than release. It explains a small part of the gap."
+      },
+      "reference_sample": {
+        "cpu": 17.4,
+        "power": 16.3,
+        "limits": "Another session's reference client in a different scene (fk50.69 trial); same machine conditions. Not a matched comparison."
+      },
+      "release_profile": {
+        "trace": "artifacts/t9qt10-perf/runs/t10-release-prof.trace (xctrace Time Profiler, 15 s)",
+        "threads_percent_of_samples": {
+          "main": 40.3,
+          "compute_pool": 30.9,
+          "gcd_metal_submit": 15.9,
+          "render": 12.2
+        },
+        "findings": [
+          "Bevy UI systems are 39% of main-thread samples (layout, stack, clipping, focus): about 10% of a core, plus about 3% in UI extract and prepare. Kuluu holds about 8,000 UI nodes, 7,500 of them in hidden windows.",
+          "Kuluu's own systems are about 9% of samples (about 6% of a core).",
+          "Metal command buffer submission (bevy submit_pending_command_buffers plus the GCD IOGPU submit thread) is about 13% of samples.",
+          "Compute pool work is render-world prepare (mesh allocator, GPU clustering prepare, UI extract) plus executor park and wake."
+        ]
+      },
+      "render_executor_single": {
+        "finding": "Not possible on macOS: create_surfaces in the Render schedule must run on the main thread (raw-window-metal panics 'can only access NSView on the main thread'). The multi-threaded executor provides that; the single-threaded one does not."
+      },
+      "hidden_ui_parking": {
+        "prototype": "artifacts/t9qt10-perf/ui_parking.rs.prototype (KULUU_PARK_ALL_HIDDEN)",
+        "v1": {
+          "cpu_park": [
+            61.4,
+            62.1
+          ],
+          "cpu_base": [
+            54.3,
+            54.8
+          ],
+          "cause": "Parked text nodes kept a stale ComputedNode scale factor; Bevy measure_text_system re-measured 4,201 texts every frame."
+        },
+        "v3_unpark_on_rescale": {
+          "cpu_park": [
+            46.8,
+            46.4
+          ],
+          "cpu_base": [
+            47.6,
+            47.7
+          ],
+          "main_thread_samples": "3503 -> 2785 (-20%); ui_layout_system 762 -> 176",
+          "finding": "Main-thread work falls 20%, but process CPU falls only about 1 point at 30 FPS; compute and render thread samples rose. Benefit is frame-time headroom more than energy."
+        },
+        "note": "Explains the null result of kuluu-next-t9qt.3 (r4): that trial hit the v1 text re-measure."
+      },
+      "character_silhouette_view": {
+        "cpu_with": [
+          47.7,
+          46.5
+        ],
+        "cpu_without": [
+          41.8,
+          39.8
+        ],
+        "power_with": [
+          46.7,
+          45.6
+        ],
+        "power_without": [
+          40.9,
+          38.8
+        ],
+        "finding": "The second 3D view for the self silhouette shadow costs 6-7 points (about 14% of process CPU). The profile diff is mostly Metal submission (mach_msg +200, submit_pending_command_buffers +154 samples), GPU clustering prepare (+67) and mesh slab allocation (+53).",
+        "trims": "Tonemapping::None plus DebandDither::Disabled, with or without ClusterConfig::Single: 47.1-47.5 vs 46.9-47.3, no effect. ClusterConfig::None fails wgpu validation in Bevy 0.20 (zero-size 'clustering dummy texture')."
+      },
+      "drift": "Baseline CPU on the same scene drifted from about 57% to about 47% over the session. Compare only alternating pairs."
+    },
+    "unverified": [
+      "Reference CPU in the matched scene",
+      "Other zones and crowded scenes (kuluu-next-t9qt.9)",
+      "GPU busy time (powermetrics needs sudo)"
+    ]
   }
 }

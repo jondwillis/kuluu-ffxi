@@ -180,7 +180,7 @@ Do not replace a running application's executable.
 
 ### Frame cap and CPU
 
-The default `minimal-ui` profile runs Reference Minimum at 30 FPS. One client then uses about 0.8 of a core.
+The default `minimal-ui` profile runs Reference Minimum at 30 FPS. One dev-build client then uses about 0.6 to 0.7 of a core.
 For static UI, menu, text, and state checks, pass `--fps-cap 15` or set `KULUU_VERIFICATION_FPS=15`. This roughly halves client CPU.
 Keep 30 FPS, or `--graphics-profile saved`, for timing, motion, animation, particle, audio, and packet-order trials.
 An unfocused window updates at most 60 times a second, whatever its cap.
@@ -189,6 +189,8 @@ For frame-rate trials above 60 FPS, set `KULUU_UNFOCUSED_CONTINUOUS=1`. The wind
 Main schedules run on Bevy's single-threaded executor. `KULUU_SCHEDULE_EXECUTOR=multi` restores the multi-threaded one for comparisons.
 To find per-frame change sources, build with `--features native-window,change-trace`.
 It logs, under target `perf`, the source lines that change image, mesh, and UI layout data, and UI node counts.
+Measure CPU and energy on a `--release` build, and on the reference's optimized build. The dev profile adds about 20% CPU.
+Compare variants in alternating runs of one binary. Baseline CPU on one scene can drift by 10 points over a session.
 
 ## Shut down owned clients
 
