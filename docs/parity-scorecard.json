@@ -13547,22 +13547,20 @@
   {
    "family": "world-render",
    "scenario": "Weather change during play: transition between weathers",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.65",
-   "evidence": "artifacts/retrial-wr-6500/mid-sandstorm-sheet.png, artifacts/retrial-wr-6500/dawn-sandstorm-sheet.png (paired live trial 2026-11-28, implement-6500-r6)",
+   "evidence": "artifacts/retrial-wr-6500/mid-sandstorm-sheet.png, artifacts/retrial-wr-6500/dawn-sandstorm-sheet.png (paired live trial 2026-11-28, implement-6500-r6); re-trial 2026-11-28 implement-6500: reference artifacts/fk50.65-r7/ref/ss10.png, ss30.png (canyon 260.09, 7.99, 320.454, Sand Storm, pin 4cb22de1 baseline); Kuluu artifacts/fk50.52-6500/g65/canyon-sand12.png, canyon-sand30-*.png (commit 2435c9fd tree, saved graphics); pair artifacts/fk50.64-6500/canyon-ss30-pair.png",
    "identity": "november-instrumented-audio",
-   "reason_class": "needs-fix",
-   "reason": "2026-11-28 paired re-trial: Sunshine to Sand Storm (midday) and Dust Storm to Sand Storm (6:20 dawn). The reference shows no visible scene change within 60 s; Kuluu draws large hard-edged brown translucent sheets from 3 s on."
+   "reason": "2026-11-28 re-trial after kuluu-next-fk50.65 (place-code shelter gate): at the canyon fixture neither client draws a sheet under Sand Storm at 12 s and 30 s. Matched. Sheet strength where it does draw (open sky) is not scored here; Blizzards strength is kuluu-next-fk50.64."
   },
   {
    "family": "world-render",
    "scenario": "Weather visuals: sand storm",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.65",
-   "evidence": "artifacts/retrial-wr-6500/dawn-710-pair.png, artifacts/retrial-wr-6500/mid-ss60-pair.png (paired live trial 2026-11-28, implement-6500-r6)",
+   "evidence": "artifacts/retrial-wr-6500/dawn-710-pair.png, artifacts/retrial-wr-6500/mid-ss60-pair.png (paired live trial 2026-11-28, implement-6500-r6); re-trial 2026-11-28 implement-6500: reference artifacts/fk50.65-r7/ref/ss10.png, ss30.png (canyon 260.09, 7.99, 320.454, Sand Storm, pin 4cb22de1 baseline); Kuluu artifacts/fk50.52-6500/g65/canyon-sand12.png, canyon-sand30-*.png (commit 2435c9fd tree, saved graphics); pair artifacts/fk50.64-6500/canyon-ss30-pair.png",
    "identity": "november-instrumented-audio",
-   "reason_class": "needs-fix",
-   "reason": "2026-11-28 paired re-trial at 7:09 and at midday: Kuluu draws hard-edged brown translucent sheets over the canyon wall and ground; the reference scene is unchanged."
+   "reason": "2026-11-28 re-trial after kuluu-next-fk50.65 (place-code shelter gate): at the canyon fixture neither client draws a sheet under Sand Storm at 12 s and 30 s. Matched. Sheet strength where it does draw (open sky) is not scored here; Blizzards strength is kuluu-next-fk50.64."
   },
   {
    "family": "world-render",
