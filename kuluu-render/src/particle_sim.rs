@@ -954,9 +954,8 @@ impl Default for ZoneGeneratorOptions {
     }
 }
 
-// Auto-run particle generators embedded in an actor DAT (research/xim
-// Actor.kt startAutoRunParticles), attached at actor spawn by
-// ffxi_actor_render and started by `spawn_actor_auto_run_particles`.
+/// The effects resource of an actor DAT. `ffxi_actor_render` attaches it at actor spawn, and
+/// `spawn_actor_auto_run_particles` starts its auto-run generators.
 #[derive(Component)]
 pub struct ActorAutoRunEffects {
     pub assets: std::sync::Arc<ActionAssets>,
@@ -2001,11 +2000,34 @@ pub fn spawn_particle_generators(
     }
 }
 
-// research/xim Actor.kt createFrom — at model-ready, every generator in the
-// actor DAT flagged auto-run starts immediately and emits forever. The mesh
-// entity is a child of the actor root (which carries the FFXI->Bevy basis), so
-// particle math stays in the DAT's own FFXI-local frame and the effect follows
-// and despawns with the actor.
+/// When an auto-run generator in an actor's model DAT starts without a scheduler stage
+/// (docs/actor-auto-run-generator-observations-20261129.json).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ActorAutoStart {
+    /// Attach modes 1, 2, 4, 5, 7-12 and 16-19: when the model finishes loading.
+    ModelLoad,
+    /// Attach modes 0, 14, 15 and 20: when the generator resource is built.
+    ResourceBuild,
+}
+
+impl ActorAutoStart {
+    /// `None` for a generator that is not auto-run, or whose attach mode needs a target
+    /// (3, 6, 13), so only a scheduler stage starts it.
+    pub fn of(def: &ParticleGeneratorDef) -> Option<Self> {
+        if !def.auto_run {
+            return None;
+        }
+        match def.attach_mode {
+            1 | 2 | 4 | 5 | 7..=12 | 16..=19 => Some(Self::ModelLoad),
+            0 | 14 | 15 | 20 => Some(Self::ResourceBuild),
+            _ => None,
+        }
+    }
+}
+
+/// The most generators one actor starts when its model finishes loading.
+const ACTOR_MODEL_LOAD_CAP: usize = 128;
+
 /// Whether an actor's auto-run effects must stay off because the reference
 /// suspends it (see `kuluu_snapshot::Entity::visibility_gated`).
 #[derive(bevy::ecs::system::SystemParam)]
@@ -2031,6 +2053,9 @@ impl AutoRunSuspension<'_, '_> {
     }
 }
 
+/// Starts an actor's auto-run generators when its effects resource arrives. They emit until a
+/// stop stage, suspension or the actor's despawn. Each mesh entity is a child of the actor root,
+/// so the effect follows the actor.
 pub fn spawn_actor_auto_run_particles(
     q_added: Query<(Entity, &ActorAutoRunEffects), Added<ActorAutoRunEffects>>,
     q_parent: Query<&ChildOf>,
@@ -2049,9 +2074,22 @@ pub fn spawn_actor_auto_run_particles(
         // Routines run on the tracked entity that parents the actor root, so stop and dampen
         // stages name that entity.
         let owner = q_parent.get(actor_root).map_or(actor_root, ChildOf::parent);
-        for (name, def) in fx.assets.particle_defs.iter() {
-            if !def.auto_run {
-                continue;
+        // The reference walks the directory in file order. The decoded map does not keep that
+        // order, so names order the starts and choose which model-load starts pass the cap.
+        let mut starts: Vec<_> = fx
+            .assets
+            .particle_defs
+            .iter()
+            .filter_map(|(name, def)| ActorAutoStart::of(def).map(|when| (when, name, def)))
+            .collect();
+        starts.sort_unstable_by_key(|(_, name, _)| **name);
+        let mut model_load_starts = 0;
+        for (when, name, def) in starts {
+            if when == ActorAutoStart::ModelLoad {
+                if model_load_starts == ACTOR_MODEL_LOAD_CAP {
+                    continue;
+                }
+                model_load_starts += 1;
             }
             let def_dir = fx
                 .assets
@@ -8714,6 +8752,32 @@ mod tests {
         );
     }
 
+    // Actor DATs hold auto-run generators that need a target: `cat_/kir0` (file 67518) uses
+    // attach mode 13, so it waits for a stage. The Waypoint's `port/yri1` (file 52715) uses mode
+    // 1 and starts with the model. Skips without a retail install.
+    #[test]
+    fn real_dat_actor_auto_start_skips_target_bound_generators() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let generator = |file_id: u32, name: &[u8; 4]| {
+            let bytes = std::fs::read(root.resolve(file_id).ok()?.path_under(&root)).ok()?;
+            ffxi_dat::walk(&bytes)
+                .filter_map(Result::ok)
+                .filter(|c| &c.name == name)
+                .filter(|c| {
+                    ffxi_dat::ChunkKind::from_u8(c.kind) == Some(ffxi_dat::ChunkKind::Generator)
+                })
+                .find_map(|c| ParticleGeneratorDef::parse(c.data).ok().flatten())
+        };
+        let kir0 = generator(67518, b"kir0").expect("file 67518 declares cat_/kir0");
+        assert!(kir0.auto_run);
+        assert_eq!(kir0.attach_mode, 13);
+        assert_eq!(ActorAutoStart::of(&kir0), None);
+        let yri1 = generator(52715, b"yri1").expect("file 52715 declares port/yri1");
+        assert_eq!(ActorAutoStart::of(&yri1), Some(ActorAutoStart::ModelLoad));
+    }
+
     // Only an axial camera billboard reorients with the eye position, so only it may put the
     // camera translation in the rebuild key; every other generator would rebuild its mesh on
     // every step the camera takes (kuluu-b5nt).
@@ -10999,6 +11063,82 @@ mod tests {
         d.base_position = [0.0; 3];
         d.init_velocity = [0.0; 3];
         d
+    }
+
+    // Which actor-DAT generators start without a stage, by attach mode
+    // (docs/actor-auto-run-generator-observations-20261129.json).
+    #[test]
+    fn actor_auto_start_follows_the_attach_mode() {
+        let mut d = def(0.0, 1.0, 1);
+        d.auto_run = true;
+        let when = |mode: u8| {
+            let mut d = d;
+            d.attach_mode = mode;
+            ActorAutoStart::of(&d)
+        };
+        for mode in [1, 2, 4, 5, 7, 8, 9, 10, 11, 12, 16, 17, 18, 19] {
+            assert_eq!(when(mode), Some(ActorAutoStart::ModelLoad), "mode {mode}");
+        }
+        for mode in [0, 14, 15, 20] {
+            assert_eq!(
+                when(mode),
+                Some(ActorAutoStart::ResourceBuild),
+                "mode {mode}"
+            );
+        }
+        for mode in [3, 6, 13, 21] {
+            assert_eq!(when(mode), None, "mode {mode}");
+        }
+        d.auto_run = false;
+        d.attach_mode = 1;
+        assert_eq!(ActorAutoStart::of(&d), None);
+    }
+
+    // An actor starts its model-load and resource-build generators, skips target-bound ones,
+    // and starts at most 128 model-load generators.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn actor_spawn_starts_the_auto_run_set_up_to_the_cap() {
+        let mut generator = synthetic_attached_def();
+        generator.auto_run = true;
+        let mut assets = synthetic_assets(generator, *b"base");
+        let named = |i: usize| *format!("m{i:03}").as_bytes().first_chunk::<4>().unwrap();
+        for i in 0..130 {
+            assets.particle_defs.insert(named(i), generator);
+        }
+        for (name, mode) in [(*b"tgt3", 3), (*b"tg13", 13), (*b"rb00", 0), (*b"rb20", 20)] {
+            let mut d = generator;
+            d.attach_mode = mode;
+            assets.particle_defs.insert(name, d);
+        }
+        let mut idle = generator;
+        idle.auto_run = false;
+        assets.particle_defs.insert(*b"idle", idle);
+
+        let mut app = particle_app();
+        app.add_systems(Update, spawn_actor_auto_run_particles);
+        let wire = app.world_mut().spawn(Transform::IDENTITY).id();
+        app.world_mut().spawn((
+            Transform::IDENTITY,
+            ChildOf(wire),
+            ActorAutoRunEffects {
+                assets: std::sync::Arc::new(assets),
+            },
+        ));
+        app.update();
+
+        let started: std::collections::BTreeSet<[u8; 4]> = app
+            .world()
+            .resource::<ParticleSimulator>()
+            .generators
+            .iter()
+            .filter_map(|g| g.auto_owner.map(|(_, name)| name))
+            .collect();
+        assert!(started.contains(b"rb00") && started.contains(b"rb20"));
+        assert!(!started.contains(b"tgt3") && !started.contains(b"tg13"));
+        assert!(!started.contains(b"idle"));
+        let model_load = started.iter().filter(|n| *n != b"rb00" && *n != b"rb20");
+        assert_eq!(model_load.count(), ACTOR_MODEL_LOAD_CAP);
     }
 
     #[cfg(not(target_arch = "wasm32"))]
