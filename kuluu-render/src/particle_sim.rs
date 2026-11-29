@@ -619,6 +619,8 @@ struct LiveGenerator {
     origin: Vec3,
     particles: Vec<Particle>,
     emit_accum: f32,
+    /// The random extra wait drawn for the next legacy burst (`emission_jitter`).
+    emit_jitter: f32,
     /// The emission and particle-lifetime policy selected at spawn.
     emission: EmissionClock,
     age_frames: f32,
@@ -906,6 +908,7 @@ impl LiveGenerator {
             origin,
             particles: Vec::new(),
             emit_accum: def.frames_per_emission,
+            emit_jitter: 0.0,
             emission: EmissionClock::Legacy,
             age_frames: 0.0,
             emit_window_frames: 0.0,
@@ -3191,15 +3194,16 @@ fn advance_generator(g: &mut LiveGenerator, frames: f32) {
         advance_ordinary_emission(g, pre_age, frames);
     } else if emitting {
         g.emit_accum += frames;
-        while g.emit_accum >= g.def.frames_per_emission {
+        while g.emit_accum >= g.def.frames_per_emission + g.emit_jitter {
             // research/xim ParticleGenerator.kt emit — a continuous-singleton
             // generator holds one live particle and re-emits the moment it
             // expires (the accumulator stays primed, capped to one period).
             if g.def.continuous && !g.particles.is_empty() {
-                g.emit_accum = g.def.frames_per_emission;
+                g.emit_accum = g.def.frames_per_emission + g.emit_jitter;
                 break;
             }
-            g.emit_accum -= g.def.frames_per_emission;
+            g.emit_accum -= g.def.frames_per_emission + g.emit_jitter;
+            g.emit_jitter = emission_jitter(g);
             for _ in 0..emission_count(g) {
                 emit(g, g.def.max_life_frames);
                 if g.def.continuous {
@@ -3427,9 +3431,10 @@ const WEATHER_COUNT_SCALE: f32 = 0.3;
 
 // .agents/skills/retail-observe/references/2026-10-04-generator-emission-count.md Ordinary batch count:
 // an unscaled burst emits ppe + 1, so a ppe=0 def (hit2's g020/g022 spark emitters) fires one
-// particle every period. Under weat/ the unbatched arm keeps trunc(ppe * 0.3) with a floor of one
-// and no closing iteration. A batched sheet emits one element per period (FFXiMain.dll 30261102_0
-// Idle VA 0x1004A6BE), which draws the population itself.
+// particle every period. Under weat/ the inclusive loop runs to trunc(ppe * 0.3), so a burst emits
+// that plus one (docs/particle-weather-sheet-population-observations-20261129.json). A batched
+// sheet emits one element per period (FFXiMain.dll 30261102_0 Idle VA 0x1004A6BE), which draws
+// the population itself.
 fn emission_count(g: &LiveGenerator) -> u32 {
     if is_batched_sheet(&g.def) {
         return 1;
@@ -3437,7 +3442,20 @@ fn emission_count(g: &LiveGenerator) -> u32 {
     if !g.weather_container {
         return g.def.particles_per_emission + 1;
     }
-    ((g.def.particles_per_emission as f32 * WEATHER_COUNT_SCALE) as u32).max(1)
+    (g.def.particles_per_emission as f32 * WEATHER_COUNT_SCALE) as u32 + 1
+}
+
+// Each burst draws the wait to the next one: the authored period plus a uniform whole number of
+// frames below the emission variance (docs/particle-weather-sheet-population-observations-20261129.json
+// period rule; docs/sandoria-lamp-draw-observations-20261129.json glass flicker).
+fn emission_jitter(g: &mut LiveGenerator) -> f32 {
+    let variance = g.def.emission_variance.trunc();
+    if variance < 2.0 {
+        return 0.0;
+    }
+    (next_unit(&mut g.emit_rng) * variance)
+        .floor()
+        .min(variance - 1.0)
 }
 
 // A batch this small draws every record (FFXiMain.dll 30261102_0 sub-particle walker VA
@@ -5179,6 +5197,7 @@ mod tests {
             origin: Vec3::ZERO,
             particles: Vec::new(),
             emit_accum: 0.0,
+            emit_jitter: 0.0,
             emission: EmissionClock::Legacy,
             age_frames: 0.0,
             emit_window_frames: window,
@@ -6006,18 +6025,49 @@ mod tests {
     }
 
     // An unbatched generator authoring 299 particles on a 30-frame period with a 60-frame life.
-    // Under weat/ the reference scales the count by 0.3 (Idle VA 0x1004A750), so the steady
-    // state is two emissions' worth of drops, not 598.
+    // Under weat/ the reference scales the count by 0.3 (Idle VA 0x1004A750) and runs the loop
+    // inclusively, so the steady state is two bursts of 90 drops, not 600.
     #[test]
     fn weather_container_thins_an_unbatched_count() {
         const AUTHORED: u32 = 299;
-        const SCALED: usize = 89;
+        const SCALED: usize = 90;
         let mut g = live(def(60.0, 30.0, AUTHORED), f32::MAX);
         g.weather_container = true;
         advance(&mut g, 30.0);
         assert_eq!(g.particles.len(), SCALED);
         advance(&mut g, 30.0);
         assert_eq!(g.particles.len(), 2 * SCALED);
+    }
+
+    // The wait after each burst is the period plus a whole number of frames below the variance:
+    // ~1s2's 35 and 10 give 35..=44 frames between bursts.
+    #[test]
+    fn emission_variance_spreads_the_wait_between_bursts() {
+        let mut d = def(1.0, 35.0, 0);
+        d.emission_variance = 10.0;
+        let mut g = live(d, f32::MAX);
+        g.auto_run = true;
+        let mut bursts = Vec::new();
+        for frame in 0..4000 {
+            let before = g.elements_emitted;
+            advance(&mut g, 1.0);
+            if g.elements_emitted != before {
+                bursts.push(frame);
+            }
+        }
+        let gaps: Vec<i32> = bursts.windows(2).map(|w| w[1] - w[0]).collect();
+        assert!(gaps.iter().all(|gap| (35..=44).contains(gap)), "{gaps:?}");
+        assert!(gaps.contains(&35) && gaps.contains(&44));
+        let mean = gaps.iter().sum::<i32>() as f32 / gaps.len() as f32;
+        assert!((mean - 39.5).abs() < 1.0, "mean wait {mean}");
+
+        let mut fixed = live(def(1.0, 35.0, 0), f32::MAX);
+        fixed.auto_run = true;
+        assert_eq!(
+            emission_jitter(&mut fixed),
+            0.0,
+            "no variance keeps the authored period"
+        );
     }
 
     // Beaucedine's weat/snow `~1sn` (DAT 211): batched, ppe 249, period 20, life 70, base

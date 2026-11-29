@@ -373,6 +373,9 @@ impl PositionVariance {
     // `base + variance * u^(1/3)` (ParticleGeneratorSettings.kt getOffset), a solid ball with
     // uniform density rather than uniform radius.
     pub fn offset(&self, unit_radius: f32, yaw: f32, pitch: f32) -> [f32; 3] {
+        if self.offsets_batched_element {
+            return self.op_07_offset(unit_radius, yaw, pitch);
+        }
         let r = self.max_radius() * unit_radius;
         let (sp, cp) = pitch.sin_cos();
         let (sy, cy) = yaw.sin_cos();
@@ -380,6 +383,21 @@ impl PositionVariance {
             r * cp * cy * self.axis_scale[0],
             r * sp * self.axis_scale[1],
             r * cp * sy * self.axis_scale[2],
+        ]
+    }
+
+    // Op 0x07 in the pinned executable: r = base + rv * u, and (r, 0, 0) turned by `pitch` and
+    // `yaw`, so X is the polar axis; then each axis takes its scale
+    // (docs/particle-weather-sheet-population-observations-20261129.json spread_op_0x07). The
+    // authored Z/Y rotation after the scales is not applied: the observed DATs author zero.
+    fn op_07_offset(&self, unit_radius: f32, yaw: f32, pitch: f32) -> [f32; 3] {
+        let r = self.base_radius + self.radius_variance * unit_radius;
+        let (sb, cb) = pitch.sin_cos();
+        let (sa, ca) = yaw.sin_cos();
+        [
+            r * cb * self.axis_scale[0],
+            r * sb * sa * self.axis_scale[1],
+            -r * sb * ca * self.axis_scale[2],
         ]
     }
 }
@@ -6615,6 +6633,30 @@ mod tests {
         );
         assert!((len(pv.offset(1.0, 1.0, 0.5)) - 24.0).abs() < 1e-4);
         assert!((len(pv.offset(0.5, -2.0, 1.2)) - 12.0).abs() < 1e-4);
+    }
+
+    // Op 0x07: the radius starts at the base, X is the polar axis, and the scales stretch each
+    // axis after the turn.
+    #[test]
+    fn op_07_spread_puts_the_polar_axis_on_x() {
+        let pv = PositionVariance {
+            radius_variance: 20.0,
+            base_radius: 4.0,
+            axis_scale: [3.0, 0.8, 1.0],
+            offsets_batched_element: true,
+        };
+        let close = |a: [f32; 3], b: [f32; 3]| a.iter().zip(b).all(|(x, y)| (x - y).abs() < 1e-4);
+        assert!(
+            close(pv.offset(0.0, 1.0, 0.0), [12.0, 0.0, 0.0]),
+            "u=0 sits at the base radius"
+        );
+        assert!(
+            close(pv.offset(1.0, 0.7, 0.0), [72.0, 0.0, 0.0]),
+            "pitch 0 is the +X pole"
+        );
+        let half_pi = std::f32::consts::FRAC_PI_2;
+        assert!(close(pv.offset(0.5, half_pi, half_pi), [0.0, 11.2, 0.0]));
+        assert!(close(pv.offset(0.5, 0.0, half_pi), [0.0, 0.0, -14.0]));
     }
 
     #[test]
