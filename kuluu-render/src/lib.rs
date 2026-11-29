@@ -701,6 +701,8 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
                 .chain()
                 .in_set(ActorPresentationSet::Attachments)
                 .after(nameplate::update_nameplates_system)
+                // A despawned actor takes its plate on the same frame, never a frame later.
+                .after(sync_entities_system)
                 .run_if(resource_exists::<EntityMesh>),
         );
 
