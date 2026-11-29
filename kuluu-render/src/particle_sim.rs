@@ -360,9 +360,11 @@ fn d3m_draw_path(tex: &Option<Handle<Image>>) -> D3mDrawPath {
 // CMoD3mElem.cpp CMoD3mElem::DoMMBDraw — DoMMBDraw forces the ignore-texture-alpha table at this blend byte,
 // whatever the render-state bit says.
 const D3M_MMB_FORCE_IGNORE_TEXTURE_ALPHA_BLEND_BYTE: u8 = 0x64;
-// CMoD3m.cpp CMoD3m::Draw — at blend byte 0x44 a TEXTUREFACTOR alpha at or above 0x7F is promoted to
-// 0xFF before the stage math. DoMMBDraw carries no such promotion.
-const D3M_TFACTOR_PROMOTE_BLEND_BYTE: u8 = 0x44;
+// On the D3m path, blend byte 0x44 changes two things. A TEXTUREFACTOR alpha at or above 0x7F is
+// promoted to 0xFF before the stage math, and a D3m with no textured subset draws stage 0 alpha
+// as MODULATE2X instead of MODULATE4X. The MMB path does neither
+// (docs/particle-mesh-stage-tables-observations-20261129.json, draw_paths).
+const D3M_BLEND_BYTE_44: u8 = 0x44;
 const D3M_TFACTOR_PROMOTE_MIN: f32 = 0x7F as f32 / u8::MAX as f32;
 const D3M_TFACTOR_PROMOTED: f32 = 1.0;
 
@@ -426,9 +428,14 @@ pub(crate) fn ignores_texture_alpha(def: &ParticleGeneratorDef, path: D3mDrawPat
             && def.blend_byte == D3M_MMB_FORCE_IGNORE_TEXTURE_ALPHA_BLEND_BYTE)
 }
 
+/// Whether a textureless D3m takes the halved alpha gain of blend byte 0x44.
+pub(crate) fn d3m_untextured_alpha_2x(def: &ParticleGeneratorDef, path: D3mDrawPath) -> bool {
+    path == D3mDrawPath::D3mUntextured && def.blend_byte == D3M_BLEND_BYTE_44
+}
+
 fn tfactor_alpha(def: &ParticleGeneratorDef, path: D3mDrawPath, alpha: f32) -> f32 {
     if matches!(path, D3mDrawPath::D3m | D3mDrawPath::D3mUntextured)
-        && def.blend_byte == D3M_TFACTOR_PROMOTE_BLEND_BYTE
+        && def.blend_byte == D3M_BLEND_BYTE_44
         && alpha >= D3M_TFACTOR_PROMOTE_MIN
     {
         D3M_TFACTOR_PROMOTED
@@ -6358,6 +6365,17 @@ mod tests {
             ]
         }
 
+        // The textureless D3m table at blend byte 0x44: one stage, MODULATE2X on both lanes.
+        fn retail_untextured_alpha_2x(d: Vec4, f: Vec4) -> [f32; 4] {
+            let d = d.min(Vec4::ONE);
+            [
+                (STAGE_MODULATE_2X * d.x * f.x).min(1.0),
+                (STAGE_MODULATE_2X * d.y * f.y).min(1.0),
+                (STAGE_MODULATE_2X * d.z * f.z).min(1.0),
+                (STAGE_MODULATE_2X * d.w * f.w).min(1.0),
+            ]
+        }
+
         // NonZeroTwoTSS: rgb = 4*D*T*F, alpha = 8*D.a*T.a*F.a below saturation. A template
         // colour of 0.25 is a D3m byte-64 vertex — stage 0's MODULATE2X already folded in by
         // the /128 normalise.
@@ -6459,6 +6477,26 @@ mod tests {
             assert!((out[3] - (STAGE_MODULATE_4X * stored * factor).min(1.0)).abs() < 1e-6);
         }
 
+        // At blend byte 0x44 a textureless D3m drops stage 0 alpha to MODULATE2X: alpha is
+        // 2 x Da x Fa, half the shared table. Colour keeps MODULATE2X.
+        #[test]
+        fn d3m_untextured_at_blend_44_halves_the_alpha_gain() {
+            let d = Vec4::splat(0.25);
+            let f = Vec4::splat(0.5);
+            let shared = retail_stages(D3mDrawPath::D3mUntextured, false, d, Vec4::ONE, f);
+            let half = retail_untextured_alpha_2x(d, f);
+            assert_eq!(half[..3], shared[..3]);
+            assert!((half[3] - STAGE_MODULATE_2X * 0.25 * 0.5).abs() < 1e-6);
+            assert!((shared[3] - 2.0 * half[3]).abs() < 1e-6);
+            let mut def = def(1.0, 1.0, 1);
+            def.blend_byte = D3M_BLEND_BYTE_44;
+            assert!(d3m_untextured_alpha_2x(&def, D3mDrawPath::D3mUntextured));
+            assert!(!d3m_untextured_alpha_2x(&def, D3mDrawPath::D3m));
+            assert!(!d3m_untextured_alpha_2x(&def, D3mDrawPath::MmbUntextured));
+            def.blend_byte = 0x03;
+            assert!(!d3m_untextured_alpha_2x(&def, D3mDrawPath::D3mUntextured));
+        }
+
         // DoD3mDraw untextured: MMB colours are raw byte/255 (no upload doubling), so the same
         // identity inputs land at half the D3m brightness — 0.504 rgb, saturated alpha.
         #[test]
@@ -6533,7 +6571,7 @@ mod tests {
             assert_eq!(promote(0x44, D3mDrawPath::D3m, just_under), just_under);
             assert_eq!(promote(0x44, D3mDrawPath::Mmb, at_threshold), at_threshold);
             assert_eq!(promote(0x03, D3mDrawPath::D3m, at_threshold), at_threshold);
-            let promote_byte = D3M_TFACTOR_PROMOTE_BLEND_BYTE;
+            let promote_byte = D3M_BLEND_BYTE_44;
             assert_eq!(
                 promote(promote_byte, D3mDrawPath::D3mUntextured, at_threshold),
                 D3M_TFACTOR_PROMOTED,
@@ -9542,17 +9580,16 @@ mod tests {
 
     // Read off the shipped f_ro DAT: the lunar halo sheet `kasa` is a DXT3 whose alpha is
     // entirely the nibble 7/8 dithered-opaque pair (ffxi-dat/examples/dat-sky-alpha-histogram.rs
-    // on zone files 210/331). The plain particle converter only applies the shared alpha remap;
-    // only the celestial converter undithers and expands it to the authored half-step. Skips
-    // without a retail install.
+    // on zone files 210/331). The plain particle converter keeps the stored nibbles; only the
+    // celestial converter undithers them to the authored half-step. Skips without a retail
+    // install.
     #[test]
     fn zone_210_halo_sheet_is_dithered_and_only_the_celestial_converter_resolves_it() {
         const F_RO: u32 = 210;
         const HALO_TEX: [u8; 4] = *b"kasa";
         const DITHER_LO: u8 = 0x77;
         const DITHER_HI: u8 = 0x88;
-        // 0x80's recovered mean is 127.5, which no 8-bit alpha holds; the remap doubles that
-        // to a 254/255 split (ffxi-dat/src/texture.rs apply_ffxi_alpha_remap).
+        // 0x80's recovered mean is 127.5, which no 8-bit alpha holds, so it splits 127/128.
         const RESOLVED_RESIDUAL_MAX: u8 = 1;
 
         let Some(bytes) = zone_bytes(F_RO) else {
@@ -9580,27 +9617,23 @@ mod tests {
         let plain = images.add(decoded_texture_to_image(&tex));
         let sky = images.add(decoded_sky_texture_to_image(&tex));
 
-        // The plain D3M path never undithers, but it does apply the shared alpha
-        // remap (dat_d3m::convert): each stored nibble lands on its remapped value
-        // and nothing between them.
+        // The plain D3M path never undithers and keeps the stored alpha (dat_d3m::convert):
+        // both stored nibbles survive and nothing between them.
         let mut plain_alpha: Vec<u8> = image_alpha(&images, &plain);
         plain_alpha.sort_unstable();
         plain_alpha.dedup();
-        let remapped_lo = ffxi_dat::texture::ffxi_alpha_remap(DITHER_LO);
-        let remapped_hi = ffxi_dat::texture::ffxi_alpha_remap(DITHER_HI);
         assert_eq!(
             plain_alpha,
-            [remapped_lo, remapped_hi].to_vec(),
-            "the shared converter applies the alpha remap to both nibbles and no undither"
+            [DITHER_LO, DITHER_HI].to_vec(),
+            "the shared converter keeps both stored nibbles and does not undither"
         );
 
         let sky_alpha = image_alpha(&images, &sky);
         let spread =
             sky_alpha.iter().max().expect("non-empty") - sky_alpha.iter().min().expect("non-empty");
-        // The celestial path still expands: the undithered mean 127.5 doubles to a 254/255 split.
-        let lo = ffxi_dat::texture::ffxi_alpha_remap(DITHER_LO);
         assert!(
-            spread <= RESOLVED_RESIDUAL_MAX && *sky_alpha.iter().min().expect("non-empty") > lo,
+            spread <= RESOLVED_RESIDUAL_MAX
+                && *sky_alpha.iter().min().expect("non-empty") > DITHER_LO,
             "the celestial converter left alpha spread {spread}"
         );
     }

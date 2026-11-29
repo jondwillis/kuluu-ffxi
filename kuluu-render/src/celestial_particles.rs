@@ -499,7 +499,7 @@ mod tests {
         use crate::particle_sim::spawn_zone_particle_generator;
         use ffxi_dat::d3m::{D3m, D3mVertex};
         use ffxi_dat::particle_gen::ParticleMeshKind;
-        use ffxi_dat::texture::{ffxi_alpha_remap, DecodedTexture, TexFormat};
+        use ffxi_dat::texture::{DecodedTexture, TexFormat};
 
         const MESH_ID: [u8; 4] = *b"kasa";
         const TEXTURE_NAME: &[u8; 16] = b"moon    kasa    ";
@@ -507,9 +507,8 @@ mod tests {
         const DITHER_LO: u8 = 0x77;
         const DITHER_HI: u8 = 0x88;
         const SIDE: u32 = 8;
-        /// 0x80's recovered mean is 127.5, which no 8-bit alpha holds; the remap doubles that to
-        /// a 254/255 split. One step is the floor, not a slack tolerance.
-        /// texture.rs
+        /// 0x80's recovered mean is 127.5, which no 8-bit alpha holds, so it splits 127/128.
+        /// One step is the floor, not a slack tolerance.
         const RESOLVED_RESIDUAL_MAX: u8 = 1;
 
         let mut rgba = Vec::with_capacity((SIDE * SIDE * 4) as usize);
@@ -573,7 +572,9 @@ mod tests {
                     .get(&handle)
                     .and_then(|i| i.data.clone())
                     .expect("the bound texture carries its texels")
-                    .as_chunks::<4>().0.iter()
+                    .as_chunks::<4>()
+                    .0
+                    .iter()
                     .map(|p| p[3])
                     .collect()
             };
@@ -600,7 +601,7 @@ mod tests {
         let min = *celestial.iter().min().expect("non-empty");
         let max = *celestial.iter().max().expect("non-empty");
         assert!(
-            max - min <= RESOLVED_RESIDUAL_MAX && min > ffxi_alpha_remap(DITHER_LO),
+            max - min <= RESOLVED_RESIDUAL_MAX && min > DITHER_LO,
             "the celestial spawn bound a still-dithered sheet: alpha {min}..{max}"
         );
 
@@ -624,8 +625,7 @@ mod tests {
         }
         let plain = bound_alpha(&plain_mats, &plain_images);
         assert!(
-            plain.contains(&ffxi_alpha_remap(DITHER_LO))
-                && plain.contains(&ffxi_alpha_remap(DITHER_HI)),
+            plain.contains(&DITHER_LO) && plain.contains(&DITHER_HI),
             "every other generator set must keep the stipple"
         );
     }

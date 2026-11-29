@@ -1,0 +1,84 @@
+{
+ "date": "2026-11-29",
+ "bead": "kuluu-next-fk50.64",
+ "observer": "implement-6500-r15",
+ "scope": "How the pinned reference creates and fills GPU textures from DAT image chunks (kind 0x20) for each stored format, whether any texel alpha is changed on upload, how MMB vertex diffuse reaches the vertex buffer, and which alpha-test states the zone, particle, actor and UI draw paths use. Behavior descriptions and interoperability layouts only; no recomp output is reproduced.",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 (clean)",
+  "app_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+  "game": "30261102_0",
+  "ffximain_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "ffximain_unpacked_sha256_prefix": "9ffe724cc88e61a1",
+  "static_sources": [
+   "build/reference-november/generated/all/funcs_*.c (instruction comments only)",
+   "build/reference-november/generated/FFXiMain.unpacked.dll (format tables, jump tables)",
+   "build/reference-november/runtime/portable/d3d8.c (host D3D8 layer: CreateTexture, LockRect/UnlockRect upload the guest bytes unchanged; draw-log fields)"
+  ],
+  "live_session": {
+   "profile": "launcher baseline (artifacts/fk50.64-r15/live/reference/launches/baseline-qputh_9l), effective-settings match=true, 1280x720, FFXI_DRAWLOG on",
+   "account": "sv3ref1114 / Surveythrr (charid 13), control port 54363",
+   "scenario": "Beaucedine Glacier (111) at (-247.911, -79.723, 260.207), rot 248, as stored. Scan 1 under no weather; '!setweather 13', wait 25 s, one draw log and scan 2; '!setweather 0'.",
+   "cleanup": "weather restored to none, normal shutdown, account offline, chars row unchanged (5:111:100:-247.911:-79.723:260.207:248:0:0 before and after)"
+  },
+  "evidence": [
+   "artifacts/fk50.64-r15/vbquad-response.json, vbquad-bliz-response.json (MMB quad vertex-buffer scan)",
+   "artifacts/fk50.64-r15/texcopy-response.json (smok level-0 surface bytes against the DAT payload)",
+   "artifacts/fk50.64-r15/drawlog-bliz.txt (draw log under Blizzards)",
+   "artifacts/fk50.64-r9/ref/drawlog/*.txt (implement-6500-r9 draw logs, zone 111, baseline)",
+   "artifacts/fk50.64-r15/scripts/ (asm.py VA reader, pe.py table reader, texscan.py DAT texture classifier, vbquad.lua, texcopy.py + texcopy_template.lua, ref.py/common.py/req.py driver)"
+  ]
+ },
+ "contracts": {
+  "dat_image_chunk_header": {
+   "kind": "interoperability (DAT chunk kind 0x20)",
+   "layout": "+0x00 flag byte; +0x01 16-byte name; +0x11 40-byte info block: +4 width (i32), +8 height (i32), +0x0E bit count (u16: 4, 8, 16, 24, 32), +0x24 low byte = destination depth (0x10, 0x18, 0x20). Payload starts at +0x39.",
+   "flag_byte": "kind = (flag >> 4) & 7; DXT-capable = flag bit 7. Kind 2 (0xA1) = DXT payload only. Kinds 0, 1, 3 (0x81, 0x91, 0xB1) = raw payload; kind 3 first carries one u32 whose low nibble is a per-texture compression level.",
+   "dxt_payload": "Fourcc '1TXD'..'5TXD' (DXT1..DXT5 byte-reversed), u32 byte size, u32 row-of-blocks pitch, then the blocks.",
+   "raw_payload": "Bit count 4: 16 palette entries then (w*h+1)/2 bytes. Bit count 8: 256 palette entries then w*h bytes. Palette entry size follows the destination depth (2, 3 or 4 bytes; 4 = B,G,R,A). Bit count 16/24/32: w*h*2/3/4 bytes. Rows are stored bottom-up. If DXT-capable, a DXT fourcc may follow the raw pixels.",
+   "provenance": "Chunk handler VA 0x1001d800, header parse 0x1001d940-0x1001db80 (jump table 0x1001db84, fourcc tables 0x103521cc and 0x103521e0). Sampled data: 1,247 0xA1 DXT3 and 180 0xB1 8-bit palettized textures over 33 zone DATs (texscan.py); no appended DXT payload after 0xB1 pixels; no 0xA1 with a non-DXT fourcc."
+  },
+  "texture_creation_and_fill": {
+   "behavior": [
+    "Every kind-0x20 resource builds one texture object in the shared texture list (VA 0x1001d871-0x1001d8b4). The object is created at 0x10039a80 and filled at 0x10039e50, immediately or from the deferred queue at 0x1003abb0.",
+    "DXT payload (0xA1, or an appended fourcc when the device reports DXT1/DXT3 support): created as D3DFMT_DXT1 (fourcc 1TXD) or D3DFMT_DXT3 (3TXD) through the linked D3DX texture-requirements and create helpers (0x10039cc7-0x10039d53, 0x10039c20-0x10039cc2). Level 0 is loaded from the payload with the source format taken from table 0x10352c94 (DXT1..DXT5), filter NONE, no colour key (0x1003a808-0x1003a86a). Same format, so the blocks are copied unchanged. DXT2/4/5 payloads get no 2D texture.",
+    "Raw payload (0x81, 0x91, 0xB1): a temporary texture of the destination depth (0x20 -> D3DFMT_A8R8G8B8 0x15, 0x18 -> R8G8B8 0x14, 0x10 -> A1R5G5B5 0x19) is filled on the CPU (0x10039e84-0x1003a3df). 4- and 8-bit sources copy the palette entry's bytes unchanged into each texel, reading rows bottom-up. 32-bit sources copy B,G,R,A unchanged. 24-bit sources get alpha 0x80. The 16-bit branch was not characterised (no sampled data).",
+    "The final texture is either A8R8G8B8 or DXT3 (DXT1 for destination depth 0x10). Choice (0x10039b43-0x10039bdb): level nibble 9 or a set flag at 0x10457c60 keeps A8R8G8B8; nibble 0 compresses; otherwise the nibble is compared with the texture-compression setting at 0x10457c80 (nibble <= setting keeps A8R8G8B8). Level 0 is copied from the temporary texture with filter NONE; for DXT3 the linked D3DX library quantizes alpha to 4 bits.",
+    "Mip levels above 0 are box-filtered from the level before (filter 5, 0x1003a8c6-0x1003a8fd). The level count is 1 or 2 by a config getter (0x10039850-0x10039864) and 1 for textures narrower or shorter than 32 (0x10039b17-0x10039b28). A host addon patch group 'mipmap' can force 6; baseline loads no addons.",
+    "No branch doubles, shifts or thresholds texel alpha. The only alpha writes are the raw copy, the 24-bit constant 0x80 and the 0x80000000 placeholder for a missing payload (0x1003a537).",
+    "Texture objects carry no alpha-test state. Alpha test is a render state of each draw path (see alpha_test)."
+   ],
+   "live_check": "The weat/bliz smok level-0 surface (64x64 DXT3) is a 4096-byte guest heap block identical byte for byte to the DAT 211 payload (texcopy-response.json: 1 copy, identical true). Draw logs show the smok texture as fmt 0x33545844 (DXT3). Under Blizzards every non-render-target draw samples DXT1 or DXT3; A8R8G8B8 appears only on 1280x720 render targets (drawlog-bliz.txt).",
+   "scope_note": "The loader is shared by particle (effe/syst parents set object flag 0x100, which the creation and fill code does not read), zone MMB and UI textures. Actor textures were not traced."
+  },
+  "mmb_vertex_upload": {
+   "behavior": "The zone MMB loader (VA 0x101712a0) decrypts the MMB in place, then copies each piece's 36-byte FVF 0x152 vertices (position, normal, D3DCOLOR diffuse, one UV) into a static vertex buffer nine dwords at a time, unchanged (0x10171b38-0x10171b66 and 0x10172064-0x10172092). The MMB-fallback particle element draws from that buffer (implement-6500-r11).",
+   "live_check": "Guest memory holds two 144-byte vertex-buffer blocks with the smok quad (+-2, +-2, 0; UV 0..1) and the two decrypted MMB source pieces ('smoke'). All four vertices of all four copies carry diffuse 0x80808080, before and after Blizzards drew 18 smok quads through the generic element mesh path (stack 10185201 10185216). No doubled copy exists.",
+   "contrast": "D3m (0x1F) meshes double their vertex colour bytes on first preparation (implement-6500-r11). MMB meshes do not."
+  },
+  "alpha_test": {
+   "zone_mmb": "Default state 0x1017cd65-0x1017ce36: ALPHAFUNC GREATER, ALPHAREF 0x60, SRCBLEND SRCALPHA, DESTBLEND INVSRCALPHA. Per model, name byte 0 selects the mode (0x1017c6a5-0x1017c6c5, applied at 0x1017efa4-0x1017f03c): '_' -> ALPHATESTENABLE on, WRAP; '#' -> test off, CLAMP; any other -> test off, WRAP. Per piece, bit 31 of the vertex-count word (stored at 0x101717bf, tested at 0x1017f0bc) -> ALPHABLENDENABLE on and ZWRITEENABLE off; else blend off, z write on. Live stage 0: colour MODULATE2X(TEXTURE, CURRENT), alpha MODULATE4X(TEXTURE, CURRENT); CURRENT at stage 0 is the vertex diffuse (lighting off).",
+   "zone_mmb_rule": "Fragment alpha = sat(4 x Ta x Da), Ta = stored texel alpha / 255, Da = vertex alpha / 255. A '_' model keeps the fragment when that alpha x 255 > 96. With Da = 0x80: stored alpha >= 48 passes (DXT3 nibble >= 3).",
+   "particle_generic_mesh": "ALPHATESTENABLE on with ALPHAFUNC ALWAYS (draw logs): no cutout.",
+   "particle_batched_sprites": "ALPHAFUNC ALWAYS (stack 10043fde).",
+   "other_logged_paths": "Stacks 1002e74b/1002eb07 (not identified here, likely actors): GREATER 0x45. UI stack 10120d26: GREATER 0, stage alpha MODULATE2X(TEXTURE, DIFFUSE), vertex alpha 0x80 is the neutral value."
+  }
+ },
+ "kuluu_comparison": {
+  "rule": "The reference never rescales texel alpha. Every 'x2' lives in the draw path's stage table (MODULATE2X/4X) or its vertex colour.",
+  "consumers": [
+   {"path": "kuluu-render/src/dat_d3m.rs convert (apply_ffxi_alpha_remap, line 75) -> particle_sim.rs element textures -> ffxi_particle.wesl", "finding": "needs-fix. The shader already applies the reference stage gains, so the doubled texel counts the x2 twice. Palettized sheets are doubled twice more (decode plus remap)."},
+   {"path": "kuluu-render/src/zone_texture.rs convert (ffxi_alpha_remap, line 96) -> dat_mmb.rs zone MMB and zone_clouds.rs star dome; ffxi-dat/src/mmb.rs VERTEX_ALPHA_DIVISOR = 127.5; zone_ffxi.wesl", "finding": "DXT textures: the remap plus the half divisor equals sat(4 Ta Da) except the raw < 16 floor and saturation before the vertex multiply (inside tolerance). Palettized (AlphaScale::Doubled) textures get the remap on top of the decode doubling: 8 x Ta x Da, needs-fix."},
+   {"path": "ffxi-dat/src/texture.rs decode_palettized (AlphaScale::Doubled)", "finding": "needs-fix. The reference copies the palette alpha byte unchanged; the RVA 0x39FF2 it cites is that unchanged copy."},
+   {"path": "ffxi-dat/src/texture.rs CUTOUT_TRANSPARENT_MAX / zone_texture.rs has_cutout_alpha / ffxi_actor_render.rs:3369", "finding": "No reference counterpart. Reference cutout is the per-model alpha test above. dat_mmb.rs submesh_alpha_mode already uses '_' and Mask(0.375) = 96/255. Keep that threshold on sat(4 Ta Da)."},
+   {"path": "kuluu-render/src/moon_material.rs:136, kuluu-render/src/hud/conquest_map.rs:217", "finding": "undecided. Their reference stage tables were not read here; each must take stored alpha and apply its own table's gain."},
+   {"path": "zone_texture.rs decoded_canopy_texture_to_image, dat_vos2.rs converter, lens_flare.rs", "finding": "Already stored alpha; consistent with this rule."}
+  ],
+  "prediction_r9_smok": "Reference per-quad alpha = sat(4.02 x Fa x Ta), Fa = life track 'snow' (<= 0.22), Ta <= 136/255. Kuluu now uses min(2 Ta, 1) for Ta: 2x everywhere except the nibble-8 centre (1.875x). Peak at the blob centre: reference 0.47, Kuluu now 0.88. With stored texel alpha, Kuluu equals the reference formula: k = 4.02 x Fa = 0.56-0.66 at Fa 0.14-0.165 (r9 measured 0.55-0.64). The solved sheet should fall from about 0.79 to about 0.40-0.45 (reference 0.43)."
+ },
+ "unresolved": [
+  "Which branch (A8R8G8B8 or DXT3) the baseline takes for 0xB1 palettized textures: no palettized texture was identified in the logged frames. Alpha scale is the same either way; DXT3 adds 4-bit quantization.",
+  "16-bit raw source conversion: not characterised (no sampled data).",
+  "Stage tables of the moon, UI map and actor paths were not read; their consumers stay undecided.",
+  "The value of the texture-compression setting at 0x10457c80 in the baseline profile was not read live."
+ ]
+}

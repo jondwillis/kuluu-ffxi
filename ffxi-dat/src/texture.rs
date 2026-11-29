@@ -73,8 +73,9 @@ pub const CUTOUT_TRANSPARENT_MAX: u8 = 16;
 /// resolving it, and posterized the 8-bit formats — the BGRA32 `fine`/`suny` sky canopies
 /// carry a smooth 0-255 alpha ramp — down to nine levels (kuluu-u5mm).
 ///
-/// Every consumer of a decoded texture's alpha has to apply this — a moon sprite whose
-/// alpha peaks at 0x88 draws at half its authored opacity otherwise.
+/// The reference uploads texel alpha unchanged and applies its 2x/4x gains in the texture
+/// stages (docs/texture-alpha-upload-observations-20261129.json). Apply this remap only
+/// where a Kuluu shader does not already apply those gains.
 #[inline]
 pub fn ffxi_alpha_remap(raw: u8) -> u8 {
     if raw < CUTOUT_TRANSPARENT_MAX {

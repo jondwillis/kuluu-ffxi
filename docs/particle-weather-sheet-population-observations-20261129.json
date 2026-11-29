@@ -1,0 +1,123 @@
+{
+  "date": "2026-11-29",
+  "bead": "kuluu-next-fk50.64",
+  "observer": "implement-6500-r13",
+  "scope": "Why the reference draws about 10 weat/bliz ~1s2 (mesh 'smok') quads per frame at the Beaucedine r9 spot. Covers the unbatched emission count and period under weat/, element life and its per-frame decrement, the spawn-offset shape of creation op 0x07, the velocity frame, and the culls before draw. Behavior descriptions and DAT field layouts only; no recomp output is reproduced.",
+  "reference": {
+    "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 (clean)",
+    "game": "30261102_0",
+    "ffximain_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+    "reference_root": "build/reference-november",
+    "static_sources": [
+      "build/reference-november/generated/all/funcs_*.c (instruction comments only, indexed locally as artifacts/fk50.64-r13/all.asm)",
+      "build/reference-november/generated/FFXiMain.unpacked.dll (float constants, jump tables, math-object vtable)"
+    ],
+    "live_corroboration": "artifacts/fk50.64-r9/ref/drawlog/*.txt (implement-6500-r9, 2026-11-28; launcher baseline profile, effective-settings match=true, fps divisor 2, 1280x720; zone 111, Shadecheck at (-247.9, -79.7, 260.2) heading 0, default camera). 22 settled Blizzards frames (bliz60*, noon-bliz60*, seq*), 225 smok draws.",
+    "evidence": [
+      "artifacts/fk50.64-r13/scripts/smok.py (per-log smok draw count and camera-space centres)",
+      "artifacts/fk50.64-r13/scripts/popsim.py (behavior model of the rules below; Kuluu-shape and drift-direction switches)",
+      "artifacts/fk50.64-r13/scripts/r.sh (prints the local instruction index between two VAs)",
+      "artifacts/fk50.64-r9/scripts/genops.py 211 bliz '~1s2' '~1s1' (DAT op dump used for the generator parameters)"
+    ],
+    "related_specifications": [
+      "docs/item-use-particle-lifetime-observations.json (ordinary countdown, inclusive count loop, density bits; this record extends it to weat/)",
+      "docs/particle-mesh-stage-tables-observations-20261129.json (r11, ~1s2 draw tables)",
+      "docs/particle-environment-light-op90-observations-20261129.json (r10, ~1s2 colour)"
+    ],
+    "live_trial": "none; static reading plus the stored r9 logs decided the question. No leases, fixture, weather or clock changes."
+  },
+  "generator_under_test": {
+    "dat": "zone 111 weather DAT 211 (ROM/0/72.DAT), weat/bliz/~1s2",
+    "header": "flags u32 at body+0x68 = 0x00001022: count field (low 9 bits) 34, auto-start bit 0x1000; batched bit 0x20000000 clear; singleton bit 0x400 clear. Period field u16 at body+0x66 = 34. Period variance u16 at body+0x64 = 10.",
+    "creation_ops": "01 (setup 0x04000201, link 'smok', base (0,0,10), link kind 0x0B, base life 90, life bound 0) | 02 velocity (-0.2, -0.03, 0.005) | 07 spread radius 20, base radius 0, scales (3, 0.8, 1), authored angles 0, 0 | 09 zero | 0f quad scale (7, 3, 1) | 1e blend 0x44 | 16 colour 0x808080 | 90 | 2d alpha track 'snow'",
+    "per_frame_ops": "0e (age fraction) | 02 (integrate position) | 03 accel (-0.006, 0, 0) | 50 | 1b (alpha from track). None of them ends a particle early."
+  },
+  "contracts": {
+    "weather_density_bits": {
+      "rule": "At generator construction an internal byte gets bits 0x01 (count scaling) and 0x02 (clock scaling) when the generator or any ancestor resource is named 'weat', or when an ancestor header word has bit 31 set. The walk starts at the generator and stops at the self-parented root. Every generator under weat/ therefore carries both bits, whatever its name.",
+      "tilde_names": "A generator whose name starts with '~' first sets the byte to ((second character - '0') with bit 0x04 cleared) | 0x80, unless its parent resource kind (low 7 bits) is 0x3D. So '~1..' names set bit 0x01 even outside weat/. The weat/ walk then ORs 0x83 as above.",
+      "vas": "0x10047d74-0x10047dc2 (tilde initialiser), 0x10047dc9-0x10047e18 (ancestry walk and OR 0x83)"
+    },
+    "density_factor": {
+      "rule": "A global float, 1.0 by default, set by in-game config id 59 through the config callback table. A separate global flag forces 1.0. Elements of generators with internal bit 0x80 are not drawn while the factor is 0.",
+      "value_in_r9": "1.0 inferred: the population model below with 1.0 predicts the logged draw count within one standard error; 0.5 would predict about 3 and 2.0 about 36.",
+      "vas": "getter 0x10002d80, default store 0x10017919, setter 0x10002d70 via config case 0x101abcce (id 59), draw gate 0x10040bc0-0x10040bd7"
+    },
+    "unbatched_emission": {
+      "clock": "Each update subtracts dt x density from the countdown when bit 0x02 is set (no 10-frame cap). Without bit 0x02 it subtracts min(dt, 10). dt is the global frame delta in 60 Hz frames (2 per presented frame at fps divisor 2).",
+      "trigger": "Emit only while the countdown is strictly negative. After each burst add the next period and repeat while still negative.",
+      "period": "period = (u16 body+0x66) + 1 + random_mod(u16 body+0x64), integer frames. random_mod(n) is uniform in 0..n-1 (unsigned remainder), 0 for n = 0. ~1s2: 35..44 frames, mean 39.5.",
+      "count": "Burst = N + 1 elements, inclusive loop. N = trunc(count_field x density x 0.3) with bit 0x01 set, else N = count_field. ~1s2 at density 1.0: trunc(10.2) + 1 = 11.",
+      "batched_branch": "Flag 0x20000000 emits exactly one element per burst instead (the sheet carries its own sub-particles). The density clock still applies.",
+      "singleton_branch": "Flag 0x400, or base life 0, takes the earlier singleton branch, not this rule.",
+      "vas": "countdown and cap 0x1004a62d-0x1004a693, burst gates 0x1004a6a7-0x1004a6bc, batched one-element branch 0x1004a6be-0x1004a6d5, period re-arm and drain 0x1004a6da-0x1004a74e, density count loop 0x1004a750-0x1004a7a4, random_mod 0x1006bf60, constant 0.3 at 0x1032c15c, cap 10.0 at 0x1032acec"
+    },
+    "life": {
+      "rule": "Life = signed u16 at op-01 record +0x22 plus random_mod(record +0x24) when that bound is nonzero. Each update subtracts dt; the element ends when remaining life drops below 1. ~1s2: 90 frames, bound 0, so 45 updates at dt 2. Life is not scaled by weat/ or density.",
+      "vas": "life init 0x10051469-0x10051475, tick 0x10044b15-0x10044b37, normalised age 0x1004e450"
+    },
+    "spawn_position": {
+      "base": "Op 01 with setup bit 0x04000000 takes base (bx, by, bz), negates bz and transforms it by the inverse view matrix once, at creation. ~1s2: 10 units ahead of the camera along its view axis, in world space.",
+      "spread_op_0x07": "Layout from the op word: +0x04 f32 radius variance rv, +0x08 f32 base radius b, +0x0C/+0x10/+0x14 f32 axis scales (sx, sy, sz), +0x18 and +0x1C f32 authored angles (Z and Y rotation). Behaviour: r = b + uniform[0, rv); alpha, beta = uniform[-pi, pi) each; unit offset (r cos beta, r sin beta sin alpha, -r sin beta cos alpha). This is the vector (r, 0, 0) turned about world Y by beta, then about world X by alpha. Then each axis is multiplied by its scale, then the authored rotation is applied. The offset is added in world axes, not camera axes. The polar axis of the spread is X.",
+      "random_helpers": "uniform[0, x) = (rand mod 100000) x 1e-5 x x (0x1006bf80); uniform[-x, x) = ((rand mod 200000) x 1e-5 - 1) x x (0x1006bfd0).",
+      "vas": "base 0x100513df-0x10051450, op 0x07 0x10051f53-0x1005207c, rotation build 0x1006dcf0-0x1006dfe3 (vtable 0x1032d368 +0x58)"
+    },
+    "motion": {
+      "rule": "Velocity from op 02 is stored unrotated, in world axes. Each update adds velocity x dt to the position, then adds accel x dt to the velocity. Nothing re-anchors the element to the camera after creation.",
+      "r9_geometry": "The r9 view faces world +X, about 20 degrees down (view translation (260.20, 11.32, -264.78)). So ~1s2 velocity -0.2 X and accel -0.006 X carry each element toward the camera: about 42 units over its 90-frame life, also sinking on screen.",
+      "vas": "creation op 02 0x1005159d-0x100515e5, per-frame op 02 0x1004d74b-0x1004d783, per-frame op 0e 0x1004d6bd-0x1004d6ef"
+    },
+    "cull_before_draw": {
+      "rule": "The generic mesh path tests the mesh bounding box under world x view x projection before it draws. It skips the draw when every corner is outside the same plane: x > |w|, x < -|w|, y > |w|, y < -|w|, or z < -|w|. The last plane culls anything behind the camera, and in front closer than about half the near distance. There is no far-plane cull. ~1s2 quads are camera-facing 28 x 12, so a quad is drawn while any part is inside the side planes and it is in front of the camera.",
+      "vas": "call 0x10184d7a, outcode test 0x10183640-0x10183a55"
+    }
+  },
+  "observations": {
+    "answer": "The reference does not keep fewer ~1s2 elements alive. About 24.5 are alive at once, as in Kuluu (25.7). The reference draws about 10 because the elements drift toward the camera in world space. They then leave the frustum or pass behind the camera, and the CPU outcode test skips them. No second 0.5 scale, life scale or alpha cull exists on this path.",
+    "steady_population_formula": "alive = (trunc(count x density x 0.3) + 1) x (life - 1) / (mean period / density) = 11 x 89 / 39.5 = about 24.8 (simulated 24.5).",
+    "prediction_vs_r9": {
+      "model": "popsim.py defaults (reference rules above, pitch 20.6 deg, dt 2, 2800 sampled frames, 3 seeds)",
+      "predicted": "drawn 9.6 per frame (sd 3.1, range 1-21); camera-space depth mean 18.7, q10 3.1, q50 15.3, q90 39.9, fraction nearer than 5 units 0.17; y mean +4.0",
+      "logged": "drawn 10.2 per frame (sd 2.8, range 4-15, 22 frames); depth mean 19.0, q10 2.3, q50 14.7, q90 42.8, fraction nearer than 5 units 0.19; y mean +3.0; x -18.9..16.1",
+      "rejected_alternatives": "Halving the life to 45 frames fits the count (11.0) but not the near population (fraction nearer than 5 units 0.05 against 0.19). Drift away from the camera gives 19.9-22.1 drawn and depth mean 30-33, which is the parent's Kuluu model, not the reference. Changing pitch from 15 to 25 degrees moves the drawn mean by less than 0.1."
+    },
+    "other_weat_generators": "The count and clock rules apply to every unbatched, non-singleton generator under weat/, because the ancestry walk sets bits 0x01 and 0x02 for all of them. Batched ones (~1s1 flags 0x2000118f, ~1sn) emit one element per burst with the density clock, and the sub-particle walker halves their drawn records (already in Kuluu). The outcode cull applies to every element drawn through the generic mesh path. The toward-camera drift is specific to ~1s2's authored velocity and the r9 camera heading; another heading changes the visible fraction."
+  },
+  "kuluu_differences": [
+    {
+      "item": "Unbatched weat/ burst count",
+      "kuluu": "trunc(ppe x 0.3), floor 1, no closing iteration: 10 for ~1s2 (kuluu-render/src/particle_sim.rs emission_count, comment cites Idle VA 0x1004A750).",
+      "reference": "trunc(ppe x density x 0.3) + 1, inclusive loop: 11. No floor is needed because the +1 always emits at least one.",
+      "reason_class": "needs-fix",
+      "effect": "+10 % population; not the cause of the 2x opacity."
+    },
+    {
+      "item": "Period variance on the legacy weather clock",
+      "kuluu": "fixed frames_per_emission 35 (advance_generator legacy branch ignores emission_variance).",
+      "reference": "35 + random_mod(10): 35..44, mean 39.5.",
+      "reason_class": "needs-fix",
+      "effect": "-11 % emission rate. With the count fix the net rate is 0.278 against Kuluu 0.286 per frame."
+    },
+    {
+      "item": "Op 0x07 spread shape",
+      "kuluu": "ffxi-dat PositionVariance::offset puts the polar axis on Y: (r cos p cos y, r sin p, r cos p sin y), r = (rv + b) x u. The authored angles at +0x18/+0x1C are not parsed.",
+      "reference": "Polar axis X: (r cos beta, r sin beta sin alpha, -r sin beta cos alpha), r = b + rv x u, then scales, then the authored Z/Y rotation.",
+      "reason_class": "needs-fix",
+      "effect": "With ~1s2's X scale of 3, the reference spreads more elements far along X. Kuluu shape with reference rules predicts 8.4 drawn, depth q50 10.8 and y mean +1.7, against logged 10.2, 14.7 and +3.0."
+    },
+    {
+      "item": "Drift direction in the parent's Kuluu model",
+      "kuluu": "The parent's simulation drifted ~1s2 along camera forward (20.8 drawn, depth mean 29). Static reading of Kuluu suggests otherwise: weather generators take WORLD_PARTICLE_VEL_BASIS (1, -1, -1), so DAT -X maps to Bevy -X, which is toward a camera that faces +X.",
+      "reference": "Toward the camera at the r9 heading (world -X while the view faces +X).",
+      "reason_class": "undecided",
+      "effect": "If Kuluu's runtime also drifts toward the camera, its visible population already matches within about 10 %. The 2x sheet opacity then comes from per-quad alpha, quad size or draw path, not from population. Check at runtime before you change emission."
+    }
+  ],
+  "open_questions": [
+    "Kuluu runtime: log the camera forward and the view-space centres of live ~1s2 elements at (-247.9, -79.7, 260.2) heading 0. Expect about 25 alive, about 10 inside the frustum, and depth decreasing with age.",
+    "Config id 59 (density) has no identified menu option or registry key; the r9 value 1.0 is inferred from the fit, not read live. A live read of the density global would close it.",
+    "The generator float at +0x90 divides the first element of the spread matrix when nonzero. Its source and value for weather generators were not traced; the fit suggests it is 0 or 1 for ~1s2.",
+    "The parent-kind 0x3D exception for '~' names was not identified."
+  ]
+}

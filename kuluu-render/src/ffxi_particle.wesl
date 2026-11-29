@@ -76,6 +76,8 @@ const PATH_MMB_UNTEXTURED: f32 = 3.0;
 // The same table for additive sheets: the alpha-weighted sum is linearised as one value just
 // before blending (the San d'Oria Mog House hearth glow dn00).
 const PATH_MMB_UNTEXTURED_ADD: f32 = 4.0;
+// The textureless D3m table at blend byte 0x44: stage 0 alpha is MODULATE2X, not MODULATE4X.
+const PATH_D3M_UNTEXTURED_ALPHA_2X: f32 = 5.0;
 
 // d3d8types.h D3DTOP_MODULATE2X / MODULATE4X — the per-stage gains of every table above.
 const STAGE_MODULATE_2X: f32 = 2.0;
@@ -194,9 +196,13 @@ fn stage1(s0: vec4<f32>, d: vec4<f32>, f: vec4<f32>) -> vec4<f32> {
             min(STAGE_MODULATE_4X * s0.a * arg.a, 1.0),
         );
     }
+    var alpha_gain = STAGE_MODULATE_4X;
+    if (data.params.w == PATH_D3M_UNTEXTURED_ALPHA_2X) {
+        alpha_gain = STAGE_MODULATE_2X;
+    }
     return vec4<f32>(
         min(STAGE_MODULATE_2X * s0.rgb * f.rgb, vec3<f32>(1.0)),
-        min(STAGE_MODULATE_4X * s0.a * f.a, 1.0),
+        min(alpha_gain * s0.a * f.a, 1.0),
     );
 }
 

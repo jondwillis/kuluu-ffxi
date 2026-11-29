@@ -62,17 +62,20 @@ pub fn decoded_sky_texture_to_image(t: &ffxi_dat::texture::DecodedTexture) -> Im
     convert(t, true)
 }
 
-/// Convert one decoded D3M texture; when `undither` is set the DXT3 alpha dither is
-/// resolved before the remap, which doubles whatever alpha it is handed — see the note
-/// on `resolve_dxt3_alpha_dither`.
+/// Convert one decoded D3M texture with texel alpha at the stored DAT scale. The reference
+/// uploads texel alpha unchanged, and the particle stage tables in `ffxi_particle.wesl` apply
+/// its MODULATE2X/4X gains (docs/texture-alpha-upload-observations-20261129.json). When
+/// `undither` is set the DXT3 alpha dither is resolved as well.
 fn convert(t: &ffxi_dat::texture::DecodedTexture, undither: bool) -> Image {
     use bevy::image::{ImageAddressMode, ImageFilterMode, ImageSampler, ImageSamplerDescriptor};
     use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
     let mut rgba = t.rgba.clone();
+    for px in rgba.as_chunks_mut::<4>().0 {
+        px[3] = t.stored_alpha(px[3]);
+    }
     if undither {
         ffxi_dat::texture::resolve_dxt3_alpha_dither(&mut rgba, t.width, t.height);
     }
-    ffxi_dat::texture::apply_ffxi_alpha_remap(&mut rgba);
     let mut image = Image::new(
         Extent3d {
             width: t.width,
@@ -161,6 +164,36 @@ mod tests {
         );
     }
 
+    /// The particle converter keeps the stored alpha of DXT3 texels and halves the doubled
+    /// alpha of palettized decodes back to the stored scale.
+    #[test]
+    fn particle_textures_keep_the_stored_alpha() {
+        use ffxi_dat::texture::{AlphaScale, DecodedTexture, TexFormat};
+        let texture = |alpha_scale, alpha| DecodedTexture {
+            width: 1,
+            height: 1,
+            format_tag: TexFormat::Dxt3,
+            alpha_scale,
+            rgba: vec![10, 20, 30, alpha],
+        };
+        let alpha = |img: Image| img.data.expect("converted image carries its texels")[3];
+        assert_eq!(
+            alpha(decoded_texture_to_image(&texture(AlphaScale::Stored, 0x88))),
+            0x88
+        );
+        assert_eq!(
+            alpha(decoded_texture_to_image(&texture(AlphaScale::Stored, 0x08))),
+            0x08
+        );
+        assert_eq!(
+            alpha(decoded_texture_to_image(&texture(
+                AlphaScale::Doubled,
+                0x60
+            ))),
+            0x30
+        );
+    }
+
     /// A DXT3 alpha plane holds nibble multiples only, so an authored half-opaque 0x80 ships
     /// as the nibble 7/8 pair stippled across neighbours - what `weat/<type>/kasa` is, end to
     /// end. The sky converter averages that back out; the shared particle converter the other
@@ -168,13 +201,13 @@ mod tests {
     /// texture.rs
     #[test]
     fn only_the_sky_converter_resolves_the_dxt3_alpha_stipple() {
-        use ffxi_dat::texture::{ffxi_alpha_remap, DecodedTexture, TexFormat};
+        use ffxi_dat::texture::{DecodedTexture, TexFormat};
 
         const DITHER_LO: u8 = 0x77;
         const DITHER_HI: u8 = 0x88;
         const SIDE: u32 = 8;
-        /// 0x80's recovered mean is 127.5, which no 8-bit alpha holds; the remap doubles that
-        /// to a 254/255 split. One step is the floor, not a slack tolerance.
+        /// 0x80's recovered mean is 127.5, which no 8-bit alpha holds, so it splits 127/128.
+        /// One step is the floor, not a slack tolerance.
         /// texture.rs
         const RESOLVED_RESIDUAL_MAX: u8 = 1;
 
@@ -201,7 +234,9 @@ mod tests {
             let alpha: Vec<u8> = img
                 .data
                 .expect("converted image carries its texels")
-                .as_chunks::<4>().0.iter()
+                .as_chunks::<4>()
+                .0
+                .iter()
                 .map(|p| p[3])
                 .collect();
             let lo = *alpha.iter().min().expect("non-empty");
@@ -209,15 +244,14 @@ mod tests {
             (lo, hi - lo)
         };
 
-        let stipple = ffxi_alpha_remap(DITHER_HI) - ffxi_alpha_remap(DITHER_LO);
         assert_eq!(
             spread(decoded_texture_to_image(&t)),
-            (ffxi_alpha_remap(DITHER_LO), stipple),
+            (DITHER_LO, DITHER_HI - DITHER_LO),
             "the shared particle converter must not undither"
         );
         let (sky_lo, sky_spread) = spread(decoded_sky_texture_to_image(&t));
         assert!(
-            sky_spread <= RESOLVED_RESIDUAL_MAX && sky_lo > ffxi_alpha_remap(DITHER_LO),
+            sky_spread <= RESOLVED_RESIDUAL_MAX && sky_lo > DITHER_LO,
             "celestial converter left alpha spread {sky_spread} from {sky_lo}"
         );
     }

@@ -37,6 +37,7 @@ const PATH_D3M_UNTEXTURED: f32 = 1.0;
 const PATH_MMB_TEXTURED: f32 = 2.0;
 const PATH_MMB_UNTEXTURED: f32 = 3.0;
 pub(crate) const PATH_MMB_UNTEXTURED_ADD: f32 = 4.0;
+const PATH_D3M_UNTEXTURED_ALPHA_2X: f32 = 5.0;
 
 // Forward depth bias for every particle element. Wash volumes like South Gustaberg's
 // ghu1 are copies of the wall geometry drawn additively on top of it; without a bias
@@ -182,6 +183,9 @@ impl FfxiParticleMaterial {
             // The glow sheets pin in chunk order: depth-sorted, they re-sort against each other
             // frame to frame and dance under/over one another as the camera moves.
             material.sort_bias = crate::element_sort::pinned_order_bias(dat_offset);
+        }
+        if crate::particle_sim::d3m_untextured_alpha_2x(def, path) {
+            material.data.params.w = PATH_D3M_UNTEXTURED_ALPHA_2X;
         }
         material.lamp_glow = crate::particle_sim::is_lamp_glow_def(def);
         material
@@ -540,6 +544,17 @@ mod tests {
             selector(&def, D3mDrawPath::MmbUntextured),
             PATH_D3M_UNTEXTURED
         );
+        def.blend = ParticleBlend::Blend;
+        def.blend_byte = 0x44;
+        assert_eq!(
+            selector(&def, D3mDrawPath::D3mUntextured),
+            PATH_D3M_UNTEXTURED_ALPHA_2X
+        );
+        assert_eq!(
+            selector(&def, D3mDrawPath::MmbUntextured),
+            PATH_MMB_UNTEXTURED
+        );
+        assert_eq!(selector(&def, D3mDrawPath::D3m), PATH_D3M_TEXTURED);
     }
 
     #[test]
