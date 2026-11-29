@@ -1,6 +1,7 @@
 """Verify bounded storage without risking sources or active Cargo builds."""
 
 import json
+import itertools
 import os
 from pathlib import Path
 import plistlib
@@ -73,6 +74,8 @@ class StoragePolicy(unittest.TestCase):
             (directory / f'lib{unit}.rlib').write_bytes(b'x')
         report = self.sweep(False)
         self.assertEqual(report['profiles'][0]['actions'], [{'kind': 'stale-objects', 'items': 4, 'bytes': report['stale_object_bytes']}])
+        self.assertEqual(report['planned_bytes'], report['stale_object_bytes'])
+        self.assertEqual(report['pressure_phase_bytes'], 0)
         self.assertTrue(all(path.exists() for path in old))
         result = self.sweep()
         self.assertFalse(any(path.exists() for path in old))
@@ -190,6 +193,85 @@ class StoragePolicy(unittest.TestCase):
         for name in ['app', 'app.dSYM/symbols', 'deps/libruntime.dylib', 'build/native/out/libcustom.so.1', *hygiene.LOCKS]:
             self.assertTrue((profile / name).exists(), name)
         self.assertTrue(result['limits_unmet'])
+
+    def test_emergency_headroom_plans_more_than_minimum_reserve(self):
+        profile = self.profile()
+        incremental = storage.allocated_many([profile / 'incremental'])
+        reserve = incremental * 5 // 4
+        initial_free = reserve // 4
+        self.config.update(cap_gib=1, target_gib=1, incremental_cap_gib=1,
+                           min_free_gib=reserve / hygiene.GIB)
+        usage = shutil._ntuple_diskusage(10**9, 10**9 - initial_free, initial_free)
+        with patch.object(storage.shutil, 'disk_usage', return_value=usage):
+            result = self.sweep(False)
+        actions = result['profiles'][0]['actions']
+        self.assertTrue(result['emergency_pressure'])
+        self.assertGreater(result['free_target_bytes'], result['min_free_bytes'])
+        self.assertEqual([a['kind'] for a in actions], ['incremental', 'intermediates'])
+        self.assertGreaterEqual(initial_free + incremental, result['min_free_bytes'])
+        self.assertLess(initial_free + incremental, result['free_target_bytes'])
+        self.assertTrue((profile / 'deps/libfixture.rlib').exists())
+
+    def test_pressure_and_stale_objects_are_not_double_counted(self):
+        profile = self.profile()
+        unit = 'fixture-0123456789abcdef'
+        deps = profile / 'deps'
+        self.objects(deps, unit, 'aaaaaaa', 300)
+        self.objects(deps, unit, 'bbbbbbb', 200)
+        (deps / f'lib{unit}.rlib').write_bytes(b'x')
+        result = self.sweep(False)
+        self.assertGreater(result['stale_object_bytes'], 0)
+        self.assertGreater(result['pressure_phase_bytes'], 0)
+        self.assertLess(result['planned_bytes'], result['stale_object_bytes'] + result['pressure_phase_bytes'])
+        self.assertLessEqual(result['planned_bytes'], result['bytes_before'])
+        self.assertTrue(result['retains_runtime_libraries_and_symlinks'])
+
+    def test_emergency_uses_free_space_before_early_cleanup(self):
+        self.profile()
+        self.config.update(cap_gib=1, target_gib=1, incremental_cap_gib=1, min_free_gib=1)
+        low = shutil._ntuple_diskusage(10 * hygiene.GIB, 10 * hygiene.GIB, hygiene.GIB // 4)
+        recovered = shutil._ntuple_diskusage(10 * hygiene.GIB, 9 * hygiene.GIB, hygiene.GIB)
+        with patch.object(storage.shutil, 'disk_usage', side_effect=itertools.chain([low], itertools.repeat(recovered))):
+            result = self.sweep()
+        self.assertTrue(result['emergency_pressure'])
+        self.assertEqual(result['free_before'], hygiene.GIB // 4)
+        self.assertEqual(result['free_target_bytes'], 6 * hygiene.GIB // 5)
+        self.assertTrue(result['cleanup_target_unmet'])
+
+    def test_ordinary_pressure_keeps_existing_reserve_target(self):
+        profile = self.profile()
+        incremental = storage.allocated_many([profile / 'incremental'])
+        reserve = incremental * 2
+        initial_free = reserve * 3 // 4
+        self.config.update(cap_gib=1, target_gib=1, incremental_cap_gib=1,
+                           min_free_gib=reserve / hygiene.GIB)
+        usage = shutil._ntuple_diskusage(10**9, 10**9 - initial_free, initial_free)
+        with patch.object(storage.shutil, 'disk_usage', return_value=usage):
+            result = self.sweep(False)
+        self.assertFalse(result['emergency_pressure'])
+        self.assertEqual(result['free_target_bytes'], result['min_free_bytes'])
+        self.assertEqual([a['kind'] for a in result['profiles'][0]['actions']], ['incremental'])
+
+    def test_emergency_preserves_leased_busy_and_runtime_outputs(self):
+        kept = self.profile('target/idx-kept/debug')
+        busy = self.profile('target/idx-busy/debug')
+        idle = self.profile('target/idx-idle/debug')
+        (idle / 'app').write_text('executable')
+        (idle / 'deps/runtime.dylib').write_text('runtime')
+        self.grant_build('build:idx-kept')
+        self.config.update(cap_gib=1, target_gib=1, incremental_cap_gib=1, min_free_gib=1)
+        usage = shutil._ntuple_diskusage(10**9, 10**9, 0)
+        with patch.object(storage.shutil, 'disk_usage', return_value=usage):
+            with hygiene.exclusive(busy / '.cargo-lock'):
+                result = self.sweep()
+        self.assertTrue(result['emergency_pressure'])
+        self.assertEqual(result['pressure_skip_count'], 2)
+        self.assertTrue(result['cleanup_target_unmet'])
+        self.assertTrue((kept / 'deps/libfixture.rlib').exists())
+        self.assertTrue((busy / 'deps/libfixture.rlib').exists())
+        self.assertFalse((idle / 'deps/libfixture.rlib').exists())
+        self.assertEqual((idle / 'app').read_text(), 'executable')
+        self.assertEqual((idle / 'deps/runtime.dylib').read_text(), 'runtime')
 
     def test_all_cargo_locks_and_global_lock_prevent_eviction(self):
         profile = self.profile()

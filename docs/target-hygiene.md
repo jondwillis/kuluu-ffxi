@@ -58,6 +58,7 @@ Use `kache stats --last-build` and `kache explain <crate>` with the same `KACHE_
 
 The aggregate limit is 100 GiB. A cleanup triggered by size targets 80 GiB.
 Maintenance also targets 60 GiB of available space on the workspace filesystem.
+If a sweep starts below half that reserve, it targets 120% of the reserve for headroom.
 Incremental caches have a separate 16 GiB limit and are reclaimed first.
 A profile's incremental caches are `incremental` and each `incremental.*` directory, such as the `incremental.kache-auto` that kache selects.
 
@@ -88,6 +89,8 @@ File age does not establish whether a dependency remains useful.
 The budget is opportunistic, rather than a filesystem quota.
 Active builds, preserved outputs, unrecognized paths, and unrelated disk usage can prevent reaching it.
 Reports distinguish unmet limits, skipped profiles, and the cleanup target.
+Planned bytes include stale objects, superseded layouts, and pressure cleanup without double counting.
+The pressure-phase total is also reported separately. Estimates do not establish APFS clone savings.
 No whole-workspace `cargo clean` or dependency eviction by file age is used.
 
 ## Discovery and safety

@@ -398,7 +398,8 @@ def sweep(candidates, *, config, state, apply=False, skipped=()):
     protected = protected_paths(config)
     result = {'apply': apply, 'cap_bytes': cap, 'target_bytes': target, 'min_free_bytes': min_free,
               'profiles': [], 'skipped': list(skipped), 'removed_bytes': 0, 'planned_bytes': 0,
-              'stale_object_bytes': 0, 'superseded_layout_bytes': 0}
+              'stale_object_bytes': 0, 'superseded_layout_bytes': 0,
+              'pressure_phase_bytes': 0, 'retains_runtime_libraries_and_symlinks': True}
     with contextlib.ExitStack() as stack:
         if apply:
             state.mkdir(parents=True, exist_ok=True)
@@ -409,7 +410,10 @@ def sweep(candidates, *, config, state, apply=False, skipped=()):
                               free_after=shutil.disk_usage(state).free, limits_unmet=True)
                 result['skipped'].append({'reason': 'Another maintenance process is active'})
                 return result
+        initial_free = shutil.disk_usage(ROOT).free
         entries = []
+        earlier_paths = []
+        earlier_bytes = 0
         for candidate in candidates:
             entry = dict(candidate, actions=[])
             profile, owner = Path(entry['path']), Path(entry['owner'])
@@ -434,6 +438,8 @@ def sweep(candidates, *, config, state, apply=False, skipped=()):
                             entry['actions'].append({'kind': 'superseded-layout', 'items': len(pieces), 'bytes': size,
                                                      'preserves_runtime_libraries_and_symlinks': True})
                             result['superseded_layout_bytes'] += size
+                            earlier_paths.extend(pieces)
+                            earlier_bytes += size
                             if apply:
                                 for path in pieces:
                                     hygiene.remove_cache(path, owner)
@@ -444,6 +450,8 @@ def sweep(candidates, *, config, state, apply=False, skipped=()):
                         if objects:
                             entry['actions'].append({'kind': 'stale-objects', 'items': len(objects), 'bytes': size})
                             result['stale_object_bytes'] += size
+                            earlier_paths.extend(objects)
+                            earlier_bytes += size
                             if apply:
                                 for path in objects:
                                     hygiene.contained(path, owner).unlink(missing_ok=True)
@@ -459,14 +467,20 @@ def sweep(candidates, *, config, state, apply=False, skipped=()):
         paths = [Path(e['path']) for e in entries]
         before = allocated_many(paths)
         free = shutil.disk_usage(ROOT).free
-        result.update(bytes_before=before, free_before=free)
+        result.update(bytes_before=before, free_before=initial_free)
         total = before
         incremental = sum(e['incremental_bytes'] for e in entries)
-        pressured = before > cap or free < min_free
+        pressured = before > cap or initial_free < min_free
+        emergency = min_free > 0 and initial_free * 2 < min_free
+        free_target = min_free * 6 // 5 if emergency else min_free
+        result.update(emergency_pressure=emergency, free_target_bytes=free_target)
+        if not apply:
+            total = max(0, total - earlier_bytes)
+            free += earlier_bytes
         planned = set()
         for phase in ('incremental', 'intermediates'):
             for entry in ordered(entries, state):
-                pressure = pressured and (total > target or free < min_free)
+                pressure = pressured and (total > target or free < free_target)
                 need = (incremental > inc_cap or pressure) if phase == 'incremental' else pressure
                 if not need:
                     continue
@@ -490,6 +504,11 @@ def sweep(candidates, *, config, state, apply=False, skipped=()):
                                                  'paths': [str(profile / name) for name in names],
                                                  'items': len(pieces), 'bytes': size,
                                                  'preserves_runtime_libraries_and_symlinks': True})
+                        result['pressure_phase_bytes'] += size
+                        if not apply:
+                            overlap = [p for p in earlier_paths
+                                       if any(p == piece or p.is_relative_to(piece) for piece in pieces)]
+                            size -= allocated_many(overlap)
                         result['planned_bytes'] += size
                         planned.update(pieces)
                         if apply:
@@ -507,6 +526,10 @@ def sweep(candidates, *, config, state, apply=False, skipped=()):
                             entry['incremental_bytes'] = 0
                 except (OSError, ValueError, hygiene.Busy) as error:
                     entry['skipped'] = 'Cargo profile is busy' if isinstance(error, hygiene.Busy) else str(error)
+        result['planned_bytes'] += earlier_bytes
+        result['pressure_skip_count'] = sum(
+            1 for entry in entries if entry.get('skipped')
+        )
         final_total = allocated_many(paths) if apply else max(0, total)
         final_free = shutil.disk_usage(ROOT).free
         if apply:
@@ -518,7 +541,7 @@ def sweep(candidates, *, config, state, apply=False, skipped=()):
                       incremental_remaining_estimate=max(0, incremental),
                       projected_free=free,
                       limits_unmet=coverage_unproven or final_total > cap or free < min_free or incremental > inc_cap,
-                      cleanup_target_unmet=pressured and final_total > target)
+                      cleanup_target_unmet=pressured and (final_total > target or free < free_target))
         return result
 
 
