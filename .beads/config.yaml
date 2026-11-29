@@ -66,3 +66,5 @@
 # - github.token    → use GITHUB_TOKEN env var instead
 
 no-git-ops: false
+
+backup.enabled: false

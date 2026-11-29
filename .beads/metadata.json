@@ -1,7 +1,9 @@
 {
   "database": "dolt",
   "backend": "dolt",
-  "dolt_mode": "embedded",
+  "dolt_mode": "server",
   "dolt_database": "kuluu_next",
-  "project_id": "3c8cde88-3bd5-4cad-bcb8-412e8e0731a2"
+  "project_id": "3c8cde88-3bd5-4cad-bcb8-412e8e0731a2",
+  "dolt_server_host": "100.83.177.9",
+  "dolt_server_user": "beads"
 }
