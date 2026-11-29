@@ -3583,7 +3583,8 @@
     "kuluu_state": "absent: misc2.rs slider only",
     "provider": "client-local",
     "client_contract": "Option 67 takes levels 0..5. They map to 4:3, 15:9, 15:10, 16:9, 16:10 and 5:4 (table 0x103504a0, clamped at 5). The applier recomputes only the 3D projection aspect, scene+0x2f0 = h/(w*k) (0x10002e80 -> 0x100153a0); the window and UI are untouched.",
-    "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "decision": "2026-11-29 user decision: pair against a reference host variant that leaves the projection aspect to the game (kuluu-next-vxne.6.7)."
    },
    "evidence": "blocker: the reference host default --aspect auto overrides the scene aspect and the baseline launcher does not pass --aspect off. Neither client changed at 1280x720. Needs a reference launch with --aspect off."
   },
@@ -6511,7 +6512,7 @@
    "scenario": "Scheduled lamp switching at dusk and dawn",
    "basis": "docs/feature-census-world.json unverified (scheduled lamp switching)",
    "existing_row": "world-render: Lamp glow shape at dusk",
-   "reachability": "Client-local; time-of-day tracks live in the zone data. Use the natural clock, or a server-clock lease with GM time. Qualified fixture: West Ronfaure gate-tunnel lamps, zone 100 (-126,-62,273), tracks kogl/kgal (docs/sandoria-lamp-draw-observations-20261129.json).",
+   "reachability": "Reachable with a clock lease: Southern San d'Oria lamp at !pos -52 -2.5 -9 230 and Northern at !pos -207.5 -7.2 102.4 231, sampling Vana 17:30-20:30 and 05:30-07:45 (natural clock or !addtime, permission 5).",
    "owner_bead": "kuluu-next-45l.1",
    "priority": 3,
    "confidence": "exists",
@@ -6522,8 +6523,8 @@
     "staging": "North/South San d'Oria; '!time' across dusk and dawn; compare lamp switching moments.",
     "kuluu_state": "present (mechanism, unpaired): kuluu-render/src/particle_sim.rs time-of-day alpha (op 0x3F); zone_point_lights.rs build_active_scene_lights at_time",
     "provider": "client-local",
-    "client_contract": "Halo sprites kg13..24, glass gl13..23 and wash volumes gin1/2 multiply their alpha by the 'kogl' track (op 0x63/0x3F). kogl is 1 until 05:40, 0 from 05:58 to 17:55, and 1 again by 18:03, so the lamps ramp rather than toggle; point lights pg21..24 follow 'kgal' (13 at night, 0 by day). Verified by draw log in docs/sandoria-lamp-draw-observations-20261129.json; the reference's scene_lamp_fade and scene_lamps are port additions, off in baseline (reference docs/options.md:100-101).",
-    "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "client_contract": "San d'Oria lamps fade, not toggle: Southern halo and room-glass alpha tracks lttm/gttl are 1.0 to 06:18, 0.0 at 06:54, 0.0 to 18:48, 1.0 at 19:24; lamp glass texm switches 07:00/18:56-19:32; point lights pttm (value 2.0, near/far 6/8) go 05:48-07:24 off and 18:55-20:20 on. Northern halo/glass optm is 1.0 to 06:23, 0.02 at 07:38, 0.0 at 17:31, 1.0 at 18:35; rptm 06:59-07:38 off, 18:11 on; point lights pttm (3.0) 06:00-07:36 off, 17:48-19:12 on (DAT 330 ROM/1/31.DAT and 331 ROM/1/32.DAT, alpha op 0x63 sampled by 0x3F, point light op 0x6C, same path as the tunnel kogl/kgal draw log).",
+    "static_pass": "2026-11-29 survey-503c-w6 game-data scan (30261102_0); live paired trial still required"
    },
    "evidence": "Row 'world-render: Lamp glow shape at dusk' covers shape only."
   },
@@ -6532,7 +6533,7 @@
    "scenario": "Waterfalls, rivers and lava surfaces",
    "basis": "knowledge of the retail client",
    "existing_row": "world-render: Harbour water colour, opacity and ripple scale",
-   "reachability": "Client-local; the zones exist on LSB (!zone/!pos). Candidates (inference): La Theine 102 falls and river, Ifrit's Cauldron 205 lava. Still needs a scan of each zone's effe/ data.",
+   "reachability": "Client-local, reachable by !pos: North Gustaberg (106) fall at !pos -200 5.7 459.3 106 and river at !pos -460 101.2 380 106; La Theine (102) fall spray at !pos 369.8 51.4 296.8 102 and pond at !pos 13.1 20.8 104.6 102; lava unresolved (Ifrit's Cauldron DAT file 305 is not mapped in this install).",
    "owner_bead": "kuluu-next-fk50.15.3",
    "priority": 3,
    "confidence": "exists",
@@ -6543,8 +6544,8 @@
     "staging": "Visit named waterfall, river and lava spots; capture.",
     "kuluu_state": "partial: generic generators and texture scroll in particle_sim.rs, zone_particles.rs, ffxi_zone_material.rs:185; no surface-specific evidence",
     "provider": "client-local",
-    "client_contract": "Harbour water is drawn by always-running zone effect generators (header +0x68 = 0x1000, persistent elements), using fallback meshes under <zone>/effe/ with time-of-day colour tracks. Baseline (water = 0) leaves those draws untouched (docs/port-water-draw-observations-20261129.json). That waterfalls, rivers and lava use the same mechanism with texture scroll is inference; modern water is a port addition (reference docs/options.md:110-120).",
-    "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "client_contract": "Rivers, falls and ponds are auto-run (header flags 0x1000) 0x0B static-mesh generators with persistent elements and section-3 UV scroll ops 0x27/0x28, the same class as the harbour sea1/sea2 generators in DAT 332 (scroll -0.0006/-0.0008 and +0.0001/-0.0010 per tick), so the harbour mechanism applies; North Gustaberg ROM/0/123.DAT has 50 kawa river tiles (V -0.0035 to +0.010) and 20 taki fall meshes (V -0.010 to -0.025), La Theine ROM/0/115.DAT has 7 izum pond meshes plus 51 wata spray sprite emitters (sheet wat1). Zone MZB meshes were not scanned, so scroll on zone geometry itself is unread, and no lava generator could be read.",
+    "static_pass": "2026-11-29 survey-503c-w6 game-data scan (30261102_0); live paired trial still required"
    },
    "evidence": "Row 'world-render: Harbour water colour, opacity and ripple scale' covers harbour water only."
   },
@@ -9842,7 +9843,8 @@
     "provider": "client-local",
     "kuluu_state": "partial: kuluu-render/src/cursor.rs CursorPlugin uses system Default/Pointer/Grabbing icons",
     "client_contract": "The original FFXiMain loader 0x100091b0 loads mousenor.ani, mousehit.ani and 16 directional arw_/oarw_ .ani files from the install root, with an IDC_ARROW fallback. Selector 0x100097f0 picks normal (0), hit (1) or an arrow index; 0x10009780 hides the pointer via D3D ShowCursor and SetCursor(NULL). A hardware-cursor global gates all of it (static, generated/all build 2026-11-02). The reference port returns opaque handles and ignores SetCursor (runtime/portable/user32.c:1196-1211; d3d8.c:1055), so the pinned reference shows the OS default arrow and only its visibility follows the game.",
-    "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "decision": "2026-11-29 user decision: baseline follows the pinned reference (OS arrow, visibility follows the game); the original animated cursor set is not baseline. Pair visibility only."
    },
    "evidence": "Not run: needs both windows visible and an OS capture that includes the cursor (screencapture -C); the harness runs Kuluu hidden and control-port screenshots omit the OS pointer."
   },
@@ -9851,7 +9853,7 @@
    "scenario": "Screen-space distortion drawn by visual effects",
    "basis": "Kuluu registers DistortionPassPlugin and Bead kuluu-next-fk50.31 tracks the reference distortion-model effect \"where the reference visibly draws it\"; no scorecard row or census gap names the effect. Found by the native-composition discovery audit.",
    "existing_row": "combat: Skillchain visual effect on the target (Detonation)",
-   "reachability": "Reachable once an effect is named. First scan the effect data for type-0x22 elements and setup bit 0x00100000 (dis*/dst*/ds* names), then map them to spells or abilities.",
+   "reachability": "Reachable: !addspell 59/56 (0x22 haze: Silence ROM/10/67.DAT, Slow ROM/10/64.DAT) and 58/258 (0x00100000 meshes: Paralyze ROM/10/66.DAT, Bind ROM/12/3.DAT) cast on a mob; zone-only: West Ronfaure (zone 100) waterfall haze at !pos -293.47 -39.77 137.4; negative control !setweather 5 in zone 103.",
    "owner_bead": "kuluu-next-fk50.31",
    "priority": 3,
    "confidence": "likely",
@@ -9860,10 +9862,10 @@
     "fixture_group": "effects-distortion",
     "reachable_on_xi_trial": "unknown: depends on which effect uses the distortion model",
     "staging": "Identify an effect with a distortion element first (fk50.31), then cast it on the baseline profile and capture frames before, during and after.",
-    "provider": "unknown",
+    "provider": "reachable",
     "kuluu_state": "partial: kuluu-render/src/distortion_pass.rs draws the 0x22 haze; 0x00100000 effects are hidden on purpose (kuluu-next-fk50.9)",
-    "client_contract": "There are two separate mechanisms. A type-0x22 Distortion element is a haze patch that redraws the scene displaced, with no mesh or texture (distortion_pass.rs header). Effects flagged 0x00100000 on mesh or ring links draw through a screen-space projection, never as plain meshes (reference branch 0x10050D92, particle_gen.rs:298-302); Heat Wave shows no reference draw (e7c3689c), and the action-result hitDistortion field is a hit-reaction level, unrelated.",
-    "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "client_contract": "Spell effect files are 0xAF0 + spell animation and every generator listed is referenced by its file's routines (scan of build/game-installs/30261102_0 with the ffxi-dat generator layout; directory names para/srow/sile/stop confirm the mapping). Type-0x22 elements (Slow 56, Silence 59, Aquaveil 55, abilities Hasso 173, Chainspell 20) draw through kuluu-render/src/distortion_pass.rs; bit-0x00100000 mesh/ring/weighted-mesh elements (Paralyze 58, Bind 258, Stun 252, Break 255, Bar-element 60-65) take the reference's separate screen-space class and are hidden in Kuluu by design. Heat Wave is the only weather carrying the bit (ka01 'dryw' in zones 103/110/119/151/248) and is already known to draw nothing; whether any of the spell cases is visible in the reference is unobserved.",
+    "static_pass": "2026-11-29 survey-503c-w6 game-data scan (30261102_0); live paired trial still required"
    },
    "evidence": "Not run: no effect with a visible distortion element identified yet."
   },
@@ -10837,7 +10839,7 @@
    "family": "chat",
    "scenario": "Text placeholders for pets, party and alliance slots, sub-targets, scan, focus and job variants (<pet>, <pethpp>, <petmpp>, <pettp>, <ht>, <r>, <scan>, <fthpp>, <mjob>, <sjob>, <p0>-<p5>, <a10>-<a25>, <st> family, <petra>, <gatebreach>) expand in chat lines",
    "basis": "Static qualification batch survey-503c, 2026-11-29 (pinned reference source/data and LSB upstream; no live trial)",
-   "owner_bead": "kuluu-next-1yjl.15",
+   "owner_bead": "kuluu-next-1yjl.57",
    "priority": 3,
    "confidence": "exists",
    "reachability": "client-local",
