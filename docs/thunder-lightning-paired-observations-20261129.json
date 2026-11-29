@@ -1,0 +1,100 @@
+{
+  "date": "2026-11-29",
+  "bead": "kuluu-next-fk50.69",
+  "observer": "implement-6500-r30 (reference-researcher)",
+  "scope": "Paired re-trial for the world-render row \"Thunder lightning draws the mesh the folder-tree link binds (Behemoth's Dominion, DAT 227 weat/thdr/lig1 'ligh')\". Live reference generator probes plus dense frame capture in both clients at one matched pose, camera and weather.",
+  "identities": {
+    "reference": {
+      "checkout": "build/reference-november",
+      "commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+      "local_changes": "none (git status clean)",
+      "app_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+      "profile": "launcher baseline via scripts/run-reference.py prepare_profile; effective-settings match=true in every launch (ref1, ref2, ref3)",
+      "flags": "--fps-divisor 2 --nameplates off --draw-distance 1x1 --lod game --cexi off, empty texture and DAT overrides",
+      "window": "1280x720, audio off (SDL dummy)"
+    },
+    "kuluu": {
+      "executable": "target/idx-pool-1/debug/kuluu",
+      "sha256": "a0df8403375aeb532ad0f10bdb3fe745c0181821c1468eace853c2f67c9b3abc",
+      "tree": "cc6ea10e plus other sessions' uncommitted edits; not rebuilt",
+      "graphics": "--graphics-profile saved with artifacts/45l-r12/nat-n1/graphics.json (Minimum preset, fidelity Reference, 30 FPS); effective graphics verified by the driver",
+      "menu_profile": "baseline",
+      "window": "1280x720 logical, hidden window, captures 2560x1440 with KULUU_SCREENSHOT_BURST=1 and KULUU_SCREENSHOT_PROVENANCE=1"
+    },
+    "game": {
+      "install": "build/game-installs/30261102_0",
+      "FFXiMain_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+      "zone_dat": "DAT 227 = ROM/1/3.DAT (zone 127, top dir f_qu)"
+    },
+    "accounts": "reference sv2ref1114 / Surveytwor (charid 11); Kuluu sv2nat1114 / Surveytwon (charid 12); both gmlevel 5",
+    "artifacts": "artifacts/fk50.69-r30/ (drivers ref.py, nat.py, pair.sh, refcap.py; probes scripts/gens.lua, genlog.lua, cap.lua, elemlog.lua; traces ref3/caps/*/trace.json; Kuluu receipts p1-kuluu-receipts.json, p3-kuluu-receipts.json; kept flash frames keep-p1/, keep-p3/, ref3/caps/p1..p3)"
+  },
+  "pose_and_camera": {
+    "zone": "127 Behemoth's Dominion, open field west of the Behemoth area",
+    "staged_position": {"pos_x": -270.985, "pos_y": -19.557, "pos_z": 63.525, "pos_rot": 0, "moghouse": 0},
+    "camera": "Default follow camera after zone-in faces +x. Then ArrowUp held 600 ms in both clients. The reference pitch stops at +20.6 deg up (view matrix forward (0.936, -0.352, 0)); a second press keeps it. Kuluu framing after the same input matched the reference by eye: same cliff silhouettes, same character placement.",
+    "shelter": "Reference weather shelter flag (weather manager +0x1bc, place-code bit) reads 0 at this pose. At the w4 and r25 pose (358.134, 24.806, -60.001) it reads 1, so the camera-attached thdr generators lig1 and thd1 never start there. This explains the empty w4 capture.",
+    "simultaneity": "Both characters stood on the same spot during the paired captures p1 and p3, so each client drew the other character over its own. Analysis masks the character box; the sky region is unaffected."
+  },
+  "weather": {
+    "method": "GM !setweather 14 (xi.weather.THUNDER, /server/scripts/commands/setweather.lua, permission 1) from the reference character. The natural zone cycle overrode it twice (17:08Z fog 3, 17:12Z sunshine 1, Kuluu 0x057 log), so pair.sh re-issues it 12-15 s before each paired capture.",
+    "confirmed": "Kuluu log: 0x057 weather_number=14 at 17:17:27Z before p1; 0x00A zone-in weather_number=14 at 17:26:41Z before p3 with no later change. Reference: thdr generators running and weather icon shown during f60, p1, p2, p3.",
+    "vanadiel_time": "f60 about 03:10 (night, reference only). p1 about 09:00. p2 and p3 later the same Vana'diel day. p1 and p3 ran in both clients at the same moment, so time of day matches in those pairs.",
+    "cleanup": "Zone weather was left on the server's natural cycle. No !addtime and no server clock change."
+  },
+  "reference_observations": {
+    "generators": "weat/thdr holds kind-5 generators thd2, lig1, thd1, cld2, cld1 (no kind-7 scheduler). cld1 and cld2 run with one element each. lig1 and thd1 start only when the shelter flag is 0. thd2 never ran in any capture.",
+    "schedule": {
+      "lig1": "99 elements logged. One element at a time; start interval median 2.077 s (1.705-2.366 s); element life 0.478 s. Element offset +0x54 relative to the eye: random azimuth, horizontal radius 300-310, 100 units up, so 316-326 units from the eye.",
+      "thd1": "59 elements logged. Start interval 3.417 s median (3.400-3.492 s, nearly fixed); life 0.307 s. Offset: random azimuth, radius 200-349, 130 units up, so 239-372 units from the eye."
+    },
+    "offset_check": "Projecting the +0x54 offsets through the live view and projection matrices puts each visible thd1 bolt at its observed screen place (bolt tip within about 50-150 px of the projected anchor), so +0x54 is an eye-relative position.",
+    "lig1_visibility": "No visible pixels from any lig1 element in four captures: f60 (night, 60 s), p1 (day, 30 s), p2 (60 s), p3 (50 s). Several in-view elements were projected into open sky above the cliffs, for example p2 frames 503-517 at (961, 364) and p3 frames 364-378 at (1236, 315); the frames show only sky. The zcry D3m 'ligh' that lig1 binds (r25) is therefore never seen at this pose.",
+    "thd1_visibility": "thd1 draws a jagged lavender-white bolt with a bright core and soft glow, about 60-90 px tall at 1280x720, extending up from its anchor at a random lean. Strong at eye distance 238-262 (p1 94-103, p2 166-175 and 201-210, p3 85-94: peak brightening 77-175 levels), faint at 294-303 (about 12-40 levels), invisible at 308 and beyond. Visible for about 8-9 frames at 29 FPS with a fade over the last half.",
+    "scene_flash": "No whole-scene brightening. Mean luminance of the 3D area stays within 0.3 levels through every lig1 or thd1 element (t1 at night; p1 shows only the slow weather-transition dimming).",
+    "evidence": "artifacts/fk50.69-r30/ref3/caps/{f60,p1,p2,p3}/trace.json (per-frame lig1/thd1 element counts, +0x54 offsets and shelter flag), *-ref-events.txt, *-ref-proj.txt; crops crop-p1-thd1.png, crop-p2-thd1b.png, crop-p3-thd1.png, crop-p2-lig1.png, crop-p3-lig1.png"
+  },
+  "kuluu_observations": {
+    "binding": "client.log at each weather start: DAT 227 f_qu/weat/thdr/lig1 'ligh' -> D3m f_qu/effe/zcry/ligh (offset 0x635d50, textured); thd1 'thun' -> MMB fallback f_qu/weat/thdr/thun (offset 0x49f0a0); weat/thdr 2/2 generators live, 2 shelter-gated (unsheltered at this pose).",
+    "frames": "p1 36.0 s (1048 of 1065 render frames captured) and p3 60.3 s (1561 of 1654). Transient scan against neighbour frames, character box and HUD masked.",
+    "visible_events": [
+      "p1 frames 16531-16540 (10 frames): thin lavender streak, upper left (281-350, 45-99)",
+      "p1 frames 16729-16738 (10 frames): jagged lavender bolt about 40x50 px at (748-773, 160-192)",
+      "p3 frames 12119-12127 (9 frames): jagged lavender bolt about 30x65 px at (572-608, 117-179), fading over the last half"
+    ],
+    "attribution": "All three events last 9-10 frames at 30 FPS (0.30-0.33 s), the thd1 life. FFXI_TRACE_PARTICLE_REBUILDS in nat2 shows mesh 'thun' alive about 10-11 frames every about 3.3 s (1-s bins, 30 events in 96 s), and the p3 bolt falls in a 'thun' window. No event lasts the 14-15 frames of a lig1 element, so no lig1 bolt was visible in 96 s.",
+    "ambiguity": "Mesh 'ligh' rebuilds on almost every frame in the trace (6 vertices). Zone-static generators that link the same zcry D3m (r25: effe/zcry/lig1) also use that name, so the trace cannot isolate weather lig1.",
+    "scene_flash": "None seen.",
+    "evidence": "artifacts/fk50.69-r30/nat1/client.log, nat2/client.log (rebuild trace), p1-kuluu-scan.txt, p3-kuluu-scan.txt, keep-p1/, keep-p3/, crop-k-p1a.png, crop-k-p1b.png, crop-k-p3a.png"
+  },
+  "comparison": {
+    "lig1_mesh": "Same resource bound in both (r25 live probe and the Kuluu log). Same observable result: no lig1 bolt is visible in either client at the matched pose.",
+    "thd1_bolt": "Both draw a jagged lavender-white bolt in the upper sky for about 0.3 s with a fade-out, at a similar rate (reference period 3.42 s, Kuluu about 3.3 s in 1-s bins) and similar screen height. The three Kuluu samples look smaller and dimmer (peak brightening about 50 against 77-175 for near reference bolts). Each element's distance is random, so these samples do not establish a size or brightness difference.",
+    "scene_flash": "Absent in both."
+  },
+  "verdict": "Within the 0.9 tolerance for the row's scenario. The lig1 link binds the zcry D3m in both clients, and neither client shows a lig1 bolt at the matched pose. The visible thunder bolts come from thd1 and agree in shape, colour, duration and frequency.",
+  "proposed_row": {
+    "scenario": "Thunder lightning draws the mesh the folder-tree link binds (Behemoth's Dominion, DAT 227 weat/thdr/lig1 'ligh')",
+    "status": "matched",
+    "evidence": "docs/thunder-lightning-paired-observations-20261129.json (paired p1 and p3 at zone 127 (-270.985, -19.557, 63.525) rot 0, camera pitched +20.6 deg, weather 14); reference binding docs/particle-mesh-lookup-order-observations-20261129.json",
+    "reason": "Paired capture: both bind D3m f_qu/effe/zcry/ligh for thdr/lig1. The reference places lig1 elements 316-326 units from the eye and draws no visible pixels from them; Kuluu shows no lig1-length event either. Visible bolts are thd1 in both, matching in shape, colour, duration (about 0.3 s) and rate (3.4 s against about 3.3 s).",
+    "reason_class": null
+  },
+  "differences": [
+    {
+      "item": "thd1 bolt size and brightness (Kuluu samples smaller and dimmer)",
+      "reason_class": "undecided",
+      "note": "Three Kuluu samples only, with unknown element distances. Needs a Kuluu element-distance readout or a fixed-distance comparison before it can count as a difference. Not part of this row."
+    }
+  ],
+  "open_questions": [
+    "Mechanism of the reference distance fade (thd1 strong at 262 or less, gone at 308 or more): fog, a per-element range gate or alpha by distance. Not traced. It decides whether lig1 can ever be visible, for example under other fog settings.",
+    "Kuluu weather lig1 emission was not isolated from zone-static 'ligh' users. Only its visible output (none) was compared.",
+    "Kuluu thd1 period in 1-s bins (about 3.3 s) against reference 3.42 s; a frame-exact Kuluu schedule needs a per-generator trace.",
+    "Both clients quit normally at 17:49:11-14Z, about 14 minutes after the last capture and before the drivers' FINISH. Kuluu logged a winit window Destroyed event; the reference logged '[recomp] quit'. Cause not identified; no data was lost."
+  ],
+  "fixtures_and_leases": {
+    "rows": "Complete chars rows for charid 11 and 12 saved before staging (artifacts/fk50.69-r30/chars-11.dump.sql, chars-12.dump.sql). Restored by UPDATE-only SQL from scripts/fixture_restore_sql.py, including the zone-127 visited bits. Readback dumps are identical to the saved dumps. No DELETE.",
+    "leases": "account:sv2ref1114, account:sv2nat1114, weather:zone-127, reference-port:54387, key-drive-port:9987 (actor implement-6500-r30)"
+  }
+}
