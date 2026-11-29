@@ -1301,18 +1301,9 @@ pub struct MzbNonCollisionMesh;
 pub fn apply_zone_geom_visibility(
     draw: Res<DrawDistance>,
     mut q_collision: Query<&mut Visibility, (With<MzbCollisionMesh>, Without<MzbNonCollisionMesh>)>,
-    // WaterPlane is excluded: water surfaces are real visual geometry (the
-    // retail client always draws them), not part of the MZB debug overlay.
-    // The client leaves `zone_geom_mode` at the default `Off` (the visible
-    // world comes from MMB placements), so gating water on it hid every pond
-    // in the normal game.
     mut q_noncollision: Query<
         &mut Visibility,
-        (
-            With<MzbNonCollisionMesh>,
-            Without<MzbCollisionMesh>,
-            Without<WaterPlane>,
-        ),
+        (With<MzbNonCollisionMesh>, Without<MzbCollisionMesh>),
     >,
 ) {
     if !draw.is_changed() {
@@ -1342,41 +1333,6 @@ pub struct MzbOverlay;
 
 #[derive(Component)]
 pub struct AutoMzbOverlay;
-
-#[derive(Component)]
-pub struct WaterPlane;
-
-// Actual water footprint: the water-material submesh triangles flattened to the
-// surface height (world XZ preserved), NOT a bounding box — a box unions
-// disconnected ponds and floods the dry paths between them. The depth test clips
-// the flattened surface to wherever terrain sits below it.
-pub struct WaterSpec {
-    pub positions: Vec<[f32; 3]>,
-    pub indices: Vec<u32>,
-    pub min: Vec3,
-    pub max: Vec3,
-    pub parent: Entity,
-    pub auto_loaded: bool,
-    pub slot: u8,
-}
-
-// MZB load computes per-placement water footprints (CPU-side) and queues them
-// here; spawn_zone_water streams them in distance-gated and nearest-first, like
-// the MMB visual models (process_load_mmb_requests), instead of spawning the whole
-// zone's water at once. Cleared on zone change in auto_load_zone_geometry_system.
-#[derive(Resource, Default)]
-pub struct PendingWaterSpawns {
-    pub specs: std::collections::VecDeque<WaterSpec>,
-}
-
-// World units covered by one repeat of the water ripple texture. Vanilla water
-// mesh UVs are baked as world XZ / WATER_TEX_TILE, so ripple size and scroll
-// speed are world-sized and pond-independent, and a single material is shared
-// by every pond (see ZoneWaterMaterial).
-const WATER_TEX_TILE: f32 = 16.0;
-
-// Scroll velocity in world units/sec (XZ). Gentle drift; sub-tile per second.
-const WATER_SCROLL_WORLD: Vec2 = Vec2::new(0.55, 0.35);
 
 #[derive(Message, Debug, Clone, Copy)]
 pub struct LoadMzbRequest {
@@ -2648,7 +2604,6 @@ pub fn kick_load_mzb_tasks(
     mut area_map: ResMut<ZoneAreaMap>,
     mut chunk_light_map: ResMut<ZoneChunkLightMap>,
     mut load_mmb_tx: MessageWriter<crate::dat_mmb::LoadMmbRequest>,
-    mut pending_water: ResMut<PendingWaterSpawns>,
     mut in_flight: ResMut<LoadMzbInFlight>,
     mut cache: ResMut<ZoneGeomCache>,
     mut activation: ResMut<crate::sub_area_activation::SubAreaActivation>,
@@ -2679,7 +2634,6 @@ pub fn kick_load_mzb_tasks(
                 &mut area_map,
                 &mut chunk_light_map,
                 &mut load_mmb_tx,
-                &mut pending_water,
                 &mut activation,
                 init_vis,
                 true,
@@ -2732,7 +2686,6 @@ pub fn poll_load_mzb_tasks(
     mut area_map: ResMut<ZoneAreaMap>,
     mut chunk_light_map: ResMut<ZoneChunkLightMap>,
     mut load_mmb_tx: MessageWriter<crate::dat_mmb::LoadMmbRequest>,
-    mut pending_water: ResMut<PendingWaterSpawns>,
     mut in_flight: ResMut<LoadMzbInFlight>,
     mut cache: ResMut<ZoneGeomCache>,
     mut activation: ResMut<crate::sub_area_activation::SubAreaActivation>,
@@ -2772,7 +2725,6 @@ pub fn poll_load_mzb_tasks(
                 &mut area_map,
                 &mut chunk_light_map,
                 &mut load_mmb_tx,
-                &mut pending_water,
                 &mut activation,
                 init_vis,
                 false,
@@ -2791,239 +2743,6 @@ fn compute_init_visibility(mode: ZoneGeomMode) -> (Visibility, Visibility) {
     }
 }
 
-// Flat water tint — linear-space conversion of the old StandardMaterial
-// placeholder srgba(0.20, 0.30, 0.31, 0.40). The procedural ripple texture
-// modulates it (a stand-in until the retail scrolling water texture set
-// (MMB 0x8000 section) is parsed); unlike the old PBR material, this runs the
-// FFXI zone lighting model, so ponds track zone time-of-day/weather light
-// like the terrain.
-const WATER_TINT: Vec4 = Vec4::new(0.033, 0.073, 0.078, 0.40);
-
-/// Shared handle for the vanilla water-surface material, so `scroll_water_uv`
-/// can integrate `uv_offset` on one asset instead of per-spawn clones.
-#[derive(Resource, Default)]
-pub struct ZoneWaterMaterial(pub Option<Handle<crate::ffxi_zone_material::FfxiZoneMaterial>>);
-
-fn simple_water_material(texture: Handle<Image>) -> crate::ffxi_zone_material::FfxiZoneMaterial {
-    crate::ffxi_zone_material::FfxiZoneMaterial::new(
-        Some(texture),
-        crate::skinned_ffxi_material::FfxiMaterialFlags {
-            // (has_texture, blend-emit [0x8000 translucent path], fog lane,
-            // discard threshold — 0 so the cutout test never fires).
-            flags: Vec4::new(1.0, 1.0, crate::ffxi_zone_material::ZONE_FLAG_FOGGED, 0.0),
-        },
-        WATER_TINT,
-        Vec4::ZERO,
-        AlphaMode::Blend,
-        crate::ffxi_zone_material::FfxiZoneMaterialKey {
-            // The old StandardMaterial was double-sided (cull_mode: None).
-            back_face_culling: false,
-            mirrored: false,
-            // Bounding-box plane is near-coplanar with the sloped pond bed at
-            // the shoreline; the decal polygon-offset pulls the surface toward
-            // the camera so it wins the depth test there (replaces the old
-            // constant `depth_bias: 1000.0`).
-            z_bias_level: ffxi_dat::mmb::TRANSPARENT_Z_BIAS_LEVEL,
-            depth_write: false,
-            // A reconstructed plane over the MZB water height, not a generator mesh.
-            generator_stage_chain: false,
-            sky_canopy: crate::ffxi_zone_material::SkyCanopyChain::Off,
-        },
-    )
-}
-
-/// Scrolls the shared water material's UVs. Runs on the single cached asset in
-/// [`ZoneWaterMaterial`]; every water plane in the zone shares it.
-pub fn scroll_water_uv(
-    time: Res<Time>,
-    water_mat: Res<ZoneWaterMaterial>,
-    mut materials: ResMut<Assets<crate::ffxi_zone_material::FfxiZoneMaterial>>,
-    mut touched: ResMut<crate::ffxi_zone_material::ZoneMaterialTouched>,
-) {
-    let Some(handle) = water_mat.0.as_ref() else {
-        return;
-    };
-    // get_mut_untracked: uv_offset flows to the GPU through the persistent
-    // buffers in upload_zone_material_buffers; marking the asset Modified here
-    // would needlessly rebuild its bind group every frame (same pattern as
-    // zone_clouds).
-    if let Some(material) = materials.get_mut_untracked(handle) {
-        // fract() keeps the offset small so f32 precision holds over long
-        // sessions; the texture repeats, so a whole-tile jump is invisible.
-        let t = time.elapsed_secs();
-        let uv = Vec2::new(
-            (t * WATER_SCROLL_WORLD.x / WATER_TEX_TILE).fract(),
-            (t * WATER_SCROLL_WORLD.y / WATER_TEX_TILE).fract(),
-        );
-        material.uv_offset = Vec4::new(uv.x, uv.y, 0.0, 0.0);
-        touched.mark(handle.id());
-    }
-}
-
-// Tileable procedural ripple: low-contrast sum of integer-frequency sine bands
-// so opposite edges match exactly. Stands in until the DAT-sourced water
-// texture set is parsed; the scroll mechanism (uv_transform animation) is the
-// part that carries over.
-fn water_ripple_image() -> Image {
-    use bevy::image::{ImageAddressMode, ImageSampler, ImageSamplerDescriptor};
-    use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
-
-    const N: usize = 64;
-    let mut data = Vec::with_capacity(N * N * 4);
-    let tau = std::f32::consts::TAU;
-    for y in 0..N {
-        for x in 0..N {
-            let u = x as f32 / N as f32;
-            let v = y as f32 / N as f32;
-            // Integer wave vectors -> exact tiling at the texture border.
-            let w = (tau * (3.0 * u + v)).sin()
-                + (tau * (u - 2.0 * v)).sin()
-                + 0.5 * (tau * (5.0 * u + 4.0 * v)).sin();
-            // w in [-2.5, 2.5] -> luma around 1.0 with subtle modulation, so
-            // the material's base_color tint still sets the overall look.
-            let l = 1.0 + 0.10 * (w / 2.5);
-            let b = (l.clamp(0.0, 1.0) * 255.0) as u8;
-            data.extend_from_slice(&[b, b, b, 255]);
-        }
-    }
-    let mut img = Image::new(
-        Extent3d {
-            width: N as u32,
-            height: N as u32,
-            depth_or_array_layers: 1,
-        },
-        TextureDimension::D2,
-        data,
-        TextureFormat::Rgba8UnormSrgb,
-        RenderAssetUsages::RENDER_WORLD,
-    );
-    img.sampler = ImageSampler::Descriptor(ImageSamplerDescriptor {
-        address_mode_u: ImageAddressMode::Repeat,
-        address_mode_v: ImageAddressMode::Repeat,
-        ..ImageSamplerDescriptor::linear()
-    });
-    img
-}
-
-// The FFXI water material wants world XZ / WATER_TEX_TILE baked into the mesh, so
-// the shared material's ripples are world-sized and continuous across ponds.
-fn build_water_surface_mesh(spec: &WaterSpec) -> Mesh {
-    let uvs: Vec<[f32; 2]> = spec
-        .positions
-        .iter()
-        .map(|p| [p[0] / WATER_TEX_TILE, p[2] / WATER_TEX_TILE])
-        .collect();
-    let mut mesh = Mesh::new(
-        PrimitiveTopology::TriangleList,
-        RenderAssetUsages::default(),
-    );
-    mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, spec.positions.clone());
-    mesh.insert_attribute(
-        Mesh::ATTRIBUTE_NORMAL,
-        vec![[0.0, 1.0, 0.0]; spec.positions.len()],
-    );
-    mesh.insert_attribute(Mesh::ATTRIBUTE_UV_0, uvs);
-    // This plane is reconstructed, not read out of an MMB, so it has to state the
-    // same neutral the MMB decode produces for retail's authored byte 128 — the
-    // zone shader's MODULATE2X restores that to 1.0, leaving the water colour
-    // entirely to WATER_TINT.
-    mesh.insert_attribute(
-        Mesh::ATTRIBUTE_COLOR,
-        vec![ffxi_dat::mmb::vertex_color_neutral(); spec.positions.len()],
-    );
-    mesh.insert_indices(Indices::U32(spec.indices.clone()));
-    mesh
-}
-
-// Drains water footprints queued by the MZB load and spawns one translucent plane each.
-fn water_dist_sq_xz(spec: &WaterSpec, self_pos: Vec3) -> f32 {
-    let cx = 0.5 * (spec.min.x + spec.max.x);
-    let cz = 0.5 * (spec.min.z + spec.max.z);
-    let dx = cx - self_pos.x;
-    let dz = cz - self_pos.z;
-    dx * dx + dz * dz
-}
-
-pub fn spawn_zone_water(
-    mut commands: Commands,
-    mut pending: ResMut<PendingWaterSpawns>,
-    mut meshes: ResMut<Assets<Mesh>>,
-    mut materials: ResMut<Assets<crate::ffxi_zone_material::FfxiZoneMaterial>>,
-    mut images: ResMut<Assets<Image>>,
-    mut water_mat: ResMut<ZoneWaterMaterial>,
-    draw: Res<DrawDistance>,
-    self_q: Query<&GlobalTransform, With<IsSelf>>,
-) {
-    if pending.specs.is_empty() {
-        return;
-    }
-
-    let self_pos = self_q.single().ok().map(|t| t.translation());
-    if let Some(self_pos) = self_pos {
-        pending.specs.make_contiguous().sort_by(|a, b| {
-            water_dist_sq_xz(a, self_pos).total_cmp(&water_dist_sq_xz(b, self_pos))
-        });
-    }
-    let load_radius = draw.world * MMB_LOAD_DISTANCE_MARGIN;
-    let load_radius_sq = load_radius * load_radius;
-    let simple_mat = water_mat
-        .0
-        .get_or_insert_with(|| {
-            materials.add(simple_water_material(images.add(water_ripple_image())))
-        })
-        .clone();
-
-    // Water surfaces are real visual geometry, not part of the MZB debug
-    // overlay: the retail client always draws them regardless of the debug
-    // zone-geom mode, and the client leaves `zone_geom_mode` at the default
-    // `Off` (the visible world comes from MMB placements). Gating on the mode
-    // here spawned every pond Hidden in the normal game. WaterPlane is also
-    // excluded from apply_zone_geom_visibility's non-collision query so the
-    // debug toggle never hides water after the fact.
-    let water_vis = Visibility::Inherited;
-
-    const WATER_SPAWN_BUDGET: usize = 32;
-    let mut spawned = 0usize;
-    let mut retained: std::collections::VecDeque<WaterSpec> =
-        std::collections::VecDeque::with_capacity(pending.specs.len());
-
-    while let Some(spec) = pending.specs.pop_front() {
-        if let Some(self_pos) = self_pos {
-            // Sorted nearest-first, so the first out-of-range spec means the rest
-            // are too — retain them all for when the player moves closer.
-            if water_dist_sq_xz(&spec, self_pos) > load_radius_sq {
-                retained.push_back(spec);
-                retained.append(&mut pending.specs);
-                break;
-            }
-        }
-        if spawned >= WATER_SPAWN_BUDGET {
-            retained.push_back(spec);
-            continue;
-        }
-        spawned += 1;
-
-        let mesh = Mesh3d(meshes.add(build_water_surface_mesh(&spec)));
-        let mut e = commands.spawn((
-            MzbOverlay,
-            WaterPlane,
-            MzbNonCollisionMesh,
-            ZoneBlockSlot(spec.slot),
-            mesh,
-            MeshMaterial3d(simple_mat.clone()),
-            Transform::IDENTITY,
-            water_vis,
-            bevy::light::NotShadowCaster,
-            bevy::light::NotShadowReceiver,
-            ChildOf(spec.parent),
-        ));
-        if spec.auto_loaded {
-            e.insert(AutoMzbOverlay);
-        }
-    }
-    pending.specs = retained;
-}
-
 #[allow(clippy::too_many_arguments)]
 fn spawn_mzb_overlay(
     req: LoadMzbRequest,
@@ -3036,7 +2755,6 @@ fn spawn_mzb_overlay(
     area_map: &mut ResMut<ZoneAreaMap>,
     chunk_light_map: &mut ResMut<ZoneChunkLightMap>,
     load_mmb_tx: &mut MessageWriter<crate::dat_mmb::LoadMmbRequest>,
-    _pending_water: &mut PendingWaterSpawns,
     activation: &mut ResMut<crate::sub_area_activation::SubAreaActivation>,
     init_vis: (Visibility, Visibility),
     _from_cache: bool,
@@ -3337,7 +3055,6 @@ pub struct ZoneBlockRetire<'w, 's> {
     pub collision_geometry: ResMut<'w, MzbCollisionGeometry>,
     pub area_map: ResMut<'w, ZoneAreaMap>,
     pub chunk_light_map: ResMut<'w, ZoneChunkLightMap>,
-    pub pending_water: ResMut<'w, PendingWaterSpawns>,
     pub mmb_queue: ResMut<'w, crate::dat_mmb::MmbLoadQueue>,
     pub mzb_in_flight: ResMut<'w, LoadMzbInFlight>,
 }
@@ -3354,7 +3071,6 @@ impl ZoneBlockRetire<'_, '_> {
         self.collision_geometry.clear_block(slot);
         self.area_map.clear_block(slot);
         self.chunk_light_map.clear_block(slot);
-        self.pending_water.specs.retain(|w| w.slot != slot);
         self.mmb_queue.pending.retain(|r| r.slot != slot);
         self.mzb_in_flight
             .tasks
@@ -3411,7 +3127,6 @@ pub fn auto_load_zone_geometry_system(
     mut mzb_in_flight: ResMut<LoadMzbInFlight>,
     mut mmb_queue: ResMut<crate::dat_mmb::MmbLoadQueue>,
     mut mmb_in_flight: ResMut<crate::dat_mmb::MmbLoadInFlight>,
-    mut pending_water: ResMut<PendingWaterSpawns>,
     mut collision_geometry: ResMut<MzbCollisionGeometry>,
     mut area_map: ResMut<ZoneAreaMap>,
 ) {
@@ -3444,9 +3159,6 @@ pub fn auto_load_zone_geometry_system(
         .pending
         .retain(|r| !(r.entity_id.is_none() && r.world_transform.is_some()));
     mmb_in_flight.tasks.clear();
-    // Drop any old-zone water footprints still queued for streaming; the spawned
-    // ones go with the despawned AutoMzbOverlay parent above.
-    pending_water.specs.clear();
     last.file_id = current;
 
     match current {
@@ -3960,7 +3672,6 @@ pub(crate) mod ground_tests {
                 .init_resource::<MzbCollisionGeometry>()
                 .init_resource::<ZoneAreaMap>()
                 .init_resource::<ZoneChunkLightMap>()
-                .init_resource::<PendingWaterSpawns>()
                 .init_resource::<crate::sub_area_activation::SubAreaActivation>()
                 .add_message::<crate::snapshot::ToastEvent>()
                 .add_message::<crate::dat_mmb::LoadMmbRequest>()
@@ -3973,7 +3684,6 @@ pub(crate) mod ground_tests {
                     mut areas: ResMut<ZoneAreaMap>,
                     mut lights: ResMut<ZoneChunkLightMap>,
                     mut mmb: MessageWriter<crate::dat_mmb::LoadMmbRequest>,
-                    mut water: ResMut<PendingWaterSpawns>,
                     mut activation: ResMut<crate::sub_area_activation::SubAreaActivation>,
                 | {
                     spawn_mzb_overlay(
@@ -3986,23 +3696,11 @@ pub(crate) mod ground_tests {
                             active_sub_area: None,
                         },
                         &geom, &mut commands, &mut meshes, &mut materials, &mut toasts,
-                        &mut collision, &mut areas, &mut lights, &mut mmb, &mut water,
+                        &mut collision, &mut areas, &mut lights, &mut mmb,
                         &mut activation, (Visibility::Inherited, Visibility::Inherited), false,
                     );
                 });
             app.update();
-            assert!(app
-                .world()
-                .resource::<PendingWaterSpawns>()
-                .specs
-                .is_empty());
-            assert_eq!(
-                app.world_mut()
-                    .query::<&WaterPlane>()
-                    .iter(app.world())
-                    .count(),
-                0
-            );
             let expected: Vec<_> = positions.iter().map(|p| *p + offset).collect();
             let geometry = app.world().resource::<MzbCollisionGeometry>();
             assert_eq!(geometry.block(ZONE_SLOT_MAIN).positions, expected);
@@ -4887,34 +4585,6 @@ mod area_map_tests {
     }
 }
 
-#[cfg(test)]
-mod water_surface_tests {
-    use super::*;
-
-    #[test]
-    fn the_water_plane_uses_the_same_neutral_the_mmb_decode_produces() {
-        // This plane is generated, not parsed, so nothing else forces it to agree with
-        // the retail vertex convention the shared zone shader assumes.
-        let mesh = build_water_surface_mesh(&WaterSpec {
-            positions: vec![[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, 1.0]],
-            indices: vec![0, 1, 2],
-            min: Vec3::ZERO,
-            max: Vec3::new(1.0, 0.0, 1.0),
-            parent: Entity::PLACEHOLDER,
-            auto_loaded: false,
-            slot: ZONE_SLOT_MAIN,
-        });
-        let Some(bevy::mesh::VertexAttributeValues::Float32x4(colors)) =
-            mesh.attribute(Mesh::ATTRIBUTE_COLOR)
-        else {
-            panic!("water plane has no vertex colours");
-        };
-        assert!(colors
-            .iter()
-            .all(|c| *c == ffxi_dat::mmb::vertex_color_neutral()));
-    }
-}
-
 /// The two slot-plumbing invariants a doorway crossing depends on and that
 /// nothing else observes directly: the geom cache key and the per-slot
 /// "still loading" gate.
@@ -5464,7 +5134,6 @@ mod poll_change_detection_tests {
             .init_resource::<MzbCollisionGeometry>()
             .init_resource::<ZoneAreaMap>()
             .init_resource::<ZoneChunkLightMap>()
-            .init_resource::<PendingWaterSpawns>()
             .init_resource::<LoadMzbInFlight>()
             .init_resource::<ZoneGeomCache>()
             .init_resource::<crate::sub_area_activation::SubAreaActivation>()

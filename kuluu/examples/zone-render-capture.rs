@@ -3,7 +3,6 @@
 //! Coordinates use Bevy axes. Set FFXI_DAT_PATH to select the game install explicitly.
 //! KULUU_CAPTURE_ALL_LODS=1 restores the former launcher LOD omission for comparison.
 //! KULUU_CAPTURE_NO_FOG=1 exposes distant geometry for diagnostic overviews.
-//! KULUU_CAPTURE_NO_RECONSTRUCTED_WATER=1 isolates authored MMB water.
 use bevy::app::{AppExit, ScheduleRunnerPlugin};
 use bevy::asset::RenderAssetUsages;
 use bevy::camera::RenderTarget;
@@ -133,21 +132,7 @@ fn main() {
         Update,
         capture.after(kuluu_render::dat_mzb::select_zone_mmb_lod),
     )
-    .add_systems(
-        Update,
-        isolate_authored_water.after(kuluu_render::dat_mzb::spawn_zone_water),
-    )
     .run();
-}
-
-fn isolate_authored_water(
-    mut water: Query<&mut Visibility, With<kuluu_render::dat_mzb::WaterPlane>>,
-) {
-    if std::env::var_os("KULUU_CAPTURE_NO_RECONSTRUCTED_WATER").is_some() {
-        for mut visibility in &mut water {
-            *visibility = Visibility::Hidden;
-        }
-    }
 }
 
 fn capture(
@@ -156,8 +141,6 @@ fn capture(
     mut exit: MessageWriter<AppExit>,
     mut lods: Query<&mut Visibility, With<kuluu_render::dat_mzb::ZoneMeshLod>>,
     mut camera: Query<&mut Transform, With<kuluu_render::weather::ZoneViewCamera>>,
-    water: Query<&Mesh3d, With<kuluu_render::dat_mzb::WaterPlane>>,
-    meshes: Res<Assets<Mesh>>,
 ) {
     if std::env::var_os("KULUU_CAPTURE_ALL_LODS").is_some() {
         for mut visibility in &mut lods {
@@ -167,16 +150,9 @@ fn capture(
     let elapsed = capture.started.elapsed().as_secs_f32();
     if elapsed > 18.0 && !capture.captured {
         eprintln!(
-            "visible_lods={} total_lods={} water_meshes={} water_triangles={}",
+            "visible_lods={} total_lods={}",
             lods.iter().filter(|v| **v != Visibility::Hidden).count(),
-            lods.iter().count(),
-            water.iter().count(),
-            water
-                .iter()
-                .filter_map(|h| meshes.get(&h.0))
-                .filter_map(|m| m.indices())
-                .map(|i| i.len() / 3)
-                .sum::<usize>()
+            lods.iter().count()
         );
         commands
             .spawn(Screenshot::image(capture.image.clone()))

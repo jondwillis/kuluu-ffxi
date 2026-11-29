@@ -399,7 +399,7 @@ mod tests {
     fn other_entity_grounds_on_loaded_interior_floor() {
         use bevy::ecs::system::RunSystemOnce;
         use kuluu_render::dat_mzb::{
-            LoadMzbInFlight, LoadMzbRequest, PendingWaterSpawns, ZoneAreaMap, ZoneChunkLightMap,
+            LoadMzbInFlight, LoadMzbRequest, ZoneAreaMap, ZoneChunkLightMap,
         };
         use kuluu_render::sub_area_activation::{
             drive_sub_area_activation, SetSubArea, SubAreaActivation, SubAreaChanged,
@@ -415,7 +415,6 @@ mod tests {
             .add_message::<LoadMzbRequest>()
             .init_resource::<ZoneAreaMap>()
             .init_resource::<ZoneChunkLightMap>()
-            .init_resource::<PendingWaterSpawns>()
             .init_resource::<kuluu_render::dat_mmb::MmbLoadQueue>()
             .init_resource::<LoadMzbInFlight>()
             .insert_resource(boarding_activation());

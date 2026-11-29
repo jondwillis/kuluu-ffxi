@@ -222,8 +222,6 @@ impl Plugin for DatOverlayPlugin {
             .init_resource::<crate::dat_mzb::ZoneChunkLightMap>()
             .init_resource::<crate::dat_mzb::LoadMzbInFlight>()
             .init_resource::<crate::dat_mzb::ZoneGeomCache>()
-            .init_resource::<crate::dat_mzb::PendingWaterSpawns>()
-            .init_resource::<crate::dat_mzb::ZoneWaterMaterial>()
             .init_resource::<crate::ffxi_actor_render::ActorLoadInFlight>()
             .init_resource::<crate::ffxi_actor_render::ActorDatRoot>()
             .init_resource::<crate::camera::SelfBodyFade>()
@@ -350,7 +348,9 @@ pub fn load_mmb(root: &DatRoot, file_id: u32, chunk_idx: usize) -> Result<Loaded
         let vert_count = m.vertices.len() as u16;
         let indices: Vec<u32> = m
             .indices
-            .as_chunks::<3>().0.iter()
+            .as_chunks::<3>()
+            .0
+            .iter()
             .filter(|t| t[0] < vert_count && t[1] < vert_count && t[2] < vert_count)
             .flat_map(|t| [t[0] as u32, t[1] as u32, t[2] as u32])
             .collect();
@@ -438,10 +438,6 @@ fn mmb_load_order_key(req: &LoadMmbRequest, self_pos: Vec3, radii: MmbLoadRadii)
     }
 }
 
-/// A full water sheet is not a coplanar decal: decal z-bias would pull it toward
-/// the camera and let it float over terrain that should occlude it, so the water
-/// material keeps z_bias_level 0. A sea sheet hangs off a water generator, so it
-/// takes the two-stage CMoD3m chain with the water tint as its TEXTUREFACTOR.
 /// Where a model request attaches: its caller-owned parent, its tracked world
 /// entity, or nowhere (a new placement).
 #[derive(bevy::ecs::system::SystemParam)]

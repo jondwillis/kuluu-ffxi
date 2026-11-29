@@ -374,8 +374,8 @@ mod doorway_tests {
     use crate::dat_mzb::ground_tests::slab_block_at;
     use crate::dat_mzb::{
         AutoMzbOverlay, DrawDistance, LoadMzbInFlight, MzbCollisionBlock, MzbCollisionGeometry,
-        PendingWaterSpawns, ZoneAreaMap, ZoneBlockSlot, ZoneChunkLightMap, ZoneGeomCache,
-        MAX_GROUND_STEP_UP, ZONE_SLOT_MAIN,
+        ZoneAreaMap, ZoneBlockSlot, ZoneChunkLightMap, ZoneGeomCache, MAX_GROUND_STEP_UP,
+        ZONE_SLOT_MAIN,
     };
     use crate::ffxi_actor_render::LoadActorRequest;
     use crate::graphics_settings::GraphicsSettings;
@@ -474,7 +474,6 @@ mod doorway_tests {
                 .init_resource::<MzbCollisionGeometry>()
                 .init_resource::<ZoneAreaMap>()
                 .init_resource::<ZoneChunkLightMap>()
-                .init_resource::<PendingWaterSpawns>()
                 .init_resource::<MmbLoadQueue>()
                 .init_resource::<LoadMzbInFlight>();
 
