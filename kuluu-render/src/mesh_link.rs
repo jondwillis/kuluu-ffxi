@@ -428,9 +428,10 @@ pub struct ZoneMeshLink {
 
 pub enum ZoneMeshLookup {
     Linked(Box<ZoneMeshLink>),
-    /// The rule binds nothing, or binds a chunk Kuluu cannot decode.
+    /// The rule binds nothing.
     Unresolved,
-    /// A link kind this resolver does not cover. The caller keeps its name-keyed lookup.
+    /// A link kind this resolver does not cover, or a bound chunk Kuluu cannot decode. The
+    /// caller keeps its name-keyed lookup.
     NotCovered,
 }
 
@@ -520,7 +521,7 @@ pub fn link_zone_mesh(
 ) -> ZoneMeshLookup {
     let link = match def.mesh_kind {
         ParticleMeshKind::StaticMesh => {
-            link_static_mesh(scopes, from, def.mesh_id, assets, global_assets)
+            return link_static_mesh(scopes, from, def.mesh_id, assets, global_assets)
         }
         ParticleMeshKind::SpriteSheet => {
             link_sprite_sheet(scopes, from, def.mesh_id, assets, global_assets)
@@ -549,18 +550,34 @@ fn texture_tiers<'a>(
     }
 }
 
+// A bound chunk Kuluu cannot decode keeps the name-keyed lookup, so the generator still draws
+// the mesh it drew before this resolver. Drawing nothing would remove a visible effect that
+// the reference draws.
 fn link_static_mesh(
     scopes: &ResourceScopes<'_>,
     from: ResourceNodeId,
     name: [u8; 4],
     assets: &ActionAssets,
     global_assets: Option<&ActionAssets>,
-) -> Option<ZoneMeshLink> {
-    let upload = match scopes.resolve_mesh_link(from, name)? {
+) -> ZoneMeshLookup {
+    let linked = |link: ZoneMeshLink| ZoneMeshLookup::Linked(Box::new(link));
+    let undecodable = |path: String| {
+        bevy::log::debug!(
+            "particle mesh link '{}' binds undecodable {path}; keeping the name-keyed lookup",
+            String::from_utf8_lossy(&name)
+        );
+        ZoneMeshLookup::NotCovered
+    };
+    let Some(bound) = scopes.resolve_mesh_link(from, name) else {
+        return ZoneMeshLookup::Unresolved;
+    };
+    let upload = match bound {
         MeshLink::D3m(found) => {
-            let tree = scopes.tree(found.tier)?;
+            let Some(tree) = scopes.tree(found.tier) else {
+                return ZoneMeshLookup::Unresolved;
+            };
             match D3m::parse(tree.name(found.node), tree.data(found.node)) {
-                Ok(d3m) => return Some(link_d3m(scopes, found, d3m, assets, global_assets)),
+                Ok(d3m) => return linked(link_d3m(scopes, found, d3m, assets, global_assets)),
                 // Kuluu decodes only D3m vertex-array markers 5 and 6. Some zone D3ms use
                 // marker 3, such as the Port Bastok lamp meshes `effe/ligh/lita` (DAT 336),
                 // which also ship an MMB of the same name. Until Kuluu decodes marker 3, draw
@@ -569,17 +586,21 @@ fn link_static_mesh(
                     let Some(MeshLink::MmbFallback { upload, .. }) =
                         scopes.mmb_fallback(from, name)
                     else {
-                        return None;
+                        return undecodable(tree.path(found.node));
                     };
-                    let mut link = link_mmb(scopes, upload, assets, global_assets)?;
+                    let Some(mut link) = link_mmb(scopes, upload, assets, global_assets) else {
+                        return undecodable(tree.path(found.node));
+                    };
                     link.stand_in_for = Some(tree.path(found.node));
-                    return Some(link);
+                    return linked(link);
                 }
             }
         }
         MeshLink::MmbFallback { upload, .. } => upload,
     };
+    // `mmb_sprite_mesh` does not build every MMB, such as DAT 334 `effe/ligh/cut1` 'cho5'.
     link_mmb(scopes, upload, assets, global_assets)
+        .map_or_else(|| undecodable(scopes.local.path(upload)), linked)
 }
 
 fn link_d3m(
@@ -1062,6 +1083,28 @@ mod tests {
         };
         assert!(matches!(link.mesh, LinkedMesh::Mmb(_)));
         assert_eq!(link.stand_in_for.as_deref(), Some("t_ba/effe/ligh/lita"));
+    }
+
+    // A bound MMB that Kuluu's mesh builder rejects keeps the name-keyed lookup, so these
+    // Bastok Markets effects still draw. The rule alone would leave them with no mesh.
+    #[test]
+    fn real_dat_bastok_markets_unbuildable_mmbs_keep_the_name_keyed_lookup() {
+        const BASTOK_MARKETS_DAT: u32 = 334;
+        let Some(dat) = real_dat(BASTOK_MARKETS_DAT) else {
+            return;
+        };
+        for path in [
+            "t_ba/effe/ligh/cut1",
+            "t_ba/effe/ligh/cut2",
+            "t_ba/effe/mizu/muz1",
+        ] {
+            let (_def, lookup) = dat.link(path);
+            assert!(
+                matches!(lookup, ZoneMeshLookup::NotCovered),
+                "{path}: {}",
+                lookup.describe()
+            );
+        }
     }
 
     // The header-only model name must agree with the full decrypt on every shipped MMB layout.
