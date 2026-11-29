@@ -599,6 +599,10 @@ pub struct SessionState {
     #[serde(default)]
     pub current_weather: Option<u16>,
 
+    /// The weather fade length the last weather update carried, in Vana'diel minutes.
+    #[serde(default)]
+    pub current_weather_transition_minutes: u16,
+
     /// The ids of the last s2c 0x077 list. A gated actor stays hidden unless this list names
     /// it. `None` until the first list arrives, which hides every gated actor
     /// (docs/actor-auto-run-generator-observations-20261129.json, rule `hidden-npc-gate`).
@@ -2237,6 +2241,7 @@ impl SessionState {
                 self.zone_generation = self.zone_generation.wrapping_add(1);
 
                 self.current_weather = None;
+                self.current_weather_transition_minutes = 0;
                 self.check_result = None;
                 self.check_message = None;
                 // The seller is a zone-local entity, so a bazaar cannot survive
@@ -3449,9 +3454,13 @@ impl SessionState {
                 self.death_menu_offer = *offer;
                 changed
             }
-            AgentEvent::WeatherUpdated { weather_number } => {
+            AgentEvent::WeatherUpdated {
+                weather_number,
+                transition_minutes,
+            } => {
                 let changed = self.current_weather != Some(*weather_number);
                 self.current_weather = Some(*weather_number);
+                self.current_weather_transition_minutes = *transition_minutes;
                 changed
             }
             AgentEvent::VisibilityListReplaced { ids } => {
@@ -4168,6 +4177,9 @@ pub enum AgentEvent {
 
     WeatherUpdated {
         weather_number: u16,
+        /// s2c 0x057 WeatherOffsetTime: the fade to this weather, in Vana'diel minutes.
+        /// Zero at zone-in, where the weather shows at once.
+        transition_minutes: u16,
     },
 
     /// s2c 0x077 with bit 0 set: these ids replace the visibility list.

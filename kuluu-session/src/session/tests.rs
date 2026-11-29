@@ -501,7 +501,7 @@ fn login_emits_zone_in_weather_after_the_zone_change() {
     let weather_at = events
             .iter()
             .position(
-                |e| matches!(e, AgentEvent::WeatherUpdated { weather_number } if *weather_number == WEATHER_NUMBER),
+                |e| matches!(e, AgentEvent::WeatherUpdated { weather_number, transition_minutes: 0 } if *weather_number == WEATHER_NUMBER),
             )
             .expect("LOGIN emits the zone-in weather");
     assert!(

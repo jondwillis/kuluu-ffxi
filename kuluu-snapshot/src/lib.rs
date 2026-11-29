@@ -1190,6 +1190,11 @@ pub struct SceneSnapshot {
     #[serde(default)]
     pub weather: Option<Weather>,
 
+    /// How long the change to `weather` fades, in Vana'diel minutes (s2c 0x057
+    /// WeatherOffsetTime). Zero shows the weather at once.
+    #[serde(default)]
+    pub weather_transition_minutes: u16,
+
     #[serde(default = "default_equipped")]
     pub equipped: [Option<u16>; 16],
 
@@ -3144,6 +3149,7 @@ mod tests {
             logout_countdown: None,
             death_homepoint_secs: None,
             weather: None,
+            weather_transition_minutes: 0,
             equipped: [None; 16],
             equipped_refs: [None; 16],
             spells_known: Vec::new(),
@@ -3846,6 +3852,7 @@ mod tests {
             "logout_countdown",
             "death_homepoint_secs",
             "weather",
+            "weather_transition_minutes",
             "equipped",
             "equipped_refs",
             "spells_known",
@@ -4058,7 +4065,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn conquest_receipts_roundtrip_and_legacy_json_is_unknown() {

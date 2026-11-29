@@ -1445,6 +1445,7 @@ fn handle_sub_packet(
                     );
                     let _ = event_tx.send(AgentEvent::WeatherUpdated {
                         weather_number: w.weather_number,
+                        transition_minutes: 0,
                     });
                 }
 
@@ -2363,6 +2364,7 @@ fn handle_sub_packet(
             {
                 let _ = event_tx.send(AgentEvent::WeatherUpdated {
                     weather_number: w.weather_number,
+                    transition_minutes: w.offset_time,
                 });
             }
         }

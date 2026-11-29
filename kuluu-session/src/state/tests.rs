@@ -33,7 +33,10 @@ fn voyage_disconnect_clears_snapshot_and_legacy_state_deserializes() {
 fn weather_fold_sets_and_zone_change_clears() {
     let mut s = SessionState::default();
     assert_eq!(s.current_weather, None);
-    s.apply_event(&AgentEvent::WeatherUpdated { weather_number: 6 });
+    s.apply_event(&AgentEvent::WeatherUpdated {
+        weather_number: 6,
+        transition_minutes: 0,
+    });
     assert_eq!(s.current_weather, Some(6));
     s.apply_event(&AgentEvent::ZoneChanged {
         from: Some(230),
@@ -57,7 +60,10 @@ fn zone_in_weather_survives_the_zone_change_clear() {
         myroom: None,
         mog_zone_flag: false,
     });
-    s.apply_event(&AgentEvent::WeatherUpdated { weather_number: 4 });
+    s.apply_event(&AgentEvent::WeatherUpdated {
+        weather_number: 4,
+        transition_minutes: 0,
+    });
     assert_eq!(s.current_weather, Some(4));
 }
 
@@ -2460,9 +2466,18 @@ fn apply_event_reports_real_mutations_only() {
     assert!(!s.apply_event(&AgentEvent::FishingEnded));
 
     // Scalar fields: first fold mutates, identical resend is a no-op.
-    assert!(s.apply_event(&AgentEvent::WeatherUpdated { weather_number: 6 }));
-    assert!(!s.apply_event(&AgentEvent::WeatherUpdated { weather_number: 6 }));
-    assert!(s.apply_event(&AgentEvent::WeatherUpdated { weather_number: 7 }));
+    assert!(s.apply_event(&AgentEvent::WeatherUpdated {
+        weather_number: 6,
+        transition_minutes: 0,
+    }));
+    assert!(!s.apply_event(&AgentEvent::WeatherUpdated {
+        weather_number: 6,
+        transition_minutes: 0,
+    }));
+    assert!(s.apply_event(&AgentEvent::WeatherUpdated {
+        weather_number: 7,
+        transition_minutes: 0,
+    }));
 
     assert!(s.apply_event(&AgentEvent::StageChanged {
         stage: Stage::Authenticating,

@@ -695,11 +695,12 @@ mod tests {
     // 1 - w. A weather without celestial generators adds no weight to any set.
     #[test]
     fn celestial_set_weights_follow_the_transition() {
-        const HALF: f32 = crate::weather_transition::WEATHER_TRANSITION_SECS / 2.0;
+        const FADE_SECS: f32 = 60.0;
+        const HALF: f32 = FADE_SECS / 2.0;
         let (fine, rain) = (*b"fine", *b"rain");
         let mut transition = WeatherTransition::default();
         transition.snap(fine);
-        transition.begin(rain, 0.0);
+        transition.begin(rain, 0.0, FADE_SECS);
         transition.advance(HALF);
 
         let mut store = CelestialParticles::default();

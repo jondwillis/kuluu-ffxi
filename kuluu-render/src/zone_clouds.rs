@@ -1022,11 +1022,13 @@ mod tests {
 
     const NORTHERN_SANDORIA_ZONE_FILE: u32 = 331;
 
+    const FADE_SECS: f32 = 60.0;
+
     /// A transition from `from` to `to`, `elapsed` seconds after the change.
     fn transition(from: WeatherTypeId, to: WeatherTypeId, elapsed: f32) -> WeatherTransition {
         let mut transition = WeatherTransition::default();
         transition.snap(from);
-        transition.begin(to, 0.0);
+        transition.begin(to, 0.0, FADE_SECS);
         transition.advance(elapsed);
         transition
     }
@@ -1035,7 +1037,7 @@ mod tests {
     // the incoming set by w, the outgoing set by 1 - w.
     #[test]
     fn canopy_alpha_follows_its_weather_share_of_the_transition() {
-        const QUARTER: f32 = crate::weather_transition::WEATHER_TRANSITION_SECS / 4.0;
+        const QUARTER: f32 = FADE_SECS / 4.0;
         const TFACTOR_ALPHA: f32 = 0.5;
         let (fine, clod) = (*b"fine", *b"clod");
         let mut state = ZoneCloudState::default();

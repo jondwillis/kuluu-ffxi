@@ -103,6 +103,13 @@ impl ZoneWeather {
             .or(self.current)
     }
 
+    /// Whether a change to `weather` takes effect: the zone ships `weat/<weather>` or the
+    /// fallback. Without loaded sets nothing is known, so every weather is accepted.
+    pub fn ships_weather(&self, weather: WeatherTypeId) -> bool {
+        self.sets.by_type.is_empty()
+            || weather_type_preference(weather).any(|id| self.sets.by_type.contains_key(&id))
+    }
+
     // The weat/<type> subdirectory the zone's environment is actually being read from —
     // `selected` after the same fallback `select_records` applies, so a consumer walking the
     // DAT tree lands in the subtree whose records are live rather than one the zone omits.
@@ -1079,7 +1086,8 @@ mod tests {
     // the incoming one's by w.
     #[test]
     fn dome_colours_lerp_between_the_weathers_by_the_transition_weight() {
-        use crate::weather_transition::{WeatherTransition, WEATHER_TRANSITION_SECS};
+        use crate::weather_transition::WeatherTransition;
+        const FADE_SECS: f32 = 60.0;
         use kuluu_snapshot::Weather;
         const NOON_VANA_HOUR: f32 = 12.0;
         let from = weather_type_fourcc(Some(Weather::Sunshine));
@@ -1122,8 +1130,8 @@ mod tests {
 
         let mut midway = WeatherTransition::default();
         midway.snap(from);
-        midway.begin(to, 0.0);
-        midway.advance(WEATHER_TRANSITION_SECS / 2.0);
+        midway.begin(to, 0.0, FADE_SECS);
+        midway.advance(FADE_SECS / 2.0);
         let blended = dome_colour(Weather::Clouds, midway);
         assert!(
             blended.distance(outgoing.lerp(incoming, 0.5)) < 1e-4,
