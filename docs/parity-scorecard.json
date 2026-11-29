@@ -13598,6 +13598,15 @@
    "reason": "Paired La Theine trial with the sky filling the frame (Up key tilts both cameras alike). Thunderstorm (!setweather 15) and aurora (!setweather 16) skies, rain and weather icons match in look. 60 s bursts (160 reference, 300 Kuluu frames) show no lightning flash in either; the flash, if it exists in the reference, stayed unobserved on both sides. Kuluu shows the weather name beside the icon, reference only the icon (separate HUD row)."
   },
   {
+   "family": "world-render",
+   "scenario": "Thunder lightning draws the mesh the folder-tree link binds (Behemoth's Dominion, DAT 227 weat/thdr/lig1 'ligh')",
+   "status": "unverified",
+   "bead": "kuluu-next-fk50.69",
+   "evidence": "reference binding docs/particle-mesh-lookup-order-observations-20261129.json; Kuluu binding log artifacts/fk50.69-w4/bd127/client.log (no flash captured)",
+   "identity": "november",
+   "reason": "Kuluu now binds the reference resource (D3m f_qu/effe/zcry/ligh) by log, but neither client has a captured lightning frame at a matched pose. Needs a paired thunder capture in zone 127."
+  },
+  {
    "family": "audio",
    "scenario": "Battle music on engagement and return to the zone track",
    "status": "matched",
