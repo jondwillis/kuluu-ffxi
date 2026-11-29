@@ -1,0 +1,218 @@
+//! Auto-run generators that a routine Particle stage starts
+//! (docs/routine-auto-run-generator-observations-20261129.json).
+
+use super::*;
+use ffxi_dat::scheduler::StageKind;
+
+const GLOW: [u8; 4] = *b"gr10";
+const GLOW_LIFE: f32 = 30.0;
+const GLOW_PERIOD: f32 = 10.0;
+// Many emission periods past the zero-length stage that started the generator.
+const LONG_HOLD_FRAMES: u32 = 600;
+
+// The particle spawn system followed by the stop, dampen and owner-despawn systems, in the
+// order the scheduler plugin chains them.
+fn auto_run_app() -> App {
+    let mut app = particle_app();
+    app.add_systems(
+        Update,
+        (
+            crate::scheduler_runtime::dispatch_stop_particle_stages,
+            crate::scheduler_runtime::dispatch_particle_dampen_stages,
+            stop_generators_for_despawned_owners,
+        )
+            .chain()
+            .after(spawn_particle_generators),
+    );
+    app
+}
+
+fn glow_def(auto_run: bool) -> ParticleGeneratorDef {
+    let mut d = synthetic_attached_def();
+    d.max_life_frames = GLOW_LIFE;
+    d.frames_per_emission = GLOW_PERIOD;
+    d.particles_per_emission = 0;
+    d.auto_run = auto_run;
+    d
+}
+
+fn glow_actor(app: &mut App, auto_run: bool) -> Entity {
+    let skeleton = synthetic_skeleton();
+    let pose = synthetic_pose(&skeleton);
+    let actor = spawn_posed_actor(app, &skeleton, &pose, Vec3::ZERO);
+    app.world_mut()
+        .entity_mut(actor)
+        .insert(synthetic_assets(glow_def(auto_run), GLOW));
+    actor
+}
+
+fn stage(kind: StageKind) -> ffxi_dat::scheduler::TimedStage {
+    let mut stage = particle_stage(GLOW);
+    stage.stage.kind = kind;
+    stage
+}
+
+// Writes `stages` in order as one update's stage messages, then runs the update.
+fn write_stages(app: &mut App, actor: Entity, stages: &[StageKind]) {
+    for kind in stages {
+        app.world_mut().write_message(SchedulerStageEvent {
+            identity: Default::default(),
+            actor,
+            target: None,
+            stage: stage(*kind),
+            scheduler: *b"s000",
+        });
+    }
+    app.update();
+}
+
+fn advance_all(app: &mut App, frames: u32) {
+    let mut sim = app.world_mut().resource_mut::<ParticleSimulator>();
+    for _ in 0..frames {
+        for g in sim.generators.iter_mut() {
+            advance_generator(g, 1.0);
+        }
+    }
+}
+
+fn glows(app: &App) -> Vec<&LiveGenerator> {
+    app.world()
+        .resource::<ParticleSimulator>()
+        .generators
+        .iter()
+        .filter(|g| g.origin_routine.is_some_and(|o| o.gen_id == GLOW))
+        .collect()
+}
+
+fn is_emitting(g: &LiveGenerator) -> bool {
+    !g.stopped && !emit_done(g)
+}
+
+#[test]
+fn routine_auto_run_generator_emits_until_its_stop_stage() {
+    let mut app = auto_run_app();
+    let actor = glow_actor(&mut app, true);
+    write_stages(&mut app, actor, &[StageKind::Particle]);
+    advance_all(&mut app, LONG_HOLD_FRAMES);
+    {
+        let glows = glows(&app);
+        let [glow] = glows.as_slice() else {
+            panic!("one instance: {}", glows.len());
+        };
+        assert!(is_emitting(glow), "still emitting after the hold");
+        assert!(
+            glow.elements_emitted as f32 >= LONG_HOLD_FRAMES as f32 / GLOW_PERIOD,
+            "one emission per period, not one in all: {}",
+            glow.elements_emitted
+        );
+    }
+
+    write_stages(&mut app, actor, &[StageKind::StopParticle]);
+    advance_all(&mut app, 1);
+    let emitted = glows(&app)[0].elements_emitted;
+    assert!(glows(&app)
+        .iter()
+        .all(|g| g.stopped && !g.particles.is_empty()));
+    advance_all(&mut app, GLOW_LIFE as u32 + 1);
+    let glows = glows(&app);
+    assert_eq!(glows[0].elements_emitted, emitted, "nothing after the stop");
+    assert!(glows[0].particles.is_empty(), "live elements play out");
+}
+
+// The same zero-length stage with the auto-run bit clear is bounded by its stage window.
+#[test]
+fn zero_length_stage_without_the_auto_run_bit_emits_once() {
+    let mut app = auto_run_app();
+    let actor = glow_actor(&mut app, false);
+    write_stages(&mut app, actor, &[StageKind::Particle]);
+    advance_all(&mut app, LONG_HOLD_FRAMES);
+    let glows = glows(&app);
+    assert_eq!(glows[0].elements_emitted, 1);
+    assert!(!is_emitting(glows[0]));
+}
+
+#[test]
+fn restarting_an_auto_run_generator_stops_the_running_instance() {
+    let mut app = auto_run_app();
+    let actor = glow_actor(&mut app, true);
+    write_stages(&mut app, actor, &[StageKind::Particle]);
+    advance_all(&mut app, 2 * GLOW_PERIOD as u32);
+    write_stages(&mut app, actor, &[StageKind::Particle]);
+    let glows = glows(&app);
+    assert_eq!(glows.len(), 2);
+    assert!(
+        glows[0].stopped && !glows[0].particles.is_empty(),
+        "the old instance stops and its elements play out"
+    );
+    assert!(is_emitting(glows[1]), "the new instance runs");
+}
+
+// A routine that clears a generator's leftovers and restarts it in the same frame (the Waypoint
+// s000 dampens gr12, then starts it) keeps the new instance. A stop written after the start
+// still reaches it.
+#[test]
+fn stop_and_dampen_reach_only_instances_that_earlier_stages_started() {
+    let mut app = auto_run_app();
+    let actor = glow_actor(&mut app, true);
+    write_stages(&mut app, actor, &[StageKind::Particle]);
+    advance_all(&mut app, 1);
+    write_stages(
+        &mut app,
+        actor,
+        &[StageKind::ParticleDampen, StageKind::Particle],
+    );
+    {
+        let glows = glows(&app);
+        assert!(glows[0].stopped && glows[0].particles.is_empty());
+        assert!(is_emitting(glows[1]), "the restarted instance survives");
+    }
+
+    write_stages(
+        &mut app,
+        actor,
+        &[StageKind::Particle, StageKind::StopParticle],
+    );
+    assert!(
+        glows(&app).iter().all(|g| g.stopped),
+        "a later stop reaches every instance"
+    );
+}
+
+#[test]
+fn routine_auto_run_generator_ends_when_its_owner_despawns() {
+    let mut app = auto_run_app();
+    let actor = glow_actor(&mut app, true);
+    write_stages(&mut app, actor, &[StageKind::Particle]);
+    advance_all(&mut app, 2 * GLOW_PERIOD as u32);
+    app.world_mut().entity_mut(actor).despawn();
+    app.update();
+    advance_all(&mut app, GLOW_LIFE as u32 + 1);
+    let glows = glows(&app);
+    assert!(glows[0].stopped && glows[0].particles.is_empty());
+}
+
+// Zone change and disconnect despawn every in-game entity: the actor and the generator's own
+// mesh entity.
+#[test]
+fn routine_auto_run_generator_ends_on_zone_change() {
+    let mut app = auto_run_app();
+    let actor = glow_actor(&mut app, true);
+    app.world_mut().entity_mut(actor).insert(InGameEntity);
+    write_stages(&mut app, actor, &[StageKind::Particle]);
+    advance_all(&mut app, 2 * GLOW_PERIOD as u32);
+    let in_game: Vec<Entity> = app
+        .world_mut()
+        .query_filtered::<Entity, With<InGameEntity>>()
+        .iter(app.world())
+        .collect();
+    for entity in in_game {
+        // Despawning the actor takes its children with it.
+        if let Ok(entity) = app.world_mut().get_entity_mut(entity) {
+            entity.despawn();
+        }
+    }
+    app.update();
+    advance_all(&mut app, GLOW_LIFE as u32 + 1);
+    let glows = glows(&app);
+    assert!(glows[0].stopped && glows[0].particles.is_empty());
+}

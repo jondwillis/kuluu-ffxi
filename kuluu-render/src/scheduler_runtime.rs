@@ -5762,11 +5762,11 @@ pub fn dispatch_stop_particle_stages(
     mut events: MessageReader<SchedulerStageEvent>,
     mut sim: ResMut<crate::particle_sim::ParticleSimulator>,
 ) {
-    for ev in events.read() {
+    for (ev, message) in events.read_with_id() {
         if ev.stage.stage.kind != StageKind::StopParticle {
             continue;
         }
-        sim.stop_generator(ev.actor, ev.stage.stage.id);
+        sim.stop_generator_before(ev.actor, ev.stage.stage.id, message.id);
     }
 }
 
@@ -5781,11 +5781,11 @@ pub fn dispatch_particle_dampen_stages(
     mut sim: ResMut<crate::particle_sim::ParticleSimulator>,
     mut distortion: ResMut<crate::distortion_pass::ActiveDistortion>,
 ) {
-    for ev in events.read() {
+    for (ev, message) in events.read_with_id() {
         if ev.stage.stage.kind != StageKind::ParticleDampen {
             continue;
         }
-        sim.dampen_generator(ev.actor, ev.stage.stage.id);
+        sim.dampen_generator_before(ev.actor, ev.stage.stage.id, message.id);
         distortion.dampen_owned_by(ev.actor, ev.stage.stage.id);
     }
 }

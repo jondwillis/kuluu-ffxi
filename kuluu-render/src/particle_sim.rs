@@ -260,9 +260,14 @@ impl ParticleSimulator {
     // research/xim EffectRoutineParser.kt parseSection2 StopParticleGeneratorRoutine — emission ceases
     // but the already-live particles play out their lifetime.
     pub fn stop_generator(&mut self, owner: Entity, gen_id: [u8; 4]) {
-        self.stop_where(|o| o.owner == owner && o.gen_id == gen_id);
+        self.stop_generator_before(owner, gen_id, usize::MAX);
+    }
+
+    /// [`Self::stop_generator`] for the stop stage with message id `stage`: generators that a
+    /// later stage of the same update started keep running.
+    pub fn stop_generator_before(&mut self, owner: Entity, gen_id: [u8; 4], stage: usize) {
         for g in &mut self.generators {
-            if g.auto_owner == Some((owner, gen_id)) {
+            if g.addressed_by(owner, gen_id) && g.started_before(stage) {
                 g.stopped = true;
             }
         }
@@ -272,11 +277,15 @@ impl ParticleSimulator {
     // unlike StopParticle the already-live particles are force-expired at once (their audio
     // fades out there; this engine's particle generators carry no audio).
     pub fn dampen_generator(&mut self, owner: Entity, gen_id: [u8; 4]) {
+        self.dampen_generator_before(owner, gen_id, usize::MAX);
+    }
+
+    /// [`Self::dampen_generator`] for the dampen stage with message id `stage`. A routine that
+    /// dampens a generator's leftovers and then restarts it in the same frame keeps the new
+    /// instance.
+    pub fn dampen_generator_before(&mut self, owner: Entity, gen_id: [u8; 4], stage: usize) {
         for g in &mut self.generators {
-            if g.origin_routine
-                .is_some_and(|o| o.owner == owner && o.gen_id == gen_id)
-                || g.auto_owner == Some((owner, gen_id))
-            {
+            if g.addressed_by(owner, gen_id) && g.started_before(stage) {
                 g.stopped = true;
                 g.particles.clear();
             }
@@ -328,11 +337,9 @@ impl ParticleSimulator {
     fn take_hand_off_elements(&mut self, owner: Entity, gen_id: [u8; 4]) -> Option<u32> {
         let mut elements = None;
         for g in &mut self.generators {
-            let matched = g
-                .origin_routine
-                .is_some_and(|o| o.owner == owner && o.gen_id == gen_id)
-                || g.auto_owner == Some((owner, gen_id));
-            if !matched || (g.stopped && g.particles.is_empty() && g.hand_off_emissions == 0) {
+            if !g.addressed_by(owner, gen_id)
+                || (g.stopped && g.particles.is_empty() && g.hand_off_emissions == 0)
+            {
                 continue;
             }
             // A replacement that has not run its first update yet still owes its emissions.
@@ -685,7 +692,9 @@ struct LiveGenerator {
     mesh: Handle<Mesh>,
     entity: Entity,
     // An auto-run generator has no emit window. It emits until a stop or dampen stage
-    // addresses it (see `auto_owner`) or its mesh entity, a child of the actor root, despawns.
+    // addresses it (see `auto_owner` and `origin_routine`). An actor auto-run generator also
+    // ends when its mesh entity, a child of the actor root, despawns; a routine-started one
+    // ends with its owner (`stop_generators_of_dead_owners`).
     auto_run: bool,
     // Fixed particle orientation (init_rotation); None = camera billboard.
     orientation: Option<Quat>,
@@ -788,6 +797,11 @@ struct LiveGenerator {
     /// replaced. The first update makes them all and stops the generator, and a life of 0
     /// keeps those elements until a later stage removes them (`advance_generator`).
     hand_off_emissions: u32,
+    /// The `SchedulerStageEvent` message id of the stage that started this generator. Message
+    /// ids follow write order, and a routine writes one frame's stages in DAT order, so a stop
+    /// or dampen stage reaches only the generators that stages before it started. `None` for
+    /// generators no stage started.
+    start_stage: Option<usize>,
 }
 
 /// How a generator schedules emission and when its particles expire.
@@ -1018,7 +1032,20 @@ impl LiveGenerator {
             built_key: MeshKey::Empty,
             alpha_scale: 1.0,
             hand_off_emissions: 0,
+            start_stage: None,
         }
+    }
+
+    // A stop or dampen stage names a generator by its owner and id, whether a routine or the
+    // actor's auto-run start began it.
+    fn addressed_by(&self, owner: Entity, gen_id: [u8; 4]) -> bool {
+        self.origin_routine
+            .is_some_and(|o| o.owner == owner && o.gen_id == gen_id)
+            || self.auto_owner == Some((owner, gen_id))
+    }
+
+    fn started_before(&self, stage: usize) -> bool {
+        self.start_stage.is_none_or(|start| start < stage)
     }
 
     fn place_in(&mut self, frame: &AttachFrame) {
@@ -1853,6 +1880,25 @@ fn arm_rumble_effect(
     ));
 }
 
+/// A Particle stage that starts an auto-run generator first stops the instances of that
+/// generator already running on `owner`, whose live elements then play out. The new instance
+/// ignores the stage duration and has no emit window: it emits until a StopParticle or
+/// ParticleDampen stage names it, a later start replaces it, or its owner despawns. Routine
+/// completion does not end it.
+///
+/// The reference keeps the generator's source window instead of the stage duration. Every
+/// auto-run generator in game 30261102_0 has a source window of 0, which means no limit
+/// (docs/routine-auto-run-generator-observations-20261129.json).
+fn start_routine_auto_run(
+    sim: &mut ParticleSimulator,
+    generator: &mut LiveGenerator,
+    owner: Entity,
+    gen_id: [u8; 4],
+) {
+    sim.stop_generator(owner, gen_id);
+    generator.auto_run = true;
+}
+
 pub fn spawn_particle_generators(
     mut events: MessageReader<SchedulerStageEvent>,
     q_actors: Query<(&Transform, Option<&ActionAssets>)>,
@@ -1872,7 +1918,7 @@ pub fn spawn_particle_generators(
     mut commands: Commands,
 ) {
     let tracing = trace.is_some_and(|t| t.0);
-    for ev in events.read() {
+    for (ev, message) in events.read_with_id() {
         if !matches!(
             ev.stage.stage.kind,
             StageKind::Particle | StageKind::GeneratorHandOff
@@ -2194,6 +2240,7 @@ pub fn spawn_particle_generators(
             child_factories,
             setup_position: Vec3::from_array(def.base_position),
             orientation: particle_orientation(&def),
+            start_stage: Some(message.id),
             ..LiveGenerator::new(
                 def,
                 GeneratorTracks::resolve(&def, def_dir, assets, None),
@@ -2209,6 +2256,8 @@ pub fn spawn_particle_generators(
         if let Some(emissions) = hand_off_emissions {
             generator.emission = EmissionClock::Legacy;
             generator.hand_off_emissions = emissions;
+        } else if def.auto_run {
+            start_routine_auto_run(&mut sim, &mut generator, ev.actor, gen_id);
         }
         sim.generators.push(generator);
 
@@ -5437,6 +5486,8 @@ mod tests {
     mod keyframe_scope;
     #[cfg(not(target_arch = "wasm32"))]
     mod ordinary_emission;
+    #[cfg(not(target_arch = "wasm32"))]
+    mod routine_auto_run;
     mod wall_wash_capture;
     use ffxi_dat::particle_gen::{ParticleGeneratorDef, RandomVelocity};
 
@@ -5661,6 +5712,7 @@ mod tests {
             bound_radius: 0.0,
             alpha_scale: 1.0,
             hand_off_emissions: 0,
+            start_stage: None,
         }
     }
 

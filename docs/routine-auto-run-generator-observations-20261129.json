@@ -1,0 +1,54 @@
+{
+  "date": "2026-11-29",
+  "bead": "kuluu-next-fk50.79",
+  "observer": "implement-c7e2-w79",
+  "scope": "Lifetime of an auto-run generator that a routine Particle stage (opcode 0x02) starts, and the order of stop and dampen stages against starts in one routine frame. Behaviour descriptions only; no recomp output is reproduced.",
+  "related": [
+    "docs/actor-auto-run-generator-observations-20261129.json (auto-run-lifetime rule)",
+    "docs/waypoint-activation-scheduler-observations-20261129.json (Waypoint s000/stp0 timeline, r28 live trial)"
+  ],
+  "reference": {
+    "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "ffximain_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "static_sources": [
+      "reference/xi-on-anything/generated/all/funcs_004.c and funcs_005.c (disassembly comments)",
+      "reference/xi-on-anything/generated/FFXiMain.unpacked.dll (stage jump table at VA 0x1005DC1C)"
+    ],
+    "live": "None in this pass. The r28 trial covers the Waypoint scenario and its timing."
+  },
+  "data": {
+    "provenance": "ROM/288/108.DAT (file 70575), directory ad_w, game 30261102_0.",
+    "generators": "gr10, gr11 and gr12 have flags word 0x1000 (auto-run only; count 0). Their source window float (body 0x60) is 0.0. Element life: gr10 100, gr11 120, gr12 100 DAT frames; one element per 40 frames.",
+    "stages": "s000 dampens gr10/gr11/gr12 at frame 0 (its kila part), then starts gr12 at frame 0 and gr10 at frame 130, both with duration 0. stp0 stops gr10 and gr11 at frame 0 and gr12 at frame 160 (opcode 0x2D).",
+    "census": "Of 107348 auto-run generator chunks in the install, none has a nonzero source window. One hit was a misparsed non-generator chunk."
+  },
+  "rules": {
+    "1_particle_stage_auto_run": [
+      "If the generator template has the auto-run bit (0x1000), the stage first stops every clone of that template on the routine's source actor (and matching target). Their emission ends and their live elements play out. A clone with a nonzero window also has its age moved to the window and is deleted when empty.",
+      "The stage then makes a new clone bound to the routine's source and target actors.",
+      "The stage duration is not applied when the template is continuous (0x400) or has element life 0, or when the clone has the auto-run bit. The clone keeps its source window. Otherwise its window is the stage duration times the time scale, and 0 becomes 1.0.",
+      "A generator with window 0 has no window end. It emits while its running bit is set. With a window above 0 it stops at age >= window."
+    ],
+    "2_end_conditions": "A routine-started auto-run generator with window 0 emits until a StopParticle (0x2D) or ParticleDampen (0x1E) stage names it on that actor, a later start of the same generator replaces it (rule 1), or the actor is removed. Routine completion does not end it: clones attach to the actor, not to the routine.",
+    "3_stage_order": "A routine executes one frame's stages in DAT order. A dampen or stop stage acts on the instances live at that point, so a dampen followed by a start of the same generator leaves the new instance running."
+  },
+  "provenance": {
+    "particle_stage_handler": "VA 0x100598E1 (jump table entry for opcode 0x02)",
+    "pre_stop": "VA 0x10059A8B calls the live-instance walk 0x10053A00 with its stop flag set; the stop helper 0x10053890 clears the running bit",
+    "window_choice": "VA 0x10059B34-0x10059B88; continuous or life-0 test 0x100539E0; auto-run test 0x1005E190",
+    "window_end": "generator update VA 0x1004A595-0x1004A7E9"
+  },
+  "kuluu_before": "Every routine-started generator used the stage duration as its emit window, so gr10 and gr12 (duration 0) emitted one element. The dampen system ran after the spawn system in one update, so a same-frame dampen also reached the instance a later stage started.",
+  "kuluu_after": "A routine Particle stage whose generator has the auto-run bit stops the running instances of that generator on the actor, then starts one with no emit window. Stop and dampen stages reach only the instances that stages written before them started. Owner despawn (also on zone change and disconnect) stops the generator; its finite-life elements play out.",
+  "unimplemented_branch": "Continuous (0x400) and element-life-0 templates also keep their source window in the reference. Kuluu still applies the stage duration to them.",
+  "uncertainty": [
+    "Kuluu matches the pre-stop on owner and generator name. The reference also matches the target actor and the template resource.",
+    "Whether actor removal deletes live elements at once or lets them play out was not traced. Kuluu keeps its owner-despawn rule: emission stops and elements without a life limit are dropped."
+  ],
+  "comparison_checks": [
+    "Unit: a zero-length auto-run stage keeps emitting for many periods until a stop stage; a restart stops the running instance; a same-frame dampen before the start leaves the new instance; owner despawn and zone change stop it.",
+    "Real DAT 70575: gr10 and gr12 emit through an 18 s menu hold; stp0 frame 0 stops gr10, frame 160 stops gr12; their elements are gone 100 frames later.",
+    "Rendered Kuluu Waypoint activation in zone 256 against r28 crops/talk-activation-sheet.png and r23 crops/depart-active-device.png at the same Vana'diel daytime."
+  ]
+}

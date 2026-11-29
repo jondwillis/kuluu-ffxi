@@ -274,6 +274,14 @@ mod waypoint {
         let bytes = std::fs::read(root.resolve(ACTIVATION_DAT).ok()?.path_under(&root)).ok()?;
         let (schedulers, assets, _) = crate::scheduler_runtime::parse_action_bytes(&bytes);
         let mut app = particle_app();
+        app.add_systems(
+            Update,
+            (
+                crate::scheduler_runtime::dispatch_stop_particle_stages,
+                crate::scheduler_runtime::dispatch_particle_dampen_stages,
+            )
+                .after(spawn_particle_generators),
+        );
         let device = spawn_posed_actor(&mut app, &skeleton, &pose, DEVICE_WORLD);
         app.world_mut().entity_mut(device).insert(assets);
         Some(Waypoint {
@@ -283,9 +291,9 @@ mod waypoint {
         })
     }
 
-    // Runs routine `name` frame by frame for `frames` frames: particle and hand-off stages go
-    // through the spawn system, stop and dampen stages to the simulator, and every generator
-    // advances one frame per frame. `each` sees the simulator after every frame.
+    // Runs routine `name` frame by frame for `frames` frames. Each frame's particle, hand-off,
+    // stop and dampen stages are written in routine order and go through the stage systems,
+    // then every generator advances one frame. `each` sees the simulator after every frame.
     fn run(
         w: &mut Waypoint,
         name: &[u8; 4],
@@ -296,36 +304,32 @@ mod waypoint {
             .expect("routine");
         for frame in 0..=frames {
             for timed in active.stages.iter().filter(|t| t.frame == frame) {
-                let stage = timed.stage;
-                match stage.kind {
-                    StageKind::Particle | StageKind::GeneratorHandOff => {
-                        w.app.world_mut().write_message(SchedulerStageEvent {
-                            identity: Default::default(),
-                            actor: w.device,
-                            target: None,
-                            stage: *timed,
-                            scheduler: *name,
-                        });
-                    }
-                    StageKind::StopParticle => w
-                        .app
-                        .world_mut()
-                        .resource_mut::<ParticleSimulator>()
-                        .stop_generator(w.device, stage.id),
-                    StageKind::ParticleDampen => w
-                        .app
-                        .world_mut()
-                        .resource_mut::<ParticleSimulator>()
-                        .dampen_generator(w.device, stage.id),
-                    _ => {}
+                if matches!(
+                    timed.stage.kind,
+                    StageKind::Particle
+                        | StageKind::GeneratorHandOff
+                        | StageKind::StopParticle
+                        | StageKind::ParticleDampen
+                ) {
+                    w.app.world_mut().write_message(SchedulerStageEvent {
+                        identity: Default::default(),
+                        actor: w.device,
+                        target: None,
+                        stage: *timed,
+                        scheduler: *name,
+                    });
                 }
             }
-            w.app.update();
-            let mut sim = w.app.world_mut().resource_mut::<ParticleSimulator>();
-            for g in sim.generators.iter_mut() {
-                advance_generator(g, 1.0);
-            }
-            each(frame, &sim);
+            step(w);
+            each(frame, w.app.world().resource::<ParticleSimulator>());
+        }
+    }
+
+    fn step(w: &mut Waypoint) {
+        w.app.update();
+        let mut sim = w.app.world_mut().resource_mut::<ParticleSimulator>();
+        for g in sim.generators.iter_mut() {
+            advance_generator(g, 1.0);
         }
     }
 
@@ -349,8 +353,7 @@ mod waypoint {
         out
     }
 
-    // The reference also keeps gr10 and gr12 emitting until stp0 stops them. Kuluu emits a
-    // zero-length stage once, persistent flag or not, so this checks the activation pieces only.
+    // gr10 and gr12 are checked separately: they keep emitting after s000.
     #[test]
     fn real_dat_s000_leaves_exactly_the_persistent_pieces() {
         let Some(mut w) = waypoint() else { return };
@@ -451,5 +454,65 @@ mod waypoint {
             "the frame turns with joint 4: {:?} vs {expected:?}",
             g.frame_rot
         );
+    }
+
+    // gr12 (s000 frame 0) and gr10 (frame 130) are auto-run generators started by zero-length
+    // stages. They emit through the event menu, which r28 held 18 and 35 s, until stp0 stops gr10
+    // at its frame 0 and gr12 at frame 160. Their elements then play out their life of 100.
+    #[test]
+    fn real_dat_s000_glow_emits_through_the_menu_hold_until_stp0() {
+        const MENU_HOLD: u32 = 18 * 60;
+        const GLOW_LIFE: u32 = 100;
+        const STP0_END: u32 = 160 + GLOW_LIFE + 4;
+        let Some(mut w) = waypoint() else { return };
+        let emitting = |sim: &ParticleSimulator, name: &str| {
+            live(sim)
+                .get(name)
+                .is_some_and(|(elements, emitting)| *elements > 0 && *emitting)
+        };
+        let has_elements =
+            |sim: &ParticleSimulator, name: &str| live(sim).get(name).is_some_and(|(n, _)| *n > 0);
+        run(&mut w, b"s000", AFTER_S000, |_, _| {});
+        let emitted_before_hold = emitted(&w, *b"gr12");
+        for _ in 0..MENU_HOLD {
+            step(&mut w);
+        }
+        {
+            let sim = w.app.world().resource::<ParticleSimulator>();
+            assert!(
+                emitting(sim, "gr10") && emitting(sim, "gr12"),
+                "after the hold: {:?}",
+                live(sim)
+            );
+        }
+        assert!(
+            emitted(&w, *b"gr12") > emitted_before_hold,
+            "gr12 keeps emitting during the hold"
+        );
+        let mut seen = Vec::new();
+        run(&mut w, b"stp0", STP0_END, |frame, sim| match frame {
+            0 => seen.push((frame, !emitting(sim, "gr10") && emitting(sim, "gr12"))),
+            159 => seen.push((frame, emitting(sim, "gr12"))),
+            160 => seen.push((frame, !emitting(sim, "gr12") && has_elements(sim, "gr12"))),
+            STP0_END => seen.push((
+                frame,
+                !has_elements(sim, "gr10") && !has_elements(sim, "gr12"),
+            )),
+            _ => {}
+        });
+        assert_eq!(
+            seen,
+            [(0, true), (159, true), (160, true), (STP0_END, true)],
+            "stp0 glow stops (frame, as expected)"
+        );
+    }
+
+    fn emitted(w: &Waypoint, name: [u8; 4]) -> u32 {
+        let sim = w.app.world().resource::<ParticleSimulator>();
+        sim.generators
+            .iter()
+            .filter(|g| g.origin_routine.is_some_and(|o| o.gen_id == name))
+            .map(|g| g.elements_emitted)
+            .sum()
     }
 }
