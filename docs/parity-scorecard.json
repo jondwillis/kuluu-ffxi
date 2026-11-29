@@ -5556,10 +5556,10 @@
    "family": "world-render",
    "scenario": "Night street lamps and distance haze in Northern San d'Oria",
    "status": "different",
-   "bead": "kuluu-next-45l",
-   "evidence": "Survey trials ref-sh2 and nat-sh2, 2026-11-12, November build; user report the same day (kuluu-next-45l)",
+   "bead": "kuluu-next-45l.4",
+   "evidence": "Paired re-trial implement-6500-r18, 2026-11-29: reference 4cb22de1 baseline, Kuluu 8cda1958 (e1aa237f), plaza pose at Vana 20:00-20:03, weather 1 in both (artifacts/45l-r18/pairs/p-seq-02.png, measure-out.json; comment on kuluu-next-45l). Earlier: survey trials ref-sh2 and nat-sh2, 2026-11-12.",
    "reason_class": "needs-fix",
-   "reason": "Kuluu's night street lamps and distance haze in Northern San d'Oria do not match the reference lamp glow and haze (rendering defect, Bead kuluu-next-45l).",
+   "reason": "Lamp halos are now close to the reference size and the near ground matches. Distant plaza walls keep a warm cast in Kuluu (red +13%, mean +7-10%), and the right lamp glow reaches about 8 px further over sky (follow-up kuluu-next-45l.4).",
    "identity": "november"
   },
   {
@@ -6238,10 +6238,10 @@
    "family": "world-render",
    "scenario": "Night gate tunnel lamps: glow size, lamp glass and wall light pool",
    "status": "different",
-   "bead": "kuluu-next-45l",
-   "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build (kuluu-next-45l)",
+   "bead": "kuluu-next-45l.4",
+   "evidence": "Paired re-trial implement-6500-r18, 2026-11-29: reference 4cb22de1 baseline, Kuluu 8cda1958 (e1aa237f), tunnel pose at Vana 20:08-20:12, weather 1 in both (artifacts/45l-r18/pairs/t-seq-02.png, t-lamps-crop.png, measure-out.json; comment on kuluu-next-45l). Earlier: survey trials ref-sh4 and nat-sh4, 2026-11-12.",
    "reason_class": "needs-fix",
-   "reason": "Tunnel lamp glow size, lamp glass and wall light pool differ: Kuluu draws amber light pools the reference frame does not show.",
+   "reason": "The halo discs are gone and the lantern pane layout matches. Pillar light pools are 13-23% dimmer, cut glow sprites show straight-edged wedges, the lantern body tapers with a black housing, the glass is 12-30% dimmer and its flicker is about half the reference amplitude (follow-ups kuluu-next-45l.4 and kuluu-next-45l.5).",
    "identity": "november"
   },
   {
