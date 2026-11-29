@@ -66,15 +66,19 @@ Each enhancement lever below has its own plugin. Omit the plugin to remove the e
 | `character_shadow_cast` | `EnhancedCharacterShadowCastPlugin` | `EnhancedGraphicsPlugins` |
 | `zone_shadow_cast` | `EnhancedZoneShadowCastPlugin` | `EnhancedGraphicsPlugins` |
 | `realistic_character_lighting` | `EnhancedCharacterShadingPlugin` | `EnhancedGraphicsPlugins` |
+| `texture_filtering` | `EnhancedTextureFilteringPlugin` | `EnhancedGraphicsPlugins` |
+| `character_render_path` | `EnhancedCharacterRenderPathPlugin` | `EnhancedGraphicsPlugins` |
 | `light_flicker` (with Lamps + Shadows) | `EnhancedLampFlickerPlugin` | `ZoneLightingPlugins` in `ViewerPlugins` |
-| `enhanced_actor_arrival` | `EnhancedActorArrivalPlugin` | `ActorArrivalPlugins` |
+| `dynamic_lights` Lamps + Shadows, `shadowed_lights` | `EnhancedPointShadowsPlugin` | `ZoneLightingPlugins` in `ViewerPlugins` |
+| `enhanced_actor_arrival` | `EnhancedActorArrivalPlugin` | `ActorArrivalPlugins` in `ViewerPlugins` |
 
-`ViewerPlugins` includes `EnhancedGraphicsPlugins` by default. `ViewerPlugins::reference()` omits it and `EnhancedLampFlickerPlugin`.
+`ViewerPlugins` includes `EnhancedGraphicsPlugins` by default. `ViewerPlugins::reference()` omits it and the other three enhancement plugins.
+The baseline arrival fade (`BaselineActorFadePlugin`) stays in both compositions.
 Kuluu selects the composition with `KULUU_GRAPHICS_PLUGINS=enhanced|reference`. The default is `enhanced`.
 Each plugin records its lever in `EnhancedGraphicsOwners`. Shared renderers read a lever through that resource or the `GraphicsLevers` system parameter.
 An unowned lever acts at its reference value, and its menu row reads N/A and refuses steps. The stored `graphics.json` value is kept.
 Reference settings never select these plugins. Composition tests show that the Reference cells keep the lamps without them.
-`texture_filtering`, `character_render_path` and the Lamps + Shadows point shadows have no plugin owner yet. They are runtime switches inside shared renderers.
+Without `EnhancedPointShadowsPlugin`, a stored Lamps + Shadows draws and reads as Lamps, and the Dynamic Lights row skips it. Off and Lamps stay selectable.
 
 ## Menu behaviour
 

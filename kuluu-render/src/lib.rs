@@ -243,8 +243,10 @@ impl<S> Default for ViewerPlugins<S> {
 
 impl<S> ViewerPlugins<S> {
     /// The Reference graphics composition: no member of
-    /// [`graphics::enhanced::EnhancedGraphicsPlugins`] and no lamp flicker. Every
-    /// enhancement lever then acts at its reference value and reads N/A in menus.
+    /// [`graphics::enhanced::EnhancedGraphicsPlugins`], no lamp flicker, no point
+    /// shadows and no arrival dissolve. Every enhancement lever then acts at its
+    /// reference value. Its menu row reads N/A, or skips the enhanced value on the
+    /// shared Dynamic Lights row. The baseline arrival fade stays.
     pub fn reference() -> Self {
         Self {
             enhanced_graphics: false,
@@ -266,7 +268,8 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             .add(mount_departure::BaselineMountDeparturePlugin)
             .add(fishing_rod::FishingActorPresentationPlugin)
             .add(water_ripple::WaterRipplePlugin)
-            .add_group(zone_point_lights::ZoneLightingPlugins);
+            .add_group(zone_point_lights::ZoneLightingPlugins)
+            .add_group(actor_arrival::ActorArrivalPlugins);
         if self.enhanced_graphics {
             group
         } else {
@@ -288,9 +291,14 @@ fn omit_graphics_enhancements(
         .disable::<EnhancedDepthOfFieldPlugin>()
         .disable::<EnhancedCharacterShadowCastPlugin>()
         .disable::<EnhancedZoneShadowCastPlugin>()
-        .disable::<EnhancedCharacterShadingPlugin>();
+        .disable::<EnhancedCharacterShadingPlugin>()
+        .disable::<EnhancedTextureFilteringPlugin>()
+        .disable::<EnhancedCharacterRenderPathPlugin>();
     #[cfg(not(target_arch = "wasm32"))]
-    let group = group.disable::<zone_point_lights::EnhancedLampFlickerPlugin>();
+    let group = group
+        .disable::<zone_point_lights::EnhancedLampFlickerPlugin>()
+        .disable::<zone_point_lights::EnhancedPointShadowsPlugin>()
+        .disable::<actor_arrival::EnhancedActorArrivalPlugin>();
     group
 }
 
@@ -431,7 +439,6 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         #[cfg(not(target_arch = "wasm32"))]
         app.add_plugins((
             dat_mmb::DatOverlayPlugin,
-            actor_arrival::ActorArrivalPlugins,
             corpse_fade::BaselineCorpseFadePlugin,
             teleport_body::BaselineTeleportBodyPlugin,
             transport::TransportPlugin,

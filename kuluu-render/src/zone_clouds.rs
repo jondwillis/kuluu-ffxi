@@ -17,7 +17,6 @@ use ffxi_dat::{ChunkKind, DatRoot};
 
 use crate::components::InGameEntity;
 use crate::ffxi_zone_material::{zone_fog_flag, FfxiZoneMaterial, SkyCanopyChain};
-use crate::graphics_settings::GraphicsSettings;
 use crate::weather_transition::{WeatherTransition, WeatherTransitionSet};
 // research/xim ParticleUpdaters.kt: TextureCoordinateUpdater velocities are per rendered frame.
 use crate::scheduler_runtime::RETAIL_FPS;
@@ -376,7 +375,7 @@ fn rebuild_zone_clouds(
     scene_state: Res<crate::snapshot::SceneState>,
     transition: Res<WeatherTransition>,
     mut state: ResMut<ZoneCloudState>,
-    settings: Res<GraphicsSettings>,
+    settings: crate::graphics::enhanced::GraphicsLevers,
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
     mut images: ResMut<Assets<Image>>,
@@ -422,10 +421,7 @@ fn rebuild_zone_clouds(
             }
             Some(bytes) => {
                 let tree = walk_tree(&bytes);
-                let quality = TextureQuality {
-                    mipmaps: settings.texture_filtering.mipmaps(),
-                    anisotropy: settings.texture_filtering.anisotropy(),
-                };
+                let quality = settings.texture_quality();
                 for weather in missing {
                     let weat_set = find_weat_set(&tree, weather);
                     let set = weat_set.map(|found| found.dir.chunk.name);
@@ -601,7 +597,7 @@ fn weather_set_has_moon(weat_type: &ChunkNode<'_>) -> bool {
 fn rebuild_zone_stars(
     scene_state: Res<crate::snapshot::SceneState>,
     current_weather: Res<crate::weather_fx::CurrentWeather>,
-    settings: Res<GraphicsSettings>,
+    settings: crate::graphics::enhanced::GraphicsLevers,
     mut state: ResMut<ZoneStarState>,
     mut weather_moon: ResMut<crate::sun_moon::WeatherMoon>,
     mut commands: Commands,
@@ -661,10 +657,7 @@ fn rebuild_zone_stars(
         1.0
     };
 
-    let quality = TextureQuality {
-        mipmaps: settings.texture_filtering.mipmaps(),
-        anisotropy: settings.texture_filtering.anisotropy(),
-    };
+    let quality = settings.texture_quality();
     let texture = star_dir
         .children
         .iter()

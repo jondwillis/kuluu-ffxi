@@ -14,7 +14,7 @@ use ffxi_dat::texture::{decode_texture, DecodedTexture};
 use ffxi_dat::vos2::{parse_vos2, Vos2Mesh};
 use ffxi_dat::{walk, walk_tree, ChunkKind, ChunkNode, DatRoot};
 
-use crate::graphics_settings::{CharacterRenderPath, GraphicsSettings};
+use crate::graphics_settings::CharacterRenderPath;
 use crate::scene::{BakedActor, TrackedEntities};
 use crate::skeleton_instance::{
     eval_bind_pose, eval_pose, pc_pivot_rotation, pc_pivot_translation, FfxiActor,
@@ -467,7 +467,7 @@ pub fn process_load_vos2_requests(
     q_baked: Query<&crate::scene::BakedActor>,
 
     mut q_xform: Query<&mut Transform>,
-    settings: Res<GraphicsSettings>,
+    settings: crate::graphics::enhanced::GraphicsLevers,
     dat_root: Res<crate::dat_root::SharedDatRoot>,
 ) {
     if settings.character_path() == CharacterRenderPath::FfxiFaithful {
@@ -1453,7 +1453,7 @@ pub fn process_load_vos2_requests_ffxi(
     mut material_cache: ResMut<FfxiSkinnedMaterialCache>,
     mut registry: ResMut<FfxiSkinRegistry>,
     mut images: ResMut<Assets<Image>>,
-    settings: Res<GraphicsSettings>,
+    settings: crate::graphics::enhanced::GraphicsLevers,
     tracked: Res<TrackedEntities>,
     q_actor: Query<&FfxiActor>,
     mut q_xform: Query<&mut Transform>,
@@ -1665,7 +1665,7 @@ pub fn tick_ffxi_actors(
     rest: Res<crate::combat_stance::RestStance>,
     mut blends: ResMut<crate::combat_stance::AnimationBlends>,
     clip_override: Option<Res<crate::combat_stance::ModelViewerClipOverride>>,
-    settings: Res<GraphicsSettings>,
+    settings: crate::graphics::enhanced::GraphicsLevers,
     mut registry: ResMut<FfxiSkinRegistry>,
     q_actors: Query<(&crate::components::WorldEntity, &FfxiActor)>,
     dat_root: Res<crate::dat_root::SharedDatRoot>,
@@ -1708,7 +1708,7 @@ pub fn tick_ffxi_actors(
 }
 
 pub fn update_ffxi_lighting_system(
-    settings: Res<GraphicsSettings>,
+    settings: crate::graphics::enhanced::GraphicsLevers,
     ambient: Res<GlobalAmbientLight>,
     q_sun: Query<
         (&DirectionalLight, &GlobalTransform),

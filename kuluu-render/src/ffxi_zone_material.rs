@@ -830,10 +830,12 @@ fn update_zone_point_lighting(
 fn update_zone_material_time(
     time: Res<bevy::time::Time>,
     settings: Option<Res<crate::graphics_settings::GraphicsSettings>>,
+    owners: Option<Res<crate::graphics::enhanced::EnhancedGraphicsOwners>>,
     mut global: ResMut<ZoneGlobalLighting>,
 ) {
+    let owners = crate::graphics::enhanced::EnhancedGraphicsOwners::of(owners.as_deref());
     global.0.time_params.x = time.elapsed_secs_wrapped();
-    global.0.time_params.z = if settings.is_some_and(|s| s.dynamic_lights.point_shadows_enabled()) {
+    global.0.time_params.z = if settings.is_some_and(|s| owners.point_shadows(&s)) {
         1.0
     } else {
         0.0

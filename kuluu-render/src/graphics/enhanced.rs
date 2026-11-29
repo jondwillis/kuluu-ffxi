@@ -19,7 +19,7 @@ use bevy::prelude::*;
 
 use super::settings::{
     apply_anti_aliasing_system, apply_bloom_system, apply_volumetric_fog_system, AaMode,
-    GraphicsField, GraphicsSettings,
+    CharacterRenderPath, DynamicLights, GraphicsField, GraphicsSettings, TextureFiltering,
 };
 
 /// A graphics lever with no reference counterpart and one plugin owner.
@@ -40,10 +40,20 @@ pub enum EnhancedLever {
     ZoneShadowCast,
     /// The Kuluu "Realistic" character shading model.
     RealisticShading,
+    /// The dissolve reveal for arriving actors. The baseline fade stays.
+    ActorArrival,
+    /// Synthetic lamp flicker under Lamps + Shadows.
+    LampFlicker,
+    /// Mipmaps and anisotropic filtering beyond the reference bilinear sampling.
+    TextureFiltering,
+    /// The Bevy standard character render path.
+    CharacterRenderPath,
+    /// Point-light shadows: the Lamps + Shadows light mode and its shadowed-light count.
+    PointShadows,
 }
 
 impl EnhancedLever {
-    pub const ALL: [Self; 8] = [
+    pub const ALL: [Self; 13] = [
         Self::AntiAliasing,
         Self::NeuralUplift,
         Self::Bloom,
@@ -52,6 +62,11 @@ impl EnhancedLever {
         Self::CharacterShadowCast,
         Self::ZoneShadowCast,
         Self::RealisticShading,
+        Self::ActorArrival,
+        Self::LampFlicker,
+        Self::TextureFiltering,
+        Self::CharacterRenderPath,
+        Self::PointShadows,
     ];
 
     const fn bit(self) -> u16 {
@@ -72,6 +87,11 @@ impl EnhancedLever {
             F::CharacterShadowCast => Self::CharacterShadowCast,
             F::ZoneShadowCast => Self::ZoneShadowCast,
             F::CharacterLighting => Self::RealisticShading,
+            F::ActorArrival => Self::ActorArrival,
+            F::LightFlicker => Self::LampFlicker,
+            F::TextureFiltering => Self::TextureFiltering,
+            // The Dynamic Lights row keeps its reference values; see `EnhancedGraphicsOwners::cycle`.
+            F::ShadowedLights => Self::PointShadows,
             _ => return None,
         })
     }
@@ -89,6 +109,19 @@ impl EnhancedLever {
             Self::CharacterShadowCast => settings.character_shadow_cast = false,
             Self::ZoneShadowCast => settings.zone_shadow_cast = false,
             Self::RealisticShading => settings.realistic_character_lighting = false,
+            Self::ActorArrival => settings.enhanced_actor_arrival = false,
+            // Flicker is inert at the reference light mode, and absent without its
+            // plugin. The value is kept so that a Reference preset stays clean.
+            Self::LampFlicker => {}
+            Self::TextureFiltering => settings.texture_filtering = TextureFiltering::Vanilla,
+            Self::CharacterRenderPath => {
+                settings.character_render_path = CharacterRenderPath::FfxiFaithful
+            }
+            Self::PointShadows => {
+                if settings.dynamic_lights.point_shadows_enabled() {
+                    settings.dynamic_lights = DynamicLights::Vanilla;
+                }
+            }
         }
     }
 }
@@ -154,19 +187,50 @@ impl EnhancedGraphicsOwners {
         self.owns(EnhancedLever::VolumetricFog) && settings.volumetric_fog
     }
 
-    /// The menu text for a row: N/A while its enhancement plugin is absent.
+    pub fn point_shadows(&self, settings: &GraphicsSettings) -> bool {
+        self.owns(EnhancedLever::PointShadows) && settings.dynamic_lights.point_shadows_enabled()
+    }
+
+    pub fn texture_filtering(&self, settings: &GraphicsSettings) -> TextureFiltering {
+        if self.owns(EnhancedLever::TextureFiltering) {
+            settings.texture_filtering
+        } else {
+            TextureFiltering::Vanilla
+        }
+    }
+
+    /// The character path, including the `FFXI_CHARACTER_PATH` override, while its
+    /// plugin is present. Otherwise the faithful path.
+    pub fn character_path(&self, settings: &GraphicsSettings) -> CharacterRenderPath {
+        if self.owns(EnhancedLever::CharacterRenderPath) {
+            settings.character_path()
+        } else {
+            CharacterRenderPath::FfxiFaithful
+        }
+    }
+
+    /// The menu text for a row: N/A while its enhancement plugin is absent. A shared
+    /// row, such as Dynamic Lights, shows the value the renderers act on.
     pub fn value_label(&self, settings: &GraphicsSettings, field: GraphicsField) -> String {
         if self.owns_field(field) {
-            settings.value_label(field)
+            self.effective(settings).value_label(field)
         } else {
             "N/A".to_string()
         }
     }
 
     /// Cycles a menu row. A row whose enhancement plugin is absent refuses the step,
-    /// so the stored value and the fidelity axis stay as they were.
+    /// so the stored value and the fidelity axis stay as they were. Dynamic Lights
+    /// skips Lamps + Shadows while point shadows are unowned.
     pub fn cycle(&self, settings: &mut GraphicsSettings, field: GraphicsField, delta: i32) {
-        if self.owns_field(field) {
+        if !self.owns_field(field) {
+            return;
+        }
+        settings.cycle(field, delta);
+        if field == GraphicsField::DynamicLights
+            && !self.owns(EnhancedLever::PointShadows)
+            && settings.dynamic_lights.point_shadows_enabled()
+        {
             settings.cycle(field, delta);
         }
     }
@@ -218,16 +282,41 @@ impl GraphicsLevers<'_> {
     pub fn volumetric_fog(&self) -> bool {
         self.owners().volumetric_fog(&self.settings)
     }
+
+    pub fn texture_filtering(&self) -> TextureFiltering {
+        self.owners().texture_filtering(&self.settings)
+    }
+
+    pub fn point_shadows(&self) -> bool {
+        self.owners().point_shadows(&self.settings)
+    }
+
+    /// The sampler quality for newly loaded textures.
+    pub fn texture_quality(&self) -> crate::zone_texture::TextureQuality {
+        let filtering = self.texture_filtering();
+        crate::zone_texture::TextureQuality {
+            mipmaps: filtering.mipmaps(),
+            anisotropy: filtering.anisotropy(),
+        }
+    }
+
+    pub fn character_path(&self) -> CharacterRenderPath {
+        self.owners().character_path(&self.settings)
+    }
 }
 
-fn register_owner(app: &mut App, lever: EnhancedLever) {
+/// Records `lever` as owned. Each enhancement plugin calls it from `build`.
+pub(crate) fn register_owner(app: &mut App, lever: EnhancedLever) {
     let mut owners = app
         .world_mut()
         .get_resource_or_init::<EnhancedGraphicsOwners>();
     *owners = owners.with(lever);
 }
 
-/// Every graphics enhancement plugin. Disable a member to remove its lever.
+/// The graphics enhancement plugins outside the lighting and arrival groups. Disable a
+/// member to remove its lever. `EnhancedLampFlickerPlugin`, `EnhancedPointShadowsPlugin`
+/// and `EnhancedActorArrivalPlugin` belong to their feature groups and register their
+/// levers the same way.
 pub struct EnhancedGraphicsPlugins;
 
 impl PluginGroup for EnhancedGraphicsPlugins {
@@ -241,6 +330,8 @@ impl PluginGroup for EnhancedGraphicsPlugins {
             .add(EnhancedCharacterShadowCastPlugin)
             .add(EnhancedZoneShadowCastPlugin)
             .add(EnhancedCharacterShadingPlugin)
+            .add(EnhancedTextureFilteringPlugin)
+            .add(EnhancedCharacterRenderPathPlugin)
     }
 }
 
@@ -356,6 +447,32 @@ impl Plugin for EnhancedCharacterShadingPlugin {
     }
 }
 
+/// Mipmaps and anisotropic filtering. New textures read the lever when they load.
+/// This plugin patches the zone texture pools when the setting changes.
+pub struct EnhancedTextureFilteringPlugin;
+
+impl Plugin for EnhancedTextureFilteringPlugin {
+    fn build(&self, app: &mut App) {
+        register_owner(app, EnhancedLever::TextureFiltering);
+        #[cfg(not(target_arch = "wasm32"))]
+        app.add_systems(
+            Update,
+            crate::dat_mmb::apply_texture_filtering_system
+                .run_if(resource_changed::<GraphicsSettings>),
+        );
+    }
+}
+
+/// The Bevy standard character render path. The path systems stay in the viewer
+/// core and read this lever, so the faithful path draws while this plugin is absent.
+pub struct EnhancedCharacterRenderPathPlugin;
+
+impl Plugin for EnhancedCharacterRenderPathPlugin {
+    fn build(&self, app: &mut App) {
+        register_owner(app, EnhancedLever::CharacterRenderPath);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -370,6 +487,10 @@ mod tests {
             character_shadow_cast: true,
             zone_shadow_cast: true,
             realistic_character_lighting: true,
+            enhanced_actor_arrival: true,
+            texture_filtering: TextureFiltering::Aniso8x,
+            character_render_path: CharacterRenderPath::BevyStandard,
+            dynamic_lights: DynamicLights::Enhanced,
             ..GraphicsSettings::default()
         }
     }
@@ -379,9 +500,14 @@ mod tests {
     }
 
     #[test]
-    fn the_full_group_owns_every_lever() {
+    fn the_enhancement_plugins_own_every_lever() {
         let mut app = App::new();
-        app.add_plugins(EnhancedGraphicsPlugins);
+        app.add_plugins((
+            EnhancedGraphicsPlugins,
+            crate::zone_point_lights::EnhancedLampFlickerPlugin,
+            crate::zone_point_lights::EnhancedPointShadowsPlugin,
+            crate::actor_arrival::EnhancedActorArrivalPlugin,
+        ));
         assert_eq!(owners_of(&app), EnhancedGraphicsOwners::all());
     }
 
@@ -389,7 +515,9 @@ mod tests {
     fn the_reference_composition_owns_no_lever() {
         let group = EnhancedGraphicsPlugins
             .build()
-            .add(crate::zone_point_lights::EnhancedLampFlickerPlugin);
+            .add(crate::zone_point_lights::EnhancedLampFlickerPlugin)
+            .add(crate::zone_point_lights::EnhancedPointShadowsPlugin)
+            .add(crate::actor_arrival::EnhancedActorArrivalPlugin);
         let mut app = App::new();
         app.add_plugins(crate::omit_graphics_enhancements(group));
         assert_eq!(owners_of(&app), EnhancedGraphicsOwners::default());
@@ -408,10 +536,13 @@ mod tests {
                 .disable::<EnhancedBloomPlugin>(),
         );
         let owners = owners_of(&app);
+        let mut full = App::new();
+        full.add_plugins(EnhancedGraphicsPlugins);
+        let full = owners_of(&full);
         assert!(!owners.owns(EnhancedLever::Bloom));
         for lever in EnhancedLever::ALL {
             if lever != EnhancedLever::Bloom {
-                assert!(owners.owns(lever), "{lever:?}");
+                assert_eq!(owners.owns(lever), full.owns(lever), "{lever:?}");
             }
         }
     }
@@ -430,12 +561,58 @@ mod tests {
         assert!(!none.zone_shadow_cast(&stored));
         assert!(!none.realistic_shading(&stored));
         assert!(!none.volumetric_fog(&stored));
+        assert!(!effective.enhanced_actor_arrival);
+        assert_eq!(effective.dynamic_lights, DynamicLights::Vanilla);
+        assert!(!none.point_shadows(&stored));
+        assert_eq!(effective.texture_filtering, TextureFiltering::Vanilla);
+        assert_eq!(none.texture_filtering(&stored), TextureFiltering::Vanilla);
+        assert_eq!(
+            effective.character_render_path,
+            CharacterRenderPath::FfxiFaithful
+        );
+        assert_eq!(
+            none.character_path(&stored),
+            CharacterRenderPath::FfxiFaithful
+        );
         // The stored preference is unchanged, so a later Enhanced build reads it.
         assert_eq!(stored.anti_aliasing, AaMode::Msaa4);
 
         let all = EnhancedGraphicsOwners::all();
         assert_eq!(all.effective(&stored).anti_aliasing, AaMode::Msaa4);
         assert!(all.character_shadow_cast(&stored));
+        assert_eq!(all.texture_filtering(&stored), TextureFiltering::Aniso8x);
+    }
+
+    #[test]
+    fn dynamic_lights_skips_lamps_and_shadows_while_point_shadows_are_unowned() {
+        let none = EnhancedGraphicsOwners::default();
+        let mut settings = GraphicsSettings {
+            dynamic_lights: DynamicLights::Enhanced,
+            ..GraphicsSettings::default()
+        };
+        // The stored Lamps + Shadows draws, and reads, as Lamps.
+        let lamps = GraphicsSettings {
+            dynamic_lights: DynamicLights::Vanilla,
+            ..settings.clone()
+        };
+        assert_eq!(
+            none.value_label(&settings, GraphicsField::DynamicLights),
+            lamps.value_label(GraphicsField::DynamicLights)
+        );
+        for delta in [1, -1] {
+            for _ in 0..6 {
+                none.cycle(&mut settings, GraphicsField::DynamicLights, delta);
+                assert_ne!(settings.dynamic_lights, DynamicLights::Enhanced);
+            }
+        }
+        let all = EnhancedGraphicsOwners::all();
+        let seen: Vec<_> = (0..3)
+            .map(|_| {
+                all.cycle(&mut settings, GraphicsField::DynamicLights, 1);
+                settings.dynamic_lights
+            })
+            .collect();
+        assert!(seen.contains(&DynamicLights::Enhanced));
     }
 
     #[test]
@@ -450,6 +627,10 @@ mod tests {
             GraphicsField::CharacterShadowCast,
             GraphicsField::ZoneShadowCast,
             GraphicsField::CharacterLighting,
+            GraphicsField::ActorArrival,
+            GraphicsField::LightFlicker,
+            GraphicsField::TextureFiltering,
+            GraphicsField::ShadowedLights,
         ] {
             assert_eq!(none.value_label(&settings, field), "N/A", "{field:?}");
             let before = settings.clone();

@@ -225,7 +225,7 @@ pub(super) fn poll_pending_preview(
     cursor: Res<CharCursor>,
     mut pending: ResMut<PendingPreview>,
     q_parent: Query<Entity, With<CharPreviewParent>>,
-    settings: Res<kuluu_render::GraphicsSettings>,
+    settings: kuluu_render::GraphicsLevers,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<FfxiSkinnedMaterial>>,
     mut material_cache: ResMut<FfxiSkinnedMaterialCache>,
@@ -255,10 +255,7 @@ pub(super) fn poll_pending_preview(
         return;
     };
 
-    let quality = kuluu_render::zone_texture::TextureQuality {
-        mipmaps: settings.texture_filtering.mipmaps(),
-        anisotropy: settings.texture_filtering.anisotropy(),
-    };
+    let quality = settings.texture_quality();
     let actor_root = spawn_loaded_actor(
         &mut commands,
         &mut meshes,

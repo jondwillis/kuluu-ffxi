@@ -1542,7 +1542,6 @@ impl GraphicsSettings {
     pub fn reference_clamped(&self) -> Self {
         let mut clamped = Self {
             fidelity: FidelityMode::Reference,
-            texture_filtering: TextureFiltering::Vanilla,
             // Clipping Plane spans 0.50 to 1.00 of the authored distance.
             draw_distance_scale: self
                 .draw_distance_scale
@@ -1550,8 +1549,6 @@ impl GraphicsSettings {
             fov_deg: DEFAULT_FOV_DEG,
             // Off removes authored lamps and Lamps + Shadows adds point shadows.
             dynamic_lights: DynamicLights::Vanilla,
-            character_render_path: CharacterRenderPath::FfxiFaithful,
-            enhanced_actor_arrival: false,
             ..self.clone()
         };
         for lever in super::enhanced::EnhancedLever::ALL {

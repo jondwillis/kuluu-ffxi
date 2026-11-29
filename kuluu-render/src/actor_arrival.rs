@@ -51,6 +51,7 @@ use crate::ffxi_actor_render::{
     finish_actor_reveal, poll_load_actor_tasks, tick_morph_in, ActorLookPublished,
     FfxiActorMeshChild, FfxiRenderActor,
 };
+use crate::graphics::enhanced::{EnhancedGraphicsOwners, EnhancedLever};
 use crate::graphics_settings::GraphicsSettings;
 use crate::skinned_ffxi_material::{
     FfxiInstanceSlot, FfxiSkinRegistry, FfxiSkinnedMaterial, FfxiSkinnedMaterialCache,
@@ -87,15 +88,13 @@ fn configure_arrival_set(app: &mut App) {
         .configure_sets(Update, ActorArrivalSystems.after(poll_load_actor_tasks));
 }
 
-/// Present while [`EnhancedActorArrivalPlugin`] is registered.
-#[derive(Resource, Debug, Default)]
-pub struct EnhancedActorArrivalAvailable;
-
+/// True when [`EnhancedActorArrivalPlugin`] is registered and the setting selects it.
 fn enhanced_selected(
-    available: Option<&EnhancedActorArrivalAvailable>,
+    owners: Option<&EnhancedGraphicsOwners>,
     settings: Option<&GraphicsSettings>,
 ) -> bool {
-    available.is_some() && settings.is_some_and(|s| s.enhanced_actor_arrival)
+    EnhancedGraphicsOwners::of(owners).owns(EnhancedLever::ActorArrival)
+        && settings.is_some_and(|s| s.enhanced_actor_arrival)
 }
 
 /// The composite vertex alpha for a fade `elapsed` seconds after publication. `None` after
@@ -266,11 +265,11 @@ pub(crate) fn end_self_fade_composite(
 fn start_whole_actor_fade(
     mut commands: Commands,
     mut published: MessageReader<ActorLookPublished>,
-    available: Option<Res<EnhancedActorArrivalAvailable>>,
+    owners: Option<Res<EnhancedGraphicsOwners>>,
     settings: Option<Res<GraphicsSettings>>,
     fading: Query<(), With<WholeActorFade>>,
 ) {
-    let baseline = !enhanced_selected(available.as_deref(), settings.as_deref());
+    let baseline = !enhanced_selected(owners.as_deref(), settings.as_deref());
     for look in published.read() {
         // A rider that only mounts or dismounts stays opaque. A fade already
         // in progress restarts, because its parts belonged to the old root.
@@ -500,14 +499,13 @@ pub struct EnhancedActorArrivalPlugin;
 impl Plugin for EnhancedActorArrivalPlugin {
     fn build(&self, app: &mut App) {
         configure_arrival_set(app);
-        app.init_resource::<EnhancedActorArrivalAvailable>()
-            .add_observer(finish_actor_reveal)
-            .add_systems(
-                Update,
-                (start_morph_in, tick_morph_in)
-                    .chain()
-                    .in_set(ActorArrivalSystems),
-            );
+        crate::graphics::enhanced::register_owner(app, EnhancedLever::ActorArrival);
+        app.add_observer(finish_actor_reveal).add_systems(
+            Update,
+            (start_morph_in, tick_morph_in)
+                .chain()
+                .in_set(ActorArrivalSystems),
+        );
     }
 }
 
@@ -576,12 +574,12 @@ mod tests {
             let mut settings = GraphicsSettings::for_level(preset, FidelityMode::Enhanced);
             settings.enhanced_actor_arrival = true;
             assert!(enhanced_selected(
-                Some(&EnhancedActorArrivalAvailable),
+                Some(&EnhancedGraphicsOwners::all()),
                 Some(&settings)
             ));
             let reference = settings.reference_clamped();
             assert!(!enhanced_selected(
-                Some(&EnhancedActorArrivalAvailable),
+                Some(&EnhancedGraphicsOwners::all()),
                 Some(&reference)
             ));
             assert!(

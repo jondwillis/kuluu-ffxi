@@ -306,9 +306,11 @@ pub struct FfxiParticleMaterialPlugin;
 
 fn update_lamp_glow_blending(
     settings: Option<Res<crate::graphics_settings::GraphicsSettings>>,
+    owners: Option<Res<crate::graphics::enhanced::EnhancedGraphicsOwners>>,
     mut materials: ResMut<Assets<FfxiParticleMaterial>>,
 ) {
-    let enhanced = settings.is_some_and(|s| s.dynamic_lights.point_shadows_enabled());
+    let owners = crate::graphics::enhanced::EnhancedGraphicsOwners::of(owners.as_deref());
+    let enhanced = settings.is_some_and(|s| owners.point_shadows(&s));
     let changes: Vec<_> = materials
         .iter()
         .filter_map(|(id, material)| {
@@ -371,6 +373,7 @@ mod tests {
         let mut app = App::new();
         app.init_resource::<Assets<FfxiParticleMaterial>>()
             .init_resource::<GraphicsSettings>()
+            .insert_resource(crate::graphics::enhanced::EnhancedGraphicsOwners::all())
             .add_systems(Update, update_lamp_glow_blending);
         let make_material = |lamp_glow| {
             let mut material = FfxiParticleMaterial::new(

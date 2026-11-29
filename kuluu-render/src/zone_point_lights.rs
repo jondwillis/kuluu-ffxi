@@ -39,12 +39,29 @@ pub struct EnhancedLampFlickerPlugin;
 
 impl Plugin for EnhancedLampFlickerPlugin {
     fn build(&self, app: &mut App) {
+        crate::graphics::enhanced::register_owner(
+            app,
+            crate::graphics::enhanced::EnhancedLever::LampFlicker,
+        );
         app.insert_resource(SyntheticLampFlicker);
     }
 }
 
-/// Existing lighting plus the optional synthetic enhancement.
-/// Disable `EnhancedLampFlickerPlugin` on the builder to omit modulation.
+/// Point-light shadows under Lamps + Shadows. Without this plugin the shared light
+/// systems draw Lamps, and the Dynamic Lights row skips Lamps + Shadows.
+pub struct EnhancedPointShadowsPlugin;
+
+impl Plugin for EnhancedPointShadowsPlugin {
+    fn build(&self, app: &mut App) {
+        crate::graphics::enhanced::register_owner(
+            app,
+            crate::graphics::enhanced::EnhancedLever::PointShadows,
+        );
+    }
+}
+
+/// Existing lighting plus the optional enhancements. Disable
+/// `EnhancedLampFlickerPlugin` or `EnhancedPointShadowsPlugin` on the builder to omit one.
 pub struct ZoneLightingPlugins;
 
 impl PluginGroup for ZoneLightingPlugins {
@@ -52,6 +69,7 @@ impl PluginGroup for ZoneLightingPlugins {
         PluginGroupBuilder::start::<Self>()
             .add(ZonePointLightsPlugin)
             .add(EnhancedLampFlickerPlugin)
+            .add(EnhancedPointShadowsPlugin)
     }
 }
 /// No Generator chunk defines this light, so no MZB chunk can bind it. Zone
@@ -403,11 +421,11 @@ fn sync_faithful_zone_light_entities(
 fn animate_faithful_zone_lights(
     active: Res<ActiveSceneLights>,
     time: Res<bevy::time::Time>,
-    settings: Res<crate::graphics_settings::GraphicsSettings>,
+    settings: crate::graphics::enhanced::GraphicsLevers,
     flicker_policy: Option<Res<SyntheticLampFlicker>>,
     mut q: Query<(&FaithfulZoneLight, &mut PointLight, &mut Visibility)>,
 ) {
-    let enhanced = settings.dynamic_lights.point_shadows_enabled();
+    let enhanced = settings.point_shadows();
     for (source, mut pl, mut vis) in &mut q {
         let Some(light) = active.lights.get(source.index) else {
             *vis = Visibility::Hidden;
@@ -452,11 +470,11 @@ pub(crate) fn pick_shadowed(
 }
 
 fn select_shadowed_zone_lights(
-    settings: Res<crate::graphics_settings::GraphicsSettings>,
+    settings: crate::graphics::enhanced::GraphicsLevers,
     cam: Query<&GlobalTransform, With<crate::camera::OperatorCamera>>,
     mut q: Query<(Entity, &GlobalTransform, &Visibility, &mut PointLight), With<FaithfulZoneLight>>,
 ) {
-    let count = if settings.dynamic_lights.point_shadows_enabled() {
+    let count = if settings.point_shadows() {
         settings.shadowed_lights as usize
     } else {
         0
@@ -537,6 +555,21 @@ mod tests {
         fn drain_events(&mut self) -> Vec<kuluu_snapshot::ViewerEvent> {
             Vec::new()
         }
+    }
+
+    #[test]
+    fn the_reference_viewer_keeps_lights_and_the_baseline_fade_without_enhancements() {
+        use crate::actor_arrival::{BaselineActorFadePlugin, EnhancedActorArrivalPlugin};
+        let default = crate::ViewerPlugins::<EmptySource>::default().build();
+        assert!(default.enabled::<EnhancedActorArrivalPlugin>());
+        assert!(default.enabled::<BaselineActorFadePlugin>());
+        let reference = crate::ViewerPlugins::<EmptySource>::reference().build();
+        assert!(!reference.enabled::<EnhancedActorArrivalPlugin>());
+        assert!(!reference.enabled::<EnhancedLampFlickerPlugin>());
+        assert!(!reference.enabled::<crate::graphics::enhanced::EnhancedBloomPlugin>());
+        assert!(reference.enabled::<BaselineActorFadePlugin>());
+        assert!(reference.enabled::<ZonePointLightsPlugin>());
+        assert!(reference.enabled::<crate::ViewerCorePlugin<EmptySource>>());
     }
 
     #[test]

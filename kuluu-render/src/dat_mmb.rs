@@ -18,7 +18,7 @@ use crate::ffxi_zone_material::FfxiZoneMaterial;
 use crate::graphics_settings::GraphicsSettings;
 use crate::look_resolver::dispatch_look_driven_models;
 use crate::scene::TrackedEntities;
-use crate::zone_texture::{decoded_texture_to_image, TextureQuality};
+use crate::zone_texture::decoded_texture_to_image;
 
 #[derive(Component)]
 pub struct MmbOverlay;
@@ -254,10 +254,6 @@ impl Plugin for DatOverlayPlugin {
                     crate::dat_mzb::apply_sub_area_shell_visibility,
                     crate::dat_mzb::apply_zone_geom_visibility,
                 ),
-            )
-            .add_systems(
-                Update,
-                apply_texture_filtering_system.run_if(resource_changed::<GraphicsSettings>),
             );
     }
 }
@@ -607,10 +603,7 @@ pub fn process_load_mmb_requests(
                 spawned += cost;
 
                 let texture_count = loaded.textures.len();
-                let quality = TextureQuality {
-                    mipmaps: settings.texture_filtering.mipmaps(),
-                    anisotropy: settings.texture_filtering.anisotropy(),
-                };
+                let quality = settings.texture_quality();
                 let pool = tex_pools_res.by_file.entry(req.file_id).or_insert_with(|| {
                     let mut by_name: std::collections::HashMap<String, Handle<Image>> =
                         std::collections::HashMap::with_capacity(texture_count);

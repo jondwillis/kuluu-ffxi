@@ -5808,16 +5808,13 @@ pub fn kick_load_actor_tasks(
     mut commands: Commands,
     mut events: MessageReader<LoadActorRequest>,
     tracked: Res<crate::scene::TrackedEntities>,
-    settings: Res<crate::graphics_settings::GraphicsSettings>,
+    settings: crate::graphics::enhanced::GraphicsLevers,
     mut in_flight: ResMut<ActorLoadInFlight>,
     actor_root: Res<ActorDatRoot>,
     state: Option<Res<crate::snapshot::SceneState>>,
     positions: Query<&Transform, With<crate::components::WorldEntity>>,
 ) {
-    let quality = crate::zone_texture::TextureQuality {
-        mipmaps: settings.texture_filtering.mipmaps(),
-        anisotropy: settings.texture_filtering.anisotropy(),
-    };
+    let quality = settings.texture_quality();
     in_flight.retire_stale(&tracked);
     let new_requests = !events.is_empty();
     for req in events.read() {
@@ -7902,7 +7899,7 @@ impl ActorPointLightSelection {
 
 pub fn update_ffxi_actor_point_lights(
     active: Res<crate::zone_point_lights::ActiveSceneLights>,
-    settings: Res<crate::graphics_settings::GraphicsSettings>,
+    settings: crate::graphics::enhanced::GraphicsLevers,
     collision: Res<crate::dat_mzb::MzbCollisionGeometry>,
     mut q_actors: Query<(&mut FfxiRenderActor, &GlobalTransform)>,
     mut registry: ResMut<FfxiSkinRegistry>,
@@ -7947,16 +7944,15 @@ pub fn update_ffxi_actor_point_lights(
         let Some(sel) = actor.point_light_selection.as_ref() else {
             continue;
         };
-        let (point_pos, point_color, point_atten) =
-            if settings.dynamic_lights.point_shadows_enabled() {
-                crate::zone_point_lights::point_light_arrays_for(&active.lights, &sel.indices)
-            } else {
-                crate::zone_point_lights::actor_directional_point_light(
-                    pos,
-                    &active.lights,
-                    &sel.indices,
-                )
-            };
+        let (point_pos, point_color, point_atten) = if settings.point_shadows() {
+            crate::zone_point_lights::point_light_arrays_for(&active.lights, &sel.indices)
+        } else {
+            crate::zone_point_lights::actor_directional_point_light(
+                pos,
+                &active.lights,
+                &sel.indices,
+            )
+        };
 
         registry.set_skin_point_lights(actor.skin_slot, point_pos, point_color, point_atten);
     }
@@ -8557,9 +8553,12 @@ mod mesh_dedup_tests {
         let settings = app
             .world()
             .resource::<crate::graphics_settings::GraphicsSettings>();
+        let filtering =
+            crate::graphics::enhanced::EnhancedGraphicsOwners::of(app.world().get_resource())
+                .texture_filtering(settings);
         let quality = crate::zone_texture::TextureQuality {
-            mipmaps: settings.texture_filtering.mipmaps(),
-            anisotropy: settings.texture_filtering.anisotropy(),
+            mipmaps: filtering.mipmaps(),
+            anisotropy: filtering.anisotropy(),
         };
         for appearance_file_id in [52272, 52273] {
             let subject = ActorSubject::InitializedNpc {
