@@ -105,13 +105,63 @@ mod imp {
 
 pub use imp::classify_current_thread;
 
-/// Default ceiling for compute pool workers, which run Bevy's parallel systems.
+/// Default ceiling for compute pool workers. With [`ScheduleExecutor::Single`]
+/// they serve the render world's systems and `par_iter` work.
 ///
 /// Measured 2026-11-28 on a 10-core Apple laptop in Bastok Mines: two workers
 /// held 30 and 60 FPS like six, at 87% against 102% and 149% against 190%
 /// process CPU. Most systems are short, so extra workers mostly park and wake.
 /// `KULUU_COMPUTE_THREADS` overrides it for comparison and for heavier machines.
 pub const COMPUTE_THREAD_CEILING: usize = 2;
+
+/// The executor for the main world's per-frame schedules.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ScheduleExecutor {
+    /// Bevy's single-threaded executor, on the main thread. The default.
+    Single,
+    /// Bevy's multi-threaded executor, on the compute pool.
+    Multi,
+}
+
+impl ScheduleExecutor {
+    /// The default, or `KULUU_SCHEDULE_EXECUTOR=multi` for Bevy's own choice.
+    ///
+    /// Measured 2026-11-29 on a 10-core Apple laptop in Bastok Mines with two
+    /// compute workers. The main world runs about 1,100 short systems a frame.
+    /// The multi-threaded executor spends more on task wakeups than it gains,
+    /// and it takes the workers from the render world. Single-threaded
+    /// schedules held 30 FPS at 66% against 79% process CPU and 60 FPS at 132%
+    /// against 154%. At a 120 FPS cap they reached 79-82 FPS at 177%. The
+    /// multi-threaded executor reached 56-76 FPS at 157-196% with two workers,
+    /// and 77-79 FPS at 263% with six.
+    fn from_setting(setting: Option<&str>) -> Self {
+        match setting.map(str::trim) {
+            Some(value) if value.eq_ignore_ascii_case("multi") => Self::Multi,
+            _ => Self::Single,
+        }
+    }
+}
+
+/// Sets the executor of the main per-frame schedules. Call after
+/// `DefaultPlugins` adds them. Systems keep their order constraints either way.
+pub fn configure_schedule_executors(app: &mut App) {
+    use bevy::ecs::schedule::SingleThreadedExecutor;
+    let executor =
+        ScheduleExecutor::from_setting(std::env::var("KULUU_SCHEDULE_EXECUTOR").ok().as_deref());
+    bevy::log::info!(target: "perf", ?executor, "main schedule executor");
+    if executor == ScheduleExecutor::Multi {
+        return;
+    }
+    app.edit_schedule(First, single_threaded);
+    app.edit_schedule(PreUpdate, single_threaded);
+    app.edit_schedule(Update, single_threaded);
+    app.edit_schedule(PostUpdate, single_threaded);
+    app.edit_schedule(Last, single_threaded);
+
+    fn single_threaded(schedule: &mut bevy::ecs::schedule::Schedule) {
+        schedule.set_executor(SingleThreadedExecutor::new());
+    }
+}
 
 /// Compute pool size: Bevy's partition held to [`COMPUTE_THREAD_CEILING`],
 /// or a positive `KULUU_COMPUTE_THREADS` value.
@@ -217,6 +267,26 @@ mod tests {
         assert_eq!(compute_threads(6, Some(" 8 ")), 8);
         assert_eq!(compute_threads(6, Some("0")), COMPUTE_THREAD_CEILING);
         assert_eq!(compute_threads(6, Some("many")), COMPUTE_THREAD_CEILING);
+    }
+
+    #[test]
+    fn schedules_run_single_threaded_unless_multi_is_requested() {
+        assert_eq!(
+            ScheduleExecutor::from_setting(None),
+            ScheduleExecutor::Single
+        );
+        assert_eq!(
+            ScheduleExecutor::from_setting(Some(" Multi ")),
+            ScheduleExecutor::Multi
+        );
+        assert_eq!(
+            ScheduleExecutor::from_setting(Some("single")),
+            ScheduleExecutor::Single
+        );
+        assert_eq!(
+            ScheduleExecutor::from_setting(Some("parallel")),
+            ScheduleExecutor::Single
+        );
     }
 
     #[test]

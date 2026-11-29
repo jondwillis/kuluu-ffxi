@@ -337,6 +337,23 @@ impl UiElementAtlas {
     /// A texel rectangle `[x, y, width, height]` of a UI DAT texture, for
     /// quads the reference builds from a texture without a stored element.
     /// DXT alpha is modulated by `vertex_alpha` as element quads are.
+    /// The result of an earlier [`Self::ensure_texture_region`] for the same
+    /// region, or `None` when it must still decode. Per-frame callers that hold
+    /// `ResMut<Assets<Image>>` check this first, so a cached frame leaves the
+    /// image assets unmarked.
+    pub fn cached_texture_region(
+        &mut self,
+        texture: &str,
+        region: [u16; 4],
+        vertex_alpha: f32,
+        dat_root: &UiElementDatRoot,
+    ) -> Option<Option<Handle<Image>>> {
+        self.sync_source(dat_root);
+        self.regions
+            .get(&(texture.to_string(), region, vertex_alpha.to_bits()))
+            .cloned()
+    }
+
     pub fn ensure_texture_region(
         &mut self,
         texture: &str,
@@ -345,11 +362,10 @@ impl UiElementAtlas {
         dat_root: &UiElementDatRoot,
         images: &mut Assets<Image>,
     ) -> Option<Handle<Image>> {
-        self.sync_source(dat_root);
-        let key = (texture.to_string(), region, vertex_alpha.to_bits());
-        if let Some(slot) = self.regions.get(&key) {
-            return slot.clone();
+        if let Some(slot) = self.cached_texture_region(texture, region, vertex_alpha, dat_root) {
+            return slot;
         }
+        let key = (texture.to_string(), region, vertex_alpha.to_bits());
         dat_root.0.as_ref()?;
         let [x, y, w, h] = region;
         let handle = self

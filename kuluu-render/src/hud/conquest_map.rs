@@ -122,13 +122,28 @@ impl ConquestMapContent {
         root: Option<&Arc<DatRoot>>,
         images: &mut Assets<Image>,
     ) -> Option<Handle<Image>> {
-        self.sync_source(root);
-        let root = root?;
-        if !self.attempted {
-            self.attempted = true;
-            self.image = load_map_image(root, CONQUEST_MAP_FILE, CONQUEST_MAP_TEXTURE, images);
+        if let Some(image) = self.attempted_image(root) {
+            return image;
         }
+        let root = root?;
+        self.attempted = true;
+        self.image = load_map_image(root, CONQUEST_MAP_FILE, CONQUEST_MAP_TEXTURE, images);
         self.image.clone()
+    }
+
+    /// The result of an earlier [`Self::image`] load from `root`, or `None`
+    /// when a load is still due. Callers holding `ResMut<Assets<Image>>` check
+    /// this first, so a frame without a load leaves the assets unmarked.
+    pub fn attempted_image(
+        &mut self,
+        root: Option<&Arc<DatRoot>>,
+    ) -> Option<Option<Handle<Image>>> {
+        self.sync_source(root);
+        match root {
+            None => Some(None),
+            Some(_) if self.attempted => Some(self.image.clone()),
+            Some(_) => None,
+        }
     }
 
     pub fn locations(&mut self, root: Option<&Arc<DatRoot>>) -> Option<&ConquestMapLocations> {

@@ -59,6 +59,10 @@ native-window = [
     "dep:objc2-app-kit",
     "dep:objc2-foundation",
 ]
+# Developer diagnostic: log the source lines that mark image, mesh and UI
+# layout data changed. Bevy `track_location` adds per-change bookkeeping, so
+# keep it out of normal builds.
+change-trace = ["native-window", "bevy/track_location"]
 # Enhanced (non-retail) features are OPT-IN, never part of a default build:
 # vanilla parity is the project default (AGENTS.md). The `?` keeps these from
 # force-enabling the viewer dep outside native-window builds.

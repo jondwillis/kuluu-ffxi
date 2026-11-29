@@ -8,6 +8,8 @@ pub mod config_submenus;
 pub mod bridge;
 pub mod camera_collision;
 mod camera_trace;
+#[cfg(feature = "change-trace")]
+mod change_trace;
 pub mod collision_bvh;
 pub mod client_options;
 pub mod command_feedback;
@@ -418,6 +420,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
             plugin_group.disable::<bevy::render::pipelined_rendering::PipelinedRenderingPlugin>();
     }
     app.add_plugins(plugin_group);
+    qos::configure_schedule_executors(&mut app);
     app_icon::install(&mut app);
     app.add_plugins(world_plugins::WorldPlugins);
     app.add_systems(

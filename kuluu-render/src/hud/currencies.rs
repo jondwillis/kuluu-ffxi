@@ -273,7 +273,9 @@ pub fn update_currency_scrollbar(
         return;
     };
     let Some((page, _)) = open_page(&mode) else {
-        track.display = Display::None;
+        if track.display != Display::None {
+            track.display = Display::None;
+        }
         return;
     };
     super::list_view::apply_scrollbar_page(

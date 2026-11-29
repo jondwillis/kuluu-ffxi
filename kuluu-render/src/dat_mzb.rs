@@ -1435,6 +1435,39 @@ pub struct GroundLighting {
     pub lights: [Option<mzb::LightId>; mzb::LIGHT_REFERENCE_COUNT],
 }
 
+/// [`MzbCollisionGeometry::lighting_at`] results by exact feet position.
+///
+/// Actor lighting and point-light selection probe each actor every frame. A
+/// standing actor repeats the same position, so its column walk is skipped.
+/// A change to the collision resource clears the memo. Each system keeps its
+/// own memo as a `Local`.
+#[derive(Resource, Default)]
+pub struct GroundLightingMemo {
+    geometry_changed: Option<bevy::ecs::change_detection::Tick>,
+    entries: std::collections::HashMap<[u32; 3], Option<GroundLighting>>,
+}
+
+impl GroundLightingMemo {
+    /// Moving actors add one entry a frame each; past this the memo restarts.
+    const LIMIT: usize = 1024;
+
+    pub fn lighting_at(
+        &mut self,
+        geometry: &Res<MzbCollisionGeometry>,
+        feet: Vec3,
+    ) -> Option<GroundLighting> {
+        let changed = geometry.last_changed();
+        if self.geometry_changed != Some(changed) || self.entries.len() >= Self::LIMIT {
+            self.entries.clear();
+            self.geometry_changed = Some(changed);
+        }
+        *self
+            .entries
+            .entry(feet.to_array().map(f32::to_bits))
+            .or_insert_with(|| geometry.lighting_at(feet))
+    }
+}
+
 pub struct MzbInstance {
     pub submesh_idx: usize,
     pub bevy_transform: Transform,
@@ -3725,6 +3758,41 @@ pub(crate) mod ground_tests {
         assert_eq!(geom.lighting_at(Vec3::ZERO), None);
         geom.clear_block(ZONE_SLOT_MAIN);
         assert_eq!(geom.lighting_at(Vec3::ZERO), None);
+    }
+
+    #[test]
+    fn the_ground_lighting_memo_follows_geometry_changes() {
+        use bevy::ecs::system::RunSystemOnce;
+        let lit = GroundLighting {
+            area: u32::from_le_bytes(*b"ev01"),
+            ..default()
+        };
+        let mut block = slab_block(&[(0.0, Vec3::Y)]);
+        block.tri_lighting = vec![Some(lit); 2];
+        let mut world = World::new();
+        world.insert_resource(MzbCollisionGeometry::from_block(block));
+        world.init_resource::<GroundLightingMemo>();
+        let probe = |world: &mut World| {
+            world
+                .run_system_once(
+                    |geometry: Res<MzbCollisionGeometry>, mut memo: ResMut<GroundLightingMemo>| {
+                        (
+                            memo.lighting_at(&geometry, Vec3::ZERO),
+                            memo.lighting_at(&geometry, Vec3::X),
+                        )
+                    },
+                )
+                .unwrap()
+        };
+        assert_eq!(probe(&mut world), (Some(lit), Some(lit)));
+        assert_eq!(world.resource::<GroundLightingMemo>().entries.len(), 2);
+        assert_eq!(probe(&mut world), (Some(lit), Some(lit)));
+        assert_eq!(world.resource::<GroundLightingMemo>().entries.len(), 2);
+
+        world
+            .resource_mut::<MzbCollisionGeometry>()
+            .clear_block(ZONE_SLOT_MAIN);
+        assert_eq!(probe(&mut world), (None, None));
     }
 
     #[test]

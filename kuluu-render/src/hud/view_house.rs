@@ -640,16 +640,18 @@ fn update_surface(
             menu_list::present(&mut node, &mut list, want);
             continue;
         }
-        node.display = if show { Display::Flex } else { Display::None };
+        let mut want = node.clone();
+        want.display = if show { Display::Flex } else { Display::None };
         if matches!(surface, Surface::Detail) {
             let bank = view.is_some_and(|v| v.composition == StorageComposition::Bank);
-            node.top = if bank { Val::Px(240.0) } else { Val::Auto };
-            node.bottom = if bank {
+            want.top = if bank { Val::Px(240.0) } else { Val::Auto };
+            want.bottom = if bank {
                 Val::Auto
             } else {
                 Val::Px(read_only_detail_bottom(&chat))
             };
         }
+        node.set_if_neq(want);
     }
     for mut row in &mut rows {
         let selection = projection
@@ -867,7 +869,9 @@ fn update_detail(
     };
     let flags = item_ui::focus_flags(item.map(|item| item.item_no), &root, &mut cache);
     for mut badges in &mut badges {
-        badges.flags = flags;
+        if badges.flags != flags {
+            badges.flags = flags;
+        }
     }
     let badge_count = super::detail_badges::badges(flags).len();
     let title_width = 306.0 - badge_count as f32 * 16.0 - if badge_count == 0 { 0.0 } else { 36.0 };
@@ -877,23 +881,32 @@ fn update_detail(
         } else {
             lines.get(tag.0 - 1).map(String::as_str)
         };
-        **text = value.unwrap_or_default().to_string();
-        layout.justify = if tag.0 > 0 && footer == Some(tag.0 - 1) {
+        if text.as_str() != value.unwrap_or_default() {
+            **text = value.unwrap_or_default().to_string();
+        }
+        let justify = if tag.0 > 0 && footer == Some(tag.0 - 1) {
             Justify::Right
         } else {
             Justify::Left
         };
-        if tag.0 == 0 {
-            node.width = Val::Px(title_width);
-            node.overflow = Overflow::clip();
-            font.font_size =
-                crate::ui_font::fit_mono_font_size(&name, 13.0, 10.0, title_width).into();
+        if layout.justify != justify {
+            layout.justify = justify;
         }
-        node.display = if value.is_some() {
+        let mut want = node.clone();
+        if tag.0 == 0 {
+            want.width = Val::Px(title_width);
+            want.overflow = Overflow::clip();
+            let size = crate::ui_font::fit_mono_font_size(&name, 13.0, 10.0, title_width).into();
+            if font.font_size != size {
+                font.font_size = size;
+            }
+        }
+        want.display = if value.is_some() {
             Display::Flex
         } else {
             Display::None
         };
+        node.set_if_neq(want);
     }
     let handle = item.and_then(|item| cache.ensure(item.item_no, &root, &mut images));
     for mut image in &mut icon {

@@ -298,6 +298,12 @@ pub fn spawn_bottom_left_stack(
         });
 }
 
+/// Run condition: the developer HUD is shown. Its readouts skip updates
+/// while hidden, so hidden text does not relayout every frame.
+pub fn dev_hud_shown(verbosity: Option<Res<HudVerbosity>>) -> bool {
+    verbosity.is_some_and(|verbosity| verbosity.dev_hud)
+}
+
 pub fn apply_dev_hud_visibility(
     verbosity: Res<HudVerbosity>,
     mut q: Query<&mut Visibility, With<DevHud>>,
@@ -445,14 +451,15 @@ impl Plugin for HudPlugin {
             Update,
             (
                 stage_bar::update_stage_bar,
-                diagnostics::update_diagnostics,
+                diagnostics::update_diagnostics.run_if(dev_hud_shown),
                 chat_input::update_chat_input,
                 menu::update_main_menu.before(menu_list::MenuListSet),
                 target_panel::update_target_panel_system,
                 (
                     diagnostics::update_fps_system,
                     diagnostics::update_draws_system,
-                ),
+                )
+                    .run_if(dev_hud_shown),
                 dialog::update_dialog_panel_system,
                 dialog::update_dialog_grid_system,
                 dialog::update_dialog_options_system,

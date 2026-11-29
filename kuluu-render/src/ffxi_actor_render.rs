@@ -7742,7 +7742,10 @@ pub fn update_ffxi_render_actor_lighting(
         ),
     >,
     q_actors: Query<(&FfxiRenderActor, &GlobalTransform)>,
-    collision: Res<crate::dat_mzb::MzbCollisionGeometry>,
+    (collision, mut ground_memo): (
+        Res<crate::dat_mzb::MzbCollisionGeometry>,
+        Local<crate::dat_mzb::GroundLightingMemo>,
+    ),
     weather: Res<crate::weather::ZoneWeather>,
     clock: Res<crate::vana_time::VanaClock>,
     mut registry: ResMut<FfxiSkinRegistry>,
@@ -7838,8 +7841,8 @@ pub fn update_ffxi_render_actor_lighting(
     let minutes = (crate::sun_moon::vana_sky_from_clock(&clock).hour * MINUTES_PER_HOUR) as u32;
     for (actor, transform) in &q_actors {
         let mut lighting = lighting.clone();
-        if let Some(record) = collision
-            .lighting_at(transform.translation())
+        if let Some(record) = ground_memo
+            .lighting_at(&collision, transform.translation())
             .and_then(|ground| weather.sample_for_area(ground.area, minutes))
         {
             let (ambient, direction, color) =
@@ -7901,6 +7904,7 @@ pub fn update_ffxi_actor_point_lights(
     active: Res<crate::zone_point_lights::ActiveSceneLights>,
     settings: crate::graphics::enhanced::GraphicsLevers,
     collision: Res<crate::dat_mzb::MzbCollisionGeometry>,
+    mut ground_memo: Local<crate::dat_mzb::GroundLightingMemo>,
     mut q_actors: Query<(&mut FfxiRenderActor, &GlobalTransform)>,
     mut registry: ResMut<FfxiSkinRegistry>,
 ) {
@@ -7910,7 +7914,7 @@ pub fn update_ffxi_actor_point_lights(
     let count = settings.model_light_count as usize;
     for (mut actor, gt) in &mut q_actors {
         let pos = gt.translation();
-        let ground = collision.lighting_at(pos);
+        let ground = ground_memo.lighting_at(&collision, pos);
         let cached_valid = actor
             .point_light_selection
             .as_ref()

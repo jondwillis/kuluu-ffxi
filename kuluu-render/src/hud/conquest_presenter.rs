@@ -266,7 +266,10 @@ fn sync_surface(
         .zip(root)
         .zip(images)
         .and_then(|((mut content, root), mut images)| {
-            let image = content.image(Some(&root), &mut images)?;
+            let image = match content.attempted_image(Some(&root)) {
+                Some(image) => image,
+                None => content.image(Some(&root), &mut images),
+            }?;
             Some((image, content.locations(Some(&root))?.clone()))
         });
     ready.set_if_neq(ConquestPresentationReady(loaded.is_some()));

@@ -24,7 +24,7 @@ pub struct ClientDiagnosticsPlugins;
 
 impl PluginGroup for ClientDiagnosticsPlugins {
     fn build(self) -> PluginGroupBuilder {
-        PluginGroupBuilder::start::<Self>()
+        let group = PluginGroupBuilder::start::<Self>()
             .add(PerfInstrumentationPlugin)
             .add(DeveloperOverlaysPlugin)
             .add(CameraTracePlugin)
@@ -32,7 +32,10 @@ impl PluginGroup for ClientDiagnosticsPlugins {
             .add(FrameSequenceCapturePlugin::from_environment())
             .add(KeyDrivePlugin::from_environment())
             .add(RawEventFrameDiagnosticsPlugin)
-            .disable::<RawEventFrameDiagnosticsPlugin>()
+            .disable::<RawEventFrameDiagnosticsPlugin>();
+        #[cfg(feature = "change-trace")]
+        let group = group.add(super::change_trace::ChangeTracePlugin);
+        group
     }
 }
 
@@ -103,6 +106,16 @@ impl Plugin for PerfInstrumentationPlugin {
             if let Some(render_app) = app.get_sub_app_mut(bevy::render::RenderApp) {
                 render_app.add_systems(bevy::render::ExtractSchedule, log_pipeline_compiles);
             }
+        }
+
+        // Bevy's default holds an unfocused window to 60 Hz. This lets frame-rate
+        // trials above 60 run without taking keyboard focus from the user.
+        if std::env::var_os("KULUU_UNFOCUSED_CONTINUOUS").is_some() {
+            use bevy::winit::{UpdateMode, WinitSettings};
+            app.insert_resource(WinitSettings {
+                focused_mode: UpdateMode::Continuous,
+                unfocused_mode: UpdateMode::Continuous,
+            });
         }
 
         if let Some(render_app) = app.get_sub_app_mut(bevy::render::RenderApp) {

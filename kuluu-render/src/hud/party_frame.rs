@@ -770,13 +770,13 @@ pub fn update_party_row_pointer_system(
     let [x, y] = ROW_POINTER_CELLS[step];
     let [w, h] = ROW_POINTER_CELL;
     let alpha = crate::nameplate_color::quad_color([ROW_POINTER_VERTEX; 4]).alpha();
-    let frame = atlas.ensure_texture_region(
-        ROW_POINTER_TEXTURE,
-        [x, y, w, h],
-        alpha,
-        &dat_root,
-        &mut images,
-    );
+    let region = [x, y, w, h];
+    let frame = match atlas.cached_texture_region(ROW_POINTER_TEXTURE, region, alpha, &dat_root) {
+        Some(frame) => frame,
+        None => {
+            atlas.ensure_texture_region(ROW_POINTER_TEXTURE, region, alpha, &dat_root, &mut images)
+        }
+    };
     let marked = match mode.as_deref() {
         Some(crate::InputMode::Menu(stack)) if stack.party_pick.is_some() => {
             stack.party_pick.as_ref().and_then(|pick| pick.member())

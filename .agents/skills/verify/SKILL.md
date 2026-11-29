@@ -184,7 +184,11 @@ The default `minimal-ui` profile runs Reference Minimum at 30 FPS. One client th
 For static UI, menu, text, and state checks, pass `--fps-cap 15` or set `KULUU_VERIFICATION_FPS=15`. This roughly halves client CPU.
 Keep 30 FPS, or `--graphics-profile saved`, for timing, motion, animation, particle, audio, and packet-order trials.
 An unfocused window updates at most 60 times a second, whatever its cap.
+For frame-rate trials above 60 FPS, set `KULUU_UNFOCUSED_CONTINUOUS=1`. The window then keeps its cap without keyboard focus.
 `KULUU_COMPUTE_THREADS=<n>` sets the compute pool size. The default is at most 2; change it only for performance comparisons.
+Main schedules run on Bevy's single-threaded executor. `KULUU_SCHEDULE_EXECUTOR=multi` restores the multi-threaded one for comparisons.
+To find per-frame change sources, build with `--features native-window,change-trace`.
+It logs, under target `perf`, the source lines that change image, mesh, and UI layout data, and UI node counts.
 
 ## Shut down owned clients
 

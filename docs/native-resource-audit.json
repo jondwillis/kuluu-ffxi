@@ -176,7 +176,8 @@
     "scenario": {
       "character": "Shadenative",
       "zone": 234,
-      "location": "Shadenative standing beside the Bastok Mines chocobo vendor; zone 102 is only the launcher backdrop", "window": "unfocused 1280x720 logical via scripts/run-client.py",
+      "location": "Shadenative standing beside the Bastok Mines chocobo vendor; zone 102 is only the launcher backdrop",
+      "window": "unfocused 1280x720 logical via scripts/run-client.py",
       "graphics": "minimal-ui isolated Reference Minimum; fps cap as listed",
       "active_clients": "One owned client; other sessions' clients and builds ran concurrently",
       "power": "AC except where listed; screen locked from 19:44 local"
@@ -252,6 +253,131 @@
       "kuluu-next-t9qt.6",
       "kuluu-next-t9qt.7",
       "kuluu-next-t9qt.8"
+    ],
+    "evidence": "tmp/perf-6563/runs (local, untracked)"
+  },
+  "r4": {
+    "date": "2026-11-29",
+    "beads": [
+      "kuluu-next-t9qt.3",
+      "kuluu-next-t9qt.4",
+      "kuluu-next-t9qt.5",
+      "kuluu-next-t9qt.6",
+      "kuluu-next-t9qt.7"
+    ],
+    "scope": "Follow-ups from r3: hidden UI layout cost, executor wakeups, Assets<Image> change ticks, mesh churn and MZB probes, compute threads at 120 Hz.",
+    "hardware": "As r3: MacBookPro18,2 (Apple M1 Max), 10 logical CPUs, AC power",
+    "builds": {
+      "final": {
+        "executable": "target/idx-perf-6563/debug/kuluu",
+        "sha256": "3678fc47900c01125dfc698cc3aed79fbc81ebd7792efd50660f0c47822f641e",
+        "source": "HEAD e1aa237f plus this change and concurrent uncommitted work"
+      },
+      "trace": "Same recipe with --features native-window,change-trace (Bevy track_location); its trials carry that bookkeeping and read a few points higher",
+      "recipe": "python3 scripts/cargo.py build -p kuluu --features native-window; dev profile"
+    },
+    "scenario": "As r3: Shadenative beside the Bastok Mines (zone 234) chocobo vendor, minimal-ui Reference Minimum, hidden 1280x720 window, one owned client, other sessions active",
+    "measurement": {
+      "metric": "As r3; 25 s pause between logins so the server releases the account",
+      "change_trace": {
+        "ui_nodes": "7999 UI nodes under 38 roots; 7480 inside Display::None subtrees (2441 under hidden roots, 5037 in hidden windows below shown roots)",
+        "systems_per_frame": "Update 762, PostUpdate 237, PreUpdate 118, First 15",
+        "per_frame_writers_fixed": "view_house 12 Text and 12 Node a frame; conquest presenter and party-frame pointer marked Assets<Image>; currencies scrollbar; hidden diagnostics FPS text",
+        "remaining": "Compass dots and the reticle arrow move; chat idle-out animation; particle meshes; Bevy text_system marks Assets<Image> on frames where text layout changes"
+      },
+      "park_all_hidden_ui_30fps_trace_build": {
+        "baseline_cpu_percent": [
+          80.2,
+          75.6,
+          81.4
+        ],
+        "parked_cpu_percent": [
+          74.2,
+          86.3,
+          80.4
+        ],
+        "note": "Parking cut walked nodes from 7999 to 664 with no measurable CPU change; not adopted"
+      },
+      "executor_30fps_trace_build": {
+        "multi_threaded_cpu_percent": [
+          80.2,
+          75.6,
+          81.4
+        ],
+        "single_threaded_cpu_percent": [
+          65.1,
+          66.6,
+          65.1
+        ],
+        "fps": "29.4-29.6 all"
+      },
+      "executor_60fps_trace_build": {
+        "multi_threaded_2_workers": {
+          "cpu_percent": [
+            156.2,
+            151.0
+          ],
+          "fps": "55.8-58.4"
+        },
+        "single_threaded": {
+          "cpu_percent": [
+            134.7,
+            129.8
+          ],
+          "fps": "54.8-58.0"
+        }
+      },
+      "executor_120fps_cap_trace_build": {
+        "window": "KULUU_UNFOCUSED_CONTINUOUS=1, fps cap 120, vsync on a 120 Hz panel",
+        "multi_threaded_2_workers": {
+          "cpu_percent": [
+            157.1,
+            195.8
+          ],
+          "fps": "46.5-77.1"
+        },
+        "multi_threaded_6_workers": {
+          "cpu_percent": [
+            261.7,
+            263.8
+          ],
+          "fps": "75.7-79.5"
+        },
+        "single_threaded_2_workers": {
+          "cpu_percent": [
+            178.7,
+            175.8
+          ],
+          "fps": "78.9-82.7"
+        }
+      },
+      "executor_30fps_normal_build": {
+        "single_threaded_cpu_percent": [
+          68.3,
+          60.6
+        ],
+        "multi_threaded_cpu_percent": [
+          73.1,
+          69.9
+        ],
+        "final_binary_single_threaded_cpu_percent": 63.8,
+        "fps": "29.2-29.6 all"
+      }
+    },
+    "changes": [
+      "Main per-frame schedules (First, PreUpdate, Update, PostUpdate, Last) use Bevy's single-threaded executor; KULUU_SCHEDULE_EXECUTOR=multi restores the multi-threaded one",
+      "view_house, currencies, conquest presenter, party-frame pointer and character shadows write only changed values; the hidden developer HUD readouts do not update",
+      "Actor lighting and point-light selection memoize MZB lighting probes by exact position until the collision resource changes",
+      "change-trace cargo feature logs per-frame change sources, UI node counts and schedule sizes; KULUU_UNFOCUSED_CONTINUOUS=1 lets an unfocused window run above 60 FPS"
+    ],
+    "validated": [
+      "kuluu-render 2996 and kuluu 1466 library tests pass; new memo, shadow-skip and executor-setting tests",
+      "Scene, shop menu and HUD screenshots match the previous build apart from time-of-day lighting",
+      "Every trial client but one shut down normally; the forced exit is recorded on kuluu-next-t9qt.3"
+    ],
+    "unverified": [
+      "Crowded towns and outdoor zones; a focused window; machines with other core counts",
+      "Delivered FPS at 120 Hz is render-bound near 80 in this scene for every executor setting"
     ],
     "evidence": "tmp/perf-6563/runs (local, untracked)"
   }

@@ -260,6 +260,15 @@ impl ShadowMeshData {
         self.colors.push([gray, gray, gray, 1.0]);
     }
 
+    /// True when `mesh` already holds these vertices, as [`Self::write_to`]
+    /// lays them out. Shadow meshes keep their main-world copy, so this reads it.
+    fn is_in(&self, mesh: &Mesh) -> bool {
+        use bevy::mesh::VertexAttributeValues::{Float32x2, Float32x3, Float32x4};
+        matches!(mesh.attribute(Mesh::ATTRIBUTE_POSITION), Some(Float32x3(v)) if *v == self.positions)
+            && matches!(mesh.attribute(Mesh::ATTRIBUTE_UV_0), Some(Float32x2(v)) if *v == self.uvs)
+            && matches!(mesh.attribute(Mesh::ATTRIBUTE_COLOR), Some(Float32x4(v)) if *v == self.colors)
+    }
+
     fn write_to(self, mesh: &mut Mesh) {
         let count = self.positions.len() as u32;
         mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, self.positions);
@@ -279,6 +288,22 @@ impl ShadowMeshData {
             .map(|mut mesh| self.write_to(&mut mesh))
             .is_some()
     }
+}
+
+/// [`ShadowMeshData::write_shown`], skipped when the mesh already holds `data`.
+/// A skip queues no mesh upload and leaves `Assets<Mesh>` unmarked.
+fn write_shown_once(
+    data: ShadowMeshData,
+    meshes: &mut ResMut<Assets<Mesh>>,
+    handle: &Handle<Mesh>,
+) -> bool {
+    if data.positions.is_empty() {
+        return false;
+    }
+    if meshes.get(handle).is_some_and(|mesh| data.is_in(mesh)) {
+        return true;
+    }
+    data.write_shown(meshes, handle)
 }
 
 /// Lays the collision triangles around `feet` into `out`, as `DrawTerrainShadow` and
@@ -582,7 +607,9 @@ fn update_character_shadows(
     let (Some(geom), Ok(eye)) = (geom.filter(|_| enabled), eye.single()) else {
         set_shown(&mut visibility, entities, false, false);
         if let Ok((mut camera, _)) = cameras.get_mut(entities.camera) {
-            camera.is_active = false;
+            if camera.is_active {
+                camera.is_active = false;
+            }
         }
         return;
     };
@@ -673,13 +700,15 @@ fn update_character_shadows(
         }
     }
 
-    let blob_shown = blob.write_shown(&mut meshes, &entities.blob_mesh);
-    let silhouette_shown = silhouette.write_shown(&mut meshes, &entities.silhouette_mesh);
+    let blob_shown = write_shown_once(blob, &mut meshes, &entities.blob_mesh);
+    let silhouette_shown = write_shown_once(silhouette, &mut meshes, &entities.silhouette_mesh);
     set_shown(&mut visibility, entities, blob_shown, silhouette_shown);
     if let Ok((mut camera, mut transform)) = cameras.get_mut(entities.camera) {
-        camera.is_active = silhouette_shown;
+        if camera.is_active != silhouette_shown {
+            camera.is_active = silhouette_shown;
+        }
         if let Some(view) = silhouette_view {
-            *transform = view;
+            transform.set_if_neq(view);
         }
     }
 }
@@ -704,6 +733,46 @@ fn set_shown(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_unchanged_shadow_is_not_written_again() {
+        use bevy::ecs::system::RunSystemOnce;
+        #[derive(Resource)]
+        struct Target(Handle<Mesh>, f32);
+        let mut world = World::new();
+        world.init_resource::<Assets<Mesh>>();
+        let mesh = Mesh::new(
+            PrimitiveTopology::TriangleList,
+            RenderAssetUsages::default(),
+        );
+        let handle = world.resource_mut::<Assets<Mesh>>().add(mesh);
+        world.insert_resource(Target(handle, 0.5));
+        let write = |world: &mut World| {
+            world
+                .run_system_once(|mut meshes: ResMut<Assets<Mesh>>, target: Res<Target>| {
+                    let mut data = ShadowMeshData::default();
+                    for corner in [Vec3::ZERO, Vec3::X, Vec3::Z] {
+                        data.push(corner, Vec2::ZERO, target.1);
+                    }
+                    write_shown_once(data, &mut meshes, &target.0)
+                })
+                .unwrap()
+        };
+        let changed = |world: &World| world.resource_ref::<Assets<Mesh>>().last_changed();
+
+        assert!(write(&mut world));
+        let first = changed(&world);
+        assert!(write(&mut world));
+        assert_eq!(
+            changed(&world),
+            first,
+            "an equal shadow leaves the meshes unmarked"
+        );
+
+        world.resource_mut::<Target>().1 = 0.25;
+        assert!(write(&mut world));
+        assert_ne!(changed(&world), first, "a changed shadow is written");
+    }
 
     #[test]
     fn the_ridden_mount_joins_the_self_silhouette_and_other_mounts_do_not() {
