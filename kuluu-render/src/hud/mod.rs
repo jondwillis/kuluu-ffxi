@@ -445,7 +445,6 @@ impl Plugin for HudPlugin {
         app.add_message::<menu::MenuRowActivated>();
         app.add_message::<menu_navigation::MenuProviderHovered>();
         app.add_message::<item_detail::InventorySortRequested>();
-        app.add_message::<dialog::DialogChoiceActivated>();
 
         app.add_systems(
             Update,
@@ -460,18 +459,7 @@ impl Plugin for HudPlugin {
                     diagnostics::update_draws_system,
                 )
                     .run_if(dev_hud_shown),
-                dialog::update_dialog_panel_system,
-                dialog::update_dialog_grid_system,
-                dialog::update_dialog_options_system,
-                (
-                    shop::record_shop_appraisals,
-                    shop::update_shop_panel_system.before(menu_list::MenuListSet),
-                    shop::update_shop_scrollbar,
-                    shop::shop_mouse_hover_system,
-                    shop::shop_mouse_click_system,
-                    shop::shop_wheel_scroll_system,
-                )
-                    .chain(),
+                shop::record_shop_appraisals,
                 (
                     compass::update_compass,
                     compass::update_compass_dots,
@@ -588,8 +576,6 @@ impl Plugin for HudPlugin {
                 party_frame::ui_settings_click_system,
                 menu::menu_mouse_hover_system.in_set(menu_navigation::MenuNavigationSet::Pointer),
                 menu::menu_mouse_click_system.in_set(menu_navigation::MenuNavigationSet::Pointer),
-                dialog::dialog_mouse_hover_system,
-                dialog::dialog_mouse_click_system,
             ),
         );
 
@@ -649,7 +635,6 @@ pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut
             diagnostics::spawn_diagnostics,
             menu::spawn_main_menu,
             target_panel::spawn_target_panel,
-            dialog::spawn_dialog_panel,
             self_fishing::spawn_fishing_hud,
             party_frame::spawn_party_frames,
             status_ribbon::spawn_status_ribbon,
@@ -680,9 +665,12 @@ pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut
             bazaar_view::spawn_bazaar_view,
             status_panel::spawn_status_page_panel,
             currencies::spawn_currency_panel,
-            shop::spawn_shop_panel,
         ),
     );
+    app.add_plugins((
+        shop::ShopPresentationPlugin::new(schedule.clone()),
+        dialog::DialogPresentationPlugin::new(schedule.clone()),
+    ));
     // Depends on `crate::minimap` (wasm-gated).
     #[cfg(not(target_arch = "wasm32"))]
     app.add_systems(schedule, map_screen::spawn_map_screen);
@@ -742,6 +730,44 @@ mod tests {
             systems_named(&mut app, Update, "refresh_dynamic_menu_rows"),
             1
         );
+    }
+
+    /// The shop window and the centred event panel each have one presentation
+    /// owner. Shop appraisals stay with the HUD's shared state.
+    #[test]
+    fn the_hud_composes_one_shop_and_one_dialog_presentation_owner() {
+        let mut app = App::new();
+        app.add_plugins((
+            MinimalPlugins,
+            bevy::asset::AssetPlugin::default(),
+            bevy::image::ImagePlugin::default(),
+        ));
+        app.add_plugins(HudPlugin);
+        assert_eq!(systems_named(&mut app, Update, "record_shop_appraisals"), 1);
+        assert_eq!(
+            systems_named(&mut app, Update, "update_shop_panel_system"),
+            0
+        );
+        assert!(app.world().contains_resource::<shop::ShopScreenState>());
+
+        add_hud_spawners(&mut app, Startup);
+        assert!(app.is_plugin_added::<shop::ShopPresentationPlugin>());
+        assert!(app.is_plugin_added::<dialog::DialogPresentationPlugin>());
+        for (schedule, name) in [
+            ("startup", "spawn_shop_panel"),
+            ("startup", "spawn_dialog_panel"),
+            ("update", "update_shop_panel_system"),
+            ("update", "shop_mouse_click_system"),
+            ("update", "update_dialog_panel_system"),
+            ("update", "dialog_mouse_click_system"),
+            ("update", "record_shop_appraisals"),
+        ] {
+            let count = match schedule {
+                "startup" => systems_named(&mut app, Startup, name),
+                _ => systems_named(&mut app, Update, name),
+            };
+            assert_eq!(count, 1, "{name}");
+        }
     }
 
     #[test]

@@ -1005,6 +1005,57 @@ pub(super) fn update_shop_panel_system(
     }
 }
 
+/// Ordering label for the shop window's presentation and pointer systems.
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct ShopPresentationSet;
+
+/// Owns the NPC shop window: its entities, its drawing, and the pointer
+/// intents on its rows ([`ShopRowActivated`]).
+///
+/// The input owner submits every shop command and resets the screen state.
+/// [`ShopScreenState`] and its appraisals stay with the HUD's shared state,
+/// because that input owner asks for a quote only when no appraisal is known.
+pub struct ShopPresentationPlugin {
+    spawn_schedule: bevy::ecs::schedule::InternedScheduleLabel,
+}
+
+impl ShopPresentationPlugin {
+    /// `schedule` spawns the window; the host despawns `InGameEntity` roots.
+    pub fn new(schedule: impl bevy::ecs::schedule::ScheduleLabel) -> Self {
+        Self {
+            spawn_schedule: schedule.intern(),
+        }
+    }
+}
+
+impl Plugin for ShopPresentationPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<ShopScreenState>()
+            .init_resource::<ItemDatRoot>()
+            .init_resource::<ItemIconCache>()
+            .add_message::<ShopRowActivated>()
+            .configure_sets(
+                Update,
+                ShopPresentationSet
+                    .after(record_shop_appraisals)
+                    .before(crate::hud::menu_list::MenuListSet),
+            )
+            .add_systems(self.spawn_schedule, spawn_shop_panel)
+            .add_systems(
+                Update,
+                (
+                    update_shop_panel_system,
+                    update_shop_scrollbar,
+                    shop_mouse_hover_system,
+                    shop_mouse_click_system,
+                    shop_wheel_scroll_system,
+                )
+                    .chain()
+                    .in_set(ShopPresentationSet),
+            );
+    }
+}
+
 /// Whether the window is on screen and answering.
 fn shop_open(state: &SceneState, screen: &ShopScreenState) -> bool {
     state.snapshot.shop.is_some() && !screen.dismissed
@@ -1179,6 +1230,59 @@ fn row_price(row: &ShopRow, screen: &ShopScreenState, guild_sell: bool) -> Strin
 
 fn affordable(row: &ShopRow, gil: u32) -> bool {
     row.price <= gil
+}
+
+#[cfg(test)]
+mod plugin_tests {
+    use super::*;
+    use crate::input_mode::InputMode;
+    use kuluu_snapshot::ShopState;
+
+    #[derive(bevy::ecs::schedule::ScheduleLabel, Debug, Clone, PartialEq, Eq, Hash)]
+    struct EnterGame;
+
+    /// The plugin spawns one hidden window on the host schedule, shows it
+    /// while a shop side is open, and hides it once the input owner
+    /// dismisses it.
+    #[test]
+    fn the_plugin_owns_one_window_that_follows_the_open_shop() {
+        let mut app = App::new();
+        app.add_plugins(bevy::asset::AssetPlugin::default());
+        app.init_asset::<Image>();
+        app.add_message::<PointerPress>()
+            .add_message::<MouseWheel>()
+            .init_resource::<SceneState>()
+            .insert_resource(InputMode::World);
+        app.init_schedule(EnterGame);
+        app.add_plugins(ShopPresentationPlugin::new(EnterGame));
+        let displays = |app: &mut App| {
+            let world = app.world_mut();
+            let mut q = world.query_filtered::<&Node, With<ShopPanel>>();
+            q.iter(world).map(|node| node.display).collect::<Vec<_>>()
+        };
+
+        app.update();
+        assert!(displays(&mut app).is_empty());
+        app.world_mut().run_schedule(EnterGame);
+        app.update();
+        assert_eq!(displays(&mut app), [Display::None]);
+
+        app.world_mut().resource_mut::<SceneState>().snapshot.shop = Some(ShopState {
+            opened: true,
+            ..Default::default()
+        });
+        // The picker stands alone; the window opens once a side is chosen.
+        app.insert_resource(ShopScreenState {
+            focus: ShopFocus::List,
+            ..ShopScreenState::opened()
+        });
+        app.update();
+        assert_eq!(displays(&mut app), [Display::Flex]);
+
+        app.world_mut().resource_mut::<ShopScreenState>().dismiss();
+        app.update();
+        assert_eq!(displays(&mut app), [Display::None]);
+    }
 }
 
 #[cfg(test)]
