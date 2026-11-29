@@ -1,0 +1,1009 @@
+{
+ "date": "2026-11-29",
+ "bead": "kuluu-next-fk50.64",
+ "related": [
+  "kuluu-next-fk50.72"
+ ],
+ "observer": "implement-6500-r21 (reference-researcher)",
+ "scorecard_row": "Weather particles: snow and Blizzards (family world-render)",
+ "scope": "Paired re-trial: both clients in Beaucedine Glacier at the same time and pose; one weather command from the reference client reaches both through the same 0x057 packet.",
+ "identities": {
+  "reference": {
+   "checkout": "build/reference-november",
+   "commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "dirty": false,
+   "app_sha256_prefix": "34e15b0104e885b7",
+   "game_dll_sha256_prefix": "d809ebe3",
+   "game": "30261102_0",
+   "profile": "launcher baseline",
+   "effective_settings_match": true,
+   "window": [
+    1280,
+    720
+   ],
+   "fps_divisor": 2,
+   "muted": true,
+   "draw_log": false,
+   "account": "jwref1102",
+   "character": "Shadecheck (7)",
+   "control_port": 54393
+  },
+  "kuluu": {
+   "executable": "target/idx-pool-1/debug/kuluu",
+   "sha256_prefix": "544e53b1ac17fc88",
+   "built_utc": "2026-11-29T12:20:15Z",
+   "source": "idx-pool-1 build by implement-6500 from main 2a0d1a9e sources plus other sessions' uncommitted edits; exact tree not recorded. Built before ac568b67 (no \"0x057 weather change\" log string in the binary); offsets read from the agent weather_updated event (transition_minutes) instead.",
+   "graphics_file": "artifacts/45l-r12/nat-n1/graphics.json (Minimum, fidelity Reference, dynamic_lights Vanilla, 30 FPS); effective-graphics.json matches",
+   "menu_profile": "baseline",
+   "window": [
+    1280,
+    720
+   ],
+   "captures": [
+    2560,
+    1440
+   ],
+   "account": "jwnat1102",
+   "character": "Shadenative (8)",
+   "key_drive_port": 9911
+  }
+ },
+ "scenario": {
+  "zone": 111,
+  "pose": [
+   -247.911,
+   -79.723,
+   260.207
+  ],
+  "heading": 0,
+  "camera": "default",
+  "vana_time": "about 10:05-13:00 (reference HUD 8:05 at 13:24:12 UTC)",
+  "utc": "2026-11-29 13:29:00-13:36:02",
+  "starting_weather": "18 (natural, fogd) changed to 12 (snow, offset 13) at 13:24:31 UTC; snow settled (w 1.0) before each run",
+  "sequence": "control burst; !setweather 13; onset series 0-22 s; 55-61 s series; !setweather 0; series 1-23 s; !setweather 12; series 0-22 s; series around the snow fade end",
+  "runs": {
+   "a": {
+    "setweather13_offset": 4,
+    "D_s": 9.6,
+    "setweather0_offset": 25,
+    "setweather12_offset": 11,
+    "restore_D_s": 26.4
+   },
+   "b": {
+    "setweather13_offset": 8,
+    "D_s": 19.2,
+    "setweather0_offset": 14,
+    "setweather12_offset": 9,
+    "restore_D_s": 21.6
+   },
+   "c": {
+    "setweather13_offset": 21,
+    "D_s": 50.4,
+    "setweather0_offset": 15,
+    "setweather12_offset": 23,
+    "restore_D_s": 55.2
+   }
+  },
+  "offset_agreement": "Reference weather-object duration D/3600 equals the Kuluu weather_updated transition_minutes for all nine packets.",
+  "character_difference": "Shadecheck wears armour; Shadenative wears none. Dark masks differ (ref 9.8-11.5k px, Kuluu 8.6-10.2k px of 109k)."
+ },
+ "method": "r16 near-box regression: x 380-900, y 330-540 at 1280x720; Rec.601 luma per frame regressed on the per-pixel median of the same client's control frames; alpha = 1 - slope; colour = intercept/alpha over frames with alpha >= 0.15; snow = control luma >= 240; dark = control luma <= 110.",
+ "evidence": {
+  "dir": "artifacts/fk50.64-r21",
+  "logs": [
+   "trial.log",
+   "trial-b.log",
+   "trial-c.log"
+  ],
+  "series": [
+   "series.json",
+   "series-b.json",
+   "series-c.json"
+  ],
+  "summaries": [
+   "series-summary.json",
+   "series-b-summary.json",
+   "series-c-summary.json"
+  ],
+  "sheets": [
+   "pair-a-timeline.png",
+   "pair-b-timeline.png",
+   "pair-c-timeline.png"
+  ],
+  "scripts": "scripts/ (ref.py, nat.py, req.py, probe.lua, run_trial.py, series.py, timeline.py)",
+  "raw_frames": "ref/, nat/ (not in Git)"
+ },
+ "reference_observations": [
+  "Onset follows the linear weight w = t/D_s for all three offsets. Bin p90 alpha over settled p90: run a (D 9.6 s) 0.12/0.41/0.91 at w 0.16/0.47/0.78; run b (D 19.2 s) 0.12/0.20/0.41/0.46/0.84/0.84 at w 0.08-0.86; run c (D 50.4 s) 0.07-0.19 at w 0.03-0.33.",
+  "Guest weight check, run c: bliz w 0.4266 at +22.6 s, predicted 0.448.",
+  "Settled sheet: alpha max 0.38-0.52, p90 0.32-0.40, median 0.11-0.19; colour 221-238 gamma (rises with Vana time, 221-226 at 10:10, 235-238 at 11:00-12:00); snow min -8 to -18; dark max +63 to +87.",
+  "After !setweather 0 (no weat/fine or weat/suny in zone 111) the Blizzards sheet and scene stay unchanged for 23 s (alpha max 0.41-0.59).",
+  "After !setweather 12 the sheet fades over the snow offset and is gone after D_s (run a: p90 0.27 at 0-6 s, 0.07 in the last 6 s, 0.04 after D_s)."
+ ],
+ "kuluu_observations": [
+  "Run a (first Blizzards in the zone session): onset shape matches the reference (p90/settled 0.17/0.44 at w 0.16/0.47). Absolute 0-6 s p90 0.24 vs reference 0.10.",
+  "Run a settled: alpha max 0.70, p90 0.49-0.57, median 0.24-0.27; colour 229-232 gamma; snow min -18 to -19; dark max +113.",
+  "Run a !setweather 0: sheet kept (match). Run a !setweather 12: sheet fades and is gone after D_s (p90 0.19 in the last 6 s, 0.03 after; match).",
+  "Runs b and c: no Blizzards sheet at all (alpha <= 0.05 through onset and 55-61 s). The log shows weat/bliz built once (13:29:04 UTC) and never again; weat/snow was not rebuilt on later snow changes either.",
+  "After !setweather 0 in runs b and c, dark pixels darken by 15-16 levels (median dark delta -15/-16; bliz60 +1/+2), and recover after !setweather 12. The reference does not change."
+ ],
+ "differences": [
+  {
+   "id": "D1",
+   "reason_class": "needs-fix",
+   "summary": "A weather that returns after its set was dropped gets no generator set. Static lead: weather_particles.rs sync_weather_particles rebuilds only tags missing from WeatherParticles.resolved, which persists per zone, while take_dropped removes the set.",
+   "owner": "kuluu-next-fk50.64 regression (closed); needs a reopened or new bug"
+  },
+  {
+   "id": "D2",
+   "reason_class": "needs-fix",
+   "summary": "Settled sheet strength about 1.4x reference p90 and 1.8x median (Kuluu p90 0.49-0.57, median 0.24-0.27; reference p90 0.32-0.40, median 0.11-0.19). The medians no longer agree, unlike the r2rep64b Kuluu-only repeat.",
+   "owner": "kuluu-next-fk50.72"
+  },
+  {
+   "id": "D3",
+   "reason_class": "needs-fix",
+   "summary": "Kuluu darkens the scene on unshipped weather 0 while it keeps the previous particle set; the reference keeps the previous weather unchanged (environment included, r19).",
+   "owner": "new bug (weather transition environment path); cause not traced"
+  }
+ ],
+ "matched_aspects": [
+  "onset shape follows w = t/D_s (run a)",
+  "retention after unshipped weather 0 (particles)",
+  "outgoing sheet removed at the incoming D_s",
+  "sheet colour within about 10 levels at the same Vana time"
+ ],
+ "proposed_row_status": "different (needs-fix): D1 regression, D2 on kuluu-next-fk50.72, D3 new",
+ "uncertainty": [
+  "Kuluu source tree for 544e53b1 is not exactly recorded.",
+  "Only run a exercised a working Kuluu sheet; onset shape for Kuluu is from one 9.6 s fade.",
+  "Character outfits differ; dark-mask statistics are not directly comparable.",
+  "Reference run-a onset frame times come from PNG mtimes (equal to wall stamps within 0.001 s on other bursts)."
+ ],
+ "cleanup": "Weather left at 12 (snow, settled). Both clients exited normally (exit 0, accounts offline). Rows restored and verified: Shadecheck 5:102:102:-559.000:0.000:680.000:73:0:0, Shadenative 5:234:100:49.495:0.872:-102.412:233:0:0. Leases released. docs/parity-scorecard.json not changed.",
+ "summaries": {
+  "run_a": {
+   "control|ref": {
+    "n": 15,
+    "aG_max": 0.03,
+    "aG_med": 0.01,
+    "aG_p90": 0.02,
+    "colour_G": null,
+    "snow_min": 0,
+    "dark_max": 5
+   },
+   "control|nat": {
+    "n": 12,
+    "aG_max": 0.01,
+    "aG_med": 0.0,
+    "aG_p90": 0.01,
+    "colour_G": null,
+    "snow_min": 0,
+    "dark_max": 2
+   },
+   "onset 0-6s|ref": {
+    "n": 39,
+    "aG_max": 0.23,
+    "aG_med": 0.03,
+    "aG_p90": 0.1,
+    "colour_G": 225,
+    "snow_min": -6,
+    "dark_max": 38
+   },
+   "onset 0-6s|nat": {
+    "n": 24,
+    "aG_max": 0.33,
+    "aG_med": 0.04,
+    "aG_p90": 0.24,
+    "colour_G": 237,
+    "snow_min": -5,
+    "dark_max": 56
+   },
+   "onset 6-12s|ref": {
+    "n": 42,
+    "aG_max": 0.61,
+    "aG_med": 0.15,
+    "aG_p90": 0.43,
+    "colour_G": 222,
+    "snow_min": -18,
+    "dark_max": 102
+   },
+   "onset 6-12s|nat": {
+    "n": 25,
+    "aG_max": 0.53,
+    "aG_med": 0.17,
+    "aG_p90": 0.39,
+    "colour_G": 231,
+    "snow_min": -11,
+    "dark_max": 87
+   },
+   "onset 12-18s|ref": {
+    "n": 29,
+    "aG_max": 0.44,
+    "aG_med": 0.06,
+    "aG_p90": 0.29,
+    "colour_G": 219,
+    "snow_min": -14,
+    "dark_max": 72
+   },
+   "onset 12-18s|nat": {
+    "n": 26,
+    "aG_max": 0.68,
+    "aG_med": 0.28,
+    "aG_p90": 0.48,
+    "colour_G": 230,
+    "snow_min": -19,
+    "dark_max": 108
+   },
+   "onset 18-25s|nat": {
+    "n": 20,
+    "aG_max": 0.53,
+    "aG_med": 0.13,
+    "aG_p90": 0.49,
+    "colour_G": 229,
+    "snow_min": -12,
+    "dark_max": 86
+   },
+   "55-61s|ref": {
+    "n": 30,
+    "aG_max": 0.38,
+    "aG_med": 0.12,
+    "aG_p90": 0.36,
+    "colour_G": 226,
+    "snow_min": -12,
+    "dark_max": 63
+   },
+   "55-61s|nat": {
+    "n": 28,
+    "aG_max": 0.7,
+    "aG_med": 0.27,
+    "aG_p90": 0.57,
+    "colour_G": 232,
+    "snow_min": -18,
+    "dark_max": 113
+   },
+   "settled t13>=9.6s|ref": {
+    "n": 76,
+    "aG_max": 0.52,
+    "aG_med": 0.11,
+    "aG_p90": 0.37,
+    "colour_G": 221,
+    "snow_min": -18,
+    "dark_max": 84
+   },
+   "settled t13>=9.6s|nat": {
+    "n": 84,
+    "aG_max": 0.7,
+    "aG_med": 0.24,
+    "aG_p90": 0.49,
+    "colour_G": 230,
+    "snow_min": -19,
+    "dark_max": 113
+   },
+   "offset(!sw0) 0-6s|ref": {
+    "n": 32,
+    "aG_max": 0.45,
+    "aG_med": 0.14,
+    "aG_p90": 0.39,
+    "colour_G": 223,
+    "snow_min": -14,
+    "dark_max": 75
+   },
+   "offset(!sw0) 0-6s|nat": {
+    "n": 20,
+    "aG_max": 0.59,
+    "aG_med": 0.33,
+    "aG_p90": 0.54,
+    "colour_G": 217,
+    "snow_min": -26,
+    "dark_max": 88
+   },
+   "offset(!sw0) 6-12s|ref": {
+    "n": 41,
+    "aG_max": 0.58,
+    "aG_med": 0.08,
+    "aG_p90": 0.39,
+    "colour_G": 224,
+    "snow_min": -16,
+    "dark_max": 96
+   },
+   "offset(!sw0) 6-12s|nat": {
+    "n": 26,
+    "aG_max": 0.54,
+    "aG_med": 0.23,
+    "aG_p90": 0.45,
+    "colour_G": 219,
+    "snow_min": -23,
+    "dark_max": 79
+   },
+   "offset(!sw0) 12-18s|ref": {
+    "n": 32,
+    "aG_max": 0.53,
+    "aG_med": 0.17,
+    "aG_p90": 0.38,
+    "colour_G": 224,
+    "snow_min": -16,
+    "dark_max": 88
+   },
+   "offset(!sw0) 12-18s|nat": {
+    "n": 26,
+    "aG_max": 0.51,
+    "aG_med": 0.17,
+    "aG_p90": 0.46,
+    "colour_G": 216,
+    "snow_min": -22,
+    "dark_max": 76
+   },
+   "offset(!sw0) 18-25s|nat": {
+    "n": 23,
+    "aG_max": 0.82,
+    "aG_med": 0.14,
+    "aG_p90": 0.54,
+    "colour_G": 219,
+    "snow_min": -33,
+    "dark_max": 118
+   },
+   "restore(!sw12) 0-6s|ref": {
+    "n": 39,
+    "aG_max": 0.47,
+    "aG_med": 0.14,
+    "aG_p90": 0.27,
+    "colour_G": 226,
+    "snow_min": -12,
+    "dark_max": 79
+   },
+   "restore(!sw12) 0-6s|nat": {
+    "n": 24,
+    "aG_max": 0.5,
+    "aG_med": 0.25,
+    "aG_p90": 0.41,
+    "colour_G": 233,
+    "snow_min": -12,
+    "dark_max": 84
+   },
+   "restore(!sw12) 6-12s|ref": {
+    "n": 42,
+    "aG_max": 0.32,
+    "aG_med": 0.04,
+    "aG_p90": 0.18,
+    "colour_G": 229,
+    "snow_min": -9,
+    "dark_max": 52
+   },
+   "restore(!sw12) 6-12s|nat": {
+    "n": 26,
+    "aG_max": 0.56,
+    "aG_med": 0.11,
+    "aG_p90": 0.35,
+    "colour_G": 232,
+    "snow_min": -10,
+    "dark_max": 95
+   },
+   "restore(!sw12) 12-18s|ref": {
+    "n": 29,
+    "aG_max": 0.4,
+    "aG_med": 0.07,
+    "aG_p90": 0.22,
+    "colour_G": 228,
+    "snow_min": -9,
+    "dark_max": 68
+   },
+   "restore(!sw12) 12-18s|nat": {
+    "n": 25,
+    "aG_max": 0.41,
+    "aG_med": 0.13,
+    "aG_p90": 0.35,
+    "colour_G": 237,
+    "snow_min": -8,
+    "dark_max": 70
+   },
+   "restore(!sw12) 18-25s|nat": {
+    "n": 20,
+    "aG_max": 0.31,
+    "aG_med": 0.1,
+    "aG_p90": 0.25,
+    "colour_G": 238,
+    "snow_min": -4,
+    "dark_max": 54
+   },
+   "restore D12-6..D12|ref": {
+    "n": 23,
+    "aG_max": 0.1,
+    "aG_med": 0.04,
+    "aG_p90": 0.07,
+    "colour_G": null,
+    "snow_min": -2,
+    "dark_max": 18
+   },
+   "restore D12-6..D12|nat": {
+    "n": 24,
+    "aG_max": 0.31,
+    "aG_med": 0.07,
+    "aG_p90": 0.19,
+    "colour_G": 238,
+    "snow_min": -4,
+    "dark_max": 54
+   },
+   "restore D12..D12+6|ref": {
+    "n": 27,
+    "aG_max": 0.05,
+    "aG_med": 0.03,
+    "aG_p90": 0.04,
+    "colour_G": null,
+    "snow_min": -1,
+    "dark_max": 7
+   },
+   "restore D12..D12+6|nat": {
+    "n": 25,
+    "aG_max": 0.04,
+    "aG_med": 0.03,
+    "aG_p90": 0.03,
+    "colour_G": null,
+    "snow_min": -1,
+    "dark_max": 5
+   }
+  },
+  "run_b": {
+   "control|ref": {
+    "n": 15,
+    "aG_max": 0.02,
+    "aG_med": 0.01,
+    "aG_p90": 0.02,
+    "colour_G": null,
+    "snow_min": 0,
+    "dark_max": 4
+   },
+   "control|nat": {
+    "n": 12,
+    "aG_max": 0.01,
+    "aG_med": 0.0,
+    "aG_p90": 0.01,
+    "colour_G": null,
+    "snow_min": 0,
+    "dark_max": 1
+   },
+   "onset 0-6s|ref": {
+    "n": 39,
+    "aG_max": 0.1,
+    "aG_med": 0.02,
+    "aG_p90": 0.05,
+    "colour_G": null,
+    "snow_min": -2,
+    "dark_max": 18
+   },
+   "onset 0-6s|nat": {
+    "n": 23,
+    "aG_max": 0.01,
+    "aG_med": 0.0,
+    "aG_p90": 0.0,
+    "colour_G": null,
+    "snow_min": 0,
+    "dark_max": 1
+   },
+   "onset 6-12s|ref": {
+    "n": 41,
+    "aG_max": 0.22,
+    "aG_med": 0.06,
+    "aG_p90": 0.14,
+    "colour_G": 234,
+    "snow_min": -4,
+    "dark_max": 38
+   },
+   "onset 6-12s|nat": {
+    "n": 26,
+    "aG_max": 0.01,
+    "aG_med": 0.0,
+    "aG_p90": 0.01,
+    "colour_G": null,
+    "snow_min": 0,
+    "dark_max": 1
+   },
+   "onset 12-18s|ref": {
+    "n": 30,
+    "aG_max": 0.32,
+    "aG_med": 0.13,
+    "aG_p90": 0.27,
+    "colour_G": 232,
+    "snow_min": -7,
+    "dark_max": 54
+   },
+   "onset 12-18s|nat": {
+    "n": 26,
+    "aG_max": 0.01,
+    "aG_med": 0.0,
+    "aG_p90": 0.01,
+    "colour_G": null,
+    "snow_min": 0,
+    "dark_max": 1
+   },
+   "onset 18-25s|nat": {
+    "n": 20,
+    "aG_max": 0.01,
+    "aG_med": 0.0,
+    "aG_p90": 0.01,
+    "colour_G": null,
+    "snow_min": 1,
+    "dark_max": 1
+   },
+   "55-61s|ref": {
+    "n": 30,
+    "aG_max": 0.49,
+    "aG_med": 0.19,
+    "aG_p90": 0.32,
+    "colour_G": 238,
+    "snow_min": -8,
+    "dark_max": 83
+   },
+   "55-61s|nat": {
+    "n": 28,
+    "aG_max": 0.05,
+    "aG_med": 0.04,
+    "aG_p90": 0.05,
+    "colour_G": null,
+    "snow_min": 0,
+    "dark_max": 3
+   },
+   "settled t13>=19.2s|ref": {
+    "n": 30,
+    "aG_max": 0.49,
+    "aG_med": 0.19,
+    "aG_p90": 0.32,
+    "colour_G": 238,
+    "snow_min": -8,
+    "dark_max": 83
+   },
+   "settled t13>=19.2s|nat": {
+    "n": 43,
+    "aG_max": 0.05,
+    "aG_med": 0.04,
+    "aG_p90": 0.05,
+    "colour_G": null,
+    "snow_min": 0,
+    "dark_max": 3
+   },
+   "offset(!sw0) 0-6s|ref": {
+    "n": 31,
+    "aG_max": 0.53,
+    "aG_med": 0.16,
+    "aG_p90": 0.32,
+    "colour_G": 237,
+    "snow_min": -9,
+    "dark_max": 90
+   },
+   "offset(!sw0) 0-6s|nat": {
+    "n": 19,
+    "aG_max": -0.04,
+    "aG_med": -0.04,
+    "aG_p90": -0.04,
+    "colour_G": null,
+    "snow_min": 1,
+    "dark_max": -15
+   },
+   "offset(!sw0) 6-12s|ref": {
+    "n": 42,
+    "aG_max": 0.59,
+    "aG_med": 0.13,
+    "aG_p90": 0.42,
+    "colour_G": 236,
+    "snow_min": -12,
+    "dark_max": 100
+   },
+   "offset(!sw0) 6-12s|nat": {
+    "n": 26,
+    "aG_max": -0.03,
+    "aG_med": -0.04,
+    "aG_p90": -0.03,
+    "colour_G": null,
+    "snow_min": 1,
+    "dark_max": -14
+   },
+   "offset(!sw0) 12-18s|ref": {
+    "n": 32,
+    "aG_max": 0.41,
+    "aG_med": 0.14,
+    "aG_p90": 0.39,
+    "colour_G": 237,
+    "snow_min": -6,
+    "dark_max": 69
+   },
+   "offset(!sw0) 12-18s|nat": {
+    "n": 27,
+    "aG_max": -0.02,
+    "aG_med": -0.04,
+    "aG_p90": -0.03,
+    "colour_G": null,
+    "snow_min": 1,
+    "dark_max": -14
+   },
+   "offset(!sw0) 18-25s|nat": {
+    "n": 23,
+    "aG_max": -0.02,
+    "aG_med": -0.03,
+    "aG_p90": -0.02,
+    "colour_G": null,
+    "snow_min": 1,
+    "dark_max": -14
+   },
+   "restore(!sw12) 0-6s|ref": {
+    "n": 40,
+    "aG_max": 0.57,
+    "aG_med": 0.15,
+    "aG_p90": 0.32,
+    "colour_G": 238,
+    "snow_min": -8,
+    "dark_max": 97
+   },
+   "restore(!sw12) 0-6s|nat": {
+    "n": 24,
+    "aG_max": 0.08,
+    "aG_med": 0.07,
+    "aG_p90": 0.08,
+    "colour_G": null,
+    "snow_min": 0,
+    "dark_max": 5
+   },
+   "restore(!sw12) 6-12s|ref": {
+    "n": 41,
+    "aG_max": 0.48,
+    "aG_med": 0.11,
+    "aG_p90": 0.28,
+    "colour_G": 240,
+    "snow_min": -8,
+    "dark_max": 80
+   },
+   "restore(!sw12) 6-12s|nat": {
+    "n": 25,
+    "aG_max": 0.09,
+    "aG_med": 0.08,
+    "aG_p90": 0.09,
+    "colour_G": null,
+    "snow_min": -1,
+    "dark_max": 6
+   },
+   "restore(!sw12) 12-18s|ref": {
+    "n": 29,
+    "aG_max": 0.28,
+    "aG_med": 0.13,
+    "aG_p90": 0.21,
+    "colour_G": 242,
+    "snow_min": -4,
+    "dark_max": 44
+   },
+   "restore(!sw12) 12-18s|nat": {
+    "n": 26,
+    "aG_max": 0.1,
+    "aG_med": 0.09,
+    "aG_p90": 0.09,
+    "colour_G": null,
+    "snow_min": -1,
+    "dark_max": 6
+   },
+   "restore(!sw12) 18-25s|nat": {
+    "n": 20,
+    "aG_max": 0.1,
+    "aG_med": 0.09,
+    "aG_p90": 0.1,
+    "colour_G": null,
+    "snow_min": -1,
+    "dark_max": 6
+   },
+   "restore D12-6..D12|ref": {
+    "n": 4,
+    "aG_max": 0.12,
+    "aG_med": 0.09,
+    "aG_p90": 0.11,
+    "colour_G": null,
+    "snow_min": 0,
+    "dark_max": 14
+   },
+   "restore D12-6..D12|nat": {
+    "n": 26,
+    "aG_max": 0.1,
+    "aG_med": 0.09,
+    "aG_p90": 0.1,
+    "colour_G": null,
+    "snow_min": -1,
+    "dark_max": 6
+   },
+   "restore D12..D12+6|ref": {
+    "n": 31,
+    "aG_max": 0.1,
+    "aG_med": 0.1,
+    "aG_p90": 0.1,
+    "colour_G": null,
+    "snow_min": -1,
+    "dark_max": 9
+   },
+   "restore D12..D12+6|nat": {
+    "n": 24,
+    "aG_max": 0.1,
+    "aG_med": 0.1,
+    "aG_p90": 0.1,
+    "colour_G": null,
+    "snow_min": -1,
+    "dark_max": 6
+   }
+  },
+  "run_c": {
+   "control|ref": {
+    "n": 15,
+    "aG_max": 0.03,
+    "aG_med": 0.01,
+    "aG_p90": 0.03,
+    "colour_G": null,
+    "snow_min": 0,
+    "dark_max": 6
+   },
+   "control|nat": {
+    "n": 12,
+    "aG_max": 0.02,
+    "aG_med": 0.01,
+    "aG_p90": 0.01,
+    "colour_G": null,
+    "snow_min": 0,
+    "dark_max": 4
+   },
+   "onset 0-6s|ref": {
+    "n": 39,
+    "aG_max": 0.04,
+    "aG_med": 0.02,
+    "aG_p90": 0.04,
+    "colour_G": null,
+    "snow_min": 0,
+    "dark_max": 10
+   },
+   "onset 0-6s|nat": {
+    "n": 24,
+    "aG_max": 0.02,
+    "aG_med": 0.01,
+    "aG_p90": 0.02,
+    "colour_G": null,
+    "snow_min": 0,
+    "dark_max": 4
+   },
+   "onset 6-12s|ref": {
+    "n": 42,
+    "aG_max": 0.1,
+    "aG_med": 0.03,
+    "aG_p90": 0.06,
+    "colour_G": null,
+    "snow_min": 0,
+    "dark_max": 21
+   },
+   "onset 6-12s|nat": {
+    "n": 26,
+    "aG_max": 0.02,
+    "aG_med": 0.0,
+    "aG_p90": 0.01,
+    "colour_G": null,
+    "snow_min": 0,
+    "dark_max": 4
+   },
+   "onset 12-18s|ref": {
+    "n": 29,
+    "aG_max": 0.14,
+    "aG_med": 0.03,
+    "aG_p90": 0.07,
+    "colour_G": null,
+    "snow_min": -1,
+    "dark_max": 27
+   },
+   "onset 12-18s|nat": {
+    "n": 26,
+    "aG_max": 0.02,
+    "aG_med": 0.0,
+    "aG_p90": 0.01,
+    "colour_G": null,
+    "snow_min": 0,
+    "dark_max": 4
+   },
+   "onset 18-25s|nat": {
+    "n": 19,
+    "aG_max": 0.02,
+    "aG_med": 0.0,
+    "aG_p90": 0.01,
+    "colour_G": null,
+    "snow_min": 0,
+    "dark_max": 4
+   },
+   "55-61s|ref": {
+    "n": 30,
+    "aG_max": 0.48,
+    "aG_med": 0.12,
+    "aG_p90": 0.4,
+    "colour_G": 235,
+    "snow_min": -9,
+    "dark_max": 87
+   },
+   "55-61s|nat": {
+    "n": 28,
+    "aG_max": 0.01,
+    "aG_med": 0.0,
+    "aG_p90": 0.01,
+    "colour_G": null,
+    "snow_min": 1,
+    "dark_max": 3
+   },
+   "settled t13>=50.4s|ref": {
+    "n": 30,
+    "aG_max": 0.48,
+    "aG_med": 0.12,
+    "aG_p90": 0.4,
+    "colour_G": 235,
+    "snow_min": -9,
+    "dark_max": 87
+   },
+   "settled t13>=50.4s|nat": {
+    "n": 28,
+    "aG_max": 0.01,
+    "aG_med": 0.0,
+    "aG_p90": 0.01,
+    "colour_G": null,
+    "snow_min": 1,
+    "dark_max": 3
+   },
+   "offset(!sw0) 0-6s|ref": {
+    "n": 32,
+    "aG_max": 0.54,
+    "aG_med": 0.18,
+    "aG_p90": 0.44,
+    "colour_G": 234,
+    "snow_min": -10,
+    "dark_max": 97
+   },
+   "offset(!sw0) 0-6s|nat": {
+    "n": 20,
+    "aG_max": -0.02,
+    "aG_med": -0.04,
+    "aG_p90": -0.02,
+    "colour_G": null,
+    "snow_min": 0,
+    "dark_max": -13
+   },
+   "offset(!sw0) 6-12s|ref": {
+    "n": 42,
+    "aG_max": 0.55,
+    "aG_med": 0.2,
+    "aG_p90": 0.41,
+    "colour_G": 234,
+    "snow_min": -11,
+    "dark_max": 97
+   },
+   "offset(!sw0) 6-12s|nat": {
+    "n": 26,
+    "aG_max": -0.02,
+    "aG_med": -0.03,
+    "aG_p90": -0.02,
+    "colour_G": null,
+    "snow_min": 0,
+    "dark_max": -13
+   },
+   "offset(!sw0) 12-18s|ref": {
+    "n": 31,
+    "aG_max": 0.55,
+    "aG_med": 0.12,
+    "aG_p90": 0.35,
+    "colour_G": 234,
+    "snow_min": -11,
+    "dark_max": 97
+   },
+   "offset(!sw0) 12-18s|nat": {
+    "n": 26,
+    "aG_max": -0.01,
+    "aG_med": -0.03,
+    "aG_p90": -0.01,
+    "colour_G": null,
+    "snow_min": 0,
+    "dark_max": -12
+   },
+   "offset(!sw0) 18-25s|nat": {
+    "n": 23,
+    "aG_max": -0.01,
+    "aG_med": -0.02,
+    "aG_p90": -0.01,
+    "colour_G": null,
+    "snow_min": 0,
+    "dark_max": -12
+   },
+   "restore(!sw12) 0-6s|ref": {
+    "n": 39,
+    "aG_max": 0.54,
+    "aG_med": 0.14,
+    "aG_p90": 0.31,
+    "colour_G": 234,
+    "snow_min": -11,
+    "dark_max": 95
+   },
+   "restore(!sw12) 0-6s|nat": {
+    "n": 24,
+    "aG_max": 0.09,
+    "aG_med": 0.07,
+    "aG_p90": 0.08,
+    "colour_G": null,
+    "snow_min": -1,
+    "dark_max": 5
+   },
+   "restore(!sw12) 6-12s|ref": {
+    "n": 42,
+    "aG_max": 0.44,
+    "aG_med": 0.16,
+    "aG_p90": 0.32,
+    "colour_G": 231,
+    "snow_min": -10,
+    "dark_max": 77
+   },
+   "restore(!sw12) 6-12s|nat": {
+    "n": 27,
+    "aG_max": 0.09,
+    "aG_med": 0.08,
+    "aG_p90": 0.09,
+    "colour_G": null,
+    "snow_min": -1,
+    "dark_max": 5
+   },
+   "restore(!sw12) 12-18s|ref": {
+    "n": 29,
+    "aG_max": 0.31,
+    "aG_med": 0.06,
+    "aG_p90": 0.23,
+    "colour_G": 235,
+    "snow_min": -6,
+    "dark_max": 54
+   },
+   "restore(!sw12) 12-18s|nat": {
+    "n": 25,
+    "aG_max": 0.09,
+    "aG_med": 0.08,
+    "aG_p90": 0.09,
+    "colour_G": null,
+    "snow_min": -1,
+    "dark_max": 5
+   },
+   "restore(!sw12) 18-25s|nat": {
+    "n": 19,
+    "aG_max": 0.1,
+    "aG_med": 0.08,
+    "aG_p90": 0.09,
+    "colour_G": null,
+    "snow_min": -1,
+    "dark_max": 6
+   },
+   "restore D12-6..D12|ref": {
+    "n": 26,
+    "aG_max": 0.11,
+    "aG_med": 0.09,
+    "aG_p90": 0.1,
+    "colour_G": null,
+    "snow_min": -2,
+    "dark_max": 13
+   },
+   "restore D12-6..D12|nat": {
+    "n": 16,
+    "aG_max": 0.11,
+    "aG_med": 0.09,
+    "aG_p90": 0.1,
+    "colour_G": null,
+    "snow_min": -2,
+    "dark_max": 6
+   },
+   "restore D12..D12+6|ref": {
+    "n": 24,
+    "aG_max": 0.1,
+    "aG_med": 0.09,
+    "aG_p90": 0.1,
+    "colour_G": null,
+    "snow_min": -2,
+    "dark_max": 11
+   },
+   "restore D12..D12+6|nat": {
+    "n": 24,
+    "aG_max": 0.11,
+    "aG_med": 0.09,
+    "aG_p90": 0.1,
+    "colour_G": null,
+    "snow_min": -2,
+    "dark_max": 6
+   }
+  }
+ }
+}
