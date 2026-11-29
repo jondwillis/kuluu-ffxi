@@ -709,9 +709,12 @@ struct LiveGenerator {
     position_fit: Vec3,
     model_fit: Vec3,
     /// The sec2 0x01 setup position in the DAT frame, an element offset inside the attach frame
-    /// rather than an origin shift. Zero for the zone, weather, camera and auto-run kinds, whose
-    /// spawn sites fold it into the origin.
+    /// rather than an origin shift. Zero for the zone, weather, camera and unattached auto-run
+    /// kinds, whose spawn sites fold it into the origin.
     setup_position: Vec3,
+    /// Set for an attached actor auto-run generator: `track_attached_origins` rebuilds its
+    /// attach frame in the actor root's frame. None for every other kind.
+    actor_attach: Option<ActorAttach>,
     // The mesh entity's GlobalTransform at the last sync — identity for a world-space generator,
     // the actor root's for an actor-local one. Draw-distance falloff (sec3 0x2E) measures
     // camera-to-particle in true world space, so the particle's local-frame position passes
@@ -968,6 +971,7 @@ impl LiveGenerator {
             position_fit: Vec3::ONE,
             model_fit: Vec3::ONE,
             setup_position: Vec3::ZERO,
+            actor_attach: None,
             entity_world: GlobalTransform::IDENTITY,
             bounds_half_extent: Vec3::ZERO,
             parent: None,
@@ -1212,18 +1216,7 @@ impl AttachPose<'_> {
 /// actor's feet, mirrored. The two local transforms are composed instead, so the basis comes
 /// from the root the pose is in.
 fn attach_pose<'a>(entity: Entity, q: &'a AttachQueries<'_, '_>) -> Option<AttachPose<'a>> {
-    let (actor, holder) = q
-        .render
-        .get(entity)
-        .ok()
-        .map(|actor| (actor, entity))
-        .or_else(|| {
-            q.children
-                .get(entity)
-                .ok()?
-                .iter()
-                .find_map(|child| Some((q.render.get(child).ok()?, child)))
-        })?;
+    let (actor, holder) = render_holder(entity, q)?;
     let mut root = q.xf.get(entity).ok()?.compute_affine();
     if holder != entity {
         root *= q.xf.get(holder).ok()?.compute_affine();
@@ -1235,6 +1228,24 @@ fn attach_pose<'a>(entity: Entity, q: &'a AttachQueries<'_, '_>) -> Option<Attac
         facing_dir: actor.facing_dir,
         scale: actor.scale,
     })
+}
+
+// The render actor that poses `entity`: its own, or a child actor root's on the live path.
+fn render_holder<'a>(
+    entity: Entity,
+    q: &'a AttachQueries<'_, '_>,
+) -> Option<(&'a FfxiRenderActor, Entity)> {
+    q.render
+        .get(entity)
+        .ok()
+        .map(|actor| (actor, entity))
+        .or_else(|| {
+            q.children
+                .get(entity)
+                .ok()?
+                .iter()
+                .find_map(|child| Some((q.render.get(child).ok()?, child)))
+        })
 }
 
 /// One actor of an attachment: its feet in Bevy world space, its yaw, and the pose its
@@ -1508,6 +1519,85 @@ fn attach_frame(
         position_fit,
         model_fit,
     })
+}
+
+/// The tracked entity whose attach frame places an actor auto-run generator.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct ActorAttach {
+    owner: Entity,
+    /// The frame came from a pose the actor's pose pass produced, not the bind pose the render
+    /// actor starts with.
+    posed: bool,
+}
+
+// An actor auto-run generator draws in its actor root's frame: FFXI axes, with the root carrying
+// the FFXI->Bevy basis (`actor_local`). This re-expresses a world attach frame in that frame so
+// both draw an element at the same world point. A world frame applies its rotation to the
+// basis-flipped element position; the root applies the basis after the local rotation.
+fn actor_root_frame(world: AttachFrame, root: bevy::math::Affine3A) -> AttachFrame {
+    let (_, root_rotation, _) = root.to_scale_rotation_translation();
+    AttachFrame {
+        translation: root.inverse().transform_point3(world.translation),
+        rotation: root_rotation.inverse()
+            * world.rotation
+            * crate::ffxi_actor_render::ffxi_to_bevy_basis(),
+        ..world
+    }
+}
+
+// The attach frame of an actor auto-run generator in its actor root's frame, and whether the
+// actor's pose pass has run. None while the actor has no posed model to place it on.
+fn actor_auto_run_frame(
+    def: &ParticleGeneratorDef,
+    owner: Entity,
+    q: &AttachQueries<'_, '_>,
+) -> Option<(AttachFrame, bool)> {
+    let (actor, _) = render_holder(owner, q)?;
+    let root = attach_pose(owner, q)?.root;
+    let world = attach_frame(def, owner, None, q)?;
+    Some((
+        actor_root_frame(world, root),
+        actor.current_clip_id().is_some(),
+    ))
+}
+
+// The routine path builds a frame once at spawn and tracks it only through a follow word. An
+// actor auto-run generator can start before the actor's first pose pass, on the bind pose, so its
+// frame snaps to each update until a posed frame is in. After that it follows like a
+// routine-started generator, or keeps its frame without a follow word.
+fn place_actor_auto_run(
+    g: &mut LiveGenerator,
+    placement: ActorAttach,
+    q: &AttachQueries<'_, '_>,
+    frames: f32,
+) {
+    let follow = g
+        .def
+        .association
+        .filter(|a| a.follow_position || a.follow_facing);
+    if placement.posed && follow.is_none() {
+        return;
+    }
+    let Some((frame, posed)) = actor_auto_run_frame(&g.def, placement.owner, q) else {
+        return;
+    };
+    let (blend, position, facing) = match follow {
+        Some(f) if placement.posed => (
+            follow_blend(f.rate(), frames),
+            f.follow_position,
+            f.follow_facing,
+        ),
+        _ => (1.0, true, true),
+    };
+    if position {
+        g.origin = g.origin.lerp(frame.translation, blend);
+    }
+    if facing {
+        g.frame_rot = g.frame_rot.slerp(frame.rotation, blend);
+    }
+    g.position_fit = frame.position_fit;
+    g.model_fit = frame.model_fit;
+    g.actor_attach = Some(ActorAttach { posed, ..placement });
 }
 
 // The per-tick share of a per-update follow rate; a snap stays a snap at any frame time.
@@ -2199,6 +2289,7 @@ pub fn spawn_actor_auto_run_particles(
                     global: global.as_deref().map(|g| &g.assets),
                     actor_root,
                     owner,
+                    attach_frame: true,
                 },
                 &mut meshes,
                 &mut mats,
@@ -2224,6 +2315,11 @@ pub struct ActorGenerator<'a> {
     /// The entity that [`ParticleSimulator::stop_generator`] and
     /// [`ParticleSimulator::dampen_generator`] name.
     pub owner: Entity,
+    /// Whether the def's attach mode places the generator on `owner`, as it places a
+    /// routine-started one: at the attach reference point, with the setup position and the
+    /// actor-size fits applied in that frame. False keeps the setup position as the origin in
+    /// the actor root's frame, for a caller that places the mesh entity itself.
+    pub attach_frame: bool,
 }
 
 /// Starts `gen` on its actor and returns the mesh entity, or `None` when its mesh does not
@@ -2247,6 +2343,7 @@ pub fn spawn_actor_local_generator(
         global,
         actor_root,
         owner,
+        attach_frame,
     } = gen;
     let (template, sprite_frames, tex) =
         resolve_mesh(assets, global, def_dir, &def, images, false)?;
@@ -2280,6 +2377,16 @@ pub fn spawn_actor_local_generator(
     );
 
     let child_factories = resolve_child_factories(&def, assets, global, def_dir, images, mats);
+    let setup = Vec3::from_array(def.base_position);
+    // Until `track_attached_origins` finds the actor's pose, an attached generator emits from
+    // its setup position in the root's frame, where an unattached one stays.
+    let attached =
+        attach_frame && def.attach_mode != ffxi_dat::particle_gen::attach_mode::UNATTACHED;
+    let (origin, setup_position) = if attached {
+        (Vec3::ZERO, setup)
+    } else {
+        (setup, Vec3::ZERO)
+    };
     sim.generators.push(LiveGenerator {
         auto_run: true,
         auto_owner: Some((owner, name)),
@@ -2287,6 +2394,11 @@ pub fn spawn_actor_local_generator(
         actor_local: true,
         vel_basis: Vec3::ONE,
         child_factories,
+        setup_position,
+        actor_attach: attached.then_some(ActorAttach {
+            owner,
+            posed: false,
+        }),
         ..LiveGenerator::new(
             def,
             GeneratorTracks::resolve(&def, def_dir, assets, None),
@@ -2295,7 +2407,7 @@ pub fn spawn_actor_local_generator(
             draw_path,
             mesh,
             entity,
-            Vec3::from_array(def.base_position),
+            origin,
         )
     });
     Some(entity)
@@ -2434,8 +2546,8 @@ pub fn stop_generators_for_despawned_owners(
 // while the rotation stays the activation yaw. The spawn path builds the frame once, so without
 // this a cast aura or hit flash keeps emitting from where the actor stood when the stage fired.
 //
-// Only scheduled generators track: auto-run zone generators are parented to their
-// actor root and ride along, and the camera/celestial origins have their own
+// Attached actor auto-run generators are placed here too (`place_actor_auto_run`), in their
+// actor root's frame. Zone generators and the camera and celestial origins have their own
 // per-frame setters.
 pub fn track_attached_origins(
     attach: AttachQueries,
@@ -2446,6 +2558,10 @@ pub fn track_attached_origins(
     use ffxi_dat::particle_gen::AttachType;
     let frames = time.delta_secs() * ROUTINE_FPS;
     for g in &mut sim.generators {
+        if let Some(placement) = g.actor_attach {
+            place_actor_auto_run(g, placement, &attach, frames);
+            continue;
+        }
         let Some(origin_routine) = g.origin_routine else {
             continue;
         };
@@ -4699,7 +4815,9 @@ fn rebuild_mesh(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock, mesh
         // .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md
         // Element placement and billboard: only a non-billboard element takes the frame's
         // rotation; a screen billboard reads the frame through its world point alone.
-        let turned_by_frame = g.orientation.is_some() && !g.actor_local;
+        // An actor-local generator's frame rotation is identity unless `place_actor_auto_run`
+        // set it in the root's frame, so it applies on both paths.
+        let turned_by_frame = g.orientation.is_some();
         // A screen billboard's template is DAT-frame geometry too (Y down: the campfire flame
         // `hi12` rises toward negative y). An actor-local generator inherits the FFXI->Bevy basis
         // from its parent transform; a world-space one folds it into the template before the
@@ -5291,6 +5409,7 @@ mod tests {
             position_fit: Vec3::ONE,
             model_fit: Vec3::ONE,
             setup_position: Vec3::ZERO,
+            actor_attach: None,
             entity_world: GlobalTransform::IDENTITY,
             bounds_half_extent: Vec3::ZERO,
             parent: None,
@@ -11694,6 +11813,173 @@ mod tests {
             element.distance(expected) < FRAME_TOLERANCE,
             "element {element:?} must sit at {expected:?}: 0.3 above the waist and 0.5 along the caster's x"
         );
+    }
+
+    // Starts the auto-run generators of `assets` on the actor root under `wire` and places them
+    // in one update. Returns the root's world transform, which carries their local frame.
+    #[cfg(not(target_arch = "wasm32"))]
+    fn start_auto_run_on(
+        app: &mut App,
+        wire: Entity,
+        assets: crate::scheduler_runtime::ActionAssets,
+    ) -> bevy::math::Affine3A {
+        app.init_resource::<Time>().add_systems(
+            Update,
+            (spawn_actor_auto_run_particles, track_attached_origins).chain(),
+        );
+        let root = app.world().get::<Children>(wire).unwrap()[0];
+        app.world_mut()
+            .entity_mut(root)
+            .insert(ActorAutoRunEffects {
+                assets: std::sync::Arc::new(assets),
+            });
+        app.update();
+        let world = app.world();
+        world.get::<Transform>(wire).unwrap().compute_affine()
+            * world.get::<Transform>(root).unwrap().compute_affine()
+    }
+
+    // An actor auto-run generator draws in its actor root's frame, but its attach mode places it
+    // as it places a routine-started generator: the setup position is an offset from the source
+    // reference, turned by the actor's yaw.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn actor_auto_run_generator_lands_in_the_actors_attach_frame() {
+        const SETUP_POSITION: Vec3 = Vec3::new(0.5, -0.3, 0.0);
+        const ACTOR_WORLD: Vec3 = Vec3::new(4.0, 1.0, -2.0);
+        let yaw = Quat::from_rotation_y(std::f32::consts::FRAC_PI_2);
+        let skeleton = synthetic_skeleton();
+        let pose = synthetic_pose(&skeleton);
+        let mut d = synthetic_attached_def();
+        d.auto_run = true;
+        d.attach_mode = ffxi_dat::particle_gen::attach_mode::SOURCE;
+        d.attach_type = ffxi_dat::particle_gen::AttachType::SourceActor;
+        d.attach_eid = 1;
+        d.base_position = SETUP_POSITION.to_array();
+        let mut app = particle_app();
+        let wire = spawn_turned_actor(&mut app, &skeleton, &pose, ACTOR_WORLD, yaw);
+        let root = start_auto_run_on(&mut app, wire, synthetic_assets(d, SYNTHETIC_GENERATOR));
+        let mut sim = app.world_mut().resource_mut::<ParticleSimulator>();
+        let clock = sim.clock;
+        let g = &mut sim.generators[0];
+        assert!(g.actor_local);
+        advance_generator(g, 1.0);
+        let element = root.transform_point3(particle_draw(g, &g.particles[0], &clock).world);
+        let waist = placed(ACTOR_WORLD, yaw, SYNTHETIC_WAIST_JOINT);
+        let expected = placed(waist, yaw, SETUP_POSITION);
+        assert!(
+            element.distance(expected) < FRAME_TOLERANCE,
+            "element {element:?} must sit at {expected:?}, as a routine-started one does"
+        );
+    }
+
+    // A caller that places the mesh entity itself (the water ripple ring) keeps the setup
+    // position as the origin in the root's frame.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn an_unframed_actor_generator_keeps_its_setup_position_as_origin() {
+        use bevy::ecs::system::RunSystemOnce;
+        const SETUP_POSITION: Vec3 = Vec3::new(0.5, -0.3, 0.0);
+        let mut d = synthetic_attached_def();
+        d.attach_mode = ffxi_dat::particle_gen::attach_mode::SOURCE;
+        d.attach_eid = 1;
+        d.base_position = SETUP_POSITION.to_array();
+        let assets = synthetic_assets(d, SYNTHETIC_GENERATOR);
+        let mut app = particle_app();
+        let actor = app.world_mut().spawn(Transform::IDENTITY).id();
+        app.world_mut()
+            .run_system_once(
+                move |mut meshes: ResMut<Assets<Mesh>>,
+                      mut mats: ResMut<Assets<FfxiParticleMaterial>>,
+                      mut images: ResMut<Assets<Image>>,
+                      mut sim: ResMut<ParticleSimulator>,
+                      mut commands: Commands| {
+                    spawn_actor_local_generator(
+                        ActorGenerator {
+                            name: SYNTHETIC_GENERATOR,
+                            def: d,
+                            def_dir: NO_LOCAL_DIR,
+                            assets: &assets,
+                            global: None,
+                            actor_root: actor,
+                            owner: actor,
+                            attach_frame: false,
+                        },
+                        &mut meshes,
+                        &mut mats,
+                        &mut images,
+                        &mut sim,
+                        &mut commands,
+                    );
+                },
+            )
+            .unwrap();
+        let g = &app.world().resource::<ParticleSimulator>().generators[0];
+        assert_eq!(
+            (g.origin, g.setup_position, g.actor_attach),
+            (SETUP_POSITION, Vec3::ZERO, None)
+        );
+    }
+
+    // Retail-DAT guard (skips without an install): the Western Adoulin Waypoint (model 2420,
+    // DAT 52715) starts four auto-run generators at model load, all attach mode 1. The reference
+    // draws the crystal yri1 at 0.90 and the glow grw1/grw2 at 0.94 above the ground on the
+    // device axis (docs/waypoint-device-observations-20261129.json, rule idle-attachments). Both
+    // hang below reference 43, which the idle motion holds at the ring centre. grz1 attaches to
+    // reference 0, the device's feet: a flat ring whose time-of-day alpha track is zero in the
+    // daytime hours the reference was observed in.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn real_dat_waypoint_idle_effects_hang_on_the_device_axis() {
+        const WAYPOINT_MODEL_DAT: u32 = 52715;
+        const DEVICE_WORLD: Vec3 = Vec3::new(5.685, 0.0, 5.64);
+        const IDLE_CLIP: &str = "idl0";
+        const HEIGHT_TOLERANCE: f32 = 0.02;
+        let expected = [
+            (*b"yri1", 0.90),
+            (*b"grw1", 0.94),
+            (*b"grw2", 0.94),
+            (*b"grz1", 0.0),
+        ];
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let loaded =
+            crate::ffxi_actor_render::load_npc(&root, WAYPOINT_MODEL_DAT).expect("waypoint model");
+        let skeleton = (*loaded.skeleton).clone();
+        let idle = loaded
+            .animations
+            .iter()
+            .find(|a| a.id == ffxi_dat::datid::DatId::from_str(IDLE_CLIP))
+            .expect("idle motion");
+        let pose = ffxi_actor::skeleton_instance::pose_world(
+            &skeleton,
+            |joint| idle.get_joint_transform(joint as u32, 0.0),
+            ffxi_actor::skeleton_instance::RootTransform::identity(),
+            &[],
+        );
+        let mut app = particle_app();
+        let wire = spawn_posed_actor(&mut app, &skeleton, &pose, DEVICE_WORLD);
+        let bytes =
+            std::fs::read(root.resolve(WAYPOINT_MODEL_DAT).unwrap().path_under(&root)).unwrap();
+        let (_, assets, _) = crate::scheduler_runtime::parse_action_bytes(&bytes);
+        let frame_root = start_auto_run_on(&mut app, wire, assets);
+        let sim = app.world().resource::<ParticleSimulator>();
+        for (name, height) in expected {
+            let g = sim
+                .generators
+                .iter()
+                .find(|g| g.auto_owner.is_some_and(|(_, n)| n == name))
+                .unwrap_or_else(|| panic!("{} starts", String::from_utf8_lossy(&name)));
+            let anchor = frame_root
+                .transform_point3(g.origin + g.frame_rot * (g.setup_position * g.position_fit));
+            assert!(
+                anchor.xz().distance(DEVICE_WORLD.xz()) < FRAME_TOLERANCE
+                    && (anchor.y - height).abs() < HEIGHT_TOLERANCE,
+                "{} anchors at {anchor:?}, not {height} above the device base",
+                String::from_utf8_lossy(&name)
+            );
+        }
     }
 
     // .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md Attach

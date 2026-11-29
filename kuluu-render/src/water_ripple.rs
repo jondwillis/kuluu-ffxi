@@ -220,6 +220,7 @@ fn update_water_ripples(
                         global: global.as_deref().map(|g| &g.assets),
                         actor_root: actor,
                         owner: actor,
+                        attach_frame: false,
                     },
                     &mut meshes,
                     &mut mats,
