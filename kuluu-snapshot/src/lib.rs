@@ -689,10 +689,24 @@ impl Entity {
     /// mob_controller.cpp). The vendored source only sets it on mobs; players
     /// phase via namevis 0x80 instead. Hides model + nameplate; targeting is
     /// already gated by [`Entity::status_selectable`].
+    ///
+    /// It also covers [`Self::visibility_gated`] actors.
     pub fn is_invisible(&self) -> bool {
         self.status == status_type::INVISIBLE
             || (self.status == status_type::DISAPPEAR
                 && matches!(self.look, Some(EntityLook::Transport { .. })))
+            || self.visibility_gated()
+    }
+
+    /// A 0x00E actor whose General update sets bit 31 of the word at packet offset
+    /// 0x24. The reference hides and suspends such an actor unless its id is in the
+    /// s2c 0x077 visibility list, so its auto-run effects never run
+    /// (`docs/actor-auto-run-generator-observations-20261129.json`). Kuluu does not
+    /// decode 0x077 yet, which matches the reference before a list arrives.
+    ///
+    /// On a 0x00D player the same bit is the auto-party flag, so players are exempt.
+    pub fn visibility_gated(&self) -> bool {
+        !matches!(self.kind, EntityKind::Pc) && self.char_flags.auto_party
     }
 
     /// LSB `Flags1.InvisFlag` (bit 29): player-invisibility — a GM hiding
@@ -3198,6 +3212,31 @@ mod tests {
             !snap.self_in_mog_house(),
             "the self party member's moghouse flag must not decide where we are"
         );
+    }
+
+    #[test]
+    fn the_visibility_gate_hides_0x00e_actors_but_not_players() {
+        let base = sample_snapshot().entities.remove(0);
+        let gated_flags = CharFlags {
+            auto_party: true,
+            ..base.char_flags
+        };
+        let npc = Entity {
+            kind: EntityKind::Npc,
+            char_flags: gated_flags,
+            ..base.clone()
+        };
+        assert!(npc.visibility_gated() && npc.is_invisible());
+        let open_npc = Entity {
+            kind: EntityKind::Npc,
+            ..base.clone()
+        };
+        assert!(!open_npc.visibility_gated());
+        let party_pc = Entity {
+            char_flags: gated_flags,
+            ..base
+        };
+        assert!(!party_pc.visibility_gated() && !party_pc.is_invisible());
     }
 
     #[test]

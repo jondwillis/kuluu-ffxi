@@ -2006,9 +2006,35 @@ pub fn spawn_particle_generators(
 // entity is a child of the actor root (which carries the FFXI->Bevy basis), so
 // particle math stays in the DAT's own FFXI-local frame and the effect follows
 // and despawns with the actor.
+/// Whether an actor's auto-run effects must stay off because the reference
+/// suspends it (see `kuluu_snapshot::Entity::visibility_gated`).
+#[derive(bevy::ecs::system::SystemParam)]
+pub struct AutoRunSuspension<'w, 's> {
+    q_parent: Query<'w, 's, &'static ChildOf>,
+    q_world: Query<'w, 's, &'static crate::components::WorldEntity>,
+    table: Option<Res<'w, crate::entity_table::EntityTable>>,
+}
+
+impl AutoRunSuspension<'_, '_> {
+    /// `actor_root` is the render root; its parent is the tracked wire entity.
+    pub fn suspended(&self, actor_root: Entity) -> bool {
+        let Ok(owner) = self.q_parent.get(actor_root) else {
+            return false;
+        };
+        let Ok(world) = self.q_world.get(owner.parent()) else {
+            return false;
+        };
+        self.table
+            .as_ref()
+            .and_then(|table| table.get(world.id))
+            .is_some_and(|record| record.entity.visibility_gated())
+    }
+}
+
 pub fn spawn_actor_auto_run_particles(
     q_added: Query<(Entity, &ActorAutoRunEffects), Added<ActorAutoRunEffects>>,
     q_parent: Query<&ChildOf>,
+    suspension: AutoRunSuspension,
     global: Option<Res<GlobalEffectDir>>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut mats: ResMut<Assets<FfxiParticleMaterial>>,
@@ -2017,6 +2043,9 @@ pub fn spawn_actor_auto_run_particles(
     mut commands: Commands,
 ) {
     for (actor_root, fx) in &q_added {
+        if suspension.suspended(actor_root) {
+            continue;
+        }
         // Routines run on the tracked entity that parents the actor root, so stop and dampen
         // stages name that entity.
         let owner = q_parent.get(actor_root).map_or(actor_root, ChildOf::parent);

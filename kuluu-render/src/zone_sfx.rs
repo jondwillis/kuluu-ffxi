@@ -213,9 +213,13 @@ pub fn actor_auto_run_sounds(assets: &ActionAssets) -> Vec<(SoundGeneratorDef, S
 /// carries the FFXI->Bevy basis, as it does for the actor's particle meshes.
 fn spawn_actor_auto_run_sounds(
     q_added: Query<(Entity, &ActorAutoRunEffects), Added<ActorAutoRunEffects>>,
+    suspension: crate::particle_sim::AutoRunSuspension,
     mut commands: Commands,
 ) {
     for (actor_root, fx) in &q_added {
+        if suspension.suspended(actor_root) {
+            continue;
+        }
         for (index, (def, sep)) in actor_auto_run_sounds(&fx.assets).iter().enumerate() {
             let local = Vec3::from_array(def.base_position);
             commands.spawn((

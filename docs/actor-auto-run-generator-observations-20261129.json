@@ -1,0 +1,75 @@
+{
+ "date": "2026-11-29",
+ "bead": "kuluu-next-fk50.63",
+ "observer": "implement-6500-r8",
+ "scope": "Start and lifetime of auto-run particle generators in actor (NPC model) DATs, and the client-side hidden-NPC gate that suppresses them. Behavior descriptions only; no recomp output is reproduced.",
+ "reference": {
+  "pin": "4cb22de",
+  "game": "30261102_0",
+  "ffximain_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "reference_root": "build/reference-november",
+  "static_sources": [
+   "build/reference-november/generated/all/funcs_*.c (disassembly comments)",
+   "build/reference-november/generated/FFXiMain.unpacked.dll (jump tables, handler registration)"
+  ],
+  "manifest": "artifacts/fk50.63-r8/reference-profile.json",
+  "log": "artifacts/fk50.63-r8/launch.log",
+  "settings": "baseline profile, 1280x720, scene effects off, 0 texture replacements, empty DAT overrides, built-in control addon only, no-device audio; live_verified false (generated configuration, effective log lines checked)",
+  "scenario": "Shadecheck (char 7, account jwref1102) staged at Bastok Mines (234) 19.5, 0, -111.5, rot 192 (north). Vana'diel 18:31 at zone-in. Trial server xi-trial.",
+  "frames": [
+   "artifacts/fk50.63-r8/ref-t02.png",
+   "artifacts/fk50.63-r8/ref-t05.png",
+   "artifacts/fk50.63-r8/ref-t10.png",
+   "artifacts/fk50.63-r8/ref-t20.png",
+   "artifacts/fk50.63-r8/ref-t60.png",
+   "artifacts/fk50.63-r8/ref-t90.png"
+  ],
+  "probes": [
+   "artifacts/fk50.63-r8/entity-probe.json",
+   "artifacts/fk50.63-r8/actor-probe.json",
+   "artifacts/fk50.63-r8/all-actor-attachments.json",
+   "artifacts/fk50.63-r8/visibility-gate-probe.json"
+  ]
+ },
+ "rules": [
+  {
+   "id": "model-ready-auto-run-start",
+   "behavior": "When an actor's model directory resource finishes loading, the client walks that directory's generators. It starts each generator whose flags word has bit 0x1000 (auto-run) and whose attach mode is 1, 2, 4, 5, 7-12 or 16-19. It skips generators already marked cloned. It first stops existing clones of the same generator on that actor, then starts the new clones (at most 128) in reverse discovery order.",
+   "gates": "Skipped when the actor's model object reports its suspended bit, or when the actor state byte has bit 0x02 set. Not run for the hidden-and-suspended state below until the actor resumes.",
+   "provenance": "start routine at VA 0x10085060 (attach-mode jump tables at 0x100851dc/0x100851e4 and 0x100851f8/0x10085200); called from the model-load callbacks 0x100cf210 and 0x100c4290 (vtable slot +0x290), the resource-loaded handler 0x100d1450, and the restart slot +0x308 (0x10085020, 0x100d62c0).",
+   "applies_to": "Every actor class whose vtable carries these slots: at least nine actor vtables use slot +0x308 and seven use the +0x290 callback. This is general actor behavior, not an NPC special case."
+  },
+  {
+   "id": "unattached-auto-run-start-at-construct",
+   "behavior": "A generator with the auto-run bit and attach mode 0, 14, 15 or 20 starts when its resource is constructed, unless one of its ancestor directories is 'weat' (weather starts those separately).",
+   "provenance": "generator construct routine VA 0x10047ce0."
+  },
+  {
+   "id": "auto-run-lifetime",
+   "behavior": "An auto-run clone has no stage-bound lifetime. The generator lifetime field comes from the record (body 0x60); 0 means unlimited. A scheduler Particle stage that spawns an auto-run or continuous (0x400) generator first stops that generator's existing clones on the actor, then starts it without applying the stage duration. Non-auto-run, non-continuous generators get lifetime = stage duration x time scale. Auto-run clones therefore emit until a stop stage, actor suspension or actor removal.",
+   "provenance": "scheduler executor VA 0x10057fb0 generator-stage branch near 0x10059a8b-0x10059b88; lifetime field use in 0x10053a00 and 0x100496f0."
+  },
+  {
+   "id": "hidden-npc-gate",
+   "behavior": "Each frame, an actor whose entity has Render.Flags7 bit 23 set is hidden (actor state byte 0xb2 bit 0x80) unless its server id is in the 32-entry visibility list. If the entity also has Render.Flags2 bit 29 set, the actor is suspended (state byte 0xb3 bit 0x01): its running schedulers pause and its continuous/auto-run generators stop. When the id appears in the list, the actor is shown and resumed, and the model-ready start routine runs again.",
+   "packet_contract": "s2c 0x00E (entity update): the u32 at packet offset 0x24, bit 31 (byte 0x27 bit 7), is copied to Render.Flags7 bit 23. s2c 0x077: if byte 0x04 bit 0 is set, the 32 u32 server ids at offset 0x08 replace the visibility list and mark it valid. Before any 0x077 arrives the list is invalid, so every gated NPC is hidden.",
+   "provenance": "per-frame gate VA 0x100cd040 (0x100cd34d-0x100cd3ce); hide/show 0x10085ac0/0x10085ab0; suspend 0x10085b10, resume 0x10085ad0; list getter 0x10087ad0, list at 0x10481ab0 with valid bit in 0x10481b34; 0x077 handler 0x10098f30 registered beside the 0x00D/0x00E handlers (0x10099ae0/0x1009b550); 0x00E Flags7 write at 0x1009c3fb-0x1009c424."
+  }
+ ],
+ "live_observation": {
+  "subject": "NPC 17736072 (index 392), blank name, model 2478 (DAT 52773, ROM/378/111.DAT), position 21.308, 0, -96.862; generators kir0, cil0, pou0 all auto-run, attach mode 1, lifetime 0.",
+  "result": "No column or other effect at the NPC in frames 2-90 s after zone-in. Entity 392 exists with an actor. Render.Flags7 = 0x00840000 (bit 23 set), Render.Flags2 bit 29 set, actor state b2 = 0x80 (hidden) and b3 = 0x01 (suspended). The visibility list is empty and invalid. The actor's attachment list holds three paused scheduler instances (init, sc00, kls0) and no generator clones. Tales' Beginning (17736073, index 393, same position) is in the same hidden and suspended state.",
+  "control": "Enigmatic Footprints #1 (17736063, model 2326, not gated) has four persistent generator clones attached, so actor-attached generators do run and persist on ungated actors."
+ },
+ "kuluu_difference": {
+  "observed": "Kuluu draws model 2478 and its cil0 cylinder forever at the NPC (artifacts/fk50.52-6500/fix1/00-world.png).",
+  "cause": "Kuluu lacks the hidden-NPC gate (0x00E u32@0x24 bit 31 plus the 0x077 list). Its model-ready auto-run start rule itself matches the reference for attach modes in the start set.",
+  "reason_class": "needs-fix"
+ },
+ "open_questions": [
+  "Which 0x00E field sets Render.Flags2 bit 29 (suspend-when-hidden). It was set on every inspected NPC, including Gorvik.",
+  "The reference shows a gated NPC only after a 0x077 lists it; this trial did not observe a 0x077 or an NPC becoming visible.",
+  "Kuluu's start rule ignores the attach-mode filter and the 128-clone cap; modes 3, 6, 13 and modes 0/14/15/20 in actor DATs were not checked against Kuluu.",
+  "pop0 (fade-in routine that calls init) was not observed running; the paused schedulers suggest the client ran init on spawn before suspension, but timing was not captured."
+ ]
+}
