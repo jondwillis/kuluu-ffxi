@@ -11,6 +11,8 @@ import json
 TEXT = (
     "Context was just compacted. Recover the current mode, Bead, evidence locator, "
     "next check, and owned leases before resuming. "
+    "Your claimed Beads hold the last recorded commit and next check: "
+    "`bd list --status in_progress --assignee \"$BEADS_ACTOR\"`, then `bd show <id>`. "
     "Consult only the skill sections needed for the next action that are missing from context. "
     "Run `bd prime` if Beads context is missing."
 )

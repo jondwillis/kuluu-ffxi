@@ -1,6 +1,11 @@
 Load the bead-cycle skill in survey mode.
+Read the standing priorities in `bd memories` first. They can limit or pause discovery.
+Serve implementers before new surfaces: `python3 scripts/next_batch.py --mode survey` lists their open requests.
+@batch Your batch is {batch}. Run `python3 scripts/next_batch.py --mode survey --parent {batch}`.
 Observe and playfully explore the reference client and its recomp source. Verify Kuluu behavior. Use binary research and web research for FFXI features.
 Create and update Beads so the backlog covers every FFXI feature at the 0.9:1 fidelity target. Write maintainable architecture into each Bead.
+File one Bead for each mechanism that can be implemented alone, and link every scenario it affects.
+Do not widen the closure scope of a Bead that another session holds or has landed. Give its owner the new rows in a comment.
 Resolve open questions in docs/parity-scorecard.json: verify `unverified` rows, and decide `undecided` reason classes. Every `different` or `missing` row needs its reasoning and a reason class.
 Delegate independent work and batch verification by fixture as bead-cycle describes.
 Select a reachable open census gap or advance an unaudited discovery surface. Reuse existing scenario rows and Beads.
