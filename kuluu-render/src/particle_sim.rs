@@ -365,6 +365,10 @@ const D3M_MMB_FORCE_IGNORE_TEXTURE_ALPHA_BLEND_BYTE: u8 = 0x64;
 // as MODULATE2X instead of MODULATE4X. The MMB path does neither
 // (docs/particle-mesh-stage-tables-observations-20261129.json, draw_paths).
 const D3M_BLEND_BYTE_44: u8 = 0x44;
+// On the D3m path, blend byte 0x49 draws a textured subset as a white source with the blend
+// DESTCOLOR / SRCALPHA, which brightens the destination by (1 + alpha)
+// (docs/particle-mesh-stage-tables-observations-20261129.json, d3m_path textured_blend_0x49).
+const D3M_BLEND_BYTE_49: u8 = 0x49;
 const D3M_TFACTOR_PROMOTE_MIN: f32 = 0x7F as f32 / u8::MAX as f32;
 const D3M_TFACTOR_PROMOTED: f32 = 1.0;
 
@@ -431,6 +435,11 @@ pub(crate) fn ignores_texture_alpha(def: &ParticleGeneratorDef, path: D3mDrawPat
 /// Whether a textureless D3m takes the halved alpha gain of blend byte 0x44.
 pub(crate) fn d3m_untextured_alpha_2x(def: &ParticleGeneratorDef, path: D3mDrawPath) -> bool {
     path == D3mDrawPath::D3mUntextured && def.blend_byte == D3M_BLEND_BYTE_44
+}
+
+/// Whether a textured D3m brightens the destination as blend byte 0x49 does.
+pub(crate) fn d3m_dest_color_blend(def: &ParticleGeneratorDef, path: D3mDrawPath) -> bool {
+    path == D3mDrawPath::D3m && def.blend_byte == D3M_BLEND_BYTE_49
 }
 
 fn tfactor_alpha(def: &ParticleGeneratorDef, path: D3mDrawPath, alpha: f32) -> f32 {
@@ -6426,6 +6435,14 @@ mod tests {
             ]
         }
 
+        // The textured D3m table at blend byte 0x49: colour is the white TFACTOR whatever the
+        // diffuse or texel, alpha is MODULATE4X(MODULATE2X(D, T), F).
+        fn retail_dest_color(d: Vec4, texel: Vec4, f: Vec4) -> [f32; 4] {
+            let d = d.min(Vec4::ONE);
+            let s0_a = (STAGE_MODULATE_2X * d.w * texel.w).min(1.0);
+            [1.0, 1.0, 1.0, (STAGE_MODULATE_4X * s0_a * f.w).min(1.0)]
+        }
+
         // NonZeroTwoTSS: rgb = 4*D*T*F, alpha = 8*D.a*T.a*F.a below saturation. A template
         // colour of 0.25 is a D3m byte-64 vertex — stage 0's MODULATE2X already folded in by
         // the /128 normalise.
@@ -6545,6 +6562,33 @@ mod tests {
             assert!(!d3m_untextured_alpha_2x(&def, D3mDrawPath::MmbUntextured));
             def.blend_byte = 0x03;
             assert!(!d3m_untextured_alpha_2x(&def, D3mDrawPath::D3mUntextured));
+        }
+
+        // At blend byte 0x49 a textured D3m keeps the default table's alpha (8 x Da x Ta x Fa)
+        // but draws white, even with the ignore-texture-alpha bit set. Only the textured D3m
+        // path takes it.
+        #[test]
+        fn d3m_textured_at_blend_49_draws_white_with_the_default_alpha() {
+            let d = Vec4::new(0.1, 0.2, 0.3, 0.25);
+            let texel = Vec4::new(0.9, 0.5, 0.2, 0.5);
+            let f = Vec4::new(0.4, 0.6, 0.8, 0.5);
+            let out = retail_dest_color(d, texel, f);
+            let default = retail_stages(D3mDrawPath::D3m, false, d, texel, f);
+            assert_eq!(out[..3], [1.0; 3]);
+            assert!((out[3] - default[3]).abs() < 1e-6);
+            assert!((out[3] - 8.0 * 0.25 * 0.5 * 0.5).abs() < 1e-6);
+            let mut def = def(1.0, 1.0, 1);
+            def.blend_byte = D3M_BLEND_BYTE_49;
+            assert!(d3m_dest_color_blend(&def, D3mDrawPath::D3m));
+            for path in [
+                D3mDrawPath::Mmb,
+                D3mDrawPath::D3mUntextured,
+                D3mDrawPath::MmbUntextured,
+            ] {
+                assert!(!d3m_dest_color_blend(&def, path));
+            }
+            def.blend_byte = D3M_BLEND_BYTE_44;
+            assert!(!d3m_dest_color_blend(&def, D3mDrawPath::D3m));
         }
 
         // DoD3mDraw untextured: MMB colours are raw byte/255 (no upload doubling), so the same

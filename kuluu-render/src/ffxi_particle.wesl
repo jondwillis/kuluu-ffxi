@@ -78,6 +78,13 @@ const PATH_MMB_UNTEXTURED: f32 = 3.0;
 const PATH_MMB_UNTEXTURED_ADD: f32 = 4.0;
 // The textureless D3m table at blend byte 0x44: stage 0 alpha is MODULATE2X, not MODULATE4X.
 const PATH_D3M_UNTEXTURED_ALPHA_2X: f32 = 5.0;
+// The textured D3m table at blend byte 0x49: colour is the white TFACTOR, alpha is
+// MODULATE4X(MODULATE2X(DIFFUSE, TEXTURE), TFACTOR), and the blend is DESTCOLOR / SRCALPHA,
+// so the stored destination brightens by (1 + alpha). ffxi_particle_material.rs sets the
+// matching DST / ZERO blend state; the fragment returns the linear multiplier.
+const PATH_D3M_TEXTURED_DEST_COLOR: f32 = 6.0;
+// The exponent that turns a stored-byte multiplier into a linear one.
+const STORED_TO_LINEAR_GAMMA: f32 = 2.2;
 
 // d3d8types.h D3DTOP_MODULATE2X / MODULATE4X — the per-stage gains of every table above.
 const STAGE_MODULATE_2X: f32 = 2.0;
@@ -220,11 +227,28 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     // CMoD3m.cpp PrepDX clamps the doubled upload byte at 0xFF; D3m templates use byte/128.
     // SpriteSheet and MMB colours are already <= 1.0 (byte/255).
     let d = min(in.color, vec4<f32>(1.0));
+    if (data.params.w == PATH_D3M_TEXTURED_DEST_COLOR) {
+        let texel = textureSample(particle_texture, particle_sampler, in.uv);
+        let s0_alpha = min(STAGE_MODULATE_2X * d.a * texel.a, 1.0);
+        let alpha = min(STAGE_MODULATE_4X * s0_alpha * in.factor.a, 1.0);
+        let source = apply_element_fog(vec4<f32>(1.0, 1.0, 1.0, alpha), in.world_position.xyz, data.params.y);
+        // The reference stores dst * (source + alpha) in gamma bytes. The DST / ZERO blend
+        // multiplies the linear destination, so the stored multiplier becomes its power.
+        let multiplier = encode_srgb(source.rgb) + vec3<f32>(alpha);
+        return vec4<f32>(pow(multiplier, vec3<f32>(STORED_TO_LINEAR_GAMMA)), 0.0);
+    }
+    let textured = data.params.w == PATH_D3M_TEXTURED || data.params.w == PATH_MMB_TEXTURED;
+    // The reference runs the stage math on stored bytes. Alpha-blended textured sheets
+    // therefore take the stored texel and linearise the result before fog, as
+    // PATH_MMB_UNTEXTURED does; a linear texel times the stored-byte factors reads too dark.
+    // Additive and subtractive sheets keep the sampled linear texel.
+    let blended_textured = textured && data.params.x == PREMULTIPLY_NONE;
     var texel = vec4<f32>(1.0);
-    if (data.params.w == PATH_D3M_TEXTURED
-        || data.params.w == PATH_MMB_TEXTURED)
-    {
+    if (textured) {
         texel = textureSample(particle_texture, particle_sampler, in.uv);
+        if (blended_textured) {
+            texel = vec4<f32>(encode_srgb(texel.rgb), texel.a);
+        }
         // The sky-layer sum needs the stage output as retail stores it, so the sampled sRGB
         // texel goes back to its stored value before the stage math.
         @if(SKY_LAYER_ADD)
@@ -235,7 +259,7 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     let staged = stage1(stage0(d, texel, in.factor), d, in.factor);
 
     var core = clamp(staged, vec4<f32>(0.0), vec4<f32>(1.0));
-    if (data.params.w == PATH_MMB_UNTEXTURED) {
+    if (data.params.w == PATH_MMB_UNTEXTURED || blended_textured) {
         core = vec4<f32>(srgb_to_linear(core.rgb), core.a);
     }
 

@@ -5,9 +5,9 @@ use bevy::mesh::MeshVertexBufferLayoutRef;
 use bevy::pbr::{Material, MaterialPipeline, MaterialPipelineKey, MaterialPlugin};
 use bevy::prelude::*;
 use bevy::render::render_resource::{
-    AsBindGroup, BlendComponent, BlendFactor, BlendOperation, CompareFunction, DepthBiasState,
-    DepthStencilState, RenderPipelineDescriptor, ShaderType, SpecializedMeshPipelineError,
-    StencilFaceState, StencilState, TextureFormat,
+    AsBindGroup, BlendComponent, BlendFactor, BlendOperation, BlendState, CompareFunction,
+    DepthBiasState, DepthStencilState, RenderPipelineDescriptor, ShaderType,
+    SpecializedMeshPipelineError, StencilFaceState, StencilState, TextureFormat,
 };
 use bevy::shader::ShaderRef;
 
@@ -38,6 +38,7 @@ const PATH_MMB_TEXTURED: f32 = 2.0;
 const PATH_MMB_UNTEXTURED: f32 = 3.0;
 pub(crate) const PATH_MMB_UNTEXTURED_ADD: f32 = 4.0;
 const PATH_D3M_UNTEXTURED_ALPHA_2X: f32 = 5.0;
+const PATH_D3M_TEXTURED_DEST_COLOR: f32 = 6.0;
 
 // Forward depth bias for every particle element. Wash volumes like South Gustaberg's
 // ghu1 are copies of the wall geometry drawn additively on top of it; without a bias
@@ -139,6 +140,8 @@ pub struct FfxiParticleMaterial {
     lamp_glow: bool,
     soft_glow: bool,
     sky_layer: bool,
+    // Blend byte 0x49 on a textured D3m: the fragment returns a multiplier for the destination.
+    dest_color: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -146,6 +149,7 @@ pub struct FfxiParticleMaterialKey {
     pub depth_write: bool,
     soft_glow: bool,
     sky_layer: bool,
+    dest_color: bool,
 }
 
 impl From<&FfxiParticleMaterial> for FfxiParticleMaterialKey {
@@ -154,6 +158,7 @@ impl From<&FfxiParticleMaterial> for FfxiParticleMaterialKey {
             depth_write: m.depth_write,
             soft_glow: m.soft_glow,
             sky_layer: m.sky_layer,
+            dest_color: m.dest_color,
         }
     }
 }
@@ -186,6 +191,10 @@ impl FfxiParticleMaterial {
         }
         if crate::particle_sim::d3m_untextured_alpha_2x(def, path) {
             material.data.params.w = PATH_D3M_UNTEXTURED_ALPHA_2X;
+        }
+        if crate::particle_sim::d3m_dest_color_blend(def, path) {
+            material.data.params.w = PATH_D3M_TEXTURED_DEST_COLOR;
+            material.dest_color = true;
         }
         material.lamp_glow = crate::particle_sim::is_lamp_glow_def(def);
         material
@@ -222,6 +231,7 @@ impl FfxiParticleMaterial {
             lamp_glow: false,
             soft_glow: false,
             sky_layer: false,
+            dest_color: false,
             sky: default(),
         }
     }
@@ -268,6 +278,27 @@ impl Material for FfxiParticleMaterial {
         if key.bind_group_data.sky_layer {
             if let Some(fragment) = descriptor.fragment.as_mut() {
                 fragment.shader_defs.push("SKY_LAYER_ADD".into());
+            }
+        }
+        if key.bind_group_data.dest_color {
+            // The fragment returns the destination multiplier; the alpha channel is kept.
+            for target in descriptor
+                .fragment
+                .iter_mut()
+                .flat_map(|fragment| fragment.targets.iter_mut().flatten())
+            {
+                target.blend = Some(BlendState {
+                    color: BlendComponent {
+                        src_factor: BlendFactor::Dst,
+                        dst_factor: BlendFactor::Zero,
+                        operation: BlendOperation::Add,
+                    },
+                    alpha: BlendComponent {
+                        src_factor: BlendFactor::Zero,
+                        dst_factor: BlendFactor::One,
+                        operation: BlendOperation::Add,
+                    },
+                });
             }
         }
         if key.bind_group_data.soft_glow {
@@ -488,6 +519,25 @@ mod tests {
         assert_eq!(sel(ParticleFog::Off), FOG_OFF);
         assert_eq!(sel(ParticleFog::Zone), FOG_ZONE);
         assert_eq!(sel(ParticleFog::Black), FOG_BLACK);
+    }
+
+    #[test]
+    fn textured_d3m_at_blend_49_multiplies_the_destination() {
+        let mut def = ParticleGeneratorDef {
+            blend: ParticleBlend::Blend,
+            blend_byte: 0x49,
+            ..Default::default()
+        };
+        let m = FfxiParticleMaterial::for_def(&def, None, 0, D3mDrawPath::D3m);
+        assert_eq!(m.data.params.w, PATH_D3M_TEXTURED_DEST_COLOR);
+        assert!(FfxiParticleMaterialKey::from(&m).dest_color);
+        let mmb = FfxiParticleMaterial::for_def(&def, None, 0, D3mDrawPath::Mmb);
+        assert_eq!(mmb.data.params.w, PATH_MMB_TEXTURED);
+        assert!(!FfxiParticleMaterialKey::from(&mmb).dest_color);
+        def.blend_byte = 0x44;
+        let plain = FfxiParticleMaterial::for_def(&def, None, 0, D3mDrawPath::D3m);
+        assert_eq!(plain.data.params.w, PATH_D3M_TEXTURED);
+        assert!(!FfxiParticleMaterialKey::from(&plain).dest_color);
     }
 
     #[test]
