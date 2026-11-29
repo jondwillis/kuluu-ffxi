@@ -1,0 +1,95 @@
+{
+  "date": "2026-11-29",
+  "bead": "kuluu-next-45l",
+  "observer": "implement-6500-r14",
+  "scope": "What the pinned reference draws for the West Ronfaure / San d'Oria gate-tunnel wall lamps at Vana dusk and night: the 'ligh' halo sprites (g_li kg13..kg24), the 'ltla' lantern-glass meshes (g_li gl13..gl23), the warm wall and floor wash, the zone point lights (g_li pg21..pg24), the glass flicker mechanism, and the night distance-fog colour in Northern San d'Oria. Behavior descriptions, measured values and DAT interoperability layouts only; no recomp output is reproduced.",
+  "reference": {
+    "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 (clean)",
+    "app_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "game": "30261102_0",
+    "ffximain_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "reference_root": "build/reference-november",
+    "profile": "launcher baseline (scripts/run-reference.py prepare_profile 'baseline'); all 36 effective FX getters equal the baseline (artifacts/45l-r14/ref/effective-settings.json match=true); empty texture and DAT overrides; --fps-divisor 2; --draw-distance 1x1; --lod game; 1280x720; no-device audio; FFXI_DRAWLOG enabled (host draw-log adapter already in the pinned app, as used by artifacts/fk50.64-r9)",
+    "account": "jwref1102 / Shadecheck (char 7), lease implement-6500-r14; staged offline at zone 100 (-126, -62, 273) rot 0, later '!pos 3.3 0.5 51.2 231'; row restored to 5:102:102:-559:0:680:73:0:0 and verified offline",
+    "server": "local LSB trial server, no !addtime; Vana clock from the OS",
+    "static_sources": [
+      "build/reference-november/generated/all/funcs_*.c (instruction comments only, indexed locally)",
+      "build/reference-november/generated/FFXiMain.unpacked.dll (jump tables, texture-stage lists)",
+      "ROM/0/120.DAT (file id 200, zone 100 West Ronfaure, root 'f_ro'), ROM/1/31.DAT (file id 330, zone 230), ROM/1/32.DAT (file id 331, zone 231)"
+    ],
+    "evidence_dir": "artifacts/45l-r14/",
+    "evidence": [
+      "ref/00-world.png (Vana 9:00, day), ref/dusk-burst-00..03.png (18:31), ref/night-burst-00..07.png (20:08)",
+      "ref/drawlog/day1.txt (9:2x), dusk1.txt and dusk2.txt + dusk2.265..296.bin (18:07-18:20), night1.txt and night2.txt + night2.295..326.bin (20:06), plaza1.txt (zone 231, 20:44)",
+      "ref-elem-day.json, ref-elem-dusk.json (element memory reads), dusk2-*-delta.png and night2-*-delta.png (per-draw render-target deltas, amplified), night2-halo-deltas-x4.png, dusk2-halo-deltas-x4.png",
+      "ligh-tex.png, lanp-tex.png, lig1-330-tex.png (decoded DAT textures)",
+      "ref/plaza-01.png (zone 231, 20:42)",
+      "scripts/: genops.py, genpos.py, findgen.py, tex8.py, mmbinfo.py, gens.lua, elem.lua, lights.lua, chain.lua, rs.lua, dl.py, find_draws.py, rtdelta.py, rtimg.py, ref.py, common.py"
+    ],
+    "live_verified": true
+  },
+  "tunnel_generators_zone_100": {
+    "kind": "interoperability (DAT 200 f_ro/mode/ligh, chunk kind 5 generators)",
+    "near_pose_-126_-62_273": {
+      "halo_sprites": "g_li kg13..kg24, one pair per lamp: the first of each pair at scale 2, the second 0.8 higher at scale 1 (kg13 (-136.34,-65.73,273.58) scale 2; kg14 same x/z, y -64.93, scale 1). Link kind 0x0E to the 0x21 sprite sheet 'ligh' (one quad, corners -2..+1.94, vertex colour 0x80808080, UV 0..0.98), texture 'ligh' 64x64 8-bit paletted.",
+      "glass_meshes": "g_li gl13..gl23, one per lamp at the lamp position: link kind 0x0B 'ltla'. No 0x1F 'ltla' exists, so it resolves through the MMB fallback to the 0x2E 'ltla' (MMB name 'tshimonoltlanp', texture 'lanp', extents about 0.28 x 0.88 x 0.28, vertex colour B,G,R 0x7F, A 0xFF). Yaw 0.785 rad, scale 1.2.",
+      "wash_volume": "g_li gin2: link kind 0x0B 'san_' (MMB 'tshimonosan_gate_inl', 263 vertices, local box x -10.5..30.5, y -10.5..12.5, z -10.5..12.5), position (-120,-60,280), setup 0x08000000, colour bytes R 0x76 G 0x4E B 0x26 A 0x30, ToD track 'kogl'. gin1 is the same for the other gate at (-160,-60,380) with 'san2'.",
+      "point_lights": "g_li pg21..pg24: link kind 0x47 (resolves nothing), op 0x58 near/far floats (pg21/pg22 10, 20; pg23/pg24 8, 20), op 0x6C binds ToD track 'kgal' (13 at night, 0 by day). Colours R,G,B bytes: pg21 6e 3f 14, pg22 74 45 14, pg23 79 47 14, pg24 72 44 14.",
+      "other": "a_li al28/al29 'kab1' and el07 'akar' meshes with ToD tracks also exist near the tunnel; they were not separated in the draw log."
+    },
+    "shared_opcodes": {
+      "op_0x16_colour": "Four bytes in memory order R, G, B, A. kg: 8a 80 58 00; gl: 80 76 30 00.",
+      "op_0x2d_alpha_track_k000": "Life-progress alpha track, points (0,0), (0.5,0.5), (1,0); it writes the element colour alpha byte (peak 0x7F). Observed: kg13 at age 64 of 70 had alpha 0x15.",
+      "op_0x63_with_sec3_op_0x3f": "Time-of-day track 'kogl': 1.0 until day fraction 0.2359, ramps to 0 by 0.2484, 0 until 0.7469, back to 1 by 0.7521. Op 0x3F samples it at the day fraction each frame and multiplies the element's per-frame alpha factor (element +0x138, reset to 1.0 at the start of each element frame). So halos and glass are fully on from about 18:03 to 05:40 and off by day.",
+      "op_0x30": "Stores a float at element +0x128 (kg -0.4, gl -0.01, gin2 -1). The element draw then uses a depth-offset projection. Not measured.",
+      "emission_interval": "Generator header u16 at data +0x66 (0x1D) and +0x64 (0x0A): next emission after 0x1D + 1 + (random mod 0x0A) units, so 30..39 units (0.50..0.65 s). One unit is 1/60 s; at the 30 FPS baseline the element age advances 2 per frame.",
+      "element_life": "70 units (1.17 s), read live for kg13 and gl13 elements.",
+      "provenance": "Per-frame element interpreter VA 0x1004a980 (table 0x1004e03c; op 0x3F at 0x1004d5ef multiplies +0x138 via 0x1004e410; day fraction float at 0x1065dccc). Creation interpreter at 0x1004e91a (table 0x1005247c; op 0x30 at 0x10051d15, op 0x58 at 0x10051519, op 0x6C at 0x1005046a). Emission delay at 0x1004a6da..0x1004a707 using the random helper 0x1006bf60 (rand mod n)."
+    }
+  },
+  "answers": {
+    "q1_halo_sprites": {
+      "drawn": "Yes. At dusk (18:07) and night (20:06) the reference issues about 21 sprite draws per frame through the sheet path (stack ... 10043fde 10044002 1003e990 1003eb58 10046327 ...), texture 64x64 A8R8G8B8, prim TRIANGLELIST 2 tris, quad corners -2..+1.94 before the generator scale (8 yalm quad for the scale-2 sprite, 4 yalm for the scale-1 sprite). None are drawn by day (day1 log: zero sheet-path draws; kogl = 0).",
+      "states": "ALPHABLENDENABLE 1, SRCBLEND SRCALPHA, DESTBLEND ONE (blend byte 0x48, case at 0x1004694f), BLENDOP ADD; ZENABLE 1, ZWRITE 0; LIGHTING 0, FOGENABLE 0; alpha test enabled but ALPHAFUNC ALWAYS at draw time (logged 'atest 1 func 8 ref 96'), so no fragment is discarded. Note: the generic element setup at 0x100469cf sets GREATER 0x60, but the logged state at the sheet draw is ALWAYS; the live log is authoritative.",
+      "stage_table": "Sheet table 0x10352fa0 (setup bit 0x10000000 clear): stage 0 colour MODULATE2X(DIFFUSE, TEXTURE), alpha MODULATE2X(DIFFUSE, TEXTURE); stage 1 colour MODULATE2X(CURRENT, TFACTOR), alpha MODULATE4X(CURRENT, TFACTOR); stage 2 disabled; LINEAR filtering. With vertex diffuse 0x80 the totals are colour about 2 x T x F and alpha about 4 x Ta x Fa, each stage saturating.",
+      "texturefactor": "Element colour RGB 8a 80 58 with alpha = k000 life triangle (0 to 0x7F to 0) x kogl (1 at night) x element factors. Live: TEXTUREFACTOR read at frame end 0x06807630 / 0x02b2764e (other elements); kg13 element colour 0x158a8058 (day, age 64/70), 0x0e8a8058 (dusk, age 66/70). Per-draw TFACTOR is not in the log.",
+      "texture": "'ligh' alpha mean 4.7/255, max 83 (centre), centre row alpha 0,0,0,0,5,6,16,22,32,71,33,22,13,7,5,1 (every 4th texel); colour near-white warm centre. So the sprite is a faint, soft, star-streaked radial glow.",
+      "measured_contribution": "Night2 per-draw render-target deltas, near right lamp (draw 311, peak at screen 911,45): 73,763 pixels changed, mean +18/+14/+7, max +144/+145/+91; ring means of the red delta every 5 px from the peak 93, 69, 57, 71, 66, 60, 55, 50, 45, 43, 42, 39, 37, 34, 32, 30 (still about +30 at 75 px). Its partner draw 312: mean +7/+6/+3, max +51. Centre lamp (draw 307, peak 506,74): 47,708 px, mean +13/+10/+5, max +112; red ring means 69, 58, 57, 49, 42, 38, 35, 31, 28, 25, 23, 20, 18, 16, 14, 12. Dusk2 draw 289 (lamp at 209,95): 8,986 px, mean +17/+13/+6, max +156; red rings 81, 72, 50, 34, 25, 19, 14, 10, 7, 6, 4, 2, 1, 0. Walls nearer than the quad cut the glow with straight edges (depth test), as in Kuluu.",
+      "why_r12_saw_no_halo": "The halo is present but soft. It falls off smoothly from a bright core at the lamp head, carries the texture's ray streaks, and adds at most about +150 at the core and +10..+60 over the surrounding wall. On screen it reads as warm wall light around the lamp, not as a disc. Kuluu draws a disc with a flat interior, a stair-stepped rim and higher brightness (r12: 'large translucent yellow disc... rim is stair-stepped'). So the difference is the radial profile, edge and intensity, not presence.",
+      "south_lamps_zone_230": "Same structure: t_sa/effe/ligh lp55..lp62 link the 0x21 sheet 'lig1' (scale 0.3, op 0x12 growth 0.005, alpha track 'rpaf' peak 0.45, ToD 'lttm'); texture 'lig1' alpha max 43 (fainter than 'ligh'). Glass t_sa/effe/ramp S108..S115 '2ltl' MMB; point lights t_sa/mode/'pl  ' pl16..pl23 (op 0x58 3, 6; ToD 'pttm' 2 at night). Not observed live in this session."
+    },
+    "q2_warm_pools": {
+      "wash_volume_gin2": "The dominant warm light on the pillars, walls and floor is one additive, untextured MMB volume: g_li gin2 'san_' ('san_gate_inl'). Draws 274/275 (dusk2), stack ... 10185201 10185216 10040dc9 10046327 (MMB fallback mesh path), untextured table: stage 0 colour MODULATE2X(DIFFUSE, TFACTOR), alpha MODULATE4X(DIFFUSE, TFACTOR), stage 1 disabled; SRCALPHA/ONE; ZWRITE 0; fog table mode 3. Draw 275 changed 300,046 pixels (screen x 0..826, y 0..519) by mean +16.5/+10.5/+4.9, max +202/+116/+40; the red delta stays about +40 across the lit region. Vertex colours (0x80808080 lit, 0x00808080 fade) carry the falloff. Element colour R 0x76 G 0x4E B 0x26 A 0x30, x kogl.",
+      "glass_meshes_gl": "The gl 'ltla' meshes are lantern-sized and light only the lantern glass (draw 309: 1,262 px, mean +44/+38/+10, max +150/+166/+79; its second subset 310: mean +24/+27/+14). They are not wall pools. MMB fallback path, textured table a=0: stage 0 colour MODULATE(TEXTURE, TFACTOR), alpha MODULATE2X(TEXTURE, TFACTOR); stage 1 colour and alpha MODULATE4X(CURRENT, DIFFUSE); totals colour 4 x T x F x D, alpha 8 x Ta x Fa x Da with D = 0x7F/255, Da = 1.0; SRCALPHA/ONE; ALPHAFUNC ALWAYS; texture 'lanp' (alpha max 126).",
+      "point_lights_pg": "pg21..pg24 register zone renderer lights (table of 256 D3DLIGHT8-shaped records at VA 0x10633200, stride 0x70; register 0x10179be0, update 0x10179b00, called from the light element update 0x10056400). Live at dusk/night: type point; diffuse = colour bytes / 128 (pg22 0.906/0.539/0.156; pg24 0.891/0.531/0.156; pg21 0.859/0.492/0.156; pg23 0.945/0.555/0.156), diffuse alpha 0.5; Range 10 (pg21, pg22) or 8 (pg23, pg24) = op 0x58 first float; Attenuation0 = Attenuation1 = 0; Attenuation2 = 1/13 (0.0769); the record's +0x60 word = 13 = ToD 'kgal' sample x alpha factors. By day the intensity is 0, the colour is zeroed and Attenuation2 = 1. These apply to zone-mesh lighting, so they cannot be separated from the zone draws in a render-target diff. A per-object selection copies the record and also uploads colour x 13 and range squared (VA 0x1017e5d0..0x1017e63b).",
+      "summary": "Pillar and wall pools = gin2 additive wash volume (largest visible term) + pg point lights on the zone mesh (radius 8-10 yalms, quadratic 13/d^2) + the soft kg halo glow around each lamp head. The gl meshes light only the lantern."
+    },
+    "q3_glass_flicker": {
+      "mechanism": "Generator emission jitter, not a texture or light-intensity animation. Each gl (and kg) generator emits a new element every 30..39 units (random), each living 70 units with a triangular alpha track peaking at 0x7F at mid-life. Two or three elements overlap, and their additive sum varies irregularly. Each lamp has its own generator and random sequence, so lamps flicker independently.",
+      "prediction": "A simulation of the summed track alpha with these parameters gives mean 0.506, SD 0.041 (8.2% relative), range 0.443..0.643. This matches r12's +-8% glass luminance (right lamp 110-129). On screen some glass pixels saturate, which reduces the visible swing there.",
+      "this_session": "night-burst-00..07 (0.25 s apart, 1.8 s): centre lamp glass mean luminance 164..173 (-2.0%/+3.5%); a right-lamp box that is mostly saturated varied +-0.5%.",
+      "point_lights": "pg light intensity is a ToD track only (constant 13 at night); it does not flicker."
+    },
+    "q4_plaza_haze_zone_231": {
+      "render_state": "FOGTABLEMODE 3 (LINEAR), FOGSTART 0, FOGEND 302.0 (0x43970000, equal to the weather record float at +88) in both zones. FOGCOLOR read at frame end was 0 (the last user resets it), so the per-draw fog colour was not captured. Zone draws log 'fog 3/0'.",
+      "record_prediction": "Zone 231 weather records (DAT 331 wt_s/weat/<tag>, kind 0x2F, fog colour bytes R,G,B at +24..+26). Kuluu decoded weather 1 = 'suny'. suny keyframes: 1800 (82,58,46), 2100 (37,33,52), 0000 (21,23,32). Interpolated at 20:44: (41,35,51), dark blue-grey. For 'fine': (54,46,49).",
+      "pixels": "ref/plaza-01.png, zone 231 (3.3, 0.5, 51.2) heading 0 (not the r12 heading 64), 20:42: sky top centre (64,58,60), far wall upper left (39,35,36), far wall centre right (54,48,49), near ground (56,54,61). r12 at heading 64: distant walls (44,36,38), (57,51,58).",
+      "kuluu_contrast": "r12 Kuluu distant haze (68,52,46) and (97,80,70). These are close to the 18:00 dusk keyframe (82,58,46), not to the 20:xx interpolation. The cause in Kuluu is undetermined."
+    }
+  },
+  "kuluu_differences": [
+    {"item": "Halo sprite profile and intensity (kg 'ligh' sheets)", "reason_class": "needs-fix", "note": "Reference: soft radial glow from the 'ligh' texture alpha (mean 4.7/255) through the sheet table (about 2 x T x F colour, 4 x Ta x Fa alpha, LINEAR filter), SRCALPHA/ONE, no alpha-test discard, TFACTOR alpha = life triangle x kogl. Kuluu: flat disc, stair-stepped rim, brighter. Check Kuluu's texture-alpha use, filter, the lamp_halos_lift and the is_lamp_halo_def path against these stages."},
+    {"item": "Warm wash volume gin2 'san_'", "reason_class": "undecided", "note": "Kuluu was not inspected for this generator. Verify that Kuluu draws gin2/gin1 as additive untextured MMB volumes with vertex-colour falloff (MMB untextured table) at night, and nothing by day."},
+    {"item": "Point lights pg21..pg24", "reason_class": "undecided", "note": "Kuluu's ZonePointLightsPlugin consumes these generators; compare its range (8/10), colour/128 and quadratic 1/13 attenuation (Atten0 = Atten1 = 0) with the live values above."},
+    {"item": "Glass flicker", "reason_class": "needs-fix", "note": "Reference flicker comes from random emission intervals (30..39 units) and overlapping 70-unit triangular-alpha elements. Kuluu shows +-2%; check its emission interval randomisation (header +0x64 random span) and element overlap for gl/kg generators."},
+    {"item": "Night distance haze colour in zone 231", "reason_class": "needs-fix", "note": "Reference matches the interpolated suny record (about 41,35,51 at 20:44). Kuluu's warm haze looks like the 18:00 keyframe."}
+  ],
+  "open_questions": [
+    "Per-draw TEXTUREFACTOR for the sheet draws (the draw log omits it); values above are from element memory and the DAT tracks.",
+    "Where the sheet draw's ALPHAFUNC becomes ALWAYS after the generic element setup sets GREATER 0x60. The live state is authoritative.",
+    "Element life 70 units: its source field was not identified statically (observed live).",
+    "The pg point lights' visible share of the pillar pools was not isolated from the gin2 wash.",
+    "Per-draw fog colour in zone 231 (frame-end FOGCOLOR is 0); reference weather was not read directly (Kuluu decoded 1 = suny).",
+    "South San d'Oria (zone 230) lamps were analysed statically only."
+  ]
+}
