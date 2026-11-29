@@ -1,0 +1,104 @@
+{
+  "date": "2026-11-29",
+  "bead": "kuluu-next-fk50.6",
+  "observer": "implement-6500-r23",
+  "scope": "Drawn state of the Adoulin Waypoint device (model 2420) in the pinned reference: idle pose, the attached crystal and glow, the activation while the Waypoint event runs, the return to idle, and the warp departure and arrival. Behavior descriptions only; no recomp output is reproduced. DAT chunk names and scheduler contents are interoperability facts read from the game data.",
+  "reference": {
+    "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "reference_root": "build/reference-november (clean worktree)",
+    "binary_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "game": "30261102_0",
+    "ffximain_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "settings": "launcher baseline profile (artifacts/fk50.6-r23/ref/reference/launches/baseline-eehp98wr/runtime/reference-profile.json); effective gfx_fx values read live and equal to the 36 baseline keys (artifacts/fk50.6-r23/ref/effective-settings.json, match true); empty texture and DAT overrides; 1280x720 windowed; 30 FPS pacing (--fps-divisor 2); no addons beyond the built-in control adapter; no-device audio",
+    "server": "local xi-trial (LSB image 3177d4f6)",
+    "character": "Surveyref (charid 9, account svref1111, accid 1006), GM level 5",
+    "draw_log": "FFXI_DRAWLOG per-frame captures in artifacts/fk50.6-r23/ref/drawlog (idle, menu, menu-side-a, menu-side-b, arrived); camera matrices in artifacts/fk50.6-r23/ref/cam-*.json",
+    "scripts": "artifacts/fk50.6-r23/scripts (ref.py driver, hook.lua packet capture, ent.lua entity fields, wpgens.lua resource scan, boxdraws.py and gendraws.py draw-log filters)"
+  },
+  "scenario": {
+    "initial": "Surveyref staged by DB UPDATE in Western Adoulin (256) at (4.896, 0, -4.789) rot 160, the Kuluu wp6 lead pose. The LSB arrival pose for Platea Triumphus is the same point with rot 33, which faces the device; rot 160 faces away from it.",
+    "inputs": [
+      "observe idle from the staged pose (rot 160 and rot 32/33) and from side views 3-6 units east and north of the device (GM !exec player:setPos)",
+      "target index 181 and press Enter: the first trigger only attunes the waypoint (chat message, no event); the second opens event 5000",
+      "choose Nothing. to end the event without a warp",
+      "with 30 kinetic units added by GM: Go to Jeuno. (15 units) > Yes; arrive in Lower Jeuno; talk to Lower Jeuno Waypoint 17780960 (index 224)",
+      "zone to Pioneer's Coalition (Western Adoulin), attune, then Go to Western Adoulin. > Platea Triumphus (COU Co.). (1 unit) > Yes; arrive at Platea Triumphus rot 33"
+    ],
+    "vana_time": "about 04:30 at zone-in, 06:23 idle frames, 07:18-08:41 talk frames, 10:03-10:32 Lower Jeuno (from the on-screen clock)"
+  },
+  "entity": {
+    "id": 17825973,
+    "act_index": 181,
+    "entity_update_0x00E": "0e240d00b5001001b5000f0085ebb54000000000e17ab4c001800000323264000003000000000002000000200000000000007409576179706f696e74000000000000000000000000",
+    "decoded": "update mask 0x0F, heading byte 0, position (5.685, 0.0, -5.64), speed 50/50, HP 100%, animation (status) byte 0, byte 0x2A (animation sub) 0, model word at 0x30 = 0x0000 followed by model id 0x0974 = 2420, name Waypoint. Captured on zone-in (game time 153.22 s) and again after the warp arrival (1020.01 s); both packets carry the same state bytes.",
+    "client_fields": "Look.Hair (model id) 2420, Status 0, StatusServer 0, Heading 0, Type 2, SpawnFlags 2, Render.Flags0 0x40500200",
+    "lower_jeuno": "Waypoint 17780960 index 224: model 2420, Status 0, heading 0.44 rad; same idle look"
+  },
+  "model_dat": {
+    "file_id": 52715,
+    "path": "ROM/288/107.DAT",
+    "contents": "obj_ directory: routines ff00 (play idl), of00 (play aa2 then idl), on00 (play aa0 then aa1), init (run port/efon), pop0 (spawn steps then init); skeleton port; meshes hf_p, hf_g, hf_1, hf_2; motions idl0, aa00, aa10, aa20; sub-directory port with generators yri1, grw1, grz1, grw2, routines efon (start grw2, grz1, grw1, yri1), efof (stop them), efkl (kill them), crystal model yri1, billboard model grw1, textures aur1 (64x64) and grw1 (32x32)"
+  },
+  "event_effect_dat": {
+    "file_id": 70575,
+    "path": "ROM/288/108.DAT",
+    "contents": "ad_w directory: routine s000 runs kila (kill leftovers), runs mot0 (motion aa0 then aa1 on the target actor) and starts generators mj10-mj43 chains, gr10, gr12, pp01, pp05, rng1 and sound entry 6159; stp0 stops gr10/gr11/gr12/dst1, chains the mj generators to their end stages, starts pp01 and sound 6160 and runs mot2 (motion aa2); mot1 runs kila then idl; main is the warp effect set (pp02, htm1, ygr1, rng2, tub1, gra1, obi1, uvm1, lin1, mhj1, rng9, tub2, pp04, dst1, pp03)",
+    "link_to_event": "Kuluu's event log for the same talk shows a Scheduler cue for DAT 70575 tag s000. The reference shows the matching motion and new effect textures (128x128, 64x32, 128x64) only while the event runs. The reference DAT trace did not record file loads, so the 70575 link rests on the Kuluu cue plus matching content."
+  },
+  "rules": [
+    {
+      "id": "idle-pose",
+      "behavior": "Idle device: a fixed outer frame 0.75 units wide whose scroll-ornamented hoop is horizontal, spanning 0.89-1.54 above the ground on the device axis. Three thin inner rings lie flat at 1.40-1.46. The NPC heading (0) does not stand the frame up; the frame stays horizontal in every idle view. The pose holds after zone-in, after a warp arrival, and during message-only interactions.",
+      "evidence": "drawlog idle (draws 800-817), drawlog arrived (1595-1612); frames 14-east6, 18-e6, 20-arrival-idle, 44-jeuno-side-idle; crops/idle-east6-zoom.png"
+    },
+    {
+      "id": "idle-attachments",
+      "behavior": "Idle device always shows a small blue crystal (three crossed quads, 64x64 texture, additive) and a soft blue glow (eight 1x1 camera-facing quads, 32x32 texture, additive). Both have their origin on the device axis about 0.90-0.94 above the ground, just under the frame's lowest point. Nothing is drawn on the ground at the player's feet or at the device base.",
+      "evidence": "drawlog idle draws 1341-1351 transformed with cam-idle.json: origins (5.68, 0.90, -5.63) and (5.69, 0.94, -5.64); drawlog menu-side-b keeps the same draws at the same origin",
+      "source_mapping": "texture sizes match the model DAT's aur1 (crystal, yri1) and grw1 (glow); the eight glow quads are the combined elements of grw1/grz1/grw2. The runtime per-generator element counts were not read (resource-node chain scan returned 0 for these nodes)."
+    },
+    {
+      "id": "activation-on-event",
+      "behavior": "When the Waypoint event starts (0x034 event 5000), the inner rings rise within about one second. One ring stands vertical (bounding box 0.05 x 0.52 x 0.52, spanning 1.18-1.70), and two sit tilted at about 45 degrees (1.24-1.63). They spin in their own planes and bob by about 0.02. A blue swirling orb appears at the ring centre (origin 1.40 above the ground on the device axis), with a bright flash at about 2.7 s. The Waypoint menu (query) opens about 4 s after Enter. The outer frame, crystal and glow do not change. Ring state and orb persist for as long as the menu is open.",
+      "evidence": "frames 25-talk-0..11 (arrival pose), 32-side-talk-00..11 and 33-side-talk-0..6 (side), 34-side-menu-open; crops/side-talk-activation-sheet.png; drawlogs menu, menu-side-a, menu-side-b (draws 1641-1649 / 1149-1157 and the new generator draws at origin (5.70, 1.40, -5.60))"
+    },
+    {
+      "id": "return-to-idle",
+      "behavior": "Choosing Nothing. ends the event: the orb disappears and the inner rings return flat within about 1-3 s. The device is then in the idle pose again.",
+      "evidence": "frames 29-close-0..7, 35-side-close-00..11, 36-side-after; crops/side-close-sheet.png"
+    },
+    {
+      "id": "message-only-no-activation",
+      "behavior": "A trigger that only prints a message (first-time attunement, or 'An enigmatic contrivance hovers in silence...' at the Lower Jeuno device) starts no event and leaves the device idle.",
+      "evidence": "frames 22-talk-0..9 (attunement), 45-jeuno-talk-*, 47-jeuno-talk-* (crops/jeuno-message-only-idle.png)"
+    },
+    {
+      "id": "warp-departure-and-arrival",
+      "behavior": "Confirming a warp keeps the departure device in the active state (vertical ring, blue orb) while a warp sphere surrounds the player, who then vanishes. At the destination an arrival sphere surrounds the player for about one second. The destination device shows no activation; about 20 s later its draw boxes equal the idle pose, and its 0x00E is unchanged.",
+      "evidence": "frames 42-depart-0..3 (crops/depart-active-device.png shows the upright ring and orb clearly), 53-arrive-00..19 (crops/arrival-warp-sheet.png), drawlog arrived"
+    }
+  ],
+  "kuluu_comparison": {
+    "kuluu_lead": "artifacts/fk50.52-6500/wp6/wp-00.png (Surveysevn, rot 160, binary target/idx-pool-1/debug/kuluu sha256 c2200b1b..., baseline graphics)",
+    "idle_frame_and_crystal": "Kuluu draws the frame horizontal with a small blue crystal under it, as the reference does. The Bead's 'ring flat' complaint is not a defect in the idle state.",
+    "differences": [
+      {
+        "what": "Kuluu draws a blue glow at ground level near the device base. The reference draws all idle glow quads on the device axis about 0.9 above the ground.",
+        "reason_class": "needs-fix"
+      },
+      {
+        "what": "Historical w16 Kuluu frames with the menu open show flat rings and no orb. The reference raises and spins the inner rings and shows the orb while the event runs, then returns to idle.",
+        "reason_class": "needs-fix",
+        "note": "Kuluu receives the 70575/s000 cue (its event log shows it). Not re-captured in Kuluu in this session."
+      }
+    ]
+  },
+  "uncertainty": [
+    "Generator names for each drawn element are inferred from texture sizes and DAT contents; per-generator runtime element counts and attach bones were not read.",
+    "The reference DAT trace produced no load lines, so file 70575 as the source of the activation is inferred from Kuluu's cue log and matching content.",
+    "Which object routine (on00/of00/ff00 in 52715 versus mot0/mot2 in 70575) the client runs was not traced; the observed motions match aa0/aa1 on activation and aa2/idl on release.",
+    "Arrival was observed from the LSB arrival pose (rot 33), where the player hides the device; the first 0.5 s after arrival was not seen from a side view. The draw log 20 s later is idle.",
+    "Jeuno to Adoulin arrival was not observed: the Lower Jeuno device printed 'hovers in silence' for this character. The arrival used Pioneer's Coalition to Platea Triumphus instead."
+  ],
+  "cleanup": "Reference shut down normally (/shutdown, exit 0, account offline). Surveyref chars row restored by UPDATE to 5:100:107:-432.000:-50.242:368.000:9:0:0; char_unlocks.waypoints restored to 12 zero bytes; char_points.kinetic_unit restored to 0; HP restored to full after a Valley of Sorrows detour (artifacts/fk50.6-r23/fixture-restore.json). No rows deleted. Leases account:svref1111, account:svnat1111 and reference-port:54391 released."
+}
