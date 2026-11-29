@@ -142,6 +142,8 @@ pub struct FfxiParticleMaterial {
     sky_layer: bool,
     // Blend byte 0x49 on a textured D3m: the fragment returns a multiplier for the destination.
     dest_color: bool,
+    // Set only by byte_space_particles.rs while its runner is installed.
+    byte_space_target: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -150,6 +152,7 @@ pub struct FfxiParticleMaterialKey {
     soft_glow: bool,
     sky_layer: bool,
     dest_color: bool,
+    byte_space_target: bool,
 }
 
 impl From<&FfxiParticleMaterial> for FfxiParticleMaterialKey {
@@ -159,6 +162,7 @@ impl From<&FfxiParticleMaterial> for FfxiParticleMaterialKey {
             soft_glow: m.soft_glow,
             sky_layer: m.sky_layer,
             dest_color: m.dest_color,
+            byte_space_target: m.byte_space_target,
         }
     }
 }
@@ -232,6 +236,7 @@ impl FfxiParticleMaterial {
             soft_glow: false,
             sky_layer: false,
             dest_color: false,
+            byte_space_target: false,
             sky: default(),
         }
     }
@@ -244,6 +249,24 @@ impl FfxiParticleMaterial {
         self.data.params.y = ParticleFog::Off.selector();
         self.sky_layer = self.alpha_mode == AlphaMode::Add;
         self.sky = sky.clone();
+    }
+
+    /// True for a source-alpha / inverse-source-alpha element, which the byte-space pass can
+    /// composite on stored bytes. The DESTCOLOR element at blend byte 0x49 shares the Blend
+    /// alpha mode but replaces the blend state, so it keeps its analytic linear multiplier.
+    pub(crate) fn byte_space_eligible(&self) -> bool {
+        self.alpha_mode == AlphaMode::Blend && !self.dest_color
+    }
+
+    pub(crate) fn byte_space_target(&self) -> bool {
+        self.byte_space_target
+    }
+
+    /// Requests byte-space output and the byte-space colour target. Only the
+    /// byte-space particle plugin calls this, and only while its runner is installed:
+    /// a pipeline built with this flag cannot draw into the HDR view target.
+    pub(crate) fn set_byte_space_target(&mut self, on: bool) {
+        self.byte_space_target = on && self.byte_space_eligible();
     }
 }
 
@@ -333,6 +356,9 @@ impl Material for FfxiParticleMaterial {
             },
             bias: particle_depth_bias(),
         });
+        if key.bind_group_data.byte_space_target {
+            crate::byte_space_particles::retarget_to_byte_space(descriptor, key.mesh_key);
+        }
         Ok(())
     }
 }

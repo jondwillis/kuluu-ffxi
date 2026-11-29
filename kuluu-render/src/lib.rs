@@ -14,6 +14,8 @@ pub mod atmosphere;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod audio;
 pub mod byte_space_ui;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod byte_space_particles;
 pub mod original_numeric_art;
 pub mod camera;
 #[cfg(not(target_arch = "wasm32"))]
@@ -233,6 +235,8 @@ pub struct ViewerPlugins<S> {
     enhanced_graphics: bool,
     #[cfg(not(target_arch = "wasm32"))]
     position_derived_sub_areas: bool,
+    #[cfg(not(target_arch = "wasm32"))]
+    byte_space_particles: bool,
 }
 
 impl<S> Default for ViewerPlugins<S> {
@@ -242,6 +246,8 @@ impl<S> Default for ViewerPlugins<S> {
             enhanced_graphics: true,
             #[cfg(not(target_arch = "wasm32"))]
             position_derived_sub_areas: false,
+            #[cfg(not(target_arch = "wasm32"))]
+            byte_space_particles: true,
         }
     }
 }
@@ -269,6 +275,15 @@ impl<S> ViewerPlugins<S> {
         self.position_derived_sub_areas = true;
         self
     }
+
+    /// Omits [`byte_space_particles::ByteSpaceParticlePlugin`], so source-alpha particle
+    /// elements blend in the linear HDR target instead of on stored bytes. Both default
+    /// compositions include the plugin because the reference blends stored bytes.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn with_linear_particle_blending(mut self) -> Self {
+        self.byte_space_particles = false;
+        self
+    }
 }
 
 impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mutable>> PluginGroup
@@ -289,6 +304,12 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         #[cfg(not(target_arch = "wasm32"))]
         let group = if self.position_derived_sub_areas {
             group.add(sub_area_activation::PositionDerivedSubAreaPlugin)
+        } else {
+            group
+        };
+        #[cfg(not(target_arch = "wasm32"))]
+        let group = if self.byte_space_particles {
+            group.add(byte_space_particles::ByteSpaceParticlePlugin)
         } else {
             group
         };
@@ -944,5 +965,20 @@ mod position_derived_sub_area_composition_tests {
             .with_position_derived_sub_area_fallback()
             .build()
             .contains::<PositionDerivedSubAreaPlugin>());
+    }
+
+    #[test]
+    fn byte_space_particles_are_in_both_compositions_until_omitted() {
+        use crate::byte_space_particles::ByteSpaceParticlePlugin;
+        assert!(ViewerPlugins::<EmptySource>::default()
+            .build()
+            .contains::<ByteSpaceParticlePlugin>());
+        assert!(ViewerPlugins::<EmptySource>::reference()
+            .build()
+            .contains::<ByteSpaceParticlePlugin>());
+        assert!(!ViewerPlugins::<EmptySource>::default()
+            .with_linear_particle_blending()
+            .build()
+            .contains::<ByteSpaceParticlePlugin>());
     }
 }

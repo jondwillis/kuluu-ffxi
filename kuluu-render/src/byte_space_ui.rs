@@ -1196,13 +1196,15 @@ fn byte_space_ui_pass(
 }
 
 #[derive(Debug, PartialEq, Eq)]
-enum PhaseStep {
+pub(crate) enum PhaseStep {
     Ordinary(std::ops::Range<usize>),
     /// Adjacent byte-space items share one scratch round trip.
     ByteSpace(std::ops::Range<usize>),
 }
 
-fn phase_steps(count: usize, markers: impl Iterator<Item = usize>) -> Vec<PhaseStep> {
+/// Splits `count` sorted phase items into ordered runs. `markers` lists the byte-space
+/// item indices in ascending order; byte_space_particles.rs shares this split.
+pub(crate) fn phase_steps(count: usize, markers: impl Iterator<Item = usize>) -> Vec<PhaseStep> {
     let mut start = 0;
     let mut steps = Vec::new();
     for index in markers {

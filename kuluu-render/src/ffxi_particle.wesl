@@ -265,6 +265,14 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
 
     let color = apply_element_fog(core, in.world_position.xyz, data.params.y);
 
+    // byte_space_particles.rs draws source-alpha elements into an 8-bit UNORM copy of the
+    // scene, where the fixed-function blend mixes stored bytes as the reference does. The
+    // colour above is the same linear value the HDR path would emit, so it is encoded once.
+    @if(BYTE_SPACE_TARGET)
+    {
+        return vec4<f32>(encode_srgb(clamp(color.rgb, vec3<f32>(0.0), vec3<f32>(1.0))), color.a);
+    }
+
     if data.params.x == PREMULTIPLY_ADD {
         @if(SKY_LAYER_ADD)
         {
