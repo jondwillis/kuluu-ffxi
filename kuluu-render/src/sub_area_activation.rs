@@ -9,6 +9,11 @@
 //! answer it. This module owns [`crate::dat_mzb::ZONE_SLOT_SUB_AREA`]: it is the
 //! only place that issues or retires a load for that slot, so the interior and
 //! the shell it replaces can never both be up.
+//!
+//! Kuluu's optional position-derived port addition handles a zone-in with
+//! server boundary zero when the player is already inside a loadable shell.
+//! It sends the selection through the same driver; it does not replace the
+//! trigger latch or its cleanup behavior.
 
 #![cfg(not(target_arch = "wasm32"))]
 
@@ -213,6 +218,57 @@ fn server_seed(scene_state: &SceneState) -> Option<u32> {
 /// `no_sub_area_sentinel_matches_the_wire` pins the two together.
 pub const NO_SUB_AREA: u16 = 0;
 
+/// Opts into deriving a sub-area from the player's containing shell at zone-in.
+/// This port addition has no reference counterpart and is omitted from the
+/// default and Reference viewer compositions.
+pub struct PositionDerivedSubAreaPlugin;
+
+impl Plugin for PositionDerivedSubAreaPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(
+            Update,
+            derive_position_sub_area.before(drive_sub_area_activation),
+        );
+    }
+}
+
+/// Seeds a loadable shell when zone-in supplied the explicit "no sub-area"
+/// value and the trigger crossing may have occurred before the viewer armed.
+/// The activation driver remains the sole owner of loading, reporting, and
+/// retiring the sub-area slot.
+fn derive_position_sub_area(
+    scene_state: Res<SceneState>,
+    activation: Res<SubAreaActivation>,
+    mut set_sub_area: MessageWriter<SetSubArea>,
+) {
+    let snapshot = &scene_state.snapshot;
+    if snapshot.stage != kuluu_snapshot::Stage::InZone
+        || snapshot.sub_area != Some(NO_SUB_AREA)
+        || activation.zone_file_id != crate::snapshot::effective_zone_file_id(snapshot)
+        || activation.active().is_some()
+    {
+        return;
+    }
+
+    let Some(latch) = activation.latch.as_ref() else {
+        return;
+    };
+    let position = dat_native(snapshot.self_pos.pos);
+    let mut containing = latch
+        .shells()
+        .iter()
+        .filter(|shell| activation.is_loadable(shell.id) && shell.contains_inflated(position, 0.0));
+    let Some(shell) = containing.next() else {
+        return;
+    };
+    if containing.next().is_some() {
+        return;
+    }
+    set_sub_area.write(SetSubArea {
+        sub_area: Some(shell.id),
+    });
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -364,6 +420,13 @@ mod doorway_tests {
             d
         }
 
+        fn position_derived() -> Self {
+            let mut d = Self::bare();
+            d.app.add_plugins(PositionDerivedSubAreaPlugin);
+            d.app.add_systems(Update, drive_sub_area_activation);
+            d
+        }
+
         /// The driver plus the rest of the plugin's request-to-task segment, run
         /// off the one ordering declaration production registers
         /// ([`crate::dat_mmb::zone_load_dispatch_systems`]), and with the main
@@ -461,6 +524,29 @@ mod doorway_tests {
             self.app.update();
         }
 
+        fn snapshot_at(
+            &mut self,
+            stage: kuluu_snapshot::Stage,
+            boundary: Option<u16>,
+            p: [f32; 3],
+        ) {
+            {
+                let mut state = self.app.world_mut().resource_mut::<SceneState>();
+                state.snapshot.stage = stage;
+                state.snapshot.sub_area = boundary;
+                state.snapshot.self_pos.pos = kuluu_snapshot::Vec3 {
+                    x: p[0],
+                    y: p[2],
+                    z: p[1],
+                };
+            }
+            self.app.update();
+        }
+
+        fn zone_in_at(&mut self, boundary: Option<u16>, p: [f32; 3]) {
+            self.snapshot_at(kuluu_snapshot::Stage::InZone, boundary, p);
+        }
+
         fn loads(&mut self) -> Vec<LoadMzbRequest> {
             self.app
                 .world_mut()
@@ -474,6 +560,15 @@ mod doorway_tests {
                 .world_mut()
                 .resource_mut::<Messages<SubAreaChanged>>()
                 .drain()
+                .collect()
+        }
+
+        fn set_sub_area_messages(&self) -> Vec<SetSubArea> {
+            self.app
+                .world()
+                .resource::<Messages<SetSubArea>>()
+                .iter_current_update_messages()
+                .copied()
                 .collect()
         }
 
@@ -652,5 +747,151 @@ mod doorway_tests {
         assert_eq!(d.app.world().resource::<SubAreaActivation>().active(), None);
         assert!(!d.alive(interior_parent) && !d.alive(interior_mesh));
         assert_eq!(d.ground_at(INTERIOR_COLUMN, INTERIOR_FLOOR_Y), None);
+    }
+
+    #[test]
+    fn boundary_zero_selects_a_containing_shell_through_the_driver() {
+        let mut d = Doorway::position_derived();
+
+        d.zone_in_at(Some(NO_SUB_AREA), SHELL_MIN);
+
+        assert_eq!(
+            d.set_sub_area_messages(),
+            vec![SetSubArea {
+                sub_area: Some(SUB_AREA)
+            }]
+        );
+        assert_eq!(
+            d.app.world().resource::<SubAreaActivation>().active(),
+            Some(SUB_AREA),
+            "the existing activation driver applies the producer's selection"
+        );
+        assert_eq!(d.loads().len(), 1, "the driver owns the interior load");
+        assert_eq!(
+            d.changes(),
+            vec![SubAreaChanged {
+                sub_area: Some(SUB_AREA)
+            }]
+        );
+    }
+
+    #[test]
+    fn nonzero_server_boundary_takes_precedence_over_position_derivation() {
+        let mut d = Doorway::position_derived();
+
+        d.zone_in_at(Some(SUB_AREA as u16), DEEP_INSIDE);
+
+        assert!(d.set_sub_area_messages().is_empty());
+        assert_eq!(
+            d.app.world().resource::<SubAreaActivation>().active(),
+            Some(SUB_AREA),
+            "the existing server seed still selects its nonzero boundary"
+        );
+        assert_eq!(d.loads().len(), 1);
+    }
+
+    #[test]
+    fn unknown_outside_unarmed_and_unloadable_contexts_do_not_derive() {
+        let mut unknown = Doorway::position_derived();
+        unknown.zone_in_at(None, DEEP_INSIDE);
+        assert!(unknown.set_sub_area_messages().is_empty());
+
+        let mut outside = Doorway::position_derived();
+        outside.zone_in_at(Some(NO_SUB_AREA), OUT_IN_THE_STREET);
+        assert!(outside.set_sub_area_messages().is_empty());
+
+        let mut zoning = Doorway::position_derived();
+        zoning.snapshot_at(
+            kuluu_snapshot::Stage::Zoning,
+            Some(NO_SUB_AREA),
+            DEEP_INSIDE,
+        );
+        assert!(zoning.set_sub_area_messages().is_empty());
+
+        let mut unarmed = Doorway::position_derived();
+        unarmed.app.insert_resource(SubAreaActivation::default());
+        unarmed.zone_in_at(Some(NO_SUB_AREA), DEEP_INSIDE);
+        assert!(unarmed.set_sub_area_messages().is_empty());
+
+        let mut unloadable = Doorway::position_derived();
+        unloadable
+            .app
+            .world_mut()
+            .resource_mut::<SubAreaActivation>()
+            .install_zone(
+                zone_file_id(),
+                &[trigger(SUB_AREA, DOORWAY_CENTRE, DOORWAY_SIZE)],
+                vec![SubAreaShell {
+                    id: SUB_AREA,
+                    min: SHELL_MIN,
+                    max: SHELL_MAX,
+                }],
+                Vec::new(),
+            );
+        unloadable.zone_in_at(Some(NO_SUB_AREA), DEEP_INSIDE);
+        assert!(unloadable.set_sub_area_messages().is_empty());
+        assert_eq!(
+            unloadable
+                .app
+                .world()
+                .resource::<SubAreaActivation>()
+                .active(),
+            None
+        );
+    }
+
+    #[test]
+    fn overlapping_loadable_shells_do_not_derive_an_ambiguous_boundary() {
+        let mut d = Doorway::position_derived();
+        let lower = SUB_AREA - 1;
+        let higher = SUB_AREA + 1;
+        d.app
+            .world_mut()
+            .resource_mut::<SubAreaActivation>()
+            .install_zone(
+                zone_file_id(),
+                &[],
+                vec![
+                    SubAreaShell {
+                        id: higher,
+                        min: SHELL_MIN,
+                        max: SHELL_MAX,
+                    },
+                    SubAreaShell {
+                        id: lower,
+                        min: SHELL_MIN,
+                        max: SHELL_MAX,
+                    },
+                ],
+                vec![lower, higher],
+            );
+
+        d.zone_in_at(Some(NO_SUB_AREA), DEEP_INSIDE);
+
+        assert!(d.set_sub_area_messages().is_empty());
+        assert_eq!(d.app.world().resource::<SubAreaActivation>().active(), None);
+        assert!(d.loads().is_empty());
+    }
+
+    #[test]
+    fn zone_transition_does_not_derive_from_the_retiring_zone_latch() {
+        let mut d = Doorway::position_derived();
+        {
+            let mut state = d.app.world_mut().resource_mut::<SceneState>();
+            state.snapshot.zone_id = Some(ZONE_ID + 1);
+            state.snapshot.stage = kuluu_snapshot::Stage::InZone;
+            state.snapshot.sub_area = Some(NO_SUB_AREA);
+            state.snapshot.self_pos.pos = kuluu_snapshot::Vec3 {
+                x: DEEP_INSIDE[0],
+                y: DEEP_INSIDE[2],
+                z: DEEP_INSIDE[1],
+            };
+        }
+
+        d.app.update();
+
+        assert!(d.set_sub_area_messages().is_empty());
+        assert!(!d.app.world().resource::<SubAreaActivation>().is_armed());
+        assert!(d.loads().is_empty());
     }
 }

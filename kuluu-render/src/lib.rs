@@ -226,10 +226,13 @@ pub enum ActorPresentationSet {
 
 /// Default viewer composition with selectable view and lighting features.
 /// The default includes every graphics enhancement plugin; [`Self::reference`]
-/// omits them.
+/// omits them. Position-derived sub-area selection is an optional port addition
+/// and stays omitted unless selected with `with_position_derived_sub_area_fallback`.
 pub struct ViewerPlugins<S> {
     _marker: PhantomData<fn() -> S>,
     enhanced_graphics: bool,
+    #[cfg(not(target_arch = "wasm32"))]
+    position_derived_sub_areas: bool,
 }
 
 impl<S> Default for ViewerPlugins<S> {
@@ -237,6 +240,8 @@ impl<S> Default for ViewerPlugins<S> {
         Self {
             _marker: PhantomData,
             enhanced_graphics: true,
+            #[cfg(not(target_arch = "wasm32"))]
+            position_derived_sub_areas: false,
         }
     }
 }
@@ -252,6 +257,17 @@ impl<S> ViewerPlugins<S> {
             enhanced_graphics: false,
             ..Self::default()
         }
+    }
+
+    /// Selects Kuluu's position-derived sub-area port addition.
+    ///
+    /// The feature only acts when the server reports boundary zero and the
+    /// player is inside a loadable sub-area shell. It is omitted by default
+    /// because the reference has no counterpart for this behavior.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn with_position_derived_sub_area_fallback(mut self) -> Self {
+        self.position_derived_sub_areas = true;
+        self
     }
 }
 
@@ -270,6 +286,12 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             .add(water_ripple::WaterRipplePlugin)
             .add_group(zone_point_lights::ZoneLightingPlugins)
             .add_group(actor_arrival::ActorArrivalPlugins);
+        #[cfg(not(target_arch = "wasm32"))]
+        let group = if self.position_derived_sub_areas {
+            group.add(sub_area_activation::PositionDerivedSubAreaPlugin)
+        } else {
+            group
+        };
         if self.enhanced_graphics {
             group
         } else {
@@ -883,5 +905,42 @@ mod rider_transform_tests {
                 "frame {frame}: the mount copies the grounded rider transform"
             );
         }
+    }
+}
+
+#[cfg(all(test, not(target_arch = "wasm32")))]
+mod position_derived_sub_area_composition_tests {
+    use super::*;
+    use crate::sub_area_activation::PositionDerivedSubAreaPlugin;
+
+    #[derive(Resource)]
+    struct EmptySource;
+
+    impl SceneSource for EmptySource {
+        fn poll_snapshot(&mut self) -> Option<Box<kuluu_snapshot::SceneSnapshot>> {
+            None
+        }
+
+        fn drain_deltas(&mut self) -> Vec<kuluu_snapshot::SceneDelta> {
+            Vec::new()
+        }
+
+        fn drain_events(&mut self) -> Vec<kuluu_snapshot::ViewerEvent> {
+            Vec::new()
+        }
+    }
+
+    #[test]
+    fn position_derived_sub_areas_are_explicitly_selected() {
+        assert!(!ViewerPlugins::<EmptySource>::default()
+            .build()
+            .contains::<PositionDerivedSubAreaPlugin>());
+        assert!(!ViewerPlugins::<EmptySource>::reference()
+            .build()
+            .contains::<PositionDerivedSubAreaPlugin>());
+        assert!(ViewerPlugins::<EmptySource>::default()
+            .with_position_derived_sub_area_fallback()
+            .build()
+            .contains::<PositionDerivedSubAreaPlugin>());
     }
 }
