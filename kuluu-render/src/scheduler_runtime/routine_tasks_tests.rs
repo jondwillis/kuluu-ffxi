@@ -5,6 +5,7 @@ fn stage(kind: StageKind, id: [u8; 4], delay: u16) -> TimedStage {
     TimedStage {
         frame: 0,
         stage: SchedulerStage {
+            hand_off_to: None,
             kind,
             raw_type: match kind {
                 StageKind::BlockingSubRoutine => 0x3c,

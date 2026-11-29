@@ -168,6 +168,15 @@ const MOTION_TRANSITION_IN_OFFSET: usize = 24;
 const MOTION_TRANSITION_OUT_OFFSET: usize = 28;
 const MOTION_MAX_LOOP_OFFSET: usize = 30;
 
+/// Stage 0x3F names two generators of the routine's own directory: the live one to replace at
+/// +8 and its replacement at +16, each followed by a zero dword the original uses as a lookup
+/// cache. The shipped form is seven dwords; a stage too short to reach the second name stays
+/// [`StageKind::Unknown`]
+/// (docs/waypoint-activation-scheduler-observations-20261129.json `dat_contracts.stage_0x3F`).
+pub const GENERATOR_HAND_OFF_OPCODE: u8 = 0x3F;
+const GENERATOR_HAND_OFF_TO_OFFSET: usize = 16;
+const GENERATOR_HAND_OFF_PAYLOAD_LEN: usize = GENERATOR_HAND_OFF_TO_OFFSET + 4;
+
 // research/xim EffectRoutineParser.kt parseSection2, opcodes 0x0C/0x0D: a Vector3f then a u32
 // index, read straight after duration. Verified against the shipped DATs rather than trusted:
 // every one of the 18829 0x0C/0x0D stages across the 85962 resolvable files is exactly six
@@ -505,6 +514,9 @@ pub struct SchedulerStage {
     // defaults for it (CYySepRes.cpp CYySepRes::Calc3D).
     pub sound_range: Option<(f32, f32)>,
 
+    /// `Some` exactly for [`StageKind::GeneratorHandOff`]: the generator that replaces `id`.
+    pub hand_off_to: Option<[u8; 4]>,
+
     // `Some` for CONTROL_FLOW_CONDITION stages (ROM/0/0.DAT dam0/daml/crtl switch tests); payload, not a DatId.
     pub control_flow: Option<ControlFlowArg>,
 
@@ -572,6 +584,13 @@ pub enum StageKind {
     BlockingSubRoutine,
 
     StopParticle,
+
+    /// 0x3F - replace every live instance of generator `id` on the routine's source actor with
+    /// one new instance of [`SchedulerStage::hand_off_to`]. The new generator emits once for each
+    /// element the old instances still hold, then stops; the old elements and instances go in
+    /// the same step. With no live instance, nothing appears
+    /// (docs/waypoint-activation-scheduler-observations-20261129.json rule 1).
+    GeneratorHandOff,
 
     /// 0x1E - ParticleDampen: `id` names the generator; emission stops and the already-live
     /// particles are force-expired at once (research/xim EffectRoutineInstance.kt
@@ -850,6 +869,9 @@ impl StageKind {
             // research/xim EffectRoutineParser.kt parseSection2 — StopParticleGeneratorRoutine, id =
             // the generator DatId to stop (ROM/0/0.DAT `stbk` stops the cast aura's gn10..gn13).
             0x2D => Self::StopParticle,
+            GENERATOR_HAND_OFF_OPCODE if length_words * 4 >= GENERATOR_HAND_OFF_PAYLOAD_LEN => {
+                Self::GeneratorHandOff
+            }
             // research/xim EffectRoutineParser.kt parseSection2 - ParticleDampenRoutine:
             // genRef + zero32; the handler force-expires the generator's live particles as
             // well as stopping emission (EffectRoutineInstance.kt handleParticleEffectDampen).
@@ -1178,6 +1200,8 @@ impl Scheduler {
                 let spell_effect = payload
                     .filter(|_| kind == StageKind::SpellEffect)
                     .map(u32::from_le_bytes);
+                let hand_off_to = (kind == StageKind::GeneratorHandOff)
+                    .then(|| read_u32(GENERATOR_HAND_OFF_TO_OFFSET).to_le_bytes());
                 // research/xim EffectRoutineParser.kt parseSoundEffectEmitter — id(+8),
                 // zero32(+12), unused u32(+16), far f32(+20), near f32(+24). A short stage
                 // ships no range; Calc3D substitutes the class defaults for a 0.0.
@@ -1288,6 +1312,7 @@ impl Scheduler {
                         animation_mode,
                         hand,
                         spell_effect,
+                        hand_off_to,
                         sound_range,
                         control_flow,
                         random_group: open_group,

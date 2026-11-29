@@ -117,6 +117,7 @@ mod tests {
         TimedStage {
             frame: 0,
             stage: SchedulerStage {
+                hand_off_to: None,
                 animation_mode: None,
                 hand: None,
                 stage_words: ffxi_dat::scheduler::SYNTHESIZED_STAGE_WORDS,

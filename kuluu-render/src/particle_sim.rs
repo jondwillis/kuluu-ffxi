@@ -310,8 +310,38 @@ impl ParticleSimulator {
 
     // A caster that despawns mid-cast (zone-out, death, out of range) never ends its cast pose,
     // so the aura's authored emit window would keep emitting at its last position without this.
+    // Elements without a life limit (a stage 0x3F replacement with life 0) would never expire,
+    // so they go with their owner.
     pub fn stop_generators_of_dead_owners(&mut self, alive: impl Fn(Entity) -> bool) {
         self.stop_where(|o| !alive(o.owner));
+        for g in &mut self.generators {
+            if g.origin_routine.is_some_and(|o| !alive(o.owner)) {
+                g.particles.retain(|p| p.life_frames.is_finite());
+            }
+        }
+    }
+
+    /// Stage 0x3F: deletes every live instance of generator `gen_id` that a routine on `owner`
+    /// started, with its elements, and returns how many elements they held. `None` when no
+    /// such instance exists, so no replacement appears
+    /// (docs/waypoint-activation-scheduler-observations-20261129.json rule 1).
+    fn take_hand_off_elements(&mut self, owner: Entity, gen_id: [u8; 4]) -> Option<u32> {
+        let mut elements = None;
+        for g in &mut self.generators {
+            let matched = g
+                .origin_routine
+                .is_some_and(|o| o.owner == owner && o.gen_id == gen_id)
+                || g.auto_owner == Some((owner, gen_id));
+            if !matched || (g.stopped && g.particles.is_empty() && g.hand_off_emissions == 0) {
+                continue;
+            }
+            // A replacement that has not run its first update yet still owes its emissions.
+            *elements.get_or_insert(0) += g.particles.len() as u32 + g.hand_off_emissions;
+            g.stopped = true;
+            g.hand_off_emissions = 0;
+            g.particles.clear();
+        }
+        elements
     }
 
     fn stop_where(&mut self, pred: impl Fn(&RoutineOrigin) -> bool) {
@@ -754,6 +784,10 @@ struct LiveGenerator {
     /// Owner-set multiplier on every particle's final alpha; 1.0 unless a caller
     /// fades the generator (`ParticleSimulator::set_generator_alpha_scale`).
     alpha_scale: f32,
+    /// The emissions a stage 0x3F replacement owes: one for each element of the instances it
+    /// replaced. The first update makes them all and stops the generator, and a life of 0
+    /// keeps those elements until a later stage removes them (`advance_generator`).
+    hand_off_emissions: u32,
 }
 
 /// How a generator schedules emission and when its particles expire.
@@ -983,6 +1017,7 @@ impl LiveGenerator {
             pending_expiry_spawns: Vec::new(),
             built_key: MeshKey::Empty,
             alpha_scale: 1.0,
+            hand_off_emissions: 0,
         }
     }
 
@@ -1414,9 +1449,9 @@ fn two_point_rotation(span: Vec3) -> Quat {
 }
 
 // The placement the legacy attach type gave the modes whose frame the record leaves open
-// (9-12 and 16-31): the caster's source reference, or for a target-side type the target's ring
-// entry nearest the caster unless the source reference is itself a selector; the weapon,
-// celestial and unattached types sit at the caster's feet.
+// (10-12 and 16-31): the caster's source reference, or for a target-side type the target's ring
+// entry nearest the caster unless the source reference is itself a selector; the celestial and
+// unattached types sit at the caster's feet.
 fn legacy_attach_point(
     def: &ParticleGeneratorDef,
     caster: &AttachActor<'_>,
@@ -1444,10 +1479,54 @@ fn legacy_attach_point(
         | AttachType::ZoneActorC => {
             reference_point(caster, def.attach_eid, Some(target.world), camera_eye)
         }
-        AttachType::SourceActorWeapon | AttachType::None | AttachType::Sun | AttachType::Moon => {
-            caster.world
-        }
+        AttachType::SourceReferenceMatrix
+        | AttachType::None
+        | AttachType::Sun
+        | AttachType::Moon => caster.world,
     }
+}
+
+// Mode 9 remaps only these source references, in this order. Every other value, the plain
+// 0x30-0x35 included, names a reference directly; the 49-51 nearest-ring selectors and the
+// static nameplate rule of `reference_point` do not apply here
+// (docs/waypoint-activation-scheduler-observations-20261129.json rule 2).
+const REFERENCE_MATRIX_SELECTORS: std::ops::RangeInclusive<u8> = 0x36..=0x3C;
+const REFERENCE_MATRIX_SELECTOR_TARGETS: [usize; 7] = [0x7E, 0x7F, 0x66, 0x67, 0x68, 0x69, 0x6A];
+
+fn reference_matrix_index(eid: u8) -> usize {
+    if REFERENCE_MATRIX_SELECTORS.contains(&eid) {
+        REFERENCE_MATRIX_SELECTOR_TARGETS[usize::from(eid - REFERENCE_MATRIX_SELECTORS.start())]
+    } else {
+        usize::from(eid)
+    }
+}
+
+/// The attach frame of mode 9: the full world matrix of the source actor's reference `eid`,
+/// the joint's posed matrix times the reference record's own rotation and offset. Unlike mode
+/// 1, the frame turns with the animated joint, not with the actor yaw. With no source actor the
+/// frame is the identity. An actor with no pose, or a skeleton without that reference, keeps
+/// its feet and yaw, as `reference_point` does.
+fn reference_matrix_frame(actor: Option<&AttachActor<'_>>, eid: u8) -> (Vec3, Quat) {
+    let Some(actor) = actor else {
+        return (Vec3::ZERO, Quat::IDENTITY);
+    };
+    let frame = actor.pose.as_ref().and_then(|pose| {
+        let local = ffxi_actor::look_bend::attach_frame(
+            pose.pose,
+            pose.skeleton,
+            reference_matrix_index(eid),
+        )?;
+        let (_, root_rotation, _) = pose.root.to_scale_rotation_translation();
+        // The pose frame has FFXI axes; `AttachFrame::point` applies the basis to the element
+        // offset first, so the rotation undoes it before the joint turns the offset.
+        Some((
+            pose.root.transform_point3(local.origin),
+            root_rotation
+                * local.rotation
+                * crate::ffxi_actor_render::ffxi_to_bevy_basis().inverse(),
+        ))
+    });
+    frame.unwrap_or((actor.world, actor.yaw))
 }
 
 // .agents/skills/retail-observe/references/2026-10-05-attached-effect-placement.md Attach frame.
@@ -1463,6 +1542,32 @@ fn attach_frame(
 ) -> Option<AttachFrame> {
     use ffxi_dat::particle_gen::attach_mode as mode;
     let camera_eye = q.camera_eye();
+    if def.attach_mode == mode::SOURCE_REFERENCE_MATRIX {
+        let caster = attach_actor(owner, q);
+        let (translation, rotation) = reference_matrix_frame(caster.as_ref(), def.attach_eid);
+        // A missing actor fits as an unscaled one.
+        let caster = caster.unwrap_or(AttachActor {
+            world: Vec3::ZERO,
+            yaw: Quat::IDENTITY,
+            pose: None,
+        });
+        let target = target
+            .filter(|t| *t != owner)
+            .and_then(|t| attach_actor(t, q))
+            .unwrap_or(caster);
+        return Some(AttachFrame {
+            translation,
+            rotation,
+            position_fit: fit_axis_blend(
+                fit_vector(def.attach_position_fit, &caster, &target),
+                def.position_fit_factor,
+            ),
+            model_fit: fit_axis_blend(
+                fit_vector(def.attach_model_fit, &caster, &target),
+                def.model_fit_factor,
+            ),
+        });
+    }
     let caster = attach_actor(owner, q)?;
     let target = target
         .filter(|t| *t != owner)
@@ -1768,7 +1873,10 @@ pub fn spawn_particle_generators(
 ) {
     let tracing = trace.is_some_and(|t| t.0);
     for ev in events.read() {
-        if ev.stage.stage.kind != StageKind::Particle {
+        if !matches!(
+            ev.stage.stage.kind,
+            StageKind::Particle | StageKind::GeneratorHandOff
+        ) {
             continue;
         }
         if attach.gate.removes(ev.actor, ev.target) {
@@ -1777,6 +1885,22 @@ pub fn spawn_particle_generators(
         let Ok((actor_xf, entity_assets)) = q_actors.get(ev.actor) else {
             continue;
         };
+        // Stage 0x3F starts its replacement only when it took elements over; it never stands for
+        // a sound or haze cue (docs/waypoint-activation-scheduler-observations-20261129.json
+        // rule 1).
+        let hand_off = if ev.stage.stage.kind == StageKind::GeneratorHandOff {
+            let Some(replacement) = ev.stage.stage.hand_off_to else {
+                continue;
+            };
+            match sim.take_hand_off_elements(ev.actor, ev.stage.stage.id) {
+                Some(elements) if elements > 0 => Some((replacement, elements)),
+                _ => continue,
+            }
+        } else {
+            None
+        };
+        let hand_off_emissions = hand_off.map(|(_, elements)| elements);
+        let gen_id = hand_off.map_or(ev.stage.stage.id, |(replacement, _)| replacement);
         let local_assets = crate::scheduler_runtime::stage_dat_assets(
             ev,
             q_scheds.get(ev.actor).ok(),
@@ -1793,8 +1917,11 @@ pub fn spawn_particle_generators(
             local_assets,
             actor_assets,
             global.as_ref().map(|g| &g.assets),
-            |a| a.particle_def(local_dir, &ev.stage.stage.id).is_some(),
+            |a| a.particle_def(local_dir, &gen_id).is_some(),
         ) else {
+            if hand_off_emissions.is_some() {
+                continue;
+            }
             // A SpawnGenerator whose target links a Sep (not a mesh) is a sound cue, not a
             // particle: play its sep at the impact point. g14s in hit1/hi14 is the crit SFX.
             let sound_pair = [
@@ -1804,7 +1931,7 @@ pub fn spawn_particle_generators(
             ]
             .into_iter()
             .flatten()
-            .find_map(|a| a.sound_defs.get(&ev.stage.stage.id).map(|s| (a, s)));
+            .find_map(|a| a.sound_defs.get(&gen_id).map(|s| (a, s)));
             let mut played_sound = false;
             if let Some((sound_assets, sound)) = sound_pair {
                 if let Some(se_id) = sound_assets.seps.get(&sound.sep_id).map(|sep| sep.se_id) {
@@ -1844,7 +1971,7 @@ pub fn spawn_particle_generators(
                 ]
                 .into_iter()
                 .flatten()
-                .find_map(|a| a.distortion_defs.get(&ev.stage.stage.id).map(|d| (a, d)));
+                .find_map(|a| a.distortion_defs.get(&gen_id).map(|d| (a, d)));
                 if let Some((dist_assets, dist)) = dist_pair {
                     // sec2 0x2D strength/alpha envelope: resolve the track against the owning
                     // tier + global and PS2-rescale its points (authored at half scale).
@@ -1852,7 +1979,7 @@ pub fn spawn_particle_generators(
                         dist_assets,
                         global.as_ref().map(|g| &g.assets),
                         dist.envelope_track,
-                        ev.stage.stage.id,
+                        gen_id,
                         local_dir,
                     ) else {
                         continue;
@@ -1870,7 +1997,7 @@ pub fn spawn_particle_generators(
                     // a later Stop or dampen for `(actor, id)` reaches the haze as well as particles.
                     let handle = crate::distortion_pass::EffectHandle {
                         owner: ev.actor,
-                        generator: ev.stage.stage.id,
+                        generator: gen_id,
                     };
                     let armed = push_distortion_field(
                         dist,
@@ -1883,7 +2010,7 @@ pub fn spawn_particle_generators(
                     if tracing {
                         info!(
                             "animationtest trace: particle stage {} [{}] — DISTORTION field haze={:.3} life {:.1}s envelope={} pts{}",
-                            String::from_utf8_lossy(&ev.stage.stage.id),
+                            String::from_utf8_lossy(&gen_id),
                             String::from_utf8_lossy(&local_dir),
                             dist.haze_offset,
                             life_secs,
@@ -1898,7 +2025,7 @@ pub fn spawn_particle_generators(
                 } else if tracing {
                     info!(
                         "animationtest trace: particle stage {} [{}] unresolved — no tier holds the def",
-                        String::from_utf8_lossy(&ev.stage.stage.id),
+                        String::from_utf8_lossy(&gen_id),
                         String::from_utf8_lossy(&local_dir),
                     );
                 }
@@ -1906,13 +2033,13 @@ pub fn spawn_particle_generators(
             continue;
         };
         let Some((def_dir, mut def)) = assets
-            .particle_def_scoped(local_dir, &ev.stage.stage.id)
+            .particle_def_scoped(local_dir, &gen_id)
             .map(|(dir, def)| (dir, *def))
         else {
             if tracing {
                 info!(
                     "animationtest trace: particle stage {} [{}] — scoped lookup missed",
-                    String::from_utf8_lossy(&ev.stage.stage.id),
+                    String::from_utf8_lossy(&gen_id),
                     String::from_utf8_lossy(&local_dir),
                 );
             }
@@ -1921,7 +2048,7 @@ pub fn spawn_particle_generators(
         // Tester-only alpha override: force an a=0 additive flash to opaque for inspection.
         if alpha_override
             .as_ref()
-            .is_some_and(|o| o.0.contains(&ev.stage.stage.id))
+            .is_some_and(|o| o.0.contains(&gen_id))
         {
             def.init_color[3] = 1.0;
         }
@@ -1932,7 +2059,7 @@ pub fn spawn_particle_generators(
                 assets,
                 global.as_ref().map(|g| &g.assets),
                 Some(track_id),
-                ev.stage.stage.id,
+                gen_id,
                 def_dir,
             ) else {
                 continue;
@@ -1952,7 +2079,7 @@ pub fn spawn_particle_generators(
             if tracing {
                 info!(
                     "animationtest trace: particle stage {} [{}] — RUMBLE armed envelope={} pts near={:.1} far={:.1} life {:.1}s",
-                    String::from_utf8_lossy(&ev.stage.stage.id),
+                    String::from_utf8_lossy(&gen_id),
                     String::from_utf8_lossy(&local_dir),
                     envelope.points.len(),
                     near,
@@ -1973,7 +2100,7 @@ pub fn spawn_particle_generators(
             if tracing {
                 info!(
                     "animationtest trace: particle stage {} [{}] — def found but mesh {} [{}] missing",
-                    String::from_utf8_lossy(&ev.stage.stage.id),
+                    String::from_utf8_lossy(&gen_id),
                     String::from_utf8_lossy(&local_dir),
                     String::from_utf8_lossy(&def.mesh_id),
                     String::from_utf8_lossy(&def_dir),
@@ -2011,7 +2138,7 @@ pub fn spawn_particle_generators(
             let line = format!(
                 "route {} spawned particle generator {} mesh {} frame={} delay={} win={} life {} origin=({:.2},{:.2},{:.2})",
                 String::from_utf8_lossy(&ev.scheduler),
-                String::from_utf8_lossy(&ev.stage.stage.id),
+                String::from_utf8_lossy(&gen_id),
                 String::from_utf8_lossy(&def.mesh_id),
                 ev.stage.frame,
                 ev.stage.stage.delay_frames,
@@ -2026,7 +2153,7 @@ pub fn spawn_particle_generators(
         } else {
             debug!(
                 "spawned particle generator {} mesh {} life {}",
-                String::from_utf8_lossy(&ev.stage.stage.id),
+                String::from_utf8_lossy(&gen_id),
                 String::from_utf8_lossy(&def.mesh_id),
                 def.max_life_frames
             );
@@ -2049,8 +2176,7 @@ pub fn spawn_particle_generators(
                     .is_ok_and(|s| s.runs_item_tasks(ev.identity.routine_instance))
         });
         let duration = ev.stage.stage.duration_frames;
-        let ordinary =
-            OrdinaryEmission::for_item_stage(&def, ev.stage.stage.id, def_dir, duration, item_tier);
+        let ordinary = OrdinaryEmission::for_item_stage(&def, gen_id, def_dir, duration, item_tier);
         // A zero-duration stage (hit1's g01x) emits exactly the primed first burst — the
         // flash — and stops; its particles live out their own max_life.
         let mut generator = LiveGenerator {
@@ -2062,7 +2188,7 @@ pub fn spawn_particle_generators(
             emission: ordinary.map_or(EmissionClock::Legacy, EmissionClock::Ordinary),
             origin_routine: Some(RoutineOrigin {
                 owner: ev.actor,
-                gen_id: ev.stage.stage.id,
+                gen_id,
                 routine: ev.scheduler,
             }),
             child_factories,
@@ -2080,9 +2206,13 @@ pub fn spawn_particle_generators(
             )
         };
         generator.place_in(&frame);
+        if let Some(emissions) = hand_off_emissions {
+            generator.emission = EmissionClock::Legacy;
+            generator.hand_off_emissions = emissions;
+        }
         sim.generators.push(generator);
 
-        let mut chain = vec![(def_dir, ev.stage.stage.id)];
+        let mut chain = vec![(def_dir, gen_id)];
         let mut linked_dir = def_dir;
         while let Some(parent) = sim.generators.last() {
             let Some(id) = parent.def.immediate_generator else {
@@ -2109,6 +2239,7 @@ pub fn spawn_particle_generators(
             };
             let mut linked = parent.clone();
             linked.emission = EmissionClock::Legacy;
+            linked.hand_off_emissions = 0;
             linked.immediate_parent = Some(parent.entity);
             linked.def = linked_def;
             linked.origin = parent.origin;
@@ -3371,7 +3502,9 @@ fn advance_generator(g: &mut LiveGenerator, frames: f32) {
     // research/xim: a maxLifeSpan of 0 marks a singleton — emit one particle once.
     let singleton = g.def.is_singleton();
     let emitting = !g.stopped && !g.emit_culled && !emit_done(g);
-    if singleton {
+    if g.hand_off_emissions > 0 {
+        emit_hand_off(g);
+    } else if singleton {
         // `age_frames <= frames` already pins this to the first tick, so the emit window must not
         // gate it: a long frame (the blocking action-DAT read precedes these) makes age_frames
         // exceed a dur=0 stage's 1-frame window on that very tick and the singleton never fires.
@@ -3554,6 +3687,28 @@ fn advance_generator(g: &mut LiveGenerator, frames: f32) {
     if g.def.continuous && g.particles.is_empty() && !g.emit_culled && continuous_active(g) {
         emit(g, g.def.max_life_frames);
     }
+}
+
+// docs/waypoint-activation-scheduler-observations-20261129.json rule 1: a stage 0x3F
+// replacement emits once for each element it took over, then its emitter is finished. Its
+// elements live for its own element life, and a life of 0 has no limit. A dampen or stop stage
+// before the first update leaves nothing to emit.
+fn emit_hand_off(g: &mut LiveGenerator) {
+    let emissions = std::mem::take(&mut g.hand_off_emissions);
+    if g.stopped {
+        return;
+    }
+    let life = if g.def.max_life_frames <= 0.0 {
+        f32::INFINITY
+    } else {
+        g.def.max_life_frames
+    };
+    for _ in 0..emissions {
+        for _ in 0..emission_count(g) {
+            emit(g, life);
+        }
+    }
+    g.stopped = true;
 }
 
 // research/xim ParticleGenerator.kt isDoneEmitting — a scheduled generator stops once its
@@ -5275,6 +5430,7 @@ mod tests {
     use std::time::Duration;
 
     mod cleanup_capture;
+    mod generator_hand_off;
     #[cfg(not(target_arch = "wasm32"))]
     mod immediate_bindings;
     #[cfg(not(target_arch = "wasm32"))]
@@ -5504,6 +5660,7 @@ mod tests {
             built_key: MeshKey::Empty,
             bound_radius: 0.0,
             alpha_scale: 1.0,
+            hand_off_emissions: 0,
         }
     }
 
@@ -11054,6 +11211,7 @@ mod tests {
         ffxi_dat::scheduler::TimedStage {
             frame: 0,
             stage: ffxi_dat::scheduler::SchedulerStage {
+                hand_off_to: None,
                 stage_words: ffxi_dat::scheduler::SYNTHESIZED_STAGE_WORDS,
                 kind: ffxi_dat::scheduler::StageKind::Particle,
                 raw_type: 0,

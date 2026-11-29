@@ -1,0 +1,336 @@
+//! Event routines against the event end and the holds they leave
+//! (docs/waypoint-activation-scheduler-observations-20261129.json rules 3 and 4).
+
+use super::*;
+use ffxi_dat::scheduler::{SchedulerStage, StageKind};
+
+const DEVICE_ID: u32 = 17_825_973;
+const DEVICE: kuluu_snapshot::CutsceneActor = kuluu_snapshot::CutsceneActor::Entity {
+    server_id: DEVICE_ID,
+};
+const HOLD: [u8; 4] = *b"aa1?";
+const RELEASE_MOTION: [u8; 4] = *b"aa2?";
+const RELEASE_MOTION_FRAME: u32 = 40;
+const ORB_HAND_OFF_FRAME: u32 = 160;
+const EVENT_END_FRAME: u32 = 8;
+
+fn stage(frame: u32, kind: StageKind, raw_type: u8, id: [u8; 4]) -> TimedStage {
+    TimedStage {
+        frame,
+        stage: SchedulerStage {
+            kind,
+            raw_type,
+            stage_words: ffxi_dat::scheduler::SYNTHESIZED_STAGE_WORDS,
+            delay_frames: 0,
+            duration_frames: 0,
+            id,
+            max_loops: 0,
+            transition_in: 0,
+            transition_out: 0,
+            model_transform: None,
+            follow_points: None,
+            screen_color: None,
+            actor_fade: None,
+            idle_transition_time: None,
+            flinch_duration: None,
+            defend_pose: None,
+            model_visibility: None,
+            actor_rotation: None,
+            turn_toward_step_degrees: None,
+            animation_mode: None,
+            hand: None,
+            spell_effect: None,
+            sound_range: None,
+            hand_off_to: None,
+            control_flow: None,
+            random_group: None,
+            local_dir: ffxi_dat::scheduler::NO_LOCAL_DIR,
+        },
+    }
+}
+
+fn marker(frame: u32) -> TimedStage {
+    stage(
+        frame,
+        StageKind::StartRoutineMarker,
+        0x01,
+        ffxi_dat::scheduler::NO_STAGE_ID,
+    )
+}
+
+fn routine(name: [u8; 4], stages: Vec<TimedStage>, event: bool) -> ActiveScheduler {
+    let mut active = ActiveScheduler::from_scheduler(&Scheduler { name, stages });
+    active.cutscene_motion_actor = event.then_some(DEVICE);
+    active
+}
+
+// The Waypoint's `stp0` shape: start marker, the release motion at 40 and the orb hand-off at
+// 160.
+fn stp0() -> ActiveScheduler {
+    let mut hand_off = stage(
+        ORB_HAND_OFF_FRAME,
+        StageKind::GeneratorHandOff,
+        ffxi_dat::scheduler::GENERATOR_HAND_OFF_OPCODE,
+        *b"mj21",
+    );
+    hand_off.stage.hand_off_to = Some(*b"mj22");
+    routine(
+        *b"stp0",
+        vec![
+            marker(0),
+            stage(
+                RELEASE_MOTION_FRAME,
+                StageKind::Motion,
+                0x05,
+                RELEASE_MOTION,
+            ),
+            hand_off,
+        ],
+        true,
+    )
+}
+
+fn unlimited_hold() -> crate::ffxi_actor_render::CompletionMotion<'static> {
+    crate::ffxi_actor_render::CompletionMotion {
+        local_clips: &[],
+        duration_frames: 188.0,
+        max_loops: 0,
+        transition_in: crate::ffxi_actor_render::HalfFrames::ZERO,
+        transition_out: crate::ffxi_actor_render::HalfFrames::ZERO,
+    }
+}
+
+fn event_end_app() -> App {
+    let mut app = App::new();
+    app.init_resource::<crate::snapshot::EventLog>()
+        .init_resource::<crate::snapshot::SceneState>()
+        .init_resource::<crate::scene::TrackedEntities>()
+        .init_resource::<CutsceneActorState>()
+        .init_resource::<crate::entity_table::EntityTable>()
+        .add_systems(Update, release_cutscene_actors);
+    app
+}
+
+// The device and its render child, holding the activation pose without a loop limit.
+fn spawn_device(app: &mut App, routines: Vec<ActiveScheduler>) -> (Entity, Entity) {
+    let mut render =
+        crate::ffxi_actor_render::render_actor_with_skeleton_clips(DEVICE_ID, Vec::new());
+    render.begin_event_motion(ffxi_dat::datid::DatId::from_name(&HOLD), unlimited_hold());
+    let device = app
+        .world_mut()
+        .spawn((
+            WorldEntity {
+                id: DEVICE_ID,
+                act_index: 181,
+                kind: kuluu_snapshot::EntityKind::Npc,
+            },
+            Transform::default(),
+            ActiveSchedulers::many(routines),
+            ActionAssets::default(),
+            ActionTarget(None),
+        ))
+        .id();
+    let child = app.world_mut().spawn((render, ChildOf(device))).id();
+    (device, child)
+}
+
+fn routine_names(app: &App, device: Entity) -> Vec<[u8; 4]> {
+    app.world()
+        .get::<ActiveSchedulers>(device)
+        .map(|s| s.routine_names().collect())
+        .unwrap_or_default()
+}
+
+fn holds(app: &App, child: Entity) -> bool {
+    app.world()
+        .get::<crate::ffxi_actor_render::FfxiRenderActor>(child)
+        .unwrap()
+        .has_action()
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
+fn the_event_end_keeps_a_running_event_routine_and_its_pose() {
+    let mut app = event_end_app();
+    let finished = routine(*b"s000", Vec::new(), true);
+    let (device, child) = spawn_device(&mut app, vec![finished, stp0()]);
+    app.world_mut()
+        .resource_mut::<crate::snapshot::EventLog>()
+        .push(kuluu_snapshot::ViewerEvent::CutsceneEnded);
+    app.update();
+    assert_eq!(
+        routine_names(&app, device),
+        [*b"stp0"],
+        "only the finished event routine goes"
+    );
+    assert!(holds(&app, child), "a running event routine owns the pose");
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
+fn the_event_end_drops_the_pose_no_running_event_routine_owns() {
+    let mut app = event_end_app();
+    let finished = routine(*b"cast", Vec::new(), true);
+    let other = routine(*b"idle", vec![marker(500)], false);
+    let (device, child) = spawn_device(&mut app, vec![finished, other]);
+    app.world_mut()
+        .resource_mut::<crate::snapshot::EventLog>()
+        .push(kuluu_snapshot::ViewerEvent::CutsceneEnded);
+    app.update();
+    assert_eq!(routine_names(&app, device), [*b"idle"]);
+    assert!(!holds(&app, child), "the finished cast's pose goes");
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
+fn a_zone_change_removes_running_event_routines_too() {
+    let mut app = event_end_app();
+    let (device, child) = spawn_device(&mut app, vec![stp0()]);
+    app.world_mut()
+        .resource_mut::<crate::snapshot::EventLog>()
+        .push(kuluu_snapshot::ViewerEvent::ZoneChanged {
+            from: Some(256),
+            to: 256,
+        });
+    app.update();
+    assert!(!app.world().entity(device).contains::<ActiveSchedulers>());
+    assert!(!holds(&app, child));
+}
+
+#[derive(Resource, Default)]
+struct Fired(Vec<(u32, StageKind)>);
+
+// `stp0` starts when the menu result is chosen and the event ends 8 frames later: its release
+// motion still fires at 40 and its orb hand-off at 160.
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
+fn stp0_runs_on_after_the_event_end() {
+    let mut app = event_end_app();
+    app.add_message::<SchedulerStageEvent>()
+        .add_message::<CutsceneMotionDone>()
+        .init_resource::<Time>()
+        .init_resource::<Fired>()
+        .add_systems(
+            Update,
+            (
+                tick_active_schedulers,
+                |mut events: MessageReader<SchedulerStageEvent>, mut fired: ResMut<Fired>| {
+                    fired.0.extend(
+                        events
+                            .read()
+                            .map(|ev| (ev.stage.frame, ev.stage.stage.kind)),
+                    );
+                },
+            )
+                .chain()
+                .before(release_cutscene_actors),
+        );
+    let (device, _) = spawn_device(&mut app, vec![stp0()]);
+    let step = std::time::Duration::from_secs_f32(1.0 / ROUTINE_FPS);
+    for frame in 0..=ORB_HAND_OFF_FRAME + 1 {
+        if frame == EVENT_END_FRAME {
+            app.world_mut()
+                .resource_mut::<crate::snapshot::EventLog>()
+                .push(kuluu_snapshot::ViewerEvent::CutsceneEnded);
+        }
+        app.world_mut().resource_mut::<Time>().advance_by(step);
+        app.update();
+    }
+    let fired = &app.world().resource::<Fired>().0;
+    assert!(fired.contains(&(RELEASE_MOTION_FRAME, StageKind::Motion)));
+    assert!(fired.contains(&(ORB_HAND_OFF_FRAME, StageKind::GeneratorHandOff)));
+    assert!(app.world().entity(device).contains::<ActiveSchedulers>());
+}
+
+fn motion_app(routines: Vec<ActiveScheduler>) -> (App, Entity, Entity, Vec<u64>) {
+    let mut app = App::new();
+    app.add_message::<SchedulerStageEvent>()
+        .add_systems(Update, dispatch_motion_stages);
+    let (device, child) = spawn_device(&mut app, routines);
+    let instances = app
+        .world()
+        .get::<ActiveSchedulers>(device)
+        .unwrap()
+        .routines
+        .iter()
+        .map(|r| r.instance)
+        .collect();
+    (app, device, child, instances)
+}
+
+fn fire(app: &mut App, device: Entity, instance: u64, slot: usize, stage: TimedStage) {
+    app.world_mut().write_message(SchedulerStageEvent {
+        identity: RoutineStageIdentity {
+            routine_instance: instance,
+            stage_slot: slot,
+        },
+        actor: device,
+        target: None,
+        stage,
+        scheduler: *b"stp0",
+    });
+    app.update();
+}
+
+fn holds_unlimited(app: &App, child: Entity) -> bool {
+    app.world()
+        .get::<crate::ffxi_actor_render::FfxiRenderActor>(child)
+        .unwrap()
+        .holds_unlimited_motion()
+}
+
+// The held activation pose blends back to idle when the next event routine starts, before that
+// routine plays a motion of its own.
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
+fn an_event_routine_start_releases_the_earlier_unlimited_hold() {
+    let (mut app, device, child, instances) = motion_app(vec![stp0()]);
+    assert!(holds_unlimited(&app, child));
+    fire(
+        &mut app,
+        device,
+        instances[0],
+        1,
+        marker(RELEASE_MOTION_FRAME),
+    );
+    assert!(
+        holds_unlimited(&app, child),
+        "a linked routine's marker inside the routine is not a start"
+    );
+    fire(&mut app, device, instances[0], 0, marker(0));
+    assert!(!holds_unlimited(&app, child));
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
+fn only_an_event_routine_start_releases_the_hold() {
+    let other = routine(*b"idle", vec![marker(0)], false);
+    let (mut app, device, child, instances) = motion_app(vec![other]);
+    fire(&mut app, device, instances[0], 0, marker(0));
+    assert!(holds_unlimited(&app, child));
+}
+
+// Only an event routine's Motion stage with a loop count of 0 holds without limit; other routines
+// keep their one-clip release.
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
+fn an_event_motion_with_no_loop_count_holds_without_limit() {
+    let event = routine(*b"mot0", Vec::new(), true);
+    let other = routine(*b"skil", Vec::new(), false);
+    let (mut app, device, child, instances) = motion_app(vec![event, other]);
+    let hold = stage(0, StageKind::Motion, 0x05, HOLD);
+    fire(&mut app, device, instances[1], 1, hold);
+    assert!(
+        !holds_unlimited(&app, child),
+        "a non-event routine plays once"
+    );
+    fire(&mut app, device, instances[0], 1, hold);
+    assert!(holds_unlimited(&app, child));
+    let mut once = hold;
+    once.stage.max_loops = 1;
+    fire(&mut app, device, instances[0], 2, once);
+    assert!(
+        !holds_unlimited(&app, child),
+        "a counted motion replaces the hold"
+    );
+}

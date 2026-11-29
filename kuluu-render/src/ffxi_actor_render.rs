@@ -2263,6 +2263,38 @@ impl FfxiRenderActor {
         self.start_completion_motion(clip_id, motion, MotionTiming::NaturalLength);
     }
 
+    /// Starts a Motion stage of a routine an event cue started. A loop count of 0 repeats the
+    /// clip without limit and the stage does not wait for it; the hold ends when another motion
+    /// replaces it or [`Self::release_unlimited_motion`] ends it. Other counts play as
+    /// [`Self::begin_completion_motion`] does
+    /// (docs/waypoint-activation-scheduler-observations-20261129.json rule 3).
+    pub fn begin_event_motion(&mut self, clip_id: DatId, motion: CompletionMotion) {
+        let unlimited = motion.max_loops == 0;
+        self.start_completion_motion(clip_id, motion, MotionTiming::NaturalLength);
+        if let Some(action) = self.action.as_mut().filter(|_| unlimited) {
+            action.looping = true;
+            action.num_loops = None;
+            action.remaining = f32::INFINITY;
+        }
+    }
+
+    /// Ends a motion held without a loop limit. The next pose pass releases it to idle through
+    /// the same handover as a motion that ran out. Returns whether a hold was released.
+    pub fn release_unlimited_motion(&mut self) -> bool {
+        match self.action.as_mut() {
+            Some(action) if action.unlimited() => {
+                action.remaining = 0.0;
+                true
+            }
+            _ => false,
+        }
+    }
+
+    /// Whether a Motion stage holds this model's pose without a loop limit.
+    pub fn holds_unlimited_motion(&self) -> bool {
+        self.action.is_some_and(|a| a.unlimited())
+    }
+
     /// Starts an item routine's Motion stage on its authored clock.
     ///
     /// The rate is the primary clip's declared span times two over the stage duration.
@@ -2774,6 +2806,12 @@ impl ActionPlayback {
     /// frame away from the hold.
     fn held(&self) -> bool {
         self.looping || self.settle.is_some()
+    }
+
+    /// An event routine's Motion stage with a loop count of 0 (`begin_event_motion`): no
+    /// countdown ends it.
+    fn unlimited(&self) -> bool {
+        self.remaining.is_infinite()
     }
 }
 
@@ -12549,6 +12587,7 @@ mod pose_resolution_tests {
                     stages: vec![TimedStage {
                         frame: 0,
                         stage: SchedulerStage {
+                            hand_off_to: None,
                             stage_words: ffxi_dat::scheduler::SYNTHESIZED_STAGE_WORDS,
                             kind: StageKind::Motion,
                             raw_type: 0x05,
@@ -12607,6 +12646,7 @@ mod pose_resolution_tests {
                     .map(|&(clip, duration_frames, frame)| TimedStage {
                         frame,
                         stage: SchedulerStage {
+                            hand_off_to: None,
                             stage_words: ffxi_dat::scheduler::SYNTHESIZED_STAGE_WORDS,
                             kind: StageKind::Motion,
                             raw_type: 0x05,
@@ -13192,6 +13232,7 @@ mod pose_resolution_tests {
             .stages
             .push(ffxi_dat::scheduler::TimedStage {
                 stage: ffxi_dat::scheduler::SchedulerStage {
+                    hand_off_to: None,
                     id: *b"mi1?",
                     ..stage.stage
                 },
@@ -16332,6 +16373,10 @@ mod prepared_motion_tests;
 #[cfg(test)]
 #[path = "ffxi_actor_render/pose_graph_tests.rs"]
 mod pose_graph_tests;
+
+#[cfg(test)]
+#[path = "ffxi_actor_render/event_motion_tests.rs"]
+mod event_motion_tests;
 
 #[cfg(test)]
 mod role_admission_tests;

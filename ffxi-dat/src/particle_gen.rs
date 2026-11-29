@@ -168,7 +168,7 @@ pub enum AttachType {
     TargetActorSourceFacing,
     SourceActorTargetFacing,
     TargetToSourceBasis,
-    SourceActorWeapon,
+    SourceReferenceMatrix,
     ZoneActorA,
     ZoneActorB,
     ZoneActorC,
@@ -186,7 +186,7 @@ impl AttachType {
             0x4 => Self::TargetActorSourceFacing,
             0x5 => Self::SourceActorTargetFacing,
             0x6 => Self::TargetToSourceBasis,
-            0x9 => Self::SourceActorWeapon,
+            0x9 => Self::SourceReferenceMatrix,
             0xA => Self::ZoneActorA,
             0xB => Self::ZoneActorB,
             0xC => Self::ZoneActorC,
@@ -249,6 +249,11 @@ pub mod attach_mode {
     pub const SOURCE_WITH_TARGET_YAW: u8 = 5;
     /// Two-point basis from the target point to the caster point.
     pub const TARGET_TO_SOURCE: u8 = 6;
+    /// The full world matrix of the caster's source reference: the posed joint matrix times
+    /// the reference record's rotation and offset, so the frame turns with the joint. It is
+    /// not a weapon point
+    /// (docs/waypoint-activation-scheduler-observations-20261129.json rule 2).
+    pub const SOURCE_REFERENCE_MATRIX: u8 = 9;
 }
 
 // research/xim ParticleInitializers.kt — the StandardParticleSetup renderStateFlags u16
@@ -6002,7 +6007,7 @@ mod tests {
         assert_eq!(contact.attach_eid, 0);
 
         let weapon = parse(0x0409 | (7 << ATTACH_EID_LOW_SHIFT), 0);
-        assert_eq!(weapon.attach_type, AttachType::SourceActorWeapon);
+        assert_eq!(weapon.attach_type, AttachType::SourceReferenceMatrix);
         assert_eq!(weapon.attach_mode, 9);
         assert_eq!(weapon.attach_eid, 7);
         let high = parse(

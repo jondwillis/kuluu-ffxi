@@ -36,6 +36,8 @@ mod control_flow;
 #[cfg(not(target_arch = "wasm32"))]
 mod death;
 #[cfg(test)]
+mod event_routine_tests;
+#[cfg(test)]
 mod model_condition_tests;
 mod routine_tasks;
 use control_flow::{Branches, Guard};
@@ -613,6 +615,13 @@ impl ActiveSchedulers {
         self.routines
             .iter()
             .any(|r| r.instance == instance && r.item_motion)
+    }
+
+    /// Whether the routine instance `instance` was started by an event cue.
+    pub fn runs_event_cue(&self, instance: u64) -> bool {
+        self.routines
+            .iter()
+            .any(|r| r.instance == instance && r.cutscene_motion_actor.is_some())
     }
 
     /// The effect DAT assets of the routine instance `instance`, when it was dispatched with them.
@@ -2792,6 +2801,27 @@ pub fn dispatch_motion_stages(
     mut q_actors: Query<&mut crate::ffxi_actor_render::FfxiRenderActor>,
 ) {
     for ev in events.read() {
+        let event_routine = || {
+            q_scheds
+                .get(ev.actor)
+                .is_ok_and(|s| s.runs_event_cue(ev.identity.routine_instance))
+        };
+        // An event routine that starts on an actor ends the hold an earlier one left on it: the
+        // Waypoint's held activation pose blends back to idle when `stp0` starts, 40 frames
+        // before `stp0` plays its own motion
+        // (docs/waypoint-activation-scheduler-observations-20261129.json rule 4). The first stage
+        // of a flattened routine is its own start marker.
+        if ev.stage.stage.kind == StageKind::StartRoutineMarker
+            && ev.identity.stage_slot == 0
+            && event_routine()
+        {
+            for &child in q_children.get(ev.actor).into_iter().flatten() {
+                if let Ok(mut actor) = q_actors.get_mut(child) {
+                    actor.release_unlimited_motion();
+                }
+            }
+            continue;
+        }
         if ev.stage.stage.kind != StageKind::Motion {
             continue;
         }
@@ -2800,6 +2830,7 @@ pub fn dispatch_motion_stages(
         let item_motion = q_scheds
             .get(ev.actor)
             .is_ok_and(|s| s.runs_item_tasks(ev.identity.routine_instance));
+        let event_motion = event_routine();
         // research/xim EffectRoutineInterpolatedEffects.kt SkeletonAnimationInstance animationDirs — a skill's body motion is
         // resolved against the skill DAT's own clips first, then the caster's animation
         // directories. The skill DAT's clips ride on the routine (or on the tracked entity's
@@ -2836,6 +2867,8 @@ pub fn dispatch_motion_stages(
                 };
                 if item_motion {
                     actor.begin_item_motion(clip, motion);
+                } else if event_motion {
+                    actor.begin_event_motion(clip, motion);
                 } else {
                     actor.begin_completion_motion(clip, motion);
                 }
@@ -4489,6 +4522,14 @@ pub fn advance_cutscene_walks(
 /// CutsceneEnded (and the zone/disconnect belt-and-braces, mirroring drain_cutscene_events):
 /// release every entity this cutscene moved back to its last server-authored position and
 /// drop the pending walks.
+///
+/// The event end does not cut an event routine that is still running: the Waypoint's `stp0`
+/// starts when the menu result is chosen, before the end, and plays on after it
+/// (docs/waypoint-activation-scheduler-observations-20261129.json rule 4). A cue's place in the
+/// event log does not separate the two cases, because `stp0`'s cue precedes the end there too.
+/// So CutsceneEnded removes only the event routines that have run their last stage, and drops
+/// the held pose only of an actor that no running event routine owns. A zone change or a
+/// disconnect removes every event routine and pose.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn release_cutscene_actors(
     events: Res<crate::snapshot::EventLog>,
@@ -4500,7 +4541,7 @@ pub fn release_cutscene_actors(
     mut table: ResMut<crate::entity_table::EntityTable>,
     q_hidden: Query<Entity, With<CutsceneHidden>>,
     q_faded: Query<Entity, With<crate::ffxi_actor_render::CutsceneTranspar>>,
-    q_scheds: Query<(Entity, &ActiveSchedulers), With<WorldEntity>>,
+    mut q_scheds: Query<(Entity, &mut ActiveSchedulers), With<WorldEntity>>,
     q_children: Query<&Children>,
     mut q_actors: Query<&mut crate::ffxi_actor_render::FfxiRenderActor>,
     mut commands: Commands,
@@ -4508,32 +4549,51 @@ pub fn release_cutscene_actors(
     let total = events.pushed_total;
     let first_global = total.saturating_sub(events.recent.len() as u64);
     let mut ended = false;
+    let mut reset = false;
     for g in (*cursor).max(first_global)..total {
         match &events.recent[(g - first_global) as usize] {
-            kuluu_snapshot::ViewerEvent::CutsceneEnded
-            | kuluu_snapshot::ViewerEvent::ZoneChanged { .. }
-            | kuluu_snapshot::ViewerEvent::Disconnected { .. } => ended = true,
+            kuluu_snapshot::ViewerEvent::CutsceneEnded => ended = true,
+            kuluu_snapshot::ViewerEvent::ZoneChanged { .. }
+            | kuluu_snapshot::ViewerEvent::Disconnected { .. } => reset = true,
             _ => {}
         }
     }
     *cursor = total;
-    if !ended {
+    if !ended && !reset {
         return;
     }
     table.clear_cutscene_shown();
     // A cutscene cast's Motion stage owns the caster's pose (the gate guard's
-    // Signet arm-raise, research/XiEvents/OpCodes/0x0073.md). The event
-    // ending must release it: stop the routine so its Motion stage cannot
-    // re-arm the pose, and drop the held action so the pose pass falls back
-    // to idle on its next run. This runs even when no entity was touched
-    // (the cast does not move the guard), so it precedes the touched-only
-    // position reset below.
-    for (entity, scheds) in q_scheds.iter() {
+    // Signet arm-raise, research/XiEvents/OpCodes/0x0073.md, unverified). When
+    // the event ends with its routine finished, the held action goes and the
+    // pose pass falls back to idle on its next run. This runs even when no
+    // entity was touched (the cast does not move the guard), so it precedes the
+    // touched-only position reset below.
+    for (entity, mut scheds) in q_scheds.iter_mut() {
         if !scheds
             .routines
             .iter()
             .any(|r| r.cutscene_motion_actor.is_some())
         {
+            continue;
+        }
+        if reset {
+            commands
+                .entity(entity)
+                .remove::<(ActiveSchedulers, ActionAssets, ActionTarget)>();
+        } else {
+            // The component stays even when this empties it: a routine an event cue queued this
+            // frame may still land in it, and `tick_active_schedulers` removes an empty one.
+            scheds
+                .routines
+                .retain(|r| r.cutscene_motion_actor.is_none() || !r.finished());
+        }
+        let event_routine_runs = !reset
+            && scheds
+                .routines
+                .iter()
+                .any(|r| r.cutscene_motion_actor.is_some());
+        if event_routine_runs {
             continue;
         }
         if let Ok(children) = q_children.get(entity) {
@@ -4543,9 +4603,6 @@ pub fn release_cutscene_actors(
                 }
             }
         }
-        commands
-            .entity(entity)
-            .remove::<(ActiveSchedulers, ActionAssets, ActionTarget)>();
     }
     if state.is_empty() {
         return;
@@ -6104,6 +6161,9 @@ impl Plugin for SchedulerRuntimePlugin {
                     release_cutscene_actors,
                 )
                     .chain()
+                    // An event routine whose cue arrived with the end must be in place before
+                    // the end decides what to remove.
+                    .after(poll_action_dat_tasks)
                     .after(crate::combat_stance::predict_entities_system)
                     .after(crate::combat_stance::ground_remote_movers_system),
             );
@@ -7098,6 +7158,7 @@ mod tests {
         TimedStage {
             frame,
             stage: SchedulerStage {
+                hand_off_to: None,
                 animation_mode: None,
                 hand: None,
                 stage_words: ffxi_dat::scheduler::SYNTHESIZED_STAGE_WORDS,
