@@ -5190,9 +5190,9 @@
    "scenario": "Weather particles: snow and Blizzards",
    "status": "different",
    "bead": "kuluu-next-fk50.72",
-   "evidence": "docs/weather-blizzards-paired-retrial-observations-20261129.json; artifacts/fk50.64-r21/pair-a-timeline.png, series-summary.json (paired live re-trial 2026-11-29, implement-6500-r21, Kuluu 544e53b1); fix check artifacts/fk50.52-6500/rep64 (Kuluu c2200b1b, main 6e6ca3bd tree)",
+   "evidence": "docs/weather-blizzards-byte-space-retrial-observations-20261129.json (artifacts/fk50.72-r27); earlier docs/weather-blizzards-paired-retrial-observations-20261129.json",
    "reason_class": "needs-fix",
-   "reason": "2026-11-29 paired re-trial (r21): onset follows the linear fade weight, the outgoing sheet is removed when the incoming fade ends, the sheet stays after an unshipped weather 0, and colour is within about 10 levels. Settled sheet strength differs: Kuluu p90 0.49-0.57 against 0.32-0.40, median 0.24-0.27 against 0.11-0.19, snow greyed by up to 19 levels (kuluu-next-fk50.72). The repeat-transition and weather-0 darkening defects found in this trial were fixed in 6e6ca3bd and checked in Kuluu only.",
+   "reason": "Paired re-trial after the byte-space particle pass (Kuluu db4bd3bb, tree b46c5f83), Vana 10:01, same 0x057 offsets: settled p90 0.36-0.43 vs reference 0.27-0.40 (was 0.49-0.57), median 0.15-0.18 vs 0.08-0.11, snow min within 5 levels in 2 of 3 runs, colour within 5 levels. Sheet still too strong; run b overshoots just after the fade.",
    "identity": "november"
   },
   {
