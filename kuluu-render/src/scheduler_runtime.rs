@@ -887,6 +887,9 @@ pub struct MmbSpriteMesh {
     pub normals: Vec<[f32; 3]>,
 
     pub texture_name: String,
+    /// Half the model-local bounding box from the MMB header, zero when the header has none.
+    /// Its length is the radius the particle distance fade adds to the camera distance.
+    pub bounds_half_extent: [f32; 3],
 }
 
 #[derive(Component, Debug, Clone, Default)]
@@ -1613,6 +1616,12 @@ fn mmb_sprite_mesh(data: &[u8]) -> Option<MmbSpriteMesh> {
     if positions.is_empty() || indices.is_empty() {
         return None;
     }
+    let bounds_half_extent = ffxi_dat::mmb::MmbHeader::parse(&dec)
+        .ok()
+        .and_then(|header| header.local_bounds())
+        .map_or([0.0; 3], |(lo, hi)| {
+            std::array::from_fn(|i| (hi[i] - lo[i]) / 2.0)
+        });
     Some(MmbSpriteMesh {
         positions,
         uvs,
@@ -1620,6 +1629,7 @@ fn mmb_sprite_mesh(data: &[u8]) -> Option<MmbSpriteMesh> {
         normals,
         indices,
         texture_name,
+        bounds_half_extent,
     })
 }
 

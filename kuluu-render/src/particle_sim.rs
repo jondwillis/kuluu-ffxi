@@ -717,6 +717,11 @@ struct LiveGenerator {
     // camera-to-particle in true world space, so the particle's local-frame position passes
     // through it before the distance is taken.
     entity_world: GlobalTransform,
+    /// Half the linked resource's local bounding box. The sec3 0x2E fade measures from the
+    /// camera to the element origin plus this extent's length after the element's scale.
+    /// Only the MMB fallback mesh supplies it; other link kinds keep zero until their radius
+    /// source is observed.
+    bounds_half_extent: Vec3,
     // The owning parent of a child generator: index into ParticleSimulator::generators plus the
     // id of the parent particle. None for top-level generators (research/xim Particle.kt —
     // children live on their parent particle and die with it).
@@ -964,6 +969,7 @@ impl LiveGenerator {
             model_fit: Vec3::ONE,
             setup_position: Vec3::ZERO,
             entity_world: GlobalTransform::IDENTITY,
+            bounds_half_extent: Vec3::ZERO,
             parent: None,
             anchor: None,
             child_factories: Vec::new(),
@@ -2342,8 +2348,17 @@ pub fn spawn_zone_particle_generator(
         .id();
 
     let child_factories = resolve_child_factories(&def, assets, global, NO_LOCAL_DIR, images, mats);
+    let bounds_half_extent = match draw_path {
+        D3mDrawPath::Mmb | D3mDrawPath::MmbUntextured => assets
+            .mmbs
+            .get(&def.mesh_id)
+            .or_else(|| global.and_then(|g| g.mmbs.get(&def.mesh_id)))
+            .map_or(Vec3::ZERO, |mmb| Vec3::from_array(mmb.bounds_half_extent)),
+        _ => Vec3::ZERO,
+    };
     sim.generators.push(LiveGenerator {
         auto_run: true,
+        bounds_half_extent,
         orientation: particle_orientation(&def),
         camera_relative: opts.camera_relative,
         emit_culled: def.emit_cull.is_some(),
@@ -4390,10 +4405,21 @@ fn quantized(v: f32, quantum: f32) -> i32 {
 // sec3 0x2E DrawDistanceUpdater's per-frame alpha multiplier from camera-to-particle distance;
 // 1.0 for a generator that carries no updater (research/xim ParticleUpdaters.kt
 // DrawDistanceUpdater — the multiplier lands on the element's colour alpha).
-fn draw_distance_alpha(g: &LiveGenerator, world_pos: Vec3, cam_pos: Vec3) -> f32 {
+/// The sec3 0x2E fade of one element at `world_pos`. The reference distance is the camera
+/// distance plus the linked resource's bounding radius after the element's scale
+/// (docs/port-water-draw-observations-20261129.json, observations.distance_fade).
+fn draw_distance_alpha(
+    g: &LiveGenerator,
+    draw: &ParticleDraw,
+    world_pos: Vec3,
+    cam_pos: Vec3,
+) -> f32 {
     match (g.def.draw_distance_near, g.def.draw_distance_far) {
         (Some(near), Some(far)) => {
-            crate::rumble::distance_falloff(cam_pos.distance(world_pos), near, far)
+            let axial = is_axial_camera_billboard(g);
+            let scale = draw.scale.extend(depth_scale(g, axial, draw));
+            let radius = (g.bounds_half_extent * scale).length();
+            crate::rumble::distance_falloff(cam_pos.distance(world_pos) + radius, near, far)
         }
         _ => 1.0,
     }
@@ -4417,7 +4443,8 @@ fn mesh_key(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock) -> MeshK
                 let draw = particle_draw(g, p, clock);
                 // sec3 0x2E: the key quantizes the same falloff-multiplied alphas rebuild_mesh
                 // draws, so a camera move that fades an element by one colour step rebuilds.
-                let m = draw_distance_alpha(g, g.entity_world.transform_point(draw.world), cam.pos);
+                let world = g.entity_world.transform_point(draw.world);
+                let m = draw_distance_alpha(g, &draw, world, cam.pos);
                 ParticleKey {
                     world: draw.world.to_array().map(spatial),
                     flipbook_frame: draw.flipbook_frame,
@@ -4618,7 +4645,8 @@ fn rebuild_mesh(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock, mesh
         // it at zero (research/XIClient/src/XIClient/source/World/Generator/CYyGenerator.cpp
         // CYyGenerator::ElemIdle case 0x2E; research/xim ParticleUpdaters.kt
         // DrawDistanceUpdater — drawDistanceCulled skips the element in the draw list).
-        let m = draw_distance_alpha(g, g.entity_world.transform_point(draw.world), cam.pos);
+        let world = g.entity_world.transform_point(draw.world);
+        let m = draw_distance_alpha(g, &draw, world, cam.pos);
         if m == 0.0 {
             continue;
         }
@@ -5252,6 +5280,7 @@ mod tests {
             model_fit: Vec3::ONE,
             setup_position: Vec3::ZERO,
             entity_world: GlobalTransform::IDENTITY,
+            bounds_half_extent: Vec3::ZERO,
             parent: None,
             anchor: None,
             child_factories: Vec::new(),
@@ -7165,6 +7194,41 @@ mod tests {
             &mut mesh,
         );
         assert!(count(&mesh) > 0, "empty rebuild must not be zero-length");
+    }
+
+    // The reference 0x2E distance adds the linked resource's bounding radius after the
+    // element scale (docs/port-water-draw-observations-20261129.json): an element 10 units
+    // away with a 3-4-5 half extent at scale 1 fades as one 15 units away.
+    #[test]
+    fn draw_distance_adds_the_scaled_bounding_radius() {
+        let mut d = def(120.0, 1.0, 1);
+        d.camera_billboard = false;
+        d.continuous = true;
+        d.draw_distance_near = Some(10.0);
+        d.draw_distance_far = Some(20.0);
+        let mut g = live(d, 1000.0);
+        advance(&mut g, 1.0);
+        let draw = particle_draw(&g, &g.particles[0], &CelestialClock::default());
+        let at = |g: &LiveGenerator, x: f32| {
+            draw_distance_alpha(g, &draw, Vec3::new(x, 0.0, 0.0), Vec3::ZERO)
+        };
+        assert_eq!(at(&g, 10.0), 1.0);
+        g.bounds_half_extent = Vec3::new(3.0, 0.0, 4.0) / draw.scale.extend(1.0);
+        assert!((at(&g, 10.0) - 0.5).abs() < 1e-5);
+        assert_eq!(at(&g, 15.0), 0.0);
+    }
+
+    // DAT 332 (Port San d'Oria) sea ripple sheets: the reference fade fit a 28.79 radius per
+    // unit scale, the half-diagonal of the sea MMB header bounds.
+    #[test]
+    fn real_dat_port_sea_sheet_radius_is_the_mmb_half_diagonal() {
+        let Some(assets) = retail_assets(332) else {
+            return;
+        };
+        let def = assets.particle_defs.get(b"sea1").expect("t_sa ships sea1");
+        let mmb = assets.mmbs.get(&def.mesh_id).expect("sea1 links an MMB");
+        let radius = Vec3::from_array(mmb.bounds_half_extent).length();
+        assert!((radius - 28.79).abs() < 0.01, "radius {radius}");
     }
 
     // sec3 0x2E DrawDistanceUpdater: the element's alpha fades linearly from full at `near`
