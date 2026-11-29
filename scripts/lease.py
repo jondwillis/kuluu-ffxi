@@ -6,17 +6,26 @@ the trial server clock, and build directories. A lease records who holds a
 resource and until when. Leases are advisory: they prevent collisions between
 cooperating agents, not misuse.
 
-State lives in the Git common directory, so every worktree of this repository
-sees the same leases. Expired leases are ignored and pruned on the next write.
+Build directories and ports belong to one machine. Their leases live in the Git
+common directory, so every worktree on this machine sees them. Every other lease,
+such as trial accounts, the server clock, weather, re-trial families, and sessions,
+names a resource that all machines share. Those leases live in one document on the
+shared Dolt server named in `.beads/metadata.json`, database `kuluu_coord`.
+A write replaces that document only if no other machine changed it since the read;
+otherwise the command runs again. Expired leases are ignored and pruned on the next write.
 """
 
 import argparse
+import base64
 import contextlib
 import fcntl
+import io
 import json
 import os
 from pathlib import Path
+import random
 import re
+import shutil
 import signal
 import socket
 import subprocess
@@ -52,24 +61,160 @@ def seconds(text):
     return int(match.group(1)) * UNITS[match.group(2)]
 
 
+def is_local(resource):
+    """True for resources that exist once per machine: build directories and ports."""
+    return resource.startswith("build:") or PORT_RESOURCE.search(resource) is not None
+
+
+class Conflict(Exception):
+    """Another machine changed the shared leases between this command's read and write."""
+
+
+class Unavailable(Exception):
+    """The shared lease store cannot be reached."""
+
+
+class FileStore:
+    """Shared leases in a local file: tests, and checkouts that use embedded Beads."""
+
+    def __init__(self, directory):
+        self.path = directory / "shared-leases.json"
+
+    def load(self):
+        try:
+            data = json.loads(self.path.read_text())
+            return data["version"], data["leases"]
+        except (OSError, ValueError, KeyError):
+            return 0, {}
+
+    def save(self, version, leases):
+        # The caller holds the local registry lock, which serializes writers on this machine.
+        if self.load()[0] != version:
+            raise Conflict
+        temporary = self.path.with_suffix(".tmp")
+        temporary.write_text(json.dumps({"version": version + 1, "leases": leases}, indent=2, sort_keys=True) + "\n")
+        temporary.replace(self.path)
+
+
+class DoltStore:
+    """Shared leases as one JSON document on the Beads Dolt server, replaced by compare-and-swap."""
+
+    DATABASE, NAME = "kuluu_coord", "leases"
+
+    def __init__(self, metadata):
+        self.host = metadata["dolt_server_host"]
+        port_file = ROOT / ".beads/dolt-server.port"
+        self.port = int(port_file.read_text().strip()) if port_file.exists() else 3307
+        self.user = metadata.get("dolt_server_user", "root")
+
+    def password(self):
+        if os.environ.get("BEADS_DOLT_PASSWORD"):
+            return os.environ["BEADS_DOLT_PASSWORD"]
+        section, found = f"[{self.host}:{self.port}]", False
+        path = Path.home() / ".config/beads/credentials"
+        for line in path.read_text().splitlines() if path.exists() else []:
+            line = line.strip()
+            if line.startswith("["):
+                found = line == section
+            elif found and line.startswith("password="):
+                return line.removeprefix("password=")
+        raise Unavailable(f"no password for {section} in {path}")
+
+    def query(self, sql):
+        dolt = shutil.which("dolt") or str(Path.home() / ".local/bin/dolt")
+        command = [dolt, "--host", self.host, "--port", str(self.port), "--user", self.user, "--no-tls",
+                   "--use-db", self.DATABASE, "sql", "-r", "json", "-q", sql]
+        try:
+            result = subprocess.run(command, capture_output=True, text=True, timeout=20,
+                                    env={**os.environ, "DOLT_CLI_PASSWORD": self.password()})
+        except (OSError, subprocess.TimeoutExpired) as error:
+            raise Unavailable(f"dolt client failed: {error}") from error
+        if result.returncode:
+            message = result.stderr.strip() or result.stdout.strip()
+            # Dolt rejects the later of two concurrent writes to one row.
+            if "conflict" in message.lower():
+                raise Conflict
+            raise Unavailable(message)
+        return [json.loads(line).get("rows", []) for line in result.stdout.splitlines() if line.startswith("{")]
+
+    def load(self):
+        rows = self.query(f"SELECT version, doc FROM docs WHERE name = '{self.NAME}'")[0]
+        if not rows:
+            return 0, {}
+        return int(rows[0]["version"]), json.loads(rows[0]["doc"])
+
+    def save(self, version, leases):
+        doc = base64.b64encode(json.dumps(leases, sort_keys=True).encode()).decode()
+        results = self.query(
+            f"INSERT IGNORE INTO docs VALUES ('{self.NAME}', 0, '{{}}'); "
+            f"UPDATE docs SET doc = FROM_BASE64('{doc}'), version = version + 1 "
+            f"WHERE name = '{self.NAME}' AND version = {int(version)}; SELECT ROW_COUNT() AS n")
+        if int(results[-1][0]["n"]) != 1:
+            raise Conflict
+
+
+def shared_store(directory):
+    if not os.environ.get("KULUU_LEASE_DIR"):
+        try:
+            metadata = json.loads((ROOT / ".beads/metadata.json").read_text())
+        except (OSError, ValueError):
+            metadata = {}
+        if metadata.get("dolt_mode") == "server" and metadata.get("dolt_server_host"):
+            return DoltStore(metadata)
+    return FileStore(directory)
+
+
 @contextlib.contextmanager
 def locked_state(directory, *, write=True):
-    """Yield the unexpired leases under the registry lock. A reader passes `write=False` and changes nothing."""
+    """Yield every unexpired lease, local and shared, under the local registry lock.
+
+    A reader passes `write=False` and changes nothing. A writer's shared changes are saved by
+    compare-and-swap and raise `Conflict` when another machine wrote first; `main` then reruns
+    the command. When the shared store is unreachable, local leases still work, and changing a
+    shared lease fails with `Unavailable` instead of granting it unseen by other machines.
+    """
     directory.mkdir(parents=True, exist_ok=True)
     with open(directory / "leases.lock", "a+") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         path = directory / "leases.json"
         try:
-            state = json.loads(path.read_text()) if path.exists() else {}
+            local = json.loads(path.read_text()) if path.exists() else {}
         except json.JSONDecodeError:
-            state = {}
+            local = {}
+        store = shared_store(directory)
+        try:
+            version, shared = store.load()
+            reachable = True
+        except Unavailable as error:
+            version, shared, reachable = 0, {}, False
+            print(f"warning: shared leases unavailable: {error}", file=sys.stderr)
         now = time.time()
-        state = {name: lease for name, lease in state.items() if lease["expires"] > now}
+        live = {name: lease for name, lease in local.items() if lease["expires"] > now}
+        # The local file also mirrors shared leases for older copies of this script in other worktrees.
+        # A shared lease without the mirror flag was recorded locally, by an older copy or before the
+        # shared store existed; it moves to the shared store on the next write.
+        mirrored = {name: lease for name, lease in live.items() if lease.get("mirror")}
+        legacy = {name: lease for name, lease in live.items() if not is_local(name) and not lease.get("mirror")}
+        local = {name: lease for name, lease in live.items() if is_local(name)}
+        shared = {name: lease for name, lease in shared.items()
+                  if isinstance(lease, dict) and lease.get("expires", 0) > now and not is_local(name)}
+        state = {**local, **legacy, **shared}
         yield state
         if not write:
             return
+        new_shared = {name: lease for name, lease in state.items() if not is_local(name)}
+        keep_locally = {name: lease for name, lease in state.items() if is_local(name)}
+        if not reachable:
+            if new_shared != {**legacy, **shared}:
+                raise Unavailable("cannot change shared leases while the shared store is unreachable")
+            keep_locally.update(mirrored)
+            keep_locally.update(legacy)
+        else:
+            if new_shared != shared:
+                store.save(version, new_shared)
+            keep_locally.update({name: {**lease, "mirror": True} for name, lease in new_shared.items()})
         temporary = path.with_suffix(".tmp")
-        temporary.write_text(json.dumps(state, indent=2, sort_keys=True) + "\n")
+        temporary.write_text(json.dumps(keep_locally, indent=2, sort_keys=True) + "\n")
         temporary.replace(path)
 
 
@@ -337,7 +482,31 @@ def main(argv=None):
         parser.error("acquire needs resources or --pool")
     if args.command in {"acquire", "release", "renew", "clear"} and not args.owner:
         parser.error("set --owner or BEADS_ACTOR")
-    return args.handler(args)
+    return run(args)
+
+
+def run(args, attempts=6):
+    """Run the command, and rerun it when another machine changed the shared leases first.
+
+    Output is held until an attempt succeeds, so a rerun does not print twice.
+    """
+    for attempt in range(attempts):
+        out, err = io.StringIO(), io.StringIO()
+        try:
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                code = args.handler(args)
+        except Conflict:
+            time.sleep(random.uniform(0.1, 0.4) * (attempt + 1))
+            continue
+        except Unavailable as error:
+            sys.stderr.write(err.getvalue())
+            print(f"shared lease store unavailable: {error}", file=sys.stderr)
+            return 4
+        sys.stdout.write(out.getvalue())
+        sys.stderr.write(err.getvalue())
+        return code
+    print("shared leases kept changing; try again", file=sys.stderr)
+    return EXIT_HELD
 
 
 if __name__ == "__main__":

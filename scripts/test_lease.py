@@ -128,3 +128,81 @@ class LeaseTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SharedStoreTest(unittest.TestCase):
+    """Machine-local leases stay in leases.json; shared ones go to the shared store."""
+
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory()
+        self.path = Path(self.directory.name)
+        self.env = mock.patch.dict(os.environ, {"KULUU_LEASE_DIR": self.directory.name}, clear=False)
+        self.env.start()
+
+    def tearDown(self):
+        self.env.stop()
+        self.directory.cleanup()
+
+    def run_lease(self, *argv):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = lease.main(list(argv))
+        return code, out.getvalue(), err.getvalue()
+
+    def stores(self):
+        """Return (machine-local names, mirrored names, shared names)."""
+        local = json.loads((self.path / "leases.json").read_text())
+        shared = json.loads((self.path / "shared-leases.json").read_text())["leases"]
+        return ({n for n, l in local.items() if not l.get("mirror")},
+                {n for n, l in local.items() if l.get("mirror")}, set(shared))
+
+    def test_resources_split_by_kind(self):
+        for resource in ["build:idx-pool-1", "reference-port:54300", "account:a", "server-clock", "session:x"]:
+            self.assertEqual(self.run_lease("acquire", resource, "--owner", "one")[0], 0)
+        local, mirrored, shared = self.stores()
+        self.assertEqual(local, {"build:idx-pool-1", "reference-port:54300"})
+        self.assertEqual(shared, {"account:a", "server-clock", "session:x"})
+        self.assertEqual(mirrored, shared)
+
+    def test_released_shared_lease_is_not_resurrected_from_its_mirror(self):
+        self.run_lease("acquire", "account:a", "--owner", "one")
+        self.run_lease("release", "account:a", "--owner", "one")
+        self.assertEqual(self.stores(), (set(), set(), set()))
+        # Another machine releasing it leaves a stale mirror here; it must not count as held.
+        self.run_lease("acquire", "account:a", "--owner", "one")
+        (self.path / "shared-leases.json").write_text(json.dumps({"version": 99, "leases": {}}))
+        self.assertEqual(self.run_lease("acquire", "account:a", "--owner", "two")[0], 0)
+
+    def test_legacy_local_shared_lease_moves_to_shared_store(self):
+        held = {"owner": "old", "note": "", "acquired": 0, "expires": 4e9, "host": "h", "pid": 1}
+        (self.path / "leases.json").write_text(json.dumps({"account:a": held}))
+        self.assertEqual(self.run_lease("acquire", "account:a", "--owner", "new")[0], lease.EXIT_HELD)
+        self.run_lease("acquire", "server-clock", "--owner", "new")
+        local, _, shared = self.stores()
+        self.assertEqual(local, set())
+        self.assertEqual(shared, {"account:a", "server-clock"})
+
+    def test_conflict_reruns_without_duplicate_output(self):
+        original = lease.FileStore.save
+        calls = []
+
+        def save_once_conflicting(store, version, leases):
+            calls.append(version)
+            if len(calls) == 1:
+                raise lease.Conflict
+            return original(store, version, leases)
+
+        with mock.patch.object(lease.FileStore, "save", save_once_conflicting):
+            code, out, _ = self.run_lease("acquire", "account:a", "--owner", "one")
+        self.assertEqual((code, out), (0, "account:a\n"))
+        self.assertEqual(len(calls), 2)
+
+    def test_unreachable_store_refuses_shared_but_allows_local(self):
+        def unavailable(store):
+            raise lease.Unavailable("down")
+
+        with mock.patch.object(lease.FileStore, "load", unavailable):
+            self.assertEqual(self.run_lease("acquire", "build:idx-pool-1", "--owner", "one")[0], 0)
+            code, _, err = self.run_lease("acquire", "account:a", "--owner", "one")
+        self.assertEqual(code, 4)
+        self.assertIn("unavailable", err)
