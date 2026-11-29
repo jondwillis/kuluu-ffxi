@@ -322,8 +322,14 @@ pub fn sample_zone_weather(
     // See ZoneWeather::indoor (kuluu-dldr).
     let indoor = false;
     // The `selected` cache re-runs select_records whenever `want` changes, so the
-    // active set reloads on CurrentWeather change as well as zone change.
-    let want = weather_type_fourcc(current_weather.0);
+    // active set reloads on a weather change as well as zone change. The transition
+    // target is the weather the sky shows: a change to a weather the zone does not ship
+    // leaves the previous weather in place, so the raw server weather would select the
+    // wrong records.
+    let want = transition
+        .as_deref()
+        .and_then(WeatherTransition::to)
+        .unwrap_or_else(|| weather_type_fourcc(current_weather.0));
     if zone_weather.selected != Some((want, indoor)) {
         zone_weather.records = select_records(&zone_weather.sets, want, indoor, ZONE_WIDE_AREA);
         zone_weather.selected = Some((want, indoor));
@@ -1084,6 +1090,43 @@ mod tests {
 
     // Dome and environment colours lerp from the outgoing weather's evaluated record to
     // the incoming one's by w.
+    // A change to a weather the zone does not ship keeps the previous weather in the
+    // transition (docs/weather-generator-transition-observations-20261129.json), so the
+    // environment keeps its records too instead of falling back to some other set.
+    #[test]
+    fn records_follow_the_transition_target_not_an_unshipped_server_weather() {
+        use crate::weather_transition::WeatherTransition;
+        let (snow, bliz) = (*b"snow", *b"bliz");
+        let set = |colour: [f32; 4]| ffxi_dat::weather::WeatherSet {
+            outdoor: vec![WeatherRecord {
+                skybox_colors: [colour; 8],
+                ..Default::default()
+            }],
+            ..Default::default()
+        };
+        let mut sets = ZoneWeatherSets::default();
+        sets.by_type.insert(snow, set([0.9, 0.9, 0.9, 1.0]));
+        sets.by_type.insert(bliz, set([0.3, 0.3, 0.4, 1.0]));
+        let mut transition = WeatherTransition::default();
+        transition.snap(bliz);
+
+        let mut app = App::new();
+        app.insert_resource(ZoneWeather {
+            sets,
+            ..Default::default()
+        })
+        .insert_resource(crate::vana_time::VanaClock::anchored_at_hour(12.0))
+        .insert_resource(transition)
+        .insert_resource(crate::weather_fx::CurrentWeather(None))
+        .add_systems(Update, sample_zone_weather);
+        app.update();
+        let zone_weather = app.world().resource::<ZoneWeather>();
+        assert_eq!(
+            zone_weather.current.unwrap().skybox_colors[0],
+            [0.3, 0.3, 0.4, 1.0]
+        );
+    }
+
     #[test]
     fn dome_colours_lerp_between_the_weathers_by_the_transition_weight() {
         use crate::weather_transition::WeatherTransition;

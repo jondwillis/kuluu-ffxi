@@ -152,6 +152,16 @@ impl WeatherParticles {
         }
     }
 
+    /// Whether `weather` has a container in this zone without a running set. A weather
+    /// whose set was removed after an earlier fade is built again when it returns.
+    fn needs_build(&self, weather: WeatherTypeId) -> bool {
+        match self.resolved.get(&weather) {
+            None => true,
+            Some(None) => false,
+            Some(Some(container)) => !self.sets.iter().any(|set| set.container == *container),
+        }
+    }
+
     /// Removes and returns the sets whose container no longer appears in `weights`.
     ///
     /// Membership, not a positive weight, keeps a set: an incoming weather holds weight 0
@@ -270,7 +280,7 @@ fn sync_weather_particles(
     let missing: Vec<WeatherTypeId> = transition
         .weights()
         .map(|(weather, _)| weather)
-        .filter(|weather| !store.resolved.contains_key(weather))
+        .filter(|weather| store.needs_build(*weather))
         .collect();
     if !missing.is_empty() {
         build_weather_sets(&mut store, &missing, file_id, &dat_root, &mut spawner);
@@ -634,6 +644,15 @@ pub(crate) mod tests {
             [snow]
         );
         assert_eq!(store.sets[0].container, bliz);
+
+        // Snow returns later in the same zone: its set was removed, so it is built again.
+        assert!(store.needs_build(snow));
+        assert!(!store.needs_build(bliz));
+        store.resolved.insert(*b"none", None);
+        assert!(
+            !store.needs_build(*b"none"),
+            "a tag the zone lacks is not re-read"
+        );
     }
 
     // The setup dwords the reference trial read (Bead kuluu-next-fk50.65): the sand and blizzard
