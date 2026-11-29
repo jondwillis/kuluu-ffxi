@@ -1,0 +1,40 @@
+{
+ "date": "2026-11-28",
+ "scope": "Red Mog Pell exchange for one Echad ring, including equipment query and confirmation.",
+ "reference": {
+  "pin": "4cb22de",
+  "game": "30261102_0",
+  "manifest": "build/reference-november/build/milestone-evidence/launches/baseline-1ys7li34/runtime/reference-profile.json",
+  "log": "artifacts/survey-root-42/pell47-reference.log",
+  "settings": "baseline, 1280x720, 30 fps requested, no-device audio, empty texture and DAT overrides, control addon",
+  "frames": [
+   "artifacts/survey-root-42/pell47-ref-traded.png",
+   "artifacts/survey-root-42/pell47-ref-menu.png",
+   "artifacts/survey-root-42/pell47-ref-equipment.png",
+   "artifacts/survey-root-42/pell47-ref-confirm.png",
+   "artifacts/survey-root-42/pell47-ref-yesno.png",
+   "artifacts/survey-root-42/pell47-ref-receipt.png"
+  ]
+ },
+ "kuluu": {
+  "binary_sha256": "be28b1e6ca019a18a9a9dc2a956dee938606057dfe0d600165e44b6fe1c2569c",
+  "source_commit": "2d765263f3228f6b422d536288292ca01a0159fa",
+  "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "identity": "artifacts/survey-root-43/pell47/identity.json",
+  "settings": "artifacts/survey-root-43/pell47/effective-graphics.json",
+  "frames": [
+   "artifacts/survey-root-43/pell47/trade.png",
+   "artifacts/survey-root-43/pell47/menu.png",
+   "artifacts/survey-root-43/pell47/equipment.png",
+   "artifacts/survey-root-43/pell47/confirm.png",
+   "artifacts/survey-root-43/pell47/yesno.png",
+   "artifacts/survey-root-43/pell47/receipt.png"
+  ],
+  "event_trace": "artifacts/survey-root-43/pell47/events.jsonl, event_dialog query_serial 2 and chat_line Obtained: Echad ring"
+ },
+ "fixture": "xi-trial, Surveyfivr char17 and Surveyfivn char18, GM !setbag 80, !additem 8714 1, !pos 70.641 -16 -118.589 232. Both had one red Mog Pell and free space. Snapshot artifacts/survey-root-42/fixture/before-pell47.sql.private SHA256 b0386eb36aced9e445a8d46f035b711f03e95ba8b0e1a07c72ca05731994024c.",
+ "inputs": "Target Festive Moogle 17727622 index134. Reference Commands > Trade > select Pell > OK; Kuluu agent npc_trade with Pell inventory slot31. Advance greeting, choose Equipment, Echad ring, advance text, select You know it, poet., advance.",
+ "observation": "Both show same first category menu and confirmation wording/default. Reference equipment list is lower-left with green ring names and item card during confirmation; Kuluu equipment list is centered with white names and no item card. The difference is needs-fix, associated with existing event-query/card owner kuluu-next-f6s0.28.5, notified in a comment without widening its closure scope.",
+ "outcome": "Reference frame shows Obtained: Echad ring. Kuluu event trace publishes the same chat line; captured receipt frame did not show it, so rendered Kuluu receipt remains unverified. Server inventory readback recorded one item 27556 and no red Pell 8714 for each character. Server state is not client publication.",
+ "limits": "No cancellation, full-inventory refusal, ochre Pell, other equipment or item choices tested."
+}

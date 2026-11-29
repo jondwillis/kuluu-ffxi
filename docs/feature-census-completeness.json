@@ -6,18 +6,50 @@
   "evidence_boundary": "This desk review validates source snapshots and tracker state. Native implementation leads are documented source or historical runtime snapshots, not a new current-build paired trial.",
   "coverage_units": {
     "root_context_entries": 25,
-    "command_groups_with_family_lead": 74,
-    "command_groups_without_family_lead": 135,
+    "command_groups_with_family_lead": 208,
+    "command_groups_without_family_lead": 1,
     "input_rows_tied_to_specific_root": 32,
-    "other_input_rows": 13
+    "other_input_rows": 13,
+    "discovery_audit": {
+      "register": "docs/feature-census-discovery-audit.json",
+      "candidates": 1157,
+      "by_disposition": {
+        "alias": 300,
+        "excluded": 244,
+        "gap": 72,
+        "observed": 482,
+        "shared-mechanism": 59
+      },
+      "by_surface": {
+        "outdoor-commands": 25,
+        "command-names": 283,
+        "menu-help-and-labels": 107,
+        "action-resources": 37,
+        "layout-names": 502,
+        "system-messages": 56,
+        "battle-feedback": 80,
+        "native-composition": 67
+      },
+      "unresolved_owner_beads": [],
+      "command_group_rule": "A command group has a family lead when a scorecard row exercises one of its spellings; /? is the one group without one (open census gap)."
+    }
   },
   "layouts": {
-    "distinct": 499,
-    "current_selected_witnesses": 60,
-    "historical_only": 26,
-    "no_witness_in_bounded_sources": 413,
-    "startup_archive_names": 460,
-    "limit": "Names can identify shared rendering, unrelated state or unused resources. No name-to-feature bijection."
+    "distinct": 502,
+    "current_selected_witnesses": 76,
+    "historical_only": 20,
+    "no_witness_in_bounded_sources": 406,
+    "startup_archive_names": 463,
+    "limit": "Names can identify shared rendering, unrelated state or unused resources. No name-to-feature bijection. Witnesses come from menu identifiers in recorded reference states (October and November) and September telemetry; 20 names have only September witnesses. 30261102_0 adds fe_main, fe_inven and fe_equip to the English menu archive (463 startup names). Aliases bind by name family and FFXiMain.dll literal neighbourhood, not by a captured layout id.",
+    "ffximain_descriptor_literals": 407,
+    "dispositions": {
+      "alias": 245,
+      "excluded": 108,
+      "gap": 21,
+      "observed": 91,
+      "shared-mechanism": 9,
+      "unresolved": 28
+    }
   },
   "geography": "293 named zone IDs in 300 slots. Frozen strict sample plus O10/O11 verifies three October zones; no claim to exhaust every later capture. 271 structural event directories match zone keys across numeric scan. Neither physical visits nor directory matches enumerate event branch outcomes.",
   "ranked_areas": [
@@ -27,8 +59,8 @@
       "named_discovery": "Combat, magic and abilities",
       "executable_observed": "Solo outcomes sampled in both clients; original-only ability, Trust and level-up samples extend coverage.",
       "native_implementation_snapshot": "Engage/disengage, ActionKind casts/job abilities/weapon skills, dynamic lists and authoritative result handling exist.",
-      "paired_limits_and_gates": "The original awarded a seal; paired native victory had no observed item delta. No paired drop-positive recovery loop, in-combat learned skill result or party lot/pass here.",
-      "next_bounded_trial": "Stage a known eligible fighter and capture accrued TP \u2192 named skill \u2192 result; separately resolve the positive loot/recovery fixture.",
+      "paired_limits_and_gates": "The October desk sample did not establish a drop-positive loop. November paired evidence covers solo find/obtain lines, weapon skill use and TP reset, and treasure casket spawn. A continuous paired drop-positive fight through item receipt and recovery still needs an end-to-end capture.",
+      "next_bounded_trial": "Pair a drop-positive ordinary fight through the inventory receipt and recovery. Correlate log, inventory and actor state in each client.",
       "existing_work": [
         {
           "id": "kuluu-next-zdd.29.1",
@@ -219,7 +251,7 @@
   ],
   "completion_gates": [
     "Declare source and language boundaries: 17 families are an index, not an exhaustive game taxonomy. Document unscanned entry points, gated server drives, expansions, gamepad layouts and locale scope.",
-    "Disposition every candidate with source, stable feature ID, alias/exclusion or reason unresolved. 135 command groups still lack a nominated family; absence of a root-menu link is not absence of a feature.",
+    "Disposition every candidate with source, stable feature ID, alias/exclusion or reason unresolved. docs/feature-census-discovery-audit.json covers all eight surfaces (1,157 candidates); 125 remain unresolved with owner Beads (kuluu-next-f6s0.54, kuluu-next-f6s0.25, kuluu-next-f6s0.32.1). Absence of a root-menu link is not absence of a feature.",
     "Record longitudinal branch outcomes, especially role, prior quest, target, refusal, cancellation and transitions. Journal triggers, travel gates and external service eligibility cannot be inferred from labels.",
     "Link each feature to exact-build evidence and independent native/paired status; dirty/source-only implementation cannot substitute for runtime. Prior September captures need dependency reconciliation or replay.",
     "Maintain separate totals for observed semantics versus matched implementation. A spec can be complete for a declared scenario while paired implementation remains open.",
@@ -256,10 +288,10 @@
       "docs/feature-census-zone-event-data.json": "f377812fcc79a0332d71ed399f14a2666261f6f4be76b3b5ad7537d5bcfcefcb",
       "docs/feature-census-zone-visits.json": "19691324bd39bf1cef459ae9a3e667fc785aebc2da6a66c2a7e93820bb604299",
       "docs/feature-census.json": "5f98ac401825fd4477bd7b7e373ed8d54b167a2cfd504ee993e1ffc139b9a576",
-      "docs/feature-census.md": "1a40a4482935dc7440fd13015c203efa6366975e347252b34a50b3ed22b2b53f",
+      "docs/feature-census.md": "79cbfbbd5d3004ce93d4be2c5430e583186478c2c7526cb24b19514c788f34aa",
       "docs/gameplay-coverage.json": "c53b30c9e3cb40dd6ffe63128bcc2843b2da4058af6d64cc8c7687e9eccb8ff0",
       "docs/party-membership-observations.md": "ab39ecccf242265ba9d24e0254c412a0d6fe2a52ce99eb40bf31ef6f1b747ce3"
     },
-    "review_note": "feature-census.md digest identifies the preceding committed text; this session subsequently corrected its bounded combat-panel and citation-audit status. Other source digests matched current files. Tracker statuses independently rechecked before publication."
+    "review_note": "Source digests identify the reviewed files. The overview includes the November baseline and paired combat trials. Recheck tracker status before closing any gap."
   }
 }

@@ -1,0 +1,33 @@
+{
+ "date": "2026-11-28",
+ "scope": "Zandjarl two-jetton Soultrapper list, selected-item card, and one free-slot purchase.",
+ "identity": {
+  "reference_pin": "4cb22de",
+  "game": "30261102_0",
+  "reference_manifest": "build/reference-november/build/milestone-evidence/launches/baseline-4_4i5iul/runtime/reference-profile.json",
+  "reference_log": "artifacts/survey-root-42/pankration-shop44.log",
+  "reference_settings": "baseline, 1280x720, 30fps requested, no-device audio, no texture or DAT overlays, control addon",
+  "kuluu_source_commit": "2d765263f3228f6b422d536288292ca01a0159fa",
+  "kuluu_binary_sha256": "be28b1e6ca019a18a9a9dc2a956dee938606057dfe0d600165e44b6fe1c2569c",
+  "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "kuluu_identity": "artifacts/survey-root-43/kuluu-pank44/identity.json",
+  "kuluu_effective_graphics": "artifacts/survey-root-43/kuluu-pank44/effective-graphics.json"
+ },
+ "fixture": "xi-trial Surveyfivr char17 and Surveyfivn char18; GM !addcurrency jetton 10, !pos -599 0 45 71; Zandjarl 17068528. Both report 10 jettons. Kuluu initially had a full bag; after its refused attempt !setbag 80 provided space and the purchase was repeated with 10 jettons. The reference had a free slot. Snapshot before mutation: artifacts/survey-root-42/fixture/before-shop44.sql.private SHA256 b0386eb36aced9e445a8d46f035b711f03e95ba8b0e1a07c72ca05731994024c.",
+ "inputs": "Interact with Zandjarl; browse wares; choose 2-jetton items, choose Soultrapper, advance confirmation text, choose No. Give me my item!, then advance goodbye.",
+ "list_comparison": {
+  "reference": "artifacts/survey-root-42/pank44-list.png: lower-left query with green item names; artifacts/survey-root-42/pank44-confirm.png: Soultrapper item card above log while confirmation text displays.",
+  "kuluu": "artifacts/survey-root-43/kuluu-pank44/list.png: centered query with white item rows; confirm.png: no item card.",
+  "reason_class": "needs-fix",
+  "owner": "kuluu-next-f6s0.28.5",
+  "limit": "Existing owner was informed in a comment; do not widen its held closure scope."
+ },
+ "purchase": {
+  "reference": "artifacts/survey-root-42/pank44-receipt.png; reference chat log reports Obtained: Soultrapper.",
+  "kuluu": "artifacts/survey-root-43/kuluu-pank44/success.png reports Obtained: Soultrapper.",
+  "server_readback": "After success, char_inventory has item 18721 quantity 1 for each character; char_points.jetton is 8 for each. This readback is server state, not proof of client inventory publication.",
+  "result": "Both show obtained message and server records one item and the same two-jetton debit.",
+  "limit": "No reconnect, repeated purchase, remaining category, or paired refusal tested."
+ },
+ "unpaired": "Kuluu initial attempt while its 30-slot bag was full showed You cannot obtain the Soultrapper. Come back after sorting your inventory. The reference initially had room; this is not a paired refusal."
+}

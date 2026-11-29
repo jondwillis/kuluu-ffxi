@@ -1,0 +1,1420 @@
+{
+ "scenario": "/? with no argument, outdoors",
+ "date": "2026-11-29",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+  "profile": "baseline",
+  "settings_manifest": "build/reference-november/build/milestone-evidence/launches/baseline-_0zr3cqk/runtime/reference-profile.json",
+  "settings": "1280x720, 30 FPS, empty texture and DAT overrides, built-in control addon",
+  "fixture": "Surveyref, standing solo, West Ronfaure, no menu",
+  "input": "chat_send /?",
+  "trace": [
+   {
+    "text": "/?",
+    "seq": 5,
+    "mode": 157
+   },
+   {
+    "text": "/ver",
+    "seq": 6,
+    "mode": 157
+   },
+   {
+    "text": "/say",
+    "seq": 7,
+    "mode": 157
+   },
+   {
+    "text": "/s",
+    "seq": 8,
+    "mode": 157
+   },
+   {
+    "text": "/shout",
+    "seq": 9,
+    "mode": 157
+   },
+   {
+    "text": "/sh",
+    "seq": 10,
+    "mode": 157
+   },
+   {
+    "text": "/yell",
+    "seq": 11,
+    "mode": 157
+   },
+   {
+    "text": "/tell",
+    "seq": 12,
+    "mode": 157
+   },
+   {
+    "text": "/t",
+    "seq": 13,
+    "mode": 157
+   },
+   {
+    "text": "/party",
+    "seq": 14,
+    "mode": 157
+   },
+   {
+    "text": "/p",
+    "seq": 15,
+    "mode": 157
+   },
+   {
+    "text": "/linkshell",
+    "seq": 16,
+    "mode": 157
+   },
+   {
+    "text": "/l",
+    "seq": 17,
+    "mode": 157
+   },
+   {
+    "text": "/linkshell2",
+    "seq": 18,
+    "mode": 157
+   },
+   {
+    "text": "/l2",
+    "seq": 19,
+    "mode": 157
+   },
+   {
+    "text": "/unity",
+    "seq": 20,
+    "mode": 157
+   },
+   {
+    "text": "/u",
+    "seq": 21,
+    "mode": 157
+   },
+   {
+    "text": "/assistj",
+    "seq": 22,
+    "mode": 157
+   },
+   {
+    "text": "/aj",
+    "seq": 23,
+    "mode": 157
+   },
+   {
+    "text": "/assiste",
+    "seq": 24,
+    "mode": 157
+   },
+   {
+    "text": "/ae",
+    "seq": 25,
+    "mode": 157
+   },
+   {
+    "text": "/emote",
+    "seq": 26,
+    "mode": 157
+   },
+   {
+    "text": "/em",
+    "seq": 27,
+    "mode": 157
+   },
+   {
+    "text": "/chatmode",
+    "seq": 28,
+    "mode": 157
+   },
+   {
+    "text": "/cm",
+    "seq": 29,
+    "mode": 157
+   },
+   {
+    "text": "/nominate",
+    "seq": 30,
+    "mode": 157
+   },
+   {
+    "text": "/propose",
+    "seq": 31,
+    "mode": 157
+   },
+   {
+    "text": "/vote",
+    "seq": 32,
+    "mode": 157
+   },
+   {
+    "text": "/volunteer",
+    "seq": 33,
+    "mode": 157
+   },
+   {
+    "text": "/vol",
+    "seq": 34,
+    "mode": 157
+   },
+   {
+    "text": "/echo",
+    "seq": 35,
+    "mode": 157
+   },
+   {
+    "text": "/random",
+    "seq": 36,
+    "mode": 157
+   },
+   {
+    "text": "/translate",
+    "seq": 37,
+    "mode": 157
+   },
+   {
+    "text": "/macro",
+    "seq": 38,
+    "mode": 157
+   },
+   {
+    "text": "/befriend",
+    "seq": 39,
+    "mode": 157
+   },
+   {
+    "text": "/attack",
+    "seq": 40,
+    "mode": 157
+   },
+   {
+    "text": "/a",
+    "seq": 41,
+    "mode": 157
+   },
+   {
+    "text": "/attackoff",
+    "seq": 42,
+    "mode": 157
+   },
+   {
+    "text": "/target",
+    "seq": 43,
+    "mode": 157
+   },
+   {
+    "text": "/ta",
+    "seq": 44,
+    "mode": 157
+   },
+   {
+    "text": "/targetpc",
+    "seq": 45,
+    "mode": 157
+   },
+   {
+    "text": "/targetnpc",
+    "seq": 46,
+    "mode": 157
+   },
+   {
+    "text": "/targetbnpc",
+    "seq": 47,
+    "mode": 157
+   },
+   {
+    "text": "/targetopp",
+    "seq": 48,
+    "mode": 157
+   },
+   {
+    "text": "/assist",
+    "seq": 49,
+    "mode": 157
+   },
+   {
+    "text": "/as",
+    "seq": 50,
+    "mode": 157
+   },
+   {
+    "text": "/item",
+    "seq": 51,
+    "mode": 157
+   },
+   {
+    "text": "/itemsearch",
+    "seq": 52,
+    "mode": 157
+   },
+   {
+    "text": "/equip",
+    "seq": 53,
+    "mode": 157
+   },
+   {
+    "text": "/magic",
+    "seq": 54,
+    "mode": 157
+   },
+   {
+    "text": "/ma",
+    "seq": 55,
+    "mode": 157
+   },
+   {
+    "text": "/weaponskill",
+    "seq": 56,
+    "mode": 157
+   },
+   {
+    "text": "/ws",
+    "seq": 57,
+    "mode": 157
+   },
+   {
+    "text": "/monsterskill",
+    "seq": 58,
+    "mode": 157
+   },
+   {
+    "text": "/ms",
+    "seq": 59,
+    "mode": 157
+   },
+   {
+    "text": "/mount",
+    "seq": 60,
+    "mode": 157
+   },
+   {
+    "text": "/mo",
+    "seq": 61,
+    "mode": 157
+   },
+   {
+    "text": "/ninjutsu",
+    "seq": 62,
+    "mode": 157
+   },
+   {
+    "text": "/nin",
+    "seq": 63,
+    "mode": 157
+   },
+   {
+    "text": "/song",
+    "seq": 64,
+    "mode": 157
+   },
+   {
+    "text": "/so",
+    "seq": 65,
+    "mode": 157
+   },
+   {
+    "text": "/jobability",
+    "seq": 66,
+    "mode": 157
+   },
+   {
+    "text": "/ja",
+    "seq": 67,
+    "mode": 157
+   },
+   {
+    "text": "/pet",
+    "seq": 68,
+    "mode": 157
+   },
+   {
+    "text": "/bstpet",
+    "seq": 69,
+    "mode": 157
+   },
+   {
+    "text": "/recast",
+    "seq": 70,
+    "mode": 157
+   },
+   {
+    "text": "/returnfaith",
+    "seq": 71,
+    "mode": 157
+   },
+   {
+    "text": "/refa",
+    "seq": 72,
+    "mode": 157
+   },
+   {
+    "text": "/returntrust",
+    "seq": 73,
+    "mode": 157
+   },
+   {
+    "text": "/retr",
+    "seq": 74,
+    "mode": 157
+   },
+   {
+    "text": "/heal",
+    "seq": 75,
+    "mode": 157
+   },
+   {
+    "text": "/sit",
+    "seq": 76,
+    "mode": 157
+   },
+   {
+    "text": "/sitchair",
+    "seq": 77,
+    "mode": 157
+   },
+   {
+    "text": "/jump",
+    "seq": 78,
+    "mode": 157
+   },
+   {
+    "text": "/fish",
+    "seq": 79,
+    "mode": 157
+   },
+   {
+    "text": "/dig",
+    "seq": 80,
+    "mode": 157
+   },
+   {
+    "text": "/help",
+    "seq": 81,
+    "mode": 157
+   },
+   {
+    "text": "/h",
+    "seq": 82,
+    "mode": 157
+   },
+   {
+    "text": "/dismount",
+    "seq": 83,
+    "mode": 157
+   },
+   {
+    "text": "/shoot",
+    "seq": 84,
+    "mode": 157
+   },
+   {
+    "text": "/range",
+    "seq": 85,
+    "mode": 157
+   },
+   {
+    "text": "/ra",
+    "seq": 86,
+    "mode": 157
+   },
+   {
+    "text": "/throw",
+    "seq": 87,
+    "mode": 157
+   },
+   {
+    "text": "/check",
+    "seq": 88,
+    "mode": 157
+   },
+   {
+    "text": "/c",
+    "seq": 89,
+    "mode": 157
+   },
+   {
+    "text": "/checkname",
+    "seq": 90,
+    "mode": 157
+   },
+   {
+    "text": "/cn",
+    "seq": 91,
+    "mode": 157
+   },
+   {
+    "text": "/checkparam",
+    "seq": 92,
+    "mode": 157
+   },
+   {
+    "text": "/logout",
+    "seq": 93,
+    "mode": 157
+   },
+   {
+    "text": "/shutdown",
+    "seq": 94,
+    "mode": 157
+   },
+   {
+    "text": "/search",
+    "seq": 95,
+    "mode": 157
+   },
+   {
+    "text": "/sea",
+    "seq": 96,
+    "mode": 157
+   },
+   {
+    "text": "/friendlist",
+    "seq": 97,
+    "mode": 157
+   },
+   {
+    "text": "/flist",
+    "seq": 98,
+    "mode": 157
+   },
+   {
+    "text": "/blacklist",
+    "seq": 99,
+    "mode": 157
+   },
+   {
+    "text": "/blist",
+    "seq": 100,
+    "mode": 157
+   },
+   {
+    "text": "/mutelist",
+    "seq": 101,
+    "mode": 157
+   },
+   {
+    "text": "/mlist",
+    "seq": 102,
+    "mode": 157
+   },
+   {
+    "text": "/playtime",
+    "seq": 103,
+    "mode": 157
+   },
+   {
+    "text": "/playlog",
+    "seq": 104,
+    "mode": 157
+   },
+   {
+    "text": "/clock",
+    "seq": 105,
+    "mode": 157
+   },
+   {
+    "text": "/makelinkshell",
+    "seq": 106,
+    "mode": 157
+   },
+   {
+    "text": "/makelinkpearl",
+    "seq": 107,
+    "mode": 157
+   },
+   {
+    "text": "/makeli",
+    "seq": 108,
+    "mode": 157
+   },
+   {
+    "text": "/makelinkshell2",
+    "seq": 109,
+    "mode": 157
+   },
+   {
+    "text": "/makelinkpearl2",
+    "seq": 110,
+    "mode": 157
+   },
+   {
+    "text": "/makeli2",
+    "seq": 111,
+    "mode": 157
+   },
+   {
+    "text": "/breaklinkshell",
+    "seq": 112,
+    "mode": 157
+   },
+   {
+    "text": "/breaklinkpearl",
+    "seq": 113,
+    "mode": 157
+   },
+   {
+    "text": "/breakli",
+    "seq": 114,
+    "mode": 157
+   },
+   {
+    "text": "/keyitem",
+    "seq": 115,
+    "mode": 157
+   },
+   {
+    "text": "/quest",
+    "seq": 116,
+    "mode": 157
+   },
+   {
+    "text": "/mission",
+    "seq": 117,
+    "mode": 157
+   },
+   {
+    "text": "/map",
+    "seq": 118,
+    "mode": 157
+   },
+   {
+    "text": "/regionmap",
+    "seq": 119,
+    "mode": 157
+   },
+   {
+    "text": "/rmap",
+    "seq": 120,
+    "mode": 157
+   },
+   {
+    "text": "/besiegemap",
+    "seq": 121,
+    "mode": 157
+   },
+   {
+    "text": "/bmap",
+    "seq": 122,
+    "mode": 157
+   },
+   {
+    "text": "/campaignmap",
+    "seq": 123,
+    "mode": 157
+   },
+   {
+    "text": "/cmap",
+    "seq": 124,
+    "mode": 157
+   },
+   {
+    "text": "/colonizationmap",
+    "seq": 125,
+    "mode": 157
+   },
+   {
+    "text": "/colmap",
+    "seq": 126,
+    "mode": 157
+   },
+   {
+    "text": "/supportdesk",
+    "seq": 127,
+    "mode": 157
+   },
+   {
+    "text": "/sd",
+    "seq": 128,
+    "mode": 157
+   },
+   {
+    "text": "/helpdesk",
+    "seq": 129,
+    "mode": 157
+   },
+   {
+    "text": "/partycmd",
+    "seq": 130,
+    "mode": 157
+   },
+   {
+    "text": "/pcmd",
+    "seq": 131,
+    "mode": 157
+   },
+   {
+    "text": "/alliancecmd",
+    "seq": 132,
+    "mode": 157
+   },
+   {
+    "text": "/acmd",
+    "seq": 133,
+    "mode": 157
+   },
+   {
+    "text": "/join",
+    "seq": 134,
+    "mode": 157
+   },
+   {
+    "text": "/decline",
+    "seq": 135,
+    "mode": 157
+   },
+   {
+    "text": "/automove",
+    "seq": 136,
+    "mode": 157
+   },
+   {
+    "text": "/follow",
+    "seq": 137,
+    "mode": 157
+   },
+   {
+    "text": "/lockon",
+    "seq": 138,
+    "mode": 157
+   },
+   {
+    "text": "/invite",
+    "seq": 139,
+    "mode": 157
+   },
+   {
+    "text": "/inv",
+    "seq": 140,
+    "mode": 157
+   },
+   {
+    "text": "/autogroup",
+    "seq": 141,
+    "mode": 157
+   },
+   {
+    "text": "/ag",
+    "seq": 142,
+    "mode": 157
+   },
+   {
+    "text": "/recruit",
+    "seq": 143,
+    "mode": 157
+   },
+   {
+    "text": "/rec",
+    "seq": 144,
+    "mode": 157
+   },
+   {
+    "text": "/recruitlist",
+    "seq": 145,
+    "mode": 157
+   },
+   {
+    "text": "/rlist",
+    "seq": 146,
+    "mode": 157
+   },
+   {
+    "text": "/partyrequestcmd",
+    "seq": 147,
+    "mode": 157
+   },
+   {
+    "text": "/prcmd",
+    "seq": 148,
+    "mode": 157
+   },
+   {
+    "text": "/anonymous",
+    "seq": 149,
+    "mode": 157
+   },
+   {
+    "text": "/anon",
+    "seq": 150,
+    "mode": 157
+   },
+   {
+    "text": "/displayhead",
+    "seq": 151,
+    "mode": 157
+   },
+   {
+    "text": "/hidefaith",
+    "seq": 152,
+    "mode": 157
+   },
+   {
+    "text": "/hidetrust",
+    "seq": 153,
+    "mode": 157
+   },
+   {
+    "text": "/emotefaith",
+    "seq": 154,
+    "mode": 157
+   },
+   {
+    "text": "/emotetrust",
+    "seq": 155,
+    "mode": 157
+   },
+   {
+    "text": "/autotarget",
+    "seq": 156,
+    "mode": 157
+   },
+   {
+    "text": "/online",
+    "seq": 157,
+    "mode": 157
+   },
+   {
+    "text": "/away",
+    "seq": 158,
+    "mode": 157
+   },
+   {
+    "text": "/hide",
+    "seq": 159,
+    "mode": 157
+   },
+   {
+    "text": "/invisible",
+    "seq": 160,
+    "mode": 157
+   },
+   {
+    "text": "/names",
+    "seq": 161,
+    "mode": 157
+   },
+   {
+    "text": "/ignorepet",
+    "seq": 162,
+    "mode": 157
+   },
+   {
+    "text": "/ignorefaith",
+    "seq": 163,
+    "mode": 157
+   },
+   {
+    "text": "/ignoretrust",
+    "seq": 164,
+    "mode": 157
+   },
+   {
+    "text": "/areaeffect",
+    "seq": 165,
+    "mode": 157
+   },
+   {
+    "text": "/aoe",
+    "seq": 166,
+    "mode": 157
+   },
+   {
+    "text": "/partyinfo",
+    "seq": 167,
+    "mode": 157
+   },
+   {
+    "text": "/bank",
+    "seq": 168,
+    "mode": 157
+   },
+   {
+    "text": "/locker",
+    "seq": 169,
+    "mode": 157
+   },
+   {
+    "text": "/storage",
+    "seq": 170,
+    "mode": 157
+   },
+   {
+    "text": "/satchel",
+    "seq": 171,
+    "mode": 157
+   },
+   {
+    "text": "/sack",
+    "seq": 172,
+    "mode": 157
+   },
+   {
+    "text": "/case",
+    "seq": 173,
+    "mode": 157
+   },
+   {
+    "text": "/wardrobe",
+    "seq": 174,
+    "mode": 157
+   },
+   {
+    "text": "/wardrobe2",
+    "seq": 175,
+    "mode": 157
+   },
+   {
+    "text": "/wardrobe3",
+    "seq": 176,
+    "mode": 157
+   },
+   {
+    "text": "/wardrobe4",
+    "seq": 177,
+    "mode": 157
+   },
+   {
+    "text": "/wardrobe5",
+    "seq": 178,
+    "mode": 157
+   },
+   {
+    "text": "/wardrobe6",
+    "seq": 179,
+    "mode": 157
+   },
+   {
+    "text": "/wardrobe7",
+    "seq": 180,
+    "mode": 157
+   },
+   {
+    "text": "/wardrobe8",
+    "seq": 181,
+    "mode": 157
+   },
+   {
+    "text": "/recycle",
+    "seq": 182,
+    "mode": 157
+   },
+   {
+    "text": "/bank2",
+    "seq": 183,
+    "mode": 157
+   },
+   {
+    "text": "/mailbox",
+    "seq": 184,
+    "mode": 157
+   },
+   {
+    "text": "/deliverybox",
+    "seq": 185,
+    "mode": 157
+   },
+   {
+    "text": "/sendpost",
+    "seq": 186,
+    "mode": 157
+   },
+   {
+    "text": "/layout",
+    "seq": 187,
+    "mode": 157
+   },
+   {
+    "text": "/remodel",
+    "seq": 188,
+    "mode": 157
+   },
+   {
+    "text": "/garden",
+    "seq": 189,
+    "mode": 157
+   },
+   {
+    "text": "/furcc",
+    "seq": 190,
+    "mode": 157
+   },
+   {
+    "text": "/layoutctrl",
+    "seq": 191,
+    "mode": 157
+   },
+   {
+    "text": "/statusparty",
+    "seq": 192,
+    "mode": 157
+   },
+   {
+    "text": "/focustarget",
+    "seq": 193,
+    "mode": 157
+   },
+   {
+    "text": "/statustimer",
+    "seq": 194,
+    "mode": 157
+   },
+   {
+    "text": "/groundtargetst",
+    "seq": 195,
+    "mode": 157
+   },
+   {
+    "text": "/gtst",
+    "seq": 196,
+    "mode": 157
+   },
+   {
+    "text": "/targetcharaeffect",
+    "seq": 197,
+    "mode": 157
+   },
+   {
+    "text": "/jobmasterdisp",
+    "seq": 198,
+    "mode": 157
+   },
+   {
+    "text": "/quarry",
+    "seq": 199,
+    "mode": 157
+   },
+   {
+    "text": "/scout",
+    "seq": 200,
+    "mode": 157
+   },
+   {
+    "text": "/sprint",
+    "seq": 201,
+    "mode": 157
+   },
+   {
+    "text": "/seacom",
+    "seq": 202,
+    "mode": 157
+   },
+   {
+    "text": "/sc",
+    "seq": 203,
+    "mode": 157
+   },
+   {
+    "text": "/seacomup",
+    "seq": 204,
+    "mode": 157
+   },
+   {
+    "text": "/scu",
+    "seq": 205,
+    "mode": 157
+   },
+   {
+    "text": "/yellsw",
+    "seq": 206,
+    "mode": 157
+   },
+   {
+    "text": "/assistjsw",
+    "seq": 207,
+    "mode": 157
+   },
+   {
+    "text": "/assistesw",
+    "seq": 208,
+    "mode": 157
+   },
+   {
+    "text": "/mentor",
+    "seq": 209,
+    "mode": 157
+   },
+   {
+    "text": "/blockaid",
+    "seq": 210,
+    "mode": 157
+   },
+   {
+    "text": "/blockhelp",
+    "seq": 211,
+    "mode": 157
+   },
+   {
+    "text": "/battlebgm",
+    "seq": 212,
+    "mode": 157
+   },
+   {
+    "text": "/bellsw",
+    "seq": 213,
+    "mode": 157
+   },
+   {
+    "text": "/mutebgm",
+    "seq": 214,
+    "mode": 157
+   },
+   {
+    "text": "/mutese",
+    "seq": 215,
+    "mode": 157
+   },
+   {
+    "text": "/lockstyle",
+    "seq": 216,
+    "mode": 157
+   },
+   {
+    "text": "/lockstyleset",
+    "seq": 217,
+    "mode": 157
+   },
+   {
+    "text": "/lastsynth",
+    "seq": 218,
+    "mode": 157
+   },
+   {
+    "text": "/equipset",
+    "seq": 219,
+    "mode": 157
+   },
+   {
+    "text": "/timestamp",
+    "seq": 220,
+    "mode": 157
+   },
+   {
+    "text": "/guide",
+    "seq": 221,
+    "mode": 157
+   },
+   {
+    "text": "/primer",
+    "seq": 222,
+    "mode": 157
+   },
+   {
+    "text": "/point",
+    "seq": 223,
+    "mode": 157
+   },
+   {
+    "text": "/bow",
+    "seq": 224,
+    "mode": 157
+   },
+   {
+    "text": "/salute",
+    "seq": 225,
+    "mode": 157
+   },
+   {
+    "text": "/kneel",
+    "seq": 226,
+    "mode": 157
+   },
+   {
+    "text": "/laugh",
+    "seq": 227,
+    "mode": 157
+   },
+   {
+    "text": "/cry",
+    "seq": 228,
+    "mode": 157
+   },
+   {
+    "text": "/no",
+    "seq": 229,
+    "mode": 157
+   },
+   {
+    "text": "/nod",
+    "seq": 230,
+    "mode": 157
+   },
+   {
+    "text": "/yes",
+    "seq": 231,
+    "mode": 157
+   },
+   {
+    "text": "/wave",
+    "seq": 232,
+    "mode": 157
+   },
+   {
+    "text": "/goodbye",
+    "seq": 233,
+    "mode": 157
+   },
+   {
+    "text": "/farewell",
+    "seq": 234,
+    "mode": 157
+   },
+   {
+    "text": "/welcome",
+    "seq": 235,
+    "mode": 157
+   },
+   {
+    "text": "/joy",
+    "seq": 236,
+    "mode": 157
+   },
+   {
+    "text": "/cheer",
+    "seq": 237,
+    "mode": 157
+   },
+   {
+    "text": "/clap",
+    "seq": 238,
+    "mode": 157
+   },
+   {
+    "text": "/praise",
+    "seq": 239,
+    "mode": 157
+   },
+   {
+    "text": "/smile",
+    "seq": 240,
+    "mode": 157
+   },
+   {
+    "text": "/poke",
+    "seq": 241,
+    "mode": 157
+   },
+   {
+    "text": "/slap",
+    "seq": 242,
+    "mode": 157
+   },
+   {
+    "text": "/stagger",
+    "seq": 243,
+    "mode": 157
+   },
+   {
+    "text": "/sigh",
+    "seq": 244,
+    "mode": 157
+   },
+   {
+    "text": "/comfort",
+    "seq": 245,
+    "mode": 157
+   },
+   {
+    "text": "/surprised",
+    "seq": 246,
+    "mode": 157
+   },
+   {
+    "text": "/amazed",
+    "seq": 247,
+    "mode": 157
+   },
+   {
+    "text": "/stare",
+    "seq": 248,
+    "mode": 157
+   },
+   {
+    "text": "/blush",
+    "seq": 249,
+    "mode": 157
+   },
+   {
+    "text": "/angry",
+    "seq": 250,
+    "mode": 157
+   },
+   {
+    "text": "/disgusted",
+    "seq": 251,
+    "mode": 157
+   },
+   {
+    "text": "/upset",
+    "seq": 252,
+    "mode": 157
+   },
+   {
+    "text": "/muted",
+    "seq": 253,
+    "mode": 157
+   },
+   {
+    "text": "/doze",
+    "seq": 254,
+    "mode": 157
+   },
+   {
+    "text": "/panic",
+    "seq": 255,
+    "mode": 157
+   },
+   {
+    "text": "/grin",
+    "seq": 256,
+    "mode": 157
+   },
+   {
+    "text": "/dance",
+    "seq": 257,
+    "mode": 157
+   },
+   {
+    "text": "/dance1",
+    "seq": 258,
+    "mode": 157
+   },
+   {
+    "text": "/dance2",
+    "seq": 259,
+    "mode": 157
+   },
+   {
+    "text": "/dance3",
+    "seq": 260,
+    "mode": 157
+   },
+   {
+    "text": "/dance4",
+    "seq": 261,
+    "mode": 157
+   },
+   {
+    "text": "/think",
+    "seq": 262,
+    "mode": 157
+   },
+   {
+    "text": "/fume",
+    "seq": 263,
+    "mode": 157
+   },
+   {
+    "text": "/doubt",
+    "seq": 264,
+    "mode": 157
+   },
+   {
+    "text": "/sulk",
+    "seq": 265,
+    "mode": 157
+   },
+   {
+    "text": "/psych",
+    "seq": 266,
+    "mode": 157
+   },
+   {
+    "text": "/huh",
+    "seq": 267,
+    "mode": 157
+   },
+   {
+    "text": "/shocked",
+    "seq": 268,
+    "mode": 157
+   },
+   {
+    "text": "/hurray",
+    "seq": 269,
+    "mode": 157
+   },
+   {
+    "text": "/toss",
+    "seq": 270,
+    "mode": 157
+   },
+   {
+    "text": "/bell",
+    "seq": 271,
+    "mode": 157
+   },
+   {
+    "text": "/jobemote",
+    "seq": 272,
+    "mode": 157
+   },
+   {
+    "text": "/aim",
+    "seq": 273,
+    "mode": 157
+   },
+   {
+    "text": "/?",
+    "seq": 274,
+    "mode": 157
+   },
+   {
+    "text": "/servmes",
+    "seq": 275,
+    "mode": 157
+   },
+   {
+    "text": "/smes",
+    "seq": 276,
+    "mode": 157
+   },
+   {
+    "text": "/linkshellmes",
+    "seq": 277,
+    "mode": 157
+   },
+   {
+    "text": "/lsmes",
+    "seq": 278,
+    "mode": 157
+   },
+   {
+    "text": "/linkshell2mes",
+    "seq": 279,
+    "mode": 157
+   },
+   {
+    "text": "/ls2mes",
+    "seq": 280,
+    "mode": 157
+   },
+   {
+    "text": "/wait",
+    "seq": 281,
+    "mode": 157
+   },
+   {
+    "text": "/localsettings",
+    "seq": 282,
+    "mode": 157
+   }
+  ],
+  "frame": "artifacts/survey-uncharted77/ref-after.png"
+ },
+ "kuluu": {
+  "executable_sha256": "05d7b5255a5cc3f7976f2f39ba6d24b67ae975ffc8b5f19e7d48fce39ceb6502",
+  "source": "unestablished",
+  "settings": "baseline menu, Minimum graphics, 30 FPS",
+  "fixture": "Surveynat, standing solo, West Ronfaure",
+  "input": "typed /?",
+  "frame": "artifacts/survey-uncharted77/kul-after.png",
+  "observation": "Grouped names and descriptions plus extension guidance."
+ },
+ "result": "different",
+ "reason_class": "needs-fix",
+ "bead": "kuluu-next-1yjl.52"
+}

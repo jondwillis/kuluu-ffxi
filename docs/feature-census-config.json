@@ -85,6 +85,15 @@
     "native_evidence": "docs/ui-menu-inventory.md",
     "native_scope": "The existing rmo.1 comparison covers the category shell. Native field implementation and paired checks remain independent."
   },
+  "november_control_observation": {
+    "bead": "kuluu-next-ctw2.1",
+    "build": "30261102_0",
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "profile": "baseline",
+    "specification": "docs/config-page-observations.md",
+    "paired_scenario": "Gameplay Sound Effects Volume retains its live value and cursor after page close and reopen.",
+    "limits": "The keyboard trial establishes in-session value and focus retention. Pointer release coordinates did not identify the clicked control."
+  },
   "categories": [
     {
       "id": "config.gameplay",

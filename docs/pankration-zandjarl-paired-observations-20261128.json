@@ -1,0 +1,36 @@
+{
+ "date": "2026-11-28",
+ "scope": "Zandjarl greeting, initial choices, zero jetton balance and price category choices only. Purchase, refusal, capture and cage branches are not covered.",
+ "reference": {
+  "pin": "4cb22de",
+  "game": "30261102_0",
+  "profile": "baseline",
+  "manifest": "build/reference-november/build/milestone-evidence/launches/baseline-kz1bitf2/runtime/reference-profile.json",
+  "log": "artifacts/survey-root-42/pankration-reference.log",
+  "settings": "1280x720, 30 fps requested, no-device audio, empty DAT and texture overrides; control addon. Effective scene effects off in client log.",
+  "character": "Surveyfivr, char 17",
+  "frames": [
+   "artifacts/survey-root-42/pankration-zandjarl.png",
+   "artifacts/survey-root-42/pankration-menu.png",
+   "artifacts/survey-root-42/pankration-wares.png",
+   "artifacts/survey-root-42/pankration-list.png"
+  ]
+ },
+ "kuluu": {
+  "source_commit": "2d765263f3228f6b422d536288292ca01a0159fa",
+  "binary_sha256": "be28b1e6ca019a18a9a9dc2a956dee938606057dfe0d600165e44b6fe1c2569c",
+  "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "character": "Surveyfivn, char 18",
+  "identity": "artifacts/survey-root-43/kuluu-pank/identity.json",
+  "settings": "Baseline menu, 1280x720 window, 30fps, muted; effective graphics in artifacts/survey-root-43/kuluu-pank/effective-graphics.json.",
+  "frames": [
+   "artifacts/survey-root-43/kuluu-pank/greeting.png",
+   "artifacts/survey-root-43/kuluu-pank/menu.png",
+   "artifacts/survey-root-43/kuluu-pank/category-choice.png"
+  ]
+ },
+ "fixture": "xi-trial; zero jettons, direct !pos -599 0 45 71; selected Zandjarl entity 17068528. The close position obstructs the 3D view on both clients.",
+ "inputs": "Target Zandjarl and interact. Advance greeting; choose browse wares; advance balance text to category list.",
+ "observation": "Both display the Pit Stop greeting, the same three visible initial choices in order, balance 0 jettons, and 2-, 500-, 5000-jetton category choices in order. Menus occupy lower-left above the log in both. Within 0.9 tolerance for this sampled state.",
+ "limitations": "No claim about hidden menu rows, purchases, cancellation, timing, sounds, changed balances or subsequent Pankration mechanics. Kuluu screenshot resolution is 2560x1440 physical; reference is 1280x720."
+}

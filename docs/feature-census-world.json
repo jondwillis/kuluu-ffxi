@@ -263,7 +263,7 @@
     },
     {
       "feature": "Actor diversity",
-      "missing": "Independent remote-player, monster, pet and crowd arrival, appearance, despawn and zone-change cases."
+      "missing": "Independent remote-player, monster, pet and crowd arrival, appearance, despawn and zone-change cases. Include remote-viewer updates such as headgear visibility changes after /displayhead."
     }
   ],
   "native_only_leads": [

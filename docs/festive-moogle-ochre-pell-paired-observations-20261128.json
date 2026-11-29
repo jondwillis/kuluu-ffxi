@@ -1,0 +1,37 @@
+{
+ "date": "2026-11-28",
+ "scope": "Ochre Mog Pell category, cipher list and cancellation only.",
+ "reference": {
+  "pin": "4cb22de",
+  "game": "30261102_0",
+  "manifest": "build/reference-november/build/milestone-evidence/launches/baseline-ry4vrka9/runtime/reference-profile.json",
+  "log": "artifacts/survey-root-42/pell48-reference.log",
+  "settings": "baseline, 1280x720, 30 fps requested, no-device audio, empty texture and DAT overrides, control addon",
+  "frames": [
+   "artifacts/survey-root-42/pell48-ref-traded.png",
+   "artifacts/survey-root-42/pell48-ref-menu.png",
+   "artifacts/survey-root-42/pell48-ref-items.png",
+   "artifacts/survey-root-42/pell48-ref-cancel.png",
+   "artifacts/survey-root-42/pell48-ref-exit.png"
+  ]
+ },
+ "kuluu": {
+  "binary_sha256": "be28b1e6ca019a18a9a9dc2a956dee938606057dfe0d600165e44b6fe1c2569c",
+  "source_commit": "2d765263f3228f6b422d536288292ca01a0159fa",
+  "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "identity": "artifacts/survey-root-43/pell48/identity.json",
+  "settings": "artifacts/survey-root-43/pell48/effective-graphics.json",
+  "frames": [
+   "artifacts/survey-root-43/pell48/trade.png",
+   "artifacts/survey-root-43/pell48/menu.png",
+   "artifacts/survey-root-43/pell48/items.png",
+   "artifacts/survey-root-43/pell48/cancel.png",
+   "artifacts/survey-root-43/pell48/exit.png"
+  ]
+ },
+ "fixture": "xi-trial Surveyfivr char17 and Surveyfivn char18; !setbag 80, !additem 9158 1, !pos 70.641 -16 -118.589 232. Both had one ochre Pell. Snapshot artifacts/survey-root-42/fixture/before-pell48.sql.private SHA256 b0386eb36aced9e445a8d46f035b711f03e95ba8b0e1a07c72ca05731994024c.",
+ "inputs": "Trade the Pell to Festive Moogle 17727622 index134; reference Commands > Trade > select item > OK, Kuluu agent npc_trade slot31. Advance, choose Items, choose None, then choose Nothing.",
+ "observations": "Both show Nothing and Items; selecting Items shows a cipher list. Reference shows a lower-left three-row scrolling query with green cipher names; Kuluu shows a centered long white list. Both selecting None return to the category menu with Items focused; selecting Nothing displays the ochre Pell return message.",
+ "server_readback": "After cancellation, char_inventory shows one item 9158 in each character inventory. This is server state, not client inventory publication.",
+ "limits": "No cipher selection, card, award, full-inventory refusal or other pages tested. The two rendered exit frames show the return message."
+}
