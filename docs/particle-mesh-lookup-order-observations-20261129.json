@@ -1,0 +1,120 @@
+{
+  "date": "2026-11-29",
+  "bead": "kuluu-next-fk50.69",
+  "observer": "reference-researcher implement-6500-r25",
+  "scope": "How a particle generator's mesh link (creation op 0x01, link kinds 0x0B/0x0C/0x1F, resource type 0x1F D3m) resolves by name: scope order, resource-type rule, global tree, tie-break, and the MMB fallback binding.",
+  "reference": {
+    "pin": "4cb22de1",
+    "reference_root": "build/reference-november (clean)",
+    "app_binary_sha256_prefix": "34e15b0104e885b7",
+    "game": "30261102_0",
+    "ffximain_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "dats": {
+      "227": "ROM/1/3.DAT sha256 4d93c8579685f4c1 (zone 127 Behemoth's Dominion, top directory f_qu)",
+      "226": "ROM/0/58.DAT sha256 6c83577943743f3b (zone 126 Qufim Island, top directory f_qu)",
+      "0": "ROM/0/0.DAT sha256 5b2ac1bc3efbb73a (top directory syst)"
+    },
+    "static_sources": [
+      "build/reference-november/generated/all/funcs_*.c instruction comments (via artifacts/fk50.64-r13/all.asm)",
+      "Mesh-link loader VA 0x10049570; widening lookup VA 0x10072290 / 0x100722c0; enclosing-directory helper VA 0x10072270; zone MMB binder VA 0x101849f0 and name search VA 0x10172500"
+    ],
+    "live_trials": [
+      {
+        "trial": "artifacts/fk50.69-r25/bd127",
+        "profile": "launcher baseline, effective-settings match=true, 1280x720, muted",
+        "account": "jwref1102 / Shadecheck (charid 7), control port 54381",
+        "scenario": "Fixture staged by UPDATE to zone 127 at (358.134, 24.806, -60.001) rot 123; read-only Lua probes after zone readiness; no weather or clock change",
+        "evidence": ["links-before-weather.txt", "roots.txt", "00-world.png", "identity.json", "effective-settings.json"]
+      },
+      {
+        "trial": "artifacts/fk50.69-r25/qi126",
+        "profile": "launcher baseline, effective-settings match=true, 1280x720, muted",
+        "account": "jwref1102 / Shadecheck (charid 7), control port 54383",
+        "scenario": "Fixture staged by UPDATE to zone 126 at (-286.271, -21.619, 320.084) rot 255; read-only Lua probes; no weather or clock change",
+        "evidence": ["links.txt", "zmmb.txt", "zmmb-all.txt", "00-world.png", "identity.json", "effective-settings.json"]
+      }
+    ],
+    "probes": "artifacts/fk50.69-r25/scripts/ (links.lua, roots.lua, zmmb.lua, zmmb_all.lua, flat.py, dups.py, ref.py, common.py, req.py)",
+    "fixture": "Shadecheck row 5:102:102:-559.000:0.000:680.000:73:0:0 before; restored by UPDATE and verified equal after both trials."
+  },
+  "contracts": {
+    "resource_node_layout": {
+      "kind": "reference adapter detail (guest memory, pinned build), recorded for probes only",
+      "layout": "Each loaded DAT chunk is a node: +0x08 handle of the next node in DAT file order (a flat chain that runs through directory contents), +0x14 own handle, +0x20 four-char name, +0x24 chunk kind (low 7 bits), +0x28 parent handle (a top directory points to itself), +0x38 search stamp, +0x3C handle of the directory's end node, payload from +0x30. Handle table at [0x1047e2d8]+8..+0x40004; global root handle at [0x1047e2d8]+0x40008.",
+      "provenance": "Static reading of VA 0x100722c0 and VA 0x10072270; live walks in roots.txt and links*.txt."
+    },
+    "mmb_internal_name": {
+      "kind": "interoperability (MMB chunk 0x2E after decryption)",
+      "layout": "Payload +0x08 eight bytes 'tshimono'-style tag, +0x10 sixteen-byte internal model name, space padded (for example 'light01         ', 'clod_a01        ').",
+      "provenance": "Decrypted DAT 227 and 226 headers (key tables from ffxi-dat/src/mmb/keys.rs); the zone MMB binder compares these 16 bytes (VA 0x10172500)."
+    }
+  },
+  "observations": {
+    "rule": [
+      "1. Start scope: the generator's enclosing directory.",
+      "2. Search that directory's whole subtree, including nested directories at any depth, in DAT file order, for a node of the mapped type (0x1F for link kinds 0x0B/0x0C/0x1F) with the linked name. The first match wins.",
+      "3. If none, move to the parent directory and search its whole subtree the same way. This includes sibling subtrees of the previous scope at any depth. Repeat up to the self-parented top directory of the DAT (the DAT root scope is the whole DAT).",
+      "4. If none, search the global tree (DAT 0, top directory 'syst') the same way.",
+      "5. If none and the type is 0x1F: search type 0x2E (MMB) with the same name, by the same widening order (nearest scope first, then DAT root, then global). On a hit, read the MMB's 16-byte internal name and bind the first zone-renderer upload with that internal name, in upload order. Set the record's fallback byte to 1, so the element draws on the generic mesh path.",
+      "6. If no MMB matches either, the link stays unresolved (static reading)."
+    ],
+    "answer_1_scope_order": {
+      "static": "Nearest-first widening through each ancestor's full subtree: generator directory subtree, then each ancestor's subtree up to the DAT's top directory, then DAT 0 'syst'. Sibling subtrees are searched as part of each ancestor scope.",
+      "live_dat_227": "weat/thdr/lig1 (link 'ligh') resolves to f_qu/effe/zcry/ligh, type 0x1F, fallback byte 0. The same node serves weat/ligt/lig1, weat/ligt/lig2 and effe/zcry/lig1. zcry is two levels below f_qu in the effe branch, a sibling subtree of weat. So the f_qu (DAT root) scope searched the effe subtree at depth 2.",
+      "lig1_draws": "In zone 127 the thunder lig1 generator draws the zcry D3m 'ligh' (DAT 227 chunk index 1444, offset 0x635d50, 272 bytes) on the D3m path. It does not draw weat/thdr/ligh (MMB)."
+    },
+    "answer_2_type_rule": {
+      "rule": "The match is restricted to the mapped type at every scope, including the global tree. Same-name nodes of other types neither win nor stop the search.",
+      "live_dat_227": "weat/thdr holds 'ligh' as 0x2E; weat/ligt holds 'ligh' as 0x20, 0x0A and 0x2E; f_qu/ev01/ligh is a directory (0x01). All are nearer than effe/zcry. All four lig generators still bind the 0x1F in effe/zcry.",
+      "fallback_type": "Only after the 0x1F chain fails does the loader search 0x2E (DAT 226 case below)."
+    },
+    "answer_3_global_tree": {
+      "identity": "The global root is the top directory 'syst' of DAT 0. Live in both zones: subtrees effe (64 effect folders, for example hit1..hit9, sb00..sb09, geom, fath, hov1), acti and soun; 1164 nodes in the flat chain.",
+      "loading": "Resident in both zone trials (zone 126 and 127 after login). Its load point was not traced; static reading only shows it is reached through [0x1047e2d8]+0x40008.",
+      "not_searched": "Other self-parented trees are not searched by a lookup that starts in a zone DAT: separate roots such as 'effe' (area), 'menu', 'mgc_', 'damv', 'evte', 'prvd', 'win0', 'maru', the player and NPC model roots. The lookup visits only its own root chain, then 'syst'.",
+      "ligh_in_global": "DAT 0 has no node named 'ligh' (static scan)."
+    },
+    "answer_4_tie_break": {
+      "same_scope_0x1F": "First match in DAT file order within the nearest scope that has any match (linear scan). Static only: no loaded generator in DATs 0, 226 or 227 links a name with two 0x1F candidates in its first matching scope (dups.py).",
+      "mmb_fallback_binding": "The 0x2E chunk found by the widening search only supplies an internal 16-byte name. The bound mesh is the first zone-renderer upload with that internal name; uploads are in DAT file order. Entries flagged at +0xDD are preferred, then unflagged entries (static VA 0x10172500); all weather entries observed are unflagged.",
+      "live_dat_226": "Qufim Island has no 0x1F 'ligh' in DAT 226 or DAT 0. weat/thdr/lig1 falls back (fallback byte 1). The widening 0x2E search finds weat/thdr/ligh (internal name 'light01', 4160-byte chunk). The binder then returns zone upload #115 'light01'. This is the same object as weat/ligt/lig1 and lig2 use. Zone list order matches DAT 226 file order (weat/ligt precedes weat/thdr; #119-#122 are thdr's clod_a01, light01, thunder1, thunder2 in chunk order). #115 has word +0x40 = 2772 and #120 has 7020; ratio 2.53 matches the chunk sizes 1632 : 4160 (2.55). So thdr/lig1 draws the weat/ligt/ligh MMB copy (DAT 226 index 224, offset 0x9bf360), not its own weat/thdr/ligh.",
+      "live_dat_227_clouds": "In zone 127 every 'clod' linker in thdr, mist and clod shares one zone object. Three clod_a01 MMBs exist (thdr, mist, clod). By the DAT 226 order rule the bound one is the first in file order, weat/thdr/clod (offset 0x4980b0). Live shows the sharing, not which copy."
+    },
+    "other_link_types": "Link kinds 0x0E/0x21/0x39 (type 0x21) and 0x1D (type 0x25) use the same widening lookup (same call at VA 0x100495f8) without the MMB fallback (static)."
+  },
+  "kuluu_differences": [
+    {
+      "item": "D3m lookup scope for weather generators",
+      "reason_class": "needs-fix",
+      "kuluu": "Weather ActionAssets are built from the weat/<tag> subtree only. resolve_zone_mesh tries that scope's D3m, then that scope's MMB by mesh id, then that MMB's texture by internal name in the same scope.",
+      "reference": "Nearest-first widening to each ancestor subtree, the DAT root and DAT 0 'syst', type 0x1F only, before any MMB fallback.",
+      "visible_effect": "Zone 127 thunder: Kuluu draws weat/thdr's MMB 'ligh' (light01, mesh path). The reference draws effe/zcry's D3m 'ligh' on the D3m path. weat/ligt lig1/lig2 differ the same way."
+    },
+    {
+      "item": "MMB fallback binding by internal name",
+      "reason_class": "needs-fix",
+      "kuluu": "Uses the scope's own MMB chunk named by the link.",
+      "reference": "Binds the first zone upload whose 16-byte internal name equals that MMB's internal name, in DAT file order.",
+      "visible_effect": "Zone 126 thunder: Kuluu draws weat/thdr/ligh (4160-byte light01). The reference draws weat/ligt/ligh (1632-byte light01)."
+    },
+    {
+      "item": "Tag-scoped sprite sheets (real_dat_weather_assets_are_tag_scoped)",
+      "reason_class": "intentional",
+      "intent": "none needed: consistent with the reference",
+      "note": "Nearest-first widening still finds the tag's own resource first. The existing test's point (a whole-file first match binds the wrong asset) agrees with the reference rule; only the missing outer scopes differ."
+    }
+  ],
+  "test_expectations": [
+    "DAT 227: resolving weat/thdr/lig1 link 'ligh' yields the 0x1F chunk f_qu/effe/zcry/ligh (file order index 1444, offset 0x635d50, 272 bytes), not an MMB, with the D3m draw path. Same for weat/ligt/lig1, weat/ligt/lig2 and effe/zcry/lig1.",
+    "DAT 227: weat/thdr/thd1 'thun', thd2 'thu1', cld1/cld2 'clod' have no 0x1F in DAT 227 or DAT 0 and take the MMB fallback.",
+    "DAT 226: resolving weat/thdr/lig1 link 'ligh' finds no 0x1F; the fallback binds the first 'light01' MMB in DAT 226 file order, weat/ligt/ligh (index 224, offset 0x9bf360, 1632 bytes), with the mesh draw path.",
+    "Composition: a same-name 0x2E, 0x20, 0x0A or directory node in a nearer scope never blocks a 0x1F in an outer scope."
+  ],
+  "open_questions": [
+    "Same-scope 0x1F tie-break is static only (first in file order); no live case found in the loaded DATs.",
+    "Which of the three identical-header clod_a01 copies zone 127 binds is inferred from the DAT 226 order rule, not read live.",
+    "When DAT 0 'syst' is loaded relative to zone DATs was not traced; it was resident in both trials.",
+    "The visual of the zcry D3m 'ligh' as a thunder flash in zone 127 was not captured (no weather change in this trial). A paired thunder capture is still needed for the scorecard row.",
+    "Whether non-weather generators in other DATs depend on DAT 0 'syst' 0x1F hits was not surveyed."
+  ]
+}
