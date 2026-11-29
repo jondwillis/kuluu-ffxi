@@ -167,6 +167,10 @@ pub const LEVEL_UP_EFFECT_DAT_ID: u32 = 3310;
 pub struct GlobalEffectDir {
     pub schedulers: Vec<Scheduler>,
     pub assets: ActionAssets,
+    /// ROM/0/0.DAT's folder tree, the global scope of a zone generator's resource links
+    /// (`crate::mesh_link`). `None` when the file could not be read.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub resource_tree: Option<Arc<crate::mesh_link::DatResourceTree>>,
 }
 
 // research/xim EffectRoutineInstance.kt appendChildSequences findResource — a routine id resolves against the
@@ -1580,7 +1584,7 @@ pub fn parse_action_tree_reporting(
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-fn mmb_sprite_mesh(data: &[u8]) -> Option<MmbSpriteMesh> {
+pub(crate) fn mmb_sprite_mesh(data: &[u8]) -> Option<MmbSpriteMesh> {
     let dec = ffxi_dat::mmb::decrypt(data).ok()?;
     let models = ffxi_dat::mmb::parse_models(&dec);
     let mut positions = Vec::new();
@@ -1655,7 +1659,7 @@ fn read_dat_bytes(root: Option<Arc<ffxi_dat::DatRoot>>, file_id: u32) -> Vec<u8>
 
 /// Reads one global-effect file into `assets`, earlier files winning name ties; `primary` also
 /// takes its schedulers (the secondary half is asset content for zone generators, not spell
-/// timelines). Returns the path read, or why the file could not be read.
+/// timelines). Returns the path read and the file bytes, or why the file could not be read.
 #[cfg(not(target_arch = "wasm32"))]
 fn read_global_effect_file(
     root: &ffxi_dat::DatRoot,
@@ -1663,7 +1667,7 @@ fn read_global_effect_file(
     primary: bool,
     schedulers: &mut Vec<Scheduler>,
     assets: &mut ActionAssets,
-) -> Result<std::path::PathBuf, String> {
+) -> Result<(std::path::PathBuf, Vec<u8>), String> {
     let loc = root
         .resolve(file_id)
         .map_err(|e| format!("file id {file_id} does not resolve: {e}"))?;
@@ -1680,7 +1684,7 @@ fn read_global_effect_file(
     file_assets.apply_d3m_load_context(EffectFileLoad::OutsideZoneLoad);
     assets.extend_missing_from(&file_assets);
     report_effect_coverage(file_id, &report);
-    Ok(path)
+    Ok((path, bytes))
 }
 
 /// What the startup read of the primary global effect file produced. `failure` says why it
@@ -1690,6 +1694,7 @@ fn read_global_effect_file(
 pub(crate) struct GlobalEffectDirLoad {
     schedulers: Vec<Scheduler>,
     assets: ActionAssets,
+    resource_tree: Option<Arc<crate::mesh_link::DatResourceTree>>,
     failure: Option<String>,
 }
 
@@ -1705,10 +1710,14 @@ fn read_global_effect_dir(root: Option<&ffxi_dat::DatRoot>) -> GlobalEffectDirLo
         &mut load.assets,
     ) {
         Err(reason) => load.failure = Some(reason),
-        Ok(path) if load.schedulers.is_empty() => {
-            load.failure = Some(format!("{} holds no schedulers", path.display()));
+        Ok((path, bytes)) => {
+            if load.schedulers.is_empty() {
+                load.failure = Some(format!("{} holds no schedulers", path.display()));
+            }
+            // Only this file's `syst` folder is a resource-link scope. The secondary file
+            // tops up the asset tier alone.
+            load.resource_tree = Some(Arc::new(crate::mesh_link::DatResourceTree::new(bytes)));
         }
-        Ok(_) => {}
     }
     load
 }
@@ -1789,6 +1798,7 @@ pub(crate) fn poll_global_effect_dir(
             commands.insert_resource(GlobalEffectDir {
                 schedulers: load.schedulers,
                 assets: load.assets,
+                resource_tree: load.resource_tree,
             });
             // The secondary result can only extend a resource that exists on a later frame:
             // this frame's insert is not visible to ResMut yet.

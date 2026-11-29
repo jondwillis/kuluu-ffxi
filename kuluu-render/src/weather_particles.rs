@@ -11,7 +11,10 @@ use ffxi_dat::weather::WeatherTypeId;
 use ffxi_dat::ChunkKind;
 use kuluu_snapshot::Vec3 as WireVec3;
 
-use crate::particle_sim::{spawn_zone_particle_generator, ParticleSimulator, ZoneGeneratorOptions};
+use crate::mesh_link::{link_zone_mesh_at, DatResourceTree, ResourceScopes, ZoneMeshLookup};
+use crate::particle_sim::{
+    spawn_bound_zone_particle_generator, ParticleSimulator, ZoneGeneratorOptions,
+};
 use crate::scene::mzb_to_bevy;
 use crate::scheduler_runtime::{parse_action_tree, ActionAssets};
 use crate::snapshot::{effective_zone_file_id, SceneState};
@@ -48,8 +51,15 @@ fn is_precipitation(name: [u8; 4], def: &ParticleGeneratorDef) -> bool {
 // sequential over everything nested below the starting container, so weat/rain/kino and
 // weat/rain/hamo/kawa are in scope, not just the tag's direct children. An excluded subtree stays
 // excluded all the way down: the lens-flare dirs hold their generators one level further in.
-fn collect_precipitation(node: &ChunkNode<'_>) -> Vec<([u8; 4], ParticleGeneratorDef)> {
-    fn walk(node: &ChunkNode<'_>, owned: bool, out: &mut Vec<([u8; 4], ParticleGeneratorDef)>) {
+//
+// Each entry carries the generator chunk's byte offset in the zone DAT, where its resource
+// links start their search (`crate::mesh_link`).
+fn collect_precipitation_at(node: &ChunkNode<'_>) -> Vec<([u8; 4], ParticleGeneratorDef, usize)> {
+    fn walk(
+        node: &ChunkNode<'_>,
+        owned: bool,
+        out: &mut Vec<([u8; 4], ParticleGeneratorDef, usize)>,
+    ) {
         for child in &node.children {
             let c = &child.chunk;
             if !child.children.is_empty() || c.kind == ChunkKind::Rmp as u8 {
@@ -64,7 +74,7 @@ fn collect_precipitation(node: &ChunkNode<'_>) -> Vec<([u8; 4], ParticleGenerato
             }
             if let Ok(Some(def)) = ParticleGeneratorDef::parse(c.data) {
                 if is_precipitation(c.name, &def) {
-                    out.push((c.name, def));
+                    out.push((c.name, def, c.offset));
                 }
             }
         }
@@ -72,6 +82,14 @@ fn collect_precipitation(node: &ChunkNode<'_>) -> Vec<([u8; 4], ParticleGenerato
     let mut out = Vec::new();
     walk(node, false, &mut out);
     out
+}
+
+#[cfg(test)]
+fn collect_precipitation(node: &ChunkNode<'_>) -> Vec<([u8; 4], ParticleGeneratorDef)> {
+    collect_precipitation_at(node)
+        .into_iter()
+        .map(|(name, def, _)| (name, def))
+        .collect()
 }
 
 /// Whether the shelter gate keeps `def` from running while the player stands on
@@ -90,6 +108,8 @@ fn shelter_gated(def: &ParticleGeneratorDef) -> bool {
 struct GatedGenerator {
     name: [u8; 4],
     def: ParticleGeneratorDef,
+    /// The mesh bound when the set was built, kept to restart the generator.
+    mesh: ZoneMeshLookup,
     entity: Option<Entity>,
 }
 
@@ -203,6 +223,7 @@ impl GeneratorSpawner<'_, '_> {
         &mut self,
         name: [u8; 4],
         def: &ParticleGeneratorDef,
+        mesh: &ZoneMeshLookup,
         assets: &ActionAssets,
     ) -> Option<Entity> {
         let bp = def.base_position;
@@ -223,8 +244,9 @@ impl GeneratorSpawner<'_, '_> {
             weather_container: true,
             ..Default::default()
         };
-        let entity = spawn_zone_particle_generator(
+        let entity = spawn_bound_zone_particle_generator(
             *def,
+            mesh,
             assets,
             self.global.as_ref().map(|g| &g.assets),
             origin,
@@ -237,9 +259,10 @@ impl GeneratorSpawner<'_, '_> {
         );
         if entity.is_none() {
             debug!(
-                "weather_particles: {} has no resolvable mesh {}",
+                "weather_particles: {} has no resolvable mesh {} ({})",
                 String::from_utf8_lossy(&name),
-                String::from_utf8_lossy(&def.mesh_id)
+                String::from_utf8_lossy(&def.mesh_id),
+                mesh.describe(),
             );
         }
         entity
@@ -310,12 +333,15 @@ fn build_weather_sets(
     let Some(root) = dat_root.get() else {
         return;
     };
-    let bytes = file_id.and_then(|id| {
+    let resources = file_id.and_then(|id| {
         root.resolve(id)
             .ok()
             .and_then(|loc| std::fs::read(loc.path_under(root)).ok())
+            .map(DatResourceTree::new)
     });
-    let tree = bytes.as_deref().map(ffxi_dat::chunk::walk_tree);
+    let tree = resources
+        .as_ref()
+        .map(|r| ffxi_dat::chunk::walk_tree(r.bytes()));
     for &weather in weathers {
         let weat = tree.as_ref().and_then(|t| find_weat_type(t, weather));
         let container = weat.map(|dir| dir.chunk.name);
@@ -326,28 +352,47 @@ fn build_weather_sets(
         if store.sets.iter().any(|set| set.container == container) {
             continue;
         }
-        let defs = collect_precipitation(weat);
+        let defs = collect_precipitation_at(weat);
         let (_schedulers, assets, _cameras) = parse_action_tree(weat);
         let assets = Arc::new(assets);
+        let Some(resources) = resources.as_ref() else {
+            continue;
+        };
         let mut set = WeatherGeneratorSet {
             container,
             entities: Vec::new(),
             gated: Vec::new(),
             assets: assets.clone(),
         };
-        for (name, def) in &defs {
+        for (name, def, offset) in &defs {
+            let global = spawner.global.as_deref();
+            let scopes = ResourceScopes {
+                local: resources,
+                global: global.and_then(|g| g.resource_tree.as_deref()),
+            };
+            let mesh = link_zone_mesh_at(&scopes, *offset, def, &assets, global.map(|g| &g.assets));
+            debug!(
+                "weather_particles: DAT {file_id:?} {} '{}' -> {}",
+                resources.node_at_offset(*offset).map_or_else(
+                    || String::from_utf8_lossy(name).into_owned(),
+                    |n| resources.path(n)
+                ),
+                String::from_utf8_lossy(&def.mesh_id),
+                mesh.describe(),
+            );
             if shelter_gated(def) {
                 let entity = if store.sheltered {
                     None
                 } else {
-                    spawner.spawn(*name, def, &assets)
+                    spawner.spawn(*name, def, &mesh, &assets)
                 };
                 set.gated.push(GatedGenerator {
                     name: *name,
                     def: *def,
+                    mesh,
                     entity,
                 });
-            } else if let Some(e) = spawner.spawn(*name, def, &assets) {
+            } else if let Some(e) = spawner.spawn(*name, def, &mesh, &assets) {
                 set.entities.push(e);
             }
         }
@@ -391,7 +436,7 @@ fn track_weather_shelter(
                     spawner.sim.stop_generator_drawn_by(entity);
                 }
             } else if gated.entity.is_none() {
-                gated.entity = spawner.spawn(gated.name, &gated.def, &set.assets);
+                gated.entity = spawner.spawn(gated.name, &gated.def, &gated.mesh, &set.assets);
             }
         }
     }
@@ -588,6 +633,7 @@ pub(crate) mod tests {
                 gated: vec![GatedGenerator {
                     name: *b"~1du",
                     def: ParticleGeneratorDef::default(),
+                    mesh: ZoneMeshLookup::NotCovered,
                     entity: Some(run),
                 }],
                 assets: Arc::new(ActionAssets::default()),

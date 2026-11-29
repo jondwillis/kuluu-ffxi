@@ -90,6 +90,77 @@ pub fn decrypt(data: &[u8]) -> Result<Vec<u8>> {
     Ok(buf)
 }
 
+/// The decrypted offset of the 16-byte model name ([`MmbHeader::zone_mesh_name`]).
+const MODEL_NAME_AT: usize = 16;
+pub const MODEL_NAME_LEN: usize = 16;
+
+/// The 16-byte model name at decrypted offset 16, computed without decrypting the rest.
+///
+/// Gives the same bytes as `decrypt(data)[16..32]`. A caller that indexes every MMB in a zone
+/// DAT by model name needs only these bytes, and a full decrypt of each model costs time
+/// in proportion to its size. Returns `None` for a chunk too short to hold the name.
+pub fn decrypted_model_name(data: &[u8]) -> Option<[u8; MODEL_NAME_LEN]> {
+    if data.len() < MODEL_NAME_AT + MODEL_NAME_LEN {
+        return None;
+    }
+    let mut out = [0u8; MODEL_NAME_LEN];
+    for (k, byte) in out.iter_mut().enumerate() {
+        let src = block_swap_source(data, MODEL_NAME_AT + k);
+        *byte = data[src] ^ xor_mask_at(data, src);
+    }
+    Some(out)
+}
+
+/// The XOR mask `decrypt_in_place` applies at byte `pos`, in closed form.
+///
+/// Before byte `n = pos - 8` the key stream has stepped `2n` times, so the counter is `2n`
+/// and the key is `seed + n(2n + 1)`. The shift reads the key after one more step.
+fn xor_mask_at(data: &[u8], pos: usize) -> u8 {
+    if data[3] < 5 || pos < 8 {
+        return 0;
+    }
+    let seed = keys::KEY_TABLE[(data[5] ^ KEY_INDEX_XOR) as usize] as i32;
+    let n = (pos - 8) as i32;
+    let step = n.wrapping_mul(2).wrapping_add(1);
+    let key = seed.wrapping_add(n.wrapping_mul(step));
+    let key_low = key & KEY_BYTE_MASK;
+    let x = (key_low << 8) | key_low;
+    let shift = (key.wrapping_add(step) & 7) as u32;
+    ((x >> shift) & KEY_BYTE_MASK) as u8
+}
+
+/// The encrypted-buffer position whose byte lands at `pos` after the block swap.
+fn block_swap_source(data: &[u8], pos: usize) -> usize {
+    if data[6] != BLOCK_SWAP_MARKER || data[7] != BLOCK_SWAP_MARKER || pos < 8 {
+        return pos;
+    }
+    let declared = u32::from_le_bytes([data[0], data[1], data[2], 0]) as usize;
+    let len = if (8..=data.len()).contains(&declared) {
+        declared
+    } else {
+        data.len()
+    };
+    let half = ((len - 8) & !0xf) >> 1;
+    let (block, partner) = if pos < 8 + half {
+        ((pos - 8) & !7, pos + half)
+    } else if pos < 8 + 2 * half {
+        ((pos - 8 - half) & !7, pos - half)
+    } else {
+        return pos;
+    };
+    let mut key1: i32 = (data[5] ^ KEY_INDEX_XOR) as i32;
+    let mut key2: i32 = keys::KEY_TABLE_2[key1 as usize] as i32;
+    for _ in 0..block / 8 {
+        key1 = key1.wrapping_add(9);
+        key2 = key2.wrapping_add(key1);
+    }
+    if (key2 & 1) == 1 {
+        partner
+    } else {
+        pos
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct MmbHeader<'a> {
     pub version: u8,
@@ -742,6 +813,44 @@ mod tests {
         let mut buf = vec![b'M', b'M', b'B', 4, 0x12, 0x34, 0x00, 0x00, 0xAA, 0xBB];
         decrypt_in_place(&mut buf).unwrap();
         assert_eq!(&buf[8..], &[0xAA, 0xBB]);
+    }
+
+    // Synthetic chunks over every key index, both swap modes, and lengths where the name
+    // sits in either swap half or outside the swapped span.
+    #[test]
+    fn decrypted_model_name_matches_the_full_decrypt() {
+        let mut state = 0x9E37_79B9_u32;
+        let mut next = || {
+            state ^= state << 13;
+            state ^= state >> 17;
+            state ^= state << 5;
+            state as u8
+        };
+        let mut checked = 0;
+        for len in [32usize, 40, 48, 56, 64, 72, 200, 1632, 4160] {
+            for key_index in 0..=u8::MAX {
+                for swap in [false, true] {
+                    let mut buf: Vec<u8> = (0..len).map(|_| next()).collect();
+                    let declared = (len as u32 - (u32::from(next()) % 8)).max(8);
+                    buf[..3].copy_from_slice(&declared.to_le_bytes()[..3]);
+                    buf[3] = 5;
+                    buf[5] = key_index;
+                    if swap {
+                        buf[6] = BLOCK_SWAP_MARKER;
+                        buf[7] = BLOCK_SWAP_MARKER;
+                    }
+                    let full = decrypt(&buf).unwrap();
+                    assert_eq!(
+                        decrypted_model_name(&buf).unwrap()[..],
+                        full[MODEL_NAME_AT..MODEL_NAME_AT + MODEL_NAME_LEN],
+                        "len {len} key {key_index} swap {swap}"
+                    );
+                    checked += 1;
+                }
+            }
+        }
+        assert_eq!(checked, 9 * 256 * 2);
+        assert_eq!(decrypted_model_name(&[0u8; 31]), None);
     }
 
     #[test]

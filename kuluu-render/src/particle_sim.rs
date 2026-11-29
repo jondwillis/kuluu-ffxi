@@ -16,6 +16,7 @@ use crate::dat_d3m::{decoded_sky_texture_to_image, decoded_texture_to_image};
 use crate::env_flags::env_flag;
 use crate::ffxi_actor_render::FfxiRenderActor;
 use crate::ffxi_particle_material::FfxiParticleMaterial;
+use crate::mesh_link::{LinkedMesh, ZoneMeshLink, ZoneMeshLookup};
 use crate::scheduler_runtime::{
     assets_holding, ActionAssets, GlobalEffectDir, MmbSpriteMesh, SchedulerStageEvent, ROUTINE_FPS,
 };
@@ -2434,10 +2435,57 @@ pub fn spawn_zone_particle_generator(
     sim: &mut ParticleSimulator,
     commands: &mut Commands,
 ) -> Option<Entity> {
+    spawn_zone_generator(
+        def, None, assets, global, origin, opts, meshes, mats, images, sim, commands,
+    )
+}
+
+/// [`spawn_zone_particle_generator`] for a generator whose mesh the DAT-tree lookup already
+/// bound (`crate::mesh_link::link_zone_mesh`). An unresolved link spawns nothing. A link kind
+/// the lookup does not cover keeps the name-keyed lookup. `assets` and `global` still supply
+/// the keyframe tracks and child generators.
+pub fn spawn_bound_zone_particle_generator(
+    def: ParticleGeneratorDef,
+    mesh: &ZoneMeshLookup,
+    assets: &ActionAssets,
+    global: Option<&ActionAssets>,
+    origin: Vec3,
+    opts: ZoneGeneratorOptions,
+    meshes: &mut Assets<Mesh>,
+    mats: &mut Assets<FfxiParticleMaterial>,
+    images: &mut Assets<Image>,
+    sim: &mut ParticleSimulator,
+    commands: &mut Commands,
+) -> Option<Entity> {
+    let link = match mesh {
+        ZoneMeshLookup::Linked(link) => Some(link.as_ref()),
+        ZoneMeshLookup::Unresolved => return None,
+        ZoneMeshLookup::NotCovered => None,
+    };
+    spawn_zone_generator(
+        def, link, assets, global, origin, opts, meshes, mats, images, sim, commands,
+    )
+}
+
+fn spawn_zone_generator(
+    def: ParticleGeneratorDef,
+    link: Option<&ZoneMeshLink>,
+    assets: &ActionAssets,
+    global: Option<&ActionAssets>,
+    origin: Vec3,
+    opts: ZoneGeneratorOptions,
+    meshes: &mut Assets<Mesh>,
+    mats: &mut Assets<FfxiParticleMaterial>,
+    images: &mut Assets<Image>,
+    sim: &mut ParticleSimulator,
+    commands: &mut Commands,
+) -> Option<Entity> {
     let undither = opts.resolve_alpha_dither;
-    let (template, sprite_frames, tex, draw_path) =
-        resolve_zone_mesh(assets, &def, images, undither)
-            .or_else(|| global.and_then(|g| resolve_zone_mesh(g, &def, images, undither)))?;
+    let (template, sprite_frames, tex, draw_path) = match link {
+        Some(link) => linked_zone_mesh(link, images, undither)?,
+        None => resolve_zone_mesh(assets, &def, images, undither)
+            .or_else(|| global.and_then(|g| resolve_zone_mesh(g, &def, images, undither)))?,
+    };
     let mat = mats.add(FfxiParticleMaterial::for_def(
         &def,
         tex,
@@ -2460,8 +2508,11 @@ pub fn spawn_zone_particle_generator(
         .id();
 
     let child_factories = resolve_child_factories(&def, assets, global, NO_LOCAL_DIR, images, mats);
-    let bounds_half_extent = match draw_path {
-        D3mDrawPath::Mmb | D3mDrawPath::MmbUntextured => assets
+    let bounds_half_extent = match (draw_path, link.map(|l| &l.mesh)) {
+        (D3mDrawPath::Mmb | D3mDrawPath::MmbUntextured, Some(LinkedMesh::Mmb(mmb))) => {
+            Vec3::from_array(mmb.bounds_half_extent)
+        }
+        (D3mDrawPath::Mmb | D3mDrawPath::MmbUntextured, None) => assets
             .mmbs
             .get(&def.mesh_id)
             .or_else(|| global.and_then(|g| g.mmbs.get(&def.mesh_id)))
@@ -4966,10 +5017,10 @@ fn resolve_zone_mesh(
     Option<Handle<Image>>,
     D3mDrawPath,
 )> {
-    // Zone and weather generators are collected by chunk name without their directory
-    // (zone_particles.rs `zone_static_defs`), so there is no scope to resolve the mesh in and
-    // the lookup falls through to the flat tier.
-    // The caller (zone_static_defs dispatch) retries against the global tier itself.
+    // The name-keyed lookup: there is no directory scope, so the lookup falls through to the
+    // flat tier. Zone and weather generators reach it only for the link kinds that
+    // `crate::mesh_link` does not cover; celestial generators always use it.
+    // The caller retries against the global tier itself.
     if let Some((template, frames, tex)) =
         resolve_mesh(assets, None, NO_LOCAL_DIR, def, images, undither)
     {
@@ -4990,6 +5041,38 @@ fn resolve_zone_mesh(
         D3mDrawPath::MmbUntextured
     };
     Some((template, Vec::new(), tex, path))
+}
+
+// The drawable form of a mesh the DAT-tree lookup bound. A D3m and a sprite sheet take the D3m
+// tables; an MMB, which only the step 5 fallback binds, takes the MMB tables.
+fn linked_zone_mesh(
+    link: &ZoneMeshLink,
+    images: &mut Assets<Image>,
+    undither: bool,
+) -> Option<(
+    SpriteTemplate,
+    Vec<SpriteTemplate>,
+    Option<Handle<Image>>,
+    D3mDrawPath,
+)> {
+    let (template, frames) = match &link.mesh {
+        LinkedMesh::D3m(d3m) => (sprite_template(d3m)?, Vec::new()),
+        LinkedMesh::SpriteSheet(sheet) => {
+            let frames = sprite_sheet_templates(sheet);
+            (frames.first().cloned()?, frames)
+        }
+        LinkedMesh::Mmb(mmb) => (mmb_sprite_template(mmb)?, Vec::new()),
+    };
+    let tex = link
+        .texture
+        .as_ref()
+        .map(|t| images.add(to_image(t, undither)));
+    let path = match (&link.mesh, tex.is_some()) {
+        (LinkedMesh::Mmb(_), true) => D3mDrawPath::Mmb,
+        (LinkedMesh::Mmb(_), false) => D3mDrawPath::MmbUntextured,
+        _ => d3m_draw_path(&tex),
+    };
+    Some((template, frames, tex, path))
 }
 
 struct UnresolvedTrack;

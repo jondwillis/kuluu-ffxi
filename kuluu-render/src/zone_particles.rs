@@ -7,7 +7,10 @@ use ffxi_dat::particle_gen::ParticleGeneratorDef;
 use ffxi_dat::ChunkKind;
 use kuluu_snapshot::Vec3 as WireVec3;
 
-use crate::particle_sim::{spawn_zone_particle_generator, ParticleSimulator, ZoneGeneratorOptions};
+use crate::mesh_link::{link_zone_mesh_at, DatResourceTree, ResourceScopes};
+use crate::particle_sim::{
+    spawn_bound_zone_particle_generator, ParticleSimulator, ZoneGeneratorOptions,
+};
 use crate::scene::mzb_to_bevy;
 use crate::scheduler_runtime::{parse_action_bytes, GlobalEffectDir};
 use crate::snapshot::{effective_zone_file_id, SceneState};
@@ -122,7 +125,12 @@ fn sync_zone_particles(
         return;
     };
 
-    let (_schedulers, assets, _cameras) = parse_action_bytes(&bytes);
+    let tree = DatResourceTree::new(bytes);
+    let (_schedulers, assets, _cameras) = parse_action_bytes(tree.bytes());
+    let scopes = ResourceScopes {
+        local: &tree,
+        global: global.as_ref().and_then(|g| g.resource_tree.as_deref()),
+    };
     let global = global.as_ref().map(|g| &g.assets);
     let mut spawned = 0usize;
     let mut unresolved: Vec<String> = Vec::new();
@@ -130,7 +138,7 @@ fn sync_zone_particles(
         name,
         def,
         dat_offset,
-    } in zone_static_defs(&bytes)
+    } in zone_static_defs(tree.bytes())
     {
         let bp = def.base_position;
         let origin = if def.camera_relative {
@@ -147,8 +155,19 @@ fn sync_zone_particles(
             dat_offset,
             ..Default::default()
         };
-        let entity = spawn_zone_particle_generator(
+        let mesh = link_zone_mesh_at(&scopes, dat_offset, &def, &assets, global);
+        debug!(
+            "zone_particles: DAT {file_id} {} '{}' -> {}",
+            tree.node_at_offset(dat_offset).map_or_else(
+                || String::from_utf8_lossy(&name).into_owned(),
+                |n| tree.path(n)
+            ),
+            String::from_utf8_lossy(&def.mesh_id),
+            mesh.describe(),
+        );
+        let entity = spawn_bound_zone_particle_generator(
             def,
+            &mesh,
             &assets,
             global,
             origin,

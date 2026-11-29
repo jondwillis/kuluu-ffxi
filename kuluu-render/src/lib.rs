@@ -93,6 +93,8 @@ pub mod look_at_gates;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod look_resolver;
 #[cfg(not(target_arch = "wasm32"))]
+pub mod mesh_link;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod minimap;
 pub mod mog_layout_view;
 pub mod moon_material;
