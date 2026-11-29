@@ -5,6 +5,7 @@ import bevy_pbr::render::mesh_view_types;
 import kuluu_render::sky_backdrop::{SkyBackdrop, sky_layer_add};
 @if(DISTANCE_FOG)
 import bevy_pbr::render::fog as fog_fns;
+import kuluu_render::stored_fog::{linear_rgba, stored_fog_params, stored_rgba};
 
 // Particle element shader — reproduces retail's fixed-function texture-stage tables exactly,
 // per stage, with D3D8 saturation after every op. The vertex colour attribute carries the
@@ -128,14 +129,17 @@ fn vertex(v: Vertex) -> VertexOutput {
 // research/XIClient/src/XIClient/source/World/Generator/Effects/CMoElem.cpp CMoElem::PrepDX —
 // a fogged element takes the area's linear fog like terrain (zone_ffxi.wesl apply_distance_fog),
 // with the colour forced to black for FOG_BLACK. Fixed-function fog lands on the fragment
-// before the blend, so this runs before the premultiply below.
+// before the blend, so this runs before the premultiply below. Like terrain, it mixes the
+// stored bytes (stored_fog.wesl).
 fn apply_element_fog(color: vec4<f32>, world_pos: vec3<f32>, selector: f32) -> vec4<f32> {
     @if(DISTANCE_FOG)
     if selector == FOG_OFF {
         return color;
     }
     @if(DISTANCE_FOG)
-    var fog_params = view_bindings::fog;
+    var fog_params = stored_fog_params(view_bindings::fog);
+    @if(DISTANCE_FOG)
+    let stored = stored_rgba(color);
     @if(DISTANCE_FOG)
     if selector == FOG_BLACK {
         fog_params.base_color = vec4<f32>(0.0, 0.0, 0.0, fog_params.base_color.a);
@@ -146,13 +150,13 @@ fn apply_element_fog(color: vec4<f32>, world_pos: vec3<f32>, selector: f32) -> v
     let scattering = vec3<f32>(0.0);
     @if(DISTANCE_FOG)
     if (fog_params.mode == mesh_view_types::FOG_MODE_LINEAR) {
-        return fog_fns::linear_fog(fog_params, color, dist, scattering);
+        return linear_rgba(fog_fns::linear_fog(fog_params, stored, dist, scattering));
     } else if (fog_params.mode == mesh_view_types::FOG_MODE_EXPONENTIAL) {
-        return fog_fns::exponential_fog(fog_params, color, dist, scattering);
+        return linear_rgba(fog_fns::exponential_fog(fog_params, stored, dist, scattering));
     } else if (fog_params.mode == mesh_view_types::FOG_MODE_EXPONENTIAL_SQUARED) {
-        return fog_fns::exponential_squared_fog(fog_params, color, dist, scattering);
+        return linear_rgba(fog_fns::exponential_squared_fog(fog_params, stored, dist, scattering));
     } else if (fog_params.mode == mesh_view_types::FOG_MODE_ATMOSPHERIC) {
-        return fog_fns::atmospheric_fog(fog_params, color, dist, scattering);
+        return linear_rgba(fog_fns::atmospheric_fog(fog_params, stored, dist, scattering));
     }
     return color;
 }

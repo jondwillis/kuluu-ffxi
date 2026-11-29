@@ -9,6 +9,7 @@ import kuluu_render::directional_shadow::directional_shadow_factor;
 import kuluu_render::point_shadow::point_shadow_factor;
 @if(DISTANCE_FOG)
 import bevy_pbr::render::fog as fog_fns;
+import kuluu_render::stored_fog::{linear_rgba, stored_fog_params, stored_rgba};
 
 // FFXI faithful skinned-character shader — a WGSL port of FFXI's
 // skinned-character shader (cross-referenced against research/xim's
@@ -239,24 +240,26 @@ fn scene_light(si: u32, n: vec3<f32>, p: vec3<f32>, wrap: f32, shadow_scale: vec
     return rgb;
 }
 
-// Fade a lit fragment toward the fog colour by view distance (see
-// zone_ffxi.wesl). No-op when the view carries no DistanceFog.
+// Fade a lit fragment toward the fog colour by view distance, on stored bytes (see
+// zone_ffxi.wesl and stored_fog.wesl). No-op when the view carries no DistanceFog.
 fn apply_distance_fog(color: vec4<f32>, world_pos: vec3<f32>) -> vec4<f32> {
     @if(DISTANCE_FOG)
-    let fog_params = view_bindings::fog;
+    let fog_params = stored_fog_params(view_bindings::fog);
+    @if(DISTANCE_FOG)
+    let stored = stored_rgba(color);
     @if(DISTANCE_FOG)
     let dist = length(world_pos - view_bindings::view.world_position);
     @if(DISTANCE_FOG)
     let scattering = vec3<f32>(0.0);
     @if(DISTANCE_FOG)
     if (fog_params.mode == mesh_view_types::FOG_MODE_LINEAR) {
-        return fog_fns::linear_fog(fog_params, color, dist, scattering);
+        return linear_rgba(fog_fns::linear_fog(fog_params, stored, dist, scattering));
     } else if (fog_params.mode == mesh_view_types::FOG_MODE_EXPONENTIAL) {
-        return fog_fns::exponential_fog(fog_params, color, dist, scattering);
+        return linear_rgba(fog_fns::exponential_fog(fog_params, stored, dist, scattering));
     } else if (fog_params.mode == mesh_view_types::FOG_MODE_EXPONENTIAL_SQUARED) {
-        return fog_fns::exponential_squared_fog(fog_params, color, dist, scattering);
+        return linear_rgba(fog_fns::exponential_squared_fog(fog_params, stored, dist, scattering));
     } else if (fog_params.mode == mesh_view_types::FOG_MODE_ATMOSPHERIC) {
-        return fog_fns::atmospheric_fog(fog_params, color, dist, scattering);
+        return linear_rgba(fog_fns::atmospheric_fog(fog_params, stored, dist, scattering));
     }
     return color;
 }

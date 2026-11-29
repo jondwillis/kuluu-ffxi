@@ -1071,6 +1071,7 @@ impl Plugin for FfxiMaterialPlugin {
         bevy::shader::load_shader_library!(app, "directional_shadow.wesl");
         bevy::shader::load_shader_library!(app, "point_shadow.wesl");
         bevy::shader::load_shader_library!(app, "actor_reveal.wesl");
+        bevy::shader::load_shader_library!(app, "stored_fog.wesl");
         embedded_asset!(app, "skinned_ffxi.wesl");
         embedded_asset!(app, "skinned_ffxi_prepass.wesl");
         app.add_plugins(MaterialPlugin::<FfxiSkinnedMaterial>::default());

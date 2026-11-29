@@ -849,6 +849,7 @@ impl Plugin for FfxiZoneMaterialPlugin {
         bevy::shader::load_shader_library!(app, "directional_shadow.wesl");
         bevy::shader::load_shader_library!(app, "point_shadow.wesl");
         bevy::shader::load_shader_library!(app, "sky_backdrop.wesl");
+        bevy::shader::load_shader_library!(app, "stored_fog.wesl");
         embedded_asset!(app, "zone_ffxi.wesl");
         embedded_asset!(app, "zone_ffxi_prepass.wesl");
         app.add_plugins(MaterialPlugin::<FfxiZoneMaterial>::default())
@@ -1089,6 +1090,51 @@ mod tests {
             guard.contains("material_flags.flags.z"),
             "distance fog is not gated on the fog lane; the statement before it is `{guard}`"
         );
+    }
+
+    // The reference's table fog mixes stored bytes. Bevy's fog functions mix whatever
+    // they are given, so each shader that fogs must hand them encoded colours and decode
+    // the result; one raw call puts that material back on a linear mix, which lifts dark
+    // surfaces under a bright fog (Port San d'Oria water) by tens of levels.
+    #[test]
+    fn every_distance_fog_call_mixes_stored_bytes() {
+        let module = include_str!("stored_fog.wesl");
+        assert!(module.contains("fn stored_fog_params(fog: Fog) -> Fog"));
+        assert!(
+            module.contains("stored.base_color = vec4<f32>(linear_to_stored(fog.base_color.rgb)")
+        );
+        for (name, src) in [
+            ("zone_ffxi.wesl", include_str!("zone_ffxi.wesl")),
+            ("skinned_ffxi.wesl", include_str!("skinned_ffxi.wesl")),
+            ("ffxi_particle.wesl", include_str!("ffxi_particle.wesl")),
+        ] {
+            assert!(
+                src.contains("import kuluu_render::stored_fog::{linear_rgba, stored_fog_params, stored_rgba};"),
+                "{name} does not import the stored-byte fog helpers"
+            );
+            assert!(
+                src.contains("fog_params = stored_fog_params(view_bindings::fog);"),
+                "{name} reads the linear view fog colour"
+            );
+            let calls: Vec<&str> = src
+                .lines()
+                .map(str::trim)
+                .filter(|l| l.contains("fog_fns::"))
+                .filter(|l| !l.starts_with("import") && !l.starts_with("//"))
+                .collect();
+            assert_eq!(
+                calls.len(),
+                4,
+                "{name}: expected one call per Bevy fog mode"
+            );
+            for call in calls {
+                assert!(
+                    call.starts_with("return linear_rgba(fog_fns::")
+                        && call.contains("(fog_params, stored, dist, scattering))"),
+                    "{name} mixes fog outside stored bytes: `{call}`"
+                );
+            }
+        }
     }
 
     // WGSL cannot import a Rust const, so the two sides are pinned by reading the
