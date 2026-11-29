@@ -1,0 +1,134 @@
+{
+  "date": "2026-11-29",
+  "bead": "kuluu-next-fk50.64",
+  "observer": "implement-6500-r19",
+  "scope": "How the pinned reference activates, fades and removes weat/<tag> particle generators across a weather change (0x057) and at zone-in, measured on zone 111 weat/bliz ~1s2 (the smok veil sheet) and its neighbours. Behavior descriptions, the 0x057 field meaning and DAT opcode facts only; no recomp output is reproduced.",
+  "reference": {
+    "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 (clean)",
+    "app_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "game": "30261102_0",
+    "ffximain_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "reference_root": "build/reference-november",
+    "static_sources": [
+      "build/reference-november/generated/all/funcs_*.c (instruction comments only, indexed locally as artifacts/fk50.64-r19/all.asm by artifacts/fk50.64-r19/scripts/index.py)",
+      "build/reference-november/generated/FFXiMain.unpacked.dll (constants, opcode jump table)"
+    ],
+    "live_trial": {
+      "profile": "launcher baseline (prepare_profile 'baseline'), effective-settings match=true (artifacts/fk50.64-r19/ref/effective-settings.json), 1280x720, muted, FFXI_DRAWLOG enabled but no frame taken",
+      "account": "jwref1102 / Shadecheck (charid 7), control port 54395, trial server xi-trial",
+      "scenario": "Beaucedine Glacier (111) at (-247.911, -79.723, 260.207), heading 0, default camera. Vana'diel about 01:00-06:40 (night to dawn). Zone weather at session start: 18 (GLOOM, tag fogd).",
+      "method": "Guest memory sampled through the control port about every 0.26 s (xi.memory reads): 0x057 globals, the weather manager's object list (tag, remaining, duration, weight), and per generator the running bit, owner object, live element count, element colour alpha byte and element alpha factor +0x138.",
+      "inputs_utc": [
+        "10:19:20 '!setweather 13' (from 18/fogd; traceA)",
+        "10:23:19 '!setweather 0' (traceB) and 10:24:40 '!setweather 13' (traceC); both no-ops on screen, see contracts.unresolvable_tag",
+        "about 10:27:20 '!setweather 12' (traceD); at traceD +47.5 s the server's own weather cycle sent 13 with offset 14",
+        "10:31:39 '!setweather 12' (from 13; traceF)",
+        "10:33 '!setweather 18' to restore the starting weather (chat confirmed 'Set weather to GLOOM.')"
+      ],
+      "evidence": [
+        "artifacts/fk50.64-r19/ref/traceA.jsonl ... traceF.jsonl (raw samples with monotonic and wall time)",
+        "artifacts/fk50.64-r19/scripts/{findgens,trace,elemtrace,ftrace}.lua (probes), summ.py, esumm.py (summaries), ref.py (owned launch driver, adapted from implement-6500-r15)",
+        "artifacts/fk50.64-r19/gens-after-rezone.txt (generator node addresses and flags)",
+        "artifacts/fk50.64-r19/ref/chk8.png (server reply 'Set weather to NONE.'), restore.png ('Set weather to GLOOM.')"
+      ]
+    }
+  },
+  "contracts": {
+    "packet_0x057_fields": {
+      "kind": "interoperability (server packet, as consumed by the client)",
+      "layout": "u32 StartTime at +0x04, u16 weather number at +0x08, u16 offset at +0x0A (body offsets as stored by the handler).",
+      "client_use": "The handler stores the three fields and sets a pending flag. The per-frame game update applies the pending weather on the next frame unless a hold byte is set; no wait for StartTime. StartTime is converted and passed along but the weather manager does not use it for the fade.",
+      "duration": "D = offset x 3600 units, where 1 unit = 1/60 Vana'diel second (one Vana'diel day = 5,184,000 units). Real time: D_s = offset x 2.4 s (Vana'diel time runs 25x real).",
+      "server_note": "The trial server (LandSandBoat) sends a random offset in [4, 28) on each change, so D_s ranges about 9.6-65 s. This is the server's input, not client behavior.",
+      "vas": "store 0x1009f3c0-0x1009f3e9, apply 0x1009f2f0-0x1009f3ad (called from the frame update at 0x10096bbe), unit scale x3600 at 0x1009f358-0x1009f373"
+    },
+    "weather_manager": {
+      "rule": "The environment manager keeps a list of weather objects, newest first. A change whose resolved tag differs from the newest object's tag creates a new object at the head with remaining = D. A change to the same tag as the newest object does nothing.",
+      "tag": "weather number -> fourcc from a 20-entry table (live: 0 fine, 1 suny, 2 clod, 3 mist, 4 dryw, 5 heat, 6 rain, 7 squl, 8 dust, 9 sand, 10 wind, 11 stom, 12 snow, 13 bliz, 14 thdr, 15 bolt, 16 aura, 17 ligt, 18 fogd, 19 dark).",
+      "instant_path": "With D = 0 every existing object is destroyed first (their generators stopped and elements deleted), then the new object is created at full weight.",
+      "vas": "set-weather 0x10188ac0-0x10188b88, object constructor 0x1018bd70-0x1018c012, tag table read 0x1018d0e0, newest tag 0x10189680"
+    },
+    "transition_weight": {
+      "per_update": "Each frame, older objects update first. While remaining > 0: remaining -= round(25 x max(dt, 1)), dt = frame delta in 60 Hz frames; a result below 0 is set to 0. Then w_new = (D - remaining) / D (linear). If an older object exists, its weight is set to 1 - w_new and the environment records are blended byte by byte with w_new.",
+      "end": "On the first update that finds remaining = 0, the new object destroys the object directly older than itself. So the outgoing weather draws with weight 0 for at most one frame, then disappears.",
+      "chains": "A change during a transition adds a third object. Weights are not multiplied: the newest has w_n, the previous gets 1 - w_n, and the one before that gets 1 - w_(previous). When the previous object ends it removes the oldest and is itself removed one frame later by the newest.",
+      "measured": [
+        "offset 7: D 25200, remaining fell 25100 -> 0 over 17.2 s (predicted 16.8 s); weight linear (traceA).",
+        "offset 23: D 82800, 2.19 s -> 58.89 s = 56.7 s (predicted 55.2 s); rate about 1460 units/s against 1500 nominal (traceF).",
+        "offsets 14, 19, 24 seen as D 50400, 68400, 86400 (traceD, restore)."
+      ],
+      "vas": "object update 0x1018c3b0-0x1018c47f, countdown tick 0x1018d860 (factor -25.0 at 0x103379a4, dt floor 1.0 via 0x10014cf0)"
+    },
+    "generator_activation": {
+      "incoming": "The new object's constructor starts, at packet application, every kind-5 generator in weat/<tag> whose header flags have the auto-start bit 0x1000, and records the object as the generator's owner (generator +0x64). Camera-attached generators (link setup bit 0x04000000) are skipped while the shelter flag is set and started later when it clears. Schedulers (kind 7) in the tag directory are started too.",
+      "emission": "Unchanged by the transition: the count, clock and period rules of docs/particle-weather-sheet-population-observations-20261129.json apply from the first frame. Live: weat/bliz ~1s2 had 11 elements at the first sample after the packet and 22-33 (steady about 25) within 1 s.",
+      "same_tag_restart": "If an incoming tag's generator is already running, it is not killed: its live elements were kept (traceD +47.6 s). The owner pointer moves to the newest object (static reading).",
+      "vas": "constructor generator walk 0x1018bf2b-0x1018bf5c with callback 0x1018c020-0x1018c083, generator start 0x100531d0, shelter start/stop 0x1018c090/0x1018c110"
+    },
+    "element_alpha_fade": {
+      "rule": "Per-frame opcode 0x50 multiplies the element alpha factor (+0x138, reset to 1.0 at the start of each element update) by the owner weather object's weight when the generator's owner is a weather object. Otherwise it does nothing.",
+      "per_draw_alpha": "TEXTUREFACTOR alpha = element colour alpha (from the life track, op 0x1b) x factor +0x138 x factor +0x134 (normally 1.0). For ~1s2: alpha byte = 255 x track 'snow'(age) x w_owner.",
+      "zone_111_census": "Every generator in DAT 211 weat/bliz, snow, fogd, clod and mist authors per-frame op 0x50, including clouds (cld*), sun (sun1) and the batched flakes (~1s1, ~1sn, snw*).",
+      "live": [
+        "traceF (13 -> 12, offset 23): outgoing bliz ~1s2 factor = 0.9952, 0.9499, 0.7603, 0.4885, 0.2440, 0.0260 at w_snow 0.0048 ... 0.974, equal to the bliz object's weight at every sample; colour alpha bytes keep their normal 0-55 range.",
+        "traceF: incoming snow ~1sn factor = snow weight (0.014 at 0.96 s after the packet ... 0.974), except the first two samples (0.26 and 0.52 s) where the newest element still showed 1.0.",
+        "traceA (18 -> 13, offset 7): max ~1s2 alpha (byte x factor) per 5 s bin 0.012, 0.071, 0.134, 0.193, then 0.216 (the track peak 0.22) from 20 s; fogd fog1 fell 0.085 -> 0.028 over the same bins."
+      ],
+      "vas": "op 0x50 handler 0x1004db39-0x1004db8d (class check against the weather object class 0x10337924, weight read 0x1004e620), factor reset 0x1004a9b3, per-draw colour 0x10046070-0x10046098, alpha byte op 0x1b 0x1004bd50-0x1004bd98"
+    },
+    "outgoing_removal": {
+      "rule": "The outgoing generators keep emitting at full rate until their object is destroyed. Destruction stops every generator owned by that object (only when the object's tag directory exists under weat), deletes all of each generator's live elements at once, clears the owner and stops the tag's schedulers.",
+      "live": "traceA: fogd fog1 kept about 10-11 elements until the bliz timer reached 0 at 17.2 s, then 0 on the next sample. traceF: bliz ~1s2 kept 22-33 elements to 56.7 s, then 0 and stopped (running bit clear, owner 0).",
+      "vas": "destructor 0x1018c1c0-0x1018c314, generator stop with element deletion 0x1018c180 -> 0x100538e0 and 0x10053890, element list head generator +0xb0, links +0x14c/+0x150"
+    },
+    "unresolvable_tag": {
+      "rule": "If the zone DAT has neither weat/<tag> nor weat/suny, the constructor logs, returns without linking the new object and starts nothing. The previous weather object stays newest at its current weight, so its sky records and particles continue indefinitely, until a resolvable weather arrives or the zone reloads.",
+      "zone_111": "Weathers 0 (fine) and 1 (suny) are unresolvable in zone 111 (types bliz, clod, fogd, mist, snow).",
+      "live": "traceB/traceC and a direct probe: '!setweather 0' produced a 0x057 (client stored weather 0, offset 9; server replied 'Set weather to NONE.'), yet the object list stayed 'bliz rem 0 w 1.0' and ~1s2 kept 22-33 elements for over 80 s.",
+      "relation_to_earlier_evidence": "Explains the r16 persistence after '!setweather 0' (>= 21 s) and is consistent with the r9 item G case (~1s2 drawing under 'no weather' for >= 38 minutes). It is not a fade.",
+      "vas": "constructor failure path 0x1018bf6d-0x1018c012"
+    },
+    "zone_in": {
+      "rule": "From the 0x00A login packet the client first applies the previous weather with its offset, then the current weather with D = 0. The D = 0 path destroys every object, so the current weather starts at full weight with its generators running at once.",
+      "live": "After both zone-ins in this session the list held one object, 'fogd rem 0 D 0 w 1.0'.",
+      "vas": "0x10095127-0x10095235"
+    }
+  },
+  "kuluu_differences": [
+    {
+      "item": "Particle generator sets switch at once on a weather change (kuluu-render/src/weather_particles.rs despawns the previous set).",
+      "reference": "Incoming generators start at packet application; outgoing generators keep emitting; each element's alpha is scaled per frame by its owner's weight (op 0x50); outgoing elements are deleted when the transition ends.",
+      "reason_class": "needs-fix"
+    },
+    {
+      "item": "Transition length is a fixed 60 s for the sky and celestial layers (kuluu-render/src/weather_transition.rs) and zero for weather particles; the 0x057 offset_time is decoded but unused.",
+      "reference": "D_s = offset x 2.4 s, linear, from packet application; the same weight drives the environment record blend and the op 0x50 alpha factor.",
+      "reason_class": "needs-fix"
+    },
+    {
+      "item": "A weather with neither weat/<tag> nor weat/suny (e.g. 0 or 1 in zone 111) removes the current weather in Kuluu (r16: sheet gone at once after '!setweather 0').",
+      "reference": "Keeps the previous weather unchanged until a resolvable weather or a zone reload.",
+      "reason_class": "needs-fix"
+    },
+    {
+      "item": "A change during a transition restarts from the blended weights in Kuluu (documented assumption in weather_transition.rs).",
+      "reference": "Weights are not renormalised: newest w_n, previous 1 - w_n, the one before 1 - w_(previous); each older object ends when its successor's timer ends.",
+      "reason_class": "needs-fix"
+    },
+    {
+      "item": "Zone-in shows the weather at once in Kuluu (assumption).",
+      "reference": "Same: D = 0 at zone-in.",
+      "reason_class": "matches (no change)"
+    }
+  ],
+  "open_questions": [
+    "The first one or two samples (<= 0.5 s) of an incoming batched ~1sn element showed factor 1.0 before following the weight; not explained, seen in one transition.",
+    "Op 0x50 census beyond zone 111 not run; generators without op 0x50 would appear at full alpha and vanish at the end.",
+    "Sub-area environment managers (the set-weather call recurses into child managers) and generator ownership with several managers were not traced.",
+    "The hold byte that defers applying a pending 0x057 was not identified or exercised.",
+    "Behavior above 60 Hz (the countdown floors dt at 1 frame, so it would run slow) was not observed; the trial ran at the game's 30 FPS pacing.",
+    "Whether the unlinked-object path is reachable on retail servers (which may never send an unresolvable weather) is unknown; it is original-binary logic, not a suspected translation defect.",
+    "No visual capture was taken in this session; the r16 frames (artifacts/fk50.64-r16) remain the visual evidence and fit a linear weight with an unknown offset of about 23."
+  ],
+  "cleanup": "Weather restored to 18 (GLOOM). Reference shut down normally (exit 0, account offline). Shadecheck was dead in the stored fixture; to use chat it returned to its home point (Port San d'Oria) and moved to zone 111 with '!pos'. Row restored to 5:102:102:-559.000:0.000:680.000:73:0:0; the character is now alive (HP state differs from the stored fixture)."
+}
