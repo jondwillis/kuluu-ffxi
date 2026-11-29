@@ -761,6 +761,7 @@ pub fn viewport_start(cursor: usize, total: usize, rows: usize) -> usize {
 pub struct CatalogRow {
     pub item_id: u16,
     pub stack: bool,
+    pub listings: u32,
 }
 
 /// The Bid list rows in display order. An item the server reports as
@@ -772,6 +773,11 @@ pub fn catalog_rows(state: &AuctionScreenState, snap: &SceneSnapshot) -> Vec<Cat
             let row = |stack| CatalogRow {
                 item_id: listing.item_id,
                 stack,
+                listings: if stack {
+                    listing.stacks_for_sale.unwrap_or_default()
+                } else {
+                    listing.singles_for_sale
+                },
             };
             std::iter::once(row(false)).chain(listing.stacks_for_sale.is_some().then(|| row(true)))
         })
@@ -1561,7 +1567,11 @@ fn frame_model(
                     .map(|(idx, row)| ListRowModel {
                         item_no: row.item_id,
                         text: crate::hud::item_detail::list_name(items, row.item_id),
-                        count: String::new(),
+                        count: if row.listings > 0 {
+                            format!("[{}]", row.listings)
+                        } else {
+                            String::new()
+                        },
                         stack_mark: row
                             .stack
                             .then(|| crate::hud::item_detail::stack_size(items, row.item_id)),
@@ -2569,11 +2579,47 @@ mod tests {
             ],
             ..Default::default()
         });
-        let row = |item_id, stack| CatalogRow { item_id, stack };
+        let row = |item_id, stack, listings| CatalogRow {
+            item_id,
+            stack,
+            listings,
+        };
         assert_eq!(
             catalog_rows(&AuctionScreenState::default(), &snap),
-            [row(610, false), row(610, true), row(16482, false)]
+            [row(610, false, 0), row(610, true, 0), row(16482, false, 2)]
         );
+    }
+
+    #[test]
+    fn bid_rows_show_counts_for_their_own_sale_form() {
+        let mut snap = SceneSnapshot::default();
+        snap.auction.browse = Some(kuluu_snapshot::AhCatalogView {
+            listings: vec![AhListingView {
+                item_id: 610,
+                singles_for_sale: 3,
+                stacks_for_sale: Some(7),
+            }],
+            ..Default::default()
+        });
+        let mut state = AuctionScreenState::default();
+        state.screen = AhScreen::Catalog {
+            cursor: 0,
+            overlay: None,
+        };
+        let model = frame_model(&state, &snap, &AuctionSellInventory::default(), None);
+        assert_eq!(
+            model
+                .list
+                .rows
+                .iter()
+                .map(|row| row.count.as_str())
+                .collect::<Vec<_>>(),
+            ["[3]", "[7]"]
+        );
+        snap.auction.browse.as_mut().unwrap().listings[0].singles_for_sale = 0;
+        let model = frame_model(&state, &snap, &AuctionSellInventory::default(), None);
+        assert_eq!(model.list.rows[0].count, "");
+        assert_eq!(model.list.rows[1].count, "[7]");
     }
 
     #[test]
