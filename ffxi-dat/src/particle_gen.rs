@@ -971,6 +971,11 @@ pub struct ParticleGeneratorDef {
     // that animates the same value over life is not applied.
     pub haze_offset: Option<f32>,
 
+    /// sec2 0x90, no payload: when the element is created its colour is multiplied by the
+    /// zone weather's entity light (`ffxi_dat::weather::EnvironmentLight::term`)
+    /// (docs/particle-environment-light-op90-observations-20261129.json).
+    pub environment_lit: bool,
+
     // sec2 0x47 ParentRotateConfig: a no-payload marker — the child particle copies its
     // parent's rotation (research/xim ParticleInitializers.kt ParentRotateConfig; apply is
     // a no-op without a parent).
@@ -1209,6 +1214,7 @@ const SEC2_OPCODE_COLOR_R_TRACK: u8 = 0x2A;
 const SEC2_OPCODE_COLOR_G_TRACK: u8 = 0x2B;
 const SEC2_OPCODE_COLOR_B_TRACK: u8 = 0x2C;
 const SEC2_OPCODE_HAZE_OFFSET: u8 = 0x32;
+const SEC2_OPCODE_ENVIRONMENT_LIGHT: u8 = 0x90;
 // research/xim ParticleGeneratorParser.kt sec2Handler — Weight Mesh[0..4] KeyFrameValueSetup,
 // read back by the section-3 ProgressValueUpdater 0x1E..0x22.
 const SEC2_OPCODE_WEIGHTED_MESH_WEIGHT_FIRST: u8 = 0x33;
@@ -1425,6 +1431,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) draw_distance_near: Option<f32>,
     pub(crate) draw_distance_far: Option<f32>,
     pub(crate) haze_offset: Option<f32>,
+    pub(crate) environment_lit: bool,
     pub(crate) parent_rotate: bool,
     pub(crate) parent_color: bool,
     pub(crate) parent_scale: bool,
@@ -1613,6 +1620,7 @@ impl ParticleGeneratorDef {
             draw_distance_near: s.draw_distance_near,
             draw_distance_far: s.draw_distance_far,
             haze_offset: s.haze_offset,
+            environment_lit: s.environment_lit,
             parent_rotate: s.parent_rotate,
             parent_color: s.parent_color,
             parent_scale: s.parent_scale,
@@ -1776,6 +1784,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut specular_color_a_track = None;
     let mut rumble_track = None;
     let mut haze_offset = None;
+    let mut environment_lit = false;
     let mut parent_rotate = false;
     let mut parent_rotate_2 = false;
     let mut batching_setup = false;
@@ -2046,6 +2055,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             SEC2_OPCODE_HAZE_OFFSET if payload + 8 <= body.len() => {
                 haze_offset = Some(f32_le(body, payload + 4));
             }
+            SEC2_OPCODE_ENVIRONMENT_LIGHT => environment_lit = true,
             // research/xim ParticleGeneratorParser.kt sec2Handler — Weight Mesh[0..4].
             SEC2_OPCODE_WEIGHTED_MESH_WEIGHT_FIRST..=SEC2_OPCODE_WEIGHTED_MESH_WEIGHT_LAST
                 if payload + 8 <= body.len() =>
@@ -2879,6 +2889,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             draw_distance_near,
             draw_distance_far,
             haze_offset,
+            environment_lit,
             parent_rotate,
             parent_color,
             parent_scale,
@@ -4373,6 +4384,23 @@ mod tests {
     // 0x32 HazeOffsetInitializer: [unused f32, horizontal offset] — xim applies only the
     // second float, as particle.hazeOffset.x (research/xim ParticleInitializers.kt
     // HazeOffsetInitializer).
+    #[test]
+    fn op_0x90_marks_the_generator_environment_lit() {
+        let setup = setup_with_link(LinkedDataKind::STATIC_MESH);
+        let mut sec2 = setup.clone();
+        sec2.extend(op(0x16, 2, &[0x80, 0x80, 0x80, 0x80]));
+        sec2.extend(op(0x90, 1, &[]));
+        sec2.extend(op(OPCODE_END, 0, &[]));
+        let def = ParticleGeneratorDef::parse(&build(&sec2, 1, 1))
+            .unwrap()
+            .unwrap();
+        assert!(def.environment_lit);
+        let plain = ParticleGeneratorDef::parse(&build(&setup, 1, 1))
+            .unwrap()
+            .unwrap();
+        assert!(!plain.environment_lit);
+    }
+
     #[test]
     fn haze_offset_reads_the_second_float() {
         let setup = setup_with_link(LinkedDataKind::STATIC_MESH);

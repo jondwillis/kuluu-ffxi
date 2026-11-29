@@ -52,6 +52,8 @@ pub struct CelestialClock {
     pub wash_alpha_lift: f32,
     /// What a lit element (`ParticleGeneratorDef::lit`) is shaded by this frame.
     pub element_light: ElementLight,
+    /// What a new element of an `environment_lit` generator multiplies its colour by.
+    pub environment_light: Option<Vec3>,
 }
 
 impl Default for CelestialClock {
@@ -63,6 +65,7 @@ impl Default for CelestialClock {
             lamp_halos_lift: LAMP_ALPHA_LIFT_DEFAULT,
             wash_alpha_lift: WASH_ALPHA_LIFT_DEFAULT,
             element_light: ElementLight::default(),
+            environment_light: None,
         }
     }
 }
@@ -163,7 +166,12 @@ impl ParticleSimulator {
     pub fn set_celestial_clock(&mut self, mut clock: CelestialClock) {
         clock.lamp_halos_lift = self.clock.lamp_halos_lift;
         clock.wash_alpha_lift = self.clock.wash_alpha_lift;
+        clock.environment_light = self.clock.environment_light;
         self.clock = clock;
+    }
+
+    pub fn set_environment_light(&mut self, light: Option<Vec3>) {
+        self.clock.environment_light = light;
     }
 
     pub fn set_lamp_halos_lift(&mut self, lift: f32) {
@@ -640,6 +648,8 @@ struct LiveGenerator {
     // outside the generator's authored camera-distance band the frame's emission is skipped.
     // Decided by sync_particle_meshes (the system that sees the camera), read by the next tick.
     emit_culled: bool,
+    // This step's op 0x90 factor, set by `advance_simulator` for an `environment_lit` def.
+    environment_light: Option<Vec3>,
     // Under the zone's `weat` container. FFXiMain.dll 30261102_0 Open() VA 0x10047E0D sets
     // field_DE |= 0x83 there, which thins an unbatched emission (`emission_count`) and halves a
     // batched element's drawn sub-particles (`batched_draw_count`).
@@ -907,6 +917,7 @@ impl LiveGenerator {
             stopped: false,
             camera_relative: false,
             emit_culled: false,
+            environment_light: None,
             weather_container: false,
             emit_rng: emit_seed(entity),
             elements_emitted: 0,
@@ -2496,6 +2507,10 @@ fn sync_halo_suppression(
 
 // .agents/skills/retail-observe/references/2026-10-02-level-up-linked-sparkle.md Native immediate emission.
 fn advance_simulator(sim: &mut ParticleSimulator, frames: f32) {
+    let light = sim.clock.environment_light;
+    for g in &mut sim.generators {
+        g.environment_light = light.filter(|_| g.def.environment_lit);
+    }
     let parents: std::collections::HashSet<_> = sim
         .generators
         .iter()
@@ -3063,6 +3078,21 @@ fn brightness_draw(bound: u8, unit: f32) -> u8 {
 
 /// Adds one brightness step to the red, green and blue colour bytes, each wrapping at 256 as
 /// the reference's byte adds do. The channels are bytes/255.
+/// Op 0x90 scales each colour byte by its channel of the weather light and truncates. A result
+/// at or below zero is 0; above 255 only the low 8 bits remain
+/// (docs/particle-environment-light-op90-observations-20261129.json).
+fn environment_lit(rgb: Vec3, term: Vec3) -> Vec3 {
+    let lit = |c: f32, k: f32| {
+        let byte = ((c * 255.0).round() * k).trunc();
+        if byte <= 0.0 {
+            0.0
+        } else {
+            f32::from(byte as u32 as u8) / 255.0
+        }
+    };
+    Vec3::new(lit(rgb.x, term.x), lit(rgb.y, term.y), lit(rgb.z, term.z))
+}
+
 fn brighten_wrapping(rgb: Vec3, step: u8) -> Vec3 {
     let add = |c: f32| {
         f32::from(((c * 255.0).round().clamp(0.0, 255.0) as u8).wrapping_add(step)) / 255.0
@@ -3688,6 +3718,9 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
     if let Some(bound) = g.def.brightness_variance {
         rgb = brighten_wrapping(rgb, brightness_draw(bound, next_unit(&mut g.emit_rng)));
     }
+    if let Some(term) = g.environment_light {
+        rgb = environment_lit(rgb, term);
+    }
     // sec2 0x19 ColorTransformSetup + 0x1A ColorTransformVariance: the per-element transform
     // — base plus one round(posRand(1) × variance) draw per channel (research/xim
     // ParticleInitializers.kt ColorTransformSetup / ColorTransformVariance).
@@ -3866,6 +3899,7 @@ pub fn sync_particle_meshes(
     let mut clock = sim.clock;
     if let Some(zone) = zone_lighting {
         clock.element_light = ElementLight::from_zone(&zone);
+        sim.set_environment_light(zone.environment_light.filter(|_| zone.valid));
     }
     let trace_celestial = trace_celestial();
     let trace_rebuilds = trace_particle_rebuilds();
@@ -5091,6 +5125,7 @@ mod tests {
             weighted_mesh_weight_tracks: [None; ffxi_dat::particle_gen::WEIGHTED_MESH_WEIGHTS],
             tod_volume_track: None,
             haze_offset: None,
+            environment_lit: false,
             parent_rotate: false,
             parent_color: false,
             parent_scale: false,
@@ -5153,6 +5188,7 @@ mod tests {
             stopped: false,
             camera_relative: false,
             emit_culled: false,
+            environment_light: None,
             weather_container: false,
             emit_rng: emit_seed(Entity::PLACEHOLDER),
             elements_emitted: 0,
@@ -8790,6 +8826,36 @@ mod tests {
             material.data.params.w,
             crate::ffxi_particle_material::PATH_MMB_UNTEXTURED_ADD
         );
+    }
+
+    // Op 0x90 truncates each byte times its light channel and keeps the low 8 bits.
+    #[test]
+    fn environment_lit_truncates_and_wraps_each_byte() {
+        let grey = Vec3::splat(128.0 / 255.0);
+        let lit = environment_lit(grey, Vec3::new(1.3137, 0.0, 2.5));
+        assert_eq!(lit.x, 168.0 / 255.0);
+        assert_eq!(lit.y, 0.0);
+        assert_eq!(lit.z, f32::from(320u32 as u8) / 255.0);
+    }
+
+    // Only an `environment_lit` generator takes the zone light, once at each element's birth.
+    #[test]
+    fn only_environment_lit_generators_take_the_weather_light() {
+        let mut sim = ParticleSimulator::default();
+        sim.set_environment_light(Some(Vec3::splat(0.5)));
+        for lit in [true, false] {
+            let mut d = def(0.0, 1.0, 1);
+            d.init_color = [0.5, 0.5, 0.5, 1.0];
+            d.environment_lit = lit;
+            sim.generators.push(live(d, 0.0));
+        }
+        advance_simulator(&mut sim, 1.0);
+        let born: Vec<f32> = sim
+            .generators
+            .iter()
+            .map(|g| g.particles[0].rgb.x)
+            .collect();
+        assert_eq!(born, vec![64.0 / 255.0, 0.5]);
     }
 
     // Actor DATs hold auto-run generators that need a target: `cat_/kir0` (file 67518) uses

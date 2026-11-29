@@ -237,6 +237,10 @@ pub struct ZoneDirectionalLighting {
     pub ambient_landscape: Vec3,
 
     pub zone_sun_k: f32,
+
+    /// The factor a generator with op 0x90 multiplies a new element's colour by, from the
+    /// zone weather record. `None` without weather records, which leaves the colour unlit.
+    pub environment_light: Option<Vec3>,
 }
 
 pub struct WeatherPlugin;
@@ -795,6 +799,7 @@ mod tests {
             indoors: false,
             sunlight_diffuse_entity: [0.0; 4],
             moonlight_diffuse_entity: [0.0; 4],
+            environment_light: Default::default(),
             indoor_light_dir_entity: [0.0; 3],
             ambient_entity: [0.0; 4],
             fog_entity: [0.0; 4],

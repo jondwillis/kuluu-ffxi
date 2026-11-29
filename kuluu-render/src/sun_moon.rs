@@ -887,6 +887,7 @@ pub fn sun_moon_system(
             moon_k: land.moon_k,
             ambient_landscape: land.ambient,
             zone_sun_k,
+            environment_light: Some(Vec3::from_array(rec.environment_light.term(rec.indoors))),
         };
     } else if let Some((rec, land)) = dat.zip(land) {
         let (e_sun_hue, e_sun_k) = diffuse_to_light([
@@ -933,9 +934,11 @@ pub fn sun_moon_system(
             moon_k: land.moon_k,
             ambient_landscape: land.ambient,
             zone_sun_k,
+            environment_light: Some(Vec3::from_array(rec.environment_light.term(rec.indoors))),
         };
     } else {
         render_cfg.zone_lighting.valid = false;
+        render_cfg.zone_lighting.environment_light = None;
     }
 
     let cam_pos = q_cam.single().map(|t| t.translation).unwrap_or(Vec3::ZERO);

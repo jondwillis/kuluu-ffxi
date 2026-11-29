@@ -1,0 +1,71 @@
+{
+ "date": "2026-11-29",
+ "bead": "kuluu-next-fk50.64",
+ "observer": "implement-6500-r10",
+ "scope": "Source of the time-of-day light term in the per-draw colour (TEXTUREFACTOR) of particle elements, the elements that receive it, and how it follows weather transitions and the place code. Behavior descriptions and interoperability layouts only; no recomp output is reproduced.",
+ "reference": {
+  "pin": "4cb22de1",
+  "game": "30261102_0",
+  "ffximain_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "reference_root": "build/reference-november",
+  "static_sources": [
+   "build/reference-november/generated/all/funcs_*.c (instruction comments only)",
+   "build/reference-november/generated/FFXiMain.unpacked.dll (opcode jump tables, math helper vtables)"
+  ],
+  "live_corroboration": "artifacts/fk50.64-r9/noon-log.json TEXTUREFACTOR samples (baseline profile, zone 111, weat/bliz, Vana 10:40, 11:02 and about 15:50), recorded by implement-6500-r9 on 2026-11-28",
+  "evidence": [
+   "artifacts/fk50.64-r10/light90-predictions.txt (raw record bytes and predicted term per Vana time)",
+   "artifacts/fk50.64-r10/scan90-all.txt (generator census for op 0x90)",
+   "artifacts/fk50.64-r10/scripts/ (asm.py, pe.py, light90.py, scan90.py)"
+  ],
+  "live_verified": false
+ },
+ "contracts": {
+  "generator_op_0x90": {
+   "kind": "interoperability (particle generator opcode, DAT chunk kind 5)",
+   "section": "creation section (generator header offset 0x74, the section that also holds 0x01 link, 0x16 colour and 0x2d alpha track). The per-frame section interpreter accepts only opcodes 0x01-0x6e, so 0x90 never runs per frame.",
+   "payload": "none (op word only, length 1)",
+   "behavior": "Multiplies the new element's RGB colour by an environment light term, once, when the element is created. Alpha is untouched. The census found 0x16 before 0x90 in every generator that has both, so the authored colour is what gets lit.",
+   "formula": [
+    "sun = entity sunlight diffuse bytes / 255 (record +12..+14, R,G,B); moon = entity moonlight bytes / 255 (+16..+18); amb = entity ambient bytes / 255 (+20..+22). No diffuse multiplier (+36), no ambient bias, no 0.5 ceiling, no tint.",
+    "A = sun + amb; B = moon + amb (per channel).",
+    "term = B when the current record is not flagged indoor (record +0 bit 0 clear) and dot(B,B) > dot(A,A); otherwise term = A.",
+    "channel_out = trunc(channel_in x term_channel). Results at or below 0 become 0. Results above 255 are not clamped; only the low 8 bits are kept (wraps)."
+   ],
+   "skip_condition": "If no weather manager exists the op does nothing and the authored colour stays.",
+   "special_zones": "Zones 182 and 132 change the moon test: an indoor-flagged record still allows B when the zone node is the 'subl' environment node. Not observed live."
+  },
+  "light_record_source": {
+   "kind": "interoperability (weat/<tag> 0x2F records) plus client state",
+   "behavior": [
+    "The term reads the zone-wide (head) environment node, not a sub-area node.",
+    "Each frame that node takes the current weather's record, interpolated in Vana time between neighbouring keyframes byte by byte (time resolution finer than one minute).",
+    "During a weather change the record is blended byte by byte from the previous weather's record to the new one, weight = elapsed / transition duration.",
+    "Keyframe selection uses the place-code shelter flag: with the flag set, records under the weather's 'indo' directory; with it clear, the other records. A weather with no 'indo' directory uses its records in both cases."
+   ]
+  },
+  "draw_path": "For each element draw the client copies the element colour into a shared per-draw colour (RGB unchanged, alpha scaled by the element's alpha factors) and writes it to TEXTUREFACTOR. This holds on the generic element mesh path (D3m meshes such as weat/bliz 'smok') and the colour is shared by the sprite path."
+ },
+ "observations": {
+  "zone_111_bliz_check": {
+   "generator": "weat/bliz ~1s2 (creation ops: 01 link smok, 02, 07, 09, 0f, 1e blend 0x44, 16 colour 0x808080, 90, 2d track 'snow')",
+   "predicted_vs_live": [
+    {"vana": "10:40 (bliz10, transition in progress)", "predicted": "0xA6A6A8", "live": "0xA6A6A7"},
+    {"vana": "11:02 (bliz60)", "predicted": "0xA8A8AB", "live": "0xA8A8A9"},
+    {"vana": "about 15:50", "predicted": "0x8F9094", "live": "0x8F8F94"}
+   ],
+   "note": "Predictions round where the reference truncates and use approximate times, so a 1-2 level difference is expected."
+  },
+  "who_gets_it": {
+   "rule": "Only generators that author op 0x90. No flag word, link setup, blend byte or directory selects it.",
+   "zone_111": "weat/bliz ~1s2 yes; weat/bliz ~1s1 flakes no (colour stays 0x808062).",
+   "zone_114": "weat/sand ~1du yes (0x16 0x769480 then 0x90).",
+   "census_30261102_0": "Of 335,702 kind-5 generators in 52,929 DAT files, 1,459 author op 0x90: 592 under weat directories, 867 elsewhere (385 'jump' actor effects such as hm_h/jump, 373 zone 'effe' smoke such as t_wi/effe/smok, 25 door smoke, a few blue-magic, object and cutscene effects). Ordinary actor effects without 0x90 are not lit."
+  }
+ },
+ "open_questions": [
+  "Night (moon branch) and indoor-record cases are predicted from the code, not observed live.",
+  "Transition duration was not measured; the 10 s Blizzards sample fits a partly blended record.",
+  "Exact interpolation direction and rounding give +-1 level; not traced live."
+ ]
+}

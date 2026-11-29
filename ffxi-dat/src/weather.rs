@@ -17,6 +17,8 @@ pub struct WeatherRecord {
 
     pub sunlight_diffuse_entity: [f32; 4],
     pub moonlight_diffuse_entity: [f32; 4],
+    /// The entity light bytes as stored, for generator op 0x90.
+    pub environment_light: EnvironmentLight,
     // research/xim EnvironmentSection.kt getDirectionOfIndoorDiffuseLight:
     // when indoors, the block's moonLightColor bytes are not a color but a SIGNED
     // to-light direction (byte as i8 / 128, normalized, negated), and the single
@@ -70,6 +72,51 @@ impl From<WeatherError> for DatError {
 
 pub const WEATHER_DATA_SIZE: usize = 176;
 
+/// The entity sunlight, moonlight and ambient colours of a weather record as raw bytes / 255,
+/// without the diffuse multiplier or ambient bias. Generator op 0x90 lights an element with
+/// them when it is created (docs/particle-environment-light-op90-observations-20261129.json).
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct EnvironmentLight {
+    pub sun: [f32; 3],
+    pub moon: [f32; 3],
+    pub ambient: [f32; 3],
+}
+
+impl EnvironmentLight {
+    fn from_bytes(body: &[u8]) -> Self {
+        let rgb = |at: usize| std::array::from_fn(|i| f32::from(body[at + i]) / 255.0);
+        Self {
+            sun: rgb(12),
+            moon: rgb(16),
+            ambient: rgb(20),
+        }
+    }
+
+    /// The per-channel factor op 0x90 multiplies the element colour by: sun plus ambient, or
+    /// moon plus ambient when that sum is brighter (by its squared length) and the record is
+    /// not indoors.
+    pub fn term(&self, indoors: bool) -> [f32; 3] {
+        let sum =
+            |light: [f32; 3]| std::array::from_fn::<f32, 3, _>(|i| light[i] + self.ambient[i]);
+        let (day, night) = (sum(self.sun), sum(self.moon));
+        let power = |c: [f32; 3]| c.iter().map(|v| v * v).sum::<f32>();
+        if !indoors && power(night) > power(day) {
+            night
+        } else {
+            day
+        }
+    }
+
+    fn lerp(&self, other: &Self, t: f32) -> Self {
+        let mix = |a: [f32; 3], b: [f32; 3]| std::array::from_fn(|i| a[i] + (b[i] - a[i]) * t);
+        Self {
+            sun: mix(self.sun, other.sun),
+            moon: mix(self.moon, other.moon),
+            ambient: mix(self.ambient, other.ambient),
+        }
+    }
+}
+
 pub fn parse_weather_record(name: &[u8; 4], body: &[u8]) -> Result<WeatherRecord> {
     if body.len() < WEATHER_DATA_SIZE {
         return Err(WeatherError::TooSmall {
@@ -93,6 +140,7 @@ pub fn parse_weather_record(name: &[u8; 4], body: &[u8]) -> Result<WeatherRecord
         indoors: u32_at(0) == 1,
         sunlight_diffuse_entity: diffuse_to_color(u32_at(12), diffuse_mul_entity),
         moonlight_diffuse_entity: diffuse_to_color(u32_at(16), diffuse_mul_entity),
+        environment_light: EnvironmentLight::from_bytes(body),
         indoor_light_dir_entity: indoor_light_direction(u32_at(16)),
         ambient_entity: ambient_to_color(u32_at(20)),
         fog_entity: u32_to_rgba(u32_at(24)),
@@ -787,6 +835,7 @@ fn lerp_records(a: &WeatherRecord, b: &WeatherRecord, t: f32, time_minutes: u32)
         indoors: a.indoors,
         sunlight_diffuse_entity: lerp4(a.sunlight_diffuse_entity, b.sunlight_diffuse_entity),
         moonlight_diffuse_entity: lerp4(a.moonlight_diffuse_entity, b.moonlight_diffuse_entity),
+        environment_light: a.environment_light.lerp(&b.environment_light, t),
         // Static per-zone direction, not a time-varying color: no interpolation.
         indoor_light_dir_entity: a.indoor_light_dir_entity,
         ambient_entity: lerp4(a.ambient_entity, b.ambient_entity),
@@ -1148,6 +1197,33 @@ mod tests {
     /// placements bind to. Pins the shipped layout the sibling rule reads, so a
     /// harvest that quietly stopped finding areas fails here and not only in a
     /// screenshot.
+    // The reference's TEXTUREFACTOR for weat/bliz ~1s2 (colour 0x808080, op 0x90) at
+    // Beaucedine Glacier: 0xA8A8A9 at Vana 11:02 and 0x8F8F94 near 15:50
+    // (docs/particle-environment-light-op90-observations-20261129.json).
+    #[test]
+    fn real_dat_blizzard_light_matches_the_reference_texture_factor() {
+        const BEAUCEDINE_GLACIER: u16 = 111;
+        let Some(root) = crate::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        let file_id =
+            crate::zone_dat::effective_zone_dat_file_id(Some(BEAUCEDINE_GLACIER), None).unwrap();
+        let bytes = std::fs::read(root.resolve(file_id).unwrap().path_under(&root)).unwrap();
+        let sets = collect_zone_weather_sets(&bytes);
+        for (minutes, live) in [(662, [0xA8, 0xA8, 0xA9]), (950, [0x8F, 0x8F, 0x94])] {
+            let rec = sample_weather(&sets.by_type[b"bliz"].outdoor, minutes).unwrap();
+            let term = rec.environment_light.term(rec.indoors);
+            for (channel, want) in live.into_iter().enumerate() {
+                let got = (128.0 * term[channel]).trunc() as i32;
+                assert!(
+                    (got - want).abs() <= 2,
+                    "minute {minutes} channel {channel}: {got:#x} vs {want:#x}"
+                );
+            }
+        }
+    }
+
     #[test]
     fn real_zone_dat_area_environments_differ_from_the_zone_when_install_present() {
         const SOUTHERN_SAN_DORIA: u16 = 230;
@@ -1433,12 +1509,47 @@ mod tests {
         assert!(matches!(err, DatError::Weather(_)));
     }
 
+    // docs/particle-environment-light-op90-observations-20261129.json: sun plus ambient by
+    // day, moon plus ambient when it is brighter, never the moon branch indoors.
+    #[test]
+    fn environment_light_picks_the_brighter_sum_outdoors() {
+        let light = EnvironmentLight {
+            sun: [0.5, 0.5, 0.5],
+            moon: [0.1, 0.1, 0.2],
+            ambient: [0.25, 0.25, 0.25],
+        };
+        assert_eq!(light.term(false), [0.75, 0.75, 0.75]);
+        let night = EnvironmentLight {
+            sun: [0.0; 3],
+            ..light
+        };
+        assert_eq!(night.term(false), [0.35, 0.35, 0.45]);
+        assert_eq!(night.term(true), [0.25, 0.25, 0.25]);
+    }
+
+    #[test]
+    fn environment_light_reads_the_raw_entity_bytes() {
+        let mut body = [0u8; WEATHER_DATA_SIZE];
+        body[12..15].copy_from_slice(&[255, 128, 0]);
+        body[16..19].copy_from_slice(&[0, 51, 102]);
+        body[20..23].copy_from_slice(&[10, 20, 30]);
+        body[36..40].copy_from_slice(&1.5f32.to_le_bytes());
+        let rec = parse_weather_record(b"1200", &body).unwrap();
+        assert_eq!(rec.environment_light.sun, [1.0, 128.0 / 255.0, 0.0]);
+        assert_eq!(rec.environment_light.moon, [0.0, 0.2, 0.4]);
+        assert_eq!(
+            rec.environment_light.ambient,
+            [10.0 / 255.0, 20.0 / 255.0, 30.0 / 255.0]
+        );
+    }
+
     fn mk_rec(time: u32, brightness: f32) -> WeatherRecord {
         WeatherRecord {
             time_minutes: time,
             indoors: false,
             sunlight_diffuse_entity: [0.0; 4],
             moonlight_diffuse_entity: [0.0; 4],
+            environment_light: EnvironmentLight::default(),
             indoor_light_dir_entity: [0.0; 3],
             ambient_entity: [0.0; 4],
             fog_entity: [0.0; 4],
