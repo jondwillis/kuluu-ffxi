@@ -1,0 +1,102 @@
+{
+ "date": "2026-11-29",
+ "bead": "kuluu-next-fk50.64",
+ "observer": "implement-6500-r11",
+ "scope": "Which fixed-function texture-stage table a particle element that links a mesh (link kind 0x0B/0x0C, resource type 0x1F) draws with, what selects it, how the vertex diffuse is scaled, and where the blend-0x44 TEXTUREFACTOR alpha promotion applies. Behavior descriptions and interoperability layouts only; no recomp output is reproduced.",
+ "reference": {
+  "pin": "4cb22de1",
+  "game": "30261102_0",
+  "ffximain_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "reference_root": "build/reference-november",
+  "static_sources": [
+   "build/reference-november/generated/all/funcs_*.c (instruction comments only)",
+   "build/reference-november/generated/FFXiMain.unpacked.dll (texture-stage-state lists, element-factory and loader jump tables)"
+  ],
+  "live_corroboration": "artifacts/fk50.64-r9/ref/drawlog/*.txt (implement-6500-r9, 2026-11-28, baseline profile, zone 111 weat/bliz): every smok draw logs stage 0 colour MODULATE(TEXTURE,TFACTOR), alpha MODULATE2X(TEXTURE,TFACTOR), stage 1 colour MODULATE4X, FVF 0x152, return chain through the element mesh path; measured per-quad colour 2 x texel x TFACTOR and alpha 4 x texel alpha x TFACTOR alpha.",
+  "evidence": [
+   "artifacts/fk50.64-r11/scripts/tss.py (decodes the stage-state lists named below)",
+   "artifacts/fk50.64-r11/scripts/setup01.py (prints each generator's creation-section 0x01 record)",
+   "artifacts/fk50.64-r11/scripts/mmbsmok.py (decrypts weat/bliz smok MMB, prints its vertices)",
+   "artifacts/fk50.64-r11/scripts/linkscan.py (kind-0x0B generators per DAT and the chunk kinds that carry the linked name)"
+  ],
+  "live_verified": "partly: the MMB-fallback table, raw diffuse and missing promotion for weat/bliz ~1s2 match the r9 live log and measurement. The D3m-path tables are static only."
+ },
+ "contracts": {
+  "generator_op_0x01_mesh_link": {
+   "kind": "interoperability (particle generator creation-section opcode 0x01, DAT chunk kind 5)",
+   "layout": "Offsets from the op word. +0x04 u32 setup flags (copied to the element; bit 0x10000000 is the ignore-texture-alpha bit, the high u16's 0x1000). +0x0C four-char linked name. +0x21 link kind byte. +0x08 and +0x28 are runtime slots the loader fills: +0x08 caches the resolved resource, +0x28 is set to 1 when the mesh resolved through the MMB fallback and 0 otherwise. Shipped data carries 0 in both.",
+   "link_kind_to_resource_type": "Link kinds 0x0B, 0x0C and 0x1F look up resource type 0x1F; 0x0E, 0x21 and 0x39 look up 0x21; 0x1D looks up 0x25 (loader table, pinned build).",
+   "provenance": "Loader at VA 0x10049570, element factory at VA 0x10050d26..0x100511a4 (pinned FFXiMain.dll)."
+  },
+  "mesh_resolution": {
+   "behavior": [
+    "At first use the loader looks up a resource of the mapped type by the linked name. The search starts in the generator's directory and widens through the enclosing directories to the DAT root, then continues in a global resource tree.",
+    "Only for type 0x1F: when that lookup finds nothing, the loader searches the generator's scope chain for a type 0x2E (MMB) of the same name. If found, it binds the zone renderer's uploaded copy of that MMB and sets the record's fallback byte to 1.",
+    "Kinds 0x57, 0x47, 0x22, 0x24 and 0x5C resolve nothing.",
+    "The element copies the fallback byte at creation. It selects the draw path for every mesh element class (plain, special 0x200000, specular 0x01000000)."
+   ],
+   "zone_111_weat_bliz": "weat/bliz holds 'smok' only as an MMB (0x2E, 272 bytes) and a texture (0x20). DAT 211 and the global effect DAT 0 hold no 0x1F 'smok'. So ~1s2 (kind 0x0B 'smok') and snt1..snt8 resolve through the MMB fallback."
+  },
+  "draw_paths": {
+   "mmb_fallback_mesh_path": {
+    "entry": "Element draw method, fallback byte set, then the generic element mesh draw (return chain 10185216 / 10040dc9 in r9 draw logs; shared with weather clouds).",
+    "texture_factor": "Per-draw element colour (RGB, alpha scaled by the element alpha factors). No alpha promotion on this path at any blend byte.",
+    "selector_a": "a = 1 when setup bit 0x10000000 is set or the blend byte is 0x64; else a = 0.",
+    "textured_subset_a0": "Stage 0 colour MODULATE(TEXTURE, TFACTOR), alpha MODULATE2X(TEXTURE, TFACTOR). Stage 1 colour MODULATE4X(CURRENT, DIFFUSE), alpha MODULATE4X(CURRENT, DIFFUSE). Stage 2 disabled. Totals: colour 4 x T x F x D, alpha 8 x Ta x Fa x Da (saturate after each stage).",
+    "textured_subset_a1": "Stage 0 colour MODULATE(TEXTURE, DIFFUSE), alpha MODULATE4X(DIFFUSE, TFACTOR). Stage 1 colour MODULATE4X(CURRENT, TFACTOR), alpha DISABLE. Stage 2 disabled. Totals: colour 4 x T x D x F, alpha 4 x Da x Fa (texture alpha ignored).",
+    "untextured_subset": "Stage 0 colour MODULATE2X(DIFFUSE, TFACTOR), alpha MODULATE4X(DIFFUSE, TFACTOR). Stage 1 disabled. Same for a = 0 and a = 1.",
+    "other_states": "Stage 0 ADDRESSU/ADDRESSV WRAP, MAG/MIN filter LINEAR. When element byte +0x17b & 3 is set, a texture transform carries the element UV offset (TEXTURETRANSFORMFLAGS COUNT2).",
+    "vertex_diffuse": "Raw D3DCOLOR from the MMB (byte / 255). The weat/bliz smok MMB has 4 vertices at +-2, +-2, z 0, normal (0,0,-1), colour 0x80808080, UV 0..1, one 4-index strip, texture 'bliz    smoke'. With D = 0x80/255 the totals are colour 2.01 x T x F and alpha 4.02 x Ta x Fa, which matches the r9 measurement."
+   },
+   "d3m_path": {
+    "entry": "Element draw method with the fallback byte clear: the linked resource is a true type-0x1F mesh.",
+    "texture_factor": "Per-draw element colour. At blend byte 0x44 an alpha byte >= 0x7F becomes 0xFF before upload. At blend byte 0x49 the RGB is forced to 0xFFFFFF and the alpha is kept.",
+    "no_textured_subsets": "Stage 0 colour MODULATE2X(DIFFUSE, TFACTOR), alpha MODULATE4X(DIFFUSE, TFACTOR); stage 1 disabled. At blend byte 0x44 stage 0 alpha becomes MODULATE2X(DIFFUSE, TFACTOR). The texture is unbound.",
+    "textured_default": "Stage 0 colour MODULATE2X(DIFFUSE, TEXTURE), alpha MODULATE2X(DIFFUSE, TEXTURE). Stage 1 colour MODULATE2X(CURRENT, TFACTOR), alpha MODULATE4X(CURRENT, TFACTOR). Stage 2 disabled. Stage 0 address WRAP; stage 1 filters LINEAR.",
+    "textured_ignore_texture_alpha": "Setup bit 0x10000000: as the default, but stage 0 alpha is SELECTARG1(DIFFUSE). Blend byte 0x64 does not force this table on the D3m path.",
+    "textured_blend_0x49": "Applied after the default or ignore table: stage 0 colour SELECTARG1(DIFFUSE), alpha MODULATE2X(DIFFUSE, TEXTURE); stage 1 colour SELECTARG2(TFACTOR = white), alpha MODULATE4X(CURRENT, TFACTOR); stage 0 filters LINEAR. Render states SRCBLEND = DESTCOLOR, DESTBLEND = SRCALPHA.",
+    "untextured_remainder": "After the textured subsets, any untextured remainder draws with stage 0 colour MODULATE2X(DIFFUSE, TFACTOR), alpha MODULATE4X(DIFFUSE, TFACTOR), stage 1 disabled. No blend-0x44 override here.",
+    "vertex_diffuse": "When the D3m is first prepared, each vertex colour byte (B, G, R and A) is doubled and clamped to 255, in place, before the vertex buffer upload (FVF 0x152, colour at vertex +0x18, stride 0x24). Preparation runs once per resource. It doubles only when the zone renderer object and its +0x54 member exist."
+   }
+  }
+ },
+ "observations": {
+  "weat_bliz_1s2": "MMB fallback mesh path, a = 0 (setup 0x04000201, blend 0x44): stage 0 MODULATE(TEXTURE, TFACTOR) / MODULATE2X(TEXTURE, TFACTOR), stage 1 MODULATE4X(CURRENT, DIFFUSE) on both channels, raw diffuse 0x80, no alpha promotion. Matches the r9 live log and measured totals.",
+  "ordinary_actor_d3m_effects": "Effects whose linked name resolves to a true 0x1F D3m (the normal case in effect DATs) take the D3m path: textured default table, doubled diffuse, blend-0x44 promotion.",
+  "bastok_lamp_ligh": "The DATs scanned (334-337, Bastok Mines/Markets/Port/Metalworks) carry 'ligh' only as an MMB (t_ba/mode/ligh) and as textures or sprite sheets. No kind-0x0B generator in them links 'ligh'. A textureless 'ligh' that resolves to a 0x1F D3m would take the D3m no-textured-subsets table with doubled diffuse. One that falls back to an MMB would take the mesh path's untextured table with raw diffuse. The generator and DAT Kuluu calls the 'Bastok tunnel ligh' were not identified.",
+  "mmb_fallback_is_common_for_weather": "linkscan over DATs 100-399 found many kind-0x0B weather and zone generators whose linked name exists only as an MMB in that DAT, for example weat/thdr lig1/lig2 in DATs 101, 102, 124, 125, 204, 208, 209, 220, and f_sa/effe/ligh li00.. in DATs 215 and 216."
+ },
+ "kuluu_differences": [
+  {
+   "item": "Kuluu D3m-path tables (NonZeroTwoTSS, NonZeroOneTSS, ZeroOneTSS) and MMB tables (DoD3mDraw a4 clear/set, untextured)",
+   "status": "matched by static comparison",
+   "note": "Their stage ops and arguments equal the pinned tables above. These are now canonical evidence for the legacy citations. Kuluu's byte/128 D3m and byte/255 MMB diffuse scales also match."
+  },
+  {
+   "item": "Path selection",
+   "reason_class": "undecided",
+   "note": "The reference selects by resolution: a true 0x1F resource takes the D3m path, and an MMB fallback takes the mesh path. Kuluu's resolve_zone_mesh tries D3m first, then the tier's MMB, so static reading predicts D3mDrawPath::Mmb for ~1s2. weat/bliz has no D3m 'smok', and the smok MMB parses (1 piece, 4 vertices, texture 'smoke'). The Bead's stated cause, that Kuluu draws ~1s2 with NonZeroTwoTSS, needs a runtime check before any table change. If the check shows Mmb, the 2x opacity has another cause, for example live count, quad size or a missing texture."
+  },
+  {
+   "item": "Resolution scope",
+   "reason_class": "undecided",
+   "note": "The reference D3m lookup widens to enclosing directories and a global tree before the MMB fallback. Kuluu's weather assets are tag-scoped, so a D3m of the same name elsewhere in the DAT is not seen. Example: DAT 227 f_qu/weat/thdr/lig1 names 'ligh', which exists as 0x1F under f_qu/effe/zcry and as 0x2E under f_qu/weat/thdr. The exact widening order (whether sibling subtrees are searched) is not confirmed."
+  },
+  {
+   "item": "Untextured D3m at blend byte 0x44",
+   "reason_class": "needs-fix",
+   "note": "Reference alpha = 2 x Da x Fa (Fa promoted). Kuluu's shared untextured form uses 4 x Da x Fa, so it is twice as opaque."
+  },
+  {
+   "item": "Textured D3m at blend byte 0x49",
+   "reason_class": "needs-fix",
+   "note": "Reference colour = white from TFACTOR, alpha = 8 x Da x Ta x Fa, blend DESTCOLOR / SRCALPHA (the destination brightens by (1 + alpha)). No Kuluu handling found. The elements that use it were not counted."
+  }
+ ],
+ "open_questions": [
+  "Which Kuluu draw_path ~1s2 gets at runtime. Next step: log the resolved draw_path in a Kuluu Beaucedine run, or run a unit test on resolve_zone_mesh for DAT 211 weat/bliz ~1s2.",
+  "Whether the D3m lookup searches sibling subtrees of each enclosing directory (DAT 227 f_qu thunder is a live test case).",
+  "What the zone renderer's +0x54 member is. While it is absent, D3m colours are uploaded undoubled. Preparation could happen before it exists, for example for resources loaded before a zone.",
+  "The zone MMB upload was not read statically. The raw-diffuse claim for the fallback path rests on the r9 measurement."
+ ]
+}
