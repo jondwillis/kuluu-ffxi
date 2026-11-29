@@ -541,18 +541,6 @@ impl Plugin for HudPlugin {
         app.add_systems(
             Update,
             (
-                item_screen::update_item_screen_layout,
-                item_screen::yield_compass_and_clock
-                    .after(item_screen::update_item_screen_layout)
-                    .after(menu_list::MenuListSet),
-                item_screen::reconcile_item_list_cursor
-                    .after(menu::refresh_dynamic_menu_rows)
-                    .before(item_screen::update_item_screen),
-                item_screen::update_item_screen
-                    .after(menu::refresh_dynamic_menu_rows)
-                    .before(menu_list::MenuListSet),
-                item_screen::update_item_scrollbar.after(item_screen::update_item_screen),
-                item_screen::update_item_companion.after(item_screen::update_item_screen),
                 check_view::update_check_view,
                 bazaar_view::update_bazaar_view,
                 bazaar_view::update_bazaar_scrollbar.after(bazaar_view::update_bazaar_view),
@@ -600,9 +588,6 @@ impl Plugin for HudPlugin {
                 party_frame::ui_settings_click_system,
                 menu::menu_mouse_hover_system.in_set(menu_navigation::MenuNavigationSet::Pointer),
                 menu::menu_mouse_click_system.in_set(menu_navigation::MenuNavigationSet::Pointer),
-                item_screen::item_row_mouse_hover_system,
-                item_screen::item_row_mouse_click_system,
-                item_screen::sort_option_mouse_system,
                 dialog::dialog_mouse_hover_system,
                 dialog::dialog_mouse_click_system,
             ),
@@ -685,12 +670,12 @@ pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut
     #[cfg(feature = "enhanced-treasure-list")]
     app.add_plugins(treasure_pool::TreasurePoolListPlugin::new(schedule.clone()));
 
+    app.add_plugins(item_screen::ItemsWindowPlugin::new(schedule.clone()));
     item_bag_tabs::add_when_enhanced(app);
 
     app.add_systems(
         schedule.clone(),
         (
-            item_screen::spawn_item_screen,
             check_view::spawn_check_view,
             bazaar_view::spawn_bazaar_view,
             status_panel::spawn_status_page_panel,
@@ -714,6 +699,49 @@ mod tests {
         assert_eq!(format_grouped_u32(1_000), "1,000");
         assert_eq!(format_grouped_u32(7_799), "7,799");
         assert_eq!(format_grouped_u32(43_000), "43,000");
+    }
+
+    /// Systems in `schedule` whose name ends with `name`.
+    fn systems_named(
+        app: &mut App,
+        schedule: impl bevy::ecs::schedule::ScheduleLabel,
+        name: &str,
+    ) -> usize {
+        let world = app.world_mut();
+        world.schedule_scope(schedule, |world, schedule| {
+            schedule.initialize(world).unwrap();
+            schedule
+                .systems()
+                .unwrap()
+                .filter(|(_, system)| system.name().as_string().ends_with(name))
+                .count()
+        })
+    }
+
+    /// The HUD composes one Items window owner whose stages order without a
+    /// cycle against the menu rows and list sets around them.
+    #[test]
+    fn the_hud_composes_one_items_window_owner() {
+        let mut app = App::new();
+        app.add_plugins((
+            MinimalPlugins,
+            bevy::asset::AssetPlugin::default(),
+            bevy::image::ImagePlugin::default(),
+        ));
+        app.add_plugins(HudPlugin);
+        add_hud_spawners(&mut app, Startup);
+
+        assert!(app.is_plugin_added::<item_screen::ItemsWindowPlugin>());
+        assert_eq!(systems_named(&mut app, Startup, "spawn_item_screen"), 1);
+        assert_eq!(systems_named(&mut app, Update, "update_item_screen"), 1);
+        assert_eq!(
+            systems_named(&mut app, Update, "item_row_mouse_click_system"),
+            1
+        );
+        assert_eq!(
+            systems_named(&mut app, Update, "refresh_dynamic_menu_rows"),
+            1
+        );
     }
 
     #[test]

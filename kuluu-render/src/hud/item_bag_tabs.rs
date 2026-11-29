@@ -42,7 +42,7 @@ impl Plugin for ItemBagTabsPlugin {
             Update,
             (
                 attach_bag_tab_strip,
-                update_bag_tabs.after(crate::hud::item_screen::update_item_screen),
+                update_bag_tabs.after(crate::hud::item_screen::ItemsWindowSet::Rows),
                 bag_tab_mouse_system,
             )
                 .in_set(ItemBagTabsSet),
