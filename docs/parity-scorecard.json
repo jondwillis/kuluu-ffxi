@@ -2300,11 +2300,11 @@
    "family": "render",
    "scenario": "Waypoint device model: upright ring with blue orb, no ground glow (Western Adoulin, Lower Jeuno)",
    "status": "different",
-   "bead": "kuluu-next-fk50.6",
-   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/wa1-crop.png wp8.png",
+   "bead": "kuluu-next-fk50.79",
+   "evidence": "reference docs/waypoint-device-observations-20261129.json, docs/waypoint-activation-scheduler-observations-20261129.json; Kuluu artifacts/fk50.6-w3/t1 (idle), artifacts/fk50.6-w5 (activation)",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference draws the ring upright with a blue orb inside; Kuluu draws the ring tilted without the orb and a blue glow on the ground under the player."
+   "reason": "Kuluu (b481e7d1) now matches the reference idle device (crystal and glow about 0.9 up, nothing on the ground) and the event activation, hold and release timing. Remaining: the gr10/gr12 orb glows emit once instead of persisting until stp0. Colour of the glyph disc is unscored (Kuluu at night, reference by day)."
   },
   {
    "family": "roe",
