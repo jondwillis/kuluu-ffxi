@@ -1,0 +1,120 @@
+{
+ "date": "2026-11-29",
+ "bead": "kuluu-next-fk50.51",
+ "observer": "implement-6500-r26 (reference-researcher)",
+ "scorecard_row": "Weather particles: snow and Blizzards (family world-render)",
+ "scope": "Screen drift of settled Snow (weather 12) and Blizzards (weather 13) flakes in Beaucedine Glacier, read from consecutive reference frames at several camera yaws, and the frame of the batched weather element draw. Behaviour descriptions only; no recomp output is reproduced.",
+ "identities": {
+  "reference_checkout": "build/reference-november",
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "reference_dirty": false,
+  "app_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+  "game": "30261102_0",
+  "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "profile": "launcher baseline (scripts/run-reference.py prepare_profile 'baseline'); effective-settings.json match=true; empty texture and DAT overrides; fps divisor 2 (30 FPS); 1280x720 windowed; muted",
+  "account": "svref1111, character Surveyref (charid 9), GM level 5",
+  "control_port": 54397
+ },
+ "scenario": {
+  "zone": 111,
+  "pose": [-247.911, -79.723, 260.207],
+  "heading": 0,
+  "camera": "default third-person camera; yaw changed only by holding the left arrow key (camera orbit, about 100 deg/s; character heading stays 0); pitch unchanged (view matrix row 1 constant)",
+  "vana_time": "about 03:00-04:00 (night; HUD 02:47 at launch)",
+  "utc": "2026-11-29 15:07-15:22",
+  "sequence": [
+   "15:07:25 '!setweather 12' from the reference (starting weather 18 fogd); snow weight 1.0 at 15:07:47 (offset 9, D 21.6 s)",
+   "15:08:47-15:09:10 snow bursts y1-y4, 40 frames each, 2 s after each camera turn",
+   "15:09:20 '!setweather 13'; Blizzards weight 1.0 by 15:10:32 (offset 17, D 40.8 s)",
+   "15:10:32-15:10:53 Blizzards bursts y1-y4",
+   "15:21 natural weather had returned to snow (weight 1.0, offset 6) with no one else in zone 111; burst y5 at the default-camera azimuth is a snow burst"
+  ],
+  "zone_occupancy": "No other character was online in zone 111 at each weather command (guard query on accounts_sessions)."
+ },
+ "method": {
+  "capture": "xi.events frame callback requests one xi.ui.capture XIF per frame and waits for the capture_result serial to change before the next request (after artifacts/nat10-ref-dd85/capture.lua). 40 consecutive frames per burst; completions 33.1-35.4 ms apart, median 34.0 ms. Camera view and projection matrices read with d3d8_get_transform before and after each burst; they were identical (camera still).",
+  "flakes": "Luma white top-hat (7 px) minus its temporal median, so fixed bright texture drops out.",
+  "flow": "Per 96 px block (48 px stride), phase correlation summed over all 39 consecutive pairs; peak with zero shift masked; blocks with peak z-score >= 6 and step >= 1 px kept.",
+  "model": "A flake at depth d moving with camera-space velocity V steps on screen along (fx*Vx - u*Vd, -fy*Vy - v*Vd)/d, with u, v the offset from the image centre (v down), fx = 692.1 px, fy = 656.3 px from the projection matrix. Three hypotheses were fitted jointly over all yaws of one weather by least squares: (a) view-tied, one V for every yaw; (b) world-tied, V = world-to-view rotation applied to one world vector; (c) inverse-view-turned, V = inverse of the world-to-view rotation applied to one vector p.",
+  "axes": "Host view space is right-handed: x right, y up, camera looks along -z (projection _34 = -1). World vectors use the game's axes (x, y down, z); heading 0 faces +x.",
+  "scripts": "artifacts/fk50.51-r26/scripts (ref.py dense action, dense.lua, blockflow.py, joint.py, trails.py, mats.lua)"
+ },
+ "evidence": {
+  "dir": "artifacts/fk50.51-r26 (not in Git)",
+  "bursts": ["ref/snow-y1..y5/*.xif + trace.json", "ref/bliz-y1..y4/*.xif + trace.json"],
+  "burst_responses": "ref/<burst>.json (view and projection before and after, player state)",
+  "results": ["ref/<burst>/blockflow.json", "ref/joint-snow.json", "ref/joint-bliz.json", "ref/drift-summary.json"],
+  "trail_sheets": ["ref/snow-trails-sheet.png", "ref/bliz-trails-sheet.png", "ref/test-snow-trails.png"],
+  "matrices": "ref/mats.json (guest particle-path matrices read live)"
+ },
+ "observations": {
+  "fit_comparison": {
+   "snow_bursts_y1_y4": {
+    "view_tied": {"median_angle_error_deg": 57.8, "share_within_20deg": 0.17},
+    "world_tied": {"median_angle_error_deg": 10.8, "share_within_20deg": 0.65, "world_direction": [-0.552, 0.832, -0.049]},
+    "inverse_view_turned": {"median_angle_error_deg": 6.2, "share_within_20deg": 0.66, "p": [-0.532, 0.807, 0.257], "per_yaw_median_error_deg": [7.4, 4.8, 4.3, 7.6]}
+   },
+   "blizzards_bursts_y1_y4": {
+    "view_tied": {"median_angle_error_deg": 74.1, "share_within_20deg": 0.22},
+    "world_tied": {"median_angle_error_deg": 41.3, "share_within_20deg": 0.33, "world_direction": [-0.996, 0.07, -0.05]},
+    "inverse_view_turned": {"median_angle_error_deg": 5.1, "share_within_20deg": 0.62, "p": [-0.995, 0.104, 0.005], "per_yaw_median_error_deg": [71.7, 5.0, 2.6, 6.3]}
+   },
+   "holdout_snow_y5": "Default-camera azimuth (-6.4 deg), not used in the joint fit. Its own fit gives camera-space direction (0.072, -0.818, 0.570); hypothesis (c) with the snow p predicts (0.102, -0.846, 0.524), 3 deg apart. The world-tied prediction is about 20 deg off."
+  },
+  "authored_vector_match": "Snow p (-0.532, 0.807, 0.257) is within about 3 deg of the normalized Beaucedine weat/snow ~1sn sec2 0x02 velocity (-0.012, 0.015, 0.005). Blizzards p is almost pure -x, the same axis Kuluu reads for its flakes.",
+  "rule": "Each settled flake moves in camera space along the authored sub-particle vector turned by the inverse of the camera's world-to-view rotation. The flakes keep neither a fixed screen direction nor a fixed world direction. For a pure camera yaw of psi, the implied world direction turns by about 2*psi about the vertical.",
+  "per_yaw": [
+   {"burst": "snow-y1", "camera_azimuth_deg": 41.6, "predicted_centre_dir_screen": [-0.321, 0.846], "observed_median_step_px_per_frame": [-1.11, 2.29], "speed_px_per_frame_p10_p50_p90": [2.24, 3.07, 7.01]},
+   {"burst": "snow-y2", "camera_azimuth_deg": 128.0, "predicted_centre_dir_screen": [-0.446, 0.846], "observed_median_step_px_per_frame": [-1.69, 3.11], "speed_px_per_frame_p10_p50_p90": [2.4, 4.26, 14.93]},
+   {"burst": "snow-y3", "camera_azimuth_deg": -145.6, "predicted_centre_dir_screen": [0.265, 0.846], "observed_median_step_px_per_frame": [0.77, 3.15], "speed_px_per_frame_p10_p50_p90": [2.39, 3.73, 7.02]},
+   {"burst": "snow-y4", "camera_azimuth_deg": -59.2, "predicted_centre_dir_screen": [0.479, 0.846], "observed_median_step_px_per_frame": [1.53, 2.26], "speed_px_per_frame_p10_p50_p90": [2.31, 3.08, 8.44]},
+   {"burst": "snow-y5 (default camera)", "camera_azimuth_deg": -6.4, "predicted_centre_dir_screen": [0.102, 0.846], "observed_median_step_px_per_frame": [0.09, 2.36], "speed_px_per_frame_p10_p50_p90": [2.16, 2.8, 7.22]},
+   {"burst": "bliz-y1", "camera_azimuth_deg": -59.2, "predicted_centre_dir_screen": [0.871, 0.099], "observed_median_step_px_per_frame": [1.2, 1.56], "speed_px_per_frame_p10_p50_p90": [2.42, 9.62, 23.69], "note": "poor fit (71.7 deg); see uncertainties"},
+   {"burst": "bliz-y2", "camera_azimuth_deg": 27.2, "predicted_centre_dir_screen": [-0.427, 0.099], "observed_median_step_px_per_frame": [-4.9, 0.0], "speed_px_per_frame_p10_p50_p90": [2.35, 8.93, 23.9]},
+   {"burst": "bliz-y3", "camera_azimuth_deg": 113.6, "predicted_centre_dir_screen": [-0.925, 0.099], "observed_median_step_px_per_frame": [-15.11, 3.85], "speed_px_per_frame_p10_p50_p90": [2.73, 18.32, 27.97]},
+   {"burst": "bliz-y4", "camera_azimuth_deg": -160.0, "predicted_centre_dir_screen": [0.311, 0.099], "observed_median_step_px_per_frame": [0.29, 4.28], "speed_px_per_frame_p10_p50_p90": [3.2, 6.79, 24.18]}
+  ],
+  "screen_direction_note": "predicted_centre_dir_screen is (x right, y down) at the image centre. Away from the centre the depth component adds motion toward or away from the vanishing point. Azimuth = atan2(forward.z, forward.x) of the camera forward vector in world axes.",
+  "speed": {
+   "snow_speed_over_depth_per_s": {"p25": 0.077, "p50": 0.142, "p75": 0.202},
+   "blizzards_speed_over_depth_per_s_yaws_2_4": {"p50_per_yaw": [0.81, 0.84, 0.65]},
+   "world_units_per_s_at_depth": {"snow": {"5": 0.71, "10": 1.42, "15": 2.13}, "blizzards": {"5": 3.8, "10": 7.7, "15": 11.5}},
+   "depth_note": "Flake depth is not measured. The ~1s2 element spawns 10 units ahead of the camera (docs/particle-weather-sheet-population-observations-20261129.json); snow's authored speed 0.0197 units per particle frame at 60 particle frames per second (1.18 units/s) implies a median depth of about 8.3."
+  },
+  "default_camera_prediction": "At heading 0 with the default camera (forward (0.936, 0.351, 0)), snow falls nearly straight down the screen and toward the camera. Blizzards flakes move mostly toward the camera, slightly down, so they stream outward from near the screen centre. The snow part is confirmed by burst y5; the Blizzards part is a prediction from the fitted rule."
+ },
+ "static_research": {
+  "source": "pinned generated C of FFXiMain.dll d809ebe3 (build/reference-november/generated/all), read as evidence only",
+  "world_transform": "Yes. The per-element pre-draw routine (VA 0x100467E0, called from the element draw dispatcher VA 0x10046070) rebuilds the element matrix at element+0xA0 and sets it as the Direct3D WORLD transform, then the dispatcher calls the batched draw (vtable slot +0x48, VA 0x1003F130). Nothing changes WORLD in between.",
+  "particle_space": "The same pre-draw routine sets VIEW to a stored identity matrix (math object +0x810). Element matrices are therefore camera-space: the element position at +0x188 is the authored position transformed by the camera view, by its rotation only, or taken as already camera-space, by element flags.",
+  "batched_draw": "The batched draw reads WORLD back and keeps only its translation as the cloud centre. It turns every sub-particle offset (P + t*V + t*t*G/2, t the element age) by E times the inverse of the camera view rotation, adds that centre, and orients each quad's corners by WORLD's 3x3. It then draws with WORLD = identity, so the vertices are camera-space.",
+  "view_rotation_live_check": "Live guest read (ref/mats.json): the matrix the draw inverts (device owner +0xB90) equals the current camera VIEW with its translation cleared; math object +0x810 is identity.",
+  "attach_rotation_E": "E is the element's own matrix pointer (element+0x108, a copy of a generator matrix taken at creation when generator flag 0x00800000 is set), else the owner's +0xA4 matrix, else identity. The observed drift fits E = identity within 3-7 deg at four of five snow yaws and three of four Blizzards yaws, so the weather flakes use identity or a matrix with no visible effect.",
+  "consistency": "The observed rule (camera-space step = inverse view rotation applied to the authored vector) is what this code gives with E = identity."
+ },
+ "kuluu_comparison": {
+  "kuluu_model": "kuluu-render particle_sim sub_particle_centres: centre + cam_rot * offset, with the offset in Bevy camera axes and the attach rotation taken as identity. On screen the drift is fixed: snow up-left at about 0.9 units/s, Blizzards left at about 7.8 units/s (Bead description; not re-measured in this trial).",
+  "differences": [
+   {
+    "id": "D1",
+    "reason_class": "needs-fix",
+    "summary": "Drift frame. Kuluu uses the authored sub-particle vector directly as a camera-space step, so flakes keep one screen direction at every yaw (snow rises up-left). The reference turns the vector by the inverse camera view rotation first: snow always falls down the screen with a sideways lean that changes sign with yaw; Blizzards flakes move left or right, or toward or away from the camera, depending on yaw.",
+    "fix_direction": "Apply the inverse of the game-axis world-to-view rotation to the whole sub-particle offset (initial box offset, velocity and acceleration terms) to get the camera-space step, then convert that step to world space as now. Keep the attach rotation as identity for the weather elements."
+   },
+   {
+    "id": "D2",
+    "reason_class": "undecided",
+    "summary": "Speed. Reference speed over depth: snow median 0.14/s, Blizzards 0.65-0.84/s. Kuluu at its 10-unit spawn depth: snow 0.09/s, Blizzards 0.78/s. Blizzards agrees; snow is about 1.5x faster in the reference by this measure, but flake depth is not measured and the Kuluu figure is from its model. Decide in the paired re-trial with the same block-flow method on both clients."
+   }
+  ],
+  "matched_items": "Attach rotation identity agrees with the observation. Flakes are the authored batched cloud in both clients; this trial does not score population or alpha."
+ },
+ "uncertainties": [
+  "Blizzards y1 fits poorly in every hypothesis (median error 72 deg, low speed over depth 0.07/s). At that yaw the predicted motion is mostly in depth; a second slower layer (another generator) may dominate the block flow. Not resolved.",
+  "Flake depth and therefore world speed are estimated, not measured.",
+  "All bursts are at one pitch (about 20.5 deg down). The rule predicts pitch effects; they were not tested.",
+  "Captured at night (Vana about 03:00); lighting does not affect drift.",
+  "Natural weather returned to snow some time between 15:10:53 and 15:21:11 UTC; Blizzards was not captured at the default camera."
+ ],
+ "fixture": "Surveyref row saved before staging (5:100:107:-432.000:-50.242:368.000:9:0:0), staged to zone 111 pose heading 0, restored by UPDATE after normal shutdown and verified identical. No rows deleted. No server clock change."
+}
