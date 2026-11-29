@@ -7,6 +7,9 @@ Checks:
   blocked, free    Beads with status blocked whose `blocks` dependencies are all
                    closed. Parent and `relates-to` links do not block, so they
                    are ignored. Report only; the agent decides what to do.
+  closure text     open Beads whose acceptance forbids closure before a paired run.
+                   A Bead closes on its tests and a Kuluu check; the re-trial pass
+                   scores its rows later. Report only; the owner rewrites the text.
   merged worktrees registered worktrees with no commits ahead of main, no local
                    changes, no lock, and no process using them as its working
                    directory. --apply removes them; their branches stay.
@@ -20,6 +23,7 @@ from datetime import datetime, timedelta, timezone
 import json
 import os
 from pathlib import Path
+import re
 import socket
 import subprocess
 import sys
@@ -27,6 +31,30 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import lease  # noqa: E402
+
+
+PAIRED = r"(?:paired|re-?trial|both clients|frames? match)"
+# "Do not close until the paired frames match" and "Close only after a fresh paired run".
+# "Close after tests and a Kuluu check; the re-trial scores the row" is the rule and does not match.
+CLOSURE_CONFLICT = re.compile(
+    rf"(?:do not|don't|never|must not|cannot) close\b[^.;\n]{{0,80}}\b{PAIRED}"
+    rf"|\bclose only (?:after|once|when)\b[^.;\n]{{0,120}}\b{PAIRED}", re.IGNORECASE)
+
+
+def closure_conflict(issue):
+    """Return the phrase that makes closure wait for a paired run, or None."""
+    match = CLOSURE_CONFLICT.search(issue.get("acceptance_criteria") or "")
+    return match.group(0) if match else None
+
+
+def closure_conflicts():
+    found = []
+    for status in ("open", "in_progress"):
+        for issue in beads("list", "--status", status, "--limit", "0"):
+            phrase = closure_conflict(issue)
+            if phrase:
+                found.append((issue, phrase))
+    return found
 
 
 def run(*cmd, cwd=ROOT, check=True):
@@ -71,14 +99,15 @@ def stale_claims(hours):
 
 
 def free_blocked():
-    found = []
-    for issue in beads("list", "--status", "blocked", "--limit", "0"):
-        shown = beads("show", issue["id"])
-        detail = shown[0] if isinstance(shown, list) else shown
-        blockers = [dep for dep in detail.get("dependencies") or [] if dep.get("dependency_type") == "blocks"]
-        if all(dep.get("status") == "closed" for dep in blockers):
-            found.append(detail)
-    return found
+    """Blocked Beads whose every `blocks` dependency is closed, from two list calls."""
+    states = {issue["id"]: issue["status"] for issue in beads("list", "--all", "--limit", "0")}
+    return [issue for issue in beads("list", "--status", "blocked", "--limit", "0")
+            if all(states.get(blocker) == "closed" for blocker in blockers_of(issue))]
+
+
+def blockers_of(issue):
+    return [link["depends_on_id"] for link in issue.get("dependencies") or []
+            if link.get("type") == "blocks" and link.get("issue_id") == issue["id"]]
 
 
 def process_cwds():
@@ -132,6 +161,12 @@ def main(argv=None):
     print(f"Blocked Beads with no open blocking dependency (review: reopen or close): {len(blocked)}")
     for issue in blocked:
         print(f"  {issue['id']}  {issue['updated_at']}  {issue['title'][:70]}")
+
+    conflicts = closure_conflicts()
+    print(f"Acceptance text that makes closure wait for a paired run (owner: move it to the re-trial scenario): "
+          f"{len(conflicts)}")
+    for issue, phrase in conflicts:
+        print(f"  {issue['id']}  {issue.get('assignee') or '-'}  \"{' '.join(phrase.split())[:80]}\"")
 
     trees = merged_worktrees()
     print(f"Merged clean worktrees: {len(trees)}")

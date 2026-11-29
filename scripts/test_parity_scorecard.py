@@ -48,6 +48,22 @@ class ReasonClassTests(unittest.TestCase):
         self.assertEqual([r['bead'] for r in queue], ['b'])
         self.assertEqual([r['bead'] for r in unknown], ['gone'])
 
+    def test_cited_open_beads_form_the_landed_queue_with_their_unsettled_rows(self):
+        rows = [self.different(reason_class='needs-fix', bead='kuluu-next-work'),
+                self.different(reason_class='needs-fix', bead='kuluu-next-work'),
+                row(bead='kuluu-next-work')]
+        records = {'kuluu-next-work': {'status': 'open', 'issue_type': 'bug', 'assignee': 'implement-1'},
+                   'kuluu-next-bare.2': {'status': 'in_progress', 'issue_type': 'task'},
+                   'kuluu-next-group': {'status': 'open', 'issue_type': 'epic'},
+                   'kuluu-next-done': {'status': 'closed', 'issue_type': 'task'}}
+        cited = SCORECARD['cited_in'](['abc1234 Fix the row (kuluu-next-work, kuluu-next-bare.2)',
+                                       'def5678 Earlier fix (kuluu-next-work)',
+                                       '0123abc Group and finished work (kuluu-next-group, kuluu-next-done)'])
+        self.assertEqual(cited['kuluu-next-work'], 'abc1234')
+        queue = SCORECARD['landed_queue'](cited, records, rows)
+        self.assertEqual([(item['id'], item['rows']) for item in queue], [('kuluu-next-work', 2), ('kuluu-next-bare.2', 0)])
+        self.assertEqual(queue[0]['assignee'], 'implement-1')
+
 
 class CensusTests(unittest.TestCase):
     def errors(self, **fields):

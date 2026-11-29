@@ -1,6 +1,7 @@
 """Verify the bound on concurrent Cargo compilations."""
 
 import io
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -77,6 +78,23 @@ class BuildSlots(unittest.TestCase):
                                          (["check"], {"CARGO_BUILD_JOBS": "7"})):
                 with slots.session(options, environment) as child:
                     self.assertEqual(child.get("CARGO_BUILD_JOBS"), environment.get("CARGO_BUILD_JOBS"))
+
+    def test_session_logs_its_wait_and_run_time_and_the_report_totals_them(self):
+        with patch.object(slots.storage, "build_lease_directory", return_value=self.directory):
+            with slots.session(["test", "-p", "kuluu"], {"BEADS_ACTOR": "implement-1", "CARGO_TARGET_DIR": "t"}):
+                pass
+            with self.assertRaises(RuntimeError), slots.session(["build"], {}):
+                raise RuntimeError("cargo failed")
+        entries = [json.loads(line) for line in (self.directory / slots.TIMES).read_text().splitlines()]
+        self.assertEqual([(e["actor"], e["target"], e["command"]) for e in entries],
+                         [("implement-1", "t", "test -p kuluu"), ("", "target", "build")])
+        self.assertTrue(all(e["waited_s"] >= 0 and e["ran_s"] >= 0 for e in entries))
+        with (self.directory / slots.TIMES).open("a") as log:
+            log.write("not json\n")
+        stream = io.StringIO()
+        slots.report(self.directory, stream)
+        self.assertIn("implement-1", stream.getvalue())
+        self.assertIn("(no actor)", stream.getvalue())
 
     def test_disabled_and_noncompiling_commands_take_no_slot(self):
         with patch.object(slots.storage, "build_lease_directory", return_value=self.directory):

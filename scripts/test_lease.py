@@ -57,6 +57,24 @@ class LeaseTest(unittest.TestCase):
         second = json.loads(out)
         self.assertFalse({a["account"] for a in first} & {a["account"] for a in second})
 
+    def test_build_pool_returns_a_holder_its_directory_and_reports_exhaustion(self):
+        first = self.run_lease("acquire", "--pool", "build", "--owner", "one")[1].strip()
+        second = self.run_lease("acquire", "--pool", "build", "--owner", "two")[1].strip()
+        self.assertEqual((first, second), ("target/idx-pool-1", "target/idx-pool-2"))
+        self.assertEqual(self.run_lease("acquire", "--pool", "build", "--owner", "two")[1].strip(), second)
+        self.run_lease("acquire", "--pool", "build", "--owner", "three")
+        code, _, err = self.run_lease("acquire", "--pool", "build", "--owner", "four")
+        self.assertEqual(code, lease.EXIT_HELD)
+        self.assertIn("build:idx-pool-1: held by one", err)
+
+    def test_list_leaves_the_registry_file_unchanged(self):
+        self.run_lease("acquire", "a", "--owner", "one", "--ttl", "1s")
+        path = Path(self.directory.name) / "leases.json"
+        before = path.read_bytes()
+        with mock.patch.object(lease.time, "time", return_value=lease.time.time() + 5):
+            self.assertEqual(self.run_lease("list")[1].strip(), "no active leases")
+        self.assertEqual(path.read_bytes(), before)
+
     def listening_port(self):
         server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         server.bind(("127.0.0.1", 0))

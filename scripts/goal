@@ -3,16 +3,19 @@
 #
 # Goal texts live in .agents/goals/<mode>.md; lines starting with
 # "@turns " apply only when a turn budget is set, and {turns} is replaced by it.
+# Lines starting with "@batch " apply only when a batch is named, and {batch} is replaced by it.
+# Lines starting with "@nobatch " apply only when no batch is named.
 # .agents/goals/unattended.md is appended to the system prompt so it applies from the
 # first request. Edit those files to iterate on the prompts.
 set -euo pipefail
 
 usage() {
   cat <<'EOF'
-usage: scripts/goal <survey|implement> [-H claude|codex|pi] [-t TURNS] [-a ACTOR] [-n] [-- HARNESS_ARGS...]
+usage: scripts/goal <survey|implement> [-H claude|codex|pi] [-t TURNS] [-b BEAD] [-a ACTOR] [-n] [-- HARNESS_ARGS...]
 
   -H  harness (default: $KULUU_GOAL_HARNESS or claude)
   -t  turn budget substituted for {turns} (default: 0 = unlimited, no budget)
+  -b  Bead or epic id that scopes the run to one batch (default: the session picks with scripts/next_batch.py)
   -a  BEADS_ACTOR for Beads and leases (default: <mode>-<random>)
   -n  print the command instead of running it
   Arguments after -- go to the harness, e.g. -- --model opus
@@ -23,10 +26,10 @@ root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 mode=${1:-}
 case "$mode" in survey|implement) shift ;; -h|--help) usage; exit 0 ;; *) usage >&2; exit 2 ;; esac
 
-harness=${KULUU_GOAL_HARNESS:-claude} turns=0 actor="" dry=0
-while getopts "H:t:a:nh" opt; do
+harness=${KULUU_GOAL_HARNESS:-claude} turns=0 batch="" actor="" dry=0
+while getopts "H:t:b:a:nh" opt; do
   case "$opt" in
-    H) harness=$OPTARG ;; t) turns=$OPTARG ;; a) actor=$OPTARG ;; n) dry=1 ;;
+    H) harness=$OPTARG ;; t) turns=$OPTARG ;; b) batch=$OPTARG ;; a) actor=$OPTARG ;; n) dry=1 ;;
     h) usage; exit 0 ;; *) usage >&2; exit 2 ;;
   esac
 done
@@ -40,7 +43,15 @@ if [[ $turns == 0 ]]; then
 else
   turn_filter="s/^@turns //; s/{turns}/$turns/g"
 fi
-goal=$(sed "$turn_filter" "$goal_file" | tr '\n' ' ' | sed 's/  */ /g; s/ $//')
+if [[ -z $batch ]]; then
+  batch_filter='/^@batch /d; s/^@nobatch //'
+elif [[ $batch =~ ^[A-Za-z0-9.-]+$ ]]; then
+  batch_filter="/^@nobatch /d; s/^@batch //; s/{batch}/$batch/g"
+else
+  echo "batch must be a Bead id: $batch" >&2
+  exit 2
+fi
+goal=$(sed "$turn_filter" "$goal_file" | sed "$batch_filter" | tr '\n' ' ' | sed 's/  */ /g; s/ $//')
 if (( ${#goal} > 4000 )); then
   echo "goal text is ${#goal} characters; /goal accepts at most 4000" >&2
   exit 2

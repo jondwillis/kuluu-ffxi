@@ -2,6 +2,7 @@
 """Bound the number of concurrent Cargo compilations across sessions and worktrees."""
 
 import contextlib
+import json
 import os
 import sys
 import time
@@ -10,6 +11,7 @@ import build_storage as storage
 import target_hygiene as hygiene
 
 DEFAULT_SLOTS = 2
+TIMES = "build-times.jsonl"
 COMPILING = {"build", "b", "check", "c", "test", "t", "clippy", "bench", "doc", "rustc", "rustdoc"}
 
 
@@ -67,5 +69,54 @@ def session(options, environment=os.environ):
     child = dict(environment)
     if not explicit:
         child["CARGO_BUILD_JOBS"] = str(jobs(slots))
-    with build_slot(storage.build_lease_directory(storage.ROOT), slots):
-        yield child
+    directory = storage.build_lease_directory(storage.ROOT)
+    queued = time.time()
+    with build_slot(directory, slots):
+        started = time.time()
+        try:
+            yield child
+        finally:
+            record_times(directory, options, child, started - queued, time.time() - started)
+
+
+def record_times(directory, options, environment, waited, ran):
+    """Append one line per compilation: how long it queued for a slot and how long it held one.
+
+    The log separates slot wait from compile time, so a slow build can be traced to its cause.
+    A failed write never fails the build.
+    """
+    entry = {
+        "at": round(time.time()), "actor": environment.get("BEADS_ACTOR", ""),
+        "target": environment.get("CARGO_TARGET_DIR", "target"), "command": " ".join(options)[:120],
+        "waited_s": round(waited, 1), "ran_s": round(ran, 1),
+    }
+    try:
+        with open(directory / TIMES, "a", encoding="utf-8") as log:
+            log.write(json.dumps(entry) + "\n")
+    except OSError:
+        pass
+
+
+def report(directory, stream=sys.stdout):
+    """Print total slot wait and compile time per actor from the log."""
+    totals = {}
+    try:
+        lines = (directory / TIMES).read_text(encoding="utf-8").splitlines()
+    except OSError:
+        lines = []
+    for line in lines:
+        try:
+            entry = json.loads(line)
+        except ValueError:
+            continue
+        total = totals.setdefault(entry.get("actor") or "(no actor)", [0, 0.0, 0.0])
+        total[0] += 1
+        total[1] += entry.get("waited_s", 0)
+        total[2] += entry.get("ran_s", 0)
+    print(f"{'actor':28} builds  waited s     ran s", file=stream)
+    for actor, (count, waited, ran) in sorted(totals.items(), key=lambda item: -item[1][1]):
+        print(f"{actor:28} {count:6} {waited:9.0f} {ran:9.0f}", file=stream)
+
+
+if __name__ == "__main__":
+    report(storage.build_lease_directory(storage.ROOT))

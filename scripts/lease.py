@@ -30,6 +30,8 @@ UNITS = {"s": 1, "m": 60, "h": 3600, "d": 86400}
 EXIT_HELD = 3
 PORT_RESOURCE = re.compile(r"(?:^|-)port:(\d+)\Z")
 REFERENCE_APP = "Final Fantasy XI.app"
+# Auxiliary build directories that sessions share and keep warm, below `target/`.
+BUILD_POOL = ("idx-pool-1", "idx-pool-2", "idx-pool-3")
 
 
 def lease_dir():
@@ -51,7 +53,8 @@ def seconds(text):
 
 
 @contextlib.contextmanager
-def locked_state(directory):
+def locked_state(directory, *, write=True):
+    """Yield the unexpired leases under the registry lock. A reader passes `write=False` and changes nothing."""
     directory.mkdir(parents=True, exist_ok=True)
     with open(directory / "leases.lock", "a+") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
@@ -63,6 +66,8 @@ def locked_state(directory):
         now = time.time()
         state = {name: lease for name, lease in state.items() if lease["expires"] > now}
         yield state
+        if not write:
+            return
         temporary = path.with_suffix(".tmp")
         temporary.write_text(json.dumps(state, indent=2, sort_keys=True) + "\n")
         temporary.replace(path)
@@ -159,7 +164,25 @@ def is_reference_executable(path):
     return resolved.is_relative_to(ROOT) and REFERENCE_APP in resolved.parts
 
 
+def acquire_build(args):
+    """Lease the first free pooled build directory and print its `CARGO_TARGET_DIR`."""
+    with locked_state(lease_dir()) as state:
+        names = [f"build:{name}" for name in BUILD_POOL]
+        # A holder gets its own directory back, so one session keeps one warm directory.
+        for name in sorted(names, key=lambda name: state.get(name, {}).get("owner") != args.owner):
+            if free_for(state, name, args.owner):
+                grant(state, [name], args.owner, args.ttl, args.note)
+                print(f"target/{name.removeprefix('build:')}")
+                return 0
+        print("Every pooled build directory is held. Wait for one, or lease an auxiliary "
+              "`build:idx-<actor>` directory when the work cannot wait.", file=sys.stderr)
+        print(holder_text(state, names), file=sys.stderr)
+        return EXIT_HELD
+
+
 def acquire(args):
+    if args.pool == "build":
+        return acquire_build(args)
     with locked_state(lease_dir()) as state:
         if args.pool:
             for group in pool_candidates(args.pool):
@@ -257,7 +280,7 @@ def renew(args):
 
 
 def list_leases(args):
-    with locked_state(lease_dir()) as state:
+    with locked_state(lease_dir(), write=False) as state:
         if args.json:
             print(json.dumps(state, indent=2, sort_keys=True))
         else:
@@ -275,8 +298,9 @@ def main(argv=None):
 
     p = sub.add_parser("acquire", help="Lease the first free resource, or a registry account pool.")
     p.add_argument("resources", nargs="*", help="Candidate resources, tried in order, e.g. reference-port:54300.")
-    p.add_argument("--pool", choices=["reference", "kuluu", "any", "pair"],
-                   help="Lease trial accounts from docs/trial-characters.json; 'pair' leases one per client.")
+    p.add_argument("--pool", choices=["reference", "kuluu", "any", "pair", "build"],
+                   help="Lease trial accounts from docs/trial-characters.json; 'pair' leases one per client. "
+                        "'build' leases a shared warm build directory and prints its CARGO_TARGET_DIR.")
     p.add_argument("--ttl", type=seconds, default=seconds("2h"))
     p.add_argument("--note", default="", help="Why the resource is held, e.g. a Bead id.")
     owned(p)

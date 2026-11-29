@@ -6,17 +6,20 @@ usage: parity_scorecard.py [--check-beads] [--check-census] [register.json]
 A row's status is the observation. Its reason_class is the decision about a difference.
 A `different` row that is `intentional` is settled: it counts with matched rows, not as debt.
 With --check-beads, count re-trials for unsettled rows whose owning Bead is closed.
+It also lists landed Beads: ones a commit cites that are still open and wait for their Kuluu check.
 With --check-census, also check the census gap register next to the scorecard.
 """
 import collections
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 
 STATUSES = {'matched', 'different', 'missing', 'unverified', 'excluded'}
 REASON_CLASSES = {'needs-fix', 'intentional', 'undecided'}
 INTENTS = {'remaster-presentation', 'port-addition', 'reference-defect'}
+BEAD_ID = re.compile(r'\bkuluu-next-[a-z0-9]+(?:\.[0-9]+)*')
 
 
 def settled(row):
@@ -62,12 +65,59 @@ def identity_mix(doc):
     return collections.Counter(row.get('identity', 'unrecorded') for row in doc['rows'])
 
 
-def bead_states():
-    """Return the status of every Bead by id."""
+def bead_records():
+    """Return every Bead by id."""
     result = subprocess.run(['bd', 'list', '--all', '--json', '--limit', '0'], capture_output=True, text=True)
     if result.returncode:
         sys.exit(f'bd list failed: {result.stderr.strip()}')
-    return {bead['id']: bead['status'] for bead in json.loads(result.stdout)}
+    return {bead['id']: bead for bead in json.loads(result.stdout)}
+
+
+def bead_states():
+    """Return the status of every Bead by id."""
+    return {name: bead['status'] for name, bead in bead_records().items()}
+
+
+def cited_beads(days=30):
+    """Return the Bead ids in commit subjects of the last `days` days, each with its newest commit.
+
+    `bd orphans` reports one Bead per commit. A subject can cite several, so this reads Git itself.
+    """
+    result = subprocess.run(['git', 'log', f'--since={days} days ago', '--pretty=%h %s'],
+                            capture_output=True, text=True)
+    if result.returncode:
+        sys.exit(f'git log failed: {result.stderr.strip()}')
+    return cited_in(result.stdout.splitlines())
+
+
+def cited_in(subjects):
+    """Map each Bead id in `<hash> <subject>` lines, newest first, to the first hash that cites it."""
+    cited = {}
+    for line in subjects:
+        commit, _, subject = line.partition(' ')
+        for name in BEAD_ID.findall(subject):
+            cited.setdefault(name, commit)
+    return cited
+
+
+def landed_queue(cited, records, rows):
+    """List the cited Beads that hold landed work, each with its count of unsettled rows.
+
+    A commit that cites a Bead usually implements it. While the Bead stays open, its rows are
+    not in the re-trial queue, so this list is where that work stays visible.
+    An epic is cited by commits for its children and is left out.
+    """
+    unsettled = collections.Counter(
+        row['bead'] for row in rows
+        if row.get('bead') and not settled(row) and row.get('status') != 'excluded')
+    queue = []
+    for name, commit in cited.items():
+        bead = records.get(name)
+        if not bead or bead.get('issue_type') == 'epic' or bead.get('status') not in ('open', 'in_progress'):
+            continue
+        queue.append({'id': name, 'status': bead['status'], 'assignee': bead.get('assignee') or '',
+                      'commit': commit, 'title': bead.get('title', ''), 'rows': unsettled[name]})
+    return sorted(queue, key=lambda item: (-item['rows'], item['id']))
 
 
 def retrial_queue(rows, states):
@@ -150,9 +200,11 @@ def main(argv):
     path = Path(paths[0] if paths else 'docs/parity-scorecard.json')
     doc = json.loads(path.read_text(encoding='utf-8'))
     errors = validate(doc)
-    queue = []
+    queue, landed = [], []
     if check_beads:
-        states = bead_states()
+        records = bead_records()
+        states = {name: bead['status'] for name, bead in records.items()}
+        landed = landed_queue(cited_beads(), records, doc['rows'])
         queue, unknown = retrial_queue(doc['rows'], states)
         for row in unknown:
             errors.append(f"{row['scenario']!r}: owning Bead {row['bead']} is unknown")
@@ -179,6 +231,9 @@ def main(argv):
         by_family = collections.Counter(row['family'] for row in queue)
         for family, count in by_family.most_common():
             print(f'  {family:16} {count}')
+        print(f'landed, awaiting a Kuluu check: {len(landed)} open Beads that a recent commit cites')
+        for item in landed:
+            print(f"  {item['id']:24} {item['commit']:9} rows {item['rows']:2}  {item['status']:11} {item['assignee']}")
     mix = identity_mix(doc)
     print('evidence identity ' + '  '.join(f'{name} {count}' for name, count in sorted(mix.items())))
     for error in errors:
