@@ -40,5 +40,18 @@ class ScanPatternTest(unittest.TestCase):
             self.assertFalse(hub_push.BLOCKED_PATHS.search(path), path)
 
 
+
+class PushOutcomeTest(unittest.TestCase):
+    def test_a_lost_race_is_retried(self):
+        self.assertTrue(hub_push.hub_moved(" ! [rejected]        HEAD -> kuluu-main (fetch first)"))
+        self.assertTrue(hub_push.hub_moved(" ! [rejected]        HEAD -> kuluu-main (non-fast-forward)"))
+
+    def test_a_server_policy_refusal_stops(self):
+        stderr = ("remote: error: GH007: Your push would publish a private email address.\n"
+                  " ! [remote rejected]   HEAD -> kuluu-main (push declined due to email privacy restrictions)")
+        self.assertFalse(hub_push.hub_moved(stderr))
+        self.assertFalse(hub_push.hub_moved("fatal: Could not read from remote repository."))
+
+
 if __name__ == "__main__":
     unittest.main()

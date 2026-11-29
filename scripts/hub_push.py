@@ -74,6 +74,17 @@ def scan(base):
     return problems
 
 
+def hub_moved(stderr):
+    """Whether a failed push lost a race with another machine and a retry can succeed.
+
+    A non-fast-forward refusal prints "[rejected]". A server policy refusal, such as GitHub GH007
+    for a private author email, prints "[remote rejected]" and fails again on every retry.
+    """
+    if "[remote rejected]" in stderr:
+        return False
+    return "[rejected]" in stderr or "fetch first" in stderr
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--check", action="store_true", help="Fetch and scan only; do not merge or push.")
@@ -106,7 +117,7 @@ def main():
         if pushed.returncode == 0:
             print(f"pushed {LOCAL} to {hub}")
             return
-        if "rejected" not in pushed.stderr and "fetch first" not in pushed.stderr:
+        if not hub_moved(pushed.stderr):
             sys.exit(f"push failed:\n{pushed.stderr.strip()}")
         print(f"{hub} moved during the push; retrying ({attempt + 1}/{ATTEMPTS})")
     sys.exit(f"gave up after {ATTEMPTS} attempts; another machine keeps pushing")
