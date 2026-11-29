@@ -1,0 +1,3795 @@
+{
+ "title": "Reference sun and moon direction as a function of Vana'diel time",
+ "bead": "kuluu-next-fk50.60",
+ "actor": "implement-6500-r17",
+ "date_utc": "2026-11-29",
+ "identities": {
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 (build/reference-november, clean tree)",
+  "app_executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+  "game": "30261102_0",
+  "FFXiMain.dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb (retail); static reading used generated/FFXiMain.unpacked.dll and the instruction comments in generated/all/funcs_*.c; image mapped at 0x10000000 with 0 relocations, so VAs below are live addresses",
+  "profile": "scripts/run-reference.py --reference-profile baseline (launch baseline-jxde_ur9; FFXI_FX*=0 incl. FFXI_FX_SUN=0, 0 texture replacements, empty DAT overrides, control addon only, no-device audio, fps divisor 2); log confirms 'scene effects off', 0 replacements. The celestial direction is game logic and does not depend on host render options.",
+  "control_port": 54395,
+  "character": "Shadecheck (char 7, account 1004 jwref1102)",
+  "server": "xi-trial (OrbStack LSB), natural clock, no !addtime"
+ },
+ "method": [
+  "Static: located the only FFXiMain function that uses fsin/fcos together with the constants 900.0 and 1000.0, then read its callers, the clock object, the rotation helpers and the stage dispatcher that writes its inputs.",
+  "Live: read the environment object's sun/moon fields, the clock global and the camera eye through xi.memory every ~50 s real time across a Vana'diel day at the Selbina dock, with a draw log (FFXI_DRAWLOG) taken between two reads each time.",
+  "DAT scan: walked every Scheduler (kind 0x07) chunk in the 30261102_0 install for the clock-override (0xC0) and tilt (0xC3) stages."
+ ],
+ "observable_specification": {
+  "inputs": "Vana'diel time of day t (fraction of the day; the reference reads its time-of-day clock in ticks of 1/60 Vana'diel second, 5,184,000 ticks per day, and multiplies by 2*pi/5184000); per-zone tilt phi in whole degrees (default 0); per-zone clock override (default none).",
+  "angle": "theta = 2*pi*t. No offset: theta = 0 at 00:00, pi at 12:00.",
+  "to_sun_ffxi": "S = (sin theta, cos theta * cos phi, cos theta * sin phi), unit length, FFXI world axes with Y down.",
+  "to_moon_ffxi": "M = -S exactly (moon opposite the sun at every phase).",
+  "with_phi_0": "S = (sin theta, cos theta, 0): rises due +X at 06:00, zenith (Y = -1) at 12:00, sets due -X at 18:00, nadir at 00:00; never leaves the X/Y plane.",
+  "tilt_axis": "phi rotates the circle about the world X axis (row-vector times a D3DX-style RotationX matrix): the Y and Z components of the untilted vector become (y cos phi, y sin phi). Positive phi moves the noon sun toward -Z.",
+  "anchors": "Sun-attached generators are anchored at camera_eye + 1000 * S; Moon-attached at camera_eye - 900 * S (i.e. camera_eye + 900 * M). camera_eye is the main camera's eye position, so the bodies keep a fixed distance as the player moves.",
+  "generator_frame": "The attached generator is drawn in view space: its matrix is the view rotation with the translation replaced by the view-space anchor. The draw log shows the billboard with view translation 0 and world translation = view-space anchor (x right, y up, z = -forward).",
+  "stored_vectors": "The environment object stores the light travel direction D = -S for the sun (and -M for the moon) and the anchor = camera_eye - 1000*D (sun) / - 900*D_moon.",
+  "directional_light": "The active scene light record takes the sun's travel direction while the sun is at or above the horizon (06:00 to 18:00 at phi 0) and the moon's otherwise. In normal play (mode word 0x60 at [[0x10457bd8]]) the record approaches its target with a 0.1-per-update blend followed by renormalisation, so it trails the body slightly and swings over a short interval at the 06:00/18:00 sun/moon swap; outside that mode it snaps. Light colour blending in the same routine was not specified here.",
+  "indoors": "If bit 0 of the first byte of the bound environment record ([env+0x18]) is set, or no keyframe set is bound ([env+0x10] = 0), the routine skips the clock computation and keeps the preset vectors. The bit is probably the indoor flag; it read 0 at Selbina and was not observed set.",
+  "zone_inputs": {
+   "tilt": "Environment field +0x1CC (signed 16-bit degrees). Reset to 0 on every zone change; set only by effect-routine stage 0xC3 (signed word at stage +8). The only shipped 0xC3 stages are in the zone '@ini' routines of file 83926 (zone 291 Reisenjima) and 83927 (zone 292 Reisenjima Henge), both 36 degrees. Observed live in zone 291: tilt word 36 and the sun vector matched the tilted formula within 0.005 degrees.",
+   "clock_override": "Environment field +0x1C8 (ticks; -1 = none). Reset to -1 on zone change; set by stage 0xC0 (u32 at stage +8). Shipped only in '@ini' of 83923 (zone 288 Escha - Zi'Tah) and 83924 (289 Escha - Ru'Aun) at 2,160,000 ticks = 10:00, and 83928 (293 Reisenjima Sanctorium) at 3,024,000 = 14:00. When set, the sun and moon use it instead of the live clock. Observed live in zone 288: override 2160000, sun fixed at the 10:00 vector while the live clock read 17:21. Whether the override also feeds the keyframe lighting and the HUD clock was not checked.",
+   "selbina_248": "tilt 0 and override -1 observed live throughout the day."
+  },
+  "precision": "theta is rounded to float32 before sin/cos; the clock wraps at 360 Vana'diel days, so theta is computed from the time of day only (the clock object holds time of day)."
+ },
+ "unit_test_vectors_ffxi_y_down": [
+  {
+   "vana_time": "00:00",
+   "to_sun": [
+    0.0,
+    1.0,
+    0.0
+   ]
+  },
+  {
+   "vana_time": "06:00",
+   "to_sun": [
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "vana_time": "08:00",
+   "to_sun": [
+    0.866025,
+    -0.5,
+    0.0
+   ]
+  },
+  {
+   "vana_time": "12:00",
+   "to_sun": [
+    0.0,
+    -1.0,
+    0.0
+   ]
+  },
+  {
+   "vana_time": "16:00",
+   "to_sun": [
+    -0.866025,
+    -0.5,
+    0.0
+   ]
+  },
+  {
+   "vana_time": "16:27",
+   "to_sun": [
+    -0.918791,
+    -0.394744,
+    0.0
+   ]
+  },
+  {
+   "vana_time": "18:00",
+   "to_sun": [
+    -1.0,
+    -0.0,
+    0.0
+   ]
+  },
+  {
+   "vana_time": "12:00, phi 36 (zone 291)",
+   "to_sun": [
+    0.0,
+    -0.809017,
+    -0.587785
+   ]
+  },
+  {
+   "vana_time": "08:00, phi 36 (zone 291)",
+   "to_sun": [
+    0.866025,
+    -0.404508,
+    -0.293893
+   ]
+  }
+ ],
+ "bevy_mapping_note": "Kuluu maps FFXI to Bevy as (x, -y, -z). With phi 0 the reference S maps to Bevy (sin theta, -cos theta, 0), which is exactly Kuluu's current sun_direction(hour). The formula already matches for Selbina; only the zone tilt and clock override are missing.",
+ "live_samples_selbina_248": [
+  {
+   "probe": "L00",
+   "vana_clock_ticks": 3659640,
+   "vana_hour": 16.9428,
+   "hhmm": "16:56",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    -0.9619,
+    -0.2733,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    -0.9619,
+    -0.2733,
+    0.0
+   ],
+   "angle_error_deg": 0.003,
+   "sun_elevation_deg": 15.86,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1077",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      -0.18,
+      592.04,
+      -805.91
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    -0.2,
+    592.7,
+    -805.4
+   ],
+   "predicted_view_space_moon": [
+    0.2,
+    -533.4,
+    724.9
+   ],
+   "active_light_dir_ffxi": [
+    0.9618,
+    0.2736,
+    0.0
+   ]
+  },
+  {
+   "probe": "L01",
+   "vana_clock_ticks": 3734280,
+   "vana_hour": 17.2883,
+   "hhmm": "17:17",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    -0.9827,
+    -0.1853,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    -0.9827,
+    -0.1852,
+    0.0
+   ],
+   "angle_error_deg": 0.003,
+   "sun_elevation_deg": 10.68,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1073",
+     "distance": 900.0,
+     "view_space_xyz": [
+      0.16,
+      -465.93,
+      770.01
+     ]
+    },
+    {
+     "draw": "#1078",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      -0.18,
+      517.62,
+      -855.61
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    -0.2,
+    518.0,
+    -855.4
+   ],
+   "predicted_view_space_moon": [
+    0.2,
+    -466.2,
+    769.9
+   ],
+   "active_light_dir_ffxi": [
+    0.9826,
+    0.1857,
+    0.0
+   ]
+  },
+  {
+   "probe": "L02",
+   "vana_clock_ticks": 3813060,
+   "vana_hour": 17.6531,
+   "hhmm": "17:39",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    -0.9959,
+    -0.0907,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    -0.9959,
+    -0.0907,
+    0.0
+   ],
+   "angle_error_deg": 0.0,
+   "sun_elevation_deg": 5.2,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1056",
+     "distance": 900.0,
+     "view_space_xyz": [
+      826.37,
+      30.04,
+      355.25
+     ]
+    },
+    {
+     "draw": "#1061",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      -918.2,
+      -33.46,
+      -394.7
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    -918.2,
+    -33.1,
+    -394.8
+   ],
+   "predicted_view_space_moon": [
+    826.4,
+    29.8,
+    355.3
+   ],
+   "active_light_dir_ffxi": [
+    0.9958,
+    0.0913,
+    0.0
+   ]
+  },
+  {
+   "probe": "L03",
+   "vana_clock_ticks": 3889860,
+   "vana_hour": 18.0086,
+   "hhmm": "18:00",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    -1.0,
+    0.0022,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    -1.0,
+    0.0023,
+    0.0
+   ],
+   "angle_error_deg": 0.003,
+   "sun_elevation_deg": -0.13,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1139",
+     "distance": 900.0,
+     "view_space_xyz": [
+      343.08,
+      259.66,
+      790.49
+     ]
+    },
+    {
+     "draw": "#1144",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      -381.2,
+      -288.6,
+      -878.29
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    -381.2,
+    -287.7,
+    -878.6
+   ],
+   "predicted_view_space_moon": [
+    343.1,
+    259.0,
+    790.7
+   ],
+   "active_light_dir_ffxi": [
+    0.5754,
+    0.8179,
+    0.0
+   ]
+  },
+  {
+   "probe": "L04",
+   "vana_clock_ticks": 3967320,
+   "vana_hour": 18.3672,
+   "hhmm": "18:22",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    -0.9954,
+    0.0959,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    -0.9954,
+    0.096,
+    0.0
+   ],
+   "angle_error_deg": 0.005,
+   "sun_elevation_deg": -5.5,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1139",
+     "distance": 900.0,
+     "view_space_xyz": [
+      341.47,
+      337.6,
+      761.2
+     ]
+    },
+    {
+     "draw": "#1144",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      -379.41,
+      -375.2,
+      -845.74
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    -379.4,
+    -375.0,
+    -845.8
+   ],
+   "predicted_view_space_moon": [
+    341.5,
+    337.5,
+    761.2
+   ],
+   "active_light_dir_ffxi": [
+    -0.9955,
+    0.0945,
+    0.0
+   ]
+  },
+  {
+   "probe": "L05",
+   "vana_clock_ticks": 4044780,
+   "vana_hour": 18.7258,
+   "hhmm": "18:43",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    -0.982,
+    0.1888,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    -0.982,
+    0.1889,
+    0.0
+   ],
+   "angle_error_deg": 0.005,
+   "sun_elevation_deg": -10.88,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1139",
+     "distance": 900.0,
+     "view_space_xyz": [
+      336.78,
+      414.68,
+      724.31
+     ]
+    },
+    {
+     "draw": "#1144",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      -374.19,
+      -460.83,
+      -804.75
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    -374.2,
+    -460.1,
+    -805.1
+   ],
+   "predicted_view_space_moon": [
+    336.8,
+    414.1,
+    724.6
+   ],
+   "active_light_dir_ffxi": [
+    -0.9821,
+    0.1884,
+    0.0
+   ]
+  },
+  {
+   "probe": "L06",
+   "vana_clock_ticks": 4120080,
+   "vana_hour": 19.0744,
+   "hhmm": "19:04",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    -0.9607,
+    0.2775,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    -0.9607,
+    0.2776,
+    0.0
+   ],
+   "angle_error_deg": 0.005,
+   "sun_elevation_deg": -16.11,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1137",
+     "distance": 900.0,
+     "view_space_xyz": [
+      329.39,
+      485.28,
+      682.65
+     ]
+    },
+    {
+     "draw": "#1142",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      -365.98,
+      -539.27,
+      -758.45
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    -366.1,
+    -538.5,
+    -759.0
+   ],
+   "predicted_view_space_moon": [
+    329.5,
+    484.6,
+    683.1
+   ],
+   "active_light_dir_ffxi": [
+    -0.9608,
+    0.2771,
+    0.0
+   ]
+  },
+  {
+   "probe": "L07",
+   "vana_clock_ticks": 4197600,
+   "vana_hour": 19.4333,
+   "hhmm": "19:26",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    -0.9304,
+    0.3664,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    -0.9304,
+    0.3665,
+    0.0
+   ],
+   "angle_error_deg": 0.005,
+   "sun_elevation_deg": -21.49,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1137",
+     "distance": 900.0,
+     "view_space_xyz": [
+      319.1,
+      552.63,
+      634.65
+     ]
+    },
+    {
+     "draw": "#1142",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      -354.54,
+      -614.11,
+      -705.11
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    -354.6,
+    -613.9,
+    -705.3
+   ],
+   "predicted_view_space_moon": [
+    319.1,
+    552.5,
+    634.7
+   ],
+   "active_light_dir_ffxi": [
+    -0.931,
+    0.3649,
+    0.0
+   ]
+  },
+  {
+   "probe": "L08",
+   "vana_clock_ticks": 4274580,
+   "vana_hour": 19.7897,
+   "hhmm": "19:47",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    -0.8923,
+    0.4515,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    -0.8922,
+    0.4516,
+    0.0
+   ],
+   "angle_error_deg": 0.007,
+   "sun_elevation_deg": -26.84,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1137",
+     "distance": 900.0,
+     "view_space_xyz": [
+      305.98,
+      615.63,
+      580.84
+     ]
+    },
+    {
+     "draw": "#1142",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      -339.96,
+      -684.1,
+      -645.32
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    -339.9,
+    -684.5,
+    -645.0
+   ],
+   "predicted_view_space_moon": [
+    305.9,
+    616.0,
+    580.5
+   ],
+   "active_light_dir_ffxi": [
+    -0.8925,
+    0.4511,
+    0.0
+   ]
+  },
+  {
+   "probe": "L09",
+   "vana_clock_ticks": 4350540,
+   "vana_hour": 20.1414,
+   "hhmm": "20:08",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    -0.847,
+    0.5317,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    -0.8469,
+    0.5317,
+    0.0
+   ],
+   "angle_error_deg": 0.002,
+   "sun_elevation_deg": -32.12,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1137",
+     "distance": 900.0,
+     "view_space_xyz": [
+      290.14,
+      673.49,
+      521.76
+     ]
+    },
+    {
+     "draw": "#1142",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      -322.36,
+      -748.38,
+      -579.67
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    -322.6,
+    -747.7,
+    -580.5
+   ],
+   "predicted_view_space_moon": [
+    290.3,
+    672.9,
+    522.4
+   ],
+   "active_light_dir_ffxi": [
+    -0.8472,
+    0.5313,
+    0.0
+   ]
+  },
+  {
+   "probe": "L10",
+   "vana_clock_ticks": 4428780,
+   "vana_hour": 20.5036,
+   "hhmm": "20:30",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    -0.7928,
+    0.6095,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    -0.7928,
+    0.6095,
+    0.0
+   ],
+   "angle_error_deg": 0.001,
+   "sun_elevation_deg": -37.55,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1137",
+     "distance": 900.0,
+     "view_space_xyz": [
+      271.76,
+      725.45,
+      458.11
+     ]
+    },
+    {
+     "draw": "#1142",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      -301.94,
+      -806.11,
+      -508.94
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    -302.0,
+    -805.9,
+    -509.3
+   ],
+   "predicted_view_space_moon": [
+    271.8,
+    725.3,
+    458.4
+   ],
+   "active_light_dir_ffxi": [
+    -0.7932,
+    0.609,
+    0.0
+   ]
+  },
+  {
+   "probe": "L11",
+   "vana_clock_ticks": 4505100,
+   "vana_hour": 20.8569,
+   "hhmm": "20:51",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    -0.7331,
+    0.6801,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    -0.7331,
+    0.6801,
+    0.0
+   ],
+   "angle_error_deg": 0.002,
+   "sun_elevation_deg": -42.85,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1137",
+     "distance": 900.0,
+     "view_space_xyz": [
+      250.95,
+      771.17,
+      390.29
+     ]
+    },
+    {
+     "draw": "#1142",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      -278.81,
+      -856.9,
+      -433.58
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    -279.1,
+    -856.4,
+    -434.4
+   ],
+   "predicted_view_space_moon": [
+    251.2,
+    770.7,
+    391.0
+   ],
+   "active_light_dir_ffxi": [
+    -0.7335,
+    0.6797,
+    0.0
+   ]
+  },
+  {
+   "probe": "L12",
+   "vana_clock_ticks": 4583040,
+   "vana_hour": 21.2178,
+   "hhmm": "21:13",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    -0.6657,
+    0.7462,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    -0.6657,
+    0.7463,
+    0.0
+   ],
+   "angle_error_deg": 0.003,
+   "sun_elevation_deg": -48.26,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1137",
+     "distance": 900.0,
+     "view_space_xyz": [
+      228.14,
+      809.8,
+      319.65
+     ]
+    },
+    {
+     "draw": "#1142",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      -253.46,
+      -899.82,
+      -355.09
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    -253.5,
+    -899.7,
+    -355.3
+   ],
+   "predicted_view_space_moon": [
+    228.2,
+    809.7,
+    319.8
+   ],
+   "active_light_dir_ffxi": [
+    -0.6665,
+    0.7455,
+    0.0
+   ]
+  },
+  {
+   "probe": "L13",
+   "vana_clock_ticks": 4660080,
+   "vana_hour": 21.5744,
+   "hhmm": "21:34",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    -0.5932,
+    0.805,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    -0.5932,
+    0.8051,
+    0.0
+   ],
+   "angle_error_deg": 0.003,
+   "sun_elevation_deg": -53.61,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1137",
+     "distance": 900.0,
+     "view_space_xyz": [
+      202.89,
+      841.93,
+      244.91
+     ]
+    },
+    {
+     "draw": "#1142",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      -225.41,
+      -935.51,
+      -272.04
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    -225.7,
+    -935.2,
+    -273.0
+   ],
+   "predicted_view_space_moon": [
+    203.1,
+    841.7,
+    245.7
+   ],
+   "active_light_dir_ffxi": [
+    -0.5936,
+    0.8047,
+    0.0
+   ]
+  },
+  {
+   "probe": "L14",
+   "vana_clock_ticks": 4735620,
+   "vana_hour": 21.9242,
+   "hhmm": "21:55",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    -0.5172,
+    0.8559,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    -0.5171,
+    0.8559,
+    0.0
+   ],
+   "angle_error_deg": 0.006,
+   "sun_elevation_deg": -58.86,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1137",
+     "distance": 900.0,
+     "view_space_xyz": [
+      176.66,
+      865.9,
+      170.31
+     ]
+    },
+    {
+     "draw": "#1142",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      -196.26,
+      -962.14,
+      -189.15
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    -196.6,
+    -961.9,
+    -190.2
+   ],
+   "predicted_view_space_moon": [
+    177.0,
+    865.7,
+    171.2
+   ],
+   "active_light_dir_ffxi": [
+    -0.5176,
+    0.8556,
+    0.0
+   ]
+  },
+  {
+   "probe": "L15",
+   "vana_clock_ticks": 4813800,
+   "vana_hour": 22.2861,
+   "hhmm": "22:17",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    -0.4339,
+    0.901,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    -0.4338,
+    0.901,
+    0.0
+   ],
+   "angle_error_deg": 0.006,
+   "sun_elevation_deg": -64.29,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1139",
+     "distance": 900.0,
+     "view_space_xyz": [
+      148.56,
+      882.74,
+      93.24
+     ]
+    },
+    {
+     "draw": "#1144",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      -165.04,
+      -980.84,
+      -103.52
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    -165.1,
+    -980.8,
+    -103.7
+   ],
+   "predicted_view_space_moon": [
+    148.6,
+    882.7,
+    93.4
+   ],
+   "active_light_dir_ffxi": [
+    -0.4345,
+    0.9007,
+    0.0
+   ]
+  },
+  {
+   "probe": "L16",
+   "vana_clock_ticks": 4890960,
+   "vana_hour": 22.6433,
+   "hhmm": "22:38",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    -0.3478,
+    0.9376,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    -0.3478,
+    0.9376,
+    0.0
+   ],
+   "angle_error_deg": 0.002,
+   "sun_elevation_deg": -69.65,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1160",
+     "distance": 900.0,
+     "view_space_xyz": [
+      118.76,
+      892.02,
+      14.27
+     ]
+    },
+    {
+     "draw": "#1165",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      -131.92,
+      -991.14,
+      -15.77
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    -132.2,
+    -991.1,
+    -16.5
+   ],
+   "predicted_view_space_moon": [
+    119.0,
+    892.0,
+    14.9
+   ],
+   "active_light_dir_ffxi": [
+    -0.3483,
+    0.9374,
+    0.0
+   ]
+  },
+  {
+   "probe": "L17",
+   "vana_clock_ticks": 4968000,
+   "vana_hour": 23.0,
+   "hhmm": "23:00",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    -0.2589,
+    0.9659,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    -0.2588,
+    0.9659,
+    0.0
+   ],
+   "angle_error_deg": 0.005,
+   "sun_elevation_deg": -74.99,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1160",
+     "distance": 900.0,
+     "view_space_xyz": [
+      88.57,
+      893.41,
+      -63.13
+     ]
+    },
+    {
+     "draw": "#1165",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      -98.37,
+      -992.67,
+      70.23
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    -98.5,
+    -992.7,
+    70.0
+   ],
+   "predicted_view_space_moon": [
+    88.6,
+    893.4,
+    -63.0
+   ],
+   "active_light_dir_ffxi": [
+    -0.2603,
+    0.9655,
+    0.0
+   ]
+  },
+  {
+   "probe": "L18",
+   "vana_clock_ticks": 5044740,
+   "vana_hour": 23.3553,
+   "hhmm": "23:21",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    -0.1681,
+    0.9858,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    -0.168,
+    0.9858,
+    0.0
+   ],
+   "angle_error_deg": 0.006,
+   "sun_elevation_deg": -80.33,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1160",
+     "distance": 900.0,
+     "view_space_xyz": [
+      57.35,
+      887.09,
+      -140.65
+     ]
+    },
+    {
+     "draw": "#1165",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      -63.69,
+      -985.65,
+      156.36
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    -63.8,
+    -985.7,
+    156.1
+   ],
+   "predicted_view_space_moon": [
+    57.4,
+    887.1,
+    -140.5
+   ],
+   "active_light_dir_ffxi": [
+    -0.1686,
+    0.9857,
+    0.0
+   ]
+  },
+  {
+   "probe": "L19",
+   "vana_clock_ticks": 5120400,
+   "vana_hour": 23.7056,
+   "hhmm": "23:42",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    -0.0771,
+    0.997,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    -0.077,
+    0.997,
+    0.0
+   ],
+   "angle_error_deg": 0.005,
+   "sun_elevation_deg": -85.56,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1160",
+     "distance": 900.0,
+     "view_space_xyz": [
+      26.08,
+      873.33,
+      -215.89
+     ]
+    },
+    {
+     "draw": "#1165",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      -28.95,
+      -970.35,
+      239.96
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    -28.8,
+    -970.3,
+    240.3
+   ],
+   "predicted_view_space_moon": [
+    25.9,
+    873.2,
+    -216.3
+   ],
+   "active_light_dir_ffxi": [
+    -0.0776,
+    0.997,
+    0.0
+   ]
+  },
+  {
+   "probe": "L20",
+   "vana_clock_ticks": 15000,
+   "vana_hour": 0.0694,
+   "hhmm": "00:04",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    0.0183,
+    0.9998,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    0.0182,
+    0.9998,
+    0.0
+   ],
+   "angle_error_deg": 0.007,
+   "sun_elevation_deg": -88.85,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1161",
+     "distance": 900.0,
+     "view_space_xyz": [
+      -6.59,
+      851.28,
+      -292.03
+     ]
+    },
+    {
+     "draw": "#1166",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      7.35,
+      -945.84,
+      324.56
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    7.2,
+    -946.0,
+    324.1
+   ],
+   "predicted_view_space_moon": [
+    -6.4,
+    851.4,
+    -291.7
+   ],
+   "active_light_dir_ffxi": [
+    0.0176,
+    0.9998,
+    0.0
+   ]
+  },
+  {
+   "probe": "L21",
+   "vana_clock_ticks": 90660,
+   "vana_hour": 0.4197,
+   "hhmm": "00:25",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    0.1098,
+    0.994,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    0.1097,
+    0.994,
+    0.0
+   ],
+   "angle_error_deg": 0.008,
+   "sun_elevation_deg": -83.72,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1139",
+     "distance": 900.0,
+     "view_space_xyz": [
+      -38.02,
+      822.71,
+      -362.91
+     ]
+    },
+    {
+     "draw": "#1140",
+     "distance": 900.0,
+     "view_space_xyz": [
+      -38.02,
+      822.71,
+      -362.91
+     ]
+    },
+    {
+     "draw": "#1145",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      42.28,
+      -914.09,
+      403.31
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    42.1,
+    -914.3,
+    402.8
+   ],
+   "predicted_view_space_moon": [
+    -37.9,
+    822.9,
+    -362.6
+   ],
+   "active_light_dir_ffxi": [
+    0.1091,
+    0.994,
+    0.0
+   ]
+  },
+  {
+   "probe": "L22",
+   "vana_clock_ticks": 169320,
+   "vana_hour": 0.7839,
+   "hhmm": "00:47",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    0.2039,
+    0.979,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    0.2038,
+    0.979,
+    0.0
+   ],
+   "angle_error_deg": 0.007,
+   "sun_elevation_deg": -78.24,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1139",
+     "distance": 900.0,
+     "view_space_xyz": [
+      -70.5,
+      785.47,
+      -433.66
+     ]
+    },
+    {
+     "draw": "#1140",
+     "distance": 900.0,
+     "view_space_xyz": [
+      -70.5,
+      785.47,
+      -433.66
+     ]
+    },
+    {
+     "draw": "#1145",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      78.37,
+      -872.71,
+      481.92
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    78.1,
+    -873.1,
+    481.3
+   ],
+   "predicted_view_space_moon": [
+    -70.3,
+    785.8,
+    -433.2
+   ],
+   "active_light_dir_ffxi": [
+    0.2022,
+    0.9793,
+    0.0
+   ]
+  },
+  {
+   "probe": "L23",
+   "vana_clock_ticks": 245760,
+   "vana_hour": 1.1378,
+   "hhmm": "01:08",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    0.2936,
+    0.9559,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    0.2935,
+    0.956,
+    0.0
+   ],
+   "angle_error_deg": 0.007,
+   "sun_elevation_deg": -72.92,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1139",
+     "distance": 900.0,
+     "view_space_xyz": [
+      -101.07,
+      742.94,
+      -497.82
+     ]
+    },
+    {
+     "draw": "#1140",
+     "distance": 900.0,
+     "view_space_xyz": [
+      -101.07,
+      742.94,
+      -497.82
+     ]
+    },
+    {
+     "draw": "#1145",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      112.33,
+      -825.44,
+      553.21
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    112.1,
+    -825.7,
+    552.8
+   ],
+   "predicted_view_space_moon": [
+    -100.9,
+    743.2,
+    -497.5
+   ],
+   "active_light_dir_ffxi": [
+    0.2931,
+    0.9561,
+    0.0
+   ]
+  },
+  {
+   "probe": "L24",
+   "vana_clock_ticks": 322320,
+   "vana_hour": 1.4922,
+   "hhmm": "01:29",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    0.3809,
+    0.9246,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    0.3808,
+    0.9247,
+    0.0
+   ],
+   "angle_error_deg": 0.006,
+   "sun_elevation_deg": -67.61,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1139",
+     "distance": 900.0,
+     "view_space_xyz": [
+      -131.45,
+      692.92,
+      -559.09
+     ]
+    },
+    {
+     "draw": "#1140",
+     "distance": 900.0,
+     "view_space_xyz": [
+      -131.45,
+      692.92,
+      -559.09
+     ]
+    },
+    {
+     "draw": "#1145",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      146.09,
+      -769.86,
+      621.27
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    145.7,
+    -770.6,
+    620.4
+   ],
+   "predicted_view_space_moon": [
+    -131.1,
+    693.6,
+    -558.4
+   ],
+   "active_light_dir_ffxi": [
+    0.3804,
+    0.9248,
+    0.0
+   ]
+  },
+  {
+   "probe": "L25",
+   "vana_clock_ticks": 399660,
+   "vana_hour": 1.8503,
+   "hhmm": "01:51",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    0.4657,
+    0.8849,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    0.4657,
+    0.885,
+    0.0
+   ],
+   "angle_error_deg": 0.003,
+   "sun_elevation_deg": -62.24,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1139",
+     "distance": 900.0,
+     "view_space_xyz": [
+      -160.07,
+      638.0,
+      -614.28
+     ]
+    },
+    {
+     "draw": "#1140",
+     "distance": 900.0,
+     "view_space_xyz": [
+      -160.07,
+      638.0,
+      -614.28
+     ]
+    },
+    {
+     "draw": "#1145",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      177.89,
+      -708.82,
+      682.59
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    177.7,
+    -709.1,
+    682.3
+   ],
+   "predicted_view_space_moon": [
+    -160.0,
+    638.2,
+    -614.1
+   ],
+   "active_light_dir_ffxi": [
+    0.4643,
+    0.8857,
+    0.0
+   ]
+  },
+  {
+   "probe": "L26",
+   "vana_clock_ticks": 477120,
+   "vana_hour": 2.2089,
+   "hhmm": "02:12",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    0.5467,
+    0.8374,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    0.5466,
+    0.8374,
+    0.0
+   ],
+   "angle_error_deg": 0.005,
+   "sun_elevation_deg": -56.87,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1139",
+     "distance": 900.0,
+     "view_space_xyz": [
+      -188.25,
+      575.47,
+      -665.89
+     ]
+    },
+    {
+     "draw": "#1140",
+     "distance": 900.0,
+     "view_space_xyz": [
+      -188.25,
+      575.47,
+      -665.89
+     ]
+    },
+    {
+     "draw": "#1145",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      209.2,
+      -639.34,
+      739.93
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    208.9,
+    -640.1,
+    739.3
+   ],
+   "predicted_view_space_moon": [
+    -188.0,
+    576.1,
+    -665.4
+   ],
+   "active_light_dir_ffxi": [
+    0.5463,
+    0.8376,
+    0.0
+   ]
+  },
+  {
+   "probe": "L27",
+   "vana_clock_ticks": 555060,
+   "vana_hour": 2.5697,
+   "hhmm": "02:34",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    0.6232,
+    0.7821,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    0.6231,
+    0.7821,
+    0.0
+   ],
+   "angle_error_deg": 0.003,
+   "sun_elevation_deg": -51.45,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1139",
+     "distance": 900.0,
+     "view_space_xyz": [
+      -213.92,
+      509.89,
+      -710.11
+     ]
+    },
+    {
+     "draw": "#1140",
+     "distance": 900.0,
+     "view_space_xyz": [
+      -213.92,
+      509.89,
+      -710.11
+     ]
+    },
+    {
+     "draw": "#1145",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      237.72,
+      -566.47,
+      789.05
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    237.7,
+    -566.5,
+    789.0
+   ],
+   "predicted_view_space_moon": [
+    -213.9,
+    509.9,
+    -710.1
+   ],
+   "active_light_dir_ffxi": [
+    0.6227,
+    0.7825,
+    0.0
+   ]
+  },
+  {
+   "probe": "L28",
+   "vana_clock_ticks": 631620,
+   "vana_hour": 2.9242,
+   "hhmm": "02:55",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    0.693,
+    0.721,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    0.6929,
+    0.721,
+    0.0
+   ],
+   "angle_error_deg": 0.003,
+   "sun_elevation_deg": -46.14,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1139",
+     "distance": 900.0,
+     "view_space_xyz": [
+      -237.89,
+      439.56,
+      -748.46
+     ]
+    },
+    {
+     "draw": "#1140",
+     "distance": 900.0,
+     "view_space_xyz": [
+      -237.89,
+      439.56,
+      -748.46
+     ]
+    },
+    {
+     "draw": "#1145",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      264.35,
+      -488.32,
+      831.66
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    264.5,
+    -487.9,
+    831.9
+   ],
+   "predicted_view_space_moon": [
+    -238.0,
+    439.1,
+    -748.7
+   ],
+   "active_light_dir_ffxi": [
+    0.6926,
+    0.7213,
+    0.0
+   ]
+  },
+  {
+   "probe": "L29",
+   "vana_clock_ticks": 706740,
+   "vana_hour": 3.2719,
+   "hhmm": "03:16",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    0.7557,
+    0.655,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    0.7556,
+    0.655,
+    0.0
+   ],
+   "angle_error_deg": 0.004,
+   "sun_elevation_deg": -40.92,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1137",
+     "distance": 900.0,
+     "view_space_xyz": [
+      -259.46,
+      366.69,
+      -779.88
+     ]
+    },
+    {
+     "draw": "#1138",
+     "distance": 900.0,
+     "view_space_xyz": [
+      -259.46,
+      366.69,
+      -779.88
+     ]
+    },
+    {
+     "draw": "#1143",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      288.31,
+      -407.35,
+      866.57
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    288.2,
+    -407.8,
+    866.4
+   ],
+   "predicted_view_space_moon": [
+    -259.4,
+    367.0,
+    -779.8
+   ],
+   "active_light_dir_ffxi": [
+    0.7553,
+    0.6553,
+    0.0
+   ]
+  },
+  {
+   "probe": "L30",
+   "vana_clock_ticks": 785760,
+   "vana_hour": 3.6378,
+   "hhmm": "03:38",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    0.8148,
+    0.5797,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    0.8148,
+    0.5798,
+    0.0
+   ],
+   "angle_error_deg": 0.003,
+   "sun_elevation_deg": -35.43,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1137",
+     "distance": 900.0,
+     "view_space_xyz": [
+      -279.72,
+      287.13,
+      -805.8
+     ]
+    },
+    {
+     "draw": "#1138",
+     "distance": 900.0,
+     "view_space_xyz": [
+      -279.72,
+      287.13,
+      -805.8
+     ]
+    },
+    {
+     "draw": "#1143",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      310.82,
+      -318.94,
+      895.36
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    310.7,
+    -319.3,
+    895.3
+   ],
+   "predicted_view_space_moon": [
+    -279.7,
+    287.4,
+    -805.7
+   ],
+   "active_light_dir_ffxi": [
+    0.8145,
+    0.5802,
+    0.0
+   ]
+  },
+  {
+   "probe": "L31",
+   "vana_clock_ticks": 861840,
+   "vana_hour": 3.99,
+   "hhmm": "03:59",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    0.8647,
+    0.5022,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    0.8647,
+    0.5023,
+    0.0
+   ],
+   "angle_error_deg": 0.003,
+   "sun_elevation_deg": -30.15,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1137",
+     "distance": 900.0,
+     "view_space_xyz": [
+      -296.82,
+      207.97,
+      -823.8
+     ]
+    },
+    {
+     "draw": "#1138",
+     "distance": 900.0,
+     "view_space_xyz": [
+      -296.82,
+      207.97,
+      -823.8
+     ]
+    },
+    {
+     "draw": "#1143",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      329.82,
+      -230.99,
+      915.35
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    329.9,
+    -230.7,
+    915.4
+   ],
+   "predicted_view_space_moon": [
+    -296.9,
+    207.6,
+    -823.9
+   ],
+   "active_light_dir_ffxi": [
+    0.8645,
+    0.5026,
+    0.0
+   ]
+  },
+  {
+   "probe": "L32",
+   "vana_clock_ticks": 938280,
+   "vana_hour": 4.3439,
+   "hhmm": "04:20",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    0.9075,
+    0.4201,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    0.9075,
+    0.4201,
+    0.0
+   ],
+   "angle_error_deg": 0.001,
+   "sun_elevation_deg": -24.84,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1137",
+     "distance": 900.0,
+     "view_space_xyz": [
+      -311.68,
+      125.37,
+      -834.95
+     ]
+    },
+    {
+     "draw": "#1138",
+     "distance": 900.0,
+     "view_space_xyz": [
+      -311.68,
+      125.37,
+      -834.95
+     ]
+    },
+    {
+     "draw": "#1143",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      346.32,
+      -139.21,
+      927.73
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    346.1,
+    -140.3,
+    927.6
+   ],
+   "predicted_view_space_moon": [
+    -311.5,
+    126.3,
+    -834.9
+   ],
+   "active_light_dir_ffxi": [
+    0.9072,
+    0.4206,
+    0.0
+   ]
+  },
+  {
+   "probe": "L33",
+   "vana_clock_ticks": 1015560,
+   "vana_hour": 4.7017,
+   "hhmm": "04:42",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    0.9428,
+    0.3333,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    0.9428,
+    0.3334,
+    0.0
+   ],
+   "angle_error_deg": 0.005,
+   "sun_elevation_deg": -19.47,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1137",
+     "distance": 900.0,
+     "view_space_xyz": [
+      -323.56,
+      43.29,
+      -838.71
+     ]
+    },
+    {
+     "draw": "#1138",
+     "distance": 900.0,
+     "view_space_xyz": [
+      -323.56,
+      43.29,
+      -838.71
+     ]
+    },
+    {
+     "draw": "#1143",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      359.53,
+      -48.01,
+      931.9
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    359.5,
+    -48.5,
+    931.9
+   ],
+   "predicted_view_space_moon": [
+    -323.5,
+    43.7,
+    -838.7
+   ],
+   "active_light_dir_ffxi": [
+    0.9425,
+    0.3341,
+    0.0
+   ]
+  },
+  {
+   "probe": "L34",
+   "vana_clock_ticks": 1092120,
+   "vana_hour": 5.0561,
+   "hhmm": "05:03",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    0.9696,
+    0.2446,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    0.9696,
+    0.2446,
+    0.0
+   ],
+   "angle_error_deg": 0.0,
+   "sun_elevation_deg": -14.16,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1137",
+     "distance": 900.0,
+     "view_space_xyz": [
+      -332.75,
+      -39.68,
+      -835.29
+     ]
+    },
+    {
+     "draw": "#1138",
+     "distance": 900.0,
+     "view_space_xyz": [
+      -332.75,
+      -39.68,
+      -835.29
+     ]
+    },
+    {
+     "draw": "#1143",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      369.73,
+      44.18,
+      928.09
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    369.8,
+    44.5,
+    928.1
+   ],
+   "predicted_view_space_moon": [
+    -332.8,
+    -40.0,
+    -835.3
+   ],
+   "active_light_dir_ffxi": [
+    0.9695,
+    0.245,
+    0.0
+   ]
+  },
+  {
+   "probe": "L35",
+   "vana_clock_ticks": 1170360,
+   "vana_hour": 5.4183,
+   "hhmm": "05:25",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    0.9884,
+    0.1516,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    0.9884,
+    0.1517,
+    0.0
+   ],
+   "angle_error_deg": 0.005,
+   "sun_elevation_deg": -8.72,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1135",
+     "distance": 900.0,
+     "view_space_xyz": [
+      -339.17,
+      -124.05,
+      -824.37
+     ]
+    },
+    {
+     "draw": "#1136",
+     "distance": 900.0,
+     "view_space_xyz": [
+      -339.17,
+      -124.05,
+      -824.37
+     ]
+    },
+    {
+     "draw": "#1141",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      376.86,
+      137.92,
+      915.95
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    376.8,
+    137.5,
+    916.0
+   ],
+   "predicted_view_space_moon": [
+    -339.1,
+    -123.7,
+    -824.4
+   ],
+   "active_light_dir_ffxi": [
+    0.9883,
+    0.1525,
+    0.0
+   ]
+  },
+  {
+   "probe": "L36",
+   "vana_clock_ticks": 1246440,
+   "vana_hour": 5.7706,
+   "hhmm": "05:46",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    0.9982,
+    0.06,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    0.9982,
+    0.06,
+    0.0
+   ],
+   "angle_error_deg": 0.002,
+   "sun_elevation_deg": -3.44,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1133",
+     "distance": 900.0,
+     "view_space_xyz": [
+      -342.49,
+      -205.08,
+      -806.63
+     ]
+    },
+    {
+     "draw": "#1134",
+     "distance": 900.0,
+     "view_space_xyz": [
+      -342.49,
+      -205.08,
+      -806.63
+     ]
+    },
+    {
+     "draw": "#1139",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      380.54,
+      227.96,
+      896.23
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    380.5,
+    227.5,
+    896.4
+   ],
+   "predicted_view_space_moon": [
+    -342.5,
+    -204.7,
+    -806.7
+   ],
+   "active_light_dir_ffxi": [
+    0.9982,
+    0.0605,
+    0.0
+   ]
+  },
+  {
+   "probe": "L37",
+   "vana_clock_ticks": 1322640,
+   "vana_hour": 6.1233,
+   "hhmm": "06:07",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    0.9995,
+    -0.0323,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    0.9995,
+    -0.0323,
+    0.0
+   ],
+   "angle_error_deg": 0.001,
+   "sun_elevation_deg": 1.85,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1133",
+     "distance": 900.0,
+     "view_space_xyz": [
+      -342.87,
+      -285.67,
+      -781.56
+     ]
+    },
+    {
+     "draw": "#1134",
+     "distance": 900.0,
+     "view_space_xyz": [
+      -342.87,
+      -285.67,
+      -781.56
+     ]
+    },
+    {
+     "draw": "#1139",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      380.97,
+      317.5,
+      868.37
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    381.0,
+    316.4,
+    868.8
+   ],
+   "predicted_view_space_moon": [
+    -342.9,
+    -284.7,
+    -781.9
+   ],
+   "active_light_dir_ffxi": [
+    -0.9995,
+    0.032,
+    0.0
+   ]
+  },
+  {
+   "probe": "L38",
+   "vana_clock_ticks": 1401180,
+   "vana_hour": 6.4869,
+   "hhmm": "06:29",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    0.9919,
+    -0.1272,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    0.9919,
+    -0.1271,
+    0.0
+   ],
+   "angle_error_deg": 0.003,
+   "sun_elevation_deg": 7.31,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1154",
+     "distance": 900.0,
+     "view_space_xyz": [
+      -340.25,
+      -363.63,
+      -749.67
+     ]
+    },
+    {
+     "draw": "#1155",
+     "distance": 900.0,
+     "view_space_xyz": [
+      -340.25,
+      -363.63,
+      -749.67
+     ]
+    },
+    {
+     "draw": "#1160",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      378.05,
+      404.11,
+      832.93
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    378.1,
+    403.7,
+    833.1
+   ],
+   "predicted_view_space_moon": [
+    -340.3,
+    -363.4,
+    -749.8
+   ],
+   "active_light_dir_ffxi": [
+    -0.9919,
+    0.1267,
+    0.0
+   ]
+  },
+  {
+   "probe": "L39",
+   "vana_clock_ticks": 1477140,
+   "vana_hour": 6.8386,
+   "hhmm": "06:50",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    0.976,
+    -0.2178,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    0.976,
+    -0.2178,
+    0.0
+   ],
+   "angle_error_deg": 0.001,
+   "sun_elevation_deg": 12.58,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1154",
+     "distance": 900.0,
+     "view_space_xyz": [
+      -334.77,
+      -437.09,
+      -711.95
+     ]
+    },
+    {
+     "draw": "#1155",
+     "distance": 900.0,
+     "view_space_xyz": [
+      -334.77,
+      -437.09,
+      -711.95
+     ]
+    },
+    {
+     "draw": "#1160",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      371.96,
+      485.74,
+      791.01
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    372.0,
+    485.4,
+    791.2
+   ],
+   "predicted_view_space_moon": [
+    -334.8,
+    -436.9,
+    -712.1
+   ],
+   "active_light_dir_ffxi": [
+    -0.9761,
+    0.2174,
+    0.0
+   ]
+  },
+  {
+   "probe": "L40",
+   "vana_clock_ticks": 1555380,
+   "vana_hour": 7.2008,
+   "hhmm": "07:12",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    0.951,
+    -0.3093,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    0.951,
+    -0.3092,
+    0.0
+   ],
+   "angle_error_deg": 0.004,
+   "sun_elevation_deg": 18.02,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1159",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      362.4,
+      565.51,
+      740.85
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    362.4,
+    565.2,
+    741.1
+   ],
+   "predicted_view_space_moon": [
+    -326.2,
+    -508.7,
+    -667.0
+   ],
+   "active_light_dir_ffxi": [
+    -0.9513,
+    0.3081,
+    0.0
+   ]
+  },
+  {
+   "probe": "L41",
+   "vana_clock_ticks": 1631040,
+   "vana_hour": 7.5511,
+   "hhmm": "07:33",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    0.9187,
+    -0.395,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    0.9187,
+    -0.395,
+    0.0
+   ],
+   "angle_error_deg": 0.001,
+   "sun_elevation_deg": 23.27,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1159",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      350.01,
+      638.11,
+      685.79
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    350.1,
+    637.7,
+    686.1
+   ],
+   "predicted_view_space_moon": [
+    -315.1,
+    -573.9,
+    -617.5
+   ],
+   "active_light_dir_ffxi": [
+    -0.919,
+    0.3942,
+    0.0
+   ]
+  },
+  {
+   "probe": "L42",
+   "vana_clock_ticks": 1708440,
+   "vana_hour": 7.9094,
+   "hhmm": "07:54",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    0.8776,
+    -0.4794,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    0.8776,
+    -0.4793,
+    0.0
+   ],
+   "angle_error_deg": 0.004,
+   "sun_elevation_deg": 28.65,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1159",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      334.07,
+      707.55,
+      622.71
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    334.3,
+    706.7,
+    623.6
+   ],
+   "predicted_view_space_moon": [
+    -300.9,
+    -636.0,
+    -561.2
+   ],
+   "active_light_dir_ffxi": [
+    -0.8778,
+    0.479,
+    0.0
+   ]
+  },
+  {
+   "probe": "L43",
+   "vana_clock_ticks": 1785960,
+   "vana_hour": 8.2683,
+   "hhmm": "08:16",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    0.8288,
+    -0.5596,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    0.8288,
+    -0.5596,
+    0.0
+   ],
+   "angle_error_deg": 0.002,
+   "sun_elevation_deg": 34.03,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1159",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      315.7,
+      768.85,
+      556.07
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    315.8,
+    768.6,
+    556.4
+   ],
+   "predicted_view_space_moon": [
+    -284.2,
+    -691.7,
+    -500.7
+   ],
+   "active_light_dir_ffxi": [
+    -0.8292,
+    0.5589,
+    0.0
+   ]
+  },
+  {
+   "probe": "L44",
+   "vana_clock_ticks": 1862460,
+   "vana_hour": 8.6225,
+   "hhmm": "08:37",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    0.7734,
+    -0.6339,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    0.7734,
+    -0.6339,
+    0.0
+   ],
+   "angle_error_deg": 0.001,
+   "sun_elevation_deg": 39.34,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1138",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      294.58,
+      823.7,
+      484.5
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    294.7,
+    823.5,
+    484.8
+   ],
+   "predicted_view_space_moon": [
+    -265.2,
+    -741.1,
+    -436.4
+   ],
+   "active_light_dir_ffxi": [
+    -0.7736,
+    0.6336,
+    0.0
+   ]
+  },
+  {
+   "probe": "L45",
+   "vana_clock_ticks": 1938360,
+   "vana_hour": 8.9739,
+   "hhmm": "08:58",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    0.7119,
+    -0.7023,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    0.7119,
+    -0.7023,
+    0.0
+   ],
+   "angle_error_deg": 0.003,
+   "sun_elevation_deg": 44.61,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1138",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      270.68,
+      871.94,
+      407.98
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    271.0,
+    871.4,
+    409.0
+   ],
+   "predicted_view_space_moon": [
+    -243.9,
+    -784.2,
+    -368.1
+   ],
+   "active_light_dir_ffxi": [
+    -0.7122,
+    0.702,
+    0.0
+   ]
+  },
+  {
+   "probe": "L46",
+   "vana_clock_ticks": 2016600,
+   "vana_hour": 9.3361,
+   "hhmm": "09:20",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    0.6422,
+    -0.7665,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    0.6422,
+    -0.7665,
+    0.0
+   ],
+   "angle_error_deg": 0.001,
+   "sun_elevation_deg": 50.04,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1138",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      244.49,
+      912.44,
+      328.15
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    244.6,
+    912.3,
+    328.5
+   ],
+   "predicted_view_space_moon": [
+    -220.1,
+    -821.1,
+    -295.6
+   ],
+   "active_light_dir_ffxi": [
+    -0.6426,
+    0.7662,
+    0.0
+   ]
+  },
+  {
+   "probe": "L47",
+   "vana_clock_ticks": 2092680,
+   "vana_hour": 9.6883,
+   "hhmm": "09:41",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    0.5689,
+    -0.8224,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    0.5689,
+    -0.8224,
+    0.0
+   ],
+   "angle_error_deg": 0.001,
+   "sun_elevation_deg": 55.33,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1139",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      216.57,
+      944.62,
+      246.58
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    216.7,
+    944.5,
+    246.9
+   ],
+   "predicted_view_space_moon": [
+    -195.0,
+    -850.0,
+    -222.2
+   ],
+   "active_light_dir_ffxi": [
+    -0.5693,
+    0.8222,
+    0.0
+   ]
+  },
+  {
+   "probe": "L48",
+   "vana_clock_ticks": 2168640,
+   "vana_hour": 10.04,
+   "hhmm": "10:02",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    0.4909,
+    -0.8712,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    0.4909,
+    -0.8712,
+    0.0
+   ],
+   "angle_error_deg": 0.0,
+   "sun_elevation_deg": 60.6,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1139",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      186.26,
+      969.16,
+      161.38
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    186.7,
+    968.9,
+    162.5
+   ],
+   "predicted_view_space_moon": [
+    -168.0,
+    -872.0,
+    -146.2
+   ],
+   "active_light_dir_ffxi": [
+    -0.4912,
+    0.871,
+    0.0
+   ]
+  },
+  {
+   "probe": "L49",
+   "vana_clock_ticks": 2246820,
+   "vana_hour": 10.4019,
+   "hhmm": "10:24",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    0.4063,
+    -0.9138,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    0.4063,
+    -0.9138,
+    0.0
+   ],
+   "angle_error_deg": 0.0,
+   "sun_elevation_deg": 66.04,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1139",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      154.49,
+      985.13,
+      75.24
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    154.6,
+    985.1,
+    75.6
+   ],
+   "predicted_view_space_moon": [
+    -139.2,
+    -886.6,
+    -68.0
+   ],
+   "active_light_dir_ffxi": [
+    -0.4069,
+    0.9135,
+    0.0
+   ]
+  },
+  {
+   "probe": "L50",
+   "vana_clock_ticks": 2324280,
+   "vana_hour": 10.7606,
+   "hhmm": "10:45",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    0.3188,
+    -0.9478,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    0.3188,
+    -0.9478,
+    0.0
+   ],
+   "angle_error_deg": 0.001,
+   "sun_elevation_deg": 71.41,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1139",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      120.64,
+      992.61,
+      -13.46
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    121.0,
+    992.6,
+    -12.5
+   ],
+   "predicted_view_space_moon": [
+    -108.9,
+    -893.3,
+    11.2
+   ],
+   "active_light_dir_ffxi": [
+    -0.3192,
+    0.9477,
+    0.0
+   ]
+  },
+  {
+   "probe": "L51",
+   "vana_clock_ticks": 2401680,
+   "vana_hour": 11.1189,
+   "hhmm": "11:07",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    0.2286,
+    -0.9735,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    0.2286,
+    -0.9735,
+    0.0
+   ],
+   "angle_error_deg": 0.002,
+   "sun_elevation_deg": 76.78,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1139",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      86.83,
+      991.27,
+      -99.2
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    86.9,
+    991.3,
+    -98.9
+   ],
+   "predicted_view_space_moon": [
+    -78.2,
+    -892.2,
+    89.0
+   ],
+   "active_light_dir_ffxi": [
+    -0.2293,
+    0.9734,
+    0.0
+   ]
+  },
+  {
+   "probe": "L52",
+   "vana_clock_ticks": 2478060,
+   "vana_hour": 11.4725,
+   "hhmm": "11:28",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    0.1377,
+    -0.9905,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    0.1377,
+    -0.9905,
+    0.0
+   ],
+   "angle_error_deg": 0.002,
+   "sun_elevation_deg": 82.1,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1139",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      52.04,
+      981.42,
+      -184.7
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    51.9,
+    981.4,
+    -184.9
+   ],
+   "predicted_view_space_moon": [
+    -46.7,
+    -883.2,
+    166.4
+   ],
+   "active_light_dir_ffxi": [
+    -0.1381,
+    0.9904,
+    0.0
+   ]
+  },
+  {
+   "probe": "L53",
+   "vana_clock_ticks": 2556180,
+   "vana_hour": 11.8342,
+   "hhmm": "11:50",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    0.0434,
+    -0.9991,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    0.0434,
+    -0.9991,
+    0.0
+   ],
+   "angle_error_deg": 0.0,
+   "sun_elevation_deg": 87.57,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1140",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      16.1,
+      962.66,
+      -270.22
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    16.3,
+    962.8,
+    -269.8
+   ],
+   "predicted_view_space_moon": [
+    -14.6,
+    -866.5,
+    242.8
+   ],
+   "active_light_dir_ffxi": [
+    -0.0444,
+    0.999,
+    0.0
+   ]
+  },
+  {
+   "probe": "L54",
+   "vana_clock_ticks": 2631780,
+   "vana_hour": 12.1842,
+   "hhmm": "12:11",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    -0.0482,
+    -0.9988,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    -0.0482,
+    -0.9988,
+    0.0
+   ],
+   "angle_error_deg": 0.0,
+   "sun_elevation_deg": 87.19,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1139",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      -18.81,
+      936.3,
+      -350.69
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    -18.6,
+    936.4,
+    -350.3
+   ],
+   "predicted_view_space_moon": [
+    16.8,
+    -842.8,
+    315.3
+   ],
+   "active_light_dir_ffxi": [
+    0.0471,
+    0.9989,
+    0.0
+   ]
+  },
+  {
+   "probe": "L55",
+   "vana_clock_ticks": 2708400,
+   "vana_hour": 12.5389,
+   "hhmm": "12:32",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    -0.1406,
+    -0.9901,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    -0.1406,
+    -0.9901,
+    0.0
+   ],
+   "angle_error_deg": 0.001,
+   "sun_elevation_deg": 81.93,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1139",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      -54.01,
+      901.6,
+      -429.19
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    -53.9,
+    901.8,
+    -428.9
+   ],
+   "predicted_view_space_moon": [
+    48.5,
+    -811.6,
+    386.0
+   ],
+   "active_light_dir_ffxi": [
+    0.1402,
+    0.9901,
+    0.0
+   ]
+  },
+  {
+   "probe": "L56",
+   "vana_clock_ticks": 2786760,
+   "vana_hour": 12.9017,
+   "hhmm": "12:54",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    -0.2339,
+    -0.9723,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    -0.2339,
+    -0.9723,
+    0.0
+   ],
+   "angle_error_deg": 0.001,
+   "sun_elevation_deg": 76.48,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1139",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      -89.53,
+      858.09,
+      -505.64
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    -89.4,
+    858.3,
+    -505.4
+   ],
+   "predicted_view_space_moon": [
+    80.5,
+    -772.4,
+    454.8
+   ],
+   "active_light_dir_ffxi": [
+    0.233,
+    0.9725,
+    0.0
+   ]
+  },
+  {
+   "probe": "L57",
+   "vana_clock_ticks": 2863560,
+   "vana_hour": 13.2572,
+   "hhmm": "13:15",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    -0.3232,
+    -0.9463,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    -0.3232,
+    -0.9463,
+    0.0
+   ],
+   "angle_error_deg": 0.001,
+   "sun_elevation_deg": 71.14,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1139",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      -124.1,
+      807.07,
+      -577.27
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    -123.7,
+    807.7,
+    -576.4
+   ],
+   "predicted_view_space_moon": [
+    111.3,
+    -727.0,
+    518.8
+   ],
+   "active_light_dir_ffxi": [
+    0.3229,
+    0.9464,
+    0.0
+   ]
+  },
+  {
+   "probe": "L58",
+   "vana_clock_ticks": 2939040,
+   "vana_hour": 13.6067,
+   "hhmm": "13:36",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    -0.4083,
+    -0.9128,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    -0.4083,
+    -0.9128,
+    0.0
+   ],
+   "angle_error_deg": 0.001,
+   "sun_elevation_deg": 65.9,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1139",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      -156.59,
+      750.68,
+      -641.84
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    -156.2,
+    751.5,
+    -641.0
+   ],
+   "predicted_view_space_moon": [
+    140.5,
+    -676.3,
+    576.9
+   ],
+   "active_light_dir_ffxi": [
+    0.408,
+    0.913,
+    0.0
+   ]
+  },
+  {
+   "probe": "L59",
+   "vana_clock_ticks": 3017280,
+   "vana_hour": 13.9689,
+   "hhmm": "13:58",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    -0.4929,
+    -0.8701,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    -0.4929,
+    -0.8701,
+    0.0
+   ],
+   "angle_error_deg": 0.002,
+   "sun_elevation_deg": 60.47,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1139",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      -188.29,
+      686.85,
+      -701.99
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    -188.2,
+    687.1,
+    -701.8
+   ],
+   "predicted_view_space_moon": [
+    169.3,
+    -618.4,
+    631.6
+   ],
+   "active_light_dir_ffxi": [
+    0.4924,
+    0.8704,
+    0.0
+   ]
+  },
+  {
+   "probe": "L60",
+   "vana_clock_ticks": 3093600,
+   "vana_hour": 14.3222,
+   "hhmm": "14:19",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    -0.5712,
+    -0.8208,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    -0.5712,
+    -0.8208,
+    0.0
+   ],
+   "angle_error_deg": 0.001,
+   "sun_elevation_deg": 55.16,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1139",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      -218.03,
+      617.83,
+      -755.48
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    -217.9,
+    618.1,
+    -755.3
+   ],
+   "predicted_view_space_moon": [
+    196.1,
+    -556.3,
+    679.8
+   ],
+   "active_light_dir_ffxi": [
+    0.5709,
+    0.821,
+    0.0
+   ]
+  },
+  {
+   "probe": "L61",
+   "vana_clock_ticks": 3169500,
+   "vana_hour": 14.6736,
+   "hhmm": "14:40",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    -0.6442,
+    -0.7649,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    -0.6442,
+    -0.7649,
+    0.0
+   ],
+   "angle_error_deg": 0.0,
+   "sun_elevation_deg": 49.9,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1160",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      -246.51,
+      541.86,
+      -803.51
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    -246.1,
+    543.0,
+    -802.8
+   ],
+   "predicted_view_space_moon": [
+    221.5,
+    -488.7,
+    722.5
+   ],
+   "active_light_dir_ffxi": [
+    0.6437,
+    0.7653,
+    0.0
+   ]
+  },
+  {
+   "probe": "L62",
+   "vana_clock_ticks": 3248100,
+   "vana_hour": 15.0375,
+   "hhmm": "15:02",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    -0.714,
+    -0.7001,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    -0.714,
+    -0.7001,
+    0.0
+   ],
+   "angle_error_deg": 0.001,
+   "sun_elevation_deg": 44.44,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1160",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      -272.49,
+      462.09,
+      -843.93
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    -272.4,
+    462.5,
+    -843.8
+   ],
+   "predicted_view_space_moon": [
+    245.1,
+    -416.2,
+    759.4
+   ],
+   "active_light_dir_ffxi": [
+    0.7137,
+    0.7005,
+    0.0
+   ]
+  },
+  {
+   "probe": "L63",
+   "vana_clock_ticks": 3324840,
+   "vana_hour": 15.3928,
+   "hhmm": "15:23",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    -0.7759,
+    -0.6308,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    -0.776,
+    -0.6308,
+    0.0
+   ],
+   "angle_error_deg": 0.002,
+   "sun_elevation_deg": 39.11,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1160",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      -296.38,
+      377.25,
+      -877.41
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    -296.1,
+    378.2,
+    -877.1
+   ],
+   "predicted_view_space_moon": [
+    266.5,
+    -340.3,
+    789.4
+   ],
+   "active_light_dir_ffxi": [
+    0.7757,
+    0.6311,
+    0.0
+   ]
+  },
+  {
+   "probe": "t1",
+   "vana_clock_ticks": 3639780,
+   "vana_hour": 16.8508,
+   "hhmm": "16:51",
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    -0.9551,
+    -0.2964,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    -0.9551,
+    -0.2963,
+    0.0
+   ],
+   "angle_error_deg": 0.003,
+   "sun_elevation_deg": 17.24,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0,
+   "draw_log_celestial_billboards": [
+    {
+     "draw": "#1077",
+     "distance": 1000.0,
+     "view_space_xyz": [
+      -0.18,
+      612.13,
+      -790.76
+     ]
+    }
+   ],
+   "predicted_view_space_sun": [
+    -0.2,
+    612.3,
+    -790.6
+   ],
+   "predicted_view_space_moon": [
+    0.2,
+    -551.1,
+    711.5
+   ],
+   "active_light_dir_ffxi": [
+    0.9547,
+    0.2975,
+    0.0
+   ]
+  }
+ ],
+ "source_vas": {
+  "0x10188CF0": "celestial update: clock to angle, moon then sun vectors, optional tilt, anchors at 900/1000 from the camera eye, active light selection and blend",
+  "0x10188BD0": "passes the time-of-day clock global [0x1065DCD0]; skips the update without a keyframe set",
+  "0x10188A70 / 0x1018CE30": "walks the environment object list and updates each",
+  "0x10015250": "returns the main camera ([[0x10457AAC]+0x50]); eye position at +0x44, look-at target at +0x50",
+  "0x10027B80": "builds the X-axis rotation matrix (cos/sin at m11, m12, -sin at m21, cos at m22)",
+  "0x10028200 / 0x10028230": "transforms a vector as row vector times matrix",
+  "0x1018D880": "clock update: copies the time-of-day components into [0x1065DCD0] (ticks: 60 per Vana'diel second, 3600 per minute, 216000 per hour)",
+  "0x1018D260..0x1018D2D0": "tick, second, minute and hour getters (moduli 60, 3600, 216000, 5184000)",
+  "0x1018C740 / 0x1018CBF0": "environment construction and zone reset: override -1, tilt 0",
+  "0x10057FB0": "effect-routine stage dispatcher (case = opcode - 2, jump table 0x1005DC1C): opcode 0xC0 at 0x10058079 sets the clock override, opcode 0xC3 at 0x1005809B sets the tilt word",
+  "0x1003C555..0x1003C5EE": "Sun/Moon-attached generator placement: view rotation with translation from the moon (0x10188480 -> env+0xD4) or sun (0x10188460 -> env+0xB4) anchor",
+  "env_fields": "[0x1065DCBC] -> environment: +0x24 sun travel dir, +0x34 sun anchor, +0x44 moon travel dir, +0x54 moon anchor, +0x14C active light dir, +0x18 current keyframe pointer, +0x10 keyframe set, +0x1C8 clock override, +0x1CC tilt degrees"
+ },
+ "kuluu_difference": {
+  "sun_direction_formula": {
+   "status": "same at tilt 0 (Selbina)",
+   "reason_class": "n/a"
+  },
+  "zone_tilt_and_clock_override": {
+   "status": "different: Kuluu has no tilt (zones 291, 292) and no fixed clock (zones 288, 289, 293)",
+   "reason_class": "needs-fix"
+  },
+  "bead_premise": {
+   "status": "undecided",
+   "note": "The reference anchor at 16:25-16:27 is due west (-X) at about 23 degrees elevation, the same as Kuluu's formula. In sunW0/r.png the zone-in camera looks down about 20.5 degrees, so the sun sits about 43 degrees above the view axis, beyond the 38.4-degree vertical half-FOV (projection P5 1.2604). With the camera raised, the player model covers it (up8.png at 17:26: predicted at about 640,436). The glow at the upper left of sunW1/r.png and up8.png sits on a lamp head, not on the sun anchor. Kuluu's apparent south-west sun therefore needs a traced generator anchor, not a visual sweep, before any position change."
+  }
+ },
+ "artifacts": "artifacts/r17-sun/ (probe-*.txt memory reads, draws-*.txt draw logs, *.png frames) - not committed",
+ "visual_note": "v1.png (15:55, camera facing WNW, raised 17.9 degrees): the draw log puts the sun1 billboard at view (-326.8, 246.0, -912.5), screen about (469, 238), behind the moored ship's rigging; the glow is faint at this hour, so frames alone do not locate the disk. Use the anchor trace for the paired comparison.",
+ "unresolved": [
+  "Kuluu side of the Bead: the reference anchor matches Kuluu's current formula at Selbina, so the reported south-west sun in Kuluu must come from another stage (generator placement, camera yaw, or misreading the sweep). Trace Kuluu's Sun-attached generator world position at a known Vana'diel time before changing sun_direction.",
+  "The indoor-flag interpretation of bit 0 of the bound environment record was not observed set.",
+  "Whether the 0xC0 clock override also drives keyframe lighting and the HUD clock in zones 288, 289 and 293.",
+  "Light colour blending in the active-light update (the 0.5 threshold and 0.7 scale branches) was not specified."
+ ],
+ "live_samples_other_zones": [
+  {
+   "probe": "Z291-1",
+   "zone": 291,
+   "live_clock_ticks": 3566280,
+   "live_hhmm": "16:30",
+   "clock_override_ticks": -1,
+   "tilt_deg": 36,
+   "measured_to_sun_ffxi": [
+    -0.9249,
+    -0.3076,
+    -0.2234
+   ],
+   "formula_to_sun_ffxi": [
+    -0.9249,
+    -0.3075,
+    -0.2234
+   ],
+   "angle_error_deg": 0.005,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0
+  },
+  {
+   "probe": "Z291-3",
+   "zone": 291,
+   "live_clock_ticks": 3626700,
+   "live_hhmm": "16:47",
+   "clock_override_ticks": -1,
+   "tilt_deg": 36,
+   "measured_to_sun_ffxi": [
+    -0.9503,
+    -0.252,
+    -0.1831
+   ],
+   "formula_to_sun_ffxi": [
+    -0.9503,
+    -0.252,
+    -0.1831
+   ],
+   "angle_error_deg": 0.003,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0
+  },
+  {
+   "probe": "Z288-1",
+   "zone": 288,
+   "live_clock_ticks": 3748020,
+   "live_hhmm": "17:21",
+   "clock_override_ticks": 2160000,
+   "tilt_deg": 0,
+   "measured_to_sun_ffxi": [
+    0.5,
+    -0.866,
+    -0.0
+   ],
+   "formula_to_sun_ffxi": [
+    0.5,
+    -0.866,
+    -0.0
+   ],
+   "angle_error_deg": 0.001,
+   "sun_anchor_distance": 1000.0,
+   "moon_anchor_distance": 900.0
+  }
+ ]
+}

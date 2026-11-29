@@ -134,7 +134,7 @@ pub fn lens_flare_system(
     mut frame: ResMut<LensFlareFrame>,
 ) {
     let drawn = sky.sun_altitude > 0.0 && !sheet.elements.is_empty();
-    frame.0 = drawn.then(|| crate::sun_moon::sun_direction(sky.hour));
+    frame.0 = drawn.then_some(sky.sun_direction);
 }
 
 /// Each weather ships its own flare chain under `weat/<weather>/lf0x`: Selbina has six, from

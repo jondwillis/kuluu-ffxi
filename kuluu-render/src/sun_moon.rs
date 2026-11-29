@@ -92,19 +92,107 @@ pub struct VanaSky {
     pub sun_altitude: f32,
 
     pub moon_altitude: f32,
+
+    /// Unit vector toward the sun in Bevy axes. The moon is opposite. The light, the lens
+    /// flare and the Sun/Moon-attached generators all read it, so they cannot disagree.
+    pub sun_direction: Vec3,
 }
 
 pub fn vana_sky_from_clock(clock: &crate::vana_time::VanaClock) -> VanaSky {
     vana_sky_from_unix(clock.earth_unix_now())
 }
 
-// The sun direction shared by the sun DirectionalLight, the lens flare, and the Sun-attached
-// weather generators. research/xim EnvironmentManager.kt getSunPosition:
-// `Vector3f(sin a, cos a, 0)` with `a = timeOfDaySeconds * (0.5pi / 6h)` — one full turn per
-// Vana'diel day, in the XY plane, then mapped FFXI -> Bevy as (x, -y, -z).
+/// The direction toward the sun in a zone without a tilt, in Bevy axes.
+///
+/// The reference turns the sun once per Vana'diel day: with theta = 2 pi x (hour / 24), the
+/// FFXI-axis vector is (sin theta, cos theta, 0), so the sun rises at +X at 06:00 and is
+/// overhead at 12:00 (docs/sun-direction-observations-20261129.json). Kuluu maps FFXI to
+/// Bevy as (x, -y, -z).
 pub fn sun_direction(hour: f32) -> Vec3 {
-    let a = (hour / 24.0) * 2.0 * PI;
-    Vec3::new(a.sin(), -a.cos(), 0.0)
+    tilted_sun_direction(hour, 0.0)
+}
+
+/// The direction toward the sun with the sun's circle rotated `tilt_deg` about the world X axis.
+/// In FFXI axes the vector is (sin theta, cos theta cos phi, cos theta sin phi).
+fn tilted_sun_direction(hour: f32, tilt_deg: f32) -> Vec3 {
+    let theta = (hour / 24.0) * 2.0 * PI;
+    let (sin_tilt, cos_tilt) = tilt_deg.to_radians().sin_cos();
+    Vec3::new(
+        theta.sin(),
+        -theta.cos() * cos_tilt,
+        -theta.cos() * sin_tilt,
+    )
+}
+
+/// The zone effect routine that sets the zone's sun inputs.
+const ZONE_INIT_ROUTINE: [u8; 4] = *b"@ini";
+/// Effect-routine stage that fixes the sun and moon clock; its +8 dword is the time of day in
+/// ticks.
+const CLOCK_OVERRIDE_STAGE: u8 = 0xC0;
+/// Effect-routine stage that tilts the sun's circle; its +8 word is signed whole degrees.
+const TILT_STAGE: u8 = 0xC3;
+/// Time-of-day ticks per Vana'diel hour (60 per Vana'diel second).
+const CLOCK_TICKS_PER_HOUR: f32 = 216_000.0;
+
+/// Per-zone inputs to the sun and moon positions.
+///
+/// The zone's `@ini` effect routine sets them, and a zone change resets them
+/// (docs/sun-direction-observations-20261129.json, zone_inputs). The shipped data tilts
+/// Reisenjima (zones 291 and 292) by 36 degrees and fixes the clock in Escha (288 and 289)
+/// and Reisenjima Sanctorium (293).
+#[derive(Resource, Default, Clone, Copy, Debug, PartialEq)]
+pub struct ZoneCelestial {
+    /// Degrees the sun's circle turns about the world X axis.
+    pub tilt_deg: f32,
+    /// The Vana'diel hour the sun and moon use instead of the live clock.
+    pub clock_override_hour: Option<f32>,
+}
+
+impl ZoneCelestial {
+    /// Reads the clock and tilt stages of every `@ini` routine in a zone DAT.
+    pub fn from_zone_dat(bytes: &[u8]) -> Self {
+        fn walk(node: &ffxi_dat::chunk::ChunkNode<'_>, out: &mut ZoneCelestial) {
+            for child in &node.children {
+                let chunk = &child.chunk;
+                if chunk.kind == ffxi_dat::kind::ChunkKind::Scheduler as u8
+                    && chunk.name == ZONE_INIT_ROUTINE
+                {
+                    if let Ok(routine) =
+                        ffxi_dat::scheduler::Scheduler::parse(chunk.name, chunk.data)
+                    {
+                        out.apply_stages(&routine);
+                    }
+                }
+                walk(child, out);
+            }
+        }
+        let mut out = Self::default();
+        walk(&ffxi_dat::chunk::walk_tree(bytes), &mut out);
+        out
+    }
+
+    fn apply_stages(&mut self, routine: &ffxi_dat::scheduler::Scheduler) {
+        for timed in &routine.stages {
+            let payload = timed.stage.id;
+            match timed.stage.raw_type {
+                CLOCK_OVERRIDE_STAGE => {
+                    let ticks = u32::from_le_bytes(payload);
+                    self.clock_override_hour = Some(ticks as f32 / CLOCK_TICKS_PER_HOUR);
+                }
+                TILT_STAGE => {
+                    self.tilt_deg = f32::from(i16::from_le_bytes([payload[0], payload[1]]));
+                }
+                _ => {}
+            }
+        }
+    }
+
+    /// Places the sun and moon in `sky` for this zone. The live clock still drives `sky.hour`.
+    pub fn place_bodies(&self, sky: &mut VanaSky) {
+        let body_hour = self.clock_override_hour.unwrap_or(sky.hour);
+        (sky.sun_altitude, sky.moon_altitude) = body_altitudes(body_hour);
+        sky.sun_direction = tilted_sun_direction(body_hour, self.tilt_deg);
+    }
 }
 
 // Whole Vana'diel days since the epoch — the index behind both the elemental weekday and the
@@ -164,6 +252,21 @@ fn vana_sky_from_unix(earth_unix: f64) -> VanaSky {
         ((daysmod as f32 - 42.0) / 42.0, true)
     };
 
+    let (sun_altitude, moon_altitude) = body_altitudes(hour);
+
+    VanaSky {
+        hour,
+        moon_phase,
+        moon_illumination,
+        moon_waxing,
+        sun_altitude,
+        moon_altitude,
+        sun_direction: sun_direction(hour),
+    }
+}
+
+/// The sun and moon altitudes, in radians, at a Vana'diel hour.
+fn body_altitudes(hour: f32) -> (f32, f32) {
     let sun_altitude = if (6.0..=18.0).contains(&hour) {
         ((hour - 6.0) / 12.0 * PI).sin() * (PI / 2.0)
     } else {
@@ -177,15 +280,7 @@ fn vana_sky_from_unix(earth_unix: f64) -> VanaSky {
     } else {
         -1.0
     };
-
-    VanaSky {
-        hour,
-        moon_phase,
-        moon_illumination,
-        moon_waxing,
-        sun_altitude,
-        moon_altitude,
-    }
+    (sun_altitude, moon_altitude)
 }
 
 #[derive(Resource)]
@@ -666,6 +761,7 @@ pub fn sun_moon_system(
     mut moon_materials: ResMut<Assets<crate::moon_material::MoonMaterial>>,
     mut toasts: MessageWriter<crate::snapshot::ToastEvent>,
     vana_clock: Res<crate::vana_time::VanaClock>,
+    zone_celestial: Option<Res<ZoneCelestial>>,
     sky_fx: Option<Res<SkyFxOverride>>,
     mut render_cfg: SunMoonRenderCfg,
     mut transition_state: Local<MoonTransitionState>,
@@ -681,6 +777,9 @@ pub fn sun_moon_system(
         moon_disc_written,
     } = &mut *transition_state;
     *sky = vana_sky_from_clock(&vana_clock);
+    if let Some(zone_celestial) = zone_celestial {
+        zone_celestial.place_bodies(&mut sky);
+    }
     // Box override: pin the sun under the horizon before any consumer reads it (the moon gets its
     // own clamp where its altitude is recomputed below).
     if sky_fx.as_ref().is_some_and(|ov| ov.sun) {
@@ -717,7 +816,7 @@ pub fn sun_moon_system(
     }
     *prev_phase_bucket = Some(phase_bucket);
 
-    let sun_dir = sun_direction(sky.hour);
+    let sun_dir = sky.sun_direction;
 
     // research/xim EnvironmentSection.kt: the 0x2F terrain block's sun/moon
     // diffuse colors are authoritative when the zone ships records; the synthetic
@@ -1524,6 +1623,91 @@ mod tests {
         assert!(sun_direction(12.0).distance(Vec3::Y) < 1e-6);
         assert!(sun_direction(6.0).distance(Vec3::X) < 1e-6);
         assert!(sun_direction(18.0).distance(Vec3::NEG_X) < 1e-6);
+    }
+
+    // The reference's to-sun vectors in FFXI axes (Y down), from
+    // docs/sun-direction-observations-20261129.json unit_test_vectors_ffxi_y_down.
+    #[test]
+    fn sun_direction_matches_the_reference_vectors() {
+        let ffxi_to_bevy = |v: [f32; 3]| Vec3::new(v[0], -v[1], -v[2]);
+        let cases = [
+            (0.0, 0.0, [0.0, 1.0, 0.0]),
+            (6.0, 0.0, [1.0, 0.0, 0.0]),
+            (8.0, 0.0, [0.866_025, -0.5, 0.0]),
+            (12.0, 0.0, [0.0, -1.0, 0.0]),
+            (16.0, 0.0, [-0.866_025, -0.5, 0.0]),
+            (18.0, 0.0, [-1.0, 0.0, 0.0]),
+            (12.0, 36.0, [0.0, -0.809_017, -0.587_785]),
+            (8.0, 36.0, [0.866_025, -0.404_508, -0.293_893]),
+        ];
+        for (hour, tilt, ffxi) in cases {
+            let got = tilted_sun_direction(hour, tilt);
+            assert!(
+                got.distance(ffxi_to_bevy(ffxi)) < 1e-5,
+                "hour {hour} tilt {tilt}: {got:?}"
+            );
+        }
+        // Live Selbina samples: clock ticks and the measured to-sun vector.
+        for (ticks, ffxi) in [
+            (1_785_960.0, [0.8288, -0.5596, 0.0]),
+            (2_631_780.0, [-0.0482, -0.9988, 0.0]),
+            (3_248_100.0, [-0.7140, -0.7001, 0.0]),
+            (3_639_780.0, [-0.9551, -0.2964, 0.0]),
+            (4_660_080.0, [-0.5932, 0.8050, 0.0]),
+        ] {
+            let got = sun_direction(ticks / CLOCK_TICKS_PER_HOUR);
+            assert!(
+                got.distance(ffxi_to_bevy(ffxi)) < 2e-4,
+                "ticks {ticks}: {got:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn zone_celestial_fixes_the_bodies_and_keeps_the_live_hour() {
+        let mut sky = vana_sky_from_unix(EARTH_EPOCH_UNIX as f64);
+        sky.hour = 21.0;
+        let escha = ZoneCelestial {
+            tilt_deg: 0.0,
+            clock_override_hour: Some(10.0),
+        };
+        escha.place_bodies(&mut sky);
+        assert_eq!(sky.hour, 21.0);
+        assert!(sky.sun_direction.distance(sun_direction(10.0)) < 1e-6);
+        assert!(sky.sun_altitude > 0.0 && sky.moon_altitude < 0.0);
+
+        let mut untilted = sky;
+        ZoneCelestial::default().place_bodies(&mut untilted);
+        assert!(untilted.sun_direction.distance(sun_direction(21.0)) < 1e-6);
+        assert!(untilted.sun_altitude < 0.0);
+    }
+
+    // Retail-byte guard (skips without an install): the shipped `@ini` stages of the
+    // recorded zones, and none in Selbina.
+    #[test]
+    fn real_dat_zone_init_routines_set_the_sun_inputs() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let read = |zone: u16| {
+            let id = ffxi_dat::zone_dat::effective_zone_dat_file_id(Some(zone), None).unwrap();
+            let loc = root.resolve(id).unwrap();
+            ZoneCelestial::from_zone_dat(&std::fs::read(loc.path_under(&root)).unwrap())
+        };
+        let tilted = |tilt_deg| ZoneCelestial {
+            tilt_deg,
+            clock_override_hour: None,
+        };
+        let fixed = |hour| ZoneCelestial {
+            tilt_deg: 0.0,
+            clock_override_hour: Some(hour),
+        };
+        assert_eq!(read(248), ZoneCelestial::default());
+        assert_eq!(read(291), tilted(36.0));
+        assert_eq!(read(292), tilted(36.0));
+        assert_eq!(read(288), fixed(10.0));
+        assert_eq!(read(289), fixed(10.0));
+        assert_eq!(read(293), fixed(14.0));
     }
 
     #[test]

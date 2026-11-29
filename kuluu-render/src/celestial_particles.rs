@@ -13,7 +13,7 @@ use crate::particle_sim::{
 };
 use crate::scheduler_runtime::{parse_action_bytes, parse_action_tree, ActionAssets};
 use crate::snapshot::{effective_zone_file_id, SceneState};
-use crate::sun_moon::{moon_phase_frame, sun_direction, vana_day_index, DatCelestials, VanaSky};
+use crate::sun_moon::{moon_phase_frame, vana_day_index, DatCelestials, VanaSky, ZoneCelestial};
 use crate::weather_transition::{WeatherTransition, WeatherTransitionSet};
 use crate::zone_clouds::find_weat_set;
 
@@ -299,9 +299,9 @@ fn weight_celestial_sets(
     }
 }
 
-// research/xi-model-viewer/ui/js/particle/runtime.js updateAssociatedPosition (xim ParticleGeneratorAttachment):
-// a Sun/Moon-attached generator's position is the body's position plus the camera's, so the
-// sky stays a fixed distance ahead however far the player walks.
+// A Sun-attached generator sits at camera_eye + 1000 x S and a Moon-attached one at
+// camera_eye - 900 x S, so the sky stays a fixed distance ahead however far the player walks
+// (docs/sun-direction-observations-20261129.json, anchors).
 fn track_celestial_bodies(
     sky: Res<VanaSky>,
     vana_clock: Res<crate::vana_time::VanaClock>,
@@ -322,7 +322,7 @@ fn track_celestial_bodies(
         return;
     };
     let cam_pos = cam.translation();
-    let sun_dir = sun_direction(sky.hour);
+    let sun_dir = sky.sun_direction;
     sim.set_celestial_origins(
         cam_pos + sun_dir * SUN_DISTANCE,
         cam_pos - sun_dir * MOON_DISTANCE,
@@ -354,12 +354,46 @@ fn mark_celestial_sky_layers(
     }
 }
 
+/// Reads the zone's sun inputs when the zone DAT changes. A zone without `@ini` clock or tilt
+/// stages resets them to the untilted live clock.
+fn sync_zone_celestial(
+    scene_state: Res<SceneState>,
+    dat_root: Res<crate::dat_root::SharedDatRoot>,
+    mut celestial: ResMut<ZoneCelestial>,
+    mut loaded: Local<Option<Option<u32>>>,
+) {
+    let file_id = effective_zone_file_id(&scene_state.snapshot);
+    if *loaded == Some(file_id) {
+        return;
+    }
+    let Some(root) = dat_root.get() else {
+        return;
+    };
+    *loaded = Some(file_id);
+    let bytes = file_id.and_then(|id| {
+        root.resolve(id)
+            .ok()
+            .and_then(|loc| std::fs::read(loc.path_under(root)).ok())
+    });
+    let next = bytes
+        .map(|bytes| ZoneCelestial::from_zone_dat(&bytes))
+        .unwrap_or_default();
+    if celestial.set_if_neq(next) {
+        info!("celestial: zone DAT {file_id:?} sun inputs {next:?}");
+    }
+}
+
 pub struct CelestialParticlesPlugin;
 
 impl Plugin for CelestialParticlesPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<CelestialParticles>()
             .init_resource::<DatCelestials>()
+            .init_resource::<ZoneCelestial>()
+            .add_systems(
+                Update,
+                sync_zone_celestial.before(crate::sun_moon::sun_moon_system),
+            )
             .add_systems(
                 Update,
                 (
@@ -384,6 +418,33 @@ impl Plugin for CelestialParticlesPlugin {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // Retail-byte guard (skips without an install): zoning into Reisenjima sets its tilt, and
+    // the next zone without `@ini` sun stages resets it.
+    #[test]
+    fn real_dat_zone_change_sets_and_resets_the_sun_inputs() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let mut app = App::new();
+        app.init_resource::<SceneState>()
+            .init_resource::<ZoneCelestial>()
+            .insert_resource(crate::dat_root::SharedDatRoot(Some(std::sync::Arc::new(
+                root,
+            ))))
+            .add_systems(Update, sync_zone_celestial);
+        let enter = |app: &mut App, zone: u16| {
+            app.world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .zone_id = Some(zone);
+            app.update();
+            *app.world().resource::<ZoneCelestial>()
+        };
+        assert_eq!(enter(&mut app, 291).tilt_deg, 36.0);
+        assert_eq!(enter(&mut app, 248), ZoneCelestial::default());
+        assert_eq!(enter(&mut app, 293).clock_override_hour, Some(14.0));
+    }
 
     // Selbina authors `ksr1`/`ksg1`/`ksb1` under both weat/fine and weat/mist. The file-wide
     // asset map keeps mist's copy, which lit the fine glow dome with mist's warmer, brighter
@@ -479,7 +540,7 @@ mod tests {
             );
             // FFXI -> Bevy for a direction: (x, -y, -z), same mapping as scene::mzb_to_bevy.
             let expected = Vec3::new(moon_ffxi.x, -moon_ffxi.y, -moon_ffxi.z);
-            let derived = -sun_direction(hour);
+            let derived = -crate::sun_moon::sun_direction(hour);
             assert!(
                 derived.distance(expected) < 1e-5,
                 "hour {hour}: derived {derived:?} != retail {expected:?}"
