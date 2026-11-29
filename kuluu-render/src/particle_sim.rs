@@ -13577,4 +13577,93 @@ mod tests {
             assert_eq!(track.sample_from(1.0, seed), 0.0);
         }
     }
+
+    // Beaucedine Glacier (zone 111) weat/bliz `~1s2`, the camera-attached Blizzards veil
+    // sheet, run through the weather emission, spread and drift rules from its shipped
+    // generator. docs/particle-weather-sheet-population-observations-20261129.json records the
+    // reference at this camera: about 24.5 elements alive, about 10 drawn per frame (logged
+    // 10.2), drawn camera depth mean 19.0 and median 14.7, and 0.19 of the drawn elements
+    // nearer than 5 units. The view faces game +X and pitches 20 degrees down, with the
+    // reference projection scales 1.0814 and 1.8229. A sheet stronger or weaker than the
+    // reference therefore cannot come from the element population while this holds.
+    #[test]
+    fn real_dat_blizzards_veil_population_matches_the_reference_draw_list() {
+        const PROJECTION_X: f32 = 1.0814;
+        const PROJECTION_Y: f32 = 1.8229;
+        const PITCH_DEG: f32 = 20.0;
+        // The reference steps elements by 2 frames per presented frame at 30 FPS.
+        const FRAME_STEP: f32 = 2.0;
+        const WARM_UP_FRAMES: usize = 600;
+        const SAMPLED_FRAMES: usize = 5400;
+        // The MMB quad spans -2..2 on both axes before the element scale.
+        const QUAD_HALF_EXTENT: f32 = 2.0;
+        const NEAR_DEPTH: f32 = 5.0;
+
+        let file = ffxi_dat::zone_dat::effective_zone_dat_file_id(Some(111), None).unwrap();
+        let Some(bytes) = crate::weather_particles::tests::zone_dat(file) else {
+            return;
+        };
+        let tree = ffxi_dat::chunk::walk_tree(&bytes);
+        let weat = crate::zone_clouds::find_weat_type(&tree, *b"bliz").expect("weat/bliz");
+        let def = weat
+            .children
+            .iter()
+            .find(|c| c.chunk.name == *b"~1s2")
+            .and_then(|c| ParticleGeneratorDef::parse(c.chunk.data).ok().flatten())
+            .expect("~1s2 generator");
+        let (_schedulers, assets, _cameras) = crate::scheduler_runtime::parse_action_tree(weat);
+
+        let mut g = live_scheduled(def, f32::MAX, &assets);
+        g.camera_relative = true;
+        g.weather_container = true;
+        g.auto_run = true;
+        g.draw_path = D3mDrawPath::Mmb;
+        let mut sim = ParticleSimulator::default();
+        sim.generators.push(g);
+        let cam_pos = Vec3::ZERO;
+        let cam_rot = Quat::from_rotation_y(-std::f32::consts::FRAC_PI_2)
+            * Quat::from_rotation_x(-PITCH_DEG.to_radians());
+        let clock = CelestialClock::default();
+
+        let (mut alive, mut drawn, mut depths) = (0usize, 0usize, Vec::new());
+        for frame in 0..WARM_UP_FRAMES + SAMPLED_FRAMES {
+            sim.set_camera_relative_origins(cam_pos, cam_rot);
+            advance_generator(&mut sim.generators[0], FRAME_STEP);
+            if frame < WARM_UP_FRAMES {
+                continue;
+            }
+            let g = &sim.generators[0];
+            alive += g.particles.len();
+            for p in &g.particles {
+                let draw = particle_draw(g, p, &clock);
+                let view = cam_rot.inverse() * (draw.world - cam_pos);
+                let depth = -view.z;
+                let half = draw.scale * QUAD_HALF_EXTENT;
+                let outside = depth <= 0.0
+                    || (view.x - half.x) * PROJECTION_X > depth
+                    || (view.x + half.x) * PROJECTION_X < -depth
+                    || (view.y - half.y) * PROJECTION_Y > depth
+                    || (view.y + half.y) * PROJECTION_Y < -depth;
+                if !outside {
+                    drawn += 1;
+                    depths.push(depth);
+                }
+            }
+        }
+        let per_frame = |n: usize| n as f32 / SAMPLED_FRAMES as f32;
+        depths.sort_by(f32::total_cmp);
+        let depth_mean = depths.iter().sum::<f32>() / depths.len() as f32;
+        let depth_median = depths[depths.len() / 2];
+        let near = depths.iter().filter(|d| **d < NEAR_DEPTH).count() as f32 / depths.len() as f32;
+        let summary = format!(
+            "alive {:.1} drawn {:.1} depth mean {depth_mean:.1} median {depth_median:.1} near {near:.2}",
+            per_frame(alive),
+            per_frame(drawn)
+        );
+        assert!((22.0..=28.0).contains(&per_frame(alive)), "{summary}");
+        assert!((8.5..=11.5).contains(&per_frame(drawn)), "{summary}");
+        assert!((16.0..=22.0).contains(&depth_mean), "{summary}");
+        assert!((12.5..=17.5).contains(&depth_median), "{summary}");
+        assert!((0.13..=0.25).contains(&near), "{summary}");
+    }
 }
