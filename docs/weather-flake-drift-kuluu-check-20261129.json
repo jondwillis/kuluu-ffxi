@@ -1,0 +1,332 @@
+{
+ "date": "2026-11-29",
+ "bead": "kuluu-next-fk50.76",
+ "observer": "implement-6500-r29",
+ "scorecard_row": "Weather particles: snow and Blizzards (family world-render)",
+ "purpose": "Kuluu check of the b46c5f83 view_turned_offset change against docs/weather-flake-drift-observations-20261129.json (r26, 052610eb). Observation of Kuluu only; does not move a scorecard row.",
+ "identities": {
+  "kuluu_binary": "target/idx-pool-1/debug/kuluu",
+  "binary_sha256": "a0df8403375aeb532ad0f10bdb3fe745c0181821c1468eace853c2f67c9b3abc",
+  "binary_tree": "cc6ea10e plus other sessions uncommitted edits; b46c5f83 is the feature commit under check. The binary was not rebuilt; the bead comment names db4bd3bb (idx-pool-2) as the b46c5f83 build, so this check ran a different build. Whether b46c5f83 view_turned_offset is in the binary was not confirmed.",
+  "game": "30261102_0",
+  "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "graphics": "saved profile from artifacts/45l-r12/nat-n1/graphics.json, 30 FPS, 1280x720 window (captures are 2560x1440, scaled to 1280x720 for flow), muted, baseline menu profile, effective-graphics.json matches",
+  "env": "KULUU_SCREENSHOT_BURST=1, KULUU_SCREENSHOT_PROVENANCE=1, FFXI_DAT_PATH=build/game-installs/30261102_0",
+  "account": "jwnat1102 character Shadenative (charid 8, GM 5)",
+  "key_drive_port": 9921,
+  "reference_data": "r26 commit 052610eb, reference pin 4cb22de1",
+  "evidence_dir": "artifacts/fk50.76-r29 (not in Git): nat/, drift/, scripts/, vfit/pcheck outputs"
+ },
+ "scenario": {
+  "zone": 111,
+  "pose": [
+   -247.911,
+   -79.723,
+   260.207
+  ],
+  "heading": 0,
+  "camera": "default camera; yaw by holding Left (0.5 s for the first step, then 0.86 s per step); no camera query exists",
+  "weather": "Snow: zone-in weather 12 settled (login carried offset 0). Blizzards: !setweather 13, 0x057 offset 5 (16:48:05Z), captured from 16:48:20Z (offset x 2.4 s plus 3 s). Weather left at 12 (0x057 weather 12 at 16:49:14Z).",
+  "bursts": "40 screenshot requests at 20 ms gap on one key-drive connection; about 30 frames kept, pairs with consecutive FrameCount only (29 to 31 pairs)",
+  "scripts": "drift.py, kflow.py (r27 copies), pcheck.py, vfit.py, yawscan.py, variants.py",
+  "run_notes": [
+   "A first Blizzards pass (by1..by4) overlapped a natural weather change to 18 (0x057 at 16:46:03Z) at the end of by4; by3 and by4 are suspect. The final run bz1..bz4 started right at the settle point (bz1 may be a little early).",
+   "Kuluu yaw was matched to r26 azimuths by comparing first frames with ref/snow-y*.png and bliz-y*.png: snow yaws within about 10 deg; Blizzards by3/bz3 sits near foliage (camera inside a tree in by3) and by4 about 20 deg off. Yaw error up to about 20 deg is not corrected in the table."
+  ]
+ },
+ "per_yaw": [
+  {
+   "weather": "snow",
+   "yaw": "default (s0)",
+   "matched_ref_burst": "snow-y5",
+   "ref_azimuth_deg": -6.4,
+   "kuluu_step_px_per_frame": [
+    1.54,
+    2.83
+   ],
+   "kuluu_dir_deg": 61.4,
+   "ref_step_px_per_frame": [
+    0.09,
+    2.36
+   ],
+   "ref_dir_deg": 87.8,
+   "angle_error_deg": 26.4,
+   "within_15deg": false
+  },
+  {
+   "weather": "snow",
+   "yaw": "yaw 1 (sy1)",
+   "matched_ref_burst": "snow-y1",
+   "ref_azimuth_deg": 41.6,
+   "kuluu_step_px_per_frame": [
+    -0.6,
+    2.49
+   ],
+   "kuluu_dir_deg": 103.5,
+   "ref_step_px_per_frame": [
+    -1.11,
+    2.29
+   ],
+   "ref_dir_deg": 115.9,
+   "angle_error_deg": 12.3,
+   "within_15deg": true
+  },
+  {
+   "weather": "snow",
+   "yaw": "yaw 2 (sy2)",
+   "matched_ref_burst": "snow-y2",
+   "ref_azimuth_deg": 128.0,
+   "kuluu_step_px_per_frame": [
+    -2.96,
+    2.21
+   ],
+   "kuluu_dir_deg": 143.3,
+   "ref_step_px_per_frame": [
+    -1.69,
+    3.11
+   ],
+   "ref_dir_deg": 118.5,
+   "angle_error_deg": 24.7,
+   "within_15deg": false
+  },
+  {
+   "weather": "snow",
+   "yaw": "yaw 3 (sy3)",
+   "matched_ref_burst": "snow-y3",
+   "ref_azimuth_deg": -145.6,
+   "kuluu_step_px_per_frame": [
+    -0.14,
+    2.31
+   ],
+   "kuluu_dir_deg": 93.5,
+   "ref_step_px_per_frame": [
+    0.77,
+    3.15
+   ],
+   "ref_dir_deg": 76.3,
+   "angle_error_deg": 17.2,
+   "within_15deg": false
+  },
+  {
+   "weather": "snow",
+   "yaw": "yaw 4 (sy4)",
+   "matched_ref_burst": "snow-y4",
+   "ref_azimuth_deg": -59.2,
+   "kuluu_step_px_per_frame": [
+    2.81,
+    2.09
+   ],
+   "kuluu_dir_deg": 36.6,
+   "ref_step_px_per_frame": [
+    1.53,
+    2.26
+   ],
+   "ref_dir_deg": 55.9,
+   "angle_error_deg": 19.3,
+   "within_15deg": false
+  },
+  {
+   "weather": "blizzards",
+   "yaw": "yaw 1",
+   "matched_ref_burst": "bliz-y1",
+   "ref_azimuth_deg": -59.2,
+   "kuluu_step_px_per_frame_final_run_bz": [
+    0.99,
+    2.35
+   ],
+   "kuluu_dir_deg": 67.2,
+   "kuluu_step_px_per_frame_first_run_by": [
+    2.1,
+    2.35
+   ],
+   "kuluu_dir_deg_first_run_by": 48.2,
+   "ref_step_px_per_frame": [
+    1.2,
+    1.56
+   ],
+   "ref_dir_deg": 52.4,
+   "angle_error_deg": 14.7,
+   "angle_error_deg_first_run_by": 4.2,
+   "within_15deg": true
+  },
+  {
+   "weather": "blizzards",
+   "yaw": "yaw 2",
+   "matched_ref_burst": "bliz-y2",
+   "ref_azimuth_deg": 27.2,
+   "kuluu_step_px_per_frame_final_run_bz": [
+    0.11,
+    3.21
+   ],
+   "kuluu_dir_deg": 88.0,
+   "kuluu_step_px_per_frame_first_run_by": [
+    -1.19,
+    3.39
+   ],
+   "kuluu_dir_deg_first_run_by": 109.3,
+   "ref_step_px_per_frame": [
+    -4.9,
+    0.0
+   ],
+   "ref_dir_deg": 180.0,
+   "angle_error_deg": 92.0,
+   "angle_error_deg_first_run_by": 70.7,
+   "within_15deg": false
+  },
+  {
+   "weather": "blizzards",
+   "yaw": "yaw 3",
+   "matched_ref_burst": "bliz-y3",
+   "ref_azimuth_deg": 113.6,
+   "kuluu_step_px_per_frame_final_run_bz": [
+    -0.95,
+    1.91
+   ],
+   "kuluu_dir_deg": 116.4,
+   "kuluu_step_px_per_frame_first_run_by": [
+    -3.17,
+    0.62
+   ],
+   "kuluu_dir_deg_first_run_by": 168.9,
+   "ref_step_px_per_frame": [
+    -15.11,
+    3.85
+   ],
+   "ref_dir_deg": 165.7,
+   "angle_error_deg": 49.3,
+   "angle_error_deg_first_run_by": 3.2,
+   "within_15deg": false
+  },
+  {
+   "weather": "blizzards",
+   "yaw": "yaw 4",
+   "matched_ref_burst": "bliz-y4",
+   "ref_azimuth_deg": -160.0,
+   "kuluu_step_px_per_frame_final_run_bz": [
+    -0.85,
+    -1.74
+   ],
+   "kuluu_dir_deg": -116.0,
+   "kuluu_step_px_per_frame_first_run_by": [
+    1.96,
+    -1.39
+   ],
+   "kuluu_dir_deg_first_run_by": -35.3,
+   "ref_step_px_per_frame": [
+    0.29,
+    4.28
+   ],
+   "ref_dir_deg": 86.1,
+   "angle_error_deg": 157.8,
+   "angle_error_deg_first_run_by": 121.5,
+   "within_15deg": false
+  }
+ ],
+ "block_level_check": {
+  "method": "Per block angle error of Kuluu flow against the r26 inverse-view model (view vector = Vm @ p) with the matched r26 view rotation, same fx and fy and depth term. Same code on r26 reference blocks reproduces r26 (4.3-7.6 deg snow, 2.7-6.5 deg Blizzards except y1 71.8).",
+  "snow_kuluu_median_angle_error_deg": {
+   "default": 38.5,
+   "yaw1": 34.6,
+   "yaw2": 30.3,
+   "yaw3": 47.5,
+   "yaw4": 22.4
+  },
+  "snow_ref_median_angle_error_deg": {
+   "default": 4.4,
+   "yaw1": 7.4,
+   "yaw2": 4.8,
+   "yaw3": 4.3,
+   "yaw4": 7.6
+  },
+  "blizzards_kuluu_median_angle_error_deg_final_run": {
+   "yaw1": 79.0,
+   "yaw2": 94.8,
+   "yaw3": 75.8,
+   "yaw4": 149.1
+  },
+  "blizzards_kuluu_median_angle_error_deg_first_run": {
+   "yaw1": 69.2,
+   "yaw2": 68.6,
+   "yaw3": 58.0,
+   "yaw4": 108.7
+  },
+  "yaw_scan": "Adding an extra camera yaw of -60..+60 deg to the model does not bring the median error under 19 deg for snow or 53 deg for Blizzards at any burst, so yaw mismatch alone does not explain the gap.",
+  "variant_scan": "Snow errors with p z-flipped are 3.6 (yaw2) and 8.0 (yaw4) but 27 to 60 elsewhere; no tested variant (inverse or forward rotation, z or y flip, view-tied) fits all yaws. Blizzards fit no variant."
+ },
+ "observations": [
+  "Snow falls down the screen at every yaw (dy 2.1 to 2.8 px per frame, matching r26 dy 2.3 to 3.2) and leans with yaw with the same sign pattern as r26: dx +1.54, -0.60, -2.96, -0.14, +2.81 against r26 +0.09, -1.11, -1.69, +0.77, +1.53. The lean is larger than r26 at the outer yaws and has an offset of about +1 px at the default camera.",
+  "The b46c5f83 change fixed the main defect (view-tied up-left drift is gone).",
+  "Free per-burst fits of the Kuluu snow flow are coherent (median error 1.3 to 4.1 deg at default, yaw1, yaw3) but their depth component has the opposite sign to r26 at default, yaw1, yaw2 and yaw4 (flakes move away from the camera), so the residual difference is probably in the depth axis or the axis conversion, not the vertical fall.",
+  "Blizzards flow in Kuluu is weak and unstable: 65 to 134 good blocks against 131 to 179 in r26; the median direction differs between the two passes (by and bz). Flakes were hard to see in single frames. No fixed rule can be read from these bursts."
+ ],
+ "verdict": {
+  "acceptance": "flake screen direction within 15 deg of the r26 reference at each yaw",
+  "snow": "not met: 1 of 5 yaws within 15 deg (yaw1 12.4); errors 26.3, 12.4, 24.8, 17.1, 19.2 deg (mean 20.0). Qualitatively the drift is now down the screen and yaw dependent. With a yaw uncertainty of up to about 10 deg, yaw3 and yaw4 are borderline.",
+  "blizzards": "not met and not established: median directions are unstable between passes (final run errors 14.7, 91.9, 49.2, 157.8 deg; first run 4.1, 70.6, 3.3, 121.4 deg). The measurement method is weak for Kuluu Blizzards flakes. A flake-position read inside Kuluu, or a camera query, is needed.",
+  "overall": "The fk50.76 acceptance check is not passed; keep the row different. Needs-fix D1 stays open for the residual depth and lean differences and for the Blizzards direction."
+ },
+ "speed_D2": {
+  "depth_assumption": "Same as r26: speed over depth from the block-flow fit, with the ref figures of 0.142 per s (snow median) and 0.65 to 0.84 per s (Blizzards, yaws 2 to 4); flake depth unmeasured.",
+  "snow": {
+   "kuluu_speed_over_depth_per_s_p50_by_burst": [
+    0.147,
+    0.137,
+    0.143,
+    0.095,
+    0.159
+   ],
+   "kuluu_median": 0.143,
+   "ref_median": 0.142,
+   "screen_speed_px_per_frame_p50_kuluu": [
+    3.91,
+    3.26,
+    4.29,
+    3.34,
+    3.95
+   ],
+   "screen_speed_px_per_frame_p50_ref": [
+    2.8,
+    3.07,
+    4.26,
+    3.73,
+    3.08
+   ],
+   "world_units_per_s_at_depth_10": 1.4,
+   "ratio_kuluu_over_ref": "about 1.0 by speed over depth, 1.1 by screen speed",
+   "note": "r26 estimated reference snow about 1.5x Kuluu; this measurement shows no such gap. The earlier gap came from the Kuluu model figure, not a Kuluu capture."
+  },
+  "blizzards": {
+   "screen_speed_px_per_frame_p50_kuluu_final_run": [
+    14.76,
+    5.12,
+    5.02,
+    4.35
+   ],
+   "screen_speed_px_per_frame_p50_kuluu_first_run": [
+    8.0,
+    7.19,
+    10.31,
+    4.72
+   ],
+   "screen_speed_px_per_frame_p50_ref": [
+    9.62,
+    8.93,
+    18.32,
+    6.79
+   ],
+   "ratio_kuluu_over_ref": "about 0.5 to 0.9 on yaws 2 to 4 and unreliable",
+   "note": "Speed over depth is not usable here because the direction fit fails. Decide the D2 reason class after a better Blizzards measurement. Snow D2 looks within tolerance."
+  }
+ },
+ "gaps": [
+  "No Kuluu camera query: yaw matched by image only (about 10 to 20 deg).",
+  "Kuluu build is the idx-pool-1 binary, not the db4bd3bb build named in the bead comment; whether it contains b46c5f83 was not verified.",
+  "Blizzards flake motion is not measurable by block flow in Kuluu; the dense bursts show haze without clear flakes.",
+  "Kuluu camera clipped inside foliage in by3 (first pass).",
+  "Same fx, fy (r26 projection) assumed for Kuluu."
+ ],
+ "fixture": {
+  "chars_row": "charid 8 saved before (chars-8-before.sql), staged by UPDATE, restored by UPDATE and verified: 5:234:100:49.495:0.872:-102.412:233:0:0; only server-managed playtime, last_logout and lastupdate differ.",
+  "zone_weather": "left at 12"
+ }
+}
