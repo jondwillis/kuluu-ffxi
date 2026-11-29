@@ -17,7 +17,8 @@
 //!   {"resize":[960,600]}     request integral logical dimensions, each 1..4096
 //!   {"query":"knobs"}        ask what this build can drive: one JSON reply on the connection
 //!   {"query":"chat_sources"} read published Chat sources; queued read waits at most two seconds
-//!   {"query":"world_input"} read local target/mode and published pose through the same queue
+//!   {"query":"world_input"} read local target/mode and published pose through the same queue;
+//!     `camera` adds the chase rig and operator view rotation (null outside the game)
 //!   {"cursor":[640,360]}     move the pointer in logical window pixels
 //!   {"button":"left","down":true} press a mouse button; use `up` to release
 //!   {"key":"a","modifiers":["ctrl"]} tap a chord; `down` and `up` hold or release
@@ -496,6 +497,7 @@ fn world_input_response(
     target: Option<&kuluu_render::Target>,
     mode: Option<&kuluu_render::InputMode>,
     phase: Option<&super::AppPhase>,
+    camera: Option<CameraReading>,
 ) -> serde_json::Value {
     let snapshot = scene.map(|scene| &scene.snapshot);
     let selected = target
@@ -529,6 +531,31 @@ fn world_input_response(
         "zone_generation": snapshot.map(|snapshot| snapshot.zone_generation),
         "published_self_pose": snapshot.map(|snapshot| snapshot.self_pos),
         "session": session_publication(phase, snapshot),
+        "camera": camera.map(camera_json),
+    })
+}
+
+/// The operator camera as the render sees it: the chase rig's yaw, pitch and distance, and the
+/// view transform's rotation. Harness diagnostic only.
+#[derive(Clone, Copy)]
+struct CameraReading {
+    chase_yaw: Option<f32>,
+    chase_pitch: Option<f32>,
+    chase_distance: Option<f32>,
+    rotation: bevy::math::Quat,
+    translation: bevy::math::Vec3,
+}
+
+fn camera_json(camera: CameraReading) -> serde_json::Value {
+    let (yaw, pitch, roll) = camera.rotation.to_euler(bevy::math::EulerRot::YXZ);
+    serde_json::json!({
+        "chase_yaw": camera.chase_yaw,
+        "chase_pitch": camera.chase_pitch,
+        "chase_distance": camera.chase_distance,
+        "view_rotation_quat_xyzw": camera.rotation.to_array(),
+        "view_rotation_matrix_cols": bevy::math::Mat3::from_quat(camera.rotation).to_cols_array(),
+        "view_euler_yxz": [yaw, pitch, roll],
+        "view_translation": camera.translation.to_array(),
     })
 }
 
@@ -542,7 +569,7 @@ fn failed_state_query_response(query: StateQuery, status: &str) -> serde_json::V
     let mut response = match query {
         StateQuery::ChatSources => chat_sources_response(None),
         StateQuery::WorldInput => {
-            let mut response = world_input_response(None, None, None, None);
+            let mut response = world_input_response(None, None, None, None, None);
             response["source"] = serde_json::Value::Null;
             response["selected_entity_status"] = serde_json::Value::Null;
             response
@@ -739,6 +766,8 @@ pub fn key_drive_system(
     target: Option<Res<kuluu_render::Target>>,
     mode: Option<Res<kuluu_render::InputMode>>,
     phase: Option<Res<State<super::AppPhase>>>,
+    chase: Option<Res<kuluu_render::ChaseCamera>>,
+    cameras: Query<&Transform, With<kuluu_render::OperatorCamera>>,
 ) {
     let mut primary = windows.single_mut().ok();
     let batch = match queue.0.lock() {
@@ -762,6 +791,13 @@ pub fn key_drive_system(
                 target.as_deref(),
                 mode.as_deref(),
                 phase.as_deref().map(State::get),
+                cameras.iter().next().map(|view| CameraReading {
+                    chase_yaw: chase.as_deref().map(|c| c.yaw),
+                    chase_pitch: chase.as_deref().map(|c| c.pitch),
+                    chase_distance: chase.as_deref().map(|c| c.distance),
+                    rotation: view.rotation,
+                    translation: view.translation,
+                }),
             ));
             continue;
         }
@@ -1310,7 +1346,10 @@ mod tests {
                         (Preset::Standard, InputMode::World) => {}
                         (_, InputMode::Chat(buffer)) => {
                             assert_eq!(buffer.text, prefix, "{preset:?} {modifier}+{key}");
-                            assert!(buffer.swallow_key.is_some(), "the chord letter is not typed");
+                            assert!(
+                                buffer.swallow_key.is_some(),
+                                "the chord letter is not typed"
+                            );
                         }
                         _ => panic!("{preset:?} {modifier}+{key}: unexpected mode"),
                     }
@@ -1722,6 +1761,7 @@ mod host_control_tests {
                 Some(&target),
                 Some(&mode),
                 Some(&AppPhase::InGame),
+                None,
             );
             assert_eq!(response["published_self_pose"], before["self_pos"]);
             assert_eq!(response["self_char_id"], 7);
@@ -1739,18 +1779,90 @@ mod host_control_tests {
     }
 
     #[test]
+    fn world_input_reports_the_camera_rotation_and_chase_rig() {
+        use kuluu_render::{InputMode, SceneState, Target};
+        let scene = SceneState::default();
+        let target = Target::default();
+        let mode = InputMode::World;
+        let absent = world_input_response(Some(&scene), Some(&target), Some(&mode), None, None);
+        assert!(absent["camera"].is_null());
+        let rotation =
+            bevy::math::Quat::from_rotation_y(0.5) * bevy::math::Quat::from_rotation_x(-0.25);
+        let reading = CameraReading {
+            chase_yaw: Some(0.5),
+            chase_pitch: Some(0.25),
+            chase_distance: Some(4.0),
+            rotation,
+            translation: bevy::math::Vec3::new(1.0, 2.0, 3.0),
+        };
+        let response = world_input_response(
+            Some(&scene),
+            Some(&target),
+            Some(&mode),
+            None,
+            Some(reading),
+        );
+        let camera = &response["camera"];
+        assert_eq!(camera["chase_distance"], 4.0);
+        assert_eq!(
+            camera["view_translation"],
+            serde_json::json!([1.0, 2.0, 3.0])
+        );
+        let q = camera["view_rotation_quat_xyzw"].as_array().unwrap();
+        assert!((q[1].as_f64().unwrap() - rotation.y as f64).abs() < 1e-6);
+        let euler = camera["view_euler_yxz"].as_array().unwrap();
+        assert!((euler[0].as_f64().unwrap() - 0.5).abs() < 1e-5);
+        assert!((euler[1].as_f64().unwrap() + 0.25).abs() < 1e-5);
+        assert_eq!(
+            camera["view_rotation_matrix_cols"]
+                .as_array()
+                .unwrap()
+                .len(),
+            9
+        );
+        assert_eq!(response["status"], "ok");
+    }
+
+    #[test]
+    fn queued_world_input_reads_the_operator_camera_transform() {
+        use kuluu_render::{ChaseCamera, InputMode, OperatorCamera, SceneState, Target};
+        let (reply, mut receiver) = tokio::sync::oneshot::channel();
+        let mut app = query_app(vec![KeyMsg::ReadWorldInput(reply)]);
+        app.init_resource::<SceneState>()
+            .init_resource::<Target>()
+            .insert_resource(InputMode::World)
+            .insert_resource(ChaseCamera::default());
+        app.world_mut().spawn((
+            OperatorCamera,
+            Transform::from_rotation(bevy::math::Quat::from_rotation_y(1.0)),
+        ));
+        app.update();
+        let response = receiver.try_recv().unwrap();
+        let camera = &response["camera"];
+        assert_eq!(camera["chase_distance"], ChaseCamera::RESTING_STANDOFF);
+        let euler = camera["view_euler_yxz"].as_array().unwrap();
+        assert!((euler[0].as_f64().unwrap() - 1.0).abs() < 1e-5);
+    }
+
+    #[test]
     fn missing_phase_or_scene_never_manufactures_a_session_publication() {
         use kuluu_render::{InputMode, SceneState, Target};
         let scene = SceneState::default();
         let target = Target::default();
         let mode = InputMode::World;
-        let absent_phase = world_input_response(Some(&scene), Some(&target), Some(&mode), None);
+        let absent_phase =
+            world_input_response(Some(&scene), Some(&target), Some(&mode), None, None);
         assert_eq!(absent_phase["status"], "ok");
         assert_eq!(absent_phase["session"]["status"], "phase_unavailable");
         assert!(absent_phase["session"]["app_phase"].is_null());
         assert!(absent_phase["session"]["self_pose"].is_null());
-        let absent_scene =
-            world_input_response(None, Some(&target), Some(&mode), Some(&AppPhase::InGame));
+        let absent_scene = world_input_response(
+            None,
+            Some(&target),
+            Some(&mode),
+            Some(&AppPhase::InGame),
+            None,
+        );
         assert_eq!(absent_scene["session"]["status"], "scene_unavailable");
         assert!(absent_scene["session"]["published_stage"].is_null());
         assert!(absent_scene["session"]["self_pose"].is_null());
@@ -1906,11 +2018,12 @@ mod host_control_tests {
         let mode = InputMode::World;
         let target = Target { id: Some(123) };
         assert_eq!(
-            world_input_response(None, Some(&target), Some(&mode), None)["selected_entity_status"],
+            world_input_response(None, Some(&target), Some(&mode), None, None)
+                ["selected_entity_status"],
             "scene_unavailable"
         );
         let scene = SceneState::default();
-        let response = world_input_response(Some(&scene), Some(&target), Some(&mode), None);
+        let response = world_input_response(Some(&scene), Some(&target), Some(&mode), None, None);
         assert_eq!(response["status"], "ok");
         assert_eq!(response["selected_entity_status"], "unresolved");
         assert_eq!(response["target"]["id"], 123);
