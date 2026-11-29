@@ -2362,6 +2362,13 @@ fn handle_sub_packet(
             if let Ok(w) = decode::WeatherPacket::decode(sub.data)
                 .inspect_err(|e| warn_decode_err(sub.opcode, e))
             {
+                // The server picks the fade length per change, so paired weather trials
+                // need it from the log to compare onset timing.
+                tracing::info!(
+                    weather_number = w.weather_number,
+                    offset_time = w.offset_time,
+                    "0x057 weather change"
+                );
                 let _ = event_tx.send(AgentEvent::WeatherUpdated {
                     weather_number: w.weather_number,
                     transition_minutes: w.offset_time,
