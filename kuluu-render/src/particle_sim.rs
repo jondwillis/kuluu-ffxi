@@ -3562,10 +3562,10 @@ fn sub_particle_cloud(g: &mut LiveGenerator) -> Vec<SubParticle> {
 }
 
 // A batched element's sub-particle centres in the frame `rebuild_mesh` writes. FFXiMain.dll
-// 30261102_0 draw VA 0x1003F130 turns each offset by the inverse view rotation every draw, so the
-// cloud turns with the camera while the element stays where it spawned. View axes match Bevy's
-// camera axes (right-handed, -Z forward). The element or generator attach rotation the reference
-// also applies is taken as identity: no shipped weather element is confirmed to carry one.
+// 30261102_0 draw VA 0x1003F130 draws the element in camera space and turns each offset by the
+// inverse view rotation every draw, while the element stays where it spawned. The element or
+// generator attach rotation the reference also applies is identity for the observed weather
+// (docs/weather-flake-drift-observations-20261129.json).
 fn sub_particle_centres(
     g: &LiveGenerator,
     p: &Particle,
@@ -3575,8 +3575,20 @@ fn sub_particle_centres(
     let accel = g.def.accel.map_or(Vec3::ZERO, Vec3::from_array);
     p.cloud
         .iter()
-        .map(|s| element + cam_rot * s.at(p.age_frames, accel))
+        .map(|s| element + view_turned_offset(cam_rot, s.at(p.age_frames, accel)))
         .collect()
+}
+
+// The world offset of an authored sub-particle offset. The reference turns the offset by the
+// inverse game view rotation, which yields game-world axes, and then reads the result as a
+// camera-space vector. Game view axes are Bevy's with Z flipped (+Z ahead); game world axes are
+// Bevy's with Y and Z flipped (`mzb_to_bevy`). So the drift is neither fixed to the screen nor to
+// the world: an authored +Y falls down the screen and its sideways lean follows the camera yaw.
+fn view_turned_offset(cam_rot: Quat, offset: Vec3) -> Vec3 {
+    let game_view_to_bevy = Vec3::new(1.0, 1.0, -1.0);
+    let game_world_to_bevy = Vec3::new(1.0, -1.0, -1.0);
+    let game_world = (cam_rot * (offset * game_view_to_bevy)) * game_world_to_bevy;
+    cam_rot * (game_world * game_view_to_bevy)
 }
 
 fn emit(g: &mut LiveGenerator, life_frames: f32) {
@@ -6198,8 +6210,40 @@ mod tests {
         assert!((s.at(t, accel) - (s.offset + v0 * t + accel * (0.5 * t * t))).length() < 1e-5);
     }
 
-    // The element spawns 10 units ahead of the camera and stays there. Its sub-particles turn
-    // with the current camera every draw (draw VA 0x1003F130), and each draws one quad.
+    // The reference snow (weather 12) falls down the screen at every camera yaw, and its sideways
+    // lean changes sign between opposite yaws (docs/weather-flake-drift-observations-20261129.json).
+    #[test]
+    fn sub_particle_drift_falls_down_the_screen_and_leans_with_yaw() {
+        let snow = Vec3::new(-0.012, 0.015, 0.005);
+        let mut leans = Vec::new();
+        for yaw in [-90.0f32, -30.0, 0.0, 30.0, 90.0] {
+            let cam = Quat::from_rotation_y(yaw.to_radians()) * Quat::from_rotation_x(-0.2);
+            let on_screen = cam.inverse() * view_turned_offset(cam, snow);
+            assert!(
+                on_screen.y < -0.01,
+                "yaw {yaw}: flakes fall down: {on_screen}"
+            );
+            leans.push(on_screen.x);
+        }
+        assert!(
+            leans[0] * leans[4] < 0.0,
+            "opposite yaws lean opposite ways: {leans:?}"
+        );
+        let turn = Quat::from_rotation_y(std::f32::consts::FRAC_PI_2);
+        assert!(
+            (turn.inverse() * view_turned_offset(turn, snow) - snow).length() > 1e-3,
+            "the drift is not fixed to the screen"
+        );
+        assert!(
+            (view_turned_offset(turn, snow) - view_turned_offset(Quat::IDENTITY, snow)).length()
+                > 1e-3,
+            "the drift is not fixed to the world"
+        );
+    }
+
+    // The element spawns 10 units ahead of the camera and stays there. Its sub-particles are
+    // placed again from the current camera every draw (draw VA 0x1003F130), and each draws one
+    // quad.
     #[test]
     fn batched_cloud_turns_with_the_camera() {
         let mut g = snow_curtain();
@@ -6219,8 +6263,11 @@ mod tests {
         let turn = Quat::from_rotation_y(std::f32::consts::FRAC_PI_2);
         let ahead = sub_particle_centres(&g, &p, Quat::IDENTITY, element);
         let turned = sub_particle_centres(&g, &p, turn, element);
-        for (a, b) in ahead.iter().zip(&turned) {
-            assert!(((*b - element) - turn * (*a - element)).length() < 1e-4);
+        let accel = g.def.accel.map_or(Vec3::ZERO, Vec3::from_array);
+        for ((a, b), sub) in ahead.iter().zip(&turned).zip(&p.cloud) {
+            let authored = sub.at(p.age_frames, accel);
+            assert!((*a - element - view_turned_offset(Quat::IDENTITY, authored)).length() < 1e-4);
+            assert!((*b - element - view_turned_offset(turn, authored)).length() < 1e-4);
         }
 
         let mut mesh = empty_mesh();
