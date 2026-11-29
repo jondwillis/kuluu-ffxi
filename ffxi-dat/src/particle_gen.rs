@@ -1032,6 +1032,10 @@ pub struct ParticleGeneratorDef {
     // copies the particle rotation into the velocity rotation (research/xim
     // ParticleUpdaters.kt VelocityRotationUpdater).
     pub velocity_rotation_updater: bool,
+    /// sec3 0x50, no payload: each frame, when the generator's owner is a weather, the
+    /// element alpha is multiplied by that weather's transition weight. Otherwise it does
+    /// nothing (docs/weather-generator-transition-observations-20261129.json).
+    pub weather_weighted: bool,
     // sec2 0x31 RandomVelocitySetup: one float bound. FFXiMain.dll reference-november handler
     // 0x100517f4 draws one value in [-bound, bound) and writes it to all three components of
     // the velocity at the block's allocation slot. The slot selects which transform's
@@ -1305,6 +1309,7 @@ const SEC3_OPCODE_VELOCITY_DAMPENER: u8 = 0x2C;
 // case 0x2E; research/xim ParticleUpdaters.kt DrawDistanceUpdater.
 pub const SEC3_OPCODE_DRAW_DISTANCE: u8 = 0x2E;
 const SEC3_OPCODE_VELOCITY_ROTATION_UPDATER: u8 = 0x2F;
+const SEC3_OPCODE_WEATHER_WEIGHT: u8 = 0x50;
 const SEC3_OPCODE_CHILD_GENERATOR: u8 = 0x33;
 const SEC3_OPCODE_POINT_LIST_POSITION: u8 = 0x34;
 const SEC3_OPCODE_SPECULAR_ROT_Y_PROGRESS: u8 = 0x36;
@@ -1458,6 +1463,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) velocity_dampener: Option<[f32; 2]>,
     pub(crate) velocity_rotator: Option<[f32; 3]>,
     pub(crate) velocity_rotation_updater: bool,
+    pub(crate) weather_weighted: bool,
     pub(crate) random_velocity: Option<RandomVelocity>,
     pub(crate) fixed_point_position_variance: Option<[u8; 4]>,
     pub(crate) fixed_point_position_variance_2: Option<[u8; 4]>,
@@ -1647,6 +1653,7 @@ impl ParticleGeneratorDef {
             velocity_dampener: s.velocity_dampener,
             velocity_rotator: s.velocity_rotator,
             velocity_rotation_updater: s.velocity_rotation_updater,
+            weather_weighted: s.weather_weighted,
             random_velocity: s.random_velocity,
             fixed_point_position_variance: s.fixed_point_position_variance,
             fixed_point_position_variance_2: s.fixed_point_position_variance_2,
@@ -2392,6 +2399,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut velocity_rotator = None;
     let mut dampening_factor_applier = false;
     let mut velocity_rotation_updater = false;
+    let mut weather_weighted = false;
     let mut color_transform_applier = false;
     let mut child_emit_basic = false;
     let mut child_emit_full = false;
@@ -2566,6 +2574,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                 SEC3_OPCODE_VELOCITY_ROTATION_UPDATER => {
                     velocity_rotation_updater = true;
                 }
+                SEC3_OPCODE_WEATHER_WEIGHT => weather_weighted = true,
                 // research/xim ParticleUpdaters.kt PointListPositionUpdater: no payload
                 // samples the SEC2_OPCODE_POINT_LIST_POSITION spline at the particle's
                 // progress and copies it to the position. The engine has no point-list
@@ -2916,6 +2925,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             velocity_dampener,
             velocity_rotator,
             velocity_rotation_updater,
+            weather_weighted,
             random_velocity,
             fixed_point_position_variance,
             fixed_point_position_variance_2,
@@ -5018,6 +5028,26 @@ mod tests {
     // sec3 0x2F VelocityRotationUpdater: no payload — arms the per-frame collapse of all
     // velocity into +x and the copy of the particle's rotation into the velocity rotation
     // (particle_sim.rs; research/xim ParticleUpdaters.kt VelocityRotationUpdater).
+    #[test]
+    fn op_0x50_marks_the_generator_weather_weighted() {
+        let setup = setup_with_link(LinkedDataKind::STATIC_MESH);
+        let mut sec2 = setup.clone();
+        sec2.extend(op(OPCODE_END, 0, &[]));
+        let mut body = build(&sec2, 1, 1);
+        body.extend_from_slice(&SEC2_TERMINATOR);
+        let sec3_body_index = body.len();
+        body[0x78..0x7C].copy_from_slice(&((sec3_body_index + 0x10) as u32).to_le_bytes());
+        body.extend_from_slice(&op(SEC3_OPCODE_WEATHER_WEIGHT, 1, &[]));
+        body.extend_from_slice(&op(OPCODE_END, 0, &[]));
+
+        let def = ParticleGeneratorDef::parse(&body).unwrap().unwrap();
+        assert!(def.weather_weighted);
+        let plain = ParticleGeneratorDef::parse(&build(&setup, 1, 1))
+            .unwrap()
+            .unwrap();
+        assert!(!plain.weather_weighted);
+    }
+
     #[test]
     fn velocity_rotation_updater_arms_the_collapse() {
         let setup = setup_with_link(LinkedDataKind::STATIC_MESH);

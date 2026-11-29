@@ -144,23 +144,40 @@ impl ParticleSimulator {
     /// child generators. The weather transition fades whole celestial sets this way. The
     /// baked mesh rebuilds when the scaled alpha moves by one colour step.
     pub fn set_generator_alpha_scale(&mut self, entity: Entity, scale: f32) {
-        let mut scaled: Vec<usize> = Vec::new();
+        for i in self.owned_generators(entity) {
+            self.generators[i].alpha_scale = scale;
+        }
+    }
+
+    /// Applies a weather's transition weight to the generator spawned as `entity` and its
+    /// children. Only generators that author the weather-weight updater (sec3 0x50) fade;
+    /// the rest keep full alpha
+    /// (docs/weather-generator-transition-observations-20261129.json).
+    pub fn set_generator_weather_weight(&mut self, entity: Entity, weight: f32) {
+        for i in self.owned_generators(entity) {
+            if self.generators[i].def.weather_weighted {
+                self.generators[i].alpha_scale = weight;
+            }
+        }
+    }
+
+    /// The indices of the generator spawned as `entity` and of every generator it spawned.
+    fn owned_generators(&self, entity: Entity) -> Vec<usize> {
+        let mut owned: Vec<usize> = Vec::new();
         loop {
-            let before = scaled.len();
+            let before = owned.len();
             for (i, g) in self.generators.iter().enumerate() {
-                let owned = g.entity == entity
-                    || g.parent.is_some_and(|(parent, _)| scaled.contains(&parent));
-                if owned && !scaled.contains(&i) {
-                    scaled.push(i);
+                let is_owned = g.entity == entity
+                    || g.parent.is_some_and(|(parent, _)| owned.contains(&parent));
+                if is_owned && !owned.contains(&i) {
+                    owned.push(i);
                 }
             }
-            if scaled.len() == before {
+            if owned.len() == before {
                 break;
             }
         }
-        for i in scaled {
-            self.generators[i].alpha_scale = scale;
-        }
+        owned
     }
 
     pub fn set_celestial_clock(&mut self, mut clock: CelestialClock) {
@@ -5168,6 +5185,7 @@ mod tests {
             velocity_dampener: None,
             velocity_rotator: None,
             velocity_rotation_updater: false,
+            weather_weighted: false,
             random_velocity: None,
             fixed_point_position_variance: None,
             fixed_point_position_variance_2: None,
@@ -12875,6 +12893,28 @@ mod tests {
         let half = particle_draw(g, &g.particles[0], &clock).factor_alpha;
         assert!((half - full * 0.5).abs() < 1e-6);
         assert!(needs_rebuild(&before, &mesh_key(g, cam, &clock)));
+    }
+
+    // The reference op 0x50 multiplies the alpha by the owner weather's weight; a generator
+    // without it keeps full alpha through the fade.
+    #[test]
+    fn weather_weight_reaches_only_generators_with_the_weight_updater() {
+        let root = Entity::from_raw_u32(1).unwrap();
+        let mut weighted_def = def(60.0, 1.0, 1);
+        weighted_def.weather_weighted = true;
+        let mut parent = live(weighted_def, 60.0);
+        parent.entity = root;
+        let mut weighted_child = live(weighted_def, 60.0);
+        weighted_child.parent = Some((0, 0));
+        let mut plain_child = live(def(60.0, 1.0, 1), 60.0);
+        plain_child.parent = Some((0, 0));
+        let mut sim = ParticleSimulator {
+            generators: vec![parent, weighted_child, plain_child],
+            clock: CelestialClock::default(),
+        };
+        sim.set_generator_weather_weight(root, 0.25);
+        let scales: Vec<f32> = sim.generators.iter().map(|g| g.alpha_scale).collect();
+        assert_eq!(scales, [0.25, 0.25, 1.0]);
     }
 
     // FFXiMain.dll (reference-november): sec2 0x2D stores the element's spawn alpha / 255 as

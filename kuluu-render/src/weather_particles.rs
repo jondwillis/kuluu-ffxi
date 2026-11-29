@@ -121,8 +121,8 @@ impl WeatherGeneratorSet {
 /// The weather generators of every weather with a share of the sky.
 ///
 /// A weather change starts the incoming container's generators at once and keeps the
-/// outgoing ones emitting at full rate. Each set's element alpha follows its weather's
-/// [`WeatherTransition`] weight. When the incoming weather settles, the outgoing sets are
+/// outgoing ones emitting at full rate. The element alpha of each generator that authors
+/// the weather-weight updater follows its weather's [`WeatherTransition`] weight. When the incoming weather settles, the outgoing sets are
 /// removed with their live elements
 /// (docs/weather-generator-transition-observations-20261129.json).
 #[derive(Resource, Default)]
@@ -150,6 +150,18 @@ impl WeatherParticles {
         for set in self.sets.drain(..) {
             set.despawn(commands);
         }
+    }
+
+    /// Removes and returns the sets whose container no longer appears in `weights`.
+    ///
+    /// Membership, not a positive weight, keeps a set: an incoming weather holds weight 0
+    /// on its first frame, and the transition drops outgoing weathers once the fade settles.
+    fn take_dropped(&mut self, weights: &HashMap<WeatherTypeId, f32>) -> Vec<WeatherGeneratorSet> {
+        let (live, dropped) = std::mem::take(&mut self.sets)
+            .into_iter()
+            .partition(|set| weights.contains_key(&set.container));
+        self.sets = live;
+        dropped
     }
 
     /// The summed transition weight of each container. Two tags that fall back to the
@@ -225,7 +237,7 @@ impl GeneratorSpawner<'_, '_> {
 }
 
 /// Builds the generator set of every weather with a share of the sky, removes the sets
-/// whose weather has dropped out, and scales each set's alpha by its weight.
+/// whose weather has dropped out, and applies each set's weight.
 ///
 /// Debug gate (Debug menu Weather row): while off, despawn every set and drop the load key
 /// so re-enabling rebuilds the sets for whatever weather is active then.
@@ -265,19 +277,15 @@ fn sync_weather_particles(
     }
 
     let weights = store.container_weights(&transition);
-    let (live, gone): (Vec<_>, Vec<_>) = std::mem::take(&mut store.sets)
-        .into_iter()
-        .partition(|set| weights.get(&set.container).is_some_and(|w| *w > 0.0));
-    for set in gone {
+    for set in store.take_dropped(&weights) {
         set.despawn(&mut spawner.commands);
     }
-    for set in &live {
+    for set in &store.sets {
         let weight = weights[&set.container].min(1.0);
         for entity in set.live_entities() {
-            spawner.sim.set_generator_alpha_scale(entity, weight);
+            spawner.sim.set_generator_weather_weight(entity, weight);
         }
     }
-    store.sets = live;
 }
 
 /// Resolves each tag in `weathers` to its container and starts the generators of every
@@ -595,6 +603,39 @@ pub(crate) mod tests {
         assert!(!store.sheltered, "leaving shelter re-arms the gate");
     }
 
+    // An incoming weather holds weight 0 on the frame its fade starts. Its set must survive
+    // that frame; the outgoing set goes only when the transition drops its weather.
+    #[test]
+    fn a_fading_in_set_survives_its_zero_weight_frame() {
+        let (snow, bliz) = (*b"snow", *b"bliz");
+        let set = |container| WeatherGeneratorSet {
+            container,
+            entities: Vec::new(),
+            gated: Vec::new(),
+            assets: Arc::new(ActionAssets::default()),
+        };
+        let mut store = WeatherParticles::default();
+        store.resolved.insert(snow, Some(snow));
+        store.resolved.insert(bliz, Some(bliz));
+        store.sets = vec![set(snow), set(bliz)];
+
+        let mut transition = WeatherTransition::default();
+        transition.snap(snow);
+        transition.begin(bliz, 0.0, 10.0);
+        let weights = store.container_weights(&transition);
+        assert_eq!(weights[&bliz], 0.0);
+        assert!(store.take_dropped(&weights).is_empty());
+        assert_eq!(store.sets.len(), 2);
+
+        transition.advance(10.0);
+        let dropped = store.take_dropped(&store.container_weights(&transition));
+        assert_eq!(
+            dropped.iter().map(|s| s.container).collect::<Vec<_>>(),
+            [snow]
+        );
+        assert_eq!(store.sets[0].container, bliz);
+    }
+
     // The setup dwords the reference trial read (Bead kuluu-next-fk50.65): the sand and blizzard
     // sheets carry 0x04000000, the tornado columns do not.
     #[test]
@@ -630,6 +671,24 @@ pub(crate) mod tests {
                     "{}",
                     String::from_utf8_lossy(name)
                 );
+            }
+        }
+    }
+
+    // The reference census (docs/weather-generator-transition-observations-20261129.json):
+    // every generator in zone 111 weat/bliz and weat/snow authors the weather-weight updater.
+    #[test]
+    fn real_dat_beaucedine_weather_generators_follow_the_weather_weight() {
+        let file = ffxi_dat::zone_dat::effective_zone_dat_file_id(Some(111), None).unwrap();
+        let Some(bytes) = zone_dat(file) else {
+            return;
+        };
+        let tree = ffxi_dat::chunk::walk_tree(&bytes);
+        for tag in [*b"bliz", *b"snow"] {
+            let defs = collect_precipitation(find_weat_type(&tree, tag).expect("weather set"));
+            assert!(!defs.is_empty());
+            for (name, def) in &defs {
+                assert!(def.weather_weighted, "{}", String::from_utf8_lossy(name));
             }
         }
     }
