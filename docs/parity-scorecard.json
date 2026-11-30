@@ -2180,11 +2180,9 @@
   {
    "family": "targeting",
    "scenario": "Target highlight on selection",
-   "status": "different",
-   "bead": "kuluu-next-zft9",
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws the selected character almost solid white with a ground ring; the reference shows the selected character with normal shading.",
+   "status": "matched",
+   "evidence": "docs/target-highlight-retrial-20261130.json",
+   "reason": "Baseline shows the arrow with ordinary shading and no ring, as the reference does; ring and pulse stay in the enhanced profile.",
    "identity": "october"
   },
   {
@@ -2287,11 +2285,11 @@
    "family": "render",
    "scenario": "Platea Triumphus Waypoint: ring, orb and ground glow",
    "status": "different",
-   "bead": "kuluu-next-fk50.79",
-   "evidence": "reference docs/waypoint-device-observations-20261129.json, docs/waypoint-activation-scheduler-observations-20261129.json; Kuluu artifacts/fk50.6-w3/t1 (idle), artifacts/fk50.6-w5 (activation)",
+   "bead": "kuluu-next-fk50.82",
+   "evidence": "docs/waypoint-retrial-20261130.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Kuluu (b481e7d1) now matches the reference idle device (crystal and glow about 0.9 up, nothing on the ground) and the event activation, hold and release timing. Remaining: the gr10/gr12 orb glows emit once instead of persisting until stp0. Colour of the glyph disc is unscored (Kuluu at night, reference by day)."
+   "reason": "Rings, orb and release match the reference; Kuluu adds a large floor glow in front of the device where the reference shows only a small glow at its base."
   },
   {
    "family": "roe",
@@ -10681,11 +10679,9 @@
   {
    "family": "status",
    "scenario": "Title changer NPC: title menu rows and opening line",
-   "status": "different",
-   "bead": "kuluu-next-yxn4.1",
-   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p90-t5.png and docs/npc-title-selection-observations-20261122.json",
-   "reason_class": "needs-fix",
-   "reason": "The paired bard event reproduces a punctuation-only second title row and an unresolved opening-name parameter in Kuluu. The reference supplies the earned title and renders the empty name slot without exposing a marker.",
+   "status": "matched",
+   "evidence": "docs/title-changer-retrial-20261130.json",
+   "reason": "Both start the title menu on 'None.', label row 2 'New Adventurer.' and print the empty name slot without a marker.",
    "identity": "november"
   },
   {

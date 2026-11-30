@@ -1,7 +1,6 @@
 //! The pulsing ground ring under the current target. The reference draws no
-//! ring; this is a native addition. [`TargetRingPlugin`] makes it selectable,
-//! and the default viewer group still includes it until a profile decision
-//! moves it out of the baseline.
+//! ring; this is a native addition. [`TargetRingPlugin`] makes it selectable:
+//! the native baseline profile omits it and the enhanced profile keeps it.
 
 use std::f32::consts::TAU;
 

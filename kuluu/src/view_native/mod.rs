@@ -305,6 +305,22 @@ pub struct NativeRunArgs {
 /// after it or the deselect undoes the switch. The cutscene camera route
 /// runs after `resolve_camera` so its transform and focal writes win any
 /// same-frame collision push while the cutscene owns the operator camera.
+/// The reference marks the selected actor with its arrow only: no ground ring
+/// and no white material pulse (docs/target-status-paired-observations-20261120.json).
+/// The baseline profile omits both native additions; enhanced keeps them.
+fn target_presentation_for(
+    viewer: bevy::app::PluginGroupBuilder,
+    profile: kuluu_render::hud::command_menu::CommandMenuProfile,
+) -> bevy::app::PluginGroupBuilder {
+    use kuluu_render::hud::command_menu::CommandMenuProfile;
+    match profile {
+        CommandMenuProfile::Baseline => viewer
+            .disable::<kuluu_render::target_ring::TargetRingPlugin>()
+            .disable::<kuluu_render::target_strobe::TargetHighlightPlugin>(),
+        CommandMenuProfile::Enhanced => viewer,
+    }
+}
+
 pub fn run(args: NativeRunArgs) -> Result<()> {
     use kuluu_render::hud::command_menu::{CommandMenuModelPlugin, CommandMenuProfile};
     // Preserve native settings access by default. Baseline omits host menu extensions.
@@ -699,11 +715,13 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
             .after(input::handle_input_system)
             .before(text_input::text_input_system),
     );
-    app.add_plugins(if reference_graphics {
+    let viewer = if reference_graphics {
         ViewerPlugins::<NativeSource>::reference()
     } else {
         ViewerPlugins::<NativeSource>::default()
-    });
+    }
+    .build();
+    app.add_plugins(target_presentation_for(viewer, menu_profile));
     app.add_plugins((
         kuluu_render::npc_presentation_adapter::RemoteNpcMotionPlugins,
         kuluu_render::source_receipts::SourceReceiptPlugin::<NativeSource>::default(),
@@ -1116,6 +1134,25 @@ mod dat_root_wiring_tests {
     use super::{insert_dat_roots, DatRootRes};
     use bevy::prelude::*;
     use std::sync::Arc;
+
+    /// Baseline keeps the reference arrow and drops the native ring and
+    /// highlight pulse; enhanced keeps all three.
+    #[test]
+    fn baseline_target_presentation_is_the_arrow_alone() {
+        use bevy::app::PluginGroup;
+        use kuluu_render::hud::command_menu::CommandMenuProfile;
+        use kuluu_render::target_cursor::TargetCursorPlugin;
+        use kuluu_render::target_ring::TargetRingPlugin;
+        use kuluu_render::target_strobe::TargetHighlightPlugin;
+        let viewer = || kuluu_render::ViewerPlugins::<super::NativeSource>::default().build();
+        let baseline = super::target_presentation_for(viewer(), CommandMenuProfile::Baseline);
+        assert!(baseline.enabled::<TargetCursorPlugin>());
+        assert!(!baseline.enabled::<TargetRingPlugin>());
+        assert!(!baseline.enabled::<TargetHighlightPlugin>());
+        let enhanced = super::target_presentation_for(viewer(), CommandMenuProfile::Enhanced);
+        assert!(enhanced.enabled::<TargetRingPlugin>());
+        assert!(enhanced.enabled::<TargetHighlightPlugin>());
+    }
 
     #[test]
     fn insert_dat_roots_hands_the_scheduler_runtime_the_shared_root() {
