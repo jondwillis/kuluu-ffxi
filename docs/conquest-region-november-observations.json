@@ -43,7 +43,8 @@
         "Windurst"
       ],
       "method": "The identified original painter initializes three English frame resources in this order. Their decoded labels match the inspected tied-ranking screen. Controlled original-instruction execution placed six permutations of ranks 1, 2, and 3 in rank order, and placed three tied first ranks in lane order.",
-      "limits": "This validates these three values under controlled providers and one tied live fixture. It does not validate zero, malformed, or other rank inputs."
+      "panel_side": "2026-11-30 paired trial (implement-3cb8-w35, reference pin 4cb22de1, game 30261102_0, baseline, West Ronfaure): with the cursor in the right half and no region selected, the reference keeps the Balance of Power panel at the right edge (artifacts/w35-pair/ref1/east1.png); with the cursor on Ronfaure it is also at the right edge (ref1/rm-b.png). Whether it moves when the cursor sits under the panel is not observed.",
+    "limits": "This validates these three values under controlled providers and one tied live fixture. It does not validate zero, malformed, or other rank inputs."
     }
   },
   "evidence": {
@@ -280,6 +281,6 @@
     "label_sides": "The installed marker tables carry a side value for each label. Value 1 places the label below the marker, 2 left, 3 right and other values above. Frames agree: San d Oria above, Ronfaure right, W.Ronfaure left, E.Ronfaure right, K.Ranperre Tomb below.",
     "panels": "Away from markers: Balance of Power with ranked nations, top right. On a region: Regional Control, Next tally in, Regional Influence. In the player's own region the influence section shows four nation bars; elsewhere it showed The beastmen are dominant. for influence byte 0x40 and three Minimal rows for byte 0. On a city no panel appeared. A Conquest Points box with the value stands above the party panel.",
     "help": "City and nation regions: This region is currently under the control of <nation>. Beastmen region: This region is under the control of the beastmen. Uncontrolled region: This region is not under any country's control. Away from markers the help line is empty.",
-    "limits": "Bar fractions, other influence byte values, the Jeuno help line, the panel side rule with the cursor in the right half, and arrow-key movement are not observed. Kuluu shows empty bar tracks and accepts arrow keys as its own addition."
+    "limits": "Bar fractions, other influence byte values, the Jeuno help line, and arrow-key movement are not observed. Kuluu shows empty bar tracks and accepts arrow keys as its own addition."
   }
 }

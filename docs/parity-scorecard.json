@@ -447,11 +447,10 @@
   {
    "family": "slash-commands",
    "scenario": "/search with no argument, outdoors",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.52",
-   "evidence": "docs/slash-command-november-followup-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference opened Current Area Search Results and printed the returned player count. Kuluu reported the command as unsupported.",
+   "evidence": "Paired 2026-11-30 (same minute, Southern San d'Oria): reference build/reference-november pin 4cb22de1, game 30261102_0, baseline manifest baseline-o_w_6hvj, observer Surveytwor; Kuluu 39fd38ed in target/verify-3cb8-fnn6 sha256 cb88ddebc9f78ee3, baseline menu, minimal-ui, observer Surveytwon; anonymous Surveythrn in zone, Shadecheck (no support job) in La Theine. Frames artifacts/implement-3cb8-w31/zdd52b/",
+   "reason": "Same 8 rows, order and result line in both (r-20 vs k-20).",
    "identity": "november"
   },
   {
@@ -545,9 +544,9 @@
    "scenario": "/regionmap with no argument, outdoors",
    "status": "different",
    "bead": "kuluu-next-zdd.23.11",
-   "evidence": "docs/slash-command-empty-fixture-observations.json; docs/slash-command-november-retrial-observations.json",
+   "evidence": "Paired 2026-11-30 implement-3cb8-w35: reference build/reference-november pin 4cb22de1, exe 34e15b01, game 30261102_0, baseline; Kuluu cb88ddebc9f78ee3 (main f5f5550b), baseline minimal-ui; Surveyref 9 / Surveynat 10; frames artifacts/w35-pair/ (ref5/idle.png, nat4/idle.png; ref3/log1.png, log10.png vs nat2/log1.png, log10.png).",
    "reason_class": "needs-fix",
-   "reason": "For the same character, the reference first showed Balance of Power and then Gustaberg Regional Control without input. Kuluu showed Regional Control at the first sample. Settled help, tally, points and chat agreed. The reference drew a Bastok crest where Kuluu drew a square.",
+   "reason": "Both draw the log under the map and hide it after idle. Still different: after a new line the reference reveals the 4 latest rows and decays to 2 by 9 s, Kuluu shows only the new row and none by 9 s (a general log reveal rule); Bastok crest drawn after the pair awaits a re-trial.",
    "identity": "november"
   },
   {
@@ -3421,11 +3420,10 @@
   {
    "family": "slash-commands",
    "scenario": "/sea with no argument, solo outdoors",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.52",
-   "evidence": "docs/slash-command-november-retrial-observations.json; historical: docs/command-sweep-20261111-b.json; docs/slash-command-november-followup-observations.json (supplementary November fixture)",
-   "reason_class": "needs-fix",
-   "reason": "The reference alias opens Current Area Search Results and prints the number of people found in the area. Kuluu opens no window and reports /search as unsupported.",
+   "evidence": "Paired 2026-11-30 (same minute, Southern San d'Oria): reference build/reference-november pin 4cb22de1, game 30261102_0, baseline manifest baseline-o_w_6hvj, observer Surveytwor; Kuluu 39fd38ed in target/verify-3cb8-fnn6 sha256 cb88ddebc9f78ee3, baseline menu, minimal-ui, observer Surveytwon; anonymous Surveythrn in zone, Shadecheck (no support job) in La Theine. Frames artifacts/implement-3cb8-w31/zdd52b/",
+   "reason": "Same 5 rows and result line; Escape returns to the world in both (r-14, r-18 vs k-14, k-18).",
    "identity": "november"
   },
   {
@@ -3682,12 +3680,12 @@
   {
    "family": "menus-level-2",
    "scenario": "Search > Area results",
-   "status": "missing",
+   "status": "different",
    "bead": "kuluu-next-zdd.52",
-   "evidence": "docs/unverified-retrial-20261112.json",
+   "evidence": "Paired 2026-11-30 (same minute, Southern San d'Oria): reference build/reference-november pin 4cb22de1, game 30261102_0, baseline manifest baseline-o_w_6hvj, observer Surveytwor; Kuluu 39fd38ed in target/verify-3cb8-fnn6 sha256 cb88ddebc9f78ee3, baseline menu, minimal-ui, observer Surveytwon; anonymous Surveythrn in zone, Shadecheck (no support job) in La Theine. Frames artifacts/implement-3cb8-w31/zdd52b/",
    "reason_class": "needs-fix",
-   "reason": "Reference Search > Area opens an area chooser. Selecting Current Area shows the matching players. Choosing Area in Kuluu reports that it is unimplemented.",
-   "identity": "october"
+   "reason": "Current Area results and Escape back to the Search rows match. The reference area chooser also lists region rows with counts (San d'Oria [3], Bastok [3], ...) and scrolls; Kuluu shows only the first three rows, and Current Region and All Areas do nothing.",
+   "identity": "november"
   },
   {
    "family": "menus-level-2",
@@ -4385,10 +4383,10 @@
    "scenario": "Region Info > Conquest map and points box",
    "status": "different",
    "bead": "kuluu-next-zdd.23.11",
-   "evidence": "artifacts/parity-survey-e366/g8/n1/ri2.png; artifacts/conquest-a53b/trial1/ronfaure.png",
-   "identity": "october",
+   "evidence": "Paired 2026-11-30 implement-3cb8-w35: reference build/reference-november pin 4cb22de1, exe 34e15b01, game 30261102_0, baseline; Kuluu cb88ddebc9f78ee3 (main f5f5550b), baseline minimal-ui; Surveyref 9 / Surveynat 10; frames artifacts/w35-pair/ (ref1/rm-b.png vs nat1/rm-b.png; ref3/bas.png vs nat2/bas.png).",
+   "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Conquest map with points box and region panels opens, help text matches the reference. Still differs: reference keeps the chat log under the map and draws nation crests on markers; Kuluu hides the log and draws plain squares; Regional Influence panel shows bars where the reference fixture showed the dominance sentence (kuluu-next-zdd.23.9)."
+   "reason": "Help, panel rows, crest placement and the San d'Oria, beastmen and Jeuno crests agree; Bastok and Windurst crests were drawn from ref3/bas.png after the pair (989422a0) and await a re-trial. Still different: Regional Influence bars (kuluu-next-zdd.23.9), the panel moves left with the cursor in the right half where the reference keeps it right (ref1/east1.png), and Kuluu's map image is translucent where the reference parchment is opaque."
   },
   {
    "family": "menus-level-2",
@@ -11759,12 +11757,12 @@
   {
    "family": "communication",
    "scenario": "/sea all and /sea <job> <level range>: result line and Search Results window",
-   "status": "missing",
+   "status": "different",
    "bead": "kuluu-next-zdd.52",
-   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-14); ref2/sa1rc.png sa2rc.png sa3rc.png; nat2/sa1nc.png",
+   "evidence": "Paired 2026-11-30 (same minute, Southern San d'Oria): reference build/reference-november pin 4cb22de1, game 30261102_0, baseline manifest baseline-o_w_6hvj, observer Surveytwor; Kuluu 39fd38ed in target/verify-3cb8-fnn6 sha256 cb88ddebc9f78ee3, baseline menu, minimal-ui, observer Surveytwon; anonymous Surveythrn in zone, Shadecheck (no support job) in La Theine. Frames artifacts/implement-3cb8-w31/zdd52b/",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference '/sea all' prints 'Search result: 7 people found in all known areas.' and opens the Search Results list; '/sea whm 40-60' gives '0 people found in this area.'; '/sea sch 90-99' lists the two non-anonymous matches. Kuluu prints '/search: not supported yet'."
+   "reason": "/sea all matches: same 8 rows, order, remote zones and 'all known areas' line (r-19 vs k-19). Job and level filters print '/search: not supported yet' in Kuluu."
   },
   {
    "family": "communication",
@@ -15570,11 +15568,11 @@
   {
    "family": "communication",
    "scenario": "/anon on: Search Results list the player as '[ / ]' with a '?' icon, and job searches exclude the player",
-   "status": "missing",
+   "status": "different",
    "bead": "kuluu-next-zdd.52",
-   "evidence": "docs/two-client-social-paired-observations-20261128.json case search; frames artifacts/survey-8409-e/cases/sea-r-all-anon, sea-r-job, sea-k-job (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "evidence": "Paired 2026-11-30 (same minute, Southern San d'Oria): reference build/reference-november pin 4cb22de1, game 30261102_0, baseline manifest baseline-o_w_6hvj, observer Surveytwor; Kuluu 39fd38ed in target/verify-3cb8-fnn6 sha256 cb88ddebc9f78ee3, baseline menu, minimal-ui, observer Surveytwon; anonymous Surveythrn in zone, Shadecheck (no support job) in La Theine. Frames artifacts/implement-3cb8-w31/zdd52b/",
    "identity": "november",
-   "reason": "Reference '/sea all' shows anonymous players with a '?' icon and '[ / ]' in place of jobs; '/sea whm 90-99' lists only the two non-anonymous WHM99 characters. Kuluu prints '/search: not supported yet'.",
+   "reason": "The anonymous row form matches ('?' icon, empty brackets). Job searches are not implemented in Kuluu, so the exclusion is untested.",
    "reason_class": "needs-fix"
   },
   {
@@ -18025,12 +18023,11 @@
   {
    "family": "hud",
    "scenario": "Region Info > Conquest in Al Taieu shows non-Conquest area notice while opening the map",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.23.14",
    "identity": "november",
-   "evidence": "artifacts/survey-u86b/ref/conquest.png; artifacts/survey-u86b/kuluu/conquest.png; artifacts/survey-u86b/ref/advanced-display.png; kuluu-next-zdd.23.12",
-   "reason_class": "needs-fix",
-   "reason": "Paired November Al Taieu trial: both open the Conquest map; reference visibly displays the pink mode-123 non-Conquest notice and Kuluu shows no visible notice. Kuluu hides its log under the map, so the capture does not prove whether the line was generated but occluded. Eligible-zone control and other zones remain open."
+   "evidence": "Paired 2026-11-30 implement-3cb8-w35: reference build/reference-november pin 4cb22de1, exe 34e15b01, game 30261102_0, baseline; Kuluu cb88ddebc9f78ee3 (main f5f5550b), baseline minimal-ui; Surveyref 9 / Surveynat 10; frames artifacts/w35-pair/ (nat5/al-b.png vs artifacts/survey-u86b/ref/conquest.png; control Southern San d'Oria ref5/sdo.png, nat4/sdo.png).",
+   "reason": "Both print the pink mode-123 line 'Current area is not subject to conquest.' under the map on each opening in Al Taieu, and neither prints it in Southern San d'Oria."
   },
   {
    "family": "vendor",

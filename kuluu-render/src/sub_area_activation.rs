@@ -232,6 +232,20 @@ impl Plugin for PositionDerivedSubAreaPlugin {
     }
 }
 
+/// Vertical slack for [`stands_in_shell`]. A shell's top is the interior floor,
+/// so a player standing on it has feet at or marginally above the box.
+const SHELL_FLOOR_SLACK: f32 = 0.5;
+
+/// Horizontal containment with the feet allowed [`SHELL_FLOOR_SLACK`] around the
+/// shell's vertical extent.
+fn stands_in_shell(shell: &SubAreaShell, position: [f32; 3]) -> bool {
+    let mut min = shell.min;
+    let mut max = shell.max;
+    min[1] -= SHELL_FLOOR_SLACK;
+    max[1] += SHELL_FLOOR_SLACK;
+    (0..3).all(|i| position[i] >= min[i] && position[i] <= max[i])
+}
+
 /// Seeds a loadable shell when zone-in supplied the explicit "no sub-area"
 /// value and the trigger crossing may have occurred before the viewer armed.
 /// The activation driver remains the sole owner of loading, reporting, and
@@ -257,7 +271,7 @@ fn derive_position_sub_area(
     let mut containing = latch
         .shells()
         .iter()
-        .filter(|shell| activation.is_loadable(shell.id) && shell.contains_inflated(position, 0.0));
+        .filter(|shell| activation.is_loadable(shell.id) && stands_in_shell(shell, position));
     let Some(shell) = containing.next() else {
         return;
     };
@@ -772,6 +786,23 @@ mod doorway_tests {
                 sub_area: Some(SUB_AREA)
             }]
         );
+    }
+
+    #[test]
+    fn feet_just_above_the_shell_top_still_select_the_shell() {
+        let mut standing = Doorway::position_derived();
+        standing.zone_in_at(
+            Some(NO_SUB_AREA),
+            [DEEP_INSIDE[0], SHELL_MAX[1] + 0.01, DEEP_INSIDE[2]],
+        );
+        assert_eq!(standing.set_sub_area_messages().len(), 1);
+
+        let mut overhead = Doorway::position_derived();
+        overhead.zone_in_at(
+            Some(NO_SUB_AREA),
+            [DEEP_INSIDE[0], SHELL_MAX[1] + 2.0, DEEP_INSIDE[2]],
+        );
+        assert!(overhead.set_sub_area_messages().is_empty());
     }
 
     #[test]
