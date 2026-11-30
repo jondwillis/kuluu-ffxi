@@ -2,7 +2,7 @@
 
 use crate::{
     experimental::{UiChildren, UiRootNodes},
-    GlobalZIndex, ZIndex,
+    Display, GlobalZIndex, Node, ZIndex,
 };
 use bevy_derive::{Deref, DerefMut};
 use bevy_ecs::{
@@ -64,7 +64,16 @@ pub fn ui_stack_system(
     ui_children: UiChildren,
     zindex_query: Query<Option<&ZIndex>, (With<ComputedStackIndex>, Without<GlobalZIndex>)>,
     mut update_query: Query<&mut ComputedStackIndex>,
+    display_query: Query<&Node>,
 ) {
+    // Kuluu patch: `Display::None` subtrees are not drawn and take no input, so they get
+    // no place in the stack and keep their last `ComputedStackIndex` (bevy#26281).
+    let hidden = |entity: Entity| {
+        display_query
+            .get(entity)
+            .is_ok_and(|node| node.display == Display::None)
+    };
+
     stack_root_order.clear();
     for (order, partition) in ui_stack.partition.iter().enumerate() {
         stack_root_order.insert(ui_stack.uinodes[partition.start], order);
@@ -76,6 +85,10 @@ pub fn ui_stack_system(
     for (id, maybe_global_zindex, maybe_zindex) in
         root_node_query.iter_many(ui_root_nodes.iter()).matched()
     {
+        visited_stack_roots.insert(id);
+        if hidden(id) {
+            continue;
+        }
         let previous = stack_root_order.get(&id).copied();
         stack_roots.push((
             id,
@@ -88,11 +101,22 @@ pub fn ui_stack_system(
                 previous_index: previous.unwrap_or(usize::MAX),
             },
         ));
-        visited_stack_roots.insert(id);
     }
 
     for (id, global_zindex, maybe_zindex) in zindex_global_node_query.iter() {
         if visited_stack_roots.contains(&id) {
+            continue;
+        }
+        let mut ancestor = Some(id);
+        let mut inside_hidden = false;
+        while let Some(entity) = ancestor {
+            if hidden(entity) {
+                inside_hidden = true;
+                break;
+            }
+            ancestor = ui_children.get_parent(entity);
+        }
+        if inside_hidden {
             continue;
         }
 
@@ -121,6 +145,7 @@ pub fn ui_stack_system(
             root_entity,
             &ui_children,
             &zindex_query,
+            &display_query,
             &mut ui_stack.uinodes,
         );
         let end = ui_stack.uinodes.len();
@@ -139,6 +164,7 @@ fn update_uistack_recursive(
     node_entity: Entity,
     ui_children: &UiChildren,
     zindex_query: &Query<Option<&ZIndex>, (With<ComputedStackIndex>, Without<GlobalZIndex>)>,
+    display_query: &Query<&Node>,
     ui_stack: &mut Vec<Entity>,
 ) {
     ui_stack.push(node_entity);
@@ -147,6 +173,11 @@ fn update_uistack_recursive(
     child_buffer.extend(
         ui_children
             .iter_ui_children(node_entity)
+            .filter(|child_entity| {
+                display_query
+                    .get(*child_entity)
+                    .map_or(true, |node| node.display != Display::None)
+            })
             .filter_map(|child_entity| {
                 zindex_query
                     .get(child_entity)
@@ -165,6 +196,7 @@ fn update_uistack_recursive(
             child_entity,
             ui_children,
             zindex_query,
+            display_query,
             ui_stack,
         );
     }
@@ -466,5 +498,57 @@ mod tests {
         schedule.run(&mut world);
 
         assert_eq!(uinodes, world.resource::<UiStack>().uinodes);
+    }
+
+    fn hidden(name: &'static str) -> (Label, Node) {
+        (
+            Label(name),
+            Node {
+                display: crate::Display::None,
+                ..Default::default()
+            },
+        )
+    }
+
+    // Kuluu patch: `Display::None` subtrees take no place in the stack (bevy#26281).
+    #[test]
+    fn hidden_subtrees_are_left_out_of_the_stack() {
+        let mut world = World::default();
+        world.init_resource::<UiStack>();
+
+        let mut queue = CommandQueue::default();
+        let mut commands = Commands::new(&mut queue, &world);
+        commands
+            .spawn(node_without_zindex("shown"))
+            .with_children(|parent| {
+                parent.spawn(node_without_zindex("shown-0"));
+                parent.spawn(hidden("hidden")).with_children(|parent| {
+                    parent.spawn(node_without_zindex("hidden-0"));
+                    parent.spawn(node_with_global_zindex("hidden-global", 5));
+                });
+                parent.spawn(node_without_zindex("shown-1"));
+            });
+        commands
+            .spawn(hidden("hidden-root"))
+            .with_children(|parent| {
+                parent.spawn(node_without_zindex("hidden-root-0"));
+            });
+        queue.apply(&mut world);
+
+        let mut schedule = Schedule::default();
+        schedule.add_systems(ui_stack_system);
+        schedule.run(&mut world);
+        // A second run reads the partitions of the first, which must all be non-empty.
+        schedule.run(&mut world);
+
+        let mut query = world.query::<&Label>();
+        let ui_stack = world.resource::<UiStack>();
+        let labels = ui_stack
+            .uinodes
+            .iter()
+            .map(|entity| query.get(&world, *entity).unwrap().0)
+            .collect::<Vec<_>>();
+        assert_eq!(labels, vec!["shown", "shown-0", "shown-1"]);
+        assert_eq!(ui_stack.partition, vec![0..3]);
     }
 }

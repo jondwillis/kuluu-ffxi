@@ -6,8 +6,10 @@ use crate::{
 use bevy_ecs::{
     entity::Entity,
     query::Has,
-    system::{Commands, Query},
+    system::{Commands, Query, Res},
 };
+
+use super::{ui_surface::UiSurface, HiddenSubtrees, HiddenWalk};
 
 /// Updates clipping for all nodes
 pub fn update_clipping_system(
@@ -22,12 +24,27 @@ pub fn update_clipping_system(
         Has<FixedNode>,
     )>,
     ui_children: UiChildren,
+    ui_surface: Option<Res<UiSurface>>,
+    display_query: Query<&'static Node>,
 ) {
+    // Kuluu patch: skip what `ui_layout_system` skipped. Every node in a hidden subtree
+    // keeps the full clip it took when the subtree was last walked.
+    let hidden_subtrees = HiddenSubtrees {
+        display_query: &display_query,
+        changed: ui_surface
+            .as_deref()
+            .map(|surface| (&surface.changed_nodes, &surface.changed_subtrees)),
+    };
     for root_node in root_nodes.iter() {
+        if hidden_subtrees.skip_root(root_node) {
+            continue;
+        }
         update_clipping(
             &mut commands,
             &ui_children,
             &mut node_query,
+            &hidden_subtrees,
+            HiddenWalk::default(),
             root_node,
             None,
         );
@@ -45,6 +62,8 @@ fn update_clipping(
         Has<OverrideClip>,
         Has<FixedNode>,
     )>,
+    hidden_subtrees: &HiddenSubtrees,
+    walk: HiddenWalk,
     entity: Entity,
     mut maybe_inherited_clip: Option<CalculatedClip>,
 ) {
@@ -105,11 +124,17 @@ fn update_clipping(
         Some(CalculatedClip::FullyClipped)
     };
 
+    let walk = hidden_subtrees.below(walk, entity, node.display);
     for child in ui_children.iter_ui_children(entity) {
+        if hidden_subtrees.skip(walk, child) {
+            continue;
+        }
         update_clipping(
             commands,
             ui_children,
             node_query,
+            hidden_subtrees,
+            walk,
             child,
             children_clip.clone(),
         );

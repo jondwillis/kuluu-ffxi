@@ -5,10 +5,8 @@ use taffy::NodeId;
 use taffy::{Style, TaffyTree, TraversePartialTree};
 use thiserror::Error;
 
-#[cfg(feature = "ghost_nodes")]
-use bevy_ecs::entity::EntityHashSet;
 use bevy_ecs::{
-    entity::{Entity, EntityHashMap},
+    entity::{Entity, EntityHashMap, EntityHashSet},
     prelude::Resource,
 };
 use bevy_math::{UVec2, Vec2};
@@ -72,6 +70,10 @@ pub struct UiSurface {
     taffy_children_scratch: Vec<NodeId>,
     #[cfg(feature = "ghost_nodes")]
     pub(super) dirty_ghost_children_scratch: EntityHashSet,
+    /// Kuluu patch: UI nodes whose layout input changed this frame.
+    pub(crate) changed_nodes: EntityHashSet,
+    /// Kuluu patch: `changed_nodes` and all their UI ancestors.
+    pub(crate) changed_subtrees: EntityHashSet,
 }
 
 fn _assert_send_sync_ui_surface_impl_safe() {
@@ -106,6 +108,8 @@ impl Default for UiSurface {
             taffy_children_scratch: Vec::new(),
             #[cfg(feature = "ghost_nodes")]
             dirty_ghost_children_scratch: EntityHashSet::new(),
+            changed_nodes: EntityHashSet::new(),
+            changed_subtrees: EntityHashSet::new(),
         }
     }
 }

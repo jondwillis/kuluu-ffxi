@@ -11,7 +11,7 @@ use bevy_ecs::{
     entity::{Entity, EntityHashSet},
     hierarchy::{ChildOf, Children},
     lifecycle::RemovedComponents,
-    query::{Added, Has, With},
+    query::{Added, Changed, Has, With},
     system::{Query, Res, ResMut},
     world::Ref,
 };
@@ -101,6 +101,65 @@ pub fn sync_font_size_to_em_size(
 }
 
 /// Updates the UI's layout tree, computes the new layout geometry and then updates the sizes and transforms of all the UI nodes.
+/// Kuluu patch: finds the parts of `Display::None` subtrees that layout and clipping can
+/// skip. Such a subtree lays out to zero size and is fully clipped. A node in it gets the
+/// values it already has unless its subtree changed, or a node above it changed its own
+/// input, e.g. by becoming hidden.
+///
+/// Limits: while skipped, a node keeps its last `UiGlobalTransform` when an ancestor above
+/// the hidden node moves, and an `OverrideClip` added inside takes effect when the subtree
+/// next changes. Bevy main (#25653) lays out incrementally, so retire this patch on the
+/// Bevy 0.21 upgrade.
+pub(crate) struct HiddenSubtrees<'a, 'w, 's> {
+    pub(crate) display_query: &'a Query<'w, 's, &'static Node>,
+    /// `UiSurface::changed_nodes` and `UiSurface::changed_subtrees`. `None` skips nothing.
+    pub(crate) changed: Option<(&'a EntityHashSet, &'a EntityHashSet)>,
+}
+
+/// Kuluu patch: where a tree walk is relative to `Display::None` nodes.
+#[derive(Clone, Copy, Default)]
+pub(crate) struct HiddenWalk {
+    inside_hidden: bool,
+    walk_all: bool,
+}
+
+impl HiddenSubtrees<'_, '_, '_> {
+    pub(crate) fn is_hidden(&self, entity: Entity) -> bool {
+        self.display_query
+            .get(entity)
+            .is_ok_and(|node| node.display == Display::None)
+    }
+
+    /// The walk state for the children of `entity`, from its own state.
+    pub(crate) fn below(&self, walk: HiddenWalk, entity: Entity, display: Display) -> HiddenWalk {
+        HiddenWalk {
+            inside_hidden: walk.inside_hidden || display == Display::None,
+            walk_all: walk.walk_all
+                || self
+                    .changed
+                    .is_none_or(|(nodes, _)| nodes.contains(&entity)),
+        }
+    }
+
+    /// True when the walk can leave out `entity` and its descendants.
+    pub(crate) fn skip(&self, walk: HiddenWalk, entity: Entity) -> bool {
+        walk.inside_hidden
+            && !walk.walk_all
+            && self
+                .changed
+                .is_some_and(|(_, subtrees)| !subtrees.contains(&entity))
+    }
+
+    /// True when the walk can leave out the UI root `entity` and its descendants.
+    pub(crate) fn skip_root(&self, entity: Entity) -> bool {
+        let walk = HiddenWalk {
+            inside_hidden: self.is_hidden(entity),
+            walk_all: false,
+        };
+        self.skip(walk, entity)
+    }
+}
+
 pub fn ui_layout_system(
     mut ui_surface: ResMut<UiSurface>,
     ui_root_node_query: UiRootNodes,
@@ -135,6 +194,11 @@ pub fn ui_layout_system(
         RemovedComponents<FixedNode>,
     ),
     rem_size: Res<RemSize>,
+    (display_query, changed_children_query, changed_parent_query): (
+        Query<&'static Node>,
+        Query<Entity, (Changed<Children>, With<Node>)>,
+        Query<Entity, (Changed<ChildOf>, With<Node>)>,
+    ),
     #[cfg(feature = "ghost_nodes")]
     (mut removed_ghost_nodes, added_ghost_node_query, ghost_node_query): (
         RemovedComponents<GhostNode>,
@@ -145,6 +209,11 @@ pub fn ui_layout_system(
     // `Val::Rem` resolves from rem size so need to recalc when this changes
     let rem_size_changed = rem_size.is_changed();
 
+    // Kuluu patch: collect the nodes that change layout input this frame. Their UI
+    // ancestors join them in `changed_subtrees` below.
+    let mut changed_nodes: Vec<Entity> = Vec::new();
+    let removed_children: Vec<Entity> = removed_children.read().collect();
+
     // Sync Node and ContentSize to Taffy for all nodes
     node_query.iter_mut().for_each(
         |(entity, node, em_size, mut content_size, computed_target)| {
@@ -154,6 +223,7 @@ pub fn ui_layout_system(
                 || rem_size_changed
                 || em_size.is_changed()
             {
+                changed_nodes.push(entity);
                 let layout_context = LayoutContext::new(
                     computed_target.scale_factor,
                     computed_target.physical_size.as_vec2(),
@@ -172,7 +242,7 @@ pub fn ui_layout_system(
     // update and remove children
     #[cfg(not(feature = "ghost_nodes"))]
     {
-        for entity in removed_children.read() {
+        for &entity in &removed_children {
             ui_surface.try_remove_children(entity);
         }
     }
@@ -190,7 +260,7 @@ pub fn ui_layout_system(
             }
         }
 
-        for entity in removed_children.read() {
+        for &entity in &removed_children {
             ui_surface.try_remove_children(entity);
             if ghost_node_query.contains(entity)
                 && let Some(parent) = ui_children.get_parent(entity)
@@ -212,6 +282,43 @@ pub fn ui_layout_system(
         .chain(removed_fixed_nodes.read())
         .collect::<EntityHashSet>();
 
+    // Kuluu patch: a clean `Display::None` subtree lays out to zero size every frame, so
+    // its descendants keep the values they took when it was last walked. Mark every
+    // changed node and its UI ancestors; layout and clipping skip unmarked hidden subtrees.
+    let mut changed_subtrees = core::mem::take(&mut ui_surface.changed_subtrees);
+    changed_subtrees.clear();
+    let mut changed_nodes_set = core::mem::take(&mut ui_surface.changed_nodes);
+    changed_nodes_set.clear();
+    #[cfg(feature = "ghost_nodes")]
+    let ghost_dirty: Vec<Entity> = ui_surface
+        .dirty_ghost_children_scratch
+        .iter()
+        .copied()
+        .collect();
+    #[cfg(not(feature = "ghost_nodes"))]
+    let ghost_dirty: Vec<Entity> = Vec::new();
+    for entity in changed_nodes
+        .into_iter()
+        .chain(removed_children.iter().copied())
+        .chain(changed_children_query.iter())
+        .chain(changed_parent_query.iter())
+        .chain(fixed_node_changes.iter().copied())
+        .chain(ghost_dirty)
+    {
+        changed_nodes_set.insert(entity);
+        let mut next = Some(entity);
+        while let Some(entity) = next {
+            if !changed_subtrees.insert(entity) {
+                break;
+            }
+            next = ui_children.get_parent(entity);
+        }
+    }
+    let hidden_subtrees = HiddenSubtrees {
+        display_query: &display_query,
+        changed: Some((&changed_nodes_set, &changed_subtrees)),
+    };
+
     for ui_root_entity in ui_root_node_query.iter().chain(fixed_nodes_query.iter()) {
         fn update_children_recursively(
             ui_surface: &mut UiSurface,
@@ -219,6 +326,8 @@ pub fn ui_layout_system(
             added_node_query: &Query<(), Added<Node>>,
             fixed_nodes_query: &Query<Entity, (With<FixedNode>, With<ChildOf>)>,
             fixed_node_changes: &EntityHashSet,
+            hidden_subtrees: &HiddenSubtrees,
+            walk: HiddenWalk,
             entity: Entity,
         ) {
             let children_changed = ui_children.is_changed(entity)
@@ -240,8 +349,14 @@ pub fn ui_layout_system(
                 );
             }
 
+            let display = if hidden_subtrees.is_hidden(entity) {
+                Display::None
+            } else {
+                Display::Flex
+            };
+            let walk = hidden_subtrees.below(walk, entity, display);
             for child in ui_children.iter_ui_children(entity) {
-                if fixed_nodes_query.contains(child) {
+                if fixed_nodes_query.contains(child) || hidden_subtrees.skip(walk, child) {
                     continue;
                 }
                 update_children_recursively(
@@ -250,9 +365,16 @@ pub fn ui_layout_system(
                     added_node_query,
                     fixed_nodes_query,
                     fixed_node_changes,
+                    hidden_subtrees,
+                    walk,
                     child,
                 );
             }
+        }
+
+        // Kuluu patch: a clean hidden root keeps its Taffy layout and computed geometry.
+        if hidden_subtrees.skip_root(ui_root_entity) {
+            continue;
         }
 
         update_children_recursively(
@@ -261,6 +383,8 @@ pub fn ui_layout_system(
             &added_node_query,
             &fixed_nodes_query,
             &fixed_node_changes,
+            &hidden_subtrees,
+            HiddenWalk::default(),
             ui_root_entity,
         );
 
@@ -289,8 +413,12 @@ pub fn ui_layout_system(
             Vec2::ZERO,
             Vec2::ZERO,
             *rem_size,
+            &hidden_subtrees,
+            HiddenWalk::default(),
         );
     }
+    ui_surface.changed_nodes = changed_nodes_set;
+    ui_surface.changed_subtrees = changed_subtrees;
 
     // Returns the combined bounding box of the node and any of its overflowing children.
     fn update_uinode_geometry_recursive(
@@ -317,6 +445,8 @@ pub fn ui_layout_system(
         parent_size: Vec2,
         parent_scroll_position: Vec2,
         rem_size: RemSize,
+        hidden_subtrees: &HiddenSubtrees,
+        walk: HiddenWalk,
     ) {
         if let Ok((
             mut node,
@@ -501,7 +631,11 @@ pub fn ui_layout_system(
                 node.scroll_position = physical_scroll_position;
             }
 
+            let walk = hidden_subtrees.below(walk, entity, style.display);
             for child_uinode in ui_children.iter_ui_children(entity) {
+                if hidden_subtrees.skip(walk, child_uinode) {
+                    continue;
+                }
                 update_uinode_geometry_recursive(
                     root,
                     child_uinode,
@@ -515,6 +649,8 @@ pub fn ui_layout_system(
                     layout_size,
                     physical_scroll_position,
                     rem_size,
+                    hidden_subtrees,
+                    walk,
                 );
             }
         }
@@ -2933,5 +3069,185 @@ mod tests {
                 .size()
                 .abs_diff_eq(Vec2::new(50., 30.), 1e-5));
         }
+    }
+
+    // Kuluu patch: clean `Display::None` subtrees are skipped by layout and clipping.
+
+    fn spawn_hidden_window(world: &mut World) -> (Entity, Entity, Entity) {
+        let leaf = world
+            .spawn(Node {
+                width: Val::Px(40.),
+                height: Val::Px(20.),
+                ..default()
+            })
+            .id();
+        let window = world
+            .spawn(Node {
+                display: Display::None,
+                width: Val::Px(200.),
+                height: Val::Px(100.),
+                ..default()
+            })
+            .add_child(leaf)
+            .id();
+        let root = world
+            .spawn(Node {
+                width: Val::Percent(100.),
+                height: Val::Percent(100.),
+                ..default()
+            })
+            .add_child(window)
+            .id();
+        (root, window, leaf)
+    }
+
+    #[test]
+    fn a_clean_hidden_subtree_marks_nothing_changed() {
+        let mut app = setup_ui_test_app();
+        spawn_hidden_window(app.world_mut());
+        app.update();
+        app.update();
+        assert!(app
+            .world()
+            .resource::<UiSurface>()
+            .changed_subtrees
+            .is_empty());
+    }
+
+    #[test]
+    fn a_node_added_to_a_clean_hidden_subtree_takes_the_target_scale_and_full_clip() {
+        let mut app = setup_ui_test_app();
+        app.world_mut().resource_mut::<UiScale>().0 = 2.;
+        let (_, window, _) = spawn_hidden_window(app.world_mut());
+        app.update();
+        app.update();
+
+        let added = app.world_mut().spawn(Node::default()).id();
+        app.world_mut().entity_mut(window).add_child(added);
+        app.update();
+
+        let world = app.world();
+        let computed = world.get::<ComputedNode>(added).unwrap();
+        // `measure_text_system` re-measures text whose scale disagrees with its target.
+        assert_eq!(computed.inverse_scale_factor(), 0.5);
+        assert_eq!(computed.size(), Vec2::ZERO);
+        assert!(world
+            .get::<CalculatedClip>(added)
+            .is_some_and(CalculatedClip::is_fully_clipped));
+    }
+
+    #[test]
+    fn a_hidden_subtree_follows_a_target_scale_change() {
+        let mut app = setup_ui_test_app();
+        let (_, _, leaf) = spawn_hidden_window(app.world_mut());
+        app.update();
+        app.update();
+        assert_eq!(
+            app.world()
+                .get::<ComputedNode>(leaf)
+                .unwrap()
+                .inverse_scale_factor(),
+            1.
+        );
+
+        app.world_mut().resource_mut::<UiScale>().0 = 2.;
+        app.update();
+        assert_eq!(
+            app.world()
+                .get::<ComputedNode>(leaf)
+                .unwrap()
+                .inverse_scale_factor(),
+            0.5
+        );
+    }
+
+    #[test]
+    fn a_shown_window_lays_out_again_and_a_rehidden_one_collapses() {
+        let mut app = setup_ui_test_app();
+        let (_, window, leaf) = spawn_hidden_window(app.world_mut());
+        app.update();
+        app.update();
+        assert_eq!(
+            app.world().get::<ComputedNode>(leaf).unwrap().size(),
+            Vec2::ZERO
+        );
+
+        app.world_mut().get_mut::<Node>(window).unwrap().display = Display::Flex;
+        app.update();
+        let world = app.world();
+        assert_eq!(
+            world.get::<ComputedNode>(window).unwrap().size(),
+            Vec2::new(200., 100.)
+        );
+        assert_eq!(
+            world.get::<ComputedNode>(leaf).unwrap().size(),
+            Vec2::new(40., 20.)
+        );
+        assert!(world.get::<CalculatedClip>(leaf).is_none());
+
+        app.world_mut().get_mut::<Node>(window).unwrap().display = Display::None;
+        app.update();
+        let world = app.world();
+        assert_eq!(world.get::<ComputedNode>(leaf).unwrap().size(), Vec2::ZERO);
+        assert!(world
+            .get::<CalculatedClip>(leaf)
+            .is_some_and(CalculatedClip::is_fully_clipped));
+    }
+
+    #[test]
+    fn a_change_inside_a_hidden_subtree_is_laid_out_when_shown() {
+        let mut app = setup_ui_test_app();
+        let (_, window, leaf) = spawn_hidden_window(app.world_mut());
+        app.update();
+        app.update();
+
+        app.world_mut().get_mut::<Node>(leaf).unwrap().width = Val::Px(60.);
+        app.update();
+        app.world_mut().get_mut::<Node>(window).unwrap().display = Display::Flex;
+        app.update();
+        assert_eq!(
+            app.world().get::<ComputedNode>(leaf).unwrap().size(),
+            Vec2::new(60., 20.)
+        );
+    }
+
+    #[test]
+    fn a_hidden_root_is_shown_and_hidden_again() {
+        let mut app = setup_ui_test_app();
+        let world = app.world_mut();
+        let leaf = world
+            .spawn(Node {
+                width: Val::Px(40.),
+                height: Val::Px(20.),
+                ..default()
+            })
+            .id();
+        let root = world
+            .spawn(Node {
+                display: Display::None,
+                ..default()
+            })
+            .add_child(leaf)
+            .id();
+        app.update();
+        app.update();
+        assert_eq!(
+            app.world().get::<ComputedNode>(leaf).unwrap().size(),
+            Vec2::ZERO
+        );
+
+        app.world_mut().get_mut::<Node>(root).unwrap().display = Display::Flex;
+        app.update();
+        assert_eq!(
+            app.world().get::<ComputedNode>(leaf).unwrap().size(),
+            Vec2::new(40., 20.)
+        );
+
+        app.world_mut().get_mut::<Node>(root).unwrap().display = Display::None;
+        app.update();
+        assert_eq!(
+            app.world().get::<ComputedNode>(leaf).unwrap().size(),
+            Vec2::ZERO
+        );
     }
 }

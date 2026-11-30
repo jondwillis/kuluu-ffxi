@@ -1,5 +1,6 @@
 use crate::{
-    ui_transform::UiGlobalTransform, CalculatedClip, ComputedNode, ComputedUiTargetCamera, UiStack,
+    ui_transform::UiGlobalTransform, CalculatedClip, ComputedNode, ComputedStackIndex,
+    ComputedUiTargetCamera, UiStack,
 };
 use bevy_camera::{visibility::InheritedVisibility, Camera, NormalizedRenderTarget, RenderTarget};
 use bevy_ecs::{
@@ -139,6 +140,10 @@ impl Default for FocusPolicy {
 #[derive(Default)]
 pub struct State {
     entities_to_reset: SmallVec<[Entity; 1]>,
+    /// Kuluu patch: nodes left hovered or pressed. `ui_stack_system` drops
+    /// `Display::None` subtrees from the stack, so this system resets such nodes
+    /// itself once they leave it.
+    engaged: Vec<Entity>,
 }
 
 /// Main query for [`ui_focus_system`]
@@ -174,6 +179,7 @@ pub fn ui_focus_system(
     touches_input: Res<Touches>,
     ui_stack: Res<UiStack>,
     mut node_query: Query<NodeQuery>,
+    stack_indices: Query<&ComputedStackIndex>,
 ) {
     let primary_window = primary_window.iter().next();
 
@@ -318,6 +324,30 @@ pub fn ui_focus_system(
         }
     }
 
+    let mut engaged = core::mem::take(&mut state.engaged);
+    engaged.extend(hovered_nodes.iter().copied());
+    engaged.sort_unstable();
+    engaged.dedup();
+    let in_stack = |entity: Entity| {
+        stack_indices
+            .get(entity)
+            .is_ok_and(|index| ui_stack.uinodes.get(index.0 as usize) == Some(&entity))
+    };
+    engaged.retain(|&entity| {
+        if in_stack(entity) {
+            return true;
+        }
+        if let Ok(node) = node_query.get_mut(entity) {
+            if let Some(mut interaction) = node.interaction {
+                interaction.set_if_neq(Interaction::None);
+            }
+            if let Some(mut position) = node.relative_cursor_position {
+                position.set_if_neq(RelativeCursorPosition::default());
+            }
+        }
+        false
+    });
+
     // set Pressed or Hovered on top nodes. as soon as a node with a `Block` focus policy is detected,
     // the iteration will stop on it because it "captures" the interaction.
     let mut hovered_nodes = hovered_nodes.iter();
@@ -356,5 +386,86 @@ pub fn ui_focus_system(
                 interaction.set_if_neq(Interaction::None);
             }
         }
+    }
+    engaged.retain(|&entity| {
+        node_query.get(entity).is_ok_and(|node| {
+            node.interaction
+                .is_some_and(|interaction| *interaction != Interaction::None)
+                || node
+                    .relative_cursor_position
+                    .is_some_and(|position| position.cursor_over)
+        })
+    });
+    state.engaged = engaged;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::Node;
+    use bevy_ecs::{schedule::Schedule, world::World};
+    use bevy_math::{Affine2, DVec2};
+    use bevy_window::WindowRef;
+
+    // Kuluu patch: `ui_stack_system` leaves `Display::None` subtrees out of the stack.
+    #[test]
+    fn a_hovered_node_that_leaves_the_stack_is_released() {
+        let mut world = World::new();
+        world.init_resource::<ButtonInput<MouseButton>>();
+        world.init_resource::<Touches>();
+        world.init_resource::<UiStack>();
+        let mut window = Window::default();
+        window.set_physical_cursor_position(Some(DVec2::new(10., 10.)));
+        world.spawn((window, PrimaryWindow));
+        let camera = world
+            .spawn((Camera::default(), RenderTarget::Window(WindowRef::Primary)))
+            .id();
+        let node = world
+            .spawn((
+                Node::default(),
+                ComputedNode {
+                    size: Vec2::splat(100.),
+                    ..Default::default()
+                },
+                UiGlobalTransform::from(Affine2::from_translation(Vec2::splat(50.))),
+                InheritedVisibility::VISIBLE,
+                ComputedUiTargetCamera {
+                    camera: Some(camera),
+                },
+                DeprecatedInteraction::None,
+                RelativeCursorPosition::default(),
+            ))
+            .id();
+        *world.resource_mut::<UiStack>() = UiStack {
+            partition: vec![0..1],
+            uinodes: vec![node],
+        };
+
+        let mut schedule = Schedule::default();
+        schedule.add_systems(ui_focus_system);
+        schedule.run(&mut world);
+        assert_eq!(
+            world.get::<DeprecatedInteraction>(node),
+            Some(&DeprecatedInteraction::Hovered)
+        );
+        assert!(
+            world
+                .get::<RelativeCursorPosition>(node)
+                .unwrap()
+                .cursor_over
+        );
+
+        *world.resource_mut::<UiStack>() = UiStack::default();
+        schedule.run(&mut world);
+        assert_eq!(
+            world.get::<DeprecatedInteraction>(node),
+            Some(&DeprecatedInteraction::None)
+        );
+        assert!(
+            !world
+                .get::<RelativeCursorPosition>(node)
+                .unwrap()
+                .cursor_over
+        );
     }
 }
