@@ -168,7 +168,7 @@ An explicit username must match the private file before its password can fill an
 Complete credentials and a character name enable automatic authentication and exact character selection.
 Without complete credentials, the launcher remains interactive.
 Missing names remain on character selection; no default character enters the world.
-Kuluu has no agreement screen or `--skip-agreement` flag.
+Kuluu shows the agreement after sign-in. `scripts/run-client.py` accepts it by default; pass `--no-accept-agreement` to keep it interactive.
 Use [reference-client](../reference-client/SKILL.md) for reference agreement options and character automation.
 
 The wrapper mutes audio and uses the local certificate.

@@ -356,15 +356,14 @@ pub(super) fn handle_click_system() {}
 #[derive(Component)]
 pub(super) struct DeleteConfirmRoot;
 
-/// Seconds the deletion countdown starts from. The reference frame caught
-/// "deleted in 24 seconds" shortly after the start, and a timed run took
-/// about 27 s (artifacts/parity-survey-61fc/w13/pairs/f5.png, w17 t4); the
-/// exact start is unobserved.
+/// Seconds the deletion countdown starts from. A reference frame caught
+/// "deleted in 24 seconds" shortly after the start, and a timed reference
+/// run took about 27 s; the exact start is unobserved.
 pub(super) const DELETE_COUNTDOWN_SECS: f64 = 27.0;
 
-/// The reference's three delete steps (artifacts/parity-survey-61fc/w13/pairs
-/// f2, f4, f5): a Yes/No question, a Delete/Cancel gate that needs D or the
-/// left stick button held, then a cancellable countdown.
+/// The reference's three delete steps: a Yes/No question, a Delete/Cancel
+/// gate that needs D or the left stick button held, then a cancellable
+/// countdown.
 #[derive(Resource, Debug, Clone, Copy, PartialEq)]
 pub(super) enum DeleteStage {
     Ask,

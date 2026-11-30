@@ -5131,11 +5131,9 @@
   {
    "family": "access",
    "scenario": "Agreement screen with Accept and Decline (Decline exits)",
-   "status": "missing",
-   "bead": "kuluu-next-7m8.27.3",
-   "evidence": "artifacts/parity-survey-61fc/w7/notes.md (ra1/a01.png, a02-03.png)",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu has no agreement screen; the reference shows Accept/Decline and exits on Decline.",
+   "status": "matched",
+   "evidence": "artifacts/parity-survey-61fc/w7/notes.md (ra1/a01.png, a02-03.png); Kuluu artifacts/agreement-kuluu-20261130 (01-05)",
+   "reason": "Same text, Accept and Decline, Escape keeps the screen, Accept reaches the character list, Decline exits the client (process gone, session cleared).",
    "identity": "november"
   },
   {

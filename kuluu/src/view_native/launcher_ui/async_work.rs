@@ -163,6 +163,7 @@ pub(super) fn poll_auth_system(
     server_form: Res<ServerSelectForm>,
     server_info: Res<super::ServerInfo>,
     clients: Res<LauncherClients>,
+    agreement: Res<super::agreement::AgreementAccepted>,
 ) {
     match chan.rx.try_recv() {
         Ok(Ok(ok)) => {
@@ -215,7 +216,7 @@ pub(super) fn poll_auth_system(
             creds.pol_id = ok.pol.0;
             creds.pol_pass = ok.pol.1;
             commands.remove_resource::<AuthInFlightChan>();
-            next_state.set(LauncherState::CharList);
+            next_state.set(super::agreement::after_sign_in(*agreement));
         }
         Ok(Err(e)) => {
             tracing::error!(error = %e, "auth failed");

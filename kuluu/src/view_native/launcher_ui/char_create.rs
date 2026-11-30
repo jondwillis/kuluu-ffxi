@@ -356,8 +356,8 @@ pub(super) fn redraw_form_system(
     }
 }
 
-/// The name as entry keeps it: ASCII letters only, at most 15
-/// (artifacts/parity-survey-61fc/w7/ra2/y.png).
+/// The name as entry keeps it: ASCII letters only, at most 15. The
+/// reference drops other characters as they are typed.
 fn name_entry(typed: &str) -> String {
     typed
         .chars()

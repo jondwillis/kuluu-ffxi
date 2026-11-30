@@ -1,4 +1,5 @@
 mod account_create;
+mod agreement;
 mod async_work;
 mod brand;
 mod change_password;
@@ -112,6 +113,8 @@ pub(crate) enum LauncherState {
 
     CreateAccountError,
     AuthInFlight,
+    /// The user agreement, once per launch after the first sign-in.
+    Agreement,
     CharList,
 
     CharCreate,
@@ -675,6 +678,7 @@ pub(crate) fn register(
     }
 
     app.add_sub_state::<LauncherState>()
+        .add_plugins(agreement::AgreementPlugin)
         .insert_resource(form)
         .insert_resource(login::LoginUiDirty::default())
         .insert_resource(LoginErrorMsg::default())
@@ -1451,6 +1455,9 @@ mod tests {
             }),
             (LauncherState::CharCreateError, "as spawned", |w| {
                 run(w, char_create::spawn_error_ui)
+            }),
+            (LauncherState::Agreement, "as spawned", |w| {
+                run(w, agreement::spawn_ui)
             }),
             (LauncherState::CharDeleteConfirm, "asking", |w| {
                 run(w, char_list::spawn_delete_confirm_ui);

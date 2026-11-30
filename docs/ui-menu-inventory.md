@@ -160,7 +160,7 @@ These are host workflows; compare only concrete reference lobby counterparts.
 | Settings and graphics | `settings.rs`, `graphics.rs` | Host configuration, distinct from original in-game Config. |
 | Updates/version checks | `updater.rs`, version-check modules | Host release/server compatibility workflows. |
 | Background work and client handoff | `async_work.rs`, `client_job.rs` | Single session/auth owner; launcher extraction `7m8.27`. |
-| Agreement and transition | Reference agreement/lobby captures | Native has no agreement screen. Authorized auto-accept is a reference harness feature. |
+| Agreement and transition | Reference agreement/lobby captures | Kuluu shows Accept and Decline after sign-in; Decline exits. Both launchers auto-accept for trials. |
 
 Text-entry modernization remains `3g6`. Launcher composition remains `7m8.27`.
 Hardware input recovery remains `3kw`; no connected-device verification is implied.
