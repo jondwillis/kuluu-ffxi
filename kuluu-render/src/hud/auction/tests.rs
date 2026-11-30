@@ -989,3 +989,25 @@ fn the_sell_list_card_stands_above_the_chat_and_prompts_move_it() {
         assert_eq!(mode_label(&state), "");
     }
 }
+
+/// The list, history and above-chat card windows hide the compass and clock
+/// while shown; the side menu and the question boxes leave them drawn.
+#[test]
+fn the_left_windows_cover_the_compass_and_clock() {
+    let mut app = App::new();
+    app.init_resource::<Assets<Image>>()
+        .add_systems(Startup, spawn_auction_screen);
+    app.update();
+    let world = app.world_mut();
+    let mut frames = world.query::<(&AhFrame, Has<CoversCompassClock>)>();
+    let mut covering: Vec<FrameId> = frames
+        .iter(world)
+        .filter(|(_, covers)| *covers)
+        .map(|(frame, _)| frame.0)
+        .collect();
+    covering.sort_by_key(|frame| format!("{frame:?}"));
+    assert_eq!(
+        covering,
+        [FrameId::DetailAboveChat, FrameId::Hist, FrameId::List]
+    );
+}

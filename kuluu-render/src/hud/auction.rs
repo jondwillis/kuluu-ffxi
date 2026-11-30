@@ -17,6 +17,7 @@ use crate::hud::chrome::menu_frame;
 use crate::hud::detail_badges::DetailBadges;
 use crate::hud::digit_spinner::{self, DigitSpinner, SpinnerSlot, SpinnerUnit};
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
+use crate::hud::item_screen::CoversCompassClock;
 use crate::hud::item_ui::{self, transparent_placeholder};
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::list_view;
@@ -1414,7 +1415,9 @@ const LEFT_COL_W: style::Length = style::Length::points(340.0);
 pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     let placeholder = transparent_placeholder(&mut images);
 
-    // Left stack: list / history / detail / price entry.
+    // Left stack: list / history / detail / price entry. The reference draws
+    // no compass or clock while a list or history window is open, and draws
+    // them at the Auction root, where only the side menu shows.
     commands
         .spawn((
             crate::components::InGameEntity,
@@ -1432,7 +1435,7 @@ pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Im
         .with_children(|col| {
             // Item list (catalog / sell / sales status).
             let (n, bg, bd) = menu_frame();
-            col.spawn((AhFrame(FrameId::List), n, bg, bd))
+            col.spawn((AhFrame(FrameId::List), CoversCompassClock, n, bg, bd))
                 .with_children(|p| {
                     // The empty-list line stands over the slot rows, at the
                     // second row, as the reference draws it.
@@ -1455,7 +1458,7 @@ pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Im
 
             // Price-history table.
             let (n, bg, bd) = menu_frame();
-            col.spawn((AhFrame(FrameId::Hist), n, bg, bd))
+            col.spawn((AhFrame(FrameId::Hist), CoversCompassClock, n, bg, bd))
                 .with_children(|p| {
                     // The Price Set header: category and item at the left,
                     // the listing count at the right.
@@ -1539,6 +1542,7 @@ pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Im
         .spawn((
             crate::components::InGameEntity,
             AhFrame(FrameId::DetailAboveChat),
+            CoversCompassClock,
             HudPlace::at(HudRegion::AboveChat),
             n,
             bg,
