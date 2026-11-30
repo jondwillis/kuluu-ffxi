@@ -52,6 +52,16 @@
           }
         ],
         "matcher": "compact"
+      },
+      {
+        "matcher": "startup|resume|clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/scripts/hub_push.py\" --status",
+            "timeout": 20
+          }
+        ]
       }
     ]
   }

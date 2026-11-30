@@ -29,7 +29,8 @@ The mini serves these on its Tailscale address `100.83.177.9`. They are not reac
 - **Trial server:** Docker Compose project `xi-trial`, from `scripts/trial-server/compose.yaml`, under OrbStack.
   Ports: auth 58431, lobby data 58430, lobby view 58001, search 58002, map UDP 58430, database 34309.
   `zone_settings.zoneip` is `100.83.177.9`, so clients reach the map server directly over Tailscale.
-- **Git:** GitHub `origin`, branch `kuluu-main`. Publish commits with `python3 scripts/hub_push.py`.
+- **Git:** GitHub `origin`, branch `kuluu-main`. Local `main` tracks it. Publish commits with `python3 scripts/hub_push.py`.
+  Take the other host's commits with `hub_push.py --sync`. `hub_push.py --status` reports the difference.
 
 ## Per-host setup
 
@@ -37,6 +38,13 @@ The mini serves these on its Tailscale address `100.83.177.9`. They are not reac
   LaunchAgent `com.kuluu.trial-relay` runs it. Launchers keep `--server 127.0.0.1`, which Kuluu's certificate pin requires.
 - **Docker context:** `xi-trial` reaches the trial containers from either host, for example
   `docker --context xi-trial exec -i xi-trial-database-1 ...`. On the MacBook it connects over SSH.
+- **Git setup:** run these once in each clone. The pre-push hook scans every push, including a plain `git push`.
+
+  ```sh
+  git checkout main && git branch -u origin/kuluu-main main
+  git config core.hooksPath "$(pwd)/.githooks"
+  ```
+
 - **Private files:** trial credentials under `reference/xi-on-anything/build/milestone-evidence/` and
   `artifacts/network/login.cert` are ignored files. Copy them between hosts over SSH. Never commit them.
 

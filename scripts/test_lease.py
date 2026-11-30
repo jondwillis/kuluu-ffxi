@@ -3,8 +3,10 @@ import io
 import json
 import os
 import socket
+import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -119,6 +121,27 @@ class LeaseTest(unittest.TestCase):
         app = lease.ROOT / "build/reference-november/build/Final Fantasy XI.app/Contents/MacOS/Final Fantasy XI"
         self.assertTrue(lease.is_reference_executable(str(app)))
         self.assertFalse(lease.is_reference_executable("/usr/bin/python3"))
+
+    def test_session_lease_ends_with_its_launcher_on_this_host(self):
+        exited = subprocess.Popen(["true"])
+        exited.wait()
+        with mock.patch.dict(os.environ, {"KULUU_LEASE_PID": str(exited.pid)}):
+            self.run_lease("acquire", "session:gone", "account:kept", "--owner", "one")
+            self.run_lease("acquire", "account:kept", "--owner", "one")
+        with mock.patch.dict(os.environ, {"KULUU_LEASE_PID": str(os.getpid())}):
+            self.run_lease("acquire", "session:live", "--owner", "two")
+        listed = self.run_lease("list")[1]
+        self.assertNotIn("session:gone", listed)
+        self.assertIn("session:live", listed)
+        self.assertIn("account:kept", listed)  # only session leases follow their launcher
+
+    def test_launcher_rule_ignores_other_hosts_and_reused_pids(self):
+        dead = {"host": "elsewhere", "pid": 2 ** 22 + 1, "acquired": time.time()}
+        self.assertFalse(lease.launcher_gone("session:x", dead, host="here"))
+        reused = {"host": "here", "pid": os.getpid(), "acquired": lease.process_start(os.getpid()) - 3600}
+        self.assertTrue(lease.launcher_gone("session:x", reused, host="here"))
+        reused["acquired"] = time.time()
+        self.assertFalse(lease.launcher_gone("session:x", reused, host="here"))
 
     def test_duration_parser(self):
         self.assertEqual(lease.seconds("30m"), 1800)

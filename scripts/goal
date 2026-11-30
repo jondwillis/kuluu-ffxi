@@ -80,9 +80,18 @@ if (( dry )); then
   exit 0
 fi
 
-# The session lease records this shell's PID, which stays alive while the harness runs.
-# scripts/backlog_hygiene.py treats claims by a live session as fresh.
-python3 scripts/lease.py acquire "session:$BEADS_ACTOR" --ttl 7d --note "$harness $mode goal" >/dev/null
-trap 'python3 scripts/lease.py release "session:$BEADS_ACTOR" >/dev/null 2>&1 || true' EXIT
+# Start from the other machine's latest commits. A conflict or an unpublished local change stops
+# only the sync; the session reports it at start and resolves it before it builds.
+python3 scripts/hub_push.py --sync >&2 || echo "hub sync did not complete; continuing on the local main" >&2
+
+# The session lease names this shell as its launcher. On this machine, lease.py drops the lease
+# once the shell exits, even after a crash. The short TTL, renewed while the shell runs, ends the
+# lease within an hour when this machine leaves the network. backlog_hygiene.py treats claims by a
+# live session as fresh.
+hold_session() { KULUU_LEASE_PID=$$ python3 scripts/lease.py acquire "session:$BEADS_ACTOR" --ttl 1h --note "$harness $mode goal" >/dev/null; }
+hold_session
+( while sleep 900 && kill -0 $$ 2>/dev/null; do hold_session 2>/dev/null || true; done ) &
+renewer=$!
+trap 'kill $renewer 2>/dev/null; python3 scripts/lease.py release "session:$BEADS_ACTOR" >/dev/null 2>&1 || true' EXIT
 echo "BEADS_ACTOR=$BEADS_ACTOR harness=$harness mode=$mode" >&2
 "${cmd[@]}"

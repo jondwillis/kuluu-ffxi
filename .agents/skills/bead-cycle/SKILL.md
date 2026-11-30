@@ -41,8 +41,17 @@ Without one of these leases, your claims look abandoned once they are 36 hours o
 
 ### Session start
 
+Run `python3 scripts/hub_push.py --status`. It reports how far `main` is behind or ahead of the hub branch.
+Session-start hooks run it in Claude Code and Codex. In pi, run it yourself.
 Run `python3 scripts/backlog_hygiene.py`. It reports stale claims, blocked Beads whose dependencies are closed, and merged clean worktrees.
-Add `--apply` to reset the stale claims to open and remove the worktrees. Review the blocked Beads yourself: reopen or close them.
+Add `--apply` to reset the stale claims, remove the worktrees, and prune missing ones. Review the blocked Beads yourself: reopen or close them.
+
+### Code from the other host
+
+Code moves between hosts only through the hub branch. Beads and shared leases are live; commits are not.
+Run `python3 scripts/hub_push.py --sync` in the main worktree before each batch and each verification build.
+It merges only when the merge cannot conflict or touch uncommitted files. Otherwise it stops and names the files.
+`scripts/goal` runs it once at launch.
 Run `bd epic close-eligible` when epics may have finished.
 
 ### Leases
