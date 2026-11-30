@@ -447,11 +447,10 @@
   {
    "family": "slash-commands",
    "scenario": "/search with no argument, outdoors",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.52",
-   "evidence": "docs/slash-command-november-followup-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference opened Current Area Search Results and printed the returned player count. Kuluu reported the command as unsupported.",
+   "evidence": "Paired 2026-11-30 (same minute, Southern San d'Oria): reference build/reference-november pin 4cb22de1, game 30261102_0, baseline manifest baseline-o_w_6hvj, observer Surveytwor; Kuluu 39fd38ed in target/verify-3cb8-fnn6 sha256 cb88ddebc9f78ee3, baseline menu, minimal-ui, observer Surveytwon; anonymous Surveythrn in zone, Shadecheck (no support job) in La Theine. Frames artifacts/implement-3cb8-w31/zdd52b/",
+   "reason": "Same 8 rows, order and result line in both (r-20 vs k-20).",
    "identity": "november"
   },
   {
@@ -3421,11 +3420,10 @@
   {
    "family": "slash-commands",
    "scenario": "/sea with no argument, solo outdoors",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.52",
-   "evidence": "docs/slash-command-november-retrial-observations.json; historical: docs/command-sweep-20261111-b.json; docs/slash-command-november-followup-observations.json (supplementary November fixture)",
-   "reason_class": "needs-fix",
-   "reason": "The reference alias opens Current Area Search Results and prints the number of people found in the area. Kuluu opens no window and reports /search as unsupported.",
+   "evidence": "Paired 2026-11-30 (same minute, Southern San d'Oria): reference build/reference-november pin 4cb22de1, game 30261102_0, baseline manifest baseline-o_w_6hvj, observer Surveytwor; Kuluu 39fd38ed in target/verify-3cb8-fnn6 sha256 cb88ddebc9f78ee3, baseline menu, minimal-ui, observer Surveytwon; anonymous Surveythrn in zone, Shadecheck (no support job) in La Theine. Frames artifacts/implement-3cb8-w31/zdd52b/",
+   "reason": "Same 5 rows and result line; Escape returns to the world in both (r-14, r-18 vs k-14, k-18).",
    "identity": "november"
   },
   {
@@ -3682,12 +3680,12 @@
   {
    "family": "menus-level-2",
    "scenario": "Search > Area results",
-   "status": "missing",
+   "status": "different",
    "bead": "kuluu-next-zdd.52",
-   "evidence": "docs/unverified-retrial-20261112.json",
+   "evidence": "Paired 2026-11-30 (same minute, Southern San d'Oria): reference build/reference-november pin 4cb22de1, game 30261102_0, baseline manifest baseline-o_w_6hvj, observer Surveytwor; Kuluu 39fd38ed in target/verify-3cb8-fnn6 sha256 cb88ddebc9f78ee3, baseline menu, minimal-ui, observer Surveytwon; anonymous Surveythrn in zone, Shadecheck (no support job) in La Theine. Frames artifacts/implement-3cb8-w31/zdd52b/",
    "reason_class": "needs-fix",
-   "reason": "Reference Search > Area opens an area chooser. Selecting Current Area shows the matching players. Choosing Area in Kuluu reports that it is unimplemented.",
-   "identity": "october"
+   "reason": "Current Area results and Escape back to the Search rows match. The reference area chooser also lists region rows with counts (San d'Oria [3], Bastok [3], ...) and scrolls; Kuluu shows only the first three rows, and Current Region and All Areas do nothing.",
+   "identity": "november"
   },
   {
    "family": "menus-level-2",
@@ -11759,12 +11757,12 @@
   {
    "family": "communication",
    "scenario": "/sea all and /sea <job> <level range>: result line and Search Results window",
-   "status": "missing",
+   "status": "different",
    "bead": "kuluu-next-zdd.52",
-   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-14); ref2/sa1rc.png sa2rc.png sa3rc.png; nat2/sa1nc.png",
+   "evidence": "Paired 2026-11-30 (same minute, Southern San d'Oria): reference build/reference-november pin 4cb22de1, game 30261102_0, baseline manifest baseline-o_w_6hvj, observer Surveytwor; Kuluu 39fd38ed in target/verify-3cb8-fnn6 sha256 cb88ddebc9f78ee3, baseline menu, minimal-ui, observer Surveytwon; anonymous Surveythrn in zone, Shadecheck (no support job) in La Theine. Frames artifacts/implement-3cb8-w31/zdd52b/",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference '/sea all' prints 'Search result: 7 people found in all known areas.' and opens the Search Results list; '/sea whm 40-60' gives '0 people found in this area.'; '/sea sch 90-99' lists the two non-anonymous matches. Kuluu prints '/search: not supported yet'."
+   "reason": "/sea all matches: same 8 rows, order, remote zones and 'all known areas' line (r-19 vs k-19). Job and level filters print '/search: not supported yet' in Kuluu."
   },
   {
    "family": "communication",
@@ -15570,11 +15568,11 @@
   {
    "family": "communication",
    "scenario": "/anon on: Search Results list the player as '[ / ]' with a '?' icon, and job searches exclude the player",
-   "status": "missing",
+   "status": "different",
    "bead": "kuluu-next-zdd.52",
-   "evidence": "docs/two-client-social-paired-observations-20261128.json case search; frames artifacts/survey-8409-e/cases/sea-r-all-anon, sea-r-job, sea-k-job (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "evidence": "Paired 2026-11-30 (same minute, Southern San d'Oria): reference build/reference-november pin 4cb22de1, game 30261102_0, baseline manifest baseline-o_w_6hvj, observer Surveytwor; Kuluu 39fd38ed in target/verify-3cb8-fnn6 sha256 cb88ddebc9f78ee3, baseline menu, minimal-ui, observer Surveytwon; anonymous Surveythrn in zone, Shadecheck (no support job) in La Theine. Frames artifacts/implement-3cb8-w31/zdd52b/",
    "identity": "november",
-   "reason": "Reference '/sea all' shows anonymous players with a '?' icon and '[ / ]' in place of jobs; '/sea whm 90-99' lists only the two non-anonymous WHM99 characters. Kuluu prints '/search: not supported yet'.",
+   "reason": "The anonymous row form matches ('?' icon, empty brackets). Job searches are not implemented in Kuluu, so the exclusion is untested.",
    "reason_class": "needs-fix"
   },
   {
