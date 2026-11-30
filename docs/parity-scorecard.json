@@ -5669,11 +5669,10 @@
   {
    "family": "auction",
    "scenario": "Auction Price Set control: labels and arrows",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fnn6",
-   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-fnn6)",
-   "reason_class": "needs-fix",
-   "reason": "Reference Price Set shows 'All < 0 G > 0' with plus and minus arrows, '/999,999,999 G' and a coin icon on Current Gil; Kuluu omits the arrows, the right label and the 'G'.",
+   "evidence": "ref-sh3 pairs/sh3-62.png; artifacts/ref-3cb8/evidence.json (reference implement-3cb8-ref 2026-11-30, pin 4cb22de1, game 30261102_0) (frames 05-33); Kuluu 334ddc38 (HEAD 4dc2b55d, merge cfb23d4f), baseline menu profile, 2026-11-30, artifacts/56mk-3cb8/kuluu-f3/ c4a, c4-*, c4sheet",
+   "reason": "Re-trial: nine-place field, fixed +/- marks, 'All' and constant '0' ends, '/999,999,999 G', Current Gil coin and total; Left/Right/Up/Down column semantics match.",
    "identity": "november"
   },
   {
@@ -5739,11 +5738,10 @@
   {
    "family": "auction",
    "scenario": "Auction Sales Status: Price History / Stop Sale menu",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.44",
-   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-dy6)",
-   "reason_class": "needs-fix",
-   "reason": "Selecting a sale opens Price History and Stop Sale in the reference. Kuluu goes straight to the removal confirmation.",
+   "evidence": "artifacts/ref-3cb8/evidence.json (reference implement-3cb8-ref 2026-11-30, pin 4cb22de1, game 30261102_0); ref-sh19 sheets/at1-at6; Kuluu 334ddc38 (HEAD 4dc2b55d, merge cfb23d4f), baseline menu profile, 2026-11-30, artifacts/56mk-3cb8/kuluu-f3/ c1a-c1j",
+   "reason": "Re-trial: selecting a sale opens the Auction side menu with Price History and Stop Sale in both.",
    "identity": "november"
   },
   {
@@ -7134,21 +7132,19 @@
   {
    "family": "auction",
    "scenario": "Auction: Sales Status item menu and Stop Sale",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.44",
-   "evidence": "Survey trials ref-sh18 and nat-sh18, 2026-11-13, November build (kuluu-next-zdd.44)",
-   "reason_class": "needs-fix",
-   "reason": "Sales Status in the reference shows Price History and Stop Sale, with removal available at the listing's auction house. Kuluu skips the action menu and immediately asks to remove the item.",
+   "evidence": "artifacts/ref-3cb8/evidence.json (reference implement-3cb8-ref 2026-11-30, pin 4cb22de1, game 30261102_0); ref-sh18, ref-sh19; Kuluu 334ddc38 (HEAD 4dc2b55d, merge cfb23d4f), baseline menu profile, 2026-11-30, artifacts/56mk-3cb8/kuluu-f3/ c1*, c2f-c2i",
+   "reason": "Re-trial: same market enables both rows; another market dims both with the refusal help on Stop Sale, in both (market_no against the zone table, docs/auction-market-rule.md).",
    "identity": "november"
   },
   {
    "family": "auction",
    "scenario": "Auction: Sell confirm prompts and return state",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.44",
-   "evidence": "Survey trials ref-sh18 and nat-sh18, 2026-11-13, November build (kuluu-next-zdd.44)",
-   "reason_class": "needs-fix",
-   "reason": "Reference keeps the item list and Auction menu behind small prompt boxes above the log, returns to the item list on price 0 and to the Auction menu after a listing; Kuluu hides the list, draws a wide box in the log area and returns to the item list.",
+   "evidence": "ref-sh18 sheets, artifacts/survey-8409-j/cases/ah-limit-refusal/r.png; Kuluu 334ddc38 (HEAD 4dc2b55d, merge cfb23d4f), baseline menu profile, 2026-11-30, artifacts/56mk-3cb8/kuluu-f3/ c3a, c3g, c3h",
+   "reason": "Re-trial: price 0 returns to the item list; fee and placement prompts are small boxes above the log with the list, card and side menu drawn behind; a listing returns to the Auction root, in both.",
    "identity": "november"
   },
   {
@@ -7213,11 +7209,10 @@
   {
    "family": "auction",
    "scenario": "Auction: Stop Sale confirm prompt and result at a counter",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.44",
-   "evidence": "Survey trials ref-sh19 and nat-sh19, 2026-11-13, November build (kuluu-next-zdd.44)",
-   "reason_class": "needs-fix",
-   "reason": "Reference Stop Sale is a side-menu row that opens 'Remove merchandise from auction?' Yes / No above the log and removes the listing with no log line; Kuluu asks 'Remove the <item> from auction? Yes / No' at once from the row and has no side menu.",
+   "evidence": "ref-sh19 sheets/at5.png, at6.png; artifacts/ref-3cb8/evidence.json (reference implement-3cb8-ref 2026-11-30, pin 4cb22de1, game 30261102_0); Kuluu 334ddc38 (HEAD 4dc2b55d, merge cfb23d4f), baseline menu profile, 2026-11-30, artifacts/56mk-3cb8/kuluu-f3/ c1e-c1j",
+   "reason": "Re-trial: 'Remove merchandise from auction?' Yes/No on No above the log; Yes removes the listing with the pink empty line and no log line, in both.",
    "identity": "november"
   },
   {
@@ -9497,11 +9492,10 @@
   {
    "family": "npc",
    "scenario": "Field Manual regime page text and reward lines",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.2",
-   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p117-regmsg-crop.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prints 'member[/s]', no paging, 'Field Manual obtains' and yellow; reference 'members', two-line pages, player name, cream.",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p112-fm5-crop.png, p113-sheet.png, p117-regmsg-crop.png (reference); Kuluu f5b2017e artifacts/landed-3cb8/w10/40-*.png, 43-s.png (East Ronfaure Field Manual) and Kuluu 334ddc38 artifacts/56mk-3cb8/kuluu-f3/c7 (reward colour)",
+   "reason": "Re-trial: '6 members of the pugil family.', 'Target level range: 1~5.', two-line paging, the player as reward actor, and reward lines in the mode 131 cream (255,255,218) match the reference.",
    "identity": "november"
   },
   {
@@ -10846,11 +10840,10 @@
   {
    "family": "auction",
    "scenario": "Price Set history panel text with no history",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-56mk.7",
-   "evidence": "ref-sh76/nat-sh76 pairs/ah-a..ah-n",
-   "reason_class": "needs-fix",
-   "reason": "Reference Price Set history panel reads only 'No applicable entries.' with no title or header; Kuluu 8cb41fac keeps the 'Price History' title and 'Category : Item' header in Price Set (artifacts/56mk-3cb8/kuluu/h2.png).",
+   "evidence": "ref-sh3 pairs/sh3-62.png; artifacts/ref-3cb8/evidence.json (reference implement-3cb8-ref 2026-11-30, pin 4cb22de1, game 30261102_0) (frame 88); Kuluu 334ddc38 (HEAD 4dc2b55d, merge cfb23d4f), baseline menu profile, 2026-11-30, artifacts/56mk-3cb8/kuluu-f3/ c4a, c5d",
+   "reason": "Re-trial: no title; only 'No applicable entries.' without sales; with sales the 'Category : Item [n]' header over oldest-first rows, in both.",
    "identity": "november"
   },
   {
@@ -16757,12 +16750,11 @@
   {
    "family": "auction",
    "scenario": "Auction Sell and Sales Status: detail card grouping",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-psyi",
-   "evidence": "docs/craft-commerce-paired-observations-20261128.json case auction-sell; artifacts/survey-8409-j/cases/ah2-sell, ah2-status",
+   "evidence": "ref-sh3 pairs/sh3-59.png, ah-sell-20261028 r09/r24; Kuluu 334ddc38 (HEAD 4dc2b55d, merge cfb23d4f), baseline menu profile, 2026-11-30, artifacts/56mk-3cb8/kuluu-f3/ c6a, c1*",
    "identity": "november",
-   "reason": "Reference: Sell card at the lower left above chat, Sales Status empty card directly below the list. Kuluu: Sell card directly below the list, no Sales Status card.",
-   "reason_class": "needs-fix"
+   "reason": "Re-trial: Sell card at the lower left above the chat, Sales Status card below the list, in both."
   },
   {
    "family": "npc",
