@@ -49,7 +49,7 @@
     "ffxi-dat": 3,
     "ffxi-event": 1,
     "kuluu": 5,
-    "kuluu-render": 12,
+    "kuluu-render": 13,
     "kuluu-session": 5,
     "kuluu-snapshot": 1
    },
@@ -58,6 +58,7 @@
     "ffxi-dat/src/particle_gen.rs": 1,
     "ffxi-dat/src/scheduler.rs": 1,
     "ffxi-event/src/vm.rs": 1,
+    "kuluu-render/src/audio.rs": 1,
     "kuluu-render/src/byte_space_ui/bevy_phase_oracle.rs": 1,
     "kuluu-render/src/catalogue_art.rs": 1,
     "kuluu-render/src/combat_stance.rs": 1,
@@ -350,13 +351,13 @@
   "registration_calls": {
    "description": "Bevy registration calls in the four central registration files",
    "crates": {
-    "kuluu": 262,
+    "kuluu": 254,
     "kuluu-render": 177
    },
    "files": {
     "kuluu-render/src/hud/mod.rs": 68,
     "kuluu-render/src/lib.rs": 109,
-    "kuluu/src/view_native/mod.rs": 153,
+    "kuluu/src/view_native/mod.rs": 145,
     "kuluu/src/view_native/text_input/mod.rs": 109
    }
   }
