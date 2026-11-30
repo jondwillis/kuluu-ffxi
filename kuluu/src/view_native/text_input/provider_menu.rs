@@ -32,6 +32,7 @@ impl PluginGroup for NativeCommandMenuPlugins {
             .add(super::party_menu_input::PartyMenuInputPlugin)
             .add(super::search_menu::SearchMenuPlugin)
             .add(super::settings_menu::SettingsMenuPlugin)
+            .add(super::commands_row_memory::CommandsRowMemoryPlugin)
             .add(super::equipment_menu::EquipmentMenuPlugin)
             .add(super::inventory_menu::InventoryMenuPlugin)
             .add(kuluu_render::hud::world_commands::WorldCommandsPresentationPlugin)
