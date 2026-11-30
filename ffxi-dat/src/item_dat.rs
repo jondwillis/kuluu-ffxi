@@ -519,6 +519,9 @@ struct ItemStrings {
 pub enum LogArticle {
     A,
     An,
+    /// Paired equipment: the reference prints "caught a pair of rusty
+    /// leggings!" for log name "rusty leggings".
+    PairOf,
 }
 
 impl LogArticle {
@@ -526,6 +529,7 @@ impl LogArticle {
         match self {
             LogArticle::A => "a",
             LogArticle::An => "an",
+            LogArticle::PairOf => "a pair of",
         }
     }
 }
@@ -535,8 +539,8 @@ impl LogArticle {
 // LogNameSingular/LogNamePlural layout, verified against this install
 // (id 636 "Chamomile" logs as "sprig of chamomile", a distinct string).
 // Entry 1 holds a number, not text. In install 30261006_0 it is 0 where the
-// log name takes "a" and 1 where it takes "an"; 2 and 3 mark paired and suited
-// equipment, whose printed form is unobserved.
+// log name takes "a" and 1 where it takes "an"; 2 marks paired equipment, printed
+// with "a pair of"; 3 marks suited equipment, whose printed form is unobserved.
 const STRING_TABLE_ARTICLE: usize = 1;
 const STRING_TABLE_LOG_NAME: usize = 2;
 const STRING_TABLE_LOG_NAME_PLURAL: usize = 3;
@@ -591,6 +595,7 @@ fn parse_string_table(block: &[u8], table_off: usize, count: usize) -> Option<It
         .and_then(|word| match read_u32_le(word) {
             0 => Some(LogArticle::A),
             1 => Some(LogArticle::An),
+            2 => Some(LogArticle::PairOf),
             _ => None,
         });
     let (log_name, log_name_plural, description) = match count {
@@ -788,6 +793,19 @@ mod tests {
                 .superior_level,
             0
         );
+    }
+
+    #[test]
+    #[ignore = "requires the qualified November game install"]
+    fn installed_paired_equipment_takes_a_pair_of() {
+        let root = DatRoot::open(std::env::var_os("FFXI_DAT_PATH").expect("set FFXI_DAT_PATH"))
+            .unwrap()
+            .with_overlays(Vec::new());
+        let table = ItemTable::open_from_root(&root);
+        // Rusty leggings, which the reference fishing line names "a pair of
+        // rusty leggings".
+        assert_eq!(table.log_article(14117), Some(LogArticle::PairOf));
+        assert_eq!(table.lookup(14117).unwrap().log_name, "rusty leggings");
     }
 
     #[test]
