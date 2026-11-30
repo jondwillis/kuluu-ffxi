@@ -65,7 +65,6 @@ struct SurfaceKey {
     selected: Option<ConquestMarker>,
     current: Option<ConquestMarker>,
     current_locality: bool,
-    panel_on_left: bool,
 }
 
 #[derive(Component)]
@@ -313,7 +312,6 @@ fn sync_surface(
         current_locality: snapshot
             .zone_id
             .is_some_and(|zone| locations.localities.iter().any(|entry| entry.zone == zone)),
-        panel_on_left: map_view.cursor_screen().x >= 0.5 * aspect,
     };
     if surfaces.iter().all(|(_, surface)| surface.0 == key) && !surfaces.is_empty() {
         for mut node in &mut maps {
@@ -828,11 +826,10 @@ fn spawn_panel(commands: &mut Commands, key: &SurfaceKey) {
     if lines.is_empty() {
         return;
     }
-    let region = if key.panel_on_left {
-        HudRegion::LeftStack
-    } else {
-        HudRegion::RightMenus
-    };
+    // The reference keeps the panel at the right edge with the cursor in
+    // either half of the map. Whether it moves when the cursor sits under the
+    // panel is not observed.
+    let region = HudRegion::RightMenus;
     let indent = || Node {
         margin: UiRect::left(style::space::GUTTER.val()),
         ..default()
