@@ -9256,3 +9256,22 @@ fn login_conf_data_seeds_the_config_word_a_toggle_reads() {
     track_config_word(ffxi_proto::map::s2c::CONFIG_FLAGS, &0u32.to_le_bytes(), &mut word);
     assert!(FlagChange::Toggle.raises(ConfigFlag::HideHeadgear, word));
 }
+
+/// The refusal observed on the trial server (system message 2 after a 0x05E
+/// to a closed zone) answers the zone-line request; other system messages,
+/// such as the shutdown countdown (35), do not.
+#[test]
+fn only_a_zone_line_refusal_answers_a_pending_maprect() {
+    fn sysmes(opcode: u16, message_id: u16) -> bool {
+        let mut data = [0u8; 12];
+        data[8..10].copy_from_slice(&message_id.to_le_bytes());
+        is_zone_change_denial(&framing::SubPacket {
+            opcode,
+            sequence: 0,
+            data: &data,
+        })
+    }
+    assert!(sysmes(ffxi_proto::map::s2c::SYSTEMMES, 2));
+    assert!(!sysmes(ffxi_proto::map::s2c::SYSTEMMES, 35));
+    assert!(!sysmes(ffxi_proto::map::s2c::WPOS2, 2));
+}
