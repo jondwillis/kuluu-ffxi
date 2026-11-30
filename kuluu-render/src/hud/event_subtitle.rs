@@ -109,6 +109,7 @@ mod tests {
         app.insert_resource(state).insert_resource(HudHidden {
             manual: false,
             cutscene: cutscene_hidden,
+            zoning: false,
         });
         app.update();
         app

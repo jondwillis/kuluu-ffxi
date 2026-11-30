@@ -3138,6 +3138,8 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::EngagedBy { .. } => (),
         AgentEvent::TargetChanged { .. } => (),
         AgentEvent::ForcedMove { .. } => (),
+        AgentEvent::ZoneLineEntered { .. } => (),
+        AgentEvent::ZoneLineRefused { .. } => (),
         AgentEvent::SetFps { .. } => (),
         AgentEvent::TellReceived { .. } => (),
         AgentEvent::Reconnected { .. } => (),

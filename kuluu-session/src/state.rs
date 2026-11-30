@@ -2169,7 +2169,9 @@ impl SessionState {
             AgentEvent::SelfChatSource { .. }
             | AgentEvent::SelfBlueMagicSource { .. }
             | AgentEvent::BlueMagicContextStarted { .. }
-            | AgentEvent::BlueMagicContextEnded { .. } => false,
+            | AgentEvent::BlueMagicContextEnded { .. }
+            | AgentEvent::ZoneLineEntered { .. }
+            | AgentEvent::ZoneLineRefused => false,
             AgentEvent::Connected {
                 account_id,
                 char_id,
@@ -4465,6 +4467,17 @@ pub enum AgentEvent {
 
         duration_ms: u32,
     },
+
+    /// The local player crossed a zone line's trigger. The client holds the
+    /// player and fades out while the 0x05E request waits; the zone change or
+    /// a [`AgentEvent::ZoneLineRefused`] ends the hold.
+    ZoneLineEntered {
+        line_id: u32,
+    },
+
+    /// The server refused a zone-line request: s2c 0x053 message 0-4 ("You
+    /// could not enter the next area."), sent with a 0x065 position reset.
+    ZoneLineRefused,
 
     SetFps {
         max: u32,

@@ -4,17 +4,20 @@ use bevy::prelude::*;
 
 use crate::hud::layout::{HudLayoutNode, HudPlace};
 
-/// Two independent HUD suppressors, OR-ed by [`apply_hud_hidden`]: the player's
-/// own screenshot toggle must survive a cutscene taking and giving back the HUD.
+/// Independent HUD suppressors, OR-ed by [`apply_hud_hidden`]: the player's
+/// own screenshot toggle must survive a cutscene or a zone-line hold taking
+/// and giving back the HUD.
 #[derive(Resource, Default)]
 pub struct HudHidden {
     pub manual: bool,
     pub cutscene: bool,
+    /// A zone-line request is in flight (`crate::zone_line_hold`).
+    pub zoning: bool,
 }
 
 impl HudHidden {
     pub fn any(&self) -> bool {
-        self.manual || self.cutscene
+        self.manual || self.cutscene || self.zoning
     }
 }
 

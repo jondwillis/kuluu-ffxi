@@ -49,6 +49,8 @@ pub struct MoveEnvParams<'w, 's> {
     pub tracked: Res<'w, kuluu_render::scene::TrackedEntities>,
     /// Chocobo departures. A rider cannot move until its own has finished.
     pub departures: Option<Res<'w, kuluu_render::mount_departure::MountDepartures>>,
+    /// A crossed zone line awaiting the server's answer holds the player.
+    pub zone_line_hold: Option<Res<'w, kuluu_render::zone_line_hold::ZoneLineHold>>,
     /// The wire entity's link to its actor root: FfxiRenderActor lives on the
     /// root (ffxi_actor_render.rs spawn_live_actor), not on the tracked entity.
     pub roots: Query<'w, 's, &'static kuluu_render::ffxi_actor_render::FfxiRenderRoot>,
@@ -1294,7 +1296,14 @@ pub fn dispatch_movement_system(
         return;
     }
 
-    let dialog_driven = matches!(*mode, InputMode::Dialog(_)) || env.cutscene.holds_player();
+    // The reference also stops a player who has crossed a zone line, held keys
+    // and all, until the server answers the request.
+    let dialog_driven = matches!(*mode, InputMode::Dialog(_))
+        || env.cutscene.holds_player()
+        || env
+            .zone_line_hold
+            .as_deref()
+            .is_some_and(|hold| hold.holds_player());
     let snapshot_driven =
         snapshot_drives_movement(state.snapshot.current_goal.as_ref()) || dialog_driven;
     if snapshot_driven || prediction.snapshot_driven {
@@ -3409,6 +3418,36 @@ mod tests {
             (held - shoved).length() < 1e-3,
             "with the shove spent and the lock on, W moves nothing: {shoved:?} -> {held:?}"
         );
+    }
+
+    /// A crossed zone line holds the player while the request is in flight,
+    /// held run key and all, and lets go when the hold ends.
+    #[test]
+    fn a_zone_line_hold_stops_a_held_run() {
+        let mut drive = MoveDrive::new();
+        let generation = drive
+            .app
+            .world()
+            .resource::<SceneState>()
+            .snapshot
+            .zone_generation;
+        let mut hold = kuluu_render::zone_line_hold::ZoneLineHold::default();
+        hold.begin(7, generation);
+        drive.app.insert_resource(hold);
+        drive.press(KeyCode::KeyW);
+        let (_, before) = drive.tick();
+        let (_, after) = drive.tick();
+        assert!(
+            (after - before).length() < 1e-3,
+            "held: {before:?} -> {after:?}"
+        );
+        drive
+            .app
+            .insert_resource(kuluu_render::zone_line_hold::ZoneLineHold::default());
+        drive.tick();
+        let (_, from) = drive.tick();
+        let (_, to) = drive.tick();
+        assert!((to - from).length() > 0.01, "released: {from:?} -> {to:?}");
     }
 
     /// A refused zone line resets the player turned 180 degrees with the run

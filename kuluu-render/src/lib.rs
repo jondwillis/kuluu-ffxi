@@ -156,6 +156,7 @@ pub mod zone_clouds;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod zone_doors;
 pub mod zone_lines;
+pub mod zone_line_hold;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod zone_particles;
 #[cfg(not(target_arch = "wasm32"))]
@@ -616,7 +617,11 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             .init_resource::<ChatHistory>()
             .init_resource::<Bindings>()
             .init_resource::<CameraMode>()
-            .add_plugins((lock_on::LockOnPlugin, scene::EventTargetPlugin))
+            .add_plugins((
+                lock_on::LockOnPlugin,
+                scene::EventTargetPlugin,
+                zone_line_hold::ZoneLineHoldPlugin,
+            ))
             .init_resource::<ZoneLineState>()
             .init_resource::<GraphicsSettings>()
             .init_resource::<graphics_settings::FullscreenOverride>()

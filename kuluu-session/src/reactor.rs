@@ -190,6 +190,11 @@ fn snapshot_goal(goal: &Goal) -> ReactorGoalSnapshot {
 /// Attack with no reply at all, which is the case this bounds.
 const ENGAGE_ACCEPT_TIMEOUT: Duration = Duration::from_secs(2);
 
+/// How long the client holds a crossed zone line before its 0x05E goes out. In
+/// the pinned reference the request leaves 1.18-1.54 s after the trigger locks
+/// the player, as the screen's fade to black nears full black.
+pub const ZONE_LINE_REQUEST_DELAY: Duration = Duration::from_millis(1200);
+
 const FIELD_BAG_CONTAINERS: [u8; 4] = [0, 5, 6, 7];
 
 #[derive(Debug, Default)]
@@ -251,6 +256,10 @@ pub struct Reactor {
     /// Previous tick's position, the start of the swept-segment trigger test.
     zoneline_prev_pos: Option<Vec3>,
 
+    /// A crossed zone line waiting out [`ZONE_LINE_REQUEST_DELAY`] before its
+    /// 0x05E goes out: the line id and the time still to wait.
+    zoneline_request: Option<(u32, Duration)>,
+
     needs_zone_seed: bool,
 
     reactor_override: Option<ReactorOverride>,
@@ -289,6 +298,7 @@ impl Reactor {
             zoneline_rect_cache: None,
             zoneline_trigger_latched: None,
             zoneline_prev_pos: None,
+            zoneline_request: None,
             needs_zone_seed: false,
             reactor_override: None,
             target_locked: automates_player_input,
@@ -812,15 +822,21 @@ impl Reactor {
 
     /// Advance fishing with measured elapsed time; movement retains its configured step policy.
     pub fn tick_elapsed(&mut self, elapsed: Duration) -> TickOutput {
+        let request = self.advance_zoneline_request(elapsed);
         let mut out = if let Some(out) = self.tick_override() {
             out
         } else {
             let mut out = self.tick_goal();
-            if let Some(req) = self.check_zoneline_trigger() {
-                out.commands.push(req);
+            if self.zoneline_request.is_none() {
+                if let Some(line_id) = self.check_zoneline_trigger() {
+                    self.zoneline_request = Some((line_id, ZONE_LINE_REQUEST_DELAY));
+                    out.derived_events
+                        .push(AgentEvent::ZoneLineEntered { line_id });
+                }
             }
             out
         };
+        out.commands.extend(request);
         self.tick_fishing(&mut out, elapsed);
         out
     }
@@ -885,6 +901,7 @@ impl Reactor {
     /// presentation and input return to the world.
     fn revoke_session_bound_work(&mut self) -> Vec<AgentEvent> {
         self.reactor_override = None;
+        self.zoneline_request = None;
         self.fishing.abort();
         self.fishing_pending.clear();
         let (_, events) = self.translate_fishing(Vec::new());
@@ -910,7 +927,21 @@ impl Reactor {
         })
     }
 
-    fn check_zoneline_trigger(&mut self) -> Option<AgentCommand> {
+    /// Counts down a crossed line's wait and returns its 0x05E request once the
+    /// wait is over.
+    fn advance_zoneline_request(&mut self, elapsed: Duration) -> Option<AgentCommand> {
+        let (line_id, remaining) = self.zoneline_request.as_mut()?;
+        *remaining = remaining.saturating_sub(elapsed);
+        if !remaining.is_zero() {
+            return None;
+        }
+        let line_id = *line_id;
+        self.zoneline_request = None;
+        Some(AgentCommand::RequestZoneChange { line_id })
+    }
+
+    /// The zone line the player has just entered, if any.
+    fn check_zoneline_trigger(&mut self) -> Option<u32> {
         let zone_id = self.state.zone_id?;
         let player = self.self_pos();
         // Retail's CheckZoneLine sweeps last frame's committed telemetry
@@ -941,12 +972,8 @@ impl Reactor {
         let was = self.zoneline_trigger_latched;
         self.zoneline_trigger_latched = crossed;
         match (was, crossed) {
-            (None, Some(line_id)) => Some(AgentCommand::RequestZoneChange { line_id }),
-
-            (Some(prev), Some(line_id)) if prev != line_id => {
-                Some(AgentCommand::RequestZoneChange { line_id })
-            }
-
+            (None, Some(line_id)) => Some(line_id),
+            (Some(prev), Some(line_id)) if prev != line_id => Some(line_id),
             _ => None,
         }
     }
