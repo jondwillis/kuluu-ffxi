@@ -728,6 +728,12 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         ViewerPlugins::<NativeSource>::reference()
     } else {
         ViewerPlugins::<NativeSource>::default()
+    };
+    // Port addition: opt in with KULUU_POSITION_SUB_AREA=1. Neither profile selects it.
+    let viewer = if std::env::var("KULUU_POSITION_SUB_AREA").as_deref() == Ok("1") {
+        viewer.with_position_derived_sub_area_fallback()
+    } else {
+        viewer
     }
     .build();
     app.add_plugins(target_presentation_for(viewer, menu_profile));
