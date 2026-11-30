@@ -67,6 +67,60 @@ impl Harness {
         stack: &mut MenuStack,
         map_markers: Mut<MapMarkers>,
     ) -> Option<InputMode> {
+        // SettingsMenuPlugin runs before the shared menu and claims its keys.
+        if let super::super::settings_menu::SettingsKey::Claimed(next) =
+            super::super::settings_menu::settings_key(
+                key,
+                stack,
+                &self.dynamic,
+                &mut super::super::settings_menu::SettingsTargets {
+                    graphics: &mut self.graphics,
+                    owners: kuluu_render::EnhancedGraphicsOwners::all(),
+                    bindings: &mut self.bindings,
+                    keybinds_state: &mut self.keybinds_state,
+                    scene_state: &mut self.scene_state,
+                },
+            )
+        {
+            return next.map(|next| *next);
+        }
+        // InventoryMenuPlugin owns the Items window keys.
+        if let super::super::inventory_menu::InventoryKey::Claimed(next) =
+            super::super::inventory_menu::inventory_key(
+                key,
+                stack,
+                &mut super::super::inventory_menu::InventoryTargets {
+                    bindings: &self.bindings,
+                    dynamic: &self.dynamic,
+                    dlss_supported: self.graphics.dlss_supported,
+                    target_id: None,
+                    cmd_tx: &self.cmd_tx,
+                    item_boundary: None,
+                    scene_state: &mut self.scene_state,
+                    item_bag: &mut self.item_bag,
+                    item_menu_focus: &mut self.item_menu_focus,
+                    sort_options: &mut self.sort_options,
+                    item_viewport: &mut self.item_viewport,
+                },
+            )
+        {
+            return next.map(|next| *next);
+        }
+        // EquipmentMenuPlugin owns confirm on the Equipment levels.
+        if self.bindings.matches_logical(Action::NavConfirm, key)
+            && super::super::equipment_menu::confirm_equipment(
+                stack,
+                &mut super::super::equipment_menu::EquipmentSubmit {
+                    dynamic: &self.dynamic,
+                    scene_state: &mut self.scene_state,
+                    cmd_tx: &self.cmd_tx,
+                    target_id: None,
+                    item_boundary: None,
+                },
+            )
+        {
+            return None;
+        }
         handle_menu_key(
             key,
             key_code,
@@ -74,18 +128,13 @@ impl Harness {
             stack,
             &mut self.scene_state,
             &self.cmd_tx,
-            &mut self.keybinds_state,
             &mut self.graphics,
-            kuluu_render::EnhancedGraphicsOwners::all(),
             &mut self.hud_panels,
             &mut self.net_status,
             &mut self.audio_mute,
             &mut self.vana_clock,
             &mut self.vana_clock_visible,
-            &mut self.sort_options,
-            &mut self.item_menu_focus,
             &mut self.item_bag,
-            &mut self.item_viewport,
             &self.dynamic,
             None,
             kuluu_snapshot::Vec3::default(),
@@ -1209,18 +1258,65 @@ fn config_keys_cycle_radar_and_open_controls_without_changing_bindings() {
         world.resource_mut::<MapMarkers>(),
     );
     assert_eq!(stack.current().unwrap().kind, MenuKind::Controls);
-    assert_eq!(
-        resolve_menu_entry(MenuKind::Controls, "Compact 1"),
-        MenuDispatch::KeybindUpdate(KeybindUpdate::Preset(Preset::Compact1))
+    // Show current bindings lists them and keeps the Controls list open.
+    let show = (0..8)
+        .find(|&i| {
+            kuluu_render::hud::menu::entry_label(MenuKind::Controls, i, &harness.dynamic)
+                == "Show current bindings"
+        })
+        .expect("Show current bindings row");
+    stack.current_mut().unwrap().cursor = show;
+    let next = harness.key(
+        &Key::Enter,
+        KeyCode::Enter,
+        &mut stack,
+        world.resource_mut::<MapMarkers>(),
     );
+    assert!(next.is_none());
+    assert_eq!(stack.current().unwrap().kind, MenuKind::Controls);
 }
 
+/// Config categories: the port's Advanced row opens the native settings
+/// list, and Gamepad opens nothing and prints nothing
+/// (docs/config-page-observations.md).
 #[test]
-fn the_gamepad_config_row_opens_nothing_and_prints_nothing() {
-    assert_eq!(
-        resolve_menu_entry(MenuKind::ConfigCategories, "Gamepad"),
-        MenuDispatch::Inert
-    );
+fn config_categories_route_advanced_and_an_inert_gamepad_row() {
+    let mut harness = Harness::new();
+    let mut world = marker_world();
+    let row = |harness: &Harness, label: &str| {
+        (0..32)
+            .find(|&i| {
+                kuluu_render::hud::menu::entry_label(
+                    MenuKind::ConfigCategories,
+                    i,
+                    &harness.dynamic,
+                ) == label
+            })
+            .unwrap_or_else(|| panic!("{label} row"))
+    };
+    for (label, opens) in [
+        (
+            kuluu_render::hud::menu::CONFIG_ADVANCED,
+            Some(MenuKind::Config),
+        ),
+        ("Gamepad", None),
+    ] {
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::ConfigCategories);
+        stack.current_mut().unwrap().cursor = row(&harness, label);
+        harness.key(
+            &Key::Enter,
+            KeyCode::Enter,
+            &mut stack,
+            world.resource_mut::<MapMarkers>(),
+        );
+        assert_eq!(
+            stack.current().unwrap().kind,
+            opens.unwrap_or(MenuKind::ConfigCategories),
+            "{label}"
+        );
+    }
+    assert!(harness.scene_state.local_toasts.is_empty(), "no chat line");
 }
 
 /// kuluu-ce6z: the cursor is read from `stack.current()`, so writes must go

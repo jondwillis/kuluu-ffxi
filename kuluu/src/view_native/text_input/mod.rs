@@ -48,6 +48,15 @@ pub use party_menu_input::PartyMenuInputPlugin;
 mod search_menu;
 pub use search_menu::SearchMenuPlugin;
 
+mod settings_menu;
+pub use settings_menu::SettingsMenuPlugin;
+
+mod equipment_menu;
+pub use equipment_menu::EquipmentMenuPlugin;
+
+mod inventory_menu;
+pub use inventory_menu::InventoryMenuPlugin;
+
 pub mod text_tokens;
 pub use text_tokens::TextTokenPlugin;
 
@@ -201,14 +210,7 @@ pub struct SlashWriters<'w, 's> {
     pub lock_on: ResMut<'w, kuluu_render::LockOn>,
     pub assist_lock: Option<ResMut<'w, kuluu_render::lock_on::AssistLockRequest>>,
 
-
-    pub sort_options: ResMut<'w, kuluu_render::hud::item_detail::SortOptions>,
-
-    pub item_menu_focus: ResMut<'w, kuluu_render::hud::item_detail::ItemMenuFocus>,
-
     pub item_screen_container: ResMut<'w, kuluu_render::hud::item_screen::ItemScreenContainer>,
-
-    pub item_viewport: ResMut<'w, kuluu_render::hud::item_screen::ItemListViewport>,
 
     pub check_target: ResMut<'w, kuluu_render::hud::check_view::CheckTarget>,
 
@@ -359,7 +361,6 @@ pub(crate) fn text_input_system(
     mut events: KeyEventStreams,
     cmd_tx: Res<CommandTx>,
     mut bindings: ResMut<Bindings>,
-    mut keybinds_state: ResMut<KeybindsStateRes>,
     mut mode: ResMut<InputMode>,
     mut target: ResMut<Target>,
     mut scene_state: ResMut<SceneState>,
@@ -516,20 +517,13 @@ pub(crate) fn text_input_system(
                     stack,
                     &mut scene_state,
                     &cmd_tx.0,
-                    &mut keybinds_state,
                     &mut slash_writers.graphics,
-                    kuluu_render::EnhancedGraphicsOwners::of(
-                        slash_writers.graphics_owners.as_deref(),
-                    ),
                     &mut slash_writers.hud_panels,
                     &mut slash_writers.net_status_visible,
                     &mut slash_writers.audio_mute,
                     &mut slash_writers.vana_clock,
                     &mut slash_writers.vana_clock_visible,
-                    &mut slash_writers.sort_options,
-                    &mut slash_writers.item_menu_focus,
                     &mut slash_writers.item_screen_container,
-                    &mut slash_writers.item_viewport,
                     &dynamic_menu,
                     current_target,
                     self_pos,
@@ -2114,8 +2108,6 @@ pub struct MouseNavEvents<'w, 's> {
 pub fn mouse_nav_dispatch_system(
     mut events: MouseNavEvents,
     cmd_tx: Res<CommandTx>,
-    mut bindings: ResMut<Bindings>,
-    mut keybinds_state: ResMut<KeybindsStateRes>,
     mut mode: ResMut<InputMode>,
     target: Res<Target>,
     mut scene_state: ResMut<SceneState>,
@@ -2153,13 +2145,10 @@ pub fn mouse_nav_dispatch_system(
                 continue;
             }
             if let Some(next) = confirm_menu_at_cursor(
-                &mut bindings,
                 stack,
                 &mut scene_state,
                 &cmd_tx.0,
-                &mut keybinds_state,
                 &mut menu_writers.graphics,
-                kuluu_render::EnhancedGraphicsOwners::of(menu_writers.graphics_owners.as_deref()),
                 &mut menu_writers.hud_panels,
                 &mut menu_writers.net_status,
                 &mut menu_writers.audio_mute,
