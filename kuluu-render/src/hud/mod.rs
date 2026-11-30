@@ -435,16 +435,8 @@ impl Plugin for HudPlugin {
         // the drawn menu.
         app.add_systems(Update, menu::refresh_dynamic_menu_rows);
 
-        app.add_systems(
-            Update,
-            (
-                check_view::update_check_view,
-                bazaar_view::update_bazaar_view,
-                bazaar_view::update_bazaar_scrollbar.after(bazaar_view::update_bazaar_view),
-                // The Status menu state stays here; the panel draws from it.
-                status_panel::close_status_page_outside_status,
-            ),
-        );
+        // The Status menu state stays here; the panel draws from it.
+        app.add_systems(Update, status_panel::close_status_page_outside_status);
         // Map screen + minimap markers depend on `crate::minimap` (wasm-gated).
         #[cfg(not(target_arch = "wasm32"))]
         app.add_systems(
@@ -487,13 +479,6 @@ pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut
     app.add_systems(schedule.clone(), quick_commands::spawn_quick_commands);
     app.add_systems(schedule.clone(), spawn_bottom_left_stack);
 
-    app.add_systems(
-        schedule.clone(),
-        (
-            check_view::spawn_check_view,
-            bazaar_view::spawn_bazaar_view,
-        ),
-    );
     // Depends on `crate::minimap` (wasm-gated).
     #[cfg(not(target_arch = "wasm32"))]
     app.add_systems(schedule, map_screen::spawn_map_screen);

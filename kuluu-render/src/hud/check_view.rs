@@ -109,6 +109,29 @@ pub(crate) struct CheckWaresButton;
 #[derive(Component)]
 pub struct CheckView;
 
+/// Draws the /check window from [`CheckTarget`]. The HUD keeps the target
+/// and the input owner opens and closes it, so omitting this plugin leaves
+/// /check routing intact with no window.
+pub struct CheckViewPresentationPlugin {
+    spawn_schedule: bevy::ecs::schedule::InternedScheduleLabel,
+}
+
+impl CheckViewPresentationPlugin {
+    /// `schedule` spawns the window; the host despawns `InGameEntity` roots.
+    pub fn new(schedule: impl bevy::ecs::schedule::ScheduleLabel) -> Self {
+        Self {
+            spawn_schedule: schedule.intern(),
+        }
+    }
+}
+
+impl Plugin for CheckViewPresentationPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(self.spawn_schedule, spawn_check_view)
+            .add_systems(Update, update_check_view);
+    }
+}
+
 pub(crate) fn spawn_check_view(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     let placeholder = transparent_placeholder(&mut images);
 

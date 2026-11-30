@@ -136,6 +136,32 @@ const PRICE_COL_PX: f32 = 110.0;
 const GIL_BOX_PX: f32 = 116.0;
 const LIST_GAP_PX: f32 = 4.0;
 
+/// Draws another player's Bazaar list and its scrollbar from
+/// [`BazaarScreenState`]. The HUD keeps the state and the input owner drives
+/// it, so omitting this plugin leaves Bazaar routing intact with no window.
+pub struct BazaarViewPresentationPlugin {
+    spawn_schedule: bevy::ecs::schedule::InternedScheduleLabel,
+}
+
+impl BazaarViewPresentationPlugin {
+    /// `schedule` spawns the window; the host despawns `InGameEntity` roots.
+    pub fn new(schedule: impl bevy::ecs::schedule::ScheduleLabel) -> Self {
+        Self {
+            spawn_schedule: schedule.intern(),
+        }
+    }
+}
+
+impl Plugin for BazaarViewPresentationPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(self.spawn_schedule, spawn_bazaar_view)
+            .add_systems(
+                Update,
+                (update_bazaar_view, update_bazaar_scrollbar).chain(),
+            );
+    }
+}
+
 pub(crate) fn spawn_bazaar_view(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     let placeholder = transparent_placeholder(&mut images);
 
