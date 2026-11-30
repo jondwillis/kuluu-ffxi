@@ -361,7 +361,15 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     // straight to insert_resource further down. FFXI_FULLSCREEN env var still
     // wins — Direct-presentation diagnostics and remote-launch scripts rely on
     // it, and it shouldn't be overridden by whatever the last session saved.
-    let (loaded_graphics, graphics_store_obj) = crate::graphics_store::load_or_default();
+    let (mut loaded_graphics, graphics_store_obj) = crate::graphics_store::load_or_default();
+    // The baseline profile hides the Chat Layout row, so a layout saved by an
+    // Enhanced session must not reach it; the store writes that layout back.
+    let preserved_chat_layout = (menu_profile == CommandMenuProfile::Baseline).then(|| {
+        std::mem::replace(
+            &mut loaded_graphics.chat_layout,
+            kuluu_render::graphics_settings::ChatLayout::Unified,
+        )
+    });
 
     // FFXI_FULLSCREEN forces exclusive fullscreen so macOS presents Direct instead of Composited
     // (native ⌃⌘F stays Composited); the Metal HUD's Composited/Direct flag then isolates whether
@@ -623,6 +631,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     app.insert_resource(loaded_graphics);
     app.insert_resource(crate::graphics_store::GraphicsStateRes {
         store: graphics_store_obj,
+        preserved_chat_layout,
     });
     app.insert_resource(crate::marker_store::load_or_default());
     app.add_plugins(crate::item_order_store::ItemOrderStorePlugin);
