@@ -285,14 +285,6 @@ fn promote_awaited_quote(
     ))
 }
 
-/// The sell-list index of a pick, for restoring the cursor on back-out.
-fn sell_row_index(inv: &AuctionSellInventory, sell: &SellPick) -> usize {
-    inv.rows
-        .iter()
-        .position(|r| r.inv_slot == sell.inv_slot)
-        .unwrap_or(0)
-}
-
 /// Returns whether the command was accepted; a dropped one is reported.
 fn send(cmd_tx: &Sender<AgentCommand>, scene: &mut SceneState, cmd: AgentCommand) -> bool {
     match cmd_tx.try_send(cmd) {
@@ -416,8 +408,10 @@ fn nav_vertical(
         | AhScreen::BidConfirm { cursor, .. }
         | AhScreen::SellConfirm { cursor, .. }
         | AhScreen::PlaceConfirm { cursor, .. }
-        | AhScreen::CancelConfirm { cursor, .. } => *cursor = cursor.toggled(),
+        | AhScreen::StopSaleConfirm { cursor, .. } => *cursor = cursor.toggled(),
         AhScreen::SalesStatus { cursor } => *cursor = wrap(*cursor, auction::SALES_SLOTS),
+        // The cursor rests on a dim row too; Enter on it does nothing.
+        AhScreen::SaleMenu { cursor, .. } => *cursor = wrap(*cursor, auction::SALE_MENU_LEN),
     }
 }
 
@@ -451,7 +445,7 @@ fn nav_horizontal(
         | AhScreen::BidConfirm { cursor, .. }
         | AhScreen::SellConfirm { cursor, .. }
         | AhScreen::PlaceConfirm { cursor, .. }
-        | AhScreen::CancelConfirm { cursor, .. } => *cursor = cursor.toggled(),
+        | AhScreen::StopSaleConfirm { cursor, .. } => *cursor = cursor.toggled(),
         _ => {}
     }
 }
@@ -505,6 +499,12 @@ fn cancel(screen: &mut AuctionScreenState, inv: &AuctionSellInventory) -> Option
                 overlay: None,
             };
         }
+        // A listing's price history returns to the list, not the side menu.
+        AhScreen::History {
+            return_to: HistoryReturn::SalesStatus { slot },
+        } => {
+            screen.screen = AhScreen::SalesStatus { cursor: *slot };
+        }
         AhScreen::BidPrice { .. } => {
             screen.screen = AhScreen::Catalog {
                 cursor: screen.catalog_cursor,
@@ -529,7 +529,7 @@ fn cancel(screen: &mut AuctionScreenState, inv: &AuctionSellInventory) -> Option
         AhScreen::SellPrice { sell, .. } => {
             screen.awaiting_quote = false;
             screen.screen = AhScreen::SellList {
-                cursor: sell_row_index(inv, sell),
+                cursor: inv.row_of(sell),
             };
         }
         AhScreen::FeeConfirm {
@@ -541,7 +541,7 @@ fn cancel(screen: &mut AuctionScreenState, inv: &AuctionSellInventory) -> Option
             screen.screen = AhScreen::SellPrice {
                 sell: *sell,
                 stack: *stack,
-                spinner: DigitSpinner::with_value(auction::PRICE_CAP, *price),
+                spinner: DigitSpinner::price_set_with_value(auction::PRICE_CAP, *price),
             };
         }
         AhScreen::PlaceConfirm {
@@ -550,13 +550,18 @@ fn cancel(screen: &mut AuctionScreenState, inv: &AuctionSellInventory) -> Option
             screen.screen = AhScreen::SellPrice {
                 sell: *sell,
                 stack: *stack,
-                spinner: DigitSpinner::with_value(auction::PRICE_CAP, *price),
+                spinner: DigitSpinner::price_set_with_value(auction::PRICE_CAP, *price),
             };
         }
         AhScreen::SalesStatus { .. } => {
             screen.screen = AhScreen::Root { cursor: 2 };
         }
-        AhScreen::CancelConfirm { slot, .. } => {
+        AhScreen::SaleMenu { slot, cursor } => {
+            screen.sale_menu_cursor = *cursor;
+            screen.screen = AhScreen::SalesStatus { cursor: *slot };
+        }
+        // Escape on the question has not been observed; it answers like No.
+        AhScreen::StopSaleConfirm { slot, .. } => {
             screen.screen = AhScreen::SalesStatus { cursor: *slot };
         }
     }
@@ -784,7 +789,12 @@ pub(super) fn auction_confirm(
             stack,
             spinner,
         } => {
+            // The reference returns to the item list on a price of 0.
             if spinner.value == 0 {
+                screen.awaiting_quote = false;
+                screen.screen = AhScreen::SellList {
+                    cursor: inv.row_of(&sell),
+                };
                 return None;
             }
             // The reference asks Sell/Cancel first, on Cancel; no packet yet
@@ -807,7 +817,7 @@ pub(super) fn auction_confirm(
             screen.screen = AhScreen::SellPrice {
                 sell,
                 stack,
-                spinner: DigitSpinner::with_value(auction::PRICE_CAP, price),
+                spinner: DigitSpinner::price_set_with_value(auction::PRICE_CAP, price),
             };
             if cursor == YesNo::Yes {
                 // A dropped request leaves nothing to wait for; Enter retries it.
@@ -842,7 +852,7 @@ pub(super) fn auction_confirm(
                 screen.screen = AhScreen::SellPrice {
                     sell,
                     stack,
-                    spinner: DigitSpinner::with_value(auction::PRICE_CAP, price),
+                    spinner: DigitSpinner::price_set_with_value(auction::PRICE_CAP, price),
                 };
             }
         },
@@ -862,40 +872,64 @@ pub(super) fn auction_confirm(
                 screen.screen = AhScreen::SellPrice {
                     sell,
                     stack,
-                    spinner: DigitSpinner::with_value(auction::PRICE_CAP, price),
+                    spinner: DigitSpinner::price_set_with_value(auction::PRICE_CAP, price),
                 };
             }
         },
         AhScreen::SalesStatus { cursor } => {
-            if scene_state
-                .snapshot
-                .auction
-                .sales_status
-                .get(cursor)
-                .and_then(|s| s.as_ref())
-                .is_some()
+            if auction::sale_in_slot(&scene_state.snapshot, cursor)
+                .is_some_and(auction::market::sale_menu_opens)
             {
-                // The reference Stop Sale prompt opens on No
-                // (kuluu-next-dth, ah-sell-20261028 r26).
-                screen.screen = AhScreen::CancelConfirm {
+                screen.screen = AhScreen::SaleMenu {
                     slot: cursor,
+                    cursor: screen.sale_menu_cursor,
+                };
+            }
+        }
+        AhScreen::SaleMenu { slot, cursor } => {
+            screen.sale_menu_cursor = cursor;
+            let snap = &scene_state.snapshot;
+            let Some(sale) = auction::sale_in_slot(snap, slot).copied() else {
+                // The listing left while the menu was open.
+                screen.screen = AhScreen::SalesStatus { cursor: slot };
+                return None;
+            };
+            // A dim row does nothing and sends nothing.
+            if !auction::SaleMenuRows::of(&sale, snap.zone_id).enabled(cursor) {
+                return None;
+            }
+            if cursor == auction::SALE_MENU_PRICE_HISTORY {
+                send(
+                    cmd_tx,
+                    scene_state,
+                    AgentCommand::AhHistory {
+                        item_id: sale.item_no,
+                        stack: sale.quantity > 1,
+                    },
+                );
+                screen.screen = AhScreen::History {
+                    return_to: HistoryReturn::SalesStatus { slot },
+                };
+            } else {
+                // The reference Stop Sale question opens on No.
+                screen.screen = AhScreen::StopSaleConfirm {
+                    slot,
                     cursor: YesNo::No,
                 };
             }
         }
-        AhScreen::CancelConfirm { slot, cursor } => match cursor {
-            YesNo::Yes => {
+        AhScreen::StopSaleConfirm { slot, cursor } => {
+            if cursor == YesNo::Yes {
                 send(
                     cmd_tx,
                     scene_state,
                     AgentCommand::AhCancelSale { slot: slot as u8 },
                 );
-                screen.screen = AhScreen::SalesStatus { cursor: slot };
             }
-            YesNo::No => {
-                screen.screen = AhScreen::SalesStatus { cursor: slot };
-            }
-        },
+            // Both answers return to the list; the cleared slot then shows
+            // the empty-list line.
+            screen.screen = AhScreen::SalesStatus { cursor: slot };
+        }
     }
     None
 }
@@ -931,7 +965,7 @@ fn open_sell_price(
     screen.screen = AhScreen::SellPrice {
         sell,
         stack,
-        spinner: DigitSpinner::new(auction::PRICE_CAP),
+        spinner: DigitSpinner::price_set(auction::PRICE_CAP),
     };
 }
 
@@ -1405,6 +1439,189 @@ mod tests {
         ));
         assert!(rx.try_recv().is_err());
         assert!(screen.awaiting_quote);
+    }
+
+    /// Enter on a price of 0 returns to the item list on the picked row and
+    /// sends nothing.
+    #[test]
+    fn price_set_enter_at_zero_returns_to_the_item_list() {
+        let (mut screen, mut scene, inv, tx, mut rx) = fixture();
+        screen.screen = AhScreen::SellPrice {
+            sell: SellPick {
+                inv_slot: 2,
+                item_no: 5000,
+                quantity: 1,
+            },
+            stack: false,
+            spinner: DigitSpinner::price_set(auction::PRICE_CAP),
+        };
+        auction_confirm(&mut screen, &mut scene, &inv, &tx);
+        assert_eq!(screen.screen, AhScreen::SellList { cursor: 1 });
+        assert!(rx.try_recv().is_err());
+    }
+
+    /// Price Set opens the reference Price Set field, and every return to it
+    /// keeps that mode.
+    #[test]
+    fn the_sell_price_field_uses_the_price_set_spinner() {
+        use kuluu_render::hud::digit_spinner::SpinnerMode;
+        let (mut screen, mut scene, inv, tx, _rx) = fixture();
+        screen.screen = AhScreen::SellList { cursor: 1 };
+        auction_confirm(&mut screen, &mut scene, &inv, &tx);
+        let AhScreen::SellPrice { spinner, .. } = &mut screen.screen else {
+            panic!("expected price set");
+        };
+        assert_eq!(spinner.mode, SpinnerMode::PriceSet);
+        spinner.right();
+        spinner.up();
+        auction_confirm(&mut screen, &mut scene, &inv, &tx);
+        cancel(&mut screen, &inv);
+        assert!(matches!(
+            &screen.screen,
+            AhScreen::SellPrice { spinner, .. }
+                if spinner.mode == SpinnerMode::PriceSet && spinner.value == 1
+        ));
+    }
+
+    const SOUTHERN_SANDORIA: u16 = 230;
+    const LA_THEINE: u16 = 102;
+
+    /// Sales Status with one market-4 listing in slot 2, in `zone`.
+    fn sales_fixture(
+        zone: u16,
+    ) -> (
+        AuctionScreenState,
+        SceneState,
+        AuctionSellInventory,
+        Sender<AgentCommand>,
+        mpsc::Receiver<AgentCommand>,
+    ) {
+        let (mut screen, mut scene, inv, tx, rx) = fixture();
+        scene.snapshot.zone_id = Some(zone);
+        scene.snapshot.auction.sales_status[2] = Some(kuluu_snapshot::AhSaleStatus {
+            stat: ffxi_proto::decode::AUCTION_SALE_STAT_LISTED,
+            item_no: 4148,
+            quantity: 1,
+            price: 5,
+            market_no: 4,
+            timestamp: 0,
+        });
+        screen.screen = AhScreen::SalesStatus { cursor: 2 };
+        (screen, scene, inv, tx, rx)
+    }
+
+    #[test]
+    fn a_listing_opens_its_side_menu_and_escape_walks_back_to_closed() {
+        let (mut screen, mut scene, inv, tx, mut rx) = sales_fixture(SOUTHERN_SANDORIA);
+        auction_confirm(&mut screen, &mut scene, &inv, &tx);
+        assert_eq!(screen.screen, AhScreen::SaleMenu { slot: 2, cursor: 0 });
+        nav_vertical(&mut screen, &scene, &inv, false);
+        assert_eq!(screen.screen, AhScreen::SaleMenu { slot: 2, cursor: 1 });
+        assert!(cancel(&mut screen, &inv).is_none());
+        assert_eq!(screen.screen, AhScreen::SalesStatus { cursor: 2 });
+        assert!(cancel(&mut screen, &inv).is_none());
+        assert_eq!(screen.screen, AhScreen::Root { cursor: 2 });
+        assert!(matches!(cancel(&mut screen, &inv), Some(InputMode::World)));
+        assert!(rx.try_recv().is_err(), "walking the menus sends nothing");
+    }
+
+    #[test]
+    fn the_side_menu_reopens_on_its_last_used_row() {
+        let (mut screen, mut scene, inv, tx, _rx) = sales_fixture(SOUTHERN_SANDORIA);
+        auction_confirm(&mut screen, &mut scene, &inv, &tx);
+        nav_vertical(&mut screen, &scene, &inv, false);
+        cancel(&mut screen, &inv);
+        auction_confirm(&mut screen, &mut scene, &inv, &tx);
+        assert_eq!(screen.screen, AhScreen::SaleMenu { slot: 2, cursor: 1 });
+    }
+
+    #[test]
+    fn an_empty_slot_or_a_listing_not_on_sale_opens_no_side_menu() {
+        let (mut screen, mut scene, inv, tx, _rx) = sales_fixture(SOUTHERN_SANDORIA);
+        screen.screen = AhScreen::SalesStatus { cursor: 0 };
+        auction_confirm(&mut screen, &mut scene, &inv, &tx);
+        assert_eq!(screen.screen, AhScreen::SalesStatus { cursor: 0 });
+        if let Some(sale) = scene.snapshot.auction.sales_status[2].as_mut() {
+            sale.stat += 1;
+        }
+        screen.screen = AhScreen::SalesStatus { cursor: 2 };
+        auction_confirm(&mut screen, &mut scene, &inv, &tx);
+        assert_eq!(screen.screen, AhScreen::SalesStatus { cursor: 2 });
+    }
+
+    /// In a zone of another market both rows are dim: Enter does nothing and
+    /// sends nothing.
+    #[test]
+    fn dim_side_menu_rows_are_inert_in_another_market() {
+        let (mut screen, mut scene, inv, tx, mut rx) = sales_fixture(LA_THEINE);
+        for row in [0, 1] {
+            screen.screen = AhScreen::SaleMenu {
+                slot: 2,
+                cursor: row,
+            };
+            auction_confirm(&mut screen, &mut scene, &inv, &tx);
+            assert_eq!(
+                screen.screen,
+                AhScreen::SaleMenu {
+                    slot: 2,
+                    cursor: row
+                }
+            );
+        }
+        assert!(rx.try_recv().is_err());
+    }
+
+    #[test]
+    fn stop_sale_asks_on_no_and_only_yes_sends_one_cancel() {
+        let (mut screen, mut scene, inv, tx, mut rx) = sales_fixture(SOUTHERN_SANDORIA);
+        screen.screen = AhScreen::SaleMenu { slot: 2, cursor: 1 };
+        auction_confirm(&mut screen, &mut scene, &inv, &tx);
+        assert_eq!(
+            screen.screen,
+            AhScreen::StopSaleConfirm {
+                slot: 2,
+                cursor: YesNo::No
+            }
+        );
+        auction_confirm(&mut screen, &mut scene, &inv, &tx);
+        assert_eq!(screen.screen, AhScreen::SalesStatus { cursor: 2 });
+        assert!(rx.try_recv().is_err(), "No keeps the listing");
+
+        auction_confirm(&mut screen, &mut scene, &inv, &tx);
+        auction_confirm(&mut screen, &mut scene, &inv, &tx);
+        nav_horizontal(&mut screen, &scene, &inv, true);
+        auction_confirm(&mut screen, &mut scene, &inv, &tx);
+        assert_eq!(
+            rx.try_recv().ok(),
+            Some(AgentCommand::AhCancelSale { slot: 2 })
+        );
+        assert!(rx.try_recv().is_err(), "exactly one cancel");
+        assert_eq!(screen.screen, AhScreen::SalesStatus { cursor: 2 });
+        assert!(scene.local_toasts.is_empty(), "no log line");
+    }
+
+    #[test]
+    fn price_history_from_the_side_menu_returns_to_the_list() {
+        let (mut screen, mut scene, inv, tx, mut rx) = sales_fixture(SOUTHERN_SANDORIA);
+        screen.screen = AhScreen::SaleMenu { slot: 2, cursor: 0 };
+        auction_confirm(&mut screen, &mut scene, &inv, &tx);
+        assert_eq!(
+            rx.try_recv().ok(),
+            Some(AgentCommand::AhHistory {
+                item_id: 4148,
+                stack: false
+            })
+        );
+        assert_eq!(
+            screen.screen,
+            AhScreen::History {
+                return_to: HistoryReturn::SalesStatus { slot: 2 }
+            }
+        );
+        cancel(&mut screen, &inv);
+        assert_eq!(screen.screen, AhScreen::SalesStatus { cursor: 2 });
+        cancel(&mut screen, &inv);
+        assert_eq!(screen.screen, AhScreen::Root { cursor: 2 });
     }
 
     /// A dropped AhSell must not leave Price Set waiting for a quote that was

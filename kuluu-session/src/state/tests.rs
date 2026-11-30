@@ -2228,6 +2228,7 @@ fn auction_sell_quote_sales_slots_and_zone_reset() {
         item_no: 4570,
         quantity: 12,
         price: 1180,
+        market_no: 4,
         timestamp: 0,
     };
     s.apply_event(&AgentEvent::AuctionSalesSlot {

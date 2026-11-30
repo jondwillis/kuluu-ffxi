@@ -268,6 +268,7 @@ fn auction_to_wire(a: &crate::state::AuctionState) -> wire::AuctionUi {
                 item_no: s.item_no,
                 quantity: s.quantity,
                 price: s.price,
+                market_no: s.market_no,
                 timestamp: s.timestamp,
             })
         }),
@@ -1972,6 +1973,7 @@ mod tests {
             item_no: 4570,
             quantity: 12,
             price: 1_180,
+            market_no: 4,
             timestamp: 1_700_000_100,
         });
         s.auction = AuctionState {

@@ -564,40 +564,428 @@ fn help_bar_reports_busy_spinner() {
     assert!(hint.contains(BUSY_PLACING_BID));
 }
 
-#[test]
-fn sell_rows_list_every_item_and_dim_locked_and_noauction() {
+fn inventory_snapshot(items: &[(u8, u16, bool)]) -> SceneSnapshot {
     use kuluu_snapshot::{ContainerView, InventoryItem};
     let inv = ffxi_proto::map::container::LOC_INVENTORY;
-    let item = |index: u8, item_no: u16, locked: bool| InventoryItem {
-        container: inv,
-        index,
-        item_no,
-        quantity: 1,
-        locked,
-        unselectable: false,
-        charges_remaining: None,
-        next_use_vana_ts: None,
-        use_delay_end_vana_ts: None,
-        ready: None,
-        bazaar_price: 0,
-    };
-    let snap = SceneSnapshot {
+    SceneSnapshot {
         containers: vec![ContainerView {
             id: inv,
             capacity: 30,
-            items: vec![
-                item(0, ffxi_proto::map::GIL_ITEM_NO, false),
-                item(1, 4570, false),
-                item(2, 4571, true),
-                // Item 1 carries @FLAG_NOAUCTION in item_basic.sql.
-                item(3, 1, false),
-            ],
+            items: items
+                .iter()
+                .map(|&(index, item_no, locked)| InventoryItem {
+                    container: inv,
+                    index,
+                    item_no,
+                    quantity: 1,
+                    locked,
+                    unselectable: false,
+                    charges_remaining: None,
+                    next_use_vana_ts: None,
+                    use_delay_end_vana_ts: None,
+                    ready: None,
+                    bazaar_price: 0,
+                })
+                .collect(),
         }],
         ..Default::default()
-    };
-    let rows: Vec<_> = build_sell_rows(&snap)
+    }
+}
+
+fn sellable(snap: &SceneSnapshot, facts: &HashMap<u16, ItemFacts>) -> Vec<(u16, bool)> {
+    build_sell_rows(snap, facts)
         .iter()
         .map(|r| (r.item_no, r.sellable))
-        .collect();
-    assert_eq!(rows, [(4570, true), (4571, false), (1, false)]);
+        .collect()
+}
+
+#[test]
+fn sell_rows_list_every_item_and_dim_locked_and_noauction() {
+    let snap = inventory_snapshot(&[
+        (0, ffxi_proto::map::GIL_ITEM_NO, false),
+        (1, 4570, false),
+        (2, 4571, true),
+        // Item 1 carries @FLAG_NOAUCTION in item_basic.sql.
+        (3, 1, false),
+    ]);
+    assert_eq!(
+        sellable(&snap, &HashMap::new()),
+        [(4570, true), (4571, false), (1, false)]
+    );
+}
+
+/// Each row dims on its own properties: an equipped slot and the linkshell
+/// family dim even when the slot status is plain, and the item DAT's
+/// no-auction flag decides once the DAT has been read.
+#[test]
+fn sell_rows_dim_equipped_slots_linkshells_and_the_dat_no_auction_flag() {
+    let mut snap = inventory_snapshot(&[
+        (1, 4570, false),
+        (2, 513, false),
+        (3, 515, false),
+        (4, 4148, false),
+        (5, 1, false),
+    ]);
+    snap.equipped_refs[2] = Some(kuluu_snapshot::EquippedRef {
+        container: ffxi_proto::map::container::LOC_INVENTORY,
+        container_index: 1,
+    });
+    assert_eq!(
+        sellable(&snap, &HashMap::new()),
+        [
+            (4570, false),
+            (513, false),
+            (515, false),
+            (4148, true),
+            (1, false)
+        ]
+    );
+    let facts = HashMap::from([
+        (
+            4148,
+            ItemFacts {
+                flags: Some(0x0040),
+                ..Default::default()
+            },
+        ),
+        (
+            1,
+            ItemFacts {
+                flags: Some(0),
+                ..Default::default()
+            },
+        ),
+    ]);
+    assert_eq!(
+        sellable(&snap, &facts),
+        [
+            (4570, false),
+            (513, false),
+            (515, false),
+            (4148, false),
+            (1, true)
+        ]
+    );
+}
+
+// ---------------------------------------------------------------------------
+// Sales Status side menu
+// ---------------------------------------------------------------------------
+
+const SOUTHERN_SANDORIA: u16 = 230;
+const LA_THEINE: u16 = 102;
+
+fn listing_snapshot(zone: u16) -> SceneSnapshot {
+    let mut snap = SceneSnapshot {
+        zone_id: Some(zone),
+        ..Default::default()
+    };
+    snap.auction.sales_status[0] = Some(kuluu_snapshot::AhSaleStatus {
+        stat: ffxi_proto::decode::AUCTION_SALE_STAT_LISTED,
+        item_no: 4148,
+        quantity: 1,
+        price: 5,
+        market_no: 4,
+        timestamp: 0,
+    });
+    snap
+}
+
+fn screen(at: AhScreen) -> AuctionScreenState {
+    let mut state = AuctionScreenState::default();
+    state.open();
+    state.screen = at;
+    state
+}
+
+fn model_of(state: &AuctionScreenState, snap: &SceneSnapshot) -> FrameModel {
+    frame_model(state, snap, &AuctionSellInventory::default(), None)
+}
+
+#[test]
+fn sales_status_names_are_green_in_the_listing_market_and_grey_elsewhere() {
+    let state = screen(AhScreen::SalesStatus { cursor: 0 });
+    for (zone, want) in [(SOUTHERN_SANDORIA, theme::GOOD), (LA_THEINE, theme::MUTED)] {
+        let model = model_of(&state, &listing_snapshot(zone));
+        let (text, color, _) = text_value(Role::ListRowText(0), &model, "", &[]);
+        assert!(!text.is_empty());
+        assert_eq!(color, want, "zone {zone}");
+        assert_eq!(model.card, Some(CardPlace::BelowList));
+        assert_eq!(model.detail, Some(4148));
+    }
+}
+
+#[test]
+fn the_side_menu_offers_price_history_and_stop_sale_over_the_list() {
+    let state = screen(AhScreen::SaleMenu { slot: 0, cursor: 0 });
+    let snap = listing_snapshot(SOUTHERN_SANDORIA);
+    let model = model_of(&state, &snap);
+    let dock = model.dock.as_ref().expect("side menu");
+    assert_eq!(dock.title, AH_ROOT_TITLE);
+    assert_eq!(dock.rows, [ITEM_MENU_PRICE_HISTORY, ITEM_MENU_STOP_SALE]);
+    assert_eq!(dock.cursor, Some(0));
+    assert!(dock.disabled.is_empty());
+    assert!(
+        model.list.visible && !model.list.focused,
+        "the list stays drawn without its bar"
+    );
+    assert_eq!(model.card, Some(CardPlace::BelowList));
+    assert_eq!(mode_label(&state), "Auction");
+    let inv = AuctionSellInventory::default();
+    assert_eq!(
+        help_bar_content(&state, &snap, &inv).1,
+        "View recent sales data for this merchandise."
+    );
+    let stop = screen(AhScreen::SaleMenu { slot: 0, cursor: 1 });
+    assert_eq!(
+        help_bar_content(&stop, &snap, &inv).1,
+        "Merchandise currently on auction. Press the confirm button to remove from auction."
+    );
+}
+
+#[test]
+fn a_listing_of_another_market_dims_both_rows_and_explains_stop_sale() {
+    let snap = listing_snapshot(LA_THEINE);
+    let inv = AuctionSellInventory::default();
+    let ph = screen(AhScreen::SaleMenu { slot: 0, cursor: 0 });
+    let model = model_of(&ph, &snap);
+    assert_eq!(model.dock.as_ref().unwrap().disabled, [0, 1]);
+    assert_eq!(
+        help_bar_content(&ph, &snap, &inv).1,
+        "View recent sales data for this merchandise."
+    );
+    let stop = screen(AhScreen::SaleMenu { slot: 0, cursor: 1 });
+    assert_eq!(
+        help_bar_content(&stop, &snap, &inv).1,
+        "This merchandise is on auction in another country and cannot be removed from auction here."
+    );
+    let list = dock_list(model.dock.as_ref().unwrap());
+    assert!(list.rows.iter().all(|row| !row.enabled));
+}
+
+#[test]
+fn the_stop_sale_question_names_no_item_and_keeps_the_list_and_card() {
+    let state = screen(AhScreen::StopSaleConfirm {
+        slot: 0,
+        cursor: YesNo::No,
+    });
+    let snap = listing_snapshot(SOUTHERN_SANDORIA);
+    let model = model_of(&state, &snap);
+    let confirm = model.confirm.as_ref().expect("question");
+    assert_eq!(confirm.text, "Remove merchandise from auction?");
+    assert_eq!(confirm.cursor, YesNo::No);
+    assert_eq!(confirm.labels, [CONFIRM_YES, CONFIRM_NO]);
+    assert!(model.list.visible && !model.list.focused);
+    assert_eq!(
+        (model.detail, model.card),
+        (Some(4148), Some(CardPlace::BelowList))
+    );
+    let dock = model.dock.as_ref().unwrap();
+    assert_eq!((dock.cursor, dock.active_tab), (None, Some(2)));
+    let (title, help) = help_bar_content(&state, &snap, &AuctionSellInventory::default());
+    assert_eq!((title.as_str(), help.as_str()), ("Auction", ""));
+}
+
+/// After a removal the list keeps its slot rows with the cursor bar, the
+/// pink empty line and an empty card.
+#[test]
+fn an_emptied_sales_status_keeps_its_slots_card_and_pink_line() {
+    let state = screen(AhScreen::SalesStatus { cursor: 0 });
+    let snap = SceneSnapshot::default();
+    let model = model_of(&state, &snap);
+    assert_eq!(model.list.rows.len(), SALES_SLOTS);
+    assert!(model.list.focused && model.list.rows[0].is_cursor);
+    assert_eq!(model.list.empty_text, SALES_STATUS_EMPTY);
+    let (_, color, _) = text_value(Role::ListEmpty, &model, "", &[]);
+    assert_eq!(color, STACK_ROW_NAME);
+    assert_eq!(
+        (model.detail, model.card),
+        (None, Some(CardPlace::BelowList))
+    );
+}
+
+#[test]
+fn a_listings_price_history_keeps_the_auction_title_and_root_menu() {
+    let state = screen(AhScreen::History {
+        return_to: HistoryReturn::SalesStatus { slot: 0 },
+    });
+    let mut snap = listing_snapshot(SOUTHERN_SANDORIA);
+    snap.auction.history = kuluu_snapshot::AuctionHistory::Empty(kuluu_snapshot::AhHistoryView {
+        item_id: 4148,
+        category: 33,
+        ..Default::default()
+    });
+    let model = model_of(&state, &snap);
+    assert_eq!(mode_label(&state), "Auction");
+    let dock = model.dock.as_ref().unwrap();
+    assert_eq!((dock.cursor, dock.active_tab), (None, Some(2)));
+    let hist = model.hist.as_ref().expect("history panel");
+    assert!(hist.header.is_none());
+    let (text, _, _) = text_value(Role::HistRow(0), &model, "", &[]);
+    assert_eq!(text, HISTORY_EMPTY);
+    assert_eq!(model.detail, Some(4148));
+    assert_eq!(
+        help_bar_content(&state, &snap, &AuctionSellInventory::default()).1,
+        HELP_HISTORY_TABLE
+    );
+}
+
+// ---------------------------------------------------------------------------
+// Price Set history panel
+// ---------------------------------------------------------------------------
+
+fn antidote_sales() -> Vec<AhSaleView> {
+    vec![
+        AhSaleView {
+            price: 95,
+            sell_date: 1_764_484_920,
+            seller: "Surveythrr".into(),
+            buyer: "Surveyfour".into(),
+        },
+        AhSaleView {
+            price: 120,
+            sell_date: 1_764_483_120,
+            seller: "Surveyfour".into(),
+            buyer: "Surveythrr".into(),
+        },
+    ]
+}
+
+fn price_set_state() -> AuctionScreenState {
+    screen(AhScreen::SellPrice {
+        sell: SellPick {
+            inv_slot: 4,
+            item_no: 4148,
+            quantity: 1,
+        },
+        stack: false,
+        spinner: DigitSpinner::price_set(PRICE_CAP),
+    })
+}
+
+#[test]
+fn price_set_history_has_no_title_and_heads_its_sales_older_first() {
+    let state = price_set_state();
+    let mut snap = SceneSnapshot::default();
+    snap.auction.history = kuluu_snapshot::AuctionHistory::Entries(kuluu_snapshot::AhHistoryView {
+        item_id: 4148,
+        stack: false,
+        open_listings: 0,
+        category: 33,
+        sales: antidote_sales(),
+    });
+    let model = model_of(&state, &snap);
+    let hist = model.hist.as_ref().expect("history panel");
+    let (name, count) = hist.header.clone().expect("header above the sales");
+    assert!(name.starts_with("Medicines :"), "{name}");
+    assert!(name.ends_with(&item_name(4148)), "{name}");
+    assert_eq!(count, "[0]");
+    let prices: Vec<u32> = hist.rows.iter().map(|sale| sale.price).collect();
+    assert_eq!(prices, [120, 95], "the older sale comes first");
+    assert_eq!(text_value(Role::HistHeaderCount, &model, "", &[]).0, "[0]");
+    assert_eq!(mode_label(&state), "Price Set");
+}
+
+#[test]
+fn price_set_history_without_sales_shows_only_the_empty_line() {
+    let state = price_set_state();
+    let mut snap = SceneSnapshot::default();
+    snap.auction.history = kuluu_snapshot::AuctionHistory::Empty(kuluu_snapshot::AhHistoryView {
+        item_id: 4148,
+        category: 33,
+        ..Default::default()
+    });
+    let model = model_of(&state, &snap);
+    assert!(model.hist.as_ref().unwrap().header.is_none());
+    assert_eq!(text_value(Role::HistHeader, &model, "", &[]).0, "");
+    assert_eq!(
+        text_value(Role::HistRow(0), &model, "", &[]).0,
+        HISTORY_EMPTY
+    );
+    assert_eq!(model.card, None, "Price Set draws no item card");
+}
+
+/// The Bid-side Price History keeps its form: the title in the mode label and
+/// no header over the rows.
+#[test]
+fn bid_price_history_keeps_its_title_and_has_no_header() {
+    let state = screen(AhScreen::History {
+        return_to: HistoryReturn::Catalog,
+    });
+    let mut snap = SceneSnapshot::default();
+    snap.auction.history = kuluu_snapshot::AuctionHistory::Entries(kuluu_snapshot::AhHistoryView {
+        item_id: 4148,
+        category: 33,
+        sales: antidote_sales(),
+        ..Default::default()
+    });
+    let model = model_of(&state, &snap);
+    assert_eq!(mode_label(&state), "Price History");
+    assert!(model.hist.as_ref().unwrap().header.is_none());
+}
+
+// ---------------------------------------------------------------------------
+// Item card placement
+// ---------------------------------------------------------------------------
+
+#[test]
+fn the_sell_list_card_stands_above_the_chat_and_prompts_move_it() {
+    let inv = AuctionSellInventory {
+        rows: vec![SellRow {
+            inv_slot: 4,
+            item_no: 4148,
+            quantity: 1,
+            sellable: true,
+        }],
+    };
+    let sell = SellPick {
+        inv_slot: 4,
+        item_no: 4148,
+        quantity: 1,
+    };
+    let snap = SceneSnapshot::default();
+    let place = |at: AhScreen| {
+        let state = screen(at);
+        let model = frame_model(&state, &snap, &inv, None);
+        (
+            model.card,
+            model.list.visible,
+            mode_label(&state).to_string(),
+        )
+    };
+    assert_eq!(
+        place(AhScreen::SellList { cursor: 0 }),
+        (Some(CardPlace::AboveChat), true, "Auction".into())
+    );
+    assert_eq!(
+        place(AhScreen::SellConfirm {
+            sell,
+            stack: false,
+            price: 5,
+            cursor: YesNo::No,
+        }),
+        (None, true, String::new()),
+        "the Sell/Cancel prompt draws no card"
+    );
+    for at in [
+        AhScreen::FeeConfirm {
+            sell,
+            stack: false,
+            price: 5,
+            cursor: YesNo::No,
+        },
+        AhScreen::PlaceConfirm {
+            sell,
+            stack: false,
+            price: 5,
+            cursor: YesNo::No,
+        },
+    ] {
+        let state = screen(at);
+        let model = frame_model(&state, &snap, &inv, None);
+        assert_eq!(model.card, Some(CardPlace::BelowList));
+        assert!(model.list.visible && !model.list.rows[0].is_cursor);
+        assert_eq!(model.dock.as_ref().unwrap().active_tab, Some(1));
+        assert_eq!(mode_label(&state), "");
+    }
 }

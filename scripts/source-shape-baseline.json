@@ -168,12 +168,12 @@
    "description": "Lines that use Val::Px",
    "crates": {
     "kuluu": 179,
-    "kuluu-render": 876
+    "kuluu-render": 871
    },
    "files": {
     "kuluu-render/src/byte_space_ui/bevy_phase_oracle.rs": 21,
     "kuluu-render/src/cutscene.rs": 2,
-    "kuluu-render/src/hud/auction.rs": 10,
+    "kuluu-render/src/hud/auction.rs": 5,
     "kuluu-render/src/hud/bazaar_view.rs": 13,
     "kuluu-render/src/hud/cast_bar.rs": 9,
     "kuluu-render/src/hud/casting_time.rs": 4,
