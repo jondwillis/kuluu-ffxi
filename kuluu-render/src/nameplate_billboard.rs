@@ -424,6 +424,8 @@ pub struct NameplateBillboardPlugin;
 
 impl Plugin for NameplateBillboardPlugin {
     fn build(&self, app: &mut App) {
+        // Without the icons plugin the plates draw with no icons.
+        app.init_resource::<crate::nameplate_icons::NameplateIcons>();
         app.add_systems(
             Update,
             update_nameplate_billboards_system

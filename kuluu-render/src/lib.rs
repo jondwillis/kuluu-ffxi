@@ -300,8 +300,23 @@ impl PluginGroup for WorldPresentationPlugins {
     fn build(self) -> bevy::app::PluginGroupBuilder {
         bevy::app::PluginGroupBuilder::start::<Self>()
             .add(camera::CameraPresentationPlugin)
-            .add(nameplate_billboard::NameplateBillboardPlugin)
+            .add_group(NameplatePlugins)
             .add(target_ring::TargetRingPlugin)
+    }
+}
+
+/// The overhead nameplate presentation: billboard placement, job and status
+/// icons, and the final render pass that draws the plates. The name colour
+/// table and the per-actor label data stay in [`ViewerCorePlugin`], because
+/// the target panel and party frames read them too.
+pub struct NameplatePlugins;
+
+impl PluginGroup for NameplatePlugins {
+    fn build(self) -> bevy::app::PluginGroupBuilder {
+        bevy::app::PluginGroupBuilder::start::<Self>()
+            .add(nameplate_billboard::NameplateBillboardPlugin)
+            .add(nameplate_icons::NameplateIconsPlugin)
+            .add(nameplate_final_pass::NameplateFinalPassPlugin)
     }
 }
 
@@ -542,8 +557,6 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
 
         app.add_plugins(lens_flare::LensFlarePlugin);
 
-        app.add_plugins(nameplate_final_pass::NameplateFinalPassPlugin);
-
         #[cfg(not(target_arch = "wasm32"))]
         app.add_plugins(distortion_pass::DistortionPassPlugin);
 
@@ -614,7 +627,6 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             .init_resource::<ui_font::UiFont>()
             .add_plugins(entity_typography::EntityTypographyPlugin::default())
             .add_plugins(nameplate_color::NameColorPlugin)
-            .add_plugins(nameplate_icons::NameplateIconsPlugin)
             .add_plugins(PickingPlugin)
             .add_plugins(CursorPlugin)
             .add_message::<ToastEvent>()
@@ -1000,12 +1012,15 @@ mod world_presentation_tests {
     /// Each member adds its one system; disabling a member removes only its own.
     #[test]
     fn each_world_presentation_member_can_be_omitted_alone() {
+        // The nameplate final pass embeds its shader through the asset plugin.
         let mut app = App::new();
+        app.add_plugins(bevy::asset::AssetPlugin::default());
         app.add_plugins(WorldPresentationPlugins);
         for name in SYSTEMS {
             assert_eq!(count(&mut app, name), 1, "{name}");
         }
         let mut app = App::new();
+        app.add_plugins(bevy::asset::AssetPlugin::default());
         app.add_plugins(
             WorldPresentationPlugins
                 .build()
@@ -1014,5 +1029,23 @@ mod world_presentation_tests {
         assert_eq!(count(&mut app, "update_nameplate_billboards_system"), 0);
         assert_eq!(count(&mut app, "firstperson_camera_system"), 1);
         assert_eq!(count(&mut app, "draw_target_ring_system"), 1);
+    }
+
+    /// The plates still have their icon source when the icon loader is
+    /// omitted, so the billboards draw without icons instead of failing.
+    #[test]
+    fn omitting_nameplate_icons_keeps_the_billboards() {
+        let mut app = App::new();
+        app.add_plugins(
+            NameplatePlugins
+                .build()
+                .disable::<nameplate_icons::NameplateIconsPlugin>()
+                .disable::<nameplate_final_pass::NameplateFinalPassPlugin>(),
+        );
+        assert_eq!(count(&mut app, "update_nameplate_billboards_system"), 1);
+        assert_eq!(count(&mut app, "load_nameplate_icons_system"), 0);
+        assert!(app
+            .world()
+            .contains_resource::<nameplate_icons::NameplateIcons>());
     }
 }
