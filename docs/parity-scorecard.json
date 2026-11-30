@@ -10679,11 +10679,9 @@
   {
    "family": "status",
    "scenario": "Title changer NPC: title menu rows and opening line",
-   "status": "different",
-   "bead": "kuluu-next-yxn4.1",
-   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p90-t5.png and docs/npc-title-selection-observations-20261122.json",
-   "reason_class": "needs-fix",
-   "reason": "The paired bard event reproduces a punctuation-only second title row and an unresolved opening-name parameter in Kuluu. The reference supplies the earned title and renders the empty name slot without exposing a marker.",
+   "status": "matched",
+   "evidence": "docs/title-changer-retrial-20261130.json",
+   "reason": "Both start the title menu on 'None.', label row 2 'New Adventurer.' and print the empty name slot without a marker.",
    "identity": "november"
   },
   {

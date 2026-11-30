@@ -1,0 +1,16 @@
+{
+ "date": "2026-11-30",
+ "bead": "kuluu-next-yxn4.1",
+ "observer": "mini-implement-6c30 (re-trial scoring)",
+ "row": "Title changer NPC: title menu rows and opening line",
+ "reference_half": {
+  "source": "docs/npc-title-selection-observations-20261122.json (November pin 4cb22de1, game 30261102_0, baseline)",
+  "observed": "Opening line renders the empty name slot without a marker; the title menu starts on 'None.' and labels row 2 'New Adventurer.'."
+ },
+ "kuluu_half": {
+  "source": "kuluu-next-yxn4.1 close record (implement-3cb8, 2026-11-30): binary target/verify-3cb8/kuluu sha256 f5b2017e59c3615888d99f1be0849f45e9295206aa35562b72a1cf1314bb6512, commit d622d034, game 30261102_0, baseline menu, Surveytwon at Moozo-Koozo after !addtitle 5; frames artifacts/landed-3cb8/w2/16-talk1.png, 21-titles.png on the MacBook",
+  "observed": "Opening line 'Fodderchief Flayer, a hero's story! The deeds of , in all their glory' (empty slot, no marker); title menu 'Which title do you return to?' with rows 'None.' and 'New Adventurer.'."
+ },
+ "score": "matched",
+ "scope_note": "This row covers row labels and the opening line. The reference doc also notes the reference shows three visible rows in a scroll window while an older Kuluu build used a centred dialogue; that layout is not scored here."
+}
