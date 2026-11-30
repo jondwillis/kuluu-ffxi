@@ -26,6 +26,31 @@ pub mod refusal_text {
     /// `There is no map for this area.`: the line `/map` prints in the world
     /// when the current position has no applicable zone-map row.
     pub const NO_MAP_FOR_AREA: usize = 97;
+    /// `You must specify the correct materials.`: OK on an empty synthesis
+    /// grid (docs/synthesis-observations.md).
+    pub const NO_SYNTHESIS_MATERIALS: usize = 98;
+}
+
+/// DAT file id of the string table that holds the synthesis result lines
+/// (`ROM/97/37.DAT` on game 30261102_0).
+pub const SYNTHESIS_RESULT_FILE_ID: u32 = 49;
+
+/// Entries of [`SYNTHESIS_RESULT_FILE_ID`] on the [`FORMAT_TEXT_CLIENTS`]
+/// installs. The server result code each answers is in
+/// docs/synthesis-observations.md "Server results".
+pub mod synthesis_result {
+    /// `Synthesis canceled. That combination of materials cannot be synthesized.`
+    pub const BAD_RECIPE: usize = 9;
+    /// `Synthesis failed. You lost the crystal you were using.`
+    pub const FAILED: usize = 10;
+    /// `Synthesis interrupted. You lost the crystal and materials you were using.`
+    pub const INTERRUPTED: usize = 12;
+    /// `Synthesis canceled. That formula is beyond your current craft skill level.`
+    pub const SKILL_TOO_LOW: usize = 13;
+    /// `Synthesis canceled.`
+    pub const CANCELED: usize = 14;
+    /// `Synthesis canceled. You cannot hold more than one item of that type.`
+    pub const RARE_ITEM: usize = 16;
 }
 
 /// KNOWN_CLIENTS rows whose [`FORMAT_TEXT_FILE_ID`] entries
@@ -263,6 +288,37 @@ mod tests {
                 "{name}"
             );
         }
+    }
+
+    #[test]
+    fn the_install_holds_the_synthesis_lines() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        if !FORMAT_TEXT_CLIENTS.contains(&root.profile().name()) {
+            eprintln!("SKIP: no measured synthesis text for {}", root.profile());
+            return;
+        }
+        let results = XiStringTable::open(&root, SYNTHESIS_RESULT_FILE_ID).expect("result table");
+        assert_eq!(
+            results.text(synthesis_result::FAILED).as_deref(),
+            Some("Synthesis failed. You lost the crystal you were using.")
+        );
+        assert_eq!(
+            results.text(synthesis_result::BAD_RECIPE).as_deref(),
+            Some("Synthesis canceled. That combination of materials cannot be synthesized.")
+        );
+        assert_eq!(
+            results.text(synthesis_result::CANCELED).as_deref(),
+            Some("Synthesis canceled.")
+        );
+        let refusals = XiStringTable::open(&root, REFUSAL_TEXT_FILE_ID).expect("refusal table");
+        assert_eq!(
+            refusals
+                .text(refusal_text::NO_SYNTHESIS_MATERIALS)
+                .as_deref(),
+            Some("You must specify the correct materials.")
+        );
     }
 
     #[test]

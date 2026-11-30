@@ -26,6 +26,7 @@ mod combat_popups;
 mod guild_shop;
 mod key_items;
 mod spell_recasts;
+mod synthesis;
 mod treasure;
 use spell_recasts::{ReceivedSpellRecasts, SpellMetadata};
 
@@ -2555,6 +2556,24 @@ fn handle_sub_packet(
                 );
             }
         }
+        s2c::COMBINE_ANS => {
+            if let Ok(answer) = decode::CombineAnswer::decode(sub.data)
+                .inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                tracing::info!(?answer, "s2c 0x06F synthesis result");
+                for line in sysmes.synthesis_lines(&answer) {
+                    let _ = event_tx.send(AgentEvent::ChatLine { line });
+                }
+                let _ = event_tx.send(AgentEvent::SynthesisResultReceived {
+                    result: answer.result,
+                    grade: answer.grade,
+                    count: answer.count,
+                    item_no: answer.item_no,
+                    crystal: answer.crystal,
+                    materials: answer.materials,
+                });
+            }
+        }
         s2c::BAZAAR_SHOPPING => {
             if let Some(line) = decode_bazaar_shopping_line(sub.data) {
                 let _ = event_tx.send(AgentEvent::ChatLine { line });
@@ -5025,6 +5044,26 @@ async fn keepalive_loop(
                             });
                         } else if left {
                             let _ = event_tx.send(AgentEvent::TradeLeft);
+                        }
+                    }
+                    Some(AgentCommand::Synthesize {
+                        crystal,
+                        crystal_index,
+                        materials,
+                    }) => {
+                        let payload = build_subpacket_combine_ask(
+                            sub_seq,
+                            crystal,
+                            crystal_index,
+                            &materials,
+                        );
+                        sub_seq = sub_seq.wrapping_add(1);
+                        tracing::info!(crystal, crystal_index, ?materials, "c2s 0x096 synthesis request");
+                        if let Err(error) = map
+                            .send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq)
+                            .await
+                        {
+                            tracing::warn!(%error, "synthesis request send failed");
                         }
                     }
                     Some(AgentCommand::RequestConquest) => {

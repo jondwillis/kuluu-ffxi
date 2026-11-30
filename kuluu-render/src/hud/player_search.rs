@@ -28,6 +28,10 @@ use crate::snapshot::SceneState;
 pub const AREA_HELP: &str = "Select area to search.";
 /// The help line while the results window is open.
 pub const RESULTS_HELP: &str = "Add condition to search.";
+/// One side of a shown row's details when that job is unset, as the
+/// reference draws a player without a support job: the brackets stay and
+/// the side is blank, as wide as a code and level such as "BLM49".
+const BLANK_JOB: &str = "     ";
 /// Player rows the window draws under its title row. The reference frame is
 /// this tall; how it pages a longer answer through `more…` is unobserved.
 pub const MAX_ROWS: usize = 14;
@@ -101,6 +105,15 @@ pub fn results_open(mode: &InputMode) -> bool {
     search_stack(mode).is_some_and(|stack| stack.search_results.is_some())
 }
 
+/// The help line while the results window is open: the title row's line,
+/// and none while the cursor is on a player row, as the reference shows.
+pub fn results_help(mode: &InputMode) -> &'static str {
+    match search_stack(mode).and_then(|stack| stack.search_results) {
+        Some(focus) if focus.cursor > 0 => "",
+        _ => RESULTS_HELP,
+    }
+}
+
 /// True when the results window stands without the Search rows.
 pub fn hides_search_rows(stack: &crate::input_mode::MenuStack) -> bool {
     stack.current().is_some_and(|l| l.kind == MenuKind::Search)
@@ -156,13 +169,23 @@ pub fn project(view: &PlayerSearchView, own_zone: Option<u16>) -> Option<Results
     })
 }
 
+/// One job of a shown row: its code and a two-digit level ("BLM06"), or
+/// blank for an unset job. The reference padded a support level of 6; a
+/// main level under 10 takes the same form but is unobserved.
+fn job_field(job: u8, level: u8) -> String {
+    if job == 0 {
+        return BLANK_JOB.to_string();
+    }
+    format!("{}{level:02}", super::status_panel::job_abbrev(job))
+}
+
 pub fn project_row(row: &PlayerSearchRow, own_zone: Option<u16>) -> RowView {
     let shown = !row.anonymous;
     let details = match (shown, row.jobs, row.levels) {
         (true, Some((main, sub)), Some((main_level, sub_level))) => format!(
-            "[{}{main_level}/{}{sub_level}]{}",
-            super::status_panel::job_abbrev(main),
-            super::status_panel::job_abbrev(sub),
+            "[{}/{}]{}",
+            job_field(main, main_level),
+            job_field(sub, sub_level),
             super::party_member_list::race_abbrev(row.race),
         ),
         _ => HIDDEN_DETAILS.to_string(),
@@ -304,6 +327,8 @@ fn spawn_results_window(mut commands: Commands) {
         ))
         .with_children(|window| {
             for slot in 0..=MAX_ROWS {
+                // The cursor bar spans the whole row, as the reference's does.
+                let (cell, fill) = menu_list::focus_cell(false);
                 window
                     .spawn((
                         RowSlot(slot),
@@ -313,8 +338,10 @@ fn spawn_results_window(mut commands: Commands) {
                             column_gap: ROW_END.val(),
                             height: ROW_HEIGHT.val(),
                             padding: UiRect::horizontal(ROW_END.val()),
+                            border_radius: cell.border_radius,
                             ..default()
                         },
+                        fill,
                     ))
                     .with_children(|row| {
                         if slot == 0 {
@@ -339,7 +366,7 @@ fn text_part(part: Part, size: Length, color: Color) -> impl Bundle {
 }
 
 fn spawn_title_row(row: &mut ChildSpawnerCommands) {
-    row.spawn(menu_list::focus_cell(false))
+    row.spawn(menu_list::focus_cell(false).0)
         .with_children(|cell| {
             cell.spawn((
                 Text::new("Search Results"),
@@ -380,14 +407,11 @@ fn spawn_player_row(row: &mut ChildSpawnerCommands) {
                 TextColor(Color::WHITE),
             ));
         });
-    row.spawn((
-        Node {
-            width: NAME_WIDTH.val(),
-            flex_shrink: 0.0,
-            ..default()
-        },
-        menu_list::focus_cell(false).1,
-    ))
+    row.spawn(Node {
+        width: NAME_WIDTH.val(),
+        flex_shrink: 0.0,
+        ..default()
+    })
     .with_children(|cell| {
         cell.spawn(text_part(Part::Name, LABEL_SIZE, theme::TEXT));
     });
@@ -414,21 +438,24 @@ fn mark_node(mark: Mark, fill: Color) -> impl Bundle {
 }
 
 type WindowNode = (With<ResultsWindow>, Without<RowSlot>);
-type SlotNodes = (&'static RowSlot, &'static mut Node, &'static Children);
+type SlotNodes = (
+    &'static RowSlot,
+    &'static mut Node,
+    &'static mut BackgroundGradient,
+    &'static Children,
+);
 type MarkParts = (
     &'static Mark,
     &'static mut Visibility,
     &'static mut BackgroundColor,
 );
 type MarkNodes = (Without<ResultsWindow>, Without<RowSlot>);
-type FocusCells = (Without<Mark>, Without<RowSlot>);
 
 /// The window's row nodes and the parts inside them.
 #[derive(bevy::ecs::system::SystemParam)]
 struct ResultsParts<'w, 's> {
     slots: Query<'w, 's, SlotNodes, Without<ResultsWindow>>,
     marks: Query<'w, 's, MarkParts, MarkNodes>,
-    focus: Query<'w, 's, &'static mut BackgroundGradient, FocusCells>,
     texts: Query<'w, 's, (&'static Part, &'static mut Text)>,
     children: Query<'w, 's, &'static Children>,
 }
@@ -466,11 +493,10 @@ fn update_results_window(
     let ResultsParts {
         slots,
         marks,
-        focus,
         texts,
         children: children_q,
     } = &mut parts;
-    for (slot, mut node, row_children) in slots.iter_mut() {
+    for (slot, mut node, mut fill, row_children) in slots.iter_mut() {
         let content = if slot.0 == 0 {
             Some(SlotContent::Title(view.total))
         } else {
@@ -488,12 +514,10 @@ fn update_results_window(
             continue;
         };
         let lit = menu_list::focus_cell(slot.0 == focus_state.cursor).1;
+        if *fill != lit {
+            *fill = lit;
+        }
         for &child in row_children {
-            if let Ok(mut fill) = focus.get_mut(child) {
-                if *fill != lit {
-                    *fill = lit.clone();
-                }
-            }
             if let (Ok((mark, mut visibility, mut color)), SlotContent::Player(row)) =
                 (marks.get_mut(child), &content)
             {
@@ -598,6 +622,42 @@ mod tests {
         assert!(second.unknown_mark);
         assert_eq!(second.emblem, None);
         assert_eq!(second.zone, None);
+    }
+
+    /// '/sea all' in Southern San d'Oria: a support level of 6 reads
+    /// 'BLM06', and a player without a support job keeps the brackets with
+    /// that side blank ('[WHM99/     ]Hum').
+    #[test]
+    fn levels_take_two_digits_and_an_unset_job_is_blank() {
+        let padded = PlayerSearchRow {
+            jobs: Some((3, 4)),
+            levels: Some((99, 6)),
+            ..shown()
+        };
+        let no_support = PlayerSearchRow {
+            jobs: Some((3, 0)),
+            levels: Some((99, 0)),
+            ..shown()
+        };
+        let view = answer(vec![padded, no_support], 2);
+        let rows = project(&view, None).expect("rows").rows;
+        assert_eq!(rows[0].details, "[WHM99/BLM06]Hum");
+        assert_eq!(rows[1].details, "[WHM99/     ]Hum");
+    }
+
+    #[test]
+    fn the_help_line_is_blank_on_a_player_row() {
+        let mut stack = MenuStack::direct(MenuKind::Search);
+        stack.search_results = Some(SearchResultsFocus {
+            cursor: 0,
+            direct: true,
+        });
+        assert_eq!(results_help(&InputMode::Menu(stack.clone())), RESULTS_HELP);
+        stack.search_results = Some(SearchResultsFocus {
+            cursor: 2,
+            direct: true,
+        });
+        assert_eq!(results_help(&InputMode::Menu(stack)), "");
     }
 
     #[test]

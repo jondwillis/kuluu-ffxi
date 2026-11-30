@@ -282,6 +282,11 @@ fn entry_help(kind: MenuKind, cursor: usize, dynamic: &DynamicMenu) -> String {
                     == Some(super::menu_navigation::MenuRoute::Bazaar)
             {
                 super::own_bazaar::ROOT_HELP.into()
+            } else if !dynamic.root_entry_disabled_at(cursor)
+                && dynamic.root_provider_route(cursor)
+                    == Some(super::menu_navigation::MenuRoute::Synthesis)
+            {
+                super::synthesis::ROOT_HELP.into()
             } else {
                 root_entry_help(menu::entry_label(kind, cursor, dynamic)).to_string()
             }
@@ -635,7 +640,7 @@ pub fn update_menu_help_bar(
             Some(BarContent {
                 title: "Search".to_string(),
                 counter: None,
-                hint: crate::hud::player_search::RESULTS_HELP.to_string(),
+                hint: crate::hud::player_search::results_help(mode).to_string(),
             }),
             false,
         ),

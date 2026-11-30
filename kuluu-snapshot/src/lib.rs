@@ -171,8 +171,9 @@ pub use self_chat::*;
 // v90: SceneSnapshot.equip_lock_slots - the equipment slots s2c 0x01B locks.
 // v91: DeliverySlot.sale - the item and count an auction-proceeds parcel pays for.
 // v92: SceneSnapshot.player_search - the player search answer for one query revision.
-// v93: ViewerEvent::ZoneLineEntered and ViewerEvent::ZoneLineRefused - the zone-line hold.
-pub const PROTOCOL_VERSION: u32 = 93;
+// v93: SceneSnapshot.synthesis_result - the last crystal synthesis result (s2c 0x06F).
+// v94: ViewerEvent::ZoneLineEntered and ViewerEvent::ZoneLineRefused - the zone-line hold.
+pub const PROTOCOL_VERSION: u32 = 94;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1513,6 +1514,26 @@ pub struct SceneSnapshot {
     /// The player search answer for the last query of this zone.
     #[serde(default)]
     pub player_search: PlayerSearchView,
+    /// The last crystal synthesis result of this session; None until one arrives.
+    #[serde(default)]
+    pub synthesis_result: Option<SynthesisResult>,
+}
+
+/// One crystal synthesis result as the server sent it (s2c 0x06F). The codes
+/// and their lines are in docs/synthesis-observations.md.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SynthesisResult {
+    pub result: u8,
+    /// The HQ tier of a success; 0 for NQ.
+    pub grade: i8,
+    pub count: u8,
+    pub item_no: u16,
+    pub crystal: u16,
+    /// The item id in each material slot of the request, 0 for an empty slot.
+    pub materials: [u16; 8],
+    /// Advances for each result in the current session, so a repeat of the
+    /// same result is still a new receipt.
+    pub receipt: u64,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -3267,6 +3288,7 @@ mod tests {
             currencies_2: Vec::new(),
             conquest_world: None,
             conquest_points: None,
+            synthesis_result: None,
             containers: Vec::new(),
             furnishings: Vec::new(),
             stats: None,
@@ -3547,7 +3569,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 93;
+        const VERSION: u32 = 94;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -4016,6 +4038,7 @@ mod tests {
             "conquest_world",
             "conquest_points",
             "furnishings",
+            "synthesis_result",
         ];
         want.sort();
         assert_eq!(got, want, "SceneSnapshot fields changed: additive-only, update this pin deliberately and rebuild relay consumers together");
@@ -4170,7 +4193,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "0000000000000000000000000000000019190000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn conquest_receipts_roundtrip_and_legacy_json_is_unknown() {

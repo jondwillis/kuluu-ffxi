@@ -1,0 +1,128 @@
+# Crystal synthesis and History: observed specification
+
+This file is the specification that the Kuluu Synthesis route implements.
+It collects stored reference observations. It adds no new reference capture.
+
+## Evidence
+
+| Batch | Identity | Scenario | Evidence |
+| --- | --- | --- | --- |
+| O9 | pin feca21f0, game 30261006_0, baseline | One cancel, one success, History with materials exhausted | `docs/feature-census-october-synthesis.json`, `artifacts/feature-census-o9/` |
+| November y | pin 4cb22de, game 30261102_0, baseline | Side menu, crystal list, grid, list hand-off, Cancel | `artifacts/parity-survey-20261111/sheets/y2-4.png`, `y5-7.png`, `y8-11.png`; frames in `ref-sh5/` |
+| w4 | pin 4cb22de, game 30261102_0 | Desynthesis failure, skill-up | `artifacts/parity-survey-61fc/w4/pairs/sy4.png`, `sy8.png`, `sy11.png`, `sy16.png` |
+| w9, w10 | pin 4cb22de, game 30261102_0 | Empty History; History after one success | `artifacts/parity-survey-61fc/w9/notes.md`, `w10/notes.md`, `w10/ref2/h1.png` to `h9.png` |
+| g5 | pin 4cb22de, game 30261102_0 | Empty-grid and wrong-recipe refusals, HQ line | `artifacts/parity-survey-61fc/g5/notes.md`, `g5/ref1/sy0.png` to `sy6.png` |
+| f643 | pin 4cb22de, game 30261102_0 | Fire Crystal window | `artifacts/survey-f643/craft/crafter-fire-ok.png` |
+| 8409-j | pin 4cb22de1, game 30261102_0 | Skill too low | `docs/craft-commerce-paired-observations-20261128.json` |
+
+## Menu flow
+
+1. Commands page one, row Synthesis. Help: "View the list of synthesis-related options."
+2. Enter replaces Commands with the side menu titled Synthesis.
+   Rows: Crystal Synthesis ("Expend crystals and synthesize items.") and History ("View the list of previously synthesized items.").
+3. Crystal Synthesis opens the crystal list. Title "Items", counter `crystal rows / bag capacity` ("1/30", "4/40", "0/30"), help "Select an item."
+   Each crystal stack is one row in bag order. A description box shows the highlighted crystal.
+4. Enter on a crystal opens the Synthesis window (menu `tskill1`). Title "Synthesis", help "Select the items you wish to synthesize."
+   - Header: crystal icon and action word. Observed words: Wind "Carve", Fire "Heat", Lightning "Split". Other crystals are unobserved.
+   - Eight slots, two rows of four. OK above Cancel to their right. The first slot has focus.
+   - The inventory list at the right, in bag order. The chosen crystal row and equipped rows are dim. A placed row is orange.
+   - An item card below shows the highlighted list row, or the focused slot's item.
+5. Enter on a slot moves the hand to the list. Title "Items", help "Select materials for synthesis." The cursor starts on the first row.
+   - Enter on a dim row keeps the list, the cursor and the empty slot.
+   - Enter on a bright row puts the item in the slot with quantity 1 and returns to the grid on the same slot (O9 `synth-added`).
+   - Up on the first row does not wrap. Right pages the list down.
+6. Escape in the grid moves the cursor to Cancel, help "Cancel." Further Escape keeps Cancel.
+   Enter on Cancel returns to the crystal list. Escape there returns to the side menu.
+   Up from Cancel focuses OK, help "Synthesize this combination of items." Right from the fourth slot reaches OK.
+7. OK with an empty grid prints "You must specify the correct materials." in chat mode 123. The window stays open on OK.
+8. OK with materials closes all synthesis windows to Commands with Synthesis selected.
+
+## Server results
+
+The server answers each accepted request. The result is authoritative; the client does not change inventory itself.
+
+| Case | Lines, in order (chat mode) |
+| --- | --- |
+| Success, skill gain | "&lt;name&gt;'s woodworking skill rises 0.1 points." (129), "You synthesized a piece of arrowwood lumber." (121) |
+| HQ1 | "You synthesized 2 pieces of arrowwood lumber." (121) |
+| Break | "Synthesis failed. You lost the crystal you were using." (121), "An arrowwood log was lost." (121) |
+| Desynthesis failure | "Synthesis failed. You lost the crystal you were using." (121) |
+| Wrong recipe | "Synthesis canceled. That combination of materials cannot be synthesized." (121) |
+| Skill too low | "Synthesis canceled. That formula is beyond your current craft skill level." (121); materials kept |
+
+The skill line is a battle message. The other lines come from install tables that the client composes:
+
+- System-message table (file 7031) entries 160 to 163: "You synthesized ..." with count and item. The entry is 160 plus the HQ grade.
+- System-message table entry 164: "&lt;Article&gt; &lt;item&gt; was lost." once for each broken material.
+- Refusal table (file 47) entry 98: "You must specify the correct materials."
+- Result table (file 49, `ROM/97/37.DAT` on game 30261102_0) entries 9 to 16. Kuluu maps a result code to the entry whose text equals the server's description of that code:
+
+| Result | Server meaning | Entry |
+| --- | --- | --- |
+| 1 | Failed | 10 |
+| 2 | Interrupted | 12 |
+| 3 | Bad recipe | 9 |
+| 4 | Canceled | 14 |
+| 6 | Skill too low | 13 |
+| 7 | Rare item | 16 |
+| 14 | Critical interruption | 12 |
+
+## Wire formats
+
+These are interoperability contracts. Kuluu encodes them directly.
+
+c2s 0x096 GP_CLI_COMMAND_COMBINE_ASK, 36 bytes with the header:
+
+| Offset | Field |
+| --- | --- |
+| 0x04 | HashNo u8, sent as 0 |
+| 0x05 | padding u8 |
+| 0x06 | Crystal u16, the crystal item id |
+| 0x08 | CrystalIdx u8, the crystal's main-bag slot |
+| 0x09 | Items u8, 1 to 8 |
+| 0x0A | ItemNo u16[8], one item id per filled slot |
+| 0x1A | TableNo u8[8], the main-bag slot of each ItemNo |
+| 0x22 | padding u16 |
+
+s2c 0x06F GP_SERV_COMMAND_COMBINE_ANS, body after the 4-byte header:
+
+| Body offset | Field |
+| --- | --- |
+| 0 | Result u8 |
+| 1 | Grade i8 |
+| 2 | Count u8 |
+| 4 | ItemNo u16 |
+| 6 | BreakNo u16[8] |
+| 22 | UpKind i8[4] |
+| 26 | UpLevel i8[4] |
+| 30 | CrystalNo u16 |
+| 32 | MaterialNo u16[8] |
+
+Provenance: the LSB server structures and handlers that the trial server runs.
+`vendor/server/src/map/packets/s2c/0x06f_combine_ans.h` is vendored here.
+The 0x096 layout, its validation (`Items` from 1 to 8, a known crystal) and the result codes come from the same LSB tree's
+`src/map/packets/c2s/0x096_combine_ask.h`, `0x096_combine_ask.cpp` and `src/map/enums/synthesis_result.h`, read in the legacy checkout without change.
+Both name atom0s XiPackets `world/client/0x0096` and `world/server/0x006F` as their layout source.
+The server needs no other client packet: c2s 0x059 is accepted and ignored.
+
+## History
+
+- The History window is the Synthesis window with the recipe list at the right. Title "Synthesis", help "Synthesize this combination of items."
+- Each row is the product's short name ("Arrowwood Lbr."). The card shows the product.
+- The grid shows the recipe. A crystal or material that the bag cannot supply carries a red cross. OK is then dim.
+- Enter on a row moves focus to OK, dim or not. Enter on a lit OK sends one request. Escape moves focus to Cancel. Enter on Cancel returns to the row.
+- Escape on the row returns to the side menu. An empty History shows a blank highlighted row and a dim OK.
+- An Options box shows Favorite and Unfavorite. Activation is not observed.
+
+Kuluu fills History from the crystal and materials of each success result (s2c 0x06F `CrystalNo` and `MaterialNo`).
+The reference shows the recipe after one success in the same session. Whether it reads the result packet or its own request is not established.
+
+## Unresolved
+
+- The action words of Water, Earth, Ice, Light and Dark crystals.
+- The count control (`itemctrl`) that opens for a stack. Kuluu places one unit.
+- Enter on a filled slot, removal of an ingredient, and Escape in the material list.
+- Whether failures or desynthesis add History rows, multi-entry order, and persistence across login (the reference wrote `cmb0.dat`).
+- Enter on a dim OK.
+- The element effect on the crafter (s2c 0x030). Kuluu does not draw it yet.
+- A valid synthesis while engaged.

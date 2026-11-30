@@ -1,0 +1,1521 @@
+//! The Synthesis route of the Commands menu: the side menu, the crystal list,
+//! the Synthesis window with its eight material slots, and History.
+//!
+//! The route owner in the native client publishes the menu pages, routes the
+//! keys and fills [`SynthesisScreen`]; this module holds the selection rules
+//! and draws the pages. The observed reference flow and its open questions
+//! are in docs/synthesis-observations.md.
+
+use bevy::ecs::system::SystemParam;
+use bevy::prelude::*;
+use kuluu_snapshot::SceneSnapshot;
+
+use super::chrome::menu_frame;
+use super::exchange_panes;
+use super::item_dat_root::{ItemDatRoot, ItemIconCache};
+use super::item_ui::{self, set_icon, transparent_placeholder};
+use super::layout::{HudPlace, HudRegion};
+use super::list_view::{self, ListViewport, LIST_ROWS};
+use super::menu_cell_art::{self, MenuCellArt, MenuCellArtLoaded, MenuCellCursor, MenuCellFocus};
+use super::menu_navigation::{MenuNavigationSet, MenuPageId, MenuRoute};
+use super::style::{self, space, text_size, theme, Length};
+use super::trade::PLACED_TINT;
+use crate::snapshot::SceneState;
+use crate::{InputMode, MenuKind};
+
+pub const ROOT_HELP: &str = "View the list of synthesis-related options.";
+/// The side menu's title and the help-bar title of the Synthesis window.
+pub const MENU_TITLE: &str = "Synthesis";
+pub const CRYSTAL_SYNTHESIS: &str = "Crystal Synthesis";
+pub const CRYSTAL_SYNTHESIS_HELP: &str = "Expend crystals and synthesize items.";
+pub const HISTORY: &str = "History";
+pub const HISTORY_HELP: &str = "View the list of previously synthesized items.";
+/// The help-bar title of the crystal list and of the material list.
+pub const ITEMS_TITLE: &str = "Items";
+pub const CRYSTALS_HELP: &str = "Select an item.";
+pub const GRID_HELP: &str = "Select the items you wish to synthesize.";
+pub const MATERIALS_HELP: &str = "Select materials for synthesis.";
+pub const CANCEL_HELP: &str = "Cancel.";
+pub const OK_HELP: &str = "Synthesize this combination of items.";
+pub const OPTIONS_TITLE: &str = "Options";
+/// The key hint under the Options title.
+pub const OPTIONS_HINT: &str = "+ : Synthesis Options";
+/// The History window's option rows. Kuluu shows them; their activation is
+/// not observed.
+pub const OPTION_ROWS: [&str; 2] = ["Favorite", "Unfavorite"];
+
+pub const SLOT_COLS: usize = 4;
+pub const SLOTS: usize = 8;
+
+/// The red cross over a crystal or material the bag cannot supply.
+const MISSING_CROSS: Color = theme::DANGER;
+/// The opacity of the veil over a dim OK button.
+const DIM_VEIL_ALPHA: f32 = 0.55;
+const LIST_WIDTH: Length = Length::points(182.0);
+const DETAIL_WIDTH: Length = Length::points(366.0);
+const CELL: Length = Length::points(exchange_panes::CELL_PX);
+const ROW_ICON: Length = Length::points(list_view::ROW_ICON_PX);
+
+/// A page of the Synthesis route.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SynthesisPage {
+    /// The side menu with Crystal Synthesis and History.
+    Root,
+    Crystals,
+    /// The Synthesis window opened on one crystal.
+    Grid,
+    History,
+}
+
+impl SynthesisPage {
+    const ALL: [Self; 4] = [Self::Root, Self::Crystals, Self::Grid, Self::History];
+
+    pub fn id(self) -> MenuPageId {
+        match self {
+            Self::Root => MenuPageId::ROOT,
+            Self::Crystals => MenuPageId(1),
+            Self::Grid => MenuPageId(2),
+            Self::History => MenuPageId(3),
+        }
+    }
+
+    pub fn kind(self) -> MenuKind {
+        MenuKind::Provided {
+            route: MenuRoute::Synthesis,
+            page: self.id(),
+        }
+    }
+
+    pub fn of(kind: MenuKind) -> Option<Self> {
+        let MenuKind::Provided {
+            route: MenuRoute::Synthesis,
+            page,
+        } = kind
+        else {
+            return None;
+        };
+        Self::ALL
+            .into_iter()
+            .find(|candidate| candidate.id() == page)
+    }
+
+    /// The Synthesis page that has input, and its cursor.
+    pub fn current(mode: Option<&InputMode>) -> Option<(Self, usize)> {
+        let InputMode::Menu(stack) = mode? else {
+            return None;
+        };
+        let level = stack.current()?;
+        Some((Self::of(level.kind)?, level.cursor))
+    }
+}
+
+/// The crystals the server accepts for a synthesis: the eight elemental
+/// crystals, the dark cluster and the two HQ crystal families
+/// (vendor/server/sql/item_basic.sql ids).
+pub fn is_crystal(item_no: u16) -> bool {
+    matches!(item_no, 4096..=4103 | 4111 | 4238..=4245 | 6506..=6513)
+}
+
+/// The word beside the crystal icon. Only the observed crystals have one:
+/// Fire "Heat", Wind "Carve" and Lightning "Split".
+pub fn action_word(crystal: u16) -> Option<&'static str> {
+    match crystal {
+        4096 => Some("Heat"),
+        4098 => Some("Carve"),
+        4100 => Some("Split"),
+        _ => None,
+    }
+}
+
+/// One main-bag stack, in bag order.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct BagRow {
+    pub index: u8,
+    pub item_no: u16,
+    pub quantity: u32,
+    /// Equipped or otherwise reserved: the row is dim and ignores Enter.
+    pub locked: bool,
+}
+
+/// The main bag without gil, in bag order.
+pub fn bag_rows(snapshot: &SceneSnapshot) -> Vec<BagRow> {
+    snapshot
+        .inventory_main()
+        .iter()
+        .filter(|item| {
+            item.index != 0 && item.item_no != 0 && item.item_no != ffxi_proto::map::GIL_ITEM_NO
+        })
+        .map(|item| BagRow {
+            index: item.index,
+            item_no: item.item_no,
+            quantity: item.quantity,
+            locked: item.locked,
+        })
+        .collect()
+}
+
+/// Where a cursor sits in the Synthesis window.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum GridFocus {
+    Slot(usize),
+    Ok,
+    Cancel,
+}
+
+impl GridFocus {
+    pub fn up(self) -> Self {
+        match self {
+            Self::Slot(i) if i >= SLOT_COLS => Self::Slot(i - SLOT_COLS),
+            Self::Cancel => Self::Ok,
+            other => other,
+        }
+    }
+
+    pub fn down(self) -> Self {
+        match self {
+            Self::Slot(i) if i + SLOT_COLS < SLOTS => Self::Slot(i + SLOT_COLS),
+            Self::Ok => Self::Cancel,
+            other => other,
+        }
+    }
+
+    pub fn left(self) -> Self {
+        match self {
+            Self::Slot(i) if i % SLOT_COLS > 0 => Self::Slot(i - 1),
+            Self::Ok => Self::Slot(SLOT_COLS - 1),
+            Self::Cancel => Self::Slot(SLOTS - 1),
+            other => other,
+        }
+    }
+
+    /// Right from the fourth slot reaches OK, and from the eighth Cancel.
+    pub fn right(self) -> Self {
+        match self {
+            Self::Slot(i) if i % SLOT_COLS < SLOT_COLS - 1 => Self::Slot(i + 1),
+            Self::Slot(i) if i < SLOT_COLS => Self::Ok,
+            Self::Slot(_) => Self::Cancel,
+            other => other,
+        }
+    }
+}
+
+/// One material in a slot: a unit of the stack in main-bag slot `index`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Placed {
+    pub index: u8,
+    pub item_no: u16,
+}
+
+/// The Synthesis window opened on one crystal.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SynthesisGrid {
+    pub crystal: BagRow,
+    pub slots: [Option<Placed>; SLOTS],
+    pub focus: GridFocus,
+    /// The material list's cursor while it has the hand.
+    pub picker: Option<usize>,
+    pub viewport: ListViewport,
+}
+
+impl SynthesisGrid {
+    /// The window opens with the first slot focused and every slot empty.
+    pub fn open(crystal: BagRow) -> Self {
+        Self {
+            crystal,
+            slots: [None; SLOTS],
+            focus: GridFocus::Slot(0),
+            picker: None,
+            viewport: ListViewport::default(),
+        }
+    }
+
+    fn placed_units(&self, index: u8) -> u32 {
+        self.slots
+            .iter()
+            .flatten()
+            .filter(|p| p.index == index)
+            .count() as u32
+    }
+
+    /// Whether a list row is bright: not reserved, not the chosen crystal,
+    /// and with a unit left that no slot holds.
+    pub fn selectable(&self, row: &BagRow) -> bool {
+        !row.locked
+            && row.index != self.crystal.index
+            && self.placed_units(row.index) < row.quantity
+    }
+
+    pub fn is_placed(&self, index: u8) -> bool {
+        self.placed_units(index) > 0
+    }
+
+    /// Enter on a slot moves the hand to the list's first row.
+    pub fn open_picker(&mut self) {
+        if matches!(self.focus, GridFocus::Slot(_)) {
+            self.picker = Some(0);
+            self.viewport = ListViewport::default();
+        }
+    }
+
+    /// Up and Down move one row and do not wrap.
+    pub fn picker_step(&mut self, total: usize, down: bool) {
+        if let Some(cursor) = self.picker.as_mut() {
+            *cursor = list_view::step_cursor(*cursor, total, down);
+            self.viewport.follow(*cursor, total);
+        }
+    }
+
+    /// Right pages the list down and Left pages it up.
+    pub fn picker_page(&mut self, total: usize, forward: bool) {
+        if let Some(cursor) = self.picker.as_mut() {
+            *cursor = list_view::page_cursor(*cursor, total, forward);
+            self.viewport.page(forward, total);
+            self.viewport.follow(*cursor, total);
+        }
+    }
+
+    /// Enter on a bright row puts one unit in the focused slot and returns
+    /// the hand to that slot. A dim row keeps the list and the cursor.
+    pub fn picker_confirm(&mut self, rows: &[BagRow]) {
+        let (Some(cursor), GridFocus::Slot(slot)) = (self.picker, self.focus) else {
+            return;
+        };
+        let Some(row) = rows.get(cursor) else {
+            return;
+        };
+        if !self.selectable(row) {
+            return;
+        }
+        self.slots[slot] = Some(Placed {
+            index: row.index,
+            item_no: row.item_no,
+        });
+        self.picker = None;
+    }
+
+    /// The filled slots in slot order, as (item id, main-bag slot) pairs.
+    pub fn materials(&self) -> Vec<(u16, u8)> {
+        self.slots
+            .iter()
+            .flatten()
+            .map(|placed| (placed.item_no, placed.index))
+            .collect()
+    }
+
+    /// The help-bar title and hint.
+    pub fn help(&self) -> (&'static str, &'static str) {
+        if self.picker.is_some() {
+            return (ITEMS_TITLE, MATERIALS_HELP);
+        }
+        let hint = match self.focus {
+            GridFocus::Slot(_) => GRID_HELP,
+            GridFocus::Ok => OK_HELP,
+            GridFocus::Cancel => CANCEL_HELP,
+        };
+        (MENU_TITLE, hint)
+    }
+}
+
+/// One History row: the product and the recipe that made it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Recipe {
+    pub product: u16,
+    pub crystal: u16,
+    pub materials: [u16; SLOTS],
+}
+
+/// Adds a made recipe at the top of History. A repeat moves to the top.
+pub fn record_history(history: &mut Vec<Recipe>, recipe: Recipe) {
+    history.retain(|existing| {
+        (existing.crystal, existing.materials) != (recipe.crystal, recipe.materials)
+    });
+    history.insert(0, recipe);
+}
+
+/// How the bag supplies one recipe: the stacks each part would come from,
+/// and the parts it cannot supply.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct RecipePlan {
+    pub crystal: Option<u8>,
+    pub crystal_missing: bool,
+    pub materials: [Option<(u16, u8)>; SLOTS],
+    pub missing: [bool; SLOTS],
+}
+
+impl RecipePlan {
+    /// OK is lit only when every part has a unit in the bag.
+    pub fn ready(&self) -> bool {
+        !self.crystal_missing && !self.missing.iter().any(|&missing| missing)
+    }
+
+    pub fn request_materials(&self) -> Vec<(u16, u8)> {
+        self.materials.iter().flatten().copied().collect()
+    }
+}
+
+/// Assigns each part of `recipe` a unit from the bag, in bag order, crystal
+/// first. Reserved stacks supply nothing.
+pub fn plan(recipe: &Recipe, rows: &[BagRow]) -> RecipePlan {
+    let mut left: Vec<(BagRow, u32)> = rows
+        .iter()
+        .filter(|row| !row.locked)
+        .map(|row| (*row, row.quantity))
+        .collect();
+    let mut take = |item_no: u16| {
+        left.iter_mut()
+            .find(|(row, remaining)| row.item_no == item_no && *remaining > 0)
+            .map(|(row, remaining)| {
+                *remaining -= 1;
+                row.index
+            })
+    };
+    let crystal = take(recipe.crystal);
+    let mut out = RecipePlan {
+        crystal,
+        crystal_missing: crystal.is_none(),
+        ..Default::default()
+    };
+    for (slot, &item_no) in recipe.materials.iter().enumerate() {
+        if item_no == 0 {
+            continue;
+        }
+        match take(item_no) {
+            Some(index) => out.materials[slot] = Some((item_no, index)),
+            None => out.missing[slot] = true,
+        }
+    }
+    out
+}
+
+/// What the Synthesis route owner shows, written by that owner.
+#[derive(Resource, Clone, Debug, Default, PartialEq, Eq)]
+pub struct SynthesisScreen {
+    /// The main bag's capacity, the crystal list's counter denominator.
+    pub capacity: usize,
+    pub rows: Vec<BagRow>,
+    pub grid: Option<SynthesisGrid>,
+    pub history: Vec<Recipe>,
+    /// Some while the History grid has the cursor after Enter on a row.
+    pub history_focus: Option<GridFocus>,
+}
+
+impl SynthesisScreen {
+    pub fn crystals(&self) -> Vec<BagRow> {
+        self.rows
+            .iter()
+            .filter(|row| is_crystal(row.item_no))
+            .copied()
+            .collect()
+    }
+
+    /// The History hint: the Cancel line while Cancel has the cursor.
+    pub fn history_help(&self) -> &'static str {
+        match self.history_focus {
+            Some(GridFocus::Cancel) => CANCEL_HELP,
+            _ => OK_HELP,
+        }
+    }
+}
+
+/// Inserted by [`SynthesisPresentationPlugin`]. The route owner publishes its
+/// feature-owned pages only while this exists.
+#[derive(Resource)]
+pub struct SynthesisPresentationReady;
+
+pub struct SynthesisPresentationPlugin;
+
+impl Plugin for SynthesisPresentationPlugin {
+    fn build(&self, app: &mut App) {
+        if !app.is_plugin_added::<menu_cell_art::MenuCellArtPlugin>() {
+            app.add_plugins(menu_cell_art::MenuCellArtPlugin);
+        }
+        app.insert_resource(SynthesisPresentationReady)
+            .init_resource::<SynthesisScreen>()
+            .init_resource::<CrystalViewport>()
+            .add_systems(
+                Update,
+                (spawn_surfaces, (update_crystal_list, update_window).chain())
+                    .chain()
+                    .after(MenuNavigationSet::Presentation)
+                    .before(super::chrome::apply_panel_chrome),
+            );
+    }
+}
+
+/// First drawn row of the crystal list or History.
+#[derive(Resource, Default)]
+struct CrystalViewport(ListViewport);
+
+#[derive(Component)]
+struct CrystalSurface;
+
+#[derive(Component)]
+struct WindowSurface;
+
+#[derive(Component)]
+struct OptionsBox;
+
+#[derive(Component, Clone, Copy, PartialEq, Eq)]
+enum SynthText {
+    RowName(usize),
+    RowCount(usize),
+    Word,
+    SlotCount(usize),
+    SlotCross(usize),
+    CrystalCross,
+    DetailName,
+    DetailBody,
+}
+
+#[derive(Component, Clone, Copy)]
+struct RowBar(usize);
+
+#[derive(Component, Clone, Copy)]
+struct RowIcon(usize);
+
+#[derive(Component, Clone, Copy)]
+struct SlotIcon(usize);
+
+#[derive(Component)]
+struct HeaderIcon;
+
+#[derive(Component)]
+struct DetailIcon;
+
+#[derive(Component, Clone, Copy)]
+struct Cell(GridFocus);
+
+#[derive(Component)]
+struct OkVeil;
+
+fn spawn_surfaces(
+    mut commands: Commands,
+    mode: Option<Res<InputMode>>,
+    mut images: Option<ResMut<Assets<Image>>>,
+    crystal: Query<Entity, With<CrystalSurface>>,
+    window: Query<Entity, With<WindowSurface>>,
+) {
+    let page = SynthesisPage::current(mode.as_deref()).map(|(page, _)| page);
+    let want_crystal = page == Some(SynthesisPage::Crystals);
+    let want_window = matches!(page, Some(SynthesisPage::Grid | SynthesisPage::History));
+    if !want_crystal {
+        crystal.iter().for_each(|e| commands.entity(e).despawn());
+    }
+    if !want_window {
+        window.iter().for_each(|e| commands.entity(e).despawn());
+    }
+    let placeholder = images
+        .as_deref_mut()
+        .map(transparent_placeholder)
+        .unwrap_or_default();
+    if want_crystal && crystal.is_empty() {
+        spawn_crystal_surface(&mut commands, &placeholder);
+    }
+    if want_window && window.is_empty() {
+        spawn_window_surface(&mut commands, &placeholder);
+    }
+}
+
+fn text(role: SynthText, size: style::Length, color: Color) -> impl Bundle {
+    (
+        role,
+        Text::new(""),
+        style::text_font(size),
+        TextColor(color),
+        TextLayout::no_wrap(),
+    )
+}
+
+fn spawn_rows(list: &mut ChildSpawnerCommands, placeholder: &Handle<Image>) {
+    for slot in 0..LIST_ROWS {
+        list_view::spawn_compact_item_row(
+            list,
+            placeholder.clone(),
+            (),
+            RowBar(slot),
+            RowIcon(slot),
+            SynthText::RowCount(slot),
+            SynthText::RowName(slot),
+        );
+    }
+}
+
+fn spawn_detail(parent: &mut ChildSpawnerCommands, placeholder: &Handle<Image>, width: Length) {
+    let (mut card, fill, border) = menu_frame();
+    card.width = width.val();
+    card.min_height = space::TOP_ROW.times(1.6).val();
+    card.flex_direction = FlexDirection::Row;
+    card.column_gap = space::GUTTER.times(3.0).val();
+    card.padding = UiRect::axes(
+        space::GUTTER.times(4.0).val(),
+        space::GUTTER.times(3.0).val(),
+    );
+    parent.spawn((card, fill, border)).with_children(|card| {
+        card.spawn((
+            DetailIcon,
+            Node {
+                width: CELL.val(),
+                height: CELL.val(),
+                flex_shrink: 0.0,
+                ..default()
+            },
+            ImageNode::new(placeholder.clone()),
+        ));
+        card.spawn(Node {
+            flex_direction: FlexDirection::Column,
+            ..default()
+        })
+        .with_children(|lines| {
+            lines.spawn(text(SynthText::DetailName, text_size::NAME, theme::TITLE));
+            lines.spawn((
+                SynthText::DetailBody,
+                Text::new(""),
+                style::text_font(text_size::VALUE),
+                TextColor(theme::TEXT),
+            ));
+        });
+    });
+}
+
+fn spawn_crystal_surface(commands: &mut Commands, placeholder: &Handle<Image>) {
+    commands
+        .spawn((
+            CrystalSurface,
+            super::item_screen::CoversCompassClock,
+            HudPlace::at(HudRegion::LeftStack),
+            Node {
+                flex_direction: FlexDirection::Column,
+                align_items: AlignItems::FlexStart,
+                row_gap: space::GUTTER.times(3.0).val(),
+                ..default()
+            },
+            GlobalZIndex(style::WINDOW_Z),
+        ))
+        .with_children(|root| {
+            let (mut list, fill, border) = menu_frame();
+            list.width = LIST_WIDTH.val();
+            list.flex_direction = FlexDirection::Column;
+            list.padding = list_padding();
+            root.spawn((list, fill, border))
+                .with_children(|rows| spawn_rows(rows, placeholder));
+            spawn_detail(root, placeholder, DETAIL_WIDTH);
+        });
+}
+
+fn list_padding() -> UiRect {
+    UiRect::axes(
+        space::GUTTER.times(1.5).val(),
+        space::GUTTER.times(2.0).val(),
+    )
+}
+
+fn spawn_cell(parent: &mut ChildSpawnerCommands, focus: GridFocus, placeholder: &Handle<Image>) {
+    let node = match focus {
+        GridFocus::Slot(_) => exchange_panes::cell_node(),
+        _ => exchange_panes::button_node(),
+    };
+    parent
+        .spawn((
+            Cell(focus),
+            MenuCellFocus(false),
+            MenuCellCursor::Hidden,
+            node,
+            BorderColor::all(theme::CELL_EDGE),
+            BackgroundColor(theme::CELL_BG),
+        ))
+        .with_children(|cell| {
+            menu_cell_art::spawn_art_layer(
+                cell,
+                match focus {
+                    GridFocus::Slot(_) => MenuCellArt::Slot,
+                    GridFocus::Ok => MenuCellArt::Ok,
+                    GridFocus::Cancel => MenuCellArt::Cancel,
+                },
+            );
+            match focus {
+                GridFocus::Slot(slot) => {
+                    cell.spawn((
+                        SlotIcon(slot),
+                        Node {
+                            position_type: PositionType::Absolute,
+                            width: CELL.plus(space::GUTTER.times(-2.0)).val(),
+                            height: CELL.plus(space::GUTTER.times(-2.0)).val(),
+                            ..default()
+                        },
+                        ImageNode::new(placeholder.clone()),
+                    ));
+                    cell.spawn((
+                        text(SynthText::SlotCount(slot), text_size::VALUE, theme::TEXT),
+                        Node {
+                            position_type: PositionType::Absolute,
+                            right: space::GUTTER.times(-0.5).val(),
+                            bottom: space::GUTTER.times(-1.5).val(),
+                            ..default()
+                        },
+                    ));
+                    cell.spawn((
+                        text(SynthText::SlotCross(slot), text_size::NAME, MISSING_CROSS),
+                        Node {
+                            position_type: PositionType::Absolute,
+                            left: space::GUTTER.val(),
+                            top: Val::ZERO,
+                            ..default()
+                        },
+                    ));
+                }
+                GridFocus::Ok => {
+                    cell.spawn((
+                        OkVeil,
+                        Node {
+                            position_type: PositionType::Absolute,
+                            left: Val::ZERO,
+                            right: Val::ZERO,
+                            top: Val::ZERO,
+                            bottom: Val::ZERO,
+                            display: Display::None,
+                            ..default()
+                        },
+                        BackgroundColor(Color::BLACK.with_alpha(DIM_VEIL_ALPHA)),
+                    ));
+                }
+                GridFocus::Cancel => {}
+            }
+        });
+}
+
+fn spawn_window_surface(commands: &mut Commands, placeholder: &Handle<Image>) {
+    commands
+        .spawn((
+            WindowSurface,
+            super::item_screen::CoversCompassClock,
+            HudPlace::at(HudRegion::LeftStack),
+            Node {
+                flex_direction: FlexDirection::Column,
+                align_items: AlignItems::FlexStart,
+                row_gap: space::GUTTER.times(3.0).val(),
+                ..default()
+            },
+            GlobalZIndex(style::WINDOW_Z),
+        ))
+        .with_children(|root| {
+            root.spawn(Node {
+                flex_direction: FlexDirection::Row,
+                align_items: AlignItems::FlexStart,
+                column_gap: space::GUTTER.val(),
+                ..default()
+            })
+            .with_children(|upper| {
+                upper
+                    .spawn(exchange_panes::pane(menu_frame()))
+                    .with_children(|grid| {
+                        grid.spawn(Node {
+                            flex_direction: FlexDirection::Row,
+                            align_items: AlignItems::Center,
+                            column_gap: space::GUTTER.times(2.0).val(),
+                            ..default()
+                        })
+                        .with_children(|header| {
+                            header
+                                .spawn(Node {
+                                    width: ROW_ICON.val(),
+                                    height: ROW_ICON.val(),
+                                    ..default()
+                                })
+                                .with_children(|icon| {
+                                    icon.spawn((
+                                        HeaderIcon,
+                                        Node {
+                                            width: Val::Percent(100.0),
+                                            height: Val::Percent(100.0),
+                                            ..default()
+                                        },
+                                        ImageNode::new(placeholder.clone()),
+                                    ));
+                                    icon.spawn((
+                                        text(
+                                            SynthText::CrystalCross,
+                                            text_size::NAME,
+                                            MISSING_CROSS,
+                                        ),
+                                        Node {
+                                            position_type: PositionType::Absolute,
+                                            left: space::GUTTER.times(2.0).val(),
+                                            top: space::GUTTER.times(-0.5).val(),
+                                            ..default()
+                                        },
+                                    ));
+                                });
+                            header.spawn((
+                                text(SynthText::Word, text_size::VALUE, theme::TEXT),
+                                Node::default(),
+                            ));
+                        });
+                        exchange_panes::spawn_grid(
+                            grid,
+                            |slots| {
+                                for slot in 0..SLOTS {
+                                    spawn_cell(slots, GridFocus::Slot(slot), placeholder);
+                                }
+                            },
+                            |buttons| {
+                                spawn_cell(buttons, GridFocus::Ok, placeholder);
+                                spawn_cell(buttons, GridFocus::Cancel, placeholder);
+                            },
+                        );
+                    });
+                let (mut list, fill, border) = menu_frame();
+                list.width = LIST_WIDTH.val();
+                list.flex_direction = FlexDirection::Column;
+                list.padding = list_padding();
+                upper
+                    .spawn((list, fill, border))
+                    .with_children(|rows| spawn_rows(rows, placeholder));
+            });
+            spawn_detail(root, placeholder, DETAIL_WIDTH);
+        });
+    spawn_options_box(commands);
+}
+
+/// The History window's Options box, at the top of the right column as the
+/// reference draws it. It is part of the window surface and shows on History.
+fn spawn_options_box(commands: &mut Commands) {
+    let (mut options, fill, border) = menu_frame();
+    options.flex_direction = FlexDirection::Column;
+    options.padding = UiRect::axes(
+        space::GUTTER.times(3.0).val(),
+        space::GUTTER.times(2.0).val(),
+    );
+    options.display = Display::None;
+    commands
+        .spawn((
+            WindowSurface,
+            OptionsBox,
+            HudPlace::at(HudRegion::RightMenus),
+            options,
+            fill,
+            border,
+            GlobalZIndex(style::WINDOW_Z),
+        ))
+        .with_children(|options| {
+            options.spawn((
+                Text::new(OPTIONS_TITLE),
+                style::text_font(text_size::TITLE),
+                TextColor(theme::MUTED),
+            ));
+            options.spawn((
+                Text::new(OPTIONS_HINT),
+                style::text_font(text_size::SMALL),
+                TextColor(theme::TEXT),
+                TextLayout::no_wrap(),
+            ));
+            for label in OPTION_ROWS {
+                options.spawn((
+                    Text::new(label),
+                    style::text_font(text_size::VALUE),
+                    TextColor(theme::TEXT),
+                ));
+            }
+        });
+}
+
+/// The item names, icons and cards. Each part is optional, so a headless app
+/// still draws the rows.
+#[derive(SystemParam)]
+struct ItemArt<'w> {
+    dat_root: Option<Res<'w, ItemDatRoot>>,
+    icon_cache: Option<ResMut<'w, ItemIconCache>>,
+    images: Option<ResMut<'w, Assets<Image>>>,
+}
+
+impl ItemArt<'_> {
+    fn name(&mut self, item_no: u16) -> String {
+        let table = match (self.icon_cache.as_deref_mut(), self.dat_root.as_deref()) {
+            (Some(cache), Some(root)) => cache.table(root),
+            _ => None,
+        };
+        super::item_detail::list_name(table.as_deref(), item_no)
+    }
+
+    fn icon(&mut self, item_no: u16) -> Option<Handle<Image>> {
+        match (
+            self.icon_cache.as_deref_mut(),
+            self.dat_root.as_deref(),
+            self.images.as_deref_mut(),
+        ) {
+            (Some(cache), Some(root), Some(images)) => cache.ensure(item_no, root, images),
+            _ => None,
+        }
+    }
+
+    fn detail(
+        &mut self,
+        item_no: Option<u16>,
+        snapshot: Option<&SceneSnapshot>,
+    ) -> (String, String) {
+        let Some(item_no) = item_no else {
+            return (String::new(), String::new());
+        };
+        match (
+            snapshot,
+            self.icon_cache.as_deref_mut(),
+            self.dat_root.as_deref(),
+        ) {
+            (Some(snapshot), Some(cache), Some(root)) => {
+                let (name, rows) =
+                    item_ui::focus_detail(Some(item_no), None, snapshot, root, cache);
+                (name, rows.join("\n"))
+            }
+            _ => (self.name(item_no), String::new()),
+        }
+    }
+}
+
+/// What one list row shows.
+struct RowView {
+    item_no: Option<u16>,
+    count: String,
+    color: Color,
+}
+
+/// A row's count badge: any stacking item shows it, as the bag lists do.
+fn stack_label(item_no: u16, quantity: u32) -> String {
+    if ffxi_vocab::item_flags::stack_size(item_no) > 1 && quantity > 0 {
+        quantity.to_string()
+    } else {
+        String::new()
+    }
+}
+
+type TextQuery<'w, 's> = Query<
+    'w,
+    's,
+    (
+        &'static SynthText,
+        &'static mut Text,
+        &'static mut TextColor,
+        &'static mut Node,
+    ),
+>;
+type RowIconQuery<'w, 's> = Query<
+    'w,
+    's,
+    (&'static RowIcon, &'static mut Node, &'static mut ImageNode),
+    Without<SynthText>,
+>;
+
+fn apply_rows(
+    rows: &[RowView],
+    start: usize,
+    bar: Option<usize>,
+    art: &mut ItemArt,
+    texts: &mut TextQuery,
+    icons: &mut RowIconQuery,
+    bars: &mut Query<(&RowBar, &mut Visibility)>,
+) {
+    for (row_bar, mut visibility) in bars.iter_mut() {
+        let want = if bar == Some(start + row_bar.0) {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        };
+        if *visibility != want {
+            *visibility = want;
+        }
+    }
+    for (role, mut text, mut color, mut node) in texts.iter_mut() {
+        let (want, tint) = match *role {
+            SynthText::RowName(slot) => match rows.get(start + slot) {
+                Some(RowView {
+                    item_no: Some(item_no),
+                    color,
+                    ..
+                }) => (art.name(*item_no), *color),
+                _ => (String::new(), theme::TEXT),
+            },
+            SynthText::RowCount(slot) => {
+                let count = rows
+                    .get(start + slot)
+                    .map(|row| row.count.clone())
+                    .unwrap_or_default();
+                let display = if count.is_empty() {
+                    Display::None
+                } else {
+                    Display::Flex
+                };
+                if node.display != display {
+                    node.display = display;
+                }
+                (count, theme::TEXT)
+            }
+            _ => continue,
+        };
+        if text.0 != want {
+            text.0 = want;
+        }
+        if color.0 != tint {
+            color.0 = tint;
+        }
+    }
+    for (icon, mut node, mut image) in icons.iter_mut() {
+        let handle = rows
+            .get(start + icon.0)
+            .and_then(|row| row.item_no)
+            .and_then(|item_no| art.icon(item_no));
+        list_view::set_slot_icon(&mut node, &mut image, handle);
+    }
+}
+
+fn set_text(texts: &mut TextQuery, role: SynthText, want: String, tint: Color) {
+    for (candidate, mut text, mut color, _) in texts.iter_mut() {
+        if *candidate != role {
+            continue;
+        }
+        if text.0 != want {
+            text.0 = want.clone();
+        }
+        if color.0 != tint {
+            color.0 = tint;
+        }
+    }
+}
+
+/// The route state both pages draw from.
+#[derive(SystemParam)]
+struct PageState<'w> {
+    mode: Option<Res<'w, InputMode>>,
+    scene: Option<Res<'w, SceneState>>,
+    screen: Res<'w, SynthesisScreen>,
+    viewport: ResMut<'w, CrystalViewport>,
+}
+
+/// The list rows' names, counts, icons and cursor bars.
+#[derive(SystemParam)]
+struct RowWidgets<'w, 's> {
+    texts: TextQuery<'w, 's>,
+    icons: RowIconQuery<'w, 's>,
+    bars: Query<'w, 's, (&'static RowBar, &'static mut Visibility)>,
+}
+
+type DetailIconQuery<'w, 's> =
+    Query<'w, 's, &'static mut ImageNode, (With<DetailIcon>, Without<RowIcon>)>;
+type WindowIcons<'w, 's> = ParamSet<
+    'w,
+    's,
+    (
+        DetailIconQuery<'static, 'static>,
+        Query<'static, 'static, &'static mut ImageNode, (With<HeaderIcon>, Without<RowIcon>)>,
+        Query<'static, 'static, (&'static SlotIcon, &'static mut ImageNode), Without<RowIcon>>,
+    ),
+>;
+type CellQuery<'w, 's> = Query<
+    'w,
+    's,
+    (
+        &'static Cell,
+        &'static mut MenuCellFocus,
+        &'static mut MenuCellCursor,
+        &'static mut BorderColor,
+        &'static mut BackgroundColor,
+        Has<MenuCellArtLoaded>,
+    ),
+>;
+
+/// The window's cells, the OK veil and the Options box.
+#[derive(SystemParam)]
+struct WindowChrome<'w, 's> {
+    cells: CellQuery<'w, 's>,
+    veil: Query<
+        'w,
+        's,
+        &'static mut Node,
+        (
+            With<OkVeil>,
+            Without<SynthText>,
+            Without<RowIcon>,
+            Without<OptionsBox>,
+        ),
+    >,
+    options:
+        Query<'w, 's, &'static mut Node, (With<OptionsBox>, Without<SynthText>, Without<RowIcon>)>,
+}
+
+fn update_crystal_list(
+    state: PageState,
+    mut art: ItemArt,
+    widgets: RowWidgets,
+    mut detail_icon: DetailIconQuery,
+    surface: Query<(), With<CrystalSurface>>,
+) {
+    let PageState {
+        mode,
+        scene,
+        screen,
+        mut viewport,
+    } = state;
+    let RowWidgets {
+        mut texts,
+        mut icons,
+        mut bars,
+    } = widgets;
+    let Some((SynthesisPage::Crystals, cursor)) = SynthesisPage::current(mode.as_deref()) else {
+        return;
+    };
+    if surface.is_empty() {
+        return;
+    }
+    let crystals = screen.crystals();
+    viewport.0.follow(cursor, crystals.len());
+    let rows: Vec<RowView> = crystals
+        .iter()
+        .map(|row| RowView {
+            item_no: Some(row.item_no),
+            count: stack_label(row.item_no, row.quantity),
+            color: item_ui::USABLE,
+        })
+        .collect();
+    let bar = (cursor < rows.len()).then_some(cursor);
+    apply_rows(
+        &rows,
+        viewport.0.start,
+        bar,
+        &mut art,
+        &mut texts,
+        &mut icons,
+        &mut bars,
+    );
+    let focused = crystals.get(cursor).map(|row| row.item_no);
+    let (name, body) = art.detail(focused, scene.as_ref().map(|s| &s.snapshot));
+    set_text(&mut texts, SynthText::DetailName, name, theme::TITLE);
+    set_text(&mut texts, SynthText::DetailBody, body, theme::TEXT);
+    if let Ok(mut image) = detail_icon.single_mut() {
+        set_icon(&mut image, focused.and_then(|item_no| art.icon(item_no)));
+    }
+}
+
+/// What the Synthesis window draws in its header, slots and buttons.
+struct WindowView {
+    crystal: Option<u16>,
+    crystal_missing: bool,
+    slots: [Option<u16>; SLOTS],
+    missing: [bool; SLOTS],
+    focus: Option<GridFocus>,
+    /// The slot the material list fills: lit, without the pointer.
+    marked: Option<GridFocus>,
+    ok_lit: bool,
+}
+
+fn update_window(
+    state: PageState,
+    mut art: ItemArt,
+    widgets: RowWidgets,
+    mut images: WindowIcons,
+    chrome: WindowChrome,
+    surface: Query<(), With<WindowSurface>>,
+) {
+    let PageState {
+        mode,
+        scene,
+        screen,
+        mut viewport,
+    } = state;
+    let RowWidgets {
+        mut texts,
+        mut icons,
+        mut bars,
+    } = widgets;
+    let WindowChrome {
+        mut cells,
+        mut veil,
+        mut options,
+    } = chrome;
+    let Some((page, cursor)) = SynthesisPage::current(mode.as_deref()) else {
+        return;
+    };
+    if surface.is_empty() || !matches!(page, SynthesisPage::Grid | SynthesisPage::History) {
+        return;
+    }
+    let snapshot = scene.as_ref().map(|s| &s.snapshot);
+    let (view, rows, start, bar, detail) = match page {
+        SynthesisPage::Grid => {
+            let Some(grid) = screen.grid.as_ref() else {
+                return;
+            };
+            let rows: Vec<RowView> = screen
+                .rows
+                .iter()
+                .map(|row| RowView {
+                    item_no: Some(row.item_no),
+                    count: stack_label(row.item_no, row.quantity),
+                    color: if grid.is_placed(row.index) {
+                        PLACED_TINT
+                    } else if grid.selectable(row) {
+                        theme::TEXT
+                    } else {
+                        theme::MUTED
+                    },
+                })
+                .collect();
+            let detail = match (grid.picker, grid.focus) {
+                (Some(picker), _) => screen.rows.get(picker).map(|row| row.item_no),
+                (None, GridFocus::Slot(slot)) => grid.slots[slot].map(|placed| placed.item_no),
+                _ => None,
+            };
+            let view = WindowView {
+                crystal: Some(grid.crystal.item_no),
+                crystal_missing: false,
+                slots: grid.slots.map(|slot| slot.map(|placed| placed.item_no)),
+                missing: [false; SLOTS],
+                focus: grid.picker.is_none().then_some(grid.focus),
+                marked: grid.picker.is_some().then_some(grid.focus),
+                ok_lit: true,
+            };
+            (view, rows, grid.viewport.start, grid.picker, detail)
+        }
+        _ => {
+            let entry = screen.history.get(cursor);
+            let plan = entry.map(|recipe| plan(recipe, &screen.rows));
+            let rows: Vec<RowView> = if screen.history.is_empty() {
+                vec![RowView {
+                    item_no: None,
+                    count: String::new(),
+                    color: theme::TEXT,
+                }]
+            } else {
+                screen
+                    .history
+                    .iter()
+                    .map(|recipe| RowView {
+                        item_no: Some(recipe.product),
+                        count: String::new(),
+                        color: theme::TEXT,
+                    })
+                    .collect()
+            };
+            viewport.0.follow(cursor, rows.len());
+            let view = WindowView {
+                crystal: entry.map(|recipe| recipe.crystal),
+                crystal_missing: plan.is_some_and(|plan| plan.crystal_missing),
+                slots: entry.map_or([None; SLOTS], |recipe| {
+                    recipe
+                        .materials
+                        .map(|item_no| (item_no != 0).then_some(item_no))
+                }),
+                missing: plan.map_or([false; SLOTS], |plan| plan.missing),
+                focus: screen.history_focus,
+                marked: None,
+                ok_lit: plan.is_some_and(|plan| plan.ready()),
+            };
+            let bar = screen.history_focus.is_none().then_some(cursor);
+            let detail = screen
+                .history_focus
+                .is_none()
+                .then(|| entry.map(|recipe| recipe.product))
+                .flatten();
+            (view, rows, viewport.0.start, bar, detail)
+        }
+    };
+    apply_rows(
+        &rows, start, bar, &mut art, &mut texts, &mut icons, &mut bars,
+    );
+    let (name, body) = art.detail(detail, snapshot);
+    set_text(&mut texts, SynthText::DetailName, name, theme::TITLE);
+    set_text(&mut texts, SynthText::DetailBody, body, theme::TEXT);
+    let word = view
+        .crystal
+        .and_then(action_word)
+        .unwrap_or_default()
+        .to_string();
+    set_text(&mut texts, SynthText::Word, word, theme::TEXT);
+    let cross = |missing: bool| {
+        if missing {
+            "X".to_string()
+        } else {
+            String::new()
+        }
+    };
+    set_text(
+        &mut texts,
+        SynthText::CrystalCross,
+        cross(view.crystal_missing),
+        MISSING_CROSS,
+    );
+    for slot in 0..SLOTS {
+        set_text(
+            &mut texts,
+            SynthText::SlotCross(slot),
+            cross(view.missing[slot]),
+            MISSING_CROSS,
+        );
+        let count = view.slots[slot]
+            .map(|item_no| stack_label(item_no, 1))
+            .unwrap_or_default();
+        set_text(&mut texts, SynthText::SlotCount(slot), count, theme::TEXT);
+    }
+    if let Ok(mut image) = images.p0().single_mut() {
+        set_icon(&mut image, detail.and_then(|item_no| art.icon(item_no)));
+    }
+    if let Ok(mut image) = images.p1().single_mut() {
+        set_icon(
+            &mut image,
+            view.crystal.and_then(|item_no| art.icon(item_no)),
+        );
+    }
+    for (icon, mut image) in images.p2().iter_mut() {
+        set_icon(
+            &mut image,
+            view.slots[icon.0].and_then(|item_no| art.icon(item_no)),
+        );
+    }
+    for (cell, mut focus, mut pointer, mut border, mut fill, art_loaded) in &mut cells {
+        let focused = view.focus == Some(cell.0);
+        let lit = focused || view.marked == Some(cell.0);
+        if focus.0 != lit {
+            focus.0 = lit;
+        }
+        let want = if focused {
+            MenuCellCursor::Framed
+        } else {
+            MenuCellCursor::Hidden
+        };
+        if *pointer != want {
+            *pointer = want;
+        }
+        let want_border = match (lit, art_loaded) {
+            (_, true) => Color::NONE,
+            (true, false) => theme::CURSOR,
+            (false, false) => theme::CELL_EDGE,
+        };
+        if border.left != want_border {
+            *border = BorderColor::all(want_border);
+        }
+        let want_fill = if art_loaded {
+            Color::NONE
+        } else {
+            theme::CELL_BG
+        };
+        if fill.0 != want_fill {
+            fill.0 = want_fill;
+        }
+    }
+    for mut node in &mut veil {
+        let want = if view.ok_lit {
+            Display::None
+        } else {
+            Display::Flex
+        };
+        if node.display != want {
+            node.display = want;
+        }
+    }
+    for mut node in &mut options {
+        let want = if page == SynthesisPage::History {
+            Display::Flex
+        } else {
+            Display::None
+        };
+        if node.display != want {
+            node.display = want;
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::input_mode::MenuStack;
+
+    const WIND: u16 = 4098;
+    const LOG: u16 = 688;
+    const SWORD: u16 = 16534;
+
+    fn row(index: u8, item_no: u16, quantity: u32, locked: bool) -> BagRow {
+        BagRow {
+            index,
+            item_no,
+            quantity,
+            locked,
+        }
+    }
+
+    fn o9_rows() -> Vec<BagRow> {
+        vec![
+            row(1, SWORD, 1, true),
+            row(7, WIND, 1, false),
+            row(8, LOG, 1, false),
+        ]
+    }
+
+    #[test]
+    fn the_observed_crystals_have_their_words() {
+        assert_eq!(action_word(WIND), Some("Carve"));
+        assert_eq!(action_word(4096), Some("Heat"));
+        assert_eq!(action_word(4100), Some("Split"));
+        assert_eq!(action_word(4101), None);
+        assert!(is_crystal(WIND) && is_crystal(6513) && !is_crystal(LOG));
+    }
+
+    #[test]
+    fn the_o9_hand_off_places_the_log_and_returns_to_its_slot() {
+        let rows = o9_rows();
+        let mut grid = SynthesisGrid::open(rows[1]);
+        assert_eq!(grid.help(), (MENU_TITLE, GRID_HELP));
+        grid.open_picker();
+        assert_eq!(grid.picker, Some(0));
+        assert_eq!(grid.help(), (ITEMS_TITLE, MATERIALS_HELP));
+        // The equipped sword and the chosen crystal are dim and keep the list.
+        grid.picker_confirm(&rows);
+        assert_eq!(grid.picker, Some(0));
+        grid.picker_step(rows.len(), true);
+        grid.picker_confirm(&rows);
+        assert_eq!(grid.picker, Some(1), "the crystal row is dim");
+        grid.picker_step(rows.len(), true);
+        grid.picker_step(rows.len(), true);
+        grid.picker_confirm(&rows);
+        assert_eq!(grid.picker, None);
+        assert_eq!(grid.focus, GridFocus::Slot(0));
+        assert_eq!(grid.materials(), [(LOG, 8)]);
+        assert!(grid.is_placed(8) && !grid.selectable(&rows[2]));
+    }
+
+    #[test]
+    fn escape_focus_and_ok_follow_the_observed_route() {
+        let mut focus = GridFocus::Slot(0);
+        for _ in 0..4 {
+            focus = focus.right();
+        }
+        assert_eq!(focus, GridFocus::Ok, "Right x4 from slot 1 reaches OK");
+        assert_eq!(GridFocus::Cancel.up(), GridFocus::Ok);
+        assert_eq!(GridFocus::Slot(7).right(), GridFocus::Cancel);
+        assert_eq!(GridFocus::Slot(1).down(), GridFocus::Slot(5));
+        let mut grid = SynthesisGrid::open(o9_rows()[1]);
+        grid.focus = GridFocus::Cancel;
+        assert_eq!(grid.help().1, CANCEL_HELP);
+        grid.focus = GridFocus::Ok;
+        assert_eq!(grid.help().1, OK_HELP);
+    }
+
+    #[test]
+    fn the_up_key_on_the_first_material_does_not_wrap() {
+        let rows = o9_rows();
+        let mut grid = SynthesisGrid::open(rows[1]);
+        grid.open_picker();
+        grid.picker_step(rows.len(), false);
+        assert_eq!(grid.picker, Some(0));
+    }
+
+    #[test]
+    fn an_exhausted_recipe_marks_its_missing_parts_and_dims_ok() {
+        let lumber = Recipe {
+            product: 705,
+            crystal: WIND,
+            materials: [LOG, 0, 0, 0, 0, 0, 0, 0],
+        };
+        let exhausted = plan(&lumber, &[row(1, SWORD, 1, true)]);
+        assert!(exhausted.crystal_missing && exhausted.missing[0]);
+        assert!(!exhausted.ready());
+        let no_crystal = plan(&lumber, &[row(8, LOG, 2, false)]);
+        assert!(no_crystal.crystal_missing && !no_crystal.missing[0]);
+        let stocked = plan(&lumber, &o9_rows());
+        assert!(stocked.ready());
+        assert_eq!(stocked.crystal, Some(7));
+        assert_eq!(stocked.request_materials(), [(LOG, 8)]);
+    }
+
+    #[test]
+    fn history_keeps_one_row_per_recipe_newest_first() {
+        let lumber = Recipe {
+            product: 705,
+            crystal: WIND,
+            materials: [LOG, 0, 0, 0, 0, 0, 0, 0],
+        };
+        let corn = Recipe {
+            product: 4536,
+            crystal: 4096,
+            materials: [4237, 0, 0, 0, 0, 0, 0, 0],
+        };
+        let mut history = Vec::new();
+        record_history(&mut history, lumber);
+        record_history(&mut history, corn);
+        record_history(&mut history, lumber);
+        assert_eq!(history, [lumber, corn]);
+    }
+
+    fn app_on(page: SynthesisPage) -> App {
+        let mut app = App::new();
+        let mut stack = MenuStack::default();
+        stack.push(SynthesisPage::Root.kind());
+        if page != SynthesisPage::Root {
+            stack.push(page.kind());
+        }
+        app.insert_resource(InputMode::Menu(stack))
+            .insert_resource(SceneState::default())
+            .add_plugins(SynthesisPresentationPlugin);
+        app
+    }
+
+    fn count<T: Component>(app: &mut App) -> usize {
+        let world = app.world_mut();
+        world.query_filtered::<(), With<T>>().iter(world).count()
+    }
+
+    #[test]
+    fn each_page_draws_only_its_surface_and_leaving_removes_it() {
+        let mut app = app_on(SynthesisPage::Crystals);
+        app.world_mut().resource_mut::<SynthesisScreen>().rows = o9_rows();
+        app.update();
+        app.update();
+        assert_eq!(count::<CrystalSurface>(&mut app), 1);
+        assert_eq!(count::<WindowSurface>(&mut app), 0);
+        let world = app.world_mut();
+        let counts: Vec<String> = world
+            .query::<(&SynthText, &Text)>()
+            .iter(world)
+            .filter(|(role, _)| matches!(role, SynthText::RowName(0)))
+            .map(|(_, text)| text.0.clone())
+            .collect();
+        assert_eq!(counts.len(), 1);
+        assert!(!counts[0].is_empty(), "the Wind Crystal row is drawn");
+
+        let rows = o9_rows();
+        let mut grid = SynthesisGrid::open(rows[1]);
+        grid.slots[0] = Some(Placed {
+            index: 8,
+            item_no: LOG,
+        });
+        app.world_mut().resource_mut::<SynthesisScreen>().grid = Some(grid);
+        if let Some(InputMode::Menu(stack)) = app
+            .world_mut()
+            .get_resource_mut::<InputMode>()
+            .as_deref_mut()
+        {
+            stack.push(SynthesisPage::Grid.kind());
+        }
+        app.update();
+        app.update();
+        assert_eq!(count::<CrystalSurface>(&mut app), 0);
+        assert_eq!(
+            count::<WindowSurface>(&mut app),
+            2,
+            "the window and its Options box"
+        );
+        let world = app.world_mut();
+        let word: Vec<String> = world
+            .query::<(&SynthText, &Text)>()
+            .iter(world)
+            .filter(|(role, _)| matches!(role, SynthText::Word))
+            .map(|(_, text)| text.0.clone())
+            .collect();
+        assert_eq!(word, ["Carve"]);
+        let focused: Vec<GridFocus> = world
+            .query::<(&Cell, &MenuCellCursor)>()
+            .iter(world)
+            .filter(|(_, cursor)| **cursor == MenuCellCursor::Framed)
+            .map(|(cell, _)| cell.0)
+            .collect();
+        assert_eq!(focused, [GridFocus::Slot(0)]);
+
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        app.update();
+        assert_eq!(count::<WindowSurface>(&mut app), 0);
+    }
+}
