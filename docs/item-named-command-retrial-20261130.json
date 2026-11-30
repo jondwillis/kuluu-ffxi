@@ -1,0 +1,46 @@
+{
+ "date": "2026-11-30",
+ "bead": "kuluu-next-7m8.13.2",
+ "observer": "mini-implement-6c30",
+ "reference_half": {
+  "source": "docs/november-field-survey-20261120.json (Zeruhn Mines Mining Point 17481849/121, pin 4cb22de1, game 30261102_0, baseline)",
+  "observed": {
+   "/item \"Pickaxe\" <t> at the point": "one 0x036 offer, quantity 1; 'You successfully dig up a chunk of copper ore!'",
+   "/item \"Sickle\" <me> (absent)": "...A command error occurred.",
+   "/item \"Pickaxe\" <t> without a target": "...A command error occurred.",
+   "/item \"Pickaxe\" <me>": "one 0x037; 'Unable to use item.'"
+  }
+ },
+ "kuluu_half": {
+  "host": "Mac mini",
+  "source": "main 5af1c326 (feature commits dee5e784, c4ca1948)",
+  "settings": "run-client.py --menu-profile baseline, minimal-ui 15 fps, 1280x720",
+  "fixture": "Lobbymithk (charid 32, account sv8nat1128): 5 Pickaxes inserted in bag slot 1, staged 1.5 units from the Mining Point; the point stood at (13.9, -291.89) this session, not at the November spot",
+  "observed": {
+   "/item \"Pickaxe\" <t> without a target": "'>> /item \"Pickaxe\" <t>' then '...A command error occurred.'",
+   "/item \"Sickle\" <me> (absent)": "'>> /item \"Sickle\" <me>' then '...A command error occurred.'",
+   "/item \"Pickaxe\" <me>": "'Unable to use item.'",
+   "/target Mining Point then /item \"Pickaxe\" <t>": "'You dig up a chunk of tin ore, but your pickaxe breaks in the process.'; Pickaxe stack 5 to 4, tin ore added (yield and break are random)",
+   "out of range (8 and 43 units)": "'...A command error occurred.' with no request",
+   "/item \"Apple Pie\" <me> (owned food)": "'Lobbymithk uses an apple pie.'; Food status icon with countdown",
+   "/item \"Potion\" <me> at full HP": "'Unable to use item.' (server refusal at full HP)"
+  },
+  "frames": [
+   "artifacts/item-field-mini-20261130/02-negatives.png",
+   "artifacts/item-field-mini-20261130/06-target-cmd.png",
+   "artifacts/item-field-mini-20261130/09-dig.png",
+   "artifacts/item-field-mini-20261130/02-pie.png",
+   "artifacts/item-field-mini-20261130/01-potion.png"
+  ]
+ },
+ "scores": {
+  "Mining through /item \"Pickaxe\" <t> on a point": "matched",
+  "/item on an unusable item: refusal line": "matched",
+  "/item \"<name>\" <me> uses an owned item": "matched"
+ },
+ "not_run": [
+  "Harvesting through /item \"Sickle\" <t>",
+  "/item \"Name\" <me> for an equipped item"
+ ],
+ "cleanup": "Pickaxes and ore removed; position restored; first-login server provisioning (starter gear, 10 gil) kept."
+}
