@@ -2888,11 +2888,10 @@
   {
    "family": "instances",
    "scenario": "Forced Leujaoam Cleansing start: mission name and minutes",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.4",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/in1.png",
-   "reason_class": "needs-fix",
-   "reason": "With !instance 6900 both enter Leujaoam Sanctum; Kuluu prints 'Commencing !' and '30 [minute/minutes]'. Natural Runic Portal admission was not exercised.",
+   "evidence": "artifacts/parity-survey-61fc/w4/pairs/in1.png (reference); Kuluu c7589f8a (HEAD 32e0f548) artifacts/retrial-3cb8/event-text/01-inst.png",
+   "reason": "Re-trial: 'Commencing Leujaoam Cleansing!', 'Objective: Remove all threats' and 'You have 30 minutes (Earth time) to complete this mission.' match the reference text, order and colour.",
    "identity": "november"
   },
   {
@@ -10189,7 +10188,7 @@
    "family": "content",
    "scenario": "Magian Moogle greeting",
    "status": "different",
-   "bead": "kuluu-next-yxn4.4",
+   "bead": "kuluu-next-yxn4.41",
    "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/mg1.png, artifacts/parity-survey-61fc/w4/pairs/mg5.png",
    "reason_class": "needs-fix",
    "reason": "Kuluu prints '[his/her]' instead of 'his'.",
@@ -14659,7 +14658,7 @@
    "family": "npc",
    "scenario": "Lucky Roll: resolve Mileon’s gendered greeting",
    "status": "different",
-   "bead": "kuluu-next-yxn4.4",
+   "bead": "kuluu-next-yxn4.41",
    "evidence": "artifacts/dice-games-568a/trial.json and r-greeting.png/k-greeting.png.",
    "reason_class": "needs-fix",
    "reason": "On the matched Rabao fixture the reference addresses the character as mister. Kuluu shows the literal alternative [mister/lady].",
