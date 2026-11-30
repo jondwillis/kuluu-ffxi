@@ -9663,11 +9663,9 @@
   {
    "family": "jobs",
    "scenario": "Phantom Roll: roll status icon with duration label",
-   "status": "different",
-   "bead": "kuluu-next-7m8.9.15.1",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/roll3.png, artifacts/parity-survey-61fc/w4/pairs/roll5.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws the roll icon without the '4m' label.",
+   "status": "matched",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/roll3.png, artifacts/parity-survey-61fc/w4/pairs/roll5.png; Kuluu artifacts/status-timers-kuluu-20261130/04-roll-runes-fm.png, 05-one-minute-later.png (GM-staged on Lobbykone, b251f819)",
+   "reason": "Re-trial 2026-11-30: Kuluu shows 4m under the roll icon, then 3m a minute later, as the reference. Staged with !addeffect (Fighter's Roll, 300 s) rather than the ability.",
    "identity": "november"
   },
   {
@@ -9766,11 +9764,9 @@
   {
    "family": "jobs",
    "scenario": "Rune Fencer: remaining-minute labels on active runes",
-   "status": "different",
-   "bead": "kuluu-next-7m8.9.15.1",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md and pairs/rn1.png",
-   "reason_class": "needs-fix",
-   "reason": "In the paired three-rune fixture reference shows 4m labels and Kuluu shows no labels. Matching rune-use logs are a control; expiry and deadline semantics require separate qualification.",
+   "status": "matched",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md and pairs/rn1.png; Kuluu artifacts/status-timers-kuluu-20261130/04-roll-runes-fm.png, 05-one-minute-later.png (GM-staged on Lobbykone, b251f819)",
+   "reason": "Re-trial 2026-11-30: Kuluu shows 4m under Ignis, Gelus and Flabra (300 s each), as the reference's rn1 frame. Staged with !addeffect.",
    "identity": "november"
   },
   {
@@ -15862,12 +15858,10 @@
   {
    "family": "jobs",
    "scenario": "Dancer: finishing move icon remaining-time label",
-   "status": "different",
-   "bead": "kuluu-next-7m8.9.15.1",
-   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h11-dnc",
+   "status": "matched",
+   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h11-dnc; Kuluu artifacts/status-timers-kuluu-20261130/04-roll-runes-fm.png, 05-one-minute-later.png (GM-staged on Lobbykone, b251f819)",
    "identity": "november",
-   "reason": "Steps, FM count x5, Reverse Flourish and the 'not earned enough finishing moves' refusal match. The reference FM icon carries a '1h' remaining-time label; Kuluu draws none.",
-   "reason_class": "needs-fix"
+   "reason": "Re-trial 2026-11-30: Kuluu shows 1h under the Finishing Move x5 icon (7200 s), as the reference. Staged with !addeffect."
   },
   {
    "family": "jobs",
