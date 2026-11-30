@@ -6064,11 +6064,10 @@
   {
    "family": "auction",
    "scenario": "List menus: last log line visible under the list",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-mq8x",
-   "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build (kuluu-next-mq8x)",
-   "reason_class": "needs-fix",
-   "reason": "The log line idles out the same way in both (artifacts/56mk-3cb8/kuluu-f2/c7-crop-*). Kuluu 8cb41fac drew the compass and clock under an open list (q8.png); the reference draws neither while a list or history window is open (ref-sh3 sh3-62, sh3-68). Commit 0d7a69f7 hides them; awaiting a live re-trial.",
+   "evidence": "ref-sh3 pairs/sh3-62.png, sh3-68.png, artifacts/survey-8409-j/cases/ah-limit-result2/r.png (reference); Kuluu 75a6b9e7 artifacts/56mk-3cb8/kuluu-f4/mq8x-root.png, b3.png, mq8x-sell.png, mq8x-status.png, mq8x-priceset-sell.png; Kuluu 8cb41fac kuluu-f2/c7-crop-*",
+   "reason": "Re-trial: the log line idles out the same way in both; the compass and clock show at the Auction root and hide under list, history and Price Set windows, as in the reference.",
    "identity": "november"
   },
   {
