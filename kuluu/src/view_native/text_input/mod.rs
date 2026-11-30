@@ -100,6 +100,7 @@ pub use trade::TradeUiPlugin;
 pub(super) mod chat_availability;
 mod target_action;
 pub mod world_commands;
+mod commands_row_memory;
 use target_action::handle_world_key;
 
 /// The one key map for every amount the game asks for — auction price, shop and
