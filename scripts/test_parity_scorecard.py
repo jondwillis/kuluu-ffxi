@@ -65,6 +65,11 @@ class ReasonClassTests(unittest.TestCase):
         self.assertEqual(queue[0]['assignee'], 'implement-1')
 
 
+    def test_a_commit_that_only_scores_rows_does_not_land_its_beads(self):
+        log = ('\x01abc1234 Fix the row (kuluu-next-work)\n\nkuluu/src/a.rs\ndocs/parity-scorecard.json\n'
+               '\x01def5678 Score the row (kuluu-next-scored)\n\ndocs/parity-scorecard.json\n')
+        self.assertEqual(SCORECARD['implementation_subjects'](log), ['abc1234 Fix the row (kuluu-next-work)'])
+
 class CensusTests(unittest.TestCase):
     def errors(self, **fields):
         gap = {'family': 'f', 'scenario': 's', 'owner_bead': 'coverage', **fields}

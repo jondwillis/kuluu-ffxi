@@ -1,27 +1,35 @@
 #!/usr/bin/env python3
 """Publish local `main` commits to the GitHub hub branch after a safety scan.
 
-GitHub `origin` branch `kuluu-main` is the shared hub for every machine. The repository is public,
-so every push publishes. This script:
+GitHub `origin` branch `kuluu-main` is the shared hub for every machine. Local `main` tracks it.
+The repository is public, so every push publishes. Publishing:
 
   1. fetches the hub branch and merges it when both sides have new commits;
   2. scans the outgoing commits for credentials, large files, and game or build output;
   3. pushes `main` to the hub, and retries the merge when another machine pushed first.
 
-It never force-pushes and never stashes. A merge that would touch uncommitted files stops with
-an error, so concurrent sessions keep their working files.
+It never force-pushes and never stashes. A merge that would conflict, or touch uncommitted files,
+stops before it changes the tree, so concurrent sessions keep their working files.
 
-  python3 scripts/hub_push.py          fetch, merge, scan, push
-  python3 scripts/hub_push.py --check  fetch and scan only
+  python3 scripts/hub_push.py           fetch, merge, scan, push
+  python3 scripts/hub_push.py --check   fetch and scan only
+  python3 scripts/hub_push.py --sync    fetch and merge the hub into main; do not push
+  python3 scripts/hub_push.py --status  fetch and report how main and the hub differ; change nothing
+
+`.githooks/pre-push` runs the same scan on every push through `--pre-push`.
 """
 import argparse
+import os
 import re
 import subprocess
 import sys
 
 REMOTE, HUB, LOCAL = "origin", "kuluu-main", "main"
+HUB_REF = f"{REMOTE}/{HUB}"
 MAX_BYTES = 2_000_000
 ATTEMPTS = 3
+# Seconds that --status waits for the fetch. It runs from session-start hooks.
+STATUS_FETCH_SECONDS = 10
 
 # Added lines that look like a credential. Variable names alone, without a value, do not match.
 SECRET_LINES = [
@@ -45,33 +53,66 @@ BLOCKED_PATHS = re.compile(
 )
 
 
-def git(*args, check=True):
-    result = subprocess.run(["git", *args], text=True, capture_output=True)
+def git(*args, check=True, timeout=None, env=None):
+    result = subprocess.run(["git", *args], text=True, capture_output=True, timeout=timeout, env=env)
     if check and result.returncode:
         sys.exit(f"git {' '.join(args)} failed:\n{result.stderr.strip()}")
     return result
 
 
-def scan(base):
-    """Return problems in the commits from base to HEAD."""
+def is_ancestor(older, newer):
+    return git("merge-base", "--is-ancestor", older, newer, check=False).returncode == 0
+
+
+def scan(base, tip="HEAD"):
+    """Return problems in the commits that tip adds since its merge base with base."""
     problems = []
-    rows = git("diff", "--numstat", "-z", "--no-renames", f"{base}..HEAD").stdout.split("\0")
+    since = git("merge-base", base, tip).stdout.strip()
+    rows = git("diff", "--numstat", "-z", "--no-renames", since, tip).stdout.split("\0")
     for row in filter(None, rows):
         added, _, path = row.split("\t", 2)
         if BLOCKED_PATHS.search(path):
             problems.append(f"blocked path: {path}")
         if added == "-":
             problems.append(f"binary file: {path}")
-        size = git("cat-file", "-s", f"HEAD:{path}", check=False).stdout.strip()
+        size = git("cat-file", "-s", f"{tip}:{path}", check=False).stdout.strip()
         if size.isdigit() and int(size) > MAX_BYTES:
             problems.append(f"file over {MAX_BYTES} bytes: {path}")
     path = None
-    for line in git("diff", "-U0", "--no-renames", f"{base}..HEAD").stdout.splitlines():
+    for line in git("diff", "-U0", "--no-renames", since, tip).stdout.splitlines():
         if line.startswith("+++ "):
             path = line[6:]
         elif line.startswith("+") and any(p.search(line) for p in SECRET_LINES) and not PLACEHOLDER.search(line):
             problems.append(f"possible credential in {path}: {line[1:80].strip()}")
     return problems
+
+
+def conflicts(theirs):
+    """Return the paths that merging theirs into HEAD would conflict on, without touching the tree."""
+    result = git("merge-tree", "--write-tree", "--name-only", "--no-messages", "HEAD", theirs, check=False)
+    if result.returncode > 1:
+        sys.exit(f"git merge-tree failed:\n{result.stderr.strip()}")
+    # Exit status 1 means conflicts. The first output line is the tree; the rest are paths.
+    return result.stdout.splitlines()[1:] if result.returncode == 1 else []
+
+
+def integrate():
+    """Merge the fetched hub into HEAD. Stop before any change that could lose work."""
+    if is_ancestor(HUB_REF, "HEAD"):
+        return
+    clashes = conflicts(HUB_REF)
+    if clashes:
+        sys.exit(f"merging {HUB_REF} would conflict; resolve by hand:\n  " + "\n  ".join(clashes))
+    fast = is_ancestor("HEAD", HUB_REF)
+    merged = git("merge", "--ff-only" if fast else "--no-edit", "-q", HUB_REF, check=False)
+    if merged.returncode:
+        # Git refuses before it changes anything when the merge would touch uncommitted files.
+        # Abort only a merge that actually started.
+        if git("rev-parse", "-q", "--verify", "MERGE_HEAD", check=False).returncode == 0:
+            git("merge", "--abort", check=False)
+        sys.exit(f"merging {HUB_REF} failed; commit or move the files it names:\n"
+                 f"{merged.stderr.strip() or merged.stdout.strip()}")
+    print(f"{'fast-forwarded' if fast else 'merged'} {LOCAL} to include {HUB_REF}")
 
 
 def hub_moved(stderr):
@@ -85,42 +126,118 @@ def hub_moved(stderr):
     return "[rejected]" in stderr or "fetch first" in stderr
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--check", action="store_true", help="Fetch and scan only; do not merge or push.")
-    args = parser.parse_args()
+def require_main():
+    branch = git("rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
+    if branch != LOCAL:
+        sys.exit(f"on {branch}; check out {LOCAL} in the main worktree first. "
+                 f"Merge worktree branches into {LOCAL} there.")
 
-    if git("rev-parse", "--abbrev-ref", "HEAD").stdout.strip() != LOCAL:
-        sys.exit(f"check out {LOCAL} in the main worktree first; worktree branches are merged there")
+
+def publish(check_only):
+    require_main()
     for attempt in range(ATTEMPTS):
         git("fetch", "-q", REMOTE, HUB)
-        hub = f"{REMOTE}/{HUB}"
-        if git("merge-base", "--is-ancestor", "HEAD", hub, check=False).returncode == 0:
-            print(f"{LOCAL} has nothing to publish; {hub} contains it")
-            if not args.check and git("rev-parse", "HEAD").stdout != git("rev-parse", hub).stdout:
-                git("merge", "--ff-only", "-q", hub)
-                print(f"fast-forwarded {LOCAL} to {hub}")
+        if is_ancestor("HEAD", HUB_REF):
+            print(f"{LOCAL} has nothing to publish; {HUB_REF} contains it")
+            if not check_only:
+                integrate()
             return
-        problems = scan(hub)
+        problems = scan(HUB_REF)
         if problems:
             sys.exit("not pushing; fix or remove these commits first:\n  " + "\n  ".join(problems))
-        if args.check:
-            print(f"scan clean: {git('rev-list', '--count', f'{hub}..HEAD').stdout.strip()} commits to publish")
+        if check_only:
+            print(f"scan clean: {git('rev-list', '--count', f'{HUB_REF}..HEAD').stdout.strip()} commits to publish")
             return
-        if git("merge-base", "--is-ancestor", hub, "HEAD", check=False).returncode:
-            merged = git("merge", "--no-edit", "-q", hub, check=False)
-            if merged.returncode:
-                git("merge", "--abort", check=False)
-                sys.exit(f"merging {hub} failed; resolve by hand:\n{merged.stderr.strip() or merged.stdout.strip()}")
-            print(f"merged {hub}")
+        integrate()
         pushed = git("push", "-q", REMOTE, f"HEAD:refs/heads/{HUB}", check=False)
         if pushed.returncode == 0:
-            print(f"pushed {LOCAL} to {hub}")
+            print(f"pushed {LOCAL} to {HUB_REF}")
             return
         if not hub_moved(pushed.stderr):
             sys.exit(f"push failed:\n{pushed.stderr.strip()}")
-        print(f"{hub} moved during the push; retrying ({attempt + 1}/{ATTEMPTS})")
+        print(f"{HUB_REF} moved during the push; retrying ({attempt + 1}/{ATTEMPTS})")
     sys.exit(f"gave up after {ATTEMPTS} attempts; another machine keeps pushing")
+
+
+def sync():
+    require_main()
+    git("fetch", "-q", REMOTE, HUB)
+    if is_ancestor(HUB_REF, "HEAD"):
+        print(f"{LOCAL} already includes {HUB_REF}")
+        return
+    integrate()
+
+
+def status():
+    """Print where main stands against the hub. Always exit 0; hooks run this."""
+    lines = []
+    # Without a terminal, an SSH prompt would hang the hook until its timeout.
+    env = {**os.environ, "GIT_TERMINAL_PROMPT": "0",
+           "GIT_SSH_COMMAND": os.environ.get("GIT_SSH_COMMAND", "ssh -o BatchMode=yes -o ConnectTimeout=5")}
+    try:
+        fetched = git("fetch", "-q", REMOTE, HUB, check=False, timeout=STATUS_FETCH_SECONDS, env=env)
+        failure = fetched.stderr.strip().splitlines()[-1:] if fetched.returncode else None
+    except subprocess.TimeoutExpired:
+        failure = [f"no answer in {STATUS_FETCH_SECONDS}s"]
+    if failure is not None:
+        lines.append(f"hub: fetch failed ({' '.join(failure) or 'unknown error'}); counts use the last fetch.")
+    if git("rev-parse", "-q", "--verify", HUB_REF, check=False).returncode:
+        print("\n".join(lines + [f"hub: {HUB_REF} is unknown here."]))
+        return
+    counts = git("rev-list", "--left-right", "--count", f"{LOCAL}...{HUB_REF}", check=False).stdout.split()
+    ahead, behind = (int(n) for n in counts) if len(counts) == 2 else (0, 0)
+    lines.append(f"hub: {LOCAL} is {behind} behind and {ahead} ahead of {HUB_REF}.")
+    if behind:
+        lines.append("hub: run `python3 scripts/hub_push.py --sync` in the main worktree before you build or verify.")
+    if ahead:
+        lines.append(f"hub: {LOCAL} has unpublished commits; `python3 scripts/hub_push.py` publishes them.")
+    top = git("rev-parse", "--show-toplevel").stdout.strip()
+    common = git("rev-parse", "--path-format=absolute", "--git-common-dir").stdout.strip()
+    branch = git("rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
+    if os.path.realpath(os.path.dirname(common)) == os.path.realpath(top):
+        if branch != LOCAL:
+            lines.append(f"hub: the main worktree is on {branch}, not {LOCAL}; hub_push.py publishes only {LOCAL}.")
+    else:
+        lines.append(f"hub: this worktree is on {branch}; merge it into {LOCAL} in the main worktree to publish.")
+    print("\n".join(lines))
+
+
+def pre_push(lines):
+    """Scan each ref of a push. Git passes `<local ref> <sha> <remote ref> <sha>` lines."""
+    problems = []
+    for line in lines:
+        fields = line.split()
+        if len(fields) != 4:
+            continue
+        _, local_sha, remote_ref, remote_sha = fields
+        if set(local_sha) == {"0"}:
+            continue  # a deletion sends no content
+        known = set(remote_sha) != {"0"} and git("cat-file", "-e", remote_sha, check=False).returncode == 0
+        base = remote_sha if known else HUB_REF
+        problems += [f"{remote_ref}: {problem}" for problem in scan(base, local_sha)]
+    if problems:
+        print("pre-push scan: not pushing; fix or remove these commits first:\n  " + "\n  ".join(problems),
+              file=sys.stderr)
+        return 1
+    return 0
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--check", action="store_true", help="Fetch and scan only; do not merge or push.")
+    mode.add_argument("--sync", action="store_true", help="Fetch and merge the hub into main; do not push.")
+    mode.add_argument("--status", action="store_true", help="Fetch and report main against the hub.")
+    mode.add_argument("--pre-push", metavar="REMOTE", help="Scan a push; .githooks/pre-push calls this.")
+    args = parser.parse_args()
+    if args.pre_push is not None:
+        sys.exit(pre_push(sys.stdin))
+    if args.status:
+        status()
+    elif args.sync:
+        sync()
+    else:
+        publish(args.check)
 
 
 if __name__ == "__main__":

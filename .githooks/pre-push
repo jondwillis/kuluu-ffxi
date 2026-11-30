@@ -1,0 +1,6 @@
+#!/bin/sh
+# Scan every push for credentials, game data, and build output, because the repository is public.
+# Each clone sets this up once; docs/hosts.md gives the command.
+# The main worktree's copy of hub_push.py runs, so a stale worktree cannot weaken the scan.
+main=$(cd "$(git rev-parse --path-format=absolute --git-common-dir)/.." && pwd) || exit 1
+exec python3 "$main/scripts/hub_push.py" --pre-push "$1"

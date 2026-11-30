@@ -13,6 +13,7 @@ names a resource that all machines share. Those leases live in one document on t
 shared Dolt server named in `.beads/metadata.json`, database `kuluu_coord`.
 A write replaces that document only if no other machine changed it since the read;
 otherwise the command runs again. Expired leases are ignored and pruned on the next write.
+A `session:` lease also ends when its launcher process on the recording machine has exited.
 """
 
 import argparse
@@ -199,6 +200,9 @@ def locked_state(directory, *, write=True):
         shared = {name: lease for name, lease in shared.items()
                   if isinstance(lease, dict) and lease.get("expires", 0) > now and not is_local(name)}
         state = {**local, **legacy, **shared}
+        host = socket.gethostname()
+        for name in [name for name, lease in state.items() if launcher_gone(name, lease, host)]:
+            del state[name]  # pruned with the next write, like an expired lease
         yield state
         if not write:
             return
@@ -218,6 +222,34 @@ def locked_state(directory, *, write=True):
         temporary.replace(path)
 
 
+def process_start(pid):
+    """Return the start time of a running process in epoch seconds, or None if it is not running."""
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return None
+    except PermissionError:
+        pass
+    text = subprocess.run(["ps", "-o", "lstart=", "-p", str(pid)], capture_output=True, text=True).stdout
+    try:
+        return time.mktime(time.strptime(" ".join(text.split()), "%a %b %d %H:%M:%S %Y"))
+    except ValueError:
+        return 0.0  # running, start unknown
+
+
+def launcher_gone(name, lease, host=None):
+    """True for a `session:` lease whose launcher on this machine has exited.
+
+    `scripts/goal` records its own shell as the launcher and renews the lease while that shell runs.
+    A process that started after the lease was granted reuses the PID, so it does not count.
+    Only the recording machine can check, so leases from other machines are never judged gone.
+    """
+    if not name.startswith("session:") or lease.get("host") != (host or socket.gethostname()):
+        return False
+    started = process_start(int(lease.get("pid", 0)))
+    return started is None or started > lease.get("acquired", 0) + 5
+
+
 def free_for(state, resource, owner):
     lease = state.get(resource)
     return lease is None or lease["owner"] == owner
@@ -228,7 +260,8 @@ def grant(state, resources, owner, ttl, note):
     for resource in resources:
         state[resource] = {
             "owner": owner, "note": note, "acquired": now, "expires": now + ttl,
-            "host": socket.gethostname(), "pid": os.getppid(),
+            # KULUU_LEASE_PID names a longer-lived launcher, such as the shell in scripts/goal.
+            "host": socket.gethostname(), "pid": int(os.environ.get("KULUU_LEASE_PID") or os.getppid()),
         }
 
 
@@ -264,7 +297,8 @@ def holder_text(state, resources):
         lease = state.get(resource)
         if lease:
             left = int(lease["expires"] - time.time())
-            lines.append(f"{resource}: held by {lease['owner']} for {left}s more ({lease['note']})")
+            where = f" on {lease['host']}" if lease.get("host") else ""
+            lines.append(f"{resource}: held by {lease['owner']}{where} for {left}s more ({lease['note']})")
     return "\n".join(lines)
 
 

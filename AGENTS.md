@@ -138,6 +138,8 @@ Custom LSB servers and the retail service are goals, not verified capabilities.
 - This rule overrides the `bd prime` default line "Git authority: no git operations in this context".
 - GitHub `origin` branch `kuluu-main` is the shared hub for every machine. The repository is public.
 - After a local commit on `main`, publish it with `python3 scripts/hub_push.py`. It merges, scans, and pushes.
+- Local `main` tracks the hub. Keep the main worktree on `main`; publish worktree branches by merging them there.
+- Before each batch and verification build, run `python3 scripts/hub_push.py --sync` to take the other host's commits.
 - If the scan or merge fails, fix your own commits or report the conflict. Never force-push or bypass the scan.
 - Ask before any other push, publication, or remote synchronization, such as other branches, repositories, or Dolt remotes.
 - Stage only this session's changes. Preserve concurrent work.

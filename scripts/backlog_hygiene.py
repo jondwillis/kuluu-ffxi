@@ -13,6 +13,8 @@ Checks:
   merged worktrees registered worktrees with no commits ahead of main, no local
                    changes, no lock, and no process using them as its working
                    directory. --apply removes them; their branches stay.
+  missing worktrees registrations whose directory is gone, such as removed /tmp
+                   worktrees. --apply runs `git worktree prune`.
 
 Run it at the start of a survey or implement session. Closing Beads that look
 finished needs judgment, so the script never closes anything.
@@ -24,7 +26,6 @@ import json
 import os
 from pathlib import Path
 import re
-import socket
 import subprocess
 import sys
 
@@ -69,24 +70,10 @@ def parse_time(text):
     return datetime.fromisoformat(text.replace("Z", "+00:00"))
 
 
-def pid_alive(pid):
-    try:
-        os.kill(pid, 0)
-    except ProcessLookupError:
-        return False
-    except PermissionError:
-        return True
-    return True
-
-
 def lease_owners():
-    """Owners with a live lease. A session lease counts only while its launcher PID runs."""
-    host = socket.gethostname()
-    with lease.locked_state(lease.lease_dir()) as state:
-        return {
-            item["owner"] for name, item in state.items()
-            if not name.startswith("session:") or item["host"] != host or pid_alive(item["pid"])
-        }
+    """Owners with a live lease. lease.py drops a session lease once its launcher on this machine exits."""
+    with lease.locked_state(lease.lease_dir(), write=False) as state:
+        return {item["owner"] for item in state.values()}
 
 
 def stale_claims(hours):
@@ -144,7 +131,7 @@ def merged_worktrees():
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--stale-hours", type=float, default=36)
-    parser.add_argument("--apply", action="store_true", help="Reset stale claims and remove merged worktrees.")
+    parser.add_argument("--apply", action="store_true", help="Reset stale claims, remove merged worktrees, and prune missing ones.")
     args = parser.parse_args(argv)
 
     claims = stale_claims(args.stale_hours)
@@ -175,9 +162,18 @@ def main(argv=None):
         if args.apply:
             run("git", "worktree", "remove", entry["worktree"])
 
+    # `git worktree prune --dry-run --verbose` lists the registrations on stderr.
+    listed = subprocess.run(["git", "worktree", "prune", "--dry-run", "--verbose"],
+                            cwd=ROOT, capture_output=True, text=True).stderr
+    missing = [line for line in listed.splitlines() if line.startswith("Removing ")]
+    print(f"Registered worktrees whose directory is gone: {len(missing)}")
+    if args.apply and missing:
+        run("git", "worktree", "prune")
+        print("  pruned with `git worktree prune`")
+
     print("Epics with all children closed: run `bd epic close-eligible` after review.")
-    if not args.apply and (claims or trees):
-        print("Dry run. Re-run with --apply to reset the claims and remove the worktrees.")
+    if not args.apply and (claims or trees or missing):
+        print("Dry run. Re-run with --apply to reset the claims, remove the worktrees, and prune registrations.")
     return 0
 
 

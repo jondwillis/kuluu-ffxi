@@ -2,6 +2,7 @@ Load the bead-cycle skill in survey mode.
 Read the standing priorities in `bd memories` first. They can limit or pause discovery.
 Serve implementers before new surfaces: `python3 scripts/next_batch.py --mode survey` lists their open requests.
 @batch Your batch is {batch}. Run `python3 scripts/next_batch.py --mode survey --parent {batch}`.
+Before each batch and each verification build, run `python3 scripts/hub_push.py --sync` in the main worktree to take the other host's commits.
 Observe and playfully explore the reference client and its recomp source. Verify Kuluu behavior. Use binary research and web research for FFXI features.
 Create and update Beads so the backlog covers every FFXI feature at the 0.9:1 fidelity target. Write maintainable architecture into each Bead.
 File one Bead for each mechanism that can be implemented alone, and link every scenario it affects.

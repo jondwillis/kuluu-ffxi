@@ -1,4 +1,10 @@
+import contextlib
+import io
+import os
+import subprocess
+import tempfile
 import unittest
+from pathlib import Path
 
 import hub_push
 
@@ -51,6 +57,114 @@ class PushOutcomeTest(unittest.TestCase):
                   " ! [remote rejected]   HEAD -> kuluu-main (push declined due to email privacy restrictions)")
         self.assertFalse(hub_push.hub_moved(stderr))
         self.assertFalse(hub_push.hub_moved("fatal: Could not read from remote repository."))
+
+
+def sh(cwd, *args):
+    return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True).stdout.strip()
+
+
+class HubRepoTest(unittest.TestCase):
+    """Two clones of one bare hub: `here` is this machine, `there` is the other host."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        root = Path(self.tmp.name)
+        self.hub, self.here, self.there = root / "hub.git", root / "here", root / "there"
+        sh(root, "init", "-q", "--bare", "-b", hub_push.HUB, str(self.hub))
+        for clone in (self.here, self.there):
+            sh(root, "clone", "-q", str(self.hub), str(clone))
+            sh(clone, "config", "user.email", "test@invalid")
+            sh(clone, "config", "user.name", "test")
+            sh(clone, "config", "commit.gpgsign", "false")
+        self.commit(self.here, "a.txt", "one\n")
+        sh(self.here, "branch", "-M", hub_push.LOCAL)
+        sh(self.here, "push", "-q", "origin", f"{hub_push.LOCAL}:{hub_push.HUB}")
+        sh(self.there, "fetch", "-q")
+        sh(self.there, "checkout", "-q", "-b", hub_push.LOCAL, f"origin/{hub_push.HUB}")
+        self.cwd = os.getcwd()
+        os.chdir(self.here)
+
+    def tearDown(self):
+        os.chdir(self.cwd)
+        self.tmp.cleanup()
+
+    def commit(self, clone, name, text):
+        (clone / name).write_text(text)
+        sh(clone, "add", name)
+        sh(clone, "commit", "-q", "-m", f"edit {name}")
+
+    def push_there(self, name, text):
+        self.commit(self.there, name, text)
+        sh(self.there, "push", "-q", "origin", f"HEAD:{hub_push.HUB}")
+
+    def quietly(self, call, *args):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            call(*args)
+        return out.getvalue()
+
+    def test_sync_fast_forwards_and_keeps_unrelated_dirty_files(self):
+        self.push_there("b.txt", "other host\n")
+        (self.here / "a.txt").write_text("uncommitted\n")
+        self.assertIn("fast-forwarded", self.quietly(hub_push.sync))
+        self.assertEqual((self.here / "b.txt").read_text(), "other host\n")
+        self.assertEqual((self.here / "a.txt").read_text(), "uncommitted\n")
+
+    def test_sync_merges_diverged_history(self):
+        self.push_there("b.txt", "other host\n")
+        self.commit(self.here, "c.txt", "this host\n")
+        self.assertIn("merged", self.quietly(hub_push.sync))
+        self.assertTrue((self.here / "b.txt").exists() and (self.here / "c.txt").exists())
+
+    def test_sync_stops_before_a_conflict_and_changes_nothing(self):
+        self.push_there("a.txt", "theirs\n")
+        self.commit(self.here, "a.txt", "ours\n")
+        (self.here / "d.txt").write_text("untracked work\n")
+        head = sh(self.here, "rev-parse", "HEAD")
+        with self.assertRaises(SystemExit) as stop:
+            self.quietly(hub_push.sync)
+        self.assertIn("a.txt", str(stop.exception.code))
+        self.assertEqual(sh(self.here, "rev-parse", "HEAD"), head)
+        self.assertEqual((self.here / "d.txt").read_text(), "untracked work\n")
+        self.assertFalse((self.here / ".git" / "MERGE_HEAD").exists())
+
+    def test_sync_refuses_to_overwrite_an_uncommitted_file(self):
+        self.push_there("a.txt", "theirs\n")
+        (self.here / "a.txt").write_text("uncommitted\n")
+        with self.assertRaises(SystemExit):
+            self.quietly(hub_push.sync)
+        self.assertEqual((self.here / "a.txt").read_text(), "uncommitted\n")
+
+    def test_sync_requires_main(self):
+        sh(self.here, "checkout", "-q", "-b", "elsewhere")
+        with self.assertRaises(SystemExit) as stop:
+            hub_push.sync()
+        self.assertIn("check out main", str(stop.exception.code))
+
+    def test_status_reports_behind_ahead_and_branch(self):
+        self.push_there("b.txt", "other host\n")
+        self.commit(self.here, "c.txt", "this host\n")
+        text = self.quietly(hub_push.status)
+        self.assertIn("main is 1 behind and 1 ahead", text)
+        self.assertIn("--sync", text)
+        sh(self.here, "checkout", "-q", "-b", "elsewhere")
+        self.assertIn("main worktree is on elsewhere", self.quietly(hub_push.status))
+
+    def test_pre_push_scans_only_the_outgoing_commits(self):
+        base = sh(self.here, "rev-parse", "HEAD")
+        self.commit(self.here, "ok.txt", "fine\n")
+        tip = sh(self.here, "rev-parse", "HEAD")
+        line = f"refs/heads/main {tip} refs/heads/{hub_push.HUB} {base}"
+        self.assertEqual(hub_push.pre_push([line]), 0)
+        (self.here / "build").mkdir()
+        self.commit(self.here, "build/out.txt", "build output\n")
+        tip = sh(self.here, "rev-parse", "HEAD")
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            code = hub_push.pre_push([f"refs/heads/main {tip} refs/heads/new {'0' * 40}"])
+        self.assertEqual(code, 1)
+        self.assertIn("blocked path: build/out.txt", err.getvalue())
+        self.assertEqual(hub_push.pre_push([f"(delete) {'0' * 40} refs/heads/old {base}"]), 0)
 
 
 if __name__ == "__main__":

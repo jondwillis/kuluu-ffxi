@@ -19,6 +19,7 @@ import sys
 STATUSES = {'matched', 'different', 'missing', 'unverified', 'excluded'}
 REASON_CLASSES = {'needs-fix', 'intentional', 'undecided'}
 INTENTS = {'remaster-presentation', 'port-addition', 'reference-defect'}
+SCORECARD_PATH = 'docs/parity-scorecard.json'
 BEAD_ID = re.compile(r'\bkuluu-next-[a-z0-9]+(?:\.[0-9]+)*')
 
 
@@ -83,11 +84,25 @@ def cited_beads(days=30):
 
     `bd orphans` reports one Bead per commit. A subject can cite several, so this reads Git itself.
     """
-    result = subprocess.run(['git', 'log', f'--since={days} days ago', '--pretty=%h %s'],
+    result = subprocess.run(['git', 'log', f'--since={days} days ago', '--pretty=%x01%h %s', '--name-only'],
                             capture_output=True, text=True)
     if result.returncode:
         sys.exit(f'git log failed: {result.stderr.strip()}')
-    return cited_in(result.stdout.splitlines())
+    return cited_in(implementation_subjects(result.stdout))
+
+
+def implementation_subjects(log):
+    """Return the `<hash> <subject>` lines of commits that change more than the scorecard.
+
+    `log` is `git log --pretty=%x01%h %s --name-only` output. A commit that only scores rows
+    implements nothing, so it does not make the Beads it cites landed.
+    """
+    subjects = []
+    for entry in log.split('\x01')[1:]:
+        subject, *files = [line for line in entry.splitlines() if line]
+        if any(name != SCORECARD_PATH for name in files):
+            subjects.append(subject)
+    return subjects
 
 
 def cited_in(subjects):
@@ -197,7 +212,7 @@ def main(argv):
     check_census = '--check-census' in argv
     check_beads = '--check-beads' in argv or check_census
     paths = [a for a in argv if not a.startswith('--')]
-    path = Path(paths[0] if paths else 'docs/parity-scorecard.json')
+    path = Path(paths[0] if paths else SCORECARD_PATH)
     doc = json.loads(path.read_text(encoding='utf-8'))
     errors = validate(doc)
     queue, landed = [], []
