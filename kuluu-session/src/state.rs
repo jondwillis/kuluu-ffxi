@@ -814,6 +814,9 @@ pub struct SessionState {
     #[serde(default)]
     pub party_member_list: PartyMemberList,
     pub linkshell_roster: LinkshellRoster,
+    /// The player search of this zone. A zone change or a disconnect drops it.
+    #[serde(default)]
+    pub player_search: PlayerSearch,
 
     /// Server-driven wide-scan (tracking) list, accumulated between the s2c 0x0F6
     /// ListStart/ListEnd frames; `tracked` follows s2c 0x0F5.
@@ -957,6 +960,38 @@ impl LinkshellRoster {
     fn pending_request(&self) -> Option<(u32, u64)> {
         match self {
             Self::Pending { shell_id, request } => Some((*shell_id, *request)),
+            _ => None,
+        }
+    }
+}
+
+/// A player search from the search server. `revision` is the client's id
+/// for the query; only the pending revision's answer is accepted.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum PlayerSearch {
+    #[default]
+    Idle,
+    Pending {
+        revision: u64,
+        scope: kuluu_snapshot::PlayerSearchScope,
+    },
+    Rows {
+        revision: u64,
+        scope: kuluu_snapshot::PlayerSearchScope,
+        /// The count the server reported.
+        total: u16,
+        players: Vec<ffxi_proto::search::SearchPlayer>,
+    },
+    Unavailable {
+        revision: u64,
+        scope: kuluu_snapshot::PlayerSearchScope,
+    },
+}
+
+impl PlayerSearch {
+    fn pending(&self) -> Option<(u64, kuluu_snapshot::PlayerSearchScope)> {
+        match self {
+            Self::Pending { revision, scope } => Some((*revision, *scope)),
             _ => None,
         }
     }
@@ -2039,12 +2074,15 @@ impl SessionState {
     fn clear_zone_scoped_interactions(&mut self) -> bool {
         let trade = &self.player_trade;
         let changed = self.dialog.is_some()
+            || self.player_search != PlayerSearch::Idle
             || self.shop.is_some()
             || self.self_pet_targid.is_some()
             || !self.entity_masters.is_empty()
             || trade.partner.is_some()
             || trade.request_from.is_some();
         self.dialog = None;
+        // The search answers a query of the zone being left.
+        self.player_search = PlayerSearch::Idle;
         self.shop = None;
         self.self_pet_targid = None;
         self.entity_masters.clear();
@@ -3780,6 +3818,40 @@ impl SessionState {
                 };
                 true
             }
+            AgentEvent::PlayerSearchRequested { revision, scope } => {
+                self.player_search = PlayerSearch::Pending {
+                    revision: *revision,
+                    scope: *scope,
+                };
+                true
+            }
+            AgentEvent::PlayerSearchResults {
+                revision,
+                scope,
+                total,
+                players,
+            } => {
+                if self.player_search.pending() != Some((*revision, *scope)) {
+                    return false;
+                }
+                self.player_search = PlayerSearch::Rows {
+                    revision: *revision,
+                    scope: *scope,
+                    total: *total,
+                    players: players.clone(),
+                };
+                true
+            }
+            AgentEvent::PlayerSearchUnavailable { revision, scope } => {
+                if self.player_search.pending() != Some((*revision, *scope)) {
+                    return false;
+                }
+                self.player_search = PlayerSearch::Unavailable {
+                    revision: *revision,
+                    scope: *scope,
+                };
+                true
+            }
             AgentEvent::PartyGroupId { group_id } => {
                 let next = if *group_id == 0 {
                     PartyMemberList::Rows {
@@ -4332,6 +4404,27 @@ pub enum AgentEvent {
     LinkshellRosterUnavailable {
         shell_id: u32,
         request: u64,
+    },
+
+    /// A player search left the client. Rows of an earlier query no longer apply.
+    PlayerSearchRequested {
+        revision: u64,
+        scope: kuluu_snapshot::PlayerSearchScope,
+    },
+
+    /// The search server answered player search `revision`.
+    PlayerSearchResults {
+        revision: u64,
+        scope: kuluu_snapshot::PlayerSearchScope,
+        total: u16,
+        players: Vec<ffxi_proto::search::SearchPlayer>,
+    },
+
+    /// Player search `revision` failed or had no encodable request. Detail
+    /// goes to tracing only.
+    PlayerSearchUnavailable {
+        revision: u64,
+        scope: kuluu_snapshot::PlayerSearchScope,
     },
 
     LowHp {
@@ -5516,6 +5609,14 @@ pub enum AgentCommand {
     LinkshellRoster {
         shell_id: u32,
         request: u64,
+    },
+
+    /// Ask the search server for the players in `scope`. The session reads
+    /// the current zone when the request leaves. `revision` is the caller's
+    /// id for this query and comes back with its answer.
+    PlayerSearch {
+        revision: u64,
+        scope: kuluu_snapshot::PlayerSearchScope,
     },
 }
 

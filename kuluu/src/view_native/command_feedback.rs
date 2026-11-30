@@ -95,14 +95,22 @@ impl FeedbackTables {
                 if !FORMAT_TEXT_CLIENTS.contains(&root.profile().name()) {
                     return None;
                 }
-                let text = self
+                let table = self
                     .formats
                     .get_or_insert_with(|| XiStringTable::open(root, FORMAT_TEXT_FILE_ID))
-                    .as_ref()?
-                    .text(usize::from(index))?;
-                let text = match args.target_name {
-                    Some(name) => ffxi_dat::xistring::fill_text_fields(&text, &[name]),
-                    None => text,
+                    .as_ref()?;
+                let raw = table.raw(usize::from(index))?;
+                // An entry with a count test picks its branch by the number.
+                let counted = args
+                    .number
+                    .and_then(|number| ffxi_dat::xistring::count_text(raw, number));
+                let text = match (counted, args.target_name) {
+                    (Some(text), _) => text,
+                    (None, Some(name)) => ffxi_dat::xistring::fill_text_fields(
+                        &table.text(usize::from(index))?,
+                        &[name],
+                    ),
+                    (None, None) => table.text(usize::from(index))?,
                 };
                 fixed_mode_line(&text, NOTICE_MESSAGE_CHAT_MODE, args)
             }
@@ -437,6 +445,45 @@ mod tests {
             ChatChannel::GameMessage {
                 log_mode: Some(121)
             }
+        );
+    }
+
+    /// The player search line, in mode 121 like the reference's, with the
+    /// one-person branch for a single result.
+    #[test]
+    fn the_install_words_the_search_result_lines_as_observed() {
+        use ffxi_dat::xistring::format_text;
+        let Some(root) = ffxi_dat::archive::open_test_install().filter(|root| {
+            ffxi_dat::xistring::FORMAT_TEXT_CLIENTS.contains(&root.profile().name())
+        }) else {
+            eprintln!("skipping: the test install is not a measured build");
+            return;
+        };
+        let mut tables = FeedbackTables::default();
+        let mut line = |index: usize, count| {
+            chat_lines(
+                CommandFeedback::numbered_message(MessageResource::Formats, index as u16, count),
+                &mut tables,
+                Some(&root),
+            )
+        };
+        let one = line(format_text::SEARCH_RESULT_AREA, 1);
+        assert_eq!(
+            texts(&one),
+            [(
+                Some(121),
+                "Search result: Only one person found in this area."
+            )]
+        );
+        let two = line(format_text::SEARCH_RESULT_AREA, 2);
+        assert_eq!(
+            texts(&two)[0].1,
+            "Search result: 2 people found in this area."
+        );
+        let world = line(format_text::SEARCH_RESULT_WORLD, 4);
+        assert_eq!(
+            texts(&world)[0].1,
+            "Search result: 4 people found in all known areas."
         );
     }
 

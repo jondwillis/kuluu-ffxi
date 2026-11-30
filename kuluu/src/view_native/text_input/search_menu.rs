@@ -2,10 +2,14 @@ use super::*;
 
 use kuluu_render::hud::menu::{DynamicMenu, MenuRowActivated};
 
-/// Owns confirm on the Search rows, by key and by row click. Search queries
-/// and comment editing are unobserved (kuluu-next-cfv), so a row sends
-/// nothing; its stub line stays out of the chat log. The shared menu keeps
-/// cursor movement and Escape.
+use super::player_search::SearchRowConfirmed;
+
+/// Owns confirm on the Search rows, by key and by row click. A confirmed row
+/// becomes one [`SearchRowConfirmed`]; the shell sends nothing itself.
+/// `PlayerSearchUiPlugin` takes the Area row; the other rows have no owner
+/// yet and stay inert. The shared menu keeps cursor movement and Escape.
+/// While the area list or the results window is open, their owner takes the
+/// keys instead.
 pub struct SearchMenuPlugin;
 
 impl Plugin for SearchMenuPlugin {
@@ -13,6 +17,7 @@ impl Plugin for SearchMenuPlugin {
         use crate::view_native::{input::handle_input_system, AppPhase};
         app.init_resource::<MenuConfirmOwners>()
             .add_message::<MenuRowActivated>()
+            .add_message::<SearchRowConfirmed>()
             .add_systems(
                 Update,
                 search_menu_input_system
@@ -27,13 +32,13 @@ impl Plugin for SearchMenuPlugin {
     }
 }
 
-fn search_menu_input_system(
+pub(super) fn search_menu_input_system(
     mut events: KeyEventStreams,
     mut clicks: MessageReader<MenuRowActivated>,
     bindings: Res<Bindings>,
     dynamic: Res<DynamicMenu>,
     mut mode: ResMut<InputMode>,
-    mut scene_state: ResMut<SceneState>,
+    mut confirmed: MessageWriter<SearchRowConfirmed>,
     mut claims: ResMut<WorldKeyClaims>,
 ) {
     let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
@@ -49,10 +54,14 @@ fn search_menu_input_system(
     let InputMode::Menu(stack) = &mut *mode else {
         return;
     };
+    // The area list and the results window own the keys while open.
+    if stack.search_area.is_some() || stack.search_results.is_some() {
+        return;
+    }
     for key in confirms {
         if stack.current().is_some_and(|l| l.kind == MenuKind::Search) {
             claims.claim(&key);
-            confirm_search_row(stack, &dynamic, &mut scene_state);
+            confirmed.write(confirm_search_row(stack, &dynamic));
         }
     }
     for slot in clicked {
@@ -60,32 +69,34 @@ fn search_menu_input_system(
             continue;
         };
         level.cursor = slot;
-        confirm_search_row(stack, &dynamic, &mut scene_state);
+        confirmed.write(confirm_search_row(stack, &dynamic));
     }
 }
 
-fn confirm_search_row(stack: &MenuStack, dynamic: &DynamicMenu, scene_state: &mut SceneState) {
-    let Some(level) = stack.current() else {
-        return;
-    };
-    let label = kuluu_render::hud::menu::entry_label(level.kind, level.cursor, dynamic);
-    push_system_chat_line(scene_state, format!("[menu] {label} — not implemented"));
+fn confirm_search_row(stack: &MenuStack, dynamic: &DynamicMenu) -> SearchRowConfirmed {
+    let label = stack
+        .current()
+        .map(|level| kuluu_render::hud::menu::entry_label(level.kind, level.cursor, dynamic))
+        .unwrap_or_default();
+    SearchRowConfirmed {
+        label: label.to_owned(),
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    /// A Search row stays put and sends nothing. Its stub line is kept out
-    /// of the chat log, so the log stays unchanged.
+    /// A Search row stays put and names itself for its owner.
     #[test]
-    fn a_search_row_sends_nothing() {
+    fn a_search_row_reports_its_label() {
         let mut stack = MenuStack::root();
         stack.push(MenuKind::Search);
+        let confirmed = confirm_search_row(&stack, &DynamicMenu::default());
+        assert_eq!(confirmed.label, "Area");
         stack.current_mut().unwrap().cursor = 16;
-        let mut scene = SceneState::default();
-        confirm_search_row(&stack, &DynamicMenu::default(), &mut scene);
+        let confirmed = confirm_search_row(&stack, &DynamicMenu::default());
+        assert_eq!(confirmed.label, "Edit Comment");
         assert_eq!(stack.current().unwrap().kind, MenuKind::Search);
-        assert!(scene.local_toasts.is_empty());
     }
 }

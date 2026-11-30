@@ -818,6 +818,11 @@ pub(super) fn apply_slash_outcome(
         SlashOutcome::OpenStorage(request) => {
             slash_writers.storage_commands.write(request);
         }
+        SlashOutcome::PlayerSearch(submit) => {
+            if let Some(searches) = slash_writers.player_searches.as_deref_mut() {
+                searches.write(submit);
+            }
+        }
         SlashOutcome::SetDrawDistance(op) => {
             use crate::view_native::slash_commands::DrawDistanceOp;
             match op {

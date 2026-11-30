@@ -47,6 +47,8 @@ pub use party_menu_input::PartyMenuInputPlugin;
 
 mod search_menu;
 pub use search_menu::SearchMenuPlugin;
+mod player_search;
+pub use player_search::{PlayerSearchSubmit, PlayerSearchUiPlugin, SearchOrigin};
 
 mod settings_menu;
 pub use settings_menu::SettingsMenuPlugin;
@@ -144,6 +146,8 @@ pub struct SlashWriters<'w, 's> {
     pub option_commands: MessageWriter<'w, crate::view_native::client_options::OptionCommandIssued>,
     pub storage_commands:
         MessageWriter<'w, crate::view_native::slash_commands::StorageCommandIssued>,
+    /// Absent without a player search owner; the search commands then do nothing.
+    pub player_searches: Option<ResMut<'w, Messages<PlayerSearchSubmit>>>,
     pub slash_registry: Res<'w, crate::view_native::slash_commands::SlashCommandRegistry>,
     pub item_icons: Option<ResMut<'w, kuluu_render::hud::item_dat_root::ItemIconCache>>,
     pub item_root: Option<Res<'w, kuluu_render::hud::item_dat_root::ItemDatRoot>>,

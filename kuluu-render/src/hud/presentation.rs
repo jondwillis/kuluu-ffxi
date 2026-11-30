@@ -12,8 +12,9 @@ use bevy::prelude::*;
 use crate::hud::{
     auction, chat_mode_label, chat_panel, currencies, death_prompt, delivery, dialog,
     equipment_screen, item_grid, item_screen, key_item_window, menu, menu_help_bar, navigation_hud,
-    network_status, party_frame, party_member_list, self_fishing, shop, status_panel,
-    status_ribbon, status_sidebar, target_panel, treasure_roll, treasure_window, yes_no_prompt,
+    network_status, party_frame, party_member_list, player_search, self_fishing, shop,
+    status_panel, status_ribbon, status_sidebar, target_panel, treasure_roll, treasure_window,
+    yes_no_prompt,
 };
 
 /// The HUD's panel and window presentation plugins, each spawning on one
@@ -49,6 +50,7 @@ impl PluginGroup for HudPresentationPlugins {
             .add(delivery::DeliveryPresentationPlugin::new(s))
             .add(key_item_window::KeyItemWindowPlugin::new(s))
             .add(party_member_list::PartyMemberListWindowPlugin::new(s))
+            .add(player_search::PlayerSearchPresentationPlugin::new(s))
             .add(yes_no_prompt::YesNoPromptPlugin::new(s))
             .add(auction::AuctionPresentationPlugin::new(s))
             .add(menu::MainMenuPresentationPlugin::new(s))

@@ -48,6 +48,13 @@ pub mod format_text {
     /// `The shop is closed.` and `%s is this shop's weekly holiday.`: a guild
     /// merchant's answer on its holiday, with the weekday's name.
     pub const GUILD_HOLIDAY: usize = 26;
+    /// `Search result: %d people found in this area.`, with its one-person
+    /// branch: the line a Current Area player search prints
+    /// (docs/slash-command-november-followup-observations.json `player_search`).
+    /// Read it with [`super::count_text`].
+    pub const SEARCH_RESULT_AREA: usize = 5;
+    /// The same line for a search of all known areas.
+    pub const SEARCH_RESULT_WORLD: usize = 6;
 }
 
 /// DAT file id of the weekday names (`ROM/97/45.DAT` on the retail-2026-11
@@ -143,6 +150,54 @@ pub fn fill_text_fields(format: &str, values: &[&str]) -> String {
     out
 }
 
+/// Opens a substitution code. A code byte and its operands follow.
+const CODE_LEAD: [u8; 2] = [0xFA, 0x40];
+/// Opens a count test; its operands run to the next code.
+const CODE_COUNT_TEST: u8 = 0x83;
+/// The branch for any count but one. Its length byte counts the bytes up to
+/// the end of the other branch's code.
+const CODE_MANY_BRANCH: u8 = 0x85;
+/// The branch for a count of one. Its length byte counts its text.
+const CODE_ONE_BRANCH: u8 = 0x84;
+/// The count itself, with two operand bytes.
+const CODE_NUMBER: u8 = 0x8B;
+
+/// Renders an entry built as one count test: the text before the test, then
+/// the many branch with the count in it, or the one branch, then the text
+/// after both branches. The branch choice follows the reference's lines:
+/// it printed the one branch for one result, and the many branch for 0, 2,
+/// 4, 6 and 7 results. `None` when the entry has another shape.
+pub fn count_text(raw: &[u8], count: u32) -> Option<String> {
+    let at = |from: usize, code: u8| {
+        raw.get(from..)?
+            .windows(3)
+            .position(|w| w[..2] == CODE_LEAD && w[2] == code)
+            .map(|p| from + p)
+    };
+    let test = at(0, CODE_COUNT_TEST)?;
+    let many = at(test, CODE_MANY_BRANCH)?;
+    let many_start = many + 4;
+    let many_end = many_start + usize::from(*raw.get(many + 3)?);
+    let one = at(many_start, CODE_ONE_BRANCH)?;
+    if one + 4 != many_end {
+        return None;
+    }
+    let one_end = many_end + usize::from(*raw.get(one + 3)?);
+    let tail = raw.get(one_end..)?;
+    let latin = |bytes: &[u8]| bytes.iter().map(|&b| b as char).collect::<String>();
+    let mut out = latin(&raw[..test]);
+    if count == 1 {
+        out.push_str(&latin(raw.get(many_end..one_end)?));
+    } else {
+        let number = at(many_start, CODE_NUMBER).filter(|&n| n < one)?;
+        out.push_str(&latin(&raw[many_start..number]));
+        out.push_str(&count.to_string());
+        out.push_str(&latin(raw.get(number + 5..one)?));
+    }
+    out.push_str(&latin(tail));
+    Some(out)
+}
+
 /// A table in the install's layout, for tests in this crate.
 #[cfg(test)]
 pub(crate) fn test_table(strings: &[&str]) -> Vec<u8> {
@@ -223,6 +278,63 @@ mod tests {
         assert_eq!(
             table.text(format_text::TITLE_LINE).as_deref(),
             Some("%s's title: %s")
+        );
+    }
+
+    /// The area entry's shape: a prefix, the count test, the many branch with
+    /// the count, the one branch, and the shared tail.
+    fn area_entry() -> Vec<u8> {
+        let mut raw = b"Search result: ".to_vec();
+        raw.extend([0xFA, 0x40, 0x83, 0x01, 0x81, 0x03, 0x81, 0x80]);
+        raw.extend([0xFA, 0x40, 0x85, 0x11]);
+        raw.extend([0xFA, 0x40, 0x8B, 0x01, 0x81]);
+        raw.extend(b" people ");
+        raw.extend([0xFA, 0x40, 0x84, 0x10]);
+        raw.extend(b"Only one person ");
+        raw.extend(b"found in this area.");
+        raw
+    }
+
+    #[test]
+    fn count_text_takes_the_one_branch_only_for_one() {
+        let raw = area_entry();
+        assert_eq!(
+            count_text(&raw, 1).as_deref(),
+            Some("Search result: Only one person found in this area.")
+        );
+        assert_eq!(
+            count_text(&raw, 2).as_deref(),
+            Some("Search result: 2 people found in this area.")
+        );
+        assert_eq!(
+            count_text(&raw, 0).as_deref(),
+            Some("Search result: 0 people found in this area.")
+        );
+        assert_eq!(count_text(b"%s's title: %s", 2), None);
+    }
+
+    #[test]
+    fn the_install_holds_the_search_result_lines() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        if !FORMAT_TEXT_CLIENTS.contains(&root.profile().name()) {
+            eprintln!("SKIP: no measured format text for {}", root.profile());
+            return;
+        }
+        let table = XiStringTable::open(&root, FORMAT_TEXT_FILE_ID).expect("format text table");
+        let line = |index, count| count_text(table.raw(index).unwrap(), count);
+        assert_eq!(
+            line(format_text::SEARCH_RESULT_AREA, 2).as_deref(),
+            Some("Search result: 2 people found in this area.")
+        );
+        assert_eq!(
+            line(format_text::SEARCH_RESULT_AREA, 1).as_deref(),
+            Some("Search result: Only one person found in this area.")
+        );
+        assert_eq!(
+            line(format_text::SEARCH_RESULT_WORLD, 4).as_deref(),
+            Some("Search result: 4 people found in all known areas.")
         );
     }
 }

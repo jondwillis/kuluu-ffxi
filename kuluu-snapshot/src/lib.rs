@@ -169,7 +169,8 @@ pub use self_chat::*;
 // v88: SceneSnapshot.furnishings - placed Mog House furnishings from item extdata.
 // v89: AhSaleStatus.market_no - the listing's market from the 0x04C sale-status parcel.
 // v90: SceneSnapshot.equip_lock_slots - the equipment slots s2c 0x01B locks.
-pub const PROTOCOL_VERSION: u32 = 90;
+// v91: SceneSnapshot.player_search - the player search answer for one query revision.
+pub const PROTOCOL_VERSION: u32 = 91;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1018,6 +1019,59 @@ pub struct LinkshellRosterRow {
     pub linkshell_rank: Option<u8>,
 }
 
+/// Where a player search looks.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum PlayerSearchScope {
+    /// The player's own zone.
+    #[default]
+    CurrentArea,
+    /// Every known area.
+    World,
+}
+
+/// The player search answer for one query. `revision` is the id the client
+/// gave the query; a consumer applies rows only for the revision it sent.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PlayerSearchView {
+    pub state: PlayerSearchState,
+    pub revision: u64,
+    pub scope: PlayerSearchScope,
+    /// The count the search server reported, which can exceed `rows`.
+    pub total: u16,
+    /// Rows in server order; filled when `state` is `Rows`.
+    pub rows: Vec<PlayerSearchRow>,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum PlayerSearchState {
+    /// No query since the zone was entered.
+    #[default]
+    Idle,
+    /// The query is in flight.
+    Pending,
+    Rows,
+    /// The query failed or could not be encoded.
+    Unavailable,
+}
+
+/// One player search row. An anonymous player has no nation, jobs, levels,
+/// race or rank.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PlayerSearchRow {
+    pub name: String,
+    /// The zone the player is in.
+    pub zone: Option<u16>,
+    pub anonymous: bool,
+    /// Main and sub job ids.
+    pub jobs: Option<(u8, u8)>,
+    /// Main and sub levels.
+    pub levels: Option<(u8, u8)>,
+    pub race: Option<u8>,
+    pub nation: Option<u8>,
+    /// The player's rank in their nation.
+    pub nation_rank: Option<u8>,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct PartyMember {
     pub id: u32,
@@ -1453,6 +1507,10 @@ pub struct SceneSnapshot {
     /// Linkshell > Link List: the search server's answer for the last request.
     #[serde(default)]
     pub linkshell_roster: LinkshellRosterView,
+
+    /// The player search answer for the last query of this zone.
+    #[serde(default)]
+    pub player_search: PlayerSearchView,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -3203,6 +3261,7 @@ mod tests {
             death_menu_offer: None,
             party_member_list: PartyMemberListView::default(),
             linkshell_roster: LinkshellRosterView::default(),
+            player_search: PlayerSearchView::default(),
         }
     }
 
@@ -3456,7 +3515,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 90;
+        const VERSION: u32 = 91;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -3881,6 +3940,7 @@ mod tests {
             "currencies_2",
             "party_member_list",
             "linkshell_roster",
+            "player_search",
             "containers",
             "stats",
             "bazaar",

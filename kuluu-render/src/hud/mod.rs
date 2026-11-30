@@ -92,6 +92,7 @@ pub mod party_frame;
 pub mod party_menu;
 pub mod party_member_list;
 pub mod party_pick_label;
+pub mod player_search;
 pub mod pool_marker;
 pub mod self_fishing;
 pub mod shop;

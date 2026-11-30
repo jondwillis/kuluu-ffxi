@@ -109,6 +109,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         currencies_2: s.currencies_2.clone(),
         party_member_list: party_member_list_to_wire(&s.party_member_list),
         linkshell_roster: linkshell_roster_to_wire(&s.linkshell_roster),
+        player_search: player_search_to_wire(&s.player_search),
         conquest_world: s.conquest_world.clone(),
         conquest_points: s.conquest_points.clone(),
 
@@ -1070,6 +1071,46 @@ pub fn party_member_list_to_wire(list: &crate::state::PartyMemberList) -> wire::
         ),
     };
     wire::PartyMemberListView { state, rows }
+}
+
+pub fn player_search_to_wire(search: &crate::state::PlayerSearch) -> wire::PlayerSearchView {
+    use crate::state::PlayerSearch;
+    use ffxi_proto::search::player_flag;
+    use wire::PlayerSearchState as State;
+    let (state, revision, scope, total, players) = match search {
+        PlayerSearch::Idle => (State::Idle, 0, Default::default(), 0, &[][..]),
+        PlayerSearch::Pending { revision, scope } => {
+            (State::Pending, *revision, *scope, 0, &[][..])
+        }
+        PlayerSearch::Unavailable { revision, scope } => {
+            (State::Unavailable, *revision, *scope, 0, &[][..])
+        }
+        PlayerSearch::Rows {
+            revision,
+            scope,
+            total,
+            players,
+        } => (State::Rows, *revision, *scope, *total, &players[..]),
+    };
+    wire::PlayerSearchView {
+        state,
+        revision,
+        scope,
+        total,
+        rows: players
+            .iter()
+            .map(|p| wire::PlayerSearchRow {
+                name: p.name.clone(),
+                zone: p.zone,
+                anonymous: p.has_flag(player_flag::ANONYMOUS),
+                jobs: p.jobs.map(|j| (j.main, j.sub)),
+                levels: p.levels.map(|l| (l.main, l.sub)),
+                race: p.race,
+                nation: p.nation,
+                nation_rank: p.rank,
+            })
+            .collect(),
+    }
 }
 
 pub fn linkshell_roster_to_wire(

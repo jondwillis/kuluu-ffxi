@@ -1815,6 +1815,10 @@ fn read_only_backdrop(stack: &MenuStack, dynamic: &DynamicMenu) -> Option<PaneVi
 }
 
 fn rendered_generic_view(stack: &MenuStack, dynamic: &DynamicMenu) -> Option<PaneView> {
+    // A command opens the Search Results window without the Search rows.
+    if super::player_search::hides_search_rows(stack) {
+        return None;
+    }
     let view = current_view(stack)?;
     if generic_menu_suppressed(view.kind, dynamic) {
         read_only_backdrop(stack, dynamic)

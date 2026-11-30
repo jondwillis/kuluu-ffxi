@@ -685,6 +685,11 @@ pub struct MenuStack {
     pub party_pick: Option<crate::hud::party_menu::PartyMemberPick>,
     /// Selected search result while the Member List is open above the Party menu.
     pub party_member_list: Option<usize>,
+    /// The Search > Area list's cursor while the list is open beside the
+    /// Search rows.
+    pub search_area: Option<usize>,
+    /// The Search Results window while it is open on the Search level.
+    pub search_results: Option<crate::hud::player_search::SearchResultsFocus>,
 }
 
 impl MenuStack {
@@ -726,6 +731,8 @@ impl MenuStack {
             party_request: None,
             party_pick: None,
             party_member_list: None,
+            search_area: None,
+            search_results: None,
         }
     }
 
@@ -861,6 +868,10 @@ impl MenuStack {
                     MenuKind::Party(_) => {
                         self.party_pick = None;
                         self.party_member_list = None;
+                    }
+                    MenuKind::Search => {
+                        self.search_area = None;
+                        self.search_results = None;
                     }
                     _ => {}
                 }

@@ -781,6 +781,24 @@ pub fn update_menu_help_bar(
             }),
             false,
         ),
+        // The Search title stays while the area list or the results window
+        // owns the keys, with the window's own line.
+        mode if crate::hud::player_search::area_list_open(mode) => (
+            Some(BarContent {
+                title: "Search".to_string(),
+                counter: None,
+                hint: crate::hud::player_search::AREA_HELP.to_string(),
+            }),
+            false,
+        ),
+        mode if crate::hud::player_search::results_open(mode) => (
+            Some(BarContent {
+                title: "Search".to_string(),
+                counter: None,
+                hint: crate::hud::player_search::RESULTS_HELP.to_string(),
+            }),
+            false,
+        ),
         InputMode::Menu(stack) => (
             stack.active_level().map(|l| {
                 let items = l.kind == MenuKind::Items;
