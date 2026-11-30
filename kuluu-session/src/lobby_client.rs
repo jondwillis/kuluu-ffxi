@@ -927,6 +927,43 @@ const VIEW_REPLY_RESULT_SIZE: usize = 0x20;
 const VIEW_REPLY_ERROR_SIZE: usize = 0x24;
 const VIEW_REPLY_ERROR_RESULT: u8 = 0x04;
 
+/// The server refused a view-socket request with this loginErrors code.
+/// The reference shows the refusal as FFXI-3000 plus the code: a duplicate
+/// login, code 201, reads FFXI-3201
+/// (docs/lobby-session-paired-observations-20261128.json).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+#[error("server refused with loginErrors code {code} ({name})", name = lobby_error::name(*.code).unwrap_or("unknown"))]
+pub struct LobbyRefusal {
+    pub code: u16,
+}
+
+impl LobbyRefusal {
+    /// The refusal anywhere in `err`'s cause chain.
+    pub fn of(err: &anyhow::Error) -> Option<Self> {
+        err.chain()
+            .find_map(|cause| cause.downcast_ref::<Self>().copied())
+    }
+
+    /// The number the reference prints after "FFXI-".
+    pub fn ffxi_error_number(self) -> u32 {
+        3000 + u32::from(self.code)
+    }
+}
+
+/// Decodes the error reply body that follows its 4-byte size.
+fn decode_view_error(rest: &[u8], stage: &str) -> Result<LobbyRefusal> {
+    let term = u32::from_le_bytes(rest[0..4].try_into().unwrap());
+    if term != IXFF_TERMINATOR {
+        bail!("{stage} error reply: bad terminator {term:#x}");
+    }
+    if rest[4] != VIEW_REPLY_ERROR_RESULT {
+        bail!("{stage} error reply: unexpected result {:#x}", rest[4]);
+    }
+    let at = VIEW_ERROR_CODE_OFFSET - 4;
+    let code = u16::from_le_bytes(rest[at..at + 2].try_into().unwrap());
+    Ok(LobbyRefusal { code })
+}
+
 async fn read_create_reply(stream: &mut TcpStream, stage: &str) -> Result<()> {
     let mut size_bytes = [0u8; 4];
     stream
@@ -1147,13 +1184,24 @@ async fn read_lpkt_next_login(
     char_id: u32,
     key3: &[u8; 20],
 ) -> Result<MapHandoff> {
-    let mut buf = vec![0u8; NEXT_LOGIN_PACKET_SIZE as usize];
+    let mut size_bytes = [0u8; 4];
     stream
-        .read_exact(&mut buf)
+        .read_exact(&mut size_bytes)
         .await
-        .context("reading lpkt_next_login")?;
-
-    let packet_size = u32::from_le_bytes(buf[0..4].try_into().unwrap());
+        .context("reading lpkt_next_login size")?;
+    let packet_size = u32::from_le_bytes(size_bytes);
+    // A refused select, such as a duplicate login, answers with the shorter
+    // error reply. Waiting for the full lpkt_next_login would time out.
+    if packet_size as usize == VIEW_REPLY_ERROR_SIZE {
+        let mut rest = [0u8; VIEW_REPLY_ERROR_SIZE - 4];
+        stream
+            .read_exact(&mut rest)
+            .await
+            .context("reading select error reply")?;
+        let refusal = decode_view_error(&rest, "select")?;
+        tracing::warn!(code = refusal.code, "lobby: select refused");
+        return Err(refusal.into());
+    }
     if packet_size != NEXT_LOGIN_PACKET_SIZE {
         bail!(
             "lpkt_next_login: unexpected packet_size {:#x} (want {:#x})",
@@ -1161,6 +1209,12 @@ async fn read_lpkt_next_login(
             NEXT_LOGIN_PACKET_SIZE
         );
     }
+    let mut buf = vec![0u8; NEXT_LOGIN_PACKET_SIZE as usize];
+    buf[0..4].copy_from_slice(&size_bytes);
+    stream
+        .read_exact(&mut buf[4..])
+        .await
+        .context("reading lpkt_next_login")?;
     let term = u32::from_le_bytes(buf[4..8].try_into().unwrap());
     if term != IXFF_TERMINATOR {
         bail!("lpkt_next_login: bad terminator {term:#x}");
@@ -1656,6 +1710,44 @@ mod tests {
         );
     }
 
+    fn view_error_packet(code: u16) -> Vec<u8> {
+        let mut err = vec![0u8; VIEW_REPLY_ERROR_SIZE];
+        err[0] = VIEW_REPLY_ERROR_SIZE as u8;
+        err[4..8].copy_from_slice(&IXFF_TERMINATOR.to_le_bytes());
+        err[8] = VIEW_REPLY_ERROR_RESULT;
+        err[VIEW_ERROR_CODE_OFFSET..VIEW_ERROR_CODE_OFFSET + 2]
+            .copy_from_slice(&code.to_le_bytes());
+        err
+    }
+
+    /// A duplicate login is refused after the 0xA2 handoff with an error
+    /// reply in place of lpkt_next_login. The select fails at once with the
+    /// typed code instead of waiting out the 20 s timeout.
+    #[tokio::test]
+    async fn a_refused_select_returns_its_code_without_the_timeout() {
+        let view = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let data = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let view_port = view.local_addr().unwrap().port();
+        let data_port = data.local_addr().unwrap().port();
+        let roster = vec![slot(ROSTER_CHAR_ID, ROSTER_CHAR_NAME)];
+        let server = tokio::spawn(fake_lobby(view, data, roster, Some(201)));
+        let auth = AuthSession {
+            account_id: 42,
+            session_hash: SESSION_HASH,
+            auth_code: LobbyAuthCode::NONE,
+        };
+        let started = std::time::Instant::now();
+        let err = LobbyClient::new("127.0.0.1", data_port, view_port)
+            .handshake(&auth, ROSTER_CHAR_ID, 0, KEY3)
+            .await
+            .expect_err("a refused select must fail");
+        assert!(started.elapsed() < std::time::Duration::from_secs(5));
+        let refusal = LobbyRefusal::of(&err).expect("typed refusal");
+        assert_eq!(refusal.code, 201);
+        assert_eq!(refusal.ffxi_error_number(), 3201);
+        assert!(server.await.unwrap().is_some());
+    }
+
     fn next_login_packet(char_id: u32, name: &str) -> Vec<u8> {
         let mut buf = vec![0u8; NEXT_LOGIN_PACKET_SIZE as usize];
         buf[0..4].copy_from_slice(&NEXT_LOGIN_PACKET_SIZE.to_le_bytes());
@@ -1679,6 +1771,7 @@ mod tests {
         view: TcpListener,
         data: TcpListener,
         roster: Vec<CharSlot>,
+        refuse_with: Option<u16>,
     ) -> Option<Vec<u8>> {
         let (mut view, _) = view.accept().await.ok()?;
         let (mut data, _) = data.accept().await.ok()?;
@@ -1702,12 +1795,11 @@ mod tests {
         let mut req_handoff = [0u8; IXFF_HEADER_SIZE];
         data.read_exact(&mut req_handoff).await.ok()?;
         assert_eq!(&req_handoff[1..21], &EXPECTED_MAP_SEED);
-        view.write_all(&next_login_packet(
-            select_char_id(&select),
-            ROSTER_CHAR_NAME,
-        ))
-        .await
-        .ok()?;
+        let reply = match refuse_with {
+            Some(code) => view_error_packet(code),
+            None => next_login_packet(select_char_id(&select), ROSTER_CHAR_NAME),
+        };
+        view.write_all(&reply).await.ok()?;
 
         Some(select)
     }
@@ -1727,7 +1819,7 @@ mod tests {
             slot(UNOWNED_CHAR_ID, "Alpha"),
             slot(ROSTER_CHAR_ID, ROSTER_CHAR_NAME),
         ];
-        let server = tokio::spawn(fake_lobby(view, data, roster));
+        let server = tokio::spawn(fake_lobby(view, data, roster, None));
 
         let auth = AuthSession {
             account_id: 42,
@@ -1759,7 +1851,7 @@ mod tests {
         let data_port = data.local_addr().unwrap().port();
 
         let roster = vec![slot(ROSTER_CHAR_ID, ROSTER_CHAR_NAME)];
-        let server = tokio::spawn(fake_lobby(view, data, roster));
+        let server = tokio::spawn(fake_lobby(view, data, roster, None));
 
         let auth = AuthSession {
             account_id: 42,

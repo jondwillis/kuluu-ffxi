@@ -939,13 +939,15 @@ pub(super) fn spawn_error_ui(
     mut commands: Commands,
     msg: Res<LoginErrorMsg>,
     ret: Res<LoginErrorReturn>,
+    heading_override: Res<super::LoginErrorHeading>,
 ) {
     let body = msg.0.clone();
-    let (heading, back_label) = match *ret {
+    let (heading, back_label) = match (&heading_override.0, *ret) {
+        (Some(heading), _) => (heading.clone(), "OK"),
         // The account is still signed in and the character list is intact -
         // a lobby-select / map-handoff failure only needs another pick.
-        LoginErrorReturn::CharList => ("Couldn't enter world", "Back to characters"),
-        LoginErrorReturn::Login => ("Login failed", "Back to login"),
+        (None, LoginErrorReturn::CharList) => ("Couldn't enter world".into(), "Back to characters"),
+        (None, LoginErrorReturn::Login) => ("Login failed".into(), "Back to login"),
     };
     commands
         .spawn((ErrorUiRoot, screen_root()))

@@ -530,6 +530,11 @@ pub(crate) struct CreateAccountErrorMsg(pub String);
 #[derive(Resource, Default)]
 pub(crate) struct LoginErrorMsg(pub String);
 
+/// Replaces the error panel's heading, and its button reads "OK". A lobby
+/// refusal sets it to the "Error code: FFXI-<n>" line.
+#[derive(Resource, Default)]
+pub(crate) struct LoginErrorHeading(pub Option<String>);
+
 #[derive(Resource, Clone, Copy, Default, PartialEq, Eq)]
 pub(crate) enum LoginErrorReturn {
     #[default]
@@ -673,6 +678,7 @@ pub(crate) fn register(
         .insert_resource(form)
         .insert_resource(login::LoginUiDirty::default())
         .insert_resource(LoginErrorMsg::default())
+        .insert_resource(LoginErrorHeading::default())
         .insert_resource(LoginErrorReturn::default())
         .insert_resource(RuntimeHandle(runtime.clone()))
         .insert_resource(ServerInfo {
@@ -1130,8 +1136,12 @@ fn advance_to_connecting(mut next_phase: ResMut<NextState<AppPhase>>) {
     next_phase.set(AppPhase::Connecting);
 }
 
-fn reset_login_error_return(mut ret: ResMut<LoginErrorReturn>) {
+fn reset_login_error_return(
+    mut ret: ResMut<LoginErrorReturn>,
+    mut heading: ResMut<LoginErrorHeading>,
+) {
     *ret = LoginErrorReturn::Login;
+    heading.0 = None;
 }
 
 fn restore_login_error_on_reentry(
@@ -1489,6 +1499,7 @@ mod tests {
         .insert_resource(OpenedLobby::default())
         .insert_resource(SelectedChar::default())
         .insert_resource(LoginErrorMsg::default())
+        .insert_resource(LoginErrorHeading::default())
         .insert_resource(LoginErrorReturn::default())
         .insert_resource(brand::BrandMark::default())
         .insert_resource(LoginForm::default())
