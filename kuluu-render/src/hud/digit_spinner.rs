@@ -8,7 +8,8 @@
 //!
 //! `All` is a readout, not a column to steer into: the columns are the decimal
 //! places, and the marker lights when the amount they add up to covers the
-//! whole cap.
+//! whole cap. The auction Price Set uses [`SpinnerMode::PriceSet`], where Left
+//! past the widest column sets that amount.
 
 use bevy::prelude::Color;
 use ffxi_vocab::gil::{group_digits, GROUP_SEPARATOR, GROUP_SIZE};
@@ -38,6 +39,22 @@ impl SpinnerUnit {
     }
 }
 
+/// How the column arrows and the digit steps of a spinner behave.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum SpinnerMode {
+    /// The arrows stop at the widest column and at the ones. A step clamps the
+    /// amount to `min..=cap`. Stack quantities, trade and delivery gil, and the
+    /// auction Bid price use it.
+    #[default]
+    Clamp,
+    /// The reference auction Price Set. Left past the widest column takes the
+    /// cap and Right past the ones takes the floor, keeping the column. A step
+    /// that would leave `min..=cap` does nothing. The field keeps all nine
+    /// places, the active digit is orange and fixed `+`/`-` marks stand
+    /// above and below the digits.
+    PriceSet,
+}
+
 /// One text node of a drawn spinner row, in [`slots`] order.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SpinnerSlot {
@@ -49,6 +66,14 @@ pub enum SpinnerSlot {
     /// The chrome arrow toward the ones digit, carrying the unit.
     Suffix,
     Cap,
+    /// The node that holds the digit cells; only its background is styled.
+    Field,
+    /// The step marks above and below the digits, drawn in Price Set mode.
+    Plus,
+    Minus,
+    /// The amount Right past the ones column takes, drawn after the arrow in
+    /// Price Set mode.
+    Floor,
 }
 
 /// Every digit/separator cell of the row, most significant first.
@@ -78,6 +103,8 @@ pub fn slots_without_cap() -> impl Iterator<Item = SpinnerSlot> {
 
 /// One control, one type size, so the amount reads the same in every window.
 pub const SPINNER_TEXT_PX: f32 = 15.0;
+/// The cap line under a Price Set field and its step marks.
+const SPINNER_SMALL_TEXT_PX: f32 = 12.0;
 
 /// Spawn one drawn row as a flex row of text nodes, each tagged with the
 /// caller's own marker so its update system can fill them from [`slot_style`].
@@ -103,6 +130,70 @@ pub fn spawn_row<M: bevy::prelude::Component>(
                     BackgroundColor(Color::NONE),
                 ));
             }
+        });
+}
+
+/// The Price Set control: `All ◄ [digits] G ► 0`, with the step marks above
+/// and below the digits and the cap on the line below. Every node carries the
+/// caller's marker, including [`SpinnerSlot::Field`], which has no text.
+pub fn spawn_price_set<M: bevy::prelude::Component>(
+    parent: &mut bevy::prelude::ChildSpawnerCommands,
+    mark: impl Fn(SpinnerSlot) -> M,
+) {
+    use bevy::prelude::*;
+    let text = |slot: SpinnerSlot, size: f32| {
+        (
+            mark(slot),
+            Text::new(""),
+            crate::hud::item_ui::text_font(size),
+            TextColor(crate::hud::item_ui::theme::TEXT),
+            BackgroundColor(Color::NONE),
+        )
+    };
+    parent
+        .spawn(Node {
+            flex_direction: FlexDirection::Column,
+            align_items: AlignItems::FlexEnd,
+            ..default()
+        })
+        .with_children(|control| {
+            control
+                .spawn(Node {
+                    flex_direction: FlexDirection::Row,
+                    align_items: AlignItems::Center,
+                    ..default()
+                })
+                .with_children(|row| {
+                    row.spawn(text(SpinnerSlot::All, SPINNER_TEXT_PX));
+                    row.spawn(text(SpinnerSlot::Less, SPINNER_TEXT_PX));
+                    row.spawn(Node {
+                        flex_direction: FlexDirection::Column,
+                        align_items: AlignItems::Center,
+                        ..default()
+                    })
+                    .with_children(|column| {
+                        column.spawn(text(SpinnerSlot::Plus, SPINNER_SMALL_TEXT_PX));
+                        column
+                            .spawn((
+                                mark(SpinnerSlot::Field),
+                                Node {
+                                    flex_direction: FlexDirection::Row,
+                                    align_items: AlignItems::Center,
+                                    ..default()
+                                },
+                                BackgroundColor(Color::NONE),
+                            ))
+                            .with_children(|field| {
+                                for cell in cells() {
+                                    field.spawn(text(cell, SPINNER_TEXT_PX));
+                                }
+                            });
+                        column.spawn(text(SpinnerSlot::Minus, SPINNER_SMALL_TEXT_PX));
+                    });
+                    row.spawn(text(SpinnerSlot::Suffix, SPINNER_TEXT_PX));
+                    row.spawn(text(SpinnerSlot::Floor, SPINNER_TEXT_PX));
+                });
+            control.spawn(text(SpinnerSlot::Cap, SPINNER_SMALL_TEXT_PX));
         });
 }
 
@@ -133,6 +224,7 @@ pub struct DigitSpinner {
     /// Bitmask of 10^p places the user has stepped (retail tints just-edited
     /// digits orange).
     pub edited: u16,
+    pub mode: SpinnerMode,
 }
 
 fn pow10(p: u32) -> u32 {
@@ -160,6 +252,20 @@ impl DigitSpinner {
             min: 0,
             place: 0,
             edited: 0,
+            mode: SpinnerMode::Clamp,
+        }
+    }
+
+    /// The auction Price Set field over `0..=cap`, opening at 0 on the ones.
+    pub fn price_set(cap: u32) -> Self {
+        Self::price_set_with_value(cap, 0)
+    }
+
+    /// [`Self::price_set`] reopened on `value`.
+    pub fn price_set_with_value(cap: u32, value: u32) -> Self {
+        Self {
+            mode: SpinnerMode::PriceSet,
+            ..Self::with_value(cap, value)
         }
     }
 
@@ -202,8 +308,12 @@ impl DigitSpinner {
         self.value == self.cap
     }
 
-    /// Toward higher place values, stopping at the widest the cap allows.
+    /// Toward higher place values, stopping at the widest the cap allows. In
+    /// Price Set mode, Left on the widest column takes the whole cap.
     pub fn left(&mut self) {
+        if self.mode == SpinnerMode::PriceSet && self.at_widest_place() {
+            self.set_all();
+        }
         self.place = (self.place + 1).min(self.max_power());
     }
 
@@ -217,23 +327,46 @@ impl DigitSpinner {
         self.place == 0
     }
 
-    /// Toward the ones digit.
+    /// Toward the ones digit. In Price Set mode, Right on the ones takes the
+    /// floor.
     pub fn right(&mut self) {
+        if self.mode == SpinnerMode::PriceSet && self.at_ones_place() {
+            self.set_min();
+        }
         self.place = self.place.saturating_sub(1);
     }
 
     /// Add the active place value (carrying into higher digits), clamped to the
-    /// cap — which is how the amount reaches "all".
+    /// cap — which is how the amount reaches "all". In Price Set mode a step
+    /// past the cap does nothing.
     pub fn up(&mut self) {
-        self.value = self.value.saturating_add(pow10(self.place)).min(self.cap);
-        self.edited |= 1 << self.place;
+        let next = self.value.saturating_add(pow10(self.place));
+        match self.mode {
+            SpinnerMode::Clamp => {
+                self.value = next.min(self.cap);
+                self.edited |= 1 << self.place;
+            }
+            SpinnerMode::PriceSet if next <= self.cap => self.value = next,
+            SpinnerMode::PriceSet => {}
+        }
     }
 
     /// Subtract the active place value (borrowing from higher digits — 600 on
-    /// the tens steps to 590), bounded by the minimum.
+    /// the tens steps to 590), bounded by the minimum. In Price Set mode a step
+    /// below the floor does nothing: 2 on the tens stays 2.
     pub fn down(&mut self) {
-        self.value = self.value.saturating_sub(pow10(self.place)).max(self.min);
-        self.edited |= 1 << self.place;
+        let next = self.value.checked_sub(pow10(self.place));
+        match self.mode {
+            SpinnerMode::Clamp => {
+                self.value = next.unwrap_or(0).max(self.min);
+                self.edited |= 1 << self.place;
+            }
+            SpinnerMode::PriceSet => {
+                if let Some(next) = next.filter(|&next| next >= self.min) {
+                    self.value = next;
+                }
+            }
+        }
     }
 
     /// Digit at place `p` of the current value.
@@ -275,10 +408,29 @@ pub fn slot_style(
             Color::NONE,
         ),
         SpinnerSlot::Cap => (
-            format!("/{}", group_digits(spinner.cap)),
+            match spinner.mode {
+                SpinnerMode::Clamp => format!("/{}", group_digits(spinner.cap)),
+                SpinnerMode::PriceSet => format!("/{}{}", group_digits(spinner.cap), unit.suffix()),
+            },
             theme::MUTED,
             Color::NONE,
         ),
+        SpinnerSlot::Field => (
+            String::new(),
+            theme::TEXT,
+            match spinner.mode {
+                SpinnerMode::Clamp => Color::NONE,
+                SpinnerMode::PriceSet => SPINNER_FIELD_BG,
+            },
+        ),
+        SpinnerSlot::Plus | SpinnerSlot::Minus | SpinnerSlot::Floor
+            if spinner.mode == SpinnerMode::Clamp =>
+        {
+            (String::new(), theme::TEXT, Color::NONE)
+        }
+        SpinnerSlot::Plus => (format!("{ARROW_UP}+"), theme::TEXT, Color::NONE),
+        SpinnerSlot::Minus => (format!("{ARROW_DOWN}-"), theme::TEXT, Color::NONE),
+        SpinnerSlot::Floor => (spinner.min.to_string(), theme::TEXT, Color::NONE),
     }
 }
 
@@ -289,15 +441,20 @@ pub fn cell_is_active(spinner: &DigitSpinner, cell: usize) -> bool {
 
 fn cell_style(spinner: &DigitSpinner, cell: usize) -> (String, Color, Color) {
     use crate::hud::item_ui::theme;
-    let blank = (String::new(), theme::TEXT, Color::NONE);
     let width = spinner.visible_powers().count() as u32;
+    // A Price Set field keeps the width of all nine places: an unshown cell
+    // holds an invisible glyph of its kind, so the digits stay right-aligned.
+    let blank = |glyph: &str| match spinner.mode {
+        SpinnerMode::Clamp => (String::new(), theme::TEXT, Color::NONE),
+        SpinnerMode::PriceSet => (glyph.to_string(), Color::NONE, Color::NONE),
+    };
     match layout().nth(cell) {
-        None => blank,
+        None => blank(""),
         Some(CellKind::Separator { above }) if width > above => {
             (GROUP_SEPARATOR.to_string(), theme::TEXT, Color::NONE)
         }
-        Some(CellKind::Separator { .. }) => blank,
-        Some(CellKind::Digit(p)) if p >= width => blank,
+        Some(CellKind::Separator { .. }) => blank(&GROUP_SEPARATOR.to_string()),
+        Some(CellKind::Digit(p)) if p >= width => blank("0"),
         Some(CellKind::Digit(p)) => digit_style(spinner, p),
     }
 }
@@ -309,6 +466,10 @@ pub fn digit_style(spinner: &DigitSpinner, power: u32) -> (String, Color, Color)
         return (String::new(), theme::TEXT, Color::NONE);
     }
     let active = spinner.place == power;
+    if spinner.mode == SpinnerMode::PriceSet {
+        let tint = if active { SPINNER_EDITED } else { theme::TEXT };
+        return (spinner.digit_at(power).to_string(), tint, Color::NONE);
+    }
     (
         spinner.digit_at(power).to_string(),
         if active {
@@ -331,11 +492,16 @@ pub fn digit_style(spinner: &DigitSpinner, power: u32) -> (String, Color, Color)
 /// "Price Set"). Drawn with the HUD font, which has both triangles.
 const ARROW_LEFT: &str = "\u{25c4}";
 const ARROW_RIGHT: &str = "\u{25ba}";
+const ARROW_UP: &str = "\u{25b2}";
+const ARROW_DOWN: &str = "\u{25bc}";
 const GIL_UNIT: &str = " G";
 
 // Approximate the active and edited tints in the auction-house.md recording.
 const SPINNER_ACTIVE_BG: Color = Color::srgba(0.85, 0.25, 0.35, 0.85);
 const SPINNER_EDITED: Color = Color::srgb(1.0, 0.62, 0.25);
+/// The red Price Set field. Its active digit takes the orange of
+/// [`SPINNER_EDITED`].
+const SPINNER_FIELD_BG: Color = SPINNER_ACTIVE_BG;
 
 #[cfg(test)]
 mod tests {
@@ -532,6 +698,151 @@ mod tests {
         s.up();
         assert_eq!(s.value, 100);
         assert_eq!(s.digit_at(2), 1);
+    }
+
+    fn price_row(spinner: &DigitSpinner) -> Vec<(String, Color)> {
+        cells()
+            .map(|slot| {
+                let (text, tint, _) = slot_style(spinner, slot, SpinnerUnit::Gil);
+                (text, tint)
+            })
+            .collect()
+    }
+
+    /// The shown digits of a Price Set row, without the invisible fillers.
+    fn shown(spinner: &DigitSpinner) -> String {
+        price_row(spinner)
+            .into_iter()
+            .filter(|(_, tint)| *tint != Color::NONE)
+            .map(|(text, _)| text)
+            .collect()
+    }
+
+    /// The reference column walk: Left past the hundred-millions takes the
+    /// cap and Right past the ones takes 0, each keeping the end column.
+    #[test]
+    fn price_set_arrows_jump_to_the_cap_and_to_zero_past_the_ends() {
+        let mut s = DigitSpinner::price_set(PRICE_CAP);
+        s.up();
+        for _ in 0..8 {
+            s.left();
+        }
+        assert_eq!((s.place, s.value), (8, 1), "the walk moves the column only");
+        s.left();
+        assert_eq!((s.place, s.value), (8, PRICE_CAP), "past the end is All");
+        assert!(s.is_all());
+        s.left();
+        assert_eq!((s.place, s.value), (8, PRICE_CAP));
+        s.down();
+        assert_eq!(s.value, 899_999_999);
+        for _ in 0..8 {
+            s.right();
+        }
+        assert_eq!((s.place, s.value), (0, 899_999_999));
+        s.right();
+        assert_eq!((s.place, s.value), (0, 0), "past the ones is the 0 label");
+        s.right();
+        assert_eq!((s.place, s.value), (0, 0));
+    }
+
+    /// Up carries and refuses to pass the cap; Down refuses to pass zero. No
+    /// step clamps.
+    #[test]
+    fn price_set_steps_carry_and_refuse_to_leave_the_range() {
+        let mut s = DigitSpinner::price_set_with_value(PRICE_CAP, 19);
+        s.up();
+        assert_eq!(s.value, 20, "19 + 1 carries");
+        let mut s = DigitSpinner::price_set_with_value(PRICE_CAP, 899_999_999);
+        s.up();
+        assert_eq!(s.value, 900_000_000);
+        let mut s = DigitSpinner::price_set_with_value(PRICE_CAP, PRICE_CAP);
+        s.up();
+        assert_eq!(s.value, PRICE_CAP, "at the cap nothing changes");
+        let mut s = DigitSpinner::price_set_with_value(PRICE_CAP, 950_000_000);
+        s.place = 8;
+        s.up();
+        assert_eq!(s.value, 950_000_000, "a step past the cap is ignored");
+        let mut s = DigitSpinner::price_set_with_value(PRICE_CAP, 2);
+        s.place = 1;
+        s.down();
+        assert_eq!(s.value, 2, "2 on the tens stays 2");
+        let mut s = DigitSpinner::price_set(PRICE_CAP);
+        s.down();
+        assert_eq!(s.value, 0);
+        assert_eq!(s.edited, 0, "Price Set draws no edited tint");
+    }
+
+    /// The field keeps nine places; the shown digits pad with zeros up to the
+    /// active column and only the active digit is orange.
+    #[test]
+    fn price_set_field_keeps_nine_places_and_pads_to_the_active_column() {
+        let mut s = DigitSpinner::price_set_with_value(PRICE_CAP, 111);
+        let full = price_row(&s);
+        assert_eq!(full.len(), SPINNER_CELLS);
+        assert!(full.iter().all(|(text, _)| !text.is_empty()));
+        assert_eq!(shown(&s), "111");
+        s.place = 3;
+        assert_eq!(shown(&s), "0,111");
+        s.place = 8;
+        assert_eq!(shown(&s), "000,000,111");
+        let tints: Vec<Color> = price_row(&s)
+            .into_iter()
+            .filter(|(text, _)| *text != GROUP_SEPARATOR.to_string())
+            .map(|(_, tint)| tint)
+            .collect();
+        assert_eq!(tints[0], SPINNER_EDITED, "the active digit is orange");
+        assert!(tints[1..]
+            .iter()
+            .all(|&tint| tint == crate::hud::item_ui::theme::TEXT));
+    }
+
+    #[test]
+    fn price_set_draws_its_marks_floor_field_and_cap_with_the_unit() {
+        let s = DigitSpinner::price_set(PRICE_CAP);
+        let text = |slot| slot_style(&s, slot, SpinnerUnit::Gil).0;
+        assert_eq!(text(SpinnerSlot::Floor), "0");
+        assert!(text(SpinnerSlot::Plus).ends_with('+'));
+        assert!(text(SpinnerSlot::Minus).ends_with('-'));
+        assert_eq!(text(SpinnerSlot::Cap), "/999,999,999 G");
+        assert_eq!(
+            slot_style(&s, SpinnerSlot::Field, SpinnerUnit::Gil).2,
+            SPINNER_FIELD_BG
+        );
+        let mut later = DigitSpinner::price_set_with_value(PRICE_CAP, 4_321);
+        later.place = 2;
+        assert_eq!(
+            slot_style(&later, SpinnerSlot::Floor, SpinnerUnit::Gil).0,
+            "0",
+            "the label does not track the value or the column"
+        );
+    }
+
+    /// Every other screen keeps the clamping spinner: no marks, no floor
+    /// label, no field colour, and the old arrow and step behaviour.
+    #[test]
+    fn clamp_mode_is_unchanged_by_the_price_set_mode() {
+        let mut s = DigitSpinner::new(1_180);
+        assert_eq!(s.mode, SpinnerMode::Clamp);
+        for slot in [SpinnerSlot::Plus, SpinnerSlot::Minus, SpinnerSlot::Floor] {
+            assert!(slot_style(&s, slot, SpinnerUnit::Gil).0.is_empty());
+        }
+        assert_eq!(
+            slot_style(&s, SpinnerSlot::Field, SpinnerUnit::Gil).2,
+            Color::NONE
+        );
+        assert_eq!(
+            slot_style(&s, SpinnerSlot::Cap, SpinnerUnit::Gil).0,
+            "/1,180"
+        );
+        s.right();
+        assert_eq!(s.value, 0, "Right on the ones leaves the amount");
+        walk_left(&mut s);
+        s.left();
+        assert_eq!(s.value, 0, "Left on the widest column leaves the amount");
+        s.up();
+        s.up();
+        assert_eq!(s.value, 1_180, "a step past the cap clamps");
+        assert_eq!(DigitSpinner::item(12).mode, SpinnerMode::Clamp);
     }
 
     /// The group separators sit where [`ffxi_vocab::gil::group_digits`] puts

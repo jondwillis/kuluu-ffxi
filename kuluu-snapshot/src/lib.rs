@@ -167,7 +167,8 @@ pub use self_chat::*;
 // v86: LinkshellRosterRow.linkshell_rank - each member's shell, sack or pearl rank.
 // v87: guild shop sell list and sell_complete (s2c 0x085).
 // v88: SceneSnapshot.furnishings - placed Mog House furnishings from item extdata.
-pub const PROTOCOL_VERSION: u32 = 88;
+// v89: AhSaleStatus.market_no - the listing's market from the 0x04C sale-status parcel.
+pub const PROTOCOL_VERSION: u32 = 89;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1995,6 +1996,10 @@ pub struct AhSaleStatus {
     /// 1 for a single, the stack size for a stack.
     pub quantity: u8,
     pub price: u32,
+    /// The listing's market number from the s2c 0x04C sale-status parcel.
+    /// Sales Status compares it with the current zone's market.
+    #[serde(default)]
+    pub market_no: u32,
     pub timestamp: u32,
 }
 
@@ -2986,6 +2991,7 @@ mod tests {
             item_no: 4570,
             quantity: 12,
             price: 1_180,
+            market_no: 4,
             timestamp: 1_700_000_100,
         });
         AuctionUi {
@@ -3444,7 +3450,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 88;
+        const VERSION: u32 = 89;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

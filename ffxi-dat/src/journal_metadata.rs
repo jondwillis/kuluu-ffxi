@@ -162,13 +162,39 @@ fn validate_resource(file_id: u32, bytes: &[u8]) -> Result<(), JournalMetadataEr
     Ok(())
 }
 
+/// The file ID of mission group `group`. [`MISSION_METADATA_ASSETS`] lists the
+/// groups in order (docs/journal-metadata-observations.json, `group`). Dialog
+/// text names a mission by group and id; see
+/// [`crate::dmsg::MARKER_MISSION_NAME`].
+pub fn mission_group_file_id(group: u8) -> Option<u32> {
+    MISSION_METADATA_ASSETS
+        .get(usize::from(group))
+        .map(|asset| asset.file_id)
+}
+
 impl MissionMetadataTable {
+    /// A table with the rows given, for callers' tests without an install.
+    pub fn from_rows(file_id: u32, rows: Vec<MissionMetadataRow>) -> Self {
+        Self { file_id, rows }
+    }
+
     pub fn file_id(&self) -> u32 {
         self.file_id
     }
 
     pub fn rows(&self) -> &[MissionMetadataRow] {
         &self.rows
+    }
+
+    /// The title dialog text prints for mission `progress_id`: the first row
+    /// with that id, without its leading underscores ("__Rumor" prints
+    /// "Rumor"). The pinned executable's mission-title lookup for dialog text
+    /// skips them. Which row wins for a duplicate id is not observed.
+    pub fn text_title(&self, progress_id: u32) -> Option<&str> {
+        self.rows
+            .iter()
+            .find(|row| row.progress_id == progress_id)
+            .map(|row| row.title.trim_start_matches('_'))
     }
 
     /// Resolves one resource normally, then verifies its exact observed size and hash before decoding.
@@ -318,6 +344,40 @@ mod tests {
                 ]
             );
         }
+    }
+
+    #[test]
+    fn text_title_takes_the_first_row_of_an_id_without_nesting_underscores() {
+        let parsed = parse_mission_metadata(
+            FILE_ID,
+            &table(&[(110, "__Rumor"), (110, "Capital"), (2, "Plain")], true),
+        )
+        .unwrap();
+        assert_eq!(parsed.text_title(110), Some("Rumor"));
+        assert_eq!(parsed.text_title(2), Some("Plain"));
+        assert_eq!(parsed.text_title(3), None);
+    }
+
+    #[test]
+    fn mission_groups_follow_the_observed_asset_order() {
+        assert_eq!(mission_group_file_id(0), Some(55715));
+        assert_eq!(mission_group_file_id(5), Some(55720));
+        assert_eq!(mission_group_file_id(7), Some(55724));
+        assert_eq!(mission_group_file_id(14), Some(55737));
+        assert_eq!(mission_group_file_id(15), None);
+    }
+
+    #[test]
+    fn installed_assault_group_names_leujaoam_cleansing() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        let file_id = mission_group_file_id(5).unwrap();
+        let Ok(table) = MissionMetadataTable::open(&root, file_id) else {
+            eprintln!("skipping: mission group 5 is not the observed resource");
+            return;
+        };
+        assert_eq!(table.text_title(1), Some("Leujaoam Cleansing"));
     }
 
     #[test]
