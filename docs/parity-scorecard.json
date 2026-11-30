@@ -4364,12 +4364,10 @@
   {
    "family": "targeting",
    "scenario": "Mouse hover over an actor shows no card on the baseline",
-   "status": "different",
-   "bead": "kuluu-next-erhs",
-   "evidence": "kuluu-next-erhs (ref-sh3/nat-sh3); artifacts/parity-survey-20261111/pairs/sh3-46.png",
+   "status": "matched",
+   "evidence": "docs/pointer-hover-observations.md 'Actor hover' (reference, frames artifacts/ref-3cb8/pointer/B-20..B-27) ; Kuluu baseline build 2026-11-30 at 43f3b6d4 (card plugin absent, kuluu-render hud::presentation test the_card_joins_the_presentation_group_only_when_enhanced) ; enhanced-only card frame scratchpad hover/cap-10.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "During the paired Auction menu trial, Kuluu displayed a Lucretia NPC hover card and the reference displayed none. The capture establishes the extra Kuluu card. Direct reference pointer-hover response still needs its own controlled trial. User direction on 2026-11-12 puts the card in an optional plugin outside baseline."
+   "reason": "Paired re-trial 2026-11-30 by mini-implement-6c30. Reference (pin 4cb22de, game 30261102_0, launcher baseline): pointer hover over NPCs, another player and the own character shows no card, name change, outline or target change. Kuluu baseline profile and build (native-window, no enhanced-entity-hover-card): the hover card plugin is not in the composition, so hover draws no card; click targeting is unchanged. The card exists only in the enhanced build (Rumoie [npc] / HP 100%, frame-sequence capture). Mob hover is unobserved on both sides."
   },
   {
    "family": "targeting",
