@@ -12289,11 +12289,11 @@
    "family": "menus-level-2",
    "scenario": "Commands menu rows show their help sentence in the title bar (for example Chat: Chat in \"tell\" mode. Press right directional button to change chat modes.)",
    "status": "different",
-   "bead": "kuluu-next-7m8.13.1",
-   "evidence": "artifacts/parity-survey-61fc/g3/pairs/q3_62009.png",
+   "bead": "kuluu-next-7m8.9.28",
+   "evidence": "reference artifacts/parity-survey-61fc/g3/pairs/q3_62009.png; Kuluu artifacts/cmdmenu-retrial-kuluu-20261130/01-commands.png, 02-commands-later.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "The reference fills the help line for the focused row; Kuluu leaves it empty."
+   "reason": "Re-trial 2026-11-30: Kuluu now fills the help line with the same sentence, but draws the bar text clipped to its lower half and dim, so it is not legible."
   },
   {
    "family": "menus-level-2",
@@ -12308,11 +12308,9 @@
   {
    "family": "menus-level-2",
    "scenario": "Enter on a target out of range prints Target out of range. and opens no menu",
-   "status": "different",
-   "bead": "kuluu-next-7m8.13.1",
-   "evidence": "artifacts/parity-survey-61fc/u1/notes.md",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints 'Target out of range.' and opens no menu; Kuluu opens no menu but prints no line (Bead kuluu-next-7m8.13.1).",
+   "status": "matched",
+   "evidence": "reference artifacts/parity-survey-61fc/u1/notes.md; Kuluu artifacts/cmdmenu-retrial-kuluu-20261130/05-out-of-range-fixed.png (Trail Markings, about 30 yalms)",
+   "reason": "Both print 'Target out of range.' and open no menu when Enter confirms a distant NPC.",
    "identity": "november"
   },
   {
