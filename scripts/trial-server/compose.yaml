@@ -1,0 +1,97 @@
+# Shared LandSandBoat trial server for every Kuluu host. It runs on the Mac mini under OrbStack.
+# Ports bind only to the mini's Tailscale address, so the server is reachable from the tailnet, not the LAN.
+#
+#   cd scripts/trial-server && docker compose --env-file ~/kuluu-trial/.env up -d
+#
+# ~/kuluu-trial/.env (mode 600, never committed) defines TRIAL_HOST, MARIADB_PASSWORD, and MARIADB_ROOT_PASSWORD.
+# ~/kuluu-trial/login.cert and login.key keep the TLS key that clients pin (artifacts/network/login.cert).
+# ~/kuluu-trial/map.lua is a copy of map.lua beside this file; OrbStack mounts only internal-disk paths reliably.
+# Trial evidence records this image digest. Changing it changes server behavior, so record any change in Beads.
+name: xi-trial
+
+x-server: &server
+  image: ghcr.io/landsandboat/server@sha256:3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db
+  platform: linux/amd64
+  restart: unless-stopped
+  depends_on:
+    database:
+      condition: service_healthy
+  environment: &server-env
+    MARIADB_USER: xiadmin
+    MARIADB_DATABASE: xidb
+    MARIADB_PASSWORD: ${MARIADB_PASSWORD:?}
+    XI_NETWORK_SQL_HOST: database
+    XI_NETWORK_ZMQ_IP: world
+    XI_NETWORK_HTTP_HOST: 0.0.0.0
+    XI_NETWORK_MAP_PORT: "58430"
+    XI_NETWORK_SEARCH_PORT: "58002"
+    XI_LOGIN_VER_LOCK: "0"
+    XI_MAIN_NEW_CHARACTER_CUTSCENE: "0"
+  volumes:
+    - navmeshes:/server/navmeshes
+    - ximeshes:/server/ximeshes
+
+services:
+  database:
+    image: mariadb@sha256:99c125f103f5d081ebbc9ffe064e63daf7f688ac33a5f7f29af2d7260a96debf
+    restart: unless-stopped
+    environment:
+      MARIADB_USER: xiadmin
+      MARIADB_DATABASE: xidb
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD:?}
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:?}
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      start_period: 10s
+      retries: 6
+    ports:
+      - ${TRIAL_HOST:?}:34309:3306
+    volumes:
+      - database:/var/lib/mysql
+
+  connect:
+    <<: *server
+    command: ["/server/xi_connect"]
+    ports:
+      - ${TRIAL_HOST:?}:58001:54001
+      - ${TRIAL_HOST:?}:58430:54230
+      - ${TRIAL_HOST:?}:58431:54231
+    volumes:
+      - navmeshes:/server/navmeshes
+      - ximeshes:/server/ximeshes
+      - ${HOME}/kuluu-trial/login.cert:/server/login.cert:ro
+      - ${HOME}/kuluu-trial/login.key:/server/login.key:ro
+
+  world:
+    <<: *server
+    command: ["/server/xi_world"]
+
+  search:
+    <<: *server
+    command: ["/server/xi_search"]
+    environment:
+      <<: *server-env
+      XI_NETWORK_SEARCH_PORT: "54002"
+    ports:
+      - ${TRIAL_HOST:?}:58002:54002
+
+  map:
+    <<: *server
+    command: ["/server/xi_map"]
+    environment:
+      <<: *server-env
+      XI_MAIN_INACTIVITY_WATCHDOG_PERIOD: "10000"
+    ports:
+      - ${TRIAL_HOST:?}:58430:58430/udp
+    volumes:
+      - navmeshes:/server/navmeshes
+      - ximeshes:/server/ximeshes
+      # The only server setting changed from the image: FISHING_ENABLE = true.
+      - ${HOME}/kuluu-trial/map.lua:/server/settings/map.lua:ro
+
+volumes:
+  database:
+  navmeshes:
+  ximeshes:

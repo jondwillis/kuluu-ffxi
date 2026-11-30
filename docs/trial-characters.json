@@ -1,6 +1,8 @@
 {
   "description": "Local LSB trial accounts that agents may lease. Credentials stay in the ignored private files named here. Fixture state changes often; record it in Beads memories, not here.",
-  "server": "xi-trial (local docker containers xi-trial-*)",
+  "server": "xi-trial: shared LSB containers xi-trial-* on the Mac mini (scripts/trial-server/compose.yaml)",
+  "host": "100.83.177.9",
+  "docker_context": "xi-trial",
   "credentials_root": "reference/xi-on-anything/build/milestone-evidence",
   "accounts": [
     {"account": "cleanup1022", "accid": 1001, "characters": [{"name": "Cleanup", "charid": 3}], "credentials": "local-login.json", "side": "any"},

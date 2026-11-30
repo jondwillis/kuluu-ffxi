@@ -48,6 +48,8 @@ Run `bd epic close-eligible` when epics may have finished.
 ### Leases
 
 `scripts/lease.py` grants advisory leases on shared resources. Take a lease before you use a resource. Release it when done.
+Build directory and port leases belong to one host. Every other lease is shared by both hosts through the Beads Dolt server.
+`lease.py` exits 4 when that shared store is unreachable. Report the outage; do not track the resource another way.
 
 ```sh
 python3 scripts/lease.py acquire --pool pair --note kuluu-next-abcd   # one reference and one Kuluu account
@@ -62,7 +64,7 @@ Account leases print the character names and the private credential path from `d
 Exit status 3 means every candidate is held; the holders are printed.
 Do not release another owner's lease unless its process is gone. Then use `--force` and record it in Beads.
 
-Trial characters are not precious. Local LSB accounts are cheap to add.
+Trial characters are not precious. Trial server accounts are cheap to add.
 If the pool is empty, provision another account and character, add it to the registry, and record the procedure in Beads.
 Record fixture changes in Beads memories. The registry holds identities only.
 
@@ -77,12 +79,12 @@ Record fixture changes in Beads memories. The registry holds identities only.
 - Trial server clock: `!addtime` shifts time for every session. Lease `server-clock`, restore `!addtime 0`, and note it in Beads.
 - Build directories: reuse a suitable target with its `build:<path>` lease. Allocate an auxiliary target when concurrent runs need isolation.
   Never rebuild a target directory while a client runs from it. Launch with `scripts/run-client.py --executable`.
-  `scripts/cargo.py` queues compilations in two machine-wide slots. A `build slots:` line means the build is waiting.
+  `scripts/cargo.py` queues compilations in per-host slots: two by default, `KULUU_BUILD_SLOTS` elsewhere. A `build slots:` line means the build is waiting.
 - Disk space: use the [shared storage policy](../../../docs/target-hygiene.md) to assess Sidecar offload or unused worktree retirement.
   Preserve active sessions and evidence, and record recovery and the next verification check in Beads.
 - Trial fixtures: stage changes on the leased account. Save the original state before mutations and verify restoration before releasing it.
   Use `scripts/fixture_restore_sql.py` when restoring an existing character from a complete row dump.
-- Machine CPU: Kuluu clients, reference clients, and Cargo builds share the cores. Lower the Kuluu frame cap for checks that do not depend on timing.
+- Host CPU: Kuluu clients, reference clients, and Cargo builds share each host's cores. The two hosts differ; record the host with measurements. Lower the Kuluu frame cap for checks that do not depend on timing.
   The verify skill gives the settings. Shut down each client when its checks finish. Avoid concurrent builds during CPU or timing measurements.
 - Shared working tree: stage only your own files. Never run `cargo fmt` there. Format your files with `rustfmt --edition 2021`.
 
