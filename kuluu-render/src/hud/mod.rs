@@ -376,7 +376,7 @@ impl Plugin for HudPlugin {
         app.init_resource::<stair_debug::StairDebugSnapshot>();
         app.init_resource::<graphics_debug::GraphicsDebugState>();
 
-        app.init_resource::<status_ribbon::StatusIconCache>();
+        // The options menu and the host write these with or without the ribbon.
         app.init_resource::<status_ribbon::StatusTimerDisplay>();
         app.init_resource::<status_ribbon::StatusIconDatRoot>();
 
@@ -432,14 +432,6 @@ impl Plugin for HudPlugin {
                 menu::update_main_menu.before(menu_list::MenuListSet),
                 shop::record_shop_appraisals,
                 self_fishing::update_fishing_hud,
-                (
-                    status_ribbon::update_status_ribbon,
-                    #[cfg(feature = "enhanced-buff-timers")]
-                    status_ribbon::timers::update_status_timers,
-                    #[cfg(not(feature = "enhanced-buff-timers"))]
-                    status_ribbon::baseline_timer::update_baseline_status_timers,
-                    status_ribbon::update_status_ribbon_selection,
-                ),
             ),
         );
 
@@ -496,10 +488,6 @@ impl Plugin for HudPlugin {
                     .after(crate::minimap::retail::MapOwnershipSet),
             ),
         );
-        #[cfg(feature = "enhanced-buff-tooltips")]
-        app.add_systems(Update, status_ribbon::tooltip::update_buff_tooltip);
-        #[cfg(feature = "enhanced-cast-bar")]
-        app.add_systems(Update, cast_bar::update_cast_bar);
 
         app.add_systems(
             Update,
@@ -530,15 +518,8 @@ pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut
             spawn_bottom_left_stack,
             menu::spawn_main_menu,
             self_fishing::spawn_fishing_hud,
-            status_ribbon::spawn_status_ribbon,
         ),
     );
-
-    #[cfg(feature = "enhanced-buff-tooltips")]
-    app.add_systems(schedule.clone(), status_ribbon::tooltip::spawn_buff_tooltip);
-
-    #[cfg(feature = "enhanced-cast-bar")]
-    app.add_systems(schedule.clone(), cast_bar::spawn_cast_bar);
 
     app.add_systems(
         schedule.clone(),
