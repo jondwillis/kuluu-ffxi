@@ -463,6 +463,10 @@ pub mod error_message {
     /// "You must wait longer before repeating that action." Entry 100 holds
     /// the same text; the reference's choice between them is unobserved.
     pub const WAIT_BEFORE_REPEATING: u16 = 193;
+    /// "Current area is not subject to conquest." Region Info > Conquest
+    /// prints it in an area outside the conquest regions
+    /// (docs/conquest-november-observations.md).
+    pub const NOT_SUBJECT_TO_CONQUEST: u16 = 123;
 }
 
 /// Entries of [`MessageResource::Notices`] that name the cause of a command
