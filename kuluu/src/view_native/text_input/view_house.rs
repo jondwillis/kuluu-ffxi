@@ -222,7 +222,13 @@ struct ViewHouseRuntime {
     source: Option<Arc<DatRoot>>,
     suppress_keys: bool,
     available: bool,
+    /// The container the list reopens on. The reference keeps it across zone
+    /// changes and a logoff and re-entry in the same process
+    /// (docs/storage-window-zone-logoff-observations.json); another
+    /// character starts without one.
     remembered_container: Option<u8>,
+    /// The character [`Self::remembered_container`] belongs to.
+    remembered_for: Option<u32>,
     selector_open: bool,
     /// Set while the container list is the Moogle's Storage list.
     moogle: Option<MoogleStorageOpen>,
@@ -491,6 +497,12 @@ fn reconcile(
 ) {
     runtime.suppress_keys = false;
     let snapshot = &scene.snapshot;
+    if let Some(id) = snapshot.self_char_id {
+        if runtime.remembered_for != Some(id) {
+            runtime.remembered_container = None;
+        }
+        runtime.remembered_for = Some(id);
+    }
     let source = root.as_ref().and_then(|root| root.0.as_ref());
     let context = snapshot
         .self_char_id
@@ -513,7 +525,6 @@ fn reconcile(
         || sort.is_none()
     {
         runtime.suppress_keys = owns_mode(&mode);
-        runtime.remembered_container = None;
         runtime.selector_open = false;
         runtime.moogle = None;
         runtime.moogle_row = None;
@@ -1263,7 +1274,11 @@ fn reset(
     screen.active = None;
     screen.selector = StorageSelector::ViewHouse;
     bump(&mut screen);
-    *runtime = ViewHouseRuntime::default();
+    *runtime = ViewHouseRuntime {
+        remembered_container: runtime.remembered_container,
+        remembered_for: runtime.remembered_for,
+        ..default()
+    };
     providers.clear_route(ROUTE);
 }
 
@@ -2000,8 +2015,7 @@ mod tests {
     }
 
     #[test]
-    fn context_session_source_and_provider_loss_clear_retention_without_changing_other_menu_cursor()
-    {
+    fn context_session_source_and_provider_loss_keep_retention_for_the_same_character() {
         for boundary in 0..10 {
             let (mut app, path) = retention_app();
             queue_container(&mut app, 7);
@@ -2050,7 +2064,9 @@ mod tests {
             }
             app.update();
             let runtime = app.world().resource::<ViewHouseRuntime>();
-            assert_eq!(runtime.remembered_container, None, "boundary {boundary}");
+            // Only another character drops the remembered row.
+            let kept = if boundary == 1 { None } else { Some(7) };
+            assert_eq!(runtime.remembered_container, kept, "boundary {boundary}");
             assert!(!runtime.selector_open, "boundary {boundary}");
             if boundary < 9 {
                 assert!(
