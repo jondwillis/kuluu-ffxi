@@ -30,6 +30,26 @@ fn title_case(name: &str) -> String {
         .join(" ")
 }
 
+/// The published title of an expansion flag name from the lobby mask. A
+/// flag without a known title is title-cased.
+fn expansion_title(name: &str) -> String {
+    let title = match name {
+        "RISE_OF_ZILART" => "Rise of the Zilart",
+        "CHAINS_OF_PROMATHIA" => "Chains of Promathia",
+        "TREASURES_OF_AHT_URGHAN" => "Treasures of Aht Urhgan",
+        "WINGS_OF_THE_GODDESS" => "Wings of the Goddess",
+        "A_CRYSTALLINE_PROPHECY" => "A Crystalline Prophecy",
+        "A_MOOGLE_KUPOD_ETAT" => "A Moogle Kupo d'Etat",
+        "A_SHANTOTTO_ASCENSION" => "A Shantotto Ascension",
+        "VISIONS_OF_ABYSSEA" => "Vision of Abyssea",
+        "SCARS_OF_ABYSSEA" => "Scars of Abyssea",
+        "HEROES_OF_ABYSSEA" => "Heroes of Abyssea",
+        "SEEKERS_OF_ADOULIN" => "Seekers of Adoulin",
+        other => return title_case(other),
+    };
+    title.to_owned()
+}
+
 /// The lobby's 0x05 expansion mask
 /// (vendor/server/src/login/view_session.cpp), worded for the character
 /// screen.
@@ -37,7 +57,7 @@ fn expansions_line(names: &[&str]) -> Option<String> {
     let listed: Vec<String> = names
         .iter()
         .filter(|n| **n != "BASE_GAME")
-        .map(|n| title_case(n))
+        .map(|n| expansion_title(n))
         .collect();
     (!listed.is_empty()).then(|| format!("Server expansions: {}", listed.join(", ")))
 }
@@ -643,7 +663,11 @@ mod tests {
     fn expansions_line_titles_names_and_hides_the_base_game_bit() {
         assert_eq!(
             expansions_line(&["BASE_GAME", "RISE_OF_ZILART", "CHAINS_OF_PROMATHIA"]).as_deref(),
-            Some("Server expansions: Rise Of Zilart, Chains Of Promathia")
+            Some("Server expansions: Rise of the Zilart, Chains of Promathia")
+        );
+        assert_eq!(
+            expansions_line(&["A_MOOGLE_KUPOD_ETAT", "VISIONS_OF_ABYSSEA"]).as_deref(),
+            Some("Server expansions: A Moogle Kupo d'Etat, Vision of Abyssea")
         );
         assert_eq!(expansions_line(&["BASE_GAME"]), None);
         assert_eq!(expansions_line(&[]), None);
