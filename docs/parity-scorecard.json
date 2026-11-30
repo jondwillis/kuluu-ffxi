@@ -546,7 +546,7 @@
    "bead": "kuluu-next-zdd.23.11",
    "evidence": "Paired 2026-11-30 implement-3cb8-w35: reference build/reference-november pin 4cb22de1, exe 34e15b01, game 30261102_0, baseline; Kuluu cb88ddebc9f78ee3 (main f5f5550b), baseline minimal-ui; Surveyref 9 / Surveynat 10; frames artifacts/w35-pair/ (ref5/idle.png, nat4/idle.png; ref3/log1.png, log10.png vs nat2/log1.png, log10.png).",
    "reason_class": "needs-fix",
-   "reason": "Both draw the log under the map and hide it after idle. Still different: after a new line the reference reveals the 4 latest rows and decays to 2 by 9 s, Kuluu shows only the new row and none by 9 s (a general log reveal rule); Bastok crest drawn after the pair awaits a re-trial.",
+   "reason": "Both draw the log under the map and hide it after idle; the 4-row reveal seen once in the reference was a log still decaying after zone entry (docs/chat-log-reveal-observations.md), not a different rule. Still different: the Bastok crest drawn after the pair (989422a0) awaits a re-trial.",
    "identity": "november"
   },
   {
@@ -1667,12 +1667,10 @@
   {
    "family": "root-menu",
    "scenario": "Root menu row Synthesis",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.23.5",
-   "evidence": "Reference trial ref-aa1, 2026-11-12, with the native dim row seen in nat-z1 (comments on kuluu-next-zdd.23.5)",
-   "identity": "october",
-   "reason_class": "needs-fix",
-   "reason": "Commands > Synthesis opens Crystal Synthesis and History in the reference. Kuluu dims the root row and cannot open either branch."
+   "evidence": "Paired re-trial 2026-11-30, reference build/reference-november pin 4cb22de baseline profile (launch baseline-o6o6td7q), Kuluu target/verify-3cb8-synth sha256 6f0643f2 baseline menus minimal-ui 30 FPS, game 30261102_0, Shadecheck/Shadenative side by side in Bastok Mines with the same staged items (comment on kuluu-next-zdd.23.5); ref r01-r03, kul k03",
+   "identity": "november"
   },
   {
    "family": "root-menu",
@@ -6283,52 +6281,48 @@
   {
    "family": "craft",
    "scenario": "Synthesis menu: Crystal Synthesis and History rows",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.23.5",
-   "evidence": "Survey trials ref-sh5 and nat-sh5, 2026-11-12, November build (kuluu-next-zdd.23.5)",
-   "reason_class": "needs-fix",
-   "reason": "The reference lists Crystal Synthesis first and History second. Kuluu cannot enter the Synthesis menu.",
+   "evidence": "Paired re-trial 2026-11-30, reference build/reference-november pin 4cb22de baseline profile (launch baseline-o6o6td7q), Kuluu target/verify-3cb8-synth sha256 6f0643f2 baseline menus minimal-ui 30 FPS, game 30261102_0, Shadecheck/Shadenative side by side in Bastok Mines with the same staged items (comment on kuluu-next-zdd.23.5); ref r03, kul k03",
    "identity": "november"
   },
   {
    "family": "craft",
    "scenario": "Synthesis: crystal list and eight-slot material window",
-   "status": "missing",
-   "bead": "kuluu-next-zdd.23.5",
-   "evidence": "Survey trials ref-sh5 and nat-sh5, 2026-11-12, November build (kuluu-next-zdd.23.5)",
+   "status": "different",
+   "bead": "kuluu-next-zdd.23.5.6",
+   "evidence": "Paired re-trial 2026-11-30, reference build/reference-november pin 4cb22de baseline profile (launch baseline-o6o6td7q), Kuluu target/verify-3cb8-synth sha256 6f0643f2 baseline menus minimal-ui 30 FPS, game 30261102_0, Shadecheck/Shadenative side by side in Bastok Mines with the same staged items (comment on kuluu-next-zdd.23.5); ref r04-r11, r54, kul k04-k11, k54",
    "reason_class": "needs-fix",
-   "reason": "Selecting a crystal opens eight material slots, OK, Cancel and the material list in the reference. Kuluu's disabled Synthesis row prevents this selection.",
+   "reason": "Rows, slots, OK/Cancel, dimming and help match. Kuluu has no quantity box for stacks (kuluu-next-zdd.23.5.5), lists items by server slot (kuluu-next-oh87), reopens the crystal list at the top, steps pages differently at the last page, draws no scrollbar and puts the crystal card under the list.",
    "identity": "november"
   },
   {
    "family": "craft",
    "scenario": "Synthesis: OK with a valid recipe, result and skill lines",
-   "status": "missing",
-   "bead": "kuluu-next-zdd.23.5",
-   "evidence": "Survey trials ref-sh5 and nat-sh5, 2026-11-12, November build (kuluu-next-zdd.23.5)",
+   "status": "different",
+   "bead": "kuluu-next-zdd.23.5.3",
+   "evidence": "Paired re-trial 2026-11-30, reference build/reference-november pin 4cb22de baseline profile (launch baseline-o6o6td7q), Kuluu target/verify-3cb8-synth sha256 6f0643f2 baseline menus minimal-ui 30 FPS, game 30261102_0, Shadecheck/Shadenative side by side in Bastok Mines with the same staged items (comment on kuluu-next-zdd.23.5); ref chatlog seq 23-24, kul k57b",
    "reason_class": "needs-fix",
-   "reason": "The reference accepts a wind crystal and arrowwood log, produces lumber, and displays the synthesis result. Kuluu cannot submit that recipe from Commands.",
+   "reason": "Request, menu close and product line match. On success the reference prints the skill line first; Kuluu prints the product line first. Kuluu's skill line is bright yellow and capitalised (kuluu-next-ynvc). No crafter kneel or element effect (kuluu-next-zdd.23.5.2).",
    "identity": "november"
   },
   {
    "family": "crafting",
    "scenario": "Synthesis > History window (recipe list, grid, Favorite / Unfavorite options)",
-   "status": "missing",
-   "bead": "kuluu-next-zdd.23.5",
-   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + ref1/sy3.png, pairs/m3.png",
+   "status": "different",
+   "bead": "kuluu-next-zdd.23.5.4",
+   "evidence": "Paired re-trial 2026-11-30, reference build/reference-november pin 4cb22de baseline profile (launch baseline-o6o6td7q), Kuluu target/verify-3cb8-synth sha256 6f0643f2 baseline menus minimal-ui 30 FPS, game 30261102_0, Shadecheck/Shadenative side by side in Bastok Mines with the same staged items (comment on kuluu-next-zdd.23.5); ref r47/r51, kul k47",
    "reason_class": "needs-fix",
-   "reason": "Kuluu dims the Synthesis row; no History view.",
+   "reason": "Layout, Options box and red X match. The reference also lists failures as 'Mangled Mess' and keeps one row per recipe; Kuluu omits failures and desynthesis successes. Favorite and Unfavorite effects are unobserved.",
    "identity": "november"
   },
   {
    "family": "crafting",
    "scenario": "Synthesis > History: repeat a past synthesis",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.23.5",
-   "evidence": "artifacts/parity-survey-61fc/w10/ref2/h3.png, ref2/h6.png, ref2/h7.png, artifacts/parity-survey-61fc/w10/pairs/kc4.png + notes.md",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference opens the saved recipe prefilled with a red X and disabled OK for an exhausted crystal. Restocking and reopening clears the X; Enter moves focus to OK, and the next Enter attempts synthesis. The recorded attempt failed and consumed the crystal and log. Kuluu dims Commands > Synthesis (16:42 build 27a2f450806fcb38)."
+   "evidence": "Paired re-trial 2026-11-30, reference build/reference-november pin 4cb22de baseline profile (launch baseline-o6o6td7q), Kuluu target/verify-3cb8-synth sha256 6f0643f2 baseline menus minimal-ui 30 FPS, game 30261102_0, Shadecheck/Shadenative side by side in Bastok Mines with the same staged items (comment on kuluu-next-zdd.23.5); ref r48-r50, kul k49-k51; red X from stored w10 ref2/h3",
+   "identity": "november"
   },
   {
    "family": "craft",
@@ -10538,31 +10532,28 @@
   {
    "family": "craft",
    "scenario": "Commands > Synthesis entry (Crystal Synthesis / History)",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.23.5",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/sy1.png, artifacts/parity-survey-61fc/w4/pairs/sy2.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu shows Synthesis dimmed; no synthesis route.",
+   "evidence": "Paired re-trial 2026-11-30, reference build/reference-november pin 4cb22de baseline profile (launch baseline-o6o6td7q), Kuluu target/verify-3cb8-synth sha256 6f0643f2 baseline menus minimal-ui 30 FPS, game 30261102_0, Shadecheck/Shadenative side by side in Bastok Mines with the same staged items (comment on kuluu-next-zdd.23.5); ref r03, kul k03",
    "identity": "november"
   },
   {
    "family": "craft",
    "scenario": "Desynthesis (Lightning crystal + Bronze dagger) and its 'Synthesis failed. You lost the crystal you were using.' line",
-   "status": "missing",
-   "bead": "kuluu-next-zdd.23.5",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/sy4.png, artifacts/parity-survey-61fc/w4/pairs/sy8.png, artifacts/parity-survey-61fc/w4/pairs/sy11.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference observed; Kuluu cannot start a synthesis.",
+   "status": "unverified",
+   "bead": "kuluu-next-zdd.23.5.8",
+   "evidence": "Paired re-trial 2026-11-30, reference build/reference-november pin 4cb22de baseline profile (launch baseline-o6o6td7q), Kuluu target/verify-3cb8-synth sha256 6f0643f2 baseline menus minimal-ui 30 FPS, game 30261102_0, Shadecheck/Shadenative side by side in Bastok Mines with the same staged items (comment on kuluu-next-zdd.23.5); reference failed three times (seq 10-11, 16, 18); Kuluu succeeded three times ('You synthesized a bronze ingot.', reference self success text unobserved, kuluu-next-zdd.23.5.7)",
+   "reason": "Kuluu route exists; the paired case was not reached.",
    "identity": "november"
   },
   {
    "family": "craft",
    "scenario": "Crafting skill-up line (\"<name>'s woodworking skill rises 0.1 points.\") and result line",
-   "status": "missing",
-   "bead": "kuluu-next-zdd.23.5",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/sy16.png",
+   "status": "different",
+   "bead": "kuluu-next-zdd.23.5.3",
+   "evidence": "Paired re-trial 2026-11-30, reference build/reference-november pin 4cb22de baseline profile (launch baseline-o6o6td7q), Kuluu target/verify-3cb8-synth sha256 6f0643f2 baseline menus minimal-ui 30 FPS, game 30261102_0, Shadecheck/Shadenative side by side in Bastok Mines with the same staged items (comment on kuluu-next-zdd.23.5); ref chatlog seq 6-7 and 23-24, kul k57b",
    "reason_class": "needs-fix",
-   "reason": "Reference observed; Kuluu cannot start a synthesis, so the lines cannot be produced.",
+   "reason": "Reference prints the skill line before a success line and after a failure line; Kuluu always prints it after. Kuluu draws it bright yellow (255,255,51) with 'Woodworking'; the reference uses pale yellow (255,255,222) and 'woodworking' (kuluu-next-ynvc).",
    "identity": "november"
   },
   {
@@ -13110,52 +13101,48 @@
   {
    "family": "craft",
    "scenario": "Synthesis refused: empty grid and wrong recipe lines",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.23.5",
-   "evidence": "artifacts/parity-survey-61fc/g5/notes.md",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference refusals: empty grid 'You must specify the correct materials.' (mode 123); wrong combination 'Synthesis canceled. That combination of materials cannot be synthesized.' (mode 121). Kuluu Synthesis row is dim (kuluu-next-zdd.23.5). Skill too low and in-combat refusal not driven: the trial server lets low skill attempt (chance based) and no combat refusal was reached"
+   "evidence": "Paired re-trial 2026-11-30, reference build/reference-november pin 4cb22de baseline profile (launch baseline-o6o6td7q), Kuluu target/verify-3cb8-synth sha256 6f0643f2 baseline menus minimal-ui 30 FPS, game 30261102_0, Shadecheck/Shadenative side by side in Bastok Mines with the same staged items (comment on kuluu-next-zdd.23.5); ref r41/r45, kul k41/k45",
+   "identity": "november"
   },
   {
    "family": "craft",
    "scenario": "Open Crystal Synthesis while engaged",
-   "status": "missing",
-   "bead": "kuluu-next-zdd.23.5",
-   "evidence": "artifacts/parity-survey-61fc/g6/notes.md",
+   "status": "unverified",
+   "bead": "kuluu-next-zdd.23.5.8",
+   "evidence": "Not trialed on 2026-11-30; reference g6 evidence stands (artifacts/parity-survey-61fc/g6/notes.md)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference opens Commands > Synthesis > Crystal Synthesis while engaged (r5/sa3.png) and an invalid recipe returns the recipe refusal line (r5/sa10.png); no in-combat refusal line is produced by this server for that path, so the in-combat refusal itself is not observable. Kuluu has no Synthesis route (row dim, g5 pairs/mi1n.png), so engaged synthesis is unreachable. Valid-recipe in-combat attempt not tried."
+   "reason": "Kuluu route exists; the paired case was not reached."
   },
   {
    "family": "craft",
    "scenario": "Synthesis: HQ result line and HQ flash",
-   "status": "missing",
-   "bead": "kuluu-next-zdd.23.5",
-   "evidence": "docs/november-field-survey-20261120.json; artifacts/parity-survey-61fc/g5/notes.md",
+   "status": "different",
+   "bead": "kuluu-next-zdd.23.5.2",
+   "evidence": "Paired re-trial 2026-11-30, reference build/reference-november pin 4cb22de baseline profile (launch baseline-o6o6td7q), Kuluu target/verify-3cb8-synth sha256 6f0643f2 baseline menus minimal-ui 30 FPS, game 30261102_0, Shadecheck/Shadenative side by side in Bastok Mines with the same staged items (comment on kuluu-next-zdd.23.5)",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Two pieces of lumber identified HQ1. Both reference views showed a broader green completion burst than the one-lumber result for the same recipe. Kuluu’s disabled Synthesis row prevented the craft."
+   "reason": "Kuluu draws no synthesis effect, so the HQ flash is absent. A Kuluu HQ result was not reached (kuluu-next-zdd.23.5.8)."
   },
   {
    "family": "craft",
    "scenario": "Synthesis: break with material loss lines",
-   "status": "missing",
-   "bead": "kuluu-next-zdd.23.5",
-   "evidence": "artifacts/parity-survey-61fc/g5/notes.md",
+   "status": "unverified",
+   "bead": "kuluu-next-zdd.23.5.8",
+   "evidence": "Paired re-trial 2026-11-30, reference build/reference-november pin 4cb22de baseline profile (launch baseline-o6o6td7q), Kuluu target/verify-3cb8-synth sha256 6f0643f2 baseline menus minimal-ui 30 FPS, game 30261102_0, Shadecheck/Shadenative side by side in Bastok Mines with the same staged items (comment on kuluu-next-zdd.23.5); reference 'Synthesis failed. You lost the crystal you were using.' then 'An ash log was lost.' (seq 31-32); Kuluu broke once with no lost material and printed the same crystal line (kul k55b)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference break (w10 ref2/h8): 'Synthesis failed. You lost the crystal you were using.' then 'An arrowwood log was lost.' Kuluu Synthesis row dim, no synthesis flow"
+   "reason": "Kuluu route exists; the paired case was not reached."
   },
   {
    "family": "craft",
    "scenario": "Synthesis animation: crystal colour by element and observer view",
-   "status": "missing",
-   "bead": "kuluu-next-zdd.23.5",
-   "evidence": "docs/november-field-survey-20261120.json; artifacts/parity-survey-61fc/g5/notes.md",
+   "status": "different",
+   "bead": "kuluu-next-zdd.23.5.2",
+   "evidence": "Paired re-trial 2026-11-30, reference build/reference-november pin 4cb22de baseline profile (launch baseline-o6o6td7q), Kuluu target/verify-3cb8-synth sha256 6f0643f2 baseline menus minimal-ui 30 FPS, game 30261102_0, Shadecheck/Shadenative side by side in Bastok Mines with the same staged items (comment on kuluu-next-zdd.23.5); ref-anim.png, ref-obs.png, kul k20a",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "The crafter and nearby observer saw green circling bands for Wind and orange flame and sparks for Fire. Both effects cleared when the crafter stood. Kuluu could not start the recipe through Commands."
+   "reason": "The reference crafter kneels inside green bands, and the reference draws the same effect on the Kuluu crafter. Kuluu draws neither pose nor effect, and prints no observer result lines (kuluu-next-zdd.23.5.7)."
   },
   {
    "family": "bazaar",
@@ -16620,12 +16607,10 @@
   {
    "family": "craft",
    "scenario": "Low-skill synthesis rejection line and kept materials",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.23.5",
-   "evidence": "docs/craft-commerce-paired-observations-20261128.json case low-skill-synthesis; artifacts/survey-8409-j/ref/synth-01..11.png; artifacts/survey-8409-j/k1/synth-kuluu-commands2.png",
-   "identity": "november",
-   "reason": "Reference prints 'Synthesis canceled. That formula is beyond your current craft skill level.' and keeps the materials. Kuluu shows Synthesis dimmed, so the case cannot start.",
-   "reason_class": "needs-fix"
+   "evidence": "Paired re-trial 2026-11-30, reference build/reference-november pin 4cb22de baseline profile (launch baseline-o6o6td7q), Kuluu target/verify-3cb8-synth sha256 6f0643f2 baseline menus minimal-ui 30 FPS, game 30261102_0, Shadecheck/Shadenative side by side in Bastok Mines with the same staged items (comment on kuluu-next-zdd.23.5); ref r39a, kul k39a",
+   "identity": "november"
   },
   {
    "family": "craft",
