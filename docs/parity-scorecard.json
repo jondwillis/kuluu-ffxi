@@ -13887,12 +13887,12 @@
    "identity": "november"
   },
   {
-   "family": "npc",
-   "scenario": "Forced Bastok Mines event-1 cancellation: extra failure feedback",
-   "status": "different",
-   "bead": "kuluu-next-7m8.25",
-   "evidence": "artifacts/parity-survey-e366t/b21/ref1/after-ref.png, nat1/events.jsonl",
-   "reason": "After forced event-1 cancellation, the reference displays 'You could not enter the next area.' after 'Event skipped.' Kuluu displays only the skip line. The extra line was not seen in the event-121 dialogue control. Its producer remains unqualified.",
+   "family": "zone",
+   "scenario": "Zone-line request refused by the server: 'You could not enter the next area.' then position reset (seen after a forced Bastok Mines event-1 cancel)",
+   "status": "unverified",
+   "bead": "kuluu-next-7m8.40",
+   "evidence": "artifacts/parity-survey-e366t/b21/ref1/after-ref.png, nat1/events.jsonl; producer research artifacts/7m825-zoneline-cancel-20261130/ (e1-far-release12-back-trace.txt)",
+   "reason": "Research 2026-11-30: the reference line is server 0x053 id 2 answering a refused 0x05E MAPRECT (the cancel left the player by the South Gustaberg line), followed by 0x065 reset. In b21 Kuluu got no refusal, so the two runs were not the same scenario. Needs a forced-refusal pair; event cancel itself matches (previous row).",
    "reason_class": "needs-fix",
    "identity": "november"
   },
