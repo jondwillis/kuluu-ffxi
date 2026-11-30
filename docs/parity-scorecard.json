@@ -5136,7 +5136,7 @@
    "reason": "Kuluu has the matching screen (same text, Accept and Decline, Escape keeps it, Decline exits), but it is off by default; KULUU_SHOW_AGREEMENT=1 shows it. 2026-11-30 user direction: do not add the agreement back by default yet. Question for the user: should the baseline profile show it?",
    "identity": "november",
    "reason_class": "undecided",
-   "bead": "kuluu-next-7m8.27.3"
+   "bead": "kuluu-next-7m8.27.8"
   },
   {
    "family": "access",
