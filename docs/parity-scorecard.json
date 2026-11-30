@@ -5140,10 +5140,10 @@
    "family": "access",
    "scenario": "Title menu Back exits the client",
    "status": "missing",
-   "bead": "kuluu-next-7m8.27.3",
+   "bead": "kuluu-next-f6s0.32.1",
    "evidence": "artifacts/parity-survey-61fc/w7/notes.md (ra2/n6c.png)",
    "reason_class": "needs-fix",
-   "reason": "Reference title Back quits the client; Kuluu has only Back to login with no title menu.",
+   "reason": "Reference title Back quits the client; Kuluu has no title menu yet (owned by the title-menu Bead). Kuluu Decline on the agreement already exits through the same AppExit path.",
    "identity": "november"
   },
   {
