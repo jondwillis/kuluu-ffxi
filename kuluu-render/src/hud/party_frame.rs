@@ -277,6 +277,53 @@ fn window_padding(layout: RowLayout) -> UiRect {
     }
 }
 
+/// Ordering label for the Solo and party window presentation.
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct PartyFrameSet;
+
+/// Owns the Solo and party windows: their entities, rows, distance text,
+/// invite icon, UI settings controls and row pointer handling.
+///
+/// [`PartyFrameSettings`] and [`ZoneShortNames`] stay with the HUD's shared
+/// state, because the menu and the linkshell window read them too. A row
+/// click still selects its member as the target here; moving that to the
+/// targeting owner is separate work.
+pub struct PartyFramePlugin {
+    spawn_schedule: bevy::ecs::schedule::InternedScheduleLabel,
+}
+
+impl PartyFramePlugin {
+    /// `schedule` spawns the windows; the host despawns `InGameEntity` roots.
+    pub fn new(schedule: impl bevy::ecs::schedule::ScheduleLabel) -> Self {
+        Self {
+            spawn_schedule: schedule.intern(),
+        }
+    }
+}
+
+impl Plugin for PartyFramePlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<PartyFrameSettings>()
+            .init_resource::<ZoneShortNames>()
+            .init_resource::<Target>()
+            .add_systems(self.spawn_schedule, spawn_party_frames)
+            .add_systems(
+                Update,
+                (
+                    update_party_frame_system.after(load_zone_short_names_system),
+                    (update_ui_settings_system, update_party_invite_icon_system),
+                    (
+                        update_party_dist_text_system,
+                        update_party_row_pointer_system,
+                    )
+                        .after(update_party_frame_system),
+                    (party_row_click_system, ui_settings_click_system),
+                )
+                    .in_set(PartyFrameSet),
+            );
+    }
+}
+
 /// Root of one party window (A/B/C).
 #[derive(Component)]
 pub struct PartyFrameRoot {

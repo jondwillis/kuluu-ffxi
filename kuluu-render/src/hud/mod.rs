@@ -433,11 +433,6 @@ impl Plugin for HudPlugin {
                 chat_input::update_chat_input,
                 menu::update_main_menu.before(menu_list::MenuListSet),
                 shop::record_shop_appraisals,
-                party_frame::update_party_frame_system,
-                (
-                    party_frame::update_ui_settings_system,
-                    party_frame::update_party_invite_icon_system,
-                ),
                 self_fishing::update_fishing_hud,
                 (
                     status_ribbon::update_status_ribbon,
@@ -450,21 +445,9 @@ impl Plugin for HudPlugin {
             ),
         );
 
-        app.add_systems(
-            Update,
-            (
-                party_frame::update_party_dist_text_system,
-                party_frame::update_party_row_pointer_system,
-            )
-                .after(party_frame::update_party_frame_system),
-        );
-
+        // The linkshell window reads zone short names too.
         app.init_resource::<party_frame::ZoneShortNames>()
-            .add_systems(
-                Update,
-                party_frame::load_zone_short_names_system
-                    .before(party_frame::update_party_frame_system),
-            );
+            .add_systems(Update, party_frame::load_zone_short_names_system);
 
         app.add_systems(
             Update,
@@ -523,8 +506,6 @@ impl Plugin for HudPlugin {
         app.add_systems(
             Update,
             (
-                party_frame::party_row_click_system,
-                party_frame::ui_settings_click_system,
                 menu::menu_mouse_hover_system.in_set(menu_navigation::MenuNavigationSet::Pointer),
                 menu::menu_mouse_click_system.in_set(menu_navigation::MenuNavigationSet::Pointer),
             ),
@@ -551,7 +532,6 @@ pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut
             spawn_bottom_left_stack,
             menu::spawn_main_menu,
             self_fishing::spawn_fishing_hud,
-            party_frame::spawn_party_frames,
             status_ribbon::spawn_status_ribbon,
         ),
     );
@@ -672,6 +652,10 @@ mod tests {
             ("update", "update_compass"),
             ("update", "update_vana_clock"),
             ("update", "update_weather_icon"),
+            ("startup", "spawn_party_frames"),
+            ("update", "update_party_frame_system"),
+            ("update", "party_row_click_system"),
+            ("update", "load_zone_short_names_system"),
         ] {
             let count = match schedule {
                 "startup" => systems_named(&mut app, Startup, name),
