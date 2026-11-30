@@ -1712,6 +1712,17 @@ pub struct DeliveryItem {
     pub quantity: u32,
     pub counterpart: Option<String>,
     pub stat: u32,
+    /// The auction sale this parcel pays for. The server fills it only on
+    /// auction proceeds (docs/delivery-box-0x04b.md).
+    #[serde(default)]
+    pub sale: Option<DeliverySale>,
+}
+
+/// The item and count an auction sale sold, carried by its proceeds parcel.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DeliverySale {
+    pub item_no: u16,
+    pub count: u16,
 }
 
 impl DeliveryItem {

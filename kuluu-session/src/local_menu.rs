@@ -59,7 +59,7 @@ pub const CANCEL_ROW: &str = "Cancel";
 pub const MOG_SAFE_ROW: &str = "Mog Safe";
 pub const MOG_SAFE2_ROW: &str = "Mog Safe 2";
 
-pub const DELIVERY_PROMPT: &str = "Use the delivery system.";
+pub const DELIVERY_PROMPT: &str = kuluu_snapshot::DELIVERY_CHOOSER_PROMPT;
 pub const RECEIVE_ROW: &str = "Receive";
 pub const SEND_ROW: &str = "Send";
 
@@ -1698,6 +1698,7 @@ mod tests {
             quantity: 2,
             counterpart: Some(from.to_string()),
             stat: pbx::stat::INCOMING,
+            sale: None,
         }
     }
 

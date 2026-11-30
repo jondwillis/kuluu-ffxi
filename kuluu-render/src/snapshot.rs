@@ -190,6 +190,33 @@ pub fn system_chat_line(text: String) -> ChatLine {
     }
 }
 
+/// One chat line per log line of a composed install message, in the
+/// message's chat mode, with its item and key-item spans kept.
+pub fn sysmes_chat_lines(line: &ffxi_dat::sysmes::SysMesLine) -> Vec<ChatLine> {
+    use ffxi_dat::sysmes::SpanKind;
+    use kuluu_snapshot::{ChatSpan, ChatSpanKind};
+    line.lines
+        .iter()
+        .map(|spans| ChatLine {
+            channel: ChatChannel::GameMessage {
+                log_mode: line.log_mode,
+            },
+            spans: spans
+                .iter()
+                .map(|s| ChatSpan {
+                    text: s.text.clone(),
+                    kind: match s.kind {
+                        SpanKind::Text => ChatSpanKind::Text,
+                        SpanKind::Item => ChatSpanKind::Item,
+                        SpanKind::KeyItem => ChatSpanKind::KeyItem,
+                    },
+                })
+                .collect(),
+            ..system_chat_line(spans.iter().map(|s| s.text.as_str()).collect())
+        })
+        .collect()
+}
+
 /// Prefixes of Kuluu-only diagnostic lines. The reference prints nothing for
 /// these rows, so they never reach the chat log.
 pub const LOCAL_STUB_PREFIXES: [&str; 2] = ["[menu]", "[mog]"];

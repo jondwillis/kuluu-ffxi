@@ -6287,6 +6287,21 @@ async fn keepalive_loop(
                                                 },
                                             });
                                         }
+                                        for parcel in &out.parcel_lines {
+                                            let lines = sysmes_resolver
+                                                .parcel_line(parcel)
+                                                .unwrap_or_else(|| {
+                                                    vec![ChatLine::plain(
+                                                        ChatChannel::System,
+                                                        "<client>",
+                                                        parcel.fallback_text(),
+                                                    )]
+                                                });
+                                            for line in lines {
+                                                let _ =
+                                                    event_tx.send(AgentEvent::ChatLine { line });
+                                            }
+                                        }
                                         for op in &out.sends {
                                             send_pbx(
                                                 map,

@@ -183,6 +183,40 @@ impl SysMesResolver {
         (!lines.is_empty()).then_some(lines)
     }
 
+    /// The line a taken or returned Receive-box parcel prints, such as "You
+    /// take the apple pie out of delivery slot 2." with the item name green.
+    /// `None` without the table, its entry, or the item's names.
+    pub(super) fn parcel_line(
+        &mut self,
+        line: &crate::delivery_box::ParcelLine,
+    ) -> Option<Vec<ChatLine>> {
+        use crate::delivery_box::ParcelAction;
+        use sysmes::delivery::{DeliveryLine, ItemNames};
+        let slot = line.slot.checked_add(1)?;
+        let amount = line.item.quantity;
+        let forms = if line.item.item_no == ffxi_proto::map::GIL_ITEM_NO {
+            None
+        } else {
+            Some(self.item_forms(line.item.item_no)?)
+        };
+        let item = forms.as_ref().map(|forms| ItemNames {
+            singular: &forms.singular,
+            plural: &forms.plural,
+        });
+        let delivery = match (line.action, item) {
+            (ParcelAction::Take, None) => DeliveryLine::TakeGil { slot, gil: amount },
+            (ParcelAction::Return, None) => DeliveryLine::ReturnGil { slot, gil: amount },
+            (ParcelAction::Take, Some(item)) => DeliveryLine::TakeItem {
+                slot,
+                item,
+                count: amount,
+            },
+            (ParcelAction::Return, Some(item)) => DeliveryLine::ReturnItem { slot, item },
+        };
+        let lines = chat_lines(&delivery.compose(self.table()?)?);
+        (!lines.is_empty()).then_some(lines)
+    }
+
     fn item_forms(&mut self, item_id: u16) -> Option<ItemForms> {
         let root = self.root.as_ref();
         let table = self
@@ -516,6 +550,63 @@ mod tests {
         let mut resolver = SysMesResolver::new(Some(std::sync::Arc::new(root)));
         let line = resolver.title_line("Shadenative", 0xCE).unwrap();
         assert_eq!(line.text, "Shadenative's title: New Adventurer");
+    }
+
+    /// The reference printed both lines in mode 121 with the item name green
+    /// (artifacts/ref-3cb8/dbox b1 15 and 18).
+    #[test]
+    fn the_install_words_the_take_and_return_lines_as_observed() {
+        use crate::delivery_box::{ParcelAction, ParcelLine};
+        const APPLE_PIE: u16 = 4413;
+        const ANTIDOTE: u16 = 4148;
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let mut resolver = SysMesResolver::new(Some(std::sync::Arc::new(root)));
+        let parcel = |action, slot, item_no, quantity| ParcelLine {
+            action,
+            slot,
+            item: crate::state::DeliveryItem {
+                item_no,
+                quantity,
+                counterpart: Some("Shadecheck".into()),
+                stat: ffxi_proto::map::pbx::stat::INCOMING,
+                sale: None,
+            },
+        };
+        let take = resolver
+            .parcel_line(&parcel(ParcelAction::Take, 1, APPLE_PIE, 1))
+            .expect("take line composes");
+        assert_eq!(
+            take[0].text,
+            "You take the apple pie out of delivery slot 2."
+        );
+        assert_eq!(
+            take[0].channel,
+            ChatChannel::GameMessage {
+                log_mode: Some(121)
+            }
+        );
+        assert!(take[0]
+            .spans
+            .iter()
+            .any(|s| s.kind == ChatSpanKind::Item && s.text == "apple pie"));
+        let returned = resolver
+            .parcel_line(&parcel(ParcelAction::Return, 2, ANTIDOTE, 1))
+            .expect("return line composes");
+        assert_eq!(
+            returned[0].text,
+            "You return the antidote in delivery slot 3 to its sender."
+        );
+        let gil = resolver
+            .parcel_line(&parcel(
+                ParcelAction::Take,
+                2,
+                ffxi_proto::map::GIL_ITEM_NO,
+                300,
+            ))
+            .expect("gil take composes");
+        assert_eq!(gil[0].text, "You take the 300 gil out of delivery slot 3.");
     }
 
     #[test]
