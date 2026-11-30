@@ -29,18 +29,21 @@ pub enum ItemNameTone {
 
 impl ItemNameTone {
     /// The name colour. The game draws equippable names with 0x80909040 (a
-    /// pale yellow, sampled about (255, 255, 176-199)) and worn names with
-    /// 0x80509050 (a mint green, sampled about (185, 255, 230)). This reuses
-    /// the Items window's owned yellow and green tokens instead of adding
-    /// near-duplicates.
+    /// pale yellow, sampled about (255, 255, 176-199)), which the Items
+    /// window's yellow token matches, and worn names with 0x80509050.
     pub fn color(self) -> Color {
         match self {
             ItemNameTone::Plain => theme::TEXT,
             ItemNameTone::Equippable => item_ui::USABLE,
-            ItemNameTone::Equipped => item_ui::EQUIPPED,
+            ItemNameTone::Equipped => WORN_NAME,
         }
     }
 }
+
+/// The worn-item name colour, a mint green: glyph cores sampled at about
+/// (183, 255, 228) in the reference Bid list. The Items window's green token
+/// (150, 245, 170) read visibly greener beside it.
+pub const WORN_NAME: Color = Color::srgb_u8(183, 255, 228);
 
 /// The item DAT requirements the tone reads.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -298,6 +301,6 @@ mod tests {
     fn tones_map_to_white_yellow_and_green() {
         assert_eq!(ItemNameTone::Plain.color(), theme::TEXT);
         assert_eq!(ItemNameTone::Equippable.color(), item_ui::USABLE);
-        assert_eq!(ItemNameTone::Equipped.color(), item_ui::EQUIPPED);
+        assert_eq!(ItemNameTone::Equipped.color(), WORN_NAME);
     }
 }

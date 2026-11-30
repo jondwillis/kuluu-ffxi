@@ -502,7 +502,7 @@ fn a_worn_bid_row_is_green_and_keeps_its_colour_under_the_cursor() {
         at_row(&mut state, cursor);
         assert_eq!(
             row_colors(&state, &snap)[0],
-            item_ui::EQUIPPED,
+            crate::hud::item_name_tone::WORN_NAME,
             "cursor {cursor}"
         );
     }
