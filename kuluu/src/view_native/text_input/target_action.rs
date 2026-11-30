@@ -1,9 +1,18 @@
 use super::*;
 use kuluu_render::hud::commands_context::CommandsContext;
 
+/// What a world key did besides choosing the next input mode.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub(super) struct WorldKeyEffects {
+    /// A sent talk names its NPC, so the caller can release the target.
+    pub talked_to: Option<u32>,
+    /// Confirm reached an NPC beyond talking range. The reference prints
+    /// "Target out of range." and opens nothing.
+    pub out_of_range: bool,
+}
+
 /// The chat and confirm keys in the world. Confirm talks to an NPC or a door
-/// in reach and opens the quick Commands list on anything else. A sent talk
-/// names its NPC in `talked_to`, so the caller can release the target.
+/// in reach and opens the quick Commands list on anything else.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn handle_world_key(
     key: &Key,
@@ -16,7 +25,7 @@ pub(super) fn handle_world_key(
     can_fish: bool,
     cmd_tx: &Sender<AgentCommand>,
     scene_state: &SceneState,
-    talked_to: &mut Option<u32>,
+    effects: &mut WorldKeyEffects,
 ) -> Option<InputMode> {
     if bindings.matches_logical(Action::OpenChat, key) {
         return Some(InputMode::Chat(ChatBuffer::from_world()));
@@ -44,8 +53,10 @@ pub(super) fn handle_world_key(
                 kind: ActionKind::Talk,
             });
             if sent.is_ok() {
-                *talked_to = Some(npc.id);
+                effects.talked_to = Some(npc.id);
             }
+        } else {
+            effects.out_of_range = true;
         }
         return None;
     }
@@ -125,7 +136,7 @@ mod tests {
             false,
             &tx,
             scene,
-            &mut None,
+            &mut WorldKeyEffects::default(),
         );
         (next, rx.try_recv().ok())
     }
@@ -174,15 +185,15 @@ mod tests {
     }
 
     #[test]
-    fn a_sent_talk_names_its_npc_and_an_unsent_one_does_not() {
+    fn a_sent_talk_names_its_npc_and_an_npc_out_of_reach_is_reported() {
         use kuluu_snapshot::EntityKind;
         let scene = scene(vec![
             entity(8, EntityKind::Npc, 2.0),
             entity(9, EntityKind::Npc, 40.0),
         ]);
         let (tx, _rx) = tokio::sync::mpsc::channel(4);
-        for (target, expected) in [(8, Some(8)), (9, None)] {
-            let mut talked_to = None;
+        for (target, talked_to, out_of_range) in [(8, Some(8), false), (9, None, true)] {
+            let mut effects = WorldKeyEffects::default();
             handle_world_key(
                 &Key::Enter,
                 KeyCode::Enter,
@@ -194,9 +205,15 @@ mod tests {
                 false,
                 &tx,
                 &scene,
-                &mut talked_to,
+                &mut effects,
             );
-            assert_eq!(talked_to, expected);
+            assert_eq!(
+                effects,
+                WorldKeyEffects {
+                    talked_to,
+                    out_of_range
+                }
+            );
         }
     }
 

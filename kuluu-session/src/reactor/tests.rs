@@ -1620,14 +1620,20 @@ fn zoneline_trigger_fires_once_on_entry_and_latches() {
         1,
     ));
     let out2 = r.tick();
-    let req = out2
-        .commands
-        .iter()
-        .find_map(|c| match c {
-            AgentCommand::RequestZoneChange { line_id } => Some(*line_id),
-            _ => None,
-        })
-        .expect("expected RequestZoneChange on entry");
+    assert!(
+        out2.derived_events
+            .iter()
+            .any(|e| matches!(e, AgentEvent::ZoneLineEntered { line_id: 845493882 })),
+        "entry announces the west-exit line"
+    );
+    assert!(
+        !out2
+            .commands
+            .iter()
+            .any(|c| matches!(c, AgentCommand::RequestZoneChange { .. })),
+        "the request waits out the hold"
+    );
+    let req = request_after_hold(&mut r);
     assert_eq!(req, 845493882, "should match the west-exit line_id");
 
     r.observe_event(&upsert(
@@ -1683,11 +1689,82 @@ fn zoneline_trigger_fires_once_on_entry_and_latches() {
     ));
     let out5 = r.tick();
     assert!(
-        out5.commands
+        out5.derived_events
             .iter()
-            .any(|c| matches!(c, AgentCommand::RequestZoneChange { .. })),
-        "re-entry must fire fresh RequestZoneChange"
+            .any(|e| matches!(e, AgentEvent::ZoneLineEntered { .. })),
+        "re-entry must start a fresh hold"
     );
+    assert_eq!(request_after_hold(&mut r), 845493882);
+}
+
+/// Ticks until the held zone-line request goes out and returns its line,
+/// checking that it waited [`ZONE_LINE_REQUEST_DELAY`] and was sent once.
+fn request_after_hold(r: &mut Reactor) -> u32 {
+    let tick = ReactorConfig::default().tick;
+    let mut waited = std::time::Duration::ZERO;
+    loop {
+        waited += tick;
+        let out = r.tick();
+        let sent: Vec<u32> = out
+            .commands
+            .iter()
+            .filter_map(|c| match c {
+                AgentCommand::RequestZoneChange { line_id } => Some(*line_id),
+                _ => None,
+            })
+            .collect();
+        if let [line_id] = sent[..] {
+            assert!(waited >= crate::reactor::ZONE_LINE_REQUEST_DELAY);
+            assert!(waited < crate::reactor::ZONE_LINE_REQUEST_DELAY + tick * 2);
+            return line_id;
+        }
+        assert!(sent.is_empty(), "one request per entry");
+        assert!(
+            waited < std::time::Duration::from_secs(3),
+            "the request never went out"
+        );
+    }
+}
+
+/// A zone change while the request is held drops it: the old map
+/// connection's line never reaches the new one.
+#[test]
+fn a_zone_change_drops_a_held_zone_line_request() {
+    let mut r = Reactor::new(ReactorConfig::default());
+    r.observe_event(&connected(1));
+    r.state.zone_id = Some(230);
+    let at_gate = Vec3 {
+        x: -113.372,
+        y: -57.418,
+        z: -4.075,
+    };
+    r.observe_event(&upsert(
+        1,
+        Vec3 {
+            x: 0.0,
+            y: 0.0,
+            z: -5.0,
+        },
+        100,
+        EntityKind::Pc,
+        1,
+    ));
+    r.tick();
+    r.observe_event(&upsert(1, at_gate, 100, EntityKind::Pc, 1));
+    r.tick();
+    r.observe_event(&AgentEvent::ZoneChanged {
+        from: Some(230),
+        to: 100,
+        myroom: None,
+        mog_zone_flag: false,
+    });
+    for _ in 0..60 {
+        assert!(!r
+            .tick()
+            .commands
+            .iter()
+            .any(|c| matches!(c, AgentCommand::RequestZoneChange { .. })));
+    }
 }
 
 #[test]
@@ -1763,11 +1840,12 @@ fn zoneline_trigger_seeds_on_zone_change_no_immediate_refire() {
     ));
     let out3 = r.tick();
     assert!(
-        out3.commands
+        out3.derived_events
             .iter()
-            .any(|c| matches!(c, AgentCommand::RequestZoneChange { .. })),
+            .any(|e| matches!(e, AgentEvent::ZoneLineEntered { .. })),
         "deliberate re-entry after seeding must fire"
     );
+    assert_eq!(request_after_hold(&mut r), 845493882);
 }
 
 #[test]

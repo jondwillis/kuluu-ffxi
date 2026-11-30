@@ -172,7 +172,8 @@ pub use self_chat::*;
 // v91: DeliverySlot.sale - the item and count an auction-proceeds parcel pays for.
 // v92: SceneSnapshot.player_search - the player search answer for one query revision.
 // v93: SceneSnapshot.synthesis_result - the last crystal synthesis result (s2c 0x06F).
-pub const PROTOCOL_VERSION: u32 = 93;
+// v94: ViewerEvent::ZoneLineEntered and ViewerEvent::ZoneLineRefused - the zone-line hold.
+pub const PROTOCOL_VERSION: u32 = 94;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -2929,6 +2930,17 @@ pub enum ViewerEvent {
         pos: Vec3,
         heading: u8,
     },
+
+    /// The local player crossed a zone line's trigger. The client holds the
+    /// player, hides the HUD and fades to black while its 0x05E request waits;
+    /// the zone change or [`ViewerEvent::ZoneLineRefused`] ends the hold.
+    ZoneLineEntered {
+        line_id: u32,
+    },
+
+    /// The server refused the zone-line request. Its 0x065 reset arrives as
+    /// [`ViewerEvent::SelfRepositioned`]; the hold ends and the scene fades back.
+    ZoneLineRefused,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -3557,7 +3569,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 93;
+        const VERSION: u32 = 94;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

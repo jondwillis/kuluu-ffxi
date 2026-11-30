@@ -105,6 +105,7 @@ mod tests {
             *world.resource_mut::<HudHidden>() = HudHidden {
                 manual: true,
                 cutscene: true,
+                zoning: false,
             };
         }
         app.world_mut()

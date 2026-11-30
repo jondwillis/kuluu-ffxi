@@ -544,6 +544,10 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
             pos: position_to_wire(target).pos,
             heading: target.heading,
         }),
+        AgentEvent::ZoneLineEntered { line_id } => {
+            Some(wire::ViewerEvent::ZoneLineEntered { line_id })
+        }
+        AgentEvent::ZoneLineRefused => Some(wire::ViewerEvent::ZoneLineRefused),
         AgentEvent::Knockbacks { actor_id, hits } => Some(wire::ViewerEvent::Knockbacks {
             actor_id,
             hits: hits.iter().map(|h| (h.target_id, h.level)).collect(),

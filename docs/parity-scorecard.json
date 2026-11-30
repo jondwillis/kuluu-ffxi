@@ -12289,11 +12289,11 @@
    "family": "menus-level-2",
    "scenario": "Commands menu rows show their help sentence in the title bar (for example Chat: Chat in \"tell\" mode. Press right directional button to change chat modes.)",
    "status": "different",
-   "bead": "kuluu-next-7m8.13.1",
-   "evidence": "artifacts/parity-survey-61fc/g3/pairs/q3_62009.png",
+   "bead": "kuluu-next-7m8.9.28",
+   "evidence": "reference artifacts/parity-survey-61fc/g3/pairs/q3_62009.png; Kuluu artifacts/cmdmenu-retrial-kuluu-20261130/01-commands.png, 02-commands-later.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "The reference fills the help line for the focused row; Kuluu leaves it empty."
+   "reason": "Re-trial 2026-11-30: Kuluu now fills the help line with the same sentence, but draws the bar text clipped to its lower half and dim, so it is not legible."
   },
   {
    "family": "menus-level-2",
@@ -12308,11 +12308,9 @@
   {
    "family": "menus-level-2",
    "scenario": "Enter on a target out of range prints Target out of range. and opens no menu",
-   "status": "different",
-   "bead": "kuluu-next-7m8.13.1",
-   "evidence": "artifacts/parity-survey-61fc/u1/notes.md",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints 'Target out of range.' and opens no menu; Kuluu opens no menu but prints no line (Bead kuluu-next-7m8.13.1).",
+   "status": "matched",
+   "evidence": "reference artifacts/parity-survey-61fc/u1/notes.md; Kuluu artifacts/cmdmenu-retrial-kuluu-20261130/05-out-of-range-fixed.png (Trail Markings, about 30 yalms)",
+   "reason": "Both print 'Target out of range.' and open no menu when Enter confirms a distant NPC.",
    "identity": "november"
   },
   {
@@ -13892,22 +13890,28 @@
   {
    "family": "zone",
    "identity": "november",
-   "bead": "kuluu-next-7m8.41",
-   "reason_class": "needs-fix",
-   "status": "different",
+   "status": "matched",
    "scenario": "Zone-line refusal with forward still held: camera turns 180 degrees with the 0x065 reset, player walks away, one refusal per entry",
-   "evidence": "reference artifacts/zoneline-refusal-ref-20261130/trace-t3hold3.txt, trace-t6hold.txt, t6hold-hold-2.8.png; Kuluu artifacts/zoneline-refusal-kuluu-20261130/client.log, 02-after-walk.png",
-   "reason": "Kuluu turns the player but not the camera, so held forward walks back into the line and a second 0x05E and refusal follow 1.2 s later."
+   "evidence": "Kuluu artifacts/zoneline-hold-kuluu-20261130/ (client2.log, client3.log, c-*.png, d-east-ronfaure.png); reference artifacts/zoneline-refusal-ref-20261130/ (trace-t3hold3.txt, trace-t6hold.txt, t6hold-hold-*.png)",
+   "reason": "Both: the 0x065 reset turns the player and the camera 180 degrees; with forward still held the player walks away from the gate; one 0x05E and one refusal per entry (Kuluu held forward for several seconds after the reset with no second request)."
   },
   {
    "family": "zone",
    "identity": "november",
-   "bead": "kuluu-next-7m8.41",
+   "status": "matched",
+   "scenario": "Zone-line entry: movement lock, immediate HUD hide and fade to black; 0x05E sent about 1.2 s after the lock; HUD back and fade in after a refusal",
+   "evidence": "Kuluu artifacts/zoneline-hold-kuluu-20261130/ (client2.log, client3.log, c-*.png, d-east-ronfaure.png); reference artifacts/zoneline-refusal-ref-20261130/ (trace-t3hold3.txt, trace-t6hold.txt, t6hold-hold-*.png)",
+   "reason": "Both: the player stops at the trigger with a key held, the HUD hides at once and the screen fades to black; 0x05E leaves 1.18-1.54 s (reference) / 1.20-1.21 s (Kuluu) after entry; on refusal the HUD returns at once and the scene is mostly faded in about 0.3-0.4 s later. An accepted request zones from the black screen. The transient top status bar after the refusal is a separate row."
+  },
+  {
+   "family": "zone",
+   "identity": "november",
+   "bead": "kuluu-next-7m8.42",
    "reason_class": "needs-fix",
    "status": "different",
-   "scenario": "Zone-line entry: movement lock, immediate HUD hide and fade to black; 0x05E sent 1.2-1.5 s after the lock; fade back in after a refusal",
-   "evidence": "reference artifacts/zoneline-refusal-ref-20261130/trace-t3hold3.txt, trace-t5tap.txt and frames; Kuluu artifacts/zoneline-refusal-kuluu-20261130/client.log, 02-after-walk.png",
-   "reason": "Kuluu sends 0x05E at once on crossing, keeps moving and keeps the HUD visible with no fade."
+   "scenario": "After a zone-line refusal the top status bar (Help / Network labels) shows for 1-2 s during the fade-in",
+   "evidence": "reference artifacts/zoneline-refusal-ref-20261130/t3hold3-1-after.png, t3hold3-2-after5s.png, t6hold-hold-3.1.png; Kuluu artifacts/zoneline-hold-kuluu-20261130/c-204521.367.png",
+   "reason": "Kuluu restores the HUD with no status bar."
   },
   {
    "family": "zone",

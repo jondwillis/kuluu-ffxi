@@ -6567,6 +6567,7 @@ async fn keepalive_loop(
                             }
                             if is_zone_change_denial(&sub) {
                                 pending_maprect = None;
+                                let _ = event_tx.send(AgentEvent::ZoneLineRefused);
                             }
                             let prev_self_pos = self_pos.pos;
                             handle_sub_packet(

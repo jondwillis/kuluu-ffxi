@@ -442,7 +442,7 @@ pub(crate) fn text_input_system(
                     continue;
                 }
                 let can_fish = slash_writers.fishing_spot.0.is_ready();
-                let mut talked_to = None;
+                let mut effects = target_action::WorldKeyEffects::default();
                 let next = handle_world_key(
                     &ev.logical_key,
                     ev.key_code,
@@ -454,9 +454,17 @@ pub(crate) fn text_input_system(
                     can_fish,
                     &cmd_tx.0,
                     &scene_state,
-                    &mut talked_to,
+                    &mut effects,
                 );
-                if let Some(npc) = talked_to {
+                if effects.out_of_range {
+                    // The reference's line for a confirm on an NPC out of
+                    // reach; Trade prints the same message.
+                    push_system_chat_line(
+                        &mut scene_state,
+                        kuluu_render::hud::trade::TRADE_OUT_OF_RANGE.into(),
+                    );
+                }
+                if let Some(npc) = effects.talked_to {
                     let mut memory = kuluu_render::LastTalkTarget::default();
                     let last = last_talk.as_deref_mut().unwrap_or(&mut memory);
                     last.release_for_talk(npc, &mut target, &mut slash_writers.lock_on);
