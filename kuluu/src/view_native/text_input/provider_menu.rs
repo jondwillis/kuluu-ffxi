@@ -29,6 +29,7 @@ impl PluginGroup for NativeCommandMenuPlugins {
             .add(NativeProviderMenuInputPlugin)
             .add(super::engaged_action_menu::EngagedActionMenuPlugin)
             .add(super::party_menu::PartyMenuActionsPlugin)
+            .add(super::party_menu_input::PartyMenuInputPlugin)
             .add(kuluu_render::hud::world_commands::WorldCommandsPresentationPlugin)
             .add(super::world_commands::WorldCommandsPlugin)
             .add(super::chat_availability::ChatAvailabilityPlugin)

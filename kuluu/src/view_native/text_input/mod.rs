@@ -42,6 +42,9 @@ pub use status_menu::StatusMenuPlugin;
 mod key_items_menu;
 pub use key_items_menu::KeyItemsMenuPlugin;
 
+mod party_menu_input;
+pub use party_menu_input::PartyMenuInputPlugin;
+
 pub mod text_tokens;
 pub use text_tokens::TextTokenPlugin;
 

@@ -10,7 +10,6 @@ enum MenuDispatch {
     },
 
     /// Hands a Party row's intent to the party command owner.
-    PartyRequest(kuluu_render::hud::party_menu::PartyIntent),
 
     OpenSubmenu(MenuKind),
 
@@ -80,21 +79,6 @@ fn resolve_menu_entry(kind: MenuKind, label: &str) -> MenuDispatch {
             None => MenuDispatch::NotImplemented(label.to_string()),
         },
 
-        (MenuKind::Party(role), label) => {
-            use kuluu_render::hud::party_menu::PartyIntent;
-            match role.rows().iter().find(|row| row.label == label) {
-                // A dim row does nothing, as the reference's Alliance row did.
-                Some(row) if !row.enabled => MenuDispatch::Inert,
-                Some(row) if row.intent != PartyIntent::Unobserved => {
-                    MenuDispatch::PartyRequest(row.intent)
-                }
-                // A row without an implemented result sends nothing.
-                _ => MenuDispatch::NotImplemented(label.to_string()),
-            }
-        }
-        (MenuKind::PartyDistribution, _) => MenuDispatch::PartyRequest(
-            kuluu_render::hud::party_menu::PartyIntent::DistributionMethod,
-        ),
         // Search queries and comment editing are unobserved (kuluu-next-cfv).
         (MenuKind::Search, label) => MenuDispatch::NotImplemented(label.to_string()),
         // The port's Advanced row holds the native settings page. Original
@@ -476,10 +460,6 @@ pub(super) fn confirm_menu_at_cursor(
             }
             Some(InputMode::World)
         }
-        MenuDispatch::PartyRequest(intent) => {
-            stack.party_request = Some(intent);
-            None
-        }
         MenuDispatch::OpenSubmenu(submenu) => {
             // The Party rows depend on the role at the time the menu opens.
             let submenu = match submenu {
@@ -806,32 +786,9 @@ pub(super) fn handle_menu_key(
         return None;
     }
 
-    // The party-list member picker owns every key while it is open.
-    if let Some(pick) = stack.party_pick.as_mut() {
-        if bindings.matches_logical(Action::NavDown, key) {
-            pick.step(true);
-        } else if bindings.matches_logical(Action::NavUp, key) {
-            pick.step(false);
-        } else if bindings.matches_logical(Action::NavConfirm, key) {
-            pick.confirmed = true;
-        } else if bindings.matches_logical(Action::NavCancel, key) {
-            stack.party_pick = None;
-        }
-        return None;
-    }
-
-    if let Some(cursor) = stack.party_member_list.as_mut() {
-        if bindings.matches_logical(Action::NavCancel, key) {
-            stack.party_member_list = None;
-        } else if bindings.matches_logical(Action::NavDown, key) {
-            let last = kuluu_render::hud::party_member_list::row_count(
-                &scene_state.snapshot.party_member_list,
-            )
-            .saturating_sub(1);
-            *cursor = (*cursor + 1).min(last);
-        } else if bindings.matches_logical(Action::NavUp, key) {
-            *cursor = cursor.saturating_sub(1);
-        }
+    // PartyMenuInputPlugin owns the keys while the member picker or the
+    // member list is open; without it they stay inert.
+    if stack.party_pick.is_some() || stack.party_member_list.is_some() {
         return None;
     }
 
