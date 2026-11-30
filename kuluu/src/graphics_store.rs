@@ -7,6 +7,10 @@ use kuluu_render::GraphicsSettings;
 #[derive(Resource, Debug, Clone)]
 pub struct GraphicsStateRes {
     pub store: GraphicsStore,
+    /// The chat layout to write instead of the live one. The baseline profile
+    /// runs with the unified log but keeps the layout an Enhanced session
+    /// saved, so switching profiles does not lose it.
+    pub preserved_chat_layout: Option<kuluu_render::graphics_settings::ChatLayout>,
 }
 
 #[derive(Debug, Clone)]
@@ -269,7 +273,14 @@ pub fn persist_graphics_on_change(
     if last_saved.as_ref() == Some(&*settings) {
         return;
     }
-    if let Err(e) = state.store.save(&settings) {
+    let saved = match state.preserved_chat_layout {
+        Some(chat_layout) => std::borrow::Cow::Owned(GraphicsSettings {
+            chat_layout,
+            ..settings.clone()
+        }),
+        None => std::borrow::Cow::Borrowed(&*settings),
+    };
+    if let Err(e) = state.store.save(&saved) {
         tracing::warn!(
             path = %state.store.path().display(),
             error = %e,
@@ -499,6 +510,7 @@ mod tests {
         app.init_resource::<GraphicsSettings>()
             .insert_resource(GraphicsStateRes {
                 store: store.clone(),
+                preserved_chat_layout: None,
             })
             .add_systems(Update, persist_graphics_on_change);
         app.update();
@@ -522,6 +534,30 @@ mod tests {
             store.load().unwrap().expect("written").minimap_radar,
             MinimapRadar::Enhanced,
             "a real change is written"
+        );
+        std::fs::remove_file(store.path()).ok();
+    }
+
+    /// The baseline profile draws the unified log yet writes back the layout
+    /// an Enhanced session saved.
+    #[test]
+    fn a_preserved_chat_layout_is_written_instead_of_the_live_one() {
+        let store = GraphicsStore::new(tmp_path());
+        let mut app = App::new();
+        app.init_resource::<GraphicsSettings>()
+            .insert_resource(GraphicsStateRes {
+                store: store.clone(),
+                preserved_chat_layout: Some(ChatLayout::Tabbed),
+            })
+            .add_systems(Update, persist_graphics_on_change);
+        app.update();
+        assert_eq!(
+            app.world().resource::<GraphicsSettings>().chat_layout,
+            ChatLayout::Unified
+        );
+        assert_eq!(
+            store.load().unwrap().expect("written").chat_layout,
+            ChatLayout::Tabbed
         );
         std::fs::remove_file(store.path()).ok();
     }
