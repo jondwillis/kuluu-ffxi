@@ -12,8 +12,8 @@ use bevy::prelude::*;
 use crate::hud::{
     auction, chat_mode_label, chat_panel, death_prompt, delivery, dialog, equipment_screen,
     item_screen, key_item_window, menu_help_bar, navigation_hud, network_status, party_frame,
-    party_member_list, shop, status_ribbon, status_sidebar, target_panel, treasure_roll,
-    treasure_window, yes_no_prompt,
+    party_member_list, self_fishing, shop, status_ribbon, status_sidebar, target_panel,
+    treasure_roll, treasure_window, yes_no_prompt,
 };
 
 /// The HUD's panel and window presentation plugins, each spawning on one
@@ -51,6 +51,7 @@ impl PluginGroup for HudPresentationPlugins {
             .add(party_member_list::PartyMemberListWindowPlugin::new(s))
             .add(yes_no_prompt::YesNoPromptPlugin::new(s))
             .add(auction::AuctionPresentationPlugin::new(s))
+            .add(self_fishing::FishingPresentationPlugin::new(s))
             .add(item_screen::ItemsWindowPlugin::new(s))
             .add(navigation_hud::NavigationHudPlugin::new(s))
             .add(shop::ShopPresentationPlugin::new(s))
@@ -106,8 +107,10 @@ mod tests {
     }
 
     /// Each member's spawn system, which exists only while it is enabled.
-    const SPAWNS: [&str; 8] = [
+    const SPAWNS: [&str; 10] = [
         "spawn_item_screen",
+        "spawn_fishing_hud",
+        "spawn_auction_screen",
         "spawn_shop_panel",
         "spawn_dialog_panel",
         "spawn_target_panel",
@@ -133,6 +136,8 @@ mod tests {
             }
         }
         without::<item_screen::ItemsWindowPlugin>("spawn_item_screen");
+        without::<auction::AuctionPresentationPlugin>("spawn_auction_screen");
+        without::<self_fishing::FishingPresentationPlugin>("spawn_fishing_hud");
         without::<shop::ShopPresentationPlugin>("spawn_shop_panel");
         without::<dialog::DialogPresentationPlugin>("spawn_dialog_panel");
         without::<target_panel::TargetPanelPlugin>("spawn_target_panel");

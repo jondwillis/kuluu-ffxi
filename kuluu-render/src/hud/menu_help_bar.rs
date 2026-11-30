@@ -748,9 +748,9 @@ pub fn update_menu_help_bar(
     active_bag: Res<crate::hud::item_screen::ItemScreenContainer>,
     item_focus: Res<ItemMenuFocus>,
     check: Res<crate::hud::check_view::CheckTarget>,
-    auction_screen: Res<crate::hud::auction::AuctionScreenState>,
+    auction_screen: Option<Res<crate::hud::auction::AuctionScreenState>>,
     shop_screen: Res<crate::hud::shop::ShopScreenState>,
-    auction_inv: Res<crate::hud::auction::AuctionSellInventory>,
+    auction_inv: Option<Res<crate::hud::auction::AuctionSellInventory>>,
     sources: HelpSources,
     mut views: HelpBarViews,
     mut ordinary: CatalogueHelpViews,
@@ -1069,21 +1069,22 @@ pub fn update_menu_help_bar(
             ),
             false,
         ),
-        InputMode::Auction => {
-            let (title, hint) = crate::hud::auction::help_bar_content(
-                &auction_screen,
-                &scene.snapshot,
-                &auction_inv,
-            );
-            (
-                Some(BarContent {
-                    title,
-                    counter: None,
-                    hint,
+        // The bar stays empty when the profile omits the auction owners.
+        InputMode::Auction => (
+            auction_screen
+                .as_deref()
+                .zip(auction_inv.as_deref())
+                .map(|(screen, inv)| {
+                    let (title, hint) =
+                        crate::hud::auction::help_bar_content(screen, &scene.snapshot, inv);
+                    BarContent {
+                        title,
+                        counter: None,
+                        hint,
+                    }
                 }),
-                false,
-            )
-        }
+            false,
+        ),
         // zdd8-macros frames 58-60: the held Ctrl/Alt bar. The K.O. prompt
         // owns the bar while the player is down (kuluu-next-ehv).
         InputMode::World => (
@@ -2116,6 +2117,31 @@ mod tests {
             .clone();
         assert_eq!(title, "Status");
         assert_eq!(hint, "Shell", "cursor 1 names the second effect");
+    }
+
+    /// A profile without the auction owners leaves no auction state; the bar
+    /// still runs in auction mode and stays hidden.
+    #[test]
+    fn auction_mode_without_auction_owners_hides_the_bar() {
+        let mut app = App::new();
+        app.init_resource::<DynamicMenu>()
+            .init_resource::<crate::snapshot::SceneState>()
+            .init_resource::<crate::hud::item_screen::ItemScreenContainer>()
+            .init_resource::<ItemMenuFocus>()
+            .init_resource::<crate::hud::check_view::CheckTarget>()
+            .init_resource::<crate::hud::shop::ShopScreenState>()
+            .insert_resource(InputMode::Auction);
+        app.add_systems(Startup, spawn_menu_help_bar);
+        app.add_systems(Update, update_menu_help_bar);
+        app.update();
+
+        let display = app
+            .world_mut()
+            .query_filtered::<&Node, With<MenuHelpBar>>()
+            .single(app.world())
+            .unwrap()
+            .display;
+        assert_eq!(display, Display::None);
     }
 
     #[test]

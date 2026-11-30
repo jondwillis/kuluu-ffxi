@@ -412,9 +412,6 @@ impl Plugin for HudPlugin {
 
         app.init_resource::<shop::ShopScreenState>();
         app.add_message::<shop::ShopRowActivated>();
-        // The help bar reads these with or without the auction window plugin.
-        app.init_resource::<auction::AuctionScreenState>();
-        app.init_resource::<auction::AuctionSellInventory>();
 
         if !app.is_plugin_added::<menu_list::MenuListPlugin>() {
             app.add_plugins(menu_list::MenuListPlugin);
@@ -431,7 +428,6 @@ impl Plugin for HudPlugin {
                 chat_input::update_chat_input,
                 menu::update_main_menu.before(menu_list::MenuListSet),
                 shop::record_shop_appraisals,
-                self_fishing::update_fishing_hud,
             ),
         );
 
@@ -517,7 +513,6 @@ pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut
         (
             spawn_bottom_left_stack,
             menu::spawn_main_menu,
-            self_fishing::spawn_fishing_hud,
         ),
     );
 

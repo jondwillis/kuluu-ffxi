@@ -95,6 +95,35 @@ pub fn arrow_color(arrow: FishingArrow) -> Color {
     }
 }
 
+/// Ordering label for the fishing panel update.
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct FishingPresentationSet;
+
+/// Draws the fishing panel from the published fishing snapshot.
+///
+/// It only reads state. The input owner and the session keep the fishing
+/// protocol, so omitting this plugin leaves casts and reel input working
+/// without a panel.
+pub struct FishingPresentationPlugin {
+    spawn_schedule: bevy::ecs::schedule::InternedScheduleLabel,
+}
+
+impl FishingPresentationPlugin {
+    /// `schedule` spawns the panel; the host despawns `InGameEntity` roots.
+    pub fn new(schedule: impl bevy::ecs::schedule::ScheduleLabel) -> Self {
+        Self {
+            spawn_schedule: schedule.intern(),
+        }
+    }
+}
+
+impl Plugin for FishingPresentationPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(self.spawn_schedule, spawn_fishing_hud)
+            .add_systems(Update, update_fishing_hud.in_set(FishingPresentationSet));
+    }
+}
+
 pub fn spawn_fishing_hud(mut commands: Commands) {
     commands
         .spawn((
