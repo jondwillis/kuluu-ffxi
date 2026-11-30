@@ -1,0 +1,356 @@
+//! Lobby prompts and notices worded from the installed lobby text table
+//! (`ffxi_dat::xistring::LOBBY_TEXT_FILE_ID`): the final creation prompt and
+//! the OK notices after a registration or a deletion. Left and Right move
+//! between a dialog's buttons.
+
+use bevy::feathers::controls::{ButtonVariant, FeathersButton};
+use bevy::feathers::font_styles::InheritableFont;
+use bevy::feathers::theme::ThemedText;
+use bevy::input::keyboard::{Key, KeyboardInput};
+use bevy::input::ButtonState;
+use bevy::input_focus::{FocusCause, InputFocus, InputFocusVisible};
+use bevy::prelude::*;
+use bevy::ui_widgets::Activate;
+use ffxi_dat::xistring::{
+    fill_text_fields, lobby_text as entry, XiStringTable, LOBBY_TEXT_FILE_ID,
+};
+
+use super::common::{panel_node, row, screen_root, DefaultFocusTarget};
+use super::{CharCreateForm, CharListData, LauncherState, SelectedChar};
+use crate::view_native::DatRootRes;
+
+/// The lobby text entry `index`, or `fallback` when no install is set up or
+/// the entry is missing. The fallbacks repeat the game 30261102_0 text.
+pub(super) fn lobby_text(dat: Option<&DatRootRes>, index: usize, fallback: &str) -> String {
+    dat.and_then(DatRootRes::get)
+        .and_then(|root| XiStringTable::open(root, LOBBY_TEXT_FILE_ID))
+        .and_then(|table| table.text(index))
+        .filter(|text| !text.is_empty())
+        .unwrap_or_else(|| fallback.to_owned())
+}
+
+/// A notice to show with OK once the roster is fetched again.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct LobbyNotice {
+    pub text: String,
+    /// The character OK enters the world with, after a registration.
+    pub enter: Option<String>,
+}
+
+#[derive(Resource, Default, Debug)]
+pub(crate) struct PendingLobbyNotice(pub Option<LobbyNotice>);
+
+impl PendingLobbyNotice {
+    /// "Player data registered.", then world entry as `name`.
+    pub(crate) fn registered(dat: Option<&DatRootRes>, name: String) -> LobbyNotice {
+        LobbyNotice {
+            text: lobby_text(
+                dat,
+                entry::PLAYER_DATA_REGISTERED,
+                "Player data registered.",
+            ),
+            enter: Some(name),
+        }
+    }
+
+    /// The unused content ID notice after a deletion.
+    pub(crate) fn unused_content_ids(dat: Option<&DatRootRes>) -> LobbyNotice {
+        LobbyNotice {
+            text: lobby_text(
+                dat,
+                entry::UNUSED_CONTENT_IDS,
+                "There are currently unused options on this ID.",
+            ),
+            enter: None,
+        }
+    }
+}
+
+/// The screen a completed sign-in leads to: a pending notice first.
+pub(crate) fn after_sign_in(
+    accepted: super::agreement::AgreementAccepted,
+    notice: &PendingLobbyNotice,
+) -> LauncherState {
+    if notice.0.is_some() {
+        LauncherState::LobbyNotice
+    } else {
+        super::agreement::after_sign_in(accepted)
+    }
+}
+
+/// The screen OK on `notice` leads to, and the character it selects.
+fn after_notice(
+    notice: Option<&LobbyNotice>,
+    chars: &CharListData,
+) -> (LauncherState, Option<kuluu_session::lobby_client::CharSlot>) {
+    let enter = notice
+        .and_then(|n| n.enter.as_deref())
+        .and_then(|name| chars.0.iter().find(|slot| slot.name == name));
+    match enter {
+        Some(slot) => (LauncherState::ConnectInFlight, Some(slot.clone())),
+        None => (LauncherState::CharList, None),
+    }
+}
+
+/// The two lines of the final creation prompt for `name`.
+fn register_prompt(dat: Option<&DatRootRes>, name: &str) -> String {
+    let first = lobby_text(dat, entry::REGISTER_NAME, "Register \"%s\"");
+    let second = lobby_text(dat, entry::AND_BEGIN_PLAY, "and begin play?");
+    format!("{}\n{second}", fill_text_fields(&first, &[name]))
+}
+
+/// A dialog button's place from the left, for Left and Right.
+#[derive(Component, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub(super) struct DialogChoice(pub u8);
+
+#[derive(Component)]
+struct LobbyDialogRoot;
+
+pub(crate) struct LobbyDialogPlugin;
+
+impl Plugin for LobbyDialogPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<PendingLobbyNotice>()
+            .add_systems(
+                OnEnter(LauncherState::CharCreateConfirm),
+                spawn_register_prompt,
+            )
+            .add_systems(OnExit(LauncherState::CharCreateConfirm), despawn_dialog)
+            .add_systems(OnEnter(LauncherState::LobbyNotice), spawn_notice)
+            .add_systems(OnExit(LauncherState::LobbyNotice), despawn_dialog)
+            .add_systems(
+                Update,
+                dialog_choice_keys_system.run_if(|state: Option<Res<State<LauncherState>>>| {
+                    state.is_some_and(|state| {
+                        matches!(
+                            state.get(),
+                            LauncherState::CharCreateConfirm
+                                | LauncherState::LobbyNotice
+                                | LauncherState::Agreement
+                        )
+                    })
+                }),
+            );
+    }
+}
+
+fn dialog_text(text: String) -> impl Bundle {
+    (
+        Text::new(text),
+        TextFont {
+            font_size: 15.0.into(),
+            ..default()
+        },
+        ThemedText,
+    )
+}
+
+/// `Register "<name>"` / `and begin play?` with Yes and No; the cursor
+/// starts on No. No returns to the form with every choice kept.
+pub(super) fn spawn_register_prompt(
+    mut commands: Commands,
+    form: Res<CharCreateForm>,
+    dat: Option<Res<DatRootRes>>,
+) {
+    let prompt = register_prompt(dat.as_deref(), &form.name);
+    commands
+        .spawn((LobbyDialogRoot, screen_root()))
+        .with_children(|root| {
+            root.spawn(panel_node(420.0)).with_children(|panel| {
+                panel.spawn(dialog_text(prompt));
+                panel.spawn(row()).with_children(|r| {
+                    r.spawn_empty()
+                        .apply_scene(bsn! {
+                            @FeathersButton {
+                                @caption: bsn! {
+                                    Text::new("Yes")
+                                    ThemedText
+                                },
+                            }
+                            Node { flex_grow: 1.0 }
+                            InheritableFont { font: {Handle::<Font>::default()} }
+                        })
+                        .insert(DialogChoice(0))
+                        .observe(
+                            |_ev: On<Activate>, mut next: ResMut<NextState<LauncherState>>| {
+                                next.set(LauncherState::CharCreateInFlight);
+                            },
+                        );
+                    r.spawn_empty()
+                        .apply_scene(bsn! {
+                            @FeathersButton {
+                                @caption: bsn! {
+                                    Text::new("No")
+                                    ThemedText
+                                },
+                            }
+                            Node { flex_grow: 1.0 }
+                            InheritableFont { font: {Handle::<Font>::default()} }
+                        })
+                        .insert((DialogChoice(1), DefaultFocusTarget))
+                        .observe(
+                            |_ev: On<Activate>, mut next: ResMut<NextState<LauncherState>>| {
+                                next.set(LauncherState::CharCreate);
+                            },
+                        );
+                });
+            });
+        });
+}
+
+pub(super) fn spawn_notice(mut commands: Commands, notice: Res<PendingLobbyNotice>) {
+    let text = notice
+        .0
+        .as_ref()
+        .map(|n| n.text.clone())
+        .unwrap_or_default();
+    commands
+        .spawn((LobbyDialogRoot, screen_root()))
+        .with_children(|root| {
+            root.spawn(panel_node(540.0)).with_children(|panel| {
+                panel.spawn(dialog_text(text));
+                panel.spawn(row()).with_children(|r| {
+                    r.spawn_empty()
+                        .apply_scene(bsn! {
+                            @FeathersButton {
+                                @variant: ButtonVariant::Primary,
+                                @caption: bsn! {
+                                    Text::new("OK")
+                                    ThemedText
+                                },
+                            }
+                            Node { flex_grow: 1.0 }
+                            InheritableFont { font: {Handle::<Font>::default()} }
+                        })
+                        .insert((DialogChoice(0), DefaultFocusTarget))
+                        .observe(
+                            |_ev: On<Activate>,
+                             mut notice: ResMut<PendingLobbyNotice>,
+                             chars: Res<CharListData>,
+                             mut sel: ResMut<SelectedChar>,
+                             mut next: ResMut<NextState<LauncherState>>| {
+                                let (state, slot) = after_notice(notice.0.take().as_ref(), &chars);
+                                if slot.is_some() {
+                                    sel.0 = slot;
+                                }
+                                next.set(state);
+                            },
+                        );
+                });
+            });
+        });
+}
+
+fn despawn_dialog(mut commands: Commands, q: Query<Entity, With<LobbyDialogRoot>>) {
+    for e in &q {
+        commands.entity(e).despawn();
+    }
+}
+
+/// Left and Right move focus to the neighbouring [`DialogChoice`].
+fn dialog_choice_keys_system(
+    mut events: MessageReader<KeyboardInput>,
+    choices: Query<(Entity, &DialogChoice)>,
+    mut focus: ResMut<InputFocus>,
+    mut visible: ResMut<InputFocusVisible>,
+) {
+    for ev in events.read() {
+        if ev.state != ButtonState::Pressed {
+            continue;
+        }
+        let step: i16 = match ev.logical_key {
+            Key::ArrowLeft => -1,
+            Key::ArrowRight => 1,
+            _ => continue,
+        };
+        let current = focus
+            .get()
+            .and_then(|e| choices.get(e).ok())
+            .map(|(_, c)| i16::from(c.0));
+        let want = current.map_or(0, |c| c + step);
+        if let Some((entity, _)) = choices
+            .iter()
+            .find(|(_, choice)| i16::from(choice.0) == want)
+        {
+            focus.set(entity, FocusCause::Navigated);
+            visible.0 = true;
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::agreement::AgreementAccepted;
+    use super::*;
+    use kuluu_session::lobby_client::CharSlot;
+
+    /// The in-game app has no launcher state; the plugin's systems must
+    /// still run there without it.
+    #[test]
+    fn the_plugin_runs_after_the_launcher_state_is_gone() {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<InputFocus>()
+            .init_resource::<InputFocusVisible>()
+            .add_message::<KeyboardInput>()
+            .add_plugins(LobbyDialogPlugin);
+        app.update();
+        app.update();
+    }
+
+    #[test]
+    fn the_register_prompt_names_the_character_on_two_lines() {
+        assert_eq!(
+            register_prompt(None, "Wseventeen"),
+            "Register \"Wseventeen\"\nand begin play?"
+        );
+    }
+
+    #[test]
+    fn a_pending_notice_comes_before_the_list() {
+        let none = PendingLobbyNotice(None);
+        let some = PendingLobbyNotice(Some(PendingLobbyNotice::unused_content_ids(None)));
+        assert_eq!(
+            after_sign_in(AgreementAccepted(true), &none),
+            LauncherState::CharList
+        );
+        assert_eq!(
+            after_sign_in(AgreementAccepted(true), &some),
+            LauncherState::LobbyNotice
+        );
+        assert_eq!(
+            after_sign_in(AgreementAccepted(false), &none),
+            LauncherState::Agreement
+        );
+    }
+
+    #[test]
+    fn ok_after_registration_enters_the_world_as_the_new_character() {
+        let chars = CharListData(vec![
+            CharSlot {
+                char_id: 28,
+                name: "Lobbykone".into(),
+                ..CharSlot::default()
+            },
+            CharSlot {
+                char_id: 35,
+                name: "Kuluunew".into(),
+                ..CharSlot::default()
+            },
+        ]);
+        let registered = PendingLobbyNotice::registered(None, "Kuluunew".into());
+        let (state, slot) = after_notice(Some(&registered), &chars);
+        assert_eq!(state, LauncherState::ConnectInFlight);
+        assert_eq!(slot.map(|s| s.char_id), Some(35));
+
+        let deleted = PendingLobbyNotice::unused_content_ids(None);
+        assert_eq!(
+            after_notice(Some(&deleted), &chars).0,
+            LauncherState::CharList
+        );
+        let missing = PendingLobbyNotice::registered(None, "Gone".into());
+        let (state, slot) = after_notice(Some(&missing), &chars);
+        assert_eq!(state, LauncherState::CharList);
+        assert!(slot.is_none());
+    }
+}

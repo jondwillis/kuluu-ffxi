@@ -91,7 +91,7 @@ The launcher passes its path, never its contents, to the process environment.
 `KULUU_CREDENTIALS_FILE` and `KULUU_CHARACTER` provide environment defaults.
 Explicit arguments override those defaults. Character names never fill account username or password fields.
 The executable accepts `play --character Example` with private credentials from `KULUU_CREDENTIALS_FILE`.
-Kuluu shows the agreement screen after sign-in. `KULUU_ACCEPT_AGREEMENT=1` accepts it; `scripts/run-client.py` sets that unless given `--no-accept-agreement`.
+Kuluu skips the agreement screen by default. `KULUU_SHOW_AGREEMENT=1` (`scripts/run-client.py --show-agreement`) shows it after sign-in.
 The default certificate is ignored local data under `artifacts/network`.
 Python 3 and OpenSSL must be available.
 

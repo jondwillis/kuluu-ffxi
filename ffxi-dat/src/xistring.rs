@@ -31,6 +31,28 @@ pub mod refusal_text {
     pub const NO_SYNTHESIS_MATERIALS: usize = 98;
 }
 
+/// DAT file id of the lobby's strings (`ROM/97/36.DAT` on game
+/// 30261102_0): progress lines, prompts and notices of the title menu,
+/// character creation and deletion.
+pub const LOBBY_TEXT_FILE_ID: u32 = 48;
+
+/// Entries of [`LOBBY_TEXT_FILE_ID`] on game 30261102_0.
+pub mod lobby_text {
+    /// `Acquiring character list.`
+    pub const ACQUIRING_CHARACTER_LIST: usize = 8;
+    /// `Player data registered.`: OK after a character is created.
+    pub const PLAYER_DATA_REGISTERED: usize = 130;
+    /// `There are currently unused options on this ID.` and five more lines:
+    /// OK after a deletion leaves an unused content ID.
+    pub const UNUSED_CONTENT_IDS: usize = 131;
+    /// The user agreement shown after sign-in, with its line breaks.
+    pub const AGREEMENT: usize = 160;
+    /// `Register "%s"`: first line of the final creation prompt.
+    pub const REGISTER_NAME: usize = 175;
+    /// `and begin play?`: second line of the final creation prompt.
+    pub const AND_BEGIN_PLAY: usize = 176;
+}
+
 /// DAT file id of the string table that holds the synthesis result lines
 /// (`ROM/97/37.DAT` on game 30261102_0).
 pub const SYNTHESIS_RESULT_FILE_ID: u32 = 49;
@@ -288,6 +310,32 @@ mod tests {
                 "{name}"
             );
         }
+    }
+
+    #[test]
+    fn the_install_holds_the_lobby_lines() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        if root.profile().name() != "retail-2026-11" {
+            eprintln!("SKIP: no measured lobby text for {}", root.profile());
+            return;
+        }
+        let lobby = XiStringTable::open(&root, LOBBY_TEXT_FILE_ID).expect("lobby table");
+        let text = |index| lobby.text(index).unwrap_or_default();
+        assert_eq!(
+            text(lobby_text::ACQUIRING_CHARACTER_LIST),
+            "Acquiring character list."
+        );
+        assert_eq!(
+            text(lobby_text::PLAYER_DATA_REGISTERED),
+            "Player data registered."
+        );
+        assert!(text(lobby_text::UNUSED_CONTENT_IDS)
+            .starts_with("There are currently unused options on this ID.\n"));
+        assert!(text(lobby_text::AGREEMENT).starts_with("FINAL FANTASY XI is a massively"));
+        assert_eq!(text(lobby_text::REGISTER_NAME), "Register \"%s\"");
+        assert_eq!(text(lobby_text::AND_BEGIN_PLAY), "and begin play?");
     }
 
     #[test]

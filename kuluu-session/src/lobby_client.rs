@@ -279,6 +279,8 @@ pub struct LobbyHandle {
     data: TcpStream,
 
     chars: Vec<CharSlot>,
+    /// Every chr_info2 slot, populated or not: the account's content IDs.
+    content_ids: usize,
     wire: LobbyWire,
     server_caps: u32,
     key: LobbyKey,
@@ -295,9 +297,25 @@ pub enum CharCreateOutcome {
     },
 }
 
+/// The populated characters among chr_info2 slots, and the slot count. An
+/// unused content ID arrives as a slot with char id 0 or a blank name.
+fn roster(slots: Vec<CharSlot>) -> (Vec<CharSlot>, usize) {
+    let content_ids = slots.len();
+    let chars = slots
+        .into_iter()
+        .filter(|s| s.char_id != 0 && !s.name.starts_with(' '))
+        .collect();
+    (chars, content_ids)
+}
+
 impl LobbyHandle {
     pub fn chars(&self) -> &[CharSlot] {
         &self.chars
+    }
+
+    /// Content IDs on the account that hold no character.
+    pub fn unused_content_ids(&self) -> usize {
+        self.content_ids.saturating_sub(self.chars.len())
     }
 
     pub fn key(&self) -> LobbyKey {
@@ -386,10 +404,7 @@ impl LobbyHandle {
             .await
             .context("reading chr_info2 refresh after create")?;
         self.wire.on_key_advancing_reply();
-        self.chars = slots
-            .into_iter()
-            .filter(|s| s.char_id != 0 && !s.name.starts_with(' '))
-            .collect();
+        (self.chars, self.content_ids) = roster(slots);
         tracing::info!(
             new_name = %spec.name,
             total = self.chars.len(),
@@ -423,10 +438,7 @@ impl LobbyHandle {
             .await
             .context("reading chr_info2 refresh after delete")?;
         self.wire.on_key_advancing_reply();
-        self.chars = slots
-            .into_iter()
-            .filter(|s| s.char_id != 0 && !s.name.starts_with(' '))
-            .collect();
+        (self.chars, self.content_ids) = roster(slots);
         tracing::info!(
             char_id,
             total = self.chars.len(),
@@ -594,16 +606,18 @@ impl LobbyClient {
         let slots = lobby_io("chr_info2 (view)", parse_view_chr_info2(&mut view)).await?;
         wire.on_key_advancing_reply();
 
-        let chars: Vec<CharSlot> = slots
-            .into_iter()
-            .filter(|s| s.char_id != 0 && !s.name.starts_with(' '))
-            .collect();
-        tracing::info!(populated = chars.len(), "lobby: chr_info2 parsed");
+        let (chars, content_ids) = roster(slots);
+        tracing::info!(
+            populated = chars.len(),
+            content_ids,
+            "lobby: chr_info2 parsed"
+        );
 
         Ok(LobbyHandle {
             view,
             data,
             chars,
+            content_ids,
             wire,
             server_caps,
             key,
@@ -1287,6 +1301,26 @@ mod tests {
     use crate::auth_client::LobbyAuthCode;
     use crate::lobby_wire::HEADER_IDENTIFIER_OFFSET;
     use tokio::net::TcpListener;
+
+    #[test]
+    fn the_roster_counts_empty_slots_as_unused_content_ids() {
+        let slot = |char_id, name: &str| CharSlot {
+            char_id,
+            name: name.to_owned(),
+            ..CharSlot::default()
+        };
+        let (chars, content_ids) = roster(vec![
+            slot(28, "Lobbykone"),
+            slot(0, ""),
+            slot(29, "Lobbyktwo"),
+            slot(5, " "),
+        ]);
+        assert_eq!(content_ids, 4);
+        assert_eq!(
+            chars.iter().map(|c| c.char_id).collect::<Vec<_>>(),
+            [28, 29]
+        );
+    }
 
     fn lsb_wire(session_hash: [u8; 16]) -> LobbyWire {
         LobbyWire::LandSandBoat {

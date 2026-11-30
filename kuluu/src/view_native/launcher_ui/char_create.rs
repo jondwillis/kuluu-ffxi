@@ -232,7 +232,7 @@ pub(super) fn spawn_ui(
                          mut next: ResMut<NextState<LauncherState>>| {
                             if form.validation_msg().is_none() {
                                 err.0.clear();
-                                next.set(LauncherState::CharCreateInFlight);
+                                next.set(LauncherState::CharCreateConfirm);
                             }
                         },
                     );

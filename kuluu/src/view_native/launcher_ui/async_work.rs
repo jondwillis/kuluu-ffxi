@@ -164,6 +164,7 @@ pub(super) fn poll_auth_system(
     server_info: Res<super::ServerInfo>,
     clients: Res<LauncherClients>,
     agreement: Res<super::agreement::AgreementAccepted>,
+    mut notice: ResMut<super::lobby_dialog::PendingLobbyNotice>,
 ) {
     match chan.rx.try_recv() {
         Ok(Ok(ok)) => {
@@ -216,10 +217,12 @@ pub(super) fn poll_auth_system(
             creds.pol_id = ok.pol.0;
             creds.pol_pass = ok.pol.1;
             commands.remove_resource::<AuthInFlightChan>();
-            next_state.set(super::agreement::after_sign_in(*agreement));
+            next_state.set(super::lobby_dialog::after_sign_in(*agreement, &notice));
         }
         Ok(Err(e)) => {
             tracing::error!(error = %e, "auth failed");
+            // A notice waits for the roster; with no roster it is dropped.
+            notice.0 = None;
             err.0 = format!("{e:#}");
             commands.remove_resource::<AuthInFlightChan>();
             next_state.set(LauncherState::LoginError);
@@ -672,6 +675,8 @@ pub(super) fn poll_char_create_system(
     creds: Res<Credentials>,
     mut form: ResMut<LoginForm>,
     opened: Res<OpenedLobby>,
+    mut notice: ResMut<super::lobby_dialog::PendingLobbyNotice>,
+    dat: Option<Res<crate::view_native::DatRootRes>>,
 ) {
     match chan.rx.try_recv() {
         Ok(Ok(CharCreateOk::NameRefused {
@@ -709,6 +714,10 @@ pub(super) fn poll_char_create_system(
                 slot.auth = None;
             }
 
+            notice.0 = Some(super::lobby_dialog::PendingLobbyNotice::registered(
+                dat.as_deref(),
+                created_name,
+            ));
             form.user = creds.user.clone();
             form.pass = creds.pass.clone();
             err.0.clear();
@@ -730,8 +739,15 @@ pub(super) fn poll_char_create_system(
     }
 }
 
-pub(super) fn spawn_char_create_ui(mut commands: Commands, form: Res<CharCreateForm>) {
-    let name = form.name.clone();
+pub(super) fn spawn_char_create_ui(
+    mut commands: Commands,
+    dat: Option<Res<crate::view_native::DatRootRes>>,
+) {
+    let progress = super::lobby_dialog::lobby_text(
+        dat.as_deref(),
+        ffxi_dat::xistring::lobby_text::ACQUIRING_CHARACTER_LIST,
+        "Acquiring character list.",
+    );
     commands
         .spawn((
             CharCreateUiRoot,
@@ -748,20 +764,12 @@ pub(super) fn spawn_char_create_ui(mut commands: Commands, form: Res<CharCreateF
         ))
         .with_children(|parent| {
             parent.spawn((
-                Text::new(format!("Creating {name}...")),
+                Text::new(progress),
                 TextFont {
                     font_size: 20.0.into(),
                     ..default()
                 },
                 TextColor(Color::srgb(0.0, 1.0, 1.0)),
-            ));
-            parent.spawn((
-                Text::new("Name check + register-char in progress."),
-                TextFont {
-                    font_size: 12.0.into(),
-                    ..default()
-                },
-                TextColor(Color::srgb(0.6, 0.6, 0.6)),
             ));
         });
 }
@@ -1052,10 +1060,17 @@ pub(super) fn poll_char_delete_system(
     opened: Res<OpenedLobby>,
     creds: Res<Credentials>,
     mut form: ResMut<LoginForm>,
+    mut notice: ResMut<super::lobby_dialog::PendingLobbyNotice>,
+    dat: Option<Res<crate::view_native::DatRootRes>>,
 ) {
     match chan.rx.try_recv() {
         Ok(Ok(ok)) => {
             chars.0 = ok.handle.chars().to_vec();
+            if ok.handle.unused_content_ids() > 0 {
+                notice.0 = Some(super::lobby_dialog::PendingLobbyNotice::unused_content_ids(
+                    dat.as_deref(),
+                ));
+            }
 
             if let Ok(mut slot) = opened.0.lock() {
                 slot.handle = None;

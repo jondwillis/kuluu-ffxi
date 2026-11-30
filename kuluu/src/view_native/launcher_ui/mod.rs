@@ -13,6 +13,7 @@ mod common;
 mod dat_setup;
 mod footer;
 mod graphics;
+mod lobby_dialog;
 mod login;
 mod server_edit;
 mod server_select;
@@ -118,6 +119,8 @@ pub(crate) enum LauncherState {
     CharList,
 
     CharCreate,
+    /// `Register "<name>"` / `and begin play?`, Yes or No.
+    CharCreateConfirm,
 
     CharCreateInFlight,
 
@@ -126,6 +129,8 @@ pub(crate) enum LauncherState {
     CharDeleteConfirm,
     CharDeleteInFlight,
     ConnectInFlight,
+    /// An OK notice after the roster is fetched again.
+    LobbyNotice,
     LoginError,
 
     Done,
@@ -678,7 +683,7 @@ pub(crate) fn register(
     }
 
     app.add_sub_state::<LauncherState>()
-        .add_plugins(agreement::AgreementPlugin)
+        .add_plugins((agreement::AgreementPlugin, lobby_dialog::LobbyDialogPlugin))
         .insert_resource(form)
         .insert_resource(login::LoginUiDirty::default())
         .insert_resource(LoginErrorMsg::default())
@@ -1459,6 +1464,12 @@ mod tests {
             (LauncherState::Agreement, "as spawned", |w| {
                 run(w, agreement::spawn_ui)
             }),
+            (LauncherState::CharCreateConfirm, "as spawned", |w| {
+                run(w, lobby_dialog::spawn_register_prompt)
+            }),
+            (LauncherState::LobbyNotice, "as spawned", |w| {
+                run(w, lobby_dialog::spawn_notice)
+            }),
             (LauncherState::CharDeleteConfirm, "asking", |w| {
                 run(w, char_list::spawn_delete_confirm_ui);
                 run(w, char_list::delete_stage_ui_system)
@@ -1528,6 +1539,7 @@ mod tests {
         .insert_resource(server_version_check::ServerVersionStatus::default())
         .insert_resource(client_era_check::ClientEraStatus::default())
         .insert_resource(CharListData::default())
+        .insert_resource(lobby_dialog::PendingLobbyNotice::default())
         .insert_resource(DefaultCharName::default())
         .insert_resource(Credentials::default())
         .insert_resource(LauncherClients {

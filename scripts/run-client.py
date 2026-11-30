@@ -77,7 +77,7 @@ def main():
     parser.add_argument('--character', default=os.environ.get('KULUU_CHARACTER') or None, help='Select this exact character name (default: KULUU_CHARACTER); combine with --credentials for automatic login.')
     parser.add_argument('--menu-profile', choices=['baseline', 'enhanced'], default=os.environ.get('KULUU_MENU_PROFILE', 'enhanced'), help='Command menu composition; enhanced retains native Graphics/Debug access.')
     parser.add_argument('--graphics-profile', choices=['minimal-ui', 'saved'], default=os.environ.get('KULUU_VERIFICATION_GRAPHICS_PROFILE', 'minimal-ui'), help='minimal-ui isolates Reference Minimum graphics at 30 FPS; saved retains caller settings for matched graphics/timing tests.')
-    parser.add_argument('--no-accept-agreement', dest='accept_agreement', action='store_false', help='Show the user agreement after sign-in; by default it is accepted, as run-reference.py --accept-agreement does.')
+    parser.add_argument('--show-agreement', action='store_true', help='Show the user agreement after sign-in, as the reference does. Kuluu skips it by default.')
     parser.add_argument('--focus', action='store_true', default=os.environ.get('KULUU_LAUNCH_FOCUS') == '1', help='Let the window take keyboard focus at launch (default: KULUU_LAUNCH_FOCUS=1); it opens unfocused otherwise.')
     parser.add_argument('--ui-scale', type=float, default=1.0, help='UI Scale for the minimal-ui profile, 0.5 to 2.0 (default 1.0); for layout checks at another scale.')
     parser.add_argument('--fps-cap', type=int, default=int(os.environ.get('KULUU_VERIFICATION_FPS', '30')), help='Frame cap for the minimal-ui profile, 10 to 120 (default 30, or KULUU_VERIFICATION_FPS). Lower it for checks that do not depend on timing, motion, or frame pacing. Unfocused windows update at most 60 times a second.')
@@ -102,10 +102,10 @@ def main():
         parser.error('Game install not found; supply --game with your local FFXI directory.')
     env = os.environ.copy()
     env['KULUU_MENU_PROFILE'] = args.menu_profile
-    if args.accept_agreement:
-        env['KULUU_ACCEPT_AGREEMENT'] = '1'
+    if args.show_agreement:
+        env['KULUU_SHOW_AGREEMENT'] = '1'
     else:
-        env.pop('KULUU_ACCEPT_AGREEMENT', None)
+        env.pop('KULUU_SHOW_AGREEMENT', None)
     env['FFXI_DAT_PATH'] = str(args.game.resolve())
     env['KULUU_CERT_SPKI'] = spki.hex()
     env['KULUU_CERT_SHA256'] = hashlib.sha256(der).hexdigest()

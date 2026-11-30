@@ -5131,10 +5131,12 @@
   {
    "family": "access",
    "scenario": "Agreement screen with Accept and Decline (Decline exits)",
-   "status": "matched",
+   "status": "different",
    "evidence": "artifacts/parity-survey-61fc/w7/notes.md (ra1/a01.png, a02-03.png); Kuluu artifacts/agreement-kuluu-20261130 (01-05)",
-   "reason": "Same text, Accept and Decline, Escape keeps the screen, Accept reaches the character list, Decline exits the client (process gone, session cleared).",
-   "identity": "november"
+   "reason": "Kuluu has the matching screen (same text, Accept and Decline, Escape keeps it, Decline exits), but it is off by default; KULUU_SHOW_AGREEMENT=1 shows it. 2026-11-30 user direction: do not add the agreement back by default yet. Question for the user: should the baseline profile show it?",
+   "identity": "november",
+   "reason_class": "undecided",
+   "bead": "kuluu-next-7m8.27.3"
   },
   {
    "family": "access",
@@ -5187,32 +5189,28 @@
   {
    "family": "lobby",
    "scenario": "Create Character: final confirm 'Register \"<name>\" and begin play?' Yes/No, default No, No returns to the nation stage",
-   "status": "missing",
-   "bead": "kuluu-next-7m8.27.4",
-   "evidence": "artifacts/parity-survey-61fc/w17/notes.md",
+   "status": "matched",
+   "evidence": "artifacts/parity-survey-61fc/w17/notes.md; Kuluu artifacts/create-notice-kuluu-20261130 (03-confirm, 04-after-no, 09-yes-focus)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu submits creation at once with no final confirmation."
+   "reason": "Both show 'Register \"<name>\"' / 'and begin play?' (lobby table entries 175-176) with Yes and No, cursor on No. No returns to creation with every choice kept; Kuluu's single form stands in for the nation stage."
   },
   {
    "family": "lobby",
    "scenario": "Create Character: after Yes, 'Acquiring character list.' progress, 'Player data registered.' OK, then direct world entry in the chosen nation",
-   "status": "different",
-   "bead": "kuluu-next-7m8.27.4",
-   "evidence": "artifacts/parity-survey-61fc/w17/notes.md",
+   "status": "matched",
+   "evidence": "artifacts/parity-survey-61fc/w17/notes.md; Kuluu artifacts/create-notice-kuluu-20261130 (06/10-registered, 11-world)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu shows no registration notice and returns to its character list instead of entering the world."
+   "reason": "Kuluu: 'Acquiring character list.' (entry 8) while registering, 'Player data registered.' OK (entry 130), then direct world entry in the chosen nation (zone 231) with the server's 'Start Seekers of Adoulin?' prompt, as the reference. The progress line's live frame was not captured."
   },
   {
    "family": "lobby",
    "scenario": "Delete Character: real deletion sequence (Yes/No, hold-D Delete/Cancel, 24-second countdown, unused-options notice)",
    "status": "different",
    "bead": "kuluu-next-7m8.27.4",
-   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/f1.png f2.png f4.png f5.png f6.png; Kuluu artifacts/delete-flow-kuluu-20261130/02-12",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/f1.png f2.png f4.png f5.png f6.png; Kuluu artifacts/delete-flow-kuluu-20261130/02-12; Kuluu artifacts/create-notice-kuluu-20261130 (13-ask, 14-gate, 16-countdown, 17-unused-notice)",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-11-30: Kuluu now has the Yes/No step, the hold-D/L3 Delete/Cancel gate (Delete without the hold does nothing), and a live, cancellable countdown, which deletes at zero. Still differs: no post-delete unused-options notice, and the countdown start (27 s) is inferred, not observed."
+   "reason": "Kuluu now has every step: Yes/No, the hold-D/L3 Delete/Cancel gate, the cancellable countdown, and after the deletion the unused-options notice from lobby table entry 131 (shown when the account has unused content IDs). Still differs: the countdown starts at 27 s, inferred rather than observed; the reference frame f5 read 24 s about 3 s in."
   },
   {
    "family": "access",
