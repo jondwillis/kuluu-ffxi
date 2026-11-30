@@ -5137,10 +5137,10 @@
    "family": "world-render",
    "scenario": "Weather particles: snow and Blizzards",
    "status": "different",
-   "bead": "kuluu-next-fk50.83",
-   "evidence": "docs/weather-blizzards-byte-space-retrial-observations-20261129.json (artifacts/fk50.72-r27); earlier docs/weather-blizzards-paired-retrial-observations-20261129.json",
+   "bead": "kuluu-next-fk50.84",
+   "evidence": "docs/weather-blizzards-byte-space-retrial-observations-20261129.json (reference r27, artifacts/fk50.72-r27); Kuluu re-trial artifacts/retrial-3cb8/world-render/ (f5b2017e, offsets 11 and 22)",
    "reason_class": "needs-fix",
-   "reason": "Paired re-trial after the byte-space particle pass (Kuluu db4bd3bb, tree b46c5f83), Vana 10:01, same 0x057 offsets: settled p90 0.36-0.43 vs reference 0.27-0.40 (was 0.49-0.57), median 0.15-0.18 vs 0.08-0.11, snow min within 5 levels in 2 of 3 runs, colour within 5 levels. Sheet still too strong; run b overshoots just after the fade.",
+   "reason": "Paired re-trial 2026-11-29 (Kuluu f5b2017e, Rust d622d034, r27 procedure, same offsets 11 and 22): settled p90 0.45/0.36 vs reference 0.35/0.27, median 0.20/0.11 vs 0.11/0.08 (1.3-1.7x); snow min and colour within 5 levels. The settled sheet is still too strong.",
    "identity": "november"
   },
   {
