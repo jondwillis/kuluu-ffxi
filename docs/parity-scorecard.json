@@ -5643,31 +5643,28 @@
   {
    "family": "auction",
    "scenario": "Auction item menu: Bid dim state with no listing",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-g0ha",
-   "evidence": "Survey trials ref-sh3/nat-sh3 and ref-sh4/nat-sh4, 2026-11-12, November build; artifacts/parity-survey-20261111/sheets/a3.png, a5.png, n7.png",
-   "reason_class": "needs-fix",
-   "reason": "With no listing of the item the reference dims Bid and Enter does nothing; Kuluu keeps Bid bright and opens Price Set.",
+   "evidence": "artifacts/parity-survey-20261111/sheets/a3.png, a5.png, n7.png (reference); Kuluu 8cb41fac (commit 23728683 behaviour), baseline menu profile, Minimum graphics, Shadenative zone 230 auction via !ah, 2026-11-29; artifacts/56mk-3cb8/kuluu/ and kuluu-f2/ b1-b6, c4a, c4n",
+   "reason": "Re-trial: Bid is dim and Enter does nothing for a row with no listing; with one listing Bid is bright and opens Price Set, as in the reference.",
    "identity": "november"
   },
   {
    "family": "auction",
    "scenario": "Auction Price History: empty state",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-g0ha",
-   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-g0ha)",
-   "reason_class": "needs-fix",
-   "reason": "Reference Price History with no sales shows the pink line 'No applicable entries.' and keeps the item description box; Kuluu shows a header with no empty-state line and no description box.",
+   "evidence": "artifacts/parity-survey-20261111/pairs/sh3-62.png, sheets/a5.png (reference); Kuluu 8cb41fac (commit 23728683 behaviour), baseline menu profile, Minimum graphics, Shadenative zone 230 auction via !ah, 2026-11-29; artifacts/56mk-3cb8/kuluu/ and kuluu-f2/ b5-b6",
+   "reason": "Re-trial: empty Price History shows only the pink 'No applicable entries.' with the item card below, as in the reference.",
    "identity": "november"
   },
   {
    "family": "auction",
    "scenario": "Auction side menu frame titles",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-g0ha",
-   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-g0ha)",
-   "reason_class": "needs-fix",
-   "reason": "Reference keeps the frame title 'Auction' on every side menu; Kuluu shows the category name ('Weapons', 'Food') or no title.",
+   "evidence": "ref-sh3 sheets/sh3-56.png, a5.png (reference); Kuluu 8cb41fac (commit 23728683 behaviour), baseline menu profile, Minimum graphics, Shadenative zone 230 auction via !ah, 2026-11-29; artifacts/56mk-3cb8/kuluu/ and kuluu-f2/ b1-b3",
+   "reason": "Re-trial: every side menu, the item menu and Sort are titled 'Auction', as in the reference.",
    "identity": "november"
   },
   {
@@ -5709,11 +5706,10 @@
   {
    "family": "auction",
    "scenario": "Auction fee chat line while the fee prompt is open",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-3ke",
-   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-3ke)",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints 'You have to pay a transaction fee of N gil.' when the fee prompt opens; Kuluu prints the fee line only after the listing is placed.",
+   "evidence": "artifacts/parity-survey-20261111/pairs/sh3-64.png and docs/craft-commerce-paired-observations-20261128.json case ah-limit (reference); Kuluu 8cb41fac (commit 23728683 behaviour), baseline menu profile, Minimum graphics, Shadenative zone 230 auction via !ah, 2026-11-29; artifacts/56mk-3cb8/kuluu/ and kuluu-f2/ h3, s6, c1vw-sheet",
+   "reason": "Re-trial: the fee line prints once as the fee prompt opens, again on each repeated quote, and not at placement, as in the reference.",
    "identity": "november"
   },
   {
@@ -10859,10 +10855,10 @@
    "family": "auction",
    "scenario": "Price Set history panel text with no history",
    "status": "different",
-   "bead": "kuluu-next-g0ha",
+   "bead": "kuluu-next-56mk.7",
    "evidence": "ref-sh76/nat-sh76 pairs/ah-a..ah-n",
    "reason_class": "needs-fix",
-   "reason": "Reference Price Set history panel reads 'No applicable entries.' with no history; Kuluu shows no empty-state text.",
+   "reason": "Reference Price Set history panel reads only 'No applicable entries.' with no title or header; Kuluu 8cb41fac keeps the 'Price History' title and 'Category : Item' header in Price Set (artifacts/56mk-3cb8/kuluu/h2.png).",
    "identity": "november"
   },
   {
@@ -14274,12 +14270,11 @@
   {
    "family": "auction",
    "scenario": "Auction Price History: item description below loaded sales",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-g0ha",
-   "evidence": "docs/auction-stack-observations-20261122.json",
+   "evidence": "docs/auction-stack-observations-20261122.json (reference single/stack history); Kuluu 8cb41fac (commit 23728683 behaviour), baseline menu profile, Minimum graphics, Shadenative zone 230 auction via !ah, 2026-11-29; artifacts/56mk-3cb8/kuluu/ and kuluu-f2/ c4b, c4i",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "The reference shows a card below the list with item icon, name and description. Kuluu embeds the item name above the loaded rows."
+   "reason": "Re-trial: loaded single and stack histories show the sales rows with the icon, name and description card below, as in the reference."
   },
   {
    "family": "auction",
@@ -16615,12 +16610,11 @@
   {
    "family": "auction",
    "scenario": "Auction listing limit: eighth listing refusal line",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-56mk.2",
-   "evidence": "docs/craft-commerce-paired-observations-20261128.json case ah-limit; artifacts/survey-8409-j/cases/ah-limit-yes, ah-limit-result",
+   "evidence": "docs/craft-commerce-paired-observations-20261128.json case ah-limit, artifacts/survey-8409-j/cases/ah-limit-result2/r.png (reference); Kuluu 8cb41fac (commit 23728683 behaviour), baseline menu profile, Minimum graphics, Shadenative zone 230 auction via !ah, 2026-11-29; artifacts/56mk-3cb8/kuluu/ and kuluu-f2/ t2, c2c-sheet, c2e",
    "identity": "november",
-   "reason": "Reference prints 'Failed to place merchandise on auction.' (mode 121) after Yes; Kuluu prints nothing. Gil is unchanged in both.",
-   "reason_class": "needs-fix"
+   "reason": "Re-trial: fee line then 'Failed to place merchandise on auction.' in mode 121 colour, gil and inventory unchanged, return to the Auction root with Sell focused, as in the reference."
   },
   {
    "family": "craft",
