@@ -34,6 +34,50 @@ use crate::snapshot::SceneState;
 
 use super::style::{MAP_BACKDROP_ALPHA, MAP_IMAGE_ALPHA};
 
+/// The full Map window: its entities and every system that draws or lays it
+/// out. `HudPlugin` keeps the shared map-screen state (`MapScreenState`,
+/// `MapMarkers`, `ViewedMap`, `MapView`, the Change Map catalog) and its two
+/// state systems, the reset on open and the catalog refresh. Input, slash
+/// commands and marker persistence therefore still work when this plugin is
+/// omitted; the map then opens with nothing drawn.
+pub struct MapScreenPresentationPlugin {
+    spawn_schedule: bevy::ecs::schedule::InternedScheduleLabel,
+}
+
+impl MapScreenPresentationPlugin {
+    /// `schedule` spawns the window; the host despawns `InGameEntity` roots.
+    pub fn new(schedule: impl bevy::ecs::schedule::ScheduleLabel) -> Self {
+        Self {
+            spawn_schedule: schedule.intern(),
+        }
+    }
+}
+
+impl Plugin for MapScreenPresentationPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(self.spawn_schedule, spawn_map_screen)
+            .add_systems(
+                Update,
+                (
+                    load_viewed_map,
+                    update_map_view,
+                    update_map_screen_image,
+                    update_map_screen_markers
+                        .after(crate::hud::widescan_tracking::WideScanTrackingSet),
+                    update_map_widescan_dots.after(update_map_view),
+                    update_map_placed_markers,
+                    update_map_self_marker,
+                    animate_map_self_marker,
+                    update_map_panel,
+                    update_map_marker_menu,
+                    update_map_side_menu,
+                    publish_stop_tracking_prompt,
+                    update_map_no_map_stamp.after(crate::minimap::retail::MapOwnershipSet),
+                ),
+            );
+    }
+}
+
 /// Blank parchment the Map window shows without the zone's map key item. It is
 /// the plain-parchment reading of [`MAP_IMAGE_ALPHA`] over the scrim, so the
 /// window keeps its tone with or without a map
