@@ -2240,12 +2240,11 @@
   {
    "family": "menu",
    "scenario": "Waypoint (Lower Jeuno): destination cost suffix ('(15 units)')",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.2",
-   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/wp6-crop.png",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/wp6-crop.png (reference); Kuluu c7589f8a (HEAD 32e0f548), baseline menu profile, 2026-11-30, artifacts/retrial-3cb8/event-text/ 13-wp-menu.png, 14-wp-dest.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prints '(15 unit[/s])'; the reference resolves the plural to '(15 units)'."
+   "reason": "Re-trial: 'Platea Triumphus (COU Co.). (15 units)' and the Kinetic Units header match the reference."
   },
   {
    "family": "menu",
@@ -2274,12 +2273,11 @@
   {
    "family": "menu",
    "scenario": "Waypoint: Kinetic Unit cost and expended lines resolve the plural ('(15 units)', 'You have expended 15 kinetic units ...')",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.2",
-   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/wp4.png wp6.png wa2-crop.png",
+   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/wp4.png wp6.png wa2-crop.png (reference); Kuluu c7589f8a (HEAD 32e0f548), baseline menu profile, 2026-11-30, artifacts/retrial-3cb8/event-text/ 17-wp-expended.png, 19-wa-menu.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prints 'unit[/s]' in the destination list, the expended message and the Adoulin menu; the reference prints 'units'."
+   "reason": "Re-trial: 'You have expended 15 kinetic units and will be transported to another locale.' and '(15 units)' match the reference."
   },
   {
    "family": "render",
@@ -2344,12 +2342,11 @@
   {
    "family": "social",
    "scenario": "Unity: NPC greeting below 10 records (Urbiolaine event 3528)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.2",
-   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/un4.png",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/un4.png (reference); Kuluu c7589f8a (HEAD 32e0f548), baseline menu profile, 2026-11-30, artifacts/retrial-3cb8/event-text/ 23-unity-adv.png (event 3528 started by GM exec)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prints 'objective[/s]' where the reference resolves 'objectives'; other lines and speaker match."
+   "reason": "Re-trial: the three greeting lines with 'objectives' match the reference wording and order."
   },
   {
    "family": "social",
@@ -2891,11 +2888,10 @@
   {
    "family": "instances",
    "scenario": "Forced Leujaoam Cleansing start: mission name and minutes",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.4",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/in1.png",
-   "reason_class": "needs-fix",
-   "reason": "With !instance 6900 both enter Leujaoam Sanctum; Kuluu prints 'Commencing !' and '30 [minute/minutes]'. Natural Runic Portal admission was not exercised.",
+   "evidence": "artifacts/parity-survey-61fc/w4/pairs/in1.png (reference); Kuluu c7589f8a (HEAD 32e0f548) artifacts/retrial-3cb8/event-text/01-inst.png",
+   "reason": "Re-trial: 'Commencing Leujaoam Cleansing!', 'Objective: Remove all threats' and 'You have 30 minutes (Earth time) to complete this mission.' match the reference text, order and colour.",
    "identity": "november"
   },
   {
@@ -9920,12 +9916,11 @@
   {
    "family": "content",
    "scenario": "Forced Charming Trio win: clear-time plural",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.2",
-   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/bf-win.png, artifacts/parity-survey-61fc/w8/pairs/bg6-5.png, artifacts/parity-survey-61fc/w8/pairs/bf4.png, artifacts/parity-survey-61fc/w8/pairs/bg5-1.png, artifacts/parity-survey-61fc/w8/pairs/bg4.png",
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/bf-win.png, artifacts/parity-survey-61fc/w8/pairs/bg6-5.png, artifacts/parity-survey-61fc/w8/pairs/bf4.png, artifacts/parity-survey-61fc/w8/pairs/bg5-1.png, artifacts/parity-survey-61fc/w8/pairs/bg4.png (reference); Kuluu c7589f8a (HEAD 32e0f548), baseline menu profile, 2026-11-30, artifacts/retrial-3cb8/event-text/ 44-strip.png, 61-strip.png (event 32001 started by GM exec)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Balga's Dais, Cloudy Orb traded to the Burning Circle, Charming Trio entered in both, won by '!exec player:getBattlefield():win()'. After event 32001 both show clear time 36 and the same record-broken line in order, then warp out. Reference renders 'seconds'; Kuluu renders 'second[/s]'. Neither client shows a record at the entry menu or entry cutscene."
+   "reason": "Re-trial: 'Battlefield clear time: 36 seconds!', the record line, and '9 minutes, 37 seconds!' match the reference forms."
   },
   {
    "family": "content",
@@ -10120,12 +10115,11 @@
   {
    "family": "content",
    "scenario": "Login Campaign: Greeter Moogle greeting and menus (What can I assist you with?, View which item?)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.2",
-   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/gm11.png gm12.png gm16.png",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/gm11.png gm12.png gm16.png (reference); Kuluu c7589f8a (HEAD 32e0f548), baseline menu profile, 2026-11-30, artifacts/retrial-3cb8/event-text/ 31-gm-a.png to 37-gm-end.png (event 806 with GM-staged campaign)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Rows and lines match; Kuluu prints 'pt[/s]' and 'point[/s]' where the reference resolves 'pts.' and 'points'."
+   "reason": "Re-trial: greeting, 'What can I assist you with? (500 pts.)', 'View which item?' and 'Proceed with exchange?' with No selected match the reference wording and order."
   },
   {
    "family": "content",
@@ -10194,7 +10188,7 @@
    "family": "content",
    "scenario": "Magian Moogle greeting",
    "status": "different",
-   "bead": "kuluu-next-yxn4.4",
+   "bead": "kuluu-next-yxn4.41",
    "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/mg1.png, artifacts/parity-survey-61fc/w4/pairs/mg5.png",
    "reason_class": "needs-fix",
    "reason": "Kuluu prints '[his/her]' instead of 'his'.",
@@ -13037,11 +13031,10 @@
   {
    "family": "status",
    "scenario": "Asrahd’s Sanction bonus menu resolves the credit unit",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.2",
-   "evidence": "artifacts/parity-survey-e366m/b15 (r1/e4.png,e6.png vs n2/e4.png,e6.png); reference pin 4cb22de game 30261102_0 baseline; Kuluu HEAD 48f29599",
-   "reason": "Asrahd event 630 (Whitegate, wildcat badge key item, option 'Not now' that grants free Sanction): Kuluu renders the event menu and grants the effect with the same chat line 'You have received the Empire's Sanction.' and an icon (first Kuluu attempt returned the refusal line only because the Kuluu character was not GM and the key item was never granted; fixed by gmlevel 5). Differences: query title shows unresolved marker 'Choose a bonus for 100 [credit/credits]?' versus 'credits'; effect icon lacks the '2h' countdown (owned by kuluu-next-7m8.9.15.1). Sigil and Ionis grants not run.",
-   "reason_class": "needs-fix",
+   "evidence": "artifacts/parity-survey-e366m/b15 (r1/e4.png,e6.png vs n2/e4.png,e6.png); reference pin 4cb22de game 30261102_0 baseline; Kuluu HEAD 48f29599 (reference); Kuluu c7589f8a (HEAD 32e0f548), baseline menu profile, 2026-11-30, artifacts/retrial-3cb8/event-text/ 54-asr3.png (event 630 started by GM exec)",
+   "reason": "Re-trial: 'Choose a bonus for 100 credits?' with Not now./Regen./Refresh. and the preceding lines match r1/e4.png.",
    "identity": "november"
   },
   {
@@ -13433,11 +13426,10 @@
   {
    "family": "content",
    "scenario": "Battlefield solo K.O. warning: minute plural",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.2",
-   "evidence": "artifacts/parity-survey-e366p/b18/pairs/tu1-tu14.png, ko38.png, ref-chatlog-b18.json and nat-chatlog-b18.json; ref2 and nat2 identities",
-   "reason": "Both displayed the three-minute wipe warning; Kuluu rendered 3 minute[/s] where the reference displayed 3 minutes.",
-   "reason_class": "needs-fix",
+   "evidence": "artifacts/parity-survey-e366p/b18/pairs/tu1-tu14.png, ko38.png, ref-chatlog-b18.json and nat-chatlog-b18.json; ref2 and nat2 identities (reference); Kuluu c7589f8a (HEAD 32e0f548), baseline menu profile, 2026-11-30, artifacts/retrial-3cb8/event-text/ 62c.png (server messageSpecial THE_PARTY_WILL_BE_REMOVED)",
+   "reason": "Re-trial: '... after 3 minutes, the party will be removed from the battlefield.' matches ref-chatlog-b18.json; the singular was not exercised.",
    "identity": "november"
   },
   {
@@ -14202,12 +14194,11 @@
   {
    "family": "transport",
    "scenario": "Regional teleport: inflect the conquest-point unit in the price quote",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.2",
-   "evidence": "docs/outpost-teleport-observations-20261122.json",
+   "evidence": "docs/outpost-teleport-observations-20261122.json (reference); Kuluu c7589f8a (HEAD 32e0f548), baseline menu profile, 2026-11-30, artifacts/retrial-3cb8/event-text/ 70-jv1.png, 71-2.png, 72-now.png",
    "identity": "november",
-   "reason": "The reference displayed 30 conquest points. Kuluu displayed 30 conquest [point/points] at the same fee. The existing shared NPC event-text handoff covers parameter-selected alternatives. See the cp-quote and cp-pay pairs.",
-   "reason_class": "needs-fix"
+   "reason": "Re-trial: '... You will require 300 gil or 30 conquest points to teleport.' and the menu match outpost-568a/r-cp-quote.png."
   },
   {
    "family": "trade",
@@ -14667,7 +14658,7 @@
    "family": "npc",
    "scenario": "Lucky Roll: resolve Mileon’s gendered greeting",
    "status": "different",
-   "bead": "kuluu-next-yxn4.4",
+   "bead": "kuluu-next-yxn4.41",
    "evidence": "artifacts/dice-games-568a/trial.json and r-greeting.png/k-greeting.png.",
    "reason_class": "needs-fix",
    "reason": "On the matched Rabao fixture the reference addresses the character as mister. Kuluu shows the literal alternative [mister/lady].",
