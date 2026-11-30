@@ -350,8 +350,6 @@ impl Plugin for HudPlugin {
             // The list cursor row's slot focus and side pointer.
             list_view::ListCursorPlugin,
             item_grid::StackCountArtPlugin,
-            treasure_roll::TreasureRollPlugin,
-            treasure_window::TreasureWindowPlugin,
         ));
         // The menu toggles this preference with or without the indicator plugin.
         app.init_resource::<network_status::NetStatusVisible>();

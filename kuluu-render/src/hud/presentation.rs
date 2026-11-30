@@ -12,7 +12,7 @@ use bevy::prelude::*;
 use crate::hud::{
     auction, chat_mode_label, death_prompt, delivery, dialog, equipment_screen, item_screen,
     key_item_window, menu_help_bar, navigation_hud, network_status, party_frame, party_member_list,
-    shop, status_sidebar, target_panel, yes_no_prompt,
+    shop, status_sidebar, target_panel, treasure_roll, treasure_window, yes_no_prompt,
 };
 
 /// The HUD's panel and window presentation plugins, each spawning on one
@@ -55,7 +55,9 @@ impl PluginGroup for HudPresentationPlugins {
             .add(shop::ShopPresentationPlugin::new(s))
             .add(dialog::DialogPresentationPlugin::new(s))
             .add(target_panel::TargetPanelPlugin::new(s))
-            .add(party_frame::PartyFramePlugin::new(s));
+            .add(party_frame::PartyFramePlugin::new(s))
+            .add(treasure_window::TreasureWindowPlugin)
+            .add(treasure_roll::TreasureRollPlugin);
         #[cfg(feature = "enhanced-treasure-list")]
         let group = group.add(crate::hud::treasure_pool::TreasurePoolListPlugin::new(s));
         #[cfg(feature = "enhanced-item-bag-tabs")]
@@ -125,6 +127,31 @@ mod tests {
         without::<target_panel::TargetPanelPlugin>("spawn_target_panel");
         without::<navigation_hud::NavigationHudPlugin>("fill_compass_clock_cluster");
         without::<party_frame::PartyFramePlugin>("spawn_party_frames");
+    }
+
+    /// The treasure decision window and the roll column are members too and
+    /// can be omitted alone.
+    #[test]
+    fn the_treasure_members_can_be_omitted_alone() {
+        let mut app = hud_app();
+        app.add_plugins(HudPresentationPlugins::new(Startup));
+        assert_eq!(
+            systems_named(&mut app, Update, "present_decision_window"),
+            1
+        );
+        assert_eq!(systems_named(&mut app, Update, "update_roll_cells"), 1);
+
+        let mut app = hud_app();
+        app.add_plugins(
+            HudPresentationPlugins::new(Startup)
+                .build()
+                .disable::<treasure_window::TreasureWindowPlugin>(),
+        );
+        assert_eq!(
+            systems_named(&mut app, Update, "present_decision_window"),
+            0
+        );
+        assert_eq!(systems_named(&mut app, Update, "update_roll_cells"), 1);
     }
 
     /// The baseline spawners add the whole group once.
