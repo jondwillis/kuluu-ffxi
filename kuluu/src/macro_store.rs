@@ -201,9 +201,13 @@ pub struct MacroStorePlugin;
 
 impl Plugin for MacroStorePlugin {
     fn build(&self, app: &mut App) {
+        // Save before a character switch reloads the library, so edits made
+        // in the frame of the switch land in the previous character's folder.
         app.init_resource::<MacroLibrary>().add_systems(
             Update,
-            (sync_macro_library, save_dirty_sets).run_if(has_dat_root),
+            (save_dirty_sets, sync_macro_library)
+                .chain()
+                .run_if(has_dat_root),
         );
     }
 }
