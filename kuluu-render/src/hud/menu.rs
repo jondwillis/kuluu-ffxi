@@ -1693,15 +1693,10 @@ pub fn item_action_rows(
         item_no != ffxi_proto::map::GIL_ITEM_NO && !slot.locked && container != c::LOC_TEMPITEMS;
     if movable {
         let equipable = ffxi_vocab::equip_info::lookup(item_no).is_some();
-        for dest in crate::hud::item_screen::accessible_containers(snap) {
-            if dest == container || dest == c::LOC_TEMPITEMS || (c::is_wardrobe(dest) && !equipable)
-            {
-                continue;
-            }
-            // The reference Item box offers Use and Drop only outside the Mog
-            // House; the transfer rows belong to
-            // the Mog House storage feature.
-            if snap.myroom.is_none() && dest != c::LOC_INVENTORY {
+        let access = crate::hud::item_container_access::ContainerAccess::from_snapshot(snap);
+        for route in access.routes() {
+            let dest = route.id;
+            if dest == container || !route.can_receive(equipable) {
                 continue;
             }
             // 0x029 item-move: recycle-bin items only come back out to the
@@ -3242,6 +3237,27 @@ mod tests {
             [ITEM_ACTION_USE, ITEM_ACTION_DROP],
             "{rows:?}"
         );
+    }
+
+    #[test]
+    fn visitor_mog_house_item_box_offers_use_and_drop_only() {
+        use ffxi_proto::map::container as c;
+        let mut snap = mh_snapshot();
+        snap.mh_guest = Some(true);
+        let rows = item_action_rows(&snap, c::LOC_INVENTORY, 1, 4509);
+        assert_eq!(labels(&rows), [ITEM_ACTION_USE, ITEM_ACTION_DROP], "{rows:?}");
+    }
+
+    #[test]
+    fn own_mog_house_item_box_follows_container_capacity() {
+        use ffxi_proto::map::container as c;
+        let mut snap = mh_snapshot();
+        snap.mh_guest = Some(false);
+        let rows = item_action_rows(&snap, c::LOC_INVENTORY, 1, 4509);
+        assert!(rows.iter().any(|r| r.label == "Put in Mog Safe"), "{rows:?}");
+        snap.containers.retain(|v| v.id != c::LOC_MOGSAFE);
+        let rows = item_action_rows(&snap, c::LOC_INVENTORY, 1, 4509);
+        assert!(!rows.iter().any(|r| r.label == "Put in Mog Safe"), "{rows:?}");
     }
 
     #[test]
