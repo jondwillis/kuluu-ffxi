@@ -16958,6 +16958,14 @@
    "reason_class": "needs-fix"
   },
   {
+   "family": "targeting",
+   "scenario": "Talking to an NPC drops the target; the next confirm reselects that NPC without talking, the one after talks",
+   "status": "matched",
+   "evidence": "reference artifacts/target-talkend-mini-20261130/ (frames 10-28) and artifacts/waypoint-retrial-mini-20261130/ref/03-talk1.png ; Kuluu artifacts/target-talkend-kuluu-20261130/01-f8.png .. 05-talk2.png",
+   "reason": "Reference (pin 4cb22de, game 30261102_0, baseline; Shadecheck, Bastok Mines; Waypoint attune in Western Adoulin): talk-only, shop, choice-menu and message-only talks all drop the Target panel at the talk, keep it clear after the event, and the next Enter reselects the NPC without talking. Kuluu re-trial 2026-11-30 by mini-implement-6c30 (main b81287d2, baseline, 15 FPS, Lobbymithk with Rumoie in Southern San d'Oria, a dialogue and choice event): target id cleared at the talk and after the event, Enter reselected Rumoie with no talk, the next Enter talked. Unobserved in both: events ended by walking away or zoning, trade and key-item events.",
+   "identity": "november"
+  },
+  {
    "family": "movement",
    "scenario": "Auto-run on the compact keyboard: S stops, W continues, menu and chat keep it, Heal stops it",
    "status": "matched",
