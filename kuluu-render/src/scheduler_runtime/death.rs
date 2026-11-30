@@ -96,12 +96,22 @@ pub(super) fn dispatch_death_transitions(
             _ => None,
         })
         .collect();
-    let health: HashMap<_, _> = state
+    let mut health: HashMap<_, _> = state
         .snapshot
         .entities
         .iter()
         .map(|entity| (entity.id, entity.hp_pct.map(|hp| hp == 0)))
         .collect();
+    // The local player's entity hp_pct can stay stale through a K.O., so its life follows
+    // the published K.O. state that also drives its pose and the K.O. music. Without this a
+    // K.O. with no Defeated action result, such as a GM `!hp 0`, would never start `dead`
+    // and its `vded` death voice.
+    if let Some(self_id) = state.snapshot.self_char_id {
+        health.insert(
+            self_id,
+            Some(crate::snapshot::self_knocked_out(&state.snapshot)),
+        );
+    }
     transitions
         .lives
         .retain(|entity, _| q_world.get(*entity).is_ok());
@@ -304,5 +314,259 @@ mod tests {
         let mut notified = Life::default();
         notified.observe(Some(true), true);
         assert!(notified.pending);
+    }
+
+    const SELF_ID: u32 = 10;
+    /// The Hume male `vded` voices: ded1, ded2 and ded3 name se501014..se501016.
+    const DEATH_VOICES: [([u8; 4], u32); 3] =
+        [(*b"ded1", 501014), (*b"ded2", 501015), (*b"ded3", 501016)];
+    const VOICE_FRAME: u32 = 1;
+    const STEP_SECS: f32 = 1.0 / 30.0;
+
+    fn stage(
+        frame: u32,
+        kind: ffxi_dat::scheduler::StageKind,
+        raw_type: u8,
+        id: [u8; 4],
+    ) -> ffxi_dat::scheduler::TimedStage {
+        ffxi_dat::scheduler::TimedStage {
+            frame,
+            stage: ffxi_dat::scheduler::SchedulerStage {
+                hand_off_to: None,
+                animation_mode: None,
+                hand: None,
+                stage_words: ffxi_dat::scheduler::SYNTHESIZED_STAGE_WORDS,
+                kind,
+                raw_type,
+                delay_frames: 0,
+                duration_frames: 0,
+                id,
+                max_loops: 0,
+                transition_in: 0,
+                transition_out: 0,
+                random_group: None,
+                local_dir: ffxi_dat::scheduler::NO_LOCAL_DIR,
+                model_transform: None,
+                follow_points: None,
+                screen_color: None,
+                actor_fade: None,
+                idle_transition_time: None,
+                flinch_duration: None,
+                defend_pose: None,
+                model_visibility: None,
+                actor_rotation: None,
+                turn_toward_step_degrees: None,
+                spell_effect: None,
+                sound_range: None,
+                control_flow: None,
+            },
+        }
+    }
+
+    /// The shape of the PC skeleton DAT `dead` routine: it starts the face DAT's `vded` at frame
+    /// 0 beside the collapse, and `vded` picks one voice from a random block on frame 1.
+    fn self_death_routines() -> HashMap<ffxi_dat::datid::DatId, ffxi_dat::scheduler::Scheduler> {
+        use ffxi_dat::scheduler::{Scheduler, StageKind};
+        let mut voices: Vec<_> = DEATH_VOICES
+            .iter()
+            .map(|(name, _)| {
+                let mut voice = stage(VOICE_FRAME, StageKind::SoundOnCaster, 0x0A, *name);
+                voice.stage.random_group = Some(0);
+                voice
+            })
+            .collect();
+        voices.push(stage(VOICE_FRAME, StageKind::Unknown, 0x00, [0; 4]));
+        let dead = Scheduler {
+            name: *b"dead",
+            stages: vec![
+                stage(0, StageKind::SubRoutine, 0x57, *b"vded"),
+                stage(92, StageKind::DisplayDead, 0x78, [0; 4]),
+                stage(118, StageKind::Unknown, 0x00, [0; 4]),
+            ],
+        };
+        let vded = Scheduler {
+            name: *b"vded",
+            stages: voices,
+        };
+        [dead, vded]
+            .into_iter()
+            .map(|s| (ffxi_dat::datid::DatId::from_name(&s.name), s))
+            .collect()
+    }
+
+    #[derive(Resource, Default)]
+    struct Heard(Vec<(f32, u32)>);
+
+    fn hear(
+        time: Res<Time>,
+        mut reader: MessageReader<crate::audio::SfxEvent>,
+        mut heard: ResMut<Heard>,
+    ) {
+        let now = time.elapsed_secs();
+        heard.0.extend(reader.read().map(|ev| (now, ev.se_id)));
+    }
+
+    /// The local player alive, with its render actor carrying the death routines and the face
+    /// SEPs, plus the K.O. music owner beside the death admission.
+    fn self_death_app() -> (App, Entity) {
+        let mut app = App::new();
+        app.init_resource::<crate::snapshot::SceneState>()
+            .init_resource::<crate::snapshot::EventLog>()
+            .init_resource::<ActionDatCache>()
+            .init_resource::<Time>()
+            .init_resource::<Heard>()
+            .init_resource::<crate::audio::BgmPlaybackState>()
+            .insert_resource(crate::vana_time::VanaClock::anchored_at_hour(12.0))
+            .add_message::<super::super::SchedulerStageEvent>()
+            .add_message::<super::super::CutsceneMotionDone>()
+            .add_message::<crate::audio::SfxEvent>()
+            .add_systems(
+                Update,
+                (
+                    dispatch_death_transitions,
+                    super::super::tick_active_schedulers,
+                    super::super::dispatch_sound_stages,
+                    hear,
+                    crate::audio::derive_bgm_playback_state,
+                )
+                    .chain(),
+            );
+        let seps = DEATH_VOICES
+            .iter()
+            .map(|&(name, se_id)| {
+                (
+                    name,
+                    ffxi_dat::sep::Sep {
+                        name,
+                        se_id,
+                        flags: 0,
+                    },
+                )
+            })
+            .collect();
+        let wire = app
+            .world_mut()
+            .spawn((
+                WorldEntity {
+                    id: SELF_ID,
+                    act_index: SELF_ID as u16,
+                    kind: kuluu_snapshot::EntityKind::Pc,
+                },
+                Transform::default(),
+                super::super::ActionAssets {
+                    seps,
+                    ..Default::default()
+                },
+            ))
+            .id();
+        app.world_mut().spawn((
+            ChildOf(wire),
+            crate::ffxi_actor_render::render_actor_with_routines_for_test(
+                SELF_ID,
+                self_death_routines(),
+            ),
+        ));
+        let snapshot = &mut app
+            .world_mut()
+            .resource_mut::<crate::snapshot::SceneState>()
+            .snapshot;
+        snapshot.self_char_id = Some(SELF_ID);
+        snapshot.entities = vec![wire_actor(SELF_ID, 100)];
+        step(&mut app, 0.0);
+        (app, wire)
+    }
+
+    fn step(app: &mut App, secs: f32) {
+        app.world_mut()
+            .resource_mut::<Time>()
+            .advance_by(std::time::Duration::from_secs_f32(secs));
+        app.update();
+    }
+
+    fn publish_ko(app: &mut App, knocked_out: bool) {
+        app.world_mut()
+            .resource_mut::<crate::snapshot::SceneState>()
+            .snapshot
+            .death_homepoint_secs = knocked_out.then_some(3599);
+    }
+
+    fn voices_heard(app: &App) -> Vec<(f32, u32)> {
+        app.world()
+            .resource::<Heard>()
+            .0
+            .iter()
+            .copied()
+            .filter(|(_, se_id)| DEATH_VOICES.iter().any(|&(_, voice)| voice == *se_id))
+            .collect()
+    }
+
+    /// A K.O. with no Defeated result (a GM `!hp 0`) leaves the self entity's hp_pct at 100;
+    /// the published K.O. still starts `dead`, so one death voice plays on the next routine
+    /// frame and the K.O. music follows its fixed wait. Each offset is measured from the
+    /// K.O. state independently.
+    #[test]
+    fn a_published_self_ko_plays_one_death_voice_before_the_ko_music() {
+        let (mut app, _) = self_death_app();
+        let ko_at = app.world().resource::<Time>().elapsed_secs();
+        publish_ko(&mut app, true);
+        step(&mut app, 0.0);
+        let mut music_at = None;
+        for _ in 0..90 {
+            step(&mut app, STEP_SECS);
+            if music_at.is_none()
+                && app
+                    .world()
+                    .resource::<crate::audio::BgmPlaybackState>()
+                    .dead
+            {
+                music_at = Some(app.world().resource::<Time>().elapsed_secs());
+            }
+        }
+        let voices = voices_heard(&app);
+        assert_eq!(voices.len(), 1, "one voice for one K.O.: {voices:?}");
+        let voice_offset = voices[0].0 - ko_at;
+        assert!(
+            voice_offset <= VOICE_FRAME as f32 / super::super::ROUTINE_FPS + STEP_SECS,
+            "the voice lands with the K.O. state, not {voice_offset} s later"
+        );
+        let music_offset = music_at.expect("K.O. music") - ko_at;
+        let delay = crate::audio::DEFEAT_MUSIC_DELAY_SECS;
+        assert!(
+            (delay - 1e-3..=delay + STEP_SECS + 1e-3).contains(&music_offset),
+            "the K.O. music waits its own delay: {music_offset} s"
+        );
+    }
+
+    /// A revive or a despawn (zone change, disconnect) that lands before the voice frame stops
+    /// the `dead` routine, so its voice never plays.
+    #[test]
+    fn a_revive_or_despawn_before_the_voice_frame_cancels_the_voice() {
+        for despawn in [false, true] {
+            let (mut app, wire) = self_death_app();
+            publish_ko(&mut app, true);
+            step(&mut app, 0.0);
+            assert!(
+                app.world()
+                    .get::<super::super::ActiveSchedulers>(wire)
+                    .and_then(|s| s.remaining_frames_named(b"dead"))
+                    .is_some(),
+                "the K.O. starts `dead` on the self"
+            );
+            if despawn {
+                app.world_mut().entity_mut(wire).despawn();
+            } else {
+                publish_ko(&mut app, false);
+                step(&mut app, 0.0);
+                assert!(app
+                    .world()
+                    .get::<super::super::ActiveSchedulers>(wire)
+                    .and_then(|s| s.remaining_frames_named(b"dead"))
+                    .is_none());
+            }
+            for _ in 0..30 {
+                step(&mut app, STEP_SECS);
+            }
+            assert!(voices_heard(&app).is_empty(), "despawn={despawn}");
+        }
     }
 }

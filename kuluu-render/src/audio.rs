@@ -416,8 +416,9 @@ pub fn derive_bgm_playback_state(
     let in_mog_house = snap.myroom.is_some();
 
     let icons = &snap.status_icons;
-    let dead =
-        snap.death_homepoint_secs.is_some() || self_entity.map(|e| e.is_dead()).unwrap_or(false);
+    // The same K.O. state poses the self and starts its `dead` routine and death voice
+    // (scheduler_runtime/death.rs), so the music wait and the voice share one time zero.
+    let dead = crate::snapshot::self_knocked_out(snap);
     let dead_for = if dead {
         let since = *dead_since.get_or_insert(time.elapsed_secs());
         time.elapsed_secs() - since
@@ -912,8 +913,11 @@ pub fn play_sfx_system(
     if events.is_empty() {
         return;
     }
+    // A muted run still records each request, so a silent verification run keeps its cue log.
     if mute.sfx {
-        for _ in events.read() {}
+        for ev in events.read() {
+            info!(target: "audio::sfx", se_id = ev.se_id, muted = true, "sfx requested");
+        }
         return;
     }
     let Some(install) = slots.install_root.clone() else {

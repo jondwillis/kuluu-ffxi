@@ -3305,6 +3305,18 @@ pub fn render_actor_stub(world_id: u32) -> FfxiRenderActor {
     )
 }
 
+/// A no-model render actor carrying an explicit routine table, for tests that start a model
+/// routine through the scheduler runtime.
+#[cfg(test)]
+pub(crate) fn render_actor_with_routines_for_test(
+    world_id: u32,
+    routines: HashMap<DatId, Scheduler>,
+) -> FfxiRenderActor {
+    let mut actor = render_actor_stub(world_id);
+    actor.routines = Arc::new(routines);
+    actor
+}
+
 /// A stub actor carrying the skeleton's clip set, the way load_pc fills
 /// `animations` from the race skeleton DAT, for the cutscene cast tests.
 #[cfg(test)]
@@ -6778,16 +6790,10 @@ pub fn tick_live_ffxi_actors(
     let elapsed_frames = time.delta_secs() * FRAME_RATE;
     let self_id = state.snapshot.self_char_id;
 
-    // Self KO is unreliable via the entity hp_pct (only updated when CHAR_PC
-    // carries UPDATE_HP) and via the party row (absent/stale when solo).
-    // death_homepoint_secs is published from the CHAR_STATUS and LOGIN packets
-    // (ffxi-proto/src/map.rs), both gated on hpp == 0. Hoisted above the
-    // snapshot-change block so a raise transition can be detected there; the
-    // pose pass below reads the same value.
-    let self_dead = state.snapshot.death_homepoint_secs.is_some()
-        || crate::snapshot::resolve_self(&state.snapshot.party, self_id)
-            .map(|m| m.hp_pct == 0)
-            .unwrap_or(false);
+    // Hoisted above the snapshot-change block so a raise transition can be detected there;
+    // the pose pass below reads the same value. The death admission in
+    // scheduler_runtime/death.rs reads the same predicate for the self's `dead` routine.
+    let self_dead = crate::snapshot::self_knocked_out(&state.snapshot);
 
     // Special-pose effect routines queued by this frame's wire-state transitions (the sub ->
     // routine table is ffxi-actor/src/actor_state.rs special_routine), mirroring
