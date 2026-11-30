@@ -105,9 +105,11 @@ pub fn set_file_name(index: u16) -> String {
     }
 }
 
-/// The character's USER folder under the install.
+/// The character's USER folder under the install, named by the character id
+/// in lowercase hex as the reference names it (`USER/a` for 10, `USER/1f`
+/// for 31 in build/game-installs/30261102_0).
 pub fn user_dir(install: &Path, char_id: u32) -> PathBuf {
-    install.join("USER").join(char_id.to_string())
+    install.join("USER").join(format!("{char_id:x}"))
 }
 
 /// Read every saved set and the book names. Missing files are empty sets;
@@ -295,5 +297,15 @@ mod tests {
         library.set = 9;
         assert_eq!(library.active_macro(14).unwrap().name, "KT");
         std::fs::remove_dir_all(&dir).ok();
+    }
+
+    /// The reference wrote USER/a for character 10 and USER/1f for 31.
+    #[test]
+    fn the_user_folder_is_the_character_id_in_lowercase_hex() {
+        let install = Path::new("/game");
+        assert_eq!(user_dir(install, 6), Path::new("/game/USER/6"));
+        assert_eq!(user_dir(install, 10), Path::new("/game/USER/a"));
+        assert_eq!(user_dir(install, 31), Path::new("/game/USER/1f"));
+        assert_eq!(user_dir(install, 32), Path::new("/game/USER/20"));
     }
 }
