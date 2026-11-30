@@ -301,3 +301,18 @@ fn without_the_plugin_the_general_pane_draws_the_categories() {
     assert_eq!(rows[0].label, "Temporary Key Items");
     assert_eq!(cursor(&rows), Some(("Temporary Key Items".into(), true)));
 }
+
+/// The orb follows the snapshot's seen set by id, not the row label.
+#[test]
+fn unseen_rows_come_from_the_seen_set() {
+    let snap = kuluu_snapshot::SceneSnapshot {
+        key_items: vec![1, 2],
+        key_items_seen: vec![1],
+        ..Default::default()
+    };
+    assert_eq!(
+        unseen_rows(MenuKind::KeyItems { section: None }, &snap, None),
+        [false, true]
+    );
+    assert!(unseen_rows(MenuKind::KeyItemCategories, &snap, None).is_empty());
+}

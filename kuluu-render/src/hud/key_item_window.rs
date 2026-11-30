@@ -176,6 +176,27 @@ fn list_labels(
     rows.into_iter().map(|row| row.label).collect()
 }
 
+/// For a section list, whether each row is a key item not yet examined,
+/// from the row's id and the snapshot's seen set.
+fn unseen_rows(
+    kind: MenuKind,
+    snap: &kuluu_snapshot::SceneSnapshot,
+    texts: Option<&KeyItemDescriptions>,
+) -> Vec<bool> {
+    let MenuKind::KeyItems { section } = kind else {
+        return Vec::new();
+    };
+    menu::key_item_rows(snap, texts, section)
+        .into_iter()
+        .map(|row| match row.action {
+            menu::DynamicMenuAction::KeyItem { id } => {
+                snap.key_items_seen.binary_search(&id).is_err()
+            }
+            _ => false,
+        })
+        .collect()
+}
+
 fn spawn_key_item_window(mut commands: Commands) {
     let (mut node, fill, border) = super::chrome::menu_frame();
     node.display = Display::None;
@@ -280,6 +301,7 @@ fn update_key_item_window(
     }
     let rows = PAGE_ROWS;
     let labels = list_labels(level.kind, &scene.snapshot, texts.as_deref());
+    let unseen_ids = unseen_rows(level.kind, &scene.snapshot, texts.as_deref());
     // The empty-category text, the prompt and the detail start left of the
     // bullet column of the lists.
     let is_list = is_key_item_list(level.kind);
@@ -326,16 +348,28 @@ fn update_key_item_window(
                 .iter()
                 .skip(viewport.start)
                 .take(rows)
-                .map(|label| match level.kind {
-                    // Item rows bring their own bullet or new-item orb.
-                    MenuKind::KeyItems { .. } => match label.strip_prefix(menu::KEY_ITEM_NEW_ORB) {
-                        // The orb is drawn as a yellow mark, not as text.
-                        Some(name) => MenuListRow {
+                .enumerate()
+                .map(|(row, label)| match level.kind {
+                    // Item rows bring their own bullet. An unseen item's orb is
+                    // drawn as a yellow mark, not as text; seen state comes from
+                    // the snapshot by id, never from the label.
+                    MenuKind::KeyItems { .. }
+                        if unseen_ids
+                            .get(viewport.start + row)
+                            .copied()
+                            .unwrap_or(false) =>
+                    {
+                        MenuListRow {
                             label_inset: Some(ORB_LABEL_INSET),
-                            ..MenuListRow::new(name.trim_start())
-                        },
-                        None => MenuListRow::new(label),
-                    },
+                            ..MenuListRow::new(
+                                label
+                                    .strip_prefix(menu::KEY_ITEM_NEW_ORB)
+                                    .unwrap_or(label)
+                                    .trim_start(),
+                            )
+                        }
+                    }
+                    MenuKind::KeyItems { .. } => MenuListRow::new(label),
                     _ => MenuListRow::new(format!("{BULLET}{label}")),
                 })
                 .collect(),
