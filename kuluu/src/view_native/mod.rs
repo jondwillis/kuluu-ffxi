@@ -15,7 +15,7 @@ pub mod client_options;
 pub mod command_feedback;
 pub mod conquest;
 pub mod command_surface;
-pub mod cutscene_motion_done;
+pub mod cutscene_session;
 pub mod debug_heights;
 mod dev_event_release;
 pub mod dev_diagnostics;
@@ -562,7 +562,10 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
 
     launcher_ui::register(&mut app, &server, auth, lobby, defaults, runtime);
 
-    app.add_plugins(session_bridge::SessionBridgePlugin);
+    app.add_plugins((
+        session_bridge::SessionBridgePlugin,
+        cutscene_session::CutsceneSessionPlugin,
+    ));
 
     // World-click targeting must not run during the launcher / character-select
     // phases: a UI-button click there resolves to an empty world hit and would
@@ -602,7 +605,6 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
             drain_particle_simulator,
             drain_zone_sfx,
             drain_weather_particles,
-            kuluu_render::cutscene::release_cutscene_control,
             kuluu_render::hud::item_detail::drain_inventory_arrivals,
         ),
     );
@@ -806,7 +808,6 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
             input::sync_target_lock_system,
             input::tab_cycle_invalidate_system,
             sub_area_report::report_sub_area_system,
-            cutscene_motion_done::report_cutscene_motion_done_system,
         )
             .chain()
             .after(kuluu_render::chase_camera_system)
@@ -851,7 +852,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     app.add_systems(
         Update,
         auto_target::auto_attack_retarget_system
-            .after(cutscene_motion_done::report_cutscene_motion_done_system)
+            .after(cutscene_session::report_cutscene_motion_done_system)
             .run_if(in_state(AppPhase::InGame)),
     );
 
