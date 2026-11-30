@@ -985,6 +985,46 @@ fn pane_width_for(kind: MenuKind) -> f32 {
 #[derive(Component)]
 pub struct MainMenuPane;
 
+/// Draws the command menu and turns pointer input on its rows into
+/// [`MenuRowActivated`].
+///
+/// The menu model, its row refresh and the [`MenuStack`] writers stay with
+/// the HUD's shared state and the input owner, so omitting this plugin
+/// leaves keyboard navigation and the help bar working without a pane.
+pub struct MainMenuPresentationPlugin {
+    spawn_schedule: bevy::ecs::schedule::InternedScheduleLabel,
+}
+
+impl MainMenuPresentationPlugin {
+    /// `schedule` spawns the pane; the host despawns `InGameEntity` roots.
+    pub fn new(schedule: impl bevy::ecs::schedule::ScheduleLabel) -> Self {
+        Self {
+            spawn_schedule: schedule.intern(),
+        }
+    }
+}
+
+impl Plugin for MainMenuPresentationPlugin {
+    fn build(&self, app: &mut App) {
+        if !app.is_plugin_added::<menu_list::MenuListPlugin>() {
+            app.add_plugins(menu_list::MenuListPlugin);
+        }
+        app.add_systems(self.spawn_schedule, spawn_main_menu)
+            .add_systems(
+                Update,
+                (
+                    update_main_menu
+                        .after(refresh_dynamic_menu_rows)
+                        .before(menu_list::MenuListSet),
+                    menu_mouse_hover_system
+                        .in_set(super::menu_navigation::MenuNavigationSet::Pointer),
+                    menu_mouse_click_system
+                        .in_set(super::menu_navigation::MenuNavigationSet::Pointer),
+                ),
+            );
+    }
+}
+
 pub fn spawn_main_menu(mut commands: Commands) {
     commands
         .spawn((

@@ -1396,35 +1396,10 @@ fn macros_open_the_observed_book_shell_and_send_nothing() {
     // Confirm opens the editor in place of Options (zdd8-macros 07, 09-20).
     key(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
     assert_eq!(top(&stack), (MenuKind::MacroEditor { book: 39, set: 0 }, 0));
+    // MacroInputPlugin owns the grid keys; the shared menu leaves them inert.
     key(&mut harness, &mut stack, Key::ArrowUp, KeyCode::ArrowUp);
-    assert_eq!(
-        top(&stack),
-        (MenuKind::MacroEditor { book: 39, set: 9 }, 10)
-    );
-    key(&mut harness, &mut stack, Key::ArrowLeft, KeyCode::ArrowLeft);
-    assert_eq!(
-        top(&stack),
-        (MenuKind::MacroEditor { book: 39, set: 9 }, 19)
-    );
-    key(&mut harness, &mut stack, Key::PageDown, KeyCode::PageDown);
-    assert_eq!(
-        top(&stack),
-        (MenuKind::MacroEditor { book: 39, set: 9 }, 19)
-    );
-    // Enter opens the slot's edit window on Prev (frames 21-22).
     key(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
-    assert_eq!(
-        top(&stack),
-        (
-            MenuKind::MacroEdit {
-                book: 39,
-                set: 9,
-                slot: 19
-            },
-            0
-        )
-    );
-    stack.pop();
+    assert_eq!(top(&stack), (MenuKind::MacroEditor { book: 39, set: 0 }, 0));
     assert!(harness._cmd_rx.try_recv().is_err(), "nothing is sent");
     key(&mut harness, &mut stack, Key::Escape, KeyCode::Escape);
     assert_eq!(top(&stack), (MenuKind::MacroBooks { page: 1 }, 19));
