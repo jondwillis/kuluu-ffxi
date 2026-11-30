@@ -1907,6 +1907,11 @@ mod tests {
     }
 
     fn chat_layout_app() -> App {
+        chat_layout_app_with(|_| {})
+    }
+
+    /// The layout fixture with `setup` run before the app finishes building.
+    fn chat_layout_app_with(setup: impl FnOnce(&mut App)) -> App {
         use bevy::camera::{ComputedCameraValues, RenderTargetInfo, Viewport};
         let mut app = App::new();
         app.add_plugins((
@@ -1940,10 +1945,51 @@ mod tests {
             },
             bevy::ui::IsDefaultUiCamera,
         ));
+        setup(&mut app);
         app.finish();
         app.cleanup();
         assert!(app.get_sub_app(bevy::render::RenderApp).is_none());
         app
+    }
+
+    /// The wheel scrolls the log only while the panel reports the cursor
+    /// over it, so a laid-out panel must report a window cursor inside it.
+    #[test]
+    fn a_laid_out_panel_reports_the_window_cursor_over_it() {
+        use bevy::window::{PrimaryWindow, WindowResolution};
+        // Focus treats a node without propagated visibility as hidden.
+        let mut app = chat_layout_app_with(|app| {
+            app.init_asset::<bevy::mesh::Mesh>()
+                .init_asset::<bevy::mesh::skinning::SkinnedMeshInverseBindposes>()
+                .add_plugins(bevy::camera::visibility::VisibilityPlugin);
+        });
+        let mut window = Window {
+            resolution: WindowResolution::new(1280, 720).with_scale_factor_override(1.0),
+            ..default()
+        };
+        window.set_cursor_position(Some(Vec2::new(100.0, 560.0)));
+        app.world_mut().spawn((window, PrimaryWindow));
+        for _ in 0..4 {
+            app.update();
+        }
+        let world = app.world_mut();
+        let mut panels = world.query::<(
+            &ChatPanel,
+            &RelativeCursorPosition,
+            &bevy::ui::ComputedNode,
+            &bevy::ui::UiGlobalTransform,
+        )>();
+        let (_, position, node, transform) = panels
+            .iter(world)
+            .find(|(panel, ..)| panel.kind == ChatKind::Social)
+            .expect("social panel");
+        assert!(
+            position.cursor_over(),
+            "panel size {:?} centre {:?} normalized {:?}",
+            node.size(),
+            transform.translation,
+            position.normalized
+        );
     }
 
     #[test]
