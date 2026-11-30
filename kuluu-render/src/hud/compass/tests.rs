@@ -86,10 +86,18 @@ fn fixture() -> (World, Entity) {
     let camera = world
         .spawn((OperatorCamera, camera_transform(Vec3::NEG_Z)))
         .id();
+    spawn_stack(&mut world);
+    (world, camera)
+}
+
+/// The bottom-left stack with the compass that NavigationHudPlugin puts in it.
+fn spawn_stack(world: &mut World) {
     world
         .run_system_once(crate::hud::spawn_bottom_left_stack)
         .unwrap();
-    (world, camera)
+    world
+        .run_system_once(crate::hud::navigation_hud::fill_compass_clock_cluster)
+        .unwrap();
 }
 
 fn add_actor(world: &mut World, id: u32, kind: EntityKind, position: Vec3) -> Entity {
@@ -271,9 +279,7 @@ fn logout_despawns_radar_children_and_next_login_recreates_them() {
     }
     assert_eq!(world.query::<&CompassPanel>().iter(&world).count(), 0);
     assert_eq!(world.query::<&CompassDot>().iter(&world).count(), 0);
-    world
-        .run_system_once(crate::hud::spawn_bottom_left_stack)
-        .unwrap();
+    spawn_stack(&mut world);
     world.run_system_once(update_compass_dots).unwrap();
     assert_ne!(dot(&mut world, NPC_ID).unwrap().0, first_dot);
 }
@@ -383,9 +389,7 @@ fn respawn_stack(world: &mut World) {
     for root in roots {
         world.despawn(root);
     }
-    world
-        .run_system_once(crate::hud::spawn_bottom_left_stack)
-        .unwrap();
+    spawn_stack(world);
 }
 
 #[test]

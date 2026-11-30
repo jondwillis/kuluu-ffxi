@@ -3280,7 +3280,7 @@
    "owner_bead": "kuluu-next-9c7g",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-11-30",
    "triage": {
     "fixture_group": "config-client-local",
     "reachable_on_xi_trial": "yes: client-local",
@@ -3288,11 +3288,12 @@
     "kuluu_state": "absent for emotes; model to copy kuluu/src/item_order_store.rs and text_input/menu.rs:1130",
     "provider": "client-local",
     "client_contract": "Manual sort via numpad Add: select source then destination, insert preserving order; kept after close/reopen and full relaunch on reference; storage file not found statically (candidates tig/cnf/acq/pec/cig/mix/slot .dat, SORT.DAT).",
-    "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "remaining": "Kuluu persistence after the Manual provider lands."
    },
    "evidence": "Reference moved /aim from first to third and retained the order after a normal full relaunch with the same isolated USER. Both launches had live Advanced pages inspected. Kuluu exposed no Manual option, confirming the existing missing row; paired Kuluu relaunch persistence remains open. See kuluu-next-9c7g and artifacts/survey-emote94. Cross-character, other profiles, lobby logout and Settings Management remain unobserved.",
    "scorecard_rows": [
-    "communication: Emote List: Manual reorder moves an emote and keeps the order after reopening"
+    "communication: Emote List: reorder entries and persistence"
    ]
   },
   {
@@ -3562,7 +3563,8 @@
     "kuluu_state": "partial: config fields only; no reactive-resize consumer located",
     "provider": "client-local",
     "client_contract": "The Bead already holds the measurement plan (artifacts/vxne3-log-research/NOTES.md). Only log-resize timing remains; Window Effect and Type are already scored.",
-    "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "trial_pass": "2026-11-30 untouched: Log resize timing at Resize Time 0/2/10/27 with /echo bursts not run (budget)."
    },
    "evidence": "Rows 'config: Config > Windows > Shared: Window Type patterns on sampled UI surfaces' and '... Window Effect opening presentation' (different/needs-fix) cover UI surfaces, not log resizing; 'Window 1: Maximum/Minimum lines ...' (matched) covers Reactive OFF hold only."
   },
@@ -3584,7 +3586,8 @@
     "provider": "client-local",
     "client_contract": "Option 67 takes levels 0..5. They map to 4:3, 15:9, 15:10, 16:9, 16:10 and 5:4 (table 0x103504a0, clamped at 5). The applier recomputes only the 3D projection aspect, scene+0x2f0 = h/(w*k) (0x10002e80 -> 0x100153a0); the window and UI are untouched.",
     "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "decision": "2026-11-29 user decision: pair against a reference host variant that leaves the projection aspect to the game (kuluu-next-vxne.6.7)."
+    "decision": "2026-11-29 user decision: pair against a reference host variant that leaves the projection aspect to the game (kuluu-next-vxne.6.7).",
+    "trial_pass": "2026-11-30 untouched: Skipped per brief: needs the aspect-off reference variant (kuluu-next-vxne.6.7)."
    },
    "evidence": "blocker: the reference host default --aspect auto overrides the scene aspect and the baseline launcher does not pass --aspect off. Neither client changed at 1280x720. Needs a reference launch with --aspect off."
   },
@@ -3605,7 +3608,8 @@
     "kuluu_state": "absent: field only (misc4.rs)",
     "provider": "client-local",
     "client_contract": "Inference only: the keyboard appears on gamepad entry, Compact is greyed (per Bead).",
-    "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "trial_pass": "2026-11-30 untouched: Gamepad text-entry branch needs a pad in both clients; the pinned reference has no virtual gamepad API (patched build required)."
    },
    "evidence": "Keyboard branch classified: 'config: Config > Misc. 4: Software Keyboard Compact cannot be applied with a keyboard; Full shows no keyboard during keyboard chat entry' (different/needs-fix). Missing: the gamepad text-entry branch, where the software keyboard appears."
   },
@@ -3650,11 +3654,15 @@
     "kuluu_state": "absent: field only (misc.rs)",
     "provider": "client-local",
     "client_contract": "No new static fact.",
-    "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "trial_pass": "2026-11-30 partial: Status icons under Type 1 (no status effect available to Shadecheck), peer effects, Kuluu target marker under Type 1."
    },
    "evidence": "Magic and Abilities lists classified: 'config: Config > Misc.: Icon Type 1 replaces Magic and Abilities list icons with generic icons' (different/needs-fix, kuluu-next-vxne.27). Missing: Items list, status icons and target marker under Type 1 were not captured. Paired sampled item, self-effect and NPC target setting effects match; peer effects and unsampled menus remain open. See kuluu-next-vxne.9.2.1. Peer Haste comparison is blocked by the existing missing member-effect panel; receipt remains unqualified. See kuluu-next-vxne.9.2.1 and .31.",
    "scorecard_rows": [
     "config: Icon Type 1/2 leaves sampled item, self-effect and NPC target icons unchanged"
+   ],
+   "related_rows": [
+    "config: Config > Misc.: Icon Type 1 leaves the Items list icons unchanged"
    ]
   },
   {
@@ -3779,7 +3787,8 @@
     "kuluu_state": "absent: misc2.rs field only; ActorMotionClockPlugin has no throttle",
     "provider": "client-local",
     "client_contract": "The throttle is frame-count based, so it scales with host FPS. Each actor has a phase slot 0..3 (+0x9fc) that staggers updates. Some actors are exempt: vfunc tests +0x34c/+0x358 and helper 0x10084370 (static; exempt set unresolved).",
-    "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "trial_pass": "2026-11-30 untouched: Cadence trace (120 consecutive frames per setting on walking actors) not run (budget). The reference fixture shows the slider at Max."
    },
    "evidence": "Not run in this trial: needs --graphics-profile saved and a cadence trace on both clients."
   },
@@ -4604,9 +4613,13 @@
     "kuluu_state": "partial: kuluu-render/src/hud regions and Rem scale (eww3.1-.3 closed); no other-aspect capture",
     "provider": "client-local",
     "client_contract": "The original lays out the HUD at the menu resolution (registry 0037/0038), separate from the back buffer (0001/0002). run-reference.py:388-440 sets 0037/0038 to the window size by default, so the HUD's layout space changes with window shape. UI Scale (FFXIMenuResolution), Interface Shape (--ui-aspect) and live-resize following (host/display_fit.h) are port additions, excluded from baseline (reference docs/options.md:28-29, docs/running.md:62).",
-    "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "trial_pass": "2026-11-30 partial: Treasure pool (needs a kill with a drop) and status icons at each size."
    },
-   "evidence": "Not run: needs reference relaunches at other --window sizes."
+   "evidence": "Not run: needs reference relaunches at other --window sizes.",
+   "related_rows": [
+    "hud: Chat log, self box, compass/clock and network indicator keep their anchors at 960x720, 1280x720 and 1680x720"
+   ]
   },
   {
    "family": "input",
@@ -4617,7 +4630,7 @@
    "owner_bead": "kuluu-next-n2df",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-11-30",
    "triage": {
     "fixture_group": "config-client-local",
     "reachable_on_xi_trial": "yes: client-local",
@@ -4625,9 +4638,14 @@
     "kuluu_state": "partial: kuluu-render/src/keybinds/presets.rs (compact presets, chords); numpad at compact size, Q/E and R reply still open (n2df.9, n2df.14)",
     "provider": "client-local",
     "client_contract": "The Misc. 2 handler 0x1019c7d0 maps Full/Compact 1/Compact 2 to option 66 = 0/1/2. No config_get reads option 66, so the key layer consumes it another way (untraced). The live key table is in docs/config-page-observations.md 'Compact keyboard key table'.",
-    "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "remaining": "H heal, Y with a target, N, R reply prefill and Ctrl/Alt chords not driven this session (n2df.9, n2df.14)."
    },
-   "evidence": "Row 'movement: Compact keyboard: R at rest leaves auto-run off' (matched) covers one key."
+   "evidence": "Row 'movement: Compact keyboard: R at rest leaves auto-run off' (matched) covers one key.",
+   "scorecard_rows": [
+    "input: Compact keyboard layouts (Compact 1 / Compact 2) movement and menu keys",
+    "input: Compact 1 and Compact 2: W/A/S/D camera-relative moves, Q/E turn at Compact 2 only, I/J/K/L and arrows camera, , and . zoom, V view, F log window, - main menu"
+   ]
   },
   {
    "family": "input",
@@ -5049,7 +5067,8 @@
     "kuluu_state": "partial: macro_store.rs",
     "provider": "client-local",
     "client_contract": "6-byte 0xFD tag affects byte limit; reference picker route in macro editor unknown.",
-    "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "trial_pass": "2026-11-30 untouched: Picker route in the reference macro editor not retried (budget)."
    },
    "evidence": "Inconclusive: Tab opened no picker in the reference macro line editor by DirectInput or SDL Tab. Needs another route to open the picker in a macro line (for example a gamepad or the reference's chat-line picker key)."
   },
@@ -5112,7 +5131,8 @@
     "kuluu_state": "absent: macro_store.rs load_library has no corruption branch",
     "provider": "client-local",
     "client_contract": "The census puts the text at errors index 200. I did not find it in ROM/27/72 or 76 (searched macro with reset/corrupt), so the text is unresolved.",
-    "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "trial_pass": "2026-11-30 partial: Inconclusive: truncating mcr.dat produced no notice in either client, and the reference still showed the full set from another source. Try a checksum-corrupted header or a set file corrupted after login."
    },
    "evidence": "Not run: needs an isolated reference USER directory with a corrupted mcr file."
   },
@@ -8782,7 +8802,7 @@
    "confidence": "exists",
    "scenario": "Config > Misc. 2 Compact previews, Key Assignment windows and active key map effects",
    "reachability": "Client-local. Implementation owners are kuluu-next-vxne.8 (in_progress, implement-a221) and vxne.8.6 (assignment drives bindings) and vxne.8.7 (accepted keys).",
-   "state": "open 2026-11-27",
+   "state": "scored 2026-11-30",
    "reason": "The paired page-field row records that Compact 1 preview, assignment windows, and layout effects are absent in Kuluu. Exercise each choice and key map.",
    "residual_of": "Config > Misc. 2: Keyboard Size (Standard/Compact) and Key Assignment change the active key layout",
    "related_rows": [
@@ -8795,9 +8815,15 @@
     "kuluu_state": "partial: hud/config_page/keyboard_preview.rs, keybinds/assignment.rs (windows and persistence present; assignments do not drive Bindings)",
     "provider": "client-local",
     "client_contract": "The Movement and Commands buttons open Keyboard menus through menu_open 0x1015f920, and Default opens a Yes/No prompt (0x1019c7d0 jump entries 7/8/9). Macro Palette Size and Position are options 157/158, value 0 Full/Dynamic and 1 Compact/Static. The live behaviour is in docs/key-assignment-observations-20261124.json, and vxne.8.6 notes that a reassigned row moves the character in the reference.",
-    "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "remaining": "Default (reset) prompt not exercised this session."
    },
-   "evidence": "Row 'config: Config > Misc. 2: Keyboard Size ... and Key Assignment ... fields' (different/needs-fix) covers fields."
+   "evidence": "Row 'config: Config > Misc. 2: Keyboard Size ... and Key Assignment ... fields' (different/needs-fix) covers fields.",
+   "scorecard_rows": [
+    "config: Config > Misc. 2 Compact previews, Key Assignment windows and active key map effects",
+    "config: Config > Misc. 2: Compact 1 shows the key preview, Compact 2 shows none, and Key Assignment Movement/Commands windows list the same rows",
+    "menus-level-2: Items Options header shows + :Sort at Compact 2"
+   ]
   },
   {
    "family": "config",
@@ -8890,7 +8916,8 @@
    "reason": "Page fields and test consumers are recorded, but no live paired input trial covers inverted axes. Compare each axis in both camera modes at matched input cadence.",
    "residual_of": "Config > Mouse/Cam.: X Axis and Y Axis inversion for camera and first-person control",
    "related_rows": [
-    "config: Config > Mouse/Cam.: Third-person and first-person Y/X Axis Normal/Inverted fields"
+    "config: Config > Mouse/Cam.: Third-person and first-person Y/X Axis Normal/Inverted fields",
+    "config: Config > Mouse/Cam.: keyboard camera keys follow each third- and first-person X/Y Normal/Inverted setting"
    ],
    "triage": {
     "fixture_group": "config-client-local",
@@ -8899,7 +8926,8 @@
     "kuluu_state": "present: kuluu-render/src/camera.rs CameraAxes applied to keys, pad and mouse (kuluu/src/view_native/input.rs)",
     "provider": "client-local",
     "client_contract": "Keys, the stick and mouse drag share the per-view axis options: 139/140 in third person and 141/142 in first person. A flip reverses the sign (prior lg9 comments of 2026-11-02, -06 and -08). The mouse handler 0x10126050 reads 139/140/141/143 directly (static, this pass). The polarity of the raw stored value is still untraced.",
-    "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "trial_pass": "2026-11-30 partial: Pad stick and mouse drag under each setting (keep the main gap row open). Turn magnitude not compared."
    },
    "evidence": "Row 'config: Config > Mouse/Cam.: Third-person and first-person Y/X Axis Normal/Inverted fields' (different/needs-fix) says the effect is not yet paired live."
   },
@@ -8981,7 +9009,8 @@
     "kuluu_state": "absent",
     "provider": "client-local",
     "client_contract": "Tab strip order Window 1, Say, Tell, Party, Linkshell, Linkshell 2, Assist J, Assist E, Unity, Shout; numpad + advances (0v2r note by survey-8409-c); pointer unobserved.",
-    "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "trial_pass": "2026-11-30 partial: Reference pointer selection unobserved: OS clicks cannot be posted from this host's shell (no Accessibility/PostEvent permission). Kuluu has no tab strip; keep the gap open (existing tab-strip row already records that)."
    }
   },
   {

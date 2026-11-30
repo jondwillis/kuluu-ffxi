@@ -74,6 +74,7 @@ pub mod yes_no_prompt;
 pub mod menu;
 pub mod menu_help_bar;
 pub mod mog_house_menu;
+pub mod navigation_hud;
 pub mod menu_navigation;
 pub mod mesh_debug;
 pub mod network_status;
@@ -268,6 +269,8 @@ pub fn spawn_bottom_left_stack(
 
                 item_screen::spawn_item_detail_card_as_child(col, icon_placeholder);
 
+                // NavigationHudPlugin fills this slot with the compass,
+                // clock and weather icon.
                 col.spawn((
                     item_screen::CompassClockCluster,
                     Node {
@@ -276,22 +279,7 @@ pub fn spawn_bottom_left_stack(
                         row_gap: Val::Px(4.0),
                         ..default()
                     },
-                ))
-                .with_children(|cluster| {
-                    compass::spawn_compass_as_child(cluster);
-
-                    cluster
-                        .spawn(Node {
-                            flex_direction: FlexDirection::Row,
-                            align_items: AlignItems::Center,
-                            column_gap: Val::Px(4.0),
-                            ..default()
-                        })
-                        .with_children(|under| {
-                            vana_clock::spawn_vana_clock_as_child(under);
-                            weather_icon::spawn_weather_icon_as_child(under);
-                        });
-                });
+                ));
             });
             party_pick_label::spawn_party_pick_label_as_child(row);
 
@@ -388,13 +376,6 @@ impl Plugin for HudPlugin {
         app.init_resource::<mesh_debug::MeshHoverDebug>();
         app.init_resource::<stair_debug::StairDebugSnapshot>();
         app.init_resource::<graphics_debug::GraphicsDebugState>();
-        if let Some(render_app) = app.get_sub_app_mut(bevy::render::RenderApp) {
-            render_app.add_systems(
-                bevy::render::Render,
-                graphics_debug::record_surface_size
-                    .in_set(bevy::render::RenderSystems::PrepareViews),
-            );
-        }
 
         app.init_resource::<status_ribbon::StatusIconCache>();
         app.init_resource::<status_ribbon::StatusTimerDisplay>();
@@ -448,31 +429,9 @@ impl Plugin for HudPlugin {
         app.add_systems(
             Update,
             (
-                stage_bar::update_stage_bar,
-                diagnostics::update_diagnostics.run_if(dev_hud_shown),
                 chat_input::update_chat_input,
                 menu::update_main_menu.before(menu_list::MenuListSet),
-                (
-                    diagnostics::update_fps_system,
-                    diagnostics::update_draws_system,
-                )
-                    .run_if(dev_hud_shown),
                 shop::record_shop_appraisals,
-                (
-                    compass::update_compass,
-                    compass::update_compass_dots,
-                    #[cfg(not(target_arch = "wasm32"))]
-                    compass::assign_track_pointer_art,
-                    #[cfg(not(target_arch = "wasm32"))]
-                    compass::update_compass_track_pointer
-                        .after(widescan_tracking::WideScanTrackingSet),
-                ),
-                #[cfg(not(target_arch = "wasm32"))]
-                vana_clock::update_vana_clock
-                    .after(crate::minimap::retail::CurrentMapCellSet)
-                    .after(widescan_tracking::WideScanTrackingSet),
-                #[cfg(target_arch = "wasm32")]
-                vana_clock::update_vana_clock.after(widescan_tracking::WideScanTrackingSet),
                 party_frame::update_party_frame_system,
                 (
                     party_frame::update_ui_settings_system,
@@ -487,7 +446,6 @@ impl Plugin for HudPlugin {
                     status_ribbon::baseline_timer::update_baseline_status_timers,
                     status_ribbon::update_status_ribbon_selection,
                 ),
-                weather_icon::update_weather_icon,
             ),
         );
 
@@ -556,14 +514,10 @@ impl Plugin for HudPlugin {
                     .after(crate::minimap::retail::MapOwnershipSet),
             ),
         );
-        app.add_systems(Update, apply_dev_hud_visibility);
-        app.add_systems(Update, vana_clock::apply_vana_clock_visibility);
         #[cfg(feature = "enhanced-buff-tooltips")]
         app.add_systems(Update, status_ribbon::tooltip::update_buff_tooltip);
         #[cfg(feature = "enhanced-cast-bar")]
         app.add_systems(Update, cast_bar::update_cast_bar);
-
-        app.add_systems(Update, entity_hover_card::update_entity_hover_card_system);
 
         app.add_systems(
             Update,
@@ -575,31 +529,17 @@ impl Plugin for HudPlugin {
             ),
         );
 
-        app.add_systems(
-            Update,
-            (
-                mesh_debug::update_hover_state,
-                mesh_debug::update_mesh_debug_hud,
-                stair_debug::update_stair_debug_hud,
-                graphics_debug::graphics_debug_metrics_system,
-                graphics_debug::update_graphics_debug_hud,
-                graphics_debug::update_nameplate_debug_hud,
-            )
-                .chain(),
-        );
-
+        // The performance HUD reads frame time with or without the developer HUD.
         if !app.is_plugin_added::<bevy::diagnostic::FrameTimeDiagnosticsPlugin>() {
             app.add_plugins(bevy::diagnostic::FrameTimeDiagnosticsPlugin::default());
         }
-
-        diagnostics::register_visible_meshes_diagnostic(app);
-        app.add_systems(PostUpdate, diagnostics::count_visible_meshes_system);
     }
 }
 
-/// Bevy's add_systems tuple bound caps at 20 elements, and the main spawner
-/// tuple above sits at that limit, so the remaining spawners go in separate
-/// calls.
+/// Adds the baseline HUD surfaces, each spawned on `schedule`.
+///
+/// The developer HUD is not one of them: hosts add
+/// [`diagnostics::HudDiagnosticsPlugin`] where they want it.
 pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut App, schedule: L) {
     app.add_plugins(layout::HudLayoutPlugin::new(schedule.clone()));
     app.add_plugins(equipment_screen::EquipmentUiPlugin::new(schedule.clone()));
@@ -620,18 +560,12 @@ pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut
         schedule.clone(),
         (
             spawn_bottom_left_stack,
-            diagnostics::spawn_diagnostics,
             menu::spawn_main_menu,
             self_fishing::spawn_fishing_hud,
             party_frame::spawn_party_frames,
             status_ribbon::spawn_status_ribbon,
-            mesh_debug::spawn_mesh_debug_hud,
-            entity_hover_card::spawn_entity_hover_card,
         ),
     );
-    app.add_systems(schedule.clone(), stair_debug::spawn_stair_debug_hud);
-    app.add_systems(schedule.clone(), graphics_debug::spawn_graphics_debug_hud);
-    app.add_systems(schedule.clone(), graphics_debug::spawn_nameplate_debug_hud);
 
     #[cfg(feature = "enhanced-buff-tooltips")]
     app.add_systems(schedule.clone(), status_ribbon::tooltip::spawn_buff_tooltip);
@@ -643,7 +577,9 @@ pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut
     app.add_plugins(treasure_pool::TreasurePoolListPlugin::new(schedule.clone()));
 
     app.add_plugins(item_screen::ItemsWindowPlugin::new(schedule.clone()));
+    app.add_plugins(navigation_hud::NavigationHudPlugin::new(schedule.clone()));
     item_bag_tabs::add_when_enhanced(app);
+    entity_hover_card::add_when_enhanced(app, schedule.clone());
 
     app.add_systems(
         schedule.clone(),
@@ -743,6 +679,7 @@ mod tests {
         assert!(app.is_plugin_added::<shop::ShopPresentationPlugin>());
         assert!(app.is_plugin_added::<dialog::DialogPresentationPlugin>());
         assert!(app.is_plugin_added::<target_panel::TargetPanelPlugin>());
+        assert!(app.is_plugin_added::<navigation_hud::NavigationHudPlugin>());
         for (schedule, name) in [
             ("startup", "spawn_shop_panel"),
             ("startup", "spawn_dialog_panel"),
@@ -755,6 +692,10 @@ mod tests {
             ("update", "update_target_panel_system"),
             ("update", "update_target_lock_art_system"),
             ("update", "pulse_engaged_badge_color_system"),
+            ("startup", "fill_compass_clock_cluster"),
+            ("update", "update_compass"),
+            ("update", "update_vana_clock"),
+            ("update", "update_weather_icon"),
         ] {
             let count = match schedule {
                 "startup" => systems_named(&mut app, Startup, name),
@@ -762,22 +703,74 @@ mod tests {
             };
             assert_eq!(count, 1, "{name}");
         }
+        // The hover card has no reference counterpart, so baseline omits it.
+        #[cfg(not(feature = "enhanced-entity-hover-card"))]
+        {
+            assert_eq!(
+                systems_named(&mut app, Startup, "spawn_entity_hover_card"),
+                0
+            );
+            assert_eq!(
+                systems_named(&mut app, Update, "update_entity_hover_card_system"),
+                0
+            );
+        }
     }
 
+    /// The HUD and its spawners add no developer readout; the diagnostics
+    /// plugin adds each one once.
     #[test]
-    fn bottom_left_stack_spawns_one_compass_with_four_cardinals() {
+    fn the_developer_hud_comes_only_from_its_plugin() {
+        let mut app = App::new();
+        app.add_plugins((
+            MinimalPlugins,
+            bevy::asset::AssetPlugin::default(),
+            bevy::image::ImagePlugin::default(),
+        ));
+        app.add_plugins(HudPlugin);
+        add_hud_spawners(&mut app, Startup);
+        let developer = [
+            ("startup", "spawn_diagnostics"),
+            ("startup", "spawn_graphics_debug_hud"),
+            ("update", "update_stage_bar"),
+            ("update", "update_graphics_debug_hud"),
+            ("postupdate", "count_visible_meshes_system"),
+        ];
+        let count = |app: &mut App, schedule: &str, name: &str| match schedule {
+            "startup" => systems_named(app, Startup, name),
+            "update" => systems_named(app, Update, name),
+            _ => systems_named(app, PostUpdate, name),
+        };
+        for (schedule, name) in developer {
+            assert_eq!(count(&mut app, schedule, name), 0, "{name}");
+        }
+        assert!(app
+            .world()
+            .contains_resource::<graphics_debug::GraphicsDebugState>());
+
+        app.add_plugins(diagnostics::HudDiagnosticsPlugin::new(Startup));
+        for (schedule, name) in developer {
+            assert_eq!(count(&mut app, schedule, name), 1, "{name}");
+        }
+    }
+
+    /// The stack places one empty compass and clock slot; the navigation
+    /// plugin owns what goes in it.
+    #[test]
+    fn bottom_left_stack_places_one_empty_compass_clock_slot() {
         let mut world = World::new();
         #[cfg(not(target_arch = "wasm32"))]
         world.init_resource::<Assets<bevy::image::Image>>();
         world.run_system_once(spawn_bottom_left_stack).unwrap();
 
+        let mut slots =
+            world.query_filtered::<Option<&Children>, With<item_screen::CompassClockCluster>>();
+        let slots: Vec<_> = slots.iter(&world).collect();
+        assert_eq!(slots.len(), 1);
+        assert!(slots[0].is_none_or(|children| children.is_empty()));
         assert_eq!(
             world.query::<&compass::CompassPanel>().iter(&world).count(),
-            1
-        );
-        assert_eq!(
-            world.query::<&compass::CompassLabel>().iter(&world).count(),
-            4
+            0
         );
     }
 }

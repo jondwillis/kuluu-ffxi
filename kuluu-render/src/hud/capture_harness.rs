@@ -529,6 +529,8 @@ fn capture_reference_scenarios() {
             (
                 setup,
                 crate::hud::spawn_bottom_left_stack,
+                crate::hud::navigation_hud::fill_compass_clock_cluster
+                    .after(crate::hud::spawn_bottom_left_stack),
                 party_frame::spawn_party_frames,
                 target_panel::spawn_target_panel,
                 menu_help_bar::spawn_menu_help_bar,

@@ -12,6 +12,79 @@ const STALE_THRESHOLD_MS: u64 = 5_000;
 
 pub const VISIBLE_MESHES: DiagnosticPath = DiagnosticPath::const_new("ffxi/visible_meshes");
 
+/// Owns the developer HUD: the diagnostics bar with its stage cluster, and
+/// the mesh, stair, graphics and nameplate debug readouts, plus the
+/// visible-mesh count and surface-size probe that only they read.
+///
+/// The debug state resources and [`crate::hud::HudVerbosity`] stay with the
+/// HUD's shared state, because the walker, render scale and slash commands
+/// write them whether or not this plugin draws. The frame-time diagnostic
+/// also stays there, because the performance HUD reads it.
+pub struct HudDiagnosticsPlugin {
+    spawn_schedule: bevy::ecs::schedule::InternedScheduleLabel,
+}
+
+impl HudDiagnosticsPlugin {
+    /// `schedule` spawns the readouts; the host despawns `InGameEntity` roots.
+    pub fn new(schedule: impl bevy::ecs::schedule::ScheduleLabel) -> Self {
+        Self {
+            spawn_schedule: schedule.intern(),
+        }
+    }
+}
+
+impl Plugin for HudDiagnosticsPlugin {
+    fn build(&self, app: &mut App) {
+        use crate::hud::{
+            apply_dev_hud_visibility, dev_hud_shown, graphics_debug, mesh_debug, stage_bar,
+            stair_debug, HudVerbosity,
+        };
+        if !app.is_plugin_added::<FrameTimeDiagnosticsPlugin>() {
+            app.add_plugins(FrameTimeDiagnosticsPlugin::default());
+        }
+        app.init_resource::<HudVerbosity>()
+            .init_resource::<mesh_debug::MeshHoverDebug>()
+            .init_resource::<stair_debug::StairDebugSnapshot>()
+            .init_resource::<graphics_debug::GraphicsDebugState>();
+        register_visible_meshes_diagnostic(app);
+        if let Some(render_app) = app.get_sub_app_mut(bevy::render::RenderApp) {
+            render_app.add_systems(
+                bevy::render::Render,
+                graphics_debug::record_surface_size
+                    .in_set(bevy::render::RenderSystems::PrepareViews),
+            );
+        }
+        app.add_systems(
+            self.spawn_schedule,
+            (
+                spawn_diagnostics,
+                mesh_debug::spawn_mesh_debug_hud,
+                stair_debug::spawn_stair_debug_hud,
+                graphics_debug::spawn_graphics_debug_hud,
+                graphics_debug::spawn_nameplate_debug_hud,
+            ),
+        )
+        .add_systems(
+            Update,
+            (
+                stage_bar::update_stage_bar,
+                (update_diagnostics, update_fps_system, update_draws_system).run_if(dev_hud_shown),
+                apply_dev_hud_visibility,
+                (
+                    mesh_debug::update_hover_state,
+                    mesh_debug::update_mesh_debug_hud,
+                    stair_debug::update_stair_debug_hud,
+                    graphics_debug::graphics_debug_metrics_system,
+                    graphics_debug::update_graphics_debug_hud,
+                    graphics_debug::update_nameplate_debug_hud,
+                )
+                    .chain(),
+            ),
+        )
+        .add_systems(PostUpdate, count_visible_meshes_system);
+    }
+}
+
 #[derive(Component)]
 pub struct DiagnosticsBar;
 

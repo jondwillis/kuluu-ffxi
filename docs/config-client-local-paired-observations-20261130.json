@@ -1,0 +1,208 @@
+{
+ "title": "Config client-local paired observations, first paired trial on the Mac mini (survey-503c-t1)",
+ "date": "2026-11-30",
+ "actor": "survey-503c-t1",
+ "beads": [
+  "kuluu-next-lg9.5",
+  "kuluu-next-n2df",
+  "kuluu-next-n2df.9",
+  "kuluu-next-9c7g",
+  "kuluu-next-vxne.9.2.1",
+  "kuluu-next-0v2r.1",
+  "kuluu-next-zdd.20",
+  "kuluu-next-eww3",
+  "kuluu-next-zdd.38",
+  "kuluu-next-vyzg"
+ ],
+ "identities": {
+  "host": "Mac mini (M1, 16 GB, macOS 15.3.1), shared trial server on the same host; KULUU_BUILD_SLOTS=1",
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "runtime": "0.2.40, build stamp 2026-11-02",
+   "game": "30261102_0 (build/game-installs/30261102_0)",
+   "ffximain_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+   "app_sha256": "6ae8f8fe2e209fee3f9802089ac31a2078362ac32847acd239e15a6e3984a6a0",
+   "app_note": "Built natively on the Mac mini (minos 15.0). Its hash differs from the MacBook app (34e15b01...) because the build host differs; the source pin and game match.",
+   "reference_root": "reference/xi-on-anything (reference/baseline.json names build/reference-november, which does not exist on this host)",
+   "launches": {
+    "1280x720": "reference/xi-on-anything/build/milestone-evidence/launches/baseline-17xde4zz/runtime/reference-profile.json",
+    "960x720": "reference/xi-on-anything/build/milestone-evidence/launches/baseline-n_tnuoee/runtime/reference-profile.json",
+    "1680x720": "reference/xi-on-anything/build/milestone-evidence/launches/baseline-j9zygb7g/runtime/reference-profile.json"
+   },
+   "settings": "run-reference.py --reference-profile baseline --accept-agreement, audio no-device, fps divisor 2 (30 fps), scene effects off, empty texture/DAT overrides, host default aspect auto; live_verified false in the manifest; Config > Advanced not reinspected this session",
+   "control_port": 54392,
+   "saved_fixture_settings": "Shadecheck USER/7 holds Keyboard Size Compact 2, Third-Person X/Y Inverted, First-Person X/Y Normal, Icon Type 2 (defaults apart from Keyboard Size)"
+  },
+  "kuluu": {
+   "executable": "/Volumes/Kuluu/src/kuluu-503c-t1/target/debug/kuluu (private detached worktree of main)",
+   "sha256": "7732e0f4705beb0b93ec1086a1cd495ba07d37137d8fefd33a94b3dd9cf0f266",
+   "commit": "cd5c81bfec0115789e3be6a15844cf22e392abac (clean worktree)",
+   "build": "python3 scripts/cargo.py build -p kuluu --features native-window,relay with CARGO_TARGET_DIR=/Volumes/Kuluu/src/kuluu-503c-t1/target (dev profile, 14 min 24 s after waiting for the build slot)",
+   "settings": "run-client.py --menu-profile baseline, minimal-ui Reference Minimum 30 FPS, UI Scale 1.0, KULUU_WINDOW_HIDDEN=1, FFXI_WINDOW_SIZE 1280x720 / 960x720 / 1680x720, isolated settings under artifacts/verification-runtime/native-ui-kz1ppvuw, native-ui-_esrlwh2, native-ui-31h0exlb; key drive 127.0.0.1:54493"
+  },
+  "server": "xi-trial (OrbStack on the Mac mini, image ghcr.io/landsandboat/server 3177d4f6aeff), shared; no GM commands and no clock changes"
+ },
+ "fixture": {
+  "reference_character": "Shadecheck (account 1004 jwref1102, char 7, WHM99, no spells known), La Theine Plateau (102)",
+  "kuluu_character": "Shadenative (account 1005 jwnat1102, char 8), Bastok Mines (234), facing a wall corner",
+  "snapshot": "artifacts/survey-503c-t1/fixture/before.sql (all charid tables for chars 7 and 8 plus accounts_sessions; sha256 3eda1a8888304bb8fe48092cd5e46dd925fa3bfae7ed1463418fe3e5732ed3f5); USER directory copy artifacts/survey-503c-t1/fixture/USER-before",
+  "mutations": "Config changes in both clients (restored in the reference by the UI; Kuluu settings live in disposable isolated directories). Kuluu W/A/S/D/Q/E moved char 8 by about 3 yalms. mcr.dat in USER/7 and USER/8 was truncated to 3000 bytes for the second launch pair.",
+  "restoration": "USER restored by rsync --delete from USER-before and verified with diff -r (identical). chars 8 pos/rot, char_flags.disconnecting (7, 8) and char_history.distance_travelled (8) restored by UPDATE. artifacts/survey-503c-t1/fixture/restored.sql differs from before.sql only in session bookkeeping (chars timestamps and playtime, char_recast timestamps). accounts_sessions empty for 1004 and 1005 after each shutdown."
+ },
+ "drivers": "artifacts/survey-503c-t1/drv (r.py reference control port, k.py Kuluu key drive and agent socket, kcam.py Kuluu camera probe from world_input view_rotation_matrix_cols, kkeys.py Kuluu key-effect probe, shift.py frame shift estimate, png_stat.py blank-frame check)",
+ "cases": [
+  {
+   "id": "pipeline-proof",
+   "gap": null,
+   "inputs": [
+    "launch the baseline reference and the baseline Kuluu on the leased pair",
+    "wait for login_status 2 / session.status in_zone",
+    "capture one frame each"
+   ],
+   "reference": "In zone La Theine Plateau about 25 s after launch; internal capture 1280x720, non-blank.",
+   "kuluu": "In zone Bastok Mines; key-drive capture 2560x1418 (Retina), non-blank. Normal /shutdown (reference chat) and agent req_logout shutdown_on (Kuluu) exit both processes within 5 s.",
+   "frames": {
+    "reference": ["artifacts/survey-503c-t1/ref/s1-ref-inzone.png"],
+    "kuluu": ["artifacts/survey-503c-t1/kuluu/s1-kuluu-inzone.png"]
+   },
+   "outcome": "matched"
+  },
+  {
+   "id": "camera-axis-keys",
+   "gap": "config: Third-person and first-person camera motion under each X/Y Normal/Inverted setting",
+   "inputs": [
+    "third person, defaults (third X/Y Inverted): hold Left 600 ms, Right 600 ms, Up 500 ms, Down 500 ms",
+    "Config > Mouse/Cam. third X/Y Normal; repeat",
+    "first person (reference Numpad 5 at its saved Compact 2 size, Kuluu V at Full), defaults (first X/Y Normal): hold each arrow 250 ms and read the view while the key is held",
+    "Config > Mouse/Cam. first X/Y Inverted; repeat; restore all four to the defaults"
+   ],
+   "reference": "Third Inverted: Left turns the view left, Up tilts it up. Third Normal: Left turns the view right, Up tilts it down. First Normal: Left turns left, Up tilts up. First Inverted: Left turns right, Up tilts down. First-person key look is an offset held while the key is down and returns when released; third-person turns persist. Read from frame sequences (cam-t-inv, cam-t-norm, cam-f-norm5, cam-f-inv5).",
+   "kuluu": "Same signs in all four settings from world_input camera rotation: third default Left +62 deg turn, Up +34 deg tilt; third Normal Left -59, Up -36; first default (held) Left +22, Up +18; first Inverted (held) Left -76, Up -51. First-person look also returns toward centre after release. Image shift check confirms Left turns the view left at the default.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-503c-t1/m-cam-t-inv.png",
+     "artifacts/survey-503c-t1/m-cam-t-norm.png",
+     "artifacts/survey-503c-t1/m-cam-f-norm5.png",
+     "artifacts/survey-503c-t1/m-cam-f-inv5.png",
+     "artifacts/survey-503c-t1/ref/c05-mousecam.png",
+     "artifacts/survey-503c-t1/ref/c09-mousecam-restored.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-503c-t1/kuluu/cam-third-default.json",
+     "artifacts/survey-503c-t1/kuluu/cam-third-normal.json",
+     "artifacts/survey-503c-t1/kuluu/cam-first-default-held.json",
+     "artifacts/survey-503c-t1/kuluu/cam-first-inverted-held.json",
+     "artifacts/survey-503c-t1/m-kcam.png",
+     "artifacts/survey-503c-t1/kuluu/km-04-mousecam.png"
+    ]
+   },
+   "outcome": "matched for keyboard camera keys; mouse drag and pad stick not observed",
+   "note": "Turn magnitude per hold was not compared. Both Mouse/Cam. pages drop the first Left/Right press after a row move (same in both clients)."
+  },
+  {
+   "id": "compact-keyboard-keys",
+   "gap": "input: Compact keyboard layouts (Compact 1 / Compact 2) movement and menu keys",
+   "inputs": [
+    "Kuluu Config > Misc. 2 Keyboard Size Compact 1; hold S, A, D, W, Q, E, Numpad 2/4/8/6, Left, Right, I, K, J, L; tap , and . several times, V, Numpad 5, F, -",
+    "Keyboard Size Compact 2; repeat S, A, D, W, Q, E, Numpad 2/4/8/6, Numpad 9/3, Left, I, J, V, Numpad 5",
+    "reference half: stored key table docs/config-page-observations.md 'Compact keyboard key table' (same pin and game) plus this session's live reference at its saved Compact 2 size, where Numpad 5 toggled first person"
+   ],
+   "reference": "W/A/S/D run camera-relative (heading jumps); Q/E turn in place at Compact 2 only; I/K/J/L and arrows turn the camera; , and . zoom; V toggles first person; F opens the log window; - opens the main menu; Numpad 8/4/2/6 move and Numpad 5 toggles first person at both compact sizes.",
+   "kuluu": "W/A/S/D camera-relative with heading jumps; Q/E no effect at Compact 1 and turn in place at Compact 2; I/K/J/L and arrows turn the camera; , and . zoom (frames; chase_distance does not track zoom); V toggles first person; F selects the log window; - opens the main menu. Numpad 8/4/2/6 and Numpad 5 do nothing at either compact size.",
+   "frames": {
+    "reference": ["docs/config-page-observations.md#compact-keyboard-key-table-kuluu-next-vxne84", "artifacts/survey-503c-t1/m-cam-f-norm5.png"],
+    "kuluu": [
+     "artifacts/survey-503c-t1/kuluu/keys-compact1.json",
+     "artifacts/survey-503c-t1/kuluu/keys-compact1-b.json",
+     "artifacts/survey-503c-t1/kuluu/keys-compact2.json",
+     "artifacts/survey-503c-t1/m-kc1.png",
+     "artifacts/survey-503c-t1/m-kz2.png",
+     "artifacts/survey-503c-t1/kuluu/k-c1-applied.png",
+     "artifacts/survey-503c-t1/kuluu/k-c2-applied.png"
+    ]
+   },
+   "outcome": "different",
+   "reason_class": "needs-fix",
+   "note": "Not driven this session: H heal, Y with a target, N, R reply prefill, Ctrl/Alt letter chords (owned by kuluu-next-n2df.9 and n2df.14). Kuluu Full layout binds first person to V; the reference Full-size binding was not observed (the reference fixture is saved at Compact 2)."
+  },
+  {
+   "id": "compact-previews-key-assignment",
+   "gap": "config: Config > Misc. 2 Compact previews, Key Assignment windows and active key map effects",
+   "inputs": [
+    "Misc. 2 Keyboard Size row: hover Compact 1, then Compact 2 (reference without applying; Kuluu applied)",
+    "Key Assignment Movement, then Commands"
+   ],
+   "reference": "Compact 1 hover shows the key preview (Move W/A/S/D, R Autorun, F Select Window, V Change View, Y Confirm, H Heal, N Cancel, I/J/K/L, , . Zoom, Z Toggle Walk/Run, space Open Input Window, - Open Menu, [ Screenshot, ] Hide Windows); Compact 2 hover shows no preview. Movement window lists W, S, A, D, I, K, J, L, four unbound Move Camera rows, . Zoom In, , Zoom Out ...; Commands window lists A Attack, I Items, M Magic, J Abilities, W Weapon Skills, B Pet Commands, Y, N, -, F, ], [, Z ... Help lines match Kuluu.",
+   "kuluu": "Same preview contents for Compact 1, no preview for Compact 2, same help lines; Movement and Commands windows have the same rows, order and placement.",
+   "frames": {
+    "reference": ["artifacts/survey-503c-t1/m-r-hover.png", "artifacts/survey-503c-t1/ref/r-keyassign-movement.png", "artifacts/survey-503c-t1/ref/r-keyassign-commands.png"],
+    "kuluu": ["artifacts/survey-503c-t1/kuluu/k-c1-preview.png", "artifacts/survey-503c-t1/kuluu/k-c2-select.png", "artifacts/survey-503c-t1/kuluu/k-keyassign-movement.png", "artifacts/survey-503c-t1/kuluu/k-keyassign-commands.png"]
+   },
+   "outcome": "matched (previews and windows); active key map differences are in case compact-keyboard-keys",
+   "note": "At Compact 2 the Items Options box header reads '+ :Sort' in the reference and 'F :Sort' in Kuluu (artifacts/survey-503c-t1/m-sort-header.png)."
+  },
+  {
+   "id": "emote-manual-sort",
+   "gap": "communication: Emote List: reorder entries and persistence",
+   "inputs": ["Communication > Emote List", "numpad Add"],
+   "reference": "Stored: numpad Add offers Manual; a moved emote keeps its new place after reopen and after a full relaunch (kuluu-next-9c7g notes, artifacts/survey-emote94 on the MacBook). Not re-run here.",
+   "kuluu": "Current main still opens the right-hand list (Point, Bow, Salute ...); numpad Add opens no sort box and no Manual option, so neither reorder nor persistence can be exercised.",
+   "frames": {"reference": [], "kuluu": ["artifacts/survey-503c-t1/m-emote.png"]},
+   "outcome": "missing",
+   "reason_class": "needs-fix"
+  },
+  {
+   "id": "icon-type-items-marker",
+   "gap": "config: Config > Misc.: Icon Type 1/2 effect",
+   "inputs": ["Config > Misc. Icon Type 1", "open Items", "/heal (reference)", "Tab to target the nearest object (reference)", "Icon Type 2, Tab again"],
+   "reference": "Under Icon Type 1 the Items list keeps item-specific icons (boots, slacks, purse, worm stack). Resting shows no status icon. The target arrow over Field Manual has the same shape under Type 1 and Type 2 (its tint pulses).",
+   "kuluu": "Under Icon Type 1 the Items list keeps item-specific icons with the same rows and layout.",
+   "frames": {
+    "reference": ["artifacts/survey-503c-t1/ref/r-items-icon1.png", "artifacts/survey-503c-t1/ref/r-heal-icon1.png", "artifacts/survey-503c-t1/m-target-icon.png"],
+    "kuluu": ["artifacts/survey-503c-t1/kuluu/k-icon1-set.png", "artifacts/survey-503c-t1/kuluu/k-items-icon1.png"]
+   },
+   "outcome": "matched for the Items list; status icons and peer effects not observed",
+   "note": "Shadecheck knows no spells and has no GM level, so no status effect was available. Kuluu target marker under Type 1 not captured. Root help line for Items: reference 'View current inventory.', Kuluu 'Use an item.'; Status: reference 'View status.', Kuluu 'Check current status.' The Status frame is artifacts/survey-503c-t1/ref/c01-mainmenu.png; the reference Items help frame was a temporary capture that was overwritten, so kuluu-next-zdd.90 recaptures it."
+  },
+  {
+   "id": "fullscreen-log-pointer",
+   "gap": "chat: Full-screen log channel selection by pointer",
+   "inputs": ["F, Enter (full-screen log)", "OS-level left click on the Say tab, twice"],
+   "reference": "Full-screen log opens (menu fulllog) with the tab strip Window 1, Say, Tell, Party, Linkshell, Linkshell 2, Assist J, Assist E, Unity, Shout. The posted clicks did not reach the game: this shell has no event-post permission (CGPreflightPostEventAccess false, AXIsProcessTrusted false), so pointer selection remains unobserved.",
+   "kuluu": "F, Enter expands the log with no tab strip.",
+   "frames": {"reference": ["artifacts/survey-503c-t1/ref/r-fslog.png", "artifacts/survey-503c-t1/ref/r-fslog-click2.png"], "kuluu": ["artifacts/survey-503c-t1/kuluu/k-fslog.png"]},
+   "outcome": "unverified"
+  },
+  {
+   "id": "macro-corruption",
+   "gap": "macros: Macro set data corruption: reset notice naming the book and set",
+   "inputs": ["truncate USER/<char>/mcr.dat from 7624 to 3000 bytes in both characters before launch", "launch at 960x720", "read the chat log; hold Ctrl (reference)"],
+   "reference": "No notice in the chat log or on screen at login. The Ctrl palette for Book01 #1 shows all ten names, including Anon, NoMP and TP, which are stored past byte 3000. The file stayed at 3000 bytes. The reference therefore did not take this set from the truncated file at that point; its source is unresolved.",
+   "kuluu": "No notice. The log records 'macros: skipped set file ... USER/8/mcr.dat error=expected 7624 bytes'. Palette not captured (key drive cannot hold a bare Ctrl).",
+   "frames": {"reference": ["artifacts/survey-503c-t1/ref/r960-ctrl-palette.png", "artifacts/survey-503c-t1/ref-launch2.log"], "kuluu": ["artifacts/survey-503c-t1/kuluu-launch2.log"]},
+   "outcome": "unverified"
+  },
+  {
+   "id": "hud-window-sizes",
+   "gap": "hud: Treasure pool, chat and status HUD at other aspect ratios and window sizes",
+   "inputs": ["relaunch both clients at 960x720 (reference --window, Kuluu FFXI_WINDOW_SIZE)", "relaunch both at 1680x720", "compare with the 1280x720 frames"],
+   "reference": "At all three sizes the chat log anchors bottom-left and spans about 86% of the width, the self/party box sits bottom-right, compass and clock sit above the log at the left, and the network indicator sits top-right. The reference log keeps empty rows above four lines at login.",
+   "kuluu": "Same anchors, order and proportions at 960x720, 1280x720 and 1680x720; the Kuluu log is shorter at the same moment (row count, not placement).",
+   "frames": {
+    "reference": ["artifacts/survey-503c-t1/ref/r960-inzone.png", "artifacts/survey-503c-t1/ref/s1-ref-inzone.png", "artifacts/survey-503c-t1/ref/r1680-inzone.png"],
+    "kuluu": ["artifacts/survey-503c-t1/kuluu/k960-inzone.png", "artifacts/survey-503c-t1/kuluu/s1-kuluu-inzone.png", "artifacts/survey-503c-t1/kuluu/k1680-inzone.png"]
+   },
+   "outcome": "matched for chat log, self box, compass/clock and network indicator; treasure pool and status icons not observed"
+  },
+  {
+   "id": "config-list-cursor-memory",
+   "gap": null,
+   "inputs": ["open Config > Mouse/Cam., Escape to the world", "reopen the main menu, Config"],
+   "reference": "The main menu reopens on the last row index with page 1 shown; Config then opens with the cursor on Mouse/Cam. (or Misc. 2, Misc.) and Enter goes straight to that page; each Config page reopens with the cursor on its last row.",
+   "kuluu": "The main menu reopens on the same row index with page 1 (match). Config always opens on Gameplay.",
+   "frames": {"reference": ["artifacts/survey-503c-t1/ref/c06-third-normal.png"], "kuluu": ["artifacts/survey-503c-t1/kuluu/k-config-cursor-reset.png"]},
+   "outcome": "different",
+   "reason_class": "needs-fix"
+  }
+ ]
+}
