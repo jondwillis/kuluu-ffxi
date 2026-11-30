@@ -24,9 +24,8 @@ use super::conquest_cursor::{MapView, MAP_SIDE};
 use super::conquest_map::{load_map_image, ConquestMapLocations};
 use super::conquest_presenter::{map_panel_frame, panel_text, place_map, points_box_frame};
 use super::layout::{HudPlace, HudRegion};
-use super::map_screen::{MAP_BACKDROP_ALPHA, MAP_IMAGE_ALPHA};
 use super::menu_navigation::{MenuNavigationSet, MenuPageId, MenuRoute};
-use super::style::Length;
+use super::style::{Length, MAP_BACKDROP_ALPHA, MAP_IMAGE_ALPHA};
 use super::{chrome, style};
 
 const POINTS_LABEL_SIZE: Length = Length::points(10.0);

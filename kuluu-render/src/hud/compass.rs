@@ -72,7 +72,6 @@ const CARDINALS: [(&str, Vec2, usize); 4] = [
 
 #[cfg(not(target_arch = "wasm32"))]
 const TRACK_POINTER_SIZE: Vec2 = Vec2::new(12.0, 10.0);
-#[cfg(not(target_arch = "wasm32"))]
 const TRACK_POINTER_GAP_PX: f32 = 4.0;
 
 fn centered_node(offset: Vec2, size: Vec2) -> Node {

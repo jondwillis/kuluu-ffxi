@@ -70,6 +70,7 @@ pub mod graphics_debug;
 pub mod event_map_preview;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod map_change;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod map_screen;
 pub mod yes_no_prompt;
 pub mod menu;

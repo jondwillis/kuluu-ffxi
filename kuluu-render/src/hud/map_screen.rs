@@ -32,15 +32,7 @@ use crate::nameplate_color::NameColorTable;
 use crate::scene::Target;
 use crate::snapshot::SceneState;
 
-/// The map image fills the window over a dark scrim. The two alphas are fitted
-/// to reference frames at 1280x720 (Bastok Mines, artifacts
-/// reference-v15-mines-shots and reference-v21-map): plain parchment reads near
-/// sRGB (112, 96, 62) by day and by night, and about 7 percent of the scene
-/// shows through.
-pub(crate) const MAP_IMAGE_ALPHA: f32 = 0.50;
-
-/// Black scrim between the scene and the map image.
-pub(crate) const MAP_BACKDROP_ALPHA: f32 = 0.88;
+use super::style::{MAP_BACKDROP_ALPHA, MAP_IMAGE_ALPHA};
 
 /// Blank parchment the Map window shows without the zone's map key item. It is
 /// the plain-parchment reading of [`MAP_IMAGE_ALPHA`] over the scrim, so the

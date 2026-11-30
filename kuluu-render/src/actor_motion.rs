@@ -9,7 +9,7 @@ use ffxi_actor::motion_clock::{
 use ffxi_actor::motion_frame::{InvalidMotionNode, MotionFrame};
 use ffxi_actor::motion_queue::{MotionQueue, QueueError};
 
-use crate::npc_presentation_motion::LocomotionGait;
+pub use crate::npc_presentation_motion::locomotion_for_motion_speed;
 
 #[derive(Debug, Clone, Copy)]
 pub struct MotionPublication {
@@ -211,23 +211,6 @@ impl PreparedActorMotion {
 /// authored rate.
 pub const MAX_MOTION_SPEED: f32 = 3.0;
 
-/// Locomotion clip and nominal playback rate for one actor motion speed.
-///
-/// Motion speed is ground speed over the actor's animation base speed (`SpeedBase * 0.1` yalms per
-/// second), so 1.0 is the pace the run clip is authored for. At or below 0.0001 the actor idles at
-/// the authored rate. Up to 0.5 it walks at three times the motion speed; above that it runs at the
-/// motion speed. The walk clip's authored pace is one third of a run, so both clips stay in step
-/// with the ground at every speed.
-pub fn locomotion_for_motion_speed(motion_speed: f32) -> (LocomotionGait, f32) {
-    if motion_speed <= 0.0001 {
-        (LocomotionGait::Idle, 1.0)
-    } else if motion_speed <= 0.5 {
-        (LocomotionGait::Walk, 3.0 * motion_speed)
-    } else {
-        (LocomotionGait::Run, motion_speed)
-    }
-}
-
 /// Motion speed of the input-driven local player, who moves at its packet speed.
 ///
 /// A held move input contributes one full run, or one third under the walk toggle. A positive
@@ -261,6 +244,7 @@ pub fn observed_motion_speed(ground_speed_yps: f32, speed_base: u8) -> Option<f3
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::npc_presentation_motion::LocomotionGait;
 
     #[test]
     fn base_speed_runs_at_the_authored_rate() {

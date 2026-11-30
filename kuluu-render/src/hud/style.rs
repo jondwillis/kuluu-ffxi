@@ -11,6 +11,16 @@ use bevy::text::{FontSize, LetterSpacing, LineHeight};
 /// the other pop-up windows (quick Commands and quick-action at 20, trade at 25).
 pub const WINDOW_Z: i32 = 20;
 
+/// The map image fills the window over a dark scrim. The two alphas are fitted
+/// to reference frames at 1280x720 (Bastok Mines, artifacts
+/// reference-v15-mines-shots and reference-v21-map): plain parchment reads near
+/// sRGB (112, 96, 62) by day and by night, and about 7 percent of the scene
+/// shows through.
+pub const MAP_IMAGE_ALPHA: f32 = 0.50;
+
+/// Black scrim between the scene and the map image.
+pub const MAP_BACKDROP_ALPHA: f32 = 0.88;
+
 /// One rem of the HUD scale, in logical pixels at UI Scale 1.0. It equals
 /// Bevy's default, so text without an explicit size keeps its size. The HUD
 /// sets `RemSize` from it once. The UI Scale setting stays on `UiScale`, which

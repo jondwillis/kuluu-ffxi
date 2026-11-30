@@ -241,16 +241,22 @@ pub fn pointer_walk_system(
     input_mode: Res<InputMode>,
     camera_mode: Res<CameraMode>,
     control: Option<Res<MouseControl>>,
-    minimap_drag: Option<Res<crate::minimap::input::MinimapDrag>>,
+    #[cfg(not(target_arch = "wasm32"))] minimap_drag: Option<
+        Res<crate::minimap::input::MinimapDrag>,
+    >,
     windows: Query<&Window, With<PrimaryWindow>>,
     mut walk: ResMut<PointerWalk>,
 ) {
+    #[cfg(not(target_arch = "wasm32"))]
+    let minimap_panning = minimap_drag.as_deref().is_some_and(|drag| drag.active);
+    #[cfg(target_arch = "wasm32")]
+    let minimap_panning = false;
     let axes = match (pointer.cursor_pos, windows.single()) {
         (Some(cursor), Ok(window))
             if pointer.left
                 && pointer.left_dragged
                 && !pointer.right
-                && !minimap_drag.as_deref().is_some_and(|drag| drag.active)
+                && !minimap_panning
                 && matches!(*input_mode, InputMode::World)
                 && *camera_mode == CameraMode::Chase =>
         {

@@ -17,6 +17,23 @@ pub enum LocomotionGait {
     Run,
 }
 
+/// Locomotion clip and nominal playback rate for one actor motion speed.
+///
+/// Motion speed is ground speed over the actor's animation base speed (`SpeedBase * 0.1` yalms per
+/// second), so 1.0 is the pace the run clip is authored for. At or below 0.0001 the actor idles at
+/// the authored rate. Up to 0.5 it walks at three times the motion speed; above that it runs at the
+/// motion speed. The walk clip's authored pace is one third of a run, so both clips stay in step
+/// with the ground at every speed.
+pub fn locomotion_for_motion_speed(motion_speed: f32) -> (LocomotionGait, f32) {
+    if motion_speed <= 0.0001 {
+        (LocomotionGait::Idle, 1.0)
+    } else if motion_speed <= 0.5 {
+        (LocomotionGait::Walk, 3.0 * motion_speed)
+    } else {
+        (LocomotionGait::Run, motion_speed)
+    }
+}
+
 /// Render placement and nominal animation-frame rate share one locomotion decision.
 /// DAT key rates remain the animation sampler's responsibility.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -128,8 +145,7 @@ impl RenderMotionState {
     }
 
     fn presentation(&self) -> ActorMotionPresentation {
-        let (gait, playback_rate) =
-            crate::actor_motion::locomotion_for_motion_speed(self.normalized_speed);
+        let (gait, playback_rate) = locomotion_for_motion_speed(self.normalized_speed);
         ActorMotionPresentation {
             render_position: self.render_position,
             normalized_speed: self.normalized_speed,
