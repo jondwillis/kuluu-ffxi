@@ -80,6 +80,29 @@ Mog Satchel 10, Mog Sack 0, Mog Case 80, each Wardrobe 80.
   Mog Wardrobe." Left returns to the container list.
 - Escape returns to the Storage list on the same row.
 
+## Moogle line source and scope
+
+A trial on 2026-11-30 (same pin, binary, game and profile; Banktrial, charid 25,
+own Mog House in Northern San d'Oria) traced the line. A packet and chat-log
+observer ran in the reference. Trial paths are in Beads (kuluu-next-zdd.27.18).
+
+- The client generates the line. No packet arrived or left during any storage
+  open. The same observer recorded the Delivery Box 0x04D/0x04B exchange.
+- Text source: dialog table file id 7031 (`ROM/27/76.DAT`, XOR 0x80, 326
+  entries), entry 46. It begins with the log mode control `1F 8D` and the
+  Moogle speaker control `17 00`. The chat log receives
+  `Moogle : ` + `1F 8D` + text + `7F 31`, log mode 141. The rendered colour is
+  yellow, about RGB(255, 255, 70).
+- Inside the own Mog House it prints once on each `bank` window open, from both
+  Moogle > Storage and View House. This covers Mog Safe, Safe 2, Storage,
+  Mog Locker with a lease, Satchel, Sack (0/0), Case and Wardrobes 1 to 8.
+  Reopening the same container prints it again. Escape prints nothing.
+- Outside the Mog House, View House opens Safe, Safe 2, Storage and Locker as
+  the read-only `inventor` pane. It opens Satchel, Sack, Case and Wardrobes as
+  `bank` windows. No open prints the line.
+- Unobserved: a guest's or a Rent-a-Room house, and `/bank` style commands
+  outside.
+
 ## Options and Switch
 
 A second trial on 2026-11-24 (same pin, game, profile and character; frames
