@@ -424,8 +424,8 @@ struct MarkerStyle {
 /// The emblem a nation marker carries. The shapes are Kuluu's own vector
 /// art, matched to the reference's colour and shape class: a winged figure
 /// on red, a ring on the beastmen's pale square, an inverted wedge on
-/// Jeuno's white one. The Bastok and Windurst emblems are not read from a
-/// frame, so they carry a neutral inner mark in their colour.
+/// Jeuno's white one, a blue disc on Bastok's white frame and a green tree
+/// on Windurst's yellow one (artifacts/w35-pair/ref3/bas.png).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Crest {
     Nation(ConquestControl),
@@ -461,6 +461,13 @@ fn spawn_crest(point: &mut ChildSpawnerCommands, size: Length, crest: Crest) {
         Crest::Nation(ConquestControl::Beastmen) => (
             style::theme::TEXT.darker(0.1),
             style::theme::DANGER.lighter(0.1),
+        ),
+        Crest::Nation(ConquestControl::Bastok) => {
+            (Color::WHITE, control_color(Some(ConquestControl::Bastok)))
+        }
+        Crest::Nation(ConquestControl::Windurst) => (
+            style::theme::WARN.lighter(0.2),
+            style::theme::WARN.darker(0.3),
         ),
         Crest::Nation(control) => (control_color(Some(control)), Color::BLACK.with_alpha(0.7)),
         Crest::Jeuno => (Color::WHITE, style::theme::COIN_EDGE),
@@ -529,8 +536,38 @@ fn spawn_crest(point: &mut ChildSpawnerCommands, size: Length, crest: Crest) {
                 face.spawn(crest_bar(44.0, 14.0, grey));
                 face.spawn(crest_bar(18.0, 22.0, grey));
             }
+            Crest::Nation(ConquestControl::Bastok) => {
+                let blue = control_color(Some(ConquestControl::Bastok)).darker(0.2);
+                face.spawn((
+                    Node {
+                        width: Val::Percent(78.0),
+                        height: Val::Percent(78.0),
+                        flex_shrink: 0.0,
+                        border_radius: BorderRadius::MAX,
+                        align_items: AlignItems::Center,
+                        justify_content: JustifyContent::Center,
+                        ..default()
+                    },
+                    BackgroundColor(blue),
+                ))
+                .with_children(|disc| {
+                    disc.spawn((
+                        Node {
+                            width: Val::Percent(40.0),
+                            height: Val::Percent(64.0),
+                            border_radius: BorderRadius::MAX,
+                            ..default()
+                        },
+                        BackgroundColor(Color::WHITE.with_alpha(0.7)),
+                    ));
+                });
+            }
             Crest::Nation(_) => {
-                face.spawn(crest_bar(46.0, 46.0, Color::WHITE.with_alpha(0.35)));
+                let green = style::theme::GOOD.darker(0.25);
+                face.spawn(crest_bar(80.0, 14.0, green));
+                face.spawn(crest_bar(56.0, 14.0, green));
+                face.spawn(crest_bar(16.0, 30.0, green));
+                face.spawn(crest_bar(44.0, 12.0, green));
             }
         });
 }
