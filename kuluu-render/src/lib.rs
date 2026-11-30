@@ -316,7 +316,9 @@ pub struct ViewerFeaturePlugins;
 
 impl PluginGroup for ViewerFeaturePlugins {
     fn build(self) -> bevy::app::PluginGroupBuilder {
-        let group = bevy::app::PluginGroupBuilder::start::<Self>().add(lens_flare::LensFlarePlugin);
+        let group = bevy::app::PluginGroupBuilder::start::<Self>()
+            .add(lens_flare::LensFlarePlugin)
+            .add(fishing_spot::FishingEligibilityPlugin);
         #[cfg(not(target_arch = "wasm32"))]
         let group = group
             .add(rumble::RumblePlugin)
@@ -697,15 +699,6 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             weather::WeatherSampleSet
                 .before(sun_moon::sun_moon_system)
                 .after(weather_fx::sync_current_weather_from_snapshot),
-        );
-
-        // Native only: the water half of the gate needs the MZB collision, which
-        // the wasm build does not load.
-        #[cfg(not(target_arch = "wasm32"))]
-        app.add_systems(
-            Update,
-            fishing_spot::update_fishing_spot
-                .run_if(resource_exists::<dat_mzb::MzbCollisionGeometry>),
         );
 
         #[cfg(not(target_arch = "wasm32"))]
