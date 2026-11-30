@@ -56,6 +56,7 @@ pub fn run() {
     .add_plugins(kuluu_render::hud::command_menu::CommandMenuPlugins)
     .add_plugins((
         ViewerCorePlugin::<WasmSource>::default(),
+        kuluu_render::target_ring::TargetRingPlugin,
         HudPlugin,
         MousePlugin,
     ));

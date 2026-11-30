@@ -1,6 +1,7 @@
 //! The pulsing ground ring under the current target. The reference draws no
-//! ring; this is a native addition. It stays in the default build until the
-//! viewer has an explicit enhancement selection to move it behind.
+//! ring; this is a native addition. [`TargetRingPlugin`] makes it selectable,
+//! and the default viewer group still includes it until a profile decision
+//! moves it out of the baseline.
 
 use std::f32::consts::TAU;
 
@@ -12,6 +13,25 @@ use crate::entity_table::EntityTable;
 use crate::scene::{BakedActor, Target};
 
 const RING_Y_LIFT: f32 = 0.08;
+
+/// Draws the target arrow, ground ring and sub-target cursor on the
+/// selected actor after its final transform. It reads [`Target`] and submits
+/// no command, so omitting it leaves target selection unchanged.
+pub struct TargetRingPlugin;
+
+impl Plugin for TargetRingPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(
+            Update,
+            draw_target_ring_system
+                .in_set(crate::ActorPresentationSet::Attachments)
+                .after(crate::nameplate_billboard::update_nameplate_billboards_system)
+                // A despawned actor loses its ring on the same frame.
+                .after(crate::scene::sync_entities_system)
+                .run_if(resource_exists::<crate::scene::EntityMesh>),
+        );
+    }
+}
 
 const TARGET_RING_RADIUS: f32 = 0.8;
 
@@ -192,6 +212,37 @@ fn draw_ground_ring(
         let inner = point_at(a, radius - RING_TICK_LEN);
         let outer = point_at(a, radius + RING_TICK_LEN);
         gizmos.line(inner, outer, color);
+    }
+}
+
+#[cfg(test)]
+mod plugin_tests {
+    use super::*;
+
+    /// The ring draws only from its plugin, once.
+    #[test]
+    fn the_plugin_adds_the_one_ring_system() {
+        fn count(app: &mut App) -> usize {
+            app.world_mut().schedule_scope(Update, |world, schedule| {
+                schedule.initialize(world).unwrap();
+                schedule
+                    .systems()
+                    .unwrap()
+                    .filter(|(_, system)| {
+                        system
+                            .name()
+                            .as_string()
+                            .ends_with("draw_target_ring_system")
+                    })
+                    .count()
+            })
+        }
+        let mut without = App::new();
+        without.init_schedule(Update);
+        assert_eq!(count(&mut without), 0);
+        let mut with = App::new();
+        with.add_plugins(TargetRingPlugin);
+        assert_eq!(count(&mut with), 1);
     }
 }
 

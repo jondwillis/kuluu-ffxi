@@ -296,6 +296,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
     fn build(self) -> bevy::app::PluginGroupBuilder {
         let group = bevy::app::PluginGroupBuilder::start::<Self>()
             .add(ViewerCorePlugin::<S>::default())
+            .add(target_ring::TargetRingPlugin)
             .add_group(graphics::enhanced::EnhancedGraphicsPlugins);
         #[cfg(not(target_arch = "wasm32"))]
         let group = group
@@ -303,6 +304,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             .add(mount_departure::BaselineMountDeparturePlugin)
             .add(fishing_rod::FishingActorPresentationPlugin)
             .add(water_ripple::WaterRipplePlugin)
+            .add(target_strobe::TargetHighlightPlugin)
             .add_group(zone_point_lights::ZoneLightingPlugins)
             .add_group(actor_arrival::ActorArrivalPlugins);
         #[cfg(not(target_arch = "wasm32"))]
@@ -644,12 +646,6 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
                     .in_set(bevy::prelude::RunFixedMainLoopSystems::AfterFixedMainLoop),
             );
 
-        #[cfg(not(target_arch = "wasm32"))]
-        {
-            app.init_resource::<target_strobe::StrobeState>();
-            app.add_systems(Update, target_strobe::target_strobe_system);
-        }
-
         // Native only: mount dispatch feeds the dat_mmb mesh loader, which the
         // wasm build does not carry. Slotted where it sat in the chained tuple:
         // after look changes it consumes, before the cameras.
@@ -719,11 +715,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         );
         app.add_systems(
             Update,
-            (
-                nameplate_billboard::update_nameplate_billboards_system,
-                target_ring::draw_target_ring_system,
-            )
-                .chain()
+            nameplate_billboard::update_nameplate_billboards_system
                 .in_set(ActorPresentationSet::Attachments)
                 .after(nameplate::update_nameplates_system)
                 // A despawned actor takes its plate on the same frame, never a frame later.

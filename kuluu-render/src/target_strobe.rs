@@ -12,6 +12,17 @@ const STROBE_PULSES: f32 = 3.0;
 
 const STROBE_PEAK: f32 = 0.6;
 
+/// Pulses the newly selected actor's material highlight, then clears it.
+/// It reads [`Target`] and submits no command.
+pub struct TargetHighlightPlugin;
+
+impl Plugin for TargetHighlightPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<StrobeState>()
+            .add_systems(Update, target_strobe_system);
+    }
+}
+
 #[derive(Resource, Default)]
 pub struct StrobeState {
     last_target: Option<u32>,
