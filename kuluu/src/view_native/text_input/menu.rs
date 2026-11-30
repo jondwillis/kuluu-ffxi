@@ -1,51 +1,20 @@
 use super::map_screen::handle_map_key;
-use super::slash_apply::apply_keybind_update;
 use super::*;
 
 #[derive(Debug, Clone, PartialEq)]
 enum MenuDispatch {
-    CommandWithToast {
-        cmd: AgentCommand,
-        toast: String,
-    },
-
-    /// Hands a Party row's intent to the party command owner.
+    CommandWithToast { cmd: AgentCommand, toast: String },
 
     OpenSubmenu(MenuKind),
 
     OpenMogHouse,
 
-    KeybindUpdate(KeybindUpdate),
-
-    /// A row the reference shows that opens nothing.
-    Inert,
-
     NotImplemented(String),
 }
 
-/// Header and action rows carry no value, so a cursor on one cycles nothing.
-/// A row whose graphics enhancement plugin is absent refuses the step.
-fn apply_settings_cycle(
-    kind: MenuKind,
-    cursor: usize,
-    delta: i32,
-    graphics: &mut kuluu_render::GraphicsSettings,
-    owners: kuluu_render::EnhancedGraphicsOwners,
-) {
-    if let Some(field) =
-        kuluu_render::hud::menu::settings_field_at(kind, cursor, graphics.dlss_supported)
-    {
-        owners.cycle(graphics, field, delta);
-    }
-}
-
 fn resolve_menu_entry(kind: MenuKind, label: &str) -> MenuDispatch {
-    use kuluu_render::graphics_settings::MenuAction;
     use kuluu_render::hud::menu::{COMM_EMOTE_LIST, ROOT_LOG_OUT, ROOT_SHUT_DOWN};
     match (kind, label) {
-        (MenuKind::Config, l) if l == MenuAction::Controls.label() => {
-            MenuDispatch::OpenSubmenu(MenuKind::Controls)
-        }
         (MenuKind::Communication, l) if l == COMM_EMOTE_LIST => {
             MenuDispatch::OpenSubmenu(MenuKind::EmoteList)
         }
@@ -79,17 +48,6 @@ fn resolve_menu_entry(kind: MenuKind, label: &str) -> MenuDispatch {
             None => MenuDispatch::NotImplemented(label.to_string()),
         },
 
-        // The port's Advanced row holds the native settings page. Original
-        // categories without a page stay inert.
-        (MenuKind::ConfigCategories, "Graphics") => MenuDispatch::OpenSubmenu(MenuKind::Graphics),
-        (MenuKind::ConfigCategories, kuluu_render::hud::menu::CONFIG_ADVANCED) => {
-            MenuDispatch::OpenSubmenu(MenuKind::Config)
-        }
-        // The Gamepad page is a port addition replacing FFXiPadConfig.exe
-        // (kuluu-next-g7j8.8); the in-game row opened nothing in the
-        // reference trial (docs/config-page-observations.md).
-        (MenuKind::ConfigCategories, "Gamepad") => MenuDispatch::Inert,
-        (MenuKind::ConfigCategories, label) => MenuDispatch::NotImplemented(label.to_string()),
         // Macros shell (kuluu-next-awa): the lists open; book and set options
         // stay unavailable until editing and execution are specified.
         (MenuKind::Macros, "Edit Macro") => {
@@ -112,21 +70,6 @@ fn resolve_menu_entry(kind: MenuKind, label: &str) -> MenuDispatch {
             "Equipment — pending Stage 1 (s2c 0x050 equip_list)".into(),
         ),
 
-        (MenuKind::Controls, "Standard") => {
-            MenuDispatch::KeybindUpdate(KeybindUpdate::Preset(Preset::Standard))
-        }
-        (MenuKind::Controls, "Compact 1") => {
-            MenuDispatch::KeybindUpdate(KeybindUpdate::Preset(Preset::Compact1))
-        }
-        (MenuKind::Controls, "Compact 2") => {
-            MenuDispatch::KeybindUpdate(KeybindUpdate::Preset(Preset::Compact2))
-        }
-        (MenuKind::Controls, "Reset to defaults") => {
-            MenuDispatch::KeybindUpdate(KeybindUpdate::Reset)
-        }
-        (MenuKind::Controls, "Show current bindings") => {
-            MenuDispatch::KeybindUpdate(KeybindUpdate::List)
-        }
         (_, other) => MenuDispatch::NotImplemented(other.to_string()),
     }
 }
@@ -138,13 +81,10 @@ const EQUIP_SLOT_INDEX_MAX: u8 = (kuluu_render::equip_slot::EquipmentIndex::ALL.
 /// chat line, the submenu stays put. The item drop confirm unwinds both the
 /// confirm and the Item submenu back to the list on either answer.
 pub(super) fn confirm_menu_at_cursor(
-    bindings: &mut Bindings,
     stack: &mut MenuStack,
     scene_state: &mut SceneState,
     cmd_tx: &Sender<AgentCommand>,
-    keybinds_state: &mut KeybindsStateRes,
     graphics: &mut kuluu_render::GraphicsSettings,
-    graphics_owners: kuluu_render::EnhancedGraphicsOwners,
     hud_panels: &mut kuluu_render::hud::HudPanels,
     net_status: &mut kuluu_render::hud::network_status::NetStatusVisible,
     audio_mute: &mut kuluu_render::audio::AudioMuteState,
@@ -194,27 +134,6 @@ pub(super) fn confirm_menu_at_cursor(
         activate_current_time(vana_clock, vana_clock_visible, scene_state);
         // Mirrors the Debug toggles: the menu stays open (provisional pending
         // retail capture, bead kuluu-y5hq retail_unknowns).
-        return None;
-    }
-
-    if matches!(
-        kind,
-        MenuKind::Config | MenuKind::Graphics | MenuKind::GraphicsDlss
-    ) {
-        use kuluu_render::graphics_settings::{MenuAction, MenuRow};
-        match kuluu_render::hud::menu::settings_row_at(kind, cursor, graphics.dlss_supported) {
-            Some(MenuRow::Action(MenuAction::ResetToMinimum)) => {
-                graphics.reset_to_minimum();
-                push_system_chat_line(scene_state, "[menu] Graphics reset to Minimum".into());
-            }
-            Some(MenuRow::Action(MenuAction::ResetDlssConfig)) => {
-                graphics.reset_dlss_config();
-                push_system_chat_line(scene_state, "[menu] DLSS config reset to defaults".into());
-            }
-            Some(MenuRow::Action(MenuAction::DlssConfig)) => stack.push(MenuKind::GraphicsDlss),
-            Some(MenuRow::Action(MenuAction::Controls)) => stack.push(MenuKind::Controls),
-            _ => apply_settings_cycle(kind, cursor, 1, graphics, graphics_owners),
-        }
         return None;
     }
 
@@ -477,16 +396,6 @@ pub(super) fn confirm_menu_at_cursor(
             stack.push(submenu);
             None
         }
-        MenuDispatch::KeybindUpdate(update) => {
-            let stay = matches!(update, KeybindUpdate::List);
-            apply_keybind_update(update, bindings, keybinds_state, scene_state);
-            if stay {
-                None
-            } else {
-                Some(InputMode::World)
-            }
-        }
-        MenuDispatch::Inert => None,
         MenuDispatch::NotImplemented(label) => {
             push_system_chat_line(scene_state, format!("[menu] {label} — not implemented"));
             None
@@ -748,9 +657,7 @@ pub(super) fn handle_menu_key(
     stack: &mut MenuStack,
     scene_state: &mut SceneState,
     cmd_tx: &Sender<AgentCommand>,
-    keybinds_state: &mut KeybindsStateRes,
     graphics: &mut kuluu_render::GraphicsSettings,
-    graphics_owners: kuluu_render::EnhancedGraphicsOwners,
     hud_panels: &mut kuluu_render::hud::HudPanels,
     net_status: &mut kuluu_render::hud::network_status::NetStatusVisible,
     audio_mute: &mut kuluu_render::audio::AudioMuteState,
@@ -1001,20 +908,6 @@ pub(super) fn handle_menu_key(
         }
     }
 
-    if matches!(
-        kind,
-        MenuKind::Config | MenuKind::Graphics | MenuKind::GraphicsDlss
-    ) {
-        if bindings.matches_logical(Action::NavLeft, key) {
-            apply_settings_cycle(kind, cursor, -1, graphics, graphics_owners);
-            return None;
-        }
-        if bindings.matches_logical(Action::NavRight, key) {
-            apply_settings_cycle(kind, cursor, 1, graphics, graphics_owners);
-            return None;
-        }
-    }
-
     // Debug menu: the Volume and Camera_leash rows are numbers adjusted with
     // Left/Right. Every other Debug row is a toggle handled on the confirm
     // key, so only those two rows consume arrows here; anything else falls
@@ -1145,13 +1038,10 @@ pub(super) fn handle_menu_key(
     }
     if bindings.matches_logical(Action::NavConfirm, key) {
         let next = confirm_menu_at_cursor(
-            bindings,
             stack,
             scene_state,
             cmd_tx,
-            keybinds_state,
             graphics,
-            graphics_owners,
             hud_panels,
             net_status,
             audio_mute,
@@ -1454,25 +1344,5 @@ mod menu_dispatch_tests {
             Some(S::Spell(1))
         );
         assert_eq!(sub_target_action_for(A::Dismount), None);
-    }
-}
-
-#[cfg(test)]
-mod config_graphics_tests {
-    use super::*;
-
-    #[test]
-    fn graphics_and_advanced_keep_distinct_config_routes() {
-        assert_eq!(
-            resolve_menu_entry(MenuKind::ConfigCategories, "Graphics"),
-            MenuDispatch::OpenSubmenu(MenuKind::Graphics)
-        );
-        assert_eq!(
-            resolve_menu_entry(
-                MenuKind::ConfigCategories,
-                kuluu_render::hud::menu::CONFIG_ADVANCED
-            ),
-            MenuDispatch::OpenSubmenu(MenuKind::Config)
-        );
     }
 }

@@ -48,6 +48,9 @@ pub use party_menu_input::PartyMenuInputPlugin;
 mod search_menu;
 pub use search_menu::SearchMenuPlugin;
 
+mod settings_menu;
+pub use settings_menu::SettingsMenuPlugin;
+
 pub mod text_tokens;
 pub use text_tokens::TextTokenPlugin;
 
@@ -200,7 +203,6 @@ pub struct SlashWriters<'w, 's> {
     /// (text_input_system is at the 16-param cap on unix).
     pub lock_on: ResMut<'w, kuluu_render::LockOn>,
     pub assist_lock: Option<ResMut<'w, kuluu_render::lock_on::AssistLockRequest>>,
-
 
     pub sort_options: ResMut<'w, kuluu_render::hud::item_detail::SortOptions>,
 
@@ -359,7 +361,6 @@ pub(crate) fn text_input_system(
     mut events: KeyEventStreams,
     cmd_tx: Res<CommandTx>,
     mut bindings: ResMut<Bindings>,
-    mut keybinds_state: ResMut<KeybindsStateRes>,
     mut mode: ResMut<InputMode>,
     mut target: ResMut<Target>,
     mut scene_state: ResMut<SceneState>,
@@ -516,11 +517,7 @@ pub(crate) fn text_input_system(
                     stack,
                     &mut scene_state,
                     &cmd_tx.0,
-                    &mut keybinds_state,
                     &mut slash_writers.graphics,
-                    kuluu_render::EnhancedGraphicsOwners::of(
-                        slash_writers.graphics_owners.as_deref(),
-                    ),
                     &mut slash_writers.hud_panels,
                     &mut slash_writers.net_status_visible,
                     &mut slash_writers.audio_mute,
@@ -2114,8 +2111,6 @@ pub struct MouseNavEvents<'w, 's> {
 pub fn mouse_nav_dispatch_system(
     mut events: MouseNavEvents,
     cmd_tx: Res<CommandTx>,
-    mut bindings: ResMut<Bindings>,
-    mut keybinds_state: ResMut<KeybindsStateRes>,
     mut mode: ResMut<InputMode>,
     target: Res<Target>,
     mut scene_state: ResMut<SceneState>,
@@ -2153,13 +2148,10 @@ pub fn mouse_nav_dispatch_system(
                 continue;
             }
             if let Some(next) = confirm_menu_at_cursor(
-                &mut bindings,
                 stack,
                 &mut scene_state,
                 &cmd_tx.0,
-                &mut keybinds_state,
                 &mut menu_writers.graphics,
-                kuluu_render::EnhancedGraphicsOwners::of(menu_writers.graphics_owners.as_deref()),
                 &mut menu_writers.hud_panels,
                 &mut menu_writers.net_status,
                 &mut menu_writers.audio_mute,
