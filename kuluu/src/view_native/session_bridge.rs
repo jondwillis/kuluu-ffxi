@@ -11,7 +11,8 @@ pub struct SessionBridgePlugin;
 
 impl Plugin for SessionBridgePlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(OnEnter(AppPhase::Connecting), bridge_connecting);
+        app.add_systems(OnEnter(AppPhase::Connecting), bridge_connecting)
+            .add_systems(OnExit(AppPhase::InGame), detach_native_source);
         #[cfg(unix)]
         app.add_systems(OnExit(AppPhase::InGame), clear_agent_session_on_exit);
     }
@@ -175,6 +176,13 @@ fn clear_agent_session_on_exit(agent_swap: Option<Res<AgentSessionSwap>>) {
     }
 }
 
+/// Leaving the game phase drops the session's [`NativeSource`]; its drop
+/// aborts the translator task, so no frame from the old session reaches the
+/// launcher or the next session. Ingest only runs while the resource exists.
+fn detach_native_source(mut commands: Commands) {
+    commands.remove_resource::<NativeSource>();
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -201,9 +209,14 @@ mod tests {
         app.add_plugins(bevy::state::app::StatesPlugin)
             .init_state::<AppPhase>()
             .init_schedule(OnEnter(AppPhase::Connecting))
+            .init_schedule(OnExit(AppPhase::InGame))
             .add_plugins(SessionBridgePlugin);
         assert_eq!(
             systems_named(&mut app, OnEnter(AppPhase::Connecting), "bridge_connecting"),
+            1
+        );
+        assert_eq!(
+            systems_named(&mut app, OnExit(AppPhase::InGame), "detach_native_source"),
             1
         );
 
