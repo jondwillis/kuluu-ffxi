@@ -111,6 +111,33 @@ struct CurrencyBullet;
 
 /// Reference frame c000: a list panel at the top left, under the help bar,
 /// with labels left and totals right.
+/// Draws the Currencies list and its scrollbar from [`CurrencyText`]. The
+/// native currency owner keeps the text and the per-open requests, so
+/// omitting this plugin sends the same requests and draws no list.
+pub struct CurrencyPresentationPlugin {
+    spawn_schedule: bevy::ecs::schedule::InternedScheduleLabel,
+}
+
+impl CurrencyPresentationPlugin {
+    /// `schedule` spawns the panel; the host despawns `InGameEntity` roots.
+    pub fn new(schedule: impl bevy::ecs::schedule::ScheduleLabel) -> Self {
+        Self {
+            spawn_schedule: schedule.intern(),
+        }
+    }
+}
+
+impl Plugin for CurrencyPresentationPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<CurrencyViewport>()
+            .add_systems(self.spawn_schedule, spawn_currency_panel)
+            .add_systems(
+                Update,
+                (update_currency_panel, update_currency_scrollbar).chain(),
+            );
+    }
+}
+
 pub fn spawn_currency_panel(mut commands: Commands) {
     let (mut node, bg, border) = style::window_frame();
     node.position_type = PositionType::Absolute;
