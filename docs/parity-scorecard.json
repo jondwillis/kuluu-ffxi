@@ -11354,11 +11354,9 @@
   {
    "family": "status",
    "scenario": "Status sidebar EXP and NEXT Level thousands comma",
-   "status": "different",
-   "bead": "kuluu-next-zdd.61",
-   "evidence": "artifacts/parity-survey-61fc/w5/pairs/x3.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference 7,799 / 7,800; Kuluu 7799 / 7800.",
+   "status": "matched",
+   "evidence": "artifacts/parity-survey-61fc/w5/pairs/x3.png; Kuluu artifacts/triage-50cf-fin/zdd61/status.png (kuluu-next-zdd.61, 2026-11-30)",
+   "reason": "Re-trial 2026-11-30 (stored reference frame w5/ref1/x2.png, same Level 50 values): both show EXP 7,799 and NEXT Level 7,800 with HP and MP ungrouped.",
    "identity": "november"
   },
   {
@@ -16416,10 +16414,10 @@
    "family": "config",
    "scenario": "Term Filter On without prohibited.txt prints the missing-file line and stays Off",
    "status": "different",
-   "bead": "kuluu-next-vxne.29",
-   "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case term-filter; artifacts/survey-8409-k/cases/cfg-m3/r-term-on.png, artifacts/survey-8409-k/k1/kt2.png",
+   "bead": "kuluu-next-0x8c.2",
+   "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case term-filter; artifacts/survey-8409-k/cases/cfg-m3/r-term-on.png, artifacts/survey-8409-k/k1/kt2.png; Kuluu artifacts/triage-50cf-fin/tf/i.png (effb0fef)",
    "identity": "november",
-   "reason": "Reference prints the mode 123 missing-file line and keeps Off; Kuluu applies On silently.",
+   "reason": "Re-trial 2026-11-30: Kuluu now refuses On, keeps Off and prints both lines ('Unable to find prohibited.txt.' and the \\ffxiuser line) with matching help. Only the colour differs: the reference draws these mode 123 lines pink, Kuluu yellow. kuluu-next-0x8c.2 owns the mode 123 colour.",
    "reason_class": "needs-fix"
   },
   {
@@ -17179,10 +17177,10 @@
    "family": "session",
    "scenario": "Duplicate login: the newer client selecting an already logged-in character gets FFXI-3201",
    "status": "different",
-   "bead": "kuluu-next-7m8.27.3",
+   "bead": "kuluu-next-f6s0.32.1",
    "evidence": "docs/lobby-session-paired-observations-20261128.json case duplicate-login; Kuluu artifacts/dup-login-kuluu-20261130/b01.png, b02-after-ok.png (63bd95ba)",
    "identity": "november",
-   "reason": "Re-trial 2026-11-30: Kuluu now shows the same box at once (Error code: FFXI-3201, the same sentence from the game error table, one OK). Only the return target differs: OK returns to the Kuluu character list because Kuluu has no title menu (kuluu-next-7m8.27.3).",
+   "reason": "Re-trial 2026-11-30: Kuluu now shows the same box at once (Error code: FFXI-3201, the same sentence from the game error table, one OK). Only the return target differs: OK returns to the Kuluu character list because Kuluu has no title menu (the title menu is owned by kuluu-next-f6s0.32.1).",
    "reason_class": "needs-fix"
   },
   {
