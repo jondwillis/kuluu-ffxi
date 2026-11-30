@@ -117,7 +117,8 @@ fn party_menu_key(
 }
 
 /// A dim row does nothing, as the reference's Alliance row did. A row
-/// without an implemented result sends nothing and says so.
+/// without an implemented result sends nothing; its stub line stays out of
+/// the chat log.
 fn confirm_party_row(stack: &mut MenuStack, dynamic: &DynamicMenu, scene_state: &mut SceneState) {
     let Some((kind, cursor)) = stack.current().map(|l| (l.kind, l.cursor)) else {
         return;

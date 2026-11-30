@@ -79,8 +79,6 @@ fn resolve_menu_entry(kind: MenuKind, label: &str) -> MenuDispatch {
             None => MenuDispatch::NotImplemented(label.to_string()),
         },
 
-        // Search queries and comment editing are unobserved (kuluu-next-cfv).
-        (MenuKind::Search, label) => MenuDispatch::NotImplemented(label.to_string()),
         // The port's Advanced row holds the native settings page. Original
         // categories without a page stay inert.
         (MenuKind::ConfigCategories, "Graphics") => MenuDispatch::OpenSubmenu(MenuKind::Graphics),

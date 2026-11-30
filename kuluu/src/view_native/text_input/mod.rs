@@ -45,6 +45,9 @@ pub use key_items_menu::KeyItemsMenuPlugin;
 mod party_menu_input;
 pub use party_menu_input::PartyMenuInputPlugin;
 
+mod search_menu;
+pub use search_menu::SearchMenuPlugin;
+
 pub mod text_tokens;
 pub use text_tokens::TextTokenPlugin;
 
