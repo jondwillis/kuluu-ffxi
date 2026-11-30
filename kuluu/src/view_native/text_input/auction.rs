@@ -25,7 +25,9 @@ impl Plugin for AuctionUiPlugin {
                 (
                     auction_mode_sync_system
                         .after(super::bazaar_mode_sync_system)
-                        .before(super::event_map_sync_system),
+                        .before(super::event_map_sync_system)
+                        .before(input::handle_input_system)
+                        .before(super::text_input_system),
                     // After the shared dispatcher, which ignores Auction mode: a key
                     // that closes the screen must not reach world handling.
                     (auction_input_system, auction_mouse_system)
@@ -46,6 +48,33 @@ impl Plugin for AuctionUiPlugin {
 pub struct AuctionSyncCursor {
     event_cursor: u64,
     seen_generation: u32,
+    /// Where the player stood when the screen opened; the range check
+    /// measures from here, not from the counter.
+    anchor: Option<kuluu_snapshot::Vec3>,
+}
+
+/// How far the player may walk from where the auction screen opened before
+/// it closes. The reference stayed open at 5.9 yalms and closed at 6.155
+/// Whether it measures in 3D or on the ground is unresolved, so this uses
+/// the ground plane (kuluu-next-56mk.5).
+const AUCTION_RANGE_YALMS: f32 = 6.0;
+
+/// The chat keys open the editor over the auction screen, which stays open;
+/// closing the line returns to it. `/` starts the line
+/// with the slash its key would have typed.
+pub(super) fn chat_opener(key: &Key, key_code: KeyCode, bindings: &Bindings) -> Option<InputMode> {
+    if bindings.matches_logical(Action::OpenChat, key) {
+        Some(InputMode::Chat(ChatBuffer::empty()))
+    } else if bindings.matches_keycode(Action::OpenChatCommand, key_code) {
+        Some(InputMode::Chat(ChatBuffer::with_prefix("/")))
+    } else {
+        None
+    }
+}
+
+/// Whether the player has left the auction screen's range.
+fn out_of_range(anchor: kuluu_snapshot::Vec3, here: kuluu_snapshot::Vec3) -> bool {
+    (here.x - anchor.x).hypot(here.y - anchor.y) > AUCTION_RANGE_YALMS
 }
 
 /// Routes keys to the auction screen while its mode is active. Keys after the
@@ -123,6 +152,7 @@ fn reset_auction_screen(
     }
     screen.close();
     cursor.seen_generation = 0;
+    cursor.anchor = None;
 }
 
 /// Drive `InputMode` in lock-step with the AH counter:
@@ -130,10 +160,14 @@ fn reset_auction_screen(
 ///   snapshot's `open` flag stays true until zone change, so a repeat visit is
 ///   only visible on the event stream);
 /// - zone change resets the session's auction state, closing the UI;
+/// - walking out of range closes the UI;
+/// - while the screen is open, a return to the world (chat closing) returns
+///   to the screen instead;
 /// - a landed fee quote promotes Price Set to the fee confirm dialog.
 pub fn auction_mode_sync_system(
-    state: Res<SceneState>,
+    mut state: ResMut<SceneState>,
     events: Res<kuluu_render::EventLog>,
+    prediction: Option<Res<crate::view_native::input::LocalPlayerPrediction>>,
     mut sync: ResMut<AuctionSyncCursor>,
     mut mode: ResMut<InputMode>,
     mut screen: ResMut<kuluu_render::hud::auction::AuctionScreenState>,
@@ -165,30 +199,55 @@ pub fn auction_mode_sync_system(
         opened = false;
     }
 
+    let here = prediction
+        .as_deref()
+        .filter(|prediction| prediction.initialized)
+        .map_or(state.snapshot.self_pos.pos, |prediction| {
+            kuluu_snapshot::Vec3 {
+                x: prediction.pos.x,
+                y: prediction.pos.y,
+                z: prediction.pos.z,
+            }
+        });
+
     if opened && !screen.active {
         screen.open();
+        sync.anchor = Some(here);
         *mode = InputMode::Auction;
     }
 
-    if screen.active && !state.snapshot.auction.open {
+    let left_range = sync.anchor.is_some_and(|anchor| out_of_range(anchor, here));
+    if screen.active && (!state.snapshot.auction.open || left_range) {
         screen.close();
+    }
+    if !screen.active {
+        sync.anchor = None;
         if matches!(*mode, InputMode::Auction) {
             *mode = InputMode::World;
         }
+    } else if matches!(*mode, InputMode::World) {
+        *mode = InputMode::Auction;
     }
 
-    promote_awaited_quote(&mut screen, state.snapshot.auction.fee_quote.as_ref());
+    let quote = state.snapshot.auction.fee_quote;
+    if let Some(line) = promote_awaited_quote(&mut screen, quote.as_ref()) {
+        push_system_chat_line(&mut state, line);
+    }
 }
 
 /// Advances Price Set to Fee Confirm once the quote for this exact listing
 /// lands. An earlier quote for another slot, item, stack mode, or price
 /// leaves the screen waiting (kuluu-next-uiy).
+///
+/// Returns the fee line the chat log prints as the prompt opens. The
+/// reference prints it then, once, and not again after the listing is placed
+/// (a refused listing still showed the fee line).
 fn promote_awaited_quote(
     screen: &mut kuluu_render::hud::auction::AuctionScreenState,
     quote: Option<&kuluu_snapshot::AhFeeQuote>,
-) {
+) -> Option<String> {
     if !screen.awaiting_quote {
-        return;
+        return None;
     }
     let (
         AhScreen::SellPrice {
@@ -199,7 +258,7 @@ fn promote_awaited_quote(
         Some(quote),
     ) = (&screen.screen, quote)
     else {
-        return;
+        return None;
     };
     let (sell, stack, price) = (*sell, *stack, spinner.value);
     if (
@@ -209,7 +268,7 @@ fn promote_awaited_quote(
         quote.asking_price,
     ) != (sell.inv_slot, sell.item_no, stack, price)
     {
-        return;
+        return None;
     }
     screen.awaiting_quote = false;
     screen.screen = AhScreen::FeeConfirm {
@@ -220,6 +279,10 @@ fn promote_awaited_quote(
         // ah-sell-20261028 r15/r19).
         cursor: YesNo::No,
     };
+    Some(auction::fee_confirm_text(
+        stack.then_some(sell.quantity),
+        quote.fee,
+    ))
 }
 
 /// The sell-list index of a pick, for restoring the cursor on back-out.
@@ -350,6 +413,7 @@ fn nav_vertical(
         }
         AhScreen::SellList { cursor } => *cursor = wrap(*cursor, inv.rows.len()),
         AhScreen::FeeConfirm { cursor, .. }
+        | AhScreen::BidConfirm { cursor, .. }
         | AhScreen::SellConfirm { cursor, .. }
         | AhScreen::PlaceConfirm { cursor, .. }
         | AhScreen::CancelConfirm { cursor, .. } => *cursor = cursor.toggled(),
@@ -384,6 +448,7 @@ fn nav_horizontal(
             }
         }
         AhScreen::FeeConfirm { cursor, .. }
+        | AhScreen::BidConfirm { cursor, .. }
         | AhScreen::SellConfirm { cursor, .. }
         | AhScreen::PlaceConfirm { cursor, .. }
         | AhScreen::CancelConfirm { cursor, .. } => *cursor = cursor.toggled(),
@@ -446,6 +511,18 @@ fn cancel(screen: &mut AuctionScreenState, inv: &AuctionSellInventory) -> Option
                 overlay: None,
             };
         }
+        AhScreen::BidConfirm {
+            item_no,
+            stack,
+            spinner,
+            ..
+        } => {
+            screen.screen = AhScreen::BidPrice {
+                item_no: *item_no,
+                stack: *stack,
+                spinner: spinner.clone(),
+            };
+        }
         AhScreen::SellList { .. } => {
             screen.screen = AhScreen::Root { cursor: 1 };
         }
@@ -506,18 +583,9 @@ pub(super) fn auction_confirm(
             1 => {
                 screen.screen = AhScreen::SellList { cursor: 0 };
             }
+            // The reference prints no listing count here.
             _ => {
                 send(cmd_tx, scene_state, AgentCommand::AhSalesStatus);
-                // Count echo is provisional: retail's line follows the
-                // refreshed 7-slot stream; we echo the current snapshot.
-                let count = scene_state
-                    .snapshot
-                    .auction
-                    .sales_status
-                    .iter()
-                    .flatten()
-                    .count();
-                push_system_chat_line(scene_state, auction::chat_sales_count(count));
                 screen.screen = AhScreen::SalesStatus { cursor: 0 };
             }
         },
@@ -587,7 +655,10 @@ pub(super) fn auction_confirm(
                         return_to: HistoryReturn::Catalog,
                     };
                 }
-                1 => {
+                // Bid is dim and inert for a row with no listing.
+                auction::ITEM_MENU_BID_ROW
+                    if !auction::bid_available(screen, &scene_state.snapshot) => {}
+                auction::ITEM_MENU_BID_ROW => {
                     let gil = kuluu_render::hud::delivery::current_gil(&scene_state.snapshot);
                     screen.screen = AhScreen::BidPrice {
                         item_no: row.item_id,
@@ -650,6 +721,19 @@ pub(super) fn auction_confirm(
             if spinner.value == 0 {
                 return None;
             }
+            screen.screen = AhScreen::BidConfirm {
+                item_no,
+                stack,
+                spinner,
+                cursor: YesNo::No,
+            };
+        }
+        AhScreen::BidConfirm {
+            item_no,
+            stack,
+            spinner,
+            cursor: YesNo::Yes,
+        } => {
             send(
                 cmd_tx,
                 scene_state,
@@ -662,6 +746,20 @@ pub(super) fn auction_confirm(
             screen.screen = AhScreen::Catalog {
                 cursor: screen.catalog_cursor,
                 overlay: None,
+            };
+        }
+        // No answer has been observed; it returns to Price Set like the
+        // listing prompts' No.
+        AhScreen::BidConfirm {
+            item_no,
+            stack,
+            spinner,
+            cursor: YesNo::No,
+        } => {
+            screen.screen = AhScreen::BidPrice {
+                item_no,
+                stack,
+                spinner,
             };
         }
         AhScreen::SellList { cursor } => {
@@ -755,23 +853,10 @@ pub(super) fn auction_confirm(
             cursor,
         } => match cursor {
             YesNo::Yes => {
-                let fee = scene_state
-                    .snapshot
-                    .auction
-                    .fee_quote
-                    .as_ref()
-                    .map(|q| q.fee)
-                    .unwrap_or(0);
-                screen.pending_listing = Some(auction::PendingListing {
-                    item_no: sell.item_no,
-                    fee,
-                    price,
-                    stack_quantity: stack.then_some(sell.quantity),
-                });
                 send(cmd_tx, scene_state, AgentCommand::AhSellConfirm);
-                screen.screen = AhScreen::SellList {
-                    cursor: sell_row_index(inv, &sell),
-                };
+                // The reference returns to the root with Sell focused after a
+                // listing.
+                screen.screen = AhScreen::Root { cursor: 1 };
             }
             YesNo::No => {
                 screen.screen = AhScreen::SellPrice {
@@ -972,8 +1057,8 @@ mod tests {
             total: 1,
             listings: vec![kuluu_snapshot::AhListingView {
                 item_id: 610,
-                singles_for_sale: 0,
-                stacks_for_sale: Some(0),
+                singles_for_sale: 1,
+                stacks_for_sale: Some(2),
             }],
         });
         for (cursor, stack) in [(0, false), (1, true)] {
@@ -1000,6 +1085,43 @@ mod tests {
                 AhScreen::BidPrice { item_no: 610, stack: s, .. } if s == stack
             ));
         }
+    }
+
+    /// A row with no listing keeps the item menu on Enter at Bid.
+    #[test]
+    fn bid_on_a_row_with_no_listing_does_nothing() {
+        let (mut screen, mut scene, inv, tx, mut rx) = fixture();
+        scene.snapshot.auction.browse = Some(kuluu_snapshot::AhCatalogView {
+            category: 0,
+            total: 1,
+            listings: vec![kuluu_snapshot::AhListingView {
+                item_id: 640,
+                singles_for_sale: 0,
+                stacks_for_sale: Some(3),
+            }],
+        });
+        let item_menu = AhScreen::Catalog {
+            cursor: 0,
+            overlay: Some(CatalogOverlay::ItemMenu {
+                cursor: auction::ITEM_MENU_BID_ROW,
+            }),
+        };
+        screen.screen = item_menu.clone();
+        assert!(auction_confirm(&mut screen, &mut scene, &inv, &tx).is_none());
+        assert_eq!(screen.screen, item_menu);
+        assert!(rx.try_recv().is_err());
+        // Its stack row has listings, so Bid opens Price Set there.
+        screen.screen = AhScreen::Catalog {
+            cursor: 1,
+            overlay: Some(CatalogOverlay::ItemMenu {
+                cursor: auction::ITEM_MENU_BID_ROW,
+            }),
+        };
+        auction_confirm(&mut screen, &mut scene, &inv, &tx);
+        assert!(matches!(
+            screen.screen,
+            AhScreen::BidPrice { stack: true, .. }
+        ));
     }
 
     /// A partial stack opens Price Set as one item and prints the pink
@@ -1045,7 +1167,7 @@ mod tests {
     }
 
     #[test]
-    fn sell_stack_flow_quotes_confirms_and_records_the_echo() {
+    fn sell_stack_flow_quotes_confirms_and_returns_to_the_root() {
         let (mut screen, mut scene, inv, tx, mut rx) = fixture();
         screen.screen = AhScreen::SellList { cursor: 0 };
 
@@ -1114,10 +1236,7 @@ mod tests {
         *cursor = YesNo::Yes;
         auction_confirm(&mut screen, &mut scene, &inv, &tx);
         assert!(matches!(rx.try_recv(), Ok(AgentCommand::AhSellConfirm)));
-        let pending = screen.pending_listing.expect("echo payload recorded");
-        assert_eq!(pending.fee, 9);
-        assert_eq!(pending.stack_quantity, Some(12));
-        assert!(matches!(screen.screen, AhScreen::SellList { cursor: 0 }));
+        assert!(matches!(screen.screen, AhScreen::Root { cursor: 1 }));
     }
 
     #[test]
@@ -1159,11 +1278,16 @@ mod tests {
                 ..matching
             },
         ] {
-            promote_awaited_quote(&mut screen, Some(&stale));
+            assert_eq!(promote_awaited_quote(&mut screen, Some(&stale)), None);
             assert!(screen.awaiting_quote, "stale quote promoted: {stale:?}");
             assert!(matches!(screen.screen, AhScreen::SellPrice { .. }));
         }
-        promote_awaited_quote(&mut screen, Some(&matching));
+        assert_eq!(
+            promote_awaited_quote(&mut screen, Some(&matching)).as_deref(),
+            Some("The total transaction fee for a set of 12 items is 9 gil."),
+            "the fee line prints as the prompt opens"
+        );
+        assert_eq!(promote_awaited_quote(&mut screen, Some(&matching)), None);
         assert!(!screen.awaiting_quote);
         assert!(matches!(
             screen.screen,
@@ -1177,7 +1301,7 @@ mod tests {
     }
 
     #[test]
-    fn bid_price_confirm_sends_the_bid_and_returns_to_the_catalog() {
+    fn bid_price_asks_before_it_bids_and_returns_to_the_catalog() {
         let (mut screen, mut scene, inv, tx, mut rx) = fixture();
         screen.catalog_cursor = 3;
         screen.screen = AhScreen::BidPrice {
@@ -1185,6 +1309,33 @@ mod tests {
             stack: false,
             spinner: DigitSpinner::with_value(80_121, 490),
         };
+        // Enter asks first, on No, and sends nothing.
+        auction_confirm(&mut screen, &mut scene, &inv, &tx);
+        assert!(matches!(
+            screen.screen,
+            AhScreen::BidConfirm {
+                item_no: 17440,
+                cursor: YesNo::No,
+                ..
+            }
+        ));
+        assert!(rx.try_recv().is_err(), "the question sends no bid");
+        // No returns to Price Set with the price kept.
+        auction_confirm(&mut screen, &mut scene, &inv, &tx);
+        assert!(
+            matches!(&screen.screen, AhScreen::BidPrice { spinner, .. } if spinner.value == 490)
+        );
+        assert!(rx.try_recv().is_err(), "No sends no bid");
+        // Esc on the question also returns to Price Set.
+        auction_confirm(&mut screen, &mut scene, &inv, &tx);
+        cancel(&mut screen, &inv);
+        assert!(matches!(screen.screen, AhScreen::BidPrice { .. }));
+        // Yes sends one bid and returns to the catalog row.
+        auction_confirm(&mut screen, &mut scene, &inv, &tx);
+        let AhScreen::BidConfirm { cursor, .. } = &mut screen.screen else {
+            panic!("expected the bid question");
+        };
+        *cursor = YesNo::Yes;
         auction_confirm(&mut screen, &mut scene, &inv, &tx);
         assert!(matches!(
             rx.try_recv(),
@@ -1194,6 +1345,7 @@ mod tests {
                 price: 490
             })
         ));
+        assert!(rx.try_recv().is_err(), "exactly one bid");
         assert!(matches!(
             screen.screen,
             AhScreen::Catalog {
@@ -1379,6 +1531,73 @@ mod tests {
             myroom: None,
             mog_zone_flag: false,
         }
+    }
+
+    fn stand_at(h: &mut LagHarness, x: f32, y: f32) {
+        h.app
+            .world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_pos
+            .pos = kuluu_snapshot::Vec3 { x, y, z: 1.7 };
+        h.app.update();
+    }
+
+    #[test]
+    fn walking_six_yalms_from_where_it_opened_closes_the_screen() {
+        let mut h = LagHarness::new();
+        // The published state places the player at the origin as it opens.
+        h.deliver(&[Ev::AuctionMenuOpened], 0);
+        assert!(h.in_auction());
+        // Reference: open at 5.9 yalms, closed at 6.155.
+        stand_at(&mut h, 5.9, 0.0);
+        assert!(h.in_auction(), "still in range");
+        stand_at(&mut h, 4.4, 4.4);
+        assert!(!h.in_auction(), "6.2 yalms away closes the screen");
+        assert!(
+            !h.app
+                .world()
+                .resource::<kuluu_render::hud::auction::AuctionScreenState>()
+                .active
+        );
+        // Walking back does not reopen it.
+        stand_at(&mut h, 0.0, 0.0);
+        assert!(!h.in_auction());
+    }
+
+    #[test]
+    fn closing_chat_over_the_screen_returns_to_it() {
+        let mut h = LagHarness::new();
+        h.deliver(&[Ev::AuctionMenuOpened], 0);
+        assert!(h.in_auction());
+        *h.app.world_mut().resource_mut::<InputMode>() = InputMode::Chat(ChatBuffer::empty());
+        h.app.update();
+        assert!(
+            matches!(*h.app.world().resource::<InputMode>(), InputMode::Chat(_)),
+            "the editor keeps the keys while it is open"
+        );
+        // The editor closes to the world; the open screen takes it back.
+        *h.app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        h.app.update();
+        assert!(h.in_auction());
+        // Once the screen closed, the world stays the world.
+        h.close_locally();
+        h.app.update();
+        assert!(!h.in_auction());
+    }
+
+    #[test]
+    fn the_chat_keys_open_the_editor_over_the_screen() {
+        let bindings = Bindings::default();
+        assert!(matches!(
+            chat_opener(&Key::Space, KeyCode::Space, &bindings),
+            Some(InputMode::Chat(ref b)) if b.text.is_empty()
+        ));
+        assert!(matches!(
+            chat_opener(&Key::Character("/".into()), KeyCode::Slash, &bindings),
+            Some(InputMode::Chat(ref b)) if b.text == "/"
+        ));
+        assert!(chat_opener(&Key::Enter, KeyCode::Enter, &bindings).is_none());
     }
 
     #[test]

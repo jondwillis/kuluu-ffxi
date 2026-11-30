@@ -573,7 +573,9 @@ pub fn merge_dir(keyboard: i32, pad: f32) -> i32 {
 
 /// Modes that plant the character: an NPC dialog or a shop/box/counter screen
 /// owns them until it closes. `Chat` is deliberately absent -- retail keeps
-/// auto-run going while the input line is focused.
+/// auto-run going while the input line is focused. `Auction` is absent too:
+/// the reference walks with the auction window open and closes the window
+/// once the player leaves its range.
 pub fn mode_cancels_autorun(mode: &InputMode) -> bool {
     matches!(
         mode,
@@ -581,7 +583,6 @@ pub fn mode_cancels_autorun(mode: &InputMode) -> bool {
             | InputMode::DeliveryBox
             | InputMode::Check
             | InputMode::Bazaar
-            | InputMode::Auction
             | InputMode::Shop
     )
 }
@@ -1360,7 +1361,7 @@ pub fn dispatch_movement_system(
 
     let in_picker = matches!(
         *mode,
-        InputMode::Menu(_) | InputMode::Trade | InputMode::PassiveCursor(_)
+        InputMode::Menu(_) | InputMode::Trade | InputMode::PassiveCursor(_) | InputMode::Auction
     );
 
     // Pad sticks stay live where keyboard is muted or repurposed: retail keeps
@@ -6263,12 +6264,17 @@ mod tests {
             InputMode::DeliveryBox,
             InputMode::Check,
             InputMode::Bazaar,
-            InputMode::Auction,
             InputMode::Shop,
         ] {
             assert!(mode_cancels_autorun(&mode), "{mode:?}");
             assert!(!mode_swallows_keys(&mode), "{mode:?}");
         }
+    }
+
+    #[test]
+    fn the_auction_screen_leaves_movement_keys_live() {
+        assert!(!mode_cancels_autorun(&InputMode::Auction));
+        assert!(!mode_swallows_keys(&InputMode::Auction));
     }
 
     #[test]
