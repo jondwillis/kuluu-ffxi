@@ -685,7 +685,11 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         text_input::TradeUiPlugin,
         fishing::FishingInputPlugin,
     ));
-    app.add_plugins((text_input::StatusSelectionPlugin, text_input::StatusMenuPlugin));
+    app.add_plugins((
+        text_input::StatusSelectionPlugin,
+        text_input::StatusMenuPlugin,
+        text_input::KeyItemsMenuPlugin,
+    ));
     app.add_plugins(
         text_input::provider_menu::NativeCommandMenuPlugins
             .build()

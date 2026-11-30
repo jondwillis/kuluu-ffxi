@@ -39,6 +39,9 @@ pub use status_selection::StatusSelectionPlugin;
 mod status_menu;
 pub use status_menu::StatusMenuPlugin;
 
+mod key_items_menu;
+pub use key_items_menu::KeyItemsMenuPlugin;
+
 pub mod text_tokens;
 pub use text_tokens::TextTokenPlugin;
 

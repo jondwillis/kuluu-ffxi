@@ -379,28 +379,8 @@ pub(super) fn confirm_menu_at_cursor(
                     return None;
                 }
             }
-            // An unseen item asks "Examine <name>?" with the cursor on Yes;
-            // a seen one opens its detail directly (kuluu-next-zdd.3/zdd.5,
-            // artifacts/zdd-menus-20261029 frame 40, dif-root-20261030 20/26).
-            if let A::KeyItem { id } = action {
-                let seen = scene_state
-                    .snapshot
-                    .key_items_seen
-                    .binary_search(&id)
-                    .is_ok();
-                stack.push(if seen {
-                    MenuKind::KeyItemDetail { id }
-                } else {
-                    MenuKind::KeyItemExamine { id }
-                });
-                return None;
-            }
             if let A::TreasureSlot { slot, item_no } = action {
                 stack.push(MenuKind::TreasureAction { slot, item_no });
-                return None;
-            }
-            if let A::KeyItemCategory { section } = action {
-                stack.push(MenuKind::KeyItems { section });
                 return None;
             }
             if let Some(sub_action) = sub_target_action_for(action) {
@@ -440,18 +420,6 @@ pub(super) fn confirm_menu_at_cursor(
         return None;
     }
     let label = kuluu_render::hud::menu::entry_label(kind, cursor, dynamic);
-    // Yes replaces the confirm with the detail pane, so Escape from the detail
-    // lands on the list with its cursor kept; No returns to the list.
-    if let MenuKind::KeyItemExamine { id } = kind {
-        stack.pop();
-        if label == kuluu_render::hud::menu::DROP_CONFIRM_YES {
-            stack.push(MenuKind::KeyItemDetail { id });
-        }
-        return None;
-    }
-    if let MenuKind::KeyItemDetail { .. } = kind {
-        return None;
-    }
     if let MenuKind::TreasureAction { slot, item_no } = kind {
         treasure_decision(slot, item_no, label, cmd_tx, scene_state);
         // Each decision, refused or sent, closes the decision window.
