@@ -703,11 +703,11 @@ fn help_bar_reports_busy_spinner() {
     let mut snap = SceneSnapshot::default();
     snap.auction.busy = Some(kuluu_snapshot::AuctionBusy::Downloading);
     let inv = AuctionSellInventory::default();
-    let (title, hint) = help_bar_content(&s, &snap, &inv);
+    let (title, hint) = help_bar_content(&s, &snap, &inv, None);
     assert_eq!(title, "Auction");
     assert!(hint.contains(BUSY_DOWNLOADING));
     snap.auction.busy = Some(kuluu_snapshot::AuctionBusy::PlacingBid);
-    let (_, hint) = help_bar_content(&s, &snap, &inv);
+    let (_, hint) = help_bar_content(&s, &snap, &inv, None);
     assert!(hint.contains(BUSY_PLACING_BID));
 }
 
@@ -880,12 +880,12 @@ fn the_side_menu_offers_price_history_and_stop_sale_over_the_list() {
     assert_eq!(mode_label(&state), "Auction");
     let inv = AuctionSellInventory::default();
     assert_eq!(
-        help_bar_content(&state, &snap, &inv).1,
+        help_bar_content(&state, &snap, &inv, None).1,
         "View recent sales data for this merchandise."
     );
     let stop = screen(AhScreen::SaleMenu { slot: 0, cursor: 1 });
     assert_eq!(
-        help_bar_content(&stop, &snap, &inv).1,
+        help_bar_content(&stop, &snap, &inv, None).1,
         "Merchandise currently on auction. Press the confirm button to remove from auction."
     );
 }
@@ -898,12 +898,12 @@ fn a_listing_of_another_market_dims_both_rows_and_explains_stop_sale() {
     let model = model_of(&ph, &snap);
     assert_eq!(model.dock.as_ref().unwrap().disabled, [0, 1]);
     assert_eq!(
-        help_bar_content(&ph, &snap, &inv).1,
+        help_bar_content(&ph, &snap, &inv, None).1,
         "View recent sales data for this merchandise."
     );
     let stop = screen(AhScreen::SaleMenu { slot: 0, cursor: 1 });
     assert_eq!(
-        help_bar_content(&stop, &snap, &inv).1,
+        help_bar_content(&stop, &snap, &inv, None).1,
         "This merchandise is on auction in another country and cannot be removed from auction here."
     );
     let list = dock_list(model.dock.as_ref().unwrap());
@@ -929,7 +929,7 @@ fn the_stop_sale_question_names_no_item_and_keeps_the_list_and_card() {
     );
     let dock = model.dock.as_ref().unwrap();
     assert_eq!((dock.cursor, dock.active_tab), (None, Some(2)));
-    let (title, help) = help_bar_content(&state, &snap, &AuctionSellInventory::default());
+    let (title, help) = help_bar_content(&state, &snap, &AuctionSellInventory::default(), None);
     assert_eq!((title.as_str(), help.as_str()), ("Auction", ""));
 }
 
@@ -972,7 +972,7 @@ fn a_listings_price_history_keeps_the_auction_title_and_root_menu() {
     assert_eq!(text, HISTORY_EMPTY);
     assert_eq!(model.detail, Some(4148));
     assert_eq!(
-        help_bar_content(&state, &snap, &AuctionSellInventory::default()).1,
+        help_bar_content(&state, &snap, &AuctionSellInventory::default(), None).1,
         HELP_HISTORY_TABLE
     );
 }
@@ -1157,4 +1157,82 @@ fn the_left_windows_cover_the_compass_and_clock() {
         covering,
         [FrameId::DetailAboveChat, FrameId::Hist, FrameId::List]
     );
+}
+
+/// The help a category row draws at `path` and `cursor`, from `table`.
+fn row_help(path: &[usize], cursor: usize, table: Option<&MenuTextTable>) -> String {
+    let node = menu_children(path).unwrap()[cursor];
+    category_help(path, &node, table)
+}
+
+#[test]
+fn category_rows_read_their_line_from_the_help_table() {
+    let mut rows = vec![String::new(); 1000];
+    rows[523] = "View synthesis materials on auction.".into();
+    rows[544] = "Rings, etc.".into();
+    rows[570] = "View soups on auction.".into();
+    let table = MenuTextTable::from_entries(rows);
+    // Root > Materials, Armor > Rings, Food > Meals > Soups.
+    assert_eq!(
+        row_help(&[], 5, Some(&table)),
+        "View synthesis materials on auction."
+    );
+    assert_eq!(row_help(&[1], 10, Some(&table)), "Rings, etc.");
+    assert_eq!(row_help(&[6, 0], 3, Some(&table)), "View soups on auction.");
+    // An empty entry and a row without an index fall back.
+    assert_eq!(row_help(&[0], 0, Some(&table)), HELP_H2H);
+    assert_eq!(row_help(&[0], 1, Some(&table)), HELP_SELECT_CATEGORY);
+    // Without a table the observed wording stays.
+    assert_eq!(row_help(&[], 0, None), "View weapons on auction.");
+    assert_eq!(row_help(&[6], 0, None), HELP_MEALS);
+}
+
+#[test]
+fn every_category_row_has_a_help_line() {
+    fn walk(nodes: &'static [AhNode], missing: &mut Vec<&'static str>) {
+        for node in nodes {
+            if category_help_index(node).is_none() {
+                missing.push(node.label());
+            }
+            if let AhNode::Menu { children, .. } = node {
+                walk(children, missing);
+            }
+        }
+    }
+    let mut missing = Vec::new();
+    walk(AH_CATEGORY_ROOT, &mut missing);
+    assert!(missing.is_empty(), "rows without a help line: {missing:?}");
+}
+
+#[test]
+#[ignore = "requires FFXI_DAT_PATH pointing at a retail-2026-09..11 install"]
+fn installed_help_table_holds_each_category_line() {
+    let root = ffxi_dat::archive::DatRoot::open(
+        std::env::var_os("FFXI_DAT_PATH").expect("set FFXI_DAT_PATH"),
+    )
+    .unwrap();
+    let table = MenuTextTable::open_from_root(&root, ffxi_dat::menu_text::MENU_HELP_FILE_ID);
+    let help = |path: &[usize], cursor| row_help(path, cursor, Some(&table));
+    assert_eq!(help(&[], 0), "View weapons on auction.");
+    assert_eq!(help(&[], 2), "View magic scrolls on auction.");
+    assert_eq!(help(&[], 8), "View other miscellaneous items on auction.");
+    assert_eq!(help(&[0], 0), HELP_H2H);
+    assert_eq!(help(&[0], 13), "Musical instruments.");
+    assert_eq!(
+        help(&[0], 14),
+        "Arrows, bullets, throwing weapons, tackle, etc."
+    );
+    assert_eq!(help(&[0, 14], 0), "View ammunition on auction.");
+    assert_eq!(help(&[0, 14], 3), "View weapon grips on auction.");
+    assert_eq!(help(&[1], 0), "Shields, etc.");
+    assert_eq!(help(&[2], 5), "Display corsair dice.");
+    assert_eq!(help(&[2], 6), "Display geomancer luopans.");
+    assert_eq!(help(&[1], 2), "Necklaces, collars, and other neckwear.");
+    assert_eq!(help(&[2], 4), "Display summoning pacts.");
+    assert_eq!(help(&[5], 7), "View alchemy materials 2 on auction.");
+    assert_eq!(help(&[6], 0), HELP_MEALS);
+    assert_eq!(help(&[6], 1), HELP_INGREDIENTS);
+    assert_eq!(help(&[6, 0], 6), "View drinks on auction.");
+    assert_eq!(help(&[8], 2), "View miscellaneous items 3 on auction.");
+    assert_eq!(help(&[8], 7), "View automaton parts on auction.");
 }

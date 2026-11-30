@@ -12,6 +12,8 @@ use bevy::prelude::*;
 use kuluu_snapshot::{AhSaleView, SceneSnapshot};
 use std::collections::HashMap;
 
+use ffxi_dat::MenuTextTable;
+
 use crate::hud::bazaar_view::group_digits;
 use crate::hud::chrome::menu_frame;
 use crate::hud::detail_badges::DetailBadges;
@@ -359,18 +361,108 @@ pub const CONFIRM_YES: &str = "Yes";
 pub const CONFIRM_NO: &str = "No";
 
 /// Top-level category help follows the observed "View weapons on auction."
-/// pattern; only Weapons was captured, the rest are provisional.
+/// pattern. Only used when the install's help table is unavailable.
 pub fn category_menu_help(label: &str) -> String {
     format!("View {} on auction.", label.to_lowercase())
 }
 
 pub const HELP_H2H: &str = "Knuckles, claws, and other hand-to-hand weapons.";
-/// Bid > Food row help observed on the reference. The help of the other
-/// sub-category rows is not yet read from game data (kuluu-next-fnn6).
+/// Bid > Food row help observed on the reference.
 pub const HELP_MEALS: &str = "View meals on auction.";
 pub const HELP_INGREDIENTS: &str = "View ingredients on auction.";
-/// Provisional generic for the sub-rows the recording did not narrate.
+/// Generic help for a sub-row with no help-table entry.
 pub const HELP_SELECT_CATEGORY: &str = "Select a category.";
+
+/// The entry of the menu help table (`ffxi_dat::menu_text::MENU_HELP_FILE_ID`)
+/// that a category row draws as its help. The game's table holds one auction
+/// line per category ("View soups on auction.", "Rings, etc."). The pinned
+/// reference was read on every root row and on sampled rows of each submenu,
+/// including Ammo&Misc., Dice and Geomancy, whose lines do not follow the
+/// pattern; the indices hold on the retail-2026-09 to retail-2026-11 installs.
+pub fn category_help_index(node: &AhNode) -> Option<u16> {
+    let menu = |children: &[AhNode]| -> Option<u16> {
+        const MENUS: &[(&[AhNode], u16)] = &[
+            (WEAPONS, 518),
+            (ARMOR, 519),
+            (SCROLLS, 520),
+            (MATERIALS, 523),
+            (FOOD, 524),
+            (OTHERS, 526),
+            (MEALS, 545),
+            (AMMO_MISC, 588),
+        ];
+        MENUS
+            .iter()
+            .find(|(menu, _)| *menu == children)
+            .map(|&(_, index)| index)
+    };
+    match node {
+        AhNode::Menu { children, .. } => menu(children),
+        AhNode::Leaf(leaf) => Some(match leaf.id {
+            // Weapons: Hand-to-Hand .. Instruments.
+            id @ 1..=14 => 573 + u16::from(id),
+            15 => 531, // Ammunition
+            47 => 532, // Fishing Gear
+            48 => 533, // Pet Items
+            62 => 655, // Grips
+            16 => 534, // Shields
+            17 => 535, // Head
+            22 => 536, // Neck
+            18 => 537, // Body
+            19 => 538, // Hands
+            23 => 539, // Waist
+            20 => 540, // Legs
+            21 => 541, // Feet
+            26 => 542, // Back
+            24 => 543, // Earrings
+            25 => 544, // Rings
+            28 => 555, // White Magic
+            29 => 556, // Black Magic
+            32 => 557, // Songs
+            31 => 558, // Ninjutsu
+            30 => 559, // Summoning
+            60 => 639, // Dice
+            45 => 699, // Geomancy
+            33 => 521, // Medicines
+            34 => 522, // Furnishings
+            // Materials: Smithing .. Alchemy.
+            id @ 38..=44 => 522 + u16::from(id),
+            63 => 805, // Alchemy 2
+            // Meals: Meat & Eggs .. Drinks.
+            id @ 52..=58 => 515 + u16::from(id),
+            59 => 546, // Ingredients
+            51 => 547, // Fish
+            35 => 525, // Crystals
+            46 => 549, // Misc.
+            64 => 806, // Misc. 2
+            65 => 987, // Misc. 3
+            50 => 550, // Beast-made
+            36 => 551, // Cards
+            49 => 552, // Ninja Tools
+            37 => 553, // Cursed Items
+            61 => 652, // Automaton
+            _ => return None,
+        }),
+    }
+}
+
+/// A category row's help: the install's line when the table has one, else
+/// the observed wording or the generic line.
+fn category_help(path: &[usize], node: &AhNode, table: Option<&MenuTextTable>) -> String {
+    if let Some(text) = category_help_index(node)
+        .and_then(|index| table?.get(index))
+        .filter(|text| !text.is_empty())
+    {
+        return text.to_string();
+    }
+    match node {
+        node if path.is_empty() => category_menu_help(node.label()),
+        AhNode::Leaf(l) if l.id == 1 => HELP_H2H.to_string(),
+        AhNode::Menu { children, .. } if *children == MEALS => HELP_MEALS.to_string(),
+        AhNode::Leaf(l) if l.id == 59 => HELP_INGREDIENTS.to_string(),
+        _ => HELP_SELECT_CATEGORY.to_string(),
+    }
+}
 
 // ---------------------------------------------------------------------------
 // Sort menu
@@ -1117,10 +1209,13 @@ pub const PARTIAL_STACK_LOG_MODE: u8 = 123;
 
 /// `(mode label, help text)` for the top bar. During an async op the help slot
 /// carries the retail dot-spinner line; during a modal confirm it blanks.
+/// The help bar's title and hint. `help_table` is the install's menu help
+/// table, which supplies the category rows' lines.
 pub fn help_bar_content(
     state: &AuctionScreenState,
     snap: &SceneSnapshot,
     inv: &AuctionSellInventory,
+    help_table: Option<&MenuTextTable>,
 ) -> (String, String) {
     if let Some(busy) = snap.auction.busy {
         let text = match busy {
@@ -1138,17 +1233,10 @@ pub fn help_bar_content(
             1 => HELP_SELL.to_string(),
             _ => HELP_SALES_STATUS.to_string(),
         },
-        AhScreen::Category { path, cursor } => {
-            let node = menu_children(path).and_then(|c| c.get(*cursor));
-            match node {
-                Some(node) if path.is_empty() => category_menu_help(node.label()),
-                Some(AhNode::Leaf(l)) if l.id == 1 => HELP_H2H.to_string(),
-                Some(AhNode::Menu { children, .. }) if *children == MEALS => HELP_MEALS.to_string(),
-                Some(AhNode::Leaf(l)) if l.id == 59 => HELP_INGREDIENTS.to_string(),
-                Some(_) => HELP_SELECT_CATEGORY.to_string(),
-                None => String::new(),
-            }
-        }
+        AhScreen::Category { path, cursor } => menu_children(path)
+            .and_then(|c| c.get(*cursor))
+            .map(|node| category_help(path, node, help_table))
+            .unwrap_or_default(),
         AhScreen::Catalog {
             overlay: Some(CatalogOverlay::ItemMenu { cursor }),
             ..

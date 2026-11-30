@@ -1075,8 +1075,12 @@ pub fn update_menu_help_bar(
                 .as_deref()
                 .zip(auction_inv.as_deref())
                 .map(|(screen, inv)| {
-                    let (title, hint) =
-                        crate::hud::auction::help_bar_content(screen, &scene.snapshot, inv);
+                    let (title, hint) = crate::hud::auction::help_bar_content(
+                        screen,
+                        &scene.snapshot,
+                        inv,
+                        sources.status_text.as_deref().map(|text| &text.help),
+                    );
                     BarContent {
                         title,
                         counter: None,

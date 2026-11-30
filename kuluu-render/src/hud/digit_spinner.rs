@@ -382,8 +382,8 @@ impl DigitSpinner {
 }
 
 /// Text, tint and background for one node of the drawn row. The `All` slot is
-/// a readout, not a control: it lights when the digits beside it already add
-/// up to the whole cap.
+/// a readout, not a control. In clamp mode it lights when the digits beside it
+/// already add up to the whole cap; in Price Set mode it never changes colour.
 pub fn slot_style(
     spinner: &DigitSpinner,
     slot: SpinnerSlot,
@@ -393,10 +393,12 @@ pub fn slot_style(
     match slot {
         SpinnerSlot::All => (
             "All".to_string(),
-            if spinner.is_all() {
-                theme::CURSOR
-            } else {
-                theme::MUTED
+            match spinner.mode {
+                // The reference Price Set draws `All` white at every value,
+                // the cap included.
+                SpinnerMode::PriceSet => theme::TEXT,
+                SpinnerMode::Clamp if spinner.is_all() => theme::CURSOR,
+                SpinnerMode::Clamp => theme::MUTED,
             },
             Color::NONE,
         ),
@@ -547,6 +549,25 @@ mod tests {
         assert_eq!(
             slot_style(&spinner, SpinnerSlot::All, SpinnerUnit::Count).1,
             theme::CURSOR
+        );
+    }
+
+    #[test]
+    fn the_price_set_all_label_stays_white_at_the_cap() {
+        use crate::hud::item_ui::theme;
+        let mut spinner = DigitSpinner::price_set(999_999_999);
+        assert_eq!(
+            slot_style(&spinner, SpinnerSlot::All, SpinnerUnit::Gil).1,
+            theme::TEXT
+        );
+        walk_left(&mut spinner);
+        assert!(
+            spinner.is_all(),
+            "Left past the widest column takes the cap"
+        );
+        assert_eq!(
+            slot_style(&spinner, SpinnerSlot::All, SpinnerUnit::Gil).1,
+            theme::TEXT
         );
     }
 
