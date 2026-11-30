@@ -546,7 +546,7 @@
    "bead": "kuluu-next-zdd.23.11",
    "evidence": "Paired 2026-11-30 implement-3cb8-w35: reference build/reference-november pin 4cb22de1, exe 34e15b01, game 30261102_0, baseline; Kuluu cb88ddebc9f78ee3 (main f5f5550b), baseline minimal-ui; Surveyref 9 / Surveynat 10; frames artifacts/w35-pair/ (ref5/idle.png, nat4/idle.png; ref3/log1.png, log10.png vs nat2/log1.png, log10.png).",
    "reason_class": "needs-fix",
-   "reason": "Both draw the log under the map and hide it after idle. Still different: after a new line the reference reveals the 4 latest rows and decays to 2 by 9 s, Kuluu shows only the new row and none by 9 s (a general log reveal rule); Bastok crest drawn after the pair awaits a re-trial.",
+   "reason": "Both draw the log under the map and hide it after idle; the 4-row reveal seen once in the reference was a log still decaying after zone entry (docs/chat-log-reveal-observations.md), not a different rule. Still different: the Bastok crest drawn after the pair (989422a0) awaits a re-trial.",
    "identity": "november"
   },
   {
