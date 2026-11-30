@@ -507,11 +507,9 @@
   {
    "family": "slash-commands",
    "scenario": "/keyitem with no argument, outdoors",
-   "status": "missing",
-   "bead": "kuluu-next-7m8.30.4.1",
-   "evidence": "docs/slash-command-november-retrial-observations.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference opened the key-item window. Kuluu stayed in the world and printed an unsupported-command line.",
+   "status": "matched",
+   "evidence": "docs/slash-command-november-retrial-observations.json row /keyitem (reference r25.png: menu evitem, empty log) ; Kuluu re-trial 2026-11-30 scratchpad kicmd/01-keyitem.png and 04-back-root.png at 63301945",
+   "reason": "Paired re-trial 2026-11-30 by mini-implement-6c30: reference half reused (pin 4cb22de, game 30261102_0, launcher baseline; same as the current pin). Kuluu main 63301945, target/debug, baseline menu profile, Minimum 15 FPS, 1280x720, Lobbymithk standing outdoors in Southern San d'Oria (reference fixture: South Gustaberg; the command does not depend on the zone). /keyitem opens the Key Items window on Temporary Key Items with no chat line, as the reference evitem with an empty log; one Escape returns to the world (October trial result). Opening from Commands keeps its caller stack.",
    "identity": "november"
   },
   {
