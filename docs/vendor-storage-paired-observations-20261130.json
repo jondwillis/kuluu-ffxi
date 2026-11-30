@@ -1,0 +1,56 @@
+{
+ "title": "Vendor and storage paired observations (survey-503c-t3)",
+ "date": "2026-11-30",
+ "actor": "survey-503c-t3",
+ "identities": {
+  "host": "Mac mini M1 16 GB macOS 15.3, shared xi-trial server",
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "app_sha256": "6ae8f8fe2e209fee3f9802089ac31a2078362ac32847acd239e15a6e3984a6a0",
+   "profile": "baseline, 960x720, control port 54392"
+  },
+  "kuluu": {
+   "executable": "/Volumes/Kuluu/src/kuluu-503c-t1/target/debug/kuluu",
+   "sha256": "7732e0f4705beb0b93ec1086a1cd495ba07d37137d8fefd33a94b3dd9cf0f266",
+   "source_commit": "cd5c81bf (prebuilt, not rebuilt)",
+   "profile": "baseline menu, 1280x720"
+  },
+  "fixture": "Surveytwor 11 (ref), Surveytwon 12 (Kuluu), gmlevel 5; restored, dump cmp identical; USER diff -rq empty"
+ },
+ "cases": [
+  {
+   "id": "shami-deposit",
+   "outcome": "matched",
+   "trade_input": "reference Trade window; Kuluu agent npc_trade",
+   "notes": "Both 'All right, it's a deal. (Heh, what a sucker!)', balance 20"
+  },
+  {
+   "id": "shami-retrieve",
+   "outcome": "different needs-fix",
+   "notes": "Reference: Enter number prompt; 25 over limit -> 'Whoa, whoa, whoa! ... ain't got no more than 20 ... let's try this again.' event ends; 5 -> 'Just to double-check, that's 5 Kindred's crests. Here you go.' + 'You obtain 5 Kindred's crests!' stored 20 to 15. Kuluu: 'Cutscene error: event 322 in zone 246 stalled at 0x71 (offset 4122, unsupported opcode); cancelled.' Owner kuluu-next-yxn4.7. Reference number entry via control chat_input then Enter."
+  },
+  {
+   "id": "shami-greeting-token",
+   "outcome": "different needs-fix",
+   "notes": "[sir/madam] literal in Kuluu; owner kuluu-next-yxn4.41"
+  },
+  {
+   "id": "guild-partial-fill",
+   "outcome": "partial",
+   "notes": "Chaupire Elm Log sell 512 G. Ref stock254 sell2: stock-full 2 lines + 'You sell an elm log to the guild.' (+512). Stock255: 'You were unable to carry out that transaction.' Stock253 sell3: partial lines + singular sale line (+1024). Stock100 sell1: sale line only. Kuluu stock254 sell2: server result same, no chat line. Kuluu 255/253 not paired. Owner kuluu-next-f6s0.28.21. In-memory shop stock reset to 84 afterwards."
+  },
+  {
+   "id": "guild-sell-ui",
+   "outcome": "matched",
+   "notes": "Sell list, inventory row 512 G, quantity /12, Sell/Cancel default Cancel same"
+  }
+ ],
+ "untouched": [
+  "Sparks/Unity",
+  "Ancestry Moogle",
+  "Taulenne",
+  "Nomad Moogle",
+  "Runic Portal"
+ ]
+}

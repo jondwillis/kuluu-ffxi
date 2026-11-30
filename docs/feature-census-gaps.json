@@ -2317,7 +2317,7 @@
     "provider": "reachable-with-staging",
     "client_contract": "The allowance display is server-authoritative via event params; refusal text comes from the zone message table. Retail reset timing per https://forum.square-enix.com/ffxi/threads/56924.",
     "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "trial_pass": "2026-11-30 untouched: Vendor-exchange group untouched."
+    "trial_pass": "2026-11-30 untouched: Stage char vars weekly_sparks_spent/weekly_accolades_spent, exact-cost buy, cost+1 refusal; skip reset."
    },
    "evidence": "Official June 10, 2020 update (forum.square-enix.com/ffxi/threads/56924); Rolandienne frame shows only the initial allowance. Fresh Kuluu Unity exact-cap state and retained reference transaction are recorded on kuluu-next-f6s0.28.6; fresh reference menu and reset remain open. Live-settings-qualified nine-allowance refusal matches; list/card differs. Fresh exact-cap and weekly reset remain open. See kuluu-next-f6s0.28.6. Fresh live-settings-qualified exact-cap purchase matched; weekly reset remains open. See kuluu-next-f6s0.28.6. Isolated reset trial observed Kuluu online reset and reference offline-on-load reset in separate scenarios; paired live reset remains open. See kuluu-next-f6s0.28.6.",
    "scorecard_rows": [
@@ -5243,7 +5243,7 @@
     "provider": "reachable",
     "client_contract": "Which rows are live outside a house is client-decided (LSB sends no row mask; inference). BG Wiki (not proof): no Storage, Gardening or Layout. The quantity-step defect at a stack of two is a Kuluu input issue to qualify (kuluu/src/view_native/text_input/).",
     "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "trial_pass": "2026-11-30 untouched: Not started (budget)."
+    "trial_pass": "2026-11-30 untouched: Mhaura Nomad root rows, quantity step at stack of two."
    },
    "evidence": "Paired actor-bound Mhaura storage selector differs; merit access and remaining menu branches remain open. See kuluu-next-f6s0.24.17 and corrective owner kuluu-next-f6s0.24.18. Paired root menu cycles three choices; Kuluu shows extra house services. Merit route remains open. See kuluu-next-f6s0.24.19. Outdoor Merit Points access was reached from Commands > Status, not the Nomad root; Kuluu remains dim. See kuluu-next-f6s0.24.17. At a paired stack of two Herb Seeds, reference Enter opened quantity selection while Kuluu remained on the list after two Enter presses; Kuluu transfer input needs qualification before a verdict. Both server stacks remained unchanged. See kuluu-next-f6s0.24.17.",
    "scorecard_rows": [
@@ -6375,12 +6375,16 @@
     "provider": "reachable",
     "client_contract": "Reference printed a stock-full line then the sale line for the accepted units. The packet carries no sold count on a partial, so the client must derive it, likely from the inventory/gil delta (inference).",
     "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "trial_pass": "2026-11-30 untouched: Vendor-exchange group untouched."
+    "trial_pass": "2026-11-30 partial: Kuluu stock 255/255 refusal and 253/255 count 3 and ordinary sale not paired; reference observed all four (see notes)."
    },
    "evidence": "No row. Controlled isolated partial fill matched in server state; Kuluu result feedback was absent. Zero capacity, cancellation and other quantities remain open. See kuluu-next-f6s0.28.11 and .28.21.",
    "scorecard_rows": [
     "vendor: Guild shop partial sale accepts one of two Elm Logs at one remaining stock capacity",
     "vendor: Guild shop partial sale displays stock-full and sale feedback"
+   ],
+   "related_rows": [
+    "vendor: Guild shop partial sale displays stock-full and sale feedback",
+    "vendor: Guild shop sell list, inventory row price, quantity step and Sell/Cancel at Chaupire"
    ]
   },
   {
@@ -10413,11 +10417,12 @@
    "owner_bead": "kuluu-next-f6s0.28.20",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "open",
+   "state": "scored 2026-11-30",
    "evidence": "Paired deposit matches; Kuluu retrieval prompt is missing at opcode 0x71. Reference-only partial retrieval, over-limit, cancellation and full-bag refusal were observed; paired retrieval remains open. See kuluu-next-f6s0.28.20.",
    "scorecard_rows": [
     "vendor: Shami: deposit three Kindred Crests",
-    "vendor: Shami: enter a quantity to retrieve Kindred Crests"
+    "vendor: Shami: enter a quantity to retrieve Kindred Crests",
+    "vendor: Shami greeting gender token"
    ],
    "triage": {
     "fixture_group": "vendor-exchange",
@@ -10425,7 +10430,8 @@
     "kuluu_state": "partial: deposit matches, retrieval prompt missing",
     "client_contract": "Quantity bounds come from event params 1-3. Reading the missing Kuluu prompt at 0x71 as the event-update/quantity sub-state is inference.",
     "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "trial_pass": "2026-11-30 untouched: Vendor-exchange group untouched."
+    "trial_pass": "2026-11-30 untouched: Vendor-exchange group untouched.",
+    "remaining": "Reference full-bag refusal, max retrieval and zero/Escape at prompt (Escape timing uncertain); Kuluu side blocked by yxn4.7."
    }
   },
   {
@@ -10601,7 +10607,7 @@
     "kuluu_state": "absent beyond generic trade/event path",
     "client_contract": "Cancel before the trade packet is sent (client only, matched). Once the trade is submitted, any finish of event 772 completes the deposit. This matches the paired result that Escape leaves the dialogue open and Enter completes.",
     "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "trial_pass": "2026-11-30 untouched: Not started (budget); same zone as Porter."
+    "trial_pass": "2026-11-30 untouched: Northern San d'Oria Taulenne, five-piece set, event 772 Escape and zone-out before finish."
    }
   },
   {
@@ -10666,7 +10672,7 @@
     "kuluu_state": "partial: direct trade works",
     "client_contract": "Official: https://forum.square-enix.com/ffxi/archive/index.php/t-62862.html. LSB behaviour is not retail proof.",
     "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "trial_pass": "2026-11-30 untouched: Vendor-exchange group untouched."
+    "trial_pass": "2026-11-30 untouched: Next: stage F/M Dancer's pieces, trade in San d'Oria or Bastok, full bag, ineligible mix."
    }
   },
   {
@@ -10799,7 +10805,7 @@
     "kuluu_state": "partial: kuluu-render/src/hud/shop.rs guild_sell_rows, kuluu-session/src/session/guild_shop.rs",
     "client_contract": "Reference shows row price in the Inventory view (earlier trial). Sell-list pages and the MSB hidden flag follow LSB 0x085; retail semantics are inference.",
     "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "trial_pass": "2026-11-30 untouched: Vendor-exchange group untouched."
+    "trial_pass": "2026-11-30 partial: Listed item row price now matches; unlisted selection and 0x085 page capture untouched."
    }
   },
   {
@@ -10832,7 +10838,7 @@
     "kuluu_state": "partial: BaselineEventDialogPlugin path; message/event ordering unqualified",
     "client_contract": "Wire order is Confirming line (0x036) then event 120 (Whitegate ROM4/0/123.DAT 4620 notice, 4626 'Are you ready? Yes. / Not yet.'), so the reference order matches the packets and Kuluu's reversal is a likely presentation-order defect (inference). Travel needs c2s 0x05B option 1 from event 120; the failed Yes in both clients needs the sent option captured.",
     "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "trial_pass": "2026-11-30 untouched: Not started (budget)."
+    "trial_pass": "2026-11-30 untouched: Whitegate zone 50 (125,-4.213,62.5), runic_portal=2, KI 762; log Confirming vs event order and 0x05B option."
    }
   },
   {

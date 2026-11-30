@@ -17763,19 +17763,19 @@
    "scenario": "Shami: deposit three Kindred Crests",
    "status": "matched",
    "bead": "kuluu-next-f6s0.28.20",
+   "evidence": "docs/vendor-storage-paired-observations-20261130.json; artifacts/survey-503c-t3/ref/s1-r-dep1.png vs artifacts/survey-503c-t3/kuluu/s1-k-dep1.png; stored 17 to 20 both; Kuluu used agent npc_trade",
    "identity": "november",
-   "evidence": "artifacts/survey-shami53/ref-deposit2.png; artifacts/survey-root-43/shami53/deposit2.png; kuluu-next-f6s0.28.20",
-   "reason": "Paired November Shami trial, reference pin 4cb22de and Kuluu 2d765263 binary be28b1e6; fixture, settings and ordered inputs are recorded in kuluu-next-f6s0.28.20 comment 2026-11-29 00:11. Both display the stored balance of three; server readback confirms three stored and no crest items each."
+   "reason": "Same Shami line and balance line"
   },
   {
    "family": "vendor",
    "scenario": "Shami: enter a quantity to retrieve Kindred Crests",
-   "status": "missing",
+   "status": "different",
    "bead": "kuluu-next-yxn4.7",
+   "evidence": "docs/vendor-storage-paired-observations-20261130.json; artifacts/survey-503c-t3/artifacts/survey-503c-t3/ref/s1-r-qty1.png,s1-r-over.png,s1-r-ret5.png vs artifacts/survey-503c-t3/kuluu/s1-k-qty2.png",
    "identity": "november",
-   "evidence": "artifacts/survey-shami53/ref-quantity2.png; artifacts/survey-root-43/shami53/retrieve.png; artifacts/survey-root-43/shami53/events.jsonl; kuluu-next-f6s0.28.20; artifacts/survey-shami54/ref-confirm2.png; artifacts/survey-shami54/ref-receipt.png",
-   "reason_class": "needs-fix",
-   "reason": "Paired November Shami trial, reference pin 4cb22de and Kuluu 2d765263 binary be28b1e6; fixture, settings and ordered inputs are recorded in kuluu-next-f6s0.28.20 comment 2026-11-29 00:11. Reference opens Enter number; Kuluu cancels event 322 at unsupported opcode 0x71 offset 4122. Successful reference quantity entry remains unobserved. A subsequent reference-only trial submitted two, displayed confirmation and receipt, and left one stored crest with two items returned. Kuluu has not yet been re-trialled for successful retrieval."
+   "reason": "Kuluu cancels event 322 at unsupported opcode 0x71; reference shows Enter number prompt, 5 retrieves 5, 25 gives over-limit line and ends event",
+   "reason_class": "needs-fix"
   },
   {
    "family": "items",
@@ -18007,12 +18007,12 @@
   {
    "family": "vendor",
    "scenario": "Guild shop partial sale displays stock-full and sale feedback",
-   "status": "missing",
+   "status": "different",
    "bead": "kuluu-next-f6s0.28.21",
+   "evidence": "docs/vendor-storage-paired-observations-20261130.json; artifacts/survey-503c-t3/ref/s2-r-sold1.png vs artifacts/survey-503c-t3/kuluu/s2-k-sold1.png, s2-k-after1.png; server state matched",
    "identity": "november",
-   "evidence": "artifacts/survey-u71b/ref/after-00.png; artifacts/survey-u71b/kuluu/immediate.png; artifacts/survey-u71b/kuluu/after-00.png; artifacts/survey-u71b/kuluu/events.jsonl; kuluu-next-f6s0.28.11",
-   "reason_class": "needs-fix",
-   "reason": "Paired November Chaupire trial on the separately identified isolated provider, stock 254/255 and selected quantity 2/2; fixture, identities and reset on kuluu-next-f6s0.28.11. Reference displays stock-full then one-log sale lines; Kuluu immediate and later frames and event stream show neither. Packet delivery was not traced, so no decoder or transport cause is inferred."
+   "reason": "Reference prints stock-full and sale lines; Kuluu prints no chat line",
+   "reason_class": "needs-fix"
   },
   {
    "family": "slash-commands",
@@ -18909,6 +18909,25 @@
    "identity": "november",
    "reason": "Ru'Aun only: reference prints 'You do not possess a map of Escha - Ru'Aun.' on choosing Portal #2; Kuluu shows no such line (moderate confidence, no Kuluu log capture). Zi'Tah not run.",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Shami greeting gender token",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.41",
+   "evidence": "docs/vendor-storage-paired-observations-20261130.json; artifacts/survey-503c-t3/kuluu/s1-k-menu1.png vs artifacts/survey-503c-t3/ref/s1-r-menu.png",
+   "identity": "november",
+   "reason": "Kuluu prints literal [sir/madam], reference prints sir",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Guild shop sell list, inventory row price, quantity step and Sell/Cancel at Chaupire",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.8",
+   "evidence": "docs/vendor-storage-paired-observations-20261130.json; artifacts/survey-503c-t3/ref/s2-r-sell2.png,s2-r-q1.png,s2-r-q2.png,s2-r-q3.png vs artifacts/survey-503c-t3/kuluu/s2-k-sell1.png,s2-k-inv1.png,s2-k-q1.png,s2-k-conf.png",
+   "identity": "november",
+   "reason": "Same rows, order, 512 G price and default Cancel"
   }
  ]
 }
