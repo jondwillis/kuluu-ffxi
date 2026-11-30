@@ -50,7 +50,7 @@
     "ffxi-dat": 3,
     "ffxi-event": 1,
     "kuluu": 4,
-    "kuluu-render": 10,
+    "kuluu-render": 12,
     "kuluu-session": 5,
     "kuluu-snapshot": 1
    },
@@ -66,7 +66,9 @@
     "kuluu-render/src/ffxi_actor_render.rs": 1,
     "kuluu-render/src/graphics/settings.rs": 1,
     "kuluu-render/src/hud/catalogue_menu.rs": 1,
+    "kuluu-render/src/hud/chat_panel.rs": 1,
     "kuluu-render/src/hud/menu.rs": 1,
+    "kuluu-render/src/nameplate_billboard.rs": 1,
     "kuluu-render/src/particle_sim.rs": 1,
     "kuluu-render/src/scheduler_runtime.rs": 1,
     "kuluu-session/src/event_dialog.rs": 1,
@@ -168,7 +170,7 @@
    "description": "Lines that use Val::Px",
    "crates": {
     "kuluu": 179,
-    "kuluu-render": 876
+    "kuluu-render": 875
    },
    "files": {
     "kuluu-render/src/byte_space_ui/bevy_phase_oracle.rs": 21,
@@ -204,7 +206,7 @@
     "kuluu-render/src/hud/help_desk.rs": 22,
     "kuluu-render/src/hud/item_grid.rs": 5,
     "kuluu-render/src/hud/item_grid/count_art.rs": 10,
-    "kuluu-render/src/hud/item_screen.rs": 34,
+    "kuluu-render/src/hud/item_screen.rs": 33,
     "kuluu-render/src/hud/layout.rs": 2,
     "kuluu-render/src/hud/list_view.rs": 19,
     "kuluu-render/src/hud/list_view/plates.rs": 19,
@@ -217,7 +219,8 @@
     "kuluu-render/src/hud/menu_help_bar.rs": 22,
     "kuluu-render/src/hud/menu_help_bar/marquee.rs": 2,
     "kuluu-render/src/hud/mesh_debug.rs": 3,
-    "kuluu-render/src/hud/mod.rs": 6,
+    "kuluu-render/src/hud/mod.rs": 5,
+    "kuluu-render/src/hud/navigation_hud.rs": 1,
     "kuluu-render/src/hud/network_status.rs": 17,
     "kuluu-render/src/hud/party_frame.rs": 77,
     "kuluu-render/src/hud/party_frame/tests.rs": 10,
@@ -289,7 +292,7 @@
     "kuluu-render/src/hud/exchange_panes.rs": 1,
     "kuluu-render/src/hud/gauge.rs": 1,
     "kuluu-render/src/hud/item_screen.rs": 1,
-    "kuluu-render/src/hud/item_ui.rs": 2,
+    "kuluu-render/src/hud/item_ui.rs": 3,
     "kuluu-render/src/hud/list_view.rs": 13,
     "kuluu-render/src/hud/map_screen.rs": 3,
     "kuluu-render/src/hud/menu_cell_art.rs": 2,
@@ -306,7 +309,6 @@
     "kuluu-render/src/minimap/overlay.rs": 10,
     "kuluu-render/src/nameplate.rs": 1,
     "kuluu-render/src/nameplate_color.rs": 21,
-    "kuluu-render/src/picking.rs": 1,
     "kuluu-render/src/scene.rs": 14,
     "kuluu-render/src/skybox.rs": 1,
     "kuluu-render/src/sun_moon.rs": 2,
@@ -347,13 +349,13 @@
   "registration_calls": {
    "description": "Bevy registration calls in the four central registration files",
    "crates": {
-    "kuluu": 265,
-    "kuluu-render": 207
+    "kuluu": 261,
+    "kuluu-render": 181
    },
    "files": {
-    "kuluu-render/src/hud/mod.rs": 89,
-    "kuluu-render/src/lib.rs": 122,
-    "kuluu/src/view_native/mod.rs": 156,
+    "kuluu-render/src/hud/mod.rs": 71,
+    "kuluu-render/src/lib.rs": 110,
+    "kuluu/src/view_native/mod.rs": 152,
     "kuluu/src/view_native/text_input/mod.rs": 109
    }
   }
