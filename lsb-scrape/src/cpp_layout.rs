@@ -463,6 +463,7 @@ impl Layouts {
         let name = name.clone();
         i += 1;
         let mut underlying = DEFAULT_ENUM_UNDERLYING.to_string();
+        let mut fixed = false;
         if matches!(toks.get(i), Some(Tok::Punct(':'))) {
             let mut words = Vec::new();
             i += 1;
@@ -472,7 +473,16 @@ impl Layouts {
             }
             if !words.is_empty() {
                 underlying = words.join(" ");
+                fixed = true;
             }
+        }
+        // An opaque declaration with a fixed underlying type, such as
+        // `enum class SynthesisResult : uint8_t;`, already gives the width.
+        if fixed && matches!(toks.get(i), Some(Tok::Punct(';'))) {
+            self.register_scalar(&format!("{scope}{name}"), &underlying)
+                .with_context(|| format!("enum `{scope}{name}`"))?;
+            self.register_scalar(&name, &underlying)?;
+            return Ok(i + 1);
         }
         if !matches!(toks.get(i), Some(Tok::Punct('{'))) {
             return Ok(start + 1);
@@ -989,6 +999,17 @@ mod tests {
         assert_eq!(s.offset_of("lv").unwrap(), 5);
         assert_eq!(s.offset_of("z").unwrap(), 6);
         assert_eq!(s.size, 8);
+    }
+
+    #[test]
+    fn an_opaque_enum_with_a_fixed_type_takes_that_width() {
+        let mut l = Layouts::new();
+        l.scan("enum class Result : uint8_t; struct S { Result r; int8_t g; uint16_t n; };")
+            .unwrap();
+        let s = l.layout("S").unwrap();
+        assert_eq!(s.offset_of("g").unwrap(), 1);
+        assert_eq!(s.offset_of("n").unwrap(), 2);
+        assert_eq!(s.size, 4);
     }
 
     #[test]

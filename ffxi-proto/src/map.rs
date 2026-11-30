@@ -226,6 +226,12 @@ pub mod c2s {
     // with at least one priced item, which opens the bazaar to customers.
     pub const BAZAAR_OPEN: u16 = 0x109;
 
+    // GP_CLI_COMMAND_COMBINE_ASK (XiPackets world/client/0x0096): a crystal
+    // synthesis request. HashNo u8, padding u8, Crystal u16, CrystalIdx u8,
+    // Items u8 (1..=8), ItemNo u16[8], TableNo u8[8], padding u16. Layout and
+    // validation: docs/synthesis-observations.md "Wire formats".
+    pub const COMBINE_ASK: u16 = 0x096;
+
     // GP_CLI_COMMAND_BAZAAR_ITEMSET, vendor/server/src/map/packets/c2s/0x10a_bazaar_itemset.h
     // (XiPackets world/client/0x010A). ItemIndex u8, padding u8[3], Price u32.
     // Price 0 takes the item off sale; the validator caps it at 99,999,999.
@@ -588,6 +594,9 @@ pub mod chat_kind {
 
 pub mod s2c {
     pub const CONQUEST: u16 = 0x05E;
+    // GP_SERV_COMMAND_COMBINE_ANS, vendor/server/src/map/packets/s2c/0x06f_combine_ans.h:
+    // the crafter's own synthesis result.
+    pub const COMBINE_ANS: u16 = 0x06F;
     pub const ENTERZONE: u16 = 0x008;
     pub const MESSAGE: u16 = 0x009;
     pub const LOGIN: u16 = 0x00A;
