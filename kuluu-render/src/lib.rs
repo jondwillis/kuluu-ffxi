@@ -290,13 +290,28 @@ impl<S> ViewerPlugins<S> {
     }
 }
 
+/// The camera and the presentation attached to world actors, each placed in
+/// the ordered [`ActorPresentationSet`] stages. Disable a member to omit or
+/// replace it; the target ring is a native addition the reference does not
+/// draw.
+pub struct WorldPresentationPlugins;
+
+impl PluginGroup for WorldPresentationPlugins {
+    fn build(self) -> bevy::app::PluginGroupBuilder {
+        bevy::app::PluginGroupBuilder::start::<Self>()
+            .add(camera::CameraPresentationPlugin)
+            .add(nameplate_billboard::NameplateBillboardPlugin)
+            .add(target_ring::TargetRingPlugin)
+    }
+}
+
 impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mutable>> PluginGroup
     for ViewerPlugins<S>
 {
     fn build(self) -> bevy::app::PluginGroupBuilder {
         let group = bevy::app::PluginGroupBuilder::start::<Self>()
             .add(ViewerCorePlugin::<S>::default())
-            .add(target_ring::TargetRingPlugin)
+            .add_group(WorldPresentationPlugins)
             .add_group(graphics::enhanced::EnhancedGraphicsPlugins);
         #[cfg(not(target_arch = "wasm32"))]
         let group = group
@@ -704,24 +719,6 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             )
                 .chain(),
         );
-        app.add_systems(
-            Update,
-            (chase_camera_system, firstperson_camera_system)
-                .chain()
-                .in_set(ActorPresentationSet::Camera)
-                .after(camera_transition_system)
-                .after(scene::self_visual_yaw_system)
-                .run_if(resource_exists::<EntityMesh>),
-        );
-        app.add_systems(
-            Update,
-            nameplate_billboard::update_nameplate_billboards_system
-                .in_set(ActorPresentationSet::Attachments)
-                .after(nameplate::update_nameplates_system)
-                // A despawned actor takes its plate on the same frame, never a frame later.
-                .after(sync_entities_system)
-                .run_if(resource_exists::<EntityMesh>),
-        );
 
         app.init_resource::<combat_stance::EntityPrediction>();
         app.insert_resource(combat_stance::MotionProbe::init());
@@ -976,5 +973,46 @@ mod position_derived_sub_area_composition_tests {
             .with_linear_particle_blending()
             .build()
             .contains::<ByteSpaceParticlePlugin>());
+    }
+}
+
+#[cfg(test)]
+mod world_presentation_tests {
+    use super::*;
+
+    fn count(app: &mut App, name: &str) -> usize {
+        app.world_mut().schedule_scope(Update, |world, schedule| {
+            schedule.initialize(world).unwrap();
+            schedule
+                .systems()
+                .unwrap()
+                .filter(|(_, system)| system.name().as_string().ends_with(name))
+                .count()
+        })
+    }
+
+    const SYSTEMS: [&str; 3] = [
+        "firstperson_camera_system",
+        "update_nameplate_billboards_system",
+        "draw_target_ring_system",
+    ];
+
+    /// Each member adds its one system; disabling a member removes only its own.
+    #[test]
+    fn each_world_presentation_member_can_be_omitted_alone() {
+        let mut app = App::new();
+        app.add_plugins(WorldPresentationPlugins);
+        for name in SYSTEMS {
+            assert_eq!(count(&mut app, name), 1, "{name}");
+        }
+        let mut app = App::new();
+        app.add_plugins(
+            WorldPresentationPlugins
+                .build()
+                .disable::<nameplate_billboard::NameplateBillboardPlugin>(),
+        );
+        assert_eq!(count(&mut app, "update_nameplate_billboards_system"), 0);
+        assert_eq!(count(&mut app, "firstperson_camera_system"), 1);
+        assert_eq!(count(&mut app, "draw_target_ring_system"), 1);
     }
 }

@@ -417,6 +417,24 @@ pub fn self_plate_hidden(is_self: bool, mode: CameraMode) -> bool {
     is_self && matches!(mode, CameraMode::FirstPerson)
 }
 
+/// Places, sizes and culls the billboard nameplates after the actors and
+/// their nameplate data are current. A despawned actor loses its plate on
+/// the same frame.
+pub struct NameplateBillboardPlugin;
+
+impl Plugin for NameplateBillboardPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(
+            Update,
+            update_nameplate_billboards_system
+                .in_set(crate::ActorPresentationSet::Attachments)
+                .after(crate::nameplate::update_nameplates_system)
+                .after(crate::scene::sync_entities_system)
+                .run_if(resource_exists::<crate::scene::EntityMesh>),
+        );
+    }
+}
+
 /// Drives every nameplate billboard each frame. Plate existence is owned
 /// here, not by sync_entities_system: every frame, any table record with a
 /// name whose model exists (a position) but which has no billboard gets one,

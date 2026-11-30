@@ -825,6 +825,25 @@ pub fn build_operator_camera(
     }
 }
 
+/// Places the viewer camera each frame: the chase view (on native, the
+/// scheduling anchor that camera collision orders against), then the first
+/// person view, after camera transitions and the self actor's visual yaw.
+pub struct CameraPresentationPlugin;
+
+impl Plugin for CameraPresentationPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(
+            Update,
+            (chase_camera_system, firstperson_camera_system)
+                .chain()
+                .in_set(crate::ActorPresentationSet::Camera)
+                .after(camera_transition_system)
+                .after(crate::scene::self_visual_yaw_system)
+                .run_if(resource_exists::<crate::scene::EntityMesh>),
+        );
+    }
+}
+
 /// Native camera collision owns the transform; this retains its shared
 /// scheduling anchor.
 #[cfg(not(target_arch = "wasm32"))]
