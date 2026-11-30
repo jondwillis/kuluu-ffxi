@@ -82,6 +82,7 @@ pub mod overlay;
 pub mod item_preparation;
 pub mod preparation_gauge;
 pub mod preparation_lifecycle;
+pub mod presentation;
 mod quick_commands;
 pub mod stair_debug;
 // (roster mockup deleted — real party/self HUD is party_frame.rs)
@@ -542,20 +543,8 @@ impl Plugin for HudPlugin {
 /// [`diagnostics::HudDiagnosticsPlugin`] where they want it.
 pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut App, schedule: L) {
     app.add_plugins(layout::HudLayoutPlugin::new(schedule.clone()));
-    app.add_plugins(equipment_screen::EquipmentUiPlugin::new(schedule.clone()));
-    app.add_plugins(menu_help_bar::MenuHelpBarPlugin::new(schedule.clone()));
-    app.add_plugins(chat_mode_label::ChatModeLabelPlugin::new(schedule.clone()));
-    app.add_plugins(status_sidebar::StatusSidebarPlugin::new(schedule.clone()));
-    app.add_plugins(network_status::NetworkStatusPlugin::new(schedule.clone()));
-    app.add_plugins(death_prompt::DeathPresentationPlugin::new(schedule.clone()));
-    app.add_plugins((
-        delivery::DeliveryPresentationPlugin::new(schedule.clone()),
-        key_item_window::KeyItemWindowPlugin::new(schedule.clone()),
-        party_member_list::PartyMemberListWindowPlugin::new(schedule.clone()),
-        yes_no_prompt::YesNoPromptPlugin::new(schedule.clone()),
-    ));
+    app.add_plugins(presentation::HudPresentationPlugins::new(schedule.clone()));
     app.add_systems(schedule.clone(), quick_commands::spawn_quick_commands);
-    app.add_plugins(auction::AuctionPresentationPlugin::new(schedule.clone()));
     app.add_systems(
         schedule.clone(),
         (
@@ -573,14 +562,6 @@ pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut
     #[cfg(feature = "enhanced-cast-bar")]
     app.add_systems(schedule.clone(), cast_bar::spawn_cast_bar);
 
-    #[cfg(feature = "enhanced-treasure-list")]
-    app.add_plugins(treasure_pool::TreasurePoolListPlugin::new(schedule.clone()));
-
-    app.add_plugins(item_screen::ItemsWindowPlugin::new(schedule.clone()));
-    app.add_plugins(navigation_hud::NavigationHudPlugin::new(schedule.clone()));
-    item_bag_tabs::add_when_enhanced(app);
-    entity_hover_card::add_when_enhanced(app, schedule.clone());
-
     app.add_systems(
         schedule.clone(),
         (
@@ -590,11 +571,6 @@ pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut
             currencies::spawn_currency_panel,
         ),
     );
-    app.add_plugins((
-        shop::ShopPresentationPlugin::new(schedule.clone()),
-        dialog::DialogPresentationPlugin::new(schedule.clone()),
-        target_panel::TargetPanelPlugin::new(schedule.clone()),
-    ));
     // Depends on `crate::minimap` (wasm-gated).
     #[cfg(not(target_arch = "wasm32"))]
     app.add_systems(schedule, map_screen::spawn_map_screen);
