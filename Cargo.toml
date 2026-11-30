@@ -7,6 +7,7 @@ default-members = ["kuluu"]
 recastnavigation-rs = { path = "vendor/recastnavigation-rs" }
 cab = { path = "vendor/cab" }
 bevy_framepace = { path = "vendor/bevy_framepace" }
+bevy_ui = { path = "vendor/bevy_ui" }
 
 [profile.dev]
 opt-level = 1

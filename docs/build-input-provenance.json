@@ -371,6 +371,32 @@
       ]
     },
     {
+      "name": "bevy_ui",
+      "manifest": {
+        "path": "vendor/bevy_ui/Cargo.toml",
+        "sha256": "9121485acdcfc896a387ae999d0f77daea71ccbd16ce456d9606ef483983e7b7"
+      },
+      "declared_license": "MIT OR Apache-2.0",
+      "retained_notices": [
+        {
+          "path": "vendor/bevy_ui/LICENSE-MIT",
+          "sha256": "508a77d2e7b51d98adeed32648ad124b7b30241a8e70b2e72c99f92d8e5874d1"
+        },
+        {
+          "path": "vendor/bevy_ui/LICENSE-APACHE",
+          "sha256": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9"
+        }
+      ],
+      "upstream": {
+        "crate": "bevy_ui 0.20.0",
+        "crates_io_checksum": "7926fba78f133376db0cba73a054db6931952379b5bfdc63f2fe9ba0c3b96c39",
+        "repository": "https://github.com/bevyengine/bevy",
+        "commit": "b3bdd75becaffe9a16677cf5bae5bd6d198f052b",
+        "path_in_vcs": "crates/bevy_ui"
+      },
+      "local_changes": "kuluu-next-t9qt.12: layout, clipping, stack and focus skip clean Display::None subtrees. Changed sites carry 'Kuluu patch' comments. Retire on the Bevy 0.21 upgrade."
+    },
+    {
       "name": "recastnavigation-rs",
       "manifest": {
         "path": "vendor/recastnavigation-rs/Cargo.toml",
