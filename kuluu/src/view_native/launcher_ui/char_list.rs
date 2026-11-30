@@ -324,21 +324,27 @@ pub(super) fn keyboard_nav_system(
     }
 }
 
+/// Fills the cursor row. While focus rests on another control, such as a
+/// row's Delete button, no row is filled, so only one control looks active.
 pub(super) fn redraw_char_list_system(
     cursor: Res<CharCursor>,
-    q_buttons: Query<(Entity, &CharRowButton)>,
+    focus: Res<InputFocus>,
+    q_buttons: Query<(Entity, &CharRowButton, Option<&ButtonVariant>)>,
     mut commands: Commands,
 ) {
-    if !cursor.is_changed() {
+    if !cursor.is_changed() && !focus.is_changed() {
         return;
     }
-    for (e, btn) in q_buttons.iter() {
-        let v = if btn.0 == cursor.0 {
+    let focus_on_row = focus.get().is_none_or(|e| q_buttons.contains(e));
+    for (e, btn, current) in q_buttons.iter() {
+        let v = if focus_on_row && btn.0 == cursor.0 {
             ButtonVariant::Primary
         } else {
             ButtonVariant::Normal
         };
-        commands.entity(e).insert(v);
+        if current != Some(&v) {
+            commands.entity(e).insert(v);
+        }
     }
 }
 
@@ -657,6 +663,37 @@ mod tests {
         app.update();
         assert_eq!(app.world().resource::<CharCursor>().0, 0);
         assert!(app.world().get::<CharRowButton>(row0).is_some());
+    }
+
+    /// Focus on a row's Delete button leaves no row filled, so the ring is
+    /// the only active mark; focus back on a row fills it again.
+    #[test]
+    fn focus_off_the_rows_clears_the_row_fill() {
+        let mut app = App::new();
+        app.init_resource::<InputFocus>();
+        app.insert_resource(CharCursor(0));
+        app.add_systems(Update, redraw_char_list_system);
+        let row0 = app.world_mut().spawn(CharRowButton(0)).id();
+        let delete = app.world_mut().spawn_empty().id();
+        let variant = |app: &App| app.world().get::<ButtonVariant>(row0).cloned();
+
+        app.world_mut()
+            .resource_mut::<InputFocus>()
+            .set(row0, FocusCause::Navigated);
+        app.update();
+        assert_eq!(variant(&app), Some(ButtonVariant::Primary));
+
+        app.world_mut()
+            .resource_mut::<InputFocus>()
+            .set(delete, FocusCause::Navigated);
+        app.update();
+        assert_eq!(variant(&app), Some(ButtonVariant::Normal));
+
+        app.world_mut()
+            .resource_mut::<InputFocus>()
+            .set(row0, FocusCause::Navigated);
+        app.update();
+        assert_eq!(variant(&app), Some(ButtonVariant::Primary));
     }
 
     #[test]
