@@ -298,6 +298,7 @@ pub const BUSY_PREFIX: &str = "\u{b7}\u{b7}\u{25cf}\u{25cf} ";
 pub const BUSY_SUFFIX: &str = " \u{25cf}\u{25cf}\u{b7}\u{b7}";
 
 pub const PRICE_HISTORY_TITLE: &str = "Price History";
+pub const HISTORY_EMPTY: &str = "No applicable entries.";
 pub const SALES_STATUS_EMPTY: &str = "You have no items up for auction.";
 
 pub const CHAT_MERCH_PLACED: &str = "Merchandise placed on auction.";
@@ -306,6 +307,9 @@ pub const CHAT_POLICY_LINES: [&str; 3] = [
     "If a successful bid is made, the proceeds from the sale will be delivered to your current residence.",
     "Signed items will lose their signature after being purchased.",
 ];
+pub const CHAT_SELL_FAILED: &str = "Failed to place merchandise on auction.";
+/// Log mode the reference printed [`CHAT_SELL_FAILED`] in.
+pub const SELL_FAILED_LOG_MODE: u8 = 121;
 pub const CHAT_PARTIAL_STACK: &str =
     "You can only place a single item or a set of 12 such items on auction.";
 
@@ -313,8 +317,15 @@ pub fn chat_bid_failed(item: &str, price: u32) -> String {
     format!("You were unable to buy the {item} for {price} gil.")
 }
 
-pub fn chat_sales_count(n: usize) -> String {
-    format!("You have {n} items listed for sale.")
+/// The result line the reference prints after a successful bid.
+pub fn chat_bid_bought(item: &str, price: u32) -> String {
+    format!("You buy the {item} for {price} gil.")
+}
+
+/// The question Price Set asks before a bid is sent, as in
+/// "Make a bid of 3 gil for the rabbit hide?".
+pub fn bid_confirm_text(item: &str, price: u32) -> String {
+    format!("Make a bid of {} gil for the {item}?", group_digits(price))
 }
 
 /// Single-item wording from the baseline reference prompt (kuluu-next-ed7,
@@ -345,6 +356,10 @@ pub fn category_menu_help(label: &str) -> String {
 }
 
 pub const HELP_H2H: &str = "Knuckles, claws, and other hand-to-hand weapons.";
+/// Bid > Food row help observed on the reference. The help of the other
+/// sub-category rows is not yet read from game data (kuluu-next-fnn6).
+pub const HELP_MEALS: &str = "View meals on auction.";
+pub const HELP_INGREDIENTS: &str = "View ingredients on auction.";
 /// Provisional generic for the sub-rows the recording did not narrate.
 pub const HELP_SELECT_CATEGORY: &str = "Select a category.";
 
@@ -563,6 +578,14 @@ pub enum AhScreen {
         stack: bool,
         spinner: DigitSpinner,
     },
+    /// The reference asks before it sends a bid, with the cursor on No
+    /// `spinner` restores Price Set on No.
+    BidConfirm {
+        item_no: u16,
+        stack: bool,
+        spinner: DigitSpinner,
+        cursor: YesNo,
+    },
     SellList {
         cursor: usize,
     },
@@ -599,17 +622,6 @@ pub enum AhScreen {
         slot: usize,
         cursor: YesNo,
     },
-}
-
-/// A completed placement pending its LotIn ack — carries what the retail chat
-/// echo needs (fee line + "Merchandise placed on auction.").
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct PendingListing {
-    pub item_no: u16,
-    pub fee: u32,
-    pub price: u32,
-    /// `Some(stack size)` when listing a stack.
-    pub stack_quantity: Option<u32>,
 }
 
 /// Draws the auction window, projects the sellable inventory, echoes auction
@@ -682,7 +694,6 @@ pub struct AuctionScreenState {
     /// An `AhSell` quote request is in flight; the mode-sync system promotes
     /// Price Set to the fee confirm when the quote lands.
     pub awaiting_quote: bool,
-    pub pending_listing: Option<PendingListing>,
 }
 
 impl Default for AuctionScreenState {
@@ -699,7 +710,6 @@ impl Default for AuctionScreenState {
             item_facts: HashMap::new(),
             catalog_cursor: 0,
             awaiting_quote: false,
-            pending_listing: None,
         }
     }
 }
@@ -766,6 +776,21 @@ pub struct CatalogRow {
 
 /// The Bid list rows in display order. An item the server reports as
 /// stackable gets a stack row after its single row.
+/// The Bid row's place in the item menu.
+pub const ITEM_MENU_BID_ROW: usize = 1;
+
+/// Whether the item menu offers Bid for the selected catalogue row. The
+/// reference dims Bid for any row with no listing, equipment or not, and
+/// Enter on it does nothing.
+pub fn bid_available(state: &AuctionScreenState, snap: &SceneSnapshot) -> bool {
+    let AhScreen::Catalog { cursor, .. } = &state.screen else {
+        return false;
+    };
+    catalog_rows(state, snap)
+        .get(*cursor)
+        .is_some_and(|row| row.listings > 0)
+}
+
 pub fn catalog_rows(state: &AuctionScreenState, snap: &SceneSnapshot) -> Vec<CatalogRow> {
     filtered_listings(state, snap)
         .iter()
@@ -856,6 +881,8 @@ pub struct DockView {
     pub cursor: Option<usize>,
     /// Highlighted-but-unfocused row (the active catalog tab in gold).
     pub active_tab: Option<usize>,
+    /// Rows drawn dim; Enter on one does nothing.
+    pub disabled: Vec<usize>,
 }
 
 pub fn dock_view(state: &AuctionScreenState) -> Option<DockView> {
@@ -869,29 +896,24 @@ pub fn dock_view(state: &AuctionScreenState) -> Option<DockView> {
             ],
             cursor: Some(*cursor),
             active_tab: None,
+            disabled: Vec::new(),
         }),
+        // The reference titles every side menu "Auction".
         AhScreen::Category { path, cursor } => {
             let children = menu_children(path)?;
-            let title = if path.is_empty() {
-                AH_ROOT_TITLE.to_string()
-            } else {
-                // The submenu replaces the parent list in place; title the pane
-                // with the menu's own label.
-                let parent = menu_children(&path[..path.len() - 1])?;
-                parent.get(*path.last()?)?.label().to_string()
-            };
             Some(DockView {
-                title,
+                title: AH_ROOT_TITLE.to_string(),
                 rows: children.iter().map(|n| n.label().to_string()).collect(),
                 cursor: Some(*cursor),
                 active_tab: None,
+                disabled: Vec::new(),
             })
         }
         AhScreen::Catalog {
             overlay: Some(CatalogOverlay::ItemMenu { cursor }),
             ..
         } => Some(DockView {
-            title: String::new(),
+            title: AH_ROOT_TITLE.to_string(),
             rows: vec![
                 ITEM_MENU_PRICE_HISTORY.to_string(),
                 ITEM_MENU_BID.to_string(),
@@ -899,6 +921,7 @@ pub fn dock_view(state: &AuctionScreenState) -> Option<DockView> {
             ],
             cursor: Some(*cursor),
             active_tab: None,
+            disabled: Vec::new(),
         }),
         AhScreen::Catalog {
             overlay: Some(CatalogOverlay::Sort { cursor }),
@@ -906,25 +929,28 @@ pub fn dock_view(state: &AuctionScreenState) -> Option<DockView> {
         } => {
             let category = state.browse_leaf_node()?.id;
             Some(DockView {
-                title: ITEM_MENU_SORT.to_string(),
+                title: AH_ROOT_TITLE.to_string(),
                 rows: sort_rows(category)
                     .iter()
                     .map(|(label, _, _)| label.to_string())
                     .collect(),
                 cursor: Some(*cursor),
                 active_tab: None,
+                disabled: Vec::new(),
             })
         }
         AhScreen::Catalog { overlay: None, .. }
         | AhScreen::History { .. }
-        | AhScreen::BidPrice { .. } => {
+        | AhScreen::BidPrice { .. }
+        | AhScreen::BidConfirm { .. } => {
             // Sibling tab stack, active leaf in gold.
             let children = menu_children(&state.browse_path)?;
             Some(DockView {
-                title: String::new(),
+                title: AH_ROOT_TITLE.to_string(),
                 rows: children.iter().map(|n| n.label().to_string()).collect(),
                 cursor: None,
                 active_tab: Some(state.browse_leaf),
+                disabled: Vec::new(),
             })
         }
         AhScreen::SellList { .. } | AhScreen::SellPrice { .. } | AhScreen::SellConfirm { .. } => {
@@ -937,6 +963,7 @@ pub fn dock_view(state: &AuctionScreenState) -> Option<DockView> {
                 ],
                 cursor: None,
                 active_tab: Some(1),
+                disabled: Vec::new(),
             })
         }
         AhScreen::SalesStatus { .. } | AhScreen::CancelConfirm { .. } => Some(DockView {
@@ -948,6 +975,7 @@ pub fn dock_view(state: &AuctionScreenState) -> Option<DockView> {
             ],
             cursor: None,
             active_tab: Some(2),
+            disabled: Vec::new(),
         }),
         AhScreen::FeeConfirm { .. } | AhScreen::PlaceConfirm { .. } => None,
     }
@@ -1010,6 +1038,8 @@ pub fn help_bar_content(
             match node {
                 Some(node) if path.is_empty() => category_menu_help(node.label()),
                 Some(AhNode::Leaf(l)) if l.id == 1 => HELP_H2H.to_string(),
+                Some(AhNode::Menu { children, .. }) if *children == MEALS => HELP_MEALS.to_string(),
+                Some(AhNode::Leaf(l)) if l.id == 59 => HELP_INGREDIENTS.to_string(),
                 Some(_) => HELP_SELECT_CATEGORY.to_string(),
                 None => String::new(),
             }
@@ -1037,9 +1067,12 @@ pub fn help_bar_content(
             let _ = inv;
             HELP_SELECT_ITEM.to_string()
         }
-        AhScreen::SalesStatus { .. } | AhScreen::CancelConfirm { .. } => String::new(),
+        AhScreen::SalesStatus { .. } => HELP_SELECT_ITEM.to_string(),
+        AhScreen::CancelConfirm { .. } => String::new(),
         // The bar dims while a modal Yes/No has focus.
-        AhScreen::FeeConfirm { .. } | AhScreen::PlaceConfirm { .. } => String::new(),
+        AhScreen::FeeConfirm { .. }
+        | AhScreen::PlaceConfirm { .. }
+        | AhScreen::BidConfirm { .. } => String::new(),
         // The Sell/Cancel prompt explains its cursor row in the bar instead.
         AhScreen::SellConfirm { cursor, .. } => match cursor {
             YesNo::Yes => HELP_SELL_CONFIRM.to_string(),
@@ -1066,9 +1099,13 @@ pub fn mode_label(state: &AuctionScreenState) -> &'static str {
         AhScreen::Catalog { .. } => "Auction",
         AhScreen::History { .. } => "Price History",
         AhScreen::BidPrice { .. } | AhScreen::SellPrice { .. } => "Price Set",
-        AhScreen::SellList { .. } => "Items",
-        AhScreen::SalesStatus { .. } | AhScreen::CancelConfirm { .. } => "Sales Status",
-        AhScreen::FeeConfirm { .. } | AhScreen::PlaceConfirm { .. } => "Auction",
+        // The reference titles both lists "Auction".
+        AhScreen::SellList { .. }
+        | AhScreen::SalesStatus { .. }
+        | AhScreen::CancelConfirm { .. } => "Auction",
+        AhScreen::FeeConfirm { .. }
+        | AhScreen::PlaceConfirm { .. }
+        | AhScreen::BidConfirm { .. } => "Auction",
         // The reference prompt leaves the mode label empty (ah-sell-20261028 r13).
         AhScreen::SellConfirm { .. } => "",
     }
@@ -1084,10 +1121,10 @@ pub struct AuctionEventCursor(pub u64);
 pub fn auction_chat_echo_system(
     events: Res<EventLog>,
     mut cursor: ResMut<AuctionEventCursor>,
-    mut screen: ResMut<AuctionScreenState>,
+    screen: Res<AuctionScreenState>,
     mut toasts: MessageWriter<ToastEvent>,
 ) {
-    use kuluu_snapshot::{ChatChannel, ChatLine, ChatSpan, ChatSpanKind, ViewerEvent};
+    use kuluu_snapshot::{ChatChannel, ChatLine, ViewerEvent};
     let total = events.pushed_total;
     let len = events.recent.len() as u64;
     let first_global = total - len;
@@ -1105,64 +1142,44 @@ pub fn auction_chat_echo_system(
         let ev = &events.recent[(i - first_global) as usize];
         match ev {
             ViewerEvent::AuctionBidResult {
-                ok: false,
+                ok,
                 item_no,
                 price,
-                ..
+                quantity,
             } => {
-                // Retail renders the item name green (spans), rest white.
-                let name = item_name(*item_no);
-                let text = chat_bid_failed(&name, *price);
-                let (before, after) = match text.split_once(&name) {
-                    Some((b, a)) => (b.to_string(), a.to_string()),
-                    None => (text.clone(), String::new()),
+                let name = item_wording(&screen, *item_no, *quantity > 1, false);
+                let text = if *ok {
+                    chat_bid_bought(&name, *price)
+                } else {
+                    chat_bid_failed(&name, *price)
                 };
                 toasts.write(ToastEvent {
-                    line: ChatLine {
-                        spans: vec![
-                            ChatSpan {
-                                text: before,
-                                kind: ChatSpanKind::Text,
-                            },
-                            ChatSpan {
-                                text: name,
-                                kind: ChatSpanKind::Item,
-                            },
-                            ChatSpan {
-                                text: after,
-                                kind: ChatSpanKind::Text,
-                            },
-                        ],
-                        channel: ChatChannel::System,
-                        sender: String::new(),
-                        text,
-                        server_ts: 0,
-                        local_seq: 0,
-                        stamp: String::new(),
-                    },
+                    line: item_named_line(text, &name),
                 });
             }
-            // Successful-bid choreography is uncaptured (record open question
-            // 2): the item delivery already lands via inventory packets; no
-            // invented chat line.
-            ViewerEvent::AuctionBidResult { ok: true, .. } => {}
-            ViewerEvent::AuctionSellResult { ok } => {
-                let pending = screen.pending_listing.take();
-                if *ok {
-                    if let Some(p) = pending {
-                        toasts.write(ToastEvent {
-                            line: white(fee_confirm_text(p.stack_quantity, p.fee)),
-                        });
-                    }
+            // The fee line printed when the fee prompt opened; the
+            // placement adds only these four.
+            ViewerEvent::AuctionSellResult { ok: true } => {
+                toasts.write(ToastEvent {
+                    line: white(CHAT_MERCH_PLACED.to_string()),
+                });
+                for line in CHAT_POLICY_LINES {
                     toasts.write(ToastEvent {
-                        line: white(CHAT_MERCH_PLACED.to_string()),
+                        line: white(line.to_string()),
                     });
-                    for line in CHAT_POLICY_LINES {
-                        toasts.write(ToastEvent {
-                            line: white(line.to_string()),
-                        });
-                    }
                 }
+            }
+            // A refused LotIn, such as an eighth listing over the server's
+            // limit.
+            ViewerEvent::AuctionSellResult { ok: false } => {
+                toasts.write(ToastEvent {
+                    line: ChatLine {
+                        channel: ChatChannel::GameMessage {
+                            log_mode: Some(SELL_FAILED_LOG_MODE),
+                        },
+                        ..white(CHAT_SELL_FAILED.to_string())
+                    },
+                });
             }
             // 197 = auctionutils SellingItems reject; the partial-stack line is
             // the observed instance (other 197 causes render the same line —
@@ -1176,6 +1193,35 @@ pub fn auction_chat_echo_system(
         }
     }
     cursor.0 = total;
+}
+
+/// A system line with `name` drawn in the item colour, the rest white, as the
+/// reference draws bid results.
+fn item_named_line(text: String, name: &str) -> kuluu_snapshot::ChatLine {
+    use kuluu_snapshot::{ChatChannel, ChatLine, ChatSpan, ChatSpanKind};
+    let spans = match text.split_once(name) {
+        Some((before, after)) => vec![
+            ChatSpan {
+                text: before.to_string(),
+                kind: ChatSpanKind::Text,
+            },
+            ChatSpan {
+                text: name.to_string(),
+                kind: ChatSpanKind::Item,
+            },
+            ChatSpan {
+                text: after.to_string(),
+                kind: ChatSpanKind::Text,
+            },
+        ],
+        None => Vec::new(),
+    };
+    ChatLine {
+        spans,
+        channel: ChatChannel::System,
+        text,
+        ..Default::default()
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -1509,6 +1555,10 @@ struct ListRowModel {
 }
 
 struct HistModel {
+    /// Whether the panel draws its own title and header. The History screen
+    /// does not: the reference shows only the sale rows there, with the item
+    /// card below (docs/auction-stack-observations-20261122.json).
+    titled: bool,
     header: String,
     header_item: Option<u16>,
     rows: Vec<AhSaleView>,
@@ -1539,8 +1589,21 @@ fn frame_model(
 ) -> FrameModel {
     let busy_download = snap.auction.busy == Some(kuluu_snapshot::AuctionBusy::Downloading);
     let gil = crate::hud::delivery::current_gil(snap);
+    let mut dock = dock_view(state);
+    if let (
+        Some(dock),
+        AhScreen::Catalog {
+            overlay: Some(CatalogOverlay::ItemMenu { .. }),
+            ..
+        },
+    ) = (dock.as_mut(), &state.screen)
+    {
+        if !bid_available(state, snap) {
+            dock.disabled.push(ITEM_MENU_BID_ROW);
+        }
+    }
     let mut model = FrameModel {
-        dock: dock_view(state),
+        dock,
         list: ListModel::default(),
         hist: None,
         detail: None,
@@ -1593,10 +1656,12 @@ fn frame_model(
             }
             if let Some(h) = snap.auction.history.view() {
                 model.hist = Some(HistModel {
-                    header: history_header(h),
-                    header_item: Some(h.item_id),
+                    titled: false,
+                    header: String::new(),
+                    header_item: None,
                     rows: h.sales.clone(),
                 });
+                model.detail = Some(h.item_id);
             }
         }
         AhScreen::BidPrice {
@@ -1606,6 +1671,26 @@ fn frame_model(
             model.price = Some(PriceModel {
                 gil,
                 spinner: spinner.clone(),
+            });
+        }
+        AhScreen::BidConfirm {
+            item_no,
+            stack,
+            spinner,
+            cursor,
+        } => {
+            model.detail = Some(*item_no);
+            model.price = Some(PriceModel {
+                gil,
+                spinner: spinner.clone(),
+            });
+            model.confirm = Some(ConfirmModel {
+                text: bid_confirm_text(
+                    &item_wording(state, *item_no, *stack, false),
+                    spinner.value,
+                ),
+                cursor: *cursor,
+                labels: YES_NO_LABELS,
             });
         }
         AhScreen::SellList { .. } | AhScreen::SellConfirm { .. } => {
@@ -1664,6 +1749,7 @@ fn frame_model(
             spinner,
         } => {
             model.hist = snap.auction.history.view().map(|h| HistModel {
+                titled: true,
                 header: sell_history_header(h, *stack, sell.quantity),
                 header_item: Some(sell.item_no),
                 rows: h.sales.clone(),
@@ -1685,12 +1771,12 @@ fn frame_model(
         }
         AhScreen::PlaceConfirm {
             sell,
+            stack,
             price,
             cursor,
-            ..
         } => {
             model.confirm = Some(ConfirmModel {
-                text: place_confirm_text(&item_name(sell.item_no), *price),
+                text: place_confirm_text(&item_wording(state, sell.item_no, *stack, true), *price),
                 cursor: *cursor,
                 labels: YES_NO_LABELS,
             });
@@ -1735,6 +1821,11 @@ fn frame_model(
                     })
                     .collect();
             }
+            // The reference shows the selected listing's item card here.
+            model.detail = slots
+                .get(cursor)
+                .and_then(|s| s.as_ref())
+                .map(|s| s.item_no);
             if let AhScreen::CancelConfirm { slot, cursor } = &state.screen {
                 if let Some(Some(s)) = slots.get(*slot) {
                     model.confirm = Some(ConfirmModel {
@@ -1755,16 +1846,6 @@ pub fn cancel_confirm_text(item: &str) -> String {
     format!("Remove the {item} from auction?")
 }
 
-/// Bid-side history header: `<Category> :  <Item> [N]`.
-fn history_header(h: &kuluu_snapshot::AhHistoryView) -> String {
-    let cat = category_label(h.category as u8).unwrap_or("");
-    let mut out = format!("{cat} :  {}", item_name(h.item_id));
-    if h.open_listings > 0 {
-        out.push_str(&format!("  [{}]", h.open_listings));
-    }
-    out
-}
-
 /// Sell-side Price Set header: `<Category> :  <Item>  [12]  [N]` — the stack
 /// size only when listing a stack.
 fn sell_history_header(h: &kuluu_snapshot::AhHistoryView, stack: bool, quantity: u32) -> String {
@@ -1779,13 +1860,19 @@ fn sell_history_header(h: &kuluu_snapshot::AhHistoryView, stack: bool, quantity:
     out
 }
 
-/// What the Sort menu reads from an item's DAT record.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+/// What the Sort menu and the auction prompts read from an item's DAT record.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct ItemFacts {
     /// Race bits, bit N for race id N (Hume M = 1 ... Galka = 8); 0 means all.
     pub races_mask: u16,
     pub defense: u32,
     pub resistance: u32,
+    /// The chat-log name ("rabbit hide"); empty when the DAT has none.
+    pub log_name: String,
+    /// The plural chat-log name ("bags of San d'Orian flour").
+    pub log_plural: String,
+    /// The log name's indefinite article, when the DAT records one.
+    pub article: Option<&'static str>,
 }
 
 impl ItemFacts {
@@ -1794,6 +1881,9 @@ impl ItemFacts {
             races_mask: item.races_mask,
             defense: description_value(&item.description, "DEF:"),
             resistance: resistance_max(&item.description),
+            log_name: item.log_name.clone(),
+            log_plural: item.log_name_plural.clone(),
+            article: None,
         }
     }
 
@@ -1892,26 +1982,60 @@ pub fn filtered_listings(
     out
 }
 
-/// Fills `item_facts` for the listed items once the item DAT is readable.
+/// The chat-log wording the auction prompts and results use for an item: the
+/// plural log name for a stack, else the singular log name, after its article
+/// when `articled`. The reference asks "Place a slice of hare meat up on
+/// auction" and "Place bags of San d'Orian flour up on auction"
+/// (docs/auction-stack-observations-20261122.json). Falls back to the
+/// menu name until the item DAT has been read.
+pub fn item_wording(
+    state: &AuctionScreenState,
+    item_no: u16,
+    stack: bool,
+    articled: bool,
+) -> String {
+    let Some(facts) = state.item_facts.get(&item_no) else {
+        return item_name(item_no);
+    };
+    let name = if stack {
+        &facts.log_plural
+    } else {
+        &facts.log_name
+    };
+    if name.is_empty() {
+        return item_name(item_no);
+    }
+    match facts.article.filter(|_| articled && !stack) {
+        Some(article) => format!("{article} {name}"),
+        None => name.clone(),
+    }
+}
+
+/// Fills `item_facts` for the listed and sellable items once the item DAT is
+/// readable.
 fn cache_listing_facts(
     state: Res<SceneState>,
     dat_root: Res<ItemDatRoot>,
     mut icon_cache: ResMut<ItemIconCache>,
     screen: Res<AuctionScreenState>,
+    inv: Res<AuctionSellInventory>,
     mut commands: Commands,
 ) {
     if !screen.active {
         return;
     }
-    let Some(browse) = state.snapshot.auction.browse.as_ref() else {
-        return;
-    };
-    let missing: Vec<u16> = browse
-        .listings
+    let listed = state
+        .snapshot
+        .auction
+        .browse
         .iter()
-        .map(|l| l.item_id)
+        .flat_map(|browse| browse.listings.iter().map(|l| l.item_id));
+    let mut missing: Vec<u16> = listed
+        .chain(inv.rows.iter().map(|row| row.item_no))
         .filter(|id| !screen.item_facts.contains_key(id))
         .collect();
+    missing.sort_unstable();
+    missing.dedup();
     if missing.is_empty() {
         return;
     }
@@ -1923,7 +2047,12 @@ fn cache_listing_facts(
         .map(|id| {
             let facts = table
                 .lookup(id)
-                .map(|s| ItemFacts::from_static(&s))
+                .map(|s| ItemFacts {
+                    article: table
+                        .log_article(id)
+                        .map(ffxi_dat::item_dat::LogArticle::word),
+                    ..ItemFacts::from_static(&s)
+                })
                 .unwrap_or_default();
             (id, facts)
         })
@@ -1940,7 +2069,15 @@ fn cache_listing_facts(
 fn dock_list(dock: &DockView) -> MenuList {
     MenuList {
         question: None,
-        rows: dock.rows.iter().map(MenuListRow::new).collect(),
+        rows: dock
+            .rows
+            .iter()
+            .enumerate()
+            .map(|(index, label)| MenuListRow {
+                enabled: !dock.disabled.contains(&index),
+                ..MenuListRow::new(label)
+            })
+            .collect(),
         cursor: dock.cursor.or(dock.active_tab),
         focused: dock.cursor.is_some(),
     }
@@ -2156,7 +2293,18 @@ fn text_value(
             None => plain(String::new(), theme::TEXT),
         },
         Role::ListEmpty => plain(model.list.empty_text.clone(), theme::TEXT),
-        Role::HistTitle => plain(PRICE_HISTORY_TITLE.to_string(), theme::TITLE),
+        Role::HistTitle => plain(
+            if model.hist.as_ref().is_some_and(|h| h.titled) {
+                PRICE_HISTORY_TITLE.to_string()
+            } else {
+                String::new()
+            },
+            theme::TITLE,
+        ),
+        // An item with no sales.
+        Role::HistRow(0) if model.hist.as_ref().is_some_and(|h| h.rows.is_empty()) => {
+            plain(HISTORY_EMPTY.to_string(), STACK_ROW_NAME)
+        }
         Role::HistHeader => plain(
             model
                 .hist
@@ -2286,6 +2434,7 @@ pub fn apply_hover(
             *cursor = row.slot
         }
         (AhRegion::Confirm, AhScreen::FeeConfirm { cursor, .. })
+        | (AhRegion::Confirm, AhScreen::BidConfirm { cursor, .. })
         | (AhRegion::Confirm, AhScreen::SellConfirm { cursor, .. })
         | (AhRegion::Confirm, AhScreen::PlaceConfirm { cursor, .. })
         | (AhRegion::Confirm, AhScreen::CancelConfirm { cursor, .. }) => {
@@ -2318,471 +2467,5 @@ pub fn auction_mouse_click_system(
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use kuluu_snapshot::AhListingView;
-
-    #[test]
-    fn the_dock_keeps_the_open_tab_in_the_cursor_colour_without_the_pointer() {
-        let dock = DockView {
-            title: "Auction".into(),
-            rows: vec!["Bid".into(), "Sell".into()],
-            cursor: None,
-            active_tab: Some(1),
-        };
-        let list = dock_list(&dock);
-        assert_eq!(list.cursor, Some(1));
-        assert!(!list.focused);
-        assert_eq!(list.rows.len(), 2);
-
-        let focused = dock_list(&DockView {
-            cursor: Some(0),
-            ..dock
-        });
-        assert_eq!(focused.cursor, Some(0));
-        assert!(focused.focused);
-    }
-
-    #[test]
-    fn a_confirm_with_text_asks_a_question_and_one_without_is_a_plain_list() {
-        let asking = confirm_list(&ConfirmModel {
-            text: "Pay the fee?".into(),
-            cursor: YesNo::No,
-            labels: YES_NO_LABELS,
-        });
-        assert_eq!(asking.question.as_deref(), Some("Pay the fee?"));
-        assert_eq!(asking.cursor, Some(1));
-        assert!(asking.focused);
-
-        let plain = confirm_list(&ConfirmModel {
-            text: String::new(),
-            cursor: YesNo::Yes,
-            labels: ["Sell", "Cancel"],
-        });
-        assert_eq!(plain.question, None);
-        assert_eq!(plain.cursor, Some(0));
-    }
-
-    #[test]
-    fn leaf_ids_match_the_lsb_category_doc() {
-        // vendor/server/docs/Auction Categories.txt: every retail-
-        // reachable category id, exactly once, nothing else.
-        let mut ids = leaf_ids();
-        ids.sort_unstable();
-        let mut expect: Vec<u8> = (1..=65).collect();
-        // 27 = UNUSED, and 13's siblings are all present; remove non-leaves.
-        expect.retain(|id| *id != 27);
-        assert_eq!(ids, expect);
-
-        // Spot-check the ids called out in the doc.
-        fn id_of(label: &str) -> u8 {
-            fn walk(nodes: &'static [AhNode], label: &str) -> Option<u8> {
-                for n in nodes {
-                    match n {
-                        AhNode::Leaf(l) if l.label == label => return Some(l.id),
-                        AhNode::Leaf(_) => {}
-                        AhNode::Menu { children, .. } => {
-                            if let Some(hit) = walk(children, label) {
-                                return Some(hit);
-                            }
-                        }
-                    }
-                }
-                None
-            }
-            walk(AH_CATEGORY_ROOT, label).unwrap_or_else(|| panic!("leaf {label:?} missing"))
-        }
-        assert_eq!(id_of("Hand-to-Hand"), 1);
-        assert_eq!(id_of("Ammunition"), 15);
-        assert_eq!(id_of("Fishing Gear"), 47);
-        assert_eq!(id_of("Pet Items"), 48);
-        assert_eq!(id_of("Grips"), 62);
-        assert_eq!(id_of("Meat & Eggs"), 52);
-        assert_eq!(id_of("Drinks"), 58);
-        assert_eq!(id_of("Fish"), 51);
-        assert_eq!(id_of("Ingredients"), 59);
-        assert_eq!(id_of("Geomancy"), 45);
-        assert_eq!(id_of("Alchemy 2"), 63);
-        assert_eq!(id_of("Misc. 3"), 65);
-        assert_eq!(id_of("Medicines"), 33);
-        assert_eq!(id_of("Furnishings"), 34);
-        assert_eq!(id_of("Crystals"), 35);
-    }
-
-    #[test]
-    fn top_level_and_armor_follow_retail_order() {
-        let top: Vec<&str> = AH_CATEGORY_ROOT.iter().map(|n| n.label()).collect();
-        assert_eq!(
-            top,
-            vec![
-                "Weapons",
-                "Armor",
-                "Scrolls",
-                "Medicines",
-                "Furnishings",
-                "Materials",
-                "Food",
-                "Crystals",
-                "Others"
-            ]
-        );
-        // Retail equip-slot order: Neck 3rd, Waist 6th (NOT LSB id order).
-        let armor: Vec<&str> = ARMOR.iter().map(|n| n.label()).collect();
-        assert_eq!(armor[2], "Neck");
-        assert_eq!(armor[5], "Waist");
-        assert_eq!(armor.len(), 11);
-        // Weapons: 15 entries ending in the Ammo&Misc. submenu.
-        assert_eq!(WEAPONS.len(), 15);
-        assert!(matches!(WEAPONS[14], AhNode::Menu { .. }));
-    }
-
-    #[test]
-    fn retail_strings_exact() {
-        assert_eq!(HELP_BID, "View all merchandise up for auction.");
-        assert_eq!(HELP_SELL, "Place unwanted items on auction.");
-        assert_eq!(
-            HELP_SALES_STATUS,
-            "Check your items currently placed on auction."
-        );
-        assert_eq!(
-            HELP_HISTORY_TABLE,
-            "Sales data for the last ten transactions of selected merchandise."
-        );
-        assert_eq!(
-            HELP_ITEM_PRICE_HISTORY,
-            "View recent sales data for this merchandise."
-        );
-        assert_eq!(HELP_ITEM_BID, "Place a bid on this merchandise.");
-        assert_eq!(HELP_ITEM_SORT, "Rearrange the order of listed items.");
-        assert_eq!(SALES_STATUS_EMPTY, "You have no items up for auction.");
-        assert_eq!(CHAT_MERCH_PLACED, "Merchandise placed on auction.");
-        assert_eq!(
-            CHAT_PARTIAL_STACK,
-            "You can only place a single item or a set of 12 such items on auction."
-        );
-        assert_eq!(sale_unit(12, 12), SaleUnit::Stack);
-        assert_eq!(sale_unit(6, 12), SaleUnit::Single);
-        assert_eq!(sale_unit(1, 12), SaleUnit::Single);
-        assert_eq!(sale_unit(1, 1), SaleUnit::Single, "a non-stacking item");
-        assert!(is_partial_stack(6, 12));
-        assert!(!is_partial_stack(12, 12) && !is_partial_stack(1, 12) && !is_partial_stack(1, 1));
-        assert_eq!(
-            chat_bid_failed("cat baghnakhs", 490),
-            "You were unable to buy the cat baghnakhs for 490 gil."
-        );
-        assert_eq!(
-            fee_confirm_text(Some(12), 9),
-            "The total transaction fee for a set of 12 items is 9 gil."
-        );
-        assert_eq!(
-            fee_confirm_text(None, 17),
-            "You have to pay a transaction fee of 17 gil."
-        );
-        assert_eq!(
-            place_confirm_text("bird eggs", 1180),
-            "Place bird eggs up on auction for 1,180 gil?"
-        );
-        assert_eq!(category_menu_help("Weapons"), "View weapons on auction.");
-        assert_eq!(HELP_H2H, "Knuckles, claws, and other hand-to-hand weapons.");
-    }
-
-    #[test]
-    fn sell_dates_format_yy_m_d() {
-        let utc = chrono::Utc;
-        assert_eq!(format_sell_date_in(&utc, 0), "70/1/1");
-        // 2001-09-09 01:46:40 UTC.
-        assert_eq!(format_sell_date_in(&utc, 1_000_000_000), "01/9/9");
-        // 2026-08-04 12:00:00 UTC.
-        assert_eq!(format_sell_date_in(&utc, 1_785_844_800), "26/8/4");
-    }
-
-    #[test]
-    fn sell_dates_use_the_local_calendar_day() {
-        let utc = chrono::Utc;
-        let pst = chrono::FixedOffset::west_opt(8 * 3600).unwrap();
-        let jst = chrono::FixedOffset::east_opt(9 * 3600).unwrap();
-        // Reference capture: 2026-11-23 05:26:30 UTC showed 26/11/22 in PST.
-        assert_eq!(format_sell_date_in(&pst, 1_795_411_590), "26/11/22");
-        assert_eq!(format_sell_date_in(&utc, 1_795_411_590), "26/11/23");
-        // 2026-11-23 00:00:00 UTC: the western day is still the 22nd.
-        assert_eq!(format_sell_date_in(&pst, 1_795_392_000), "26/11/22");
-        assert_eq!(format_sell_date_in(&utc, 1_795_392_000), "26/11/23");
-        // 2026-11-22 23:59:59 UTC: the eastern day is already the 23rd.
-        assert_eq!(format_sell_date_in(&utc, 1_795_391_999), "26/11/22");
-        assert_eq!(format_sell_date_in(&jst, 1_795_391_999), "26/11/23");
-        assert_eq!(format_sell_date_in(&pst, 1_795_391_999), "26/11/22");
-    }
-
-    #[test]
-    fn history_rows_ellipsize_names() {
-        let sale = AhSaleView {
-            price: 4_000,
-            sell_date: 1_785_844_800,
-            seller: "Firedragon".into(),
-            buyer: "Bob".into(),
-        };
-        let row = history_row_text_in(&chrono::Utc, &sale);
-        assert!(row.starts_with("26/8/4"));
-        assert!(row.contains("Firedra\u{2026}"));
-        assert!(row.contains("Bob"));
-    }
-
-    #[test]
-    fn wrap_and_viewport_math() {
-        assert_eq!(wrap_up(0, 3), 2);
-        assert_eq!(wrap_down(2, 3), 0);
-        assert_eq!(wrap_down(0, 0), 0);
-        assert_eq!(viewport_start(0, 30, 10), 0);
-        assert_eq!(viewport_start(29, 30, 10), 20);
-        assert_eq!(viewport_start(15, 30, 10), 10);
-        assert_eq!(viewport_start(3, 8, 10), 0);
-    }
-
-    #[test]
-    fn the_cursor_leaves_bid_list_names_white_or_pink() {
-        let mut snap = SceneSnapshot::default();
-        snap.auction.browse = Some(kuluu_snapshot::AhCatalogView {
-            listings: vec![AhListingView {
-                item_id: 610,
-                singles_for_sale: 0,
-                stacks_for_sale: Some(0),
-            }],
-            ..Default::default()
-        });
-        let mut state = AuctionScreenState::default();
-        for (cursor, want) in [(0, theme::TEXT), (1, STACK_ROW_NAME)] {
-            state.screen = AhScreen::Catalog {
-                cursor,
-                overlay: None,
-            };
-            let model = frame_model(&state, &snap, &AuctionSellInventory::default(), None);
-            let (_, color, _) = text_value(Role::ListRowText(cursor), &model, "", &[]);
-            assert_eq!(color, want, "cursor on row {cursor}");
-        }
-    }
-
-    #[test]
-    fn a_stackable_listing_adds_a_stack_row_after_its_single_row() {
-        let mut snap = SceneSnapshot::default();
-        snap.auction.browse = Some(kuluu_snapshot::AhCatalogView {
-            listings: vec![
-                AhListingView {
-                    item_id: 610,
-                    singles_for_sale: 0,
-                    stacks_for_sale: Some(0),
-                },
-                AhListingView {
-                    item_id: 16482,
-                    singles_for_sale: 2,
-                    stacks_for_sale: None,
-                },
-            ],
-            ..Default::default()
-        });
-        let row = |item_id, stack, listings| CatalogRow {
-            item_id,
-            stack,
-            listings,
-        };
-        assert_eq!(
-            catalog_rows(&AuctionScreenState::default(), &snap),
-            [row(610, false, 0), row(610, true, 0), row(16482, false, 2)]
-        );
-    }
-
-    #[test]
-    fn bid_rows_show_counts_for_their_own_sale_form() {
-        let mut snap = SceneSnapshot::default();
-        snap.auction.browse = Some(kuluu_snapshot::AhCatalogView {
-            listings: vec![AhListingView {
-                item_id: 610,
-                singles_for_sale: 3,
-                stacks_for_sale: Some(7),
-            }],
-            ..Default::default()
-        });
-        let mut state = AuctionScreenState::default();
-        state.screen = AhScreen::Catalog {
-            cursor: 0,
-            overlay: None,
-        };
-        let model = frame_model(&state, &snap, &AuctionSellInventory::default(), None);
-        assert_eq!(
-            model
-                .list
-                .rows
-                .iter()
-                .map(|row| row.count.as_str())
-                .collect::<Vec<_>>(),
-            ["[3]", "[7]"]
-        );
-        snap.auction.browse.as_mut().unwrap().listings[0].singles_for_sale = 0;
-        let model = frame_model(&state, &snap, &AuctionSellInventory::default(), None);
-        assert_eq!(model.list.rows[0].count, "");
-        assert_eq!(model.list.rows[1].count, "[7]");
-    }
-
-    #[test]
-    fn sort_menu_splits_equipment_from_goods() {
-        let weapons = sort_rows(1);
-        let labels: Vec<&str> = weapons.iter().map(|(l, _, _)| *l).collect();
-        assert_eq!(
-            labels,
-            vec![
-                SORT_RESET,
-                SORT_BY_DAMAGE,
-                SORT_BY_DELAY,
-                SORT_BY_LEVEL,
-                SORT_JOB,
-                SORT_RACE
-            ]
-        );
-        assert_eq!(
-            weapons[1].1,
-            SortChoice::Param(ffxi_proto::search::SORT_DAMAGE_DESC)
-        );
-        assert_eq!(
-            weapons[2].1,
-            SortChoice::Param(ffxi_proto::search::SORT_DELAY_DESC)
-        );
-        assert_eq!(
-            weapons[3].1,
-            SortChoice::Param(ffxi_proto::search::SORT_LEVEL_DESC)
-        );
-
-        let food = sort_rows(51);
-        let labels: Vec<&str> = food.iter().map(|(l, _, _)| *l).collect();
-        assert_eq!(labels, vec![SORT_RESET, SORT_ALPHABETICAL]);
-        assert_eq!(food[1].1, SortChoice::Param(ffxi_proto::search::SORT_NAME));
-        assert!(is_equipment_category(16));
-        assert!(is_equipment_category(62));
-        assert!(!is_equipment_category(33));
-    }
-
-    #[test]
-    fn armor_sort_menu_uses_defense_and_resistance() {
-        let body = sort_rows(18);
-        let labels: Vec<&str> = body.iter().map(|(l, _, _)| *l).collect();
-        assert_eq!(
-            labels,
-            vec![
-                SORT_RESET,
-                SORT_BY_DEFENSE,
-                SORT_BY_RESISTANCE,
-                SORT_BY_LEVEL,
-                SORT_JOB,
-                SORT_RACE
-            ]
-        );
-        assert_eq!(body[0].2, "Return to list of merchandise on auction.");
-        assert_eq!(
-            body[5].2,
-            "Narrow down list to weapons usable by your race."
-        );
-        assert_eq!(body[1].1, SortChoice::Client(ClientSort::Defense));
-    }
-
-    #[test]
-    fn item_facts_race_and_defense() {
-        let facts = ItemFacts {
-            races_mask: 0x0080,
-            defense: description_value("DEF:68 STR+9", "DEF:"),
-            resistance: resistance_max("\u{e000}+12 \u{e001} +15 \u{e005}+12"),
-        };
-        assert_eq!(facts.defense, 68);
-        assert_eq!(facts.resistance, 15);
-        assert_eq!(resistance_max("DEF:42 Attack+6"), 0);
-        assert!(facts.usable_by_race(7));
-        assert!(!facts.usable_by_race(1));
-        assert!(ItemFacts::default().usable_by_race(1));
-        assert!(ItemFacts {
-            races_mask: 0x01FE,
-            ..Default::default()
-        }
-        .usable_by_race(8));
-    }
-
-    #[test]
-    fn dock_view_tracks_screens() {
-        let mut s = AuctionScreenState::default();
-        s.open();
-        let dock = dock_view(&s).expect("root dock");
-        assert_eq!(dock.title, AH_ROOT_TITLE);
-        assert_eq!(dock.rows, vec![ROOT_BID, ROOT_SELL, ROOT_SALES_STATUS]);
-        assert_eq!(dock.cursor, Some(0));
-
-        s.screen = AhScreen::Category {
-            path: vec![0],
-            cursor: 2,
-        };
-        let dock = dock_view(&s).expect("weapons dock");
-        assert_eq!(dock.title, "Weapons");
-        assert_eq!(dock.rows.len(), 15);
-        assert_eq!(dock.rows[0], "Hand-to-Hand");
-
-        // Catalog: sibling tab stack with the active leaf highlighted.
-        s.browse_path = vec![0];
-        s.browse_leaf = 0;
-        s.screen = AhScreen::Catalog {
-            cursor: 0,
-            overlay: None,
-        };
-        let dock = dock_view(&s).expect("tab stack");
-        assert_eq!(dock.cursor, None);
-        assert_eq!(dock.active_tab, Some(0));
-        assert_eq!(dock.rows.len(), 15);
-    }
-
-    #[test]
-    fn help_bar_reports_busy_spinner() {
-        let mut s = AuctionScreenState::default();
-        s.open();
-        let mut snap = SceneSnapshot::default();
-        snap.auction.busy = Some(kuluu_snapshot::AuctionBusy::Downloading);
-        let inv = AuctionSellInventory::default();
-        let (title, hint) = help_bar_content(&s, &snap, &inv);
-        assert_eq!(title, "Auction");
-        assert!(hint.contains(BUSY_DOWNLOADING));
-        snap.auction.busy = Some(kuluu_snapshot::AuctionBusy::PlacingBid);
-        let (_, hint) = help_bar_content(&s, &snap, &inv);
-        assert!(hint.contains(BUSY_PLACING_BID));
-    }
-
-    #[test]
-    fn sell_rows_list_every_item_and_dim_locked_and_noauction() {
-        use kuluu_snapshot::{ContainerView, InventoryItem};
-        let inv = ffxi_proto::map::container::LOC_INVENTORY;
-        let item = |index: u8, item_no: u16, locked: bool| InventoryItem {
-            container: inv,
-            index,
-            item_no,
-            quantity: 1,
-            locked,
-            unselectable: false,
-            charges_remaining: None,
-            next_use_vana_ts: None,
-            use_delay_end_vana_ts: None,
-            ready: None,
-            bazaar_price: 0,
-        };
-        let snap = SceneSnapshot {
-            containers: vec![ContainerView {
-                id: inv,
-                capacity: 30,
-                items: vec![
-                    item(0, ffxi_proto::map::GIL_ITEM_NO, false),
-                    item(1, 4570, false),
-                    item(2, 4571, true),
-                    // Item 1 carries @FLAG_NOAUCTION in item_basic.sql.
-                    item(3, 1, false),
-                ],
-            }],
-            ..Default::default()
-        };
-        let rows: Vec<_> = build_sell_rows(&snap)
-            .iter()
-            .map(|r| (r.item_no, r.sellable))
-            .collect();
-        assert_eq!(rows, [(4570, true), (4571, false), (1, false)]);
-    }
-}
+#[path = "auction/tests.rs"]
+mod tests;

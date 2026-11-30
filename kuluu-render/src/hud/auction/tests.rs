@@ -1,0 +1,603 @@
+use super::*;
+use kuluu_snapshot::AhListingView;
+
+/// The chat lines `auction_chat_echo_system` publishes for `events`.
+fn echoed(events: &[kuluu_snapshot::ViewerEvent]) -> Vec<kuluu_snapshot::ChatLine> {
+    use crate::snapshot::{EventLog, ToastEvent};
+    let mut app = App::new();
+    app.init_resource::<EventLog>()
+        .init_resource::<AuctionEventCursor>()
+        .init_resource::<AuctionScreenState>()
+        .add_message::<ToastEvent>()
+        .add_systems(Update, auction_chat_echo_system);
+    for event in events {
+        app.world_mut()
+            .resource_mut::<EventLog>()
+            .push(event.clone());
+    }
+    app.update();
+    let messages = app.world().resource::<Messages<ToastEvent>>();
+    messages
+        .iter_current_update_messages()
+        .map(|toast| toast.line.clone())
+        .collect()
+}
+
+fn flour_and_hide_facts() -> AuctionScreenState {
+    let mut state = AuctionScreenState::default();
+    state.item_facts.insert(
+        610,
+        ItemFacts {
+            log_name: "bag of San d'Orian flour".into(),
+            log_plural: "bags of San d'Orian flour".into(),
+            article: Some("a"),
+            ..Default::default()
+        },
+    );
+    state.item_facts.insert(
+        856,
+        ItemFacts {
+            log_name: "rabbit hide".into(),
+            log_plural: "rabbit hides".into(),
+            article: Some("a"),
+            ..Default::default()
+        },
+    );
+    state
+}
+
+#[test]
+fn prompts_use_the_log_name_with_its_article_or_the_plural_for_a_stack() {
+    let state = flour_and_hide_facts();
+    assert_eq!(
+        place_confirm_text(&item_wording(&state, 610, true, true), 7),
+        "Place bags of San d'Orian flour up on auction for 7 gil?"
+    );
+    assert_eq!(
+        place_confirm_text(&item_wording(&state, 856, false, true), 5),
+        "Place a rabbit hide up on auction for 5 gil?"
+    );
+    assert_eq!(
+        bid_confirm_text(&item_wording(&state, 856, false, false), 3),
+        "Make a bid of 3 gil for the rabbit hide?"
+    );
+    // Until the DAT is read, the menu name stands in.
+    assert_eq!(
+        item_wording(&AuctionScreenState::default(), 856, false, true),
+        item_name(856)
+    );
+}
+
+#[test]
+fn bid_results_print_the_log_name_in_the_item_colour() {
+    use kuluu_snapshot::{ChatSpanKind, ViewerEvent};
+    let state = flour_and_hide_facts();
+    let mut app_lines = Vec::new();
+    for ok in [false, true] {
+        let mut app = App::new();
+        app.init_resource::<crate::snapshot::EventLog>()
+            .init_resource::<AuctionEventCursor>()
+            .insert_resource(state.clone())
+            .add_message::<ToastEvent>()
+            .add_systems(Update, auction_chat_echo_system);
+        app.world_mut()
+            .resource_mut::<crate::snapshot::EventLog>()
+            .push(ViewerEvent::AuctionBidResult {
+                ok,
+                item_no: 856,
+                price: if ok { 6 } else { 3 },
+                quantity: 1,
+            });
+        app.update();
+        let messages = app.world().resource::<Messages<ToastEvent>>();
+        app_lines.extend(
+            messages
+                .iter_current_update_messages()
+                .map(|toast| toast.line.clone()),
+        );
+    }
+    let texts: Vec<&str> = app_lines.iter().map(|line| line.text.as_str()).collect();
+    assert_eq!(
+        texts,
+        [
+            "You were unable to buy the rabbit hide for 3 gil.",
+            "You buy the rabbit hide for 6 gil."
+        ]
+    );
+    for line in &app_lines {
+        assert_eq!(line.spans[1].text, "rabbit hide");
+        assert_eq!(line.spans[1].kind, ChatSpanKind::Item);
+    }
+}
+
+#[test]
+fn a_placed_listing_echoes_four_lines_without_the_fee() {
+    let lines = echoed(&[kuluu_snapshot::ViewerEvent::AuctionSellResult { ok: true }]);
+    let texts: Vec<&str> = lines.iter().map(|line| line.text.as_str()).collect();
+    assert_eq!(texts[0], CHAT_MERCH_PLACED);
+    assert_eq!(texts[1..], CHAT_POLICY_LINES);
+    assert!(texts.iter().all(|text| !text.contains("transaction fee")));
+}
+
+#[test]
+fn a_refused_listing_prints_one_refusal_line_and_no_placement_echo() {
+    let lines = echoed(&[kuluu_snapshot::ViewerEvent::AuctionSellResult { ok: false }]);
+    assert_eq!(lines.len(), 1);
+    assert_eq!(lines[0].text, CHAT_SELL_FAILED);
+    assert_eq!(
+        lines[0].channel,
+        kuluu_snapshot::ChatChannel::GameMessage {
+            log_mode: Some(SELL_FAILED_LOG_MODE)
+        }
+    );
+}
+
+#[test]
+fn the_dock_keeps_the_open_tab_in_the_cursor_colour_without_the_pointer() {
+    let dock = DockView {
+        title: "Auction".into(),
+        rows: vec!["Bid".into(), "Sell".into()],
+        cursor: None,
+        active_tab: Some(1),
+        disabled: vec![0],
+    };
+    let list = dock_list(&dock);
+    assert!(
+        !list.rows[0].enabled && list.rows[1].enabled,
+        "a disabled row draws dim"
+    );
+    assert_eq!(list.cursor, Some(1));
+    assert!(!list.focused);
+    assert_eq!(list.rows.len(), 2);
+
+    let focused = dock_list(&DockView {
+        cursor: Some(0),
+        ..dock
+    });
+    assert_eq!(focused.cursor, Some(0));
+    assert!(focused.focused);
+}
+
+#[test]
+fn a_confirm_with_text_asks_a_question_and_one_without_is_a_plain_list() {
+    let asking = confirm_list(&ConfirmModel {
+        text: "Pay the fee?".into(),
+        cursor: YesNo::No,
+        labels: YES_NO_LABELS,
+    });
+    assert_eq!(asking.question.as_deref(), Some("Pay the fee?"));
+    assert_eq!(asking.cursor, Some(1));
+    assert!(asking.focused);
+
+    let plain = confirm_list(&ConfirmModel {
+        text: String::new(),
+        cursor: YesNo::Yes,
+        labels: ["Sell", "Cancel"],
+    });
+    assert_eq!(plain.question, None);
+    assert_eq!(plain.cursor, Some(0));
+}
+
+#[test]
+fn leaf_ids_match_the_lsb_category_doc() {
+    // vendor/server/docs/Auction Categories.txt: every retail-
+    // reachable category id, exactly once, nothing else.
+    let mut ids = leaf_ids();
+    ids.sort_unstable();
+    let mut expect: Vec<u8> = (1..=65).collect();
+    // 27 = UNUSED, and 13's siblings are all present; remove non-leaves.
+    expect.retain(|id| *id != 27);
+    assert_eq!(ids, expect);
+
+    // Spot-check the ids called out in the doc.
+    fn id_of(label: &str) -> u8 {
+        fn walk(nodes: &'static [AhNode], label: &str) -> Option<u8> {
+            for n in nodes {
+                match n {
+                    AhNode::Leaf(l) if l.label == label => return Some(l.id),
+                    AhNode::Leaf(_) => {}
+                    AhNode::Menu { children, .. } => {
+                        if let Some(hit) = walk(children, label) {
+                            return Some(hit);
+                        }
+                    }
+                }
+            }
+            None
+        }
+        walk(AH_CATEGORY_ROOT, label).unwrap_or_else(|| panic!("leaf {label:?} missing"))
+    }
+    assert_eq!(id_of("Hand-to-Hand"), 1);
+    assert_eq!(id_of("Ammunition"), 15);
+    assert_eq!(id_of("Fishing Gear"), 47);
+    assert_eq!(id_of("Pet Items"), 48);
+    assert_eq!(id_of("Grips"), 62);
+    assert_eq!(id_of("Meat & Eggs"), 52);
+    assert_eq!(id_of("Drinks"), 58);
+    assert_eq!(id_of("Fish"), 51);
+    assert_eq!(id_of("Ingredients"), 59);
+    assert_eq!(id_of("Geomancy"), 45);
+    assert_eq!(id_of("Alchemy 2"), 63);
+    assert_eq!(id_of("Misc. 3"), 65);
+    assert_eq!(id_of("Medicines"), 33);
+    assert_eq!(id_of("Furnishings"), 34);
+    assert_eq!(id_of("Crystals"), 35);
+}
+
+#[test]
+fn top_level_and_armor_follow_retail_order() {
+    let top: Vec<&str> = AH_CATEGORY_ROOT.iter().map(|n| n.label()).collect();
+    assert_eq!(
+        top,
+        vec![
+            "Weapons",
+            "Armor",
+            "Scrolls",
+            "Medicines",
+            "Furnishings",
+            "Materials",
+            "Food",
+            "Crystals",
+            "Others"
+        ]
+    );
+    // Retail equip-slot order: Neck 3rd, Waist 6th (NOT LSB id order).
+    let armor: Vec<&str> = ARMOR.iter().map(|n| n.label()).collect();
+    assert_eq!(armor[2], "Neck");
+    assert_eq!(armor[5], "Waist");
+    assert_eq!(armor.len(), 11);
+    // Weapons: 15 entries ending in the Ammo&Misc. submenu.
+    assert_eq!(WEAPONS.len(), 15);
+    assert!(matches!(WEAPONS[14], AhNode::Menu { .. }));
+}
+
+#[test]
+fn retail_strings_exact() {
+    assert_eq!(HELP_BID, "View all merchandise up for auction.");
+    assert_eq!(HELP_SELL, "Place unwanted items on auction.");
+    assert_eq!(
+        HELP_SALES_STATUS,
+        "Check your items currently placed on auction."
+    );
+    assert_eq!(
+        HELP_HISTORY_TABLE,
+        "Sales data for the last ten transactions of selected merchandise."
+    );
+    assert_eq!(
+        HELP_ITEM_PRICE_HISTORY,
+        "View recent sales data for this merchandise."
+    );
+    assert_eq!(HELP_ITEM_BID, "Place a bid on this merchandise.");
+    assert_eq!(HELP_ITEM_SORT, "Rearrange the order of listed items.");
+    assert_eq!(SALES_STATUS_EMPTY, "You have no items up for auction.");
+    assert_eq!(CHAT_MERCH_PLACED, "Merchandise placed on auction.");
+    assert_eq!(
+        CHAT_PARTIAL_STACK,
+        "You can only place a single item or a set of 12 such items on auction."
+    );
+    assert_eq!(sale_unit(12, 12), SaleUnit::Stack);
+    assert_eq!(sale_unit(6, 12), SaleUnit::Single);
+    assert_eq!(sale_unit(1, 12), SaleUnit::Single);
+    assert_eq!(sale_unit(1, 1), SaleUnit::Single, "a non-stacking item");
+    assert!(is_partial_stack(6, 12));
+    assert!(!is_partial_stack(12, 12) && !is_partial_stack(1, 12) && !is_partial_stack(1, 1));
+    assert_eq!(
+        chat_bid_failed("cat baghnakhs", 490),
+        "You were unable to buy the cat baghnakhs for 490 gil."
+    );
+    assert_eq!(
+        fee_confirm_text(Some(12), 9),
+        "The total transaction fee for a set of 12 items is 9 gil."
+    );
+    assert_eq!(
+        fee_confirm_text(None, 17),
+        "You have to pay a transaction fee of 17 gil."
+    );
+    assert_eq!(
+        place_confirm_text("bird eggs", 1180),
+        "Place bird eggs up on auction for 1,180 gil?"
+    );
+    assert_eq!(category_menu_help("Weapons"), "View weapons on auction.");
+    assert_eq!(HELP_H2H, "Knuckles, claws, and other hand-to-hand weapons.");
+}
+
+#[test]
+fn sell_dates_format_yy_m_d() {
+    let utc = chrono::Utc;
+    assert_eq!(format_sell_date_in(&utc, 0), "70/1/1");
+    // 2001-09-09 01:46:40 UTC.
+    assert_eq!(format_sell_date_in(&utc, 1_000_000_000), "01/9/9");
+    // 2026-08-04 12:00:00 UTC.
+    assert_eq!(format_sell_date_in(&utc, 1_785_844_800), "26/8/4");
+}
+
+#[test]
+fn sell_dates_use_the_local_calendar_day() {
+    let utc = chrono::Utc;
+    let pst = chrono::FixedOffset::west_opt(8 * 3600).unwrap();
+    let jst = chrono::FixedOffset::east_opt(9 * 3600).unwrap();
+    // Reference capture: 2026-11-23 05:26:30 UTC showed 26/11/22 in PST.
+    assert_eq!(format_sell_date_in(&pst, 1_795_411_590), "26/11/22");
+    assert_eq!(format_sell_date_in(&utc, 1_795_411_590), "26/11/23");
+    // 2026-11-23 00:00:00 UTC: the western day is still the 22nd.
+    assert_eq!(format_sell_date_in(&pst, 1_795_392_000), "26/11/22");
+    assert_eq!(format_sell_date_in(&utc, 1_795_392_000), "26/11/23");
+    // 2026-11-22 23:59:59 UTC: the eastern day is already the 23rd.
+    assert_eq!(format_sell_date_in(&utc, 1_795_391_999), "26/11/22");
+    assert_eq!(format_sell_date_in(&jst, 1_795_391_999), "26/11/23");
+    assert_eq!(format_sell_date_in(&pst, 1_795_391_999), "26/11/22");
+}
+
+#[test]
+fn history_rows_ellipsize_names() {
+    let sale = AhSaleView {
+        price: 4_000,
+        sell_date: 1_785_844_800,
+        seller: "Firedragon".into(),
+        buyer: "Bob".into(),
+    };
+    let row = history_row_text_in(&chrono::Utc, &sale);
+    assert!(row.starts_with("26/8/4"));
+    assert!(row.contains("Firedra\u{2026}"));
+    assert!(row.contains("Bob"));
+}
+
+#[test]
+fn wrap_and_viewport_math() {
+    assert_eq!(wrap_up(0, 3), 2);
+    assert_eq!(wrap_down(2, 3), 0);
+    assert_eq!(wrap_down(0, 0), 0);
+    assert_eq!(viewport_start(0, 30, 10), 0);
+    assert_eq!(viewport_start(29, 30, 10), 20);
+    assert_eq!(viewport_start(15, 30, 10), 10);
+    assert_eq!(viewport_start(3, 8, 10), 0);
+}
+
+#[test]
+fn the_cursor_leaves_bid_list_names_white_or_pink() {
+    let mut snap = SceneSnapshot::default();
+    snap.auction.browse = Some(kuluu_snapshot::AhCatalogView {
+        listings: vec![AhListingView {
+            item_id: 610,
+            singles_for_sale: 0,
+            stacks_for_sale: Some(0),
+        }],
+        ..Default::default()
+    });
+    let mut state = AuctionScreenState::default();
+    for (cursor, want) in [(0, theme::TEXT), (1, STACK_ROW_NAME)] {
+        state.screen = AhScreen::Catalog {
+            cursor,
+            overlay: None,
+        };
+        let model = frame_model(&state, &snap, &AuctionSellInventory::default(), None);
+        let (_, color, _) = text_value(Role::ListRowText(cursor), &model, "", &[]);
+        assert_eq!(color, want, "cursor on row {cursor}");
+    }
+}
+
+#[test]
+fn a_stackable_listing_adds_a_stack_row_after_its_single_row() {
+    let mut snap = SceneSnapshot::default();
+    snap.auction.browse = Some(kuluu_snapshot::AhCatalogView {
+        listings: vec![
+            AhListingView {
+                item_id: 610,
+                singles_for_sale: 0,
+                stacks_for_sale: Some(0),
+            },
+            AhListingView {
+                item_id: 16482,
+                singles_for_sale: 2,
+                stacks_for_sale: None,
+            },
+        ],
+        ..Default::default()
+    });
+    let row = |item_id, stack, listings| CatalogRow {
+        item_id,
+        stack,
+        listings,
+    };
+    assert_eq!(
+        catalog_rows(&AuctionScreenState::default(), &snap),
+        [row(610, false, 0), row(610, true, 0), row(16482, false, 2)]
+    );
+}
+
+#[test]
+fn bid_rows_show_counts_for_their_own_sale_form() {
+    let mut snap = SceneSnapshot::default();
+    snap.auction.browse = Some(kuluu_snapshot::AhCatalogView {
+        listings: vec![AhListingView {
+            item_id: 610,
+            singles_for_sale: 3,
+            stacks_for_sale: Some(7),
+        }],
+        ..Default::default()
+    });
+    let mut state = AuctionScreenState::default();
+    state.screen = AhScreen::Catalog {
+        cursor: 0,
+        overlay: None,
+    };
+    let model = frame_model(&state, &snap, &AuctionSellInventory::default(), None);
+    assert_eq!(
+        model
+            .list
+            .rows
+            .iter()
+            .map(|row| row.count.as_str())
+            .collect::<Vec<_>>(),
+        ["[3]", "[7]"]
+    );
+    snap.auction.browse.as_mut().unwrap().listings[0].singles_for_sale = 0;
+    let model = frame_model(&state, &snap, &AuctionSellInventory::default(), None);
+    assert_eq!(model.list.rows[0].count, "");
+    assert_eq!(model.list.rows[1].count, "[7]");
+}
+
+#[test]
+fn sort_menu_splits_equipment_from_goods() {
+    let weapons = sort_rows(1);
+    let labels: Vec<&str> = weapons.iter().map(|(l, _, _)| *l).collect();
+    assert_eq!(
+        labels,
+        vec![
+            SORT_RESET,
+            SORT_BY_DAMAGE,
+            SORT_BY_DELAY,
+            SORT_BY_LEVEL,
+            SORT_JOB,
+            SORT_RACE
+        ]
+    );
+    assert_eq!(
+        weapons[1].1,
+        SortChoice::Param(ffxi_proto::search::SORT_DAMAGE_DESC)
+    );
+    assert_eq!(
+        weapons[2].1,
+        SortChoice::Param(ffxi_proto::search::SORT_DELAY_DESC)
+    );
+    assert_eq!(
+        weapons[3].1,
+        SortChoice::Param(ffxi_proto::search::SORT_LEVEL_DESC)
+    );
+
+    let food = sort_rows(51);
+    let labels: Vec<&str> = food.iter().map(|(l, _, _)| *l).collect();
+    assert_eq!(labels, vec![SORT_RESET, SORT_ALPHABETICAL]);
+    assert_eq!(food[1].1, SortChoice::Param(ffxi_proto::search::SORT_NAME));
+    assert!(is_equipment_category(16));
+    assert!(is_equipment_category(62));
+    assert!(!is_equipment_category(33));
+}
+
+#[test]
+fn armor_sort_menu_uses_defense_and_resistance() {
+    let body = sort_rows(18);
+    let labels: Vec<&str> = body.iter().map(|(l, _, _)| *l).collect();
+    assert_eq!(
+        labels,
+        vec![
+            SORT_RESET,
+            SORT_BY_DEFENSE,
+            SORT_BY_RESISTANCE,
+            SORT_BY_LEVEL,
+            SORT_JOB,
+            SORT_RACE
+        ]
+    );
+    assert_eq!(body[0].2, "Return to list of merchandise on auction.");
+    assert_eq!(
+        body[5].2,
+        "Narrow down list to weapons usable by your race."
+    );
+    assert_eq!(body[1].1, SortChoice::Client(ClientSort::Defense));
+}
+
+#[test]
+fn item_facts_race_and_defense() {
+    let facts = ItemFacts {
+        races_mask: 0x0080,
+        defense: description_value("DEF:68 STR+9", "DEF:"),
+        resistance: resistance_max("\u{e000}+12 \u{e001} +15 \u{e005}+12"),
+        ..Default::default()
+    };
+    assert_eq!(facts.defense, 68);
+    assert_eq!(facts.resistance, 15);
+    assert_eq!(resistance_max("DEF:42 Attack+6"), 0);
+    assert!(facts.usable_by_race(7));
+    assert!(!facts.usable_by_race(1));
+    assert!(ItemFacts::default().usable_by_race(1));
+    assert!(ItemFacts {
+        races_mask: 0x01FE,
+        ..Default::default()
+    }
+    .usable_by_race(8));
+}
+
+#[test]
+fn dock_view_tracks_screens() {
+    let mut s = AuctionScreenState::default();
+    s.open();
+    let dock = dock_view(&s).expect("root dock");
+    assert_eq!(dock.title, AH_ROOT_TITLE);
+    assert_eq!(dock.rows, vec![ROOT_BID, ROOT_SELL, ROOT_SALES_STATUS]);
+    assert_eq!(dock.cursor, Some(0));
+
+    s.screen = AhScreen::Category {
+        path: vec![0],
+        cursor: 2,
+    };
+    let dock = dock_view(&s).expect("weapons dock");
+    assert_eq!(dock.title, AH_ROOT_TITLE, "submenus keep the Auction title");
+    assert_eq!(dock.rows.len(), 15);
+    assert_eq!(dock.rows[0], "Hand-to-Hand");
+
+    // Catalog: sibling tab stack with the active leaf highlighted.
+    s.browse_path = vec![0];
+    s.browse_leaf = 0;
+    s.screen = AhScreen::Catalog {
+        cursor: 0,
+        overlay: None,
+    };
+    let dock = dock_view(&s).expect("tab stack");
+    assert_eq!(dock.cursor, None);
+    assert_eq!(dock.active_tab, Some(0));
+    assert_eq!(dock.rows.len(), 15);
+}
+
+#[test]
+fn help_bar_reports_busy_spinner() {
+    let mut s = AuctionScreenState::default();
+    s.open();
+    let mut snap = SceneSnapshot::default();
+    snap.auction.busy = Some(kuluu_snapshot::AuctionBusy::Downloading);
+    let inv = AuctionSellInventory::default();
+    let (title, hint) = help_bar_content(&s, &snap, &inv);
+    assert_eq!(title, "Auction");
+    assert!(hint.contains(BUSY_DOWNLOADING));
+    snap.auction.busy = Some(kuluu_snapshot::AuctionBusy::PlacingBid);
+    let (_, hint) = help_bar_content(&s, &snap, &inv);
+    assert!(hint.contains(BUSY_PLACING_BID));
+}
+
+#[test]
+fn sell_rows_list_every_item_and_dim_locked_and_noauction() {
+    use kuluu_snapshot::{ContainerView, InventoryItem};
+    let inv = ffxi_proto::map::container::LOC_INVENTORY;
+    let item = |index: u8, item_no: u16, locked: bool| InventoryItem {
+        container: inv,
+        index,
+        item_no,
+        quantity: 1,
+        locked,
+        unselectable: false,
+        charges_remaining: None,
+        next_use_vana_ts: None,
+        use_delay_end_vana_ts: None,
+        ready: None,
+        bazaar_price: 0,
+    };
+    let snap = SceneSnapshot {
+        containers: vec![ContainerView {
+            id: inv,
+            capacity: 30,
+            items: vec![
+                item(0, ffxi_proto::map::GIL_ITEM_NO, false),
+                item(1, 4570, false),
+                item(2, 4571, true),
+                // Item 1 carries @FLAG_NOAUCTION in item_basic.sql.
+                item(3, 1, false),
+            ],
+        }],
+        ..Default::default()
+    };
+    let rows: Vec<_> = build_sell_rows(&snap)
+        .iter()
+        .map(|r| (r.item_no, r.sellable))
+        .collect();
+    assert_eq!(rows, [(4570, true), (4571, false), (1, false)]);
+}

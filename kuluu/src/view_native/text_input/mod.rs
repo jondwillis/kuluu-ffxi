@@ -603,8 +603,12 @@ pub(crate) fn text_input_system(
             }
             // ShopUiPlugin's shop_input_system owns these keys.
             InputMode::Shop => {}
-            // AuctionUiPlugin's auction_input_system owns these keys.
-            InputMode::Auction => {}
+            // AuctionUiPlugin's auction_input_system owns the other keys.
+            InputMode::Auction => {
+                if let Some(next) = auction::chat_opener(&ev.logical_key, ev.key_code, &bindings) {
+                    *mode = next;
+                }
+            }
         }
     }
     if matches!(*mode, InputMode::Chat(_)) {
