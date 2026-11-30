@@ -33,6 +33,9 @@ pub use delivery::DeliveryUiPlugin;
 mod macros;
 pub use macros::MacroInputPlugin;
 
+mod status_selection;
+pub use status_selection::StatusSelectionPlugin;
+
 pub mod text_tokens;
 pub use text_tokens::TextTokenPlugin;
 
@@ -518,6 +521,10 @@ pub(crate) fn text_input_system(
             // DialogUiPlugin's dialog_input_system owns these keys.
             InputMode::Dialog(_) => {}
             InputMode::PassiveCursor(state) => {
+                // StatusSelectionPlugin owns the status icon keys.
+                if claimed.contains(&ev.logical_key) {
+                    continue;
+                }
                 use kuluu_render::hud::chat_panel::ChatKind;
                 let scroll_rows = match slash_writers.active_chat_tab.0 {
                     ChatKind::Social => &mut chat_scroll.rows,
@@ -538,7 +545,6 @@ pub(crate) fn text_input_system(
                         .unwrap_or_default(),
                     slash_writers.graphics.debug_chat,
                     &scene_state,
-                    &cmd_tx.0,
                 ) {
                     *mode = next;
                 }
@@ -2406,7 +2412,6 @@ fn handle_passive_cursor_key(
     chat_log: &kuluu_render::hud::chat_log_settings::ChatLogSettings,
     debug_chat: bool,
     scene_state: &SceneState,
-    cmd_tx: &Sender<AgentCommand>,
 ) -> Option<InputMode> {
     use kuluu_render::input_mode::{PassiveCursorFocus, PassiveCursorState};
 
@@ -2487,42 +2492,11 @@ fn handle_passive_cursor_key(
             }
             None
         }
-        PassiveCursorFocus::StatusIcons => {
-            if icons.is_empty() {
-                return Some(InputMode::World);
-            }
-            let last = icons.len() - 1;
-            state.status_cursor = state.status_cursor.min(last);
-            const ROW: usize = kuluu_render::hud::status_ribbon::ICONS_PER_ROW;
-            if bindings.matches_logical(Action::NavLeft, key) {
-                state.status_cursor = state.status_cursor.saturating_sub(1);
-                return None;
-            }
-            if bindings.matches_logical(Action::NavRight, key) {
-                state.status_cursor = (state.status_cursor + 1).min(last);
-                return None;
-            }
-            if bindings.matches_logical(Action::NavUp, key) {
-                state.status_cursor = state.status_cursor.saturating_sub(ROW);
-                return None;
-            }
-            if bindings.matches_logical(Action::NavDown, key) {
-                state.status_cursor = (state.status_cursor + ROW).min(last);
-                return None;
-            }
-            if bindings.matches_logical(Action::NavConfirm, key) {
-                if let Some(&icon) = icons.get(state.status_cursor) {
-                    if ffxi_vocab::status_effects::is_cancelable(icon) {
-                        let _ = cmd_tx.try_send(AgentCommand::CancelBuff { icon });
-                    }
-                }
-                return None;
-            }
-            if bindings.matches_logical(Action::NavCancel, key) {
-                return Some(InputMode::World);
-            }
-            None
-        }
+        // StatusSelectionPlugin owns these keys; without it the icons stay
+        // unselectable and only cancel leaves.
+        PassiveCursorFocus::StatusIcons => bindings
+            .matches_logical(Action::NavCancel, key)
+            .then_some(InputMode::World),
     }
 }
 
@@ -2539,7 +2513,6 @@ mod chat_window_tests {
         let mut state = PassiveCursorState::fresh_chat();
         let mut active = ActiveChatTab(ChatKind::Social);
         let scene = SceneState::default();
-        let (tx, _rx) = tokio::sync::mpsc::channel(1);
         let mut rows = 0;
         for key in [Key::ArrowLeft, Key::ArrowRight] {
             handle_passive_cursor_key(
@@ -2552,7 +2525,6 @@ mod chat_window_tests {
                 &Default::default(),
                 true,
                 &scene,
-                &tx,
             );
             assert_eq!(active.0, ChatKind::Social);
         }
@@ -2567,7 +2539,6 @@ mod chat_window_tests {
                 &Default::default(),
                 true,
                 &scene,
-                &tx,
             ),
             Some(InputMode::World)
         ));
@@ -2579,7 +2550,6 @@ mod chat_window_tests {
         let mut state = PassiveCursorState::fresh_chat();
         let mut active = ActiveChatTab(ChatKind::Social);
         let scene = SceneState::default();
-        let (tx, _rx) = tokio::sync::mpsc::channel(1);
         let mut rows = 0;
         let key = Key::Character("f".into());
         for layout in [ChatLayout::Vertical, ChatLayout::SideBySide] {
@@ -2594,7 +2564,6 @@ mod chat_window_tests {
                 &Default::default(),
                 false,
                 &scene,
-                &tx
             )
             .is_none());
             assert_eq!(active.0, ChatKind::Battle);
@@ -2609,7 +2578,6 @@ mod chat_window_tests {
                     &Default::default(),
                     false,
                     &scene,
-                    &tx
                 ),
                 Some(InputMode::World)
             ));
@@ -2631,7 +2599,6 @@ mod chat_window_tests {
             line.channel = channel;
             scene.snapshot.chat.push(line);
         }
-        let (tx, _rx) = tokio::sync::mpsc::channel(1);
         let mut rows = 0;
         for _ in 0..3 {
             handle_passive_cursor_key(
@@ -2644,7 +2611,6 @@ mod chat_window_tests {
                 &Default::default(),
                 false,
                 &scene,
-                &tx,
             );
         }
         assert_eq!(rows, 1);
@@ -2658,7 +2624,6 @@ mod chat_window_tests {
             &Default::default(),
             false,
             &scene,
-            &tx,
         );
         assert_eq!(rows, 0);
     }
