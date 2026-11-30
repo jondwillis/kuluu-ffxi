@@ -18,8 +18,7 @@ mod chat;
 pub use chat::ChatInputPlugin;
 
 mod check;
-pub use check::bazaar_mode_sync_system;
-use check::{handle_bazaar_key, handle_check_key};
+pub use check::{bazaar_mode_sync_system, CheckBazaarInputPlugin};
 
 mod auction;
 pub use auction::AuctionUiPlugin;
@@ -608,29 +607,8 @@ pub(crate) fn text_input_system(
             }
             // DeliveryUiPlugin's delivery_input_system owns these keys.
             InputMode::DeliveryBox => {}
-            InputMode::Check => {
-                if let Some(next) = handle_check_key(
-                    &ev.logical_key,
-                    &bindings,
-                    &mut slash_writers.check_target,
-                    &mut slash_writers.bazaar_state,
-                    &scene_state,
-                    &cmd_tx.0,
-                ) {
-                    *mode = next;
-                }
-            }
-            InputMode::Bazaar => {
-                if let Some(next) = handle_bazaar_key(
-                    &ev.logical_key,
-                    &bindings,
-                    &mut slash_writers.bazaar_state,
-                    &mut scene_state,
-                    &cmd_tx.0,
-                ) {
-                    *mode = next;
-                }
-            }
+            // CheckBazaarInputPlugin's check_bazaar_input_system owns these keys.
+            InputMode::Check | InputMode::Bazaar => {}
             // ShopUiPlugin's shop_input_system owns these keys.
             InputMode::Shop => {}
             // AuctionUiPlugin's auction_input_system owns the other keys.

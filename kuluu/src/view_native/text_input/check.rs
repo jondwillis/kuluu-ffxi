@@ -3,6 +3,68 @@ use super::*;
 use kuluu_render::hud::bazaar_view::BazaarScreenState;
 use kuluu_render::hud::check_view::{self, CheckTarget};
 
+/// Owns the Check and Bazaar window keys and keeps both windows in step with
+/// the server ([`bazaar_mode_sync_system`]). The HUD keeps [`CheckTarget`]
+/// and [`BazaarScreenState`]; the presentation plugins draw them. Without
+/// this plugin `/check` still opens the window and its keys do nothing.
+pub struct CheckBazaarInputPlugin;
+
+impl Plugin for CheckBazaarInputPlugin {
+    fn build(&self, app: &mut App) {
+        use crate::view_native::{input::handle_input_system, AppPhase};
+        app.init_resource::<CheckTarget>()
+            .init_resource::<BazaarScreenState>()
+            .add_systems(
+                Update,
+                (
+                    bazaar_mode_sync_system.before(handle_input_system),
+                    check_bazaar_input_system
+                        .after(handle_input_system)
+                        .before(super::text_input_system),
+                )
+                    .run_if(in_state(AppPhase::InGame)),
+            );
+    }
+}
+
+fn check_bazaar_input_system(
+    mut events: KeyEventStreams,
+    bindings: Res<Bindings>,
+    cmd_tx: Res<CommandTx>,
+    mut mode: ResMut<InputMode>,
+    mut check: ResMut<CheckTarget>,
+    mut screen: ResMut<BazaarScreenState>,
+    mut scene_state: ResMut<SceneState>,
+) {
+    let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
+    let keys: Vec<Key> = events
+        .keyboard
+        .read()
+        .chain(pad_synth.iter())
+        .filter(|ev| ev.state == ButtonState::Pressed)
+        .map(|ev| ev.logical_key.clone())
+        .collect();
+    for key in keys {
+        let next = match *mode {
+            InputMode::Check => handle_check_key(
+                &key,
+                &bindings,
+                &mut check,
+                &mut screen,
+                &scene_state,
+                &cmd_tx.0,
+            ),
+            InputMode::Bazaar => {
+                handle_bazaar_key(&key, &bindings, &mut screen, &mut scene_state, &cmd_tx.0)
+            }
+            _ => return,
+        };
+        if let Some(next) = next {
+            *mode = next;
+        }
+    }
+}
+
 /// Keeps the Check/Bazaar windows in step with the server:
 /// - leaving `Bazaar` when the browsed bazaar disappears (s2c 0x107, or its last
 ///   row selling out). Only the `Some → None` edge closes it, so the mode
