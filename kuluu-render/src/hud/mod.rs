@@ -424,21 +424,16 @@ impl Plugin for HudPlugin {
 
         app.add_systems(
             Update,
-            (
-                chat_input::update_chat_input,
-                menu::update_main_menu.before(menu_list::MenuListSet),
-                shop::record_shop_appraisals,
-            ),
+            (chat_input::update_chat_input, shop::record_shop_appraisals),
         );
 
         // The linkshell window reads zone short names too.
         app.init_resource::<party_frame::ZoneShortNames>()
             .add_systems(Update, party_frame::load_zone_short_names_system);
 
-        app.add_systems(
-            Update,
-            menu::refresh_dynamic_menu_rows.before(menu::update_main_menu),
-        );
+        // The input owner and the help bar read these rows with or without
+        // the drawn menu.
+        app.add_systems(Update, menu::refresh_dynamic_menu_rows);
 
         app.init_resource::<currencies::CurrencyViewport>()
             .add_systems(
@@ -485,14 +480,6 @@ impl Plugin for HudPlugin {
             ),
         );
 
-        app.add_systems(
-            Update,
-            (
-                menu::menu_mouse_hover_system.in_set(menu_navigation::MenuNavigationSet::Pointer),
-                menu::menu_mouse_click_system.in_set(menu_navigation::MenuNavigationSet::Pointer),
-            ),
-        );
-
         // The performance HUD reads frame time with or without the developer HUD.
         if !app.is_plugin_added::<bevy::diagnostic::FrameTimeDiagnosticsPlugin>() {
             app.add_plugins(bevy::diagnostic::FrameTimeDiagnosticsPlugin::default());
@@ -508,13 +495,7 @@ pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut
     app.add_plugins(layout::HudLayoutPlugin::new(schedule.clone()));
     app.add_plugins(presentation::HudPresentationPlugins::new(schedule.clone()));
     app.add_systems(schedule.clone(), quick_commands::spawn_quick_commands);
-    app.add_systems(
-        schedule.clone(),
-        (
-            spawn_bottom_left_stack,
-            menu::spawn_main_menu,
-        ),
-    );
+    app.add_systems(schedule.clone(), spawn_bottom_left_stack);
 
     app.add_systems(
         schedule.clone(),
