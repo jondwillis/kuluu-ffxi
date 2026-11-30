@@ -74,6 +74,7 @@ pub mod yes_no_prompt;
 pub mod menu;
 pub mod menu_help_bar;
 pub mod mog_house_menu;
+pub mod navigation_hud;
 pub mod menu_navigation;
 pub mod mesh_debug;
 pub mod network_status;
@@ -268,6 +269,8 @@ pub fn spawn_bottom_left_stack(
 
                 item_screen::spawn_item_detail_card_as_child(col, icon_placeholder);
 
+                // NavigationHudPlugin fills this slot with the compass,
+                // clock and weather icon.
                 col.spawn((
                     item_screen::CompassClockCluster,
                     Node {
@@ -276,22 +279,7 @@ pub fn spawn_bottom_left_stack(
                         row_gap: Val::Px(4.0),
                         ..default()
                     },
-                ))
-                .with_children(|cluster| {
-                    compass::spawn_compass_as_child(cluster);
-
-                    cluster
-                        .spawn(Node {
-                            flex_direction: FlexDirection::Row,
-                            align_items: AlignItems::Center,
-                            column_gap: Val::Px(4.0),
-                            ..default()
-                        })
-                        .with_children(|under| {
-                            vana_clock::spawn_vana_clock_as_child(under);
-                            weather_icon::spawn_weather_icon_as_child(under);
-                        });
-                });
+                ));
             });
             party_pick_label::spawn_party_pick_label_as_child(row);
 
@@ -444,21 +432,6 @@ impl Plugin for HudPlugin {
                 chat_input::update_chat_input,
                 menu::update_main_menu.before(menu_list::MenuListSet),
                 shop::record_shop_appraisals,
-                (
-                    compass::update_compass,
-                    compass::update_compass_dots,
-                    #[cfg(not(target_arch = "wasm32"))]
-                    compass::assign_track_pointer_art,
-                    #[cfg(not(target_arch = "wasm32"))]
-                    compass::update_compass_track_pointer
-                        .after(widescan_tracking::WideScanTrackingSet),
-                ),
-                #[cfg(not(target_arch = "wasm32"))]
-                vana_clock::update_vana_clock
-                    .after(crate::minimap::retail::CurrentMapCellSet)
-                    .after(widescan_tracking::WideScanTrackingSet),
-                #[cfg(target_arch = "wasm32")]
-                vana_clock::update_vana_clock.after(widescan_tracking::WideScanTrackingSet),
                 party_frame::update_party_frame_system,
                 (
                     party_frame::update_ui_settings_system,
@@ -473,7 +446,6 @@ impl Plugin for HudPlugin {
                     status_ribbon::baseline_timer::update_baseline_status_timers,
                     status_ribbon::update_status_ribbon_selection,
                 ),
-                weather_icon::update_weather_icon,
             ),
         );
 
@@ -542,7 +514,6 @@ impl Plugin for HudPlugin {
                     .after(crate::minimap::retail::MapOwnershipSet),
             ),
         );
-        app.add_systems(Update, vana_clock::apply_vana_clock_visibility);
         #[cfg(feature = "enhanced-buff-tooltips")]
         app.add_systems(Update, status_ribbon::tooltip::update_buff_tooltip);
         #[cfg(feature = "enhanced-cast-bar")]
@@ -606,6 +577,7 @@ pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut
     app.add_plugins(treasure_pool::TreasurePoolListPlugin::new(schedule.clone()));
 
     app.add_plugins(item_screen::ItemsWindowPlugin::new(schedule.clone()));
+    app.add_plugins(navigation_hud::NavigationHudPlugin::new(schedule.clone()));
     item_bag_tabs::add_when_enhanced(app);
     entity_hover_card::add_when_enhanced(app, schedule.clone());
 
@@ -707,6 +679,7 @@ mod tests {
         assert!(app.is_plugin_added::<shop::ShopPresentationPlugin>());
         assert!(app.is_plugin_added::<dialog::DialogPresentationPlugin>());
         assert!(app.is_plugin_added::<target_panel::TargetPanelPlugin>());
+        assert!(app.is_plugin_added::<navigation_hud::NavigationHudPlugin>());
         for (schedule, name) in [
             ("startup", "spawn_shop_panel"),
             ("startup", "spawn_dialog_panel"),
@@ -719,6 +692,10 @@ mod tests {
             ("update", "update_target_panel_system"),
             ("update", "update_target_lock_art_system"),
             ("update", "pulse_engaged_badge_color_system"),
+            ("startup", "fill_compass_clock_cluster"),
+            ("update", "update_compass"),
+            ("update", "update_vana_clock"),
+            ("update", "update_weather_icon"),
         ] {
             let count = match schedule {
                 "startup" => systems_named(&mut app, Startup, name),
@@ -777,20 +754,23 @@ mod tests {
         }
     }
 
+    /// The stack places one empty compass and clock slot; the navigation
+    /// plugin owns what goes in it.
     #[test]
-    fn bottom_left_stack_spawns_one_compass_with_four_cardinals() {
+    fn bottom_left_stack_places_one_empty_compass_clock_slot() {
         let mut world = World::new();
         #[cfg(not(target_arch = "wasm32"))]
         world.init_resource::<Assets<bevy::image::Image>>();
         world.run_system_once(spawn_bottom_left_stack).unwrap();
 
+        let mut slots =
+            world.query_filtered::<Option<&Children>, With<item_screen::CompassClockCluster>>();
+        let slots: Vec<_> = slots.iter(&world).collect();
+        assert_eq!(slots.len(), 1);
+        assert!(slots[0].is_none_or(|children| children.is_empty()));
         assert_eq!(
             world.query::<&compass::CompassPanel>().iter(&world).count(),
-            1
-        );
-        assert_eq!(
-            world.query::<&compass::CompassLabel>().iter(&world).count(),
-            4
+            0
         );
     }
 }
