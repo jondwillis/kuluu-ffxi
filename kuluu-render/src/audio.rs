@@ -1457,6 +1457,41 @@ mod tests {
         app
     }
 
+    #[derive(Resource)]
+    struct SilentSource;
+
+    impl crate::source::SceneSource for SilentSource {
+        fn poll_snapshot(&mut self) -> Option<Box<kuluu_snapshot::SceneSnapshot>> {
+            None
+        }
+        fn drain_deltas(&mut self) -> Vec<kuluu_snapshot::SceneDelta> {
+            Vec::new()
+        }
+        fn drain_events(&mut self) -> Vec<kuluu_snapshot::ViewerEvent> {
+            Vec::new()
+        }
+    }
+
+    /// The viewer group exposes the audio members, so a host can compose a
+    /// silent client by disabling them; the viewer core keeps the mute
+    /// settings the menus read.
+    #[test]
+    fn the_viewer_group_exposes_the_audio_members() {
+        let group = crate::ViewerPlugins::<SilentSource>::default().build();
+        assert!(group.enabled::<AudioPlugin>());
+        assert!(group.enabled::<MusicPlugin>());
+        let silent = group
+            .disable::<AudioPlugin>()
+            .disable::<MusicPlugin>()
+            .disable::<SystemSoundPlugin>()
+            .disable::<CombatSoundPlugin>()
+            .disable::<footstep::FootstepSoundPlugin>()
+            .disable::<ZoneAmbiencePlugin>()
+            .disable::<weapon_draw::WeaponDrawSoundPlugin>();
+        assert!(!silent.enabled::<AudioPlugin>());
+        assert!(silent.enabled::<crate::ViewerCorePlugin<SilentSource>>());
+    }
+
     /// Each producer can be omitted alone; the playback consumer stays one.
     #[test]
     fn music_and_sound_producers_can_be_omitted_alone() {

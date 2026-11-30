@@ -356,6 +356,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             .add_group(graphics::enhanced::EnhancedGraphicsPlugins);
         #[cfg(not(target_arch = "wasm32"))]
         let group = group
+            .add_group(audio::AudioPlugins)
             .add(local_mount_view_visibility::LocalMountViewVisibilityPlugin)
             .add(mount_departure::BaselineMountDeparturePlugin)
             .add(fishing_rod::FishingActorPresentationPlugin)
@@ -552,8 +553,10 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             mog_house::MogHousePlugins,
         ));
 
+        // Menus, Config pages and the audio store read the mute and volume
+        // settings whether or not the audio plugins are composed.
         #[cfg(not(target_arch = "wasm32"))]
-        app.add_plugins(audio::AudioPlugins);
+        app.init_resource::<audio::AudioMuteState>();
 
         app.add_plugins(weather::WeatherPlugin);
 
