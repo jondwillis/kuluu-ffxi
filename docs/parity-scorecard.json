@@ -6074,7 +6074,7 @@
    "bead": "kuluu-next-mq8x",
    "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build (kuluu-next-mq8x)",
    "reason_class": "needs-fix",
-   "reason": "Reference keeps the last log line visible at the bottom while a list menu is open; Kuluu shows no log line there and draws the compass.",
+   "reason": "The log line idles out the same way in both (artifacts/56mk-3cb8/kuluu-f2/c7-crop-*). Kuluu 8cb41fac drew the compass and clock under an open list (q8.png); the reference draws neither while a list or history window is open (ref-sh3 sh3-62, sh3-68). Commit 0d7a69f7 hides them; awaiting a live re-trial.",
    "identity": "november"
   },
   {
@@ -6213,11 +6213,10 @@
   {
    "family": "auction",
    "scenario": "Auction bid: success line visibility under the open list",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-mq8x",
-   "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build (kuluu-next-mq8x)",
-   "reason_class": "needs-fix",
-   "reason": "The reference keeps its colored purchase line visible under the bid list. Kuluu generated a purchase line but did not show it there. The historical pair used different items, so wording needs a same-item pair.",
+   "evidence": "ref-sh4 (reference); Kuluu 8cb41fac artifacts/56mk-3cb8/kuluu/q8.png",
+   "reason": "Re-trial: after Yes, 'You buy the rabbit hide for 5 gil.' shows once on the log line under the open Bid list, as in the reference.",
    "identity": "november"
   },
   {
