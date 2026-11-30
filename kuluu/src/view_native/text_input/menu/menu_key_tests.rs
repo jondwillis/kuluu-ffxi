@@ -12,7 +12,6 @@ struct Harness {
     scene_state: SceneState,
     keybinds_state: KeybindsStateRes,
     graphics: kuluu_render::GraphicsSettings,
-    status_page: kuluu_render::hud::status_panel::StatusPageOpen,
     hud_panels: kuluu_render::hud::HudPanels,
     net_status: kuluu_render::hud::network_status::NetStatusVisible,
     audio_mute: kuluu_render::audio::AudioMuteState,
@@ -43,7 +42,6 @@ impl Harness {
                 persisted: Default::default(),
             },
             graphics: Default::default(),
-            status_page: Default::default(),
             hud_panels: Default::default(),
             net_status: Default::default(),
             audio_mute: Default::default(),
@@ -79,7 +77,6 @@ impl Harness {
             &mut self.keybinds_state,
             &mut self.graphics,
             kuluu_render::EnhancedGraphicsOwners::all(),
-            &mut self.status_page,
             &mut self.hud_panels,
             &mut self.net_status,
             &mut self.audio_mute,
@@ -719,81 +716,29 @@ fn item_use_from_the_items_window_returns_to_its_list() {
     assert!(matches!(next, Some(InputMode::World)), "{next:?}");
 }
 
-/// Reference frames 40-47: Enter -> Examine (cursor on Yes); Yes replaces
-/// the confirm with the detail; Escape and No return to the list cursor.
+/// Reference frames 40-47: Escape from a key item detail returns to the list
+/// with its cursor kept. KeyItemsMenuPlugin opens the prompt and the detail
+/// (key_items_menu::tests).
 #[test]
-fn key_item_examine_flow_keeps_the_list_cursor() {
-    use kuluu_render::hud::menu::{DynamicMenuAction, DynamicMenuRow};
+fn escape_from_a_key_item_detail_keeps_the_list_cursor() {
     let mut harness = Harness::new();
-    harness.dynamic.rows = [1736u16, 1738]
-        .into_iter()
-        .map(|id| DynamicMenuRow {
-            label: format!("#{id}"),
-            action: DynamicMenuAction::KeyItem { id },
-        })
-        .collect();
     let mut world = marker_world();
     let mut stack = MenuStack::root();
     stack.push(MenuKind::KeyItems { section: Some(1) });
     stack.current_mut().unwrap().cursor = 1;
-    let mut press = |harness: &mut Harness, stack: &mut MenuStack, key: Key, code| {
-        harness.key(&key, code, stack, world.resource_mut::<MapMarkers>())
-    };
-    let kinds = |stack: &MenuStack| stack.levels.iter().map(|l| l.kind).collect::<Vec<_>>();
-
-    assert!(press(&mut harness, &mut stack, Key::Enter, KeyCode::Enter).is_none());
+    stack.push(MenuKind::KeyItemDetail { id: 1738 });
+    harness.key(
+        &Key::Escape,
+        KeyCode::Escape,
+        &mut stack,
+        world.resource_mut::<MapMarkers>(),
+    );
     assert_eq!(
         stack.current().unwrap().kind,
-        MenuKind::KeyItemExamine { id: 1738 }
-    );
-    assert_eq!(stack.current().unwrap().cursor, 0, "cursor opens on Yes");
-
-    press(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
-    assert_eq!(
-        kinds(&stack),
-        [
-            MenuKind::Root,
-            MenuKind::KeyItems { section: Some(1) },
-            MenuKind::KeyItemDetail { id: 1738 }
-        ]
-    );
-    press(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
-    assert_eq!(
-        stack.current().unwrap().kind,
-        MenuKind::KeyItemDetail { id: 1738 }
-    );
-
-    press(&mut harness, &mut stack, Key::Escape, KeyCode::Escape);
-    assert_eq!(
-        kinds(&stack),
-        [MenuKind::Root, MenuKind::KeyItems { section: Some(1) }]
+        MenuKind::KeyItems { section: Some(1) }
     );
     assert_eq!(stack.current().unwrap().cursor, 1, "list cursor kept");
-
-    press(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
-    press(&mut harness, &mut stack, Key::ArrowDown, KeyCode::ArrowDown);
-    press(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
-    assert_eq!(
-        kinds(&stack),
-        [MenuKind::Root, MenuKind::KeyItems { section: Some(1) }],
-        "No returns"
-    );
-    assert_eq!(stack.current().unwrap().cursor, 1);
-    assert!(
-        harness._cmd_rx.try_recv().is_err(),
-        "the router sends nothing"
-    );
-    assert!(harness.scene_state.local_toasts.is_empty(), "no chat echo");
-
-    harness.scene_state.snapshot.key_items_seen = vec![1738];
-    press(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
-    assert_eq!(
-        stack.current().unwrap().kind,
-        MenuKind::KeyItemDetail { id: 1738 },
-        "a seen item skips the confirm"
-    );
-    press(&mut harness, &mut stack, Key::Escape, KeyCode::Escape);
-    assert_eq!(stack.current().unwrap().cursor, 1);
+    assert!(harness._cmd_rx.try_recv().is_err(), "nothing is sent");
 }
 
 #[test]
@@ -850,179 +795,6 @@ fn the_solo_party_rows_send_nothing() {
     );
     assert_eq!(stack.current().unwrap().kind, MenuKind::Root);
     assert_eq!(stack.current().unwrap().cursor, 6, "back on Party");
-}
-
-#[test]
-fn a_members_disband_row_asks_the_party_owner_to_leave() {
-    use kuluu_render::hud::party_menu::PartyRole;
-    let mut harness = Harness::new();
-    let mut world = marker_world();
-    let member = |id, leader| kuluu_snapshot::PartyMember {
-        id,
-        act_index: 0,
-        name: None,
-        hp: 0,
-        mp: 0,
-        tp: 0,
-        hp_pct: 0,
-        mp_pct: 0,
-        zone_no: 0,
-        main_job: 0,
-        main_job_lv: 0,
-        sub_job: 0,
-        sub_job_lv: 0,
-        is_party_leader: leader,
-        is_alliance_leader: false,
-        party_no: 0,
-        in_mog_house: false,
-    };
-    harness.scene_state.snapshot.self_char_id = Some(2);
-    harness.scene_state.snapshot.party = vec![member(1, true), member(2, false)];
-    let mut stack = MenuStack::root();
-    stack.current_mut().unwrap().cursor = 6;
-    harness.key(
-        &Key::Enter,
-        KeyCode::Enter,
-        &mut stack,
-        world.resource_mut::<MapMarkers>(),
-    );
-    assert_eq!(
-        stack.current().unwrap().kind,
-        MenuKind::Party(PartyRole::Member)
-    );
-    harness.key(
-        &Key::ArrowUp,
-        KeyCode::ArrowUp,
-        &mut stack,
-        world.resource_mut::<MapMarkers>(),
-    );
-    assert_eq!(stack.current().unwrap().cursor, 6, "Up wraps to Disband");
-    harness.key(
-        &Key::Enter,
-        KeyCode::Enter,
-        &mut stack,
-        world.resource_mut::<MapMarkers>(),
-    );
-    assert_eq!(
-        stack.party_request,
-        Some(kuluu_render::hud::party_menu::PartyIntent::Leave)
-    );
-    assert!(
-        harness._cmd_rx.try_recv().is_err(),
-        "the party owner sends the command"
-    );
-}
-
-#[test]
-fn the_party_member_picker_owns_the_keys_and_escape_returns_to_the_rows() {
-    use kuluu_render::hud::party_menu::{PartyIntent, PartyMemberPick, PartyPickAction, PartyRole};
-    let mut harness = Harness::new();
-    let mut world = marker_world();
-    let member = |id, leader| kuluu_snapshot::PartyMember {
-        id,
-        act_index: 0,
-        name: None,
-        hp: 0,
-        mp: 0,
-        tp: 0,
-        hp_pct: 0,
-        mp_pct: 0,
-        zone_no: 0,
-        main_job: 0,
-        main_job_lv: 0,
-        sub_job: 0,
-        sub_job_lv: 0,
-        is_party_leader: leader,
-        is_alliance_leader: false,
-        party_no: 0,
-        in_mog_house: false,
-    };
-    harness.scene_state.snapshot.self_char_id = Some(1);
-    harness.scene_state.snapshot.party = vec![member(1, true), member(2, false)];
-    let mut stack = MenuStack::root();
-    stack.push(MenuKind::Party(PartyRole::Leader));
-    stack.current_mut().unwrap().cursor = 8;
-    let mut press = |stack: &mut MenuStack, key: Key, code: KeyCode| {
-        harness.key(&key, code, stack, world.resource_mut::<MapMarkers>());
-    };
-    press(&mut stack, Key::Enter, KeyCode::Enter);
-    assert_eq!(stack.party_request, Some(PartyIntent::RemoveMember));
-    // The party owner opens the picker from the request.
-    stack.party_request = None;
-    let snapshot = kuluu_snapshot::SceneSnapshot {
-        self_char_id: Some(1),
-        party: vec![member(1, true), member(2, false)],
-        ..Default::default()
-    };
-    stack.party_pick = Some(PartyMemberPick::open(
-        PartyPickAction::RemoveMember,
-        &snapshot,
-    ));
-
-    press(&mut stack, Key::ArrowDown, KeyCode::ArrowDown);
-    assert_eq!(stack.party_pick.as_ref().unwrap().member(), Some(2));
-    press(&mut stack, Key::ArrowDown, KeyCode::ArrowDown);
-    assert_eq!(stack.party_pick.as_ref().unwrap().member(), Some(1));
-    press(&mut stack, Key::ArrowUp, KeyCode::ArrowUp);
-    assert_eq!(stack.party_pick.as_ref().unwrap().member(), Some(2));
-    assert_eq!(
-        stack.current().unwrap().cursor,
-        8,
-        "the Party row stays lit"
-    );
-
-    press(&mut stack, Key::Escape, KeyCode::Escape);
-    assert!(stack.party_pick.is_none());
-    assert_eq!(
-        stack.current().unwrap().kind,
-        MenuKind::Party(PartyRole::Leader),
-        "Escape closes only the picker"
-    );
-    assert_eq!(stack.current().unwrap().cursor, 8);
-
-    stack.party_pick = Some(PartyMemberPick::open(
-        PartyPickAction::RemoveMember,
-        &snapshot,
-    ));
-    press(&mut stack, Key::Enter, KeyCode::Enter);
-    assert!(stack.party_pick.as_ref().unwrap().confirmed);
-    assert_eq!(stack.party_request, None, "Enter goes to the picker only");
-    assert!(harness._cmd_rx.try_recv().is_err());
-}
-
-#[test]
-fn the_member_list_row_requests_the_window_and_escape_closes_it() {
-    use kuluu_render::hud::party_menu::{PartyIntent, PartyRole};
-    let mut harness = Harness::new();
-    use kuluu_snapshot::{PartyMemberListRow, PartyMemberListState};
-    harness.scene_state.snapshot.party_member_list.state = PartyMemberListState::Rows;
-    harness.scene_state.snapshot.party_member_list.rows = vec![PartyMemberListRow::default(); 2];
-    let mut world = marker_world();
-    let mut stack = MenuStack::root();
-    stack.push(MenuKind::Party(PartyRole::Member));
-    let mut press = |stack: &mut MenuStack, key: Key, code: KeyCode| {
-        harness.key(&key, code, stack, world.resource_mut::<MapMarkers>());
-    };
-    // Member List is the first Member row.
-    press(&mut stack, Key::Enter, KeyCode::Enter);
-    assert_eq!(stack.party_request, Some(PartyIntent::MemberList));
-    stack.party_request = None;
-    stack.party_member_list = Some(0);
-
-    // The window owns the keys: the Party row stays lit.
-    press(&mut stack, Key::ArrowDown, KeyCode::ArrowDown);
-    press(&mut stack, Key::Enter, KeyCode::Enter);
-    assert_eq!(stack.party_member_list, Some(1));
-    assert_eq!(stack.party_request, None);
-    assert_eq!(stack.current().unwrap().cursor, 0);
-
-    press(&mut stack, Key::Escape, KeyCode::Escape);
-    assert!(stack.party_member_list.is_none());
-    assert_eq!(
-        stack.current().unwrap().kind,
-        MenuKind::Party(PartyRole::Member),
-        "Escape closes only the window"
-    );
 }
 
 #[test]
@@ -1099,99 +871,12 @@ fn search_opens_the_observed_rows_and_sends_nothing() {
     assert_eq!(stack.current().unwrap().cursor, 8, "back on Search");
 }
 
-/// kuluu-next-vgn (artifacts/vgn-status-20261030 07-13): Job Levels opens
-/// a panel while Status keeps the cursor; Escape closes only the panel.
+/// kuluu-next-zdd.9.2 (zdd92 frames c000-c105, d000): in the Currencies
+/// lists Up and Down wrap and Escape returns to Status on the opened row.
+/// StatusMenuPlugin opens the lists and keeps Enter inert there
+/// (status_menu::tests).
 #[test]
-fn job_levels_panel_stays_with_status_and_escape_closes_it_first() {
-    use kuluu_render::hud::status_panel::StatusPageOpen;
-    let mut harness = Harness::new();
-    let mut world = marker_world();
-    let mut stack = MenuStack::root();
-    stack.push(MenuKind::Status);
-    stack.current_mut().unwrap().cursor = 1;
-    let mut key = |harness: &mut Harness, stack: &mut MenuStack, k: Key, code: KeyCode| {
-        harness.key(&k, code, stack, world.resource_mut::<MapMarkers>());
-    };
-    key(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
-    assert_eq!(harness.status_page, StatusPageOpen::JobLevels);
-    assert_eq!(stack.current().unwrap().kind, MenuKind::Status);
-    key(&mut harness, &mut stack, Key::ArrowDown, KeyCode::ArrowDown);
-    key(&mut harness, &mut stack, Key::ArrowUp, KeyCode::ArrowUp);
-    key(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
-    assert_eq!(harness.status_page, StatusPageOpen::JobLevels, "no toggle");
-    key(&mut harness, &mut stack, Key::Escape, KeyCode::Escape);
-    assert_eq!(harness.status_page, StatusPageOpen::None);
-    assert_eq!(stack.current().unwrap().kind, MenuKind::Status);
-    assert_eq!(stack.current().unwrap().cursor, 1, "cursor kept");
-    key(&mut harness, &mut stack, Key::Escape, KeyCode::Escape);
-    assert_eq!(stack.current().unwrap().kind, MenuKind::Root);
-    assert!(harness._cmd_rx.try_recv().is_err(), "nothing is sent");
-}
-
-#[test]
-fn escape_from_the_profile_page_returns_to_the_status_list() {
-    use kuluu_render::hud::status_panel::StatusPageOpen;
-    let mut harness = Harness::new();
-    let mut world = marker_world();
-    let mut stack = MenuStack::root();
-    stack.push(MenuKind::Status);
-    let mut key = |harness: &mut Harness, stack: &mut MenuStack, k: Key, code: KeyCode| {
-        harness.key(&k, code, stack, world.resource_mut::<MapMarkers>());
-    };
-    key(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
-    assert_eq!(harness.status_page, StatusPageOpen::Profile);
-    key(&mut harness, &mut stack, Key::Escape, KeyCode::Escape);
-    assert_eq!(harness.status_page, StatusPageOpen::None);
-    assert_eq!(stack.current().unwrap().kind, MenuKind::Status);
-    assert_eq!(stack.current().unwrap().cursor, 0);
-    key(&mut harness, &mut stack, Key::Escape, KeyCode::Escape);
-    assert_eq!(stack.current().unwrap().kind, MenuKind::Root);
-}
-
-/// kuluu-next-zdd.9.1 (zdd9 frames 02-03, 12-13): Combat Skl. and Craft
-/// Skl. open their panels beside the list; Escape closes the panel first.
-#[test]
-fn skill_rows_open_their_panels_and_escape_closes_them_first() {
-    use kuluu_render::hud::status_panel::{StatusEntryKind, StatusPageOpen, STATUS_ENTRIES};
-    let mut harness = Harness::new();
-    let mut world = marker_world();
-    for (kind, page) in [
-        (StatusEntryKind::CombatSkill, StatusPageOpen::CombatSkills),
-        (StatusEntryKind::CraftSkill, StatusPageOpen::CraftSkills),
-    ] {
-        let row = STATUS_ENTRIES.iter().position(|e| e.kind == kind).unwrap();
-        let mut stack = MenuStack::root();
-        stack.push(MenuKind::Status);
-        stack.current_mut().unwrap().cursor = row;
-        harness.key(
-            &Key::Enter,
-            KeyCode::Enter,
-            &mut stack,
-            world.resource_mut::<MapMarkers>(),
-        );
-        assert_eq!(harness.status_page, page);
-        assert_eq!(stack.current().unwrap().kind, MenuKind::Status);
-        harness.key(
-            &Key::Escape,
-            KeyCode::Escape,
-            &mut stack,
-            world.resource_mut::<MapMarkers>(),
-        );
-        assert_eq!(harness.status_page, StatusPageOpen::None);
-        assert_eq!(
-            stack.current().unwrap().kind,
-            MenuKind::Status,
-            "list stays"
-        );
-    }
-    assert!(harness.scene_state.local_toasts.is_empty(), "no chat line");
-}
-
-/// kuluu-next-zdd.9.2 (zdd92 frames c000-c105, d000): Currencies and
-/// Currencies 2 open their lists; Down wraps; Enter is inert; Escape
-/// returns to Status on the opened row.
-#[test]
-fn currency_rows_open_their_lists_and_escape_returns_to_status() {
+fn currency_lists_wrap_and_escape_returns_to_status() {
     use kuluu_render::hud::status_panel::{StatusEntryKind, STATUS_ENTRIES};
     let mut harness = Harness::new();
     let mut world = marker_world();
@@ -1203,14 +888,7 @@ fn currency_rows_open_their_lists_and_escape_returns_to_status() {
         let mut stack = MenuStack::root();
         stack.push(MenuKind::Status);
         stack.current_mut().unwrap().cursor = row;
-        harness.key(
-            &Key::Enter,
-            KeyCode::Enter,
-            &mut stack,
-            world.resource_mut::<MapMarkers>(),
-        );
-        assert_eq!(stack.current().unwrap().kind, MenuKind::Currencies { page });
-        assert_eq!(stack.current().unwrap().cursor, 0);
+        stack.push(MenuKind::Currencies { page });
         harness.key(
             &Key::ArrowUp,
             KeyCode::ArrowUp,
@@ -1230,17 +908,6 @@ fn currency_rows_open_their_lists_and_escape_returns_to_status() {
         );
         assert_eq!(stack.current().unwrap().cursor, 0, "Down wraps to the top");
         harness.key(
-            &Key::Enter,
-            KeyCode::Enter,
-            &mut stack,
-            world.resource_mut::<MapMarkers>(),
-        );
-        assert_eq!(
-            stack.current().unwrap().kind,
-            MenuKind::Currencies { page },
-            "inert"
-        );
-        harness.key(
             &Key::Escape,
             KeyCode::Escape,
             &mut stack,
@@ -1250,37 +917,6 @@ fn currency_rows_open_their_lists_and_escape_returns_to_status() {
         assert_eq!(stack.current().unwrap().cursor, row);
     }
     assert!(harness.scene_state.local_toasts.is_empty(), "no chat line");
-}
-
-/// kuluu-next-zdd.9 (artifacts/zdd9-status-20261030 29-31): Enter on a
-/// dim Status row does nothing; no panel, chat line, or command.
-#[test]
-fn dim_status_rows_are_inert_on_enter() {
-    use kuluu_render::hud::status_panel::{StatusEntryKind, StatusPageOpen, STATUS_ENTRIES};
-    let mut harness = Harness::new();
-    let mut world = marker_world();
-    for kind in [
-        StatusEntryKind::MasterLevels,
-        StatusEntryKind::MeritPoints,
-        StatusEntryKind::JobPoints,
-        StatusEntryKind::AlterEgoPoints,
-    ] {
-        let row = STATUS_ENTRIES.iter().position(|e| e.kind == kind).unwrap();
-        let mut stack = MenuStack::root();
-        stack.push(MenuKind::Status);
-        stack.current_mut().unwrap().cursor = row;
-        harness.key(
-            &Key::Enter,
-            KeyCode::Enter,
-            &mut stack,
-            world.resource_mut::<MapMarkers>(),
-        );
-        assert_eq!(stack.current().unwrap().kind, MenuKind::Status, "{kind:?}");
-        assert_eq!(stack.current().unwrap().cursor, row, "{kind:?}");
-        assert_eq!(harness.status_page, StatusPageOpen::None, "{kind:?}");
-    }
-    assert!(harness.scene_state.local_toasts.is_empty(), "no chat line");
-    assert!(harness._cmd_rx.try_recv().is_err(), "nothing is sent");
 }
 
 /// kuluu-next-rmo.1: root Config opens the observed category list, which
@@ -1428,36 +1064,16 @@ fn equip_sets_page_through_ten_pages_and_stay_inert() {
     assert!(harness._cmd_rx.try_recv().is_err(), "Edit sends nothing");
 }
 
-/// kuluu-next-zdd.4: a category row opens its section; Escape returns to
-/// the categories with the cursor kept.
+/// kuluu-next-zdd.4: Escape from a section returns to the categories with
+/// the cursor kept. KeyItemsMenuPlugin opens the section.
 #[test]
-fn key_item_category_opens_its_section() {
-    use kuluu_render::hud::menu::{DynamicMenuAction, DynamicMenuRow};
+fn escape_from_a_key_item_section_keeps_the_category_cursor() {
     let mut harness = Harness::new();
-    harness.dynamic.rows = ["Temporary Key Items", "Permanent Key Items"]
-        .into_iter()
-        .enumerate()
-        .map(|(i, label)| DynamicMenuRow {
-            label: label.into(),
-            action: DynamicMenuAction::KeyItemCategory {
-                section: Some(i as u8),
-            },
-        })
-        .collect();
     let mut world = marker_world();
     let mut stack = MenuStack::root();
     stack.push(MenuKind::KeyItemCategories);
     stack.current_mut().unwrap().cursor = 1;
-    harness.key(
-        &Key::Enter,
-        KeyCode::Enter,
-        &mut stack,
-        world.resource_mut::<MapMarkers>(),
-    );
-    assert_eq!(
-        stack.current().unwrap().kind,
-        MenuKind::KeyItems { section: Some(1) }
-    );
+    stack.push(MenuKind::KeyItems { section: Some(1) });
     harness.key(
         &Key::Escape,
         KeyCode::Escape,

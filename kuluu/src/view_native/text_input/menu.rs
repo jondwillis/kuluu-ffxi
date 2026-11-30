@@ -10,7 +10,6 @@ enum MenuDispatch {
     },
 
     /// Hands a Party row's intent to the party command owner.
-    PartyRequest(kuluu_render::hud::party_menu::PartyIntent),
 
     OpenSubmenu(MenuKind),
 
@@ -80,23 +79,6 @@ fn resolve_menu_entry(kind: MenuKind, label: &str) -> MenuDispatch {
             None => MenuDispatch::NotImplemented(label.to_string()),
         },
 
-        (MenuKind::Party(role), label) => {
-            use kuluu_render::hud::party_menu::PartyIntent;
-            match role.rows().iter().find(|row| row.label == label) {
-                // A dim row does nothing, as the reference's Alliance row did.
-                Some(row) if !row.enabled => MenuDispatch::Inert,
-                Some(row) if row.intent != PartyIntent::Unobserved => {
-                    MenuDispatch::PartyRequest(row.intent)
-                }
-                // A row without an implemented result sends nothing.
-                _ => MenuDispatch::NotImplemented(label.to_string()),
-            }
-        }
-        (MenuKind::PartyDistribution, _) => MenuDispatch::PartyRequest(
-            kuluu_render::hud::party_menu::PartyIntent::DistributionMethod,
-        ),
-        // Search queries and comment editing are unobserved (kuluu-next-cfv).
-        (MenuKind::Search, label) => MenuDispatch::NotImplemented(label.to_string()),
         // The port's Advanced row holds the native settings page. Original
         // categories without a page stay inert.
         (MenuKind::ConfigCategories, "Graphics") => MenuDispatch::OpenSubmenu(MenuKind::Graphics),
@@ -163,7 +145,6 @@ pub(super) fn confirm_menu_at_cursor(
     keybinds_state: &mut KeybindsStateRes,
     graphics: &mut kuluu_render::GraphicsSettings,
     graphics_owners: kuluu_render::EnhancedGraphicsOwners,
-    status_page: &mut kuluu_render::hud::status_panel::StatusPageOpen,
     hud_panels: &mut kuluu_render::hud::HudPanels,
     net_status: &mut kuluu_render::hud::network_status::NetStatusVisible,
     audio_mute: &mut kuluu_render::audio::AudioMuteState,
@@ -216,69 +197,6 @@ pub(super) fn confirm_menu_at_cursor(
         return None;
     }
 
-    // Currency rows are read-only (zdd92 frames c000-c105).
-    if matches!(kind, MenuKind::Currencies { .. }) {
-        return None;
-    }
-
-    if matches!(kind, MenuKind::Status) {
-        use kuluu_render::hud::status_panel::{
-            status_entry_dimmed, StatusEntryKind, STATUS_ENTRIES,
-        };
-        let entry = STATUS_ENTRIES.get(cursor)?;
-        // Enter on a dim row does nothing and logs nothing; the cursor stays
-        // (kuluu-next-zdd.9, artifacts/zdd9-status-20261030 frames 29-31).
-        if status_entry_dimmed(entry, &scene_state.snapshot) {
-            return None;
-        }
-        match entry.kind {
-            StatusEntryKind::Profile => {
-                *status_page = kuluu_render::hud::status_panel::StatusPageOpen::Profile;
-            }
-            // The panel opens beside the list; Status keeps the cursor
-            // (kuluu-next-vgn, artifacts/vgn-status-20261030 frames 07-11).
-            StatusEntryKind::JobLevels => {
-                *status_page = kuluu_render::hud::status_panel::StatusPageOpen::JobLevels;
-            }
-            // zdd9 frames 02-03, 12-13: the skill panels open like Job Levels.
-            StatusEntryKind::CombatSkill => {
-                *status_page = kuluu_render::hud::status_panel::StatusPageOpen::CombatSkills;
-            }
-            StatusEntryKind::CraftSkill => {
-                *status_page = kuluu_render::hud::status_panel::StatusPageOpen::CraftSkills;
-            }
-            // zdd92 frames c000, d000: the lists open over the left panel; any
-            // Status page closes (zdd9 frame 15).
-            StatusEntryKind::Currencies | StatusEntryKind::Currencies2 => {
-                let page = if entry.kind == StatusEntryKind::Currencies2 {
-                    2
-                } else {
-                    1
-                };
-                *status_page = kuluu_render::hud::status_panel::StatusPageOpen::None;
-                stack.push(MenuKind::Currencies { page });
-            }
-            StatusEntryKind::PlayTime => {
-                let line =
-                    kuluu_render::hud::status_panel::play_time_chat_line(&scene_state.snapshot);
-                push_system_chat_line(scene_state, line);
-            }
-
-            // Always dim; handled above.
-            StatusEntryKind::MasterLevels
-            | StatusEntryKind::MeritPoints
-            | StatusEntryKind::JobPoints
-            | StatusEntryKind::AlterEgoPoints => {}
-
-            StatusEntryKind::MagicSkill | StatusEntryKind::Unity => {
-                push_system_chat_line(
-                    scene_state,
-                    format!("[menu] {} — not yet decoded", entry.label),
-                );
-            }
-        }
-        return None;
-    }
     if matches!(
         kind,
         MenuKind::Config | MenuKind::Graphics | MenuKind::GraphicsDlss
@@ -443,28 +361,8 @@ pub(super) fn confirm_menu_at_cursor(
                     return None;
                 }
             }
-            // An unseen item asks "Examine <name>?" with the cursor on Yes;
-            // a seen one opens its detail directly (kuluu-next-zdd.3/zdd.5,
-            // artifacts/zdd-menus-20261029 frame 40, dif-root-20261030 20/26).
-            if let A::KeyItem { id } = action {
-                let seen = scene_state
-                    .snapshot
-                    .key_items_seen
-                    .binary_search(&id)
-                    .is_ok();
-                stack.push(if seen {
-                    MenuKind::KeyItemDetail { id }
-                } else {
-                    MenuKind::KeyItemExamine { id }
-                });
-                return None;
-            }
             if let A::TreasureSlot { slot, item_no } = action {
                 stack.push(MenuKind::TreasureAction { slot, item_no });
-                return None;
-            }
-            if let A::KeyItemCategory { section } = action {
-                stack.push(MenuKind::KeyItems { section });
                 return None;
             }
             if let Some(sub_action) = sub_target_action_for(action) {
@@ -504,18 +402,6 @@ pub(super) fn confirm_menu_at_cursor(
         return None;
     }
     let label = kuluu_render::hud::menu::entry_label(kind, cursor, dynamic);
-    // Yes replaces the confirm with the detail pane, so Escape from the detail
-    // lands on the list with its cursor kept; No returns to the list.
-    if let MenuKind::KeyItemExamine { id } = kind {
-        stack.pop();
-        if label == kuluu_render::hud::menu::DROP_CONFIRM_YES {
-            stack.push(MenuKind::KeyItemDetail { id });
-        }
-        return None;
-    }
-    if let MenuKind::KeyItemDetail { .. } = kind {
-        return None;
-    }
     if let MenuKind::TreasureAction { slot, item_no } = kind {
         treasure_decision(slot, item_no, label, cmd_tx, scene_state);
         // Each decision, refused or sent, closes the decision window.
@@ -571,10 +457,6 @@ pub(super) fn confirm_menu_at_cursor(
                 push_system_chat_line(scene_state, toast);
             }
             Some(InputMode::World)
-        }
-        MenuDispatch::PartyRequest(intent) => {
-            stack.party_request = Some(intent);
-            None
         }
         MenuDispatch::OpenSubmenu(submenu) => {
             // The Party rows depend on the role at the time the menu opens.
@@ -869,7 +751,6 @@ pub(super) fn handle_menu_key(
     keybinds_state: &mut KeybindsStateRes,
     graphics: &mut kuluu_render::GraphicsSettings,
     graphics_owners: kuluu_render::EnhancedGraphicsOwners,
-    status_page: &mut kuluu_render::hud::status_panel::StatusPageOpen,
     hud_panels: &mut kuluu_render::hud::HudPanels,
     net_status: &mut kuluu_render::hud::network_status::NetStatusVisible,
     audio_mute: &mut kuluu_render::audio::AudioMuteState,
@@ -903,32 +784,9 @@ pub(super) fn handle_menu_key(
         return None;
     }
 
-    // The party-list member picker owns every key while it is open.
-    if let Some(pick) = stack.party_pick.as_mut() {
-        if bindings.matches_logical(Action::NavDown, key) {
-            pick.step(true);
-        } else if bindings.matches_logical(Action::NavUp, key) {
-            pick.step(false);
-        } else if bindings.matches_logical(Action::NavConfirm, key) {
-            pick.confirmed = true;
-        } else if bindings.matches_logical(Action::NavCancel, key) {
-            stack.party_pick = None;
-        }
-        return None;
-    }
-
-    if let Some(cursor) = stack.party_member_list.as_mut() {
-        if bindings.matches_logical(Action::NavCancel, key) {
-            stack.party_member_list = None;
-        } else if bindings.matches_logical(Action::NavDown, key) {
-            let last = kuluu_render::hud::party_member_list::row_count(
-                &scene_state.snapshot.party_member_list,
-            )
-            .saturating_sub(1);
-            *cursor = (*cursor + 1).min(last);
-        } else if bindings.matches_logical(Action::NavUp, key) {
-            *cursor = cursor.saturating_sub(1);
-        }
+    // PartyMenuInputPlugin owns the keys while the member picker or the
+    // member list is open; without it they stay inert.
+    if stack.party_pick.is_some() || stack.party_member_list.is_some() {
         return None;
     }
 
@@ -1294,7 +1152,6 @@ pub(super) fn handle_menu_key(
             keybinds_state,
             graphics,
             graphics_owners,
-            status_page,
             hud_panels,
             net_status,
             audio_mute,
@@ -1313,14 +1170,6 @@ pub(super) fn handle_menu_key(
     if bindings.matches_logical(Action::NavCancel, key) {
         if stack.cancel_equipment_flow() {
             return None;
-        }
-        if matches!(kind, MenuKind::Status) {
-            use kuluu_render::hud::status_panel::StatusPageOpen;
-            // Escape closes only the open page; the Status list keeps the
-            // cursor (docs/status-sidebar-observations.json).
-            if std::mem::take(status_page) != StatusPageOpen::None {
-                return None;
-            }
         }
         // Cancel pops one level; from Root it closes back to the world.
         return if !stack.pop() {

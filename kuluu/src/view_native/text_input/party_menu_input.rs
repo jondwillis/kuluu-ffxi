@@ -1,0 +1,270 @@
+use super::*;
+
+use kuluu_render::hud::menu::{DynamicMenu, MenuRowActivated};
+use kuluu_render::hud::party_menu::PartyIntent;
+
+/// Owns the keys and row clicks of the Party submenu: confirm records the
+/// row's intent for `PartyMenuActionsPlugin`, and the member picker and the
+/// party member list take every key while they are open. The shared menu
+/// keeps cursor movement and the Escape that pops a level. Without this
+/// plugin the Party rows confirm nothing.
+pub struct PartyMenuInputPlugin;
+
+impl Plugin for PartyMenuInputPlugin {
+    fn build(&self, app: &mut App) {
+        use crate::view_native::{input::handle_input_system, AppPhase};
+        app.init_resource::<MenuConfirmOwners>()
+            .add_message::<MenuRowActivated>()
+            .add_systems(
+                Update,
+                party_menu_input_system
+                    .after(handle_input_system)
+                    .before(super::text_input_system)
+                    .before(super::mouse_nav_dispatch_system)
+                    .run_if(in_state(AppPhase::InGame)),
+            );
+        app.world_mut()
+            .resource_mut::<MenuConfirmOwners>()
+            .register(owns_party_menu);
+    }
+}
+
+fn owns_party_menu(kind: MenuKind) -> bool {
+    matches!(kind, MenuKind::Party(_) | MenuKind::PartyDistribution)
+}
+
+fn party_menu_input_system(
+    mut events: KeyEventStreams,
+    mut clicks: MessageReader<MenuRowActivated>,
+    bindings: Res<Bindings>,
+    dynamic: Res<DynamicMenu>,
+    mut mode: ResMut<InputMode>,
+    mut scene_state: ResMut<SceneState>,
+    mut claims: ResMut<WorldKeyClaims>,
+) {
+    let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
+    let keys: Vec<Key> = events
+        .keyboard
+        .read()
+        .chain(pad_synth.iter())
+        .filter(|ev| ev.state == ButtonState::Pressed)
+        .map(|ev| ev.logical_key.clone())
+        .collect();
+    let clicked: Vec<usize> = clicks.read().map(|ev| ev.slot).collect();
+    let InputMode::Menu(stack) = &mut *mode else {
+        return;
+    };
+    for key in keys {
+        if party_menu_key(&key, &bindings, stack, &dynamic, &mut scene_state) {
+            claims.claim(&key);
+        }
+    }
+    for slot in clicked {
+        if stack.party_pick.is_some() || stack.party_member_list.is_some() {
+            continue;
+        }
+        let Some(level) = stack.current_mut().filter(|l| owns_party_menu(l.kind)) else {
+            continue;
+        };
+        level.cursor = slot;
+        confirm_party_row(stack, &dynamic, &mut scene_state);
+    }
+}
+
+/// One key on the Party submenu or its open picker or member list. Returns
+/// whether the key was used.
+fn party_menu_key(
+    key: &Key,
+    bindings: &Bindings,
+    stack: &mut MenuStack,
+    dynamic: &DynamicMenu,
+    scene_state: &mut SceneState,
+) -> bool {
+    // The party-list member picker owns every key while it is open.
+    if let Some(pick) = stack.party_pick.as_mut() {
+        if bindings.matches_logical(Action::NavDown, key) {
+            pick.step(true);
+        } else if bindings.matches_logical(Action::NavUp, key) {
+            pick.step(false);
+        } else if bindings.matches_logical(Action::NavConfirm, key) {
+            pick.confirmed = true;
+        } else if bindings.matches_logical(Action::NavCancel, key) {
+            stack.party_pick = None;
+        }
+        return true;
+    }
+    if let Some(cursor) = stack.party_member_list.as_mut() {
+        if bindings.matches_logical(Action::NavCancel, key) {
+            stack.party_member_list = None;
+        } else if bindings.matches_logical(Action::NavDown, key) {
+            let last = kuluu_render::hud::party_member_list::row_count(
+                &scene_state.snapshot.party_member_list,
+            )
+            .saturating_sub(1);
+            *cursor = (*cursor + 1).min(last);
+        } else if bindings.matches_logical(Action::NavUp, key) {
+            *cursor = cursor.saturating_sub(1);
+        }
+        return true;
+    }
+    if stack.current().is_some_and(|l| owns_party_menu(l.kind))
+        && bindings.matches_logical(Action::NavConfirm, key)
+    {
+        confirm_party_row(stack, dynamic, scene_state);
+        return true;
+    }
+    false
+}
+
+/// A dim row does nothing, as the reference's Alliance row did. A row
+/// without an implemented result sends nothing; its stub line stays out of
+/// the chat log.
+fn confirm_party_row(stack: &mut MenuStack, dynamic: &DynamicMenu, scene_state: &mut SceneState) {
+    let Some((kind, cursor)) = stack.current().map(|l| (l.kind, l.cursor)) else {
+        return;
+    };
+    match kind {
+        MenuKind::Party(role) => {
+            let label = kuluu_render::hud::menu::entry_label(kind, cursor, dynamic);
+            match role.rows().iter().find(|row| row.label == label) {
+                Some(row) if !row.enabled => {}
+                Some(row) if row.intent != PartyIntent::Unobserved => {
+                    stack.party_request = Some(row.intent);
+                }
+                _ => {
+                    push_system_chat_line(scene_state, format!("[menu] {label} — not implemented"))
+                }
+            }
+        }
+        MenuKind::PartyDistribution => {
+            stack.party_request = Some(PartyIntent::DistributionMethod);
+        }
+        _ => {}
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use kuluu_render::hud::party_menu::{PartyMemberPick, PartyPickAction, PartyRole};
+
+    fn member(id: u32, leader: bool) -> kuluu_snapshot::PartyMember {
+        kuluu_snapshot::PartyMember {
+            id,
+            act_index: 0,
+            name: None,
+            hp: 0,
+            mp: 0,
+            tp: 0,
+            hp_pct: 0,
+            mp_pct: 0,
+            zone_no: 0,
+            main_job: 0,
+            main_job_lv: 0,
+            sub_job: 0,
+            sub_job_lv: 0,
+            is_party_leader: leader,
+            is_alliance_leader: false,
+            party_no: 0,
+            in_mog_house: false,
+        }
+    }
+
+    fn press(key: Key, stack: &mut MenuStack, scene: &mut SceneState) -> bool {
+        let bindings = kuluu_render::keybinds::presets::compact1();
+        party_menu_key(&key, &bindings, stack, &DynamicMenu::default(), scene)
+    }
+
+    /// A member's Disband row asks the party owner to leave; Remove Member
+    /// asks for the picker; a dim row does nothing.
+    #[test]
+    fn rows_record_their_intent_and_dim_rows_do_nothing() {
+        let mut scene = SceneState::default();
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Party(PartyRole::Member));
+        stack.current_mut().unwrap().cursor = 6;
+        assert!(press(Key::Enter, &mut stack, &mut scene));
+        assert_eq!(stack.party_request, Some(PartyIntent::Leave));
+
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Party(PartyRole::Leader));
+        stack.current_mut().unwrap().cursor = 8;
+        press(Key::Enter, &mut stack, &mut scene);
+        assert_eq!(stack.party_request, Some(PartyIntent::RemoveMember));
+
+        for row in [5, 8, 10] {
+            let mut stack = MenuStack::root();
+            stack.push(MenuKind::Party(PartyRole::LeaderAlone));
+            stack.current_mut().unwrap().cursor = row;
+            press(Key::Enter, &mut stack, &mut scene);
+            assert_eq!(stack.party_request, None, "row {row}");
+        }
+        assert!(scene.local_toasts.is_empty(), "no chat line");
+    }
+
+    /// The picker takes every key: arrows step, Escape closes only the
+    /// picker, Enter confirms the pick and records no new intent.
+    #[test]
+    fn the_member_picker_owns_the_keys() {
+        let mut scene = SceneState::default();
+        let snapshot = kuluu_snapshot::SceneSnapshot {
+            self_char_id: Some(1),
+            party: vec![member(1, true), member(2, false)],
+            ..Default::default()
+        };
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Party(PartyRole::Leader));
+        stack.current_mut().unwrap().cursor = 8;
+        stack.party_pick = Some(PartyMemberPick::open(
+            PartyPickAction::RemoveMember,
+            &snapshot,
+        ));
+        assert!(press(Key::ArrowDown, &mut stack, &mut scene));
+        assert_eq!(stack.party_pick.as_ref().unwrap().member(), Some(2));
+        press(Key::ArrowDown, &mut stack, &mut scene);
+        assert_eq!(stack.party_pick.as_ref().unwrap().member(), Some(1));
+        press(Key::ArrowUp, &mut stack, &mut scene);
+        assert_eq!(stack.party_pick.as_ref().unwrap().member(), Some(2));
+        assert_eq!(
+            stack.current().unwrap().cursor,
+            8,
+            "the Party row stays lit"
+        );
+        press(Key::Escape, &mut stack, &mut scene);
+        assert!(stack.party_pick.is_none());
+        assert_eq!(
+            stack.current().unwrap().kind,
+            MenuKind::Party(PartyRole::Leader)
+        );
+
+        stack.party_pick = Some(PartyMemberPick::open(
+            PartyPickAction::RemoveMember,
+            &snapshot,
+        ));
+        press(Key::Enter, &mut stack, &mut scene);
+        assert!(stack.party_pick.as_ref().unwrap().confirmed);
+        assert_eq!(stack.party_request, None, "Enter goes to the picker only");
+    }
+
+    /// The member list window takes every key and Escape closes only it.
+    #[test]
+    fn the_member_list_owns_the_keys() {
+        use kuluu_snapshot::{PartyMemberListRow, PartyMemberListState};
+        let mut scene = SceneState::default();
+        scene.snapshot.party_member_list.state = PartyMemberListState::Rows;
+        scene.snapshot.party_member_list.rows = vec![PartyMemberListRow::default(); 2];
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Party(PartyRole::Member));
+        stack.party_member_list = Some(0);
+        press(Key::ArrowDown, &mut stack, &mut scene);
+        press(Key::Enter, &mut stack, &mut scene);
+        assert_eq!(stack.party_member_list, Some(1));
+        assert_eq!(stack.party_request, None);
+        press(Key::Escape, &mut stack, &mut scene);
+        assert!(stack.party_member_list.is_none());
+        assert_eq!(
+            stack.current().unwrap().kind,
+            MenuKind::Party(PartyRole::Member)
+        );
+    }
+}

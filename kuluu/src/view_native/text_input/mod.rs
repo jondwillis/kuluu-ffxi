@@ -36,6 +36,18 @@ pub use macros::{MacroEditingPlugin, MacroExecutionPlugin, MacroPlugins};
 mod status_selection;
 pub use status_selection::StatusSelectionPlugin;
 
+mod status_menu;
+pub use status_menu::StatusMenuPlugin;
+
+mod key_items_menu;
+pub use key_items_menu::KeyItemsMenuPlugin;
+
+mod party_menu_input;
+pub use party_menu_input::PartyMenuInputPlugin;
+
+mod search_menu;
+pub use search_menu::SearchMenuPlugin;
+
 pub mod text_tokens;
 pub use text_tokens::TextTokenPlugin;
 
@@ -189,7 +201,6 @@ pub struct SlashWriters<'w, 's> {
     pub lock_on: ResMut<'w, kuluu_render::LockOn>,
     pub assist_lock: Option<ResMut<'w, kuluu_render::lock_on::AssistLockRequest>>,
 
-    pub status_page: ResMut<'w, kuluu_render::hud::status_panel::StatusPageOpen>,
 
     pub sort_options: ResMut<'w, kuluu_render::hud::item_detail::SortOptions>,
 
@@ -279,7 +290,6 @@ pub struct MenuConfirmWriters<'w> {
     pub engaged_menu: Option<ResMut<'w, EngagedActionMenuOwner>>,
     pub graphics: ResMut<'w, kuluu_render::GraphicsSettings>,
     pub graphics_owners: Option<Res<'w, kuluu_render::EnhancedGraphicsOwners>>,
-    pub status_page: ResMut<'w, kuluu_render::hud::status_panel::StatusPageOpen>,
     pub hud_panels: ResMut<'w, kuluu_render::hud::HudPanels>,
     pub net_status: ResMut<'w, kuluu_render::hud::network_status::NetStatusVisible>,
     pub audio_mute: ResMut<'w, kuluu_render::audio::AudioMuteState>,
@@ -511,7 +521,6 @@ pub(crate) fn text_input_system(
                     kuluu_render::EnhancedGraphicsOwners::of(
                         slash_writers.graphics_owners.as_deref(),
                     ),
-                    &mut slash_writers.status_page,
                     &mut slash_writers.hud_panels,
                     &mut slash_writers.net_status_visible,
                     &mut slash_writers.audio_mute,
@@ -2151,7 +2160,6 @@ pub fn mouse_nav_dispatch_system(
                 &mut keybinds_state,
                 &mut menu_writers.graphics,
                 kuluu_render::EnhancedGraphicsOwners::of(menu_writers.graphics_owners.as_deref()),
-                &mut menu_writers.status_page,
                 &mut menu_writers.hud_panels,
                 &mut menu_writers.net_status,
                 &mut menu_writers.audio_mute,

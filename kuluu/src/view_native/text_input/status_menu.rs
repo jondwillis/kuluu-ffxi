@@ -1,0 +1,257 @@
+use super::*;
+
+use kuluu_render::hud::status_panel::{
+    play_time_chat_line, status_entry_dimmed, StatusEntryKind, StatusPageOpen, STATUS_ENTRIES,
+};
+
+/// Owns confirm on the Status list and the Currencies lists, by key and by
+/// row click, and the Escape that closes an open Status page first. The
+/// shared menu keeps cursor movement and the Escape that pops a level. The
+/// HUD keeps [`StatusPageOpen`]; `StatusPresentationPlugin` draws it.
+/// Without this plugin the Status rows confirm nothing.
+pub struct StatusMenuPlugin;
+
+impl Plugin for StatusMenuPlugin {
+    fn build(&self, app: &mut App) {
+        use crate::view_native::{input::handle_input_system, AppPhase};
+        app.init_resource::<MenuConfirmOwners>()
+            .init_resource::<StatusPageOpen>()
+            .add_message::<kuluu_render::hud::menu::MenuRowActivated>()
+            .add_systems(
+                Update,
+                status_menu_input_system
+                    .after(handle_input_system)
+                    .before(super::text_input_system)
+                    .before(super::mouse_nav_dispatch_system)
+                    .run_if(in_state(AppPhase::InGame)),
+            );
+        app.world_mut()
+            .resource_mut::<MenuConfirmOwners>()
+            .register(owns_status_menu);
+    }
+}
+
+fn owns_status_menu(kind: MenuKind) -> bool {
+    matches!(kind, MenuKind::Status | MenuKind::Currencies { .. })
+}
+
+fn status_menu_input_system(
+    mut events: KeyEventStreams,
+    mut clicks: MessageReader<kuluu_render::hud::menu::MenuRowActivated>,
+    bindings: Res<Bindings>,
+    mut mode: ResMut<InputMode>,
+    mut page: ResMut<StatusPageOpen>,
+    mut scene_state: ResMut<SceneState>,
+    mut claims: ResMut<WorldKeyClaims>,
+) {
+    let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
+    let keys: Vec<Key> = events
+        .keyboard
+        .read()
+        .chain(pad_synth.iter())
+        .filter(|ev| ev.state == ButtonState::Pressed)
+        .map(|ev| ev.logical_key.clone())
+        .collect();
+    let clicked: Vec<usize> = clicks.read().map(|ev| ev.slot).collect();
+    let InputMode::Menu(stack) = &mut *mode else {
+        return;
+    };
+    for key in keys {
+        if status_menu_key(&key, &bindings, stack, &mut page, &mut scene_state) {
+            claims.claim(&key);
+        }
+    }
+    for slot in clicked {
+        let Some(level) = stack.current_mut().filter(|l| owns_status_menu(l.kind)) else {
+            continue;
+        };
+        level.cursor = slot;
+        confirm_status_row(stack, &mut page, &mut scene_state);
+    }
+}
+
+/// One key on the Status or Currencies list. Returns whether it was used.
+fn status_menu_key(
+    key: &Key,
+    bindings: &Bindings,
+    stack: &mut MenuStack,
+    page: &mut StatusPageOpen,
+    scene_state: &mut SceneState,
+) -> bool {
+    let Some(kind) = stack.current().map(|l| l.kind) else {
+        return false;
+    };
+    if !owns_status_menu(kind) {
+        return false;
+    }
+    if bindings.matches_logical(Action::NavConfirm, key) {
+        confirm_status_row(stack, page, scene_state);
+        return true;
+    }
+    // Escape closes only the open page; the Status list keeps the cursor
+    // (docs/status-sidebar-observations.json). Otherwise the shared menu pops.
+    kind == MenuKind::Status
+        && bindings.matches_logical(Action::NavCancel, key)
+        && std::mem::take(page) != StatusPageOpen::None
+}
+
+/// Currency rows are read-only (zdd92 frames c000-c105). A dim Status row
+/// does nothing and logs nothing; the cursor stays (kuluu-next-zdd.9,
+/// artifacts/zdd9-status-20261030 frames 29-31).
+fn confirm_status_row(
+    stack: &mut MenuStack,
+    page: &mut StatusPageOpen,
+    scene_state: &mut SceneState,
+) {
+    let Some((MenuKind::Status, cursor)) = stack.current().map(|l| (l.kind, l.cursor)) else {
+        return;
+    };
+    let Some(entry) = STATUS_ENTRIES.get(cursor) else {
+        return;
+    };
+    if status_entry_dimmed(entry, &scene_state.snapshot) {
+        return;
+    }
+    match entry.kind {
+        StatusEntryKind::Profile => *page = StatusPageOpen::Profile,
+        // The panel opens beside the list; Status keeps the cursor
+        // (kuluu-next-vgn, artifacts/vgn-status-20261030 frames 07-11).
+        StatusEntryKind::JobLevels => *page = StatusPageOpen::JobLevels,
+        // zdd9 frames 02-03, 12-13: the skill panels open like Job Levels.
+        StatusEntryKind::CombatSkill => *page = StatusPageOpen::CombatSkills,
+        StatusEntryKind::CraftSkill => *page = StatusPageOpen::CraftSkills,
+        // zdd92 frames c000, d000: the lists open over the left panel; any
+        // Status page closes (zdd9 frame 15).
+        StatusEntryKind::Currencies | StatusEntryKind::Currencies2 => {
+            let list = if entry.kind == StatusEntryKind::Currencies2 {
+                2
+            } else {
+                1
+            };
+            *page = StatusPageOpen::None;
+            stack.push(MenuKind::Currencies { page: list });
+        }
+        StatusEntryKind::PlayTime => {
+            let line = play_time_chat_line(&scene_state.snapshot);
+            push_system_chat_line(scene_state, line);
+        }
+        // Always dim; handled above.
+        StatusEntryKind::MasterLevels
+        | StatusEntryKind::MeritPoints
+        | StatusEntryKind::JobPoints
+        | StatusEntryKind::AlterEgoPoints => {}
+        StatusEntryKind::MagicSkill | StatusEntryKind::Unity => {
+            push_system_chat_line(
+                scene_state,
+                format!("[menu] {} — not yet decoded", entry.label),
+            );
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn status_at(kind: StatusEntryKind) -> MenuStack {
+        let row = STATUS_ENTRIES.iter().position(|e| e.kind == kind).unwrap();
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Status);
+        stack.current_mut().unwrap().cursor = row;
+        stack
+    }
+
+    fn press(
+        key: Key,
+        stack: &mut MenuStack,
+        page: &mut StatusPageOpen,
+        scene: &mut SceneState,
+    ) -> bool {
+        let bindings = kuluu_render::keybinds::presets::compact1();
+        status_menu_key(&key, &bindings, stack, page, scene)
+    }
+
+    /// kuluu-next-vgn, zdd9 02-03 and 12-13: the panel rows open their page
+    /// beside the list with the cursor kept; Escape closes only the page and
+    /// leaves the pop to the shared menu.
+    #[test]
+    fn panel_rows_open_their_page_and_escape_closes_it_first() {
+        for (kind, want) in [
+            (StatusEntryKind::Profile, StatusPageOpen::Profile),
+            (StatusEntryKind::JobLevels, StatusPageOpen::JobLevels),
+            (StatusEntryKind::CombatSkill, StatusPageOpen::CombatSkills),
+            (StatusEntryKind::CraftSkill, StatusPageOpen::CraftSkills),
+        ] {
+            let mut stack = status_at(kind);
+            let mut page = StatusPageOpen::None;
+            let mut scene = SceneState::default();
+            assert!(press(Key::Enter, &mut stack, &mut page, &mut scene));
+            assert_eq!(page, want);
+            assert!(press(Key::Enter, &mut stack, &mut page, &mut scene));
+            assert_eq!(page, want, "no toggle");
+            assert!(press(Key::Escape, &mut stack, &mut page, &mut scene));
+            assert_eq!(page, StatusPageOpen::None);
+            assert_eq!(stack.current().unwrap().kind, MenuKind::Status);
+            assert!(
+                !press(Key::Escape, &mut stack, &mut page, &mut scene),
+                "shared pop"
+            );
+            assert!(scene.local_toasts.is_empty(), "no chat line");
+        }
+    }
+
+    /// zdd92 c000, d000: the currency rows open their lists and close any
+    /// page; Enter in a list is inert.
+    #[test]
+    fn currency_rows_open_their_lists_and_enter_there_is_inert() {
+        for (kind, list) in [
+            (StatusEntryKind::Currencies, 1),
+            (StatusEntryKind::Currencies2, 2),
+        ] {
+            let mut stack = status_at(kind);
+            let mut page = StatusPageOpen::JobLevels;
+            let mut scene = SceneState::default();
+            press(Key::Enter, &mut stack, &mut page, &mut scene);
+            assert_eq!(
+                stack.current().unwrap().kind,
+                MenuKind::Currencies { page: list }
+            );
+            assert_eq!(page, StatusPageOpen::None);
+            assert!(press(Key::Enter, &mut stack, &mut page, &mut scene));
+            assert_eq!(
+                stack.current().unwrap().kind,
+                MenuKind::Currencies { page: list }
+            );
+        }
+    }
+
+    /// zdd9 29-31: Enter on a dim row does nothing, with no chat line.
+    #[test]
+    fn dim_rows_are_inert_on_enter() {
+        for kind in [
+            StatusEntryKind::MasterLevels,
+            StatusEntryKind::MeritPoints,
+            StatusEntryKind::JobPoints,
+            StatusEntryKind::AlterEgoPoints,
+        ] {
+            let mut stack = status_at(kind);
+            let mut page = StatusPageOpen::None;
+            let mut scene = SceneState::default();
+            press(Key::Enter, &mut stack, &mut page, &mut scene);
+            assert_eq!(stack.current().unwrap().kind, MenuKind::Status, "{kind:?}");
+            assert_eq!(page, StatusPageOpen::None, "{kind:?}");
+            assert!(scene.local_toasts.is_empty(), "{kind:?}");
+        }
+    }
+
+    /// Play Time prints one chat line and opens nothing.
+    #[test]
+    fn play_time_prints_one_line() {
+        let mut stack = status_at(StatusEntryKind::PlayTime);
+        let mut page = StatusPageOpen::None;
+        let mut scene = SceneState::default();
+        press(Key::Enter, &mut stack, &mut page, &mut scene);
+        assert_eq!(scene.local_toasts.len(), 1);
+        assert_eq!(page, StatusPageOpen::None);
+    }
+}
