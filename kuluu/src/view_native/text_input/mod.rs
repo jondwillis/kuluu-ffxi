@@ -319,6 +319,22 @@ use kuluu_session::state::{ActionKind, AgentCommand, CheckKind, ReqLogoutKind};
 #[derive(Resource, Default)]
 pub struct WorldKeyClaims(Vec<Key>);
 
+/// Menu kinds whose confirm a feature plugin owns. The shared pointer
+/// dispatch leaves a row click on one of them to that plugin, which also
+/// claims the confirm key through [`WorldKeyClaims`].
+#[derive(Resource, Default)]
+pub struct MenuConfirmOwners(Vec<fn(MenuKind) -> bool>);
+
+impl MenuConfirmOwners {
+    pub fn register(&mut self, owns: fn(MenuKind) -> bool) {
+        self.0.push(owns);
+    }
+
+    pub fn owns(&self, kind: MenuKind) -> bool {
+        self.0.iter().any(|owns| owns(kind))
+    }
+}
+
 impl WorldKeyClaims {
     pub fn claim(&mut self, key: &Key) {
         self.0.push(key.clone());
@@ -2096,6 +2112,7 @@ pub fn mouse_nav_dispatch_system(
     mut scene_state: ResMut<SceneState>,
     mut menu_writers: MenuConfirmWriters,
     dynamic_menu: Res<kuluu_render::hud::menu::DynamicMenu>,
+    confirm_owners: Option<Res<MenuConfirmOwners>>,
 ) {
     let current_target = target.id;
     let self_pos = scene_state.snapshot.self_pos.pos;
@@ -2109,6 +2126,11 @@ pub fn mouse_nav_dispatch_system(
         if let InputMode::Menu(stack) = &mut *mode {
             if menu_writers.provider_menu.pointer(stack, ev.provider) {
                 continue;
+            }
+            if let (Some(owners), Some(level)) = (confirm_owners.as_deref(), stack.current()) {
+                if owners.owns(level.kind) {
+                    continue;
+                }
             }
             // A click drops the cursor on the clicked row of the current level,
             // then confirms — same as pressing Enter there.
