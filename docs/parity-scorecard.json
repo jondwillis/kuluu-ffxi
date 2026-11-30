@@ -2508,7 +2508,7 @@
    "family": "unsurveyed",
    "scenario": "Obtain lines for Judge's bow and arrows: log name and plural",
    "status": "different",
-   "bead": "kuluu-next-vvao",
+   "bead": "kuluu-next-f6s0.55",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh65 vs nat-sh65, Kuluu build 29e27e452c081f50, West Ronfaure, Judge's bow",
    "reason_class": "needs-fix",
    "reason": "Reference obtain lines use the log name and plural by count; Kuluu prints the menu name with no plural for Judge's bow and arrows.",
@@ -6289,11 +6289,10 @@
   {
    "family": "chat",
    "scenario": "Obtain lines: item name form and plural",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vvao",
-   "evidence": "Survey trials ref-sh5 and nat-sh5, 2026-11-12, November build (kuluu-next-vvao)",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints 'You obtain 3 wind crystals!' and 'Obtained: Willow fishing rod.'; Kuluu prints 'You obtain 3 Wind Crystal!' and 'Obtained: Willow Fishing Rod.'.",
+   "evidence": "Survey trials ref-sh5 and nat-sh5, 2026-11-12, November build (kuluu-next-vvao) (reference); Kuluu f5b2017e artifacts/landed-3cb8/w10/ (!additem lines); Kuluu 75a6b9e7 artifacts/vvao-3cb8/ (messageSpecial staging)",
+   "reason": "Re-trial: 'You obtain 2 lightning crystals!', 'You obtain 12 little worms!' and 'Obtained: Willow fishing rod.' use the log name and plural by count, item in the item colour, as the reference.",
    "identity": "november"
   },
   {
@@ -9258,11 +9257,10 @@
   {
    "family": "items",
    "scenario": "Obtain line item name form (Warp ring)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vvao",
-   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p30-rare-crop.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference 'Warp ring', Kuluu 'Warp Ring'.",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p30-rare-crop.png (reference); Kuluu 75a6b9e7 artifacts/vvao-3cb8/ (messageSpecial staging)",
+   "reason": "Re-trial: 'Obtained: Warp ring.' as the reference.",
    "identity": "november"
   },
   {
@@ -9284,11 +9282,10 @@
   {
    "family": "items",
    "scenario": "Temporary item obtain lines",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vvao",
-   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p44-temp-crop.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 'Bottle of Gnostics Drink' and '3 Potion' vs reference 'Bottle of gnostic's drink' and '3 potions'.",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p44-temp-crop.png (reference); Kuluu f5b2017e artifacts/landed-3cb8/w10/ (!additem lines); Kuluu 75a6b9e7 artifacts/vvao-3cb8/ (messageSpecial staging)",
+   "reason": "Re-trial: 'Obtained: Bottle of gnostic's drink.' and 'You obtain 3 potions!' as the reference.",
    "identity": "november"
   },
   {
@@ -9337,7 +9334,7 @@
    "family": "items",
    "scenario": "Use an item: obtain line name form for a count",
    "status": "different",
-   "bead": "kuluu-next-vvao",
+   "bead": "kuluu-next-f6s0.55",
    "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh75 vs nat-sh75, Kuluu build a08da4911dfeb766, Hatchling Shield; user recording 2026-11-14",
    "reason_class": "needs-fix",
    "reason": "Reference prints 'You obtain 6 servings of salmon eggs!' (log name, plural); Kuluu prints the menu-form name without the plural.",
@@ -9544,7 +9541,7 @@
    "family": "combat",
    "scenario": "Treasure casket take result line",
    "status": "different",
-   "bead": "kuluu-next-vvao",
+   "bead": "kuluu-next-f6s0.55",
    "evidence": "artifacts/parity-survey-61fc/w5/pairs/k33-crop.png",
    "reason_class": "needs-fix",
    "reason": "Reference item name form lower case (flask of eye drops); Kuluu title case (Bottle of Apple Juice).",
@@ -9571,11 +9568,10 @@
   {
    "family": "npc",
    "scenario": "Treasure chest without a key: locked line",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vvao",
-   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p122-chestnokey.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference 'with a Ranperre chest key.'; Kuluu 'with  Ranperre Chest Key.'",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p122-chestnokey.png (reference); Kuluu 75a6b9e7 artifacts/vvao-3cb8/ (messageSpecial staging)",
+   "reason": "Re-trial: 'This chest is locked. It can be opened with a Ranperre chest key.' with one space and the article, as the reference.",
    "identity": "november"
   },
   {
@@ -10148,12 +10144,11 @@
   {
    "family": "content",
    "scenario": "Seasonal event NPCs: Egg Hunt egg receipt line uses the log name ('Obtained: \"L\" egg.')",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vvao",
-   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/eg9.png",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/eg9.png (reference); Kuluu 75a6b9e7 artifacts/vvao-3cb8/ (messageSpecial staging)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prints the menu name 'S Egg' where the reference prints the log form '\"L\" egg'."
+   "reason": "Re-trial: 'Obtained: \"M\" egg.' uses the log form, as the reference '\"L\" egg'."
   },
   {
    "family": "content",
@@ -10339,7 +10334,7 @@
    "family": "content",
    "scenario": "Synergy furnace: End synergy completion and retrieval lines (Smooth synergizing! A galley kitchen ..., You remove a galley kitchen from the furnace.)",
    "status": "different",
-   "bead": "kuluu-next-vvao",
+   "bead": "kuluu-next-f6s0.55",
    "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/se4-crop.png artifacts/parity-survey-61fc/w16/pairs/se6.png",
    "identity": "november",
    "reason_class": "needs-fix",
@@ -10448,12 +10443,11 @@
   {
    "family": "activities",
    "scenario": "Chocobo digging: item found",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vvao",
-   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/dig-found.png, artifacts/parity-survey-61fc/w8/pairs/dg1.png, artifacts/parity-survey-61fc/w8/ref-chatlog-dig.json, artifacts/parity-survey-61fc/w8/nat-chatlog-dig.json",
+   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/dig-found.png, artifacts/parity-survey-61fc/w8/pairs/dg1.png, artifacts/parity-survey-61fc/w8/ref-chatlog-dig.json, artifacts/parity-survey-61fc/w8/nat-chatlog-dig.json (reference); Kuluu 75a6b9e7 artifacts/vvao-3cb8/ (messageSpecial staging)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Both typed /dig with Gysahl Greens. Reference outdoors at !pos -385 -19 -214 100 displayed 'Obtained: Little worm.'; Kuluu displayed 'Obtained: Little Worm.' in a different gatehouse fixture. This compares wording only; same-location success remains to be paired. The reference gatehouse refusal is tracked separately."
+   "reason": "Re-trial: 'Obtained: Little worm.' through the zone ITEM_OBTAINED message, as the reference dig line."
   },
   {
    "family": "activities",
@@ -13389,11 +13383,10 @@
   {
    "family": "craft",
    "scenario": "Fishing: catch and release item wording",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vvao",
-   "evidence": "artifacts/parity-survey-e366p/b18/fishloop-ref.log, fishloop-nat.log, ref-chatlog-b18.json, nat-chatlog-b18.json; ref2 and nat2 identities",
-   "reason": "Both catch and add the item ('caught a rusty subligar!' identical; reference hasItem true; Kuluu inventory slot update). Item name forms differ: reference 'caught a pair of rusty leggings!', Kuluu 'caught  Rusty Leggings!' (double space, no article, capitalised); release line 'the rusty bucket' vs 'the Rusty Bucket'.",
-   "reason_class": "needs-fix",
+   "evidence": "artifacts/parity-survey-e366p/b18/fishloop-ref.log, fishloop-nat.log, ref-chatlog-b18.json, nat-chatlog-b18.json; ref2 and nat2 identities (reference); Kuluu 75a6b9e7 artifacts/vvao-3cb8/ (messageSpecial staging); Kuluu c4eb5aab artifacts/vvao-3cb8/v2/",
+   "reason": "Re-trial: catch, cannot-carry and release lines use the log name with its article ('a pair of rusty leggings', 'the rusty bucket'), single spaced, as the reference forms.",
    "identity": "november"
   },
   {
@@ -16700,12 +16693,11 @@
   {
    "family": "auction",
    "scenario": "Auction Bid item list: yellow row emphasis",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.41.1",
-   "evidence": "docs/craft-commerce-paired-observations-20261128.json case auction-sort; artifacts/survey-8409-j/cases/ah-reenter, ah-byres-pages.png",
+   "evidence": "artifacts/ref-3cb8/yellow/frames (reference WHM99, WAR99, WHM51, WHM52, fishing gear; implement-3cb8-ref2); Kuluu 75a6b9e7 artifacts/56mk-3cb8/kuluu-f4/ whm99-*, war99-*, fish-*; Kuluu c4eb5aab kuluu-f5/",
    "identity": "november",
-   "reason": "Reference draws some Body rows in yellow (R.K. Cloak +2/+1, Ryl.Kgt. Cloak, Ryl.Kgt. Aketon, Silk Cloak +1, Gaia Doublet, Silk Cloak); Kuluu draws all rows white. The reference conveys per-row state through colour that Kuluu omits, and no Kuluu intent covers it, so this is needs-fix. Implementation first qualifies the condition (for example stock on sale or equippability for the character) from the reference list renderer or a paired variant fixture.",
-   "reason_class": "needs-fix"
+   "reason": "Re-trial: the same rows draw yellow for WHM99 and WAR99, worn items draw the mint (183,255,228), stack rows stay pink, as in the reference."
   },
   {
    "family": "auction",
