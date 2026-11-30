@@ -133,6 +133,11 @@ pub fn sync_client_options(
     mut res: ResMut<OptionStoreRes>,
 ) {
     let Some(id) = consumers.char_id() else {
+        // Logged out: the next login, even of the same character, reloads
+        // its options. The roster resets in-memory state such as the chat
+        // timestamp, which the saved file still holds.
+        res.loaded = OptionLoad::Idle;
+        res.saved = None;
         return;
     };
     let current = match res.loaded {
@@ -149,6 +154,7 @@ pub fn sync_client_options(
                 // A character without an entry starts from the first states,
                 // not from the options of the character before it.
                 consumers.restore(&mut options, &saved.unwrap_or_default());
+                consumers.reset_login_state(&mut options);
                 res.loaded = OptionLoad::Loaded(id);
                 res.saved = Some(consumers.kept(&options));
             }
@@ -331,6 +337,52 @@ mod tests {
         second.update();
         assert!(second.world().resource::<OverheadNames>().shown);
         assert!(!second.world().resource::<ClientOptions>().get(Switch::BlockHelp));
+        std::fs::remove_file(&path).ok();
+    }
+
+    /// Logs the session out to the roster, then back in as `char_id`.
+    fn relog(app: &mut App, char_id: u32) {
+        app.world_mut().resource_mut::<SceneState>().snapshot.self_char_id = None;
+        app.world_mut().resource_mut::<SceneState>().chat_timestamp = ChatTimestamp::Off;
+        app.update();
+        app.world_mut().resource_mut::<SceneState>().snapshot.self_char_id = Some(char_id);
+        app.update();
+    }
+
+    /// The reference kept timestamps through /logout and showed names again.
+    #[test]
+    fn a_relog_keeps_the_timestamp_and_shows_names_again() {
+        let path = tmp_path();
+        let mut app = app(path.clone(), 7);
+        app.update();
+        send(&mut app, OptionCommand::Timestamp, "/timestamp");
+        let stamped = app.world().resource::<SceneState>().chat_timestamp;
+        assert_ne!(stamped, ChatTimestamp::Off);
+        send(&mut app, OptionCommand::Switch(Switch::Names), "/names off");
+        assert!(!app.world().resource::<OverheadNames>().shown);
+
+        relog(&mut app, 7);
+        assert_eq!(app.world().resource::<SceneState>().chat_timestamp, stamped);
+        assert!(app.world().resource::<OverheadNames>().shown);
+        std::fs::remove_file(&path).ok();
+    }
+
+    /// A second character on the same install neither inherits hidden names
+    /// nor the first character's timestamp.
+    #[test]
+    fn a_second_character_starts_with_names_and_its_own_timestamp() {
+        let path = tmp_path();
+        let mut app = app(path.clone(), 7);
+        app.update();
+        send(&mut app, OptionCommand::Timestamp, "/timestamp");
+        send(&mut app, OptionCommand::Switch(Switch::Names), "/names off");
+
+        relog(&mut app, 8);
+        assert!(app.world().resource::<OverheadNames>().shown);
+        assert_eq!(
+            app.world().resource::<SceneState>().chat_timestamp,
+            ChatTimestamp::Off
+        );
         std::fs::remove_file(&path).ok();
     }
 

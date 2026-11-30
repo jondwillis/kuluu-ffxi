@@ -399,6 +399,12 @@ impl OptionConsumers<'_> {
         }
     }
 
+    /// Shows overhead names again. The reference treats `/names` as state of
+    /// one login: a relog or another character starts with names shown.
+    pub fn reset_login_state(&mut self, options: &mut ClientOptions) {
+        self.write(options, Switch::Names, Switch::Names.initial());
+    }
+
     /// A switch's state, from its consumer where one is installed.
     pub fn switch(&mut self, options: &ClientOptions, switch: Switch) -> bool {
         self.read(options, switch)
