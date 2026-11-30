@@ -3950,16 +3950,17 @@ fn sub_particle_centres(
         .collect()
 }
 
-// The world offset of an authored sub-particle offset. The reference turns the offset by the
-// inverse game view rotation, which yields game-world axes, and then reads the result as a
-// camera-space vector. Game view axes are Bevy's with Z flipped (+Z ahead); game world axes are
-// Bevy's with Y and Z flipped (`mzb_to_bevy`). So the drift is neither fixed to the screen nor to
-// the world: an authored +Y falls down the screen and its sideways lean follows the camera yaw.
+// The world offset of an authored sub-particle offset. The reference adds R⁻¹·p to the
+// element's camera-space centre, with R the world-to-view rotation in game axes. Its view axes
+// are Bevy's camera axes (x right, y up, looking along -z; r26 read the live VIEW and
+// projection). Game world axes are Bevy's with Y and Z flipped (F, `mzb_to_bevy`, a half turn
+// about X). So R = cam_rot⁻¹·F, and the camera-space offset is R⁻¹·p = F·(cam_rot·p), which
+// cam_rot then turns into Bevy world axes. The drift is fixed neither to the screen nor to the
+// world: an authored +Y falls down the screen and its sideways lean follows the camera yaw
+// (docs/weather-flake-drift-observations-20261129.json).
 fn view_turned_offset(cam_rot: Quat, offset: Vec3) -> Vec3 {
-    let game_view_to_bevy = Vec3::new(1.0, 1.0, -1.0);
     let game_world_to_bevy = Vec3::new(1.0, -1.0, -1.0);
-    let game_world = (cam_rot * (offset * game_view_to_bevy)) * game_world_to_bevy;
-    cam_rot * (game_world * game_view_to_bevy)
+    cam_rot * ((cam_rot * offset) * game_world_to_bevy)
 }
 
 fn emit(g: &mut LiveGenerator, life_frames: f32) {
@@ -6645,11 +6646,139 @@ mod tests {
             (turn.inverse() * view_turned_offset(turn, snow) - snow).length() > 1e-3,
             "the drift is not fixed to the screen"
         );
+        // A level camera's game view rotation is its own inverse, so turning by it twice leaves
+        // the world direction fixed. Camera pitch breaks that symmetry.
         assert!(
             (view_turned_offset(turn, snow) - view_turned_offset(Quat::IDENTITY, snow)).length()
-                > 1e-3,
-            "the drift is not fixed to the world"
+                < 1e-6,
+            "a level camera keeps the drift fixed to the world"
         );
+        let pitch = Quat::from_rotation_x(-0.2);
+        assert!(
+            (view_turned_offset(turn * pitch, snow) - view_turned_offset(pitch, snow)).length()
+                > 1e-3,
+            "a pitched camera does not keep the drift fixed to the world"
+        );
+    }
+
+    // Beaucedine weat/snow `~1sn`'s authored sub-particle velocity, in game axes.
+    const AUTHORED_SNOW_VELOCITY: Vec3 = Vec3::new(-0.012, 0.015, 0.005);
+
+    // The reference view axes in game world axes (x, y down, z) for a camera at `azimuth` (atan2
+    // of the forward's game z over x) pitched `pitch` down: right, up and back, with right x up =
+    // back. These are the columns of the live r26 VIEW 3x3.
+    fn game_view_axes(azimuth: f32, pitch: f32) -> [Vec3; 3] {
+        let (sa, ca) = azimuth.sin_cos();
+        let (sp, cp) = pitch.sin_cos();
+        let right = Vec3::new(sa, 0.0, -ca);
+        let up = Vec3::new(sp * ca, -cp, sp * sa);
+        [right, up, right.cross(up)]
+    }
+
+    // The Bevy camera rotation with the same view axes: each axis with game Y and Z flipped.
+    fn camera_from_game_axes([right, up, back]: [Vec3; 3]) -> Quat {
+        let flip = Vec3::new(1.0, -1.0, -1.0);
+        Quat::from_mat3(&bevy::math::Mat3::from_cols(
+            right * flip,
+            up * flip,
+            back * flip,
+        ))
+    }
+
+    // The reference camera-space step: the authored vector turned by the inverse view rotation,
+    // which puts p.x, p.y and p.z on the view's right, up and back axes, and is then read as a
+    // camera-space vector.
+    fn reference_camera_space_step(axes: [Vec3; 3], p: Vec3) -> Vec3 {
+        axes[0] * p.x + axes[1] * p.y + axes[2] * p.z
+    }
+
+    // The screen step (x right, y down) of a point at camera-space `centre` moving by `step`.
+    fn projected_step(centre: Vec3, step: Vec3) -> Vec2 {
+        let screen = |v: Vec3| Vec2::new(v.x / -v.z, -v.y / -v.z);
+        screen(centre + step) - screen(centre)
+    }
+
+    // r26 read the default-camera VIEW live (burst snow-y5, row-major Direct3D rows). Kuluu's
+    // turned offset, taken back into camera axes, must equal R⁻¹·p for that exact matrix.
+    #[test]
+    fn view_turned_offset_matches_the_live_reference_view_matrix() {
+        let rows = [
+            Vec3::new(-0.111465, 0.348902, -0.930511),
+            Vec3::new(0.0, -0.936347, -0.351089),
+            Vec3::new(-0.993768, -0.0391343, 0.10437),
+        ];
+        // A row vector times VIEW gives view coordinates, so column j is view axis j.
+        let axes = [0, 1, 2].map(|j| Vec3::new(rows[0][j], rows[1][j], rows[2][j]));
+        let derived = game_view_axes((-6.4f32).to_radians(), 20.55f32.to_radians());
+        for (live, model) in axes.iter().zip(&derived) {
+            assert!((*live - *model).length() < 3e-3, "{live} against {model}");
+        }
+        let cam = camera_from_game_axes(axes);
+        let kuluu = cam.inverse() * view_turned_offset(cam, AUTHORED_SNOW_VELOCITY);
+        let reference = reference_camera_space_step(axes, AUTHORED_SNOW_VELOCITY);
+        assert!(
+            (kuluu - reference).length() < 1e-5,
+            "{kuluu} against {reference}"
+        );
+    }
+
+    // With the camera yawed 90 degrees either way at the default pitch, the authored snow step
+    // projects down the screen, leaning left at +90 and right at -90, along the inverse-view
+    // model's direction.
+    #[test]
+    fn sub_particle_drift_leans_opposite_ways_at_plus_and_minus_90_degrees() {
+        let pitch = 20.55f32.to_radians();
+        let centre = Vec3::new(0.0, 0.0, -10.0);
+        let mut leans = Vec::new();
+        for azimuth in [90.0f32, -90.0] {
+            let axes = game_view_axes(azimuth.to_radians(), pitch);
+            let cam = camera_from_game_axes(axes);
+            let kuluu = projected_step(
+                centre,
+                cam.inverse() * view_turned_offset(cam, AUTHORED_SNOW_VELOCITY),
+            );
+            let model = projected_step(
+                centre,
+                reference_camera_space_step(axes, AUTHORED_SNOW_VELOCITY),
+            );
+            assert!(
+                kuluu.y > 0.0,
+                "azimuth {azimuth}: falls down the screen: {kuluu}"
+            );
+            assert!(
+                kuluu.normalize().dot(model.normalize()) > 0.1f32.to_radians().cos(),
+                "azimuth {azimuth}: {kuluu} against {model}"
+            );
+            leans.push(kuluu.x);
+        }
+        assert!(
+            leans[0] < 0.0 && leans[1] > 0.0,
+            "left at +90, right at -90: {leans:?}"
+        );
+    }
+
+    // r26 measured the reference screen step of settled snow at the default pitch and five
+    // azimuths: 87.8, 115.9, 118.5, 76.3 and 55.9 degrees (x right, y down; the medians include
+    // the depth term away from the image centre). The turned offset must land within 10 degrees.
+    #[test]
+    fn sub_particle_drift_matches_the_reference_screen_direction_at_five_yaws() {
+        let pitch = 20.55f32.to_radians();
+        let cases = [
+            (-6.4f32, 87.8f32),
+            (41.6, 115.9),
+            (128.0, 118.5),
+            (-145.6, 76.3),
+            (-59.2, 55.9),
+        ];
+        for (azimuth, reference) in cases {
+            let cam = camera_from_game_axes(game_view_axes(azimuth.to_radians(), pitch));
+            let on_screen = cam.inverse() * view_turned_offset(cam, AUTHORED_SNOW_VELOCITY);
+            let measured = (-on_screen.y).atan2(on_screen.x).to_degrees();
+            assert!(
+                (measured - reference).abs() < 10.0,
+                "azimuth {azimuth}: {measured} against {reference}"
+            );
+        }
     }
 
     // The element spawns 10 units ahead of the camera and stays there. Its sub-particles are
@@ -13717,5 +13846,36 @@ mod tests {
         assert!((16.0..=22.0).contains(&depth_mean), "{summary}");
         assert!((12.5..=17.5).contains(&depth_median), "{summary}");
         assert!((0.13..=0.25).contains(&near), "{summary}");
+    }
+
+    // DAT 211 ships a keyframe named `snow` in both weat/snow and weat/bliz. The Blizzards veil
+    // (`~1s2`) and flakes (`~1s1`) must fade by weat/bliz's own track, (0.225, 0.1), (0.5445,
+    // 0.22), (1, 0). weat/snow's track peaks at 0.36 and has about twice the life-averaged
+    // alpha.
+    #[test]
+    fn real_dat_blizzards_elements_fade_by_their_own_container_track() {
+        let file = ffxi_dat::zone_dat::effective_zone_dat_file_id(Some(111), None).unwrap();
+        let Some(bytes) = crate::weather_particles::tests::zone_dat(file) else {
+            return;
+        };
+        let tree = ffxi_dat::chunk::walk_tree(&bytes);
+        let alpha_at = |tag: [u8; 4], name: [u8; 4], t: f32| {
+            let weat = crate::zone_clouds::find_weat_type(&tree, tag).expect("weat container");
+            let def = weat
+                .children
+                .iter()
+                .find(|c| c.chunk.name == name)
+                .and_then(|c| ParticleGeneratorDef::parse(c.chunk.data).ok().flatten())
+                .expect("generator");
+            let (_schedulers, assets, _cameras) = crate::scheduler_runtime::parse_action_tree(weat);
+            let g = live_scheduled(def, f32::MAX, &assets);
+            let track = g.tracks.alpha.as_ref().expect("alpha track resolves");
+            track.sample_from(t, Some(def.init_color[3]))
+        };
+        for name in [*b"~1s2", *b"~1s1"] {
+            assert!((alpha_at(*b"bliz", name, 0.225) - 0.1).abs() < 1e-4);
+            assert!((alpha_at(*b"bliz", name, 0.5445) - 0.22).abs() < 1e-4);
+        }
+        assert!((alpha_at(*b"snow", *b"~1sn", 0.225) - 0.36).abs() < 1e-4);
     }
 }
