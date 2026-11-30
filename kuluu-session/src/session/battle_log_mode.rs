@@ -7,8 +7,10 @@
 //! player 29; the player's own hit on another is 20 and the player's own
 //! miss 21; the player's HP recovery is 31. A status gain is 101 on the
 //! player and 111 on anyone else; a status end or wear-off is 191 for
-//! everyone (docs/status-message-observations.json). Lines between third
-//! parties and recovery of others were not observed and stay unclassified.
+//! everyone (docs/status-message-observations.json). The player's own
+//! training-regime rewards, "<player> obtains N gil." and "<player> obtains N
+//! tabs.", are 131. Lines between third parties and recovery of others were
+//! not observed and stay unclassified.
 
 use crate::state::{ChatChannel, ChatLine};
 
@@ -29,6 +31,10 @@ const MSG_STATUS_WEARS_OFF: u16 = 206;
 /// effect applied outside an action. Ids 205 and 266 share the wording but
 /// their modes were not observed.
 const MSG_STATUS_GAIN: u16 = 280;
+/// "<target> obtains N gil." after a training regime.
+const MSG_OBTAINS_GIL: u16 = 565;
+/// "<target> obtains N tabs. (Total: M)" after a training regime.
+const MSG_OBTAINS_TABS: u16 = 566;
 
 /// The mode of `/check` and `/checkparam` result lines, observed in the
 /// reference log whoever the target is.
@@ -54,6 +60,7 @@ pub(super) fn battle_log_mode(
     }
     let by_self = caster == self_id && !on_self;
     Some(match (message_num, on_self, by_self) {
+        (MSG_OBTAINS_GIL | MSG_OBTAINS_TABS, true, _) => 131,
         (MSG_STATUS_GAIN, true, _) => 101,
         (MSG_STATUS_GAIN, false, _) => 111,
         (MSG_STATUS_NO_LONGER | MSG_STATUS_WEARS_OFF, _, _) => 191,
@@ -105,6 +112,8 @@ mod tests {
         assert_eq!(mode(MSG_HIT, ME, MOB), Some(20));
         assert_eq!(mode(MSG_MISS, ME, MOB), Some(21));
         assert_eq!(mode(MSG_TIME_LEFT, ME, ME), Some(209));
+        assert_eq!(mode(MSG_OBTAINS_GIL, ME, ME), Some(131));
+        assert_eq!(mode(MSG_OBTAINS_TABS, ME, ME), Some(131));
     }
 
     #[test]
@@ -127,6 +136,7 @@ mod tests {
         assert_eq!(mode(MSG_HIT, ALLY, MOB), None, "third parties");
         assert_eq!(mode(MSG_RECOVER_HP, ME, ALLY), None, "recovery of others");
         assert_eq!(mode(6, ME, MOB), None, "another message");
+        assert_eq!(mode(MSG_OBTAINS_GIL, ALLY, ALLY), None, "another's reward");
         assert_eq!(
             battle_log_mode(MSG_HIT, MOB, 0, 0),
             None,

@@ -64,6 +64,17 @@ pub fn self_jobs(snap: &SceneSnapshot) -> Option<SelfJobs> {
     })
 }
 
+/// Whether the local player's K.O. is published.
+///
+/// The local player receives no 0x00D of its own, so its entity `hp_pct` changes only when
+/// CHAR_PC carries UPDATE_HP and can stay stale through a K.O. This reads the home point
+/// timer instead, which the CHAR_STATUS and LOGIN packets publish only at hpp 0
+/// (ffxi-proto/src/map.rs), or a zero HP in the local player's party row.
+pub fn self_knocked_out(snapshot: &SceneSnapshot) -> bool {
+    snapshot.death_homepoint_secs.is_some()
+        || resolve_self(&snapshot.party, snapshot.self_char_id).is_some_and(|m| m.hp_pct == 0)
+}
+
 pub fn resolve_self(party: &[PartyMember], self_char_id: Option<u32>) -> Option<&PartyMember> {
     if let Some(id) = self_char_id {
         if let Some(m) = party.iter().find(|m| m.id == id) {

@@ -491,6 +491,7 @@ const UNITY_TEXT_COLOR: Color = Color::srgb_u8(255, 255, 136);
 // the top to (255,255,170) at the base. Their bright pixels average about
 // (255,255,218); a flat (255,255,235) read as white beside them
 // (docs/slash-command-november-retrial-observations.json, mode_121_colour).
+// Mode 131 regime reward lines measure the same, (255,255,209) to (255,255,221).
 const ECHO_TEXT_COLOR: Color = Color::srgb_u8(255, 255, 218);
 // Baseline reference server message glyph cores measure about (206,108,255)
 // over the outdoor log (artifacts/nameplate-size-20261110/reference-v28-wrap/95-wrap.png,
@@ -519,7 +520,7 @@ fn game_message_color(log_mode: Option<u8>) -> Option<Color> {
         // read pure white (docs/status-message-observations.json).
         None | Some(9 | 101 | 111 | 142 | 157 | 191) => Color::WHITE,
         Some(10) => Color::srgb_u8(255, 184, 201),
-        Some(121 | 127 | 136 | 138) => ECHO_TEXT_COLOR,
+        Some(121 | 127 | 131 | 136 | 138) => ECHO_TEXT_COLOR,
         Some(123) => Color::srgb_u8(255, 127, 177),
         Some(122 | 141) => Color::srgb_u8(255, 255, 114),
         Some(200 | 209) => SERVER_MESSAGE_TEXT_COLOR,
