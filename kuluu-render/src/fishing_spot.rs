@@ -84,23 +84,44 @@ pub fn gate_from_snapshot(snapshot: &kuluu_snapshot::SceneSnapshot) -> FishingGa
     FishingGate::Ready
 }
 
-/// Fails open when the zone collision has not landed yet: a gate that refuses
-/// while the geometry loads would make fishing unusable right after a zone-in,
-/// and the server validates the spot regardless.
-#[cfg(not(target_arch = "wasm32"))]
+/// Ordering label for the eligibility writer. Menus and `/fish` read
+/// [`FishingSpot`] after it.
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct FishingEligibilitySet;
+
+/// The single writer of [`FishingSpot`]. The renderer root provides the
+/// resource, so consumers read the default `Busy` gate, never a stale
+/// `Ready`, when a host omits this plugin.
+pub struct FishingEligibilityPlugin;
+
+impl Plugin for FishingEligibilityPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<FishingSpot>()
+            .add_systems(Update, update_fishing_spot.in_set(FishingEligibilitySet));
+    }
+}
+
+/// Fails open while the zone collision has not landed: a gate that refused
+/// while the geometry loads would make fishing unusable right after a
+/// zone-in, and the server validates the spot regardless. The equipment and
+/// busy half still follows the snapshot then, so no earlier `Ready` survives
+/// a zone change.
 pub fn update_fishing_spot(
     state: Res<crate::snapshot::SceneState>,
-    geom: Res<crate::dat_mzb::MzbCollisionGeometry>,
+    #[cfg(not(target_arch = "wasm32"))] geom: Option<Res<crate::dat_mzb::MzbCollisionGeometry>>,
     mut spot: ResMut<FishingSpot>,
 ) {
-    use crate::combat_stance::heading_forward;
-    use crate::dat_mzb::facing_water;
-
     let snapshot = &state.snapshot;
+    #[allow(unused_mut)]
     let mut gate = gate_from_snapshot(snapshot);
-    if gate != FishingGate::Busy && geom.tri_count() > 0 {
+    #[cfg(not(target_arch = "wasm32"))]
+    if let Some(geom) = geom.filter(|g| g.tri_count() > 0) {
+        use crate::combat_stance::heading_forward;
+        use crate::dat_mzb::facing_water;
         let pos = crate::ffxi_to_bevy(snapshot.self_pos.pos);
-        if !facing_water(&geom, pos, heading_forward(snapshot.self_pos.heading)) {
+        if gate != FishingGate::Busy
+            && !facing_water(&geom, pos, heading_forward(snapshot.self_pos.heading))
+        {
             gate = FishingGate::NoWater;
         }
     }
@@ -230,5 +251,42 @@ mod tests {
                 "dry geometry takes precedence over missing equipment"
             );
         }
+    }
+
+    fn eligibility_app() -> App {
+        let mut app = App::new();
+        app.init_resource::<crate::snapshot::SceneState>()
+            .add_plugins(FishingEligibilityPlugin);
+        app
+    }
+
+    fn set_snapshot(app: &mut App, snapshot: SceneSnapshot) {
+        app.world_mut()
+            .resource_mut::<crate::snapshot::SceneState>()
+            .snapshot = snapshot;
+    }
+
+    /// Without zone collision the gate fails open on water but still follows
+    /// the snapshot, so a `Ready` does not outlive a busy state.
+    #[test]
+    fn the_writer_follows_the_snapshot_without_collision() {
+        let mut app = eligibility_app();
+        set_snapshot(&mut app, rigged());
+        app.update();
+        assert_eq!(app.world().resource::<FishingSpot>().0, FishingGate::Ready);
+
+        set_snapshot(&mut app, SceneSnapshot::default());
+        app.update();
+        assert_eq!(app.world().resource::<FishingSpot>().0, FishingGate::NoRod);
+    }
+
+    /// A host without the plugin reads the default gate, which never offers
+    /// fishing.
+    #[test]
+    fn an_omitted_writer_leaves_the_default_busy_gate() {
+        let mut app = App::new();
+        app.init_resource::<FishingSpot>();
+        app.update();
+        assert!(!app.world().resource::<FishingSpot>().0.is_ready());
     }
 }
