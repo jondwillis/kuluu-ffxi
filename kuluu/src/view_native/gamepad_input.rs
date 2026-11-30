@@ -10,6 +10,41 @@ use bevy::input::gamepad::GamepadButton;
 use kuluu_render::keybinds::pad::apply_stick_deadzone;
 use kuluu_render::{Action, Bindings, InputMode, PadAction, PadBindings};
 
+/// Owns gamepad device selection, stick and button reading, launcher
+/// navigation from the pad, and release of held pad state when play ends.
+///
+/// The bootstrap registers [`PadStickIntent`], [`PadPressed`] and
+/// [`PadKeyEvent`] as contracts, because keyboard and menu consumers read
+/// them whether or not a pad is in use. Omitting this plugin leaves them at
+/// rest.
+pub struct GamepadInputPlugin;
+
+impl Plugin for GamepadInputPlugin {
+    fn build(&self, app: &mut App) {
+        use super::AppPhase;
+        app.init_resource::<PrimaryGamepad>()
+            .init_resource::<PadStickIntent>()
+            .init_resource::<PadPressed>()
+            .add_message::<PadKeyEvent>()
+            .add_systems(
+                PreUpdate,
+                track_primary_gamepad_system.before(bevy::input::InputSystems),
+            )
+            .add_systems(
+                Update,
+                gamepad_launcher_nav_system.run_if(in_state(AppPhase::Launcher)),
+            )
+            // After InputSystems, which refreshes the Gamepad components.
+            .add_systems(
+                PreUpdate,
+                (gamepad_stick_system, gamepad_action_system)
+                    .after(bevy::input::InputSystems)
+                    .run_if(in_state(AppPhase::InGame)),
+            )
+            .add_systems(OnExit(AppPhase::InGame), drain_pad_state);
+    }
+}
+
 /// Pins gamepad-reading systems to one physical device, rather than each
 /// calling `gamepads.iter().next()` independently. Steam Input can mirror one
 /// physical Deck controller as two simultaneous `Gamepad` entities (see the
@@ -693,6 +728,56 @@ mod tests {
             Some(Action::OpenChat)
         );
         assert_eq!(pad_action_effect(PadAction::OpenChat, false).key, None);
+    }
+
+    /// The plugin installs one owner of each gamepad system; without it the
+    /// pad contracts stay at rest and nothing reads a pad.
+    #[test]
+    fn the_plugin_owns_every_gamepad_system_once() {
+        use crate::view_native::AppPhase;
+        fn named(
+            app: &mut App,
+            schedule: impl bevy::ecs::schedule::ScheduleLabel,
+            name: &str,
+        ) -> usize {
+            app.world_mut().schedule_scope(schedule, |world, schedule| {
+                schedule.initialize(world).unwrap();
+                schedule
+                    .systems()
+                    .unwrap()
+                    .filter(|(_, system)| system.name().as_string().ends_with(name))
+                    .count()
+            })
+        }
+        let base = || {
+            let mut app = App::new();
+            app.add_plugins((MinimalPlugins, bevy::state::app::StatesPlugin))
+                .init_state::<AppPhase>();
+            app
+        };
+        let mut with = base();
+        with.add_plugins(GamepadInputPlugin);
+        assert_eq!(
+            named(&mut with, PreUpdate, "track_primary_gamepad_system"),
+            1
+        );
+        assert_eq!(named(&mut with, PreUpdate, "gamepad_stick_system"), 1);
+        assert_eq!(named(&mut with, PreUpdate, "gamepad_action_system"), 1);
+        assert_eq!(named(&mut with, Update, "gamepad_launcher_nav_system"), 1);
+        assert!(with.world().contains_resource::<PrimaryGamepad>());
+
+        let mut without = base();
+        without
+            .init_resource::<PadStickIntent>()
+            .init_resource::<PadPressed>()
+            .add_message::<PadKeyEvent>();
+        assert_eq!(named(&mut without, PreUpdate, "gamepad_stick_system"), 0);
+        without.update();
+        assert!(!without.world().contains_resource::<PrimaryGamepad>());
+        assert_eq!(
+            *without.world().resource::<PadStickIntent>(),
+            PadStickIntent::default()
+        );
     }
 
     fn connection_app() -> App {

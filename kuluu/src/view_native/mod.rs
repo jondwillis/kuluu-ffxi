@@ -743,29 +743,12 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     app.init_resource::<auto_target::AutoAttack>();
 
     app.insert_resource(crate::padbinds_store::load_or_default());
-    app.init_resource::<gamepad_input::PrimaryGamepad>();
-    app.init_resource::<gamepad_input::PadStickIntent>();
-    app.init_resource::<gamepad_input::PadPressed>();
-    app.add_message::<gamepad_input::PadKeyEvent>();
-    app.add_systems(
-        PreUpdate,
-        gamepad_input::track_primary_gamepad_system.before(bevy::input::InputSystems),
-    );
-    app.add_systems(
-        Update,
-        gamepad_input::gamepad_launcher_nav_system.run_if(in_state(AppPhase::Launcher)),
-    );
-    // .after(InputSystems): the Gamepad components are refreshed there.
-    app.add_systems(
-        PreUpdate,
-        (
-            gamepad_input::gamepad_stick_system,
-            gamepad_input::gamepad_action_system,
-        )
-            .after(bevy::input::InputSystems)
-            .run_if(in_state(AppPhase::InGame)),
-    );
-    app.add_systems(OnExit(AppPhase::InGame), gamepad_input::drain_pad_state);
+    // Pad intent contracts stay registered so keyboard and menu consumers
+    // work when GamepadInputPlugin is omitted.
+    app.init_resource::<gamepad_input::PadStickIntent>()
+        .init_resource::<gamepad_input::PadPressed>()
+        .add_message::<gamepad_input::PadKeyEvent>();
+    app.add_plugins(gamepad_input::GamepadInputPlugin);
 
     app.configure_sets(
         Update,
