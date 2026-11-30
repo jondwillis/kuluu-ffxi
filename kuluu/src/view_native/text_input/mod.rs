@@ -374,6 +374,7 @@ pub(crate) fn text_input_system(
     cutscene_mode: Res<kuluu_render::cutscene::CutsceneMode>,
 
     mut world_key_claims: ResMut<WorldKeyClaims>,
+    mut last_talk: Option<ResMut<kuluu_render::LastTalkTarget>>,
 ) {
     // Taken first so claims never outlive their frame.
     let claimed = std::mem::take(&mut world_key_claims.0);
@@ -436,7 +437,8 @@ pub(crate) fn text_input_system(
                     continue;
                 }
                 let can_fish = slash_writers.fishing_spot.0.is_ready();
-                if let Some(next) = handle_world_key(
+                let mut talked_to = None;
+                let next = handle_world_key(
                     &ev.logical_key,
                     ev.key_code,
                     events.held.as_deref(),
@@ -447,7 +449,14 @@ pub(crate) fn text_input_system(
                     can_fish,
                     &cmd_tx.0,
                     &scene_state,
-                ) {
+                    &mut talked_to,
+                );
+                if let Some(npc) = talked_to {
+                    let mut memory = kuluu_render::LastTalkTarget::default();
+                    let last = last_talk.as_deref_mut().unwrap_or(&mut memory);
+                    last.release_for_talk(npc, &mut target, &mut slash_writers.lock_on);
+                }
+                if let Some(next) = next {
                     *mode = next;
                 }
             }

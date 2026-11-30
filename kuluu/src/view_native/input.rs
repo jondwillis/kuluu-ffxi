@@ -113,6 +113,13 @@ pub struct DispatchLocals {
     zoom_neutral_latch: bool,
 }
 
+/// Target acquisition state: the Tab cycle history and the NPC a talk released.
+#[derive(SystemParam)]
+pub struct TargetAcquireParams<'w> {
+    tab_stack: ResMut<'w, TabCycleStack>,
+    last_talk: Option<ResMut<'w, kuluu_render::LastTalkTarget>>,
+}
+
 #[derive(SystemParam)]
 pub struct HudCaptureParams<'w> {
     pub hud_hidden: ResMut<'w, kuluu_render::hud_hide::HudHidden>,
@@ -741,7 +748,7 @@ pub fn handle_input_system(
     mut exit: MessageWriter<AppExit>,
     mut rest_stance: ResMut<kuluu_render::combat_stance::RestStance>,
     mut walk_mode: ResMut<kuluu_render::combat_stance::WalkMode>,
-    mut tab_stack: ResMut<TabCycleStack>,
+    mut acquire: TargetAcquireParams,
     mut hud_capture: HudCaptureParams,
     mut world_claim: ResMut<WorldInputClaim>,
     cutscene: Res<kuluu_render::cutscene::CutsceneMode>,
@@ -838,9 +845,20 @@ pub fn handle_input_system(
 
     let tab = just(Action::CycleTarget);
 
-    let enter_acquire = just(Action::ConfirmAction)
+    let mut enter_acquire = just(Action::ConfirmAction)
         && target.id.is_none()
         && !kuluu_render::hud::death_prompt::is_dead(&state);
+    // After a talk released the target, confirm selects that NPC again.
+    if enter_acquire && !target_pinned {
+        let reselect = acquire
+            .last_talk
+            .as_deref_mut()
+            .and_then(|last| last.take_reselect(&state.snapshot.entities));
+        if let Some(npc) = reselect {
+            target.id = Some(npc);
+            enter_acquire = false;
+        }
+    }
     if (tab || enter_acquire) && !target_pinned {
         if let Ok((camera, cam_t)) = cam_q.single() {
             let cam_global = GlobalTransform::from(*cam_t);
@@ -856,7 +874,7 @@ pub fn handle_input_system(
                 .collect();
 
             if let Some(next) = tab_cycle_next(
-                &mut tab_stack,
+                &mut acquire.tab_stack,
                 &state.snapshot.entities,
                 state.snapshot.self_pos.pos,
                 target.id,
