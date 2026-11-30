@@ -2352,7 +2352,7 @@
    "family": "social",
    "scenario": "Unity: directly replayed join dialogue and confirmation menu",
    "status": "different",
-   "bead": "kuluu-next-yxn4.4",
+   "bead": "kuluu-next-yxn4.54",
    "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/uj2.png uj16.png uj19.png uj21.png uj37.png",
    "identity": "november",
    "reason_class": "needs-fix",
@@ -2398,12 +2398,11 @@
   {
    "family": "social",
    "scenario": "Unity: accolade purchase confirmation plural alternative",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.4",
-   "evidence": "artifacts/parity-survey-61fc/w13/notes.md and pairs/um7.png, um8-crop.png",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md and pairs/um7.png, um8-crop.png (reference text); Kuluu c7589f8a (HEAD 32e0f548), baseline menu profile, 2026-11-30, artifacts/retrial-3cb8/event-text-2/ 83.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "The reference displays '10 accolades'. Kuluu leaves the plural alternative visible as '10 accolade[/s]'."
+   "reason": "Re-trial: '...it'll cost you 10 accolades.' resolves the plural, as the reference."
   },
   {
    "family": "social",
@@ -4999,12 +4998,11 @@
   {
    "family": "transport",
    "scenario": "Humilitie ferry estimate resolves the minutes plural alternative",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.4",
-   "evidence": "artifacts/parity-survey-61fc/w6/notes.md row 501, ref3/fe05.png and pairs/c-fe07n.png",
+   "evidence": "artifacts/parity-survey-61fc/w6/notes.md row 501, ref3/fe05.png and pairs/c-fe07n.png (reference text); Kuluu c7589f8a (HEAD 32e0f548), baseline menu profile, 2026-11-30, artifacts/retrial-3cb8/event-text-2/ 30.png, c30.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "The reference resolves the plural form. Kuluu shows an unresolved '[minute/minutes]' token. The two captures sample different timetable values."
+   "reason": "Re-trial: '(2 minutes in Earth time)' resolves the plural as the reference form; the numbers follow the clock."
   },
   {
    "family": "transport",
@@ -9963,11 +9961,10 @@
   {
    "family": "content",
    "scenario": "Testimony wear line '(2 uses remain.)'",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.4",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/ss8.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prints the raw choice '[use remains/uses remain]' and 'Summoners Testimony'.",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/ss8.png (reference text); Kuluu c7589f8a (HEAD 32e0f548), baseline menu profile, 2026-11-30, artifacts/retrial-3cb8/event-text-2/ 40.png",
+   "reason": "Re-trial: '(2 uses remain.)' and '(1 use remains.)' resolve as the reference, item name in the item colour.",
    "identity": "november"
   },
   {
@@ -10088,7 +10085,7 @@
    "family": "content",
    "scenario": "Mog Bonanza Moogle: greeting with the event name",
    "status": "different",
-   "bead": "kuluu-next-yxn4.4",
+   "bead": "kuluu-next-yxn4.53",
    "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/mb1.png mb3.png",
    "identity": "november",
    "reason_class": "needs-fix",
@@ -10098,7 +10095,7 @@
    "family": "content",
    "scenario": "Mog Bonanza Moogle: winning numbers list (Rank 1 \"001\", Rank 2 (last 2 digits) \"01\", Rank 3 (last 1 digits) \"0\")",
    "status": "different",
-   "bead": "kuluu-next-yxn4.4",
+   "bead": "kuluu-next-yxn4.53",
    "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/mb3.png",
    "identity": "november",
    "reason_class": "needs-fix",
@@ -10208,11 +10205,11 @@
    "family": "content",
    "scenario": "Magian Moogle first-visit introduction and 'Tackle the Trial of the Magians, kupo?' menu",
    "status": "different",
-   "bead": "kuluu-next-yxn4.4",
+   "bead": "kuluu-next-yxn4.41",
    "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/mgt6.png, artifacts/parity-survey-61fc/w8/ref-chatlog-magian.json, artifacts/parity-survey-61fc/w8/nat-chatlog-magian.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Thirteen dialogue lines match in text and order and Enter on the default choice gives the key item in both (the Kuluu menu frame was not captured); Kuluu prints '[his/her]' (yxn4.4) and 'Magian Trial Log' for the reference 'Magian trial log' key item (kuluu-next-0x8c.1)."
+   "reason": "Re-trial 2026-11-30 (Kuluu c7589f8a): the 13 lines and the menu match except 'found [his/her] way' (gender alternative, kuluu-next-yxn4.41)."
   },
   {
    "family": "content",
@@ -10225,12 +10222,11 @@
   {
    "family": "content",
    "scenario": "Synergy furnace: claim message (Synergy crucible set ... within 1 minute.)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.4",
-   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/sf2.png; Kuluu 3c362de9 artifacts/yxn4.12-retrial-c7a1/k1/sf-claim.png",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/sf2.png; Kuluu 3c362de9 artifacts/yxn4.12-retrial-c7a1/k1/sf-claim.png (reference text); Kuluu c7589f8a (HEAD 32e0f548), baseline menu profile, 2026-11-30, artifacts/retrial-3cb8/event-text-2/ 120.png, 121.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-11-23: the speaker prefix now matches ('Shadenative : ...'). Still different: Kuluu prints 'Synergy Crucible' (capitalised, key-item coloured) and 'minute[/s]' where the reference prints 'Synergy crucible' and 'minute' (event-text choice resolution, kuluu-next-yxn4.4)."
+   "reason": "Re-trial: '... initiate the synergy process within 1 minute.' with the key item named, as the reference."
   },
   {
    "family": "content",
@@ -10316,12 +10312,11 @@
   {
    "family": "content",
    "scenario": "Synergy furnace: number choices in synergy text ('3 portions of', '1 ponze of cinder')",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.4",
-   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/so2.png artifacts/parity-survey-61fc/w16/pairs/se4-crop.png",
+   "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/so2.png artifacts/parity-survey-61fc/w16/pairs/se4-crop.png (reference text); Kuluu c7589f8a (HEAD 32e0f548), baseline menu profile, 2026-11-30, artifacts/retrial-3cb8/event-text-2/ 120.png, 122.png, 124.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prints '[portion/portions]' and '[ponze/ponzes]' unresolved."
+   "reason": "Re-trial: '3 portions of', '1 ponze of cinder' and '2 ponzes' resolve as the reference."
   },
   {
    "family": "content",
@@ -13066,12 +13061,11 @@
   {
    "family": "vendor",
    "scenario": "Sparks of Eminence exchange: plural marker in the confirmation text",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.4",
-   "evidence": "artifacts/parity-survey-61fc/g5/notes.md",
+   "evidence": "artifacts/parity-survey-61fc/g5/notes.md (reference text); Kuluu c7589f8a (HEAD 32e0f548), baseline menu profile, 2026-11-30, artifacts/retrial-3cb8/event-text-2/ 51.png, 53.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prints 'expend 10 spark[/s] of eminence'. The reference resolves the alternative to '10 sparks'."
+   "reason": "Re-trial: 'Are you sure you want to expend 10 sparks of eminence on this?' matches the reference."
   },
   {
    "family": "vendor",
@@ -14421,7 +14415,7 @@
    "family": "transport",
    "scenario": "Port Jeuno Avijit: singular and plural minutes in the sailing estimates",
    "status": "different",
-   "bead": "kuluu-next-yxn4.4",
+   "bead": "kuluu-next-yxn4.54",
    "evidence": "docs/transport-paired-observations-20261128.json case port-jeuno-airship; artifacts/survey-8409-f/cases/pj/02-avijit",
    "identity": "november",
    "reason_class": "needs-fix",
@@ -14722,12 +14716,11 @@
   {
    "family": "transport",
    "scenario": "Port San d’Oria Louis: plural Earth minutes in the arrival forecast",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.4",
-   "evidence": "artifacts/port-timetables-568a/trial.json, simultaneous-timing.json and paired r-simultaneous.png/k-simultaneous.png.",
+   "evidence": "artifacts/port-timetables-568a/trial.json, simultaneous-timing.json and paired r-simultaneous.png/k-simultaneous.png. (reference text); Kuluu c7589f8a (HEAD 32e0f548), baseline menu profile, 2026-11-30, artifacts/retrial-3cb8/event-text-2/ 10.png, c10.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "The reference renders 4 minutes. Kuluu displays 4 [minute/minutes]."
+   "reason": "Re-trial: '(7 minutes in Earth time)' resolves the plural as the reference form; the numbers follow the clock."
   },
   {
    "family": "npc",
@@ -14769,12 +14762,11 @@
   {
    "family": "npc",
    "scenario": "Habitox’s character-age refusal resolves plural days",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.4",
-   "evidence": "artifacts/gobbie-box-568a/trial.json and r-age-final.png/k-age.png.",
+   "evidence": "artifacts/gobbie-box-568a/trial.json and r-age-final.png/k-age.png. (reference text); Kuluu c7589f8a (HEAD 32e0f548), baseline menu profile, 2026-11-30, artifacts/retrial-3cb8/event-text-2/ 02.png, c02.png",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "The reference renders 20 days. Kuluu leaves the literal 20 [day/days] alternative."
+   "reason": "Re-trial: 'You must wait another 14 days to perform that action.' resolves the plural as the reference form; the count follows character age."
   },
   {
    "family": "npc",
