@@ -435,23 +435,13 @@ impl Plugin for HudPlugin {
         // the drawn menu.
         app.add_systems(Update, menu::refresh_dynamic_menu_rows);
 
-        app.init_resource::<currencies::CurrencyViewport>()
-            .add_systems(
-                Update,
-                (
-                    currencies::update_currency_panel,
-                    currencies::update_currency_scrollbar,
-                )
-                    .chain(),
-            );
-
         app.add_systems(
             Update,
             (
                 check_view::update_check_view,
                 bazaar_view::update_bazaar_view,
                 bazaar_view::update_bazaar_scrollbar.after(bazaar_view::update_bazaar_view),
-                status_panel::update_status_page_panel,
+                // The Status menu state stays here; the panel draws from it.
                 status_panel::close_status_page_outside_status,
             ),
         );
@@ -502,8 +492,6 @@ pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut
         (
             check_view::spawn_check_view,
             bazaar_view::spawn_bazaar_view,
-            status_panel::spawn_status_page_panel,
-            currencies::spawn_currency_panel,
         ),
     );
     // Depends on `crate::minimap` (wasm-gated).

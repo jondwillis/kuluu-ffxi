@@ -10,10 +10,10 @@ use bevy::ecs::schedule::{InternedScheduleLabel, ScheduleLabel};
 use bevy::prelude::*;
 
 use crate::hud::{
-    auction, chat_mode_label, chat_panel, death_prompt, delivery, dialog, equipment_screen,
-    item_grid, item_screen, key_item_window, menu, menu_help_bar, navigation_hud, network_status,
-    party_frame, party_member_list, self_fishing, shop, status_ribbon, status_sidebar,
-    target_panel, treasure_roll, treasure_window, yes_no_prompt,
+    auction, chat_mode_label, chat_panel, currencies, death_prompt, delivery, dialog,
+    equipment_screen, item_grid, item_screen, key_item_window, menu, menu_help_bar, navigation_hud,
+    network_status, party_frame, party_member_list, self_fishing, shop, status_panel,
+    status_ribbon, status_sidebar, target_panel, treasure_roll, treasure_window, yes_no_prompt,
 };
 
 /// The HUD's panel and window presentation plugins, each spawning on one
@@ -53,6 +53,8 @@ impl PluginGroup for HudPresentationPlugins {
             .add(auction::AuctionPresentationPlugin::new(s))
             .add(menu::MainMenuPresentationPlugin::new(s))
             .add(item_grid::StackCountArtPlugin)
+            .add(status_panel::StatusPresentationPlugin::new(s))
+            .add(currencies::CurrencyPresentationPlugin::new(s))
             .add(self_fishing::FishingPresentationPlugin::new(s))
             .add(item_screen::ItemsWindowPlugin::new(s))
             .add(navigation_hud::NavigationHudPlugin::new(s))
@@ -109,8 +111,10 @@ mod tests {
     }
 
     /// Each member's spawn system, which exists only while it is enabled.
-    const SPAWNS: [&str; 11] = [
+    const SPAWNS: [&str; 13] = [
         "spawn_item_screen",
+        "spawn_status_page_panel",
+        "spawn_currency_panel",
         "spawn_main_menu",
         "spawn_fishing_hud",
         "spawn_auction_screen",
@@ -139,6 +143,8 @@ mod tests {
             }
         }
         without::<item_screen::ItemsWindowPlugin>("spawn_item_screen");
+        without::<status_panel::StatusPresentationPlugin>("spawn_status_page_panel");
+        without::<currencies::CurrencyPresentationPlugin>("spawn_currency_panel");
         without::<menu::MainMenuPresentationPlugin>("spawn_main_menu");
         without::<auction::AuctionPresentationPlugin>("spawn_auction_screen");
         without::<self_fishing::FishingPresentationPlugin>("spawn_fishing_hud");

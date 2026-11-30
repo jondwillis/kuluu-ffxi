@@ -221,6 +221,32 @@ pub struct StatusPageCell {
 
 /// Reference frames: a titled panel under the help bar, aligned with its
 /// text segment, beside the Status list (vgn 07; zdd9 03, 13).
+/// Draws the Status pages beside the Status list from [`StatusPageOpen`] and
+/// the snapshot. The HUD keeps the page selection, so omitting this plugin
+/// leaves the Status menu navigable without the side panel.
+pub struct StatusPresentationPlugin {
+    spawn_schedule: bevy::ecs::schedule::InternedScheduleLabel,
+}
+
+impl StatusPresentationPlugin {
+    /// `schedule` spawns the panel; the host despawns `InGameEntity` roots.
+    pub fn new(schedule: impl bevy::ecs::schedule::ScheduleLabel) -> Self {
+        Self {
+            spawn_schedule: schedule.intern(),
+        }
+    }
+}
+
+impl Plugin for StatusPresentationPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(self.spawn_schedule, spawn_status_page_panel)
+            .add_systems(
+                Update,
+                update_status_page_panel.after(close_status_page_outside_status),
+            );
+    }
+}
+
 pub fn spawn_status_page_panel(mut commands: Commands) {
     let (mut node, bg, border) = style::window_frame();
     node.flex_direction = FlexDirection::Column;
