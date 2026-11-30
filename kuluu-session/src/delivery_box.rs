@@ -11,12 +11,13 @@ use std::time::{Duration, Instant};
 use ffxi_proto::decode::PbxResult;
 use ffxi_proto::map::pbx;
 
-use crate::state::{DeliveryBoxNo, DeliveryBoxOp, DeliveryBoxUpdate, DeliveryItem};
+use crate::state::{DeliveryBoxNo, DeliveryBoxOp, DeliveryBoxUpdate, DeliveryItem, DeliverySale};
 
 /// What a [`PbxResult`] asks of the session: `sends` go out as 0x04D requests,
 /// `updates` fan out as [`AgentEvent::DeliveryBoxUpdated`], `notices` as system
-/// chat lines. `settled` marks the end of an auto-sequence (menu-driven flows
-/// re-render the box menu then).
+/// chat lines and `parcel_lines` as lines worded from the install. `settled`
+/// marks the end of an auto-sequence (menu-driven flows re-render the box menu
+/// then).
 ///
 /// [`AgentEvent::DeliveryBoxUpdated`]: crate::state::AgentEvent::DeliveryBoxUpdated
 #[derive(Debug, Default, PartialEq)]
@@ -24,7 +25,40 @@ pub struct PbxOutcome {
     pub sends: Vec<DeliveryBoxOp>,
     pub updates: Vec<(DeliveryBoxNo, DeliveryBoxUpdate)>,
     pub notices: Vec<String>,
+    pub parcel_lines: Vec<ParcelLine>,
     pub settled: bool,
+}
+
+/// What the player did with a Receive-box parcel.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ParcelAction {
+    Take,
+    Return,
+}
+
+/// The line a taken or returned parcel prints. The session words it from the
+/// install's system-message table (`ffxi_dat::sysmes::delivery`), which also
+/// colours the item name; [`Self::fallback_text`] serves an install without
+/// that table.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ParcelLine {
+    pub action: ParcelAction,
+    /// 0-based inbox slot.
+    pub slot: u8,
+    pub item: DeliveryItem,
+}
+
+impl ParcelLine {
+    pub fn fallback_text(&self) -> String {
+        let name = parcel_name(&self.item);
+        let slot = self.slot + 1;
+        match self.action {
+            ParcelAction::Take => format!("You take the {name} out of delivery slot {slot}."),
+            ParcelAction::Return => {
+                format!("You return the {name} in delivery slot {slot} to its sender.")
+            }
+        }
+    }
 }
 
 /// How long one Take may wait for its Accept → Get acknowledgements before a
@@ -221,14 +255,11 @@ impl DeliveryBoxSession {
                 // prints it here.
                 let item = item_of(r).or_else(|| self.cached_slot(slot));
                 if let Some(item) = item.filter(|_| box_no == DeliveryBoxNo::Incoming) {
-                    // Retail wording, observed on HorizonXI 2026-07-18: "You
-                    // take the <item> out of delivery slot <n>." — 1-based
-                    // slot (.agents/skills/retail-observe/references/2026-07-17-moghouse-menu.md).
-                    out.notices.push(format!(
-                        "You take the {} out of delivery slot {}.",
-                        parcel_name(&item),
-                        slot + 1,
-                    ));
+                    out.parcel_lines.push(ParcelLine {
+                        action: ParcelAction::Take,
+                        slot,
+                        item,
+                    });
                 }
                 self.set_slot(box_no, slot, None, &mut out);
                 out.settled = true;
@@ -236,11 +267,11 @@ impl DeliveryBoxSession {
             pbx::command::REJECT => {
                 let slot = r.post_work_no.max(0) as u8;
                 if let Some(item) = item_of(r).or_else(|| self.cached_slot(slot)) {
-                    out.notices.push(format!(
-                        "The {} was returned to {}.",
-                        parcel_name(&item),
-                        item.counterpart.as_deref().unwrap_or("its sender"),
-                    ));
+                    out.parcel_lines.push(ParcelLine {
+                        action: ParcelAction::Return,
+                        slot,
+                        item,
+                    });
                 }
                 self.set_slot(box_no, slot, None, &mut out);
                 out.settled = true;
@@ -372,6 +403,10 @@ fn item_of(r: &PbxResult) -> Option<DeliveryItem> {
         quantity: s.stack,
         counterpart: s.counterpart.clone(),
         stat: s.stat,
+        sale: (s.sold_item_no != 0).then_some(DeliverySale {
+            item_no: s.sold_item_no,
+            count: s.sold_count,
+        }),
     })
 }
 
@@ -516,7 +551,8 @@ mod tests {
         r.state = Some(PbxBoxState {
             stat: pbx::stat::INCOMING,
             counterpart: Some(from.to_string()),
-            item_sub_no: 0,
+            sold_item_no: 0,
+            sold_count: 0,
             item_no,
             kind: 0,
             stack,
@@ -626,6 +662,7 @@ mod tests {
             quantity: 1,
             counterpart: Some("Atti".into()),
             stat: pbx::stat::INCOMING,
+            sale: None,
         });
 
         assert_eq!(
@@ -654,10 +691,10 @@ mod tests {
         assert!(s.slots()[3].is_none(), "Get success empties the slot");
         assert!(out.settled);
         // Retail message shape: 1-based slot number.
-        assert!(out
-            .notices
-            .iter()
-            .any(|n| n.contains("You take") && n.ends_with("out of delivery slot 4.")));
+        assert_eq!(out.parcel_lines.len(), 1);
+        let line = &out.parcel_lines[0];
+        assert_eq!((line.action, line.slot), (ParcelAction::Take, 3));
+        assert!(line.fallback_text().ends_with("out of delivery slot 4."));
     }
 
     /// A gil parcel is one cell holding an amount, so the take line has to name
@@ -671,14 +708,19 @@ mod tests {
             quantity: 1_250_000,
             counterpart: Some("Oldman".into()),
             stat: pbx::stat::INCOMING,
+            sale: None,
         });
 
         let mut get = result(pbx::command::GET, DeliveryBoxNo::Incoming, pbx::result::OK);
         get.post_work_no = 0;
         let out = s.on_result(&get);
+        assert!(out.notices.is_empty());
         assert_eq!(
-            out.notices,
-            vec!["You take the 1,250,000 gil out of delivery slot 1.".to_string()]
+            out.parcel_lines
+                .iter()
+                .map(ParcelLine::fallback_text)
+                .collect::<Vec<_>>(),
+            ["You take the 1,250,000 gil out of delivery slot 1."]
         );
     }
 
@@ -693,12 +735,13 @@ mod tests {
             quantity: 1,
             counterpart: None,
             stat: pbx::stat::STAGED,
+            sale: None,
         });
         let mut get = result(pbx::command::GET, DeliveryBoxNo::Outgoing, pbx::result::OK);
         get.post_work_no = 0;
         let out = s.on_result(&get);
         assert!(s.slots()[0].is_none());
-        assert!(out.notices.is_empty());
+        assert!(out.notices.is_empty() && out.parcel_lines.is_empty());
     }
 
     /// Inventory-full Get (0xB9) keeps the slot and surfaces the retail error.
@@ -711,6 +754,7 @@ mod tests {
             quantity: 1,
             counterpart: None,
             stat: pbx::stat::INCOMING,
+            sale: None,
         });
 
         let mut get = result(
@@ -763,6 +807,7 @@ mod tests {
             quantity: 1,
             counterpart: Some("Atti".into()),
             stat: pbx::stat::SENT,
+            sale: None,
         });
 
         let mut check = result(
@@ -885,6 +930,7 @@ mod tests {
             quantity: 1,
             counterpart: None,
             stat: pbx::stat::INCOMING,
+            sale: None,
         });
         let out = s.on_result(&result(
             pbx::command::POST_CLOSE,
@@ -909,9 +955,73 @@ mod tests {
             let mut r = result(command, DeliveryBoxNo::Incoming, pbx::result::OK);
             r.post_work_no = i8::MAX;
             let out = s.on_result(&r);
-            assert!(out.notices.is_empty());
+            assert!(out.notices.is_empty() && out.parcel_lines.is_empty());
             assert!(s.slots().iter().all(Option::is_none));
         }
+    }
+
+    /// The reference printed "You return the antidote in delivery slot 3 to
+    /// its sender." after Return; it names neither sender nor recipient.
+    #[test]
+    fn a_returned_parcel_prints_the_return_line() {
+        let mut s = DeliveryBoxSession::default();
+        s.open = Some(DeliveryBoxNo::Incoming);
+        s.slots[2] = Some(DeliveryItem {
+            item_no: 4148,
+            quantity: 1,
+            counterpart: Some("Shadecheck".into()),
+            stat: pbx::stat::INCOMING,
+            sale: None,
+        });
+        let mut r = result(
+            pbx::command::REJECT,
+            DeliveryBoxNo::Incoming,
+            pbx::result::OK,
+        );
+        r.post_work_no = 2;
+        let out = s.on_result(&r);
+        assert!(s.slots()[2].is_none());
+        assert!(out.notices.is_empty());
+        let [line] = &out.parcel_lines[..] else {
+            panic!("one return line");
+        };
+        assert_eq!((line.action, line.slot), (ParcelAction::Return, 2));
+        assert_eq!(line.item.item_no, 4148);
+    }
+
+    /// An auction-proceeds parcel carries its sold item and count; any other
+    /// parcel carries none.
+    #[test]
+    fn auction_proceeds_keep_their_sale() {
+        let mut s = DeliveryBoxSession::default();
+        s.open = Some(DeliveryBoxNo::Incoming);
+        let mut r = with_item(
+            result(pbx::command::WORK, DeliveryBoxNo::Incoming, pbx::result::OK),
+            0,
+            ffxi_proto::map::GIL_ITEM_NO,
+            15,
+            "AH-Jeuno",
+        );
+        let state = r.state.as_mut().unwrap();
+        state.sold_item_no = 4148;
+        state.sold_count = 3;
+        s.on_result(&r);
+        assert_eq!(
+            s.slots()[0].as_ref().unwrap().sale,
+            Some(DeliverySale {
+                item_no: 4148,
+                count: 3
+            })
+        );
+        let r = with_item(
+            result(pbx::command::WORK, DeliveryBoxNo::Incoming, pbx::result::OK),
+            1,
+            ffxi_proto::map::GIL_ITEM_NO,
+            300,
+            "Shadenative",
+        );
+        s.on_result(&r);
+        assert_eq!(s.slots()[1].as_ref().unwrap().sale, None);
     }
     /// The in-window Receive/Send switch closes one box and opens the other, so
     /// a PostClose ack with an open already in flight must not read as the

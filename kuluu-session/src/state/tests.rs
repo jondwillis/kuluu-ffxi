@@ -3588,6 +3588,7 @@ fn delivery_box_clears_on_zone_change_and_disconnect() {
                     quantity: 1,
                     counterpart: Some("Atti".into()),
                     stat: ffxi_proto::map::pbx::stat::INCOMING,
+                    sale: None,
                 }),
             },
         });

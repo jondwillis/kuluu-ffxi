@@ -169,7 +169,8 @@ pub use self_chat::*;
 // v88: SceneSnapshot.furnishings - placed Mog House furnishings from item extdata.
 // v89: AhSaleStatus.market_no - the listing's market from the 0x04C sale-status parcel.
 // v90: SceneSnapshot.equip_lock_slots - the equipment slots s2c 0x01B locks.
-pub const PROTOCOL_VERSION: u32 = 90;
+// v91: DeliverySlot.sale - the item and count an auction-proceeds parcel pays for.
+pub const PROTOCOL_VERSION: u32 = 91;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -2106,6 +2107,9 @@ pub struct LogoutCountdown {
 pub const MOG_MENU_NPC_ID: u32 = 0xFFFF_FF02;
 /// [`DialogState::prompt`] of the Mog House root menu frame.
 pub const MOG_MENU_ROOT_PROMPT: &str = "Mog Menu";
+/// [`DialogState::prompt`] of the Mog House Delivery Box chooser, whose rows
+/// open the Receive and Send boxes.
+pub const DELIVERY_CHOOSER_PROMPT: &str = "Use the delivery system.";
 
 /// A level of the client-local Mog House menu that has its own presentation.
 /// [`DialogState::prompt`] carries the level's name.
@@ -2149,6 +2153,11 @@ impl MogHouseMenuLevel {
 }
 
 impl DialogState {
+    /// Whether this frame is the client-local Delivery Box chooser.
+    pub fn is_delivery_chooser(&self) -> bool {
+        self.npc_id == MOG_MENU_NPC_ID && self.prompt.as_deref() == Some(DELIVERY_CHOOSER_PROMPT)
+    }
+
     /// Whether this frame is the root of the client-local Mog House menu.
     pub fn is_mog_house_root_menu(&self) -> bool {
         self.mog_house_menu_level() == Some(MogHouseMenuLevel::Root)
@@ -2319,6 +2328,17 @@ pub struct DeliverySlot {
     #[serde(default)]
     pub counterpart: Option<String>,
     pub stat: u32,
+    /// The auction sale an auction-proceeds parcel pays for; `None` on every
+    /// other parcel.
+    #[serde(default)]
+    pub sale: Option<DeliverySale>,
+}
+
+/// The item and count an auction sale sold.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DeliverySale {
+    pub item_no: u16,
+    pub count: u16,
 }
 
 /// The dedicated delivery box screen model. `Some` on `SceneSnapshot` ⇒ the box
@@ -3456,7 +3476,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 90;
+        const VERSION: u32 = 91;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
