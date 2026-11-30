@@ -5211,19 +5211,17 @@
    "scenario": "Delete Character: real deletion sequence (Yes/No, hold-D Delete/Cancel, 24-second countdown, unused-options notice)",
    "status": "different",
    "bead": "kuluu-next-7m8.27.4",
-   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/f1.png f2.png f4.png f5.png f6.png",
+   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/f1.png f2.png f4.png f5.png f6.png; Kuluu artifacts/delete-flow-kuluu-20261130/02-12",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference uses two confirmations, a D-key hold gate, a cancellable countdown and a post-delete notice; Kuluu has a single 'Delete character ...?' Confirm delete / Cancel step (w7)."
+   "reason": "Re-trial 2026-11-30: Kuluu now has the Yes/No step, the hold-D/L3 Delete/Cancel gate (Delete without the hold does nothing), and a live, cancellable countdown, which deletes at zero. Still differs: no post-delete unused-options notice, and the countdown start (27 s) is inferred, not observed."
   },
   {
    "family": "access",
    "scenario": "Delete Character confirm prompt",
-   "status": "different",
-   "bead": "kuluu-next-7m8.27.4",
-   "evidence": "artifacts/parity-survey-61fc/w7/notes.md (ra2/n3.png, na3/c04.png)",
-   "reason_class": "needs-fix",
-   "reason": "Reference: Delete character: <name>? The data will be lost forever. Proceed? Yes/No, cursor No. Kuluu wording and buttons differ.",
+   "status": "matched",
+   "evidence": "artifacts/parity-survey-61fc/w7/notes.md (ra2/n3.png, na3/c04.png); Kuluu artifacts/delete-flow-kuluu-20261130/02-ask.png",
+   "reason": "Re-trial 2026-11-30: Kuluu asks \"Delete character: <name>? The data will be lost forever. Proceed?\" with Yes/No and the cursor on No; No returns to the list.",
    "identity": "november"
   },
   {

@@ -263,7 +263,14 @@ pub(super) fn keyboard_nav_system(
     q_rows: Query<(Entity, &CharRowButton)>,
     mut sel: ResMut<SelectedChar>,
     mut next: ResMut<NextState<LauncherState>>,
+    state: Res<State<LauncherState>>,
 ) {
+    // Messages stay readable for two frames. The Enter that closed the
+    // previous screen must not also enter the world from this one.
+    if state.is_changed() {
+        events.clear();
+        return;
+    }
     let count = chars.0.len() + 1;
     let step = |delta: usize, focus: &mut InputFocus, visible: &mut InputFocusVisible| {
         let target = (cursor.0 + delta) % count;
@@ -349,56 +356,139 @@ pub(super) fn handle_click_system() {}
 #[derive(Component)]
 pub(super) struct DeleteConfirmRoot;
 
-/// Spawns the delete-character confirm screen. The focus ring starts on
-/// Cancel, not on the destructive action: a stray pad Confirm must not
-/// delete a character.
-pub(super) fn spawn_delete_confirm_ui(mut commands: Commands, sel: Res<SelectedChar>) {
+/// Seconds the deletion countdown starts from. The reference frame caught
+/// "deleted in 24 seconds" shortly after the start, and a timed run took
+/// about 27 s (artifacts/parity-survey-61fc/w13/pairs/f5.png, w17 t4); the
+/// exact start is unobserved.
+pub(super) const DELETE_COUNTDOWN_SECS: f64 = 27.0;
+
+/// The reference's three delete steps (artifacts/parity-survey-61fc/w13/pairs
+/// f2, f4, f5): a Yes/No question, a Delete/Cancel gate that needs D or the
+/// left stick button held, then a cancellable countdown.
+#[derive(Resource, Debug, Clone, Copy, PartialEq)]
+pub(super) enum DeleteStage {
+    Ask,
+    Gate,
+    Countdown { ends_at: f64 },
+}
+
+#[derive(Component)]
+pub(super) struct DeleteCountdownText;
+
+pub(super) fn spawn_delete_confirm_ui(mut commands: Commands) {
+    commands.insert_resource(DeleteStage::Ask);
+}
+
+/// Whole seconds left, as the countdown line shows them.
+fn countdown_seconds(ends_at: f64, now: f64) -> u32 {
+    (ends_at - now).max(0.0).ceil() as u32
+}
+
+fn countdown_line(seconds: u32) -> String {
+    format!(
+        "Your character will be deleted in {seconds} seconds.\nSelect cancel to terminate the deletion process."
+    )
+}
+
+/// Whether the gate's hold is down: the D key or a pad's left stick button.
+fn delete_hold_down(keys: &ButtonInput<KeyCode>, pads: &Query<&Gamepad>) -> bool {
+    keys.pressed(KeyCode::KeyD) || pads.iter().any(|pad| pad.pressed(GamepadButton::LeftThumb))
+}
+
+/// Rebuilds the screen for each stage. The cursor starts on the
+/// non-destructive choice at every step, as in the reference.
+pub(super) fn delete_stage_ui_system(
+    mut commands: Commands,
+    stage: Option<Res<DeleteStage>>,
+    sel: Res<SelectedChar>,
+    roots: Query<Entity, With<DeleteConfirmRoot>>,
+    time: Option<Res<Time<Real>>>,
+) {
+    let Some(stage) = stage.filter(|stage| stage.is_changed()) else {
+        return;
+    };
+    for root in &roots {
+        commands.entity(root).despawn();
+    }
     let name = sel
         .0
         .as_ref()
         .map(|s| s.name.clone())
         .unwrap_or_else(|| "?".into());
+    let (message, confirm, cancel) = match *stage {
+        DeleteStage::Ask => (
+            format!("Delete character: {name}?\nThe data will be lost forever. Proceed?"),
+            Some("Yes"),
+            "No",
+        ),
+        DeleteStage::Gate => (
+            "Are you sure you want to erase this data?\nTo delete your character, hold down the L3 button or the \"D\" key and select the \"Delete\" button.".into(),
+            Some("Delete"),
+            "Cancel",
+        ),
+        DeleteStage::Countdown { ends_at } => (
+            countdown_line(countdown_seconds(
+                ends_at,
+                time.map_or(0.0, |time| time.elapsed_secs_f64()),
+            )),
+            None,
+            "Cancel",
+        ),
+    };
+    let stage = *stage;
     commands
         .spawn((DeleteConfirmRoot, screen_root()))
         .with_children(|root| {
-            root.spawn(panel_node(480.0)).with_children(|panel| {
-                panel.spawn((
-                    Text::new(format!("Delete character '{name}'?")),
+            root.spawn(panel_node(520.0)).with_children(|panel| {
+                let mut text = panel.spawn((
+                    Text::new(message),
                     TextFont {
-                        font_size: 22.0.into(),
+                        font_size: 16.0.into(),
                         ..default()
                     },
-                    TextColor(Color::srgb(0.95, 0.20, 0.20)),
                     ThemedText,
                 ));
-                panel.spawn(hint(
-                    "This is destructive and cannot be undone server-side.",
-                ));
-
+                if matches!(stage, DeleteStage::Countdown { .. }) {
+                    text.insert(DeleteCountdownText);
+                }
                 panel.spawn(row()).with_children(|r| {
-                    r.spawn_empty()
-                        .apply_scene(bsn! {
-                            @FeathersButton {
-                                @variant: ButtonVariant::Primary,
-                                @caption: bsn! {
-                                    Text::new("Confirm delete")
-                                    ThemedText
+                    if let Some(confirm) = confirm {
+                        r.spawn_empty()
+                            .apply_scene(bsn! {
+                                @FeathersButton {
+                                    @variant: ButtonVariant::Primary,
+                                    @caption: bsn! {
+                                        Text::new(confirm)
+                                        ThemedText
+                                    },
+                                }
+                                Node { flex_grow: 1.0 }
+                                InheritableFont { font: {Handle::<Font>::default()} }
+                            })
+                            .observe(
+                                move |_ev: On<Activate>,
+                                      mut stage: ResMut<DeleteStage>,
+                                      keys: Res<ButtonInput<KeyCode>>,
+                                      pads: Query<&Gamepad>,
+                                      time: Res<Time<Real>>| {
+                                    match *stage {
+                                        DeleteStage::Ask => *stage = DeleteStage::Gate,
+                                        DeleteStage::Gate if delete_hold_down(&keys, &pads) => {
+                                            *stage = DeleteStage::Countdown {
+                                                ends_at: time.elapsed_secs_f64()
+                                                    + DELETE_COUNTDOWN_SECS,
+                                            };
+                                        }
+                                        _ => {}
+                                    }
                                 },
-                            }
-                            Node { flex_grow: 1.0 }
-                            InheritableFont { font: {Handle::<Font>::default()} }
-                        })
-                        .observe(
-                            |_ev: On<Activate>, mut next: ResMut<NextState<LauncherState>>| {
-                                next.set(LauncherState::CharDeleteInFlight);
-                            },
-                        );
-
+                            );
+                    }
                     r.spawn_empty()
                         .apply_scene(bsn! {
                             @FeathersButton {
                                 @caption: bsn! {
-                                    Text::new("Cancel")
+                                    Text::new(cancel)
                                     ThemedText
                                 },
                             }
@@ -416,10 +506,34 @@ pub(super) fn spawn_delete_confirm_ui(mut commands: Commands, sel: Res<SelectedC
         });
 }
 
+/// Updates the countdown line and starts the deletion when it reaches zero.
+pub(super) fn delete_countdown_system(
+    stage: Option<Res<DeleteStage>>,
+    time: Res<Time<Real>>,
+    mut texts: Query<&mut Text, With<DeleteCountdownText>>,
+    mut next: ResMut<NextState<LauncherState>>,
+) {
+    let Some(DeleteStage::Countdown { ends_at }) = stage.as_deref().copied() else {
+        return;
+    };
+    let now = time.elapsed_secs_f64();
+    if now >= ends_at {
+        next.set(LauncherState::CharDeleteInFlight);
+        return;
+    }
+    let line = countdown_line(countdown_seconds(ends_at, now));
+    for mut text in &mut texts {
+        if text.0 != line {
+            text.0 = line.clone();
+        }
+    }
+}
+
 pub(super) fn despawn_delete_confirm_ui(
     mut commands: Commands,
     q: Query<Entity, With<DeleteConfirmRoot>>,
 ) {
+    commands.remove_resource::<DeleteStage>();
     for e in q.iter() {
         commands.entity(e).despawn();
     }
@@ -443,6 +557,57 @@ pub(super) fn delete_confirm_keyboard_system(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The Enter that closed the previous screen is still buffered when the
+    /// list opens. It must not select a character; a later Enter does.
+    #[test]
+    fn an_enter_from_the_previous_screen_does_not_select_a_character() {
+        let mut app = App::new();
+        app.add_message::<KeyboardInput>()
+            .insert_resource(CharListData(vec![kuluu_session::lobby_client::CharSlot {
+                char_id: 28,
+                name: "Lobbykone".into(),
+                ..Default::default()
+            }]))
+            .insert_resource(CharCursor(0))
+            .init_resource::<InputFocus>()
+            .init_resource::<InputFocusVisible>()
+            .init_resource::<SelectedChar>()
+            .insert_resource(State::new(LauncherState::CharList))
+            .init_resource::<NextState<LauncherState>>()
+            .add_systems(Update, keyboard_nav_system);
+        let enter = |app: &mut App| {
+            let window = Entity::PLACEHOLDER;
+            app.world_mut().write_message(KeyboardInput {
+                key_code: KeyCode::Enter,
+                logical_key: Key::Enter,
+                state: ButtonState::Pressed,
+                text: None,
+                repeat: false,
+                window,
+            });
+        };
+        let pending = |app: &App| {
+            matches!(
+                app.world().resource::<NextState<LauncherState>>(),
+                NextState::Pending(_)
+            )
+        };
+        enter(&mut app);
+        app.update();
+        assert!(!pending(&app), "the buffered Enter selected a character");
+        enter(&mut app);
+        app.update();
+        assert!(pending(&app));
+    }
+
+    #[test]
+    fn the_countdown_shows_whole_seconds_left() {
+        assert_eq!(countdown_seconds(127.0, 100.0), 27);
+        assert_eq!(countdown_seconds(127.0, 103.2), 24);
+        assert_eq!(countdown_seconds(127.0, 130.0), 0);
+        assert!(countdown_line(24).starts_with("Your character will be deleted in 24 seconds."));
+    }
     use bevy::input_focus::FocusCause;
 
     /// A mouse hover that moved the cursor must not be undone by an

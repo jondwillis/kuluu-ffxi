@@ -106,7 +106,7 @@ pub struct CharList {
     pub characters: Vec<CharListEntry>,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub struct CharSlot {
     pub char_id: u32,
     pub name: String,

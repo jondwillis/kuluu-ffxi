@@ -1039,7 +1039,11 @@ pub(crate) fn register(
     )
     .add_systems(
         Update,
-        char_list::delete_confirm_keyboard_system
+        (
+            char_list::delete_stage_ui_system,
+            char_list::delete_countdown_system,
+            char_list::delete_confirm_keyboard_system,
+        )
             .run_if(in_state(LauncherState::CharDeleteConfirm)),
     );
 
@@ -1448,8 +1452,17 @@ mod tests {
             (LauncherState::CharCreateError, "as spawned", |w| {
                 run(w, char_create::spawn_error_ui)
             }),
-            (LauncherState::CharDeleteConfirm, "as spawned", |w| {
-                run(w, char_list::spawn_delete_confirm_ui)
+            (LauncherState::CharDeleteConfirm, "asking", |w| {
+                run(w, char_list::spawn_delete_confirm_ui);
+                run(w, char_list::delete_stage_ui_system)
+            }),
+            (LauncherState::CharDeleteConfirm, "at the hold gate", |w| {
+                w.insert_resource(char_list::DeleteStage::Gate);
+                run(w, char_list::delete_stage_ui_system)
+            }),
+            (LauncherState::CharDeleteConfirm, "counting down", |w| {
+                w.insert_resource(char_list::DeleteStage::Countdown { ends_at: 27.0 });
+                run(w, char_list::delete_stage_ui_system)
             }),
             (LauncherState::LoginError, "as spawned", |w| {
                 run(w, login::spawn_error_ui)
