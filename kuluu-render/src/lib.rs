@@ -86,6 +86,8 @@ pub mod input_mode;
 pub mod journal_metadata;
 pub mod keybinds;
 pub mod lens_flare;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod light_clustering;
 pub mod lock_on;
 pub mod logout_flow;
 /// Retail's gates on an actor's look-at pass and the `0x89` LockLookAt tasks that suppress it.
