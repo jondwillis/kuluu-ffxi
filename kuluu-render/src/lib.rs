@@ -292,8 +292,8 @@ impl<S> ViewerPlugins<S> {
 
 /// The camera and the presentation attached to world actors, each placed in
 /// the ordered [`ActorPresentationSet`] stages. Disable a member to omit or
-/// replace it; the target ring is a native addition the reference does not
-/// draw.
+/// replace it. The target cursor is the reference's arrow; the target ring
+/// is a native addition the reference does not draw.
 pub struct WorldPresentationPlugins;
 
 impl PluginGroup for WorldPresentationPlugins {
@@ -301,6 +301,7 @@ impl PluginGroup for WorldPresentationPlugins {
         bevy::app::PluginGroupBuilder::start::<Self>()
             .add(camera::CameraPresentationPlugin)
             .add_group(NameplatePlugins)
+            .add(target_cursor::TargetCursorPlugin)
             .add(target_ring::TargetRingPlugin)
     }
 }
@@ -558,7 +559,6 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         app.add_plugins(minimap::MapPlugins);
 
         app.add_plugins(ui_element_atlas::UiElementAtlasPlugin);
-        app.add_plugins(target_cursor::TargetCursorPlugin);
 
         #[cfg(not(target_arch = "wasm32"))]
         app.add_plugins(graphics::render_scale::RenderScalePlugin);
