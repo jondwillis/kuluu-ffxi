@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, kuluu-main]
   # Callable as a release gate: release.yml runs this against the tagged commit
   # before building any artifacts.
   workflow_call:
