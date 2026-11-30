@@ -44,6 +44,7 @@ pub mod navmesh_overlay;
 pub mod perf_hud;
 pub mod qos;
 pub mod screenshot;
+mod session_bridge;
 pub mod slash_commands;
 pub mod style_lock;
 pub mod sub_area_report;
@@ -251,14 +252,6 @@ pub(crate) struct AgentSessionSwap(
     pub tokio::sync::watch::Sender<Option<kuluu_session::agent_socket::SessionChannels>>,
 );
 
-#[cfg(unix)]
-fn clear_agent_session_on_exit(agent_swap: Option<Res<AgentSessionSwap>>) {
-    if let Some(swap) = agent_swap {
-        if swap.0.send(None).is_err() {
-            tracing::debug!("agent socket listener already gone");
-        }
-    }
-}
 
 /// Focus-less GUI driving (kuluu-0pof): shared with the agent socket decoder so
 /// remote `debug_drive`/`debug_heights` commands reach the Bevy input path.
@@ -569,7 +562,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
 
     launcher_ui::register(&mut app, &server, auth, lobby, defaults, runtime);
 
-    app.add_systems(OnEnter(AppPhase::Connecting), bridge_connecting);
+    app.add_plugins(session_bridge::SessionBridgePlugin);
 
     // World-click targeting must not run during the launcher / character-select
     // phases: a UI-button click there resolves to an empty world hit and would
@@ -583,8 +576,6 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         OnExit(AppPhase::InGame),
         |mut e: ResMut<kuluu_render::WorldPickingEnabled>| e.0 = false,
     );
-    #[cfg(unix)]
-    app.add_systems(OnExit(AppPhase::InGame), clear_agent_session_on_exit);
 
     app.add_systems(
         OnEnter(AppPhase::InGame),
@@ -1472,154 +1463,6 @@ mod zone_teardown_tests {
     }
 }
 
-/// Spawns the session for the launcher's pending selection and hands the
-/// window to the in-game phase. The debug-control handle and the
-/// stair-capture drive channel are inserted whether or not their listeners
-/// run, so the focus-less GUI driving and the input path can depend on them
-/// with no socket or env var present. Viewer screenshot commands land on the
-/// shared debug-control handle, not the session. A relogin in the same
-/// window hands the live agent socket the new session's channels.
-fn bridge_connecting(
-    mut commands: Commands,
-    mut pending: ResMut<PendingConnect>,
-    runtime: Res<launcher_ui::RuntimeHandle>,
-    server: Res<launcher_ui::ServerInfo>,
-    ports: Res<SessionPorts>,
-    relay: Res<RelayListen>,
-    #[cfg(unix)] agent: Res<AgentListen>,
-    #[cfg(unix)] mut agent_swap: Option<ResMut<AgentSessionSwap>>,
-    dat_root_res: Res<DatRootRes>,
-    dev_event_release: Option<Res<DevEventRelease>>,
-    mut next_phase: ResMut<NextState<AppPhase>>,
-    mut err: ResMut<LoginErrorMsg>,
-) {
-    let Some(selection) = pending.0.take() else {
-        err.0 = "internal: AppPhase::Connecting entered without PendingConnect".into();
-        next_phase.set(AppPhase::Launcher);
-        return;
-    };
-
-    let playonline_session = selection
-        .initial_state
-        .auth
-        .is_playonline()
-        .then(|| selection.initial_state.auth.clone());
-    let cfg = kuluu_session::session::Config {
-        server: server.server.clone(),
-        map_host_override: ports.map_host_override.clone(),
-        auth_port: ports.auth_port,
-        data_port: ports.data_port,
-        view_port: ports.view_port,
-        search_port: ports.search_port,
-        user: selection.user,
-        password: selection.password,
-        char_selection: kuluu_session::session::CharSelection::Id(selection.char_id),
-        initial_state: Some(selection.initial_state),
-        playonline_session,
-
-        event_end: event_end_policy(dev_event_release.is_some()),
-        dat_root: dat_root_res.0.clone(),
-    };
-
-    let _guard = runtime.0.enter();
-    let (
-        SessionHandle {
-            state_rx,
-            cmd_tx,
-            event_tx,
-            entity_changes_rx,
-            session_task: _,
-            folder_task: _,
-        },
-        action_receipts,
-    ) = spawn_session_with_reactor_and_action_receipts(cfg, ReactorConfig::player());
-
-    let debug_ctrl = kuluu_session::debug_control::DebugControl::new_shared();
-    commands.insert_resource(DebugControlHandle(debug_ctrl.clone()));
-
-    #[cfg(feature = "relay")]
-    if let Some(addr) = relay.0 {
-        let state_rx_relay = state_rx.clone();
-        let event_tx_relay = event_tx.clone();
-        let cmd_tx_relay = cmd_tx.clone();
-        let debug_ctrl_relay = Some(debug_ctrl.clone());
-        runtime.0.spawn(async move {
-            if let Err(err) = kuluu_session::relay::serve(
-                addr,
-                state_rx_relay,
-                event_tx_relay,
-                cmd_tx_relay,
-                debug_ctrl_relay,
-            )
-            .await
-            {
-                tracing::warn!(error = %err, "relay listener exited");
-            }
-        });
-    }
-    #[cfg(not(feature = "relay"))]
-    let _ = relay;
-
-    let stair_drive = std::sync::Arc::new(std::sync::Mutex::new(
-        crate::view_native::input::StairDrive::default(),
-    ));
-    commands.insert_resource(crate::view_native::input::StairDriveHandle(
-        stair_drive.clone(),
-    ));
-    if let Ok(spec) = std::env::var("FFXI_STAIR_DRIVE") {
-        let addr: std::net::SocketAddr = spec.parse().unwrap_or_else(|_| {
-            let port: u16 = spec.trim_start_matches(':').parse().unwrap_or(9537);
-            std::net::SocketAddr::from((std::net::Ipv4Addr::LOCALHOST, port))
-        });
-        let drive = stair_drive.clone();
-        runtime.0.spawn(async move {
-            crate::view_native::input::serve_stair_drive(addr, drive).await;
-        });
-    }
-
-    #[cfg(unix)]
-    if let Some(arg) = agent.0.clone() {
-        let pause = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
-        commands.insert_resource(crate::view_native::AgentPaused(pause.clone()));
-        let channels = kuluu_session::agent_socket::SessionChannels {
-            cmd_tx: cmd_tx.clone(),
-            event_tx: event_tx.clone(),
-            pause: Some(pause),
-            debug_ctrl: Some(debug_ctrl.clone()),
-        };
-        match agent_swap.as_mut() {
-            Some(swap) => {
-                if swap.0.send(Some(channels)).is_err() {
-                    tracing::warn!("agent socket listener gone; new session not served");
-                }
-            }
-            None => {
-                let listen = kuluu_session::agent_socket::resolve_listen(&arg);
-                let (swap_tx, swap_rx) = tokio::sync::watch::channel(Some(channels));
-                commands.insert_resource(AgentSessionSwap(swap_tx));
-                runtime.0.spawn(async move {
-                    if let Err(err) =
-                        kuluu_session::agent_socket::serve_dynamic(listen, swap_rx).await
-                    {
-                        tracing::warn!(error = %err, "agent socket listener exited");
-                    }
-                });
-            }
-        }
-    }
-
-    commands.insert_resource(NativeSource::with_action_receipts(
-        &runtime.0,
-        state_rx,
-        action_receipts,
-        entity_changes_rx,
-    ));
-    commands.insert_resource(CommandTx(cmd_tx));
-
-    commands.insert_resource(SessionEventTx(event_tx));
-
-    next_phase.set(AppPhase::InGame);
-}
 
 #[derive(Resource)]
 pub(crate) struct SessionEventTx(#[allow(dead_code)] pub kuluu_session::event_bus::EventSender);
