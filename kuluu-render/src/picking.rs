@@ -433,6 +433,7 @@ pub fn click_to_target_system(
     fishing_spot: Res<crate::fishing_spot::FishingSpot>,
     hover_map: Res<HoverMap>,
     bridge: Res<PickBridgePointer>,
+    ui_nodes: Query<(), With<bevy::ui::ComputedNode>>,
     mut target: ResMut<Target>,
     mut input_mode: ResMut<InputMode>,
 ) {
@@ -464,6 +465,10 @@ pub fn click_to_target_system(
         }
 
         if pointer.left_dragged || pointer.left_released_after_drag {
+            continue;
+        }
+        // A click on a HUD node belongs to that node, not to the ground.
+        if ui_nodes.contains(ev.entity) {
             continue;
         }
         match resolve_hit_entity_id(ev.entity, &q_world, &q_parent, &q_nameplate) {
@@ -831,6 +836,26 @@ mod tests {
         world.run_system_once(click_to_target_system).unwrap();
         assert_eq!(world.resource::<Target>().id, Some(42));
         assert!(matches!(world.resource::<InputMode>(), InputMode::World));
+    }
+
+    /// kuluu-next-7m8.9.23: a click on a HUD node, such as a chat tab, in
+    /// world input must not count as a click on empty ground.
+    #[test]
+    fn a_click_on_a_hud_node_does_not_open_commands() {
+        let mut world = click_world();
+        let tab = world.spawn(bevy::ui::ComputedNode::default()).id();
+        set_hover(&mut world, &[(tab, 0.0)]);
+        send_click(&mut world, tab);
+        world.run_system_once(click_to_target_system).unwrap();
+        assert!(matches!(world.resource::<InputMode>(), InputMode::World));
+        assert_eq!(world.resource::<Target>().id, None);
+
+        // A click on the ground with no target still opens Commands.
+        let ground = world.spawn_empty().id();
+        set_hover(&mut world, &[(ground, 0.0)]);
+        send_click(&mut world, ground);
+        world.run_system_once(click_to_target_system).unwrap();
+        assert!(matches!(world.resource::<InputMode>(), InputMode::Menu(_)));
     }
 
     #[test]
