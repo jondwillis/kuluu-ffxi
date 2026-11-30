@@ -140,6 +140,17 @@ pub(crate) const INLINE_KIND_ZONE: u8 = 0x37;
 /// Area name of the zone id that the parameter holds. The Home Point menus
 /// use it for their destination rows (docs/event-map-query-observations.md).
 pub(crate) const INLINE_KIND_AREA_NAME: u8 = 0x38;
+/// Mission name: `01 08 83 81 <g0> <g1> 82 <n0> <n1> <n2>`. The length byte
+/// counts the bytes after itself. `81 <g0> <g1>` is an immediate byte, the
+/// mission group (`g0 & 0x7F`, bit 7 from `g1 & 1`). `82 <n0> <n1> <n2>` is
+/// the message-parameter index that holds the mission id, in 7-bit groups.
+/// Every Assault start line ("Commencing <name>!", zone 69 entry 7468 on game
+/// 30261102_0) uses group 5, the Assault table. The pinned executable formats
+/// kinds 0x81 to 0x8A in one switch and reads 0x83 as a mission title.
+pub(crate) const INLINE_KIND_MISSION_NAME: u8 = 0x83;
+const MISSION_NAME_TAG_LEN: u8 = 8;
+const TAG_OPERAND_BYTE: u8 = 0x81;
+const TAG_OPERAND_WORD: u8 = 0x82;
 
 /// Names [`StringDat::text`] wraps as `{Name}` (plain, via [`plain_marker`]) or
 /// `{Name:param}` (parameterized) for each control code. Render-layer
@@ -163,6 +174,9 @@ pub const MARKER_AREA_NAME: &str = "AreaName";
 pub const MARKER_WEATHER: &str = "Weather";
 /// The title name of the title id in the parameter.
 pub const MARKER_TITLE: &str = "Title";
+/// `{MissionName:N:G}`: the title of the mission whose id is in parameter
+/// `N`, from mission group `G` (see [`crate::journal_metadata`]).
+pub const MARKER_MISSION_NAME: &str = "MissionName";
 /// The adjective form of the weather name for the weather id in the parameter.
 pub const MARKER_WEATHER_ADJECTIVE: &str = "WeatherAdjective";
 /// The a/an slot in front of an item name. Its parameter is the item's
@@ -261,7 +275,8 @@ pub fn plain_marker(name: &str) -> String {
 /// parameter selects a *name* the packet carries as a string, and
 /// [`MARKER_AUTO`] / [`MARKER_SET_COLOR`] because their byte is a formatting
 /// kind, not a parameter index.
-const NUM_PARAM_MARKERS: [&str; 14] = [
+const NUM_PARAM_MARKERS: [&str; 15] = [
+    MARKER_MISSION_NAME,
     MARKER_DATE_YEAR,
     MARKER_DATE_MONTH,
     MARKER_DATE_DAY,
@@ -636,6 +651,10 @@ impl StringDat {
                         i += 2; // other 7F codes (emote slots, gender choice)
                     }
                 }
+                CC_INLINE_TAG if mission_name_tag(bytes, i).is_some() => {
+                    text_since_prompt = true;
+                    i += mission_name_tag(bytes, i).map_or(1, |tag| tag.len);
+                }
                 CC_INLINE_TAG => {
                     if let Some(tag) = parse_inline_tag(bytes, i) {
                         if tag.marker.is_some() {
@@ -679,6 +698,8 @@ fn param_slots_of(text: &str) -> u32 {
         if !NUM_PARAM_MARKERS.contains(&name) {
             continue;
         }
+        // A marker can carry a second field after its parameter index.
+        let param = param.split(':').next().unwrap_or(param);
         if let Ok(slot) = param.parse::<u32>() {
             if slot <= MAX_PARAM_SLOT {
                 mask |= 1 << slot;
@@ -810,6 +831,15 @@ fn decode_dialog_entry(bytes: &[u8]) -> (String, Option<u8>) {
                 out.push_str(&format!("{{{MARKER_ITEM_ARTICLE}:{param}}}"));
                 i += ARTICLE_SLOT.len() - 1;
             }
+            CC_INLINE_TAG if mission_name_tag(bytes, i).is_some() => {
+                if let Some(tag) = mission_name_tag(bytes, i) {
+                    out.push_str(&format!(
+                        "{{{MARKER_MISSION_NAME}:{}:{}}}",
+                        tag.param, tag.group
+                    ));
+                    i += tag.len - 1;
+                }
+            }
             // A malformed tag drops only the 0x01, like other control bytes.
             CC_INLINE_TAG => {
                 if let Some(tag) = parse_inline_tag(bytes, i) {
@@ -845,6 +875,35 @@ fn item_article_param(bytes: &[u8], at: usize) -> Option<u8> {
     }
     let tag = parse_inline_tag(bytes, after + 1)?;
     (tag.kind == INLINE_KIND_ITEM_SINGULAR_ARTICLED).then_some(tag.param)
+}
+
+/// A decoded [`INLINE_KIND_MISSION_NAME`] tag.
+struct MissionNameTag {
+    /// Message-parameter index that holds the mission id.
+    param: u16,
+    /// Mission group: the index into the mission title tables.
+    group: u8,
+    /// Byte count of the whole tag, from its `0x01`.
+    len: usize,
+}
+
+/// The mission-name tag at `at`, when its bytes have the observed shape: a
+/// byte immediate, then a parameter reference. Any other operand form is left
+/// to [`parse_inline_tag`], which consumes the tag without text.
+fn mission_name_tag(bytes: &[u8], at: usize) -> Option<MissionNameTag> {
+    let tag = bytes.get(at..at + 2 + usize::from(MISSION_NAME_TAG_LEN))?;
+    let [CC_INLINE_TAG, MISSION_NAME_TAG_LEN, INLINE_KIND_MISSION_NAME, TAG_OPERAND_BYTE, g0, g1, TAG_OPERAND_WORD, n0, n1, n2] =
+        *tag
+    else {
+        return None;
+    };
+    let group = (g0 & 0x7f) | ((g1 & 1) << 7);
+    let param = u16::from(n0 & 0x7f) | (u16::from(n1 & 0x7f) << 7) | (u16::from(n2 & 0x03) << 14);
+    Some(MissionNameTag {
+        param,
+        group,
+        len: tag.len(),
+    })
 }
 
 pub(crate) struct InlineTag {
@@ -1539,6 +1598,103 @@ mod tests {
             dat.text(0).as_deref(),
             Some("within {Num:1} minute{Plural:1}[/s].")
         );
+    }
+
+    /// The Assault start line: the mission-name tag names group 5 and
+    /// parameter 0, consumes all ten of its bytes, and fills one slot.
+    #[test]
+    fn a_mission_name_tag_names_its_group_and_parameter() {
+        let tag = [
+            CC_INLINE_TAG,
+            MISSION_NAME_TAG_LEN,
+            INLINE_KIND_MISSION_NAME,
+            TAG_OPERAND_BYTE,
+            0x85,
+            0x80,
+            TAG_OPERAND_WORD,
+            0x80,
+            0x80,
+            0x80,
+        ];
+        let line = [b"Commencing ".as_slice(), &tag, b"!", &[CC_AUTO, 0x31]].concat();
+        let dat = StringDat::parse(&synth(&[&line])).expect("parse");
+        assert_eq!(
+            dat.text(0).as_deref(),
+            Some("Commencing {MissionName:0:5}!{Auto:49}")
+        );
+        assert_eq!(dat.param_slots(0), Some(1));
+        assert_eq!(dat.prompt(0), Some(DialogPrompt::Manual));
+
+        // The 7-bit operand groups: group 130, parameter 9.
+        let wide = [
+            CC_INLINE_TAG,
+            MISSION_NAME_TAG_LEN,
+            INLINE_KIND_MISSION_NAME,
+            TAG_OPERAND_BYTE,
+            0x82,
+            0x81,
+            TAG_OPERAND_WORD,
+            0x89,
+            0x80,
+            0x80,
+        ];
+        let dat = StringDat::parse(&synth(&[&wide])).expect("parse");
+        assert_eq!(dat.text(0).as_deref(), Some("{MissionName:9:130}"));
+        assert_eq!(dat.param_slots(0), Some(1 << 9));
+    }
+
+    /// A mission-name tag with another operand form prints nothing, as before
+    /// the tag was known. A truncated tag emits no mission marker.
+    #[test]
+    fn a_malformed_mission_name_tag_prints_no_name() {
+        let register_operand = [
+            CC_INLINE_TAG,
+            MISSION_NAME_TAG_LEN,
+            INLINE_KIND_MISSION_NAME,
+            0xC5,
+            0x85,
+            0x80,
+            TAG_OPERAND_WORD,
+            0x80,
+            0x80,
+            0x80,
+        ];
+        let truncated = [
+            CC_INLINE_TAG,
+            MISSION_NAME_TAG_LEN,
+            INLINE_KIND_MISSION_NAME,
+            TAG_OPERAND_BYTE,
+            0x85,
+        ];
+        let line = [b"Commencing ".as_slice(), &register_operand, b"!"].concat();
+        let dat = StringDat::parse(&synth(&[&line])).expect("parse");
+        assert_eq!(dat.text(0).as_deref(), Some("Commencing !"));
+        let dat = StringDat::parse(&synth(&[&truncated])).expect("parse");
+        let text = dat.text(0).unwrap_or_default();
+        assert!(!text.contains(MARKER_MISSION_NAME), "{text:?}");
+    }
+
+    /// Zone 69 entry 7468 of game 30261102_0, the line the server sends for
+    /// Leujaoam Cleansing, carries the mission-name tag for group 5.
+    #[test]
+    fn real_zone69_assault_start_line_names_its_mission() {
+        let Some(root) = crate::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        if root.profile().name() != "retail-2026-11" {
+            eprintln!("skipping: entry numbers observed on retail-2026-11 only");
+            return;
+        }
+        let file_id = crate::zone_dat::string_dat_file_id(69);
+        let loc = root.resolve(file_id).expect("string DAT resolves");
+        let bytes = std::fs::read(loc.path_under(&root)).expect("string DAT readable");
+        let dat = StringDat::parse(&bytes).expect("zone 69 dialog table parses");
+        assert_eq!(
+            dat.text(7468).as_deref(),
+            Some("Commencing {MissionName:0:5}!\nObjective: Remove all threats{Auto:49}\n")
+        );
+        assert_eq!(dat.param_slots(7468), Some(1));
     }
 
     /// A row of the title changer's menu in zone 230 (entry 8991): the
