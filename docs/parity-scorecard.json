@@ -17197,22 +17197,18 @@
   {
    "family": "config",
    "scenario": "Option commands persist across /logout and relog of the same character",
-   "status": "different",
-   "bead": "kuluu-next-7m8.36",
-   "evidence": "docs/lobby-session-paired-observations-20261128.json case config-persistence",
+   "status": "matched",
+   "evidence": "docs/lobby-option-retrial-20261130.json",
    "identity": "november",
-   "reason": "Both keep /ignorepet, /hidetrust and /groundtargetst; Kuluu loses /timestamp and keeps /names off where the reference shows names again.",
-   "reason_class": "needs-fix"
+   "reason": "Both keep /timestamp through /logout and relog and show names again."
   },
   {
    "family": "config",
    "scenario": "Option commands stay per character: a second character on the same install has defaults and shows names",
-   "status": "different",
-   "bead": "kuluu-next-7m8.36",
-   "evidence": "docs/lobby-session-paired-observations-20261128.json case config-persistence",
+   "status": "matched",
+   "evidence": "docs/lobby-option-retrial-20261130.json",
    "identity": "november",
-   "reason": "Both give the second character default options; Kuluu carries /names off to it.",
-   "reason_class": "needs-fix"
+   "reason": "Both give the second character default options with names shown."
   },
   {
    "family": "config",

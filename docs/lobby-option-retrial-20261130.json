@@ -1,0 +1,63 @@
+{
+ "date": "2026-11-30",
+ "bead": "kuluu-next-7m8.36",
+ "observer": "mini-implement-6c30",
+ "scope": "Paired re-trial of two config rows: option commands across /logout and relog of one character, and per-character options on one install.",
+ "reference_half": {
+  "reused": "docs/lobby-session-paired-observations-20261128.json case config-persistence (survey-8409-m, pin 4cb22de1, game 30261102_0, baseline profile)",
+  "why_reused": "Same reference pin, game, baseline settings and ordered inputs; this behaviour does not depend on timing, motion, audio or packet order.",
+  "observed": "After /logout and relog the reference keeps /timestamp and shows names again; a second character on the same install has defaults and shows names."
+ },
+ "kuluu_half": {
+  "host": "Mac mini (M1, macOS 15.3)",
+  "source": "aa8ec8fc (fix e5a76f0f)",
+  "binary_sha256_prefix": "b74212145fcf5fa7",
+  "game": "30261102_0",
+  "settings": "run-client.py minimal-ui profile, 15 fps, 1280x720, hidden window, baseline menu profile default of the wrapper",
+  "server": "local xi-trial on the Mac mini",
+  "cases": [
+   {
+    "case": "relog of one character",
+    "fixture": "Shadenative (charid 8, account jwnat1102)",
+    "inputs": [
+     "/timestamp",
+     "/names off",
+     "/echo relog-before",
+     "/logout",
+     "select Shadenative",
+     "/echo relog-after"
+    ],
+    "observed": "Before logout '[19:13] relog-before' with names hidden; after relog '[19:15] relog-after' with names shown.",
+    "frames": [
+     "artifacts/retrial-7m8.36-mini/21-before-logout.png",
+     "artifacts/retrial-7m8.36-mini/24-after-relog.png"
+    ]
+   },
+   {
+    "case": "second character in the same process",
+    "fixture": "Lobbykone (charid 28) and Lobbyktwo (charid 29), account sv8nat1128",
+    "inputs": [
+     "Lobbykone: /timestamp, /names off, /echo one-before",
+     "/logout",
+     "select Lobbyktwo",
+     "/echo two-login",
+     "/logout",
+     "select Lobbykone",
+     "/echo one-again"
+    ],
+    "observed": "Lobbykone '[19:17]'-style stamp with names hidden; Lobbyktwo 'two-login' with no timestamp and names shown; Lobbykone again '[20:32] one-again' with names shown.",
+    "frames": [
+     "artifacts/retrial-7m8.36-mini/40-one-before.png",
+     "artifacts/retrial-7m8.36-mini/41-two.png",
+     "artifacts/retrial-7m8.36-mini/42-one-again.png"
+    ]
+   }
+  ],
+  "note": "run-client.py minimal-ui uses a fresh HOME per launch, so the second-character case ran in one process with in-app /logout."
+ },
+ "scores": {
+  "Option commands persist across /logout and relog of the same character": "matched",
+  "Option commands stay per character: a second character on the same install has defaults and shows names": "matched"
+ },
+ "cleanup": "Shadenative timestamp set back to off in-session; option stores lived in per-launch temporary HOME directories, so no fixture change persists; both accounts offline; leases released."
+}
