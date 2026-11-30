@@ -7107,11 +7107,9 @@
   {
    "family": "map",
    "scenario": "Markers: name typed in the slot row after placing the marker",
-   "status": "different",
-   "bead": "kuluu-next-7m8.20.1",
-   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + ref1/mp7.png, ref1/mp8.png, nat1/mp9.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu asks for the name before placement and in a separate box; no Change Name on a set slot.",
+   "status": "matched",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + ref1/mp7.png, ref1/mp8.png, nat1/mp9.png ; Kuluu scratchpad map/09-fix.png, 10-named.png, 11-set-menu.png",
+   "reason": "Re-trial: after Markers starts the placement cursor and Enter fixes it, the name is typed in the slot-1 row with a text cursor and Enter saves it (KT in the row and beside the bead), as the reference mp7/mp8. Name entry starts with the slot's earlier name when one exists; the reference fixture had none. Kuluu re-trial 2026-11-30 by mini-implement-6c30: main 43f3b6d4 target/debug (native-window), baseline menu profile, Minimum 15 FPS, 1280x720, Lobbymithk in Southern San d'Oria with an empty isolated marker store; reference half reused (survey-61fc/sh50 frames, pin 4cb22de, game 30261102_0, launcher baseline).",
    "identity": "november"
   },
   {
@@ -8238,21 +8236,17 @@
   {
    "family": "map",
    "scenario": "Markers: empty slot submenu Mark (dim) / Markers / Change Name",
-   "status": "missing",
-   "bead": "kuluu-next-7m8.20.1",
-   "evidence": "November ref-sh16/nat-sh15, ref-sh50/nat-sh50 (Kuluu ca7b284b099aa9c5); artifacts/parity-survey-61fc/w9/notes.md and pairs/mp4.png",
-   "reason_class": "needs-fix",
-   "reason": "The reference shows ten slots and an empty-slot menu with dim Mark, Markers and Change Name. Kuluu asks for a name before placement and shows no slot menu.",
+   "status": "matched",
+   "evidence": "November ref-sh16/nat-sh15, ref-sh50/nat-sh50 (Kuluu ca7b284b099aa9c5); artifacts/parity-survey-61fc/w9/notes.md and pairs/mp4.png ; Kuluu scratchpad map/03-slot-menu.png, 14-slot-menu-again.png",
+   "reason": "Re-trial: Markers lists ten slots; Enter on an empty slot opens Mark (inert), Markers and Change Name beside the list, as the reference. Default focus on the disabled Mark row differs and stays with the separate row 'Map: empty marker slot menu default focus skips disabled Mark' (kuluu-next-z9kp.1). Kuluu re-trial 2026-11-30 by mini-implement-6c30: main 43f3b6d4 target/debug (native-window), baseline menu profile, Minimum 15 FPS, 1280x720, Lobbymithk in Southern San d'Oria with an empty isolated marker store; reference half reused (survey-61fc/sh50 frames, pin 4cb22de, game 30261102_0, launcher baseline).",
    "identity": "november"
   },
   {
    "family": "map",
    "scenario": "Markers: placement cursor, Enter fixes the marker, then name entry",
-   "status": "different",
-   "bead": "kuluu-next-7m8.20.1",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh50 vs nat-sh50, Kuluu build ca7b284b099aa9c5; ref-sh50/mp-h, mp-i vs nat-sh50/mp-o",
-   "reason_class": "needs-fix",
-   "reason": "Reference places a marker with a cursor, fixes it with Enter and then asks for the name; Kuluu asks for the name first in a separate prompt.",
+   "status": "matched",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh50 vs nat-sh50, Kuluu build ca7b284b099aa9c5; ref-sh50/mp-h, mp-i vs nat-sh50/mp-o ; Kuluu scratchpad map/08-markers-row.png, 09-fix.png",
+   "reason": "Re-trial: the empty-slot menu's Markers row starts a pink placement bead that arrows move; Enter fixes it and opens name entry in the slot row, as the reference mp-h/mp-i. Kuluu re-trial 2026-11-30 by mini-implement-6c30: main 43f3b6d4 target/debug (native-window), baseline menu profile, Minimum 15 FPS, 1280x720, Lobbymithk in Southern San d'Oria with an empty isolated marker store; reference half reused (survey-61fc/sh50 frames, pin 4cb22de, game 30261102_0, launcher baseline).",
    "identity": "november"
   },
   {
