@@ -502,6 +502,21 @@ mod tests {
         assert!(!gate.crossed_by(offset(high, thin, 2.5), offset(high, thin, -2.5)));
     }
 
+    /// The pinned reference's own trigger points on this gate (forced refusal
+    /// trial 2026-11-30, game 30261102_0; native x, height, z). Walking east at
+    /// z = -55.15 it sent nothing at x = 114.16 and sent 0x05E at x = 114.35.
+    /// Kuluu, walking east at z = -57.69, sent it at x = 111.75. The trigger
+    /// x depends on z because the rect is diagonal; all three points agree
+    /// with this one box.
+    #[test]
+    fn the_reference_trigger_points_lie_on_the_rect_edge() {
+        let gate = sandoria_z6e0();
+        assert!(!gate.contains([114.16, 0.0, -55.15]));
+        assert!(gate.contains([114.35, 0.0, -55.17]));
+        assert!(gate.contains([111.75, 0.0, -57.69]));
+        assert!(!gate.contains([111.5, 0.0, -57.69]));
+    }
+
     #[test]
     fn sweep_ignores_a_zero_length_step_outside() {
         let gate = sandoria_z6e0();

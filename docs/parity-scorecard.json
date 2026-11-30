@@ -13912,12 +13912,10 @@
   {
    "family": "zone",
    "identity": "november",
-   "bead": "kuluu-next-7m8.41",
-   "reason_class": "needs-fix",
-   "status": "different",
-   "scenario": "Zone-line client trigger extent: z6e0 fires at about x=114.2, nothing sent while standing at x=113.64",
+   "status": "matched",
+   "scenario": "Zone-line client trigger extent: the DAT RID rect (z6e0: 15 x 2, yaw 135 degrees) decides where 0x05E fires",
    "evidence": "reference artifacts/zoneline-refusal-ref-20261130/trace-t5tap.txt; Kuluu artifacts/zoneline-refusal-kuluu-20261130/client.log (0x05E at x=111.75)",
-   "reason": "Kuluu's DAT rect test sent 0x05E at x=111.75, about 2.4 yalm before the reference trigger."
+   "reason": "Both clients fire on the same diagonal rect; the trigger x depends on z. Reference walking east at z=-55.15: nothing at x=114.16, 0x05E at x=114.35. Kuluu walking east at z=-57.69: 0x05E at x=111.75. All three points sit on that rect's edge (ffxi-dat test the_reference_trigger_points_lie_on_the_rect_edge). The earlier 2.4 yalm gap came from the different z paths."
   },
   {
    "family": "status",

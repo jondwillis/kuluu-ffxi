@@ -1834,6 +1834,10 @@ pub fn dispatch_movement_system(
                 chase.distance = ChaseCamera::RESTING_STANDOFF;
             }
             chase.snap_to_anchor = true;
+            // A run held through the placement re-aims behind the new facing.
+            // After a refused zone line (0x065 reset, facing +128) the reference
+            // walks the held run away from the gate, not back into it.
+            locals.steer_latch = None;
         }
         snap_pos
     } else {
@@ -3404,6 +3408,36 @@ mod tests {
         assert!(
             (held - shoved).length() < 1e-3,
             "with the shove spent and the lock on, W moves nothing: {shoved:?} -> {held:?}"
+        );
+    }
+
+    /// A refused zone line resets the player turned 180 degrees with the run
+    /// key still held. The held run re-aims behind the new facing and walks
+    /// away, as the reference does, instead of keeping its latched direction.
+    #[test]
+    fn a_held_run_follows_a_server_reset_facing() {
+        let mut drive = MoveDrive::new();
+        drive.press(KeyCode::KeyW);
+        let (heading, before) = drive.tick();
+        let (_, after) = drive.tick();
+        let run = after - before;
+        assert!(run.length() > 0.01, "W runs: {before:?} -> {after:?}");
+        let reset_heading = heading.wrapping_add(128);
+        {
+            let mut scene = drive.app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.self_pos.heading = reset_heading;
+        }
+        drive
+            .app
+            .world_mut()
+            .resource_mut::<LocalPlayerPrediction>()
+            .server_reposition = Some((Vec3::new(after.x, after.y, 0.0), reset_heading));
+        let (_, placed) = drive.tick();
+        let (_, later) = drive.tick();
+        let rerun = later - placed;
+        assert!(
+            rerun.dot(run) < 0.0,
+            "the held run turns with the reset: {run:?} then {rerun:?}"
         );
     }
 
