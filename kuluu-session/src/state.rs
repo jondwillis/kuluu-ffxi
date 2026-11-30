@@ -456,6 +456,9 @@ pub struct JobInfoState {
     pub unlocked: u32,
     pub sub_job_unlocked: bool,
     pub job_levels: [u8; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
+    /// Equipment slots the server has locked, bit N for equipment slot N.
+    #[serde(default)]
+    pub equip_lock_slots: u16,
 }
 
 impl From<ffxi_proto::decode::JobInfo> for JobInfoState {
@@ -466,6 +469,7 @@ impl From<ffxi_proto::decode::JobInfo> for JobInfoState {
             unlocked: j.unlocked,
             sub_job_unlocked: j.sub_job_unlocked,
             job_levels: j.job_levels,
+            equip_lock_slots: j.equip_lock_slots,
         }
     }
 }

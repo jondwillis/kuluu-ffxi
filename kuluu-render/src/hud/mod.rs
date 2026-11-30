@@ -45,6 +45,7 @@ pub mod item_dat_root;
 pub mod item_detail;
 pub mod item_grid;
 pub mod item_meta;
+pub mod item_name_tone;
 pub mod item_screen;
 pub mod item_ui;
 pub mod key_item_detail;

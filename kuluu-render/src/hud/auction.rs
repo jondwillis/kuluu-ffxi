@@ -17,6 +17,7 @@ use crate::hud::chrome::menu_frame;
 use crate::hud::detail_badges::DetailBadges;
 use crate::hud::digit_spinner::{self, DigitSpinner, SpinnerSlot, SpinnerUnit};
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
+use crate::hud::item_name_tone::{self, EquipNeeds, ItemNameTone, Wearer};
 use crate::hud::item_screen::CoversCompassClock;
 use crate::hud::item_ui::{self, transparent_placeholder};
 use crate::hud::layout::{HudPlace, HudRegion};
@@ -797,10 +798,11 @@ pub struct CatalogRow {
     pub item_id: u16,
     pub stack: bool,
     pub listings: u32,
+    /// How the row's name reads for the character. Stack rows are always
+    /// [`ItemNameTone::Plain`]: the reference draws them in their own colour.
+    pub tone: ItemNameTone,
 }
 
-/// The Bid list rows in display order. An item the server reports as
-/// stackable gets a stack row after its single row.
 /// The Bid row's place in the item menu.
 pub const ITEM_MENU_BID_ROW: usize = 1;
 
@@ -816,10 +818,20 @@ pub fn bid_available(state: &AuctionScreenState, snap: &SceneSnapshot) -> bool {
         .is_some_and(|row| row.listings > 0)
 }
 
+/// The Bid list rows in display order. An item the server reports as
+/// stackable gets a stack row after its single row. Tones follow the
+/// character's current state, so a job change recolours an open list.
 pub fn catalog_rows(state: &AuctionScreenState, snap: &SceneSnapshot) -> Vec<CatalogRow> {
+    let wearer = Wearer::from_snapshot(snap);
     filtered_listings(state, snap)
         .iter()
         .flat_map(|listing| {
+            let single_tone = state
+                .item_facts
+                .get(&listing.item_id)
+                .map_or(ItemNameTone::Plain, |facts| {
+                    item_name_tone::tone(listing.item_id, &facts.equip, &wearer)
+                });
             let row = |stack| CatalogRow {
                 item_id: listing.item_id,
                 stack,
@@ -827,6 +839,11 @@ pub fn catalog_rows(state: &AuctionScreenState, snap: &SceneSnapshot) -> Vec<Cat
                     listing.stacks_for_sale.unwrap_or_default()
                 } else {
                     listing.singles_for_sale
+                },
+                tone: if stack {
+                    ItemNameTone::Plain
+                } else {
+                    single_tone
                 },
             };
             std::iter::once(row(false)).chain(listing.stacks_for_sale.is_some().then(|| row(true)))
@@ -1704,8 +1721,8 @@ struct ListRowModel {
     is_cursor: bool,
     muted: bool,
     /// A name colour that the cursor does not change. The reference keeps a
-    /// Bid list row white (single) or pink (stack) and a sale in progress
-    /// green under the cursor.
+    /// Bid list row's colour (white, yellow or green single; pink stack) and a
+    /// sale in progress green under the cursor.
     fixed_color: Option<Color>,
 }
 
@@ -1799,7 +1816,7 @@ fn frame_model(
                         fixed_color: Some(if row.stack {
                             STACK_ROW_NAME
                         } else {
-                            theme::TEXT
+                            row.tone.color()
                         }),
                     })
                     .collect();
@@ -2068,8 +2085,9 @@ fn sell_history_header(
 /// What the Sort menu and the auction prompts read from an item's DAT record.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct ItemFacts {
-    /// Race bits, bit N for race id N (Hume M = 1 ... Galka = 8); 0 means all.
-    pub races_mask: u16,
+    /// Equip level, slots, races, jobs and superior level. A races mask of 0
+    /// means all races to the Race filter.
+    pub equip: EquipNeeds,
     pub defense: u32,
     pub resistance: u32,
     /// The chat-log name ("rabbit hide"); empty when the DAT has none.
@@ -2085,7 +2103,7 @@ pub struct ItemFacts {
 impl ItemFacts {
     pub fn from_static(item: &ffxi_dat::item_dat::ItemStatic) -> Self {
         ItemFacts {
-            races_mask: item.races_mask,
+            equip: EquipNeeds::from_dat(item),
             defense: description_value(&item.description, "DEF:"),
             resistance: resistance_max(&item.description),
             log_name: item.log_name.clone(),
@@ -2097,9 +2115,10 @@ impl ItemFacts {
 
     pub fn usable_by_race(&self, race: u8) -> bool {
         const ALL_RACE_BITS: u16 = 0x01FE;
-        self.races_mask == 0
-            || self.races_mask & ALL_RACE_BITS == ALL_RACE_BITS
-            || (1..=8).contains(&race) && self.races_mask & (1 << race) != 0
+        let races = self.equip.races_mask;
+        races == 0
+            || races & ALL_RACE_BITS == ALL_RACE_BITS
+            || (1..=8).contains(&race) && races & (1 << race) != 0
     }
 }
 

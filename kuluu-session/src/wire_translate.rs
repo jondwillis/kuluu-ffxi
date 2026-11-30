@@ -103,6 +103,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
             .map(|j| j.job_levels.to_vec())
             .unwrap_or_default(),
         main_job: s.job_info.map_or(0, |j| j.mjob_no),
+        equip_lock_slots: s.job_info.map_or(0, |j| j.equip_lock_slots),
         skill_base: s.skill_base.clone(),
         currencies_1: s.currencies_1.clone(),
         currencies_2: s.currencies_2.clone(),
@@ -1491,6 +1492,7 @@ mod tests {
             unlocked: 0,
             sub_job_unlocked: false,
             job_levels,
+            equip_lock_slots: 0x0020,
         });
         let snap = state_to_snapshot(&s);
         assert_eq!(
@@ -1498,6 +1500,7 @@ mod tests {
             (1, 2, 1)
         );
         assert_eq!(snap.job_levels.len(), job_levels.len());
+        assert_eq!(snap.equip_lock_slots, 0x0020);
     }
 
     #[test]
@@ -2464,6 +2467,7 @@ mod tests {
                     unlocked: 0,
                     sub_job_unlocked: false,
                     job_levels: [0; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
+                    equip_lock_slots: 0,
                 }),
                 ability_recasts: vec![(1, 99)],
                 ..Default::default()
