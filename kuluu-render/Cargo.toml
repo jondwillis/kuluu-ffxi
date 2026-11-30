@@ -40,6 +40,10 @@ enhanced-treasure-list = []
 # window has no strip; it changes panes with the window-change key.
 enhanced-item-bag-tabs = []
 
+# Enhanced (non-retail): a name and HP card beside the pointer over an actor.
+# The reference draws no card on mouse-over; click targeting is the same either way.
+enhanced-entity-hover-card = []
+
 # Enhanced (non-retail) mob/pet HP readout on nameplates: the green bar under
 # the billboard plate plus the "{name} {pct}%" suffix in the UI plates. Retail
 # shows no mob HP; without this feature a persisted `mob_hp_under` can never

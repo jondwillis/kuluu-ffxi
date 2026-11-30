@@ -76,6 +76,7 @@ enhanced-cast-bar = ["kuluu-render?/enhanced-cast-bar"]
 enhanced-treasure-list = ["kuluu-render?/enhanced-treasure-list"]
 # Enhanced (non-retail) bag tab strip above the Items list. See kuluu-render.
 enhanced-item-bag-tabs = ["kuluu-render?/enhanced-item-bag-tabs"]
+enhanced-entity-hover-card = ["kuluu-render?/enhanced-entity-hover-card"]
 # Enhanced (non-retail) mob/pet HP readout on nameplates: the green bar under
 # the billboard plate plus the "{name} {pct}%" suffix in the UI plates. Retail
 # shows no mob HP; without this feature a persisted `mob_hp_under` can never

@@ -7,6 +7,53 @@ use crate::picking::HoveredEntity;
 use crate::scene::Target;
 use crate::snapshot::SceneState;
 
+/// Ordering label for the hover card update.
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct EntityHoverCardSet;
+
+/// Draws a name and HP card beside the pointer over an actor.
+///
+/// The reference client draws no such card, so the baseline omits this
+/// plugin. It reads [`HoveredEntity`] and owns no picking state: click
+/// targeting is the same with or without it.
+pub struct EntityHoverCardPlugin {
+    spawn_schedule: bevy::ecs::schedule::InternedScheduleLabel,
+}
+
+impl EntityHoverCardPlugin {
+    /// `schedule` spawns the card; the host despawns `InGameEntity` roots.
+    pub fn new(schedule: impl bevy::ecs::schedule::ScheduleLabel) -> Self {
+        Self {
+            spawn_schedule: schedule.intern(),
+        }
+    }
+}
+
+impl Plugin for EntityHoverCardPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<HoveredEntity>()
+            .init_resource::<Target>()
+            .init_resource::<MousePointer>()
+            .init_resource::<UiScale>()
+            .add_systems(self.spawn_schedule, spawn_entity_hover_card)
+            .add_systems(
+                Update,
+                update_entity_hover_card_system
+                    .after(crate::picking::update_hovered_entity_system)
+                    .in_set(EntityHoverCardSet),
+            );
+    }
+}
+
+/// Adds [`EntityHoverCardPlugin`] when the `enhanced-entity-hover-card`
+/// feature is built; the baseline composition has no hover card.
+pub fn add_when_enhanced(app: &mut App, schedule: impl bevy::ecs::schedule::ScheduleLabel) {
+    #[cfg(feature = "enhanced-entity-hover-card")]
+    app.add_plugins(EntityHoverCardPlugin::new(schedule));
+    #[cfg(not(feature = "enhanced-entity-hover-card"))]
+    let _ = (app, schedule);
+}
+
 #[derive(Component)]
 pub struct EntityHoverCard;
 
@@ -160,6 +207,70 @@ fn kind_tag(kind: EntityKind) -> &'static str {
         EntityKind::Mob => "mob",
         EntityKind::Pet => "pet",
         EntityKind::Other => "obj",
+    }
+}
+
+#[cfg(test)]
+mod plugin_tests {
+    use super::*;
+
+    #[derive(bevy::ecs::schedule::ScheduleLabel, Debug, Clone, PartialEq, Eq, Hash)]
+    struct EnterGame;
+
+    fn lucretia() -> kuluu_snapshot::Entity {
+        serde_json::from_value(serde_json::json!({
+            "id": 77, "act_index": 100, "kind": "npc", "name": "Lucretia",
+            "pos": {"x": 3.0, "y": 0.0, "z": 0.0}, "heading": 0, "hp_pct": 100,
+            "bt_target_id": 0
+        }))
+        .unwrap()
+    }
+
+    fn displays(app: &mut App) -> Vec<Display> {
+        let world = app.world_mut();
+        let mut q = world.query_filtered::<&Node, With<EntityHoverCard>>();
+        q.iter(world).map(|node| node.display).collect()
+    }
+
+    /// With the plugin, the card shows over an actor and hides when a zone
+    /// change takes that actor out of the snapshot.
+    #[test]
+    fn the_plugin_shows_the_card_until_the_actor_leaves_the_scene() {
+        let mut app = App::new();
+        app.init_resource::<SceneState>();
+        app.init_schedule(EnterGame);
+        app.add_plugins(EntityHoverCardPlugin::new(EnterGame));
+        app.world_mut().run_schedule(EnterGame);
+        app.update();
+        assert_eq!(displays(&mut app), [Display::None]);
+
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .entities = vec![lucretia()];
+        app.world_mut().resource_mut::<HoveredEntity>().id = Some(77);
+        app.update();
+        assert_eq!(displays(&mut app), [Display::Flex]);
+
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .entities
+            .clear();
+        app.update();
+        assert_eq!(displays(&mut app), [Display::None]);
+    }
+
+    /// Without the enhancement feature the baseline composition adds no card.
+    #[cfg(not(feature = "enhanced-entity-hover-card"))]
+    #[test]
+    fn the_baseline_composition_has_no_card() {
+        let mut app = App::new();
+        app.init_schedule(EnterGame);
+        add_when_enhanced(&mut app, EnterGame);
+        app.world_mut().run_schedule(EnterGame);
+        assert!(displays(&mut app).is_empty());
+        assert!(!app.is_plugin_added::<EntityHoverCardPlugin>());
     }
 }
 

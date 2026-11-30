@@ -563,8 +563,6 @@ impl Plugin for HudPlugin {
         #[cfg(feature = "enhanced-cast-bar")]
         app.add_systems(Update, cast_bar::update_cast_bar);
 
-        app.add_systems(Update, entity_hover_card::update_entity_hover_card_system);
-
         app.add_systems(
             Update,
             (
@@ -626,7 +624,6 @@ pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut
             party_frame::spawn_party_frames,
             status_ribbon::spawn_status_ribbon,
             mesh_debug::spawn_mesh_debug_hud,
-            entity_hover_card::spawn_entity_hover_card,
         ),
     );
     app.add_systems(schedule.clone(), stair_debug::spawn_stair_debug_hud);
@@ -644,6 +641,7 @@ pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut
 
     app.add_plugins(item_screen::ItemsWindowPlugin::new(schedule.clone()));
     item_bag_tabs::add_when_enhanced(app);
+    entity_hover_card::add_when_enhanced(app, schedule.clone());
 
     app.add_systems(
         schedule.clone(),
@@ -761,6 +759,18 @@ mod tests {
                 _ => systems_named(&mut app, Update, name),
             };
             assert_eq!(count, 1, "{name}");
+        }
+        // The hover card has no reference counterpart, so baseline omits it.
+        #[cfg(not(feature = "enhanced-entity-hover-card"))]
+        {
+            assert_eq!(
+                systems_named(&mut app, Startup, "spawn_entity_hover_card"),
+                0
+            );
+            assert_eq!(
+                systems_named(&mut app, Update, "update_entity_hover_card_system"),
+                0
+            );
         }
     }
 
