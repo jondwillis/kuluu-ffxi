@@ -5607,11 +5607,10 @@
   {
    "family": "auction",
    "scenario": "Auction Bid: help text on Food sub-categories",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fnn6",
-   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-fnn6)",
-   "reason_class": "needs-fix",
-   "reason": "Reference help in Bid > Food reads 'View meals on auction.' and 'View ingredients on auction.'; Kuluu shows 'Select a category.' for each row.",
+   "evidence": "ref-sh3 pairs/sh3-71.png, sheets/sh3-72-73.png (reference); Kuluu 8cb41fac (commit 23728683 behaviour), baseline menu profile, Shadenative zone 230 auction via !ah, 2026-11-29, artifacts/56mk-3cb8/kuluu/ f1, f2",
+   "reason": "Re-trial: Meals and Ingredients rows show 'View meals on auction.' and 'View ingredients on auction.' in both.",
    "identity": "november"
   },
   {
@@ -5688,11 +5687,10 @@
   {
    "family": "auction",
    "scenario": "Auction listing question wording",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fnn6",
-   "evidence": "docs/auction-stack-observations-20261122.json",
-   "reason_class": "needs-fix",
-   "reason": "For a full Flour stack, the reference asks to place bags of San d’Oran flour. Kuluu shows the singular menu display label. The earlier Hare Meat and Rabbit Hide captures used different items.",
+   "evidence": "docs/auction-stack-observations-20261122.json (reference); Kuluu 8cb41fac (commit 23728683 behaviour), baseline menu profile, Shadenative zone 230 auction via !ah, 2026-11-29, artifacts/56mk-3cb8/kuluu/ s7, h4",
+   "reason": "Re-trial: 'Place bags of San d'Orian flour up on auction for 8 gil?' for the twelve-unit stack and 'Place a rabbit hide up on auction for 5 gil?' for a single, the reference's plural and articled log names.",
    "identity": "november"
   },
   {
@@ -5715,11 +5713,10 @@
   {
    "family": "auction",
    "scenario": "Auction: screen shown after a listing",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fnn6",
-   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-fnn6)",
-   "reason_class": "needs-fix",
-   "reason": "After a listing the reference returns to the Auction root with the cursor on Sell; Kuluu stays in the Sell list.",
+   "evidence": "ref-sh3 pairs/sh3-66.png (reference); Kuluu 8cb41fac (commit 23728683 behaviour), baseline menu profile, Shadenative zone 230 auction via !ah, 2026-11-29, artifacts/56mk-3cb8/kuluu/ s8, h5",
+   "reason": "Re-trial: after a listing both return to the Auction root with the cursor on Sell.",
    "identity": "november"
   },
   {
@@ -5733,11 +5730,10 @@
   {
    "family": "auction",
    "scenario": "Auction Sales Status: stray count chat line",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fnn6",
-   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-fnn6)",
-   "reason_class": "needs-fix",
-   "reason": "Opening Sales Status, Kuluu prints 'You have 0 items listed for sale.'; the reference prints no such line.",
+   "evidence": "ref-sh3 pairs/sh3-68.png (reference); Kuluu 8cb41fac (commit 23728683 behaviour), baseline menu profile, Shadenative zone 230 auction via !ah, 2026-11-29, artifacts/56mk-3cb8/kuluu/ ss1",
+   "reason": "Re-trial: opening Sales Status prints no count line in either client.",
    "identity": "november"
   },
   {
@@ -16753,12 +16749,11 @@
   {
    "family": "auction",
    "scenario": "Auction Sell with only unsellable items: row brightness",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-psyi",
-   "evidence": "docs/craft-commerce-paired-observations-20261128.json case auction-sell; artifacts/survey-8409-j/cases/ah2-sell",
+   "evidence": "artifacts/survey-8409-j/cases/ah2-sell/r.png re-measured by implement-3cb8-ref 2026-11-30 (rows about 155 against 255 for bright rows; artifacts/ref-3cb8/evidence.json) and artifacts/survey-8409-j/cases/ah2-sell (Kuluu 2d765263)",
    "identity": "november",
-   "reason": "Reference draws every row bright when no row is sellable; Kuluu draws every row dim.",
-   "reason_class": "needs-fix"
+   "reason": "Re-scored: the reference draws every row of an all-unsellable inventory dim, as Kuluu does; the 2026-11-28 'bright' reading was a misread. Brightness is decided per row by the item."
   },
   {
    "family": "auction",
