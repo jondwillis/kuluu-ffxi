@@ -106,8 +106,9 @@ mod tests {
     }
 
     /// Each member's spawn system, which exists only while it is enabled.
-    const SPAWNS: [&str; 8] = [
+    const SPAWNS: [&str; 9] = [
         "spawn_item_screen",
+        "spawn_auction_screen",
         "spawn_shop_panel",
         "spawn_dialog_panel",
         "spawn_target_panel",
@@ -133,6 +134,7 @@ mod tests {
             }
         }
         without::<item_screen::ItemsWindowPlugin>("spawn_item_screen");
+        without::<auction::AuctionPresentationPlugin>("spawn_auction_screen");
         without::<shop::ShopPresentationPlugin>("spawn_shop_panel");
         without::<dialog::DialogPresentationPlugin>("spawn_dialog_panel");
         without::<target_panel::TargetPanelPlugin>("spawn_target_panel");

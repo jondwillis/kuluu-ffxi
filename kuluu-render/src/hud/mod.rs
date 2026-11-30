@@ -412,9 +412,6 @@ impl Plugin for HudPlugin {
 
         app.init_resource::<shop::ShopScreenState>();
         app.add_message::<shop::ShopRowActivated>();
-        // The help bar reads these with or without the auction window plugin.
-        app.init_resource::<auction::AuctionScreenState>();
-        app.init_resource::<auction::AuctionSellInventory>();
 
         if !app.is_plugin_added::<menu_list::MenuListPlugin>() {
             app.add_plugins(menu_list::MenuListPlugin);
