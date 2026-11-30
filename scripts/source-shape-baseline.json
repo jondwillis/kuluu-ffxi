@@ -8,7 +8,7 @@
     "ffxi-dat": 1,
     "ffxi-event": 1,
     "ffxi-vocab": 1,
-    "kuluu": 8,
+    "kuluu": 7,
     "kuluu-render": 19,
     "kuluu-session": 4
    },
@@ -40,7 +40,6 @@
     "kuluu/src/view_native/mod.rs": 1,
     "kuluu/src/view_native/text_input/auction.rs": 1,
     "kuluu/src/view_native/text_input/catalogue_menu.rs": 1,
-    "kuluu/src/view_native/text_input/menu.rs": 1,
     "kuluu/src/view_native/text_input/slash_apply.rs": 1
    }
   },
@@ -49,7 +48,7 @@
    "crates": {
     "ffxi-dat": 3,
     "ffxi-event": 1,
-    "kuluu": 4,
+    "kuluu": 5,
     "kuluu-render": 12,
     "kuluu-session": 5,
     "kuluu-snapshot": 1
@@ -80,7 +79,8 @@
     "kuluu/src/view_native/input.rs": 1,
     "kuluu/src/view_native/slash_commands.rs": 1,
     "kuluu/src/view_native/text_input/catalogue_menu.rs": 1,
-    "kuluu/src/view_native/text_input/mod.rs": 1
+    "kuluu/src/view_native/text_input/mod.rs": 1,
+    "kuluu/src/view_native/text_input/view_house.rs": 1
    }
   },
   "clippy_complexity_allows": {

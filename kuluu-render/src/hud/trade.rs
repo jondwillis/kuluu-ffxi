@@ -965,6 +965,7 @@ fn spawn_cell(p: &mut ChildSpawnerCommands, focus: TradeFocus, icon: Option<Hand
     };
     p.spawn((
         TradeCell { focus },
+        bevy::picking::hover::Hovered::default(),
         MenuCellFocus(false),
         MenuCellCursor::Hidden,
         node,

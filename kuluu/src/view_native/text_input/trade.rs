@@ -5,7 +5,14 @@
 
 use super::*;
 
-use kuluu_render::hud::trade::{TradePanelPlugin, TradeRequest, TradeState, TRADE_OUT_OF_RANGE};
+use bevy::picking::{
+    events::{PointerPress, PointerRelease},
+    hover::Hovered,
+    pointer::PointerButton,
+};
+use kuluu_render::hud::trade::{
+    TradeCell, TradeFocus, TradePanelPlugin, TradeRequest, TradeState, TRADE_OUT_OF_RANGE,
+};
 
 /// The Trade owner. Without it the root Trade row keeps its menu stub and the
 /// Commands list's Trade row reports that Trade is not available.
@@ -19,6 +26,8 @@ impl Plugin for TradeUiPlugin {
         })
         .add_message::<TradeRequest>()
         .init_resource::<PlayerTradeFlow>()
+        .add_message::<PointerPress>()
+        .add_message::<PointerRelease>()
         .add_systems(
             Update,
             // After the shared dispatcher, which skips the open pane and the
@@ -27,6 +36,7 @@ impl Plugin for TradeUiPlugin {
             (
                 cancel_trade_on_ko_system,
                 trade_key_system,
+                trade_pointer_system,
                 trade_request_system,
                 player_trade_sync_system,
             )
@@ -502,6 +512,73 @@ fn send_placed_slot(
 pub(super) const TRADE_SUBMIT_NOT_QUEUED: &str =
     "[trade] The offer could not be sent; nothing was traded";
 
+/// Cancel confirmed, by Enter or a pointer release. A player trade sends the
+/// cancel and closes to root Trade with no line (zdd10 b/17-19); an NPC pane
+/// just closes. `None` keeps the pane when the cancel cannot be queued.
+fn confirm_cancel(
+    trade_state: &mut kuluu_render::hud::trade::TradeState,
+    scene_state: &mut SceneState,
+    cmd_tx: &Sender<AgentCommand>,
+) -> Option<InputMode> {
+    use kuluu_session::state::TradeResponse;
+    if trade_state.player {
+        if let Err(err) = cmd_tx.try_send(AgentCommand::TradeRespond {
+            response: TradeResponse::Cancel,
+        }) {
+            tracing::warn!(error = %err, "player trade command not queued");
+            push_system_chat_line(scene_state, TRADE_SUBMIT_NOT_QUEUED.into());
+            return None;
+        }
+    }
+    Some(kuluu_render::hud::trade::close_to_return_mode(trade_state))
+}
+
+/// Pointer hover moves the pane focus and stays after the pointer leaves; a
+/// primary release on Cancel confirms it like Enter (reference A-02..A-14).
+/// A press alone does nothing. OK release was not observed, so OK has no
+/// pointer activation.
+pub(super) fn trade_pointer_system(
+    cells: Query<(&TradeCell, Ref<Hovered>)>,
+    parents: Query<&ChildOf>,
+    mut releases: MessageReader<PointerRelease>,
+    cmd_tx: Res<CommandTx>,
+    mut mode: ResMut<InputMode>,
+    mut scene_state: ResMut<SceneState>,
+    mut trade: ResMut<TradeState>,
+) {
+    let released: Vec<TradeFocus> = releases
+        .read()
+        .filter(|release| release.button == PointerButton::Primary)
+        .filter_map(|release| {
+            std::iter::once(release.entity)
+                .chain(parents.iter_ancestors(release.entity))
+                .find_map(|entity| cells.get(entity).ok())
+        })
+        .map(|(cell, _)| cell.focus)
+        .collect();
+    if !matches!(*mode, InputMode::Trade) || !trade.open {
+        return;
+    }
+    // A spinner, quantity or list owns the keys; OK holds the cursor once locked.
+    let modal = trade.selector.is_some() || trade.quantity.is_some() || trade.picker.is_some();
+    if modal || (trade.player && trade.self_locked) {
+        return;
+    }
+    if let Some((cell, _)) = cells
+        .iter()
+        .filter(|(_, hovered)| hovered.is_changed() && hovered.0)
+        .last()
+    {
+        trade.focus = cell.focus;
+    }
+    if released.contains(&TradeFocus::Cancel) {
+        trade.focus = TradeFocus::Cancel;
+        if let Some(next) = confirm_cancel(&mut trade, &mut scene_state, &cmd_tx.0) {
+            *mode = next;
+        }
+    }
+}
+
 pub(super) fn handle_trade_key(
     key: &Key,
     bindings: &Bindings,
@@ -676,15 +753,7 @@ pub(super) fn handle_trade_key(
                 // chat line; any result arrives as server events (zdd.10).
                 Some(trade::close_to_return_mode(trade_state))
             }
-            // The canceller closes to root Trade with no line (zdd10 b/17-19).
-            TradeFocus::Cancel if trade_state.player => send(
-                scene_state,
-                AgentCommand::TradeRespond {
-                    response: TradeResponse::Cancel,
-                },
-            )
-            .then(|| trade::close_to_return_mode(trade_state)),
-            TradeFocus::Cancel => Some(trade::close_to_return_mode(trade_state)),
+            TradeFocus::Cancel => confirm_cancel(trade_state, scene_state, cmd_tx),
         }
     } else if bindings.matches_logical(Action::NavCancel, key) {
         // Escape parks on Cancel and never closes the pane (17f); Enter on Cancel closes.
@@ -707,6 +776,7 @@ mod tests {
     fn trade_app(cmd_tx: tokio::sync::mpsc::Sender<AgentCommand>) -> App {
         let mut app = cs_input_lock_tests::gate_app(cmd_tx);
         app.add_message::<TradeRequest>()
+            .add_message::<PointerRelease>()
             .init_resource::<TradeState>()
             .init_resource::<PlayerTradeFlow>()
             .add_systems(
@@ -714,6 +784,7 @@ mod tests {
                 (
                     cancel_trade_on_ko_system,
                     trade_key_system,
+                    trade_pointer_system,
                     trade_request_system,
                     player_trade_sync_system,
                 )
@@ -1126,6 +1197,103 @@ mod tests {
                 window: Entity::PLACEHOLDER,
             });
         app.update();
+    }
+
+    fn spawn_cell(app: &mut App, focus: TradeFocus) -> Entity {
+        app.world_mut()
+            .spawn((TradeCell { focus }, Hovered::default()))
+            .id()
+    }
+
+    fn hover(app: &mut App, cell: Entity, on: bool) {
+        app.world_mut().entity_mut(cell).insert(Hovered(on));
+        app.update();
+    }
+
+    fn pointer_release(app: &mut App, entity: Entity, button: PointerButton) {
+        use bevy::picking::{
+            backend::HitData,
+            events::Pointer,
+            pointer::{Location, PointerId},
+        };
+        let pointer = Pointer::new(
+            PointerId::Mouse,
+            Location {
+                target: bevy::camera::NormalizedRenderTarget::None {
+                    width: 1280,
+                    height: 720,
+                },
+                position: Vec2::ZERO,
+            },
+        );
+        app.world_mut()
+            .resource_mut::<Messages<PointerRelease>>()
+            .write(PointerRelease {
+                entity,
+                pointer,
+                button,
+                hit: HitData::new(Entity::PLACEHOLDER, 0.0, None, None),
+            });
+        app.update();
+    }
+
+    /// Hover moves the focus, it stays after the pointer leaves, and a key
+    /// continues from the hovered cell (reference A-02..A-14).
+    #[test]
+    fn pointer_hover_moves_focus_and_it_persists() {
+        let mut app = open_pane(TradeFocus::Slot(0), 0);
+        let ok = spawn_cell(&mut app, TradeFocus::Ok);
+        let slot = spawn_cell(&mut app, TradeFocus::Slot(3));
+        hover(&mut app, ok, true);
+        assert_eq!(app.world().resource::<TradeState>().focus, TradeFocus::Ok);
+        hover(&mut app, ok, false);
+        assert_eq!(app.world().resource::<TradeState>().focus, TradeFocus::Ok);
+        press(
+            &mut app,
+            bevy::input::keyboard::KeyCode::ArrowDown,
+            Key::ArrowDown,
+        );
+        assert_eq!(
+            app.world().resource::<TradeState>().focus,
+            TradeFocus::Cancel
+        );
+        hover(&mut app, slot, true);
+        assert_eq!(
+            app.world().resource::<TradeState>().focus,
+            TradeFocus::Slot(3)
+        );
+    }
+
+    /// A left release on Cancel sends the Enter cancel; a press alone and a
+    /// release on OK do nothing.
+    #[test]
+    fn pointer_release_on_cancel_cancels_like_enter() {
+        let (cmd_tx, mut cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
+        let mut app = player_app(cmd_tx);
+        app.world_mut()
+            .resource_mut::<PlayerTradeFlow>()
+            .return_root_cursor = Some(7);
+        open_player_pane(&mut app);
+        app.insert_resource(InputMode::Trade);
+        let ok = spawn_cell(&mut app, TradeFocus::Ok);
+        let cancel = spawn_cell(&mut app, TradeFocus::Cancel);
+        pointer_release(&mut app, ok, PointerButton::Primary);
+        pointer_release(&mut app, cancel, PointerButton::Secondary);
+        hover(&mut app, cancel, true);
+        assert!(dialog_esc_gate_tests::drain(&mut cmd_rx).is_empty());
+        assert!(app.world().resource::<TradeState>().open);
+        pointer_release(&mut app, cancel, PointerButton::Primary);
+        assert_eq!(
+            dialog_esc_gate_tests::drain(&mut cmd_rx),
+            vec![AgentCommand::TradeRespond {
+                response: kuluu_session::state::TradeResponse::Cancel
+            }]
+        );
+        assert!(!app.world().resource::<TradeState>().open);
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::Menu(s) if s.current().unwrap().cursor == 7
+        ));
     }
 
     fn root_on_trade(dynamic: &kuluu_render::hud::menu::DynamicMenu) -> MenuStack {
