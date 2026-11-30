@@ -1,0 +1,298 @@
+{
+ "title": "NPC-service paired observations: Porter Moogle, Poudoruchant and Escha Ru'Aun portal (survey-503c-t2)",
+ "date": "2026-11-30",
+ "actor": "survey-503c-t2",
+ "beads": [
+  "kuluu-next-f6s0.24.10",
+  "kuluu-next-yxn4.45",
+  "kuluu-next-f6s0.24.11.2",
+  "kuluu-next-f6s0.20.6",
+  "kuluu-next-f6s0.20.9",
+  "kuluu-next-f6s0.20.10",
+  "kuluu-next-f6s0.20.13",
+  "kuluu-next-f6s0.20.16",
+  "kuluu-next-n2df.15"
+ ],
+ "identities": {
+  "host": "Mac mini (M1, 16 GB, macOS 15.3), shared xi-trial server on the same host; KULUU_BUILD_SLOTS=1; no build run",
+  "server_image": "ghcr.io/landsandboat/server@sha256:3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db (xi-trial containers, deployed scripts read from /server/scripts in xi-trial-map-1)",
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "ffximain_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+   "app_sha256": "6ae8f8fe2e209fee3f9802089ac31a2078362ac32847acd239e15a6e3984a6a0",
+   "profile": "baseline (run-reference.py --reference-profile baseline --accept-agreement, --reference-root reference/xi-on-anything)",
+   "launch": "reference/xi-on-anything/build/milestone-evidence/launches/baseline-2pqmw0cj",
+   "control_port": 54392
+  },
+  "kuluu": {
+   "executable": "/Volumes/Kuluu/src/kuluu-503c-t1/target/debug/kuluu",
+   "sha256": "7732e0f4705beb0b93ec1086a1cd495ba07d37137d8fefd33a94b3dd9cf0f266",
+   "source_commit": "cd5c81bfec0115789e3be6a15844cf22e392abac (prebuilt by survey-503c-t1, reused, not rebuilt)",
+   "profile": "baseline menu profile, 1280x720 window, KULUU_WINDOW_HIDDEN=1, key-drive 127.0.0.1:54493"
+  },
+  "fixture": "Surveytwor char 11 (account sv2ref1114, reference) and Surveytwon char 12 (account sv2nat1114, Kuluu), both gmlevel 5; snapshot of every table with a charid column plus accounts_sessions in artifacts/survey-503c-t2/fixture/before.sql and the reference USER directory in fixture/USER-before; restored and verified byte-identical (restored2.sql == before.sql; diff -rq of USER empty)",
+  "capacity_note": "Reference bag capacity 40, Kuluu character bag capacity 30 (char_storage left unchanged); full-bag cases fill each to its own capacity with bronze knives (item 16465)"
+ },
+ "fixture": {
+  "gm_staging": [
+   "!gotoid 17723669",
+   "!additem 29312 (Moogle storage slip 01)",
+   "!additem 16084 (Ares' mask)",
+   "!delitem / !additem 16465 to reach a full bag",
+   "!pos -139 -2 20 230 (Poudoruchant, index 268, id 17719564)",
+   "!exec player:setCharVar(\"[eventStorage]furnishings1\",1)",
+   "!exec player:setGil(N)",
+   "!pos 10 -34 -460 289 (Eschan Portal #1 id 17961713 index 753)",
+   "!addtempitem 9148 (temp items are cleared by every !pos, including same-zone)"
+  ],
+  "kuluu_input_notes": "Kuluu trades were submitted with the agent npc_trade command (same slots and counts as the reference trade window); all event dialogue was driven with Enter/Up/Down key-drive and F8 to target; GM lines through the agent chat action"
+ },
+ "cases": [
+  {
+   "id": "porter-store",
+   "gap": null,
+   "inputs": [
+    "stand at Porter Moogle (Northern San d'Oria idx 277)",
+    "trade Moogle storage slip 01 + Ares' mask (reference: Commands > Trade, OK; Kuluu: npc_trade)",
+    "Enter through the dialogue"
+   ],
+   "reference": "Line 'Porter Moogle : An Ares' mask, yes? Very well! Your precious property is safe with me, kupo!'; mask removed from the bag; slip extdata bit 0 set.",
+   "kuluu": "Same text but the first word is lowercase: 'an Ares' mask, yes?'; mask removed; slip extdata bit 0 set.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-503c-t2/ref/p04-ref-store1.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-503c-t2/kuluu/p04-kul-store1.png"
+    ]
+   },
+   "outcome": "different (greeting capitalization, needs-fix, small)"
+  },
+  {
+   "id": "porter-duplicate-refusal",
+   "gap": "Porter Moogle: preserve the stored item when retrieval fails with full inventory or a duplicate",
+   "inputs": [
+    "hold a second Ares' mask (rare) while the slip holds one",
+    "trade the slip alone",
+    "root menu: Retrieve an item",
+    "select the Ares' mask"
+   ],
+   "reference": "Root menu 'What will you do?' has three rows (Retrieve an item / Confirm storable items / Nothing). Retrieve list 'Retrieve an item? (p. 1/1)' rows 'An Ares' mask.' and Cancel with the item card above. Selecting the mask prints 'You cannot obtain the Ares' mask. Come back after sorting your inventory.'; the list stays open with the mask still listed; Cancel returns to the root menu; slip bit and held mask unchanged.",
+   "kuluu": "First open of the root menu has two rows only (Confirm storable items / Nothing): no Retrieve row. Confirm storable items then Cancel returns a root menu that now has Retrieve. The retrieve list is 'Retrieve an item? (p. 1/1)' with the row text 'a ..' (item name unresolved) and Cancel, no item card. Selecting it prints the same refusal line; the list then closes and the root menu returns with the Retrieve row gone (two rows); slip bit and held mask unchanged.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-503c-t2/ref/p05-ref-retrieve-list.png",
+     "artifacts/survey-503c-t2/ref/p06-ref-retrieve-menu.png",
+     "artifacts/survey-503c-t2/ref/p07-ref-retrieve-items.png",
+     "artifacts/survey-503c-t2/ref/p08-ref-dup-refusal.png",
+     "artifacts/survey-503c-t2/ref/p09-ref-after-cancel.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-503c-t2/kuluu/p05-kul-retrieve-dialog.png",
+     "artifacts/survey-503c-t2/kuluu/p06-kul-retrieve-menu.png",
+     "artifacts/survey-503c-t2/kuluu/p07-kul-retrieve-items.png",
+     "artifacts/survey-503c-t2/kuluu/p08-kul-dup-refusal.png",
+     "artifacts/survey-503c-t2/kuluu/p08-kul-after-cancel.png"
+    ]
+   },
+   "readback": "char_inventory extdata for slot of slip 29312 stays 01000..., duplicate mask stays (both clients)",
+   "outcome": "different (item-list rows, list refresh after refusal; refusal text and item preservation match)"
+  },
+  {
+   "id": "porter-full-bag-refusal",
+   "gap": "Porter Moogle: preserve the stored item when retrieval fails with full inventory or a duplicate",
+   "inputs": [
+    "remove the duplicate mask",
+    "fill the bag with bronze knives to capacity",
+    "trade the slip alone, Retrieve, select the Ares' mask"
+   ],
+   "reference": "Same refusal line 'You cannot obtain the Ares' mask. Come back after sorting your inventory.'; list stays open with the mask; slip bit unchanged.",
+   "kuluu": "Same refusal line; list closes and the root menu loses the Retrieve row; slip bit unchanged.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-503c-t2/ref/p10-ref-full-items.png",
+     "artifacts/survey-503c-t2/ref/p11-ref-full-refusal.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-503c-t2/kuluu/p10a-kul-menu.png",
+     "artifacts/survey-503c-t2/kuluu/p11-kul-full-refusal.png"
+    ]
+   },
+   "outcome": "different (same as duplicate case)"
+  },
+  {
+   "id": "poudoruchant-249-gil",
+   "gap": "Poudoruchant: cancel or refuse event-item storage without losing escrow",
+   "inputs": [
+    "Southern San d'Oria Poudoruchant idx 268; var [eventStorage]furnishings1=1; gil 249",
+    "talk, Remove an item from storage, Furnishings 1, San d'Orian holiday tree, fee prompt, Yes"
+   ],
+   "reference": "Menu rows 'Not now, thanks. / Tell me what I can store. / Remove an item from storage.'; 'A fee of 250 gil is required. Will you remove the San d'Orian holiday tree from storage?'; 'Do you wish to pay the fee? Yes / Not at this time.' (default Not at this time); Yes ends the dialogue silently; gil 249 and var unchanged.",
+   "kuluu": "Identical rows, prompts and silent end; gil 249 and var unchanged.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-503c-t2/ref/s02-ref-poud-remove-cat.png",
+     "artifacts/survey-503c-t2/ref/s03-ref-poud-items.png",
+     "artifacts/survey-503c-t2/ref/s04-ref-poud-249.png",
+     "artifacts/survey-503c-t2/ref/s05-ref-poud-confirm.png",
+     "artifacts/survey-503c-t2/ref/s06-ref-poud-249-yes.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-503c-t2/kuluu/s01-kul-poud-talk.png",
+     "artifacts/survey-503c-t2/kuluu/s02a-kul-root.png",
+     "artifacts/survey-503c-t2/kuluu/s03-kul-items.png",
+     "artifacts/survey-503c-t2/kuluu/s05-kul-pay.png",
+     "artifacts/survey-503c-t2/kuluu/s06-kul-249-yes.png"
+    ]
+   },
+   "outcome": "matched"
+  },
+  {
+   "id": "poudoruchant-250-full-bag",
+   "gap": "Poudoruchant: cancel or refuse event-item storage without losing escrow",
+   "inputs": [
+    "gil 250, bag full, same menu path, fee Yes"
+   ],
+   "reference": "'You cannot obtain the San d'Orian holiday tree. Come back after sorting your inventory.'; gil 250 and var unchanged.",
+   "kuluu": "Same line; gil 250 and var unchanged.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-503c-t2/ref/s07-ref-250full-yes.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-503c-t2/kuluu/s07-kul-250full-yes.png"
+    ]
+   },
+   "outcome": "matched"
+  },
+  {
+   "id": "poudoruchant-decline",
+   "gap": "Poudoruchant: cancel or refuse event-item storage without losing escrow",
+   "inputs": [
+    "gil 1000, bag full, same path, accept the default Not at this time"
+   ],
+   "reference": "Dialogue ends; no change to gil (1000) or var.",
+   "kuluu": "Dialogue ends; no change to gil or var.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-503c-t2/ref/s08-ref-decline.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-503c-t2/kuluu/s08-kul-decline.png"
+    ]
+   },
+   "outcome": "matched; Escape cancel, changed-my-mind rows and store-side refusals (trade of an already-stored variant, other items) not run"
+  },
+  {
+   "id": "escha-ruaun-first-touch",
+   "gap": "Ru’Aun Eschan Portal first-ever interaction with no registered destinations or Droplet",
+   "inputs": [
+    "!pos 10 -34 -460 289; zero eschan_portals bits, no droplet",
+    "target Eschan Portal #1, Enter"
+   ],
+   "reference": "No chat line, no event (menu empty). map-1 log: luautils::onTrigger error at eschan_portals.lua:118 messageSpecial received nil.",
+   "kuluu": "No chat line, no event; same server error logged.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-503c-t2/ref/e01-ref-portal1-first.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-503c-t2/kuluu/e01-kul-portal1-first.png"
+    ]
+   },
+   "outcome": "partial: client behaviour is identical but only because the deployed Escha_RuAun IDs.lua lacks BLINDING_LIGHT_OBSCURES_YOUR_VISION (kuluu-next-f6s0.20.16); the intended text line is not observable here"
+  },
+  {
+   "id": "escha-droplet-pickup-limit",
+   "gap": "Ru’Aun Eschan Droplet pickup, single-item limit and sequential portal travel",
+   "inputs": [
+    "!pos -14 -34 -463 289, target ??? idx 768, Enter",
+    "Enter again"
+   ],
+   "reference": "First Enter adds temp item 9148 (location 3) with no chat line; second Enter prints 'There is nothing out of the ordinary here.'; entity listed as '???'.",
+   "kuluu": "First Enter adds temp item 9148; second Enter prints the same line. Target panel shows 'qm droplet' (wire name) where the reference lists '???'; the neighbouring nameplate reads 'Register of Deed' where the reference reads 'Register of Deeds' (known n2df.15).",
+   "frames": {
+    "reference": [
+     "artifacts/survey-503c-t2/ref/e02-ref-droplet.png",
+     "artifacts/survey-503c-t2/ref/e03-ref-droplet-second.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-503c-t2/kuluu/e02-kul-droplet.png",
+     "artifacts/survey-503c-t2/kuluu/e03-kul-droplet-second.png"
+    ]
+   },
+   "outcome": "matched (behaviour); name display different, existing Bead n2df.15"
+  },
+  {
+   "id": "escha-portal-droplet-travel",
+   "gap": "Ru’Aun Eschan Droplet pickup, single-item limit and sequential portal travel",
+   "inputs": [
+    "!pos 10 -34 -460 289 (clears temp items), !addtempitem 9148 (stage)",
+    "target Portal #1, Enter x3",
+    "'What do you do?': Teleport using a clump of eschan droplets",
+    "'Travel to where?': Eschan Portal #2",
+    "'Traverse the light?': Let's do this"
+   ],
+   "reference": "Intro lines 'Light begins to shimmer...' and 'Your pinches of escha silt trigger a faint reaction...'; menus 'What do you do? Nothing for now. / Teleport using a clump of eschan droplets.', 'Travel to where? Nowhere for now. / Eschan Portal #2.', 'Traverse the light? Let's do this. / No, wait!' (default No, wait!); Yes moves the character to (-275.5, -378.5, -40.5) in zone 289 and the droplet is consumed (no chat line); eschan_portals text becomes '256' for char 11.",
+   "kuluu": "Same intro lines, menus and default; arrives at (-275.5, -378.5, -40.504) in zone 289; droplet consumed; eschan_portals '256' for char 12.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-503c-t2/ref/e04-ref-portal-droplet.png",
+     "artifacts/survey-503c-t2/ref/e05-ref-portal-menu.png",
+     "artifacts/survey-503c-t2/ref/e06-ref-portal-menu2.png",
+     "artifacts/survey-503c-t2/ref/e07-ref-portal-dest.png",
+     "artifacts/survey-503c-t2/ref/e08-ref-portal-travelled.png",
+     "artifacts/survey-503c-t2/ref/e09-ref-portal-arrived.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-503c-t2/kuluu/e04-kul-portal-droplet.png",
+     "artifacts/survey-503c-t2/kuluu/e05-kul-portal-menu.png",
+     "artifacts/survey-503c-t2/kuluu/e06-kul-portal-menu2.png",
+     "artifacts/survey-503c-t2/kuluu/e07-kul-portal-dest.png",
+     "artifacts/survey-503c-t2/kuluu/e08b-kul-portal-confirm-fast.png",
+     "artifacts/survey-503c-t2/kuluu/e09-kul-portal-arrived.png"
+    ]
+   },
+   "outcome": "matched for the first hop; second and later sequential hops not run"
+  },
+  {
+   "id": "escha-missing-map-line",
+   "gap": "Eschan Portal: missing-map destination preview in Zi’Tah and Ru’Aun",
+   "inputs": [
+    "same path as escha-portal-droplet-travel, choose Eschan Portal #2 without the Escha - Ru'Aun map"
+   ],
+   "reference": "Chat line 'You do not possess a map of Escha - Ru'Aun.' appears immediately after choosing the destination, before 'Traverse the light?'.",
+   "kuluu": "No chat line visible at 0.8 s or 3 s after choosing the destination (the chat window re-showed for earlier lines in the same session, not for this one). Not confirmed by a log capture.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-503c-t2/ref/e08-ref-portal-travelled.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-503c-t2/kuluu/e08-kul-portal-confirm.png",
+     "artifacts/survey-503c-t2/kuluu/e08b-kul-portal-confirm-fast.png"
+    ]
+   },
+   "outcome": "different (Ru'Aun only; Zi'Tah not run; moderate confidence)"
+  }
+ ],
+ "untouched": [
+  "Taulenne armor-set cancel",
+  "Nokkhi Jinjahl offers (xi-trial hides conquest NPCs per earlier notes; not rechecked)",
+  "Nomad Moogle",
+  "Sparks and Unity weekly allowance",
+  "Guild shop partial sale",
+  "Guild Sell whole inventory",
+  "Shami Kindred Crest",
+  "Ancestry Moogle",
+  "Reisenjima Ethereal Droplet",
+  "Reisenjima tenth destination",
+  "Runic Portal Assault orders",
+  "Zi'Tah portal preview"
+ ],
+ "restoration": {
+  "characters": "UPDATE of both chars rows plus DELETE/INSERT of char_effects, char_flags, char_history, char_inventory, char_recast, char_unlocks, char_vars from before.sql; re-dump byte-identical (cmp)",
+  "user_dir": "rsync --delete from USER-before; diff -rq empty",
+  "notes": "A first restore attempt double-encoded the chars blob columns missions, keyitems and zones (UTF-8 re-encoding of raw bytes); it was corrected within minutes by restore-chars2.sql with X'hex' blob values and the final dump is byte-identical. Both characters were offline throughout."
+ }
+}
