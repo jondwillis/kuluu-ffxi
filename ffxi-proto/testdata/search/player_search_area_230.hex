@@ -1,0 +1,7 @@
+# TCP Search exchange of the reference /search (Current Area), 2026-11-20.
+# Reference pin 4cb22de, game 30261102_0, baseline profile; built-in Winsock trace.
+# Southern San d Oria (zone 230): one visible player, Surveyfivr. The request tail after the
+# query holds stale bytes, so only its query fields are compared.
+# Encrypted frames as sent and received; bead kuluu-next-zdd.52 notes, 2026-11-20 city trial.
+request 4c00000049584646a2b2d9dcc928ff1d4111e153e1cf8a4fd489110bc9ab832e29b92feeba9ffe2b27f80edd00da239ad3a3f230a5a054bfc771d90ab875d5868299042dc2f1454888bbbd7b
+response 5300000049584646fc0b39d5ad394d64f65db0439386c73fbcb57bacc322d0d1495efd9cb2a859e3a55b39d9b0f69356bf53d4e990eb55a9457339265636d2ca11fcc1bfad086e8517a385a03eb45988bbbd7b

@@ -568,6 +568,49 @@ impl Plugin for SocialStatusPlugin {
     }
 }
 
+/// The player search words. A bare `/search` (or `/sea`) asks for the
+/// current area and `/search all` for every known area. Their requests and
+/// lines are observed (docs/slash-command-november-followup-observations.json
+/// `player_search`); job, level and other filters are not, so a line with
+/// them names the gap.
+pub(crate) const SEARCH_COMMANDS: &[Command] = &[Command {
+    names: &["search"],
+    set: CommandSet::Retail,
+    usage: "[all]",
+    summary: "search for players in this area, or with all in every area",
+    handler: parse_search,
+}];
+
+fn parse_search(c: &SlashCtx) -> SlashOutcome {
+    use crate::view_native::text_input::{PlayerSearchSubmit, SearchOrigin};
+    use kuluu_snapshot::PlayerSearchScope;
+    let scope = match c.rest.trim() {
+        "" => PlayerSearchScope::CurrentArea,
+        word if word.eq_ignore_ascii_case("all") => PlayerSearchScope::World,
+        _ => return unsupported(c),
+    };
+    SlashOutcome::PlayerSearch(PlayerSearchSubmit {
+        scope,
+        origin: SearchOrigin::Command,
+    })
+}
+
+/// Owns the player search words: registers [`SEARCH_COMMANDS`] with the
+/// shared dispatcher, which writes one `PlayerSearchSubmit` for each. The
+/// player search owner sends the query and prints the answer; omitting this
+/// plugin leaves the words unclaimed.
+pub struct SearchCommandsPlugin;
+
+impl Plugin for SearchCommandsPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<SlashCommandRegistry>();
+        app.world_mut()
+            .resource_mut::<SlashCommandRegistry>()
+            .register("Search", SEARCH_COMMANDS)
+            .unwrap_or_else(|e| panic!("SearchCommandsPlugin: {e}"));
+    }
+}
+
 /// A typed storage container command. The storage window's owner decides
 /// whether the container opens or the command is refused.
 #[derive(bevy::prelude::Message, Debug, Clone, PartialEq, Eq)]
@@ -2055,6 +2098,9 @@ pub enum SlashOutcome {
     /// A storage container command; the storage window's owner answers it.
     OpenStorage(StorageCommandIssued),
 
+    /// A player search command; the player search owner sends it.
+    PlayerSearch(crate::view_native::text_input::PlayerSearchSubmit),
+
     /// The action wants retail's sub-target cursor: `<st>` and its narrowed
     /// forms, or an action typed with no target argument.
     OpenSubTarget {
@@ -2275,6 +2321,7 @@ pub(crate) fn all_plugin_commands() -> SlashCommandRegistry {
         .register("Action shorthand", ACTION_SHORTHAND_COMMANDS)
         .unwrap();
     registry.register("Item actions", item::COMMANDS).unwrap();
+    registry.register("Search", SEARCH_COMMANDS).unwrap();
     registry
 }
 
@@ -4674,6 +4721,8 @@ mod tests {
             (&["returnfaith", "refa"], 0x020b),
             (&["macro"], 0x020c),
             (&["itemsearch"], 0x020d),
+            // A test id; the install's table supplies the real one.
+            (&["search", "sea"], 0x0090),
         ];
         let entries = rows
             .iter()
@@ -5747,6 +5796,49 @@ mod tests {
                 "{line} must stay unclaimed without the shorthand plugin: {out:?}"
             );
         }
+    }
+
+    /// `/sea` and `/search` ask for the current area, `all` for every area.
+    /// Filters have no observed request, so they name the gap. Omitting
+    /// SearchCommandsPlugin leaves the words unclaimed.
+    #[test]
+    fn search_words_submit_the_observed_scopes() {
+        use crate::view_native::text_input::{PlayerSearchSubmit, SearchOrigin};
+        use kuluu_snapshot::PlayerSearchScope;
+        let mut app = App::new();
+        app.add_plugins(SearchCommandsPlugin);
+        let with = app.world().resource::<SlashCommandRegistry>();
+        for (line, scope) in [
+            ("/search", PlayerSearchScope::CurrentArea),
+            ("/sea", PlayerSearchScope::CurrentArea),
+            ("/sea all", PlayerSearchScope::World),
+            ("/search ALL", PlayerSearchScope::World),
+        ] {
+            let out = parse_with_registry(line, with);
+            let want = PlayerSearchSubmit {
+                scope,
+                origin: SearchOrigin::Command,
+            };
+            assert!(
+                matches!(out, SlashOutcome::PlayerSearch(submit) if submit == want),
+                "{line}: {out:?}"
+            );
+        }
+        for line in ["/sea whm 40-60", "/sea all whm"] {
+            assert!(
+                matches!(
+                    parse_with_registry(line, with),
+                    SlashOutcome::Feedback(CommandFeedback::ExtensionText(ref text))
+                        if text == "/search: not supported yet"
+                ),
+                "{line}"
+            );
+        }
+        let without = SlashCommandRegistry::default();
+        assert!(!matches!(
+            parse_with_registry("/sea", &without),
+            SlashOutcome::PlayerSearch(_)
+        ));
     }
 
     /// Omitting StorageCommandsPlugin leaves its words unclaimed.

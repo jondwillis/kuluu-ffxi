@@ -2892,6 +2892,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::LinkshellSetRank { .. } => (),
         AgentCommand::LinkshellKick { .. } => (),
         AgentCommand::LinkshellRoster { .. } => (),
+        AgentCommand::PlayerSearch { .. } => (),
         AgentCommand::NpcTrade { .. } => (),
         AgentCommand::TradeRequest { .. } => (),
         AgentCommand::TradeRespond { .. } => (),
@@ -3129,6 +3130,9 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::LinkshellRosterRequested { .. } => (),
         AgentEvent::LinkshellRosterResults { .. } => (),
         AgentEvent::LinkshellRosterUnavailable { .. } => (),
+        AgentEvent::PlayerSearchRequested { .. } => (),
+        AgentEvent::PlayerSearchResults { .. } => (),
+        AgentEvent::PlayerSearchUnavailable { .. } => (),
         AgentEvent::LowHp { .. } => (),
         AgentEvent::PartyMemberLowHp { .. } => (),
         AgentEvent::EngagedBy { .. } => (),
@@ -5844,6 +5848,82 @@ fn party_member_list_snapshot_projects_rows_and_resets_on_request() {
     assert!(s.apply_event(&AgentEvent::PartyMemberListRequested));
     let snap = crate::wire_translate::state_to_snapshot(&s);
     assert_eq!(snap.party_member_list, Default::default());
+}
+
+/// Only the pending revision's answer lands; the snapshot carries the
+/// server's count and the rows. A zone change drops the answer.
+#[test]
+fn player_search_accepts_only_the_pending_revision_and_ends_with_the_zone() {
+    use ffxi_proto::search::{player_flag, MainSub, SearchPlayer};
+    use kuluu_snapshot::{PlayerSearchScope, PlayerSearchState};
+    let mut s = SessionState::default();
+    let players = vec![
+        SearchPlayer {
+            name: "Surveynat".into(),
+            zone: Some(107),
+            flags1: player_flag::ANONYMOUS,
+            ..Default::default()
+        },
+        SearchPlayer {
+            name: "Surveyfivn".into(),
+            zone: Some(248),
+            jobs: Some(MainSub { main: 20, sub: 3 }),
+            levels: Some(MainSub { main: 99, sub: 49 }),
+            race: Some(1),
+            nation: Some(0),
+            rank: Some(1),
+            ..Default::default()
+        },
+    ];
+    let answer = |revision, scope| AgentEvent::PlayerSearchResults {
+        revision,
+        scope,
+        total: 2,
+        players: players.clone(),
+    };
+    let area = PlayerSearchScope::CurrentArea;
+    assert!(!s.apply_event(&answer(1, area)), "no query is pending");
+    assert!(s.apply_event(&AgentEvent::PlayerSearchRequested {
+        revision: 2,
+        scope: area
+    }));
+    assert!(!s.apply_event(&answer(1, area)), "an older revision");
+    assert!(
+        !s.apply_event(&answer(2, PlayerSearchScope::World)),
+        "another scope"
+    );
+    assert!(s.apply_event(&answer(2, area)));
+    let snap = crate::wire_translate::state_to_snapshot(&s).player_search;
+    assert_eq!(
+        (snap.state, snap.revision, snap.total),
+        (PlayerSearchState::Rows, 2, 2)
+    );
+    assert!(snap.rows[0].anonymous && snap.rows[0].jobs.is_none());
+    assert_eq!(snap.rows[1].jobs, Some((20, 3)));
+    assert_eq!(snap.rows[1].nation_rank, Some(1));
+
+    assert!(s.apply_event(&AgentEvent::ZoneChanged {
+        from: Some(107),
+        to: 230,
+        myroom: None,
+        mog_zone_flag: false,
+    }));
+    assert_eq!(
+        crate::wire_translate::state_to_snapshot(&s).player_search,
+        Default::default()
+    );
+
+    assert!(s.apply_event(&AgentEvent::PlayerSearchRequested {
+        revision: 3,
+        scope: area
+    }));
+    assert!(s.apply_event(&AgentEvent::PlayerSearchUnavailable {
+        revision: 3,
+        scope: area
+    }));
+    let snap = crate::wire_translate::state_to_snapshot(&s).player_search;
+    assert_eq!(snap.state, PlayerSearchState::Unavailable);
+    assert!(snap.rows.is_empty());
 }
 
 /// Only the pending request's answer lands. A late answer for a replaced

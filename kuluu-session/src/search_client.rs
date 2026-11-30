@@ -1,4 +1,4 @@
-//! Auction House and party-list queries against the search server: one TCP connection per
+//! Auction House, party-list and player queries against the search server: one TCP connection per
 //! request (vendor/server/src/search/search_application.cpp SearchApplication accepts, handles, closes),
 //! frames encoded/decrypted by [`ffxi_proto::search::SearchCrypto`].
 
@@ -9,7 +9,9 @@ use anyhow::{bail, Context, Result};
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt};
 use tokio::net::TcpStream;
 
-use ffxi_proto::search::{self, AhHistory, AhListing, SearchCrypto, SearchPlayer};
+use ffxi_proto::search::{
+    self, AhHistory, AhListing, PlayerSearchPage, PlayerSearchRequest, SearchCrypto, SearchPlayer,
+};
 
 /// vendor/server/settings/default/network.lua SEARCH_PORT.
 pub const SEARCH_PORT: u16 = 54002;
@@ -195,6 +197,49 @@ async fn query_linkshell_roster<S: AsyncRead + AsyncWrite + Unpin>(
             return Ok(players);
         }
     }
+}
+
+/// One player search on a fresh connection, as the reference opens one for
+/// each command.
+pub async fn player_search(
+    endpoint: &SearchEndpoint,
+    request: PlayerSearchRequest,
+) -> Result<PlayerSearchPage> {
+    tokio::time::timeout(SEARCH_TIMEOUT, async {
+        let mut stream = connect(endpoint).await?;
+        let key = next_client_key();
+        query_player_search(&mut stream, request, key, key).await
+    })
+    .await
+    .context("player search timed out")?
+}
+
+/// One player search round trip. Every observed answer was one final frame;
+/// a frame without the final flag is reported, since its follow-up is
+/// unobserved.
+async fn query_player_search<S: AsyncRead + AsyncWrite + Unpin>(
+    stream: &mut S,
+    request: PlayerSearchRequest,
+    client_key: u32,
+    seed: u32,
+) -> Result<PlayerSearchPage> {
+    let mut crypto = SearchCrypto::new();
+    let frame = crypto.encode_player_search_request_seeded(request, client_key, seed);
+    stream
+        .write_all(&frame)
+        .await
+        .context("sending player search request")?;
+    let answer = read_frame(stream).await?;
+    let body = crypto.decrypt_response(&answer)?;
+    let page = search::parse_player_search(&body)?;
+    if !page.is_final {
+        tracing::warn!(
+            total = page.total,
+            rows = page.players.len(),
+            "player search answer continues past one frame; only the first is read"
+        );
+    }
+    Ok(page)
 }
 
 async fn connect(endpoint: &SearchEndpoint) -> Result<TcpStream> {
@@ -498,6 +543,35 @@ mod tests {
                 ("Surveyfour", Some(15), Some(230), 0x6008),
             ]
         );
+    }
+
+    /// Replays the reference's /search exchange in South Gustaberg: the
+    /// client sends the captured request bytes and reads both players.
+    #[tokio::test]
+    async fn player_search_replays_the_reference_capture() {
+        const CAPTURE: &str =
+            include_str!("../../ffxi-proto/testdata/search/player_search_area.hex");
+        let request = hex_line(CAPTURE, "request ");
+        let response = hex_line(CAPTURE, "response ");
+        let client_key = u32::from_le_bytes(request[request.len() - 4..].try_into().unwrap());
+        let (mut client, mut server) = tokio::io::duplex(4096);
+        let serve = tokio::spawn(async move {
+            let sent = read_request(&mut server).await;
+            server.write_all(&response).await.unwrap();
+            sent
+        });
+        let page = query_player_search(
+            &mut client,
+            PlayerSearchRequest::Area { zone: 107 },
+            client_key,
+            0x093D_CEE2,
+        )
+        .await
+        .expect("player search");
+        assert_eq!(serve.await.unwrap(), request);
+        assert_eq!(page.total, 2);
+        let names: Vec<_> = page.players.iter().map(|p| p.name.as_str()).collect();
+        assert_eq!(names, ["Surveynat", "Surveyref"]);
     }
 
     /// Replays the reference's Link List exchange for a one-member shell.

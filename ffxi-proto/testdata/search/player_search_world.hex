@@ -1,0 +1,7 @@
+# TCP Search exchange of the reference /sea all (World), 2026-11-20.
+# Reference pin 4cb22de, game 30261102_0, baseline profile; built-in Winsock trace.
+# Four players in zones 107 and 248; one shows job, level and race. The request tail after
+# the query holds stale bytes of the previous answer, so only its query fields are compared.
+# Encrypted frames as sent and received; docs/slash-command-november-followup-observations.json player_search.
+request 4c00000049584646c4031eb527e628dec32f7e8f3228d9593614f9ca599aa0c77ff6d0034a9d7834143447bee7ef9871f3661bdf747237a4b23f7f205589d2a60e43a1e06e526662d21733d6
+response ae00000049584646d878838d6f7244db304752c2816292bc929f9c2583721e721d993cbe4caca579e40a350066c2bbb63b2c32f4a4ff478c97530caca3ed28902e648ba3834b7d04f5fe11b86bfbccebc5f2cf4e0c3196e027cfff0a8a700ca67ba030d9a915db5e0f15d1dcd5b855008d92df5f7624823f25e8a4572aaa1e43813e630b36e85c91217f26e3d03b75441c7922c6de4c6c142081ae1b4eaaecbabd9a86be857e9ce2f3f6d21733d6

@@ -5068,6 +5068,16 @@ async fn keepalive_loop(
                         });
                         spawn_linkshell_roster(&event_tx, search_endpoint.clone(), shell_id, request);
                     }
+                    Some(AgentCommand::PlayerSearch { revision, scope }) => {
+                        let _ = event_tx.send(AgentEvent::PlayerSearchRequested { revision, scope });
+                        spawn_player_search(
+                            &event_tx,
+                            search_endpoint.clone(),
+                            revision,
+                            scope,
+                            current_zone_id,
+                        );
+                    }
                     Some(AgentCommand::RequestCurrencies { page }) => {
                         let payload = build_subpacket_currencies(sub_seq, page);
                         sub_seq = sub_seq.wrapping_add(1);
@@ -9558,6 +9568,51 @@ fn spawn_linkshell_roster(
             Err(e) => {
                 tracing::warn!(error = %format!("{e:#}"), shell_id, "linkshell roster unavailable");
                 AgentEvent::LinkshellRosterUnavailable { shell_id, request }
+            }
+        };
+        let _ = event_tx.send(event);
+    });
+}
+
+/// Runs one player search off the session loop and publishes its rows or
+/// its failure under the caller's revision. A Current Area search reads the
+/// zone the session is in as the request leaves; a zone without an observed
+/// encoding fails without a request.
+fn spawn_player_search(
+    event_tx: &EventSender,
+    endpoint: crate::search_client::SearchEndpoint,
+    revision: u64,
+    scope: kuluu_snapshot::PlayerSearchScope,
+    zone: u16,
+) {
+    use ffxi_proto::search::PlayerSearchRequest;
+    let request = match scope {
+        kuluu_snapshot::PlayerSearchScope::CurrentArea => PlayerSearchRequest::area(zone),
+        kuluu_snapshot::PlayerSearchScope::World => Some(PlayerSearchRequest::World),
+    };
+    let Some(request) = request else {
+        tracing::warn!(
+            zone,
+            "player search: no observed condition encoding for this zone"
+        );
+        let _ = event_tx.send(AgentEvent::PlayerSearchUnavailable { revision, scope });
+        return;
+    };
+    let event_tx = event_tx.clone();
+    tokio::spawn(async move {
+        let event = match crate::search_client::player_search(&endpoint, request).await {
+            Ok(page) => {
+                tracing::info!(revision, total = page.total, "player search answered");
+                AgentEvent::PlayerSearchResults {
+                    revision,
+                    scope,
+                    total: page.total,
+                    players: page.players,
+                }
+            }
+            Err(e) => {
+                tracing::warn!(error = %format!("{e:#}"), revision, "player search unavailable");
+                AgentEvent::PlayerSearchUnavailable { revision, scope }
             }
         };
         let _ = event_tx.send(event);

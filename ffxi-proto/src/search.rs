@@ -3,7 +3,9 @@
 //! `vendor/server/src/search/search_handler.{h,cpp}` and
 //! `vendor/server/src/search/packets/auction_{list,history}.{h,cpp}`, and the
 //! party list (TCP_GROUP_LIST) from reference captures recorded in
-//! `docs/party-member-list-wire.json`.
+//! `docs/party-member-list-wire.json`, and the Current Area and World player
+//! searches from the captures in
+//! `docs/slash-command-november-followup-observations.json`.
 
 use crate::{blowfish, md5};
 
@@ -98,6 +100,21 @@ pub const GROUP_LIST_SELECTOR_COUNT: usize = 4;
 pub const GROUP_LIST_RESPONSE_TYPE: u8 = 0x80 | TCP_GROUP_LIST;
 pub const GROUP_LIST_COUNT_OFFSET: usize = 0x0E;
 pub const GROUP_LIST_ENTRIES_OFFSET: usize = 0x18;
+
+// Player search: the request behind /search, /sea and /sea all. Captures and
+// decoded fields: docs/slash-command-november-followup-observations.json
+// `player_search`, replayed from testdata/search/player_search_*.hex.
+pub const PLAYER_SEARCH_REQUEST_LEN: usize = 0x4C;
+/// The query ends at this offset plus the condition length; the reference
+/// writes that end at [`PLAYER_SEARCH_QUERY_END_OFFSET`].
+pub const PLAYER_SEARCH_CONDITIONS_OFFSET: usize = 0x11;
+pub const PLAYER_SEARCH_QUERY_END_OFFSET: usize = 0x08;
+pub const PLAYER_SEARCH_FLAGS_OFFSET: usize = 0x0A;
+pub const PLAYER_SEARCH_FLAGS: u8 = 0x80;
+pub const PLAYER_SEARCH_CONDITION_LEN_OFFSET: usize = 0x10;
+/// The type byte of every observed player-search answer, for both request types.
+pub const PLAYER_SEARCH_RESPONSE_TYPE: u8 = 0x80;
+pub const PLAYER_SEARCH_COUNT_OFFSET: usize = 0x0E;
 
 /// Field tags of a search-result player entry. Each field is a 5-bit tag and
 /// a fixed-width value, packed most significant bit first.
@@ -328,6 +345,40 @@ impl SearchCrypto {
         seed: u32,
     ) -> Vec<u8> {
         self.encode_selector_request([0, 0, shell_id, 0], client_key, seed)
+    }
+
+    /// A player search with the reference's conditions for `request`.
+    pub fn encode_player_search_request(
+        &mut self,
+        request: PlayerSearchRequest,
+        client_key: u32,
+    ) -> Vec<u8> {
+        self.encode_player_search_request_seeded(request, client_key, client_key)
+    }
+
+    /// As [`Self::encode_player_search_request`], with an explicit `len-0x18` word.
+    pub fn encode_player_search_request_seeded(
+        &mut self,
+        request: PlayerSearchRequest,
+        client_key: u32,
+        seed: u32,
+    ) -> Vec<u8> {
+        let (request_type, conditions) = request.wire();
+        self.encode_request(
+            PLAYER_SEARCH_REQUEST_LEN,
+            request_type,
+            client_key,
+            seed,
+            |frame| {
+                let end = (PLAYER_SEARCH_CONDITIONS_OFFSET + conditions.len()) as u16;
+                frame[PLAYER_SEARCH_QUERY_END_OFFSET..PLAYER_SEARCH_QUERY_END_OFFSET + 2]
+                    .copy_from_slice(&end.to_le_bytes());
+                frame[PLAYER_SEARCH_FLAGS_OFFSET] = PLAYER_SEARCH_FLAGS;
+                frame[PLAYER_SEARCH_CONDITION_LEN_OFFSET] = conditions.len() as u8;
+                frame[PLAYER_SEARCH_CONDITIONS_OFFSET..][..conditions.len()]
+                    .copy_from_slice(&conditions);
+            },
+        )
     }
 
     fn encode_selector_request(
@@ -727,15 +778,22 @@ pub struct PlayerListFrame {
 /// entries to the body end. A linkshell answer can span several frames, and
 /// the count at 0x0E covers all of them, so the count is not used here.
 pub fn parse_player_list_frame(body: &[u8]) -> Result<PlayerListFrame, SearchError> {
+    Ok(PlayerListFrame {
+        players: scan_player_entries(body, GROUP_LIST_RESPONSE_TYPE)?,
+        is_final: body[RESPONSE_FLAGS_OFFSET] & RESPONSE_FINAL_FLAG != 0,
+    })
+}
+
+/// The entries of a decrypted player-list body of type `want`: each a length
+/// byte and its packed fields, from 0x18 to the body end at 0x08. Group-list
+/// and player-search answers share this layout.
+fn scan_player_entries(body: &[u8], want: u8) -> Result<Vec<SearchPlayer>, SearchError> {
     if body.len() < MIN_FRAME_LEN {
         return Err(SearchError::TooShort(body.len()));
     }
     let got = body[RESPONSE_TYPE_OFFSET];
-    if got != GROUP_LIST_RESPONSE_TYPE {
-        return Err(SearchError::UnexpectedType {
-            got,
-            want: GROUP_LIST_RESPONSE_TYPE,
-        });
+    if got != want {
+        return Err(SearchError::UnexpectedType { got, want });
     }
     let body_size = rd_u16(body, RESPONSE_BODY_SIZE_OFFSET);
     let entries_end = body_size as usize;
@@ -759,7 +817,56 @@ pub fn parse_player_list_frame(body: &[u8]) -> Result<PlayerListFrame, SearchErr
         players.push(parse_search_player(&body[start..end], off)?);
         off = end;
     }
-    Ok(PlayerListFrame {
+    Ok(players)
+}
+
+/// The two player searches whose conditions the reference was observed to
+/// send. Other criteria, such as job and level, are not encoded until their
+/// requests are captured.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PlayerSearchRequest {
+    /// Players in one zone: `/search` and `/sea`. The captures hold zones 107
+    /// and 230, each one byte wide; a zone id above 255 has no observed
+    /// encoding, so this carries one byte.
+    Area { zone: u8 },
+    /// Players in every known area: `/sea all`.
+    World,
+}
+
+impl PlayerSearchRequest {
+    /// The area request for `zone`, or `None` for a zone id whose condition
+    /// encoding is unobserved.
+    pub fn area(zone: u16) -> Option<Self> {
+        u8::try_from(zone).ok().map(|zone| Self::Area { zone })
+    }
+
+    /// The request type and the condition bytes, as captured. The bytes
+    /// around the zone match in both captured zones.
+    fn wire(self) -> (u8, Vec<u8>) {
+        match self {
+            Self::Area { zone } => (TCP_SEARCH, vec![0x00, 0x14, zone, 0x08]),
+            Self::World => (TCP_SEARCH_ALL, vec![0x00, 0x10]),
+        }
+    }
+}
+
+/// A player-search answer. `total` is the count the server reports at 0x0E;
+/// the log line and the window title use it. Every observed answer came in
+/// one final frame whose entries matched the count, so whether a larger
+/// answer spans several frames is unknown.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PlayerSearchPage {
+    pub total: u16,
+    pub players: Vec<SearchPlayer>,
+    pub is_final: bool,
+}
+
+/// Parse a decrypted player-search answer: the count at 0x0E, then the
+/// entries as a group list lays them out.
+pub fn parse_player_search(body: &[u8]) -> Result<PlayerSearchPage, SearchError> {
+    let players = scan_player_entries(body, PLAYER_SEARCH_RESPONSE_TYPE)?;
+    Ok(PlayerSearchPage {
+        total: rd_u16(body, PLAYER_SEARCH_COUNT_OFFSET),
         players,
         is_final: body[RESPONSE_FLAGS_OFFSET] & RESPONSE_FINAL_FLAG != 0,
     })
@@ -1428,6 +1535,104 @@ mod tests {
         wrong_type[RESPONSE_TYPE_OFFSET] = AH_LIST_RESPONSE_TYPE;
         assert!(matches!(
             parse_group_list(&wrong_type),
+            Err(SearchError::UnexpectedType { .. })
+        ));
+    }
+
+    const AREA_CAPTURE: &str = include_str!("../testdata/search/player_search_area.hex");
+    const AREA_230_CAPTURE: &str = include_str!("../testdata/search/player_search_area_230.hex");
+    const WORLD_CAPTURE: &str = include_str!("../testdata/search/player_search_world.hex");
+
+    /// Replays one captured player search: the server-side decrypt supplies
+    /// the reference's connection words, Kuluu encodes `request` under them,
+    /// and both plaintext queries must agree up to the query end. Returns the
+    /// sent frame, Kuluu's frame and the decoded answer.
+    fn replay_player_search(
+        text: &str,
+        request: PlayerSearchRequest,
+    ) -> (Vec<u8>, Vec<u8>, PlayerSearchPage) {
+        let (sent, response) = capture(text);
+        let mut reference = sent.clone();
+        let mut server = LsbServer::new();
+        server.decrypt(&mut reference);
+        assert!(server.validate(&reference));
+        let client_key = rd_u32(&sent, sent.len() - TRAILER_KEY_SIZE);
+        let seed = rd_u32(&server.key, SERVER_KEY_SPLICE);
+
+        let mut client = SearchCrypto::new();
+        let ours = client.encode_player_search_request_seeded(request, client_key, seed);
+        let mut plain = ours.clone();
+        LsbServer::new().decrypt(&mut plain);
+        let query_end = rd_u16(&reference, PLAYER_SEARCH_QUERY_END_OFFSET) as usize;
+        assert_eq!(plain[..query_end], reference[..query_end]);
+
+        let body = client.decrypt_response(&response).expect("decrypt");
+        let page = parse_player_search(&body).expect("parse");
+        (sent, ours, page)
+    }
+
+    /// The fresh Current Area request carries no stale tail, so every byte
+    /// matches the reference's.
+    #[test]
+    fn current_area_search_replays_the_reference_capture() {
+        let (sent, ours, page) =
+            replay_player_search(AREA_CAPTURE, PlayerSearchRequest::Area { zone: 107 });
+        assert_eq!(ours, sent);
+        assert_eq!(page.total, 2);
+        assert!(page.is_final);
+        let rows: Vec<_> = page
+            .players
+            .iter()
+            .map(|p| (p.name.as_str(), p.zone, p.has_flag(player_flag::ANONYMOUS)))
+            .collect();
+        assert_eq!(
+            rows,
+            [
+                ("Surveynat", Some(107), true),
+                ("Surveyref", Some(107), true)
+            ]
+        );
+    }
+
+    /// The second captured zone differs from the first only in the zone byte.
+    #[test]
+    fn current_area_search_in_a_second_zone_replays_the_reference_capture() {
+        let (_, _, page) =
+            replay_player_search(AREA_230_CAPTURE, PlayerSearchRequest::Area { zone: 230 });
+        assert_eq!(page.total, 1);
+        let player = &page.players[0];
+        assert_eq!(player.name, "Surveyfivr");
+        assert_eq!(player.zone, Some(230));
+        assert_eq!(player.jobs, Some(MainSub { main: 20, sub: 3 }));
+        assert_eq!(player.levels, Some(MainSub { main: 99, sub: 49 }));
+        assert_eq!((player.race, player.rank), (Some(1), Some(1)));
+    }
+
+    #[test]
+    fn world_search_replays_the_reference_capture() {
+        let (_, ours, page) = replay_player_search(WORLD_CAPTURE, PlayerSearchRequest::World);
+        let mut plain = ours;
+        LsbServer::new().decrypt(&mut plain);
+        assert_eq!(plain[REQUEST_TYPE_OFFSET], TCP_SEARCH_ALL);
+        assert_eq!(page.total, 4);
+        let zones: Vec<_> = page.players.iter().map(|p| p.zone).collect();
+        assert_eq!(zones, [Some(248), Some(248), Some(107), Some(107)]);
+        assert!(!page.players[0].has_flag(player_flag::ANONYMOUS));
+    }
+
+    #[test]
+    fn area_requests_exist_only_for_one_byte_zones() {
+        assert_eq!(
+            PlayerSearchRequest::area(230),
+            Some(PlayerSearchRequest::Area { zone: 230 })
+        );
+        assert_eq!(PlayerSearchRequest::area(256), None);
+    }
+
+    #[test]
+    fn player_search_rejects_a_group_list_answer() {
+        assert!(matches!(
+            parse_player_search(&group_list_body(&[])),
             Err(SearchError::UnexpectedType { .. })
         ));
     }

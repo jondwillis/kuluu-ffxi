@@ -1,0 +1,6 @@
+# TCP Search exchange of the reference /search (Current Area), 2026-11-20.
+# Reference pin 4cb22de, game 30261102_0, baseline profile; built-in Winsock trace.
+# South Gustaberg (zone 107): Surveynat and Surveyref, both anonymous. Fresh request, no stale tail.
+# Encrypted frames as sent and received; docs/slash-command-november-followup-observations.json player_search.
+request 4c00000049584646c754af8987e77b1652f65d79aa7a53dbcf2f52d8955c81cdcf2f52d8955c81cdcf2f52d8955c81cd7e6b7f5c4d731059bb7d6a770ce58a3c24332c7994039ae0b7581a19
+response 680000004958464678e93f72cc0e2fe56def94154778969f4e05bc070ac80369d8e523fb5197fce482370c3fb99655501978bc7c29df33bc3cb3fccb55d880dbddd1089305c705284e0de5c4f6f7a7a5167dad01cb3321391deb9953c9d80b5f80851765b7581a19
