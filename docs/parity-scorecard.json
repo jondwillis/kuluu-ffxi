@@ -13636,12 +13636,11 @@
   {
    "family": "audio",
    "scenario": "Defeat (K.O.) sound cue presence",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zm81.6",
-   "evidence": "artifacts/parity-survey-e366/g10/n1/client.log; n1/ko2.png; artifacts/parity-survey-61fc/g4/notes.md",
+   "evidence": "artifacts/parity-survey-61fc/g4/ref1/client.log lines 11649-11661 (reference, re-read by implement-3cb8-w12: se501015 pan 0 is the reference character's own death voice; se501016 pan 476 is the nearby Kuluu character's); c9e1 K.O. music timing 1.29-1.37 s; Kuluu ac66e87a (commit 117703d1) artifacts/implement-3cb8-w12/ko2/client.log",
    "identity": "november-instrumented-audio",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu selects music 111. A state-anchored comparison measured 1.38 s from K.O. in Kuluu versus 1.29–1.37 s in the reference. The earlier command-anchored 2.4 s included command latency. Kuluu still omitted the reference K.O. cues se501015 and se501016 in the recorded re-trial."
+   "reason": "Re-trial: the reference plays one death voice from the dying character's dead routine (vded: random ded1-3 = se501014-se501016) at the K.O. state, then music 111 about 1.3 s later. Kuluu 117703d1 requests one voice 35-72 ms after the published HP 0 (se501016, then se501014 on a second K.O.) and keeps the 1.3 s music wait. The voice pick is random in both."
   },
   {
    "family": "audio",
