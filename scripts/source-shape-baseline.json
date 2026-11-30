@@ -8,7 +8,7 @@
     "ffxi-dat": 1,
     "ffxi-event": 1,
     "ffxi-vocab": 1,
-    "kuluu": 9,
+    "kuluu": 8,
     "kuluu-render": 19,
     "kuluu-session": 4
    },
@@ -40,7 +40,7 @@
     "kuluu/src/view_native/mod.rs": 1,
     "kuluu/src/view_native/text_input/auction.rs": 1,
     "kuluu/src/view_native/text_input/catalogue_menu.rs": 1,
-    "kuluu/src/view_native/text_input/menu.rs": 2,
+    "kuluu/src/view_native/text_input/menu.rs": 1,
     "kuluu/src/view_native/text_input/slash_apply.rs": 1
    }
   },
@@ -86,7 +86,7 @@
   "clippy_complexity_allows": {
    "description": "allow/expect of too_many_arguments, too_many_lines, type_complexity in kuluu, kuluu-render, kuluu-session",
    "crates": {
-    "kuluu": 31,
+    "kuluu": 32,
     "kuluu-render": 93,
     "kuluu-session": 8
    },
@@ -156,6 +156,7 @@
     "kuluu/src/view_native/text_input/auction.rs": 2,
     "kuluu/src/view_native/text_input/catalogue_menu.rs": 5,
     "kuluu/src/view_native/text_input/delivery.rs": 1,
+    "kuluu/src/view_native/text_input/equipment_menu.rs": 1,
     "kuluu/src/view_native/text_input/macros.rs": 2,
     "kuluu/src/view_native/text_input/map_screen.rs": 1,
     "kuluu/src/view_native/text_input/mod.rs": 1,
@@ -350,11 +351,11 @@
    "description": "Bevy registration calls in the four central registration files",
    "crates": {
     "kuluu": 262,
-    "kuluu-render": 180
+    "kuluu-render": 177
    },
    "files": {
-    "kuluu-render/src/hud/mod.rs": 70,
-    "kuluu-render/src/lib.rs": 110,
+    "kuluu-render/src/hud/mod.rs": 68,
+    "kuluu-render/src/lib.rs": 109,
     "kuluu/src/view_native/mod.rs": 153,
     "kuluu/src/view_native/text_input/mod.rs": 109
    }
