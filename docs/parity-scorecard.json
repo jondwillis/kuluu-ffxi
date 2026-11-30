@@ -5126,11 +5126,10 @@
   {
    "family": "world-render",
    "scenario": "Weather particles: snow and Blizzards",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.84",
-   "evidence": "docs/weather-blizzards-byte-space-retrial-observations-20261129.json (reference r27, artifacts/fk50.72-r27); Kuluu re-trial artifacts/retrial-3cb8/world-render/ (f5b2017e, offsets 11 and 22)",
-   "reason_class": "needs-fix",
-   "reason": "Paired re-trial 2026-11-29 (Kuluu f5b2017e, Rust d622d034, r27 procedure, same offsets 11 and 22): settled p90 0.45/0.36 vs reference 0.35/0.27, median 0.20/0.11 vs 0.11/0.08 (1.3-1.7x); snow min and colour within 5 levels. The settled sheet is still too strong.",
+   "evidence": "Same-time paired session 2026-11-30 (implement-3cb8-w29): reference pin 4cb22de1 app 34e15b01 baseline, Kuluu 081ae20e (ae9223a0, merged aa5ba516), zone 111 r16 pose, 6 paired cycles at offsets 7/17/21/11/5/22, 18 settled bursts; artifacts/fk50-w29/ (score-w1c0-w2c.json, drift-pooled.json); snow drift artifacts/fk50-w25/drift/",
+   "reason": "Paired re-trial: pooled settled p90 0.397 vs 0.413 (0.96x, bootstrap 0.90-1.04), median 0.156 vs 0.176 (0.89x, bootstrap 0.74-1.01, Kuluu the weaker side), colour within 3 levels and snow min within 3 levels in every cycle; snow drift within 5 deg of r26 at five yaws; Blizzards flake flow follows the reference rule as often as the reference does in the same session (share within 20 deg 0.52-0.57 vs 0.50-0.66).",
    "identity": "november"
   },
   {
