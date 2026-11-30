@@ -18719,6 +18719,111 @@
    "evidence": "artifacts/pellfull94/{ref,kuluu}/{confirm,result}.png and server readback; reference pin 4cb22de, game 30261102_0; Kuluu be28b1e6 from 2d765263. Fixture and live settings: kuluu-next-f6s0.27.28.",
    "identity": "november",
    "reason": "Both show the inventory-full refusal after confirming Zeid’s cipher; the isolated provider retains the ochre Pell and adds no cipher in both fixtures. Other rewards and refusal conditions remain open."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: keyboard camera keys follow each third- and first-person X/Y Normal/Inverted setting",
+   "status": "matched",
+   "bead": "kuluu-next-lg9.5",
+   "evidence": "docs/config-client-local-paired-observations-20261130.json case camera-axis-keys",
+   "identity": "november",
+   "reason": "Third Inverted/Normal and first Normal/Inverted: Left/Up turn and tilt with the same signs in both clients; first-person key look is held-only in both."
+  },
+  {
+   "family": "input",
+   "scenario": "Compact keyboard layouts (Compact 1 / Compact 2) movement and menu keys",
+   "status": "different",
+   "bead": "kuluu-next-n2df.9",
+   "evidence": "docs/config-client-local-paired-observations-20261130.json case compact-keyboard-keys",
+   "identity": "november",
+   "reason": "Numpad 8/4/2/6 movement and Numpad 5 first-person toggle work at both compact sizes in the reference and do nothing in Kuluu. W/A/S/D, Q/E, I/J/K/L, arrows, zoom, V, F and - match.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "input",
+   "scenario": "Compact 1 and Compact 2: W/A/S/D camera-relative moves, Q/E turn at Compact 2 only, I/J/K/L and arrows camera, , and . zoom, V view, F log window, - main menu",
+   "status": "matched",
+   "bead": "kuluu-next-n2df",
+   "evidence": "docs/config-client-local-paired-observations-20261130.json case compact-keyboard-keys",
+   "identity": "november",
+   "reason": "Kuluu live results equal the stored reference key table (same pin and game)."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 2 Compact previews, Key Assignment windows and active key map effects",
+   "status": "different",
+   "bead": "kuluu-next-n2df.9",
+   "evidence": "docs/config-client-local-paired-observations-20261130.json cases compact-previews-key-assignment and compact-keyboard-keys",
+   "identity": "november",
+   "reason": "Compact 1 preview, no Compact 2 preview, Movement and Commands windows match; the active compact key map lacks Numpad movement and Numpad 5.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 2: Compact 1 shows the key preview, Compact 2 shows none, and Key Assignment Movement/Commands windows list the same rows",
+   "status": "matched",
+   "bead": "kuluu-next-n2df",
+   "evidence": "docs/config-client-local-paired-observations-20261130.json case compact-previews-key-assignment",
+   "identity": "november",
+   "reason": "Same preview contents, help lines, rows, order and placement."
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Items Options header shows + :Sort at Compact 2",
+   "status": "different",
+   "bead": "kuluu-next-vyzg",
+   "evidence": "artifacts/survey-503c-t1/m-sort-header.png; observation note on case compact-previews-key-assignment",
+   "identity": "november",
+   "reason": "Reference '+ :Sort', Kuluu 'F :Sort' with Keyboard Size Compact 2 in both.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "communication",
+   "scenario": "Emote List: reorder entries and persistence",
+   "status": "missing",
+   "bead": "kuluu-next-9c7g",
+   "evidence": "docs/config-client-local-paired-observations-20261130.json case emote-manual-sort; reference half in kuluu-next-9c7g notes",
+   "identity": "november",
+   "reason": "Reference offers Manual and keeps the moved order after reopen and relaunch; Kuluu current main has no sort box or Manual option.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc.: Icon Type 1 leaves the Items list icons unchanged",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.9.2.1",
+   "evidence": "docs/config-client-local-paired-observations-20261130.json case icon-type-items-marker",
+   "identity": "november",
+   "reason": "Both clients keep item-specific icons and the same rows under Icon Type 1."
+  },
+  {
+   "family": "hud",
+   "scenario": "Chat log, self box, compass/clock and network indicator keep their anchors at 960x720, 1280x720 and 1680x720",
+   "status": "matched",
+   "bead": "kuluu-next-eww3",
+   "evidence": "docs/config-client-local-paired-observations-20261130.json case hud-window-sizes",
+   "identity": "november",
+   "reason": "Same anchor edges, order and proportion at 4:3, 16:9 and 21:9 in both clients."
+  },
+  {
+   "family": "menus",
+   "scenario": "Config list reopens on the last used page",
+   "status": "different",
+   "bead": "kuluu-next-zdd.38",
+   "evidence": "docs/config-client-local-paired-observations-20261130.json case config-list-cursor-memory",
+   "identity": "november",
+   "reason": "Reference reopens Config on the last page used; Kuluu always opens on Gameplay. Not a register gap: incidental finding.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "menus",
+   "scenario": "Main menu help line text for each root row",
+   "status": "different",
+   "bead": "kuluu-next-zdd.90",
+   "evidence": "artifacts/survey-503c-t1/ref/c01-mainmenu.png; kuluu/km-01.png",
+   "identity": "november",
+   "reason": "Status: reference 'View status.', Kuluu 'Check current status.'; Items: reference 'View current inventory.' (frame overwritten), Kuluu 'Use an item.'. Incidental finding, not a register gap.",
+   "reason_class": "needs-fix"
   }
  ]
 }
