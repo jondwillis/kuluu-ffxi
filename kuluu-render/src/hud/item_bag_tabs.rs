@@ -20,17 +20,10 @@ use crate::hud::item_ui::{text_font, theme};
 use crate::input_mode::InputMode;
 use crate::snapshot::SceneState;
 
-/// Adds the Inv|Satchel tab strip to the Items window.
+/// Adds the Inv|Satchel tab strip to the Items window. The HUD presentation
+/// group includes it only when the `enhanced-item-bag-tabs` feature is built,
+/// so the reference baseline window has no strip.
 pub struct ItemBagTabsPlugin;
-
-/// Adds [`ItemBagTabsPlugin`] when the `enhanced-item-bag-tabs` feature is
-/// built; the reference baseline composition leaves the window without a strip.
-pub fn add_when_enhanced(app: &mut App) {
-    #[cfg(feature = "enhanced-item-bag-tabs")]
-    app.add_plugins(ItemBagTabsPlugin);
-    #[cfg(not(feature = "enhanced-item-bag-tabs"))]
-    let _ = app;
-}
 
 /// Ordering label for the tab systems.
 #[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]

@@ -82,6 +82,7 @@ pub mod overlay;
 pub mod item_preparation;
 pub mod preparation_gauge;
 pub mod preparation_lifecycle;
+pub mod presentation;
 mod quick_commands;
 pub mod stair_debug;
 // (roster mockup deleted — real party/self HUD is party_frame.rs)
@@ -349,8 +350,6 @@ impl Plugin for HudPlugin {
             // The list cursor row's slot focus and side pointer.
             list_view::ListCursorPlugin,
             item_grid::StackCountArtPlugin,
-            treasure_roll::TreasureRollPlugin,
-            treasure_window::TreasureWindowPlugin,
         ));
         // The menu toggles this preference with or without the indicator plugin.
         app.init_resource::<network_status::NetStatusVisible>();
@@ -432,11 +431,6 @@ impl Plugin for HudPlugin {
                 chat_input::update_chat_input,
                 menu::update_main_menu.before(menu_list::MenuListSet),
                 shop::record_shop_appraisals,
-                party_frame::update_party_frame_system,
-                (
-                    party_frame::update_ui_settings_system,
-                    party_frame::update_party_invite_icon_system,
-                ),
                 self_fishing::update_fishing_hud,
                 (
                     status_ribbon::update_status_ribbon,
@@ -449,21 +443,9 @@ impl Plugin for HudPlugin {
             ),
         );
 
-        app.add_systems(
-            Update,
-            (
-                party_frame::update_party_dist_text_system,
-                party_frame::update_party_row_pointer_system,
-            )
-                .after(party_frame::update_party_frame_system),
-        );
-
+        // The linkshell window reads zone short names too.
         app.init_resource::<party_frame::ZoneShortNames>()
-            .add_systems(
-                Update,
-                party_frame::load_zone_short_names_system
-                    .before(party_frame::update_party_frame_system),
-            );
+            .add_systems(Update, party_frame::load_zone_short_names_system);
 
         app.add_systems(
             Update,
@@ -522,8 +504,6 @@ impl Plugin for HudPlugin {
         app.add_systems(
             Update,
             (
-                party_frame::party_row_click_system,
-                party_frame::ui_settings_click_system,
                 menu::menu_mouse_hover_system.in_set(menu_navigation::MenuNavigationSet::Pointer),
                 menu::menu_mouse_click_system.in_set(menu_navigation::MenuNavigationSet::Pointer),
             ),
@@ -542,27 +522,14 @@ impl Plugin for HudPlugin {
 /// [`diagnostics::HudDiagnosticsPlugin`] where they want it.
 pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut App, schedule: L) {
     app.add_plugins(layout::HudLayoutPlugin::new(schedule.clone()));
-    app.add_plugins(equipment_screen::EquipmentUiPlugin::new(schedule.clone()));
-    app.add_plugins(menu_help_bar::MenuHelpBarPlugin::new(schedule.clone()));
-    app.add_plugins(chat_mode_label::ChatModeLabelPlugin::new(schedule.clone()));
-    app.add_plugins(status_sidebar::StatusSidebarPlugin::new(schedule.clone()));
-    app.add_plugins(network_status::NetworkStatusPlugin::new(schedule.clone()));
-    app.add_plugins(death_prompt::DeathPresentationPlugin::new(schedule.clone()));
-    app.add_plugins((
-        delivery::DeliveryPresentationPlugin::new(schedule.clone()),
-        key_item_window::KeyItemWindowPlugin::new(schedule.clone()),
-        party_member_list::PartyMemberListWindowPlugin::new(schedule.clone()),
-        yes_no_prompt::YesNoPromptPlugin::new(schedule.clone()),
-    ));
+    app.add_plugins(presentation::HudPresentationPlugins::new(schedule.clone()));
     app.add_systems(schedule.clone(), quick_commands::spawn_quick_commands);
-    app.add_plugins(auction::AuctionPresentationPlugin::new(schedule.clone()));
     app.add_systems(
         schedule.clone(),
         (
             spawn_bottom_left_stack,
             menu::spawn_main_menu,
             self_fishing::spawn_fishing_hud,
-            party_frame::spawn_party_frames,
             status_ribbon::spawn_status_ribbon,
         ),
     );
@@ -573,14 +540,6 @@ pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut
     #[cfg(feature = "enhanced-cast-bar")]
     app.add_systems(schedule.clone(), cast_bar::spawn_cast_bar);
 
-    #[cfg(feature = "enhanced-treasure-list")]
-    app.add_plugins(treasure_pool::TreasurePoolListPlugin::new(schedule.clone()));
-
-    app.add_plugins(item_screen::ItemsWindowPlugin::new(schedule.clone()));
-    app.add_plugins(navigation_hud::NavigationHudPlugin::new(schedule.clone()));
-    item_bag_tabs::add_when_enhanced(app);
-    entity_hover_card::add_when_enhanced(app, schedule.clone());
-
     app.add_systems(
         schedule.clone(),
         (
@@ -590,11 +549,6 @@ pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut
             currencies::spawn_currency_panel,
         ),
     );
-    app.add_plugins((
-        shop::ShopPresentationPlugin::new(schedule.clone()),
-        dialog::DialogPresentationPlugin::new(schedule.clone()),
-        target_panel::TargetPanelPlugin::new(schedule.clone()),
-    ));
     // Depends on `crate::minimap` (wasm-gated).
     #[cfg(not(target_arch = "wasm32"))]
     app.add_systems(schedule, map_screen::spawn_map_screen);
@@ -696,6 +650,10 @@ mod tests {
             ("update", "update_compass"),
             ("update", "update_vana_clock"),
             ("update", "update_weather_icon"),
+            ("startup", "spawn_party_frames"),
+            ("update", "update_party_frame_system"),
+            ("update", "party_row_click_system"),
+            ("update", "load_zone_short_names_system"),
         ] {
             let count = match schedule {
                 "startup" => systems_named(&mut app, Startup, name),

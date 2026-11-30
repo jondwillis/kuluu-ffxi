@@ -45,15 +45,6 @@ impl Plugin for EntityHoverCardPlugin {
     }
 }
 
-/// Adds [`EntityHoverCardPlugin`] when the `enhanced-entity-hover-card`
-/// feature is built; the baseline composition has no hover card.
-pub fn add_when_enhanced(app: &mut App, schedule: impl bevy::ecs::schedule::ScheduleLabel) {
-    #[cfg(feature = "enhanced-entity-hover-card")]
-    app.add_plugins(EntityHoverCardPlugin::new(schedule));
-    #[cfg(not(feature = "enhanced-entity-hover-card"))]
-    let _ = (app, schedule);
-}
-
 #[derive(Component)]
 pub struct EntityHoverCard;
 
@@ -261,16 +252,16 @@ mod plugin_tests {
         assert_eq!(displays(&mut app), [Display::None]);
     }
 
-    /// Without the enhancement feature the baseline composition adds no card.
-    #[cfg(not(feature = "enhanced-entity-hover-card"))]
+    /// Only the `enhanced-entity-hover-card` feature puts the card in the
+    /// HUD presentation group.
     #[test]
-    fn the_baseline_composition_has_no_card() {
-        let mut app = App::new();
-        app.init_schedule(EnterGame);
-        add_when_enhanced(&mut app, EnterGame);
-        app.world_mut().run_schedule(EnterGame);
-        assert!(displays(&mut app).is_empty());
-        assert!(!app.is_plugin_added::<EntityHoverCardPlugin>());
+    fn the_card_joins_the_presentation_group_only_when_enhanced() {
+        use bevy::app::PluginGroup;
+        let group = crate::hud::presentation::HudPresentationPlugins::new(EnterGame).build();
+        assert_eq!(
+            group.enabled::<EntityHoverCardPlugin>(),
+            cfg!(feature = "enhanced-entity-hover-card")
+        );
     }
 }
 

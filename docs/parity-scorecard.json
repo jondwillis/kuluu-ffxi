@@ -18824,6 +18824,91 @@
    "identity": "november",
    "reason": "Status: reference 'View status.', Kuluu 'Check current status.'; Items: reference 'View current inventory.' (frame overwritten), Kuluu 'Use an item.'. Incidental finding, not a register gap.",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "items",
+   "scenario": "Porter Moogle: preserve the stored item when retrieval fails with full inventory or a duplicate",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.45",
+   "evidence": "docs/npc-service-paired-observations-20261130.json#porter-duplicate-refusal; docs/npc-service-paired-observations-20261130.json#porter-full-bag-refusal; artifacts/survey-503c-t2/ref/p08-ref-dup-refusal.png; artifacts/survey-503c-t2/kuluu/p08-kul-dup-refusal.png",
+   "identity": "november",
+   "reason": "Refusal text and item preservation match. Kuluu first root menu lacks the Retrieve row, retrieve row text is 'a ..' with no item card, and after the refusal the list closes and the Retrieve row disappears; reference keeps the list open.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "items",
+   "scenario": "Porter Moogle: greeting article capitalization after storing",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.45",
+   "evidence": "docs/npc-service-paired-observations-20261130.json#porter-store; artifacts/survey-503c-t2/ref/p04-ref-store1.png; artifacts/survey-503c-t2/kuluu/p04-kul-store1.png",
+   "identity": "november",
+   "reason": "Kuluu prints 'an Ares' mask, yes?' where the reference prints 'An Ares' mask, yes?'.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "npc",
+   "scenario": "Poudoruchant: withdrawal with 249 gil ends silently, item kept",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.11.2",
+   "evidence": "docs/npc-service-paired-observations-20261130.json#poudoruchant-249-gil",
+   "identity": "november",
+   "reason": "Identical menus, fee prompts and silent end; gil and var unchanged."
+  },
+  {
+   "family": "npc",
+   "scenario": "Poudoruchant: withdrawal with a full bag refuses with the inventory line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.11.2",
+   "evidence": "docs/npc-service-paired-observations-20261130.json#poudoruchant-250-full-bag",
+   "identity": "november",
+   "reason": "Same refusal line; gil and var unchanged."
+  },
+  {
+   "family": "npc",
+   "scenario": "Poudoruchant: decline the fee leaves gil and storage unchanged",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24.11.2",
+   "evidence": "docs/npc-service-paired-observations-20261130.json#poudoruchant-decline",
+   "identity": "november",
+   "reason": "Dialogue ends with no change in both."
+  },
+  {
+   "family": "transport",
+   "scenario": "Ru'Aun Eschan Droplet pickup and single-item limit",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20.10",
+   "evidence": "docs/npc-service-paired-observations-20261130.json#escha-droplet-pickup-limit",
+   "identity": "november",
+   "reason": "Pickup adds temp item 9148 silently and a second touch prints 'There is nothing out of the ordinary here.' in both."
+  },
+  {
+   "family": "transport",
+   "scenario": "Ru'Aun Eschan Portal #1 with a droplet: menus, first hop to Portal #2, droplet consumed",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20.10",
+   "evidence": "docs/npc-service-paired-observations-20261130.json#escha-portal-droplet-travel",
+   "identity": "november",
+   "reason": "Identical intro lines and menus; both arrive at (-275.5,-378.5,-40.5) and consume the droplet."
+  },
+  {
+   "family": "transport",
+   "scenario": "Escha - Ru'Aun NPC name display: '???' and 'Register of Deeds'",
+   "status": "different",
+   "bead": "kuluu-next-n2df.15",
+   "evidence": "docs/npc-service-paired-observations-20261130.json#escha-droplet-pickup-limit; artifacts/survey-503c-t2/kuluu/e02-kul-droplet.png",
+   "identity": "november",
+   "reason": "Kuluu shows the wire name 'qm droplet' and the truncated 'Register of Deed'.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "transport",
+   "scenario": "Escha - Ru'Aun Eschan Portal: missing-map line when choosing a destination without the area map",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.20.9",
+   "evidence": "docs/npc-service-paired-observations-20261130.json#escha-missing-map-line; artifacts/survey-503c-t2/ref/e08-ref-portal-travelled.png; artifacts/survey-503c-t2/kuluu/e08b-kul-portal-confirm-fast.png",
+   "identity": "november",
+   "reason": "Ru'Aun only: reference prints 'You do not possess a map of Escha - Ru'Aun.' on choosing Portal #2; Kuluu shows no such line (moderate confidence, no Kuluu log capture). Zi'Tah not run.",
+   "reason_class": "needs-fix"
   }
  ]
 }

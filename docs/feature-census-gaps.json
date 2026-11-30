@@ -2316,7 +2316,8 @@
     "kuluu_state": "partial: limit rows scored; reset open",
     "provider": "reachable-with-staging",
     "client_contract": "The allowance display is server-authoritative via event params; refusal text comes from the zone message table. Retail reset timing per https://forum.square-enix.com/ffxi/threads/56924.",
-    "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "trial_pass": "2026-11-30 untouched: Vendor-exchange group untouched."
    },
    "evidence": "Official June 10, 2020 update (forum.square-enix.com/ffxi/threads/56924); Rolandienne frame shows only the initial allowance. Fresh Kuluu Unity exact-cap state and retained reference transaction are recorded on kuluu-next-f6s0.28.6; fresh reference menu and reset remain open. Live-settings-qualified nine-allowance refusal matches; list/card differs. Fresh exact-cap and weekly reset remain open. See kuluu-next-f6s0.28.6. Fresh live-settings-qualified exact-cap purchase matched; weekly reset remains open. See kuluu-next-f6s0.28.6. Isolated reset trial observed Kuluu online reset and reference offline-on-load reset in separate scenarios; paired live reset remains open. See kuluu-next-f6s0.28.6.",
    "scorecard_rows": [
@@ -5241,7 +5242,8 @@
     "kuluu_state": "partial: OpenMogMenu in kuluu-session/src/session/mod.rs ~5514, local_menu.set_house",
     "provider": "reachable",
     "client_contract": "Which rows are live outside a house is client-decided (LSB sends no row mask; inference). BG Wiki (not proof): no Storage, Gardening or Layout. The quantity-step defect at a stack of two is a Kuluu input issue to qualify (kuluu/src/view_native/text_input/).",
-    "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "trial_pass": "2026-11-30 untouched: Not started (budget)."
    },
    "evidence": "Paired actor-bound Mhaura storage selector differs; merit access and remaining menu branches remain open. See kuluu-next-f6s0.24.17 and corrective owner kuluu-next-f6s0.24.18. Paired root menu cycles three choices; Kuluu shows extra house services. Merit route remains open. See kuluu-next-f6s0.24.19. Outdoor Merit Points access was reached from Commands > Status, not the Nomad root; Kuluu remains dim. See kuluu-next-f6s0.24.17. At a paired stack of two Herb Seeds, reference Enter opened quantity selection while Kuluu remained on the list after two Enter presses; Kuluu transfer input needs qualification before a verdict. Both server stacks remained unchanged. See kuluu-next-f6s0.24.17.",
    "scorecard_rows": [
@@ -6372,7 +6374,8 @@
     "kuluu_state": "partial: kuluu-session/src/session/guild_shop.rs traded() ignores Trade<=0",
     "provider": "reachable",
     "client_contract": "Reference printed a stock-full line then the sale line for the accepted units. The packet carries no sold count on a partial, so the client must derive it, likely from the inventory/gil delta (inference).",
-    "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "trial_pass": "2026-11-30 untouched: Vendor-exchange group untouched."
    },
    "evidence": "No row. Controlled isolated partial fill matched in server state; Kuluu result feedback was absent. Zero capacity, cancellation and other quantities remain open. See kuluu-next-f6s0.28.11 and .28.21.",
    "scorecard_rows": [
@@ -7044,7 +7047,7 @@
    "owner_bead": "kuluu-next-f6s0.24.10",
    "priority": 3,
    "confidence": "verify existence",
-   "state": "open",
+   "state": "scored 2026-11-30",
    "triage": {
     "fixture_group": "item-storage",
     "reachable_on_xi_trial": "yes: /server/scripts/globals/porter_moogle.lua, porter_slip_items.lua, zones/*/npcs/Porter_Moogle.lua (actor 17723669 Northern San d'Oria).",
@@ -7052,9 +7055,13 @@
     "kuluu_state": "absent beyond generic event path; the event-update contract for 874 is untested",
     "provider": "reachable",
     "client_contract": "Server keeps the stored item on refusal and sends the refusal text. The list refresh and wording come from client event 874 (unobserved). BG Wiki (not proof): slip 1000 gil, 1-7 items per store trade.",
-    "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "remaining": "Re-trial after yxn4.45; slip purchase and success retrieval not rerun."
    },
-   "evidence": "items: Porter Moogle: greeting and Storage Slips top menu (matched) states slip storage itself not driven. Existence: porter_moogle.onEventUpdate has the inventory-full/duplicate refusal; original behaviour still unobserved."
+   "evidence": "items: Porter Moogle: greeting and Storage Slips top menu (matched) states slip storage itself not driven. Existence: porter_moogle.onEventUpdate has the inventory-full/duplicate refusal; original behaviour still unobserved.",
+   "scorecard_rows": [
+    "items: Porter Moogle: preserve the stored item when retrieval fails with full inventory or a duplicate"
+   ]
   },
   {
    "family": "content",
@@ -8156,7 +8163,8 @@
     "kuluu_state": "absent beyond generic event path (kuluu-render/src/transport.rs, event_transport.rs)",
     "provider": "reachable",
     "client_contract": "Server supplies only lockValue and the bitmask. The droplet row and the cancel/confirm flow are client event 9100 (inference). Reference pickup, cancel and consume was observed for Ru'Aun only (.20.10); Reisenjima droplet is unobserved.",
-    "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "trial_pass": "2026-11-30 untouched: Not started; f6s0.20.16 notes the droplet ??? fires no server trigger on xi-trial."
    }
   },
   {
@@ -8178,7 +8186,8 @@
     "kuluu_state": "absent beyond generic event path",
     "provider": "reachable-with-staging",
     "client_contract": "The tenth-entry gate is client event 9100 reading lockValue bit 4 (inference from eschan_portals.lua). SE documents the tenth ingress only with the KI; refusal without the KI is not documented.",
-    "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "trial_pass": "2026-11-30 untouched: Not started; blocked by f6s0.20.16 registration-mask text bug."
    }
   },
   {
@@ -8237,7 +8246,8 @@
     "kuluu_state": "partial: generic messageSpecial text path only; no Escha code",
     "provider": "reachable",
     "client_contract": "Text-only server branch (eschan_portals.lua), so the observable is one chat line with no 0x032 event start. This explains why the reference's first-ever no-item attempt in .20.10 was unattributable (inference).",
-    "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "trial_pass": "2026-11-30 partial: Both clients show nothing because the deployed Escha_RuAun IDs.lua lacks BLINDING_LIGHT_OBSCURES_YOUR_VISION (map-1 Lua error, kuluu-next-f6s0.20.16); the intended text line needs a repaired provider."
    },
    "evidence": "Deployed handler has a zero-registration branch (fixture lead)."
   },
@@ -8257,9 +8267,15 @@
     "kuluu_state": "partial: no Escha code, runs via ffxi-event VM and kuluu-session/src/session/event_transport.rs; temp inventory handled (ffxi-proto/src/map.rs LOC_TEMPITEMS, state.rs)",
     "provider": "reachable",
     "client_contract": "Event 9100 params are (0, bitmask, zone, portal no., lockValue, silt, cost 50, 0). lockValue +1 means registered, +2 means a droplet is held (eschan_portals.lua). The menu, wrap and confirmation are decided inside the zone events DAT (inference); the 2026-11-24 reference trace shows final 0x05B option 3 for droplet travel.",
-    "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "trial_pass": "2026-11-30 partial: Second and later sequential hops not run."
    },
-   "evidence": "Deployed handler has a zero-registration branch (fixture lead). Staged #1 registration and normal pickup reached #2 in both clients and the provider showed the droplet consumed. Kuluu source, direct actor-bound input and packet/silt state remain unqualified; cancellation and #15 wrap stay open. See kuluu-next-f6s0.20.10."
+   "evidence": "Deployed handler has a zero-registration branch (fixture lead). Staged #1 registration and normal pickup reached #2 in both clients and the provider showed the droplet consumed. Kuluu source, direct actor-bound input and packet/silt state remain unqualified; cancellation and #15 wrap stay open. See kuluu-next-f6s0.20.10.",
+   "related_rows": [
+    "transport: Escha - Ru'Aun NPC name display: '???' and 'Register of Deeds'",
+    "transport: Ru'Aun Eschan Droplet pickup and single-item limit",
+    "transport: Ru'Aun Eschan Portal #1 with a droplet: menus, first hop to Portal #2, droplet consumed"
+   ]
   },
   {
    "family": "content",
@@ -9360,7 +9376,8 @@
     "kuluu_state": "absent beyond generic trade path",
     "provider": "reachable",
     "client_contract": "Offer cancel is client-local. Message ids and the seven-set explanation text come from the zone text table and event 285 (unobserved for short or mixed offers). Retail availability is conquest-driven (BG Wiki, not proof).",
-    "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "trial_pass": "2026-11-30 untouched: Not started; earlier notes say xi-trial hides conquest NPCs."
    },
    "scorecard_rows": [
     "items: Nokkhi Jinjahl refuses 98 beetle arrows with a Carnation and preserves both inputs",
@@ -10407,7 +10424,8 @@
     "provider": "reachable",
     "kuluu_state": "partial: deposit matches, retrieval prompt missing",
     "client_contract": "Quantity bounds come from event params 1-3. Reading the missing Kuluu prompt at 0x71 as the event-update/quantity sub-state is inference.",
-    "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "trial_pass": "2026-11-30 untouched: Vendor-exchange group untouched."
    }
   },
   {
@@ -10582,7 +10600,8 @@
     "provider": "reachable",
     "kuluu_state": "absent beyond generic trade/event path",
     "client_contract": "Cancel before the trade packet is sent (client only, matched). Once the trade is submitted, any finish of event 772 completes the deposit. This matches the paired result that Escape leaves the dialogue open and Enter completes.",
-    "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "trial_pass": "2026-11-30 untouched: Not started (budget); same zone as Porter."
    }
   },
   {
@@ -10604,8 +10623,14 @@
     "provider": "reachable",
     "kuluu_state": "absent beyond generic event path",
     "client_contract": "Refusals are server-side and mostly silent. The paired zero-gil observation is consistent with this. Full-inventory refusal text is untested.",
-    "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
-   }
+    "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "trial_pass": "2026-11-30 partial: Escape cancel at each prompt and store-side refusals (already-stored variant, unlisted item) not run, so the gap stays open."
+   },
+   "related_rows": [
+    "npc: Poudoruchant: decline the fee leaves gil and storage unchanged",
+    "npc: Poudoruchant: withdrawal with 249 gil ends silently, item kept",
+    "npc: Poudoruchant: withdrawal with a full bag refuses with the inventory line"
+   ]
   },
   {
    "family": "npc",
@@ -10640,7 +10665,8 @@
     "provider": "reachable",
     "kuluu_state": "partial: direct trade works",
     "client_contract": "Official: https://forum.square-enix.com/ffxi/archive/index.php/t-62862.html. LSB behaviour is not retail proof.",
-    "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "trial_pass": "2026-11-30 untouched: Vendor-exchange group untouched."
    }
   },
   {
@@ -10772,7 +10798,8 @@
     "provider": "reachable",
     "kuluu_state": "partial: kuluu-render/src/hud/shop.rs guild_sell_rows, kuluu-session/src/session/guild_shop.rs",
     "client_contract": "Reference shows row price in the Inventory view (earlier trial). Sell-list pages and the MSB hidden flag follow LSB 0x085; retail semantics are inference.",
-    "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "trial_pass": "2026-11-30 untouched: Vendor-exchange group untouched."
    }
   },
   {
@@ -10804,7 +10831,8 @@
     "provider": "reachable",
     "kuluu_state": "partial: BaselineEventDialogPlugin path; message/event ordering unqualified",
     "client_contract": "Wire order is Confirming line (0x036) then event 120 (Whitegate ROM4/0/123.DAT 4620 notice, 4626 'Are you ready? Yes. / Not yet.'), so the reference order matches the packets and Kuluu's reversal is a likely presentation-order defect (inference). Travel needs c2s 0x05B option 1 from event 120; the failed Yes in both clients needs the sent option captured.",
-    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "trial_pass": "2026-11-30 untouched: Not started (budget)."
    }
   },
   {
@@ -10825,8 +10853,12 @@
     "provider": "reachable",
     "kuluu_state": "absent for portal code; map sheet comes from the generic map-query path (docs/event-map-query-observations.md); fix owner stays .20.9",
     "client_contract": "Marker category 10 Eschan Portal (ROM/320/26.DAT record 0xF613) is documented in docs/event-map-query-observations.md. The map-ownership denial branch lives in client event 9100 plus the client's own key-item state (inference). Reference shows the missing-map message with no sheet.",
-    "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
-   }
+    "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "trial_pass": "2026-11-30 partial: Zi'Tah not run; confirm Kuluu chat absence with a log capture before fixing."
+   },
+   "related_rows": [
+    "transport: Escha - Ru'Aun Eschan Portal: missing-map line when choosing a destination without the area map"
+   ]
   },
   {
    "family": "content",

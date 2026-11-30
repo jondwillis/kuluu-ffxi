@@ -1,0 +1,169 @@
+//! One selectable presentation plugin per HUD panel or window.
+//!
+//! Each member owns its entities and drawing and reads shared state that
+//! [`crate::hud::HudPlugin`] or an input owner provides, so a host can omit a
+//! member without breaking unrelated panels. Enhanced members join only when
+//! their `enhanced-*` feature is built.
+
+use bevy::app::PluginGroupBuilder;
+use bevy::ecs::schedule::{InternedScheduleLabel, ScheduleLabel};
+use bevy::prelude::*;
+
+use crate::hud::{
+    auction, chat_mode_label, death_prompt, delivery, dialog, equipment_screen, item_screen,
+    key_item_window, menu_help_bar, navigation_hud, network_status, party_frame, party_member_list,
+    shop, status_sidebar, target_panel, treasure_roll, treasure_window, yes_no_prompt,
+};
+
+/// The HUD's panel and window presentation plugins, each spawning on one
+/// host schedule.
+///
+/// Disable a member to omit its panel, for example
+/// `HudPresentationPlugins::new(schedule).build().disable::<TargetPanelPlugin>()`.
+pub struct HudPresentationPlugins {
+    schedule: InternedScheduleLabel,
+}
+
+impl HudPresentationPlugins {
+    /// `schedule` spawns every member's entities; it must also run
+    /// `spawn_bottom_left_stack`, whose compass slot the navigation readouts
+    /// fill.
+    pub fn new(schedule: impl ScheduleLabel) -> Self {
+        Self {
+            schedule: schedule.intern(),
+        }
+    }
+}
+
+impl PluginGroup for HudPresentationPlugins {
+    fn build(self) -> PluginGroupBuilder {
+        let s = self.schedule;
+        let group = PluginGroupBuilder::start::<Self>()
+            .add(equipment_screen::EquipmentUiPlugin::new(s))
+            .add(menu_help_bar::MenuHelpBarPlugin::new(s))
+            .add(chat_mode_label::ChatModeLabelPlugin::new(s))
+            .add(status_sidebar::StatusSidebarPlugin::new(s))
+            .add(network_status::NetworkStatusPlugin::new(s))
+            .add(death_prompt::DeathPresentationPlugin::new(s))
+            .add(delivery::DeliveryPresentationPlugin::new(s))
+            .add(key_item_window::KeyItemWindowPlugin::new(s))
+            .add(party_member_list::PartyMemberListWindowPlugin::new(s))
+            .add(yes_no_prompt::YesNoPromptPlugin::new(s))
+            .add(auction::AuctionPresentationPlugin::new(s))
+            .add(item_screen::ItemsWindowPlugin::new(s))
+            .add(navigation_hud::NavigationHudPlugin::new(s))
+            .add(shop::ShopPresentationPlugin::new(s))
+            .add(dialog::DialogPresentationPlugin::new(s))
+            .add(target_panel::TargetPanelPlugin::new(s))
+            .add(party_frame::PartyFramePlugin::new(s))
+            .add(treasure_window::TreasureWindowPlugin)
+            .add(treasure_roll::TreasureRollPlugin);
+        #[cfg(feature = "enhanced-treasure-list")]
+        let group = group.add(crate::hud::treasure_pool::TreasurePoolListPlugin::new(s));
+        #[cfg(feature = "enhanced-item-bag-tabs")]
+        let group = group.add(crate::hud::item_bag_tabs::ItemBagTabsPlugin);
+        #[cfg(feature = "enhanced-entity-hover-card")]
+        let group = group.add(crate::hud::entity_hover_card::EntityHoverCardPlugin::new(s));
+        group
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::hud::{add_hud_spawners, HudPlugin};
+
+    /// Systems in `schedule` whose name ends with `name`.
+    fn systems_named(app: &mut App, schedule: impl ScheduleLabel, name: &str) -> usize {
+        app.world_mut().schedule_scope(schedule, |world, schedule| {
+            schedule.initialize(world).unwrap();
+            schedule
+                .systems()
+                .unwrap()
+                .filter(|(_, system)| system.name().as_string().ends_with(name))
+                .count()
+        })
+    }
+
+    fn hud_app() -> App {
+        let mut app = App::new();
+        app.add_plugins((
+            MinimalPlugins,
+            bevy::asset::AssetPlugin::default(),
+            bevy::image::ImagePlugin::default(),
+        ));
+        app.add_plugins(HudPlugin);
+        app
+    }
+
+    /// Each member's spawn system, which exists only while it is enabled.
+    const SPAWNS: [&str; 6] = [
+        "spawn_item_screen",
+        "spawn_shop_panel",
+        "spawn_dialog_panel",
+        "spawn_target_panel",
+        "fill_compass_clock_cluster",
+        "spawn_party_frames",
+    ];
+
+    /// Disabling one member removes its panel and keeps every other one.
+    #[test]
+    fn each_member_can_be_omitted_alone() {
+        fn without<T: Plugin>(omitted: &str) {
+            let mut app = hud_app();
+            app.add_plugins(HudPresentationPlugins::new(Startup).build().disable::<T>());
+            for name in SPAWNS {
+                let want = usize::from(name != omitted);
+                assert_eq!(
+                    systems_named(&mut app, Startup, name),
+                    want,
+                    "{name} without {omitted}"
+                );
+            }
+        }
+        without::<item_screen::ItemsWindowPlugin>("spawn_item_screen");
+        without::<shop::ShopPresentationPlugin>("spawn_shop_panel");
+        without::<dialog::DialogPresentationPlugin>("spawn_dialog_panel");
+        without::<target_panel::TargetPanelPlugin>("spawn_target_panel");
+        without::<navigation_hud::NavigationHudPlugin>("fill_compass_clock_cluster");
+        without::<party_frame::PartyFramePlugin>("spawn_party_frames");
+    }
+
+    /// The treasure decision window and the roll column are members too and
+    /// can be omitted alone.
+    #[test]
+    fn the_treasure_members_can_be_omitted_alone() {
+        let mut app = hud_app();
+        app.add_plugins(HudPresentationPlugins::new(Startup));
+        assert_eq!(
+            systems_named(&mut app, Update, "present_decision_window"),
+            1
+        );
+        assert_eq!(systems_named(&mut app, Update, "update_roll_cells"), 1);
+
+        let mut app = hud_app();
+        app.add_plugins(
+            HudPresentationPlugins::new(Startup)
+                .build()
+                .disable::<treasure_window::TreasureWindowPlugin>(),
+        );
+        assert_eq!(
+            systems_named(&mut app, Update, "present_decision_window"),
+            0
+        );
+        assert_eq!(systems_named(&mut app, Update, "update_roll_cells"), 1);
+    }
+
+    /// The baseline spawners add the whole group once.
+    #[test]
+    fn the_spawners_add_every_member_once() {
+        let mut app = hud_app();
+        add_hud_spawners(&mut app, Startup);
+        for name in SPAWNS {
+            assert_eq!(systems_named(&mut app, Startup, name), 1, "{name}");
+        }
+        assert!(app.is_plugin_added::<death_prompt::DeathPresentationPlugin>());
+        assert!(app.is_plugin_added::<delivery::DeliveryPresentationPlugin>());
+        assert!(app.is_plugin_added::<auction::AuctionPresentationPlugin>());
+    }
+}
