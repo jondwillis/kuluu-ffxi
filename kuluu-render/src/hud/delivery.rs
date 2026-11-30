@@ -73,9 +73,13 @@ pub fn help_bar_content(
     let empty = |slot: usize| delivery_box.slots.get(slot).is_some_and(Option::is_none);
     if delivery_box.box_no == DeliveryBoxNo::Incoming {
         return match state.focus {
-            DeliveryFocus::Slot(slot) if empty(slot) => {
+            // The reference keeps this title on filled slots too; only the
+            // Take button changes the hint. No text was recorded for Drop
+            // (Return) or Exit, so those stay empty.
+            DeliveryFocus::Slot(_) => {
                 Some(("Delivery Box", "Select an item from the delivery box."))
             }
+            DeliveryFocus::TakeBtn => Some(("Delivery Box", "Take item out of delivery box.")),
             _ => None,
         };
     }
@@ -98,6 +102,14 @@ pub fn help_bar_content(
         // the field. The cancel text belongs to the no-recipient grid.
         _ => Some(SEND_HELP),
     }
+}
+
+/// Sender of the focused parcel on the Receive grid.
+fn focused_sender<'a>(d: &'a DeliveryBoxState, screen: &DeliveryScreenState) -> Option<&'a str> {
+    focused_slot(screen)
+        .and_then(|i| d.slots.get(i))
+        .and_then(|c| c.as_ref())
+        .and_then(|it| it.counterpart.as_deref())
 }
 
 const SEND_HELP: (&str, &str) = (
@@ -1367,6 +1379,13 @@ fn text_value(
     detail_rows: &[String],
 ) -> (String, Color, bool) {
     match role {
+        // The Receive grid labels the focused parcel's sender with a bare
+        // "Sender:" line above the name.
+        Role::RecipientLabel if !outgoing => (
+            "Sender:".to_string(),
+            theme::TEXT,
+            focused_sender(d, screen).is_some(),
+        ),
         Role::RecipientLabel => (
             // Sent slots only dim their icon; the label keeps its plain form.
             if d.slots
@@ -1407,18 +1426,12 @@ fn text_value(
         // Retail labels the focused parcel's sender under the Receive grid
         // (.agents/skills/retail-observe/references/2026-07-17-moghouse-menu.md,
         // "Delivery Box receive with pending mail").
-        Role::SenderLine => {
-            let sender = (!outgoing)
-                .then(|| focused_slot(screen))
-                .flatten()
-                .and_then(|i| d.slots.get(i))
-                .and_then(|c| c.as_ref())
-                .and_then(|it| it.counterpart.as_deref());
-            match sender {
-                Some(name) => (format!("Sender: {name}"), theme::TEXT, true),
-                None => (String::new(), theme::TEXT, false),
-            }
-        }
+        // The name sits on its own line below the "Sender:" label, in the
+        // committed-name colour.
+        Role::SenderLine => match focused_sender(d, screen) {
+            Some(name) if !outgoing => (name.to_string(), COMMITTED_NAME, true),
+            _ => (String::new(), theme::TEXT, false),
+        },
         Role::Spinner(slot) => match &screen.selector {
             Some(b) => {
                 let (s, c, _) = digit_spinner::slot_style(&b.spinner, slot, b.target.unit());
@@ -1594,6 +1607,66 @@ mod tests {
             Some(("Delivery Box", "Select an item from the delivery box."))
         );
         assert_eq!(help_bar_content(&screen, None), None);
+    }
+
+    #[test]
+    fn receive_filled_slot_keeps_title_and_take_has_its_own_help() {
+        let mut d = status_of(None, RecipientStatus::Unset);
+        d.box_no = DeliveryBoxNo::Incoming;
+        d.slots = vec![None; GRID_SLOTS];
+        d.slots[0] = Some(DeliverySlot {
+            item_no: ffxi_proto::map::GIL_ITEM_NO,
+            quantity: 6,
+            counterpart: Some("AH-Jeuno".into()),
+            ..Default::default()
+        });
+        let mut screen = DeliveryScreenState {
+            focus: DeliveryFocus::Slot(0),
+            ..Default::default()
+        };
+        assert_eq!(
+            help_bar_content(&screen, Some(&d)),
+            Some(("Delivery Box", "Select an item from the delivery box."))
+        );
+        screen.focus = DeliveryFocus::TakeBtn;
+        assert_eq!(
+            help_bar_content(&screen, Some(&d)),
+            Some(("Delivery Box", "Take item out of delivery box."))
+        );
+    }
+
+    #[test]
+    fn receive_sender_is_a_label_with_a_yellow_name_below() {
+        let mut d = status_of(None, RecipientStatus::Unset);
+        d.box_no = DeliveryBoxNo::Incoming;
+        d.slots = vec![None; GRID_SLOTS];
+        d.slots[0] = Some(DeliverySlot {
+            item_no: 9,
+            quantity: 1,
+            counterpart: Some("AH-Jeuno".into()),
+            ..Default::default()
+        });
+        let screen = DeliveryScreenState {
+            focus: DeliveryFocus::Slot(0),
+            ..Default::default()
+        };
+        let value = |role, screen: &DeliveryScreenState| {
+            text_value(role, &d, screen, false, 0, false, &[], 0, 0, "", &[])
+        };
+        assert_eq!(
+            value(Role::RecipientLabel, &screen),
+            ("Sender:".to_string(), theme::TEXT, true)
+        );
+        assert_eq!(
+            value(Role::SenderLine, &screen),
+            ("AH-Jeuno".to_string(), COMMITTED_NAME, true)
+        );
+        let empty = DeliveryScreenState {
+            focus: DeliveryFocus::Slot(1),
+            ..Default::default()
+        };
+        assert!(!value(Role::RecipientLabel, &empty).2);
+        assert!(!value(Role::SenderLine, &empty).2);
     }
 
     #[derive(bevy::ecs::schedule::ScheduleLabel, Debug, Clone, PartialEq, Eq, Hash)]

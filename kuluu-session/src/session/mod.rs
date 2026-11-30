@@ -6281,7 +6281,8 @@ async fn keepalive_loop(
                                                     spans: Vec::new(),
                                                     channel: ChatChannel::System,
                                                     sender: "<client>".into(),
-                                                    text: format!("[delivery] {text}"),
+                                                    // The reference prints these lines bare.
+                                                    text,
                                                     server_ts: 0,
                                                 },
                                             });
