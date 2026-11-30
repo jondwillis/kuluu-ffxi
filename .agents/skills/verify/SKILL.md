@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Verify this workspace's Kuluu client against the local trial server, including direct named character launches and reference comparisons.
+description: Verify this workspace's Kuluu client against the shared trial server, including direct named character launches and reference comparisons.
 ---
 
 # Verify Kuluu
@@ -137,7 +137,8 @@ Report the evidence scope and remaining gaps explicitly; do not turn a partial m
 
 ## Session ownership
 
-Inspect active Beads work, running clients, and container ports before login.
+Inspect active Beads work, running clients, and the trial containers (`docker --context xi-trial ps`) before login.
+The trial server runs on the Mac mini; both hosts reach it through a loopback relay. See [Kuluu hosts](../../../docs/hosts.md).
 Reserve one account per active client on each server, including reference clients.
 Different characters on one account do not isolate sessions.
 Use a separate provisioned test account when another session owns the default account.

@@ -65,11 +65,11 @@ Build once:
 cargo build --locked
 ```
 
-Acquire the existing trial server's public certificate through the trusted local container:
+Acquire the shared trial server's public certificate through its container:
 
 ```sh
 mkdir -p artifacts/network
-docker exec xi-trial-connect-1 cat /server/login.cert > artifacts/network/login.cert
+docker --context xi-trial exec xi-trial-connect-1 cat /server/login.cert > artifacts/network/login.cert
 ```
 
 Launch and enter account credentials in the window:
@@ -96,6 +96,7 @@ The default certificate is ignored local data under `artifacts/network`.
 Python 3 and OpenSSL must be available.
 
 Endpoints remain fixed to loopback: TLS auth 58431, lobby data 58430, and lobby view 58001.
+`scripts/trial_relay.py` forwards them to the shared trial server; see [Kuluu hosts](hosts.md).
 Use Enter in either field or the Sign in button. Select a character with its named button.
 Disconnect returns to the login form. No account or character mutation controls are exposed.
 

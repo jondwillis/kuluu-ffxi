@@ -84,9 +84,10 @@ Custom LSB servers and the retail service are goals, not verified capabilities.
 - Keep justified auxiliary targets discoverable below `target*` directories. Do not create isolated targets for routine builds.
 - Avoid `cargo clean`, age-based dependency deletion, and separate target directories unless a concrete requirement justifies them.
 - Use Beads for current work. Consult historical tasks only when relevant.
+- Two hosts share Beads, leases, and the trial server on the Mac mini. [Kuluu hosts](docs/hosts.md) describes them.
 - Lease shared trial accounts, ports, the server clock, and build directories with `scripts/lease.py`. The bead-cycle skill describes the rules.
 - Record intended behavior and acceptance checks before implementation.
-- Record the game hash, reference commit, local changes, settings, and scenario with evidence.
+- Record the host, game hash, reference commit, local changes, settings, and scenario with evidence.
 - Review source reuse separately from behavioral observation.
 - Keep generated game code, game assets, credentials, and raw binary dumps out of Git.
 - Keep submodule updates explicit. Do not advance the pin during routine builds.

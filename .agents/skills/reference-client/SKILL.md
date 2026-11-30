@@ -132,7 +132,8 @@ The source pin alone does not establish executable compatibility.
 For MCP, call `game_launch` with `args: ["--accept-agreement"]`; its configured executable is `scripts/run-reference.py`.
 Check for an existing client first. Keep one driver per process.
 
-The launcher uses the retail install, loopback trial server, and private credentials under the ignored reference build directory.
+The launcher uses the retail install, the trial server through its loopback relay, and private credentials under the ignored reference build directory.
+Build the reference app on the host that runs it; [Kuluu hosts](../../../docs/hosts.md) explains why.
 The credential file is `build/milestone-evidence/local-login.json`, relative to the reference.
 Its fields are `user` and `password`; permissions must be `0600`.
 Never print credentials, put passwords in command arguments, or copy them into tracked configuration.
@@ -143,7 +144,7 @@ For MCP, supply `args: ["--accept-agreement", "--credentials", "/absolute/path/t
 Use an already provisioned account. Do not copy or overwrite another session's credential file.
 
 Trial ports: auth TCP 58431, data TCP 58430, view TCP 58001, map UDP 58430.
-Inspect running containers before assuming these mappings still apply.
+Inspect `docker --context xi-trial ps` before assuming these mappings still apply.
 The launcher forces 1280x720 windowed output and isolated runtime settings.
 By default, the launcher requests `SDL_AUDIODRIVER=dummy`. This pinned build omits SDL's dummy and disk audio backends. DirectSound cannot open a device, so the game follows its no-device path and opens no music or sound files.
 Pass `--sound` to use the system audio backend. The launcher clears inherited `SDL_AUDIODRIVER` and sets `FFXI_NULL_AUDIO=0`.
