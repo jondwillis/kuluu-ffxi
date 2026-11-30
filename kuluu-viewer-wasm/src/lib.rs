@@ -57,6 +57,7 @@ pub fn run() {
     .add_plugins((
         ViewerCorePlugin::<WasmSource>::default(),
         kuluu_render::WorldPresentationPlugins,
+        kuluu_render::ViewerFeaturePlugins,
         HudPlugin,
         MousePlugin,
     ));

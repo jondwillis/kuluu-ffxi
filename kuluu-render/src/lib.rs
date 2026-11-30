@@ -305,6 +305,28 @@ impl PluginGroup for WorldPresentationPlugins {
     }
 }
 
+/// Self-contained viewer features that read shared scene state and that no
+/// other system needs: lens flare, and on native also camera rumble, the
+/// DAT celestial particles, weather particles, zone clouds and retail
+/// character ground shadows. Disable a member to omit it; the zone particle,
+/// zone sound and debug chat owners stay in [`ViewerCorePlugin`] because the
+/// native teardown resets their state.
+pub struct ViewerFeaturePlugins;
+
+impl PluginGroup for ViewerFeaturePlugins {
+    fn build(self) -> bevy::app::PluginGroupBuilder {
+        let group = bevy::app::PluginGroupBuilder::start::<Self>().add(lens_flare::LensFlarePlugin);
+        #[cfg(not(target_arch = "wasm32"))]
+        let group = group
+            .add(rumble::RumblePlugin)
+            .add(celestial_particles::CelestialParticlesPlugin)
+            .add(weather_particles::WeatherParticlesPlugin)
+            .add(zone_clouds::ZoneCloudsPlugin)
+            .add(character_shadow::CharacterShadowPlugin);
+        group
+    }
+}
+
 /// The overhead nameplate presentation: billboard placement, job and status
 /// icons, and the final render pass that draws the plates. The name colour
 /// table and the per-actor label data stay in [`ViewerCorePlugin`], because
@@ -327,6 +349,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         let group = bevy::app::PluginGroupBuilder::start::<Self>()
             .add(ViewerCorePlugin::<S>::default())
             .add_group(WorldPresentationPlugins)
+            .add_group(ViewerFeaturePlugins)
             .add_group(graphics::enhanced::EnhancedGraphicsPlugins);
         #[cfg(not(target_arch = "wasm32"))]
         let group = group
@@ -555,13 +578,8 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         #[cfg(not(target_arch = "wasm32"))]
         app.add_plugins(ffxi_particle_material::FfxiParticleMaterialPlugin);
 
-        app.add_plugins(lens_flare::LensFlarePlugin);
-
         #[cfg(not(target_arch = "wasm32"))]
         app.add_plugins(distortion_pass::DistortionPassPlugin);
-
-        #[cfg(not(target_arch = "wasm32"))]
-        app.add_plugins(rumble::RumblePlugin);
 
         #[cfg(not(target_arch = "wasm32"))]
         app.add_plugins(zone_particles::ZoneParticlesPlugin);
@@ -572,20 +590,9 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         #[cfg(not(target_arch = "wasm32"))]
         app.add_plugins(zone_sfx::ZoneSfxPlugin);
 
-        #[cfg(not(target_arch = "wasm32"))]
-        app.add_plugins(celestial_particles::CelestialParticlesPlugin);
         // The DAT celestial set is native-only, so wasm keeps the hand-authored discs.
         #[cfg(target_arch = "wasm32")]
         app.add_plugins(sun_moon::ProceduralCelestialDiscsPlugin);
-
-        #[cfg(not(target_arch = "wasm32"))]
-        app.add_plugins(weather_particles::WeatherParticlesPlugin);
-
-        #[cfg(not(target_arch = "wasm32"))]
-        app.add_plugins(zone_clouds::ZoneCloudsPlugin);
-
-        #[cfg(not(target_arch = "wasm32"))]
-        app.add_plugins(character_shadow::CharacterShadowPlugin);
 
         app.add_plugins(cutscene::CutscenePlugins);
 
@@ -1029,6 +1036,22 @@ mod world_presentation_tests {
         assert_eq!(count(&mut app, "update_nameplate_billboards_system"), 0);
         assert_eq!(count(&mut app, "firstperson_camera_system"), 1);
         assert_eq!(count(&mut app, "draw_target_ring_system"), 1);
+    }
+
+    /// Each self-contained feature is a member that a host can disable alone.
+    #[test]
+    fn viewer_features_are_members_that_can_be_disabled_alone() {
+        let group = ViewerFeaturePlugins.build();
+        assert!(group.enabled::<lens_flare::LensFlarePlugin>());
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            assert!(group.enabled::<zone_clouds::ZoneCloudsPlugin>());
+            let without = ViewerFeaturePlugins
+                .build()
+                .disable::<weather_particles::WeatherParticlesPlugin>();
+            assert!(!without.enabled::<weather_particles::WeatherParticlesPlugin>());
+            assert!(without.enabled::<character_shadow::CharacterShadowPlugin>());
+        }
     }
 
     /// The plates still have their icon source when the icon loader is
