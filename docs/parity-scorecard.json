@@ -5973,21 +5973,17 @@
   {
    "family": "map",
    "scenario": "Map > Change Map: region groups with counts, short names and Current Area",
-   "status": "different",
-   "bead": "kuluu-next-7m8.20.1",
-   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + pairs/cm2.png, ref1/cm3.png, nat1/cm6.png; historical ref-m1/nat-m1",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu lists all zones flat with no regions, counts or short names.",
+   "status": "matched",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + pairs/cm2.png, ref1/cm3.png ; Kuluu artifacts/map-retrial-mini-20261130/04-change.png, 05-sandoria.png",
+   "reason": "Re-trial: Change Map opens a lower-left 'Change Map' list with Current Area (Area), San d'Oria [4], Ronfaure [2], Zulkheim [3], Norvallen [1]; the help label reads 'Search by Area' and the Map submenu stays. San d'Oria opens Southern, Northern, Port San d'Oria and Chateau d'Oraguille with short names, as the reference w9 notes. Kuluu re-trial 2026-11-30 by mini-implement-6c30: main 05b098a7 target/debug (native-window, sha256 fcc059f4360080d8), baseline menu profile, Minimum 15 FPS, 1280x720, Lobbymithk in Southern San d'Oria; reference half reused (survey-61fc w9 frames, pin 4cb22de, game 30261102_0, launcher baseline).",
    "identity": "november"
   },
   {
    "family": "map",
    "scenario": "Change Map preview of a chosen map keeps the Map menu",
-   "status": "different",
-   "bead": "kuluu-next-7m8.20.1",
-   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + ref1/cm4.png, nat1/cm6.png",
-   "reason_class": "needs-fix",
-   "reason": "For the recorded San d’Oria destination, Kuluu preview works but replaces the menu with the flat list. Current Area floor selection requires a separate paired fixture.",
+   "status": "matched",
+   "evidence": "artifacts/parity-survey-61fc/w9/notes.md + ref1/cm4.png ; Kuluu artifacts/map-retrial-mini-20261130/06-preview.png",
+   "reason": "Re-trial: choosing Northern San d'Oria shows that map with its title while the Map submenu stays with focus on Change Map, as the reference cm4. Current Area floor selection stays unobserved. Kuluu re-trial 2026-11-30 by mini-implement-6c30: main 05b098a7 target/debug (native-window, sha256 fcc059f4360080d8), baseline menu profile, Minimum 15 FPS, 1280x720, Lobbymithk in Southern San d'Oria; reference half reused (survey-61fc w9 frames, pin 4cb22de, game 30261102_0, launcher baseline).",
    "identity": "november"
   },
   {
@@ -8251,11 +8247,9 @@
   {
    "family": "map",
    "scenario": "Markers: set slot submenu Check / Delete / Change Name; Check centres; Delete has no confirm",
-   "status": "missing",
-   "bead": "kuluu-next-7m8.20.1",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh50 vs nat-sh50, Kuluu build ca7b284b099aa9c5; ref-sh50/mp-k, mp-l, mp-m",
-   "reason_class": "needs-fix",
-   "reason": "On an occupied slot the reference offers Check, Delete and Change Name. Check centers the map and Delete removes the marker directly. Kuluu reopens name entry instead.",
+   "status": "matched",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh50/mp-k, mp-l, mp-m ; Kuluu artifacts/map-retrial-mini-20261130/14-setsub.png, 16-checked.png, 18-deleted.png",
+   "reason": "Re-trial: on a set slot Enter opens Check, Delete and Change Name. Check recentres the map on the marker (clamped at the map edge) and returns to the slot list; Delete removes it at once with no confirm and dims the slot icon, as the reference mp-k..mp-m. The submenu opened with the cursor on its second row (kept from the empty-slot menu); the reference start row was not recorded (kuluu-next-7m8.20.1 follow-up). Kuluu re-trial 2026-11-30 by mini-implement-6c30: main 05b098a7 target/debug (native-window, sha256 fcc059f4360080d8), baseline menu profile, Minimum 15 FPS, 1280x720, Lobbymithk in Southern San d'Oria; reference half reused (survey-61fc w9 frames, pin 4cb22de, game 30261102_0, launcher baseline).",
    "identity": "november"
   },
   {
