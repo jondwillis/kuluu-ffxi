@@ -183,8 +183,11 @@ fn moogle_row(container: Container) -> (&'static str, &'static str) {
 
 const MOOGLE_CARE_HELP: &str = "Leave items in the care of your moogle.";
 
-/// The line the reference printed each time the Moogle's Storage list opened
-/// a two-pane storage window. The read-only Locker printed none.
+/// The line the reference prints each time a two-pane storage window opens
+/// inside the player's own Mog House, from the Moogle's Storage list or from
+/// View House. It is client text (dialog table 7031 entry 46), so no packet
+/// carries it. Read-only windows, Back, and every open outside the house print
+/// nothing (docs/moogle-storage-observations.md).
 const MOOGLE_STORAGE_LINE: &str = "Moogle : I'll look after your items, kupo!";
 
 /// The chat mode of [`MOOGLE_STORAGE_LINE`]
@@ -781,7 +784,9 @@ fn open_container(
             if let Some(notice) = locker_notice(&scene.snapshot, container.id) {
                 feedback.write(CommandFeedbackEmitted(notice));
             }
-            if runtime.moogle.is_some() && view.composition == StorageComposition::Bank {
+            let own_house =
+                scene.snapshot.self_in_mog_house() && !scene.snapshot.self_in_another_mog_house();
+            if own_house && view.composition == StorageComposition::Bank {
                 feedback.write(CommandFeedbackEmitted(CommandFeedback::ModeLine {
                     log_mode: MOOGLE_LINE_CHAT_MODE,
                     text: MOOGLE_STORAGE_LINE.into(),
@@ -2703,6 +2708,42 @@ mod tests {
         };
         assert_eq!(stack.current().unwrap().cursor, 4, "Mog Satchel again");
         std::fs::remove_dir_all(path).unwrap();
+    }
+
+    /// View House prints the Moogle line for a two-pane window inside the own
+    /// Mog House only; the Satchel opens two-pane outside too, silently.
+    #[test]
+    fn view_house_prints_the_moogle_line_for_two_pane_windows_inside_only() {
+        let line = CommandFeedback::ModeLine {
+            log_mode: 141,
+            text: "Moogle : I'll look after your items, kupo!".into(),
+        };
+        for (inside, expected) in [(false, Vec::new()), (true, vec![line])] {
+            let mut data = snapshot(inside, true);
+            data.mh_guest = inside.then_some(false);
+            let (mut app, path) = policy_app(data);
+            app.add_message::<ProviderMenuAction>()
+                .add_message::<CommandFeedbackEmitted>()
+                .add_systems(
+                    Update,
+                    (prepare_selector, open_container, publish)
+                        .chain()
+                        .in_set(NativeProviderMenuSet::Effects)
+                        .after(MenuNavigationSet::Providers),
+                );
+            app.update();
+            drain_feedback(&mut app);
+            queue_container(&mut app, 5);
+            app.update();
+            let view = app.world().resource::<ViewHouseScreen>().active.clone();
+            assert_eq!(
+                view.map(|view| view.composition),
+                Some(StorageComposition::Bank),
+                "inside {inside}"
+            );
+            assert_eq!(drain_feedback(&mut app), expected, "inside {inside}");
+            std::fs::remove_dir_all(path).unwrap();
+        }
     }
 
     fn drain_feedback(app: &mut App) -> Vec<CommandFeedback> {
