@@ -996,6 +996,29 @@ pub(crate) fn register_fishing_commands(app: &mut App) {
         .unwrap_or_else(|e| panic!("fishing commands: {e}"));
 }
 
+/// `/keyitem`, registered by `KeyItemsMenuPlugin`. The reference opens the
+/// key-item window on Temporary Key Items with no chat line
+/// (docs/slash-command-november-retrial-observations.json row /keyitem).
+pub(crate) const KEY_ITEM_COMMANDS: &[Command] = &[Command {
+    names: &["keyitem"],
+    set: CommandSet::Retail,
+    usage: "",
+    summary: "open Key Items",
+    handler: |_| SlashOutcome::OpenKeyItems,
+}];
+
+/// Registers [`KEY_ITEM_COMMANDS`] with the shared dispatcher, once.
+pub(crate) fn register_key_item_commands(app: &mut App) {
+    app.init_resource::<SlashCommandRegistry>();
+    let mut registry = app.world_mut().resource_mut::<SlashCommandRegistry>();
+    if registry.holds(KEY_ITEM_COMMANDS) {
+        return;
+    }
+    registry
+        .register("Key Items", KEY_ITEM_COMMANDS)
+        .unwrap_or_else(|e| panic!("key item commands: {e}"));
+}
+
 /// Owns party slash input: registers [`PARTY_COMMANDS`] with the shared
 /// dispatcher. Submission order is the dispatcher's: one command per line.
 pub struct PartyInteractionPlugin;
@@ -2019,6 +2042,9 @@ pub enum SlashOutcome {
 
     /// The Map window, opened with no parent menu.
     OpenMap,
+    /// Opens the Key Items categories as their own menu, so one Escape
+    /// returns to the world.
+    OpenKeyItems,
 
     /// Silent parentless provider entry; the host bridge validates current ownership and page readiness.
     OpenProviderDirect {
@@ -2238,6 +2264,7 @@ pub(crate) fn all_plugin_commands() -> SlashCommandRegistry {
     let mut registry = SlashCommandRegistry::default();
     registry.register("Party", PARTY_COMMANDS).unwrap();
     registry.register("Fishing", FISHING_COMMANDS).unwrap();
+    registry.register("Key Items", KEY_ITEM_COMMANDS).unwrap();
     registry.register("Help Desk", HELP_DESK_COMMANDS).unwrap();
     registry.register("Options", OPTION_COMMANDS).unwrap();
     registry
@@ -4810,6 +4837,24 @@ mod tests {
             None,
             SlashFacts::default(),
         )
+    }
+
+    /// /keyitem opens Key Items through KeyItemsMenuPlugin's registration;
+    /// without it the word is unclaimed.
+    #[test]
+    fn key_items_own_the_keyitem_command() {
+        let without = SlashCommandRegistry::default();
+        assert!(!matches!(
+            parse_with_registry("/keyitem", &without),
+            SlashOutcome::OpenKeyItems
+        ));
+        let mut app = App::new();
+        register_key_item_commands(&mut app);
+        let registry = app.world().resource::<SlashCommandRegistry>();
+        assert!(matches!(
+            parse_with_registry("/keyitem", registry),
+            SlashOutcome::OpenKeyItems
+        ));
     }
 
     /// Omitting FishingInputPlugin leaves /fish unclaimed; registering the

@@ -916,7 +916,9 @@ pub(super) fn apply_slash_outcome(
                 }
             }
         }
-        SlashOutcome::OpenProviderDirect { .. } | SlashOutcome::OpenMap => {}
+        SlashOutcome::OpenProviderDirect { .. }
+        | SlashOutcome::OpenMap
+        | SlashOutcome::OpenKeyItems => {}
         SlashOutcome::OpenSubTarget { .. } | SlashOutcome::HoldForSubTarget { .. } => {
             // The caller's mode override opens the sub-target cursor; there is
             // no command to apply until it is confirmed.

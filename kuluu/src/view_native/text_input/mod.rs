@@ -1185,6 +1185,9 @@ fn apply_chat_action(
                     SlashOutcome::OpenMap => {
                         Some(InputMode::Menu(MenuStack::direct(MenuKind::Map)))
                     }
+                    SlashOutcome::OpenKeyItems => Some(InputMode::Menu(MenuStack::direct(
+                        MenuKind::KeyItemCategories,
+                    ))),
                     SlashOutcome::OpenProviderDirect { route, page } => {
                         slash_writers.provider_menu.open_direct(MenuKind::Provided {
                             route: *route,
