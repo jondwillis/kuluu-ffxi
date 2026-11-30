@@ -439,28 +439,15 @@ impl Plugin for HudPlugin {
 
         // The Status menu state stays here; the panel draws from it.
         app.add_systems(Update, status_panel::close_status_page_outside_status);
-        // Map screen + minimap markers depend on `crate::minimap` (wasm-gated).
+        // The Map window's state systems; its drawing is
+        // `map_screen::MapScreenPresentationPlugin`. Both depend on
+        // `crate::minimap` (wasm-gated).
         #[cfg(not(target_arch = "wasm32"))]
         app.add_systems(
             Update,
             (
                 map_screen::reset_map_screen_on_open,
                 map_screen::refresh_change_map_catalog,
-                map_screen::load_viewed_map,
-                map_screen::update_map_view,
-                map_screen::update_map_screen_image,
-                map_screen::update_map_screen_markers
-                    .after(widescan_tracking::WideScanTrackingSet),
-                map_screen::update_map_widescan_dots.after(map_screen::update_map_view),
-                map_screen::update_map_placed_markers,
-                map_screen::update_map_self_marker,
-                map_screen::animate_map_self_marker,
-                map_screen::update_map_panel,
-                map_screen::update_map_marker_menu,
-                map_screen::update_map_side_menu,
-                map_screen::publish_stop_tracking_prompt,
-                map_screen::update_map_no_map_stamp
-                    .after(crate::minimap::retail::MapOwnershipSet),
             ),
         );
 
@@ -479,11 +466,7 @@ pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut
     app.add_plugins(layout::HudLayoutPlugin::new(schedule.clone()));
     app.add_plugins(presentation::HudPresentationPlugins::new(schedule.clone()));
     app.add_systems(schedule.clone(), quick_commands::spawn_quick_commands);
-    app.add_systems(schedule.clone(), spawn_bottom_left_stack);
-
-    // Depends on `crate::minimap` (wasm-gated).
-    #[cfg(not(target_arch = "wasm32"))]
-    app.add_systems(schedule, map_screen::spawn_map_screen);
+    app.add_systems(schedule, spawn_bottom_left_stack);
 }
 
 #[cfg(test)]

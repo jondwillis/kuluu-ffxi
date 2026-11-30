@@ -13884,12 +13884,40 @@
   {
    "family": "zone",
    "scenario": "Zone-line request refused by the server: 'You could not enter the next area.' then position reset (seen after a forced Bastok Mines event-1 cancel)",
-   "status": "unverified",
-   "bead": "kuluu-next-7m8.40",
-   "evidence": "artifacts/parity-survey-e366t/b21/ref1/after-ref.png, nat1/events.jsonl; producer research artifacts/7m825-zoneline-cancel-20261130/ (e1-far-release12-back-trace.txt)",
-   "reason": "Research 2026-11-30: the reference line is server 0x053 id 2 answering a refused 0x05E MAPRECT (the cancel left the player by the South Gustaberg line), followed by 0x065 reset. In b21 Kuluu got no refusal, so the two runs were not the same scenario. Needs a forced-refusal pair; event cancel itself matches (previous row).",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "Kuluu artifacts/zoneline-refusal-kuluu-20261130/ (client-fixed.log, 04-fixed-refusal.png, 03-crossed.png; commit 46cd25e6); reference artifacts/zoneline-refusal-ref-20261130/ (trace-t3hold3.txt, trace-t5tap.txt, trace-t7retry.txt)",
+   "reason": "Paired forced refusal 2026-11-30 at Southern San d'Oria z6e0 with East Ronfaure closed (zone_settings zoneip 0). Both: 0x05E 'z6e0' -> 0x053 id 2 + 0x065 mode 5; exactly one 'You could not enter the next area.' line; snap to the 0x065 position with heading +128; a later entry after reopening zones to East Ronfaure. Entry presentation and camera differences are separate rows (kuluu-next-7m8.41).",
    "identity": "november"
+  },
+  {
+   "family": "zone",
+   "identity": "november",
+   "bead": "kuluu-next-7m8.41",
+   "reason_class": "needs-fix",
+   "status": "different",
+   "scenario": "Zone-line refusal with forward still held: camera turns 180 degrees with the 0x065 reset, player walks away, one refusal per entry",
+   "evidence": "reference artifacts/zoneline-refusal-ref-20261130/trace-t3hold3.txt, trace-t6hold.txt, t6hold-hold-2.8.png; Kuluu artifacts/zoneline-refusal-kuluu-20261130/client.log, 02-after-walk.png",
+   "reason": "Kuluu turns the player but not the camera, so held forward walks back into the line and a second 0x05E and refusal follow 1.2 s later."
+  },
+  {
+   "family": "zone",
+   "identity": "november",
+   "bead": "kuluu-next-7m8.41",
+   "reason_class": "needs-fix",
+   "status": "different",
+   "scenario": "Zone-line entry: movement lock, immediate HUD hide and fade to black; 0x05E sent 1.2-1.5 s after the lock; fade back in after a refusal",
+   "evidence": "reference artifacts/zoneline-refusal-ref-20261130/trace-t3hold3.txt, trace-t5tap.txt and frames; Kuluu artifacts/zoneline-refusal-kuluu-20261130/client.log, 02-after-walk.png",
+   "reason": "Kuluu sends 0x05E at once on crossing, keeps moving and keeps the HUD visible with no fade."
+  },
+  {
+   "family": "zone",
+   "identity": "november",
+   "bead": "kuluu-next-7m8.41",
+   "reason_class": "needs-fix",
+   "status": "different",
+   "scenario": "Zone-line client trigger extent: z6e0 fires at about x=114.2, nothing sent while standing at x=113.64",
+   "evidence": "reference artifacts/zoneline-refusal-ref-20261130/trace-t5tap.txt; Kuluu artifacts/zoneline-refusal-kuluu-20261130/client.log (0x05E at x=111.75)",
+   "reason": "Kuluu's DAT rect test sent 0x05E at x=111.75, about 2.4 yalm before the reference trigger."
   },
   {
    "family": "status",

@@ -70,6 +70,8 @@ impl PluginGroup for HudPresentationPlugins {
             .add(treasure_roll::TreasureRollPlugin)
             .add(status_ribbon::StatusRibbonPlugin::new(s))
             .add(chat_panel::ChatPanelPlugin::new(s));
+        #[cfg(not(target_arch = "wasm32"))]
+        let group = group.add(crate::hud::map_screen::MapScreenPresentationPlugin::new(s));
         #[cfg(feature = "enhanced-buff-tooltips")]
         let group = group.add(crate::hud::status_ribbon::tooltip::BuffTooltipPlugin::new(
             s,
@@ -115,7 +117,7 @@ mod tests {
     }
 
     /// Each member's spawn system, which exists only while it is enabled.
-    const SPAWNS: [&str; 15] = [
+    const SPAWNS: [&str; 16] = [
         "spawn_item_screen",
         "spawn_check_view",
         "spawn_bazaar_view",
@@ -131,6 +133,7 @@ mod tests {
         "spawn_party_frames",
         "spawn_status_ribbon",
         "fill_chat_stack",
+        "spawn_map_screen",
     ];
 
     /// Disabling one member removes its panel and keeps every other one.
@@ -163,6 +166,38 @@ mod tests {
         without::<party_frame::PartyFramePlugin>("spawn_party_frames");
         without::<status_ribbon::StatusRibbonPlugin>("spawn_status_ribbon");
         without::<chat_panel::ChatPanelPlugin>("fill_chat_stack");
+        without::<crate::hud::map_screen::MapScreenPresentationPlugin>("spawn_map_screen");
+    }
+
+    /// Omitting the Map window keeps the map state systems that input and
+    /// marker persistence rely on, and drops only its drawing.
+    #[test]
+    fn omitting_the_map_window_keeps_the_map_state() {
+        let mut app = hud_app();
+        app.add_plugins(
+            HudPresentationPlugins::new(Startup)
+                .build()
+                .disable::<crate::hud::map_screen::MapScreenPresentationPlugin>(),
+        );
+        assert_eq!(
+            systems_named(&mut app, Update, "reset_map_screen_on_open"),
+            1
+        );
+        assert_eq!(
+            systems_named(&mut app, Update, "refresh_change_map_catalog"),
+            1
+        );
+        assert_eq!(
+            systems_named(&mut app, Update, "update_map_screen_image"),
+            0
+        );
+
+        let mut app = hud_app();
+        app.add_plugins(HudPresentationPlugins::new(Startup));
+        assert_eq!(
+            systems_named(&mut app, Update, "update_map_screen_image"),
+            1
+        );
     }
 
     /// The treasure decision window and the roll column are members too and
