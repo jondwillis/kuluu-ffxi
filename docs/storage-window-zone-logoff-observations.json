@@ -1,0 +1,46 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-zdd.27",
+ "scope": "A View House storage window open when the server moves the character to another zone (GM !bring) or logs it out (GM !logoff); View House and Commands cursors after each re-entry; View House chosen inside another character's Mog House.",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 (clean)",
+  "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+  "game": "30261102_0, FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "profile": "launcher baseline; gfx_fx_get allowlist read back equal to BASELINE_FX; empty texture and DAT overrides; original fonts; private USER; --fps-divisor 2; 1280x720; SDL dummy audio",
+  "host": "MacBookPro.lan; trial server xi-trial on the Mac mini",
+  "character": "Banktrial (account 1020, char 25): own Mog House in zone 231, Safe 2 flag, Satchel 50, Locker 30, Case 80 empty, six inventory items.",
+  "input": "Control-port keys and chat_log reads only. The second account Shadenative (account 1005, GM level 5) typed the GM lines in a Kuluu client used only as a chat sender.",
+  "evidence": "artifacts/ref-3cb8/storage-zone/zone1 and zone2 (frames, state sidecars, burst timings, chat logs); scripts in artifacts/ref-3cb8/storage-zone/scripts"
+ },
+ "zone_change": {
+  "setup": "Own Mog House. Commands page 2 > View House > Mog Case > Enter: menu 'bank', two-pane Mog Case 0/80 with Options (05-case-open).",
+  "observed": [
+   "The Mog Case window stays drawn, unchanged, until the frame cuts to black for the zone change (07-bring-burst-19 to -20). There is no fade of the window and no refusal or notice line.",
+   "After zone-in (Bastok Mines, 234): menu '' (no window or menu), chat_input empty, the chat log shows; the only new log line is '=== Area: Bastok Mines ===' (mode 0).",
+   "Movement input works at once: a 400 ms W hold moved the character (09-move-w).",
+   "Minus opens Commands on page 1 with Status focused (10). Page 2 > View House opens the list 'mogcont' with Mog Case focused and the Mog Case help line (12): the View House row is kept across the zone change.",
+   "Enter on Mog Case opens the two-pane Mog Case window again outdoors (18).",
+   "zone2 repeats the cut: window drawn until black (08-bring-burst-18 to -19); Escape from the list goes to Commands page 2, then to the world (13, 14)."
+  ]
+ },
+ "logoff": {
+  "setup": "Outdoors in Bastok Mines, Mog Case window open through View House (18).",
+  "observed": [
+   "The window stays drawn until a hard cut to black about 0.13 s between frames (19-logoff-burst-21 to -22). No dialog and no log line.",
+   "After about 3.3 s of black the title fades in to the main lobby 'loby2win' with Select Character focused and 'Select a character to log on with.' (20). login_status 0; the process keeps running.",
+   "Re-entry in the same process: Select Character > Banktrial > Yes. Zone-in prints the Area and server welcome lines only.",
+   "Commands opens on page 1 with Items (row 4) focused; page 2 focuses View House (24, 25). The View House list opens with Mog Case focused (26). Enter opens Mog Case (27).",
+   "Escape from the window returns to the list, then to Commands page 2, then to the world (28-30)."
+  ]
+ },
+ "commands_cursor": "Commands reopens on page 1 at the row stored by its last normal close; the row index carries to page 2. A server-forced close (zone change, logoff) does not store the live row and does not reset the stored row. zone1: no normal close before !bring, so Status (the first-open default) showed after it; after Escape closes at row 4, row 4 survived the logoff re-entry. zone2 (discriminating trial): Commands closed by Escape on Party (row 7), then page 2 > View House (row 4) > Mog Case, then !bring: after zone-in Commands showed Party, and page 2 showed Config (row 7) (zone2/02-04, 10, 11).",
+ "guest_house": {
+  "evidence": "artifacts/storage-d67a/guest-reference (kuluu-next-zdd.27.17, 2026-11-23); same executable, pin, game and baseline; reused after an identity check",
+  "observed": "Banktrial with chars.moghouse 4 (Launchone's house). Commands page 2 > View House > Enter keeps menu 'socialme' with View House focused and prints 'You cannot use that command inside another character's Mog House.' in the pink error colour. A second Enter prints one more identical line. No list opens. Escape closes Commands to the world. /satchel still opens two-pane Satchel 0/50."
+ },
+ "uncertain": [
+  "Server-originated zone changes other than !bring (zone lines, warps, death) and a client-originated logout were not tried.",
+  "Sub-second timing: the GM line was typed by a second client, so the delay from command to cut is not measured."
+ ],
+ "view_house_row": "The View House list keeps its focused row across a zone change (zone1/12, zone2/12) and a logoff with in-process re-entry (zone1/26). It does not survive a process restart: a fresh launch opened the list on Mog Safe (zone2/06)."
+}
