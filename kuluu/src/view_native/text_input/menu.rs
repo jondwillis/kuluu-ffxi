@@ -993,7 +993,7 @@ pub(super) fn handle_menu_key(
         }
     }
 
-    // MacroInputPlugin moves the editor grid cursor and opens slots. Other
+    // MacroEditingPlugin moves the editor grid cursor and opens slots. Other
     // keys stay inert there, except Escape, which takes the generic pop.
     if matches!(kind, MenuKind::MacroEditor { .. })
         && !bindings.matches_logical(Action::NavCancel, key)

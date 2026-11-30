@@ -31,7 +31,7 @@ mod delivery;
 pub use delivery::DeliveryUiPlugin;
 
 mod macros;
-pub use macros::MacroInputPlugin;
+pub use macros::{MacroEditingPlugin, MacroExecutionPlugin, MacroPlugins};
 
 mod status_selection;
 pub use status_selection::StatusSelectionPlugin;
@@ -443,7 +443,7 @@ pub(crate) fn text_input_system(
             // Skipped above: ChatInputPlugin's chat_input_system owns these keys.
             InputMode::Chat(_) => {}
             InputMode::Menu(stack) => {
-                // MacroInputPlugin's edit window owns these keys.
+                // MacroEditingPlugin's edit window owns these keys.
                 if claimed.contains(&ev.logical_key)
                     || stack
                         .current()

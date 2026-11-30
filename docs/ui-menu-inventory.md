@@ -52,7 +52,7 @@ This contextual model gap belongs to `7m8.30`; the world layout below does not c
 
 Native sources below are relative to `kuluu-render/src/hud/`, unless another crate is named.
 Shared navigation still uses `kuluu/src/view_native/text_input/menu.rs`.
-Feature input also has dedicated owners, including `TradeUiPlugin` and `MacroInputPlugin`.
+Feature input also has dedicated owners, including `TradeUiPlugin` and `MacroPlugins` (`MacroExecutionPlugin`, `MacroEditingPlugin`).
 
 | Page / row | Reference label | Native surface and gap | Tracking / owner |
 | --- | --- | --- | --- |
@@ -73,7 +73,7 @@ Feature input also has dedicated owners, including `TradeUiPlugin` and `MacroInp
 | 2 / 3 | Key Items | Examine and seen-state match the recorded fixture; pane placement, retained Commands, category caption, and marker art differ | `menu.rs`, `key_item_detail.rs`, `key_items.rs`; `7m8.30.4` |
 | 2 / 4 | View House | November 5 native storage trials open the provider-backed selector. Reference covers populated outside browsing and one inside-house coupon transfer. See [housing](feature-census-housing.json) | `zdd.23`; `zdd.2` historical observations |
 | 2 / 5 | Bazaar | Verified inert own management; reference price-list and comment cancellation observed; other-player browsing exists separately | `bazaar_view.rs`; `zdd.23.4` |
-| 2 / 6 | Macros | Partial: editor, field saving, button/line clipboard, and keyboard bar execution paths exist; remaining branches are scoped separately | `macro_menu.rs`, `macro_editor.rs`, native `MacroInputPlugin`; `zdd.20` |
+| 2 / 6 | Macros | Partial: editor, field saving, button/line clipboard, and keyboard bar execution paths exist; remaining branches are scoped separately | `macro_menu.rs`, `macro_editor.rs`, native `MacroPlugins`; `zdd.20` |
 | 2 / 7 | Config | Original category shell exists; Advanced opens native settings; enhanced composition adds Graphics inside Config | `menu.rs`, `command_menu.rs`; `rmo`, `7m8.14`, `7m8.16` |
 | 2 / 8 | Help Desk | Verified inert; reference opens Q&A and informational Primer | `zdd.23.3` |
 | 2 / 9 | Current Time | Implemented local time lines and clock toggle; matched activation trial remains open | `vana_clock.rs`, native dispatch |

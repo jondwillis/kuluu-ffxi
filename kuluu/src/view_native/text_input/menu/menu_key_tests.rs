@@ -1380,7 +1380,7 @@ fn macros_open_the_observed_book_shell_and_send_nothing() {
         "pages wrap"
     );
     key(&mut harness, &mut stack, Key::ArrowLeft, KeyCode::ArrowLeft);
-    // MacroInputPlugin owns confirm on the lists; the shared menu only moves
+    // MacroEditingPlugin owns confirm on the lists; the shared menu only moves
     // the cursor in the Options it opens.
     stack.push(MenuKind::MacroBookOptions { book: 39 });
     for _ in 0..5 {
@@ -1421,7 +1421,7 @@ fn equip_sets_page_through_ten_pages_and_stay_inert() {
         stack.current().unwrap().kind,
         MenuKind::EquipSets { page: 9 }
     );
-    // MacroInputPlugin opens the set's Options
+    // MacroEditingPlugin opens the set's Options
     // (macros::tests::a_row_click_opens_that_sets_options); here Enter sends
     // nothing.
     key(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);

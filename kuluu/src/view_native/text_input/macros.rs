@@ -10,16 +10,29 @@ use kuluu_render::hud::macro_editor::{
     OPTION_COPY, OPTION_PASTE,
 };
 
-/// Owns the Ctrl/Alt macro bar keys and macro execution (kuluu-next-zdd.8.1,
-/// artifacts/zdd8-macros-20261031 frames 58-60, 69-74). Holding Ctrl or Alt in
-/// world input shows the bar; a digit runs that macro of the active set;
-/// Ctrl+Up/Down change the set; Left/Right move the bar cursor. Lines run in
-/// order through the typed chat path, and `/wait N` delays the rest.
-/// `MacroBarPlugin` draws the bar; `MacroStorePlugin` loads the palette.
-/// Without this plugin Ctrl and Alt stay inert.
-pub struct MacroInputPlugin;
+/// The macro input owners: execution of the Ctrl/Alt bar
+/// (kuluu-next-zdd.8.1, artifacts/zdd8-macros-20261031 frames 58-60, 69-74)
+/// and editing of books, sets and slots. Holding Ctrl or Alt in world input
+/// shows the bar; a digit runs that macro of the active set; Ctrl+Up/Down
+/// change the set; Left/Right move the bar cursor. Lines run in order
+/// through the typed chat path, and `/wait N` delays the rest.
+/// `MacroBarPlugin` draws the bar and `MacroStorePlugin` loads the palette.
+/// Each member can be omitted alone.
+pub struct MacroPlugins;
 
-impl Plugin for MacroInputPlugin {
+impl PluginGroup for MacroPlugins {
+    fn build(self) -> bevy::app::PluginGroupBuilder {
+        bevy::app::PluginGroupBuilder::start::<Self>()
+            .add(MacroExecutionPlugin)
+            .add(MacroEditingPlugin)
+    }
+}
+
+/// Runs macros from the Ctrl/Alt bar: the bar keys, the run queue and
+/// `/wait`. Without it the bar keys stay inert and editing still works.
+pub struct MacroExecutionPlugin;
+
+impl Plugin for MacroExecutionPlugin {
     fn build(&self, app: &mut App) {
         use crate::view_native::{input::handle_input_system, AppPhase};
         app.init_resource::<MacroRun>()
@@ -32,6 +45,26 @@ impl Plugin for MacroInputPlugin {
                     .before(super::text_input_system)
                     .run_if(in_state(AppPhase::InGame)),
             )
+            .add_systems(
+                Update,
+                macro_run_system
+                    .after(super::text_input_system)
+                    .before(super::mouse_nav_dispatch_system)
+                    .run_if(in_state(AppPhase::InGame)),
+            )
+            .add_systems(OnExit(AppPhase::InGame), release_macros);
+    }
+}
+
+/// Owns the macro book and set lists, the editor grid and the edit window.
+/// Without it the lists open from the Macros menu and confirm nothing on
+/// their rows, so no Options box is left without its owner.
+pub struct MacroEditingPlugin;
+
+impl Plugin for MacroEditingPlugin {
+    fn build(&self, app: &mut App) {
+        use crate::view_native::{input::handle_input_system, AppPhase};
+        app.init_resource::<MacroLibrary>()
             .init_resource::<MacroEditDraft>()
             .init_resource::<MacroClipboard>()
             .init_resource::<MacroOptionsFocus>()
@@ -59,15 +92,7 @@ impl Plugin for MacroInputPlugin {
                     .before(super::text_input_system)
                     .before(super::mouse_nav_dispatch_system)
                     .run_if(in_state(AppPhase::InGame)),
-            )
-            .add_systems(
-                Update,
-                macro_run_system
-                    .after(super::text_input_system)
-                    .before(super::mouse_nav_dispatch_system)
-                    .run_if(in_state(AppPhase::InGame)),
-            )
-            .add_systems(OnExit(AppPhase::InGame), release_macros);
+            );
         app.world_mut()
             .resource_mut::<MenuConfirmOwners>()
             .register(owns_macro_list);
@@ -921,6 +946,46 @@ mod tests {
             });
         app.update();
         assert_eq!(top(&app), (MenuKind::EquipSetOptions { set: 3 }, 0));
+    }
+
+    fn composed(group: bevy::app::PluginGroupBuilder) -> App {
+        let (cmd_tx, _cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
+        let mut app = super::super::cs_input_lock_tests::gate_app(cmd_tx);
+        app.add_plugins(bevy::state::app::StatesPlugin)
+            .init_state::<crate::view_native::AppPhase>()
+            .add_plugins(group);
+        app
+    }
+
+    fn has_system(app: &mut App, name: &str) -> bool {
+        app.world_mut().schedule_scope(Update, |world, schedule| {
+            schedule.initialize(world).unwrap();
+            schedule
+                .systems()
+                .unwrap()
+                .any(|(_, system)| system.name().as_string().ends_with(name))
+        })
+    }
+
+    /// Omitting execution keeps editing; omitting editing keeps the bar and
+    /// registers no list confirm owner, so no Options box loses its owner.
+    #[test]
+    fn execution_and_editing_can_each_be_omitted() {
+        let mut app = composed(MacroPlugins.build().disable::<MacroExecutionPlugin>());
+        assert!(!has_system(&mut app, "macro_bar_input_system"));
+        assert!(has_system(&mut app, "macro_list_confirm_system"));
+        assert!(app
+            .world()
+            .resource::<MenuConfirmOwners>()
+            .owns(MenuKind::MacroBooks { page: 0 }));
+
+        let mut app = composed(MacroPlugins.build().disable::<MacroEditingPlugin>());
+        assert!(has_system(&mut app, "macro_bar_input_system"));
+        assert!(!has_system(&mut app, "macro_list_confirm_system"));
+        assert!(!app
+            .world()
+            .get_resource::<MenuConfirmOwners>()
+            .is_some_and(|owners| owners.owns(MenuKind::MacroBooks { page: 0 })));
     }
 
     fn grid_app(cursor: usize) -> App {
