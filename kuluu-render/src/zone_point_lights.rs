@@ -60,7 +60,7 @@ impl Plugin for EnhancedPointShadowsPlugin {
     }
 }
 
-/// Existing lighting plus the optional enhancements. Disable
+/// Existing lighting, CPU light clustering, and the optional enhancements. Disable
 /// `EnhancedLampFlickerPlugin` or `EnhancedPointShadowsPlugin` on the builder to omit one.
 pub struct ZoneLightingPlugins;
 
@@ -68,6 +68,7 @@ impl PluginGroup for ZoneLightingPlugins {
     fn build(self) -> PluginGroupBuilder {
         PluginGroupBuilder::start::<Self>()
             .add(ZonePointLightsPlugin)
+            .add(crate::light_clustering::CpuLightClusteringPlugin)
             .add(EnhancedLampFlickerPlugin)
             .add(EnhancedPointShadowsPlugin)
     }
