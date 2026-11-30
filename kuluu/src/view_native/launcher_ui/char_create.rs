@@ -10,7 +10,7 @@ use super::common::{
     hint, panel_node, row, screen_root, spawn_breadcrumb, title, Crumb, DefaultFocusTarget,
 };
 use crate::view_native::widgets::text_field::text_field;
-use crate::view_native::widgets::{TextFieldDisplay, TextFieldProps};
+use crate::view_native::widgets::{TextField, TextFieldDisplay, TextFieldProps};
 
 use super::{
     CharCreateError, CharCreateField, CharCreateForm, LauncherState, OpenedLobby, ServerInfo,
@@ -169,13 +169,18 @@ pub(super) fn spawn_ui(
                             ));
                         })
                         .observe(
-                            |ev: On<ValueChange<String>>, mut form: ResMut<CharCreateForm>| {
-                                let filtered: String = ev
-                                    .value
-                                    .chars()
-                                    .filter(|c| c.is_ascii_alphabetic())
-                                    .take(15)
-                                    .collect();
+                            |ev: On<ValueChange<String>>,
+                             mut form: ResMut<CharCreateForm>,
+                             mut fields: Query<&mut TextField>| {
+                                let filtered = name_entry(&ev.value);
+                                // The reference drops other characters at entry,
+                                // so the field never shows them.
+                                if filtered != ev.value {
+                                    if let Ok(mut field) = fields.get_mut(ev.source) {
+                                        field.cursor = filtered.len();
+                                        field.value = filtered.clone();
+                                    }
+                                }
                                 form.name = filtered;
                             },
                         );
@@ -351,6 +356,16 @@ pub(super) fn redraw_form_system(
     }
 }
 
+/// The name as entry keeps it: ASCII letters only, at most 15
+/// (artifacts/parity-survey-61fc/w7/ra2/y.png).
+fn name_entry(typed: &str) -> String {
+    typed
+        .chars()
+        .filter(|c| c.is_ascii_alphabetic())
+        .take(15)
+        .collect()
+}
+
 #[derive(Component)]
 pub(super) struct CharCreateErrorRoot;
 
@@ -439,5 +454,17 @@ pub(super) fn error_keyboard_system(
             next_state.set(LauncherState::CharCreate);
             return;
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn name_entry_keeps_only_letters_up_to_fifteen() {
+        assert_eq!(name_entry("Ab1"), "Ab");
+        assert_eq!(name_entry("Kuluu refuse-2"), "Kuluurefuse");
+        assert_eq!(name_entry("Abcdefghijklmnopq"), "Abcdefghijklmno");
     }
 }

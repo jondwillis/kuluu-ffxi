@@ -5153,11 +5153,9 @@
   {
    "family": "access",
    "scenario": "Create Character: name entry accepts letters only",
-   "status": "different",
-   "bead": "kuluu-next-7m8.27.4",
-   "evidence": "artifacts/parity-survey-61fc/w7/notes.md (ra2/y.png, na2/b03.png)",
-   "reason_class": "needs-fix",
-   "reason": "Reference drops digits at entry; Kuluu shows them and reports a stale too-short message.",
+   "status": "matched",
+   "evidence": "artifacts/parity-survey-61fc/w7/notes.md (ra2/y.png, na2/b03.png); Kuluu artifacts/name-refusal-kuluu-20261130/20-ab1.png",
+   "reason": "Re-trial 2026-11-30: typing \"Ab1\" leaves \"Ab\" in the Kuluu name field, as the reference drops digits at entry; the too-short notice now matches the shown text.",
    "identity": "november"
   },
   {
@@ -5167,7 +5165,7 @@
    "bead": "kuluu-next-7m8.27.4",
    "evidence": "artifacts/parity-survey-61fc/w7/notes.md (ra2/m3c.png, na2/b08.png, b13.png)",
    "reason_class": "needs-fix",
-   "reason": "The reference showed FFXI-3322 and returned to the name field with text kept, but its version-mismatched name check never reached the server. Kuluu showed raw loginErrors 313 and lost the lobby session after its own failure. These are different failure sources; a server-qualified duplicate-name pair remains required.",
+   "reason": "The reference showed FFXI-3322 and returned to the name field with text kept, but its version-mismatched name check never reached the server. Kuluu showed raw loginErrors 313 and lost the lobby session after its own failure. These are different failure sources; a server-qualified duplicate-name pair remains required. Update 2026-11-30 (b46f51c8): after a real server refusal (code 313) Kuluu keeps the lobby session; Try again and Back to form submit on it, and a later valid name registered (artifacts/name-refusal-kuluu-20261130). Presentation still differs and the reference server-refusal path is unobserved.",
    "identity": "november"
   },
   {
