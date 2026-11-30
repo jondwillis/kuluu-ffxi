@@ -116,9 +116,6 @@ fn resolve_menu_entry(kind: MenuKind, label: &str) -> MenuDispatch {
         (MenuKind::Macros, "Edit Equip. Set") => {
             MenuDispatch::OpenSubmenu(MenuKind::EquipSets { page: 0 })
         }
-        (MenuKind::MacroBookOptions { .. } | MenuKind::EquipSetOptions { .. }, label) => {
-            MenuDispatch::NotImplemented(label.to_string())
-        }
 
         (MenuKind::Magic, _) => {
             MenuDispatch::NotImplemented("Magic — pending Stage 2 (learned-spell decoder)".into())
@@ -301,34 +298,6 @@ pub(super) fn confirm_menu_at_cursor(
             _ => apply_settings_cycle(kind, cursor, 1, graphics, graphics_owners),
         }
         return None;
-    }
-
-    // Book Options Confirm replaces Options with the editor grid, so Escape
-    // returns to the book list (zdd8-macros frames 07, 57). The editor sync
-    // picks the active set and the remembered slot.
-    if let MenuKind::MacroBookOptions { book } = kind {
-        if cursor == 0 {
-            if let Some(level) = stack.current_mut() {
-                level.kind = MenuKind::MacroEditor { book, set: 0 };
-                level.cursor = 0;
-            }
-            return None;
-        }
-    }
-
-    // A book or set row opens its Options for that zero-based index.
-    match kind {
-        MenuKind::MacroBooks { page } => {
-            let book = kuluu_render::hud::macro_menu::list_index(page, cursor);
-            stack.push(MenuKind::MacroBookOptions { book });
-            return None;
-        }
-        MenuKind::EquipSets { page } => {
-            let set = kuluu_render::hud::macro_menu::list_index(page, cursor);
-            stack.push(MenuKind::EquipSetOptions { set });
-            return None;
-        }
-        _ => {}
     }
 
     if kind == MenuKind::EquipmentStorage {
@@ -1024,7 +993,7 @@ pub(super) fn handle_menu_key(
         }
     }
 
-    // MacroInputPlugin moves the editor grid cursor and opens slots. Other
+    // MacroEditingPlugin moves the editor grid cursor and opens slots. Other
     // keys stay inert there, except Escape, which takes the generic pop.
     if matches!(kind, MenuKind::MacroEditor { .. })
         && !bindings.matches_logical(Action::NavCancel, key)

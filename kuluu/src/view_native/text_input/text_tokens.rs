@@ -600,7 +600,7 @@ pub(crate) mod tests {
 
     mod composition {
         use super::*;
-        use crate::view_native::text_input::{ChatInputPlugin, MacroInputPlugin};
+        use crate::view_native::text_input::{ChatInputPlugin, MacroPlugins};
         use crate::view_native::AppPhase;
         use bevy::input::keyboard::{Key, KeyboardInput};
         use bevy::input::ButtonState;
@@ -614,7 +614,7 @@ pub(crate) mod tests {
                 .add_plugins(bevy::state::app::StatesPlugin)
                 .init_state::<AppPhase>()
                 .init_resource::<ButtonInput<KeyCode>>()
-                .add_plugins((ChatInputPlugin, MacroInputPlugin));
+                .add_plugins((ChatInputPlugin, MacroPlugins));
             if tokens {
                 app.add_plugins(TextTokenPlugin);
             }

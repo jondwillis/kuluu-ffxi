@@ -1380,26 +1380,17 @@ fn macros_open_the_observed_book_shell_and_send_nothing() {
         "pages wrap"
     );
     key(&mut harness, &mut stack, Key::ArrowLeft, KeyCode::ArrowLeft);
-    key(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
-    assert_eq!(top(&stack), (MenuKind::MacroBookOptions { book: 39 }, 0));
-    key(&mut harness, &mut stack, Key::ArrowDown, KeyCode::ArrowDown);
-    for _ in 1..5 {
-        key(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
-        assert_eq!(
-            top(&stack).0,
-            MenuKind::MacroBookOptions { book: 39 },
-            "inert"
-        );
+    // MacroEditingPlugin owns confirm on the lists; the shared menu only moves
+    // the cursor in the Options it opens.
+    stack.push(MenuKind::MacroBookOptions { book: 39 });
+    for _ in 0..5 {
         key(&mut harness, &mut stack, Key::ArrowDown, KeyCode::ArrowDown);
     }
-    assert_eq!(top(&stack).1, 0, "five options wrap");
-    // Confirm opens the editor in place of Options (zdd8-macros 07, 09-20).
-    key(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
-    assert_eq!(top(&stack), (MenuKind::MacroEditor { book: 39, set: 0 }, 0));
-    // MacroInputPlugin owns the grid keys; the shared menu leaves them inert.
-    key(&mut harness, &mut stack, Key::ArrowUp, KeyCode::ArrowUp);
-    key(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
-    assert_eq!(top(&stack), (MenuKind::MacroEditor { book: 39, set: 0 }, 0));
+    assert_eq!(
+        top(&stack),
+        (MenuKind::MacroBookOptions { book: 39 }, 0),
+        "five options wrap"
+    );
     assert!(harness._cmd_rx.try_recv().is_err(), "nothing is sent");
     key(&mut harness, &mut stack, Key::Escape, KeyCode::Escape);
     assert_eq!(top(&stack), (MenuKind::MacroBooks { page: 1 }, 19));
@@ -1409,7 +1400,7 @@ fn macros_open_the_observed_book_shell_and_send_nothing() {
     assert_eq!(top(&stack), (MenuKind::Root, 17), "back on Macros");
 }
 
-/// Edit Equip. Set: ten pages wrap both ways; a set opens its Options.
+/// Edit Equip. Set: ten pages wrap both ways.
 #[test]
 fn equip_sets_page_through_ten_pages_and_stay_inert() {
     let mut harness = Harness::new();
@@ -1430,11 +1421,9 @@ fn equip_sets_page_through_ten_pages_and_stay_inert() {
         stack.current().unwrap().kind,
         MenuKind::EquipSets { page: 9 }
     );
-    key(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
-    assert_eq!(
-        stack.current().unwrap().kind,
-        MenuKind::EquipSetOptions { set: 180 }
-    );
+    // MacroEditingPlugin opens the set's Options
+    // (macros::tests::a_row_click_opens_that_sets_options); here Enter sends
+    // nothing.
     key(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
     assert!(harness._cmd_rx.try_recv().is_err(), "Edit sends nothing");
 }

@@ -10,16 +10,29 @@ use kuluu_render::hud::macro_editor::{
     OPTION_COPY, OPTION_PASTE,
 };
 
-/// Owns the Ctrl/Alt macro bar keys and macro execution (kuluu-next-zdd.8.1,
-/// artifacts/zdd8-macros-20261031 frames 58-60, 69-74). Holding Ctrl or Alt in
-/// world input shows the bar; a digit runs that macro of the active set;
-/// Ctrl+Up/Down change the set; Left/Right move the bar cursor. Lines run in
-/// order through the typed chat path, and `/wait N` delays the rest.
-/// `MacroBarPlugin` draws the bar; `MacroStorePlugin` loads the palette.
-/// Without this plugin Ctrl and Alt stay inert.
-pub struct MacroInputPlugin;
+/// The macro input owners: execution of the Ctrl/Alt bar
+/// (kuluu-next-zdd.8.1, artifacts/zdd8-macros-20261031 frames 58-60, 69-74)
+/// and editing of books, sets and slots. Holding Ctrl or Alt in world input
+/// shows the bar; a digit runs that macro of the active set; Ctrl+Up/Down
+/// change the set; Left/Right move the bar cursor. Lines run in order
+/// through the typed chat path, and `/wait N` delays the rest.
+/// `MacroBarPlugin` draws the bar and `MacroStorePlugin` loads the palette.
+/// Each member can be omitted alone.
+pub struct MacroPlugins;
 
-impl Plugin for MacroInputPlugin {
+impl PluginGroup for MacroPlugins {
+    fn build(self) -> bevy::app::PluginGroupBuilder {
+        bevy::app::PluginGroupBuilder::start::<Self>()
+            .add(MacroExecutionPlugin)
+            .add(MacroEditingPlugin)
+    }
+}
+
+/// Runs macros from the Ctrl/Alt bar: the bar keys, the run queue and
+/// `/wait`. Without it the bar keys stay inert and editing still works.
+pub struct MacroExecutionPlugin;
+
+impl Plugin for MacroExecutionPlugin {
     fn build(&self, app: &mut App) {
         use crate::view_native::{input::handle_input_system, AppPhase};
         app.init_resource::<MacroRun>()
@@ -32,6 +45,26 @@ impl Plugin for MacroInputPlugin {
                     .before(super::text_input_system)
                     .run_if(in_state(AppPhase::InGame)),
             )
+            .add_systems(
+                Update,
+                macro_run_system
+                    .after(super::text_input_system)
+                    .before(super::mouse_nav_dispatch_system)
+                    .run_if(in_state(AppPhase::InGame)),
+            )
+            .add_systems(OnExit(AppPhase::InGame), release_macros);
+    }
+}
+
+/// Owns the macro book and set lists, the editor grid and the edit window.
+/// Without it the lists open from the Macros menu and confirm nothing on
+/// their rows, so no Options box is left without its owner.
+pub struct MacroEditingPlugin;
+
+impl Plugin for MacroEditingPlugin {
+    fn build(&self, app: &mut App) {
+        use crate::view_native::{input::handle_input_system, AppPhase};
+        app.init_resource::<MacroLibrary>()
             .init_resource::<MacroEditDraft>()
             .init_resource::<MacroClipboard>()
             .init_resource::<MacroOptionsFocus>()
@@ -50,14 +83,102 @@ impl Plugin for MacroInputPlugin {
                     .before(super::text_input_system)
                     .run_if(in_state(AppPhase::InGame)),
             )
+            .init_resource::<MenuConfirmOwners>()
+            .add_message::<kuluu_render::hud::menu::MenuRowActivated>()
             .add_systems(
                 Update,
-                macro_run_system
-                    .after(super::text_input_system)
+                macro_list_confirm_system
+                    .after(handle_input_system)
+                    .before(super::text_input_system)
                     .before(super::mouse_nav_dispatch_system)
                     .run_if(in_state(AppPhase::InGame)),
-            )
-            .add_systems(OnExit(AppPhase::InGame), release_macros);
+            );
+        app.world_mut()
+            .resource_mut::<MenuConfirmOwners>()
+            .register(owns_macro_list);
+    }
+}
+
+/// The book and set lists and their Options, whose confirm this plugin owns.
+fn owns_macro_list(kind: MenuKind) -> bool {
+    matches!(
+        kind,
+        MenuKind::MacroBooks { .. }
+            | MenuKind::EquipSets { .. }
+            | MenuKind::MacroBookOptions { .. }
+            | MenuKind::EquipSetOptions { .. }
+    )
+}
+
+/// Confirm on the macro book and set lists, by key or by a row click. A
+/// book or set row opens its Options; Book Options Confirm replaces Options
+/// with the editor grid, so Escape returns to the book list (zdd8-macros
+/// frames 07, 57). Other Options rows and every Equip. Set option stay
+/// unavailable (kuluu-next-awa).
+fn macro_list_confirm_system(
+    mut events: KeyEventStreams,
+    mut clicks: MessageReader<kuluu_render::hud::menu::MenuRowActivated>,
+    bindings: Res<Bindings>,
+    dynamic: Res<kuluu_render::hud::menu::DynamicMenu>,
+    mut mode: ResMut<InputMode>,
+    mut scene_state: ResMut<SceneState>,
+    mut claims: ResMut<WorldKeyClaims>,
+) {
+    let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
+    let confirms: Vec<Key> = events
+        .keyboard
+        .read()
+        .chain(pad_synth.iter())
+        .filter(|ev| ev.state == ButtonState::Pressed)
+        .map(|ev| ev.logical_key.clone())
+        .filter(|key| bindings.matches_logical(Action::NavConfirm, key))
+        .collect();
+    let clicked: Vec<usize> = clicks.read().map(|ev| ev.slot).collect();
+    let InputMode::Menu(stack) = &mut *mode else {
+        return;
+    };
+    for key in confirms {
+        if stack.current().is_some_and(|l| owns_macro_list(l.kind)) {
+            claims.claim(&key);
+            confirm_macro_list(stack, &dynamic, &mut scene_state);
+        }
+    }
+    for slot in clicked {
+        let Some(level) = stack.current_mut().filter(|l| owns_macro_list(l.kind)) else {
+            continue;
+        };
+        level.cursor = slot;
+        confirm_macro_list(stack, &dynamic, &mut scene_state);
+    }
+}
+
+fn confirm_macro_list(
+    stack: &mut MenuStack,
+    dynamic: &kuluu_render::hud::menu::DynamicMenu,
+    scene_state: &mut SceneState,
+) {
+    use kuluu_render::hud::macro_menu::list_index;
+    let Some((kind, cursor)) = stack.current().map(|l| (l.kind, l.cursor)) else {
+        return;
+    };
+    match kind {
+        MenuKind::MacroBooks { page } => stack.push(MenuKind::MacroBookOptions {
+            book: list_index(page, cursor),
+        }),
+        MenuKind::EquipSets { page } => stack.push(MenuKind::EquipSetOptions {
+            set: list_index(page, cursor),
+        }),
+        MenuKind::MacroBookOptions { book } if cursor == 0 => {
+            if let Some(level) = stack.current_mut() {
+                level.kind = MenuKind::MacroEditor { book, set: 0 };
+                level.cursor = 0;
+            }
+        }
+        MenuKind::MacroBookOptions { .. } | MenuKind::EquipSetOptions { .. } => {
+            let label = kuluu_render::hud::menu::entry_label(kind, cursor, dynamic);
+            push_system_chat_line(scene_state, format!("[menu] {label} — not implemented"));
+        }
+        _ => {}
     }
 }
 
@@ -763,6 +884,108 @@ mod tests {
                 0
             )
         );
+    }
+
+    fn list_app(kind: MenuKind) -> App {
+        use kuluu_render::input_mode::MenuStack;
+        let (cmd_tx, _cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
+        let mut app = super::super::cs_input_lock_tests::gate_app(cmd_tx);
+        app.insert_resource(WorldKeyClaims::default());
+        app.init_resource::<kuluu_render::hud::menu::DynamicMenu>();
+        app.add_message::<kuluu_render::hud::menu::MenuRowActivated>();
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Macros);
+        stack.push(kind);
+        app.insert_resource(InputMode::Menu(stack));
+        app.add_systems(Update, macro_list_confirm_system.before(text_input_system));
+        app
+    }
+
+    fn top(app: &App) -> (MenuKind, usize) {
+        match app.world().resource::<InputMode>() {
+            InputMode::Menu(stack) => {
+                let level = stack.current().unwrap();
+                (level.kind, level.cursor)
+            }
+            _ => panic!("the menu stays open"),
+        }
+    }
+
+    /// kuluu-next-awa, zdd8-macros 07: a book row opens its Options, other
+    /// Options rows stay put, and Options Confirm replaces Options with the
+    /// editor grid. The shared menu does not open anything a second time.
+    #[test]
+    fn book_confirm_opens_options_then_the_editor_once() {
+        let mut app = list_app(MenuKind::MacroBooks { page: 1 });
+        if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            stack.current_mut().unwrap().cursor = 19;
+        }
+        tap(&mut app, Key::Enter);
+        assert_eq!(top(&app), (MenuKind::MacroBookOptions { book: 39 }, 0));
+        if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            stack.current_mut().unwrap().cursor = 2;
+        }
+        tap(&mut app, Key::Enter);
+        assert_eq!(top(&app), (MenuKind::MacroBookOptions { book: 39 }, 2));
+        if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            stack.current_mut().unwrap().cursor = 0;
+        }
+        tap(&mut app, Key::Enter);
+        assert_eq!(top(&app), (MenuKind::MacroEditor { book: 39, set: 0 }, 0));
+    }
+
+    /// A row click on a set list confirms that row, as Enter does.
+    #[test]
+    fn a_row_click_opens_that_sets_options() {
+        let mut app = list_app(MenuKind::EquipSets { page: 0 });
+        app.world_mut()
+            .resource_mut::<Messages<kuluu_render::hud::menu::MenuRowActivated>>()
+            .write(kuluu_render::hud::menu::MenuRowActivated {
+                slot: 3,
+                provider: None,
+            });
+        app.update();
+        assert_eq!(top(&app), (MenuKind::EquipSetOptions { set: 3 }, 0));
+    }
+
+    fn composed(group: bevy::app::PluginGroupBuilder) -> App {
+        let (cmd_tx, _cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
+        let mut app = super::super::cs_input_lock_tests::gate_app(cmd_tx);
+        app.add_plugins(bevy::state::app::StatesPlugin)
+            .init_state::<crate::view_native::AppPhase>()
+            .add_plugins(group);
+        app
+    }
+
+    fn has_system(app: &mut App, name: &str) -> bool {
+        app.world_mut().schedule_scope(Update, |world, schedule| {
+            schedule.initialize(world).unwrap();
+            schedule
+                .systems()
+                .unwrap()
+                .any(|(_, system)| system.name().as_string().ends_with(name))
+        })
+    }
+
+    /// Omitting execution keeps editing; omitting editing keeps the bar and
+    /// registers no list confirm owner, so no Options box loses its owner.
+    #[test]
+    fn execution_and_editing_can_each_be_omitted() {
+        let mut app = composed(MacroPlugins.build().disable::<MacroExecutionPlugin>());
+        assert!(!has_system(&mut app, "macro_bar_input_system"));
+        assert!(has_system(&mut app, "macro_list_confirm_system"));
+        assert!(app
+            .world()
+            .resource::<MenuConfirmOwners>()
+            .owns(MenuKind::MacroBooks { page: 0 }));
+
+        let mut app = composed(MacroPlugins.build().disable::<MacroEditingPlugin>());
+        assert!(has_system(&mut app, "macro_bar_input_system"));
+        assert!(!has_system(&mut app, "macro_list_confirm_system"));
+        assert!(!app
+            .world()
+            .get_resource::<MenuConfirmOwners>()
+            .is_some_and(|owners| owners.owns(MenuKind::MacroBooks { page: 0 })));
     }
 
     fn grid_app(cursor: usize) -> App {
