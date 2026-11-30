@@ -84,6 +84,21 @@ impl Harness {
         {
             return next.map(|next| *next);
         }
+        // EquipmentMenuPlugin owns confirm on the Equipment levels.
+        if self.bindings.matches_logical(Action::NavConfirm, key)
+            && super::super::equipment_menu::confirm_equipment(
+                stack,
+                &mut super::super::equipment_menu::EquipmentSubmit {
+                    dynamic: &self.dynamic,
+                    scene_state: &mut self.scene_state,
+                    cmd_tx: &self.cmd_tx,
+                    target_id: None,
+                    item_boundary: None,
+                },
+            )
+        {
+            return None;
+        }
         handle_menu_key(
             key,
             key_code,

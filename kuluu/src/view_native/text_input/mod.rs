@@ -51,6 +51,9 @@ pub use search_menu::SearchMenuPlugin;
 mod settings_menu;
 pub use settings_menu::SettingsMenuPlugin;
 
+mod equipment_menu;
+pub use equipment_menu::EquipmentMenuPlugin;
+
 pub mod text_tokens;
 pub use text_tokens::TextTokenPlugin;
 

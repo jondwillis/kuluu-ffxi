@@ -74,8 +74,6 @@ fn resolve_menu_entry(kind: MenuKind, label: &str) -> MenuDispatch {
     }
 }
 
-const EQUIP_SLOT_INDEX_MAX: u8 = (kuluu_render::equip_slot::EquipmentIndex::ALL.len() - 1) as u8;
-
 /// Confirm the entry under the cursor. Retail lists Use for every item and
 /// refuses an unusable or cooling-down one silently: no sub-target cursor, no
 /// chat line, the submenu stays put. The item drop confirm unwinds both the
@@ -137,101 +135,9 @@ pub(super) fn confirm_menu_at_cursor(
         return None;
     }
 
-    if kind == MenuKind::EquipmentStorage {
-        if let Some(&container) = kuluu_render::hud::menu::EQUIPMENT_STORAGE_IDS.get(cursor) {
-            stack.equipment_container = container;
-            stack.pop();
-            if let Some(level) = stack.current_mut() {
-                level.cursor = 0;
-            }
-        }
-        return None;
-    }
-    if kind.is_equipment_items() && cursor == 0 {
-        let cursor = kuluu_render::hud::menu::EQUIPMENT_STORAGE_IDS
-            .iter()
-            .position(|&id| id == stack.equipment_container)
-            .unwrap_or(0);
-        stack.push(MenuKind::EquipmentStorage);
-        if let Some(level) = stack.current_mut() {
-            level.cursor = cursor;
-        }
-        return None;
-    }
-
-    if matches!(kind, MenuKind::Equipment) {
-        let slot = (cursor as u8).min(EQUIP_SLOT_INDEX_MAX);
-        if let Some(choice) = stack.equipment_pending_item.take() {
-            stack.push(MenuKind::EquipInventory);
-            if choice.is_current(&scene_state.snapshot)
-                && ffxi_vocab::equip_info::lookup(choice.item_no)
-                    .is_some_and(|info| ffxi_vocab::equip_info::fits_slot(&info, slot))
-            {
-                let entities = scene_state.snapshot.entities.clone();
-                dispatch_dynamic_menu_action(
-                    kuluu_render::hud::menu::DynamicMenuAction::EquipItem {
-                        container: choice.reference.container,
-                        container_index: choice.reference.container_index,
-                        equip_slot: slot,
-                        item_no: choice.item_no,
-                    },
-                    target_id,
-                    self_pos,
-                    &entities,
-                    cmd_tx,
-                    scene_state,
-                    item_boundary,
-                );
-            }
-            return None;
-        }
-        stack.equipment_container = scene_state.snapshot.equipped_refs[slot as usize]
-            .map(|reference| reference.container)
-            .unwrap_or(0);
-        stack.push(MenuKind::EquipSlot(slot));
-        return None;
-    }
-
     if kuluu_render::hud::menu::is_dynamic(kind) {
         if let Some(action) = kuluu_render::hud::menu::entry_action(kind, cursor, dynamic) {
             use kuluu_render::hud::menu::DynamicMenuAction as A;
-            if kind.is_equipment_items()
-                && !matches!(
-                    (kind, action),
-                    (MenuKind::EquipInventory, A::SelectEquipmentItem { .. })
-                        | (MenuKind::EquipSlot(_), A::EquipItem { .. })
-                )
-            {
-                return None;
-            }
-            if let (MenuKind::EquipSlot(expected), A::EquipItem { equip_slot, .. }) = (kind, action)
-            {
-                if expected != equip_slot {
-                    return None;
-                }
-            }
-            if let A::SelectEquipmentItem {
-                container,
-                container_index,
-                item_no,
-            } = action
-            {
-                let choice = kuluu_render::input_mode::EquipmentItemChoice {
-                    reference: kuluu_snapshot::EquippedRef {
-                        container,
-                        container_index,
-                    },
-                    item_no,
-                };
-                if let Some(slot) = choice.initial_slot(&scene_state.snapshot) {
-                    stack.pop();
-                    if let Some(level) = stack.current_mut() {
-                        level.cursor = slot as usize;
-                    }
-                    stack.equipment_pending_item = Some(choice);
-                }
-                return None;
-            }
             if let A::OpenItemAction {
                 container,
                 index,
@@ -307,9 +213,8 @@ pub(super) fn confirm_menu_at_cursor(
                 scene_state,
                 item_boundary,
             );
-            // Slot-first confirmations return to the grid on submission, including
-            // rejected attempts. Item moves retain the bag; one-shot actions close it.
-            return if matches!(kind, MenuKind::EquipSlot(_)) || moved {
+            // Item moves retain the bag; one-shot actions close it.
+            return if moved {
                 stack.pop();
                 None
             } else {
