@@ -54,6 +54,9 @@ pub use settings_menu::SettingsMenuPlugin;
 mod equipment_menu;
 pub use equipment_menu::EquipmentMenuPlugin;
 
+mod inventory_menu;
+pub use inventory_menu::InventoryMenuPlugin;
+
 pub mod text_tokens;
 pub use text_tokens::TextTokenPlugin;
 
@@ -207,13 +210,7 @@ pub struct SlashWriters<'w, 's> {
     pub lock_on: ResMut<'w, kuluu_render::LockOn>,
     pub assist_lock: Option<ResMut<'w, kuluu_render::lock_on::AssistLockRequest>>,
 
-    pub sort_options: ResMut<'w, kuluu_render::hud::item_detail::SortOptions>,
-
-    pub item_menu_focus: ResMut<'w, kuluu_render::hud::item_detail::ItemMenuFocus>,
-
     pub item_screen_container: ResMut<'w, kuluu_render::hud::item_screen::ItemScreenContainer>,
-
-    pub item_viewport: ResMut<'w, kuluu_render::hud::item_screen::ItemListViewport>,
 
     pub check_target: ResMut<'w, kuluu_render::hud::check_view::CheckTarget>,
 
@@ -526,10 +523,7 @@ pub(crate) fn text_input_system(
                     &mut slash_writers.audio_mute,
                     &mut slash_writers.vana_clock,
                     &mut slash_writers.vana_clock_visible,
-                    &mut slash_writers.sort_options,
-                    &mut slash_writers.item_menu_focus,
                     &mut slash_writers.item_screen_container,
-                    &mut slash_writers.item_viewport,
                     &dynamic_menu,
                     current_target,
                     self_pos,

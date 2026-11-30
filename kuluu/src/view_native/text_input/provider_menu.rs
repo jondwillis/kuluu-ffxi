@@ -33,6 +33,7 @@ impl PluginGroup for NativeCommandMenuPlugins {
             .add(super::search_menu::SearchMenuPlugin)
             .add(super::settings_menu::SettingsMenuPlugin)
             .add(super::equipment_menu::EquipmentMenuPlugin)
+            .add(super::inventory_menu::InventoryMenuPlugin)
             .add(kuluu_render::hud::world_commands::WorldCommandsPresentationPlugin)
             .add(super::world_commands::WorldCommandsPlugin)
             .add(super::chat_availability::ChatAvailabilityPlugin)

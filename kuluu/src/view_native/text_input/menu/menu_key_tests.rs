@@ -84,6 +84,28 @@ impl Harness {
         {
             return next.map(|next| *next);
         }
+        // InventoryMenuPlugin owns the Items window keys.
+        if let super::super::inventory_menu::InventoryKey::Claimed(next) =
+            super::super::inventory_menu::inventory_key(
+                key,
+                stack,
+                &mut super::super::inventory_menu::InventoryTargets {
+                    bindings: &self.bindings,
+                    dynamic: &self.dynamic,
+                    dlss_supported: self.graphics.dlss_supported,
+                    target_id: None,
+                    cmd_tx: &self.cmd_tx,
+                    item_boundary: None,
+                    scene_state: &mut self.scene_state,
+                    item_bag: &mut self.item_bag,
+                    item_menu_focus: &mut self.item_menu_focus,
+                    sort_options: &mut self.sort_options,
+                    item_viewport: &mut self.item_viewport,
+                },
+            )
+        {
+            return next.map(|next| *next);
+        }
         // EquipmentMenuPlugin owns confirm on the Equipment levels.
         if self.bindings.matches_logical(Action::NavConfirm, key)
             && super::super::equipment_menu::confirm_equipment(
@@ -112,10 +134,7 @@ impl Harness {
             &mut self.audio_mute,
             &mut self.vana_clock,
             &mut self.vana_clock_visible,
-            &mut self.sort_options,
-            &mut self.item_menu_focus,
             &mut self.item_bag,
-            &mut self.item_viewport,
             &self.dynamic,
             None,
             kuluu_snapshot::Vec3::default(),

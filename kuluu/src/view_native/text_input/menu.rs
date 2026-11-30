@@ -138,54 +138,6 @@ pub(super) fn confirm_menu_at_cursor(
     if kuluu_render::hud::menu::is_dynamic(kind) {
         if let Some(action) = kuluu_render::hud::menu::entry_action(kind, cursor, dynamic) {
             use kuluu_render::hud::menu::DynamicMenuAction as A;
-            if let A::OpenItemAction {
-                container,
-                index,
-                item_no,
-            } = action
-            {
-                stack.push(MenuKind::ItemAction {
-                    container,
-                    index,
-                    item_no,
-                });
-                return None;
-            }
-            if let A::DropItem {
-                container,
-                index,
-                item_no,
-                quantity,
-            } = action
-            {
-                stack.push(MenuKind::ItemDropConfirm {
-                    container,
-                    index,
-                    item_no,
-                    quantity,
-                });
-                if let Some(level) = stack.current_mut() {
-                    level.cursor = kuluu_render::hud::menu::DROP_CONFIRM_DEFAULT;
-                }
-                return None;
-            }
-            if let A::UseItem {
-                container, index, ..
-            } = action
-            {
-                let snap = &scene_state.snapshot;
-                let usable = kuluu_render::hud::item_meta::find_slot(snap, container, index)
-                    .is_some_and(|slot| {
-                        kuluu_render::hud::menu::item_usable_now(snap, slot)
-                            && !kuluu_render::hud::item_meta::item_unusable(
-                                slot,
-                                kuluu_render::hud::item_meta::now_vana_ts(),
-                            )
-                    });
-                if !usable {
-                    return None;
-                }
-            }
             if let A::TreasureSlot { slot, item_no } = action {
                 stack.push(MenuKind::TreasureAction { slot, item_no });
                 return None;
@@ -229,26 +181,6 @@ pub(super) fn confirm_menu_at_cursor(
     if let MenuKind::TreasureAction { slot, item_no } = kind {
         treasure_decision(slot, item_no, label, cmd_tx, scene_state);
         // Each decision, refused or sent, closes the decision window.
-        stack.pop();
-        return None;
-    }
-    if let MenuKind::ItemDropConfirm {
-        container,
-        index,
-        quantity,
-        ..
-    } = kind
-    {
-        if label == kuluu_render::hud::menu::DROP_CONFIRM_YES {
-            if let Err(e) = cmd_tx.try_send(AgentCommand::DropItem {
-                container,
-                index,
-                quantity,
-            }) {
-                push_system_chat_line(scene_state, format!("[menu] drop dropped: {e}"));
-            }
-        }
-        stack.pop();
         stack.pop();
         return None;
     }
@@ -568,10 +500,7 @@ pub(super) fn handle_menu_key(
     audio_mute: &mut kuluu_render::audio::AudioMuteState,
     vana_clock: &mut kuluu_render::vana_time::VanaClock,
     vana_clock_visible: &mut kuluu_render::hud::vana_clock::VanaClockVisible,
-    sort_options: &mut kuluu_render::hud::item_detail::SortOptions,
-    item_menu_focus: &mut kuluu_render::hud::item_detail::ItemMenuFocus,
     item_bag: &mut kuluu_render::hud::item_screen::ItemScreenContainer,
-    item_viewport: &mut kuluu_render::hud::item_screen::ItemListViewport,
     dynamic: &kuluu_render::hud::menu::DynamicMenu,
     target_id: Option<u32>,
     self_pos: kuluu_snapshot::Vec3,
@@ -683,134 +612,6 @@ pub(super) fn handle_menu_key(
     if let Some(turned) = page_turn {
         stack.current_mut()?.kind = turned;
         return None;
-    }
-
-    // The Items window is a stack of panes: one per accessible bag plus the
-    // Options box. Retail's "Select active window" key (Numpad + on the full
-    // keyboard) steps focus through them; Up/Down clamp at both ends and
-    // Left/Right shift cursor and page together by a full row count
-    // (.agents/skills/retail-observe/references/2026-09-11-items-window.md).
-    if matches!(kind, MenuKind::Items | MenuKind::UsableItems) {
-        use kuluu_render::hud::item_detail::{
-            sort_pane_key, ItemMenuFocus, SortOptionId, SortPaneKey,
-        };
-        use kuluu_render::hud::item_screen::{page_cursor, step_cursor};
-        if kind == MenuKind::Items {
-            if bindings.matches_logical(Action::SelectActiveWindow, key) {
-                if kuluu_render::hud::item_screen::select_active_window(
-                    &scene_state.snapshot,
-                    item_bag,
-                    item_menu_focus,
-                    sort_options,
-                )
-                .is_some()
-                {
-                    if let Some(level) = stack.current_mut() {
-                        level.cursor = 0;
-                    }
-                }
-                return None;
-            }
-            if item_menu_focus.sort_focused() {
-                let pane_key = if bindings.matches_logical(Action::NavUp, key) {
-                    SortPaneKey::Up
-                } else if bindings.matches_logical(Action::NavDown, key) {
-                    SortPaneKey::Down
-                } else if bindings.matches_logical(Action::NavConfirm, key) {
-                    SortPaneKey::Confirm
-                } else if bindings.matches_logical(Action::NavLeft, key)
-                    || bindings.matches_logical(Action::NavCancel, key)
-                {
-                    SortPaneKey::Exit
-                } else {
-                    SortPaneKey::Other
-                };
-                match sort_pane_key(item_menu_focus, sort_options, pane_key) {
-                    Some(SortOptionId::RecycleBin) => {
-                        if kuluu_render::hud::item_screen::open_recycle_bin(
-                            &scene_state.snapshot,
-                            item_bag,
-                            item_menu_focus,
-                        ) {
-                            if let Some(level) = stack.current_mut() {
-                                level.cursor = 0;
-                            }
-                        }
-                    }
-                    // Move mode starts on row 1 (zdd16-sort frame 36).
-                    Some(SortOptionId::Manual) => {
-                        if let Some(level) = stack.current_mut() {
-                            level.cursor = 0;
-                        }
-                    }
-                    // Auto answered Yes: send ITEM_STACK. The display order
-                    // follows the Sort Type in item_detail::apply_items_auto_order.
-                    Some(SortOptionId::Auto) => {
-                        if let Err(e) = cmd_tx.try_send(AgentCommand::StackInventory {
-                            container: ffxi_proto::map::container::LOC_INVENTORY,
-                        }) {
-                            push_system_chat_line(
-                                scene_state,
-                                format!("sort dropped (channel): {e}"),
-                            );
-                        }
-                    }
-                    None => {}
-                }
-                return None;
-            }
-            // Manual move mode (zdd19-items frames 12-18): Enter picks the
-            // row's item, Enter again inserts it at the cursor row and keeps
-            // move mode. Escape returns to Options on Manual; with an item
-            // picked that is unobserved and drops the pick too.
-            if let ItemMenuFocus::Move { picked } = *item_menu_focus {
-                if bindings.matches_logical(Action::NavCancel, key) {
-                    item_menu_focus.enter_sort(SortOptionId::Manual);
-                    return None;
-                }
-                if bindings.matches_logical(Action::NavConfirm, key) {
-                    let rows = &dynamic.rows;
-                    let picked = match (picked, rows.get(cursor)) {
-                        (None, Some(row)) => kuluu_render::hud::menu::item_row_slot(row),
-                        (Some(slot), Some(_)) => {
-                            sort_options.order =
-                                kuluu_render::hud::menu::items_moved_order(rows, slot, cursor);
-                            None
-                        }
-                        (_, None) => None,
-                    };
-                    *item_menu_focus = ItemMenuFocus::Move { picked };
-                    return None;
-                }
-            }
-        }
-        let page = if bindings.matches_logical(Action::NavLeft, key) {
-            Some(false)
-        } else if bindings.matches_logical(Action::NavRight, key) {
-            Some(true)
-        } else {
-            None
-        };
-        if let Some(forward) = page {
-            item_viewport.page(forward, entry_count);
-            if let Some(level) = stack.current_mut() {
-                level.cursor = page_cursor(level.cursor, entry_count, forward);
-            }
-            return None;
-        }
-        let step = if bindings.matches_logical(Action::NavUp, key) {
-            Some(false)
-        } else if bindings.matches_logical(Action::NavDown, key) {
-            Some(true)
-        } else {
-            None
-        };
-        if let Some(down) = step {
-            if let Some(level) = stack.current_mut() {
-                level.cursor = step_cursor(level.cursor, entry_count, down);
-            }
-            return None;
-        }
     }
 
     // Debug menu: the Volume and Camera_leash rows are numbers adjusted with

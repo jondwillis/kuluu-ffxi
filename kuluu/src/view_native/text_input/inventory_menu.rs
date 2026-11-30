@@ -1,0 +1,391 @@
+use super::*;
+
+use kuluu_render::hud::menu::{DynamicMenu, DynamicMenuAction, MenuRowActivated};
+
+/// Owns the Items window input: the Options box (sort and Recycle Bin),
+/// manual move, bag paging and selection, and confirm on the Items list, the
+/// usable-item list, the item submenu and the drop confirm, by key and row
+/// click. Use goes through the sub-target cursor; Drop asks first. The
+/// shared menu keeps Escape on the list and the root-level bag reset. The
+/// HUD draws the window. Without this plugin the Items rows confirm nothing.
+pub struct InventoryMenuPlugin;
+
+impl Plugin for InventoryMenuPlugin {
+    fn build(&self, app: &mut App) {
+        use crate::view_native::{input::handle_input_system, AppPhase};
+        app.init_resource::<MenuConfirmOwners>()
+            .add_message::<MenuRowActivated>()
+            .add_systems(
+                Update,
+                inventory_menu_input_system
+                    .after(handle_input_system)
+                    .before(super::text_input_system)
+                    .before(super::mouse_nav_dispatch_system)
+                    .run_if(in_state(AppPhase::InGame)),
+            );
+        app.world_mut()
+            .resource_mut::<MenuConfirmOwners>()
+            .register(owns_inventory_menu);
+    }
+}
+
+fn owns_inventory_menu(kind: MenuKind) -> bool {
+    matches!(
+        kind,
+        MenuKind::Items
+            | MenuKind::UsableItems
+            | MenuKind::ItemAction { .. }
+            | MenuKind::ItemDropConfirm { .. }
+    )
+}
+
+#[derive(bevy::ecs::system::SystemParam)]
+struct InventoryWriters<'w> {
+    bindings: Res<'w, Bindings>,
+    dynamic: Res<'w, DynamicMenu>,
+    graphics: Res<'w, kuluu_render::GraphicsSettings>,
+    target: Res<'w, Target>,
+    cmd_tx: Res<'w, CommandTx>,
+    item_boundary: Option<Res<'w, super::super::slash_commands::ItemSubmissionBoundary>>,
+    scene_state: ResMut<'w, SceneState>,
+    item_bag: ResMut<'w, kuluu_render::hud::item_screen::ItemScreenContainer>,
+    item_menu_focus: ResMut<'w, kuluu_render::hud::item_detail::ItemMenuFocus>,
+    sort_options: ResMut<'w, kuluu_render::hud::item_detail::SortOptions>,
+    item_viewport: ResMut<'w, kuluu_render::hud::item_screen::ItemListViewport>,
+}
+
+impl InventoryWriters<'_> {
+    fn targets(&mut self) -> InventoryTargets<'_> {
+        InventoryTargets {
+            bindings: &self.bindings,
+            dynamic: &self.dynamic,
+            dlss_supported: self.graphics.dlss_supported,
+            target_id: self.target.id,
+            cmd_tx: &self.cmd_tx.0,
+            item_boundary: self.item_boundary.as_deref(),
+            scene_state: &mut self.scene_state,
+            item_bag: &mut self.item_bag,
+            item_menu_focus: &mut self.item_menu_focus,
+            sort_options: &mut self.sort_options,
+            item_viewport: &mut self.item_viewport,
+        }
+    }
+}
+
+/// What an Items key or click reads and writes.
+pub(super) struct InventoryTargets<'a> {
+    pub bindings: &'a Bindings,
+    pub dynamic: &'a DynamicMenu,
+    pub dlss_supported: bool,
+    pub target_id: Option<u32>,
+    pub cmd_tx: &'a Sender<AgentCommand>,
+    pub item_boundary: Option<&'a super::super::slash_commands::ItemSubmissionBoundary>,
+    pub scene_state: &'a mut SceneState,
+    pub item_bag: &'a mut kuluu_render::hud::item_screen::ItemScreenContainer,
+    pub item_menu_focus: &'a mut kuluu_render::hud::item_detail::ItemMenuFocus,
+    pub sort_options: &'a mut kuluu_render::hud::item_detail::SortOptions,
+    pub item_viewport: &'a mut kuluu_render::hud::item_screen::ItemListViewport,
+}
+
+/// What a key did on an Items level.
+pub(super) enum InventoryKey {
+    /// Not an Items key; the shared menu handles it.
+    Unclaimed,
+    /// Used; `Some` switches the input mode.
+    Claimed(Option<Box<InputMode>>),
+}
+
+fn inventory_menu_input_system(
+    mut events: KeyEventStreams,
+    mut clicks: MessageReader<MenuRowActivated>,
+    mut mode: ResMut<InputMode>,
+    mut writers: InventoryWriters,
+    mut claims: ResMut<WorldKeyClaims>,
+) {
+    let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
+    let keys: Vec<Key> = events
+        .keyboard
+        .read()
+        .chain(pad_synth.iter())
+        .filter(|ev| ev.state == ButtonState::Pressed)
+        .map(|ev| ev.logical_key.clone())
+        .collect();
+    let clicked: Vec<usize> = clicks.read().map(|ev| ev.slot).collect();
+    for key in keys {
+        let InputMode::Menu(stack) = &mut *mode else {
+            return;
+        };
+        if let InventoryKey::Claimed(next) = inventory_key(&key, stack, &mut writers.targets()) {
+            claims.claim(&key);
+            if let Some(next) = next {
+                *mode = *next;
+            }
+        }
+    }
+    for slot in clicked {
+        let InputMode::Menu(stack) = &mut *mode else {
+            return;
+        };
+        let Some(level) = stack.current_mut().filter(|l| owns_inventory_menu(l.kind)) else {
+            continue;
+        };
+        level.cursor = slot;
+        if let Some(next) = confirm_inventory_row(stack, &mut writers.targets()) {
+            *mode = next;
+        }
+    }
+}
+
+/// One key on an Items level.
+pub(super) fn inventory_key(
+    key: &Key,
+    stack: &mut MenuStack,
+    t: &mut InventoryTargets,
+) -> InventoryKey {
+    let Some((kind, cursor)) = stack.current().map(|l| (l.kind, l.cursor)) else {
+        return InventoryKey::Unclaimed;
+    };
+    if !owns_inventory_menu(kind) {
+        return InventoryKey::Unclaimed;
+    }
+    let entry_count = kuluu_render::hud::menu::entry_count(kind, t.dynamic, t.dlss_supported);
+    // The Items window is a stack of panes: one per accessible bag plus the
+    // Options box. Retail's "Select active window" key (Numpad + on the full
+    // keyboard) steps focus through them; Up/Down clamp at both ends and
+    // Left/Right shift cursor and page together by a full row count
+    // (.agents/skills/retail-observe/references/2026-09-11-items-window.md).
+    use kuluu_render::hud::item_detail::{sort_pane_key, ItemMenuFocus, SortOptionId, SortPaneKey};
+    use kuluu_render::hud::item_screen::{page_cursor, step_cursor};
+    if kind == MenuKind::Items {
+        if t.bindings.matches_logical(Action::SelectActiveWindow, key) {
+            if kuluu_render::hud::item_screen::select_active_window(
+                &t.scene_state.snapshot,
+                t.item_bag,
+                t.item_menu_focus,
+                t.sort_options,
+            )
+            .is_some()
+            {
+                if let Some(level) = stack.current_mut() {
+                    level.cursor = 0;
+                }
+            }
+            return InventoryKey::Claimed(None);
+        }
+        if t.item_menu_focus.sort_focused() {
+            let pane_key = if t.bindings.matches_logical(Action::NavUp, key) {
+                SortPaneKey::Up
+            } else if t.bindings.matches_logical(Action::NavDown, key) {
+                SortPaneKey::Down
+            } else if t.bindings.matches_logical(Action::NavConfirm, key) {
+                SortPaneKey::Confirm
+            } else if t.bindings.matches_logical(Action::NavLeft, key)
+                || t.bindings.matches_logical(Action::NavCancel, key)
+            {
+                SortPaneKey::Exit
+            } else {
+                SortPaneKey::Other
+            };
+            match sort_pane_key(t.item_menu_focus, t.sort_options, pane_key) {
+                Some(SortOptionId::RecycleBin) => {
+                    if kuluu_render::hud::item_screen::open_recycle_bin(
+                        &t.scene_state.snapshot,
+                        t.item_bag,
+                        t.item_menu_focus,
+                    ) {
+                        if let Some(level) = stack.current_mut() {
+                            level.cursor = 0;
+                        }
+                    }
+                }
+                // Move mode starts on row 1 (zdd16-sort frame 36).
+                Some(SortOptionId::Manual) => {
+                    if let Some(level) = stack.current_mut() {
+                        level.cursor = 0;
+                    }
+                }
+                // Auto answered Yes: send ITEM_STACK. The display order
+                // follows the Sort Type in item_detail::apply_items_auto_order.
+                Some(SortOptionId::Auto) => {
+                    if let Err(e) = t.cmd_tx.try_send(AgentCommand::StackInventory {
+                        container: ffxi_proto::map::container::LOC_INVENTORY,
+                    }) {
+                        push_system_chat_line(
+                            t.scene_state,
+                            format!("sort dropped (channel): {e}"),
+                        );
+                    }
+                }
+                None => {}
+            }
+            return InventoryKey::Claimed(None);
+        }
+        // Manual move mode (zdd19-items frames 12-18): Enter picks the
+        // row's item, Enter again inserts it at the cursor row and keeps
+        // move mode. Escape returns to Options on Manual; with an item
+        // picked that is unobserved and drops the pick too.
+        if let ItemMenuFocus::Move { picked } = *t.item_menu_focus {
+            if t.bindings.matches_logical(Action::NavCancel, key) {
+                t.item_menu_focus.enter_sort(SortOptionId::Manual);
+                return InventoryKey::Claimed(None);
+            }
+            if t.bindings.matches_logical(Action::NavConfirm, key) {
+                let rows = &t.dynamic.rows;
+                let picked = match (picked, rows.get(cursor)) {
+                    (None, Some(row)) => kuluu_render::hud::menu::item_row_slot(row),
+                    (Some(slot), Some(_)) => {
+                        t.sort_options.order =
+                            kuluu_render::hud::menu::items_moved_order(rows, slot, cursor);
+                        None
+                    }
+                    (_, None) => None,
+                };
+                *t.item_menu_focus = ItemMenuFocus::Move { picked };
+                return InventoryKey::Claimed(None);
+            }
+        }
+    }
+    let page = if t.bindings.matches_logical(Action::NavLeft, key) {
+        Some(false)
+    } else if t.bindings.matches_logical(Action::NavRight, key) {
+        Some(true)
+    } else {
+        None
+    };
+    if let Some(forward) = page {
+        t.item_viewport.page(forward, entry_count);
+        if let Some(level) = stack.current_mut() {
+            level.cursor = page_cursor(level.cursor, entry_count, forward);
+        }
+        return InventoryKey::Claimed(None);
+    }
+    let step = if t.bindings.matches_logical(Action::NavUp, key) {
+        Some(false)
+    } else if t.bindings.matches_logical(Action::NavDown, key) {
+        Some(true)
+    } else {
+        None
+    };
+    if let Some(down) = step {
+        if let Some(level) = stack.current_mut() {
+            level.cursor = step_cursor(level.cursor, entry_count, down);
+        }
+        return InventoryKey::Claimed(None);
+    }
+    if t.bindings.matches_logical(Action::NavConfirm, key) {
+        return InventoryKey::Claimed(confirm_inventory_row(stack, t).map(Box::new));
+    }
+    InventoryKey::Unclaimed
+}
+
+/// Confirm on the Items list, the usable list, the item submenu or the drop
+/// confirm. Retail lists Use for every item and refuses an unusable or
+/// cooling-down one silently: no sub-target cursor, no chat line, the
+/// submenu stays put. The drop confirm unwinds both the confirm and the
+/// Item submenu back to the list on either answer.
+fn confirm_inventory_row(stack: &mut MenuStack, t: &mut InventoryTargets) -> Option<InputMode> {
+    let (kind, cursor) = stack.current().map(|l| (l.kind, l.cursor))?;
+    if let MenuKind::ItemDropConfirm {
+        container,
+        index,
+        quantity,
+        ..
+    } = kind
+    {
+        let label = kuluu_render::hud::menu::entry_label(kind, cursor, t.dynamic);
+        if label == kuluu_render::hud::menu::DROP_CONFIRM_YES {
+            if let Err(e) = t.cmd_tx.try_send(AgentCommand::DropItem {
+                container,
+                index,
+                quantity,
+            }) {
+                push_system_chat_line(t.scene_state, format!("[menu] drop dropped: {e}"));
+            }
+        }
+        stack.pop();
+        stack.pop();
+        return None;
+    }
+    let Some(action) = kuluu_render::hud::menu::entry_action(kind, cursor, t.dynamic) else {
+        push_system_chat_line(t.scene_state, format!("[menu] {kind:?} list is empty"));
+        return None;
+    };
+    match action {
+        DynamicMenuAction::OpenItemAction {
+            container,
+            index,
+            item_no,
+        } => {
+            stack.push(MenuKind::ItemAction {
+                container,
+                index,
+                item_no,
+            });
+            return None;
+        }
+        DynamicMenuAction::DropItem {
+            container,
+            index,
+            item_no,
+            quantity,
+        } => {
+            stack.push(MenuKind::ItemDropConfirm {
+                container,
+                index,
+                item_no,
+                quantity,
+            });
+            if let Some(level) = stack.current_mut() {
+                level.cursor = kuluu_render::hud::menu::DROP_CONFIRM_DEFAULT;
+            }
+            return None;
+        }
+        DynamicMenuAction::UseItem {
+            container, index, ..
+        } => {
+            let snap = &t.scene_state.snapshot;
+            let usable = kuluu_render::hud::item_meta::find_slot(snap, container, index)
+                .is_some_and(|slot| {
+                    kuluu_render::hud::menu::item_usable_now(snap, slot)
+                        && !kuluu_render::hud::item_meta::item_unusable(
+                            slot,
+                            kuluu_render::hud::item_meta::now_vana_ts(),
+                        )
+                });
+            if !usable {
+                return None;
+            }
+        }
+        _ => {}
+    }
+    if let Some(sub_action) = sub_target_action_for(action) {
+        // Retail's sub-target confirm step: the cursor always shows, seeded
+        // on the current target when it passes the mask, else self, else the
+        // nearest candidate. Escape restores this menu with its cursor.
+        let return_to = InputMode::Menu(stack.clone());
+        let mut next = open_sub_target(sub_action, t.target_id, t.scene_state, return_to);
+        if let Some(InputMode::SubTarget(state)) = next.as_mut() {
+            state.item_origin = super::menu::items_list_origin(stack, &t.scene_state.snapshot);
+        }
+        return next;
+    }
+    let moved = matches!(action, DynamicMenuAction::MoveItem { .. });
+    let entities = t.scene_state.snapshot.entities.clone();
+    let self_pos = t.scene_state.snapshot.self_pos.pos;
+    dispatch_dynamic_menu_action(
+        action,
+        t.target_id,
+        self_pos,
+        &entities,
+        t.cmd_tx,
+        t.scene_state,
+        t.item_boundary,
+    );
+    // Item moves retain the bag; one-shot actions close it.
+    if moved {
+        stack.pop();
+        None
+    } else {
+        Some(InputMode::World)
+    }
+}
