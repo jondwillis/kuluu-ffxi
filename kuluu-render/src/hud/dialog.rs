@@ -111,6 +111,50 @@ impl Plugin for RawEventFrameDiagnosticsPlugin {
     }
 }
 
+/// Ordering label for the centred event panel's drawing and pointer systems.
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct DialogPresentationSet;
+
+/// Owns the centred event panel: its entities, its body, item grid and
+/// choice rows, and the pointer intents on its choices
+/// ([`DialogChoiceActivated`]).
+///
+/// The dialogue input owner reconciles the cursor, answers the frame and
+/// releases input at event end. Other frame presenters narrow which frames
+/// this panel draws through [`CentredDialogScope`] and [`MogHouseMenuOwned`].
+pub struct DialogPresentationPlugin {
+    spawn_schedule: bevy::ecs::schedule::InternedScheduleLabel,
+}
+
+impl DialogPresentationPlugin {
+    /// `schedule` spawns the panel; the host despawns `InGameEntity` roots.
+    pub fn new(schedule: impl bevy::ecs::schedule::ScheduleLabel) -> Self {
+        Self {
+            spawn_schedule: schedule.intern(),
+        }
+    }
+}
+
+impl Plugin for DialogPresentationPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<ItemDatRoot>()
+            .init_resource::<ItemIconCache>()
+            .add_message::<DialogChoiceActivated>()
+            .add_systems(self.spawn_schedule, spawn_dialog_panel)
+            .add_systems(
+                Update,
+                (
+                    update_dialog_panel_system,
+                    update_dialog_grid_system,
+                    update_dialog_options_system,
+                    dialog_mouse_hover_system,
+                    dialog_mouse_click_system,
+                )
+                    .in_set(DialogPresentationSet),
+            );
+    }
+}
+
 /// A frame no event script decoded: it carries no authored text, text entry
 /// or item grid, so only its raw packet fields remain to show.
 pub fn undecoded_frame(dialog: &DialogState) -> bool {
@@ -599,6 +643,50 @@ fn format_body(d: &DialogState, cursor: Option<u32>, entry: Option<&str>) -> Str
 #[cfg(test)]
 pub(crate) fn test_dialog() -> DialogState {
     tests::d()
+}
+
+#[cfg(test)]
+mod plugin_tests {
+    use super::*;
+
+    #[derive(bevy::ecs::schedule::ScheduleLabel, Debug, Clone, PartialEq, Eq, Hash)]
+    struct EnterGame;
+
+    /// The plugin spawns one hidden panel on the host schedule, shows it for
+    /// an open frame, and hides it when the frame ends.
+    #[test]
+    fn the_plugin_owns_one_panel_that_follows_the_frame() {
+        let mut app = App::new();
+        app.add_plugins(bevy::asset::AssetPlugin::default());
+        app.init_asset::<Image>();
+        app.add_message::<PointerPress>()
+            .init_resource::<SceneState>()
+            .insert_resource(InputMode::World);
+        app.init_schedule(EnterGame);
+        app.add_plugins(DialogPresentationPlugin::new(EnterGame));
+        let displays = |app: &mut App| {
+            let world = app.world_mut();
+            let mut q = world.query_filtered::<&Node, With<DialogPanel>>();
+            q.iter(world).map(|node| node.display).collect::<Vec<_>>()
+        };
+
+        app.update();
+        assert!(displays(&mut app).is_empty());
+        app.world_mut().run_schedule(EnterGame);
+        app.update();
+        assert_eq!(displays(&mut app), [Display::None]);
+
+        app.world_mut().resource_mut::<SceneState>().snapshot.dialog = Some(DialogState {
+            prompt: Some("Welcome.".into()),
+            ..test_dialog()
+        });
+        app.update();
+        assert_eq!(displays(&mut app), [Display::Flex]);
+
+        app.world_mut().resource_mut::<SceneState>().snapshot.dialog = None;
+        app.update();
+        assert_eq!(displays(&mut app), [Display::None]);
+    }
 }
 
 #[cfg(test)]

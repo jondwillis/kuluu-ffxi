@@ -71,6 +71,89 @@ impl std::ops::DerefMut for ItemListViewport {
     }
 }
 
+/// Ordered stages of the Items window. The Inventory, Usable Items and
+/// Treasure Pool modes share one window, so one plugin draws all three.
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum ItemsWindowSet {
+    /// Shows or hides the window, card and Options box for the input mode.
+    Layout,
+    /// Keeps the list cursor on a row after rows leave the list.
+    Cursor,
+    /// Draws the list rows, header and detail card.
+    Rows,
+    /// Draws the scrollbar, the companion list and the compass yield.
+    Decor,
+    /// Hover and press on the drawn rows and the Options box.
+    Pointer,
+}
+
+/// Owns the Items window: its entities, its per-frame presentation and the
+/// pointer handling on its rows.
+///
+/// The bag, page offset and focus resources stay with the HUD's shared state,
+/// because the menu input owner writes them whether or not the window draws.
+/// Keyboard input, confirmations and item commands stay with that owner.
+pub struct ItemsWindowPlugin {
+    spawn_schedule: bevy::ecs::schedule::InternedScheduleLabel,
+}
+
+impl ItemsWindowPlugin {
+    /// `schedule` spawns the window; the host despawns `InGameEntity` roots.
+    pub fn new(schedule: impl bevy::ecs::schedule::ScheduleLabel) -> Self {
+        Self {
+            spawn_schedule: schedule.intern(),
+        }
+    }
+}
+
+impl Plugin for ItemsWindowPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<ItemScreenContainer>()
+            .init_resource::<ItemListViewport>()
+            .init_resource::<ItemMenuFocus>()
+            .init_resource::<SortOptions>()
+            .init_resource::<ItemDatRoot>()
+            .init_resource::<ItemIconCache>()
+            .add_message::<MenuRowActivated>()
+            .add_message::<item_detail::InventorySortRequested>();
+        app.configure_sets(
+            Update,
+            (
+                ItemsWindowSet::Layout,
+                ItemsWindowSet::Cursor.after(menu::refresh_dynamic_menu_rows),
+                ItemsWindowSet::Rows
+                    .after(ItemsWindowSet::Cursor)
+                    .after(menu::refresh_dynamic_menu_rows)
+                    .before(menu_list::MenuListSet),
+                ItemsWindowSet::Decor.after(ItemsWindowSet::Rows),
+            ),
+        );
+        app.add_systems(self.spawn_schedule, spawn_item_screen)
+            .add_systems(
+                Update,
+                (
+                    update_item_screen_layout.in_set(ItemsWindowSet::Layout),
+                    reconcile_item_list_cursor.in_set(ItemsWindowSet::Cursor),
+                    update_item_screen.in_set(ItemsWindowSet::Rows),
+                    (
+                        update_item_scrollbar,
+                        update_item_companion,
+                        yield_compass_and_clock
+                            .after(ItemsWindowSet::Layout)
+                            .after(menu_list::MenuListSet),
+                    )
+                        .in_set(ItemsWindowSet::Decor),
+                    (
+                        item_row_mouse_hover_system,
+                        item_row_mouse_click_system,
+                        sort_option_mouse_system,
+                    )
+                        .in_set(ItemsWindowSet::Pointer),
+                ),
+            );
+    }
+}
+
 /// Retail's bag-flip order in the item window.
 pub const BAG_DISPLAY_ORDER: &[u8] = {
     use ffxi_proto::map::container as c;
@@ -2113,3 +2196,7 @@ mod cover_tests {
         assert_eq!(display(&app), Display::Flex);
     }
 }
+
+#[cfg(test)]
+#[path = "item_screen/plugin_tests.rs"]
+mod plugin_tests;
