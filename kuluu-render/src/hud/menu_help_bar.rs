@@ -795,7 +795,7 @@ pub fn update_menu_help_bar(
             Some(BarContent {
                 title: "Search".to_string(),
                 counter: None,
-                hint: crate::hud::player_search::RESULTS_HELP.to_string(),
+                hint: crate::hud::player_search::results_help(mode).to_string(),
             }),
             false,
         ),
