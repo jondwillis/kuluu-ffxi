@@ -6044,11 +6044,10 @@
   {
    "family": "auction",
    "scenario": "Auction bid: Yes/No question before the bid",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-mq8x",
-   "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build (kuluu-next-mq8x); Flour stack comparison in artifacts/auction-stack-568a/{ref-stack-bid-question,kuluu-reverse-stack-price,kuluu-reverse-stack-submit}.png",
-   "reason_class": "needs-fix",
-   "reason": "Enter on the reference bid price opens a Yes/No question with No focused. Kuluu submits the bid on Enter without that confirmation.",
+   "evidence": "ref-sh4 (reference, kuluu-next-mq8x); Kuluu 8cb41fac (commit 23728683 behaviour), baseline menu profile, Shadenative zone 230, 2026-11-29, artifacts/56mk-3cb8/kuluu/ q6, q7, ah-after-no.tsv",
+   "reason": "Re-trial: Price Set Enter asks 'Make a bid of N gil for the <item>?' with No focused; No sends nothing and keeps the price, in both.",
    "identity": "november"
   },
   {
@@ -6062,11 +6061,10 @@
   {
    "family": "auction",
    "scenario": "Auction bid: result line wording and item colour",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-mq8x",
-   "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build (kuluu-next-mq8x)",
-   "reason_class": "needs-fix",
-   "reason": "Reference result lines use the green log-form name ('You buy the rabbit hide for 6 gil.'); Kuluu prints the menu-form name with no item colour ('You buy the Slice of Hare Meat for 6 gil.').",
+   "evidence": "ref-sh4 (reference); Kuluu 8cb41fac (commit 23728683 behaviour), baseline menu profile, Shadenative zone 230, 2026-11-29, artifacts/56mk-3cb8/kuluu/ q8, ah-after-yes.tsv",
+   "reason": "Re-trial: 'You buy the rabbit hide for 5 gil.' with the log-form name in the item colour, once, as the reference form.",
    "identity": "november"
   },
   {
@@ -13380,12 +13378,11 @@
   {
    "family": "auction",
    "scenario": "Auction Bid: confirm question and 'You buy the <item> for <n> gil.' line",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-mq8x",
-   "evidence": "artifacts/parity-survey-61fc/g8/notes.md (r1/bd15.png, bd17.png; n3/ad5s.png, ad6s.png)",
+   "evidence": "ref-sh4 (reference); Kuluu 8cb41fac (commit 23728683 behaviour), baseline menu profile, Shadenative zone 230, 2026-11-29, artifacts/56mk-3cb8/kuluu/ q6-q8",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference asks 'Make a bid of N gil' Yes/No and prints a buy line; Kuluu buys on Enter with no question and no line."
+   "reason": "Re-trial: the bid question and the buy line match the reference."
   },
   {
    "family": "craft",
