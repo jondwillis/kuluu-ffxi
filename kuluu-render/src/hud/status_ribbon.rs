@@ -206,7 +206,7 @@ impl Default for StatusTimerDisplay {
 }
 
 /// Baseline countdown under a status icon: whole seconds under a minute, then
-/// whole minutes.
+/// whole minutes, then whole hours.
 #[cfg(not(feature = "enhanced-buff-timers"))]
 pub mod baseline_timer {
     use super::*;
@@ -221,15 +221,20 @@ pub mod baseline_timer {
     const SECONDS_RANGE: std::ops::Range<u32> = 1..60;
     /// Times shown as whole minutes with an `m` suffix. The reference shows
     /// "44m" after a GM chocobo, "29m" after a 30-minute rental and "59m" on
-    /// one-hour effects, so the minutes round down. Times of an hour or more
-    /// ("1h" on Light Arts) are not covered here and carry no label.
+    /// one-hour effects, so the minutes round down.
     const MINUTES_RANGE: std::ops::Range<u32> = 60..3600;
+    const SECS_PER_HOUR: u32 = 3600;
 
+    /// Seconds, then minutes, then whole hours with an `h` suffix. The
+    /// reference shows "1h" on Light Arts and on Finishing Move; hours round
+    /// down like the minutes.
     pub fn timer_label(remaining_secs: u32) -> String {
         if SECONDS_RANGE.contains(&remaining_secs) {
             remaining_secs.to_string()
         } else if MINUTES_RANGE.contains(&remaining_secs) {
             format!("{}m", remaining_secs / 60)
+        } else if remaining_secs >= SECS_PER_HOUR {
+            format!("{}h", remaining_secs / SECS_PER_HOUR)
         } else {
             String::new()
         }
@@ -286,7 +291,7 @@ pub mod baseline_timer {
         use super::*;
 
         #[test]
-        fn the_label_is_whole_seconds_then_whole_minutes() {
+        fn the_label_is_whole_seconds_then_minutes_then_hours() {
             assert_eq!(timer_label(42), "42");
             assert_eq!(timer_label(7), "7");
             assert_eq!(timer_label(0), "");
@@ -294,7 +299,9 @@ pub mod baseline_timer {
             assert_eq!(timer_label(1799), "29m");
             assert_eq!(timer_label(2699), "44m");
             assert_eq!(timer_label(3599), "59m");
-            assert_eq!(timer_label(3600), "");
+            assert_eq!(timer_label(3600), "1h");
+            assert_eq!(timer_label(7199), "1h");
+            assert_eq!(timer_label(7200), "2h");
         }
     }
 }

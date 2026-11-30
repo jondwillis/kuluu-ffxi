@@ -8389,11 +8389,9 @@
   {
    "family": "status",
    "scenario": "Weakness icon: remaining time under the icon",
-   "status": "different",
-   "bead": "kuluu-next-7m8.9.15.1",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh54b vs nat-sh54b, Kuluu build 29e27e452c081f50; pairs/rs-j vs rs-p",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws the remaining time ('4m') under the weakness icon; Kuluu draws no time.",
+   "status": "matched",
+   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh54b vs nat-sh54b, Kuluu build 29e27e452c081f50; pairs/rs-j vs rs-p; Kuluu artifacts/status-timers-kuluu-20261130/02-effects.png (GM-staged on Lobbykone, 2026-11-30)",
+   "reason": "Re-trial 2026-11-30: Kuluu shows 4m under Weakness at the start of a 300 s effect, as the reference's post-Raise frame. Staged with !addeffect, not by Raise; the label depends only on the published expiry.",
    "identity": "november"
   },
   {
@@ -9714,11 +9712,9 @@
   {
    "family": "jobs",
    "scenario": "Scholar: Light Arts icon duration label",
-   "status": "different",
-   "bead": "kuluu-next-7m8.9.15.1",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/s1.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu omits the '1h' label.",
+   "status": "matched",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/s1.png; Kuluu artifacts/status-timers-kuluu-20261130/02-effects.png (GM-staged on Lobbykone, 2026-11-30)",
+   "reason": "Re-trial 2026-11-30: Kuluu now shows 1h under Light Arts (7200 s effect, hours rounded down), as the reference. Staged with !addeffect rather than the job ability.",
    "identity": "november"
   },
   {
@@ -12962,12 +12958,10 @@
   {
    "family": "status",
    "scenario": "Sanction, Sigil and Ionis icons carry a minutes countdown under the icon",
-   "status": "different",
-   "bead": "kuluu-next-7m8.9.15.1",
-   "evidence": "artifacts/parity-survey-61fc/g6/ef1-sheet.png",
+   "status": "matched",
+   "evidence": "artifacts/parity-survey-61fc/g6/ef1-sheet.png; Kuluu artifacts/status-timers-kuluu-20261130/02-effects.png (GM-staged on Lobbykone, 2026-11-30)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws 59m under each of the three icons; Kuluu draws the same icons with no countdown text."
+   "reason": "Re-trial 2026-11-30: Kuluu shows 59m under each of the three icons for 3600 s effects, as the reference."
   },
   {
    "family": "status",
@@ -14475,7 +14469,7 @@
    "scenario": "Raptor: show remaining minutes below the mount icon before and after a field zone line",
    "status": "different",
    "bead": "kuluu-next-7m8.9.15.1",
-   "reason": "The reference displayed 29m after calling the raptor and 28m after entering East Ronfaure. Kuluu retained the yellow icon in both fields without minute text.",
+   "reason": "The reference displayed 29m after calling the raptor and 28m after entering East Ronfaure. Kuluu retained the yellow icon in both fields without minute text. Kuluu 2026-11-30: GM !mount adds the mount effect without a duration, so no label shows; that is not the reference's /mount Raptor route. Re-trial needs the Raptor key item and /mount, then the zone line.",
    "identity": "november",
    "evidence": "docs/mounted-zone-transition-observations-20261122.json",
    "reason_class": "needs-fix"
