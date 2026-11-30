@@ -12,7 +12,6 @@ struct Harness {
     scene_state: SceneState,
     keybinds_state: KeybindsStateRes,
     graphics: kuluu_render::GraphicsSettings,
-    status_page: kuluu_render::hud::status_panel::StatusPageOpen,
     hud_panels: kuluu_render::hud::HudPanels,
     net_status: kuluu_render::hud::network_status::NetStatusVisible,
     audio_mute: kuluu_render::audio::AudioMuteState,
@@ -43,7 +42,6 @@ impl Harness {
                 persisted: Default::default(),
             },
             graphics: Default::default(),
-            status_page: Default::default(),
             hud_panels: Default::default(),
             net_status: Default::default(),
             audio_mute: Default::default(),
@@ -79,7 +77,6 @@ impl Harness {
             &mut self.keybinds_state,
             &mut self.graphics,
             kuluu_render::EnhancedGraphicsOwners::all(),
-            &mut self.status_page,
             &mut self.hud_panels,
             &mut self.net_status,
             &mut self.audio_mute,
@@ -1099,99 +1096,12 @@ fn search_opens_the_observed_rows_and_sends_nothing() {
     assert_eq!(stack.current().unwrap().cursor, 8, "back on Search");
 }
 
-/// kuluu-next-vgn (artifacts/vgn-status-20261030 07-13): Job Levels opens
-/// a panel while Status keeps the cursor; Escape closes only the panel.
+/// kuluu-next-zdd.9.2 (zdd92 frames c000-c105, d000): in the Currencies
+/// lists Up and Down wrap and Escape returns to Status on the opened row.
+/// StatusMenuPlugin opens the lists and keeps Enter inert there
+/// (status_menu::tests).
 #[test]
-fn job_levels_panel_stays_with_status_and_escape_closes_it_first() {
-    use kuluu_render::hud::status_panel::StatusPageOpen;
-    let mut harness = Harness::new();
-    let mut world = marker_world();
-    let mut stack = MenuStack::root();
-    stack.push(MenuKind::Status);
-    stack.current_mut().unwrap().cursor = 1;
-    let mut key = |harness: &mut Harness, stack: &mut MenuStack, k: Key, code: KeyCode| {
-        harness.key(&k, code, stack, world.resource_mut::<MapMarkers>());
-    };
-    key(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
-    assert_eq!(harness.status_page, StatusPageOpen::JobLevels);
-    assert_eq!(stack.current().unwrap().kind, MenuKind::Status);
-    key(&mut harness, &mut stack, Key::ArrowDown, KeyCode::ArrowDown);
-    key(&mut harness, &mut stack, Key::ArrowUp, KeyCode::ArrowUp);
-    key(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
-    assert_eq!(harness.status_page, StatusPageOpen::JobLevels, "no toggle");
-    key(&mut harness, &mut stack, Key::Escape, KeyCode::Escape);
-    assert_eq!(harness.status_page, StatusPageOpen::None);
-    assert_eq!(stack.current().unwrap().kind, MenuKind::Status);
-    assert_eq!(stack.current().unwrap().cursor, 1, "cursor kept");
-    key(&mut harness, &mut stack, Key::Escape, KeyCode::Escape);
-    assert_eq!(stack.current().unwrap().kind, MenuKind::Root);
-    assert!(harness._cmd_rx.try_recv().is_err(), "nothing is sent");
-}
-
-#[test]
-fn escape_from_the_profile_page_returns_to_the_status_list() {
-    use kuluu_render::hud::status_panel::StatusPageOpen;
-    let mut harness = Harness::new();
-    let mut world = marker_world();
-    let mut stack = MenuStack::root();
-    stack.push(MenuKind::Status);
-    let mut key = |harness: &mut Harness, stack: &mut MenuStack, k: Key, code: KeyCode| {
-        harness.key(&k, code, stack, world.resource_mut::<MapMarkers>());
-    };
-    key(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
-    assert_eq!(harness.status_page, StatusPageOpen::Profile);
-    key(&mut harness, &mut stack, Key::Escape, KeyCode::Escape);
-    assert_eq!(harness.status_page, StatusPageOpen::None);
-    assert_eq!(stack.current().unwrap().kind, MenuKind::Status);
-    assert_eq!(stack.current().unwrap().cursor, 0);
-    key(&mut harness, &mut stack, Key::Escape, KeyCode::Escape);
-    assert_eq!(stack.current().unwrap().kind, MenuKind::Root);
-}
-
-/// kuluu-next-zdd.9.1 (zdd9 frames 02-03, 12-13): Combat Skl. and Craft
-/// Skl. open their panels beside the list; Escape closes the panel first.
-#[test]
-fn skill_rows_open_their_panels_and_escape_closes_them_first() {
-    use kuluu_render::hud::status_panel::{StatusEntryKind, StatusPageOpen, STATUS_ENTRIES};
-    let mut harness = Harness::new();
-    let mut world = marker_world();
-    for (kind, page) in [
-        (StatusEntryKind::CombatSkill, StatusPageOpen::CombatSkills),
-        (StatusEntryKind::CraftSkill, StatusPageOpen::CraftSkills),
-    ] {
-        let row = STATUS_ENTRIES.iter().position(|e| e.kind == kind).unwrap();
-        let mut stack = MenuStack::root();
-        stack.push(MenuKind::Status);
-        stack.current_mut().unwrap().cursor = row;
-        harness.key(
-            &Key::Enter,
-            KeyCode::Enter,
-            &mut stack,
-            world.resource_mut::<MapMarkers>(),
-        );
-        assert_eq!(harness.status_page, page);
-        assert_eq!(stack.current().unwrap().kind, MenuKind::Status);
-        harness.key(
-            &Key::Escape,
-            KeyCode::Escape,
-            &mut stack,
-            world.resource_mut::<MapMarkers>(),
-        );
-        assert_eq!(harness.status_page, StatusPageOpen::None);
-        assert_eq!(
-            stack.current().unwrap().kind,
-            MenuKind::Status,
-            "list stays"
-        );
-    }
-    assert!(harness.scene_state.local_toasts.is_empty(), "no chat line");
-}
-
-/// kuluu-next-zdd.9.2 (zdd92 frames c000-c105, d000): Currencies and
-/// Currencies 2 open their lists; Down wraps; Enter is inert; Escape
-/// returns to Status on the opened row.
-#[test]
-fn currency_rows_open_their_lists_and_escape_returns_to_status() {
+fn currency_lists_wrap_and_escape_returns_to_status() {
     use kuluu_render::hud::status_panel::{StatusEntryKind, STATUS_ENTRIES};
     let mut harness = Harness::new();
     let mut world = marker_world();
@@ -1203,14 +1113,7 @@ fn currency_rows_open_their_lists_and_escape_returns_to_status() {
         let mut stack = MenuStack::root();
         stack.push(MenuKind::Status);
         stack.current_mut().unwrap().cursor = row;
-        harness.key(
-            &Key::Enter,
-            KeyCode::Enter,
-            &mut stack,
-            world.resource_mut::<MapMarkers>(),
-        );
-        assert_eq!(stack.current().unwrap().kind, MenuKind::Currencies { page });
-        assert_eq!(stack.current().unwrap().cursor, 0);
+        stack.push(MenuKind::Currencies { page });
         harness.key(
             &Key::ArrowUp,
             KeyCode::ArrowUp,
@@ -1230,17 +1133,6 @@ fn currency_rows_open_their_lists_and_escape_returns_to_status() {
         );
         assert_eq!(stack.current().unwrap().cursor, 0, "Down wraps to the top");
         harness.key(
-            &Key::Enter,
-            KeyCode::Enter,
-            &mut stack,
-            world.resource_mut::<MapMarkers>(),
-        );
-        assert_eq!(
-            stack.current().unwrap().kind,
-            MenuKind::Currencies { page },
-            "inert"
-        );
-        harness.key(
             &Key::Escape,
             KeyCode::Escape,
             &mut stack,
@@ -1250,37 +1142,6 @@ fn currency_rows_open_their_lists_and_escape_returns_to_status() {
         assert_eq!(stack.current().unwrap().cursor, row);
     }
     assert!(harness.scene_state.local_toasts.is_empty(), "no chat line");
-}
-
-/// kuluu-next-zdd.9 (artifacts/zdd9-status-20261030 29-31): Enter on a
-/// dim Status row does nothing; no panel, chat line, or command.
-#[test]
-fn dim_status_rows_are_inert_on_enter() {
-    use kuluu_render::hud::status_panel::{StatusEntryKind, StatusPageOpen, STATUS_ENTRIES};
-    let mut harness = Harness::new();
-    let mut world = marker_world();
-    for kind in [
-        StatusEntryKind::MasterLevels,
-        StatusEntryKind::MeritPoints,
-        StatusEntryKind::JobPoints,
-        StatusEntryKind::AlterEgoPoints,
-    ] {
-        let row = STATUS_ENTRIES.iter().position(|e| e.kind == kind).unwrap();
-        let mut stack = MenuStack::root();
-        stack.push(MenuKind::Status);
-        stack.current_mut().unwrap().cursor = row;
-        harness.key(
-            &Key::Enter,
-            KeyCode::Enter,
-            &mut stack,
-            world.resource_mut::<MapMarkers>(),
-        );
-        assert_eq!(stack.current().unwrap().kind, MenuKind::Status, "{kind:?}");
-        assert_eq!(stack.current().unwrap().cursor, row, "{kind:?}");
-        assert_eq!(harness.status_page, StatusPageOpen::None, "{kind:?}");
-    }
-    assert!(harness.scene_state.local_toasts.is_empty(), "no chat line");
-    assert!(harness._cmd_rx.try_recv().is_err(), "nothing is sent");
 }
 
 /// kuluu-next-rmo.1: root Config opens the observed category list, which
