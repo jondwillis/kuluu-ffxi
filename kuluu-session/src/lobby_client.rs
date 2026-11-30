@@ -284,6 +284,17 @@ pub struct LobbyHandle {
     key: LobbyKey,
 }
 
+/// What a character creation on a live lobby handle produced.
+pub enum CharCreateOutcome {
+    /// The character exists and the handle holds the refreshed roster.
+    Created(LobbyHandle),
+    /// The server refused the name. The handle stays open for another try.
+    NameRefused {
+        handle: LobbyHandle,
+        refusal: LobbyRefusal,
+    },
+}
+
 impl LobbyHandle {
     pub fn chars(&self) -> &[CharSlot] {
         &self.chars
@@ -304,18 +315,31 @@ impl LobbyHandle {
         self.server_caps & CAP_SKIP_INTRO_CS != 0
     }
 
+    /// Checks the name, registers the character and refreshes the roster.
+    /// A server refusal of the name hands this handle back, so the caller
+    /// can submit another name on the same lobby session.
     pub async fn create_character(
         mut self,
         auth: &AuthSession,
         spec: &CharCreateSpec,
-    ) -> Result<Self> {
+    ) -> Result<CharCreateOutcome> {
         let name_check = build_view_name_check(&spec.name, &mut self.wire);
         self.view.write_all(&name_check).await?;
         self.view.flush().await?;
         tracing::debug!(name = %spec.name, "lobby handle: 0x22 name check sent");
-        read_create_reply(&mut self.view, "name check")
-            .await
-            .context("0x22 name check response")?;
+        match read_create_reply(&mut self.view, "name check").await {
+            Ok(()) => {}
+            Err(err) => {
+                if let Some(refusal) = LobbyRefusal::of(&err) {
+                    tracing::info!(code = refusal.code, name = %spec.name, "lobby handle: name refused");
+                    return Ok(CharCreateOutcome::NameRefused {
+                        handle: self,
+                        refusal,
+                    });
+                }
+                return Err(err.context("0x22 name check response"));
+            }
+        }
         self.wire.on_key_advancing_reply();
 
         let skip_intro_cs = spec.skip_intro_cs & u8::from(self.supports_skip_intro_cs());
@@ -371,7 +395,7 @@ impl LobbyHandle {
             total = self.chars.len(),
             "lobby handle: char list refreshed after create"
         );
-        Ok(self)
+        Ok(CharCreateOutcome::Created(self))
     }
 
     pub async fn delete_character(mut self, auth: &AuthSession, char_id: u32) -> Result<Self> {
@@ -988,11 +1012,7 @@ async fn read_create_reply(stream: &mut TcpStream, stage: &str) -> Result<()> {
     match (size, result) {
         (0x20, 0x03) => Ok(()),
         (0x24, 0x04) => {
-            let err = u16::from_le_bytes(rest[28..30].try_into().unwrap());
-            bail!(
-                "{stage}: server rejected with loginErrors code {err} ({})",
-                lobby_error::name(err).unwrap_or("unknown")
-            );
+            Err(anyhow::Error::new(decode_view_error(&rest, stage)?).context(stage.to_owned()))
         }
         _ => bail!("{stage}: unexpected reply size={size:#x} result={result:#x}"),
     }
@@ -1708,6 +1728,91 @@ mod tests {
             err.to_string().contains("GAMES_DATA_HAS_BEEN_UPDATED"),
             "{err:#}"
         );
+    }
+
+    fn view_ok_packet() -> Vec<u8> {
+        let mut ok = vec![0u8; VIEW_REPLY_RESULT_SIZE];
+        ok[0] = VIEW_REPLY_RESULT_SIZE as u8;
+        ok[4..8].copy_from_slice(&IXFF_TERMINATOR.to_le_bytes());
+        ok[8] = 0x03;
+        ok
+    }
+
+    /// A refused name hands the open handle back. The next name goes out
+    /// on the same view socket and registers, with no new lobby login.
+    #[tokio::test]
+    async fn a_refused_name_keeps_the_handle_for_another_name() {
+        let view = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let data = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let view_port = view.local_addr().unwrap().port();
+        let data_port = data.local_addr().unwrap().port();
+        let roster = vec![slot(ROSTER_CHAR_ID, ROSTER_CHAR_NAME)];
+        let server = tokio::spawn(async move {
+            let (mut view, _) = view.accept().await.unwrap();
+            let (mut data, _) = data.accept().await.unwrap();
+            let mut login = [0u8; LOBBY_LOGIN_PACKET_SIZE];
+            view.read_exact(&mut login).await.unwrap();
+            view.write_all(&key_packet(FAKE_EXCODE_SERVER))
+                .await
+                .unwrap();
+            let mut req_charlist = [0u8; IXFF_HEADER_SIZE];
+            data.read_exact(&mut req_charlist).await.unwrap();
+            data.write_all(&charlist_packet(1)).await.unwrap();
+            view.write_all(&chr_info2_packet(&roster)).await.unwrap();
+
+            let mut check = [0u8; NAME_CHECK_PACKET_SIZE as usize];
+            view.read_exact(&mut check).await.unwrap();
+            view.write_all(&view_error_packet(lobby_error::CHARACTER_NAME_UNAVAILABLE))
+                .await
+                .unwrap();
+            view.read_exact(&mut check).await.unwrap();
+            view.write_all(&view_ok_packet()).await.unwrap();
+            let mut register = [0u8; REGISTER_CHAR_PACKET_SIZE as usize];
+            view.read_exact(&mut register).await.unwrap();
+            view.write_all(&view_ok_packet()).await.unwrap();
+            data.read_exact(&mut req_charlist).await.unwrap();
+            let grown = vec![slot(ROSTER_CHAR_ID, ROSTER_CHAR_NAME), slot(7, "Newname")];
+            data.write_all(&charlist_packet(2)).await.unwrap();
+            view.write_all(&chr_info2_packet(&grown)).await.unwrap();
+        });
+        let auth = AuthSession {
+            account_id: 42,
+            session_hash: SESSION_HASH,
+            auth_code: LobbyAuthCode::NONE,
+        };
+        let handle = LobbyClient::new("127.0.0.1", data_port, view_port)
+            .open(&auth)
+            .await
+            .unwrap();
+        let spec = |name: &str| CharCreateSpec {
+            name: name.into(),
+            race: 1,
+            job: 1,
+            nation: 0,
+            size: 0,
+            face: 0,
+            skip_intro_cs: 0,
+        };
+        let handle = match handle
+            .create_character(&auth, &spec("Taken"))
+            .await
+            .unwrap()
+        {
+            CharCreateOutcome::NameRefused { handle, refusal } => {
+                assert_eq!(refusal.code, lobby_error::CHARACTER_NAME_UNAVAILABLE);
+                handle
+            }
+            CharCreateOutcome::Created(_) => panic!("the taken name must be refused"),
+        };
+        match handle
+            .create_character(&auth, &spec("Newname"))
+            .await
+            .unwrap()
+        {
+            CharCreateOutcome::Created(handle) => assert_eq!(handle.chars().len(), 2),
+            CharCreateOutcome::NameRefused { .. } => panic!("the second name must register"),
+        }
+        server.await.unwrap();
     }
 
     fn view_error_packet(code: u16) -> Vec<u8> {

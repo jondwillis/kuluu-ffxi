@@ -3,7 +3,9 @@ use std::sync::Arc;
 use anyhow::{anyhow, Context, Result};
 use bevy::prelude::*;
 use kuluu_session::auth_client::{AuthClient, AuthFlavor};
-use kuluu_session::lobby_client::{LobbyClient, LobbyHandle, LobbyRefusal, MapHandoff};
+use kuluu_session::lobby_client::{
+    CharCreateOutcome, LobbyClient, LobbyHandle, LobbyRefusal, MapHandoff,
+};
 use kuluu_session::session::InitialState;
 use tokio::sync::oneshot;
 
@@ -566,9 +568,18 @@ pub(super) fn despawn_connect_ui(mut commands: Commands, q: Query<Entity, With<C
     }
 }
 
-struct CharCreateOk {
-    handle: LobbyHandle,
-    created_name: String,
+enum CharCreateOk {
+    Created {
+        handle: LobbyHandle,
+        created_name: String,
+    },
+    /// The server refused the name. The handle and auth go back into
+    /// `OpenedLobby` so another name can be submitted on the same session.
+    NameRefused {
+        handle: LobbyHandle,
+        auth: kuluu_session::auth_client::AuthSession,
+        refusal: LobbyRefusal,
+    },
 }
 
 #[derive(Resource)]
@@ -626,17 +637,27 @@ async fn run_char_create(
 ) -> Result<CharCreateOk> {
     let name = spec.name.clone();
     tracing::info!(name = %name, race = spec.race, job = spec.job, "char-create: sending");
-    let refreshed = Context::context(
+    let outcome = Context::context(
         handle.create_character(&auth, &spec).await,
         "character creation",
     )?;
+    let refreshed = match outcome {
+        CharCreateOutcome::Created(handle) => handle,
+        CharCreateOutcome::NameRefused { handle, refusal } => {
+            return Ok(CharCreateOk::NameRefused {
+                handle,
+                auth,
+                refusal,
+            });
+        }
+    };
     tracing::info!(
         name = %name,
         char_count = refreshed.chars().len(),
         "char-create: succeeded, lobby refreshed in-place"
     );
 
-    Ok(CharCreateOk {
+    Ok(CharCreateOk::Created {
         handle: refreshed,
         created_name: name,
     })
@@ -652,10 +673,33 @@ pub(super) fn poll_char_create_system(
     opened: Res<OpenedLobby>,
 ) {
     match chan.rx.try_recv() {
-        Ok(Ok(ok)) => {
+        Ok(Ok(CharCreateOk::NameRefused {
+            handle,
+            auth,
+            refusal,
+        })) => {
             tracing::info!(
-                name = %ok.created_name,
-                char_count = ok.handle.chars().len(),
+                code = refusal.code,
+                "char-create: name refused, lobby session kept"
+            );
+            if let Ok(mut slot) = opened.0.lock() {
+                slot.handle = Some(handle);
+                slot.auth = Some(auth);
+            }
+            err.0 = format!(
+                "Error code: FFXI-{:04}\n{refusal}",
+                refusal.ffxi_error_number()
+            );
+            commands.remove_resource::<CharCreateInFlightChan>();
+            next_state.set(LauncherState::CharCreateError);
+        }
+        Ok(Ok(CharCreateOk::Created {
+            handle,
+            created_name,
+        })) => {
+            tracing::info!(
+                name = %created_name,
+                char_count = handle.chars().len(),
                 "char-create: success - bouncing through AuthInFlight to clear server's justCreatedNewChar flag"
             );
 
