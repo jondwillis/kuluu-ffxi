@@ -492,6 +492,10 @@ def main():
     command = [str(exe), '--game', str(args.game), '--server', '127.0.0.1', '--authport', '58431',
                '--dataport', '58430', '--viewport', '58001', '--user', credentials['user'],
                '--data-dir', str(runtime), '--reg-final', str(registry), *profile_flags]
+    if sys.platform == 'darwin':
+        # A harness sandbox cannot be detected before launch without causing the abort itself.
+        print('run-reference: this launch needs host WindowServer access. An abort in RegisterApplication '
+              'means a restricted context; rerun with host permission.', file=sys.stderr)
     if audio_mode == 'silent-working-sink':
         return supervise_silent_audio(command, manifest_path)
     with capture_stderr():

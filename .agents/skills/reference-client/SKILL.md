@@ -310,6 +310,8 @@ Run the reference with host WindowServer access. Do not retry the same abort in 
 Python Unicorn probes have also faulted in `init_cache_info` under the restricted context.
 Run these probes with host execution permission; a host-permission initialization passed on 2026-11-25.
 In Codex, request `require_escalated`. In Claude Code or pi, use the harness host-execution approval.
+No launcher can detect the restricted context before launch without causing the abort, so host permission is the contract.
+`scripts/run-reference.py` prints this rule on macOS; it does not preflight.
 These are launch precautions. They do not prove every application abort has the same cause.
 
 `FFXI-3201` reports that the character is already logged in. An active session or stale reservation can cause it.
