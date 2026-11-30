@@ -1,0 +1,30 @@
+{
+ "date": "2026-11-30",
+ "bead": "kuluu-next-zft9",
+ "observer": "mini-implement-6c30",
+ "scope": "Re-trial of the targeting row 'Target highlight on selection' after the baseline profile dropped the native ground ring and white material pulse (5af1c326).",
+ "reference_half": {
+  "reused": "docs/target-status-paired-observations-20261120.json, targeting scenarios (Fulchia, Southern San d'Oria; pin 4cb22de1, game 30261102_0, baseline)",
+  "why_reused": "Same pin, game, baseline settings and NPC; the observation is the selected actor's appearance, not timing-critical beyond the pulse window covered below.",
+  "observed": "Selected Fulchia keeps ordinary material shading with the overhead arrow; no ground ring."
+ },
+ "kuluu_half": {
+  "host": "Mac mini",
+  "source": "5af1c326",
+  "game": "30261102_0",
+  "settings": "run-client.py --menu-profile baseline, minimal-ui 30 fps, 1280x720, hidden window",
+  "fixture": "Lobbykone (charid 28, account sv8nat1128), Southern San d'Oria facing Fulchia",
+  "observed": "Before F8 Fulchia has ordinary shading; the first frame after F8 (inside the former 2.1 s pulse window) and the next at about 1.5 s keep the same shading, with the arrow over the nameplate, no ring, and the target panel naming Fulchia; Escape clears the arrow.",
+  "frames": [
+   "artifacts/target-presentation-mini-20261130/00-before.png",
+   "artifacts/target-presentation-mini-20261130/s00.png",
+   "artifacts/target-presentation-mini-20261130/s01.png",
+   "artifacts/target-presentation-mini-20261130/20-deselect.png"
+  ],
+  "limits": "Frames are about 1.5 s apart; a finer sweep would show any brightness pulse in the reference that this comparison could miss."
+ },
+ "scores": {
+  "Target highlight on selection": "matched"
+ },
+ "enhanced": "The enhanced profile keeps the ring and pulse as explicit native additions."
+}

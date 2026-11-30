@@ -2180,11 +2180,9 @@
   {
    "family": "targeting",
    "scenario": "Target highlight on selection",
-   "status": "different",
-   "bead": "kuluu-next-zft9",
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws the selected character almost solid white with a ground ring; the reference shows the selected character with normal shading.",
+   "status": "matched",
+   "evidence": "docs/target-highlight-retrial-20261130.json",
+   "reason": "Baseline shows the arrow with ordinary shading and no ring, as the reference does; ring and pulse stay in the enhanced profile.",
    "identity": "october"
   },
   {
