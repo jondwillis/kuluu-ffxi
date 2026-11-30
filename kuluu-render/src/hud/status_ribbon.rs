@@ -112,6 +112,50 @@ fn transparent_placeholder(images: &mut Assets<Image>) -> Handle<Image> {
     images.add(image)
 }
 
+/// Ordering label for the status ribbon updates.
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct StatusRibbonSet;
+
+/// Owns the status ribbon: its chips, the self-effect countdown, and the
+/// chip selection highlight.
+///
+/// [`StatusTimerDisplay`] and [`StatusIconDatRoot`] stay with the HUD's
+/// shared state, because the options menu and the host write them whether
+/// or not the ribbon draws. Status cancellation stays with the input owner.
+pub struct StatusRibbonPlugin {
+    spawn_schedule: bevy::ecs::schedule::InternedScheduleLabel,
+}
+
+impl StatusRibbonPlugin {
+    /// `schedule` spawns the ribbon; the host despawns `InGameEntity` roots.
+    pub fn new(schedule: impl bevy::ecs::schedule::ScheduleLabel) -> Self {
+        Self {
+            spawn_schedule: schedule.intern(),
+        }
+    }
+}
+
+impl Plugin for StatusRibbonPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<StatusIconCache>()
+            .init_resource::<StatusTimerDisplay>()
+            .init_resource::<StatusIconDatRoot>()
+            .add_systems(self.spawn_schedule, spawn_status_ribbon)
+            .add_systems(
+                Update,
+                (
+                    update_status_ribbon,
+                    #[cfg(feature = "enhanced-buff-timers")]
+                    timers::update_status_timers,
+                    #[cfg(not(feature = "enhanced-buff-timers"))]
+                    baseline_timer::update_baseline_status_timers,
+                    update_status_ribbon_selection,
+                )
+                    .in_set(StatusRibbonSet),
+            );
+    }
+}
+
 #[derive(Component)]
 pub struct StatusRibbon;
 
@@ -756,6 +800,27 @@ pub mod tooltip {
     pub struct BuffTooltipText;
 
     const TOOLTIP_OFFSET_PX: Vec2 = Vec2::new(16.0, 16.0);
+
+    /// Draws the hovered chip's effect name beside the pointer.
+    pub struct BuffTooltipPlugin {
+        spawn_schedule: bevy::ecs::schedule::InternedScheduleLabel,
+    }
+
+    impl BuffTooltipPlugin {
+        /// `schedule` spawns the tooltip; the host despawns `InGameEntity` roots.
+        pub fn new(schedule: impl bevy::ecs::schedule::ScheduleLabel) -> Self {
+            Self {
+                spawn_schedule: schedule.intern(),
+            }
+        }
+    }
+
+    impl Plugin for BuffTooltipPlugin {
+        fn build(&self, app: &mut App) {
+            app.add_systems(self.spawn_schedule, spawn_buff_tooltip)
+                .add_systems(Update, update_buff_tooltip.after(StatusRibbonSet));
+        }
+    }
 
     pub fn spawn_buff_tooltip(mut commands: Commands) {
         commands

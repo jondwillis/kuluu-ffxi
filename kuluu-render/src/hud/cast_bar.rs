@@ -65,6 +65,27 @@ pub fn compute_model(casting: Option<&SelfCasting>) -> CastBarModel {
     }
 }
 
+/// Draws the centred spell-name bar from the self-cast progress.
+pub struct CastBarPlugin {
+    spawn_schedule: bevy::ecs::schedule::InternedScheduleLabel,
+}
+
+impl CastBarPlugin {
+    /// `schedule` spawns the bar; the host despawns `InGameEntity` roots.
+    pub fn new(schedule: impl bevy::ecs::schedule::ScheduleLabel) -> Self {
+        Self {
+            spawn_schedule: schedule.intern(),
+        }
+    }
+}
+
+impl Plugin for CastBarPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(self.spawn_schedule, spawn_cast_bar)
+            .add_systems(Update, update_cast_bar);
+    }
+}
+
 pub fn spawn_cast_bar(mut commands: Commands) {
     commands
         .spawn((

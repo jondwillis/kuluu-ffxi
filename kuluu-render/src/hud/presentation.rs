@@ -12,7 +12,8 @@ use bevy::prelude::*;
 use crate::hud::{
     auction, chat_mode_label, death_prompt, delivery, dialog, equipment_screen, item_screen,
     key_item_window, menu_help_bar, navigation_hud, network_status, party_frame, party_member_list,
-    shop, status_sidebar, target_panel, treasure_roll, treasure_window, yes_no_prompt,
+    shop, status_ribbon, status_sidebar, target_panel, treasure_roll, treasure_window,
+    yes_no_prompt,
 };
 
 /// The HUD's panel and window presentation plugins, each spawning on one
@@ -57,7 +58,14 @@ impl PluginGroup for HudPresentationPlugins {
             .add(target_panel::TargetPanelPlugin::new(s))
             .add(party_frame::PartyFramePlugin::new(s))
             .add(treasure_window::TreasureWindowPlugin)
-            .add(treasure_roll::TreasureRollPlugin);
+            .add(treasure_roll::TreasureRollPlugin)
+            .add(status_ribbon::StatusRibbonPlugin::new(s));
+        #[cfg(feature = "enhanced-buff-tooltips")]
+        let group = group.add(crate::hud::status_ribbon::tooltip::BuffTooltipPlugin::new(
+            s,
+        ));
+        #[cfg(feature = "enhanced-cast-bar")]
+        let group = group.add(crate::hud::cast_bar::CastBarPlugin::new(s));
         #[cfg(feature = "enhanced-treasure-list")]
         let group = group.add(crate::hud::treasure_pool::TreasurePoolListPlugin::new(s));
         #[cfg(feature = "enhanced-item-bag-tabs")]
@@ -97,13 +105,14 @@ mod tests {
     }
 
     /// Each member's spawn system, which exists only while it is enabled.
-    const SPAWNS: [&str; 6] = [
+    const SPAWNS: [&str; 7] = [
         "spawn_item_screen",
         "spawn_shop_panel",
         "spawn_dialog_panel",
         "spawn_target_panel",
         "fill_compass_clock_cluster",
         "spawn_party_frames",
+        "spawn_status_ribbon",
     ];
 
     /// Disabling one member removes its panel and keeps every other one.
@@ -127,6 +136,7 @@ mod tests {
         without::<target_panel::TargetPanelPlugin>("spawn_target_panel");
         without::<navigation_hud::NavigationHudPlugin>("fill_compass_clock_cluster");
         without::<party_frame::PartyFramePlugin>("spawn_party_frames");
+        without::<status_ribbon::StatusRibbonPlugin>("spawn_status_ribbon");
     }
 
     /// The treasure decision window and the roll column are members too and
