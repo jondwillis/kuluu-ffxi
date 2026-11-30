@@ -12,6 +12,8 @@ pub struct KeyItemsMenuPlugin;
 impl Plugin for KeyItemsMenuPlugin {
     fn build(&self, app: &mut App) {
         use crate::view_native::{input::handle_input_system, AppPhase};
+        // /keyitem opens the same lists directly.
+        crate::view_native::slash_commands::register_key_item_commands(app);
         app.init_resource::<MenuConfirmOwners>()
             .add_message::<MenuRowActivated>()
             .add_systems(

@@ -18,6 +18,8 @@ pub struct FishingInputPlugin;
 
 impl Plugin for FishingInputPlugin {
     fn build(&self, app: &mut App) {
+        // The /fish command joins the dispatcher with its input owner.
+        super::slash_commands::register_fishing_commands(app);
         app.init_resource::<WorldKeyClaims>().add_systems(
             Update,
             fishing_input_system
