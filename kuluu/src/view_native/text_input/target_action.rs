@@ -2,7 +2,8 @@ use super::*;
 use kuluu_render::hud::commands_context::CommandsContext;
 
 /// The chat and confirm keys in the world. Confirm talks to an NPC or a door
-/// in reach and opens the quick Commands list on anything else.
+/// in reach and opens the quick Commands list on anything else. A sent talk
+/// names its NPC in `talked_to`, so the caller can release the target.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn handle_world_key(
     key: &Key,
@@ -15,6 +16,7 @@ pub(super) fn handle_world_key(
     can_fish: bool,
     cmd_tx: &Sender<AgentCommand>,
     scene_state: &SceneState,
+    talked_to: &mut Option<u32>,
 ) -> Option<InputMode> {
     if bindings.matches_logical(Action::OpenChat, key) {
         return Some(InputMode::Chat(ChatBuffer::from_world()));
@@ -36,11 +38,14 @@ pub(super) fn handle_world_key(
         .filter(|e| e.kind == kuluu_snapshot::EntityKind::Npc);
     if let Some(npc) = npc {
         if context.in_range {
-            let _ = cmd_tx.try_send(AgentCommand::Action {
+            let sent = cmd_tx.try_send(AgentCommand::Action {
                 target_id: npc.id,
                 target_index: npc.act_index,
                 kind: ActionKind::Talk,
             });
+            if sent.is_ok() {
+                *talked_to = Some(npc.id);
+            }
         }
         return None;
     }
@@ -120,6 +125,7 @@ mod tests {
             false,
             &tx,
             scene,
+            &mut None,
         );
         (next, rx.try_recv().ok())
     }
@@ -165,6 +171,33 @@ mod tests {
         ));
         let (next, sent) = confirm(&scene, Some(9), false);
         assert!(next.is_none() && sent.is_none());
+    }
+
+    #[test]
+    fn a_sent_talk_names_its_npc_and_an_unsent_one_does_not() {
+        use kuluu_snapshot::EntityKind;
+        let scene = scene(vec![
+            entity(8, EntityKind::Npc, 2.0),
+            entity(9, EntityKind::Npc, 40.0),
+        ]);
+        let (tx, _rx) = tokio::sync::mpsc::channel(4);
+        for (target, expected) in [(8, Some(8)), (9, None)] {
+            let mut talked_to = None;
+            handle_world_key(
+                &Key::Enter,
+                KeyCode::Enter,
+                None,
+                &Bindings::default(),
+                Some(target),
+                false,
+                false,
+                false,
+                &tx,
+                &scene,
+                &mut talked_to,
+            );
+            assert_eq!(talked_to, expected);
+        }
     }
 
     #[test]

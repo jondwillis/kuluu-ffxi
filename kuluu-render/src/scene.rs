@@ -129,6 +129,35 @@ pub struct Target {
     pub id: Option<u32>,
 }
 
+/// The NPC whose talk released the target. The reference drops the target
+/// when a talk starts, and the next confirm with no target selects that NPC
+/// again without talking; a later confirm talks.
+#[derive(Resource, Default, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct LastTalkTarget(pub Option<u32>);
+
+impl LastTalkTarget {
+    /// Releases the target for a talk to `npc` and remembers it.
+    pub fn release_for_talk(
+        &mut self,
+        npc: u32,
+        target: &mut Target,
+        lock_on: &mut crate::lock_on::LockOn,
+    ) {
+        self.0 = Some(npc);
+        target.id = None;
+        lock_on.target_id = None;
+    }
+
+    /// Takes the remembered NPC while it is still in the scene and targetable.
+    pub fn take_reselect(&mut self, entities: &[kuluu_snapshot::Entity]) -> Option<u32> {
+        let id = self.0.take()?;
+        entities
+            .iter()
+            .any(|e| e.id == id && e.is_targetable())
+            .then_some(id)
+    }
+}
+
 pub fn should_clear_target(id: Option<u32>, entities: &[kuluu_snapshot::Entity]) -> bool {
     let Some(id) = id else {
         return false;
@@ -157,6 +186,23 @@ pub fn auto_clear_target_system(
 ///
 /// It draws no Target panel and no target cursor from the Buy/Sell menu on,
 /// or in the Deliveries window, and reports no target after they close.
+/// Interaction target release: an event or a shop window drops the target,
+/// and a talk's NPC is remembered for the next confirm. Runs after the
+/// server retarget and the stale-target clear, before entities sync.
+pub struct EventTargetPlugin;
+
+impl Plugin for EventTargetPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<LastTalkTarget>().add_systems(
+            Update,
+            (clear_event_target_system, clear_modal_target_system)
+                .chain()
+                .after(auto_clear_target_system)
+                .before(sync_entities_system),
+        );
+    }
+}
+
 fn mode_holds_no_target(mode: Option<&crate::InputMode>) -> bool {
     matches!(
         mode,
@@ -1505,6 +1551,32 @@ mod tests {
         );
     }
 
+    #[test]
+    fn a_talk_releases_the_target_and_the_next_confirm_reselects_it_once() {
+        let mut last = LastTalkTarget::default();
+        let mut target = Target { id: Some(8) };
+        let mut lock_on = crate::lock_on::LockOn { target_id: Some(8) };
+        last.release_for_talk(8, &mut target, &mut lock_on);
+        assert_eq!((target.id, lock_on.target_id), (None, None));
+        assert_eq!(last, LastTalkTarget(Some(8)));
+
+        let entities = [pc_entity(8, false)];
+        assert_eq!(last.take_reselect(&entities), Some(8));
+        assert_eq!(last.take_reselect(&entities), None);
+    }
+
+    #[test]
+    fn a_talk_target_that_left_or_cannot_be_targeted_is_forgotten() {
+        let mut last = LastTalkTarget(Some(8));
+        assert_eq!(last.take_reselect(&[pc_entity(9, false)]), None);
+        assert_eq!(last, LastTalkTarget(None));
+
+        let mut hidden = pc_entity(8, false);
+        hidden.status = kuluu_snapshot::status_type::DISAPPEAR;
+        let mut last = LastTalkTarget(Some(8));
+        assert_eq!(last.take_reselect(&[hidden]), None);
+    }
+
     fn pc_entity(id: u32, invis: bool) -> kuluu_snapshot::Entity {
         kuluu_snapshot::Entity {
             id,
@@ -1765,7 +1837,9 @@ mod tests {
             .init_resource::<SceneState>()
             .init_resource::<Target>()
             .init_resource::<crate::lock_on::LockOn>()
-            .add_systems(Update, clear_event_target_system);
+            .init_resource::<crate::InputMode>()
+            .add_plugins(EventTargetPlugin);
+        assert!(app.world().contains_resource::<LastTalkTarget>());
         app
     }
 

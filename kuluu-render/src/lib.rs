@@ -206,7 +206,7 @@ pub use picking::{
 pub use scene::{
     entity_visual_height, ffxi_to_bevy, process_entity_look_changes, setup_world,
     sync_aggro_system, sync_entities_system, sync_entity_looks_system, Aggroing, BakedActor,
-    EntityMaterials, EntityMesh, Target, TrackedEntities,
+    EntityMaterials, EntityMesh, LastTalkTarget, Target, TrackedEntities,
 };
 pub use snapshot::{
     apply_delta, drain_toast_events, ingest_system, EventLog, SceneState, ToastEvent,
@@ -616,7 +616,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             .init_resource::<ChatHistory>()
             .init_resource::<Bindings>()
             .init_resource::<CameraMode>()
-            .add_plugins(lock_on::LockOnPlugin)
+            .add_plugins((lock_on::LockOnPlugin, scene::EventTargetPlugin))
             .init_resource::<ZoneLineState>()
             .init_resource::<GraphicsSettings>()
             .init_resource::<graphics_settings::FullscreenOverride>()
@@ -800,8 +800,6 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             (
                 scene::apply_server_retarget_system,
                 scene::auto_clear_target_system,
-                scene::clear_event_target_system,
-                scene::clear_modal_target_system,
             )
                 .chain()
                 .before(sync_entities_system),
