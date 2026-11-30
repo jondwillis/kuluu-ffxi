@@ -348,7 +348,6 @@ impl Plugin for HudPlugin {
             typography::HudTypographyPlugin::default(),
             // The list cursor row's slot focus and side pointer.
             list_view::ListCursorPlugin,
-            item_grid::StackCountArtPlugin,
         ));
         // The menu toggles this preference with or without the indicator plugin.
         app.init_resource::<network_status::NetStatusVisible>();

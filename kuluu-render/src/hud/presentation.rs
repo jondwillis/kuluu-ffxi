@@ -11,9 +11,9 @@ use bevy::prelude::*;
 
 use crate::hud::{
     auction, chat_mode_label, chat_panel, death_prompt, delivery, dialog, equipment_screen,
-    item_screen, key_item_window, menu, menu_help_bar, navigation_hud, network_status, party_frame,
-    party_member_list, self_fishing, shop, status_ribbon, status_sidebar, target_panel,
-    treasure_roll, treasure_window, yes_no_prompt,
+    item_grid, item_screen, key_item_window, menu, menu_help_bar, navigation_hud, network_status,
+    party_frame, party_member_list, self_fishing, shop, status_ribbon, status_sidebar,
+    target_panel, treasure_roll, treasure_window, yes_no_prompt,
 };
 
 /// The HUD's panel and window presentation plugins, each spawning on one
@@ -52,6 +52,7 @@ impl PluginGroup for HudPresentationPlugins {
             .add(yes_no_prompt::YesNoPromptPlugin::new(s))
             .add(auction::AuctionPresentationPlugin::new(s))
             .add(menu::MainMenuPresentationPlugin::new(s))
+            .add(item_grid::StackCountArtPlugin)
             .add(self_fishing::FishingPresentationPlugin::new(s))
             .add(item_screen::ItemsWindowPlugin::new(s))
             .add(navigation_hud::NavigationHudPlugin::new(s))
@@ -173,6 +174,31 @@ mod tests {
             0
         );
         assert_eq!(systems_named(&mut app, Update, "update_roll_cells"), 1);
+    }
+
+    /// The authored stack digits are a member too. Omitting them keeps the
+    /// fallback count outlines that HudPlugin owns.
+    #[test]
+    fn omitting_stack_count_art_keeps_the_fallback_outlines() {
+        let mut app = hud_app();
+        app.add_plugins(HudPresentationPlugins::new(Startup));
+        assert_eq!(systems_named(&mut app, PostUpdate, "project_counts"), 1);
+        assert_eq!(
+            systems_named(&mut app, PostUpdate, "sync_count_outlines"),
+            1
+        );
+
+        let mut app = hud_app();
+        app.add_plugins(
+            HudPresentationPlugins::new(Startup)
+                .build()
+                .disable::<item_grid::StackCountArtPlugin>(),
+        );
+        assert_eq!(systems_named(&mut app, PostUpdate, "project_counts"), 0);
+        assert_eq!(
+            systems_named(&mut app, PostUpdate, "sync_count_outlines"),
+            1
+        );
     }
 
     /// The baseline spawners add the whole group once.
