@@ -1366,6 +1366,7 @@ mod tests {
             unlocked: 0b1_1011,
             sub_job_unlocked: true,
             job_levels,
+            equip_lock_slots: 0,
         }
     }
 

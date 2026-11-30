@@ -346,6 +346,10 @@ pub struct JobInfo {
     pub hp_max: i32,
     pub mp_max: i32,
     pub sjobflg: u8,
+    /// Equipment slots the server forbids changing, bit N for equipment slot N
+    /// (the low half of `encumbrance` after GP_MYROOM_DANCER). Zero when the
+    /// body ends before it.
+    pub equip_lock_slots: u16,
 }
 
 impl JobInfo {
@@ -360,6 +364,7 @@ impl JobInfo {
     pub(crate) const SJOBFLG_OFFSET: usize = 0x40;
     pub(crate) const JOB_LEVELS_OFFSET: usize = 0x44;
     pub(crate) const MIN_LEN: usize = Self::JOB_LEVELS_OFFSET + Self::MAX_JOBTYPE;
+    pub(crate) const ENCUMBRANCE_OFFSET: usize = Self::MIN_LEN;
 
     pub fn decode(body: &[u8]) -> Result<Self, DecodeError> {
         if body.len() < Self::MIN_LEN {
@@ -384,6 +389,9 @@ impl JobInfo {
             hp_max: rdi32(Self::HP_MAX_OFFSET),
             mp_max: rdi32(Self::MP_MAX_OFFSET),
             sjobflg: body[Self::SJOBFLG_OFFSET],
+            equip_lock_slots: body
+                .get(Self::ENCUMBRANCE_OFFSET..Self::ENCUMBRANCE_OFFSET + 2)
+                .map_or(0, |b| u16::from_le_bytes([b[0], b[1]])),
         })
     }
 }
@@ -572,6 +580,7 @@ mod job_info_tests {
         assert_eq!(JobInfo::MP_MAX_OFFSET, 0x3C);
         assert_eq!(JobInfo::SJOBFLG_OFFSET, 0x40);
         assert_eq!(JobInfo::JOB_LEVELS_OFFSET, 0x44);
+        assert_eq!(JobInfo::ENCUMBRANCE_OFFSET, 0x5C);
         assert_eq!(JobInfo::MAX_JOBTYPE, 24);
     }
 
@@ -592,6 +601,9 @@ mod job_info_tests {
         for j in 0..JobInfo::MAX_JOBTYPE {
             buf[JobInfo::JOB_LEVELS_OFFSET + j] = j as u8 * 3;
         }
+        // Slots Body and Hands locked; the high half is stat debilitation.
+        buf[JobInfo::ENCUMBRANCE_OFFSET..JobInfo::ENCUMBRANCE_OFFSET + 4]
+            .copy_from_slice(&0x0003_0060u32.to_le_bytes());
         // Legacy truncated job_lev[16] @0x0C left zeroed: proves we read job_lev2.
         let info = JobInfo::decode(&buf).unwrap();
         assert_eq!(info.mjob_no, 5);
@@ -601,6 +613,13 @@ mod job_info_tests {
         assert_eq!(info.hp_max, 1946);
         assert_eq!(info.mp_max, 1295);
         assert_eq!(info.sjobflg, 1);
+        assert_eq!(info.equip_lock_slots, 0x0060);
+        assert_eq!(
+            JobInfo::decode(&buf[..JobInfo::MIN_LEN])
+                .unwrap()
+                .equip_lock_slots,
+            0
+        );
         assert_eq!(info.job_levels[1], 3, "WAR");
         assert_eq!(
             info.job_levels[22], 66,

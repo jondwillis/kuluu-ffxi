@@ -168,7 +168,8 @@ pub use self_chat::*;
 // v87: guild shop sell list and sell_complete (s2c 0x085).
 // v88: SceneSnapshot.furnishings - placed Mog House furnishings from item extdata.
 // v89: AhSaleStatus.market_no - the listing's market from the 0x04C sale-status parcel.
-pub const PROTOCOL_VERSION: u32 = 89;
+// v90: SceneSnapshot.equip_lock_slots - the equipment slots s2c 0x01B locks.
+pub const PROTOCOL_VERSION: u32 = 90;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1231,6 +1232,10 @@ pub struct SceneSnapshot {
     pub job_levels: Vec<u8>,
     #[serde(default)]
     pub main_job: u8,
+    /// Equipment slots the server has locked, bit N for equipment slot N (the
+    /// item DAT slot-mask order), from s2c 0x01B JOB_INFO. Zero until then.
+    #[serde(default)]
+    pub equip_lock_slots: u16,
     /// Raw skill table from s2c 0x062 CLISTATUS2 (index = skill id). Empty until
     /// the first CLISTATUS2. See ffxi_proto::decode::CliStatus2 for the encoding.
     #[serde(default)]
@@ -3166,6 +3171,7 @@ mod tests {
             key_items_seen: Vec::new(),
             job_levels: Vec::new(),
             main_job: 0,
+            equip_lock_slots: 0,
             skill_base: Vec::new(),
             currencies_1: Vec::new(),
             currencies_2: Vec::new(),
@@ -3450,7 +3456,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 89;
+        const VERSION: u32 = 90;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -3869,6 +3875,7 @@ mod tests {
             "key_items_seen",
             "job_levels",
             "main_job",
+            "equip_lock_slots",
             "skill_base",
             "currencies_1",
             "currencies_2",
@@ -4071,7 +4078,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "0000000000000000000000000000000019190000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn conquest_receipts_roundtrip_and_legacy_json_is_unknown() {

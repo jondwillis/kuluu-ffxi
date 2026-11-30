@@ -376,6 +376,146 @@ fn the_cursor_leaves_bid_list_names_white_or_pink() {
     }
 }
 
+const WAR: u8 = 1;
+const WHM: u8 = 3;
+
+/// The local Hume male whose look names its race.
+fn hume_self(id: u32) -> kuluu_snapshot::Entity {
+    kuluu_snapshot::Entity {
+        id,
+        act_index: 0,
+        kind: kuluu_snapshot::EntityKind::Pc,
+        name: None,
+        pos: kuluu_snapshot::Vec3 {
+            x: 0.0,
+            y: 0.0,
+            z: 0.0,
+        },
+        heading: 0,
+        hp_pct: Some(100),
+        bt_target_id: 0,
+        face_target: 0,
+        position_update: None,
+        name_vis: None,
+        claim_id: 0,
+        speed: 0,
+        speed_base: 0,
+        look: Some(kuluu_snapshot::EntityLook::Equipped {
+            face: 0,
+            race: 1,
+            head: 0,
+            body: 0,
+            hands: 0,
+            legs: 0,
+            feet: 0,
+            main: 0,
+            sub: 0,
+            ranged: 0,
+        }),
+        animation: 0,
+        animationsub: 0,
+        mount: None,
+        status: 0,
+        char_flags: Default::default(),
+        monstrosity: false,
+    }
+}
+
+/// Bid > Armor > Body for a Hume male at level 99 of `main_job`: a Lv.51 WHM
+/// body piece (13700) with a stack row that pins the stack colour, a Lv.10
+/// WAR body piece (13701) and a level-0 item (13702).
+fn body_list(main_job: u8) -> (AuctionScreenState, SceneSnapshot) {
+    let mut job_levels = vec![0; 24];
+    job_levels[usize::from(main_job)] = 99;
+    let mut snap = SceneSnapshot {
+        self_char_id: Some(7),
+        main_job,
+        job_levels,
+        ..Default::default()
+    };
+    snap.entities.push(hume_self(7));
+    let listing = |item_id, stacks_for_sale| AhListingView {
+        item_id,
+        singles_for_sale: 0,
+        stacks_for_sale,
+    };
+    snap.auction.browse = Some(kuluu_snapshot::AhCatalogView {
+        listings: vec![
+            listing(13700, Some(0)),
+            listing(13701, None),
+            listing(13702, None),
+        ],
+        ..Default::default()
+    });
+    let gear = |level, job: u8| ItemFacts {
+        equip: EquipNeeds {
+            level,
+            superior_level: 0,
+            slot_mask: 1 << 5,
+            races_mask: 0x01FE,
+            jobs_mask: 1 << job,
+        },
+        ..Default::default()
+    };
+    let mut state = AuctionScreenState::default();
+    state.item_facts.insert(13700, gear(51, WHM));
+    state.item_facts.insert(13701, gear(10, WAR));
+    state.item_facts.insert(13702, ItemFacts::default());
+    (state, snap)
+}
+
+fn row_colors(state: &AuctionScreenState, snap: &SceneSnapshot) -> Vec<Color> {
+    let model = frame_model(state, snap, &AuctionSellInventory::default(), None);
+    (0..model.list.rows.len())
+        .map(|i| text_value(Role::ListRowText(i), &model, "", &[]).1)
+        .collect()
+}
+
+fn at_row(state: &mut AuctionScreenState, cursor: usize) {
+    state.screen = AhScreen::Catalog {
+        cursor,
+        overlay: None,
+    };
+}
+
+#[test]
+fn bid_rows_are_yellow_for_main_job_gear_pink_for_stacks_and_white_otherwise() {
+    let (mut state, snap) = body_list(WHM);
+    at_row(&mut state, 3);
+    assert_eq!(
+        row_colors(&state, &snap),
+        [item_ui::USABLE, STACK_ROW_NAME, theme::TEXT, theme::TEXT]
+    );
+    let (mut state, snap) = body_list(WAR);
+    at_row(&mut state, 3);
+    assert_eq!(
+        row_colors(&state, &snap),
+        [theme::TEXT, STACK_ROW_NAME, item_ui::USABLE, theme::TEXT]
+    );
+}
+
+#[test]
+fn a_worn_bid_row_is_green_and_keeps_its_colour_under_the_cursor() {
+    let (mut state, mut snap) = body_list(WAR);
+    snap.equipped[5] = Some(13700);
+    for cursor in [0, 3] {
+        at_row(&mut state, cursor);
+        assert_eq!(
+            row_colors(&state, &snap)[0],
+            item_ui::EQUIPPED,
+            "cursor {cursor}"
+        );
+    }
+    assert_eq!(catalog_rows(&state, &snap)[1].tone, ItemNameTone::Plain);
+}
+
+#[test]
+fn a_locked_body_slot_leaves_body_gear_white() {
+    let (state, mut snap) = body_list(WHM);
+    snap.equip_lock_slots = 1 << 5;
+    assert_eq!(catalog_rows(&state, &snap)[0].tone, ItemNameTone::Plain);
+}
+
 #[test]
 fn a_stackable_listing_adds_a_stack_row_after_its_single_row() {
     let mut snap = SceneSnapshot::default();
@@ -398,6 +538,7 @@ fn a_stackable_listing_adds_a_stack_row_after_its_single_row() {
         item_id,
         stack,
         listings,
+        tone: ItemNameTone::Plain,
     };
     assert_eq!(
         catalog_rows(&AuctionScreenState::default(), &snap),
@@ -500,7 +641,10 @@ fn armor_sort_menu_uses_defense_and_resistance() {
 #[test]
 fn item_facts_race_and_defense() {
     let facts = ItemFacts {
-        races_mask: 0x0080,
+        equip: EquipNeeds {
+            races_mask: 0x0080,
+            ..Default::default()
+        },
         defense: description_value("DEF:68 STR+9", "DEF:"),
         resistance: resistance_max("\u{e000}+12 \u{e001} +15 \u{e005}+12"),
         ..Default::default()
@@ -512,7 +656,10 @@ fn item_facts_race_and_defense() {
     assert!(!facts.usable_by_race(1));
     assert!(ItemFacts::default().usable_by_race(1));
     assert!(ItemFacts {
-        races_mask: 0x01FE,
+        equip: EquipNeeds {
+            races_mask: 0x01FE,
+            ..Default::default()
+        },
         ..Default::default()
     }
     .usable_by_race(8));

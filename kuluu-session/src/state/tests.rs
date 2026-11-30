@@ -258,6 +258,7 @@ fn job_info_and_2f_unlock_fold() {
         unlocked: 0b1011,
         sub_job_unlocked: true,
         job_levels,
+        equip_lock_slots: 0,
     };
     s.apply_event(&AgentEvent::JobInfoUpdated { info });
     assert_eq!(s.job_info, Some(info));
@@ -4880,6 +4881,7 @@ fn magic_receipts_legacy_json_defaults_unknown_and_legacy_job_does_not_substitut
             unlocked: 0,
             sub_job_unlocked: false,
             job_levels: [0; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
+            equip_lock_slots: 0,
         },
     });
     assert_eq!(
@@ -5436,6 +5438,7 @@ fn legacy_vectors_and_other_receipts_do_not_populate_or_clear_admission_sources(
                     unlocked: u32::MAX,
                     sub_job_unlocked: true,
                     job_levels: [255; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
+                    equip_lock_slots: 0,
                 },
             },
             AgentEvent::PartyMemberUpdated {

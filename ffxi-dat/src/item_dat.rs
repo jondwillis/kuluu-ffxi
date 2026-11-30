@@ -146,6 +146,10 @@ pub struct ItemStatic {
 
     pub level: u8,
 
+    /// The superior equipment level an equipment item requires (Su1..Su5);
+    /// 0 when it requires none, and always 0 on [`ItemBlockLayout::Legacy`].
+    pub superior_level: u8,
+
     /// A weapon's combat skill id (3 = Sword); 0 for everything else.
     pub skill: u8,
 
@@ -217,7 +221,7 @@ fn decode_item_static(block: &[u8], layout: ItemBlockLayout) -> Option<ItemStati
         None
     };
 
-    let (slot_mask, races_mask, jobs_mask, level, skill, max_charges, recast_base) =
+    let (slot_mask, races_mask, jobs_mask, level, superior_level, skill, max_charges, recast_base) =
         if is_equipment(stored_id) {
             let mut off = ITEM_EQUIPMENT_TAIL_OFFSET + layout.header_shift();
             let level = read_u16_le(block.get(off..off + 2)?);
@@ -230,6 +234,14 @@ fn decode_item_static(block: &[u8], layout: ItemBlockLayout) -> Option<ItemStati
             let jobs = read_u32_le(block.get(off..off + 4)?);
             off += 4;
 
+            // A u16 superior level, then a u16 that is nonzero on shields only.
+            // Measured on the retail-2026-11 item DATs: the first word holds
+            // 1..=5 on level-99 equipment only (Hope Masque 4, Revelation
+            // Masque 5). The Legacy layout has not been measured.
+            let superior_level = match layout {
+                ItemBlockLayout::Retail2026 => read_u16_le(block.get(off..off + 2)?),
+                ItemBlockLayout::Legacy => 0,
+            };
             off += 4;
 
             // Damage, delay and DPS (u16 each), then the skill byte, the jug
@@ -249,12 +261,13 @@ fn decode_item_static(block: &[u8], layout: ItemBlockLayout) -> Option<ItemStati
                 races,
                 jobs,
                 (level.min(u8::MAX as u16)) as u8,
+                (superior_level.min(u8::MAX as u16)) as u8,
                 skill,
                 max_charges,
                 reuse_delay,
             )
         } else {
-            (0, 0, 0, 0, 0, 0, 0)
+            (0, 0, 0, 0, 0, 0, 0, 0)
         };
 
     let strings = read_item_strings(block).unwrap_or_default();
@@ -269,6 +282,7 @@ fn decode_item_static(block: &[u8], layout: ItemBlockLayout) -> Option<ItemStati
         jobs_mask,
         races_mask,
         level,
+        superior_level,
         skill,
         flags,
         max_charges,
@@ -752,6 +766,45 @@ mod tests {
                 .preparation_scalar,
             None
         );
+    }
+
+    #[test]
+    fn superior_level_follows_the_retail_jobs_mask() {
+        let mut block = vec![0; 0x1400];
+        block[0..4].copy_from_slice(&24120u32.to_le_bytes());
+        // Level 0x10, slots, races, reserved, jobs 0x18, superior level 0x1C,
+        // shield size 0x1E.
+        block[0x10..0x12].copy_from_slice(&99u16.to_le_bytes());
+        block[0x18..0x1C].copy_from_slice(&0x2402u32.to_le_bytes());
+        block[0x1C..0x1E].copy_from_slice(&4u16.to_le_bytes());
+        block[0x1E..0x20].copy_from_slice(&3u16.to_le_bytes());
+        let item = decode_item_static(&block, ItemBlockLayout::Retail2026).unwrap();
+        assert_eq!((item.level, item.jobs_mask), (99, 0x2402));
+        assert_eq!(item.superior_level, 4);
+        let legacy = &block[..0xc00];
+        assert_eq!(
+            decode_item_static(legacy, ItemBlockLayout::Legacy)
+                .unwrap()
+                .superior_level,
+            0
+        );
+    }
+
+    #[test]
+    #[ignore = "requires the qualified November game install"]
+    fn installed_superior_levels_match_measured_records() {
+        let root = DatRoot::open(std::env::var_os("FFXI_DAT_PATH").expect("set FFXI_DAT_PATH"))
+            .unwrap()
+            .with_overlays(Vec::new());
+        let table = ItemTable::open_from_root(&root);
+        // Hope Masque, Revelation Masque, Pummeler's Mask +2, Skia Grip.
+        for (id, superior) in [(24120, 4), (24122, 5), (23040, 0), (18795, 4)] {
+            assert_eq!(
+                table.lookup(id).unwrap().superior_level,
+                superior,
+                "item {id}"
+            );
+        }
     }
 
     #[test]
