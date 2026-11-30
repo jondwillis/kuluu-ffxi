@@ -428,7 +428,6 @@ impl Plugin for HudPlugin {
                 chat_input::update_chat_input,
                 menu::update_main_menu.before(menu_list::MenuListSet),
                 shop::record_shop_appraisals,
-                self_fishing::update_fishing_hud,
             ),
         );
 
@@ -514,7 +513,6 @@ pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut
         (
             spawn_bottom_left_stack,
             menu::spawn_main_menu,
-            self_fishing::spawn_fishing_hud,
         ),
     );
 
