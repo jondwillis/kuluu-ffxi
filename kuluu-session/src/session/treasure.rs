@@ -79,7 +79,7 @@ impl SysMesResolver {
             .line(name, title)
     }
 
-    fn table(&mut self) -> Option<&SysMesDat> {
+    pub(super) fn table(&mut self) -> Option<&SysMesDat> {
         let root = self.root.as_ref();
         self.table
             .get_or_insert_with(|| {
@@ -217,7 +217,7 @@ impl SysMesResolver {
         (!lines.is_empty()).then_some(lines)
     }
 
-    fn item_forms(&mut self, item_id: u16) -> Option<ItemForms> {
+    pub(super) fn item_forms(&mut self, item_id: u16) -> Option<ItemForms> {
         let root = self.root.as_ref();
         let table = self
             .items
@@ -233,14 +233,14 @@ impl SysMesResolver {
 }
 
 /// The log forms of one item name.
-struct ItemForms {
+pub(super) struct ItemForms {
     singular: String,
     plural: String,
     article: Option<&'static str>,
 }
 
 impl ItemForms {
-    fn fill<'a>(&'a self, params: &mut SysMesParams<'a>, slot: usize) {
+    pub(super) fn fill<'a>(&'a self, params: &mut SysMesParams<'a>, slot: usize) {
         let filled = |name: &'a String| (!name.is_empty()).then_some(name.as_str());
         params.items[slot] = filled(&self.singular);
         params.item_plurals[slot] = filled(&self.plural);

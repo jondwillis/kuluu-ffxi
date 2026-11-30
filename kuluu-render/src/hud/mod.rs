@@ -40,6 +40,7 @@ mod gil_panel;
 pub mod help_desk;
 pub mod linkshell;
 pub mod own_bazaar;
+pub mod synthesis;
 pub mod item_bag_tabs;
 pub mod item_dat_root;
 pub mod item_detail;

@@ -1,0 +1,976 @@
+//! Owns the Synthesis route of the Commands menu: the side menu, the crystal
+//! list, the Synthesis window and History, and the one c2s 0x096 request that
+//! OK sends.
+//!
+//! The server answers with s2c 0x06F and its own inventory updates; this
+//! owner changes no inventory. The reference flow, the request layout and
+//! their provenance are in docs/synthesis-observations.md.
+
+use bevy::ecs::system::SystemParam;
+use bevy::input::keyboard::{Key, KeyboardInput};
+use bevy::prelude::*;
+use kuluu_render::hud::menu_navigation::{
+    MenuActionId, MenuNavigationSet, MenuPageContent, MenuPageId, MenuPresentation, MenuProviderId,
+    MenuProviderRow, MenuProviders, MenuRoute, MenuRowAction, MenuRowId, MenuSurface,
+    MenuVerticalPolicy, ProviderMenuInputAvailable,
+};
+use kuluu_render::hud::synthesis::{
+    bag_rows, plan, record_history, BagRow, GridFocus, Recipe, SynthesisGrid, SynthesisPage,
+    SynthesisPresentationReady, SynthesisScreen, CRYSTALS_HELP, CRYSTAL_SYNTHESIS,
+    CRYSTAL_SYNTHESIS_HELP, HISTORY, HISTORY_HELP, ITEMS_TITLE, MENU_TITLE, SLOTS,
+};
+use kuluu_render::{Action, Bindings, InputMode, SceneState};
+use kuluu_session::state::AgentCommand;
+use kuluu_snapshot::{SceneSnapshot, Stage};
+
+use super::provider_menu::{NativeProviderMenuSet, ProviderMenuAction};
+use super::{KeyEventStreams, WorldKeyClaims};
+use crate::view_native::command_feedback::{CommandFeedbackEmitted, CommandFeedbackSet};
+use crate::view_native::command_surface::{CommandFeedback, MessageResource};
+use crate::view_native::gamepad_input::PadKeyEvent;
+use crate::view_native::input::{handle_input_system, CommandTx};
+use crate::view_native::AppPhase;
+
+const OWNER: MenuProviderId = MenuProviderId("native-synthesis");
+
+/// How long a sent request blocks another one without an answer. The server
+/// answers within the synthesis animation; this only frees a lost answer.
+const ANSWER_WAIT_SECS: f64 = 30.0;
+
+pub struct SynthesisPlugin;
+
+impl Plugin for SynthesisPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<MenuProviders>();
+        app.world_mut()
+            .resource_mut::<MenuProviders>()
+            .register(MenuRoute::Synthesis, OWNER)
+            .expect("Synthesis requires one route owner");
+        app.init_resource::<WorldKeyClaims>()
+            .init_resource::<SynthesisRequests>()
+            .add_message::<ProviderMenuAction>()
+            .add_message::<CommandFeedbackEmitted>()
+            .add_message::<KeyboardInput>()
+            .add_message::<PadKeyEvent>()
+            .add_systems(
+                Update,
+                (
+                    publish.in_set(MenuNavigationSet::Providers),
+                    (grid_keys, history_keys)
+                        .after(handle_input_system)
+                        .before(super::text_input_system)
+                        .before(CommandFeedbackSet),
+                    (apply_actions, track)
+                        .chain()
+                        .in_set(NativeProviderMenuSet::Effects),
+                )
+                    .run_if(in_state(AppPhase::InGame)),
+            )
+            .add_systems(OnExit(AppPhase::InGame), reset);
+    }
+}
+
+/// The request in flight and the session it belongs to.
+#[derive(Resource, Default)]
+struct SynthesisRequests {
+    /// The recipe of the request without an answer, and when it was sent.
+    pending: Option<(Recipe, f64)>,
+    /// The last result receipt this owner has read.
+    receipt: u64,
+    /// The character and zone the selections were made in.
+    context: Option<(Option<u32>, u64)>,
+}
+
+fn reset(
+    mut providers: ResMut<MenuProviders>,
+    mut requests: ResMut<SynthesisRequests>,
+    screen: Option<ResMut<SynthesisScreen>>,
+) {
+    providers.clear_route(MenuRoute::Synthesis);
+    *requests = SynthesisRequests::default();
+    if let Some(mut screen) = screen {
+        *screen = SynthesisScreen::default();
+    }
+}
+
+fn ready(snapshot: &SceneSnapshot) -> bool {
+    snapshot.stage == Stage::InZone
+        && snapshot.self_char_id.is_some_and(|id| id != 0)
+        && snapshot.inventory_initial_load_complete
+}
+
+fn row(id: u64, label: &str, help: &str, action: MenuRowAction) -> MenuProviderRow {
+    MenuProviderRow {
+        id: MenuRowId(id),
+        label: label.into(),
+        help: help.into(),
+        enabled: true,
+        action,
+    }
+}
+
+fn page(
+    title: &str,
+    rows: Vec<MenuProviderRow>,
+    vertical: MenuVerticalPolicy,
+    surface: MenuSurface,
+    counter: Option<(usize, usize)>,
+) -> MenuPageContent {
+    MenuPageContent {
+        title: title.into(),
+        rows,
+        vertical,
+        presentation: MenuPresentation {
+            surface,
+            retain_root_backdrop: false,
+            counter,
+        },
+    }
+}
+
+fn item_name(item_no: u16) -> String {
+    ffxi_vocab::item_names::lookup(item_no)
+        .map(str::to_string)
+        .unwrap_or_else(|| format!("Item #{item_no}"))
+}
+
+/// Every page of the route, the side menu first.
+fn pages(screen: &SynthesisScreen) -> Vec<(MenuPageId, MenuPageContent)> {
+    let side = vec![
+        row(
+            0,
+            CRYSTAL_SYNTHESIS,
+            CRYSTAL_SYNTHESIS_HELP,
+            MenuRowAction::OpenPage(SynthesisPage::Crystals.id()),
+        ),
+        row(
+            1,
+            HISTORY,
+            HISTORY_HELP,
+            MenuRowAction::OpenPage(SynthesisPage::History.id()),
+        ),
+    ];
+    let crystals: Vec<MenuProviderRow> = screen
+        .crystals()
+        .iter()
+        .map(|crystal| {
+            row(
+                crystal.index.into(),
+                &item_name(crystal.item_no),
+                CRYSTALS_HELP,
+                MenuRowAction::Domain(MenuActionId(crystal.index.into())),
+            )
+        })
+        .collect();
+    let counter = Some((crystals.len(), screen.capacity));
+    // The window draws its own cursor; the one row carries the help line.
+    let (grid_title, grid_help) = screen.grid.as_ref().map_or(
+        (MENU_TITLE, kuluu_render::hud::synthesis::GRID_HELP),
+        |grid| grid.help(),
+    );
+    let grid = vec![row(0, "", grid_help, MenuRowAction::ReadOnly)];
+    let history_help = screen.history_help();
+    let history: Vec<MenuProviderRow> = if screen.history.is_empty() {
+        vec![row(
+            0,
+            "",
+            history_help,
+            MenuRowAction::Domain(MenuActionId(0)),
+        )]
+    } else {
+        screen
+            .history
+            .iter()
+            .enumerate()
+            .map(|(slot, recipe)| {
+                row(
+                    slot as u64,
+                    &item_name(recipe.product),
+                    history_help,
+                    MenuRowAction::Domain(MenuActionId(slot as u64)),
+                )
+            })
+            .collect()
+    };
+    vec![
+        (
+            SynthesisPage::Root.id(),
+            page(
+                MENU_TITLE,
+                side,
+                MenuVerticalPolicy::Wrap,
+                MenuSurface::Generic,
+                None,
+            ),
+        ),
+        (
+            SynthesisPage::Crystals.id(),
+            page(
+                ITEMS_TITLE,
+                crystals,
+                MenuVerticalPolicy::Clamp,
+                MenuSurface::FeatureOwned,
+                counter,
+            ),
+        ),
+        (
+            SynthesisPage::Grid.id(),
+            page(
+                grid_title,
+                grid,
+                MenuVerticalPolicy::Clamp,
+                MenuSurface::FeatureOwned,
+                None,
+            ),
+        ),
+        (
+            SynthesisPage::History.id(),
+            page(
+                MENU_TITLE,
+                history,
+                MenuVerticalPolicy::Clamp,
+                MenuSurface::FeatureOwned,
+                None,
+            ),
+        ),
+    ]
+}
+
+fn publish(
+    scene: Option<Res<SceneState>>,
+    input: Option<Res<ProviderMenuInputAvailable>>,
+    presenter: Option<Res<SynthesisPresentationReady>>,
+    mut screen: Option<ResMut<SynthesisScreen>>,
+    mut providers: ResMut<MenuProviders>,
+) {
+    let snapshot = scene
+        .as_ref()
+        .map(|scene| &scene.snapshot)
+        .filter(|snapshot| ready(snapshot))
+        .filter(|_| input.is_some() && presenter.is_some());
+    let (Some(snapshot), Some(screen)) = (snapshot, screen.as_deref_mut()) else {
+        providers.clear_route(MenuRoute::Synthesis);
+        return;
+    };
+    let rows = bag_rows(snapshot);
+    if screen.rows != rows {
+        screen.rows = rows;
+    }
+    let capacity = snapshot
+        .container(0)
+        .map_or(0, |bag| usize::from(bag.capacity));
+    if screen.capacity != capacity {
+        screen.capacity = capacity;
+    }
+    for (page, content) in pages(screen) {
+        providers
+            .publish_presented(MenuRoute::Synthesis, OWNER, page, content)
+            .expect("Synthesis owns its pages");
+    }
+}
+
+/// Enter on a crystal opens the Synthesis window on it. Enter on a History
+/// row moves the cursor to OK, dim or not.
+fn apply_actions(
+    mut actions: MessageReader<ProviderMenuAction>,
+    providers: Res<MenuProviders>,
+    mut mode: Option<ResMut<InputMode>>,
+    mut screen: Option<ResMut<SynthesisScreen>>,
+) {
+    for action in actions.read() {
+        let page = action.selection.projection.page;
+        if action.selection.projection.route != MenuRoute::Synthesis
+            || providers.resolve(action.selection).is_err()
+        {
+            continue;
+        }
+        let Some(screen) = screen.as_deref_mut() else {
+            continue;
+        };
+        if page == SynthesisPage::Crystals.id() {
+            let Some(crystal) = screen
+                .crystals()
+                .into_iter()
+                .find(|crystal| u64::from(crystal.index) == action.action.0)
+            else {
+                continue;
+            };
+            screen.grid = Some(SynthesisGrid::open(crystal));
+            if let Some(InputMode::Menu(stack)) = mode.as_deref_mut() {
+                stack.push(SynthesisPage::Grid.kind());
+            }
+        } else if page == SynthesisPage::History.id() {
+            screen.history_focus = Some(GridFocus::Ok);
+        }
+    }
+}
+
+/// Clears what no longer applies: a closed window's selections, all
+/// selections after a zone change or a new character, and the request lock
+/// once its answer arrives. Each new success adds its recipe to History.
+fn track(
+    scene: Option<Res<SceneState>>,
+    time: Option<Res<Time>>,
+    mut mode: Option<ResMut<InputMode>>,
+    mut requests: ResMut<SynthesisRequests>,
+    mut screen: Option<ResMut<SynthesisScreen>>,
+) {
+    let Some(screen) = screen.as_deref_mut() else {
+        return;
+    };
+    let snapshot = scene.as_ref().map(|scene| &scene.snapshot);
+    let context = snapshot.map(|snapshot| (snapshot.self_char_id, snapshot.zone_generation));
+    if requests.context != context {
+        let new_character = requests
+            .context
+            .is_some_and(|(character, _)| context.is_none_or(|(now, _)| now != character));
+        requests.context = context;
+        requests.pending = None;
+        screen.grid = None;
+        screen.history_focus = None;
+        if new_character {
+            screen.history.clear();
+        }
+    }
+    if let Some(result) = snapshot.and_then(|snapshot| snapshot.synthesis_result) {
+        if result.receipt != requests.receipt {
+            requests.receipt = result.receipt;
+            let sent = requests.pending.take().map(|(recipe, _)| recipe);
+            if result.result == 0 && result.item_no != 0 {
+                let recipe = if result.crystal != 0 {
+                    Some(Recipe {
+                        product: result.item_no,
+                        crystal: result.crystal,
+                        materials: result.materials,
+                    })
+                } else {
+                    sent.map(|recipe| Recipe {
+                        product: result.item_no,
+                        ..recipe
+                    })
+                };
+                if let Some(recipe) = recipe {
+                    record_history(&mut screen.history, recipe);
+                }
+            }
+        }
+    }
+    let now = time.map_or(0.0, |time| time.elapsed_secs_f64());
+    if requests
+        .pending
+        .is_some_and(|(_, sent)| now - sent > ANSWER_WAIT_SECS)
+    {
+        requests.pending = None;
+    }
+    let page = SynthesisPage::current(mode.as_deref()).map(|(page, _)| page);
+    if page != Some(SynthesisPage::History) {
+        screen.history_focus = None;
+    }
+    if page == Some(SynthesisPage::Grid) && screen.grid.is_none() {
+        if let Some(InputMode::Menu(stack)) = mode.as_deref_mut() {
+            stack.pop();
+        }
+    } else if page != Some(SynthesisPage::Grid) {
+        screen.grid = None;
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum NavKey {
+    Up,
+    Down,
+    Left,
+    Right,
+    Confirm,
+    Cancel,
+}
+
+fn nav_key(key: &Key, bindings: Option<&Bindings>) -> Option<NavKey> {
+    let bindings = bindings?;
+    [
+        (Action::NavUp, NavKey::Up),
+        (Action::NavDown, NavKey::Down),
+        (Action::NavLeft, NavKey::Left),
+        (Action::NavRight, NavKey::Right),
+        (Action::NavConfirm, NavKey::Confirm),
+        (Action::NavCancel, NavKey::Cancel),
+    ]
+    .into_iter()
+    .find(|(action, _)| bindings.matches_logical(*action, key))
+    .map(|(_, nav)| nav)
+}
+
+fn pressed_keys(events: &mut KeyEventStreams) -> Vec<Key> {
+    events
+        .keyboard
+        .read()
+        .chain(events.pad.read().map(|event| &event.0))
+        .filter(|event| event.state == bevy::input::ButtonState::Pressed)
+        .map(|event| event.logical_key.clone())
+        .collect()
+}
+
+/// What one key in the Synthesis window asks of the route owner.
+#[derive(Clone, Debug, PartialEq, Eq)]
+enum GridOutcome {
+    Stay,
+    /// Enter on Cancel: back to the crystal list.
+    Close,
+    /// Enter on OK with nothing placed.
+    Empty,
+    /// Enter on OK with materials.
+    Send {
+        crystal: BagRow,
+        materials: Vec<(u16, u8)>,
+    },
+}
+
+/// One key in the Synthesis window (docs/synthesis-observations.md "Menu
+/// flow", steps 4 to 8). Escape in the material list returns the hand to its
+/// slot; the reference behaviour there is not observed.
+fn press_grid(grid: &mut SynthesisGrid, rows: &[BagRow], key: NavKey) -> GridOutcome {
+    if grid.picker.is_some() {
+        match key {
+            NavKey::Up | NavKey::Down => grid.picker_step(rows.len(), key == NavKey::Down),
+            NavKey::Left | NavKey::Right => grid.picker_page(rows.len(), key == NavKey::Right),
+            NavKey::Confirm => grid.picker_confirm(rows),
+            NavKey::Cancel => grid.picker = None,
+        }
+        return GridOutcome::Stay;
+    }
+    match key {
+        NavKey::Up => grid.focus = grid.focus.up(),
+        NavKey::Down => grid.focus = grid.focus.down(),
+        NavKey::Left => grid.focus = grid.focus.left(),
+        NavKey::Right => grid.focus = grid.focus.right(),
+        NavKey::Cancel => grid.focus = GridFocus::Cancel,
+        NavKey::Confirm => match grid.focus {
+            GridFocus::Slot(_) => grid.open_picker(),
+            GridFocus::Cancel => return GridOutcome::Close,
+            GridFocus::Ok => {
+                let materials = grid.materials();
+                if materials.is_empty() {
+                    return GridOutcome::Empty;
+                }
+                return GridOutcome::Send {
+                    crystal: grid.crystal,
+                    materials,
+                };
+            }
+        },
+    }
+    GridOutcome::Stay
+}
+
+/// OK closes every synthesis window to Commands, with Synthesis selected.
+fn close_to_commands(mode: Option<&mut InputMode>) {
+    if let Some(InputMode::Menu(stack)) = mode {
+        while stack.levels.len() > 1 {
+            stack.pop();
+        }
+    }
+}
+
+/// Sends one request unless one is waiting for its answer.
+fn send(
+    command: Option<&CommandTx>,
+    requests: &mut SynthesisRequests,
+    now: f64,
+    crystal: BagRow,
+    materials: Vec<(u16, u8)>,
+) -> bool {
+    if requests.pending.is_some() {
+        return false;
+    }
+    let mut recipe = Recipe {
+        product: 0,
+        crystal: crystal.item_no,
+        materials: [0; SLOTS],
+    };
+    for (slot, &(item_no, _)) in materials.iter().take(SLOTS).enumerate() {
+        recipe.materials[slot] = item_no;
+    }
+    let Some(command) = command else {
+        return false;
+    };
+    let request = AgentCommand::Synthesize {
+        crystal: crystal.item_no,
+        crystal_index: crystal.index,
+        materials,
+    };
+    if command.0.try_send(request).is_err() {
+        return false;
+    }
+    requests.pending = Some((recipe, now));
+    true
+}
+
+/// The keys pressed this frame, their bindings and the claims that keep
+/// them from the shared handlers.
+#[derive(SystemParam)]
+struct RouteKeys<'w, 's> {
+    events: KeyEventStreams<'w, 's>,
+    bindings: Option<Res<'w, Bindings>>,
+    claims: ResMut<'w, WorldKeyClaims>,
+}
+
+/// What a synthesis request needs: the session channel, the clock and the
+/// request lock.
+#[derive(SystemParam)]
+struct RequestSender<'w> {
+    command: Option<Res<'w, CommandTx>>,
+    time: Option<Res<'w, Time>>,
+    requests: ResMut<'w, SynthesisRequests>,
+}
+
+/// Owns every key while the Synthesis window is open.
+fn grid_keys(
+    keys: RouteKeys,
+    sender: RequestSender,
+    mut mode: Option<ResMut<InputMode>>,
+    mut feedback: MessageWriter<CommandFeedbackEmitted>,
+    mut screen: Option<ResMut<SynthesisScreen>>,
+) {
+    let RouteKeys {
+        mut events,
+        bindings,
+        mut claims,
+    } = keys;
+    let RequestSender {
+        command,
+        time,
+        mut requests,
+    } = sender;
+    let keys = pressed_keys(&mut events);
+    let Some(screen) = screen.as_deref_mut() else {
+        return;
+    };
+    let now = time.map_or(0.0, |time| time.elapsed_secs_f64());
+    for key in keys {
+        if !matches!(
+            SynthesisPage::current(mode.as_deref()),
+            Some((SynthesisPage::Grid, _))
+        ) {
+            break;
+        }
+        let Some(grid) = screen.grid.as_mut() else {
+            break;
+        };
+        claims.claim(&key);
+        let Some(nav) = nav_key(&key, bindings.as_deref()) else {
+            continue;
+        };
+        match press_grid(grid, &screen.rows, nav) {
+            GridOutcome::Stay => {}
+            GridOutcome::Close => {
+                screen.grid = None;
+                if let Some(InputMode::Menu(stack)) = mode.as_deref_mut() {
+                    stack.pop();
+                }
+            }
+            GridOutcome::Empty => {
+                feedback.write(CommandFeedbackEmitted(CommandFeedback::game_message(
+                    MessageResource::Refusals,
+                    ffxi_dat::xistring::refusal_text::NO_SYNTHESIS_MATERIALS as u16,
+                )));
+            }
+            GridOutcome::Send { crystal, materials } => {
+                if send(command.as_deref(), &mut requests, now, crystal, materials) {
+                    screen.grid = None;
+                    close_to_commands(mode.as_deref_mut());
+                }
+            }
+        }
+    }
+}
+
+/// Owns every key while the History window's cursor is on OK or Cancel.
+/// Enter on a dim OK does nothing; the reference answer is not observed.
+fn history_keys(
+    keys: RouteKeys,
+    sender: RequestSender,
+    mut mode: Option<ResMut<InputMode>>,
+    mut screen: Option<ResMut<SynthesisScreen>>,
+) {
+    let RouteKeys {
+        mut events,
+        bindings,
+        mut claims,
+    } = keys;
+    let RequestSender {
+        command,
+        time,
+        mut requests,
+    } = sender;
+    let keys = pressed_keys(&mut events);
+    let Some(screen) = screen.as_deref_mut() else {
+        return;
+    };
+    let now = time.map_or(0.0, |time| time.elapsed_secs_f64());
+    for key in keys {
+        let Some((SynthesisPage::History, cursor)) = SynthesisPage::current(mode.as_deref()) else {
+            break;
+        };
+        let Some(focus) = screen.history_focus else {
+            break;
+        };
+        claims.claim(&key);
+        let Some(nav) = nav_key(&key, bindings.as_deref()) else {
+            continue;
+        };
+        match (focus, nav) {
+            (GridFocus::Ok, NavKey::Down) | (_, NavKey::Cancel) => {
+                screen.history_focus = Some(GridFocus::Cancel);
+            }
+            (GridFocus::Cancel, NavKey::Up) => screen.history_focus = Some(GridFocus::Ok),
+            (GridFocus::Cancel, NavKey::Confirm) => screen.history_focus = None,
+            (GridFocus::Ok, NavKey::Confirm) => {
+                let Some(recipe) = screen.history.get(cursor) else {
+                    continue;
+                };
+                let supply = plan(recipe, &screen.rows);
+                let (true, Some(index)) = (supply.ready(), supply.crystal) else {
+                    continue;
+                };
+                let crystal = BagRow {
+                    index,
+                    item_no: recipe.crystal,
+                    quantity: 1,
+                    locked: false,
+                };
+                if send(
+                    command.as_deref(),
+                    &mut requests,
+                    now,
+                    crystal,
+                    supply.request_materials(),
+                ) {
+                    screen.history_focus = None;
+                    close_to_commands(mode.as_deref_mut());
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use kuluu_render::hud::menu_navigation::MenuRowSelection;
+    use kuluu_render::input_mode::MenuStack;
+    use kuluu_render::MenuKind;
+    use kuluu_snapshot::{ContainerView, InventoryItem, SynthesisResult};
+
+    const WIND: u16 = 4098;
+    const LOG: u16 = 688;
+    const LUMBER: u16 = 705;
+
+    fn item(index: u8, item_no: u16, locked: bool) -> InventoryItem {
+        InventoryItem {
+            container: 0,
+            index,
+            item_no,
+            quantity: 1,
+            locked,
+            unselectable: false,
+            charges_remaining: None,
+            next_use_vana_ts: None,
+            use_delay_end_vana_ts: None,
+            ready: None,
+            bazaar_price: 0,
+        }
+    }
+
+    fn scene() -> SceneState {
+        let mut scene = SceneState::default();
+        scene.snapshot.stage = Stage::InZone;
+        scene.snapshot.self_char_id = Some(9);
+        scene.snapshot.inventory_initial_load_complete = true;
+        scene.snapshot.containers = vec![ContainerView {
+            id: 0,
+            capacity: 30,
+            items: vec![
+                item(1, 16534, true),
+                item(7, WIND, false),
+                item(8, LOG, false),
+            ],
+        }];
+        scene
+    }
+
+    fn fixture() -> (App, tokio::sync::mpsc::Receiver<AgentCommand>) {
+        let (tx, rx) = tokio::sync::mpsc::channel(32);
+        let mut app = App::new();
+        app.add_plugins(bevy::state::app::StatesPlugin)
+            .init_state::<AppPhase>();
+        app.world_mut()
+            .resource_mut::<NextState<AppPhase>>()
+            .set(AppPhase::InGame);
+        app.insert_resource(scene())
+            .insert_resource(ProviderMenuInputAvailable)
+            .insert_resource(CommandTx(tx))
+            .insert_resource(InputMode::World)
+            .insert_resource(Bindings::default())
+            .insert_resource(SynthesisPresentationReady)
+            .init_resource::<SynthesisScreen>()
+            .add_plugins(SynthesisPlugin);
+        app.update();
+        app.update();
+        (app, rx)
+    }
+
+    fn open(app: &mut App, pages: &[SynthesisPage]) {
+        let mut stack = MenuStack::root();
+        for page in pages {
+            stack.push(page.kind());
+        }
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack);
+    }
+
+    fn page_now(app: &App) -> Option<SynthesisPage> {
+        SynthesisPage::current(Some(app.world().resource::<InputMode>())).map(|(page, _)| page)
+    }
+
+    fn press(app: &mut App, key: Key) {
+        app.world_mut().write_message(KeyboardInput {
+            key_code: KeyCode::KeyA,
+            logical_key: key,
+            state: bevy::input::ButtonState::Pressed,
+            text: None,
+            repeat: false,
+            window: Entity::PLACEHOLDER,
+        });
+        app.update();
+    }
+
+    fn choose_crystal(app: &mut App) {
+        open(app, &[SynthesisPage::Root, SynthesisPage::Crystals]);
+        app.update();
+        let key = app
+            .world()
+            .resource::<MenuProviders>()
+            .projection(MenuRoute::Synthesis, SynthesisPage::Crystals.id())
+            .unwrap()
+            .key;
+        app.world_mut().write_message(ProviderMenuAction {
+            selection: MenuRowSelection {
+                projection: key,
+                row: MenuRowId(7),
+            },
+            action: MenuActionId(7),
+        });
+        app.update();
+    }
+
+    fn feedback_count(app: &mut App) -> usize {
+        let messages = app.world().resource::<Messages<CommandFeedbackEmitted>>();
+        messages.iter_current_update_messages().count()
+    }
+
+    #[test]
+    fn the_side_menu_and_crystal_list_carry_the_observed_rows() {
+        let (app, _) = fixture();
+        let providers = app.world().resource::<MenuProviders>();
+        let root = providers
+            .projection(MenuRoute::Synthesis, MenuPageId::ROOT)
+            .expect("side menu");
+        assert_eq!(root.title, "Synthesis");
+        assert_eq!(
+            root.rows
+                .iter()
+                .map(|row| (row.label.as_str(), row.help.as_str()))
+                .collect::<Vec<_>>(),
+            [
+                ("Crystal Synthesis", "Expend crystals and synthesize items."),
+                ("History", "View the list of previously synthesized items.")
+            ]
+        );
+        let crystals = providers
+            .projection(MenuRoute::Synthesis, SynthesisPage::Crystals.id())
+            .expect("crystal list");
+        assert_eq!(crystals.title, "Items");
+        assert_eq!(crystals.presentation.counter, Some((1, 30)));
+        assert_eq!(crystals.rows.len(), 1);
+        assert_eq!(crystals.rows[0].help, "Select an item.");
+    }
+
+    #[test]
+    fn cancel_sends_nothing_and_returns_to_the_crystal_list() {
+        let (mut app, mut rx) = fixture();
+        choose_crystal(&mut app);
+        assert_eq!(page_now(&app), Some(SynthesisPage::Grid));
+        press(&mut app, Key::Escape);
+        assert_eq!(
+            app.world()
+                .resource::<SynthesisScreen>()
+                .grid
+                .as_ref()
+                .map(|grid| grid.focus),
+            Some(GridFocus::Cancel)
+        );
+        press(&mut app, Key::Escape);
+        assert_eq!(
+            page_now(&app),
+            Some(SynthesisPage::Grid),
+            "Escape keeps Cancel"
+        );
+        press(&mut app, Key::Enter);
+        assert_eq!(page_now(&app), Some(SynthesisPage::Crystals));
+        app.update();
+        assert!(app.world().resource::<SynthesisScreen>().grid.is_none());
+        assert!(rx.try_recv().is_err());
+    }
+
+    #[test]
+    fn an_empty_grid_refuses_locally_and_keeps_the_window_on_ok() {
+        let (mut app, mut rx) = fixture();
+        choose_crystal(&mut app);
+        for _ in 0..4 {
+            press(&mut app, Key::ArrowRight);
+        }
+        app.world_mut().write_message(KeyboardInput {
+            key_code: KeyCode::Enter,
+            logical_key: Key::Enter,
+            state: bevy::input::ButtonState::Pressed,
+            text: None,
+            repeat: false,
+            window: Entity::PLACEHOLDER,
+        });
+        app.update();
+        assert_eq!(feedback_count(&mut app), 1);
+        assert_eq!(page_now(&app), Some(SynthesisPage::Grid));
+        assert_eq!(
+            app.world()
+                .resource::<SynthesisScreen>()
+                .grid
+                .as_ref()
+                .map(|grid| grid.focus),
+            Some(GridFocus::Ok)
+        );
+        assert!(rx.try_recv().is_err());
+    }
+
+    #[test]
+    fn ok_sends_one_request_and_closes_to_commands() {
+        let (mut app, mut rx) = fixture();
+        choose_crystal(&mut app);
+        // Slot 1, down the list past the dim sword and crystal to the log.
+        press(&mut app, Key::Enter);
+        press(&mut app, Key::ArrowDown);
+        press(&mut app, Key::ArrowDown);
+        press(&mut app, Key::Enter);
+        for _ in 0..4 {
+            press(&mut app, Key::ArrowRight);
+        }
+        press(&mut app, Key::Enter);
+        assert_eq!(
+            rx.try_recv().ok(),
+            Some(AgentCommand::Synthesize {
+                crystal: WIND,
+                crystal_index: 7,
+                materials: vec![(LOG, 8)],
+            })
+        );
+        assert!(rx.try_recv().is_err(), "exactly one request");
+        let mode = app.world().resource::<InputMode>();
+        let InputMode::Menu(stack) = mode else {
+            panic!("the menu closed");
+        };
+        assert_eq!(stack.levels.len(), 1);
+        assert_eq!(stack.levels[0].kind, MenuKind::Root);
+        app.update();
+        assert!(app.world().resource::<SynthesisScreen>().grid.is_none());
+
+        // The success adds the recipe to History; the inventory is untouched.
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .synthesis_result = Some(SynthesisResult {
+            result: 0,
+            grade: 0,
+            count: 1,
+            item_no: LUMBER,
+            crystal: WIND,
+            materials: [LOG, 0, 0, 0, 0, 0, 0, 0],
+            receipt: 1,
+        });
+        app.update();
+        let screen = app.world().resource::<SynthesisScreen>();
+        assert_eq!(screen.history.len(), 1);
+        assert_eq!(screen.history[0].product, LUMBER);
+        assert_eq!(screen.rows.len(), 3);
+        assert!(app
+            .world()
+            .resource::<SynthesisRequests>()
+            .pending
+            .is_none());
+    }
+
+    #[test]
+    fn history_ok_sends_the_recipe_and_a_zone_change_clears_selections() {
+        let (mut app, mut rx) = fixture();
+        app.world_mut()
+            .resource_mut::<SynthesisScreen>()
+            .history
+            .push(Recipe {
+                product: LUMBER,
+                crystal: WIND,
+                materials: [LOG, 0, 0, 0, 0, 0, 0, 0],
+            });
+        open(&mut app, &[SynthesisPage::Root, SynthesisPage::History]);
+        app.update();
+        let key = app
+            .world()
+            .resource::<MenuProviders>()
+            .projection(MenuRoute::Synthesis, SynthesisPage::History.id())
+            .unwrap()
+            .key;
+        app.world_mut().write_message(ProviderMenuAction {
+            selection: MenuRowSelection {
+                projection: key,
+                row: MenuRowId(0),
+            },
+            action: MenuActionId(0),
+        });
+        app.update();
+        assert_eq!(
+            app.world().resource::<SynthesisScreen>().history_focus,
+            Some(GridFocus::Ok)
+        );
+        press(&mut app, Key::Escape);
+        assert_eq!(
+            app.world().resource::<SynthesisScreen>().history_focus,
+            Some(GridFocus::Cancel)
+        );
+        press(&mut app, Key::ArrowUp);
+        press(&mut app, Key::Enter);
+        assert_eq!(
+            rx.try_recv().ok(),
+            Some(AgentCommand::Synthesize {
+                crystal: WIND,
+                crystal_index: 7,
+                materials: vec![(LOG, 8)],
+            })
+        );
+
+        choose_crystal(&mut app);
+        assert!(app.world().resource::<SynthesisScreen>().grid.is_some());
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .zone_generation += 1;
+        app.update();
+        assert!(app.world().resource::<SynthesisScreen>().grid.is_none());
+        assert!(app
+            .world()
+            .resource::<SynthesisRequests>()
+            .pending
+            .is_none());
+        assert_eq!(
+            app.world().resource::<SynthesisScreen>().history.len(),
+            1,
+            "History survives a zone change"
+        );
+    }
+}

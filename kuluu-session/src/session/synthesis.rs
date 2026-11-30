@@ -1,0 +1,189 @@
+//! The chat lines of a synthesis result (s2c 0x06F).
+//!
+//! The server sends a result code, the product and the broken materials; the
+//! client composes the text from install tables. The tables, entries and
+//! chat modes are in docs/synthesis-observations.md "Server results".
+
+use ffxi_dat::sysmes::SysMesParams;
+use ffxi_dat::xistring::{synthesis_result, XiStringTable, SYNTHESIS_RESULT_FILE_ID};
+use ffxi_proto::decode::CombineAnswer;
+
+use super::treasure::{chat_lines, SysMesResolver};
+use crate::state::{ChatChannel, ChatLine};
+
+/// Server result codes (docs/synthesis-observations.md).
+pub(crate) mod result {
+    pub const SUCCESS: u8 = 0x00;
+    pub const FAILED: u8 = 0x01;
+    pub const INTERRUPTED: u8 = 0x02;
+    pub const BAD_RECIPE: u8 = 0x03;
+    pub const CANCELED: u8 = 0x04;
+    pub const SKILL_TOO_LOW: u8 = 0x06;
+    pub const RARE_ITEM: u8 = 0x07;
+    pub const SUCCESS_DESYNTHESIS: u8 = 0x0C;
+    pub const INTERRUPTED_CRITICAL: u8 = 0x0E;
+}
+
+/// System-message entry of an NQ success; an HQ tier adds its grade.
+const SYNTHESIZED: usize = 160;
+const HIGHEST_GRADE: i8 = 3;
+/// System-message entry for one lost material.
+const MATERIAL_LOST: usize = 164;
+/// The reference printed every result-table line in this chat mode.
+const RESULT_CHAT_MODE: u8 = 121;
+
+/// The result-table entry that answers `code`, for the codes that have one.
+fn result_entry(code: u8) -> Option<usize> {
+    Some(match code {
+        result::FAILED => synthesis_result::FAILED,
+        result::INTERRUPTED | result::INTERRUPTED_CRITICAL => synthesis_result::INTERRUPTED,
+        result::BAD_RECIPE => synthesis_result::BAD_RECIPE,
+        result::CANCELED => synthesis_result::CANCELED,
+        result::SKILL_TOO_LOW => synthesis_result::SKILL_TOO_LOW,
+        result::RARE_ITEM => synthesis_result::RARE_ITEM,
+        _ => return None,
+    })
+}
+
+/// Whether `code` reports a made product.
+pub(crate) fn is_success(code: u8) -> bool {
+    matches!(code, result::SUCCESS | result::SUCCESS_DESYNTHESIS)
+}
+
+impl SysMesResolver {
+    /// The lines of one result, in log order: the product line of a success,
+    /// or the result line followed by one line for each broken material.
+    /// A code without an installed line prints nothing.
+    pub(super) fn synthesis_lines(&mut self, answer: &CombineAnswer) -> Vec<ChatLine> {
+        if is_success(answer.result) {
+            let entry =
+                SYNTHESIZED + usize::try_from(answer.grade.clamp(0, HIGHEST_GRADE)).unwrap_or(0);
+            return self.product_line(entry, answer.item_no, answer.count);
+        }
+        let mut lines = Vec::new();
+        if let Some(text) = result_entry(answer.result).and_then(|entry| self.result_text(entry)) {
+            lines.push(ChatLine::plain(
+                ChatChannel::GameMessage {
+                    log_mode: Some(RESULT_CHAT_MODE),
+                },
+                "",
+                text,
+            ));
+        } else {
+            tracing::debug!(
+                code = answer.result,
+                "synthesis result without an installed line"
+            );
+        }
+        for &item in answer.broken.iter().filter(|&&item| item != 0) {
+            lines.extend(self.product_line(MATERIAL_LOST, item, 1));
+        }
+        lines
+    }
+
+    fn product_line(&mut self, entry: usize, item_no: u16, count: u8) -> Vec<ChatLine> {
+        let Some(forms) = self.item_forms(item_no) else {
+            return Vec::new();
+        };
+        let mut params = SysMesParams::default();
+        params.numbers[0] = i64::from(item_no);
+        params.numbers[1] = i64::from(count);
+        forms.fill(&mut params, 0);
+        self.table()
+            .and_then(|table| table.message(entry, &params))
+            .map(|line| chat_lines(&line))
+            .unwrap_or_default()
+    }
+
+    fn result_text(&mut self, entry: usize) -> Option<String> {
+        XiStringTable::open(self.dat_root()?, SYNTHESIS_RESULT_FILE_ID)?.text(entry)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn resolver() -> Option<SysMesResolver> {
+        let root = ffxi_dat::archive::open_test_install()?;
+        Some(SysMesResolver::new(Some(std::sync::Arc::new(root))))
+    }
+
+    fn answer(code: u8, grade: i8, count: u8, item_no: u16) -> CombineAnswer {
+        CombineAnswer {
+            result: code,
+            grade,
+            count,
+            item_no,
+            broken: [0; 8],
+            crystal: 4098,
+            materials: [688, 0, 0, 0, 0, 0, 0, 0],
+        }
+    }
+
+    fn texts(lines: &[ChatLine]) -> Vec<String> {
+        lines.iter().map(|line| line.text.clone()).collect()
+    }
+
+    #[test]
+    fn the_observed_result_lines_compose_from_the_install() {
+        let Some(mut sysmes) = resolver() else {
+            return;
+        };
+        const LUMBER: u16 = 705;
+        const LOG: u16 = 688;
+        assert_eq!(
+            texts(&sysmes.synthesis_lines(&answer(result::SUCCESS, 0, 1, LUMBER))),
+            ["You synthesized a piece of arrowwood lumber."]
+        );
+        assert_eq!(
+            texts(&sysmes.synthesis_lines(&answer(result::SUCCESS, 1, 2, LUMBER))),
+            ["You synthesized 2 pieces of arrowwood lumber."]
+        );
+        let mut broke = answer(result::FAILED, 0, 0, 0);
+        broke.broken[0] = LOG;
+        let lines = sysmes.synthesis_lines(&broke);
+        assert_eq!(
+            texts(&lines),
+            [
+                "Synthesis failed. You lost the crystal you were using.",
+                "An arrowwood log was lost."
+            ]
+        );
+        assert!(lines.iter().all(|line| line.channel
+            == ChatChannel::GameMessage {
+                log_mode: Some(RESULT_CHAT_MODE)
+            }));
+        assert_eq!(
+            texts(&sysmes.synthesis_lines(&answer(result::BAD_RECIPE, 0, 0, 0))),
+            ["Synthesis canceled. That combination of materials cannot be synthesized."]
+        );
+        assert_eq!(
+            texts(&sysmes.synthesis_lines(&answer(result::SKILL_TOO_LOW, 0, 0, 0))),
+            ["Synthesis canceled. That formula is beyond your current craft skill level."]
+        );
+    }
+
+    #[test]
+    fn the_request_carries_the_crystal_and_each_material_slot() {
+        let bytes = super::super::codec::build_subpacket_combine_ask(7, 4098, 7, &[(688, 8)]);
+        assert_eq!(bytes.len(), 36);
+        let header = u16::from_le_bytes([bytes[0], bytes[1]]);
+        assert_eq!(header & 0x1FF, 0x096);
+        assert_eq!(usize::from(header >> 9) * 4, 36);
+        assert_eq!(u16::from_le_bytes([bytes[2], bytes[3]]), 7);
+        assert_eq!(bytes[4], 0);
+        assert_eq!(u16::from_le_bytes([bytes[6], bytes[7]]), 4098);
+        assert_eq!((bytes[8], bytes[9]), (7, 1));
+        assert_eq!(u16::from_le_bytes([bytes[0x0A], bytes[0x0B]]), 688);
+        assert_eq!(bytes[0x1A], 8);
+        assert!(bytes[0x0C..0x1A].iter().all(|&b| b == 0));
+        assert!(bytes[0x1B..].iter().all(|&b| b == 0));
+    }
+
+    #[test]
+    fn an_unknown_code_prints_nothing() {
+        let mut sysmes = SysMesResolver::new(None);
+        assert!(sysmes.synthesis_lines(&answer(0x0D, 0, 0, 0)).is_empty());
+    }
+}

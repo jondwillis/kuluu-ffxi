@@ -25,6 +25,9 @@ pub use trade::*;
 mod conquest;
 pub use conquest::*;
 
+mod synthesis;
+pub use synthesis::*;
+
 mod widescan;
 pub use widescan::*;
 

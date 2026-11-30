@@ -111,6 +111,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         linkshell_roster: linkshell_roster_to_wire(&s.linkshell_roster),
         conquest_world: s.conquest_world.clone(),
         conquest_points: s.conquest_points.clone(),
+        synthesis_result: s.synthesis_result,
 
         containers: project_containers(s),
         furnishings: s.furnishings.clone(),

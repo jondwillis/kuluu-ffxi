@@ -636,6 +636,12 @@ pub struct SessionState {
     #[serde(default)]
     pub conquest_receipt: u64,
 
+    /// The last crystal synthesis result of this session.
+    #[serde(default)]
+    pub synthesis_result: Option<kuluu_snapshot::SynthesisResult>,
+    #[serde(default)]
+    pub synthesis_receipt: u64,
+
     #[serde(default)]
     pub spells_known: Vec<u16>,
 
@@ -2392,6 +2398,26 @@ impl SessionState {
                 self.skill_base.clone_from(skill_base);
                 changed
             }
+            AgentEvent::SynthesisResultReceived {
+                result,
+                grade,
+                count,
+                item_no,
+                crystal,
+                materials,
+            } => {
+                self.synthesis_receipt = self.synthesis_receipt.wrapping_add(1);
+                self.synthesis_result = Some(kuluu_snapshot::SynthesisResult {
+                    result: *result,
+                    grade: *grade,
+                    count: *count,
+                    item_no: *item_no,
+                    crystal: *crystal,
+                    materials: *materials,
+                    receipt: self.synthesis_receipt,
+                });
+                true
+            }
             AgentEvent::ConquestUpdated { data } => {
                 self.conquest_receipt = self.conquest_receipt.wrapping_add(1);
                 let receipt = self.conquest_receipt;
@@ -2763,9 +2789,11 @@ impl SessionState {
                     || self.mh_guest.is_some()
                     || self.cs_mount_armed
                     || self.conquest_world.is_some()
-                    || self.conquest_points.is_some();
+                    || self.conquest_points.is_some()
+                    || self.synthesis_result.is_some();
                 self.conquest_world = None;
                 self.conquest_points = None;
+                self.synthesis_result = None;
                 self.cs_mount_armed = false;
                 self.received_self_server_status = None;
                 self.self_vitals_ready = false;
@@ -4809,6 +4837,15 @@ pub enum AgentEvent {
     ConquestUpdated {
         data: kuluu_snapshot::ConquestData,
     },
+    /// The crafter's synthesis result (s2c 0x06F).
+    SynthesisResultReceived {
+        result: u8,
+        grade: i8,
+        count: u8,
+        item_no: u16,
+        crystal: u16,
+        materials: [u16; 8],
+    },
 }
 
 pub const GROUND_CORRECTION_XY_EPSILON_YALMS: f32 = 0.05;
@@ -5273,6 +5310,15 @@ pub enum AgentCommand {
 
     /// Leave the bazaar we are browsing (c2s 0x104).
     CloseBazaar,
+
+    /// Request one crystal synthesis (c2s 0x096): the crystal's item id and
+    /// main-bag slot, then one (item id, main-bag slot) pair per filled
+    /// material slot. The server answers with s2c 0x06F.
+    Synthesize {
+        crystal: u16,
+        crystal_index: u8,
+        materials: Vec<(u16, u8)>,
+    },
 
     /// Enter the own bazaar's Set Prices list (c2s 0x10B). The server closes
     /// the bazaar to customers and accepts prices only after this.
