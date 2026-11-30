@@ -472,6 +472,10 @@ fn delivery_box_to_wire(d: &crate::state::DeliveryBoxState) -> Option<wire::Deli
                     quantity: item.quantity,
                     counterpart: item.counterpart.clone(),
                     stat: item.stat,
+                    sale: item.sale.map(|sale| wire::DeliverySale {
+                        item_no: sale.item_no,
+                        count: sale.count,
+                    }),
                 })
             })
             .collect(),

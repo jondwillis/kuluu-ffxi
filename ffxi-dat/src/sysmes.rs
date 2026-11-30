@@ -422,6 +422,146 @@ pub mod guild {
     pub const SELL: usize = 167;
 }
 
+/// Delivery box entries, measured on the game 30261102_0 table. Each prints
+/// in chat mode 121; the slot lines are two log lines, "Slot N:" and the
+/// body. docs/delivery-box-0x04b.md records the reference texts.
+pub mod delivery {
+    use super::{SysMesDat, SysMesLine, SysMesParams};
+
+    /// `Slot <n>:` / `<amount> gil, sent to you by <sender>.`
+    pub const SLOT_GIL_SENT: usize = 170;
+    /// `Slot <n>:` / `The money the buyer paid for the <item> you put on
+    /// auction, <amount> gil.`
+    pub const SLOT_AUCTION_PROCEEDS: usize = 171;
+    /// [`SLOT_AUCTION_PROCEEDS`] for a sale of more than one item:
+    /// `... for the <count> <items> you put on auction, ...`.
+    pub const SLOT_AUCTION_PROCEEDS_COUNTED: usize = 199;
+    /// `You take the <amount> gil out of <box> slot <n>.`
+    pub const TAKE_GIL: usize = 190;
+    /// `You return the <amount> gil in <box> slot <n> to its sender.`
+    pub const RETURN_GIL: usize = 192;
+    /// `You take the <item> out of <box> slot <n>.`
+    pub const TAKE_ITEM: usize = 193;
+    /// `You take the <count> <items> out of <box> slot <n>.`
+    pub const TAKE_ITEMS: usize = 194;
+    /// `You return the <item> in <box> slot <n> to its sender.`
+    pub const RETURN_ITEM: usize = 197;
+
+    /// The box name the reference printed in the take and return lines of
+    /// the Receive window ("delivery slot 3").
+    pub const BOX_NAME: &str = "delivery";
+
+    /// The log forms of an item name, as the item DAT gives them.
+    #[derive(Debug, Clone, Copy)]
+    pub struct ItemNames<'a> {
+        pub singular: &'a str,
+        pub plural: &'a str,
+    }
+
+    /// One delivery box line and its values. `slot` is the 1-based number
+    /// the line prints.
+    #[derive(Debug, Clone, Copy)]
+    pub enum DeliveryLine<'a> {
+        /// Gil a player sent, printed when the cursor reaches its slot.
+        SlotGilSent {
+            slot: u8,
+            gil: u32,
+            sender: &'a str,
+        },
+        /// Auction proceeds, printed when the cursor reaches their slot.
+        SlotAuctionProceeds {
+            slot: u8,
+            gil: u32,
+            item: ItemNames<'a>,
+            count: u16,
+        },
+        TakeGil {
+            slot: u8,
+            gil: u32,
+        },
+        ReturnGil {
+            slot: u8,
+            gil: u32,
+        },
+        TakeItem {
+            slot: u8,
+            item: ItemNames<'a>,
+            count: u32,
+        },
+        ReturnItem {
+            slot: u8,
+            item: ItemNames<'a>,
+        },
+    }
+
+    impl<'a> DeliveryLine<'a> {
+        /// The line composed from the table, or `None` without the entry.
+        pub fn compose(&self, dat: &SysMesDat) -> Option<SysMesLine> {
+            let mut params = SysMesParams::default();
+            let filled = |name: &'a str| (!name.is_empty()).then_some(name);
+            let name_item = |slot: usize, item: ItemNames<'a>, params: &mut SysMesParams<'a>| {
+                params.items[slot] = filled(item.singular);
+                params.item_plurals[slot] = filled(item.plural);
+            };
+            // Every entry reads the slot number from parameter 0; the take and
+            // return entries read the box name from text parameter 2. Amounts,
+            // counts and the item sit where each entry's codes name them.
+            let index = match *self {
+                Self::SlotGilSent { slot, gil, sender } => {
+                    params.numbers[0] = i64::from(slot);
+                    params.numbers[1] = i64::from(gil);
+                    params.strings[2] = Some(sender);
+                    SLOT_GIL_SENT
+                }
+                Self::SlotAuctionProceeds {
+                    slot,
+                    gil,
+                    item,
+                    count,
+                } => {
+                    params.numbers[0] = i64::from(slot);
+                    params.numbers[1] = i64::from(gil);
+                    params.numbers[3] = i64::from(count);
+                    name_item(2, item, &mut params);
+                    if count > 1 {
+                        SLOT_AUCTION_PROCEEDS_COUNTED
+                    } else {
+                        SLOT_AUCTION_PROCEEDS
+                    }
+                }
+                Self::TakeGil { slot, gil } | Self::ReturnGil { slot, gil } => {
+                    params.numbers[0] = i64::from(slot);
+                    params.numbers[2] = i64::from(gil);
+                    params.strings[2] = Some(BOX_NAME);
+                    if matches!(self, Self::TakeGil { .. }) {
+                        TAKE_GIL
+                    } else {
+                        RETURN_GIL
+                    }
+                }
+                Self::TakeItem { slot, item, count } => {
+                    params.numbers[0] = i64::from(slot);
+                    params.numbers[2] = i64::from(count);
+                    params.strings[2] = Some(BOX_NAME);
+                    name_item(1, item, &mut params);
+                    if count > 1 {
+                        TAKE_ITEMS
+                    } else {
+                        TAKE_ITEM
+                    }
+                }
+                Self::ReturnItem { slot, item } => {
+                    params.numbers[0] = i64::from(slot);
+                    params.strings[2] = Some(BOX_NAME);
+                    name_item(1, item, &mut params);
+                    RETURN_ITEM
+                }
+            };
+            dat.message(index, &params)
+        }
+    }
+}
+
 /// Which `[a/b]` alternative the pending `0x7F` code selects.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Alt {

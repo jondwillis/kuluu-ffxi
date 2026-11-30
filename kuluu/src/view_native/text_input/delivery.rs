@@ -21,10 +21,42 @@ impl Plugin for DeliveryUiPlugin {
                         .after(crate::view_native::input::handle_input_system)
                         .before(super::text_input_system),
                     follow_recipient_check_system.after(delivery_input_system),
+                    publish_return_question.after(delivery_input_system),
                 )
                     .run_if(in_state(AppPhase::InGame)),
             )
             .add_systems(OnExit(AppPhase::InGame), close_delivery_screen);
+    }
+}
+
+/// Shows the open Return question in the shared Yes | No window, and clears
+/// only that question when it closes.
+fn publish_return_question(
+    screen: Res<kuluu_render::hud::delivery::DeliveryScreenState>,
+    prompt: Option<ResMut<kuluu_render::hud::yes_no_prompt::YesNoPrompt>>,
+) {
+    use kuluu_render::hud::delivery::RETURN_QUESTION;
+    let Some(mut prompt) = prompt else {
+        return;
+    };
+    let want = screen
+        .return_question
+        .map(|choice| (RETURN_QUESTION.to_owned(), choice));
+    match want {
+        Some(want) => {
+            if prompt.0.as_ref() != Some(&want) {
+                prompt.0 = Some(want);
+            }
+        }
+        None => {
+            if prompt
+                .0
+                .as_ref()
+                .is_some_and(|(text, _)| text == RETURN_QUESTION)
+            {
+                prompt.0 = None;
+            }
+        }
     }
 }
 
@@ -183,6 +215,40 @@ fn handle_spinner_key(
     }
 }
 
+/// Keys for the Return question: Left and Right move between Yes and No.
+/// Yes returns the parcel; No and Escape close the question on Return.
+fn handle_return_question_key(
+    key: &Key,
+    bindings: &Bindings,
+    screen: &mut kuluu_render::hud::delivery::DeliveryScreenState,
+    send: &dyn Fn(kuluu_session::state::DeliveryBoxOp),
+) {
+    use kuluu_render::hud::delivery::{RETURN_NO, RETURN_YES};
+    let Some(choice) = screen.return_question else {
+        return;
+    };
+    if bindings.matches_logical(Action::NavLeft, key)
+        || bindings.matches_logical(Action::NavRight, key)
+    {
+        screen.return_question = Some(if choice == RETURN_YES {
+            RETURN_NO
+        } else {
+            RETURN_YES
+        });
+    } else if bindings.matches_logical(Action::NavConfirm, key) {
+        if choice == RETURN_YES {
+            send(kuluu_session::state::DeliveryBoxOp::Reject {
+                slot: screen.last_in_slot as u8,
+            });
+            screen.leave_parcel_actions();
+        } else {
+            screen.return_question = None;
+        }
+    } else if bindings.matches_logical(Action::NavCancel, key) {
+        screen.return_question = None;
+    }
+}
+
 /// Keyboard handling for the dedicated delivery screen. Reads the snapshot +
 /// `DeliveryScreenState` + deliverable inventory, drives focus/spinner/recipient
 /// entry, and emits delivery `AgentCommand`s. Mode transitions are owned by
@@ -263,6 +329,12 @@ pub(super) fn handle_delivery_key(
         return;
     }
 
+    // 2a. The Return question owns every key while it is open.
+    if screen.return_question.is_some() {
+        handle_return_question_key(key, bindings, screen, &send);
+        return;
+    }
+
     // 2b. Toggle Received/Send box (retail's in-window switch; same key as the
     // item-window bag tabs). Closes the current box and opens the other.
     if bindings.matches_logical(Action::SelectActiveWindow, key) {
@@ -303,12 +375,14 @@ pub(super) fn handle_delivery_key(
         return;
     }
     // Esc unwinds one level: the item list to the slot it was entered from,
-    // Take/Return to the grid. The Send grid
+    // Take/Drop/Return to the grid. The Send grid
     // returns to the Recipient field, and the Recipient pane closes the box.
     // The Receive grid closes it.
     if bindings.matches_logical(Action::NavCancel, key) {
         match screen.focus {
-            DeliveryFocus::TakeBtn | DeliveryFocus::RejectBtn => screen.leave_parcel_actions(),
+            DeliveryFocus::TakeBtn | DeliveryFocus::DropBtn | DeliveryFocus::RejectBtn => {
+                screen.leave_parcel_actions()
+            }
             DeliveryFocus::InvRow(_) => screen.leave_item_list(),
             DeliveryFocus::Slot(_)
             | DeliveryFocus::Gil
@@ -456,12 +530,11 @@ pub(super) fn handle_delivery_key(
             });
             screen.leave_parcel_actions();
         }
-        DeliveryFocus::RejectBtn => {
-            send(kuluu_session::state::DeliveryBoxOp::Reject {
-                slot: screen.last_in_slot as u8,
-            });
-            screen.leave_parcel_actions();
-        }
+        // Not observed: what Drop does.
+        DeliveryFocus::DropBtn => {}
+        // The reference asks before it returns the parcel. Enter on a
+        // dimmed Return was not observed; it asks the same question.
+        DeliveryFocus::RejectBtn => screen.ask_return(),
     }
 }
 
@@ -895,6 +968,94 @@ mod plugin_tests {
         let screen = app.world().resource::<DeliveryScreenState>();
         assert_eq!(screen.focus, DeliveryFocus::Recipient);
         assert!(screen.recipient_buf.is_none(), "the name is not reopened");
+    }
+
+    fn open_incoming_box_with_a_parcel(app: &mut App) {
+        let mut slots = vec![None; 8];
+        slots[2] = Some(kuluu_snapshot::DeliverySlot {
+            item_no: 4148,
+            quantity: 1,
+            counterpart: Some("Shadecheck".into()),
+            ..Default::default()
+        });
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .delivery_box = Some(kuluu_snapshot::DeliveryBoxState {
+            box_no: kuluu_snapshot::DeliveryBoxNo::Incoming,
+            slots,
+            ..Default::default()
+        });
+        app.update();
+    }
+
+    /// The Receive buttons: Right steps Take, Drop, Return and wraps; Up and
+    /// Down stay; Drop does nothing on Enter; Escape returns to the slot.
+    #[test]
+    fn the_receive_buttons_cycle_without_an_exit() {
+        use kuluu_render::hud::delivery::DeliveryFocus;
+        let (mut app, mut rx) = app(true);
+        open_incoming_box_with_a_parcel(&mut app);
+        let focus = |app: &App| app.world().resource::<DeliveryScreenState>().focus;
+        app.world_mut().resource_mut::<DeliveryScreenState>().focus = DeliveryFocus::Slot(2);
+        press(&mut app, Key::Enter);
+        assert_eq!(focus(&app), DeliveryFocus::TakeBtn);
+        for want in [
+            DeliveryFocus::DropBtn,
+            DeliveryFocus::RejectBtn,
+            DeliveryFocus::TakeBtn,
+            DeliveryFocus::DropBtn,
+        ] {
+            press(&mut app, Key::ArrowRight);
+            assert_eq!(focus(&app), want);
+        }
+        press(&mut app, Key::ArrowUp);
+        press(&mut app, Key::ArrowDown);
+        assert_eq!(focus(&app), DeliveryFocus::DropBtn);
+        press(&mut app, Key::Enter);
+        assert!(drain(&mut rx).is_empty(), "Drop has no observed action");
+        press(&mut app, Key::Escape);
+        assert_eq!(focus(&app), DeliveryFocus::Slot(2));
+    }
+
+    /// Enter on Return asks with No highlighted; No sends nothing, Yes sends
+    /// the Reject and returns the cursor to the slot. The question shows in
+    /// the shared Yes | No window only while it is open.
+    #[test]
+    fn return_asks_before_it_sends() {
+        use kuluu_render::hud::delivery::{DeliveryFocus, RETURN_NO, RETURN_QUESTION, RETURN_YES};
+        use kuluu_render::hud::yes_no_prompt::YesNoPrompt;
+        let (mut app, mut rx) = app(true);
+        app.init_resource::<YesNoPrompt>();
+        open_incoming_box_with_a_parcel(&mut app);
+        let screen = |app: &App| app.world().resource::<DeliveryScreenState>().clone();
+        let prompt = |app: &App| app.world().resource::<YesNoPrompt>().0.clone();
+        {
+            let mut s = app.world_mut().resource_mut::<DeliveryScreenState>();
+            s.last_in_slot = 2;
+            s.focus = DeliveryFocus::RejectBtn;
+        }
+        press(&mut app, Key::Enter);
+        assert_eq!(screen(&app).return_question, Some(RETURN_NO));
+        assert_eq!(prompt(&app), Some((RETURN_QUESTION.to_owned(), RETURN_NO)));
+        press(&mut app, Key::Enter);
+        assert!(drain(&mut rx).is_empty(), "No returns nothing");
+        assert_eq!(screen(&app).return_question, None);
+        assert_eq!(screen(&app).focus, DeliveryFocus::RejectBtn);
+        assert_eq!(prompt(&app), None);
+
+        press(&mut app, Key::Enter);
+        press(&mut app, Key::ArrowLeft);
+        assert_eq!(screen(&app).return_question, Some(RETURN_YES));
+        press(&mut app, Key::Enter);
+        assert!(matches!(
+            drain(&mut rx).as_slice(),
+            [AgentCommand::DeliveryBox {
+                op: kuluu_session::state::DeliveryBoxOp::Reject { slot: 2 }
+            }]
+        ));
+        assert_eq!(screen(&app).focus, DeliveryFocus::Slot(2));
+        assert_eq!(prompt(&app), None);
     }
 
     #[test]

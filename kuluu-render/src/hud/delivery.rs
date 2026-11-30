@@ -15,6 +15,9 @@ use crate::hud::detail_badges::DetailBadges;
 use crate::hud::digit_spinner::{self, DigitSpinner, SpinnerSlot, SpinnerUnit};
 use crate::hud::list_view::{self, ListViewport, LIST_ROWS};
 
+mod notice;
+pub use notice::{slot_notice, DeliveryMessageTable, DeliverySlotAnnouncer, DeliverySlotNotice};
+
 /// Retail lays the 8 outgoing/incoming slots out 4 across, 2 down.
 pub const GRID_COLS: usize = 4;
 pub const GRID_ROWS: usize = 2;
@@ -46,6 +49,9 @@ pub enum DeliveryFocus {
     Exit,
     /// Take the focused incoming parcel (Accept→Get).
     TakeBtn,
+    /// The Receive window's Drop button. It takes the cursor and shows its
+    /// help; its action was not observed, so Enter on it does nothing.
+    DropBtn,
     /// Return the focused incoming parcel to its sender.
     RejectBtn,
 }
@@ -60,7 +66,8 @@ impl Default for DeliveryFocus {
 /// with no recipient: the Recipient pane, and the grid with its empty slots,
 /// OK and Cancel.
 /// Send box with a confirmed recipient: an empty slot.
-/// Receive box: an empty slot.
+/// Receive box: every slot and each of Take, Drop and Return. The bar stays
+/// drawn but empty while the Return question is open.
 /// `None` for every other state.
 pub fn help_bar_content(
     state: &DeliveryScreenState,
@@ -72,16 +79,19 @@ pub fn help_bar_content(
     }
     let empty = |slot: usize| delivery_box.slots.get(slot).is_some_and(Option::is_none);
     if delivery_box.box_no == DeliveryBoxNo::Incoming {
-        return match state.focus {
-            // The reference keeps this title on filled slots too; only the
-            // Take button changes the hint. No text was recorded for Drop
-            // (Return) or Exit, so those stay empty.
-            DeliveryFocus::Slot(_) => {
-                Some(("Delivery Box", "Select an item from the delivery box."))
-            }
-            DeliveryFocus::TakeBtn => Some(("Delivery Box", "Take item out of delivery box.")),
-            _ => None,
+        if state.return_question.is_some() {
+            return Some(("", ""));
+        }
+        // The title stays "Delivery Box" on every slot and button. A dimmed
+        // Return keeps its help.
+        let hint = match state.focus {
+            DeliveryFocus::Slot(_) => "Select an item from the delivery box.",
+            DeliveryFocus::TakeBtn => "Take item out of delivery box.",
+            DeliveryFocus::DropBtn => "Dispose of item from delivery box.",
+            DeliveryFocus::RejectBtn => "Return item to sender.",
+            _ => return None,
         };
+        return Some(("Delivery Box", hint));
     }
     let no_recipient = !matches!(delivery_box.recipient_status, RecipientStatus::Ok { .. });
     match state.focus {
@@ -126,6 +136,21 @@ const CANCEL_DELIVERY_HELP: (&str, &str) = (
 /// with no recipient.
 pub const CANCEL_DELIVERY_MODE_LINE: &str = "Entering cancel delivery mode.";
 
+/// The question Enter on Return asks, in the shared Yes | No window.
+pub const RETURN_QUESTION: &str = "Return this item to sender?";
+/// [`DeliveryScreenState::return_question`] choices.
+pub const RETURN_YES: usize = 0;
+pub const RETURN_NO: usize = 1;
+
+/// The only auction-house sender name observed. The reference dims Return
+/// for it and words its gil as auction proceeds. Whether another name, or
+/// only a prefix, gets the same treatment is not established.
+pub const AUCTION_HOUSE_SENDER: &str = "AH-Jeuno";
+
+fn auction_house_sender(name: Option<&str>) -> bool {
+    name == Some(AUCTION_HOUSE_SENDER)
+}
+
 /// Draws the delivery box window and projects the deliverable inventory.
 /// The delivery input owner drives [`DeliveryScreenState`]; this plugin reads
 /// it. Without this plugin no delivery window spawns.
@@ -149,10 +174,24 @@ impl Plugin for DeliveryPresentationPlugin {
         }
         app.init_resource::<DeliveryScreenState>()
             .init_resource::<DeliveryInventory>()
-            .add_systems(self.spawn_schedule, spawn_delivery_screen)
+            .init_resource::<DeliverySlotAnnouncer>()
+            .init_resource::<DeliveryMessageTable>()
+            .add_systems(
+                self.spawn_schedule,
+                (spawn_delivery_screen, spawn_chooser_cover),
+            )
             .add_systems(
                 Update,
-                (rebuild_delivery_inventory, update_delivery_screen).chain(),
+                (
+                    (
+                        rebuild_delivery_inventory,
+                        update_delivery_screen,
+                        update_return_veil,
+                    )
+                        .chain(),
+                    notice::announce_slot_notices,
+                    cover_compass_for_chooser,
+                ),
             );
     }
 }
@@ -182,6 +221,9 @@ pub struct DeliveryScreenState {
     pub last_out_slot: usize,
     pub last_in_slot: usize,
     pub last_inv_row: usize,
+    /// The highlighted choice of the open "Return this item to sender?"
+    /// question: 0 = Yes, 1 = No. `None` while no question is open.
+    pub return_question: Option<usize>,
 }
 
 /// A recipient check in flight.
@@ -235,11 +277,18 @@ impl DeliveryScreenState {
         self.focus = DeliveryFocus::Slot(clamp_slot(self.pick_slot.take().unwrap_or(0)));
     }
 
-    /// Back to the grid cell the Take/Return buttons were acting on. Both
-    /// actions consume the parcel, so staying on the button would leave the
-    /// cursor on a control aimed at an empty slot.
+    /// Back to the grid cell the Take/Drop/Return buttons were acting on.
+    /// Take and Return consume the parcel, so staying on the button would
+    /// leave the cursor on a control aimed at an empty slot.
     pub fn leave_parcel_actions(&mut self) {
+        self.return_question = None;
         self.focus = DeliveryFocus::Slot(clamp_slot(self.last_in_slot));
+    }
+
+    /// Enter on Return asks "Return this item to sender?" with No
+    /// highlighted, as the reference does.
+    pub fn ask_return(&mut self) {
+        self.return_question = Some(RETURN_NO);
     }
 
     /// Escape out of the Send grid, back to the Recipient field. The grid
@@ -425,8 +474,8 @@ pub fn focus_down(state: &mut DeliveryScreenState, ctx: &DeliveryCtx) {
 }
 
 /// Move focus left: one grid cell, a button back to the grid's last column or
-/// to its neighbour, or a page back inside the item list. Take and Return
-/// wrap. Arrows stay within one surface: grid or list, not both.
+/// to its neighbour, or a page back inside the item list. Take, Drop and
+/// Return wrap. Arrows stay within one surface: grid or list, not both.
 pub fn focus_left(state: &mut DeliveryScreenState, ctx: &DeliveryCtx) {
     state.remember(ctx.box_no);
     state.focus = match state.focus {
@@ -435,8 +484,10 @@ pub fn focus_left(state: &mut DeliveryScreenState, ctx: &DeliveryCtx) {
         DeliveryFocus::GridCancel => DeliveryFocus::Slot(GRID_SLOTS - 1),
         DeliveryFocus::InvRow(i) => page_list(state, i, ctx.inv_len, false),
         DeliveryFocus::Exit if ctx.outgoing() => DeliveryFocus::RecipientOk,
-        DeliveryFocus::RejectBtn => DeliveryFocus::TakeBtn,
+        // The reverse of the observed Right cycle; Left was not observed.
         DeliveryFocus::TakeBtn => DeliveryFocus::RejectBtn,
+        DeliveryFocus::DropBtn => DeliveryFocus::TakeBtn,
+        DeliveryFocus::RejectBtn => DeliveryFocus::DropBtn,
         other => other,
     };
 }
@@ -457,7 +508,10 @@ pub fn focus_right(state: &mut DeliveryScreenState, ctx: &DeliveryCtx) {
         }
         DeliveryFocus::InvRow(i) => page_list(state, i, ctx.inv_len, true),
         DeliveryFocus::RecipientOk => DeliveryFocus::Exit,
-        DeliveryFocus::TakeBtn => DeliveryFocus::RejectBtn,
+        // The Receive window has no Exit button: Right steps Take, Drop,
+        // Return and wraps to Take.
+        DeliveryFocus::TakeBtn => DeliveryFocus::DropBtn,
+        DeliveryFocus::DropBtn => DeliveryFocus::RejectBtn,
         DeliveryFocus::RejectBtn => DeliveryFocus::TakeBtn,
         other => other,
     };
@@ -627,23 +681,22 @@ pub enum BtnId {
     RecipientOk,
     Exit,
     Take,
-    /// Drawn as the reference draws it. It takes no cursor: the client has
-    /// no observed Drop action for a parcel.
+    /// It takes the cursor and shows its help; no Drop action is observed.
     Drop,
     Reject,
 }
 
 impl BtnId {
-    fn focus(self) -> Option<DeliveryFocus> {
-        Some(match self {
+    fn focus(self) -> DeliveryFocus {
+        match self {
             BtnId::Send => DeliveryFocus::SendOk,
             BtnId::Cancel => DeliveryFocus::GridCancel,
             BtnId::RecipientOk => DeliveryFocus::RecipientOk,
             BtnId::Exit => DeliveryFocus::Exit,
             BtnId::Take => DeliveryFocus::TakeBtn,
-            BtnId::Drop => return None,
+            BtnId::Drop => DeliveryFocus::DropBtn,
             BtnId::Reject => DeliveryFocus::RejectBtn,
-        })
+        }
     }
 
     /// The caption the flat fallback draws until the button art loads; the
@@ -989,7 +1042,103 @@ fn spawn_button(p: &mut ChildSpawnerCommands, id: BtnId) {
             text_font(10.0),
             TextColor(theme::TEXT),
         ));
+        if id == BtnId::Reject {
+            // Last child, so it draws over the art and the caption.
+            b.spawn((
+                ReturnDimVeil,
+                Node {
+                    position_type: PositionType::Absolute,
+                    left: Val::ZERO,
+                    right: Val::ZERO,
+                    top: Val::ZERO,
+                    bottom: Val::ZERO,
+                    display: Display::None,
+                    ..default()
+                },
+                BackgroundColor(theme::FRAME_BG),
+            ));
+        }
     });
+}
+
+/// Covers the Return button while it is drawn dimmed, fading it toward the
+/// pane behind it. The reference draws the dimmed button faint and almost
+/// transparent.
+#[derive(Component)]
+pub(crate) struct ReturnDimVeil;
+
+/// Whether Return is drawn dimmed. The reference dimmed it for an auction
+/// house parcel while the cursor was on the buttons, and drew it plain while
+/// the cursor was on the grid. The dimmed button still takes the cursor.
+pub fn return_dimmed(d: &DeliveryBoxState, screen: &DeliveryScreenState) -> bool {
+    d.box_no == DeliveryBoxNo::Incoming
+        && matches!(
+            screen.focus,
+            DeliveryFocus::TakeBtn | DeliveryFocus::DropBtn | DeliveryFocus::RejectBtn
+        )
+        && auction_house_sender(focused_sender(d, screen))
+}
+
+fn update_return_veil(
+    state: Res<SceneState>,
+    screen: Res<DeliveryScreenState>,
+    mut veils: Query<&mut Node, With<ReturnDimVeil>>,
+) {
+    let dimmed = state
+        .snapshot
+        .delivery_box
+        .as_ref()
+        .is_some_and(|d| return_dimmed(d, &screen));
+    let want = if dimmed { Display::Flex } else { Display::None };
+    for mut node in &mut veils {
+        if node.display != want {
+            node.display = want;
+        }
+    }
+}
+
+/// Stands in for the Delivery Box chooser, which the generic dialog owner
+/// draws, so the compass and clock yield to it as the reference's do.
+#[derive(Component)]
+pub(crate) struct DeliveryChooserCover;
+
+fn spawn_chooser_cover(mut commands: Commands) {
+    commands.spawn((
+        crate::components::InGameEntity,
+        DeliveryChooserCover,
+        super::item_screen::CoversCompassClock,
+        Node {
+            position_type: PositionType::Absolute,
+            width: Val::ZERO,
+            height: Val::ZERO,
+            display: Display::None,
+            ..default()
+        },
+    ));
+}
+
+/// The reference hides the compass and clock from the chooser on, through
+/// the Receive window and its question; the delivery window covers them
+/// while a box is open.
+fn cover_compass_for_chooser(
+    state: Res<SceneState>,
+    mut covers: Query<&mut Node, With<DeliveryChooserCover>>,
+) {
+    let chooser = state
+        .snapshot
+        .dialog
+        .as_ref()
+        .is_some_and(|dialog| dialog.is_delivery_chooser());
+    let want = if chooser {
+        Display::Flex
+    } else {
+        Display::None
+    };
+    for mut node in &mut covers {
+        if node.display != want {
+            node.display = want;
+        }
+    }
 }
 
 /// A list row through the shared compact item row: cursor bar, icon with
@@ -1475,7 +1624,9 @@ fn inv_row_color(row: &InvRow, cursor: bool) -> Color {
 fn focused_slot(screen: &DeliveryScreenState) -> Option<usize> {
     match screen.focus {
         DeliveryFocus::Slot(i) => Some(i),
-        DeliveryFocus::TakeBtn | DeliveryFocus::RejectBtn => Some(screen.last_in_slot),
+        DeliveryFocus::TakeBtn | DeliveryFocus::DropBtn | DeliveryFocus::RejectBtn => {
+            Some(screen.last_in_slot)
+        }
         _ => None,
     }
 }
@@ -1495,7 +1646,7 @@ fn frame_state(
         FrameId::GilField => (true, focus == DeliveryFocus::Gil),
         FrameId::RecipientField => (outgoing, focus == DeliveryFocus::Recipient),
         FrameId::SpinnerBox => (selector_active, false),
-        FrameId::Button(bid) => (bid.outgoing() == outgoing, Some(focus) == bid.focus()),
+        FrameId::Button(bid) => (bid.outgoing() == outgoing, focus == bid.focus()),
     }
 }
 
@@ -1509,7 +1660,7 @@ fn cursor_for(id: FrameId, focus: DeliveryFocus, selector_active: bool) -> MenuC
     }
     match id {
         FrameId::Cell(i) if focus == DeliveryFocus::Slot(i) => MenuCellCursor::Framed,
-        FrameId::Button(bid) if Some(focus) == bid.focus() => match bid {
+        FrameId::Button(bid) if focus == bid.focus() => match bid {
             BtnId::Send | BtnId::Cancel => MenuCellCursor::Framed,
             _ => MenuCellCursor::Side,
         },
@@ -1897,6 +2048,10 @@ mod tests {
             MenuCellCursor::Hidden
         );
         assert_eq!(
+            at(FrameId::Button(BtnId::Drop), DeliveryFocus::DropBtn),
+            MenuCellCursor::Side
+        );
+        assert_eq!(
             cursor_for(FrameId::Cell(4), DeliveryFocus::Slot(4), true),
             MenuCellCursor::Hidden
         );
@@ -2270,8 +2425,9 @@ mod tests {
         );
     }
 
-    /// The Receive action edges in `post2`: Left and Right wrap between
-    /// Take and Return, and Up and Down stay. Escape leaves the buttons.
+    /// The Receive buttons: Right steps Take, Drop, Return and wraps, with
+    /// no Exit among them; Left steps back; Up and Down stay on every button.
+    /// Escape leaves the buttons.
     #[test]
     fn receive_buttons_wrap_and_keep_the_cursor_on_up_and_down() {
         let mut s = DeliveryScreenState {
@@ -2279,15 +2435,151 @@ mod tests {
             last_in_slot: 3,
             ..Default::default()
         };
-        focus_up(&mut s, &ctx_in());
-        focus_down(&mut s, &ctx_in());
-        assert_eq!(s.focus, DeliveryFocus::TakeBtn);
+        let mut seen = Vec::new();
+        for _ in 0..3 {
+            focus_up(&mut s, &ctx_in());
+            focus_down(&mut s, &ctx_in());
+            seen.push(s.focus);
+            focus_right(&mut s, &ctx_in());
+        }
+        assert_eq!(
+            seen,
+            [
+                DeliveryFocus::TakeBtn,
+                DeliveryFocus::DropBtn,
+                DeliveryFocus::RejectBtn
+            ]
+        );
+        assert_eq!(s.focus, DeliveryFocus::TakeBtn, "Right wraps to Take");
         focus_left(&mut s, &ctx_in());
         assert_eq!(s.focus, DeliveryFocus::RejectBtn);
-        focus_right(&mut s, &ctx_in());
-        assert_eq!(s.focus, DeliveryFocus::TakeBtn);
+        focus_left(&mut s, &ctx_in());
+        assert_eq!(s.focus, DeliveryFocus::DropBtn);
         s.leave_parcel_actions();
         assert_eq!(s.focus, DeliveryFocus::Slot(3));
+    }
+
+    /// Each Receive focus target has its help; the Return question blanks the
+    /// bar without hiding it.
+    #[test]
+    fn every_receive_focus_has_its_help() {
+        let mut d = status_of(None, RecipientStatus::Unset);
+        d.box_no = DeliveryBoxNo::Incoming;
+        d.slots = vec![None; GRID_SLOTS];
+        let mut screen = DeliveryScreenState::default();
+        screen.open(DeliveryBoxNo::Incoming);
+        let mut help = |focus| {
+            screen.focus = focus;
+            help_bar_content(&screen, Some(&d))
+        };
+        assert_eq!(
+            help(DeliveryFocus::DropBtn),
+            Some(("Delivery Box", "Dispose of item from delivery box."))
+        );
+        assert_eq!(
+            help(DeliveryFocus::RejectBtn),
+            Some(("Delivery Box", "Return item to sender."))
+        );
+        for slot in 0..GRID_SLOTS {
+            assert_eq!(
+                help(DeliveryFocus::Slot(slot)).map(|(title, _)| title),
+                Some("Delivery Box")
+            );
+        }
+        screen.focus = DeliveryFocus::RejectBtn;
+        screen.ask_return();
+        assert_eq!(screen.return_question, Some(RETURN_NO));
+        assert_eq!(help_bar_content(&screen, Some(&d)), Some(("", "")));
+        screen.leave_parcel_actions();
+        assert_eq!(screen.return_question, None);
+    }
+
+    /// Return dims for an auction-house parcel while the cursor is on the
+    /// buttons, keeps its cursor and help, and draws plain from the grid and
+    /// for any other sender.
+    #[test]
+    fn return_dims_for_the_auction_house_but_keeps_the_cursor() {
+        let mut d = status_of(None, RecipientStatus::Unset);
+        d.box_no = DeliveryBoxNo::Incoming;
+        d.slots = vec![None; GRID_SLOTS];
+        for (slot, sender) in [(0, "AH-Jeuno"), (1, "Gilmart")] {
+            d.slots[slot] = Some(DeliverySlot {
+                item_no: GIL_ITEM_NO,
+                quantity: 5,
+                counterpart: Some(sender.into()),
+                ..Default::default()
+            });
+        }
+        let mut screen = DeliveryScreenState {
+            focus: DeliveryFocus::Slot(0),
+            ..Default::default()
+        };
+        assert!(!return_dimmed(&d, &screen), "plain from the grid");
+        screen.last_in_slot = 0;
+        for focus in [
+            DeliveryFocus::TakeBtn,
+            DeliveryFocus::DropBtn,
+            DeliveryFocus::RejectBtn,
+        ] {
+            screen.focus = focus;
+            assert!(return_dimmed(&d, &screen));
+        }
+        assert_eq!(
+            frame_state(
+                FrameId::Button(BtnId::Reject),
+                false,
+                DeliveryFocus::RejectBtn,
+                false,
+                None
+            ),
+            (true, true),
+            "the dimmed button still takes the cursor"
+        );
+        assert_eq!(
+            cursor_for(
+                FrameId::Button(BtnId::Reject),
+                DeliveryFocus::RejectBtn,
+                false
+            ),
+            MenuCellCursor::Side
+        );
+        assert_eq!(
+            help_bar_content(&screen, Some(&d)),
+            Some(("Delivery Box", "Return item to sender."))
+        );
+        screen.last_in_slot = 1;
+        assert!(!return_dimmed(&d, &screen), "another sender keeps Return");
+    }
+
+    /// The chooser the generic dialog owner draws covers the compass and
+    /// clock through the plugin's stand-in; another frame does not.
+    #[test]
+    fn the_delivery_chooser_covers_the_compass_and_clock() {
+        let mut app = delivery_app();
+        app.world_mut().run_schedule(EnterGame);
+        let covered = |app: &mut App| {
+            app.update();
+            let world = app.world_mut();
+            let mut q = world.query_filtered::<&Node, (
+                With<DeliveryChooserCover>,
+                With<crate::hud::item_screen::CoversCompassClock>,
+            )>();
+            q.single(world).unwrap().display != Display::None
+        };
+        assert!(!covered(&mut app));
+        let chooser = kuluu_snapshot::DialogState {
+            npc_id: kuluu_snapshot::MOG_MENU_NPC_ID,
+            prompt: Some(kuluu_snapshot::DELIVERY_CHOOSER_PROMPT.into()),
+            ..Default::default()
+        };
+        app.world_mut().resource_mut::<SceneState>().snapshot.dialog = Some(chooser.clone());
+        assert!(covered(&mut app));
+        app.world_mut().resource_mut::<SceneState>().snapshot.dialog =
+            Some(kuluu_snapshot::DialogState {
+                prompt: Some(kuluu_snapshot::MOG_MENU_ROOT_PROMPT.into()),
+                ..chooser
+            });
+        assert!(!covered(&mut app), "the root menu window covers itself");
     }
 
     #[test]

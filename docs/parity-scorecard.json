@@ -6231,21 +6231,19 @@
   {
    "family": "delivery",
    "scenario": "Deliveries: filled receive slot and transfer log",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.40",
-   "evidence": "November send trial in kuluu-next-zdd.67 and receive trial in kuluu-next-zdd.40. October return evidence is recorded in docs/feature-census-commerce.json and kuluu-next-jkv.",
-   "reason_class": "needs-fix",
-   "reason": "The November recipient check and send match. The paired receive reached the item transfer in both clients and recorded differences in the filled slot presentation and log. Return was observed in October and still needs a November paired trial under kuluu-next-jkv.",
+   "evidence": "Paired 2026-11-30: reference artifacts/ref-3cb8/dbox (pin 4cb22de1, exe 34e15b01, game 30261102_0, baseline; b1 and a1 timelines) against Kuluu 7b9aebec (merge 381988cf) target/verify-3cb8-dbox2 sha256 626850324b09, baseline minimal-ui, artifacts/zdd40-w33/k1, same staged parcels in Shadenative's own Mog House.",
+   "reason": "Both clients show title and help on every focus, Sender over a yellow name, the Slot N: line on open and focus, and the take and return lines without a prefix. Return asks the same Yes/No question and prints the same return line.",
    "identity": "november"
   },
   {
    "family": "delivery",
    "scenario": "Deliveries: pick up auction proceeds",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.40",
-   "evidence": "Survey trials ref-sh13 and nat-sh12, 2026-11-12, November build (kuluu-next-zdd.40)",
-   "reason_class": "needs-fix",
-   "reason": "Reference Receive shows the title and help bar on every focus, 'Sender:' above a yellow name, a slot message in the log and 'You take the 6 gil out of delivery slot 1.'; Kuluu drops the title and help on a filled slot, prints no slot message and prefixes the take line with '[delivery]'.",
+   "evidence": "Paired 2026-11-30: reference artifacts/ref-3cb8/dbox (pin 4cb22de1, exe 34e15b01, game 30261102_0, baseline; b1 and a1 timelines) against Kuluu 7b9aebec (merge 381988cf) target/verify-3cb8-dbox2 sha256 626850324b09, baseline minimal-ui, artifacts/zdd40-w33/k1, same staged parcels in Shadenative's own Mog House.",
+   "reason": "AH-Jeuno slot lines read the auction text (singular and plural), Return is dimmed but focusable with its help, and the take line and box total agree. Current Gil digit grouping is scored separately under kuluu-next-zdd.46.",
    "identity": "november"
   },
   {
@@ -6836,11 +6834,10 @@
   {
    "family": "delivery",
    "scenario": "Delivery Box: receive a player parcel",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.40",
-   "evidence": "Survey trials ref-sh13 and nat-sh12, 2026-11-12, November build (kuluu-next-zdd.40); paired Flour receipt docs/delivery-capacity-observations-20261122.json (Kuluu source revision unqualified)",
-   "reason_class": "needs-fix",
-   "reason": "The later pair received Flour in both clients. Earlier filled-slot captures showed Kuluu missing title/help and slot text and adding a debug prefix; the Wind Crystal stack-count observation was Kuluu-only and needs a same-stack pair.",
+   "evidence": "Paired 2026-11-30: reference artifacts/ref-3cb8/dbox (pin 4cb22de1, exe 34e15b01, game 30261102_0, baseline; b1 and a1 timelines) against Kuluu 7b9aebec (merge 381988cf) target/verify-3cb8-dbox2 sha256 626850324b09, baseline minimal-ui, artifacts/zdd40-w33/k1, same staged parcels in Shadenative's own Mog House.",
+   "reason": "Player parcels print 'sent to you by' for gil and nothing for items, both take into inventory the same way; the taken stack keeps its count beside a separate new row. New-row ordering is scored separately under kuluu-next-zdd.54.",
    "identity": "november"
   },
   {
