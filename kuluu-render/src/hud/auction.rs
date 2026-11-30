@@ -24,6 +24,13 @@ use crate::hud::menu_list::{self, MenuList, MenuListRow, MenuListSet};
 use crate::hud::style::{self, text_font, theme};
 use crate::snapshot::{EventLog, SceneState, ToastEvent};
 
+#[path = "auction/market.rs"]
+pub mod market;
+pub use market::{
+    sale_menu_help, same_market, zone_market, SaleMenuRows, ITEM_MENU_STOP_SALE, SALE_MENU_LEN,
+    SALE_MENU_PRICE_HISTORY, SALE_MENU_STOP_SALE, STOP_SALE_QUESTION,
+};
+
 // ---------------------------------------------------------------------------
 // Category tree
 // ---------------------------------------------------------------------------
@@ -553,6 +560,11 @@ pub enum CatalogOverlay {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum HistoryReturn {
     Catalog,
+    /// Price History from the side menu of the Sales Status listing in
+    /// `slot`. Escape returns to the list, not to the side menu.
+    SalesStatus {
+        slot: usize,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -618,7 +630,15 @@ pub enum AhScreen {
     SalesStatus {
         cursor: usize,
     },
-    CancelConfirm {
+    /// The Auction side menu of the listing in `slot`: Price History and Stop
+    /// Sale, with the Sales Status list drawn behind it.
+    SaleMenu {
+        slot: usize,
+        cursor: usize,
+    },
+    /// "Remove merchandise from auction?" over the Sales Status list. It opens
+    /// on No; Yes sends one cancel for `slot`.
+    StopSaleConfirm {
         slot: usize,
         cursor: YesNo,
     },
@@ -694,6 +714,9 @@ pub struct AuctionScreenState {
     /// An `AhSell` quote request is in flight; the mode-sync system promotes
     /// Price Set to the fee confirm when the quote lands.
     pub awaiting_quote: bool,
+    /// The side-menu row last used on a Sales Status listing; the menu reopens
+    /// there.
+    pub sale_menu_cursor: usize,
 }
 
 impl Default for AuctionScreenState {
@@ -710,6 +733,7 @@ impl Default for AuctionScreenState {
             item_facts: HashMap::new(),
             catalog_cursor: 0,
             awaiting_quote: false,
+            sale_menu_cursor: SALE_MENU_PRICE_HISTORY,
         }
     }
 }
@@ -828,9 +852,47 @@ pub struct AuctionSellInventory {
     pub rows: Vec<SellRow>,
 }
 
-/// Every LOC_INVENTORY item except gil. A row is sellable when it is neither
-/// locked nor @FLAG_NOAUCTION (auctionutils SellingItems).
-pub fn build_sell_rows(snap: &SceneSnapshot) -> Vec<SellRow> {
+impl AuctionSellInventory {
+    /// The list index of a pick, or the first row once the pick has left the
+    /// inventory.
+    pub fn row_of(&self, sell: &SellPick) -> usize {
+        self.rows
+            .iter()
+            .position(|r| r.inv_slot == sell.inv_slot)
+            .unwrap_or(0)
+    }
+}
+
+/// The linkshell family (item ids 513 to 515), which the reference Sell list
+/// always dims.
+const LINKSHELL_ITEMS: std::ops::RangeInclusive<u16> = 513..=515;
+
+/// The item resource flag that keeps an item off the auction.
+const ITEM_FLAG_NO_AUCTION: u16 = 0x0040;
+
+/// Every LOC_INVENTORY item except gil, each dimmed by its own properties
+/// alone, as the reference Sell list does: an equipped slot, a linkshell, the
+/// no-auction flag or a slot status other than the plain one.
+///
+/// The snapshot reduces the slot status to `locked`, which is any non-zero
+/// status. The reference generic list also leaves statuses 5 and 0x1B
+/// bright; on their own they are not separated here. The reference's two
+/// extdata predicates are unresolved and not applied.
+///
+/// `facts` supplies the item DAT flags once read; until then the server's
+/// no-auction flag stands in.
+pub fn build_sell_rows(snap: &SceneSnapshot, facts: &HashMap<u16, ItemFacts>) -> Vec<SellRow> {
+    let inventory = ffxi_proto::map::container::LOC_INVENTORY;
+    let equipped = |index: u8| {
+        snap.equipped_refs
+            .iter()
+            .flatten()
+            .any(|equipped| equipped.container == inventory && equipped.container_index == index)
+    };
+    let no_auction = |item_no: u16| match facts.get(&item_no).and_then(|f| f.flags) {
+        Some(flags) => flags & ITEM_FLAG_NO_AUCTION != 0,
+        None => !ffxi_vocab::item_flags::auctionable(item_no),
+    };
     snap.inventory_main()
         .iter()
         .filter(|it| it.index != 0 && it.item_no != 0 && it.item_no != ffxi_proto::map::GIL_ITEM_NO)
@@ -838,7 +900,10 @@ pub fn build_sell_rows(snap: &SceneSnapshot) -> Vec<SellRow> {
             inv_slot: it.index,
             item_no: it.item_no,
             quantity: it.quantity,
-            sellable: !it.locked && ffxi_vocab::item_flags::auctionable(it.item_no),
+            sellable: !it.locked
+                && !equipped(it.index)
+                && !LINKSHELL_ITEMS.contains(&it.item_no)
+                && !no_auction(it.item_no),
         })
         .collect()
 }
@@ -857,7 +922,7 @@ pub fn rebuild_sell_inventory(
         }
         return;
     }
-    let rows = build_sell_rows(&state.snapshot);
+    let rows = build_sell_rows(&state.snapshot, &screen.item_facts);
     if rows != inv.rows {
         inv.rows = rows;
     }
@@ -940,7 +1005,9 @@ pub fn dock_view(state: &AuctionScreenState) -> Option<DockView> {
             })
         }
         AhScreen::Catalog { overlay: None, .. }
-        | AhScreen::History { .. }
+        | AhScreen::History {
+            return_to: HistoryReturn::Catalog,
+        }
         | AhScreen::BidPrice { .. }
         | AhScreen::BidConfirm { .. } => {
             // Sibling tab stack, active leaf in gold.
@@ -953,32 +1020,52 @@ pub fn dock_view(state: &AuctionScreenState) -> Option<DockView> {
                 disabled: Vec::new(),
             })
         }
-        AhScreen::SellList { .. } | AhScreen::SellPrice { .. } | AhScreen::SellConfirm { .. } => {
-            Some(DockView {
-                title: AH_ROOT_TITLE.to_string(),
-                rows: vec![
-                    ROOT_BID.to_string(),
-                    ROOT_SELL.to_string(),
-                    ROOT_SALES_STATUS.to_string(),
-                ],
-                cursor: None,
-                active_tab: Some(1),
-                disabled: Vec::new(),
-            })
-        }
-        AhScreen::SalesStatus { .. } | AhScreen::CancelConfirm { .. } => Some(DockView {
+        // The Sell prompts keep the side menu drawn behind them.
+        AhScreen::SellList { .. }
+        | AhScreen::SellPrice { .. }
+        | AhScreen::SellConfirm { .. }
+        | AhScreen::FeeConfirm { .. }
+        | AhScreen::PlaceConfirm { .. } => Some(root_tab(1)),
+        // The Stop Sale question and a listing's price history show the root
+        // with Sales Status lit, as the list does.
+        AhScreen::SalesStatus { .. }
+        | AhScreen::StopSaleConfirm { .. }
+        | AhScreen::History {
+            return_to: HistoryReturn::SalesStatus { .. },
+        } => Some(root_tab(2)),
+        // Which rows are dim depends on the listing and the zone, so
+        // `frame_model` fills `disabled`.
+        AhScreen::SaleMenu { cursor, .. } => Some(DockView {
             title: AH_ROOT_TITLE.to_string(),
             rows: vec![
-                ROOT_BID.to_string(),
-                ROOT_SELL.to_string(),
-                ROOT_SALES_STATUS.to_string(),
+                ITEM_MENU_PRICE_HISTORY.to_string(),
+                ITEM_MENU_STOP_SALE.to_string(),
             ],
-            cursor: None,
-            active_tab: Some(2),
+            cursor: Some(*cursor),
+            active_tab: None,
             disabled: Vec::new(),
         }),
-        AhScreen::FeeConfirm { .. } | AhScreen::PlaceConfirm { .. } => None,
     }
+}
+
+/// The root rows with `row` lit and no cursor.
+fn root_tab(row: usize) -> DockView {
+    DockView {
+        title: AH_ROOT_TITLE.to_string(),
+        rows: vec![
+            ROOT_BID.to_string(),
+            ROOT_SELL.to_string(),
+            ROOT_SALES_STATUS.to_string(),
+        ],
+        cursor: None,
+        active_tab: Some(row),
+        disabled: Vec::new(),
+    }
+}
+
+/// The listing in Sales Status `slot`, if the slot holds one.
+pub fn sale_in_slot(snap: &SceneSnapshot, slot: usize) -> Option<&kuluu_snapshot::AhSaleStatus> {
+    snap.auction.sales_status.get(slot).and_then(Option::as_ref)
 }
 
 /// Whether a listing offers one item or a whole stack.
@@ -1068,7 +1155,10 @@ pub fn help_bar_content(
             HELP_SELECT_ITEM.to_string()
         }
         AhScreen::SalesStatus { .. } => HELP_SELECT_ITEM.to_string(),
-        AhScreen::CancelConfirm { .. } => String::new(),
+        AhScreen::SaleMenu { slot, cursor } => sale_in_slot(snap, *slot)
+            .map(|sale| sale_menu_help(*cursor, sale, snap.zone_id).to_string())
+            .unwrap_or_default(),
+        AhScreen::StopSaleConfirm { .. } => String::new(),
         // The bar dims while a modal Yes/No has focus.
         AhScreen::FeeConfirm { .. }
         | AhScreen::PlaceConfirm { .. }
@@ -1097,17 +1187,24 @@ pub fn mode_label(state: &AuctionScreenState) -> &'static str {
         }
         AhScreen::Catalog { overlay: None, .. } => "Bid",
         AhScreen::Catalog { .. } => "Auction",
-        AhScreen::History { .. } => "Price History",
+        AhScreen::History {
+            return_to: HistoryReturn::Catalog,
+        } => "Price History",
+        // A listing's price history keeps the Auction title.
+        AhScreen::History {
+            return_to: HistoryReturn::SalesStatus { .. },
+        } => "Auction",
         AhScreen::BidPrice { .. } | AhScreen::SellPrice { .. } => "Price Set",
         // The reference titles both lists "Auction".
         AhScreen::SellList { .. }
         | AhScreen::SalesStatus { .. }
-        | AhScreen::CancelConfirm { .. } => "Auction",
-        AhScreen::FeeConfirm { .. }
-        | AhScreen::PlaceConfirm { .. }
-        | AhScreen::BidConfirm { .. } => "Auction",
-        // The reference prompt leaves the mode label empty (ah-sell-20261028 r13).
-        AhScreen::SellConfirm { .. } => "",
+        | AhScreen::SaleMenu { .. }
+        | AhScreen::StopSaleConfirm { .. } => "Auction",
+        AhScreen::BidConfirm { .. } => "Auction",
+        // The reference Sell prompts leave the mode label empty.
+        AhScreen::SellConfirm { .. }
+        | AhScreen::FeeConfirm { .. }
+        | AhScreen::PlaceConfirm { .. } => "",
     }
 }
 
@@ -1235,13 +1332,14 @@ enum Role {
     ListRowMark(usize),
     ListRowCount(usize),
     ListEmpty,
-    HistTitle,
     HistHeader,
+    /// The listing count at the right of the Price Set header.
+    HistHeaderCount,
     HistRow(usize),
     HistRowPrice(usize),
     DetailName,
     DetailRow(usize),
-    GilLine,
+    GilValue,
     Spinner(SpinnerSlot),
 }
 
@@ -1249,7 +1347,6 @@ enum Role {
 enum IconId {
     ListRow(usize),
     Detail,
-    HistItem,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -1258,6 +1355,8 @@ enum FrameId {
     List,
     Hist,
     Detail,
+    /// The item card the Sell list stands on the chat log.
+    DetailAboveChat,
     GilBox,
     SpinnerBox,
     Confirm,
@@ -1309,11 +1408,8 @@ pub struct AuctionRowActivated {
 }
 
 const DETAIL_ROWS: usize = 8;
-const DETAIL_ICON_PX: f32 = 32.0;
-const LIST_ICON_PX: f32 = 18.0;
-const LEFT_COL_W: f32 = 340.0;
-/// The cap line under the price, small enough to sit beside the Current Gil box.
-const SPINNER_CAP_TEXT_PX: f32 = 12.0;
+const DETAIL_ICON: style::Length = style::Length::points(32.0);
+const LEFT_COL_W: style::Length = style::Length::points(340.0);
 
 pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     let placeholder = transparent_placeholder(&mut images);
@@ -1325,7 +1421,7 @@ pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Im
             AuctionScreenRoot,
             HudPlace::at(HudRegion::LeftStack),
             Node {
-                width: Val::Px(LEFT_COL_W),
+                width: LEFT_COL_W.val(),
                 flex_direction: FlexDirection::Column,
                 row_gap: Val::Px(6.0),
                 display: Display::None,
@@ -1338,7 +1434,20 @@ pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Im
             let (n, bg, bd) = menu_frame();
             col.spawn((AhFrame(FrameId::List), n, bg, bd))
                 .with_children(|p| {
-                    spawn_text(p, Role::ListEmpty, 13.0, theme::TEXT);
+                    // The empty-list line stands over the slot rows, at the
+                    // second row, as the reference draws it.
+                    p.spawn((
+                        AhText(Role::ListEmpty),
+                        Text::new(""),
+                        text_font(13.0),
+                        TextColor(STACK_ROW_NAME),
+                        Node {
+                            position_type: PositionType::Absolute,
+                            top: Val::Percent(100.0 / CATALOG_ROWS as f32),
+                            left: Val::Percent(10.0),
+                            ..default()
+                        },
+                    ));
                     for i in 0..CATALOG_ROWS {
                         spawn_list_row(p, i, placeholder.clone());
                     }
@@ -1348,25 +1457,17 @@ pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Im
             let (n, bg, bd) = menu_frame();
             col.spawn((AhFrame(FrameId::Hist), n, bg, bd))
                 .with_children(|p| {
-                    spawn_text(p, Role::HistTitle, 14.0, theme::TITLE);
+                    // The Price Set header: category and item at the left,
+                    // the listing count at the right.
                     p.spawn(Node {
                         flex_direction: FlexDirection::Row,
-                        align_items: AlignItems::Center,
-                        column_gap: Val::Px(6.0),
+                        justify_content: JustifyContent::SpaceBetween,
+                        column_gap: Val::Px(8.0),
                         ..default()
                     })
                     .with_children(|h| {
-                        h.spawn((
-                            AhIcon(IconId::HistItem),
-                            Node {
-                                width: Val::Px(LIST_ICON_PX),
-                                height: Val::Px(LIST_ICON_PX),
-                                display: Display::None,
-                                ..default()
-                            },
-                            ImageNode::new(placeholder.clone()),
-                        ));
                         spawn_text(h, Role::HistHeader, 13.0, theme::TITLE);
+                        spawn_text(h, Role::HistHeaderCount, 13.0, theme::TITLE);
                     });
                     for i in 0..HISTORY_ROWS {
                         p.spawn(Node {
@@ -1382,34 +1483,10 @@ pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Im
                     }
                 });
 
-            // Item detail card.
+            // Item detail card below the list.
             let (n, bg, bd) = menu_frame();
             col.spawn((AhFrame(FrameId::Detail), n, bg, bd))
-                .with_children(|p| {
-                    p.spawn(Node {
-                        flex_direction: FlexDirection::Row,
-                        align_items: AlignItems::Center,
-                        column_gap: Val::Px(6.0),
-                        ..default()
-                    })
-                    .with_children(|h| {
-                        h.spawn((
-                            AhIcon(IconId::Detail),
-                            Node {
-                                width: Val::Px(DETAIL_ICON_PX),
-                                height: Val::Px(DETAIL_ICON_PX),
-                                display: Display::None,
-                                ..default()
-                            },
-                            ImageNode::new(placeholder.clone()),
-                        ));
-                        spawn_text(h, Role::DetailName, 14.0, theme::TITLE);
-                        h.spawn((AhDetailBadges, DetailBadges::inline()));
-                    });
-                    for i in 0..DETAIL_ROWS {
-                        spawn_text(p, Role::DetailRow(i), 12.0, theme::TEXT);
-                    }
-                });
+                .with_children(|p| spawn_detail_card(p, placeholder.clone()));
 
             // Price entry bar: Current Gil box + digit spinner box.
             col.spawn(Node {
@@ -1418,26 +1495,57 @@ pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Im
                 ..default()
             })
             .with_children(|bar| {
-                let (n, bg, bd) = menu_frame();
+                let (mut n, bg, bd) = menu_frame();
+                n.flex_direction = FlexDirection::Column;
+                n.justify_content = JustifyContent::SpaceBetween;
                 bar.spawn((AhFrame(FrameId::GilBox), n, bg, bd))
                     .with_children(|p| {
-                        spawn_text(p, Role::GilLine, 13.0, theme::TEXT);
+                        p.spawn(Node {
+                            flex_direction: FlexDirection::Row,
+                            align_items: AlignItems::Center,
+                            column_gap: style::space::GUTTER.val(),
+                            ..default()
+                        })
+                        .with_children(|label| {
+                            label.spawn((
+                                Text::new(CURRENT_GIL_LABEL),
+                                text_font(13.0),
+                                TextColor(theme::TEXT),
+                            ));
+                            label.spawn(super::gil_panel::gil_coin());
+                        });
+                        p.spawn(Node {
+                            justify_content: JustifyContent::FlexEnd,
+                            align_self: AlignSelf::Stretch,
+                            ..default()
+                        })
+                        .with_children(|value| {
+                            spawn_text(value, Role::GilValue, 13.0, theme::TEXT);
+                        });
                     });
                 let (n, bg, bd) = menu_frame();
                 bar.spawn((AhFrame(FrameId::SpinnerBox), n, bg, bd))
                     .with_children(|p| {
-                        digit_spinner::spawn_row(p, digit_spinner::slots_without_cap(), |s| {
-                            AhText(Role::Spinner(s))
-                        });
-                        spawn_text(
-                            p,
-                            Role::Spinner(SpinnerSlot::Cap),
-                            SPINNER_CAP_TEXT_PX,
-                            theme::MUTED,
-                        );
+                        digit_spinner::spawn_price_set(p, |s| AhText(Role::Spinner(s)));
                     });
             });
         });
+
+    // The Sell list's item card stands on the chat log at the left.
+    let (mut n, bg, bd) = menu_frame();
+    n.width = LEFT_COL_W.val();
+    n.display = Display::None;
+    commands
+        .spawn((
+            crate::components::InGameEntity,
+            AhFrame(FrameId::DetailAboveChat),
+            HudPlace::at(HudRegion::AboveChat),
+            n,
+            bg,
+            bd,
+            GlobalZIndex(style::WINDOW_Z),
+        ))
+        .with_children(|p| spawn_detail_card(p, placeholder.clone()));
 
     // The dock: the menu list in the right column.
     let (list, mut n, bg, bd) = menu_list::frame();
@@ -1491,6 +1599,36 @@ pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Im
         });
 }
 
+/// The contents of an item card. Both cards carry the same roles, so one
+/// update fills whichever is shown.
+fn spawn_detail_card(p: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
+    p.spawn(Node {
+        flex_direction: FlexDirection::Row,
+        align_items: AlignItems::Center,
+        column_gap: Val::Px(6.0),
+        ..default()
+    })
+    .with_children(|h| {
+        h.spawn((
+            AhIcon(IconId::Detail),
+            Node {
+                width: DETAIL_ICON.val(),
+                height: DETAIL_ICON.val(),
+                display: Display::None,
+                ..default()
+            },
+            ImageNode::new(placeholder),
+        ));
+        spawn_text(h, Role::DetailName, 14.0, theme::TITLE);
+        h.spawn((AhDetailBadges, DetailBadges::inline()));
+    });
+    for i in 0..DETAIL_ROWS {
+        spawn_text(p, Role::DetailRow(i), 12.0, theme::TEXT);
+    }
+}
+
+pub const CURRENT_GIL_LABEL: &str = "Current Gil";
+
 fn spawn_text(p: &mut ChildSpawnerCommands, role: Role, size: f32, color: Color) {
     p.spawn((
         AhText(role),
@@ -1525,9 +1663,22 @@ struct FrameModel {
     dock: Option<DockView>,
     list: ListModel,
     hist: Option<HistModel>,
+    /// The item the card describes; `None` draws an empty card.
     detail: Option<u16>,
+    /// Where the card stands; `None` hides it. A screen that names a
+    /// `detail` and no place gets the card below the list.
+    card: Option<CardPlace>,
     price: Option<PriceModel>,
     confirm: Option<ConfirmModel>,
+}
+
+/// Where the item card stands. The reference Sell list, with no prompt open,
+/// puts it at the lower left above the chat. Every other screen keeps it
+/// below the list.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum CardPlace {
+    BelowList,
+    AboveChat,
 }
 
 #[derive(Default)]
@@ -1554,13 +1705,13 @@ struct ListRowModel {
     fixed_color: Option<Color>,
 }
 
+/// The price-history panel. It draws no "Price History" title: the History
+/// screen names it in the mode label and Price Set does not name it at all.
 struct HistModel {
-    /// Whether the panel draws its own title and header. The History screen
-    /// does not: the reference shows only the sale rows there, with the item
-    /// card below (docs/auction-stack-observations-20261122.json).
-    titled: bool,
-    header: String,
-    header_item: Option<u16>,
+    /// The Price Set header: `<Category> :  <Item>` at the left and the listing
+    /// count at the right. The reference draws it only above sale rows, and
+    /// the History screen never draws it.
+    header: Option<(String, String)>,
     rows: Vec<AhSaleView>,
 }
 
@@ -1607,6 +1758,7 @@ fn frame_model(
         list: ListModel::default(),
         hist: None,
         detail: None,
+        card: None,
         price: None,
         confirm: None,
     };
@@ -1656,9 +1808,7 @@ fn frame_model(
             }
             if let Some(h) = snap.auction.history.view() {
                 model.hist = Some(HistModel {
-                    titled: false,
-                    header: String::new(),
-                    header_item: None,
+                    header: None,
                     rows: h.sales.clone(),
                 });
                 model.detail = Some(h.item_id);
@@ -1693,73 +1843,100 @@ fn frame_model(
                 labels: YES_NO_LABELS,
             });
         }
-        AhScreen::SellList { .. } | AhScreen::SellConfirm { .. } => {
-            // The Sell/Cancel prompt keeps the picked row selected; the list
-            // itself only holds the cursor on SellList.
-            let (sel, focused_list) = match &state.screen {
-                AhScreen::SellList { cursor } => (*cursor, true),
-                AhScreen::SellConfirm { sell, .. } => (
-                    inv.rows
-                        .iter()
-                        .position(|r| r.inv_slot == sell.inv_slot)
-                        .unwrap_or(0),
-                    false,
-                ),
-                _ => unreachable!("outer match arm"),
-            };
-            let sel = sel.min(inv.rows.len().saturating_sub(1));
-            let start = viewport_start(sel, inv.rows.len(), CATALOG_ROWS);
-            model.list.visible = true;
-            model.list.focused = focused_list;
-            model.list.empty_text = if inv.rows.is_empty() {
-                "(nothing sellable)".to_string()
-            } else {
-                String::new()
-            };
-            model.list.rows = inv
-                .rows
-                .iter()
-                .enumerate()
-                .skip(start)
-                .take(CATALOG_ROWS)
-                .map(|(idx, r)| ListRowModel {
-                    item_no: r.item_no,
-                    text: crate::hud::item_detail::list_name(items, r.item_no),
-                    count: String::new(),
-                    stack_mark: (r.quantity > 1)
-                        .then(|| u16::try_from(r.quantity).unwrap_or(u16::MAX)),
-                    is_cursor: idx == sel,
-                    muted: !r.sellable,
-                    fixed_color: None,
-                })
-                .collect();
-            model.detail = inv.rows.get(sel).map(|r| r.item_no);
-            if let AhScreen::SellConfirm { cursor, .. } = &state.screen {
-                // The question is in the help bar; the box holds only the rows.
-                model.confirm = Some(ConfirmModel {
-                    text: String::new(),
-                    cursor: *cursor,
-                    labels: [SELL_CONFIRM_SELL, SELL_CONFIRM_CANCEL],
-                });
-            }
-        }
+        AhScreen::SellList { .. }
+        | AhScreen::SellConfirm { .. }
+        | AhScreen::FeeConfirm { .. }
+        | AhScreen::PlaceConfirm { .. } => sell_list_model(&mut model, state, snap, inv, items),
         AhScreen::SellPrice {
             sell,
             stack,
             spinner,
         } => {
-            model.hist = snap.auction.history.view().map(|h| HistModel {
-                titled: true,
-                header: sell_history_header(h, *stack, sell.quantity),
-                header_item: Some(sell.item_no),
-                rows: h.sales.clone(),
-            });
+            model.hist = snap
+                .auction
+                .history
+                .view()
+                .map(|h| price_set_history(h, *stack, sell.quantity));
             model.price = Some(PriceModel {
                 gil,
                 spinner: spinner.clone(),
             });
         }
+        AhScreen::SalesStatus { cursor }
+        | AhScreen::SaleMenu { slot: cursor, .. }
+        | AhScreen::StopSaleConfirm { slot: cursor, .. } => {
+            sales_status_model(&mut model, state, snap, *cursor)
+        }
+    }
+    if model.card.is_none() && model.detail.is_some() {
+        model.card = Some(CardPlace::BelowList);
+    }
+    model
+}
+
+/// The Sell list and the three Sell prompts drawn over it. Only the list
+/// itself holds the cursor; the Sell/Cancel prompt keeps the picked row lit,
+/// and the fee and placement questions draw every row plain.
+fn sell_list_model(
+    model: &mut FrameModel,
+    state: &AuctionScreenState,
+    snap: &SceneSnapshot,
+    inv: &AuctionSellInventory,
+    items: Option<&ffxi_dat::item_dat::ItemTable>,
+) {
+    let (sel, lit) = match &state.screen {
+        AhScreen::SellList { cursor } => (*cursor, true),
+        AhScreen::SellConfirm { sell, .. } => (inv.row_of(sell), true),
+        AhScreen::FeeConfirm { sell, .. } | AhScreen::PlaceConfirm { sell, .. } => {
+            (inv.row_of(sell), false)
+        }
+        _ => return,
+    };
+    let focused = matches!(state.screen, AhScreen::SellList { .. });
+    let sel = sel.min(inv.rows.len().saturating_sub(1));
+    let start = viewport_start(sel, inv.rows.len(), CATALOG_ROWS);
+    model.list.visible = true;
+    model.list.focused = focused;
+    model.list.empty_text = if inv.rows.is_empty() {
+        "(nothing sellable)".to_string()
+    } else {
+        String::new()
+    };
+    model.list.rows = inv
+        .rows
+        .iter()
+        .enumerate()
+        .skip(start)
+        .take(CATALOG_ROWS)
+        .map(|(idx, r)| ListRowModel {
+            item_no: r.item_no,
+            text: crate::hud::item_detail::list_name(items, r.item_no),
+            count: String::new(),
+            stack_mark: (r.quantity > 1).then(|| u16::try_from(r.quantity).unwrap_or(u16::MAX)),
+            is_cursor: lit && idx == sel,
+            muted: !r.sellable,
+            fixed_color: None,
+        })
+        .collect();
+    // The reference Sell/Cancel prompt draws no item card. The fee and
+    // placement questions take the lower left, so the card moves below the
+    // list there.
+    let picked = inv.rows.get(sel).map(|r| r.item_no);
+    match &state.screen {
+        AhScreen::SellList { .. } => {
+            model.detail = picked;
+            model.card = Some(CardPlace::AboveChat);
+        }
+        AhScreen::SellConfirm { cursor, .. } => {
+            // The question is in the help bar; the box holds only the rows.
+            model.confirm = Some(ConfirmModel {
+                text: String::new(),
+                cursor: *cursor,
+                labels: [SELL_CONFIRM_SELL, SELL_CONFIRM_CANCEL],
+            });
+        }
         AhScreen::FeeConfirm { sell, cursor, .. } => {
+            model.detail = picked;
             if let Some(q) = snap.auction.fee_quote.as_ref() {
                 let stack_qty = q.stack.then_some(sell.quantity).filter(|&n| n > 0);
                 model.confirm = Some(ConfirmModel {
@@ -1775,89 +1952,113 @@ fn frame_model(
             price,
             cursor,
         } => {
+            model.detail = picked;
             model.confirm = Some(ConfirmModel {
                 text: place_confirm_text(&item_wording(state, sell.item_no, *stack, true), *price),
                 cursor: *cursor,
                 labels: YES_NO_LABELS,
             });
         }
-        AhScreen::SalesStatus { cursor } | AhScreen::CancelConfirm { slot: cursor, .. } => {
-            let cursor = *cursor;
-            let slots = &snap.auction.sales_status;
-            let any = slots.iter().any(Option::is_some);
-            model.list.visible = true;
-            model.list.empty_text = if any {
-                String::new()
-            } else {
-                SALES_STATUS_EMPTY.to_string()
-            };
-            if any {
-                model.list.focused = matches!(&state.screen, AhScreen::SalesStatus { .. });
-                model.list.rows = slots
-                    .iter()
-                    .enumerate()
-                    .map(|(i, s)| match s {
-                        Some(s) => ListRowModel {
-                            item_no: s.item_no,
-                            text: crate::hud::menu::item_qty_label(
-                                &item_name(s.item_no),
-                                s.quantity as u32,
-                            ),
-                            count: format!("{} G", group_digits(s.price)),
-                            stack_mark: None,
-                            is_cursor: i == cursor,
-                            muted: false,
-                            fixed_color: Some(theme::GOOD),
-                        },
-                        None => ListRowModel {
-                            item_no: 0,
-                            text: String::new(),
-                            count: String::new(),
-                            stack_mark: None,
-                            is_cursor: i == cursor,
-                            muted: true,
-                            fixed_color: None,
-                        },
-                    })
-                    .collect();
-            }
-            // The reference shows the selected listing's item card here.
-            model.detail = slots
-                .get(cursor)
-                .and_then(|s| s.as_ref())
-                .map(|s| s.item_no);
-            if let AhScreen::CancelConfirm { slot, cursor } = &state.screen {
-                if let Some(Some(s)) = slots.get(*slot) {
-                    model.confirm = Some(ConfirmModel {
-                        text: cancel_confirm_text(&item_name(s.item_no)),
-                        cursor: *cursor,
-                        labels: YES_NO_LABELS,
-                    });
-                }
+        _ => {}
+    }
+}
+
+/// Sales Status, a listing's side menu and the Stop Sale question. The list
+/// keeps every slot row and the card below it, empty for an empty slot; only
+/// the list screen itself shows the cursor bar.
+fn sales_status_model(
+    model: &mut FrameModel,
+    state: &AuctionScreenState,
+    snap: &SceneSnapshot,
+    cursor: usize,
+) {
+    let slots = &snap.auction.sales_status;
+    let any = slots.iter().any(Option::is_some);
+    model.list.visible = true;
+    model.list.focused = matches!(state.screen, AhScreen::SalesStatus { .. });
+    model.list.empty_text = if any {
+        String::new()
+    } else {
+        SALES_STATUS_EMPTY.to_string()
+    };
+    model.list.rows = slots
+        .iter()
+        .enumerate()
+        .map(|(i, s)| match s {
+            Some(s) => ListRowModel {
+                item_no: s.item_no,
+                text: crate::hud::menu::item_qty_label(&item_name(s.item_no), s.quantity as u32),
+                count: format!("{} G", group_digits(s.price)),
+                stack_mark: None,
+                is_cursor: i == cursor,
+                muted: false,
+                // Green when the listing belongs to this zone's market, grey
+                // when it does not.
+                fixed_color: Some(if same_market(s, snap.zone_id) {
+                    theme::GOOD
+                } else {
+                    theme::MUTED
+                }),
+            },
+            None => ListRowModel {
+                item_no: 0,
+                text: String::new(),
+                count: String::new(),
+                stack_mark: None,
+                is_cursor: i == cursor,
+                muted: true,
+                fixed_color: None,
+            },
+        })
+        .collect();
+    model.detail = sale_in_slot(snap, cursor).map(|s| s.item_no);
+    model.card = Some(CardPlace::BelowList);
+    match &state.screen {
+        AhScreen::SaleMenu { slot, .. } => {
+            if let Some(dock) = model.dock.as_mut() {
+                dock.disabled = match sale_in_slot(snap, *slot) {
+                    Some(sale) => SaleMenuRows::of(sale, snap.zone_id).disabled(),
+                    None => vec![SALE_MENU_PRICE_HISTORY, SALE_MENU_STOP_SALE],
+                };
             }
         }
+        AhScreen::StopSaleConfirm { cursor, .. } => {
+            model.confirm = Some(ConfirmModel {
+                text: STOP_SALE_QUESTION.to_string(),
+                cursor: *cursor,
+                labels: YES_NO_LABELS,
+            });
+        }
+        _ => {}
     }
-    model
 }
 
-/// Provisional wording — the LotCancel confirm was not captured (record open
-/// question 4).
-pub fn cancel_confirm_text(item: &str) -> String {
-    format!("Remove the {item} from auction?")
+/// The Price Set history panel: the header and the sales, older first, when
+/// the item has sales; otherwise only the empty line.
+fn price_set_history(h: &kuluu_snapshot::AhHistoryView, stack: bool, quantity: u32) -> HistModel {
+    let mut rows = h.sales.clone();
+    rows.sort_by_key(|sale| sale.sell_date);
+    HistModel {
+        header: (!rows.is_empty()).then(|| sell_history_header(h, stack, quantity)),
+        rows,
+    }
 }
 
-/// Sell-side Price Set header: `<Category> :  <Item>  [12]  [N]` — the stack
-/// size only when listing a stack.
-fn sell_history_header(h: &kuluu_snapshot::AhHistoryView, stack: bool, quantity: u32) -> String {
+/// Sell-side Price Set header: `<Category> :  <Item>` (with `[12]` when listing
+/// a stack) and `[N]`, the open listings of that form. The reference showed
+/// `[0]` for an item with no open listing; whether the count includes the
+/// player's own listings is unobserved.
+fn sell_history_header(
+    h: &kuluu_snapshot::AhHistoryView,
+    stack: bool,
+    quantity: u32,
+) -> (String, String) {
     let cat = category_label(h.category as u8).unwrap_or("");
-    let mut out = format!("{cat} :  {}", item_name(h.item_id));
+    let mut name = format!("{cat} :  {}", item_name(h.item_id));
     if stack {
-        out.push_str(&format!("  [{quantity}]"));
+        name.push_str(&format!("  [{quantity}]"));
     }
-    if h.open_listings > 0 {
-        out.push_str(&format!("  [{}]", h.open_listings));
-    }
-    out
+    (name, format!("[{}]", h.open_listings))
 }
 
 /// What the Sort menu and the auction prompts read from an item's DAT record.
@@ -1873,6 +2074,8 @@ pub struct ItemFacts {
     pub log_plural: String,
     /// The log name's indefinite article, when the DAT records one.
     pub article: Option<&'static str>,
+    /// The item DAT flags; `None` when the DAT has no record.
+    pub flags: Option<u16>,
 }
 
 impl ItemFacts {
@@ -1884,6 +2087,7 @@ impl ItemFacts {
             log_name: item.log_name.clone(),
             log_plural: item.log_name_plural.clone(),
             article: None,
+            flags: Some(item.flags),
         }
     }
 
@@ -2141,6 +2345,7 @@ fn update_auction_screen(
     >,
     mut title_q: Query<&mut Text, (With<AhDockTitle>, Without<AhText>)>,
     mut bars: Query<(&AhRowBar, &mut Visibility)>,
+    mut field_q: Query<(&AhText, &mut BackgroundColor), Without<Text>>,
 ) {
     let Ok(mut root_node) = root_q.single_mut() else {
         return;
@@ -2172,7 +2377,8 @@ fn update_auction_screen(
         let visible = model.is_some_and(|model| match tag.0 {
             FrameId::List => model.list.visible,
             FrameId::Hist => model.hist.is_some(),
-            FrameId::Detail => model.detail.is_some(),
+            FrameId::Detail => model.card == Some(CardPlace::BelowList),
+            FrameId::DetailAboveChat => model.card == Some(CardPlace::AboveChat),
             FrameId::GilBox | FrameId::SpinnerBox => model.price.is_some(),
             FrameId::Dock | FrameId::Confirm => false,
         });
@@ -2224,7 +2430,12 @@ fn update_auction_screen(
     // Texts.
     for (tag, mut text, mut color, mut bg, mut node) in text_q.iter_mut() {
         let (want, want_color, want_bg) = text_value(tag.0, &model, &detail_name, &detail_rows);
-        if matches!(tag.0, Role::ListRowMark(_)) {
+        // Marks a screen does not draw take no room.
+        if matches!(
+            tag.0,
+            Role::ListRowMark(_)
+                | Role::Spinner(SpinnerSlot::Plus | SpinnerSlot::Minus | SpinnerSlot::Floor)
+        ) {
             let display = if want.is_empty() {
                 Display::None
             } else {
@@ -2255,10 +2466,22 @@ fn update_auction_screen(
                 .map(|r| r.item_no)
                 .filter(|&n| n != 0),
             IconId::Detail => model.detail,
-            IconId::HistItem => model.hist.as_ref().and_then(|h| h.header_item),
         };
         let handle = item_no.and_then(|no| icon_cache.ensure(no, &dat_root, &mut images));
         list_view::set_slot_icon(&mut node, &mut image, handle);
+    }
+
+    // The Price Set digit field.
+    for (tag, mut bg) in &mut field_q {
+        let Role::Spinner(slot) = tag.0 else {
+            continue;
+        };
+        let want = model.price.as_ref().map_or(Color::NONE, |p| {
+            digit_spinner::slot_style(&p.spinner, slot, SpinnerUnit::Gil).2
+        });
+        if bg.0 != want {
+            bg.0 = want;
+        }
     }
 }
 
@@ -2292,24 +2515,21 @@ fn text_value(
             Some(r) => plain(r.count.clone(), theme::TEXT),
             None => plain(String::new(), theme::TEXT),
         },
-        Role::ListEmpty => plain(model.list.empty_text.clone(), theme::TEXT),
-        Role::HistTitle => plain(
-            if model.hist.as_ref().is_some_and(|h| h.titled) {
-                PRICE_HISTORY_TITLE.to_string()
-            } else {
-                String::new()
-            },
-            theme::TITLE,
-        ),
+        // The reference draws an empty list's line in the refusal pink.
+        Role::ListEmpty => plain(model.list.empty_text.clone(), STACK_ROW_NAME),
         // An item with no sales.
         Role::HistRow(0) if model.hist.as_ref().is_some_and(|h| h.rows.is_empty()) => {
             plain(HISTORY_EMPTY.to_string(), STACK_ROW_NAME)
         }
-        Role::HistHeader => plain(
+        Role::HistHeader | Role::HistHeaderCount => plain(
             model
                 .hist
                 .as_ref()
-                .map(|h| h.header.clone())
+                .and_then(|h| h.header.as_ref())
+                .map(|(name, count)| match role {
+                    Role::HistHeader => name.clone(),
+                    _ => count.clone(),
+                })
                 .unwrap_or_default(),
             theme::TITLE,
         ),
@@ -2333,11 +2553,8 @@ fn text_value(
         ),
         Role::DetailName => plain(detail_name.to_string(), theme::TITLE),
         Role::DetailRow(i) => plain(detail_rows.get(i).cloned().unwrap_or_default(), theme::TEXT),
-        Role::GilLine => match model.price.as_ref() {
-            Some(p) => plain(
-                format!("Current Gil  {} G", group_digits(p.gil)),
-                theme::TEXT,
-            ),
+        Role::GilValue => match model.price.as_ref() {
+            Some(p) => plain(format!("{} G", group_digits(p.gil)), theme::TEXT),
             None => plain(String::new(), theme::TEXT),
         },
         Role::Spinner(slot) => match model.price.as_ref() {
@@ -2433,11 +2650,14 @@ pub fn apply_hover(
         (AhRegion::List, AhScreen::SalesStatus { cursor }) if row.slot < SALES_SLOTS => {
             *cursor = row.slot
         }
+        (AhRegion::Dock, AhScreen::SaleMenu { cursor, .. }) if row.slot < SALE_MENU_LEN => {
+            *cursor = row.slot
+        }
         (AhRegion::Confirm, AhScreen::FeeConfirm { cursor, .. })
         | (AhRegion::Confirm, AhScreen::BidConfirm { cursor, .. })
         | (AhRegion::Confirm, AhScreen::SellConfirm { cursor, .. })
         | (AhRegion::Confirm, AhScreen::PlaceConfirm { cursor, .. })
-        | (AhRegion::Confirm, AhScreen::CancelConfirm { cursor, .. }) => {
+        | (AhRegion::Confirm, AhScreen::StopSaleConfirm { cursor, .. }) => {
             *cursor = if row.slot == 0 { YesNo::Yes } else { YesNo::No };
         }
         _ => {}

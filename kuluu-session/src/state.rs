@@ -1050,6 +1050,9 @@ pub struct AhSaleStatus {
     /// constructor writes `1 - stack`).
     pub quantity: u8,
     pub price: u32,
+    /// The market the listing belongs to. The reference compares it with the
+    /// market of the current zone to allow Stop Sale and Price History.
+    pub market_no: u32,
     pub timestamp: u32,
 }
 
@@ -1060,6 +1063,7 @@ impl From<&ffxi_proto::decode::AuctionSaleSlot> for AhSaleStatus {
             item_no: s.item_no,
             quantity: s.quantity,
             price: s.price,
+            market_no: s.market_no,
             timestamp: s.timestamp,
         }
     }

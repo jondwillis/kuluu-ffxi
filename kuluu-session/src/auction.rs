@@ -559,6 +559,30 @@ mod tests {
         ));
     }
 
+    /// Sales Status decides Stop Sale from the listing's market number, so
+    /// the slot event keeps it.
+    #[test]
+    fn a_sales_row_keeps_its_market_number() {
+        let mut f = AuctionFlow::default();
+        let mut row = push(AuctionCommand::LotCheck, 1, AUCTION_RESULT_OPEN);
+        row.sale = Some(AuctionSaleSlot {
+            market_no: 7,
+            ..sale_slot(4148, 1, 5)
+        });
+        let out = f.on_packet(&row);
+        assert!(matches!(
+            &out.events[..],
+            [AgentEvent::AuctionSalesSlot {
+                slot: 1,
+                sale: Some(AhSaleStatus {
+                    market_no: 7,
+                    item_no: 4148,
+                    ..
+                }),
+            }]
+        ));
+    }
+
     #[test]
     fn info_ok_resets_tracked_slots_and_throttle_does_not() {
         let mut f = AuctionFlow::default();
