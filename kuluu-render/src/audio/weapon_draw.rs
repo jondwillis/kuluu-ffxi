@@ -91,7 +91,7 @@ pub fn emit_engage_sounds(
     }
 }
 
-/// Baseline draw and sheathe sounds for every rendered actor. Added by [`super::AudioPlugin`].
+/// Baseline draw and sheathe sounds for every rendered actor. Added by [`super::AudioPlugins`].
 pub struct WeaponDrawSoundPlugin;
 
 impl Plugin for WeaponDrawSoundPlugin {

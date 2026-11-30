@@ -1324,6 +1324,18 @@ pub fn apply_master_volume_on_change(
     }
 }
 
+/// Ordered audio stages: music state first, then sound producers, then the
+/// single playback consumer of [`SfxEvent`] and the fades.
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum AudioSet {
+    Music,
+    Produce,
+    Play,
+}
+
+/// The shared playback provider: the PCM source type, the sound caches,
+/// mute and master volume, [`SfxEvent`] playback and fades. Producers write
+/// [`SfxEvent`] in [`AudioSet::Produce`]; this plugin is their one consumer.
 pub struct AudioPlugin;
 
 impl Plugin for AudioPlugin {
@@ -1334,27 +1346,74 @@ impl Plugin for AudioPlugin {
             .init_resource::<AudioMuteState>()
             .init_resource::<SeRegistry>()
             .init_resource::<SfxCache>()
-            .insert_resource(SystemSfxTable::reference_baseline())
-            .init_resource::<SystemSfxCursor>()
-            .init_resource::<CombatSfxState>()
             .add_message::<SfxEvent>()
+            .configure_sets(
+                Update,
+                (AudioSet::Music, AudioSet::Produce, AudioSet::Play)
+                    .chain()
+                    .after(crate::weather::WeatherSampleSet),
+            )
             .add_systems(
                 Update,
                 (
-                    drain_music_events_system,
-                    derive_bgm_playback_state,
-                    apply_bgm_system,
-                    report_bgm_loops_system,
-                    fire_system_sfx_events,
-                    fire_combat_sfx_events,
-                    observe_ui_mode_transitions,
                     play_sfx_system,
                     tick_audio_fades,
                     apply_master_volume_on_change,
                 )
                     .chain()
-                    .after(crate::weather::WeatherSampleSet),
+                    .in_set(AudioSet::Play),
             );
+    }
+}
+
+/// Zone, battle and event music: slot state, playback and loop reports.
+/// Without it no music plays and sound effects are unaffected.
+pub struct MusicPlugin;
+
+impl Plugin for MusicPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(
+            Update,
+            (
+                drain_music_events_system,
+                derive_bgm_playback_state,
+                apply_bgm_system,
+                report_bgm_loops_system,
+            )
+                .chain()
+                .in_set(AudioSet::Music),
+        );
+    }
+}
+
+/// Menu and system sounds, including the UI mode transition cues.
+pub struct SystemSoundPlugin;
+
+impl Plugin for SystemSoundPlugin {
+    fn build(&self, app: &mut App) {
+        app.insert_resource(SystemSfxTable::reference_baseline())
+            .init_resource::<SystemSfxCursor>()
+            .add_systems(
+                Update,
+                (fire_system_sfx_events, observe_ui_mode_transitions)
+                    .chain()
+                    .in_set(AudioSet::Produce),
+            );
+    }
+}
+
+/// Combat sound effects from the battle event stream.
+pub struct CombatSoundPlugin;
+
+impl Plugin for CombatSoundPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<CombatSfxState>().add_systems(
+            Update,
+            fire_combat_sfx_events
+                .after(fire_system_sfx_events)
+                .before(observe_ui_mode_transitions)
+                .in_set(AudioSet::Produce),
+        );
     }
 }
 
@@ -1365,6 +1424,9 @@ impl PluginGroup for AudioPlugins {
     fn build(self) -> bevy::app::PluginGroupBuilder {
         bevy::app::PluginGroupBuilder::start::<Self>()
             .add(AudioPlugin)
+            .add(MusicPlugin)
+            .add(SystemSoundPlugin)
+            .add(CombatSoundPlugin)
             .add(footstep::FootstepSoundPlugin)
             .add(ZoneAmbiencePlugin)
             .add(weapon_draw::WeaponDrawSoundPlugin)
@@ -1375,6 +1437,43 @@ impl PluginGroup for AudioPlugins {
 mod tests {
     use super::*;
     use kuluu_snapshot::{SceneSnapshot, ViewerEvent};
+
+    fn audio_systems(app: &mut App, name: &str) -> usize {
+        app.world_mut().schedule_scope(Update, |world, schedule| {
+            schedule.initialize(world).unwrap();
+            schedule
+                .systems()
+                .unwrap()
+                .filter(|(_, system)| system.name().as_string().ends_with(name))
+                .count()
+        })
+    }
+
+    fn audio_app(group: bevy::app::PluginGroupBuilder) -> App {
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, bevy::asset::AssetPlugin::default()))
+            .init_resource::<crate::snapshot::SceneState>()
+            .add_plugins(group);
+        app
+    }
+
+    /// Each producer can be omitted alone; the playback consumer stays one.
+    #[test]
+    fn music_and_sound_producers_can_be_omitted_alone() {
+        let mut app = audio_app(AudioPlugins.build().disable::<MusicPlugin>());
+        assert_eq!(audio_systems(&mut app, "apply_bgm_system"), 0);
+        assert_eq!(audio_systems(&mut app, "play_sfx_system"), 1);
+        assert_eq!(audio_systems(&mut app, "fire_combat_sfx_events"), 1);
+
+        let mut app = audio_app(AudioPlugins.build().disable::<CombatSoundPlugin>());
+        assert_eq!(audio_systems(&mut app, "fire_combat_sfx_events"), 0);
+        assert_eq!(audio_systems(&mut app, "apply_bgm_system"), 1);
+        assert_eq!(audio_systems(&mut app, "fire_system_sfx_events"), 1);
+
+        let mut app = audio_app(AudioPlugins.build().disable::<SystemSoundPlugin>());
+        assert_eq!(audio_systems(&mut app, "fire_system_sfx_events"), 0);
+        assert_eq!(audio_systems(&mut app, "play_sfx_system"), 1);
+    }
 
     #[test]
     fn now_playing_toast_is_devhud_only_and_ascii() {

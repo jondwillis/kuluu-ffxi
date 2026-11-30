@@ -156,7 +156,7 @@ pub fn observe_zone_ambient_bed(
     );
 }
 
-/// The zone ambient bed. [`super::AudioPlugin`] adds it to the baseline; a profile that
+/// The zone ambient bed. [`super::AudioPlugins`] adds it to the baseline; a profile that
 /// omits it keeps music and sound effects.
 pub struct ZoneAmbiencePlugin;
 
