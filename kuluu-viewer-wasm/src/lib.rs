@@ -60,5 +60,8 @@ pub fn run() {
         MousePlugin,
     ));
     add_hud_spawners(&mut app, Startup);
+    app.add_plugins(kuluu_render::hud::diagnostics::HudDiagnosticsPlugin::new(
+        Startup,
+    ));
     app.run();
 }

@@ -7,6 +7,7 @@
 
 use bevy::app::PluginGroupBuilder;
 use bevy::prelude::*;
+use kuluu_render::hud::diagnostics::HudDiagnosticsPlugin;
 use kuluu_render::hud::dialog::RawEventFrameDiagnosticsPlugin;
 
 use super::{
@@ -27,6 +28,7 @@ impl PluginGroup for ClientDiagnosticsPlugins {
         let group = PluginGroupBuilder::start::<Self>()
             .add(PerfInstrumentationPlugin)
             .add(DeveloperOverlaysPlugin)
+            .add(HudDiagnosticsPlugin::new(OnEnter(AppPhase::InGame)))
             .add(CameraTracePlugin)
             .add(CaptureFacilitiesPlugin)
             .add(FrameSequenceCapturePlugin::from_environment())
@@ -330,6 +332,12 @@ mod tests {
         let all = ClientDiagnosticsPlugins.build();
         assert!(all.enabled::<PerfInstrumentationPlugin>());
         assert!(all.enabled::<DeveloperOverlaysPlugin>());
+        assert!(all.enabled::<HudDiagnosticsPlugin>());
+        let without_dev_hud = ClientDiagnosticsPlugins
+            .build()
+            .disable::<HudDiagnosticsPlugin>();
+        assert!(!without_dev_hud.enabled::<HudDiagnosticsPlugin>());
+        assert!(without_dev_hud.enabled::<DeveloperOverlaysPlugin>());
         assert!(all.enabled::<CameraTracePlugin>());
         assert!(all.enabled::<CaptureFacilitiesPlugin>());
         assert!(all.enabled::<FrameSequenceCapturePlugin>());
@@ -381,6 +389,7 @@ mod tests {
                     .build()
                     .disable::<PerfInstrumentationPlugin>()
                     .disable::<DeveloperOverlaysPlugin>()
+                    .disable::<HudDiagnosticsPlugin>()
                     .disable::<CameraTracePlugin>()
                     .disable::<CaptureFacilitiesPlugin>()
                     .disable::<FrameSequenceCapturePlugin>()

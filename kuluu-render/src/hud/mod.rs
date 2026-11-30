@@ -388,13 +388,6 @@ impl Plugin for HudPlugin {
         app.init_resource::<mesh_debug::MeshHoverDebug>();
         app.init_resource::<stair_debug::StairDebugSnapshot>();
         app.init_resource::<graphics_debug::GraphicsDebugState>();
-        if let Some(render_app) = app.get_sub_app_mut(bevy::render::RenderApp) {
-            render_app.add_systems(
-                bevy::render::Render,
-                graphics_debug::record_surface_size
-                    .in_set(bevy::render::RenderSystems::PrepareViews),
-            );
-        }
 
         app.init_resource::<status_ribbon::StatusIconCache>();
         app.init_resource::<status_ribbon::StatusTimerDisplay>();
@@ -448,15 +441,8 @@ impl Plugin for HudPlugin {
         app.add_systems(
             Update,
             (
-                stage_bar::update_stage_bar,
-                diagnostics::update_diagnostics.run_if(dev_hud_shown),
                 chat_input::update_chat_input,
                 menu::update_main_menu.before(menu_list::MenuListSet),
-                (
-                    diagnostics::update_fps_system,
-                    diagnostics::update_draws_system,
-                )
-                    .run_if(dev_hud_shown),
                 shop::record_shop_appraisals,
                 (
                     compass::update_compass,
@@ -556,7 +542,6 @@ impl Plugin for HudPlugin {
                     .after(crate::minimap::retail::MapOwnershipSet),
             ),
         );
-        app.add_systems(Update, apply_dev_hud_visibility);
         app.add_systems(Update, vana_clock::apply_vana_clock_visibility);
         #[cfg(feature = "enhanced-buff-tooltips")]
         app.add_systems(Update, status_ribbon::tooltip::update_buff_tooltip);
@@ -573,31 +558,17 @@ impl Plugin for HudPlugin {
             ),
         );
 
-        app.add_systems(
-            Update,
-            (
-                mesh_debug::update_hover_state,
-                mesh_debug::update_mesh_debug_hud,
-                stair_debug::update_stair_debug_hud,
-                graphics_debug::graphics_debug_metrics_system,
-                graphics_debug::update_graphics_debug_hud,
-                graphics_debug::update_nameplate_debug_hud,
-            )
-                .chain(),
-        );
-
+        // The performance HUD reads frame time with or without the developer HUD.
         if !app.is_plugin_added::<bevy::diagnostic::FrameTimeDiagnosticsPlugin>() {
             app.add_plugins(bevy::diagnostic::FrameTimeDiagnosticsPlugin::default());
         }
-
-        diagnostics::register_visible_meshes_diagnostic(app);
-        app.add_systems(PostUpdate, diagnostics::count_visible_meshes_system);
     }
 }
 
-/// Bevy's add_systems tuple bound caps at 20 elements, and the main spawner
-/// tuple above sits at that limit, so the remaining spawners go in separate
-/// calls.
+/// Adds the baseline HUD surfaces, each spawned on `schedule`.
+///
+/// The developer HUD is not one of them: hosts add
+/// [`diagnostics::HudDiagnosticsPlugin`] where they want it.
 pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut App, schedule: L) {
     app.add_plugins(layout::HudLayoutPlugin::new(schedule.clone()));
     app.add_plugins(equipment_screen::EquipmentUiPlugin::new(schedule.clone()));
@@ -618,17 +589,12 @@ pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut
         schedule.clone(),
         (
             spawn_bottom_left_stack,
-            diagnostics::spawn_diagnostics,
             menu::spawn_main_menu,
             self_fishing::spawn_fishing_hud,
             party_frame::spawn_party_frames,
             status_ribbon::spawn_status_ribbon,
-            mesh_debug::spawn_mesh_debug_hud,
         ),
     );
-    app.add_systems(schedule.clone(), stair_debug::spawn_stair_debug_hud);
-    app.add_systems(schedule.clone(), graphics_debug::spawn_graphics_debug_hud);
-    app.add_systems(schedule.clone(), graphics_debug::spawn_nameplate_debug_hud);
 
     #[cfg(feature = "enhanced-buff-tooltips")]
     app.add_systems(schedule.clone(), status_ribbon::tooltip::spawn_buff_tooltip);
@@ -771,6 +737,43 @@ mod tests {
                 systems_named(&mut app, Update, "update_entity_hover_card_system"),
                 0
             );
+        }
+    }
+
+    /// The HUD and its spawners add no developer readout; the diagnostics
+    /// plugin adds each one once.
+    #[test]
+    fn the_developer_hud_comes_only_from_its_plugin() {
+        let mut app = App::new();
+        app.add_plugins((
+            MinimalPlugins,
+            bevy::asset::AssetPlugin::default(),
+            bevy::image::ImagePlugin::default(),
+        ));
+        app.add_plugins(HudPlugin);
+        add_hud_spawners(&mut app, Startup);
+        let developer = [
+            ("startup", "spawn_diagnostics"),
+            ("startup", "spawn_graphics_debug_hud"),
+            ("update", "update_stage_bar"),
+            ("update", "update_graphics_debug_hud"),
+            ("postupdate", "count_visible_meshes_system"),
+        ];
+        let count = |app: &mut App, schedule: &str, name: &str| match schedule {
+            "startup" => systems_named(app, Startup, name),
+            "update" => systems_named(app, Update, name),
+            _ => systems_named(app, PostUpdate, name),
+        };
+        for (schedule, name) in developer {
+            assert_eq!(count(&mut app, schedule, name), 0, "{name}");
+        }
+        assert!(app
+            .world()
+            .contains_resource::<graphics_debug::GraphicsDebugState>());
+
+        app.add_plugins(diagnostics::HudDiagnosticsPlugin::new(Startup));
+        for (schedule, name) in developer {
+            assert_eq!(count(&mut app, schedule, name), 1, "{name}");
         }
     }
 
