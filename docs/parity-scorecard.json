@@ -7394,11 +7394,9 @@
   {
    "family": "craft",
    "scenario": "Harvesting through /item \"Sickle\" <t> on a point",
-   "status": "missing",
-   "bead": "kuluu-next-7m8.13.4",
-   "evidence": "Survey trials ref-sh24 and nat-sh24, 2026-11-13, November build; sheet harv (kuluu-next-7m8.13.2)",
-   "reason_class": "needs-fix",
-   "reason": "At a West Sarutabaruta Harvesting Point, the reference accepted the named sickle and began harvesting. Kuluu rejected the named-item command.",
+   "status": "matched",
+   "evidence": "Survey trials ref-sh24 (West Sarutabaruta Harvesting Point) ; Kuluu artifacts/item-harvest-mini-20261130/13-harvest.png, 17-a.png",
+   "reason": "Re-trial 2026-11-30 by mini-implement-6c30 (main b81287d2, baseline, 15 FPS, Lobbymithk with 5 Sickles, GM-staged at Harvesting Point 17248851): /target Harvesting Point then /item \"Sickle\" <t> began harvesting and printed 'You successfully harvest a clump of red moko grass!' (twice; items added), as the reference ref-sh24 accepted the named sickle.",
    "identity": "november"
   },
   {
