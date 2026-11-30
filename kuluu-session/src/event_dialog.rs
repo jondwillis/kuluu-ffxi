@@ -14,6 +14,7 @@ use ffxi_dat::dmsg::{
     MARKER_KEY_ITEM_ARTICLED, MARKER_NUM, MARKER_PLAYER_NAME, MARKER_SPEAKER_NAME,
 };
 use ffxi_dat::event_dat::{EventBlockSource, EventDat};
+use ffxi_dat::journal_metadata::MissionMetadataTable;
 use ffxi_dat::DatRoot;
 use ffxi_event::{ActorLookup, DialogRunner, DialogStep, EventCue, FourCc, PendingTag};
 
@@ -1307,6 +1308,7 @@ impl DialogSession {
             return None;
         }
         let text = substitute_weather_names(dat.text(index)?, nums, &self.item_wording);
+        let text = substitute_mission_names(text, nums, &self.item_wording);
         Some((text, dat.log_mode(index)))
     }
 
@@ -2205,6 +2207,7 @@ fn frame_to_dialog(
         let text = substitute_entity_names(text, &params, items);
         let text = clear_event_chocobo_names(text);
         let text = substitute_title_names(text, &params, items);
+        let text = substitute_mission_names(text, &params, items);
         substitute_weather_names(substitute_area_names(text, &params, items), &params, items)
     };
     let markers =
@@ -2344,6 +2347,7 @@ pub struct ItemWording {
     weather: std::sync::OnceLock<Option<ffxi_dat::weather_names::WeatherNames>>,
     key_items: std::sync::OnceLock<ffxi_dat::KeyItemTextTable>,
     titles: std::sync::OnceLock<ffxi_dat::MenuTextTable>,
+    missions: std::sync::OnceLock<Vec<Option<MissionMetadataTable>>>,
 }
 
 impl ItemWording {
@@ -2355,6 +2359,7 @@ impl ItemWording {
             weather: std::sync::OnceLock::new(),
             key_items: std::sync::OnceLock::new(),
             titles: std::sync::OnceLock::new(),
+            missions: std::sync::OnceLock::new(),
         }
     }
 
@@ -2380,6 +2385,43 @@ impl ItemWording {
             .get(title_id)
             .filter(|name| !name.is_empty())
             .map(str::to_string)
+    }
+
+    /// A wording with the mission groups given, for tests without an install.
+    #[cfg(test)]
+    fn with_missions(groups: Vec<Option<MissionMetadataTable>>) -> Self {
+        let wording = Self::default();
+        let _ = wording.missions.set(groups);
+        wording
+    }
+
+    /// The title of mission `mission_id` in mission group `group`, read from
+    /// the install on first use. A group whose resource is not the observed
+    /// one stays unresolved.
+    fn mission_title(&self, group: u8, mission_id: u32) -> Option<&str> {
+        self.missions
+            .get_or_init(|| {
+                let Some(root) = self.root.as_deref() else {
+                    return Vec::new();
+                };
+                (0u8..)
+                    .map_while(ffxi_dat::journal_metadata::mission_group_file_id)
+                    .map(|file_id| {
+                        MissionMetadataTable::open(root, file_id)
+                            .map_err(|error| {
+                                tracing::warn!(
+                                    file_id,
+                                    %error,
+                                    "mission title table unavailable; its names print empty"
+                                );
+                            })
+                            .ok()
+                    })
+                    .collect()
+            })
+            .get(usize::from(group))?
+            .as_ref()?
+            .text_title(mission_id)
     }
 
     /// A wording with the key-item table given, for tests without an install.
@@ -2613,6 +2655,38 @@ pub fn substitute_title_names(text: String, params: &[i32], wording: &ItemWordin
     substitute_param_marker(text, ffxi_dat::dmsg::MARKER_TITLE, &|index| {
         wording.title_name(u16::try_from(*params.get(index)?).ok()?)
     })
+}
+
+/// Resolve `{MissionName:N:G}`: `params[N]` is a mission id in mission group
+/// `G`, and the text is its title ("Commencing Leujaoam Cleansing!"). The
+/// reference prints empty item names for item id 0 (synthetic Temenos furnace
+/// event 1033), so a missing parameter, group or title prints nothing here.
+/// The reference output for an unknown mission id is not observed.
+pub fn substitute_mission_names(text: String, params: &[i32], wording: &ItemWording) -> String {
+    let open = format!("{{{}:", ffxi_dat::dmsg::MARKER_MISSION_NAME);
+    if !text.contains(&open) {
+        return text;
+    }
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text.as_str();
+    while let Some(start) = rest.find(&open) {
+        out.push_str(&rest[..start]);
+        let after_open = &rest[start + open.len()..];
+        let Some(end) = after_open.find('}') else {
+            out.push_str(&rest[start..]);
+            return out;
+        };
+        let title = after_open[..end]
+            .split_once(':')
+            .and_then(|(index, group)| {
+                let id = u32::try_from(*params.get(index.parse::<usize>().ok()?)?).ok()?;
+                wording.mission_title(group.parse().ok()?, id)
+            });
+        out.push_str(title.unwrap_or_default());
+        rest = &after_open[end + 1..];
+    }
+    out.push_str(rest);
+    out
 }
 
 /// Resolve `{Weather:N}` and `{WeatherAdjective:N}`: `params[N]` is a weather
@@ -5831,6 +5905,84 @@ pub(crate) mod tests {
             .collect();
         assert_eq!(rows[0], "Which title do you return to?");
         assert_eq!(rows[2], "New Adventurer.");
+    }
+
+    fn assault_wording() -> ItemWording {
+        let row = |progress_id, title: &str| ffxi_dat::journal_metadata::MissionMetadataRow {
+            source_row: progress_id,
+            progress_id,
+            title: title.to_string(),
+        };
+        let mut groups: Vec<Option<MissionMetadataTable>> = vec![None; 5];
+        groups.push(Some(MissionMetadataTable::from_rows(
+            55720,
+            vec![
+                row(0, "AS"),
+                row(1, "Leujaoam Cleansing"),
+                row(2, "__Nested"),
+            ],
+        )));
+        ItemWording::with_missions(groups)
+    }
+
+    #[test]
+    fn a_mission_name_prints_the_title_of_its_group_and_id() {
+        let wording = assault_wording();
+        let line = "Commencing {MissionName:0:5}!".to_string();
+        assert_eq!(
+            substitute_mission_names(line.clone(), &[1], &wording),
+            "Commencing Leujaoam Cleansing!"
+        );
+        assert_eq!(
+            substitute_mission_names("{MissionName:1:5}.".to_string(), &[0, 2], &wording),
+            "Nested."
+        );
+        // An unknown id, a group without a table, a missing or negative
+        // parameter, and no install all print an empty name.
+        for (line, params) in [
+            (line.clone(), vec![9]),
+            ("Commencing {MissionName:0:4}!".to_string(), vec![1]),
+            ("Commencing {MissionName:0:200}!".to_string(), vec![1]),
+            (line.clone(), vec![]),
+            (line.clone(), vec![-1]),
+        ] {
+            assert_eq!(
+                substitute_mission_names(line, &params, &wording),
+                "Commencing !"
+            );
+        }
+        assert_eq!(
+            substitute_mission_names(line, &[1], &ItemWording::default()),
+            "Commencing !"
+        );
+        assert_eq!(
+            substitute_mission_names("No {MissionName:0:5".to_string(), &[1], &wording),
+            "No {MissionName:0:5"
+        );
+    }
+
+    /// The Assault start line through the zone-message path, zone 69 entry
+    /// 7468 of the November build with the server's parameter (assault id 1).
+    /// The reference prints "Commencing Leujaoam Cleansing!" where Kuluu
+    /// printed "Commencing !". Self-skips on another install.
+    #[test]
+    fn installed_assault_start_line_names_the_mission() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        if root.profile().name() != "retail-2026-11" {
+            eprintln!("skipping: entry numbers observed on retail-2026-11 only");
+            return;
+        }
+        let mut session = DialogSession::new(Some(Arc::new(root)), "Zeid".into());
+        let (text, _) = session
+            .zone_chat_text(69, 7468, &[1])
+            .expect("assault start line");
+        assert_eq!(
+            ffxi_event::clean_display(&text, &[1]),
+            "Commencing Leujaoam Cleansing!\nObjective: Remove all threats"
+        );
     }
 
     /// The installed Synergy furnace claim line, zone 230 entry 63 of the
