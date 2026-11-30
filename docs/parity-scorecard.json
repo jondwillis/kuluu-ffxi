@@ -6830,11 +6830,9 @@
   {
    "family": "slash-commands",
    "scenario": "/item on an unusable item: refusal line",
-   "status": "different",
-   "bead": "kuluu-next-7m8.13.2",
-   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-7m8.13.2)",
-   "reason_class": "needs-fix",
-   "reason": "Reference /item resolves an owned item by name and prints the reference refusal for an unusable item; Kuluu's /item requires a numeric container and slot and rejects the name.",
+   "status": "matched",
+   "evidence": "docs/item-named-command-retrial-20261130.json",
+   "reason": "Both print Unable to use item. for an owned item that cannot be used on self.",
    "identity": "november"
   },
   {
@@ -7370,11 +7368,9 @@
   {
    "family": "craft",
    "scenario": "Mining through /item \"Pickaxe\" <t> on a point",
-   "status": "missing",
-   "bead": "kuluu-next-7m8.13.2",
-   "evidence": "Survey trials ref-sh24 and nat-sh24, 2026-11-13, November build; sheets p13 and p4_7; Kuluu prints a command error (kuluu-next-7m8.13.2)",
-   "reason_class": "needs-fix",
-   "reason": "The reference used the held pickaxe on the selected Mining Point and reported zinc ore. Kuluu showed the Mining Point target and rejected the named-item command.",
+   "status": "matched",
+   "evidence": "docs/item-named-command-retrial-20261130.json",
+   "reason": "Both resolve the owned item by name: the Pickaxe digs at the targeted point, and on self both print Unable to use item.",
    "identity": "november"
   },
   {
