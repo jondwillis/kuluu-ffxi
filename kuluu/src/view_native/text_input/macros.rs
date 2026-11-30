@@ -39,6 +39,7 @@ impl Plugin for MacroInputPlugin {
                 Update,
                 macro_grid_options_system
                     .after(handle_input_system)
+                    .after(macro_edit_input_system)
                     .before(super::text_input_system)
                     .run_if(in_state(AppPhase::InGame)),
             )
@@ -344,7 +345,7 @@ fn macro_edit_input_system(
 fn macro_grid_options_system(
     mut events: KeyEventStreams,
     bindings: Res<Bindings>,
-    mode: Res<InputMode>,
+    mut mode: ResMut<InputMode>,
     mut focus: ResMut<MacroOptionsFocus>,
     mut clipboard: ResMut<MacroClipboard>,
     mut library: ResMut<MacroLibrary>,
@@ -362,9 +363,16 @@ fn macro_grid_options_system(
         let Some((book, set, cursor)) = editor_on_top(&mode) else {
             return;
         };
+        // The edit window already took this key, possibly closing back onto
+        // the grid in the same frame.
+        if claims.contains(&key) {
+            continue;
+        }
         if focus.button.is_none() {
             if bindings.matches_logical(Action::SelectActiveWindow, &key) {
                 focus.button = Some(focus.button_last);
+                claims.claim(&key);
+            } else if grid_key_step(&key, &bindings, &mut mode, book, set, cursor) {
                 claims.claim(&key);
             }
             continue;
@@ -376,6 +384,50 @@ fn macro_grid_options_system(
             run_button_option(option, book, set, cursor, &mut library, &mut clipboard);
         }
     }
+}
+
+/// One key on the editor grid (zdd8-macros frames 09-22): arrows move the
+/// slot and page sets, Enter opens the slot's edit window. Escape and the
+/// page keys stay with the shared menu, which pops the grid or ignores them.
+/// Returns whether the key was used.
+fn grid_key_step(
+    key: &Key,
+    bindings: &Bindings,
+    mode: &mut InputMode,
+    book: u8,
+    set: u8,
+    cursor: usize,
+) -> bool {
+    use kuluu_render::hud::macro_editor::editor_step;
+    let InputMode::Menu(stack) = mode else {
+        return false;
+    };
+    let grid_key = [
+        (Action::NavUp, GridKey::Up),
+        (Action::NavDown, GridKey::Down),
+        (Action::NavLeft, GridKey::Left),
+        (Action::NavRight, GridKey::Right),
+    ]
+    .into_iter()
+    .find(|(action, _)| bindings.matches_logical(*action, key))
+    .map(|(_, grid_key)| grid_key);
+    if let Some(grid_key) = grid_key {
+        let (set, cursor) = editor_step(set, cursor, grid_key);
+        if let Some(level) = stack.current_mut() {
+            level.kind = MenuKind::MacroEditor { book, set };
+            level.cursor = cursor;
+        }
+        return true;
+    }
+    if bindings.matches_logical(Action::NavConfirm, key) {
+        stack.push(MenuKind::MacroEdit {
+            book,
+            set,
+            slot: cursor as u8,
+        });
+        return true;
+    }
+    false
 }
 
 /// One key while an Options box has the cursor; returns the option Enter
@@ -677,6 +729,40 @@ mod tests {
         let library = app.world().resource::<MacroLibrary>();
         assert_eq!(library.sets[&9][14].name, "KT");
         assert_eq!(library.dirty, vec![9]);
+    }
+
+    /// zdd8-macros frames 09-22: on the grid, arrows move the slot and page
+    /// sets, PageDown does nothing and Enter opens the slot's edit window.
+    /// The macro plugin owns these keys, so the shared menu moves nothing
+    /// a second time.
+    #[test]
+    fn grid_keys_move_the_slot_and_open_its_window_once() {
+        let mut app = grid_app(0);
+        let top = |app: &App| match app.world().resource::<InputMode>() {
+            InputMode::Menu(stack) => {
+                let level = stack.current().unwrap();
+                (level.kind, level.cursor)
+            }
+            _ => panic!("the grid stays open"),
+        };
+        tap(&mut app, Key::ArrowUp);
+        assert_eq!(top(&app), (MenuKind::MacroEditor { book: 0, set: 9 }, 10));
+        tap(&mut app, Key::ArrowLeft);
+        assert_eq!(top(&app), (MenuKind::MacroEditor { book: 0, set: 9 }, 19));
+        tap(&mut app, Key::PageDown);
+        assert_eq!(top(&app), (MenuKind::MacroEditor { book: 0, set: 9 }, 19));
+        tap(&mut app, Key::Enter);
+        assert_eq!(
+            top(&app),
+            (
+                MenuKind::MacroEdit {
+                    book: 0,
+                    set: 9,
+                    slot: 19
+                },
+                0
+            )
+        );
     }
 
     fn grid_app(cursor: usize) -> App {

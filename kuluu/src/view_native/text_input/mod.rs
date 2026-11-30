@@ -320,6 +320,10 @@ impl WorldKeyClaims {
     pub fn claim(&mut self, key: &Key) {
         self.0.push(key.clone());
     }
+
+    pub fn contains(&self, key: &Key) -> bool {
+        self.0.contains(key)
+    }
 }
 
 pub(crate) fn text_input_system(

@@ -1024,40 +1024,12 @@ pub(super) fn handle_menu_key(
         }
     }
 
-    // Macro editor grid (zdd8-macros frames 09-20): arrows move the slot and
-    // page sets; PageUp/PageDown do nothing; Escape falls through to the
-    // generic pop.
-    if let MenuKind::MacroEditor { book, set } = kind {
-        use kuluu_render::hud::macro_editor::{editor_step, GridKey};
-        let grid_key = [
-            (Action::NavUp, GridKey::Up),
-            (Action::NavDown, GridKey::Down),
-            (Action::NavLeft, GridKey::Left),
-            (Action::NavRight, GridKey::Right),
-        ]
-        .into_iter()
-        .find(|(action, _)| bindings.matches_logical(*action, key))
-        .map(|(_, grid_key)| grid_key);
-        if let Some(grid_key) = grid_key {
-            let (set, cursor) = editor_step(set, cursor, grid_key);
-            let level = stack.current_mut()?;
-            level.kind = MenuKind::MacroEditor { book, set };
-            level.cursor = cursor;
-            return None;
-        }
-        // Enter opens the slot's edit window on Prev (frames 21-22);
-        // MacroInputPlugin owns its keys.
-        if bindings.matches_logical(Action::NavConfirm, key) {
-            stack.push(MenuKind::MacroEdit {
-                book,
-                set,
-                slot: cursor as u8,
-            });
-            return None;
-        }
-        if !bindings.matches_logical(Action::NavCancel, key) {
-            return None;
-        }
+    // MacroInputPlugin moves the editor grid cursor and opens slots. Other
+    // keys stay inert there, except Escape, which takes the generic pop.
+    if matches!(kind, MenuKind::MacroEditor { .. })
+        && !bindings.matches_logical(Action::NavCancel, key)
+    {
+        return None;
     }
 
     // Macro books and equipment sets: Left/Right turn the page, keep the row,
