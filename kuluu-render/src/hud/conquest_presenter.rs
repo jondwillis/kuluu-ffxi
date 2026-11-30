@@ -46,6 +46,8 @@ fn city_label_color() -> Color {
 }
 
 const BADGE: Length = Length::points(12.0);
+/// A crest marker; the reference draws it larger than a plain square.
+const CREST: Length = Length::points(22.0);
 const DOT: Length = Length::points(8.0);
 /// From a marker's middle to its label or to the cursor's hand.
 const LABEL_OFFSET: Length = Length::points(9.0);
@@ -94,7 +96,8 @@ impl Plugin for ConquestPresentationPlugin {
     }
 }
 
-fn map_open(mode: &InputMode) -> bool {
+/// The Conquest map is on top of the menu stack.
+pub fn map_open(mode: &InputMode) -> bool {
     matches!(mode, InputMode::Menu(stack) if stack.current().is_some_and(|level|
         level.kind == MenuKind::Provided { route: MenuRoute::RegionInfo, page: CONQUEST_PAGE }))
 }
@@ -415,6 +418,121 @@ struct MarkerStyle {
     round: bool,
     color: Color,
     label: Color,
+    crest: Option<Crest>,
+}
+
+/// The emblem a nation marker carries. The shapes are Kuluu's own vector
+/// art, matched to the reference's colour and shape class: a winged figure
+/// on red, a ring on the beastmen's pale square, an inverted wedge on
+/// Jeuno's white one. The Bastok and Windurst emblems are not read from a
+/// frame, so they carry a neutral inner mark in their colour.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Crest {
+    Nation(ConquestControl),
+    Jeuno,
+}
+
+/// The crest for a marker: nations and the beastmen carry one; neutral and
+/// unrecognized control stay plain markers.
+fn crest_for(control: Option<ConquestControl>) -> Option<Crest> {
+    match control? {
+        c @ (ConquestControl::SanDOria
+        | ConquestControl::Bastok
+        | ConquestControl::Windurst
+        | ConquestControl::Beastmen) => Some(Crest::Nation(c)),
+        ConquestControl::Neutral | ConquestControl::Unknown(_) => None,
+    }
+}
+
+fn crest_bar(width: f32, height: f32, color: Color) -> impl Bundle {
+    (
+        Node {
+            width: Val::Percent(width),
+            height: Val::Percent(height),
+            flex_shrink: 0.0,
+            ..default()
+        },
+        BackgroundColor(color),
+    )
+}
+
+fn spawn_crest(point: &mut ChildSpawnerCommands, size: Length, crest: Crest) {
+    let (face, rim) = match crest {
+        Crest::Nation(ConquestControl::Beastmen) => (
+            style::theme::TEXT.darker(0.1),
+            style::theme::DANGER.lighter(0.1),
+        ),
+        Crest::Nation(control) => (control_color(Some(control)), Color::BLACK.with_alpha(0.7)),
+        Crest::Jeuno => (Color::WHITE, style::theme::COIN_EDGE),
+    };
+    let ink = style::theme::DANGER.darker(0.35);
+    point
+        .spawn((
+            Node {
+                width: size.val(),
+                height: size.val(),
+                flex_shrink: 0.0,
+                border: UiRect::all(Length::points(1.0).val()),
+                flex_direction: FlexDirection::Column,
+                align_items: AlignItems::Center,
+                justify_content: JustifyContent::Center,
+                row_gap: Val::Percent(6.0),
+                ..default()
+            },
+            BackgroundColor(face),
+            BorderColor::all(rim),
+        ))
+        .with_children(|face| match crest {
+            Crest::Nation(ConquestControl::SanDOria) => {
+                face.spawn(crest_bar(24.0, 18.0, style::theme::COIN_FACE));
+                face.spawn(Node {
+                    width: Val::Percent(84.0),
+                    height: Val::Percent(46.0),
+                    flex_shrink: 0.0,
+                    justify_content: JustifyContent::SpaceBetween,
+                    ..default()
+                })
+                .with_children(|wings| {
+                    wings.spawn(crest_bar(26.0, 100.0, style::theme::DANGER.darker(0.45)));
+                    wings.spawn(crest_bar(26.0, 100.0, style::theme::DANGER.darker(0.45)));
+                });
+            }
+            Crest::Nation(ConquestControl::Beastmen) => {
+                face.spawn((
+                    Node {
+                        width: Val::Percent(62.0),
+                        height: Val::Percent(62.0),
+                        flex_shrink: 0.0,
+                        border: UiRect::all(Length::points(2.0).val()),
+                        border_radius: BorderRadius::MAX,
+                        align_items: AlignItems::Center,
+                        justify_content: JustifyContent::Center,
+                        ..default()
+                    },
+                    BorderColor::all(ink),
+                ))
+                .with_children(|ring| {
+                    ring.spawn((
+                        Node {
+                            width: Val::Percent(40.0),
+                            height: Val::Percent(40.0),
+                            border_radius: BorderRadius::MAX,
+                            ..default()
+                        },
+                        BackgroundColor(ink),
+                    ));
+                });
+            }
+            Crest::Jeuno => {
+                let grey = style::theme::MUTED.darker(0.1);
+                face.spawn(crest_bar(70.0, 14.0, grey));
+                face.spawn(crest_bar(44.0, 14.0, grey));
+                face.spawn(crest_bar(18.0, 22.0, grey));
+            }
+            Crest::Nation(_) => {
+                face.spawn(crest_bar(46.0, 46.0, Color::WHITE.with_alpha(0.35)));
+            }
+        });
 }
 
 fn spawn_marker(
@@ -425,22 +543,26 @@ fn spawn_marker(
     marker: MarkerStyle,
 ) {
     map.spawn(anchor(position)).with_children(|point| {
-        point.spawn((
-            Node {
-                width: marker.size.val(),
-                height: marker.size.val(),
-                flex_shrink: 0.0,
-                border: UiRect::all(Length::points(1.0).val()),
-                border_radius: if marker.round {
-                    BorderRadius::MAX
-                } else {
-                    BorderRadius::all(Length::points(2.0).val())
+        if let Some(crest) = marker.crest {
+            spawn_crest(point, marker.size, crest);
+        } else {
+            point.spawn((
+                Node {
+                    width: marker.size.val(),
+                    height: marker.size.val(),
+                    flex_shrink: 0.0,
+                    border: UiRect::all(Length::points(1.0).val()),
+                    border_radius: if marker.round {
+                        BorderRadius::MAX
+                    } else {
+                        BorderRadius::all(Length::points(2.0).val())
+                    },
+                    ..default()
                 },
-                ..default()
-            },
-            BackgroundColor(marker.color),
-            BorderColor::all(Color::BLACK.with_alpha(0.7)),
-        ));
+                BackgroundColor(marker.color),
+                BorderColor::all(Color::BLACK.with_alpha(0.7)),
+            ));
+        }
         point.spawn(side_box(side)).with_children(|label| {
             label.spawn((
                 Text::new(name),
@@ -549,6 +671,7 @@ fn spawn_map(
                                 round: true,
                                 color,
                                 label: style::theme::TEXT,
+                                crest: None,
                             },
                         );
                     }
@@ -561,10 +684,11 @@ fn spawn_map(
                         &region.name,
                         region.label_side,
                         MarkerStyle {
-                            size: BADGE,
+                            size: CREST,
                             round: control == Some(ConquestControl::Neutral),
                             color: control_color(control),
                             label: style::theme::TEXT,
+                            crest: crest_for(control),
                         },
                     );
                 }
@@ -576,10 +700,11 @@ fn spawn_map(
                         &city.name,
                         city.label_side,
                         MarkerStyle {
-                            size: BADGE,
+                            size: CREST,
                             round: false,
                             color: control.map_or(style::theme::TEXT, |c| control_color(Some(c))),
                             label: city_label_color(),
+                            crest: crest_for(control).or(Some(Crest::Jeuno)),
                         },
                     );
                 }
@@ -836,6 +961,21 @@ mod tests {
             ]
         );
         assert!(panel_lines(Some(ConquestMarker::City(0)), Some(&world), false).is_empty());
+    }
+
+    #[test]
+    fn nations_and_beastmen_carry_crests_while_neutral_stays_plain() {
+        for control in [
+            ConquestControl::SanDOria,
+            ConquestControl::Bastok,
+            ConquestControl::Windurst,
+            ConquestControl::Beastmen,
+        ] {
+            assert_eq!(crest_for(Some(control)), Some(Crest::Nation(control)));
+        }
+        assert_eq!(crest_for(Some(ConquestControl::Neutral)), None);
+        assert_eq!(crest_for(Some(ConquestControl::Unknown(9))), None);
+        assert_eq!(crest_for(None), None);
     }
 
     #[test]

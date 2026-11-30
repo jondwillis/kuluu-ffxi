@@ -283,7 +283,10 @@ pub struct CommandFeedbackPlugin;
 impl Plugin for CommandFeedbackPlugin {
     fn build(&self, app: &mut App) {
         // The no-map line prints through this presenter, so it joins it.
-        app.add_plugins(super::map_ownership_notice::MapOwnershipNoticePlugin)
+        app.add_plugins((
+            super::map_ownership_notice::MapOwnershipNoticePlugin,
+            super::conquest_area_notice::ConquestAreaNoticePlugin,
+        ))
             .add_message::<CommandFeedbackEmitted>()
             .init_resource::<FeedbackTables>()
             .add_systems(
