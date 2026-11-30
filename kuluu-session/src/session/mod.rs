@@ -1251,6 +1251,16 @@ fn slot_unselectable(lock_flg: u8) -> bool {
     lock_flg == decode::lock_flg::NO_SELECT
 }
 
+/// Whether a sub-packet is the server's refusal of a zone-line request. The
+/// map server answers a denied 0x05E with system message 2 ("You could not
+/// enter the next area.", one of the five identical ROM entries 0-4) and a
+/// 0x065 position reset. That pair answers the request, so the MAPRECT
+/// watchdog must not later report it as silently dropped.
+fn is_zone_change_denial(sub: &framing::SubPacket<'_>) -> bool {
+    sub.opcode == ffxi_proto::map::s2c::SYSTEMMES
+        && decode::SystemMessage::decode(sub.data).is_ok_and(|m| m.message_id <= 4)
+}
+
 fn handle_sub_packet(
     sub: &framing::SubPacket<'_>,
     event_tx: &EventSender,
@@ -6505,6 +6515,9 @@ async fn keepalive_loop(
                                 && decode::ServerLogin::decode(sub.data).is_ok()
                             {
                                 cursor_target_index = 0;
+                            }
+                            if is_zone_change_denial(&sub) {
+                                pending_maprect = None;
                             }
                             let prev_self_pos = self_pos.pos;
                             handle_sub_packet(
