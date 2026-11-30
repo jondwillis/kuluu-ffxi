@@ -7,6 +7,10 @@
 //! ReqLogout and Disconnect, then the `AppExit`. Optional observers such as the
 //! enhanced countdown banner read the intent and never send commands or exit the app.
 //!
+//! A `/shutdown` the player has not cancelled also closes the client when the server ends
+//! the session some other way, e.g. a dropped link or a server that removes the character
+//! without the shutdown reply ([`PendingShutdown`]).
+//!
 //! [`LogoutRequested`]: kuluu_render::logout_flow::LogoutRequested
 use bevy::prelude::*;
 use kuluu_render::{EventLog, SceneState};
@@ -24,11 +28,14 @@ impl Plugin for LogoutFlowPlugin {
     fn build(&self, app: &mut App) {
         app.add_message::<kuluu_render::logout_flow::LogoutRequested>()
             .add_message::<ExitNowRequested>()
+            .init_resource::<PendingShutdown>()
             .add_systems(
                 Update,
                 (
                     exit_now,
-                    return_to_launcher_on_disconnect.run_if(in_state(AppPhase::InGame)),
+                    (track_pending_shutdown, return_to_launcher_on_disconnect)
+                        .chain()
+                        .run_if(in_state(AppPhase::InGame)),
                 ),
             );
     }
@@ -75,6 +82,60 @@ pub(crate) enum DisconnectKind {
     Forced,
 }
 
+/// How long a `/shutdown` with no countdown yet stays pending. A server that removes the
+/// character at once sends no countdown, and the link then ends by the session's 60 s
+/// no-packet timeout. A request the server rejects also sends none.
+const UNCONFIRMED_SHUTDOWN_SECS: f64 = 90.0;
+
+/// The player's `/shutdown`, from its request until the server cancels it or the session
+/// ends. The disconnect watcher closes the client on any disconnect while it is pending.
+#[derive(Resource, Debug, Default)]
+pub(crate) struct PendingShutdown {
+    /// Real time of the request.
+    requested_at: Option<f64>,
+    /// The server sent a shutdown countdown for this request.
+    countdown_seen: bool,
+}
+
+impl PendingShutdown {
+    fn is_pending(&self) -> bool {
+        self.requested_at.is_some()
+    }
+}
+
+/// Arms [`PendingShutdown`] on a `/shutdown` start and disarms it on a `/logout` start,
+/// on a countdown that the server cancels while the session lives, and when an
+/// unconfirmed request times out. A disconnect leaves it for the watcher.
+fn track_pending_shutdown(
+    mut requests: MessageReader<kuluu_render::logout_flow::LogoutRequested>,
+    scene: Option<Res<SceneState>>,
+    time: Res<Time<Real>>,
+    mut pending: ResMut<PendingShutdown>,
+) {
+    let now = time.elapsed_secs_f64();
+    if let Some(request) = requests.read().last() {
+        *pending = PendingShutdown {
+            requested_at: request.shutdown.then_some(now),
+            countdown_seen: false,
+        };
+    }
+    let Some(requested_at) = pending.requested_at else {
+        return;
+    };
+    let Some(scene) = scene else { return };
+    if scene.snapshot.stage == WireStage::Disconnected {
+        return;
+    }
+    match scene.snapshot.logout_countdown {
+        Some(countdown) if countdown.shutdown => pending.countdown_seen = true,
+        _ if pending.countdown_seen => *pending = PendingShutdown::default(),
+        _ if now - requested_at > UNCONFIRMED_SHUTDOWN_SECS => {
+            *pending = PendingShutdown::default();
+        }
+        _ => {}
+    }
+}
+
 /// Marker inserted on a clean `/logout` so the launcher re-auths and returns
 /// to the character list instead of the login/server-select screen.
 #[derive(Resource)]
@@ -94,7 +155,8 @@ fn classify_disconnect_reason(reason: &str) -> DisconnectKind {
 /// Disconnected. A Clean logout re-arms the character-list resume. A
 /// Shutdown (/shutdown) still runs the state transition so the OnExit(InGame)
 /// teardown fires, then the AppExit the winit loop observes after this frame
-/// ends the process.
+/// ends the process. A forced disconnect during a [`PendingShutdown`] counts as
+/// a Shutdown: the player asked to quit.
 fn return_to_launcher_on_disconnect(
     mut commands: Commands,
     scene: Option<Res<SceneState>>,
@@ -102,6 +164,7 @@ fn return_to_launcher_on_disconnect(
     mut err: ResMut<LoginErrorMsg>,
     mut next_phase: ResMut<NextState<AppPhase>>,
     mut exit: MessageWriter<AppExit>,
+    mut pending: ResMut<PendingShutdown>,
 ) {
     let Some(scene) = scene else { return };
     if scene.snapshot.stage != WireStage::Disconnected {
@@ -114,7 +177,12 @@ fn return_to_launcher_on_disconnect(
             _ => None,
         })
     });
-    let kind = reason.map_or(DisconnectKind::Forced, classify_disconnect_reason);
+    let mut kind = reason.map_or(DisconnectKind::Forced, classify_disconnect_reason);
+    let requested_shutdown = pending.is_pending();
+    if kind == DisconnectKind::Forced && requested_shutdown {
+        kind = DisconnectKind::Shutdown;
+    }
+    *pending = PendingShutdown::default();
 
     if matches!(kind, DisconnectKind::Forced) && err.0.is_empty() {
         err.0 = "Disconnected from server. Press Esc to return to login.".into();
@@ -131,6 +199,7 @@ fn return_to_launcher_on_disconnect(
     tracing::info!(
         ?kind,
         ?reason,
+        requested_shutdown,
         "disconnect-watcher: returning AppPhase to Launcher"
     );
     next_phase.set(AppPhase::Launcher);
@@ -183,7 +252,8 @@ mod tests {
     #[cfg(test)]
     mod watcher {
         use super::super::{
-            return_to_launcher_on_disconnect, AppPhase, LoginErrorMsg, ResumeCharListAfterLogout,
+            return_to_launcher_on_disconnect, AppPhase, LoginErrorMsg, PendingShutdown,
+            ResumeCharListAfterLogout,
         };
         use bevy::ecs::system::RunSystemOnce;
         use bevy::prelude::*;
@@ -201,6 +271,7 @@ mod tests {
             });
             app.insert_resource(log);
             app.init_resource::<LoginErrorMsg>();
+            app.init_resource::<PendingShutdown>();
             app.insert_resource(NextState::<AppPhase>::default());
             app
         }
@@ -280,10 +351,15 @@ mod tests {
             app.add_plugins(bevy::state::app::StatesPlugin)
                 .init_state::<AppPhase>()
                 .init_resource::<Time>()
+                .init_resource::<Time<Real>>()
                 .init_resource::<SceneState>()
                 .init_resource::<EventLog>()
                 .init_resource::<LoginErrorMsg>()
                 .add_plugins(LogoutFlowPlugin);
+            // The first real-time update only records its instant; later ones advance.
+            app.world_mut()
+                .resource_mut::<Time<Real>>()
+                .update_with_duration(std::time::Duration::ZERO);
             app.world_mut()
                 .resource_mut::<NextState<AppPhase>>()
                 .set(AppPhase::InGame);
@@ -299,6 +375,92 @@ mod tests {
                 },
             );
             app.update();
+        }
+
+        fn exits(app: &App) -> usize {
+            app.world().resource::<Messages<AppExit>>().len()
+        }
+
+        fn set_countdown(app: &mut App, countdown: Option<u16>) {
+            app.world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .logout_countdown =
+                countdown.map(|seconds_remaining| kuluu_snapshot::LogoutCountdown {
+                    seconds_remaining,
+                    shutdown: true,
+                });
+            app.update();
+        }
+
+        /// A server that drops the character without the shutdown reply.
+        #[test]
+        fn a_forced_disconnect_after_shutdown_closes_the_client() {
+            let mut app = flow_app();
+            app.world_mut()
+                .write_message(LogoutRequested { shutdown: true });
+            app.update();
+            disconnect(&mut app, "no server packets for 60s");
+            assert_eq!(exits(&app), 1, "the player asked to quit");
+            assert!(
+                app.world().resource::<LoginErrorMsg>().0.is_empty(),
+                "a requested shutdown shows no login error"
+            );
+        }
+
+        #[test]
+        fn a_forced_disconnect_after_a_cancelled_shutdown_stays_on_the_launcher() {
+            let mut app = flow_app();
+            app.world_mut()
+                .write_message(LogoutRequested { shutdown: true });
+            app.update();
+            set_countdown(&mut app, Some(30));
+            set_countdown(&mut app, None);
+            disconnect(&mut app, "no server packets for 60s");
+            assert_eq!(exits(&app), 0);
+            assert!(!app.world().resource::<LoginErrorMsg>().0.is_empty());
+        }
+
+        #[test]
+        fn a_logout_after_shutdown_replaces_it() {
+            let mut app = flow_app();
+            app.world_mut()
+                .write_message(LogoutRequested { shutdown: true });
+            app.update();
+            app.world_mut()
+                .write_message(LogoutRequested { shutdown: false });
+            app.update();
+            disconnect(&mut app, "no server packets for 60s");
+            assert_eq!(exits(&app), 0);
+        }
+
+        #[test]
+        fn an_unconfirmed_shutdown_expires() {
+            let mut app = flow_app();
+            app.world_mut()
+                .write_message(LogoutRequested { shutdown: true });
+            app.update();
+            app.world_mut()
+                .resource_mut::<Time<Real>>()
+                .update_with_duration(std::time::Duration::from_secs(91));
+            app.update();
+            disconnect(&mut app, "no server packets for 60s");
+            assert_eq!(exits(&app), 0);
+        }
+
+        #[test]
+        fn a_running_countdown_keeps_the_shutdown_pending() {
+            let mut app = flow_app();
+            app.world_mut()
+                .write_message(LogoutRequested { shutdown: true });
+            app.update();
+            set_countdown(&mut app, Some(30));
+            app.world_mut()
+                .resource_mut::<Time<Real>>()
+                .update_with_duration(std::time::Duration::from_secs(91));
+            set_countdown(&mut app, Some(5));
+            disconnect(&mut app, "connection reset");
+            assert_eq!(exits(&app), 1);
         }
 
         #[test]
