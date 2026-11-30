@@ -10,10 +10,10 @@ use bevy::ecs::schedule::{InternedScheduleLabel, ScheduleLabel};
 use bevy::prelude::*;
 
 use crate::hud::{
-    auction, chat_mode_label, death_prompt, delivery, dialog, equipment_screen, item_screen,
-    key_item_window, menu_help_bar, navigation_hud, network_status, party_frame, party_member_list,
-    shop, status_ribbon, status_sidebar, target_panel, treasure_roll, treasure_window,
-    yes_no_prompt,
+    auction, chat_mode_label, chat_panel, death_prompt, delivery, dialog, equipment_screen,
+    item_screen, key_item_window, menu_help_bar, navigation_hud, network_status, party_frame,
+    party_member_list, shop, status_ribbon, status_sidebar, target_panel, treasure_roll,
+    treasure_window, yes_no_prompt,
 };
 
 /// The HUD's panel and window presentation plugins, each spawning on one
@@ -59,7 +59,8 @@ impl PluginGroup for HudPresentationPlugins {
             .add(party_frame::PartyFramePlugin::new(s))
             .add(treasure_window::TreasureWindowPlugin)
             .add(treasure_roll::TreasureRollPlugin)
-            .add(status_ribbon::StatusRibbonPlugin::new(s));
+            .add(status_ribbon::StatusRibbonPlugin::new(s))
+            .add(chat_panel::ChatPanelPlugin::new(s));
         #[cfg(feature = "enhanced-buff-tooltips")]
         let group = group.add(crate::hud::status_ribbon::tooltip::BuffTooltipPlugin::new(
             s,
@@ -105,7 +106,7 @@ mod tests {
     }
 
     /// Each member's spawn system, which exists only while it is enabled.
-    const SPAWNS: [&str; 7] = [
+    const SPAWNS: [&str; 8] = [
         "spawn_item_screen",
         "spawn_shop_panel",
         "spawn_dialog_panel",
@@ -113,6 +114,7 @@ mod tests {
         "fill_compass_clock_cluster",
         "spawn_party_frames",
         "spawn_status_ribbon",
+        "fill_chat_stack",
     ];
 
     /// Disabling one member removes its panel and keeps every other one.
@@ -137,6 +139,7 @@ mod tests {
         without::<navigation_hud::NavigationHudPlugin>("fill_compass_clock_cluster");
         without::<party_frame::PartyFramePlugin>("spawn_party_frames");
         without::<status_ribbon::StatusRibbonPlugin>("spawn_status_ribbon");
+        without::<chat_panel::ChatPanelPlugin>("fill_chat_stack");
     }
 
     /// The treasure decision window and the roll column are members too and

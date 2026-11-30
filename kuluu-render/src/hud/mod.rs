@@ -236,9 +236,8 @@ pub fn spawn_bottom_left_stack(
         ))
         .with_children(|p| {
             // ColumnReverse: the first child is the bottom row.
+            // ChatPanelPlugin adds the log windows and tab bar above it.
             chat_input::spawn_chat_input_as_child(p);
-            chat_panel::spawn_chat_panels_as_children(p);
-            chat_panel::spawn_chat_tab_bar_as_child(p);
         });
 
     // The tools stand on the chat log. A window on the log's top edge covers
@@ -358,10 +357,11 @@ impl Plugin for HudPlugin {
         app.init_resource::<menu::DynamicMenu>();
 
         app.init_resource::<overlay::ActiveOverlay>();
-        app.add_plugins((
-            chat_panel::ChatPanelPlugin,
-            window_effect::WindowEffectPlugin,
-        ));
+        app.add_plugins(window_effect::WindowEffectPlugin);
+        // The chat input owner writes these with or without the log windows.
+        app.init_resource::<chat_panel::ActiveChatTab>()
+            .init_resource::<chat_panel::ChatScroll>()
+            .init_resource::<chat_panel::BattleScroll>();
         // One owner for panel fill, frame, and chrome layers (kuluu-next-q7y.6).
         app.init_resource::<chrome::ScanlineTexture>();
         app.add_systems(

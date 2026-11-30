@@ -55,14 +55,47 @@ pub const fn panel_max_height_px(max_lines: u16) -> f32 {
     max_lines as f32 * FALLBACK_ROW_PX + PANEL_CHROME_PX
 }
 
-/// Owns the chat log windows: tab and unread state, wheel scrolling, the
-/// layout region, and the row and idle-hide presentation. The HUD stack
-/// spawns the windows with [`spawn_chat_panels_as_children`]; the host resets
-/// session state with [`reset_chat_session`].
-pub struct ChatPanelPlugin;
+/// Owns the chat log windows: their entities, tab and unread state, wheel
+/// scrolling, the layout region, and the row and idle-hide presentation.
+///
+/// It adds the windows and the tab bar to the HUD's bottom-left stack, above
+/// the chat input line that the stack spawns. The host resets session state
+/// with [`reset_chat_session`]. The HUD's shared state also initialises the
+/// active tab and the scroll offsets, because the chat input owner writes
+/// them whether or not the windows draw.
+pub struct ChatPanelPlugin {
+    spawn_schedule: bevy::ecs::schedule::InternedScheduleLabel,
+}
+
+impl ChatPanelPlugin {
+    /// `schedule` must be the one that runs `spawn_bottom_left_stack`; the
+    /// windows join that stack in the same run.
+    pub fn new(schedule: impl bevy::ecs::schedule::ScheduleLabel) -> Self {
+        Self {
+            spawn_schedule: schedule.intern(),
+        }
+    }
+}
+
+/// Adds the log windows, then the tab bar, above the stack's input line.
+pub(crate) fn fill_chat_stack(
+    mut commands: Commands,
+    stacks: Query<Entity, Added<crate::hud::BottomLeftStack>>,
+) {
+    for stack in &stacks {
+        commands.entity(stack).with_children(|p| {
+            spawn_chat_panels_as_children(p);
+            spawn_chat_tab_bar_as_child(p);
+        });
+    }
+}
 
 impl Plugin for ChatPanelPlugin {
     fn build(&self, app: &mut App) {
+        app.add_systems(
+            self.spawn_schedule,
+            fill_chat_stack.after(crate::hud::spawn_bottom_left_stack),
+        );
         app.init_resource::<ActiveChatTab>()
             .init_resource::<ChatLogSettings>()
             .init_resource::<ChatAutoSwitch>()
@@ -1701,6 +1734,67 @@ pub fn update_chat_tab_visuals_system(
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod plugin_tests {
+    use super::*;
+    use crate::hud::chat_input::ChatInputBar;
+
+    #[derive(bevy::ecs::schedule::ScheduleLabel, Debug, Clone, PartialEq, Eq, Hash)]
+    struct EnterGame;
+
+    /// The stack's children from the bottom row up, as marker names.
+    fn stack_rows(app: &mut App) -> Vec<&'static str> {
+        let world = app.world_mut();
+        let stack = world
+            .query_filtered::<&Children, With<crate::hud::BottomLeftStack>>()
+            .single(world)
+            .map(|children| children.to_vec())
+            .unwrap_or_default();
+        stack
+            .into_iter()
+            .map(|child| {
+                let entity = world.entity(child);
+                if entity.contains::<ChatInputBar>() {
+                    "input"
+                } else if entity.contains::<ChatPanelGroup>() {
+                    "windows"
+                } else if entity.contains::<ChatTabBar>() {
+                    "tabs"
+                } else {
+                    "other"
+                }
+            })
+            .collect()
+    }
+
+    fn app(with_plugin: bool) -> App {
+        let mut app = App::new();
+        app.init_resource::<Assets<Image>>();
+        app.init_schedule(EnterGame);
+        app.add_systems(EnterGame, crate::hud::spawn_bottom_left_stack);
+        if with_plugin {
+            app.add_plugins(ChatPanelPlugin::new(EnterGame));
+        }
+        app
+    }
+
+    /// The windows and tab bar stand above the input line, bottom row first.
+    #[test]
+    fn the_plugin_adds_the_windows_and_tabs_above_the_input_line() {
+        let mut app = app(true);
+        app.world_mut().run_schedule(EnterGame);
+        assert_eq!(stack_rows(&mut app), ["input", "windows", "tabs"]);
+    }
+
+    /// Without the plugin the stack keeps only the input line.
+    #[test]
+    fn omitting_the_plugin_keeps_only_the_input_line() {
+        let mut app = app(false);
+        app.world_mut().run_schedule(EnterGame);
+        assert_eq!(stack_rows(&mut app), ["input"]);
     }
 }
 

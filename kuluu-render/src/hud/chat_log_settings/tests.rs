@@ -355,7 +355,7 @@ fn panels_take_their_window_and_debug_keeps_the_defaults() {
 #[test]
 fn the_chat_log_plugin_starts_from_the_built_in_settings() {
     let mut app = App::new();
-    app.add_plugins(crate::hud::chat_panel::ChatPanelPlugin);
+    app.add_plugins(crate::hud::chat_panel::ChatPanelPlugin::new(Startup));
     let log = app.world().resource::<ChatLogSettings>();
     assert_eq!(*log, ChatLogSettings::default());
     let window = log.window(LogWindow::One);
