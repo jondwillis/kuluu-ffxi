@@ -1,0 +1,196 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-vxne.21",
+  "reference": "docs/screen-edge-coordinate-qualification-20261127.json",
+  "original_unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+  "independent_recheck": "Direct Capstone decoding of identified November original bytes and data. Generated translation located candidates only. No original code is copied.",
+  "regions": {
+    "axis_reader": {
+      "sha256": "47b09826b81a80f2c9c7ecc96af46973c8e911cef1f4daf0a4affbe402ee87af",
+      "bytes": 491
+    },
+    "horizontal_getter": {
+      "sha256": "925bf02f0a1e4fc33a27d7a88ae0e53c9e29f6196705cb301e571576f4f7d7a1",
+      "bytes": 7
+    },
+    "vertical_getter": {
+      "sha256": "805efafd089116c6a38d877dc05bfa27fdbbf27d591e58166001f9c0a988854c",
+      "bytes": 7
+    },
+    "camera_horizontal_provider": {
+      "sha256": "3e80e7db89ed4957330abdc69993390fe590184845374281587c891a005b6211",
+      "bytes": 105
+    },
+    "camera_vertical_provider": {
+      "sha256": "eed22a9b4b725d7ad9c3b53d88da87147768d4db850fc96033048a6bc57311c6",
+      "bytes": 105
+    },
+    "following_camera_rates": {
+      "sha256": "85510ba9811a12c26044c93ac2393ff26d4462264349f993b68daabcdc7ebe74",
+      "bytes": 515
+    },
+    "action_dispatch": {
+      "sha256": "70cb4239a792f5eb374190321f1a0c6c0ff5e7c7dc24ad77b82d8a01f4db6bcc",
+      "bytes": 253
+    },
+    "elapsed_ticks": {
+      "sha256": "ce8d0c855005138571de02ab2a1cd7dfe86b3c2154e99b805bc815c73ce8cc53",
+      "bytes": 32
+    }
+  },
+  "semantic_contract": {
+    "coordinates": "Kuluu cursor coordinates already address client logical viewport. Compare x<=1 or x>=width-1, y<=1 or y>=height-1.",
+    "host_limit": "Reference internal1272 threshold follows host-window scaling before rectangle comparison. Do not reproduce that adapter transform in Kuluu.",
+    "direction": "Normal camera directions: left/right produce +1/-1 yaw; top/bottom produce -1/+1 Bevy pitch. Interior produces zero each frame.",
+    "consumer": "Original camera action6/7 table connects horizontal/vertical getters to following-camera axes. Nonzero pointer axes precede keyboard fallback.",
+    "rates": {
+      "yaw_per_tick": 0.027924444526433945,
+      "eye_rise_per_tick": 0.1066666692495346,
+      "normal_radius": 6.0,
+      "minimum_radius": 0.009999999776482582
+    },
+    "time": "Each original axis multiplies elapsed nominal60Hz ticks. Reuse existing Kuluu camera integration laws; verify live response against stored reference.",
+    "normal_signs": "Right decreases Bevy chase yaw; bottom raises eye, top lowers eye. Vertical pitch follows the world eye-rise conversion at current radius.",
+    "qualified_modes": "Full/Standard keyboard, Type1 mouse, third-person Normal view, third-person axes Normal. Compact2 ON must stay inactive.",
+    "unknown_modes": "Compact1,Type2,ChaseCam,first-person,diagonalcorners and otherframe-rates remain unqualified. Initial implementation admits only recorded mode scope.",
+    "lifecycle": "Require focused primary window and ready self identity. Admit recorded World, Root menu and Chat editor; other modal contexts remain unqualified. Recompute without accumulated edge motion.",
+    "ownership": "MousePlugin retains sole pointer camera writer. Native config bridge publishes committed setting and qualified keyboard/mouse/view policy.",
+    "composition": "Missing semantic settings resource produces no edge effect. Existing drag remains independent.",
+    "checks": "Pure edge geometry and closed gates; same-owner integration rates/directions/interior/modal/focus/identity/mode/omission; config bridge; existing MouseControl/CameraView regression. Paired runtime follows batched build. Compose actual MousePlugin, FirstPersonAimPlugin, ConfigPagesPlugin and MenuNavigationPlugin with actual native handle/text input after chase; initialize Update to reject schedule cycles. Native bridge regression derives ON/OFF values from the actual Mouse/Cam Config field choices.",
+    "inactive_writes": "OFF, unqualified mode, interior and missing policy produce no camera write or change tick. Existing drag behavior remains World-only.",
+    "ordering": "Preserve existing MousePlugin -> FirstPersonAim -> camera order and native camera -> input -> Config order. Late Config publishes committed policy for the following frame; do not order that publisher before the pointer camera writer.",
+    "setting_values": "Kuluu visible Config choices use ON=1/OFF=0. The original observer gate uses the opposite raw convention; it stays inside the reference adapter."
+  },
+  "private_evidence": "artifacts/screen-edge-cdx27-implementation/original-rate-research.private.json; reference/*-trace.json",
+  "status": "Original Normal contract verified. Native bridge polarity corrected after visible Config audit; paired Kuluu acceptance remains pending.",
+  "historical_correction": "lg9.10 canonical Mouse/Cam frame shows Inverted axes. Its earlier Normal attribution is corrected in the owning document and Bead; stored output signs retain captured scope.",
+  "fresh_normal_observation": {
+    "reference_pid": 99378,
+    "profile": "baseline-e2mhw3jp",
+    "settings": "Effective36 baseline host scalars matched before map admission. Visible Full/Type1/Normal-view/Normal-axis selections; original third-person config139/140=0.",
+    "camera_adapter": "Three exact November signatures, module identity, stable roots and finite bounded camera reads. No original function calls or writes.",
+    "clock": "All ON direction cases occurred after the shared clock restoration notification.",
+    "scope": "Measured camera response and actual relative frame timestamps, not requested30FPS alone.",
+    "cases": {
+      "on-right": {
+        "samples": 26,
+        "primary_direction": [
+          -1,
+          0
+        ],
+        "seconds": 0.85427,
+        "median_yaw_per_frame": -0.055849999999999955,
+        "median_original_eye_y_per_frame": 0.0,
+        "elapsed_ticks": [
+          2
+        ]
+      },
+      "on-left": {
+        "samples": 25,
+        "primary_direction": [
+          1,
+          0
+        ],
+        "seconds": 0.819138,
+        "median_yaw_per_frame": 0.055849999999999955,
+        "median_original_eye_y_per_frame": 0.0,
+        "elapsed_ticks": [
+          2
+        ]
+      },
+      "on-top": {
+        "samples": 11,
+        "primary_direction": [
+          0,
+          1
+        ],
+        "seconds": 0.340016,
+        "median_yaw_per_frame": 0.0,
+        "median_original_eye_y_per_frame": 0.21333000000000024,
+        "elapsed_ticks": [
+          2
+        ]
+      },
+      "on-bottom": {
+        "samples": 11,
+        "primary_direction": [
+          0,
+          -1
+        ],
+        "seconds": 0.34199999999999997,
+        "median_yaw_per_frame": 0.0,
+        "median_original_eye_y_per_frame": -0.21333000000000002,
+        "elapsed_ticks": [
+          2
+        ]
+      }
+    },
+    "modal": {
+      "root": "All four edge centers pan while menuwind remains open. Each point lies outside visible interactive root rows and frame.",
+      "points": {
+        "right": [
+          1279,
+          360
+        ],
+        "left": [
+          0,
+          360
+        ],
+        "top": [
+          640,
+          0
+        ],
+        "bottom": [
+          640,
+          719
+        ]
+      },
+      "regions": "Right exceeds the root frame; left is outside it; top precedes the help strip; bottom lies below the chat strip. No generic UI-capture rule follows.",
+      "chat": "Actual empty Say editor, menu inline and visible caret: right edge still pans. Text was never submitted.",
+      "excluded": "Space and slash key probes did not open an editor. They are excluded from editor claims.",
+      "camera_control": "No source change to chat or menu input ownership; only qualified edge camera admission changes.",
+      "cases": {
+        "root-right": {
+          "menu": "menuwind",
+          "yaw_delta": -0.6143399999999999,
+          "original_eye_y_delta": 0.0,
+          "presentation_kinds": [
+            0
+          ]
+        },
+        "root-left": {
+          "menu": "menuwind",
+          "yaw_delta": 0.6143399999999999,
+          "original_eye_y_delta": 0.0,
+          "presentation_kinds": [
+            0
+          ]
+        },
+        "root-top": {
+          "menu": "menuwind",
+          "yaw_delta": 0.0,
+          "original_eye_y_delta": 1.49334,
+          "presentation_kinds": [
+            0
+          ]
+        },
+        "root-bottom": {
+          "menu": "menuwind",
+          "yaw_delta": 0.0,
+          "original_eye_y_delta": -1.49334,
+          "presentation_kinds": [
+            0
+          ]
+        },
+        "editor-right": {
+          "menu": "inline",
+          "yaw_delta": -0.670193,
+          "original_eye_y_delta": 0.0,
+          "presentation_kinds": [
+            0
+          ]
+        }
+      }
+    }
+  }
+}
