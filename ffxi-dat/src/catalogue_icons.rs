@@ -93,6 +93,7 @@ pub enum CommandIconError {
 pub struct OriginalCommandIconTable {
     entries: Vec<CatalogueIconSelectors>,
     kinds: Vec<u8>,
+    member_kinds: Vec<u8>,
 }
 
 impl OriginalCommandIconTable {
@@ -112,7 +113,13 @@ impl OriginalCommandIconTable {
         }
         let mut entries = Vec::with_capacity(COMMAND_ICON_RECORD_COUNT);
         let mut kinds = Vec::with_capacity(COMMAND_ICON_RECORD_COUNT);
-        for (ordinal, record) in records.as_chunks::<COMMAND_RECORD_WIDTH>().0.iter().enumerate() {
+        let mut member_kinds = Vec::with_capacity(COMMAND_ICON_RECORD_COUNT);
+        for (ordinal, record) in records
+            .as_chunks::<COMMAND_RECORD_WIDTH>()
+            .0
+            .iter()
+            .enumerate()
+        {
             let mut decoded: [u8; COMMAND_RECORD_WIDTH] = *record;
             decode_command_record(&mut decoded);
             let record_id = u16::from_le_bytes([decoded[0], decoded[1]]);
@@ -127,8 +134,13 @@ impl OriginalCommandIconTable {
                 alternate: u16::from_le_bytes([decoded[4], decoded[5]]),
             });
             kinds.push(decoded[2]);
+            member_kinds.push(decoded[14]);
         }
-        Ok(Self { entries, kinds })
+        Ok(Self {
+            entries,
+            kinds,
+            member_kinds,
+        })
     }
 
     /// Command0 is metadata-backed; membership and action eligibility remain separate.
@@ -142,6 +154,18 @@ impl OriginalCommandIconTable {
     /// (docs/action-shorthand-observations.json).
     pub fn kind(&self, ordinal: CommandOrdinal) -> Option<u8> {
         self.kinds.get(usize::from(ordinal.0)).copied()
+    }
+
+    /// The kind of command the record groups under itself, or None for a
+    /// record that opens nothing. Byte 14 is nonzero only on the group
+    /// records. On the November install it is 8 on Phantom Roll, 9 on Quick
+    /// Draw and 15 on Stratagems, the kinds of their members; the pet-command
+    /// records hold 6, 10 and 18 (docs/ability-group-records-20261201.txt).
+    pub fn member_kind(&self, ordinal: CommandOrdinal) -> Option<u8> {
+        self.member_kinds
+            .get(usize::from(ordinal.0))
+            .copied()
+            .filter(|kind| *kind != 0)
     }
 
     pub fn len(&self) -> usize {

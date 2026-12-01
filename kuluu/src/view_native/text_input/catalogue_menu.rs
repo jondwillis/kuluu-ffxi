@@ -1,5 +1,9 @@
 //! Ordinary root catalogues preserve shared navigation and the existing action sender.
 
+use super::ability_groups::{
+    build_rows, group_of_page, group_page, recast_counters, recast_dim, row_ability,
+    unavailable_secs, AbilityRow,
+};
 use super::provider_menu::{NativeProviderMenuSet, ProviderMenuAction};
 use super::*;
 use crate::view_native::AppPhase;
@@ -381,6 +385,8 @@ struct AbilityState {
     /// The ability picked in Manual sort; cleared on cancel and on placement.
     picked: Option<u16>,
     suppress_actions: bool,
+    /// Group lists published last frame, so a group that left the list loses its page.
+    group_pages: Vec<MenuPageId>,
 }
 /// Applies sort page transitions for every catalogue list. Magic and Abilities share one instance.
 fn add_sort_navigation(app: &mut App) {
@@ -1415,6 +1421,102 @@ fn command_row_namespaces(category: AbilityCategory, raw: u16) -> Option<Command
     })
 }
 
+struct CategoryRows {
+    rows: Vec<MenuProviderRow>,
+    icons: std::collections::BTreeMap<MenuRowId, ffxi_dat::catalogue_icons::CatalogueIconSelectors>,
+    groups: Vec<(u16, Vec<u16>)>,
+}
+
+/// The rows of one ability list, their icon selectors, and the groups among
+/// them with their members. Only Job Abil. has groups. None until every row
+/// has text and metadata.
+fn category_rows(
+    text: &OriginalCommandText,
+    art: &CatalogueArtAccess,
+    category: AbilityCategory,
+    ids: &[u16],
+) -> Option<CategoryRows> {
+    let tree = if category == AbilityCategory::Job {
+        build_rows(ids, |id| {
+            art.command_kinds(command_row_namespaces(category, id)?.metadata)
+        })?
+    } else {
+        ids.iter().map(|&id| AbilityRow::Action(id)).collect()
+    };
+    let (mut rows, mut icons, mut groups) =
+        (Vec::new(), std::collections::BTreeMap::new(), Vec::new());
+    for entry in &tree {
+        let (id, action) = match entry {
+            AbilityRow::Action(id) => (*id, MenuRowAction::Domain(MenuActionId(u64::from(*id)))),
+            AbilityRow::Group { ability, members } => {
+                groups.push((*ability, members.clone()));
+                (*ability, MenuRowAction::OpenPage(group_page(*ability)))
+            }
+        };
+        let (entry_row, selectors) = ability_row(text, art, category, id, action)?;
+        icons.insert(entry_row.id, selectors);
+        rows.push(entry_row);
+    }
+    Some(CategoryRows {
+        rows,
+        icons,
+        groups,
+    })
+}
+
+/// The list a group row opens: its members as rows, on the model of the
+/// list that holds the group. None until every member has text and metadata.
+fn group_child_page(
+    snapshot: &SceneSnapshot,
+    text: &OriginalCommandText,
+    art: &CatalogueArtAccess,
+    members: &[u16],
+    parent: &CataloguePage,
+    cursor: usize,
+    now: u32,
+) -> Option<(Vec<MenuProviderRow>, CataloguePage)> {
+    let built: Vec<_> = members
+        .iter()
+        .map(|&id| {
+            let action = MenuRowAction::Domain(MenuActionId(u64::from(id)));
+            ability_row(text, art, AbilityCategory::Job, id, action)
+        })
+        .collect::<Option<_>>()?;
+    let icons = built
+        .iter()
+        .map(|(entry_row, selectors)| (entry_row.id, *selectors))
+        .collect();
+    let rows: Vec<MenuProviderRow> = built.into_iter().map(|(entry_row, _)| entry_row).collect();
+    let model = CataloguePage {
+        dim: recast_dim(snapshot, &rows, AbilityCategory::Job, now),
+        icons: Some(icons),
+        counters: recast_counters(snapshot, rows.get(cursor), now),
+        ..parent.clone()
+    };
+    Some((rows, model))
+}
+
+/// The list row of one ability and its icon selectors, or None until its
+/// text and metadata are available.
+fn ability_row(
+    text: &OriginalCommandText,
+    art: &CatalogueArtAccess,
+    category: AbilityCategory,
+    id: u16,
+    action: MenuRowAction,
+) -> Option<(
+    MenuProviderRow,
+    ffxi_dat::catalogue_icons::CatalogueIconSelectors,
+)> {
+    let namespaces = command_row_namespaces(category, id)?;
+    let entry = text.entry(namespaces.text).ok()?;
+    let selectors = art.command_selectors(namespaces.metadata)?;
+    Some((
+        row(u64::from(namespaces.text.0), entry.name, entry.help, action),
+        selectors,
+    ))
+}
+
 fn qualified_sort_binding(bindings: &Bindings) -> bool {
     bindings.matches_keycode(Action::SelectActiveWindow, KeyCode::NumpadAdd)
 }
@@ -1543,9 +1645,6 @@ fn publish_abilities(
         if category == AbilityCategory::Ranged {
             continue;
         }
-        let mut rows = Vec::new();
-        let mut icons = std::collections::BTreeMap::new();
-        let mut complete = true;
         let ids: &[u16] = match category {
             AbilityCategory::Traits => snapshot
                 .job_traits_known
@@ -1559,33 +1658,16 @@ fn publish_abilities(
         let retained = state.order.entry(category.page()).or_default();
         reconcile_order(retained, ids);
         let ids = retained.clone();
-        for id in ids {
-            let Some(namespaces) = command_row_namespaces(category, id) else {
-                complete = false;
-                break;
-            };
-            let Ok(entry) = text.entry(namespaces.text) else {
-                complete = false;
-                break;
-            };
-            let Some(selectors) = art.command_selectors(namespaces.metadata) else {
-                complete = false;
-                break;
-            };
-            let ordinal = namespaces.text.0;
-            icons.insert(MenuRowId(u64::from(ordinal)), selectors);
-            rows.push(row(
-                u64::from(ordinal),
-                entry.name,
-                entry.help,
-                MenuRowAction::Domain(MenuActionId(u64::from(id))),
-            ));
-        }
-        if !complete {
+        let Some(CategoryRows {
+            rows,
+            icons,
+            groups,
+        }) = category_rows(text, &art, category, &ids)
+        else {
             providers.clear_page(MenuRoute::Abilities, category.page());
             models.abilities.remove(&category.page());
             continue;
-        }
+        };
         // Positive Mount text and activation remain a separately qualified adapter boundary.
         if category == AbilityCategory::Mount
             && snapshot
@@ -1617,58 +1699,61 @@ fn publish_abilities(
                 .filter(|_| snapshot.self_vitals_ready)
                 .map(|m| vec![CatalogueCounter::Tp(m.tp)])
                 .unwrap_or_default(),
-            _ => {
-                let selected = rows.get(selected_cursor(
+            _ => recast_counters(
+                snapshot,
+                rows.get(selected_cursor(
                     mode.as_deref(),
                     MenuRoute::Abilities,
                     category.page(),
-                ));
-                let remaining = selected
-                    .and_then(|r| match r.action {
-                        MenuRowAction::Domain(id) => {
-                            Some(kuluu_render::hud::menu::DynamicMenuAction::JobAbility {
-                                ability_id: id.0 as u16,
-                            })
-                        }
-                        _ => None,
-                    })
-                    .and_then(|a| {
-                        kuluu_render::hud::menu::action_recast_remaining(
-                            &snapshot.ability_recasts,
-                            &a,
-                            now,
-                        )
-                    })
-                    .unwrap_or(0);
-                vec![CatalogueCounter::Next(remaining)]
-            }
+                )),
+                now,
+            ),
         };
-        let dim = rows.iter().map(|row| {
-            matches!(category, AbilityCategory::Job | AbilityCategory::Pet)
-                && matches!(row.action, MenuRowAction::Domain(id) if kuluu_render::hud::menu::action_recast_remaining(&snapshot.ability_recasts, &kuluu_render::hud::menu::DynamicMenuAction::JobAbility { ability_id: id.0 as u16 }, now).is_some())
-        }).collect();
-        pages.push((
-            category.page(),
-            rows,
-            CataloguePage {
-                context: CataloguePageContext::Ordinary,
-                phase: CataloguePhase::Browse,
-                sort: None,
-                manual_picked: None,
-                sort_hint: bindings
-                    .as_deref()
-                    .and_then(|bindings| bindings.key_label(Action::SelectActiveWindow))
-                    .map(|label| format!("{label}:Sort")),
-                authored_options: bindings.as_deref().is_some_and(qualified_sort_binding),
-                empty: empty.into(),
-                dim,
-                icons: Some(icons),
-                options,
-                counters,
-                retain_categories: category == AbilityCategory::Traits,
-            },
-        ));
+        let dim = recast_dim(snapshot, &rows, category, now);
+        let model = CataloguePage {
+            context: CataloguePageContext::Ordinary,
+            phase: CataloguePhase::Browse,
+            sort: None,
+            manual_picked: None,
+            sort_hint: bindings
+                .as_deref()
+                .and_then(|bindings| bindings.key_label(Action::SelectActiveWindow))
+                .map(|label| format!("{label}:Sort")),
+            authored_options: bindings.as_deref().is_some_and(qualified_sort_binding),
+            empty: empty.into(),
+            dim,
+            icons: Some(icons),
+            options,
+            counters,
+            retain_categories: category == AbilityCategory::Traits,
+        };
+        for (ability, members) in groups {
+            let child = group_page(ability);
+            let cursor = selected_cursor(mode.as_deref(), MenuRoute::Abilities, child);
+            match group_child_page(snapshot, text, &art, &members, &model, cursor, now) {
+                Some((member_rows, member_model)) => pages.push((child, member_rows, member_model)),
+                None => {
+                    providers.clear_page(MenuRoute::Abilities, child);
+                    models.abilities.remove(&child);
+                }
+            }
+        }
+        pages.push((category.page(), rows, model));
     }
+    let group_pages: Vec<MenuPageId> = pages
+        .iter()
+        .map(|(page, ..)| *page)
+        .filter(|page| group_of_page(*page).is_some())
+        .collect();
+    for gone in state
+        .group_pages
+        .iter()
+        .filter(|page| !group_pages.contains(page))
+    {
+        providers.clear_page(MenuRoute::Abilities, *gone);
+        models.abilities.remove(gone);
+    }
+    state.group_pages = group_pages;
     let pages: Vec<_> = pages
         .into_iter()
         .map(|(page, rows, model)| {
@@ -1805,6 +1890,10 @@ fn publish_ability_sort_pages(
                 let mut rows = base_rows.clone();
                 for entry in &mut rows {
                     entry.help = hint.into();
+                    // Moving a group row picks it; it does not open its list.
+                    if let Some(ability) = row_ability(entry) {
+                        entry.action = MenuRowAction::Domain(MenuActionId(u64::from(ability)));
+                    }
                 }
                 (list_title, rows)
             }
@@ -1989,14 +2078,7 @@ fn ability_sort_actions(
                 let Some(picked) = state.picked.take() else {
                     continue;
                 };
-                let ids: Vec<u16> = base
-                    .rows
-                    .iter()
-                    .filter_map(|row| match row.action {
-                        MenuRowAction::Domain(id) => Some(id.0 as u16),
-                        _ => None,
-                    })
-                    .collect();
+                let ids: Vec<u16> = base.rows.iter().filter_map(row_ability).collect();
                 let Some(order) = state.order.get_mut(&list) else {
                     continue;
                 };
@@ -2628,17 +2710,26 @@ fn ability_actions(
         // The reference refuses an ability that is still on its recast: the
         // list stays open and no target step starts
         // (docs/mighty-strikes-menu-observations.json).
-        if matches!(
-            action,
-            kuluu_render::hud::menu::DynamicMenuAction::JobAbility { .. }
-                | kuluu_render::hud::menu::DynamicMenuAction::PetAbility { .. }
-        ) && kuluu_render::hud::menu::action_recast_remaining(
-            &scene.snapshot.ability_recasts,
-            &action,
-            kuluu_snapshot::recast_now_unix(),
-        )
-        .is_some()
-        {
+        let on_recast = match action {
+            kuluu_render::hud::menu::DynamicMenuAction::JobAbility { ability_id } => {
+                unavailable_secs(
+                    &scene.snapshot,
+                    ability_id,
+                    kuluu_snapshot::recast_now_unix(),
+                )
+                .is_some()
+            }
+            kuluu_render::hud::menu::DynamicMenuAction::PetAbility { .. } => {
+                kuluu_render::hud::menu::action_recast_remaining(
+                    &scene.snapshot.ability_recasts,
+                    &action,
+                    kuluu_snapshot::recast_now_unix(),
+                )
+                .is_some()
+            }
+            _ => false,
+        };
+        if on_recast {
             scene.push_local_toast(kuluu_snapshot::ChatLine {
                 channel: kuluu_snapshot::ChatChannel::GameMessage {
                     log_mode: Some(ABILITY_RECAST_LOG_MODE),
@@ -3309,6 +3400,118 @@ mod tests {
                 .expect("the Job Abil. row")
                 .enabled
         );
+    }
+
+    /// Phantom Roll and Quick Draw are group rows; their members nest in the
+    /// list each opens, and a group with no members opens an empty list
+    /// (reference pairs in kuluu-next-zdd.29.64).
+    #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH with qualified catalogue and UI assets"]
+    fn canonical_group_rows_open_child_lists_and_an_empty_group_stays_a_group() {
+        let (mut app, _rx) = canonical_app();
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .job_abilities_known = vec![97, 105, 114, 123, 124, 125, 126, 127];
+        app.update();
+        let providers = app.world().resource::<MenuProviders>();
+        let job = providers
+            .projection(MenuRoute::Abilities, AbilityCategory::Job.page())
+            .expect("the Job Abilities page");
+        let labels: Vec<&str> = job.rows.iter().map(|row| row.label.as_str()).collect();
+        assert_eq!(labels, ["Phantom Roll", "Double-Up", "Quick Draw"]);
+        assert_eq!(job.rows[0].action, MenuRowAction::OpenPage(group_page(97)));
+        assert_eq!(job.rows[1].action, MenuRowAction::Domain(MenuActionId(123)));
+        let members = |page| -> Vec<String> {
+            providers
+                .projection(MenuRoute::Abilities, page)
+                .expect("the group list")
+                .rows
+                .iter()
+                .map(|row| row.label.clone())
+                .collect()
+        };
+        assert_eq!(members(group_page(97)), ["Chaos Roll", "Corsair's Roll"]);
+        assert_eq!(
+            members(group_page(124)),
+            ["Fire Shot", "Ice Shot", "Wind Shot"]
+        );
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .job_abilities_known = vec![97, 123];
+        app.update();
+        let providers = app.world().resource::<MenuProviders>();
+        assert!(providers
+            .projection(MenuRoute::Abilities, group_page(97))
+            .expect("the empty group list")
+            .rows
+            .is_empty());
+        let models = app.world().resource::<CatalogueModels>();
+        assert_eq!(
+            models.abilities[&group_page(97)].empty,
+            "No abilities available."
+        );
+        assert!(providers
+            .projection(MenuRoute::Abilities, group_page(124))
+            .is_none());
+    }
+
+    /// A stratagem shows Charge and Next from the group timer; a plain job
+    /// ability shows Next alone (reference pairs in kuluu-next-zdd.29.65, SCH99).
+    #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH with qualified catalogue and UI assets"]
+    fn canonical_stratagems_show_a_charge_row_and_other_abilities_do_not() {
+        let (mut app, _rx) = canonical_app();
+        let now = kuluu_snapshot::recast_now_unix();
+        {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.job_abilities_known = vec![210, 223, 215, 216];
+            scene.snapshot.received_clistatus_jobs = Some(kuluu_snapshot::CliStatusJobContext {
+                main_job: 20,
+                main_level: 99,
+                sub_job: 3,
+                sub_level: 49,
+            });
+        }
+        app.update();
+        let counters = |app: &App, page| {
+            app.world().resource::<CatalogueModels>().abilities[&page]
+                .counters
+                .clone()
+        };
+        assert_eq!(
+            counters(&app, group_page(223)),
+            [CatalogueCounter::Charge(5), CatalogueCounter::Next(0)]
+        );
+        assert_eq!(
+            counters(&app, AbilityCategory::Job.page()),
+            [CatalogueCounter::Next(0)]
+        );
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .ability_recasts = vec![(231, now + 100)];
+        app.update();
+        let state = counters(&app, group_page(223));
+        assert!(matches!(
+            state[..],
+            [CatalogueCounter::Charge(2), CatalogueCounter::Next(3..=4)]
+        ));
+        // A job change drops the Charge row without a new recast packet.
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .received_clistatus_jobs = Some(kuluu_snapshot::CliStatusJobContext {
+            main_job: 3,
+            main_level: 99,
+            sub_job: 20,
+            sub_level: 49,
+        });
+        app.update();
+        assert!(counters(&app, group_page(223))
+            .iter()
+            .all(|counter| !matches!(counter, CatalogueCounter::Charge(_))));
     }
 
     #[test]
