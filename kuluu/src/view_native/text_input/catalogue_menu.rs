@@ -1336,8 +1336,8 @@ fn publish_magic_pages(
                 manual_picked: None,
                 sort_hint: bindings
                     .as_deref()
-                    .and_then(|bindings| bindings.key_label(Action::SelectActiveWindow))
-                    .map(|label| format!("{label}:Sort")),
+                    .and_then(|bindings| bindings.hint_glyph(Action::SelectActiveWindow))
+                    .map(|label| format!("{label} :Sort")),
                 authored_options: bindings.as_deref().is_some_and(qualified_sort_binding),
                 empty: "No spells learned.".into(),
                 dim,
@@ -1742,8 +1742,8 @@ fn publish_abilities(
             manual_picked: None,
             sort_hint: bindings
                 .as_deref()
-                .and_then(|bindings| bindings.key_label(Action::SelectActiveWindow))
-                .map(|label| format!("{label}:Sort")),
+                .and_then(|bindings| bindings.hint_glyph(Action::SelectActiveWindow))
+                .map(|label| format!("{label} :Sort")),
             authored_options: bindings.as_deref().is_some_and(qualified_sort_binding),
             empty: empty.into(),
             dim,
@@ -4266,7 +4266,7 @@ mod tests {
             app.world().resource::<CatalogueModels>().magic[&MagicCategory::White.page()]
                 .sort_hint
                 .as_deref(),
-            Some("F:Sort")
+            Some("F :Sort")
         );
         assert!(
             !app.world().resource::<CatalogueModels>().magic[&MagicCategory::White.page()]
