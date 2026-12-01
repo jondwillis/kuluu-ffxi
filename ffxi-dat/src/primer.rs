@@ -103,14 +103,14 @@ impl PrimerTables {
         let topic_bytes = decode(topic_bytes);
         let entry_bytes = decode(entry_bytes);
         if topic_bytes.is_empty()
-            || topic_bytes.len() % BLOCK != 0
+            || !topic_bytes.len().is_multiple_of(BLOCK)
             || entry_bytes.is_empty()
-            || entry_bytes.len() % BLOCK != 0
+            || !entry_bytes.len().is_multiple_of(BLOCK)
         {
             return None;
         }
         let mut entries = HashMap::new();
-        for block in entry_bytes.chunks_exact(BLOCK) {
+        for block in entry_bytes.as_chunks::<BLOCK>().0 {
             let id = u32_at(block, 0)?;
             let text = strings(block, TEXT_HEADER);
             // The header block of the file has no text.
@@ -126,12 +126,12 @@ impl PrimerTables {
             }
         }
         let mut topics = Vec::new();
-        for block in topic_bytes.chunks_exact(BLOCK) {
+        for block in topic_bytes.as_chunks::<BLOCK>().0 {
             let count = usize::from(u16_at(block, 6)?);
             let ids = (0..count)
                 .map(|index| u32_at(block, 8 + index * 4))
                 .collect::<Option<Vec<_>>>()?;
-            let text = strings(&block[..], TOPIC_TEXT_OFFSET + TEXT_HEADER);
+            let text = strings(block, TOPIC_TEXT_OFFSET + TEXT_HEADER);
             // The file pads its last blocks with empty records.
             let (Some(label), Some(description)) = (text.first(), text.get(1)) else {
                 continue;
