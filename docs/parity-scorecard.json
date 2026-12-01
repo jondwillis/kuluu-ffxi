@@ -19057,6 +19057,16 @@
    "reason_class": "needs-fix",
    "identity": "november",
    "bead": "kuluu-next-f6s0.19"
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro editor opens after an in-app relog",
+   "status": "different",
+   "evidence": "artifacts/survey-c8a2/wl frames 56, 65, 66, 68 (relog, no windows) and 75-77 (fresh process); Kuluu 22d82199 sha256 3167e954..., 2026-11-30",
+   "reason": "After /logout and relog in one Kuluu process the macro editor draws no windows although its help bar and key modes advance; a fresh process draws them. The reference opens the macro editor normally after relog (re-confirm in the paired re-trial).",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-yxn4.57"
   }
  ]
 }
