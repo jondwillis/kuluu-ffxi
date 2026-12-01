@@ -3678,11 +3678,10 @@
   {
    "family": "menus-level-2",
    "scenario": "Search > Area results",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.52",
-   "evidence": "Paired 2026-11-30 (same minute, Southern San d'Oria): reference build/reference-november pin 4cb22de1, game 30261102_0, baseline manifest baseline-o_w_6hvj, observer Surveytwor; Kuluu 39fd38ed in target/verify-3cb8-fnn6 sha256 cb88ddebc9f78ee3, baseline menu, minimal-ui, observer Surveytwon; anonymous Surveythrn in zone, Shadecheck (no support job) in La Theine. Frames artifacts/implement-3cb8-w31/zdd52b/",
-   "reason_class": "needs-fix",
-   "reason": "Current Area results and Escape back to the Search rows match. The reference area chooser also lists region rows with counts (San d'Oria [3], Bastok [3], ...) and scrolls; Kuluu shows only the first three rows, and Current Region and All Areas do nothing.",
+   "evidence": "Paired 2026-11-30 (same minute, Southern San d'Oria): reference build/reference-november pin 4cb22de1, game 30261102_0, baseline manifest baseline-o_w_6hvj, observer Surveytwor; Kuluu 39fd38ed in target/verify-3cb8-fnn6 sha256 cb88ddebc9f78ee3, baseline menu, minimal-ui, observer Surveytwon; anonymous Surveythrn in zone, Shadecheck (no support job) in La Theine. Frames artifacts/implement-3cb8-w31/zdd52b/ Re-trial 2026-12-01 (implement-cf72) from the w37 pair on one build: Kuluu d7f01dc2 sha256 16bcd9f6, reference pin 4cb22de baseline, game 30261102_0, Surveythrr vs Surveythrn anonymous in Beaucedine Glacier with every zone visited; artifacts/search-w37 (full-sheet, pair-*.png), docs/search-region-table-observations-20261201.json.",
+   "reason": "Both list Current Area, Current Region, All Areas, then the 49 regions with visited counts in the same order, scroll five rows, open a region's zone list and return to it on Escape; Current Region sends the region's zones. Kuluu draws counts in its note slot rather than a bracket column (presentation).",
    "identity": "november"
   },
   {
@@ -11707,12 +11706,11 @@
   {
    "family": "communication",
    "scenario": "/sea all and /sea <job> <level range>: result line and Search Results window",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.52",
-   "evidence": "Paired 2026-11-30 (same minute, Southern San d'Oria): reference build/reference-november pin 4cb22de1, game 30261102_0, baseline manifest baseline-o_w_6hvj, observer Surveytwor; Kuluu 39fd38ed in target/verify-3cb8-fnn6 sha256 cb88ddebc9f78ee3, baseline menu, minimal-ui, observer Surveytwon; anonymous Surveythrn in zone, Shadecheck (no support job) in La Theine. Frames artifacts/implement-3cb8-w31/zdd52b/",
+   "evidence": "Paired 2026-11-30 (same minute, Southern San d'Oria): reference build/reference-november pin 4cb22de1, game 30261102_0, baseline manifest baseline-o_w_6hvj, observer Surveytwor; Kuluu 39fd38ed in target/verify-3cb8-fnn6 sha256 cb88ddebc9f78ee3, baseline menu, minimal-ui, observer Surveytwon; anonymous Surveythrn in zone, Shadecheck (no support job) in La Theine. Frames artifacts/implement-3cb8-w31/zdd52b/ Re-trial 2026-12-01 (implement-cf72) from the w37 pair on one build: Kuluu d7f01dc2 sha256 16bcd9f6, reference pin 4cb22de baseline, game 30261102_0, Surveythrr vs Surveythrn anonymous in Beaucedine Glacier with every zone visited; artifacts/search-w37 (full-sheet, pair-*.png), docs/search-region-table-observations-20261201.json.",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "/sea all matches: same 8 rows, order, remote zones and 'all known areas' line (r-19 vs k-19). Job and level filters print '/search: not supported yet' in Kuluu."
+   "reason": "'/sea all', '/sea whm 40-60', '/sea sch 90-99', '/sea smn 90-99' and '/sea 99' agree on window, count and log line in both clients (pair-*.png)."
   },
   {
    "family": "communication",
@@ -15506,12 +15504,11 @@
   {
    "family": "communication",
    "scenario": "/anon on: Search Results list the player as '[ / ]' with a '?' icon, and job searches exclude the player",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.52",
-   "evidence": "Paired 2026-11-30 (same minute, Southern San d'Oria): reference build/reference-november pin 4cb22de1, game 30261102_0, baseline manifest baseline-o_w_6hvj, observer Surveytwor; Kuluu 39fd38ed in target/verify-3cb8-fnn6 sha256 cb88ddebc9f78ee3, baseline menu, minimal-ui, observer Surveytwon; anonymous Surveythrn in zone, Shadecheck (no support job) in La Theine. Frames artifacts/implement-3cb8-w31/zdd52b/",
+   "evidence": "Paired 2026-11-30 (same minute, Southern San d'Oria): reference build/reference-november pin 4cb22de1, game 30261102_0, baseline manifest baseline-o_w_6hvj, observer Surveytwor; Kuluu 39fd38ed in target/verify-3cb8-fnn6 sha256 cb88ddebc9f78ee3, baseline menu, minimal-ui, observer Surveytwon; anonymous Surveythrn in zone, Shadecheck (no support job) in La Theine. Frames artifacts/implement-3cb8-w31/zdd52b/ Re-trial 2026-12-01 (implement-cf72) from the w37 pair on one build: Kuluu d7f01dc2 sha256 16bcd9f6, reference pin 4cb22de baseline, game 30261102_0, Surveythrr vs Surveythrn anonymous in Beaucedine Glacier with every zone visited; artifacts/search-w37 (full-sheet, pair-*.png), docs/search-region-table-observations-20261201.json.",
    "identity": "november",
-   "reason": "The anonymous row form matches ('?' icon, empty brackets). Job searches are not implemented in Kuluu, so the exclusion is untested.",
-   "reason_class": "needs-fix"
+   "reason": "The anonymous row form matches, and job and level searches exclude anonymous players in both clients (pair-whm.png: 0 people found in both)."
   },
   {
    "family": "communication",
@@ -15681,12 +15678,11 @@
   {
    "family": "communication",
    "scenario": "/sea <job> <level range> lists only matching non-anonymous players",
-   "status": "missing",
-   "bead": "kuluu-next-zdd.52",
-   "evidence": "docs/two-client-social-paired-observations-20261128.json case search; frames artifacts/survey-8409-e/cases/sea-r-job, sea-k-job (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "status": "unverified",
+   "bead": "kuluu-next-zdd.110",
+   "evidence": "docs/two-client-social-paired-observations-20261128.json case search; frames artifacts/survey-8409-e/cases/sea-r-job, sea-k-job (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28) Re-trial 2026-12-01 (implement-cf72) from the w37 pair on one build: Kuluu d7f01dc2 sha256 16bcd9f6, reference pin 4cb22de baseline, game 30261102_0, Surveythrr vs Surveythrn anonymous in Beaucedine Glacier with every zone visited; artifacts/search-w37 (full-sheet, pair-*.png), docs/search-region-table-observations-20261201.json.",
    "identity": "november",
-   "reason": "Reference '/sea whm 90-99' prints 'Search result: 2 people found in this area.' and lists two WHM99 rows. Kuluu prints '/search: not supported yet'.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu now sends the job and level filter and lists the answer; both clients agree on the anonymous zero-result case. Shown (non-anonymous) rows were not paired (kuluu-next-zdd.110)."
   },
   {
    "family": "chat",
