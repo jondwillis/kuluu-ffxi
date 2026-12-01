@@ -50,12 +50,13 @@ pub struct ChatReceiptState {
     table_initialized: bool,
 }
 
-/// A new serial map owner can witness initialization only for its first fresh connection.
+/// One authenticated character's receipts, retained across its map connections.
 #[derive(Debug)]
 pub(crate) struct ChatReceiptScope {
     epoch: u64,
     fresh: bool,
     bound_zone: Option<u16>,
+    bound_self: Option<u32>,
     active: bool,
     pending_source: Option<SelfChatSources>,
     pending_items: BTreeMap<(u8, u8), ChatSourceValue<ChatLinkshellItem>>,
@@ -68,6 +69,7 @@ impl ChatReceiptScope {
             epoch,
             fresh,
             bound_zone: None,
+            bound_self: None,
             active: false,
             pending_source: fresh.then(|| initialized_source(epoch)),
             pending_items: BTreeMap::new(),
@@ -78,12 +80,15 @@ impl ChatReceiptScope {
             return;
         }
         if let Some(previous) = self.bound_zone {
-            if previous != zone {
+            if self.bound_self != Some(self_id) {
                 self.active = false;
+            } else if previous != zone {
+                self.bound_zone = Some(zone);
             }
             return;
         }
         self.bound_zone = Some(zone);
+        self.bound_self = Some(self_id);
         self.active = self.fresh;
         if self.active {
             let source = self
@@ -104,7 +109,7 @@ impl ChatReceiptScope {
         }
     }
     fn emit(&self, self_id: u32, update: ChatReceiptUpdate, tx: &EventSender) {
-        if self.active && self_id != 0 {
+        if self.active && self.bound_self == Some(self_id) && self_id != 0 {
             let _ = tx.send(AgentEvent::SelfChatSource {
                 self_id,
                 epoch: self.epoch,
@@ -247,7 +252,19 @@ impl SessionState {
                 }
             }
             AgentEvent::ZoneChanged { to, .. } => {
-                if self.stage == Stage::Zoning && self.zone_id == Some(*to) {
+                // The zone-out notice (0x00B) comes in zone; each LOGIN comes while zoning.
+                let same_session_change = match self.stage {
+                    Stage::InZone => *to == kuluu_snapshot::ZONE_UNKNOWN,
+                    Stage::Zoning => *to != kuluu_snapshot::ZONE_UNKNOWN,
+                    _ => false,
+                };
+                if same_session_change
+                    && self.self_chat_sources.as_ref().is_some_and(|source| {
+                        Some(source.self_id) == self.char_id
+                            && source.self_id != 0
+                            && source.zone_generation == self.zone_generation
+                    })
+                {
                     if let Some(source) = &mut self.self_chat_sources {
                         source.zone_generation = self.zone_generation.wrapping_add(1);
                         return true;
@@ -259,7 +276,8 @@ impl SessionState {
             }
             AgentEvent::StageChanged { stage } => {
                 if !matches!(stage, Stage::MapBootstrap | Stage::Zoning | Stage::InZone)
-                    || (self.stage == Stage::InZone && *stage != Stage::InZone)
+                    || (self.stage == Stage::InZone
+                        && !matches!(stage, Stage::InZone | Stage::Zoning))
                 {
                     self.clear_chat_sources()
                 } else {
@@ -694,7 +712,7 @@ mod tests {
             stage: Stage::InZone,
         });
         state.apply_event(&AgentEvent::StageChanged {
-            stage: Stage::Zoning,
+            stage: Stage::MapBootstrap,
         });
         assert!(state.self_chat_sources.is_none());
         assert!(!state.apply_event(&event(
@@ -714,6 +732,107 @@ mod tests {
         });
         assert!(state.self_chat_sources.is_none());
         assert!(!state.apply_event(&event(16, ChatReceiptUpdate::Unity(7))));
+    }
+    #[test]
+    fn same_character_zoning_retains_qualified_source_and_resumes_receipts() {
+        let (tx, mut rx) = EventSender::channel(32);
+        let mut scope = ChatReceiptScope::new(true);
+        let mut state = state();
+        scope.login(7, 231, &tx);
+        assert!(state.apply_event(&rx.try_recv().unwrap()));
+        state.apply_event(&event(scope.epoch, ChatReceiptUpdate::Unity(7)));
+        state.apply_event(&AgentEvent::StageChanged {
+            stage: Stage::InZone,
+        });
+        let prior = state.self_chat_sources.clone().unwrap();
+
+        // The live order: 0x00B zone-out, Zoning from both map loops, then a duplicated LOGIN.
+        state.apply_event(&AgentEvent::ZoneChanged {
+            from: None,
+            to: kuluu_snapshot::ZONE_UNKNOWN,
+            myroom: None,
+            mog_zone_flag: false,
+        });
+        for _ in 0..2 {
+            state.apply_event(&AgentEvent::StageChanged {
+                stage: Stage::Zoning,
+            });
+        }
+        assert_eq!(
+            state.self_chat_sources.as_ref().map(|source| source.epoch),
+            Some(prior.epoch)
+        );
+        for _ in 0..2 {
+            state.apply_event(&AgentEvent::ZoneChanged {
+                from: None,
+                to: 232,
+                myroom: None,
+                mog_zone_flag: false,
+            });
+            scope.login(7, 232, &tx);
+        }
+        assert!(rx.try_recv().is_err());
+        let source = state.self_chat_sources.as_ref().unwrap();
+        assert_eq!(source.zone_generation, state.zone_generation);
+        assert_eq!(source.epoch, prior.epoch);
+        assert_eq!(source.unity_affiliation, prior.unity_affiliation);
+
+        let mut packet = [0u8; 108];
+        packet[84] = 3;
+        scope.observe(7, ffxi_proto::map::s2c::CLISTATUS, &packet, &tx);
+        assert!(state.apply_event(&rx.try_recv().unwrap()));
+        assert_eq!(
+            state
+                .self_chat_sources
+                .as_ref()
+                .unwrap()
+                .unity_affiliation
+                .value,
+            3
+        );
+
+        state.apply_event(&AgentEvent::StageChanged {
+            stage: Stage::InZone,
+        });
+        state.apply_event(&AgentEvent::StageChanged {
+            stage: Stage::Zoning,
+        });
+        state.apply_event(&AgentEvent::ZoneChanged {
+            from: Some(232),
+            to: 231,
+            myroom: None,
+            mog_zone_flag: false,
+        });
+        scope.login(7, 231, &tx);
+        assert_eq!(
+            state.self_chat_sources.as_ref().unwrap().zone_generation,
+            state.zone_generation
+        );
+        scope.observe(8, ffxi_proto::map::s2c::CLISTATUS, &packet, &tx);
+        assert!(rx.try_recv().is_err());
+        scope.login(8, 231, &tx);
+        scope.observe(8, ffxi_proto::map::s2c::CLISTATUS, &packet, &tx);
+        assert!(rx.try_recv().is_err());
+        state.apply_event(&AgentEvent::Connected {
+            account_id: 21,
+            char_id: 8,
+            character: "Other".into(),
+            zone_id: 231,
+        });
+        assert!(state.self_chat_sources.is_none());
+    }
+    #[test]
+    fn zoning_does_not_requalify_a_stale_source() {
+        let mut state = state();
+        initialize(&mut state, 35);
+        state.self_chat_sources.as_mut().unwrap().zone_generation -= 1;
+        state.apply_event(&AgentEvent::ZoneChanged {
+            from: Some(231),
+            to: 232,
+            myroom: None,
+            mog_zone_flag: false,
+        });
+        assert!(state.self_chat_sources.is_none());
     }
     #[test]
     fn prelogin_accumulator_matches_serial_reducer_and_never_publishes_unbound() {
