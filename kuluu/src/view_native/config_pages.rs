@@ -225,8 +225,15 @@ fn config_page_input_system(
     mut claims: ResMut<WorldKeyClaims>,
     mut edits: MessageWriter<ConfigFieldEdited>,
     mut hold: Local<Option<SliderHold>>,
+    mut was_open: Local<bool>,
 ) {
     let now = time.elapsed();
+    // The Enter that opened the page is still in this frame's key stream.
+    // The reference did not act on it.
+    let just_opened = open_page(&page.mode).is_some() && !std::mem::replace(&mut *was_open, true);
+    if open_page(&page.mode).is_none() {
+        *was_open = false;
+    }
     let pad: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
     let presses: Vec<_> = events
         .keyboard
@@ -235,6 +242,7 @@ fn config_page_input_system(
         .filter(|ev| ev.state == ButtonState::Pressed)
         .map(|ev| (ev.logical_key.clone(), ev.key_code, ev.repeat))
         .collect();
+    let presses = if just_opened { Vec::new() } else { presses };
     for (key, key_code, repeat) in presses {
         if open_page(&page.mode).is_none() {
             *hold = None;

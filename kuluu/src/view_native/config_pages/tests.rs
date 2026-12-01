@@ -55,6 +55,7 @@ fn app_on(page: ConfigPageId) -> App {
     let mut stack = MenuStack::direct(MenuKind::ConfigCategories);
     stack.push(MenuKind::ConfigPage(page));
     app.insert_resource(InputMode::Menu(stack));
+    app.update();
     app
 }
 
@@ -375,7 +376,9 @@ fn keyboard_app(path: &std::path::Path, saved: Option<kuluu_render::Preset>) -> 
     if let Some(preset) = saved {
         store.save(&PersistedKeybinds::from_preset(preset)).unwrap();
     }
-    let persisted = store.load().unwrap().unwrap_or_default();
+    let persisted = store.load().unwrap().unwrap_or_else(|| {
+        crate::keybinds_store::PersistedKeybinds::from_preset(kuluu_render::Preset::FIRST_RUN)
+    });
     let mut app = app_on(ConfigPageId::Misc2);
     app.insert_resource(persisted.clone().into_bindings())
         .insert_resource(KeybindsStateRes { store, persisted });
@@ -384,11 +387,11 @@ fn keyboard_app(path: &std::path::Path, saved: Option<kuluu_render::Preset>) -> 
 }
 
 #[test]
-fn keyboard_size_shows_full_without_a_saved_preset_and_writes_nothing() {
+fn keyboard_size_shows_compact_2_without_a_saved_preset_and_writes_nothing() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("keybinds.json");
     let mut app = keyboard_app(&path, None);
-    // Down to Keyboard Size, then Left and Right over its options.
+    // Down to Keyboard Size, then Right over its options.
     press(
         &mut app,
         &[
@@ -398,7 +401,7 @@ fn keyboard_size_shows_full_without_a_saved_preset_and_writes_nothing() {
             Key::ArrowRight,
         ],
     );
-    assert_eq!(value(&app, ConfigKey::KEYBOARD_SIZE), 0, "Full");
+    assert_eq!(value(&app, ConfigKey::KEYBOARD_SIZE), 2, "Compact 2");
     assert!(!path.exists(), "showing the row saves no preset");
 }
 
@@ -434,7 +437,8 @@ fn enter_on_a_keyboard_size_option_applies_and_saves_its_preset() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("keybinds.json");
     let mut app = keyboard_app(&path, None);
-    // From the Animation Frame Rate slider the cursor lands on Full.
+    // From the Animation Frame Rate slider the cursor lands on Full while
+    // the underline stays on Compact 2.
     press(
         &mut app,
         &[
@@ -442,27 +446,26 @@ fn enter_on_a_keyboard_size_option_applies_and_saves_its_preset() {
             Key::ArrowDown,
             Key::ArrowDown,
             Key::ArrowRight,
-            Key::ArrowRight,
             Key::Enter,
         ],
     );
+    app.update();
+    assert_eq!(value(&app, ConfigKey::KEYBOARD_SIZE), 1, "Compact 1");
+    let saved = crate::keybinds_store::KeybindsStore::new(&path)
+        .load()
+        .unwrap()
+        .unwrap();
+    assert_eq!(saved.preset, Preset::Compact1);
+    press(&mut app, &[Key::ArrowRight, Key::Enter]);
     app.update();
     assert_eq!(value(&app, ConfigKey::KEYBOARD_SIZE), 2, "Compact 2");
     assert_eq!(
         app.world().resource::<Bindings>().get(Action::MoveForward),
         Some(KeyBind::new(KeyCode::KeyW))
     );
-    let saved = crate::keybinds_store::KeybindsStore::new(&path)
-        .load()
-        .unwrap()
-        .unwrap();
-    assert_eq!(saved.preset, Preset::Compact2);
 
-    // Left back to Compact 1, then Full: each Enter replaces the preset.
-    press(&mut app, &[Key::ArrowLeft, Key::Enter]);
-    app.update();
-    assert_eq!(value(&app, ConfigKey::KEYBOARD_SIZE), 1);
-    press(&mut app, &[Key::ArrowLeft, Key::Enter]);
+    // Left twice to Full: each Enter replaces the preset.
+    press(&mut app, &[Key::ArrowLeft, Key::ArrowLeft, Key::Enter]);
     app.update();
     assert_eq!(value(&app, ConfigKey::KEYBOARD_SIZE), 0);
     assert_eq!(
@@ -674,14 +677,23 @@ fn say_filter_is_sent_when_the_chat_filters_page_closes() {
     press(&mut app, &[Key::Enter]);
     assert!(drain(&mut rx).is_empty(), "the page is still open");
     leave_page(&mut app);
-    assert_eq!(drain(&mut rx), [AgentCommand::SetChatFilters { word: 1 }]);
+    assert_eq!(
+        drain(&mut rx),
+        [AgentCommand::SetChatFilters {
+            low: 1,
+            high: 0x19_0000
+        }]
+    );
     let (mut app, mut rx) = server_app(ConfigPageId::ChatFilters);
     press(&mut app, &[Key::Enter, Key::Enter]);
     leave_page(&mut app);
     assert_eq!(
         drain(&mut rx),
-        [AgentCommand::SetChatFilters { word: 0 }],
-        "Hold sends zero"
+        [AgentCommand::SetChatFilters {
+            low: 0,
+            high: 0x19_0000
+        }],
+        "Hold clears the Say bit"
     );
     let (mut app, mut rx) = server_app(ConfigPageId::ChatFilters);
     press(&mut app, &[Key::ArrowDown, Key::Enter]);
@@ -890,4 +902,20 @@ fn default_asks_first_and_yes_resets_both_tables() {
         kuluu_render::Preset::Compact1,
         "Default keeps the keyboard size"
     );
+}
+
+#[test]
+fn the_enter_that_opens_a_list_page_does_not_toggle_its_first_row() {
+    let mut app = app_on(ConfigPageId::ChatFilters);
+    let page = app.world().resource::<InputMode>().clone();
+    app.world_mut().insert_resource(InputMode::World);
+    app.update();
+    // One frame: the Enter and the page opening it.
+    send(&mut app, &Key::Enter, false);
+    app.world_mut().insert_resource(page);
+    app.update();
+    assert_eq!(value(&app, ConfigKey::new("chat_filter_say")), 0);
+    press(&mut app, &[Key::Enter]);
+    app.update();
+    assert_eq!(value(&app, ConfigKey::new("chat_filter_say")), 1, "ON");
 }
