@@ -588,11 +588,19 @@ pub fn resolve_camera(
     // A lock looks through its own camera, so the free focus restarts on the player. A snap starts
     // the focus at the feet with the lead already on the anchor, so the focus rises at the focus
     // stage's rate. The reference's first frame after a zone-in shows that rise two ticks in.
+    // A rig that seats with no history (a snap, or each frame of a zone-in) seats on the seed the
+    // body dropped from, not on the floor it landed on.
+    let seat = Vec3::Y * chase.seat_rise;
     let (lead_focus, followed_focus) = match (leash_state.lead_focus, leash_state.focus) {
         _ if lock_on.target_id.is_some() => (player_anchor, player_anchor),
-        _ if chase.snap_to_anchor => follow_focus(player_anchor, player_pos, player_anchor, dt),
+        _ if chase.snap_to_anchor => follow_focus(
+            player_anchor + seat,
+            player_pos + seat,
+            player_anchor + seat,
+            dt,
+        ),
         (Some(lead), Some(focus)) => follow_focus(lead, focus, follow_goal, dt),
-        _ => (player_anchor, player_anchor),
+        _ => (player_anchor + seat, player_anchor + seat),
     };
     let focus = Vec2::new(followed_focus.x, followed_focus.z);
     let pivot_y = followed_focus.y;
@@ -1363,6 +1371,34 @@ mod tests {
             "before={before:?}, after={after:?}, drop={drop}"
         );
         assert!(Vec2::new(before.x - after.x, before.z - after.z).length() < 1e-3);
+    }
+
+    #[test]
+    fn a_snap_with_a_seat_rise_seats_on_the_seed_and_holds_while_the_focus_drops() {
+        // Port San d'Oria seabed, seeds 3.0 and 1.5 over the floor: the reference eye ends 4.98
+        // and 3.49 above the feet, 2.35 and 0.86 over its 2.63 for a seed on the floor. This rig
+        // stands on the fallback anchor, so the test compares rises over its own floor seat.
+        let eye_after_seed = |rise: f32| {
+            let (mut app, _, camera) = lock_app(false, Vec3::ZERO, Vec3::Z * 50.0);
+            app.update();
+            {
+                let mut chase = app.world_mut().resource_mut::<ChaseCamera>();
+                chase.snap_to_anchor = true;
+                chase.seat_rise = rise;
+            }
+            for _ in 0..90 {
+                app.update();
+            }
+            camera_of(&app, camera).translation
+        };
+        let floor = eye_after_seed(0.0);
+        for (rise, over_floor_seat) in [(3.0, 2.35), (1.5, 0.86)] {
+            let eye = eye_after_seed(rise);
+            assert!(
+                (eye.y - floor.y - over_floor_seat).abs() < 0.2,
+                "rise={rise}: eye={eye:?}, floor seat={floor:?}"
+            );
+        }
     }
 
     #[test]
