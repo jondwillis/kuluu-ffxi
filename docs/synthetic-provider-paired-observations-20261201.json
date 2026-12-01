@@ -1,0 +1,165 @@
+{
+  "schema": "synthetic-provider-paired-observations/1",
+  "date": "2026-12-01",
+  "actor": "survey-c8a2-xe",
+  "tracker": "kuluu-next-f6s0.27.2.1",
+  "identities": {
+    "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0 (FFXiMain d809ebe33301)",
+    "reference_profile": "baseline via scripts/run-reference.py --reference-root reference/xi-on-anything --reference-profile baseline, control port 54361; relaunched five times after SIGBUS crashes and one timeout",
+    "kuluu": "/Volumes/Kuluu/src/kuluu-503c-t1/target/debug/kuluu (main 22d82199 build, shared with other workers; used read-only), scripts/run-client.py --menu-profile baseline --executable, KULUU_WINDOW_HIDDEN=1, key drive 54511",
+    "server": "synthetic provider xi-survey (ports auth 59431, map 59430, view 59001, search 59002), image LandSandBoat 73e01519, xi-trial untouched (xi-trial-map-1 RestartCount 3 before and after); packets are synthetic, not LSB-produced behaviour",
+    "fixture": "char 22 Surveysevr (reference, acct xssv7ref1114) and char 23 Surveysevn (Kuluu); Northern San d'Oria beside the Phantom gems Box (27.7,-0.199,88.35), later Port Jeuno",
+    "label": "synthetic provider (not LSB-produced behaviour)"
+  },
+  "fixture": {
+    "characters": "chars 22 (Surveysevr) and 23 (Surveysevn) on the private xi-survey database",
+    "staging": "place to phantom-gems-box-talk-893-897 in Northern San d'Oria, then !zone 246 and !pos in Port Jeuno",
+    "restore": "chars rows restored by UPDATE of pos_zone, pos_prevzone, pos_prevzonelineid, pos_rot, pos_x/y/z to the saved values (artifacts/survey-c8a2/xe/chars-before.txt; chatfilters unchanged); char_vars 'Quest[8][160]Prog' for both characters (added by the Port Jeuno Abyssea zone-in event) deleted; accounts_parties empty. playtime, zones blob, last_logout and lastupdate of the two private characters differ from the snapshot and were not restored.",
+    "ad_hoc_packets": "~/kuluu-synthetic-provider/packets/xe-*.bin (attr probes, Level Sync messages, solicit reason 3). Not in the registry; stage may remove them.",
+    "incidents": "Reference SIGBUS 4 times (0xFE x2, 0xFC, 0x0C); one FFXI-3001 timeout at login after a crash (relaunch ordering with the stale map session); reference processes ended with lease.py clear reference-port:54361 --yes (owned, 3 times). Kuluu logged 'no server packets for 60s' and returned to the sign-in screen after the !zone 245/246 hops at 19:57:46Z; I killed my own Kuluu PID 48952 and relaunched with the same account. An earlier pkill attempt was denied and not retried. xi-trial-map-1 RestartCount 3 before and after. Stack stopped with synthetic_provider.py stop (database kept)."
+  },
+  "cases": [
+    {
+      "id": "std-msg-235-238",
+      "gap": "Master Level Sync notifications",
+      "inputs": "!inject of ad hoc 0x009 packets (MesNo 235..238, Data 'Para0 10 Para1 5 '), copied from the std-message-324 recipe with only MesNo changed; files xe-std-msg-NNN.bin in ~/kuluu-synthetic-provider/packets (not in the registry)",
+      "reference": "235 'Warning! This is a Level Sync party. Joining will result in your level being restricted.' / 'If you are in a different area, the restriction will occur as soon as you enter the same area.'; 236 'You cannot invite that person at this time.' / 'This player is either undergoing Level Sync deactivation, or is under the effect of a status which prevents synchronization.'; 237 'You cannot join this party.' / 'You are either undergoing Level Sync deactivation, or are under the effect of a status which prevents synchronization.'; 238 'The party's level has been restricted to 10.' / 'Straying too far ...' / 'Equipment affected by the level restriction will be adjusted accordingly.'",
+      "kuluu": "Identical text, line breaks and order for all four.",
+      "outcome": "matched",
+      "frames": [
+        "artifacts/survey-c8a2/xe/ref-msg235-238.png",
+        "artifacts/survey-c8a2/xe/nat-msg235-238.png",
+        "artifacts/survey-c8a2/xe/ref-msg235-crop.png",
+        "artifacts/survey-c8a2/xe/nat-msg235-crop.png"
+      ]
+    },
+    {
+      "id": "solicit-no-reason3",
+      "gap": "Invitation timeout lines for both sides",
+      "inputs": "Reference /pcmd add Surveysevn; injected 0x0DE Reason 3 on Kuluu (invitee) and on the reference (inviter); Kuluu /join. Then roles reversed: Kuluu /pcmd add Surveysevr, reason 3 on the reference (invitee) and Kuluu (inviter), reference /join. Server log shows each /join created the party.",
+      "reference": "Invitee keeps the pending-invite marker and /join joins; inviter prints nothing.",
+      "kuluu": "Same in both roles.",
+      "outcome": "matched; with reasons 0, 1, 2, 4 from earlier batches every tested 0x0DE reason keeps the invite",
+      "frames": [
+        "artifacts/survey-c8a2/xe/nat-inv-pending.png",
+        "artifacts/survey-c8a2/xe/nat-inv-r3.png",
+        "artifacts/survey-c8a2/xe/ref-inv-r3.png",
+        "artifacts/survey-c8a2/xe/ref-inv2-r3.png",
+        "artifacts/survey-c8a2/xe/nat-inv2-r3.png"
+      ]
+    },
+    {
+      "id": "chat-0x017-controls",
+      "gap": "Config > Chat Filters: Shout/Yell and Tell spam filters suppress flagged messages",
+      "inputs": "chat-shout-control and chat-tell-control (Attr 0), spam filters at the launch defaults",
+      "reference": "Shout: 'Spamsender : Synthetic control line, not spam.' Tell: 'Spamsender>> Synthetic control line, not spam.' (name first, arrows after).",
+      "kuluu": "Shout: same text. Tell: '>>Spamsender : Synthetic control line, not spam.' (arrows first, as the outgoing tell form).",
+      "outcome": "shout matched; tell format differs, already scored by row 'chat: Incoming tell format' (kuluu-next-iaz9); this input corroborates it",
+      "frames": [
+        "artifacts/survey-c8a2/xe/ref-chat-ctl.png",
+        "artifacts/survey-c8a2/xe/nat-chat-ctl.png",
+        "artifacts/survey-c8a2/xe/ref-tell-ctl.png",
+        "artifacts/survey-c8a2/xe/nat-chat-off.png"
+      ]
+    },
+    {
+      "id": "chat-0x017-attr-crash",
+      "gap": "Config > Chat Filters: Shout/Yell and Tell spam filters suppress flagged messages",
+      "inputs": "chat-shout-attr-fe, chat-tell-attr-fe, then ad hoc shout packets with Attr 0x02, 04, 06, 08, 10, 20, 40, 80, 0C, FC",
+      "reference": "SIGBUS (rd32 <- f_100e37a0 <- f_100fa710, KERN_PROTECTION_FAILURE at 0x300ae4000) on Attr 0xFE (twice, shout and tell), 0xFC and 0x0C; no crash on 0x02, 0x04, 0x06, 0x08, 0x10, 0x20, 0x40, 0x80. Four crash reports, same stack.",
+      "kuluu": "Prints the Attr 0xFE shout and tell lines like ordinary lines ('Spamsender : Synthetic spam candidate line.' and '>>Spamsender : ...'); no crash.",
+      "outcome": "different, undecided; Bead kuluu-next-axig asks whether this is a translation defect or a payload marker. Spam suppression itself unobserved because no marker was found and the Config rows were not toggled.",
+      "frames": [
+        "artifacts/survey-c8a2/xe/nat-chat-off.png",
+        "artifacts/survey-c8a2/xe/crash (git-ignored .ips)"
+      ]
+    },
+    {
+      "id": "shami-trove-crate-chest",
+      "gap": "Shami's Trove: select and open one of three reward chests",
+      "inputs": "!zone 246, !pos -57 0 8 (x2), !exec setStatus(0) on actors 17784990-92 and one re-zone via 245; reference target index 158/159/160 then Enter several times",
+      "reference": "Chests appear (entity list 158-160 at 1.8-2.3 yalms, frame ref-crate-1.png). Target Shami's Coffer is selectable, but Enter produced no event line for Crate or Chest and no visible menu.",
+      "kuluu": "not run (Kuluu was dropped to the sign-in screen by 'no server packets for 60s' after the zone hops)",
+      "outcome": "unverified; blocked on talk delivery. Next route: stage with the character grounded (client shows a shadow gap after !pos) and use xi.target via a different Enter sequence, or select from the Kuluu side first.",
+      "frames": [
+        "artifacts/survey-c8a2/xe/ref-crate-1.png",
+        "artifacts/survey-c8a2/xe/ref-coffer-t.png",
+        "artifacts/survey-c8a2/xe/ref-crate-3.png"
+      ]
+    }
+  ],
+  "proposed_rows": [
+    {
+      "family": "party",
+      "scenario": "Level Sync system messages 235-238 (synthetic 0x009)",
+      "status": "matched",
+      "bead": "kuluu-next-f6s0.27.2",
+      "evidence": "artifacts/survey-c8a2/xe (synthetic provider, not LSB-produced behaviour); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build, --menu-profile baseline; 2026-12-01 survey-c8a2-xe; ref-msg235-238.png, nat-msg235-238.png, ref-msg235-crop.png, nat-msg235-crop.png",
+      "reason": "Both clients print the same text and line breaks for MesNo 235 (join warning), 236 (cannot invite), 237 (cannot join) and 238 (level restricted to 10 with the designee and equipment lines). Packets are arbitrary parameters on the 0x009 layout; no Level Sync state exists on the server.",
+      "identity": "november",
+      "reason_class": "matched"
+    },
+    {
+      "family": "party",
+      "scenario": "GROUP_SOLICIT_NO (0x0DE) reason 3 keeps the pending invite in both roles (synthetic provider)",
+      "status": "matched",
+      "bead": "kuluu-next-f6s0.27.2",
+      "evidence": "artifacts/survey-c8a2/xe (synthetic provider, not LSB-produced behaviour); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build, --menu-profile baseline; 2026-12-01 survey-c8a2-xe; nat-inv-pending.png, nat-inv-r3.png, ref-inv-r3.png, ref-inv2-r3.png, nat-inv2-r3.png; map log: /join created the party after the injection in both directions",
+      "reason": "Invitee keeps the marker and /join joins in both clients; the inviter prints nothing. Retail expiry text remains unprovided.",
+      "identity": "november",
+      "reason_class": "matched"
+    },
+    {
+      "family": "chat",
+      "scenario": "Shout 0x017 line with Attr 0 prints as 'Name : text' (synthetic provider)",
+      "status": "matched",
+      "bead": "kuluu-next-1yjl.20",
+      "evidence": "artifacts/survey-c8a2/xe (synthetic provider, not LSB-produced behaviour); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build, --menu-profile baseline; 2026-12-01 survey-c8a2-xe; ref-chat-ctl.png, nat-chat-ctl.png",
+      "reason": "Text, name and order match; colour is scored by 'chat: Tell, shout, party, emote colours' (kuluu-next-iaz9).",
+      "identity": "november",
+      "reason_class": "matched"
+    },
+    {
+      "family": "chat",
+      "scenario": "Shout or tell 0x017 with Attr bits 2 and 3 set (0x0C, 0xFC, 0xFE): reference crashes, Kuluu prints the line (synthetic provider)",
+      "status": "different",
+      "bead": "kuluu-next-axig",
+      "evidence": "artifacts/survey-c8a2/xe (synthetic provider, not LSB-produced behaviour); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build, --menu-profile baseline; 2026-12-01 survey-c8a2-xe; nat-chat-off.png; four .ips crash reports (git-ignored, artifacts/survey-c8a2/xe/crash)",
+      "reason": "The reference died with the same SIGBUS stack on four injections; Kuluu printed the line. Single bits and 0x06 did not crash the reference. Whether the original client crashes here or the recomp translation reads an invalid guest pointer is unresolved, and whether these bits carry the spam marker is unknown.",
+      "identity": "november",
+      "reason_class": "undecided",
+      "question": "Is a client crash on a malformed or marker-bearing 0x017 an original behaviour Kuluu should ignore, or a recomp translation defect to report upstream? Decide after kuluu-next-axig."
+    }
+  ],
+  "gap_states": {
+    "Invitation timeout lines for both sides": "open (0x0DE reasons 0, 1, 2, 3 and 4 all keep the invite in both clients; reason 3 paired 2026-12-01 in both roles as 'party: GROUP_SOLICIT_NO (0x0DE) reason 3 keeps the pending invite in both roles (synthetic provider)'. The 90 s expiry itself and its text cannot come from this server; next step: a provider that sends the retail expiry notification, which the reference never emits on 0x0DE)",
+    "Remote viewer sees /displayhead change headgear visibility": {
+      "state": "scored 2026-12-01",
+      "scorecard_rows": [
+        "world-render: Remote look update adds then clears the head model (synthetic provider)",
+        "world-render: Remote viewer sees /displayhead change headgear visibility"
+      ]
+    },
+    "Master Level Sync notifications": "open (message 324 and system messages 235-238 now paired, rows 'party: Master Level Sync message 324 (synthetic 0x009)' and 'party: Level Sync system messages 235-238 (synthetic 0x009)'; master level state above 99 and the party restriction effect remain unprovided: next step is an injected player-state packet carrying master level, which needs a pinned reference reading first)",
+    "Config > Chat Filters: Shout/Yell and Tell spam filters suppress flagged messages": "open (controls matched for shout; incoming tell format differs, row 'chat: Incoming tell format' kuluu-next-iaz9; reference SIGBUS on Attr 0x0C/0xFC/0xFE filed as kuluu-next-axig, so the spam marker is still unknown and the Config spam rows were not toggled. Next: resolve kuluu-next-axig, then inject the marker with the spam rows ON and OFF in both clients)",
+    "Mog Tablet: discover a field tablet and announce its recovery": "open (zone messages 22/23 already matched in row 'chat: Mog Tablet discovery and restore zone messages text (synthetic provider)'; a placed field-tablet NPC and recovery hook are not provided and no new observation was made this batch)",
+    "Super Kupowers: zone-entry notices identify active powers in affected areas": {
+      "state": "scored 2026-12-01",
+      "scorecard_rows": [
+        "chat: Mog Tablet discovery and restore zone messages text (synthetic provider)",
+        "zoning: Synthetic zone-entry message: one callback and notice per entry"
+      ]
+    },
+    "Smithy Moogle: reforge a Mog Bonanza weapon with Moogle Iris": "open (not run this batch; existing rows from batches 1-3 stand; settlement needs a private handler)",
+    "Curator Moogle: inspect requirements and trade for seasonal items": "open (not run this batch; existing rows stand; trade needs a private handler)",
+    "Phantom Gems Box: daily eligible selection and claim": "open (not run; box id 17723820 in the client is Trisvain's server id so overlay 893-897 on 17723821 is unreachable by Talk, as batch 4 found; a combined overlay with eligibility params is still needed)",
+    "Explorer Moogle: claim a Mog Tablet finder reward": "open (not run this batch)",
+    "Shami's Trove: select and open one of three reward chests": "open (chests revealed and visible in the reference at Port Jeuno, but Talk on the Crate (idx 159) and Chest (idx 160) gave no event within this session; Kuluu half not run. Next: ground the character, drive Enter on the selected target again, and pair 452/453)",
+    "Abyssea campaign chest: first claim and repeat refusal": "open (not run this batch; events 362-364 text already matched in batch 2)",
+    "Chocobo Racing: combine same-type race trophies into one display": "open (not run this batch; combination needs an inventory-aware private handler)",
+    "Ballista/Conflict match: Petra, Gate Breach, chevrons and results": "open (not run: time)",
+    "Trust Ascension: Faith Points, Celestite registration, type equipment and slot expansion": "open (not run: time)",
+    "Records of Eminence: automatically accepted development objectives": "open (not run: time)"
+  }
+}
