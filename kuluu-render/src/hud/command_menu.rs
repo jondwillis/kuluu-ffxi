@@ -88,13 +88,17 @@ pub struct RootMenuMemory {
     pub row: usize,
     /// Last Search row while Search was on top.
     pub search_row: usize,
+    /// Last Config category row while Config was on top. The reference
+    /// reopened the category list on the page last used.
+    pub config_row: usize,
 }
 
 impl Plugin for CommandMenuMemoryPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<RootMenuMemory>().add_systems(
             Update,
-            (remember_root_row, remember_search_row).in_set(CommandMenuMemorySet),
+            (remember_root_row, remember_search_row, remember_config_row)
+                .in_set(CommandMenuMemorySet),
         );
     }
 }
@@ -158,6 +162,38 @@ fn remember_search_row(
         return;
     }
     memory.search_row = cursor;
+}
+
+fn remember_config_row(
+    mut mode: ResMut<InputMode>,
+    mut memory: ResMut<RootMenuMemory>,
+    mut was_on_top: Local<bool>,
+) {
+    let opened = !*was_on_top;
+    let on_top = match mode.bypass_change_detection() {
+        InputMode::Menu(stack) => stack.current().filter(|l| l.kind == MenuKind::Config),
+        _ => None,
+    };
+    let Some(level) = on_top else {
+        *was_on_top = false;
+        return;
+    };
+    *was_on_top = true;
+    let cursor = level.cursor;
+    if opened && cursor == 0 {
+        let restored = memory
+            .config_row
+            .min(super::menu::CONFIG_CATEGORY_ENTRIES.len() - 1);
+        if restored != 0 {
+            if let InputMode::Menu(stack) = &mut *mode {
+                if let Some(level) = stack.current_mut() {
+                    level.cursor = restored;
+                }
+            }
+        }
+        return;
+    }
+    memory.config_row = cursor;
 }
 
 /// Selects a fixed profile. Contextual rows follow the current scene snapshot.
@@ -320,7 +356,35 @@ pub fn root_entry_disabled(label: &str) -> bool {
 mod tests {
     use super::*;
     use crate::hud::menu::{entry_count, entry_label, DynamicMenuAction, DynamicMenuRow};
-    use crate::input_mode::MenuKind;
+    use crate::input_mode::{MenuKind, MenuStack};
+
+    #[test]
+    fn reopening_config_restores_the_last_category_row() {
+        let mut app = App::new();
+        app.init_resource::<RootMenuMemory>()
+            .insert_resource(InputMode::Menu(MenuStack::direct(MenuKind::Config)))
+            .add_systems(Update, remember_config_row);
+        app.update();
+        let set_cursor = |app: &mut App, cursor: usize| {
+            let mut mode = app.world_mut().resource_mut::<InputMode>();
+            let InputMode::Menu(stack) = &mut *mode else {
+                unreachable!()
+            };
+            stack.current_mut().unwrap().cursor = cursor;
+        };
+        set_cursor(&mut app, 6);
+        app.update();
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        app.update();
+        *app.world_mut().resource_mut::<InputMode>() =
+            InputMode::Menu(MenuStack::direct(MenuKind::Config));
+        app.update();
+        let mode = app.world().resource::<InputMode>();
+        let InputMode::Menu(stack) = mode else {
+            unreachable!()
+        };
+        assert_eq!(stack.current().unwrap().cursor, 6);
+    }
 
     #[test]
     fn house_context_projects_one_stable_row_and_requires_its_provider() {

@@ -16,6 +16,11 @@ pub enum Preset {
 }
 
 impl Preset {
+    /// The preset of a fresh install. Two fresh reference characters opened
+    /// Misc. 2 on Compact 2 with no launcher seed for it
+    /// (artifacts/w35, artifacts/w46).
+    pub const FIRST_RUN: Preset = Preset::Compact2;
+
     pub const ALL: &'static [Preset] = &[
         Preset::Compact1,
         Preset::Compact2,

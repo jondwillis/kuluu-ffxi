@@ -10,7 +10,9 @@
 //! `/anon` and `/lockstyle` share their senders and state.
 
 use bevy::prelude::*;
-use kuluu_render::hud::config_page::{open_page, ConfigFieldEdited, ConfigKey, ConfigPageId};
+use kuluu_render::hud::config_page::{
+    open_page, ConfigFieldEdited, ConfigFieldValues, ConfigKey, ConfigPageId,
+};
 use kuluu_render::input_mode::InputMode;
 use kuluu_session::state::{AgentCommand, ConfigFlag, FlagChange, StyleLockMode};
 
@@ -19,36 +21,58 @@ use crate::view_native::style_lock::{StyleLockState, StyleLockWait};
 
 pub(super) const CHARACTER_INFORMATION: ConfigKey = ConfigKey::new("character_information");
 pub(super) const STYLE_LOCK: ConfigKey = ConfigKey::new("style_lock");
-pub(super) const CHAT_FILTER_SAY: ConfigKey = ConfigKey::new("chat_filter_say");
+/// The rows whose state the 0x0DB filter words carry, with their bit. Say is
+/// bit 0 of `chatfilters_1`. The reference kept Yell, Assist J and Assist E in
+/// `chatfilters_2` (ON at their initial state, 0x190000 together) and
+/// stored them again with every send (artifacts/w46). The bits of the other
+/// rows are unobserved and stay zero.
+const LOW_ROWS: [(&str, u32); 1] = [("chat_filter_say", 1)];
+const HIGH_ROWS: [(&str, u32); 3] = [
+    ("chat_filter_yell", 0x1_0000),
+    ("chat_filter_assist_j", 0x8_0000),
+    ("chat_filter_assist_e", 0x10_0000),
+];
 
-/// Bit 0 of the 0x0DB filter word. The reference stored 1 in
-/// `chars.chatfilters_1` after Say ON and 0 after Say Hold or OFF
-/// (docs/config-client-local-paired-observations-20261128.json). The bits of
-/// the other rows are unobserved and stay zero.
-const SAY_FILTER_BIT: u32 = 1;
+/// The filter words for the current row states. Only ON sets a bit; Hold and
+/// OFF clear it.
+fn filter_words(values: &ConfigFieldValues) -> (u32, u32) {
+    let word = |rows: &[(&'static str, u32)]| {
+        rows.iter()
+            .filter(|(key, _)| values.get(ConfigKey::new(key)) == 1)
+            .fold(0, |word, (_, bit)| word | bit)
+    };
+    (word(&LOW_ROWS), word(&HIGH_ROWS))
+}
 
-/// Sends the Say filter word when the Chat Filters page closes after Say
-/// changed. ON is option 1; Hold and OFF send zero.
+/// Sends the filter state when the Chat Filters page closes after a filter
+/// row the packet carries changed.
 pub(super) fn dispatch_chat_filters(
     mut edits: MessageReader<ConfigFieldEdited>,
     mode: Res<InputMode>,
+    values: Res<ConfigFieldValues>,
     cmd_tx: Option<Res<CommandTx>>,
-    mut pending: Local<Option<bool>>,
+    mut pending: Local<bool>,
 ) {
-    for edit in edits.read().filter(|edit| edit.key == CHAT_FILTER_SAY) {
-        *pending = Some(edit.value == 1);
+    for edit in edits.read() {
+        if LOW_ROWS
+            .iter()
+            .chain(&HIGH_ROWS)
+            .any(|(key, _)| edit.key == ConfigKey::new(key))
+        {
+            *pending = true;
+        }
     }
-    if open_page(&mode) == Some(ConfigPageId::ChatFilters) {
+    if open_page(&mode) == Some(ConfigPageId::ChatFilters) || !std::mem::take(&mut *pending) {
         return;
     }
-    let Some(say_on) = pending.take() else {
-        return;
-    };
     let Some(cmd_tx) = cmd_tx else {
         return;
     };
-    let word = if say_on { SAY_FILTER_BIT } else { 0 };
-    if let Err(e) = cmd_tx.0.try_send(AgentCommand::SetChatFilters { word }) {
+    let (low, high) = filter_words(&values);
+    if let Err(e) = cmd_tx
+        .0
+        .try_send(AgentCommand::SetChatFilters { low, high })
+    {
         tracing::warn!(error = %e, "Config: chat filter request dropped");
     }
 }

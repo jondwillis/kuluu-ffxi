@@ -4722,14 +4722,14 @@ async fn keepalive_loop(
                             tracing::warn!(error = %e, ?flag, raise, "config flag send failed");
                         }
                     }
-                    Some(AgentCommand::SetChatFilters { word }) => {
-                        let payload = build_subpacket_chat_filters(sub_seq, word);
+                    Some(AgentCommand::SetChatFilters { low, high }) => {
+                        let payload = build_subpacket_chat_filters(sub_seq, low, high);
                         sub_seq = sub_seq.wrapping_add(1);
                         if let Err(e) = map
                             .send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq)
                             .await
                         {
-                            tracing::warn!(error = %e, word, "chat filter send failed");
+                            tracing::warn!(error = %e, low, high, "chat filter send failed");
                         }
                     }
                     Some(AgentCommand::SetSearchCommentLine { line, text }) => {

@@ -5729,9 +5729,12 @@ pub enum AgentCommand {
         change: FlagChange,
     },
 
-    /// Send the chat filter word (c2s 0x0DB). Bit 0 is Say ON.
+    /// Send the chat filter state (c2s 0x0DB). `low` is the server's
+    /// `chatfilters_1` (bit 0 is Say ON); `high` is `chatfilters_2` (Yell
+    /// 0x10000, Assist J 0x80000, Assist E 0x100000).
     SetChatFilters {
-        word: u32,
+        low: u32,
+        high: u32,
     },
 
     /// Set one line (0 to 2) of the search comment the session keeps. Nothing

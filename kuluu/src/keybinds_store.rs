@@ -126,8 +126,8 @@ pub fn load_or_default() -> (Bindings, PersistedKeybinds) {
     let path = match KeybindsStore::default_path() {
         Ok(p) => p,
         Err(e) => {
-            tracing::warn!(error = %e, "keybinds: no config dir; using the default Full layout");
-            let kb = PersistedKeybinds::from_preset(Preset::default());
+            tracing::warn!(error = %e, "keybinds: no config dir; using the default Compact 2 layout");
+            let kb = PersistedKeybinds::from_preset(Preset::FIRST_RUN);
             return (kb.clone().into_bindings(), kb);
         }
     };
@@ -135,16 +135,16 @@ pub fn load_or_default() -> (Bindings, PersistedKeybinds) {
     match store.load() {
         Ok(Some(kb)) => (kb.clone().into_bindings(), kb),
         Ok(None) => {
-            let kb = PersistedKeybinds::from_preset(Preset::default());
+            let kb = PersistedKeybinds::from_preset(Preset::FIRST_RUN);
             (kb.clone().into_bindings(), kb)
         }
         Err(e) => {
             tracing::warn!(
                 path = %store.path().display(),
                 error = %e,
-                "keybinds: parse failed; falling back to the default Full layout",
+                "keybinds: parse failed; falling back to the default Compact 2 layout",
             );
-            let kb = PersistedKeybinds::from_preset(Preset::default());
+            let kb = PersistedKeybinds::from_preset(Preset::FIRST_RUN);
             (kb.clone().into_bindings(), kb)
         }
     }
