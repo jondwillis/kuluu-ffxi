@@ -20634,6 +20634,15 @@
    "bead": "kuluu-next-f6s0.27.26",
    "evidence": "docs/synthetic-overlay-paired-observations-20261201.json: artifacts/survey-c8a2/xg (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build (kuluu-503c-t1 debug binary), --menu-profile baseline; server xi-survey image 73e01519; 2026-12-01 survey-c8a2-xg run 4 (capacity admitted, both clients up); ref ab-362_1_1.png, ab-363_1_1.png, ab-364_1_1.png, pj-ready.png; kuluu nat-ab-362-5.png, nat-ab-363-3.png, nat-ab-364-3.png",
    "reason": "Both clients print the same text and order: 'Anyway, do you want your gifts or not?', Gift 2 (lunar abyssite, cruor note), Gift 3 (100,000 cruor), Gift 4 (store 100 more traverser stones, Joachim note), 'Now that you have all the gifts...', and the 363/364 chest and Joachim lines. First claim versus repeat refusal is server state and was not exercised."
+  },
+  {
+   "family": "nameplate",
+   "scenario": "NPC names from the zone NPC-name list for zones 256 and up (Western Adoulin Waypoint staging)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.88",
+   "evidence": "artifacts/w56/t2/names1.png, artifacts/w56/kuluu-crop.png, artifacts/w56/ref-crop.png; reference artifacts/w52/r1/names1.png",
+   "identity": "november",
+   "reason": "Zone 256 at 8.885,0,-4.04 rot 122, matched camera: both draw Clemmar and Kipligg under the right arch and Farso-Dafarso left of the lamp post; Orenna and the player label unchanged. Kuluu 6af5dd0e binary 4c85d7a5, reference pin 4cb22de1, game 30261102_0, baseline. Lamp-post overlap of the name is scored under ptu4.22."
   }
  ]
 }
