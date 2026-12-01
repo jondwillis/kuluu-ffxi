@@ -23,8 +23,8 @@ pub use super::command_menu::{
 use super::command_menu::{RootMenuModel, ROOT_ENTRIES};
 use super::menu_list::{self, MenuList, MenuListRow};
 use super::menu_navigation::{
-    MenuPageId, MenuProjection, MenuProjectionKey, MenuProviderHovered, MenuProviderId, MenuRoute,
-    MenuRowSelection, MenuSurface,
+    root_projection_ready, MenuProjection, MenuProjectionKey, MenuProviderHovered, MenuProviderId,
+    MenuRoute, MenuRowSelection, MenuSurface,
 };
 
 const COMMUNICATION_ENTRIES: &[&str] = &[COMM_EMOTE_LIST];
@@ -331,10 +331,7 @@ impl DynamicMenu {
             return true;
         };
         if let Some(route) = self.root_provider_route(cursor) {
-            return self
-                .provider_roots
-                .get(&route)
-                .is_none_or(|key| key.route != route || key.page != MenuPageId::ROOT);
+            return !root_projection_ready(route, self.provider_roots.get(&route));
         }
         root_entry_disabled(label)
     }

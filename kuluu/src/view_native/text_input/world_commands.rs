@@ -139,6 +139,16 @@ fn reset(
     *state = State::default();
 }
 
+/// Magic and Abilities follow the same published-ROOT rule as the main menu,
+/// so the two menus cannot disagree. Other rows are unaffected.
+fn catalogue_row_ready(providers: &MenuProviders, command: WorldCommand) -> bool {
+    match command {
+        WorldCommand::Magic => providers.root_ready(MenuRoute::Magic),
+        WorldCommand::Abilities => providers.root_ready(MenuRoute::Abilities),
+        _ => true,
+    }
+}
+
 fn surface_of(surface: &WorldCommandsSurface) -> MenuPresentation {
     MenuPresentation {
         surface: if surface.ready() {
@@ -212,7 +222,7 @@ fn publish(
             id: row.command.id(),
             label: row.command.label().into(),
             help: row.command.help(&context).map(help).unwrap_or_default(),
-            enabled: row.enabled,
+            enabled: row.enabled && catalogue_row_ready(providers, row.command),
             action: MenuRowAction::Domain(MenuActionId(row.command.id().0)),
         })
         .collect();
@@ -1168,6 +1178,64 @@ mod tests {
             panic!("unrelated editor");
         };
         assert_eq!(buffer.text, "unrelated");
+    }
+
+    fn quick_rows_enabled(world: &mut World) -> Vec<(WorldCommand, bool)> {
+        world.run_system_once(publish).unwrap();
+        let providers = world.resource::<MenuProviders>();
+        let page = providers
+            .projection(MenuRoute::WorldCommands, MenuPageId::ROOT)
+            .expect("Commands published");
+        page.rows
+            .iter()
+            .map(|row| (WorldCommand::from_id(row.id).unwrap(), row.enabled))
+            .collect()
+    }
+
+    fn publish_catalogue_root(world: &mut World, route: MenuRoute, owner: &'static str, rows: u64) {
+        world
+            .resource_mut::<MenuProviders>()
+            .publish(
+                route,
+                MenuProviderId(owner),
+                MenuPageId::ROOT,
+                MenuVerticalPolicy::Wrap,
+                "Catalogue".into(),
+                (0..rows)
+                    .map(|id| MenuProviderRow {
+                        id: MenuRowId(id + 1),
+                        label: format!("Row {id}"),
+                        help: String::new(),
+                        enabled: true,
+                        action: MenuRowAction::ReadOnly,
+                    })
+                    .collect(),
+            )
+            .unwrap();
+    }
+
+    #[test]
+    fn magic_and_abilities_rows_follow_the_published_root_like_the_main_menu() {
+        let mut world = world();
+        // Unready: both owners are installed and neither ROOT is published.
+        for (command, enabled) in quick_rows_enabled(&mut world) {
+            let catalogue = matches!(command, WorldCommand::Magic | WorldCommand::Abilities);
+            assert_eq!(enabled, !catalogue, "{command:?} unready");
+        }
+        // A published ROOT enables the row in both menus, with rows or with
+        // an empty list.
+        publish_catalogue_root(&mut world, MenuRoute::Magic, "fixture-magic", 2);
+        publish_catalogue_root(&mut world, MenuRoute::Abilities, "fixture-abilities", 0);
+        assert!(quick_rows_enabled(&mut world)
+            .iter()
+            .all(|(_, enabled)| *enabled));
+        // Clearing only Magic leaves Abilities and the other rows alone.
+        world
+            .resource_mut::<MenuProviders>()
+            .clear_route(MenuRoute::Magic);
+        for (command, enabled) in quick_rows_enabled(&mut world) {
+            assert_eq!(enabled, command != WorldCommand::Magic, "{command:?}");
+        }
     }
 
     #[test]
