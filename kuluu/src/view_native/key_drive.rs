@@ -13,6 +13,8 @@
 //!   {"key":"W","up":true}    release a held key
 //!   {"text":"abc123"}       type literal text; one character tap per frame
 //!   {"screenshot":"frame.png"} request an asynchronous capture of this app
+//!   {"echo":"text"}         print one local echo line in the chat log, as `/echo text` does
+//!   {"echo":"text"}          print one local Echo line in the log, as `/echo text` does
 //!   {"close":true}           request normal primary-window closure
 //!   {"resize":[960,600]}     request integral logical dimensions, each 1..4096
 //!   {"query":"knobs"}        ask what this build can drive: one JSON reply on the connection
@@ -162,6 +164,8 @@ pub enum KeyMsg {
     Wheel(Vec2),
     Screenshot(PathBuf),
     Close,
+    /// Print one local Echo line without typing, for repeatable log trials.
+    Echo(String),
     Resize(UVec2),
     QueryChatSources,
     QueryWorldInput,
@@ -222,6 +226,11 @@ impl KeyMsg {
                 return None;
             }
             return Some(Self::Screenshot(PathBuf::from(path)));
+        }
+        if let Some(text) = v.get("echo") {
+            let text = text.as_str()?;
+            return (v.as_object()?.len() == 1 && !text.is_empty())
+                .then(|| Self::Echo(text.to_string()));
         }
         if let Some(close) = v.get("close") {
             return close.as_bool()?.then_some(Self::Close);
@@ -745,6 +754,7 @@ mod knob_query_tests {
 pub struct HostControlRequests<'w> {
     captures: Option<ResMut<'w, Messages<super::screenshot::ScreenshotRequest>>>,
     closes: Option<ResMut<'w, Messages<bevy::window::WindowCloseRequested>>>,
+    echoes: Option<ResMut<'w, Messages<kuluu_render::ToastEvent>>>,
 }
 
 /// First: drain the queue into global `KeyboardInput` events so every
@@ -804,6 +814,18 @@ pub fn key_drive_system(
         if matches!(msg, KeyMsg::QueryChatSources | KeyMsg::QueryWorldInput) {
             continue;
         }
+        if let KeyMsg::Echo(text) = msg {
+            if let Some(echoes) = controls.echoes.as_mut() {
+                echoes.write(kuluu_render::ToastEvent {
+                    line: kuluu_snapshot::ChatLine {
+                        channel: kuluu_snapshot::ChatChannel::Echo,
+                        text,
+                        ..Default::default()
+                    },
+                });
+            }
+            continue;
+        }
         if matches!(msg, KeyMsg::Injection(Request::PeerReset)) {
             injection.reset_peer(&mut events);
             continue;
@@ -819,7 +841,8 @@ pub fn key_drive_system(
         };
         let window = *window;
         match msg {
-            KeyMsg::QueryChatSources
+            KeyMsg::Echo(_)
+            | KeyMsg::QueryChatSources
             | KeyMsg::ReadChatSources(_)
             | KeyMsg::QueryWorldInput
             | KeyMsg::ReadWorldInput(_) => unreachable!(),
@@ -2492,7 +2515,13 @@ mod host_control_tests {
             KeyMsg::from_json_line(r#"{"close":true}"#),
             Some(KeyMsg::Close)
         ));
+        assert!(
+            matches!(KeyMsg::from_json_line(r#"{"echo":"n1 a"}"#), Some(KeyMsg::Echo(text)) if text == "n1 a")
+        );
         for line in [
+            r#"{"echo":""}"#,
+            r#"{"echo":7}"#,
+            r#"{"echo":"a","close":true}"#,
             r#"{"screenshot":""}"#,
             r#"{"screenshot":true}"#,
             r#"{"screenshot":"x\u0000y"}"#,
