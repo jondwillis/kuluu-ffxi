@@ -300,6 +300,10 @@ const RENDER_STATE_SPECULAR_ELEMENT: u16 = 0x0100;
 // test it first and build a separate element class. That class's draw method projects the mesh
 // into screen space and never takes the plain mesh draw path.
 const RENDER_STATE_DISTORTION_MODEL: u16 = 0x0010;
+// The setup dword's 0x00200000, the high u16's 0x0020 here. The same factory tests it before
+// 0x00100000 when the linked resource is a D3m mesh, and builds the projected element class
+// (docs/waypoint-projected-glow-observations-20261201.json).
+const RENDER_STATE_ZONE_PROJECTED: u16 = 0x0020;
 
 // research/xim ParticleInitializers.kt read `followCamera` — orthogonal to the billboard-type bits
 // in the same word. The weat/ precipitation curtains ride it (La Theine's `~1ra` is cfg 0x0004:
@@ -958,6 +962,10 @@ pub struct ParticleGeneratorDef {
     /// rather than a visible surface: drawn as an ordinary translucent mesh it becomes a flat
     /// grey polygon (Heat Wave's `ka01` over the untextured `dryw` mesh).
     pub distortion_model: bool,
+    /// A static-mesh element whose setup selects the projected element class
+    /// ([`RENDER_STATE_ZONE_PROJECTED`]). The element is not drawn in place: the reference
+    /// renders it into an offscreen target and adds that target to the zone geometry under it.
+    pub zone_projected: bool,
     // sec2 0x5A KeyFrameValueSetup (specular rotation.y): a keyframe track on the specular
     // element's rotation y (research/xim ParticleGeneratorParser.kt — 0x59/0x5A/0x5B are the
     // Specular Rotation x/y/z KeyFrameValueSetup; retail's keyframe pre-load pass references
@@ -1451,6 +1459,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) specular_element: bool,
     pub(crate) specular: Option<SpecularParams>,
     pub(crate) distortion_model: bool,
+    pub(crate) zone_projected: bool,
     pub(crate) specular_rot_y_track: Option<[u8; 4]>,
     pub(crate) rumble_track: Option<[u8; 4]>,
     pub(crate) rumble_falloff: Option<[f32; 3]>,
@@ -1644,6 +1653,7 @@ impl ParticleGeneratorDef {
             specular_element: s.specular_element,
             specular: s.specular,
             distortion_model: s.distortion_model,
+            zone_projected: s.zone_projected,
             specular_rot_y_track: s.specular_rot_y_track,
             rumble_track: s.rumble_track,
             rumble_falloff: s.rumble_falloff,
@@ -1813,6 +1823,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut specular = None;
     let mut specular_element = false;
     let mut distortion_model_flag = false;
+    let mut zone_projected_flag = false;
     let mut specular_rot_y_track = None;
     let mut specular_rot_z_track = None;
     let mut specular_color_a_track = None;
@@ -1880,6 +1891,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                 camera_attached_base = render_state & RENDER_STATE_CAMERA_ATTACHED_BASE != 0;
                 specular_element = render_state & RENDER_STATE_SPECULAR_ELEMENT != 0;
                 distortion_model_flag = render_state & RENDER_STATE_DISTORTION_MODEL != 0;
+                zone_projected_flag = render_state & RENDER_STATE_ZONE_PROJECTED != 0;
                 mesh_id = [
                     body[payload + 8],
                     body[payload + 9],
@@ -2912,13 +2924,16 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             relife_on_expiry,
             specular_element,
             specular,
+            // The projected class takes the static-mesh case before the distortion class does.
             distortion_model: distortion_model_flag
+                && !(zone_projected_flag && kind_byte == LinkedDataKind::STATIC_MESH)
                 && matches!(
                     kind_byte,
                     LinkedDataKind::STATIC_MESH
                         | LinkedDataKind::WEIGHTED_MESH
                         | LinkedDataKind::RING_MESH
                 ),
+            zone_projected: zone_projected_flag && kind_byte == LinkedDataKind::STATIC_MESH,
             specular_rot_y_track,
             rumble_track,
             rumble_falloff,
@@ -5926,6 +5941,26 @@ mod tests {
         assert!(with_flag(LinkedDataKind::WEIGHTED_MESH, 0x0010).distortion_model);
         assert!(!with_flag(LinkedDataKind::STATIC_MESH, 0x0244).distortion_model);
         assert!(!with_flag(LinkedDataKind::SPRITE_SHEET, 0x0010).distortion_model);
+    }
+
+    /// The Waypoint floor glow `grz1` (DAT 52715) sets 0x0020 in the high u16 over a static-mesh
+    /// link. The factory tests that bit before the distortion bit for a D3m resource.
+    #[test]
+    fn zone_projected_selector_is_read_for_static_mesh_links_only() {
+        let with_flag = |link: u8, render_state: u16| {
+            let mut setup = setup_with_link(link);
+            setup[4 + 2..4 + 4].copy_from_slice(&render_state.to_le_bytes());
+            ParticleGeneratorDef::parse(&build(&setup, 100, 0x1000))
+                .unwrap()
+                .unwrap()
+        };
+        assert!(with_flag(LinkedDataKind::STATIC_MESH, 0x0020).zone_projected);
+        assert!(!with_flag(LinkedDataKind::STATIC_MESH, 0x0010).zone_projected);
+        assert!(!with_flag(LinkedDataKind::SPRITE_SHEET, 0x0020).zone_projected);
+        assert!(!with_flag(LinkedDataKind::WEIGHTED_MESH, 0x0020).zone_projected);
+        let both = with_flag(LinkedDataKind::STATIC_MESH, 0x0030);
+        assert!(both.zone_projected && !both.distortion_model);
+        assert!(with_flag(LinkedDataKind::WEIGHTED_MESH, 0x0030).distortion_model);
     }
 
     // CMoD3m.cpp CMoD3m::Draw keys the TEXTUREFACTOR-alpha promotion on the exact blend byte, which

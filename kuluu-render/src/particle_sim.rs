@@ -5685,6 +5685,7 @@ mod tests {
             specular_element: false,
             specular: None,
             distortion_model: false,
+            zone_projected: false,
             specular_rot_y_track: None,
             rumble_track: None,
             rumble_falloff: None,
@@ -12555,6 +12556,14 @@ mod tests {
                 anchor.xz().distance(DEVICE_WORLD.xz()) < FRAME_TOLERANCE
                     && (anchor.y - height).abs() < HEIGHT_TOLERANCE,
                 "{} anchors at {anchor:?}, not {height} above the device base",
+                String::from_utf8_lossy(&name)
+            );
+            // docs/waypoint-projected-glow-observations-20261201.json: only the floor glow is
+            // of the projected class; the device-axis glows draw in place.
+            assert_eq!(
+                g.def.zone_projected,
+                name == *b"grz1",
+                "{} projected class",
                 String::from_utf8_lossy(&name)
             );
         }
