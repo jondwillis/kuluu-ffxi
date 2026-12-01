@@ -85,8 +85,7 @@ const PET_TARGET_TOKEN: &str = "<pet>";
 
 /// Retail target tokens Kuluu parses but has no state to answer with yet, kept
 /// apart from a typo so the two report differently.
-const UNRESOLVED_TARGET_TOKENS: &[&str] =
-    &["<ft>", "<ht>", "<r>", "<scan>", "<lastst>", "<focust>"];
+const UNRESOLVED_TARGET_TOKENS: &[&str] = &["<ft>", "<ht>", "<r>", "<scan>", "<lastst>"];
 
 struct SlashCtx<'a> {
     /// The submitted line, which a command error echoes as typed.
@@ -131,6 +130,8 @@ pub struct SlashFacts<'a> {
     pub mounted: bool,
     /// An event frame is up.
     pub in_event: bool,
+    /// The party member `/focustarget` holds, while focus targeting is on.
+    pub focus_target: Option<u32>,
 }
 
 /// The server's ability lists as `/pet` and `/bstpet` read them.
@@ -1432,6 +1433,13 @@ const COMMANDS: &[(&str, &[Command])] = &[
                 },
             },
             Command {
+                names: &["focustarget"],
+                set: CommandSet::Retail,
+                usage: "[name]",
+                summary: "focus a party member as a second target; again to clear",
+                handler: focus_target_command,
+            },
+            Command {
                 names: &["targetnpc"],
                 set: CommandSet::Retail,
                 usage: "",
@@ -2111,6 +2119,12 @@ pub enum SlashOutcome {
 
     SetTarget(Option<u32>),
 
+    /// `/focustarget`: change the focus, if it changes, and print the line.
+    FocusTarget {
+        change: Option<crate::view_native::focus_target::FocusChange>,
+        feedback: CommandFeedback,
+    },
+
     Quit,
     /// What the command prints. A command can also act and print nothing.
     Feedback(CommandFeedback),
@@ -2534,7 +2548,6 @@ const BARE_COMMAND_ERRORS: &[&str] = &[
     "layout",
     "remodel",
     "garden",
-    "focustarget",
     "seacom",
     "deliverybox",
     "localsettings",
@@ -3091,6 +3104,17 @@ fn resolve_target_token(token: &str, ctx: &SlashCtx) -> Result<(u32, u16), Strin
                 .map(|e| (e.id, e.act_index))
                 .ok_or_else(|| format!("{token}: pet not in view"))
         }
+        "<focust>" => {
+            let id = ctx
+                .facts
+                .focus_target
+                .ok_or_else(|| format!("{token}: no focus target"))?;
+            ctx.entities
+                .iter()
+                .find(|e| e.id == id)
+                .map(|e| (e.id, e.act_index))
+                .ok_or_else(|| format!("{token}: focus target not in view"))
+        }
         _ => match PARTY_TARGET_TOKENS.iter().position(|t| *t == lower) {
             Some(slot) => party_slot_target(slot, ctx.party)
                 .ok_or_else(|| format!("{token}: nobody in that slot")),
@@ -3099,6 +3123,66 @@ fn resolve_target_token(token: &str, ctx: &SlashCtx) -> Result<(u32, u16), Strin
             }
             None => Err(format!("unknown target token `{token}`")),
         },
+    }
+}
+
+/// `/focustarget`. The reference focuses a party member and refuses the
+/// player and anyone outside the party (kuluu-next-f6s0.57). A bare command
+/// with focus enabled clears it; a bare command with nothing to focus is a
+/// command error.
+fn focus_target_command(c: &SlashCtx) -> SlashOutcome {
+    use crate::view_native::focus_target::{
+        disabled_feedback, enabled_feedback, refused_feedback, FocusChange,
+    };
+    let arg = c.rest.trim();
+    if arg.is_empty() && c.facts.focus_target.is_some() {
+        return SlashOutcome::FocusTarget {
+            change: Some(FocusChange::Clear),
+            feedback: disabled_feedback(),
+        };
+    }
+    let picked = if arg.is_empty() {
+        c.current_target
+    } else if arg.starts_with('<') {
+        resolve_target_token(arg, c).ok().map(|(id, _)| id)
+    } else {
+        let needle = arg.to_ascii_lowercase();
+        c.party
+            .iter()
+            .find(|m| {
+                m.name
+                    .as_deref()
+                    .is_some_and(|n| n.to_ascii_lowercase().starts_with(&needle))
+            })
+            .map(|m| m.id)
+            .or_else(|| resolve_name(arg, c.entities, c.self_pos).map(|e| e.id))
+    };
+    let Some(id) = picked else {
+        return command_error(c);
+    };
+    let member = c
+        .party
+        .iter()
+        .find(|m| m.id == id && Some(m.id) != c.self_char_id);
+    let Some(member) = member else {
+        return SlashOutcome::FocusTarget {
+            change: None,
+            feedback: refused_feedback(),
+        };
+    };
+    let name = member
+        .name
+        .clone()
+        .or_else(|| {
+            c.entities
+                .iter()
+                .find(|e| e.id == id)
+                .and_then(|e| e.name.clone())
+        })
+        .unwrap_or_default();
+    SlashOutcome::FocusTarget {
+        feedback: enabled_feedback(&name),
+        change: Some(FocusChange::Set { id, name }),
     }
 }
 
@@ -4613,7 +4697,7 @@ fn sq_dist(a: WireVec3, b: WireVec3) -> f32 {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use kuluu_snapshot::{Entity as WireEntity, EntityKind, Vec3 as WireVec3};
 
@@ -7640,7 +7724,11 @@ mod tests {
         )
     }
 
-    fn party_member(id: u32, act_index: u16, party_no: u8) -> kuluu_snapshot::PartyMember {
+    pub(crate) fn party_member(
+        id: u32,
+        act_index: u16,
+        party_no: u8,
+    ) -> kuluu_snapshot::PartyMember {
         kuluu_snapshot::PartyMember {
             id,
             act_index,
@@ -7660,6 +7748,103 @@ mod tests {
             party_no,
             in_mog_house: false,
         }
+    }
+
+    fn focus_line(
+        line: &str,
+        party: &[kuluu_snapshot::PartyMember],
+        target: Option<u32>,
+        focus: Option<u32>,
+    ) -> SlashOutcome {
+        let entities = [
+            crate::view_native::text_input::text_tokens::tests::named_entity(1, "Selfy"),
+            crate::view_native::text_input::text_tokens::tests::named_entity(2, "Friend"),
+            crate::view_native::text_input::text_tokens::tests::named_entity(3, "Stranger"),
+        ];
+        parse_slash_with(
+            line,
+            &all_plugin_commands(),
+            &test_surface(),
+            &entities,
+            WireVec3::default(),
+            target,
+            None,
+            Some(1),
+            party,
+            kuluu_render::fishing_spot::FishingGate::Ready,
+            None,
+            None,
+            SlashFacts {
+                focus_target: focus,
+                ..Default::default()
+            },
+        )
+    }
+
+    /// The pieces of a `/focustarget` outcome, for comparison.
+    fn focus_parts(
+        out: SlashOutcome,
+    ) -> (
+        Option<crate::view_native::focus_target::FocusChange>,
+        CommandFeedback,
+    ) {
+        match out {
+            SlashOutcome::FocusTarget { change, feedback } => (change, feedback),
+            SlashOutcome::Feedback(feedback) => (None, feedback),
+            other => panic!("expected a focus outcome, got {other:?}"),
+        }
+    }
+
+    fn named_member(id: u32, name: &str) -> kuluu_snapshot::PartyMember {
+        kuluu_snapshot::PartyMember {
+            name: Some(name.into()),
+            ..party_member(id, id as u16, 0)
+        }
+    }
+
+    #[test]
+    fn focustarget_refuses_self_and_non_members() {
+        use crate::view_native::focus_target::refused_feedback;
+        let party = [named_member(1, "Selfy"), named_member(2, "Friend")];
+        for line in [
+            "/focustarget <me>",
+            "/focustarget Stranger",
+            "/focustarget Selfy",
+        ] {
+            let (change, feedback) = focus_parts(focus_line(line, &party, None, None));
+            assert_eq!((change, feedback), (None, refused_feedback()), "{line}");
+        }
+        let (change, feedback) = focus_parts(focus_line("/focustarget <me>", &[], None, None));
+        assert_eq!((change, feedback), (None, refused_feedback()));
+    }
+
+    #[test]
+    fn focustarget_enables_by_name_target_and_toggles_off() {
+        use crate::view_native::focus_target::{disabled_feedback, enabled_feedback, FocusChange};
+        let party = [named_member(1, "Selfy"), named_member(2, "Friend")];
+        let enabled = (
+            Some(FocusChange::Set {
+                id: 2,
+                name: "Friend".into(),
+            }),
+            enabled_feedback("Friend"),
+        );
+        assert_eq!(
+            focus_parts(focus_line("/focustarget Friend", &party, None, None)),
+            enabled
+        );
+        assert_eq!(
+            focus_parts(focus_line("/focustarget", &party, Some(2), None)),
+            enabled
+        );
+        assert_eq!(
+            focus_parts(focus_line("/focustarget", &party, Some(2), Some(2))),
+            (Some(FocusChange::Clear), disabled_feedback())
+        );
+        assert!(matches!(
+            focus_line("/focustarget", &party, None, None),
+            SlashOutcome::Feedback(CommandFeedback::CommandError { .. })
+        ));
     }
 
     fn ability_action(out: SlashOutcome) -> (u32, u32, u16) {

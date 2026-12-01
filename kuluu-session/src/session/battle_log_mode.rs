@@ -57,6 +57,10 @@ const MSG_DEFEATS: u16 = 6;
 const MSG_RECOVER_HP: u16 = 24;
 /// "<caster> scores a critical hit!" and the damage line under it.
 const MSG_CRITICAL_HIT: u16 = 67;
+/// "<player> gains N experience points."
+const MSG_EXP_GAINED: u16 = 8;
+/// "<player> attains level N!"
+const MSG_LEVEL_UP: u16 = 9;
 const MSG_TIME_LEFT: u16 = 202;
 /// "<target> is no longer <status>."
 const MSG_STATUS_NO_LONGER: u16 = 204;
@@ -93,6 +97,19 @@ pub(super) fn battle_log_mode(
     let on_self = target == self_id;
     if message_num == MSG_TIME_LEFT && caster == self_id && on_self {
         return Some(209);
+    }
+    // The player's own experience and level-up lines (modes 131 and 121) and
+    // own defeat line (mode 36), observed in the reference solo melee loop
+    // (kuluu-next-f6s0.19).
+    if caster == self_id || on_self {
+        match message_num {
+            MSG_EXP_GAINED => return Some(131),
+            MSG_LEVEL_UP => return Some(121),
+            _ => {}
+        }
+    }
+    if message_num == MSG_DEFEATS && caster == self_id && !on_self {
+        return Some(36);
     }
     let by_self = caster == self_id && !on_self;
     let caster_in_party = caster != self_id && party.contains(caster);
@@ -158,6 +175,9 @@ mod tests {
         assert_eq!(mode(MSG_TIME_LEFT, ME, ME), Some(209));
         assert_eq!(mode(MSG_OBTAINS_GIL, ME, ME), Some(131));
         assert_eq!(mode(MSG_OBTAINS_TABS, ME, ME), Some(131));
+        assert_eq!(mode(MSG_EXP_GAINED, ME, ME), Some(131));
+        assert_eq!(mode(MSG_LEVEL_UP, ME, ME), Some(121));
+        assert_eq!(mode(MSG_DEFEATS, ME, MOB), Some(36));
     }
 
     #[test]
@@ -183,7 +203,7 @@ mod tests {
         };
         assert_eq!(mode(MSG_HIT, ALLY, MOB), None, "third parties");
         assert_eq!(mode(MSG_RECOVER_HP, ME, ALLY), None, "recovery of others");
-        assert_eq!(mode(6, ME, MOB), None, "another message");
+        assert_eq!(mode(99, ME, MOB), None, "another message");
         assert_eq!(mode(MSG_OBTAINS_GIL, ALLY, ALLY), None, "another's reward");
         assert_eq!(
             battle_log_mode(MSG_HIT, MOB, 0, 0, &PartyRoster::default()),
