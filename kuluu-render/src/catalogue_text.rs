@@ -230,7 +230,7 @@ mod tests {
         assert!(matches!(
             cache.help(CatalogueCategoryHelp::WhiteMagic),
             Err(OriginalCatalogueTextUnavailable::Lookup(
-                CatalogueTextLookupError::Resource(CatalogueTextError::WrongResource {
+                CatalogueTextLookupError::Resource(CatalogueTextError::Parse {
                     file_id: 55651,
                     ..
                 })
@@ -239,14 +239,15 @@ mod tests {
         assert!(matches!(
             cache.header(CatalogueHeaderLiteral::Abilities),
             Err(OriginalCatalogueTextUnavailable::Lookup(
-                CatalogueTextLookupError::Resource(CatalogueTextError::WrongResource {
+                CatalogueTextLookupError::Resource(CatalogueTextError::Parse {
                     file_id: 55652,
                     ..
                 })
             ))
         ));
         let before = format!("{:?}", cache.header(CatalogueHeaderLiteral::MagicList));
-        fixture.write(b"unqualified second source");
+        // Removing the file changes the error a fresh read would produce.
+        std::fs::remove_file(fixture.0.join("ROM/0/0.DAT")).unwrap();
         app.update();
         assert_eq!(
             format!(

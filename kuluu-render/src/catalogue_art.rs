@@ -22,79 +22,20 @@ use crate::ui_element_atlas::{
     UiElementAtlas, UiElementDatRoot,
 };
 
-// Qualified static resource identities from the accepted complete catalogue bank.
-const SOURCES: [(u32, &str); 5] = [
-    (
-        1,
-        "b3ecf0e59b9da9aa27f01bd9a2cb2aa8bf163a849506d9a30a60dff134666483",
-    ),
-    (
-        13,
-        "9d88e0990c25080ee84434e71c881743147879c43964ce7c969e2e586f08b2e2",
-    ),
-    (
-        39542,
-        "04101ec2bfb642ee6d99a9946796c2c3e424fc1a5c45c69a6b8a73ea992d925d",
-    ),
-    (
-        39551,
-        "ba5f943a71b9c63d5ef62a35b1a486a12a9dcd4670a4e570b98035a78e7ffa19",
-    ),
-    (
-        39560,
-        "1a8e3fe8ab5ca3cfa8f20bdb683ac815450db4939eeed84b532a160177d2e185",
-    ),
-];
+// Static catalogue resources. Each frame, texture and glyph check qualifies the content it
+// consumes; whole-file identity does not, since installs append records (November retail)
+// or revise unrelated groups (HorizonXI 39542).
+const SOURCES: [u32; 5] = [1, 13, 39542, 39551, 39560];
 
-// November appends catalogue records while preserving the consumed frames and textures.
-// See docs/catalogue-menu-owned-lists.md for the bounded resource comparison.
-const SOURCE_REVISIONS: [(u32, &str); 1] = [(
-    39542,
-    "e488c2ca6eb41547534faa56ac92ade7b3f7083e68d36aeda383debf7994bb57",
-)];
-
-// Qualified body skin identities; the selected theme remains explicit input.
-const SKINS: [(u32, &str); 8] = [
-    (
-        14,
-        "d0d0f69dd8cedae8799482d13343baaf93a18d11e83c405f1bf95a2280260b96",
-    ),
-    (
-        15,
-        "5bb688a07900b25800fd09898d3cdbb100679d97575be28bea9bd175d3738d9d",
-    ),
-    (
-        16,
-        "6d88e4f8e6e1006c63e70ca76717d49fde2b154f363e2a417a77b6c023817c7d",
-    ),
-    (
-        17,
-        "480bf93edc505b5224e9e076fe3ef56755a1c415c8ba1286052a136040bf2906",
-    ),
-    (
-        18,
-        "89b66dcaaba5e62498c7a677b3c33c97dca5d661d4419bf84f31a373700a12b9",
-    ),
-    (
-        19,
-        "3a81a1973d802055303f9f42d5e2bb4a78a136e7ece453f3be3bfa0b691b3e03",
-    ),
-    (
-        20,
-        "5d83d4a0fe45dced950744bcfd5ea520a8997546e163de48ca237d3a708e03cc",
-    ),
-    (
-        21,
-        "880a27a35415042254e42b7df646627fffb077f5c1985cd8fb73ce7feb29b564",
-    ),
-];
+// Body skin resources; the selected theme remains explicit input.
+const SKINS: [u32; 8] = [14, 15, 16, 17, 18, 19, 20, 21];
 
 /// Explicit selected skin resource. No live theme is inferred from startup or capture defaults.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct CatalogueTheme(u32);
 impl CatalogueTheme {
     pub fn from_file_id(file_id: u32) -> Result<Self, CatalogueArtError> {
-        if SKINS.iter().any(|(id, _)| *id == file_id) {
+        if SKINS.contains(&file_id) {
             Ok(Self(file_id))
         } else {
             Err(CatalogueArtError::UnsupportedTheme(file_id))
@@ -572,7 +513,6 @@ pub enum CatalogueArtError {
         contender: &'static str,
     },
     WrongProvider,
-    UnqualifiedResource(u32),
     UnqualifiedDependency(u32),
     MissingElement {
         group: &'static str,
@@ -1399,22 +1339,12 @@ fn catalogue_ui_dats(root: &DatRoot) -> Vec<(u32, Vec<u8>)> {
 }
 
 fn qualify(file: u32, dats: &[(u32, Vec<u8>)]) -> Result<(), CatalogueArtError> {
-    if !SOURCES.iter().any(|(id, _)| *id == file) {
+    if !SOURCES.contains(&file) {
         return Err(CatalogueArtError::UnqualifiedDependency(file));
     }
-    let bytes = &dats
-        .iter()
+    dats.iter()
         .find(|(id, _)| *id == file)
-        .ok_or(CatalogueArtError::MissingResource(file))?
-        .1;
-    let digest = ffxi_dat::resource_sha256(bytes);
-    if !SOURCES
-        .iter()
-        .chain(&SOURCE_REVISIONS)
-        .any(|(id, expected)| *id == file && digest == *expected)
-    {
-        return Err(CatalogueArtError::UnqualifiedResource(file));
-    }
+        .ok_or(CatalogueArtError::MissingResource(file))?;
     Ok(())
 }
 
@@ -1458,7 +1388,7 @@ impl<'a> Preparation<'a> {
             dats,
             qualified: SOURCES
                 .iter()
-                .map(|(file, _)| (*file, qualify(*file, dats)))
+                .map(|file| (*file, qualify(*file, dats)))
                 .collect(),
             groups: BTreeMap::new(),
             textures: BTreeMap::new(),
@@ -1478,14 +1408,6 @@ impl<'a> Preparation<'a> {
                     .map_err(|_| CatalogueArtError::MissingResource(theme.file_id()))?;
                 let bytes = std::fs::read(location.path_under(root))
                     .map_err(|_| CatalogueArtError::MissingResource(theme.file_id()))?;
-                let expected = SKINS
-                    .iter()
-                    .find(|(id, _)| *id == theme.file_id())
-                    .unwrap()
-                    .1;
-                if ffxi_dat::resource_sha256(&bytes) != expected {
-                    return Err(CatalogueArtError::UnqualifiedResource(theme.file_id()));
-                }
                 Ok((theme, bytes))
             });
         preparation
@@ -2714,7 +2636,7 @@ mod tests {
                 &mut Assets::<Image>::default()
             )
             .unwrap_err(),
-            CatalogueArtError::UnqualifiedResource(39542)
+            CatalogueArtError::InvalidOrdinaryFont
         );
     }
 
@@ -3603,7 +3525,7 @@ mod tests {
     }
 
     #[test]
-    fn selected_skin_rejects_unqualified_bytes_without_static_texture_fallback() {
+    fn selected_skin_rejects_unparsable_bytes_without_static_texture_fallback() {
         let fixture = Fixture::new();
         let root = fixture.open();
         let path = root.resolve(14).unwrap().path_under(&root);
@@ -3611,8 +3533,9 @@ mod tests {
         std::fs::write(path, [0]).unwrap();
         let mut preparation =
             Preparation::with_theme(&[], &root, Some(CatalogueTheme::from_file_id(14).unwrap()));
+        // List has no authored frame, so the skin template is the first content read.
         let result = preparation.body(
-            CatalogueBody::MagicCategories,
+            CatalogueBody::List,
             CatalogueBodyStyle::Highlighted,
             &mut UiElementAtlas::default(),
             &UiElementDatRoot(Some(root)),
@@ -3620,7 +3543,10 @@ mod tests {
         );
         assert_eq!(
             result.unwrap_err(),
-            CatalogueArtError::UnqualifiedResource(14)
+            CatalogueArtError::InvalidBodyTemplate {
+                resource: 14,
+                frame: 9
+            }
         );
     }
 
@@ -3938,22 +3864,17 @@ mod tests {
     }
 
     #[test]
-    fn exact_hash_qualification_rejects_unknown_resources_and_unrecorded_dependencies() {
-        assert_eq!(
-            ffxi_dat::resource_sha256(b""),
-            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-        );
+    fn qualification_admits_present_recorded_sources_and_rejects_unrecorded_dependencies() {
         assert_eq!(
             qualify(39542, &[]),
             Err(CatalogueArtError::MissingResource(39542))
         );
+        // Content checks happen per frame, texture and glyph, not per file.
+        assert_eq!(qualify(39542, &[(39542, vec![0])]), Ok(()));
+        assert_eq!(qualify(13, &[(13, vec![0])]), Ok(()));
         assert_eq!(
-            qualify(39542, &[(39542, vec![0])]),
-            Err(CatalogueArtError::UnqualifiedResource(39542))
-        );
-        assert_eq!(
-            qualify(13, &[(13, vec![0])]),
-            Err(CatalogueArtError::UnqualifiedResource(13))
+            qualify(2, &[(2, vec![0])]),
+            Err(CatalogueArtError::UnqualifiedDependency(2))
         );
     }
 
@@ -6387,7 +6308,6 @@ mod tests {
         assert_eq!(replacement.uvs, initial_uvs);
         let location = root.resolve(15).unwrap();
         let bytes = std::fs::read(location.path_under(&root)).unwrap();
-        assert_eq!(ffxi_dat::resource_sha256(&bytes), SKINS[1].1);
         let expected_texture = find_texture(&bytes, "menu    newtex").unwrap();
         assert_eq!(
             app.world()

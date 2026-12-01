@@ -1,4 +1,4 @@
-//! Paired command text from the exact English resources identified by the A2 observations.
+//! Paired command text from the English resources identified by the A2 observations.
 
 use crate::archive::DatRoot;
 use crate::menu_text::MenuTextTable;
@@ -26,17 +26,16 @@ pub struct OriginalCommandTextTable {
     help: MenuTextTable,
 }
 
-// Resource identity qualifies only these assets, independent of the install's profile name.
-const RESOURCES: [ResourceSpec<'static>; 2] = [
+// The fixed-row shape qualifies these assets. Installs may change entry text,
+// as HorizonXI help does, without changing the ordinals.
+const RESOURCES: [ResourceSpec; 2] = [
     ResourceSpec {
         file_id: COMMAND_NAMES_FILE_ID,
-        sha256: "8cdddf5a38b7393b9fc5e02672a10bca5f1eedec1a15764d18c80be811732e3c",
         stride: Some(80),
         count: COMMAND_TEXT_ENTRY_COUNT,
     },
     ResourceSpec {
         file_id: COMMAND_HELP_FILE_ID,
-        sha256: "9acff14604595107645c72975685f8de724d7295ee00af21dafbc3672b7f7d39",
         stride: Some(256),
         count: COMMAND_TEXT_ENTRY_COUNT,
     },
@@ -49,7 +48,7 @@ impl OriginalCommandTextTable {
         Self::from_bytes(&names, &help)
     }
 
-    /// Qualifies the exact resource pair, without validating unrelated install files or behavior.
+    /// Qualifies the resource pair by shape, without validating unrelated install files or behavior.
     pub fn from_bytes(names: &[u8], help: &[u8]) -> Result<Self, CommandTextError> {
         Self::with_specs(names, help, RESOURCES)
     }
@@ -57,7 +56,7 @@ impl OriginalCommandTextTable {
     fn with_specs(
         names: &[u8],
         help: &[u8],
-        specs: [ResourceSpec<'_>; 2],
+        specs: [ResourceSpec; 2],
     ) -> Result<Self, CommandTextError> {
         let names = qualified_table(names, specs[0])?;
         let help = qualified_table(help, specs[1])?;
@@ -90,7 +89,6 @@ impl OriginalCommandTextTable {
 mod tests {
     use super::*;
     use crate::key_item_text::{MAGIC, HEADER_SIZE_OFFSET, ENTRY_SIZE_OFFSET, ENTRY_COUNT_OFFSET};
-    use crate::qualified_text::digest;
 
     fn fixed_table(texts: &[&str], stride: usize) -> Vec<u8> {
         let mut bytes = vec![0; 0x40];
@@ -112,21 +110,11 @@ mod tests {
         bytes
     }
 
-    fn spec(
-        bytes: &[u8],
-        count: usize,
-        stride: usize,
-        file_id: u32,
-    ) -> (String, usize, usize, u32) {
-        (digest(bytes), count, stride, file_id)
-    }
-
-    fn expected(spec: &(String, usize, usize, u32)) -> ResourceSpec<'_> {
+    fn spec(count: usize, stride: usize, file_id: u32) -> ResourceSpec {
         ResourceSpec {
-            sha256: &spec.0,
-            count: spec.1,
-            stride: Some(spec.2),
-            file_id: spec.3,
+            count,
+            stride: Some(stride),
+            file_id,
         }
     }
 
@@ -134,11 +122,9 @@ mod tests {
     fn qualified_pair_preserves_ordinals_duplicate_names_and_literal_markers() {
         let names = fixed_table(&["Twin", "Twin", ".", "#23", ""], 80);
         let help = fixed_table(&["First", "Second", ".", "#23", ""], 96);
-        let a = spec(&names, 5, 80, COMMAND_NAMES_FILE_ID);
-        let b = spec(&help, 5, 96, COMMAND_HELP_FILE_ID);
-        let table =
-            OriginalCommandTextTable::with_specs(&names, &help, [expected(&a), expected(&b)])
-                .unwrap();
+        let a = spec(5, 80, COMMAND_NAMES_FILE_ID);
+        let b = spec(5, 96, COMMAND_HELP_FILE_ID);
+        let table = OriginalCommandTextTable::with_specs(&names, &help, [a, b]).unwrap();
         assert_eq!(table.len(), 5);
         assert!(!table.is_empty());
         for (ordinal, name, help) in [
@@ -158,52 +144,48 @@ mod tests {
     }
 
     #[test]
-    fn resource_hash_shape_and_pair_failures_are_explicit() {
+    fn shape_and_pair_failures_are_explicit_and_changed_text_is_admitted() {
         let names = fixed_table(&["Name"], 80);
         let help = fixed_table(&["Help"], 96);
-        let a = spec(&names, 1, 80, COMMAND_NAMES_FILE_ID);
-        let b = spec(&help, 1, 96, COMMAND_HELP_FILE_ID);
+        let a = spec(1, 80, COMMAND_NAMES_FILE_ID);
+        let b = spec(1, 96, COMMAND_HELP_FILE_ID);
         assert!(matches!(
             OriginalCommandTextTable::from_bytes(&names, &help),
-            Err(CommandTextError::WrongResource {
-                file_id: COMMAND_NAMES_FILE_ID,
-                ..
+            Err(CommandTextError::Shape {
+                file_id: COMMAND_NAMES_FILE_ID
             })
         ));
-        let mut changed = help.clone();
-        changed[40] ^= 1;
-        assert!(matches!(
-            OriginalCommandTextTable::with_specs(&names, &changed, [expected(&a), expected(&b)]),
-            Err(CommandTextError::WrongResource {
-                file_id: COMMAND_HELP_FILE_ID,
-                ..
+        let changed = fixed_table(&["Changed help"], 96);
+        let table = OriginalCommandTextTable::with_specs(&names, &changed, [a, b]).unwrap();
+        assert_eq!(
+            table.entry(CommandOrdinal(0)),
+            Some(CommandTextEntry {
+                name: "Name",
+                help: "Changed help"
             })
-        ));
+        );
         assert!(matches!(
-            OriginalCommandTextTable::with_specs(&names, &[], [expected(&a), expected(&b)]),
-            Err(CommandTextError::WrongResource {
-                file_id: COMMAND_HELP_FILE_ID,
-                ..
+            OriginalCommandTextTable::with_specs(&names, &[], [a, b]),
+            Err(CommandTextError::Shape {
+                file_id: COMMAND_HELP_FILE_ID
             })
         ));
         for malformed in [names[..names.len() - 1].to_vec(), vec![0; names.len()]] {
-            let a = spec(&malformed, 1, 80, COMMAND_NAMES_FILE_ID);
             assert!(matches!(
-                qualified_table(&malformed, expected(&a)),
+                qualified_table(&malformed, a),
                 Err(CommandTextError::Shape { .. })
             ));
         }
         let mut malformed = names.clone();
         malformed[0] ^= 1;
-        let a = spec(&malformed, 1, 80, COMMAND_NAMES_FILE_ID);
         assert!(matches!(
-            qualified_table(&malformed, expected(&a)),
+            qualified_table(&malformed, a),
             Err(CommandTextError::Parse { .. })
         ));
         let names2 = fixed_table(&["One", "Two"], 80);
-        let a2 = spec(&names2, 2, 80, COMMAND_NAMES_FILE_ID);
+        let a2 = spec(2, 80, COMMAND_NAMES_FILE_ID);
         assert!(matches!(
-            OriginalCommandTextTable::with_specs(&names2, &help, [expected(&a2), expected(&b)]),
+            OriginalCommandTextTable::with_specs(&names2, &help, [a2, b]),
             Err(CommandTextError::Shape {
                 file_id: COMMAND_HELP_FILE_ID
             })
@@ -211,7 +193,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "requires explicit FFXI_DAT_PATH with the qualified A2 assets"]
+    #[ignore = "requires explicit FFXI_DAT_PATH with an install's command text pair"]
     fn canonical_command_text_pair_has_observed_names_and_help() {
         let root = DatRoot::open(std::env::var_os("FFXI_DAT_PATH").expect("set FFXI_DAT_PATH"))
             .unwrap()

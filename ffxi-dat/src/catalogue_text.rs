@@ -2,19 +2,11 @@
 
 use crate::archive::DatRoot;
 use crate::menu_text::{parse_menu_text, MenuTextTable};
+use crate::qualified_text::read_resource;
 pub use crate::qualified_text::QualifiedTextError as CatalogueTextError;
-use crate::qualified_text::{digest, read_resource};
 
 pub const CATALOGUE_HELP_FILE_ID: u32 = 55651;
 pub const CATALOGUE_HEADERS_FILE_ID: u32 = 55652;
-const HELP_SHA256: &[&str] = &[
-    "9a9e84766a959ca2d5641d06f8b12aeeab8be7c8babf74bf31d958ad46139fec",
-    "29de04d74f67ec7c6c2f041fc9e25925ce8f7f0497fed0abc59bfd51f87ad38b",
-];
-const HEADERS_SHA256: &[&str] = &[
-    "ac0aa1aff5bf77e1d4bb8c84141b4e302616d9cf98c75a263ea9ba16a3e9aeb0",
-    "ebd5bea49e55e89c74b19309c60f2835fad0f6fc089846838cc8fb9a57cc8217",
-];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum CatalogueCategoryHelp {
@@ -171,15 +163,7 @@ pub struct OriginalCatalogueTextResources {
     help: Result<MenuTextTable, CatalogueTextError>,
     headers: Result<MenuTextTable, CatalogueTextError>,
 }
-fn qualified(
-    bytes: &[u8],
-    file_id: u32,
-    accepted: &[&str],
-) -> Result<MenuTextTable, CatalogueTextError> {
-    let sha256 = digest(bytes);
-    if !accepted.contains(&sha256.as_str()) {
-        return Err(CatalogueTextError::WrongResource { file_id, sha256 });
-    }
+fn qualified(bytes: &[u8], file_id: u32) -> Result<MenuTextTable, CatalogueTextError> {
     parse_menu_text(bytes).map_err(|source| CatalogueTextError::Parse { file_id, source })
 }
 fn lookup(
@@ -194,25 +178,20 @@ fn lookup(
         .ok_or(CatalogueTextLookupError::MissingEntry { file_id, index })
 }
 impl OriginalCatalogueTextResources {
-    /// Resource hashes qualify only these assets, independent of the install's profile name.
+    /// Each table qualifies when it parses; each lookup then needs its own ordinal.
+    /// Installs differ in total entry count (HorizonXI help has 1093, November retail 1099)
+    /// while the consumed ordinals keep their literals.
     pub fn open(root: &DatRoot) -> Self {
         let help = read_resource(root, CATALOGUE_HELP_FILE_ID)
-            .and_then(|bytes| qualified(&bytes, CATALOGUE_HELP_FILE_ID, HELP_SHA256));
+            .and_then(|bytes| qualified(&bytes, CATALOGUE_HELP_FILE_ID));
         let headers = read_resource(root, CATALOGUE_HEADERS_FILE_ID)
-            .and_then(|bytes| qualified(&bytes, CATALOGUE_HEADERS_FILE_ID, HEADERS_SHA256));
+            .and_then(|bytes| qualified(&bytes, CATALOGUE_HEADERS_FILE_ID));
         Self { help, headers }
     }
     pub fn from_bytes(help: &[u8], headers: &[u8]) -> Self {
         Self {
-            help: qualified(help, CATALOGUE_HELP_FILE_ID, HELP_SHA256),
-            headers: qualified(headers, CATALOGUE_HEADERS_FILE_ID, HEADERS_SHA256),
-        }
-    }
-    #[cfg(test)]
-    fn with_hashes(help: &[u8], headers: &[u8], help_hash: &str, header_hash: &str) -> Self {
-        Self {
-            help: qualified(help, CATALOGUE_HELP_FILE_ID, &[help_hash]),
-            headers: qualified(headers, CATALOGUE_HEADERS_FILE_ID, &[header_hash]),
+            help: qualified(help, CATALOGUE_HELP_FILE_ID),
+            headers: qualified(headers, CATALOGUE_HEADERS_FILE_ID),
         }
     }
     /// Empty literals remain present; missing indices and rejected resources remain distinct.
@@ -291,12 +270,7 @@ mod tests {
             ],
         );
         let headers = indexed(78, &[(76, "Magic List")]);
-        let resources = OriginalCatalogueTextResources::with_hashes(
-            &help,
-            &headers,
-            &digest(&help),
-            &digest(&headers),
-        );
+        let resources = OriginalCatalogueTextResources::from_bytes(&help, &headers);
         for (row, expected) in [
             (WorldCommandsHelp::Chat, "Chat"),
             (WorldCommandsHelp::Magic, "Magic"),
@@ -323,10 +297,7 @@ mod tests {
             &[(303, "White help"), (637, "A long blue help literal.")],
         );
         let headers = indexed(78, &[(68, "Abilities"), (76, "Magic List"), (77, "Magic")]);
-        let help_hash = digest(&help);
-        let header_hash = digest(&headers);
-        let good =
-            OriginalCatalogueTextResources::with_hashes(&help, &headers, &help_hash, &header_hash);
+        let good = OriginalCatalogueTextResources::from_bytes(&help, &headers);
         assert_eq!(
             good.help(CatalogueCategoryHelp::WhiteMagic).unwrap(),
             "White help"
@@ -339,8 +310,7 @@ mod tests {
             good.header(CatalogueHeaderLiteral::MagicList).unwrap(),
             "Magic List"
         );
-        let bad_header =
-            OriginalCatalogueTextResources::with_hashes(&help, b"wrong", &help_hash, &header_hash);
+        let bad_header = OriginalCatalogueTextResources::from_bytes(&help, b"wrong");
         assert_eq!(
             bad_header.help(CatalogueCategoryHelp::WhiteMagic).unwrap(),
             "White help"
@@ -348,22 +318,17 @@ mod tests {
         assert!(matches!(
             bad_header.header(CatalogueHeaderLiteral::MagicList),
             Err(CatalogueTextLookupError::Resource(
-                CatalogueTextError::WrongResource {
+                CatalogueTextError::Parse {
                     file_id: CATALOGUE_HEADERS_FILE_ID,
                     ..
                 }
             ))
         ));
-        let bad_help = OriginalCatalogueTextResources::with_hashes(
-            b"wrong",
-            &headers,
-            &help_hash,
-            &header_hash,
-        );
+        let bad_help = OriginalCatalogueTextResources::from_bytes(b"wrong", &headers);
         assert!(matches!(
             bad_help.help(CatalogueCategoryHelp::WhiteMagic),
             Err(CatalogueTextLookupError::Resource(
-                CatalogueTextError::WrongResource {
+                CatalogueTextError::Parse {
                     file_id: CATALOGUE_HELP_FILE_ID,
                     ..
                 }
@@ -378,12 +343,7 @@ mod tests {
     fn missing_index_empty_literal_and_parse_error_are_separate() {
         let help = indexed(304, &[(303, "")]);
         let headers = indexed(77, &[(76, "")]);
-        let table = OriginalCatalogueTextResources::with_hashes(
-            &help,
-            &headers,
-            &digest(&help),
-            &digest(&headers),
-        );
+        let table = OriginalCatalogueTextResources::from_bytes(&help, &headers);
         assert_eq!(table.help(CatalogueCategoryHelp::WhiteMagic).unwrap(), "");
         assert!(matches!(
             table.help(CatalogueCategoryHelp::BlackMagic),
@@ -402,12 +362,7 @@ mod tests {
         ));
         let mut malformed = help.clone();
         malformed.truncate(64 + 304 * 8);
-        let rejected = OriginalCatalogueTextResources::with_hashes(
-            &malformed,
-            &headers,
-            &digest(&malformed),
-            &digest(&headers),
-        );
+        let rejected = OriginalCatalogueTextResources::from_bytes(&malformed, &headers);
         assert!(matches!(
             rejected.help(CatalogueCategoryHelp::WhiteMagic),
             Err(CatalogueTextLookupError::Resource(
@@ -423,13 +378,13 @@ mod tests {
         );
     }
     #[test]
-    fn public_resource_identity_rejects_unqualified_bytes_before_parsing() {
+    fn unparsable_bytes_reject_every_lookup() {
         let resources = OriginalCatalogueTextResources::from_bytes(b"not help", b"not headers");
         for key in CatalogueCategoryHelp::ALL {
             assert!(matches!(
                 resources.help(key),
                 Err(CatalogueTextLookupError::Resource(
-                    CatalogueTextError::WrongResource {
+                    CatalogueTextError::Parse {
                         file_id: CATALOGUE_HELP_FILE_ID,
                         ..
                     }
@@ -440,7 +395,7 @@ mod tests {
             assert!(matches!(
                 resources.header(key),
                 Err(CatalogueTextLookupError::Resource(
-                    CatalogueTextError::WrongResource {
+                    CatalogueTextError::Parse {
                         file_id: CATALOGUE_HEADERS_FILE_ID,
                         ..
                     }
@@ -449,7 +404,7 @@ mod tests {
         }
     }
     #[test]
-    #[ignore = "requires explicit FFXI_DAT_PATH with the qualified catalogue text assets"]
+    #[ignore = "requires explicit FFXI_DAT_PATH with an install's catalogue text assets"]
     fn canonical_catalogue_text_has_all_fourteen_hints_and_three_distinct_headers() {
         let root = DatRoot::open(std::env::var_os("FFXI_DAT_PATH").expect("set FFXI_DAT_PATH"))
             .unwrap()
