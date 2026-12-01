@@ -1894,7 +1894,8 @@
     "kuluu_state": "partial: kuluu-session/src/state.rs party_invite is set from 0x0DC and cleared only on /join or /decline, zone change, disconnect or a roster containing self; no 0x0DE handling anywhere",
     "provider": "synthetic-provider (fixture group-solicit-no-reason0)",
     "client_contract": "Per XiPackets 0x00DE (RecvGroupSolicitNo), s2c 0x0DE Reason 0/1/2/>=4 zeroes the client's pending SolicitActIndex, UniqueNo and SolicitKind; Reason 3 is not documented as a reset. The pinned system-message table ROM/27/76.DAT has no expiry line (party entries are 11, 12, 21, 23, 36, 235-238, 324), and a scan of ROM DATs for 'nvitation' found none (first hit per file only). Retail expiry text and which side sees it are unverified; the 90 s figure comes from the Square Enix support FAQ.",
-    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01_wz": "stays open: no expiry line or icon change at 270 s on either client (case invitation_timeout_and_decline); needs a provider that sends the expiry packet (docs/two-client-social-paired-observations-20261201.json)"
    }
   },
   {
@@ -2908,7 +2909,8 @@
     "provider": "reachable-with-staging",
     "client_contract": "LSB 0x0B7 thumbs/warn/mute rules; chat types 34/35.",
     "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "stays open: sender side observed, receiver and warnings need a second reference client (docs/social-leftovers-paired-observations-20261201.json)"
+    "survey_2026_12_01": "stays open: sender side observed, receiver and warnings need a second reference client (docs/social-leftovers-paired-observations-20261201.json)",
+    "survey_2026_12_01_wz": "stays open: xi-trial delivers no Assist text to a second reference or Kuluu client and prints no warning (case assist_delivery); needs a provider (docs/two-client-social-paired-observations-20261201.json)"
    },
    "evidence": "Rows '/assistj with no argument' and '/assiste ...' (matched) cover readback only."
   },
@@ -3377,7 +3379,8 @@
     "kuluu_state": "absent",
     "provider": "no-provider",
     "client_contract": "System lines 118-122 (ROM/27/76.DAT, verified) are the online status Online/Away/Busy/Invisible and the change-failed line. The service protocol is not in LSB.",
-    "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01_wz": "stays open: no add control or friend service without PlayOnline (case friend_list) (docs/two-client-social-paired-observations-20261201.json)"
    },
    "evidence": "Friend List rows (To List empty state, Messages header, Online Stat. chooser) are missing/needs-fix; adding a friend is not covered."
   },
@@ -3440,7 +3443,8 @@
     "kuluu_state": "absent",
     "provider": "reachable-with-staging",
     "client_contract": "0x0B7 AddToMuteList; notices MsgStd 311/313 TODO on LSB.",
-    "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01_wz": "stays open: list window and add observed (case mute_list, row proposed against kuluu-next-1yjl.7); effect needs Assist delivery (docs/two-client-social-paired-observations-20261201.json)"
    },
    "evidence": "Row '/mutelist with no argument' is missing/needs-fix, readback only."
   },
@@ -3776,7 +3780,8 @@
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "yes: /lockstyle works on LSB (rows matched)",
     "staging": "Config > Misc. 3 Style Lock Normal/Static on wearer; lock a style; change gear; compare wearer and observer appearance.",
-    "kuluu_state": "Lead: kuluu/src/view_native/style_lock.rs."
+    "kuluu_state": "Lead: kuluu/src/view_native/style_lock.rs.",
+    "survey_2026_12_01_wz": "stays open: not attempted this session (time) (docs/two-client-social-paired-observations-20261201.json)"
    },
    "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case style-lock",
    "scorecard_rows": [
@@ -5678,7 +5683,8 @@
     "provider": "reachable-with-staging",
     "client_contract": "Client strings '/partyrequestcmd add|remove %s'; request list lives on recipient client (LSB comment); history/clear client-side.",
     "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "stays open: sender line observed, receiver, accept and clear unobserved (docs/social-leftovers-paired-observations-20261201.json)"
+    "survey_2026_12_01": "stays open: sender line observed, receiver, accept and clear unobserved (docs/social-leftovers-paired-observations-20261201.json)",
+    "survey_2026_12_01_wz": "stays open: receiver view, Delete Request and Invite observed in the reference (case party_request_receiver, row proposed against kuluu-next-1yjl.12.1); Clear History, Tell, Send Message and Kuluu sender unobserved (docs/two-client-social-paired-observations-20261201.json)"
    }
   },
   {
@@ -6276,7 +6282,8 @@
     "kuluu_state": "partial: trade.rs; refusal handling missing, so the window sticks",
     "provider": "reachable-with-staging",
     "client_contract": "ROM/27/76.DAT (verified): 24 'X wishes to trade with you', 26 'You cannot trade with X at this time.', 28 'cannot trade with that target', 29 'Select a target to trade with'.",
-    "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01_wz": "stays open: reference offerer refusal observed for pending and open-trade partner (case trade_busy_partner); Kuluu offerer to a busy reference partner and in-event partner unobserved (docs/two-client-social-paired-observations-20261201.json)"
    },
    "evidence": "No row."
   },
@@ -10014,7 +10021,8 @@
     "kuluu_state": "present: look-driven remote model (look_resolver/DatOverlayPlugin); self flag in kuluu-session/src/state.rs",
     "provider": "no-provider",
     "client_contract": "Kuluu has no remote headgear-hidden decode (HideHeadgear exists only as the self config word, kuluu-session/src/state.rs:5560-5571), yet it matched the reference's hidden-at-spawn state. So the remote state probably arrives as look data (inference), and a published change would be an ordinary remote look update, already paired.",
-    "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01_wz": "stays open: not attempted this session (time); route unchanged: synthetic 0x00D look replay (docs/two-client-social-paired-observations-20261201.json)"
    },
    "owner_history": [
     "kuluu-next-fk50.48"

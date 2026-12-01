@@ -1,0 +1,354 @@
+{
+ "title": "Mog House services paired observations (survey-c8a2-wy)",
+ "date": "2026-12-01",
+ "actor": "survey-c8a2-wy",
+ "identities": {
+  "host": "Mac mini JonathaMini8044 (macOS 15.3, arm64)",
+  "game": "30261102_0 (FFXiMain.dll d809ebe3..., FFXi.dll 4174a494...)",
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "dirty": "submodule status clean",
+   "profile": "baseline via scripts/run-reference.py --reference-profile baseline --accept-agreement --reference-root reference/xi-on-anything; manifest reference/xi-on-anything/build/milestone-evidence/launches/baseline-7ngh18dz/runtime/reference-profile.json (live_verified false, generated launch config); empty overrides, control addon only; 1280x720; control port 54361",
+   "account": "svref1111 (accid 1006)",
+   "character": "Surveyref (charid 9)"
+  },
+  "kuluu": {
+   "main": "01c369e8 at session start; client binary is the shared survey build of 22d82199, not rebuilt",
+   "exe": "/Volumes/Kuluu/src/kuluu-503c-t1/target/debug/kuluu",
+   "exe_sha256": "3167e954a066e1dcb41012585bde2f778ca4ad5e129170f1aa3ecf049366a48c (recorded by survey-c8a2-wx; not recomputed)",
+   "settings": "scripts/run-client.py --menu-profile baseline --graphics-profile minimal-ui (Reference Minimum, 30 FPS), FFXI_WINDOW_SIZE=1280x720, KULUU_WINDOW_HIDDEN=1, muted; key-drive 127.0.0.1:54501; agent socket artifacts/survey-c8a2/wy/agent.sock",
+   "account": "svnat1111 (accid 1007)",
+   "character": "Surveynat (charid 10)"
+  },
+  "server": "shared xi-trial LSB containers, not restarted or recreated; no server clock change",
+  "leases": [
+   "pair svref1111/svnat1111",
+   "reference-port:54361",
+   "kuluu-keydrive-port:54501",
+   "retrial:housing"
+  ],
+  "drivers": "artifacts/survey-c8a2/wy/drv (r.py, k.py, env.sh, rtaul.sh); frames under artifacts/survey-c8a2/wy/{ref,kuluu}"
+ },
+ "fixture": {
+  "before_snapshot": "artifacts/survey-c8a2/wy/fixture/before.sql (every charid table for chars 9,10 plus accounts_sessions for accid 1006,1007; SHA256 b4fcf0508a04b129dbad165e25c03924547672a73b669e12a8a61e817d9eecb4)",
+  "staged": [
+   "chars.moghouse=charid, pos_zone/prevzone 230, pos 0,-0.01,0, rot 192 for chars 9,10 (stage1.sql)",
+   "char_storage.inventory 30 -> 80; gil slot set to 30000",
+   "char_inventory slots 31-35 Iron mask 12424, Chainmail 12552, Chain mittens 12680, Chain hose 12808, Greaves 12936; slot 36 Ares' mask 16084",
+   "GM during the trial: !gotoid for Porter Moogle 17723669 and Taulenne 17723655, !zone 230, !exec player:setGil(100) then setGil(29000)"
+  ],
+  "restore": "fixture/make_restore.py builds fixture/restore.sql (per-table DELETE/INSERT for charid tables, UPDATE for chars; chars never deleted)",
+  "proof": "fixture/restored.sql is byte-identical to fixture/before.sql (cmp passed); accounts_sessions empty for both accounts"
+ },
+ "cases": [
+  {
+   "id": "camera-1f-to-2f",
+   "bead": "kuluu-next-f6s0.24.13",
+   "inputs": [
+    "own Mog House 1F, heading 192",
+    "hold Right 1100 ms (profile view)",
+    "target the door, open its menu, Change floors"
+   ],
+   "reference": "Settled 2F arrival shows the character from behind (camera reset behind the actor).",
+   "kuluu": "Settled 2F arrival keeps the profile view. chase_yaw -8.154 before, -1.571 after (equal modulo 2pi), actor heading 192 both times.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-c8a2/wy/ref/c01-rot.png",
+     "artifacts/survey-c8a2/wy/ref/c07-up-settled.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-c8a2/wy/kuluu/c01-rot.png",
+     "artifacts/survey-c8a2/wy/kuluu/h02-2f-settled.png"
+    ]
+   },
+   "outcome": "different (needs-fix, new child kuluu-next-f6s0.24.13.1)"
+  },
+  {
+   "id": "camera-2f-to-1f",
+   "bead": "kuluu-next-f6s0.24.13",
+   "inputs": [
+    "on 2F hold Right 1100 ms (profile view)",
+    "walk to the south wall (Numpad2 3500 ms on both)",
+    "door menu, Change floors"
+   ],
+   "reference": "1F arrival during Downloading data and after: character from behind, fireplace ahead.",
+   "kuluu": "1F arrival: character from behind, fireplace ahead. chase_yaw -1.716 before, -6.283 after, heading 192/205 at the door.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-c8a2/wy/ref/d01-rot2.png",
+     "artifacts/survey-c8a2/wy/ref/e04-1f-b.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-c8a2/wy/kuluu/d01-wall.png",
+     "artifacts/survey-c8a2/wy/kuluu/j02-1f-b.png"
+    ]
+   },
+   "outcome": "matched (rear view both; settled framing only, no timing)",
+   "notes": "The Kuluu 2F door menu row reached by Down Down Enter on the first attempt led to Mog Garden (zone 280, kuluu/d03-1f.png), the existing Change floors versus Mog Garden row defect owned by kuluu-next-f6s0.24.5. The second attempt, with Enter on the Change floors row, returned to 1F."
+  },
+  {
+   "id": "camera-exit-area-entered-from",
+   "bead": "kuluu-next-f6s0.24.14",
+   "inputs": [
+    "own Mog House 1F, hold Right 1100 ms",
+    "door menu (reference Tab Tab Enter; Kuluu synthetic door Talk 4294967041/0)",
+    "Area you entered from"
+   ],
+   "reference": "Arrival in Northern San d'Oria (zone 231): character in profile, camera orientation retained.",
+   "kuluu": "Arrival in Northern San d'Oria: character turned toward the camera, no profile; chase_yaw -1.571, heading 160.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-c8a2/wy/ref/x01-rot.png",
+     "artifacts/survey-c8a2/wy/ref/x02-areas.png",
+     "artifacts/survey-c8a2/wy/ref/x04-arrive2.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-c8a2/wy/kuluu/y01-rot.png",
+     "artifacts/survey-c8a2/wy/kuluu/y03-areas.png",
+     "artifacts/survey-c8a2/wy/kuluu/y04-arrive.png"
+    ]
+   },
+   "outcome": "different (re-confirms the existing needs-fix row; repeated entry and numeric reference yaw still open)",
+   "notes": "The reference control port has no camera yaw readback; Kuluu world_input query reports camera.chase_yaw."
+  },
+  {
+   "id": "porter-buy-slip",
+   "bead": "kuluu-next-f6s0.24.10",
+   "inputs": [
+    "target Porter Moogle (Northern San d'Oria idx 277)",
+    "talk, Buy a slip row, confirm"
+   ],
+   "reference": "'A moogle storage slip 01 will cost you 1000 gil. Do we have a deal, kupo?' then 'Obtained: Moogle storage slip 01.' Gil 30000 to 29000, slip in slot 37.",
+   "kuluu": "Same lines and the same gil and slot readback.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-c8a2/wy/ref/q04-deal.png",
+     "artifacts/survey-c8a2/wy/ref/q05.png",
+     "artifacts/survey-c8a2/wy/ref/q06.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-c8a2/wy/kuluu/p10-bought.png"
+    ]
+   },
+   "outcome": "matched (the missing Buy item card is already owned by kuluu-next-yxn4.45)"
+  },
+  {
+   "id": "porter-store-retrieve",
+   "bead": "kuluu-next-f6s0.24.10",
+   "inputs": [
+    "trade slip 01 and Ares' mask (reference Commands > Trade with 2 slots; Kuluu agent npc_trade)",
+    "Enter through the dialogue",
+    "trade the slip alone",
+    "Confirm storable items",
+    "Retrieve an item, select the mask"
+   ],
+   "reference": "Store line 'An Ares' mask, yes? Very well! Your precious property is safe with me, kupo!'; mask leaves the bag, slip extdata bit 0 set. Root menu then has Retrieve an item / Confirm storable items / Nothing. Retrieve list 'Retrieve an item? (p. 1/1)' with an Ares' mask row and the item card; retrieval prints 'You retrieve an Ares' mask from the porter moogle's care.' and the slip empties (slip bit clear, mask in bag). Confirm storable items lists 'Moogle storage slip 01 (p. 1/11)' with item rows and the card.",
+   "kuluu": "Same store line with a lowercase article, same readback. Root menu first shows Confirm storable items / Nothing without Retrieve; after Confirm it returns with Retrieve. Retrieve list '(p. 1/1)' row 'a ..' with no card; retrieval prints the same success line and readback. Confirm storable items shows only 'Next page.' and 'Cancel.'.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-c8a2/wy/ref/s01.png",
+     "artifacts/survey-c8a2/wy/ref/v02-root.png",
+     "artifacts/survey-c8a2/wy/ref/v03-list.png",
+     "artifacts/survey-c8a2/wy/ref/v04-ret.png",
+     "artifacts/survey-c8a2/wy/ref/v05.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-c8a2/wy/kuluu/s01.png",
+     "artifacts/survey-c8a2/wy/kuluu/s04-root.png",
+     "artifacts/survey-c8a2/wy/kuluu/w01-confirm.png",
+     "artifacts/survey-c8a2/wy/kuluu/w03-list.png",
+     "artifacts/survey-c8a2/wy/kuluu/w04-ret.png"
+    ]
+   },
+   "outcome": "different (store text article kuluu-next-yxn4.46; menu rows and card kuluu-next-yxn4.45; both existing needs-fix rows, states match)"
+  },
+  {
+   "id": "taulenne-deposit-fee-retrieve",
+   "bead": "kuluu-next-f6s0.24.11",
+   "inputs": [
+    "target Taulenne (idx 263)",
+    "trade the five Iron Chainmail pieces (reference trade grid; Kuluu npc_trade slots 31-35)",
+    "Enter through event 772",
+    "talk, Have stored armor returned, Remove which set, Iron Scale Armor",
+    "gil 100 then 29000; fee prompt Not at this time, then Yes"
+   ],
+   "reference": "Deposit: 'Very well, sir. When you wish to have your armor returned ... 150-gil storage fee' and 'Obtained key item: Iron chainmail claim slip.'; five items gone, key item bit 432 set. Retrieval with 100 gil: 'I am sorry, sir. 150 gil is required before we can return your armor.', claim kept. With 29000 gil: 'The storage fee for your armor comes to 150 gil.', prompt 'Do you wish to pay the fee?' with Not at this time first; Not at this time keeps claim, items and gil; Yes returns the five items ('Obtained: ...' x5), gil 28850, claim bit clear.",
+   "kuluu": "Same text apart from the [sir/ma'am] token (kuluu-next-yxn4.41) and chat-log line retention; same readbacks for deposit, short-gil refusal, decline and paid retrieval (28850 gil, claim clear).",
+   "frames": {
+    "reference": [
+     "artifacts/survey-c8a2/wy/ref/x04-offer.png",
+     "artifacts/survey-c8a2/wy/ref/y01-offer.png",
+     "artifacts/survey-c8a2/wy/ref/y03-done.png",
+     "artifacts/survey-c8a2/wy/ref/w01.png",
+     "artifacts/survey-c8a2/wy/ref/w03.png",
+     "artifacts/survey-c8a2/wy/ref/w07.png",
+     "artifacts/survey-c8a2/wy/ref/w09.png",
+     "artifacts/survey-c8a2/wy/ref/w12-yes.png",
+     "artifacts/survey-c8a2/wy/ref/w13-result.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-c8a2/wy/kuluu/x12-event.png",
+     "artifacts/survey-c8a2/wy/kuluu/y03-done.png",
+     "artifacts/survey-c8a2/wy/kuluu/w02.png",
+     "artifacts/survey-c8a2/wy/kuluu/w04.png",
+     "artifacts/survey-c8a2/wy/kuluu/w07.png",
+     "artifacts/survey-c8a2/wy/kuluu/w09.png",
+     "artifacts/survey-c8a2/wy/kuluu/w12-yes.png",
+     "artifacts/survey-c8a2/wy/kuluu/w13-result.png"
+    ]
+   },
+   "outcome": "matched (exercised branches only)"
+  },
+  {
+   "id": "nokkhi-not-run",
+   "bead": "kuluu-next-f6s0.24.12",
+   "inputs": [
+    "!zone 230, !gotoid 17719534, entity list"
+   ],
+   "reference": "Nokkhi Jinjahl (id 17719534 idx 238) is not published in the 27-entity list on shared xi-trial (conquest-gated); nothing to trade with.",
+   "kuluu": "not run",
+   "frames": {
+    "reference": [],
+    "kuluu": []
+   },
+   "outcome": "blocked on shared xi-trial; short-stack, mixed-type, seven-set and full-bag branches need the isolated xi-nokkhi57 provider"
+  }
+ ],
+ "proposed_rows": [
+  {
+   "family": "housing",
+   "scenario": "Mog House 2F to 1F return after rotating the camera to profile: settled rear view",
+   "status": "matched",
+   "evidence": "artifacts/survey-c8a2/wy/ref/e04-1f-b.png; artifacts/survey-c8a2/wy/kuluu/j02-1f-b.png",
+   "reason": "Both settle behind the actor facing the fireplace after leaving a profile view on 2F; Kuluu chase_yaw reset from -1.716 to -6.283. Settled framing only, not timing or numeric reference yaw.",
+   "identity": "november"
+  },
+  {
+   "family": "housing",
+   "scenario": "Mog House 1F to 2F arrival after rotating the camera to profile",
+   "status": "different",
+   "evidence": "artifacts/survey-c8a2/wy/ref/c07-up-settled.png; artifacts/survey-c8a2/wy/kuluu/h02-2f-settled.png",
+   "reason": "Reference settles behind the actor; Kuluu keeps the profile view (chase_yaw -8.154 to -1.571, same angle).",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.24.13.1"
+  },
+  {
+   "family": "housing",
+   "scenario": "Camera heading after leaving the Mog House by Area you entered from: repeat with chase_yaw readback",
+   "status": "different",
+   "evidence": "artifacts/survey-c8a2/wy/ref/x04-arrive2.png; artifacts/survey-c8a2/wy/kuluu/y04-arrive.png",
+   "reason": "Reference keeps the profile view on arrival in Northern San d'Oria; Kuluu resets and shows the character turned toward the camera. Repeats the existing row.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.24.14"
+  },
+  {
+   "family": "npc",
+   "scenario": "Porter Moogle: buy Moogle storage slip 01 for 1000 gil",
+   "status": "matched",
+   "evidence": "artifacts/survey-c8a2/wy/ref/q06.png; artifacts/survey-c8a2/wy/kuluu/p10-bought.png",
+   "reason": "Same quote, same Obtained line, gil 30000 to 29000 and slip in the bag in both. The missing Buy item card is tracked separately.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Porter Moogle: retrieve a stored Ares' mask with a free slot",
+   "status": "different",
+   "evidence": "artifacts/survey-c8a2/wy/ref/v03-list.png; artifacts/survey-c8a2/wy/ref/v04-ret.png; artifacts/survey-c8a2/wy/kuluu/w03-list.png; artifacts/survey-c8a2/wy/kuluu/w04-ret.png",
+   "reason": "Success line and storage state match. Reference lists 'An Ares' mask.' with the item card; Kuluu lists 'a ..' with no card.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-yxn4.45"
+  },
+  {
+   "family": "npc",
+   "scenario": "Porter Moogle: Confirm storable items lists the slip's items by page",
+   "status": "different",
+   "evidence": "artifacts/survey-c8a2/wy/ref/v05.png; artifacts/survey-c8a2/wy/kuluu/w01-confirm.png",
+   "reason": "Reference shows 'Moogle storage slip 01 (p. 1/11)' with item rows and the card; Kuluu shows only 'Next page.' and 'Cancel.'.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-yxn4.45"
+  },
+  {
+   "family": "npc",
+   "scenario": "Taulenne: deposit five Iron Chainmail pieces and receive the claim slip",
+   "status": "matched",
+   "evidence": "artifacts/survey-c8a2/wy/ref/y03-done.png; artifacts/survey-c8a2/wy/kuluu/y03-done.png",
+   "reason": "Same text, five items removed and key item bit 432 set in both; only the gender token differs (kuluu-next-yxn4.41).",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Taulenne: retrieve a stored armor set with 100 gil is refused and keeps the claim",
+   "status": "matched",
+   "evidence": "artifacts/survey-c8a2/wy/ref/w07.png; artifacts/survey-c8a2/wy/kuluu/w07.png",
+   "reason": "Both print the 150 gil required line; claim, items and gil unchanged.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Taulenne: decline the 150 gil fee prompt keeps the claim and gil",
+   "status": "matched",
+   "evidence": "artifacts/survey-c8a2/wy/ref/w11-declined.png; artifacts/survey-c8a2/wy/kuluu/w11-declined.png",
+   "reason": "Prompt 'Do you wish to pay the fee?' defaults to Not at this time; choosing it leaves claim, items and 29000 gil unchanged in both.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Taulenne: pay the fee and retrieve the armor set",
+   "status": "matched",
+   "evidence": "artifacts/survey-c8a2/wy/ref/w13-result.png; artifacts/survey-c8a2/wy/kuluu/w13-result.png",
+   "reason": "Five Obtained lines, gil 29000 to 28850 and claim bit clear in both.",
+   "identity": "november"
+  }
+ ],
+ "gap_states": [
+  {
+   "family": "housing",
+   "scenario": "Mog House exit camera heading",
+   "state": "partial: Area you entered from repeated with chase_yaw readback; repeated ordinary zone-line re-entry and a numeric reference yaw remain open (no camera readback on the reference control port; next route: read the camera through a Lua or memory probe on the reference)"
+  },
+  {
+   "family": "housing",
+   "scenario": "Mog House return to 1F camera",
+   "state": "scored 2026-12-01: 2F to 1F matched, 1F to 2F different (kuluu-next-f6s0.24.13.1); numeric yaw and the early arrival window during the overlay not compared"
+  },
+  {
+   "family": "npc",
+   "scenario": "Porter Moogle slip purchase, deposit and retrieval",
+   "state": "scored for purchase, store, retrieve and confirm lists; reconnect persistence and slips other than 01 not run (next route: relog both clients and re-read the slip bit)"
+  },
+  {
+   "family": "npc",
+   "scenario": "Taulenne complete set cancellation",
+   "state": "deposit, refusal, fee decline and paid retrieval scored; Escape during event 772 is the earlier paired result (Escape leaves the dialogue open, Enter completes); full-bag retrieval refusal and zone-out before event finish not run (next route: fill the bag with GM !additem, retry retrieval)"
+  },
+  {
+   "family": "npc",
+   "scenario": "Poudoruchant cancellation and refusal",
+   "state": "not rerun here; covered by earlier docs/npc-service-paired-observations-20261130.json and docs/mog-house-storage-paired-observations-20261201.json"
+  },
+  {
+   "family": "npc",
+   "scenario": "Nokkhi Jinjahl short stack, mixed types, seven sets, full bag",
+   "state": "open: Nokkhi is unpublished on shared xi-trial; needs the isolated xi-nokkhi57 provider, which this worker may not start (no container creation)"
+  }
+ ],
+ "beads": {
+  "created": [
+   "kuluu-next-f6s0.24.13.1"
+  ],
+  "commented": [
+   "kuluu-next-f6s0.24.14",
+   "kuluu-next-f6s0.24.13",
+   "kuluu-next-f6s0.24.10",
+   "kuluu-next-f6s0.24.11",
+   "kuluu-next-f6s0.24.11.1",
+   "kuluu-next-f6s0.24.11.2",
+   "kuluu-next-f6s0.24.12"
+  ]
+ },
+ "cleanup": "reference PID 77993 and Kuluu PID 80942 stopped; accounts_sessions empty for 1006/1007; fixture restored byte-identical"
+}
