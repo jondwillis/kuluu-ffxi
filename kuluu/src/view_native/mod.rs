@@ -218,6 +218,11 @@ pub(crate) fn insert_dat_roots(
     sink.put(kuluu_render::hud::item_dat_root::ItemDatRoot(
         dat_root.clone(),
     ));
+    sink.put(kuluu_render::hud::player_search::SearchAreaTable(
+        dat_root
+            .as_deref()
+            .and_then(|root| ffxi_dat::search_regions::SearchAreas::read(root.root())),
+    ));
     sink.put(kuluu_render::moon_material::MoonDatRoot(dat_root.clone()));
     sink.put(kuluu_render::ui_element_atlas::UiElementDatRoot(
         dat_root.clone(),

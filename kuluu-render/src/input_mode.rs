@@ -699,9 +699,11 @@ pub struct MenuStack {
     pub party_pick: Option<crate::hud::party_menu::PartyMemberPick>,
     /// Selected search result while the Member List is open above the Party menu.
     pub party_member_list: Option<usize>,
-    /// The Search > Area list's cursor while the list is open beside the
-    /// Search rows.
-    pub search_area: Option<usize>,
+    /// The Search > Area list's cursor and scroll while the list is open
+    /// beside the Search rows.
+    pub search_area: Option<crate::hud::player_search::ListFocus>,
+    /// A region's zone list while it is open in place of the area list.
+    pub search_zones: Option<crate::hud::player_search::ZoneListFocus>,
     /// The Search Results window while it is open on the Search level.
     pub search_results: Option<crate::hud::player_search::SearchResultsFocus>,
 }
@@ -746,6 +748,7 @@ impl MenuStack {
             party_pick: None,
             party_member_list: None,
             search_area: None,
+            search_zones: None,
             search_results: None,
         }
     }
@@ -885,6 +888,7 @@ impl MenuStack {
                     }
                     MenuKind::Search => {
                         self.search_area = None;
+                        self.search_zones = None;
                         self.search_results = None;
                     }
                     _ => {}

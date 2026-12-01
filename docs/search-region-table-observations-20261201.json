@@ -1,0 +1,665 @@
+{
+ "schema_version": 1,
+ "date": "2026-12-01",
+ "owner": "kuluu-next-zdd.52.1",
+ "parent": "kuluu-next-zdd.52",
+ "artifact_root": "artifacts/search-w37",
+ "reference": {
+  "commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game_version": "30261102_0",
+  "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "profile": "baseline, scripts/run-reference.py --reference-profile baseline, 1280x720, launches baseline-* under build/reference-november/build/milestone-evidence/launches",
+  "settings": "Launcher baseline manifest; live_verified false; frames show original game fonts and textures with no overlays. The control adapter has no graphics getter in this build, so the 36 effective getters were not re-read.",
+  "tracing": "FFXI_NET_TRACE=2, stdout kept in artifacts/search-w37/ref-launch*.private.log (private)."
+ },
+ "fixture": {
+  "character": "Surveythrr (account sv3ref1114, charid 13) alone in Beaucedine Glacier (111) for both launches.",
+  "launch_1": "stored zones as found: [2,4,24,26,100,101,102,111,115,140,141,143,172,190,191,200,220,223,230,231,232,234,235,237,245,248].",
+  "launch_2": "chars.zones set to 38 bytes of 0xFF (saved row in artifacts/search-w37/zones-before-13.tsv, restored after the trial) so every zone counts as visited.",
+  "other_character": "Shadecheck (charid 7), stored zones [0,4,50,100,102,103,107,111,126,127,151,172,192,196,230,231,232,234,235,240,244,245,246,248,249,252,257], observed by docs/search-filter-region-observations-20261201.json."
+ },
+ "count_source": {
+  "finding": "A region row's bracketed count is the number of that region's zones the character has visited. Opening the list sends no request; the set arrives in the zone-in packet.",
+  "evidence": [
+   "Surveythrr and Shadecheck showed different counts for the same regions (Bastok [3] against [2]).",
+   "The zone lists of Surveythrr were the stored visited zones of each region, in table order: San d'Oria SSandOria, NSandOria, PSandOria (230, 231, 232; not 233); Bastok BastokMine, BastokMark, Metalworks (234, 235, 237; not 236); Jeuno LowJeuno; Ronfaure WRonfaure, ERonfaure, GhelsbaOp, FtGhelsba, RanpsTomb; Zulkheim LaTheine, Selbina; Gustaberg Zeruhn, Palborough, Dangruf.",
+   "With every zone visited the counts equal the length of each table row except three regions, each short by one omitted zone."
+  ],
+  "packet": "s2c 0x008 ENTERZONE: the first 38 bytes of the sub-packet body are the set, one bit per zone id, least significant bit first (zone n is bit n%8 of byte n/8). Found by logging in a Kuluu client as a character with known stored zone bytes and locating them in the received body (48 bytes).",
+  "not_in_packet": "Zone changes inside a session do not update the set the list shows until the next zone-in."
+ },
+ "tables": {
+  "region_table": "FFXiMain.dll .data: zero-terminated runs of u16 zone ids, 49 regions, located by the run 230,231,232,233,0,0,234,... File offset 0x5CAFC in the pinned DLL. Read at run time by ffxi_dat::search_regions.",
+  "zone_names": "FFXiMain.dll .data: 12-byte records indexed by zone id (pointer to the full name, zero word, pointer to the short name); record 0 at file offset 0x3C180 in the pinned DLL. ROM/97/53.DAT and ROM/97/54.DAT hold only zone ids below 256 and blank names for several; the DLL records cover every id the table lists.",
+  "region_labels": "The labels and their order come from the reference list. Rows 0 to 27 and 29 to 32 of the table carry the entries 0 to 27 and 30 to 33 of ROM/97/48.DAT; the labels of rows 33 and up (the Fronts, Abyssea, The Threshold, Abdhaljs, The Adoulin Islands, East Ulbuka Territory, Ra'Kaznar, Escha, Far East) are in no install data file as plain text. The area list draws West Aht Urhgan (row 28) and The Adoulin Islands (row 44) after Jeuno.",
+  "list_order": [
+   "row 0",
+   "row 1",
+   "row 2",
+   "row 3",
+   "row 28",
+   "row 44",
+   "row 4",
+   "row 5",
+   "row 6",
+   "row 7",
+   "row 8",
+   "row 9",
+   "row 10",
+   "row 11",
+   "row 12",
+   "row 13",
+   "row 14",
+   "row 15",
+   "row 16",
+   "row 17",
+   "row 18",
+   "row 19",
+   "row 20",
+   "row 21",
+   "row 22",
+   "row 23",
+   "row 24",
+   "row 25",
+   "row 26",
+   "row 27",
+   "row 29",
+   "row 30",
+   "row 31",
+   "row 32",
+   "row 33",
+   "row 34",
+   "row 35",
+   "row 36",
+   "row 37",
+   "row 38",
+   "row 39",
+   "row 40",
+   "row 41",
+   "row 42",
+   "row 43",
+   "row 45",
+   "row 46",
+   "row 47",
+   "row 48"
+  ],
+  "rows": [
+   {
+    "row": 0,
+    "zones": [
+     230,
+     231,
+     232,
+     233
+    ]
+   },
+   {
+    "row": 1,
+    "zones": [
+     234,
+     235,
+     236,
+     237
+    ]
+   },
+   {
+    "row": 2,
+    "zones": [
+     238,
+     239,
+     240,
+     241,
+     242
+    ]
+   },
+   {
+    "row": 3,
+    "zones": [
+     243,
+     244,
+     245,
+     246
+    ]
+   },
+   {
+    "row": 4,
+    "zones": [
+     100,
+     101,
+     140,
+     141,
+     142,
+     190,
+     167
+    ]
+   },
+   {
+    "row": 5,
+    "zones": [
+     103,
+     108,
+     196,
+     102,
+     193,
+     248
+    ]
+   },
+   {
+    "row": 6,
+    "zones": [
+     104,
+     105,
+     195,
+     149,
+     150,
+     1,
+     2
+    ]
+   },
+   {
+    "row": 7,
+    "zones": [
+     106,
+     107,
+     172,
+     143,
+     191,
+     173
+    ]
+   },
+   {
+    "row": 8,
+    "zones": [
+     109,
+     110,
+     197,
+     147,
+     148
+    ]
+   },
+   {
+    "row": 9,
+    "zones": [
+     115,
+     116,
+     145,
+     169,
+     192,
+     194
+    ]
+   },
+   {
+    "row": 10,
+    "zones": [
+     118,
+     117,
+     198,
+     249,
+     213,
+     3,
+     4
+    ]
+   },
+   {
+    "row": 11,
+    "zones": [
+     119,
+     120,
+     200,
+     151,
+     152,
+     7
+    ]
+   },
+   {
+    "row": 12,
+    "zones": [
+     111,
+     166,
+     204,
+     9
+    ]
+   },
+   {
+    "row": 13,
+    "zones": [
+     112,
+     161,
+     162,
+     5
+    ]
+   },
+   {
+    "row": 14,
+    "zones": [
+     126,
+     127,
+     158,
+     157,
+     184
+    ]
+   },
+   {
+    "row": 15,
+    "zones": [
+     121,
+     122,
+     251,
+     153,
+     154
+    ]
+   },
+   {
+    "row": 16,
+    "zones": [
+     114,
+     125,
+     247,
+     208
+    ]
+   },
+   {
+    "row": 17,
+    "zones": [
+     113,
+     174,
+     128,
+     212
+    ]
+   },
+   {
+    "row": 18,
+    "zones": [
+     123,
+     250,
+     252,
+     176
+    ]
+   },
+   {
+    "row": 19,
+    "zones": [
+     124,
+     159,
+     160,
+     205
+    ]
+   },
+   {
+    "row": 20,
+    "zones": [
+     130,
+     177,
+     178
+    ]
+   },
+   {
+    "row": 21,
+    "zones": [
+     185,
+     186,
+     187,
+     188,
+     134,
+     135,
+     39,
+     40,
+     41,
+     42,
+     294,
+     295,
+     296,
+     297
+    ]
+   },
+   {
+    "row": 22,
+    "zones": [
+     11,
+     12
+    ]
+   },
+   {
+    "row": 23,
+    "zones": [
+     26
+    ]
+   },
+   {
+    "row": 24,
+    "zones": [
+     24,
+     25,
+     27,
+     28,
+     29,
+     30
+    ]
+   },
+   {
+    "row": 25,
+    "zones": [
+     16,
+     18,
+     20,
+     22
+    ]
+   },
+   {
+    "row": 26,
+    "zones": [
+     33,
+     34,
+     35
+    ]
+   },
+   {
+    "row": 27,
+    "zones": [
+     37,
+     38
+    ]
+   },
+   {
+    "row": 28,
+    "zones": [
+     48,
+     50,
+     52,
+     71
+    ]
+   },
+   {
+    "row": 29,
+    "zones": [
+     65,
+     51,
+     68
+    ]
+   },
+   {
+    "row": 30,
+    "zones": [
+     62,
+     61
+    ]
+   },
+   {
+    "row": 31,
+    "zones": [
+     53,
+     79,
+     54,
+     78
+    ]
+   },
+   {
+    "row": 32,
+    "zones": [
+     72,
+     73,
+     74,
+     75,
+     76,
+     77
+    ]
+   },
+   {
+    "row": 33,
+    "zones": [
+     80,
+     81
+    ]
+   },
+   {
+    "row": 34,
+    "zones": [
+     82,
+     84,
+     85,
+     86,
+     175
+    ]
+   },
+   {
+    "row": 35,
+    "zones": [
+     87,
+     88,
+     89,
+     93
+    ]
+   },
+   {
+    "row": 36,
+    "zones": [
+     83,
+     90,
+     91,
+     92,
+     171
+    ]
+   },
+   {
+    "row": 37,
+    "zones": [
+     94,
+     95,
+     96,
+     129
+    ]
+   },
+   {
+    "row": 38,
+    "zones": [
+     97,
+     98,
+     99,
+     164
+    ]
+   },
+   {
+    "row": 39,
+    "zones": [
+     136
+    ]
+   },
+   {
+    "row": 40,
+    "zones": [
+     137,
+     138,
+     155,
+     156
+    ]
+   },
+   {
+    "row": 41,
+    "zones": [
+     132,
+     15,
+     45,
+     215,
+     216,
+     217,
+     218,
+     253,
+     254
+    ]
+   },
+   {
+    "row": 42,
+    "zones": [
+     182,
+     298,
+     279
+    ]
+   },
+   {
+    "row": 43,
+    "zones": [
+     43,
+     44,
+     183,
+     287
+    ]
+   },
+   {
+    "row": 44,
+    "zones": [
+     256,
+     257,
+     258,
+     259,
+     280,
+     284,
+     283
+    ]
+   },
+   {
+    "row": 45,
+    "zones": [
+     260,
+     261,
+     262,
+     263,
+     264,
+     265,
+     266,
+     267,
+     268,
+     269,
+     270,
+     271,
+     272,
+     273,
+     281,
+     282
+    ]
+   },
+   {
+    "row": 46,
+    "zones": [
+     274,
+     275,
+     133,
+     189,
+     276,
+     277
+    ]
+   },
+   {
+    "row": 47,
+    "zones": [
+     288,
+     289
+    ]
+   },
+   {
+    "row": 48,
+    "zones": [
+     291,
+     292
+    ]
+   }
+  ],
+  "omitted_zones": "With every zone visited the list omitted Throne Room [S] (156) from The Valdeaunia Front, Mount Kamihr (282) from East Ulbuka Territory and Ra'Kaznar Turris (277) from Ra'Kaznar. The rule that omits them is unknown; they are the last zone of their rows only for those three.",
+  "provenance": "Read as evidence from an identified original binary, not copied: the table is read from the user's install at run time and no table text is committed beyond this record of what the reference list showed."
+ },
+ "list_counts_all_visited": [
+  4,
+  4,
+  5,
+  4,
+  4,
+  7,
+  7,
+  6,
+  7,
+  6,
+  5,
+  6,
+  7,
+  6,
+  4,
+  4,
+  5,
+  5,
+  4,
+  4,
+  4,
+  4,
+  3,
+  14,
+  2,
+  1,
+  6,
+  4,
+  3,
+  2,
+  3,
+  2,
+  4,
+  6,
+  2,
+  5,
+  4,
+  5,
+  4,
+  4,
+  1,
+  3,
+  9,
+  3,
+  4,
+  15,
+  5,
+  2,
+  2
+ ],
+ "list_behaviour": {
+  "rows": "Current Area (Area), Current Region (Region), All Areas (World), then each region with a visited zone, noted [count].",
+  "window": "Five rows draw at a time in a frame of constant height. The cursor stops on the first and last rows and scrolls the list only when it leaves the drawn rows, so after a scroll down the cursor row is the bottom row.",
+  "region_row": "Enter opens the region's zone list in place of the area list: full name, short name in parentheses, the character's visited zones in table order. Enter on a zone sends the type-3 area query.",
+  "escape": "Escape in a zone list returned to the area list with the region row selected; Escape in the area list returned to the Search rows."
+ },
+ "current_region": {
+  "request": "Type 0 with an area entry for every zone of the region, visited or not, in the reverse of the table order. Captured: Gustaberg (107) 173,191,143,172,107,106 (docs/search-filter-region-observations-20261201.json) and Fauregandi (111) 9,204,166,111 (ffxi-proto/testdata/search/player_search_region_fauregandi.hex), both replayed byte for byte.",
+  "result_line": "Search result: Only one person found in this region. (format text entry 53 of the retail-2026-11 table: '... people found in this region.' with its one-person branch)."
+ },
+ "all_areas_menu": "Type 0 with the single header byte 0x00, with no end tag, unlike /sea all (0x00 0x10). Result line: in all known areas.",
+ "unresolved": [
+  "The zone list's Escape from the results window.",
+  "Whether Current Region sends an omitted zone (156, 277, 282) of its region; only regions without one were captured.",
+  "A region query longer than 35 condition bytes (more than 14 zones): the 76-byte frame holds 35, no longer frame was captured. Kuluu sends nothing for such a region.",
+  "Zone ids above 255 in a query: the area field is ten bits wide by the stride of the captured six-zone query; no id above 232 was captured in a request.",
+  "Mouse input on the lists.",
+  "Visited zones update inside a session: only zone-in packets were observed to carry the set."
+ ],
+ "tolerances": {
+  "area_list": "Rows, order, counts and zone lists exact; row positions within the Search panel placement tolerance; counts drawn in the note slot instead of the reference's own bracket column count as presentation within tolerance.",
+  "wire": "Query bytes exact up to the query end."
+ },
+ "paired_trial": {
+  "date": "2026-12-01",
+  "kuluu_build": "branch cf72-w37 from main b5be54ce, debug build under target/idx-implement-cf72-w37 (uncommitted tree at the time; see the Bead for the commit)",
+  "fixtures": "Reference Surveythrr (sv3ref1114) and Kuluu Surveythrn (sv3nat1114), both alone in Beaucedine Glacier, both anonymous, both with chars.zones set to every zone visited (rows saved and restored).",
+  "matched": [
+   "Area list after seven Down presses: San d'Oria [4], Bastok [4], Windurst [5], Jeuno [4], West Aht Urhgan [4] with the cursor on the last row.",
+   "Ronfaure zone list: rows, short names, the cursor stopping on the last row after five more Down presses.",
+   "Escape from a zone list: the area list returns with Ronfaure on its first line (found by trial and fixed in Kuluu).",
+   "Current Region: Search Results window, 'Search result: 2 people found in this region.' with both players.",
+   "/sea all, /sea whm 40-60, /sea sch 90-99, /sea smn 90-99, /sea 99: the same window, count and log line; anonymous characters are excluded from job and level searches in both."
+  ],
+  "differences": [
+   "Kuluu draws the counts and short names in its note slot, in a regular face; the reference draws them in a bracket column. Presentation inside the tolerance.",
+   "Kuluu draws the region list over the reference's chat log position with the same five rows; row pixel positions differ by the scalable layout."
+  ],
+  "unpaired": [
+   "All Areas from the list: Kuluu printed 'Search result: 2 people found in all known areas.' with both players; the reference printed 'Only one person found in the entire world.' with one player because the Kuluu client was already offline. The count line text is entry 6 of the format table in both cases.",
+   "Players with non-anonymous rows in job and level searches: both fixture characters are anonymous, so shown rows of a matching search were not paired.",
+   "Scroll up through the area list, mouse input, and the title row's more... page."
+  ],
+  "artifacts": "artifacts/search-w37 (ignored): r-*.png reference frames, k-*.png Kuluu frames, pair-*.png crops."
+ }
+}

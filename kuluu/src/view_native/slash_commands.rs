@@ -638,6 +638,7 @@ fn parse_search(c: &SlashCtx) -> SlashOutcome {
         scope,
         origin: SearchOrigin::Command,
         filter,
+        zone: None,
     })
 }
 
@@ -5865,6 +5866,7 @@ mod tests {
                 scope,
                 origin: SearchOrigin::Command,
                 filter: SearchFilter::default(),
+                zone: None,
             };
             assert!(
                 matches!(out, SlashOutcome::PlayerSearch(submit) if submit == want),
@@ -5924,6 +5926,7 @@ mod tests {
                 scope: PlayerSearchScope::CurrentArea,
                 origin: SearchOrigin::Command,
                 filter: SearchFilter { job, levels },
+                zone: None,
             };
             assert!(
                 matches!(out, SlashOutcome::PlayerSearch(submit) if submit == want),

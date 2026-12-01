@@ -3136,6 +3136,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::LinkshellRosterResults { .. } => (),
         AgentEvent::LinkshellRosterUnavailable { .. } => (),
         AgentEvent::PlayerSearchRequested { .. } => (),
+        AgentEvent::ZonesVisitedReceived { .. } => (),
         AgentEvent::PlayerSearchResults { .. } => (),
         AgentEvent::PlayerSearchUnavailable { .. } => (),
         AgentEvent::LowHp { .. } => (),
@@ -5855,6 +5856,30 @@ fn party_member_list_snapshot_projects_rows_and_resets_on_request() {
     assert!(s.apply_event(&AgentEvent::PartyMemberListRequested));
     let snap = crate::wire_translate::state_to_snapshot(&s);
     assert_eq!(snap.party_member_list, Default::default());
+}
+
+/// The zone-in packet's visited set reaches the snapshot, and surviving a
+/// zone change is what lets the Search area list count regions after one.
+#[test]
+fn visited_zones_reach_the_snapshot_and_survive_a_zone_change() {
+    let mut s = SessionState::default();
+    let mut bits = vec![0u8; 38];
+    bits[28] = 0b0000_0111;
+    assert!(s.apply_event(&AgentEvent::ZonesVisitedReceived { bits: bits.clone() }));
+    assert!(
+        !s.apply_event(&AgentEvent::ZonesVisitedReceived { bits: bits.clone() }),
+        "an unchanged set is no news"
+    );
+    assert!(s.apply_event(&AgentEvent::ZoneChanged {
+        from: Some(107),
+        to: 230,
+        myroom: None,
+        mog_zone_flag: false,
+    }));
+    let snapshot = crate::wire_translate::state_to_snapshot(&s);
+    assert!(snapshot.zone_visited(224) && snapshot.zone_visited(226));
+    assert!(!snapshot.zone_visited(227));
+    assert_eq!(snapshot.zones_visited, bits);
 }
 
 /// Only the pending revision's answer lands; the snapshot carries the
