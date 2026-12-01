@@ -20555,6 +20555,43 @@
    "evidence": "docs/combat-gm-paired-observations-20261201.json part_a own and party critical-hit lines, attacker and party views; frames artifacts/survey-d4e1/w6/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1 HEAD 67156ff3, Minimum 30 FPS; sv2 party chars 11/12, West Ronfaure, 2026-12-01 survey-d4e1-w6)",
    "identity": "november",
    "reason": "White in both clients."
+  },
+  {
+   "family": "movement",
+   "scenario": "Lever pulled again while the lift waits: no prompt, no refusal line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30",
+   "evidence": "docs/world-zones-paired-observations-20261201c.json elevator; frames artifacts/survey-d4e1/w5/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 saved graphics; chars 7/8, 2026-12-01 survey-d4e1-w5)",
+   "identity": "november",
+   "reason": "Neither client shows a query menu or a chat line; the server emits no refusal."
+  },
+  {
+   "family": "movement",
+   "scenario": "Lever Enter opens the Pull lever prompt directly",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.6",
+   "evidence": "docs/world-zones-paired-observations-20261201c.json elevator lever-menu-k.png; frames artifacts/survey-d4e1/w5/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 saved graphics; chars 7/8, 2026-12-01 survey-d4e1-w5)",
+   "identity": "november",
+   "reason": "The reference opens the 'Pull lever?' prompt directly (about 1.5 s, single run); Kuluu first opens a Commands > Open menu and shows the prompt several seconds later.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mount ids 3,4,6,7,8,10,11,17,21,29,30 (tiger, crab, bomb, ram, morbol, fenrir, beetle, hippogryph, coeurl, buffalo, wivre): model and run pose",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.8",
+   "evidence": "docs/world-zones-paired-observations-20261201c.json mounts mnt-r-sheet-run.png mnt-k-sheet-run.png; frames artifacts/survey-d4e1/w5/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 saved graphics; chars 7/8, 2026-12-01 survey-d4e1-w5)",
+   "identity": "november",
+   "reason": "All eleven draw the same species with the rider seated in both clients; camera pitch differed, so close pose and animation phase were not compared."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Lift deck carries a walk-on rider (Palborough lift), up and down",
+   "status": "matched",
+   "bead": "kuluu-next-7ox.2",
+   "evidence": "docs/world-zones-paired-observations-20261201c.json lift; frames artifacts/survey-d4e1/w5/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 saved graphics; chars 7/8, 2026-12-01 survey-d4e1-w5)",
+   "identity": "november",
+   "reason": "In both clients the walk-on rider rides with the deck and stands on it at both ends; reference deck waits about 6.4 s after Yes and arrives about 14.6 s after it; Kuluu timing only estimated from 3.5 s frames."
   }
  ]
 }
