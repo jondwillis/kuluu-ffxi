@@ -6293,10 +6293,10 @@
    "family": "craft",
    "scenario": "Synthesis: OK with a valid recipe, result and skill lines",
    "status": "different",
-   "bead": "kuluu-next-zdd.23.5.3",
-   "evidence": "Paired re-trial 2026-11-30, reference build/reference-november pin 4cb22de baseline profile (launch baseline-o6o6td7q), Kuluu target/verify-3cb8-synth sha256 6f0643f2 baseline menus minimal-ui 30 FPS, game 30261102_0, Shadecheck/Shadenative side by side in Bastok Mines with the same staged items (comment on kuluu-next-zdd.23.5); ref chatlog seq 23-24, kul k57b",
+   "bead": "kuluu-next-zdd.23.5.2",
+   "evidence": "Paired re-trial 2026-11-30, reference build/reference-november pin 4cb22de baseline profile (launch baseline-o6o6td7q), Kuluu target/verify-3cb8-synth sha256 6f0643f2 baseline menus minimal-ui 30 FPS, game 30261102_0, Shadecheck/Shadenative side by side in Bastok Mines with the same staged items (comment on kuluu-next-zdd.23.5); ref chatlog seq 23-24, kul k57b Re-trial 2026-12-01 (implement-cf72): Kuluu binary 43f6d172 (main 00a6933d, includes 237256dc and 489b1f0a), baseline menus, game 30261102_0, Surveynat Bastok Mines; artifacts/live-cf72-w13/t3/n-1.png and synthesis-opcodes.txt against reference rule in artifacts/synthesis-cf72/notes.md (w4, pin 4cb22de baseline).",
    "reason_class": "needs-fix",
-   "reason": "Request, menu close and product line match. On success the reference prints the skill line first; Kuluu prints the product line first. Kuluu's skill line is bright yellow and capitalised (kuluu-next-ynvc). No crafter kneel or element effect (kuluu-next-zdd.23.5.2).",
+   "reason": "Request, menu close and line order match: on success both clients print the skill line, then the product line, in one frame. Kuluu's skill line is still bright yellow and capitalised (kuluu-next-ynvc). Kuluu draws no crafter kneel or element effect (kuluu-next-zdd.23.5.2).",
    "identity": "november"
   },
   {
@@ -10527,10 +10527,10 @@
    "family": "craft",
    "scenario": "Crafting skill-up line (\"<name>'s woodworking skill rises 0.1 points.\") and result line",
    "status": "different",
-   "bead": "kuluu-next-zdd.23.5.3",
-   "evidence": "Paired re-trial 2026-11-30, reference build/reference-november pin 4cb22de baseline profile (launch baseline-o6o6td7q), Kuluu target/verify-3cb8-synth sha256 6f0643f2 baseline menus minimal-ui 30 FPS, game 30261102_0, Shadecheck/Shadenative side by side in Bastok Mines with the same staged items (comment on kuluu-next-zdd.23.5); ref chatlog seq 6-7 and 23-24, kul k57b",
+   "bead": "kuluu-next-ynvc",
+   "evidence": "Paired re-trial 2026-11-30, reference build/reference-november pin 4cb22de baseline profile (launch baseline-o6o6td7q), Kuluu target/verify-3cb8-synth sha256 6f0643f2 baseline menus minimal-ui 30 FPS, game 30261102_0, Shadecheck/Shadenative side by side in Bastok Mines with the same staged items (comment on kuluu-next-zdd.23.5); ref chatlog seq 6-7 and 23-24, kul k57b Re-trial 2026-12-01 (implement-cf72): Kuluu binary 43f6d172 (main 00a6933d, includes 237256dc and 489b1f0a), baseline menus, game 30261102_0, Surveynat Bastok Mines; artifacts/live-cf72-w13/t3/n-1.png and synthesis-opcodes.txt against reference rule in artifacts/synthesis-cf72/notes.md (w4, pin 4cb22de baseline).",
    "reason_class": "needs-fix",
-   "reason": "Reference prints the skill line before a success line and after a failure line; Kuluu always prints it after. Kuluu draws it bright yellow (255,255,51) with 'Woodworking'; the reference uses pale yellow (255,255,222) and 'woodworking' (kuluu-next-ynvc).",
+   "reason": "Order now matches: skill line before a success line (live, t3/n-1.png) and after a failure line (unit test a_failure_prints_before_a_later_line). Kuluu still draws the line bright yellow (255,255,51) with 'Woodworking'; the reference uses pale yellow (255,255,222) and 'woodworking' (kuluu-next-ynvc).",
    "identity": "november"
   },
   {
