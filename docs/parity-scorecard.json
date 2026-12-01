@@ -18916,6 +18916,36 @@
    "reason_class": "needs-fix",
    "identity": "november",
    "bead": "kuluu-next-zdd.32.16"
+  },
+  {
+   "family": "trade",
+   "scenario": "Trade offer crossing a pending offer: the second offerer is refused with a red line and no window",
+   "status": "different",
+   "evidence": "docs/two-client-social-paired-observations-20261201.json case trade_pending_refusal; artifacts/survey-c8a2/wg ref/m4r, kuluu/n2, kuluu/n4 (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954...; 2026-12-01, survey-c8a2-wg)",
+   "reason": "Reference prints 'You cannot trade with X at this time.' (mode 123) and opens no window. Kuluu opens its trade window with no line.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-tbel.13"
+  },
+  {
+   "family": "party",
+   "scenario": "Party > Request enters request acceptance mode and /partyrequestcmd add sends a request",
+   "status": "missing",
+   "evidence": "docs/two-client-social-paired-observations-20261201.json case party_request; artifacts/survey-c8a2/wg ref/p4, ref/q2r, kuluu/q1, kuluu/q5 (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954...; 2026-12-01, survey-c8a2-wg)",
+   "reason": "Reference toggles the row to Stop Request ('Enter request acceptance mode.'), shows the request icon by the nameplate and prints 'You have made a request to join X's party.' Kuluu's row is inert and the command reports not supported. Kuluu does draw another player's request icon.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-1yjl.12"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell row is available when the shell was equipped before login",
+   "status": "different",
+   "evidence": "docs/two-client-social-paired-observations-20261201.json case linkshell_link_list; artifacts/survey-c8a2/wg ref/l4, kuluu/q4 (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954...; 2026-12-01, survey-c8a2-wg)",
+   "reason": "Reference Commands > Linkshell offers Link List, Unequip and Create Pearl with member ranks. Kuluu greys the Linkshell row and chat_sources reports source_unavailable although char_equip slot 16 holds the shell.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-mwmc.6"
   }
  ]
 }

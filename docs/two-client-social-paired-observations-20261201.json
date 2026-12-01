@@ -1,0 +1,133 @@
+{
+ "date": "2026-12-01",
+ "worker": "survey-c8a2-wg",
+ "scope": "two-client-social subset: trade refusal, Party Request, Linkshell Link List",
+ "identities": {
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "FFXiMain.dll": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+   "app_sha256": "6ae8f8fe2e209fee3f9802089ac31a2078362ac32847acd239e15a6e3984a6a0",
+   "profile": "baseline",
+   "window": "1280x720",
+   "control_port": 54371
+  },
+  "kuluu": {
+   "worktree": "/Volumes/Kuluu/src/kuluu-503c-t1",
+   "commit": "22d821991c9d062eb7188c25bffe0327b5cc8cff",
+   "exe_sha256_prefix": "3167e954",
+   "menu_profile": "baseline",
+   "window": "1280x720 hidden"
+  },
+  "host": "Mac mini JonathaMini8044 (load average about 66 during the run)",
+  "server": "xi-trial (local LSB); map server restarted by another session at 02:59Z"
+ },
+ "fixture": {
+  "accounts": [
+   "sv7ref1114 (Surveysevr, charid 22, reference)",
+   "sv7nat1114 (Surveysevn, charid 23, Kuluu)"
+  ],
+  "zone": "West Ronfaure (100); brief Southern San d'Oria visit",
+  "restore": "artifacts/survey-c8a2/wg/fixture/before.sql equals restored.sql; restore.sql is UPDATE-only"
+ },
+ "cases": {
+  "trade_pending_refusal": {
+   "bead": "kuluu-next-tbel.13",
+   "inputs": [
+    "Kuluu Commands > Trade to ref, then ref Commands > Trade to Kuluu",
+    "ref Trade to Kuluu, then Kuluu Commands > Trade to ref"
+   ],
+   "reference": "Receiver prints 'X wishes to trade with you.'. The crossing offerer gets red 'You cannot trade with X at this time.' (mode 123) and no window.",
+   "kuluu": "Receiver line matches. As the crossing offerer Kuluu opens its trade window with no refusal line; Escape only moves to Cancel.",
+   "frames": [
+    "artifacts/survey-c8a2/wg/ref/m2r.png",
+    "artifacts/survey-c8a2/wg/ref/m4r.png",
+    "artifacts/survey-c8a2/wg/kuluu/n1.png",
+    "artifacts/survey-c8a2/wg/kuluu/n2.png",
+    "artifacts/survey-c8a2/wg/kuluu/n3.png",
+    "artifacts/survey-c8a2/wg/kuluu/n4.png"
+   ],
+   "unobserved": "Partner in an event and third-party trade (no event id valid in West Ronfaure; third character not leased)."
+  },
+  "party_request": {
+   "bead": "kuluu-next-1yjl.12",
+   "reference": "Party rows: Seek Party, Find Member, Request, View Request, Autogroup, Languages, Alarm Type. Request becomes Stop Request with a request-mode icon by the nameplate; '/partyrequestcmd add X' prints 'You have made a request to join X's party.' (mode 135); View Request opens Search Results.",
+   "kuluu": "Request row inert, no Stop Request. '/partyrequestcmd' prints 'not supported yet'. The remote request icon draws on the observer.",
+   "frames": [
+    "artifacts/survey-c8a2/wg/ref/p3.png",
+    "artifacts/survey-c8a2/wg/ref/p4.png",
+    "artifacts/survey-c8a2/wg/ref/p5.png",
+    "artifacts/survey-c8a2/wg/ref/q1r.png",
+    "artifacts/survey-c8a2/wg/kuluu/q1.png",
+    "artifacts/survey-c8a2/wg/kuluu/q5.png"
+   ],
+   "unobserved": "Receiver view, accept, delete, clear."
+  },
+  "linkshell_link_list": {
+   "bead": "kuluu-next-mwmc.6",
+   "reference": "Commands > Linkshell: Link List, Unequip, Create Pearl (greyed for a pearl holder). Link List rows carry rank badges, job/level or area.",
+   "kuluu": "Linkshell row greyed; chat_sources linkshells source_unavailable with the shell equipped server-side.",
+   "frames": [
+    "artifacts/survey-c8a2/wg/ref/l3.png",
+    "artifacts/survey-c8a2/wg/ref/l4.png",
+    "artifacts/survey-c8a2/wg/kuluu/q4.png"
+   ],
+   "unobserved": "Pearlsack, pearl give, /breaklinkshell (bag 30/30 blocked !additem 512)."
+  }
+ },
+ "not_reached": {
+  "kuluu-next-1yjl.7": "mute effect needs mentor MR6+ staging",
+  "kuluu-next-1yjl.35 and kuluu-next-0x8c.9": "retrial:chat held by survey-c8a2-wa2",
+  "kuluu-next-1yjl.20": "retrial:config held by survey-c8a2-wh",
+  "kuluu-next-1yjl.23": "needs item 512 and free bag slots",
+  "kuluu-next-1yjl.13": "observer emote bursts not run under load",
+  "kuluu-next-fk50": "separate worker owns /displayhead"
+ },
+ "proposed_rows": [
+  {
+   "family": "trade",
+   "scenario": "Trade offer crossing a pending offer: the second offerer is refused with a red line and no window",
+   "status": "different",
+   "evidence": "docs/two-client-social-paired-observations-20261201.json case trade_pending_refusal; frames artifacts/survey-c8a2/wg/ref/m4r, kuluu/n2, kuluu/n4 (ref 4cb22de baseline, Kuluu 22d82199, 2026-12-01)",
+   "reason": "Reference prints 'You cannot trade with X at this time.' and opens no window. Kuluu opens a trade window with no line.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-tbel.13"
+  },
+  {
+   "family": "trade",
+   "scenario": "Incoming trade offer prints 'X wishes to trade with you.'",
+   "status": "matched",
+   "evidence": "frames artifacts/survey-c8a2/wg/ref/b2r and kuluu/n1 (same run)",
+   "reason": "Both clients print the line on the receiver.",
+   "identity": "november",
+   "bead": "kuluu-next-tbel.13"
+  },
+  {
+   "family": "party",
+   "scenario": "Party > Request enters request acceptance mode and /partyrequestcmd add sends a request",
+   "status": "missing",
+   "evidence": "docs/two-client-social-paired-observations-20261201.json case party_request; frames ref/p4, ref/q2r, kuluu/q1, kuluu/q5",
+   "reason": "Reference toggles to Stop Request with an icon and prints the sender line. Kuluu row is inert and the command is unsupported.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-1yjl.12"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell Link List with member rank badges for an equipped shell",
+   "status": "different",
+   "evidence": "docs/two-client-social-paired-observations-20261201.json case linkshell_link_list; frames ref/l4, kuluu/q4",
+   "reason": "Reference opens Link List with ranks. Kuluu greys the Linkshell row.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-mwmc.6"
+  }
+ ],
+ "gap_states": {
+  "kuluu-next-tbel.13 (trade refused when partner busy)": "stays open: pending branch scored by the row above, event and third-party branches unobserved",
+  "kuluu-next-1yjl.12 (Party Request)": "stays open: sender side observed, receiver, accept and clear unobserved",
+  "kuluu-next-mwmc.6 (Pearlsack/rank/give)": "stays open: Link List rank difference observed, pearlsack and give not re-observed",
+  "all other assigned gaps": "stay open, see not_reached"
+ }
+}
