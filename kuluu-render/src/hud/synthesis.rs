@@ -18,6 +18,7 @@ use super::layout::{HudPlace, HudRegion};
 use super::list_view::{self, ListViewport, LIST_ROWS};
 use super::menu_cell_art::{self, MenuCellArt, MenuCellArtLoaded, MenuCellCursor, MenuCellFocus};
 use super::menu_navigation::{MenuNavigationSet, MenuPageId, MenuRoute};
+use super::stack_count::{self, StackCount, StackCountPart};
 use super::style::{self, space, text_size, theme, Length};
 use super::trade::PLACED_TINT;
 use crate::snapshot::SceneState;
@@ -35,6 +36,8 @@ pub const ITEMS_TITLE: &str = "Items";
 pub const CRYSTALS_HELP: &str = "Select an item.";
 pub const GRID_HELP: &str = "Select the items you wish to synthesize.";
 pub const MATERIALS_HELP: &str = "Select materials for synthesis.";
+pub const QUANTITY_TITLE: &str = "No. of Items";
+pub const QUANTITY_HELP: &str = "Set the number of items.";
 pub const CANCEL_HELP: &str = "Cancel.";
 pub const OK_HELP: &str = "Synthesize this combination of items.";
 pub const OPTIONS_TITLE: &str = "Options";
@@ -199,11 +202,14 @@ impl GridFocus {
     }
 }
 
-/// One material in a slot: a unit of the stack in main-bag slot `index`.
+/// One material in a slot: `count` units of the stack in main-bag slot `index`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Placed {
     pub index: u8,
     pub item_no: u16,
+    /// Units of the stack the slot holds; a stack above one asks the count
+    /// control first.
+    pub count: u8,
 }
 
 /// The Synthesis window opened on one crystal.
@@ -214,6 +220,8 @@ pub struct SynthesisGrid {
     pub focus: GridFocus,
     /// The material list's cursor while it has the hand.
     pub picker: Option<usize>,
+    /// Some while the count control (No. of Items) has the hand.
+    pub quantity: Option<StackCount>,
     pub viewport: ListViewport,
 }
 
@@ -225,6 +233,7 @@ impl SynthesisGrid {
             slots: [None; SLOTS],
             focus: GridFocus::Slot(0),
             picker: None,
+            quantity: None,
             viewport: ListViewport::default(),
         }
     }
@@ -234,7 +243,22 @@ impl SynthesisGrid {
             .iter()
             .flatten()
             .filter(|p| p.index == index)
-            .count() as u32
+            .map(|p| u32::from(p.count))
+            .sum()
+    }
+
+    /// Units the slots other than the focused one hold, of any stack.
+    fn units_elsewhere(&self) -> u32 {
+        let GridFocus::Slot(slot) = self.focus else {
+            return 0;
+        };
+        self.slots
+            .iter()
+            .enumerate()
+            .filter(|(i, _)| *i != slot)
+            .flat_map(|(_, placed)| placed)
+            .map(|p| u32::from(p.count))
+            .sum()
     }
 
     /// Whether a list row is bright: not reserved, not the chosen crystal,
@@ -275,7 +299,8 @@ impl SynthesisGrid {
     }
 
     /// Enter on a bright row puts one unit in the focused slot and returns
-    /// the hand to that slot. A dim row keeps the list and the cursor.
+    /// the hand to that slot. A stack of several units opens the count
+    /// control instead. A dim row keeps the list and the cursor.
     pub fn picker_confirm(&mut self, rows: &[BagRow]) {
         let (Some(cursor), GridFocus::Slot(slot)) = (self.picker, self.focus) else {
             return;
@@ -286,24 +311,74 @@ impl SynthesisGrid {
         if !self.selectable(row) {
             return;
         }
+        let in_other_slots = self
+            .slots
+            .iter()
+            .enumerate()
+            .filter(|(i, _)| *i != slot)
+            .flat_map(|(_, placed)| placed)
+            .filter(|p| p.index == row.index)
+            .map(|p| u32::from(p.count))
+            .sum::<u32>();
+        // The request carries one entry per unit, so the slots together hold
+        // at most the eight the request has room for.
+        let room = (SLOTS as u32).saturating_sub(self.units_elsewhere());
+        let available = row.quantity.saturating_sub(in_other_slots).min(room);
+        if available > 1 {
+            self.quantity = Some(StackCount::new(available));
+            return;
+        }
+        self.place(slot, row, 1);
+    }
+
+    fn place(&mut self, slot: usize, row: &BagRow, count: u8) {
         self.slots[slot] = Some(Placed {
             index: row.index,
             item_no: row.item_no,
+            count,
         });
+        self.picker = None;
+        self.quantity = None;
+    }
+
+    /// Enter on the count control puts the chosen count in the focused slot.
+    pub fn quantity_confirm(&mut self, rows: &[BagRow]) {
+        let (Some(count), Some(cursor), GridFocus::Slot(slot)) =
+            (self.quantity, self.picker, self.focus)
+        else {
+            return;
+        };
+        let Some(row) = rows.get(cursor) else {
+            return;
+        };
+        let chosen = u8::try_from(count.value).unwrap_or(u8::MAX);
+        self.place(slot, row, chosen);
+    }
+
+    /// Escape on the count control returns the hand to the slot grid and
+    /// places nothing (observed 2026-12-01).
+    pub fn quantity_cancel(&mut self) {
+        self.quantity = None;
         self.picker = None;
     }
 
-    /// The filled slots in slot order, as (item id, main-bag slot) pairs.
+    /// The filled slots in slot order, as (item id, main-bag slot) pairs,
+    /// one pair for each unit.
     pub fn materials(&self) -> Vec<(u16, u8)> {
         self.slots
             .iter()
             .flatten()
-            .map(|placed| (placed.item_no, placed.index))
+            .flat_map(|placed| {
+                std::iter::repeat_n((placed.item_no, placed.index), usize::from(placed.count))
+            })
             .collect()
     }
 
     /// The help-bar title and hint.
     pub fn help(&self) -> (&'static str, &'static str) {
+        if self.quantity.is_some() {
+            return (QUANTITY_TITLE, QUANTITY_HELP);
+        }
         if self.picker.is_some() {
             return (ITEMS_TITLE, MATERIALS_HELP);
         }
@@ -454,6 +529,14 @@ struct WindowSurface;
 
 #[derive(Component)]
 struct OptionsBox;
+
+/// A text node of the count control.
+#[derive(Component, Clone, Copy)]
+struct SynthCount(StackCountPart);
+
+/// The count control's box, left of the item card while a count is set.
+#[derive(Component)]
+struct QuantityBox;
 
 #[derive(Component, Clone, Copy, PartialEq, Eq)]
 enum SynthText {
@@ -771,9 +854,33 @@ fn spawn_window_surface(commands: &mut Commands, placeholder: &Handle<Image>) {
                     .spawn((list, fill, border))
                     .with_children(|rows| spawn_rows(rows, placeholder));
             });
-            spawn_detail(root, placeholder, DETAIL_WIDTH);
+            root.spawn(Node {
+                flex_direction: FlexDirection::Row,
+                align_items: AlignItems::FlexStart,
+                column_gap: space::GUTTER.val(),
+                ..default()
+            })
+            .with_children(|lower| {
+                spawn_quantity_box(lower);
+                spawn_detail(lower, placeholder, DETAIL_WIDTH);
+            });
         });
     spawn_options_box(commands);
+}
+
+/// The count control's box, hidden until a stack of several units is picked.
+fn spawn_quantity_box(parent: &mut ChildSpawnerCommands) {
+    let (mut node, fill, border) = menu_frame();
+    node.display = Display::None;
+    node.align_items = AlignItems::Center;
+    node.justify_content = JustifyContent::Center;
+    node.padding = UiRect::axes(
+        space::GUTTER.times(3.0).val(),
+        space::GUTTER.times(2.0).val(),
+    );
+    parent
+        .spawn((QuantityBox, node, fill, border))
+        .with_children(|boxed| stack_count::spawn(boxed, SynthCount));
 }
 
 /// The History window's Options box, at the top of the right column as the
@@ -895,6 +1002,18 @@ type TextQuery<'w, 's> = Query<
         &'static mut TextColor,
         &'static mut Node,
     ),
+    Without<SynthCount>,
+>;
+type CountQuery<'w, 's> = Query<
+    'w,
+    's,
+    (
+        &'static SynthCount,
+        &'static mut Text,
+        &'static mut TextColor,
+        &'static mut BackgroundColor,
+    ),
+    (Without<SynthText>, Without<Cell>),
 >;
 type RowIconQuery<'w, 's> = Query<
     'w,
@@ -1037,6 +1156,19 @@ struct WindowChrome<'w, 's> {
     >,
     options:
         Query<'w, 's, &'static mut Node, (With<OptionsBox>, Without<SynthText>, Without<RowIcon>)>,
+    quantity_box: Query<
+        'w,
+        's,
+        &'static mut Node,
+        (
+            With<QuantityBox>,
+            Without<SynthText>,
+            Without<RowIcon>,
+            Without<OptionsBox>,
+            Without<OkVeil>,
+        ),
+    >,
+    count_parts: CountQuery<'w, 's>,
 }
 
 fn update_crystal_list(
@@ -1096,7 +1228,7 @@ fn update_crystal_list(
 struct WindowView {
     crystal: Option<u16>,
     crystal_missing: bool,
-    slots: [Option<u16>; SLOTS],
+    slots: [Option<(u16, u8)>; SLOTS],
     missing: [bool; SLOTS],
     focus: Option<GridFocus>,
     /// The slot the material list fills: lit, without the pointer.
@@ -1127,6 +1259,8 @@ fn update_window(
         mut cells,
         mut veil,
         mut options,
+        mut quantity_box,
+        mut count_parts,
     } = chrome;
     let Some((page, cursor)) = SynthesisPage::current(mode.as_deref()) else {
         return;
@@ -1163,7 +1297,9 @@ fn update_window(
             let view = WindowView {
                 crystal: Some(grid.crystal.item_no),
                 crystal_missing: false,
-                slots: grid.slots.map(|slot| slot.map(|placed| placed.item_no)),
+                slots: grid
+                    .slots
+                    .map(|slot| slot.map(|placed| (placed.item_no, placed.count))),
                 missing: [false; SLOTS],
                 focus: grid.picker.is_none().then_some(grid.focus),
                 marked: grid.picker.is_some().then_some(grid.focus),
@@ -1198,7 +1334,7 @@ fn update_window(
                 slots: entry.map_or([None; SLOTS], |recipe| {
                     recipe
                         .materials
-                        .map(|item_no| (item_no != 0).then_some(item_no))
+                        .map(|item_no| (item_no != 0).then_some((item_no, 1)))
                 }),
                 missing: plan.map_or([false; SLOTS], |plan| plan.missing),
                 focus: screen.history_focus,
@@ -1247,7 +1383,7 @@ fn update_window(
             MISSING_CROSS,
         );
         let count = view.slots[slot]
-            .map(|item_no| stack_label(item_no, 1))
+            .map(|(item_no, count)| stack_label(item_no, u32::from(count)))
             .unwrap_or_default();
         set_text(&mut texts, SynthText::SlotCount(slot), count, theme::TEXT);
     }
@@ -1263,7 +1399,7 @@ fn update_window(
     for (icon, mut image) in images.p2().iter_mut() {
         set_icon(
             &mut image,
-            view.slots[icon.0].and_then(|item_no| art.icon(item_no)),
+            view.slots[icon.0].and_then(|(item_no, _)| art.icon(item_no)),
         );
     }
     for (cell, mut focus, mut pointer, mut border, mut fill, art_loaded) in &mut cells {
@@ -1305,6 +1441,33 @@ fn update_window(
         };
         if node.display != want {
             node.display = want;
+        }
+    }
+    let counting = if page == SynthesisPage::Grid {
+        screen.grid.as_ref().and_then(|grid| grid.quantity)
+    } else {
+        None
+    };
+    for mut node in &mut quantity_box {
+        let want = if counting.is_some() {
+            Display::Flex
+        } else {
+            Display::None
+        };
+        if node.display != want {
+            node.display = want;
+        }
+    }
+    for (part, mut text, mut color, mut fill) in &mut count_parts {
+        let (label, tint, background) = stack_count::part_style(counting.as_ref(), part.0);
+        if text.0 != label {
+            text.0 = label;
+        }
+        if color.0 != tint {
+            color.0 = tint;
+        }
+        if fill.0 != background {
+            fill.0 = background;
         }
     }
     for mut node in &mut options {
@@ -1375,6 +1538,73 @@ mod tests {
         assert_eq!(grid.focus, GridFocus::Slot(0));
         assert_eq!(grid.materials(), [(LOG, 8)]);
         assert!(grid.is_placed(8) && !grid.selectable(&rows[2]));
+    }
+
+    #[test]
+    fn a_stack_opens_the_count_control_and_places_the_chosen_count() {
+        // Observed 2026-12-01: Enter on a stack of 11 worms opened No. of
+        // Items at 1; Up twice chose 3; Enter put one slot holding 3.
+        let worms = row(9, 4309, 11, false);
+        let rows = vec![row(7, WIND, 1, false), worms];
+        let mut grid = SynthesisGrid::open(rows[0]);
+        grid.open_picker();
+        grid.picker_step(rows.len(), true);
+        grid.picker_confirm(&rows);
+        assert_eq!(grid.help(), (QUANTITY_TITLE, QUANTITY_HELP));
+        let count = grid.quantity.as_mut().expect("count control open");
+        assert_eq!((count.value, count.max), (1, 8));
+        count.up();
+        count.up();
+        grid.quantity_confirm(&rows);
+        assert!(grid.quantity.is_none() && grid.picker.is_none());
+        assert_eq!(grid.slots[0].map(|p| p.count), Some(3));
+        assert_eq!(grid.materials(), [(4309, 9); 3]);
+        assert!(grid.is_placed(9) && grid.selectable(&worms));
+    }
+
+    #[test]
+    fn escape_on_the_count_control_places_nothing_and_returns_to_the_grid() {
+        let rows = vec![row(7, WIND, 1, false), row(9, 4309, 11, false)];
+        let mut grid = SynthesisGrid::open(rows[0]);
+        grid.open_picker();
+        grid.picker_step(rows.len(), true);
+        grid.picker_confirm(&rows);
+        grid.quantity_cancel();
+        assert!(grid.quantity.is_none() && grid.picker.is_none());
+        assert!(grid.slots.iter().all(Option::is_none));
+        assert_eq!(grid.help(), (MENU_TITLE, GRID_HELP));
+    }
+
+    #[test]
+    fn the_count_stops_at_the_units_the_stack_and_the_slots_still_hold() {
+        let rows = vec![row(7, WIND, 1, false), row(9, 4309, 11, false)];
+        let mut grid = SynthesisGrid::open(rows[0]);
+        grid.slots[0] = Some(Placed {
+            index: 9,
+            item_no: 4309,
+            count: 6,
+        });
+        grid.focus = GridFocus::Slot(1);
+        grid.open_picker();
+        grid.picker_step(rows.len(), true);
+        grid.picker_confirm(&rows);
+        let count = grid.quantity.expect("two units still fit");
+        assert_eq!(count.max, 2, "eight slots hold six units already");
+        grid.quantity = None;
+        grid.slots[0].as_mut().unwrap().count = 7;
+        grid.picker_confirm(&rows);
+        assert_eq!(grid.slots[1].map(|p| p.count), Some(1));
+    }
+
+    #[test]
+    fn a_single_unit_places_at_once_without_the_control() {
+        let rows = vec![row(7, WIND, 1, false), row(8, LOG, 1, false)];
+        let mut grid = SynthesisGrid::open(rows[0]);
+        grid.open_picker();
+        grid.picker_step(rows.len(), true);
+        grid.picker_confirm(&rows);
+        assert!(grid.quantity.is_none());
+        assert_eq!(grid.slots[0].map(|p| p.count), Some(1));
     }
 
     #[test]
@@ -1481,6 +1711,7 @@ mod tests {
         grid.slots[0] = Some(Placed {
             index: 8,
             item_no: LOG,
+            count: 1,
         });
         app.world_mut().resource_mut::<SynthesisScreen>().grid = Some(grid);
         if let Some(InputMode::Menu(stack)) = app

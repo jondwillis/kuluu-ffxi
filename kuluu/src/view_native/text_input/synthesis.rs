@@ -21,7 +21,7 @@ use kuluu_render::hud::synthesis::{
 };
 use kuluu_render::{Action, Bindings, InputMode, SceneState};
 use kuluu_session::state::AgentCommand;
-use kuluu_snapshot::{SceneSnapshot, Stage};
+use kuluu_snapshot::{SceneSnapshot, Stage, SynthesisResult};
 
 use super::provider_menu::{NativeProviderMenuSet, ProviderMenuAction};
 use super::{KeyEventStreams, WorldKeyClaims};
@@ -305,9 +305,41 @@ fn apply_actions(
     }
 }
 
+/// Result codes that add a History row (docs/synthesis-observations.md
+/// "Server results"). The other codes end before a product exists.
+const RESULT_SUCCESS: u8 = 0x00;
+const RESULT_FAILED: u8 = 0x01;
+const RESULT_DESYNTHESIS: u8 = 0x0C;
+
+/// The History row an accepted result adds. A success or a desynthesis
+/// success lists its product, and a failure lists the refuse item the server
+/// names, Mangled Mess in the reference. The recipe is the crystal and
+/// materials the result echoes, else the request that was sent.
+fn history_recipe(result: &SynthesisResult, sent: Option<Recipe>) -> Option<Recipe> {
+    let recorded = matches!(
+        result.result,
+        RESULT_SUCCESS | RESULT_FAILED | RESULT_DESYNTHESIS
+    );
+    if !recorded || result.item_no == 0 {
+        return None;
+    }
+    if result.crystal != 0 {
+        return Some(Recipe {
+            product: result.item_no,
+            crystal: result.crystal,
+            materials: result.materials,
+        });
+    }
+    sent.map(|recipe| Recipe {
+        product: result.item_no,
+        ..recipe
+    })
+}
+
 /// Clears what no longer applies: a closed window's selections, all
 /// selections after a zone change or a new character, and the request lock
-/// once its answer arrives. Each new success adds its recipe to History.
+/// once its answer arrives. Each new success, desynthesis success or failure
+/// adds its recipe to History.
 fn track(
     scene: Option<Res<SceneState>>,
     time: Option<Res<Time>>,
@@ -336,22 +368,8 @@ fn track(
         if result.receipt != requests.receipt {
             requests.receipt = result.receipt;
             let sent = requests.pending.take().map(|(recipe, _)| recipe);
-            if result.result == 0 && result.item_no != 0 {
-                let recipe = if result.crystal != 0 {
-                    Some(Recipe {
-                        product: result.item_no,
-                        crystal: result.crystal,
-                        materials: result.materials,
-                    })
-                } else {
-                    sent.map(|recipe| Recipe {
-                        product: result.item_no,
-                        ..recipe
-                    })
-                };
-                if let Some(recipe) = recipe {
-                    record_history(&mut screen.history, recipe);
-                }
+            if let Some(recipe) = history_recipe(&result, sent) {
+                record_history(&mut screen.history, recipe);
             }
         }
     }
@@ -427,8 +445,20 @@ enum GridOutcome {
 
 /// One key in the Synthesis window (docs/synthesis-observations.md "Menu
 /// flow", steps 4 to 8). Escape in the material list returns the hand to its
-/// slot; the reference behaviour there is not observed.
+/// slot; the reference behaviour there is not observed. The count control
+/// takes every key while it is open.
 fn press_grid(grid: &mut SynthesisGrid, rows: &[BagRow], key: NavKey) -> GridOutcome {
+    if let Some(count) = grid.quantity.as_mut() {
+        match key {
+            NavKey::Up => count.up(),
+            NavKey::Down => count.down(),
+            NavKey::Left => count.left(),
+            NavKey::Right => count.right(),
+            NavKey::Confirm => grid.quantity_confirm(rows),
+            NavKey::Cancel => grid.quantity_cancel(),
+        }
+        return GridOutcome::Stay;
+    }
     if grid.picker.is_some() {
         match key {
             NavKey::Up | NavKey::Down => grid.picker_step(rows.len(), key == NavKey::Down),
@@ -972,5 +1002,153 @@ mod tests {
             1,
             "History survives a zone change"
         );
+    }
+
+    const MANGLED_MESS: u16 = 29695;
+    const BRONZE_DAGGER: u16 = 16448;
+    const BRONZE_INGOT: u16 = 649;
+    const LIGHTNING: u16 = 4100;
+
+    fn result(
+        code: u8,
+        item_no: u16,
+        crystal: u16,
+        material: u16,
+        receipt: u64,
+    ) -> SynthesisResult {
+        SynthesisResult {
+            result: code,
+            grade: 0,
+            count: 1,
+            item_no,
+            crystal,
+            materials: [material, 0, 0, 0, 0, 0, 0, 0],
+            receipt,
+        }
+    }
+
+    #[test]
+    fn a_failure_and_a_desynthesis_success_make_history_rows() {
+        let broke = history_recipe(&result(RESULT_FAILED, MANGLED_MESS, WIND, LOG, 1), None);
+        assert_eq!(
+            broke,
+            Some(Recipe {
+                product: MANGLED_MESS,
+                crystal: WIND,
+                materials: [LOG, 0, 0, 0, 0, 0, 0, 0],
+            })
+        );
+        let split = history_recipe(
+            &result(
+                RESULT_DESYNTHESIS,
+                BRONZE_INGOT,
+                LIGHTNING,
+                BRONZE_DAGGER,
+                2,
+            ),
+            None,
+        );
+        assert_eq!(split.map(|recipe| recipe.product), Some(BRONZE_INGOT));
+        // Refusals and an answer without a product add nothing.
+        assert_eq!(history_recipe(&result(3, 0, 0, 0, 3), None), None);
+        assert_eq!(history_recipe(&result(6, 0, 0, 0, 4), None), None);
+        assert_eq!(
+            history_recipe(&result(RESULT_FAILED, 0, WIND, LOG, 5), None),
+            None
+        );
+        // An answer without the echoed recipe falls back to the sent one.
+        let sent = Recipe {
+            product: 0,
+            crystal: WIND,
+            materials: [LOG, 0, 0, 0, 0, 0, 0, 0],
+        };
+        assert_eq!(
+            history_recipe(&result(RESULT_FAILED, MANGLED_MESS, 0, 0, 6), Some(sent))
+                .map(|recipe| (recipe.product, recipe.crystal)),
+            Some((MANGLED_MESS, WIND))
+        );
+    }
+
+    #[test]
+    fn a_break_then_a_success_leave_one_row_that_changes_to_the_product() {
+        let (mut app, _rx) = fixture();
+        let latest = |app: &mut App, answer: SynthesisResult| {
+            app.world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .synthesis_result = Some(answer);
+            app.update();
+            app.world().resource::<SynthesisScreen>().history.clone()
+        };
+        let history = latest(&mut app, result(RESULT_FAILED, MANGLED_MESS, WIND, LOG, 1));
+        assert_eq!(
+            history.iter().map(|r| r.product).collect::<Vec<_>>(),
+            [MANGLED_MESS]
+        );
+        let history = latest(
+            &mut app,
+            result(
+                RESULT_DESYNTHESIS,
+                BRONZE_INGOT,
+                LIGHTNING,
+                BRONZE_DAGGER,
+                2,
+            ),
+        );
+        assert_eq!(
+            history.iter().map(|r| r.product).collect::<Vec<_>>(),
+            [BRONZE_INGOT, MANGLED_MESS],
+            "newest first, one row for each recipe"
+        );
+        let history = latest(&mut app, result(RESULT_SUCCESS, LUMBER, WIND, LOG, 3));
+        assert_eq!(
+            history.iter().map(|r| r.product).collect::<Vec<_>>(),
+            [LUMBER, BRONZE_INGOT],
+            "the success replaces the failure of its recipe and moves to the top"
+        );
+    }
+
+    #[test]
+    fn the_count_control_takes_the_arrow_keys_and_enter_places_the_count() {
+        let rows = vec![
+            BagRow {
+                index: 7,
+                item_no: WIND,
+                quantity: 1,
+                locked: false,
+            },
+            BagRow {
+                index: 9,
+                item_no: 4309,
+                quantity: 11,
+                locked: false,
+            },
+        ];
+        let mut grid = SynthesisGrid::open(rows[0]);
+        press_grid(&mut grid, &rows, NavKey::Confirm);
+        press_grid(&mut grid, &rows, NavKey::Down);
+        press_grid(&mut grid, &rows, NavKey::Confirm);
+        assert!(grid.quantity.is_some());
+        for key in [NavKey::Up, NavKey::Up, NavKey::Up, NavKey::Down] {
+            press_grid(&mut grid, &rows, key);
+        }
+        assert_eq!(grid.quantity.map(|c| c.value), Some(3));
+        press_grid(&mut grid, &rows, NavKey::Left);
+        assert_eq!(
+            grid.quantity.map(|c| c.value),
+            Some(8),
+            "All takes the most that fits"
+        );
+        press_grid(&mut grid, &rows, NavKey::Right);
+        assert_eq!(grid.quantity.map(|c| c.value), Some(1));
+        press_grid(&mut grid, &rows, NavKey::Cancel);
+        assert!(grid.quantity.is_none() && grid.picker.is_none());
+        assert!(grid.materials().is_empty());
+        press_grid(&mut grid, &rows, NavKey::Confirm);
+        press_grid(&mut grid, &rows, NavKey::Down);
+        press_grid(&mut grid, &rows, NavKey::Confirm);
+        press_grid(&mut grid, &rows, NavKey::Up);
+        press_grid(&mut grid, &rows, NavKey::Confirm);
+        assert_eq!(grid.materials(), [(4309, 9), (4309, 9)]);
     }
 }
