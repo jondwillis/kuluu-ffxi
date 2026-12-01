@@ -5308,6 +5308,13 @@ pub enum AgentCommand {
         path: Option<String>,
     },
 
+    /// Queue hex-encoded server-to-client map subpackets, headers included,
+    /// for the next received datagram. Verification only: the session rejects
+    /// it unless `KULUU_INBOUND_INJECTION=1` (see [`crate::inbound_injection`]).
+    InjectInbound {
+        hex: String,
+    },
+
     Chat {
         kind: u8,
         text: String,
