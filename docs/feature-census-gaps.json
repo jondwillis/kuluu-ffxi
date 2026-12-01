@@ -4656,7 +4656,7 @@
     "client_contract": "Only the layout name gmtell is known. Kuluu's custom-menu reply uses a 'GMTELL(name): Question(title): Result (option)' tell body, so GM tell is also the server's custom-menu channel (session/mod.rs:9383). Nothing else is established.",
     "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "Layout gmtell present in docs/feature-census-layout-data.json. | w8 2026-12-01: GM-flagged /tell is an ordinary Tell line in both clients (row matched). The gmtell window needs another trigger, likely a GM call reply; find its caller in the recomp source."
+   "evidence": "Layout gmtell present in docs/feature-census-layout-data.json. | w8 2026-12-01: GM-flagged /tell is an ordinary Tell line in both clients (row matched). The gmtell window needs another trigger, likely a GM call reply; find its caller in the recomp source. | Trigger found 2026-12-01 (docs/speaker-gmtell-trigger-research-20261201.md): gmtell is a GM multiple-choice prompt opened by s2c 0x017 kind 0x0C (title plus up to 8 choices, 4-slot queue, automatic 0x0B6 replies). Next: paired trial with GM !menu and printToPlayer(...,12,...)."
   },
   {
    "family": "help-desk",
@@ -10323,7 +10323,7 @@
     "client_contract": "Chat-display body f_10129090_body (funcs_020.c): when the line attribute byte (+0x2a) equals 2 the line goes to virtual slot 0x48 of the window objects at 0x1057938c (spoolmsg) and 0x10579390 (splmsg2); open f_10138260/f_10138300, close f_101382b0/f_10138350, and f_10163070 closes on fulllog; meaning of attribute 2 not decoded.",
     "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "docs/feature-census-discovery-audit.json layout.spoolmsg and layout.splmsg2. | w8 2026-12-01: no spoolmsg/splmsg2 window for Say, Shout or Tell with the log in the default bar or covered by the full log; the trigger is unknown. Next: find the layout's caller in the recomp source."
+   "evidence": "docs/feature-census-discovery-audit.json layout.spoolmsg and layout.splmsg2. | w8 2026-12-01: no spoolmsg/splmsg2 window for Say, Shout or Tell with the log in the default bar or covered by the full log; the trigger is unknown. Next: find the layout's caller in the recomp source. | Trigger found 2026-12-01 (docs/speaker-gmtell-trigger-research-20261201.md): a line on a channel set to Hold in Config > Chat Filters opens spoolmsg (log 1) and splmsg2 (log 2). Next: paired trial with Say/Shout/Tell on Hold, partner speaks; restore the filters afterwards."
   },
   {
    "family": "lobby",
