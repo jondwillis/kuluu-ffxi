@@ -3573,7 +3573,7 @@
    "owner_bead": "kuluu-next-vxne.14",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "yes: third-party combat needs two characters",
@@ -3583,7 +3583,11 @@
     "client_contract": "No new static fact beyond the Bead.",
     "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "Row 'config: Font Colors > For Others > HP/MP others lose recolors the player's outgoing melee hit' (matched) covers one mapping."
+   "evidence": "docs/config-client-local-paired-observations-20261201.json",
+   "scorecard_rows": [
+    "config: Config > Font Colors: For Self and For Others Beneficial effects rows recolor 'gains the effect of' lines by actor (modes 101 and 111)",
+    "config: Font Colors defaults: 'No effect on' self line is white and the other player's line is pale yellow"
+   ]
   },
   {
    "family": "config",
@@ -3602,7 +3606,8 @@
     "kuluu_state": "absent: field only (global.rs)",
     "provider": "client-local",
     "client_contract": "The Bead already holds the strongest evidence: guard mode 0 and a dictionary handle. Nothing stronger is available statically.",
-    "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open: both clients show the words unmasked with the filter ON; the reference host DicFilter is a stub, so no retail masking can be observed. Next: original-binary route (kuluu-next-vxne.9.4)."
    },
    "evidence": "Row 'Config page Global opens with reference fields' covers fields only. A local retail Viewer vulgar2.dic was found and hashed; its version and successful reference loading remain unqualified. See kuluu-next-vxne.9.4. An isolated dictionary-present/absent trace supports successful vulgar2.dic loading, but the pinned reference host implements DicFilter as a stub, so it cannot establish original filtering behavior. An identified original-binary or independent observable route remains required. See kuluu-next-vxne.9.4. Read-only binary research identified the retail Viewer module and shifted original dictionary slots; their processing code exists, but no filtered-string result or client ON/OFF routing is established. See kuluu-next-vxne.9.4. Isolated emulation of identified retail Viewer slots with the hashed dictionary showed case-insensitive masking for one controlled term and unchanged controls, including a null-handle case. This is function-level evidence only; client ON/OFF routing and parity remain open. See kuluu-next-vxne.9.4 and artifacts/survey-unch94-filter. Original November client wrapper and option callback were identified; controlled emulation shows filtering is invoked only for stored mode zero with a non-null dictionary handle. Visible ON/OFF mapping and affected chat directions remain unverified. See kuluu-next-vxne.9.4. Normal reference Config ON → OFF → ON mapped to original guard mode 0 → 1 → 0 and dictionary handle present → null → present in isolated read-only memory checks. The host filter remains a stub, so visible masking and chat directions are still unverified. See kuluu-next-vxne.9.4. In the stubbed host, local /echo made no filter-slot call; self-tell made one with ON, none OFF and one after ON restored. A self-tell combines sending and receiving, so direction is unresolved. Controlled original-code emulation additionally tested punctuation, spacing, repeated words and full-width cases. See kuluu-next-vxne.9.4."
   },
@@ -3723,7 +3728,7 @@
     "provider": "reachable",
     "client_contract": "Party Icon Display is option 194, ON=1. It is read by the party-list draw routine 0x10229950, which also checks Icon Type (option 0x99 bit 2), and by a slash handler at 0x1007eae0. Timer Display is option 195. The 2026-11-29 paired trial in the Bead shows a lower-left selected-member status panel that toggles with the option.",
     "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "stays open: not attempted (docs/social-leftovers-paired-observations-20261201.json)"
+    "survey_2026_12_01": "open: ON re-trial shows the reference lower-left member panel and no Kuluu panel (existing row, kuluu-next-vxne.31). OFF not re-captured this session."
    },
    "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case party-icon-display: toggle lines matched; the visible ON/OFF effect was not located in the reference frames although xi.game.party_icons holds member effect ids. Paired direct Config ON/OFF/ON observation and Kuluu missing panel recorded in kuluu-next-vxne.20; expiry and target switching remain open.",
    "scorecard_rows": [
@@ -3749,7 +3754,7 @@
     "client_contract": "No new static fact.",
     "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "trial_pass": "2026-11-30 partial: Status icons under Type 1 (no status effect available to Shadecheck), peer effects, Kuluu target marker under Type 1.",
-    "survey_2026_12_01": "stay open: self status icon strip scored as a row (Type 1 and 2 identical in both clients); Kuluu target marker under Type 1 and peer effects unobserved (docs/config-command-leftovers-paired-observations-20261201.json)"
+    "survey_2026_12_01": "open: not repeated; see earlier 20261201 doc for the scored status strip. Target marker and peer effects need a mob or AoE fixture."
    },
    "evidence": "Magic and Abilities lists classified: 'config: Config > Misc.: Icon Type 1 replaces Magic and Abilities list icons with generic icons' (different/needs-fix, kuluu-next-vxne.27). Missing: Items list, status icons and target marker under Type 1 were not captured. Paired sampled item, self-effect and NPC target setting effects match; peer effects and unsampled menus remain open. See kuluu-next-vxne.9.2.1. Peer Haste comparison is blocked by the existing missing member-effect panel; receipt remains unqualified. See kuluu-next-vxne.9.2.1 and .31.",
    "scorecard_rows": [
@@ -3820,7 +3825,7 @@
     "provider": "client-local",
     "client_contract": "With ON, two target-colour paths set render-state bits 0x600 on the targeted actor's model when the target colour is not the default 0xe0d04040. A third consumer, 0x1008f360, adds a position effect for category-2 actors. This fits the observed brighter active subtarget (static plus the prior observation; model-highlight reading is inference).",
     "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "stay open: Config help line reads 'Display a visual effect on targets effected by the target, subtarget, and area of effect cursors.' Hard-target frames on a wandering mob were not separable; needs a subtarget or area-of-effect cast on a mob (staged mob must stay in view) (docs/config-command-leftovers-paired-observations-20261201.json)"
+    "survey_2026_12_01": "open: not attempted (needs a subtarget or AoE cast on a mob; the trial DB has no field mobs)."
    },
    "evidence": "For self Cure <stpc>, the pinned reference visibly brightened the active subtarget with Target Expressions ON and not OFF; the blue subtarget remained. Kuluu captures suggest no brightness toggle, but binary source identity, reference live FX and temporal sampling remain unqualified. See kuluu-next-vxne.23.1 for captures and next check. NPC and monster target cases remain open."
   },
@@ -3841,7 +3846,8 @@
     "kuluu_state": "partial: config_pages/term_filter.rs exists (TermFilterPlugin)",
     "provider": "client-local",
     "client_contract": "Inference: the client masks names and chat from its dictionary. The Bead places this key in Misc. 2, so the gap's 'Misc. 4' label looks wrong.",
-    "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "partial: help lines and default scored as a matched row; the filtering effect needs a prohibited.txt the reference can find. Tried five locations; none found. Next: identify the guest base path (trace or control Lua) then pair a chat line with a test term. See kuluu-next-vxne.9.3 comment."
    },
    "evidence": "Not run: the retrial:config lease was held by survey-8409-c for this whole session, and session time ran out after the social cases."
   },
@@ -3862,7 +3868,8 @@
     "kuluu_state": "absent: Switch::FurnishingCameraCollision stored (client_options.rs); camera.rs has no furnishing collider",
     "provider": "reachable",
     "client_contract": "With ON, the camera collision routine 0x1016c7a0 adds a furnishing-geometry test and clamp after the zone-grid test, when the housing manager exists. With OFF it skips only that test, so room walls still collide. A slash handler at 0x1007e9b0 toggles the same bit (static).",
-    "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open: blocked, Kuluu cannot place or list furniture; next route in case furniture-camera-collision."
    },
    "evidence": "not run: retrial:config was held by survey-8409-m during this session. Resume: furnished Mog House (reference Layout), toggle the option on both and frame the camera into furniture."
   },
@@ -3885,7 +3892,7 @@
     "client_contract": "The throttle is frame-count based, so it scales with host FPS. Each actor has a phase slot 0..3 (+0x9fc) that staggers updates. Some actors are exempt: vfunc tests +0x34c/+0x358 and helper 0x10084370 (static; exempt set unresolved).",
     "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "trial_pass": "2026-11-30 untouched: Cadence trace (120 consecutive frames per setting on walking actors) not run (budget). The reference fixture shows the slider at Max.",
-    "survey_2026_12_01": "stay open: not attempted this session (needs a 120-frame cadence trace per setting) (docs/config-command-leftovers-paired-observations-20261201.json)"
+    "survey_2026_12_01": "open: not run; needs per-frame sampling that screenshots cannot give (see case animation-frame-rate)."
    },
    "evidence": "Not run in this trial: needs --graphics-profile saved and a cadence trace on both clients."
   },
