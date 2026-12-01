@@ -7510,7 +7510,7 @@
    "owner_bead": "kuluu-next-f6s0.27.13",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "npc-minigames",
     "reachable_on_xi_trial": "yes: Mileon.lua (Rabao); Norg counterpart per basis.",
@@ -7520,7 +7520,17 @@
     "client_contract": "Talk gives startEvent(100, gil). Update with option 0 and gil >= 100 returns (4, d6 roll, 0, newTotal). Finish charges 100 gil. At total >= 400, exact 400 gives an exact message and a random rock; 401-402 gives a close message and a cluster; any total >= 400 gives +10000 gil and a tally reset. Already played today gives LUCKY_ROLL_GAMEOVER. Norg Repat.lua is the counterpart (not read).",
     "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "Mileon messages 10331-10344."
+   "evidence": "docs/npc-minigames-paired-observations-20261201.json",
+   "scorecard_rows": [
+    "npc: Lucky Roll: Play with under 100 gil is refused with the fee line",
+    "npc: Lucky Roll: Play states the roll and the shared running total",
+    "npc: Lucky Roll: the event ends on its last line and charges 100 gil at once",
+    "npc: Lucky Roll: a total of 400 or more pays 10000 gil with the congratulation line",
+    "npc: Lucky Roll: a total of 401 or 402 adds a cluster prize with its own line",
+    "npc: Lucky Roll: a total of exactly 400 announces the bonus prize",
+    "npc: Lucky Roll: a total under 400 ends with the come-back-tomorrow line",
+    "npc: Lucky Roll: a second visit on the same day gets the come-back-tomorrow line"
+   ]
   },
   {
    "family": "content",
@@ -7539,7 +7549,8 @@
     "kuluu_state": "absent",
     "provider": "no-provider",
     "client_contract": "Messages 9606 and 9626-9629 in fid 6665; fee is area-specific (retail, SE 2007 update).",
-    "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open (xi-trial publishes three Lower Jeuno Game Table NPCs but Game_Table.lua onTrigger is an empty TODO; both clients show nothing after Enter on the table, vr3-talk2; next route: synthetic provider event overlay on Game_Table (docs/synthetic-provider.md, registry gap already listed as event-overlay) replaying the original rules and table events from Lower Jeuno fid 6665 messages 9606 and 9626-9629; event ids still to be read from the pinned DAT; the synthetic server was not started)"
    },
    "evidence": "Square Enix March 2007 update; Lower Jeuno fid 6665."
   },
@@ -7560,7 +7571,8 @@
     "kuluu_state": "absent",
     "provider": "no-provider",
     "client_contract": "Pinned Lower Jeuno fid 6665 messages 9613 and 9627-9629 identify the actions; turn ownership is multiplayer server state. No LSB flow exists to read.",
-    "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open (same unimplemented Game_Table; turn ownership is multiplayer server state, so the synthetic provider needs a scripted two-participant table simulation or a recorded event-and-packet replay; not producible from one event; observation vr3-talk2 shows no response in either client)"
    },
    "evidence": "Square Enix March 2007 update; Lower Jeuno fid 6665."
   },
@@ -7892,7 +7904,8 @@
     "provider": "reachable-with-staging",
     "client_contract": "Key trade starts KEY_TRADE (tradeID, dial); a full bag gives FULL_INV. The anniversary key is just returned (table TODO).",
     "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "split_recommended": "key redemption is reachable (KEY_TRADE); item-for-tally has no LSB provider"
+    "split_recommended": "key redemption is reachable (KEY_TRADE); item-for-tally has no LSB provider",
+    "survey_2026_12_01": "open (key 8973 can be staged with !additem and KEY_TRADE is implemented in gobbie_mystery_box.lua, but the Items-menu trade route on the NPC was not completed on either client; item-for-tally onTrade is a TODO with no LSB provider, so that half needs a synthetic provider event overlay; tracked in kuluu-next-f6s0.27.14.2)"
    },
    "evidence": "artifacts/gobbie-box-568a/trial.json."
   },
@@ -7905,7 +7918,7 @@
    "owner_bead": "kuluu-next-f6s0.27.14",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "npc-minigames",
     "reachable_on_xi_trial": "yes: Habitox.lua, Bountibox.lua, Mystrix.lua; globals/gobbie_mystery_box.lua; ENABLE_DAILY_TALLY = 1, GOBBIE_BOX_MIN_AGE = 45.",
@@ -7915,7 +7928,13 @@
     "client_contract": "onTrigger events: INTRO (new), HOLDING_ITEM, DEFAULT with args (4 dial-used bits, 0, 0, hideOptionFlags, tally). Spin reply carries the item, and the finish option exits.",
     "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "Bounded Dial 1 trial: both clients showed the announcement, song, reward and refreshed dial list; 50 tally fell to 40 and each inventory gained one material. Reference live FX and Kuluu source identity remain unqualified; Kuluu spin motion and receipt order were not sampled. Full-inventory and held-prize branches remain open. See kuluu-next-f6s0.27.14 and artifacts/gobbie-uncharted95."
+   "evidence": "docs/npc-minigames-paired-observations-20261201.json",
+   "scorecard_rows": [
+    "npc: Gobbie Mystery Box: Dial 1 spends 10 tally, announces the prize and shows its receipt",
+    "npc: Gobbie Mystery Box: a full bag at prize time ends the event with the cannot-obtain line",
+    "npc: Gobbie Mystery Box: talking again with a held prize and a full bag repeats the safekeeping line",
+    "npc: Gobbie Mystery Box: talking again with a free slot hands over the held prize"
+   ]
   },
   {
    "family": "npc",
@@ -7934,7 +7953,8 @@
     "kuluu_state": "absent",
     "provider": "reachable-with-staging",
     "client_contract": "Used-bit flags are args 1-4 of the DEFAULT event, and the client greys used dials. Campaign dials such as the #FES festival dial have no key mapping in LSB keyToDial.",
-    "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open (used-dial bit paired: label different via kuluu-next-f6s0.27.14.1, refusal matched; daily tally rollover needs a server-clock lease and campaign or anniversary dials need an identified active campaign; tracked in kuluu-next-f6s0.27.14.2)"
    },
    "evidence": "artifacts/gobbie-box-568a/trial.json."
   },
