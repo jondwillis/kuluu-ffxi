@@ -19617,6 +19617,84 @@
    "reason": "synthetic provider (not LSB-produced behaviour): fixture shamis-trove-talk-451-453; chests revealed with server-side !exec setStatus(0). Reference plays event 451 with no visible text and ends it with option 0 (outgoing 0x05B) after about 7.4 s. Kuluu opens the coffer lid, stalls at op 0x43 after about 5.6 s with 'server did not answer', cancels with EVENT_CANCELLED_END_PARA and prints a Cutscene error line.",
    "identity": "november",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence: a full bag blocks the bonus item and prints the unable-to-receive line",
+   "status": "different",
+   "evidence": "docs/events-quests-paired-observations-20261201.json; docs/events-quests-paired-observations-20261201.json case roe-blocked-reward",
+   "reason": "Reference prints 'Unable to receive special bonus. Make room in your inventory and receive your reward from the Records of Eminence menu.' when the reward item does not fit; Kuluu printed no line in the same trigger. Bag fullness on the Kuluu side was approximate. Re-trial with an exactly full Kuluu bag (Kuluu staging used bag 55 holding 56 items).",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-0x8c.5"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence: first completion with an item reward prints the special-bonus line naming the item",
+   "status": "matched",
+   "evidence": "docs/events-quests-paired-observations-20261201.json; docs/events-quests-paired-observations-20261201.json case roe-blocked-reward",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.21"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Unity > Ranking Info: Ranking Results and Partial Ranking Results lists",
+   "status": "missing",
+   "evidence": "docs/events-quests-paired-observations-20261201.json; docs/events-quests-paired-observations-20261201.json case unity-ranking",
+   "reason": "Reference opens Ranking Information with two paged lists of rank, Unity name and points; Kuluu opens no Unity submenu, so no ranking page exists.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.21.6"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Change Jobs: a job unlocked by the server appears with its level on the next list open",
+   "status": "matched",
+   "evidence": "docs/events-quests-paired-observations-20261201.json; docs/events-quests-paired-observations-20261201.json case job-unlock",
+   "identity": "november",
+   "bead": "kuluu-next-v3fs"
+  },
+  {
+   "family": "npc",
+   "scenario": "Dialogue interrupted: a zone change ends an open NPC event dialogue",
+   "status": "matched",
+   "evidence": "docs/events-quests-paired-observations-20261201.json; docs/events-quests-paired-observations-20261201.json case dialogue-interrupts",
+   "identity": "november",
+   "bead": "kuluu-next-yxn4"
+  },
+  {
+   "family": "npc",
+   "scenario": "Dialogue interrupted: a hit-point loss leaves an open NPC event dialogue open",
+   "status": "matched",
+   "evidence": "docs/events-quests-paired-observations-20261201.json; docs/events-quests-paired-observations-20261201.json case dialogue-interrupts",
+   "identity": "november",
+   "bead": "kuluu-next-yxn4"
+  },
+  {
+   "family": "npc",
+   "scenario": "Najjar: first talk story pages and shorter repeat talk",
+   "status": "matched",
+   "evidence": "docs/events-quests-paired-observations-20261201.json; docs/events-quests-paired-observations-20261201.json case repeat-greeting-najjar",
+   "identity": "november",
+   "bead": "kuluu-next-yxn4"
+  },
+  {
+   "family": "npc",
+   "scenario": "Chocobo trainer Hantileon without a chocobo: trade-an-egg greeting",
+   "status": "matched",
+   "evidence": "docs/events-quests-paired-observations-20261201.json; docs/events-quests-paired-observations-20261201.json case chocobo-trainer-greeting",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.7"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo Circuit grandstand: spectator race event with commentary and result lines",
+   "status": "missing",
+   "evidence": "docs/events-quests-paired-observations-20261201.json; docs/events-quests-paired-observations-20261201.json case circuit-spectator",
+   "reason": "Reference starts event 210 at race start with the announcer close-up, the race scene, commentary and the finishing order with the per-quill winnings line; Kuluu shows nothing for the whole race window.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.5.1"
   }
  ]
 }

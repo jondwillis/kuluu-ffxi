@@ -2436,7 +2436,8 @@
     "kuluu_state": "absent for racing packets (no decoder for 0x069/0x073/0x074/0x09B); generic event path only",
     "provider": "reachable",
     "client_contract": "S2C 0x069/0x073/0x074 and C2S 0x09B carry the race state (LSB packet headers). The event 210 option sequence 5/274/530/17/-5 is the server's expectation of the client (inference).",
-    "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "partial: spectator result observed in the reference and missing in Kuluu (f6s0.27.5.1); race card and entry already paired (docs/events-quests-paired-observations-20261201.json)"
    },
    "evidence": "No scorecard row covers this workflow. Paired Ilsoire no-pass grandstand quote and decline match in a directly staged UI fixture. Paid/pass entry and spectator result remain open. See kuluu-next-f6s0.27.5 and artifacts/grandstand94. Paid Ilsoire admission deducts 50 gil and reaches the same destination in both staged fixtures. Pass, insufficient funds and spectator result remain open. See artifacts/grandstand-paid94. Paired no-pass zero-gil admission refusal also matches; pass and spectator result remain open. See artifacts/grandstand-poor94.",
    "scorecard_rows": [
@@ -2463,7 +2464,8 @@
     "kuluu_state": "absent for 0x073/0x09B; that explains the missing odds matrix",
     "provider": "reachable",
     "client_contract": "C2S 0x09B (kind 1 = odds) is answered by S2C 0x073 {SlotIndex, Ident=(grade<<18)|raceNo, pad, Odds[28]} (LSB 0x073_chocobo_toteboard.h, citing atom0s XiPackets). Countdowns follow the schedule constants above.",
-    "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "not run: wager and settlement not reached in this session (docs/events-quests-paired-observations-20261201.json)"
    },
    "evidence": "No scorecard row covers this workflow. Paired open counter first three options match, but Kuluu omits the entrant card. The reference capture came from its control port; the nearby Kuluu character accounts for the visible other nameplate. Staged interior geometry was absent; wagering and settlement remain open. See kuluu-next-f6s0.27.45 and artifacts/chocobet-open94. Paired toteboard shows an odds matrix and countdowns in the reference but none in Kuluu; no wager or settlement was tested. See kuluu-next-f6s0.27.46 and artifacts/chocobet-tote94.",
    "scorecard_rows": [
@@ -2510,7 +2512,8 @@
     "kuluu_state": "absent beyond generic event dialog",
     "provider": "reachable",
     "client_contract": "The server event VM replays retail captures (event_vm.lua). Menu and report text come from the pinned event tables; layout is not yet decoded.",
-    "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "partial: trainer greeting paired and matched; egg trade, stable clerk and care plan not reached (docs/events-quests-paired-observations-20261201.json)"
    },
    "evidence": "No scorecard row covers this workflow."
   },
@@ -5055,7 +5058,8 @@
     "kuluu_state": "partial: mog_house_menu.rs grid",
     "provider": "reachable-with-staging",
     "client_contract": "Unlocked jobs come from the job flags in the character packets; cells show ??? until set (inference).",
-    "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "paired: unlock transition matched; grid presentation stays with existing Change Jobs rows (docs/events-quests-paired-observations-20261201.json)"
    },
    "evidence": "mog-house: Change Jobs grid row covers the grid, not the unlock transition."
   },
@@ -5521,7 +5525,8 @@
     "kuluu_state": "partial: generic event path only",
     "provider": "reachable",
     "client_contract": "Unknown; needs a trial to see whether the dialog closes on damage, logout countdown or zone packet.",
-    "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "partial: zone change and HP loss paired and matched; reference refuses injected /logout during an event, Kuluu typed path not comparable; real combat damage not tested (docs/events-quests-paired-observations-20261201.json)"
    },
    "evidence": "No row."
   },
@@ -5564,7 +5569,8 @@
     "kuluu_state": "partial: generic event path only",
     "provider": "reachable",
     "client_contract": "Inference: the greyed rows come from the event menu parameters.",
-    "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "partial: repeat greeting paired and matched (Najjar); disabled answer rows not found (docs/events-quests-paired-observations-20261201.json)"
    },
    "evidence": "No row."
   },
@@ -5860,7 +5866,8 @@
     "kuluu_state": "absent as a feature: no s2c 0x111/0x112 decode; progress lines only via the generic battle-message path (kuluu-session, ffxi-proto)",
     "provider": "reachable-with-staging",
     "client_contract": "Success emits 690 complete, first-time vs repeat sparks lines, bonus item line, and 691 'may be repeated, can be cancelled' for repeat records. Blocked reward emits 695 and the reward stays claimable from the RoE menu (LSB scripts/globals/roe.lua; msg ids vendor/server/scripts/enum/msg.lua:379-384; string-table ids on pinned 30261102_0 must be matched separately). Repeat sparks and repeat line already matched in survey-8409-n; completion line is missing in Kuluu (0x8c.5).",
-    "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "partial: blocked-reward line differs (needs-fix) and special-bonus line matched; repeat-completion branch already matched in earlier rows; Kuluu bag fullness approximate (docs/events-quests-paired-observations-20261201.json)"
    },
    "evidence": "No row for repeat or blocked reward."
   },
@@ -5882,7 +5889,8 @@
     "provider": "reachable-with-staging",
     "client_contract": "Status > Unity sends c2s 0x116 (Kind 0 and 1) and renders from s2c 0x110 plus 0x063 replies. c2s 0x118 toggles Unity chat membership, and chat channel = leader id (LSB 0x116/0x118/0x063/0x110 cpp, unitychat.cpp; inference for the client side). LSB's 0x063 'last finalized' timestamp is a placeholder, so that text cannot match retail.",
     "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "split_recommended": "ranking and chat toggle use 0x110/0x063/0x118; Unity search has no map-server provider"
+    "split_recommended": "ranking and chat toggle use 0x110/0x063/0x118; Unity search has no map-server provider",
+    "survey_2026_12_01": "partial: reference ranking lists observed and Kuluu missing (f6s0.21.6); Unity search and chat toggle not run (docs/events-quests-paired-observations-20261201.json)"
    },
    "evidence": "Member menu row covers rows only."
   },
@@ -6893,7 +6901,8 @@
     "kuluu_state": "partial: kuluu-render/src/transport.rs, kuluu-session/src/session/event_transport.rs. Berth entry and the ashore event are uncovered.",
     "provider": "reachable",
     "client_contract": "Event 10024 param 0 is seconds, floor(2.4 * ((VanadielHour mod 6) * 60 + minute)). Boarding is pass-gated and tied to the docked window. The C++ caller and the dock-announcement text ids were not read.",
-    "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "not run: infrastructure outage consumed the session (docs/events-quests-paired-observations-20261201.json)"
    },
    "scorecard_rows": [
     "transport: Port Jeuno walk from staged Avijit landing to quay edge on foot"
@@ -7671,7 +7680,8 @@
     "kuluu_state": "partial: generic event text plus the transport owners (kuluu-render/src/transport.rs, kuluu-session/src/session/event_transport.rs)",
     "provider": "reachable-with-staging",
     "client_contract": "Texts are zone 232 strings 7928-7929, Port Bastok 7238-7239 and Port Windurst 3574-3576 (existing evidence). Whether the unit comes from the event param or the text is the open comparison.",
-    "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "not run: infrastructure outage consumed the session (docs/events-quests-paired-observations-20261201.json)"
    }
   },
   {
@@ -7691,7 +7701,8 @@
     "kuluu_state": "partial (same owners as above)",
     "provider": "reachable",
     "client_contract": "Text DATs 6470/6473 and Nashmau 10494-10495 are the client text (existing evidence). The ship-timekeeper variant uses messageSpecial with earthMins = ceil(diff/25) and the arriving wording when diff is under 30 Vana'diel minutes.",
-    "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "not run: infrastructure outage consumed the session (docs/events-quests-paired-observations-20261201.json)"
    },
    "evidence": "DATs 6470/6473; Nashmau 10494-10495."
   },
@@ -9720,7 +9731,8 @@
     "kuluu_state": "absent",
     "provider": "reachable-with-staging",
     "client_contract": "Feed is a trainer Trade followed by a feed event. The reply carries the item or 10, glow, a refused item or -1 when overfed, and the hunger rank. The 25 percent chance is an LSB choice; the retail rate is unverified.",
-    "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "not run: needs a reared chocobo with an ability and the feed trade, not reached (docs/events-quests-paired-observations-20261201.json)"
    }
   },
   {

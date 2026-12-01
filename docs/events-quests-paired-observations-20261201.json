@@ -1,0 +1,296 @@
+{
+ "title": "Events, quests, chocobo and transport survey (partial)",
+ "date": "2026-12-01",
+ "actor": "survey-c8a2-wv",
+ "identities": {
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "profile": "baseline",
+   "port": 54341,
+   "account": "sv4ref1114",
+   "character": "Surveyfour (15)"
+  },
+  "kuluu": {
+   "exe": "/Volumes/Kuluu/src/kuluu-503c-t1/target/debug/kuluu",
+   "sha256": "3167e954a066e1dcb41012585bde2f778ca4ad5e129170f1aa3ecf049366a48c",
+   "commit": "22d82199",
+   "account": "sv4nat1114",
+   "character": "Surveyfoun (16)",
+   "profile": "baseline menu, minimal-ui 30 FPS, hidden 1280x720"
+  }
+ },
+ "fixture": {
+  "characters": "Surveyfour (15, sv4ref1114, reference) and Surveyfoun (16, sv4nat1114, Kuluu), Southern San d'Oria, gmlevel 5, unity_leader=1",
+  "snapshot": "artifacts/survey-c8a2/wv/fixture/before.sql",
+  "restore": "artifacts/survey-c8a2/wv/fixture/restore.sql",
+  "proof": "restore applied, redumped to fixture/restored.sql, cmp restored.sql before.sql identical, accounts_sessions empty",
+  "mutations": "setbag 40/80 (ref) and 50/55/80 (Kuluu), RoE records 932/933/934 completed, UnderOathCS 1->2, BRD unlocked (char_jobs.unlocked 16769663 -> 16770687), delHP, many zone moves; all reverted by the SQL restore",
+  "server_memory": "none changed; no server-clock lease used (no !addtime issued)",
+  "infrastructure": "Trial stack disturbed 15:52Z to 16:34Z (stale OrbStack UDP forward, map watchdog crashes under host load, lobby forward loop); coordinator recreated map and connect containers. Live trials started about 16:50Z after those fixes."
+ },
+ "method_notes": [
+  "GM lines must stay under about 120 characters; longer lines are truncated by the client and fail to parse.",
+  "Reference r.py chat sends the line directly; '!' commands run. Typed Enter while a target is set interacts with the target instead of opening chat.",
+  "Reference target control (rtarget.py index) works even though it echoes a constant index; verify with the Target box.",
+  "Two characters on one spot make Tab/Enter pick the other player; move one with !zone 231 or a separate position.",
+  "GM !pos with coordinates applies after a delay of several seconds.",
+  "The Chocobo Circuit race schedule uses real system time (900 s slot, start at second 359), not Vana'diel time, so no server-clock lease is needed for spectating.",
+  "Reference host capacity gate (host_capacity.py) can queue launches for minutes under load."
+ ],
+ "cases": [
+  {
+   "id": "roe-blocked-reward",
+   "gap": "Records of Eminence: repeatable objective and blocked rewards",
+   "fixture": "record 932 (item reward Cipher of Valaineral) for the reference; record 934 for Kuluu because 932 was already completed on char 16; reference bag size 40 with 40 items, Kuluu bag size 55 with 56 items",
+   "inputs": [
+    "!setbag 40; !exec xi.roe.onRecordTrigger(player,932,{progress=0})",
+    "!setbag 80; !exec xi.roe.onRecordTrigger(player,932,{progress=1,claim=true})",
+    "Kuluu: same with record 934 (and 933 for the accepted path)"
+   ],
+   "reference": "Full bag: 'Unable to receive special bonus. Make room in your inventory and receive your reward from the Records of Eminence menu.' and nothing else. After making room and claiming: completion line, first-time sparks line (300 for a total of 1500), 'gains 300 limit points', and 'As a special bonus for your valiant efforts, you have been awarded a cipher of Valaineral's alter ego!'.",
+   "kuluu": "Record 934 with the bag over capacity printed no line at all. Accepted path (933): sparks, limit points and the same special-bonus line (item name in the item colour) appear; the completion line is absent (existing row).",
+   "frames": {
+    "reference": [
+     "artifacts/survey-c8a2/wv/ref/roe1.png",
+     "artifacts/survey-c8a2/wv/ref/roe2.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-c8a2/wv/kuluu/roeK4c.png",
+     "artifacts/survey-c8a2/wv/kuluu/roeK5c.png"
+    ]
+   },
+   "outcome": "blocked-reward line missing (needs-fix); special-bonus item line matched",
+   "uncertainty": "Kuluu bag fullness was not exact: LSB accepted a 56th item at bag size 55, so the server may have granted the item instead of blocking. The absence of any line stands, but a re-trial with an exactly full bag is advisable."
+  },
+  {
+   "id": "unity-ranking",
+   "gap": "Unity: ranking, Unity search and member chat status",
+   "inputs": [
+    "Main menu (minus) > Status > down x8 > Unity",
+    "Unity Info / Ranking Info / Unity Lists; Ranking Info > Ranking Results; Partial Ranking Results"
+   ],
+   "reference": "Status > Unity opens a three-row submenu (help 'Display information about your Unity.', box 'Unity Points 300/99999'). Ranking Info opens 'Ranking Information' with Ranking Results and Partial Ranking Results. Ranking Results is a paged list: 1 Pieuje 1pt, then 2 Ayame, Invincible Shield, Apururu, Maat, Aldo, Jakoh Wahcondalo, Naja Salaheem at 0pt. Partial Ranking Results: 1 Pieuje 1pt, 1 Ayame 1pt, then rank 3 for the rest at 0pt.",
+   "kuluu": "The Unity row is selected (help 'Display a list of items related to Unity Concord.') and Enter opens nothing; no points box.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-c8a2/wv/ref/u5.png",
+     "artifacts/survey-c8a2/wv/ref/u6.png",
+     "artifacts/survey-c8a2/wv/ref/u7.png",
+     "artifacts/survey-c8a2/wv/ref/u8.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-c8a2/wv/kuluu/un4.png",
+     "artifacts/survey-c8a2/wv/kuluu/un5.png"
+    ]
+   },
+   "outcome": "ranking lists missing in Kuluu (needs-fix, bead kuluu-next-f6s0.21.6); Unity search and the chat toggle are not part of this pass (chat toggle already has row zdd.32.32)"
+  },
+  {
+   "id": "job-unlock",
+   "gap": "Job unlock and advanced job quest grants the job in Change Jobs",
+   "fixture": "Mhaura Nomad Moogle; BRD locked (char_jobs.unlocked bit 10 clear); player:unlockJob(10) through !exec (the quest scripts call the same method)",
+   "inputs": [
+    "Nomad Moogle > Change Jobs > Main Job: capture",
+    "!exec player:unlockJob(10)",
+    "reopen Main Job: capture"
+   ],
+   "reference": "Before: the Bard cell reads ???. After the same session reopens the list the cell reads 'Bard L.1' (no relog needed).",
+   "kuluu": "Before: the list has no Bard row (unlocked jobs only: Red Mage, Thief, Beastmaster). After: 'Bard Lv.1' appears between Beastmaster and Ninja without relog.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-c8a2/wv/ref/j2.png",
+     "artifacts/survey-c8a2/wv/ref/j4.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-c8a2/wv/kuluu/kj3c.png",
+     "artifacts/survey-c8a2/wv/kuluu/kj5c.png"
+    ]
+   },
+   "outcome": "unlock transition matched (job appears with level without relog); the grid and ??? cell presentation stays with existing Change Jobs rows (kuluu-next-f6s0.24.2)"
+  },
+  {
+   "id": "dialogue-interrupts",
+   "gap": "Dialogue interrupted by combat, logout or zoning",
+   "inputs": [
+    "!exec player:startEvent(17) in Southern San d'Oria (Najjar text event, advance marker visible)",
+    "a: !exec player:delHP(100)",
+    "b: /logout",
+    "c: !zone 231"
+   ],
+   "reference": "a: HP 352 to 252, the event stays open and Enter advances to the next page. b: injected '/logout' is refused with 'You cannot use that command at this time.' and the event stays open. c: the event ends with the zone change; no stray text.",
+   "kuluu": "a: same, the event line keeps its advance marker and Enter advances. b: not comparable, typing '/' then Enter through the key drive advanced the event instead of submitting the command. c: the event closes, input mode returns to world.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-c8a2/wv/ref/e1.png",
+     "artifacts/survey-c8a2/wv/ref/e23.png",
+     "artifacts/survey-c8a2/wv/ref/e5.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-c8a2/wv/kuluu/ke23.png",
+     "artifacts/survey-c8a2/wv/kuluu/ke5.png"
+    ]
+   },
+   "outcome": "zone-change close and HP-loss persistence matched; real combat damage not tested (GM HP change only); logout refusal observed in the reference only"
+  },
+  {
+   "id": "repeat-greeting-najjar",
+   "gap": "Repeat greeting and disabled answer rows in NPC dialogue",
+   "fixture": "UnderOathCS=1 on each character, Najjar (17719518) in Southern San d'Oria",
+   "reference": "First talk: four pages (model line, Chusarlaud, Mique's paintbrush with the key term coloured, 'Head to Madam Hinaree's mansion'), var becomes 2. Second talk: three pages (model line, Chusarlaud, 'But now, no one's doing portraits anymore, so I can't find any work!').",
+   "kuluu": "Identical text and key-term colour for both talks; the log shows two lines at a time with the advance marker where the reference shows the stacked log.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-c8a2/wv/ref/rg2c.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-c8a2/wv/kuluu/kgp.png",
+     "artifacts/survey-c8a2/wv/kuluu/kgrc.png"
+    ]
+   },
+   "outcome": "repeat greeting matched; disabled (greyed) answer rows not found in the rows reached"
+  },
+  {
+   "id": "chocobo-trainer-greeting",
+   "gap": "Chocobo raising: stable, care plan and chick growth",
+   "inputs": [
+    "Talk to Hantileon (17719570) with no chocobo registered"
+   ],
+   "reference": "'Hantileon : Trade an egg to me if you want to start raising a chocobo.' GM debug menu on the trainer's chocobo opens 'Debug menu for :' (Move time forward, Change to default, Naming test); Change to default only prints 'Returning settings to default.'.",
+   "kuluu": "Same greeting line with the advance marker.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-c8a2/wv/ref/ch2.png",
+     "artifacts/survey-c8a2/wv/ref/cd2.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-c8a2/wv/kuluu/kc3c.png"
+    ]
+   },
+   "outcome": "greeting matched; egg trade, naming, stable clerk and care plan not reached"
+  },
+  {
+   "id": "circuit-spectator",
+   "gap": "Chocobo Circuit: race entry, race card and spectator result",
+   "fixture": "both characters teleported into the grandstand box at slot second 141; race starts at slot second 359 of the 900 s real-time slot",
+   "reference": "At second 359 event 210 starts: Goccilo close-up and commentary, then the race scene; commentary includes speed apple, stamina apple and gysahl bomb events, the halfway mark, the finishing order list and 'The winnings for a 1-5 bet come to 50000 gil per quill!' with a sign-off.",
+   "kuluu": "No event, no scene, no commentary lines for the whole race window (frames at 362 to 627 s).",
+   "frames": {
+    "reference": [
+     "artifacts/survey-c8a2/wv/ref/race4.png",
+     "artifacts/survey-c8a2/wv/ref/race18.png",
+     "artifacts/survey-c8a2/wv/ref/race23.png",
+     "artifacts/survey-c8a2/wv/ref/race-commentary.txt"
+    ],
+    "kuluu": [
+     "artifacts/survey-c8a2/wv/kuluu/race4.png",
+     "artifacts/survey-c8a2/wv/kuluu/race18.png",
+     "artifacts/survey-c8a2/wv/kuluu/race23.png"
+    ]
+   },
+   "outcome": "missing in Kuluu (needs-fix, bead kuluu-next-f6s0.27.5.1)",
+   "uncertainty": "Kuluu stood 11 yalms from the reference position inside the same server box; the server-side event start for Kuluu was not captured."
+  }
+ ],
+ "proposed_rows": [
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence: a full bag blocks the bonus item and prints the unable-to-receive line",
+   "status": "different",
+   "evidence": "docs/events-quests-paired-observations-20261201.json case roe-blocked-reward",
+   "reason": "Reference prints 'Unable to receive special bonus. Make room in your inventory and receive your reward from the Records of Eminence menu.' when the reward item does not fit; Kuluu printed no line in the same trigger. Bag fullness on the Kuluu side was approximate.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-0x8c.5"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Records of Eminence: first completion with an item reward prints the special-bonus line naming the item",
+   "status": "matched",
+   "evidence": "docs/events-quests-paired-observations-20261201.json case roe-blocked-reward",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.21"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Unity > Ranking Info: Ranking Results and Partial Ranking Results lists",
+   "status": "missing",
+   "evidence": "docs/events-quests-paired-observations-20261201.json case unity-ranking",
+   "reason": "Reference opens Ranking Information with two paged lists of rank, Unity name and points; Kuluu opens no Unity submenu, so no ranking page exists.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.21.6"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Change Jobs: a job unlocked by the server appears with its level on the next list open",
+   "status": "matched",
+   "evidence": "docs/events-quests-paired-observations-20261201.json case job-unlock",
+   "identity": "november",
+   "bead": "kuluu-next-v3fs"
+  },
+  {
+   "family": "npc",
+   "scenario": "Dialogue interrupted: a zone change ends an open NPC event dialogue",
+   "status": "matched",
+   "evidence": "docs/events-quests-paired-observations-20261201.json case dialogue-interrupts",
+   "identity": "november",
+   "bead": "kuluu-next-yxn4"
+  },
+  {
+   "family": "npc",
+   "scenario": "Dialogue interrupted: a hit-point loss leaves an open NPC event dialogue open",
+   "status": "matched",
+   "evidence": "docs/events-quests-paired-observations-20261201.json case dialogue-interrupts",
+   "identity": "november",
+   "bead": "kuluu-next-yxn4"
+  },
+  {
+   "family": "npc",
+   "scenario": "Najjar: first talk story pages and shorter repeat talk",
+   "status": "matched",
+   "evidence": "docs/events-quests-paired-observations-20261201.json case repeat-greeting-najjar",
+   "identity": "november",
+   "bead": "kuluu-next-yxn4"
+  },
+  {
+   "family": "npc",
+   "scenario": "Chocobo trainer Hantileon without a chocobo: trade-an-egg greeting",
+   "status": "matched",
+   "evidence": "docs/events-quests-paired-observations-20261201.json case chocobo-trainer-greeting",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.7"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo Circuit grandstand: spectator race event with commentary and result lines",
+   "status": "missing",
+   "evidence": "docs/events-quests-paired-observations-20261201.json case circuit-spectator",
+   "reason": "Reference starts event 210 at race start with the announcer close-up, the race scene, commentary and the finishing order with the per-quill winnings line; Kuluu shows nothing for the whole race window.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.5.1"
+  }
+ ],
+ "gap_states": {
+  "Dialogue interrupted by combat, logout or zoning": "partial: zone change and HP loss paired and matched; reference refuses injected /logout during an event, Kuluu typed path not comparable; real combat damage not tested",
+  "Repeat greeting and disabled answer rows in NPC dialogue": "partial: repeat greeting paired and matched (Najjar); disabled answer rows not found",
+  "Job unlock and advanced job quest grants the job in Change Jobs": "paired: unlock transition matched; grid presentation stays with existing Change Jobs rows",
+  "Records of Eminence: repeatable objective and blocked rewards": "partial: blocked-reward line differs (needs-fix) and special-bonus line matched; repeat-completion branch already matched in earlier rows; Kuluu bag fullness approximate",
+  "Unity: ranking, Unity search and member chat status": "partial: reference ranking lists observed and Kuluu missing (f6s0.21.6); Unity search and chat toggle not run",
+  "Chocobo raising: stable, care plan and chick growth": "partial: trainer greeting paired and matched; egg trade, stable clerk and care plan not reached",
+  "Chocobo Raising: use fodder to make a reared chocobo forget a learned ability": "not run: needs a reared chocobo with an ability and the feed trade, not reached",
+  "Chocobo Circuit: race entry, race card and spectator result": "partial: spectator result observed in the reference and missing in Kuluu (f6s0.27.5.1); race card and entry already paired",
+  "Chocobet: view odds, purchase a ticket and redeem it": "not run: wager and settlement not reached in this session",
+  "Port Jeuno to San d’Oria airship: Avijit-to-berth walk, schedule boundary and dock announcements": "not run: infrastructure outage consumed the session",
+  "Airship timetable attendants: remaining terminals, docked departure and imminent reports": "not run: infrastructure outage consumed the session",
+  "Ferry timetable attendants: compare the named ship’s arrival, departure and imminent reports in Whitegate and Nashmau": "not run: infrastructure outage consumed the session"
+ },
+ "not_attempted": [
+  "Chocobet wager and redemption",
+  "Chocobo egg trade, naming, care plan, fodder forget",
+  "Port Jeuno berth walk and both timetable attendant groups (no server-clock lease taken)",
+  "Real combat damage during an event",
+  "Greyed answer rows"
+ ]
+}
