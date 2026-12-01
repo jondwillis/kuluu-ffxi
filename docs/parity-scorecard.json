@@ -19811,6 +19811,42 @@
    "evidence": "docs/mog-services-paired-observations-20261201.json; artifacts/survey-c8a2/wy/ref/w13-result.png; artifacts/survey-c8a2/wy/kuluu/w13-result.png",
    "reason": "Five Obtained lines, gil 29000 to 28850 and claim bit clear in both.",
    "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Full-screen log: a pointer click on a channel tab does not select it",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261201b.json case fullscreen-log-pointer; artifacts/survey-c8a2/xa/ref/rp1-say.png, rp3-tell.png, rp4-shout.png, rp5-ctrl.png vs artifacts/survey-c8a2/xa/kuluu/kfs3.png (reference 4cb22de baseline profile (game 30261102_0); Kuluu main 22d82199 debug exe sha256 3167e954... --menu-profile baseline --graphics-profile saved; 2026-12-01 survey-c8a2-xa)",
+   "reason": "The reference ignores single and double clicks on the Say, Tell and Shout tabs (game cursor visible on the tab) while the numpad + control advances the tab in the same session. Kuluu has no tab strip and clicks change nothing. The missing strip is the separate different row.",
+   "identity": "november",
+   "bead": "kuluu-next-0v2r.1"
+  },
+  {
+   "family": "movement",
+   "scenario": "Walk off a 7-yalm ledge in West Ronfaure (x -224.9, z 160): carried fall to lower ground",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261201b.json case ledge-drop-west-ronfaure; artifacts/survey-c8a2/xa/ref/ledge2.txt, ref/ledge-landed.png vs artifacts/survey-c8a2/xa/kuluu/ledge2.txt, kuluu/ledge-landed.png (reference 4cb22de baseline profile (game 30261102_0); Kuluu main 22d82199 debug exe sha256 3167e954... --menu-profile baseline --graphics-profile saved; 2026-12-01 survey-c8a2-xa)",
+   "reason": "Both fall about 7.2 yalms over 0.55 to 0.6 s with the horizontal carry and land at x about -228.7 within 0.2 yalm in height. Camera pitch after landing differs slightly and is not scored.",
+   "identity": "november",
+   "bead": "kuluu-next-0cy.1"
+  },
+  {
+   "family": "zone",
+   "scenario": "Zone line entered while an event dialogue is open: no request, no fade, no zoning",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261201b.json case zone-line-during-event; artifacts/survey-c8a2/xa/ref/ev1.png, ev2.png, ev3.png vs artifacts/survey-c8a2/xa/kuluu/kev1.png, kev2.png (reference 4cb22de baseline profile (game 30261102_0); Kuluu main 22d82199 debug exe sha256 3167e954... --menu-profile baseline --graphics-profile saved; 2026-12-01 survey-c8a2-xa)",
+   "reason": "With player:startEvent(2) open, setPos inside the Southern San d'Oria east rect produces no zone request in either client; the same placement after the event ends zones to East Ronfaure in both.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.31"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: third-person mouse drag at default axes turns the camera and tilts it with the same signs",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261201b.json case mouse-drag-camera-default; artifacts/survey-c8a2/xa/ref/mc0.png, mc1-xpos.png, mc2-ypos.png vs artifacts/survey-c8a2/xa/kuluu/mc-k0.png, mc-k1.png, mouse-default.txt (reference 4cb22de baseline profile (game 30261102_0); Kuluu main 22d82199 debug exe sha256 3167e954... --menu-profile baseline --graphics-profile saved; 2026-12-01 survey-c8a2-xa)",
+   "reason": "Drag right turns the compass counterclockwise and drag down pitches the camera up in both clients. Normal axes, first person and the stick are unobserved; turn magnitude is not compared.",
+   "identity": "november",
+   "bead": "kuluu-next-lg9.5"
   }
  ]
 }
