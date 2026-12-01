@@ -6302,11 +6302,10 @@
   {
    "family": "crafting",
    "scenario": "Synthesis > History window (recipe list, grid, Favorite / Unfavorite options)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.23.5.4",
-   "evidence": "Paired re-trial 2026-11-30, reference build/reference-november pin 4cb22de baseline profile (launch baseline-o6o6td7q), Kuluu target/verify-3cb8-synth sha256 6f0643f2 baseline menus minimal-ui 30 FPS, game 30261102_0, Shadecheck/Shadenative side by side in Bastok Mines with the same staged items (comment on kuluu-next-zdd.23.5); ref r47/r51, kul k47",
-   "reason_class": "needs-fix",
-   "reason": "Layout, Options box and red X match. The reference also lists failures as 'Mangled Mess' and keeps one row per recipe; Kuluu omits failures and desynthesis successes. Favorite and Unfavorite effects are unobserved.",
+   "evidence": "Paired re-trial 2026-11-30 (cf72-w18), reference 4cb22de, game 30261102_0, baseline profile; Kuluu minimal-ui 30 FPS 1280x720: Kuluu artifacts/synthesis-cf72/kul2/hist_01_r1.png, hist_02_r0.png, hist_pair.png (binary fe0bcae7, Surveynat) vs reference artifacts/kuluu-synthesis-3cb8/retrial/ref/r47.png, r51.png (Shadecheck). Owning Bead kuluu-next-zdd.23.5.4.",
+   "reason": "Layout, Options box (Synthesis Options, Favorite, Unfavorite), red X, Mangled Mess failure rows, detail line and one row per recipe that changes to the product after a success now match. Differences inside tolerance: blank Mangled Mess icon and unobserved detail element icons. Favorite and Unfavorite effects and interrupted results remain unobserved.",
    "identity": "november"
   },
   {
@@ -7073,10 +7072,10 @@
    "family": "chat",
    "scenario": "Chat log wrap, indent and line count during events",
    "status": "different",
-   "bead": "kuluu-next-zdd.43",
-   "evidence": "Survey trials ref-sh16 and nat-sh15, 2026-11-12, November build (kuluu-next-zdd.43)",
+   "bead": "kuluu-next-zdd.94",
+   "evidence": "Paired re-trial 2026-11-30 (cf72-w18), reference 4cb22de, game 30261102_0, baseline profile; Kuluu minimal-ui 30 FPS 1280x720: Kuluu artifacts/chat-cf72-w9/ (c2b-*, binary 285bcb34) vs reference artifacts/chat-cf72-w6/ref-ev2-*.png and ref-ev2-times.json (Home Point message, zone 230). Owning Bead kuluu-next-zdd.43 closed.",
    "reason_class": "needs-fix",
-   "reason": "During events the reference log shows up to nine lines, wraps after '...use a home point to' and indents continuation lines by one space; Kuluu shows four to five lines, wraps one word later and indents about two cells.",
+   "reason": "No continuation indent, the held two lines during the open event and the fade timing (two lines to +5.2 s, one to +10.2 s, hidden +11.2 s against 4.5, 9.5 and 10.5 s at 1 s capture resolution) match. Still different: Kuluu wraps one word later (after teleport to, text ends at x 1126 against 1092 of 1280). Tracked by kuluu-next-zdd.94. Home Point menu placement is tracked by kuluu-next-yxn4.55.",
    "identity": "november"
   },
   {
@@ -9622,10 +9621,10 @@
    "family": "jobs",
    "scenario": "Puppetmaster: Job Abil list order",
    "status": "different",
-   "bead": "kuluu-next-zdd.29.64",
+   "bead": "kuluu-next-zdd.97",
    "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/p3.png",
    "reason_class": "needs-fix",
-   "reason": "The recorded reference order differs from Kuluu’s level order. Ability-ID ordering is a hypothesis until another fixture distinguishes it from data-defined ordering.",
+   "reason": "The recorded reference order differs from Kuluu’s level order. Ability-ID ordering is a hypothesis until another fixture distinguishes it from data-defined ordering. Re-trial 2026-11-30 (cf72-w18): the group tree landed (kuluu-next-zdd.29.64) but no populated Kuluu frame exists; capture tracked by kuluu-next-zdd.97.",
    "identity": "november"
   },
   {
@@ -9642,10 +9641,10 @@
    "family": "jobs",
    "scenario": "Phantom Roll: rolls grouped under a Phantom Roll submenu in Abilities > Job Abil",
    "status": "different",
-   "bead": "kuluu-next-zdd.29.64",
+   "bead": "kuluu-next-zdd.97",
    "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/r1.png, artifacts/parity-survey-61fc/w4/pairs/r2.png",
    "reason_class": "needs-fix",
-   "reason": "Kuluu lists rolls at the top level instead of the Phantom Roll submenu.",
+   "reason": "Kuluu lists rolls at the top level instead of the Phantom Roll submenu. Re-trial 2026-11-30 (cf72-w18): the group tree landed (kuluu-next-zdd.29.64) but no populated Kuluu frame exists; capture tracked by kuluu-next-zdd.97.",
    "identity": "november"
   },
   {
@@ -9687,10 +9686,10 @@
    "family": "jobs",
    "scenario": "Scholar: Stratagems submenu in Abilities > Job Abil",
    "status": "different",
-   "bead": "kuluu-next-zdd.29.64",
+   "bead": "kuluu-next-zdd.97",
    "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/s3.png, artifacts/parity-survey-61fc/w4/pairs/s4.png",
    "reason_class": "needs-fix",
-   "reason": "Kuluu lists stratagems at the top level.",
+   "reason": "Kuluu lists stratagems at the top level. Re-trial 2026-11-30 (cf72-w18): the group tree landed (kuluu-next-zdd.29.64) but no populated Kuluu frame exists; capture tracked by kuluu-next-zdd.97.",
    "identity": "november"
   },
   {
@@ -10274,11 +10273,11 @@
    "family": "content",
    "scenario": "Synergy furnace: continuation lines of synergy event text are not indented",
    "status": "different",
-   "bead": "kuluu-next-zdd.43",
+   "bead": "kuluu-next-zdd.98",
    "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/sy2-crop.png artifacts/parity-survey-61fc/w16/pairs/so2.png artifacts/parity-survey-61fc/w16/pairs/sv1-crop.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Kuluu indents second lines ('  Objective:', '  Cost:', '  Impurity ratio:'); the reference does not."
+   "reason": "Kuluu indents second lines ('  Objective:', '  Cost:', '  Impurity ratio:'); the reference does not. Re-trial 2026-11-30 (cf72-w18): the indent fix landed (kuluu-next-zdd.43) and Home Point event text matches, but no Kuluu Synergy frame exists; capture tracked by kuluu-next-zdd.98."
   },
   {
    "family": "content",
@@ -11482,22 +11481,21 @@
   {
    "family": "jobs",
    "scenario": "Job Abilities list: Phantom Roll and Quick Draw are submenus",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.29.64",
-   "evidence": "ref-sh105/nat-sh105 pairs/cor-h.png, cor-i.png; populated fixture artifacts/parity-survey-61fc/w4/notes.md and pairs/r1.png, r2.png, r2n.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference groups Phantom Roll and Quick Draw as submenus in Job Abil.; Kuluu flattens the grouped abilities into the top list.",
+   "evidence": "Paired re-trial 2026-11-30 (cf72-w18), reference 4cb22de, game 30261102_0, baseline profile; Kuluu minimal-ui 30 FPS 1280x720: Kuluu artifacts/menus-cf72-w14/t1/j1.png, j2.png (binary 2cfd3fb2, COR99/BLM49, Surveytwon) vs reference artifacts/parity-survey-20261111/pairs/cor-h.png, cor-i.png (ref-sh105, COR99/WHM49). Owning Bead kuluu-next-zdd.29.64.",
+   "reason": "Top list order and the Phantom Roll and Quick Draw group rows match, and the empty Phantom Roll child shows No abilities available. with an empty help bar as in the reference. Differences inside tolerance: Elemental Seal row from the BLM subjob (reference used WHM), blank Cutting Cards icon. Populated child lists are unobserved on Kuluu (kuluu-next-zdd.97).",
    "identity": "november"
   },
   {
    "family": "chat",
    "scenario": "Failed typed command echoes the line before the error",
    "status": "different",
-   "bead": "kuluu-next-zdd.29.64",
+   "bead": "kuluu-next-zdd.97",
    "evidence": "artifacts/parity-survey-20261111/pairs/cor-a.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference echoes the failed typed command line before the error line; Kuluu prints only the error line."
+   "reason": "Reference echoes the failed typed command line before the error line; Kuluu prints only the error line. Re-trial 2026-11-30 (cf72-w18): no Kuluu frame exists after the command_feedback.rs echo landed; capture tracked by kuluu-next-zdd.97."
   },
   {
    "family": "jobs",
@@ -15752,12 +15750,11 @@
   {
    "family": "menus-level-2",
    "scenario": "Abilities Options: Sort box with Auto/Manual and Manual move of a job ability",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.29.70",
-   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h04-ability-sort",
+   "evidence": "Paired re-trial 2026-11-30 (cf72-w18), reference 4cb22de, game 30261102_0, baseline profile; Kuluu minimal-ui 30 FPS 1280x720: Kuluu artifacts/live-cf72-w13/t1/h02-opt.png, i03-picked.png, i05-moved.png (binary 43f6d172, WAR99/MNK49) vs reference artifacts/survey-8409-h/ref/m05-sortopen.png, m07-boost-picked.png, m08-boost-moved.png (docs/job-solo-gm-paired-observations-20261128.json h04-ability-sort). Owning Bead kuluu-next-zdd.29.70.",
    "identity": "november",
-   "reason": "Reference: Num+ in Job Abilities opens Options with Sort Auto/Manual; Manual moves Boost above Mighty Strikes. Kuluu: Num+ opens nothing. Kuluu default order also started with Boost (unqualified).",
-   "reason_class": "needs-fix"
+   "reason": "Num+ opens the Option box with Manual Sort (help Manually rearrange abilities.), Manual then pick then destination moves the ability to the top with help Select an ability to move. The reference Job Abil. Option box has no Auto row, so Auto is moot. Default list content differs by job fixture and is tracked by kuluu-next-zdd.29.71. Persistence across relog is unobserved."
   },
   {
    "family": "combat",
