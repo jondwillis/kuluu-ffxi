@@ -518,6 +518,12 @@ pub enum MenuKind {
 
     Communication,
 
+    /// Communication > Friend List: To List, Messages and Online Stat.
+    FriendList,
+
+    /// One Friend List view. The Friend List rows stay drawn at its right.
+    FriendView(crate::hud::friend_list::FriendView),
+
     /// Party submenu (reference prty1): the observed rows and help; actions
     /// stay unavailable until specified (kuluu-next-yxy).
     /// The Party submenu. The role fixes its rows; a role change closes it,
