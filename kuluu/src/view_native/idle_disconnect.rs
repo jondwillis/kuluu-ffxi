@@ -4,7 +4,8 @@
 //! counts idle time from the last [`IdleActivity`] on a monotonic clock. At 60
 //! seconds before the limit it prints the warning line. At the limit it prints
 //! the execute line, closes the session through the logout flow's final
-//! requests, and shows the ending dialog. The dialog ends the process on OK,
+//! requests, and shows the ending dialog over the live world. A
+//! [`SessionEndHold`] keeps the disconnect watcher from tearing the scene down. The dialog ends the process on OK,
 //! or after [`ENDING_GRACE_SECS`].
 //!
 //! The reference showed the same two lines and the same dialog, and its
@@ -21,20 +22,23 @@ use bevy::input::keyboard::KeyboardInput;
 use bevy::input::mouse::{MouseButtonInput, MouseWheel};
 use bevy::input::ButtonState;
 use bevy::prelude::*;
-use bevy::ui_widgets::Activate;
+use bevy::ui_widgets::{Activate, Button};
 use bevy::window::CursorMoved;
 use ffxi_dat::xistring::{
     format_text, refusal_text, synthesis_result, XiStringTable, FORMAT_TEXT_CLIENTS,
     REFUSAL_TEXT_FILE_ID,
 };
+use kuluu_render::hud::chrome::PanelChrome;
 use kuluu_render::hud::config_page::{ConfigFieldValues, ConfigKey};
+use kuluu_render::hud::layout::{HudPlace, HudRegion};
+use kuluu_render::hud::style::{self, theme};
 use kuluu_render::SceneState;
 use kuluu_snapshot::Stage as WireStage;
 
 use super::command_feedback::{CommandFeedbackEmitted, CommandFeedbackSet};
 use super::command_surface::{CommandFeedback, MessageResource};
 use super::input::CommandTx;
-use super::logout_flow::send_final_requests;
+use super::logout_flow::{send_final_requests, SessionEndHold};
 use super::{AppPhase, DatRootRes};
 
 /// Seconds before the limit at which the warning line prints.
@@ -46,6 +50,9 @@ pub const ENDING_GRACE_SECS: f64 = 10.0;
 
 /// The observed dialog wording, used when no measured install table is open.
 const ENDING_FALLBACK: &str = "There was no input within set time, so the program\nautomatically disconnected itself from the game server.\nNow ending FINAL FANTASY XI and returning to PlayOnline.";
+
+/// Width of the ending dialog, near the centred dialog panel's 420 px at 1600 px wide.
+const DIALOG_WIDTH_VW: f32 = 26.0;
 
 /// Accepted keyboard, pointer or pad input. Writers send it in
 /// [`IdleDisconnectSet::Accept`].
@@ -157,6 +164,8 @@ fn evaluate(
             synthesis_result::EXECUTING_AUTO_DISCONNECT as u16,
         )));
         send_final_requests(cmd_tx.as_deref());
+        // The scene stays under the dialog until OK or the grace end.
+        commands.insert_resource(SessionEndHold);
         let text = ending_text(dat.as_deref());
         spawn_dialog(&mut commands, text);
         idle.phase = Phase::Ending(now);
@@ -182,47 +191,50 @@ fn ending_text(dat: Option<&DatRootRes>) -> String {
         .unwrap_or_else(|| ENDING_FALLBACK.to_owned())
 }
 
+/// Draws the ending dialog over the live world with the in-game window chrome
+/// (the centred dialog panel's fill, frame and text styles).
 fn spawn_dialog(commands: &mut Commands, text: String) {
     commands
         .spawn((
             EndingDialog,
             GlobalZIndex(i32::MAX - 8),
+            HudPlace::at(HudRegion::Centre),
             Node {
-                position_type: PositionType::Absolute,
-                width: Val::Percent(100.0),
-                height: Val::Percent(100.0),
-                justify_content: JustifyContent::Center,
+                width: Val::Vw(DIALOG_WIDTH_VW),
+                padding: UiRect::axes(Val::Vw(0.8), Val::Vh(1.2)),
+                border: UiRect::all(Val::Vw(0.07)),
+                flex_direction: FlexDirection::Column,
                 align_items: AlignItems::Center,
+                row_gap: Val::Vh(1.2),
                 ..default()
             },
-            BackgroundColor(Color::BLACK.with_alpha(0.6)),
+            BackgroundColor(theme::FRAME_BG),
+            BorderColor::all(theme::FRAME_EDGE),
+            PanelChrome::MENU,
         ))
-        .with_children(|root| {
-            root.spawn((
-                Node {
-                    flex_direction: FlexDirection::Column,
-                    align_items: AlignItems::Center,
-                    row_gap: Val::Vh(2.0),
-                    padding: UiRect::all(Val::Vh(2.5)),
-                    ..default()
-                },
-                BackgroundColor(Color::hsl(235.0, 0.6, 0.15)),
-            ))
-            .with_children(|panel| {
-                panel.spawn((Text::new(text), TextFont::from_font_size(15.0)));
-                panel
-                    .spawn((
-                        Node {
-                            padding: UiRect::axes(Val::Vw(2.5), Val::Vh(0.5)),
-                            ..default()
-                        },
-                        BackgroundColor(Color::hsl(235.0, 0.4, 0.35)),
-                        children![(Text::new("OK"), TextFont::from_font_size(15.0))],
-                    ))
-                    .observe(|_: On<Activate>, mut idle: ResMut<IdleDisconnect>| {
-                        idle.acknowledged = true;
-                    });
-            });
+        .with_children(|panel| {
+            panel.spawn((
+                Text::new(text),
+                style::text_font(13.0),
+                TextColor(theme::TEXT),
+            ));
+            panel
+                .spawn((
+                    Button,
+                    Node {
+                        padding: UiRect::axes(Val::Vw(1.2), Val::Vh(0.3)),
+                        ..default()
+                    },
+                    BackgroundColor(theme::FRAME_BG),
+                    children![(
+                        Text::new("OK"),
+                        style::text_font(13.0),
+                        TextColor(theme::TITLE),
+                    )],
+                ))
+                .observe(|_: On<Activate>, mut idle: ResMut<IdleDisconnect>| {
+                    idle.acknowledged = true;
+                });
         });
 }
 
@@ -383,7 +395,28 @@ mod tests {
         let world = app.world_mut();
         assert_eq!(world.query::<&EndingDialog>().iter(world).count(), 1);
         assert!(world.resource::<Messages<AppExit>>().is_empty());
+        assert!(world.get_resource::<SessionEndHold>().is_some());
+        // The disconnect arrives; the world stays and the phase stays InGame.
+        app.world_mut().resource_mut::<SceneState>().snapshot.stage = WireStage::Disconnected;
+        step(&mut app, 1);
+        assert_eq!(
+            *app.world().resource::<State<AppPhase>>().get(),
+            AppPhase::InGame
+        );
         step(&mut app, ENDING_GRACE_SECS as u64);
+        assert_eq!(app.world().resource::<Messages<AppExit>>().len(), 1);
+    }
+
+    #[test]
+    fn ok_ends_the_process_before_the_grace() {
+        let mut app = app(0);
+        step(&mut app, 601);
+        step(&mut app, 1);
+        assert!(app.world().resource::<Messages<AppExit>>().is_empty());
+        app.world_mut()
+            .resource_mut::<IdleDisconnect>()
+            .acknowledged = true;
+        step(&mut app, 1);
         assert_eq!(app.world().resource::<Messages<AppExit>>().len(), 1);
     }
 

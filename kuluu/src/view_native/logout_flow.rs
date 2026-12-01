@@ -73,6 +73,11 @@ pub(crate) fn send_final_requests(cmd_tx: Option<&CommandTx>) {
     }
 }
 
+/// Present while an ending dialog owns the screen after the session closed. The
+/// disconnect watcher leaves the scene in place; the owner then exits the process.
+#[derive(Resource, Debug, Default)]
+pub(crate) struct SessionEndHold;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum DisconnectKind {
     /// A clean `/logout`: the account session is retained, so the launcher
@@ -171,7 +176,11 @@ fn return_to_launcher_on_disconnect(
     mut next_phase: ResMut<NextState<AppPhase>>,
     mut exit: MessageWriter<AppExit>,
     mut pending: ResMut<PendingShutdown>,
+    hold: Option<Res<SessionEndHold>>,
 ) {
+    if hold.is_some() {
+        return;
+    }
     let Some(scene) = scene else { return };
     if scene.snapshot.stage != WireStage::Disconnected {
         return;
@@ -259,7 +268,7 @@ mod tests {
     mod watcher {
         use super::super::{
             return_to_launcher_on_disconnect, AppPhase, LoginErrorMsg, PendingShutdown,
-            ResumeCharListAfterLogout,
+            ResumeCharListAfterLogout, SessionEndHold,
         };
         use bevy::ecs::system::RunSystemOnce;
         use bevy::prelude::*;
@@ -280,6 +289,17 @@ mod tests {
             app.init_resource::<PendingShutdown>();
             app.insert_resource(NextState::<AppPhase>::default());
             app
+        }
+
+        #[test]
+        fn an_ending_hold_keeps_the_scene_and_the_app_open() {
+            let mut app = watcher_app("agent requested disconnect");
+            app.insert_resource(SessionEndHold);
+            app.world_mut()
+                .run_system_once(return_to_launcher_on_disconnect)
+                .unwrap();
+            assert_eq!(app.world().resource::<Messages<AppExit>>().len(), 0);
+            assert!(app.world().resource::<LoginErrorMsg>().0.is_empty());
         }
 
         #[test]
