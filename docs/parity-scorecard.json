@@ -13377,11 +13377,11 @@
   {
    "family": "world-render",
    "scenario": "Forced remote player zone-out: nameplate disappears before the model",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-fk50.75",
-   "evidence": "docs/remote-departure-kuluu-retrial-20261129.json; reference docs/remote-departure-nameplate-observations-20261129.json",
+   "evidence": "artifacts/survey-c8a2/wc/MANIFEST.json, ref-summary.txt, summary.json (ref/z1-z4, kul/k1-k3 analysis.txt); prior docs/remote-departure-nameplate-observations-20261129.json",
    "identity": "november",
-   "reason": "The r24 Kuluu capture shows same-frame plate/model removal without fade, within the stated one-frame visual tolerance. It did not log the 0x00D arrival frame required by the acceptance, used an unrecorded dirty source tree, and did not pair a live reference timing trial. Packet-to-presented-frame timing remains unverified; see kuluu-next-fk50.75."
+   "reason": "Paired per-frame trial 2026-11-30 (survey-c8a2-wc). Reference baseline: 0x00D despawn in frame N, plate gone at N+1, model at N+2, no fade (4 of 4 runs). Kuluu 22d82199 (sha256 3167e954...): entity_removed in frame N, plate and model both gone at N+1, no fade (3 clean runs). Both remove each element within one frame of the packet; the reference's one-frame (~33 ms) plate-before-model lead is inside the 0.9 presentation tolerance. Host load limited Kuluu to ~18-20 FPS, so only frame order was compared. Logout, distant, targeted and other actor types are separate rows."
   },
   {
    "family": "map",
