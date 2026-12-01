@@ -96,6 +96,20 @@ pub fn find_slot(snapshot: &SceneSnapshot, container: u8, index: u8) -> Option<&
         .find(|it| it.container == container && it.index == index)
 }
 
+/// The augments of the exact instance at `(container, slot)`; an entry for
+/// another item number in that slot is stale and does not count.
+pub fn find_augments(
+    snapshot: &SceneSnapshot,
+    container: u8,
+    slot: u8,
+    item_no: u16,
+) -> Option<&kuluu_snapshot::ItemAugments> {
+    snapshot
+        .item_augments
+        .iter()
+        .find(|a| a.container == container && a.slot == slot && a.item == item_no)
+}
+
 pub fn compose_item_detail(
     item_no: u16,
     focused_slot: Option<(u8, u8)>,

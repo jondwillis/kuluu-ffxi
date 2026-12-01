@@ -113,6 +113,51 @@ pub(crate) fn detail_rows(detail: &ItemDetail) -> Vec<String> {
     rows
 }
 
+/// Rows of the augment page of an item description: the equipment header
+/// that page 1 opens with, then the augment line. The reference page 2 of the
+/// Bronze Cap reads `[Head]All Races` over `HP+11 MP+16 Accuracy+4`.
+pub(crate) fn augment_page_rows(rows: &[String], line: String) -> Vec<String> {
+    let mut out: Vec<String> = rows.iter().take(1).cloned().collect();
+    out.push(line);
+    out
+}
+
+/// Which page of the focused item's description shows. The numpad Minus key
+/// turns it (`request_turn`); only an item with a continuation page turns.
+/// The page returns to the first when the focused item instance changes or
+/// the Items window closes.
+#[derive(Resource, Default, Debug)]
+pub struct ItemDetailPage {
+    page: usize,
+    turn: bool,
+    focus: Option<(u8, u8, u16)>,
+}
+
+impl ItemDetailPage {
+    pub fn request_turn(&mut self) {
+        self.turn = true;
+    }
+
+    pub fn reset(&mut self) {
+        *self = Self::default();
+    }
+
+    /// The page to draw for `focus`, given whether it has a second page.
+    pub fn resolve(&mut self, focus: Option<(u8, u8, u16)>, has_second_page: bool) -> usize {
+        if self.focus != focus {
+            self.focus = focus;
+            self.page = 0;
+        }
+        let turn = std::mem::take(&mut self.turn);
+        if !has_second_page {
+            self.page = 0;
+        } else if turn {
+            self.page = 1 - self.page;
+        }
+        self.page
+    }
+}
+
 /// A mask covering every job the scraped table knows reads "All Jobs" (retail
 /// prints it for bait and level-1 gear whose DAT lists all 22).
 fn format_jobs(jobs_mask: u32) -> String {
@@ -650,6 +695,45 @@ mod tests {
             ready: None,
             bazaar_price: 0,
         }
+    }
+
+    #[test]
+    fn the_page_turns_only_with_a_continuation_and_resets_on_a_new_focus() {
+        let cap = Some((0, 5, 12448));
+        let mut page = ItemDetailPage::default();
+        assert_eq!(page.resolve(cap, true), 0);
+        page.request_turn();
+        assert_eq!(page.resolve(cap, true), 1);
+        assert_eq!(page.resolve(cap, true), 1, "no turn without a press");
+        page.request_turn();
+        assert_eq!(page.resolve(cap, true), 0);
+        page.request_turn();
+        assert_eq!(page.resolve(cap, true), 1);
+        assert_eq!(page.resolve(Some((0, 6, 12448)), true), 0, "another slot");
+        page.request_turn();
+        assert_eq!(
+            page.resolve(Some((0, 6, 12448)), false),
+            0,
+            "no second page"
+        );
+        page.request_turn();
+        assert_eq!(page.resolve(Some((0, 6, 12448)), true), 1);
+        page.reset();
+        assert_eq!(page.resolve(Some((0, 6, 12448)), true), 0, "window closed");
+    }
+
+    #[test]
+    fn the_augment_page_keeps_the_equipment_header() {
+        let rows = vec![
+            "[Head]All Races".to_string(),
+            "DEF:2".to_string(),
+            "Lv.1 WAR".to_string(),
+        ];
+        assert_eq!(
+            augment_page_rows(&rows, "HP+11".into()),
+            ["[Head]All Races", "HP+11"]
+        );
+        assert_eq!(augment_page_rows(&[], "HP+11".into()), ["HP+11"]);
     }
 
     #[test]

@@ -111,6 +111,7 @@ impl Plugin for ItemsWindowPlugin {
         app.init_resource::<ItemScreenContainer>()
             .init_resource::<ItemListViewport>()
             .init_resource::<ItemMenuFocus>()
+            .init_resource::<item_detail::ItemDetailPage>()
             .init_resource::<SortOptions>()
             .init_resource::<ItemDatRoot>()
             .init_resource::<ItemIconCache>()
@@ -355,6 +356,19 @@ pub(crate) struct ItemScreenPresentationParts<'w, 's> {
     bars: Query<'w, 's, (&'static ItemRowBar, &'static mut Visibility)>,
     badges:
         Query<'w, 's, (&'static mut DetailBadges, &'static ComputedNode), With<ItemDetailBadges>>,
+    page: ResMut<'w, item_detail::ItemDetailPage>,
+    continuation: Query<
+        'w,
+        's,
+        &'static mut Node,
+        (
+            With<ItemDetailContinue>,
+            Without<ItemText>,
+            Without<ItemIcon>,
+            Without<ItemDetailTitleClip>,
+            Without<ItemOptionsPanel>,
+        ),
+    >,
     // Disjoint from `update_item_screen`'s other `&mut Node` queries, which Bevy otherwise
     // rejects at startup (B0001).
     options_panel: Query<
@@ -387,6 +401,13 @@ pub(crate) struct ItemDetailTitleClip;
 /// The Items detail card's badge row.
 #[derive(Component)]
 pub(crate) struct ItemDetailBadges;
+
+/// The triangle at the card's lower right that marks a further description page.
+#[derive(Component)]
+struct ItemDetailContinue;
+
+/// Pale yellow of the augment line on the description's second page.
+const AUGMENT_LINE: Color = Color::Srgba(bevy::color::Srgba::new(1.0, 1.0, 0.92, 1.0));
 
 /// The compass and clock wrapper above the chat log.
 #[derive(Component)]
@@ -671,6 +692,26 @@ pub fn spawn_item_detail_card_as_child(col: &mut ChildSpawnerCommands, placehold
     col.spawn((ItemDetailCard, CoversCompassClock, n, bg, bd))
         .with_children(|p| {
             p.spawn((ItemDetailBadges, DetailBadges::node()));
+            p.spawn((
+                ItemDetailContinue,
+                Node {
+                    position_type: PositionType::Absolute,
+                    right: style::Length::points(DETAIL_INSET_X).val(),
+                    bottom: style::Length::points(2.0).val(),
+                    display: Display::None,
+                    ..default()
+                },
+                Pickable::IGNORE,
+            ))
+            .with_children(|mark| {
+                mark.spawn((
+                    Text::new(crate::hud::chat_panel::PROMPT_MARKER),
+                    text_font(DETAIL_FONT_PX),
+                    LineHeight::Px(DETAIL_LINE_PX),
+                    TextColor(theme::TEXT),
+                    Pickable::IGNORE,
+                ));
+            });
             p.spawn(Node {
                 flex_direction: FlexDirection::Row,
                 align_items: AlignItems::FlexStart,
@@ -936,9 +977,13 @@ pub(crate) fn update_item_screen_layout(
             Without<ItemOptionsRoot>,
         ),
     >,
+    mut page: ResMut<item_detail::ItemDetailPage>,
 ) {
     let screen_mode = item_screen_mode(&mode);
     let open = screen_mode.is_some();
+    if !open {
+        page.reset();
+    }
     if let Ok(mut node) = root_q.single_mut() {
         set_display(&mut node, open);
     }
@@ -1092,9 +1137,26 @@ pub(crate) fn update_item_screen(
 
     let focused_item = row_item_no(&rows, cursor);
     let focused_slot = rows.get(cursor).and_then(|r| r.action.item_slot());
-    let (detail_name, detail_rows) =
+    let (detail_name, mut detail_rows) =
         item_ui::focus_detail(focused_item, focused_slot, snap, &dat_root, &mut icon_cache);
     let flags = item_ui::focus_flags(focused_item, &dat_root, &mut icon_cache);
+    let focused_instance = focused_slot
+        .zip(focused_item)
+        .map(|((container, index), item_no)| (container, index, item_no));
+    let augments = focused_instance.and_then(|(container, index, item_no)| {
+        crate::hud::item_meta::find_augments(snap, container, index, item_no)
+    });
+    let augment_line = augments.and_then(|a| ffxi_vocab::augments::description_line(&a.words));
+    let has_second_page = augment_line.is_some();
+    let page = presentation.page.resolve(focused_instance, has_second_page);
+    let mut augment_row = None;
+    if let (1, Some(line)) = (page, augment_line) {
+        detail_rows = item_detail::augment_page_rows(&detail_rows, line);
+        augment_row = Some(detail_rows.len() - 1);
+    }
+    for mut node in &mut presentation.continuation {
+        set_display(&mut node, has_second_page);
+    }
     let card_width = cards
         .single()
         .ok()
@@ -1110,6 +1172,9 @@ pub(crate) fn update_item_screen(
         }
         if badges.temporary != temporary {
             badges.temporary = temporary;
+        }
+        if badges.augmented != augments.is_some() {
+            badges.augmented = augments.is_some();
         }
         right_inset = right_inset.max(badges.title_right_inset(computed));
     }
@@ -1165,8 +1230,12 @@ pub(crate) fn update_item_screen(
         if value.visible && **text != value.text {
             **text = value.text;
         }
-        if color.0 != value.color {
-            color.0 = value.color;
+        let line_color = match tag.0 {
+            ItemRole::DetailRow(i) if Some(i) == augment_row => AUGMENT_LINE,
+            _ => value.color,
+        };
+        if color.0 != line_color {
+            color.0 = line_color;
         }
     }
 

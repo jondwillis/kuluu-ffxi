@@ -174,7 +174,8 @@ pub use self_chat::*;
 // v92: SceneSnapshot.player_search - the player search answer for one query revision.
 // v93: SceneSnapshot.synthesis_result - the last crystal synthesis result (s2c 0x06F).
 // v94: ViewerEvent::ZoneLineEntered and ViewerEvent::ZoneLineRefused - the zone-line hold.
-pub const PROTOCOL_VERSION: u32 = 94;
+// v95: SceneSnapshot.item_augments - the augment words of augmented items from item extdata.
+pub const PROTOCOL_VERSION: u32 = 95;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1316,6 +1317,12 @@ pub struct SceneSnapshot {
     #[serde(default)]
     pub furnishings: Vec<FurnishingPlacement>,
 
+    /// The augment words of augmented items among the container items, in
+    /// container and slot order. Each comes from the item's own extdata
+    /// (s2c 0x020), so it follows the item as it moves or leaves.
+    #[serde(default)]
+    pub item_augments: Vec<ItemAugments>,
+
     #[serde(default)]
     pub stats: Option<CharStats>,
 
@@ -2161,6 +2168,16 @@ pub struct FurnishingPlacement {
     pub row: i8,
     /// Quarter turns, 0 to 3.
     pub rotation: i8,
+}
+
+/// The standard augments of one item instance: five packed words, augment id
+/// in the low 11 bits and value in the high 5 (`ffxi_vocab::augments`).
+#[derive(Debug, Clone, Copy, Eq, PartialEq, Serialize, Deserialize)]
+pub struct ItemAugments {
+    pub container: u8,
+    pub slot: u8,
+    pub item: u16,
+    pub words: [u16; 5],
 }
 
 #[derive(Debug, Clone, Default, Eq, PartialEq, Serialize, Deserialize)]
@@ -3292,6 +3309,7 @@ mod tests {
             synthesis_result: None,
             containers: Vec::new(),
             furnishings: Vec::new(),
+            item_augments: Vec::new(),
             stats: None,
             bazaar: None,
             auction: sample_auction(),
@@ -3570,7 +3588,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 94;
+        const VERSION: u32 = 95;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -4039,6 +4057,7 @@ mod tests {
             "conquest_world",
             "conquest_points",
             "furnishings",
+            "item_augments",
             "synthesis_result",
         ];
         want.sort();

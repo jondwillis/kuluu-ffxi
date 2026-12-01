@@ -561,6 +561,12 @@ pub struct SessionState {
     #[serde(default)]
     pub furnishings: Vec<kuluu_snapshot::FurnishingPlacement>,
 
+    /// Standard augments, one per augmented container slot, in container and
+    /// slot order. Only s2c 0x020 carries extdata, so a later 0x01F for the
+    /// same item keeps its entry; a different item or an emptied slot drops it.
+    #[serde(default)]
+    pub item_augments: Vec<kuluu_snapshot::ItemAugments>,
+
     #[serde(default)]
     pub current_goal: Option<ReactorGoalSnapshot>,
 
@@ -1670,6 +1676,14 @@ pub enum InventoryUpdate {
         item_no: u16,
         placement: Option<kuluu_snapshot::FurnishingPlacement>,
     },
+
+    /// The standard augment words in this slot's extdata, from an authoritative
+    /// s2c 0x020; `None` when the item has none.
+    AugmentsChanged {
+        index: u8,
+        item_no: u16,
+        words: Option<[u16; 5]>,
+    },
 }
 
 /// GP_CLI_COMMAND_PBX_BOXNO (vendor/server/src/map/packets/c2s/0x04d_pbx.h).
@@ -1946,7 +1960,7 @@ impl SessionState {
             p.container == container && p.slot == slot
         };
         match update {
-            InventoryUpdate::Capacities { .. } => {}
+            InventoryUpdate::Capacities { .. } | InventoryUpdate::AugmentsChanged { .. } => {}
             InventoryUpdate::SlotChanged { slot } => {
                 let kept = slot.quantity != 0;
                 self.furnishings
@@ -1976,6 +1990,46 @@ impl SessionState {
                         .furnishings
                         .partition_point(|p| (p.container, p.slot) < (container, *index));
                     self.furnishings.insert(pos, placement);
+                }
+            }
+        }
+    }
+
+    /// Keeps [`Self::item_augments`] in step with the container slots.
+    fn apply_augment_update(&mut self, container: u8, update: &InventoryUpdate) {
+        let in_slot =
+            |a: &kuluu_snapshot::ItemAugments, slot: u8| a.container == container && a.slot == slot;
+        match update {
+            InventoryUpdate::Capacities { .. } | InventoryUpdate::FurnishingChanged { .. } => {}
+            InventoryUpdate::SlotChanged { slot } => {
+                let kept = slot.quantity != 0;
+                self.item_augments
+                    .retain(|a| !in_slot(a, slot.index) || (kept && a.item == slot.item_no));
+            }
+            InventoryUpdate::QuantityChanged {
+                index, quantity, ..
+            } => {
+                if *quantity == 0 {
+                    self.item_augments.retain(|a| !in_slot(a, *index));
+                }
+            }
+            InventoryUpdate::AugmentsChanged {
+                index,
+                item_no,
+                words,
+            } => {
+                self.item_augments.retain(|a| !in_slot(a, *index));
+                if let Some(words) = words {
+                    let entry = kuluu_snapshot::ItemAugments {
+                        container,
+                        slot: *index,
+                        item: *item_no,
+                        words: *words,
+                    };
+                    let pos = self
+                        .item_augments
+                        .partition_point(|a| (a.container, a.slot) < (container, *index));
+                    self.item_augments.insert(pos, entry);
                 }
             }
         }
@@ -3071,6 +3125,7 @@ impl SessionState {
             | AgentEvent::VanaTimeSynced { .. } => false,
             AgentEvent::InventoryUpdated { container, update } => {
                 self.apply_furnishing_update(*container, update);
+                self.apply_augment_update(*container, update);
                 let entry = self.inventory.containers.entry(*container).or_default();
                 match update {
                     InventoryUpdate::Capacities { capacities } => {
@@ -3135,7 +3190,8 @@ impl SessionState {
                             existing.locked = *locked;
                         }
                     }
-                    InventoryUpdate::FurnishingChanged { .. } => {}
+                    InventoryUpdate::FurnishingChanged { .. }
+                    | InventoryUpdate::AugmentsChanged { .. } => {}
                 }
                 true
             }
@@ -3555,7 +3611,8 @@ impl SessionState {
                 let previous = previous.unwrap_or_default();
                 // An entity whose listing flips must reach the next delta.
                 for id in ids.iter().chain(&previous) {
-                    if ids.contains(id) != previous.contains(id) && self.entity_index.contains_key(id)
+                    if ids.contains(id) != previous.contains(id)
+                        && self.entity_index.contains_key(id)
                     {
                         self.pending_entity_upserts.insert(*id);
                     }

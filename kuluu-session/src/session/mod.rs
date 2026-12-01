@@ -2954,6 +2954,14 @@ fn handle_sub_packet(
                         },
                     },
                 });
+                let _ = event_tx.send(AgentEvent::InventoryUpdated {
+                    container: a.category,
+                    update: InventoryUpdate::AugmentsChanged {
+                        index: a.index,
+                        item_no: a.item_no,
+                        words: decode::AugmentExtdata::decode(&a.extdata).map(|x| x.words),
+                    },
+                });
                 if crate::furnishing::is_furnishing_item(a.item_no) {
                     let _ = event_tx.send(AgentEvent::InventoryUpdated {
                         container: a.category,

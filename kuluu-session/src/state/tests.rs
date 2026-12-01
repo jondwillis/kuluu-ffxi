@@ -5995,3 +5995,82 @@ fn linkshell_roster_accepts_only_the_pending_request() {
     );
     assert!(snap.rows.is_empty());
 }
+
+fn augment_slot(index: u8, item_no: u16, quantity: u32) -> InventoryUpdate {
+    InventoryUpdate::SlotChanged {
+        slot: ItemSlot {
+            index,
+            item_no,
+            quantity,
+            locked: false,
+            unselectable: false,
+            price: 0,
+            charges_remaining: None,
+            next_use_vana_ts: None,
+            use_delay_end_vana_ts: None,
+            ready: None,
+        },
+    }
+}
+
+fn apply_inventory(state: &mut SessionState, update: InventoryUpdate) {
+    state.apply_event(&AgentEvent::InventoryUpdated {
+        container: 0,
+        update,
+    });
+}
+
+fn augments_changed(index: u8, item_no: u16, words: Option<[u16; 5]>) -> InventoryUpdate {
+    InventoryUpdate::AugmentsChanged {
+        index,
+        item_no,
+        words,
+    }
+}
+
+#[test]
+fn augments_follow_their_instance_through_item_list_replacement_and_removal() {
+    const CAP: u16 = 12448;
+    let words = [(10 << 11) | 1, (15 << 11) | 9, (3 << 11) | 23, 0, 0];
+    let mut state = SessionState::default();
+    apply_inventory(&mut state, augment_slot(5, CAP, 1));
+    apply_inventory(&mut state, augments_changed(5, CAP, Some(words)));
+    let published = crate::wire_translate::state_to_snapshot(&state).item_augments;
+    assert_eq!(published.len(), 1);
+    assert_eq!((published[0].slot, published[0].item), (5, CAP));
+    assert_eq!(published[0].words, words);
+
+    // ITEM_LIST carries no extdata: the same item keeps its augments.
+    apply_inventory(&mut state, augment_slot(5, CAP, 1));
+    assert_eq!(state.item_augments.len(), 1, "same item, no extdata");
+
+    // An authoritative plain ITEM_ATTR for the same item clears them.
+    apply_inventory(&mut state, augments_changed(5, CAP, None));
+    assert!(state.item_augments.is_empty(), "plain extdata");
+
+    apply_inventory(&mut state, augments_changed(5, CAP, Some(words)));
+    apply_inventory(&mut state, augment_slot(5, 12449, 1));
+    assert!(state.item_augments.is_empty(), "another item in the slot");
+
+    apply_inventory(&mut state, augments_changed(5, 12449, Some(words)));
+    apply_inventory(&mut state, augment_slot(5, 12449, 0));
+    assert!(state.item_augments.is_empty(), "emptied slot");
+}
+
+#[test]
+fn augments_publish_in_container_and_slot_order() {
+    let words = [1, 0, 0, 0, 0];
+    let mut state = SessionState::default();
+    for (container, index) in [(1, 2), (0, 9), (0, 3)] {
+        state.apply_event(&AgentEvent::InventoryUpdated {
+            container,
+            update: augments_changed(index, 100, Some(words)),
+        });
+    }
+    let order: Vec<_> = state
+        .item_augments
+        .iter()
+        .map(|a| (a.container, a.slot))
+        .collect();
+    assert_eq!(order, [(0, 3), (0, 9), (1, 2)]);
+}

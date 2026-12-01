@@ -43,6 +43,7 @@ pub mod linkshell;
 pub mod own_bazaar;
 pub mod synthesis;
 pub mod item_bag_tabs;
+pub mod item_container_access;
 pub mod item_dat_root;
 pub mod item_detail;
 pub mod item_grid;
