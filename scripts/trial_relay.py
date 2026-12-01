@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""Relay the trial server's TCP ports from loopback on this host to the shared server.
+"""Relay the trial and lock servers' TCP ports from loopback on this host to the Mac mini.
 
 Kuluu accepts its pinned local certificate only for a loopback server, and launchers pass
-`--server 127.0.0.1`. The shared trial server runs on the Mac mini (scripts/trial-server).
-This relay listens on 127.0.0.1 for the auth, lobby data, lobby view, and search ports, and
-forwards each connection to `host` in docs/trial-characters.json.
+`--server 127.0.0.1`. The shared trial server (xi-trial, 58xxx) and the
+lock server (xi-survey, 59xxx) run on the Mac mini (scripts/trial-server, scripts/synthetic-provider).
+This relay listens on 127.0.0.1 for each server's auth, lobby data, lobby view, and search ports,
+and forwards each connection to `host` in docs/trial-characters.json. The lock server is
+started on lease, so its ports refuse connections while it is stopped.
 
-The map server uses UDP and is not relayed. Its zone address in `zone_settings.zoneip` is the
-server's Tailscale address, and clients connect to it directly.
+The map servers use UDP and are not relayed. Their zone address in `zone_settings.zoneip` is the
+mini's Tailscale address, and clients connect to it directly.
 
   python3 scripts/trial_relay.py           run in the foreground (launchd runs it this way)
   python3 scripts/trial_relay.py --check   test each relayed port once and exit
@@ -21,8 +23,12 @@ import socket
 import sys
 
 REGISTRY = Path(__file__).resolve().parents[1] / "docs/trial-characters.json"
-# auth (TLS), lobby data, lobby view, search
-PORTS = (58431, 58430, 58001, 58002)
+# One entry per server: auth (TLS), lobby data, lobby view, search.
+SERVER_PORTS = {
+    "trial": (58431, 58430, 58001, 58002),
+    "lock": (59431, 59430, 59001, 59002),
+}
+PORTS = tuple(port for ports in SERVER_PORTS.values() for port in ports)
 
 
 def target_host():
@@ -60,10 +66,10 @@ async def serve(host):
     await asyncio.gather(*(server.serve_forever() for server in servers))
 
 
-def check(host):
+def check(host, ports=PORTS):
     """Test that the server and the local relay both accept each port."""
     failed = False
-    for address in [(host, port) for port in PORTS] + [("127.0.0.1", port) for port in PORTS]:
+    for address in [(host, port) for port in ports] + [("127.0.0.1", port) for port in ports]:
         try:
             socket.create_connection(address, timeout=5).close()
             print(f"{address[0]}:{address[1]} accepts connections")
@@ -76,10 +82,11 @@ def check(host):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--check", action="store_true", help="Test the local relay ports and exit.")
+    parser.add_argument("--only", choices=sorted(SERVER_PORTS), help="With --check, test one server's ports.")
     args = parser.parse_args()
     host = target_host()
     if args.check:
-        sys.exit(1 if check(host) else 0)
+        sys.exit(1 if check(host, SERVER_PORTS[args.only] if args.only else PORTS) else 0)
     asyncio.run(serve(host))
 
 
