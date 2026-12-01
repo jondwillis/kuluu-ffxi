@@ -1316,6 +1316,20 @@ fn paint(
         ),
         (Without<CataloguePanel>, Without<CursorFrame>),
     >,
+    target_panels: Query<
+        (
+            &Node,
+            &ComputedNode,
+            &UiGlobalTransform,
+            &Visibility,
+            &InheritedVisibility,
+        ),
+        (
+            With<super::target_panel::TargetPanel>,
+            Without<CataloguePanel>,
+            Without<CursorFrame>,
+        ),
+    >,
 ) {
     let active = mode.as_deref().and_then(|mode| {
         let InputMode::Menu(stack) = mode else {
@@ -1366,10 +1380,21 @@ fn paint(
             },
         );
         let first = candidates.next();
-        if candidates.next().is_some() {
+        let own = if candidates.next().is_some() {
             None
         } else {
             first
+        };
+        // The counters stack above the Target window while one is shown.
+        let target = target_panels
+            .iter()
+            .filter_map(|(node, computed, transform, visibility, inherited)| {
+                self_window_top(node, computed, transform, visibility, inherited)
+            })
+            .reduce(f32::min);
+        match (own, target) {
+            (Some(own), Some(target)) => Some(own.min(target)),
+            (own, _) => own,
         }
     };
     let root_cursor = stack

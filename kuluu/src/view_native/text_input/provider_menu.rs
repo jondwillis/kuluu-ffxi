@@ -143,7 +143,7 @@ pub struct ProviderMenuBridge<'w> {
     boundary: Option<ResMut<'w, ProviderMenuBoundary>>,
     available: Option<Res<'w, ProviderMenuInputAvailable>>,
     actions: Option<ResMut<'w, Messages<ProviderMenuAction>>>,
-    magic_sort:
+    sort_requests:
         Option<ResMut<'w, Messages<kuluu_render::hud::catalogue_menu::CatalogueSortRequested>>>,
     world_right:
         Option<ResMut<'w, Messages<kuluu_render::hud::world_commands::WorldCommandsRight>>>,
@@ -399,20 +399,23 @@ impl ProviderMenuBridge<'_> {
             }) {
                 memory.abilities = level.cursor;
             }
-            if let Some((page, cursor)) = stack.current().and_then(|level| match level.kind {
-                MenuKind::Provided {
-                    route: MenuRoute::Abilities,
-                    page,
-                } if page != MenuPageId::ROOT => Some((page, level.cursor)),
-                _ => None,
-            }) {
+            if let Some((page, focus_page, cursor)) =
+                stack.current().and_then(|level| match level.kind {
+                    MenuKind::Provided {
+                        route: MenuRoute::Abilities,
+                        page,
+                    } => super::catalogue_menu::sort_focus_page(MenuRoute::Abilities, page)
+                        .map(|focus| (page, focus, level.cursor)),
+                    _ => None,
+                })
+            {
                 if let Some(row) = self
                     .providers
                     .as_deref()
                     .and_then(|providers| providers.projection(MenuRoute::Abilities, page))
                     .and_then(|projection| projection.rows.get(cursor))
                 {
-                    memory.ability_rows.insert(page, row.id);
+                    memory.ability_rows.insert(focus_page, row.id);
                 }
             }
         }
@@ -429,7 +432,7 @@ impl ProviderMenuBridge<'_> {
         else {
             return;
         };
-        if (route == MenuRoute::Magic && super::catalogue_menu::magic_sort_page(page).is_some())
+        if super::catalogue_menu::is_sort_page(route, page)
             || page == MenuPageId::ROOT
             || Some(level.kind) == previous
         {
@@ -567,18 +570,20 @@ impl ProviderMenuBridge<'_> {
         }
         if let Some(level) = stack.current() {
             if let MenuKind::Provided {
-                route: MenuRoute::Magic,
+                route: route @ (MenuRoute::Magic | MenuRoute::Abilities),
                 page,
             } = level.kind
             {
-                let cancel = bindings.matches_logical(Action::NavCancel, key)
-                    && super::catalogue_menu::magic_sort_page(page).is_some();
-                if cancel || bindings.matches_logical(Action::SelectActiveWindow, key) {
+                let is_sort = super::catalogue_menu::is_sort_page(route, page);
+                let cancel = bindings.matches_logical(Action::NavCancel, key) && is_sort;
+                let opens = bindings.matches_logical(Action::SelectActiveWindow, key)
+                    && super::catalogue_menu::sort_available(route, page);
+                if cancel || opens {
                     if let (Some(events), Some(projection), Some(_)) = (
-                        self.magic_sort.as_deref_mut(),
+                        self.sort_requests.as_deref_mut(),
                         self.providers
                             .as_deref()
-                            .and_then(|providers| providers.projection(MenuRoute::Magic, page)),
+                            .and_then(|providers| providers.projection(route, page)),
                         self.available.as_deref(),
                     ) {
                         events.write(kuluu_render::hud::catalogue_menu::CatalogueSortRequested {
@@ -825,8 +830,8 @@ fn settle_provider_cursor(
     }
 }
 
-pub(super) fn apply_magic_sort_navigation(
-    mut requests: MessageReader<super::catalogue_menu::MagicSortNavigation>,
+pub(super) fn apply_sort_navigation(
+    mut requests: MessageReader<super::catalogue_menu::CatalogueSortNavigation>,
     mut mode: ResMut<InputMode>,
     providers: Res<MenuProviders>,
     available: Option<Res<ProviderMenuInputAvailable>>,
@@ -839,18 +844,18 @@ pub(super) fn apply_magic_sort_navigation(
             || !stack.current().is_some_and(|level| {
                 level.kind
                     == MenuKind::Provided {
-                        route: MenuRoute::Magic,
+                        route: request.route,
                         page: request.origin.page,
                     }
             })
             || !providers
-                .projection(MenuRoute::Magic, request.origin.page)
+                .projection(request.route, request.origin.page)
                 .is_some_and(|page| page.key == request.origin)
         {
             continue;
         }
         if !providers
-            .projection(MenuRoute::Magic, request.origin.page)
+            .projection(request.route, request.origin.page)
             .is_some_and(|origin| {
                 stack
                     .current()
@@ -861,7 +866,7 @@ pub(super) fn apply_magic_sort_navigation(
         }
         if request.sync_list
             && !providers
-                .projection(MenuRoute::Magic, request.category.page())
+                .projection(request.route, request.list_page)
                 .is_some_and(|base| request.list_cursor <= base.rows.len().saturating_sub(1))
         {
             continue;
@@ -877,19 +882,19 @@ pub(super) fn apply_magic_sort_navigation(
         let destination_kind = request
             .push
             .map_or(stack.levels[retained - 1].kind, |page| MenuKind::Provided {
-                route: MenuRoute::Magic,
+                route: request.route,
                 page,
             });
         if destination_kind
             != (MenuKind::Provided {
-                route: MenuRoute::Magic,
+                route: request.route,
                 page: request.destination.page,
             })
         {
             continue;
         }
         let Some(destination) = providers
-            .projection(MenuRoute::Magic, request.destination.page)
+            .projection(request.route, request.destination.page)
             .filter(|page| page.key == request.destination)
         else {
             continue;
@@ -899,15 +904,12 @@ pub(super) fn apply_magic_sort_navigation(
         }
         if request.sync_list
             && stack.levels.iter().any(|level| {
-                if let MenuKind::Provided {
-                    route: MenuRoute::Magic,
-                    page,
-                } = level.kind
-                {
-                    if super::catalogue_menu::magic_focus_page(page)
-                        == Some(request.category.page())
+                if let MenuKind::Provided { route, page } = level.kind {
+                    if route == request.route
+                        && super::catalogue_menu::sort_focus_page(route, page)
+                            == Some(request.list_page)
                     {
-                        return !providers.projection(MenuRoute::Magic, page).is_some_and(
+                        return !providers.projection(request.route, page).is_some_and(
                             |projection| {
                                 request.list_cursor <= projection.rows.len().saturating_sub(1)
                             },
@@ -921,7 +923,7 @@ pub(super) fn apply_magic_sort_navigation(
         }
         if request.sync_list {
             for level in &mut stack.levels {
-                if matches!(level.kind,MenuKind::Provided {route:MenuRoute::Magic,page} if super::catalogue_menu::magic_focus_page(page)==Some(request.category.page()))
+                if matches!(level.kind,MenuKind::Provided {route,page} if route==request.route && super::catalogue_menu::sort_focus_page(route,page)==Some(request.list_page))
                 {
                     level.cursor = request.list_cursor;
                 }
@@ -932,7 +934,7 @@ pub(super) fn apply_magic_sort_navigation(
         }
         if let Some(page) = request.push {
             stack.push(MenuKind::Provided {
-                route: MenuRoute::Magic,
+                route: request.route,
                 page,
             });
         }
@@ -1058,7 +1060,7 @@ pub(super) mod tests {
 
     #[test]
     fn installed_sort_bridge_validates_full_transition_before_any_stack_or_cursor_mutation() {
-        use super::super::catalogue_menu::MagicSortNavigation;
+        use super::super::catalogue_menu::CatalogueSortNavigation;
         use kuluu_render::hud::catalogue_menu::MagicCategory;
         for invalid in 0..9 {
             let mut providers = MenuProviders::default();
@@ -1082,10 +1084,11 @@ pub(super) mod tests {
                     )
                     .unwrap();
             }
-            let mut request = MagicSortNavigation {
+            let mut request = CatalogueSortNavigation {
                 origin: providers.projection(MenuRoute::Magic, options).unwrap().key,
                 destination: providers.projection(MenuRoute::Magic, target).unwrap().key,
-                category: MagicCategory::White,
+                route: MenuRoute::Magic,
+                list_page: MagicCategory::White.page(),
                 pop: 1,
                 push: Some(target),
                 cursor: 0,
@@ -1151,11 +1154,11 @@ pub(super) mod tests {
                 .insert_resource(InputMode::Menu(stack))
                 .insert_resource(ProviderMenuInputAvailable)
                 .insert_resource(CommandTx(tx))
-                .add_message::<MagicSortNavigation>()
+                .add_message::<CatalogueSortNavigation>()
                 .add_message::<ProviderMenuAction>()
-                .add_systems(Update, apply_magic_sort_navigation);
+                .add_systems(Update, apply_sort_navigation);
             app.world_mut()
-                .resource_mut::<Messages<MagicSortNavigation>>()
+                .resource_mut::<Messages<CatalogueSortNavigation>>()
                 .write(request);
             app.update();
             let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {

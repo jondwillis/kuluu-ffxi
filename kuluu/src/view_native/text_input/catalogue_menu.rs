@@ -279,7 +279,7 @@ struct MagicSortState {
     suppress_actions: bool,
 }
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
-struct MagicSortNavigationSet;
+struct CatalogueSortNavigationSet;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum MagicSortPage {
     Options,
@@ -301,18 +301,72 @@ pub(super) fn magic_sort_page(page: MenuPageId) -> Option<(MagicCategory, MagicS
         .map(|category| (category, kind))
 }
 fn sort_page(category: MagicCategory, kind: MagicSortPage) -> MenuPageId {
+    sort_page_of(category.page(), kind)
+}
+fn sort_page_of(list_page: MenuPageId, kind: MagicSortPage) -> MenuPageId {
     let prefix = match kind {
         MagicSortPage::Options => 1,
         MagicSortPage::Confirm => 2,
         MagicSortPage::Source => 3,
         MagicSortPage::Destination => 4,
     };
-    MenuPageId((prefix << 8) | category.page().0)
+    MenuPageId((prefix << 8) | list_page.0)
+}
+/// Job Abil. is the only ability list the reference sorts. It offers Manual only.
+const ABILITY_SORT_LIST: AbilityCategory = AbilityCategory::Job;
+const ABILITY_SORT_KINDS: [MagicSortPage; 3] = [
+    MagicSortPage::Options,
+    MagicSortPage::Source,
+    MagicSortPage::Destination,
+];
+fn ability_sort_page(page: MenuPageId) -> Option<MagicSortPage> {
+    let kind = match page.0 >> 8 {
+        1 => MagicSortPage::Options,
+        3 => MagicSortPage::Source,
+        4 => MagicSortPage::Destination,
+        _ => return None,
+    };
+    (page.0 & 255 == ABILITY_SORT_LIST.page().0).then_some(kind)
+}
+fn ability_focus_page(page: MenuPageId) -> Option<MenuPageId> {
+    match ability_sort_page(page) {
+        Some(MagicSortPage::Source | MagicSortPage::Destination) => Some(ABILITY_SORT_LIST.page()),
+        Some(_) => None,
+        None => AbilityCategory::ALL
+            .into_iter()
+            .find(|category| category.page() == page)
+            .map(|category| category.page()),
+    }
+}
+/// The browse page whose row the page shares, or None for pages that keep their own cursor.
+pub(super) fn sort_focus_page(route: MenuRoute, page: MenuPageId) -> Option<MenuPageId> {
+    match route {
+        MenuRoute::Magic => magic_focus_page(page),
+        MenuRoute::Abilities => ability_focus_page(page),
+        _ => None,
+    }
+}
+pub(super) fn is_sort_page(route: MenuRoute, page: MenuPageId) -> bool {
+    match route {
+        MenuRoute::Magic => magic_sort_page(page).is_some(),
+        MenuRoute::Abilities => ability_sort_page(page).is_some(),
+        _ => false,
+    }
+}
+/// Whether the sort key acts on this page.
+pub(super) fn sort_available(route: MenuRoute, page: MenuPageId) -> bool {
+    match route {
+        MenuRoute::Magic => true,
+        MenuRoute::Abilities => ability_focus_page(page) == Some(ABILITY_SORT_LIST.page()),
+        _ => false,
+    }
 }
 #[derive(Message, Clone, Copy)]
-pub(super) struct MagicSortNavigation {
+pub(super) struct CatalogueSortNavigation {
     pub origin: kuluu_render::hud::menu_navigation::MenuProjectionKey,
-    pub category: MagicCategory,
+    pub route: MenuRoute,
+    /// The browse page whose cursor the sort pages share.
+    pub list_page: MenuPageId,
     pub destination: kuluu_render::hud::menu_navigation::MenuProjectionKey,
     pub pop: usize,
     pub push: Option<MenuPageId>,
@@ -324,6 +378,34 @@ pub(super) struct MagicSortNavigation {
 struct AbilityState {
     context: Option<CatalogueContext>,
     order: std::collections::BTreeMap<MenuPageId, Vec<u16>>,
+    /// The ability picked in Manual sort; cleared on cancel and on placement.
+    picked: Option<u16>,
+    suppress_actions: bool,
+}
+/// Applies sort page transitions for every catalogue list. Magic and Abilities share one instance.
+fn add_sort_navigation(app: &mut App) {
+    app.add_message::<CatalogueSortNavigation>();
+    if app.is_plugin_added::<SortNavigationPlugin>() {
+        return;
+    }
+    app.add_plugins(SortNavigationPlugin);
+}
+struct SortNavigationPlugin;
+impl Plugin for SortNavigationPlugin {
+    fn build(&self, app: &mut App) {
+        app.configure_sets(
+            Update,
+            CatalogueSortNavigationSet
+                .after(NativeProviderMenuSet::Effects)
+                .before(NativeProviderMenuSet::Settle),
+        )
+        .add_systems(
+            Update,
+            super::provider_menu::apply_sort_navigation
+                .in_set(CatalogueSortNavigationSet)
+                .run_if(in_state(AppPhase::InGame)),
+        );
+    }
 }
 impl Plugin for MagicMenuPlugin {
     fn build(&self, app: &mut App) {
@@ -333,8 +415,8 @@ impl Plugin for MagicMenuPlugin {
             .init_resource::<MagicPublishMemo>()
             .init_resource::<CatalogueCategoryMemory>()
             .add_message::<ProviderMenuAction>()
-            .add_message::<CatalogueSortRequested>()
-            .add_message::<MagicSortNavigation>();
+            .add_message::<CatalogueSortRequested>();
+        add_sort_navigation(app);
         app.world_mut()
             .resource_mut::<MenuProviders>()
             .register(MenuRoute::Magic, MAGIC)
@@ -353,20 +435,11 @@ impl Plugin for MagicMenuPlugin {
                 .after(super::world_commands::WorldCommandsSet::Effects)
                 .run_if(in_state(AppPhase::InGame)),
         )
-        .configure_sets(
-            Update,
-            MagicSortNavigationSet
-                .after(NativeProviderMenuSet::Effects)
-                .before(NativeProviderMenuSet::Settle),
-        )
         .add_systems(
             Update,
-            (
-                super::provider_menu::apply_magic_sort_navigation,
-                publish_magic,
-            )
-                .chain()
-                .in_set(MagicSortNavigationSet)
+            publish_magic
+                .in_set(CatalogueSortNavigationSet)
+                .after(super::provider_menu::apply_sort_navigation)
                 .run_if(in_state(AppPhase::InGame)),
         )
         .add_systems(OnExit(AppPhase::InGame), clear_magic);
@@ -378,7 +451,9 @@ impl Plugin for AbilityMenuPlugin {
             .init_resource::<CatalogueModels>()
             .init_resource::<AbilityState>()
             .init_resource::<CatalogueCategoryMemory>()
-            .add_message::<ProviderMenuAction>();
+            .add_message::<ProviderMenuAction>()
+            .add_message::<CatalogueSortRequested>();
+        add_sort_navigation(app);
         app.world_mut()
             .resource_mut::<MenuProviders>()
             .register(MenuRoute::Abilities, ABILITIES)
@@ -391,10 +466,17 @@ impl Plugin for AbilityMenuPlugin {
         )
         .add_systems(
             Update,
-            (ability_actions, publish_abilities)
+            (ability_sort_actions, ability_actions)
                 .chain()
                 .in_set(NativeProviderMenuSet::Effects)
                 .after(super::world_commands::WorldCommandsSet::Effects)
+                .run_if(in_state(AppPhase::InGame)),
+        )
+        .add_systems(
+            Update,
+            publish_abilities
+                .in_set(CatalogueSortNavigationSet)
+                .after(super::provider_menu::apply_sort_navigation)
                 .run_if(in_state(AppPhase::InGame)),
         )
         .add_systems(OnExit(AppPhase::InGame), clear_abilities);
@@ -1521,9 +1603,9 @@ fn publish_abilities(
             "No abilities available."
         };
         let options = match category {
-            AbilityCategory::Job | AbilityCategory::Weapon | AbilityCategory::Mount => {
-                CatalogueOptions::Manual
-            }
+            // The reference draws no Option box on Weapon Skl. and only a Manual row on Job Abil.
+            // (docs/job-solo-gm-paired-observations-20261128.json, h04-ability-sort).
+            AbilityCategory::Job | AbilityCategory::Mount => CatalogueOptions::Manual,
             _ => CatalogueOptions::None,
         };
         let counters = match category {
@@ -1639,7 +1721,11 @@ fn publish_abilities(
     } else {
         models.abilities.remove(&MenuPageId::ROOT);
     }
+    let mut sort_base = None;
     for (page, rows, model, page_art) in pages {
+        if page == ABILITY_SORT_LIST.page() && page_art {
+            sort_base = Some((rows.clone(), model.clone()));
+        }
         publish_page_on(
             &mut providers,
             MenuRoute::Abilities,
@@ -1654,6 +1740,272 @@ fn publish_abilities(
         } else {
             models.abilities.remove(&page);
         }
+    }
+    publish_ability_sort_pages(
+        &mut providers,
+        &mut models,
+        &state,
+        mode.as_deref(),
+        sort_base,
+        title,
+        &art,
+    );
+    state.suppress_actions = false;
+}
+
+fn ability_list_cursor(mode: Option<&InputMode>) -> usize {
+    let Some(InputMode::Menu(stack)) = mode else {
+        return 0;
+    };
+    stack
+        .levels
+        .iter()
+        .rev()
+        .find(|level| {
+            matches!(level.kind, MenuKind::Provided { route: MenuRoute::Abilities, page }
+                if ability_focus_page(page) == Some(ABILITY_SORT_LIST.page()))
+        })
+        .map_or(0, |level| level.cursor)
+}
+
+/// Publishes the Manual sort pages over the Job Abil. list: the Option box, then the two row picks.
+fn publish_ability_sort_pages(
+    providers: &mut MenuProviders,
+    models: &mut CatalogueModels,
+    state: &AbilityState,
+    mode: Option<&InputMode>,
+    base: Option<(Vec<MenuProviderRow>, CataloguePage)>,
+    list_title: &str,
+    art: &CatalogueArtAccess,
+) {
+    let list = ABILITY_SORT_LIST.page();
+    for kind in ABILITY_SORT_KINDS {
+        let page = sort_page_of(list, kind);
+        let Some((base_rows, base_model)) = &base else {
+            providers.clear_page(MenuRoute::Abilities, page);
+            models.abilities.remove(&page);
+            continue;
+        };
+        let (title, rows) = match kind {
+            MagicSortPage::Options => (
+                "Manual Sort",
+                vec![row(
+                    1,
+                    "Manual",
+                    "Manually rearrange abilities.",
+                    MenuRowAction::Domain(MenuActionId(0)),
+                )],
+            ),
+            _ => {
+                let hint = if kind == MagicSortPage::Source {
+                    "Select an ability to move."
+                } else {
+                    "Select an ability to switch places with."
+                };
+                let mut rows = base_rows.clone();
+                for entry in &mut rows {
+                    entry.help = hint.into();
+                }
+                (list_title, rows)
+            }
+        };
+        let mut model = base_model.clone();
+        model.phase = match kind {
+            MagicSortPage::Options => CataloguePhase::SortOptions,
+            MagicSortPage::Source => CataloguePhase::ManualSource,
+            _ => CataloguePhase::ManualDestination,
+        };
+        model.manual_picked = state
+            .picked
+            .filter(|_| kind == MagicSortPage::Destination)
+            .and_then(|id| command_row_namespaces(ABILITY_SORT_LIST, id))
+            .map(|namespaces| MenuRowId(u64::from(namespaces.text.0)));
+        if kind == MagicSortPage::Options {
+            model.sort = Some(CatalogueSortView {
+                list_rows: base_rows.clone(),
+                list_cursor: ability_list_cursor(mode),
+                controls: rows.clone(),
+                control_cursor: selected_cursor(mode, MenuRoute::Abilities, page),
+                confirmation: false,
+            });
+        }
+        if !art.page_ready_with_title(MenuRoute::Abilities, &model, title, &rows) {
+            providers.clear_page(MenuRoute::Abilities, page);
+            models.abilities.remove(&page);
+            continue;
+        }
+        publish_page(
+            providers,
+            MenuRoute::Abilities,
+            ABILITIES,
+            page,
+            title,
+            rows,
+        );
+        models.abilities.insert(page, model);
+    }
+}
+
+/// Context the Job Abil. sort reads to validate its input against the published page.
+#[derive(SystemParam)]
+struct AbilitySortContext<'w, 's> {
+    scene: Option<Res<'w, SceneState>>,
+    text: Option<Res<'w, OriginalCommandText>>,
+    catalogue_text: Option<Res<'w, OriginalCatalogueText>>,
+    mode: Option<Res<'w, InputMode>>,
+    art: CatalogueArtAccess<'w, 's>,
+}
+
+/// Manual sort of the Job Abil. list. The Option box offers Manual only.
+fn ability_sort_actions(
+    mut starts: MessageReader<CatalogueSortRequested>,
+    mut actions: MessageReader<ProviderMenuAction>,
+    providers: Res<MenuProviders>,
+    mut state: ResMut<AbilityState>,
+    context: AbilitySortContext,
+    mut navigation: MessageWriter<CatalogueSortNavigation>,
+) {
+    let starts: Vec<_> = starts.read().copied().collect();
+    let actions: Vec<_> = actions.read().copied().collect();
+    let AbilitySortContext {
+        scene,
+        text,
+        catalogue_text,
+        mode,
+        art,
+    } = context;
+    let (Some(scene), Some(text), Some(catalogue_text), Some(InputMode::Menu(stack))) = (
+        scene.as_deref(),
+        text.as_deref(),
+        catalogue_text.as_deref(),
+        mode.as_deref(),
+    ) else {
+        return;
+    };
+    if state.context.is_none()
+        || current_context(
+            &scene.snapshot,
+            text.generation(),
+            catalogue_text.generation(),
+            art.identity(),
+        ) != state.context
+    {
+        return;
+    }
+    let Some(level) = stack.current() else {
+        return;
+    };
+    let MenuKind::Provided {
+        route: MenuRoute::Abilities,
+        page,
+    } = level.kind
+    else {
+        return;
+    };
+    let Some(projection) = providers.projection(MenuRoute::Abilities, page) else {
+        return;
+    };
+    let list = ABILITY_SORT_LIST.page();
+    let list_cursor = ability_list_cursor(mode.as_deref());
+    let sort_kind = ability_sort_page(page);
+    let mut transition = |state: &mut AbilityState,
+                          pop: usize,
+                          push: Option<MagicSortPage>,
+                          cursor: usize,
+                          sync_list: bool| {
+        let push = push.map(|kind| sort_page_of(list, kind));
+        let destination = sort_destination(&providers, stack, MenuRoute::Abilities, pop, push)?;
+        state.suppress_actions = true;
+        navigation.write(CatalogueSortNavigation {
+            origin: projection.key,
+            route: MenuRoute::Abilities,
+            list_page: list,
+            destination,
+            pop,
+            push,
+            cursor,
+            sync_list,
+            list_cursor,
+        });
+        Some(())
+    };
+    for request in starts {
+        if request.projection != projection.key || state.suppress_actions {
+            continue;
+        }
+        let _ = if request.cancel {
+            match sort_kind {
+                Some(MagicSortPage::Destination) => {
+                    state.picked = None;
+                    transition(&mut state, 1, None, list_cursor, true)
+                }
+                Some(MagicSortPage::Source) => transition(&mut state, 1, None, 0, true),
+                Some(_) => transition(&mut state, 1, None, list_cursor, false),
+                None => continue,
+            }
+        } else if sort_kind.is_none() && ability_focus_page(page) == Some(list) {
+            transition(&mut state, 0, Some(MagicSortPage::Options), 0, false)
+        } else {
+            continue;
+        };
+    }
+    for request in actions {
+        if state.suppress_actions
+            || request.selection.projection != projection.key
+            || !active_action(
+                &providers,
+                mode.as_deref().unwrap(),
+                request.selection,
+                request.action,
+            )
+        {
+            continue;
+        }
+        let Some(kind) = sort_kind else {
+            continue;
+        };
+        let Some(base) = providers.projection(MenuRoute::Abilities, list) else {
+            continue;
+        };
+        let _ = match kind {
+            MagicSortPage::Options => transition(
+                &mut state,
+                0,
+                Some(MagicSortPage::Source),
+                list_cursor,
+                false,
+            ),
+            MagicSortPage::Source => {
+                state.picked = Some(request.action.0 as u16);
+                transition(
+                    &mut state,
+                    0,
+                    Some(MagicSortPage::Destination),
+                    level.cursor,
+                    false,
+                )
+            }
+            _ => {
+                let Some(picked) = state.picked.take() else {
+                    continue;
+                };
+                let ids: Vec<u16> = base
+                    .rows
+                    .iter()
+                    .filter_map(|row| match row.action {
+                        MenuRowAction::Domain(id) => Some(id.0 as u16),
+                        _ => None,
+                    })
+                    .collect();
+                let Some(order) = state.order.get_mut(&list) else {
+                    continue;
+                };
+                if !insert_magic_category(order, &ids, picked, request.action.0 as u16) {
+                    continue;
+                }
+                transition(&mut state, 1, None, level.cursor, true)
+            }
+        };
     }
 }
 
@@ -1911,6 +2263,7 @@ fn auto_magic_category(order: &mut [u16], ranks: &[(u16, u16)]) -> bool {
 fn sort_destination(
     providers: &MenuProviders,
     stack: &MenuStack,
+    route: MenuRoute,
     pop: usize,
     push: Option<MenuPageId>,
 ) -> Option<kuluu_render::hud::menu_navigation::MenuProjectionKey> {
@@ -1920,17 +2273,18 @@ fn sort_destination(
         .checked_sub(pop)
         .filter(|count| *count > 0)?;
     let kind = push.map_or(stack.levels[retained - 1].kind, |page| MenuKind::Provided {
-        route: MenuRoute::Magic,
+        route,
         page,
     });
     let MenuKind::Provided {
-        route: MenuRoute::Magic,
+        route: kind_route,
         page,
     } = kind
     else {
         return None;
     };
-    Some(providers.projection(MenuRoute::Magic, page)?.key)
+    (kind_route == route).then_some(())?;
+    Some(providers.projection(route, page)?.key)
 }
 #[allow(clippy::too_many_arguments)]
 fn magic_sort_actions(
@@ -1942,7 +2296,7 @@ fn magic_sort_actions(
     catalog: Option<Res<OriginalSpellCatalog>>,
     text: Option<Res<OriginalCatalogueText>>,
     mode: Option<Res<InputMode>>,
-    mut navigation: MessageWriter<MagicSortNavigation>,
+    mut navigation: MessageWriter<CatalogueSortNavigation>,
     art: CatalogueArtAccess,
 ) {
     let starts: Vec<_> = starts.read().copied().collect();
@@ -2019,13 +2373,15 @@ fn magic_sort_actions(
                 false,
             )
         };
-        let Some(destination) = sort_destination(&providers, stack, pop, push) else {
+        let Some(destination) = sort_destination(&providers, stack, MenuRoute::Magic, pop, push)
+        else {
             continue;
         };
         state.sort.suppress_actions = true;
-        navigation.write(MagicSortNavigation {
+        navigation.write(CatalogueSortNavigation {
             origin: projection.key,
-            category,
+            route: MenuRoute::Magic,
+            list_page: category.page(),
             destination,
             pop,
             push,
@@ -2110,13 +2466,15 @@ fn magic_sort_actions(
                 (1, None, level.cursor, true)
             }
         };
-        let Some(destination) = sort_destination(&providers, stack, pop, push) else {
+        let Some(destination) = sort_destination(&providers, stack, MenuRoute::Magic, pop, push)
+        else {
             continue;
         };
         state.sort.suppress_actions = true;
-        navigation.write(MagicSortNavigation {
+        navigation.write(CatalogueSortNavigation {
             origin: projection.key,
-            category,
+            route: MenuRoute::Magic,
+            list_page: category.page(),
             destination,
             pop,
             push,
@@ -2218,7 +2576,9 @@ fn ability_actions(
         .read()
         .filter(|r| r.selection.projection.route == MenuRoute::Abilities)
     {
-        if !active_action(&providers, &mode, request.selection, request.action)
+        if ability_sort_page(request.selection.projection.page).is_some()
+            || state.suppress_actions
+            || !active_action(&providers, &mode, request.selection, request.action)
             || text
                 .as_deref()
                 .zip(catalogue_text.as_deref())
@@ -3819,6 +4179,142 @@ mod tests {
         );
         assert_eq!(app.world().resource::<MagicState>().order, [1, 2]);
         assert_eq!(selection(&app).row, MenuRowId(1));
+        assert!(rx.try_recv().is_err());
+    }
+    #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH with qualified October catalogue assets"]
+    fn canonical_auto_sort_yes_orders_a_wide_white_list_and_returns_to_it() {
+        let (mut app, mut rx) = sort_dispatch_app();
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .spells_known = vec![12, 1, 7, 2, 9, 13, 3, 93, 5];
+        app.update();
+        root(&mut app, "Magic");
+        sort_key(&mut app, Key::Enter, KeyCode::Enter);
+        sort_key(&mut app, Key::Enter, KeyCode::Enter);
+        sort_key(&mut app, Key::Character("+".into()), KeyCode::NumpadAdd);
+        sort_key(&mut app, Key::Enter, KeyCode::Enter);
+        // The confirm opens on No, as in the reference.
+        sort_key(&mut app, Key::ArrowUp, KeyCode::ArrowUp);
+        sort_key(&mut app, Key::Enter, KeyCode::Enter);
+        let white = MenuKind::Provided {
+            route: MenuRoute::Magic,
+            page: MagicCategory::White.page(),
+        };
+        assert_eq!(kind(&app), Some(white), "Yes returns to the Magic List");
+        let order = app.world().resource::<MagicState>().order.clone();
+        let catalog = app.world().resource::<OriginalSpellCatalog>();
+        let ranks: Vec<_> = order
+            .iter()
+            .map(|id| catalog.entry(SpellId(*id)).unwrap().sort_rank)
+            .collect();
+        assert!(
+            ranks.windows(2).all(|pair| pair[0] <= pair[1]),
+            "{order:?} {ranks:?}"
+        );
+        assert!(rx.try_recv().is_err());
+    }
+    #[test]
+    fn ability_sort_pages_map_to_the_job_list_and_leave_other_lists_alone() {
+        let job = AbilityCategory::Job.page();
+        for kind in ABILITY_SORT_KINDS {
+            let page = sort_page_of(job, kind);
+            assert_eq!(ability_sort_page(page), Some(kind));
+            assert!(is_sort_page(MenuRoute::Abilities, page));
+        }
+        assert_eq!(
+            ability_focus_page(sort_page_of(job, MagicSortPage::Source)),
+            Some(job)
+        );
+        assert_eq!(
+            ability_focus_page(sort_page_of(job, MagicSortPage::Options)),
+            None
+        );
+        assert!(sort_available(MenuRoute::Abilities, job));
+        for other in [
+            AbilityCategory::Weapon,
+            AbilityCategory::Pet,
+            AbilityCategory::Traits,
+        ] {
+            assert!(!sort_available(MenuRoute::Abilities, other.page()));
+            assert_eq!(
+                ability_sort_page(sort_page_of(other.page(), MagicSortPage::Source)),
+                None
+            );
+        }
+        assert!(!sort_available(MenuRoute::Abilities, MenuPageId::ROOT));
+    }
+    #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH with qualified October catalogue assets"]
+    fn canonical_job_ability_options_open_on_the_sort_key_and_manual_move_persists() {
+        let (mut app, mut rx) = sort_dispatch_app();
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .job_abilities_known = vec![16, 18];
+        app.update();
+        root(&mut app, "Abilities");
+        sort_key(&mut app, Key::Enter, KeyCode::Enter);
+        sort_key(&mut app, Key::ArrowDown, KeyCode::ArrowDown);
+        sort_key(&mut app, Key::Enter, KeyCode::Enter);
+        let job = AbilityCategory::Job.page();
+        let at = |page| {
+            Some(MenuKind::Provided {
+                route: MenuRoute::Abilities,
+                page,
+            })
+        };
+        assert_eq!(kind(&app), at(job));
+        let first = selection(&app).row;
+        // Weapon Skl. draws no Option box; Job Abil. draws the Manual row only.
+        let models = app.world().resource::<CatalogueModels>();
+        assert_eq!(
+            models.abilities[&AbilityCategory::Weapon.page()].options,
+            CatalogueOptions::None
+        );
+        assert_eq!(models.abilities[&job].options, CatalogueOptions::Manual);
+        sort_key(&mut app, Key::Character("+".into()), KeyCode::NumpadAdd);
+        let options = sort_page_of(job, MagicSortPage::Options);
+        assert_eq!(kind(&app), at(options));
+        let page = |app: &App, page| {
+            app.world()
+                .resource::<MenuProviders>()
+                .projection(MenuRoute::Abilities, page)
+                .unwrap()
+                .clone()
+        };
+        assert_eq!(page(&app, options).title, "Manual Sort");
+        assert_eq!(page(&app, options).rows[0].label, "Manual");
+        assert_eq!(
+            page(&app, options).rows[0].help,
+            "Manually rearrange abilities."
+        );
+        sort_key(&mut app, Key::Enter, KeyCode::Enter);
+        let source = sort_page_of(job, MagicSortPage::Source);
+        assert_eq!(kind(&app), at(source));
+        assert_eq!(
+            page(&app, source).rows[0].help,
+            "Select an ability to move."
+        );
+        sort_key(&mut app, Key::ArrowDown, KeyCode::ArrowDown);
+        sort_key(&mut app, Key::Enter, KeyCode::Enter);
+        let destination = sort_page_of(job, MagicSortPage::Destination);
+        assert_eq!(kind(&app), at(destination));
+        assert_eq!(
+            page(&app, destination).rows[0].help,
+            "Select an ability to switch places with."
+        );
+        sort_key(&mut app, Key::ArrowUp, KeyCode::ArrowUp);
+        sort_key(&mut app, Key::Enter, KeyCode::Enter);
+        assert_eq!(app.world().resource::<AbilityState>().order[&job], [18, 16]);
+        assert_eq!(kind(&app), at(source));
+        assert_ne!(selection(&app).row, first);
+        // Cancel returns through the Option box to the list, which keeps the order.
+        sort_key(&mut app, Key::Escape, KeyCode::Escape);
+        sort_key(&mut app, Key::Escape, KeyCode::Escape);
+        assert_eq!(kind(&app), at(job));
+        assert_eq!(app.world().resource::<AbilityState>().order[&job], [18, 16]);
         assert!(rx.try_recv().is_err());
     }
     #[test]
