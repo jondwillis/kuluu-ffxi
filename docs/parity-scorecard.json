@@ -12654,7 +12654,7 @@
    "scenario": "Invitation decline (/decline): inviter and invitee lines",
    "status": "matched",
    "bead": "kuluu-next-1yjl.12",
-   "evidence": "artifacts/parity-survey-61fc/g2/pairs/dc1-crop.png, artifacts/parity-survey-61fc/g2/pairs/dc2-crop.png, artifacts/parity-survey-61fc/g2/notes.md",
+   "evidence": "docs/two-client-social-paired-observations-20261201.json (wz); artifacts/parity-survey-61fc/g2/pairs/dc1-crop.png, artifacts/parity-survey-61fc/g2/pairs/dc2-crop.png, artifacts/parity-survey-61fc/g2/notes.md",
    "identity": "november",
    "reason": "Both directions: invitee sees '<name> invites you to join a party.', decliner prints nothing, inviter gets 'Your invitation was declined.'"
   },
@@ -19695,6 +19695,44 @@
    "reason_class": "needs-fix",
    "identity": "november",
    "bead": "kuluu-next-f6s0.27.5.1"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell Link List with member rank badges for an equipped shell",
+   "status": "different",
+   "evidence": "docs/two-client-social-paired-observations-20261201.json; docs/two-client-social-paired-observations-20261201.json case linkshell_link_list; frames ref/l4, kuluu/q4",
+   "reason": "Reference opens Link List with ranks. Kuluu greys the Linkshell row.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-mwmc.6"
+  },
+  {
+   "family": "party",
+   "scenario": "Party Request receiver: received line, View Request list, Invite and Delete Request",
+   "status": "missing",
+   "evidence": "docs/two-client-social-paired-observations-20261201.json; docs/two-client-social-paired-observations-20261201.json case party_request_receiver (ref 4cb22de baseline, Kuluu 22d82199, 2026-12-01); frames ref2/pr1b, m3, m4, m5, kuluu/kpr1, kpr4 under artifacts/survey-c8a2/wz/",
+   "reason": "Reference prints the received line, lists the requester in Search Results with Invite and Delete Request. Kuluu prints no line and View Request does nothing.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-1yjl.12.1"
+  },
+  {
+   "family": "communication",
+   "scenario": "/mutelist opens the Mute List window and /mutelist add takes a name",
+   "status": "missing",
+   "evidence": "docs/two-client-social-paired-observations-20261201.json; docs/two-client-social-paired-observations-20261201.json case mute_list (ref 4cb22de baseline, Kuluu 22d82199, 2026-12-01); frames ref/mu2, mu3, kuluu/mk1",
+   "reason": "Reference opens an empty Mute List window; Kuluu prints \"not supported yet\".",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-1yjl.7"
+  },
+  {
+   "family": "party",
+   "scenario": "Unanswered party invitation keeps its icon with no expiry line for 270 s on the trial server",
+   "status": "matched",
+   "evidence": "docs/two-client-social-paired-observations-20261201.json; docs/two-client-social-paired-observations-20261201.json case invitation_timeout_and_decline (ref 4cb22de baseline, Kuluu 22d82199, 2026-12-01); frames kuluu/t_k3, to_k90, to_k270, ref/t_a3, to_a90",
+   "reason": "Reference and Kuluu receivers print the invite line, keep the icon and print no expiry line; the retail 90 s expiry needs a provider and is not claimed.",
+   "identity": "november"
   }
  ]
 }
