@@ -19147,6 +19147,50 @@
    "reason_class": "needs-fix",
    "identity": "november",
    "bead": "kuluu-next-f6s0.31.9"
+  },
+  {
+   "family": "transport",
+   "scenario": "Runic Portal Assault orders: the Confirming line comes before the staging transport notice",
+   "status": "different",
+   "evidence": "docs/npc-exchange-paired-observations-20261201.json case runic-portal-assault (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954...; 2026-12-01 survey-c8a2-wm)",
+   "reason": "Reference prints 'Confirming Leujaoam Assault orders...' then the transport notice; Kuluu prints the notice first and the Confirming line after it.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.20.17"
+  },
+  {
+   "family": "transport",
+   "scenario": "Runic Portal Assault orders: Not yet cancels and Yes travels to the Azouph Isle staging point",
+   "status": "matched",
+   "evidence": "docs/npc-exchange-paired-observations-20261201.json case runic-portal-assault (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954...; 2026-12-01 survey-c8a2-wm)",
+   "reason": "Not yet stays in Aht Urhgan Whitegate; Yes arrives in Caedarva Mire at the staging point with the orders kept, in both clients.",
+   "identity": "november"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Guild shop sale at zero remaining capacity: no change and 'You were unable to carry out that transaction.' line",
+   "status": "different",
+   "evidence": "docs/npc-exchange-paired-observations-20261201.json case guild-sale (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954...; 2026-12-01 survey-c8a2-wm)",
+   "reason": "Both leave gil and the bag unchanged; the reference prints the refusal line and Kuluu prints nothing.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.28.21"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Guild shop partial sale of three Elm Logs at two remaining capacity accepts two",
+   "status": "matched",
+   "evidence": "docs/npc-exchange-paired-observations-20261201.json case guild-sale (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954...; 2026-12-01 survey-c8a2-wm)",
+   "reason": "The server accepts two of three in both clients; the feedback lines are the separate row 'Guild shop partial sale displays stock-full and sale feedback'.",
+   "identity": "november"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Guild shop ordinary sale prints the sale line",
+   "status": "matched",
+   "evidence": "docs/npc-exchange-paired-observations-20261201.json case guild-sale (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954...; 2026-12-01 survey-c8a2-wm)",
+   "reason": "Both print 'You sell 3 elm logs to the guild.'; Kuluu shows it after leaving the shop because its guild menus hide the chat panel.",
+   "identity": "november"
   }
  ]
 }

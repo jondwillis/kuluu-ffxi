@@ -1,0 +1,115 @@
+{
+ "title": "NPC exchange and teleport survey (partial, resumed after usage-limit stop)",
+ "date": "2026-12-01",
+ "actor": "survey-c8a2-wm",
+ "identities": {
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "profile": "baseline",
+   "port": 54341,
+   "account": "sv4ref1114",
+   "character": "Surveyfour (15)"
+  },
+  "kuluu": {
+   "exe": "/Volumes/Kuluu/src/kuluu-503c-t1/target/debug/kuluu",
+   "sha256": "3167e954a066e1dcb41012585bde2f778ca4ad5e129170f1aa3ecf049366a48c",
+   "commit": "22d82199",
+   "account": "sv4nat1114",
+   "character": "Surveyfoun (16)",
+   "profile": "baseline menu, minimal-ui 30 FPS, hidden 1280x720"
+  }
+ },
+ "fixture": {
+  "snapshot": "artifacts/survey-c8a2/wm/fixture/before.sql",
+  "restore": "fixture/restore.sql (built by make_restore.py: per-table DELETE/INSERT, UPDATE on chars)",
+  "restored_dump": "fixture/restored.sql",
+  "proof": "cmp restored.sql before.sql is byte-identical, accounts_sessions empty",
+  "guild_memory": "Chaupire stock set 254/255/253/100 and hours[2]=24 in map memory; after the stop the state table was nil and hours read 21 (script values); nothing left to reset"
+ },
+ "method_notes": [
+  "Two characters in one spot make Enter target the other player; park one in another zone.",
+  "Reference target control (artifacts/survey-c8a2/wm/drv/rtarget.py index) selects Chaupire when the guild door is nearer.",
+  "Long GM chat lines crash the reference; keep exec lines short.",
+  "Quantity selector keys drift when an Enter is missed; shoot each step."
+ ],
+ "cases": [
+  {
+   "id": "runic-assault-orders",
+   "inputs": [
+    "Whitegate (125,-4.213,62.5), KI 762, runic_portal bit 0x02 via addTeleport",
+    "Enter twice, advance, Not yet; repeat, Yes"
+   ],
+   "reference": "Confirming line then notice then 'Are you ready? Yes./Not yet.' default Not yet; Not yet stays in zone 50; Yes shows a portal glow and arrives in Caedarva Mire (522.73,-502.62) with KI kept.",
+   "kuluu": "Notice first then Confirming line; same prompt and default; Not yet stays; Yes arrives at the same coordinates with KI kept; no glow frame (existing row f6s0.20.15).",
+   "frames": "artifacts/survey-c8a2/wm/{ref,kuluu}/{a*,b*,c*}.png",
+   "outcome": "order different (needs-fix); travel and cancel matched. The earlier failed Yes was a key-drive timing error."
+  },
+  {
+   "id": "guild-sell-partial",
+   "inputs": [
+    "Chaupire, 12 Elm Logs, stock set in memory to 254 sell 2, 255 sell 1, 100 sell 1, 253 sell 3"
+   ],
+   "reference": "254/2: stock-full line then sale line, +512 G, 12 to 11; 255/1: refusal line, no change; 100/1: sale line; 253/3: two-line partial text, 2 sold.",
+   "kuluu": "254/2: 1 sold, +512 G, no chat line; 255/1: no change, no line; ordinary sale line shown after leaving the shop; 253/3: 2 sold, no chat line.",
+   "frames": "artifacts/survey-c8a2/wm/{ref/g*,kuluu/m*,s*,t*,v*}.png",
+   "outcome": "state matched; partial and refusal feedback missing in Kuluu"
+  },
+  {
+   "id": "guild-sell-unlisted",
+   "reference": "Whole-inventory list ended at the last ware (Silver Arrow); the added Bronze knife was not listed (artifacts/survey-c8a2/wm/ref/u7.png).",
+   "kuluu": "Kuluu char list also ends at Silver Arrow, but a second view shows unlisted inventory items without price (kuluu/x2.png); the reference counterpart was not captured.",
+   "outcome": "incomplete, stays open"
+  }
+ ],
+ "proposed_rows": [
+  {
+   "family": "transport",
+   "scenario": "Runic Portal Assault orders: the Confirming line comes before the staging transport notice",
+   "status": "different",
+   "evidence": "docs/npc-exchange-paired-observations-20261201.json case runic-assault-orders",
+   "reason": "Reference prints 'Confirming Leujaoam Assault orders...' then the transport notice; Kuluu shows the notice first and the Confirming line after it, so the wire order is not kept.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.20.3"
+  },
+  {
+   "family": "transport",
+   "scenario": "Runic Portal Assault orders: Not yet cancels and Yes travels to the Azouph Isle staging point",
+   "status": "matched",
+   "evidence": "docs/npc-exchange-paired-observations-20261201.json case runic-assault-orders",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.20.3"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Guild shop sale at zero remaining capacity: no change and 'You were unable to carry out that transaction.' line",
+   "status": "different",
+   "evidence": "docs/npc-exchange-paired-observations-20261201.json case guild-sell-partial",
+   "reason": "Both clients leave gil and the bag unchanged; the reference prints the refusal line and Kuluu prints nothing.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.28.21"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Guild shop partial sale of three Elm Logs at two remaining capacity accepts two",
+   "status": "matched",
+   "evidence": "docs/npc-exchange-paired-observations-20261201.json case guild-sell-partial",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.28.11"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Guild shop ordinary sale prints the sale line",
+   "status": "matched",
+   "evidence": "docs/npc-exchange-paired-observations-20261201.json case guild-sell-partial",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.28.11"
+  }
+ ],
+ "not_attempted": [
+  "Reisenjima droplet, tenth Ingress, Ru'Aun first touch, sequential hops: blocked by server defects in kuluu-next-f6s0.20.16",
+  "Sparks/Unity weekly reset, Lucky Roll, Gobbie box x3"
+ ]
+}

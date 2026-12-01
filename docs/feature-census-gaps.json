@@ -6433,7 +6433,7 @@
    "owner_bead": "kuluu-next-f6s0.28.11",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "vendor-exchange",
     "reachable_on_xi_trial": "yes but blocked per kuluu-next-f6s0.28.11 (blocked).",
@@ -6447,7 +6447,10 @@
    "evidence": "No row. Controlled isolated partial fill matched in server state; Kuluu result feedback was absent. Zero capacity, cancellation and other quantities remain open. See kuluu-next-f6s0.28.11 and .28.21.",
    "scorecard_rows": [
     "vendor: Guild shop partial sale accepts one of two Elm Logs at one remaining stock capacity",
-    "vendor: Guild shop partial sale displays stock-full and sale feedback"
+    "vendor: Guild shop partial sale displays stock-full and sale feedback",
+    "vendor: Guild shop sale at zero remaining capacity: no change and 'You were unable to carry out that transaction.' line",
+    "vendor: Guild shop partial sale of three Elm Logs at two remaining capacity accepts two",
+    "vendor: Guild shop ordinary sale prints the sale line"
    ],
    "related_rows": [
     "vendor: Guild shop partial sale displays stock-full and sale feedback",
@@ -10919,7 +10922,7 @@
    "owner_bead": "kuluu-next-f6s0.20.3",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "evidence": "Both clients showed the staging notice and Yes / Not yet default in a staged pair. Confirming-order text appeared in different order, but Kuluu source and packet ordering remain unqualified; attempted Yes did not establish travel. See kuluu-next-f6s0.20.3.",
    "triage": {
     "fixture_group": "teleport-npcs",
@@ -10928,7 +10931,11 @@
     "client_contract": "Wire order is Confirming line (0x036) then event 120 (Whitegate ROM4/0/123.DAT 4620 notice, 4626 'Are you ready? Yes. / Not yet.'), so the reference order matches the packets and Kuluu's reversal is a likely presentation-order defect (inference). Travel needs c2s 0x05B option 1 from event 120; the failed Yes in both clients needs the sent option captured.",
     "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "trial_pass": "2026-11-30 untouched: Whitegate zone 50 (125,-4.213,62.5), runic_portal=2, KI 762; log Confirming vs event order and 0x05B option."
-   }
+   },
+   "scorecard_rows": [
+    "transport: Runic Portal Assault orders: the Confirming line comes before the staging transport notice",
+    "transport: Runic Portal Assault orders: Not yet cancels and Yes travels to the Azouph Isle staging point"
+   ]
   },
   {
    "family": "transport",
