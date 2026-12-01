@@ -19263,6 +19263,32 @@
    "evidence": "artifacts/survey-c8a2/wn/ref-launch3.log 06:50:03-06:50:58, Kuluu audio.json (instrumented silent reference /Volumes/Kuluu/src/xi-ref-audio, pin 4cb22de + scripts/reference-patches/silent-sound-diagnostics.patch + silent-sound-volume-log.patch, app sha256 30aaa625..., baseline, game 30261102_0; Kuluu 22d82199 --sound silent audio.json; 2026-12-01 survey-c8a2-wn)",
    "reason": "Both scale playback linearly in amplitude, reach silence at 0 and apply while the slider moves.",
    "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "world-render",
+   "scenario": "North Gustaberg waterfall surface: white translucent scrolling water at the fall spot",
+   "status": "matched",
+   "evidence": "artifacts/survey-c8a2/wo/ref/ng-fall-sheet.png vs artifacts/survey-c8a2/wo/kuluu/ng-fall-sheet.png (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 --graphics-profile saved; 2026-12-01 survey-c8a2-wo; docs/world-zones-paired-observations-20261201.json key wo_survey)",
+   "reason": "Presence, colour, opacity and frame-to-frame animation match; texture scale and scroll rate unmeasured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster families (Rock Lizard, Young Quadav, Walking Sapling): walk-in, idle and melee poses",
+   "status": "matched",
+   "evidence": "artifacts/survey-c8a2/wo/ref|kuluu/lizard-sheet.png, quadav-sheet.png, sapling-sheet.png (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 --graphics-profile saved; 2026-12-01 survey-c8a2-wo; docs/world-zones-paired-observations-20261201.json key wo_survey)",
+   "reason": "One sample each at ~10 Hz; model, walk-in and attack order match. Lighting and timing not compared.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Lift deck carries a rider standing on it (Palborough lift)",
+   "status": "different",
+   "evidence": "artifacts/survey-c8a2/wo/ref/lift-pull2.txt, lift-pull5.txt; kuluu/liftk-sheet.png, lift-after-k.png (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 --graphics-profile saved; 2026-12-01 survey-c8a2-wo; docs/world-zones-paired-observations-20261201.json key wo_survey)",
+   "reason": "The reference rider stays on the deck through the 33.1-yalm travel. A Kuluu character placed on the deck falls through at the upper height, or is left in the pit when the deck rises from the lower height. Placement was by !pos; walk-on boarding is untested.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-7ox.3"
   }
  ]
 }

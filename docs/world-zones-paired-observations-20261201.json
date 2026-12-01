@@ -55,5 +55,119 @@
   "waterfalls and rivers",
   "monster-family animation"
  ],
- "fixture": "chars 22/23 restored byte-identical (before-dump.sql and after-dump.sql sha256 d7060b23...1620); restore via artifacts/survey-c8a2/wk/fixture/restore.sql"
+ "fixture": "chars 22/23 restored byte-identical (before-dump.sql and after-dump.sql sha256 d7060b23...1620); restore via artifacts/survey-c8a2/wk/fixture/restore.sql",
+ "wo_survey": {
+  "survey": "survey-c8a2-wo world-zones continuation, 2026-12-01",
+  "identity": "Same identities as survey-c8a2-wk (Kuluu main 22d82199 debug exe, menu-profile baseline, graphics-profile saved; reference pin 4cb22de baseline profile launched with --reference-root reference/xi-on-anything; game 30261102_0; chars 22/23). Kuluu and reference ran sequentially on the same spot, one client parked at (-460,41,380) North Gustaberg. Server time differed between halves by several Vana'diel minutes (dusk to night), so lighting is not compared.",
+  "gotchas": [
+   "Two map servers (xi-trial and xi-survey synthetic provider) OOM-killed each other on the 3 GB docker VM at 06:34-06:44 UTC; clients logged out with no server packets for 60 s. The provider stack was stopped by the coordinator.",
+   "GM chat lines cap at 127 bytes; use short !exec lines and print() to read the map log.",
+   "Same-zone !pos with a height beyond a few yalms above ground leaves the reference stuck (w does not move it); Kuluu falls to the floor within about 1 s.",
+   "Reference state() z is vertical-down height; the lift deck is at z -32.1 at the upper floor and 1.03 at the lower."
+  ],
+  "cases": [
+   {
+    "id": "water-fall-north-gustaberg",
+    "artifacts": [
+     "artifacts/survey-c8a2/wo/ref/ng-fall-sheet.png",
+     "artifacts/survey-c8a2/wo/kuluu/ng-fall-sheet.png"
+    ],
+    "reference": "At !pos -200 5.7 459.3 (zone 106) the character stands in white, translucent, streaked water that scrolls between frames (consecutive 0.4 s frame RMSE 4462 and 6533 of 65535).",
+    "kuluu": "Same spot: white translucent water with streaks and a pebbled near surface that changes between frames (RMSE 4204 and 4310). Camera pitch and yaw differ, so surface texture scale is not compared.",
+    "outcome": "matched at the 0.9 tolerance for presence, colour, opacity and animation of the fall surface; texture scale and scroll speed unmeasured"
+   },
+   {
+    "id": "water-river-and-ponds",
+    "artifacts": [
+     "artifacts/survey-c8a2/wo/ref/rv-sheet.png",
+     "artifacts/survey-c8a2/wo/kuluu/rv-sheet.png",
+     "artifacts/survey-c8a2/wo/ref/rvb-sheet.png",
+     "artifacts/survey-c8a2/wo/ref/lt-fall-sheet.png",
+     "artifacts/survey-c8a2/wo/kuluu/lt-fall-sheet.png",
+     "artifacts/survey-c8a2/wo/ref/lt-pond-sheet.png",
+     "artifacts/survey-c8a2/wo/kuluu/lt-pond-sheet.png"
+    ],
+    "reference": "The census coordinates do not give a visible river or pond. NG -460 101.2 380 shows a flat grey-green plane when the reference hovers there; at ground height 41 both clients show rock. La Theine 369.8 51.4 296.8 and 13.1 20.8 104.6 show terrain and a dark underground view with no water in either client.",
+    "kuluu": "Kuluu lands on the ground at NG -460,380 (z 41), same rock as the reference at 41.",
+    "outcome": "not established: the listed river and pond spots are not walkable water sites; lava not attempted (DAT 305 unmapped)"
+   },
+   {
+    "id": "raised-position-gravity",
+    "artifacts": [
+     "artifacts/survey-c8a2/wo/ref/explore-ng1.txt"
+    ],
+    "reference": "A !pos 60 yalms above ground leaves the character hovering; w only turns the heading (trace in lift/ledge probes). Same as the wk fall probe.",
+    "kuluu": "Raised !pos falls to the floor within about 1 s (self pose z 41.0 from 101.2).",
+    "outcome": "different (GM-only setup, no retail path)"
+   },
+   {
+    "id": "ledge-search",
+    "artifacts": [
+     "artifacts/survey-c8a2/wo/ref/explore-ng1.txt",
+     "artifacts/survey-c8a2/wo/ref/explore-ng2.txt",
+     "artifacts/survey-c8a2/wo/ref/explore-wr1.txt",
+     "artifacts/survey-c8a2/wo/kuluu/hscan-wr-z160.txt"
+    ],
+    "reference": "Walked the reference 60-70 s routes in La Theine, North Gustaberg (two) and West Ronfaure, sampling height every 0.14 s. Largest single-sample height change was 0.4 to 0.55 yalm (slopes and curbs), never a drop. A Kuluu ground-height scan along West Ronfaure z=160 found a gorge at x -250 to -170 (floor about -88) with slope 0.4 to 1.2 yalm per yalm, not a sheer lip.",
+    "kuluu": "Not run: no qualified lip was found.",
+    "outcome": "no lip located; ledge row stays open"
+   },
+   {
+    "id": "monster-rock-lizard",
+    "artifacts": [
+     "artifacts/survey-c8a2/wo/ref/lizard-sheet.png",
+     "artifacts/survey-c8a2/wo/kuluu/lizard-sheet.png",
+     "artifacts/survey-c8a2/wo/kuluu/lizard-sheet-bright.png"
+    ],
+    "reference": "Rock Lizard (family 126, id 17211603) NG: spawns, crawls in low and quadruped, stops beside the target, melee lunges with Miss! pop-ups (156 frames at about 10 Hz).",
+    "kuluu": "Same sequence: low crawl, stop beside target, lunge with Miss! pop-ups (153 frames at about 10 Hz); frame brightened 2x for the sheet only.",
+    "outcome": "matched at the 0.9 tolerance for model, walk and attack order; no timing claim"
+   },
+   {
+    "id": "monster-young-quadav",
+    "artifacts": [
+     "artifacts/survey-c8a2/wo/ref/quadav-sheet.png",
+     "artifacts/survey-c8a2/wo/kuluu/quadav-sheet.png",
+     "artifacts/survey-c8a2/wo/kuluu/quadav-sheet-bright.png"
+    ],
+    "reference": "Young Quadav (family 67, id 17211608): stands idle on the ridge, walks in upright, attacks with a sword swing.",
+    "kuluu": "Same: shelled biped with sword walks in and swings; hits and misses logged.",
+    "outcome": "matched at the 0.9 tolerance for model, idle, walk and attack order"
+   },
+   {
+    "id": "monster-walking-sapling",
+    "artifacts": [
+     "artifacts/survey-c8a2/wo/ref/sapling-sheet.png",
+     "artifacts/survey-c8a2/wo/kuluu/sapling-sheet.png",
+     "artifacts/survey-c8a2/wo/kuluu/sapling-sheet-bright.png"
+    ],
+    "reference": "Walking Sapling (family 150, id 17211604): small root-legged walker approaches and attacks.",
+    "kuluu": "Same: small walker approaches and circles the target; attacks logged.",
+    "outcome": "matched at the 0.9 tolerance for model, walk and attack order (small and distant in both)"
+   },
+   {
+    "id": "lift-palborough-ride",
+    "artifacts": [
+     "artifacts/survey-c8a2/wo/ref/lift-pull2.txt",
+     "artifacts/survey-c8a2/wo/ref/lift-pull4.txt",
+     "artifacts/survey-c8a2/wo/ref/lift-pull5.txt",
+     "artifacts/survey-c8a2/wo/kuluu/liftk-sheet.png",
+     "artifacts/survey-c8a2/wo/kuluu/lift-after-k.png",
+     "artifacts/survey-c8a2/wo/ref/lift-rest-a.png",
+     "artifacts/survey-c8a2/wo/kuluu/lift-ride-up.txt"
+    ],
+    "reference": "Palborough Mines lift at (179.03, 62.61): after the lever menu Yes, the deck waits about 6.5 s, then moves at constant speed 4.66 yalm/s (0.316 yalm per 67 ms sample) over 33.1 yalm in about 7.1 s, from z -32.1 to 1.03 (down) and back (-32.1 reached 15.8 s after the pull going up); the rider stays on the deck at the same z with no jitter.",
+    "kuluu": "Kuluu renders the deck moving and the remote reference rider on it (liftk-sheet). A Kuluu character placed on the deck by !pos: at the upper rest height it falls through to the pit (z 2.75, water) within 1 s; at the lower rest height it stands (z 0.9 vs deck 1.03) but is not carried up when the deck rises (stays in the pit). The walk-on case was not tested.",
+    "outcome": "different for teleport-placed riders; walk-on carry unobserved, so rider-carry row stays open"
+   },
+   {
+    "id": "zone-line-event-refusal",
+    "artifacts": [],
+    "reference": "Not run.",
+    "kuluu": "Not run.",
+    "outcome": "unobserved; event half of f6s0.31 stays open"
+   }
+  ],
+  "fixture": "chars 22/23 restored byte-identical (before-dump.sql and after-dump.sql identical sha256) via artifacts/survey-c8a2/wo/fixture/restore.sql; reference was killed once by another worker's pkill, leaving FFXI-3201 until the session expired; Kuluu was SIGTERMed at the end and its session expired within 60 s."
+ }
 }
