@@ -144,6 +144,8 @@ pub struct FfxiParticleMaterial {
     dest_color: bool,
     // Set only by byte_space_particles.rs while its runner is installed.
     byte_space_target: bool,
+    // An additive element of the projected class (`ParticleGeneratorDef::zone_projected`).
+    zone_projected: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -153,6 +155,7 @@ pub struct FfxiParticleMaterialKey {
     sky_layer: bool,
     dest_color: bool,
     byte_space_target: bool,
+    zone_projected: bool,
 }
 
 impl From<&FfxiParticleMaterial> for FfxiParticleMaterialKey {
@@ -163,6 +166,7 @@ impl From<&FfxiParticleMaterial> for FfxiParticleMaterialKey {
             sky_layer: m.sky_layer,
             dest_color: m.dest_color,
             byte_space_target: m.byte_space_target,
+            zone_projected: m.zone_projected,
         }
     }
 }
@@ -201,6 +205,9 @@ impl FfxiParticleMaterial {
             material.dest_color = true;
         }
         material.lamp_glow = crate::particle_sim::is_lamp_glow_def(def);
+        // The reference adds the projected element to the zone with the same SRCALPHA / ONE
+        // blend. No projected element with another blend has been observed.
+        material.zone_projected = def.zone_projected && material.alpha_mode == AlphaMode::Add;
         material
     }
 
@@ -237,6 +244,7 @@ impl FfxiParticleMaterial {
             sky_layer: false,
             dest_color: false,
             byte_space_target: false,
+            zone_projected: false,
             sky: default(),
         }
     }
@@ -301,6 +309,11 @@ impl Material for FfxiParticleMaterial {
         if key.bind_group_data.sky_layer {
             if let Some(fragment) = descriptor.fragment.as_mut() {
                 fragment.shader_defs.push("SKY_LAYER_ADD".into());
+            }
+        }
+        if key.bind_group_data.zone_projected {
+            if let Some(fragment) = descriptor.fragment.as_mut() {
+                fragment.shader_defs.push("ZONE_PROJECTED".into());
             }
         }
         if key.bind_group_data.dest_color {
@@ -399,6 +412,28 @@ impl Plugin for FfxiParticleMaterialPlugin {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_additive_projected_elements_take_the_projected_composition() {
+        let key = |zone_projected, blend| {
+            let def = ParticleGeneratorDef {
+                zone_projected,
+                blend,
+                ..default()
+            };
+            FfxiParticleMaterialKey::from(&FfxiParticleMaterial::for_def(
+                &def,
+                None,
+                0,
+                D3mDrawPath::D3m,
+            ))
+            .zone_projected
+        };
+        assert!(key(true, ParticleBlend::Additive));
+        assert!(!key(false, ParticleBlend::Additive));
+        assert!(!key(true, ParticleBlend::Blend));
+        assert!(!key(true, ParticleBlend::Subtract));
+    }
 
     #[test]
     fn sky_layers_drop_fog_and_only_additive_ones_blend_in_gamma() {

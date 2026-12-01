@@ -1,0 +1,103 @@
+{
+ "date": "2026-12-01",
+ "bead": "kuluu-next-fk50.82",
+ "observer": "implement-cf72-w55",
+ "supersedes": "The conclusion of docs/waypoint-glow-observations-20261201.json on the unmerged branch cf72-w52 (no floor element is drawn). The night draw logs it cites contain the floor element as a projected pass.",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "reference_dirty": "",
+  "binary_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+  "game": "30261102_0",
+  "ffximain_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "unpacked_dll_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+  "profile": "baseline (artifacts/w52/r0 and r1 effective-settings.json match true)",
+  "fixture": "Shadecheck (charid 7) in Western Adoulin (zone 256) at 8.885,0,-4.04 rot 122, beside Waypoint 17825973",
+  "evidence": "artifacts/w52/r0 and artifacts/w52/r1 (frames and FFXI_DRAWLOG captures), artifacts/w52/sweep.log and sweep1.log (Vana'diel time per draw log)"
+ },
+ "generator": {
+  "dat": 52715,
+  "name": "grz1",
+  "setup_dword": "0x00200000",
+  "linked_resource": "grw1, chunk kind 0x1F (D3m), setup link byte 0x0B (static mesh)",
+  "blend": "additive (SRCALPHA / ONE)",
+  "alpha": "0x16 alpha 0; alpha track gra2 over life: 0 -> 0.246 at 0.325 -> 0; life 160 frames, one element every 40 frames, so four live elements",
+  "time_of_day": "sec2 0x63 track tma1 armed by sec3 0x3F multiplies alpha: 1.0 to 5:00, falls to 0 at 6:54, 0 until 17:07, rises to 1.0 at 18:49"
+ },
+ "rule": {
+  "class_selection": "The element factory (switch at 0x10050D92) tests setup bit 0x00200000 first for a D3m resource (kind 0x1F) and builds class size 0x19C with vtable 0x1032C3B8. Its draw slot (index 18) is 0x10040E70; the plain D3m element uses 0x10040BA0.",
+  "draw": "Each live element is drawn as a unit quad into a cleared 256x256 A8R8G8B8 offscreen target (view 2 units back, the main projection 1.0814/1.8229). Nearby zone geometry is then drawn again with that target as texture. Both passes use SRCALPHA / ONE, alpha test ALWAYS, stage 0 colour MODULATE2X(CURRENT, TEXTURE) and alpha MODULATE2X(DIFFUSE, TEXTURE). The linked D3m mesh is not drawn.",
+  "kuluu_model": "The element stage gives rgb = 2 * colour * texel and a = 2 * (2 * alpha) * texel alpha, on stored bytes. The offscreen pass stores rgb * a and alpha a * a, and the zone pass adds rgb * a^3 to the stored frame. Kuluu applies that composition to the element in place, with zone gain 1.",
+  "sprite_sheets": "The same bit on a sprite-sheet resource (kind 0x21) selects class 0x198 (vtable 0x1032C1D8, draw 0x1003EE70) unless 0x1004E470 is true. That draw also calls the zone pass 0x10054F80. Not observed; Kuluu does not apply the rule to sprite sheets."
+ },
+ "observations": [
+  {
+   "vana": "4:50",
+   "source": "artifacts/w52/r0/idle1.png",
+   "seen": "faint blue haze on the floor around the device base"
+  },
+  {
+   "vana": "6:53",
+   "source": "artifacts/w52/r0/idle2.png, r0/drawlog/idle.txt",
+   "seen": "no offscreen 256x256 draw and no projected zone pass (tma1 is 0.0 from 6:54)"
+  },
+  {
+   "vana": "7:24 to 16:37",
+   "source": "artifacts/w52/r0/drawlog/sw00..sw12.txt",
+   "seen": "no projected passes"
+  },
+  {
+   "vana": "18:21",
+   "source": "artifacts/w52/r1/names1.png",
+   "seen": "no visible floor glow (tma1 about 0.72; a^3 keeps the added light under one stored step)"
+  },
+  {
+   "vana": "18:30 to 0:52",
+   "source": "artifacts/w52/r1/drawlog/sx00..sx13.txt",
+   "seen": "4 offscreen element draws (stack 10040ef1) per frame, each followed by about 14 zone redraws (stack 10040f7c) with the 256x256 target as texture"
+  },
+  {
+   "vana": "3:02 to 3:32",
+   "source": "artifacts/w55/r2/drawlog n0..n4",
+   "seen": "projected passes at full tma1 strength; a blue floor band of at most +20 stored blue below the device"
+  },
+  {
+   "vana": "19:52",
+   "source": "artifacts/w52/r1/night1.png",
+   "seen": "a faint blue band on the floor at the device base"
+  }
+ ],
+ "kuluu_before": "Kuluu drew grz1 as an ordinary flat additive quad (rgb * a): a saturated blue disc at 17:47 (artifacts/w52/t1/names1.png). With a^3 alone and the D3m stage tables, the disc still reached +109 stored blue at night (artifacts/w55/k/t2), because the D3m vertex colour and the stage 1 TFACTOR gain doubled colour and alpha.",
+ "unresolved": [
+  "The zone pass gain (zone vertex diffuse and stage 1 factor) is not modelled; Kuluu uses 1 against a measured 1.1 to 1.2.",
+  "The offscreen projection and the projector frustum are not measured; Kuluu keeps the element's own mesh as the footprint and does not conform it to uneven ground.",
+  "Hours 5:00 to 6:50 have reference frames only at 4:50 and 6:53; the rule predicts full strength to 5:00 and a fade to 6:54.",
+  "The sprite-sheet variant of the class is not observed.",
+  "Other projected generators (1255 additive in the census) take the same composition; only grz1 is measured.",
+  "The 222 Blend-mode projected elements keep the plain draw path; their composition is not observed."
+ ],
+ "next_check": "A paired night frame of Kuluu and the reference at the fixture: the band below the device should stay within about +20 stored blue, and nothing should draw from 6:54 to 17:07.",
+ "reference_r2": {
+  "observer_account": "sv3ref1114 (Surveythrr, charid 13), restored by UPDATE after the trial",
+  "identity": "artifacts/w55/r2/identity.json: pin 4cb22de1, binary 34e15b01, FFXiMain.dll d809ebe3, profile baseline, effective-settings match true",
+  "fixture": "Western Adoulin (zone 256) at 8.885,0,-4.04 rot 122, beside Waypoint 17825973",
+  "captures": "artifacts/w55/r2/drawlog n0..n4 (Vana 3:02 to 3:32), with .at dumps of the 256x256 target and the 1280x720 backbuffer",
+  "element_target": "n2.1648.bin: peak alpha byte 66 (a = 0.51); brightest texel BGRA 71,37,1,59, so a = 0.48, blue 0.58, green 0.30. The model predicts blue 2 * 0x4e/255 * 0.93 = 0.57.",
+  "element_target_faint": "n2.1633.bin: peak alpha byte 1 (a = 0.06); its zone passes change no stored byte.",
+  "backbuffer": "n2.1632.bin against n2.1656.bin: 2307 pixels change by more than 3, in x 476..599 and y 338..364 below the device; at most +20 blue and +5 green.",
+  "gain": "rgb * a^3 predicts +16 to +18 blue from the target texels; the observed +20 gives a zone gain of about 1.1 to 1.2. Kuluu uses gain 1, inside the 0.9 tolerance for a +20 band."
+ },
+ "kuluu_after": {
+  "candidate": "cf72-w55 on 67156ff3 with this change; trial artifacts/w55/k/t3, Surveythrn (charid 14 fixture, restored by UPDATE), --graphics-profile saved",
+  "day": "Vana 10:55 (k/t3/day1.png) and the reference at 11:07 (r2/refday.png): no floor glow in either.",
+  "dawn": "Before the composition fix, Kuluu's band faded from 4:50 to 6:10 and was gone at 7:00 (k/t2/k0450..k0700), following tma1.",
+  "night": "Paired frames at Vana 20:00 and 21:30 (r2/ref2000, ref2130; k/t3/k2000, k2130), compared at 1280x720 in x 476..599, y 338..364 against the floor below.",
+  "night_numbers": "Blue minus red over the floor below, median / 95th percentile: 20:00 reference +9 / +19, Kuluu +4 / +5; 21:30 reference +16 / +23, Kuluu +12 / +12. The floor baselines agree within 1. Before the fix Kuluu was +43 / +108.",
+  "assessment": "Kuluu now draws a faint band in the reference's place and strength order. It is fainter than the reference at its brightest pixels, which fits the unmodelled zone gain and the in-place footprint."
+ },
+ "census": {
+  "install": "build/game-installs/30261102_0: 86186 files, 300227 generators parsed, no panics (artifacts/w55/census-30261102.log)",
+  "old_heuristic": "W52's property set (auto-run, attach 0, no billboard, additive static mesh, time-of-day alpha) matches 6107 generators. Only 4 of them carry the projected bit: grz1 in DATs 52715, 53078 and 53084, and lt02 in 51478. The other 6103, led by the sky stars star (361) and sta1 (316) in DAT 101, keep the plain draw path, as before W52's change.",
+  "projected_bit": "Setup bit 0x00200000 is set on 1479 generators: 1477 static-mesh links (1255 additive, 222 Blend) and 2 weighted-mesh links. The rule applies to the 1477; the composition is applied to the 1255 additive ones.",
+  "controls": "At the fixture, the reference shows the device glow on the Waypoint (artifacts/w55/r2/refday.png, ref2000.png) and draws grz1 through the projected passes (r2 draw logs). The device glows yri1, grw1 and grw2 lack the bit and stay on Kuluu's plain path. The star control is not paired in this trial."
+ }
+}

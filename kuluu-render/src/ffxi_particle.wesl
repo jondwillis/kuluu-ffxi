@@ -241,6 +241,22 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
         let multiplier = encode_srgb(source.rgb) + vec3<f32>(alpha);
         return vec4<f32>(pow(multiplier, vec3<f32>(STORED_TO_LINEAR_GAMMA)), 0.0);
     }
+    // The projected element class does not draw the linked mesh. It draws a unit quad into a
+    // cleared offscreen target, with the element colour as diffuse and alpha uploaded doubled.
+    // One MODULATE2X stage takes the stored texel, and SRCALPHA / ONE stores rgb * a, alpha a * a.
+    // The zone pass adds that texel again with SRCALPHA / ONE, so the frame gains rgb * a^3 in
+    // stored bytes. Kuluu takes the zone-pass gain as 1 (measured about 1.1 to 1.2) and draws the
+    // element's linked mesh in place as the footprint.
+    // docs/waypoint-projected-glow-observations-20261201.json records the measured passes.
+    @if(ZONE_PROJECTED)
+    {
+        let texel = textureSample(particle_texture, particle_sampler, in.uv);
+        let f = min(in.factor, vec4<f32>(1.0));
+        let rgb = min(STAGE_MODULATE_2X * f.rgb * encode_srgb(texel.rgb), vec3<f32>(1.0));
+        let a = min(STAGE_MODULATE_2X * min(STAGE_MODULATE_2X * f.a, 1.0) * texel.a, 1.0);
+        let fogged = apply_element_fog(vec4<f32>(srgb_to_linear(rgb), a), in.world_position.xyz, data.params.y);
+        return vec4<f32>(srgb_to_linear(encode_srgb(fogged.rgb) * a * a * a), 0.0);
+    }
     let textured = data.params.w == PATH_D3M_TEXTURED || data.params.w == PATH_MMB_TEXTURED;
     // The reference runs the stage math on stored bytes. Alpha-blended textured sheets
     // therefore take the stored texel and linearise the result before fog, as
