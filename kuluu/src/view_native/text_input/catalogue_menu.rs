@@ -4419,6 +4419,55 @@ mod tests {
         );
         assert!(rx.try_recv().is_err());
     }
+    /// Reference frame ws3: a chosen weapon skill takes the sub-target step like
+    /// a job ability, and Enter on the target sends it.
+    #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH with the qualified October spell and command assets"]
+    fn canonical_a_weapon_skill_takes_the_target_step_and_confirm_sends_it() {
+        use kuluu_snapshot::EntityKind;
+        let (mut app, mut rx) = canonical_app();
+        {
+            let ent = super::super::sub_target_pick_tests::ent;
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.weaponskills_known = vec![32];
+            scene.snapshot.entities =
+                vec![ent(7, EntityKind::Pc, 0.0), ent(9, EntityKind::Mob, 2.0)];
+        }
+        app.world_mut().resource_mut::<Target>().id = Some(9);
+        app.update();
+        root(&mut app, "Abilities");
+        press(&mut app, Key::Enter);
+        press(&mut app, Key::ArrowDown);
+        press(&mut app, Key::ArrowDown);
+        press(&mut app, Key::Enter);
+        assert_eq!(
+            kind(&app),
+            Some(MenuKind::Provided {
+                route: MenuRoute::Abilities,
+                page: AbilityCategory::Weapon.page()
+            })
+        );
+        press(&mut app, Key::Enter);
+        let InputMode::SubTarget(state) = app.world().resource::<InputMode>() else {
+            panic!("the weapon skill opens the target step");
+        };
+        assert_eq!(
+            state.action,
+            kuluu_render::input_mode::SubTargetAction::WeaponSkill(32)
+        );
+        assert_eq!(state.candidate, Some(9));
+        assert!(state.provider_origin.is_some());
+        assert!(rx.try_recv().is_err());
+        press(&mut app, Key::Enter);
+        assert!(matches!(
+            rx.try_recv().unwrap(),
+            AgentCommand::Action {
+                target_id: 9,
+                kind: ActionKind::Weaponskill { .. },
+                ..
+            }
+        ));
+    }
     #[test]
     #[ignore = "requires explicit FFXI_DAT_PATH with qualified October catalogue assets"]
     fn canonical_auto_sort_yes_with_tied_ranks_on_the_full_white_list_returns_to_it() {

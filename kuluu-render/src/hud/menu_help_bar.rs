@@ -1163,10 +1163,10 @@ impl HelpSources<'_> {
     }
 }
 
-/// Help for the target step of a spell or a job ability picked from its list:
+/// Help for the target step of a spell, job ability or weapon skill picked from its list:
 /// the row's name and the line the reference shows
-/// (docs/mighty-strikes-menu-observations.json). Other actions have no
-/// observed line and get no help.
+/// (docs/mighty-strikes-menu-observations.json; the weapon skill line is the
+/// reference's ws3 frame). Other actions have no observed line and get no help.
 fn catalogue_target_help(
     state: &crate::input_mode::SubTargetState,
     providers: Option<&super::menu_navigation::MenuProviders>,
@@ -1179,7 +1179,8 @@ fn catalogue_target_help(
         crate::input_mode::SubTargetAction::Spell(id) => {
             (MenuRoute::Magic, id, "Select target of spell.")
         }
-        crate::input_mode::SubTargetAction::Ability(id) => {
+        crate::input_mode::SubTargetAction::Ability(id)
+        | crate::input_mode::SubTargetAction::WeaponSkill(id) => {
             (MenuRoute::Abilities, id, "Select target of ability.")
         }
         _ => return None,
@@ -2214,8 +2215,11 @@ mod tests {
         assert_eq!(content.title, "Mighty Strikes");
         assert_eq!(content.hint, "Select target of ability.");
 
-        // A weapon skill has no observed line.
+        // A weapon skill shows its row's name and the same line.
         picker.action = crate::input_mode::SubTargetAction::WeaponSkill(16);
+        let content = catalogue_target_help(&picker, Some(&providers), &snapshot, true).unwrap();
+        assert_eq!(content.hint, "Select target of ability.");
+        picker.action = crate::input_mode::SubTargetAction::WeaponSkill(17);
         assert!(catalogue_target_help(&picker, Some(&providers), &snapshot, true).is_none());
     }
 
