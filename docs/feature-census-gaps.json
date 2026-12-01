@@ -3665,7 +3665,8 @@
     "client_contract": "Option 67 takes levels 0..5. They map to 4:3, 15:9, 15:10, 16:9, 16:10 and 5:4 (table 0x103504a0, clamped at 5). The applier recomputes only the 3D projection aspect, scene+0x2f0 = h/(w*k) (0x10002e80 -> 0x100153a0); the window and UI are untouched.",
     "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "decision": "2026-11-29 user decision: pair against a reference host variant that leaves the projection aspect to the game (kuluu-next-vxne.6.7).",
-    "trial_pass": "2026-11-30 untouched: Skipped per brief: needs the aspect-off reference variant (kuluu-next-vxne.6.7)."
+    "trial_pass": "2026-11-30 untouched: Skipped per brief: needs the aspect-off reference variant (kuluu-next-vxne.6.7).",
+    "survey_2026_12_01": "open: blocked on the aspect-off reference host variant (kuluu-next-vxne.6.7, user decision 2026-11-29); the pinned host overwrites scene+0x2f0. Next: build that variant, then capture one scene at each of the six values in both clients."
    },
    "evidence": "blocker: the reference host default --aspect auto overrides the scene aspect and the baseline launcher does not pass --aspect off. Neither client changed at 1280x720. Needs a reference launch with --aspect off."
   },
@@ -3687,7 +3688,8 @@
     "provider": "client-local",
     "client_contract": "Inference only: the keyboard appears on gamepad entry, Compact is greyed (per Bead).",
     "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "trial_pass": "2026-11-30 untouched: Gamepad text-entry branch needs a pad in both clients; the pinned reference has no virtual gamepad API (patched build required)."
+    "trial_pass": "2026-11-30 untouched: Gamepad text-entry branch needs a pad in both clients; the pinned reference has no virtual gamepad API (patched build required).",
+    "survey_2026_12_01": "open: needs a gamepad text-entry in both clients; the pinned reference has no gamepad command (gamepad_state 'no command'). Next: run on the patched reference (host patch 128034859 docs/control-gamepad.md) with --controller-trial-seed, attach the virtual pad, open Edit Comment under each Software Keyboard value, and use Kuluu key-drive gamepad connect."
    },
    "evidence": "Keyboard branch classified: 'config: Config > Misc. 4: Software Keyboard Compact cannot be applied with a keyboard; Full shows no keyboard during keyboard chat entry' (different/needs-fix). Missing: the gamepad text-entry branch, where the software keyboard appears."
   },
@@ -5406,7 +5408,8 @@
     "kuluu_state": "partial: motion only, kuluu-render/src/elevators.rs. The scorecard row 'Lever reach' (Kuluu prints 'Target out of range.') is a different, client-local refusal.",
     "provider": "no-provider",
     "client_contract": "The census table lists system ids 0-6, 10, 138 and 239 and error ids 97-98. Whether the reference itself produces any elevator refusal is unknown, because the binary wasn't read.",
-    "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "not run 2026-12-01: LSB never emits a refusal (Palborough _3z6 starts event 9 only when idle, otherwise silent; Davoi _451 has no state check), so a live pair can only show silence. Next: pull the Palborough lever while the deck is moving in both clients and record that no line appears (one extra paired case), together with the 7ox.2 lift trial."
    }
   },
   {
@@ -5418,7 +5421,7 @@
    "owner_bead": "kuluu-next-0cy.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "world-zones",
     "reachable_on_xi_trial": "yes: any zone with a ledge",
@@ -5428,7 +5431,10 @@
     "client_contract": "Per 30 Hz terrain frame, a carried downward step grows by elapsed ticks*0.040833335, clamps at 1.0 per frame (0.4 on the first frame), and is cleared on a ground hit. Drops beyond the 0.5 step band are falls; shallower ones are step-downs (kuluu-next-0cy.1.2 design from the pinned CollidableActor; kuluu-render/src/dat_mzb.rs:495). Horizontal carry during the fall, the landing pose and the camera are unobserved.",
     "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "Row 'world-render: Zone-in at a below-ground position lands on the floor' covers zone-in only."
+   "evidence": "docs/world-zones-paired-observations-20261201b.json",
+   "scorecard_rows": [
+    "movement: Walk off a 7-yalm ledge in West Ronfaure (x -224.9, z 160): carried fall to lower ground"
+   ]
   },
   {
    "family": "nameplate",
@@ -6641,7 +6647,8 @@
     "provider": "reachable",
     "client_contract": "Ships: the rider stands on static deck-zone geometry while the client moves a voyage backdrop (kuluu-render/src/transport.rs VoyageBackdrop/pose_voyage; docs/feature-census-ferry.json); deck or camera sway in the reference is unobserved. Lifts: the server never moves riders. The client moves the deck to the upper floor on animation 11 (mv01) or the lower on 10 (mv10) and carries riders near the deck (docs/lift-observations.md; elevators.rs:1-15; the 1.5 yalm carry window is inference).",
     "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "split_recommended": "ferry backdrop motion seen from the deck versus lift rider carry"
+    "split_recommended": "ferry backdrop motion seen from the deck versus lift rider carry",
+    "survey_2026_12_01": "open: the walk-on lift case was not run. Existing rows: reference rider stays on the deck at the same height (wo 2026-12-01); Kuluu carries a remote rider but a teleport-placed local rider is not carried (row 'world-render: Lift deck carries a rider standing on it (Palborough lift)', kuluu-next-7ox.3). Next: walk both characters onto the Palborough deck from the lower floor, pull the lever from the deck, sample z at 70 ms, and ride a ferry deck for sway."
    },
    "evidence": "Row 'world-render: Lift: standing height on the deck' covers a lift at rest."
   },
@@ -6705,7 +6712,8 @@
     "kuluu_state": "partial: generic generators and texture scroll in particle_sim.rs, zone_particles.rs, ffxi_zone_material.rs:185; no surface-specific evidence",
     "provider": "client-local",
     "client_contract": "Rivers, falls and ponds are auto-run (header flags 0x1000) 0x0B static-mesh generators with persistent elements and section-3 UV scroll ops 0x27/0x28, the same class as the harbour sea1/sea2 generators in DAT 332 (scroll -0.0006/-0.0008 and +0.0001/-0.0010 per tick), so the harbour mechanism applies; North Gustaberg ROM/0/123.DAT has 50 kawa river tiles (V -0.0035 to +0.010) and 20 taki fall meshes (V -0.010 to -0.025), La Theine ROM/0/115.DAT has 7 izum pond meshes plus 51 wata spray sprite emitters (sheet wat1). Zone MZB meshes were not scanned, so scroll on zone geometry itself is unread, and no lava generator could be read.",
-    "static_pass": "2026-11-29 survey-503c-w6 game-data scan (30261102_0); live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w6 game-data scan (30261102_0); live paired trial still required",
+    "survey_2026_12_01": "open: waterfall scored earlier (row 'North Gustaberg waterfall surface'); the census river and pond coordinates are not walkable water (wo 2026-12-01) and lava is unmapped (DAT 305). Next: find a river tile by scanning North Gustaberg ROM/0/123.DAT kawa placements for a position, then pair a frame sheet; map Ifrit's Cauldron DAT before a lava trial."
    },
    "evidence": "Row 'world-render: Harbour water colour, opacity and ripple scale' covers harbour water only."
   },
@@ -6718,7 +6726,7 @@
    "owner_bead": "kuluu-next-f6s0.31",
    "priority": 3,
    "confidence": "verify existence",
-   "state": "open (2026-12-01: engaged half matched as 'zone: Zone line crossed while engaged (not refused)'; event half unobserved)",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "world-zones",
     "reachable_on_xi_trial": "unknown: zoning while engaged is normally allowed; refusal may exist only in specific areas",
@@ -6728,7 +6736,11 @@
     "client_contract": "The client sends c2s 0x05E with the RectID on entering a zone-line rect (ffxi-zone/src/zonelines.rs:40). On a denyZone it receives a 0x053 system message, then a 0x05B position reset facing the opposite way (LSB upstream 0x05e_maprect.cpp, checked 2026-11-29). There is no evidence of a retail refusal while engaged (inference: allowed); the reference's fade behaviour on refusal is unobserved.",
     "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "Confidence 'verify existence' kept: no binary or server evidence found either way."
+   "evidence": "docs/world-zones-paired-observations-20261201b.json",
+   "scorecard_rows": [
+    "zone: Zone line crossed while engaged (not refused)",
+    "zone: Zone line entered while an event dialogue is open: no request, no fade, no zoning"
+   ]
   },
   {
    "family": "activities",
@@ -9114,7 +9126,8 @@
     "provider": "client-local",
     "client_contract": "Keys, the stick and mouse drag share the per-view axis options: 139/140 in third person and 141/142 in first person. A flip reverses the sign (prior lg9 comments of 2026-11-02, -06 and -08). The mouse handler 0x10126050 reads 139/140/141/143 directly (static, this pass). The polarity of the raw stored value is still untraced.",
     "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "trial_pass": "2026-11-30 partial: Pad stick and mouse drag under each setting (keep the main gap row open). Turn magnitude not compared."
+    "trial_pass": "2026-11-30 partial: Pad stick and mouse drag under each setting (keep the main gap row open). Turn magnitude not compared.",
+    "survey_2026_12_01": "partial 2026-12-01: default-axes mouse drag paired (row 'config: Config > Mouse/Cam.: third-person mouse drag at default axes ...'); keyboard keys already scored. Next: flip third X and Y to Normal in both clients (Mouse/Cam. page drops the first Left/Right press after a row move), repeat the same drag, then first person (reference Numpad 5, Kuluu V) with the same drag; the pad stick needs the patched reference (control-gamepad). Use the pointer recipe in bd memory 2026-12-01-survey-c8a2-xa-world-zones and activate the owned pid first."
    },
    "evidence": "Row 'config: Config > Mouse/Cam.: Third-person and first-person Y/X Axis Normal/Inverted fields' (different/needs-fix) says the effect is not yet paired live."
   },
@@ -9182,13 +9195,13 @@
    "confidence": "exists",
    "scenario": "Full-screen log channel selection by pointer",
    "reachability": "client-local; real pointer click needed (SDL injection inconclusive)",
-   "state": "open 2026-11-27",
+   "state": "scored 2026-12-01",
    "reason": "The paired row shows the reference tabs and tests Left/Right/Tab without switching. Test pointer selection and any other displayed channel control.",
    "residual_of": "Full-screen log: tab strip switches between channel views",
    "related_rows": [
     "chat: Full-screen log: tab strip switches between channel views"
    ],
-   "evidence": "Pointer selection remains unobserved; console was locked and CUA could not attach to the owned reference window. Keyboard advance is separately scored. See kuluu-next-0v2r.1.",
+   "evidence": "docs/world-zones-paired-observations-20261201b.json",
    "triage": {
     "fixture_group": "config-client-local",
     "reachable_on_xi_trial": "yes: client-local",
@@ -9198,7 +9211,10 @@
     "client_contract": "Tab strip order Window 1, Say, Tell, Party, Linkshell, Linkshell 2, Assist J, Assist E, Unity, Shout; numpad + advances (0v2r note by survey-8409-c); pointer unobserved.",
     "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "trial_pass": "2026-11-30 partial: Reference pointer selection unobserved: OS clicks cannot be posted from this host's shell (no Accessibility/PostEvent permission). Kuluu has no tab strip; keep the gap open (existing tab-strip row already records that)."
-   }
+   },
+   "scorecard_rows": [
+    "chat: Full-screen log: a pointer click on a channel tab does not select it"
+   ]
   },
   {
    "family": "chat",
