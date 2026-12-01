@@ -3354,9 +3354,20 @@ fn parse_cast(ctx: &SlashCtx) -> SlashOutcome {
 /// Engaged by the reactor's goal, or by the battle target the server last
 /// reported for the player.
 fn in_battle(c: &SlashCtx) -> bool {
-    c.battle_target.is_some()
-        || c.self_char_id
-            .and_then(|id| c.entities.iter().find(|e| e.id == id))
+    self_in_battle(c.battle_target, c.self_char_id, c.entities)
+}
+
+/// The battle-only commands' gate: an engaged goal, or the player's own
+/// entity carrying a battle target. The Abilities menu shares it so both
+/// entry points refuse alike.
+pub(crate) fn self_in_battle(
+    battle_target: Option<u32>,
+    self_char_id: Option<u32>,
+    entities: &[WireEntity],
+) -> bool {
+    battle_target.is_some()
+        || self_char_id
+            .and_then(|id| entities.iter().find(|e| e.id == id))
             .is_some_and(|e| e.bt_target_id != 0)
 }
 
