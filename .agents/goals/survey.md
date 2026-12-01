@@ -9,6 +9,7 @@ File one Bead for each mechanism that can be implemented alone, and link every s
 Do not widen the closure scope of a Bead that another session holds or has landed. Give its owner the new rows in a comment.
 Resolve open questions in docs/parity-scorecard.json: verify `unverified` rows, and decide `undecided` reason classes. Every `different` or `missing` row needs its reasoning and a reason class.
 Delegate independent work and batch verification by fixture as bead-cycle describes. Size client-launching workers with `python3 scripts/host_capacity.py`.
+While workers run, keep free slots and your own time filled as bead-cycle "Keep the session busy" describes.
 Select a reachable open census gap from that list, or advance an unaudited discovery surface. Reuse existing scenario rows and Beads.
 Report newly discovered gaps separately from gaps covered this batch. Keep partially observed branches open.
 At batch boundaries, report Beads created, updated, decided, or restructured. Copy the unverified and open census-gap totals from the SUMMARY block of `python3 scripts/parity_scorecard.py --check-census --summary`.

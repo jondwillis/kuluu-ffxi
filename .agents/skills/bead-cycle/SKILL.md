@@ -177,9 +177,32 @@ Size the number of client-launching workers from the host, not from the backlog:
 
 - Run `python3 scripts/host_capacity.py` before you dispatch them. Start at most the paired-worker slots it reports.
 - A paired worker holds one Kuluu and one reference client. Workers that only read, research, or edit files do not count.
-- When it reports 0 slots, dispatch non-client work, or wait for a running worker to finish.
+- When it reports 0 slots, dispatch non-client work. Wait only when no non-client work remains.
 - Tell each worker to shut down its clients between scenario groups, and to treat exit 75 as a queue, not a failure.
 - Claude Code: a PreToolUse hook on Agent adds the capacity line before each spawn. In Codex and pi, run the script yourself.
+
+### Keep the session busy
+
+Trials spend most of their time waiting for clients, samples, builds, and leases. Fill that time with other reachable work.
+Run this check before you end a turn, start a wait, or answer a goal check-in:
+
+1. Run `python3 scripts/host_capacity.py` and `python3 scripts/next_batch.py` for your mode.
+2. Fill each free paired-worker slot with a reachable group whose fixture and family leases are free.
+3. Keep up to two non-client workers running, unless the user sets another limit.
+   Use them for recomp or binary research, census audits, Bead writing, and backlog restructuring.
+4. Do your own non-client work: integrate reports, decide reason classes, and restructure Beads.
+5. End the turn only when every slot is full or no reachable work remains.
+   State the reason in the report, for example "Idle: 0 paired slots; batch has no non-client work."
+
+A held lease, family, or server is not a reason to stop. Take another group or Bead.
+Queue for a held resource only when no other reachable work exists.
+A goal check-in asks for this check, not only for a status report.
+
+Workers apply the same rule inside their scope:
+
+- During a long sample, build, or lease wait, prepare the next scenario, write evidence, or read recomp source.
+- Wait with one background command that has a deadline and checks that the producer still runs. Never run several loops on one condition.
+- Use the harness's completion notifications. Check intermediate output only when a decision depends on it.
 
 Choose each worker's capability from the expected difficulty of its task, not from the parent's model:
 

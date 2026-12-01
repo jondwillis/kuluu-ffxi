@@ -9,6 +9,7 @@ After each commit, record the commit, the checks that passed, and the exact next
 You may restructure code this work touches when the result is more faithful, clearer, faster, or more elegant. Preserve other sessions' work.
 For layout and rendering ideas, look at https://bevy.org/examples/.
 Delegate independent work and batch verification by build and fixture as bead-cycle describes. Size client-launching workers with `python3 scripts/host_capacity.py`.
+While workers run, keep free slots and your own time filled as bead-cycle "Keep the session busy" describes.
 Report which rows await paired verification and which changed status. Keep unresolved branches linked to their owners.
 At batch boundaries, report closed Beads with commits and blockers with causes. Then take the next batch.
 Refresh the re-trial queue after closures or scorecard changes and at completion. Report changes to its size.

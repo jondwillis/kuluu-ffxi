@@ -1,5 +1,7 @@
 Continue through ready work. Report at batch boundaries, ownership changes, and blockers that require attention.
-When waiting on a worker or resource, advance independent work and use the harness's completion notifications where available.
+Idle capacity is the main cost of a run. Before you end a turn or wait, fill free capacity as bead-cycle "Keep the session busy" describes.
+A status report does not end the work. End a turn only when capacity is full or no reachable work remains, and state which.
+Wait on workers and resources through the harness's completion notifications. Do not poll them.
 On a user request to stop, stop dispatching work immediately. A user can invoke the wrap-goal skill for an orderly early exit.
 After each commit or handoff, record the commit, passed checks, and exact next check on the Bead. Resume from that record.
 Keep incomplete work resumable when the run ends. Report goal completion only when the stated checks pass.
