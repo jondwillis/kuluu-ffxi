@@ -1884,14 +1884,14 @@
    "owner_bead": "kuluu-next-f6s0.27.2",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "open (2026-11-30: the reference ignores 0x0DE Reason 0; try Reasons 1, 2 and 4; see kuluu-next-zdd.89)",
    "evidence": "artifacts/parity-survey-61fc/g2/pairs/to1-crop.png shows the local LSB trial: after 100 seconds, neither client received an expiry line and both still showed the invitation. Official retail support says unanswered invitations expire after 90 seconds: https://support.na.square-enix.com/faqarticle.php?id=20&kid=11265. This server cannot qualify the timeout behavior; the reference route remains open.",
    "triage": {
     "fixture_group": "party-two-client",
     "reachable_on_xi_trial": "no: the trial server never expires an invitation (100 s test, artifacts/parity-survey-61fc/g2/pairs/to1-crop.png)",
     "staging": "Needs a provider that expires a pending party invitation (server message on both sides). Not reachable on the local LSB build without a server change.",
     "kuluu_state": "partial: kuluu-session/src/state.rs party_invite is set from 0x0DC and cleared only on /join or /decline, zone change, disconnect or a roster containing self; no 0x0DE handling anywhere",
-    "provider": "no-provider",
+    "provider": "synthetic-provider (fixture group-solicit-no-reason0)",
     "client_contract": "Per XiPackets 0x00DE (RecvGroupSolicitNo), s2c 0x0DE Reason 0/1/2/>=4 zeroes the client's pending SolicitActIndex, UniqueNo and SolicitKind; Reason 3 is not documented as a reset. The pinned system-message table ROM/27/76.DAT has no expiry line (party entries are 11, 12, 21, 23, 36, 235-238, 324), and a scan of ROM DATs for 'nvitation' found none (first hit per file only). Retail expiry text and which side sees it are unverified; the 90 s figure comes from the Square Enix support FAQ.",
     "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    }
@@ -5573,14 +5573,14 @@
    "owner_bead": "kuluu-next-f6s0.27.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "open (message 324 paired 2026-11-30 as 'party: Master Level Sync message 324 (synthetic 0x009)'; master level state and lines 235-238 still unprovided)",
    "evidence": "The 2021 official update defines Master Level Sync prerequisites and party outcomes: https://forum.square-enix.com/ffxi/threads/58770-November-10-2021-%28JST%29-Version-Update. The October binary message-family inventory flags sync notifications, but the exact messages and paired client behavior remain unobserved. The local server lacks the required master-level setup.",
    "triage": {
     "fixture_group": "retail-only-content",
     "reachable_on_xi_trial": "no: the trial server has no master level storage or API (row status: Master Levels screen with data, excluded)",
     "staging": "Needs a provider with master levels.",
     "kuluu_state": "partial: std_message_party_text (kuluu-session/src/session/mod.rs:8097) maps only 11/12/21/23/36, so 235-238 and 324 print nothing even though SysMesDat already composes the table",
-    "provider": "no-provider",
+    "provider": "synthetic-provider (fixture std-message-324-master-level-sync)",
     "client_contract": "Pinned sysmes 324: 'The party's master level has been restricted to <num>. Straying too far from the Level Sync designee will result in an inability to receive experience points.' It is selected through s2c 0x009 like 235-238 (Level Sync).",
     "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    }
@@ -10326,7 +10326,7 @@
    "owner_bead": "kuluu-next-f6s0.27.31",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "open",
+   "state": "open (Talk paired 2026-11-30 as 'npc: Smithy Moogle synthetic Talk event 1057 greeting (actor-bound overlay)'; trade, eligibility and award still unprovided)",
    "evidence": "Paired synthetic event 1058 reaches a weapon-preview query and detail card; list presentation and focus-updated card differences are scored separately. Ordinary actor interaction, eligibility, valid and invalid trades and settlement remain open. See kuluu-next-f6s0.27.31 and artifacts/ancestry-retrial94/smithy.",
    "scorecard_rows": [
     "npc: Smithy Moogle synthetic reforge preview: scrolling query and item name presentation",
@@ -10334,7 +10334,7 @@
    ],
    "triage": {
     "fixture_group": "seasonal-event-provider",
-    "provider": "no-provider",
+    "provider": "synthetic-provider (fixture smithy-moogle-talk-1057)",
     "kuluu_state": "absent beyond the generic query (the card difference is owned by yxn4.10 / 2okx)",
     "client_contract": "Per pinned event data in the 31 Bead: greeting, weapon preview ('View which?') with an item detail card, then confirmation.",
     "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"

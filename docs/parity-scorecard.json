@@ -18873,6 +18873,32 @@
    "reason_class": "needs-fix",
    "identity": "november",
    "bead": "kuluu-next-zdd.32.32"
+  },
+  {
+   "family": "npc",
+   "scenario": "Smithy Moogle synthetic Talk event 1057 greeting (actor-bound overlay)",
+   "status": "matched",
+   "evidence": "artifacts/synthetic-provider-wd (scripts/synthetic_provider.py, docs/synthetic-provider.md); synthetic provider, not LSB-produced behaviour; reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 --menu-profile baseline; ref-07-talk.png, ref-20-talk.png, nat-12-talk.png",
+   "reason": "Both print the single guild line with an advance arrow; Enter closes it. Trade, eligibility and award remain unprovided.",
+   "identity": "november"
+  },
+  {
+   "family": "party",
+   "scenario": "Master Level Sync message 324 (synthetic 0x009)",
+   "status": "matched",
+   "evidence": "artifacts/synthetic-provider-wd (scripts/synthetic_provider.py, docs/synthetic-provider.md); synthetic provider, not LSB-produced behaviour; reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 --menu-profile baseline; ref-09-ms324.png, ref-21-ms324.png, nat-14-ms324.png",
+   "reason": "Both print 'The party's master level has been restricted to 10.' and the Level Sync line.",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Standing on a floor edge stays grounded after an NPC event ends (Metalworks beside Smithy Moogle)",
+   "status": "different",
+   "evidence": "artifacts/synthetic-provider-wd (scripts/synthetic_provider.py, docs/synthetic-provider.md); synthetic provider, not LSB-produced behaviour; reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 --menu-profile baseline; comment on kuluu-next-f6s0.33",
+   "reason": "Reference stays at height 2 through and after the event. Kuluu's height grows without limit after the last line and it sends those positions (server saved pos_y 1908). Reproduced twice.",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.33",
+   "identity": "november"
   }
  ]
 }
