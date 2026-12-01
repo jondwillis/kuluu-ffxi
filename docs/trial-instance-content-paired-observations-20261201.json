@@ -1,0 +1,166 @@
+{
+ "schema": "parity-paired-observations/1",
+ "date": "2026-12-01",
+ "actor": "survey-c8a2-xd",
+ "bead": "kuluu-next-f6s0.27",
+ "identities": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0 (FFXiMain d809ebe33301)",
+  "reference_profile": "baseline via scripts/run-reference.py --reference-root reference/xi-on-anything --reference-profile baseline, control port 54381 (live_verified false), 1280x720",
+  "kuluu": "/Volumes/Kuluu/src/kuluu-503c-t1/target/debug/kuluu (main 22d82199), run-client.py --menu-profile baseline, KULUU_WINDOW_HIDDEN=1, 1280x720",
+  "server": "xi-trial LSB containers via docker context xi-trial",
+  "host": "JonathaMini8044 (Mac mini), load 12-18 on 8 CPUs during the run",
+  "actor": "survey-c8a2-xd"
+ },
+ "fixture": {
+  "pair": "sv3ref1114 char 13 Surveythrr (reference) and sv3nat1114 char 14 Surveythrn (Kuluu), SMN99/WHM49, gmlevel 5",
+  "leases": "pool pair, reference-port:54381, retrial:npc, kuluu-keydrive:54491; all released",
+  "staging": "GM !pos into Rolanberry Fields 110 (Mayuyu), Feretory 285 (Teyrnon), Abyssea - La Theine 132; !addkeyitem 1458 and 1453, !addtitle 729, !addallatma, !addkeyitem 1439-1441, !addcurrency cruor 5000; !changejob 15 99 and !changesjob 3 49 to leave the MON job",
+  "restore": "artifacts/survey-c8a2/xd/fixture/before.sql restored with make_restore.py (all DELETEs first); dump after equals before byte for byte (cmp IDENTICAL); chars count 39 unchanged; no DELETE FROM chars",
+  "incidents": "Launched a second reference of my own by mistake (queued behind the capacity gate while the first was still waiting); the duplicate signed in as the same account and logged 'control: cannot listen on 127.0.0.1:54381'. I terminated that duplicate (pid 42289, forced exit), after which the surviving reference showed FFXI-3001 on relogin (session reservation). I terminated it too (pid 40164) and restored only after accounts_sessions held no row for accids 1010/1011. Both forced exits may have left stale sessions that expired normally."
+ },
+ "server_check": {
+  "method": "read-only docker exec into xi-trial-map-1: /server/scripts, /server/data/zones/<zone>/npcs.yaml, /server/settings; xidb npc_list holds no rows for these zones (npcs.yaml is the registry).",
+  "findings": {
+   "abyssea": "scripts/zones/Abyssea-*/npcs/Atma_Infusionist.lua calls xi.atma.onTrigger (event 2003 with cruor, active-atma mask and 6 KI mask words); Atma Infusionist at (-469.057, -1.787, 784.128) in abyssea_la_theine/npcs.yaml index 616. Reachable with GM !addallatma, lunar abyssite KI 1439-1441, !addcurrency cruor.",
+   "assault": "scripts/assaults/{Leujaoam_Sanctum,Mamool_Ja_Training_Grounds,Lebros_Cavern,Periqia,Ilrusi_Atoll}; rewards need Runic Portal registration (kuluu-next-f6s0.20.3).",
+   "hall_capacity": "zones/Rolanberry_Fields/npcs/Mayuyu.lua startEvent(8008, 0, legendary, capacity); legendary comes from title LEGENDARY_LEGIONNAIRE (729), capacity from KI 1458 (minimus) and 1453 (maximus). Reachable with !addtitle/!addkeyitem.",
+   "monstrosity": "settings/default/main.lua ENABLE_MONSTROSITY=1; commands/monstrosity.lua and a Feretory zone-in make the char MON; Teyrnon event 7 menus served from globals/monstrosity/teyrnon.lua. Species change and instinct equip are client 0x102 requests.",
+   "nyzul_salvage": "already scored by survey-c8a2-ws (instance-paired-observations-20261201.json); floors past entry unobserved.",
+   "einherjar": "globals/einherjar/settings.lua: EINHERJAR_ENABLED = xi.settings.main.EINHERJAR_ENABLED or false and no override exists in /server/settings; Hazhalm_Testing_Grounds/npcs/_260.lua onTrade returns early and onTrigger only prints GATE_FIRMLY_CLOSED. Not reachable with GM commands.",
+   "limbus": "zones/Temenos and zones/Apollyon have only IDs/Zone (+ Temenos_Meeble mob); temenos/npcs.yaml registers operators and modules without scripts; AlTaieu Swirling_Vortex.lua is fully commented; battlefield.lua has no Limbus entry flow. Not reachable.",
+   "dynamis_divergence": "no Dynamis-Divergence zone folder or data/zones entry; only a TODO in globals/trust.lua. Not reachable.",
+   "orbs_radiance": "only missions.lua THE_ORBS_RADIANCE=224 and a comment in missions/tvr/1_1; no mission, battlefield or reward script. Not reachable.",
+   "aman_trove": "globals/battlefield.lua (sha256 b27b738ce08e6bef92f661bbfa05feb60a1faf8182252f7553ece075c510aa52) lists AMAN_TROVE_MARS/VENUS_HORLAIS_PEAK 24/25 as Incomplete; no battlefield scripts; no ENABLE_AMAN_TROVE setting; Lower_Jeuno/npcs has no Greyson.lua though npcs.yaml registers Greyson (-92, -0.255, -165.5). Not reachable."
+  }
+ },
+ "cases": [
+  {
+   "id": "hall-legendary",
+   "gap": "Hall capacity selection for five named halls",
+   "steps": "!addkeyitem 1458, !addkeyitem 1453, !addtitle 729 at Mayuyu (Rolanberry Fields), /targetnpc, Enter, Enter, scroll the list, pick Hall of Mul",
+   "reference": "ref/h1.png (special line), h2.png, h3.png, h4.png (Hall of Muru, Hall of Mul, None), h5.png (Select battlefield capacity: 18 combatants, 36 combatants, Cancel)",
+   "kuluu": "kuluu/h1.png .. h5.png",
+   "result": "Both clients: 'Mayuyu : Well, looky...if it isn't one of our most accomplished legionnaires! We have a special treataru in store for you!', 'Which battlefield will you choose?' with Hall of An. Ki. Im. Muru. Mul. None., then the capacity prompt for Hall of Mul. Same text and order."
+  },
+  {
+   "id": "monstrosity-form",
+   "gap": "Monstrosity: species change, instincts and Pankration participation",
+   "steps": "!pos -352 -3.1 -470 285 (Feretory), observe the player",
+   "reference": "ref/m1.png: player is a Rabbit model; the other player shows nameplate 'Rabbit' with the Monstrosity icon (ref/t3.png); party box 'A.M. Ra...'",
+   "kuluu": "kuluu/m1.png, t5.png: own model stays human, party box 'Surveyt...', the reference character appears as a human with the Monstrosity icon and the name 'Surveythrr'",
+   "result": "Different (existing row, kuluu-next-fk50.4)."
+  },
+  {
+   "id": "monstrosity-teyrnon",
+   "gap": "Monstrosity: species change, instincts and Pankration participation",
+   "steps": "/targetnpc then Enter at Teyrnon; Enter on Exchanging infamy; Enter on Monsters",
+   "reference": "ref/t3.png (Teyrnon line), t4.png (For what rewards? Monsters. Instincts. Support.), t6.png (What type? Beasts. Plantoids. Vermin.)",
+   "kuluu": "kuluu/t1.png (What is your business? Exchanging infamy. Chatting idly. Nothing.), t5.png, t6.png",
+   "result": "Same line 'Teyrnon : Out with thy business, ere I buffet thy countenance with a relentless tail whipping.' and same menus in both clients. The first menu was not captured on the reference (two Enters sent before the screenshot); order of the later menus matches. Species change and instinct equip not run."
+  },
+  {
+   "id": "area-abyssea",
+   "gap": "Abyssea: visitant time HUD, lights and Atma",
+   "steps": "!pos -468 -1.8 784 132",
+   "reference": "ref/at0.png '=== Area: Abyssea - La Theine ==='",
+   "kuluu": "kuluu/at0.png '=== Area: Abyssea-La Theine ===', visitant lines printed twice and second line indented (known: kuluu-next-0qi7, kuluu-next-zdd.95)",
+   "result": "Different, new Bead kuluu-next-yxn4.61."
+  },
+  {
+   "id": "area-feretory",
+   "gap": "Monstrosity: species change, instincts and Pankration participation",
+   "steps": "!pos into zone 285",
+   "reference": "ref/m1.png '=== Area: Feretory ==='",
+   "kuluu": "kuluu/m1.png '=== Area: Mog House 1F ==='",
+   "result": "Different, kuluu-next-yxn4.61."
+  },
+  {
+   "id": "atma-infusionist",
+   "gap": "Abyssea: visitant time HUD, lights and Atma",
+   "steps": "!addallatma, KI 1439-1441, 5000 cruor, stand beside the Atma Infusionist (index 616), target by index, Enter",
+   "reference": "ref/at5.png, at8.png: 'You cannot use that command while invisible.' and no event; Kuluu targeted another NPC (kuluu/at10.png Conflux Surveyor menu 'What would you like to do? Nothing. Learn about visitant status.')",
+   "kuluu": "kuluu/at5.png",
+   "result": "Not observed. The reference refusal followed a Monstrosity round trip (MON job changed back with !changejob); relogin then failed with FFXI-3001 (see fixture incidents). Re-stage from a clean login."
+  }
+ ],
+ "proposed_rows": [
+  {
+   "family": "content",
+   "scenario": "Hall capacity selection with the legendary title: five halls, special line and Hall of Mul capacity (Mayuyu)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27",
+   "evidence": "pin 4cb22de1, game 30261102_0, baseline profile (live_verified false), 1280x720, xi-trial; artifacts/survey-c8a2/xd/ref/h1.png-h5.png, artifacts/survey-c8a2/xd/kuluu/h1.png-h5.png",
+   "reason": "With title 729 and both Legion tome page key items both clients print the special-treataru line, list Hall of An/Ki/Im/Muru/Mul and None, and show 18 combatants / 36 combatants / Cancel for Hall of Mul. Same text and order; no continuation after the choice (LSB has none).",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: Teyrnon menus (business, rewards, monster type)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.23",
+   "evidence": "pin 4cb22de1, game 30261102_0, baseline profile, xi-trial; ref/t3.png t4.png t6.png, kuluu/t1.png t5.png t6.png under artifacts/survey-c8a2/xd",
+   "reason": "Teyrnon line, 'For what rewards?' (Monsters, Instincts, Support) and 'What type?' (Beasts, Plantoids, Vermin) match. The first menu 'What is your business?' was captured on Kuluu only; purchases not run.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: monster form, nameplate and party name in the Feretory",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-fk50.4",
+   "evidence": "pin 4cb22de1, game 30261102_0, baseline profile, xi-trial; artifacts/survey-c8a2/xd/ref/m1.png t3.png, artifacts/survey-c8a2/xd/kuluu/m1.png t5.png",
+   "reason": "Reached by GM !pos into Feretory 285. Reference: Rabbit model, nameplate 'Rabbit' with the Monstrosity icon, party box 'A.M. Ra...'. Kuluu keeps the human model, the character name and the party name. Replaces the earlier status missing with a current paired observation.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Area line: Abyssea - La Theine arrival",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-yxn4.61",
+   "evidence": "pin 4cb22de1, game 30261102_0, baseline profile, xi-trial; artifacts/survey-c8a2/xd/ref/at0.png, artifacts/survey-c8a2/xd/kuluu/at0.png",
+   "reason": "Reference '=== Area: Abyssea - La Theine ==='; Kuluu '=== Area: Abyssea-La Theine ===' (spaced hyphen lost).",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Area line: Feretory arrival after a GM zone change",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-yxn4.61",
+   "evidence": "pin 4cb22de1, game 30261102_0, baseline profile, xi-trial; artifacts/survey-c8a2/xd/ref/m1.png, artifacts/survey-c8a2/xd/kuluu/m1.png",
+   "reason": "Reference '=== Area: Feretory ==='; Kuluu '=== Area: Mog House 1F ==='. Kuluu came from Rolanberry Fields, not a Mog House.",
+   "identity": "november"
+  }
+ ],
+ "gap_states": {
+  "Abyssea: visitant time HUD, lights and Atma": "open: Atma Infusionist event 2003 not observed (reference refused with 'cannot use that command while invisible' after a Monstrosity round trip; relogin then FFXI-3001 after I stopped a duplicate launch of my own). Server flow exists (Atma_Infusionist.lua, !addallatma, lunar abyssite KI). Next: clean relogin in Abyssea, target index 616 by control, pair the Infusionist menu. Area line difference filed as kuluu-next-yxn4.61.",
+  "Assault: objectives display, time remaining and Leujaoam rewards": "open: rewards need a Runic Portal registration (kuluu-next-f6s0.20.3); not run here. Route: register through the Runic Portal then complete the objective and choose Yes at the Rune of Release.",
+  "Hall capacity selection for five named halls": {
+   "state": "scored 2026-12-01",
+   "scorecard_rows": [
+    "content: Hall capacity selection for the named Legion halls (Mayuyu, no legendary title)",
+    "content: Hall capacity selection with the legendary title: five halls, special line and Hall of Mul capacity (Mayuyu)"
+   ]
+  },
+  "Monstrosity: species change, instincts and Pankration participation": "partial: Teyrnon menus matched, monster form differs (fk50.4); species change and instinct equip are client 0x102 requests from the Equipment window (no Kuluu sender) and Pankration has no found server flow. Next: drive the reference Equipment window by control keys and capture 0x102/0x044/0x063; Kuluu pairing needs fk50.4 plus a 0x102 sender. Comment added to kuluu-next-f6s0.27.23.",
+  "Nyzul Isle / Salvage / Einherjar / Limbus instance HUD and floors, including renewed multi-player Limbus": "partial: Nyzul and Salvage entry scored by survey-c8a2-ws. Einherjar (EINHERJAR_ENABLED false) and Limbus (no entry scripts) are not reachable with GM commands. Next: synthetic provider (docs/synthetic-provider.md) with an EINHERJAR_ENABLED overlay and a Limbus entry fixture. Comment added to kuluu-next-f6s0.27.",
+  "Einherjar: enter Wings I-III through a reservation and Glowing Lamp admission": "open: blocker EINHERJAR_ENABLED defaults to false and /server/settings has no override; _260 gate ignores trades. Next: synthetic provider overlay enabling Einherjar, with a Smoldering Lamp, level 60+ and ToAU Immortal Sentries completed.",
+  "Dynamis-Divergence: enter the shared area through the solo entrance": "open: blocker no Dynamis-Divergence zone or script in the deployed LSB tree. Next: synthetic provider with a zone and entrance fixture, or packet injection of the entry event.",
+  "The Orb's Radiance: award mission-gated exclusive battlefield spoils": "open: blocker only the mission id exists; no mission, battlefield or reward script. Next: synthetic provider fixture with a battlefield script; the reward predicate is server-side.",
+  "A.M.A.N. Trove: enter a battlefield and choose whether to exit": "open: blocker deployed battlefield.lua lists Trove 24/25 as Incomplete, no battlefield scripts, no ENABLE_AMAN_TROVE. Next: synthetic provider with upstream aman_trove scripts overlaid. Comment added to kuluu-next-f6s0.27.22.",
+  "A.M.A.N. Trove: chest feedback, appearance, rewards and failure": "open: same blocker as entry; next the synthetic provider overlay and paired capture of messageSpecial 7989-7992, OPEN_CRATE_GLOW and the vanish animation.",
+  "Greyson: A.M.A.N. Trove orb and voucher exchange": "open: blocker Greyson is registered in lower_jeuno/npcs.yaml but Lower_Jeuno/npcs has no Greyson.lua, so no event runs. Next: synthetic provider overlay with the upstream Greyson.lua (events 20082-20085)."
+ },
+ "beads": {
+  "created": [
+   "kuluu-next-yxn4.61"
+  ],
+  "commented": [
+   "kuluu-next-f6s0.27",
+   "kuluu-next-f6s0.27.22",
+   "kuluu-next-f6s0.27.23"
+  ]
+ }
+}
