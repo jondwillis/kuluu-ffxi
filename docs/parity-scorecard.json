@@ -19514,6 +19514,34 @@
    "reason_class": "needs-fix",
    "identity": "november",
    "bead": "kuluu-next-7m8.27.7"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc.: Icon Type 1 and 2 leave the self status icon strip (Protect, Haste, Paralysis, Stoneskin) unchanged",
+   "status": "matched",
+   "evidence": "docs/config-command-leftovers-paired-observations-20261201.json; docs/config-command-leftovers-paired-observations-20261201.json case icon-type-status-icons",
+   "reason": "",
+   "identity": "november",
+   "bead": "kuluu-next-vxne.9.2.1"
+  },
+  {
+   "family": "communication",
+   "scenario": "/jobemote whm: own-view job emote motion with the bandage prop",
+   "status": "different",
+   "evidence": "docs/config-command-leftovers-paired-observations-20261201.json; docs/config-command-leftovers-paired-observations-20261201.json case jobemote-whm",
+   "reason": "Reference raises an arm and shows a bandage prop with sparkles about two seconds after the command. Kuluu prints 'Surveysixn applies a bandage.' but shows no prop and no pose change over 14 frames.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-1yjl.59"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell casting animation and aura: enhancing magic (Protect on self)",
+   "status": "matched",
+   "evidence": "docs/config-command-leftovers-paired-observations-20261201.json; docs/config-command-leftovers-paired-observations-20261201.json case protect-enhancing",
+   "reason": "",
+   "identity": "november",
+   "bead": "kuluu-next-ptu4"
   }
  ]
 }

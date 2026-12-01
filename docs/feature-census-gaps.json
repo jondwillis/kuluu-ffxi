@@ -3247,7 +3247,8 @@
     "kuluu_state": "partial: parse_jobemote exists, motion unverified",
     "provider": "reachable",
     "client_contract": "LSB 0x05D relays job emote Param=0x1E+job if unlocked; prop and motion client-side.",
-    "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "stay open: WHM own view scored as a row; other jobs and the observer view unobserved (docs/config-command-leftovers-paired-observations-20261201.json)"
    },
    "evidence": "Row '/jobemote with no argument' (matched) covers readback only."
   },
@@ -3525,7 +3526,8 @@
     "kuluu_state": "partial: list_pages.rs carries all_effects; consumer unpaired",
     "provider": "reachable",
     "client_contract": "Option 146 (0x92) holds 18 Effects bits. Bits 1-16 are the relation matrix (0x100adee0) and bit 17 is screen shake (0x100adf70), per the Bead. This pass lists four more config_get readers of the word as candidate routes for bit 0 (static lead only).",
-    "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "skipped: owner kuluu-next-vxne.4 is in_progress under implement-cf72 (docs/config-command-leftovers-paired-observations-20261201.json)"
    }
   },
   {
@@ -3725,7 +3727,8 @@
     "provider": "client-local",
     "client_contract": "No new static fact.",
     "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "trial_pass": "2026-11-30 partial: Status icons under Type 1 (no status effect available to Shadecheck), peer effects, Kuluu target marker under Type 1."
+    "trial_pass": "2026-11-30 partial: Status icons under Type 1 (no status effect available to Shadecheck), peer effects, Kuluu target marker under Type 1.",
+    "survey_2026_12_01": "stay open: self status icon strip scored as a row (Type 1 and 2 identical in both clients); Kuluu target marker under Type 1 and peer effects unobserved (docs/config-command-leftovers-paired-observations-20261201.json)"
    },
    "evidence": "Magic and Abilities lists classified: 'config: Config > Misc.: Icon Type 1 replaces Magic and Abilities list icons with generic icons' (different/needs-fix, kuluu-next-vxne.27). Missing: Items list, status icons and target marker under Type 1 were not captured. Paired sampled item, self-effect and NPC target setting effects match; peer effects and unsampled menus remain open. See kuluu-next-vxne.9.2.1. Peer Haste comparison is blocked by the existing missing member-effect panel; receipt remains unqualified. See kuluu-next-vxne.9.2.1 and .31.",
    "scorecard_rows": [
@@ -3794,7 +3797,8 @@
     "kuluu_state": "absent: config_pages.rs maps to Switch::TargetEffects, no render consumer",
     "provider": "client-local",
     "client_contract": "With ON, two target-colour paths set render-state bits 0x600 on the targeted actor's model when the target colour is not the default 0xe0d04040. A third consumer, 0x1008f360, adds a position effect for category-2 actors. This fits the observed brighter active subtarget (static plus the prior observation; model-highlight reading is inference).",
-    "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "stay open: Config help line reads 'Display a visual effect on targets effected by the target, subtarget, and area of effect cursors.' Hard-target frames on a wandering mob were not separable; needs a subtarget or area-of-effect cast on a mob (staged mob must stay in view) (docs/config-command-leftovers-paired-observations-20261201.json)"
    },
    "evidence": "For self Cure <stpc>, the pinned reference visibly brightened the active subtarget with Target Expressions ON and not OFF; the blue subtarget remained. Kuluu captures suggest no brightness toggle, but binary source identity, reference live FX and temporal sampling remain unqualified. See kuluu-next-vxne.23.1 for captures and next check. NPC and monster target cases remain open."
   },
@@ -3858,7 +3862,8 @@
     "provider": "client-local",
     "client_contract": "The throttle is frame-count based, so it scales with host FPS. Each actor has a phase slot 0..3 (+0x9fc) that staggers updates. Some actors are exempt: vfunc tests +0x34c/+0x358 and helper 0x10084370 (static; exempt set unresolved).",
     "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "trial_pass": "2026-11-30 untouched: Cadence trace (120 consecutive frames per setting on walking actors) not run (budget). The reference fixture shows the slider at Max."
+    "trial_pass": "2026-11-30 untouched: Cadence trace (120 consecutive frames per setting on walking actors) not run (budget). The reference fixture shows the slider at Max.",
+    "survey_2026_12_01": "stay open: not attempted this session (needs a 120-frame cadence trace per setting) (docs/config-command-leftovers-paired-observations-20261201.json)"
    },
    "evidence": "Not run in this trial: needs --graphics-profile saved and a cadence trace on both clients."
   },
@@ -3903,7 +3908,8 @@
     "kuluu_state": "absent: misc3.rs field only",
     "provider": "reachable-with-staging",
     "client_contract": "Consumers 0x100d5fe0 and 0x100d6060 handle the per-hand pending bits in actor field +0x840. With ON they start scheduler !w01 (main hand), !w11 (sub hand) or !f01; with OFF they clear the pending bit without starting it. A glow that is already running is not stopped on this path (static; whether the toggle affects other players' weapons is inference).",
-    "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "stay open: not attempted this session (docs/config-command-leftovers-paired-observations-20261201.json)"
    },
    "evidence": "Shares a fixture with gap 'world-render: Relic/Empyrean weapon glow (Weapon Effect)'."
   },
@@ -3924,7 +3930,8 @@
     "kuluu_state": "absent: misc2.rs field; water_ripple.rs does not read it",
     "provider": "reachable",
     "client_contract": "With OFF, new footmark emission stops for every moving actor; existing marks are not explicitly removed (inference). Gating depends on actor movement mode, vfunc +0x218 values 3/4/8/9. Whether ripples share the gate needs a live check.",
-    "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "stay open: Beaucedine run then look-back with Footstep ON and OFF; dark ground patches appear in both states so footprints cannot be told from snow texture without a locked camera (docs/config-command-leftovers-paired-observations-20261201.json)"
    },
    "evidence": "Shares a fixture with gap 'world-render: Footstep Effects: footprints on snow and ripples in shallow water'."
   },
@@ -4699,7 +4706,8 @@
     "provider": "client-local",
     "client_contract": "The original lays out the HUD at the menu resolution (registry 0037/0038), separate from the back buffer (0001/0002). run-reference.py:388-440 sets 0037/0038 to the window size by default, so the HUD's layout space changes with window shape. UI Scale (FFXIMenuResolution), Interface Shape (--ui-aspect) and live-resize following (host/display_fit.h) are port additions, excluded from baseline (reference docs/options.md:28-29, docs/running.md:62).",
     "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "trial_pass": "2026-11-30 partial: Treasure pool (needs a kill with a drop) and status icons at each size."
+    "trial_pass": "2026-11-30 partial: Treasure pool (needs a kill with a drop) and status icons at each size.",
+    "survey_2026_12_01": "stay open: not attempted (needs relaunches at other window sizes) (docs/config-command-leftovers-paired-observations-20261201.json)"
    },
    "evidence": "Not run: needs reference relaunches at other --window sizes.",
    "related_rows": [
@@ -5156,7 +5164,8 @@
     "provider": "client-local",
     "client_contract": "6-byte 0xFD tag affects byte limit; reference picker route in macro editor unknown.",
     "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "trial_pass": "2026-11-30 untouched: Picker route in the reference macro editor not retried (budget)."
+    "trial_pass": "2026-11-30 untouched: Picker route in the reference macro editor not retried (budget).",
+    "survey_2026_12_01": "stay open: not attempted (docs/config-command-leftovers-paired-observations-20261201.json)"
    },
    "evidence": "Inconclusive: Tab opened no picker in the reference macro line editor by DirectInput or SDL Tab. Needs another route to open the picker in a macro line (for example a gamepad or the reference's chat-line picker key)."
   },
@@ -5177,7 +5186,8 @@
     "kuluu_state": "absent: slash_commands.rs:690 'equipset' is command_error and Kuluu keeps no sets",
     "provider": "reachable",
     "client_contract": "The client resolves its stored set and sends equip packets per slot (inference); reconciliation of missing items needs a trial.",
-    "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "stay open: not attempted (Kuluu keeps no equipment sets; owner kuluu-next-kdo9) (docs/config-command-leftovers-paired-observations-20261201.json)"
    },
    "evidence": "Row 'menus-level-2: /equipset 1 with a stored set: no error line' (missing/needs-fix) covers the complete set typed."
   },
@@ -5220,7 +5230,8 @@
     "provider": "client-local",
     "client_contract": "The census puts the text at errors index 200. I did not find it in ROM/27/72 or 76 (searched macro with reset/corrupt), so the text is unresolved.",
     "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "trial_pass": "2026-11-30 partial: Inconclusive: truncating mcr.dat produced no notice in either client, and the reference still showed the full set from another source. Try a checksum-corrupted header or a set file corrupted after login."
+    "trial_pass": "2026-11-30 partial: Inconclusive: truncating mcr.dat produced no notice in either client, and the reference still showed the full set from another source. Try a checksum-corrupted header or a set file corrupted after login.",
+    "survey_2026_12_01": "stay open: not attempted (needs an isolated USER copy and relaunch) (docs/config-command-leftovers-paired-observations-20261201.json)"
    },
    "evidence": "Not run: needs an isolated reference USER directory with a corrupted mcr file."
   },
@@ -6550,7 +6561,8 @@
     "kuluu_state": "partial: kuluu-render/src/water_ripple.rs (standing ripple), particle_sim footstep dust; no 'fmrk' footmark generator",
     "provider": "reachable",
     "client_contract": "Footprints come from a per-actor 'fmrk' (footmark) generator. The actor movement-effect routine 0x100d4bc0 emits it, gated by movement mode and by the Footstep Effects flag (option 63, enabled = 1 - value). Static only: whether ripples share this routine is unconfirmed.",
-    "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "stay open: same as the Config Footstep gap (docs/config-command-leftovers-paired-observations-20261201.json)"
    },
    "evidence": "Row 'world-render: Shallow-water ripple ring at a standing character's feet' (matched) covers a standing character only; 'Footstep Effects: dust when running on sand' covers sand."
   },
@@ -9417,7 +9429,8 @@
     "kuluu_state": "partial: casting effects in kuluu-render scheduler/particles",
     "provider": "reachable",
     "client_contract": "Not re-traced in this pass. The prior ptu4 comments record summoning matched, song/geomancy differing (ptu4.28) and Dia/Protect/Banish/Aspir captured but not phase-aligned. Remaining schools: dark, enfeebling, enhancing, divine and blue.",
-    "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "stay open: enhancing (Protect) scored as a row; enfeebling, divine, dark and blue unobserved (reference Banish on a Goblin Weaver was 'out of range'; needs a mob inside the cast range and a fixed vantage) (docs/config-command-leftovers-paired-observations-20261201.json)"
    },
    "evidence": "Rows cover white magic (matched) and black magic Stone (different/needs-fix)."
   },
@@ -9568,7 +9581,8 @@
     "kuluu_state": "absent: no screen shake code in kuluu-render",
     "provider": "reachable",
     "client_contract": "The screen-shake path checks bit 17 of the Effects word, option 146 (Bead comment, binary). This pass found no new trigger. A repeatable reference action that shakes the screen still has to be found.",
-    "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "skipped: owner kuluu-next-vxne.4 is in_progress under implement-cf72 (docs/config-command-leftovers-paired-observations-20261201.json)"
    }
   },
   {
