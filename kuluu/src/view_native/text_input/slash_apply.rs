@@ -233,6 +233,19 @@ pub(super) fn apply_slash_outcome(
         SlashOutcome::SetTarget(id) => {
             target.id = id;
         }
+        SlashOutcome::FocusTarget { change, feedback } => {
+            if let (Some(change), Some(focus)) = (change, slash_writers.focus_target.as_deref_mut())
+            {
+                focus.apply(change);
+                slash_writers
+                    .feedback
+                    .write(CommandFeedbackEmitted(feedback));
+            } else if matches!(feedback, CommandFeedback::ModeLine { log_mode: 123, .. }) {
+                slash_writers
+                    .feedback
+                    .write(CommandFeedbackEmitted(feedback));
+            }
+        }
         SlashOutcome::Quit => {
             slash_writers
                 .exit_now
