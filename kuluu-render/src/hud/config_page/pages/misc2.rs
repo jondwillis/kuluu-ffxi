@@ -4,7 +4,15 @@ pub static MISC_2: ConfigPage = ConfigPage {
     category: "Misc. 2",
     title: "Misc. 2",
     sections: &[
-        headed!("clipping_plane", "Clipping Plane", slider(206, LEVELS)),
+        // Observed: 26 integer positions, 0 through 25, opening on the last.
+        headed!(
+            "clipping_plane",
+            "Clipping Plane",
+            ConfigControl::Slider(SliderSpec {
+                max: 25,
+                ..slider_spec(206, 25)
+            })
+        ),
         headed!(
             "footstep_effects",
             "Footstep Effects",
