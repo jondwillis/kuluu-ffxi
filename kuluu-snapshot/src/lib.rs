@@ -180,7 +180,8 @@ pub use self_chat::*;
 // v95: SceneSnapshot.item_augments - the augment words of augmented items from item extdata.
 // v96: SceneSnapshot.self_automaton - the own automaton set from s2c 0x044 while PUP.
 // v97: SceneSnapshot.zones_visited and PlayerSearchScope::{Region, AllAreas} - the Search area list.
-pub const PROTOCOL_VERSION: u32 = 97;
+// v98: SelfChatSources.unity_chat_preference - the s2c 0x061 Unity chat setting.
+pub const PROTOCOL_VERSION: u32 = 98;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -3620,7 +3621,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 97;
+        const VERSION: u32 = 98;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

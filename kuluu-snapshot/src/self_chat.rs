@@ -96,6 +96,8 @@ pub struct SelfChatSources {
     pub linkshell_bypass: ChatSourceValue<u16>,
     pub unity_affiliation: ChatSourceValue<u8>,
     pub unity_ready: ChatSourceValue<bool>,
+    /// The s2c 0x061 Unity chat setting. Zero dims the Unity name; it does not change availability.
+    pub unity_chat_preference: ChatSourceValue<u32>,
 }
 impl SelfChatSources {
     pub fn linkshell(&self, slot: usize) -> Option<bool> {
@@ -119,6 +121,9 @@ impl SelfChatSources {
     }
     pub fn unity(&self) -> bool {
         self.unity_ready.value && self.unity_affiliation.value != 0
+    }
+    pub fn unity_chat_active(&self) -> bool {
+        self.unity_chat_preference.value != 0
     }
 }
 
@@ -202,6 +207,7 @@ mod tests {
             linkshell_bypass: ChatSourceValue::initialized(0),
             unity_affiliation: ChatSourceValue::received(2),
             unity_ready: ChatSourceValue::received(true),
+            unity_chat_preference: ChatSourceValue::initialized(0),
         };
         assert_eq!(source.linkshell(0), Some(true));
         assert_eq!(source.linkshell_name(0), None);
@@ -234,6 +240,7 @@ mod tests {
             linkshell_bypass: ChatSourceValue::initialized(0),
             unity_affiliation: ChatSourceValue::received(0),
             unity_ready: ChatSourceValue::initialized(false),
+            unity_chat_preference: ChatSourceValue::initialized(0),
         };
         let snapshot = crate::SceneSnapshot {
             self_chat_sources: Some(source.clone()),

@@ -215,6 +215,7 @@ mod tests {
             linkshell_bypass: ChatSourceValue::initialized(0),
             unity_affiliation: ChatSourceValue::initialized(0),
             unity_ready: ChatSourceValue::initialized(false),
+            unity_chat_preference: ChatSourceValue::initialized(0),
         }
     }
 

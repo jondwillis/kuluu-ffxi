@@ -1,17 +1,19 @@
 //! The quick Commands list on the shared menu coordinator: its session, its
 //! rows for each context, and what the rows do.
 
-use super::chat_availability::SelfChatAvailability;
+use super::chat_availability::{SelfChatAvailability, UnityChatPreference};
 use super::engaged_action_menu::EngagedActionMenuOwner;
 use super::provider_menu::ProviderMenuAction;
+use super::unity::UnityNames;
 use super::*;
 use bevy::ecs::system::SystemParam;
 use kuluu_render::hud::commands_context::{CommandsContext, CommandsTargetKind};
 use kuluu_render::hud::menu_navigation::*;
 use kuluu_render::hud::world_commands::{
-    command_rows, DismountAnswer, WorldChatMode, WorldCommand, WorldCommandsPresentationAvailable,
-    WorldCommandsRight, WorldCommandsSurface, ABILITY_CATEGORIES, CHAT_MODES, DISMOUNT_CONFIRM,
-    MAGIC_ALL, MAGIC_CATEGORIES, MAGIC_TRUST,
+    chat_detail_tint, command_rows, pearl_colour, ChatModeDetail, ChatModeDetails, DismountAnswer,
+    WorldChatMode, WorldCommand, WorldCommandsPresentationAvailable, WorldCommandsRight,
+    WorldCommandsSurface, ABILITY_CATEGORIES, CHAT_MODES, DISMOUNT_CONFIRM, MAGIC_ALL,
+    MAGIC_CATEGORIES, MAGIC_TRUST,
 };
 use kuluu_render::input_mode::{
     ChatComposeChannel, CommandsChatReturn, DefaultChatMode, WorldCommandsCaller,
@@ -62,6 +64,7 @@ pub struct WorldCommandsPlugin;
 impl Plugin for WorldCommandsPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<State>()
+            .init_resource::<ChatModeDetails>()
             .add_message::<WorldCommandsRight>()
             .add_message::<ProviderMenuAction>()
             .configure_sets(
@@ -129,7 +132,11 @@ fn reset(
     mut state: ResMut<State>,
     mut providers: Option<ResMut<MenuProviders>>,
     mut mode: Option<ResMut<InputMode>>,
+    details: Option<ResMut<ChatModeDetails>>,
 ) {
+    if let Some(mut details) = details {
+        details.0.clear();
+    }
     if let Some(providers) = providers.as_deref_mut() {
         providers.clear_route(MenuRoute::WorldCommands);
     }
@@ -168,6 +175,7 @@ fn publish(
     input: Option<Res<ProviderMenuInputAvailable>>,
     surface: WorldCommandsSurface,
     availability: Option<Res<SelfChatAvailability>>,
+    mut chat_text: ChatDetailSources,
     capabilities: RequiredCapabilities,
     mut state: ResMut<State>,
 ) {
@@ -291,6 +299,7 @@ fn publish(
         providers.clear_page(MenuRoute::WorldCommands, CHAT_MODES);
         state.chat_context = None;
         state.chat_available = None;
+        chat_text.clear();
         return;
     };
     if state.chat_context != Some(chat_context) {
@@ -298,10 +307,34 @@ fn publish(
         state.chat_context = Some(chat_context);
     }
     state.chat_available = Some(chat_available);
+    // The feature panel draws each mode's detail in its own column; the
+    // generic menu keeps the detail in the label.
+    let detail_column = surface.ready();
+    let snapshot = scene.as_deref().map(|scene| &scene.snapshot);
+    chat_text.write(if detail_column {
+        availability
+            .as_deref()
+            .map_or_else(Default::default, |source| {
+                chat_details(
+                    source,
+                    chat_available,
+                    chat_text
+                        .preference
+                        .as_deref()
+                        .and_then(|preference| preference.0),
+                    chat_text.names.as_deref(),
+                    snapshot,
+                    context.target,
+                )
+            })
+    } else {
+        ChatModeDetails::default()
+    });
     let rows = WorldChatMode::ALL
         .into_iter()
         .map(|row| {
             let label = match row {
+                _ if detail_column => row.label().into(),
                 WorldChatMode::Linkshell1 | WorldChatMode::Linkshell2 => {
                     let slot = usize::from(row == WorldChatMode::Linkshell2);
                     if !chat_available[slot] {
@@ -351,6 +384,111 @@ fn publish(
             },
         )
         .expect("chat mode rows have unique semantic identities");
+}
+
+#[derive(SystemParam)]
+struct ChatDetailSources<'w> {
+    preference: Option<Res<'w, UnityChatPreference>>,
+    names: Option<Res<'w, UnityNames>>,
+    details: Option<ResMut<'w, ChatModeDetails>>,
+}
+
+impl ChatDetailSources<'_> {
+    fn clear(mut self) {
+        self.write(ChatModeDetails::default());
+    }
+    fn write(&mut self, next: ChatModeDetails) {
+        if let Some(details) = self.details.as_mut() {
+            details.set_if_neq(next);
+        }
+    }
+}
+
+/// The selector's detail column, from the recorded reference selector:
+/// each equipped shell's pearl and name, the Unity name dimmed while the
+/// Unity chat setting is Inactive, and the Tell recipient. With the chat
+/// bypass on, the shell rows show the self nation label and no pearl.
+fn chat_details(
+    source: &SelfChatAvailability,
+    available: [bool; 3],
+    preference: Option<bool>,
+    names: Option<&UnityNames>,
+    snapshot: Option<&kuluu_snapshot::SceneSnapshot>,
+    target: Option<u32>,
+) -> ChatModeDetails {
+    let detail = |text: &str, tint, pearl| ChatModeDetail {
+        text: text.into(),
+        tint,
+        pearl,
+    };
+    let entity = |id: u32| {
+        snapshot.and_then(|snapshot| snapshot.entities.iter().find(|entity| entity.id == id))
+    };
+    let mut details = Vec::new();
+    let bypass = source.linkshell_bypass() == Some(true);
+    let nation = snapshot
+        .and_then(|snapshot| snapshot.self_char_id)
+        .and_then(entity)
+        .map(|entity| entity.char_flags.allegiance);
+    for (slot, mode) in [WorldChatMode::Linkshell1, WorldChatMode::Linkshell2]
+        .into_iter()
+        .enumerate()
+    {
+        let row = if bypass {
+            detail(bypass_label(nation), chat_detail_tint::LINKSHELL, None)
+        } else if !available[slot] {
+            detail("No Linkshell", chat_detail_tint::NAME, None)
+        } else {
+            let Some(name) = source.linkshell_name(slot).filter(|name| !name.is_empty()) else {
+                continue;
+            };
+            let pearl = source.linkshell_colour(slot).map(pearl_colour);
+            detail(name, chat_detail_tint::LINKSHELL, pearl)
+        };
+        details.push((mode, row));
+    }
+    let affiliation = source.unity_affiliation().filter(|_| available[2]);
+    let unity = match affiliation {
+        Some(affiliation) if affiliation != 0 => {
+            names.and_then(|names| names.name(affiliation)).map(|name| {
+                let active = preference != Some(false);
+                let tint = if active {
+                    chat_detail_tint::NAME
+                } else {
+                    chat_detail_tint::UNITY_INACTIVE
+                };
+                detail(name, tint, None)
+            })
+        }
+        _ => Some(detail(
+            names.and_then(|names| names.name(0)).unwrap_or("No Unity"),
+            chat_detail_tint::NO_UNITY,
+            None,
+        )),
+    };
+    details.extend(unity.map(|row| (WorldChatMode::Unity, row)));
+    let recipient = target
+        .and_then(entity)
+        .and_then(|entity| entity.name.as_deref())
+        .filter(|name| !name.is_empty());
+    details.extend(recipient.map(|name| {
+        (
+            WorldChatMode::Tell,
+            detail(name, chat_detail_tint::TELL, None),
+        )
+    }));
+    ChatModeDetails(details)
+}
+
+/// The shell rows' label while the chat bypass is on: the self nation from
+/// s2c 0x037, or twelve hyphens for any other value.
+fn bypass_label(nation: Option<u8>) -> &'static str {
+    match nation {
+        Some(2) => "San d'Oria",
+        Some(3) => "Bastok",
+        Some(4) => "Windurst",
+        _ => "------------",
+    }
 }
 
 /// Keeps the open list's context in step with the world. Its rows follow the
@@ -1134,6 +1272,96 @@ mod tests {
         world
     }
 
+    /// The selector detail column of the paired reference selector, and its
+    /// bypass variant: nation text or hyphens and no pearl.
+    #[test]
+    fn chat_details_follow_the_reference_selector() {
+        use kuluu_snapshot::{
+            ChatItemMetadata, ChatLinkshellItem, ChatLinkshellReference, ChatLinkshellSource,
+            ChatSourceValue, SceneSnapshot, SelfChatSources,
+        };
+        let mut extdata = [0u8; 24];
+        extdata[6..8].copy_from_slice(&[0x77, 0xF7]);
+        extdata[9] = 1;
+        let mut source = SelfChatSources {
+            self_id: 7,
+            zone_generation: 3,
+            epoch: 9,
+            revision: 1,
+            linkshells: std::array::from_fn(|_| ChatLinkshellSource {
+                reference: ChatSourceValue::initialized(ChatLinkshellReference::default()),
+                item: ChatSourceValue::initialized(ChatLinkshellItem::default()),
+            }),
+            linkshell_bypass: ChatSourceValue::received(0),
+            unity_affiliation: ChatSourceValue::received(1),
+            unity_ready: ChatSourceValue::received(true),
+            unity_chat_preference: ChatSourceValue::received(0),
+        };
+        source.linkshells[0].reference = ChatSourceValue::received(ChatLinkshellReference {
+            container: 0,
+            index: 1,
+        });
+        source.linkshells[0].item = ChatSourceValue::received(ChatLinkshellItem {
+            item_number: 513,
+            name: Some("Surveyls".into()),
+            metadata: ChatItemMetadata::Received(extdata),
+        });
+        let available = [
+            source.linkshell(0).unwrap(),
+            source.linkshell(1).unwrap(),
+            source.unity(),
+        ];
+        let names = UnityNames(vec!["No Unity".into(), "Pieuje".into()]);
+        let mut snapshot = SceneSnapshot {
+            self_char_id: Some(7),
+            ..Default::default()
+        };
+        let mut me = super::super::text_tokens::tests::named_entity(7, "Surveyfour");
+        me.char_flags.allegiance = 3;
+        snapshot.entities.push(me);
+        let details = chat_details(
+            &SelfChatAvailability::of(source.clone()),
+            available,
+            Some(false),
+            Some(&names),
+            Some(&snapshot),
+            Some(7),
+        );
+        let ls1 = details.get(WorldChatMode::Linkshell1).unwrap();
+        assert_eq!(ls1.text, "Surveyls");
+        assert_eq!(ls1.tint, chat_detail_tint::LINKSHELL);
+        assert_eq!(ls1.pearl, Some(pearl_colour([7, 7, 7])));
+        let ls2 = details.get(WorldChatMode::Linkshell2).unwrap();
+        assert_eq!((ls2.text.as_str(), ls2.pearl), ("No Linkshell", None));
+        let unity = details.get(WorldChatMode::Unity).unwrap();
+        assert_eq!(unity.text, "Pieuje");
+        assert_eq!(unity.tint, chat_detail_tint::UNITY_INACTIVE);
+        assert_eq!(details.get(WorldChatMode::Tell).unwrap().text, "Surveyfour");
+
+        source.linkshell_bypass = ChatSourceValue::received(1);
+        let details = chat_details(
+            &SelfChatAvailability::of(source),
+            available,
+            Some(true),
+            Some(&names),
+            Some(&snapshot),
+            None,
+        );
+        for mode in [WorldChatMode::Linkshell1, WorldChatMode::Linkshell2] {
+            let row = details.get(mode).unwrap();
+            assert_eq!((row.text.as_str(), row.pearl), ("Bastok", None));
+        }
+        assert_eq!(
+            details.get(WorldChatMode::Unity).unwrap().tint,
+            chat_detail_tint::NAME
+        );
+        assert!(details.get(WorldChatMode::Tell).is_none());
+        assert_eq!(bypass_label(Some(2)), "San d'Oria");
+        assert_eq!(bypass_label(Some(4)), "Windurst");
+        assert_eq!(bypass_label(Some(9)), "------------");
+        assert_eq!(bypass_label(None), "------------");
+    }
+
     #[test]
     fn a_new_list_retires_the_row_events_of_the_previous_one() {
         let mut world = world();
@@ -1756,6 +1984,7 @@ mod tests {
             linkshell_bypass: ChatSourceValue::initialized(0),
             unity_affiliation: ChatSourceValue::initialized(0),
             unity_ready: ChatSourceValue::initialized(false),
+            unity_chat_preference: ChatSourceValue::initialized(0),
         }
     }
     fn canonical_chat_app() -> (App, tokio::sync::mpsc::Receiver<AgentCommand>) {
@@ -1854,7 +2083,14 @@ mod tests {
             )
             .unwrap();
         assert_eq!(page.rows.len(), 7);
-        assert_eq!(page.rows[3].label, "Linkshell 1  No Linkshell");
+        assert_eq!(page.rows[3].label, "Linkshell 1");
+        assert_eq!(
+            app.world()
+                .resource::<ChatModeDetails>()
+                .get(WorldChatMode::Linkshell1)
+                .map(|detail| detail.text.as_str()),
+            Some("No Linkshell")
+        );
         ordinary_key(&mut app, Key::ArrowDown);
         ordinary_key(&mut app, Key::ArrowDown);
         ordinary_key(&mut app, Key::Enter);
@@ -2055,8 +2291,14 @@ mod tests {
             )
             .unwrap();
         assert_eq!(page.presentation.surface, MenuSurface::FeatureOwned);
-        assert_eq!(page.rows[3].label, "Linkshell 1  Native Shell");
-        assert!(!page.rows[3].label.contains("No Linkshell"));
+        assert_eq!(page.rows[3].label, "Linkshell 1");
+        assert_eq!(
+            app.world()
+                .resource::<ChatModeDetails>()
+                .get(WorldChatMode::Linkshell1)
+                .map(|detail| detail.text.as_str()),
+            Some("Native Shell")
+        );
         for _ in 0..3 {
             ordinary_key(&mut app, Key::ArrowDown);
         }

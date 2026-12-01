@@ -3,11 +3,15 @@
 use crate::view_native::AppPhase;
 use bevy::prelude::*;
 use kuluu_render::{hud::menu_navigation::MenuNavigationSet, SceneState};
-use kuluu_snapshot::{SceneSnapshot, SelfChatSources, Stage};
+use kuluu_snapshot::{ChatSourceOrigin, SceneSnapshot, SelfChatSources, Stage};
 
 #[derive(Resource, Clone, Default, Debug, PartialEq, Eq)]
 pub struct SelfChatAvailability(Option<SelfChatSources>);
 impl SelfChatAvailability {
+    #[cfg(test)]
+    pub fn of(source: SelfChatSources) -> Self {
+        Self(Some(source))
+    }
     /// None means that this provider has no qualified current source.
     pub fn linkshell_bypass(&self) -> Option<bool> {
         Some(self.0.as_ref()?.linkshell_bypass.value != 0)
@@ -22,6 +26,28 @@ impl SelfChatAvailability {
     pub fn unity(&self) -> Option<bool> {
         Some(self.0.as_ref()?.unity())
     }
+    /// The current Unity, zero for none. None until the Unity receipt is ready.
+    pub fn unity_affiliation(&self) -> Option<u8> {
+        let source = self.0.as_ref()?;
+        source
+            .unity_ready
+            .value
+            .then_some(source.unity_affiliation.value)
+    }
+    /// The group colour of the equipped item in a zero-based slot: red, green
+    /// and blue levels from 0 to 15. None without a current named item.
+    pub fn linkshell_colour(&self, slot: usize) -> Option<[u8; 3]> {
+        let source = self.0.as_ref()?;
+        source.linkshell_name(slot)?;
+        let bytes = source
+            .linkshells
+            .get(slot)?
+            .item
+            .value
+            .metadata
+            .current_bytes()?;
+        Some(ffxi_proto::self_chat::linkshell_colour_levels(bytes))
+    }
     pub fn identity(&self) -> Option<(u32, u64, u64)> {
         let source = self.0.as_ref()?;
         Some((source.self_id, source.zone_generation, source.epoch))
@@ -31,12 +57,19 @@ impl SelfChatAvailability {
     }
 }
 
+/// The Unity chat setting from the latest s2c 0x061: true for Active. The
+/// Unity Info page shows it, and the Chat selector dims the Unity name while
+/// it is false. None until the current chat source has received one.
+#[derive(Resource, Clone, Copy, Default, Debug, PartialEq, Eq)]
+pub struct UnityChatPreference(pub Option<bool>);
+
 pub struct ChatAvailabilityPlugin;
 #[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct ChatAvailabilitySet;
 impl Plugin for ChatAvailabilityPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<SelfChatAvailability>()
+            .init_resource::<UnityChatPreference>()
             .configure_sets(
                 Update,
                 ChatAvailabilitySet.before(MenuNavigationSet::Providers),
@@ -58,18 +91,26 @@ fn project(
     scene: Option<Res<SceneState>>,
     phase: Option<Res<State<AppPhase>>>,
     mut output: ResMut<SelfChatAvailability>,
+    mut preference: ResMut<UnityChatPreference>,
 ) {
     let next = if phase.is_some_and(|phase| *phase.get() == AppPhase::InGame) {
         scene.as_deref().and_then(|scene| resolved(&scene.snapshot))
     } else {
         None
     };
+    let active = UnityChatPreference(
+        next.as_ref()
+            .filter(|source| source.unity_chat_preference.origin == ChatSourceOrigin::Received)
+            .map(SelfChatSources::unity_chat_active),
+    );
     if output.0 != next {
         output.0 = next;
     }
+    preference.set_if_neq(active);
 }
-fn reset(mut output: ResMut<SelfChatAvailability>) {
+fn reset(mut output: ResMut<SelfChatAvailability>, mut preference: ResMut<UnityChatPreference>) {
     output.0 = None;
+    preference.0 = None;
 }
 
 #[cfg(test)]
@@ -91,6 +132,7 @@ mod tests {
             linkshell_bypass: ChatSourceValue::initialized(0),
             unity_affiliation: ChatSourceValue::initialized(0),
             unity_ready: ChatSourceValue::initialized(false),
+            unity_chat_preference: ChatSourceValue::initialized(0),
         }
     }
     #[test]

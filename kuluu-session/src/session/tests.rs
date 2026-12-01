@@ -7112,6 +7112,17 @@ fn currencies_requests_are_header_only() {
     }
 }
 
+/// The reference sent `1805xx00 01000000` for Active and `1805xx00 00000000`
+/// for Inactive (docs/unity-info-observations-20261201.json).
+#[test]
+fn unity_chat_setting_matches_the_reference_bytes() {
+    for (active, body) in [(true, [1, 0, 0, 0]), (false, [0, 0, 0, 0])] {
+        let buf = build_subpacket_unity_chat_setting(0x00c5, active);
+        assert_eq!(buf[..4], [0x18, 0x05, 0xc5, 0x00]);
+        assert_eq!(buf[4..], body);
+    }
+}
+
 /// kuluu-next-2lr: 0x036 layout per LSB 0x036_item_transfer.h; gil is index 0.
 #[test]
 fn item_transfer_packs_the_offer() {

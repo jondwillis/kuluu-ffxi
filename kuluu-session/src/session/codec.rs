@@ -1314,6 +1314,18 @@ pub(crate) fn build_subpacket_currencies(sync: u16, page: u8) -> Vec<u8> {
     buf
 }
 
+/// c2s 0x118: the Unity chat setting as body u32, 1 Active and 0 Inactive.
+pub(crate) fn build_subpacket_unity_chat_setting(sync: u16, active: bool) -> Vec<u8> {
+    let mut buf = vec![0u8; 8];
+    buf[0..4].copy_from_slice(&build_subpacket_header(
+        ffxi_proto::map::c2s::UNITY_CHAT_SETTING,
+        2,
+        sync,
+    ));
+    buf[4..8].copy_from_slice(&u32::from(active).to_le_bytes());
+    buf
+}
+
 // c2s 0x076 GP_CLI_COMMAND_GROUP_LIST_REQ: Kind u8 @4 (validated == 0).
 // Requests the full party table; the server answers with GROUP_TBL (0x0C8) +
 // GROUP_LIST (0x0DD) for every member.

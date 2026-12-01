@@ -1,0 +1,585 @@
+//! Owns the Unity route that Status > Unity opens: the Unity menu, the Unity
+//! Information page with its Unity chat setting, and the c2s 0x118 request
+//! that the setting sends.
+//!
+//! Also owns [`UnityNames`], the Unity names of the install's menu text. The
+//! Chat selector reads them. The reference flow and its packets are in
+//! docs/unity-info-observations-20261201.json.
+//!
+//! The ranking and evaluation rows show labels only, and the client does
+//! not send the setting at login as the reference does: both sources are
+//! unqualified.
+
+use bevy::prelude::*;
+use kuluu_render::hud::menu_navigation::{
+    MenuActionId, MenuNavigationSet, MenuPageContent, MenuPageId, MenuPresentation, MenuProviderId,
+    MenuProviderRow, MenuProviders, MenuRoute, MenuRowAction, MenuRowId, MenuVerticalPolicy,
+    ProviderMenuInputAvailable,
+};
+use kuluu_render::{InputMode, MenuKind, SceneState};
+use kuluu_session::state::AgentCommand;
+use kuluu_snapshot::Stage;
+
+use super::chat_availability::{ChatAvailabilitySet, SelfChatAvailability, UnityChatPreference};
+use super::provider_menu::{NativeProviderMenuSet, ProviderMenuAction};
+use crate::view_native::input::CommandTx;
+use crate::view_native::{AppPhase, DatRootRes};
+
+const OWNER: MenuProviderId = MenuProviderId("native-unity");
+
+/// The Unity Information page.
+pub const INFO_PAGE: MenuPageId = MenuPageId(1);
+
+/// The menu text entry of "no Unity". Entries 419 to 429 name Unity 1 to 11.
+const NO_UNITY_ENTRY: u16 = 418;
+const UNITY_COUNT: u8 = 11;
+
+/// The Unity Information rows. The cursor moves only between the two
+/// setting rows.
+const ACTIVE_ROW: usize = 6;
+const INACTIVE_ROW: usize = 7;
+const ACTIVE: MenuActionId = MenuActionId(1);
+const INACTIVE: MenuActionId = MenuActionId(0);
+
+/// The reference resends an unanswered setting about once a second.
+const RESEND_SECS: f64 = 1.0;
+/// A Kuluu bound on sends of one setting. The trace did not show whether the
+/// reference stops resending without an answer.
+const SEND_LIMIT: u8 = 8;
+
+/// The Unity names of the install: index 0 is the name for no Unity, and
+/// indices 1 to 11 name each Unity. Empty when the install's menu text is
+/// unavailable.
+#[derive(Resource, Clone, Debug, Default, PartialEq, Eq)]
+pub struct UnityNames(pub Vec<String>);
+
+impl UnityNames {
+    /// The name of Unity `affiliation`. An affiliation outside 1 to 11 has
+    /// the name for no Unity.
+    pub fn name(&self, affiliation: u8) -> Option<&str> {
+        let index = if (1..=UNITY_COUNT).contains(&affiliation) {
+            usize::from(affiliation)
+        } else {
+            0
+        };
+        self.0.get(index).map(String::as_str)
+    }
+}
+
+pub struct UnityMenuPlugin;
+
+impl Plugin for UnityMenuPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<MenuProviders>();
+        app.world_mut()
+            .resource_mut::<MenuProviders>()
+            .register(MenuRoute::Unity, OWNER)
+            .expect("Unity requires one route owner");
+        app.init_resource::<UnityNames>()
+            .init_resource::<UnityChatPreference>()
+            .init_resource::<UnityRequest>()
+            .init_resource::<InfoCursor>()
+            .add_message::<ProviderMenuAction>()
+            .add_systems(
+                Update,
+                load_names.run_if(resource_exists_and_changed::<DatRootRes>),
+            )
+            .add_systems(
+                Update,
+                (
+                    publish
+                        .in_set(MenuNavigationSet::Providers)
+                        .after(ChatAvailabilitySet),
+                    (apply_actions, settle_cursor)
+                        .chain()
+                        .in_set(NativeProviderMenuSet::Effects),
+                    resend.after(NativeProviderMenuSet::Effects),
+                )
+                    .run_if(in_state(AppPhase::InGame)),
+            )
+            .add_systems(OnExit(AppPhase::InGame), reset);
+    }
+}
+
+/// The setting sent and not yet confirmed by an s2c 0x061.
+#[derive(Resource, Default)]
+struct UnityRequest {
+    pending: Option<Pending>,
+}
+
+#[derive(Clone, Copy)]
+struct Pending {
+    active: bool,
+    sent_at: f64,
+    sends: u8,
+}
+
+/// Whether the Unity Information page was open last frame, so that a new
+/// open places the cursor on the current setting.
+#[derive(Resource, Default)]
+struct InfoCursor {
+    open: bool,
+}
+
+fn load_names(root: Res<DatRootRes>, mut names: ResMut<UnityNames>) {
+    let table = root.get().map(|root| {
+        ffxi_dat::MenuTextTable::open_from_root(root, ffxi_dat::menu_text::MENU_LABEL_FILE_ID)
+    });
+    let loaded = table
+        .and_then(|table| {
+            (NO_UNITY_ENTRY..=NO_UNITY_ENTRY + u16::from(UNITY_COUNT))
+                .map(|entry| table.get(entry).map(str::to_owned))
+                .collect::<Option<Vec<_>>>()
+        })
+        .unwrap_or_default();
+    names.set_if_neq(UnityNames(loaded));
+}
+
+fn reset(
+    mut providers: ResMut<MenuProviders>,
+    mut request: ResMut<UnityRequest>,
+    mut cursor: ResMut<InfoCursor>,
+) {
+    providers.clear_route(MenuRoute::Unity);
+    request.pending = None;
+    cursor.open = false;
+}
+
+fn row(
+    id: u64,
+    label: String,
+    help: &str,
+    enabled: bool,
+    action: MenuRowAction,
+) -> MenuProviderRow {
+    MenuProviderRow {
+        id: MenuRowId(id),
+        label,
+        help: help.into(),
+        enabled,
+        action,
+    }
+}
+
+fn page(title: &str, rows: Vec<MenuProviderRow>) -> MenuPageContent {
+    MenuPageContent {
+        title: title.into(),
+        rows,
+        vertical: MenuVerticalPolicy::Clamp,
+        presentation: MenuPresentation::default(),
+    }
+}
+
+/// The Unity menu, and the Unity Information page: the current Unity, the
+/// ranking rows, and the Unity chat setting with a mark on the current value.
+/// Neither setting is marked before the first s2c 0x061.
+///
+/// The ranking and evaluation values come from replies that this owner
+/// does not read, so their rows show labels only.
+fn pages(name: &str, active: Option<bool>) -> [(MenuPageId, MenuPageContent); 2] {
+    let menu = page(
+        "Unity",
+        vec![
+            row(
+                1,
+                "Unity Info".into(),
+                "Display information about your Unity.",
+                true,
+                MenuRowAction::OpenPage(INFO_PAGE),
+            ),
+            row(2, "Ranking Info".into(), "", true, MenuRowAction::ReadOnly),
+            row(3, "Unity Lists".into(), "", true, MenuRowAction::ReadOnly),
+        ],
+    );
+    let info = |id, label: &str| row(id, label.into(), "", false, MenuRowAction::ReadOnly);
+    let setting = |id, label: &str, current: bool, action| {
+        let mark = if current { "\u{25CF}" } else { "\u{25CB}" };
+        row(
+            id,
+            format!("{mark} {label}"),
+            "",
+            true,
+            MenuRowAction::Domain(action),
+        )
+    };
+    let info_page = page(
+        "Unity Information",
+        vec![
+            info(10, &format!("Current Unity:  {name}")),
+            info(11, "Ranking Results:"),
+            info(12, "Partial Ranking Results:"),
+            info(13, "Personal Evaluation:"),
+            // The reference draws this label without a colon.
+            info(14, "Partial Personal Evaluation"),
+            info(15, "Unity chat settings:"),
+            setting(16, "Active", active == Some(true), ACTIVE),
+            setting(17, "Inactive", active == Some(false), INACTIVE),
+        ],
+    );
+    [(MenuPageId::ROOT, menu), (INFO_PAGE, info_page)]
+}
+
+fn publish(
+    scene: Option<Res<SceneState>>,
+    input: Option<Res<ProviderMenuInputAvailable>>,
+    availability: Option<Res<SelfChatAvailability>>,
+    preference: Res<UnityChatPreference>,
+    names: Res<UnityNames>,
+    mut providers: ResMut<MenuProviders>,
+) {
+    let ready = input.is_some()
+        && scene.as_deref().is_some_and(|scene| {
+            scene.snapshot.stage == Stage::InZone
+                && scene.snapshot.self_char_id.is_some_and(|id| id != 0)
+        });
+    let affiliation = availability
+        .as_deref()
+        .and_then(SelfChatAvailability::unity_affiliation);
+    let (true, Some(affiliation)) = (ready, affiliation) else {
+        providers.clear_route(MenuRoute::Unity);
+        return;
+    };
+    let name = names.name(affiliation).unwrap_or_default();
+    for (page, content) in pages(name, preference.0) {
+        providers
+            .publish_presented(MenuRoute::Unity, OWNER, page, content)
+            .expect("Unity owns its pages");
+    }
+}
+
+/// Enter on Active or Inactive sends the setting. The page stays open; the
+/// mark moves when the server confirms it with s2c 0x061.
+fn apply_actions(
+    mut actions: MessageReader<ProviderMenuAction>,
+    providers: Res<MenuProviders>,
+    command: Option<Res<CommandTx>>,
+    time: Option<Res<Time>>,
+    mut request: ResMut<UnityRequest>,
+) {
+    for action in actions.read() {
+        if action.selection.projection.route != MenuRoute::Unity
+            || action.selection.projection.page != INFO_PAGE
+            || providers.resolve(action.selection).is_err()
+        {
+            continue;
+        }
+        let active = match action.action {
+            ACTIVE => true,
+            INACTIVE => false,
+            _ => continue,
+        };
+        let now = time.as_deref().map_or(0.0, Time::elapsed_secs_f64);
+        let sent = command.as_deref().is_some_and(|command| {
+            command
+                .0
+                .try_send(AgentCommand::SetUnityChat { active })
+                .is_ok()
+        });
+        request.pending = sent.then_some(Pending {
+            active,
+            sent_at: now,
+            sends: 1,
+        });
+    }
+}
+
+/// Resends an unconfirmed setting once a second, up to [`SEND_LIMIT`] sends.
+fn resend(
+    preference: Res<UnityChatPreference>,
+    command: Option<Res<CommandTx>>,
+    time: Option<Res<Time>>,
+    mut request: ResMut<UnityRequest>,
+) {
+    let Some(pending) = request.pending else {
+        return;
+    };
+    if preference.0 == Some(pending.active) || pending.sends >= SEND_LIMIT {
+        request.pending = None;
+        return;
+    }
+    let now = time.as_deref().map_or(0.0, Time::elapsed_secs_f64);
+    if now - pending.sent_at < RESEND_SECS {
+        return;
+    }
+    let Some(command) = command.as_deref() else {
+        request.pending = None;
+        return;
+    };
+    let active = pending.active;
+    request.pending = command
+        .0
+        .try_send(AgentCommand::SetUnityChat { active })
+        .is_ok()
+        .then_some(Pending {
+            active,
+            sent_at: now,
+            sends: pending.sends + 1,
+        });
+}
+
+/// Keeps the Unity Information cursor on the setting rows. A new open puts
+/// it on the current setting.
+fn settle_cursor(
+    mode: Option<ResMut<InputMode>>,
+    preference: Res<UnityChatPreference>,
+    mut cursor: ResMut<InfoCursor>,
+) {
+    let Some(mut mode) = mode else {
+        return;
+    };
+    let InputMode::Menu(stack) = &mut *mode else {
+        cursor.open = false;
+        return;
+    };
+    let Some(level) = stack.current_mut().filter(|level| {
+        level.kind
+            == MenuKind::Provided {
+                route: MenuRoute::Unity,
+                page: INFO_PAGE,
+            }
+    }) else {
+        cursor.open = false;
+        return;
+    };
+    let want = if !cursor.open {
+        if preference.0 == Some(false) {
+            INACTIVE_ROW
+        } else {
+            ACTIVE_ROW
+        }
+    } else {
+        level.cursor.clamp(ACTIVE_ROW, INACTIVE_ROW)
+    };
+    cursor.open = true;
+    if level.cursor != want {
+        level.cursor = want;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use kuluu_render::hud::menu_navigation::{MenuNavigationPlugin, MenuRowSelection};
+    use kuluu_render::MenuStack;
+    use kuluu_snapshot::{
+        ChatLinkshellItem, ChatLinkshellReference, ChatLinkshellSource, ChatSourceValue,
+        SelfChatSources,
+    };
+
+    fn sources(affiliation: u8, preference: u32) -> SelfChatSources {
+        SelfChatSources {
+            self_id: 7,
+            zone_generation: 3,
+            epoch: 9,
+            revision: 1,
+            linkshells: std::array::from_fn(|_| ChatLinkshellSource {
+                reference: ChatSourceValue::initialized(ChatLinkshellReference::default()),
+                item: ChatSourceValue::initialized(ChatLinkshellItem::default()),
+            }),
+            linkshell_bypass: ChatSourceValue::initialized(0),
+            unity_affiliation: ChatSourceValue::received(affiliation),
+            unity_ready: ChatSourceValue::received(true),
+            unity_chat_preference: ChatSourceValue::received(preference),
+        }
+    }
+
+    fn app() -> (App, tokio::sync::mpsc::Receiver<AgentCommand>) {
+        let (tx, rx) = tokio::sync::mpsc::channel(16);
+        let mut app = App::new();
+        app.add_plugins(bevy::state::app::StatesPlugin)
+            .init_state::<AppPhase>()
+            .insert_resource(CommandTx(tx))
+            .insert_resource(ProviderMenuInputAvailable)
+            .insert_resource(SceneState::default())
+            .insert_resource(InputMode::World)
+            .init_resource::<Time>()
+            .add_plugins((
+                MenuNavigationPlugin,
+                super::super::chat_availability::ChatAvailabilityPlugin,
+                UnityMenuPlugin,
+            ));
+        app.configure_sets(
+            Update,
+            (
+                NativeProviderMenuSet::Dispatch,
+                NativeProviderMenuSet::Handoff,
+                NativeProviderMenuSet::Effects,
+                NativeProviderMenuSet::Settle,
+            )
+                .chain(),
+        );
+        app.insert_resource(UnityNames(
+            ["No Unity", "Pieuje", "Ayame"]
+                .into_iter()
+                .map(String::from)
+                .collect(),
+        ));
+        {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.stage = Stage::InZone;
+            scene.snapshot.self_char_id = Some(7);
+            scene.snapshot.zone_generation = 3;
+            scene.snapshot.self_chat_sources = Some(sources(1, 1));
+        }
+        app.world_mut()
+            .resource_mut::<NextState<AppPhase>>()
+            .set(AppPhase::InGame);
+        app.update();
+        app.update();
+        (app, rx)
+    }
+
+    fn set_preference(app: &mut App, preference: u32) {
+        let mut scene = app.world_mut().resource_mut::<SceneState>();
+        let source = scene.snapshot.self_chat_sources.as_mut().unwrap();
+        source.unity_chat_preference = ChatSourceValue::received(preference);
+        source.revision += 1;
+    }
+
+    fn info(app: &App) -> kuluu_render::hud::menu_navigation::MenuProjection {
+        app.world()
+            .resource::<MenuProviders>()
+            .projection(MenuRoute::Unity, INFO_PAGE)
+            .unwrap()
+            .clone()
+    }
+
+    fn open_info(app: &mut App, cursor: usize) {
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Status);
+        stack.push(MenuKind::Provided {
+            route: MenuRoute::Unity,
+            page: MenuPageId::ROOT,
+        });
+        stack.push(MenuKind::Provided {
+            route: MenuRoute::Unity,
+            page: INFO_PAGE,
+        });
+        stack.current_mut().unwrap().cursor = cursor;
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack);
+        app.update();
+    }
+
+    fn cursor(app: &App) -> usize {
+        let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+            panic!("menu");
+        };
+        stack.current().unwrap().cursor
+    }
+
+    fn press(app: &mut App, row: usize, action: MenuActionId) {
+        let projection = info(app);
+        app.world_mut()
+            .resource_mut::<Messages<ProviderMenuAction>>()
+            .write(ProviderMenuAction {
+                selection: MenuRowSelection {
+                    projection: projection.key,
+                    row: projection.rows[row].id,
+                },
+                action,
+            });
+        app.update();
+    }
+
+    #[test]
+    fn the_unity_pages_show_the_current_unity_and_setting() {
+        let (app, _rx) = app();
+        let providers = app.world().resource::<MenuProviders>();
+        let menu = providers
+            .projection(MenuRoute::Unity, MenuPageId::ROOT)
+            .unwrap();
+        let labels: Vec<_> = menu.rows.iter().map(|row| row.label.as_str()).collect();
+        assert_eq!(labels, ["Unity Info", "Ranking Info", "Unity Lists"]);
+        assert_eq!(menu.rows[0].action, MenuRowAction::OpenPage(INFO_PAGE));
+        let info = info(&app);
+        assert_eq!(info.title, "Unity Information");
+        assert_eq!(info.rows[0].label, "Current Unity:  Pieuje");
+        assert_eq!(info.rows[ACTIVE_ROW].label, "\u{25CF} Active");
+        assert_eq!(info.rows[INACTIVE_ROW].label, "\u{25CB} Inactive");
+        assert!(info.rows[..ACTIVE_ROW].iter().all(|row| !row.enabled));
+    }
+
+    #[test]
+    fn an_open_starts_on_the_current_setting_and_the_cursor_stays_on_the_settings() {
+        let (mut app, _rx) = app();
+        set_preference(&mut app, 0);
+        app.update();
+        open_info(&mut app, 0);
+        assert_eq!(cursor(&app), INACTIVE_ROW);
+        if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            stack.current_mut().unwrap().cursor = 2;
+        }
+        app.update();
+        assert_eq!(cursor(&app), ACTIVE_ROW);
+    }
+
+    #[test]
+    fn a_setting_sends_once_and_resends_until_the_server_confirms_it() {
+        let (mut app, mut rx) = app();
+        open_info(&mut app, ACTIVE_ROW);
+        press(&mut app, INACTIVE_ROW, INACTIVE);
+        assert!(matches!(
+            rx.try_recv(),
+            Ok(AgentCommand::SetUnityChat { active: false })
+        ));
+        assert!(rx.try_recv().is_err());
+        app.world_mut()
+            .resource_mut::<Time>()
+            .advance_by(std::time::Duration::from_secs_f64(RESEND_SECS));
+        app.update();
+        assert!(matches!(
+            rx.try_recv(),
+            Ok(AgentCommand::SetUnityChat { active: false })
+        ));
+        set_preference(&mut app, 0);
+        app.update();
+        app.world_mut()
+            .resource_mut::<Time>()
+            .advance_by(std::time::Duration::from_secs_f64(RESEND_SECS));
+        app.update();
+        assert!(rx.try_recv().is_err());
+        assert_eq!(info(&app).rows[INACTIVE_ROW].label, "\u{25CF} Inactive");
+        let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+            panic!("the page stays open");
+        };
+        assert_eq!(
+            stack.current().unwrap().kind,
+            MenuKind::Provided {
+                route: MenuRoute::Unity,
+                page: INFO_PAGE
+            }
+        );
+    }
+
+    #[test]
+    fn unity_names_map_unknown_affiliations_to_no_unity() {
+        let names = UnityNames(
+            ["No Unity", "Pieuje"]
+                .into_iter()
+                .map(String::from)
+                .collect(),
+        );
+        assert_eq!(names.name(1), Some("Pieuje"));
+        assert_eq!(names.name(0), Some("No Unity"));
+        assert_eq!(names.name(12), Some("No Unity"));
+        assert_eq!(UnityNames::default().name(1), None);
+    }
+
+    #[test]
+    fn the_route_clears_without_a_ready_unity_receipt() {
+        let (mut app, _rx) = app();
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_chat_sources
+            .as_mut()
+            .unwrap()
+            .unity_ready = ChatSourceValue::initialized(false);
+        app.update();
+        assert!(app
+            .world()
+            .resource::<MenuProviders>()
+            .projection(MenuRoute::Unity, MenuPageId::ROOT)
+            .is_none());
+    }
+}

@@ -92,3 +92,20 @@ pub(super) fn spawn_icon(cell: &mut ChildSpawnerCommands) {
         BackgroundGradient::default(),
     ));
 }
+
+/// Spawns the hidden icon a row draws before its note, such as a Linkshell
+/// pearl in the Chat selector.
+pub(super) fn spawn_note_icon(row: &mut ChildSpawnerCommands) {
+    row.spawn((
+        SlotPillIcon,
+        Node {
+            display: Display::None,
+            flex_shrink: 0.0,
+            width: ICON_SIZE.val(),
+            height: ICON_SIZE.val(),
+            border_radius: BorderRadius::MAX,
+            ..default()
+        },
+        BackgroundGradient::default(),
+    ));
+}

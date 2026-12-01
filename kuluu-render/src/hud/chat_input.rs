@@ -1,6 +1,7 @@
 use bevy::prelude::*;
 
 use crate::hud::style::{self, theme};
+use crate::hud::world_commands::{ChatModeDetail, ChatModeDetails, WorldChatMode};
 use crate::input_mode::InputMode;
 
 #[derive(Component)]
@@ -8,6 +9,37 @@ pub struct ChatInputBar;
 
 #[derive(Component)]
 pub struct ChatInputText;
+
+/// The composer's label tab: the channel, a Linkshell pearl and the shell or
+/// Unity name, as the reference composer shows for Linkshell and Unity.
+#[derive(Component)]
+pub struct ChatInputTab;
+
+/// One part of [`ChatInputTab`].
+#[derive(Component, Clone, Copy, PartialEq, Eq)]
+pub enum TabPart {
+    Channel,
+    Pearl,
+    Name,
+}
+
+const TAB_ICON: style::Length = style::Length::points(11.0);
+const TAB_RADIUS: style::Length = style::Length::points(3.0);
+const TAB_BORDER: style::Length = style::Length::points(1.0);
+
+type TabNodes<'w, 's> =
+    Query<'w, 's, &'static mut Node, (With<ChatInputTab>, Without<ChatInputBar>, Without<TabPart>)>;
+type TabParts<'w, 's> = Query<
+    'w,
+    's,
+    (
+        &'static TabPart,
+        &'static mut Node,
+        Option<&'static mut Text>,
+        Option<&'static mut TextColor>,
+        Option<&'static mut BackgroundGradient>,
+    ),
+>;
 
 /// The input line is the bottom row of the chat stack, as the reference draws
 /// input inside the chat frame (kuluu-next-q7y.4). Its top border overlaps the
@@ -41,6 +73,45 @@ pub const INPUT_HEIGHT_PX: f32 = 24.0;
 
 fn spawn_input_text(p: &mut ChildSpawnerCommands) {
     p.spawn((
+        ChatInputTab,
+        Node {
+            display: Display::None,
+            align_items: AlignItems::Center,
+            column_gap: style::space::GUTTER.times(2.0).val(),
+            padding: UiRect::horizontal(style::space::GUTTER.times(2.0).val()),
+            margin: UiRect::right(style::space::GUTTER.times(2.0).val()),
+            border: UiRect::all(TAB_BORDER.val()),
+            border_radius: BorderRadius::all(TAB_RADIUS.val()),
+            ..default()
+        },
+        BorderColor::all(theme::FRAME_EDGE),
+    ))
+    .with_children(|tab| {
+        tab.spawn((
+            TabPart::Channel,
+            Text::new(""),
+            style::text_font(style::text_size::BODY),
+            TextColor(theme::TEXT),
+        ));
+        tab.spawn((
+            TabPart::Pearl,
+            Node {
+                display: Display::None,
+                width: TAB_ICON.val(),
+                height: TAB_ICON.val(),
+                border_radius: BorderRadius::MAX,
+                ..default()
+            },
+            BackgroundGradient::default(),
+        ));
+        tab.spawn((
+            TabPart::Name,
+            Text::new(""),
+            style::text_font(style::text_size::BODY),
+            TextColor(theme::TEXT),
+        ));
+    });
+    p.spawn((
         ChatInputText,
         Text::new("> _"),
         style::text_font(style::text_size::BODY),
@@ -61,10 +132,28 @@ pub fn spawn_chat_input(mut commands: Commands) {
         .with_children(spawn_input_text);
 }
 
+/// The detail a composer channel's tab shows, if the channel has a tab.
+fn tab_detail(
+    channel: crate::input_mode::ChatComposeChannel,
+    details: Option<&ChatModeDetails>,
+) -> Option<&ChatModeDetail> {
+    use crate::input_mode::ChatComposeChannel as Channel;
+    if !matches!(
+        channel,
+        Channel::Linkshell1 | Channel::Linkshell2 | Channel::Unity
+    ) {
+        return None;
+    }
+    details?.get(WorldChatMode::for_channel(channel))
+}
+
 pub fn update_chat_input(
     mode: Res<InputMode>,
-    mut bar_q: Query<&mut Node, With<ChatInputBar>>,
-    mut text_q: Query<&mut Text, With<ChatInputText>>,
+    details: Option<Res<ChatModeDetails>>,
+    mut bar_q: Query<&mut Node, (With<ChatInputBar>, Without<ChatInputTab>, Without<TabPart>)>,
+    mut text_q: Query<&mut Text, (With<ChatInputText>, Without<TabPart>)>,
+    mut tab_q: TabNodes,
+    mut parts: TabParts,
 ) {
     let Ok(mut node) = bar_q.single_mut() else {
         return;
@@ -78,17 +167,80 @@ pub fn update_chat_input(
             node.display = Display::Flex;
 
             let (before, after) = buffer.text.split_at(buffer.cursor());
-            let want = match buffer.channel {
-                Some(channel) => format!("{}> {before}_{after}", channel.label()),
-                None => format!("> {before}_{after}"),
+            let tab = buffer
+                .channel
+                .and_then(|channel| Some((channel, tab_detail(channel, details.as_deref())?)));
+            let want = match (buffer.channel, tab) {
+                (_, Some(_)) => format!("{before}_{after}"),
+                (Some(channel), None) => format!("{}> {before}_{after}", channel.label()),
+                (None, None) => format!("> {before}_{after}"),
             };
             if **text != want {
                 **text = want;
             }
+            show_tab(&mut tab_q, &mut parts, tab);
         }
         _ => {
             if node.display != Display::None {
                 node.display = Display::None;
+            }
+            show_tab(&mut tab_q, &mut parts, None);
+        }
+    }
+}
+
+fn show_tab(
+    tab_q: &mut TabNodes,
+    parts: &mut TabParts,
+    tab: Option<(crate::input_mode::ChatComposeChannel, &ChatModeDetail)>,
+) {
+    let display = if tab.is_some() {
+        Display::Flex
+    } else {
+        Display::None
+    };
+    for mut node in tab_q.iter_mut() {
+        if node.display != display {
+            node.display = display;
+        }
+    }
+    let Some((channel, detail)) = tab else {
+        return;
+    };
+    for (part, mut node, text, color, fill) in parts.iter_mut() {
+        match part {
+            TabPart::Channel | TabPart::Name => {
+                let (want, tint) = if *part == TabPart::Channel {
+                    (channel.label(), theme::TEXT)
+                } else {
+                    (detail.text.as_str(), detail.tint.colour())
+                };
+                if let Some(mut text) = text {
+                    if text.0 != want {
+                        text.0 = want.into();
+                    }
+                }
+                if let Some(mut color) = color {
+                    if color.0 != tint {
+                        color.0 = tint;
+                    }
+                }
+            }
+            TabPart::Pearl => {
+                let shown = if detail.pearl.is_some() {
+                    Display::Flex
+                } else {
+                    Display::None
+                };
+                if node.display != shown {
+                    node.display = shown;
+                }
+                if let (Some(pearl), Some(mut fill)) = (detail.pearl, fill) {
+                    let want = super::menu_list::note_icon_fill(pearl);
+                    if *fill != want {
+                        *fill = want;
+                    }
+                }
             }
         }
     }
@@ -118,6 +270,70 @@ mod tests {
             panic!("chat editor");
         };
         assert_eq!(buffer.text, "hello");
+    }
+
+    /// The reference composer shows a label tab with the pearl and shell
+    /// name for Linkshell, and the Unity name for Unity. Other channels keep
+    /// the plain prefix.
+    #[test]
+    fn linkshell_and_unity_composers_show_a_label_tab() {
+        let pearl = theme::CURSOR;
+        let mut buffer = ChatBuffer::with_prefix("");
+        buffer.channel = Some(crate::input_mode::ChatComposeChannel::Linkshell1);
+        let mut app = App::new();
+        app.insert_resource(InputMode::Chat(buffer))
+            .insert_resource(ChatModeDetails(vec![(
+                WorldChatMode::Linkshell1,
+                ChatModeDetail {
+                    text: "Surveyls".into(),
+                    tint: crate::hud::world_commands::chat_detail_tint::LINKSHELL,
+                    pearl: Some(pearl),
+                },
+            )]))
+            .add_systems(Startup, spawn_chat_input)
+            .add_systems(Update, update_chat_input);
+        app.update();
+        let world = app.world_mut();
+        let text = world
+            .query_filtered::<&Text, With<ChatInputText>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(text.0, "_");
+        let tab = world
+            .query_filtered::<&Node, With<ChatInputTab>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(tab.display, Display::Flex);
+        let mut parts = world.query::<(&TabPart, &Node, Option<&Text>, Option<&TextColor>)>();
+        for (part, node, text, color) in parts.iter(world) {
+            match part {
+                TabPart::Channel => assert_eq!(text.unwrap().0, "Linkshell 1"),
+                TabPart::Pearl => assert_eq!(node.display, Display::Flex),
+                TabPart::Name => {
+                    assert_eq!(text.unwrap().0, "Surveyls");
+                    assert_eq!(
+                        color.unwrap().0,
+                        crate::hud::world_commands::chat_detail_tint::LINKSHELL.colour()
+                    );
+                }
+            }
+        }
+
+        if let InputMode::Chat(buffer) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            buffer.channel = Some(crate::input_mode::ChatComposeChannel::Say);
+        }
+        app.update();
+        let world = app.world_mut();
+        let text = world
+            .query_filtered::<&Text, With<ChatInputText>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(text.0, "Say> _");
+        let tab = world
+            .query_filtered::<&Node, With<ChatInputTab>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(tab.display, Display::None);
     }
 
     #[test]

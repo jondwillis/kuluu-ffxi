@@ -532,9 +532,9 @@ fn group(row: &HeldRow) -> Option<([u8; 8], [u8; 15])> {
 
 /// The group colour of a named item: red, green and blue levels from 0 to 15.
 fn colour_levels(row: &HeldRow) -> Option<[u8; 3]> {
-    let bytes = row.metadata.as_ref()?;
-    let colour = u16::from_le_bytes([bytes[6], bytes[7]]);
-    Some([0, 4, 8].map(|shift| (colour >> shift & 0xF) as u8))
+    Some(ffxi_proto::self_chat::linkshell_colour_levels(
+        row.metadata.as_ref()?,
+    ))
 }
 
 /// Whether an item is equipped in linkshell slot No.1 (`0`) or No.2 (`1`).
@@ -1337,6 +1337,7 @@ mod tests {
                 linkshell_bypass: ChatSourceValue::initialized(0),
                 unity_affiliation: ChatSourceValue::initialized(0),
                 unity_ready: ChatSourceValue::initialized(false),
+                unity_chat_preference: ChatSourceValue::initialized(0),
             }),
             held_linkshell_items: Some(HeldLinkshellItems {
                 self_id: 7,

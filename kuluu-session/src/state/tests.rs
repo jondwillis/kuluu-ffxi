@@ -2884,6 +2884,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::PartyLeader { .. } => (),
         AgentCommand::PartyMemberList => (),
         AgentCommand::RequestCurrencies { .. } => (),
+        AgentCommand::SetUnityChat { .. } => (),
         AgentCommand::RequestConquest => (),
         AgentCommand::LinkshellName { .. } => (),
         AgentCommand::LinkshellEquip { .. } => (),
