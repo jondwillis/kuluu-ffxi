@@ -113,6 +113,8 @@ pub mod format_text {
     pub const SEARCH_RESULT_AREA: usize = 5;
     /// The same line for a search of all known areas.
     pub const SEARCH_RESULT_WORLD: usize = 6;
+    /// The same line for a Current Region search: "in this region".
+    pub const SEARCH_RESULT_REGION: usize = 53;
 }
 
 /// DAT file id of the weekday names (`ROM/97/45.DAT` on the retail-2026-11
@@ -459,6 +461,10 @@ mod tests {
         assert_eq!(
             line(format_text::SEARCH_RESULT_WORLD, 4).as_deref(),
             Some("Search result: 4 people found in all known areas.")
+        );
+        assert_eq!(
+            line(format_text::SEARCH_RESULT_REGION, 1).as_deref(),
+            Some("Search result: Only one person found in this region.")
         );
     }
 }

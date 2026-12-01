@@ -642,6 +642,10 @@ pub struct SessionState {
     #[serde(default)]
     pub conquest_receipt: u64,
 
+    /// The zones the character has visited, from the last zone-in.
+    #[serde(default)]
+    pub zones_visited: Vec<u8>,
+
     /// The last crystal synthesis result of this session.
     #[serde(default)]
     pub synthesis_result: Option<kuluu_snapshot::SynthesisResult>,
@@ -3930,6 +3934,13 @@ impl SessionState {
                 };
                 true
             }
+            AgentEvent::ZonesVisitedReceived { bits } => {
+                if self.zones_visited == *bits {
+                    return false;
+                }
+                self.zones_visited = bits.clone();
+                true
+            }
             AgentEvent::PlayerSearchRequested { revision, scope } => {
                 self.player_search = PlayerSearch::Pending {
                     revision: *revision,
@@ -4520,6 +4531,11 @@ pub enum AgentEvent {
     LinkshellRosterUnavailable {
         shell_id: u32,
         request: u64,
+    },
+
+    /// The zone-in packet's set of visited zones (`ffxi_proto::decode::VisitedZones`).
+    ZonesVisitedReceived {
+        bits: Vec<u8>,
     },
 
     /// A player search left the client. Rows of an earlier query no longer apply.
@@ -5778,6 +5794,12 @@ pub enum AgentCommand {
         /// A level range condition as typed. Only a Current Area search sends it.
         #[serde(default)]
         levels: Option<(u8, u8)>,
+        /// The zones to search. A Current Area search takes its first: a
+        /// zone row of the area list asks for a zone other than the player's
+        /// own, and an empty list means the own zone. A Region search sends
+        /// all of them. Other scopes send none.
+        #[serde(default)]
+        zones: Vec<u16>,
     },
 }
 

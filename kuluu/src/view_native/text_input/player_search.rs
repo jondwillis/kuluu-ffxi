@@ -6,14 +6,20 @@
 //! line prints with the answer, never before
 //! (docs/slash-command-november-followup-observations.json `player_search`).
 //!
-//! Only Current Area acts in the area list. Current Region and All Areas are
-//! drawn but inert until their menu requests are observed; `/sea all` is the
-//! observed route to a World search. A zone change, a disconnect or leaving
-//! the game drops the pending query and closes the window.
+//! Every row of the area list acts. Current Area, and a zone row of a region's
+//! zone list, send an area query; Current Region sends the zones of the
+//! player's region in one query; All Areas sends the bare world query that
+//! `/sea all` differs from by its end tag. A region row opens its zone list.
+//! A zone change, a disconnect or leaving the game drops the pending query
+//! and closes the window.
 
 use super::*;
 
-use kuluu_render::hud::player_search::{self as view, SearchArea, SearchResultsFocus};
+use ffxi_dat::search_regions::SearchAreas;
+use kuluu_render::hud::player_search::{
+    self as view, AreaRow, ListFocus, SearchArea, SearchAreaTable, SearchResultsFocus,
+    ZoneListFocus,
+};
 use kuluu_snapshot::{PlayerSearchScope, PlayerSearchState};
 
 use crate::view_native::command_feedback::{CommandFeedbackEmitted, CommandFeedbackSet};
@@ -27,6 +33,9 @@ pub struct PlayerSearchSubmit {
     /// Job and level conditions of `/sea <job> <levels>`. The area list
     /// sends none.
     pub filter: SearchFilter,
+    /// The zone a Current Area search asks for when it is not the player's
+    /// own: a zone row of a region's zone list.
+    pub zone: Option<u16>,
 }
 
 /// The job and level conditions of one Current Area search.
@@ -114,10 +123,12 @@ fn player_search_input_system(
     mut confirmed: MessageReader<SearchRowConfirmed>,
     bindings: Res<Bindings>,
     scene: Res<SceneState>,
+    table: Option<Res<SearchAreaTable>>,
     mut mode: ResMut<InputMode>,
     mut submits: MessageWriter<PlayerSearchSubmit>,
     mut claims: ResMut<WorldKeyClaims>,
 ) {
+    let table = table.as_deref().and_then(|table| table.0.as_ref());
     let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
     let keys: Vec<Key> = events
         .keyboard
@@ -131,15 +142,16 @@ fn player_search_input_system(
     let mut close_to_world = false;
     if let InputMode::Menu(stack) = &mut *mode {
         for key in keys {
-            match search_key(&key, &bindings, stack, rows) {
+            match search_key(&key, &bindings, stack, rows, table, &scene.snapshot) {
                 KeyOutcome::Unused => {}
                 KeyOutcome::Used => claims.claim(&key),
-                KeyOutcome::Submit(scope) => {
+                KeyOutcome::Submit(scope, zone) => {
                     claims.claim(&key);
                     submits.write(PlayerSearchSubmit {
                         scope,
                         origin: SearchOrigin::Menu,
                         filter: SearchFilter::default(),
+                        zone,
                     });
                 }
                 KeyOutcome::CloseToWorld => {
@@ -150,7 +162,7 @@ fn player_search_input_system(
         }
         // The key that confirmed Area opens the list; it does not act in it.
         if opened_area && stack.current().is_some_and(|l| l.kind == MenuKind::Search) {
-            stack.search_area = Some(0);
+            stack.search_area = Some(ListFocus::default());
         }
     }
     if close_to_world {
@@ -162,31 +174,66 @@ fn player_search_input_system(
 enum KeyOutcome {
     Unused,
     Used,
-    Submit(PlayerSearchScope),
+    /// Send a search, for the zone row's zone when there is one.
+    Submit(PlayerSearchScope, Option<u16>),
     CloseToWorld,
 }
 
-/// One key while the area list or the results window is open. `rows` is the
-/// number of player rows the window draws. Escape's targets follow the menu
-/// stack: the list and a window opened from the list return to the Search
-/// rows, a window opened by a command returns to the world. The reference's
-/// Escape here is unobserved.
-fn search_key(key: &Key, bindings: &Bindings, stack: &mut MenuStack, rows: usize) -> KeyOutcome {
+/// One key while the area list, a zone list or the results window is open.
+/// `rows` is the number of player rows the window draws. Escape's targets
+/// follow the menu stack: a zone list returns to the area list, the area list
+/// and a window opened from it return to the Search rows, and a window opened
+/// by a command returns to the world. The reference's Escape from the results
+/// window is unobserved.
+fn search_key(
+    key: &Key,
+    bindings: &Bindings,
+    stack: &mut MenuStack,
+    rows: usize,
+    table: Option<&SearchAreas>,
+    snapshot: &kuluu_snapshot::SceneSnapshot,
+) -> KeyOutcome {
     if !stack.current().is_some_and(|l| l.kind == MenuKind::Search) {
         return KeyOutcome::Unused;
     }
-    if let Some(cursor) = stack.search_area.as_mut() {
+    if let (Some(zones), Some(table)) = (stack.search_zones, table) {
+        let listed = view::zone_rows(table, zones.region, snapshot);
+        if bindings.matches_logical(Action::NavCancel, key) {
+            stack.search_zones = None;
+            // The reference draws the area list again with the region row
+            // on its first line.
+            let region_rows = view::area_rows(Some(table), snapshot).len();
+            stack.search_area = stack.search_area.map(|focus| ListFocus {
+                top: focus
+                    .cursor
+                    .min(region_rows.saturating_sub(view::AREA_VISIBLE_ROWS)),
+                ..focus
+            });
+        } else if bindings.matches_logical(Action::NavDown, key) {
+            stack.search_zones = Some(step_zones(zones, true, listed.len()));
+        } else if bindings.matches_logical(Action::NavUp, key) {
+            stack.search_zones = Some(step_zones(zones, false, listed.len()));
+        } else if bindings.matches_logical(Action::NavConfirm, key) {
+            if let Some(zone) = listed.get(zones.list.cursor) {
+                stack.search_zones = None;
+                stack.search_area = None;
+                return KeyOutcome::Submit(PlayerSearchScope::CurrentArea, Some(*zone));
+            }
+        }
+        return KeyOutcome::Used;
+    }
+    // Without the tables a zone list cannot draw; drop it.
+    stack.search_zones = None;
+    if let Some(focus) = stack.search_area {
+        let rows = view::area_rows(table, snapshot);
         if bindings.matches_logical(Action::NavCancel, key) {
             stack.search_area = None;
         } else if bindings.matches_logical(Action::NavDown, key) {
-            *cursor = (*cursor + 1).min(SearchArea::ROWS.len() - 1);
+            stack.search_area = Some(focus.step(true, rows.len()));
         } else if bindings.matches_logical(Action::NavUp, key) {
-            *cursor = cursor.saturating_sub(1);
-        } else if bindings.matches_logical(Action::NavConfirm, key)
-            && SearchArea::at(*cursor) == Some(SearchArea::CurrentArea)
-        {
-            stack.search_area = None;
-            return KeyOutcome::Submit(PlayerSearchScope::CurrentArea);
+            stack.search_area = Some(focus.step(false, rows.len()));
+        } else if bindings.matches_logical(Action::NavConfirm, key) {
+            return confirm_area_row(stack, rows.get(focus.cursor).copied(), table, snapshot);
         }
         return KeyOutcome::Used;
     }
@@ -207,19 +254,86 @@ fn search_key(key: &Key, bindings: &Bindings, stack: &mut MenuStack, rows: usize
     KeyOutcome::Unused
 }
 
+fn step_zones(zones: ZoneListFocus, down: bool, len: usize) -> ZoneListFocus {
+    ZoneListFocus {
+        list: zones.list.step(down, len),
+        ..zones
+    }
+}
+
+/// Enter on an area row. A region row opens its zone list; the scope rows
+/// send. Current Region has no query for a zone no region holds, so it stays
+/// inert there.
+fn confirm_area_row(
+    stack: &mut MenuStack,
+    row: Option<AreaRow>,
+    table: Option<&SearchAreas>,
+    snapshot: &kuluu_snapshot::SceneSnapshot,
+) -> KeyOutcome {
+    match row {
+        Some(AreaRow::Scope(SearchArea::CurrentArea)) => {
+            stack.search_area = None;
+            KeyOutcome::Submit(PlayerSearchScope::CurrentArea, None)
+        }
+        Some(AreaRow::Scope(SearchArea::AllAreas)) => {
+            stack.search_area = None;
+            KeyOutcome::Submit(PlayerSearchScope::AllAreas, None)
+        }
+        Some(AreaRow::Scope(SearchArea::CurrentRegion)) => {
+            if own_region(table, snapshot).is_some() {
+                stack.search_area = None;
+                KeyOutcome::Submit(PlayerSearchScope::Region, None)
+            } else {
+                KeyOutcome::Used
+            }
+        }
+        Some(AreaRow::Region { region, .. }) => {
+            stack.search_zones = Some(ZoneListFocus {
+                region,
+                list: ListFocus::default(),
+            });
+            KeyOutcome::Used
+        }
+        None => KeyOutcome::Used,
+    }
+}
+
+/// The region holding the player's zone, with the zones its query sends.
+fn own_region(
+    table: Option<&SearchAreas>,
+    snapshot: &kuluu_snapshot::SceneSnapshot,
+) -> Option<Vec<u16>> {
+    let table = table?;
+    let region = table.region_of(snapshot.zone_id?)?;
+    Some(table.query_zones(region))
+}
+
 fn submit_player_search(
     mut submits: MessageReader<PlayerSearchSubmit>,
     mut queries: ResMut<PlayerSearchQueries>,
     scene: Res<SceneState>,
+    table: Option<Res<SearchAreaTable>>,
     cmd_tx: Option<Res<CommandTx>>,
 ) {
+    let table = table.as_deref().and_then(|table| table.0.as_ref());
     for submit in submits.read() {
+        let zones = match submit.scope {
+            PlayerSearchScope::Region => {
+                let Some(zones) = own_region(table, &scene.snapshot) else {
+                    tracing::info!("player search: the zone is in no region");
+                    continue;
+                };
+                zones
+            }
+            _ => submit.zone.into_iter().collect(),
+        };
         let revision = queries.last_revision + 1;
         let command = AgentCommand::PlayerSearch {
             revision,
             scope: submit.scope,
             job: submit.filter.job,
             levels: submit.filter.levels,
+            zones,
         };
         if !cmd_tx
             .as_ref()
@@ -243,7 +357,8 @@ fn result_line(scope: PlayerSearchScope, total: u16) -> CommandFeedback {
     use ffxi_dat::xistring::format_text;
     let index = match scope {
         PlayerSearchScope::CurrentArea => format_text::SEARCH_RESULT_AREA,
-        PlayerSearchScope::World => format_text::SEARCH_RESULT_WORLD,
+        PlayerSearchScope::World | PlayerSearchScope::AllAreas => format_text::SEARCH_RESULT_WORLD,
+        PlayerSearchScope::Region => format_text::SEARCH_RESULT_REGION,
     };
     CommandFeedback::numbered_message(MessageResource::Formats, index as u16, u32::from(total))
 }
@@ -348,7 +463,7 @@ fn close_results(mode: &mut InputMode) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use kuluu_snapshot::{PlayerSearchView, SceneSnapshot};
+    use kuluu_snapshot::PlayerSearchView;
 
     fn search_stack() -> MenuStack {
         let mut stack = MenuStack::root();
@@ -356,28 +471,152 @@ mod tests {
         stack
     }
 
+    use kuluu_snapshot::SceneSnapshot;
+
+    /// Two regions over zones 230 to 233 and 106 to 107, the rest one zone
+    /// each; the player stands in 107 and has visited 230, 232 and 107.
+    fn areas() -> (SearchAreas, SceneSnapshot) {
+        let rows: Vec<Vec<u16>> = (0..ffxi_dat::search_regions::REGION_COUNT)
+            .map(|row| match row {
+                0 => vec![230, 231, 232, 233],
+                7 => vec![106, 107],
+                _ => vec![300 + row as u16],
+            })
+            .collect();
+        let table = SearchAreas::from_rows(rows, |zone| {
+            Some(ffxi_dat::search_regions::ZoneLabel {
+                name: format!("Zone {zone}"),
+                short: format!("Z{zone}"),
+            })
+        });
+        let mut bits = vec![0u8; 38];
+        for zone in [230u16, 232, 107] {
+            bits[usize::from(zone) / 8] |= 1 << (zone % 8);
+        }
+        let snapshot = SceneSnapshot {
+            zone_id: Some(107),
+            zones_visited: bits,
+            ..Default::default()
+        };
+        (table, snapshot)
+    }
+
+    fn press(
+        key: Key,
+        stack: &mut MenuStack,
+        table: &SearchAreas,
+        snapshot: &SceneSnapshot,
+    ) -> KeyOutcome {
+        search_key(&key, &Bindings::default(), stack, 0, Some(table), snapshot)
+    }
+
     #[test]
-    fn current_area_submits_and_the_other_rows_stay_inert() {
-        let bindings = Bindings::default();
+    fn the_scope_rows_send_their_queries() {
+        let (table, snapshot) = areas();
         let mut stack = search_stack();
-        stack.search_area = Some(0);
-        let down = Key::ArrowDown;
-        let confirm = Key::Enter;
+        stack.search_area = Some(ListFocus::default());
         assert_eq!(
-            search_key(&down, &bindings, &mut stack, 0),
+            press(Key::ArrowDown, &mut stack, &table, &snapshot),
             KeyOutcome::Used
         );
         assert_eq!(
-            search_key(&confirm, &bindings, &mut stack, 0),
-            KeyOutcome::Used
-        );
-        assert_eq!(stack.search_area, Some(1), "Current Region stays open");
-        search_key(&Key::ArrowUp, &bindings, &mut stack, 0);
-        assert_eq!(
-            search_key(&confirm, &bindings, &mut stack, 0),
-            KeyOutcome::Submit(PlayerSearchScope::CurrentArea)
+            press(Key::Enter, &mut stack, &table, &snapshot),
+            KeyOutcome::Submit(PlayerSearchScope::Region, None),
+            "Current Region"
         );
         assert_eq!(stack.search_area, None);
+
+        stack.search_area = Some(ListFocus { cursor: 2, top: 0 });
+        assert_eq!(
+            press(Key::Enter, &mut stack, &table, &snapshot),
+            KeyOutcome::Submit(PlayerSearchScope::AllAreas, None)
+        );
+        stack.search_area = Some(ListFocus::default());
+        assert_eq!(
+            press(Key::Enter, &mut stack, &table, &snapshot),
+            KeyOutcome::Submit(PlayerSearchScope::CurrentArea, None)
+        );
+        assert_eq!(stack.search_area, None);
+    }
+
+    #[test]
+    fn a_region_row_opens_its_zone_list_and_a_zone_row_sends_that_zone() {
+        let (table, snapshot) = areas();
+        let mut stack = search_stack();
+        // Rows: three scopes, San d'Oria (230, 232 visited), Gustaberg row 7.
+        stack.search_area = Some(ListFocus { cursor: 3, top: 0 });
+        assert_eq!(
+            press(Key::Enter, &mut stack, &table, &snapshot),
+            KeyOutcome::Used
+        );
+        assert_eq!(
+            stack.search_zones,
+            Some(ZoneListFocus {
+                region: 0,
+                list: ListFocus::default()
+            })
+        );
+        assert!(stack.search_area.is_some(), "the area list stays behind");
+        press(Key::ArrowDown, &mut stack, &table, &snapshot);
+        press(Key::ArrowDown, &mut stack, &table, &snapshot);
+        assert_eq!(stack.search_zones.unwrap().list.cursor, 1, "stops on 232");
+        assert_eq!(
+            press(Key::Enter, &mut stack, &table, &snapshot),
+            KeyOutcome::Submit(PlayerSearchScope::CurrentArea, Some(232))
+        );
+        assert_eq!((stack.search_zones, stack.search_area), (None, None));
+    }
+
+    #[test]
+    fn escape_leaves_a_zone_list_before_the_area_list() {
+        let (table, snapshot) = areas();
+        let mut stack = search_stack();
+        stack.search_area = Some(ListFocus { cursor: 3, top: 0 });
+        press(Key::Enter, &mut stack, &table, &snapshot);
+        press(Key::Escape, &mut stack, &table, &snapshot);
+        assert_eq!(stack.search_zones, None);
+        assert_eq!(
+            stack.search_area,
+            Some(ListFocus { cursor: 3, top: 0 }),
+            "five rows only: the region row cannot reach the first line"
+        );
+        press(Key::Escape, &mut stack, &table, &snapshot);
+        assert_eq!(stack.search_area, None);
+        assert_eq!(stack.current().unwrap().kind, MenuKind::Search);
+    }
+
+    #[test]
+    fn leaving_a_zone_list_puts_the_region_row_on_the_first_line() {
+        let (table, mut snapshot) = areas();
+        for zone in [301u16, 302, 303] {
+            snapshot.zones_visited[usize::from(zone) / 8] |= 1 << (zone % 8);
+        }
+        // Rows: three scopes, then regions 0, 1, 2, 3 and 9 (eight rows).
+        let mut stack = search_stack();
+        stack.search_area = Some(ListFocus { cursor: 6, top: 2 });
+        press(Key::Enter, &mut stack, &table, &snapshot);
+        press(Key::Escape, &mut stack, &table, &snapshot);
+        assert_eq!(
+            stack.search_area,
+            Some(ListFocus { cursor: 6, top: 3 }),
+            "the top stops where the last row still fills the list"
+        );
+    }
+
+    #[test]
+    fn current_region_is_inert_when_no_region_holds_the_zone() {
+        let (table, mut snapshot) = areas();
+        snapshot.zone_id = Some(5);
+        let mut stack = search_stack();
+        stack.search_area = Some(ListFocus { cursor: 1, top: 0 });
+        assert_eq!(
+            press(Key::Enter, &mut stack, &table, &snapshot),
+            KeyOutcome::Used
+        );
+        assert!(stack.search_area.is_some());
+        assert_eq!(own_region(Some(&table), &snapshot), None);
+        snapshot.zone_id = Some(107);
+        assert_eq!(own_region(Some(&table), &snapshot), Some(vec![107, 106]));
     }
 
     #[test]
@@ -387,7 +626,14 @@ mod tests {
         let mut menu = search_stack();
         menu.search_results = Some(SearchResultsFocus::default());
         assert_eq!(
-            search_key(&cancel, &bindings, &mut menu, 2),
+            search_key(
+                &cancel,
+                &bindings,
+                &mut menu,
+                2,
+                None,
+                &SceneSnapshot::default()
+            ),
             KeyOutcome::Used
         );
         assert_eq!(menu.search_results, None);
@@ -399,7 +645,14 @@ mod tests {
             direct: true,
         });
         assert_eq!(
-            search_key(&cancel, &bindings, &mut direct, 2),
+            search_key(
+                &cancel,
+                &bindings,
+                &mut direct,
+                2,
+                None,
+                &SceneSnapshot::default()
+            ),
             KeyOutcome::CloseToWorld
         );
     }
@@ -410,11 +663,25 @@ mod tests {
         let mut stack = search_stack();
         stack.search_results = Some(SearchResultsFocus::default());
         for _ in 0..4 {
-            search_key(&Key::ArrowDown, &bindings, &mut stack, 2);
+            search_key(
+                &Key::ArrowDown,
+                &bindings,
+                &mut stack,
+                2,
+                None,
+                &SceneSnapshot::default(),
+            );
         }
         assert_eq!(stack.search_results.unwrap().cursor, 2);
         assert_eq!(
-            search_key(&Key::Enter, &bindings, &mut stack, 2),
+            search_key(
+                &Key::Enter,
+                &bindings,
+                &mut stack,
+                2,
+                None,
+                &SceneSnapshot::default()
+            ),
             KeyOutcome::Used
         );
         assert!(stack.search_results.is_some(), "Enter stays inert");
@@ -496,6 +763,18 @@ mod tests {
             (
                 MessageResource::Formats,
                 format_text::SEARCH_RESULT_WORLD,
+                Some(2)
+            )
+        );
+        assert_eq!(
+            line(PlayerSearchScope::AllAreas),
+            line(PlayerSearchScope::World)
+        );
+        assert_eq!(
+            line(PlayerSearchScope::Region),
+            (
+                MessageResource::Formats,
+                format_text::SEARCH_RESULT_REGION,
                 Some(2)
             )
         );

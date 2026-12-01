@@ -1331,6 +1331,13 @@ fn handle_sub_packet(
         }
     }
     match sub.opcode {
+        s2c::ENTERZONE => {
+            if let Ok(visited) = decode::VisitedZones::decode(sub.data) {
+                let _ = event_tx.send(AgentEvent::ZonesVisitedReceived {
+                    bits: visited.bytes().to_vec(),
+                });
+            }
+        }
         s2c::LOGIN => {
             let decoded = decode::ServerLogin::decode(sub.data);
             if let Err(ref e) = decoded {
@@ -5154,6 +5161,7 @@ async fn keepalive_loop(
                         scope,
                         job,
                         levels,
+                        zones,
                     }) => {
                         let _ = event_tx.send(AgentEvent::PlayerSearchRequested { revision, scope });
                         spawn_player_search(
@@ -5163,6 +5171,7 @@ async fn keepalive_loop(
                             scope,
                             ffxi_proto::search::PlayerSearchFilter { job, levels },
                             current_zone_id,
+                            zones,
                         );
                     }
                     Some(AgentCommand::RequestCurrencies { page }) => {
@@ -9724,8 +9733,9 @@ fn spawn_linkshell_roster(
 
 /// Runs one player search off the session loop and publishes its rows or
 /// its failure under the caller's revision. A Current Area search reads the
-/// zone the session is in as the request leaves; a zone without an observed
-/// encoding fails without a request.
+/// zone the session is in as the request leaves, unless `zones` names one; a
+/// zone the query field cannot hold, or a region query longer than the
+/// observed frame, fails without a request.
 fn spawn_player_search(
     event_tx: &EventSender,
     endpoint: crate::search_client::SearchEndpoint,
@@ -9733,18 +9743,24 @@ fn spawn_player_search(
     scope: kuluu_snapshot::PlayerSearchScope,
     filter: ffxi_proto::search::PlayerSearchFilter,
     zone: u16,
+    zones: Vec<u16>,
 ) {
     use ffxi_proto::search::PlayerSearchRequest;
+    use kuluu_snapshot::PlayerSearchScope;
     let request = match scope {
-        kuluu_snapshot::PlayerSearchScope::CurrentArea => {
-            PlayerSearchRequest::area_filtered(zone, filter)
+        PlayerSearchScope::CurrentArea => {
+            PlayerSearchRequest::area_filtered(zones.first().copied().unwrap_or(zone), filter)
         }
-        kuluu_snapshot::PlayerSearchScope::World => Some(PlayerSearchRequest::World),
+        PlayerSearchScope::World => Some(PlayerSearchRequest::World),
+        PlayerSearchScope::AllAreas => Some(PlayerSearchRequest::WorldMenu),
+        PlayerSearchScope::Region => {
+            Some(PlayerSearchRequest::Zones(zones)).filter(PlayerSearchRequest::fits_frame)
+        }
     };
     let Some(request) = request else {
         tracing::warn!(
             zone,
-            "player search: no observed condition encoding for this zone"
+            "player search: no observed condition encoding for this query"
         );
         let _ = event_tx.send(AgentEvent::PlayerSearchUnavailable { revision, scope });
         return;

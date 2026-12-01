@@ -179,7 +179,8 @@ pub use self_chat::*;
 // v94: ViewerEvent::ZoneLineEntered and ViewerEvent::ZoneLineRefused - the zone-line hold.
 // v95: SceneSnapshot.item_augments - the augment words of augmented items from item extdata.
 // v96: SceneSnapshot.self_automaton - the own automaton set from s2c 0x044 while PUP.
-pub const PROTOCOL_VERSION: u32 = 96;
+// v97: SceneSnapshot.zones_visited and PlayerSearchScope::{Region, AllAreas} - the Search area list.
+pub const PROTOCOL_VERSION: u32 = 97;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1035,8 +1036,12 @@ pub enum PlayerSearchScope {
     /// The player's own zone.
     #[default]
     CurrentArea,
-    /// Every known area.
+    /// Every known area, as `/sea all` asks.
     World,
+    /// Every zone of the player's region: the area list's Current Region.
+    Region,
+    /// Every known area, as the area list's All Areas row asks.
+    AllAreas,
 }
 
 /// The player search answer for one query. `revision` is the id the client
@@ -1534,6 +1539,11 @@ pub struct SceneSnapshot {
     /// The last crystal synthesis result of this session; None until one arrives.
     #[serde(default)]
     pub synthesis_result: Option<SynthesisResult>,
+    /// The zones this character has visited, one bit per zone id, least
+    /// significant bit first in each byte; from the zone-in packet. Empty
+    /// until the first zone-in. Search > Area counts a region by it.
+    #[serde(default)]
+    pub zones_visited: Vec<u8>,
 }
 
 /// One crystal synthesis result as the server sent it (s2c 0x06F). The codes
@@ -1799,6 +1809,17 @@ pub struct CheckResult {
 pub struct CheckMessage {
     pub name: String,
     pub message: String,
+}
+
+impl SceneSnapshot {
+    /// True when the character has visited `zone`, by [`Self::zones_visited`].
+    /// Bit `n % 8` of byte `n / 8` is zone `n`; an id past the set is not
+    /// visited.
+    pub fn zone_visited(&self, zone: u16) -> bool {
+        self.zones_visited
+            .get(usize::from(zone) / 8)
+            .is_some_and(|byte| byte >> (zone % 8) & 1 == 1)
+    }
 }
 
 impl SceneSnapshot {
@@ -3317,6 +3338,7 @@ mod tests {
             conquest_world: None,
             conquest_points: None,
             synthesis_result: None,
+            zones_visited: Vec::new(),
             containers: Vec::new(),
             furnishings: Vec::new(),
             item_augments: Vec::new(),
@@ -3598,7 +3620,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 96;
+        const VERSION: u32 = 97;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -4070,6 +4092,7 @@ mod tests {
             "furnishings",
             "item_augments",
             "synthesis_result",
+            "zones_visited",
         ];
         want.sort();
         assert_eq!(got, want, "SceneSnapshot fields changed: additive-only, update this pin deliberately and rebuild relay consumers together");

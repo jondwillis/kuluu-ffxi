@@ -108,6 +108,10 @@ pub const PLAYER_SEARCH_REQUEST_LEN: usize = 0x4C;
 /// The query ends at this offset plus the condition length; the reference
 /// writes that end at [`PLAYER_SEARCH_QUERY_END_OFFSET`].
 pub const PLAYER_SEARCH_CONDITIONS_OFFSET: usize = 0x11;
+/// Condition bytes the fixed frame holds before its trailing key, hash and
+/// padding words (0x18 bytes from the end).
+pub const PLAYER_SEARCH_MAX_CONDITIONS: usize =
+    PLAYER_SEARCH_REQUEST_LEN - 0x18 - PLAYER_SEARCH_CONDITIONS_OFFSET;
 pub const PLAYER_SEARCH_QUERY_END_OFFSET: usize = 0x08;
 pub const PLAYER_SEARCH_FLAGS_OFFSET: usize = 0x0A;
 pub const PLAYER_SEARCH_FLAGS: u8 = 0x80;
@@ -837,32 +841,40 @@ pub struct PlayerSearchFilter {
 pub enum PlayerSearchRequest {
     /// Players in one zone, with optional job and level conditions:
     /// `/search`, `/sea`, `/sea <job>` and `/sea <levels>`, and a zone row of
-    /// the Search area list. The captures hold zones up to 232; a zone id
-    /// above 255 has no observed encoding, so this carries one byte.
+    /// the Search area list. The captures hold zones up to 232. The zone
+    /// field is ten bits wide; an id above 255 is unobserved.
     Area {
-        zone: u8,
+        zone: u16,
         filter: PlayerSearchFilter,
     },
     /// Players in every known area: `/sea all`.
     World,
+    /// Players in every known area as the Search area list's All Areas row
+    /// asks: the query header with no end tag.
+    WorldMenu,
     /// Players in a list of zones with no other condition: Current Region.
-    /// The reference listed the zones of the player's region, six for one
-    /// captured region.
-    Zones(Vec<u8>),
+    /// The reference listed every zone of the player's region, in the reverse
+    /// of the order the region's zone list draws them.
+    Zones(Vec<u16>),
 }
 
 impl PlayerSearchRequest {
     /// The area request for `zone` with no conditions, or `None` for a zone
-    /// id whose condition encoding is unobserved.
+    /// id the ten-bit field cannot hold.
     pub fn area(zone: u16) -> Option<Self> {
         Self::area_filtered(zone, PlayerSearchFilter::default())
     }
 
     /// The area request for `zone` with `filter`.
     pub fn area_filtered(zone: u16, filter: PlayerSearchFilter) -> Option<Self> {
-        u8::try_from(zone)
-            .ok()
-            .map(|zone| Self::Area { zone, filter })
+        (zone < ZONE_FIELD_LIMIT).then_some(Self::Area { zone, filter })
+    }
+
+    /// True when the query fits the fixed 76-byte frame every capture used.
+    /// A longer query, such as a region of sixteen zones, has no observed
+    /// frame.
+    pub fn fits_frame(&self) -> bool {
+        self.wire().1.len() <= PLAYER_SEARCH_MAX_CONDITIONS
     }
 
     /// The request type and the condition bytes, as captured.
@@ -884,6 +896,7 @@ impl PlayerSearchRequest {
                 (TCP_SEARCH, bits.finish())
             }
             Self::World => (TCP_SEARCH_ALL, ConditionBits::new().finish()),
+            Self::WorldMenu => (TCP_SEARCH_ALL, ConditionBits::new().into_header()),
             Self::Zones(zones) => {
                 let mut bits = ConditionBits::new();
                 for zone in zones {
@@ -894,6 +907,9 @@ impl PlayerSearchRequest {
         }
     }
 }
+
+/// Zone ids the ten-bit area field of a query can hold.
+const ZONE_FIELD_LIMIT: u16 = 1 << 10;
 
 /// Condition tags of a player-search query, 7 bits each.
 mod condition_tag {
@@ -942,6 +958,11 @@ impl ConditionBits {
 
     fn finish(mut self) -> Vec<u8> {
         self.push(condition_tag::END, 7);
+        self.bytes
+    }
+
+    /// The header alone, as the All Areas row sends it.
+    fn into_header(self) -> Vec<u8> {
         self.bytes
     }
 }
@@ -1656,6 +1677,8 @@ mod tests {
     const REVERSED_CAPTURE: &str =
         include_str!("../testdata/search/player_search_levels_reversed_60_50.hex");
     const REGION_CAPTURE: &str = include_str!("../testdata/search/player_search_region.hex");
+    const REGION_FAUREGANDI_CAPTURE: &str =
+        include_str!("../testdata/search/player_search_region_fauregandi.hex");
 
     /// Replays one captured player search: the server-side decrypt supplies
     /// the reference's connection words, Kuluu encodes `request` under them,
@@ -1789,13 +1812,45 @@ mod tests {
         assert_eq!(page.total, 1);
     }
 
+    /// A second region query: Fauregandi lists four zones, drawn in the order
+    /// 111, 166, 204, 9 and sent in the reverse of it.
     #[test]
-    fn area_requests_exist_only_for_one_byte_zones() {
+    fn a_second_region_search_replays_the_reference_capture() {
+        let zones = vec![9, 204, 166, 111];
+        let (_, _, page) =
+            replay_player_search(REGION_FAUREGANDI_CAPTURE, PlayerSearchRequest::Zones(zones));
+        assert_eq!(page.total, 1);
+    }
+
+    /// All Areas from the area list sends the header with no end tag, one
+    /// byte, unlike `/sea all`.
+    #[test]
+    fn the_all_areas_row_sends_the_bare_header() {
+        assert_eq!(
+            PlayerSearchRequest::WorldMenu.wire(),
+            (TCP_SEARCH_ALL, vec![0x00])
+        );
+        assert_eq!(
+            PlayerSearchRequest::World.wire(),
+            (TCP_SEARCH_ALL, vec![0x00, 0x10])
+        );
+    }
+
+    #[test]
+    fn a_query_longer_than_the_fixed_frame_is_not_encodable() {
+        assert!(PlayerSearchRequest::Zones(vec![1; 6]).fits_frame());
+        assert!(PlayerSearchRequest::Zones(vec![1; 14]).fits_frame());
+        assert!(!PlayerSearchRequest::Zones(vec![1; 16]).fits_frame());
+    }
+
+    #[test]
+    fn area_requests_exist_for_zones_the_ten_bit_field_holds() {
         assert_eq!(
             PlayerSearchRequest::area(230),
             Some(PlayerSearchRequest::area(230).unwrap())
         );
-        assert_eq!(PlayerSearchRequest::area(256), None);
+        assert_eq!(PlayerSearchRequest::area(1024), None);
+        assert!(PlayerSearchRequest::area(256).is_some());
     }
 
     #[test]

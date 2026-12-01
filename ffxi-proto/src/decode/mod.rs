@@ -37,6 +37,8 @@ mod entity_vis;
 pub use entity_vis::*;
 mod login;
 pub use login::*;
+mod enter_zone;
+pub use enter_zone::*;
 mod status;
 pub use status::*;
 mod emote;
