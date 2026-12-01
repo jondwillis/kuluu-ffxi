@@ -700,10 +700,10 @@ fn spawn_panel(parent: &mut ChildSpawnerCommands, kind: ChatKind, initial_displa
                         flex_shrink: 0.0,
                         width: Val::Percent(100.0),
                         min_width: Val::Px(0.0),
-                        // Room for the shifted later lines of a message. Padding
+                        // Room for the shifted later lines of an indented
+                        // message, set per line in `update_chat_panel`. Padding
                         // on the text node itself makes one-line rows measure
                         // two lines high.
-                        padding: UiRect::right(Val::Px(CONTINUATION_INDENT_PX)),
                         ..default()
                     },
                 ))
@@ -748,7 +748,16 @@ pub fn update_chat_panel(
         &RelativeCursorPosition,
         &Children,
     )>,
-    mut rows: Query<(&ChatRow, &Children, &ComputedNode, &mut Visibility), Without<ChatPanel>>,
+    mut rows: Query<
+        (
+            &ChatRow,
+            &Children,
+            &ComputedNode,
+            &mut Visibility,
+            &mut Node,
+        ),
+        Without<ChatPanel>,
+    >,
     mut body_q: Query<
         (
             Option<&Children>,
@@ -819,7 +828,7 @@ pub fn update_chat_panel(
         // Bottom-up logical row heights: the newest line is the last slot.
         let mut row_px = [FALLBACK_ROW_PX; EXPANDED_ROWS];
         for child in panel_children.iter() {
-            if let Ok((row, _, computed, _)) = rows.get(child) {
+            if let Ok((row, _, computed, _, _)) = rows.get(child) {
                 let h = computed.size().y * computed.inverse_scale_factor();
                 if h > 0.0 {
                     row_px[EXPANDED_ROWS - 1 - row.slot] = h;
@@ -947,7 +956,8 @@ pub fn update_chat_panel(
             .collect();
 
         for child in panel_children.iter() {
-            let Ok((row, row_children, _, mut row_visibility)) = rows.get_mut(child) else {
+            let Ok((row, row_children, _, mut row_visibility, mut row_node)) = rows.get_mut(child)
+            else {
                 continue;
             };
             row_visibility.set_if_neq(if EXPANDED_ROWS - 1 - row.slot < filled_rows {
@@ -956,12 +966,16 @@ pub fn update_chat_panel(
                 Visibility::Hidden
             });
             let line = row_lines.get(row.slot).copied().flatten();
+            let want_indent = line.map_or(0.0, continuation_indent_px);
+            let want_reserve = Val::Px(want_indent);
+            if row_node.padding.right != want_reserve {
+                row_node.padding.right = want_reserve;
+            }
 
             for body_child in row_children.iter() {
                 let Ok((span_children, mut indent)) = body_q.get_mut(body_child) else {
                     continue;
                 };
-                let want_indent = line.map_or(0.0, |l| continuation_indent_px(l.channel));
                 if indent.0 != want_indent {
                     indent.0 = want_indent;
                 }
@@ -1123,13 +1137,28 @@ impl ChatPalette {
 /// artifacts/nameplate-size-20261110/reference-v28-wrap/95-wrap.png).
 const CONTINUATION_INDENT_PX: f32 = 2.0 * style::text_size::BODY.pt() * style::MONO_ADVANCE_EM;
 
-/// Later-line indent for a message on `channel`. The reference starts a
-/// wrapped `/echo` line at the left edge.
-fn continuation_indent_px(channel: ChatChannel) -> f32 {
-    if channel == ChatChannel::Echo {
-        0.0
-    } else {
+/// Later-line indent for `line`. The reference indents the later lines of
+/// attributed player chat by two cells. Unattributed lines (echo, server and
+/// event text, system messages, a blank sender) start at the left edge, and
+/// they get no right reserve either, so their break falls where the
+/// reference's does (docs/chat-log-reveal-observations.md).
+fn continuation_indent_px(line: &ChatLine) -> f32 {
+    let attributed_channel = matches!(
+        line.channel,
+        ChatChannel::Say
+            | ChatChannel::Shout
+            | ChatChannel::Yell
+            | ChatChannel::Tell
+            | ChatChannel::Party
+            | ChatChannel::Linkshell
+            | ChatChannel::Unity
+            | ChatChannel::Emote
+            | ChatChannel::Other
+    );
+    if attributed_channel && !line.sender.is_empty() {
         CONTINUATION_INDENT_PX
+    } else {
+        0.0
     }
 }
 
@@ -1836,11 +1865,28 @@ mod tests {
             text,
             "Gumbah : Is there anything you want to do?\nMaybe I can help."
         );
+        assert_eq!(continuation_indent_px(&line), CONTINUATION_INDENT_PX);
+        let unattributed = |channel, sender: &str| ChatLine {
+            channel,
+            sender: sender.into(),
+            ..Default::default()
+        };
         assert_eq!(
-            continuation_indent_px(ChatChannel::Say),
-            CONTINUATION_INDENT_PX
+            continuation_indent_px(&unattributed(ChatChannel::Echo, "")),
+            0.0
         );
-        assert_eq!(continuation_indent_px(ChatChannel::Echo), 0.0);
+        assert_eq!(
+            continuation_indent_px(&unattributed(ChatChannel::Say, "")),
+            0.0
+        );
+        assert_eq!(
+            continuation_indent_px(&unattributed(ChatChannel::ServerMessage, "")),
+            0.0
+        );
+        assert_eq!(
+            continuation_indent_px(&unattributed(ChatChannel::System, "")),
+            0.0
+        );
     }
 
     #[test]
@@ -3065,6 +3111,85 @@ mod tests {
             ..default()
         };
         assert_eq!(new_panel_lines(&state, &ahead, |_| true), 0);
+    }
+
+    /// Rightmost drawn edge of the first text line of every chat row body,
+    /// with the width of its row, both in logical pixels.
+    fn first_line_right_edges(app: &mut App) -> Vec<(usize, f32, f32)> {
+        let world = app.world_mut();
+        let mut rows = world.query::<(&ChatRow, &Children, &ComputedNode)>();
+        let mut bodies = world.query_filtered::<&bevy::text::TextLayoutInfo, With<ChatRowBody>>();
+        let cell = style::text_size::BODY.pt() * style::MONO_ADVANCE_EM;
+        let mut out = Vec::new();
+        for (row, children, node) in rows.iter(world) {
+            for child in children.iter() {
+                let Ok(info) = bodies.get(world, child) else {
+                    continue;
+                };
+                let edge = info
+                    .glyphs
+                    .iter()
+                    .filter(|glyph| glyph.line_index == 0)
+                    .map(|glyph| glyph.position.x + cell / 2.0)
+                    .fold(0.0_f32, f32::max);
+                out.push((
+                    row.slot,
+                    edge / info.scale_factor.max(1.0),
+                    node.size().x * node.inverse_scale_factor(),
+                ));
+            }
+        }
+        out
+    }
+
+    /// The reference breaks an unattributed event line (Home Point text,
+    /// ref-sh16 h5) at the full row width; Kuluu used to reserve two cells at
+    /// the right edge, which moved the break one word early. Each variant adds
+    /// one more leading cell, so some break lands inside the old reserve.
+    #[test]
+    fn unattributed_lines_break_at_the_full_row_width_and_attributed_ones_keep_the_reserve() {
+        let sentence = "use a home point to teleport to other home points.";
+        let variants = |channel: ChatChannel, sender: &str| -> Vec<ChatLine> {
+            (0..12)
+                .map(|pad| ChatLine {
+                    channel,
+                    sender: sender.into(),
+                    text: format!("{}{sentence}", "l".repeat(pad)),
+                    ..default()
+                })
+                .collect()
+        };
+        let edges = |channel: ChatChannel, sender: &str| {
+            let mut app = chat_layout_app();
+            app.world_mut().spawn(ChatArea {
+                panel_height: 600.0,
+                horizontal: false,
+            });
+            app.world_mut().resource_mut::<SceneState>().snapshot.chat = variants(channel, sender);
+            for _ in 0..60 {
+                app.update();
+            }
+            first_line_right_edges(&mut app)
+        };
+        let reserve = CONTINUATION_INDENT_PX;
+
+        let event = edges(ChatChannel::ServerMessage, "");
+        assert!(event.len() >= 10, "{event:?}");
+        assert!(
+            event
+                .iter()
+                .any(|&(_, edge, row)| edge > row - reserve + 1.0),
+            "an event line never broke inside the former reserve: {event:?}"
+        );
+        assert!(event.iter().all(|&(_, edge, row)| edge <= row + 1.0));
+
+        let say = edges(ChatChannel::Say, "Shadecheck");
+        assert!(say.len() >= 10, "{say:?}");
+        assert!(
+            say.iter()
+                .all(|&(_, edge, row)| edge <= row - reserve + 1.0),
+            "an attributed line broke inside the reserve: {say:?}"
+        );
     }
 
     #[test]

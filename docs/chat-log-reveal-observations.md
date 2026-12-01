@@ -55,3 +55,16 @@ Unobserved: effect of chat focus. Enter in the reference targets a mob and "/" o
 1. Implement the indent rule by attribution, drop the right reserve, and test break points at the h5 width.
 2. Home Point live pair for rows during and after the event (fixture at zone 230, position -84, 1, -66.4).
 3. Find the reference chat focus key and observe the focus effect. Add a one-line Kuluu local echo path for repeat trials.
+
+## Kuluu implementation and checks (2026-12-01, branch cf72-chat)
+
+- chat_panel: later-line indent is two cells for attributed player chat (non-empty sender on Say, Shout, Yell, Tell, Party, Linkshell,
+  Unity, Emote, Other) and none otherwise. The right reserve now equals the row's indent, so unattributed lines break at the full width.
+  Attributed lines keep the reserve because shifted later lines would otherwise overflow; the reference break for them is unobserved.
+- Key-drive `{"echo":"text"}` prints one local Echo line (reliable path for reveal trials).
+- Typing several `/echo` lines works with at least 1 s between lines. Each Enter also fires the target action ("Target out of range.")
+  when a target is set. The earlier failure was most likely Enter sent before the chat line closed.
+- Kuluu binary 17b03b79... (artifacts/cf72-chat/binary.sha256), minimal-ui, 1280x720, account Cleanup on xi-trial.
+  N=2: 2 rows t=0..5, 1 row t=6..10, hidden t=11. N=6: 6 rows to t=5, one row less about every 5 s, hidden near t=31.
+  Both match ref1. Wrap frames: artifacts/cf72-chat/wrap (Say indented, Echo not).
+- Unobserved: reference chat focus key; Home Point live pair (zone 230).
