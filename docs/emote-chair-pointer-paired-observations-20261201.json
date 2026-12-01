@@ -1,0 +1,221 @@
+{
+  "schema": 1,
+  "bead": "survey-d4e1-w9",
+  "identity": {
+    "host": "MacBookPro.lan",
+    "date": "2026-12-01",
+    "actor": "survey-d4e1-w9",
+    "reference": {
+      "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+      "exe_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36 (from prior scorecard identity; same build/reference-november app)",
+      "game": "30261102_0",
+      "profile": "baseline (launcher manifest build/reference-november/build/milestone-evidence/launches/baseline-h04ppbd2/runtime/reference-profile.json, live_verified false; Config > Advanced not re-read live in this session)",
+      "window": "1280x720",
+      "control_port": 54320,
+      "character": "Surveyref (char 9, account svref1111), Hume male, SCH99 as staged, GM level 5"
+    },
+    "kuluu": {
+      "exe": "target/debug/kuluu",
+      "exe_sha256": "c1cb93a11eff382cd07ce979d4469b13c075893605c606c0687f0aed2eb6d9be",
+      "source_commit": "unavailable (shared prebuilt, not built here)",
+      "graphics": "saved Reference Minimum, 30 FPS, AA off (artifacts/survey-d4e1/w9/k1/effective-graphics.json), menu profile baseline, hidden window with key-drive screenshots (2560x1440 captures)",
+      "character": "Surveynat (char 10, account svnat1111), Hume male NIN99 as staged"
+    },
+    "server": "shared LSB trial server via loopback relay",
+    "scene": "Northern San d'Oria garden (zone 231), two actors about 2 yalms apart, same facing, no engaged mobs; first staged in West Ronfaure (mob attacks), moved by !zone 231",
+    "fixture": "chars 9/10 dumped before mutation (fixture/before.sql.private via drv/fixture.py); SQL pos update, !zone 231, !addkeyitem/!delkeyitem 2834; restored with drv/fixture.py restore --apply: PASS: exact rows restored across 32 tables; second diff empty",
+    "drivers": "artifacts/survey-d4e1/w9/drv (burst.py, pair.py, sheet3.py, motion.py)"
+  },
+  "caveat": "Ref camera stayed top-down after the job emotes; own-view crops are tight actor crops. motion.py scores are crude crop differences (leads only); visual sheets in artifacts/survey-d4e1/w9/sheets decide.",
+  "gaps": {
+    "sitchair": {
+      "family": "communication",
+      "scenario": "/sitchair <n>: chair prop and seated pose, refusal without the chair",
+      "owner_bead": "kuluu-next-1yjl.11.1",
+      "inputs": [
+        "Reference without key item 2834 (blob byte check shows it absent): /sitchair 1 and /sitchair 4",
+        "!addkeyitem 2834 then /sitchair 1,2,3,7",
+        "/sitchair 99 and /sitchair 0",
+        "Kuluu without and with 2834: /sitchair 1,2,3",
+        "/sit to stand the reference (movement keys did not stand it)"
+      ],
+      "reference_observation": "No refusal line in either case: the reference sat on a wooden chair prop with a seated pose (status 63) without the key item and with it, for chairs 1,2,3,4,7. Chair 99 and 0 produced no sit and no chat line. No chat line for valid chairs. Frames ref/chair-*.png, ref/chair-r-4-noki.png.",
+      "kuluu_observation": "Typing /sitchair n prints the local line '/sitchair: not supported yet' with and without the key item; no seat, no chair, no packet seen by the reference. Kuluu observer of the reference's seated chair shows a standing actor with no chair (kul/chair-r-*-observer.png).",
+      "proposed_rows": [
+        {
+          "family": "communication",
+          "scenario": "/sitchair n (n 1-7) own view: chair prop and seated pose",
+          "status": "different",
+          "reason_class": "needs-fix",
+          "reason": "The reference seats the actor on a chair prop; Kuluu prints '/sitchair: not supported yet' and does not sit.",
+          "owner_bead": "kuluu-next-1yjl.11.1"
+        },
+        {
+          "family": "communication",
+          "scenario": "/sitchair observer view: another player on a chair",
+          "status": "different",
+          "reason_class": "needs-fix",
+          "reason": "Kuluu renders the reference actor standing without the chair prop while the reference shows it seated.",
+          "owner_bead": "kuluu-next-1yjl.11.1"
+        },
+        {
+          "family": "communication",
+          "scenario": "/sitchair without key item 2834: refusal",
+          "status": "different",
+          "reason_class": "needs-fix",
+          "reason": "The reference gives no refusal (it seats on chair 1 and 4 without the key item, per a keyitems blob check), so the premise of a refusal line is wrong; Kuluu prints a not-supported line instead.",
+          "owner_bead": "kuluu-next-1yjl.11.1"
+        }
+      ],
+      "remaining": [
+        "Chair numbers above 7 and below 99 not enumerated for the valid range",
+        "Whether the server rejects chairs without the key item is not shown (blob layout inferred); key-item-gated refusal could exist for other chairs",
+        "Stand-up input: movement keys did not stand the reference, /sit did; Kuluu stand path untested",
+        "Packet capture for 0x05D chair motion not taken"
+      ]
+    },
+    "jobemote": {
+      "family": "communication",
+      "scenario": "/jobemote <job> motion with the job prop",
+      "owner_bead": "kuluu-next-1yjl.13",
+      "inputs": [
+        "Reference standing (/sit toggled off): /jobemote war, thf, blm, rdm without changing job (SCH) and no job-gesture key item",
+        "Same on Kuluu (NIN)",
+        "!changejob not needed: the reference accepts the argument regardless of current job"
+      ],
+      "reference_observation": "Reference prints the job text and plays a pose with prop effect: war a red fire aura, thf a flash then smoke, blm black wings (observer view of Kuluu's sends). Text lines: 'takes on all comers.', 'uses his powers of misdirection.', 'takes to the air on a pair of fearsome black wings.', 'revels in a moment of stylish elegance.' (rdm). Frames ref/jobemote-thf-own.png, ref/jobemote-*.png.",
+      "kuluu_observation": "Kuluu prints identical emote text for own and received lines, but draws no pose or prop effect for its own actor or for the reference actor performing it (kul/jobemote-thf-observer.png). The reference renders Kuluu's emotes from the server packet with the full effect, so the packet is sent.",
+      "proposed_rows": [
+        {
+          "family": "communication",
+          "scenario": "/jobemote war, thf, blm, rdm text lines (own and observer)",
+          "status": "matched",
+          "reason_class": null,
+          "reason": "Text identical in both directions.",
+          "owner_bead": "kuluu-next-1yjl.13"
+        },
+        {
+          "family": "communication",
+          "scenario": "/jobemote war, thf, blm own view and observer view: pose and prop effect",
+          "status": "different",
+          "reason_class": "needs-fix",
+          "reason": "The reference shows the job gesture with its prop effect; Kuluu shows no motion or prop for own or received job emotes.",
+          "owner_bead": "kuluu-next-1yjl.13"
+        }
+      ],
+      "remaining": [
+        "rdm, other jobs, invalid token and localized names not captured as motion",
+        "Item/key-item gate untested because the reference accepted an ungated job",
+        "Kuluu own-view onset delay not timed here"
+      ]
+    },
+    "own_view_sweep": {
+      "family": "communication",
+      "scenario": "Own-view motions for the remaining 42 emotes, including a frontal /slap replay",
+      "owner_bead": "kuluu-next-1yjl.13",
+      "inputs": [
+        "Same scene; each emote sent once by the reference then once by Kuluu; alternating screenshots of both clients 4.5 s (reference sender) and 6 s (Kuluu sender); 21 emotes: slap sulk stare smile doze grin panic sigh muted no joy wave welcome amazed shocked huh hurray dance doubt point bell",
+        "Per emote crude crop-difference scores plus visual sheets (artifacts/survey-d4e1/w9/sheets/<emote>.png)"
+      ],
+      "reference_observation": "Clear motion on the reference actor for slap(observer), sulk, panic, joy, wave, welcome, amazed, shocked, huh, hurray, doubt, point and no. Stare, smile, doze, grin, muted, dance, bell show no visible change in either client at the sampled frames.",
+      "kuluu_observation": "Kuluu own and Kuluu-observer motion present for slap, panic, joy, wave, welcome, amazed, huh, hurray, point, no (sigh borderline). Kuluu draws no motion for sulk, shocked and doubt in own or observer view while the reference shows them. Both-quiet set is inconclusive.",
+      "proposed_rows": [
+        {
+          "family": "communication",
+          "scenario": "Own and observer motion for /panic, /joy, /wave, /welcome, /amazed, /huh, /hurray, /point, /no, /slap",
+          "status": "matched",
+          "reason_class": null,
+          "reason": "A motion of the same class (arm or body gesture) appears in both clients' own and observer views at the sampled frames; timing and exact pose not compared.",
+          "owner_bead": "kuluu-next-1yjl.13"
+        },
+        {
+          "family": "communication",
+          "scenario": "Own and observer motion for /sulk, /shocked and /doubt",
+          "status": "different",
+          "reason_class": "needs-fix",
+          "reason": "The reference plays a visible gesture; Kuluu shows no motion for its own actor or the reference actor, while the reference shows Kuluu's sends.",
+          "owner_bead": "kuluu-next-1yjl.13"
+        },
+        {
+          "family": "communication",
+          "scenario": "Own motion for /stare, /smile, /doze, /grin, /muted, /dance, /bell",
+          "status": "missing",
+          "reason_class": "undecided",
+          "reason": "No visible change in either client at 10 sampled frames per case; subtle or camera-limited, needs frontal close capture. /bell needs a bell weapon.",
+          "owner_bead": "kuluu-next-1yjl.13"
+        }
+      ],
+      "remaining": [
+        "Frontal /slap replay not done (both actors face away; ref camera top-down after job emote)",
+        "Remaining emotes not swept: bow cheer salute kneel laugh cry nod goodbye clap praise poke stagger comfort surprised blush angry disgusted dance2-4 think fume psych toss aim (several already covered by earlier sessions)",
+        "Sigh borderline",
+        "Timing and races not compared"
+      ]
+    },
+    "observer": {
+      "family": "communication",
+      "scenario": "Observer view of emote motions beyond /bow and /cheer",
+      "owner_bead": "kuluu-next-1yjl.13",
+      "inputs": [
+        "Both directions in the sweep: reference performs and Kuluu observes; Kuluu performs and reference observes (same bursts as the own-view sweep)"
+      ],
+      "reference_observation": "The reference renders Kuluu-sent emotes, including job emotes and sulk, shocked, doubt, from the server packet.",
+      "kuluu_observation": "Kuluu observer reproduces the reference's slap, panic, joy, wave, welcome, amazed, huh, hurray, point and no, and the reference's war/thf/blm and sit chair effects are not drawn (see above).",
+      "proposed_rows": [
+        {
+          "family": "communication",
+          "scenario": "Observer view of /panic, /joy, /wave, /welcome, /amazed, /huh, /hurray, /point, /no, /slap",
+          "status": "matched",
+          "reason_class": null,
+          "reason": "Kuluu draws a same-class gesture on the reference actor.",
+          "owner_bead": "kuluu-next-1yjl.13"
+        },
+        {
+          "family": "communication",
+          "scenario": "Observer view of /sulk, /shocked, /doubt, /jobemote and /sitchair",
+          "status": "different",
+          "reason_class": "needs-fix",
+          "reason": "Kuluu shows the reference actor standing where the reference shows the gesture, job effect or chair.",
+          "owner_bead": "kuluu-next-1yjl.13"
+        }
+      ],
+      "remaining": [
+        "Frontal observer captures",
+        "Race variants"
+      ]
+    },
+    "pointer": {
+      "family": "input",
+      "scenario": "Mouse pointer graphic and visibility over the game window",
+      "owner_bead": "kuluu-next-lg9",
+      "status": "not run",
+      "reason": "Wrap-up requested before this step. Both windows were hidden or offscreen-capture; pointer positioning needs visible windows and moving the user's real cursor on a shared desktop where other workers' windows overlap. Not attempted.",
+      "reference_observation": "None this session. Existing docs/pointer-hover-observations.md (2026-11-30) records the reference game drawing its own brown arrow sprite (ring over actors/UI) and hiding it on keyboard navigation, which contradicts the earlier static OS-arrow finding.",
+      "kuluu_observation": "None this session. Source note: kuluu-render CursorPlugin uses system icons Default, Pointer and Grabbing.",
+      "proposed_rows": [],
+      "remaining": [
+        "Visible windows with screencapture -C, pointer over world, actor, menu row, outside window, during drag and keyboard play",
+        "Reconcile the sprite observation with the 2026-11-29 user decision for OS arrow baseline"
+      ]
+    }
+  },
+  "proposed_beads": [
+    {
+      "title": "Implement /sitchair chair prop and seated pose in the emote plugin",
+      "design": "Owner: slash_commands.rs and the emote/motion presentation path. Target: emote feature plugin (client-plugins skill) with a typed SitChair request and a seated-pose presenter keyed on motion packet chair state. Contract: valid chair 1-7 sends the motion request and the server's 0x05A result seats the actor; invalid numbers do nothing; observer actors seat from the packet. Ordering: after packet decode, before model animation selection; stand on any movement or /sit. Cleanup: clear seat on zone change and disconnect. Profile: reference baseline.",
+      "acceptance": "Paired trial matches chair prop and seated pose own and observer for chairs 1-7 without key item 2834; 99 and 0 do nothing; omission of the plugin preserves other emotes.",
+      "note": "Proposed only, not created; 1yjl.11.1 may already cover it."
+    },
+    {
+      "title": "Implement job-emote pose and prop effects (war, thf, blm and others)",
+      "design": "Owner: emote presentation. Target: emote plugin job-gesture presenter consuming the received motion event with job index. Contract: pose animation plus prop effect per job for own and observer. Ordering: after chat text, before actor animation update. Cleanup: stop effect on zone change. Profile: baseline.",
+      "acceptance": "Paired own and observer trials match effect class for at least war, thf, blm, whm."
+    }
+  ],
+  "fixture_restore": "PASS: exact rows restored across 32 tables",
+  "leases_released": [
+    "reference-port:54320",
+    "account:svref1111",
+    "account:svnat1111"
+  ]
+}

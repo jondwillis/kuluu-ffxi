@@ -3258,7 +3258,7 @@
    "owner_bead": "kuluu-next-1yjl.13",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "command-sweep-args",
     "reachable_on_xi_trial": "yes: emotes are server-relayed; job via !changejob",
@@ -3271,7 +3271,11 @@
     "survey_2026_12_01_xh": "blocked: no frame of either char emoting was captured (see cases.emote_observer).",
     "survey_2026_12_01_xh2": "blocked: not attempted; needs a job with a prop emote and the job set on both chars. Next: set job with !changejob and repeat the open-plain layout."
    },
-   "evidence": "Row '/jobemote with no argument' (matched) covers readback only."
+   "evidence": "Row '/jobemote with no argument' (matched) covers readback only. | docs/emote-chair-pointer-paired-observations-20261201.json gap 2; frames artifacts/survey-d4e1/w9/{ref,kul,sheets} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1, saved Reference Minimum 30 FPS; chars 9 Surveyref / 10 Surveynat, Northern San d'Oria, 2026-12-01 survey-d4e1-w9)",
+   "scorecard_rows": [
+    "communication: /jobemote war, thf, blm and rdm: text lines in both directions",
+    "communication: /jobemote war, thf, blm and rdm: pose and prop effect, own and observer view"
+   ]
   },
   {
    "family": "communication",
@@ -3282,7 +3286,7 @@
    "owner_bead": "kuluu-next-1yjl.11.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "command-sweep-args",
     "reachable_on_xi_trial": "yes: xi_map contains sitchair strings; chairs are key items/furnishings",
@@ -3292,7 +3296,11 @@
     "client_contract": "LSB 0x113 handler silently falls back to chair 0 without key item (id+0xACA); 0x11A lists 11 chairs; retail refusal unverifiable on LSB.",
     "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "Reference on xi-trial sends chair ID 9 in both cases: without key item 2834 the provider yields ordinary chair status 63; with it, Leaf Bench status 72. Server controls fallback, so retail refusal remains unverified. Kuluu test binary source identity and fixture settings were not qualified for a parity decision. See kuluu-next-1yjl.11.1.1 for captures, cleanup and next paired check. Existing /sitchair no-argument row does not cover this branch."
+   "evidence": "Reference on xi-trial sends chair ID 9 in both cases: without key item 2834 the provider yields ordinary chair status 63; with it, Leaf Bench status 72. Server controls fallback, so retail refusal remains unverified. Kuluu test binary source identity and fixture settings were not qualified for a parity decision. See kuluu-next-1yjl.11.1.1 for captures, cleanup and next paired check. Existing /sitchair no-argument row does not cover this branch. | docs/emote-chair-pointer-paired-observations-20261201.json gap 1; frames artifacts/survey-d4e1/w9/{ref,kul,sheets} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1, saved Reference Minimum 30 FPS; chars 9 Surveyref / 10 Surveynat, Northern San d'Oria, 2026-12-01 survey-d4e1-w9); the reference does not refuse without the key item",
+   "scorecard_rows": [
+    "communication: /sitchair 1-7, own view: actor seated on the chair prop with no chat line",
+    "communication: /sitchair, observer view: the other player is drawn seated on the chair prop"
+   ]
   },
   {
    "family": "communication",
@@ -8791,7 +8799,7 @@
    "state": "open 2026-11-27",
    "reason": "Only six gestures have paired motion coverage. Compare remaining emotes, including ambiguous /slap, doze, dance, aim, and job-emote variants.",
    "residual_of": "Emote motions for the 48 gestures, own and seen by another player",
-   "evidence": "artifacts/parity-survey-e366/g17 notes that /slap is ambiguous and doze, dance, dance1-4, aim, and jobemote were not covered. Six fresh paired untargeted Hume motion classes (/angry, /blush, /clap, /comfort, /cry, /fume) are linked; remaining gestures, targets, races and timing remain open. See kuluu-next-1yjl.13 and artifacts/survey-gesture94. Five additional paired untargeted Hume motion classes (/dance1–/dance4 and /kneel) are linked. The /doubt Kuluu bursts missed its brief gesture; no conclusion is inferred. Remaining gestures, targets, races and timing stay open. See artifacts/survey-gesture95. Paired /poke and /praise sampled motion classes are linked; /laugh, /smile, /psych and /salute remain inconclusive due to view limits. See artifacts/survey-gesture96. Fresh frontal own-view /laugh, /psych and /salute samples match. /smile remains ambiguous and observer views remain open. See artifacts/survey-gesture97. Fresh frontal own-view /stagger, /surprised, /think and /toss samples match. /sulk and /stare remain inconclusive; observer views remain open. See artifacts/survey-gesture100.",
+   "evidence": "artifacts/parity-survey-e366/g17 notes that /slap is ambiguous and doze, dance, dance1-4, aim, and jobemote were not covered. Six fresh paired untargeted Hume motion classes (/angry, /blush, /clap, /comfort, /cry, /fume) are linked; remaining gestures, targets, races and timing remain open. See kuluu-next-1yjl.13 and artifacts/survey-gesture94. Five additional paired untargeted Hume motion classes (/dance1–/dance4 and /kneel) are linked. The /doubt Kuluu bursts missed its brief gesture; no conclusion is inferred. Remaining gestures, targets, races and timing stay open. See artifacts/survey-gesture95. Paired /poke and /praise sampled motion classes are linked; /laugh, /smile, /psych and /salute remain inconclusive due to view limits. See artifacts/survey-gesture96. Fresh frontal own-view /laugh, /psych and /salute samples match. /smile remains ambiguous and observer views remain open. See artifacts/survey-gesture97. Fresh frontal own-view /stagger, /surprised, /think and /toss samples match. /sulk and /stare remain inconclusive; observer views remain open. See artifacts/survey-gesture100. | w9 2026-12-01: 21 swept (rows added). Remaining: close-ups of stare, smile, doze, grin, muted, dance, bell (no visible change at sampled frames), the unswept emotes, frontal /slap.",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "yes: emotes are server-relayed",
@@ -8837,7 +8845,7 @@
    "state": "open 2026-11-27",
    "reason": "Only /bow and /cheer have observer-view evidence. Capture another player's view of the remaining gestures.",
    "residual_of": "Emote motions for the 48 gestures, own and seen by another player",
-   "evidence": "The /doubt, /shocked, /huh and /hurray row uses own-view rear-camera captures. Six fresh paired untargeted Hume motion classes (/angry, /blush, /clap, /comfort, /cry, /fume) are linked; remaining gestures, targets, races and timing remain open. See kuluu-next-1yjl.13 and artifacts/survey-gesture94. Five additional paired untargeted Hume motion classes (/dance1–/dance4 and /kneel) are linked. The /doubt Kuluu bursts missed its brief gesture; no conclusion is inferred. Remaining gestures, targets, races and timing stay open. See artifacts/survey-gesture95. Paired /poke and /praise sampled motion classes are linked; /laugh, /smile, /psych and /salute remain inconclusive due to view limits. See artifacts/survey-gesture96.",
+   "evidence": "The /doubt, /shocked, /huh and /hurray row uses own-view rear-camera captures. Six fresh paired untargeted Hume motion classes (/angry, /blush, /clap, /comfort, /cry, /fume) are linked; remaining gestures, targets, races and timing remain open. See kuluu-next-1yjl.13 and artifacts/survey-gesture94. Five additional paired untargeted Hume motion classes (/dance1–/dance4 and /kneel) are linked. The /doubt Kuluu bursts missed its brief gesture; no conclusion is inferred. Remaining gestures, targets, races and timing stay open. See artifacts/survey-gesture95. Paired /poke and /praise sampled motion classes are linked; /laugh, /smile, /psych and /salute remain inconclusive due to view limits. See artifacts/survey-gesture96. | w9 2026-12-01: same split as the own-view sweep. Remaining: the quiet and unswept emotes.",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "yes: emotes are server-relayed",
@@ -10255,7 +10263,7 @@
     "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "decision": "2026-11-29 user decision: baseline follows the pinned reference (OS arrow, visibility follows the game); the original animated cursor set is not baseline. Pair visibility only."
    },
-   "evidence": "Not run: needs both windows visible and an OS capture that includes the cursor (screencapture -C); the harness runs Kuluu hidden and control-port screenshots omit the OS pointer."
+   "evidence": "Not run: needs both windows visible and an OS capture that includes the cursor (screencapture -C); the harness runs Kuluu hidden and control-port screenshots omit the OS pointer. | w9 2026-12-01 not run (shared desktop, real cursor). Conflict: docs/pointer-hover-observations.md (2026-11-30) records the reference drawing its own arrow sprite, while the 2026-11-29 user decision says the baseline follows the OS arrow; recheck before scoring."
   },
   {
    "family": "world-render",

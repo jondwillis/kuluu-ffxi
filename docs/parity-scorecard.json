@@ -20704,6 +20704,64 @@
    "bead": "kuluu-next-1yjl.13",
    "evidence": "docs/two-client-social-paired-observations-20261201b.json: ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline, no addons/texture/font pack; Kuluu exe /Volumes/Kuluu/src/kuluu-503c-t1/target/debug/kuluu commit 22d821991c9d062eb7188c25bffe0327b5cc8cff (differs from main HEAD), minimal-ui 30 FPS, menu-profile baseline; host JonathaMini8044; 2026-12-01; run 2 accounts jwref1102/jwnat1102 chars Shadecheck(7)/Shadenative(8) South Gustaberg zone 107 open plain x 579-591 y -340; scenario: each client watches the other perform /dance1; frames ref/s2_ko_dance1_a.png and kuluu/s2_ro_dance1_a.png (frame names are ref-side and Kuluu-side captures of the observed motion)",
    "reason": "Both observers show the peer in the samba pose from the same camera layout. One pose frame each; motion timing not measured."
+  },
+  {
+   "family": "communication",
+   "scenario": "/sitchair 1-7, own view: actor seated on the chair prop with no chat line",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.11.1",
+   "evidence": "docs/emote-chair-pointer-paired-observations-20261201.json gap 1; frames artifacts/survey-d4e1/w9/{ref,kul,sheets} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1, saved Reference Minimum 30 FPS; chars 9 Surveyref / 10 Surveynat, Northern San d'Oria, 2026-12-01 survey-d4e1-w9)",
+   "identity": "november",
+   "reason": "The reference seats the actor on a chair prop with no chat line, with or without key item 2834 (absence inferred from the keyitems blob), and ignores chairs 0 and 99; Kuluu prints '/sitchair: not supported yet'.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "communication",
+   "scenario": "/sitchair, observer view: the other player is drawn seated on the chair prop",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.11.1",
+   "evidence": "docs/emote-chair-pointer-paired-observations-20261201.json gap 1; frames artifacts/survey-d4e1/w9/{ref,kul,sheets} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1, saved Reference Minimum 30 FPS; chars 9 Surveyref / 10 Surveynat, Northern San d'Oria, 2026-12-01 survey-d4e1-w9)",
+   "identity": "november",
+   "reason": "Kuluu draws the reference's seated actor standing with no chair.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "communication",
+   "scenario": "/jobemote war, thf, blm and rdm: text lines in both directions",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/emote-chair-pointer-paired-observations-20261201.json gap 2; frames artifacts/survey-d4e1/w9/{ref,kul,sheets} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1, saved Reference Minimum 30 FPS; chars 9 Surveyref / 10 Surveynat, Northern San d'Oria, 2026-12-01 survey-d4e1-w9)",
+   "identity": "november",
+   "reason": "Text matches in both clients and both directions; the reference accepts these jobs regardless of current job."
+  },
+  {
+   "family": "communication",
+   "scenario": "/jobemote war, thf, blm and rdm: pose and prop effect, own and observer view",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.59",
+   "evidence": "docs/emote-chair-pointer-paired-observations-20261201.json gap 2; frames artifacts/survey-d4e1/w9/{ref,kul,sheets} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1, saved Reference Minimum 30 FPS; chars 9 Surveyref / 10 Surveynat, Northern San d'Oria, 2026-12-01 survey-d4e1-w9)",
+   "identity": "november",
+   "reason": "The reference draws a pose with a prop effect (fire aura, flash and smoke, black wings); Kuluu draws nothing in either view, though the reference renders Kuluu's sends.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "communication",
+   "scenario": "Emote body motion for /sulk, own and observer view",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.33",
+   "evidence": "docs/emote-chair-pointer-paired-observations-20261201.json gap 3; frames artifacts/survey-d4e1/w9/{ref,kul,sheets} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1, saved Reference Minimum 30 FPS; chars 9 Surveyref / 10 Surveynat, Northern San d'Oria, 2026-12-01 survey-d4e1-w9)",
+   "identity": "november",
+   "reason": "The reference shows a gesture; Kuluu shows none in either view (crude crop difference, single run).",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "communication",
+   "scenario": "Emote gesture class for /panic, /joy, /wave, /welcome, /amazed, /huh, /hurray, /point, /no and /slap, own and observer view",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/emote-chair-pointer-paired-observations-20261201.json gap 3-4; frames artifacts/survey-d4e1/w9/{ref,kul,sheets} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1, saved Reference Minimum 30 FPS; chars 9 Surveyref / 10 Surveynat, Northern San d'Oria, 2026-12-01 survey-d4e1-w9)",
+   "identity": "november",
+   "reason": "Both clients play the same gesture class in both views; timing and exact pose were not compared and stay with the motion Beads."
   }
  ]
 }
