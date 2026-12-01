@@ -18,7 +18,7 @@ use bevy::prelude::*;
 
 use super::catalogue_layout::{CatalogueChatAnchor, CataloguePanel};
 use super::catalogue_menu::Row;
-use super::menu_list::{self, MenuList, MenuListRow, MenuListSet};
+use super::menu_list::{self, MenuList, MenuListRow, MenuListSet, NoteIcon};
 use super::menu_navigation::MenuRowSelection;
 use super::style;
 use crate::InputMode;
@@ -48,9 +48,10 @@ pub(super) struct RowView {
     pub label: String,
     /// Why the row is disabled, or what it is set to.
     pub note: Option<String>,
-    /// The note's colour, and the colour of a round icon before it.
+    /// The note's colour.
     pub note_tint: Option<Color>,
-    pub note_icon: Option<Color>,
+    /// The icon before the note.
+    pub note_icon: Option<NoteIcon>,
     pub enabled: bool,
     pub sideways: bool,
     /// The provider row a press or hover addresses.
@@ -177,10 +178,7 @@ fn present(
         })
         .unwrap_or_default();
     let open = views.iter().any(Option::is_some);
-    set_display(
-        &mut root,
-        if open { Display::Flex } else { Display::None },
-    );
+    set_display(&mut root, if open { Display::Flex } else { Display::None });
     if let Some(geometry) = anchor.as_deref().and_then(|anchor| anchor.geometry) {
         let chat_top = geometry.exposed_top.unwrap_or(geometry.collapsed_bottom);
         let bottom = Val::Px((geometry.viewport.y - chat_top).max(0.0));
@@ -223,13 +221,13 @@ fn present(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::hud::style::theme;
-    use crate::hud::menu_cell_art::FOCUS_TINT;
     use crate::hud::commands_context::{CommandsContext, CommandsTargetKind};
+    use crate::hud::menu_cell_art::FOCUS_TINT;
     use crate::hud::menu_navigation::{
         MenuActionId, MenuPageContent, MenuPageId, MenuPresentation, MenuProviderId,
         MenuProviderRow, MenuProviders, MenuRoute, MenuRowAction, MenuSurface, MenuVerticalPolicy,
     };
+    use crate::hud::style::theme;
     use crate::hud::world_commands::{command_rows, DismountAnswer, DISMOUNT_CONFIRM};
     use crate::{MenuKind, MenuStack};
 
