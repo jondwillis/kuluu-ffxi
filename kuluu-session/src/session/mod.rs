@@ -1319,6 +1319,16 @@ fn handle_sub_packet(
     use ffxi_proto::map::s2c;
     chat_receipts.observe(self_char_id, sub.opcode, sub.data, event_tx);
     blue_magic_receipts.observe(sub.opcode, sub.data, event_tx);
+    if sub.opcode == ffxi_proto::automaton::OPCODE {
+        // Only the main-job record is an own automaton set; a sub-job PUP record is not.
+        if let Ok(Some(record)) = ffxi_proto::automaton::AutomatonRecord::decode(sub.data) {
+            if !record.sub {
+                let _ = event_tx.send(AgentEvent::SelfAutomatonUpdated {
+                    automaton: Box::new(automaton_snapshot(record)),
+                });
+            }
+        }
+    }
     match sub.opcode {
         s2c::LOGIN => {
             let decoded = decode::ServerLogin::decode(sub.data);
@@ -5235,6 +5245,37 @@ async fn keepalive_loop(
                             });
                         }
                     }
+                    Some(AgentCommand::EditAutomatonSet {
+                        slot,
+                        value,
+                        previous,
+                        sub,
+                        opaque_prefix,
+                    }) => {
+                        if let Some(edit) = ffxi_proto::automaton::SetEditRequest::new(
+                            sub,
+                            opaque_prefix,
+                            usize::from(slot),
+                            previous,
+                            value,
+                        ) {
+                            let payload = build_subpacket_automaton_edit(sub_seq, &edit);
+                            sub_seq = sub_seq.wrapping_add(1);
+                            if let Err(e) = map
+                                .send_encrypted(
+                                    &payload,
+                                    datagram_header_id(sub_seq),
+                                    server_last_seq,
+                                )
+                                .await
+                            {
+                                tracing::warn!(error = %e, "automaton set edit failed");
+                                let _ = event_tx.send(AgentEvent::Error {
+                                    message: format!("automaton set edit: {e}"),
+                                });
+                            }
+                        }
+                    }
                     Some(AgentCommand::RequestCharacterStatus) => {
                         let payload = build_subpacket_clistatus(sub_seq);
                         sub_seq = sub_seq.wrapping_add(1);
@@ -8453,6 +8494,25 @@ const FALLBACK_TEMPLATES: &[(u16, &str)] = &[
 // carries an unusable template (see the WHY atop FALLBACK_TEMPLATES); 565's
 // reason is on its entry. Guarded by
 // tests::fallback_templates_only_shadow_msg_basic_deliberately.
+/// Maps a decoded 0x044 PUP record to its snapshot form.
+fn automaton_snapshot(
+    record: ffxi_proto::automaton::AutomatonRecord,
+) -> kuluu_snapshot::SelfAutomaton {
+    kuluu_snapshot::SelfAutomaton {
+        sub: record.sub,
+        opaque_prefix: record.opaque_prefix,
+        set: record.set,
+        unlocked_heads: record.unlocked_heads,
+        unlocked_frames: record.unlocked_frames,
+        unlocked_attachments: record.unlocked_attachments,
+        name: record.name,
+        hp: record.hp,
+        mp: record.mp,
+        skills: record.skills,
+        attributes: record.attributes,
+    }
+}
+
 #[cfg(test)]
 const DELIBERATE_SHADOWS: &[u16] = &[14, 31, 100, 101, 102, 103, 136, 137, 317, 324, 565];
 

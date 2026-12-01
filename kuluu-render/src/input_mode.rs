@@ -510,6 +510,14 @@ pub enum MenuKind {
 
     Equipment,
 
+    /// The Master / Automaton choice a Puppetmaster's Equipment opens first. The
+    /// `AutomatonEquipmentMenuPlugin` inserts it; other jobs go straight to `Equipment`.
+    EquipmentChoice,
+
+    /// The automaton equipment screen; its cursor lives in
+    /// `hud::automaton_equipment::AutomatonScreen`.
+    Automaton,
+
     Status,
 
     EquipSlot(u8),

@@ -512,6 +512,8 @@ fn help_bar_title(kind: MenuKind) -> &'static str {
     } else if matches!(
         kind,
         MenuKind::Equipment
+            | MenuKind::EquipmentChoice
+            | MenuKind::Automaton
             | MenuKind::EquipSlot(_)
             | MenuKind::EquipInventory
             | MenuKind::EquipmentStorage
@@ -779,6 +781,15 @@ pub fn update_menu_help_bar(
                                     status_help(sources.status_text.as_deref(), l.cursor)
                                         .to_string()
                                 }
+                                MenuKind::EquipmentChoice => {
+                                    crate::hud::automaton_equipment::choice_help(l.cursor)
+                                        .to_string()
+                                }
+                                MenuKind::Automaton => sources
+                                    .automaton
+                                    .as_ref()
+                                    .map(|help| help.0.clone())
+                                    .unwrap_or_default(),
                                 // zdd16-sort frame 36.
                                 MenuKind::Items
                                     if matches!(*item_focus, ItemMenuFocus::Move { .. }) =>
@@ -1013,7 +1024,7 @@ pub fn update_menu_help_bar(
         node.display = Display::Flex;
     }
 
-    let no_page_action = matches!(&*mode, InputMode::Menu(stack) if stack.current().is_some_and(|l| matches!(l.kind, MenuKind::Map | MenuKind::Provided { .. } | MenuKind::UsableItems | MenuKind::Equipment | MenuKind::EquipSlot(_) | MenuKind::EquipInventory | MenuKind::EquipmentStorage)));
+    let no_page_action = matches!(&*mode, InputMode::Menu(stack) if stack.current().is_some_and(|l| matches!(l.kind, MenuKind::Map | MenuKind::Provided { .. } | MenuKind::UsableItems | MenuKind::Equipment | MenuKind::EquipmentChoice | MenuKind::Automaton | MenuKind::EquipSlot(_) | MenuKind::EquipInventory | MenuKind::EquipmentStorage)));
     for (mut node, page, counter) in &mut views.controls {
         let shown = if page {
             is_menu && !no_page_action
@@ -1107,6 +1118,7 @@ pub struct HelpSources<'w> {
     #[cfg(not(target_arch = "wasm32"))]
     event_map: Option<Res<'w, crate::hud::event_map_preview::EventMapPreview>>,
     key_items: Option<Res<'w, crate::hud::key_item_detail::KeyItemDescriptions>>,
+    automaton: Option<Res<'w, crate::hud::automaton_equipment::AutomatonHelp>>,
 }
 
 impl HelpSources<'_> {

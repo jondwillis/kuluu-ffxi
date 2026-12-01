@@ -5,6 +5,9 @@ use serde::{Deserialize, Serialize};
 pub mod ability_charges;
 pub mod movement_lock;
 
+pub mod self_automaton;
+pub use self_automaton::*;
+
 pub mod self_blue_magic;
 pub use self_blue_magic::*;
 
@@ -174,7 +177,8 @@ pub use self_chat::*;
 // v92: SceneSnapshot.player_search - the player search answer for one query revision.
 // v93: SceneSnapshot.synthesis_result - the last crystal synthesis result (s2c 0x06F).
 // v94: ViewerEvent::ZoneLineEntered and ViewerEvent::ZoneLineRefused - the zone-line hold.
-pub const PROTOCOL_VERSION: u32 = 94;
+// v95: SceneSnapshot.self_automaton - the own automaton set from s2c 0x044 while PUP.
+pub const PROTOCOL_VERSION: u32 = 95;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1492,6 +1496,10 @@ pub struct SceneSnapshot {
     /// Missing source remains unknown; initialized markers and complete receipts retain distinct meanings.
     #[serde(default)]
     pub self_blue_magic_sources: Option<SelfBlueMagicSources>,
+
+    /// The own automaton set while the main job is Puppetmaster. None is unknown or not PUP.
+    #[serde(default)]
+    pub self_automaton: Option<SelfAutomaton>,
 
     /// Complete subtype-five word source. None is unknown and does not establish original source absence.
     #[serde(default)]
@@ -3232,6 +3240,7 @@ mod tests {
             self_chat_sources: None,
             held_linkshell_items: None,
             self_blue_magic_sources: None,
+            self_automaton: None,
             received_miscdata_job_operands: None,
             spell_recasts: None,
             diagnostics: Diagnostics {
@@ -3570,7 +3579,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 94;
+        const VERSION: u32 = 95;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -4035,6 +4044,7 @@ mod tests {
             "self_chat_sources",
             "held_linkshell_items",
             "self_blue_magic_sources",
+            "self_automaton",
             "received_miscdata_job_operands",
             "conquest_world",
             "conquest_points",

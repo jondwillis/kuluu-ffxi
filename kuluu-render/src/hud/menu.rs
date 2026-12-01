@@ -779,6 +779,9 @@ fn static_entries(kind: MenuKind) -> &'static [&'static str] {
         MenuKind::KeyItemDetail { .. } => &[],
         MenuKind::EquipSlot(_) | MenuKind::EquipInventory => &["(loading equippable items…)"],
         MenuKind::EquipmentStorage => &EQUIPMENT_STORAGE_LABELS,
+        MenuKind::EquipmentChoice => &super::automaton_equipment::CHOICE_ROWS,
+        // Drawn by `hud::automaton_equipment`.
+        MenuKind::Automaton => &[],
 
         MenuKind::Communication => COMMUNICATION_ENTRIES,
         MenuKind::Party(role) => role.labels(),
@@ -816,7 +819,7 @@ pub fn menu_title(kind: MenuKind) -> &'static str {
         MenuKind::Controls => "Controls",
         MenuKind::Debug => "Debug",
         MenuKind::Graphics => "Graphics",
-        MenuKind::Equipment => "Equipment",
+        MenuKind::Equipment | MenuKind::EquipmentChoice | MenuKind::Automaton => "Equipment",
         MenuKind::Magic => "Magic",
         MenuKind::Abilities => "Abilities",
         MenuKind::Items => "Items",

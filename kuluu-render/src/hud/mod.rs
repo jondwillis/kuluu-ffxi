@@ -36,6 +36,7 @@ pub mod event_query;
 pub mod event_subtitle;
 pub mod digit_spinner;
 pub mod entity_hover_card;
+pub mod automaton_equipment;
 pub mod equipment_screen;
 mod gil_panel;
 pub mod help_desk;
