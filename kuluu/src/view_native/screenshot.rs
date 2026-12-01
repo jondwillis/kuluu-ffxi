@@ -30,6 +30,7 @@ pub enum ScreenshotFeedback {
 pub struct ScreenshotRequest {
     pub path: PathBuf,
     pub feedback: ScreenshotFeedback,
+    probe_drawable: bool,
 }
 
 impl ScreenshotRequest {
@@ -37,6 +38,7 @@ impl ScreenshotRequest {
         Self {
             path,
             feedback: ScreenshotFeedback::NotifyUser,
+            probe_drawable: false,
         }
     }
 
@@ -45,6 +47,13 @@ impl ScreenshotRequest {
         Self {
             path,
             feedback: ScreenshotFeedback::Quiet,
+            probe_drawable: false,
+        }
+    }
+    pub(super) fn keydrive(path: PathBuf) -> Self {
+        Self {
+            probe_drawable: true,
+            ..Self::automation(path)
         }
     }
 }
@@ -79,7 +88,7 @@ pub(crate) fn trigger_screenshot_from_socket(
     if seq != *last_seq {
         *last_seq = seq;
         let path = ctrl.screenshot_path().unwrap_or_else(next_default_path);
-        requests.write(ScreenshotRequest::automation(path));
+        requests.write(ScreenshotRequest::keydrive(path));
     }
 }
 
@@ -106,6 +115,7 @@ pub struct OccludedCapture {
     /// including its scale factor, to receive their output.
     target: Option<RenderTarget>,
     target_window: Option<Entity>,
+    drawable_missing: bool,
     burst_enabled: bool,
     hold_until: Option<Instant>,
 }
@@ -122,6 +132,7 @@ impl Default for OccludedCapture {
             pinned_ui_camera: None,
             target: None,
             target_window: None,
+            drawable_missing: false,
             burst_enabled: std::env::var("KULUU_SCREENSHOT_BURST").as_deref() == Ok("1"),
             hold_until: None,
         }
@@ -155,6 +166,7 @@ impl OccludedCapture {
         self.captured = false;
         self.target = None;
         self.target_window = None;
+        self.drawable_missing = false;
         self.hold_until = None;
     }
 }
@@ -181,9 +193,19 @@ pub fn track_window_occlusion(
         tracing::debug!(occluded = capture.occluded, "capture occlusion changed");
     }
     if !capture.occluded {
-        capture.image = None;
+        if capture.restore.is_empty() {
+            capture.image = None;
+        }
         return;
     }
+    prepare_capture_image(window, &mut capture, &mut images);
+}
+
+fn prepare_capture_image(
+    window: &Window,
+    capture: &mut OccludedCapture,
+    images: &mut Assets<Image>,
+) {
     let size = Extent3d {
         width: window.physical_width().max(1),
         height: window.physical_height().max(1),
@@ -205,6 +227,24 @@ pub fn track_window_occlusion(
     capture.image = Some(images.add(image));
 }
 
+#[cfg(target_os = "macos")]
+fn drawable_missing(handle: &bevy::window::RawHandleWrapper) -> bool {
+    use objc2::runtime::AnyObject;
+    use winit::raw_window_handle::RawWindowHandle;
+    let RawWindowHandle::AppKit(appkit) = handle.get_window_handle() else {
+        return false;
+    };
+    // SAFETY: The wrapper keeps the NSView alive. The capture system runs on the main thread.
+    unsafe {
+        let view = appkit.ns_view.cast::<AnyObject>().as_ref();
+        let window: *mut AnyObject = objc2::msg_send![view, window];
+        window.as_ref().is_some_and(|window| {
+            let state: usize = objc2::msg_send![window, occlusionState];
+            state & 2 == 0
+        })
+    }
+}
+
 pub(crate) fn process_screenshot_requests(
     mut events: MessageReader<ScreenshotRequest>,
     mut commands: Commands,
@@ -217,12 +257,15 @@ pub(crate) fn process_screenshot_requests(
     )>,
     ui_markers: Query<(), With<IsDefaultUiCamera>>,
     provenance: Option<Res<provenance::CaptureProvenance>>,
+    #[cfg(target_os = "macos")] mut images: ResMut<Assets<Image>>,
+    #[cfg(target_os = "macos")] handles: Query<&bevy::window::RawHandleWrapper>,
+    #[cfg(target_os = "macos")] _main_thread: bevy::ecs::system::NonSendMarker,
 ) {
     let now = Instant::now();
     let burst = capture.burst_enabled && provenance.is_some();
     let target_valid = primary.single().is_ok_and(|(entity, window)| {
         capture.target_window == Some(entity)
-            && capture.occluded
+            && (capture.occluded || capture.drawable_missing)
             && matches!(capture.target.as_ref(), Some(RenderTarget::Image(target))
                 if Some(&target.handle) == capture.image.as_ref()
                     && target.scale_factor == window.scale_factor())
@@ -256,11 +299,7 @@ pub(crate) fn process_screenshot_requests(
         }
         capture.captured = true;
     }
-    let offscreen = capture
-        .occluded
-        .then(|| capture.image.clone())
-        .flatten()
-        .zip(primary.single().ok());
+
     let default_ui_camera = cameras.p0().get();
     let has_window_camera = cameras
         .p1()
@@ -270,9 +309,23 @@ pub(crate) fn process_screenshot_requests(
         let path = req.path.clone();
         let display = path.display().to_string();
         let retargeted = !capture.restore.is_empty();
-        let Some((handle, (primary_entity, window))) = offscreen
-            .clone()
-            .filter(|_| retargeted || has_window_camera)
+        #[cfg(target_os = "macos")]
+        if req.probe_drawable && !capture.occluded && !retargeted && has_window_camera {
+            if let Some((_, window)) = primary
+                .single()
+                .ok()
+                .filter(|(entity, _)| handles.get(*entity).is_ok_and(drawable_missing))
+            {
+                prepare_capture_image(window, &mut capture, &mut images);
+                capture.drawable_missing = true;
+            }
+        }
+        let offscreen = (capture.occluded || capture.drawable_missing)
+            .then(|| capture.image.clone())
+            .flatten()
+            .zip(primary.single().ok());
+        let Some((handle, (primary_entity, window))) =
+            offscreen.filter(|_| retargeted || has_window_camera)
         else {
             tracing::debug!(
                 path = %path.display(),
@@ -502,6 +555,44 @@ mod tests {
     }
 
     #[test]
+    fn native_occlusion_keeps_the_image_until_the_quiet_capture_finishes() {
+        use bevy::ecs::system::RunSystemOnce;
+        let (mut app, camera) = parked_capture_app();
+        {
+            let mut capture = app.world_mut().resource_mut::<OccludedCapture>();
+            capture.parked = false;
+            capture.occluded = false;
+            capture.drawable_missing = true;
+        }
+        app.world_mut()
+            .write_message(ScreenshotRequest::keydrive("unused-native.png".into()));
+        app.world_mut()
+            .run_system_once(process_screenshot_requests)
+            .unwrap();
+        app.world_mut()
+            .resource_mut::<Messages<ScreenshotRequest>>()
+            .clear();
+        app.update();
+        assert!(matches!(
+            app.world().get::<RenderTarget>(camera),
+            Some(RenderTarget::Image(_))
+        ));
+        assert_eq!(
+            app.world_mut()
+                .query::<&Screenshot>()
+                .iter(app.world())
+                .count(),
+            1
+        );
+        app.update();
+        assert!(matches!(
+            app.world().get::<RenderTarget>(camera),
+            Some(RenderTarget::Window(_))
+        ));
+        assert!(!app.world().resource::<OccludedCapture>().drawable_missing);
+    }
+
+    #[test]
     fn consecutive_captures_preserve_implicit_ui_selection_until_final_restore() {
         let (mut app, camera) = parked_capture_app();
         app.world_mut()
@@ -613,6 +704,7 @@ mod tests {
                 app.world_mut().write_message(ScreenshotRequest {
                     path: path.clone(),
                     feedback,
+                    probe_drawable: false,
                 });
                 app.update();
                 let notices = app.world().resource::<Messages<ToastEvent>>();
@@ -736,6 +828,7 @@ mod tests {
         let requests: Vec<_> = cursor.read(messages).collect();
         assert_eq!(requests.len(), 1);
         assert_eq!(requests[0].path, PathBuf::from("socket.png"));
+        assert!(requests[0].probe_drawable);
         assert_eq!(requests[0].feedback, ScreenshotFeedback::Quiet);
         app.update();
         assert_eq!(
