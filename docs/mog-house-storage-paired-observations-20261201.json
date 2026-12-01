@@ -1,0 +1,269 @@
+{
+  "title": "Mog House, item storage and fishing/gathering census survey (partial paired trial)",
+  "date": "2026-12-01",
+  "actor": "survey-c8a2-wr",
+  "identities": {
+    "reference": {
+      "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+      "game": "30261102_0",
+      "profile": "baseline (launcher default; reference-profile.json live_verified false)",
+      "host": "Mac mini",
+      "port": 54371,
+      "account": "sv7ref1114",
+      "character": "Surveysevr (charid 22)",
+      "window": "1280x720",
+      "note": "The control client stopped accepting movement after two GM zone changes in one session; a logout and relaunch restored it (no data effect)."
+    },
+    "kuluu": {
+      "exe": "/Volumes/Kuluu/src/kuluu-503c-t1/target/debug/kuluu",
+      "sha256": "3167e954a066e1dcb41012585bde2f778ca4ad5e129170f1aa3ecf049366a48c",
+      "commit": "22d82199",
+      "profile": "baseline menu, minimal-ui Reference Minimum 30 FPS, hidden window 1280x720, key-drive 127.0.0.1:54471",
+      "account": "sv7nat1114",
+      "character": "Surveysevn (charid 23)"
+    },
+    "server": "shared xi-trial LSB containers; no server clock change. The map container restarted once during the session (not by this worker) and disconnected the reference once."
+  },
+  "fixture": {
+    "snapshot": "artifacts/survey-c8a2/wr/fixture/before.sql (all charid tables for chars 22/23 plus accounts_sessions for accounts 1018/1019)",
+    "staging": "chars.moghouse set to the character's own id, pos_zone 230 pos 0,0,0 (offline SQL, fixture/stage1.sql); Mog Safe slots 7-13 gained Hume M mannequin 256, Vanaclock 3706, San d'Orian Flag 181 and four Hume M armor pieces; later GM additem/delItem, setCharVar [eventStorage]furnishings1 on both, KI 3051 on both, Selbina/East Ronfaure/Mhaura/Northern San d'Oria/Southern San d'Oria warps",
+    "restore": "fixture/make_restore.py builds fixture/restore.sql (per-table DELETE/INSERT on children, UPDATE on chars; chars never deleted)",
+    "proof": "fixture/restored.sql is byte-identical to fixture/before.sql (cmp); accounts_sessions empty for both accounts",
+    "drivers": "artifacts/survey-c8a2/wr/drv/*"
+  },
+  "method_notes": [
+    "Reference trade window: after Commands > Trade, pick each item with Escape, Right, Enter, Up x k, Enter (the list cursor stays on the previous pick). Direct Up x k from the grid did not move the list.",
+    "Reference movement and /fish only work on a fresh login after GM zone changes; a stuck client reports 'You cannot fish here.' at a valid shore.",
+    "Kuluu slash commands need key-drive typing ('/' then text then Enter); the agent-socket chat command sends raw chat and prints nothing for /fish or /furcc.",
+    "Kuluu hides the chat log after a few seconds; capture within one second of the command."
+  ],
+  "cases": [
+    {
+      "id": "wall-rotation",
+      "gap": "mog-house: Furniture layout: attempt to rotate an already placed wall furnishing and verify orientation",
+      "fixture": "own Mog House 1F, San d'Orian Flag (wall item) and Vanaclock placed through reference Layout",
+      "inputs": [
+        "Layout > Mog Safe > flag > place; placed-item menu > Rearrange",
+        "in Rearrange: v, shift+right, shift+left x2, ctrl+left, ctrl+right, alt+right, [, ], comma, period, numpad4, numpad6, Left, Right, Up, Down; after each key confirm placement with Enter, then Enter Enter back into Rearrange"
+      ],
+      "reference": "Rearrange shows a wall-plane frame; none of the 16 keyboard probes changed the flag orientation in the frame, and the stored extdata bytes of the flag stayed 0040000000000400 00 03 000000 across every confirm. Together with the earlier 20 probes in docs/world-npc-mog-house-paired-observations-20261128.json the keyboard offers no rotation control. Pointer and pad rotation were not probed.",
+      "kuluu": "Layout has no furnishing list, so a wall item cannot be placed (existing rows, kuluu-next-f6s0.24.3 and .24.3.2).",
+      "frames": {
+        "reference": ["artifacts/survey-c8a2/wr/ref/b00.png", "artifacts/survey-c8a2/wr/ref/b01.png", "artifacts/survey-c8a2/wr/ref/b02.png", "artifacts/survey-c8a2/wr/ref/rt_shift+right.png", "artifacts/survey-c8a2/wr/ref/rt_v.png", "artifacts/survey-c8a2/wr/ref/g05.png"]
+      },
+      "outcome": "reference: no keyboard rotation; the SE Nov. 10 2026 resolved issue (wall rotation was possible before the fix) could not be reproduced with the keyboard on game 30261102_0. Kuluu half missing (placement absent). Gap state: reference partial; pad/pointer rotation unprobed."
+    },
+    {
+      "id": "mannequin",
+      "gap": "mog-house: Mannequin: dress a mannequin and its pose",
+      "fixture": "Hume M mannequin placed through reference Layout; four Hume M pieces (tunic, slacks, gloves, boots) !additem'd to the bag",
+      "inputs": [
+        "Layout > mannequin > place; placed-mannequin menu Equip / Rearrange / Remove / Layout / Remove All; Equip",
+        "move through the slot grid (Main Sub Range / Head / Body Hands / Legs Feet / Unequip All); open the item list from a slot"
+      ],
+      "reference": "Equip shows help 'Change the equipment on your mannequin.', a slot grid, an item list pane and a mannequin close-up. Server readback: the placed mannequin extdata changed only in placement bytes (0F 0B) and carries no equipment or pose bytes (LSB has no 0x0FA dress handler). The dressed result and !posemannequin pose were not reproduced.",
+      "kuluu": "Layout cannot place a mannequin (kuluu-next-f6s0.24.3).",
+      "frames": {
+        "reference": ["artifacts/survey-c8a2/wr/ref/e06.png", "artifacts/survey-c8a2/wr/ref/f00.png", "artifacts/survey-c8a2/wr/ref/f01.png", "artifacts/survey-c8a2/wr/ref/f02.png", "artifacts/survey-c8a2/wr/ref/f03.png", "artifacts/survey-c8a2/wr/ref/i01.png", "artifacts/survey-c8a2/wr/ref/i02.png", "artifacts/survey-c8a2/wr/ref/i03.png"]
+      },
+      "outcome": "reference Equip flow observed; dressing result and pose still unobserved (provider has no persistence path); Kuluu half missing."
+    },
+    {
+      "id": "mog-patio",
+      "gap": "mog-house: Mog Patio: use a design plan, select the eligible style and visit the remodeled second floor",
+      "fixture": "2F unlocked, KI 3051 (Mog Patio design document) via !addkeyitem on both",
+      "inputs": [
+        "Moogle menu > Remodel; list 'No changes / San d'Orian style / Bastokan style / Windurstian style / Mog Patio'; choose Mog Patio; 'No changes / Make changes?' Yes",
+        "door > Change floors to 2F; walk the room; Change floors back"
+      ],
+      "reference": "Remodel list has five rows with help 'Select house style.'; the plan adds the fifth row Mog Patio; confirm 'Make changes?' then the line 'Your second floor has been successfully remodeled.'; the remodeled 2F is a brick-walled room with grass floor and a flagstone path (frames w03-w05); 1F unchanged.",
+      "kuluu": "The Mog menu shows a Remodel row with help 'Change house style.' (x11) but no style list was opened; the existing owner kuluu-next-f6s0.24.6 records the Remodel flow as unimplemented (earlier trials: row dim). The 2F room result was not compared.",
+      "frames": {
+        "reference": ["artifacts/survey-c8a2/wr/ref/r00.png", "artifacts/survey-c8a2/wr/ref/r01.png", "artifacts/survey-c8a2/wr/ref/r02.png", "artifacts/survey-c8a2/wr/ref/r03.png", "artifacts/survey-c8a2/wr/ref/r04.png", "artifacts/survey-c8a2/wr/ref/w03.png", "artifacts/survey-c8a2/wr/ref/w04.png", "artifacts/survey-c8a2/wr/ref/w05.png"],
+        "kuluu": ["artifacts/survey-c8a2/wr/kuluu/x10.png", "artifacts/survey-c8a2/wr/kuluu/x11.png", "artifacts/survey-c8a2/wr/kuluu/x12.png"]
+      },
+      "outcome": "reference flow and 2F result observed; Kuluu missing (owner .24.6)."
+    },
+    {
+      "id": "furniture-camera-collision",
+      "gap": "config: Config > Misc. 3: Furniture Camera Collision ON/OFF changes camera obstruction in a furnished Mog House",
+      "fixture": "furnished 1F (bed, flag, clock, mannequin, table) in the reference; Kuluu draws no furniture",
+      "inputs": [
+        "/furcc, /furcc off, /furcc on in each client",
+        "reference: nine camera positions (centre, walls, against furnishing) captured with the option on and off, image difference with 8 percent fuzz"
+      ],
+      "reference": "Status lines (mode 121): 'Furnishing camera collision is currently on.', '... has been turned off.', '... has been turned on.' No visible camera difference between ON and OFF at the sampled positions (differences below 7000 pixels of 921600 outside one position that moved the camera; q4 frames look identical); the staged furnishings were too small to sit between camera and player.",
+      "kuluu": "The same three lines in the same order (/furcc typed through key-drive). The switch is stored but no furnishing geometry exists to collide with.",
+      "frames": {
+        "reference": ["artifacts/survey-c8a2/wr/ref/l02.png", "artifacts/survey-c8a2/wr/ref/q4_off.png", "artifacts/survey-c8a2/wr/ref/q4_on.png", "artifacts/survey-c8a2/wr/ref/v01_off.png", "artifacts/survey-c8a2/wr/ref/v02_on.png"],
+        "kuluu": ["artifacts/survey-c8a2/wr/kuluu/fc_query.png", "artifacts/survey-c8a2/wr/kuluu/fc_off.png", "artifacts/survey-c8a2/wr/kuluu/fc_on.png"]
+      },
+      "outcome": "command text matched; camera effect unobserved (needs a large furnishing, for example a tall cabinet, between camera and player). Gap stays open for that step."
+    },
+    {
+      "id": "nomad-quantity-step",
+      "gap": "mog-house: Nomad Moogle: storage and merit access outside the Mog House",
+      "fixture": "Mhaura (14.5,-16,60) near Nomad Moogle idx 132; Mog Safe holds Herb Seeds x2 at slot 5",
+      "inputs": [
+        "Tab/target Nomad, Enter, Storage, Mog Safe, move cursor to the Herb Seeds stack, Enter",
+        "reference: Down x3 then Enter; Kuluu: Down x3, Enter, Enter"
+      ],
+      "reference": "Root menu mogext offers three rows (Storage, Delivery Box, Change Jobs); Mog Safe list opens; Enter on the stack of two opens 'Set the number of items.' (No. of Items 1/2); confirming moved one seed (safe 2 to 1).",
+      "kuluu": "Root offers the seven own-house rows; Enter on the same stack stays on the list with no quantity selector; safe quantity stayed 2 after Enter, Down x3, Enter, Enter.",
+      "frames": {
+        "reference": ["artifacts/survey-c8a2/wr/ref/n00.png", "artifacts/survey-c8a2/wr/ref/n01.png", "artifacts/survey-c8a2/wr/ref/n02.png", "artifacts/survey-c8a2/wr/ref/n03.png", "artifacts/survey-c8a2/wr/ref/n04.png"],
+        "kuluu": ["artifacts/survey-c8a2/wr/kuluu/d00.png", "artifacts/survey-c8a2/wr/kuluu/d02.png", "artifacts/survey-c8a2/wr/kuluu/d03.png", "artifacts/survey-c8a2/wr/kuluu/d04.png", "artifacts/survey-c8a2/wr/kuluu/d05.png", "artifacts/survey-c8a2/wr/kuluu/d06.png"]
+      },
+      "outcome": "different, needs-fix: Kuluu stack transfer has no quantity step at commit 22d82199 (the Nomad root and selector differences stay in the existing .24.18 and .24.19 rows). Merit access outside the house was already paired from Commands > Status."
+    },
+    {
+      "id": "taulenne-trade-offer",
+      "gap": "npc: Taulenne: cancel a complete armor-set deposit without losing items",
+      "fixture": "Northern San d'Oria Taulenne idx 263 at (-92,-0.2,59.5); five Brass Scale Mail pieces in the bag (12433, 12561, 12689, 12817, 12945)",
+      "inputs": ["Commands > Trade with Taulenne targeted; fill the five-piece offer by the Escape, Right, Enter, Up x k, Enter method"],
+      "reference": "The trade grid accepts the five brass pieces; the offer was not submitted and event 772 Escape, zone-out before finish and claim-slip readback were not reached because the trade grid automation was unreliable (cursor drift). All items stayed in the bag.",
+      "kuluu": "not run",
+      "frames": { "reference": ["artifacts/survey-c8a2/wr/ref/t04.png", "artifacts/survey-c8a2/wr/ref/t05.png", "artifacts/survey-c8a2/wr/ref/c8.png"] },
+      "outcome": "not run beyond staging; gap stays open (existing rows already match the filled-offer cancel and the Escape/Enter finish)."
+    },
+    {
+      "id": "poudoruchant-escape-cancel",
+      "gap": "npc: Poudoruchant: cancel or refuse event-item storage without losing escrow",
+      "fixture": "Southern San d'Oria Poudoruchant idx 268, [eventStorage]furnishings1 = 1 (holiday tree stored), gil 4889",
+      "inputs": [
+        "talk, Escape at the root choices",
+        "talk, Remove an item from storage, Escape at the category list",
+        "talk, Remove, Furnishings 1, Escape at the item list",
+        "talk, Remove, Furnishings 1, tree, Escape at 'Do you wish to pay the fee?' (default 'Not at this time')"
+      ],
+      "reference": "Each Escape ends or backs out of the dialogue; the fee quote 'A fee of 250 gil is required.' precedes the prompt; gil stayed 4889 and the variable stayed 1 after every Escape.",
+      "kuluu": "Same prompts and rows; each Escape ends or backs out the same way; gil 4889 and variable 1 unchanged (server readback).",
+      "frames": {
+        "reference": ["artifacts/survey-c8a2/wr/ref/y02.png", "artifacts/survey-c8a2/wr/ref/y03.png", "artifacts/survey-c8a2/wr/ref/y04.png", "artifacts/survey-c8a2/wr/ref/y05.png", "artifacts/survey-c8a2/wr/ref/y08.png", "artifacts/survey-c8a2/wr/ref/y09.png", "artifacts/survey-c8a2/wr/ref/y10.png", "artifacts/survey-c8a2/wr/ref/y11.png", "artifacts/survey-c8a2/wr/ref/y12.png", "artifacts/survey-c8a2/wr/ref/y13.png", "artifacts/survey-c8a2/wr/ref/y14.png"],
+        "kuluu": ["artifacts/survey-c8a2/wr/kuluu/a32.png", "artifacts/survey-c8a2/wr/kuluu/b01.png", "artifacts/survey-c8a2/wr/kuluu/b02.png", "artifacts/survey-c8a2/wr/kuluu/b03.png", "artifacts/survey-c8a2/wr/kuluu/b04.png", "artifacts/survey-c8a2/wr/kuluu/b05.png", "artifacts/survey-c8a2/wr/kuluu/b06.png"]
+      },
+      "outcome": "matched on text, order and state. Store-side refusals (tree offered while stored, an unlisted item) were attempted in both clients: the trade window closed with no reply and the offered items stayed in the bag with the variable unchanged (z10-z23 reference, c01-c12 Kuluu); which item was offered in each attempt is not separately verifiable from the frames, so no row is proposed for them."
+    },
+    {
+      "id": "fishing-skill-up-line",
+      "gap": "craft: Fishing skill-up line",
+      "fixture": "Selbina shore (46,1.04,-47.5) rod 17391; a natural skill-up needs a won fight",
+      "inputs": [
+        "reference: automated loop of /fish casts reacting to the Left/Right arrow prompt (25 casts, fish4.jsonl)",
+        "both: GM !exec player:messageBasic(38, 48, 1) to send the same 0x029 message 38 (skill 48 Fishing, 1 = 0.1 point)"
+      ],
+      "reference": "25 casts gave roughly one bite in two and no catch (every fight lost), so no natural skill-up. The sent message 38 renders mode 129 'Surveysevr's fishing skill rises 0.1 points.' (lower-case skill name).",
+      "kuluu": "'Surveysevn's Fishing skill rises 0.1 points.' (capitalised skill name), the same defect as the skill-level line owned by kuluu-next-ynvc.",
+      "frames": { "reference": ["artifacts/survey-c8a2/wr/ref/sk1.png", "artifacts/survey-c8a2/wr/ref/chat-excerpts.txt", "artifacts/survey-c8a2/wr/ref/fish4.jsonl"], "kuluu": ["artifacts/survey-c8a2/wr/kuluu/sk1.png"] },
+      "outcome": "different, needs-fix (ynvc) for the line wording; the natural skill-up trigger and level-up wording remain unobserved."
+    },
+    {
+      "id": "fishing-bait-refusals",
+      "gap": "craft: Fishing: bait consumption, lure retained and incompatible bait refusal",
+      "fixture": "Selbina shore (46,1.04,-47.5), Willow Fishing Rod in the range slot",
+      "inputs": ["ammo empty, /fish", "!exec player:equipItem(17326) (Judge's Arrow), /fish"],
+      "reference": "Empty ammo: 'You can't fish without bait on the hook.' A non-bait ammo equip displaces the rod from the range slot, and /fish answers 'You can't fish without a rod in your hands.'",
+      "kuluu": "Same two lines in the same situations (frames fb3, fb4).",
+      "frames": { "reference": ["artifacts/survey-c8a2/wr/ref/chat-excerpts.txt", "artifacts/survey-c8a2/wr/ref/fish4.jsonl"], "kuluu": ["artifacts/survey-c8a2/wr/kuluu/fb3.png", "artifacts/survey-c8a2/wr/kuluu/fb4.png"] },
+      "outcome": "matched for both refusals (reference lines read from the control chat log). A lure the rod cannot use was not found: LSB sends no such refusal for the stocked rods."
+    },
+    {
+      "id": "gathering-lifecycle",
+      "gap": "craft: Gathering: tool breaks and point depletion/reappearance",
+      "fixture": "East Ronfaure Logging Point 17191530 at (289.7,-39.5,41.65); hatchets added",
+      "inputs": ["reference: GM hideNPC(25) and hideNPC(20) on the point, entity list and frames sampled for 34 s", "Kuluu: one hatchet trade through Commands > Trade"],
+      "reference": "hideNPC changed neither the entity list (spawn_flags 2, same position) nor the frames at the sampled times, so the reference does not show a GM hide; the relocation after a successful gather was paired earlier in docs/craft-commerce-paired-observations-20261128.json.",
+      "kuluu": "A hatchet trade printed 'You are unable to log anything.' with the hatchet kept; later macro runs mis-targeted (Talk), so no further trades were scored.",
+      "frames": { "reference": ["artifacts/survey-c8a2/wr/ref/g0.png", "artifacts/survey-c8a2/wr/ref/h1.png", "artifacts/survey-c8a2/wr/ref/h3.png", "artifacts/survey-c8a2/wr/ref/h4.png"], "kuluu": ["artifacts/survey-c8a2/wr/kuluu/g0.png", "artifacts/survey-c8a2/wr/kuluu/h4.png", "artifacts/survey-c8a2/wr/kuluu/gq3.png"] },
+      "outcome": "not scored; break-only line and the reappearance timing still unobserved in the reference."
+    }
+  ],
+  "proposed_rows": [
+    {
+      "family": "mog-house",
+      "scenario": "Mannequin: dress a mannequin and its pose",
+      "status": "missing",
+      "evidence": "artifacts/survey-c8a2/wr/ref/f01.png; artifacts/survey-c8a2/wr/ref/i02.png; docs/mog-house-storage-paired-observations-20261201.json case mannequin",
+      "reason": "Reference opens the placed-mannequin Equip grid with an item pane and a mannequin close-up; Kuluu Layout cannot place a mannequin, so no Equip flow exists. Dressed result and pose stay unobserved because LSB has no persistence path for them.",
+      "reason_class": "needs-fix",
+      "identity": "november",
+      "bead": "kuluu-next-f6s0.24.3.2"
+    },
+    {
+      "family": "mog-house",
+      "scenario": "Furniture layout: attempt to rotate an already placed wall furnishing and verify orientation",
+      "status": "missing",
+      "evidence": "artifacts/survey-c8a2/wr/ref/b00.png; artifacts/survey-c8a2/wr/ref/rt_v.png; docs/mog-house-storage-paired-observations-20261201.json case wall-rotation",
+      "reason": "Reference wall Rearrange shows a wall-plane frame and 16 keyboard probes (plus 20 earlier) did not rotate the item; Kuluu cannot place a wall furnishing at all. Wall rotation is a resolved retail defect, so Kuluu must not add a rotation control unless the pinned reference shows one; placement first.",
+      "reason_class": "needs-fix",
+      "identity": "november",
+      "bead": "kuluu-next-f6s0.24.3.2"
+    },
+    {
+      "family": "mog-house",
+      "scenario": "Mog Patio: use a design plan, select the eligible style and visit the remodeled second floor",
+      "status": "missing",
+      "evidence": "artifacts/survey-c8a2/wr/ref/r00.png; artifacts/survey-c8a2/wr/ref/r04.png; artifacts/survey-c8a2/wr/ref/w04.png; artifacts/survey-c8a2/wr/kuluu/x11.png",
+      "reason": "Reference with KI 3051 lists a fifth Mog Patio style, confirms with 'Make changes?', prints 'Your second floor has been successfully remodeled.' and the 2F becomes a brick room with grass and a flagstone path. Kuluu Remodel is not implemented (owner open); the Kuluu 2F result was not compared.",
+      "reason_class": "needs-fix",
+      "identity": "november",
+      "bead": "kuluu-next-f6s0.24.6"
+    },
+    {
+      "family": "config",
+      "scenario": "Config > Misc. 3: /furcc status lines for Furniture Camera Collision",
+      "status": "matched",
+      "evidence": "artifacts/survey-c8a2/wr/ref/l02.png; artifacts/survey-c8a2/wr/kuluu/fc_on.png; docs/mog-house-storage-paired-observations-20261201.json case furniture-camera-collision",
+      "identity": "november",
+      "bead": "kuluu-next-vxne.24"
+    },
+    {
+      "family": "mog-house",
+      "scenario": "Nomad Moogle storage: Enter on a stack of two opens the quantity step 'Set the number of items.'",
+      "status": "different",
+      "evidence": "artifacts/survey-c8a2/wr/ref/n03.png; artifacts/survey-c8a2/wr/ref/n04.png; artifacts/survey-c8a2/wr/kuluu/d04.png; artifacts/survey-c8a2/wr/kuluu/d06.png",
+      "reason": "Reference Mog Safe Enter on Herb Seeds x2 opens No. of Items 1/2 and moves the chosen count; Kuluu stays on the list and the server quantity stays 2. A Kuluu transfer input defect, not a Nomad-specific rule.",
+      "reason_class": "needs-fix",
+      "identity": "november",
+      "bead": "kuluu-next-f6s0.24.1"
+    },
+    {
+      "family": "npc",
+      "scenario": "Poudoruchant: Escape at the root, category, item and fee prompts leaves gil and storage unchanged",
+      "status": "matched",
+      "evidence": "artifacts/survey-c8a2/wr/ref/y03.png; artifacts/survey-c8a2/wr/ref/y09.png; artifacts/survey-c8a2/wr/ref/y11.png; artifacts/survey-c8a2/wr/ref/y14.png; artifacts/survey-c8a2/wr/kuluu/b02.png; artifacts/survey-c8a2/wr/kuluu/b04.png; artifacts/survey-c8a2/wr/kuluu/b06.png",
+      "identity": "november",
+      "bead": "kuluu-next-f6s0.24.11.2"
+    },
+    {
+      "family": "craft",
+      "scenario": "Fishing skill-up line",
+      "status": "different",
+      "evidence": "artifacts/survey-c8a2/wr/ref/sk1.png; artifacts/survey-c8a2/wr/kuluu/sk1.png; artifacts/survey-c8a2/wr/ref/chat-excerpts.txt",
+      "reason": "Reference (message 38 sent by GM, mode 129): \"Surveysevr's fishing skill rises 0.1 points.\" with a lower-case skill name; Kuluu prints \"Fishing skill rises\" capitalised. A natural skill-up was not reached in 25 casts. Same fix as the skill-level line.",
+      "reason_class": "needs-fix",
+      "identity": "november",
+      "bead": "kuluu-next-ynvc"
+    },
+    {
+      "family": "craft",
+      "scenario": "Fishing: /fish without bait or with non-bait ammo refuses before casting",
+      "status": "matched",
+      "evidence": "artifacts/survey-c8a2/wr/ref/chat-excerpts.txt; artifacts/survey-c8a2/wr/kuluu/fb3.png; artifacts/survey-c8a2/wr/kuluu/fb4.png",
+      "identity": "november",
+      "bead": "kuluu-next-f6s0.29"
+    }
+  ],
+  "gap_states": {
+    "mannequin": "partial: Equip flow observed in the reference; dress result and pose unobserved; Kuluu missing",
+    "wall rotation": "reference partial: no keyboard rotation control; Kuluu missing",
+    "Mog Patio": "reference observed end to end; Kuluu missing (Remodel flow)",
+    "furniture camera collision": "partial: status lines matched; camera effect not visible with small furnishings",
+    "Nomad Moogle": "paired: quantity step differs; root and selector rows already scored",
+    "Taulenne armor-set cancel": "not run beyond staging (trade grid automation)",
+    "Poudoruchant refusals": "Escape cancels paired and matched; store-side refusals partial",
+    "fishing skill-up line": "wording paired (differs); natural skill-up not reached",
+    "incompatible bait": "two refusals paired and matched; lure/rod incompatibility not found",
+    "gathering point depletion": "not scored; break-only line and reappearance timing open"
+  }
+}

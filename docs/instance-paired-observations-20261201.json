@@ -1,0 +1,135 @@
+{
+ "schema": "instance-paired-observations/2",
+ "date": "2026-12-01",
+ "actor": "survey-c8a2-ws",
+ "identities": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0 (FFXiMain d809ebe33301)",
+  "reference_profile": "baseline via scripts/run-reference.py --reference-root reference/xi-on-anything --reference-profile baseline, port 54361 (live_verified false)",
+  "kuluu": "/Volumes/Kuluu/src/kuluu-503c-t1/target/debug/kuluu (main 22d82199), run-client.py --menu-profile baseline, KULUU_WINDOW_HIDDEN=1, 1280x720",
+  "server": "xi-trial LSB containers via docker context xi-trial",
+  "fixture": "sv6ref1114 char 20 Surveysixr (reference) and sv6nat1114 char 21 Surveysixn (Kuluu), SMN99/WHM49, gmlevel 5"
+ },
+ "fixture_restore": "artifacts/survey-c8a2/ws/fixture/before.sql snapshot of chars 20/21 (sha256 9228a2e2...); restore.sql per-table DELETE then INSERT plus UPDATE chars; after.sql byte identical (cmp).",
+ "gaps": [
+  {
+   "gap": "Battlefield loss: K.O. wipe and expulsion message order",
+   "state": "observed: matched row proposed; raise-within-3-minutes cancel branch not run"
+  },
+  {
+   "gap": "Dynamis: time extension and remaining-time warnings",
+   "state": "observed: matched row proposed; battle messages 448/449 not sent by LSB"
+  },
+  {
+   "gap": "Assault: objectives display, time remaining and Leujaoam rewards",
+   "state": "observed: start, warnings, completion and rune prompt matched; reward points and lockbox need a Runic Portal registration (kuluu-next-f6s0.20.3)"
+  },
+  {
+   "gap": "Abyssea: visitant time HUD, lights and Atma",
+   "state": "observed: countdown and lights lines matched, one needs-fix row (indent); Atma Infusionist not observed, follow-up Bead filed"
+  },
+  {
+   "gap": "Hall capacity selection for five named halls",
+   "state": "observed: matched for four halls without legendary title; fifth hall unobserved"
+  },
+  {
+   "gap": "Nyzul Isle / Salvage / Einherjar / Limbus instance HUD and floors",
+   "state": "observed: Nyzul matched, Salvage needs-fix (kuluu-next-f6s0.27.47); Einherjar and Limbus not run"
+  }
+ ],
+ "time_left_note": "Reference prints 'Time left: (0:00:30)' and '(0:00:10)' then 'Your time in the battlefield is up! Now exiting...' after !setbattlefieldtime 1 (ref/tl2.png, ref/timeleft-poll.jsonl). Kuluu printed 'Time left: (0:00:30)' (kuluu/q6.png); the 0:00:10 and time-up lines were not captured on Kuluu, so the existing row 'Battlefield forced time-up: time-left duration text' stays different until a re-trial.",
+ "proposed_rows": [
+  {
+   "family": "content",
+   "scenario": "Battlefield loss: K.O. wipe and expulsion message order",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.21",
+   "evidence": "artifacts/survey-c8a2/ws/ref/wipe-poll.jsonl (host-timestamped), artifacts/survey-c8a2/ws/ref/w3.png, artifacts/survey-c8a2/ws/kuluu/z2.png, artifacts/survey-c8a2/ws/kuluu/z3.png",
+   "reason": "Charming Trio solo, !hp 0 with no GM warp. Reference: 'falls to the ground', then the 3-minute removal warning (+1.5 s), then 'All party members have fallen in battle. Now leaving the battlefield.' (+184.1 s), then the move out (+189.9 s). Kuluu: warning visible 6 s after !hp 0, fallen line before the move out, the move out arrived about 189 s after !hp 0 with an s2c 0x075 clear in the same datagram bundle. Same lines, same order, same timing within a second. K.O. time box and the cancelled-wipe (raise within 3 min) branch were not compared.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Dynamis: time extension and remaining-time warnings",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27",
+   "evidence": "artifacts/survey-c8a2/ws/ref/d2.png, artifacts/survey-c8a2/ws/ref/d3.png, artifacts/survey-c8a2/ws/kuluu/kd2.png, artifacts/survey-c8a2/ws/kuluu/kd-603000.png, artifacts/survey-c8a2/ws/kuluu/kd-13000.png, artifacts/survey-c8a2/ws/kuluu/kd-exp.png",
+   "reason": "Dynamis-Bastok via !zone 186, !adddynatime 5, then the DYNAMIS effect duration set to 603/303/63/33/13 s. Both clients print the begin line (60 minutes), 'Your stay in Dynamis has been extended by 5 minutes.', 'You will be expelled from Dynamis in 10 minutes / 5 minutes / 1 minute / 30 seconds / 10 seconds (Earth time).', 'The sands of the hourglass have emptied...' and then eject to Bastok Mines. Text and order are the same. No time box or counter appears in either client; the 5-minute line was captured only in the reference log (seq 55). Battle messages 448/449 are not sent by LSB and remain unobserved.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Assault: objectives display and remaining-time warnings (Leujaoam Cleansing)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27",
+   "evidence": "artifacts/survey-c8a2/ws/ref/a2.png, artifacts/survey-c8a2/ws/ref/a4.png, artifacts/survey-c8a2/ws/kuluu/as2.png, artifacts/survey-c8a2/ws/kuluu/as3.png",
+   "reason": "!instance 6900. Both clients print 'Commencing Leujaoam Cleansing! / Objective: Remove all threats' (second line indented, mode 142), 'You have 30 minutes (Earth time) to complete this mission.', then 'Time remaining: 10 minutes / 5 minutes / 60 seconds (Earth time).' from instance time limit edits, then 'Mission objective completed. Unlocking Rune of Release (I-8).' No objective panel or countdown box appears in either client.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Assault: Rune of Release leave prompt after the objective",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27",
+   "evidence": "artifacts/survey-c8a2/ws/ref/r1.png, artifacts/survey-c8a2/ws/kuluu/rk5.png",
+   "reason": "After setProgress(15) and moving to the rune, Enter on the Rune of Release shows 'Leave Leujaoam Sanctum?' with Yes. / No. and the cursor on No. in both clients. The character held no Assault orders, so choosing Yes gave no points line or warp in the reference; Assault point award and Ancient Lockbox loot are unobserved (Runic Portal registration is kuluu-next-f6s0.20.3).",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Nyzul Isle instance entry (!instance 7704): start lines",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27",
+   "evidence": "artifacts/survey-c8a2/ws/ref/ny1.png, artifacts/survey-c8a2/ws/kuluu/nyk1.png",
+   "reason": "Both print 'Commencing Nyzul Isle Investigation! / Objective: Complete on-site objectives', the 30-minute line and 'Lost key item: Nyzul Isle Assault orders.' The Nyzul start text (mode 146) starts the Objective line at the margin in the reference; Kuluu indents it, tracked as part of kuluu-next-zdd.95 (comment 2026-12-01). Floors and objectives past the entry were not observed.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Salvage instance entry (!instance 7300, Zhayolm Remnants): no extra event error lines",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.47",
+   "evidence": "artifacts/survey-c8a2/ws/ref/sa2.png, artifacts/survey-c8a2/ws/kuluu/sak1.png",
+   "reason": "Reference prints only the Area line after 'Creating instance: 7300'. Kuluu also prints '[event] cutscene 0 auto-skipped (no string DAT for zone)' and 'Cutscene error: event 0 in zone 0 stalled at 0x00 (offset 0, no script for this event); cancelled.'",
+   "reason_class": "needs-fix",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Hall capacity selection for the named Legion halls (Mayuyu, no legendary title)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27",
+   "evidence": "artifacts/survey-c8a2/ws/ref/l1.png, artifacts/survey-c8a2/ws/ref/l3.png, artifacts/survey-c8a2/ws/ref/l4.png, artifacts/survey-c8a2/ws/ref/l6.png, artifacts/survey-c8a2/ws/kuluu/lk3.png, artifacts/survey-c8a2/ws/kuluu/lk4.png, artifacts/survey-c8a2/ws/kuluu/lk5.png, artifacts/survey-c8a2/ws/kuluu/lk7.png",
+   "reason": "Event 8008 shows 'Which battlefield will you choose?' with Hall of An. / Ki. / Im. / Muru. and None. Without tome pages the capacity prompt 'Select battlefield capacity.' offers only Cancel.; with both key items (!addkeyitem 1458 and 1453) it offers '18 combatants.', '36 combatants.', Cancel. Same in both clients. Only four halls are listed without the legendary title; the fifth hall (Hall of Mul) and the legendary branch are unobserved. LSB has no continuation after the choice.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Abyssea: visitant exit countdown lines (Exiting in N minutes/seconds)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27",
+   "evidence": "artifacts/survey-c8a2/ws/ref/aby-poll.jsonl, artifacts/survey-c8a2/ws/ref/ab13.png, artifacts/survey-c8a2/ws/kuluu/kv1.png, artifacts/survey-c8a2/ws/kuluu/kv2.png",
+   "reason": "Reference without visitant status prints 'Those without visitant status will be ejected from the area in 5 minutes.' and then 'Exiting in 5/4/3/2/1 minute(s)', '30 seconds', '10 seconds', 5..1 second(s), 'Exiting now.' (host-timestamped). With the visitant effect shortened by !exec, Kuluu prints 'Exiting in 1 minute.', '30 seconds.', \"Surveysixn's Visitant effect wears off.\", 'Exiting now.' and leaves to La Theine Plateau; same text. Kuluu once printed the 'Those without visitant status' line twice at zone-in (kab1.png) and once only (kl1.png); the reference printed it once; unresolved, see kuluu-next-0qi7 comment.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Abyssea: per-kill light tier lines (!addlights)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27",
+   "evidence": "artifacts/survey-c8a2/ws/ref/ab2.png, artifacts/survey-c8a2/ws/kuluu/kl1.png",
+   "reason": "!addlights pearl 10 and ebon 40 print the GM line and \"<name>'s body emits a mild pearlescent light!\" / \"a strong ebon light!\" in both clients.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Abyssea: Conflux Surveyor visitant light intensity block",
+   "status": "different",
+   "bead": "kuluu-next-zdd.95",
+   "evidence": "artifacts/survey-c8a2/ws/ref/ab10.png, artifacts/survey-c8a2/ws/kuluu/sv6.png, artifacts/survey-c8a2/ws/kuluu/sv7.png",
+   "reason": "After the traverser-stone choice the reference prints 'Your visitant status will wear off in 30 minutes.' and the 'Visitant Light Intensity' block (Pearlescent / Ebon, Golden / Silvery, Azure / Ruby / Amber) with every line at the left margin (message mode 146). Kuluu prints the same text but indents the lines after the first by two spaces. Values were not compared (Kuluu had zero lights).",
+   "reason_class": "needs-fix",
+   "identity": "november"
+  }
+ ]
+}

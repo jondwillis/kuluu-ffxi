@@ -3988,7 +3988,7 @@
    "owner_bead": "kuluu-next-f6s0.27",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "open (2026-12-01: countdown and light lines matched, light block indent needs-fix kuluu-next-zdd.95; Atma Infusionist unobserved)",
    "triage": {
     "fixture_group": "trial-instance-content",
     "reachable_on_xi_trial": "partial: /server/scripts/globals/abyssea.lua, globals/abyssea/atma.lua, effects/atma.lua, commands/addallatma.lua; entry row already matched.",
@@ -4009,7 +4009,7 @@
    "owner_bead": "kuluu-next-f6s0.27",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "open (2026-12-01: start, warnings, completion and rune prompt matched; rewards need a Runic Portal registration)",
    "triage": {
     "fixture_group": "trial-instance-content",
     "reachable_on_xi_trial": "yes: /server/scripts/assaults/*, prior !instance 6900 Leujaoam Cleansing entry was paired.",
@@ -4114,7 +4114,7 @@
    "owner_bead": "kuluu-next-f6s0.27",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "trial-instance-content",
     "reachable_on_xi_trial": "yes: /server/scripts/commands/adddynatime.lua, globals/dynamis.lua, effects/dynamis.lua; Dynamis entry already matched.",
@@ -4124,7 +4124,10 @@
     "client_contract": "Two pinned text paths: zone text ROM2/17/119.DAT 7339 begin, 7340 'Your stay in Dynamis has been extended by N minute[/s]', 7341/7342 'You will be expelled from Dynamis in N ...', 7343/7344 expiry; and battle messages ROM/27/72.DAT 448 'Time allowed in Dynamis has been extended by N minute[s]', 449 '----== WARNING ==---- Time remaining in Dynamis: N minute[s]'. LSB warns at 600/300/60/30/10 s and ejects with cutscene 100. layout.eventtim is linked but its trigger is unknown.",
     "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "Dynamis entry row covers entry only."
+   "evidence": "Dynamis entry row covers entry only.",
+   "scorecard_rows": [
+    "content: Dynamis: time extension and remaining-time warnings"
+   ]
   },
   {
    "family": "content",
@@ -4156,7 +4159,7 @@
    "owner_bead": "kuluu-next-f6s0.27",
    "priority": 3,
    "confidence": "verify existence",
-   "state": "open",
+   "state": "open (2026-12-01: four halls matched as 'content: Hall capacity selection for the named Legion halls (Mayuyu, no legendary title)'; fifth hall and legendary branch unobserved)",
    "triage": {
     "fixture_group": "trial-instance-content",
     "reachable_on_xi_trial": "yes for the menu: /server/scripts/zones/Rolanberry_Fields/npcs/Mayuyu.lua starts event 8008 with capacity from LEGION_TOME_PAGE_MINIMUS/MAXIMUS key items; Maquette_Abdhaljs-Legion_A/B zones present.",
@@ -4399,7 +4402,7 @@
    "owner_bead": "kuluu-next-f6s0.29",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "fishing-gathering",
     "reachable_on_xi_trial": "yes: fishing skill-ups are server-side LSB fishing.",
@@ -4409,7 +4412,10 @@
     "client_contract": "Generic s2c 0x029 battle message id 38 family; Kuluu already substitutes message 38 (kuluu-session/src/session/mod.rs ~8365, tests.rs:3048). Original wording and level-up line are unobserved.",
     "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "Crafting skill-up row exists (missing), not fishing."
+   "evidence": "Crafting skill-up row exists (missing), not fishing.",
+   "scorecard_rows": [
+    "craft: Fishing skill-up line"
+   ]
   },
   {
    "family": "craft",
@@ -4420,7 +4426,7 @@
    "owner_bead": "kuluu-next-f6s0.29",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "open (2026-12-01: no-bait and non-bait ammo refusals matched; consumption and lure retention open)",
    "triage": {
     "fixture_group": "fishing-gathering",
     "reachable_on_xi_trial": "yes: globals/hobbies/fishing/* handles bait/lure.",
@@ -5318,7 +5324,7 @@
    "owner_bead": "kuluu-next-f6s0.24.17",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "open (2026-12-01: quantity step differs, row 'mog-house: Nomad Moogle storage: Enter on a stack of two ...' needs-fix kuluu-next-f6s0.24.1; merit access open)",
    "triage": {
     "fixture_group": "item-storage",
     "reachable_on_xi_trial": "yes: Nomad_Moogle.lua in Mhaura, Kazham, La Theine, Nashmau, etc. calls player:sendMenu(xi.menuType.MOOGLE).",
@@ -7051,7 +7057,7 @@
    "owner_bead": "kuluu-next-f6s0.24.9",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "mog-house-own",
     "reachable_on_xi_trial": "yes: item 6499 grants key item 3051 locally.",
@@ -7063,7 +7069,7 @@
    },
    "evidence": "Remodel row (missing) covers the ineligible path. Kuluu Remodel remains dim with Patio plan and second-floor unlock; paired room result remains open. See kuluu-next-f6s0.24.9.",
    "scorecard_rows": [
-    "mog-house: Mog Patio: open eligible remodel selection"
+    "mog-house: Mog Patio: use a design plan, select the eligible style and visit the remodeled second floor"
    ]
   },
   {
@@ -8486,7 +8492,7 @@
    "owner_bead": "kuluu-next-f6s0.27.21",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "evidence": "The linked paired rows cover presentation and duration, not the complete K.O. wipe/expulsion messages. Compare each line and ordering on the pinned baseline.",
    "triage": {
     "fixture_group": "trial-instance-content",
@@ -8496,7 +8502,10 @@
     "provider": "reachable",
     "client_contract": "Expected order: wipe warning, about 180 s of battlefield time, fallen line, leave event or warp, 0x075 timer clear (battlefield.cpp:615). This is the provider order; pinned timing is still unobserved.",
     "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
-   }
+   },
+   "scorecard_rows": [
+    "content: Battlefield loss: K.O. wipe and expulsion message order"
+   ]
   },
   {
    "family": "session",

@@ -19341,6 +19341,175 @@
    "evidence": "artifacts/survey-c8a2/wq/marks.txt zone-221/223/226, ref-launch.final.log, kuluu-launch.log (instrumented silent reference /Volumes/Kuluu/src/xi-ref-audio, pin 4cb22de + silent-sound-diagnostics.patch + silent-sound-volume-log.patch, baseline, game 30261102_0; Kuluu 22d82199 --sound silent; 2026-12-01 survey-c8a2-wq)",
    "reason": "GM-zoned: Ship bound for Mhaura plays 106, airship cabins 223/226 play 128, and Port Jeuno 239 follows, in both. Dock, boarding and arrival of a real crossing not covered.",
    "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "content",
+   "scenario": "Battlefield loss: K.O. wipe and expulsion message order",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.21",
+   "evidence": "artifacts/survey-c8a2/ws/ref/wipe-poll.jsonl (host-timestamped), artifacts/survey-c8a2/ws/ref/w3.png, artifacts/survey-c8a2/ws/kuluu/z2.png, artifacts/survey-c8a2/ws/kuluu/z3.png",
+   "reason": "Charming Trio solo, !hp 0 with no GM warp. Reference: 'falls to the ground', then the 3-minute removal warning (+1.5 s), then 'All party members have fallen in battle. Now leaving the battlefield.' (+184.1 s), then the move out (+189.9 s). Kuluu: warning visible 6 s after !hp 0, fallen line before the move out, the move out arrived about 189 s after !hp 0 with an s2c 0x075 clear in the same datagram bundle. Same lines, same order, same timing within a second. K.O. time box and the cancelled-wipe (raise within 3 min) branch were not compared.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Dynamis: time extension and remaining-time warnings",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27",
+   "evidence": "artifacts/survey-c8a2/ws/ref/d2.png, artifacts/survey-c8a2/ws/ref/d3.png, artifacts/survey-c8a2/ws/kuluu/kd2.png, artifacts/survey-c8a2/ws/kuluu/kd-603000.png, artifacts/survey-c8a2/ws/kuluu/kd-13000.png, artifacts/survey-c8a2/ws/kuluu/kd-exp.png",
+   "reason": "Dynamis-Bastok via !zone 186, !adddynatime 5, then the DYNAMIS effect duration set to 603/303/63/33/13 s. Both clients print the begin line (60 minutes), 'Your stay in Dynamis has been extended by 5 minutes.', 'You will be expelled from Dynamis in 10 minutes / 5 minutes / 1 minute / 30 seconds / 10 seconds (Earth time).', 'The sands of the hourglass have emptied...' and then eject to Bastok Mines. Text and order are the same. No time box or counter appears in either client; the 5-minute line was captured only in the reference log (seq 55). Battle messages 448/449 are not sent by LSB and remain unobserved.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Assault: objectives display and remaining-time warnings (Leujaoam Cleansing)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27",
+   "evidence": "artifacts/survey-c8a2/ws/ref/a2.png, artifacts/survey-c8a2/ws/ref/a4.png, artifacts/survey-c8a2/ws/kuluu/as2.png, artifacts/survey-c8a2/ws/kuluu/as3.png",
+   "reason": "!instance 6900. Both clients print 'Commencing Leujaoam Cleansing! / Objective: Remove all threats' (second line indented, mode 142), 'You have 30 minutes (Earth time) to complete this mission.', then 'Time remaining: 10 minutes / 5 minutes / 60 seconds (Earth time).' from instance time limit edits, then 'Mission objective completed. Unlocking Rune of Release (I-8).' No objective panel or countdown box appears in either client.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Assault: Rune of Release leave prompt after the objective",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27",
+   "evidence": "artifacts/survey-c8a2/ws/ref/r1.png, artifacts/survey-c8a2/ws/kuluu/rk5.png",
+   "reason": "After setProgress(15) and moving to the rune, Enter on the Rune of Release shows 'Leave Leujaoam Sanctum?' with Yes. / No. and the cursor on No. in both clients. The character held no Assault orders, so choosing Yes gave no points line or warp in the reference; Assault point award and Ancient Lockbox loot are unobserved (Runic Portal registration is kuluu-next-f6s0.20.3).",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Nyzul Isle instance entry (!instance 7704): start lines",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27",
+   "evidence": "artifacts/survey-c8a2/ws/ref/ny1.png, artifacts/survey-c8a2/ws/kuluu/nyk1.png",
+   "reason": "Both print 'Commencing Nyzul Isle Investigation! / Objective: Complete on-site objectives', the 30-minute line and 'Lost key item: Nyzul Isle Assault orders.' The Nyzul start text (mode 146) starts the Objective line at the margin in the reference; Kuluu indents it, tracked as part of kuluu-next-zdd.95 (comment 2026-12-01). Floors and objectives past the entry were not observed.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Salvage instance entry (!instance 7300, Zhayolm Remnants): no extra event error lines",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.47",
+   "evidence": "artifacts/survey-c8a2/ws/ref/sa2.png, artifacts/survey-c8a2/ws/kuluu/sak1.png",
+   "reason": "Reference prints only the Area line after 'Creating instance: 7300'. Kuluu also prints '[event] cutscene 0 auto-skipped (no string DAT for zone)' and 'Cutscene error: event 0 in zone 0 stalled at 0x00 (offset 0, no script for this event); cancelled.'",
+   "reason_class": "needs-fix",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Hall capacity selection for the named Legion halls (Mayuyu, no legendary title)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27",
+   "evidence": "artifacts/survey-c8a2/ws/ref/l1.png, artifacts/survey-c8a2/ws/ref/l3.png, artifacts/survey-c8a2/ws/ref/l4.png, artifacts/survey-c8a2/ws/ref/l6.png, artifacts/survey-c8a2/ws/kuluu/lk3.png, artifacts/survey-c8a2/ws/kuluu/lk4.png, artifacts/survey-c8a2/ws/kuluu/lk5.png, artifacts/survey-c8a2/ws/kuluu/lk7.png",
+   "reason": "Event 8008 shows 'Which battlefield will you choose?' with Hall of An. / Ki. / Im. / Muru. and None. Without tome pages the capacity prompt 'Select battlefield capacity.' offers only Cancel.; with both key items (!addkeyitem 1458 and 1453) it offers '18 combatants.', '36 combatants.', Cancel. Same in both clients. Only four halls are listed without the legendary title; the fifth hall (Hall of Mul) and the legendary branch are unobserved. LSB has no continuation after the choice.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Abyssea: visitant exit countdown lines (Exiting in N minutes/seconds)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27",
+   "evidence": "artifacts/survey-c8a2/ws/ref/aby-poll.jsonl, artifacts/survey-c8a2/ws/ref/ab13.png, artifacts/survey-c8a2/ws/kuluu/kv1.png, artifacts/survey-c8a2/ws/kuluu/kv2.png",
+   "reason": "Reference without visitant status prints 'Those without visitant status will be ejected from the area in 5 minutes.' and then 'Exiting in 5/4/3/2/1 minute(s)', '30 seconds', '10 seconds', 5..1 second(s), 'Exiting now.' (host-timestamped). With the visitant effect shortened by !exec, Kuluu prints 'Exiting in 1 minute.', '30 seconds.', \"Surveysixn's Visitant effect wears off.\", 'Exiting now.' and leaves to La Theine Plateau; same text. Kuluu once printed the 'Those without visitant status' line twice at zone-in (kab1.png) and once only (kl1.png); the reference printed it once; unresolved, see kuluu-next-0qi7 comment.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Abyssea: per-kill light tier lines (!addlights)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27",
+   "evidence": "artifacts/survey-c8a2/ws/ref/ab2.png, artifacts/survey-c8a2/ws/kuluu/kl1.png",
+   "reason": "!addlights pearl 10 and ebon 40 print the GM line and \"<name>'s body emits a mild pearlescent light!\" / \"a strong ebon light!\" in both clients.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Abyssea: Conflux Surveyor visitant light intensity block",
+   "status": "different",
+   "bead": "kuluu-next-zdd.95",
+   "evidence": "artifacts/survey-c8a2/ws/ref/ab10.png, artifacts/survey-c8a2/ws/kuluu/sv6.png, artifacts/survey-c8a2/ws/kuluu/sv7.png",
+   "reason": "After the traverser-stone choice the reference prints 'Your visitant status will wear off in 30 minutes.' and the 'Visitant Light Intensity' block (Pearlescent / Ebon, Golden / Silvery, Azure / Ruby / Amber) with every line at the left margin (message mode 146). Kuluu prints the same text but indents the lines after the first by two spaces. Values were not compared (Kuluu had zero lights).",
+   "reason_class": "needs-fix",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mannequin: dress a mannequin and its pose",
+   "status": "missing",
+   "evidence": "artifacts/survey-c8a2/wr/ref/f01.png; artifacts/survey-c8a2/wr/ref/i02.png; docs/mog-house-storage-paired-observations-20261201.json case mannequin",
+   "reason": "Reference opens the placed-mannequin Equip grid with an item pane and a mannequin close-up; Kuluu Layout cannot place a mannequin, so no Equip flow exists. Dressed result and pose stay unobserved because LSB has no persistence path for them.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.24.3.2"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Furniture layout: attempt to rotate an already placed wall furnishing and verify orientation",
+   "status": "missing",
+   "evidence": "artifacts/survey-c8a2/wr/ref/b00.png; artifacts/survey-c8a2/wr/ref/rt_v.png; docs/mog-house-storage-paired-observations-20261201.json case wall-rotation",
+   "reason": "Reference wall Rearrange shows a wall-plane frame and 16 keyboard probes (plus 20 earlier) did not rotate the item; Kuluu cannot place a wall furnishing at all. Wall rotation is a resolved retail defect, so Kuluu must not add a rotation control unless the pinned reference shows one; placement first.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.24.3.2"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog Patio: use a design plan, select the eligible style and visit the remodeled second floor",
+   "status": "missing",
+   "evidence": "artifacts/survey-c8a2/wr/ref/r00.png; artifacts/survey-c8a2/wr/ref/r04.png; artifacts/survey-c8a2/wr/ref/w04.png; artifacts/survey-c8a2/wr/kuluu/x11.png",
+   "reason": "Reference with KI 3051 lists a fifth Mog Patio style, confirms with 'Make changes?', prints 'Your second floor has been successfully remodeled.' and the 2F becomes a brick room with grass and a flagstone path. Kuluu Remodel is not implemented (owner open); the Kuluu 2F result was not compared.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.24.6"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 3: /furcc status lines for Furniture Camera Collision",
+   "status": "matched",
+   "evidence": "artifacts/survey-c8a2/wr/ref/l02.png; artifacts/survey-c8a2/wr/kuluu/fc_on.png; docs/mog-house-storage-paired-observations-20261201.json case furniture-camera-collision",
+   "identity": "november",
+   "bead": "kuluu-next-vxne.24",
+   "reason": "Paired 2026-12-01; same lines, order and outcome in both clients."
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Nomad Moogle storage: Enter on a stack of two opens the quantity step 'Set the number of items.'",
+   "status": "different",
+   "evidence": "artifacts/survey-c8a2/wr/ref/n03.png; artifacts/survey-c8a2/wr/ref/n04.png; artifacts/survey-c8a2/wr/kuluu/d04.png; artifacts/survey-c8a2/wr/kuluu/d06.png",
+   "reason": "Reference Mog Safe Enter on Herb Seeds x2 opens No. of Items 1/2 and moves the chosen count; Kuluu stays on the list and the server quantity stays 2. A Kuluu transfer input defect, not a Nomad-specific rule.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.24.1"
+  },
+  {
+   "family": "npc",
+   "scenario": "Poudoruchant: Escape at the root, category, item and fee prompts leaves gil and storage unchanged",
+   "status": "matched",
+   "evidence": "artifacts/survey-c8a2/wr/ref/y03.png; artifacts/survey-c8a2/wr/ref/y09.png; artifacts/survey-c8a2/wr/ref/y11.png; artifacts/survey-c8a2/wr/ref/y14.png; artifacts/survey-c8a2/wr/kuluu/b02.png; artifacts/survey-c8a2/wr/kuluu/b04.png; artifacts/survey-c8a2/wr/kuluu/b06.png",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.24.11.2",
+   "reason": "Paired 2026-12-01; same lines, order and outcome in both clients."
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing skill-up line",
+   "status": "different",
+   "evidence": "artifacts/survey-c8a2/wr/ref/sk1.png; artifacts/survey-c8a2/wr/kuluu/sk1.png; artifacts/survey-c8a2/wr/ref/chat-excerpts.txt",
+   "reason": "Reference (message 38 sent by GM, mode 129): \"Surveysevr's fishing skill rises 0.1 points.\" with a lower-case skill name; Kuluu prints \"Fishing skill rises\" capitalised. A natural skill-up was not reached in 25 casts. Same fix as the skill-level line.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-ynvc"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: /fish without bait or with non-bait ammo refuses before casting",
+   "status": "matched",
+   "evidence": "artifacts/survey-c8a2/wr/ref/chat-excerpts.txt; artifacts/survey-c8a2/wr/kuluu/fb3.png; artifacts/survey-c8a2/wr/kuluu/fb4.png",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.29",
+   "reason": "Paired 2026-12-01; same lines, order and outcome in both clients."
   }
  ]
 }
