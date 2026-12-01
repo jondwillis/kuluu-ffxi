@@ -4016,7 +4016,8 @@
     "kuluu_state": "partial: zone dialog opcodes decoded generically (kuluu-session/src/session/mod.rs:6825), status icons; no Abyssea-specific code",
     "provider": "reachable",
     "client_contract": "Upstream presents all three as zone dialog text: ABYSSEA_TIME_OFFSET variants at 300..1 s, LIGHTS_MESSAGE_1/2 sent as messageName (s2c 0x027), BODY_EMITS_OFFSET+light with a tier parameter (La Theine IDs.lua 7339/7340/7348/7520/7522, not yet checked against the pinned DAT), plus the Visitant and Atma status icons. No evidence was found of a dedicated time gauge in retail; 'HUD' in the gap title is unproven (inference).",
-    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open: Atma Infusionist event 2003 not observed (reference refused with 'cannot use that command while invisible' after a Monstrosity round trip; relogin then FFXI-3001 after I stopped a duplicate launch of my own). Server flow exists (Atma_Infusionist.lua, !addallatma, lunar abyssite KI). Next: clean relogin in Abyssea, target index 616 by control, pair the Infusionist menu. Area line difference filed as kuluu-next-yxn4.61."
    },
    "evidence": "content: Abyssea entry (Cavernous Maw) is entry only."
   },
@@ -4037,7 +4038,8 @@
     "kuluu_state": "partial: chat text only; Assault point rows in kuluu-render/src/hud/currencies.rs; no 0x075 decoder in kuluu-session",
     "provider": "reachable",
     "client_contract": "The objective is part of the start line: Leujaoam Sanctum ROM4/1/14.DAT 7468 'Commencing <name>! Objective: Remove all threats', then 7528 time-to-complete, 7529 mission failed (zone text via messageSpecial). Remaining-time warnings are zone text from globals/instance.lua; whether retail also shows the 0x075 cnttime box for Assault is unverified. Assault point rows are in the currencies menu.",
-    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open: rewards need a Runic Portal registration (kuluu-next-f6s0.20.3); not run here. Route: register through the Runic Portal then complete the objective and choose Yes at the Rune of Release."
    },
    "evidence": "The register existing_row \"instances: Assault start lines\" names no current scorecard row (stale link; the 61fc w4 comment routed it to kuluu-next-yxn4.4). Matched instance-entry evidence covers zone load and start lines only."
   },
@@ -4179,7 +4181,7 @@
    "owner_bead": "kuluu-next-f6s0.27",
    "priority": 3,
    "confidence": "verify existence",
-   "state": "open (2026-12-01: four halls matched as 'content: Hall capacity selection for the named Legion halls (Mayuyu, no legendary title)'; fifth hall and legendary branch unobserved)",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "trial-instance-content",
     "reachable_on_xi_trial": "yes for the menu: /server/scripts/zones/Rolanberry_Fields/npcs/Mayuyu.lua starts event 8008 with capacity from LEGION_TOME_PAGE_MINIMUS/MAXIMUS key items; Maquette_Abdhaljs-Legion_A/B zones present.",
@@ -4189,7 +4191,11 @@
     "client_contract": "Labels ROM/165/77.DAT 98-107 'Hall of An/Ki/Im/Muru/Mul: 18/36 combatants' come from the menu-label table, suggesting a client-built list driven by the capacity parameter (inference). Event 8008 parameter 3 carries the capacity bitmask; selection result returns through c2s 0x05B with no server continuation upstream.",
     "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "Existence settled: ROM/165/77.DAT (menu labels, file id 55653) records 98-107 are \"Hall of An/Ki/Im/Muru/Mul: 18 combatants / 36 combatants\" — Legion (Mayuyu, Rolanberry Fields). ROM/165/75.DAT help 763 names Legion Points / NPC Saarlan."
+   "evidence": "docs/trial-instance-content-paired-observations-20261201.json",
+   "scorecard_rows": [
+    "content: Hall capacity selection for the named Legion halls (Mayuyu, no legendary title)",
+    "content: Hall capacity selection with the legendary title: five halls, special line and Hall of Mul capacity (Mayuyu)"
+   ]
   },
   {
    "family": "content",
@@ -4250,7 +4256,8 @@
     "kuluu_state": "absent: only the CHAR_PC monstrosity flag (ffxi-proto/src/decode/entity.rs:166); no 0x044 MON, 0x063 monstrosity or 0x102 MON",
     "provider": "reachable",
     "client_contract": "s2c 0x044 MON carries Species u16 and EquippedInstincts[12]; the change is requested from the client Equipment window via c2s 0x102 (upstream 0x102_extended_job.cpp:54, 251; monstrosity.cpp changeSpecies l.643, instinct limit checks). Pankration matches have no contract that can be established.",
-    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "partial: Teyrnon menus matched, monster form differs (fk50.4); species change and instinct equip are client 0x102 requests from the Equipment window (no Kuluu sender) and Pankration has no found server flow. Next: drive the reference Equipment window by control keys and capture 0x102/0x044/0x063; Kuluu pairing needs fk50.4 plus a 0x102 sender. Comment added to kuluu-next-f6s0.27.23."
    },
    "evidence": "Monstrosity species and instincts remain open in kuluu-next-f6s0.27.23; Pankration remains open separately in kuluu-next-f6s0.27.24. Existing appearance issue kuluu-next-fk50.4 covers monster form only. Soultrapper success is separately scored under combat.",
    "scorecard_rows": [
@@ -4282,7 +4289,8 @@
     "provider": "reachable-with-staging",
     "client_contract": "Nyzul/Salvage floor, objective and time lines are zone text from zones/*/instances/*.lua (WELCOME_TO_FLOOR, OBJECTIVE_TEXT_OFFSET, TIME_TO_COMPLETE); LSB sends no 0x075 countdown for these instances. Einherjar entry uses gate _260 events 2/3. Renewed multi-player Limbus has no provider.",
     "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "split_recommended": "Nyzul and Salvage reachable, Einherjar behind EINHERJAR_ENABLED, Limbus no provider"
+    "split_recommended": "Nyzul and Salvage reachable, Einherjar behind EINHERJAR_ENABLED, Limbus no provider",
+    "survey_2026_12_01": "partial: Nyzul and Salvage entry scored by survey-c8a2-ws. Einherjar (EINHERJAR_ENABLED false) and Limbus (no entry scripts) are not reachable with GM commands. Next: synthetic provider (docs/synthetic-provider.md) with an EINHERJAR_ENABLED overlay and a Limbus entry fixture. Comment added to kuluu-next-f6s0.27."
    },
    "evidence": "Broad bundle; Square Enix June 2025 update for renewed Limbus. Recommend splitting into one row per instance."
   },
@@ -9841,7 +9849,8 @@
     "kuluu_state": "partial: generic event/chat path only (kuluu-session/src/event_dialog.rs, kuluu-render/src/hud/dialog.rs, chat_panel.rs)",
     "provider": "reachable-with-staging",
     "client_contract": "Reservation event 2 and entry event 3 at Entry Gate _260 carry mercenary rank, KO-expel minutes, re-entry hours, chamber menu mask and lamp item ids; refusals are zone text (REQUIREMENTS_UNMET, ENTRY_PROHIBITED, CHAMBER_OCCUPIED, GLOWING_LAMP_OBTAINED).",
-    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open: blocker EINHERJAR_ENABLED defaults to false and /server/settings has no override; _260 gate ignores trades. Next: synthetic provider overlay enabling Einherjar, with a Smoldering Lamp, level 60+ and ToAU Immortal Sentries completed."
    }
   },
   {
@@ -9951,7 +9960,8 @@
     "kuluu_state": "absent",
     "provider": "no-provider",
     "client_contract": "Not established statically.",
-    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open: blocker no Dynamis-Divergence zone or script in the deployed LSB tree. Next: synthetic provider with a zone and entrance fixture, or packet injection of the entry event."
    }
   },
   {
@@ -9973,7 +9983,8 @@
     "kuluu_state": "absent",
     "provider": "no-provider",
     "client_contract": "Not established; the reward predicate is server-side.",
-    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open: blocker only the mission id exists; no mission, battlefield or reward script. Next: synthetic provider fixture with a battlefield script; the reward predicate is server-side."
    }
   },
   {
@@ -11120,7 +11131,8 @@
     "provider": "reachable-with-staging",
     "kuluu_state": "partial: generic event and battlefield path; 0x075 countdown absent (ucg3.4)",
     "client_contract": "Generic battlefield entry and exit events ('Leave the battlefield?'), countdown via s2c 0x075, delayToExit 4 s after the coffer opens (upstream aman_trove_mars.lua).",
-    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open: blocker deployed battlefield.lua lists Trove 24/25 as Incomplete, no battlefield scripts, no ENABLE_AMAN_TROVE. Next: synthetic provider with upstream aman_trove scripts overlaid. Comment added to kuluu-next-f6s0.27.22."
    }
   },
   {
@@ -11138,7 +11150,8 @@
     "provider": "reachable-with-staging",
     "kuluu_state": "partial: zone dialog, actor model and animation, and treasure pool exist; mid-life model swap and the vanish animation are unverified",
     "client_contract": "Tier lines are zone dialog messageSpecial ids 7989-7992, matching pinned ROM/24/76.DAT; chest open uses entity animation OPEN_CRATE_GLOW, vanish uses STATUS_DISAPPEAR at 15 s with despawn at 18 s; rewards via the treasure pool (addTreasure). Audio and colour are unobserved.",
-    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open: same blocker as entry; next the synthetic provider overlay and paired capture of messageSpecial 7989-7992, OPEN_CRATE_GLOW and the vanish animation."
    }
   },
   {
@@ -11243,7 +11256,8 @@
    "evidence": "LSB upstream Lower Jeuno Greyson events 20082-20085 with a 45-day character age gate; needs upstream scripts on the trial image.",
    "triage": {
     "fixture_group": "trial-instance-content",
-    "static_pass": "2026-11-29 survey-503c; live paired trial required"
+    "static_pass": "2026-11-29 survey-503c; live paired trial required",
+    "survey_2026_12_01": "open: blocker Greyson is registered in lower_jeuno/npcs.yaml but Lower_Jeuno/npcs has no Greyson.lua, so no event runs. Next: synthetic provider overlay with the upstream Greyson.lua (events 20082-20085)."
    }
   },
   {

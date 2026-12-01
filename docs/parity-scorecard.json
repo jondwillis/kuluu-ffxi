@@ -9994,11 +9994,11 @@
   {
    "family": "content",
    "scenario": "Monstrosity: monster form, nameplate and party name in the Feretory",
-   "status": "missing",
+   "status": "different",
    "bead": "kuluu-next-fk50.4",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/op6.png, artifacts/parity-survey-61fc/w4/pairs/op7.png",
+   "evidence": "docs/trial-instance-content-paired-observations-20261201.json; pin 4cb22de1, game 30261102_0, baseline profile, xi-trial; artifacts/survey-c8a2/xd/ref/m1.png t3.png, artifacts/survey-c8a2/xd/kuluu/m1.png t5.png",
    "reason_class": "needs-fix",
-   "reason": "Kuluu keeps the human model and the character name.",
+   "reason": "Reached by GM !pos into Feretory 285. Reference: Rabbit model, nameplate 'Rabbit' with the Monstrosity icon, party box 'A.M. Ra...'. Kuluu keeps the human model, the character name and the party name. Replaces the earlier status missing with a current paired observation.",
    "identity": "november"
   },
   {
@@ -20019,6 +20019,44 @@
    "reason": "Both show the same refusal text and end the event.",
    "identity": "november",
    "bead": "kuluu-next-f6s0.27.14.2"
+  },
+  {
+   "family": "content",
+   "scenario": "Hall capacity selection with the legendary title: five halls, special line and Hall of Mul capacity (Mayuyu)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27",
+   "evidence": "docs/trial-instance-content-paired-observations-20261201.json; pin 4cb22de1, game 30261102_0, baseline profile (live_verified false), 1280x720, xi-trial; artifacts/survey-c8a2/xd/ref/h1.png-h5.png, artifacts/survey-c8a2/xd/kuluu/h1.png-h5.png",
+   "reason": "With title 729 and both Legion tome page key items both clients print the special-treataru line, list Hall of An/Ki/Im/Muru/Mul and None, and show 18 combatants / 36 combatants / Cancel for Hall of Mul. Same text and order; no continuation after the choice (LSB has none).",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: Teyrnon menus (business, rewards, monster type)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.23",
+   "evidence": "docs/trial-instance-content-paired-observations-20261201.json; pin 4cb22de1, game 30261102_0, baseline profile, xi-trial; ref/t3.png t4.png t6.png, kuluu/t1.png t5.png t6.png under artifacts/survey-c8a2/xd",
+   "reason": "Teyrnon line, 'For what rewards?' (Monsters, Instincts, Support) and 'What type?' (Beasts, Plantoids, Vermin) match. The first menu 'What is your business?' was captured on Kuluu only; purchases not run.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Area line: Abyssea - La Theine arrival",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-yxn4.61",
+   "evidence": "docs/trial-instance-content-paired-observations-20261201.json; pin 4cb22de1, game 30261102_0, baseline profile, xi-trial; artifacts/survey-c8a2/xd/ref/at0.png, artifacts/survey-c8a2/xd/kuluu/at0.png",
+   "reason": "Reference '=== Area: Abyssea - La Theine ==='; Kuluu '=== Area: Abyssea-La Theine ===' (spaced hyphen lost).",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Area line: Feretory arrival after a GM zone change",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-yxn4.61",
+   "evidence": "docs/trial-instance-content-paired-observations-20261201.json; pin 4cb22de1, game 30261102_0, baseline profile, xi-trial; artifacts/survey-c8a2/xd/ref/m1.png, artifacts/survey-c8a2/xd/kuluu/m1.png",
+   "reason": "Reference '=== Area: Feretory ==='; Kuluu '=== Area: Mog House 1F ==='. Kuluu came from Rolanberry Fields, not a Mog House.",
+   "identity": "november"
   }
  ]
 }
