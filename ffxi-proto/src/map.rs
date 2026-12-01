@@ -174,6 +174,11 @@ pub mod c2s {
     // (docs/social-status-observations.json).
     pub const CONFIG_FLAGS: u16 = 0x0DC;
 
+    // The chat filter word. Sent by the pinned reference for `/yellsw` and
+    // when Config > Chat Filters closes with Say ON
+    // (docs/option-command-observations.json).
+    pub const CHAT_FILTERS: u16 = 0x0DB;
+
     // Registers the search comment. Sent by the pinned reference for
     // `/seacomup` (docs/social-status-observations.json).
     pub const SEARCH_COMMENT: u16 = 0x0E0;

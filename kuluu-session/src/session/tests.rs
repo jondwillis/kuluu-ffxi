@@ -5067,6 +5067,10 @@ fn option_packets_equal_the_reference_bytes() {
         );
     }
     assert_eq!(
+        hex(&codec::build_subpacket_chat_filters(0x00b6, 0x0001)),
+        format!("db14b600{}01000000{}", "00".repeat(12), "00".repeat(20))
+    );
+    assert_eq!(
         hex(&codec::build_subpacket_job_mastery_display(0x00b5, false)),
         "1b05b50000000000"
     );

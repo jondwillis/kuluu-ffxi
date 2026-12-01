@@ -2960,6 +2960,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::OpenOwnBazaar => (),
         AgentCommand::SetBazaarMessage { .. } => (),
         AgentCommand::SetConfigFlag { .. } => (),
+        AgentCommand::SetChatFilters { .. } => (),
         AgentCommand::SetSearchCommentLine { .. } => (),
         AgentCommand::RegisterSearchComment => (),
         AgentCommand::SetJobMasteryDisplay { .. } => (),

@@ -585,6 +585,20 @@ pub fn build_subpacket_config_flags(sync: u16, flags: u32, raise: bool) -> Vec<u
     buf
 }
 
+/// c2s 0x0DB as the reference sent it: 40 bytes with the filter word at
+/// offset 16 and every other byte zero (docs/option-command-observations.json).
+/// The packet carries a whole state; the other fields are unobserved.
+pub fn build_subpacket_chat_filters(sync: u16, word: u32) -> Vec<u8> {
+    let mut buf = vec![0u8; 40];
+    buf[0..4].copy_from_slice(&build_subpacket_header(
+        ffxi_proto::map::c2s::CHAT_FILTERS,
+        10,
+        sync,
+    ));
+    buf[16..20].copy_from_slice(&word.to_le_bytes());
+    buf
+}
+
 /// Characters in one line of the search comment.
 pub const SEARCH_COMMENT_LINE_LEN: usize = 40;
 /// Text bytes in the search comment packet, before its zero byte.
