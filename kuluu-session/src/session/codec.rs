@@ -1080,6 +1080,22 @@ pub(crate) fn build_subpacket_header(opcode: u16, size_words: u16, sync: u16) ->
     h
 }
 
+/// c2s 0x102 for the automaton set: 4-byte header plus the 160-byte edit body (41 words).
+pub fn build_subpacket_automaton_edit(
+    sync: u16,
+    edit: &ffxi_proto::automaton::SetEditRequest,
+) -> Vec<u8> {
+    let mut buf = vec![0u8; 4 + edit.body().len()];
+    let size_words = (buf.len() / 4) as u16;
+    buf[0..4].copy_from_slice(&build_subpacket_header(
+        ffxi_proto::automaton::SetEditRequest::OPCODE,
+        size_words,
+        sync,
+    ));
+    buf[4..].copy_from_slice(edit.body());
+    buf
+}
+
 pub(crate) fn build_subpacket_gameok(sync: u16) -> Vec<u8> {
     let mut buf = vec![0u8; 12];
     buf[0..4].copy_from_slice(&build_subpacket_header(

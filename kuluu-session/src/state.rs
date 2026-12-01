@@ -721,6 +721,10 @@ pub struct SessionState {
     pub self_chat_sources: Option<kuluu_snapshot::SelfChatSources>,
     #[serde(default)]
     pub self_blue_magic_sources: Option<kuluu_snapshot::SelfBlueMagicSources>,
+    /// The own automaton set; None until a main-job PUP receipt, and cleared when the job,
+    /// zone or session changes.
+    #[serde(default)]
+    pub self_automaton: Option<kuluu_snapshot::SelfAutomaton>,
     #[serde(skip)]
     pub blue_magic_receipts: crate::blue_magic_sources::BlueMagicReceiptState,
     #[serde(skip)]
@@ -2207,7 +2211,9 @@ impl SessionState {
     }
 
     fn clear_learned_receipts(&mut self) -> bool {
-        let changed = self.spells_known_received
+        let automaton_cleared = self.self_automaton.take().is_some();
+        let changed = automaton_cleared
+            || self.spells_known_received
             || self.command_data_received
             || self.job_traits_known.is_some()
             || self.mounts_known.is_some();
@@ -3544,8 +3550,16 @@ impl SessionState {
                 changed
             }
             AgentEvent::JobInfoUpdated { info } => {
-                let changed = self.job_info != Some(*info);
+                let mut changed = self.job_info != Some(*info);
                 self.job_info = Some(*info);
+                if info.mjob_no != ffxi_proto::automaton::PUP_JOB {
+                    changed |= self.self_automaton.take().is_some();
+                }
+                changed
+            }
+            AgentEvent::SelfAutomatonUpdated { automaton } => {
+                let changed = self.self_automaton.as_ref() != Some(&**automaton);
+                self.self_automaton = Some((**automaton).clone());
                 changed
             }
             AgentEvent::MogHouse2fUnlockUpdated { unlocked } => {
@@ -4094,6 +4108,10 @@ pub struct AdditionalEffect {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum AgentEvent {
+    /// The own Puppetmaster automaton set from an s2c 0x044 record.
+    SelfAutomatonUpdated {
+        automaton: Box<kuluu_snapshot::SelfAutomaton>,
+    },
     BlueMagicContextStarted {
         context: u64,
         self_id: u32,
@@ -5239,6 +5257,16 @@ pub enum AgentCommand {
 
     /// Refresh the authoritative local character stats and related status blocks.
     RequestCharacterStatus,
+
+    /// Set one automaton slot (0 head, 1 frame, 2..13 attachments) to `value`, or clear it
+    /// with zero. `previous`, `sub` and `opaque_prefix` come from the receipt being edited.
+    EditAutomatonSet {
+        slot: u8,
+        value: u8,
+        previous: u8,
+        sub: bool,
+        opaque_prefix: [u8; 2],
+    },
 
     /// Focus-less GUI driving (kuluu-0pof): hold a simulated movement input
     /// (`forward`/`strafe` in {-1,0,1}) for `duration_ms`, fed through the same

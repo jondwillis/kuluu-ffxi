@@ -56,6 +56,7 @@ pub use player_search::{
 mod settings_menu;
 pub use settings_menu::SettingsMenuPlugin;
 
+mod automaton_menu;
 mod equipment_menu;
 pub use equipment_menu::EquipmentMenuPlugin;
 

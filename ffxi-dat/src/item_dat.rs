@@ -457,6 +457,43 @@ impl ItemTable {
     pub fn icon(&self, item_id: u16) -> Option<GraphicImage> {
         decode_icon(&self.block(item_id)?.1)
     }
+
+    /// The automaton fields of a puppet item (heads, frames and attachments).
+    /// `None` for other items and for layouts whose puppet block is unmeasured.
+    pub fn puppet(&self, item_id: u16) -> Option<PuppetItem> {
+        let (layout, block) = self.block(item_id)?;
+        decode_puppet(&block, layout)
+    }
+}
+
+/// What a puppet item block carries beyond names and icon. Measured on the
+/// retail-2026-11 puppet DAT (`ROM/118/110.DAT`); the Legacy layout is unmeasured.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PuppetItem {
+    /// 0 head, 1 frame, 2..=9 the attachment families.
+    pub family: u8,
+    /// Element values in the order fire, ice, wind, earth, thunder, water, light, dark:
+    /// a head or frame's capacity, or an attachment's cost.
+    pub elements: [u8; 8],
+}
+
+fn decode_puppet(block: &[u8], layout: ItemBlockLayout) -> Option<PuppetItem> {
+    if layout != ItemBlockLayout::Retail2026 {
+        return None;
+    }
+    let id = read_u32_le(block.get(0x00..0x04)?);
+    if !(0x2000..0x2200).contains(&id) {
+        return None;
+    }
+    let family = u8::try_from(read_u32_le(block.get(0x0c..0x10)?)).ok()?;
+    let kind = read_u32_le(block.get(0x10..0x14)?);
+    // Head, frame and attachment blocks carry 1, 2 and 3; unused ids carry zero.
+    if family > 9 || kind != [1, 2, 3][usize::from(family.min(2))] {
+        return None;
+    }
+    let packed = block.get(0x14..0x18)?;
+    let elements = std::array::from_fn(|i| (packed[i / 2] >> (4 * (i % 2))) & 0x0f);
+    Some(PuppetItem { family, elements })
 }
 
 fn read_at(path: &Path, offset: usize, len: usize) -> Option<Vec<u8>> {
@@ -695,6 +732,35 @@ fn read_u16_le(b: &[u8]) -> u16 {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn puppet_blocks_decode_family_and_low_nibble_first_elements() {
+        let block = |id: u32, family: u32, kind: u32, packed: [u8; 4]| {
+            let mut b = vec![0u8; ItemBlockLayout::Retail2026.stride()];
+            b[0..4].copy_from_slice(&id.to_le_bytes());
+            b[0x0c..0x10].copy_from_slice(&family.to_le_bytes());
+            b[0x10..0x14].copy_from_slice(&kind.to_le_bytes());
+            b[0x14..0x18].copy_from_slice(&packed);
+            b
+        };
+        // Valoredge Head as measured: 03 32 02 02 is fire 3, ice 0, wind 2, earth 3, ...
+        let head = decode_puppet(
+            &block(0x2002, 0, 1, [0x03, 0x32, 0x02, 0x02]),
+            ItemBlockLayout::Retail2026,
+        )
+        .unwrap();
+        assert_eq!((head.family, head.elements), (0, [3, 0, 2, 3, 2, 0, 2, 0]));
+        let attachment = decode_puppet(
+            &block(0x2101, 2, 3, [0x01, 0, 0, 0]),
+            ItemBlockLayout::Retail2026,
+        )
+        .unwrap();
+        assert_eq!(attachment.family, 2);
+        assert_eq!(attachment.elements[0], 1);
+        // An unused id and the unmeasured layout read as no puppet item.
+        assert!(decode_puppet(&block(0x2007, 0, 0, [0; 4]), ItemBlockLayout::Retail2026).is_none());
+        assert!(decode_puppet(&block(0x2002, 0, 1, [0; 4]), ItemBlockLayout::Legacy).is_none());
+    }
+
     use super::*;
     use crate::DatRoot;
 

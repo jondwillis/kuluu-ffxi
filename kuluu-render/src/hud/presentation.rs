@@ -10,7 +10,7 @@ use bevy::ecs::schedule::{InternedScheduleLabel, ScheduleLabel};
 use bevy::prelude::*;
 
 use crate::hud::{
-    auction, bazaar_view, chat_mode_label, chat_panel, check_view, currencies, death_prompt,
+    auction, automaton_equipment, bazaar_view, chat_mode_label, chat_panel, check_view, currencies, death_prompt,
     delivery, dialog, equipment_screen, item_grid, item_screen, key_item_window, menu,
     menu_help_bar, navigation_hud, network_status, party_frame, party_member_list, player_search,
     self_fishing, shop, status_panel, status_ribbon, status_sidebar, target_panel, treasure_roll,
@@ -42,6 +42,7 @@ impl PluginGroup for HudPresentationPlugins {
         let s = self.schedule;
         let group = PluginGroupBuilder::start::<Self>()
             .add(equipment_screen::EquipmentUiPlugin::new(s))
+            .add(automaton_equipment::AutomatonEquipmentUiPlugin::new(s))
             .add(menu_help_bar::MenuHelpBarPlugin::new(s))
             .add(chat_mode_label::ChatModeLabelPlugin::new(s))
             .add(status_sidebar::StatusSidebarPlugin::new(s))

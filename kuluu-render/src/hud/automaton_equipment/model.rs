@@ -1,0 +1,546 @@
+//! Automaton equipment rules: capacity, list rows, fit and the edits a confirm makes.
+//!
+//! The rules come from the recorded reference observation (Bead kuluu-next-zdd.57) and the
+//! installed puppet item DAT. Capacity per element is the frame's value plus the head's;
+//! attachments use it up.
+
+use ffxi_dat::item_dat::{ItemTable, PuppetItem};
+use kuluu_snapshot::SelfAutomaton;
+
+/// Element names in the order puppet item blocks pack them.
+pub const ELEMENTS: [&str; 8] = [
+    "Fire", "Ice", "Wind", "Earth", "Thunder", "Water", "Light", "Dark",
+];
+/// Packed-element index shown at each capacity row position: fire, earth, light, ice,
+/// thunder, dark, wind, water.
+pub const CAPACITY_ORDER: [usize; 8] = [0, 3, 6, 1, 4, 7, 2, 5];
+/// Packed-element index shown at each detail grid position: fire, wind, thunder, light,
+/// water, earth, ice, dark.
+pub const DETAIL_ORDER: [usize; 8] = [0, 2, 4, 6, 5, 3, 1, 7];
+
+pub const SLOT_HEAD: usize = 0;
+pub const SLOT_FRAME: usize = 1;
+pub const SLOT_COUNT: usize = 14;
+pub const GRID_COLUMNS: usize = 4;
+/// Rows the list pane shows at once.
+pub const LIST_ROWS: usize = 9;
+
+const ID_FIRST: u16 = 0x2000;
+const ID_END: u16 = 0x2200;
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PuppetEntry {
+    pub id: u16,
+    pub name: String,
+    pub log_name: String,
+    pub description: String,
+    pub family: u8,
+    pub elements: [u8; 8],
+}
+
+/// Every head, frame and attachment the item DAT defines, in item id order.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct PuppetCatalog {
+    entries: Vec<PuppetEntry>,
+}
+
+impl PuppetCatalog {
+    pub fn load(table: &ItemTable) -> Self {
+        let entries = (ID_FIRST..ID_END)
+            .filter_map(|id| {
+                let puppet = table.puppet(id)?;
+                let item = table.lookup(id)?;
+                Some(PuppetEntry::new(id, puppet, item))
+            })
+            .collect();
+        Self { entries }
+    }
+
+    pub fn from_entries(mut entries: Vec<PuppetEntry>) -> Self {
+        entries.sort_by_key(|entry| entry.id);
+        Self { entries }
+    }
+
+    pub fn get(&self, id: u16) -> Option<&PuppetEntry> {
+        self.entries
+            .binary_search_by_key(&id, |entry| entry.id)
+            .ok()
+            .map(|index| &self.entries[index])
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.entries.is_empty()
+    }
+
+    fn of_slot(&self, slot: usize) -> impl Iterator<Item = &PuppetEntry> {
+        let family = slot_family(slot);
+        self.entries.iter().filter(move |entry| match family {
+            SlotFamily::Head => entry.family == 0,
+            SlotFamily::Frame => entry.family == 1,
+            SlotFamily::Attachment => entry.family >= 2,
+        })
+    }
+}
+
+impl PuppetEntry {
+    fn new(id: u16, puppet: PuppetItem, item: ffxi_dat::item_dat::ItemStatic) -> Self {
+        Self {
+            id,
+            name: item.name,
+            log_name: item.log_name,
+            description: item.description,
+            family: puppet.family,
+            elements: puppet.elements,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SlotFamily {
+    Head,
+    Frame,
+    Attachment,
+}
+
+pub fn slot_family(slot: usize) -> SlotFamily {
+    match slot {
+        SLOT_HEAD => SlotFamily::Head,
+        SLOT_FRAME => SlotFamily::Frame,
+        _ => SlotFamily::Attachment,
+    }
+}
+
+/// Element capacity: the equipped frame's values plus the equipped head's.
+pub fn capacity(catalog: &PuppetCatalog, automaton: &SelfAutomaton) -> [u8; 8] {
+    let value = |slot, element| {
+        automaton
+            .item_in_slot(slot)
+            .and_then(|id| catalog.get(id))
+            .map_or(0, |entry| entry.elements[element])
+    };
+    std::array::from_fn(|e| value(SLOT_HEAD, e).saturating_add(value(SLOT_FRAME, e)))
+}
+
+/// Element capacity the attachments use, leaving out `except` when given.
+pub fn used(catalog: &PuppetCatalog, automaton: &SelfAutomaton, except: Option<usize>) -> [u8; 8] {
+    let mut total = [0u8; 8];
+    for slot in SLOT_FRAME + 1..SLOT_COUNT {
+        if Some(slot) == except {
+            continue;
+        }
+        if let Some(entry) = automaton.item_in_slot(slot).and_then(|id| catalog.get(id)) {
+            for (sum, cost) in total.iter_mut().zip(entry.elements) {
+                *sum = sum.saturating_add(cost);
+            }
+        }
+    }
+    total
+}
+
+/// Whether the attachment fits in `slot` once the slot's present attachment is out.
+pub fn attachment_fits(
+    catalog: &PuppetCatalog,
+    automaton: &SelfAutomaton,
+    slot: usize,
+    id: u16,
+) -> bool {
+    let Some(entry) = catalog.get(id) else {
+        return false;
+    };
+    let cap = capacity(catalog, automaton);
+    let base = used(catalog, automaton, Some(slot));
+    (0..8).all(|e| base[e].saturating_add(entry.elements[e]) <= cap[e])
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ListRow {
+    /// The Element filter header above an attachment list.
+    Filter,
+    RemoveAll,
+    Item(u16),
+}
+
+/// What the list pane shows. With the slot cursor active it lists every unlocked part; with
+/// a slot chosen it lists the parts for that slot, attachments under the filter and Remove
+/// All rows.
+pub fn list_rows(
+    catalog: &PuppetCatalog,
+    automaton: &SelfAutomaton,
+    slot: usize,
+    slot_chosen: bool,
+) -> Vec<ListRow> {
+    let unlocked = |entry: &&PuppetEntry| automaton.has_unlocked(entry.id);
+    if !slot_chosen {
+        return [0, 1, 2]
+            .into_iter()
+            .flat_map(|probe| {
+                let rows: Vec<ListRow> = catalog
+                    .of_slot([SLOT_HEAD, SLOT_FRAME, SLOT_FRAME + 1][probe])
+                    .filter(unlocked)
+                    .map(|entry| ListRow::Item(entry.id))
+                    .collect();
+                rows
+            })
+            .collect();
+    }
+    let mut rows = Vec::new();
+    if slot_family(slot) == SlotFamily::Attachment {
+        rows.push(ListRow::Filter);
+        rows.push(ListRow::RemoveAll);
+    }
+    rows.extend(
+        catalog
+            .of_slot(slot)
+            .filter(unlocked)
+            .map(|entry| ListRow::Item(entry.id)),
+    );
+    rows
+}
+
+/// A set request a confirm produces.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SetEdit {
+    pub slot: u8,
+    pub value: u8,
+    pub previous: u8,
+}
+
+fn set_byte(slot: usize, id: u16) -> u8 {
+    let base = if slot < SLOT_FRAME + 1 {
+        SelfAutomaton::HEAD_BASE
+    } else {
+        SelfAutomaton::ATTACHMENT_BASE
+    };
+    (id - base) as u8
+}
+
+/// The edit that choosing `row` for `slot` makes. Choosing the equipped part empties an
+/// attachment slot; a head or frame is replaced. An attachment that does not fit does nothing.
+pub fn confirm_item(
+    catalog: &PuppetCatalog,
+    automaton: &SelfAutomaton,
+    slot: usize,
+    id: u16,
+) -> Option<SetEdit> {
+    let previous = *automaton.set.get(slot)?;
+    let value = set_byte(slot, id);
+    let attachment = slot_family(slot) == SlotFamily::Attachment;
+    if attachment {
+        if automaton.item_in_slot(slot) == Some(id) {
+            return Some(SetEdit {
+                slot: slot as u8,
+                value: 0,
+                previous,
+            });
+        }
+        if !attachment_fits(catalog, automaton, slot, id) {
+            return None;
+        }
+    }
+    (value != previous).then_some(SetEdit {
+        slot: slot as u8,
+        value,
+        previous,
+    })
+}
+
+/// One removal for each occupied attachment slot.
+pub fn remove_all(automaton: &SelfAutomaton) -> Vec<SetEdit> {
+    (SLOT_FRAME + 1..SLOT_COUNT)
+        .filter(|&slot| automaton.set[slot] != 0)
+        .map(|slot| SetEdit {
+            slot: slot as u8,
+            value: 0,
+            previous: automaton.set[slot],
+        })
+        .collect()
+}
+
+/// The help-bar text for the slot cursor or the list row under the cursor.
+pub fn help(slot: usize, row: Option<ListRow>) -> &'static str {
+    match row {
+        Some(ListRow::Filter) => "Narrow down list of attachments by elemental type.",
+        Some(ListRow::RemoveAll) => "",
+        _ => match slot_family(slot) {
+            SlotFamily::Head => "Select a head.",
+            SlotFamily::Frame => "Select a frame.",
+            SlotFamily::Attachment => "Select an attachment.",
+        },
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+pub enum Focus {
+    #[default]
+    Slots,
+    List,
+}
+
+/// Cursor state of the automaton screen.
+#[derive(Clone, Debug, PartialEq, Eq, Default)]
+pub struct Cursor {
+    pub focus: Focus,
+    pub slot: usize,
+    pub row: usize,
+    pub offset: usize,
+    /// The Remove All prompt: `Some(true)` while Yes is highlighted.
+    pub prompt: Option<bool>,
+}
+
+impl Cursor {
+    pub fn slot_position(slot: usize) -> (usize, usize) {
+        match slot {
+            SLOT_HEAD | SLOT_FRAME => (0, slot),
+            _ => (
+                (slot - SLOT_FRAME - 1) / GRID_COLUMNS + 1,
+                (slot - SLOT_FRAME - 1) % GRID_COLUMNS,
+            ),
+        }
+    }
+
+    fn slot_at(row: usize, column: usize) -> Option<usize> {
+        match row {
+            0 => (column < 2).then_some(column),
+            _ => Some(SLOT_FRAME + 1 + (row - 1) * GRID_COLUMNS + column),
+        }
+    }
+
+    /// Moves the slot cursor; the head row holds two cells and the grid four columns.
+    pub fn move_slot(&mut self, dx: i32, dy: i32) {
+        let (mut row, mut column) = Self::slot_position(self.slot);
+        let rows = 4i32;
+        if dy != 0 {
+            let mut next = row as i32;
+            for _ in 0..rows {
+                next = (next + dy).rem_euclid(rows);
+                if Self::slot_at(next as usize, column).is_some() {
+                    row = next as usize;
+                    break;
+                }
+            }
+        }
+        if dx != 0 {
+            let width = if row == 0 { 2 } else { GRID_COLUMNS } as i32;
+            column = (column as i32 + dx).rem_euclid(width) as usize;
+        }
+        if let Some(slot) = Self::slot_at(row, column) {
+            self.slot = slot;
+        }
+    }
+
+    fn scroll_to(&mut self, len: usize) {
+        let max = len.saturating_sub(LIST_ROWS);
+        if self.row < self.offset {
+            self.offset = self.row;
+        } else if self.row >= self.offset + LIST_ROWS {
+            self.offset = self.row + 1 - LIST_ROWS;
+        }
+        self.offset = self.offset.min(max);
+    }
+
+    /// Opens the list for the chosen slot: the cursor lands on the equipped part scrolled
+    /// to the top, else on Remove All or the first part.
+    pub fn open_list(&mut self, rows: &[ListRow], equipped: Option<u16>) {
+        self.focus = Focus::List;
+        self.row = equipped
+            .and_then(|id| rows.iter().position(|row| *row == ListRow::Item(id)))
+            .or_else(|| rows.iter().position(|row| *row == ListRow::RemoveAll))
+            .unwrap_or(0);
+        self.offset = if equipped.is_some() { self.row } else { 0 };
+        self.scroll_to(rows.len());
+    }
+
+    pub fn close_list(&mut self) {
+        self.focus = Focus::Slots;
+        self.row = 0;
+        self.offset = 0;
+        self.prompt = None;
+    }
+
+    pub fn move_row(&mut self, dy: i32, len: usize) {
+        if len == 0 {
+            return;
+        }
+        self.row = (self.row as i32 + dy).rem_euclid(len as i32) as usize;
+        self.scroll_to(len);
+    }
+
+    /// Left and Right turn the list by one screen and put the cursor on its top row.
+    pub fn page(&mut self, forward: bool, len: usize) {
+        let max = len.saturating_sub(LIST_ROWS);
+        self.offset = if forward {
+            (self.offset + LIST_ROWS).min(max)
+        } else {
+            self.offset.saturating_sub(LIST_ROWS)
+        };
+        self.row = self.offset;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn entry(id: u16, family: u8, elements: [u8; 8]) -> PuppetEntry {
+        PuppetEntry {
+            id,
+            name: format!("item{id:x}"),
+            log_name: String::new(),
+            description: String::new(),
+            family,
+            elements,
+        }
+    }
+
+    /// Harlequin head and frame, Valoredge head and a fire attachment, as measured.
+    fn catalog() -> PuppetCatalog {
+        PuppetCatalog::from_entries(vec![
+            entry(0x2001, 0, [2, 2, 2, 2, 2, 2, 0, 0]),
+            entry(0x2002, 0, [3, 0, 2, 3, 2, 0, 2, 0]),
+            entry(0x2020, 1, [3; 8]),
+            entry(0x2101, 2, [1, 0, 0, 0, 0, 0, 0, 0]),
+            entry(0x2102, 2, [0, 0, 0, 0, 0, 0, 0, 7]),
+        ])
+    }
+
+    fn automaton() -> SelfAutomaton {
+        let mut set = [0u8; 14];
+        set[0] = 0x01;
+        set[1] = 0x20;
+        SelfAutomaton {
+            sub: false,
+            opaque_prefix: [0; 2],
+            set,
+            unlocked_heads: 0b110,
+            unlocked_frames: 0b1,
+            unlocked_attachments: [0b110, 0, 0, 0, 0, 0, 0, 0],
+            name: "Mk.IV".into(),
+            hp: [1, 1],
+            mp: [1, 1],
+            skills: [[0, 0]; 3],
+            attributes: [0; 7],
+        }
+    }
+
+    #[test]
+    fn capacity_adds_head_to_frame_and_matches_the_reference_frames() {
+        let (catalog, mut automaton) = (catalog(), automaton());
+        let shown = |a: &SelfAutomaton| {
+            let cap = capacity(&catalog, a);
+            CAPACITY_ORDER.map(|e| cap[e])
+        };
+        assert_eq!(shown(&automaton), [5, 5, 3, 5, 5, 3, 5, 5]);
+        automaton.set[0] = 0x02;
+        assert_eq!(shown(&automaton), [6, 6, 5, 3, 5, 3, 5, 3]);
+    }
+
+    #[test]
+    fn attachments_use_capacity_and_the_dark_one_does_not_fit() {
+        let (catalog, mut automaton) = (catalog(), automaton());
+        assert!(attachment_fits(&catalog, &automaton, 2, 0x2101));
+        assert!(!attachment_fits(&catalog, &automaton, 2, 0x2102));
+        automaton.set[2] = 0x01;
+        assert_eq!(used(&catalog, &automaton, None)[0], 1);
+        assert_eq!(used(&catalog, &automaton, Some(2))[0], 0);
+    }
+
+    #[test]
+    fn lists_hold_unlocked_parts_and_attachment_lists_add_filter_and_remove_all() {
+        let (catalog, automaton) = (catalog(), automaton());
+        assert_eq!(
+            list_rows(&catalog, &automaton, SLOT_HEAD, true),
+            vec![ListRow::Item(0x2001), ListRow::Item(0x2002)]
+        );
+        assert_eq!(
+            list_rows(&catalog, &automaton, 2, true),
+            vec![
+                ListRow::Filter,
+                ListRow::RemoveAll,
+                ListRow::Item(0x2101),
+                ListRow::Item(0x2102)
+            ]
+        );
+        assert_eq!(
+            list_rows(&catalog, &automaton, 0, false),
+            vec![
+                ListRow::Item(0x2001),
+                ListRow::Item(0x2002),
+                ListRow::Item(0x2020),
+                ListRow::Item(0x2101),
+                ListRow::Item(0x2102)
+            ]
+        );
+    }
+
+    #[test]
+    fn confirm_makes_the_edits_the_reference_sent() {
+        let (catalog, mut automaton) = (catalog(), automaton());
+        assert_eq!(
+            confirm_item(&catalog, &automaton, SLOT_HEAD, 0x2002),
+            Some(SetEdit {
+                slot: 0,
+                value: 2,
+                previous: 1
+            })
+        );
+        assert_eq!(confirm_item(&catalog, &automaton, SLOT_HEAD, 0x2001), None);
+        assert_eq!(
+            confirm_item(&catalog, &automaton, 2, 0x2101),
+            Some(SetEdit {
+                slot: 2,
+                value: 1,
+                previous: 0
+            })
+        );
+        assert_eq!(confirm_item(&catalog, &automaton, 2, 0x2102), None);
+        automaton.set[2] = 0x01;
+        assert_eq!(
+            confirm_item(&catalog, &automaton, 2, 0x2101),
+            Some(SetEdit {
+                slot: 2,
+                value: 0,
+                previous: 1
+            })
+        );
+        assert_eq!(remove_all(&automaton).len(), 1);
+    }
+
+    #[test]
+    fn slot_cursor_walks_the_head_row_and_the_attachment_grid() {
+        let mut cursor = Cursor::default();
+        cursor.move_slot(1, 0);
+        assert_eq!(cursor.slot, SLOT_FRAME);
+        cursor.move_slot(1, 0);
+        assert_eq!(cursor.slot, SLOT_HEAD);
+        cursor.move_slot(0, 1);
+        assert_eq!(cursor.slot, 2);
+        cursor.move_slot(1, 0);
+        cursor.move_slot(0, 1);
+        assert_eq!(cursor.slot, 7);
+        cursor.slot = 5;
+        cursor.move_slot(0, -1);
+        assert_eq!(
+            cursor.slot, 13,
+            "column 3 has no head cell, so the cursor wraps to the last row"
+        );
+    }
+
+    #[test]
+    fn list_cursor_starts_on_the_equipped_part_at_the_top() {
+        let rows: Vec<ListRow> = std::iter::once(ListRow::Filter)
+            .chain(std::iter::once(ListRow::RemoveAll))
+            .chain((0..20).map(|n| ListRow::Item(0x2100 + n)))
+            .collect();
+        let mut cursor = Cursor::default();
+        cursor.open_list(&rows, None);
+        assert_eq!((cursor.row, cursor.offset), (1, 0));
+        cursor.open_list(&rows, Some(0x2100));
+        assert_eq!((cursor.row, cursor.offset), (2, 2));
+        cursor.page(true, rows.len());
+        assert_eq!((cursor.row, cursor.offset), (11, 11));
+        cursor.page(false, rows.len());
+        assert_eq!((cursor.row, cursor.offset), (2, 2));
+        cursor.move_row(-1, rows.len());
+        assert_eq!(cursor.row, 1);
+    }
+}

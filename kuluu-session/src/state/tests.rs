@@ -2918,6 +2918,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::ReqLogout { .. } => (),
         AgentCommand::Snapshot { .. } => (),
         AgentCommand::RequestCharacterStatus { .. } => (),
+        AgentCommand::EditAutomatonSet { .. } => (),
         AgentCommand::DebugDrive { .. } => (),
         AgentCommand::DebugHeights { .. } => (),
         AgentCommand::Screenshot { .. } => (),
@@ -3061,6 +3062,7 @@ fn ground_height_correction_is_same_column_and_height_only() {
 fn _agentevent_is_additive_only(x: &AgentEvent) {
     match x {
         AgentEvent::SelfChatSource { .. } => (),
+        AgentEvent::SelfAutomatonUpdated { .. } => (),
         AgentEvent::SelfBlueMagicSource { .. } => (),
         AgentEvent::BlueMagicContextStarted { .. } => (),
         AgentEvent::BlueMagicContextEnded { .. } => (),
@@ -6073,4 +6075,60 @@ fn augments_publish_in_container_and_slot_order() {
         .map(|a| (a.container, a.slot))
         .collect();
     assert_eq!(order, [(0, 3), (0, 9), (1, 2)]);
+}
+
+#[cfg(test)]
+mod automaton_tests {
+    use super::*;
+
+    fn automaton() -> kuluu_snapshot::SelfAutomaton {
+        kuluu_snapshot::SelfAutomaton {
+            sub: false,
+            opaque_prefix: [0; 2],
+            set: [1, 0x20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            unlocked_heads: 0b10,
+            unlocked_frames: 1,
+            unlocked_attachments: [0; 8],
+            name: "Mk.IV".into(),
+            hp: [10, 10],
+            mp: [5, 5],
+            skills: [[0, 388]; 3],
+            attributes: [90; 7],
+        }
+    }
+
+    #[test]
+    fn automaton_receipt_is_kept_until_the_job_zone_or_session_changes() {
+        let mut state = SessionState::default();
+        let event = AgentEvent::SelfAutomatonUpdated {
+            automaton: Box::new(automaton()),
+        };
+        assert!(state.apply_event(&event));
+        assert!(
+            !state.apply_event(&event),
+            "an identical receipt changes nothing"
+        );
+        assert_eq!(state.self_automaton, Some(automaton()));
+        assert_eq!(
+            crate::wire_translate::state_to_snapshot(&state).self_automaton,
+            Some(automaton())
+        );
+        // A job change away from PUP discards the set.
+        let info = JobInfoState {
+            mjob_no: 3,
+            sjob_no: 0,
+            unlocked: 0,
+            sub_job_unlocked: false,
+            job_levels: [0; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
+            equip_lock_slots: 0,
+        };
+        assert!(state.apply_event(&AgentEvent::JobInfoUpdated { info }));
+        assert_eq!(state.self_automaton, None);
+        // A disconnect discards it too.
+        state.apply_event(&event);
+        state.apply_event(&AgentEvent::Disconnected {
+            reason: String::new(),
+        });
+        assert_eq!(state.self_automaton, None);
+    }
 }
