@@ -1,4 +1,6 @@
-use bevy::prelude::{App, Plugin};
+use bevy::prelude::{App, IntoScheduleConfigs, Local, MessageWriter, Plugin, Res, Update};
+use kuluu_render::hud::item_preparation::LocalItemPreparationInput;
+use kuluu_render::hud::preparation_gauge::{PreparationGaugeSet, PreparationScope};
 use kuluu_render::{hud::trade::within_trade_range, input_mode::SubTargetAction};
 use kuluu_session::state::AgentCommand;
 use kuluu_snapshot::{status_type, EntityKind};
@@ -29,7 +31,12 @@ pub struct ItemActionDispatchPlugin;
 impl Plugin for ItemActionDispatchPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<SlashCommandRegistry>()
-            .init_resource::<ItemSubmissionBoundary>();
+            .init_resource::<ItemSubmissionBoundary>()
+            .add_message::<LocalItemPreparationInput>()
+            .add_systems(
+                Update,
+                publish_item_preparation.before(PreparationGaugeSet::Publish),
+            );
         app.world_mut()
             .resource_mut::<SlashCommandRegistry>()
             .register("Item actions", COMMANDS)
@@ -150,8 +157,15 @@ impl From<ItemUseRequest> for AgentCommand {
 }
 
 /// Synchronous item submission, owned by the item action plugin.
+///
+/// Each request the channel accepts is also kept until
+/// [`publish_item_preparation`] turns it into a local item preparation, so
+/// the Casting Time pane starts on submission as the reference's did, before
+/// any server receipt.
 #[derive(bevy::prelude::Resource, Default)]
-pub(crate) struct ItemSubmissionBoundary;
+pub(crate) struct ItemSubmissionBoundary {
+    sent: std::sync::Mutex<Vec<ItemUseRequest>>,
+}
 
 impl ItemSubmissionBoundary {
     /// Publishes the attempt before transport, including rejected channel sends.
@@ -163,7 +177,46 @@ impl ItemSubmissionBoundary {
         before_submit: impl FnOnce(&ItemUseRequest),
     ) -> Result<(), tokio::sync::mpsc::error::TrySendError<AgentCommand>> {
         before_submit(&request);
-        sender.try_send(request.into())
+        sender.try_send(request.into())?;
+        if let Ok(mut sent) = self.sent.lock() {
+            sent.push(request);
+        }
+        Ok(())
+    }
+
+    /// The requests sent since the last call, oldest first.
+    fn take_sent(&self) -> Vec<ItemUseRequest> {
+        self.sent
+            .lock()
+            .map(|mut sent| std::mem::take(&mut *sent))
+            .unwrap_or_default()
+    }
+}
+
+/// Publishes each sent item request as a local item preparation in the
+/// current preparation scope. Without a scope the requests are dropped:
+/// no gauge can show outside a zone.
+fn publish_item_preparation(
+    boundary: Option<Res<ItemSubmissionBoundary>>,
+    scope: Option<Res<PreparationScope>>,
+    mut ordinal: Local<u64>,
+    mut out: MessageWriter<LocalItemPreparationInput>,
+) {
+    let Some(boundary) = boundary else {
+        return;
+    };
+    let sent = boundary.take_sent();
+    let Some(scope) = scope.and_then(|scope| scope.0) else {
+        return;
+    };
+    for request in sent {
+        *ordinal += 1;
+        out.write(LocalItemPreparationInput {
+            scope,
+            ordinal: *ordinal,
+            item_no: u16::try_from(request.item_no).unwrap_or(u16::MAX),
+            target_id: request.target_id,
+        });
     }
 }
 
@@ -199,7 +252,7 @@ mod submission_boundary_tests {
     #[test]
     fn submission_preserves_item_and_target_and_returns_immediately() {
         let (tx, mut rx) = channel(2);
-        let boundary = ItemSubmissionBoundary;
+        let boundary = ItemSubmissionBoundary::default();
         assert!(boundary.submit(&tx, request(), |_| {}).is_ok());
         assert_item(rx.try_recv().unwrap());
         assert!(rx.try_recv().is_err());
@@ -208,7 +261,7 @@ mod submission_boundary_tests {
     #[test]
     fn full_and_closed_channels_return_the_unsent_request() {
         let (tx, rx) = channel(1);
-        let boundary = ItemSubmissionBoundary;
+        let boundary = ItemSubmissionBoundary::default();
         boundary.submit(&tx, request(), |_| {}).unwrap();
         match boundary.submit(&tx, request(), |_| {}) {
             Err(TrySendError::Full(command)) => assert_item(command),
@@ -224,7 +277,7 @@ mod submission_boundary_tests {
     #[test]
     fn semantic_hook_precedes_transport_and_observes_failed_attempts() {
         let (tx, mut rx) = channel(1);
-        let boundary = ItemSubmissionBoundary;
+        let boundary = ItemSubmissionBoundary::default();
         let mut calls = Vec::new();
         boundary
             .submit(&tx, request(), |item| {
@@ -245,6 +298,45 @@ mod submission_boundary_tests {
             Err(TrySendError::Closed(_))
         ));
         assert_eq!(calls, [request(); 3]);
+    }
+
+    #[test]
+    fn only_sent_requests_become_local_preparations_in_scope() {
+        use bevy::prelude::Messages;
+        let mut app = App::new();
+        app.add_plugins(ItemActionDispatchPlugin);
+        let (tx, _rx) = channel(1);
+        let boundary = app.world().resource::<ItemSubmissionBoundary>();
+        boundary.submit(&tx, request(), |_| {}).unwrap();
+        assert!(boundary.submit(&tx, request(), |_| {}).is_err(), "full");
+        app.update();
+        assert!(
+            app.world()
+                .resource::<Messages<LocalItemPreparationInput>>()
+                .is_empty(),
+            "no scope publishes nothing"
+        );
+        app.insert_resource(PreparationScope(Some(4)));
+        let (tx, _rx) = channel(1);
+        app.world()
+            .resource::<ItemSubmissionBoundary>()
+            .submit(&tx, request(), |_| {})
+            .unwrap();
+        app.update();
+        let published: Vec<_> = app
+            .world_mut()
+            .resource_mut::<Messages<LocalItemPreparationInput>>()
+            .drain()
+            .collect();
+        assert_eq!(published.len(), 1);
+        assert_eq!(
+            (
+                published[0].scope,
+                published[0].item_no,
+                published[0].target_id
+            ),
+            (4, 4112, 0x1234)
+        );
     }
 
     #[test]

@@ -2761,7 +2761,7 @@ mod equipment_identity_tests {
         use kuluu_render::hud::menu::DynamicMenuAction;
         let mut scene = SceneState::default();
         let (tx, mut rx) = tokio::sync::mpsc::channel(1);
-        let boundary = super::super::slash_commands::ItemSubmissionBoundary;
+        let boundary = super::super::slash_commands::ItemSubmissionBoundary::default();
         let action = DynamicMenuAction::UseItem {
             container: 8,
             index: 5,

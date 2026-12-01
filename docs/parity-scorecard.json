@@ -4350,11 +4350,9 @@
   {
    "family": "menus-level-2",
    "scenario": "Magic: Casting Time gauge during a self-cast",
-   "status": "different",
-   "bead": "kuluu-next-7m8.9.18",
-   "evidence": "docs/unverified-retrial-20261112.json",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows a small upper-left Casting Time gauge with a filling track and percent during a self-cast; Kuluu's cast bar is gated as an enhancement and absent on the baseline.",
+   "status": "matched",
+   "evidence": "docs/unverified-retrial-20261112.json and docs/casting-time-geometry-observations.json (reference); Kuluu 40d40721 capture artifacts/casting-time-20261130 (Lobbykone WHM99 Cure, 30 FPS, 2026-11-30)",
+   "reason": "Both show a small titled 'Casting Time' pane at the upper left during the self-cast, with a filling track and a whole percent, and remove it at resolution. Kuluu steps 2 units per 30 FPS frame against the 160-unit Cure budget (48% at about 1.4 s), the documented original rate. Kuluu draws it in owned chrome.",
    "identity": "october"
   },
   {

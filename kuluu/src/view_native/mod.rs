@@ -740,6 +740,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     app.add_plugins((
         kuluu_render::npc_presentation_adapter::RemoteNpcMotionPlugins,
         kuluu_render::source_receipts::SourceReceiptPlugin::<NativeSource>::default(),
+        kuluu_render::hud::casting_time::CastingTimePlugins,
         HudPlugin,
         MousePlugin,
         menu_right_click::MenuRightClickCancelPlugin,

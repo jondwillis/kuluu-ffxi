@@ -44,6 +44,14 @@ fn projection(app: &mut App, scope: u64, action: u64, budget: u32, consumed: i32
     }
 }
 
+/// The group with the DAT comparison presenter as its one presentation.
+fn dat_presentation() -> bevy::app::PluginGroupBuilder {
+    CastingTimePlugins
+        .build()
+        .disable::<crate::hud::casting_time_pane::CastingTimePanePlugin>()
+        .enable::<CastingTimePresentationPlugin>()
+}
+
 fn canonical_app() -> App {
     let mut app = App::new();
     app.init_resource::<Assets<Image>>();
@@ -55,7 +63,7 @@ fn canonical_app() -> App {
     .add_plugins((
         CatalogueArtPlugins,
         OriginalNumericArtPlugin,
-        CastingTimePlugins,
+        dat_presentation(),
     ));
     app
 }
@@ -249,7 +257,7 @@ fn production_casting_time_capture() {
             crate::byte_space_ui::ByteSpaceUiPlugin,
             CatalogueArtPlugins,
             OriginalNumericArtPlugin,
-            CastingTimePlugins,
+            dat_presentation(),
         ));
     app.finish();
     app.cleanup();

@@ -312,6 +312,11 @@ impl EventLog {
             .expect("receipt revision exhausted");
     }
 
+    /// The current receipt scope, if the source has published one.
+    pub fn receipt_scope(&self) -> Option<crate::source_receipts::ReceiptScope> {
+        self.receipt_scope
+    }
+
     pub fn action_receipt(&self, index: u64) -> Option<&ActionReceiptFacts> {
         self.action_receipts.get(&index).map(Box::as_ref)
     }

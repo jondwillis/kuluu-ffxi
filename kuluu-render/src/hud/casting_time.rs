@@ -17,15 +17,26 @@ use bevy::{app::PluginGroupBuilder, picking::Pickable, prelude::*};
 use ffxi_dat::DatRoot;
 use std::sync::Arc;
 
-/// Selects state and presentation without installing another action, clock or shared asset provider.
+/// The Casting Time gauge: scope and admission from the source receipts, the
+/// receipt and local item publishers, the motion clock adapter, the gauge
+/// state and one presentation.
+///
+/// The owned [`CastingTimePanePlugin`](super::casting_time_pane::CastingTimePanePlugin)
+/// presents by default. [`CastingTimePresentationPlugin`] draws the original
+/// art from the client DAT for comparison; enable it only with the owned pane
+/// disabled, so one presentation owns the gauge.
 pub struct CastingTimePlugins;
 impl PluginGroup for CastingTimePlugins {
     fn build(self) -> PluginGroupBuilder {
         PluginGroupBuilder::start::<Self>()
             .add(PreparationGaugePlugin)
+            .add(super::preparation_admission::PreparationAdmissionPlugin)
             .add(super::preparation_lifecycle::PreparationLifecyclePlugin)
             .add(super::item_preparation::LocalItemPreparationPlugin)
+            .add(super::preparation_clock::PreparationClockPlugin)
+            .add(super::casting_time_pane::CastingTimePanePlugin)
             .add(CastingTimePresentationPlugin)
+            .disable::<CastingTimePresentationPlugin>()
     }
 }
 
