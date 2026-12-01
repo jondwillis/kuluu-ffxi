@@ -78,13 +78,20 @@ mod tests {
     use std::sync::Arc;
 
     fn app(zone: u16) -> Option<App> {
-        let root = ffxi_dat::archive::open_test_install()?;
+        let root = Arc::new(ffxi_dat::archive::open_test_install()?);
+        if ConquestMapContent::default()
+            .locations(Some(&root))
+            .is_none()
+        {
+            eprintln!("SKIP: this install has no conquest region table");
+            return None;
+        }
         let mut app = App::new();
         app.add_message::<CommandFeedbackEmitted>()
             .insert_resource(InputMode::default())
             .insert_resource(SceneState::default())
             .init_resource::<ConquestMapContent>()
-            .insert_resource(UiElementDatRoot(Some(Arc::new(root))))
+            .insert_resource(UiElementDatRoot(Some(root)))
             .add_plugins(ConquestAreaNoticePlugin);
         app.world_mut()
             .resource_mut::<SceneState>()
