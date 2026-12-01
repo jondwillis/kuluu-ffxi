@@ -5706,6 +5706,11 @@ pub enum AgentCommand {
         change: FlagChange,
     },
 
+    /// Send the chat filter word (c2s 0x0DB). Bit 0 is Say ON.
+    SetChatFilters {
+        word: u32,
+    },
+
     /// Set one line (0 to 2) of the search comment the session keeps. Nothing
     /// leaves the client until `RegisterSearchComment`.
     SetSearchCommentLine {

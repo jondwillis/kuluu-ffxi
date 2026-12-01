@@ -104,6 +104,7 @@ impl Plugin for ConfigPagesPlugin {
                     apply_window_pattern,
                     apply_effect_filter,
                     server_fields::dispatch_character_information,
+                    server_fields::dispatch_chat_filters,
                     server_fields::dispatch_style_lock,
                     key_assignment::publish_key_tables,
                     publish_config_values,
@@ -349,7 +350,8 @@ pub(super) fn apply_macro_palette_layout(
 }
 
 /// Publishes the Effects relation rows (rows 2 to 17, source-major) to the
-/// effect scheduler. Row 1 and the Screen shaking row stay stored only.
+/// effect scheduler. Row 1 (All effects during battle) scopes them to battle.
+/// The Screen shaking row stays stored only.
 pub(super) fn apply_effect_filter(store: Res<ConfigStoreRes>, mut filter: ResMut<EffectFilter>) {
     let Some(page) = ConfigPageId::Effects.list() else {
         return;
@@ -362,7 +364,11 @@ pub(super) fn apply_effect_filter(store: Res<ConfigStoreRes>, mut filter: ResMut
         .enumerate()
         .filter(|(_, row)| store.values.get(&row.key).copied().unwrap_or(row.initial) != 0)
         .fold(0u16, |bits, (i, _)| bits | 1 << i);
-    let next = EffectFilter::from_relations(relations);
+    let battle_only = page
+        .rows
+        .first()
+        .is_some_and(|row| store.values.get(&row.key).copied().unwrap_or(row.initial) != 0);
+    let next = EffectFilter::from_relations(relations).battle_only(battle_only);
     if *filter != next {
         *filter = next;
     }

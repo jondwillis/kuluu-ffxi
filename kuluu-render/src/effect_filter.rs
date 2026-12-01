@@ -11,8 +11,17 @@
 //! frame rate", so an ON row removes the effects of its relation. A paired
 //! live trial of that sense is still open on the Bead.
 //!
-//! Not consumed here: the "All effects during battle" row (its live scope is
-//! unobserved) and "Screen shaking" (Kuluu draws no screen shake).
+//! "All effects during battle" scopes the relation rows to battle: paired
+//! reference trials of 2026-11-28 drew every effect out of battle with the
+//! row ON, even with a relation row ON, and removed the self result effect
+//! with the row OFF. With the row ON Kuluu removes effects only while the
+//! player has an engaged target. Whether being fought without engaging counts as battle
+//! is unobserved.
+//!
+//! Casting effects (`ca??` routines) are never removed: the reference keeps
+//! the cast sparkles with the row ON and drops only the result effect.
+//!
+//! Not consumed here: "Screen shaking" (Kuluu draws no screen shake).
 
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
@@ -68,11 +77,22 @@ impl EffectParty {
 #[derive(Resource, Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub struct EffectFilter {
     relations: u16,
+    battle_only: bool,
 }
 
 impl EffectFilter {
     pub const fn from_relations(relations: u16) -> Self {
-        Self { relations }
+        Self {
+            relations,
+            battle_only: false,
+        }
+    }
+
+    /// Applies the relations only while the player is engaged, as the
+    /// "All effects during battle" row does when it is ON.
+    pub const fn battle_only(mut self, battle_only: bool) -> Self {
+        self.battle_only = battle_only;
+        self
     }
 
     pub fn removes(&self, source: EffectParty, target: EffectParty) -> bool {
@@ -91,14 +111,27 @@ pub struct EffectGate<'w, 's> {
 
 impl EffectGate<'_, '_> {
     /// Whether the filter removes an effect cast by `source` on `target`. An
-    /// effect with no target counts as aimed at its source.
-    pub fn removes(&self, source: Entity, target: Option<Entity>) -> bool {
+    /// effect with no target counts as aimed at its source. `routine` is the
+    /// emitting routine's FourCC; casting routines are never removed.
+    pub fn removes(&self, source: Entity, target: Option<Entity>, routine: [u8; 4]) -> bool {
         let Some(filter) = self.filter.as_deref().filter(|f| f.relations != 0) else {
             return false;
         };
+        if routine.starts_with(b"ca") {
+            return false;
+        }
         let (Some(table), Some(state)) = (self.table.as_deref(), self.state.as_deref()) else {
             return false;
         };
+        if filter.battle_only {
+            let engaged = table
+                .self_id()
+                .and_then(|me| table.get(me))
+                .is_some_and(|record| record.entity.bt_target_id != 0);
+            if !engaged {
+                return false;
+            }
+        }
         let party_of = |entity: Entity| {
             let actor = self.actors.get(entity).ok()?;
             EffectParty::of(actor.id, actor.kind, table.self_id(), &state.snapshot.party)
@@ -199,13 +232,77 @@ mod tests {
         let removed = world
             .run_system_once(move |gate: EffectGate| {
                 (
-                    gate.removes(mob, Some(me)),
-                    gate.removes(mob, Some(other)),
-                    gate.removes(me, Some(mob)),
-                    gate.removes(mob, None),
+                    gate.removes(mob, Some(me), *b"sp01"),
+                    gate.removes(mob, Some(other), *b"sp01"),
+                    gate.removes(me, Some(mob), *b"sp01"),
+                    gate.removes(mob, None, *b"sp01"),
+                    gate.removes(mob, Some(me), *b"cast"),
                 )
             })
             .unwrap();
-        assert_eq!(removed, (true, false, false, false));
+        assert_eq!(removed, (true, false, false, false, false));
+    }
+
+    #[test]
+    fn battle_only_removes_just_while_the_player_is_engaged() {
+        let mut world = World::new();
+        world.insert_resource(
+            EffectFilter::from_relations(
+                1 << (EffectParty::Monster.index() * 4 + EffectParty::You.index()),
+            )
+            .battle_only(true),
+        );
+        let mut table = EntityTable::default();
+        table.set_self_id(Some(1));
+        world.insert_resource(table);
+        world.insert_resource(SceneState::default());
+        let me = world
+            .spawn(WorldEntity {
+                id: 1,
+                act_index: 0,
+                kind: EntityKind::Pc,
+            })
+            .id();
+        let mob = world
+            .spawn(WorldEntity {
+                id: 7,
+                act_index: 0,
+                kind: EntityKind::Mob,
+            })
+            .id();
+        let check = move |gate: EffectGate| gate.removes(mob, Some(me), *b"sp01");
+        assert!(!world.run_system_once(check).unwrap());
+        let mut entity = kuluu_snapshot::Entity {
+            id: 1,
+            act_index: 1,
+            kind: EntityKind::Pc,
+            name: None,
+            pos: kuluu_snapshot::Vec3 {
+                x: 0.0,
+                y: 0.0,
+                z: 0.0,
+            },
+            heading: 0,
+            hp_pct: Some(100),
+            bt_target_id: 0,
+            face_target: 0,
+            position_update: None,
+            name_vis: None,
+            claim_id: 0,
+            speed: 0,
+            speed_base: 0,
+            look: None,
+            animation: 0,
+            animationsub: 0,
+            mount: None,
+            status: 0,
+            char_flags: Default::default(),
+            monstrosity: false,
+        };
+        world.resource_mut::<EntityTable>().upsert(&entity);
+        assert!(!world.run_system_once(check).unwrap());
+        entity.bt_target_id = 7;
+        world.resource_mut::<EntityTable>().upsert(&entity);
+        assert!(world.run_system_once(check).unwrap());
     }
 }

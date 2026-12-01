@@ -19,6 +19,39 @@ use crate::view_native::style_lock::{StyleLockState, StyleLockWait};
 
 pub(super) const CHARACTER_INFORMATION: ConfigKey = ConfigKey::new("character_information");
 pub(super) const STYLE_LOCK: ConfigKey = ConfigKey::new("style_lock");
+pub(super) const CHAT_FILTER_SAY: ConfigKey = ConfigKey::new("chat_filter_say");
+
+/// Bit 0 of the 0x0DB filter word. The reference stored 1 in
+/// `chars.chatfilters_1` after Say ON and 0 after Say Hold or OFF
+/// (docs/config-client-local-paired-observations-20261128.json). The bits of
+/// the other rows are unobserved and stay zero.
+const SAY_FILTER_BIT: u32 = 1;
+
+/// Sends the Say filter word when the Chat Filters page closes after Say
+/// changed. ON is option 1; Hold and OFF send zero.
+pub(super) fn dispatch_chat_filters(
+    mut edits: MessageReader<ConfigFieldEdited>,
+    mode: Res<InputMode>,
+    cmd_tx: Option<Res<CommandTx>>,
+    mut pending: Local<Option<bool>>,
+) {
+    for edit in edits.read().filter(|edit| edit.key == CHAT_FILTER_SAY) {
+        *pending = Some(edit.value == 1);
+    }
+    if open_page(&mode) == Some(ConfigPageId::ChatFilters) {
+        return;
+    }
+    let Some(say_on) = pending.take() else {
+        return;
+    };
+    let Some(cmd_tx) = cmd_tx else {
+        return;
+    };
+    let word = if say_on { SAY_FILTER_BIT } else { 0 };
+    if let Err(e) = cmd_tx.0.try_send(AgentCommand::SetChatFilters { word }) {
+        tracing::warn!(error = %e, "Config: chat filter request dropped");
+    }
+}
 
 /// The Character Information option confirmed during the open Misc. visit.
 #[derive(Debug, Default)]
