@@ -1,0 +1,163 @@
+{
+  "schema": "synthetic-provider-paired-observations/1",
+  "date": "2026-12-01",
+  "actor": "survey-c8a2-ww",
+  "identities": {
+    "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0 (FFXiMain d809ebe33301)",
+    "reference_profile": "baseline via scripts/run-reference.py --reference-root reference/xi-on-anything --reference-profile baseline, control port 54351",
+    "kuluu": "/Volumes/Kuluu/src/kuluu-503c-t1/target/debug/kuluu (main 22d82199, sha256 3167e954a066e1dc...), run-client.py --menu-profile baseline, KULUU_WINDOW_HIDDEN=1, key drive 54498",
+    "server": "synthetic provider xi-survey (compose project, ports auth 59431, map 59430, view 59001, search 59002); fixtures from scripts/synthetic-provider/fixtures; overlay events are synthetic, not LSB-produced behaviour",
+    "fixture": "char 22 Surveysevr (reference) and char 23 Surveysevn (Kuluu); Reisenjima staging blob 000080FF plus key item 2893; Shami chests revealed in memory with !exec setStatus(0)"
+  },
+  "fixture_restore": "artifacts/synthetic-provider-ww/fixture/before.sql snapshot of chars 22/23 over the tables in tables.txt (sha256 68c8a58e...). Restore: per-table DELETE WHERE charid IN (22,23) and INSERT for child tables, then chars restored through a regular table tmpchars_ww and UPDATE chars JOIN (TEMPORARY TABLE LIKE chars fails on the FULLTEXT index). Never DELETE FROM chars. after.sql byte identical (cmp), sha256 68c8a58e40b60c8c7aad6f29ae268543e265e6703653ada9ccbf1eb41acbbf04.",
+  "incident": "xi-trial-map-1 RestartCount rose 2 to 3 at 16:10:55Z (SIGSEGV crashes, then 'terminate called' during the OrbStack restart; OOMKilled false; host had about 6400 CLOSE_WAIT OrbStack self-connections). xi-survey was stopped, the fixture restored byte identical and the stack started again at about 16:28Z. Recorded on kuluu-next-f6s0.27.2.1. New baseline 3 (StartedAt 16:24:05Z); still 3 at the end of the batch. No further xi-survey cycling at the coordinator's request.",
+  "gaps": [
+    {
+      "gap": "Ru’Aun Eschan Portal first-ever interaction with no registered destinations or Droplet",
+      "state": "observed: matched row proposed"
+    },
+    {
+      "gap": "Reisenjima Ethereal Ingress: show the tenth destination with the final Rhapsody key item",
+      "state": "observed: matched row proposed"
+    },
+    {
+      "gap": "Reisenjima Ethereal Droplet: acquisition and use",
+      "state": "observed: pickup, repeat refusal and use matched"
+    },
+    {
+      "gap": "Ru’Aun Eschan Droplet pickup, single-item limit and sequential portal travel",
+      "state": "observed: one hop redone and matched the existing row; second and later hops not run"
+    },
+    {
+      "gap": "Phantom Gems Box: daily eligible selection and claim",
+      "state": "observed: zero-param menu matched; eligibility, gem selection and claim not staged"
+    },
+    {
+      "gap": "Adventuring Fellow: change headwear and fashionable equipment at the Rendezvous Point",
+      "state": "observed: 779-781 paired, one needs-fix row; headwear page not reached"
+    },
+    {
+      "gap": "Shami's Trove: select and open one of three reward chests",
+      "state": "observed: Coffer 451 needs-fix; Crate 452, Chest 453 and choice settlement not run"
+    }
+  ],
+  "gap_states": {
+    "Ru’Aun Eschan Portal first-ever interaction with no registered destinations or Droplet": {
+      "state": "scored 2026-12-01",
+      "scorecard_rows": [
+        "Ru’Aun Eschan Portal first-ever interaction with no registered destinations or Droplet"
+      ]
+    },
+    "Reisenjima Ethereal Ingress: show the tenth destination with the final Rhapsody key item": {
+      "state": "scored 2026-12-01",
+      "scorecard_rows": [
+        "Reisenjima Ethereal Ingress: show the tenth destination with the final Rhapsody key item"
+      ]
+    },
+    "Reisenjima Ethereal Droplet: acquisition and use": {
+      "state": "scored 2026-12-01",
+      "scorecard_rows": [
+        "Reisenjima Ethereal Droplet: pickup and repeat refusal",
+        "Reisenjima Ethereal Droplet: use from an Ingress to an unregistered destination"
+      ]
+    },
+    "Ru’Aun Eschan Droplet pickup, single-item limit and sequential portal travel": {
+      "state": "open (pickup and first hop already matched; second and later hops with a fresh droplet not run in this batch because of the RestartCount incident and the coordinator hold)"
+    },
+    "Phantom Gems Box: daily eligible selection and claim": {
+      "state": "open (zero-param menu matched; a fixture that sends eligible gem params and a claim settlement is still needed)"
+    },
+    "Adventuring Fellow: change headwear and fashionable equipment at the Rendezvous Point": {
+      "state": "open (779-781 observed, needs-fix kuluu-next-yxn4.60; the event that opens the headwear page, zone text 13951/13965, is not identified)"
+    },
+    "Shami's Trove: select and open one of three reward chests": {
+      "state": "open (Coffer 451 needs-fix kuluu-next-yxn4.58; Crate 452, Chest 453 and the choice settlement need a fixture that answers the chest choice)"
+    },
+    "Optional targets": {
+      "state": "open (not run: time, host capacity and the coordinator hold on xi-survey cycling)"
+    }
+  },
+  "proposed_rows": [
+    {
+      "family": "transport",
+      "scenario": "Ru’Aun Eschan Portal first-ever interaction with no registered destinations or Droplet",
+      "status": "matched",
+      "bead": "kuluu-next-f6s0.20.6",
+      "evidence": "artifacts/synthetic-provider-ww/ref-01-firsttouch.png (reference chat_log seq 5, mode 142), artifacts/synthetic-provider-ww/nat-02-firsttouch.png",
+      "reason": "Zero registered portals, no droplet, Escha - Ru'Aun Portal #1. Both clients print 'The blinding light obscures your vision of the world beyond.' and close the event with no menu. LSB eschan_portals.lua script behaviour on the private stack.",
+      "identity": "november",
+      "reason_class": "matched"
+    },
+    {
+      "family": "transport",
+      "scenario": "Reisenjima Ethereal Ingress: show the tenth destination with the final Rhapsody key item",
+      "status": "matched",
+      "bead": "kuluu-next-f6s0.20.5",
+      "evidence": "artifacts/synthetic-provider-ww/ref-r1-01.png .. ref-r1-07.png, artifacts/synthetic-provider-ww/nat-r1-00-ki.png, artifacts/synthetic-provider-ww/nat-r1-01.png .. nat-r1-05.png",
+      "reason": "Registration mask 000080FF plus key item 2893. Both show 'Obtained key item: \"Scintillating Rhapsody\".'; Ingress #1 menu Nothing for now / Use escha silt / Teleport using a \"Scintillating Rhapsody\"; Rhapsody list Nowhere for now / Ethereal Ingress #8 / Ethereal Ingress #10; both arrive at #10 (-390.22,-439.76,-835.13) with silt unchanged at 200. The missing-map line (existing row, kuluu-next-f6s0.20.9) and the first panel placement (existing row, kuluu-next-2okx) stay on their own rows.",
+      "identity": "november",
+      "reason_class": "matched"
+    },
+    {
+      "family": "transport",
+      "scenario": "Reisenjima Ethereal Droplet: pickup and repeat refusal",
+      "status": "matched",
+      "bead": "kuluu-next-f6s0.20.5",
+      "evidence": "artifacts/synthetic-provider-ww/ref-r1-09-droplet.png, artifacts/synthetic-provider-ww/ref-r1-10-droplet2.png, artifacts/synthetic-provider-ww/nat-r1-09-droplet.png, artifacts/synthetic-provider-ww/nat-r1-10-droplet2.png",
+      "reason": "qm_ethereal_droplet (LSB script). Both print 'Obtained: Ethereal droplet.' and, on a second examine, 'There is nothing out of the ordinary here.'; item 9202 lands in temporary items for both. This supersedes the f6s0.20.16 note that the ??? fires no trigger.",
+      "identity": "november",
+      "reason_class": "matched"
+    },
+    {
+      "family": "transport",
+      "scenario": "Reisenjima Ethereal Droplet: use from an Ingress to an unregistered destination",
+      "status": "matched",
+      "bead": "kuluu-next-f6s0.20.5",
+      "evidence": "artifacts/synthetic-provider-ww/ref-r1-12.png .. ref-r1-15.png, artifacts/synthetic-provider-ww/nat-r1-12.png .. nat-r1-15.png, artifacts/synthetic-provider-ww/nat-r1-20s1.png .. nat-r1-20s7.png (s6 shows the used line)",
+      "reason": "At Ingress #10 with only #1 unregistered-reachable: event 9100 menu offers the droplet row (reference shows three rows plus a scroll bar, Kuluu all four rows; presentation within tolerance); droplet list Nowhere for now / Ethereal Ingress #1; both arrive at #1 (-495.44,-476.48,-19.28), droplet consumed, silt 200, and both print 'You have used an ethereal droplet.'. The reference 'You do not possess a map of Reisenjima.' line is absent in Kuluu and stays on the existing missing-map row (kuluu-next-f6s0.20.9). One Kuluu attempt stalled at op 0x43 (nat-r1-17s3); that intermittent failure is owned by kuluu-next-yxn4.58.",
+      "identity": "november",
+      "reason_class": "matched"
+    },
+    {
+      "family": "content",
+      "scenario": "Phantom Gems Box (Trisvain event 3002, zero params): selection menu with nothing claimable",
+      "status": "matched",
+      "bead": "kuluu-next-f6s0.27.25",
+      "evidence": "artifacts/synthetic-provider-ww/ref-pg-02.png, artifacts/synthetic-provider-ww/ref-pg-03.png, artifacts/synthetic-provider-ww/nat-pg-01.png, artifacts/synthetic-provider-ww/nat-pg-02.png",
+      "reason": "synthetic provider (not LSB-produced behaviour): fixture phantom-gems-box-trisvain-3002. Both print 'Select a phantom gem to receive.' and open 'Which would you like? (0 left)' with Never mind.; choosing it closes the event with no further text.",
+      "identity": "november",
+      "reason_class": "matched"
+    },
+    {
+      "family": "content",
+      "scenario": "Rendezvous Point events 779-781 (zero params): 'Call for Feliz?' prompt and silent event",
+      "status": "different",
+      "bead": "kuluu-next-yxn4.60",
+      "evidence": "artifacts/synthetic-provider-ww/ref-rp-02.png, artifacts/synthetic-provider-ww/ref-rp-780-1.png .. ref-rp-780-7.png, artifacts/synthetic-provider-ww/ref-rp-781-6.png, artifacts/synthetic-provider-ww/nat-rp-00.png .. nat-rp-02.png, artifacts/synthetic-provider-ww/nat-rp-780-a.png .. nat-rp-780-c.png, artifacts/synthetic-provider-ww/nat-rp-781-a.png .. nat-rp-781-c.png",
+      "reason": "synthetic provider (not LSB-produced behaviour): fixture rendezvous-point-talk-779-781, Northern San d'Oria actor 17723650. Reference event 779 shows 'Call for Feliz?' Yes. / Not now.; 780 shows nothing and ends after about 2 s; 781 shows a menu. Kuluu 779 shows nothing and ends after about 4 s (ScriptEnded); 780 shows the Call for Feliz menu; 781 matches. Event ids read from reference 0x032 offset 0x0C.",
+      "identity": "november",
+      "reason_class": "needs-fix"
+    },
+    {
+      "family": "content",
+      "scenario": "Port Jeuno Abyssea storyline zone-in event 324: storyline line and 'Start Abyssea?' offer",
+      "status": "different",
+      "bead": "kuluu-next-yxn4.59",
+      "evidence": "artifacts/synthetic-provider-ww/ref-st-02.png, artifacts/synthetic-provider-ww/nat-launch.log (2026-12-01T17:07:29Z event stalled event_id=324 op 0x00 ep 11)",
+      "reason": "Real LSB zone-in script behaviour on the private stack. Reference prints 'You are now able to enjoy a new storyline, Abyssea.' then 'Start Abyssea?' Yes (View cutscene). / Maybe later.; Maybe later prints 'Examine the Tales' Beginning in Port Jeuno (F-8) when you wish to start Abyssea.'. Kuluu stalls after about 6 s with 'animation never finished', cancels the event and prints a Cutscene error line; no storyline line or menu.",
+      "identity": "november",
+      "reason_class": "needs-fix"
+    },
+    {
+      "family": "content",
+      "scenario": "Shami's Trove: Shami's Coffer event 451 (zero params) plays and ends without an error",
+      "status": "different",
+      "bead": "kuluu-next-yxn4.58",
+      "evidence": "artifacts/synthetic-provider-ww/ref-st-03.png, artifacts/synthetic-provider-ww/ref-st-06-1.png .. ref-st-06-4.png, artifacts/synthetic-provider-ww/nat-st-01.png .. nat-st-04.png, artifacts/synthetic-provider-ww/nat-launch.log (2026-12-01T17:12:46Z event stalled event_id=451 op 0x43 ep 19)",
+      "reason": "synthetic provider (not LSB-produced behaviour): fixture shamis-trove-talk-451-453; chests revealed with server-side !exec setStatus(0). Reference plays event 451 with no visible text and ends it with option 0 (outgoing 0x05B) after about 7.4 s. Kuluu opens the coffer lid, stalls at op 0x43 after about 5.6 s with 'server did not answer', cancels with EVENT_CANCELLED_END_PARA and prints a Cutscene error line.",
+      "identity": "november",
+      "reason_class": "needs-fix"
+    }
+  ]
+}
