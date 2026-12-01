@@ -7628,11 +7628,10 @@
   {
    "family": "mog-house",
    "scenario": "Items list as a visitor in another Mog House: one list, no container tabs",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.101",
-   "evidence": "Survey trials ref-sh37 and nat-sh37, 2026-11-13, November build, Kuluu build ff679b40, Mog House 1F; pair mh4 (kuluu-next-zdd.37); visitor state (moghouse staged to another id) Re-trial 2026-12-01 (implement-cf72): Kuluu cf72-w25 a6ed2257 (merged bd519ca9), sha256 d7ae233f, game 30261102_0, baseline menus, minimal-ui, Surveyfoun; artifacts/cf72-w25/w25-a1.png, w25-p1..p3.png.",
-   "reason_class": "needs-fix",
-   "reason": "The Put in Mog rows now follow ContainerAccess (unit-tested for a visitor, not live). Kuluu still draws the container tab grid as a visitor; the reference shows one list (kuluu-next-zdd.101).",
+   "evidence": "Survey trials ref-sh37 and nat-sh37, 2026-11-13, November build, Kuluu build ff679b40, Mog House 1F; pair mh4 (kuluu-next-zdd.37); visitor state (moghouse staged to another id) Re-trial 2026-12-01 (implement-cf72): Kuluu cf72-w25 a6ed2257 (merged bd519ca9), sha256 d7ae233f, game 30261102_0, baseline menus, minimal-ui, Surveyfoun; artifacts/cf72-w25/w25-a1.png, w25-p1..p3.png. Re-trial 2026-12-01 (implement-cf72): Kuluu ad7922e2 sha256 efca03bd, game 30261102_0, baseline, Surveynat staged as visitor (moghouse 9, zone 230, restored); artifacts/w31-items-20261201/w31-h.png, w31-i.png against ref-sh37/mh4.png.",
+   "reason": "As a visitor both show one Items list with no container tabs and no second pane; Kuluu's Item box offers Use and Drop as the reference does (zdd.37).",
    "identity": "november"
   },
   {
