@@ -10525,10 +10525,10 @@
   {
    "family": "craft",
    "scenario": "Desynthesis (Lightning crystal + Bronze dagger) and its 'Synthesis failed. You lost the crystal you were using.' line",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-zdd.23.5.8",
-   "evidence": "Paired re-trial 2026-11-30, reference build/reference-november pin 4cb22de baseline profile (launch baseline-o6o6td7q), Kuluu target/verify-3cb8-synth sha256 6f0643f2 baseline menus minimal-ui 30 FPS, game 30261102_0, Shadecheck/Shadenative side by side in Bastok Mines with the same staged items (comment on kuluu-next-zdd.23.5); reference failed three times (seq 10-11, 16, 18); Kuluu succeeded three times ('You synthesized a bronze ingot.', reference self success text unobserved, kuluu-next-zdd.23.5.7)",
-   "reason": "Kuluu route exists; the paired case was not reached.",
+   "evidence": "Paired 2026-12-01 (survey-c8a2-wb), West Ronfaure; reference pin 4cb22de baseline (launch baseline-fe1hpp2u), game 30261102_0; Kuluu 22d82199 exe sha256 3167e954...; artifacts/survey-c8a2/wb (identity.json); ref h10.png vs kul kd7-result.png, kd5-result.png",
+   "reason": "Same 'Synthesis failed. You lost the crystal you were using.' line, then 'A bronze dagger was lost.' on a break and the first line only without one. The skill-line capitalisation is tracked in kuluu-next-zdd.23.5.3.",
    "identity": "november"
   },
   {
@@ -13090,11 +13090,11 @@
   {
    "family": "craft",
    "scenario": "Open Crystal Synthesis while engaged",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-zdd.23.5.8",
-   "evidence": "Not trialed on 2026-11-30; reference g6 evidence stands (artifacts/parity-survey-61fc/g6/notes.md)",
+   "evidence": "Paired 2026-12-01 (survey-c8a2-wb), West Ronfaure; reference pin 4cb22de baseline (launch baseline-fe1hpp2u), game 30261102_0; Kuluu 22d82199 exe sha256 3167e954...; artifacts/survey-c8a2/wb (identity.json); ref c3-c7, d4-d7, e2 vs kul f4-f7, g1-g2",
    "identity": "november",
-   "reason": "Kuluu route exists; the paired case was not reached."
+   "reason": "Main-menu Synthesis is lit while engaged; side menu, crystal list and window open and the request is accepted in both. Neither contextual menu has a Synthesis row. The result after an interruption is a separate row."
   },
   {
    "family": "craft",
@@ -13109,11 +13109,11 @@
   {
    "family": "craft",
    "scenario": "Synthesis: break with material loss lines",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-zdd.23.5.8",
-   "evidence": "Paired re-trial 2026-11-30, reference build/reference-november pin 4cb22de baseline profile (launch baseline-o6o6td7q), Kuluu target/verify-3cb8-synth sha256 6f0643f2 baseline menus minimal-ui 30 FPS, game 30261102_0, Shadecheck/Shadenative side by side in Bastok Mines with the same staged items (comment on kuluu-next-zdd.23.5); reference 'Synthesis failed. You lost the crystal you were using.' then 'An ash log was lost.' (seq 31-32); Kuluu broke once with no lost material and printed the same crystal line (kul k55b)",
+   "evidence": "Paired 2026-12-01 (survey-c8a2-wb), West Ronfaure; reference pin 4cb22de baseline (launch baseline-fe1hpp2u), game 30261102_0; Kuluu 22d82199 exe sha256 3167e954...; artifacts/survey-c8a2/wb (identity.json); ref w11-result.png vs kul ka1-x-result.png",
    "identity": "november",
-   "reason": "Kuluu route exists; the paired case was not reached."
+   "reason": "Both print the crystal-loss line then 'An ash log was lost.' in the same order."
   },
   {
    "family": "craft",
@@ -18899,6 +18899,16 @@
    "reason_class": "needs-fix",
    "bead": "kuluu-next-f6s0.33",
    "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Synthesis interrupted by an attack: interruption line only, no material-lost lines",
+   "status": "different",
+   "evidence": "Paired 2026-12-01 (survey-c8a2-wb), West Ronfaure; reference pin 4cb22de baseline (launch baseline-fe1hpp2u), game 30261102_0; Kuluu 22d82199 exe sha256 3167e954...; artifacts/survey-c8a2/wb (identity.json); ref e2.png, ref/chatlog-engaged.json seq 161; kul g2.png, kul/synthesis-packets.log (0x06F result 14, broken=[16448])",
+   "reason": "The reference prints only 'Synthesis interrupted. You lost the crystal and materials you were using.' Kuluu then adds 'A bronze dagger was lost.' from the broken list.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-zdd.23.5.9"
   }
  ]
 }
