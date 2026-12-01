@@ -533,10 +533,14 @@ pub const MAX_GROUND_STEP_UP: f32 = 0.5;
 /// reach. Half a millimetre: invisible to gameplay, decisive over the noise.
 const STEP_UP_REACH_EPSILON: f32 = 5e-4;
 
+/// Fall window for a freshly placed walker, in yalms from the seed
+/// ([`MzbCollisionGeometry::ground_seed_wire_z`]). Not decoded for placement:
+/// these reuse the map-number segment lengths, which fit every recorded seed.
+const GROUND_SEED_START_OFFSET: f32 = MAP_QUERY_START_OFFSET;
+const GROUND_SEED_DOWN_REACH: f32 = MAP_QUERY_DOWN_REACH;
+
 /// Map-number query segments, in yalms from the feet
 /// ([`MzbCollisionGeometry::map_number_at`]; FFXiMain VA 0x101827A0).
-const GROUND_SEED_START_OFFSET: f32 = 0.51;
-const GROUND_SEED_DOWN_REACH: f32 = 9.49;
 const MAP_QUERY_START_OFFSET: f32 = 0.51;
 const MAP_QUERY_DOWN_REACH: f32 = 9.49;
 const MAP_QUERY_UP_REACH: f32 = 14.49;
@@ -871,11 +875,9 @@ impl MzbCollisionGeometry {
     /// the slope or step limits used during walking.
     ///
     /// A seed with an up-facing surface within `GROUND_SEED_DOWN_REACH` below it
-    /// (or `GROUND_SEED_START_OFFSET` above it) falls to the highest such surface.
-    /// So a seed under a dock lands on the seabed. The reference chose a seabed 6
-    /// yalms below a seed over a dock 4 above it, and a floor 3.9 above over one
-    /// 12.5 below. The map-number cast's 9.49 reach fits both. With no surface in
-    /// that window, the nearest up-facing surface wins.
+    /// (or `GROUND_SEED_START_OFFSET` above it) falls to the highest such surface,
+    /// so a seed under a dock lands on the seabed. With no surface in that window,
+    /// the nearest up-facing surface wins: a floor 3.9 above beats one 12.5 below.
     pub fn ground_seed_wire_z(&self, x: f32, y: f32, z: f32) -> Option<f32> {
         let seed_y = -z;
         let mut nearest: Option<f32> = None;
