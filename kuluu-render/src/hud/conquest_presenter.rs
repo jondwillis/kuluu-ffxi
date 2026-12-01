@@ -1066,13 +1066,12 @@ mod tests {
         let mut scrim = app
             .world_mut()
             .query_filtered::<&BackgroundColor, With<Surface>>();
-        assert_eq!(
+        // The points box is a surface too; only the map carries the scrim.
+        assert!(
             scrim
-                .single(app.world())
-                .expect("one map surface")
-                .0
-                .alpha(),
-            MAP_BACKDROP_ALPHA
+                .iter(app.world())
+                .any(|background| background.0.alpha() == MAP_BACKDROP_ALPHA),
+            "the map surface draws the scrim"
         );
         let surfaces = |app: &mut App| {
             app.world_mut()
