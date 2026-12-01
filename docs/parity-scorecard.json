@@ -20221,6 +20221,45 @@
    "reason": "The reference leaves white footprint puffs on Beaucedine snow while running; Kuluu leaves none.",
    "identity": "november",
    "bead": "kuluu-next-vxne.6.8"
+  },
+  {
+   "family": "party",
+   "scenario": "Level Sync system messages 235-238 (synthetic 0x009)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.2",
+   "evidence": "docs/synthetic-provider-paired-observations-20261201.json; artifacts/survey-c8a2/xe (synthetic provider, not LSB-produced behaviour); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build, --menu-profile baseline; 2026-12-01 survey-c8a2-xe; ref-msg235-238.png, nat-msg235-238.png, ref-msg235-crop.png, nat-msg235-crop.png",
+   "reason": "Both clients print the same text and line breaks for MesNo 235 (join warning), 236 (cannot invite), 237 (cannot join) and 238 (level restricted to 10 with the designee and equipment lines). Packets are arbitrary parameters on the 0x009 layout; no Level Sync state exists on the server.",
+   "identity": "november"
+  },
+  {
+   "family": "party",
+   "scenario": "GROUP_SOLICIT_NO (0x0DE) reason 3 keeps the pending invite in both roles (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.2",
+   "evidence": "docs/synthetic-provider-paired-observations-20261201.json; artifacts/survey-c8a2/xe (synthetic provider, not LSB-produced behaviour); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build, --menu-profile baseline; 2026-12-01 survey-c8a2-xe; nat-inv-pending.png, nat-inv-r3.png, ref-inv-r3.png, ref-inv2-r3.png, nat-inv2-r3.png; map log: /join created the party after the injection in both directions",
+   "reason": "Invitee keeps the marker and /join joins in both clients; the inviter prints nothing. Retail expiry text remains unprovided.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Shout 0x017 line with Attr 0 prints as 'Name : text' (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.20",
+   "evidence": "docs/synthetic-provider-paired-observations-20261201.json; artifacts/survey-c8a2/xe (synthetic provider, not LSB-produced behaviour); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build, --menu-profile baseline; 2026-12-01 survey-c8a2-xe; ref-chat-ctl.png, nat-chat-ctl.png",
+   "reason": "Text, name and order match; colour is scored by 'chat: Tell, shout, party, emote colours' (kuluu-next-iaz9).",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Shout or tell 0x017 with Attr bits 2 and 3 set (0x0C, 0xFC, 0xFE): reference crashes, Kuluu prints the line (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-axig",
+   "evidence": "docs/synthetic-provider-paired-observations-20261201.json; artifacts/survey-c8a2/xe (synthetic provider, not LSB-produced behaviour); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build, --menu-profile baseline; 2026-12-01 survey-c8a2-xe; nat-chat-off.png; four .ips crash reports (git-ignored, artifacts/survey-c8a2/xe/crash)",
+   "reason": "The reference died with the same SIGBUS stack on four injections; Kuluu printed the line. Single bits and 0x06 did not crash the reference. Whether the original client crashes here or the recomp translation reads an invalid guest pointer is unresolved, and whether these bits carry the spam marker is unknown. Decision 2026-12-01 survey-c8a2: the reference dies with SIGBUS (rd32 from f_100e37a0 via f_100fa710) on a synthetic 0x017 with Attr bits 2 and 3 set; Kuluu printing the line is the correct client behaviour, so the crash is a reference defect. Whether the packet is producible by a real server is unknown; kuluu-next-axig keeps the optional upstream report and the spam-flag marker observation.",
+   "identity": "november",
+   "reason_class": "intentional",
+   "question": "Is a client crash on a malformed or marker-bearing 0x017 an original behaviour Kuluu should ignore, or a recomp translation defect to report upstream? Decide after kuluu-next-axig.",
+   "intent": "reference-defect"
   }
  ]
 }
