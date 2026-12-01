@@ -5,13 +5,14 @@
 //! when a bare `/focustarget` clears it, and `Focus targeting can only be
 //! applied to other party members.` in mode 123 for the player or a target
 //! outside the party. While enabled it draws `<name>` in angle brackets at the
-//! lower left, without a window, and `<focust>` expands to the name in text
+//! lower left beside the clock, without a window, and `<focust>` expands to the name in text
 //! (kuluu-next-f6s0.57). Unobserved: focus across zoning, a focus outside
 //! range, and `<focust>` as an action target.
 
 use bevy::prelude::*;
 use kuluu_render::components::InGameEntity;
-use kuluu_render::hud::style::{self, theme};
+use kuluu_render::hud::style::{self, space, theme};
+use kuluu_render::hud::ChatTools;
 use kuluu_render::SceneState;
 
 use super::command_surface::CommandFeedback;
@@ -76,50 +77,62 @@ impl FocusTarget {
 }
 
 #[derive(Component)]
-struct FocusLabelRoot;
-
-#[derive(Component)]
 struct FocusLabelText;
 
-fn spawn_focus_label(mut commands: Commands) {
-    commands
-        .spawn((
-            InGameEntity,
-            FocusLabelRoot,
-            Node {
-                position_type: PositionType::Absolute,
-                left: Val::Percent(16.0),
-                bottom: Val::Percent(7.5),
-                display: Display::None,
-                ..default()
-            },
-        ))
-        .with_children(|p| {
-            style::spawn_outlined(p, Node::default(), FocusLabelText, "", 14.0, theme::TEXT);
+/// The label container: bottom-aligned in the tool row, level with the clock
+/// and clear of the compass and clock column, like the party pick label. The
+/// row stands on the chat log, so the label cannot overlap it.
+fn label_container() -> Node {
+    Node {
+        align_self: AlignSelf::FlexEnd,
+        margin: UiRect {
+            left: space::MARGIN.times(4.0).val(),
+            bottom: space::GUTTER.val(),
+            ..default()
+        },
+        display: Display::None,
+        ..default()
+    }
+}
+
+/// Adds the hidden label to the lower-left tool row when the row appears.
+fn spawn_focus_label(mut commands: Commands, tools: Query<Entity, Added<ChatTools>>) {
+    for row in &tools {
+        commands.entity(row).with_children(|row| {
+            style::spawn_outlined(
+                row,
+                label_container(),
+                FocusLabelText,
+                "",
+                14.0,
+                theme::TEXT,
+            );
         });
+    }
 }
 
 /// Draws `<name>` while focus is enabled.
 fn update_focus_label(
     focus: Res<FocusTarget>,
-    mut roots: Query<&mut Node, With<FocusLabelRoot>>,
-    mut texts: Query<&mut Text, With<FocusLabelText>>,
+    mut texts: Query<(&mut Text, &ChildOf), With<FocusLabelText>>,
+    mut nodes: Query<&mut Node>,
+    added: Query<(), Added<FocusLabelText>>,
 ) {
-    if !focus.is_changed() {
+    if !focus.is_changed() && added.is_empty() {
         return;
     }
     let shown = focus.name().map(|name| format!("<{name}>"));
-    for mut node in &mut roots {
-        node.display = if shown.is_some() {
-            Display::Flex
-        } else {
-            Display::None
-        };
-    }
-    for mut text in &mut texts {
+    for (mut text, parent) in &mut texts {
         let want = shown.clone().unwrap_or_default();
         if text.0 != want {
             text.0 = want;
+        }
+        if let Ok(mut node) = nodes.get_mut(parent.parent()) {
+            node.display = if shown.is_some() {
+                Display::Flex
+            } else {
+                Display::None
+            };
         }
     }
 }
@@ -140,14 +153,13 @@ pub struct FocusTargetPlugin;
 impl Plugin for FocusTargetPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<FocusTarget>()
-            .add_systems(OnEnter(AppPhase::InGame), spawn_focus_label)
             .add_systems(
                 OnExit(AppPhase::InGame),
                 |mut focus: ResMut<FocusTarget>| focus.0 = None,
             )
             .add_systems(
                 Update,
-                (clear_departed_focus, update_focus_label)
+                (clear_departed_focus, spawn_focus_label, update_focus_label)
                     .chain()
                     .after(super::text_input::text_input_system)
                     .run_if(resource_exists::<SceneState>),
@@ -171,6 +183,68 @@ mod tests {
                 log_mode: 123,
                 text: "Focus targeting can only be applied to other party members.".into()
             }
+        );
+    }
+
+    fn app_with_tools() -> (App, Entity) {
+        let mut app = App::new();
+        app.init_resource::<FocusTarget>();
+        app.add_systems(Update, (spawn_focus_label, update_focus_label).chain());
+        let row = app.world_mut().spawn(ChatTools).id();
+        (app, row)
+    }
+
+    fn label(app: &mut App) -> (Entity, Entity) {
+        let world = app.world_mut();
+        let (text, parent) = world
+            .query_filtered::<(Entity, &ChildOf), With<FocusLabelText>>()
+            .single(world)
+            .expect("one label");
+        (text, parent.parent())
+    }
+
+    #[test]
+    fn label_joins_the_chat_tool_row_beside_the_clock() {
+        let (mut app, row) = app_with_tools();
+        app.update();
+        let (_, container) = label(&mut app);
+        let world = app.world();
+        assert_eq!(world.get::<ChildOf>(container).unwrap().parent(), row);
+        let node = world.get::<Node>(container).unwrap();
+        assert_eq!(node.position_type, PositionType::Relative);
+        assert_eq!(node.align_self, AlignSelf::FlexEnd);
+        assert_eq!(node.margin.left, space::MARGIN.times(4.0).val());
+        assert_eq!(node.margin.bottom, space::GUTTER.val());
+    }
+
+    #[test]
+    fn label_shows_only_while_focus_is_set() {
+        let (mut app, _) = app_with_tools();
+        app.update();
+        let (text, container) = label(&mut app);
+        assert_eq!(
+            app.world().get::<Node>(container).unwrap().display,
+            Display::None
+        );
+        app.world_mut()
+            .resource_mut::<FocusTarget>()
+            .apply(FocusChange::Set {
+                id: 5,
+                name: "Ann".into(),
+            });
+        app.update();
+        assert_eq!(app.world().get::<Text>(text).unwrap().0, "<Ann>");
+        assert_eq!(
+            app.world().get::<Node>(container).unwrap().display,
+            Display::Flex
+        );
+        app.world_mut()
+            .resource_mut::<FocusTarget>()
+            .apply(FocusChange::Clear);
+        app.update();
+        assert_eq!(
+            app.world().get::<Node>(container).unwrap().display,
+            Display::None
         );
     }
 
