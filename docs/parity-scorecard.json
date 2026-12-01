@@ -17028,12 +17028,20 @@
   {
    "family": "lobby",
    "scenario": "Character list with several characters: all models stand in the scene and the camera pans to the selected one",
-   "status": "missing",
-   "bead": "kuluu-next-f6s0.32.1",
-   "evidence": "docs/lobby-session-paired-observations-20261128.json case roster-two",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.8",
+   "evidence": "docs/launcher-camera-observations.md; fly09/theme-logout/two-8.png, two-second-reversed.png and second-focused-draw.log; fly09/release-roster-wide.png and release-roster-second.png under reference/xi-on-anything/build/milestone-evidence",
    "identity": "november",
-   "reason": "Reference shows both characters in the field scene, pans the camera to the selection and updates the info block; /logout returns to the title with the cursor on the first character. Kuluu swaps one preview model in a compact list.",
-   "reason_class": "needs-fix"
+   "reason": "Both occupied slots remain in the field scene. Down moves the camera to Launchtwo, leaving Launchone visible beside the new focus."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character selection: sunny afternoon lighting on roster entry",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.8",
+   "evidence": "docs/launcher-camera-observations.md; reference/xi-on-anything/build/milestone-evidence/fly09/theme-logout/two-8.png and release-roster-wide.png",
+   "reason": "Within tolerance: the same two equipped characters appear under the purple afternoon sky. The terrain, face lighting and light direction agree in the wide view.",
+   "identity": "november"
   },
   {
    "family": "lobby",
