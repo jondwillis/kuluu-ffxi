@@ -8,8 +8,10 @@ Implement mode lists two things:
   batches  ready Beads grouped by parent, so one session works one group on one build and fixture.
            Epics and `survey-request` Beads are left out.
 Survey mode lists the ready `survey-request` Beads in the same groups.
+It then lists the open census gaps, grouped by triage fixture group, so one session can trial a group on one fixture.
 
-Groups are ordered by best priority, then by unsettled scorecard rows, then by size.
+Bead groups are ordered by best priority, then by unsettled scorecard rows, then by size.
+Gap groups are ordered by best priority, then by provider reachability, then by size.
 The list is advisory. Claim each Bead with `bd update <id> --claim`; another session may win it.
 """
 
@@ -26,6 +28,8 @@ import parity_scorecard as scorecard  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 SURVEY_LABEL = 'survey-request'
+# Provider reachability from census triage, easiest first. Unknown values sort next and `no-provider` last.
+PROVIDER_ORDER = ('reachable', 'client-local', 'reachable-with-staging', 'synthetic-provider')
 
 
 def ready_beads():
@@ -79,6 +83,41 @@ def batches(beads, unsettled):
     return [(parent, sorted(members, key=bead_key)) for parent, members in sorted(groups.items(), key=group_key)]
 
 
+def provider_rank(gap):
+    triage = gap.get('triage') if isinstance(gap.get('triage'), dict) else {}
+    provider = str(triage.get('provider') or '').split(maxsplit=1)
+    provider = provider[0] if provider else ''
+    if provider == 'no-provider':
+        return len(PROVIDER_ORDER) + 1
+    return PROVIDER_ORDER.index(provider) if provider in PROVIDER_ORDER else len(PROVIDER_ORDER)
+
+
+def gap_priority(gap):
+    try:
+        return int(gap.get('priority'))
+    except (TypeError, ValueError):
+        return 4
+
+
+def gap_batches(gaps, scope=''):
+    """Group open census gaps in scope by fixture group and order the groups for survey work."""
+    groups = collections.defaultdict(list)
+    for gap in scorecard.open_gaps(gaps):
+        owner = str(gap.get('owner_bead') or '')
+        if within({'id': owner}, scope):
+            groups[scorecard.fixture_group(gap)].append(gap)
+
+    def gap_key(gap):
+        return gap_priority(gap), provider_rank(gap), gap['family'], gap['scenario']
+
+    def group_key(item):
+        name, members = item
+        return (min(gap_priority(g) for g in members), min(provider_rank(g) for g in members),
+                -len(members), name)
+
+    return [(name, sorted(members, key=gap_key)) for name, members in sorted(groups.items(), key=group_key)]
+
+
 def unsettled_rows(rows):
     return collections.Counter(
         row['bead'] for row in rows
@@ -119,6 +158,25 @@ def main(argv=None):
             print(f"  P{bead.get('priority', '?')} {bead['id']:24} rows {unsettled[bead['id']]:2}  {bead['title'][:70]}")
         if len(members) > args.limit:
             print(f'  ... {len(members) - args.limit} more: bd ready --parent {parent}')
+
+    if args.mode == 'survey':
+        gaps = json.loads((ROOT / 'docs/feature-census-gaps.json').read_text(encoding='utf-8'))['gaps']
+        grouped = gap_batches(gaps, args.parent)
+        count = sum(len(members) for _, members in grouped)
+        print(f'Open census gaps: {count} in {len(grouped)} fixture groups '
+              '(totals: python3 scripts/parity_scorecard.py --check-census --summary)')
+        for name, members in grouped[:args.batches]:
+            providers = collections.Counter(
+                str((g.get('triage') or {}).get('provider') or 'unknown').split()[0] for g in members)
+            print(f"Gap group {name}: {len(members)} open; "
+                  + ', '.join(f'{p} {n}' for p, n in providers.most_common()))
+            for gap in members[:args.limit]:
+                label = f"{gap['family']}: {gap['scenario']}"
+                print(f"  P{gap_priority(gap)} {str(gap.get('owner_bead')):24} {label[:80]}")
+            if len(members) > args.limit:
+                print(f'  ... {len(members) - args.limit} more: next_batch.py --mode survey --limit {len(members)}')
+        if len(grouped) > args.batches:
+            print(f'... {len(grouped) - args.batches} more gap groups: next_batch.py --mode survey --batches {len(grouped)}')
     return 0
 
 

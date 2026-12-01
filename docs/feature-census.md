@@ -50,6 +50,9 @@ The [visited-zone register](feature-census-zone-visits.json) counts an area when
 
 Run `python3 scripts/parity_scorecard.py --check-census` before calling Survey complete.
 It checks the known gap register against the parity scorecard and the Beads tracker.
+`ERROR` lines are register defects. Open gaps are remaining survey work and are counted by family and fixture group.
+The closing `SUMMARY` block holds the totals and the result. `--summary` prints only that block.
+`python3 scripts/next_batch.py --mode survey` lists the open gaps as fixture-group batches.
 Use the discovery audit below to find missing candidates and reconcile their coverage.
 
 Each gap needs a known `owner_bead` and a resolved disposition:

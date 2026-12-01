@@ -76,9 +76,18 @@ class CensusTests(unittest.TestCase):
         rows = [row(), row(scenario='pending', status='unverified')]
         return SCORECARD['census_errors']([gap], rows, {'coverage': 'open'})
 
-    def test_open_gap_blocks_completion_even_with_an_owner_and_row(self):
-        self.assertIn('unresolved census gap', self.errors(state='open')[0])
-        self.assertIn('unresolved census gap', self.errors(state='partly scored')[0])
+    def test_open_gaps_are_worklist_entries_not_register_errors(self):
+        self.assertEqual(self.errors(state='open'), [])
+        gaps = [{'family': 'f', 'scenario': name, 'state': state} for name, state in
+                [('a', 'open 2026-11-27'), ('b', 'partly scored'), ('c', 'scored'), ('d', 'excluded'), ('e', '')]]
+        self.assertEqual([g['scenario'] for g in SCORECARD['open_gaps'](gaps)], ['a', 'b', 'e'])
+
+    def test_an_open_gap_still_needs_a_known_owner(self):
+        self.assertIn('no known owning Bead', self.errors(state='open', owner_bead='gone')[0])
+
+    def test_fixture_group_comes_from_triage(self):
+        self.assertEqual(SCORECARD['fixture_group']({'triage': {'fixture_group': 'two-client'}}), 'two-client')
+        self.assertEqual(SCORECARD['fixture_group']({'triage': 'free text'}), '(no fixture group)')
 
     def test_scored_gap_needs_exact_or_explicit_coverage(self):
         self.assertEqual(self.errors(state='scored 2026-11-15'), [])
