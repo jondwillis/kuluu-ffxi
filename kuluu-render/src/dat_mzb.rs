@@ -3261,13 +3261,7 @@ pub fn main_zone_floor_ready(
 /// and then hands the device whichever of the h/m/l variants the squared distance
 /// falls into.
 pub fn select_zone_mmb_lod(
-    camera_q: Query<
-        &GlobalTransform,
-        Or<(
-            With<crate::camera::OperatorCamera>,
-            With<crate::weather::ZoneViewCamera>,
-        )>,
-    >,
+    camera_q: Query<&GlobalTransform, With<crate::weather::ZoneViewCamera>>,
     active: Res<crate::sub_area_activation::SubAreaActivation>,
     draw: Res<DrawDistance>,
     settings: Res<crate::graphics::GraphicsSettings>,

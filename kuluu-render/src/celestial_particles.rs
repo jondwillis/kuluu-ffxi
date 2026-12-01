@@ -305,7 +305,7 @@ fn weight_celestial_sets(
 fn track_celestial_bodies(
     sky: Res<VanaSky>,
     vana_clock: Res<crate::vana_time::VanaClock>,
-    cam: Query<&GlobalTransform, With<crate::camera::OperatorCamera>>,
+    cam: Query<&GlobalTransform, With<crate::weather::ZoneViewCamera>>,
     mut sim: ResMut<ParticleSimulator>,
 ) {
     let day = vana_day_index(&vana_clock);

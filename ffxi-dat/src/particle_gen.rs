@@ -755,8 +755,9 @@ pub struct ParticleGeneratorDef {
     pub position_y_track: Option<[u8; 4]>,
     pub position_z_track: Option<[u8; 4]>,
     // sec2 0x33..0x37 KeyFrameValueSetup (Weight Mesh[0..4]): the weighted-mesh blend-weight
-    // tracks, read back by the section-3 ProgressValueUpdater 0x1E..0x22. Parsed but not
-    // applied until the weighted-mesh draw path lands.
+    // tracks sampled by section-three opcodes 0x1E through 0x22.
+    pub weight_flags: [u32; WEIGHTED_MESH_WEIGHTS],
+    pub weight_updaters: [bool; WEIGHTED_MESH_WEIGHTS],
     pub weighted_mesh_weight_tracks: [Option<[u8; 4]>; WEIGHTED_MESH_WEIGHTS],
     // sec2 0x24/0x25/0x26 KeyFrameValueSetup (rotation x/y/z), kept only for the axes whose
     // section-3 0x12/0x13/0x14 updater is present. FFXiMain.dll reference-november: the
@@ -1098,13 +1099,8 @@ pub struct ParticleGeneratorDef {
     // parent's tex-coord translate.
     pub parent_tex_coord: bool,
 
-    // sec2 0x54 PointListPositionSetup: [in-mem ptr, keyframe DAT id, expect zero, in-mem
-    // ptr, point list DAT id] — the spline a particle follows, the keyframe id remapping
-    // its progress and zero when the raw progress drives it (research/xim
-    // ParticleInitializers.kt PointListPositionSetup; retail's ElemGenerate case 0x54
-    // offsets the first emitted elem by the spline's start point, a shared allocation slot
-    // zeroing the delta for later elems). Parsed but not applied until the sec3 0x34
-    // PointListPositionUpdater lands.
+    // The optional progress track and point list bound by section two, opcode 0x54.
+    pub point_list_updater: bool,
     pub point_list_position: Option<([u8; 4], [u8; 4])>,
 
     // sec2 0x51 KeyFrameValueSetup (velocity.y): the 0x27/0x28/0x29 track shape bound to
@@ -1403,6 +1399,8 @@ pub(crate) struct GeneratorSections {
     pub(crate) position_x_track: Option<[u8; 4]>,
     pub(crate) position_y_track: Option<[u8; 4]>,
     pub(crate) position_z_track: Option<[u8; 4]>,
+    pub(crate) weight_flags: [u32; WEIGHTED_MESH_WEIGHTS],
+    pub(crate) weight_updaters: [bool; WEIGHTED_MESH_WEIGHTS],
     pub(crate) weighted_mesh_weight_tracks: [Option<[u8; 4]>; WEIGHTED_MESH_WEIGHTS],
     pub(crate) rotation_tracks: [Option<[u8; 4]>; 3],
     pub(crate) scale_x_track: Option<[u8; 4]>,
@@ -1478,6 +1476,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) parent_rotate_2: bool,
     pub(crate) batching_setup: bool,
     pub(crate) parent_tex_coord: bool,
+    pub(crate) point_list_updater: bool,
     pub(crate) point_list_position: Option<([u8; 4], [u8; 4])>,
     pub(crate) velocity_y_track: Option<[u8; 4]>,
     pub(crate) specular_rot_x_track: Option<[u8; 4]>,
@@ -1592,6 +1591,8 @@ impl ParticleGeneratorDef {
             position_x_track: s.position_x_track,
             position_y_track: s.position_y_track,
             position_z_track: s.position_z_track,
+            weight_flags: s.weight_flags,
+            weight_updaters: s.weight_updaters,
             weighted_mesh_weight_tracks: s.weighted_mesh_weight_tracks,
             rotation_tracks: s.rotation_tracks,
             scale_x_track: s.scale_x_track,
@@ -1668,6 +1669,7 @@ impl ParticleGeneratorDef {
             parent_rotate_2: s.parent_rotate_2,
             batching_setup: s.batching_setup,
             parent_tex_coord: s.parent_tex_coord,
+            point_list_updater: s.point_list_updater,
             point_list_position: s.point_list_position,
             velocity_y_track: s.velocity_y_track,
             specular_rot_x_track: s.specular_rot_x_track,
@@ -1779,6 +1781,8 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut position_x_track = None;
     let mut position_y_track = None;
     let mut position_z_track = None;
+    let mut weight_flags = [0; WEIGHTED_MESH_WEIGHTS];
+    let mut weight_updaters = [false; WEIGHTED_MESH_WEIGHTS];
     let mut weighted_mesh_weight_tracks: [Option<[u8; 4]>; WEIGHTED_MESH_WEIGHTS] =
         [None; WEIGHTED_MESH_WEIGHTS];
     let mut tod_volume_track = None;
@@ -2090,9 +2094,11 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             SEC2_OPCODE_WEIGHTED_MESH_WEIGHT_FIRST..=SEC2_OPCODE_WEIGHTED_MESH_WEIGHT_LAST
                 if payload + 8 <= body.len() =>
             {
-                weighted_mesh_weight_tracks
-                    [(opcode - SEC2_OPCODE_WEIGHTED_MESH_WEIGHT_FIRST) as usize] =
-                    track_id(body, payload + 4);
+                let slot = (opcode - SEC2_OPCODE_WEIGHTED_MESH_WEIGHT_FIRST) as usize;
+                weighted_mesh_weight_tracks[slot] = track_id(body, payload + 4);
+                if size_words >= 4 {
+                    weight_flags[slot] = u32_le(body, payload + 8);
+                }
             }
             0x30 if payload + 4 <= body.len() => sort_offset = f32_le(body, payload),
             // research/xim ParticleInitializers.kt RelativeVelocityVarianceSetup: the
@@ -2397,6 +2403,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut rotation_updater = false;
     let mut rotation_track_applied = [false; 3];
     let mut position_updater = false;
+    let mut point_list_updater = false;
     let mut rumble_falloff = None;
     let mut draw_distance_near = None;
     let mut draw_distance_far = None;
@@ -2580,11 +2587,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                     velocity_rotation_updater = true;
                 }
                 SEC3_OPCODE_WEATHER_WEIGHT => weather_weighted = true,
-                // research/xim ParticleUpdaters.kt PointListPositionUpdater: no payload
-                // samples the SEC2_OPCODE_POINT_LIST_POSITION spline at the particle's
-                // progress and copies it to the position. The engine has no point-list
-                // spline runtime, so the block arms nothing and only consumes.
-                SEC3_OPCODE_POINT_LIST_POSITION => {}
+                SEC3_OPCODE_POINT_LIST_POSITION => point_list_updater = true,
                 // research/xim ParticleUpdaters.kt VelocityRotator: the rotateAmount
                 // added to the velocity rotation * (0.5 * dt) per frame (particle_sim.rs).
                 SEC3_OPCODE_VELOCITY_ROTATOR if payload + 12 <= body.len() => {
@@ -2620,11 +2623,10 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                 // life progress, which particle_draw already does from def.alpha_track, so
                 // the block arms nothing and only consumes.
                 SEC3_OPCODE_ALPHA_UPDATER => {}
-                // research/xim ParticleGeneratorParser.kt sec3Handler — weighted-mesh weight
-                // appliers: no payload, they sample the sec2 0x33..0x37 tracks. The engine does
-                // not model the weighted-mesh draw path, so the blocks arm nothing and only
-                // consume.
-                SEC3_OPCODE_WEIGHTED_MESH_WEIGHT_FIRST..=SEC3_OPCODE_WEIGHTED_MESH_WEIGHT_LAST => {}
+                SEC3_OPCODE_WEIGHTED_MESH_WEIGHT_FIRST..=SEC3_OPCODE_WEIGHTED_MESH_WEIGHT_LAST => {
+                    weight_updaters[(opcode - SEC3_OPCODE_WEIGHTED_MESH_WEIGHT_FIRST) as usize] =
+                        true;
+                }
                 // research/xim ParticleUpdaters.kt DayOfWeekColorUpdater: the zero u32
                 // is at payload+0, then 8 RGBA quads (u8x4, 0..=255).
                 0x4E if payload + 4 + 4 * DAYS_OF_WEEK <= body.len() => {
@@ -2858,6 +2860,8 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             position_x_track,
             position_y_track,
             position_z_track,
+            weight_flags,
+            weight_updaters,
             weighted_mesh_weight_tracks,
             tod_volume_track,
             rotation_tracks,
@@ -2940,6 +2944,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             parent_rotate_2,
             batching_setup,
             parent_tex_coord,
+            point_list_updater,
             point_list_position,
             velocity_y_track,
             specular_rot_x_track,
@@ -5086,12 +5091,8 @@ mod tests {
         );
     }
 
-    // sec3 0x34 PointListPositionUpdater: no payload — samples the sec2 0x54 point-list
-    // spline at the particle's progress and copies it to the position; the engine has no
-    // point-list spline runtime (research/xim ParticleUpdaters.kt
-    // PointListPositionUpdater), paired with the sec2 0x54 setup.
     #[test]
-    fn point_list_position_updater_consumes_the_block_without_state() {
+    fn point_list_position_updater_arms_the_path() {
         let setup = setup_with_link(LinkedDataKind::STATIC_MESH);
         let mut sec2 = setup.clone();
         sec2.extend(op(OPCODE_END, 0, &[]));
@@ -5103,11 +5104,12 @@ mod tests {
         body.extend_from_slice(&op(OPCODE_END, 0, &[]));
 
         let mut outcomes: Vec<(GeneratorSection, u8, GeneratorOpcodeOutcome)> = Vec::new();
-        ParticleGeneratorDef::parse_reporting(&body, &mut |s, op, o| {
+        let def = ParticleGeneratorDef::parse_reporting(&body, &mut |s, op, o| {
             outcomes.push((s, op, o));
         })
         .unwrap()
         .unwrap();
+        assert!(def.point_list_updater);
         assert!(
             outcomes.iter().any(|(s, o, outcome)| {
                 *s == GeneratorSection::Updaters

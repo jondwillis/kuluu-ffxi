@@ -239,7 +239,7 @@ mod tests {
             assert!(matches!(
                 cache.table(asset.file_id),
                 Err(JournalMetadataUnavailable::Resource(
-                    JournalMetadataError::WrongResource { .. }
+                    JournalMetadataError::InvalidTable
                 ))
             ));
         }

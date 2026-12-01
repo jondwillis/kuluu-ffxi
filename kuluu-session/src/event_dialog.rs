@@ -2396,8 +2396,8 @@ impl ItemWording {
     }
 
     /// The title of mission `mission_id` in mission group `group`, read from
-    /// the install on first use. A group whose resource is not the observed
-    /// one stays unresolved.
+    /// the install on first use. A group whose resource fails to decode stays
+    /// unresolved.
     fn mission_title(&self, group: u8, mission_id: u32) -> Option<&str> {
         self.missions
             .get_or_init(|| {

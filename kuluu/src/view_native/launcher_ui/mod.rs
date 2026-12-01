@@ -938,7 +938,6 @@ pub(crate) fn register(
         async_work::poll_auth_system.run_if(in_state(LauncherState::AuthInFlight)),
     );
 
-    app.add_observer(char_preview::tag_preview_meshes);
     app.add_systems(
         OnEnter(LauncherState::CharList),
         (char_list::spawn_char_list_ui, char_preview::spawn_preview).chain(),
@@ -959,10 +958,8 @@ pub(crate) fn register(
             char_list::keyboard_nav_system,
             char_list::sync_cursor_to_focus_system
                 .after(char_list::keyboard_nav_system)
-                .before(char_list::redraw_char_list_system)
-                .before(char_preview::refresh_preview_on_cursor_change),
+                .before(char_list::redraw_char_list_system),
             char_list::redraw_char_list_system,
-            char_preview::refresh_preview_on_cursor_change,
             char_preview::poll_pending_preview,
         )
             .run_if(in_state(LauncherState::CharList)),
@@ -973,9 +970,7 @@ pub(crate) fn register(
         (
             char_preview::drive_preview_pose,
             kuluu_render::ffxi_actor_render::tick_ffxi_render_actors,
-            char_preview::ensure_preview_render_layer,
-            char_preview::relight_preview_actor
-                .after(kuluu_render::ffxi_actor_render::update_ffxi_render_actor_lighting),
+            char_preview::seat_actors,
         )
             .chain()
             .run_if(in_state(LauncherState::CharList)),
@@ -1145,7 +1140,11 @@ pub(crate) fn register(
 }
 
 fn spawn_launcher_camera(mut commands: Commands) {
-    commands.spawn((Camera2d, LauncherCamera));
+    commands.spawn((
+        Camera2d,
+        super::launcher_backdrop::overlay_camera(0),
+        LauncherCamera,
+    ));
 }
 
 fn despawn_launcher_camera(mut commands: Commands, q: Query<Entity, With<LauncherCamera>>) {

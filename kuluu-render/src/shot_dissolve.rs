@@ -18,15 +18,22 @@
 //! the last frame of the outgoing shot whichever frame the camera cut lands on. Retail holds
 //! a half-size copy; Kuluu holds a full-size one.
 //!
-//! Lifecycle: a dissolve starts only while [`CutsceneMode::active`], and the tick clears it
-//! when the event ends, aborts, zones or disconnects (each of those ends the mode). The
-//! render pass stops copying when no event runs.
+//! Events and launcher scenes select their own camera and clock. The pass holds frames
+//! only for the selected camera while one of those owners is active.
 
 use bevy::prelude::*;
 
 use crate::cutscene::{CutsceneMode, CutsceneSet};
 use crate::scheduler_runtime::{SchedulerStageEvent, ROUTINE_FPS};
 use ffxi_dat::scheduler::StageKind;
+
+/// A scene camera supplies dissolve progress from its scheduler clock.
+#[derive(Resource, Debug, Clone, Copy, PartialEq)]
+pub struct SceneCameraDissolve {
+    pub camera: Entity,
+    pub alpha: f32,
+    pub feedback_alpha: f32,
+}
 
 /// The running dissolve, in seconds of the routine clock.
 #[derive(Resource, Debug, Default, Clone, Copy, PartialEq)]
@@ -159,7 +166,7 @@ mod render {
     use bevy::render::view::{ExtractedView, ViewTarget};
     use bevy::render::{Extract, RenderApp, RenderStartup};
 
-    use super::ShotDissolve;
+    use super::{SceneCameraDissolve, ShotDissolve};
     use crate::camera::OperatorCamera;
     use crate::cutscene::CutsceneMode;
     use crate::processed_frame_order::{configure_processed_frame_order, ProcessedFramePass};
@@ -194,6 +201,7 @@ mod render {
         /// An event runs, so finished frames are held for a dissolve.
         hold_frames: bool,
         alpha: f32,
+        feedback_alpha: f32,
     }
 
     fn extract_shot_dissolve(
@@ -201,7 +209,16 @@ mod render {
         dissolve: Extract<Option<Res<ShotDissolve>>>,
         mode: Extract<Option<Res<CutsceneMode>>>,
         operator_cameras: Extract<Query<Entity, With<OperatorCamera>>>,
+        scene: Extract<Option<Res<SceneCameraDissolve>>>,
     ) {
+        if let Some(scene) = scene.as_ref() {
+            data.operator_cam = Some(scene.camera);
+            data.hold_frames = true;
+            data.alpha = scene.alpha;
+            data.feedback_alpha = scene.feedback_alpha;
+            return;
+        }
+        data.feedback_alpha = 0.0;
         data.operator_cam = operator_cameras.iter().next();
         data.hold_frames = mode.as_ref().is_some_and(|mode| mode.active);
         data.alpha = dissolve.as_ref().map_or(0.0, |dissolve| dissolve.alpha());
@@ -212,8 +229,10 @@ mod render {
         shader: Handle<Shader>,
         bgl: BindGroupLayoutDescriptor,
         uniform: UniformBuffer<DissolveUniform>,
+        feedback_uniform: UniformBuffer<DissolveUniform>,
+        feedback: Option<TextureView>,
         held: Option<(Texture, TextureView)>,
-        held_key: Option<(u32, u32, TextureFormat)>,
+        held_key: Option<(Entity, u32, u32, TextureFormat)>,
         /// The held texture contains a finished frame of the current view size.
         held_valid: bool,
         /// The copy and blend pipelines for the view format they were queued for.
@@ -226,44 +245,53 @@ mod render {
     impl DissolvePassGpu {
         /// Keeps the held texture at the view's size and format. A rebuilt texture holds
         /// no frame yet.
-        fn ensure_held(&mut self, device: &RenderDevice, size: Extent3d, format: TextureFormat) {
-            let key = (size.width, size.height, format);
+        fn ensure_held(
+            &mut self,
+            device: &RenderDevice,
+            camera: Entity,
+            size: Extent3d,
+            format: TextureFormat,
+        ) {
+            let key = (camera, size.width, size.height, format);
             if self.held_key == Some(key) && self.held.is_some() {
                 return;
             }
             if let Some((old, _)) = self.held.take() {
                 old.destroy();
             }
-            let texture = device.create_texture(&TextureDescriptor {
-                label: Some("shot_dissolve_held"),
-                size: Extent3d {
-                    width: size.width.max(1),
-                    height: size.height.max(1),
-                    depth_or_array_layers: 1,
-                },
-                mip_level_count: 1,
-                sample_count: 1,
-                dimension: TextureDimension::D2,
-                format,
-                usage: TextureUsages::RENDER_ATTACHMENT | TextureUsages::TEXTURE_BINDING,
-                view_formats: &[],
-            });
-            let view = texture.create_view(&TextureViewDescriptor {
-                label: Some("shot_dissolve_held_view"),
-                ..Default::default()
-            });
+            self.feedback = None;
+            let texture = history_texture(device, size, format);
+            let view = texture.create_view(&TextureViewDescriptor::default());
             self.held = Some((texture, view));
             self.held_key = Some(key);
             self.held_valid = false;
         }
 
         fn release_held(&mut self) {
+            self.feedback = None;
             if let Some((old, _)) = self.held.take() {
                 old.destroy();
             }
             self.held_key = None;
             self.held_valid = false;
         }
+    }
+
+    fn history_texture(device: &RenderDevice, size: Extent3d, format: TextureFormat) -> Texture {
+        device.create_texture(&TextureDescriptor {
+            label: Some("shot_dissolve_held"),
+            size: Extent3d {
+                width: size.width.max(1),
+                height: size.height.max(1),
+                depth_or_array_layers: 1,
+            },
+            mip_level_count: 1,
+            sample_count: 1,
+            dimension: TextureDimension::D2,
+            format,
+            usage: TextureUsages::RENDER_ATTACHMENT | TextureUsages::TEXTURE_BINDING,
+            view_formats: &[],
+        })
     }
 
     fn init_shot_dissolve_gpu(mut commands: Commands, asset_server: Res<AssetServer>) {
@@ -280,6 +308,8 @@ mod render {
                 ),
             ),
             uniform: UniformBuffer::default(),
+            feedback_uniform: UniformBuffer::default(),
+            feedback: None,
             held: None,
             held_key: None,
             held_valid: false,
@@ -353,6 +383,7 @@ mod render {
     ) {
         let (ev, target) = view.into_inner();
         let Some(operator_cam) = data.operator_cam else {
+            gpu.release_held();
             return;
         };
         if ev.retained_view_entity.main_entity.id() != operator_cam
@@ -367,7 +398,7 @@ mod render {
         }
 
         let format = target.main_texture_format();
-        gpu.ensure_held(&device, target.main_texture().size(), format);
+        gpu.ensure_held(&device, operator_cam, target.main_texture().size(), format);
         if gpu.pipelines.is_none_or(|(f, _)| f != format) {
             let copy_id =
                 pipeline_cache.queue_render_pipeline(pipeline_descriptor(&gpu, format, false));
@@ -383,70 +414,100 @@ mod render {
             return;
         };
 
+        let feedback_active = data.feedback_alpha > 0.0;
+        let previous_feedback = gpu.feedback.clone();
+        if feedback_active {
+            if previous_feedback.is_none() {
+                let texture = history_texture(&device, target.main_texture().size(), format);
+                gpu.feedback = Some(texture.create_view(&TextureViewDescriptor::default()));
+            }
+        } else {
+            gpu.feedback = None;
+        }
         gpu.uniform.set(DissolveUniform {
-            alpha: Vec4::new(data.alpha, 0.0, 0.0, 0.0),
+            alpha: Vec4::splat(data.alpha),
         });
         gpu.uniform.write_buffer(&device, &queue);
-        let Some(uniform_binding) = gpu.uniform.binding() else {
+        if feedback_active {
+            gpu.feedback_uniform.set(DissolveUniform {
+                alpha: Vec4::splat(data.feedback_alpha),
+            });
+            gpu.feedback_uniform.write_buffer(&device, &queue);
+        }
+        let Some(uniform) = gpu.uniform.binding() else {
             return;
         };
-        let Some((_, held_view)) = gpu.held.clone() else {
+        let Some((_, held)) = &gpu.held else {
             return;
         };
         let bgl = pipeline_cache.get_bind_group_layout(&gpu.bgl);
-
-        if blending {
-            // A dissolve that starts before any frame was held has nothing to show.
-            if !gpu.held_valid {
-                return;
-            }
-            let bind_group = device.create_bind_group(
-                "shot_dissolve_blend",
+        let mut draw = |source: &TextureView, dest, bind, pipeline, label| {
+            let group = device.create_bind_group(
+                label,
                 &bgl,
-                &BindGroupEntries::sequential((&held_view, uniform_binding)),
+                &BindGroupEntries::sequential((source, bind)),
             );
             let mut pass = ctx.begin_tracked_render_pass(RenderPassDescriptor {
-                label: Some("shot_dissolve_blend"),
-                color_attachments: &[Some(target.get_unsampled_color_attachment())],
+                label: Some(label),
+                color_attachments: &[Some(dest)],
                 depth_stencil_attachment: None,
                 timestamp_writes: None,
                 occlusion_query_set: None,
                 multiview_mask: None,
             });
-            pass.set_render_pipeline(blend_pipeline);
-            pass.set_bind_group(0, &bind_group, &[]);
+            pass.set_render_pipeline(pipeline);
+            pass.set_bind_group(0, &group, &[]);
             pass.draw(0..3, 0..1);
-            return;
+        };
+        let attachment = |view| RenderPassColorAttachment {
+            view,
+            depth_slice: None,
+            resolve_target: None,
+            ops: Operations {
+                load: LoadOp::Clear(Default::default()),
+                store: StoreOp::Store,
+            },
+        };
+        if blending && gpu.held_valid {
+            draw(
+                held,
+                target.get_unsampled_color_attachment(),
+                uniform.clone(),
+                blend_pipeline,
+                "shot_dissolve_blend",
+            );
         }
-
-        let bind_group = device.create_bind_group(
-            "shot_dissolve_copy",
-            &bgl,
-            &BindGroupEntries::sequential((target.main_texture_view(), uniform_binding)),
-        );
-        {
-            let mut pass = ctx.begin_tracked_render_pass(RenderPassDescriptor {
-                label: Some("shot_dissolve_copy"),
-                color_attachments: &[Some(RenderPassColorAttachment {
-                    view: &held_view,
-                    depth_slice: None,
-                    resolve_target: None,
-                    ops: Operations {
-                        // Every texel is overwritten; the clear value is never seen.
-                        load: LoadOp::Clear(Default::default()),
-                        store: StoreOp::Store,
-                    },
-                })],
-                depth_stencil_attachment: None,
-                timestamp_writes: None,
-                occlusion_query_set: None,
-                multiview_mask: None,
-            });
-            pass.set_render_pipeline(copy_pipeline);
-            pass.set_bind_group(0, &bind_group, &[]);
-            pass.draw(0..3, 0..1);
+        if let Some(feedback) = &gpu.feedback {
+            if let (Some(previous), Some(binding)) =
+                (&previous_feedback, gpu.feedback_uniform.binding())
+            {
+                draw(
+                    previous,
+                    target.get_unsampled_color_attachment(),
+                    binding,
+                    blend_pipeline,
+                    "title_feedback_blend",
+                );
+            }
+            // Feedback retains the composite every frame, including frames inside a shot dissolve.
+            draw(
+                target.main_texture_view(),
+                attachment(feedback),
+                uniform.clone(),
+                copy_pipeline,
+                "title_feedback_copy",
+            );
         }
-        gpu.held_valid = true;
+        if !blending {
+            draw(
+                target.main_texture_view(),
+                attachment(held),
+                uniform,
+                copy_pipeline,
+                "shot_dissolve_copy",
+            );
+            gpu.held_valid = true;
+        }
     }
 }
 

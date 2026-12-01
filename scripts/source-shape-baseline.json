@@ -272,7 +272,7 @@
   "inline_color_srgb": {
    "description": "Color::srgb and Color::srgba calls",
    "crates": {
-    "kuluu": 111,
+    "kuluu": 109,
     "kuluu-render": 231
    },
    "files": {
@@ -321,14 +321,12 @@
     "kuluu-render/tests/nameplate_capture.rs": 3,
     "kuluu/examples/zone-render-capture.rs": 1,
     "kuluu/src/view_native/camera_collision.rs": 5,
-    "kuluu/src/view_native/launcher_backdrop.rs": 1,
     "kuluu/src/view_native/launcher_ui/account_create.rs": 4,
     "kuluu/src/view_native/launcher_ui/async_work.rs": 15,
     "kuluu/src/view_native/launcher_ui/brand.rs": 1,
     "kuluu/src/view_native/launcher_ui/change_password.rs": 2,
     "kuluu/src/view_native/launcher_ui/char_create.rs": 4,
     "kuluu/src/view_native/launcher_ui/char_create_preview.rs": 1,
-    "kuluu/src/view_native/launcher_ui/char_preview.rs": 1,
     "kuluu/src/view_native/launcher_ui/common.rs": 9,
     "kuluu/src/view_native/launcher_ui/dat_setup.rs": 10,
     "kuluu/src/view_native/launcher_ui/footer.rs": 1,

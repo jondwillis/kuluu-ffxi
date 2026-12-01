@@ -174,6 +174,7 @@ pub struct FfxiInstance {
     /// do not scale it. The gain carries the composite quad's MODULATE2X doubling of its
     /// vertex alpha.
     pub composite_gain: f32,
+    pub light_multiplier: f32,
 }
 
 impl Default for FfxiInstance {
@@ -187,6 +188,7 @@ impl Default for FfxiInstance {
             texture_alpha_test: 1.0,
             ambient_from_material: 0.0,
             composite_gain: 0.0,
+            light_multiplier: 1.0,
         }
     }
 }
@@ -1514,13 +1516,21 @@ mod tests {
     }
 
     // CPU mirror of skinned_ffxi.wesl `faithful_lit`; `faithful_lit_mirror_matches_shader` pins it.
-    fn faithful_lit(ambient: Vec3, light: Vec3, color: Vec3, ambient_from_material: bool) -> Vec3 {
+    fn faithful_lit(
+        ambient: Vec3,
+        light: Vec3,
+        color: Vec3,
+        ambient_from_material: bool,
+        light_multiplier: f32,
+    ) -> Vec3 {
         let ambient_material = if ambient_from_material {
             Vec3::ONE
         } else {
             color
         };
-        (ambient * ambient_material + light * color).clamp(Vec3::ZERO, Vec3::ONE)
+        ((ambient * light_multiplier).clamp(Vec3::ZERO, Vec3::ONE) * ambient_material
+            + light * light_multiplier * color)
+            .clamp(Vec3::ZERO, Vec3::ONE)
     }
 
     #[test]
@@ -1529,7 +1539,7 @@ mod tests {
         assert!(src.contains(
             "let ambient_material = select(color, vec3<f32>(1.0), ambient_from_material > 0.5);"
         ));
-        assert!(src.contains("return saturate(ambient * ambient_material + light * color);"));
+        assert!(src.contains("return saturate(saturate(ambient * light_multiplier) * ambient_material + light * light_multiplier * color);"));
         // Both faithful paths (vertex and shadow receive) route through the helper.
         assert_eq!(src.matches("faithful_lit(\n").count(), 2);
         assert!(src.contains("instances[inst].ambient_from_material,"));
@@ -1544,16 +1554,16 @@ mod tests {
         let ambient = Vec3::new(0.443, 0.404, 0.388);
         let sun = Vec3::new(1.065, 0.935, 0.700);
 
-        let backlit = faithful_lit(ambient, Vec3::ZERO, stand_in, true);
+        let backlit = faithful_lit(ambient, Vec3::ZERO, stand_in, true, 1.0);
         assert!(backlit.abs_diff_eq(ambient, 1e-6), "{backlit}");
 
         let n_dot_l = 0.217;
-        let lit = faithful_lit(ambient, sun * n_dot_l, stand_in, true);
+        let lit = faithful_lit(ambient, sun * n_dot_l, stand_in, true, 1.0);
         let want = ambient + sun * n_dot_l * 0.5;
         assert!(lit.abs_diff_eq(want, 2e-3), "{lit} vs {want}");
 
         assert_eq!(
-            faithful_lit(Vec3::ONE, sun, stand_in, true),
+            faithful_lit(Vec3::ONE, sun, stand_in, true, 1.0),
             Vec3::ONE,
             "the lit colour saturates before the texture stage"
         );
@@ -1564,13 +1574,26 @@ mod tests {
         let color = Vec3::new(0.8, 0.4, 0.2);
         let ambient = Vec3::splat(0.5);
         let light = Vec3::splat(0.25);
-        let lit = faithful_lit(ambient, light, color, false);
+        let lit = faithful_lit(ambient, light, color, false, 1.0);
         assert!(lit.abs_diff_eq((ambient + light) * color, 1e-6), "{lit}");
+    }
+
+    #[test]
+    fn section_gain_clamps_ambient_before_material_modulation() {
+        let lit = faithful_lit(
+            Vec3::splat(0.75),
+            Vec3::splat(0.25),
+            Vec3::splat(0.5),
+            false,
+            1.6,
+        );
+        assert!(lit.abs_diff_eq(Vec3::splat(0.7), 1e-6));
     }
 
     #[test]
     fn instances_default_to_vertex_colour_ambient() {
         assert_eq!(FfxiInstance::default().ambient_from_material, 0.0);
+        assert_eq!(FfxiInstance::default().light_multiplier, 1.0);
     }
 
     #[test]
