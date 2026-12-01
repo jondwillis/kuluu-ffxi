@@ -1,0 +1,16 @@
+--- a/runtime/portable/dsound.c
++++ b/runtime/portable/dsound.c
+@@ -627,6 +627,13 @@
+     Buf* b = buf(ARG(0));
+     if (b)
+     {
++        static int log_on = -1;
++        if (log_on < 0)
++            log_on = env_on("FFXI_SOUND_LOG");
++        /* FFXI_SOUND_LOG=1: each volume change, in hundredths of a decibel (no hash: fades call this often) */
++        if (log_on && b->volume != v)
++            rt_log("[sound] t=%llu volume buf=%d%s playing=%d vol=%d\n", (unsigned long long)plat_wall_ms(),
++                   (int)(b - g_bufs), b->primary ? " primary" : "", b->playing, v);
+         b->volume = v;
+         update_gain(b);
+         if (b->primary)

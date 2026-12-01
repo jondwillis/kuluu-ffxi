@@ -39,3 +39,16 @@ Select the corrected checkout explicitly with `scripts/run-reference.py --refere
 Preserve the default application and pinned checkout.
 
 Verification identities and runtime evidence appear in `docs/reference-addon-shutdown-verification.json`.
+
+## Silent sound log
+
+`silent-sound-diagnostics.patch` (sha256 `2d842690...e82a73ae`; see `silent-sound-diagnostics.json`) adds two opt-in switches.
+`FFXI_NULL_AUDIO=1` runs the DirectSound mixer into a null sink, so no output device opens.
+`FFXI_SOUND_LOG=1` logs `[sound] t=<epoch ms> open <file>.bgw|.spw handle=...` and buffer `play`/`stop` lines with an FNV-1a hash.
+`silent-sound-volume-log.patch` applies on top. It logs each buffer volume change: `[sound] t=<ms> volume buf=<n> playing=<0|1> vol=<hundredths of dB>`.
+
+Apply both patches in order in an isolated clone of the pin, for example `/Volumes/Kuluu/src/xi-ref-audio`.
+Copy `build/` and `generated/` from the submodule, then run `build/venv/bin/python tools/build_posix.py app --game <install>`.
+Launch with `FFXI_SOUND_LOG=1 scripts/run-reference.py --reference-root <clone> --silent-audio`.
+The launcher requires the line `dsound: null audio sink (FFXI_NULL_AUDIO=1)` before it reports the sink as verified.
+Music streams reopen the `.bgw` file about every 280 ms; sound-effect buffers are streaming rings, so identify sounds by file opens, not hashes.
