@@ -230,6 +230,8 @@ const LOCKED_BACK_STEP_DIVISOR_MOUNTED: f32 = 30.0;
 const PAD_BACK_CANCEL_DEFLECTION: f32 = 0.5;
 
 const PREDICTION_RESYNC_YALMS: f32 = 5.0;
+/// A placement this close to the predicted position repeats it rather than moving the body.
+const SAME_PLACEMENT_YALMS: f32 = 1e-3;
 
 // A pure exponential barely moves out of a wide gap, so the camera released
 // from a lock reads as a snap then a long glide on its way back behind the
@@ -1832,13 +1834,17 @@ pub fn dispatch_movement_system(
         || (snap_pos - prediction.pos).length() > PREDICTION_RESYNC_YALMS
     {
         previous_fp_facing = None;
+        // A repeated 0x00A can carry the floor the body already landed on, as the server stores
+        // the grounded Move. That placement keeps the seat of the seed it repeats.
+        if (snap_pos - prediction.pos).length() > SAME_PLACEMENT_YALMS {
+            chase.seat_rise = 0.0;
+        }
         prediction.pos = snap_pos;
         prediction.initialized = true;
         locals.walker = super::walker::Walker::default();
         locals.ground_seed = true;
         locals.grounding_failure = None;
         prediction.teleported = true;
-        chase.seat_rise = 0.0;
         if let Some((_, heading)) = server_reposition {
             // The reference camera goes behind the placed facing, as on zone entry
             // (observed for GM `!pos`; event placements are not yet compared).
@@ -1892,8 +1898,11 @@ pub fn dispatch_movement_system(
             locals.grounding_failure = None;
             // The eye seats on the seed, not on the floor. The reference eye ends about 2.0
             // above a seed up to 3 yalms over the floor, and the 6.0 band stops a higher seed.
-            // A live Kuluu zone-in still ends about 2.6 above the seed; the cause is unresolved.
-            chase.seat_rise = (floor_z - basis_pos.z).max(0.0);
+            // This usually runs after the zone-in snap, while the zone is still loading. The
+            // rig then seats on the seed until the zone is in (`resolve_camera`).
+            if floor_z - basis_pos.z > SAME_PLACEMENT_YALMS {
+                chase.seat_rise = floor_z - basis_pos.z;
+            }
             if (floor_z - basis_pos.z).abs() > 1e-3 {
                 basis_pos.z = floor_z;
                 prediction.teleported = true;
@@ -2857,6 +2866,32 @@ mod tests {
             });
         assert_eq!(sent, Some(0.0));
         assert_eq!(app.world().resource::<ChaseCamera>().seat_rise, 2.25);
+
+        // The server repeats the placement on the floor the body landed on: the seat stays.
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_pos
+            .pos
+            .z = 0.0;
+        app.world_mut()
+            .resource_mut::<LocalPlayerPrediction>()
+            .initialized = false;
+        app.update();
+        assert_eq!(app.world().resource::<ChaseCamera>().seat_rise, 2.25);
+
+        // A new placement elsewhere drops it.
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_pos
+            .pos
+            .x += 1.0;
+        app.world_mut()
+            .resource_mut::<LocalPlayerPrediction>()
+            .initialized = false;
+        app.update();
+        assert_eq!(app.world().resource::<ChaseCamera>().seat_rise, 0.0);
     }
 
     #[test]
