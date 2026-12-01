@@ -40,6 +40,20 @@ struct EngagedWatch {
     last_root: Option<(WorldCommand, u64)>,
 }
 
+/// The Abilities category row of the last departure from that list. Kept
+/// for the session; a different character starts again on the first row
+/// (docs: reference frame win1-menu reopens on Pet Command).
+#[derive(Resource, Default, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct AbilityCategoryRowMemory {
+    pub row: usize,
+    owner: Option<u32>,
+}
+
+const ABILITY_CATEGORIES_LEVEL: MenuKind = MenuKind::Provided {
+    route: MenuRoute::Abilities,
+    page: kuluu_render::hud::world_commands::ABILITY_CATEGORIES,
+};
+
 pub struct CommandsRowMemoryPlugin;
 
 impl Plugin for CommandsRowMemoryPlugin {
@@ -47,9 +61,14 @@ impl Plugin for CommandsRowMemoryPlugin {
         use crate::view_native::{input::handle_input_system, AppPhase};
         app.init_resource::<CommandsRowMemory>()
             .init_resource::<EngagedCommandMemory>()
+            .init_resource::<AbilityCategoryRowMemory>()
             .add_systems(
                 Update,
-                (remember_commands_row, remember_engaged_command)
+                (
+                    remember_commands_row,
+                    remember_engaged_command,
+                    remember_ability_category_row,
+                )
                     .after(handle_input_system)
                     .after(super::text_input_system)
                     .run_if(in_state(AppPhase::InGame)),
@@ -84,6 +103,37 @@ fn remember_commands_row(
     }
     watch.open = true;
     watch.root_alone = bare.then(|| (stack.levels[0].cursor, zone));
+}
+
+/// Reopens the Abilities category list on the stored row and stores the row
+/// the cursor holds while the list is on screen. A character change clears it.
+fn remember_ability_category_row(
+    mut mode: ResMut<InputMode>,
+    scene: Res<SceneState>,
+    mut memory: ResMut<AbilityCategoryRowMemory>,
+    mut was_open: Local<bool>,
+) {
+    let owner = scene.snapshot.self_char_id;
+    if memory.owner != owner {
+        *memory = AbilityCategoryRowMemory { row: 0, owner };
+    }
+    let level = match &mut *mode {
+        InputMode::Menu(stack) => stack
+            .levels
+            .iter_mut()
+            .find(|level| level.kind == ABILITY_CATEGORIES_LEVEL),
+        _ => None,
+    };
+    let Some(level) = level else {
+        *was_open = false;
+        return;
+    };
+    if !*was_open {
+        level.cursor = memory.row;
+    } else if memory.row != level.cursor {
+        memory.row = level.cursor;
+    }
+    *was_open = true;
 }
 
 const WORLD_COMMANDS_ROOT: MenuKind = MenuKind::Provided {
@@ -299,6 +349,63 @@ mod tests {
         let mut app = engaged_app();
         open_plain(&mut app);
         assert_eq!(app.world().resource::<EngagedCommandMemory>().command, None);
+    }
+
+    fn ability_app() -> App {
+        let mut app = App::new();
+        app.init_resource::<AbilityCategoryRowMemory>()
+            .insert_resource(InputMode::World)
+            .insert_resource(SceneState::default())
+            .add_systems(Update, remember_ability_category_row);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_char_id = Some(8);
+        app
+    }
+
+    fn open_abilities(app: &mut App) -> usize {
+        let mut stack = MenuStack::root();
+        stack.push(ABILITY_CATEGORIES_LEVEL);
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack);
+        app.update();
+        let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+            unreachable!()
+        };
+        stack.levels.last().unwrap().cursor
+    }
+
+    fn move_ability_cursor(app: &mut App, row: usize) {
+        if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            stack.levels.last_mut().unwrap().cursor = row;
+        }
+        app.update();
+    }
+
+    /// Reference frame win1-menu: Abilities reopens on the row last used.
+    #[test]
+    fn the_ability_categories_reopen_on_the_last_row() {
+        let mut app = ability_app();
+        assert_eq!(open_abilities(&mut app), 0);
+        move_ability_cursor(&mut app, 2);
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        app.update();
+        assert_eq!(open_abilities(&mut app), 2);
+    }
+
+    #[test]
+    fn a_character_change_clears_the_ability_category_row() {
+        let mut app = ability_app();
+        open_abilities(&mut app);
+        move_ability_cursor(&mut app, 3);
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        app.update();
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_char_id = Some(9);
+        app.update();
+        assert_eq!(open_abilities(&mut app), 0);
     }
 
     fn open_plain(app: &mut App) {
