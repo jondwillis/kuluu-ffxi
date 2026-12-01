@@ -543,10 +543,10 @@
    "family": "slash-commands",
    "scenario": "/regionmap with no argument, outdoors",
    "status": "different",
-   "bead": "kuluu-next-zdd.23.11",
-   "evidence": "Paired 2026-11-30 implement-3cb8-w35: reference build/reference-november pin 4cb22de1, exe 34e15b01, game 30261102_0, baseline; Kuluu cb88ddebc9f78ee3 (main f5f5550b), baseline minimal-ui; Surveyref 9 / Surveynat 10; frames artifacts/w35-pair/ (ref5/idle.png, nat4/idle.png; ref3/log1.png, log10.png vs nat2/log1.png, log10.png).",
+   "bead": "kuluu-next-zdd.109",
+   "evidence": "Paired 2026-11-30 implement-3cb8-w35: reference build/reference-november pin 4cb22de1, exe 34e15b01, game 30261102_0, baseline; Kuluu cb88ddebc9f78ee3 (main f5f5550b), baseline minimal-ui; Surveyref 9 / Surveynat 10; frames artifacts/w35-pair/ (ref5/idle.png, nat4/idle.png; ref3/log1.png, log10.png vs nat2/log1.png, log10.png). Re-trial 2026-12-01 implement-cf72-w38 (reference pin 4cb22de, game 30261102_0, baseline profile; Kuluu captures from main b8a44d2b binary a819c8ff, and worktree build of a401340f): artifacts/landed-w36/n2/gust.png and artifacts/landed-cf72/s1/rm1.png against artifacts/w35-pair/ref3/bas.png and ref1/rm-b.png. Parchment through-fraction 0.0587 reference vs 0.033-0.038 Kuluu (artifacts/landed-w36/alpha.py); Bastok, San d'Oria, beastmen, Jeuno crest classes, log under map, panel side agree. Still different: the reference opens on Balance of Power at the first sample (docs/slash-command-empty-fixture-observations.json), Kuluu on Regional Control.",
    "reason_class": "needs-fix",
-   "reason": "Both draw the log under the map and hide it after idle; the 4-row reveal seen once in the reference was a log still decaying after zone entry (docs/chat-log-reveal-observations.md), not a different rule. Still different: the Bastok crest drawn after the pair (989422a0) awaits a re-trial.",
+   "reason": "Parchment, crests, log under the map and panel side now match. Still different: the reference opens the panel on Balance of Power at the first sample and Kuluu opens Regional Control (kuluu-next-zdd.109). Windurst crest unpaired.",
    "identity": "november"
   },
   {
@@ -4376,11 +4376,11 @@
    "family": "menus-level-2",
    "scenario": "Region Info > Conquest map and points box",
    "status": "different",
-   "bead": "kuluu-next-zdd.23.11",
-   "evidence": "Paired 2026-11-30 implement-3cb8-w35: reference build/reference-november pin 4cb22de1, exe 34e15b01, game 30261102_0, baseline; Kuluu cb88ddebc9f78ee3 (main f5f5550b), baseline minimal-ui; Surveyref 9 / Surveynat 10; frames artifacts/w35-pair/ (ref1/rm-b.png vs nat1/rm-b.png; ref3/bas.png vs nat2/bas.png).",
+   "bead": "kuluu-next-zdd.23.9",
+   "evidence": "Paired 2026-11-30 implement-3cb8-w35: reference build/reference-november pin 4cb22de1, exe 34e15b01, game 30261102_0, baseline; Kuluu cb88ddebc9f78ee3 (main f5f5550b), baseline minimal-ui; Surveyref 9 / Surveynat 10; frames artifacts/w35-pair/ (ref1/rm-b.png vs nat1/rm-b.png; ref3/bas.png vs nat2/bas.png). Re-trial 2026-12-01 implement-cf72-w38 (reference pin 4cb22de, game 30261102_0, baseline profile; Kuluu captures from main b8a44d2b binary a819c8ff, and worktree build of a401340f): artifacts/landed-w36/n2/gust.png and artifacts/landed-cf72/s1/rm1.png against artifacts/w35-pair/ref3/bas.png and ref1/rm-b.png. Help, panel rows, panel side, crests, log under map and parchment opacity match. Regional Influence still draws empty tracks where the reference draws bar fills.",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Help, panel rows, crest placement and the San d'Oria, beastmen and Jeuno crests agree; Bastok and Windurst crests were drawn from ref3/bas.png after the pair (989422a0) and await a re-trial. Still different: Regional Influence bars (kuluu-next-zdd.23.9), the panel moves left with the cursor in the right half where the reference keeps it right (ref1/east1.png), and Kuluu's map image is translucent where the reference parchment is opaque."
+   "reason": "Parchment opacity (0.0587 reference vs 0.033-0.038 Kuluu), panel side, crests and help now match. Still different: Regional Influence bars (kuluu-next-zdd.23.9)."
   },
   {
    "family": "menus-level-2",
@@ -6935,10 +6935,10 @@
    "family": "chat",
    "scenario": "Combat log colours for party members",
    "status": "different",
-   "bead": "kuluu-next-zdd.42",
-   "evidence": "artifacts/parity-survey-61fc/u1/notes.md (reference observer) and artifacts/parity-survey-20261111/sheets/r6.png and g1.png (Kuluu observer)",
+   "bead": "kuluu-next-zdd.108",
+   "evidence": "artifacts/parity-survey-61fc/u1/notes.md (reference observer) and artifacts/parity-survey-20261111/sheets/r6.png and g1.png (Kuluu observer) Re-trial 2026-12-01 implement-cf72-w38 (reference pin 4cb22de, game 30261102_0, baseline profile; Kuluu captures from main b8a44d2b binary a819c8ff, and worktree build of a401340f): artifacts/w34-zdd42/watcher-log.png and fighter-log-after-fix.png against artifacts/parity-survey-61fc/u1/pairs/c3-log.png and artifacts/parity-survey-20261111/sheets/r6.png. Observer hits white, mob hits pink, defeats pale yellow and cast start yellow agree. Reference 'casts Stone' result lines draw white/pink while Kuluu draws them yellow; member miss, critical, outsider lines and palette-edit restyle unpaired.",
    "reason_class": "needs-fix",
-   "reason": "The reference party observer renders cast starts yellow, party damage white, incoming damage pale pink, and defeats pale yellow. Kuluu's earlier party-observer capture drew all four lines yellow. The reciprocal u1 run also drew Kuluu's own lines yellow. Pair the same observer role and damage sources in the re-trial.",
+   "reason": "Observer hit, incoming hit and defeat colours and cast start now match. Still different: cast result lines, member miss, critical hit, outsider lines and palette-edit restyle (kuluu-next-zdd.108).",
    "identity": "november"
   },
   {
@@ -16793,12 +16793,11 @@
   {
    "family": "hud",
    "scenario": "Region Info > Conquest in Lower Jeuno: nation crest marker",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.23.11",
-   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-w-region",
+   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-w-region Re-trial 2026-12-01 implement-cf72-w38 (reference pin 4cb22de, game 30261102_0, baseline profile; Kuluu captures from main b8a44d2b binary a819c8ff, and worktree build of a401340f): artifacts/landed-cf72/s1/rm1.png shows a Jeuno crest marker (white frame, Kuluu-owned glyph) at the same place as the reference crest in artifacts/w35-pair/ref1/rm-b.png; no plain square remains. Glyph art differs, counted as remaster presentation. The purple versus white region label is tracked in kuluu-next-zdd.87, not this row.",
    "identity": "november",
-   "reason": "Reference draws the Jeuno crest marker; Kuluu draws a plain square.",
-   "reason_class": "needs-fix"
+   "reason": "Jeuno crest marker drawn with Kuluu-owned art; glyph detail within the 0.9 tolerance."
   },
   {
    "family": "items",
