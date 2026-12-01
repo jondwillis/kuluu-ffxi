@@ -20651,6 +20651,34 @@
    "bead": "kuluu-next-1yjl.20",
    "evidence": "docs/two-client-social-paired-observations-20261201b.json: ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline, no addons/texture/font pack; Kuluu exe commit 22d821991c9d062eb7188c25bffe0327b5cc8cff (main HEAD 26f26aca differs), minimal-ui 30 FPS, menu-profile baseline; host JonathaMini8044; 2026-12-01; accounts sv4ref1114/sv4nat1114 chars Surveyfour(15)/Surveyfoun(16) zone 230; scenario: two-client Say lines with Say ON then Hold on the receiver, both directions",
    "reason": "Both clients show the line under ON and Hold and cycle the chooser in the same order."
+  },
+  {
+   "family": "chat",
+   "scenario": "Full-screen log: Enter on a player's line opens the Link character menu (Tell, Request, Cancel Request, Copy to Clipboard, Search, Target, Warn Player, Thumbs Up, Mute Player)",
+   "status": "different",
+   "bead": "kuluu-next-0v2r",
+   "evidence": "docs/two-client-social-paired-observations-20261201-w8.json gap 7; frames artifacts/survey-d4e1/w8/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1, Minimum 30 FPS; chars 9 Surveyref / 10 Surveynat, Southern San d'Oria, 2026-12-01 survey-d4e1-w8)",
+   "identity": "november",
+   "reason": "The reference opens menu charlnk titled Link with the speaker name and nine rows, each with a help line (last three dimmed on a non-mentor account); Tell leaves a /tell draft, Target sets the target and stays, Request to a solo player prints the red mode-123 refusal, Search opens Search Results. Kuluu does nothing on Enter.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "trade",
+   "scenario": "Trade offer to a partner who is in an event: offer line, no refusal, receiver prompt",
+   "status": "matched",
+   "bead": "kuluu-next-tbel.13",
+   "evidence": "docs/two-client-social-paired-observations-20261201-w8.json gap 6; frames artifacts/survey-d4e1/w8/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1, Minimum 30 FPS; chars 9 Surveyref / 10 Surveynat, Southern San d'Oria, 2026-12-01 survey-d4e1-w8)",
+   "identity": "november",
+   "reason": "In both directions the offerer prints 'You offer to trade with X.' with no refusal and the in-event receiver prints 'X wishes to trade with you.'"
+  },
+  {
+   "family": "help-desk",
+   "scenario": "Tell from a GM-flagged character arrives as an ordinary Tell line with no GM window",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.3",
+   "evidence": "docs/two-client-social-paired-observations-20261201-w8.json gap 3; frames artifacts/survey-d4e1/w8/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1, Minimum 30 FPS; chars 9 Surveyref / 10 Surveynat, Southern San d'Oria, 2026-12-01 survey-d4e1-w8)",
+   "identity": "november",
+   "reason": "Both clients show a normal Tell line and open no window in either direction; LSB /tell does not trigger the gmtell layout."
   }
  ]
 }

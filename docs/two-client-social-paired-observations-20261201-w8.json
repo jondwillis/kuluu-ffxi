@@ -1,0 +1,95 @@
+{
+  "date": "2026-12-01",
+  "worker": "survey-d4e1-w8",
+  "scope": "two-client-social gaps 7, 8, 6, 5 (partial), 3 (partial). Gaps 1, 2, 4 not reached.",
+  "note_on_file_name": "docs/two-client-social-paired-observations-20261201.json already exists (survey-c8a2-wg, tracked); this file is separate so that file stays unchanged.",
+  "identities": {
+    "reference": {"pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "FFXiMain.dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb", "app": "build/reference-november/build/Final Fantasy XI.app (sha256 of MacOS binary 34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36)", "profile": "baseline via scripts/run-reference.py --reference-profile baseline --accept-agreement", "window": "1280x720", "control_port": 54391, "account": "svref1111 (Surveyref, charid 9, accid 1006)"},
+    "kuluu": {"repo_head": "be8a3bbe615e615aade69a5963b311072dfeb6c4", "executable": "target/debug/kuluu (shared, not rebuilt)", "sha256": "c1cb93a11eff382cd07ce979d4469b13c075893605c606c0687f0aed2eb6d9be", "launch": "scripts/run-client.py --executable target/debug/kuluu --menu-profile baseline --graphics-profile minimal-ui (30 FPS, private explicit graphics.json), KULUU_WINDOW_HIDDEN=1, 1280x720", "account": "svnat1111 (Surveynat, charid 10, accid 1007)"},
+    "host": "MacBookPro.lan (Kuluu host), xi-trial server on the Mac mini via loopback relay",
+    "settings_note": "Reference baseline profile; no addons beyond control, no texture or font pack. Kuluu minimal-ui at 30 FPS; menu profile baseline."
+  },
+  "fixture": {
+    "characters": "chars 9 (reference, GM level 5) and 10 (Kuluu, GM level 5)",
+    "staging": "char 10 moved to West Ronfaure beside char 9 by UPDATE chars (offline). Both then moved to Southern San d'Oria with !zone 230 and !goto. char_flags.gmModeEnabled set to 1 for both through !togglegm (gap 3).",
+    "events": "!exec player:startEvent(531) in Southern San d'Oria starts the Hanaa Punaa dialogue on either client; it serves as an in-event partner.",
+    "restore": "artifacts/survey-d4e1/w8/fixture.py snapshot before mutation; restore --apply used UPDATE on chars and per-table delete+insert for other charid tables (never DELETE FROM chars). Result: PASS: exact rows restored across 32 tables; before.sql.private and restored.sql.private compare identical with cmp. Changed tables were chars, char_flags, char_history, char_recast, char_stats.",
+    "not_touched": "linkshells table, server clock"
+  },
+  "driver_traps": [
+    "Kuluu key-drive: the text field only types while the chat input is open. With a player target, Enter opens the Commands menu instead. Clear it with one Escape (a single Escape was safe), or choose Commands > Chat to get a tell draft to the target.",
+    "Agent peer chat kind 0 sends the exact text as a Say line, slash commands are not parsed; GM commands still work because the server parses Say text.",
+    "A request file with invalid JSON such as \".5\" hung the pinned knat.py loop; use 0.5."
+  ],
+  "cases": {
+    "full_screen_log_character_menu": {
+      "gap": "chat: Full-screen log: select a line to open its character menu",
+      "owner_bead": "kuluu-next-0v2r",
+      "inputs": ["Kuluu said Say, Shout and Tell lines to the reference", "reference: F (menu logwindo), Enter (menu fulllog), Up, Enter on a Surveynat line", "Down/Up through each row with a frame; Enter on Tell, Target, Request, Search", "Kuluu: F, Enter, Up, Enter on a Surveyref line"],
+      "reference": "Enter on a line opens menu charlnk. Title bar reads Link. Right column header shows the speaker name (Surveynat) over nine rows in order: Tell, Request, Cancel Request, Copy to Clipboard, Search, Target, Warn Player, Thumbs Up, Mute Player. The last three rows are drawn dimmed (the account is not a mentor) but the cursor reaches them. Help lines: Tell 'Chat with selected character privately using \"Tell.\"'; Request 'Express desire to join another's party.'; Cancel Request 'Cancel request to join another's party.'; Copy to Clipboard 'Copy selected line to the clipboard.'; Search 'Search for a designated player.'; Target 'Target a designated player. The command will fail if they are out of range.'; Warn Player 'Issue a warning to target player.'; Thumbs Up 'Give a thumbs up to target player.'; Mute Player 'Prohibit target player from chatting on Assist channels.'. Tell closes to menu inline with the draft '/tell Surveynat ' (cursor stays on the chosen line); Escape twice returns to charlnk. Target puts Surveynat in the target bar and stays in charlnk. Request with a solo target prints red 'You were unable to make a request to join.' (mode 123). Search leaves the log, opens menu scresult 'Search Results [1]' with '[NIN99/WHM49]Hum Surveynat' and prints 'Search result: Only one person found in the entire world.' (mode 121). The tab strip (Window 1, Say, Tell, Part, Link, Link, Assi, Assi, Unit, Shout) shows above the log.",
+      "kuluu": "F, Enter gives the taller pane with no tab strip. Up, Enter on a line does nothing: no character menu, no title, no help row, no Tell, Target, Request or Search.",
+      "frames": {"reference": ["artifacts/survey-d4e1/w8/ref/r2-fulllog.png", "artifacts/survey-d4e1/w8/ref/r3-linemenu.png", "artifacts/survey-d4e1/w8/ref/r3-item1.png", "artifacts/survey-d4e1/w8/ref/r3-item8.png", "artifacts/survey-d4e1/w8/ref/r4-tell.png", "artifacts/survey-d4e1/w8/ref/r6-target.png", "artifacts/survey-d4e1/w8/ref/r7-request.png", "artifacts/survey-d4e1/w8/ref/r8-search.png"], "kuluu": ["artifacts/survey-d4e1/w8/kul/k1/k-fulllog.png", "artifacts/survey-d4e1/w8/kul/k1/k-line-enter.png"]},
+      "unobserved": "Copy to Clipboard result (no visible output), Warn Player, Thumbs Up and Mute Player effects (need mentor rank), Cancel Request, Request to a party leader, charlnk from lines of other channels (Tell, Party, Linkshell), whether selecting a line of another speaker keeps the same rows."
+    },
+    "speaker_message_windows": {
+      "gap": "chat: Speaker message windows (spoolmsg, splmsg2) while the log is hidden or covered",
+      "owner_bead": "kuluu-next-0v2r",
+      "inputs": ["Kuluu to reference: Say, Shout, Tell lines, with the reference log in its default one-row bar", "same lines while the reference full-screen log and charlnk covered the view", "reference state menu field and screenshot after each line"],
+      "reference": "No spoolmsg or splmsg2 window appeared for Say, Shout or Tell lines: state menu stayed empty (or fulllog/charlnk/inline while the log was open) and no extra panel was drawn. A /yell from Kuluu is refused by Kuluu itself ('/yell: not supported yet'), so a Yell line was not delivered.",
+      "kuluu": "Not applicable as no trigger was found; Kuluu has no counterpart window. Kuluu prints '/yell: not supported yet' for /yell.",
+      "frames": {"reference": ["artifacts/survey-d4e1/w8/ref/r9-after.png", "artifacts/survey-d4e1/w8/ref/r1-say.png"], "kuluu": ["artifacts/survey-d4e1/w8/kul/k3/k-prc.png"]},
+      "unobserved": "Yell (needs Kuluu /yell), Party, Linkshell, Assist and Unity channels, the line-attribute-2 trigger, a truly hidden log (Ctrl log toggle was not tried), NPC speech."
+    },
+    "trade_offer_to_event_partner": {
+      "gap": "trade: Trade refused when the partner is busy or already trading",
+      "owner_bead": "kuluu-next-tbel.13",
+      "inputs": ["reference in the Hanaa Punaa event (!exec player:startEvent(531)); Kuluu targets Surveyref (/target), Enter, Commands > Trade", "Kuluu in the same event; reference /target Surveynat, Enter, Trade (5 Down, Enter)"],
+      "reference": "Reference offerer to an in-event Kuluu partner prints 'You offer to trade with Surveynat.' (mode 121). No refusal. State menu returns to playermo afterwards.",
+      "kuluu": "Kuluu offerer to an in-event reference partner prints 'You offer to trade with Surveyref.' with no refusal. The in-event reference printed 'Surveynat wishes to trade with you.' (mode 138). The in-event Kuluu printed 'Surveyref wishes to trade with you.' after the dialogue line. Typing /trade Surveyref by name does nothing in Kuluu (no line, no offer).",
+      "frames": {"reference": ["artifacts/survey-d4e1/w8/ref/r10-event.png", "artifacts/survey-d4e1/w8/ref/r17-trade-sel.png"], "kuluu": ["artifacts/survey-d4e1/w8/kul/k4/k-trade-ev3.png", "artifacts/survey-d4e1/w8/kul/k5/k-inevent2.png", "artifacts/survey-d4e1/w8/kul/k5/k-after-trade.png"]},
+      "unobserved": "Offer to a partner already in an open trade (needs a third client), reference offerer line timing when the event dialogue is open, whether /trade <name> exists in the reference (not tried)."
+    },
+    "party_request_sender": {
+      "gap": "party: Party Request: create, view, accept and clear recruitment requests",
+      "owner_bead": "kuluu-next-1yjl.12",
+      "inputs": ["Kuluu: /partyrequestcmd add Surveyref", "reference: /partyrequestcmd add Surveynat with a solo target", "reference full-screen log menu Request on a Surveynat line"],
+      "reference": "Request toward a solo (non-party) target prints red 'You were unable to make a request to join.' (mode 123), through both /partyrequestcmd add and the log menu Request row.",
+      "kuluu": "Kuluu sender: '/partyrequestcmd: not supported yet'. Kuluu receiver of the reference command got no line (solo case).",
+      "frames": {"reference": ["artifacts/survey-d4e1/w8/ref/r7-request.png"], "kuluu": ["artifacts/survey-d4e1/w8/kul/k3/k-prc.png"]},
+      "unobserved": "Clear History, Tell, Send Message (need a reference receiver with a request, which needs a second reference client because Kuluu cannot send), accept path with a Kuluu sender."
+    },
+    "gm_tell_window": {
+      "gap": "help-desk: GM tell: incoming GM message window",
+      "owner_bead": "kuluu-next-f6s0.32.3",
+      "inputs": ["reference char_flags.gmModeEnabled=1 (GM flag visible nameplate); reference /tell Surveynat text, two lines, Kuluu screenshot taken at once", "Kuluu !togglegm (gmModeEnabled=1); Commands > Chat tell to Surveyref; reference screenshot at once and state menu"],
+      "reference": "A tell from a Kuluu character with the GM flag arrives as an ordinary Tell line (mode 12 'urveynat> gm from kuluu'). The state menu stayed empty and no GM message window appeared. The GM sender nameplate shows a GM icon and a pink name.",
+      "kuluu": "A tell from the reference GM arrives as '>>Surveyref : gm tell two' in the Tell colour, with no extra window. LSB did not trigger a gmtell window in either direction.",
+      "frames": {"reference": ["artifacts/survey-d4e1/w8/ref/r16-gm-recv.png", "artifacts/survey-d4e1/w8/ref/r15-gm-recv.png"], "kuluu": ["artifacts/survey-d4e1/w8/kul/k5/k-gmtell2.png"]},
+      "unobserved": "A real GM call reply (/gmcall or GM tell packet type); LSB is not known to emit that packet. Window layout cannot be compared until a trigger exists."
+    },
+    "not_reached": {
+      "linkshell_pearlsack_and_pearl_trade": "kuluu-next-mwmc.6: char 9 holds item 513 (linkshell, equipped slot 16) and 515 (linkpearl) for linkshell 5; both bags are full (30/30) and no 512 or 514 item exists. Needs free slots and a Kuluu fixture shell.",
+      "breaklinkshell": "kuluu-next-1yjl.23: linkshells row 5 was not mutated; needs item 512 and a restorable linkshells row (not in fixture snapshot tables).",
+      "mog_house_open_visit": "kuluu-next-f6s0.24: not started; needs party and Hildith event 488."
+    }
+  },
+  "proposed_rows": [
+    {"family": "chat", "scenario": "Full-screen log: select a line to open its character menu (Tell, Search, Target, party request, Assist, thumbs up, copy)", "status": "different", "reason_class": "needs-fix", "reason": "The reference opens menu charlnk with nine rows and help lines from a selected log line; Kuluu does nothing on Enter.", "owner_bead": "kuluu-next-0v2r"},
+    {"family": "chat", "scenario": "Full-screen log character menu: Tell and Target and Request failure line and Search results", "status": "different", "reason_class": "needs-fix", "reason": "Reference Tell fills '/tell <name> ', Target selects the speaker, Request prints 'You were unable to make a request to join.' for a solo target, Search opens Search Results; Kuluu has none of these.", "owner_bead": "kuluu-next-0v2r"},
+    {"family": "chat", "scenario": "Speaker message windows (spoolmsg, splmsg2) while the log is hidden or covered", "status": "missing", "reason_class": "undecided", "reason": "No window appeared for Say, Shout or Tell in the reference with the log open or in its default bar; the trigger is still unknown, so no Kuluu counterpart can be judged.", "owner_bead": "kuluu-next-0v2r"},
+    {"family": "chat", "scenario": "/yell: Kuluu refuses with 'not supported yet'", "status": "different", "reason_class": "needs-fix", "reason": "Kuluu prints '/yell: not supported yet'; the reference sends the Yell channel (delivery not observed here).", "owner_bead": "kuluu-next-0v2r"},
+    {"family": "trade", "scenario": "Trade offer from Kuluu to a partner in an event", "status": "matched", "reason_class": null, "reason": "Both offerers print 'You offer to trade with X.' with no refusal, and the in-event receiver prints 'X wishes to trade with you.'.", "owner_bead": "kuluu-next-tbel.13"},
+    {"family": "trade", "scenario": "Trade offer by name: /trade <name>", "status": "different", "reason_class": "undecided", "reason": "Kuluu /trade Surveyref did nothing; reference behavior for the slash form was not observed.", "owner_bead": "kuluu-next-tbel.13"},
+    {"family": "party", "scenario": "Party Request: Kuluu as sender and refusal for a solo target", "status": "different", "reason_class": "needs-fix", "reason": "Kuluu prints '/partyrequestcmd: not supported yet' while the reference prints a refusal or confirmation from the server.", "owner_bead": "kuluu-next-1yjl.12"},
+    {"family": "help-desk", "scenario": "GM tell: incoming GM message window", "status": "matched", "reason_class": null, "reason": "LSB sends a visible GM's tell as an ordinary Tell line to both clients and neither shows a GM window, so no window row can differ.", "owner_bead": "kuluu-next-f6s0.32.3", "caveat": "Window may still exist for a real GM-call reply packet; LSB does not emit it, so keep the layout row as unobservable."}
+  ],
+  "proposed_new_beads": [
+    {
+      "title": "Kuluu: /yell is not supported",
+      "design": "Owner: chat command plugin (slash command dispatch in kuluu/src/view_native). Target boundary: ChatCommandPlugin sends the Yell channel (reference chat kind) through the session chat contract. Contract: typed ChatChannel::Yell carried in the chat command, line coloured by the shared chat colour table. Ordering: command parse before the chat send system, log append after receipt. Cleanup: none beyond existing chat lifecycle. Profile: baseline.",
+      "acceptance": "Paired trial: Kuluu /yell in a city reaches the reference log with the reference Yell line format, and a reference /yell reaches Kuluu. Observe the reference Yell line and colour before implementing."
+    }
+  ],
+  "frames_index": {"reference_dir": "artifacts/survey-d4e1/w8/ref", "kuluu_dirs": ["artifacts/survey-d4e1/w8/kul/k1", "artifacts/survey-d4e1/w8/kul/k3", "artifacts/survey-d4e1/w8/kul/k4", "artifacts/survey-d4e1/w8/kul/k5"]},
+  "cleanup": {"reference": "closed through /shutdown, account svref1111 offline", "kuluu": "driver FINISH; client exited, account svnat1111 offline (agent shutdown_on timed out after 60 s, process then exited with code 0)", "leases_released": ["account:svref1111", "account:svnat1111", "reference-port:54391"]}
+}

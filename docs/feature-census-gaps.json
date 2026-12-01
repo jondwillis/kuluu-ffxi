@@ -3418,7 +3418,7 @@
     "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01_xh": "blocked: not attempted; needs staged item 512 and bag slots."
    },
-   "evidence": "Row 'communication: Linkshell: equipped row menu with Link List, Unequip and Create Pearl' (matched) covers menu rows only."
+   "evidence": "Row 'communication: Linkshell: equipped row menu with Link List, Unequip and Create Pearl' (matched) covers menu rows only. | w8 2026-12-01 not reached: char 9 bags full 30/30, no item 512/514; free slots first, and snapshot the linkshells table before /breaklinkshell."
   },
   {
    "family": "communication",
@@ -3440,7 +3440,7 @@
     "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01_xh": "blocked: not attempted; needs staged item 512 and bag slots."
    },
-   "evidence": "Row '/breaklinkshell, outdoors, no party or linkshell' is missing/needs-fix, no-shell case only."
+   "evidence": "Row '/breaklinkshell, outdoors, no party or linkshell' is missing/needs-fix, no-shell case only. | w8 2026-12-01 not reached: char 9 bags full 30/30, no item 512/514; free slots first, and snapshot the linkshells table before /breaklinkshell."
   },
   {
    "family": "communication",
@@ -4656,7 +4656,7 @@
     "client_contract": "Only the layout name gmtell is known. Kuluu's custom-menu reply uses a 'GMTELL(name): Question(title): Result (option)' tell body, so GM tell is also the server's custom-menu channel (session/mod.rs:9383). Nothing else is established.",
     "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "Layout gmtell present in docs/feature-census-layout-data.json."
+   "evidence": "Layout gmtell present in docs/feature-census-layout-data.json. | w8 2026-12-01: GM-flagged /tell is an ordinary Tell line in both clients (row matched). The gmtell window needs another trigger, likely a GM call reply; find its caller in the recomp source."
   },
   {
    "family": "help-desk",
@@ -5437,7 +5437,7 @@
     "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01_xh": "blocked: not attempted; needs Mog House staging."
    },
-   "evidence": "Visitor refusal row covers one row only."
+   "evidence": "Visitor refusal row covers one row only. | w8 2026-12-01 not reached."
   },
   {
    "family": "movement",
@@ -5730,7 +5730,7 @@
    "priority": 3,
    "confidence": "exists",
    "state": "open",
-   "evidence": "The paired command sweep covers only the bare /partyrequestcmd response and party-menu row labels. It does not cover /recruit request submission, /recruitlist history, View Request actions, accept/delete, or history clearing. Official feature flow: https://forum.square-enix.com/ffxi/threads/48564-Sep-16-2015-%28JST%29-Version-Update.",
+   "evidence": "The paired command sweep covers only the bare /partyrequestcmd response and party-menu row labels. It does not cover /recruit request submission, /recruitlist history, View Request actions, accept/delete, or history clearing. Official feature flow: https://forum.square-enix.com/ffxi/threads/48564-Sep-16-2015-%28JST%29-Version-Update. | w8 2026-12-01: reference refuses a request to a solo player with red mode-123 'You were unable to make a request to join.' from the command and from the Link menu. Clear History, Tell and Send Message need a second reference as receiver (Kuluu cannot send).",
    "related_rows": [
     "party: Party submenu rows not leader / solo: Seek Party, Find Member, Request, View Request, Autogroup, Languages",
     "slash-commands: /partyrequestcmd with no argument, outdoors"
@@ -6353,7 +6353,7 @@
     "survey_2026_12_01_wz": "stays open: reference offerer refusal observed for pending and open-trade partner (case trade_busy_partner); Kuluu offerer to a busy reference partner and in-event partner unobserved (docs/two-client-social-paired-observations-20261201.json)",
     "survey_2026_12_01_xh": "blocked: not attempted this run; the earlier doc scores the pending-offer branch."
    },
-   "evidence": "No row."
+   "evidence": "No row. | w8 2026-12-01: in-event partner matched both directions. Remaining: offer to a partner already in an open trade (needs a third client); Kuluu typed /trade <name> does nothing, reference slash form not tried."
   },
   {
    "family": "transport",
@@ -10265,7 +10265,7 @@
    "owner_bead": "kuluu-next-0v2r",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "chat-two-client",
     "reachable_on_xi_trial": "yes: any zone; a second leased trial character says a line.",
@@ -10275,7 +10275,10 @@
     "client_contract": "Handler f_10139f50 ids: 1 Tell, 2 copies speaker name to global search buffer [0x1066564c]+0x5c, closes fulllog and calls 0x1020bfe0 (Search, inference), 3 /target, 4/5 /partyrequestcmd add|remove, 6-8 confirm dialogs, 9 copy.",
     "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "artifacts/vxne1-gameplay-ref/help75-dump.txt lines for help 18, 908, 909, 954, 955, 1043, 1044, 1051, 1091; docs/feature-census-discovery-audit.json layout.charlnk."
+   "evidence": "artifacts/vxne1-gameplay-ref/help75-dump.txt lines for help 18, 908, 909, 954, 955, 1043, 1044, 1051, 1091; docs/feature-census-discovery-audit.json layout.charlnk. | docs/two-client-social-paired-observations-20261201-w8.json gap 7; frames artifacts/survey-d4e1/w8/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1, Minimum 30 FPS; chars 9 Surveyref / 10 Surveynat, Southern San d'Oria, 2026-12-01 survey-d4e1-w8)",
+   "scorecard_rows": [
+    "chat: Full-screen log: Enter on a player's line opens the Link character menu (Tell, Request, Cancel Request, Copy to Clipboard, Search, Target, Warn Player, Thumbs Up, Mute Player)"
+   ]
   },
   {
    "family": "craft",
@@ -10320,7 +10323,7 @@
     "client_contract": "Chat-display body f_10129090_body (funcs_020.c): when the line attribute byte (+0x2a) equals 2 the line goes to virtual slot 0x48 of the window objects at 0x1057938c (spoolmsg) and 0x10579390 (splmsg2); open f_10138260/f_10138300, close f_101382b0/f_10138350, and f_10163070 closes on fulllog; meaning of attribute 2 not decoded.",
     "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "docs/feature-census-discovery-audit.json layout.spoolmsg and layout.splmsg2."
+   "evidence": "docs/feature-census-discovery-audit.json layout.spoolmsg and layout.splmsg2. | w8 2026-12-01: no spoolmsg/splmsg2 window for Say, Shout or Tell with the log in the default bar or covered by the full log; the trigger is unknown. Next: find the layout's caller in the recomp source."
   },
   {
    "family": "lobby",
