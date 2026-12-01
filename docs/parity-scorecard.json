@@ -6699,11 +6699,10 @@
   {
    "family": "menus-level-2",
    "scenario": "Item menu rows for a field item",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.37",
-   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-zdd.37)",
-   "reason_class": "needs-fix",
-   "reason": "Reference Item menu for a field item shows Use and Drop only; Kuluu adds Put in Mog Case and Put in Mog Wardrobe (2 to 8) rows.",
+   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-zdd.37) Re-trial 2026-12-01 (implement-cf72): Kuluu cf72-w25 a6ed2257 (merged bd519ca9), sha256 d7ae233f, game 30261102_0, baseline menus, minimal-ui, Surveyfoun; artifacts/cf72-w25/w25-a1.png, w25-p1..p3.png.",
+   "reason": "Both show Use and Drop for an unequipped field item; an equipped item shows Use (w25-a1.png against ref-sh11).",
    "identity": "november"
   },
   {
@@ -7630,10 +7629,10 @@
    "family": "mog-house",
    "scenario": "Items list as a visitor in another Mog House: one list, no container tabs",
    "status": "different",
-   "bead": "kuluu-next-zdd.37",
-   "evidence": "Survey trials ref-sh37 and nat-sh37, 2026-11-13, November build, Kuluu build ff679b40, Mog House 1F; pair mh4 (kuluu-next-zdd.37); visitor state (moghouse staged to another id)",
+   "bead": "kuluu-next-zdd.101",
+   "evidence": "Survey trials ref-sh37 and nat-sh37, 2026-11-13, November build, Kuluu build ff679b40, Mog House 1F; pair mh4 (kuluu-next-zdd.37); visitor state (moghouse staged to another id) Re-trial 2026-12-01 (implement-cf72): Kuluu cf72-w25 a6ed2257 (merged bd519ca9), sha256 d7ae233f, game 30261102_0, baseline menus, minimal-ui, Surveyfoun; artifacts/cf72-w25/w25-a1.png, w25-p1..p3.png.",
    "reason_class": "needs-fix",
-   "reason": "As a visitor in another Mog House the reference Items list is one list with no container tabs; Kuluu draws a tab grid (Inv, Safe, Case, Wdr1-8, Temp) and ten 'Put in Mog ...' rows.",
+   "reason": "The Put in Mog rows now follow ContainerAccess (unit-tested for a visitor, not live). Kuluu still draws the container tab grid as a visitor; the reference shows one list (kuluu-next-zdd.101).",
    "identity": "november"
   },
   {
@@ -9340,21 +9339,20 @@
   {
    "family": "items",
    "scenario": "Augment badge and continuation page in the item description",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.56",
-   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p74-augdesc-crop.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows Aug and Ex badges and a page triangle; Kuluu shows none.",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p74-augdesc-crop.png Re-trial 2026-12-01 (implement-cf72): Kuluu cf72-w25 a6ed2257 (merged bd519ca9), sha256 d7ae233f, game 30261102_0, baseline menus, minimal-ui, Surveyfoun; artifacts/cf72-w25/w25-a1.png, w25-p1..p3.png.",
+   "reason": "Both show the pink Aug and green Ex badges at the upper right and the continuation triangle at the lower right on page 1 (w25-p1.png against aug-pages.png).",
    "identity": "november"
   },
   {
    "family": "items",
    "scenario": "Augment line text on the description page 2",
-   "status": "missing",
-   "bead": "kuluu-next-zdd.56",
-   "evidence": "artifacts/parity-survey-61fc/w5/pairs/aug-pages.png",
+   "status": "different",
+   "bead": "kuluu-next-zdd.100",
+   "evidence": "artifacts/parity-survey-61fc/w5/pairs/aug-pages.png Re-trial 2026-12-01 (implement-cf72): Kuluu cf72-w25 a6ed2257 (merged bd519ca9), sha256 d7ae233f, game 30261102_0, baseline menus, minimal-ui, Surveyfoun; artifacts/cf72-w25/w25-a1.png, w25-p1..p3.png.",
    "reason_class": "needs-fix",
-   "reason": "Reference numpad - shows page 2 with HP+11 MP+16 Accuracy+4; Kuluu has no page 2 or augment text.",
+   "reason": "Numpad - opens page 2 with 'HP+11 MP+16 Accuracy+4' under the name and slot lines, and the next press returns, as in the reference. Kuluu draws the augment line white; the reference draws it pale yellow (kuluu-next-zdd.100).",
    "identity": "november"
   },
   {
