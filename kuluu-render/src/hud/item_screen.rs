@@ -1123,7 +1123,7 @@ pub(crate) fn update_item_screen(
     let title_size =
         crate::ui_font::fit_mono_font_size(&detail_name, DETAIL_FONT_PX, 10.0, title_width);
     let sort_label = options_key_line(
-        bindings.key_label(crate::keybinds::Action::SelectActiveWindow),
+        bindings.hint_glyph(crate::keybinds::Action::SelectActiveWindow),
         screen_mode,
     );
 
@@ -1198,8 +1198,8 @@ pub(crate) fn update_item_screen(
 }
 
 /// The Options box's key hint, one line: "F :Sort", or "F :Spoils Options" in
-/// the pool window. The reference draws a "+" glyph for the key; Kuluu names
-/// the key bound to SelectActiveWindow in both windows.
+/// the pool window. The key glyph names the key bound to SelectActiveWindow;
+/// the default keypad plus prints as the reference's "+".
 fn options_key_line(key: Option<&str>, mode: ItemScreenMode) -> String {
     let pane_label = match mode {
         ItemScreenMode::Treasure => TREASURE_OPTIONS_LABEL,
