@@ -731,7 +731,7 @@ fn item_use_from_the_items_window_returns_to_its_list() {
         &mut harness.scene_state,
         &entities,
         &harness.cmd_tx,
-        Some(&crate::view_native::slash_commands::ItemSubmissionBoundary),
+        Some(&crate::view_native::slash_commands::ItemSubmissionBoundary::default()),
     );
     let Some(InputMode::Menu(list)) = next else {
         panic!("the confirm returns to the Items list: {next:?}");

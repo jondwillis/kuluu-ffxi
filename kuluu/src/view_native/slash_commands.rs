@@ -7997,7 +7997,7 @@ mod tests {
     #[test]
     fn item_slash_routes_submit_one_resolved_command() {
         let entities = vec![ent(7, "Mob", EntityKind::Mob, 0.0, 0.0)];
-        let boundary = ItemSubmissionBoundary;
+        let boundary = ItemSubmissionBoundary::default();
         for outcome in [
             parse_slash_t("/item 0 4 4112 7", &entities, origin(), Some(7), None),
             parse_slash_t("//useitem 0 4 4112 7", &entities, origin(), Some(7), None),
