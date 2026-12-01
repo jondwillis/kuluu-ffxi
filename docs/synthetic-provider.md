@@ -101,6 +101,8 @@ The packet goes only to the character who types the command. Two-client scenario
   `Zones assigned to this process: 300` and `Loading 300 zones` whatever the rows say (tried 2026-12-01; the `zones` subcommand was removed).
   While the private map loaded, `xi-trial-map-1` restarted (RestartCount 11 to 12). Do not run the private stack while another worker needs xi-trial.
   Untried routes: a smaller private `zone_settings` table (delete rows, which breaks zoning), or a lower-memory image setting.
+- 2026-12-01: the user raised the OrbStack VM to 7.8 GiB (`docker info` MemTotal 8394125312). `xi-trial-map-1` uses about 2.7 GiB.
+  Run the private stack beside xi-trial again, but record `xi-trial-map-1` RestartCount before `up` and stop the private stack if it rises.
 
 ## Known limits
 
