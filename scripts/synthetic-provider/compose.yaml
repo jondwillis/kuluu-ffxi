@@ -5,6 +5,9 @@
 # XI_SURVEY_ROOT is a staging directory on the internal disk (default ~/kuluu-synthetic-provider).
 # OrbStack mounts only internal-disk paths reliably, so the tool copies overlays and packets there.
 # The tool also writes overlays.compose.yaml there with one read-only bind mount per Lua overlay.
+# XI_SURVEY_HOST is the Mac mini's Tailscale address (100.83.177.9), set in the staging .env.
+# The 59xxx ports bind to it so MacBook clients reach them through scripts/trial_relay.py.
+# The map UDP port must be reachable there because clients connect to zone_settings.zoneip directly.
 # The image digest equals xi-trial's, so a fixture changes only the files it names.
 name: xi-survey
 
@@ -48,6 +51,7 @@ services:
       timeout: 5s
       start_period: 10s
       retries: 12
+    # The database stays on loopback: only the host-side tools reach it, and no client needs it.
     ports:
       - 127.0.0.1:34409:3306
     volumes:
@@ -57,9 +61,9 @@ services:
     <<: *server
     command: ["/server/xi_connect"]
     ports:
-      - 127.0.0.1:59001:54001
-      - 127.0.0.1:59430:54230
-      - 127.0.0.1:59431:54231
+      - ${XI_SURVEY_HOST:?}:59001:54001
+      - ${XI_SURVEY_HOST:?}:59430:54230
+      - ${XI_SURVEY_HOST:?}:59431:54231
     volumes:
       - navmeshes:/server/navmeshes:ro
       - ximeshes:/server/ximeshes:ro
@@ -74,7 +78,7 @@ services:
     <<: *server
     command: ["/server/xi_search"]
     ports:
-      - 127.0.0.1:59002:54002
+      - ${XI_SURVEY_HOST:?}:59002:54002
 
   map:
     <<: *server
@@ -83,7 +87,7 @@ services:
       <<: *server-env
       XI_MAIN_INACTIVITY_WATCHDOG_PERIOD: "120000"
     ports:
-      - 127.0.0.1:59430:59430/udp
+      - ${XI_SURVEY_HOST:?}:59430:59430/udp
     volumes:
       - navmeshes:/server/navmeshes:ro
       - ximeshes:/server/ximeshes:ro
