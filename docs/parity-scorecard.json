@@ -18946,6 +18946,78 @@
    "reason_class": "needs-fix",
    "identity": "november",
    "bead": "kuluu-next-mwmc.6"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc.: Weather Effects ON draws weather particles and OFF removes them",
+   "status": "different",
+   "evidence": "docs/config-visuals-paired-observations-20261201.json case weather-effects-on-off (reference 4cb22de baseline launch baseline-bq0yr8ho, game 30261102_0; Kuluu 22d82199 sha256 3167e954... --graphics-profile saved; 2026-12-01 survey-c8a2-wh)",
+   "reason": "Reference ON shows sparse snow and blizzard flakes in Beaucedine Glacier and OFF none. Kuluu draws no weather particles in either state; the option has no consumer. Rain is unobserved.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-vxne.6.4"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc.: Shadows High, Normal and Off change the character ground shadow",
+   "status": "different",
+   "evidence": "docs/config-visuals-paired-observations-20261201.json case shadows-high-normal-off (reference 4cb22de baseline launch baseline-bq0yr8ho, game 30261102_0; Kuluu 22d82199 sha256 3167e954... --graphics-profile saved; 2026-12-01 survey-c8a2-wh)",
+   "reason": "Reference High is a soft lighter silhouette, Normal a darker silhouette and Off no shadow. Kuluu draws the same round blob for all three and Off does not hide it.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-ctw2.3.1"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo Racing: Michaela event 404 greeting and choices (synthetic provider)",
+   "status": "matched",
+   "evidence": "artifacts/synthetic-provider-wf (synthetic provider, not LSB-produced behaviour; scripts/synthetic-provider/registry.json); reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 --menu-profile baseline; 2026-12-01 survey-c8a2-wf; ref-04-menu.png vs nat-14-menu404.png",
+   "reason": "Same greeting, three choices and default 'Hear the details'.",
+   "identity": "november"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo Racing: Michaela event 405 engraving text with zero item parameters (synthetic provider)",
+   "status": "different",
+   "evidence": "artifacts/synthetic-provider-wf (synthetic provider, not LSB-produced behaviour; scripts/synthetic-provider/registry.json); reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 --menu-profile baseline; 2026-12-01 survey-c8a2-wf; ref-09-405b.png vs nat-04-end405.png",
+   "reason": "Text and default 'No, thank you' match, but the reference leaves the item-name slots empty where Kuluu prints '.'.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-yxn4.56"
+  },
+  {
+   "family": "content",
+   "scenario": "Abyssea campaign chest events 362-364 text, order and Receive the gifts choice (synthetic provider)",
+   "status": "matched",
+   "evidence": "artifacts/synthetic-provider-wf (synthetic provider, not LSB-produced behaviour; scripts/synthetic-provider/registry.json); reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 --menu-profile baseline; 2026-12-01 survey-c8a2-wf; ref-41/42/43 vs nat-41/42/43",
+   "reason": "All three events show the same lines and order; 362 asks 'Receive the gifts?' with default 'Of course!'. The reward branch was not exercised.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Explorer Moogle finder greeting, signing choice and decline line (synthetic provider)",
+   "status": "matched",
+   "evidence": "artifacts/synthetic-provider-wf (synthetic provider, not LSB-produced behaviour; scripts/synthetic-provider/registry.json); reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 --menu-profile baseline; 2026-12-01 survey-c8a2-wf; ref-61..64 vs nat-61..64",
+   "reason": "Greeting, 'Sign for the moogle?' with default 'Sure.' and the decline line are identical. Accept branch untested.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Escha Ru'Aun: Dremi is targetable and named (synthetic provider)",
+   "status": "different",
+   "evidence": "artifacts/synthetic-provider-wf (synthetic provider, not LSB-produced behaviour; scripts/synthetic-provider/registry.json); reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 --menu-profile baseline; 2026-12-01 survey-c8a2-wf; ref-70-d1.png vs nat-82-1..6.png",
+   "reason": "Reference names Dremi and starts event 9700 on Talk. Kuluu draws no nameplate and /target and /targetnpc skip Dremi.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-n2df.17"
+  },
+  {
+   "family": "party",
+   "scenario": "GROUP_SOLICIT_NO (0x0DE) reasons 0, 1, 2 and 4 keep the pending invite (synthetic provider)",
+   "status": "matched",
+   "evidence": "artifacts/synthetic-provider-wf (synthetic provider, not LSB-produced behaviour; scripts/synthetic-provider/registry.json); reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 --menu-profile baseline; 2026-12-01 survey-c8a2-wf; ref-101/121/141, nat-111/121/141; server log shows /join succeeds; reason 0 from artifacts/synthetic-provider-wd",
+   "reason": "Both clients keep the pending-invite icon and a later /join joins (Kuluu reason 2 join only partly confirmed). Reason 3 untested.",
+   "identity": "november"
   }
  ]
 }

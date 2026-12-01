@@ -1,0 +1,170 @@
+{
+ "title": "Config world-visuals and client-local gaps, paired observations (survey-c8a2-wh)",
+ "date": "2026-12-01",
+ "actor": "survey-c8a2-wh",
+ "identities": {
+  "host": "Mac mini (M1, macOS 15.3), shared trial server on the same host; host load average 20-60 during the session (a cargo build ran); the map server watchdog crashed the shared map server twice (02:53 and 02:59 UTC) while clients logged in, so launches were serialised",
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "ffximain_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+   "profile": "baseline (launcher default), 1280x720, control port 54361",
+   "manifest": "reference/xi-on-anything/build/milestone-evidence/launches/baseline-bq0yr8ho/runtime/reference-profile.json",
+   "live_verified": false,
+   "advanced_page": "Config > Advanced exists in the category list; not opened this session",
+   "saved_config": "Misc: Shadows Normal, Weather ON, Icon Type 2, Misc.2 Footstep ON, Keyboard Compact 2, Animation Frame Rate at Max; Misc.3 Weapon Effect ON; restored after each toggle"
+  },
+  "kuluu": {
+   "executable": "/Volumes/Kuluu/src/kuluu-503c-t1/target/debug/kuluu",
+   "sha256": "3167e954a066e1dcb41012585bde2f778ca4ad5e129170f1aa3ecf049366a48c",
+   "commit": "22d82199 (main)",
+   "launch": "scripts/run-client.py --menu-profile baseline --graphics-profile saved, FFXI_WINDOW_SIZE=1280x720",
+   "note": "saved profile: Kuluu defaults at the time (Shadows Normal, Weather ON, Icon Type 2, Character Information Show vs reference Hide)"
+  },
+  "characters": "reference Surveysixr (char 20, account sv6ref1114), Kuluu Surveysixn (char 21, account sv6nat1114); both gmlevel 5 already"
+ },
+ "fixture": {
+  "snapshot": "artifacts/survey-c8a2/wh/fixture/before.sql (sha256 3e794760422f65e94f1d285e6eed5b0bd70704a84fbfe7c8f0e5eb6892718498; every charid table for chars 20 and 21)",
+  "mutations": "reference char 20: changejob PLD75, one item (4181) deleted, Excalibur added and equipped, positions; Kuluu char 21: three status effects, position; both zone-hopped to 111 and 100",
+  "restoration": "artifacts/survey-c8a2/wh/fixture/restore.sql applied; a fresh dump (after.sql) has the identical sha256",
+  "reference_config": "launch-local; Shadows, Weather, Footstep restored to the saved values; Kuluu saved settings left at Shadows Normal and Weather ON"
+ },
+ "drivers": "artifacts/survey-c8a2/wh/drv (r.py reference control, k.py Kuluu key drive, seq.sh wrapper, diff.sh)",
+ "cases": [
+  {
+   "id": "weather-effects-on-off",
+   "gap": "config: Config > Misc.: Weather Effects ON/OFF changes weather particles",
+   "beads": [
+    "kuluu-next-vxne.6.4"
+   ],
+   "inputs": [
+    "both characters !zone 111 (Beaucedine Glacier)",
+    "!setweather 12 (SNOW) then !setweather 13 (BLIZZARDS)",
+    "Config > Misc. Weather Effects ON, capture three frames; OFF, capture three frames; restore ON"
+   ],
+   "reference": "ON: sparse white flakes are drawn over the scene (count of pixels above 97% luminance in a 700x360 ground region: snow 59/56/13, blizzard 39/28). OFF: no flakes (0/0/0 for snow, 3/2 for blizzard, which is below the ON counts). The help line follows the option (ON 'Display particle effects for changes in weather etc.', OFF 'Remove particle effects to improve frame rate.'). Fog and the tinted sky stay in both states; only the particle layer changes.",
+   "kuluu": "Option row, underline and layout match. Kuluu draws no flake pixels in either state (same metric 0 for ON and OFF, blizzard) and the frames are identical apart from noise, so the toggle has no consumer and no equivalent particle layer was visible.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-c8a2/wh/ref/wx-on-1.png",
+     "artifacts/survey-c8a2/wh/ref/wx-off-1.png",
+     "artifacts/survey-c8a2/wh/ref/wx-bliz-on-1.png",
+     "artifacts/survey-c8a2/wh/ref/wx-bliz-off-1.png",
+     "artifacts/survey-c8a2/wh/wx-bliz-on-vs-off-crop.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-c8a2/wh/kuluu/kwx-on-1.png",
+     "artifacts/survey-c8a2/wh/kuluu/kwx-off-1.png",
+     "artifacts/survey-c8a2/wh/kwx-sky-on-vs-off.png"
+    ]
+   },
+   "outcome": "different, needs-fix",
+   "unobserved": "rain (weather 6) and other particle families; recovery ON after OFF in Kuluu is trivially unchanged"
+  },
+  {
+   "id": "shadows-high-normal-off",
+   "gap": "config: Config > Misc.: Shadows setting changes character shadow drawing",
+   "beads": [
+    "kuluu-next-ctw2.3.1"
+   ],
+   "inputs": [
+    "Beaucedine Glacier, character idle, camera behind",
+    "Config > Misc. Shadows High, capture; Normal, capture; Off, capture; restore Normal"
+   ],
+   "reference": "High: a soft, lighter projected silhouette of the character on the snow. Normal: a darker, sharper silhouette of the same shape. Off: no character shadow. The sun-shadow path of the host (baseline profile) was not separately inspected, so the Normal silhouette may be the port's shadow rather than the original blob that static research expects.",
+   "kuluu": "All three values draw the same round blob under the feet; Off does not remove it. Row layout, option order and underline match.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-c8a2/wh/ref/sh-high-2.png",
+     "artifacts/survey-c8a2/wh/ref/sh-normal-1.png",
+     "artifacts/survey-c8a2/wh/ref/sh-off-2.png",
+     "artifacts/survey-c8a2/wh/sh2-crop.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-c8a2/wh/kuluu/ksh-high-1.png",
+     "artifacts/survey-c8a2/wh/kuluu/ksh-normal-2.png",
+     "artifacts/survey-c8a2/wh/kuluu/ksh-off-1.png",
+     "artifacts/survey-c8a2/wh/ksh-off-vs-normal-crop.png"
+    ]
+   },
+   "outcome": "different, needs-fix",
+   "unobserved": "other characters' shadows; whether High is a render-target projection in a retail-faithful build (host sun shadows were not toggled)"
+  },
+  {
+   "id": "footstep-effects",
+   "gap": "config: Misc. 2 Footstep Effects ON/OFF; world-render: footprints on snow and ripples",
+   "beads": [
+    "kuluu-next-vxne.6.6",
+    "kuluu-next-vdua"
+   ],
+   "inputs": [
+    "Beaucedine Glacier, Footstep ON, hold W 2.5 s, S twice, D/A pairs, capture after each"
+   ],
+   "reference": "Not resolved. The chase camera follows the character, so the trail never framed at a fixed pose, and no footprint decal could be separated from the snow texture smudges in the frames. No OFF comparison was run.",
+   "kuluu": "Not run.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-c8a2/wh/ref/fs-on-1.png",
+     "artifacts/survey-c8a2/wh/ref/fs-on-2.png",
+     "artifacts/survey-c8a2/wh/fs-on-AB.png"
+    ],
+    "kuluu": []
+   },
+   "outcome": "unobserved",
+   "unobserved": "needs a locked camera (a camera-freeze path or a screenshot taken from a fixed vantage after a straight run away) and a before/after crop of one patch; also shallow-water ripples"
+  },
+  {
+   "id": "weapon-effect-relic-glow",
+   "gap": "config: Weapon Effect ON/OFF; world-render: Relic/Empyrean weapon glow",
+   "beads": [
+    "kuluu-next-vxne.6.5"
+   ],
+   "inputs": [
+    "!changejob 7 75; delItem one single item to free a slot (bag full); !additem 18276 (Excalibur); /equip main Excalibur",
+    "idle sheathed capture with Weapon Effect ON",
+    "!mobhere 17186876 in West Ronfaure, Tab/target, /attack <t> (engage) attempted"
+   ],
+   "reference": "Sheathed Excalibur is drawn at the hip with no visible glow while idle (ON). The engaged-weapon state was not reached: Beaucedine has no mob entities in this trial database, and in West Ronfaure the placed Forest Hare did not become targetable (Tab selected an NPC, 'Cannot attack target.'). The OFF state was not captured.",
+   "kuluu": "Not run (field-only per census triage).",
+   "frames": {
+    "reference": [
+     "artifacts/survey-c8a2/wh/wp-idle-on-crop.png",
+     "artifacts/survey-c8a2/wh/ref/wp-eng-on-1.png"
+    ],
+    "kuluu": []
+   },
+   "outcome": "unobserved",
+   "unobserved": "drawn-weapon glow ON and OFF; needs a targetable mob (e.g. the Forest Hare staged earlier by other surveys) and !exec setUnkillable"
+  },
+  {
+   "id": "icon-type-status-icons-kuluu-half",
+   "gap": "config: Config > Misc.: Icon Type 1/2 effect",
+   "beads": [
+    "kuluu-next-vxne.9.2.1"
+   ],
+   "inputs": [
+    "Kuluu: !addeffect 40 10 3600, !addeffect 33 10 3600, !addeffect 4 5 3600",
+    "status icons captured under Icon Type 2"
+   ],
+   "reference": "Not run this session (prior paired Items-list result stands).",
+   "kuluu": "Five status icons with timers are drawn top-left under Type 2. The attempt to set Type 1 opened Status instead of the Misc. page (key sequence error), so Type 1 icons were not captured.",
+   "frames": {
+    "reference": [],
+    "kuluu": [
+     "artifacts/survey-c8a2/wh/kicon2-crop.png"
+    ]
+   },
+   "outcome": "unobserved"
+  }
+ ],
+ "not_run": [
+  "Shadows/Weather/Footstep/Weapon/All-effects scope/Screen shake pairing beyond the cases above",
+  "Animation Frame Rate",
+  "Icon Type 1 status icons and target marker",
+  "auto-translate in macro lines",
+  "macro corruption notice (a truncated mcr.dat produced no notice in either client; a different corruption shape was not tried)",
+  "camera axes with mouse and stick (pointer and gamepad only)",
+  "HUD at other window sizes with treasure pool and status icons"
+ ],
+ "blockers": "Shared map server instability under host load (two watchdog crashes), single bag-full fixture, no mobs in Beaucedine in the trial database; the session ran out of budget before the remaining gaps"
+}

@@ -1884,7 +1884,7 @@
    "owner_bead": "kuluu-next-f6s0.27.2",
    "priority": 2,
    "confidence": "exists",
-   "state": "open (2026-11-30: the reference ignores 0x0DE Reason 0; try Reasons 1, 2 and 4; see kuluu-next-zdd.89)",
+   "state": "open (2026-12-01: the reference keeps the invite for 0x0DE reasons 0, 1, 2, 4 — row 'party: GROUP_SOLICIT_NO (0x0DE) reasons 0, 1, 2 and 4 keep the pending invite (synthetic provider)'; reason 3 and any server-side timeout line untested)",
    "evidence": "artifacts/parity-survey-61fc/g2/pairs/to1-crop.png shows the local LSB trial: after 100 seconds, neither client received an expiry line and both still showed the invitation. Official retail support says unanswered invitations expire after 90 seconds: https://support.na.square-enix.com/faqarticle.php?id=20&kid=11265. This server cannot qualify the timeout behavior; the reference route remains open.",
    "triage": {
     "fixture_group": "party-two-client",
@@ -3848,7 +3848,7 @@
    "owner_bead": "kuluu-next-vxne.6.4",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "config-world-visuals",
     "reachable_on_xi_trial": "yes: !setweather",
@@ -3858,7 +3858,10 @@
     "client_contract": "The applier 0x101abc20 writes the factor. Getter 0x10002d80 returns 1.0 regardless of the setting while an untraced engine flag (0x10087110) is set. Readers are 0x1003fbb0, 0x10040ba0, 0x10043320, 0x100496f0 and 0x10063c80; that these are weather particle emitters is inference.",
     "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "Row 'world-render: Weather particles: rain (forced)' (matched) covers ON only."
+   "evidence": "Row 'world-render: Weather particles: rain (forced)' (matched) covers ON only.",
+   "scorecard_rows": [
+    "config: Config > Misc.: Weather Effects ON draws weather particles and OFF removes them"
+   ]
   },
   {
    "family": "config",
@@ -3911,7 +3914,7 @@
    "owner_bead": "kuluu-next-ctw2.3.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "config-world-visuals",
     "reachable_on_xi_trial": "yes: client-local",
@@ -3921,7 +3924,10 @@
     "client_contract": "FsConfig option 58 is 0 Normal (blob under each character), 1 Off, 2 High, saved in cnf.dat +0xBC (discovery/notes/FFXiMain.2025-12-26.config-options.txt:40-46; host/modern.c:2939-2944). High renders the character into a render target and projects it onto the ground (runtime/portable/d3d8.c:3744-3768). Port addition: game_shadows_follow holds option 58 at Off, and game_shadow_hidden drops the draw, while sun shadows are on (modern.c:2945-2981).",
     "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "not run: survey-8409-q stopped on a user wrap-up request before this case. Prior results: docs/config-client-local-paired-observations-20261128.json and docs/two-client-party-filter-paired-observations-20261128.json. Resume note on the owner Bead."
+   "evidence": "not run: survey-8409-q stopped on a user wrap-up request before this case. Prior results: docs/config-client-local-paired-observations-20261128.json and docs/two-client-party-filter-paired-observations-20261128.json. Resume note on the owner Bead.",
+   "scorecard_rows": [
+    "config: Config > Misc.: Shadows High, Normal and Off change the character ground shadow"
+   ]
   },
   {
    "family": "config",
