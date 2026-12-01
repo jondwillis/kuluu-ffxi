@@ -28,6 +28,7 @@ pub(crate) fn is_zone_static(def: &ParticleGeneratorDef) -> bool {
 }
 
 pub(crate) struct ZoneStaticDef {
+    pub directory: [u8; 4],
     pub name: [u8; 4],
     pub def: ParticleGeneratorDef,
     // The chunk's byte offset in the zone DAT: the element_sort.rs tie-break.
@@ -64,6 +65,7 @@ fn zone_static_defs(bytes: &[u8]) -> Vec<ZoneStaticDef> {
             }
             if seen.insert((c.name, def.mesh_id, def.base_position.map(f32::to_bits))) {
                 out.push(ZoneStaticDef {
+                    directory: node.chunk.name,
                     name: c.name,
                     def,
                     dat_offset: c.offset,
@@ -135,6 +137,7 @@ fn sync_zone_particles(
     let mut spawned = 0usize;
     let mut unresolved: Vec<String> = Vec::new();
     for ZoneStaticDef {
+        directory,
         name,
         def,
         dat_offset,
@@ -151,6 +154,7 @@ fn sync_zone_particles(
             })
         };
         let opts = ZoneGeneratorOptions {
+            directory,
             camera_relative: def.camera_relative,
             dat_offset,
             ..Default::default()
@@ -211,7 +215,7 @@ fn sync_zone_particles(
 /// generator's world positions into its mesh, so the camera-relative origins
 /// have to land first.
 fn track_zone_particles(
-    cam: Query<&GlobalTransform, With<crate::camera::OperatorCamera>>,
+    cam: Query<&GlobalTransform, With<crate::weather::ZoneViewCamera>>,
     mut sim: ResMut<ParticleSimulator>,
 ) {
     let Some(cam) = cam.iter().next() else {

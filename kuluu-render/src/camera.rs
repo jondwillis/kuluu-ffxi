@@ -183,6 +183,7 @@ pub fn nameplate_anchor(
 }
 
 #[derive(Component)]
+#[require(crate::weather::ZoneViewCamera)]
 pub struct OperatorCamera;
 
 /// viewer-core owns no phase state machine, and the launcher backdrop drives the same

@@ -1,6 +1,14 @@
 include!(concat!(env!("OUT_DIR"), "/zone_dat_table.rs"));
 
+/// The lobby uses this map exclusively for the character selection scene.
+pub const ROSTER_MAP: u16 = 744;
+pub const ROSTER_MAP_FILE: u32 = 83_935;
+
 pub fn zone_id_to_mzb_file_id(zone_id: u16) -> Option<u32> {
+    // The character-selection map is client-only and absent from server zone settings.
+    if zone_id == ROSTER_MAP {
+        return Some(ROSTER_MAP_FILE);
+    }
     ZONE_DAT_TABLE
         .binary_search_by_key(&zone_id, |(z, _)| *z)
         .ok()

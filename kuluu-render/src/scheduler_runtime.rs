@@ -950,6 +950,9 @@ pub struct ActionAssets {
     /// resolves through that last-writer-wins tier still knows the scope its own linked mesh,
     /// sprite sheet and texture resolve in.
     pub particle_def_dirs: HashMap<[u8; 4], [u8; 4]>,
+    pub weighted_meshes:
+        HashMap<([u8; 4], [u8; 4]), std::sync::Arc<ffxi_dat::weighted_mesh::WeightedMesh>>,
+    pub point_lists: HashMap<([u8; 4], [u8; 4]), std::sync::Arc<ffxi_dat::vehicle::Spline>>,
     pub keyframes: HashMap<[u8; 4], ffxi_dat::particle_gen::KeyFrameTrack>,
     /// The same tracks keyed by (containing directory, name). Each key keeps the FIRST copy in
     /// file order: FFXiMain.dll links a generator's track name by scanning the generator's own
@@ -1026,6 +1029,8 @@ impl ActionAssets {
         merge_map!(distortion_defs);
         merge_map!(particle_defs_by_dir);
         merge_map!(particle_def_dirs);
+        merge_map!(weighted_meshes);
+        merge_map!(point_lists);
         merge_map!(keyframes);
         merge_map!(keyframes_by_dir);
         self.sph_names.extend(lower.sph_names.iter().copied());
@@ -1518,6 +1523,24 @@ pub fn parse_action_tree_reporting(
                     c.data, &mut sink,
                 ) {
                     assets.distortion_defs.insert(c.name, d);
+                }
+            }
+            ChunkKind::WeightedMesh => {
+                if let Some(mesh) = ffxi_dat::weighted_mesh::WeightedMesh::parse(c.data) {
+                    assets
+                        .weighted_meshes
+                        .entry((dir, c.name))
+                        .or_insert_with(|| mesh.into());
+                }
+            }
+            ChunkKind::PointList => {
+                if let Some(path) = ffxi_dat::vehicle::PointList::parse(c.data)
+                    .and_then(|points| ffxi_dat::vehicle::Spline::new(points.0))
+                {
+                    assets
+                        .point_lists
+                        .entry((dir, c.name))
+                        .or_insert_with(|| path.into());
                 }
             }
             ChunkKind::KeyFrame => {

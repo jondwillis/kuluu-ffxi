@@ -8025,6 +8025,42 @@
   },
   {
    "family": "lobby",
+   "scenario": "Title flyover: camera routes and scheduled cuts in zone 4",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.8",
+   "evidence": "docs/launcher-camera-observations.md; reference/xi-on-anything/build/milestone-evidence/fly09",
+   "reason": "The paired beach trial crossed cpab, cpac, and cpad in the same order. The interpolated live camera agreed within 0.001 game units on all 38 bracketed samples.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character selection: opening camera and idle close-up",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.8",
+   "evidence": "docs/launcher-camera-observations.md; reference/xi-on-anything/build/milestone-evidence/fly09",
+   "reason": "Both clients opened on the full character in map 744, held the shot, and moved to the same upper-body framing. Escape restarted the title camera.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title flyover: default filter over the moving backdrop",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.8",
+   "evidence": "docs/launcher-camera-observations.md; reference/xi-on-anything/build/milestone-evidence/fly09",
+   "reason": "The paired beach captures show the same alternating four-row bands, phase, and graded tint beneath the interface at 1280 by 720.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character selection: ground shadows on two occupied slots",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.8",
+   "evidence": "docs/launcher-camera-observations.md; reference/xi-on-anything/build/milestone-evidence/fly09",
+   "reason": "The two-character fixture showed an articulated silhouette beneath slot zero and a short contact shadow beneath its neighbor. Moving focus preserved their shadow roles.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
    "scenario": "Title screen: expansion banners and version text",
    "status": "different",
    "bead": "kuluu-next-f6s0.32.1",

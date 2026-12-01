@@ -748,12 +748,18 @@ fn apply_frame(
     q_cam: &mut Query<(&mut Transform, &mut Projection), With<crate::camera::OperatorCamera>>,
 ) {
     for (mut cam_t, mut proj) in q_cam.iter_mut() {
-        let dir = (frame.target - frame.eye).normalize_or(Vec3::NEG_Z);
-        let up = Quat::from_axis_angle(dir, frame.roll) * Vec3::Y;
-        cam_t.translation = frame.eye;
-        cam_t.look_at(frame.target, up);
-        if let Projection::Perspective(p) = proj.as_mut() {
-            p.fov = 2.0 * (RETAIL_PROJECTION_HALF_HEIGHT / frame.focal_length).atan();
+        frame.apply(&mut cam_t, &mut proj);
+    }
+}
+
+impl CameraFrame {
+    pub fn apply(&self, cam_t: &mut Transform, proj: &mut Projection) {
+        let dir = (self.target - self.eye).normalize_or(Vec3::NEG_Z);
+        let up = Quat::from_axis_angle(dir, self.roll) * Vec3::Y;
+        cam_t.translation = self.eye;
+        cam_t.look_at(self.target, up);
+        if let Projection::Perspective(p) = proj {
+            p.fov = 2.0 * (RETAIL_PROJECTION_HALF_HEIGHT / self.focal_length).atan();
         }
     }
 }

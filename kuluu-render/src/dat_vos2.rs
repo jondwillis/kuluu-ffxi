@@ -1424,6 +1424,7 @@ fn spawn_ffxi_actor(
             texture_alpha_test: 1.0,
             ambient_from_material: 0.0,
             composite_gain: 0.0,
+            light_multiplier: 1.0,
         });
         out_slots.push(instance_slot);
 

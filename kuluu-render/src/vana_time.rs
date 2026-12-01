@@ -140,6 +140,7 @@ pub enum ClockHoldOrigin {
     Cutscene,
     /// The animation test room's held lamp-scene hour.
     AnimationRoom,
+    TitleScene,
     /// Debug menu row pinning the clock for lighting checks (hud "Force_18:00").
     DebugRow,
 }
@@ -152,6 +153,7 @@ pub struct VanaClock {
     /// Fixed instant every reader sees while the game clock is held; cleared by [`Self::thaw`].
     frozen_at_earth_unix: Option<f64>,
     hold_origin: Option<ClockHoldOrigin>,
+    title_at_earth_unix: Option<f64>,
 }
 
 impl VanaClock {
@@ -160,19 +162,21 @@ impl VanaClock {
     }
 
     pub fn is_frozen(&self) -> bool {
-        self.frozen_at_earth_unix.is_some()
+        self.title_at_earth_unix.is_some() || self.frozen_at_earth_unix.is_some()
     }
 
     /// Who holds the clock while [`Self::is_frozen`].
     pub fn hold_origin(&self) -> Option<ClockHoldOrigin> {
-        self.hold_origin
+        self.title_at_earth_unix
+            .map(|_| ClockHoldOrigin::TitleScene)
+            .or(self.hold_origin)
     }
 
     /// The derived state of the debug menu's forced-time row: on exactly while
     /// a debug-row hold is current, so any event that replaces or releases the
     /// hold turns the row off without a parallel flag.
     pub fn debug_hold_active(&self) -> bool {
-        matches!(self.hold_origin, Some(ClockHoldOrigin::DebugRow))
+        matches!(self.hold_origin(), Some(ClockHoldOrigin::DebugRow))
     }
 
     /// Hold every reader at the current instant until [`Self::thaw`].
@@ -193,6 +197,19 @@ impl VanaClock {
                 + minute as f64 * EARTH_SECS_PER_VANA_HOUR as f64 / 60.0,
             origin,
         );
+    }
+
+    /// Applies the title scene's 1/60 Vana-second clock without changing the calendar day.
+    pub fn set_title_time(&mut self, ticks: f64) {
+        let now = self.earth_unix_now() - EARTH_EPOCH_UNIX as f64;
+        let day_seconds = EARTH_SECS_PER_VANA_DAY as f64;
+        let day_start = now - now.rem_euclid(day_seconds);
+        let offset = (ticks / 1500.0).rem_euclid(day_seconds);
+        self.title_at_earth_unix = Some(EARTH_EPOCH_UNIX as f64 + day_start + offset);
+    }
+
+    pub fn clear_title_time(&mut self) {
+        self.title_at_earth_unix = None;
     }
 
     /// Hold every reader at Vana'diel day `day_from_epoch` (0-based from the
@@ -226,7 +243,7 @@ impl VanaClock {
     }
 
     pub fn earth_unix_now(&self) -> f64 {
-        if let Some(frozen) = self.frozen_at_earth_unix {
+        if let Some(frozen) = self.title_at_earth_unix.or(self.frozen_at_earth_unix) {
             return frozen;
         }
         if let (Some(anchor), Some(instant)) = (self.anchor_earth_unix, self.anchor_instant) {
