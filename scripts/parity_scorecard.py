@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
 """Validate docs/parity-scorecard.json and print parity and Bead coverage per family.
 
-usage: parity_scorecard.py [--check-beads] [--check-census] [register.json]
+usage: parity_scorecard.py [--check-beads] [--check-census] [--summary] [register.json]
 
 A row's status is the observation. Its reason_class is the decision about a difference.
 A `different` row that is `intentional` is settled: it counts with matched rows, not as debt.
 With --check-beads, count re-trials for unsettled rows whose owning Bead is closed.
 It also lists landed Beads: ones a commit cites that are still open and wait for their Kuluu check.
 With --check-census, also check the census gap register next to the scorecard.
+Open census gaps are the remaining survey work, not register errors; they are counted by family and fixture group.
+The command exits nonzero while an ERROR or an open census gap remains.
+The SUMMARY block at the end holds the authoritative totals. --summary prints only that block.
 """
 import collections
 import json
@@ -152,8 +155,31 @@ def retrial_queue(rows, states):
     return queue, unknown
 
 
+RESOLVED_GAP_STATES = ('scored', 'alias', 'excluded')
+
+
+def gap_disposition(gap):
+    """Return the first word of the gap state, such as `open` or `scored`."""
+    words = str(gap.get('state') or '').split(maxsplit=1)
+    return words[0] if words else ''
+
+
+def open_gaps(gaps):
+    """Return the well-formed gaps that still need survey work: any state other than a resolved one."""
+    return [gap for gap in gaps if isinstance(gap, dict) and gap.get('family') and gap.get('scenario')
+            and gap_disposition(gap) not in RESOLVED_GAP_STATES]
+
+
+def fixture_group(gap):
+    triage = gap.get('triage')
+    return (triage.get('fixture_group') if isinstance(triage, dict) else None) or '(no fixture group)'
+
+
 def census_errors(gaps, rows, states):
-    """Check dispositions against the scorecard and the same Bead snapshot."""
+    """Check dispositions against the scorecard and the same Bead snapshot.
+
+    Open gaps are not errors here; `open_gaps` lists them.
+    """
     by_scenario = {f"{row['family']}: {row['scenario']}": row for row in rows
                    if row.get('family') and row.get('scenario')}
     errors = []
@@ -163,8 +189,7 @@ def census_errors(gaps, rows, states):
             continue
         scenario = f"{gap['family']}: {gap['scenario']}"
         owner = gap.get('owner_bead')
-        disposition = str(gap.get('state') or '').split(maxsplit=1)
-        disposition = disposition[0] if disposition else ''
+        disposition = gap_disposition(gap)
         if not isinstance(owner, str) or owner not in states:
             errors.append(f'{scenario}: census gap has no known owning Bead ({owner!r})')
         if disposition == 'excluded':
@@ -186,9 +211,13 @@ def census_errors(gaps, rows, states):
                 ):
                     continue
                 errors.append(f'{scenario}: no classified scorecard coverage for {link!r}')
-        else:
-            errors.append(f"{scenario}: unresolved census gap ({owner or 'unowned'})")
     return errors
+
+
+def top_counts(counter, limit=6):
+    shown = ', '.join(f'{name} {count}' for name, count in counter.most_common(limit))
+    rest = len(counter) - limit
+    return shown + (f', +{rest} more' if rest > 0 else '')
 
 
 def summarize(doc):
@@ -211,6 +240,7 @@ def summarize(doc):
 def main(argv):
     check_census = '--check-census' in argv
     check_beads = '--check-beads' in argv or check_census
+    summary_only = '--summary' in argv
     paths = [a for a in argv if not a.startswith('--')]
     path = Path(paths[0] if paths else SCORECARD_PATH)
     doc = json.loads(path.read_text(encoding='utf-8'))
@@ -223,6 +253,7 @@ def main(argv):
         queue, unknown = retrial_queue(doc['rows'], states)
         for row in unknown:
             errors.append(f"{row['scenario']!r}: owning Bead {row['bead']} is unknown")
+    gaps, unresolved = [], []
     if check_census:
         census_path = path.with_name('feature-census-gaps.json')
         try:
@@ -231,30 +262,62 @@ def main(argv):
             sys.exit(f'{census_path}: {error}')
         if not isinstance(gaps, list):
             sys.exit(f"{census_path}: 'gaps' must be a list")
-        gap_errors = census_errors(gaps, doc['rows'], states)
-        print(f'census gap register: {len(gaps)} gaps, {len(gap_errors)} issues')
-        errors.extend(gap_errors)
+        errors.extend(census_errors(gaps, doc['rows'], states))
+        unresolved = open_gaps(gaps)
+    totals = collections.Counter()
+    out = (lambda line: None) if summary_only else print
     for family, counts in summarize(doc):
+        if family == 'TOTAL':
+            totals = counts
         scope = sum(v for k, v in counts.items() if k not in ('excluded', 'undecided'))
         done = counts['matched'] + counts['intentional']
         ratio = done / scope if scope else 0.0
-        print(f"{family:16} settled {done:4} / {scope:4} = {ratio:.2f}   "
-              f"matched {counts['matched']:3} intentional {counts['intentional']:3} different {counts['different']:3} "
-              f"missing {counts['missing']:3} unverified {counts['unverified']:3} undecided {counts['undecided']:3}")
+        out(f"{family:16} settled {done:4} / {scope:4} = {ratio:.2f}   "
+            f"matched {counts['matched']:3} intentional {counts['intentional']:3} different {counts['different']:3} "
+            f"missing {counts['missing']:3} unverified {counts['unverified']:3} undecided {counts['undecided']:3}")
     if check_beads:
-        print(f're-trial queue: {len(queue)} rows whose owning Bead is closed')
+        out(f're-trial queue: {len(queue)} rows whose owning Bead is closed')
         by_family = collections.Counter(row['family'] for row in queue)
         for family, count in by_family.most_common():
-            print(f'  {family:16} {count}')
-        print(f'landed, awaiting a Kuluu check: {len(landed)} open Beads that a recent commit cites')
+            out(f'  {family:16} {count}')
+        out(f'landed, awaiting a Kuluu check: {len(landed)} open Beads that a recent commit cites')
         for item in landed:
-            print(f"  {item['id']:24} {item['commit']:9} rows {item['rows']:2}  {item['status']:11} {item['assignee']}")
+            out(f"  {item['id']:24} {item['commit']:9} rows {item['rows']:2}  {item['status']:11} {item['assignee']}")
+    if check_census:
+        groups = collections.Counter(fixture_group(gap) for gap in unresolved)
+        out(f'open census gaps: {len(unresolved)} in {len(groups)} fixture groups '
+            '(worklist: python3 scripts/next_batch.py --mode survey)')
+        for group, count in groups.most_common():
+            out(f'  {group:32} {count}')
     mix = identity_mix(doc)
-    print('evidence identity ' + '  '.join(f'{name} {count}' for name, count in sorted(mix.items())))
-    for error in errors:
-        print('ERROR', error)
-    return 1 if errors else 0
+    out('evidence identity ' + '  '.join(f'{name} {count}' for name, count in sorted(mix.items())))
+    if not summary_only:
+        for error in errors:
+            print('ERROR', error)
 
+    print('SUMMARY')
+    print(f"  scorecard: {len(doc['rows'])} rows; matched {totals['matched']}, "
+          f"intentional {totals['intentional']}, different {totals['different']}, missing {totals['missing']}, "
+          f"unverified {totals['unverified']}; undecided reason class {totals['undecided']}")
+    if check_beads:
+        print(f'  re-trial queue {len(queue)}; landed awaiting a Kuluu check {len(landed)}')
+    if check_census:
+        resolved = collections.Counter(gap_disposition(gap) for gap in gaps
+                                       if isinstance(gap, dict) and gap_disposition(gap) in RESOLVED_GAP_STATES)
+        print(f'  census: {len(gaps)} gaps; open {len(unresolved)}, '
+              + ', '.join(f'{state} {resolved[state]}' for state in RESOLVED_GAP_STATES))
+        if unresolved:
+            print('  open by family: ' + top_counts(collections.Counter(gap['family'] for gap in unresolved)))
+    incomplete = len(unresolved) if check_census else 0
+    if errors or incomplete:
+        reasons = [f'{len(errors)} ERROR lines'] if errors else []
+        reasons += [f'{incomplete} open census gaps'] if incomplete else []
+        print('  result: FAIL (' + ', '.join(reasons) + ')')
+        if errors and summary_only:
+            print('  rerun without --summary to list the ERROR lines')
+        return 1
+    print('  result: PASS')
+    return 0
 
 if __name__ == '__main__':
     sys.exit(main(sys.argv[1:]))

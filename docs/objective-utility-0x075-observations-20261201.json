@@ -1,0 +1,407 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-ucg3.20",
+ "status": "reference observed; Kuluu drops the packet (source); no paired Kuluu capture possible until Kuluu decodes 0x075",
+ "identity": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "reference_local_changes": "none (git status clean)",
+  "game": "30261102_0",
+  "FFXiMain.retail.dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "FFXiMain_unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+  "reference_app_sha256_macbookpro": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+  "generated_recomp_build": "build/reference-november/generated (2026-11-02)",
+  "reference_profile": "launcher baseline; manifest build/reference-november/build/milestone-evidence/launches/baseline-svig0yvm/runtime/reference-profile.json (copy in artifacts/survey-d4e1/w3/ref/reference-profile.json); FFXI_FX* all 0, empty texture and DAT overrides, nameplates off, cexi off, draw distance 1x1, lod game, fps divisor 2, audio no-device; no addons",
+  "reference_host": "MacBookPro.lan, 1280x720 windowed, control port 54440",
+  "trial_server": "shared xi-trial (Mac mini) through 127.0.0.1 forwarded ports",
+  "account": "sv8ref1128, character Lobbyrone (id 26, GM), Southern San d'Oria (230) near 159,-2,158.7",
+  "kuluu_main": "57dd2723",
+  "date": "2026-12-01",
+  "actor": "survey-d4e1-w3"
+ },
+ "method": {
+  "injection": "Reference addon host xi.packets.inject(false, bytes) with crafted 172-byte 0x075 bodies (driver artifacts/survey-d4e1/w3/drv/inject075.py, case.sh). Injected incoming packets are appended to the next server buffer; a self /tell forced a buffer, so each packet applied about 2-4 s after injection. The host fills the sync field.",
+  "state_readout": "Diagnostic only: the client objective state block was read through xi.memory after each case (artifacts/.../<frame>.state.json) to confirm application timing. Guest offsets stay in the artifacts, not in this contract.",
+  "static": "Handler for s2c 0x075 and its HUD consumers located in the pinned generated recomp; behaviour summarised below without code or addresses."
+ },
+ "wire_contract": {
+  "provenance": "Field offsets confirmed from the reads of the pinned reference's 0x075 handler (generated recomp 2026-11-02, pin 4cb22de1); names cross-checked with vendored LSB vendor/server/src/map/packets/s2c/0x075_battlefield.h (lead only). Timestamp base confirmed live.",
+  "size": "172 bytes including the 4-byte header (size field 43 words)",
+  "fields": [
+   [
+    "0x00",
+    "u16",
+    "id 0x075 | size<<9"
+   ],
+   [
+    "0x02",
+    "u16",
+    "sync"
+   ],
+   [
+    "0x04",
+    "u32",
+    "Mode: 0 clears all sections; 0xFFFF named rows; 0xFFFE named rows with optional bar; 0x1000 scoreboard; any other nonzero value (for example 1) shows countdown/help/fence only"
+   ],
+   [
+    "0x08",
+    "u32",
+    "Timestamp: earth unix seconds - 1009810800"
+   ],
+   [
+    "0x0C",
+    "u32",
+    "Duration seconds"
+   ],
+   [
+    "0x10",
+    "u32",
+    "DurationWarn seconds (0 means 60)"
+   ],
+   [
+    "0x14",
+    "i32",
+    "FenceX x1000"
+   ],
+   [
+    "0x18",
+    "i32",
+    "FenceZ (horizontal) x1000"
+   ],
+   [
+    "0x1C",
+    "u32",
+    "FenceRadius x1000 (0 disables the fence)"
+   ],
+   [
+    "0x20",
+    "u32",
+    "FenceRender distance x1000"
+   ],
+   [
+    "0x24",
+    "u8",
+    "Flags: 0x01 countdown, 0x02 progress, 0x04 help, 0x08 gate"
+   ],
+   [
+    "0x25",
+    "u8",
+    "FenceColor: 0 red, 1 blue"
+   ],
+   [
+    "0x26",
+    "u8",
+    "GateId"
+   ],
+   [
+    "0x27",
+    "u8",
+    "padding"
+   ],
+   [
+    "0x28",
+    "20x6",
+    "rows: i32 Progress (percent) + 16-byte name, not necessarily terminated"
+   ],
+   [
+    "0x28",
+    "alt",
+    "scoreboard: i32 MScore, i32 SScore, u32 MProg, u32 MMax, u32 SProg, u32 SMax, u32 MOverride, u32 SOverride (rest of the 128-byte union unused)"
+   ],
+   [
+    "0xA8",
+    "u16",
+    "MesNumTitle (string table 0x1a entry)"
+   ],
+   [
+    "0xAA",
+    "u16",
+    "MesNumDescription (entry = value + 19)"
+   ]
+  ]
+ },
+ "behaviour_rules": [
+  "Every packet stores Mode. Mode 0 marks every section inactive (countdown, progress), whatever the flags.",
+  "Flags 0x01 set: the countdown takes Timestamp, Duration and DurationWarn. Clear: the countdown closes.",
+  "Flags 0x02 set: the whole 128-byte union replaces the previous rows or scoreboard. Clear: progress display closes.",
+  "Flags 0x04 set: help ids are stored and shown once. Clear: help is left as it is (not cleared).",
+  "Flags 0x08 set: GateId is stored and marked valid. Clear: gate state is left as it is.",
+  "Fence geometry and colour are taken from every packet regardless of Flags. Nonzero radius enables the fence; zero radius removes it.",
+  "Countdown display: shown while Mode is nonzero and the countdown flag is set. Remaining = Timestamp + Duration - now, drawn as m:ss right-aligned beside an hourglass. Grey at 0:00 and stays open; red with an alpha pulse below DurationWarn (60 when 0); otherwise neutral grey-white.",
+  "Rows (0xFFFF): up to six rows, a row is skipped when its name is empty; bar fill = Progress / 100. Rows (0xFFFE): as 0xFFFF but the bar is drawn only when Progress >= 0.",
+  "Scoreboard (0x1000): score line 'MScore - SScore' with two-character fields between two emblems; bar 1 'Marchland' MProg/MMax; bar 2 'Stronghold', or \"Balamor's Adumbration\" when SOverride is nonzero.",
+  "Help: when both ids are nonzero the client shows 'title | description' in the shared top Help strip, then consumes the request. When either id is zero the strip is closed. The strip persists until closed or replaced.",
+  "Zone change: the client zero-fills the whole objective state, so every section disappears."
+ ],
+ "help_string_table": {
+  "source": "ROM/333/16.DAT (string table 0x1a, 63 entries, XOR 0xFF), game 30261102_0",
+  "titles": "entries 1-18, for example 1 'Objectives', 12 '★Phase 1★', 18 'Love Is a Status Ailment'",
+  "descriptions": "entries 20 and later, addressed as MesNumDescription + 19; for example 1 -> 20 'Perform the requisite number of skillchains!', 17 -> 36 'Vanquish the behemoth!'"
+ },
+ "cases": [
+  {
+   "id": "countdown",
+   "frames": [
+    "artifacts/survey-d4e1/w3/ref/00-baseline.png",
+    "artifacts/survey-d4e1/w3/ref/01-countdown.png",
+    "artifacts/survey-d4e1/w3/ref/01-countdown-crop.png"
+   ],
+   "packet_hex": null,
+   "packet_params": "Mode 1, Flags 0x01, Timestamp = earth unix seconds - 1009810800 at injection, Duration 600, DurationWarn 60, all else 0 (builder inject075.py case 'countdown'; hex not saved because the Timestamp is set at injection time)",
+   "observed": "A small framed box at the top left (about y 48-70 at 1280x720) with an hourglass icon and right-aligned remaining time m:ss (for example 9:55, then counts down once per second). Grey-white text. No other HUD change."
+  },
+  {
+   "id": "countdown-warn",
+   "frames": [
+    "artifacts/survey-d4e1/w3/ref/04-countdown-warn.png",
+    "artifacts/survey-d4e1/w3/ref/04-countdown-warn-crop.png",
+    "artifacts/survey-d4e1/w3/ref/04-countdown-warn-b.png",
+    "artifacts/survey-d4e1/w3/ref/04-countdown-warn-b-crop.png"
+   ],
+   "packet_hex": "755600000100000034c2de2e2d0000003c0000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "packet_params": "Mode 1, Flags 0x01, Duration 45, DurationWarn 60",
+   "observed": "Remaining time below DurationWarn draws in red and pulses in alpha (0:40, 0:39 in two frames)."
+  },
+  {
+   "id": "countdown-expired",
+   "frames": [
+    "artifacts/survey-d4e1/w3/ref/05-countdown-expired.png",
+    "artifacts/survey-d4e1/w3/ref/05-countdown-expired-crop.png",
+    "artifacts/survey-d4e1/w3/ref/05-countdown-expired-b.png",
+    "artifacts/survey-d4e1/w3/ref/05-countdown-expired-b-crop.png"
+   ],
+   "packet_hex": "755600000100000034c2de2e2d0000003c0000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "packet_params": "The countdown-warn packet, observed after its 45 s elapsed. No further packet.",
+   "observed": "The box stays visible and shows 0:00 in grey. It does not close by itself on expiry."
+  },
+  {
+   "id": "rows-ffff",
+   "frames": [
+    "artifacts/survey-d4e1/w3/ref/02-rows.png",
+    "artifacts/survey-d4e1/w3/ref/02-rows-crop.png"
+   ],
+   "packet_hex": "75560000ffff000000000000000000000000000000000000000000000000000000000000020000004b0000004d6f7469766174696f6e0000000000001e0000005065700000000000000000000000000064000000526f772054687265650000000000000000000000526f7720466f7572000000000000000032000000526f77204669766500000000000000000a000000526f7720536978205369787465656e21000000000000000000000000",
+   "packet_params": "Mode 0xFFFF, Flags 0x02, six rows: Motivation 75, Pep 30, Row Three 100, Row Four 0, Row Five 50, 'Row Six Sixteen!' 10 (16 bytes, no terminator)",
+   "observed": "Six unframed rows at the top left. Each row: a small italic name above a thin horizontal bar; a pink fill proportional to Progress percent with a round end cap; 0 shows an empty bar, 100 a full bar. A 16-character name with no terminator is shown in full. The earlier countdown box closed because Flags lacked 0x01."
+  },
+  {
+   "id": "rows-with-countdown",
+   "frames": [
+    "artifacts/survey-d4e1/w3/ref/03-rows-countdown.png",
+    "artifacts/survey-d4e1/w3/ref/03-crop.png"
+   ],
+   "packet_hex": "75560000ffff00001ec2de2e580200003c00000000000000000000000000000000000000030000004b0000004d6f7469766174696f6e0000000000001e000000506570000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "packet_params": "Mode 0xFFFF, Flags 0x03, Duration 600, DurationWarn 60, two rows Motivation 75, Pep 30",
+   "observed": "Countdown box at the top, the progress rows directly below it. The two rows replace the earlier six rows (rows 3-6 vanish)."
+  },
+  {
+   "id": "rows-fffe",
+   "frames": [
+    "artifacts/survey-d4e1/w3/ref/06-rows-fffe.png",
+    "artifacts/survey-d4e1/w3/ref/06-crop.png"
+   ],
+   "packet_hex": "75560000feff000000000000000000000000000000000000000000000000000000000000020000004b0000004d6f7469766174696f6e000000000000ffffffff5065700000000000000000000000000064000000526f7720546872656500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "packet_params": "Mode 0xFFFE, Flags 0x02, rows Motivation 75, Pep -1, Row Three 100",
+   "observed": "Rows with Progress >= 0 draw a name and a bar. The row with negative Progress (Pep) draws its name only, with no bar. LSB has no 0xFFFE provider."
+  },
+  {
+   "id": "scoreboard",
+   "frames": [
+    "artifacts/survey-d4e1/w3/ref/07-scoreboard.png",
+    "artifacts/survey-d4e1/w3/ref/07-crop.png"
+   ],
+   "packet_hex": "755600000010000000000000000000000000000000000000000000000000000000000000020000000c000000070000001e000000640000005000000064000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "packet_params": "Mode 0x1000, Flags 0x02, MScore 12, SScore 7, MProg 30 / MMax 100, SProg 80 / SMax 100, MOverride 0, SOverride 0",
+   "observed": "Three rows at the top left: (1) emblem, '12 - 7', emblem; (2) emblem and a bar labelled 'Marchland' at 30%; (3) emblem and a bar labelled 'Stronghold' at 80%."
+  },
+  {
+   "id": "scoreboard-override",
+   "frames": [
+    "artifacts/survey-d4e1/w3/ref/08-scoreboard-override.png",
+    "artifacts/survey-d4e1/w3/ref/08-crop.png"
+   ],
+   "packet_hex": "75560000001000000000000000000000000000000000000000000000000000000000000002000000030000000f00000032000000640000001900000064000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "packet_params": "Mode 0x1000, Flags 0x02, MScore 3, SScore 15, MProg 50/100, SProg 25/100, MOverride 0, SOverride 1",
+   "observed": "Score reads ' 3 -15' (two-character right-aligned fields). The second bar is labelled \"Balamor's Adumbration\" instead of 'Stronghold'. MOverride does not change the first label (static research: the client never reads it for the label)."
+  },
+  {
+   "id": "help",
+   "frames": [
+    "artifacts/survey-d4e1/w3/ref/09-help.png",
+    "artifacts/survey-d4e1/w3/ref/10-help-after20s.png",
+    "artifacts/survey-d4e1/w3/ref/10-crop.png"
+   ],
+   "packet_hex": "75560000010000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001001100",
+   "packet_params": "Mode 1, Flags 0x04, MesNumTitle 1, MesNumDescription 17",
+   "observed": "The shared top Help strip opens and reads 'Objectives | Vanquish the behemoth!' (title entry 1, description entry 17+19=36). It is still shown 20 s later with no further packet."
+  },
+  {
+   "id": "help-close",
+   "frames": [
+    "artifacts/survey-d4e1/w3/ref/11-help-close.png",
+    "artifacts/survey-d4e1/w3/ref/11-crop.png",
+    "artifacts/survey-d4e1/w3/ref/11-help-close-b.png",
+    "artifacts/survey-d4e1/w3/ref/11b-crop.png"
+   ],
+   "packet_hex": "75560000010000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "packet_params": "Mode 1, Flags 0x04, MesNumTitle 0, MesNumDescription 0",
+   "observed": "The Help strip empties at once and is hidden within about 6 s."
+  },
+  {
+   "id": "help-over-rows",
+   "frames": [
+    "artifacts/survey-d4e1/w3/ref/17-rows-countdown-before-help.png",
+    "artifacts/survey-d4e1/w3/ref/18-help-over-rows.png",
+    "artifacts/survey-d4e1/w3/ref/18-crop.png"
+   ],
+   "packet_hex": "75560000ffff0000abc3de2e580200003c00000000000000000000000000000000000000070000004b0000004d6f7469766174696f6e0000000000001e00000050657000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000100",
+   "packet_params": "Mode 0xFFFF, Flags 0x07, Duration 600, rows Motivation 75 / Pep 30, MesNumTitle 12, MesNumDescription 1",
+   "observed": "Help strip at the top reads '★Phase 1★ | Perform the requisite number of skillchains!'. The countdown box and rows stay in place below it."
+  },
+  {
+   "id": "fence-red",
+   "frames": [
+    "artifacts/survey-d4e1/w3/ref/12-fence-red.png",
+    "artifacts/survey-d4e1/w3/ref/12-fence-red-b.png"
+   ],
+   "packet_hex": "7556000001000000000000000000000000000000e5760200e6730200401f000050c3000008000d00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "packet_params": "Mode 1, Flags 0x08, FenceX 161.509, FenceZ 160.742, FenceRadius 8.0, FenceRender 50.0, FenceColor 0, GateId 13",
+   "observed": "Red vertical light pillars spaced along a circle of radius about 8 around the given point, at ground level. Only the arc on the far side of the camera was visible in captures."
+  },
+  {
+   "id": "fence-blue",
+   "frames": [
+    "artifacts/survey-d4e1/w3/ref/13-fence-blue.png",
+    "artifacts/survey-d4e1/w3/ref/13-fence-blue-outside.png",
+    "artifacts/survey-d4e1/w3/ref/15-fence-blue-here.png"
+   ],
+   "packet_hex": "7556000001000000000000000000000000000000045402006b540200b80b000050c3000008010d00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "packet_params": "As fence-red with FenceColor 1 and FenceRadius 3.0 (13: centre 161.509/160.742; 15: centre 152.580/152.683 at the player)",
+   "observed": "Same pillars in blue. Visible from inside and outside the circle."
+  },
+  {
+   "id": "fence-removed-by-countdown",
+   "frames": [
+    "artifacts/survey-d4e1/w3/ref/14-countdown-nofence-flag.png",
+    "artifacts/survey-d4e1/w3/ref/16-fence-removed-by-countdown.png",
+    "artifacts/survey-d4e1/w3/ref/15-16-pair.png"
+   ],
+   "packet_hex": "755600000100000096c3de2e2c0100003c0000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "packet_params": "Mode 1, Flags 0x01 only (fence fields all zero), Duration 300",
+   "observed": "The fence disappears although Flags lacks 0x08: the client applies fence geometry from every packet and radius 0 disables it. The countdown box opens."
+  },
+  {
+   "id": "clear-empty",
+   "frames": [
+    "artifacts/survey-d4e1/w3/ref/18-19-pair.png",
+    "artifacts/survey-d4e1/w3/ref/19-clear.png"
+   ],
+   "packet_hex": "75560000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "packet_params": "All-zero body (Mode 0, Flags 0), the shape of LSB's clear-timer packet",
+   "observed": "Countdown box and rows vanish. The Help strip text stays: Mode 0 does not close help."
+  },
+  {
+   "id": "zone-change",
+   "frames": [
+    "artifacts/survey-d4e1/w3/ref/20-all-before-zone.png",
+    "artifacts/survey-d4e1/w3/ref/21-after-zone.png"
+   ],
+   "packet_hex": "75560000ffff0000d3c3de2e580200003c000000045402006b540200b80b000050c300000f010d004b0000004d6f7469766174696f6e0000000000001e000000506570000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001001100",
+   "packet_params": "Before zoning: Mode 0xFFFF, Flags 0x0F, countdown 600 s, rows Motivation 75 / Pep 30, blue fence radius 3 at the player, help title 1 / desc 17. Then '!zone 231' (GM).",
+   "observed": "Before: countdown, rows, fence and Help strip all shown at once. After arriving in Northern San d'Oria: none of them is shown; the client objective state block reads all zero (21-after-zone.state.json)."
+  }
+ ],
+ "kuluu": {
+  "source_check": "ffxi-proto/src/map.rs has no 0x075 constant; kuluu-session/src/session/mod.rs dispatch falls to the default arm and logs 'unhandled sub-packet' at trace level. Kuluu draws nothing for any case.",
+  "run": "Not run: Kuluu has no incoming-packet injection route and the trial server sends 0x075 only from content providers, so a run would only show an absent HUD that the source already proves."
+ },
+ "differences": [
+  {
+   "scenario": "countdown",
+   "kuluu": "nothing drawn (packet dropped)",
+   "reason_class": "needs-fix"
+  },
+  {
+   "scenario": "countdown-warn",
+   "kuluu": "nothing drawn (packet dropped)",
+   "reason_class": "needs-fix"
+  },
+  {
+   "scenario": "countdown-expired",
+   "kuluu": "nothing drawn (packet dropped)",
+   "reason_class": "needs-fix"
+  },
+  {
+   "scenario": "rows-ffff",
+   "kuluu": "nothing drawn (packet dropped)",
+   "reason_class": "needs-fix"
+  },
+  {
+   "scenario": "rows-with-countdown",
+   "kuluu": "nothing drawn (packet dropped)",
+   "reason_class": "needs-fix"
+  },
+  {
+   "scenario": "rows-fffe",
+   "kuluu": "nothing drawn (packet dropped)",
+   "reason_class": "needs-fix"
+  },
+  {
+   "scenario": "scoreboard",
+   "kuluu": "nothing drawn (packet dropped)",
+   "reason_class": "needs-fix"
+  },
+  {
+   "scenario": "scoreboard-override",
+   "kuluu": "nothing drawn (packet dropped)",
+   "reason_class": "needs-fix"
+  },
+  {
+   "scenario": "help",
+   "kuluu": "nothing drawn (packet dropped)",
+   "reason_class": "needs-fix"
+  },
+  {
+   "scenario": "help-close",
+   "kuluu": "nothing drawn (packet dropped)",
+   "reason_class": "needs-fix"
+  },
+  {
+   "scenario": "help-over-rows",
+   "kuluu": "nothing drawn (packet dropped)",
+   "reason_class": "needs-fix"
+  },
+  {
+   "scenario": "fence-red",
+   "kuluu": "nothing drawn (packet dropped)",
+   "reason_class": "needs-fix"
+  },
+  {
+   "scenario": "fence-blue",
+   "kuluu": "nothing drawn (packet dropped)",
+   "reason_class": "needs-fix"
+  },
+  {
+   "scenario": "fence-removed-by-countdown",
+   "kuluu": "nothing drawn (packet dropped)",
+   "reason_class": "needs-fix"
+  },
+  {
+   "scenario": "clear-empty",
+   "kuluu": "nothing drawn (packet dropped)",
+   "reason_class": "needs-fix"
+  },
+  {
+   "scenario": "zone-change",
+   "kuluu": "nothing drawn (packet dropped)",
+   "reason_class": "needs-fix"
+  }
+ ],
+ "unresolved": [
+  "Fence ring: captures show only the far arc of pillars; whether the near arc is culled by camera or not drawn is not established.",
+  "FenceRender distance and GateId visible effects were not isolated (render 50.0 used throughout).",
+  "No real content provider was trialled (LSB Full Speed Ahead!, !naga); all evidence is from injected packets on the baseline profile.",
+  "Injected packets apply on the next server buffer (2-4 s with a self /tell); timing of the countdown relative to arrival is therefore not a timing-parity measurement.",
+  "Countdown box and Help strip exact sizes are rough proportions only (1280x720 frames)."
+ ],
+ "fixture_restoration": "Lobbyrone moved to Northern San d'Oria for the zone case, then returned with '!zone 230' and '!pos 159 -2 158.7'; objective state read all zero at the end. Reference shut down with /shutdown; leases released."
+}

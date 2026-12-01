@@ -56,6 +56,22 @@ class NextBatch(unittest.TestCase):
                 {'bead': 'k-a', 'status': 'different', 'reason_class': 'intentional'}, {'status': 'missing'}]
         self.assertEqual(next_batch.unsettled_rows(rows), {'k-a': 1})
 
+    def test_open_gaps_group_by_fixture_and_order_by_priority_then_reachability(self):
+        def gap(name, group, priority=3, provider='reachable', owner='k-a.1', state='open'):
+            return {'family': 'f', 'scenario': name, 'state': state, 'priority': priority, 'owner_bead': owner,
+                    'triage': {'fixture_group': group, 'provider': provider}}
+        gaps = [gap('closed', 'solo', state='scored'),
+                gap('blocked', 'blocked', provider='no-provider'),
+                gap('easy', 'solo'), gap('easier', 'solo', provider='client-local'),
+                gap('staged', 'staged', provider='reachable-with-staging'),
+                gap('urgent', 'urgent', priority=1, provider='no-provider'),
+                gap('elsewhere', 'other', owner='k-b.1')]
+        grouped = next_batch.gap_batches(gaps)
+        self.assertEqual([name for name, _ in grouped], ['urgent', 'solo', 'other', 'staged', 'blocked'])
+        self.assertEqual([g['scenario'] for g in grouped[1][1]], ['easy', 'easier'])
+        scoped = next_batch.gap_batches(gaps, 'k-b')
+        self.assertEqual([name for name, _ in scoped], ['other'])
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -121,6 +121,8 @@ Harness messaging tools can supplement this. They are not visible to other harne
 - Write the architecture into `design`: plugin boundary, semantic contracts, ordering, profile, and layout units.
 - Group findings under epics so the implementer can work related Beads back to back.
 - Audit discovery surfaces and reconcile known gaps before declaring Survey complete. Follow [the census completion audit](../../../docs/feature-census.md#completion-audit).
+- `python3 scripts/next_batch.py --mode survey` lists open census gaps by fixture group. Trial one group per fixture.
+- Take totals from the `SUMMARY` block of `python3 scripts/parity_scorecard.py --check-census --summary`. Do not count truncated output.
 
 ## Implement mode
 

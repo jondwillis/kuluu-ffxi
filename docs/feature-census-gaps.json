@@ -11331,13 +11331,22 @@
    "priority": 3,
    "confidence": "exists",
    "reachability": "LSB trial/private with GM setup",
-   "state": "open 2026-11-29",
+   "state": "scored 2026-12-01",
    "reason": "Newly discovered during static qualification; no scorecard row or paired observation yet.",
-   "evidence": "s2c 0x075 carries a countdown, up to six named progress rows, help ids and a fence; LSB sends the fence from !naga (Escha Ru’Aun) and the countdown from battlefields. Kuluu has no decoder.",
+   "evidence": "s2c 0x075 carries a countdown, up to six named progress rows, help ids and a fence; LSB sends the fence from !naga (Escha Ru’Aun) and the countdown from battlefields. Kuluu has no decoder. | docs/objective-utility-0x075-observations-20261201.json (reference injection trial, survey-d4e1-w3).",
    "triage": {
     "fixture_group": "escha-provider",
     "static_pass": "2026-11-29 survey-503c; live paired trial required"
-   }
+   },
+   "scorecard_rows": [
+    "hud: Server countdown box (hourglass and m:ss timer)",
+    "status: Objective utility progress rows (0x075 Mode 0xFFFF/0xFFFE): six named bars, replaced by the next packet",
+    "status: Objective utility scoreboard (0x075 Mode 0x1000): score line and two named bars",
+    "status: Objective help in the top Help strip (0x075 help ids)",
+    "status: Objective area fence (0x075 fence fields): light pillars and removal",
+    "status: Objective utility clear packet closes countdown and rows but keeps help",
+    "status: Objective utility state clears on zone change"
+   ]
   },
   {
    "family": "trust",

@@ -257,7 +257,7 @@ function renderHeader() {
   $('method').textContent = DATA.method;
   $('limits').innerHTML = DATA.limits.map((l) => `<li>${esc(l)}</li>`).join('');
   const c = count(rows, (r) => r.status);
-  const openGaps = DATA.gaps.filter((g) => g.state.split(' ')[0] === 'open').length;
+  const openGaps = DATA.open_gaps;
   const stale = rows.filter(awaitingRetrial).length;
   const undecided = rows.filter((r) => r.reason_class === 'undecided').length;
   const withinTolerance = rows.filter(r => r.status === 'matched' && /within tolerance/i.test(r.reason || '')).length;

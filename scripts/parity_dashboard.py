@@ -15,6 +15,9 @@ import subprocess
 import sys
 import webbrowser
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import parity_scorecard  # noqa: E402
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TEMPLATE = pathlib.Path(__file__).with_name('parity_dashboard.html')
 BEAD_FIELDS = ('id', 'title', 'status', 'issue_type', 'priority', 'parent', 'created_at', 'closed_at', 'labels')
@@ -48,7 +51,7 @@ def scorecard_history(current, current_gaps):
             exists = subprocess.check_output(['git', 'ls-tree', '--name-only', revision, gap_path], cwd=ROOT)
             gaps = json.loads(subprocess.check_output(
                 ['git', 'show', f'{revision}:{gap_path}'], cwd=ROOT))['gaps'] if exists else None
-        open_gaps = None if gaps is None else sum(g['state'].split()[0] == 'open' for g in gaps)
+        open_gaps = None if gaps is None else len(parity_scorecard.open_gaps(gaps))
         states = {(row['family'], row['scenario']): row['status'] for row in rows}
         changes = Counter((previous.get(key, 'added'), states.get(key, 'removed'))
                           for key in previous.keys() | states.keys()
@@ -74,6 +77,7 @@ def build(out):
         'rows': scorecard['rows'],
         'history': scorecard_history(scorecard['rows'], gaps if gaps_path.exists() else None),
         'gaps': gaps,
+        'open_gaps': len(parity_scorecard.open_gaps(gaps)),
         'beads': load_beads(),
     }
     # "</" inside the JSON would end the script element early.
