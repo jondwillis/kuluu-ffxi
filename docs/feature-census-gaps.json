@@ -7987,7 +7987,8 @@
     "kuluu_state": "partial: generic event/chat path only (kuluu-session/src/event_dialog.rs, kuluu-render/src/hud/dialog.rs, chat_panel.rs)",
     "provider": "no-provider",
     "client_contract": "ROM/25/40.DAT 13951 'What do you ask about? I've changed my mind / Headwear / Fashionable equipment', 13965 'Fashionable equipment? Tell me what you think suits me!'. The summoned appearance check also needs a fellow entity, which LSB cannot spawn.",
-    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open (779-781 observed, needs-fix kuluu-next-yxn4.60; the event that opens the headwear page, zone text 13951/13965, is not identified) (docs/synthetic-provider-paired-observations-20261201b.json)"
    },
    "evidence": "Texts cited in basis."
   },
@@ -8282,8 +8283,8 @@
    "owner_bead": "kuluu-next-f6s0.20.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
-   "evidence": "Official update notices establish the Droplet feature. Acquisition, capacity and travel behavior still need a paired trial.",
+   "state": "scored 2026-12-01",
+   "evidence": "docs/synthetic-provider-paired-observations-20261201b.json",
    "triage": {
     "fixture_group": "teleport-npcs",
     "reachable_on_xi_trial": "yes: Ethereal_Ingress_#1-#10.lua (Reisenjima), qm_ethereal_droplet.lua; event 9100 fixture published the actor.",
@@ -8293,7 +8294,11 @@
     "client_contract": "Server supplies only lockValue and the bitmask. The droplet row and the cancel/confirm flow are client event 9100 (inference). Reference pickup, cancel and consume was observed for Ru'Aun only (.20.10); Reisenjima droplet is unobserved.",
     "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "trial_pass": "2026-11-30 untouched: Not started; f6s0.20.16 notes the droplet ??? fires no server trigger on xi-trial."
-   }
+   },
+   "scorecard_rows": [
+    "transport: Reisenjima Ethereal Droplet: pickup and repeat refusal",
+    "transport: Reisenjima Ethereal Droplet: use from an Ingress to an unregistered destination"
+   ]
   },
   {
    "family": "transport",
@@ -8304,8 +8309,8 @@
    "owner_bead": "kuluu-next-f6s0.20.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
-   "evidence": "Official update: https://forum.square-enix.com/ffxi/threads/51767. Current reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb. Existing artifacts/portal-568a pair covers Ingress #1 registration and a paid trip between two destinations only.",
+   "state": "scored 2026-12-01",
+   "evidence": "docs/synthetic-provider-paired-observations-20261201b.json",
    "reason": "Square Enix documents a tenth Ethereal Ingress available with the final Rhapsody key item; it does not document refusal of a tenth registered destination. The current pair covers only two destinations, so compare the exact menu gate in both clients.",
    "triage": {
     "fixture_group": "teleport-npcs",
@@ -8316,7 +8321,10 @@
     "client_contract": "The tenth-entry gate is client event 9100 reading lockValue bit 4 (inference from eschan_portals.lua). SE documents the tenth ingress only with the KI; refusal without the KI is not documented.",
     "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "trial_pass": "2026-11-30 untouched: Not started; blocked by f6s0.20.16 registration-mask text bug."
-   }
+   },
+   "scorecard_rows": [
+    "transport: Reisenjima Ethereal Ingress: show the tenth destination with the final Rhapsody key item"
+   ]
   },
   {
    "family": "transport",
@@ -8366,7 +8374,7 @@
    "owner_bead": "kuluu-next-f6s0.20.6",
    "priority": 3,
    "confidence": "verify existence",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "teleport-npcs",
     "reachable_on_xi_trial": "yes: Eschan_Portal_#1-#15.lua (escha_ruaun).",
@@ -8377,7 +8385,10 @@
     "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "trial_pass": "2026-11-30 partial: Both clients show nothing because the deployed Escha_RuAun IDs.lua lacks BLINDING_LIGHT_OBSCURES_YOUR_VISION (map-1 Lua error, kuluu-next-f6s0.20.16); the intended text line needs a repaired provider."
    },
-   "evidence": "Deployed handler has a zero-registration branch (fixture lead)."
+   "evidence": "docs/synthetic-provider-paired-observations-20261201b.json",
+   "scorecard_rows": [
+    "transport: Ru’Aun Eschan Portal first-ever interaction with no registered destinations or Droplet"
+   ]
   },
   {
    "family": "transport",
@@ -8396,7 +8407,8 @@
     "provider": "reachable",
     "client_contract": "Event 9100 params are (0, bitmask, zone, portal no., lockValue, silt, cost 50, 0). lockValue +1 means registered, +2 means a droplet is held (eschan_portals.lua). The menu, wrap and confirmation are decided inside the zone events DAT (inference); the 2026-11-24 reference trace shows final 0x05B option 3 for droplet travel.",
     "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "trial_pass": "2026-11-30 partial: Second and later sequential hops not run."
+    "trial_pass": "2026-11-30 partial: Second and later sequential hops not run.",
+    "survey_2026_12_01": "open (pickup and first hop already matched; second and later hops with a fresh droplet not run in this batch because of the RestartCount incident and the coordinator hold) (docs/synthetic-provider-paired-observations-20261201b.json)"
    },
    "evidence": "Deployed handler has a zero-registration branch (fixture lead). Staged #1 registration and normal pickup reached #2 in both clients and the provider showed the droplet consumed. Kuluu source, direct actor-bound input and packet/silt state remain unqualified; cancellation and #15 wrap stay open. See kuluu-next-f6s0.20.10.",
    "related_rows": [
@@ -10260,7 +10272,8 @@
     "provider": "no-provider",
     "kuluu_state": "absent",
     "client_contract": "Pinned constants 18368-18370 nominate gem selection and confirmation.",
-    "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open (zero-param menu matched; a fixture that sends eligible gem params and a claim settlement is still needed) (docs/synthetic-provider-paired-observations-20261201b.json)"
    }
   },
   {
@@ -10396,7 +10409,8 @@
     "provider": "no-provider",
     "kuluu_state": "absent",
     "client_contract": "Pinned tags 451/452/453, one per actor, 60-byte blocks.",
-    "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open (Coffer 451 needs-fix kuluu-next-yxn4.58; Crate 452, Chest 453 and the choice settlement need a fixture that answers the chest choice) (docs/synthetic-provider-paired-observations-20261201b.json)"
    }
   },
   {
