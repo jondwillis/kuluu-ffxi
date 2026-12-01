@@ -72,12 +72,72 @@
   }
  ],
  "unobserved": [
-  "bypass label variants (needs a nonzero shared bypass fixture)",
   "short-packet and truncation behaviour (no bounded outer-dispatcher test route)",
-  "zone-change and session-teardown receipt reset (not exercised; /logout cycle only)",
   "Kuluu outgoing 0xB5/0xB6 absence by packet trace",
   "Kuluu receipt order for 061/119/0E0/020",
-  "pearl tint rendering of Kuluu (no icons drawn)"
+  "pearl tint rendering of Kuluu (no icons drawn)",
+  "zone-change receipt reset and persistence (not run, see zone_change_receipts)",
+  "Kuluu bypass label (no injection route; feature absent)"
  ],
- "evidence_private": "Raw receipt trace holds private item data and stays outside Git; summary in artifacts/survey-c8a2/wa/trace/ref-run2-summary.txt, log sha256 339e4075bd39697980febef0dacb455549adea0d3be505fc411a3575986c555a"
+ "evidence_private": "Raw receipt trace holds private item data and stays outside Git; summary in artifacts/survey-c8a2/wa/trace/ref-run2-summary.txt, log sha256 339e4075bd39697980febef0dacb455549adea0d3be505fc411a3575986c555a",
+ "bypass_variants_reference": {
+  "survey": "survey-c8a2-wa2 2026-12-01, reference only, baseline profile, same pin and fixture as above, trace addon observational.",
+  "route": "Host addon API xi.packets.inject on the incoming side with copies of real server packets (client-local stimulus, no server write, no chat sent). The pinned client applies an injected packet only after a delay of seconds to tens of seconds (queued behind real traffic), so every screenshot was taken after a wait and states were cross-checked by a later frame.",
+  "bypass_word": "Incoming 0x0B4 (24 bytes, the config packet the server sends at login): the unsigned 16-bit word at packet offset 16 (little endian) is the shared bypass. Offsets 4..15 and 18..23 do not affect the Linkshell rows. Server value at login is 0 (four 0x0B4 arrive during login). Layout from the repo's server tree (vendor/server 0x0b4_config) plus the client handler's read set (offsets 4..18).",
+  "label_variant": "Incoming 0x037, 32-bit word at packet offset 0x34 shifted right 21 and truncated to a byte, stored on the self actor when the packet's id field at offset 0x24 equals the player id. Server value in this fixture is 1.",
+  "results": [
+   {
+    "case": "bypass nonzero, variant 2",
+    "observed": "Both Linkshell and Linkshell2 rows show the text \"San d'Oria\" in the row-name position, no pearl icon.",
+    "evidence": "artifacts/survey-c8a2/wa/w2/var-2d-c.png"
+   },
+   {
+    "case": "bypass nonzero, variant 3",
+    "observed": "Both rows show \"Bastok\", no pearl.",
+    "evidence": "artifacts/survey-c8a2/wa/w2/vu-3-c.png, z0b-pre-zone-later-c.png"
+   },
+   {
+    "case": "bypass nonzero, variant 4",
+    "observed": "Both rows show \"Windurst\", no pearl.",
+    "evidence": "artifacts/survey-c8a2/wa/w2/vw-4-c.png"
+   },
+   {
+    "case": "bypass nonzero, variant 0, 1 or 5 (server value is 1)",
+    "observed": "Both rows show twelve hyphens, no pearl. Variant 6 and 5 were injected but a later frame cannot separate them from variant 1 because of the delivery delay; the source maps every value outside 2..4 to hyphens.",
+    "evidence": "artifacts/survey-c8a2/wa/w2/n-q2-c.png, vu-0-c.png, vt-1-c.png"
+   },
+   {
+    "case": "bypass nonzero with both pearls still equipped",
+    "observed": "Rows show the nation text or hyphens and no pearl or item name: bypass replaces the equipped pearl's name and icon. Restoring the slot receipts while bypass stays on keeps the nation text.",
+    "evidence": "artifacts/survey-c8a2/wa/w2/t3-cleared-c.png, t4-restored-c.png"
+   },
+   {
+    "case": "bypass back to 0 with pearls equipped",
+    "observed": "Rows return to the pearl icon and item name (Surveyls, ls) after the next slot receipt.",
+    "evidence": "artifacts/survey-c8a2/wa/w2/t5-bypass-off-restored-c.png"
+   },
+   {
+    "case": "no slot item (slot receipts pointed at an empty slot) and bypass 0",
+    "observed": "Rows read \"No Linkshell\" as in the earlier baseline; bypass nonzero turns them into nation text or hyphens.",
+    "evidence": "artifacts/survey-c8a2/wa/w2/n-clear-c.png"
+   }
+  ],
+  "other_effects": "With a variant 2..4 on the self actor the nameplate gains a red allegiance emblem and a pink name (screenshots pg.png, m0.png); the variant drives more than the chat label.",
+  "refresh_behaviour": "Row text did not always redraw on reopening the selector; it redrew after the next slot receipt (0x0E0) or after later packet delivery. A Kuluu implementation should recompute the rows from current state each time the selector opens or the source changes; the exact reference redraw trigger is not isolated.",
+  "variant_semantics": "Values 2, 3, 4 map to San d'Oria, Bastok, Windurst labels. The same byte is the nameplate allegiance emblem. No privilege meaning is established for the bypass word (the 0x0B4 field after the packed config bits is named a GM level in the server tree; not verified as such in the client).",
+  "kuluu": "Not run. Kuluu has no host route to inject 0x0B4 or 0x037 and no label-variant or pearl source (chat_sources reports linkshell_bypass origin Received value 0 only). The row text in Kuluu is plain names; no bypass label exists. Difference class needs-fix (missing feature); stage with a server-side or injected receipt once Kuluu exposes the variant.",
+  "evidence_private": "artifacts/survey-c8a2/wa/w2 (screenshots, ref-trace*.txt mode 600, b4log-final.txt)"
+ },
+ "zone_change_receipts": {
+  "status": "Not observed live.",
+  "why": "The only non-walking route is a GM zone command typed through chat, which this Bead forbids and the permission system refused; no walking route to a zone line was run. Mog House and zone-line walks need pointer or longer play and were not attempted.",
+  "source_fact": "Existing doc chat-mode-availability-observations.json records that the 0x00A handler (sent on every zone entry) zeroes the shared bypass; so bypass resets on zone-in unless the server resends 0x0B4 (the server sends 0x0B4 four times at login). Unity preference, slot receipts and variant persistence across zoning remain unobserved.",
+  "teardown_reference": "Previous worker's login traces show every receipt resent from scratch after login 2 (see reference_receipts_login_order)."
+ },
+ "infrastructure_note": "2026-12-01 ~02:53Z the shared xi-trial map server crashed twice (watchdog during navmesh/mob roaming, then during load); the reference client dropped with FFXI-4001 and the session was redone. Not attributed to this survey; client-local packet injection cannot reach the server.",
+ "restoration_w2": {
+  "before": "artifacts/survey-c8a2/wa/w2/before.sql sha256 96abe065aa9eba4eebb62aa8f1284e0f27f3d6592c6659ef5249e7cb2906c5d1",
+  "restored": "artifacts/survey-c8a2/wa/w2/restored.sql byte identical",
+  "note": "A first restore with DELETE FROM chars fired the char_delete trigger and wiped all charid tables of chars 15 and 16; a second pass reinserted every charid table from before.sql. Rows outside charid tables (char_blacklist, auction_house, account_ip_record) had zero rows for these ids. Use UPDATE, never DELETE, on chars."
+ }
 }

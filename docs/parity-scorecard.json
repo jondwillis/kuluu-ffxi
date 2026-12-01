@@ -18906,6 +18906,16 @@
    "reason_class": "needs-fix",
    "identity": "november",
    "bead": "kuluu-next-zdd.23.5.9"
+  },
+  {
+   "family": "communication",
+   "scenario": "Commands > Chat selector: Linkshell rows while the chat bypass is on (nation text or hyphens instead of pearl and name)",
+   "status": "missing",
+   "evidence": "docs/chat-positive-paired-observations-20261130.json#bypass_variants_reference (reference-only client-local injection of copied 0x0B4/0x037; artifacts/survey-c8a2/wa/w2)",
+   "reason": "Reference: with the 0x0B4 bypass word nonzero, both Linkshell rows read San d'Oria, Bastok or Windurst for self variant 2, 3 or 4 (0x037 u32@0x34 >> 21) and twelve hyphens otherwise, with no pearl or name even with pearls equipped; bypass 0 restores them. Kuluu has no label-variant source and always draws the plain shell names.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-zdd.32.16"
   }
  ]
 }
