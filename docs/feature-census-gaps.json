@@ -2339,7 +2339,7 @@
     "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "trial_pass": "2026-11-30 untouched: Stage char vars weekly_sparks_spent/weekly_accolades_spent, exact-cost buy, cost+1 refusal; skip reset."
    },
-   "evidence": "Official June 10, 2020 update (forum.square-enix.com/ffxi/threads/56924); Rolandienne frame shows only the initial allowance. Fresh Kuluu Unity exact-cap state and retained reference transaction are recorded on kuluu-next-f6s0.28.6; fresh reference menu and reset remain open. Live-settings-qualified nine-allowance refusal matches; list/card differs. Fresh exact-cap and weekly reset remain open. See kuluu-next-f6s0.28.6. Fresh live-settings-qualified exact-cap purchase matched; weekly reset remains open. See kuluu-next-f6s0.28.6. Isolated reset trial observed Kuluu online reset and reference offline-on-load reset in separate scenarios; paired live reset remains open. See kuluu-next-f6s0.28.6.",
+   "evidence": "Official June 10, 2020 update (forum.square-enix.com/ffxi/threads/56924); Rolandienne frame shows only the initial allowance. Fresh Kuluu Unity exact-cap state and retained reference transaction are recorded on kuluu-next-f6s0.28.6; fresh reference menu and reset remain open. Live-settings-qualified nine-allowance refusal matches; list/card differs. Fresh exact-cap and weekly reset remain open. See kuluu-next-f6s0.28.6. Fresh live-settings-qualified exact-cap purchase matched; weekly reset remains open. See kuluu-next-f6s0.28.6. Isolated reset trial observed Kuluu online reset and reference offline-on-load reset in separate scenarios; paired live reset remains open. See kuluu-next-f6s0.28.6. | w7 2026-12-01 not started.",
    "scorecard_rows": [
     "vendor: Unity accolades exchange refuses a 10-cost item with 9 weekly allowance",
     "vendor: Unity accolades exchange item list and selected-item card",
@@ -3258,7 +3258,7 @@
    "owner_bead": "kuluu-next-1yjl.13",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "command-sweep-args",
     "reachable_on_xi_trial": "yes: emotes are server-relayed; job via !changejob",
@@ -3271,7 +3271,11 @@
     "survey_2026_12_01_xh": "blocked: no frame of either char emoting was captured (see cases.emote_observer).",
     "survey_2026_12_01_xh2": "blocked: not attempted; needs a job with a prop emote and the job set on both chars. Next: set job with !changejob and repeat the open-plain layout."
    },
-   "evidence": "Row '/jobemote with no argument' (matched) covers readback only."
+   "evidence": "Row '/jobemote with no argument' (matched) covers readback only. | docs/emote-chair-pointer-paired-observations-20261201.json gap 2; frames artifacts/survey-d4e1/w9/{ref,kul,sheets} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1, saved Reference Minimum 30 FPS; chars 9 Surveyref / 10 Surveynat, Northern San d'Oria, 2026-12-01 survey-d4e1-w9)",
+   "scorecard_rows": [
+    "communication: /jobemote war, thf, blm and rdm: text lines in both directions",
+    "communication: /jobemote war, thf, blm and rdm: pose and prop effect, own and observer view"
+   ]
   },
   {
    "family": "communication",
@@ -3282,7 +3286,7 @@
    "owner_bead": "kuluu-next-1yjl.11.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "command-sweep-args",
     "reachable_on_xi_trial": "yes: xi_map contains sitchair strings; chairs are key items/furnishings",
@@ -3292,7 +3296,11 @@
     "client_contract": "LSB 0x113 handler silently falls back to chair 0 without key item (id+0xACA); 0x11A lists 11 chairs; retail refusal unverifiable on LSB.",
     "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "Reference on xi-trial sends chair ID 9 in both cases: without key item 2834 the provider yields ordinary chair status 63; with it, Leaf Bench status 72. Server controls fallback, so retail refusal remains unverified. Kuluu test binary source identity and fixture settings were not qualified for a parity decision. See kuluu-next-1yjl.11.1.1 for captures, cleanup and next paired check. Existing /sitchair no-argument row does not cover this branch."
+   "evidence": "Reference on xi-trial sends chair ID 9 in both cases: without key item 2834 the provider yields ordinary chair status 63; with it, Leaf Bench status 72. Server controls fallback, so retail refusal remains unverified. Kuluu test binary source identity and fixture settings were not qualified for a parity decision. See kuluu-next-1yjl.11.1.1 for captures, cleanup and next paired check. Existing /sitchair no-argument row does not cover this branch. | docs/emote-chair-pointer-paired-observations-20261201.json gap 1; frames artifacts/survey-d4e1/w9/{ref,kul,sheets} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1, saved Reference Minimum 30 FPS; chars 9 Surveyref / 10 Surveynat, Northern San d'Oria, 2026-12-01 survey-d4e1-w9); the reference does not refuse without the key item",
+   "scorecard_rows": [
+    "communication: /sitchair 1-7, own view: actor seated on the chair prop with no chat line",
+    "communication: /sitchair, observer view: the other player is drawn seated on the chair prop"
+   ]
   },
   {
    "family": "communication",
@@ -6617,7 +6625,8 @@
     "provider": "reachable",
     "client_contract": "Time-gated actors are server-driven: the client draws whatever presence and animation 8/9 the server's 0x00E updates carry. Kuluu maps 8/9 to the zone data's open/clos routines (and into/intc on arrival, marked inference) for the matching object (zone_doors.rs:33-46). Whether the streetlamps and moongates are door-type objects is not yet established.",
     "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
-   }
+   },
+   "evidence": "w7 2026-12-01: candidate Selbina-Mhaura ferry (the reference logged arrival announcements); no boundary timing extracted yet."
   },
   {
    "family": "world-render",
@@ -6638,7 +6647,7 @@
     "client_contract": "Sky, fog and ambient colours interpolate time keyframes from each zone's weather records. Zone 231 suny has fog keyframes at 18:00/21:00/00:00, with linear fog ending at record +88 (docs/sandoria-lamp-draw-observations-20261129.json q4). The sun follows S(2*pi*t) with no offset, and the scene light swaps between sun and moon at 06:00 and 18:00 with a 0.1-per-update blend (docs/sun-direction-observations-20261129.json).",
     "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "Row 'world-render: Dusk sky colour' covers one hour."
+   "evidence": "Row 'world-render: Dusk sky colour' covers one hour. | w7 2026-12-01 partial: Kuluu sky darker at every sampled hour 17:56-02:25 (for example 23:55 (56,51,61) against (24,25,39)), but the FOV difference (kuluu-next-fk50.90) moves sample regions. Dawn and 02:25-07:56 are not covered. Resume after the FOV calibration."
   },
   {
    "family": "world-render",
@@ -6684,7 +6693,7 @@
     "client_contract": "The moon sits at camera_eye - 900*S, exactly opposite the sun (docs/sun-direction-observations-20261129.json). It is drawn only when the active weather's sky set has one, as a 12-frame sprite sheet from the zone data tinted by ops 0x4E/0x4F. Retail has 12 phases over 84 days (bg-wiki Moon_Phase); Kuluu's phase offset and 5.0 deg size (sun_moon.rs:27-41, 627) come from research/xim, not the reference.",
     "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "Row 'hud: Moon phase on the HUD (no icon in either)' covers HUD only."
+   "evidence": "Row 'hud: Moon phase on the HUD (no icon in either)' covers HUD only. | w7 2026-12-01 not observed: the moon enters a west-facing view only at about 04:30-06:00 Vana; the HUD moon text reads the same (I-10) in both clients."
   },
   {
    "family": "world-render",
@@ -8791,7 +8800,7 @@
    "state": "open 2026-11-27",
    "reason": "Only six gestures have paired motion coverage. Compare remaining emotes, including ambiguous /slap, doze, dance, aim, and job-emote variants.",
    "residual_of": "Emote motions for the 48 gestures, own and seen by another player",
-   "evidence": "artifacts/parity-survey-e366/g17 notes that /slap is ambiguous and doze, dance, dance1-4, aim, and jobemote were not covered. Six fresh paired untargeted Hume motion classes (/angry, /blush, /clap, /comfort, /cry, /fume) are linked; remaining gestures, targets, races and timing remain open. See kuluu-next-1yjl.13 and artifacts/survey-gesture94. Five additional paired untargeted Hume motion classes (/dance1–/dance4 and /kneel) are linked. The /doubt Kuluu bursts missed its brief gesture; no conclusion is inferred. Remaining gestures, targets, races and timing stay open. See artifacts/survey-gesture95. Paired /poke and /praise sampled motion classes are linked; /laugh, /smile, /psych and /salute remain inconclusive due to view limits. See artifacts/survey-gesture96. Fresh frontal own-view /laugh, /psych and /salute samples match. /smile remains ambiguous and observer views remain open. See artifacts/survey-gesture97. Fresh frontal own-view /stagger, /surprised, /think and /toss samples match. /sulk and /stare remain inconclusive; observer views remain open. See artifacts/survey-gesture100.",
+   "evidence": "artifacts/parity-survey-e366/g17 notes that /slap is ambiguous and doze, dance, dance1-4, aim, and jobemote were not covered. Six fresh paired untargeted Hume motion classes (/angry, /blush, /clap, /comfort, /cry, /fume) are linked; remaining gestures, targets, races and timing remain open. See kuluu-next-1yjl.13 and artifacts/survey-gesture94. Five additional paired untargeted Hume motion classes (/dance1–/dance4 and /kneel) are linked. The /doubt Kuluu bursts missed its brief gesture; no conclusion is inferred. Remaining gestures, targets, races and timing stay open. See artifacts/survey-gesture95. Paired /poke and /praise sampled motion classes are linked; /laugh, /smile, /psych and /salute remain inconclusive due to view limits. See artifacts/survey-gesture96. Fresh frontal own-view /laugh, /psych and /salute samples match. /smile remains ambiguous and observer views remain open. See artifacts/survey-gesture97. Fresh frontal own-view /stagger, /surprised, /think and /toss samples match. /sulk and /stare remain inconclusive; observer views remain open. See artifacts/survey-gesture100. | w9 2026-12-01: 21 swept (rows added). Remaining: close-ups of stare, smile, doze, grin, muted, dance, bell (no visible change at sampled frames), the unswept emotes, frontal /slap.",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "yes: emotes are server-relayed",
@@ -8837,7 +8846,7 @@
    "state": "open 2026-11-27",
    "reason": "Only /bow and /cheer have observer-view evidence. Capture another player's view of the remaining gestures.",
    "residual_of": "Emote motions for the 48 gestures, own and seen by another player",
-   "evidence": "The /doubt, /shocked, /huh and /hurray row uses own-view rear-camera captures. Six fresh paired untargeted Hume motion classes (/angry, /blush, /clap, /comfort, /cry, /fume) are linked; remaining gestures, targets, races and timing remain open. See kuluu-next-1yjl.13 and artifacts/survey-gesture94. Five additional paired untargeted Hume motion classes (/dance1–/dance4 and /kneel) are linked. The /doubt Kuluu bursts missed its brief gesture; no conclusion is inferred. Remaining gestures, targets, races and timing stay open. See artifacts/survey-gesture95. Paired /poke and /praise sampled motion classes are linked; /laugh, /smile, /psych and /salute remain inconclusive due to view limits. See artifacts/survey-gesture96.",
+   "evidence": "The /doubt, /shocked, /huh and /hurray row uses own-view rear-camera captures. Six fresh paired untargeted Hume motion classes (/angry, /blush, /clap, /comfort, /cry, /fume) are linked; remaining gestures, targets, races and timing remain open. See kuluu-next-1yjl.13 and artifacts/survey-gesture94. Five additional paired untargeted Hume motion classes (/dance1–/dance4 and /kneel) are linked. The /doubt Kuluu bursts missed its brief gesture; no conclusion is inferred. Remaining gestures, targets, races and timing stay open. See artifacts/survey-gesture95. Paired /poke and /praise sampled motion classes are linked; /laugh, /smile, /psych and /salute remain inconclusive due to view limits. See artifacts/survey-gesture96. | w9 2026-12-01: same split as the own-view sweep. Remaining: the quiet and unswept emotes.",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "yes: emotes are server-relayed",
@@ -10233,7 +10242,7 @@
     "client_contract": "Each weather has its own flare chain (Selbina suny lf01: 17 meshes, 18 quads). Each quad's vertex alpha scales linearly with the depth-tested visible fraction of an 80x45 px box at the sun (at 720 rows); off-screen area counts as hidden. The apparent dusk fade was occlusion (kuluu-next-dczc/.1, closed); the sun sits at camera_eye + 1000*S (docs/sun-direction-observations-20261129.json).",
     "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "docs/chocobo-fishing-visuals-paired-observations-20261128.json case sun-disk: position different (needs-fix kuluu-next-fk50.60). Missing: flare-ring elements and scenery occlusion at midday (natural Vana'diel 10:00-14:00)."
+   "evidence": "docs/chocobo-fishing-visuals-paired-observations-20261128.json case sun-disk: position different (needs-fix kuluu-next-fk50.60). Missing: flare-ring elements and scenery occlusion at midday (natural Vana'diel 10:00-14:00). | w7 2026-12-01 not observed: sun never unobstructed on screen. Next natural 16:00 window: raise both cameras into the reference FOV and pass the sun behind the pier posts."
   },
   {
    "family": "input",
@@ -10255,7 +10264,7 @@
     "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "decision": "2026-11-29 user decision: baseline follows the pinned reference (OS arrow, visibility follows the game); the original animated cursor set is not baseline. Pair visibility only."
    },
-   "evidence": "Not run: needs both windows visible and an OS capture that includes the cursor (screencapture -C); the harness runs Kuluu hidden and control-port screenshots omit the OS pointer."
+   "evidence": "Not run: needs both windows visible and an OS capture that includes the cursor (screencapture -C); the harness runs Kuluu hidden and control-port screenshots omit the OS pointer. | w9 2026-12-01 not run (shared desktop, real cursor). Conflict: docs/pointer-hover-observations.md (2026-11-30) records the reference drawing its own arrow sprite, while the 2026-11-29 user decision says the baseline follows the OS arrow; recheck before scoring."
   },
   {
    "family": "world-render",
@@ -11557,6 +11566,21 @@
     "communication: Friend List > To List empty state ('No friends registered.')"
    ],
    "evidence": "Matched rows from docs/two-client-social-paired-observations-20261201.json case friend_list."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Default 3D view field of view and zoom",
+   "basis": "Found 2026-12-01 by survey-d4e1-w7 at Selbina (docs/server-clock-world-paired-observations-20261201.json fov_difference).",
+   "existing_row": null,
+   "reachability": "reachable: two clients, control-port camera readback",
+   "owner_bead": "kuluu-next-fk50.90",
+   "priority": "P2",
+   "confidence": "medium",
+   "state": "scored 2026-12-01",
+   "scorecard_rows": [
+    "world-render: Default 3D view field of view at the same camera eye and bearing"
+   ],
+   "evidence": "docs/server-clock-world-paired-observations-20261201.json fov_difference; frames artifacts/survey-d4e1/w7/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1 incl 1c3b5731, saved Minimum 30 FPS; chars 11/12 at Selbina dock facing west, natural clock, 2026-12-01 survey-d4e1-w7)"
   }
  ]
 }
