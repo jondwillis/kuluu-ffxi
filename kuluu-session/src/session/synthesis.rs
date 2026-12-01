@@ -9,7 +9,8 @@ use ffxi_dat::xistring::{synthesis_result, XiStringTable, SYNTHESIS_RESULT_FILE_
 use ffxi_proto::decode::{CombineAnswer, CombineInfo};
 
 use super::treasure::{chat_lines, SysMesResolver};
-use crate::state::{ChatChannel, ChatLine};
+use crate::event_bus::EventSender;
+use crate::state::{AgentEvent, ChatChannel, ChatLine};
 
 /// Server result codes (docs/synthesis-observations.md).
 pub(crate) mod result {
@@ -60,6 +61,31 @@ pub(crate) fn is_success(code: u8) -> bool {
 }
 
 impl SysMesResolver {
+    /// Prints the lines of one result. The reference prints a success after
+    /// the skill-up line that follows it in the datagram, so a success waits
+    /// for [`Self::release_held`]; a failure keeps its order.
+    pub(super) fn route_synthesis_lines(
+        &mut self,
+        success: bool,
+        lines: Vec<ChatLine>,
+        event_tx: &EventSender,
+    ) {
+        if success {
+            self.held.extend(lines);
+        } else {
+            for line in lines {
+                let _ = event_tx.send(AgentEvent::ChatLine { line });
+            }
+        }
+    }
+
+    /// Prints the held lines. Call it once at the end of each datagram.
+    pub(super) fn release_held(&mut self, event_tx: &EventSender) {
+        for line in std::mem::take(&mut self.held) {
+            let _ = event_tx.send(AgentEvent::ChatLine { line });
+        }
+    }
+
     /// The lines of one result, in log order: the product line of a success,
     /// or the result line followed by one line for each broken material.
     /// A code without an installed line prints nothing.
@@ -156,6 +182,46 @@ mod tests {
             crystal: 4098,
             materials: [688, 0, 0, 0, 0, 0, 0, 0],
         }
+    }
+
+    fn drain_texts(rx: &mut tokio::sync::broadcast::Receiver<AgentEvent>) -> Vec<String> {
+        let mut out = Vec::new();
+        while let Ok(event) = rx.try_recv() {
+            if let AgentEvent::ChatLine { line } = event {
+                out.push(line.text);
+            }
+        }
+        out
+    }
+
+    fn line(text: &str) -> ChatLine {
+        ChatLine::plain(ChatChannel::GameMessage { log_mode: None }, "", text)
+    }
+
+    #[test]
+    fn a_success_prints_after_the_skill_up_of_its_datagram() {
+        let (tx, mut rx) = EventSender::channel(16);
+        let mut resolver = SysMesResolver::new(None);
+        resolver.route_synthesis_lines(true, vec![line("product")], &tx);
+        let _ = tx.send(AgentEvent::ChatLine {
+            line: line("skill up"),
+        });
+        resolver.release_held(&tx);
+        assert_eq!(drain_texts(&mut rx), ["skill up", "product"]);
+        resolver.release_held(&tx);
+        assert!(drain_texts(&mut rx).is_empty());
+    }
+
+    #[test]
+    fn a_failure_prints_before_a_later_line() {
+        let (tx, mut rx) = EventSender::channel(16);
+        let mut resolver = SysMesResolver::new(None);
+        resolver.route_synthesis_lines(false, vec![line("failed"), line("lost")], &tx);
+        let _ = tx.send(AgentEvent::ChatLine {
+            line: line("skill up"),
+        });
+        resolver.release_held(&tx);
+        assert_eq!(drain_texts(&mut rx), ["failed", "lost", "skill up"]);
     }
 
     fn texts(lines: &[ChatLine]) -> Vec<String> {
