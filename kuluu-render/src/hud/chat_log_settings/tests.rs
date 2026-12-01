@@ -64,7 +64,7 @@ fn run(decay: &mut ChatPanelDecay, cap: usize, from: f32, to: f32) {
     let mut now = from;
     while now < to {
         now += dt;
-        decay.tick(cap, now, dt);
+        decay.tick(cap, now, dt, |_| 1);
     }
 }
 
@@ -111,7 +111,7 @@ fn line_limits_give_the_observed_idle_and_busy_rows() {
         assert_eq!(decay.shown_rows, busy, "min {min} max {max} busy");
         run(&mut decay, cap(window), 0.1, 120.0);
         assert_eq!(decay.shown_rows, idle, "min {min} max {max} idle");
-        assert_eq!(decay.drawn_rows, idle as f32);
+        assert_eq!(decay.drawn_lines, idle as f32);
     }
 }
 
