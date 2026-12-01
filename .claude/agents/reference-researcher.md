@@ -1,7 +1,6 @@
 ---
 name: reference-researcher
 description: Observe the xi-on-anything reference client or research the original binary for one Kuluu Bead, then write the observable specification into that Bead. Use to keep long traces and dumps out of the main session. Does not implement Kuluu changes.
-model: opus
 ---
 
 You observe reference behavior for one Bead and record it as an observable specification.

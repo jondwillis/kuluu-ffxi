@@ -1,0 +1,80 @@
+{
+ "title": "World-zones client-local survey, lift walk-on, lever refusal, non-chocobo mounts (survey-d4e1-w5)",
+ "date": "2026-12-01",
+ "actor": "survey-d4e1-w5",
+ "note": "Written as the 20261201c file because the 20261201 and 20261201b files already exist; both are unchanged.",
+ "identities": {
+  "host": "MacBookPro.lan (macOS arm64); trial server xi-trial on the Mac mini through the loopback relay",
+  "game": "30261102_0 (FFXiMain.dll d809ebe3...)",
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 (build/reference-november, clean)",
+   "app_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+   "profile": "scripts/run-reference.py --reference-profile baseline --accept-agreement --window 1280x720 (manifests build/reference-november/build/milestone-evidence/launches/baseline-h6platrc and baseline-n7p53f9q; generated launch config, live_verified false); control port 54300. The first process was ended after FFXI-4001 and relaunched."
+  },
+  "kuluu": {
+   "main": "be8a3bbe at report time; binary target/debug/kuluu built 2026-12-01 12:56 before that HEAD (source commit not recorded by the binary)",
+   "exe_sha256": "c1cb93a11eff382cd07ce979d4469b13c075893605c606c0687f0aed2eb6d9be",
+   "settings": "scripts/run-client.py --menu-profile baseline --graphics-profile saved, KULUU_WINDOW_HIDDEN=1, muted; key-drive 54640; screenshots 2560x1440"
+  },
+  "accounts": ["jwref1102 (accid 1004, Shadecheck char 7, reference)", "jwnat1102 (accid 1005, Shadenative char 8, Kuluu)"],
+  "leases": ["pair jwref1102/jwnat1102 (world-zones-w5)", "reference-port:54300", "kuluu-keydrive:54640", "retrial:world-render"],
+  "gm": "chars 7 and 8 have gmlevel 5; !pos, !zone, !mount, !deleffect sent as chat. Kuluu chat from key-drive needs {text:'/'} then Backspace, then the text, then Enter (a leading ! does not open the chat line)."
+ },
+ "fixture": {
+  "before_snapshot": "artifacts/survey-d4e1/w5/fixture/before-dump.sql (all charid rows for chars 7 and 8)",
+  "staged": "GM moves: Palborough Mines (143), North Gustaberg (106), Port San d'Oria (232), Ifrit's Cauldron (205), Yorcia Weald (263); !mount ids; the Palborough lift state was toggled by lever pulls; the Mounted effect row (effect 252) was deleted for char 7 while offline after FFXI-4001.",
+  "restore": "chars 7/8 pos_zone, x/y/z restored by GM !pos before logout (107 579/0.764/-305, 234 117/0.994/-75.46); pos_rot (61, 127) and pos_prevzone (230, 69) restored by UPDATE; no char_effects rows remain; no accounts_sessions rows remain.",
+  "left_changed": "The Palborough lift deck is at the top position or in mid cycle; the server restores it on map restart."
+ },
+ "cases": [
+  {
+   "id": "lift-walk-on-carry",
+   "inputs": "Both: !pos 186 1 62.6 143 (lower landing), walk west onto the deck (z 1.03), target the lower Elevator Lever (index 398), Enter, answer Pull lever? Yes, stand still. Kuluu additionally rode down from the top.",
+   "reference": "Walk-on rider stays on the deck: z 1.0276 to -32.1169 at constant x 180.388 over the ride; deck waits about 6.4 s after Yes, arrives about 14.6 s after Yes. One single sample at z 2.75 near the top (t 15.29 s, back to deck height in the next sample). artifacts/survey-d4e1/w5/lift-ref-up2.txt, lift2-r-1/3/5.png, lift-r-sheet.png.",
+   "kuluu": "Walk-on rider rides up and down with the deck and stands on it at the top and bottom (frames lift-k2-0..5.png, lift-k2-sheet.png, lift-k3-sheet.png; published pose z reads 1.03 then -32.1169 after the ride). Published self pose and camera readbacks lag during the ride, so the frames are the motion evidence. A rider walking west from the landing while the deck is at the top falls to the pit (z 2.75), as in the reference geometry.",
+   "outcome": "matched for walk-on carry up and down (end heights equal, no left-behind rider); timing only estimated from 3.5 s frames; the earlier 'left behind' result of 7ox.3 applies to teleport-placed riders"
+  },
+  {
+   "id": "lever-second-pull-silent",
+   "inputs": "Both: Yes at the lower lever, then 1.2-1.3 s later target the lever and press Enter again (deck waiting).",
+   "reference": "No query menu, no chat line (menu empty for 8 s; chat_log shows only the area lines). Lever Enter goes straight to the 'Pull lever?' query.",
+   "kuluu": "No query, no chat line, no refusal. Kuluu first opens a Commands menu with a single 'Open' entry on every lever Enter (lever-menu-k.png, refusal-k3.png) and the 'Pull lever?' dialog arrives a few seconds later.",
+   "outcome": "refusal: matched (both silent). Separate difference: the Commands > Open menu before the lever prompt, already owned by kuluu-next-f6s0.31.6"
+  },
+  {
+   "id": "mounts-non-chocobo",
+   "inputs": "Both at North Gustaberg -460,380: !mount N, wait until mounted, idle frame, hold W 2.4 s with a frame at 1.2 s, !deleffect 252. Ids 3 tiger, 4 crab, 6 bomb, 7 ram, 8 morbol, 10 fenrir, 11 beetle, 17 hippogryph, 21 coeurl, 29 buffalo, 30 wivre.",
+   "reference": "All eleven draw a distinct mount model with the rider seated (mnt-r-sheet-run.png, mnt-r-N-idle/run.png). A first loop with fast id swaps and same-zone !pos re-zones ended in FFXI-4001 and had unmounted frames; the repeat with a mounted-status wait is the evidence (mnt-r-log3.json).",
+   "kuluu": "All eleven draw the same species with the rider seated and mounted-run animation (mnt-k-sheet-run.png, mnt-k-N-run.png; idle frames of ids 17-30 predate the mount applying).",
+   "outcome": "matched at model and species level for 11 ids; rider pose and animation phase are not compared (camera pitch differed: the reference camera looked down more after the earlier run)"
+  },
+  {
+   "id": "lava-and-river",
+   "inputs": "Both !zone 205 (Ifrit's Cauldron, arrival 100,-320) and a 26 s walk north.",
+   "reference": "Zone loads; arrival corridor of dark basalt with orange glowing cracks. The reference character stayed at z -12 and did not walk (GM placement).",
+   "kuluu": "Zone loads (so zone 205 data resolves in Kuluu); same corridor and cracks; character stopped against the corridor wall at y -300.",
+   "outcome": "no lava pool or river surface was reached; not scorable. River: not re-attempted (the 20261201 file shows the NG kawa tiles at y 101.2 are not standing sites)."
+  },
+  {
+   "id": "yorcia-weald",
+   "inputs": "Both !zone 263 (arrival 254,64).",
+   "reference": "Dark purple corridor at arrival.",
+   "kuluu": "Same corridor.",
+   "outcome": "former bush sites are not locatable (single post-change install); not scorable"
+  },
+  {
+   "id": "zone-line-refusal",
+   "outcome": "not re-run. Existing paired rows cover the zone-unavailable refusal (matched) and the mounted refusal (different, kuluu-next-f6s0.31.9)."
+  },
+  {
+   "id": "convex-fountain",
+   "outcome": "not reached: the basin position is recorded nowhere except the user recording; no site was identified."
+  }
+ ],
+ "proposed_rows": [
+  {"family": "world-render", "scenario": "Lift deck carries a walk-on rider (Palborough lift): up and down", "status": "matched", "bead": "kuluu-next-7ox.2"},
+  {"family": "movement", "scenario": "Lever pulled again while the lift is waiting: no prompt and no refusal line", "status": "matched", "bead": "kuluu-next-f6s0.30"},
+  {"family": "movement", "scenario": "Lever target: Enter opens the Pull lever prompt directly (no Commands > Open menu)", "status": "different", "reason_class": "needs-fix", "bead": "kuluu-next-f6s0.31.6"},
+  {"family": "world-render", "scenario": "Mounts 3,4,6,7,8,10,11,17,21,29,30: models and run pose", "status": "matched", "bead": "kuluu-next-f6s0.30.8"}
+ ]
+}

@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
-"""Remind Claude Code sessions to size each subagent by task difficulty.
+"""Hold Claude Code subagent spawns to the bead-cycle difficulty buckets.
 
-Claude Code runs this from a PostToolUse hook on the Agent tool. It never blocks
-a spawn and never picks a model. It adds a short reminder when the task
-description lacks a bead-cycle difficulty bucket, or when the `model` passed does
-not match Claude Code's mapping for that bucket. Agent types whose definition
-file pins a model are skipped. The buckets are defined in the bead-cycle skill,
-section "Subagents".
+Claude Code runs this from a PreToolUse hook on the Agent tool. The bead-cycle
+skill, section "Subagents", defines the buckets and lists Claude Code's model
+and effort for each one. Keep BUCKETS below in step with that line.
+
+A spawn of `general-purpose` or of a project agent must start its description
+with a bucket tag and pass the matching `model` and `effort`. Otherwise the hook
+denies the spawn and states the values to use. The hook never edits the input:
+in auto mode a changed Agent call is denied or skips the safety review.
+Built-in specialist agents and forks are not checked.
 """
 
 import json
@@ -15,42 +18,43 @@ import re
 import sys
 from pathlib import Path
 
-# Claude Code's bucket mapping; other harnesses map the buckets themselves.
-MODEL_FOR_BUCKET = {"light": "haiku", "standard": "sonnet", "deep": "opus"}
-BUCKET_TAG = re.compile(r"^\s*\[(light|standard|deep)\]", re.IGNORECASE)
-PINNED_MODEL = re.compile(r"^model:\s*\S", re.MULTILINE)
+# Claude Code's mapping. Other harnesses map the buckets themselves.
+BUCKETS = {
+    "light": ("haiku", "low"),
+    "standard": ("sonnet", "medium"),
+    "deep": ("opus", "high"),
+    "frontier": ("fable", "high"),
+}
+BUCKET_TAG = re.compile(r"^\s*\[(" + "|".join(BUCKETS) + r")\]", re.IGNORECASE)
 
 
-def pins_model(agent_type: str) -> bool:
+def is_checked(agent_type: str) -> bool:
+    if agent_type == "general-purpose":
+        return True
     root = Path(os.environ.get("CLAUDE_PROJECT_DIR", "."))
-    for base in (root / ".claude" / "agents", Path.home() / ".claude" / "agents"):
-        path = base / f"{agent_type}.md"
-        if path.is_file():
-            head = path.read_text(errors="ignore").split("---", 2)
-            return len(head) > 2 and bool(PINNED_MODEL.search(head[1]))
-    return False
+    return (root / ".claude" / "agents" / f"{agent_type}.md").is_file()
 
 
-def reminder(tool_input: dict) -> str | None:
+def problem(tool_input: dict) -> str | None:
     agent_type = tool_input.get("subagent_type") or "general-purpose"
-    if agent_type == "fork" or pins_model(agent_type):
+    if not is_checked(agent_type):
         return None
-    text = f"{tool_input.get('description', '')} {tool_input.get('prompt', '')[:200]}"
-    match = BUCKET_TAG.search(tool_input.get("description", "")) or BUCKET_TAG.search(text)
-    model = (tool_input.get("model") or "").lower()
+    match = BUCKET_TAG.search(tool_input.get("description", ""))
     if not match:
         return (
-            "Subagent sizing: start the next task description with a difficulty bucket, "
-            "[light], [standard] or [deep] (bead-cycle skill, Subagents). "
-            "On Claude Code pass model haiku, sonnet or opus to match. Default to [standard]."
+            "Start the Agent description with a difficulty bucket: [light], [standard], "
+            "[deep] or [frontier] (bead-cycle skill, Subagents). Default to [standard] "
+            "with model sonnet and effort medium."
         )
     bucket = match.group(1).lower()
-    want = MODEL_FOR_BUCKET[bucket]
-    if model != want:
-        shown = model or "unset"
+    model, effort = BUCKETS[bucket]
+    passed_model = (tool_input.get("model") or "").lower()
+    passed_effort = (tool_input.get("effort") or "").lower()
+    if passed_model != model or passed_effort != effort:
         return (
-            f"Subagent sizing: this spawn is tagged [{bucket}] but passed model {shown}. "
-            f"On Claude Code, [{bucket}] maps to {want}. Retag the task or pass the matching model next time."
+            f"[{bucket}] spawns use model {model} and effort {effort}; this one passed "
+            f"model {passed_model or 'unset'} and effort {passed_effort or 'unset'}. "
+            "Spawn again with the matching values, or retag the task."
         )
     return None
 
@@ -62,13 +66,14 @@ def main() -> None:
         return
     if event.get("tool_name") not in ("Agent", "Task"):
         return
-    text = reminder(event.get("tool_input") or {})
-    if text:
-        print(
-            json.dumps(
-                {"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": text}}
-            )
-        )
+    reason = problem(event.get("tool_input") or {})
+    if reason:
+        output = {
+            "hookEventName": "PreToolUse",
+            "permissionDecision": "deny",
+            "permissionDecisionReason": "Subagent sizing: " + reason,
+        }
+        print(json.dumps({"hookSpecificOutput": output}))
 
 
 if __name__ == "__main__":

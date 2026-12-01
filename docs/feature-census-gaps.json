@@ -5437,7 +5437,7 @@
    "owner_bead": "kuluu-next-f6s0.30",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "world-zones",
     "reachable_on_xi_trial": "yes: elevator NPC scripts in /server/scripts/zones (e.g. Palborough_Mines/npcs/_3z6.lua, Davoi/_451.lua)",
@@ -5447,7 +5447,12 @@
     "client_contract": "The census table lists system ids 0-6, 10, 138 and 239 and error ids 97-98. Whether the reference itself produces any elevator refusal is unknown, because the binary wasn't read.",
     "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "not run 2026-12-01: LSB never emits a refusal (Palborough _3z6 starts event 9 only when idle, otherwise silent; Davoi _451 has no state check), so a live pair can only show silence. Next: pull the Palborough lever while the deck is moving in both clients and record that no line appears (one extra paired case), together with the 7ox.2 lift trial."
-   }
+   },
+   "scorecard_rows": [
+    "movement: Lever pulled again while the lift waits: no prompt, no refusal line",
+    "movement: Lever Enter opens the Pull lever prompt directly"
+   ],
+   "evidence": "docs/world-zones-paired-observations-20261201c.json elevator; frames artifacts/survey-d4e1/w5/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 saved graphics; chars 7/8, 2026-12-01 survey-d4e1-w5)"
   },
   {
    "family": "movement",
@@ -6664,7 +6669,7 @@
    "owner_bead": "kuluu-next-f6s0.30.8",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "worker-a-inflight",
     "reachable_on_xi_trial": "yes: !addallmounts and !mount in /server/scripts/commands",
@@ -6674,11 +6679,40 @@
     "client_contract": "The mount id arrives in the General update (Flags6 MountIndex) and the client resolves a separate mount model per id. Per-id DAT ids and rider poses must come from the pinned DATs (not read).",
     "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "2026-11-28: the Raptor (own view) is matched and the remote Raptor differs (kuluu-next-fk50.49). Other mounts remain unpaired; stage them with '!mount <id> <name>' on the same two-client fixture. A GM-staged Tiger pair shows a striped feline and upright rider from behind in both clients. Unequal views, Kuluu source identity and reference live settings prevent a verdict; normal summon and qualified front/side/rear comparisons remain open. See kuluu-next-f6s0.30.8."
+   "evidence": "2026-11-28: the Raptor (own view) is matched and the remote Raptor differs (kuluu-next-fk50.49). Other mounts remain unpaired; stage them with '!mount <id> <name>' on the same two-client fixture. A GM-staged Tiger pair shows a striped feline and upright rider from behind in both clients. Unequal views, Kuluu source identity and reference live settings prevent a verdict; normal summon and qualified front/side/rear comparisons remain open. See kuluu-next-f6s0.30.8. | docs/world-zones-paired-observations-20261201c.json mounts; frames artifacts/survey-d4e1/w5/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 saved graphics; chars 7/8, 2026-12-01 survey-d4e1-w5)",
+   "scorecard_rows": [
+    "world-render: Mount ids 3,4,6,7,8,10,11,17,21,29,30 (tiger, crab, bomb, ram, morbol, fenrir, beetle, hippogryph, coeurl, buffalo, wivre): model and run pose"
+   ]
   },
   {
    "family": "world-render",
-   "scenario": "Moving platforms and ships in motion (rider grounding)",
+   "scenario": "Moving platforms in motion: lift rider grounding",
+   "basis": "docs/feature-census-world.json unverified (moving geometry)",
+   "existing_row": "world-render: Lift: standing height on the deck",
+   "reachability": "Reachable: LSB ship schedules (zone.yaml mhaura_selbina_boat) and lift animation bytes. Ferry decks are separate static zones (220/221/227/228), so ship 'motion' is a moving backdrop; lifts (Palborough @3z0) are the real moving-support case.",
+   "owner_bead": "kuluu-next-7ox.2",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-01",
+   "triage": {
+    "fixture_group": "world-zones",
+    "reachable_on_xi_trial": "yes: ferry and lifts on LSB",
+    "staging": "Ride the Selbina ferry and a lift; record rider grounding while moving.",
+    "kuluu_state": "partial: kuluu-render/src/elevators.rs carry, kuluu-render/src/transport.rs backdrop; no paired in-motion trace",
+    "provider": "reachable",
+    "client_contract": "Ships: the rider stands on static deck-zone geometry while the client moves a voyage backdrop (kuluu-render/src/transport.rs VoyageBackdrop/pose_voyage; docs/feature-census-ferry.json); deck or camera sway in the reference is unobserved. Lifts: the server never moves riders. The client moves the deck to the upper floor on animation 11 (mv01) or the lower on 10 (mv10) and carries riders near the deck (docs/lift-observations.md; elevators.rs:1-15; the 1.5 yalm carry window is inference).",
+    "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "split_recommended": "ferry backdrop motion seen from the deck versus lift rider carry",
+    "survey_2026_12_01": "open: the walk-on lift case was not run. Existing rows: reference rider stays on the deck at the same height (wo 2026-12-01); Kuluu carries a remote rider but a teleport-placed local rider is not carried (row 'world-render: Lift deck carries a rider standing on it (Palborough lift)', kuluu-next-7ox.3). Next: walk both characters onto the Palborough deck from the lower floor, pull the lever from the deck, sample z at 70 ms, and ride a ferry deck for sway."
+   },
+   "evidence": "Row 'world-render: Lift: standing height on the deck' covers a lift at rest. | docs/world-zones-paired-observations-20261201c.json lift; ship passage split to its own gap; frames artifacts/survey-d4e1/w5/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 saved graphics; chars 7/8, 2026-12-01 survey-d4e1-w5)",
+   "scorecard_rows": [
+    "world-render: Lift deck carries a walk-on rider (Palborough lift), up and down"
+   ]
+  },
+  {
+   "family": "world-render",
+   "scenario": "Ships in motion: rider grounding on the deck during a passage",
    "basis": "docs/feature-census-world.json unverified (moving geometry)",
    "existing_row": "world-render: Lift: standing height on the deck",
    "reachability": "Reachable: LSB ship schedules (zone.yaml mhaura_selbina_boat) and lift animation bytes. Ferry decks are separate static zones (220/221/227/228), so ship 'motion' is a moving backdrop; lifts (Palborough @3z0) are the real moving-support case.",
@@ -6697,7 +6731,8 @@
     "split_recommended": "ferry backdrop motion seen from the deck versus lift rider carry",
     "survey_2026_12_01": "open: the walk-on lift case was not run. Existing rows: reference rider stays on the deck at the same height (wo 2026-12-01); Kuluu carries a remote rider but a teleport-placed local rider is not carried (row 'world-render: Lift deck carries a rider standing on it (Palborough lift)', kuluu-next-7ox.3). Next: walk both characters onto the Palborough deck from the lower floor, pull the lever from the deck, sample z at 70 ms, and ride a ferry deck for sway."
    },
-   "evidence": "Row 'world-render: Lift: standing height on the deck' covers a lift at rest."
+   "evidence": "Split 2026-12-01 survey-d4e1 from the moving-platform gap; the ship passage was not run (needs a natural ferry schedule; transport-natural-schedule fixture group).",
+   "scorecard_rows": []
   },
   {
    "family": "world-render",
@@ -6763,7 +6798,7 @@
     "static_pass": "2026-11-29 survey-503c-w6 game-data scan (30261102_0); live paired trial still required",
     "survey_2026_12_01": "open: waterfall scored earlier (row 'North Gustaberg waterfall surface'); the census river and pond coordinates are not walkable water (wo 2026-12-01) and lava is unmapped (DAT 305). Next: find a river tile by scanning North Gustaberg ROM/0/123.DAT kawa placements for a position, then pair a frame sheet; map Ifrit's Cauldron DAT before a lava trial."
    },
-   "evidence": "Row 'world-render: Harbour water colour, opacity and ripple scale' covers harbour water only."
+   "evidence": "Row 'world-render: Harbour water colour, opacity and ripple scale' covers harbour water only. | Needs walkable lava-pool and river coordinates in Ifrit's Cauldron or another zone; arrival basalt matches (w5 20261201c)."
   },
   {
    "family": "zone",
@@ -6997,7 +7032,7 @@
     "client_contract": "Facing is a low-pass (factor 0.765625) of the 30 Hz frame displacement, and it aims at the requested travel when the filtered step opposes it. Wall contact alternates penetrate and eject steps, and the reference zigzags one step per frame (kuluu-render/src/motion_facing.rs:3-11, fitted to reference traces; 0cy.9 survey-e366 note). Judge the convex case by rendered facing and visible path, not by raw position alternation.",
     "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "Blocker: not run; the Bead is assigned to survey-ad08 (comment only)."
+   "evidence": "Blocker: not run; the Bead is assigned to survey-ad08 (comment only). | Needs the Port San d'Oria (zone 232) fountain basin coordinates; w5 found no site."
   },
   {
    "family": "auction",
@@ -9930,7 +9965,7 @@
    "confidence": "exists",
    "state": "open 2026-11-27",
    "reason": "The official update says bushes were removed from Yorcia Weald. Record the reference geometry and traversal at named former obstacle sites, then compare Kuluu with the same route.",
-   "evidence": "Official retail update only. No pinned reference frames, collision trace or paired current-source Kuluu capture are recorded.",
+   "evidence": "Official retail update only. No pinned reference frames, collision trace or paired current-source Kuluu capture are recorded. | Needs a pre-August-2025 Yorcia Weald DAT or official screenshots to locate former bush sites (w5 20261201c).",
    "triage": {
     "fixture_group": "update-specific-zones",
     "reachable_on_xi_trial": "yes: Yorcia_Weald zone scripts exist on LSB; bush sites unknown",
@@ -11241,13 +11276,17 @@
    "priority": 3,
    "confidence": "exists",
    "reachability": "LSB trial/private with GM setup",
-   "state": "open (2026-12-01: mounted case paired as 'zone: Zone line refusal while mounted (msg 138): fade, position snap back, half-turn', needs-fix kuluu-next-f6s0.31.9; zone-unavailable case unobserved)",
+   "state": "scored 2026-12-01",
    "reason": "Newly discovered during static qualification; no scorecard row or paired observation yet.",
-   "evidence": "LSB upstream 0x05e_maprect.cpp denyZone sends system message 138 or 2, then a 0x05B position reset with a half-turn. The reference fade and presentation on refusal are unobserved.",
+   "evidence": "LSB upstream 0x05e_maprect.cpp denyZone sends system message 138 or 2, then a 0x05B position reset with a half-turn. The reference fade and presentation on refusal are unobserved. | docs/world-zones-paired-observations-20261201c.json zone refusal (existing rows cover both branches); frames artifacts/survey-d4e1/w5/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 saved graphics; chars 7/8, 2026-12-01 survey-d4e1-w5)",
    "triage": {
     "fixture_group": "world-zones",
     "static_pass": "2026-11-29 survey-503c; live paired trial required"
-   }
+   },
+   "scorecard_rows": [
+    "zone: Zone-line request refused by the server: 'You could not enter the next area.' then position reset (seen after a forced Bastok Mines event-1 cancel)",
+    "zone: Zone line refusal while mounted (msg 138): fade, position snap back, half-turn"
+   ]
   },
   {
    "family": "hud",

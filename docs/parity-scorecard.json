@@ -6957,9 +6957,9 @@
    "scenario": "Combat log colours for party members",
    "status": "different",
    "bead": "kuluu-next-zdd.108",
-   "evidence": "artifacts/parity-survey-61fc/u1/notes.md (reference observer) and artifacts/parity-survey-20261111/sheets/r6.png and g1.png (Kuluu observer) Re-trial 2026-12-01 implement-cf72-w38 (reference pin 4cb22de, game 30261102_0, baseline profile; Kuluu captures from main b8a44d2b binary a819c8ff, and worktree build of a401340f): artifacts/w34-zdd42/watcher-log.png and fighter-log-after-fix.png against artifacts/parity-survey-61fc/u1/pairs/c3-log.png and artifacts/parity-survey-20261111/sheets/r6.png. Observer hits white, mob hits pink, defeats pale yellow and cast start yellow agree. Reference 'casts Stone' result lines draw white/pink while Kuluu draws them yellow; member miss, critical, outsider lines and palette-edit restyle unpaired.",
+   "evidence": "artifacts/parity-survey-61fc/u1/notes.md (reference observer) and artifacts/parity-survey-20261111/sheets/r6.png and g1.png (Kuluu observer) Re-trial 2026-12-01 implement-cf72-w38 (reference pin 4cb22de, game 30261102_0, baseline profile; Kuluu captures from main b8a44d2b binary a819c8ff, and worktree build of a401340f): artifacts/w34-zdd42/watcher-log.png and fighter-log-after-fix.png against artifacts/parity-survey-61fc/u1/pairs/c3-log.png and artifacts/parity-survey-20261111/sheets/r6.png. Observer hits white, mob hits pink, defeats pale yellow and cast start yellow agree. Reference 'casts Stone' result lines draw white/pink while Kuluu draws them yellow; member miss, critical, outsider lines and palette-edit restyle unpaired. | docs/combat-gm-paired-observations-20261201.json part_a party lines; frames artifacts/survey-d4e1/w6/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1 HEAD 67156ff3, Minimum 30 FPS; sv2 party chars 11/12, West Ronfaure, 2026-12-01 survey-d4e1-w6)",
    "reason_class": "needs-fix",
-   "reason": "Observer hit, incoming hit and defeat colours and cast start now match. Still different: cast result lines, member miss, critical hit, outsider lines and palette-edit restyle (kuluu-next-zdd.108).",
+   "reason": "Observer hit, incoming hit and defeat colours and cast start now match. Still different: cast result lines, member miss, critical hit, outsider lines and palette-edit restyle (kuluu-next-zdd.108). 2026-12-01 w6: reference draws a party member hit and crit (25), member miss (26), monster miss on a member (33) and monster hit on a member (32) white; Kuluu draws 33 yellow and 32 pink.",
    "identity": "november"
   },
   {
@@ -9881,11 +9881,10 @@
   {
    "family": "jobs",
    "scenario": "Scholar: stratagem Charge and Next rows in the recast box",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.29.65",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/s4.png, artifacts/parity-survey-61fc/w4/pairs/s6.png, artifacts/parity-survey-61fc/w4/pairs/s7.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu shows only 'Next 0:00'; no Charge row and no countdown after use.",
+   "evidence": "artifacts/cf72-w54/refy1.png, refc1.png, refc2.png, k6/y1.png, k6/c1.png, k6/c2.png, use_times.json (paired 2026-12-01)",
+   "reason": "Paired SCH99/WHM49 trial 2026-12-01: both show Charge 5 / Next 0:00 before Penury, then Charge 4 with Next 0:25/0:24, 0:12/0:12, 0:06/0:05 (Kuluu captured ~0.8 s later). Within 1 s; Charge-above-Next layout matches. Kuluu main 7dd1df91 binary dd55802c.",
    "identity": "november"
   },
   {
@@ -20498,6 +20497,101 @@
    "evidence": "docs/focustarget-search-paired-observations-20261201.json row_b_search, ref/kul e01-after-one-escape.png; frames artifacts/survey-d4e1/w2/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 incl 0022bbaf, Minimum 30 FPS, 2026-12-01 survey-d4e1-w2)",
    "identity": "november",
    "reason": "One Escape closes the results window in both clients."
+  },
+  {
+   "family": "chat",
+   "scenario": "Combat log colour: monster miss on a party member (mode 33)",
+   "status": "different",
+   "bead": "kuluu-next-zdd.108",
+   "evidence": "docs/combat-gm-paired-observations-20261201.json part_a monster miss on a party member (mode 33); frames artifacts/survey-d4e1/w6/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1 HEAD 67156ff3, Minimum 30 FPS; sv2 party chars 11/12, West Ronfaure, 2026-12-01 survey-d4e1-w6)",
+   "identity": "november",
+   "reason": "Reference white; Kuluu yellow (248,248,53) because battle_log_mode leaves the line unclassified on the Battle channel.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "chat",
+   "scenario": "Combat log colour: monster hit on a party member (mode 32)",
+   "status": "different",
+   "bead": "kuluu-next-zdd.108",
+   "evidence": "docs/combat-gm-paired-observations-20261201.json part_a monster hit on a party member (mode 32); frames artifacts/survey-d4e1/w6/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1 HEAD 67156ff3, Minimum 30 FPS; sv2 party chars 11/12, West Ronfaure, 2026-12-01 survey-d4e1-w6)",
+   "identity": "november",
+   "reason": "Reference white; Kuluu pink (255,163,196 family) from the mode 32 entry in game_message_color.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "chat",
+   "scenario": "Combat log colour: status gain, wear-off and petrified lines from a monster ability",
+   "status": "different",
+   "bead": "kuluu-next-zdd.108",
+   "evidence": "docs/combat-gm-paired-observations-20261201.json part_a status gain, wear-off and petrified lines from a monster ability; frames artifacts/survey-d4e1/w6/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1 HEAD 67156ff3, Minimum 30 FPS; sv2 party chars 11/12, West Ronfaure, 2026-12-01 survey-d4e1-w6)",
+   "identity": "november",
+   "reason": "Reference white (Petro Eyes and !addeffect lines); Kuluu yellow because these message ids are not classified to 101/111/191 and stay on the Battle channel.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "chat",
+   "scenario": "Combat log colour: monster hit on self (mode 28)",
+   "status": "different",
+   "bead": "kuluu-next-zdd.108",
+   "evidence": "docs/combat-gm-paired-observations-20261201.json part_a monster hit on self (mode 28); frames artifacts/survey-d4e1/w6/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1 HEAD 67156ff3, Minimum 30 FPS; sv2 party chars 11/12, West Ronfaure, 2026-12-01 survey-d4e1-w6)",
+   "identity": "november",
+   "reason": "Reference salmon (248-255, 110-148, 126-158 by row); Kuluu (255,163,196) is 30-60 higher in green and blue. Colour is the line's emphasis and the reference value is now measured from full-size frames, so the table entry should take it.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "chat",
+   "scenario": "Combat log colour: cast-start lines, own and party (modes 50/51)",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.108",
+   "evidence": "docs/combat-gm-paired-observations-20261201.json part_a cast-start lines, own and party (modes 50/51); frames artifacts/survey-d4e1/w6/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1 HEAD 67156ff3, Minimum 30 FPS; sv2 party chars 11/12, West Ronfaure, 2026-12-01 survey-d4e1-w6)",
+   "identity": "november",
+   "reason": "Both yellow; the 255,255,61-103 spread is row shading in both clients."
+  },
+  {
+   "family": "chat",
+   "scenario": "Combat log colour: own and party critical-hit lines, attacker and party views",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.108",
+   "evidence": "docs/combat-gm-paired-observations-20261201.json part_a own and party critical-hit lines, attacker and party views; frames artifacts/survey-d4e1/w6/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1 HEAD 67156ff3, Minimum 30 FPS; sv2 party chars 11/12, West Ronfaure, 2026-12-01 survey-d4e1-w6)",
+   "identity": "november",
+   "reason": "White in both clients."
+  },
+  {
+   "family": "movement",
+   "scenario": "Lever pulled again while the lift waits: no prompt, no refusal line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30",
+   "evidence": "docs/world-zones-paired-observations-20261201c.json elevator; frames artifacts/survey-d4e1/w5/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 saved graphics; chars 7/8, 2026-12-01 survey-d4e1-w5)",
+   "identity": "november",
+   "reason": "Neither client shows a query menu or a chat line; the server emits no refusal."
+  },
+  {
+   "family": "movement",
+   "scenario": "Lever Enter opens the Pull lever prompt directly",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.6",
+   "evidence": "docs/world-zones-paired-observations-20261201c.json elevator lever-menu-k.png; frames artifacts/survey-d4e1/w5/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 saved graphics; chars 7/8, 2026-12-01 survey-d4e1-w5)",
+   "identity": "november",
+   "reason": "The reference opens the 'Pull lever?' prompt directly (about 1.5 s, single run); Kuluu first opens a Commands > Open menu and shows the prompt several seconds later.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Mount ids 3,4,6,7,8,10,11,17,21,29,30 (tiger, crab, bomb, ram, morbol, fenrir, beetle, hippogryph, coeurl, buffalo, wivre): model and run pose",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.8",
+   "evidence": "docs/world-zones-paired-observations-20261201c.json mounts mnt-r-sheet-run.png mnt-k-sheet-run.png; frames artifacts/survey-d4e1/w5/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 saved graphics; chars 7/8, 2026-12-01 survey-d4e1-w5)",
+   "identity": "november",
+   "reason": "All eleven draw the same species with the rider seated in both clients; camera pitch differed, so close pose and animation phase were not compared."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Lift deck carries a walk-on rider (Palborough lift), up and down",
+   "status": "matched",
+   "bead": "kuluu-next-7ox.2",
+   "evidence": "docs/world-zones-paired-observations-20261201c.json lift; frames artifacts/survey-d4e1/w5/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 saved graphics; chars 7/8, 2026-12-01 survey-d4e1-w5)",
+   "identity": "november",
+   "reason": "In both clients the walk-on rider rides with the deck and stands on it at both ends; reference deck waits about 6.4 s after Yes and arrives about 14.6 s after it; Kuluu timing only estimated from 3.5 s frames."
   }
  ]
 }

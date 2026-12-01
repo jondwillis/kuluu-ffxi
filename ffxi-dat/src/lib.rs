@@ -80,7 +80,10 @@ pub use key_item::KeyItemTable;
 pub use key_item_text::{KeyItemText, KeyItemTextTable};
 pub use kind::ChunkKind;
 pub use menu_text::MenuTextTable;
-pub use npc_names::{compose_id, split_id, NpcNameTable, NPC_LIST_FILE_ID_BASE};
+pub use npc_names::{
+    compose_id, npc_list_file_id, split_id, NpcNameTable, NPC_LIST_FILE_ID_BASE,
+    NPC_LIST_HIGH_FILE_ID_BASE,
+};
 
 use std::path::PathBuf;
 

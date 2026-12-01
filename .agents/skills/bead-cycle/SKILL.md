@@ -165,7 +165,9 @@ A Bead is ready to implement when it records:
 
 ## Subagents
 
-Delegate independent research and edits. Group work that shares a build, account, fixture, or integration boundary.
+Delegate independent research and edits when the result is worth a worker's cost.
+Each worker rebuilds context and reports back. Brief it once, and do not redo its findings.
+Group work that shares a build, account, fixture, or integration boundary.
 Give workers Bead IDs, evidence locators, acceptance checks, worktree and file boundaries, actor, and known resource exclusions.
 Assign integration and closure explicitly. The worker reports commits, checks, evidence, remaining gaps, and released leases once.
 Concurrent code edits need separate files or a private worktree.
@@ -181,13 +183,14 @@ Size the number of client-launching workers from the host, not from the backlog:
 
 Choose each worker's capability from the expected difficulty of its task, not from the parent's model:
 
-- `light`: searches, lookups, log reading, and mechanical edits with an exact recipe.
-- `standard`: scoped implementation or verification from a written specification. This is the default.
-- `deep`: binary or recomp research, multi-crate design, or a fidelity question with conflicting evidence.
+- `light`: read-only sweeps across many files or logs, and mechanical edits with an exact recipe. Low reasoning effort.
+- `standard`: scoped implementation, re-trials, or verification from a written specification. Medium effort. This is the default.
+- `deep`: binary or recomp research, multi-crate design, or a fidelity question with conflicting evidence. High effort.
+- `frontier`: the most capable model, used rarely. Use it only after a `deep` worker failed on the same question, or on user request. High effort.
 
 Start the task description with the bucket, for example `[standard] implement fk50.61`.
-Move a stuck worker up one bucket rather than starting at `deep`.
-Each harness maps buckets to its own models or reasoning effort. Keep model names out of Beads and harness-agnostic text.
+Move a stuck worker up one bucket rather than starting high.
+Each harness maps buckets to its own models. Keep model names out of Beads and harness-agnostic text.
 
 Keep standing setup, capture defaults, and cleanup in the shared skills. Use commit attribution supplied by the harness.
 
@@ -196,8 +199,8 @@ Use it to keep long traces and dumps out of the main context. It does not implem
 
 Harness specifics:
 
-- Claude Code: use the Agent tool and pass `model` from the bucket: `light` haiku, `standard` sonnet, `deep` opus. Ordinary workers inherit loaded project instructions.
-- Codex: ask for the named agent, for example "spawn reference-researcher" (`.codex/agents/`). Give each worker the model or reasoning effort that matches its bucket, where the session allows it.
+- Claude Code: tag the Agent description and pass `model` and `effort`: `light` haiku/low, `standard` sonnet/medium, `deep` opus/high, `frontier` fable/high. A PreToolUse hook (`.agents/hooks/subagent_bucket.py`) denies a mismatched spawn. Ordinary workers inherit loaded project instructions.
+- Codex: ask for the named agent, for example "spawn reference-researcher" (`.codex/agents/`). Give each worker the model and reasoning effort that match its bucket, where the session allows it.
 - pi: has no built-in subagents. Work sequentially, or install a subagent extension such as `pi-subagents` and record that choice. Give each worker the model that matches its bucket, where the extension allows it.
 
 ## Unattended runs

@@ -4,9 +4,28 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use crate::archive::DatRoot;
+use crate::zone_dat::ZONE_DAT_THRESHOLD;
 use crate::{DatError, Result};
 
+/// Added to a zone id below [`ZONE_DAT_THRESHOLD`] to address its NPC-name
+/// list. On both installs (30261102_0, 30261006_0) every such file embeds its
+/// own zone's entity ids.
 pub const NPC_LIST_FILE_ID_BASE: u32 = 6720;
+
+/// The same addition for zone ids from [`ZONE_DAT_THRESHOLD`] up. Measured on
+/// both installs: zone 256 addresses file id 86491 (ROM9/6/45.DAT), and every
+/// present list for zones 256..=299 embeds its own zone's entity ids.
+pub const NPC_LIST_HIGH_FILE_ID_BASE: u32 = 86235;
+
+/// VTABLE/FTABLE file id of a zone's NPC-name list.
+pub fn npc_list_file_id(zone_id: u16) -> u32 {
+    let id = u32::from(zone_id);
+    if zone_id < ZONE_DAT_THRESHOLD {
+        id + NPC_LIST_FILE_ID_BASE
+    } else {
+        id + NPC_LIST_HIGH_FILE_ID_BASE
+    }
+}
 
 pub const RECORD_SIZE: usize = 0x20;
 
@@ -31,8 +50,7 @@ pub struct NpcNameTable {
 
 impl NpcNameTable {
     pub fn open(root: &DatRoot, zone_id: u16) -> Result<Self> {
-        let file_id = NPC_LIST_FILE_ID_BASE + u32::from(zone_id);
-        let location = root.resolve(file_id)?;
+        let location = root.resolve(npc_list_file_id(zone_id))?;
         let path = location.path_under(root);
         let bytes = fs::read(&path).map_err(|source| DatError::Io {
             path: path.clone(),
@@ -199,6 +217,17 @@ mod tests {
         buf[off..off + name.len()].copy_from_slice(name);
 
         buf[off + ID_OFFSET..off + RECORD_SIZE].copy_from_slice(&id.to_le_bytes());
+    }
+
+    #[test]
+    fn npc_list_file_id_switches_base_at_the_zone_dat_threshold() {
+        assert_eq!(npc_list_file_id(230), 6950);
+        assert_eq!(
+            npc_list_file_id(ZONE_DAT_THRESHOLD - 1),
+            u32::from(ZONE_DAT_THRESHOLD - 1) + NPC_LIST_FILE_ID_BASE
+        );
+        assert_eq!(npc_list_file_id(256), 86_491);
+        assert_eq!(npc_list_file_id(299), 86_534);
     }
 
     #[test]
@@ -371,6 +400,57 @@ mod tests {
             shifted > 0,
             "zone {TEST_ZONE_ID} table has no index/slot drift, so this test is vacuous"
         );
+    }
+
+    /// Western Adoulin, the first zone whose list sits in the high block.
+    const HIGH_TEST_ZONE_ID: u16 = 256;
+
+    #[test]
+    fn retail_high_zone_table_names_npcs_the_server_sends_without_a_name() {
+        let Some(table) = retail_table(HIGH_TEST_ZONE_ID) else {
+            return;
+        };
+        // The trial server sends these NPCs' 0x00E updates with the name bit
+        // clear, so this list is their only name source, and the reference
+        // draws their names. On 30261102_0 they are Clemmar, Kipligg and
+        // Farso-Dafarso; older builds name the slots differently.
+        for slot in [0x108, 0x131, 0x157] {
+            let id = compose_id(HIGH_TEST_ZONE_ID, slot);
+            assert!(table.lookup_by_id(id).is_some(), "npc {id} has no name");
+        }
+    }
+
+    #[test]
+    fn retail_lists_embed_their_own_zone_ids_on_both_sides_of_the_threshold() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        let mut low = 0usize;
+        let mut high = 0usize;
+        for zone in 0..=299u16 {
+            let Ok(table) = NpcNameTable::open(&root, zone) else {
+                continue;
+            };
+            let zones: Vec<u16> = (0..table.len())
+                .filter_map(|index| table.record_id(index).and_then(split_id))
+                .map(|(z, _)| z)
+                .collect();
+            if zones.is_empty() {
+                continue;
+            }
+            let own = zones.iter().filter(|&&z| z == zone).count();
+            assert!(
+                own * 2 > zones.len(),
+                "zone {zone} list embeds {own} of {} ids from its own zone",
+                zones.len()
+            );
+            if zone < ZONE_DAT_THRESHOLD {
+                low += 1;
+            } else {
+                high += 1;
+            }
+        }
+        assert!(low > 0 && high > 0, "lists checked: {low} low, {high} high");
     }
 
     /// LSB's display names for the test zone: data/zones/southern_san_doria/npcs.yaml
