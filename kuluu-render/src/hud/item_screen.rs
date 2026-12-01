@@ -857,20 +857,7 @@ fn spawn_list_box(col: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
                 );
             }
         });
-        // The scrollbar overlays the frame edge, leaving the label column its full width.
-        p.spawn((
-            Pickable::IGNORE,
-            Node {
-                position_type: PositionType::Absolute,
-                right: Val::Px(-2.0),
-                top: Val::Px(-1.0),
-                bottom: Val::Px(-1.0),
-                width: Val::Px(8.0),
-                justify_content: JustifyContent::Center,
-                ..default()
-            },
-        ))
-        .with_children(|dock| {
+        p.spawn(list_view::scrollbar_dock()).with_children(|dock| {
             list_view::spawn_scrollbar(dock, ItemScrollTrack, ItemScrollThumb);
         });
     });

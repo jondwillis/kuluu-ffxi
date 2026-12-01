@@ -359,22 +359,14 @@ fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
                         RowLabel { pane, slot },
                     );
                 }
-                // As in the Items window, the bar overlays the frame's right edge.
-                list.spawn((
-                    Pickable::IGNORE,
-                    Node {
-                        position_type: PositionType::Absolute,
-                        right: Val::Px(-2.0),
-                        top: Val::Px(-1.0),
-                        bottom: Val::Px(-1.0),
-                        width: Val::Px(8.0),
-                        justify_content: JustifyContent::Center,
-                        ..default()
-                    },
-                ))
-                .with_children(|dock| {
-                    list_view::spawn_scrollbar(dock, PaneScrollTrack(pane), PaneScrollThumb(pane));
-                });
+                list.spawn(list_view::scrollbar_dock())
+                    .with_children(|dock| {
+                        list_view::spawn_scrollbar(
+                            dock,
+                            PaneScrollTrack(pane),
+                            PaneScrollThumb(pane),
+                        );
+                    });
             });
     }
     let (list, mut containers, bg, border) = menu_list::frame();
