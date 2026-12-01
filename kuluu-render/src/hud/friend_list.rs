@@ -223,7 +223,7 @@ fn spawn_friend_panels(mut commands: Commands) {
                         Node {
                             width: Val::Rem(1.7),
                             height: Val::Rem(1.7),
-                            border: UiRect::all(Val::Px(2.0)),
+                            border: UiRect::all(Val::Rem(0.12)),
                             border_radius: BorderRadius::all(Val::Percent(50.0)),
                             ..default()
                         },
