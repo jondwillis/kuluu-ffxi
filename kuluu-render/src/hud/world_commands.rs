@@ -3,6 +3,7 @@
 
 use super::catalogue_menu::{self, CataloguePageContext};
 use super::commands_context::{CommandsContext, CommandsTargetKind};
+use super::menu_list::NoteIcon;
 use super::menu_navigation::*;
 use super::quick_commands::{PaneView, ProviderHit, RowView, PANES, PANE_ROWS};
 use crate::catalogue_text::WorldCommandsHelp;
@@ -517,14 +518,22 @@ pub(super) fn panes(
             );
             if let Some(details) = details {
                 for row in &mut view.rows {
-                    let detail = row
+                    let Some(mode) = row
                         .selection
                         .and_then(|hit| WorldChatMode::from_id(hit.selection.row))
-                        .and_then(|mode| details.get(mode));
-                    if let Some(detail) = detail {
+                    else {
+                        continue;
+                    };
+                    if let Some(detail) = details.get(mode) {
                         row.note = Some(detail.text.clone());
                         row.note_tint = Some(detail.tint.colour());
-                        row.note_icon = detail.pearl;
+                        // The reference Tell row marks its recipient with
+                        // a red arrow.
+                        row.note_icon = if mode == WorldChatMode::Tell {
+                            Some(NoteIcon::Arrow)
+                        } else {
+                            detail.pearl.map(NoteIcon::Pearl)
+                        };
                     }
                 }
             }
@@ -915,6 +924,14 @@ mod tests {
                 },
             ),
             (
+                WorldChatMode::Tell,
+                ChatModeDetail {
+                    text: "Surveyfour".into(),
+                    tint: chat_detail_tint::TELL,
+                    pearl: None,
+                },
+            ),
+            (
                 WorldChatMode::Unity,
                 ChatModeDetail {
                     text: "Pieuje".into(),
@@ -935,7 +952,7 @@ mod tests {
         let ls1 = &child.rows[3];
         assert_eq!(ls1.label, "Linkshell 1");
         assert_eq!(ls1.note.as_deref(), Some("Surveyls"));
-        assert_eq!(ls1.note_icon, Some(pearl));
+        assert_eq!(ls1.note_icon, Some(NoteIcon::Pearl(pearl)));
         let unity = &child.rows[5];
         assert_eq!(unity.note.as_deref(), Some("Pieuje"));
         assert_eq!(
@@ -944,6 +961,10 @@ mod tests {
         );
         assert!(unity.enabled);
         assert_eq!(unity.note_icon, None);
+        let tell = &child.rows[1];
+        assert_eq!(tell.label, "Tell");
+        assert_eq!(tell.note.as_deref(), Some("Surveyfour"));
+        assert_eq!(tell.note_icon, Some(NoteIcon::Arrow));
         assert_eq!(child.rows[0].note, None);
     }
 

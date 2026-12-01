@@ -66,8 +66,8 @@ pub(super) struct MenuListRow {
     pub note: Option<String>,
     /// The note's colour in place of the shared note colour.
     pub note_tint: Option<Color>,
-    /// Draws a round icon of this colour before the note.
-    pub note_icon: Option<Color>,
+    /// Draws an icon before the note.
+    pub note_icon: Option<NoteIcon>,
     pub enabled: bool,
     pub sideways: bool,
     pub leading_icon: bool,
@@ -115,6 +115,20 @@ impl MenuListRow {
     }
 }
 
+/// The icon a row draws before its note.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(super) enum NoteIcon {
+    /// A shaded round pearl of this colour, as a Linkshell row draws.
+    Pearl(Color),
+    /// A red arrow, as the reference Tell row draws before its recipient.
+    Arrow,
+}
+
+/// The note arrow glyph and its red, as the reference Tell row draws it
+/// (artifacts/survey-c8a2/wa/ref/r04-focus3-crop.png).
+const NOTE_ARROW: &str = "\u{25ba}";
+const NOTE_ARROW_COLOR: Color = Color::srgb_u8(204, 40, 28);
+
 /// A row slot of a menu list. Slot `n` draws row `n` of its list.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) struct MenuListSlot(pub usize);
@@ -124,6 +138,7 @@ enum RowPart {
     Question,
     Label,
     Note,
+    NoteArrow,
     Mark,
 }
 
@@ -267,6 +282,18 @@ pub(super) fn spawn_slots(
                     );
                 });
             slot_pill::spawn_note_icon(row);
+            row.spawn((
+                RowPart::NoteArrow,
+                Node {
+                    display: Display::None,
+                    flex_shrink: 0.0,
+                    ..default()
+                },
+                Text::new(NOTE_ARROW),
+                style::text_font(NOTE_SIZE),
+                TextColor(NOTE_ARROW_COLOR),
+                TextLayout::no_wrap(),
+            ));
             row.spawn((
                 RowPart::Note,
                 Node {
@@ -474,7 +501,10 @@ fn draw_menu_lists(
                 // Slot pill icons sit in the label cell; a row's own icon is
                 // the note icon.
                 if let Ok((mut icon, mut icon_fill)) = icons.get_mut(child) {
-                    let color = row.and_then(|row| row.note.as_ref().and(row.note_icon));
+                    let color = match row.and_then(|row| row.note.as_ref().and(row.note_icon)) {
+                        Some(NoteIcon::Pearl(color)) => Some(color),
+                        _ => None,
+                    };
                     set_display(
                         &mut icon,
                         if color.is_some() {
@@ -592,6 +622,14 @@ fn draw_menu_lists(
                         }
                         None => set_display(&mut node, Display::None),
                     },
+                    RowPart::NoteArrow => set_display(
+                        &mut node,
+                        if row.note.is_some() && row.note_icon == Some(NoteIcon::Arrow) {
+                            Display::Flex
+                        } else {
+                            Display::None
+                        },
+                    ),
                     RowPart::Mark => set_display(
                         &mut node,
                         if row.sideways {
@@ -766,6 +804,46 @@ mod tests {
             .unwrap();
         assert_eq!(world.get::<Node>(note).unwrap().width, Val::Percent(50.0));
         assert_eq!(world.get::<TextColor>(note).unwrap().0, theme::TEXT);
+    }
+
+    /// Whether row `slot` shows the note arrow and the note pearl.
+    fn note_icons(app: &App, list: Entity, slot: usize) -> (bool, bool) {
+        let world = app.world();
+        let row = shown(world, list)[slot].entity;
+        let displayed = |entity: Entity| {
+            world
+                .get::<Node>(entity)
+                .is_some_and(|n| n.display != Display::None)
+        };
+        let children = world.get::<Children>(row).unwrap();
+        let arrow = children
+            .iter()
+            .find(|child| matches!(world.get::<RowPart>(*child), Some(RowPart::NoteArrow)))
+            .is_some_and(displayed);
+        let pearl = children
+            .iter()
+            .find(|child| world.get::<slot_pill::SlotPillIcon>(*child).is_some())
+            .is_some_and(displayed);
+        (arrow, pearl)
+    }
+
+    #[test]
+    fn a_note_draws_its_arrow_or_pearl_and_no_note_draws_neither() {
+        let mut tell = MenuListRow::new("Tell");
+        tell.note = Some("Surveyfour".into());
+        tell.note_icon = Some(NoteIcon::Arrow);
+        let mut shell = MenuListRow::new("Linkshell");
+        shell.note = Some("Surveyls".into());
+        shell.note_icon = Some(NoteIcon::Pearl(theme::CURSOR));
+        let mut bare = MenuListRow::new("Say");
+        bare.note_icon = Some(NoteIcon::Arrow);
+        let (app, entity) = app(MenuList {
+            rows: vec![tell, shell, bare],
+            ..default()
+        });
+        assert_eq!(note_icons(&app, entity, 0), (true, false));
+        assert_eq!(note_icons(&app, entity, 1), (false, true));
+        assert_eq!(note_icons(&app, entity, 2), (false, false));
     }
 
     /// The label cell and slot icon of each visible row, by slot.
