@@ -2322,13 +2322,12 @@ fn insert_magic_category(
     }
     true
 }
-// Colliding or unresolved ranks leave the native order unchanged; their original policy is unqualified.
+/// Orders the category's rows by rank. Rows with equal rank keep their current relative order, because
+/// the reference tie order is not observed. Unresolved membership leaves the order unchanged.
+/// A collision once refused the sort, which left the confirm open on a real White Magic list.
 fn auto_magic_category(order: &mut [u16], ranks: &[(u16, u16)]) -> bool {
     let mut sorted = ranks.to_vec();
     sorted.sort_by_key(|(_, rank)| *rank);
-    if sorted.windows(2).any(|pair| pair[0].1 == pair[1].1) {
-        return false;
-    }
     let positions: Vec<_> = order
         .iter()
         .enumerate()
@@ -4155,12 +4154,14 @@ mod tests {
         assert_eq!(order, [93, 99, 12, 13]);
         assert!(insert_magic_category(&mut order, &[93, 12, 13], 12, 12));
         assert_eq!(order, [93, 99, 12, 13]);
-        let before = order.clone();
-        assert!(!auto_magic_category(
-            &mut order,
-            &[(12, 16), (13, 16), (93, 12)]
+        // Equal ranks keep their current relative order and still sort.
+        let mut tied = vec![99, 13, 12, 93];
+        assert!(auto_magic_category(
+            &mut tied,
+            &[(13, 16), (12, 16), (93, 12)]
         ));
-        assert_eq!(order, before);
+        assert_eq!(tied, [99, 93, 13, 12]);
+        let before = order.clone();
         assert!(!auto_magic_category(&mut order, &[(12, 16), (777, 17)]));
         assert_eq!(order, before);
         assert!(!insert_magic_category(&mut order, &[93, 12, 13], 777, 12));
@@ -4392,6 +4393,104 @@ mod tests {
             .resource_mut::<SceneState>()
             .snapshot
             .spells_known = vec![12, 1, 7, 2, 9, 13, 3, 93, 5];
+        app.update();
+        root(&mut app, "Magic");
+        sort_key(&mut app, Key::Enter, KeyCode::Enter);
+        sort_key(&mut app, Key::Enter, KeyCode::Enter);
+        sort_key(&mut app, Key::Character("+".into()), KeyCode::NumpadAdd);
+        sort_key(&mut app, Key::Enter, KeyCode::Enter);
+        // The confirm opens on No, as in the reference.
+        sort_key(&mut app, Key::ArrowUp, KeyCode::ArrowUp);
+        sort_key(&mut app, Key::Enter, KeyCode::Enter);
+        let white = MenuKind::Provided {
+            route: MenuRoute::Magic,
+            page: MagicCategory::White.page(),
+        };
+        assert_eq!(kind(&app), Some(white), "Yes returns to the Magic List");
+        let order = app.world().resource::<MagicState>().order.clone();
+        let catalog = app.world().resource::<OriginalSpellCatalog>();
+        let ranks: Vec<_> = order
+            .iter()
+            .map(|id| catalog.entry(SpellId(*id)).unwrap().sort_rank)
+            .collect();
+        assert!(
+            ranks.windows(2).all(|pair| pair[0] <= pair[1]),
+            "{order:?} {ranks:?}"
+        );
+        assert!(rx.try_recv().is_err());
+    }
+    /// Reference frame ws3: a chosen weapon skill takes the sub-target step like
+    /// a job ability, and Enter on the target sends it.
+    #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH with the qualified October spell and command assets"]
+    fn canonical_a_weapon_skill_takes_the_target_step_and_confirm_sends_it() {
+        use kuluu_snapshot::EntityKind;
+        let (mut app, mut rx) = canonical_app();
+        {
+            let ent = super::super::sub_target_pick_tests::ent;
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.weaponskills_known = vec![32];
+            scene.snapshot.entities =
+                vec![ent(7, EntityKind::Pc, 0.0), ent(9, EntityKind::Mob, 2.0)];
+        }
+        app.world_mut().resource_mut::<Target>().id = Some(9);
+        app.update();
+        root(&mut app, "Abilities");
+        press(&mut app, Key::Enter);
+        press(&mut app, Key::ArrowDown);
+        press(&mut app, Key::ArrowDown);
+        press(&mut app, Key::Enter);
+        assert_eq!(
+            kind(&app),
+            Some(MenuKind::Provided {
+                route: MenuRoute::Abilities,
+                page: AbilityCategory::Weapon.page()
+            })
+        );
+        press(&mut app, Key::Enter);
+        let InputMode::SubTarget(state) = app.world().resource::<InputMode>() else {
+            panic!("the weapon skill opens the target step");
+        };
+        assert_eq!(
+            state.action,
+            kuluu_render::input_mode::SubTargetAction::WeaponSkill(32)
+        );
+        assert_eq!(state.candidate, Some(9));
+        assert!(state.provider_origin.is_some());
+        assert!(rx.try_recv().is_err());
+        press(&mut app, Key::Enter);
+        assert!(matches!(
+            rx.try_recv().unwrap(),
+            AgentCommand::Action {
+                target_id: 9,
+                kind: ActionKind::Weaponskill { .. },
+                ..
+            }
+        ));
+    }
+    #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH with qualified October catalogue assets"]
+    fn canonical_auto_sort_yes_with_tied_ranks_on_the_full_white_list_returns_to_it() {
+        // The WHM99 White Magic list has spells of equal rank, which once refused the sort.
+        let (mut app, mut rx) = sort_dispatch_app();
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .spells_known = {
+            let cat = app.world().resource::<OriginalSpellCatalog>();
+            (1..=1024u16)
+                .rev()
+                .filter(|id| {
+                    cat.catalog()
+                        .unwrap()
+                        .metadata(SpellId(*id))
+                        .is_ok_and(|m| {
+                            m.magic_type == ffxi_dat::spell_info::MagicType::WhiteMagic
+                                && m.required_levels_by_job[3] <= 99
+                        })
+                })
+                .collect()
+        };
         app.update();
         root(&mut app, "Magic");
         sort_key(&mut app, Key::Enter, KeyCode::Enter);
