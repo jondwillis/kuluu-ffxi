@@ -17056,12 +17056,10 @@
   {
    "family": "lobby",
    "scenario": "Settings Management: load a local slot into another character ('Settings file read.')",
-   "status": "unverified",
-   "bead": "kuluu-next-7m8.27.5",
+   "status": "matched",
    "evidence": "docs/lobby-session-paired-observations-20261128.json case settings-management; Kuluu 6989b6c8 capture artifacts/settings-mgmt-20261130 (sv8nat1128, 2026-11-30)",
    "identity": "november",
-   "reason": "Kuluu copies the slot into the other character ('Settings file read.', macro file carried to USER/1d). Not yet checked in Kuluu: Config option values after that character logs in. Next check: set an option on Lobbykone, save, load into Lobbyktwo, log in and compare.",
-   "reason_class": "needs-fix"
+   "reason": "Both prompt with the source slot line, default to No, and report 'Settings file read.'; the target character receives the source's settings (Kuluu: Config entry 28->29 and mcr.ttl carried)."
   },
   {
    "family": "lobby",
@@ -17094,7 +17092,7 @@
    "bead": "kuluu-next-7m8.27.5",
    "evidence": "docs/lobby-session-paired-observations-20261128.json case settings-management; Kuluu 6989b6c8 capture artifacts/settings-mgmt-20261130 (sv8nat1128, 2026-11-30)",
    "identity": "november",
-   "reason": "Kuluu copies the slot into the other character ('Settings file read.', macro file carried to USER/1d). Not yet checked in Kuluu: Config option values after that character logs in. Next check: set an option on Lobbykone, save, load into Lobbyktwo, log in and compare.",
+   "reason": "Kuluu carries the Config store entry and macro files to the other character on disk (music_volume 3 copied 28->29; mcr.ttl to USER/1d). Not yet checked in Kuluu: the values in game after that character logs in. Next check: log in as the target character and read the Config page.",
    "reason_class": "needs-fix"
   },
   {
