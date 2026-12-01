@@ -2,9 +2,13 @@
 """Verify how next_batch.py filters and groups ready Beads."""
 
 import collections
+import contextlib
+import io
 from pathlib import Path
+import subprocess
 import sys
 import unittest
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import next_batch  # noqa: E402
@@ -71,6 +75,54 @@ class NextBatch(unittest.TestCase):
         self.assertEqual([g['scenario'] for g in grouped[1][1]], ['easy', 'easier'])
         scoped = next_batch.gap_batches(gaps, 'k-b')
         self.assertEqual([name for name, _ in scoped], ['other'])
+
+    def test_lock_bundles_leave_the_normal_groups_and_take_their_children(self):
+        ready = [bead('k-b', labels=['lock-bundle']), bead('k-b.1'), bead('k-b.2', priority=1),
+                 bead('k-x.1'), bead('k-c', labels=['lock-bundle'], priority=1)]
+        kept = [b['id'] for b in next_batch.candidates(ready, 'implement', '')]
+        self.assertEqual(kept, ['k-x.1'])
+        self.assertEqual(next_batch.candidates(ready, 'survey', ''), [])
+
+    def test_bundles_sort_by_priority_then_ready_scenarios(self):
+        ready = [bead('k-a', labels=['lock-bundle']), bead('k-a.1'),
+                 bead('k-b', labels=['lock-bundle']), bead('k-b.1'), bead('k-b.2', priority=1),
+                 bead('k-c', labels=['lock-bundle'], priority=1),
+                 bead('k-d', labels=['lock-bundle'], assignee='other')]
+        found = next_batch.lock_bundles(ready, 'me')
+        self.assertEqual([b['id'] for b, _ in found], ['k-c', 'k-b', 'k-a'])
+        self.assertEqual([c['id'] for c in found[1][1]], ['k-b.2', 'k-b.1'])
+        self.assertEqual([b['id'] for b, _ in next_batch.lock_bundles(ready, 'me', 'k-a')], ['k-a'])
+
+    def test_lock_text_reports_holder_and_queue(self):
+        self.assertEqual(next_batch.lock_text(None), 'holder unknown')
+        self.assertEqual(next_batch.lock_text({}), 'free')
+        self.assertEqual(next_batch.lock_text({'owner': 'w1'}), 'held by w1')
+        self.assertEqual(next_batch.lock_text({'owner': 'w1', 'queue': ['a', 'b']}), 'held by w1, 2 waiting')
+
+    def test_lock_state_reads_the_lease_list(self):
+        def fake(stdout, code=0):
+            return lambda *a, **k: subprocess.CompletedProcess(a, code, stdout, '')
+        with mock.patch.object(subprocess, 'run', fake('{"server:lock": {"owner": "w1"}}')):
+            self.assertEqual(next_batch.lock_state(), {'owner': 'w1'})
+        with mock.patch.object(subprocess, 'run', fake('{}')):
+            self.assertEqual(next_batch.lock_state(), {})
+        with mock.patch.object(subprocess, 'run', fake('', 1)):
+            self.assertIsNone(next_batch.lock_state())
+        with mock.patch.object(subprocess, 'run', fake('not json')):
+            self.assertIsNone(next_batch.lock_state())
+
+    def test_survey_prints_the_bundle_group(self):
+        ready = [bead('k-b', labels=['lock-bundle'], title='Vana 16:00 Selbina'), bead('k-b.1')]
+        out = io.StringIO()
+        with mock.patch.object(next_batch, 'ready_beads', return_value=ready), \
+                mock.patch.object(next_batch, 'lock_state', return_value={'owner': 'w1', 'queue': ['x']}), \
+                contextlib.redirect_stdout(out):
+            next_batch.main(['--mode', 'survey'])
+        text = out.getvalue()
+        self.assertIn('Lock bundles: 1 ready', text)
+        self.assertIn('server:lock lease (held by w1, 1 waiting)', text)
+        self.assertIn('Bundle k-b: 1 ready scenarios', text)
+        self.assertIn('k-b.1', text)
 
 
 if __name__ == '__main__':
