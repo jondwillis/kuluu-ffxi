@@ -4066,7 +4066,7 @@
     "provider": "no-provider",
     "client_contract": "Match state reaches the client through s2c 0x0E6 mode 2 {PetraCount, Score[3], Scoreboard[2], MatchPoints[3], MatchSet, Flammes, FlammeFlg} (lsb packets/s2c/0x0e6_ballista.h) and char-update Flags3.BallistaTeam/BallistaInfo. Text: battle msgs ROM/27/72.DAT 65, 124 Gate Breach, 133 Petra steal, 399 Petras vanish; system ROM/27/76.DAT 209-217 Petra/Gate Breach/recovery/camp, 219 'Chevrons earned', 227 'checks your Ballista data'. 0x0C9 inspect carries BallistaChevronCount/Flags.",
     "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "open (not run: time)"
+    "survey_2026_12_01": "open (not run; packets ballista-0x0e6-mode2-scoreboard and mode3-rook are staged. Next: inject on both clients with the Kuluu 0x0E6 decoder absent noted)"
    },
    "evidence": "Feature exists in the pinned client (Jugner Forest messages 7389-7390 per gap 108; Square Enix Ballista guide https://www.playonline.com/ff11us/guide/conflict/ballista02.html?pageID=conflict)."
   },
@@ -6065,7 +6065,7 @@
     "provider": "no-provider",
     "client_contract": "Upstream packet layout: 0x08F has Owned[8] bitmask for items 29424+i and Categories[7] each with Kind[10]/Equipped[10]; requested through c2s 0x0C5/0x0C6. Meaning of the Kind labels is unknown. The unlock that un-dims the pinned row is unknown.",
     "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "open (not run: time)"
+    "survey_2026_12_01": "open (not run; packet trust-ascension-points-0x08e is staged; pinned reading of the unlock is still needed)"
    }
   },
   {
@@ -9767,7 +9767,7 @@
     "provider": "no-provider",
     "client_contract": "Pinned events 404/405 with text rows 9841-9857: free stands, stand choice, details, engraving confirmation; a trophy is handed in with its matching stand (from the Bead notes).",
     "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "open (not run this batch; combination needs an inventory-aware private handler)"
+    "survey_2026_12_01": "open (not run. Next: !exec player:startEvent(404 or 405, item parameters) in zone 70 once the trophy parameter layout is read from ROM4/0/75.DAT)"
    },
    "scorecard_rows": [
     "npc: Michaela synthetic event 404 greeting and main choices",
@@ -10346,8 +10346,8 @@
    "owner_bead": "kuluu-next-f6s0.27.25",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "open",
-   "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40398/detail.html; observed and unobserved branches recorded in kuluu-next-f6s0.27.25.",
+   "state": "scored 2026-12-01",
+   "evidence": "docs/synthetic-overlay-paired-observations-20261201.json",
    "triage": {
     "fixture_group": "seasonal-event-provider",
     "provider": "no-provider",
@@ -10355,7 +10355,11 @@
     "client_contract": "Pinned constants 18368-18370 nominate gem selection and confirmation.",
     "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "open (not run; box id 17723820 in the client is Trisvain's server id so overlay 893-897 on 17723821 is unreachable by Talk, as batch 4 found; a combined overlay with eligibility params is still needed)"
-   }
+   },
+   "scorecard_rows": [
+    "content: Phantom Gems Box (Trisvain 17723820) event 3002 with parameter bits 0 and 1: gem list and Yes/No confirmation default (synthetic provider)",
+    "content: Phantom Gems Box event 3002 with parameter bits 0 and 2 lists Shadow Lord and Celestial Nexus (synthetic provider)"
+   ]
   },
   {
    "family": "content",
@@ -10373,7 +10377,7 @@
     "kuluu_state": "absent",
     "client_contract": "Pinned events 362/363/364, with text 8683-8693 covering atma, abyssite, cruor and traverser stones.",
     "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "open (not run this batch; events 362-364 text already matched in batch 2)"
+    "survey_2026_12_01": "open (not run; the Port Jeuno session was spent on Shami's Trove. Next: !exec startEvent(362..364, params) in Port Jeuno; Quest[8][160]Prog is already deleted so the 324 zone-in event will fire again, expect about 60 s in the reference)"
    }
   },
   {
@@ -10392,7 +10396,7 @@
     "kuluu_state": "absent: no 0x111 decode",
     "client_contract": "Pinned binary reader copies 64 words from s2c 0x111; list builders iterate slots 43-62 and 43-52 (already recorded by survey-uncharted95). LSB fills only slots 0-29 and the timed slot at 63, so the automatic section has no server producer. Retail behaviour comes from the SE update only.",
     "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "open (not run: time)"
+    "survey_2026_12_01": "open (not run; packet roe-activelog-0x111-slots-43-62 is staged; Kuluu has no 0x111 decode)"
    }
   },
   {
@@ -10485,8 +10489,8 @@
    "owner_bead": "kuluu-next-f6s0.27.30",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "open",
-   "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40463/detail.html; see kuluu-next-f6s0.27.30 for event and fixture leads.",
+   "state": "scored 2026-12-01",
+   "evidence": "docs/synthetic-overlay-paired-observations-20261201.json",
    "triage": {
     "fixture_group": "seasonal-event-provider",
     "provider": "no-provider",
@@ -10494,7 +10498,11 @@
     "client_contract": "Pinned tags 451/452/453, one per actor, 60-byte blocks.",
     "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "open (chests revealed and visible in the reference at Port Jeuno, but Talk on the Crate (idx 159) and Chest (idx 160) gave no event within this session; Kuluu half not run. Next: ground the character, drive Enter on the selected target again, and pair 452/453)"
-   }
+   },
+   "scorecard_rows": [
+    "content: Shami's Trove Crate (452) and Chest (453) Talk: chest-open animation, no dialogue, event ends (synthetic provider)",
+    "content: Shami's Trove chest closes again after its open animation (synthetic provider)"
+   ]
   },
   {
    "family": "npc",
@@ -10516,7 +10524,7 @@
     "kuluu_state": "absent beyond the generic query (the card difference is owned by yxn4.10 / 2okx)",
     "client_contract": "Per pinned event data in the 31 Bead: greeting, weapon preview ('View which?') with an item detail card, then confirmation.",
     "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "open (not run this batch; existing rows from batches 1-3 stand; settlement needs a private handler)"
+    "survey_2026_12_01": "open (not re-run; rows from batches 1-3 stand. Next: use '!exec player:startEvent(1057 or 1058, params)' with non-zero parameters decoded from the event block, which needs no actor script and avoids Talk delivery; then pair eligibility branches)"
    }
   },
   {
@@ -10648,7 +10656,7 @@
     "kuluu_state": "partial: event-query list; the focused-card difference is already a scored row",
     "client_contract": "Eligibility and item table must come from the pinned event params; none decoded yet.",
     "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "open (not run this batch; existing rows stand; trade needs a private handler)"
+    "survey_2026_12_01": "open (not re-run; rows stand. Next: same !exec route for event 1061 with item-table parameters)"
    }
   },
   {
@@ -10751,7 +10759,7 @@
     "kuluu_state": "partial (generic event path)",
     "client_contract": "Finder greeting and sign choice come from event 10111 (paired earlier). Award dialogue constants are 14372-14378 (earlier comment). Reward item identity is unverified; the only retail lead is the official guide.",
     "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "open (not run this batch)"
+    "survey_2026_12_01": "open (not re-run. Next: !exec startEvent(10111, p0, p1, p2) with the award parameters; award text constants 14372-14378)"
    }
   },
   {
