@@ -6665,12 +6665,11 @@
   {
    "family": "combat",
    "scenario": "Weapon skill list: TP box placement, Option box, target-selection help bar, menu cursor memory",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.29.66",
-   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/ws2.png, artifacts/parity-survey-61fc/w8/pairs/ws3.png, artifacts/parity-survey-61fc/w8/pairs/win0-menu.png, artifacts/parity-survey-61fc/w8/pairs/win1-menu.png",
+   "evidence": "Paired re-trial 2026-12-01 (cf72-w24), reference 4cb22de, game 30261102_0, baseline profile; Kuluu minimal-ui 1280x720: Kuluu artifacts/live-cf72-w13/t1/u03-ws.png, u04-select.png (binary 43f6d172, main 00a6933d), artifacts/menus-cf72-w21/t3/g01.png, h01.png (binary 78630e20, 24b513f1), artifacts/menus-cf72-w22/t1/e01-reopen.png (binary b0ad31b9, cf72-w22) vs reference artifacts/parity-survey-61fc/w8/pairs/ws2.png, ws3.png, win0-menu.png, win1-menu.png. Owning Bead kuluu-next-zdd.29.66.",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu writes TP over the Target box, adds an Option F:Sort box, hides 'Select target of ability.', and does not reopen the battle menu on the last row."
+   "reason": "Rows and help text, the TP box above the Target box with no Option box, the 'Wasp Sting' / 'Select target of ability.' help bar during target selection, the battle menu reopening on Abilities with the Disengage arrow, and the Abilities list reopening on its last row now match. Differences inside tolerance: Kuluu chrome and fonts, Kuluu fixture characters and zone view."
   },
   {
    "family": "menus-level-2",
@@ -9620,11 +9619,10 @@
   {
    "family": "jobs",
    "scenario": "Puppetmaster: Job Abil list order",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.97",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/p3.png",
-   "reason_class": "needs-fix",
-   "reason": "The recorded reference order differs from Kuluu’s level order. Ability-ID ordering is a hypothesis until another fixture distinguishes it from data-defined ordering. Re-trial 2026-11-30 (cf72-w18): the group tree landed (kuluu-next-zdd.29.64) but no populated Kuluu frame exists; capture tracked by kuluu-next-zdd.97.",
+   "evidence": "Paired re-trial 2026-12-01 (cf72-w24), reference 4cb22de, game 30261102_0, baseline profile; Kuluu minimal-ui 1280x720: Kuluu artifacts/live-cf72-w19/c3/t/pup1.png (binary 9310bb3f, main fcccfa3d, PUP99/WHM49, Surveytwon) vs reference artifacts/parity-survey-61fc/w4/pairs/p3.png (top half). Owning Bead kuluu-next-zdd.97.",
+   "reason": "Order matches the reference exactly: Divine Seal, Overdrive, Activate, Repair, Tactical Switch, Cooldown, Deus Ex Automata, Maintenance, Heady Artifice (ability-id order). The old Kuluu level order in p3.png bottom no longer applies. Late-learn ordering fix 24b513f1 keeps id order (artifacts/menus-cf72-w21/t2, unit test). Within tolerance: blank Heady Artifice icon.",
    "identity": "november"
   },
   {
@@ -9640,11 +9638,10 @@
   {
    "family": "jobs",
    "scenario": "Phantom Roll: rolls grouped under a Phantom Roll submenu in Abilities > Job Abil",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.97",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/r1.png, artifacts/parity-survey-61fc/w4/pairs/r2.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu lists rolls at the top level instead of the Phantom Roll submenu. Re-trial 2026-11-30 (cf72-w18): the group tree landed (kuluu-next-zdd.29.64) but no populated Kuluu frame exists; capture tracked by kuluu-next-zdd.97.",
+   "evidence": "Paired re-trial 2026-12-01 (cf72-w24), reference 4cb22de, game 30261102_0, baseline profile; Kuluu minimal-ui 1280x720: Kuluu artifacts/live-cf72-w19/c3/t/pr1.png (binary 9310bb3f, main fcccfa3d, COR99/BLM49) vs reference artifacts/parity-survey-61fc/w4/pairs/r2.png (also r1.png) and artifacts/parity-survey-20261111/pairs/cor-h.png, cor-i.png. Owning Bead kuluu-next-zdd.97.",
+   "reason": "Rolls sit under a Phantom Roll group row; the child lists Chaos Roll, Corsair's Roll with the help 'Enhances attacks and ranged attacks for party members within area of effect. Lucky Number: 4. Unlucky Number: 8.' and the Option box as in the reference. Quick Draw child is covered by kuluu-next-zdd.97 only as a Kuluu frame (qd1.png); no reference frame exists.",
    "identity": "november"
   },
   {
@@ -9685,11 +9682,10 @@
   {
    "family": "jobs",
    "scenario": "Scholar: Stratagems submenu in Abilities > Job Abil",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.97",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/s3.png, artifacts/parity-survey-61fc/w4/pairs/s4.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu lists stratagems at the top level. Re-trial 2026-11-30 (cf72-w18): the group tree landed (kuluu-next-zdd.29.64) but no populated Kuluu frame exists; capture tracked by kuluu-next-zdd.97.",
+   "evidence": "Paired re-trial 2026-12-01 (cf72-w24), reference 4cb22de, game 30261102_0, baseline profile; Kuluu minimal-ui 1280x720: Kuluu artifacts/live-cf72-w19/c3/t/sch2.png, sch3.png (binary 9310bb3f, main fcccfa3d, SCH99/WHM49) and artifacts/menus-cf72-w21/t2/a05.png, d01.png (binary 78630e20) vs reference artifacts/parity-survey-61fc/w4/pairs/s3.png, s4.png. Owning Bead kuluu-next-zdd.97.",
+   "reason": "Root list (Divine Seal, Tabula Rasa, Light Arts, Dark Arts, Modus Veritas, Stratagems, Sublimation, Libra, Caper Emissarius) and the Stratagems child (Penury, Celerity, Rapture, Accession, id order, same help) match. Addendum: White and Perpetuance were not learned on the Kuluu fixture, so those two child rows are unobserved on Kuluu.",
    "identity": "november"
   },
   {
@@ -11490,12 +11486,11 @@
   {
    "family": "chat",
    "scenario": "Failed typed command echoes the line before the error",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.97",
-   "evidence": "artifacts/parity-survey-20261111/pairs/cor-a.png",
+   "evidence": "Paired re-trial 2026-12-01 (cf72-w24), reference 4cb22de, game 30261102_0, baseline profile; Kuluu minimal-ui 1280x720: Kuluu artifacts/live-cf72-w19/c3/t/f1.png (binary 9310bb3f, main fcccfa3d) vs reference artifacts/parity-survey-20261111/pairs/cor-a.png. Owning Bead kuluu-next-zdd.97.",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference echoes the failed typed command line before the error line; Kuluu prints only the error line. Re-trial 2026-11-30 (cf72-w18): no Kuluu frame exists after the command_feedback.rs echo landed; capture tracked by kuluu-next-zdd.97."
+   "reason": "Typing /ja \"Corsair's Roll\" <me> without the ability prints '>> /ja \"Corsair's Roll\" <me>' then '...A command error occurred.' in both clients, same order and text. Within tolerance: Kuluu log window shows more history lines than the reference crop."
   },
   {
    "family": "jobs",
@@ -12216,12 +12211,11 @@
   {
    "family": "menus-level-2",
    "scenario": "Magic Auto sort opens Sort list? with No focused, and Yes applies the sort",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.29.69",
    "identity": "november",
-   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h03-magic-auto-sort",
-   "reason": "Reference: Auto-sort > 'Sort list?' Yes re-sorts White Magic by type and returns to the Magic List. Kuluu: the confirm opens with Yes selectable; Enter on Yes leaves 'Sort list?' open, the list keeps Raise first and No returns to Auto-sort.",
-   "reason_class": "needs-fix"
+   "evidence": "Paired re-trial 2026-12-01 (cf72-w24), reference 4cb22de, game 30261102_0, baseline profile; Kuluu minimal-ui 1280x720: Kuluu artifacts/menus-cf72-w17/t2/b03-confirm.png, b05-after-yes.png, c01-confirm2.png, c02-no.png (binary 7541a733, cf72-w17 46f284ff, WHM99/BLM49, Shadenative) vs reference artifacts/survey-8409-h/ref/m17-auto-applied.png, m20-sorted.png, m22-ref-sorted-p2.png (docs/job-solo-gm-paired-observations-20261128.json case h03-magic-auto-sort). Owning Bead kuluu-next-zdd.29.69.",
+   "reason": "Auto-sort opens 'Sort list?' with No focused; Yes closes the confirm and returns to the Magic List re-sorted by type (Cure, Cure II, Cure III ... Curaga); No returns unchanged. Not covered by this row: where rank-0 spells (Paralyga, Slowga, Hastega, Silencega) sort is unobserved in the reference and tracked by kuluu-next-zdd.29.72; Kuluu shows the placeholder help 'Magic Help Message.' on Paralyga."
   },
   {
    "family": "menus-level-2",
@@ -15477,12 +15471,11 @@
   {
    "family": "config",
    "scenario": "Config > Global: Auto-Disconnect 10 minutes warns at 60 seconds remaining, then disconnects and ends the game",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-vxne.28",
-   "evidence": "docs/config-client-local-paired-observations-20261128.json case auto-disconnect; frames artifacts/survey-8409-c/ref1 and k1 (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "evidence": "Paired re-trial 2026-12-01 (cf72-w24), reference 4cb22de, game 30261102_0, baseline profile; Kuluu minimal-ui 1280x720: Kuluu artifacts/autodc-cf72-w20/tools/c1/ (y603.png, y540.png, log-warn.png, client-exit.json exit 0, identity.json binary 481c5070 on fcccfa3d plus uncommitted dialog change, value set through Config > Global) vs reference artifacts/survey-8409-c/ref1/ad-r549.png, ad-r570.png, ad-r592.png, ad-r-final.png and docs/config-client-local-paired-observations-20261128.json case auto-disconnect. Owning Bead kuluu-next-vxne.28.",
    "identity": "november",
-   "reason": "Reference logs 'Auto-disconnect in 60 seconds.' at about 9 idle minutes, 'Executing auto-disconnect.' at about 10, then shows the ending dialog and exits with code 0. Kuluu stays in zone with no warning after 13.5 idle minutes.",
-   "reason_class": "needs-fix"
+   "reason": "Warning at 60 s remaining, 'Executing auto-disconnect.' line, then the ending dialog over the live world and HUD with the same text and an OK button, exit code 0 and cleared session all match in timing and order. Within tolerance: Kuluu centres its OK button without the arrow, the reference right-aligns it. The warning line was not visible in a frame on either side (log window hidden when idle); timing rests on the w20 event log. Reset inputs and OFF stay unobserved (kuluu-next-vxne.9.5)."
   },
   {
    "family": "macros",
