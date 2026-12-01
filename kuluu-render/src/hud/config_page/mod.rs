@@ -313,7 +313,7 @@ impl ChoiceOption {
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct SliderSpec {
-    /// The lowest level. The fill still measures from zero.
+    /// The lowest level. The fill is empty there.
     pub min: u16,
     /// The highest level. One Left or Right press moves one level.
     pub max: u16,
@@ -621,6 +621,35 @@ mod tests {
             })
         );
         assert_eq!(cursor.help(&GAMEPLAY), Some(HelpEntry(156)));
+    }
+
+    #[test]
+    fn character_models_has_26_positions_from_25_to_50() {
+        let key = ConfigKey::new("character_models");
+        let ConfigControl::Slider(slider) = key.field().expect("Misc. field").control else {
+            panic!("Character Models Displayed is a slider");
+        };
+        assert_eq!((slider.min, slider.max, slider.initial), (25, 50, 50));
+        assert_eq!(key.initial(), 50);
+        assert_eq!(key.admit(100), Some(50), "a legacy 0..100 value shows 50");
+        assert_eq!(key.admit(3), Some(25));
+        let mut values = ConfigFieldValues::default();
+        values.set(key, 25);
+        let mut cursor = PageCursor {
+            field: 4,
+            grabbed: true,
+            ..default()
+        };
+        let mut steps = 0;
+        while let PageOutcome::Edit(edit) = cursor.press(&pages::MISC, &values, PageKey::Right) {
+            values.set(edit.key, edit.value);
+            steps += 1;
+        }
+        assert_eq!((steps, values.get(key)), (25, 50));
+        assert_eq!(
+            cursor.press(&pages::MISC, &values, PageKey::Left),
+            PageOutcome::Edit(ConfigFieldEdited { key, value: 49 })
+        );
     }
 
     #[test]

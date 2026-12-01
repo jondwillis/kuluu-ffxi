@@ -81,6 +81,21 @@ mod tests {
     }
 
     #[test]
+    fn character_models_position_leaves_both_scales_alone() {
+        let models = ConfigKey::new("character_models");
+        let mut app = app_at(Some(12));
+        let want = *app.world().resource::<ClippingPlane>();
+        for position in [25, 37, 50] {
+            app.world_mut()
+                .resource_mut::<ConfigFieldValues>()
+                .set(models, position);
+            app.update();
+            assert_eq!(*app.world().resource::<ClippingPlane>(), want);
+        }
+        assert_eq!((want.world, want.actors), (0.74, 0.74));
+    }
+
+    #[test]
     fn omitted_renderer_resource_is_not_created() {
         let mut app = App::new();
         app.init_resource::<ConfigFieldValues>()
