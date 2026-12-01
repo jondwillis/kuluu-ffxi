@@ -9585,11 +9585,11 @@
   {
    "family": "jobs",
    "scenario": "Puppetmaster: Equipment > Automaton attachment screen",
-   "status": "missing",
-   "bead": "kuluu-next-zdd.57",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/p4.png, artifacts/parity-survey-61fc/w4/pairs/p5.png",
+   "status": "different",
+   "bead": "kuluu-next-zdd.103",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/p4.png, artifacts/parity-survey-61fc/w4/pairs/p5.png; Re-trial 2026-12-01 implement-cf72-w29: reference 4cb22de, game 30261102_0, baseline profile; Kuluu main at merge c1e98254 chain. Kuluu artifacts/cf72-w28/kuluu/ vs reference artifacts/cf72-w28/ref/.",
    "reason_class": "needs-fix",
-   "reason": "Kuluu has no Master/Automaton choice and no automaton equipment screen.",
+   "reason": "Master/Automaton choice and automaton screen exist, but attachment equip, remove, Remove All and Element filter are not live-verified, and a leftover empty frame, an extra 'Equipment' frame title and a 9-row head list (reference 10) remain.",
    "identity": "november"
   },
   {
@@ -11356,30 +11356,27 @@
   {
    "family": "communication",
    "scenario": "Friend List > To List empty state ('No friends registered.')",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-gw6l",
-   "evidence": "ref-sh95 pairs/fl-ref3.png; artifacts/parity-survey-61fc/g1/{ref2/cq2r,nat2/cq2n}.png",
-   "reason_class": "needs-fix",
+   "evidence": "ref-sh95 pairs/fl-ref3.png; artifacts/parity-survey-61fc/g1/{ref2/cq2r,nat2/cq2n}.png; Re-trial 2026-12-01 implement-cf72-w29: reference 4cb22de, game 30261102_0, baseline profile; Kuluu main at merge c1e98254 chain. Kuluu artifacts/gw6l-w26/{k-all,k2-seq,k3-seq}.png vs reference artifacts/communications-568a/friend-list{,-empty,-messages,-online}.png and artifacts/gw6l-w26/ref-*.png, q-*.png. Same rows, order, texts and columns; chooser Online/Away/Invisible with marker; Kuluu circle icons and asterisk and a wider pane are remaster presentation within tolerance. Populated lists and server replies are not part of this row (kuluu-next-zdd.102).",
    "reason": "The reference Handle window showed the FFXI ID header and “No friends registered.” Kuluu’s Communication menu omitted the Friend List entry.",
    "identity": "november"
   },
   {
    "family": "communication",
    "scenario": "Friend List > Messages list header",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-gw6l",
-   "evidence": "ref-sh95 pairs/fl-ref3.png; artifacts/parity-survey-61fc/g1/{ref2/cq2r,nat2/cq2n}.png",
-   "reason_class": "needs-fix",
+   "evidence": "ref-sh95 pairs/fl-ref3.png; artifacts/parity-survey-61fc/g1/{ref2/cq2r,nat2/cq2n}.png; Re-trial 2026-12-01 implement-cf72-w29: reference 4cb22de, game 30261102_0, baseline profile; Kuluu main at merge c1e98254 chain. Kuluu artifacts/gw6l-w26/{k-all,k2-seq,k3-seq}.png vs reference artifacts/communications-568a/friend-list{,-empty,-messages,-online}.png and artifacts/gw6l-w26/ref-*.png, q-*.png. Same rows, order, texts and columns; chooser Online/Away/Invisible with marker; Kuluu circle icons and asterisk and a wider pane are remaster presentation within tolerance. Populated lists and server replies are not part of this row (kuluu-next-zdd.102).",
    "reason": "The reference Messages window showed From, To, Type and Date above the empty list. Kuluu’s Communication menu omitted the Friend List entry.",
    "identity": "november"
   },
   {
    "family": "communication",
    "scenario": "Friend List > Online Stat. chooser (Online, Away, Invisible)",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-gw6l",
-   "evidence": "ref-sh95 pairs/fl-g.png; artifacts/parity-survey-61fc/g1/{ref2/cq2r,nat2/cq2n}.png",
-   "reason_class": "needs-fix",
+   "evidence": "ref-sh95 pairs/fl-g.png; artifacts/parity-survey-61fc/g1/{ref2/cq2r,nat2/cq2n}.png; Re-trial 2026-12-01 implement-cf72-w29: reference 4cb22de, game 30261102_0, baseline profile; Kuluu main at merge c1e98254 chain. Kuluu artifacts/gw6l-w26/{k-all,k2-seq,k3-seq}.png vs reference artifacts/communications-568a/friend-list{,-empty,-messages,-online}.png and artifacts/gw6l-w26/ref-*.png, q-*.png. Same rows, order, texts and columns; chooser Online/Away/Invisible with marker; Kuluu circle icons and asterisk and a wider pane are remaster presentation within tolerance. Populated lists and server replies are not part of this row (kuluu-next-zdd.102).",
    "reason": "The reference showed Online, Away and Invisible with a star under the current choice. Kuluu’s Communication menu omitted the Friend List entry.",
    "identity": "november"
   },
@@ -11734,11 +11731,10 @@
   {
    "family": "communication",
    "scenario": "Communication submenu: rows (the reference has only Friend List and Emote List)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-gw6l",
-   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-16); ref2/cq2r.png; nat2/cq2n.png; November Kuluu recheck artifacts/communications-568a/kuluu-communication.png; earlier October trial kuluu-next-27cp",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-16); ref2/cq2r.png; nat2/cq2n.png; November Kuluu recheck artifacts/communications-568a/kuluu-communication.png; earlier October trial kuluu-next-27cp; Re-trial 2026-12-01 implement-cf72-w29: reference 4cb22de, game 30261102_0, baseline profile; Kuluu main at merge c1e98254 chain. Kuluu artifacts/gw6l-w26/{k-all,k2-seq,k3-seq}.png vs reference artifacts/communications-568a/friend-list{,-empty,-messages,-online}.png and artifacts/gw6l-w26/ref-*.png, q-*.png. Same rows, order, texts and columns; chooser Online/Away/Invisible with marker; Kuluu circle icons and asterisk and a wider pane are remaster presentation within tolerance. Populated lists and server replies are not part of this row (kuluu-next-zdd.102).",
    "identity": "november",
-   "reason_class": "needs-fix",
    "reason": "Reference Communication lists Friend List and Emote List only (no other rows exist); Kuluu lists only Emote List."
   },
   {
@@ -15874,12 +15870,11 @@
   {
    "family": "jobs",
    "scenario": "Puppetmaster: Master/Automaton choice and automaton head/frame elemental capacity",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.57",
-   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h14-pup-automaton",
+   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h14-pup-automaton; Re-trial 2026-12-01 implement-cf72-w29: reference 4cb22de, game 30261102_0, baseline profile; Kuluu main at merge c1e98254 chain. Kuluu artifacts/cf72-w28/kuluu/{k3,k5,k6}.png vs reference artifacts/cf72-w28/ref/{r4,r5}.png: Master/Automaton choice with reference help, status values, capacity 0/5 to 0/6 with Valoredge Head and Melee 388 to 404 match. Chrome leftovers tracked in kuluu-next-zdd.103.",
    "identity": "november",
-   "reason": "Reference Equipment offers Master/Automaton; the Automaton screen changes elemental capacity 0/5 to 0/6 with Valoredge Head. Kuluu has no Master/Automaton choice.",
-   "reason_class": "needs-fix"
+   "reason": "Reference Equipment offers Master/Automaton; the Automaton screen changes elemental capacity 0/5 to 0/6 with Valoredge Head. Kuluu has no Master/Automaton choice."
   },
   {
    "family": "pets",
