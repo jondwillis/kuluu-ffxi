@@ -81,7 +81,7 @@
    "family": "slash-commands",
    "scenario": "/chatmode with no argument, outdoors",
    "status": "missing",
-   "bead": "kuluu-next-1yjl.6",
+   "bead": "kuluu-next-1yjl.58",
    "evidence": "docs/slash-command-november-retrial-observations.json",
    "reason_class": "needs-fix",
    "reason": "The reference reports the active Say mode as '(chatmode : /say )'. Kuluu prints '/chatmode: not supported yet'.",
@@ -16909,7 +16909,7 @@
    "family": "targeting",
    "scenario": "/focustarget outside and inside a party: lines and command errors",
    "status": "missing",
-   "bead": "kuluu-next-1yjl.10",
+   "bead": "kuluu-next-f6s0.57",
    "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-c-focustarget",
    "identity": "november",
    "reason": "Reference: 'Focus targeting can only be applied to other party members.' outside a party; 'Focus targeting is enabled. (Surveynat)' in a party; /check <ft> and bare /focustarget then give the command error. Kuluu is silent.",
@@ -17930,7 +17930,7 @@
    "family": "chat",
    "scenario": "/chatmode party selects Party mode and query reports it",
    "status": "missing",
-   "bead": "kuluu-next-1yjl.6",
+   "bead": "kuluu-next-1yjl.58",
    "identity": "november",
    "evidence": "artifacts/survey-u78b/cases/party-query/chat.json; artifacts/survey-u78b/cases/party-query/r.png; artifacts/survey-u78b/cases/k-set/k.png; artifacts/survey-u78b/effective-settings.json; kuluu-next-1yjl.6",
    "reason_class": "needs-fix",
@@ -19018,6 +19018,46 @@
    "evidence": "artifacts/synthetic-provider-wf (synthetic provider, not LSB-produced behaviour; scripts/synthetic-provider/registry.json); reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 --menu-profile baseline; 2026-12-01 survey-c8a2-wf; ref-101/121/141, nat-111/121/141; server log shows /join succeeds; reason 0 from artifacts/synthetic-provider-wd",
    "reason": "Both clients keep the pending-invite icon and a later /join joins (Kuluu reason 2 join only partly confirmed). Reason 3 untested.",
    "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "/chatmode <mode> sets the default channel for plain lines",
+   "status": "different",
+   "evidence": "docs/solo-command-paired-observations-20261201.json case c01-chatmode (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954...; 2026-12-01 survey-c8a2-wi)",
+   "reason": "Reference changes the chat window label and input tab (Shout, Party, Linkshell with the shell name) and routes plain lines to that channel. Kuluu answers '/chatmode: not supported yet' and stays on Say.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-1yjl.58"
+  },
+  {
+   "family": "targeting",
+   "scenario": "/focustarget: focus target set and its indicator",
+   "status": "different",
+   "evidence": "docs/solo-command-paired-observations-20261201.json case c02-focustarget (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954...; 2026-12-01 survey-c8a2-wi)",
+   "reason": "Reference prints 'Focus targeting is enabled. (Name)' and draws a <Name> label at lower left, 'Focus targeting is disabled.' on the bare command, and a solo refusal; <focust> expands while on. Kuluu answers 'not supported yet'.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.57"
+  },
+  {
+   "family": "chat",
+   "scenario": "Text placeholders for pets, party slots, job variants and focus expand in chat lines",
+   "status": "different",
+   "evidence": "docs/solo-command-paired-observations-20261201.json case c03-placeholders (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954...; 2026-12-01 survey-c8a2-wi)",
+   "reason": "Reference expands <job>, <mjob>, <sjob>, <p0>, <p1>, <pettp> (0 without a pet), and <pet>, <pethpp>, <petmpp> with a pet, and <focust> while focus is on; <ft>, <ht>, <r>, <scan>, <st*>, <a10> stay literal. Kuluu expands only <me> and <pos>.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-1yjl.57"
+  },
+  {
+   "family": "combat",
+   "scenario": "/attack <stnpc> while engaged opens the Switch Target selection with its help line",
+   "status": "different",
+   "evidence": "docs/solo-command-paired-observations-20261201.json case c04-attack-stnpc (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954...; 2026-12-01 survey-c8a2-wi)",
+   "reason": "Reference shows the selection arrow and 'Select a target to auto-attack.'; Kuluu shows no cursor, help or menu.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.19"
   }
  ]
 }

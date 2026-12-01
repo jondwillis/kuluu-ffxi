@@ -1,0 +1,177 @@
+{
+ "bead": "survey-c8a2-wi (solo-command-gaps)",
+ "date": "2026-12-01",
+ "host": "Mac mini JonathaMini8044",
+ "identities": {
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "runtime": "0.2.40",
+   "game": "30261102_0",
+   "profile": "baseline (launch baseline-ylppv4t2)",
+   "control_port": 54341,
+   "account": "sv4ref1114",
+   "character": "Surveyfour (charid 15)"
+  },
+  "kuluu": {
+   "worktree": "/Volumes/Kuluu/src/kuluu-503c-t1",
+   "commit": "22d821991c9d062eb7188c25bffe0327b5cc8cff",
+   "exe_sha256": "3167e954a066e1dcb41012585bde2f778ca4ad5e129170f1aa3ecf049366a48c",
+   "launch": "run-client.py --menu-profile baseline, hidden window 1280x720, minimal-ui 30 FPS",
+   "account": "sv4nat1114",
+   "character": "Surveyfoun (charid 16)"
+  }
+ },
+ "fixture": "Both characters staged by GM in West Ronfaure (!zone 100, !pos -126 -62 200), SMN 99 with Carbuncle for pet tokens, a two-member party for focus target, unkillable Wild Rabbit for combat. Restored: fixture/before.sql and fixture/restored.sql are byte-identical (all charid 15,16 child tables, chars by ON DUPLICATE KEY UPDATE; no DELETE on chars).",
+ "method_notes": [
+  "Reference chat_send always says a plain line, so default-channel tests type through chat_input plus Enter after Enter, Enter opens the Commands menu then the chat line.",
+  "Enter targets the nearest NPC or PC when one is close, so the chat line opens only with nothing near.",
+  "Key letters and Tab do not reach the reference chat line through the control keys.",
+  "!exec on a mob needs the 'local m=...' form for methods with several arguments; the one-expression form fails with 'stack index 3'.",
+  "GM '!' lines sent through reference chat_send are said aloud and still run."
+ ],
+ "cases": [
+  {
+   "id": "c01-chatmode",
+   "family": "chat",
+   "gap": "/chatmode <mode> sets the default channel for plain lines",
+   "reference": "window label and input tab change to the mode; plain line delivered in that channel (shout echoed mode 2 red); linkshell mode shows linkshell name beside the tab",
+   "kuluu": "'/chatmode: not supported yet', tab stays Say",
+   "evidence": [
+    "artifacts/survey-c8a2/wi/ref/r1.png",
+    "artifacts/survey-c8a2/wi/ref/r5.png",
+    "artifacts/survey-c8a2/wi/ref/r8-crop.png",
+    "artifacts/survey-c8a2/wi/ref/r9-crop.png",
+    "artifacts/survey-c8a2/wi/kuluu/k2.png"
+   ]
+  },
+  {
+   "id": "c02-focustarget",
+   "family": "targeting",
+   "gap": "/focustarget: focus target set and its indicator",
+   "reference": "solo refusal line (mode 123); with a party member 'Focus targeting is enabled. (Name)' (mode 121) and a '<Name>' label lower left; bare command 'Focus targeting is disabled.'; <focust> expands while enabled",
+   "kuluu": "'/focustarget: not supported yet'",
+   "evidence": [
+    "artifacts/survey-c8a2/wi/ref/rft6.png",
+    "artifacts/survey-c8a2/wi/ref/focus-indicator-crop.png",
+    "artifacts/survey-c8a2/wi/ref/echo-ft.txt",
+    "artifacts/survey-c8a2/wi/kuluu/kft1-c.png",
+    "artifacts/survey-c8a2/wi/kuluu/kft2-c.png"
+   ]
+  },
+  {
+   "id": "c03-placeholders",
+   "family": "chat",
+   "gap": "Text placeholders for pets, party and alliance slots, sub-targets, scan, focus and job variants",
+   "reference": "expands <hp> <hpp> <mp> <mpp> <tp> <job> <mjob> <sjob> <me> <pos> <p0> <p1>(in party) <pettp>(always) <pet> <pethpp> <petmpp>(with pet) <focust>(focus on); literal: <ft> <fthpp> <ht> <r> <scan> <st> <petra> <gatebreach> <stpc> <stnpc> <stal> <stpt> <a10> and <t> <bt> <lastst> without that target",
+   "kuluu": "expands only <me> and <pos>",
+   "evidence": [
+    "artifacts/survey-c8a2/wi/ref/echo1.txt",
+    "artifacts/survey-c8a2/wi/ref/echo2.txt",
+    "artifacts/survey-c8a2/wi/ref/echo-pet.txt",
+    "artifacts/survey-c8a2/wi/ref/echo-ft.txt",
+    "artifacts/survey-c8a2/wi/kuluu/placeholders-echo.png",
+    "artifacts/survey-c8a2/wi/kuluu/kpet-c.png"
+   ]
+  },
+  {
+   "id": "c04-attack-stnpc",
+   "family": "combat",
+   "gap": "Use /attack on a second mob while engaged",
+   "reference": "'/attack <stnpc>' while engaged opens Switch Target selection (help 'Select a target to auto-attack.'); Tab does not switch while locked; '/attack <t>' on an unseen mob prints 'Unable to see the Wild Rabbit.'",
+   "kuluu": "'/attack <t>' engages and locks as the reference; '/attack <stnpc>' while engaged shows no cursor or help",
+   "evidence": [
+    "artifacts/survey-c8a2/wi/ref/rs2.png",
+    "artifacts/survey-c8a2/wi/ref/rs3.png",
+    "artifacts/survey-c8a2/wi/kuluu/ka1.png",
+    "artifacts/survey-c8a2/wi/kuluu/ka2.png"
+   ]
+  },
+  {
+   "id": "c05-equipset-no-set",
+   "family": "macros",
+   "gap": "Equip. Set applied from a macro with missing items",
+   "reference": "no saved set: '>> /equipset N' then '...A command error occurred.'",
+   "kuluu": "same two lines",
+   "evidence": [
+    "artifacts/survey-c8a2/wi/kuluu/keq-c.png",
+    "(reference lines in the chat log of the 2026-12-01 session, seq 78-83)"
+   ]
+  }
+ ],
+ "proposed_rows": [
+  {
+   "family": "chat",
+   "scenario": "/chatmode <mode> sets the default channel for plain lines",
+   "status": "different",
+   "evidence": "docs/solo-command-paired-observations-20261201.json case c01-chatmode",
+   "reason": "Reference changes the chat window label and input tab and routes plain lines to the mode; Kuluu answers 'not supported yet'.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-1yjl.58"
+  },
+  {
+   "family": "targeting",
+   "scenario": "/focustarget: focus target set and its indicator",
+   "status": "different",
+   "evidence": "docs/solo-command-paired-observations-20261201.json case c02-focustarget",
+   "reason": "Reference prints enable/disable/solo-refusal lines and draws a <Name> label; Kuluu answers 'not supported yet'.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.57"
+  },
+  {
+   "family": "chat",
+   "scenario": "Text placeholders for pets, party and alliance slots, sub-targets, scan, focus and job variants expand in chat lines (pet, party slot, job and focus subset)",
+   "status": "different",
+   "evidence": "docs/solo-command-paired-observations-20261201.json case c03-placeholders",
+   "reason": "Kuluu leaves <hp>,<hpp>,<mp>,<mpp>,<tp>,<job>,<mjob>,<sjob>,<pet>,<pethpp>,<petmpp>,<pettp>,<p0>,<p1>,<focust> literal where the reference expands them.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-1yjl.57"
+  },
+  {
+   "family": "combat",
+   "scenario": "/attack <stnpc> while engaged opens the Switch Target selection with its help line",
+   "status": "different",
+   "evidence": "docs/solo-command-paired-observations-20261201.json case c04-attack-stnpc",
+   "reason": "Reference shows the selection cursor and help text; Kuluu shows nothing.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.19"
+  },
+  {
+   "family": "macros",
+   "scenario": "/equipset with no saved set prints '>> /equipset N' and the generic command error",
+   "status": "matched",
+   "evidence": "docs/solo-command-paired-observations-20261201.json case c05-equipset-no-set",
+   "reason": "",
+   "identity": "november",
+   "bead": "kuluu-next-kdo9"
+  }
+ ],
+ "proposed_gap_states": {
+  "/chatmode <mode> sets the default channel for plain lines": "scored 2026-12-01; scorecard_rows: chat /chatmode row",
+  "/focustarget: focus target set and its indicator": "scored 2026-12-01; scorecard_rows: targeting /focustarget row",
+  "Text placeholders for pets, party and alliance slots, ...": "stay open: scored subset only; unobserved with a live target: <ht> <scan> <r> <st> family <a10>-<a25> <petra> <gatebreach> (all literal without a target, retry with a target and a full alliance)",
+  "Use /attack on a second mob while engaged": "stay open: second-mob confirm/switch lines unobserved (no second visible mob); <stnpc> cursor scored as a row",
+  "Equip. Set applied from a macro with missing items": "stay open: saved-set case needs Equip. Set editor menu navigation",
+  "Auto-Translate: recent inventory, auction and battle items populate the Items category": "stay open: picker unreachable via control keys (see kuluu-next-0x8c.9 comment)",
+  "/groundtargetst: movement increment and its effect on an active ground target": "stay open: no ground-target action identified on the pin",
+  "Petrification and stun visuals on the model (mob pose)": "stay open: mob petrification staging failed (see kuluu-next-f6s0.35 comment)",
+  "/jobemote, /sitchair, Config > Misc. 3 Target Expressions, remaining magic schools": "skipped: retrial:communication, retrial:config and retrial:world-render held by survey-c8a2-wg/wh; /sitchair owned by survey-uncharted95"
+ },
+ "beads": {
+  "created": [
+   "kuluu-next-1yjl.58",
+   "kuluu-next-f6s0.57"
+  ],
+  "commented": [
+   "kuluu-next-1yjl.57",
+   "kuluu-next-f6s0.19",
+   "kuluu-next-kdo9",
+   "kuluu-next-f6s0.35",
+   "kuluu-next-f6s0.37",
+   "kuluu-next-0x8c.9"
+  ]
+ }
+}

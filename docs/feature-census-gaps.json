@@ -2815,10 +2815,10 @@
    "basis": "docs/feature-census-commands.json /chatmode",
    "existing_row": "slash-commands: /chatmode with no argument, outdoors",
    "reachability": "client-local; receiver check only",
-   "owner_bead": "kuluu-next-1yjl.6",
+   "owner_bead": "kuluu-next-1yjl.58",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "command-sweep-args",
     "reachable_on_xi_trial": "yes: client-local chat mode; server relays the line",
@@ -2830,7 +2830,7 @@
    },
    "evidence": "Row 'slash-commands: /chatmode with no argument, outdoors' is missing/needs-fix and covers no-argument only. Paired setter/query observed with /chatmode party (no slash before party); Kuluu unsupported. Genuine plain-line delivery remains open. See kuluu-next-1yjl.6.",
    "scorecard_rows": [
-    "chat: /chatmode party selects Party mode and query reports it"
+    "chat: /chatmode <mode> sets the default channel for plain lines"
    ]
   },
   {
@@ -6101,10 +6101,10 @@
    "basis": "docs/feature-census-commands.json /focustarget; docs/feature-census-menu-data.json menu-data.party-applications (focus target)",
    "existing_row": "slash-commands: /focustarget with no argument, outdoors",
    "reachability": "client-local; the only open item is the reference indicator, which needs a live look",
-   "owner_bead": "kuluu-next-f6s0.37",
+   "owner_bead": "kuluu-next-f6s0.57",
    "priority": 3,
    "confidence": "verify existence",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "command-sweep-args",
     "reachable_on_xi_trial": "yes: client-local target state",
@@ -6114,7 +6114,10 @@
     "client_contract": "Strings '/focustarget' (0x2d991), '<focust>', '<fthpp>' and '<ft>' are verified in FFXiMain.dll. BG-Wiki Macros says <focust> targets the player set as focus target (https://www.bg-wiki.com/ffxi/Macros). The indicator is unobserved.",
     "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "Existence settled: build/game-installs/30261102_0/FFXiMain.dll (SHA-256 d809ebe3...) offsets 0x2d991 ('focustarget') and token strings <focust>, <fthpp>, <ft> at 0x2f200-0x2f230. Row '/focustarget with no argument' covers readback only."
+   "evidence": "Existence settled: build/game-installs/30261102_0/FFXiMain.dll (SHA-256 d809ebe3...) offsets 0x2d991 ('focustarget') and token strings <focust>, <fthpp>, <ft> at 0x2f200-0x2f230. Row '/focustarget with no argument' covers readback only.",
+   "scorecard_rows": [
+    "targeting: /focustarget: focus target set and its indicator"
+   ]
   },
   {
    "family": "targeting",
