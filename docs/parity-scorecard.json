@@ -8070,6 +8070,42 @@
   },
   {
    "family": "lobby",
+   "scenario": "Title flyover: camera motion and shot order in zone 109",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.9",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/motion-coverage.json",
+   "reason": "Paired live samples followed all 11 mov4 shots in scheduler order on the November baseline. The controlled selection retained the installed motion data.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title flyover: camera motion and shot order in zone 106",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.9",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/motion-coverage.json",
+   "reason": "Paired live samples followed all 12 mov5 shots in scheduler order on the November baseline. The controlled selection retained the installed motion data.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title flyover: camera motion and shot order in zone 2",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.9",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/motion-coverage.json",
+   "reason": "Paired live samples followed all 12 ex2a shots in scheduler order on the November baseline. The controlled selection retained the installed motion data.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title flyover: camera motion and shot order in zone 51",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.9",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/motion-coverage.json",
+   "reason": "Paired live samples followed all 12 ex3d shots in scheduler order on the November baseline. The controlled selection retained the installed motion data.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
    "scenario": "Title flyover: camera routes and scheduled cuts in zone 4",
    "status": "matched",
    "bead": "kuluu-next-f6s0.32.8",
