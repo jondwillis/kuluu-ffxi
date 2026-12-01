@@ -20288,7 +20288,7 @@
    "scenario": "Phantom Gems Box (Trisvain 17723820) event 3002 with parameter bits 0 and 1: gem list and Yes/No confirmation default (synthetic provider)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.25",
-   "evidence": "docs/synthetic-overlay-paired-observations-20261201.json; artifacts/survey-c8a2/xg (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build (kuluu-503c-t1 debug binary), --menu-profile baseline; server xi-survey image 73e01519; 2026-12-01 survey-c8a2-xg; ref pg-3002-p3-menu.png, pg-p3-sel1.png; kuluu nat-pg-p3-menu.png, nat-pg-p3-sel1.png",
+   "evidence": "docs/synthetic-overlay-paired-observations-20261201.json: artifacts/survey-c8a2/xg (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build (kuluu-503c-t1 debug binary), --menu-profile baseline; server xi-survey image 73e01519; 2026-12-01 survey-c8a2-xg; ref pg-3002-p3-menu.png, pg-p3-sel1.png; kuluu nat-pg-p3-menu.png, nat-pg-p3-sel1.png",
    "reason": "Both clients list Shadow Lord and Stellar Fulcrum then Never mind, ask 'Receive the Shadow Lord phantom gem?' and default to No. Panel placement is the known event-query layout row (yxn4.10). Parameters are arbitrary trial values; eligibility and award are not staged.",
    "identity": "november"
   },
@@ -20297,7 +20297,7 @@
    "scenario": "Phantom Gems Box event 3002 with parameter bits 0 and 2 lists Shadow Lord and Celestial Nexus (synthetic provider)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.25",
-   "evidence": "docs/synthetic-overlay-paired-observations-20261201.json; artifacts/survey-c8a2/xg (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build (kuluu-503c-t1 debug binary), --menu-profile baseline; server xi-survey image 73e01519; 2026-12-01 survey-c8a2-xg; ref pg-3002-p5-menu.png; kuluu nat-pg-3002-p5-menu.png",
+   "evidence": "docs/synthetic-overlay-paired-observations-20261201.json: artifacts/survey-c8a2/xg (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build (kuluu-503c-t1 debug binary), --menu-profile baseline; server xi-survey image 73e01519; 2026-12-01 survey-c8a2-xg; ref pg-3002-p5-menu.png; kuluu nat-pg-3002-p5-menu.png",
    "reason": "Same two gems in the same order in both clients.",
    "identity": "november"
   },
@@ -20306,7 +20306,7 @@
    "scenario": "Shami's Trove Crate (452) and Chest (453) Talk: chest-open animation, no dialogue, event ends (synthetic provider)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.30",
-   "evidence": "docs/synthetic-overlay-paired-observations-20261201.json; artifacts/survey-c8a2/xg (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build (kuluu-503c-t1 debug binary), --menu-profile baseline; server xi-survey image 73e01519; 2026-12-01 survey-c8a2-xg; ref sh-crate-3.png, sh-chest-2.png; kuluu nat-crate-4.png, nat-chest-2.png; Kuluu log event_dialog ScriptEnded",
+   "evidence": "docs/synthetic-overlay-paired-observations-20261201.json: artifacts/survey-c8a2/xg (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build (kuluu-503c-t1 debug binary), --menu-profile baseline; server xi-survey image 73e01519; 2026-12-01 survey-c8a2-xg; ref sh-crate-3.png, sh-chest-2.png; kuluu nat-crate-4.png, nat-chest-2.png; Kuluu log event_dialog ScriptEnded",
    "reason": "Both clients open the chest with sparkle on Talk and end the event without text.",
    "identity": "november"
   },
@@ -20315,7 +20315,7 @@
    "scenario": "Shami's Trove chest closes again after its open animation (synthetic provider)",
    "status": "different",
    "bead": "kuluu-next-8lvn",
-   "evidence": "docs/synthetic-overlay-paired-observations-20261201.json; artifacts/survey-c8a2/xg (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build (kuluu-503c-t1 debug binary), --menu-profile baseline; server xi-survey image 73e01519; 2026-12-01 survey-c8a2-xg; ref sh-chest-3.png, sh-crate-3.png; kuluu nat-chest-3.png",
+   "evidence": "docs/synthetic-overlay-paired-observations-20261201.json: artifacts/survey-c8a2/xg (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build (kuluu-503c-t1 debug binary), --menu-profile baseline; server xi-survey image 73e01519; 2026-12-01 survey-c8a2-xg; ref sh-chest-3.png, sh-crate-3.png; kuluu nat-chest-3.png",
    "reason": "The reference chest is closed again within about 12 s. Kuluu keeps the lid open for the rest of the visit.",
    "identity": "november",
    "reason_class": "needs-fix"
@@ -20592,6 +20592,48 @@
    "evidence": "docs/world-zones-paired-observations-20261201c.json lift; frames artifacts/survey-d4e1/w5/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 saved graphics; chars 7/8, 2026-12-01 survey-d4e1-w5)",
    "identity": "november",
    "reason": "In both clients the walk-on rider rides with the deck and stands on it at both ends; reference deck waits about 6.4 s after Yes and arrives about 14.6 s after it; Kuluu timing only estimated from 3.5 s frames."
+  },
+  {
+   "family": "content",
+   "scenario": "Curator Moogle (Metalworks 237) event 1061 with all-ones params: trade requirement text for the shadescale talon (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.19",
+   "evidence": "docs/synthetic-overlay-paired-observations-20261201.json: artifacts/survey-c8a2/xg (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build (kuluu-503c-t1 debug binary), --menu-profile baseline; server xi-survey image 73e01519; 2026-12-01 survey-c8a2-xg run 4 (capacity admitted, both clients up); ref mw-ev-1061-1_1.png; kuluu nat-mw-1061_1_1.png",
+   "reason": "Both clients print the greeting 'Take a look and see if there's anything you like, kupo! No gil necessary, just a quick little item in exchange!', then 'I require that you trade me the following all at once in exchange for the shadescale talon.' with '1 Tukuku whiteshell.' and '1 scorpion claw.' in the same order and item highlight. Only the all-ones and all-zero params were tried; other item tables are not covered."
+  },
+  {
+   "family": "npc",
+   "scenario": "Smithy Moogle (Metalworks 237) event 1057 start line, params all 1 (reforge menu not reached) (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.31",
+   "evidence": "docs/synthetic-overlay-paired-observations-20261201.json: artifacts/survey-c8a2/xg (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build (kuluu-503c-t1 debug binary), --menu-profile baseline; server xi-survey image 73e01519; 2026-12-01 survey-c8a2-xg run 4 (capacity admitted, both clients up); ref mw-1057-p1c.png; kuluu nat-mw-1057_1_1.png",
+   "reason": "Both clients print 'The blacksmiths' guild here is huge, kupo! There's so much to learn!' for event 1057 with every parameter tried (0, 1 at each of five positions, 100). The reference never showed a reforge menu with startEvent alone, so the reforge branch is still unobserved and stays open."
+  },
+  {
+   "family": "npc",
+   "scenario": "Explorer Moogle (Ru'Lude Gardens 243) event 10111 params 1,1,1: three-part reward speech (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-59jn",
+   "evidence": "docs/synthetic-overlay-paired-observations-20261201.json: artifacts/survey-c8a2/xg (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build (kuluu-503c-t1 debug binary), --menu-profile baseline; server xi-survey image 73e01519; 2026-12-01 survey-c8a2-xg run 4 (capacity admitted, both clients up); ref rl-10111-111.png, rl-10111-s1..s6.png; kuluu nat-rl-s3.png, nat-rl-s6.png",
+   "reason": "Line order and text match (discovery, signing, thanks, reward), but Kuluu prints '[Mister/Miss]...Surveysevn' where the reference prints 'Mister...Surveysevr' for the same male Hume. The reward item is server-side and was not observed. needs-fix: resolve the gender choice markup.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "activities",
+   "scenario": "Michaela (Chocobo Circuit 70) events 404/405: trophy stand greeting, menu and explanation lines (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-1p9h",
+   "evidence": "docs/synthetic-overlay-paired-observations-20261201.json: artifacts/survey-c8a2/xg (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build (kuluu-503c-t1 debug binary), --menu-profile baseline; server xi-survey image 73e01519; 2026-12-01 survey-c8a2-xg run 4 (capacity admitted, both clients up); ref mi2-404-a.png, mi2-404-c.png, mi-405_*.png; kuluu nat-mi-404-2.png, nat-mi-405-5.png",
+   "reason": "Text of event 405 (stand explanation, CS gold/mythril/bronze list, lost-stand warning) matches. Event 404 menu 'What will you do? Receive a trophy stand / Hear the details / Quit' matches with default on 'Hear the details'. Kuluu adds a '~Current Standings~ Team San d'Oria/Bastok/Windurst: ???' block after the greeting that the reference omits. needs-fix. The gap 'combine same-type race trophies into one display' is not reachable with Talk or startEvent and stays open.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "content",
+   "scenario": "Abyssea Campaign (Port Jeuno 246) events 362 (all-ones params), 363 and 364: gift list and chest messages (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.26",
+   "evidence": "docs/synthetic-overlay-paired-observations-20261201.json: artifacts/survey-c8a2/xg (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build (kuluu-503c-t1 debug binary), --menu-profile baseline; server xi-survey image 73e01519; 2026-12-01 survey-c8a2-xg run 4 (capacity admitted, both clients up); ref ab-362_1_1.png, ab-363_1_1.png, ab-364_1_1.png, pj-ready.png; kuluu nat-ab-362-5.png, nat-ab-363-3.png, nat-ab-364-3.png",
+   "reason": "Both clients print the same text and order: 'Anyway, do you want your gifts or not?', Gift 2 (lunar abyssite, cruor note), Gift 3 (100,000 cruor), Gift 4 (store 100 more traverser stones, Joachim note), 'Now that you have all the gifts...', and the 363/364 chest and Joachim lines. First claim versus repeat refusal is server state and was not exercised."
   }
  ]
 }

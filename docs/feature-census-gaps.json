@@ -4083,7 +4083,7 @@
     "provider": "no-provider",
     "client_contract": "Match state reaches the client through s2c 0x0E6 mode 2 {PetraCount, Score[3], Scoreboard[2], MatchPoints[3], MatchSet, Flammes, FlammeFlg} (lsb packets/s2c/0x0e6_ballista.h) and char-update Flags3.BallistaTeam/BallistaInfo. Text: battle msgs ROM/27/72.DAT 65, 124 Gate Breach, 133 Petra steal, 399 Petras vanish; system ROM/27/76.DAT 209-217 Petra/Gate Breach/recovery/camp, 219 'Chevrons earned', 227 'checks your Ballista data'. 0x0C9 inspect carries BallistaChevronCount/Flags.",
     "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "open (not run; packets ballista-0x0e6-mode2-scoreboard and mode3-rook are staged. Next: inject on both clients with the Kuluu 0x0E6 decoder absent noted)"
+    "survey_2026_12_01": "open (run 4: reference RoE 0x111 injected once; the main menu could not be opened by Enter or Escape in that state, so no Quests view was captured; no Kuluu injection made. Next: open Status or Quests from a clean idle state (no stale event icon) before injecting, in both clients)"
    },
    "evidence": "Feature exists in the pinned client (Jugner Forest messages 7389-7390 per gap 108; Square Enix Ballista guide https://www.playonline.com/ff11us/guide/conflict/ballista02.html?pageID=conflict)."
   },
@@ -6098,7 +6098,7 @@
     "provider": "no-provider",
     "client_contract": "Upstream packet layout: 0x08F has Owned[8] bitmask for items 29424+i and Categories[7] each with Kind[10]/Equipped[10]; requested through c2s 0x0C5/0x0C6. Meaning of the Kind labels is unknown. The unlock that un-dims the pinned row is unknown.",
     "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "open (not run; packet trust-ascension-points-0x08e is staged; pinned reading of the unlock is still needed)"
+    "survey_2026_12_01": "open (run 4: reference RoE 0x111 injected once; the main menu could not be opened by Enter or Escape in that state, so no Quests view was captured; no Kuluu injection made. Next: open Status or Quests from a clean idle state (no stale event icon) before injecting, in both clients)"
    }
   },
   {
@@ -9833,7 +9833,7 @@
     "provider": "no-provider",
     "client_contract": "Pinned events 404/405 with text rows 9841-9857: free stands, stand choice, details, engraving confirmation; a trophy is handed in with its matching stand (from the Bead notes).",
     "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "open (not run. Next: !exec player:startEvent(404 or 405, item parameters) in zone 70 once the trophy parameter layout is read from ROM4/0/75.DAT)"
+    "survey_2026_12_01": "partial 2026-12-01 run 4: Michaela 404/405 paired, difference found (needs-fix kuluu-next-1p9h). The trophy combine itself is not reachable by Talk or startEvent; it needs trophy items traded to Michaela."
    },
    "scorecard_rows": [
     "npc: Michaela synthetic event 404 greeting and main choices",
@@ -10435,7 +10435,7 @@
    "owner_bead": "kuluu-next-f6s0.27.26",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40398/detail.html; observed and unobserved branches recorded in kuluu-next-f6s0.27.26.",
    "triage": {
     "fixture_group": "seasonal-event-provider",
@@ -10444,7 +10444,10 @@
     "client_contract": "Pinned events 362/363/364, with text 8683-8693 covering atma, abyssite, cruor and traverser stones.",
     "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "open (not run; the Port Jeuno session was spent on Shami's Trove. Next: !exec startEvent(362..364, params) in Port Jeuno; Quest[8][160]Prog is already deleted so the 324 zone-in event will fire again, expect about 60 s in the reference)"
-   }
+   },
+   "scorecard_rows": [
+    "content: Abyssea Campaign (Port Jeuno 246) events 362 (all-ones params), 363 and 364: gift list and chest messages (synthetic provider)"
+   ]
   },
   {
    "family": "quests-roe",
@@ -10462,7 +10465,7 @@
     "kuluu_state": "absent: no 0x111 decode",
     "client_contract": "Pinned binary reader copies 64 words from s2c 0x111; list builders iterate slots 43-62 and 43-52 (already recorded by survey-uncharted95). LSB fills only slots 0-29 and the timed slot at 63, so the automatic section has no server producer. Retail behaviour comes from the SE update only.",
     "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "open (not run; packet roe-activelog-0x111-slots-43-62 is staged; Kuluu has no 0x111 decode)"
+    "survey_2026_12_01": "open (run 4: reference RoE 0x111 injected once; the main menu could not be opened by Enter or Escape in that state, so no Quests view was captured; no Kuluu injection made. Next: open Status or Quests from a clean idle state (no stale event icon) before injecting, in both clients)"
    }
   },
   {
@@ -10590,7 +10593,7 @@
     "kuluu_state": "absent beyond the generic query (the card difference is owned by yxn4.10 / 2okx)",
     "client_contract": "Per pinned event data in the 31 Bead: greeting, weapon preview ('View which?') with an item detail card, then confirmation.",
     "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "open (not re-run; rows from batches 1-3 stand. Next: use '!exec player:startEvent(1057 or 1058, params)' with non-zero parameters decoded from the event block, which needs no actor script and avoids Talk delivery; then pair eligibility branches)"
+    "survey_2026_12_01": "partial 2026-12-01 run 4: start line 1057 paired (matched row). Reforge branch still open: startEvent never reached it with any parameter; try the Trade route with a reforgeable item, which needs a staged inventory item."
    }
   },
   {
@@ -10709,7 +10712,7 @@
    "owner_bead": "kuluu-next-f6s0.28.19",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "evidence": "Paired synthetic event 1061 shows a list and focused card presentation difference; the first item requirements and return match. Actual actor-bound eligibility, trade and rewards remain open. See kuluu-next-f6s0.28.19 and artifacts/curator-retrial94.",
    "scorecard_rows": [
     "npc: Curator Moogle synthetic item selector: query layout and item names",
@@ -10813,7 +10816,7 @@
    "owner_bead": "kuluu-next-f6s0.27.38",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "evidence": "https://www.playonline.com/ff11us/guide/mogtab/; see kuluu-next-f6s0.27.38 for trial prerequisites. Synthetic event finder choice and honorific observed; actual eligibility and reward remain open. See kuluu-next-f6s0.27.37.",
    "scorecard_rows": [
     "npc: Explorer Moogle synthetic finder signing choice",
