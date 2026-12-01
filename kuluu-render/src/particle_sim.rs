@@ -8918,6 +8918,51 @@ mod tests {
         );
     }
 
+    // docs/item-use-pie-generator-window-observations.json: Apple Pie `kir3` has stage duration 24,
+    // period 12, one particle per burst and lives of 36..41 frames. At 30 fps updates of two clock
+    // units the ordinary clock bursts at three ages, and the last particle expires within
+    // 26 + 41 units of the generator start, so the Pie sparkle tail runs to finish + 5.9 s.
+    #[test]
+    fn pie_sparkle_generator_bursts_three_times_and_expires_on_the_dat_timeline() {
+        for step in [2.0f32, 1.0] {
+            let mut d = def(36.0, 12.0, 0);
+            d.life_variance_frames = 6;
+            let mut g = live(d, OrdinaryEmission::window(24));
+            g.emission = EmissionClock::Ordinary(OrdinaryEmission {
+                countdown: 0.0,
+                period: 12.0,
+                count: 0,
+                rate: None,
+            });
+            let mut births = Vec::new();
+            let mut live_count = 0;
+            let mut clock = 0.0;
+            let mut emptied = None;
+            while clock < 120.0 {
+                advance(&mut g, step);
+                clock += step;
+                if g.particles.len() > live_count {
+                    births.push(clock);
+                }
+                live_count = g.particles.len();
+                if clock > 8.0 && g.particles.is_empty() {
+                    emptied = Some(clock);
+                    break;
+                }
+            }
+            assert_eq!(
+                births,
+                vec![step, 12.0 + step, 24.0 + step],
+                "bursts at pre-update ages 0, 12 and 24 (step {step})"
+            );
+            let emptied = emptied.expect("every particle expires");
+            assert!(
+                (24.0 + 36.0..=26.0 + 41.0 + 1.0 + step).contains(&emptied),
+                "last expiry {emptied} outside the authored life window (step {step})"
+            );
+        }
+    }
+
     #[test]
     fn singleton_emits_once() {
         let mut g = live(def(0.0, 1.0, 1), 30.0);
