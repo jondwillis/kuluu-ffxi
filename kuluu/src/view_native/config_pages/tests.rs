@@ -42,6 +42,7 @@ fn app_on(page: ConfigPageId) -> App {
                 apply_macro_palette_layout,
                 apply_window_pattern,
                 server_fields::dispatch_character_information,
+                server_fields::dispatch_chat_filters,
                 server_fields::dispatch_style_lock,
                 key_assignment::publish_key_tables,
                 publish_config_values,
@@ -665,6 +666,27 @@ fn a_visit_without_a_character_information_confirm_sends_nothing() {
     press(&mut app, &[Key::ArrowDown, Key::ArrowRight]);
     leave_page(&mut app);
     assert!(drain(&mut rx).is_empty());
+}
+
+#[test]
+fn say_filter_is_sent_when_the_chat_filters_page_closes() {
+    let (mut app, mut rx) = server_app(ConfigPageId::ChatFilters);
+    press(&mut app, &[Key::Enter]);
+    assert!(drain(&mut rx).is_empty(), "the page is still open");
+    leave_page(&mut app);
+    assert_eq!(drain(&mut rx), [AgentCommand::SetChatFilters { word: 1 }]);
+    let (mut app, mut rx) = server_app(ConfigPageId::ChatFilters);
+    press(&mut app, &[Key::Enter, Key::Enter]);
+    leave_page(&mut app);
+    assert_eq!(
+        drain(&mut rx),
+        [AgentCommand::SetChatFilters { word: 0 }],
+        "Hold sends zero"
+    );
+    let (mut app, mut rx) = server_app(ConfigPageId::ChatFilters);
+    press(&mut app, &[Key::ArrowDown, Key::Enter]);
+    leave_page(&mut app);
+    assert!(drain(&mut rx).is_empty(), "another row sends nothing");
 }
 
 fn style_modes(commands: Vec<AgentCommand>) -> Vec<StyleLockMode> {

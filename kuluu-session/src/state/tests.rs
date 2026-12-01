@@ -2918,6 +2918,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::ReqLogout { .. } => (),
         AgentCommand::Snapshot { .. } => (),
         AgentCommand::RequestCharacterStatus { .. } => (),
+        AgentCommand::EditAutomatonSet { .. } => (),
         AgentCommand::DebugDrive { .. } => (),
         AgentCommand::DebugHeights { .. } => (),
         AgentCommand::Screenshot { .. } => (),
@@ -2959,6 +2960,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::OpenOwnBazaar => (),
         AgentCommand::SetBazaarMessage { .. } => (),
         AgentCommand::SetConfigFlag { .. } => (),
+        AgentCommand::SetChatFilters { .. } => (),
         AgentCommand::SetSearchCommentLine { .. } => (),
         AgentCommand::RegisterSearchComment => (),
         AgentCommand::SetJobMasteryDisplay { .. } => (),
@@ -3061,6 +3063,7 @@ fn ground_height_correction_is_same_column_and_height_only() {
 fn _agentevent_is_additive_only(x: &AgentEvent) {
     match x {
         AgentEvent::SelfChatSource { .. } => (),
+        AgentEvent::SelfAutomatonUpdated { .. } => (),
         AgentEvent::SelfBlueMagicSource { .. } => (),
         AgentEvent::BlueMagicContextStarted { .. } => (),
         AgentEvent::BlueMagicContextEnded { .. } => (),
@@ -3133,6 +3136,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::LinkshellRosterResults { .. } => (),
         AgentEvent::LinkshellRosterUnavailable { .. } => (),
         AgentEvent::PlayerSearchRequested { .. } => (),
+        AgentEvent::ZonesVisitedReceived { .. } => (),
         AgentEvent::PlayerSearchResults { .. } => (),
         AgentEvent::PlayerSearchUnavailable { .. } => (),
         AgentEvent::LowHp { .. } => (),
@@ -5854,6 +5858,30 @@ fn party_member_list_snapshot_projects_rows_and_resets_on_request() {
     assert_eq!(snap.party_member_list, Default::default());
 }
 
+/// The zone-in packet's visited set reaches the snapshot, and surviving a
+/// zone change is what lets the Search area list count regions after one.
+#[test]
+fn visited_zones_reach_the_snapshot_and_survive_a_zone_change() {
+    let mut s = SessionState::default();
+    let mut bits = vec![0u8; 38];
+    bits[28] = 0b0000_0111;
+    assert!(s.apply_event(&AgentEvent::ZonesVisitedReceived { bits: bits.clone() }));
+    assert!(
+        !s.apply_event(&AgentEvent::ZonesVisitedReceived { bits: bits.clone() }),
+        "an unchanged set is no news"
+    );
+    assert!(s.apply_event(&AgentEvent::ZoneChanged {
+        from: Some(107),
+        to: 230,
+        myroom: None,
+        mog_zone_flag: false,
+    }));
+    let snapshot = crate::wire_translate::state_to_snapshot(&s);
+    assert!(snapshot.zone_visited(224) && snapshot.zone_visited(226));
+    assert!(!snapshot.zone_visited(227));
+    assert_eq!(snapshot.zones_visited, bits);
+}
+
 /// Only the pending revision's answer lands; the snapshot carries the
 /// server's count and the rows. A zone change drops the answer.
 #[test]
@@ -5994,4 +6022,139 @@ fn linkshell_roster_accepts_only_the_pending_request() {
         kuluu_snapshot::LinkshellRosterState::Unavailable
     );
     assert!(snap.rows.is_empty());
+}
+
+fn augment_slot(index: u8, item_no: u16, quantity: u32) -> InventoryUpdate {
+    InventoryUpdate::SlotChanged {
+        slot: ItemSlot {
+            index,
+            item_no,
+            quantity,
+            locked: false,
+            unselectable: false,
+            price: 0,
+            charges_remaining: None,
+            next_use_vana_ts: None,
+            use_delay_end_vana_ts: None,
+            ready: None,
+        },
+    }
+}
+
+fn apply_inventory(state: &mut SessionState, update: InventoryUpdate) {
+    state.apply_event(&AgentEvent::InventoryUpdated {
+        container: 0,
+        update,
+    });
+}
+
+fn augments_changed(index: u8, item_no: u16, words: Option<[u16; 5]>) -> InventoryUpdate {
+    InventoryUpdate::AugmentsChanged {
+        index,
+        item_no,
+        words,
+    }
+}
+
+#[test]
+fn augments_follow_their_instance_through_item_list_replacement_and_removal() {
+    const CAP: u16 = 12448;
+    let words = [(10 << 11) | 1, (15 << 11) | 9, (3 << 11) | 23, 0, 0];
+    let mut state = SessionState::default();
+    apply_inventory(&mut state, augment_slot(5, CAP, 1));
+    apply_inventory(&mut state, augments_changed(5, CAP, Some(words)));
+    let published = crate::wire_translate::state_to_snapshot(&state).item_augments;
+    assert_eq!(published.len(), 1);
+    assert_eq!((published[0].slot, published[0].item), (5, CAP));
+    assert_eq!(published[0].words, words);
+
+    // ITEM_LIST carries no extdata: the same item keeps its augments.
+    apply_inventory(&mut state, augment_slot(5, CAP, 1));
+    assert_eq!(state.item_augments.len(), 1, "same item, no extdata");
+
+    // An authoritative plain ITEM_ATTR for the same item clears them.
+    apply_inventory(&mut state, augments_changed(5, CAP, None));
+    assert!(state.item_augments.is_empty(), "plain extdata");
+
+    apply_inventory(&mut state, augments_changed(5, CAP, Some(words)));
+    apply_inventory(&mut state, augment_slot(5, 12449, 1));
+    assert!(state.item_augments.is_empty(), "another item in the slot");
+
+    apply_inventory(&mut state, augments_changed(5, 12449, Some(words)));
+    apply_inventory(&mut state, augment_slot(5, 12449, 0));
+    assert!(state.item_augments.is_empty(), "emptied slot");
+}
+
+#[test]
+fn augments_publish_in_container_and_slot_order() {
+    let words = [1, 0, 0, 0, 0];
+    let mut state = SessionState::default();
+    for (container, index) in [(1, 2), (0, 9), (0, 3)] {
+        state.apply_event(&AgentEvent::InventoryUpdated {
+            container,
+            update: augments_changed(index, 100, Some(words)),
+        });
+    }
+    let order: Vec<_> = state
+        .item_augments
+        .iter()
+        .map(|a| (a.container, a.slot))
+        .collect();
+    assert_eq!(order, [(0, 3), (0, 9), (1, 2)]);
+}
+
+#[cfg(test)]
+mod automaton_tests {
+    use super::*;
+
+    fn automaton() -> kuluu_snapshot::SelfAutomaton {
+        kuluu_snapshot::SelfAutomaton {
+            sub: false,
+            opaque_prefix: [0; 2],
+            set: [1, 0x20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            unlocked_heads: 0b10,
+            unlocked_frames: 1,
+            unlocked_attachments: [0; 8],
+            name: "Mk.IV".into(),
+            hp: [10, 10],
+            mp: [5, 5],
+            skills: [[0, 388]; 3],
+            attributes: [90; 7],
+        }
+    }
+
+    #[test]
+    fn automaton_receipt_is_kept_until_the_job_zone_or_session_changes() {
+        let mut state = SessionState::default();
+        let event = AgentEvent::SelfAutomatonUpdated {
+            automaton: Box::new(automaton()),
+        };
+        assert!(state.apply_event(&event));
+        assert!(
+            !state.apply_event(&event),
+            "an identical receipt changes nothing"
+        );
+        assert_eq!(state.self_automaton, Some(automaton()));
+        assert_eq!(
+            crate::wire_translate::state_to_snapshot(&state).self_automaton,
+            Some(automaton())
+        );
+        // A job change away from PUP discards the set.
+        let info = JobInfoState {
+            mjob_no: 3,
+            sjob_no: 0,
+            unlocked: 0,
+            sub_job_unlocked: false,
+            job_levels: [0; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
+            equip_lock_slots: 0,
+        };
+        assert!(state.apply_event(&AgentEvent::JobInfoUpdated { info }));
+        assert_eq!(state.self_automaton, None);
+        // A disconnect discards it too.
+        state.apply_event(&event);
+        state.apply_event(&AgentEvent::Disconnected {
+            reason: String::new(),
+        });
+        assert_eq!(state.self_automaton, None);
+    }
 }

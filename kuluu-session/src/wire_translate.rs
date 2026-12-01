@@ -94,6 +94,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         self_chat_sources: s.self_chat_sources.clone(),
         held_linkshell_items: s.held_linkshell_items(),
         self_blue_magic_sources: s.self_blue_magic_sources.clone(),
+        self_automaton: s.self_automaton.clone(),
         received_miscdata_job_operands: s.received_miscdata_job_operands,
         spell_recasts: s.spell_recasts.clone(),
         key_items: s.key_items.clone(),
@@ -113,9 +114,11 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         conquest_world: s.conquest_world.clone(),
         conquest_points: s.conquest_points.clone(),
         synthesis_result: s.synthesis_result,
+        zones_visited: s.zones_visited.clone(),
 
         containers: project_containers(s),
         furnishings: s.furnishings.clone(),
+        item_augments: s.item_augments.clone(),
         inventory_initial_load_complete: s.inventory.all_loaded,
         storage_access: s.storage_access.clone(),
         self_vitals_ready: s.self_vitals_ready

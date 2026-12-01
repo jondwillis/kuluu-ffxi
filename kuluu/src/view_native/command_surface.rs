@@ -408,6 +408,11 @@ pub enum MessageResource {
     /// observed here in pink, which is [`ERROR_MESSAGE_CHAT_MODE`]
     /// (artifacts/map-568a/ref-no-row-repeat.png).
     Refusals,
+    /// The table of result lines, such as `Executing auto-disconnect.`. Its
+    /// entries carry no chat mode; the reference printed the one observed
+    /// here in [`NOTICE_MESSAGE_CHAT_MODE`]
+    /// (docs/config-client-local-paired-observations-20261128.json).
+    Results,
 }
 
 /// Entries of [`MessageResource::System`].

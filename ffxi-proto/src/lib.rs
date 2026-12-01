@@ -1,3 +1,4 @@
+pub mod automaton;
 pub mod autotranslate;
 pub mod blowfish;
 pub mod checksum;

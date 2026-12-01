@@ -359,22 +359,14 @@ fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
                         RowLabel { pane, slot },
                     );
                 }
-                // As in the Items window, the bar overlays the frame's right edge.
-                list.spawn((
-                    Pickable::IGNORE,
-                    Node {
-                        position_type: PositionType::Absolute,
-                        right: Val::Px(-2.0),
-                        top: Val::Px(-1.0),
-                        bottom: Val::Px(-1.0),
-                        width: Val::Px(8.0),
-                        justify_content: JustifyContent::Center,
-                        ..default()
-                    },
-                ))
-                .with_children(|dock| {
-                    list_view::spawn_scrollbar(dock, PaneScrollTrack(pane), PaneScrollThumb(pane));
-                });
+                list.spawn(list_view::scrollbar_dock())
+                    .with_children(|dock| {
+                        list_view::spawn_scrollbar(
+                            dock,
+                            PaneScrollTrack(pane),
+                            PaneScrollThumb(pane),
+                        );
+                    });
             });
     }
     let (list, mut containers, bg, border) = menu_list::frame();
@@ -652,8 +644,9 @@ fn update_surface(
                     .take(CONTAINER_ROWS)
                     .map(|entry| MenuListRow {
                         enabled: entry.enabled,
-                        // The reference draws the Moogle's rows as pill buttons.
-                        pill: matches!(surface, Surface::MoogleContainers),
+                        // The reference draws both container selectors as pill
+                        // buttons (storage-f2c3 selector.png).
+                        pill: true,
                         ..MenuListRow::new(entry.label.as_str())
                     })
                     .collect(),
@@ -1234,7 +1227,7 @@ mod tests {
                 })
                 .unwrap();
             let list = list.unwrap();
-            assert_eq!(list.rows, vec![MenuListRow::new("Mog Safe")]);
+            assert_eq!(list.rows, vec![MenuListRow::pill("Mog Safe")]);
             assert_eq!(list.cursor, Some(0));
             assert_eq!(list.focused, !active);
         }
@@ -1572,9 +1565,9 @@ mod tests {
         }
     }
 
-    /// The Moogle's rows are pill buttons; the View House list stays plain.
+    /// Both container selectors draw their rows as pill buttons.
     #[test]
-    fn only_the_moogle_list_draws_pill_rows() {
+    fn both_container_selectors_draw_pill_rows() {
         let mut app = presented_app(false);
         {
             let mut screen = app.world_mut().resource_mut::<ViewHouseScreen>();
@@ -1585,8 +1578,9 @@ mod tests {
         let world = app.world_mut();
         let mut lists = world.query::<(&Surface, &MenuList)>();
         for (surface, list) in lists.iter(world) {
-            let pill = matches!(surface, Surface::MoogleContainers);
-            assert!(list.rows.iter().all(|row| row.pill == pill), "{pill}");
+            if matches!(surface, Surface::Containers | Surface::MoogleContainers) {
+                assert!(list.rows.iter().all(|row| row.pill));
+            }
         }
     }
 

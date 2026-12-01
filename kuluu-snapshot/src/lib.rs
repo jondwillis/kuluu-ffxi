@@ -5,6 +5,9 @@ use serde::{Deserialize, Serialize};
 pub mod ability_charges;
 pub mod movement_lock;
 
+pub mod self_automaton;
+pub use self_automaton::*;
+
 pub mod self_blue_magic;
 pub use self_blue_magic::*;
 
@@ -174,7 +177,10 @@ pub use self_chat::*;
 // v92: SceneSnapshot.player_search - the player search answer for one query revision.
 // v93: SceneSnapshot.synthesis_result - the last crystal synthesis result (s2c 0x06F).
 // v94: ViewerEvent::ZoneLineEntered and ViewerEvent::ZoneLineRefused - the zone-line hold.
-pub const PROTOCOL_VERSION: u32 = 94;
+// v95: SceneSnapshot.item_augments - the augment words of augmented items from item extdata.
+// v96: SceneSnapshot.self_automaton - the own automaton set from s2c 0x044 while PUP.
+// v97: SceneSnapshot.zones_visited and PlayerSearchScope::{Region, AllAreas} - the Search area list.
+pub const PROTOCOL_VERSION: u32 = 97;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -851,13 +857,14 @@ pub enum ChatChannel {
 impl ChatChannel {
     /// Whether a line on this channel reports a battle action: a line of the
     /// battle channel, or one the session moved onto the log mode of a hit,
-    /// a miss or a recovery (reference modes 20, 21, 28, 29 and 31).
+    /// a miss or a recovery (reference modes 20, 21, 28, 29 and 31), or a
+    /// party member's combat line (modes 25, 32 and 37).
     pub fn is_battle_action(self) -> bool {
         matches!(
             self,
             Self::Battle
                 | Self::GameMessage {
-                    log_mode: Some(20 | 21 | 28 | 29 | 31)
+                    log_mode: Some(20 | 21 | 25 | 28 | 29 | 31 | 32 | 37)
                 }
         )
     }
@@ -1029,8 +1036,12 @@ pub enum PlayerSearchScope {
     /// The player's own zone.
     #[default]
     CurrentArea,
-    /// Every known area.
+    /// Every known area, as `/sea all` asks.
     World,
+    /// Every zone of the player's region: the area list's Current Region.
+    Region,
+    /// Every known area, as the area list's All Areas row asks.
+    AllAreas,
 }
 
 /// The player search answer for one query. `revision` is the id the client
@@ -1316,6 +1327,12 @@ pub struct SceneSnapshot {
     #[serde(default)]
     pub furnishings: Vec<FurnishingPlacement>,
 
+    /// The augment words of augmented items among the container items, in
+    /// container and slot order. Each comes from the item's own extdata
+    /// (s2c 0x020), so it follows the item as it moves or leaves.
+    #[serde(default)]
+    pub item_augments: Vec<ItemAugments>,
+
     #[serde(default)]
     pub stats: Option<CharStats>,
 
@@ -1493,6 +1510,10 @@ pub struct SceneSnapshot {
     #[serde(default)]
     pub self_blue_magic_sources: Option<SelfBlueMagicSources>,
 
+    /// The own automaton set while the main job is Puppetmaster. None is unknown or not PUP.
+    #[serde(default)]
+    pub self_automaton: Option<SelfAutomaton>,
+
     /// Complete subtype-five word source. None is unknown and does not establish original source absence.
     #[serde(default)]
     pub received_miscdata_job_operands: Option<[u16; 24]>,
@@ -1518,6 +1539,11 @@ pub struct SceneSnapshot {
     /// The last crystal synthesis result of this session; None until one arrives.
     #[serde(default)]
     pub synthesis_result: Option<SynthesisResult>,
+    /// The zones this character has visited, one bit per zone id, least
+    /// significant bit first in each byte; from the zone-in packet. Empty
+    /// until the first zone-in. Search > Area counts a region by it.
+    #[serde(default)]
+    pub zones_visited: Vec<u8>,
 }
 
 /// One crystal synthesis result as the server sent it (s2c 0x06F). The codes
@@ -1783,6 +1809,17 @@ pub struct CheckResult {
 pub struct CheckMessage {
     pub name: String,
     pub message: String,
+}
+
+impl SceneSnapshot {
+    /// True when the character has visited `zone`, by [`Self::zones_visited`].
+    /// Bit `n % 8` of byte `n / 8` is zone `n`; an id past the set is not
+    /// visited.
+    pub fn zone_visited(&self, zone: u16) -> bool {
+        self.zones_visited
+            .get(usize::from(zone) / 8)
+            .is_some_and(|byte| byte >> (zone % 8) & 1 == 1)
+    }
 }
 
 impl SceneSnapshot {
@@ -2161,6 +2198,16 @@ pub struct FurnishingPlacement {
     pub row: i8,
     /// Quarter turns, 0 to 3.
     pub rotation: i8,
+}
+
+/// The standard augments of one item instance: five packed words, augment id
+/// in the low 11 bits and value in the high 5 (`ffxi_vocab::augments`).
+#[derive(Debug, Clone, Copy, Eq, PartialEq, Serialize, Deserialize)]
+pub struct ItemAugments {
+    pub container: u8,
+    pub slot: u8,
+    pub item: u16,
+    pub words: [u16; 5],
 }
 
 #[derive(Debug, Clone, Default, Eq, PartialEq, Serialize, Deserialize)]
@@ -3232,6 +3279,7 @@ mod tests {
             self_chat_sources: None,
             held_linkshell_items: None,
             self_blue_magic_sources: None,
+            self_automaton: None,
             received_miscdata_job_operands: None,
             spell_recasts: None,
             diagnostics: Diagnostics {
@@ -3290,8 +3338,10 @@ mod tests {
             conquest_world: None,
             conquest_points: None,
             synthesis_result: None,
+            zones_visited: Vec::new(),
             containers: Vec::new(),
             furnishings: Vec::new(),
+            item_augments: Vec::new(),
             stats: None,
             bazaar: None,
             auction: sample_auction(),
@@ -3570,7 +3620,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 94;
+        const VERSION: u32 = 97;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -4035,11 +4085,14 @@ mod tests {
             "self_chat_sources",
             "held_linkshell_items",
             "self_blue_magic_sources",
+            "self_automaton",
             "received_miscdata_job_operands",
             "conquest_world",
             "conquest_points",
             "furnishings",
+            "item_augments",
             "synthesis_result",
+            "zones_visited",
         ];
         want.sort();
         assert_eq!(got, want, "SceneSnapshot fields changed: additive-only, update this pin deliberately and rebuild relay consumers together");
@@ -4194,7 +4247,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "0000000000000000000000000000000019190000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "0000000000000000000000000000000019190000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn conquest_receipts_roundtrip_and_legacy_json_is_unknown() {

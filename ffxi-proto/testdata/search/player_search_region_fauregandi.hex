@@ -1,0 +1,5 @@
+# TCP Search exchange of the reference Search > Area > Current Region, 2026-12-01.
+# Reference pin 4cb22de, game 30261102_0, baseline profile; built-in Winsock trace (FFXI_NET_TRACE=2).
+# Beaucedine Glacier (zone 111, Fauregandi), Surveythrr (account sv3ref1114) with every zone marked visited. Encrypted frames as sent and received; docs/search-region-table-observations-20261201.json.
+request 4c000000495846461c02b8f725b6c98eedbe78cc0e1f72910175adec79caa786cf2f52d8955c81cdcf2f52d8955c81cd7e6b7f5c4d7310598b076e45e70771cdd6205a9f6c84f770b7581a19
+response 4b00000049584646940981f7cfc4ef036def94154778969fb18320ab7a62f9ed06c449595faedf1c5574b2dadcd8763475d57724bfe2bc0f8bd05dc4da348eeec032c42c02eb76b7581a19

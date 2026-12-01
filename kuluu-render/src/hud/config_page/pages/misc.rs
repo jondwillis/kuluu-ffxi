@@ -47,7 +47,13 @@ pub static MISC: ConfigPage = ConfigPage {
         headed!(
             "character_models",
             "Character Models Displayed",
-            slider(181, LEVELS),
+            // Observed: 26 integer positions, 25 through 50, opening on 50.
+            // The fill is empty at 25 and full at 50.
+            ConfigControl::Slider(SliderSpec {
+                min: 25,
+                max: 50,
+                ..slider_spec(181, 50)
+            }),
         ),
         headed!(
             "icon_type",

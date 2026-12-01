@@ -14,6 +14,8 @@ pub const ROOT_SHUT_DOWN: &str = "Shut Down";
 pub const ROOT_CURRENT_TIME: &str = "Current Time";
 pub const ROOT_COMMUNICATION: &str = "Communication";
 pub const COMM_EMOTE_LIST: &str = "Emote List";
+pub const COMM_FRIEND_LIST: &str = "Friend List";
+const COMMUNICATION_WITH_FRIENDS: &[&str] = &[COMM_FRIEND_LIST, COMM_EMOTE_LIST];
 
 #[cfg(test)]
 use super::command_menu::ROOT_PAGE_1_LEN;
@@ -278,6 +280,8 @@ pub struct DynamicMenu {
     /// The Config page presenter is installed, so category rows with a page
     /// open it.
     pub(crate) config_pages: bool,
+    /// The Friend List owner is installed, so Communication offers its row.
+    pub(crate) friend_list: bool,
     /// The Config submenu presenter is installed, so Windows, Log and Font
     /// Colors open their submenus.
     pub(crate) config_submenus: bool,
@@ -632,6 +636,12 @@ pub fn entry_label(kind: MenuKind, idx: usize, dynamic: &DynamicMenu) -> &str {
     if kind == MenuKind::Status {
         return status_label(idx, dynamic).unwrap_or("<unknown>");
     }
+    if kind == MenuKind::Communication && dynamic.friend_list {
+        return COMMUNICATION_WITH_FRIENDS
+            .get(idx)
+            .copied()
+            .unwrap_or("<unknown>");
+    }
     let idx = if kind.is_equipment_items() {
         let Some(idx) = idx.checked_sub(1) else {
             return "Storage Options";
@@ -725,6 +735,9 @@ pub fn entries_for(
     if kind == MenuKind::Root {
         return dynamic.root.entries().to_vec();
     }
+    if kind == MenuKind::Communication && dynamic.friend_list {
+        return COMMUNICATION_WITH_FRIENDS.to_vec();
+    }
     if kind == MenuKind::Status {
         return (0..super::status_panel::STATUS_ENTRIES.len())
             .filter_map(|idx| status_label(idx, dynamic))
@@ -779,8 +792,16 @@ fn static_entries(kind: MenuKind) -> &'static [&'static str] {
         MenuKind::KeyItemDetail { .. } => &[],
         MenuKind::EquipSlot(_) | MenuKind::EquipInventory => &["(loading equippable items…)"],
         MenuKind::EquipmentStorage => &EQUIPMENT_STORAGE_LABELS,
+        MenuKind::EquipmentChoice => &super::automaton_equipment::CHOICE_ROWS,
+        // Drawn by `hud::automaton_equipment`.
+        MenuKind::Automaton => &[],
 
         MenuKind::Communication => COMMUNICATION_ENTRIES,
+        MenuKind::FriendList => super::friend_list::FRIEND_LIST_ENTRIES,
+        MenuKind::FriendView(super::friend_list::FriendView::OnlineStat) => {
+            &["Online", "Away", "Invisible"]
+        }
+        MenuKind::FriendView(_) => &[],
         MenuKind::Party(role) => role.labels(),
         MenuKind::PartyDistribution => &super::party_menu::DISTRIBUTION_LABELS,
         MenuKind::Search => SEARCH_ENTRIES,
@@ -816,7 +837,7 @@ pub fn menu_title(kind: MenuKind) -> &'static str {
         MenuKind::Controls => "Controls",
         MenuKind::Debug => "Debug",
         MenuKind::Graphics => "Graphics",
-        MenuKind::Equipment => "Equipment",
+        MenuKind::Equipment | MenuKind::EquipmentChoice | MenuKind::Automaton => "Equipment",
         MenuKind::Magic => "Magic",
         MenuKind::Abilities => "Abilities",
         MenuKind::Items => "Items",
@@ -831,6 +852,8 @@ pub fn menu_title(kind: MenuKind) -> &'static str {
         MenuKind::EquipInventory => "Equipment",
         MenuKind::EquipmentStorage => "Equipment",
         MenuKind::Communication => "Communication",
+        MenuKind::FriendList => "Friend List",
+        MenuKind::FriendView(_) => "Friend List",
         // The list frame reads "Party" for every role; the help bar has the role title.
         MenuKind::Party(_) | MenuKind::PartyDistribution => "Party",
         MenuKind::Search => "Search",
@@ -891,6 +914,7 @@ pub fn renders_bespoke_screen(kind: MenuKind) -> bool {
             | MenuKind::TreasurePool
             | MenuKind::Map
             | MenuKind::Currencies { .. }
+            | MenuKind::FriendView(_)
             | MenuKind::ConfigPage(_)
             | MenuKind::ConfigList(_)
             | MenuKind::MacroEditor { .. }
@@ -1693,15 +1717,10 @@ pub fn item_action_rows(
         item_no != ffxi_proto::map::GIL_ITEM_NO && !slot.locked && container != c::LOC_TEMPITEMS;
     if movable {
         let equipable = ffxi_vocab::equip_info::lookup(item_no).is_some();
-        for dest in crate::hud::item_screen::accessible_containers(snap) {
-            if dest == container || dest == c::LOC_TEMPITEMS || (c::is_wardrobe(dest) && !equipable)
-            {
-                continue;
-            }
-            // The reference Item box offers Use and Drop only outside the Mog
-            // House; the transfer rows belong to
-            // the Mog House storage feature.
-            if snap.myroom.is_none() && dest != c::LOC_INVENTORY {
+        let access = crate::hud::item_container_access::ContainerAccess::from_snapshot(snap);
+        for route in access.routes() {
+            let dest = route.id;
+            if dest == container || !route.can_receive(equipable) {
                 continue;
             }
             // 0x029 item-move: recycle-bin items only come back out to the
@@ -1784,6 +1803,19 @@ fn retained_currency_status(stack: &MenuStack) -> Option<PaneView> {
     })
 }
 
+/// A Friend List view keeps the Friend List rows drawn, with the cursor on
+/// the row that opened it.
+fn retained_friend_list(stack: &MenuStack) -> Option<PaneView> {
+    if !matches!(stack.current()?.kind, MenuKind::FriendView(_)) {
+        return None;
+    }
+    let level = &stack.levels[stack.levels.len().checked_sub(2)?];
+    (level.kind == MenuKind::FriendList).then_some(PaneView {
+        kind: level.kind,
+        cursor: level.cursor,
+    })
+}
+
 /// A Config page or list keeps the category list or submenu that opened it
 /// drawn, with the cursor on the row that opened it.
 fn retained_config_categories(stack: &MenuStack) -> Option<PaneView> {
@@ -1807,6 +1839,7 @@ fn retained_config_categories(stack: &MenuStack) -> Option<PaneView> {
 /// The retained backdrop never receives input intended for its child.
 fn read_only_backdrop(stack: &MenuStack, dynamic: &DynamicMenu) -> Option<PaneView> {
     retained_currency_status(stack)
+        .or_else(|| retained_friend_list(stack))
         .or_else(|| retained_config_categories(stack))
         .or_else(|| retained_root_backdrop(stack, dynamic))
 }
@@ -3245,6 +3278,37 @@ mod tests {
     }
 
     #[test]
+    fn visitor_mog_house_item_box_offers_use_and_drop_only() {
+        use ffxi_proto::map::container as c;
+        let mut snap = mh_snapshot();
+        snap.mh_guest = Some(true);
+        let rows = item_action_rows(&snap, c::LOC_INVENTORY, 1, 4509);
+        assert_eq!(
+            labels(&rows),
+            [ITEM_ACTION_USE, ITEM_ACTION_DROP],
+            "{rows:?}"
+        );
+    }
+
+    #[test]
+    fn own_mog_house_item_box_follows_container_capacity() {
+        use ffxi_proto::map::container as c;
+        let mut snap = mh_snapshot();
+        snap.mh_guest = Some(false);
+        let rows = item_action_rows(&snap, c::LOC_INVENTORY, 1, 4509);
+        assert!(
+            rows.iter().any(|r| r.label == "Put in Mog Safe"),
+            "{rows:?}"
+        );
+        snap.containers.retain(|v| v.id != c::LOC_MOGSAFE);
+        let rows = item_action_rows(&snap, c::LOC_INVENTORY, 1, 4509);
+        assert!(
+            !rows.iter().any(|r| r.label == "Put in Mog Safe"),
+            "{rows:?}"
+        );
+    }
+
+    #[test]
     fn outdoors_equipment_and_linkshell_item_boxes_offer_use_and_drop_only() {
         use ffxi_proto::map::container as c;
 
@@ -3904,6 +3968,31 @@ mod tests {
             .map(|row| row.label)
             .collect();
         assert_eq!(labels, ["Antidote", "Potion"]);
+    }
+
+    /// ref-sh14 (party member targeted) lists Wind Crystal, Hare Meat and Wind
+    /// Crystal out of 16 carried items. Both are self-only items, so the list
+    /// does not depend on the target; the provider takes no target at all.
+    #[test]
+    fn usable_list_keeps_self_only_items_for_any_target() {
+        let mut held: Vec<(u8, u16)> = (1..=13).map(|i| (i, 16534)).collect();
+        held[3].1 = 4098;
+        held[6].1 = 4358;
+        held[9].1 = 4098;
+        let snap = bag(30, &held);
+        for item_no in [4098, 4358] {
+            let info = ffxi_vocab::item_usable::lookup(item_no).expect("usable");
+            assert_eq!(
+                info.valid_targets,
+                ffxi_vocab::valid_target::TargetFlags::SELF
+            );
+        }
+        let labels: Vec<_> = usable_item_rows(&snap)
+            .into_iter()
+            .map(|row| row.label)
+            .collect();
+        assert_eq!(labels.len(), 3, "{labels:?}");
+        assert_eq!(labels[0], labels[2]);
     }
 
     /// The quick-menu Items rows fire Use directly and skip unusable slots;

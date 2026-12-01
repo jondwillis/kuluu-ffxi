@@ -550,9 +550,23 @@ fn game_message_color(log_mode: Option<u8>) -> Option<Color> {
         Some(123) => Color::srgb_u8(255, 127, 177),
         Some(122 | 141) => Color::srgb_u8(255, 255, 114),
         Some(200 | 209) => SERVER_MESSAGE_TEXT_COLOR,
-        // Hits, misses and recoveries the session classified: the battle
-        // colour until Font Colors changes the row.
-        Some(20 | 21 | 28 | 29 | 31) => ACTION_TEXT_COLOR,
+        // The fighter's own view (artifacts/parity-survey-20261111/sheets/r6.png,
+        // top): the player's hit (20) and a monster's miss on the player (29)
+        // are white, a monster's hit on the player (28) is pink. The pink is
+        // the most common bright sample of the downscaled frame, so it is
+        // approximate. Own misses (21) and recovery (31) are unobserved and
+        // keep the battle colour.
+        Some(20 | 29) => Color::WHITE,
+        Some(28) => Color::srgb_u8(255, 163, 196),
+        Some(21 | 31) => ACTION_TEXT_COLOR,
+        // Another party member's lines, read from a party observer
+        // (artifacts/parity-survey-61fc/u1/c3-log.png): the member's hits and
+        // spells (25) are white, a monster's on the member (32) pale pink,
+        // and the member's defeat line (37) pale yellow. The pink and yellow
+        // are mid-glyph samples of the reference's top-to-bottom shading.
+        Some(25) => Color::WHITE,
+        Some(32) => Color::srgb_u8(255, 200, 238),
+        Some(37) => Color::srgb_u8(240, 231, 199),
         Some(208) => Color::srgb_u8(224, 183, 255),
         // A trust's own line; mid-glyph sample of the reference's cyan
         // (artifacts/parity-survey-61fc/w2/pairs/tr-01.png).
@@ -1889,6 +1903,35 @@ mod tests {
     #[test]
     fn command_error_lines_draw_white() {
         assert_eq!(game_message_color(Some(157)), Some(Color::WHITE));
+    }
+
+    #[test]
+    fn party_member_combat_lines_draw_by_observed_mode() {
+        assert_eq!(game_message_color(Some(25)), Some(Color::WHITE));
+        assert_eq!(
+            game_message_color(Some(32)),
+            Some(Color::srgb_u8(255, 200, 238))
+        );
+        assert_eq!(
+            game_message_color(Some(37)),
+            Some(Color::srgb_u8(240, 231, 199))
+        );
+        for mode in [25, 32, 37] {
+            assert_ne!(game_message_color(Some(mode)), Some(ACTION_TEXT_COLOR));
+        }
+    }
+
+    #[test]
+    fn fighter_combat_lines_draw_by_observed_mode() {
+        assert_eq!(game_message_color(Some(20)), Some(Color::WHITE));
+        assert_eq!(game_message_color(Some(29)), Some(Color::WHITE));
+        assert_eq!(
+            game_message_color(Some(28)),
+            Some(Color::srgb_u8(255, 163, 196))
+        );
+        for mode in [21, 31] {
+            assert_eq!(game_message_color(Some(mode)), Some(ACTION_TEXT_COLOR));
+        }
     }
 
     #[test]

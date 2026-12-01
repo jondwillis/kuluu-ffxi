@@ -217,6 +217,7 @@ impl Plugin for DatOverlayPlugin {
             .init_resource::<AppliedTextureFiltering>()
             .init_resource::<crate::dat_mzb::LastAutoLoadedZone>()
             .init_resource::<crate::dat_mzb::DrawDistance>()
+            .init_resource::<crate::dat_mzb::ClippingPlane>()
             .init_resource::<crate::dat_mzb::MzbCollisionGeometry>()
             .init_resource::<crate::dat_mzb::ZoneAreaMap>()
             .init_resource::<crate::dat_mzb::ZoneChunkLightMap>()
@@ -470,7 +471,10 @@ pub fn process_load_mmb_requests(
     mut queue: ResMut<MmbLoadQueue>,
     mut parse_cache: ResMut<MmbParseCache>,
     mut tex_pools_res: ResMut<MmbTexPools>,
-    settings: crate::graphics::enhanced::GraphicsLevers,
+    (settings, clipping): (
+        crate::graphics::enhanced::GraphicsLevers,
+        Option<Res<crate::dat_mzb::ClippingPlane>>,
+    ),
     draw: Res<crate::dat_mzb::DrawDistance>,
     self_q: Query<&GlobalTransform, With<crate::components::IsSelf>>,
     mut in_flight: ResMut<MmbLoadInFlight>,
@@ -517,7 +521,10 @@ pub fn process_load_mmb_requests(
     queue.last_eval_pos = self_pos;
     queue.budget_deferred = false;
 
-    let radii = MmbLoadRadii::new(draw.world, settings.draw_distance_scale);
+    let radii = MmbLoadRadii::new(
+        draw.world,
+        settings.draw_distance_scale * clipping.map_or(1.0, |c| c.world),
+    );
     if let Some(self_pos) = self_pos {
         queue.pending.make_contiguous().sort_by(|a, b| {
             mmb_load_order_key(a, self_pos, radii)

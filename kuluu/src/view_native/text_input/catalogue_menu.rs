@@ -720,6 +720,27 @@ fn reconcile_order(order: &mut Vec<u16>, ids: &[u16]) {
     }
 }
 
+/// Keeps a session order of ability ids and files each newly known id by
+/// ability id: after the nearest lower id already listed, or first. A
+/// manual move survives, and a late-learned row lands where a fresh build
+/// of the list would put it.
+fn reconcile_id_order(order: &mut Vec<u16>, ids: &[u16]) {
+    order.retain(|id| ids.contains(id));
+    let mut sorted = ids.to_vec();
+    sorted.sort_unstable();
+    sorted.dedup();
+    for (at, id) in sorted.iter().enumerate() {
+        if order.contains(id) {
+            continue;
+        }
+        let after = sorted[..at]
+            .iter()
+            .rev()
+            .find_map(|lower| order.iter().position(|listed| listed == lower));
+        order.insert(after.map_or(0, |index| index + 1), *id);
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum ContextSpellUnavailable {
     AbilityReceipt,
@@ -1315,8 +1336,8 @@ fn publish_magic_pages(
                 manual_picked: None,
                 sort_hint: bindings
                     .as_deref()
-                    .and_then(|bindings| bindings.key_label(Action::SelectActiveWindow))
-                    .map(|label| format!("{label}:Sort")),
+                    .and_then(|bindings| bindings.hint_glyph(Action::SelectActiveWindow))
+                    .map(|label| format!("{label} :Sort")),
                 authored_options: bindings.as_deref().is_some_and(qualified_sort_binding),
                 empty: "No spells learned.".into(),
                 dim,
@@ -1656,7 +1677,11 @@ fn publish_abilities(
             _ => &[],
         };
         let retained = state.order.entry(category.page()).or_default();
-        reconcile_order(retained, ids);
+        if category == AbilityCategory::Job {
+            reconcile_id_order(retained, ids);
+        } else {
+            reconcile_order(retained, ids);
+        }
         let ids = retained.clone();
         let Some(CategoryRows {
             rows,
@@ -1717,8 +1742,8 @@ fn publish_abilities(
             manual_picked: None,
             sort_hint: bindings
                 .as_deref()
-                .and_then(|bindings| bindings.key_label(Action::SelectActiveWindow))
-                .map(|label| format!("{label}:Sort")),
+                .and_then(|bindings| bindings.hint_glyph(Action::SelectActiveWindow))
+                .map(|label| format!("{label} :Sort")),
             authored_options: bindings.as_deref().is_some_and(qualified_sort_binding),
             empty: empty.into(),
             dim,
@@ -2322,13 +2347,12 @@ fn insert_magic_category(
     }
     true
 }
-// Colliding or unresolved ranks leave the native order unchanged; their original policy is unqualified.
+/// Orders the category's rows by rank. Rows with equal rank keep their current relative order, because
+/// the reference tie order is not observed. Unresolved membership leaves the order unchanged.
+/// A collision once refused the sort, which left the confirm open on a real White Magic list.
 fn auto_magic_category(order: &mut [u16], ranks: &[(u16, u16)]) -> bool {
     let mut sorted = ranks.to_vec();
     sorted.sort_by_key(|(_, rank)| *rank);
-    if sorted.windows(2).any(|pair| pair[0].1 == pair[1].1) {
-        return false;
-    }
     let positions: Vec<_> = order
         .iter()
         .enumerate()
@@ -3960,6 +3984,23 @@ mod tests {
         reconcile_order(&mut order, &[1, 3]);
         assert_eq!(order, [1, 3]);
     }
+    /// Abilities learned after the Job Abil. list was built take the place a
+    /// fresh build gives them, and a manual move stays (kuluu-next-zdd.97).
+    #[test]
+    fn late_learned_job_abilities_keep_ability_id_order() {
+        let fresh = |ids: &[u16]| {
+            let mut order = Vec::new();
+            reconcile_id_order(&mut order, ids);
+            order
+        };
+        assert_eq!(fresh(&[270, 215, 123, 97]), [97, 123, 215, 270]);
+        let mut order = fresh(&[97, 270]);
+        reconcile_id_order(&mut order, &[97, 270, 217, 215, 218, 216]);
+        assert_eq!(order, fresh(&[97, 270, 217, 215, 218, 216]));
+        let mut moved = vec![270, 97];
+        reconcile_id_order(&mut moved, &[97, 270, 215, 50]);
+        assert_eq!(moved, [50, 270, 97, 215]);
+    }
     #[test]
     fn current_cost_uses_recorded_order_rounding_and_full_effect_ids() {
         for (base, category, flags, ids, expected) in [
@@ -4155,12 +4196,14 @@ mod tests {
         assert_eq!(order, [93, 99, 12, 13]);
         assert!(insert_magic_category(&mut order, &[93, 12, 13], 12, 12));
         assert_eq!(order, [93, 99, 12, 13]);
-        let before = order.clone();
-        assert!(!auto_magic_category(
-            &mut order,
-            &[(12, 16), (13, 16), (93, 12)]
+        // Equal ranks keep their current relative order and still sort.
+        let mut tied = vec![99, 13, 12, 93];
+        assert!(auto_magic_category(
+            &mut tied,
+            &[(13, 16), (12, 16), (93, 12)]
         ));
-        assert_eq!(order, before);
+        assert_eq!(tied, [99, 93, 13, 12]);
+        let before = order.clone();
         assert!(!auto_magic_category(&mut order, &[(12, 16), (777, 17)]));
         assert_eq!(order, before);
         assert!(!insert_magic_category(&mut order, &[93, 12, 13], 777, 12));
@@ -4223,7 +4266,7 @@ mod tests {
             app.world().resource::<CatalogueModels>().magic[&MagicCategory::White.page()]
                 .sort_hint
                 .as_deref(),
-            Some("F:Sort")
+            Some("F :Sort")
         );
         assert!(
             !app.world().resource::<CatalogueModels>().magic[&MagicCategory::White.page()]
@@ -4418,6 +4461,104 @@ mod tests {
         );
         assert!(rx.try_recv().is_err());
     }
+    /// Reference frame ws3: a chosen weapon skill takes the sub-target step like
+    /// a job ability, and Enter on the target sends it.
+    #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH with the qualified October spell and command assets"]
+    fn canonical_a_weapon_skill_takes_the_target_step_and_confirm_sends_it() {
+        use kuluu_snapshot::EntityKind;
+        let (mut app, mut rx) = canonical_app();
+        {
+            let ent = super::super::sub_target_pick_tests::ent;
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.weaponskills_known = vec![32];
+            scene.snapshot.entities =
+                vec![ent(7, EntityKind::Pc, 0.0), ent(9, EntityKind::Mob, 2.0)];
+        }
+        app.world_mut().resource_mut::<Target>().id = Some(9);
+        app.update();
+        root(&mut app, "Abilities");
+        press(&mut app, Key::Enter);
+        press(&mut app, Key::ArrowDown);
+        press(&mut app, Key::ArrowDown);
+        press(&mut app, Key::Enter);
+        assert_eq!(
+            kind(&app),
+            Some(MenuKind::Provided {
+                route: MenuRoute::Abilities,
+                page: AbilityCategory::Weapon.page()
+            })
+        );
+        press(&mut app, Key::Enter);
+        let InputMode::SubTarget(state) = app.world().resource::<InputMode>() else {
+            panic!("the weapon skill opens the target step");
+        };
+        assert_eq!(
+            state.action,
+            kuluu_render::input_mode::SubTargetAction::WeaponSkill(32)
+        );
+        assert_eq!(state.candidate, Some(9));
+        assert!(state.provider_origin.is_some());
+        assert!(rx.try_recv().is_err());
+        press(&mut app, Key::Enter);
+        assert!(matches!(
+            rx.try_recv().unwrap(),
+            AgentCommand::Action {
+                target_id: 9,
+                kind: ActionKind::Weaponskill { .. },
+                ..
+            }
+        ));
+    }
+    #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH with qualified October catalogue assets"]
+    fn canonical_auto_sort_yes_with_tied_ranks_on_the_full_white_list_returns_to_it() {
+        // The WHM99 White Magic list has spells of equal rank, which once refused the sort.
+        let (mut app, mut rx) = sort_dispatch_app();
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .spells_known = {
+            let cat = app.world().resource::<OriginalSpellCatalog>();
+            (1..=1024u16)
+                .rev()
+                .filter(|id| {
+                    cat.catalog()
+                        .unwrap()
+                        .metadata(SpellId(*id))
+                        .is_ok_and(|m| {
+                            m.magic_type == ffxi_dat::spell_info::MagicType::WhiteMagic
+                                && m.required_levels_by_job[3] <= 99
+                        })
+                })
+                .collect()
+        };
+        app.update();
+        root(&mut app, "Magic");
+        sort_key(&mut app, Key::Enter, KeyCode::Enter);
+        sort_key(&mut app, Key::Enter, KeyCode::Enter);
+        sort_key(&mut app, Key::Character("+".into()), KeyCode::NumpadAdd);
+        sort_key(&mut app, Key::Enter, KeyCode::Enter);
+        // The confirm opens on No, as in the reference.
+        sort_key(&mut app, Key::ArrowUp, KeyCode::ArrowUp);
+        sort_key(&mut app, Key::Enter, KeyCode::Enter);
+        let white = MenuKind::Provided {
+            route: MenuRoute::Magic,
+            page: MagicCategory::White.page(),
+        };
+        assert_eq!(kind(&app), Some(white), "Yes returns to the Magic List");
+        let order = app.world().resource::<MagicState>().order.clone();
+        let catalog = app.world().resource::<OriginalSpellCatalog>();
+        let ranks: Vec<_> = order
+            .iter()
+            .map(|id| catalog.entry(SpellId(*id)).unwrap().sort_rank)
+            .collect();
+        assert!(
+            ranks.windows(2).all(|pair| pair[0] <= pair[1]),
+            "{order:?} {ranks:?}"
+        );
+        assert!(rx.try_recv().is_err());
+    }
     #[test]
     fn ability_sort_pages_map_to_the_job_list_and_leave_other_lists_alone() {
         let job = AbilityCategory::Job.page();
@@ -4447,6 +4588,32 @@ mod tests {
             );
         }
         assert!(!sort_available(MenuRoute::Abilities, MenuPageId::ROOT));
+    }
+    /// A command-data update (the server resends it after an equipment change)
+    /// rebuilds the Weapon Skl. page without a relog.
+    #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH with qualified October catalogue assets"]
+    fn canonical_weapon_skill_page_rebuilds_when_the_known_set_changes() {
+        let (mut app, _rx) = sort_dispatch_app();
+        let rows = |app: &App| {
+            app.world()
+                .resource::<MenuProviders>()
+                .projection(MenuRoute::Abilities, AbilityCategory::Weapon.page())
+                .map(|page| page.rows.len())
+        };
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .weaponskills_known = vec![1];
+        app.update();
+        let before = rows(&app);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .weaponskills_known = vec![1, 2, 3, 4];
+        app.update();
+        assert_eq!(rows(&app), Some(4));
+        assert_ne!(before, rows(&app));
     }
     #[test]
     #[ignore = "requires explicit FFXI_DAT_PATH with qualified October catalogue assets"]

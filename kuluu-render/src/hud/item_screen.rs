@@ -111,6 +111,7 @@ impl Plugin for ItemsWindowPlugin {
         app.init_resource::<ItemScreenContainer>()
             .init_resource::<ItemListViewport>()
             .init_resource::<ItemMenuFocus>()
+            .init_resource::<item_detail::ItemDetailPage>()
             .init_resource::<SortOptions>()
             .init_resource::<ItemDatRoot>()
             .init_resource::<ItemIconCache>()
@@ -230,7 +231,9 @@ pub fn items_window_shows(snap: &kuluu_snapshot::SceneSnapshot, id: u8) -> bool 
             | c::LOC_TEMPITEMS
     );
     id == c::LOC_INVENTORY
-        || (container_accessible(snap, id) && (snap.myroom.is_some() || !hidden_outside))
+        || (container_accessible(snap, id)
+            && (snap.myroom.is_some() || !hidden_outside)
+            && super::item_container_access::ContainerAccess::from_snapshot(snap).browsable(id))
 }
 
 /// The Mog Locker pane the Mog Menu opens inside the Mog House without a
@@ -355,6 +358,19 @@ pub(crate) struct ItemScreenPresentationParts<'w, 's> {
     bars: Query<'w, 's, (&'static ItemRowBar, &'static mut Visibility)>,
     badges:
         Query<'w, 's, (&'static mut DetailBadges, &'static ComputedNode), With<ItemDetailBadges>>,
+    page: ResMut<'w, item_detail::ItemDetailPage>,
+    continuation: Query<
+        'w,
+        's,
+        &'static mut Node,
+        (
+            With<ItemDetailContinue>,
+            Without<ItemText>,
+            Without<ItemIcon>,
+            Without<ItemDetailTitleClip>,
+            Without<ItemOptionsPanel>,
+        ),
+    >,
     // Disjoint from `update_item_screen`'s other `&mut Node` queries, which Bevy otherwise
     // rejects at startup (B0001).
     options_panel: Query<
@@ -387,6 +403,13 @@ pub(crate) struct ItemDetailTitleClip;
 /// The Items detail card's badge row.
 #[derive(Component)]
 pub(crate) struct ItemDetailBadges;
+
+/// The triangle at the card's lower right that marks a further description page.
+#[derive(Component)]
+struct ItemDetailContinue;
+
+/// Pale yellow of the augment line on the description's second page.
+const AUGMENT_LINE: Color = Color::Srgba(bevy::color::Srgba::new(1.0, 1.0, 0.92, 1.0));
 
 /// The compass and clock wrapper above the chat log.
 #[derive(Component)]
@@ -671,6 +694,26 @@ pub fn spawn_item_detail_card_as_child(col: &mut ChildSpawnerCommands, placehold
     col.spawn((ItemDetailCard, CoversCompassClock, n, bg, bd))
         .with_children(|p| {
             p.spawn((ItemDetailBadges, DetailBadges::node()));
+            p.spawn((
+                ItemDetailContinue,
+                Node {
+                    position_type: PositionType::Absolute,
+                    right: style::Length::points(DETAIL_INSET_X).val(),
+                    bottom: style::Length::points(2.0).val(),
+                    display: Display::None,
+                    ..default()
+                },
+                Pickable::IGNORE,
+            ))
+            .with_children(|mark| {
+                mark.spawn((
+                    Text::new(crate::hud::chat_panel::PROMPT_MARKER),
+                    text_font(DETAIL_FONT_PX),
+                    LineHeight::Px(DETAIL_LINE_PX),
+                    TextColor(theme::TEXT),
+                    Pickable::IGNORE,
+                ));
+            });
             p.spawn(Node {
                 flex_direction: FlexDirection::Row,
                 align_items: AlignItems::FlexStart,
@@ -814,20 +857,7 @@ fn spawn_list_box(col: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
                 );
             }
         });
-        // The scrollbar overlays the frame edge, leaving the label column its full width.
-        p.spawn((
-            Pickable::IGNORE,
-            Node {
-                position_type: PositionType::Absolute,
-                right: Val::Px(-2.0),
-                top: Val::Px(-1.0),
-                bottom: Val::Px(-1.0),
-                width: Val::Px(8.0),
-                justify_content: JustifyContent::Center,
-                ..default()
-            },
-        ))
-        .with_children(|dock| {
+        p.spawn(list_view::scrollbar_dock()).with_children(|dock| {
             list_view::spawn_scrollbar(dock, ItemScrollTrack, ItemScrollThumb);
         });
     });
@@ -936,9 +966,13 @@ pub(crate) fn update_item_screen_layout(
             Without<ItemOptionsRoot>,
         ),
     >,
+    mut page: ResMut<item_detail::ItemDetailPage>,
 ) {
     let screen_mode = item_screen_mode(&mode);
     let open = screen_mode.is_some();
+    if !open {
+        page.reset();
+    }
     if let Ok(mut node) = root_q.single_mut() {
         set_display(&mut node, open);
     }
@@ -1092,9 +1126,26 @@ pub(crate) fn update_item_screen(
 
     let focused_item = row_item_no(&rows, cursor);
     let focused_slot = rows.get(cursor).and_then(|r| r.action.item_slot());
-    let (detail_name, detail_rows) =
+    let (detail_name, mut detail_rows) =
         item_ui::focus_detail(focused_item, focused_slot, snap, &dat_root, &mut icon_cache);
     let flags = item_ui::focus_flags(focused_item, &dat_root, &mut icon_cache);
+    let focused_instance = focused_slot
+        .zip(focused_item)
+        .map(|((container, index), item_no)| (container, index, item_no));
+    let augments = focused_instance.and_then(|(container, index, item_no)| {
+        crate::hud::item_meta::find_augments(snap, container, index, item_no)
+    });
+    let augment_line = augments.and_then(|a| ffxi_vocab::augments::description_line(&a.words));
+    let has_second_page = augment_line.is_some();
+    let page = presentation.page.resolve(focused_instance, has_second_page);
+    let mut augment_row = None;
+    if let (1, Some(line)) = (page, augment_line) {
+        detail_rows = item_detail::augment_page_rows(&detail_rows, line);
+        augment_row = Some(detail_rows.len() - 1);
+    }
+    for mut node in &mut presentation.continuation {
+        set_display(&mut node, has_second_page);
+    }
     let card_width = cards
         .single()
         .ok()
@@ -1111,6 +1162,9 @@ pub(crate) fn update_item_screen(
         if badges.temporary != temporary {
             badges.temporary = temporary;
         }
+        if badges.augmented != augments.is_some() {
+            badges.augmented = augments.is_some();
+        }
         right_inset = right_inset.max(badges.title_right_inset(computed));
     }
     let title_width = (card_width - DETAIL_TEXT_LEFT_PX - right_inset).max(0.0);
@@ -1123,7 +1177,7 @@ pub(crate) fn update_item_screen(
     let title_size =
         crate::ui_font::fit_mono_font_size(&detail_name, DETAIL_FONT_PX, 10.0, title_width);
     let sort_label = options_key_line(
-        bindings.key_label(crate::keybinds::Action::SelectActiveWindow),
+        bindings.hint_glyph(crate::keybinds::Action::SelectActiveWindow),
         screen_mode,
     );
 
@@ -1165,8 +1219,12 @@ pub(crate) fn update_item_screen(
         if value.visible && **text != value.text {
             **text = value.text;
         }
-        if color.0 != value.color {
-            color.0 = value.color;
+        let line_color = match tag.0 {
+            ItemRole::DetailRow(i) if Some(i) == augment_row => AUGMENT_LINE,
+            _ => value.color,
+        };
+        if color.0 != line_color {
+            color.0 = line_color;
         }
     }
 
@@ -1198,8 +1256,8 @@ pub(crate) fn update_item_screen(
 }
 
 /// The Options box's key hint, one line: "F :Sort", or "F :Spoils Options" in
-/// the pool window. The reference draws a "+" glyph for the key; Kuluu names
-/// the key bound to SelectActiveWindow in both windows.
+/// the pool window. The key glyph names the key bound to SelectActiveWindow;
+/// the default keypad plus prints as the reference's "+".
 fn options_key_line(key: Option<&str>, mode: ItemScreenMode) -> String {
     let pane_label = match mode {
         ItemScreenMode::Treasure => TREASURE_OPTIONS_LABEL,
@@ -2084,6 +2142,27 @@ mod tests {
             sub_map: 0,
         });
         assert!(items_window_bags(&snap).contains(&c::LOC_MOGCASE));
+    }
+
+    #[test]
+    fn a_mog_house_visitor_sees_the_inventory_list_alone() {
+        use ffxi_proto::map::container as c;
+        let mut snap = snapshot_with_bags(&[
+            (c::LOC_INVENTORY, 30),
+            (c::LOC_MOGSAFE, 80),
+            (c::LOC_MOGCASE, 80),
+            (c::LOC_WARDROBE, 80),
+            (c::LOC_TEMPITEMS, 80),
+        ]);
+        snap.myroom = Some(kuluu_snapshot::MyRoom {
+            model: 289,
+            sub_map: 0,
+        });
+        snap.mh_guest = Some(false);
+        let own = items_window_bags(&snap);
+        assert!(own.contains(&c::LOC_MOGSAFE) && own.contains(&c::LOC_WARDROBE));
+        snap.mh_guest = Some(true);
+        assert_eq!(items_window_bags(&snap), [c::LOC_INVENTORY]);
     }
 
     #[test]

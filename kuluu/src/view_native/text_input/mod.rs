@@ -45,6 +45,7 @@ pub use key_items_menu::KeyItemsMenuPlugin;
 mod party_menu_input;
 pub use party_menu_input::PartyMenuInputPlugin;
 
+mod friend_list_menu;
 mod search_menu;
 pub use search_menu::SearchMenuPlugin;
 mod player_search;
@@ -55,6 +56,7 @@ pub use player_search::{
 mod settings_menu;
 pub use settings_menu::SettingsMenuPlugin;
 
+mod automaton_menu;
 mod equipment_menu;
 pub use equipment_menu::EquipmentMenuPlugin;
 
@@ -89,6 +91,7 @@ use engaged_action_menu::EngagedActionMenuOwner;
 
 pub mod bazaar;
 pub mod help_desk;
+pub mod help_desk_pages;
 pub mod linkshell;
 pub mod provider_menu;
 pub mod synthesis;

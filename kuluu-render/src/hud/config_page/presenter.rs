@@ -676,8 +676,9 @@ fn style_config_page(
         let ConfigControl::Slider(slider) = field.control else {
             continue;
         };
-        let level = values.get(field.key).min(slider.max);
-        let want = Val::Percent(f32::from(level) * 100.0 / f32::from(slider.max.max(1)));
+        let level = values.get(field.key).clamp(slider.min, slider.max);
+        let span = (slider.max - slider.min).max(1);
+        let want = Val::Percent(f32::from(level - slider.min) * 100.0 / f32::from(span));
         if node.width != want {
             node.width = want;
         }

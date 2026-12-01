@@ -512,6 +512,8 @@ fn help_bar_title(kind: MenuKind) -> &'static str {
     } else if matches!(
         kind,
         MenuKind::Equipment
+            | MenuKind::EquipmentChoice
+            | MenuKind::Automaton
             | MenuKind::EquipSlot(_)
             | MenuKind::EquipInventory
             | MenuKind::EquipmentStorage
@@ -523,6 +525,8 @@ fn help_bar_title(kind: MenuKind) -> &'static str {
         role.title()
     } else if kind == MenuKind::PartyDistribution {
         crate::hud::party_menu::DISTRIBUTION_TITLE
+    } else if matches!(kind, MenuKind::FriendList | MenuKind::FriendView(_)) {
+        crate::hud::friend_list::help_for(kind, 0).0
     } else {
         menu::menu_title(kind)
     }
@@ -775,10 +779,22 @@ pub fn update_menu_help_bar(
                                         crate::hud::currencies::currency_help(t, page, l.cursor)
                                     })
                                     .unwrap_or_default(),
+                                MenuKind::FriendList | MenuKind::FriendView(_) => {
+                                    crate::hud::friend_list::help_for(l.kind, l.cursor).1
+                                }
                                 MenuKind::Status => {
                                     status_help(sources.status_text.as_deref(), l.cursor)
                                         .to_string()
                                 }
+                                MenuKind::EquipmentChoice => {
+                                    crate::hud::automaton_equipment::choice_help(l.cursor)
+                                        .to_string()
+                                }
+                                MenuKind::Automaton => sources
+                                    .automaton
+                                    .as_ref()
+                                    .map(|help| help.0.clone())
+                                    .unwrap_or_default(),
                                 // zdd16-sort frame 36.
                                 MenuKind::Items
                                     if matches!(*item_focus, ItemMenuFocus::Move { .. }) =>
@@ -1013,7 +1029,7 @@ pub fn update_menu_help_bar(
         node.display = Display::Flex;
     }
 
-    let no_page_action = matches!(&*mode, InputMode::Menu(stack) if stack.current().is_some_and(|l| matches!(l.kind, MenuKind::Map | MenuKind::Provided { .. } | MenuKind::UsableItems | MenuKind::Equipment | MenuKind::EquipSlot(_) | MenuKind::EquipInventory | MenuKind::EquipmentStorage)));
+    let no_page_action = matches!(&*mode, InputMode::Menu(stack) if stack.current().is_some_and(|l| matches!(l.kind, MenuKind::Map | MenuKind::Provided { .. } | MenuKind::UsableItems | MenuKind::Equipment | MenuKind::EquipmentChoice | MenuKind::Automaton | MenuKind::EquipSlot(_) | MenuKind::EquipInventory | MenuKind::EquipmentStorage)));
     for (mut node, page, counter) in &mut views.controls {
         let shown = if page {
             is_menu && !no_page_action
@@ -1107,6 +1123,7 @@ pub struct HelpSources<'w> {
     #[cfg(not(target_arch = "wasm32"))]
     event_map: Option<Res<'w, crate::hud::event_map_preview::EventMapPreview>>,
     key_items: Option<Res<'w, crate::hud::key_item_detail::KeyItemDescriptions>>,
+    automaton: Option<Res<'w, crate::hud::automaton_equipment::AutomatonHelp>>,
 }
 
 impl HelpSources<'_> {
@@ -1163,10 +1180,10 @@ impl HelpSources<'_> {
     }
 }
 
-/// Help for the target step of a spell or a job ability picked from its list:
+/// Help for the target step of a spell, job ability or weapon skill picked from its list:
 /// the row's name and the line the reference shows
-/// (docs/mighty-strikes-menu-observations.json). Other actions have no
-/// observed line and get no help.
+/// (docs/mighty-strikes-menu-observations.json; the weapon skill line is the
+/// reference's ws3 frame). Other actions have no observed line and get no help.
 fn catalogue_target_help(
     state: &crate::input_mode::SubTargetState,
     providers: Option<&super::menu_navigation::MenuProviders>,
@@ -1179,7 +1196,8 @@ fn catalogue_target_help(
         crate::input_mode::SubTargetAction::Spell(id) => {
             (MenuRoute::Magic, id, "Select target of spell.")
         }
-        crate::input_mode::SubTargetAction::Ability(id) => {
+        crate::input_mode::SubTargetAction::Ability(id)
+        | crate::input_mode::SubTargetAction::WeaponSkill(id) => {
             (MenuRoute::Abilities, id, "Select target of ability.")
         }
         _ => return None,
@@ -2214,8 +2232,11 @@ mod tests {
         assert_eq!(content.title, "Mighty Strikes");
         assert_eq!(content.hint, "Select target of ability.");
 
-        // A weapon skill has no observed line.
+        // A weapon skill shows its row's name and the same line.
         picker.action = crate::input_mode::SubTargetAction::WeaponSkill(16);
+        let content = catalogue_target_help(&picker, Some(&providers), &snapshot, true).unwrap();
+        assert_eq!(content.hint, "Select target of ability.");
+        picker.action = crate::input_mode::SubTargetAction::WeaponSkill(17);
         assert!(catalogue_target_help(&picker, Some(&providers), &snapshot, true).is_none());
     }
 

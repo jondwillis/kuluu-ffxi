@@ -58,14 +58,33 @@ pub(crate) fn spawn_current_gil_with(
     height: f32,
     overlay: impl FnOnce(&mut ChildSpawnerCommands),
 ) {
+    spawn_current_gil_marked(parent, Val::Px(width), height, (), (), overlay);
+}
+
+/// A pending amount that replaces the balance in the box, such as the total of
+/// a purchase being confirmed. Its window sets it on the value line.
+#[derive(Component, Default)]
+pub(crate) struct GilPending(pub Option<(String, Color)>);
+
+/// The one Current Gil box. `box_marker` and `value_marker` tag the frame and
+/// the amount line for the window that owns them, and `overlay` is the
+/// window's own control over the box.
+pub(crate) fn spawn_current_gil_marked(
+    parent: &mut ChildSpawnerCommands,
+    width: Val,
+    height: f32,
+    box_marker: impl Bundle,
+    value_marker: impl Bundle,
+    overlay: impl FnOnce(&mut ChildSpawnerCommands),
+) {
     let (mut node, background, border) = menu_frame();
-    node.width = Val::Px(width);
+    node.width = width;
     node.min_height = Val::Px(height);
     node.flex_direction = FlexDirection::Column;
     node.justify_content = JustifyContent::SpaceBetween;
     node.padding = UiRect::all(Val::Px(4.0));
     parent
-        .spawn((node, background, border))
+        .spawn((box_marker, node, background, border))
         .with_children(|panel| {
             panel
                 .spawn(Node {
@@ -79,7 +98,7 @@ pub(crate) fn spawn_current_gil_with(
                         GilText,
                         Text::new("Current Gil"),
                         style::text_font(12.0),
-                        TextColor(style::theme::MUTED),
+                        TextColor(style::theme::TEXT),
                     ));
                     row.spawn(gil_coin());
                 });
@@ -93,6 +112,8 @@ pub(crate) fn spawn_current_gil_with(
                 .with_children(|row| {
                     row.spawn((
                         GilValue,
+                        GilPending::default(),
+                        value_marker,
                         GilText,
                         Text::new(""),
                         style::text_font(13.0),
@@ -103,11 +124,24 @@ pub(crate) fn spawn_current_gil_with(
         });
 }
 
-fn update_gil(state: Res<SceneState>, mut values: Query<&mut Text, With<GilValue>>) {
-    let value = format!("{} G", super::delivery::current_gil(&state.snapshot));
-    for mut text in &mut values {
-        if **text != value {
-            **text = value.clone();
+fn update_gil(
+    state: Res<SceneState>,
+    mut values: Query<(&mut Text, &mut TextColor, &GilPending), With<GilValue>>,
+) {
+    let balance = format!(
+        "{} G",
+        ffxi_vocab::gil::group_digits(super::delivery::current_gil(&state.snapshot))
+    );
+    for (mut text, mut color, pending) in &mut values {
+        let (want, tint) = match &pending.0 {
+            Some((total, tint)) => (total.as_str(), *tint),
+            None => (balance.as_str(), style::theme::TEXT),
+        };
+        if **text != want {
+            **text = want.to_string();
+        }
+        if color.0 != tint {
+            color.0 = tint;
         }
     }
 }
@@ -148,6 +182,57 @@ pub(super) fn load_comparison_coins(
 mod tests {
     use super::*;
     use crate::hud::art::{ClientDatArtPlugin, OwnedVectorArtPlugin};
+
+    #[test]
+    fn the_box_draws_label_and_coin_over_a_right_aligned_amount() {
+        let mut app = App::new();
+        app.add_plugins(OwnedVectorArtPlugin);
+        let root = app.world_mut().spawn(Node::default()).id();
+        app.world_mut()
+            .commands()
+            .entity(root)
+            .with_children(|p| spawn_current_gil(p, 116.0, 56.0));
+        app.update();
+        let world = app.world_mut();
+        let mut labels =
+            world.query_filtered::<(&Text, &TextColor), (With<GilText>, Without<GilValue>)>();
+        let (label, tint) = labels.single(world).unwrap();
+        assert_eq!(label.0, "Current Gil");
+        assert_eq!(tint.0, style::theme::TEXT);
+        assert_eq!(world.query::<&GilCoin>().iter(world).count(), 1);
+        let mut values = world.query_filtered::<&ChildOf, With<GilValue>>();
+        let parent = values.single(world).unwrap().parent();
+        let line = world.entity(parent).get::<Node>().unwrap();
+        assert_eq!(line.justify_content, JustifyContent::FlexEnd);
+        assert_eq!(line.align_self, AlignSelf::Stretch);
+    }
+
+    #[test]
+    fn a_pending_total_replaces_the_balance_with_its_tint() {
+        let mut app = App::new();
+        app.add_plugins(CurrentGilPlugin)
+            .init_resource::<SceneState>();
+        let id = app
+            .world_mut()
+            .spawn((
+                GilValue,
+                GilPending(Some(("1,200 G?".into(), style::theme::DANGER))),
+                Text::new(""),
+                TextColor(style::theme::TEXT),
+            ))
+            .id();
+        app.update();
+        let value = app.world().entity(id);
+        assert_eq!(value.get::<Text>().unwrap().0, "1,200 G?");
+        assert_eq!(value.get::<TextColor>().unwrap().0, style::theme::DANGER);
+        app.world_mut()
+            .entity_mut(id)
+            .get_mut::<GilPending>()
+            .unwrap()
+            .0 = None;
+        app.update();
+        assert_eq!(app.world().entity(id).get::<Text>().unwrap().0, "0 G");
+    }
 
     #[test]
     fn owned_coin_keeps_a_scalable_face_without_an_image() {

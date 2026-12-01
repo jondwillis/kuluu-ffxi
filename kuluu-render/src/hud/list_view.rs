@@ -503,6 +503,23 @@ pub fn apply_wheel_delta(
     (next as usize, frac)
 }
 
+/// Dock for a list frame's scrollbar. It overlays the frame's right edge, so
+/// the label column keeps its full width.
+pub fn scrollbar_dock() -> (Pickable, Node) {
+    (
+        Pickable::IGNORE,
+        Node {
+            position_type: PositionType::Absolute,
+            right: Val::Px(-2.0),
+            top: Val::Px(-1.0),
+            bottom: Val::Px(-1.0),
+            width: Val::Px(8.0),
+            justify_content: JustifyContent::Center,
+            ..default()
+        },
+    )
+}
+
 /// Track + thumb for a list that outgrows its page. Each caller tags its own
 /// pair so two windows' scrollbars do not answer one query.
 pub fn spawn_scrollbar(parent: &mut ChildSpawnerCommands, track: impl Bundle, thumb: impl Bundle) {

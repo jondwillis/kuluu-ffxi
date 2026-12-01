@@ -28,7 +28,12 @@ pub(super) const fn choice(options: &'static [ChoiceOption], initial: u16) -> Co
 
 /// A slider with Min and Max marks.
 pub(super) const fn slider(help: u16, initial: u16) -> ConfigControl {
-    ConfigControl::Slider(SliderSpec {
+    ConfigControl::Slider(slider_spec(help, initial))
+}
+
+/// The [`slider`] spec, for a slider whose range is not [`LEVELS`].
+pub(super) const fn slider_spec(help: u16, initial: u16) -> SliderSpec {
+    SliderSpec {
         min: 0,
         max: LEVELS,
         initial,
@@ -37,7 +42,7 @@ pub(super) const fn slider(help: u16, initial: u16) -> ConfigControl {
         label_tint: None,
         value_text: false,
         level_labels: None,
-    })
+    }
 }
 
 /// A field whose label stands on its own line under the section heading.

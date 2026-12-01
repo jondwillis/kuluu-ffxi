@@ -10,7 +10,7 @@ use bevy::ecs::schedule::{InternedScheduleLabel, ScheduleLabel};
 use bevy::prelude::*;
 
 use crate::hud::{
-    auction, bazaar_view, chat_mode_label, chat_panel, check_view, currencies, death_prompt,
+    auction, automaton_equipment, bazaar_view, chat_mode_label, chat_panel, check_view, currencies, death_prompt,
     delivery, dialog, equipment_screen, item_grid, item_screen, key_item_window, menu,
     menu_help_bar, navigation_hud, network_status, party_frame, party_member_list, player_search,
     self_fishing, shop, status_panel, status_ribbon, status_sidebar, target_panel, treasure_roll,
@@ -42,6 +42,7 @@ impl PluginGroup for HudPresentationPlugins {
         let s = self.schedule;
         let group = PluginGroupBuilder::start::<Self>()
             .add(equipment_screen::EquipmentUiPlugin::new(s))
+            .add(automaton_equipment::AutomatonEquipmentUiPlugin::new(s))
             .add(menu_help_bar::MenuHelpBarPlugin::new(s))
             .add(chat_mode_label::ChatModeLabelPlugin::new(s))
             .add(status_sidebar::StatusSidebarPlugin::new(s))
@@ -57,6 +58,7 @@ impl PluginGroup for HudPresentationPlugins {
             .add(item_grid::StackCountArtPlugin)
             .add(status_panel::StatusPresentationPlugin::new(s))
             .add(currencies::CurrencyPresentationPlugin::new(s))
+            .add(crate::hud::friend_list::FriendListPresentationPlugin::new(s))
             .add(check_view::CheckViewPresentationPlugin::new(s))
             .add(bazaar_view::BazaarViewPresentationPlugin::new(s))
             .add(self_fishing::FishingPresentationPlugin::new(s))
@@ -117,12 +119,13 @@ mod tests {
     }
 
     /// Each member's spawn system, which exists only while it is enabled.
-    const SPAWNS: [&str; 16] = [
+    const SPAWNS: [&str; 17] = [
         "spawn_item_screen",
         "spawn_check_view",
         "spawn_bazaar_view",
         "spawn_status_page_panel",
         "spawn_currency_panel",
+        "spawn_friend_panels",
         "spawn_main_menu",
         "spawn_fishing_hud",
         "spawn_auction_screen",
@@ -156,6 +159,7 @@ mod tests {
         without::<bazaar_view::BazaarViewPresentationPlugin>("spawn_bazaar_view");
         without::<status_panel::StatusPresentationPlugin>("spawn_status_page_panel");
         without::<currencies::CurrencyPresentationPlugin>("spawn_currency_panel");
+        without::<crate::hud::friend_list::FriendListPresentationPlugin>("spawn_friend_panels");
         without::<menu::MainMenuPresentationPlugin>("spawn_main_menu");
         without::<auction::AuctionPresentationPlugin>("spawn_auction_screen");
         without::<self_fishing::FishingPresentationPlugin>("spawn_fishing_hud");

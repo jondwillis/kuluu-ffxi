@@ -189,7 +189,7 @@ mod tests {
         for route in [MenuRoute::Magic, MenuRoute::Abilities] {
             let mut model = CataloguePage::new(CataloguePhase::Browse);
             model.options = CatalogueOptions::AutoManual;
-            model.sort_hint = Some("+:Sort".into());
+            model.sort_hint = Some("+ :Sort".into());
             let (mut world, key) = spawn(route, &model);
             let list = world.query::<&MenuList>().single(&world).unwrap();
             assert_eq!(

@@ -543,10 +543,10 @@
    "family": "slash-commands",
    "scenario": "/regionmap with no argument, outdoors",
    "status": "different",
-   "bead": "kuluu-next-zdd.23.11",
-   "evidence": "Paired 2026-11-30 implement-3cb8-w35: reference build/reference-november pin 4cb22de1, exe 34e15b01, game 30261102_0, baseline; Kuluu cb88ddebc9f78ee3 (main f5f5550b), baseline minimal-ui; Surveyref 9 / Surveynat 10; frames artifacts/w35-pair/ (ref5/idle.png, nat4/idle.png; ref3/log1.png, log10.png vs nat2/log1.png, log10.png).",
+   "bead": "kuluu-next-zdd.109",
+   "evidence": "Paired 2026-11-30 implement-3cb8-w35: reference build/reference-november pin 4cb22de1, exe 34e15b01, game 30261102_0, baseline; Kuluu cb88ddebc9f78ee3 (main f5f5550b), baseline minimal-ui; Surveyref 9 / Surveynat 10; frames artifacts/w35-pair/ (ref5/idle.png, nat4/idle.png; ref3/log1.png, log10.png vs nat2/log1.png, log10.png). Re-trial 2026-12-01 implement-cf72-w38 (reference pin 4cb22de, game 30261102_0, baseline profile; Kuluu captures from main b8a44d2b binary a819c8ff, and worktree build of a401340f): artifacts/landed-w36/n2/gust.png and artifacts/landed-cf72/s1/rm1.png against artifacts/w35-pair/ref3/bas.png and ref1/rm-b.png. Parchment through-fraction 0.0587 reference vs 0.033-0.038 Kuluu (artifacts/landed-w36/alpha.py); Bastok, San d'Oria, beastmen, Jeuno crest classes, log under map, panel side agree. Still different: the reference opens on Balance of Power at the first sample (docs/slash-command-empty-fixture-observations.json), Kuluu on Regional Control.",
    "reason_class": "needs-fix",
-   "reason": "Both draw the log under the map and hide it after idle; the 4-row reveal seen once in the reference was a log still decaying after zone entry (docs/chat-log-reveal-observations.md), not a different rule. Still different: the Bastok crest drawn after the pair (989422a0) awaits a re-trial.",
+   "reason": "Parchment, crests, log under the map and panel side now match. Still different: the reference opens the panel on Balance of Power at the first sample and Kuluu opens Regional Control (kuluu-next-zdd.109). Windurst crest unpaired.",
    "identity": "november"
   },
   {
@@ -3678,11 +3678,10 @@
   {
    "family": "menus-level-2",
    "scenario": "Search > Area results",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.52",
-   "evidence": "Paired 2026-11-30 (same minute, Southern San d'Oria): reference build/reference-november pin 4cb22de1, game 30261102_0, baseline manifest baseline-o_w_6hvj, observer Surveytwor; Kuluu 39fd38ed in target/verify-3cb8-fnn6 sha256 cb88ddebc9f78ee3, baseline menu, minimal-ui, observer Surveytwon; anonymous Surveythrn in zone, Shadecheck (no support job) in La Theine. Frames artifacts/implement-3cb8-w31/zdd52b/",
-   "reason_class": "needs-fix",
-   "reason": "Current Area results and Escape back to the Search rows match. The reference area chooser also lists region rows with counts (San d'Oria [3], Bastok [3], ...) and scrolls; Kuluu shows only the first three rows, and Current Region and All Areas do nothing.",
+   "evidence": "Paired 2026-11-30 (same minute, Southern San d'Oria): reference build/reference-november pin 4cb22de1, game 30261102_0, baseline manifest baseline-o_w_6hvj, observer Surveytwor; Kuluu 39fd38ed in target/verify-3cb8-fnn6 sha256 cb88ddebc9f78ee3, baseline menu, minimal-ui, observer Surveytwon; anonymous Surveythrn in zone, Shadecheck (no support job) in La Theine. Frames artifacts/implement-3cb8-w31/zdd52b/ Re-trial 2026-12-01 (implement-cf72) from the w37 pair on one build: Kuluu d7f01dc2 sha256 16bcd9f6, reference pin 4cb22de baseline, game 30261102_0, Surveythrr vs Surveythrn anonymous in Beaucedine Glacier with every zone visited; artifacts/search-w37 (full-sheet, pair-*.png), docs/search-region-table-observations-20261201.json.",
+   "reason": "Both list Current Area, Current Region, All Areas, then the 49 regions with visited counts in the same order, scroll five rows, open a region's zone list and return to it on Escape; Current Region sends the region's zones. Kuluu draws counts in its note slot rather than a bracket column (presentation).",
    "identity": "november"
   },
   {
@@ -4057,18 +4056,17 @@
   {
    "family": "help-desk",
    "scenario": "Help Desk: Adventuring Primer browser",
-   "status": "missing",
-   "bead": "kuluu-next-p67v",
-   "evidence": "Survey trials ref-r1 and nat-r1, 2026-11-11 (kuluu-next-1gsb comments)",
-   "reason_class": "needs-fix",
-   "reason": "The reference opened illustrated primer topics and a page viewer. Enter on Adventuring Primer left the Kuluu Help Desk unchanged.",
+   "status": "unverified",
+   "bead": "kuluu-next-zdd.105",
+   "evidence": "Survey trials ref-r1 and nat-r1, 2026-11-11 (kuluu-next-1gsb comments) Re-trial triage 2026-12-01 (implement-cf72): Kuluu a97d8c0c (w33 frames artifacts/p67v-w33). The ref-r1 frames checked (r03-qa, r05-primer) show other states, so no paired frame of the new lists was found.",
+   "reason": "Kuluu now opens the six primer topics and the entry lists from ROM/332/49.DAT and 48.DAT (d-topics, e-entries). The page viewer and title arrows are still missing, and the help bar text on these lists is not yet compared with the reference.",
    "identity": "october"
   },
   {
    "family": "help-desk",
    "scenario": "Help Desk: Mentor Search",
    "status": "missing",
-   "bead": "kuluu-next-p67v",
+   "bead": "kuluu-next-zdd.106",
    "evidence": "Survey trials ref-r1 and nat-r1, 2026-11-11 (kuluu-next-1gsb comments)",
    "reason_class": "needs-fix",
    "reason": "The reference opened Search Results and reported zero mentors in the fixture. Kuluu did not open results on activation.",
@@ -4077,18 +4075,17 @@
   {
    "family": "help-desk",
    "scenario": "Help Desk: support request list",
-   "status": "missing",
-   "bead": "kuluu-next-p67v",
-   "evidence": "Survey trials ref-r1 and nat-r1, 2026-11-11 (kuluu-next-1gsb comments)",
-   "reason_class": "needs-fix",
-   "reason": "The reference offered four support categories and Return. Selecting Help Desk in Kuluu did not open the list.",
+   "status": "unverified",
+   "bead": "kuluu-next-zdd.107",
+   "evidence": "Survey trials ref-r1 and nat-r1, 2026-11-11 (kuluu-next-1gsb comments) Re-trial triage 2026-12-01 (implement-cf72): Kuluu a97d8c0c (w33 frames artifacts/p67v-w33). The ref-r1 frames checked (r03-qa, r05-primer) show other states, so no paired frame of the new lists was found.",
+   "reason": "Kuluu now opens the four support requests and Return from ROM/19/62.DAT, and request 1 opens its question (f-support, g-q). A paired reference frame of this list is still needed, and requests 2-4 are inert.",
    "identity": "october"
   },
   {
    "family": "help-desk",
    "scenario": "Help Desk: mentor settings",
    "status": "missing",
-   "bead": "kuluu-next-p67v",
+   "bead": "kuluu-next-zdd.106",
    "evidence": "Survey trials ref-r1 and nat-r1, 2026-11-11 (kuluu-next-1gsb comments)",
    "reason_class": "needs-fix",
    "reason": "The reference Config window showed mentor and new-adventurer controls with a scrollable notice. Activating Config in Kuluu left the Help Desk unchanged.",
@@ -4378,11 +4375,11 @@
    "family": "menus-level-2",
    "scenario": "Region Info > Conquest map and points box",
    "status": "different",
-   "bead": "kuluu-next-zdd.23.11",
-   "evidence": "Paired 2026-11-30 implement-3cb8-w35: reference build/reference-november pin 4cb22de1, exe 34e15b01, game 30261102_0, baseline; Kuluu cb88ddebc9f78ee3 (main f5f5550b), baseline minimal-ui; Surveyref 9 / Surveynat 10; frames artifacts/w35-pair/ (ref1/rm-b.png vs nat1/rm-b.png; ref3/bas.png vs nat2/bas.png).",
+   "bead": "kuluu-next-zdd.23.9",
+   "evidence": "Paired 2026-11-30 implement-3cb8-w35: reference build/reference-november pin 4cb22de1, exe 34e15b01, game 30261102_0, baseline; Kuluu cb88ddebc9f78ee3 (main f5f5550b), baseline minimal-ui; Surveyref 9 / Surveynat 10; frames artifacts/w35-pair/ (ref1/rm-b.png vs nat1/rm-b.png; ref3/bas.png vs nat2/bas.png). Re-trial 2026-12-01 implement-cf72-w38 (reference pin 4cb22de, game 30261102_0, baseline profile; Kuluu captures from main b8a44d2b binary a819c8ff, and worktree build of a401340f): artifacts/landed-w36/n2/gust.png and artifacts/landed-cf72/s1/rm1.png against artifacts/w35-pair/ref3/bas.png and ref1/rm-b.png. Help, panel rows, panel side, crests, log under map and parchment opacity match. Regional Influence still draws empty tracks where the reference draws bar fills.",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Help, panel rows, crest placement and the San d'Oria, beastmen and Jeuno crests agree; Bastok and Windurst crests were drawn from ref3/bas.png after the pair (989422a0) and await a re-trial. Still different: Regional Influence bars (kuluu-next-zdd.23.9), the panel moves left with the cursor in the right half where the reference keeps it right (ref1/east1.png), and Kuluu's map image is translucent where the reference parchment is opaque."
+   "reason": "Parchment opacity (0.0587 reference vs 0.033-0.038 Kuluu), panel side, crests and help now match. Still different: Regional Influence bars (kuluu-next-zdd.23.9)."
   },
   {
    "family": "menus-level-2",
@@ -6293,20 +6290,19 @@
    "family": "craft",
    "scenario": "Synthesis: OK with a valid recipe, result and skill lines",
    "status": "different",
-   "bead": "kuluu-next-zdd.23.5.3",
-   "evidence": "Paired re-trial 2026-11-30, reference build/reference-november pin 4cb22de baseline profile (launch baseline-o6o6td7q), Kuluu target/verify-3cb8-synth sha256 6f0643f2 baseline menus minimal-ui 30 FPS, game 30261102_0, Shadecheck/Shadenative side by side in Bastok Mines with the same staged items (comment on kuluu-next-zdd.23.5); ref chatlog seq 23-24, kul k57b",
+   "bead": "kuluu-next-zdd.23.5.2",
+   "evidence": "Paired re-trial 2026-11-30, reference build/reference-november pin 4cb22de baseline profile (launch baseline-o6o6td7q), Kuluu target/verify-3cb8-synth sha256 6f0643f2 baseline menus minimal-ui 30 FPS, game 30261102_0, Shadecheck/Shadenative side by side in Bastok Mines with the same staged items (comment on kuluu-next-zdd.23.5); ref chatlog seq 23-24, kul k57b Re-trial 2026-12-01 (implement-cf72): Kuluu binary 43f6d172 (main 00a6933d, includes 237256dc and 489b1f0a), baseline menus, game 30261102_0, Surveynat Bastok Mines; artifacts/live-cf72-w13/t3/n-1.png and synthesis-opcodes.txt against reference rule in artifacts/synthesis-cf72/notes.md (w4, pin 4cb22de baseline).",
    "reason_class": "needs-fix",
-   "reason": "Request, menu close and product line match. On success the reference prints the skill line first; Kuluu prints the product line first. Kuluu's skill line is bright yellow and capitalised (kuluu-next-ynvc). No crafter kneel or element effect (kuluu-next-zdd.23.5.2).",
+   "reason": "Request, menu close and line order match: on success both clients print the skill line, then the product line, in one frame. Kuluu's skill line is still bright yellow and capitalised (kuluu-next-ynvc). Kuluu draws no crafter kneel or element effect (kuluu-next-zdd.23.5.2).",
    "identity": "november"
   },
   {
    "family": "crafting",
    "scenario": "Synthesis > History window (recipe list, grid, Favorite / Unfavorite options)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.23.5.4",
-   "evidence": "Paired re-trial 2026-11-30, reference build/reference-november pin 4cb22de baseline profile (launch baseline-o6o6td7q), Kuluu target/verify-3cb8-synth sha256 6f0643f2 baseline menus minimal-ui 30 FPS, game 30261102_0, Shadecheck/Shadenative side by side in Bastok Mines with the same staged items (comment on kuluu-next-zdd.23.5); ref r47/r51, kul k47",
-   "reason_class": "needs-fix",
-   "reason": "Layout, Options box and red X match. The reference also lists failures as 'Mangled Mess' and keeps one row per recipe; Kuluu omits failures and desynthesis successes. Favorite and Unfavorite effects are unobserved.",
+   "evidence": "Paired re-trial 2026-11-30 (cf72-w18), reference 4cb22de, game 30261102_0, baseline profile; Kuluu minimal-ui 30 FPS 1280x720: Kuluu artifacts/synthesis-cf72/kul2/hist_01_r1.png, hist_02_r0.png, hist_pair.png (binary fe0bcae7, Surveynat) vs reference artifacts/kuluu-synthesis-3cb8/retrial/ref/r47.png, r51.png (Shadecheck). Owning Bead kuluu-next-zdd.23.5.4.",
+   "reason": "Layout, Options box (Synthesis Options, Favorite, Unfavorite), red X, Mangled Mess failure rows, detail line and one row per recipe that changes to the product after a success now match. Differences inside tolerance: blank Mangled Mess icon and unobserved detail element icons. Favorite and Unfavorite effects and interrupted results remain unobserved.",
    "identity": "november"
   },
   {
@@ -6372,11 +6368,10 @@
   {
    "family": "menus-level-2",
    "scenario": "Options side box: frame, button rows and key hint",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-5wwh",
-   "evidence": "Survey trials ref-sh6 and nat-sh6, 2026-11-12, November build (kuluu-next-5wwh)",
-   "reason_class": "needs-fix",
-   "reason": "Reference Options box has a frame with the title on its border, rows drawn as menu buttons and the hint '+ :Sort'; Kuluu has no frame, plain text rows and the hint 'F:Sort'.",
+   "evidence": "Survey trials ref-sh6 and nat-sh6, 2026-11-12, November build (kuluu-next-5wwh) Re-trial 2026-12-01 (implement-cf72): Kuluu branch cf72-w27 0ca58ef0 (merged 542687c5), game 30261102_0, baseline menus, minimal-ui 30 FPS, Standard preset, Surveytwon Southern San d'Oria; artifacts/w27-5wwh itemsopt.png, magicopt.png, abopt.png against reference pairs/j1.png (pin 4cb22de baseline) and docs/items-auto-sort-observations.md.",
+   "reason": "Both draw the framed box with the title on its border, the hint '+ :Sort' and the same rows. The reference draws the rows as raised pill buttons; Kuluu draws flat shared rows, the shared-Kuluu-styling decision recorded on kuluu-next-zdd.32 (presentation inside tolerance). Controller admission: kuluu-next-zdd.99.",
    "identity": "november"
   },
   {
@@ -6666,31 +6661,28 @@
   {
    "family": "combat",
    "scenario": "Weapon skill list: TP box placement, Option box, target-selection help bar, menu cursor memory",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.29.66",
-   "evidence": "artifacts/parity-survey-61fc/w8/notes.md + artifacts/parity-survey-61fc/w8/pairs/ws2.png, artifacts/parity-survey-61fc/w8/pairs/ws3.png, artifacts/parity-survey-61fc/w8/pairs/win0-menu.png, artifacts/parity-survey-61fc/w8/pairs/win1-menu.png",
+   "evidence": "Paired re-trial 2026-12-01 (cf72-w24), reference 4cb22de, game 30261102_0, baseline profile; Kuluu minimal-ui 1280x720: Kuluu artifacts/live-cf72-w13/t1/u03-ws.png, u04-select.png (binary 43f6d172, main 00a6933d), artifacts/menus-cf72-w21/t3/g01.png, h01.png (binary 78630e20, 24b513f1), artifacts/menus-cf72-w22/t1/e01-reopen.png (binary b0ad31b9, cf72-w22) vs reference artifacts/parity-survey-61fc/w8/pairs/ws2.png, ws3.png, win0-menu.png, win1-menu.png. Owning Bead kuluu-next-zdd.29.66.",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu writes TP over the Target box, adds an Option F:Sort box, hides 'Select target of ability.', and does not reopen the battle menu on the last row."
+   "reason": "Rows and help text, the TP box above the Target box with no Option box, the 'Wasp Sting' / 'Select target of ability.' help bar during target selection, the battle menu reopening on Abilities with the Disengage arrow, and the Abilities list reopening on its last row now match. Differences inside tolerance: Kuluu chrome and fonts, Kuluu fixture characters and zone view."
   },
   {
    "family": "menus-level-2",
    "scenario": "Items Options box: focus, title and help per row",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-5wwh",
-   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-5wwh)",
-   "reason_class": "needs-fix",
-   "reason": "Reference Items Options box shows a frame title, button rows and per-row help; Kuluu draws frameless text rows that turn red when focused.",
+   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-5wwh) Re-trial 2026-12-01 (implement-cf72): Kuluu branch cf72-w27 0ca58ef0 (merged 542687c5), game 30261102_0, baseline menus, minimal-ui 30 FPS, Standard preset, Surveytwon Southern San d'Oria; artifacts/w27-5wwh itemsopt.png, magicopt.png, abopt.png against reference pairs/j1.png (pin 4cb22de baseline) and docs/items-auto-sort-observations.md.",
+   "reason": "Framed titled box with Auto, Manual, Recycle Bin. Focus on Auto shows the help title 'Auto-sort' and 'Automatically rearrange items.' as the reference does (docs/items-auto-sort-observations.md). Focus is the shared hand cursor and orange band.",
    "identity": "november"
   },
   {
    "family": "menus-level-2",
    "scenario": "Magic Options box: frame and rows",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-5wwh",
-   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-5wwh)",
-   "reason_class": "needs-fix",
-   "reason": "Reference Magic Options box has a frame and button rows (Auto, Manual); Kuluu draws plain text without a frame.",
+   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-5wwh) Re-trial 2026-12-01 (implement-cf72): Kuluu branch cf72-w27 0ca58ef0 (merged 542687c5), game 30261102_0, baseline menus, minimal-ui 30 FPS, Standard preset, Surveytwon Southern San d'Oria; artifacts/w27-5wwh itemsopt.png, magicopt.png, abopt.png against reference pairs/j1.png (pin 4cb22de baseline) and docs/items-auto-sort-observations.md.",
+   "reason": "Framed titled box with Auto and Manual and the '+ :Sort' hint in both; Auto help 'Automatically rearrange spells and songs by type.'. Row skin difference as decided on kuluu-next-zdd.32.",
    "identity": "november"
   },
   {
@@ -6704,11 +6696,10 @@
   {
    "family": "menus-level-2",
    "scenario": "Item menu rows for a field item",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.37",
-   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-zdd.37)",
-   "reason_class": "needs-fix",
-   "reason": "Reference Item menu for a field item shows Use and Drop only; Kuluu adds Put in Mog Case and Put in Mog Wardrobe (2 to 8) rows.",
+   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-zdd.37) Re-trial 2026-12-01 (implement-cf72): Kuluu cf72-w25 a6ed2257 (merged bd519ca9), sha256 d7ae233f, game 30261102_0, baseline menus, minimal-ui, Surveyfoun; artifacts/cf72-w25/w25-a1.png, w25-p1..p3.png.",
+   "reason": "Both show Use and Drop for an unequipped field item; an equipped item shows Use (w25-a1.png against ref-sh11).",
    "identity": "november"
   },
   {
@@ -6943,10 +6934,10 @@
    "family": "chat",
    "scenario": "Combat log colours for party members",
    "status": "different",
-   "bead": "kuluu-next-zdd.42",
-   "evidence": "artifacts/parity-survey-61fc/u1/notes.md (reference observer) and artifacts/parity-survey-20261111/sheets/r6.png and g1.png (Kuluu observer)",
+   "bead": "kuluu-next-zdd.108",
+   "evidence": "artifacts/parity-survey-61fc/u1/notes.md (reference observer) and artifacts/parity-survey-20261111/sheets/r6.png and g1.png (Kuluu observer) Re-trial 2026-12-01 implement-cf72-w38 (reference pin 4cb22de, game 30261102_0, baseline profile; Kuluu captures from main b8a44d2b binary a819c8ff, and worktree build of a401340f): artifacts/w34-zdd42/watcher-log.png and fighter-log-after-fix.png against artifacts/parity-survey-61fc/u1/pairs/c3-log.png and artifacts/parity-survey-20261111/sheets/r6.png. Observer hits white, mob hits pink, defeats pale yellow and cast start yellow agree. Reference 'casts Stone' result lines draw white/pink while Kuluu draws them yellow; member miss, critical, outsider lines and palette-edit restyle unpaired.",
    "reason_class": "needs-fix",
-   "reason": "The reference party observer renders cast starts yellow, party damage white, incoming damage pale pink, and defeats pale yellow. Kuluu's earlier party-observer capture drew all four lines yellow. The reciprocal u1 run also drew Kuluu's own lines yellow. Pair the same observer role and damage sources in the re-trial.",
+   "reason": "Observer hit, incoming hit and defeat colours and cast start now match. Still different: cast result lines, member miss, critical hit, outsider lines and palette-edit restyle (kuluu-next-zdd.108).",
    "identity": "november"
   },
   {
@@ -7073,10 +7064,10 @@
    "family": "chat",
    "scenario": "Chat log wrap, indent and line count during events",
    "status": "different",
-   "bead": "kuluu-next-zdd.43",
-   "evidence": "Survey trials ref-sh16 and nat-sh15, 2026-11-12, November build (kuluu-next-zdd.43)",
+   "bead": "kuluu-next-zdd.94",
+   "evidence": "Paired re-trial 2026-11-30 (cf72-w18), reference 4cb22de, game 30261102_0, baseline profile; Kuluu minimal-ui 30 FPS 1280x720: Kuluu artifacts/chat-cf72-w9/ (c2b-*, binary 285bcb34) vs reference artifacts/chat-cf72-w6/ref-ev2-*.png and ref-ev2-times.json (Home Point message, zone 230). Owning Bead kuluu-next-zdd.43 closed.",
    "reason_class": "needs-fix",
-   "reason": "During events the reference log shows up to nine lines, wraps after '...use a home point to' and indents continuation lines by one space; Kuluu shows four to five lines, wraps one word later and indents about two cells.",
+   "reason": "No continuation indent, the held two lines during the open event and the fade timing (two lines to +5.2 s, one to +10.2 s, hidden +11.2 s against 4.5, 9.5 and 10.5 s at 1 s capture resolution) match. Still different: Kuluu wraps one word later (after teleport to, text ends at x 1126 against 1092 of 1280). Tracked by kuluu-next-zdd.94. Home Point menu placement is tracked by kuluu-next-yxn4.55.",
    "identity": "november"
   },
   {
@@ -7200,11 +7191,10 @@
   {
    "family": "vendor",
    "scenario": "Current Gil box: coin icon and amount alignment",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.46",
-   "evidence": "Survey trials ref-sh20 and nat-sh20, 2026-11-13, November build (kuluu-next-zdd.46)",
-   "reason_class": "needs-fix",
-   "reason": "Reference Current Gil box has a gold coin icon after the label and the amount right-aligned in italics; Kuluu has no coin icon and left-aligns an upright amount (user report 2026-11-13).",
+   "evidence": "Survey trials ref-sh20 and nat-sh20, 2026-11-13, November build (kuluu-next-zdd.46) Re-trial 2026-12-01 (implement-cf72): Kuluu 09ea1d99 (merged cf8a41b0) sha256 e4855306, game 30261102_0, baseline, Cletae shop; artifacts/w32-zdd46/02.png against sheets/vv1_3.png (ref-sh20).",
+   "reason": "Both draw the white italic 'Current Gil' label with a gold coin after it and the amount right-aligned in italics on the second line, with thousands separators.",
    "identity": "november"
   },
   {
@@ -7267,11 +7257,10 @@
   {
    "family": "world-render",
    "scenario": "Zone-in at a below-ground position lands on the floor",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.33",
-   "evidence": "Survey trials ref-sh22, nat-sh22, ref-sh23 and nat-sh23, 2026-11-13; pairs f8-f15 and z2 (kuluu-next-f6s0.33)",
-   "reason_class": "needs-fix",
-   "reason": "After a GM move to Carpenters' Landing the reference draws the zone and stands on the ground; Kuluu draws a flat beige background and the self height rises without limit.",
+   "evidence": "Survey trials ref-sh22, nat-sh22, ref-sh23 and nat-sh23, 2026-11-13; pairs f8-f15 and z2 (kuluu-next-f6s0.33) Re-trial 2026-12-01 (implement-cf72): Kuluu 7bd319c2 plus test 524a0677, game 30261102_0, minimal-ui, '!pos -181 1 -131.6 2'; artifacts/w40/t33a (01-03.png, q1-q3.json) against pairs f8-f15 and z2.",
+   "reason": "After the GM move to Carpenters' Landing both clients draw terrain, sky and water and stand on the ground. Kuluu holds the seed height until collision loads, then settles at z -1.95; the reference settled at -1.2 at a slightly different x in the older pair.",
    "identity": "november"
   },
   {
@@ -7303,11 +7292,10 @@
   {
    "family": "world-render",
    "scenario": "Zeruhn Mines floor tone at (H-11)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.34",
-   "evidence": "Survey trials ref-sh23 and nat-sh23, 2026-11-13, November build, Zeruhn Mines; pairs m2 and m5 (kuluu-next-f6s0.34)",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws a raised floor area in Zeruhn Mines bright orange; the reference draws the same surface dark brown.",
+   "evidence": "Survey trials ref-sh23 and nat-sh23, 2026-11-13, November build, Zeruhn Mines; pairs m2 and m5 (kuluu-next-f6s0.34) Re-trial 2026-12-01 (implement-cf72): Kuluu main 7bd319c2, game 30261102_0, minimal-ui and empty-HOME saved profile, zone 172 pos (-88.42, 6.95, -347.63) rot 131; artifacts/w40/t34a, t34b (current) and t34c (5bc3e44c, orange) against ref-sh23/m2.png.",
+   "reason": "At the same Zeruhn Mines pose both clients draw the raised floor area dark brown like the surrounding rock. The orange patch is present in a Nov 13 build (5bc3e44c) and gone on current main; the fixing commit is not bisected.",
    "identity": "november"
   },
   {
@@ -7634,11 +7622,10 @@
   {
    "family": "mog-house",
    "scenario": "Items list as a visitor in another Mog House: one list, no container tabs",
-   "status": "different",
-   "bead": "kuluu-next-zdd.37",
-   "evidence": "Survey trials ref-sh37 and nat-sh37, 2026-11-13, November build, Kuluu build ff679b40, Mog House 1F; pair mh4 (kuluu-next-zdd.37); visitor state (moghouse staged to another id)",
-   "reason_class": "needs-fix",
-   "reason": "As a visitor in another Mog House the reference Items list is one list with no container tabs; Kuluu draws a tab grid (Inv, Safe, Case, Wdr1-8, Temp) and ten 'Put in Mog ...' rows.",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.101",
+   "evidence": "Survey trials ref-sh37 and nat-sh37, 2026-11-13, November build, Kuluu build ff679b40, Mog House 1F; pair mh4 (kuluu-next-zdd.37); visitor state (moghouse staged to another id) Re-trial 2026-12-01 (implement-cf72): Kuluu cf72-w25 a6ed2257 (merged bd519ca9), sha256 d7ae233f, game 30261102_0, baseline menus, minimal-ui, Surveyfoun; artifacts/cf72-w25/w25-a1.png, w25-p1..p3.png. Re-trial 2026-12-01 (implement-cf72): Kuluu ad7922e2 sha256 efca03bd, game 30261102_0, baseline, Surveynat staged as visitor (moghouse 9, zone 230, restored); artifacts/w31-items-20261201/w31-h.png, w31-i.png against ref-sh37/mh4.png.",
+   "reason": "As a visitor both show one Items list with no container tabs and no second pane; Kuluu's Item box offers Use and Drop as the reference does (zdd.37).",
    "identity": "november"
   },
   {
@@ -9345,21 +9332,20 @@
   {
    "family": "items",
    "scenario": "Augment badge and continuation page in the item description",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.56",
-   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p74-augdesc-crop.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows Aug and Ex badges and a page triangle; Kuluu shows none.",
+   "evidence": "artifacts/parity-survey-61fc/w3/pairs/p74-augdesc-crop.png Re-trial 2026-12-01 (implement-cf72): Kuluu cf72-w25 a6ed2257 (merged bd519ca9), sha256 d7ae233f, game 30261102_0, baseline menus, minimal-ui, Surveyfoun; artifacts/cf72-w25/w25-a1.png, w25-p1..p3.png.",
+   "reason": "Both show the pink Aug and green Ex badges at the upper right and the continuation triangle at the lower right on page 1 (w25-p1.png against aug-pages.png).",
    "identity": "november"
   },
   {
    "family": "items",
    "scenario": "Augment line text on the description page 2",
-   "status": "missing",
-   "bead": "kuluu-next-zdd.56",
-   "evidence": "artifacts/parity-survey-61fc/w5/pairs/aug-pages.png",
+   "status": "different",
+   "bead": "kuluu-next-zdd.100",
+   "evidence": "artifacts/parity-survey-61fc/w5/pairs/aug-pages.png Re-trial 2026-12-01 (implement-cf72): Kuluu cf72-w25 a6ed2257 (merged bd519ca9), sha256 d7ae233f, game 30261102_0, baseline menus, minimal-ui, Surveyfoun; artifacts/cf72-w25/w25-a1.png, w25-p1..p3.png.",
    "reason_class": "needs-fix",
-   "reason": "Reference numpad - shows page 2 with HP+11 MP+16 Accuracy+4; Kuluu has no page 2 or augment text.",
+   "reason": "Numpad - opens page 2 with 'HP+11 MP+16 Accuracy+4' under the name and slot lines, and the next press returns, as in the reference. Kuluu draws the augment line white; the reference draws it pale yellow (kuluu-next-zdd.100).",
    "identity": "november"
   },
   {
@@ -9592,11 +9578,11 @@
   {
    "family": "jobs",
    "scenario": "Puppetmaster: Equipment > Automaton attachment screen",
-   "status": "missing",
-   "bead": "kuluu-next-zdd.57",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/p4.png, artifacts/parity-survey-61fc/w4/pairs/p5.png",
+   "status": "different",
+   "bead": "kuluu-next-zdd.103",
+   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/p4.png, artifacts/parity-survey-61fc/w4/pairs/p5.png; Re-trial 2026-12-01 implement-cf72-w29: reference 4cb22de, game 30261102_0, baseline profile; Kuluu main at merge c1e98254 chain. Kuluu artifacts/cf72-w28/kuluu/ vs reference artifacts/cf72-w28/ref/.",
    "reason_class": "needs-fix",
-   "reason": "Kuluu has no Master/Automaton choice and no automaton equipment screen.",
+   "reason": "Master/Automaton choice and automaton screen exist, but attachment equip, remove, Remove All and Element filter are not live-verified, and a leftover empty frame, an extra 'Equipment' frame title and a 9-row head list (reference 10) remain.",
    "identity": "november"
   },
   {
@@ -9621,11 +9607,10 @@
   {
    "family": "jobs",
    "scenario": "Puppetmaster: Job Abil list order",
-   "status": "different",
-   "bead": "kuluu-next-zdd.29.64",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/p3.png",
-   "reason_class": "needs-fix",
-   "reason": "The recorded reference order differs from Kuluu’s level order. Ability-ID ordering is a hypothesis until another fixture distinguishes it from data-defined ordering.",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.97",
+   "evidence": "Paired re-trial 2026-12-01 (cf72-w24), reference 4cb22de, game 30261102_0, baseline profile; Kuluu minimal-ui 1280x720: Kuluu artifacts/live-cf72-w19/c3/t/pup1.png (binary 9310bb3f, main fcccfa3d, PUP99/WHM49, Surveytwon) vs reference artifacts/parity-survey-61fc/w4/pairs/p3.png (top half). Owning Bead kuluu-next-zdd.97.",
+   "reason": "Order matches the reference exactly: Divine Seal, Overdrive, Activate, Repair, Tactical Switch, Cooldown, Deus Ex Automata, Maintenance, Heady Artifice (ability-id order). The old Kuluu level order in p3.png bottom no longer applies. Late-learn ordering fix 24b513f1 keeps id order (artifacts/menus-cf72-w21/t2, unit test). Within tolerance: blank Heady Artifice icon.",
    "identity": "november"
   },
   {
@@ -9641,11 +9626,10 @@
   {
    "family": "jobs",
    "scenario": "Phantom Roll: rolls grouped under a Phantom Roll submenu in Abilities > Job Abil",
-   "status": "different",
-   "bead": "kuluu-next-zdd.29.64",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/r1.png, artifacts/parity-survey-61fc/w4/pairs/r2.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu lists rolls at the top level instead of the Phantom Roll submenu.",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.97",
+   "evidence": "Paired re-trial 2026-12-01 (cf72-w24), reference 4cb22de, game 30261102_0, baseline profile; Kuluu minimal-ui 1280x720: Kuluu artifacts/live-cf72-w19/c3/t/pr1.png (binary 9310bb3f, main fcccfa3d, COR99/BLM49) vs reference artifacts/parity-survey-61fc/w4/pairs/r2.png (also r1.png) and artifacts/parity-survey-20261111/pairs/cor-h.png, cor-i.png. Owning Bead kuluu-next-zdd.97.",
+   "reason": "Rolls sit under a Phantom Roll group row; the child lists Chaos Roll, Corsair's Roll with the help 'Enhances attacks and ranged attacks for party members within area of effect. Lucky Number: 4. Unlucky Number: 8.' and the Option box as in the reference. Quick Draw child is covered by kuluu-next-zdd.97 only as a Kuluu frame (qd1.png); no reference frame exists.",
    "identity": "november"
   },
   {
@@ -9686,11 +9670,10 @@
   {
    "family": "jobs",
    "scenario": "Scholar: Stratagems submenu in Abilities > Job Abil",
-   "status": "different",
-   "bead": "kuluu-next-zdd.29.64",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/s3.png, artifacts/parity-survey-61fc/w4/pairs/s4.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu lists stratagems at the top level.",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.97",
+   "evidence": "Paired re-trial 2026-12-01 (cf72-w24), reference 4cb22de, game 30261102_0, baseline profile; Kuluu minimal-ui 1280x720: Kuluu artifacts/live-cf72-w19/c3/t/sch2.png, sch3.png (binary 9310bb3f, main fcccfa3d, SCH99/WHM49) and artifacts/menus-cf72-w21/t2/a05.png, d01.png (binary 78630e20) vs reference artifacts/parity-survey-61fc/w4/pairs/s3.png, s4.png. Owning Bead kuluu-next-zdd.97.",
+   "reason": "Root list (Divine Seal, Tabula Rasa, Light Arts, Dark Arts, Modus Veritas, Stratagems, Sublimation, Libra, Caper Emissarius) and the Stratagems child (Penury, Celerity, Rapture, Accession, id order, same help) match. Addendum: White and Perpetuance were not learned on the Kuluu fixture, so those two child rows are unobserved on Kuluu.",
    "identity": "november"
   },
   {
@@ -10274,11 +10257,11 @@
    "family": "content",
    "scenario": "Synergy furnace: continuation lines of synergy event text are not indented",
    "status": "different",
-   "bead": "kuluu-next-zdd.43",
+   "bead": "kuluu-next-zdd.98",
    "evidence": "artifacts/parity-survey-61fc/w16/notes.md + artifacts/parity-survey-61fc/w16/pairs/sy2-crop.png artifacts/parity-survey-61fc/w16/pairs/so2.png artifacts/parity-survey-61fc/w16/pairs/sv1-crop.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Kuluu indents second lines ('  Objective:', '  Cost:', '  Impurity ratio:'); the reference does not."
+   "reason": "Kuluu indents second lines ('  Objective:', '  Cost:', '  Impurity ratio:'); the reference does not. Re-trial 2026-11-30 (cf72-w18): the indent fix landed (kuluu-next-zdd.43) and Home Point event text matches, but no Kuluu Synergy frame exists; capture tracked by kuluu-next-zdd.98."
   },
   {
    "family": "content",
@@ -10532,10 +10515,10 @@
    "family": "craft",
    "scenario": "Crafting skill-up line (\"<name>'s woodworking skill rises 0.1 points.\") and result line",
    "status": "different",
-   "bead": "kuluu-next-zdd.23.5.3",
-   "evidence": "Paired re-trial 2026-11-30, reference build/reference-november pin 4cb22de baseline profile (launch baseline-o6o6td7q), Kuluu target/verify-3cb8-synth sha256 6f0643f2 baseline menus minimal-ui 30 FPS, game 30261102_0, Shadecheck/Shadenative side by side in Bastok Mines with the same staged items (comment on kuluu-next-zdd.23.5); ref chatlog seq 6-7 and 23-24, kul k57b",
+   "bead": "kuluu-next-ynvc",
+   "evidence": "Paired re-trial 2026-11-30, reference build/reference-november pin 4cb22de baseline profile (launch baseline-o6o6td7q), Kuluu target/verify-3cb8-synth sha256 6f0643f2 baseline menus minimal-ui 30 FPS, game 30261102_0, Shadecheck/Shadenative side by side in Bastok Mines with the same staged items (comment on kuluu-next-zdd.23.5); ref chatlog seq 6-7 and 23-24, kul k57b Re-trial 2026-12-01 (implement-cf72): Kuluu binary 43f6d172 (main 00a6933d, includes 237256dc and 489b1f0a), baseline menus, game 30261102_0, Surveynat Bastok Mines; artifacts/live-cf72-w13/t3/n-1.png and synthesis-opcodes.txt against reference rule in artifacts/synthesis-cf72/notes.md (w4, pin 4cb22de baseline).",
    "reason_class": "needs-fix",
-   "reason": "Reference prints the skill line before a success line and after a failure line; Kuluu always prints it after. Kuluu draws it bright yellow (255,255,51) with 'Woodworking'; the reference uses pale yellow (255,255,222) and 'woodworking' (kuluu-next-ynvc).",
+   "reason": "Order now matches: skill line before a success line (live, t3/n-1.png) and after a failure line (unit test a_failure_prints_before_a_later_line). Kuluu still draws the line bright yellow (255,255,51) with 'Woodworking'; the reference uses pale yellow (255,255,222) and 'woodworking' (kuluu-next-ynvc).",
    "identity": "november"
   },
   {
@@ -10641,7 +10624,7 @@
    "family": "help-desk",
    "scenario": "Cancel New Adventurer Status confirmation",
    "status": "missing",
-   "bead": "kuluu-next-p67v",
+   "bead": "kuluu-next-zdd.106",
    "evidence": "artifacts/parity-survey-61fc/w11/notes.md and ref1/m07.png; historical Kuluu Help Desk trial artifacts/parity-survey-20261111/pairs/r18-cfg.png",
    "reason_class": "needs-fix",
    "reason": "The reference opens a confirmation defaulting to No and dims the row after Yes. The historical Kuluu Help Desk Config entry did nothing; a current paired control remains required.",
@@ -11366,30 +11349,27 @@
   {
    "family": "communication",
    "scenario": "Friend List > To List empty state ('No friends registered.')",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-gw6l",
-   "evidence": "ref-sh95 pairs/fl-ref3.png; artifacts/parity-survey-61fc/g1/{ref2/cq2r,nat2/cq2n}.png",
-   "reason_class": "needs-fix",
+   "evidence": "ref-sh95 pairs/fl-ref3.png; artifacts/parity-survey-61fc/g1/{ref2/cq2r,nat2/cq2n}.png; Re-trial 2026-12-01 implement-cf72-w29: reference 4cb22de, game 30261102_0, baseline profile; Kuluu main at merge c1e98254 chain. Kuluu artifacts/gw6l-w26/{k-all,k2-seq,k3-seq}.png vs reference artifacts/communications-568a/friend-list{,-empty,-messages,-online}.png and artifacts/gw6l-w26/ref-*.png, q-*.png. Same rows, order, texts and columns; chooser Online/Away/Invisible with marker; Kuluu circle icons and asterisk and a wider pane are remaster presentation within tolerance. Populated lists and server replies are not part of this row (kuluu-next-zdd.102).",
    "reason": "The reference Handle window showed the FFXI ID header and “No friends registered.” Kuluu’s Communication menu omitted the Friend List entry.",
    "identity": "november"
   },
   {
    "family": "communication",
    "scenario": "Friend List > Messages list header",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-gw6l",
-   "evidence": "ref-sh95 pairs/fl-ref3.png; artifacts/parity-survey-61fc/g1/{ref2/cq2r,nat2/cq2n}.png",
-   "reason_class": "needs-fix",
+   "evidence": "ref-sh95 pairs/fl-ref3.png; artifacts/parity-survey-61fc/g1/{ref2/cq2r,nat2/cq2n}.png; Re-trial 2026-12-01 implement-cf72-w29: reference 4cb22de, game 30261102_0, baseline profile; Kuluu main at merge c1e98254 chain. Kuluu artifacts/gw6l-w26/{k-all,k2-seq,k3-seq}.png vs reference artifacts/communications-568a/friend-list{,-empty,-messages,-online}.png and artifacts/gw6l-w26/ref-*.png, q-*.png. Same rows, order, texts and columns; chooser Online/Away/Invisible with marker; Kuluu circle icons and asterisk and a wider pane are remaster presentation within tolerance. Populated lists and server replies are not part of this row (kuluu-next-zdd.102).",
    "reason": "The reference Messages window showed From, To, Type and Date above the empty list. Kuluu’s Communication menu omitted the Friend List entry.",
    "identity": "november"
   },
   {
    "family": "communication",
    "scenario": "Friend List > Online Stat. chooser (Online, Away, Invisible)",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-gw6l",
-   "evidence": "ref-sh95 pairs/fl-g.png; artifacts/parity-survey-61fc/g1/{ref2/cq2r,nat2/cq2n}.png",
-   "reason_class": "needs-fix",
+   "evidence": "ref-sh95 pairs/fl-g.png; artifacts/parity-survey-61fc/g1/{ref2/cq2r,nat2/cq2n}.png; Re-trial 2026-12-01 implement-cf72-w29: reference 4cb22de, game 30261102_0, baseline profile; Kuluu main at merge c1e98254 chain. Kuluu artifacts/gw6l-w26/{k-all,k2-seq,k3-seq}.png vs reference artifacts/communications-568a/friend-list{,-empty,-messages,-online}.png and artifacts/gw6l-w26/ref-*.png, q-*.png. Same rows, order, texts and columns; chooser Online/Away/Invisible with marker; Kuluu circle icons and asterisk and a wider pane are remaster presentation within tolerance. Populated lists and server replies are not part of this row (kuluu-next-zdd.102).",
    "reason": "The reference showed Online, Away and Invisible with a star under the current choice. Kuluu’s Communication menu omitted the Friend List entry.",
    "identity": "november"
   },
@@ -11482,22 +11462,20 @@
   {
    "family": "jobs",
    "scenario": "Job Abilities list: Phantom Roll and Quick Draw are submenus",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.29.64",
-   "evidence": "ref-sh105/nat-sh105 pairs/cor-h.png, cor-i.png; populated fixture artifacts/parity-survey-61fc/w4/notes.md and pairs/r1.png, r2.png, r2n.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference groups Phantom Roll and Quick Draw as submenus in Job Abil.; Kuluu flattens the grouped abilities into the top list.",
+   "evidence": "Paired re-trial 2026-11-30 (cf72-w18), reference 4cb22de, game 30261102_0, baseline profile; Kuluu minimal-ui 30 FPS 1280x720: Kuluu artifacts/menus-cf72-w14/t1/j1.png, j2.png (binary 2cfd3fb2, COR99/BLM49, Surveytwon) vs reference artifacts/parity-survey-20261111/pairs/cor-h.png, cor-i.png (ref-sh105, COR99/WHM49). Owning Bead kuluu-next-zdd.29.64.",
+   "reason": "Top list order and the Phantom Roll and Quick Draw group rows match, and the empty Phantom Roll child shows No abilities available. with an empty help bar as in the reference. Differences inside tolerance: Elemental Seal row from the BLM subjob (reference used WHM), blank Cutting Cards icon. Populated child lists are unobserved on Kuluu (kuluu-next-zdd.97).",
    "identity": "november"
   },
   {
    "family": "chat",
    "scenario": "Failed typed command echoes the line before the error",
-   "status": "different",
-   "bead": "kuluu-next-zdd.29.64",
-   "evidence": "artifacts/parity-survey-20261111/pairs/cor-a.png",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.97",
+   "evidence": "Paired re-trial 2026-12-01 (cf72-w24), reference 4cb22de, game 30261102_0, baseline profile; Kuluu minimal-ui 1280x720: Kuluu artifacts/live-cf72-w19/c3/t/f1.png (binary 9310bb3f, main fcccfa3d) vs reference artifacts/parity-survey-20261111/pairs/cor-a.png. Owning Bead kuluu-next-zdd.97.",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference echoes the failed typed command line before the error line; Kuluu prints only the error line."
+   "reason": "Typing /ja \"Corsair's Roll\" <me> without the ability prints '>> /ja \"Corsair's Roll\" <me>' then '...A command error occurred.' in both clients, same order and text. Within tolerance: Kuluu log window shows more history lines than the reference crop."
   },
   {
    "family": "jobs",
@@ -11726,12 +11704,11 @@
   {
    "family": "communication",
    "scenario": "/sea all and /sea <job> <level range>: result line and Search Results window",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.52",
-   "evidence": "Paired 2026-11-30 (same minute, Southern San d'Oria): reference build/reference-november pin 4cb22de1, game 30261102_0, baseline manifest baseline-o_w_6hvj, observer Surveytwor; Kuluu 39fd38ed in target/verify-3cb8-fnn6 sha256 cb88ddebc9f78ee3, baseline menu, minimal-ui, observer Surveytwon; anonymous Surveythrn in zone, Shadecheck (no support job) in La Theine. Frames artifacts/implement-3cb8-w31/zdd52b/",
+   "evidence": "Paired 2026-11-30 (same minute, Southern San d'Oria): reference build/reference-november pin 4cb22de1, game 30261102_0, baseline manifest baseline-o_w_6hvj, observer Surveytwor; Kuluu 39fd38ed in target/verify-3cb8-fnn6 sha256 cb88ddebc9f78ee3, baseline menu, minimal-ui, observer Surveytwon; anonymous Surveythrn in zone, Shadecheck (no support job) in La Theine. Frames artifacts/implement-3cb8-w31/zdd52b/ Re-trial 2026-12-01 (implement-cf72) from the w37 pair on one build: Kuluu d7f01dc2 sha256 16bcd9f6, reference pin 4cb22de baseline, game 30261102_0, Surveythrr vs Surveythrn anonymous in Beaucedine Glacier with every zone visited; artifacts/search-w37 (full-sheet, pair-*.png), docs/search-region-table-observations-20261201.json.",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "/sea all matches: same 8 rows, order, remote zones and 'all known areas' line (r-19 vs k-19). Job and level filters print '/search: not supported yet' in Kuluu."
+   "reason": "'/sea all', '/sea whm 40-60', '/sea sch 90-99', '/sea smn 90-99' and '/sea 99' agree on window, count and log line in both clients (pair-*.png)."
   },
   {
    "family": "communication",
@@ -11746,11 +11723,10 @@
   {
    "family": "communication",
    "scenario": "Communication submenu: rows (the reference has only Friend List and Emote List)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-gw6l",
-   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-16); ref2/cq2r.png; nat2/cq2n.png; November Kuluu recheck artifacts/communications-568a/kuluu-communication.png; earlier October trial kuluu-next-27cp",
+   "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-16); ref2/cq2r.png; nat2/cq2n.png; November Kuluu recheck artifacts/communications-568a/kuluu-communication.png; earlier October trial kuluu-next-27cp; Re-trial 2026-12-01 implement-cf72-w29: reference 4cb22de, game 30261102_0, baseline profile; Kuluu main at merge c1e98254 chain. Kuluu artifacts/gw6l-w26/{k-all,k2-seq,k3-seq}.png vs reference artifacts/communications-568a/friend-list{,-empty,-messages,-online}.png and artifacts/gw6l-w26/ref-*.png, q-*.png. Same rows, order, texts and columns; chooser Online/Away/Invisible with marker; Kuluu circle icons and asterisk and a wider pane are remaster presentation within tolerance. Populated lists and server replies are not part of this row (kuluu-next-zdd.102).",
    "identity": "november",
-   "reason_class": "needs-fix",
    "reason": "Reference Communication lists Friend List and Emote List only (no other rows exist); Kuluu lists only Emote List."
   },
   {
@@ -12089,11 +12065,10 @@
   {
    "family": "config",
    "scenario": "Config > Mouse/Cam.: Screen Edge Panning ON/OFF behavior",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.21",
-   "evidence": "docs/screen-edge-panning-prerequisites-observations.json and artifacts/edge-focus-20261123/boundary-summary.json; Kuluu artifacts/edge-kuluu-20261123/{off,on}-cases.json and corresponding held frames.",
-   "reason_class": "needs-fix",
-   "reason": "With Full keyboard and the setting ON, the reference rotates or tilts the camera at all four window edges. Kuluu's landmark stays still in the recorded edge holds. Both stay still with OFF. Kuluu accepted cursor input and a separate right-button drag moved its camera; internal edge admission was not observed.",
+   "evidence": "docs/screen-edge-panning-prerequisites-observations.json and artifacts/edge-focus-20261123/boundary-summary.json; Kuluu artifacts/edge-kuluu-20261123/{off,on}-cases.json and corresponding held frames. Re-trial 2026-12-01 (implement-cf72): Kuluu main with bc2aa09a (includes ba1a041e), 1280x720 Minimum 30 FPS, Type 1, Edge Panning ON; artifacts/w41/edge-rates.json against the lg9.10 constants and docs/screen-edge-panning-prerequisites-observations.json.",
+   "reason": "With Full keyboard and the setting ON both clients rotate at the left and right edges and tilt at the top and bottom; Kuluu's yaw rate is ±1.675 rad/s, the recorded reference constant (0.0279245 rad/tick × 60), with the same polarity. Pitch rates and focus-return resume are not yet paired (kuluu-next-vxne.33).",
    "identity": "november"
   },
   {
@@ -12208,22 +12183,20 @@
   {
    "family": "menus-level-2",
    "scenario": "Magic and Items Options chrome: Sort hint and button rows",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-5wwh",
-   "evidence": "artifacts/parity-survey-61fc/g3/ref1/mgw1.png; pairs/ng4_*.png",
+   "evidence": "artifacts/parity-survey-61fc/g3/ref1/mgw1.png; pairs/ng4_*.png Re-trial 2026-12-01 (implement-cf72): Kuluu branch cf72-w27 0ca58ef0 (merged 542687c5), game 30261102_0, baseline menus, minimal-ui 30 FPS, Standard preset, Surveytwon Southern San d'Oria; artifacts/w27-5wwh itemsopt.png, magicopt.png, abopt.png against reference pairs/j1.png (pin 4cb22de baseline) and docs/items-auto-sort-observations.md.",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu shows the bound key F:Sort and plain text (matches the existing 98ra finding)."
+   "reason": "Kuluu now prints the keypad plus as '+ :Sort' like the reference, with the same framed rows; pill versus flat row skin is the zdd.32 shared-styling decision."
   },
   {
    "family": "menus-level-2",
    "scenario": "Magic Auto sort opens Sort list? with No focused, and Yes applies the sort",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.29.69",
    "identity": "november",
-   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h03-magic-auto-sort",
-   "reason": "Reference: Auto-sort > 'Sort list?' Yes re-sorts White Magic by type and returns to the Magic List. Kuluu: the confirm opens with Yes selectable; Enter on Yes leaves 'Sort list?' open, the list keeps Raise first and No returns to Auto-sort.",
-   "reason_class": "needs-fix"
+   "evidence": "Paired re-trial 2026-12-01 (cf72-w24), reference 4cb22de, game 30261102_0, baseline profile; Kuluu minimal-ui 1280x720: Kuluu artifacts/menus-cf72-w17/t2/b03-confirm.png, b05-after-yes.png, c01-confirm2.png, c02-no.png (binary 7541a733, cf72-w17 46f284ff, WHM99/BLM49, Shadenative) vs reference artifacts/survey-8409-h/ref/m17-auto-applied.png, m20-sorted.png, m22-ref-sorted-p2.png (docs/job-solo-gm-paired-observations-20261128.json case h03-magic-auto-sort). Owning Bead kuluu-next-zdd.29.69.",
+   "reason": "Auto-sort opens 'Sort list?' with No focused; Yes closes the confirm and returns to the Magic List re-sorted by type (Cure, Cure II, Cure III ... Curaga); No returns unchanged. Not covered by this row: where rank-0 spells (Paralyga, Slowga, Hastega, Silencega) sort is unobserved in the reference and tracked by kuluu-next-zdd.29.72; Kuluu shows the placeholder help 'Magic Help Message.' on Paralyga."
   },
   {
    "family": "menus-level-2",
@@ -15479,12 +15452,11 @@
   {
    "family": "config",
    "scenario": "Config > Global: Auto-Disconnect 10 minutes warns at 60 seconds remaining, then disconnects and ends the game",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-vxne.28",
-   "evidence": "docs/config-client-local-paired-observations-20261128.json case auto-disconnect; frames artifacts/survey-8409-c/ref1 and k1 (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "evidence": "Paired re-trial 2026-12-01 (cf72-w24), reference 4cb22de, game 30261102_0, baseline profile; Kuluu minimal-ui 1280x720: Kuluu artifacts/autodc-cf72-w20/tools/c1/ (y603.png, y540.png, log-warn.png, client-exit.json exit 0, identity.json binary 481c5070 on fcccfa3d plus uncommitted dialog change, value set through Config > Global) vs reference artifacts/survey-8409-c/ref1/ad-r549.png, ad-r570.png, ad-r592.png, ad-r-final.png and docs/config-client-local-paired-observations-20261128.json case auto-disconnect. Owning Bead kuluu-next-vxne.28.",
    "identity": "november",
-   "reason": "Reference logs 'Auto-disconnect in 60 seconds.' at about 9 idle minutes, 'Executing auto-disconnect.' at about 10, then shows the ending dialog and exits with code 0. Kuluu stays in zone with no warning after 13.5 idle minutes.",
-   "reason_class": "needs-fix"
+   "reason": "Warning at 60 s remaining, 'Executing auto-disconnect.' line, then the ending dialog over the live world and HUD with the same text and an OK button, exit code 0 and cleared session all match in timing and order. Within tolerance: Kuluu centres its OK button without the arrow, the reference right-aligns it. The warning line was not visible in a frame on either side (log window hidden when idle); timing rests on the w20 event log. Reset inputs and OFF stay unobserved (kuluu-next-vxne.9.5)."
   },
   {
    "family": "macros",
@@ -15529,12 +15501,11 @@
   {
    "family": "communication",
    "scenario": "/anon on: Search Results list the player as '[ / ]' with a '?' icon, and job searches exclude the player",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.52",
-   "evidence": "Paired 2026-11-30 (same minute, Southern San d'Oria): reference build/reference-november pin 4cb22de1, game 30261102_0, baseline manifest baseline-o_w_6hvj, observer Surveytwor; Kuluu 39fd38ed in target/verify-3cb8-fnn6 sha256 cb88ddebc9f78ee3, baseline menu, minimal-ui, observer Surveytwon; anonymous Surveythrn in zone, Shadecheck (no support job) in La Theine. Frames artifacts/implement-3cb8-w31/zdd52b/",
+   "evidence": "Paired 2026-11-30 (same minute, Southern San d'Oria): reference build/reference-november pin 4cb22de1, game 30261102_0, baseline manifest baseline-o_w_6hvj, observer Surveytwor; Kuluu 39fd38ed in target/verify-3cb8-fnn6 sha256 cb88ddebc9f78ee3, baseline menu, minimal-ui, observer Surveytwon; anonymous Surveythrn in zone, Shadecheck (no support job) in La Theine. Frames artifacts/implement-3cb8-w31/zdd52b/ Re-trial 2026-12-01 (implement-cf72) from the w37 pair on one build: Kuluu d7f01dc2 sha256 16bcd9f6, reference pin 4cb22de baseline, game 30261102_0, Surveythrr vs Surveythrn anonymous in Beaucedine Glacier with every zone visited; artifacts/search-w37 (full-sheet, pair-*.png), docs/search-region-table-observations-20261201.json.",
    "identity": "november",
-   "reason": "The anonymous row form matches ('?' icon, empty brackets). Job searches are not implemented in Kuluu, so the exclusion is untested.",
-   "reason_class": "needs-fix"
+   "reason": "The anonymous row form matches, and job and level searches exclude anonymous players in both clients (pair-whm.png: 0 people found in both)."
   },
   {
    "family": "communication",
@@ -15704,12 +15675,11 @@
   {
    "family": "communication",
    "scenario": "/sea <job> <level range> lists only matching non-anonymous players",
-   "status": "missing",
-   "bead": "kuluu-next-zdd.52",
-   "evidence": "docs/two-client-social-paired-observations-20261128.json case search; frames artifacts/survey-8409-e/cases/sea-r-job, sea-k-job (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "status": "unverified",
+   "bead": "kuluu-next-zdd.110",
+   "evidence": "docs/two-client-social-paired-observations-20261128.json case search; frames artifacts/survey-8409-e/cases/sea-r-job, sea-k-job (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28) Re-trial 2026-12-01 (implement-cf72) from the w37 pair on one build: Kuluu d7f01dc2 sha256 16bcd9f6, reference pin 4cb22de baseline, game 30261102_0, Surveythrr vs Surveythrn anonymous in Beaucedine Glacier with every zone visited; artifacts/search-w37 (full-sheet, pair-*.png), docs/search-region-table-observations-20261201.json.",
    "identity": "november",
-   "reason": "Reference '/sea whm 90-99' prints 'Search result: 2 people found in this area.' and lists two WHM99 rows. Kuluu prints '/search: not supported yet'.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu now sends the job and level filter and lists the answer; both clients agree on the anonymous zero-result case. Shown (non-anonymous) rows were not paired (kuluu-next-zdd.110)."
   },
   {
    "family": "chat",
@@ -15752,12 +15722,11 @@
   {
    "family": "menus-level-2",
    "scenario": "Abilities Options: Sort box with Auto/Manual and Manual move of a job ability",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.29.70",
-   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h04-ability-sort",
+   "evidence": "Paired re-trial 2026-11-30 (cf72-w18), reference 4cb22de, game 30261102_0, baseline profile; Kuluu minimal-ui 30 FPS 1280x720: Kuluu artifacts/live-cf72-w13/t1/h02-opt.png, i03-picked.png, i05-moved.png (binary 43f6d172, WAR99/MNK49) vs reference artifacts/survey-8409-h/ref/m05-sortopen.png, m07-boost-picked.png, m08-boost-moved.png (docs/job-solo-gm-paired-observations-20261128.json h04-ability-sort). Owning Bead kuluu-next-zdd.29.70.",
    "identity": "november",
-   "reason": "Reference: Num+ in Job Abilities opens Options with Sort Auto/Manual; Manual moves Boost above Mighty Strikes. Kuluu: Num+ opens nothing. Kuluu default order also started with Boost (unqualified).",
-   "reason_class": "needs-fix"
+   "reason": "Num+ opens the Option box with Manual Sort (help Manually rearrange abilities.), Manual then pick then destination moves the ability to the top with help Select an ability to move. The reference Job Abil. Option box has no Auto row, so Auto is moot. Default list content differs by job fixture and is tracked by kuluu-next-zdd.29.71. Persistence across relog is unobserved."
   },
   {
    "family": "combat",
@@ -15890,12 +15859,11 @@
   {
    "family": "jobs",
    "scenario": "Puppetmaster: Master/Automaton choice and automaton head/frame elemental capacity",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.57",
-   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h14-pup-automaton",
+   "evidence": "docs/job-solo-gm-paired-observations-20261128.json case h14-pup-automaton; Re-trial 2026-12-01 implement-cf72-w29: reference 4cb22de, game 30261102_0, baseline profile; Kuluu main at merge c1e98254 chain. Kuluu artifacts/cf72-w28/kuluu/{k3,k5,k6}.png vs reference artifacts/cf72-w28/ref/{r4,r5}.png: Master/Automaton choice with reference help, status values, capacity 0/5 to 0/6 with Valoredge Head and Melee 388 to 404 match. Chrome leftovers tracked in kuluu-next-zdd.103.",
    "identity": "november",
-   "reason": "Reference Equipment offers Master/Automaton; the Automaton screen changes elemental capacity 0/5 to 0/6 with Valoredge Head. Kuluu has no Master/Automaton choice.",
-   "reason_class": "needs-fix"
+   "reason": "Reference Equipment offers Master/Automaton; the Automaton screen changes elemental capacity 0/5 to 0/6 with Valoredge Head. Kuluu has no Master/Automaton choice."
   },
   {
    "family": "pets",
@@ -16818,12 +16786,11 @@
   {
    "family": "hud",
    "scenario": "Region Info > Conquest in Lower Jeuno: nation crest marker",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.23.11",
-   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-w-region",
+   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-w-region Re-trial 2026-12-01 implement-cf72-w38 (reference pin 4cb22de, game 30261102_0, baseline profile; Kuluu captures from main b8a44d2b binary a819c8ff, and worktree build of a401340f): artifacts/landed-cf72/s1/rm1.png shows a Jeuno crest marker (white frame, Kuluu-owned glyph) at the same place as the reference crest in artifacts/w35-pair/ref1/rm-b.png; no plain square remains. Glyph art differs, counted as remaster presentation. The purple versus white region label is tracked in kuluu-next-zdd.87, not this row.",
    "identity": "november",
-   "reason": "Reference draws the Jeuno crest marker; Kuluu draws a plain square.",
-   "reason_class": "needs-fix"
+   "reason": "Jeuno crest marker drawn with Kuluu-owned art; glyph detail within the 0.9 tolerance."
   },
   {
    "family": "items",

@@ -24,7 +24,7 @@ use super::conquest_map::{
 };
 use super::layout::{HudPlace, HudRegion};
 use super::menu_navigation::{MenuNavigationSet, MenuRoute};
-use super::style::Length;
+use super::style::{Length, MAP_BACKDROP_ALPHA, MAP_IMAGE_ALPHA};
 use super::{chrome, style};
 use kuluu_snapshot::{ConquestControl, ConquestPoints, ConquestWorld};
 
@@ -675,6 +675,8 @@ fn spawn_map(
                 overflow: Overflow::clip(),
                 ..default()
             },
+            // The same scrim the Map window draws, so the scene shows through about as faintly.
+            BackgroundColor(Color::BLACK.with_alpha(MAP_BACKDROP_ALPHA)),
             ZIndex(style::WINDOW_Z - 2),
         ))
         .with_children(|root| {
@@ -683,7 +685,7 @@ fn spawn_map(
                 ImageNode {
                     image: key.image.clone(),
                     image_mode: NodeImageMode::Stretch,
-                    color: Color::WHITE.with_alpha(0.8),
+                    color: Color::WHITE.with_alpha(MAP_IMAGE_ALPHA),
                     ..default()
                 },
                 map_node,
@@ -1050,6 +1052,26 @@ mod tests {
         assert_eq!(
             app.world().resource::<ConquestHelp>().0,
             "This region is currently under the control of San d'Oria."
+        );
+        // About 6 percent of the scene shows through, as under the Map window.
+        let mut map = app
+            .world_mut()
+            .query_filtered::<&ImageNode, With<MapNode>>();
+        let image_alpha = map
+            .single(app.world())
+            .expect("one map image")
+            .color
+            .alpha();
+        assert_eq!(image_alpha, MAP_IMAGE_ALPHA);
+        let mut scrim = app
+            .world_mut()
+            .query_filtered::<&BackgroundColor, With<Surface>>();
+        // The points box is a surface too; only the map carries the scrim.
+        assert!(
+            scrim
+                .iter(app.world())
+                .any(|background| background.0.alpha() == MAP_BACKDROP_ALPHA),
+            "the map surface draws the scrim"
         );
         let surfaces = |app: &mut App| {
             app.world_mut()

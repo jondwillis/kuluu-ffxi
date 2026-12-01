@@ -1,9 +1,13 @@
 //! The row the Commands menu reopens on. The reference stores it when the
 //! player closes the list. A close forced by a zone change or a lost session
 //! leaves the stored row alone, as does a close with a child window open.
+//! The engaged Commands list keeps its own row, by command, because its rows
+//! differ from the bare list's.
 
 use super::*;
 use kuluu_render::hud::menu::root_entries;
+use kuluu_render::hud::menu_navigation::{MenuPageId, MenuRoute};
+use kuluu_render::hud::world_commands::{command_rows, WorldCommand};
 
 /// The Commands row of the last player-driven close. A new session opens on
 /// the first row.
@@ -20,18 +24,66 @@ struct Watch {
     root_alone: Option<(usize, u64)>,
 }
 
+/// The command of the engaged Commands list's last player-driven departure
+/// (docs: reference frames win0/win1-menu reopen on Abilities after a
+/// weapon skill).
+#[derive(Resource, Default, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct EngagedCommandMemory {
+    pub command: Option<WorldCommand>,
+}
+
+#[derive(Default)]
+struct EngagedWatch {
+    open: bool,
+    /// The cursor's command the last time the engaged list was alone on screen, in this zone.
+    /// A page opened from the list leaves it in place until the menu closes.
+    last_root: Option<(WorldCommand, u64)>,
+}
+
+/// The Abilities category row of the last departure from that list. Kept
+/// for the session; a different character starts again on the first row
+/// (docs: reference frame win1-menu reopens on Pet Command).
+#[derive(Resource, Default, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct AbilityCategoryRowMemory {
+    pub row: usize,
+    owner: Option<u32>,
+}
+
+/// The Config category row of the last departure from that list. Kept for
+/// the session; a different character starts again on Gameplay (docs:
+/// reference Config reopens on the last page used).
+#[derive(Resource, Default, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ConfigCategoryRowMemory {
+    pub row: usize,
+    owner: Option<u32>,
+}
+
+const ABILITY_CATEGORIES_LEVEL: MenuKind = MenuKind::Provided {
+    route: MenuRoute::Abilities,
+    page: kuluu_render::hud::world_commands::ABILITY_CATEGORIES,
+};
+
 pub struct CommandsRowMemoryPlugin;
 
 impl Plugin for CommandsRowMemoryPlugin {
     fn build(&self, app: &mut App) {
         use crate::view_native::{input::handle_input_system, AppPhase};
-        app.init_resource::<CommandsRowMemory>().add_systems(
-            Update,
-            remember_commands_row
-                .after(handle_input_system)
-                .after(super::text_input_system)
-                .run_if(in_state(AppPhase::InGame)),
-        );
+        app.init_resource::<CommandsRowMemory>()
+            .init_resource::<EngagedCommandMemory>()
+            .init_resource::<AbilityCategoryRowMemory>()
+            .init_resource::<ConfigCategoryRowMemory>()
+            .add_systems(
+                Update,
+                (
+                    remember_commands_row,
+                    remember_engaged_command,
+                    remember_ability_category_row,
+                    remember_config_category_row,
+                )
+                    .after(handle_input_system)
+                    .after(super::text_input_system)
+                    .run_if(in_state(AppPhase::InGame)),
+            );
     }
 }
 
@@ -62,6 +114,118 @@ fn remember_commands_row(
     }
     watch.open = true;
     watch.root_alone = bare.then(|| (stack.levels[0].cursor, zone));
+}
+
+/// Reopens the Abilities category list on the stored row and stores the row
+/// the cursor holds while the list is on screen. A character change clears it.
+fn remember_ability_category_row(
+    mut mode: ResMut<InputMode>,
+    scene: Res<SceneState>,
+    mut memory: ResMut<AbilityCategoryRowMemory>,
+    mut was_open: Local<bool>,
+) {
+    let owner = scene.snapshot.self_char_id;
+    if memory.owner != owner {
+        *memory = AbilityCategoryRowMemory { row: 0, owner };
+    }
+    let level = match &mut *mode {
+        InputMode::Menu(stack) => stack
+            .levels
+            .iter_mut()
+            .find(|level| level.kind == ABILITY_CATEGORIES_LEVEL),
+        _ => None,
+    };
+    let Some(level) = level else {
+        *was_open = false;
+        return;
+    };
+    if !*was_open {
+        level.cursor = memory.row;
+    } else if memory.row != level.cursor {
+        memory.row = level.cursor;
+    }
+    *was_open = true;
+}
+
+/// Reopens the Config category list on the stored row and stores the row
+/// the cursor holds while the list is on screen. A character change clears it.
+fn remember_config_category_row(
+    mut mode: ResMut<InputMode>,
+    scene: Res<SceneState>,
+    mut memory: ResMut<ConfigCategoryRowMemory>,
+    mut was_open: Local<bool>,
+) {
+    let owner = scene.snapshot.self_char_id;
+    if memory.owner != owner {
+        *memory = ConfigCategoryRowMemory { row: 0, owner };
+    }
+    let level = match &mut *mode {
+        InputMode::Menu(stack) => stack
+            .levels
+            .iter_mut()
+            .find(|level| level.kind == MenuKind::ConfigCategories),
+        _ => None,
+    };
+    let Some(level) = level else {
+        *was_open = false;
+        return;
+    };
+    if !*was_open {
+        level.cursor = memory.row;
+    } else if memory.row != level.cursor {
+        memory.row = level.cursor;
+    }
+    *was_open = true;
+}
+
+const WORLD_COMMANDS_ROOT: MenuKind = MenuKind::Provided {
+    route: MenuRoute::WorldCommands,
+    page: MenuPageId::ROOT,
+};
+
+/// Reopens the engaged list on the stored command and stores the command the
+/// player leaves it on. A list the engaged-menu owner holds opens on Switch
+/// Target through that owner, so only a fresh player-opened list is restored.
+fn remember_engaged_command(
+    mut mode: ResMut<InputMode>,
+    scene: Res<SceneState>,
+    mut memory: ResMut<EngagedCommandMemory>,
+    mut watch: Local<EngagedWatch>,
+) {
+    let zone = scene.snapshot.zone_generation;
+    let engaged_root = match &mut *mode {
+        InputMode::Menu(stack) => stack
+            .commands
+            .filter(|context| context.engaged)
+            .filter(|_| stack.levels.first().map(|level| level.kind) == Some(WORLD_COMMANDS_ROOT))
+            .map(|context| (context, stack)),
+        _ => None,
+    };
+    let Some((context, stack)) = engaged_root else {
+        if let Some((command, was_zone)) = watch.last_root.take() {
+            if watch.open && was_zone == zone {
+                memory.command = Some(command);
+            }
+        }
+        watch.open = false;
+        return;
+    };
+    let rows = command_rows(&context);
+    let bare = stack.levels.len() == 1;
+    if bare && !watch.open && context.engaged_menu.is_none() {
+        if let Some(at) = memory
+            .command
+            .and_then(|command| rows.iter().position(|row| row.command == command))
+        {
+            stack.levels[0].cursor = at;
+        }
+    }
+    watch.open = true;
+    if bare {
+        watch.last_root = rows
+            .get(stack.levels[0].cursor)
+            .map(|row| (row.command, zone));
+    }
 }
 
 #[cfg(test)]
@@ -131,5 +295,214 @@ mod tests {
             .zone_generation += 1;
         close(&mut app);
         assert_eq!(open(&mut app), 0);
+    }
+
+    fn engaged_context() -> kuluu_render::hud::commands_context::CommandsContext {
+        use kuluu_render::hud::commands_context::{CommandsContext, CommandsTargetKind};
+        CommandsContext {
+            entry: kuluu_render::input_mode::WorldCommandsEntry {
+                self_id: 7,
+                zone_generation: 0,
+            },
+            target: Some(9),
+            target_kind: CommandsTargetKind::Mob,
+            in_range: true,
+            engaged: true,
+            can_fish: false,
+            treasure: false,
+            mounted: false,
+            chocobo: false,
+            engaged_menu: None,
+        }
+    }
+
+    fn engaged_app() -> App {
+        let mut app = App::new();
+        app.init_resource::<EngagedCommandMemory>()
+            .insert_resource(InputMode::World)
+            .insert_resource(SceneState::default())
+            .add_systems(Update, remember_engaged_command);
+        app
+    }
+
+    fn engaged_cursor_command(app: &App) -> WorldCommand {
+        let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+            panic!("menu expected");
+        };
+        command_rows(&stack.commands.unwrap())[stack.levels[0].cursor].command
+    }
+
+    /// Reference frames win0/win1-menu: after a weapon skill the engaged list
+    /// reopens on Abilities, not its first row.
+    #[test]
+    fn the_engaged_list_reopens_on_the_last_command() {
+        let mut app = engaged_app();
+        let open = |app: &mut App| {
+            *app.world_mut().resource_mut::<InputMode>() =
+                InputMode::Menu(MenuStack::commands(engaged_context()));
+            app.update();
+        };
+        open(&mut app);
+        assert_eq!(engaged_cursor_command(&app), WorldCommand::SwitchTarget);
+        let abilities = command_rows(&engaged_context())
+            .iter()
+            .position(|row| row.command == WorldCommand::Abilities)
+            .unwrap();
+        if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            stack.levels[0].cursor = abilities;
+        }
+        app.update();
+        // The weapon skill's target pick takes the list off screen.
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        app.update();
+        open(&mut app);
+        assert_eq!(engaged_cursor_command(&app), WorldCommand::Abilities);
+    }
+
+    /// A page opened from the list, then closed with the menu, still stores the row.
+    #[test]
+    fn a_page_opened_from_the_engaged_list_keeps_its_row() {
+        let mut app = engaged_app();
+        *app.world_mut().resource_mut::<InputMode>() =
+            InputMode::Menu(MenuStack::commands(engaged_context()));
+        app.update();
+        let abilities = command_rows(&engaged_context())
+            .iter()
+            .position(|row| row.command == WorldCommand::Abilities)
+            .unwrap();
+        if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            stack.levels[0].cursor = abilities;
+        }
+        app.update();
+        if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            stack.push(MenuKind::Items);
+        }
+        app.update();
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        app.update();
+        assert_eq!(
+            app.world().resource::<EngagedCommandMemory>().command,
+            Some(WorldCommand::Abilities)
+        );
+    }
+
+    #[test]
+    fn a_bare_list_close_does_not_feed_the_engaged_memory() {
+        let mut app = engaged_app();
+        open_plain(&mut app);
+        assert_eq!(app.world().resource::<EngagedCommandMemory>().command, None);
+    }
+
+    fn ability_app() -> App {
+        let mut app = App::new();
+        app.init_resource::<AbilityCategoryRowMemory>()
+            .insert_resource(InputMode::World)
+            .insert_resource(SceneState::default())
+            .add_systems(Update, remember_ability_category_row);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_char_id = Some(8);
+        app
+    }
+
+    fn open_abilities(app: &mut App) -> usize {
+        let mut stack = MenuStack::root();
+        stack.push(ABILITY_CATEGORIES_LEVEL);
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack);
+        app.update();
+        let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+            unreachable!()
+        };
+        stack.levels.last().unwrap().cursor
+    }
+
+    fn move_ability_cursor(app: &mut App, row: usize) {
+        if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            stack.levels.last_mut().unwrap().cursor = row;
+        }
+        app.update();
+    }
+
+    /// Reference frame win1-menu: Abilities reopens on the row last used.
+    #[test]
+    fn the_ability_categories_reopen_on_the_last_row() {
+        let mut app = ability_app();
+        assert_eq!(open_abilities(&mut app), 0);
+        move_ability_cursor(&mut app, 2);
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        app.update();
+        assert_eq!(open_abilities(&mut app), 2);
+    }
+
+    #[test]
+    fn a_character_change_clears_the_ability_category_row() {
+        let mut app = ability_app();
+        open_abilities(&mut app);
+        move_ability_cursor(&mut app, 3);
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        app.update();
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_char_id = Some(9);
+        app.update();
+        assert_eq!(open_abilities(&mut app), 0);
+    }
+
+    fn config_app() -> App {
+        let mut app = App::new();
+        app.init_resource::<ConfigCategoryRowMemory>()
+            .insert_resource(InputMode::World)
+            .insert_resource(SceneState::default())
+            .add_systems(Update, remember_config_category_row);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_char_id = Some(8);
+        app
+    }
+
+    fn open_config(app: &mut App) -> usize {
+        *app.world_mut().resource_mut::<InputMode>() =
+            InputMode::Menu(MenuStack::direct(MenuKind::ConfigCategories));
+        app.update();
+        let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+            unreachable!()
+        };
+        stack.levels.last().unwrap().cursor
+    }
+
+    /// Reference Config reopens on the last page used (kuluu-next-vxne.32).
+    #[test]
+    fn the_config_categories_reopen_on_the_last_page() {
+        let mut app = config_app();
+        assert_eq!(open_config(&mut app), 0);
+        if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            stack.levels.last_mut().unwrap().cursor = 11;
+        }
+        app.update();
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        app.update();
+        assert_eq!(open_config(&mut app), 11);
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        app.update();
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_char_id = Some(9);
+        app.update();
+        assert_eq!(
+            open_config(&mut app),
+            0,
+            "a new character starts on Gameplay"
+        );
+    }
+
+    fn open_plain(app: &mut App) {
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(MenuStack::root());
+        app.update();
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        app.update();
     }
 }

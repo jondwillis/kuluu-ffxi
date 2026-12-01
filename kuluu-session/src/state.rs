@@ -561,6 +561,12 @@ pub struct SessionState {
     #[serde(default)]
     pub furnishings: Vec<kuluu_snapshot::FurnishingPlacement>,
 
+    /// Standard augments, one per augmented container slot, in container and
+    /// slot order. Only s2c 0x020 carries extdata, so a later 0x01F for the
+    /// same item keeps its entry; a different item or an emptied slot drops it.
+    #[serde(default)]
+    pub item_augments: Vec<kuluu_snapshot::ItemAugments>,
+
     #[serde(default)]
     pub current_goal: Option<ReactorGoalSnapshot>,
 
@@ -635,6 +641,10 @@ pub struct SessionState {
     pub conquest_points: Option<kuluu_snapshot::ConquestPoints>,
     #[serde(default)]
     pub conquest_receipt: u64,
+
+    /// The zones the character has visited, from the last zone-in.
+    #[serde(default)]
+    pub zones_visited: Vec<u8>,
 
     /// The last crystal synthesis result of this session.
     #[serde(default)]
@@ -715,6 +725,10 @@ pub struct SessionState {
     pub self_chat_sources: Option<kuluu_snapshot::SelfChatSources>,
     #[serde(default)]
     pub self_blue_magic_sources: Option<kuluu_snapshot::SelfBlueMagicSources>,
+    /// The own automaton set; None until a main-job PUP receipt, and cleared when the job,
+    /// zone or session changes.
+    #[serde(default)]
+    pub self_automaton: Option<kuluu_snapshot::SelfAutomaton>,
     #[serde(skip)]
     pub blue_magic_receipts: crate::blue_magic_sources::BlueMagicReceiptState,
     #[serde(skip)]
@@ -1670,6 +1684,14 @@ pub enum InventoryUpdate {
         item_no: u16,
         placement: Option<kuluu_snapshot::FurnishingPlacement>,
     },
+
+    /// The standard augment words in this slot's extdata, from an authoritative
+    /// s2c 0x020; `None` when the item has none.
+    AugmentsChanged {
+        index: u8,
+        item_no: u16,
+        words: Option<[u16; 5]>,
+    },
 }
 
 /// GP_CLI_COMMAND_PBX_BOXNO (vendor/server/src/map/packets/c2s/0x04d_pbx.h).
@@ -1946,7 +1968,7 @@ impl SessionState {
             p.container == container && p.slot == slot
         };
         match update {
-            InventoryUpdate::Capacities { .. } => {}
+            InventoryUpdate::Capacities { .. } | InventoryUpdate::AugmentsChanged { .. } => {}
             InventoryUpdate::SlotChanged { slot } => {
                 let kept = slot.quantity != 0;
                 self.furnishings
@@ -1976,6 +1998,46 @@ impl SessionState {
                         .furnishings
                         .partition_point(|p| (p.container, p.slot) < (container, *index));
                     self.furnishings.insert(pos, placement);
+                }
+            }
+        }
+    }
+
+    /// Keeps [`Self::item_augments`] in step with the container slots.
+    fn apply_augment_update(&mut self, container: u8, update: &InventoryUpdate) {
+        let in_slot =
+            |a: &kuluu_snapshot::ItemAugments, slot: u8| a.container == container && a.slot == slot;
+        match update {
+            InventoryUpdate::Capacities { .. } | InventoryUpdate::FurnishingChanged { .. } => {}
+            InventoryUpdate::SlotChanged { slot } => {
+                let kept = slot.quantity != 0;
+                self.item_augments
+                    .retain(|a| !in_slot(a, slot.index) || (kept && a.item == slot.item_no));
+            }
+            InventoryUpdate::QuantityChanged {
+                index, quantity, ..
+            } => {
+                if *quantity == 0 {
+                    self.item_augments.retain(|a| !in_slot(a, *index));
+                }
+            }
+            InventoryUpdate::AugmentsChanged {
+                index,
+                item_no,
+                words,
+            } => {
+                self.item_augments.retain(|a| !in_slot(a, *index));
+                if let Some(words) = words {
+                    let entry = kuluu_snapshot::ItemAugments {
+                        container,
+                        slot: *index,
+                        item: *item_no,
+                        words: *words,
+                    };
+                    let pos = self
+                        .item_augments
+                        .partition_point(|a| (a.container, a.slot) < (container, *index));
+                    self.item_augments.insert(pos, entry);
                 }
             }
         }
@@ -2153,7 +2215,9 @@ impl SessionState {
     }
 
     fn clear_learned_receipts(&mut self) -> bool {
-        let changed = self.spells_known_received
+        let automaton_cleared = self.self_automaton.take().is_some();
+        let changed = automaton_cleared
+            || self.spells_known_received
             || self.command_data_received
             || self.job_traits_known.is_some()
             || self.mounts_known.is_some();
@@ -3071,6 +3135,7 @@ impl SessionState {
             | AgentEvent::VanaTimeSynced { .. } => false,
             AgentEvent::InventoryUpdated { container, update } => {
                 self.apply_furnishing_update(*container, update);
+                self.apply_augment_update(*container, update);
                 let entry = self.inventory.containers.entry(*container).or_default();
                 match update {
                     InventoryUpdate::Capacities { capacities } => {
@@ -3135,7 +3200,8 @@ impl SessionState {
                             existing.locked = *locked;
                         }
                     }
-                    InventoryUpdate::FurnishingChanged { .. } => {}
+                    InventoryUpdate::FurnishingChanged { .. }
+                    | InventoryUpdate::AugmentsChanged { .. } => {}
                 }
                 true
             }
@@ -3488,8 +3554,16 @@ impl SessionState {
                 changed
             }
             AgentEvent::JobInfoUpdated { info } => {
-                let changed = self.job_info != Some(*info);
+                let mut changed = self.job_info != Some(*info);
                 self.job_info = Some(*info);
+                if info.mjob_no != ffxi_proto::automaton::PUP_JOB {
+                    changed |= self.self_automaton.take().is_some();
+                }
+                changed
+            }
+            AgentEvent::SelfAutomatonUpdated { automaton } => {
+                let changed = self.self_automaton.as_ref() != Some(&**automaton);
+                self.self_automaton = Some((**automaton).clone());
                 changed
             }
             AgentEvent::MogHouse2fUnlockUpdated { unlocked } => {
@@ -3555,7 +3629,8 @@ impl SessionState {
                 let previous = previous.unwrap_or_default();
                 // An entity whose listing flips must reach the next delta.
                 for id in ids.iter().chain(&previous) {
-                    if ids.contains(id) != previous.contains(id) && self.entity_index.contains_key(id)
+                    if ids.contains(id) != previous.contains(id)
+                        && self.entity_index.contains_key(id)
                     {
                         self.pending_entity_upserts.insert(*id);
                     }
@@ -3859,6 +3934,13 @@ impl SessionState {
                 };
                 true
             }
+            AgentEvent::ZonesVisitedReceived { bits } => {
+                if self.zones_visited == *bits {
+                    return false;
+                }
+                self.zones_visited = bits.clone();
+                true
+            }
             AgentEvent::PlayerSearchRequested { revision, scope } => {
                 self.player_search = PlayerSearch::Pending {
                     revision: *revision,
@@ -4037,6 +4119,10 @@ pub struct AdditionalEffect {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum AgentEvent {
+    /// The own Puppetmaster automaton set from an s2c 0x044 record.
+    SelfAutomatonUpdated {
+        automaton: Box<kuluu_snapshot::SelfAutomaton>,
+    },
     BlueMagicContextStarted {
         context: u64,
         self_id: u32,
@@ -4445,6 +4531,11 @@ pub enum AgentEvent {
     LinkshellRosterUnavailable {
         shell_id: u32,
         request: u64,
+    },
+
+    /// The zone-in packet's set of visited zones (`ffxi_proto::decode::VisitedZones`).
+    ZonesVisitedReceived {
+        bits: Vec<u8>,
     },
 
     /// A player search left the client. Rows of an earlier query no longer apply.
@@ -5183,6 +5274,16 @@ pub enum AgentCommand {
     /// Refresh the authoritative local character stats and related status blocks.
     RequestCharacterStatus,
 
+    /// Set one automaton slot (0 head, 1 frame, 2..13 attachments) to `value`, or clear it
+    /// with zero. `previous`, `sub` and `opaque_prefix` come from the receipt being edited.
+    EditAutomatonSet {
+        slot: u8,
+        value: u8,
+        previous: u8,
+        sub: bool,
+        opaque_prefix: [u8; 2],
+    },
+
     /// Focus-less GUI driving (kuluu-0pof): hold a simulated movement input
     /// (`forward`/`strafe` in {-1,0,1}) for `duration_ms`, fed through the same
     /// `input.rs` path as WASD. Intercepted by the socket decoder, never
@@ -5621,6 +5722,11 @@ pub enum AgentCommand {
         change: FlagChange,
     },
 
+    /// Send the chat filter word (c2s 0x0DB). Bit 0 is Say ON.
+    SetChatFilters {
+        word: u32,
+    },
+
     /// Set one line (0 to 2) of the search comment the session keeps. Nothing
     /// leaves the client until `RegisterSearchComment`.
     SetSearchCommentLine {
@@ -5693,6 +5799,12 @@ pub enum AgentCommand {
         /// A level range condition as typed. Only a Current Area search sends it.
         #[serde(default)]
         levels: Option<(u8, u8)>,
+        /// The zones to search. A Current Area search takes its first: a
+        /// zone row of the area list asks for a zone other than the player's
+        /// own, and an empty list means the own zone. A Region search sends
+        /// all of them. Other scopes send none.
+        #[serde(default)]
+        zones: Vec<u16>,
     },
 }
 

@@ -313,6 +313,16 @@ impl Bindings {
         }
         keycode_label(b.key)
     }
+
+    /// Glyph a key hint prints before its ":Label" text. The keypad plus key
+    /// prints as "+", as the reference's "+ :Sort" does; other keys use
+    /// [`Self::key_label`].
+    pub fn hint_glyph(&self, action: Action) -> Option<&'static str> {
+        match self.map.get(&action) {
+            Some(b) if b.mods == Modifiers::NONE && b.key == KeyCode::NumpadAdd => Some("+"),
+            _ => self.key_label(action),
+        }
+    }
 }
 
 /// Inverse of [`nav_keycode_for`] over the same fixed table: the `Key` a
@@ -696,6 +706,16 @@ mod tests {
         assert_eq!(b.key_label(Action::SelectActiveWindow), Some("F"));
         assert_eq!(b.key_label(Action::PageDown), Some("PgDn"));
         assert_eq!(b.key_label(Action::PageUp), None);
+    }
+
+    #[test]
+    fn hint_glyph_prints_the_keypad_plus_as_plus() {
+        let mut b = Bindings::empty();
+        b.insert(Action::SelectActiveWindow, KeyBind::new(KeyCode::NumpadAdd));
+        assert_eq!(b.hint_glyph(Action::SelectActiveWindow), Some("+"));
+        assert_eq!(b.key_label(Action::SelectActiveWindow), Some("Num+"));
+        b.insert(Action::SelectActiveWindow, KeyBind::new(KeyCode::KeyF));
+        assert_eq!(b.hint_glyph(Action::SelectActiveWindow), Some("F"));
     }
 
     #[test]

@@ -21,6 +21,7 @@ use crate::state::{
 use ffxi_dat::sysmes::{self, MesBasicDat};
 
 mod battle_log_mode;
+pub(crate) use battle_log_mode::PartyRoster;
 mod codec;
 mod combat_popups;
 mod guild_shop;
@@ -1319,7 +1320,24 @@ fn handle_sub_packet(
     use ffxi_proto::map::s2c;
     chat_receipts.observe(self_char_id, sub.opcode, sub.data, event_tx);
     blue_magic_receipts.observe(sub.opcode, sub.data, event_tx);
+    if sub.opcode == ffxi_proto::automaton::OPCODE {
+        // Only the main-job record is an own automaton set; a sub-job PUP record is not.
+        if let Ok(Some(record)) = ffxi_proto::automaton::AutomatonRecord::decode(sub.data) {
+            if !record.sub {
+                let _ = event_tx.send(AgentEvent::SelfAutomatonUpdated {
+                    automaton: Box::new(automaton_snapshot(record)),
+                });
+            }
+        }
+    }
     match sub.opcode {
+        s2c::ENTERZONE => {
+            if let Ok(visited) = decode::VisitedZones::decode(sub.data) {
+                let _ = event_tx.send(AgentEvent::ZonesVisitedReceived {
+                    bits: visited.bytes().to_vec(),
+                });
+            }
+        }
         s2c::LOGIN => {
             let decoded = decode::ServerLogin::decode(sub.data);
             if let Err(ref e) = decoded {
@@ -1330,6 +1348,7 @@ fn handle_sub_packet(
                 );
             }
             if let Ok(login) = decoded {
+                chat_receipts.party_mut().clear();
                 *current_zone_id = login.zone_no;
                 mog.house_open = false;
                 let head = login.pos_head;
@@ -1930,6 +1949,7 @@ fn handle_sub_packet(
                 true,
                 mes_basic.table(),
                 self_char_id,
+                chat_receipts.party(),
             ) {
                 let _ = event_tx.send(AgentEvent::ChatLine { line });
             }
@@ -1944,6 +1964,7 @@ fn handle_sub_packet(
                 false,
                 mes_basic.table(),
                 self_char_id,
+                chat_receipts.party(),
             ) {
                 let _ = event_tx.send(AgentEvent::ChatLine { line });
             }
@@ -2055,6 +2076,7 @@ fn handle_sub_packet(
                 kind_cache,
                 mes_basic.table(),
                 self_char_id,
+                chat_receipts.party(),
             ) {
                 let _ = event_tx.send(AgentEvent::ChatLine { line });
             }
@@ -2752,6 +2774,9 @@ fn handle_sub_packet(
                     zones = ?tbl.members.iter().map(|m| (m.unique_no, m.zone_no)).collect::<Vec<_>>(),
                     "0x0C8 GROUP_TBL (party definition)",
                 );
+                chat_receipts
+                    .party_mut()
+                    .replace(tbl.members.iter().map(|m| m.unique_no));
                 let _ = event_tx.send(AgentEvent::PartyTableReset {
                     members: tbl.members,
                 });
@@ -2778,6 +2803,7 @@ fn handle_sub_packet(
                     zone_no = attrs.zone_no,
                     "0x0DD GROUP_LIST",
                 );
+                chat_receipts.party_mut().insert(attrs.unique_no);
                 let _ = event_tx.send(AgentEvent::PartyMemberUpdated {
                     member: party_member_from_attrs(&attrs, Some(&extra)),
                 });
@@ -2796,6 +2822,7 @@ fn handle_sub_packet(
                     moghouse_flg = attrs.moghouse_flg,
                     "0x0DF GROUP_ATTR",
                 );
+                chat_receipts.party_mut().insert(attrs.unique_no);
                 let _ = event_tx.send(AgentEvent::PartyMemberUpdated {
                     member: party_member_from_attrs(&attrs, None),
                 });
@@ -2952,6 +2979,14 @@ fn handle_sub_packet(
                             use_delay_end_vana_ts: ci.map(|c| c.use_delay_end_vana_ts),
                             ready: ci.map(|c| c.ready),
                         },
+                    },
+                });
+                let _ = event_tx.send(AgentEvent::InventoryUpdated {
+                    container: a.category,
+                    update: InventoryUpdate::AugmentsChanged {
+                        index: a.index,
+                        item_no: a.item_no,
+                        words: decode::AugmentExtdata::decode(&a.extdata).map(|x| x.words),
                     },
                 });
                 if crate::furnishing::is_furnishing_item(a.item_no) {
@@ -4674,6 +4709,16 @@ async fn keepalive_loop(
                             tracing::warn!(error = %e, ?flag, raise, "config flag send failed");
                         }
                     }
+                    Some(AgentCommand::SetChatFilters { word }) => {
+                        let payload = build_subpacket_chat_filters(sub_seq, word);
+                        sub_seq = sub_seq.wrapping_add(1);
+                        if let Err(e) = map
+                            .send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq)
+                            .await
+                        {
+                            tracing::warn!(error = %e, word, "chat filter send failed");
+                        }
+                    }
                     Some(AgentCommand::SetSearchCommentLine { line, text }) => {
                         if let Some(slot) = search_comment.get_mut(usize::from(line)) {
                             *slot = text
@@ -5126,6 +5171,7 @@ async fn keepalive_loop(
                         scope,
                         job,
                         levels,
+                        zones,
                     }) => {
                         let _ = event_tx.send(AgentEvent::PlayerSearchRequested { revision, scope });
                         spawn_player_search(
@@ -5135,6 +5181,7 @@ async fn keepalive_loop(
                             scope,
                             ffxi_proto::search::PlayerSearchFilter { job, levels },
                             current_zone_id,
+                            zones,
                         );
                     }
                     Some(AgentCommand::RequestCurrencies { page }) => {
@@ -5233,6 +5280,37 @@ async fn keepalive_loop(
                             let _ = event_tx.send(AgentEvent::Error {
                                 message: format!("equip_set send: {e}"),
                             });
+                        }
+                    }
+                    Some(AgentCommand::EditAutomatonSet {
+                        slot,
+                        value,
+                        previous,
+                        sub,
+                        opaque_prefix,
+                    }) => {
+                        if let Some(edit) = ffxi_proto::automaton::SetEditRequest::new(
+                            sub,
+                            opaque_prefix,
+                            usize::from(slot),
+                            previous,
+                            value,
+                        ) {
+                            let payload = build_subpacket_automaton_edit(sub_seq, &edit);
+                            sub_seq = sub_seq.wrapping_add(1);
+                            if let Err(e) = map
+                                .send_encrypted(
+                                    &payload,
+                                    datagram_header_id(sub_seq),
+                                    server_last_seq,
+                                )
+                                .await
+                            {
+                                tracing::warn!(error = %e, "automaton set edit failed");
+                                let _ = event_tx.send(AgentEvent::Error {
+                                    message: format!("automaton set edit: {e}"),
+                                });
+                            }
                         }
                     }
                     Some(AgentCommand::RequestCharacterStatus) => {
@@ -7274,6 +7352,7 @@ fn decode_battle_message(
     is_029: bool,
     mes_basic: Option<&MesBasicTables>,
     self_id: u32,
+    party: &PartyRoster,
 ) -> Vec<ChatLine> {
     let mut lines = decode_battle_message_lines(data, name_cache, kind_cache, is_029, mes_basic);
     if data.len() >= 24 {
@@ -7291,7 +7370,7 @@ fn decode_battle_message(
         if lines.is_empty() && message_num != MSG_TRUST_PARTY {
             record_unrendered_battle_message(message_num);
         }
-        battle_log_mode::classify(&mut lines, message_num, cas_id, tar_id, self_id);
+        battle_log_mode::classify(&mut lines, message_num, cas_id, tar_id, self_id, party);
     }
     lines
 }
@@ -7601,6 +7680,7 @@ fn decode_battle2_action(
     kind_cache: &std::collections::HashMap<u32, CachedEntityKind>,
     mes_basic: Option<&MesBasicTables>,
     self_id: u32,
+    party: &PartyRoster,
 ) -> Vec<ChatLine> {
     let mut out: Vec<ChatLine> = Vec::new();
 
@@ -7683,7 +7763,14 @@ fn decode_battle2_action(
                     mes_basic, num, &cas_name, &tar_name, cas_articleless, tar_articleless, amount,
                     cmd_arg, cmd_no, numbers,
                 );
-                battle_log_mode::classify(&mut lines, num, actor_id, target_id as u32, self_id);
+                battle_log_mode::classify(
+                    &mut lines,
+                    num,
+                    actor_id,
+                    target_id as u32,
+                    self_id,
+                    party,
+                );
                 out.extend(lines);
             }
         }
@@ -8453,6 +8540,25 @@ const FALLBACK_TEMPLATES: &[(u16, &str)] = &[
 // carries an unusable template (see the WHY atop FALLBACK_TEMPLATES); 565's
 // reason is on its entry. Guarded by
 // tests::fallback_templates_only_shadow_msg_basic_deliberately.
+/// Maps a decoded 0x044 PUP record to its snapshot form.
+fn automaton_snapshot(
+    record: ffxi_proto::automaton::AutomatonRecord,
+) -> kuluu_snapshot::SelfAutomaton {
+    kuluu_snapshot::SelfAutomaton {
+        sub: record.sub,
+        opaque_prefix: record.opaque_prefix,
+        set: record.set,
+        unlocked_heads: record.unlocked_heads,
+        unlocked_frames: record.unlocked_frames,
+        unlocked_attachments: record.unlocked_attachments,
+        name: record.name,
+        hp: record.hp,
+        mp: record.mp,
+        skills: record.skills,
+        attributes: record.attributes,
+    }
+}
+
 #[cfg(test)]
 const DELIBERATE_SHADOWS: &[u16] = &[14, 31, 100, 101, 102, 103, 136, 137, 317, 324, 565];
 
@@ -9637,8 +9743,9 @@ fn spawn_linkshell_roster(
 
 /// Runs one player search off the session loop and publishes its rows or
 /// its failure under the caller's revision. A Current Area search reads the
-/// zone the session is in as the request leaves; a zone without an observed
-/// encoding fails without a request.
+/// zone the session is in as the request leaves, unless `zones` names one; a
+/// zone the query field cannot hold, or a region query longer than the
+/// observed frame, fails without a request.
 fn spawn_player_search(
     event_tx: &EventSender,
     endpoint: crate::search_client::SearchEndpoint,
@@ -9646,18 +9753,24 @@ fn spawn_player_search(
     scope: kuluu_snapshot::PlayerSearchScope,
     filter: ffxi_proto::search::PlayerSearchFilter,
     zone: u16,
+    zones: Vec<u16>,
 ) {
     use ffxi_proto::search::PlayerSearchRequest;
+    use kuluu_snapshot::PlayerSearchScope;
     let request = match scope {
-        kuluu_snapshot::PlayerSearchScope::CurrentArea => {
-            PlayerSearchRequest::area_filtered(zone, filter)
+        PlayerSearchScope::CurrentArea => {
+            PlayerSearchRequest::area_filtered(zones.first().copied().unwrap_or(zone), filter)
         }
-        kuluu_snapshot::PlayerSearchScope::World => Some(PlayerSearchRequest::World),
+        PlayerSearchScope::World => Some(PlayerSearchRequest::World),
+        PlayerSearchScope::AllAreas => Some(PlayerSearchRequest::WorldMenu),
+        PlayerSearchScope::Region => {
+            Some(PlayerSearchRequest::Zones(zones)).filter(PlayerSearchRequest::fits_frame)
+        }
     };
     let Some(request) = request else {
         tracing::warn!(
             zone,
-            "player search: no observed condition encoding for this zone"
+            "player search: no observed condition encoding for this query"
         );
         let _ = event_tx.send(AgentEvent::PlayerSearchUnavailable { revision, scope });
         return;

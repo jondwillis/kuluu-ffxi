@@ -220,6 +220,48 @@ impl FurnishingExtdata {
     }
 }
 
+/// Augment words of a standard augmented item, from its extdata.
+///
+/// Byte 0 is the augment kind (0x02, has augments), byte 1 the sub-kind
+/// (bit 0x03 standard) and bytes 2..12 hold five little-endian words: the
+/// augment id in the low 11 bits and its value in the high 5 bits.
+/// vendor/server/src/map/items/exdata/augment_standard.h AugmentStandard.
+/// Sub-kinds with other layouts (escutcheon, serialized, mezzotint, trial,
+/// evolith) are not standard and decode to `None`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct AugmentExtdata {
+    pub words: [u16; 5],
+}
+
+mod augment_extdata {
+    pub(crate) const OFF_KIND: usize = 0;
+    pub(crate) const OFF_SUB_KIND: usize = 1;
+    pub(crate) const OFF_WORDS: usize = 2;
+    pub(crate) const KIND_HAS_AUGMENTS: u8 = 0x02;
+    pub(crate) const SUB_KIND_STANDARD: u8 = 0x03;
+    pub(crate) const SUB_KIND_OTHER_LAYOUT: u8 = 0xF8;
+}
+
+impl AugmentExtdata {
+    /// The augment words, or `None` for an item with no standard augments.
+    pub fn decode(extdata: &[u8; 24]) -> Option<Self> {
+        use augment_extdata::*;
+        let sub_kind = extdata[OFF_SUB_KIND];
+        if extdata[OFF_KIND] != KIND_HAS_AUGMENTS
+            || sub_kind & SUB_KIND_STANDARD == 0
+            || sub_kind & SUB_KIND_OTHER_LAYOUT != 0
+        {
+            return None;
+        }
+        let mut words = [0u16; 5];
+        for (i, word) in words.iter_mut().enumerate() {
+            let at = OFF_WORDS + i * 2;
+            *word = u16::from_le_bytes([extdata[at], extdata[at + 1]]);
+        }
+        words.iter().any(|w| *w != 0).then_some(Self { words })
+    }
+}
+
 impl ItemAttr {
     pub(crate) const SIZE: usize = 37;
     pub fn decode(body: &[u8]) -> Result<Self, DecodeError> {
@@ -317,6 +359,39 @@ mod item_tests {
                 rotation: 3
             }
         );
+    }
+
+    #[test]
+    fn augment_extdata_reads_the_bronze_cap_fixture_words() {
+        // '!additem 12448 1 1 10 9 15 23 3': ids 1, 9, 23 with values 10, 15, 3.
+        let word = |id: u16, value: u16| (value << 11) | id;
+        let mut ext = [0u8; 24];
+        ext[0] = 0x02;
+        ext[1] = 0x03;
+        for (i, w) in [word(1, 10), word(9, 15), word(23, 3)].iter().enumerate() {
+            ext[2 + i * 2..4 + i * 2].copy_from_slice(&w.to_le_bytes());
+        }
+        let decoded = AugmentExtdata::decode(&ext).unwrap();
+        assert_eq!(decoded.words, [word(1, 10), word(9, 15), word(23, 3), 0, 0]);
+    }
+
+    #[test]
+    fn augment_extdata_rejects_plain_charged_and_other_layouts() {
+        assert_eq!(AugmentExtdata::decode(&[0; 24]), None);
+        let mut charged = [0u8; 24];
+        charged[0] = 0x01;
+        charged[1] = 0x03;
+        charged[2] = 1;
+        assert_eq!(AugmentExtdata::decode(&charged), None);
+        let mut trial = [0u8; 24];
+        trial[0] = 0x02;
+        trial[1] = 0x43;
+        trial[2] = 1;
+        assert_eq!(AugmentExtdata::decode(&trial), None);
+        let mut empty = [0u8; 24];
+        empty[0] = 0x02;
+        empty[1] = 0x03;
+        assert_eq!(AugmentExtdata::decode(&empty), None);
     }
 
     #[test]

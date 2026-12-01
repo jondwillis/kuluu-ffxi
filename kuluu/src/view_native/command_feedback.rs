@@ -39,6 +39,7 @@ pub struct FeedbackTables {
     notices: Option<MenuTextTable>,
     formats: Option<Option<ffxi_dat::xistring::XiStringTable>>,
     refusals: Option<Option<ffxi_dat::xistring::XiStringTable>>,
+    results: Option<Option<ffxi_dat::xistring::XiStringTable>>,
 }
 
 /// What fills the slots of one table entry.
@@ -128,6 +129,21 @@ impl FeedbackTables {
                     .as_ref()?
                     .text(usize::from(index))?;
                 fixed_mode_line(&text, ERROR_MESSAGE_CHAT_MODE, args)
+            }
+            MessageResource::Results => {
+                use ffxi_dat::xistring::{
+                    XiStringTable, FORMAT_TEXT_CLIENTS, SYNTHESIS_RESULT_FILE_ID,
+                };
+                // The entry indices were measured on these builds only.
+                if !FORMAT_TEXT_CLIENTS.contains(&root.profile().name()) {
+                    return None;
+                }
+                let text = self
+                    .results
+                    .get_or_insert_with(|| XiStringTable::open(root, SYNTHESIS_RESULT_FILE_ID))
+                    .as_ref()?
+                    .text(usize::from(index))?;
+                fixed_mode_line(&text, NOTICE_MESSAGE_CHAT_MODE, args)
             }
         }
     }
