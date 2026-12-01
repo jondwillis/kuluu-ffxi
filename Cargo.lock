@@ -4361,6 +4361,7 @@ dependencies = [
  "arboard",
  "bevy",
  "bevy_framepace",
+ "chrono",
  "clap",
  "cpu-time",
  "dirs",

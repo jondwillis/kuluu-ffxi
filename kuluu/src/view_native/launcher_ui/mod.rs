@@ -19,6 +19,7 @@ mod server_edit;
 mod server_select;
 mod server_version_check;
 mod settings;
+mod settings_mgmt;
 mod updater;
 
 use std::sync::{Arc, Mutex};
@@ -131,6 +132,10 @@ pub(crate) enum LauncherState {
     ConnectInFlight,
     /// An OK notice after the roster is fetched again.
     LobbyNotice,
+    /// The File Slot picker for a settings save or load.
+    SettingsSlots,
+    /// Yes or No before a settings save, load or reset.
+    SettingsConfirm,
     LoginError,
 
     Done,
@@ -683,7 +688,11 @@ pub(crate) fn register(
     }
 
     app.add_sub_state::<LauncherState>()
-        .add_plugins((agreement::AgreementPlugin, lobby_dialog::LobbyDialogPlugin))
+        .add_plugins((
+            agreement::AgreementPlugin,
+            lobby_dialog::LobbyDialogPlugin,
+            settings_mgmt::SettingsManagementPlugin,
+        ))
         .insert_resource(form)
         .insert_resource(login::LoginUiDirty::default())
         .insert_resource(LoginErrorMsg::default())
@@ -1469,6 +1478,18 @@ mod tests {
             }),
             (LauncherState::LobbyNotice, "as spawned", |w| {
                 run(w, lobby_dialog::spawn_notice)
+            }),
+            (LauncherState::SettingsSlots, "saving", |w| {
+                w.insert_resource(settings_mgmt::SettingsTask::sample(
+                    settings_mgmt::SettingsMode::Save,
+                ));
+                run(w, settings_mgmt::spawn_picker)
+            }),
+            (LauncherState::SettingsConfirm, "resetting", |w| {
+                w.insert_resource(settings_mgmt::SettingsTask::sample(
+                    settings_mgmt::SettingsMode::Reset,
+                ));
+                run(w, settings_mgmt::spawn_confirm)
             }),
             (LauncherState::CharDeleteConfirm, "asking", |w| {
                 run(w, char_list::spawn_delete_confirm_ui);

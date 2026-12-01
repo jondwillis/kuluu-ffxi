@@ -241,6 +241,7 @@ pub(super) fn spawn_char_list_ui(
                         },
                     );
                 });
+                super::settings_mgmt::spawn_list_buttons(panel);
             });
         });
 }

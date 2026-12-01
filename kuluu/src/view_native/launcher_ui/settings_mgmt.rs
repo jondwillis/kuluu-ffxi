@@ -1,0 +1,757 @@
+//! Settings Management on the character list: save a character's settings
+//! to a storage slot, load a slot into a character, and reset a character's
+//! settings. The reference observation is
+//! docs/lobby-session-paired-observations-20261128.json; the wording comes
+//! from the lobby text table (`ffxi_dat::xistring::LOBBY_TEXT_FILE_ID`).
+//!
+//! Flow: Load or Save on the list (numpad + focuses Load) opens the File
+//! Slot picker for the highlighted character. A local slot asks Yes or No,
+//! cursor on No, then reports with an OK notice. The Server slot has no
+//! Kuluu counterpart. A save to it fails at once, as on the reference trial
+//! host; a load fails the same way, which the reference was not seen doing.
+//! Shift+Alt+Ctrl+D on a character asks to reset its settings.
+
+use bevy::feathers::controls::{ButtonVariant, FeathersButton};
+use bevy::feathers::font_styles::InheritableFont;
+use bevy::feathers::theme::ThemedText;
+use bevy::input::keyboard::{Key, KeyboardInput};
+use bevy::input::ButtonState;
+use bevy::input_focus::{FocusCause, InputFocus, InputFocusVisible};
+use bevy::prelude::*;
+use bevy::ui_widgets::Activate;
+use kuluu_session::lobby_client::CharSlot;
+
+use super::char_list::CharCursor;
+use super::common::{hint, panel_node, row, screen_root, title, DefaultFocusTarget};
+use super::lobby_dialog::{lobby_text, DialogChoice, LobbyNotice, PendingLobbyNotice};
+use super::{CharListData, DefaultCharName, LauncherState};
+use crate::settings_backup::{self, SettingsPaths, Slot};
+use crate::view_native::DatRootRes;
+
+/// Lobby text entries for Settings Management on game 30261102_0.
+mod entry {
+    pub const SAVE_PROMPT: [usize; 2] = [199, 200];
+    pub const LOAD_PROMPT: [usize; 2] = [201, 202];
+    pub const SLOT_LINE: usize = 203;
+    pub const SAVED: usize = 219;
+    pub const UNABLE_TO_SAVE: usize = 220;
+    pub const READ: usize = 221;
+    pub const UNABLE_TO_READ: usize = 222;
+    pub const DELETED: usize = 223;
+    pub const UNABLE_TO_DELETE: usize = 224;
+    pub const LOAD_NOT_FOUND: usize = 240;
+    pub const LOAD_HELP: usize = 258;
+    pub const SAVE_HELP: usize = 259;
+    /// Load help for Server, then slots A to D; save help follows at +5.
+    pub const LOAD_ROW_HELP: usize = 260;
+    pub const SAVE_ROW_HELP: usize = 265;
+}
+
+/// The reset prompt as the reference showed it; the lobby table does not
+/// hold it.
+const RESET_PROMPT: &str = "Reset the settings file stored on your hard disk drive that contains %s's macros and map markers etc., to its initial state?";
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum SettingsMode {
+    Load,
+    Save,
+    Reset,
+}
+
+/// A picker row: the Server slot or a local one.
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+enum PickerRow {
+    Server,
+    Local(Slot),
+}
+
+impl PickerRow {
+    const ALL: [PickerRow; 5] = [
+        PickerRow::Server,
+        PickerRow::Local(Slot::A),
+        PickerRow::Local(Slot::B),
+        PickerRow::Local(Slot::C),
+        PickerRow::Local(Slot::D),
+    ];
+
+    fn index(self) -> usize {
+        Self::ALL.iter().position(|r| *r == self).unwrap_or(0)
+    }
+
+    fn label(self) -> String {
+        match self {
+            PickerRow::Server => "Server".to_owned(),
+            PickerRow::Local(slot) => format!("Slot {}", slot.letter()),
+        }
+    }
+}
+
+/// The operation in progress and its character.
+#[derive(Resource, Debug, Clone)]
+pub(super) struct SettingsTask {
+    pub mode: SettingsMode,
+    pub character: CharSlot,
+    slot: Option<Slot>,
+    /// The picker row to focus when the picker opens again.
+    row: usize,
+}
+
+impl SettingsTask {
+    pub(super) fn new(mode: SettingsMode, character: CharSlot) -> Self {
+        Self {
+            mode,
+            character,
+            slot: None,
+            row: 0,
+        }
+    }
+}
+
+#[cfg(test)]
+impl SettingsTask {
+    pub(super) fn sample(mode: SettingsMode) -> Self {
+        let character = CharSlot {
+            char_id: 28,
+            name: "Lobbykone".into(),
+            ..CharSlot::default()
+        };
+        let mut task = Self::new(mode, character);
+        task.slot = (mode != SettingsMode::Reset).then_some(Slot::A);
+        task
+    }
+}
+
+/// A list button that opens the File Slot picker.
+#[derive(Component, Debug, Clone, Copy)]
+struct ListButton(SettingsMode);
+
+#[derive(Component)]
+struct SettingsRoot;
+
+#[derive(Component)]
+struct PickerHelp;
+
+pub(crate) struct SettingsManagementPlugin;
+
+impl Plugin for SettingsManagementPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(OnEnter(LauncherState::SettingsSlots), spawn_picker)
+            .add_systems(OnExit(LauncherState::SettingsSlots), despawn_root)
+            .add_systems(OnEnter(LauncherState::SettingsConfirm), spawn_confirm)
+            .add_systems(OnExit(LauncherState::SettingsConfirm), despawn_root)
+            .add_systems(
+                Update,
+                (picker_keys_system, picker_help_system)
+                    .run_if(in_state(LauncherState::SettingsSlots)),
+            )
+            .add_systems(
+                Update,
+                confirm_keys_system.run_if(in_state(LauncherState::SettingsConfirm)),
+            )
+            .add_systems(
+                Update,
+                (list_keys_system, list_help_system).run_if(in_state(LauncherState::CharList)),
+            )
+            .add_message::<CharacterSettingsReplaced>()
+            .add_systems(Update, forget_replaced_settings_system);
+    }
+}
+
+/// The Load and Save pair under the roster, the reference's Settings
+/// Management Options. They act on the highlighted character.
+pub(super) fn spawn_list_buttons(panel: &mut ChildSpawnerCommands) {
+    panel.spawn(row()).with_children(|r| {
+        for (mode, label) in [
+            (SettingsMode::Load, "Load settings"),
+            (SettingsMode::Save, "Save settings"),
+        ] {
+            r.spawn_empty()
+                .apply_scene(bsn! {
+                    @FeathersButton {
+                        @caption: bsn! {
+                            Text::new(label)
+                            ThemedText
+                        },
+                    }
+                    Node { flex_grow: 1.0 }
+                    InheritableFont { font: {Handle::<Font>::default()} }
+                })
+                .insert(ListButton(mode))
+                .observe(move |_ev: On<Activate>, mut commands: Commands| {
+                    commands.run_system_cached_with(start, mode);
+                });
+        }
+    });
+    panel.spawn((ListHelp, hint(String::new())));
+}
+
+/// The help line under the Load and Save pair.
+#[derive(Component)]
+struct ListHelp;
+
+/// Shows the focused Load or Save button's help, and nothing otherwise.
+fn list_help_system(
+    focus: Res<InputFocus>,
+    buttons: Query<&ListButton>,
+    mut help: Query<&mut Text, With<ListHelp>>,
+    dat: Option<Res<DatRootRes>>,
+) {
+    if !focus.is_changed() {
+        return;
+    }
+    let line = focus
+        .get()
+        .and_then(|e| buttons.get(e).ok())
+        .map(|b| button_help(dat.as_deref(), b.0))
+        .unwrap_or_default();
+    for mut text in &mut help {
+        if **text != line {
+            **text = line.clone();
+        }
+    }
+}
+
+/// Starts `mode` for the highlighted character. The New character row has
+/// no character, so nothing happens there.
+fn start(
+    In(mode): In<SettingsMode>,
+    mut commands: Commands,
+    chars: Res<CharListData>,
+    cursor: Option<Res<CharCursor>>,
+    mut default_name: ResMut<DefaultCharName>,
+    mut next: ResMut<NextState<LauncherState>>,
+) {
+    let Some(character) = cursor.and_then(|c| chars.0.get(c.0).cloned()) else {
+        return;
+    };
+    default_name.0 = Some(character.name.clone());
+    commands.insert_resource(SettingsTask::new(mode, character));
+    next.set(match mode {
+        SettingsMode::Reset => LauncherState::SettingsConfirm,
+        _ => LauncherState::SettingsSlots,
+    });
+}
+
+/// Numpad + moves focus to Load, and Left and Right move within the pair.
+/// Shift+Alt+Ctrl+D asks to reset the highlighted character's settings.
+fn list_keys_system(
+    mut events: MessageReader<KeyboardInput>,
+    keys: Res<ButtonInput<KeyCode>>,
+    buttons: Query<(Entity, &ListButton)>,
+    mut focus: ResMut<InputFocus>,
+    mut visible: ResMut<InputFocusVisible>,
+    mut commands: Commands,
+) {
+    let held = |a: KeyCode, b: KeyCode| keys.pressed(a) || keys.pressed(b);
+    for ev in events.read() {
+        if ev.state != ButtonState::Pressed || ev.repeat {
+            continue;
+        }
+        match ev.key_code {
+            KeyCode::ArrowLeft | KeyCode::ArrowRight
+                if focus.get().is_some_and(|e| buttons.contains(e)) =>
+            {
+                let want = if ev.key_code == KeyCode::ArrowLeft {
+                    SettingsMode::Load
+                } else {
+                    SettingsMode::Save
+                };
+                if let Some((e, _)) = buttons.iter().find(|(_, b)| b.0 == want) {
+                    focus.set(e, FocusCause::Navigated);
+                    visible.0 = true;
+                }
+            }
+            KeyCode::NumpadAdd => {
+                if let Some((e, _)) = buttons.iter().find(|(_, b)| b.0 == SettingsMode::Load) {
+                    focus.set(e, FocusCause::Navigated);
+                    visible.0 = true;
+                }
+            }
+            KeyCode::KeyD
+                if held(KeyCode::ShiftLeft, KeyCode::ShiftRight)
+                    && held(KeyCode::AltLeft, KeyCode::AltRight)
+                    && held(KeyCode::ControlLeft, KeyCode::ControlRight) =>
+            {
+                commands.run_system_cached_with(start, SettingsMode::Reset);
+            }
+            _ => {}
+        }
+    }
+}
+
+/// Makes the per-character stores read a replaced character's files again.
+/// Each store loads on its next login when it is idle.
+fn forget_replaced_settings_system(
+    mut replaced: MessageReader<CharacterSettingsReplaced>,
+    config: Option<ResMut<crate::view_native::config_pages::ConfigStoreRes>>,
+    markers: Option<ResMut<crate::marker_store::MarkerStoreRes>>,
+    macros: Option<ResMut<kuluu_render::hud::macro_bar::MacroLibrary>>,
+) {
+    let mut any = false;
+    for CharacterSettingsReplaced(id) in replaced.read() {
+        tracing::info!(
+            char_id = id,
+            "character settings replaced; stores reload on login"
+        );
+        any = true;
+    }
+    if !any {
+        return;
+    }
+    if let Some(mut config) = config {
+        config.forget_loaded();
+    }
+    if let Some(mut markers) = markers {
+        markers.loaded = crate::marker_store::MarkerLoad::Idle;
+    }
+    if let Some(mut macros) = macros {
+        macros.char_id = None;
+    }
+}
+
+/// The help line on the list's Load or Save button.
+pub(super) fn button_help(dat: Option<&DatRootRes>, mode: SettingsMode) -> String {
+    match mode {
+        SettingsMode::Save => lobby_text(dat, entry::SAVE_HELP, "Save character settings file."),
+        _ => lobby_text(dat, entry::LOAD_HELP, "Load character settings file."),
+    }
+}
+
+fn row_help(dat: Option<&DatRootRes>, mode: SettingsMode, row: PickerRow) -> String {
+    let base = match mode {
+        SettingsMode::Save => entry::SAVE_ROW_HELP,
+        _ => entry::LOAD_ROW_HELP,
+    };
+    let verb = if mode == SettingsMode::Save {
+        "Save settings file to"
+    } else {
+        "Load settings file from"
+    };
+    let fallback = match row {
+        PickerRow::Server => format!("{verb} the PlayOnline server."),
+        PickerRow::Local(slot) => {
+            format!("{verb} the PlayOnline HDD storage slot {}.", slot.letter())
+        }
+    };
+    lobby_text(dat, base + row.index(), &fallback)
+}
+
+fn settings_paths(dat: Option<&DatRootRes>) -> anyhow::Result<SettingsPaths> {
+    let install = dat
+        .and_then(DatRootRes::get)
+        .map(|root| root.root().to_path_buf());
+    SettingsPaths::default_for(install)
+}
+
+pub(super) fn spawn_picker(
+    mut commands: Commands,
+    task: Res<SettingsTask>,
+    dat: Option<Res<DatRootRes>>,
+) {
+    let first = PickerRow::ALL[task.row.min(PickerRow::ALL.len() - 1)];
+    let help = row_help(dat.as_deref(), task.mode, first);
+    commands
+        .spawn((SettingsRoot, screen_root()))
+        .with_children(|root| {
+            root.spawn(panel_node(420.0)).with_children(|panel| {
+                panel.spawn(title("File Slot"));
+                for row_kind in PickerRow::ALL {
+                    panel.spawn(row()).with_children(|r| {
+                        r.spawn_empty()
+                            .apply_scene(bsn! {
+                                @FeathersButton {
+                                    @caption: bsn! {
+                                        Text::new({row_kind.label()})
+                                        ThemedText
+                                    },
+                                }
+                                Node { flex_grow: 1.0 }
+                                InheritableFont { font: {Handle::<Font>::default()} }
+                            })
+                            .insert(row_kind)
+                            .insert_if(DefaultFocusTarget, || row_kind == first)
+                            .observe(move |_ev: On<Activate>, mut commands: Commands| {
+                                commands.run_system_cached_with(pick_row, row_kind);
+                            });
+                    });
+                }
+                panel.spawn((PickerHelp, hint(help)));
+            });
+        });
+}
+
+/// Picking a row: the Server slot and an empty slot to load from end in a
+/// notice; a local slot otherwise asks Yes or No.
+fn pick_row(
+    In(row_kind): In<PickerRow>,
+    mut task: ResMut<SettingsTask>,
+    mut notice: ResMut<PendingLobbyNotice>,
+    mut next: ResMut<NextState<LauncherState>>,
+    dat: Option<Res<DatRootRes>>,
+) {
+    task.row = row_kind.index();
+    let dat = dat.as_deref();
+    let slot = match row_kind {
+        PickerRow::Server => {
+            let (index, fallback) = match task.mode {
+                SettingsMode::Save => (entry::UNABLE_TO_SAVE, "Unable to save settings file."),
+                _ => (entry::UNABLE_TO_READ, "Unable to read settings file."),
+            };
+            notice.0 = Some(plain_notice(lobby_text(dat, index, fallback)));
+            next.set(LauncherState::LobbyNotice);
+            return;
+        }
+        PickerRow::Local(slot) => slot,
+    };
+    task.slot = Some(slot);
+    if task.mode == SettingsMode::Load {
+        let empty = settings_paths(dat)
+            .and_then(|paths| settings_backup::read_slot(&paths, slot))
+            .map(|saved| saved.is_none())
+            .unwrap_or(false);
+        if empty {
+            notice.0 = Some(plain_notice(lobby_text(
+                dat,
+                entry::LOAD_NOT_FOUND,
+                "Unable to load settings file. File not found.",
+            )));
+            next.set(LauncherState::LobbyNotice);
+            return;
+        }
+    }
+    next.set(LauncherState::SettingsConfirm);
+}
+
+fn plain_notice(text: String) -> LobbyNotice {
+    LobbyNotice { text, enter: None }
+}
+
+/// Up and Down move between picker rows; Escape returns to the list.
+fn picker_keys_system(
+    mut events: MessageReader<KeyboardInput>,
+    rows: Query<(Entity, &PickerRow)>,
+    mut focus: ResMut<InputFocus>,
+    mut visible: ResMut<InputFocusVisible>,
+    mut next: ResMut<NextState<LauncherState>>,
+    state: Res<State<LauncherState>>,
+) {
+    if state.is_changed() {
+        events.clear();
+        return;
+    }
+    for ev in events.read() {
+        if ev.state != ButtonState::Pressed {
+            continue;
+        }
+        let step: isize = match ev.logical_key {
+            Key::ArrowUp => -1,
+            Key::ArrowDown => 1,
+            Key::Escape => {
+                next.set(LauncherState::CharList);
+                return;
+            }
+            _ => continue,
+        };
+        let current = focus
+            .get()
+            .and_then(|e| rows.get(e).ok())
+            .map_or(0, |(_, r)| r.index() as isize);
+        let want = (current + step).clamp(0, PickerRow::ALL.len() as isize - 1) as usize;
+        if let Some((e, _)) = rows.iter().find(|(_, r)| r.index() == want) {
+            focus.set(e, FocusCause::Navigated);
+            visible.0 = true;
+        }
+    }
+}
+
+fn picker_help_system(
+    focus: Res<InputFocus>,
+    task: Res<SettingsTask>,
+    rows: Query<&PickerRow>,
+    mut help: Query<&mut Text, With<PickerHelp>>,
+    dat: Option<Res<DatRootRes>>,
+) {
+    if !focus.is_changed() {
+        return;
+    }
+    let Some(row_kind) = focus.get().and_then(|e| rows.get(e).ok()) else {
+        return;
+    };
+    let line = row_help(dat.as_deref(), task.mode, *row_kind);
+    for mut text in &mut help {
+        if **text != line {
+            **text = line.clone();
+        }
+    }
+}
+
+/// `Slot A (Lobbyrone: 2026, Nov. 28 10:36:57)`, or dashes for an empty
+/// slot.
+fn slot_line(dat: Option<&DatRootRes>, slot: Slot, saved: Option<(&str, i64)>) -> String {
+    let format = lobby_text(dat, entry::SLOT_LINE, "Slot %c (%s: %s)");
+    let format = format.trim_start_matches(['\u{81}', '@', ' ', '\u{3000}']);
+    let (name, when) = match saved {
+        Some((name, at)) => (name.to_owned(), saved_time(at)),
+        None => ("---".to_owned(), "---- --- --. --:--:--".to_owned()),
+    };
+    xistring_fill(format, slot.letter(), &[&name, &when])
+}
+
+/// Fills one `%c` with `letter`, then the `%s` fields in order.
+fn xistring_fill(format: &str, letter: char, values: &[&str]) -> String {
+    ffxi_dat::xistring::fill_text_fields(&format.replacen("%c", &letter.to_string(), 1), values)
+}
+
+/// Local time as the reference printed it: `2026, Nov. 28 10:36:57`.
+fn saved_time(unix: i64) -> String {
+    use chrono::{Datelike, Local, TimeZone, Timelike};
+    const MONTHS: [&str; 12] = [
+        "Jan.", "Feb.", "Mar.", "Apr.", "May", "Jun.", "Jul.", "Aug.", "Sep.", "Oct.", "Nov.",
+        "Dec.",
+    ];
+    let Some(t) = Local.timestamp_opt(unix, 0).single() else {
+        return "---- --- --. --:--:--".to_owned();
+    };
+    format!(
+        "{}, {} {} {:02}:{:02}:{:02}",
+        t.year(),
+        MONTHS[t.month0() as usize],
+        t.day(),
+        t.hour(),
+        t.minute(),
+        t.second()
+    )
+}
+
+/// The prompt text for the task.
+fn confirm_text(dat: Option<&DatRootRes>, task: &SettingsTask) -> String {
+    let name = task.character.name.as_str();
+    let Some(slot) = task.slot.filter(|_| task.mode != SettingsMode::Reset) else {
+        return ffxi_dat::xistring::fill_text_fields(RESET_PROMPT, &[name]);
+    };
+    let ([first, second], fallback) = match task.mode {
+        SettingsMode::Save => (
+            entry::SAVE_PROMPT,
+            [
+                "Save %s's settings file, containing macro and",
+                "map marker data, to PlayOnline's storage slot %c?",
+            ],
+        ),
+        _ => (
+            entry::LOAD_PROMPT,
+            [
+                "Load %s's settings file, containing macro and",
+                "map marker data, from PlayOnline's storage slot %c?",
+            ],
+        ),
+    };
+    let line1 = xistring_fill(&lobby_text(dat, first, fallback[0]), slot.letter(), &[name]);
+    let line2 = xistring_fill(&lobby_text(dat, second, fallback[1]), slot.letter(), &[]);
+    let saved = settings_paths(dat)
+        .ok()
+        .and_then(|paths| settings_backup::read_slot(&paths, slot).ok().flatten());
+    let line3 = slot_line(
+        dat,
+        slot,
+        saved.as_ref().map(|s| (s.name.as_str(), s.saved_at)),
+    );
+    format!("{line1}\n{line2}\n{line3}")
+}
+
+pub(super) fn spawn_confirm(
+    mut commands: Commands,
+    task: Res<SettingsTask>,
+    dat: Option<Res<DatRootRes>>,
+) {
+    let text = confirm_text(dat.as_deref(), &task);
+    commands
+        .spawn((SettingsRoot, screen_root()))
+        .with_children(|root| {
+            root.spawn(panel_node(560.0)).with_children(|panel| {
+                panel.spawn((
+                    Text::new(text),
+                    TextFont {
+                        font_size: 15.0.into(),
+                        ..default()
+                    },
+                    ThemedText,
+                ));
+                panel.spawn(row()).with_children(|r| {
+                    r.spawn_empty()
+                        .apply_scene(bsn! {
+                            @FeathersButton {
+                                @caption: bsn! {
+                                    Text::new("Yes")
+                                    ThemedText
+                                },
+                            }
+                            Node { flex_grow: 1.0 }
+                            InheritableFont { font: {Handle::<Font>::default()} }
+                        })
+                        .insert(DialogChoice(0))
+                        .observe(|_ev: On<Activate>, mut commands: Commands| {
+                            commands.run_system_cached(run_task);
+                        });
+                    r.spawn_empty()
+                        .apply_scene(bsn! {
+                            @FeathersButton {
+                                @variant: ButtonVariant::Normal,
+                                @caption: bsn! {
+                                    Text::new("No")
+                                    ThemedText
+                                },
+                            }
+                            Node { flex_grow: 1.0 }
+                            InheritableFont { font: {Handle::<Font>::default()} }
+                        })
+                        .insert((DialogChoice(1), DefaultFocusTarget))
+                        .observe(
+                            |_ev: On<Activate>,
+                             task: Res<SettingsTask>,
+                             mut next: ResMut<NextState<LauncherState>>| {
+                                next.set(after_no(task.mode));
+                            },
+                        );
+                });
+            });
+        });
+}
+
+/// No returns to the picker, or to the list from the reset prompt.
+fn after_no(mode: SettingsMode) -> LauncherState {
+    match mode {
+        SettingsMode::Reset => LauncherState::CharList,
+        _ => LauncherState::SettingsSlots,
+    }
+}
+
+/// Left and Right move between Yes and No. Escape does nothing: the
+/// reference ignored it on the reset prompt.
+fn confirm_keys_system(
+    mut events: MessageReader<KeyboardInput>,
+    choices: Query<(Entity, &DialogChoice)>,
+    mut focus: ResMut<InputFocus>,
+    mut visible: ResMut<InputFocusVisible>,
+) {
+    for ev in events.read() {
+        if ev.state != ButtonState::Pressed {
+            continue;
+        }
+        let want = match ev.logical_key {
+            Key::ArrowLeft => 0,
+            Key::ArrowRight => 1,
+            _ => continue,
+        };
+        if let Some((e, _)) = choices.iter().find(|(_, c)| c.0 == want) {
+            focus.set(e, FocusCause::Navigated);
+            visible.0 = true;
+        }
+    }
+}
+
+/// Runs the confirmed task, reports it with a notice, and makes the in-game
+/// stores read the character's settings again on its next login.
+fn run_task(
+    task: Res<SettingsTask>,
+    mut notice: ResMut<PendingLobbyNotice>,
+    mut default_name: ResMut<DefaultCharName>,
+    mut next: ResMut<NextState<LauncherState>>,
+    mut reload: MessageWriter<CharacterSettingsReplaced>,
+    dat: Option<Res<DatRootRes>>,
+) {
+    let dat = dat.as_deref();
+    let id = task.character.char_id;
+    let outcome = settings_paths(dat).and_then(|paths| match (task.mode, task.slot) {
+        (SettingsMode::Save, Some(slot)) => {
+            let now = chrono::Local::now().timestamp();
+            settings_backup::save_slot(&paths, slot, id, &task.character.name, now).map(|()| true)
+        }
+        (SettingsMode::Load, Some(slot)) => settings_backup::load_slot(&paths, slot, id),
+        (SettingsMode::Reset, _) => settings_backup::reset_settings(&paths, id),
+        (_, None) => Ok(false),
+    });
+    if let Err(e) = &outcome {
+        tracing::warn!(error = format!("{e:#}"), mode = ?task.mode, "settings management failed");
+    }
+    let done = matches!(outcome, Ok(true));
+    if done && task.mode != SettingsMode::Save {
+        reload.write(CharacterSettingsReplaced(id));
+    }
+    let (index, fallback) = match (task.mode, done) {
+        (SettingsMode::Save, true) => (entry::SAVED, "Settings file saved."),
+        (SettingsMode::Save, false) => (entry::UNABLE_TO_SAVE, "Unable to save settings file."),
+        (SettingsMode::Load, true) => (entry::READ, "Settings file read."),
+        (SettingsMode::Load, false) => (entry::UNABLE_TO_READ, "Unable to read settings file."),
+        (SettingsMode::Reset, true) => (entry::DELETED, "Settings file deleted."),
+        (SettingsMode::Reset, false) => (
+            entry::UNABLE_TO_DELETE,
+            "Unable to delete settings file. File not found.",
+        ),
+    };
+    notice.0 = Some(plain_notice(lobby_text(dat, index, fallback)));
+    default_name.0 = Some(task.character.name.clone());
+    next.set(LauncherState::LobbyNotice);
+}
+
+/// A character's stored settings changed outside the game, so in-game
+/// owners that cache them must load them again on its next login.
+#[derive(Message, Debug, Clone, Copy)]
+pub(crate) struct CharacterSettingsReplaced(pub u32);
+
+fn despawn_root(mut commands: Commands, q: Query<Entity, With<SettingsRoot>>) {
+    for e in &q {
+        commands.entity(e).despawn();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_slot_line_names_the_saver_and_time_or_shows_dashes() {
+        assert_eq!(
+            slot_line(None, Slot::A, None),
+            "Slot A (---: ---- --- --. --:--:--)"
+        );
+        let line = slot_line(None, Slot::C, Some(("Lobbyrone", 1_764_326_217)));
+        assert!(line.starts_with("Slot C (Lobbyrone: 2025, "), "{line}");
+    }
+
+    #[test]
+    fn the_prompts_name_the_character_and_slot() {
+        let task = SettingsTask {
+            mode: SettingsMode::Reset,
+            character: CharSlot {
+                char_id: 27,
+                name: "Lobbyrtwo".into(),
+                ..CharSlot::default()
+            },
+            slot: None,
+            row: 0,
+        };
+        assert!(confirm_text(None, &task).contains("contains Lobbyrtwo's macros"));
+        assert_eq!(
+            xistring_fill(
+                "map marker data, to PlayOnline's storage slot %c?",
+                'B',
+                &[]
+            ),
+            "map marker data, to PlayOnline's storage slot B?"
+        );
+        assert_eq!(after_no(SettingsMode::Reset), LauncherState::CharList);
+        assert_eq!(after_no(SettingsMode::Save), LauncherState::SettingsSlots);
+    }
+
+    #[test]
+    fn the_row_help_follows_the_mode() {
+        assert_eq!(
+            row_help(None, SettingsMode::Save, PickerRow::Local(Slot::A)),
+            "Save settings file to the PlayOnline HDD storage slot A."
+        );
+        assert_eq!(
+            row_help(None, SettingsMode::Load, PickerRow::Server),
+            "Load settings file from the PlayOnline server."
+        );
+    }
+}

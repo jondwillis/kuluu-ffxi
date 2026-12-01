@@ -576,6 +576,14 @@ impl ConfigStoreRes {
         }
     }
 
+    /// Drops the cached values so the next login reads the file again, after
+    /// the launcher replaced or removed the character's stored settings.
+    pub(crate) fn forget_loaded(&mut self) {
+        self.loaded = StoreLoad::Idle;
+        self.values.clear();
+        self.saved.clear();
+    }
+
     /// No config dir: the values stay session-only.
     fn load_or_default() -> Self {
         match ConfigStore::default_path() {

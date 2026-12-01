@@ -24,6 +24,8 @@ pub mod option_store;
 #[cfg(feature = "native-window")]
 pub mod overlay_store;
 #[cfg(feature = "native-window")]
+pub mod settings_backup;
+#[cfg(feature = "native-window")]
 pub mod padbinds_store;
 #[cfg(feature = "native-window")]
 pub mod style_lock_store;
