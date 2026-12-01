@@ -699,9 +699,10 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
                         n.display = Display::None;
                         n.align_items = AlignItems::Center;
                         n.justify_content = JustifyContent::Center;
-                        g.spawn((ShopQuantityBox, n, bg)).with_children(|b| {
-                            stack_count::spawn(b, |part| ShopText(ShopTextRole::Count(part)));
-                        });
+                        g.spawn((ShopQuantityBox, n, BackgroundColor(bg.0.with_alpha(1.0))))
+                            .with_children(|b| {
+                                stack_count::spawn(b, |part| ShopText(ShopTextRole::Count(part)));
+                            });
                     },
                 );
 

@@ -267,11 +267,12 @@ pub(crate) fn spawn_bazaar_view(mut commands: Commands, mut images: ResMut<Asset
                         n.display = Display::None;
                         n.align_items = AlignItems::Center;
                         n.justify_content = JustifyContent::Center;
-                        g.spawn((BazaarQuantityBox, n, bg)).with_children(|b| {
-                            digit_spinner::spawn_row(b, digit_spinner::slots(), |s| {
-                                BazaarText(BazaarRole::Spinner(s))
+                        g.spawn((BazaarQuantityBox, n, BackgroundColor(bg.0.with_alpha(1.0))))
+                            .with_children(|b| {
+                                digit_spinner::spawn_row(b, digit_spinner::slots(), |s| {
+                                    BazaarText(BazaarRole::Spinner(s))
+                                });
                             });
-                        });
                     },
                 );
 
