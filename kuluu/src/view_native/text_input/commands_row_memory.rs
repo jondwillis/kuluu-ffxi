@@ -49,6 +49,15 @@ pub struct AbilityCategoryRowMemory {
     owner: Option<u32>,
 }
 
+/// The Config category row of the last departure from that list. Kept for
+/// the session; a different character starts again on Gameplay (docs:
+/// reference Config reopens on the last page used).
+#[derive(Resource, Default, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ConfigCategoryRowMemory {
+    pub row: usize,
+    owner: Option<u32>,
+}
+
 const ABILITY_CATEGORIES_LEVEL: MenuKind = MenuKind::Provided {
     route: MenuRoute::Abilities,
     page: kuluu_render::hud::world_commands::ABILITY_CATEGORIES,
@@ -62,12 +71,14 @@ impl Plugin for CommandsRowMemoryPlugin {
         app.init_resource::<CommandsRowMemory>()
             .init_resource::<EngagedCommandMemory>()
             .init_resource::<AbilityCategoryRowMemory>()
+            .init_resource::<ConfigCategoryRowMemory>()
             .add_systems(
                 Update,
                 (
                     remember_commands_row,
                     remember_engaged_command,
                     remember_ability_category_row,
+                    remember_config_category_row,
                 )
                     .after(handle_input_system)
                     .after(super::text_input_system)
@@ -122,6 +133,37 @@ fn remember_ability_category_row(
             .levels
             .iter_mut()
             .find(|level| level.kind == ABILITY_CATEGORIES_LEVEL),
+        _ => None,
+    };
+    let Some(level) = level else {
+        *was_open = false;
+        return;
+    };
+    if !*was_open {
+        level.cursor = memory.row;
+    } else if memory.row != level.cursor {
+        memory.row = level.cursor;
+    }
+    *was_open = true;
+}
+
+/// Reopens the Config category list on the stored row and stores the row
+/// the cursor holds while the list is on screen. A character change clears it.
+fn remember_config_category_row(
+    mut mode: ResMut<InputMode>,
+    scene: Res<SceneState>,
+    mut memory: ResMut<ConfigCategoryRowMemory>,
+    mut was_open: Local<bool>,
+) {
+    let owner = scene.snapshot.self_char_id;
+    if memory.owner != owner {
+        *memory = ConfigCategoryRowMemory { row: 0, owner };
+    }
+    let level = match &mut *mode {
+        InputMode::Menu(stack) => stack
+            .levels
+            .iter_mut()
+            .find(|level| level.kind == MenuKind::ConfigCategories),
         _ => None,
     };
     let Some(level) = level else {
@@ -406,6 +448,55 @@ mod tests {
             .self_char_id = Some(9);
         app.update();
         assert_eq!(open_abilities(&mut app), 0);
+    }
+
+    fn config_app() -> App {
+        let mut app = App::new();
+        app.init_resource::<ConfigCategoryRowMemory>()
+            .insert_resource(InputMode::World)
+            .insert_resource(SceneState::default())
+            .add_systems(Update, remember_config_category_row);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_char_id = Some(8);
+        app
+    }
+
+    fn open_config(app: &mut App) -> usize {
+        *app.world_mut().resource_mut::<InputMode>() =
+            InputMode::Menu(MenuStack::direct(MenuKind::ConfigCategories));
+        app.update();
+        let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+            unreachable!()
+        };
+        stack.levels.last().unwrap().cursor
+    }
+
+    /// Reference Config reopens on the last page used (kuluu-next-vxne.32).
+    #[test]
+    fn the_config_categories_reopen_on_the_last_page() {
+        let mut app = config_app();
+        assert_eq!(open_config(&mut app), 0);
+        if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            stack.levels.last_mut().unwrap().cursor = 11;
+        }
+        app.update();
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        app.update();
+        assert_eq!(open_config(&mut app), 11);
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        app.update();
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_char_id = Some(9);
+        app.update();
+        assert_eq!(
+            open_config(&mut app),
+            0,
+            "a new character starts on Gameplay"
+        );
     }
 
     fn open_plain(app: &mut App) {
