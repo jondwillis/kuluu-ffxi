@@ -66,7 +66,7 @@ def encode_packet(recipe):
         raise ValueError(f'bad size {size} or opcode {opcode:#x}')
     data = bytearray(size)
     struct.pack_into('<H', data, 0, opcode | (size // 4) << 9)
-    formats = {'u8': '<B', 'u16': '<H', 'u32': '<I', 'i32': '<i', 'f32': '<f'}
+    formats = {'u8': '<B', 'u16': '<H', 'i16': '<h', 'u32': '<I', 'i32': '<i', 'f32': '<f'}
     for field in recipe['fields']:
         offset = field['offset']
         if field['type'] == 'cstr':

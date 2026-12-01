@@ -87,6 +87,10 @@ The packet goes only to the character who types the command. Two-client scenario
   Cycling overlays keep a per-player counter, so each client sees every event id in order.
   Frames are under `artifacts/synthetic-provider-wf/`. Verdicts are in `kuluu-next-f6s0.27.2.1`.
 
+- 2026-11-30 batch 3: Smithy trade 1058, Curator Moogle 1061, 0x00D remote look, 0x017 chat, 0x02A zone messages, 0x0E6 Ballista. Frames in `artifacts/synthetic-provider-wj/`.
+  Drive notes: chat commands in Kuluu need `/` then Backspace before the text; `scripts/event_dat_blocks.py` lists event ids per actor;
+  `!zone <id>` and `!pos x y z` move a character without a relaunch. The reference died twice with SIGBUS during chat injections.
+
 ## Known limits
 
 - `!inject` covers map-server packets only. Lobby, login and friend-service behaviour needs another provider.

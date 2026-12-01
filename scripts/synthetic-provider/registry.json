@@ -66,6 +66,11 @@
           "date": "2026-11-30",
           "result": "Both clients: Talk on actor 17748198 shows one line 'The blacksmiths' guild here is huge, kupo! There's so much to learn!' in the log with an advance arrow; Enter closes the event. Kuluu --menu-profile baseline matches; the enhanced profile adds the centred panel.",
           "bead": "kuluu-next-f6s0.27.2.1"
+        },
+        {
+          "date": "2026-11-30",
+          "result": "Trade of Hume M Boots from Main Menu > Trade starts 1058 in both clients: one line 'Smithy Moogle : Hmmm...wait, you aren't a moogle!' with an advance arrow. Frames ref-10..15 and nat-07..10 in artifacts/synthetic-provider-wj/. Server logs 'left a trade open at the end of event 1058'.",
+          "bead": "kuluu-next-f6s0.27.2.1"
         }
       ]
     },
@@ -300,6 +305,11 @@
         {
           "date": "2026-11-30",
           "result": "Not paired. The three chest actors were absent from the reference entity list (Shami 73 and Shemo 155 only) and Kuluu could not target them, although server status is NORMAL. Overlays never ran.",
+          "bead": "kuluu-next-f6s0.27.2.1"
+        },
+        {
+          "date": "2026-11-30",
+          "result": "Not retried.",
           "bead": "kuluu-next-f6s0.27.2.1"
         }
       ]
@@ -580,6 +590,887 @@
           "bead": "kuluu-next-f6s0.27.2.1"
         }
       ]
+    },
+    {
+      "id": "pc-look-head-shown-id14",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Remote viewer sees /displayhead change headgear visibility"
+      ],
+      "owner_bead": "kuluu-next-fk50.48",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00D",
+        "name": "GP_SERV_COMMAND_CHAR_PC",
+        "size": 124,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo",
+            "value": 14
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 1025
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg (Model only)",
+            "value": 16
+          },
+          {
+            "offset": 72,
+            "type": "bytes",
+            "name": "GrapIDTbl[9]",
+            "value": "00010f10002000300040005000603e700080"
+          }
+        ]
+      },
+      "layout_source": "vendor/server/src/map/packets/entity_update.h and the Kuluu decoder ffxi-proto/src/decode/entity.rs: body offsets UniqueNo 0, ActIndex 4, SendFlg 6, GrapIDTbl 0x44 (nine u16 slots, slot i tagged i<<12, slot 0 = face | race<<8), so packet offsets are 4 higher. LSB char_update.cpp is not in the vendored tree. Size 0x7C is the XiPackets lead for 0x00D (lead only).",
+      "values_note": "Target Surveythrn (char id 14, index 1025) on the private server. Head model 15 is the Bronze Cap model (item 12448, item_equipment MId 15); 0 is no head model. Other slots repeat the character's spawn look in char_look. The wire has no known separate headgear-hidden flag, so 'hidden' is the head slot cleared. Both are arbitrary trial values.",
+      "staging": {
+        "note": "Two clients in one zone. The VIEWER of Surveythrn injects this packet; the viewer is the other character. Surveythrn is the character that the other client has loaded as a remote PC."
+      },
+      "limits": "Only the client response to a look update for a remote PC. No equipment, config word or /displayhead state is changed on the server.",
+      "trials": [
+        {
+          "date": "2026-11-30",
+          "result": "Reference viewer: remote Surveythrn gains a cap after the shown packet; the hidden packet removed it only after more than 2 s (ref-32 still capped, ref-33 bare). Remote job-master star above the name vanishes after the look update. Frames ref-30..33.",
+          "bead": "kuluu-next-f6s0.27.2.1"
+        }
+      ]
+    },
+    {
+      "id": "pc-look-head-hidden-id14",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Remote viewer sees /displayhead change headgear visibility"
+      ],
+      "owner_bead": "kuluu-next-fk50.48",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00D",
+        "name": "GP_SERV_COMMAND_CHAR_PC",
+        "size": 124,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo",
+            "value": 14
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 1025
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg (Model only)",
+            "value": 16
+          },
+          {
+            "offset": 72,
+            "type": "bytes",
+            "name": "GrapIDTbl[9]",
+            "value": "00010010002000300040005000603e700080"
+          }
+        ]
+      },
+      "layout_source": "vendor/server/src/map/packets/entity_update.h and the Kuluu decoder ffxi-proto/src/decode/entity.rs: body offsets UniqueNo 0, ActIndex 4, SendFlg 6, GrapIDTbl 0x44 (nine u16 slots, slot i tagged i<<12, slot 0 = face | race<<8), so packet offsets are 4 higher. LSB char_update.cpp is not in the vendored tree. Size 0x7C is the XiPackets lead for 0x00D (lead only).",
+      "values_note": "Target Surveythrn (char id 14, index 1025) on the private server. Head model 0 is the Bronze Cap model (item 12448, item_equipment MId 15); 0 is no head model. Other slots repeat the character's spawn look in char_look. The wire has no known separate headgear-hidden flag, so 'hidden' is the head slot cleared. Both are arbitrary trial values.",
+      "staging": {
+        "note": "Two clients in one zone. The VIEWER of Surveythrn injects this packet; the viewer is the other character. Surveythrn is the character that the other client has loaded as a remote PC."
+      },
+      "limits": "Only the client response to a look update for a remote PC. No equipment, config word or /displayhead state is changed on the server."
+    },
+    {
+      "id": "pc-look-head-shown-id13",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Remote viewer sees /displayhead change headgear visibility"
+      ],
+      "owner_bead": "kuluu-next-fk50.48",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00D",
+        "name": "GP_SERV_COMMAND_CHAR_PC",
+        "size": 124,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo",
+            "value": 13
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 1024
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg (Model only)",
+            "value": 16
+          },
+          {
+            "offset": 72,
+            "type": "bytes",
+            "name": "GrapIDTbl[9]",
+            "value": "00010f10082000300040005000603e700a80"
+          }
+        ]
+      },
+      "layout_source": "vendor/server/src/map/packets/entity_update.h and the Kuluu decoder ffxi-proto/src/decode/entity.rs: body offsets UniqueNo 0, ActIndex 4, SendFlg 6, GrapIDTbl 0x44 (nine u16 slots, slot i tagged i<<12, slot 0 = face | race<<8), so packet offsets are 4 higher. LSB char_update.cpp is not in the vendored tree. Size 0x7C is the XiPackets lead for 0x00D (lead only).",
+      "values_note": "Target Surveythrr (char id 13, index 1024) on the private server. Head model 15 is the Bronze Cap model (item 12448, item_equipment MId 15); 0 is no head model. Other slots repeat the character's spawn look in char_look. The wire has no known separate headgear-hidden flag, so 'hidden' is the head slot cleared. Both are arbitrary trial values.",
+      "staging": {
+        "note": "Two clients in one zone. The VIEWER of Surveythrr injects this packet; the viewer is the other character. Surveythrr is the character that the other client has loaded as a remote PC."
+      },
+      "limits": "Only the client response to a look update for a remote PC. No equipment, config word or /displayhead state is changed on the server.",
+      "trials": [
+        {
+          "date": "2026-11-30",
+          "result": "Kuluu viewer: remote Surveythrr gains a cap after shown and loses it within 2 s after hidden (nat-30..32). The star above the remote name vanishes after the look update, as in the reference. Timing was not measured.",
+          "bead": "kuluu-next-f6s0.27.2.1"
+        }
+      ]
+    },
+    {
+      "id": "pc-look-head-hidden-id13",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Remote viewer sees /displayhead change headgear visibility"
+      ],
+      "owner_bead": "kuluu-next-fk50.48",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x00D",
+        "name": "GP_SERV_COMMAND_CHAR_PC",
+        "size": 124,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo",
+            "value": 13
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 1024
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "SendFlg (Model only)",
+            "value": 16
+          },
+          {
+            "offset": 72,
+            "type": "bytes",
+            "name": "GrapIDTbl[9]",
+            "value": "00010010082000300040005000603e700a80"
+          }
+        ]
+      },
+      "layout_source": "vendor/server/src/map/packets/entity_update.h and the Kuluu decoder ffxi-proto/src/decode/entity.rs: body offsets UniqueNo 0, ActIndex 4, SendFlg 6, GrapIDTbl 0x44 (nine u16 slots, slot i tagged i<<12, slot 0 = face | race<<8), so packet offsets are 4 higher. LSB char_update.cpp is not in the vendored tree. Size 0x7C is the XiPackets lead for 0x00D (lead only).",
+      "values_note": "Target Surveythrr (char id 13, index 1024) on the private server. Head model 0 is the Bronze Cap model (item 12448, item_equipment MId 15); 0 is no head model. Other slots repeat the character's spawn look in char_look. The wire has no known separate headgear-hidden flag, so 'hidden' is the head slot cleared. Both are arbitrary trial values.",
+      "staging": {
+        "note": "Two clients in one zone. The VIEWER of Surveythrr injects this packet; the viewer is the other character. Surveythrr is the character that the other client has loaded as a remote PC."
+      },
+      "limits": "Only the client response to a look update for a remote PC. No equipment, config word or /displayhead state is changed on the server."
+    },
+    {
+      "id": "chat-shout-control",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Config > Chat Filters: Shout/Yell and Tell spam filters suppress flagged messages"
+      ],
+      "owner_bead": "kuluu-next-1yjl.20",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x017",
+        "name": "GP_SERV_COMMAND_CHAT_STD",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u8",
+            "name": "Kind",
+            "value": 1
+          },
+          {
+            "offset": 5,
+            "type": "u8",
+            "name": "Attr",
+            "value": 0
+          },
+          {
+            "offset": 6,
+            "type": "u16",
+            "name": "Data (zone)",
+            "value": 237
+          },
+          {
+            "offset": 8,
+            "type": "cstr",
+            "name": "sName",
+            "value": "Spamsender"
+          },
+          {
+            "offset": 23,
+            "type": "cstr",
+            "name": "Mes",
+            "value": "Synthetic control line, not spam."
+          }
+        ]
+      },
+      "layout_source": "vendor/server/src/map/packets/s2c/0x017_chat_std.h (LSB, GPL): Kind u8 at 4, Attr u8 at 5, Data u16 at 6 (the zone id in LSB), sName[15] at 8, Mes at 23. Kind values from ffxi-proto/src/map.rs (SHOUT 1, TELL 3). XiPackets 0x0017 is a lead only.",
+      "values_note": "Control line with Attr 0.",
+      "staging": {
+        "note": "Any zone. Set the Tell spam / Shout/Yell spam rows in Config > Chat Filters (or chatfilters_2 bits 11 and 12 in the private chars table) before the inject."
+      },
+      "limits": "Only the client response to the packet. The sender is not a real actor.",
+      "trials": [
+        {
+          "date": "2026-11-30",
+          "result": "Filters at default (chatfilters_2 spam bits 0). Reference showed no shout line for control or attr-fe; Kuluu showed both as 'Spamsender : ...'. Reference showed the tell control line; the tell attr-fe line was not shown. Kuluu showed both tell lines with a '>>' prefix. The reference process died (SIGBUS in guest memory read) twice during or after these runs; the crash cause is not attributed to one packet.",
+          "bead": "kuluu-next-f6s0.27.2.1"
+        }
+      ]
+    },
+    {
+      "id": "chat-shout-attr-fe",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Config > Chat Filters: Shout/Yell and Tell spam filters suppress flagged messages"
+      ],
+      "owner_bead": "kuluu-next-1yjl.20",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x017",
+        "name": "GP_SERV_COMMAND_CHAT_STD",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u8",
+            "name": "Kind",
+            "value": 1
+          },
+          {
+            "offset": 5,
+            "type": "u8",
+            "name": "Attr",
+            "value": 254
+          },
+          {
+            "offset": 6,
+            "type": "u16",
+            "name": "Data (zone)",
+            "value": 237
+          },
+          {
+            "offset": 8,
+            "type": "cstr",
+            "name": "sName",
+            "value": "Spamsender"
+          },
+          {
+            "offset": 23,
+            "type": "cstr",
+            "name": "Mes",
+            "value": "Synthetic spam candidate line."
+          }
+        ]
+      },
+      "layout_source": "vendor/server/src/map/packets/s2c/0x017_chat_std.h (LSB, GPL): Kind u8 at 4, Attr u8 at 5, Data u16 at 6 (the zone id in LSB), sName[15] at 8, Mes at 23. Kind values from ffxi-proto/src/map.rs (SHOUT 1, TELL 3). XiPackets 0x0017 is a lead only.",
+      "values_note": "Sender name, text and zone are arbitrary. The wire marker of a spam-flagged line is not known: LSB has no spam classifier. The attr-fe variant sets every Attr bit except the GM bit (0x01) as a probe, so a suppressed line shows that some Attr bit is the marker; a bisect has to follow.",
+      "staging": {
+        "note": "Any zone. Set the Tell spam / Shout/Yell spam rows in Config > Chat Filters (or chatfilters_2 bits 11 and 12 in the private chars table) before the inject."
+      },
+      "limits": "Only the client response to the packet. The sender is not a real actor."
+    },
+    {
+      "id": "chat-tell-control",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Config > Chat Filters: Shout/Yell and Tell spam filters suppress flagged messages"
+      ],
+      "owner_bead": "kuluu-next-1yjl.20",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x017",
+        "name": "GP_SERV_COMMAND_CHAT_STD",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u8",
+            "name": "Kind",
+            "value": 3
+          },
+          {
+            "offset": 5,
+            "type": "u8",
+            "name": "Attr",
+            "value": 0
+          },
+          {
+            "offset": 6,
+            "type": "u16",
+            "name": "Data (zone)",
+            "value": 237
+          },
+          {
+            "offset": 8,
+            "type": "cstr",
+            "name": "sName",
+            "value": "Spamsender"
+          },
+          {
+            "offset": 23,
+            "type": "cstr",
+            "name": "Mes",
+            "value": "Synthetic control line, not spam."
+          }
+        ]
+      },
+      "layout_source": "vendor/server/src/map/packets/s2c/0x017_chat_std.h (LSB, GPL): Kind u8 at 4, Attr u8 at 5, Data u16 at 6 (the zone id in LSB), sName[15] at 8, Mes at 23. Kind values from ffxi-proto/src/map.rs (SHOUT 1, TELL 3). XiPackets 0x0017 is a lead only.",
+      "values_note": "Control line with Attr 0.",
+      "staging": {
+        "note": "Any zone. Set the Tell spam / Shout/Yell spam rows in Config > Chat Filters (or chatfilters_2 bits 11 and 12 in the private chars table) before the inject."
+      },
+      "limits": "Only the client response to the packet. The sender is not a real actor."
+    },
+    {
+      "id": "chat-tell-attr-fe",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Config > Chat Filters: Shout/Yell and Tell spam filters suppress flagged messages"
+      ],
+      "owner_bead": "kuluu-next-1yjl.20",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x017",
+        "name": "GP_SERV_COMMAND_CHAT_STD",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u8",
+            "name": "Kind",
+            "value": 3
+          },
+          {
+            "offset": 5,
+            "type": "u8",
+            "name": "Attr",
+            "value": 254
+          },
+          {
+            "offset": 6,
+            "type": "u16",
+            "name": "Data (zone)",
+            "value": 237
+          },
+          {
+            "offset": 8,
+            "type": "cstr",
+            "name": "sName",
+            "value": "Spamsender"
+          },
+          {
+            "offset": 23,
+            "type": "cstr",
+            "name": "Mes",
+            "value": "Synthetic spam candidate line."
+          }
+        ]
+      },
+      "layout_source": "vendor/server/src/map/packets/s2c/0x017_chat_std.h (LSB, GPL): Kind u8 at 4, Attr u8 at 5, Data u16 at 6 (the zone id in LSB), sName[15] at 8, Mes at 23. Kind values from ffxi-proto/src/map.rs (SHOUT 1, TELL 3). XiPackets 0x0017 is a lead only.",
+      "values_note": "Sender name, text and zone are arbitrary. The wire marker of a spam-flagged line is not known: LSB has no spam classifier. The attr-fe variant sets every Attr bit except the GM bit (0x01) as a probe, so a suppressed line shows that some Attr bit is the marker; a bisect has to follow.",
+      "staging": {
+        "note": "Any zone. Set the Tell spam / Shout/Yell spam rows in Config > Chat Filters (or chatfilters_2 bits 11 and 12 in the private chars table) before the inject."
+      },
+      "limits": "Only the client response to the packet. The sender is not a real actor."
+    },
+    {
+      "id": "zone-msg-mog-tablet-discovery-22",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Mog Tablet: discover a field tablet and announce its recovery"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.36",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 8,
+            "type": "i32",
+            "name": "num[0]",
+            "value": 1
+          },
+          {
+            "offset": 12,
+            "type": "i32",
+            "name": "num[1]",
+            "value": 0
+          },
+          {
+            "offset": 16,
+            "type": "i32",
+            "name": "num[2]",
+            "value": 0
+          },
+          {
+            "offset": 20,
+            "type": "i32",
+            "name": "num[3]",
+            "value": 0
+          },
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone message index)",
+            "value": 32790
+          }
+        ]
+      },
+      "layout_source": "vendor/server/src/map/packets/s2c/0x02a_talknumwork.h (LSB, GPL): UniqueNo u32 at 4, num[4] i32 at 8, ActIndex u16 at 24, MesNum u16 at 26 (0x8000 added for a player target without name), Type u8 at 28, Flag u8 at 29, String[32] at 30; 64 bytes with the header. Zone message base and index from kuluu-next-f6s0.27.36 and .27.39 (ROM/24/40.DAT dialog table for Valkurm Dunes, zone 103: 22 discovery, 23 restoration, 37 three selector notices).",
+      "values_note": "Zone message index 22 (discovery announcement) with num[0] = 1 as the zone-name selector; the selector value is arbitrary.",
+      "staging": {
+        "zone": 103,
+        "note": "Valkurm Dunes. Move with the GM command !zone 103, then inject on each client."
+      },
+      "limits": "Only the client response to the packet. UniqueNo and ActIndex are zero.",
+      "trials": [
+        {
+          "date": "2026-11-30",
+          "result": "Both print 'A mog tablet has been discovered in East Ronfaure!' (selector 1). Message 23 prints 'The complete set of mog tablets has been restored to Ru'Lude Gardens!' and a second line; Kuluu indents line 2 by two spaces (ref-51/52, nat-51/52).",
+          "bead": "kuluu-next-f6s0.27.2.1"
+        }
+      ]
+    },
+    {
+      "id": "zone-msg-mog-tablet-restored-23",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Mog Tablet: discover a field tablet and announce its recovery"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.36",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 8,
+            "type": "i32",
+            "name": "num[0]",
+            "value": 0
+          },
+          {
+            "offset": 12,
+            "type": "i32",
+            "name": "num[1]",
+            "value": 0
+          },
+          {
+            "offset": 16,
+            "type": "i32",
+            "name": "num[2]",
+            "value": 0
+          },
+          {
+            "offset": 20,
+            "type": "i32",
+            "name": "num[3]",
+            "value": 0
+          },
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone message index)",
+            "value": 32791
+          }
+        ]
+      },
+      "layout_source": "vendor/server/src/map/packets/s2c/0x02a_talknumwork.h (LSB, GPL): UniqueNo u32 at 4, num[4] i32 at 8, ActIndex u16 at 24, MesNum u16 at 26 (0x8000 added for a player target without name), Type u8 at 28, Flag u8 at 29, String[32] at 30; 64 bytes with the header. Zone message base and index from kuluu-next-f6s0.27.36 and .27.39 (ROM/24/40.DAT dialog table for Valkurm Dunes, zone 103: 22 discovery, 23 restoration, 37 three selector notices).",
+      "values_note": "Zone message index 23 (restoration), no parameters.",
+      "staging": {
+        "zone": 103,
+        "note": "Valkurm Dunes. Move with the GM command !zone 103, then inject on each client."
+      },
+      "limits": "Only the client response to the packet. UniqueNo and ActIndex are zero."
+    },
+    {
+      "id": "zone-msg-super-kupower-37",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Super Kupowers: zone-entry notices identify active powers in affected areas"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.39",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02A",
+        "name": "GP_SERV_COMMAND_TALKNUMWORK",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 8,
+            "type": "i32",
+            "name": "num[0]",
+            "value": 1
+          },
+          {
+            "offset": 12,
+            "type": "i32",
+            "name": "num[1]",
+            "value": 2
+          },
+          {
+            "offset": 16,
+            "type": "i32",
+            "name": "num[2]",
+            "value": 3
+          },
+          {
+            "offset": 20,
+            "type": "i32",
+            "name": "num[3]",
+            "value": 0
+          },
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "MesNum (0x8000 + zone message index)",
+            "value": 32805
+          }
+        ]
+      },
+      "layout_source": "vendor/server/src/map/packets/s2c/0x02a_talknumwork.h (LSB, GPL): UniqueNo u32 at 4, num[4] i32 at 8, ActIndex u16 at 24, MesNum u16 at 26 (0x8000 added for a player target without name), Type u8 at 28, Flag u8 at 29, String[32] at 30; 64 bytes with the header. Zone message base and index from kuluu-next-f6s0.27.36 and .27.39 (ROM/24/40.DAT dialog table for Valkurm Dunes, zone 103: 22 discovery, 23 restoration, 37 three selector notices).",
+      "values_note": "Zone message index 37 with selectors 1, 2, 3 (Thrifty Transit, Martial Master, Blood of the Vampyr by the pinned table); the selector values are arbitrary trial values.",
+      "staging": {
+        "zone": 103,
+        "note": "Valkurm Dunes. Move with the GM command !zone 103, then inject on each client."
+      },
+      "limits": "Only the client response to the packet. UniqueNo and ActIndex are zero.",
+      "trials": [
+        {
+          "date": "2026-11-30",
+          "result": "Valkurm Dunes. Both clients print three 'This area is currently affected by the Super Kupower: ...' lines (Thrifty Transit, Martial Master, Blood of the Vampyr). Kuluu indents lines 2 and 3 by two spaces; the reference does not (frames ref-50, nat-50).",
+          "bead": "kuluu-next-f6s0.27.2.1"
+        }
+      ]
+    },
+    {
+      "id": "ballista-0x0e6-mode2-scoreboard",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Ballista/Conflict match: Petra, Gate Breach, chevrons and results"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x0E6",
+        "name": "GP_SERV_COMMAND_BALLISTA (Mode 2 SCOREBOARD)",
+        "size": 40,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u16",
+            "name": "Flags|Mode<<6 (Mode 2)",
+            "value": 128
+          },
+          {
+            "offset": 8,
+            "type": "i32",
+            "name": "PetraCount",
+            "value": 3
+          },
+          {
+            "offset": 12,
+            "type": "i32",
+            "name": "Score[0]",
+            "value": 120
+          },
+          {
+            "offset": 16,
+            "type": "i32",
+            "name": "Score[1]",
+            "value": 80
+          },
+          {
+            "offset": 20,
+            "type": "i32",
+            "name": "Score[2]",
+            "value": 40
+          },
+          {
+            "offset": 24,
+            "type": "i16",
+            "name": "Scoreboard[0]",
+            "value": 2
+          },
+          {
+            "offset": 26,
+            "type": "i16",
+            "name": "Scoreboard[1]",
+            "value": 1
+          },
+          {
+            "offset": 28,
+            "type": "bytes",
+            "name": "MatchPoints[3]",
+            "value": "050403"
+          },
+          {
+            "offset": 31,
+            "type": "u8",
+            "name": "MatchSet",
+            "value": 1
+          },
+          {
+            "offset": 32,
+            "type": "u32",
+            "name": "Flammes",
+            "value": 7
+          },
+          {
+            "offset": 36,
+            "type": "i32",
+            "name": "FlammeFlg",
+            "value": 0
+          }
+        ]
+      },
+      "layout_source": "vendor/server/src/map/packets/s2c/0x0e6_ballista.h (LSB, GPL; both modes TODO unimplemented there): u16 at 4 = Flags (6 bits) | Mode (10 bits) << 6, then the mode body. XiPackets 0x00E6 is a lead only.",
+      "values_note": "All values are arbitrary trial values, not retail values.",
+      "staging": {
+        "note": "Any zone; a Ballista zone is not reachable on the private server."
+      },
+      "limits": "Only the client response to the packet outside a Ballista zone. No match state.",
+      "trials": [
+        {
+          "date": "2026-11-30",
+          "result": "Valkurm Dunes. Neither client showed any change for mode 2 or mode 3; no crash. No scoreable observation (artifacts ref-6-*, nat-6-*).",
+          "bead": "kuluu-next-f6s0.27.2.1"
+        }
+      ]
+    },
+    {
+      "id": "ballista-0x0e6-mode3-rook",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Ballista: Scout, Sprint and Rook location with and without a Petra"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x0E6",
+        "name": "GP_SERV_COMMAND_BALLISTA (Mode 3 SCOUT)",
+        "size": 36,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u16",
+            "name": "Flags|Mode<<6 (Mode 3)",
+            "value": 192
+          },
+          {
+            "offset": 8,
+            "type": "u32",
+            "name": "RookUniqueNo",
+            "value": 0
+          },
+          {
+            "offset": 16,
+            "type": "f32",
+            "name": "RookPosition[0]",
+            "value": -60.0
+          },
+          {
+            "offset": 20,
+            "type": "f32",
+            "name": "RookPosition[1]",
+            "value": 2.0
+          },
+          {
+            "offset": 24,
+            "type": "f32",
+            "name": "RookPosition[2]",
+            "value": -20.0
+          },
+          {
+            "offset": 28,
+            "type": "f32",
+            "name": "RookPosition[3]",
+            "value": 0.0
+          },
+          {
+            "offset": 32,
+            "type": "f32",
+            "name": "RookDistance",
+            "value": 25.0
+          }
+        ]
+      },
+      "layout_source": "vendor/server/src/map/packets/s2c/0x0e6_ballista.h (LSB, GPL; both modes TODO unimplemented there): u16 at 4 = Flags (6 bits) | Mode (10 bits) << 6, then the mode body. XiPackets 0x00E6 is a lead only.",
+      "values_note": "All values are arbitrary trial values, not retail values. The zone text ids 7389 and 7390 for the Petra toggle belong to a Ballista zone and are not staged.",
+      "staging": {
+        "note": "Any zone."
+      },
+      "limits": "Only the client response to the packet outside a Ballista zone."
+    },
+    {
+      "id": "curator-moogle-talk-1061",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Curator Moogle: inspect requirements and trade for seasonal items"
+      ],
+      "owner_bead": "kuluu-next-f6s0.28.19",
+      "zone": {
+        "id": 237,
+        "name": "Metalworks"
+      },
+      "actor": {
+        "id": 17748199,
+        "name": "Curator Moogle",
+        "script": "Curator_Moogle",
+        "source": "image /server/data/zones/metalworks/npcs.yaml (server data, actor lead only)"
+      },
+      "overlay": {
+        "file": "fixtures/curator-moogle-talk-1061/Curator_Moogle.lua",
+        "mount": "/server/scripts/zones/Metalworks/npcs/Curator_Moogle.lua"
+      },
+      "events": {
+        "trigger": 1061,
+        "trade": 1061,
+        "params": "all zero"
+      },
+      "layout_source": "Event 1061 for actor key 17748199 (block 201) in pinned event file ROM/21/46.DAT, SHA256 c68cacd2e72fa375cdc399645609e22db73eb718c16327d38dd76c3f28667629, game 30261102_0, read with scripts/event_dat_blocks.py (kuluu-next-f6s0.28.19). The image ships no Curator_Moogle.lua.",
+      "staging": {
+        "zone": 237,
+        "pos": [
+          91.84,
+          -20.18,
+          -12.8,
+          193
+        ],
+        "note": "About 2 yalms north of the actor (91.84, -20.18, -14.82). Target the actor by name or index 231."
+      },
+      "limits": "No eligibility parameters, no requirement list, no trade validation or reward. Whether the real parameters differ is unknown.",
+      "trials": [
+        {
+          "date": "2026-11-30",
+          "result": "Talk and Trade start 1061 in both clients. Same text: greeting, 'which would you like' list, 'trade me the following all at once in exchange for the shadescale talon', '1 Tukuku whiteshell.', '1 scorpion claw.'. Presentation differs: reference lower-left three-row list with focused item card, Kuluu baseline centred white list of 14 rows without card. Frames ref-20..24, nat-21..24.",
+          "bead": "kuluu-next-f6s0.27.2.1"
+        }
+      ]
+    },
+    {
+      "id": "phantom-gems-box-talk-893-897",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Phantom Gems Box: daily eligible selection and claim"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.25",
+      "zone": {
+        "id": 231,
+        "name": "Northern San d'Oria"
+      },
+      "actor": {
+        "id": 17723821,
+        "name": "Phantom gems Box",
+        "script": "Phantom_gems_Box",
+        "source": "image /server/data/zones/northern_san_doria/npcs.yaml (server data, actor lead only)"
+      },
+      "overlay": {
+        "file": "fixtures/phantom-gems-box-talk-893-897/Phantom_gems_Box.lua",
+        "mount": "/server/scripts/zones/Northern_San_dOria/npcs/Phantom_gems_Box.lua"
+      },
+      "events": {
+        "trigger": "893 then 897 on alternate Talks by the same player",
+        "params": "all zero"
+      },
+      "layout_source": "Events 893 and 897 for actor key 17723821 (block 275) in pinned event file ROM/21/40.DAT, SHA256 447ec72a2546987028f19aa9efb89a576ee65809c32854a620154ae4bdabfea5, game 30261102_0, read with scripts/event_dat_blocks.py. Block 274 (key 17723820, Trisvain in the image) holds event 3002. Both clients list the box as id 17723820 (kuluu-next-f6s0.27.25), so the server id of the box and the event key of its model may differ.",
+      "staging": {
+        "zone": 231,
+        "pos": [
+          27.7,
+          -0.199,
+          88.35,
+          96
+        ],
+        "note": "2 yalms north of the box in the server data (27.70, -0.199, 86.35). Target index 428."
+      },
+      "limits": "No eligibility, gem selection, key item or claim.",
+      "trials": [
+        {
+          "date": "2026-11-30",
+          "result": "Not run: the session stopped on a usage limit and the private map server then crash-looped.",
+          "bead": "kuluu-next-f6s0.27.2.1"
+        }
+      ]
+    },
+    {
+      "id": "rendezvous-point-talk-779-781",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Adventuring Fellow: change headwear and fashionable equipment at the Rendezvous Point"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.15",
+      "zone": {
+        "id": 231,
+        "name": "Northern San d'Oria"
+      },
+      "actor": {
+        "id": 17723650,
+        "name": "Rendezvous Point",
+        "script": "Rendezvous_Point",
+        "source": "image /server/data/zones/northern_san_doria/npcs.yaml (server data, actor lead only)"
+      },
+      "overlay": {
+        "file": "fixtures/rendezvous-point-talk-779-781/Rendezvous_Point.lua",
+        "mount": "/server/scripts/zones/Northern_San_dOria/npcs/Rendezvous_Point.lua"
+      },
+      "events": {
+        "trigger": "779, 780, 781 on successive Talks by the same player",
+        "params": "all zero"
+      },
+      "layout_source": "Events 779, 780 and 781 for actor key 17723650 (block 225) in pinned event file ROM/21/40.DAT, SHA256 447ec72a2546987028f19aa9efb89a576ee65809c32854a620154ae4bdabfea5, game 30261102_0, read with scripts/event_dat_blocks.py. Which id opens the headwear page (zone text 13951, 13965) is not known; the overlay cycles them.",
+      "staging": {
+        "zone": 231,
+        "pos": [
+          108.392,
+          -0.199,
+          -11.292,
+          190
+        ],
+        "note": "2 yalms north of the actor (108.392, -0.199, -13.292)."
+      },
+      "limits": "No fellow state. Event parameters that would carry saved fellow data stay zero.",
+      "trials": [
+        {
+          "date": "2026-11-30",
+          "result": "Not run: the session stopped on a usage limit and the private map server then crash-looped.",
+          "bead": "kuluu-next-f6s0.27.2.1"
+        }
+      ]
     }
   ],
   "gaps": [
@@ -622,7 +1513,13 @@
       "owner_bead": "kuluu-next-1yjl.20",
       "fixture_group": "two-client-social",
       "fixture_kind": "packet-injection",
-      "route": "Inject a 0x017 chat packet with the spam-flag bits (word2 bits 11/12) set from a second actor; layout from the existing Kuluu 0x017 contract and XiPackets lead."
+      "route": "Inject a 0x017 chat packet with the spam-flag bits (word2 bits 11/12) set from a second actor; layout from the existing Kuluu 0x017 contract and XiPackets lead.",
+      "fixture": "chat-shout-control",
+      "also_fixtures": [
+        "chat-shout-attr-fe",
+        "chat-tell-control",
+        "chat-tell-attr-fe"
+      ]
     },
     {
       "scenario": "Ballista/Conflict match: Petra, Gate Breach, chevrons and results",
@@ -630,7 +1527,8 @@
       "owner_bead": "kuluu-next-f6s0.27.2",
       "fixture_group": "unsupported-content-provider",
       "fixture_kind": "packet-injection",
-      "route": "Inject s2c 0x0E6 mode 2 scoreboard plus battle/system messages (ROM/27/72.DAT, 76.DAT ids in kuluu-next-f6s0.27.2); match entry itself is not simulated."
+      "route": "Inject s2c 0x0E6 mode 2 scoreboard plus battle/system messages (ROM/27/72.DAT, 76.DAT ids in kuluu-next-f6s0.27.2); match entry itself is not simulated.",
+      "fixture": "ballista-0x0e6-mode2-scoreboard"
     },
     {
       "scenario": "Campaign battle: Allied Notes, campaign results and ops",
@@ -800,7 +1698,8 @@
       "owner_bead": "kuluu-next-f6s0.27.2",
       "fixture_group": "unsupported-content-provider",
       "fixture_kind": "packet-injection",
-      "route": "Inject 0x0E6 mode 3 Rook position, with zone text 7389/7390 for Petra toggling."
+      "route": "Inject 0x0E6 mode 3 Rook position, with zone text 7389/7390 for Petra toggling.",
+      "fixture": "ballista-0x0e6-mode3-rook"
     },
     {
       "scenario": "Brenner: seize an exposed Flamme, light friendly burners and defend Complete status until scoring",
@@ -848,7 +1747,8 @@
       "owner_bead": "kuluu-next-f6s0.27.15",
       "fixture_group": "fellow-provider",
       "fixture_kind": "event-overlay",
-      "route": "Overlay on the Rendezvous Point NPC starting the 13951/13965 event."
+      "route": "Overlay on the Rendezvous Point NPC starting the 13951/13965 event.",
+      "fixture": "rendezvous-point-talk-779-781"
     },
     {
       "scenario": "Geas Fete: Grimslight admission, key-item costs, encounter start and bead rewards",
@@ -962,7 +1862,11 @@
       "owner_bead": "kuluu-next-fk50.48",
       "fixture_group": "two-client-social",
       "fixture_kind": "packet-injection",
-      "route": "Two characters; inject a 0x00D remote look update for the other character with the headgear-hidden flag."
+      "route": "Two characters; inject a 0x00D remote look update for the other character with the headgear-hidden flag.",
+      "fixture": "pc-look-head-shown-id14",
+      "also_fixtures": [
+        "pc-look-head-hidden-id13"
+      ]
     },
     {
       "scenario": "Orvail Box Key: purchase and one-per-hour refusal",
@@ -986,7 +1890,8 @@
       "owner_bead": "kuluu-next-f6s0.27.25",
       "fixture_group": "seasonal-event-provider",
       "fixture_kind": "event-overlay",
-      "route": "Overlay on the Phantom Gems Box actor; constants 18368-18370 identify the selection event."
+      "route": "Overlay on the Phantom Gems Box actor; constants 18368-18370 identify the selection event.",
+      "fixture": "phantom-gems-box-talk-893-897"
     },
     {
       "scenario": "Abyssea campaign chest: first claim and repeat refusal",
@@ -1086,7 +1991,8 @@
       "owner_bead": "kuluu-next-f6s0.28.19",
       "fixture_group": "vendor-exchange-synthetic",
       "fixture_kind": "event-overlay",
-      "route": "Overlay on Curator Moogle (Metalworks actor 17748199); eligibility params undecoded."
+      "route": "Overlay on Curator Moogle (Metalworks actor 17748199); eligibility params undecoded.",
+      "fixture": "curator-moogle-talk-1061"
     },
     {
       "scenario": "Mog Tablet: discover a field tablet and announce its recovery",
@@ -1094,7 +2000,11 @@
       "owner_bead": "kuluu-next-f6s0.27.36",
       "fixture_group": "mog-tablet-provider",
       "fixture_kind": "packet-injection",
-      "route": "Inject the zone-base-relative messages 0-15 (0x02A) for discovery and recovery."
+      "route": "Inject the zone-base-relative messages 0-15 (0x02A) for discovery and recovery.",
+      "fixture": "zone-msg-mog-tablet-discovery-22",
+      "also_fixtures": [
+        "zone-msg-mog-tablet-restored-23"
+      ]
     },
     {
       "scenario": "Explorer Moogle: claim a Mog Tablet finder reward",
@@ -1111,7 +2021,8 @@
       "owner_bead": "kuluu-next-f6s0.27.39",
       "fixture_group": "zone-callback-diagnostic",
       "fixture_kind": "packet-injection",
-      "route": "Inject 0x02A zone-base message with selector params 0-2 after zone-in."
+      "route": "Inject 0x02A zone-base message with selector params 0-2 after zone-in.",
+      "fixture": "zone-msg-super-kupower-37"
     },
     {
       "scenario": "Ancestry Moogle: inspect equipment affected by a gender change",
