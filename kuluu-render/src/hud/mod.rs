@@ -5,6 +5,7 @@ mod capture_harness;
 #[cfg(feature = "enhanced-cast-bar")]
 pub mod cast_bar;
 pub mod casting_time;
+pub mod casting_time_pane;
 pub mod catalogue_layout;
 pub mod catalogue_menu;
 pub mod chat_input;
@@ -83,6 +84,8 @@ pub mod mesh_debug;
 pub mod network_status;
 pub mod overlay;
 pub mod item_preparation;
+pub mod preparation_admission;
+pub mod preparation_clock;
 pub mod preparation_gauge;
 pub mod preparation_lifecycle;
 pub mod presentation;
