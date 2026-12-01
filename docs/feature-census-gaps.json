@@ -1127,7 +1127,7 @@
    "owner_bead": "kuluu-next-f6s0.32.4",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "lobby-roster",
     "reachable_on_xi_trial": "yes for local slot round-trip (client-local settings on disposable characters); server backup unknown — LSB lobby has no evident settings-storage handler.",
@@ -1138,7 +1138,16 @@
     "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "open (reference Save to Slot A fails with 'Unable to save settings file.' until the PlayOnlineViewer folder layout the save needs is staged; <game>/../PlayOnlineViewer/pub alone was not enough; next route: trace the save's file opens, stage that folder, re-run Save/Load; server slot has no LSB handler)"
    },
-   "evidence": "Covering candidate lobby: Character list: Settings Management Load / Save affordances is missing/needs-fix and records only the affordances, not backup/restore operations; not an alias."
+   "evidence": "Covering candidate lobby: Character list: Settings Management Load / Save affordances is missing/needs-fix and records only the affordances, not backup/restore operations; not an alias. | survey-d4e1 2026-12-01 reconcile: Seven matched paired rows (docs/lobby-session-paired-observations-20261128.json case settings-management) cover local save, load, empty slot, reset and server-slot refusal. A real server round trip is unobserved in both clients (LSB has no storage handler); per-category portable data is the separate gap 'restore portable character data ...'.",
+   "scorecard_rows": [
+    "lobby: Settings Management: File Slot picker (Server, Slot A-D) with per-slot help",
+    "lobby: Settings Management: save to a local slot with the named Yes/No prompt and 'Settings file saved.'",
+    "lobby: Settings Management: load a local slot into another character ('Settings file read.')",
+    "lobby: Settings Management: load from an empty slot shows 'Unable to load settings file. File not found.'",
+    "lobby: Settings Management: reset chord Shift+Alt+Ctrl+D prompt (default No, Escape ignored) and 'Settings file deleted.'",
+    "lobby: Settings Management: Server slot save without server storage shows 'Unable to save settings file.'",
+    "lobby: Settings Management: Load restores Config option values and macro files on another character"
+   ]
   },
   {
    "family": "content",
@@ -3372,7 +3381,7 @@
    "owner_bead": "kuluu-next-gw6l",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "excluded 2026-12-01",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "partly: /server/sql/accounts_friends.sql and xi_map friend strings exist; retail friend requests may involve the account service",
@@ -3383,7 +3392,8 @@
     "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01_wz": "stays open: no add control or friend service without PlayOnline (case friend_list) (docs/two-client-social-paired-observations-20261201.json)"
    },
-   "evidence": "Friend List rows (To List empty state, Messages header, Online Stat. chooser) are missing/needs-fix; adding a friend is not covered."
+   "evidence": "Friend List rows (To List empty state, Messages header, Online Stat. chooser) are missing/needs-fix; adding a friend is not covered. | docs/two-client-social-paired-observations-20261201.json case friend_list.",
+   "reason": "Split by survey-d4e1. Add a friend and the request prompt are PlayOnline services: the pinned reference Friend List menu has only To List, Messages and Online Stat., with no add control, and no local server provides the service. The online state part is scored as the separate gap 'Friend List: online state chooser and empty To List'."
   },
   {
    "family": "communication",
@@ -5071,7 +5081,7 @@
    "owner_bead": "kuluu-next-v3fs",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "quest-progression",
     "reachable_on_xi_trial": "yes: job unlock quests scripted in LSB; Change Jobs at Mog House.",
@@ -5082,7 +5092,10 @@
     "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "paired: unlock transition matched; grid presentation stays with existing Change Jobs rows (docs/events-quests-paired-observations-20261201.json)"
    },
-   "evidence": "mog-house: Change Jobs grid row covers the grid, not the unlock transition."
+   "evidence": "mog-house: Change Jobs grid row covers the grid, not the unlock transition. | survey-d4e1 2026-12-01 reconcile: Matched row from docs/events-quests-paired-observations-20261201.json case job-unlock. Quest-driven unlock uses the same server unlockJob update; grid presentation stays with the existing Change Jobs needs-fix rows (f6s0.24.2).",
+   "scorecard_rows": [
+    "mog-house: Change Jobs: a job unlocked by the server appears with its level on the next list open"
+   ]
   },
   {
    "family": "jobs",
@@ -5345,7 +5358,7 @@
    "owner_bead": "kuluu-next-f6s0.24.3.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "mog-house-own",
     "reachable_on_xi_trial": "yes: mannequins in LSB.",
@@ -5355,7 +5368,10 @@
     "client_contract": "The dress menu cannot be verified against LSB. The original dress and pose flow is unobserved.",
     "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "Place-a-mannequin row (missing) covers placement only."
+   "evidence": "Place-a-mannequin row (missing) covers placement only. | survey-d4e1 2026-12-01 reconcile: Exact row exists: missing/needs-fix (kuluu-next-f6s0.24.3.2). Kuluu lacks mannequins by source (no draw, no layout placement). Reference dress result and pose are still unobserved, so the row reason may need a reference capture later; census-wise the gap is classified.",
+   "scorecard_rows": [
+    "mog-house: Mannequin: dress a mannequin and its pose"
+   ]
   },
   {
    "family": "mog-house",
@@ -5885,7 +5901,7 @@
    "owner_bead": "kuluu-next-f6s0.21",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "quest-progression",
     "reachable_on_xi_trial": "yes: ENABLE_ROE = 1, globals/roe.lua.",
@@ -5896,7 +5912,12 @@
     "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "partial: blocked-reward line differs (needs-fix) and special-bonus line matched; repeat-completion branch already matched in earlier rows; Kuluu bag fullness approximate (docs/events-quests-paired-observations-20261201.json)"
    },
-   "evidence": "No row for repeat or blocked reward."
+   "evidence": "No row for repeat or blocked reward. | survey-d4e1 2026-12-01 reconcile: Repeat branch matched (world-npc-mog-house 20261128); blocked-reward branch paired 2026-12-01 as different/needs-fix; first-completion special-bonus line matched (events-quests 20261201 case roe-blocked-reward). Residual: Kuluu bag fullness was approximate; row reason already requests a re-trial.",
+   "scorecard_rows": [
+    "quests-roe: Records of Eminence: repeatable record claims print sparks, limit points and the repeat line",
+    "quests-roe: Records of Eminence: first completion with an item reward prints the special-bonus line naming the item",
+    "quests-roe: Records of Eminence: a full bag blocks the bonus item and prints the unable-to-receive line"
+   ]
   },
   {
    "family": "quests-roe",
@@ -6811,7 +6832,7 @@
    "owner_bead": "kuluu-next-f6s0.24.3.2",
    "priority": 3,
    "confidence": "verify existence",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "mog-house-own",
     "reachable_on_xi_trial": "yes if an eligible wall furnishing is staged (!additem).",
@@ -6821,7 +6842,10 @@
     "client_contract": "Rotation input and orientation are client-side; SE Nov 10 2026 notes list wall rotation as a resolved defect (so a reference-defect candidate).",
     "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "Existence settled for the pinned build: Square Enix Nov. 10, 2026 (JST) update thread https://forum.square-enix.com/ffxi/threads/64890?p=678457 lists as resolved \"The issue wherein furnishings placed on the wall in your Mog House could be rotated.\" Pinned game 30261102_0 predates that fix, so rotation is expected to be possible (reference-defect candidate)."
+   "evidence": "Existence settled for the pinned build: Square Enix Nov. 10, 2026 (JST) update thread https://forum.square-enix.com/ffxi/threads/64890?p=678457 lists as resolved \"The issue wherein furnishings placed on the wall in your Mog House could be rotated.\" Pinned game 30261102_0 predates that fix, so rotation is expected to be possible (reference-defect candidate). | survey-d4e1 2026-12-01 reconcile: Exact row exists: missing/needs-fix (kuluu-next-f6s0.24.3.2); docs/mog-house-storage-paired-observations-20261201.json notes the reference has no keyboard rotation control and Kuluu draws no wall furnishings.",
+   "scorecard_rows": [
+    "mog-house: Furniture layout: attempt to rotate an already placed wall furnishing and verify orientation"
+   ]
   },
   {
    "family": "transport",
@@ -10770,8 +10794,8 @@
    "owner_bead": "kuluu-next-ucg3.19",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
-   "evidence": "User report 2026-11-28; see kuluu-next-ucg3.19 for Kuluu source lead and timing trial. Paired settled idle matched; startup, decline and recovery remain open. See kuluu-next-ucg3.19. First sampled loading frame differed in one trial; startup repetition and adverse dynamics remain open. See kuluu-next-ucg3.19.1. Isolated downstream silence established a bounded response difference; other loss, delay and recovery scenarios remain open. See kuluu-next-ucg3.19.2.",
+   "state": "scored 2026-12-01",
+   "evidence": "User report 2026-11-28; see kuluu-next-ucg3.19 for Kuluu source lead and timing trial. Paired settled idle matched; startup, decline and recovery remain open. See kuluu-next-ucg3.19. First sampled loading frame differed in one trial; startup repetition and adverse dynamics remain open. See kuluu-next-ucg3.19.1. Isolated downstream silence established a bounded response difference; other loss, delay and recovery scenarios remain open. See kuluu-next-ucg3.19.2. | survey-d4e1 2026-12-01 reconcile: Baseline matched; startup and 18 s silence/recovery paired as different/needs-fix (ucg3.19.1, ucg3.19.2). Residual: packet loss and delay sensitivity unobserved; reviewer may split if they count as in scope.",
    "scorecard_rows": [
     "status: Network percentage during settled no-input baseline",
     "status: Network percentage at first visible zone-loading frame",
@@ -10866,8 +10890,8 @@
    "owner_bead": "kuluu-next-f6s0.24.11.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
-   "evidence": "Complete-set cancellation remains unobserved; pair offer, cancel and authoritative inventory/gil/claim readback. See kuluu-next-f6s0.24.11.1. Pre-submission offer cancellation preserves pieces and gil; storage-event cancellation and claim state remain open. A paired isolated event 772 trial shows Escape leaves the claim dialogue open and Enter completes the submitted offer in both clients; provider item, gil and claim readbacks agree. Other cancellation mechanisms remain open. See kuluu-next-f6s0.24.11.1.",
+   "state": "scored 2026-12-01",
+   "evidence": "Complete-set cancellation remains unobserved; pair offer, cancel and authoritative inventory/gil/claim readback. See kuluu-next-f6s0.24.11.1. Pre-submission offer cancellation preserves pieces and gil; storage-event cancellation and claim state remain open. A paired isolated event 772 trial shows Escape leaves the claim dialogue open and Enter completes the submitted offer in both clients; provider item, gil and claim readbacks agree. Other cancellation mechanisms remain open. See kuluu-next-f6s0.24.11.1. | survey-d4e1 2026-12-01 reconcile: Pre-submission cancel preserves pieces and gil (matched). After submission LSB gives no cancel; Escape leaves event 772 open and Enter completes in both (matched). Residual: zone-out before event finish was not run.",
    "scorecard_rows": [
     "npc: Taulenne: cancel a filled five-piece trade offer",
     "npc: Taulenne event 772: Escape leaves claim dialogue open; Enter completes the offer"
@@ -11191,13 +11215,16 @@
    "priority": 3,
    "confidence": "exists",
    "reachability": "client-local",
-   "state": "open 2026-11-29",
+   "state": "scored 2026-12-01",
    "reason": "Newly discovered during static qualification; no scorecard row or paired observation yet.",
-   "evidence": "Reference token table in FFXiMain.dll 30261102_0 lists 49 tokens; these have no owning Bead (kuluu-next-1yjl.50/.55/.56 own bt, lastst, ft, hp, hpp, mp, mpp, tp, job). Kuluu expands t, me and pos only (text_tokens.rs).",
+   "evidence": "Reference token table in FFXiMain.dll 30261102_0 lists 49 tokens; these have no owning Bead (kuluu-next-1yjl.50/.55/.56 own bt, lastst, ft, hp, hpp, mp, mpp, tp, job). Kuluu expands t, me and pos only (text_tokens.rs). | survey-d4e1 2026-12-01 reconcile: Row (different/needs-fix) records the paired reference expansion of <job>,<mjob>,<sjob>,<p0>,<p1>,<pet*>,<focust> and literal <ft>,<ht>,<r>,<scan>,<st*>,<a10>; Kuluu expands only <me> and <pos> (solo-command 20261201 case c03). Owner for the needs-fix: 1yjl.50/.55/.56 per gap evidence.",
    "triage": {
     "fixture_group": "command-sweep-args",
     "static_pass": "2026-11-29 survey-503c; live paired trial required"
-   }
+   },
+   "scorecard_rows": [
+    "chat: Text placeholders for pets, party slots, job variants and focus expand in chat lines"
+   ]
   },
   {
    "family": "zone",
@@ -11388,6 +11415,43 @@
     "fixture_group": "unsupported-content-provider",
     "static_pass": "2026-11-29 survey-503c; live paired trial required"
    }
+  },
+  {
+   "family": "status",
+   "scenario": "Network indicator: percentage response to packet loss and added delay",
+   "owner_bead": "kuluu-next-ucg3.19",
+   "basis": "Residual of the scored gap \"Network indicator: percentage response and recovery over time\" (survey-d4e1 2026-12-01)",
+   "reachability": "Private cloned backend only; shared xi-trial impairment is excluded (ucg3.19 comments)",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "evidence": "Baseline, startup and 18 s downstream silence are paired (ucg3.19). Packet loss and delay are unobserved in both clients."
+  },
+  {
+   "family": "npc",
+   "scenario": "Taulenne: zone out before the armor-set deposit event finishes",
+   "owner_bead": "kuluu-next-f6s0.24.11.1",
+   "basis": "Residual of the scored gap \"Taulenne: cancel a complete armor-set deposit without losing items\" (survey-d4e1 2026-12-01)",
+   "reachability": "LSB trial, one character with a five-piece set",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "evidence": "Pre-submission cancel and event 772 Escape/Enter are matched. Zone-out before event finish was not run."
+  },
+  {
+   "family": "communication",
+   "scenario": "Friend List: online state chooser and empty To List",
+   "basis": "Split from 'Friend List: add a friend, request prompt and online state display' (survey-d4e1 2026-12-01)",
+   "reachability": "LSB trial, one character",
+   "owner_bead": "kuluu-next-gw6l",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-12-01",
+   "scorecard_rows": [
+    "communication: Friend List > Online Stat. chooser (Online, Away, Invisible)",
+    "communication: Friend List > To List empty state ('No friends registered.')"
+   ],
+   "evidence": "Matched rows from docs/two-client-social-paired-observations-20261201.json case friend_list."
   }
  ]
 }
