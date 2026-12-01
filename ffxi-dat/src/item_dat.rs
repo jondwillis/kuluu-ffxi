@@ -163,7 +163,8 @@ pub struct ItemStatic {
 
     pub furnishing: Option<Furnishing>,
 
-    /// Raw preparation scalar for retail usable items. Zero remains distinct from an unqualified table.
+    /// Raw preparation scalar for retail usable items and chargeable equipment.
+    /// Zero remains distinct from an unqualified table.
     pub preparation_scalar: Option<u16>,
 
     /// How many of the item one inventory slot holds; 1 for an item that
@@ -201,7 +202,7 @@ fn decode_item_static(block: &[u8], layout: ItemBlockLayout) -> Option<ItemStati
     let stack_size = read_u16_le(block.get(stack_off..stack_off + 2)?);
     let type_off = ITEM_TYPE_OFFSET + layout.header_shift();
     let item_type = read_u16_le(block.get(type_off..type_off + 2)?);
-    let preparation_scalar =
+    let mut preparation_scalar =
         if layout == ItemBlockLayout::Retail2026 && (0x1000..0x2000).contains(&stored_id) {
             Some(read_u16_le(block.get(0x10..0x12)?))
         } else {
@@ -254,6 +255,11 @@ fn decode_item_static(block: &[u8], layout: ItemBlockLayout) -> Option<ItemStati
             let max_charges = *block.get(off)?;
             off += 1;
 
+            // The casting time byte, then a u16 use delay. Equipment with
+            // charges is usable, and this byte is its preparation scalar.
+            if layout == ItemBlockLayout::Retail2026 && max_charges > 0 {
+                preparation_scalar = Some(u16::from(*block.get(off)?));
+            }
             off += 1 + 2;
             let reuse_delay = read_u32_le(block.get(off..off + 4)?);
             (
@@ -774,6 +780,19 @@ mod tests {
     }
 
     #[test]
+    fn chargeable_equipment_reads_its_casting_time_byte() {
+        let mut block = vec![0; 0x1400];
+        block[0..4].copy_from_slice(&28652u32.to_le_bytes());
+        // Max charges 0x20, casting time 0x21.
+        block[0x21] = 8;
+        let item = decode_item_static(&block, ItemBlockLayout::Retail2026).unwrap();
+        assert_eq!(item.preparation_scalar, None, "no charges, no use");
+        block[0x20] = 1;
+        let item = decode_item_static(&block, ItemBlockLayout::Retail2026).unwrap();
+        assert_eq!((item.max_charges, item.preparation_scalar), (1, Some(8)));
+    }
+
+    #[test]
     fn superior_level_follows_the_retail_jobs_mask() {
         let mut block = vec![0; 0x1400];
         block[0..4].copy_from_slice(&24120u32.to_le_bytes());
@@ -832,9 +851,20 @@ mod tests {
             .unwrap()
             .with_overlays(Vec::new());
         let table = ItemTable::open_from_root(&root);
-        for (id, scalar) in [(4098, 0), (4112, 4), (4116, 4), (4120, 16), (4124, 8)] {
+        // Hatchling Shield is chargeable equipment.
+        for (id, scalar) in [
+            (4098, 0),
+            (4112, 4),
+            (4116, 4),
+            (4120, 16),
+            (4124, 8),
+            (28652, 8),
+        ] {
             assert_eq!(table.lookup(id).unwrap().preparation_scalar, Some(scalar));
         }
+        // The same tail gives the shield's one charge and one-day reuse.
+        let shield = table.lookup(28652).unwrap();
+        assert_eq!((shield.max_charges, shield.recast_base), (1, 86400));
     }
 
     #[test]

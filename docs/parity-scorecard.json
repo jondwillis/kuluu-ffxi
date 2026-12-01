@@ -9302,11 +9302,8 @@
   {
    "family": "items",
    "scenario": "/item \"Name\" <me> for an equipped item",
-   "status": "different",
-   "bead": "kuluu-next-7m8.13.5",
-   "evidence": "artifacts/parity-survey-20261111 2026-11-14 ref-sh75 vs nat-sh75, Kuluu build a08da4911dfeb766, Hatchling Shield; user recording 2026-11-14",
-   "reason_class": "needs-fix",
-   "reason": "Reference '/item \"Name\" <me>' uses an equipped item by name; Kuluu rejects the name as a bad container.",
+   "status": "matched",
+   "evidence": "artifacts/shield-use-ref-20261130 (19-t1, 21-t3; pin 4cb22de, baseline, sv8ref1128) vs artifacts/shield-use-kuluu-20261130 (03-cast2, g08, g20, g99; Kuluu main + kuluu-next-7m8.13.5, sv8nat1128), Hatchling Shield equipped in sub, free bag slot",
    "identity": "november"
   },
   {

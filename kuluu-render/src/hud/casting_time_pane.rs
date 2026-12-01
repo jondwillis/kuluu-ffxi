@@ -98,8 +98,8 @@ fn spawn_pane(commands: &mut Commands, fill: f32, label: &str) {
             pane.spawn((
                 Node {
                     flex_grow: 1.0,
-                    height: Val::Px(6.0),
-                    border: UiRect::all(Val::Px(1.0)),
+                    height: space::GUTTER.times(3.0).val(),
+                    border: UiRect::all(space::PANEL_COLUMN_GAP.val()),
                     ..default()
                 },
                 BackgroundColor(theme::FRAME_BG),
@@ -119,7 +119,8 @@ fn spawn_pane(commands: &mut Commands, fill: f32, label: &str) {
             style::spawn_outlined(
                 pane,
                 Node {
-                    min_width: Val::Px(30.0),
+                    // Room for "100%".
+                    min_width: style::text_size::BODY.times(2.5).val(),
                     justify_content: JustifyContent::FlexEnd,
                     ..default()
                 },
