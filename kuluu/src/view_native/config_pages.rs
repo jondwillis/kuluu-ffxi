@@ -22,7 +22,7 @@
 //!
 //! The Mouse/Cam. axis rows are stored and drive [`CameraAxes`]; Mouse Control
 //! and Camera View are stored and drive [`MouseControl`] and [`CameraView`].
-//! Screen Edge Panning is stored only. The
+//! Screen Edge Panning drives the qualified camera policy. The
 //! Inventory Sort and Type rows are stored and drive [`ItemAutoSort`]. Other
 //! stored fields show, edit and persist, but nothing consumes them yet; each
 //! has a follow-up Bead under kuluu-next-vxne. Omitting this plugin leaves
@@ -442,12 +442,14 @@ fn apply_camera_axes(
 const MOUSE_CONTROL: ConfigKey = ConfigKey::new("mouse_control");
 const CAMERA_VIEW: ConfigKey = ConfigKey::new("camera_view");
 
-/// Writes the stored Mouse Control and Camera View rows into [`MouseControl`], which the left-drag
-/// walk reads, and [`CameraView`], which the chase camera reads. The second option of each is 1.
+/// Publishes committed mouse, camera-view and screen-edge choices to their existing input owners.
+/// Screen-edge input admits the observed Standard, Type 1 and Normal-view combination.
 pub(super) fn apply_mouse_cam_modes(
     values: Res<ConfigFieldValues>,
     control: Option<ResMut<MouseControl>>,
     view: Option<ResMut<CameraView>>,
+    edge: Option<ResMut<kuluu_render::mouse::ScreenEdgePanning>>,
+    keybinds: Option<Res<crate::keybinds_store::KeybindsStateRes>>,
     mut commands: Commands,
 ) {
     let want_control = match values.get(MOUSE_CONTROL) {
@@ -458,6 +460,22 @@ pub(super) fn apply_mouse_cam_modes(
         1 => CameraView::ChaseCam,
         _ => CameraView::Normal,
     };
+    let want_edge = kuluu_render::mouse::ScreenEdgePanning {
+        enabled: values.get(ConfigKey::new("screen_edge_panning")) == 1,
+        qualified_mode: want_control == MouseControl::Type1
+            && want_view == CameraView::Normal
+            && keybinds.is_some_and(|state| {
+                state.persisted.preset == kuluu_render::keybinds::Preset::Standard
+            }),
+    };
+    match edge {
+        Some(mut edge) => {
+            if *edge != want_edge {
+                *edge = want_edge;
+            }
+        }
+        None => commands.insert_resource(want_edge),
+    }
     match control {
         Some(mut control) => {
             if *control != want_control {
@@ -640,3 +658,116 @@ pub(super) fn sync_config_store(scene: Res<SceneState>, mut res: ResMut<ConfigSt
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod screen_edge_bridge_tests {
+    use super::*;
+    use kuluu_render::mouse::ScreenEdgePanning;
+
+    #[test]
+    fn config_pointer_and_first_person_owners_compose_with_late_native_input() {
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, bevy::state::app::StatesPlugin))
+            .insert_state(AppPhase::InGame)
+            .add_plugins((
+                kuluu_render::mouse::MousePlugin,
+                kuluu_render::first_person_aim::FirstPersonAimPlugin,
+                kuluu_render::hud::menu_navigation::MenuNavigationPlugin,
+                ConfigPagesPlugin,
+            ))
+            .insert_resource(ConfigStoreRes::new(None))
+            .add_systems(
+                Update,
+                kuluu_render::chase_camera_system
+                    .in_set(kuluu_render::ActorPresentationSet::Camera),
+            )
+            .add_systems(
+                Update,
+                (handle_input_system, text_input_system)
+                    .chain()
+                    .after(kuluu_render::chase_camera_system),
+            );
+        app.finish();
+        app.cleanup();
+        app.world_mut().schedule_scope(Update, |world, schedule| {
+            schedule
+                .initialize(world)
+                .expect("Config, pointer, aim and late native input must have an acyclic schedule");
+        });
+    }
+
+    #[test]
+    fn committed_setting_and_qualified_modes_drive_edge_policy_without_changing_other_owners() {
+        let mut app = App::new();
+        app.init_resource::<ConfigFieldValues>()
+            .add_systems(Update, apply_mouse_cam_modes);
+        let store = crate::keybinds_store::KeybindsStore::new(std::path::PathBuf::from(
+            "unused-edge-policy-test",
+        ));
+        app.insert_resource(crate::keybinds_store::KeybindsStateRes {
+            store,
+            persisted: crate::keybinds_store::PersistedKeybinds::from_preset(
+                kuluu_render::Preset::Standard,
+            ),
+        });
+        let key = ConfigKey::new("screen_edge_panning");
+        let field = ConfigPageId::MouseCam
+            .page()
+            .fields()
+            .find(|field| field.key == key)
+            .expect("Mouse/Cam screen-edge field");
+        let kuluu_render::hud::config_page::ConfigControl::Choice { options, .. } = field.control
+        else {
+            panic!("Screen Edge Panning must expose ON/OFF choices");
+        };
+        let value = |label| {
+            options
+                .iter()
+                .find(|option| option.label == label)
+                .expect("visible ON/OFF choice")
+                .value
+        };
+        app.world_mut()
+            .resource_mut::<ConfigFieldValues>()
+            .set(key, value("OFF"));
+        app.update();
+        assert!(!app.world().resource::<ScreenEdgePanning>().enabled);
+        app.world_mut()
+            .resource_mut::<ConfigFieldValues>()
+            .set(key, value("ON"));
+        app.update();
+        assert_eq!(
+            *app.world().resource::<ScreenEdgePanning>(),
+            ScreenEdgePanning {
+                enabled: true,
+                qualified_mode: true
+            }
+        );
+        app.world_mut()
+            .resource_mut::<crate::keybinds_store::KeybindsStateRes>()
+            .persisted
+            .preset = kuluu_render::Preset::Compact2;
+        app.update();
+        assert!(!app.world().resource::<ScreenEdgePanning>().qualified_mode);
+        assert_eq!(*app.world().resource::<MouseControl>(), MouseControl::Type1);
+        assert_eq!(*app.world().resource::<CameraView>(), CameraView::Normal);
+        app.world_mut()
+            .resource_mut::<crate::keybinds_store::KeybindsStateRes>()
+            .persisted
+            .preset = kuluu_render::Preset::Standard;
+        for key in [MOUSE_CONTROL, CAMERA_VIEW] {
+            app.world_mut()
+                .resource_mut::<ConfigFieldValues>()
+                .set(key, 1);
+            app.update();
+            assert!(!app.world().resource::<ScreenEdgePanning>().qualified_mode);
+            app.world_mut()
+                .resource_mut::<ConfigFieldValues>()
+                .set(key, 0);
+        }
+        app.world_mut()
+            .remove_resource::<crate::keybinds_store::KeybindsStateRes>();
+        app.update();
+        assert!(!app.world().resource::<ScreenEdgePanning>().qualified_mode);
+    }
+}

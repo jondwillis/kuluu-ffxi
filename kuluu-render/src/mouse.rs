@@ -1,3 +1,6 @@
+mod screen_edge;
+pub use screen_edge::ScreenEdgePanning;
+
 use bevy::ecs::message::MessageCursor;
 use bevy::input::mouse::{MouseButtonInput, MouseMotion, MouseWheel};
 use bevy::input::ButtonState;
@@ -596,6 +599,7 @@ pub fn mouse_camera_system(
     mut chase: ResMut<ChaseCamera>,
     axes: Option<Res<crate::camera::CameraAxes>>,
 
+    edge_panning: Option<Res<ScreenEdgePanning>>,
     mut prev_drag: Local<bool>,
     mut first_person_input: Option<ResMut<crate::first_person_aim::FirstPersonAimInput>>,
 ) {
@@ -603,8 +607,8 @@ pub fn mouse_camera_system(
     if let Some(input) = first_person_input.as_deref_mut() {
         input.pointer = Vec2::ZERO;
     }
-    // A held button is not enough: retail aims only once the drag has engaged (its mode byte reads 4
-    // or 5), and then measures from the press anchor, not the screen centre. Which chain wins when a
+    // A held button does not start a drag. Drag aiming begins after engagement (mode byte 4 or 5)
+    // and measures from the press anchor. Which chain wins when a
     // frame engages both follows retail's mouse handler, which runs the right-button chain first
     // (`call 0x125170` at RVA 0x1253A6) and the left-button chain last (RVA 0x1253AD), so the byte
     // ends up reading 4: kuluu checks left first. Addresses are `FFXiMain.dll retail-2026-09`. The
@@ -619,13 +623,39 @@ pub fn mouse_camera_system(
         None
     };
     let drag_active = drag.is_some();
-    if matches!(*input_mode, InputMode::World) {
-        if let (Some((Some(anchor), saturation)), Some(cursor), Ok(window)) =
-            (drag, pointer.cursor_pos, windows.single())
-        {
-            // The reference drag follows the view's axis choices as its arrow keys do.
-            let axes = axes.as_deref().copied().unwrap_or_default();
-            let axis = mouse_drag_aim_axis(cursor, anchor, window.size(), saturation)
+    let world_input = matches!(*input_mode, InputMode::World);
+    if screen_edge::admits_mode(&input_mode) {
+        let axes = axes.as_deref().copied().unwrap_or_default();
+        let aim = pointer
+            .cursor_pos
+            .zip(windows.single().ok())
+            .and_then(|(cursor, window)| {
+                if let Some((Some(anchor), saturation)) = drag.filter(|_| world_input) {
+                    Some((
+                        anchor,
+                        cursor,
+                        mouse_drag_aim_axis(cursor, anchor, window.size(), saturation),
+                    ))
+                } else if window.focused
+                    && mode == CameraMode::Chase
+                    && state.snapshot.stage == kuluu_snapshot::Stage::InZone
+                    && state.snapshot.self_char_id.is_some()
+                    && axes.third_person_x == crate::camera::AxisSense::Normal
+                    && axes.third_person_y == crate::camera::AxisSense::Normal
+                    && !pointer.left
+                    && !pointer.right
+                    && !pointer.middle
+                {
+                    edge_panning.as_deref().and_then(|setting| {
+                        let axis = setting.axis(cursor, window.size());
+                        (axis != Vec2::ZERO).then_some((cursor, cursor, axis))
+                    })
+                } else {
+                    None
+                }
+            });
+        if let Some((anchor, cursor, input_axis)) = aim {
+            let axis = input_axis
                 * match mode {
                     CameraMode::Chase => {
                         Vec2::new(axes.third_person_x.sign(), axes.third_person_y.sign())
@@ -646,7 +676,7 @@ pub fn mouse_camera_system(
                     camera_orbit_yaw_rate_rad_per_sec(axis.x, FOLLOW_ACTOR_FREE_RUN_DEFAULT, rig)
                         * time.delta_secs();
                 if axis != Vec2::ZERO {
-                    tracing::trace!(target: "input_trace", ?anchor, ?cursor, ?axis, yaw_delta = chase.yaw - yaw_before, delta_secs = time.delta_secs(), "Mouse camera drag");
+                    tracing::trace!(target: "input_trace", ?anchor, ?cursor, ?axis, yaw_delta = chase.yaw - yaw_before, delta_secs = time.delta_secs(), "Pointer camera aim");
                 }
 
                 let (lo, hi) = match mode {
