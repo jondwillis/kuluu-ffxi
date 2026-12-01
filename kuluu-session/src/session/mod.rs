@@ -2563,8 +2563,15 @@ fn handle_sub_packet(
                 .inspect_err(|e| warn_decode_err(sub.opcode, e))
             {
                 tracing::info!(?answer, "s2c 0x06F synthesis result");
-                for line in sysmes.synthesis_lines(&answer) {
-                    let _ = event_tx.send(AgentEvent::ChatLine { line });
+                // The reference prints a success after the skill-up line that
+                // follows it in the datagram; a failure keeps its order.
+                let lines = sysmes.synthesis_lines(&answer);
+                if synthesis::is_success(answer.result) {
+                    sysmes.held.extend(lines);
+                } else {
+                    for line in lines {
+                        let _ = event_tx.send(AgentEvent::ChatLine { line });
+                    }
                 }
                 let _ = event_tx.send(AgentEvent::SynthesisResultReceived {
                     result: answer.result,
@@ -2574,6 +2581,16 @@ fn handle_sub_packet(
                     crystal: answer.crystal,
                     materials: answer.materials,
                 });
+            }
+        }
+        s2c::COMBINE_INF => {
+            if let Ok(info) = decode::CombineInfo::decode(sub.data)
+                .inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                tracing::info!(?info, "s2c 0x070 synthesis result of another player");
+                for line in sysmes.observer_lines(&info) {
+                    let _ = event_tx.send(AgentEvent::ChatLine { line });
+                }
             }
         }
         s2c::BAZAAR_SHOPPING => {
@@ -6734,6 +6751,9 @@ async fn keepalive_loop(
                             &name_cache,
                             &event_tx,
                         );
+                    }
+                    for line in std::mem::take(&mut sysmes_resolver.held) {
+                        let _ = event_tx.send(AgentEvent::ChatLine { line });
                     }
                 } else if let Ok(Err(e)) = res {
                     // The whole datagram is dropped; no partial bundle reaches semantic state.

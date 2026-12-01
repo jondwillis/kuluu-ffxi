@@ -6,7 +6,7 @@
 
 use ffxi_dat::sysmes::SysMesParams;
 use ffxi_dat::xistring::{synthesis_result, XiStringTable, SYNTHESIS_RESULT_FILE_ID};
-use ffxi_proto::decode::CombineAnswer;
+use ffxi_proto::decode::{CombineAnswer, CombineInfo};
 
 use super::treasure::{chat_lines, SysMesResolver};
 use crate::state::{ChatChannel, ChatLine};
@@ -27,6 +27,15 @@ pub(crate) mod result {
 /// System-message entry of an NQ success; an HQ tier adds its grade.
 const SYNTHESIZED: usize = 160;
 const HIGHEST_GRADE: i8 = 3;
+/// System-message entry of a desynthesis success to its crafter.
+const OBTAINED: usize = 169;
+/// System-message entries of the line a nearby player's success prints: the
+/// crafter's name, "synthesized" and the product, 200 plus the HQ grade, and
+/// "obtained" and the product for a desynthesis.
+const OBSERVER_SYNTHESIZED: usize = 200;
+const OBSERVER_OBTAINED: usize = 205;
+/// The text parameter that carries the crafter's name in those entries.
+const OBSERVER_NAME_SLOT: usize = 2;
 /// System-message entry for one lost material.
 const MATERIAL_LOST: usize = 164;
 /// The reference printed every result-table line in this chat mode.
@@ -56,8 +65,11 @@ impl SysMesResolver {
     /// A code without an installed line prints nothing.
     pub(super) fn synthesis_lines(&mut self, answer: &CombineAnswer) -> Vec<ChatLine> {
         if is_success(answer.result) {
-            let entry =
-                SYNTHESIZED + usize::try_from(answer.grade.clamp(0, HIGHEST_GRADE)).unwrap_or(0);
+            let entry = if answer.result == result::SUCCESS_DESYNTHESIS {
+                OBTAINED
+            } else {
+                SYNTHESIZED + usize::try_from(answer.grade.clamp(0, HIGHEST_GRADE)).unwrap_or(0)
+            };
             return self.product_line(entry, answer.item_no, answer.count);
         }
         let mut lines = Vec::new();
@@ -81,11 +93,36 @@ impl SysMesResolver {
         lines
     }
 
+    /// The line another player's result prints: a success or a desynthesis
+    /// success. A failure prints nothing, as in the reference.
+    pub(super) fn observer_lines(&mut self, info: &CombineInfo) -> Vec<ChatLine> {
+        let entry = match info.result {
+            result::SUCCESS => {
+                OBSERVER_SYNTHESIZED
+                    + usize::try_from(info.grade.clamp(0, HIGHEST_GRADE)).unwrap_or(0)
+            }
+            result::SUCCESS_DESYNTHESIS => OBSERVER_OBTAINED,
+            _ => return Vec::new(),
+        };
+        self.named_product_line(entry, info.item_no, info.count, Some(&info.crafter_name))
+    }
+
     fn product_line(&mut self, entry: usize, item_no: u16, count: u8) -> Vec<ChatLine> {
+        self.named_product_line(entry, item_no, count, None)
+    }
+
+    fn named_product_line(
+        &mut self,
+        entry: usize,
+        item_no: u16,
+        count: u8,
+        crafter: Option<&str>,
+    ) -> Vec<ChatLine> {
         let Some(forms) = self.item_forms(item_no) else {
             return Vec::new();
         };
         let mut params = SysMesParams::default();
+        params.strings[OBSERVER_NAME_SLOT] = crafter;
         params.numbers[0] = i64::from(item_no);
         params.numbers[1] = i64::from(count);
         forms.fill(&mut params, 0);
@@ -162,6 +199,51 @@ mod tests {
             texts(&sysmes.synthesis_lines(&answer(result::SKILL_TOO_LOW, 0, 0, 0))),
             ["Synthesis canceled. That formula is beyond your current craft skill level."]
         );
+    }
+
+    fn info(code: u8, grade: i8, item_no: u16) -> CombineInfo {
+        CombineInfo {
+            result: code,
+            grade,
+            count: 1,
+            item_no,
+            crafter_id: 0x401,
+            crafter_name: "Shadenative".into(),
+        }
+    }
+
+    #[test]
+    fn a_desynthesis_success_prints_the_obtained_line_to_its_crafter() {
+        let Some(mut sysmes) = resolver() else {
+            return;
+        };
+        assert_eq!(
+            texts(&sysmes.synthesis_lines(&answer(result::SUCCESS_DESYNTHESIS, 0, 1, 649))),
+            ["You obtained a bronze ingot."]
+        );
+    }
+
+    #[test]
+    fn nearby_players_see_a_success_and_a_desynthesis_but_not_a_failure() {
+        let Some(mut sysmes) = resolver() else {
+            return;
+        };
+        let lines = sysmes.observer_lines(&info(result::SUCCESS, 0, 705));
+        assert_eq!(
+            texts(&lines),
+            ["Shadenative synthesized a piece of arrowwood lumber."]
+        );
+        assert!(lines.iter().all(|line| line.channel
+            == ChatChannel::GameMessage {
+                log_mode: Some(RESULT_CHAT_MODE)
+            }));
+        assert_eq!(
+            texts(&sysmes.observer_lines(&info(result::SUCCESS_DESYNTHESIS, 0, 649))),
+            ["Shadenative obtained a bronze ingot."]
+        );
+        for code in [result::FAILED, result::INTERRUPTED, result::BAD_RECIPE] {
+            assert!(sysmes.observer_lines(&info(code, 0, 29695)).is_empty());
+        }
     }
 
     #[test]

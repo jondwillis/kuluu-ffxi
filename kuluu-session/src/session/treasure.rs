@@ -22,6 +22,8 @@ pub(super) struct SysMesResolver {
     table: Option<Option<SysMesDat>>,
     items: Option<Option<ffxi_dat::item_dat::ItemTable>>,
     titles: Option<Option<TitleText>>,
+    /// Lines held until the end of the datagram that carried them.
+    pub(super) held: Vec<ChatLine>,
 }
 
 /// The install's title line format and its title names.
@@ -63,6 +65,7 @@ impl SysMesResolver {
             table: None,
             items: None,
             titles: None,
+            held: Vec::new(),
         }
     }
 

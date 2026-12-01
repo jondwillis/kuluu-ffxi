@@ -46,13 +46,20 @@ The server answers each accepted request. The result is authoritative; the clien
 | Success, skill gain | "&lt;name&gt;'s woodworking skill rises 0.1 points." (129), "You synthesized a piece of arrowwood lumber." (121) |
 | HQ1 | "You synthesized 2 pieces of arrowwood lumber." (121) |
 | Break | "Synthesis failed. You lost the crystal you were using." (121), "An arrowwood log was lost." (121) |
+| Desynthesis success | "You obtained a bronze ingot." (121), no skill-up line (cf72 2026-12-01) |
 | Desynthesis failure | "Synthesis failed. You lost the crystal you were using." (121) |
+| Another player's success | "&lt;name&gt; synthesized a piece of arrowwood lumber." (121) |
+| Another player's desynthesis success | "&lt;name&gt; obtained a bronze ingot." (121) |
+| Another player's failure | no line |
 | Wrong recipe | "Synthesis canceled. That combination of materials cannot be synthesized." (121) |
 | Skill too low | "Synthesis canceled. That formula is beyond your current craft skill level." (121); materials kept |
 
 The skill line is a battle message. The other lines come from install tables that the client composes:
 
 - System-message table (file 7031) entries 160 to 163: "You synthesized ..." with count and item. The entry is 160 plus the HQ grade.
+- System-message table entry 169: "You obtained a ..." for the crafter's desynthesis success (result 12).
+- System-message table entries 200 to 203 and 205: the same lines for another player, with the crafter's name in text parameter 2. Entry 200 plus the HQ grade is a success. Entry 205 is a desynthesis success. s2c 0x070 carries the name.
+- A success prints after the skill-up line that follows it in the datagram (cf72 2026-12-01: both lines in one frame, skill line first). The result effect ends before the packet arrives, so the lines are not held for the animation. A failure prints its result line first and the skill line after.
 - System-message table entry 164: "&lt;Article&gt; &lt;item&gt; was lost." once for each broken material.
 - Refusal table (file 47) entry 98: "You must specify the correct materials."
 - Result table (file 49, `ROM/97/37.DAT` on game 30261102_0) entries 9 to 16. Kuluu maps a result code to the entry whose text equals the server's description of that code:
@@ -66,6 +73,8 @@ The skill line is a battle message. The other lines come from install tables tha
 | 6 | Skill too low | 13 |
 | 7 | Rare item | 16 |
 | 14 | Critical interruption | 12 |
+
+An observer receives s2c 0x070 GP_SERV_COMMAND_COMBINE_INF. Its first fields repeat 0x06F (Result, Grade, Count, ItemNo at body offsets 0, 1, 2, 4). The crafter follows the broken materials: UniqueNo u16 at 22, ActIndex u16 at 24, name char[16] at 26.
 
 ## Wire formats
 
@@ -114,15 +123,29 @@ The server needs no other client packet: c2s 0x059 is accepted and ignored.
 - Escape on the row returns to the side menu. An empty History shows a blank highlighted row and a dim OK.
 - An Options box shows Favorite and Unfavorite. Activation is not observed.
 
-Kuluu fills History from the crystal and materials of each success result (s2c 0x06F `CrystalNo` and `MaterialNo`).
+Kuluu fills History from the crystal and materials of each success, desynthesis success and failure result (s2c 0x06F `CrystalNo` and `MaterialNo`).
+A failure lists the refuse item the server names (item 29695, "Mangled Mess", card "Refuse from a failed synthesis attempt."). A desynthesis success lists its product.
+There is one row for each crystal and material set. A new result replaces its row and moves it to the top (3cb8 re-trial `ref/r47.png`, `r51.png`).
 The reference shows the recipe after one success in the same session. Whether it reads the result packet or its own request is not established.
+Interrupted results (codes 2 and 14) add no row; the reference is not observed for them.
+
+## Count control (No. of Items)
+
+Observed 2026-12-01 (cf72, `artifacts/synthesis-cf72/notes.md`, `ref/e01.png`, `e02_montage.png`, `g01_montage.png`):
+
+- Enter on a material row that holds two or more units opens menu `itemctrl`. Title "No. of Items", help "Set the number of items." The box "All < n /max > 1" sits at the lower left of the window, left of the item card. The count starts at 1.
+- Up adds one and stops at the stack size. Down takes one and stops at 1. Left takes the stack size (All). Right returns to 1.
+- Enter puts one slot holding that count, shown as the icon with the number at its corner. The list row turns orange. The hand returns to the slot grid.
+- Escape closes the box and the list together. The hand returns to the slot grid and nothing is placed.
+- A single unit places at once, with no box.
+- Not observed: the cap when other slots already hold units, and the request wire for a count above 1. Kuluu caps the count at the eight request entries and sends one entry for each unit. The LSB handler counts repeated entries of one slot against its quantity (`0x096_combine_ask.cpp`, read in the legacy checkout without change).
 
 ## Unresolved
 
 - The action words of Water, Earth, Ice, Light and Dark crystals.
-- The count control (`itemctrl`) that opens for a stack. Kuluu places one unit.
+- The count control's cap beside other filled slots, and its request wire.
 - Enter on a filled slot, removal of an ingredient, and Escape in the material list.
-- Whether failures or desynthesis add History rows, multi-entry order, and persistence across login (the reference wrote `cmb0.dat`).
+- Persistence of History across login (the reference wrote `cmb0.dat`) and whether interrupted results add rows.
 - Enter on a dim OK.
 - The element effect on the crafter (s2c 0x030). Kuluu does not draw it yet.
 - A valid synthesis while engaged.
