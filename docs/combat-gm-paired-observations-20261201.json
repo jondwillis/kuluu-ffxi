@@ -1,0 +1,238 @@
+{
+ "schema_version": 1,
+ "worker": "survey-d4e1-w6",
+ "date": "2026-12-01",
+ "scope": "Combat chat colours (kuluu-next-zdd.108) and census gaps: petrification/stun on model, monster-family animation, second-mob /attack, magic-school casting, distortion VFX.",
+ "identity": {
+  "host": "MacBookPro.lan (macOS), shared xi-trial server on the Mac mini via loopback relay",
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "root": "build/reference-november",
+   "game": "30261102_0",
+   "profile": "baseline (--reference-profile baseline --accept-agreement)",
+   "profile_manifest": "build/reference-november/build/milestone-evidence/launches/baseline-2bv2zviz/runtime/reference-profile.json (live_verified false; a second baseline launch followed after a /shutdown)",
+   "window": "1280x720, control port 54466",
+   "account": "sv2ref1114 / Surveytwor (char 11)"
+  },
+  "kuluu": {
+   "commit": "67156ff3 (HEAD at start; binary built earlier at 12:56, source state not rebuilt by this worker)",
+   "binary": "target/debug/kuluu",
+   "binary_sha256": "c1cb93a11eff382cd07ce979d4469b13c075893605c606c0687f0aed2eb6d9be",
+   "launch": "scripts/run-client.py --menu-profile baseline, graphics-profile minimal-ui default (Reference Minimum, 30 FPS), FFXI_WINDOW_SIZE=1280x720 (captures 2560x1440), KULUU_WINDOW_HIDDEN=1, key-drive 9816, agent socket peer",
+   "account": "sv2nat1114 / Surveytwon (char 12)",
+   "note": "saved graphics profile with matched settings was NOT run; animation and VFX rows are therefore not eligible for scoring"
+  },
+  "leases": [
+   "pool pair (sv2ref1114, sv2nat1114)",
+   "reference-port:54466",
+   "kuluu-keydrive:9816"
+  ]
+ },
+ "fixture": {
+  "recipe": "Both characters !zone 100, !changejob WAR 99 / !changesjob NIN 49 (later WHM 99 / BLM 49 with !addallspells), positioned in West Ronfaure with !mobhere. Ref char at (-406,-17.03,-214) with Forest Hare 17187108, Kuluu char at (-406,-17.03,-204) with Orcish Grappler 17187124; both mobs made unkillable and NO_MOVE via !exec setUnkillable/setMobMod; engagement via '!exec m:updateEnmity(player) player:engage(m:getTargID())' because typed '/attack <t>' on a Tab target is ignored by the reference with 'Unable to see' when the mob is behind the camera/out of line. Party formed with '/pcmd add Surveytwon' (reference) and typed '/join' (Kuluu; party invite accepted).",
+  "tools": "artifacts/survey-d4e1/w6/{r,k,kt,R.py,K.py,clog.py,rburst.py,kburst.py,bands.py}",
+  "snapshots": "artifacts/survey-d4e1/w6/fixture/characters-before-{11,12}.sql.private (taken while online; accounts_sessions rows stripped from the restore copy, full copy kept as .full)",
+  "restoration": "After both clients exited, restore_characters.py 11/12 --apply and a re-run print 'PASS: exact rows restored across 31 tables' with no changed tables. Mobs 17187107/95/97/108/124/90 unkillable/NO_MOVE/NO_LINK reset via !exec and !despawnmob. Statuses 7 and 10 deleted. accounts_sessions not touched (it excluded; the shutdown ended the sessions).",
+  "incidents": "Reference client lost party and showed 'Downloading data...' after a map session retry (recv_parse session moved) near the end; the first reference run had a /pos while zone 0 caused 'Mob could not be moved' and an out-of-zone state until '!zone 100' (reference !pos from a stale zone needs a zone first)."
+ },
+ "ordered_inputs": [
+  "ref: !zone 100; kuluu: !zone 100",
+  "both: !changejob WAR 99, !changesjob NIN 49",
+  "ref: !pos / !mobhere 17187108 / unkillable / !pos; kuluu: same with 17187124 at z-204",
+  "ref: /pcmd add Surveytwon; kuluu: /join",
+  "both: engage the fixture mob, 200+ s of auto-attack (hits, misses, crits)",
+  "both: !changejob WHM 99, !changesjob BLM 49, !addallspells; /ma Dia <t>, /ma Slow <t> on each",
+  "both: !mobskill 648 <mob> (Petro Eyes), !deleffect 7, !addeffect 10 1 40 (stun), !deleffect 10",
+  "typed '/attack <t>' on the second mob (ref frame j2; kuluu e00-e02 via Tab and Attack menu)",
+  "ref: Tab/target index to the Orcish Grappler then '/attack <t>' (ref i1); '/lockon'"
+ ],
+ "part_a_colours": {
+  "method": "Pixel bands from full-frame captures. A fully-coloured line has no pure-white pixels, so the median of its most saturated 25 percent is the tint. White lines show a pale fringe (about 255,200-232,200-244) from the shaded window background; Kuluu's code comment for modes 32 and 37 sampled that fringe. Reference tints shift with row (top to bottom shading), so ranges are given.",
+  "reference_by_line": [
+   {
+    "line": "party member's miss: 'Surveytwon misses the Orcish Grappler.' (log mode 26)",
+    "colour": "white (no tint pixels)",
+    "frame": "ref/i1-r.png rows y 562-588"
+   },
+   {
+    "line": "own hit 'Surveytwor hits the Forest Hare for N points of damage.' (20)",
+    "colour": "white",
+    "frame": "ref/d06-r.png"
+   },
+   {
+    "line": "own critical hit: 'Surveytwor scores a critical hit!' + 'The Forest Hare takes N points of damage.' (20, two lines)",
+    "colour": "white",
+    "frame": "ref/d04-r.png, ref/n-0-r.png"
+   },
+   {
+    "line": "party member's critical hit 'Surveytwon scores a critical hit!' + 'The Orcish Grappler takes N...' (25)",
+    "colour": "white",
+    "frame": "ref/n-0-r.png"
+   },
+   {
+    "line": "party member's hit (25)",
+    "colour": "white",
+    "frame": "ref/d06-r.png"
+   },
+   {
+    "line": "monster miss on self (29)",
+    "colour": "white",
+    "frame": "ref/d06-r.png"
+   },
+   {
+    "line": "monster miss on a party member (33)",
+    "colour": "white",
+    "frame": "ref/d06-r.png, ref/o-chat.png"
+   },
+   {
+    "line": "monster hit on self (28)",
+    "colour": "pink-salmon; sampled (255,148,139), (253,125,126), (248,110,151), (249,110,158) at different rows",
+    "frame": "ref/d04-r.png row 559-570; h5-r-05; h4-r-07"
+   },
+   {
+    "line": "monster hit on a party member (32): 'The Orcish Grappler hits Surveytwon for N points of damage.'",
+    "colour": "white (950 pure-white pixels per band, the same as other white lines; zero fully-coloured rows)",
+    "frame": "ref/d06-r.png row 606-618, ref/o-chat.png"
+   },
+   {
+    "line": "own cast start 'Surveytwor starts casting Dia on the Forest Hare.' (50)",
+    "colour": "yellow, (255,255,61-103) by row",
+    "frame": "ref/h4-r-07, ref/h3-sheet.png"
+   },
+   {
+    "line": "party member's cast start 'Surveytwon starts casting Dia on the Orcish Grappler.' (51)",
+    "colour": "yellow, same as 50",
+    "frame": "ref/o-0-r.png, ref/o-chat.png"
+   },
+   {
+    "line": "cast completion 'Surveytwor casts Dia.' / 'The Forest Hare takes 3 points of damage.' (own)",
+    "colour": "white",
+    "frame": "ref/h3-sheet.png"
+   },
+   {
+    "line": "'Surveytwon casts Dia.' (party)",
+    "colour": "white",
+    "frame": "ref/h7-sheet.png"
+   },
+   {
+    "line": "'The Forest Hare readies Dust Cloud/Whirl Claws.' (100), (105 party)",
+    "colour": "yellow",
+    "frame": "ref/h5-sheet.png, ref/j2-r.png"
+   },
+   {
+    "line": "'Unable to see the ...' (122)",
+    "colour": "yellow",
+    "frame": "ref/j2-r.png, ref/o-chat.png"
+   },
+   {
+    "line": "'The Forest Hare uses Dust Cloud.' / 'uses Petro Eyes.' (own 102, party 107)",
+    "colour": "Dust Cloud damage line is pink (249,110,158); Petro Eyes use lines are white",
+    "frame": "ref/h5-sheet.png, ref/k1-r.png"
+   },
+   {
+    "line": "status gain 'Surveytwon gains the effect of stun.' (101 self, 111 other), 'is petrified.' (own/party), 'is no longer stunned/petrified.' (191)",
+    "colour": "white",
+    "frame": "ref/l-stun-r-01-s.png, ref/k1-r.png"
+   }
+  ],
+  "kuluu_by_line": [
+   {
+    "line": "all lines of channel 'battle' with no mapped log mode (the agent events carry no mode for these lines)",
+    "colour": "yellow (248,248,53) median glyph, mean (239,239,55)",
+    "frame": "kul/d06-k.png, kul/e02-k.png, kul/l-stun-k-01-s.png"
+   },
+   {
+    "line": "monster hit on self",
+    "colour": "pink (255,163,196) exact-mode (1192 px)",
+    "frame": "kul/d06-k.png"
+   },
+   {
+    "line": "white where the reference is white",
+    "colour": "party hits (25), own hits, crit lines, 'Orcish Grappler misses Surveytwon' (own, 29): white"
+   }
+  ],
+  "differences": [
+   {
+    "id": "A1",
+    "what": "Monster miss on a party member (33) is yellow in Kuluu and white in the reference",
+    "frame_pair": [
+     "kul/d06-k.png row 'The Forest Hare misses Surveytwor.'",
+     "ref/d06-r.png row 'The Orcish Grappler misses Surveytwon.'"
+    ]
+   },
+   {
+    "id": "A2",
+    "what": "Monster hit on a party member (32) is pink in Kuluu ('The Forest Hare hits Surveytwor'); reference white. The existing code comment for mode 32 (pale pink 255,200,238) sampled the white line's fringe",
+    "frame_pair": [
+     "kul/e02-k.png",
+     "ref/d06-r.png"
+    ]
+   },
+   {
+    "id": "A3",
+    "what": "Status gain/end lines and 'X is petrified.' for the party member or self render yellow in Kuluu and white in the reference ('gains the effect of stun', 'is no longer stunned', 'is petrified', 'is no longer petrified'). code maps 101/111/191 white but live Kuluu lines carry no log mode and fall to the yellow default",
+    "frame_pair": [
+     "kul/l-stun-k-01-s.png, kul/k1-k-small.png",
+     "ref/l-stun-r-01-s.png, ref/k1-r.png"
+    ]
+   },
+   {
+    "id": "A4",
+    "what": "Own miss (21) and party member's miss (26): reference chat lines 'Surveytwor misses the Forest Hare.' and 'Surveytwon misses the Orcish Grappler.' were seen in ref/i1-r.png rows 562-588 with no tint pixels (white). Kuluu code maps 21 to the yellow battle colour and 26 has no mapping, but no Kuluu own-miss or party-miss line was framed, so this is a code-reading lead, not a paired observation."
+   },
+   {
+    "id": "A5",
+    "what": "Monster-hit pink: reference (248-255,110-148,126-158) vs Kuluu (255,163,196); G is lower and B is much lower in the reference. Pink also shifts by row in the reference. Within the 0.9 tolerance? undecided: visible as salmon vs pink",
+    "reason": "re-measured; the earlier 'approximately' value was from a downscaled frame"
+   },
+   {
+    "id": "A6",
+    "what": "Cast start (50/51), readies (100/105) and Unable to see (122): both clients yellow. Kuluu yellow (248,248,53) vs reference (255,255,61-103) shifts by row; matches within tolerance"
+   }
+  ],
+  "reference_messages_seen": {
+   "log_mode_numbers": "20 own hit/crit, 21 own miss, 25 party hit, 26 party miss, 28 hit on self, 29 miss on self, 32 hit on party, 33 miss on party, 50 own cast start, 51 party cast start, 100/105 readies, 101/111 status gain, 102/107 uses+status, 104 uses but misses, 109 evades, 122 unable to see, 191 status end, 200 server system",
+   "source": "ref chat_log mode field, artifacts/survey-d4e1/w6/ref/chatlog-*.json"
+  }
+ },
+ "part_b": {
+  "1_petrify_stun_model": {
+   "owner": "kuluu-next-f6s0.35",
+   "observed": "Real mob skill Petro Eyes (!mobskill 648 mob) petrified both characters ('X is petrified.', skull status icon '1m'). Reference: petrified Surveytwon model keeps normal colours and a frozen pose, no grey texture. A GM-added stun (!addeffect 10) shows no stars on the model in the reference (ref/p-stun-r1.png). Kuluu: own and petrified models also keep normal colours and show no stars (kul/p-stun-k1.png). The reference showed a one-off red spark burst on the petrified player in ref/k2-r.png (frame 2), likely the effect of Petro Eyes itself.",
+   "frames": [
+    "ref/k1-r.png",
+    "ref/k2-r.png",
+    "ref/p-stun-r1.png",
+    "kul/k1-k-small.png",
+    "kul/p-stun-k1.png",
+    "k-compare.png",
+    "p-compare.png"
+   ],
+   "can_score": "partly: no grey model, no stun stars; the pose freeze and spark burst were not timed. Needs the saved profile and a timing pair before matched."
+  },
+  "2_monster_families": {
+   "owner": "kuluu-next-w7r7",
+   "observed": "Not reached. Carrion Worm 17187095 stays underground (nameplate only in Kuluu kul/r1-k-s.png, hidden in the reference) and Wild Sheep 17187097 despawned after !despawnmob; Enchanted Bones 17187107 was moved but the reference client dropped to 'Downloading data' after a session retry. The same Forest Hare and Orcish Grappler were seen from the sampled families.",
+   "can_score": "no"
+  },
+  "3_attack_second_mob": {
+   "owner": "kuluu-next-f6s0.19 (in_progress by another session, comment only)",
+   "observed": "Reference: with engaged on Forest Hare 17187108 and the target moved to the Orcish Grappler (ref call target index 308), typed '/attack <t>' produced 'Unable to see the Orcish Grappler.' (log mode 122, yellow) and the attack on the hare continued (ref/i1-r.png, chatlog-i2.json). With a second Forest Hare 17187090 placed 4 yalms away, target index 274 and '/attack <t>' (ref/j0-r.png to j2-r.png) the log shows no 'Unable to see' for the hare and combat continued; the switch itself was not confirmed from target state. Kuluu: Tab then the Command menu Attack row (kul/e00-k.png, e01-k.png, e02-k.png) switched the engagement to the Orcish Grappler (target frame Locked, hits on the Grappler in chat). Typed '/attack <t>' was not run on the Kuluu second mob. Kuluu '/lockon' prints '/lockon: not supported yet' (kul/i3-k-small.png); the reference printed nothing for '/lockon'.",
+   "can_score": "no: the typed '/attack <t>' second-target pair is incomplete on both sides."
+  },
+  "4_magic_schools": {
+   "owner": "kuluu-next-ptu4",
+   "observed": "Enfeebling (Slow) and healing/white (Dia) cast on both. Reference Slow cast animation: frame sheet ref/m-slow-r-sheet.png shows the green beam and bubble rings with cyan sparkles at the caster hands. Kuluu own cast of Slow could not be framed (typed text stayed in the input) so no Kuluu aura frame exists. Divine, dark and blue not cast.",
+   "can_score": "no"
+  },
+  "5_distortion": {
+   "owner": "kuluu-next-fk50.31",
+   "observed": "Not attempted: no effect with the distortion model was cast.",
+   "can_score": "no"
+  }
+ },
+ "follow_up_suggestions": [
+  "needs-fix: combat chat colour table in kuluu-render/src/hud/chat_panel.rs game_message_color: map modes 26, 33 white; 32 white (not pale pink); 21 white; 101/102/107/111/191 white; 109 white; own-view 28 pink (248-255,110-148,126-158)",
+  "chat events from the agent socket carry the channel but no log mode for combat lines; the colour path needs the mode on the line"
+ ]
+}
