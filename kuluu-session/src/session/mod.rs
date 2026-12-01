@@ -1123,6 +1123,7 @@ async fn drain_zone_flood(
                         vana_clock,
                     );
                 }
+                sysmes.release_held(event_tx);
                 // Post-send quiesce: the server's id only advances when it accepts one of our c2s
                 // (vendor/server/src/map/map_networking.cpp MapNetworking::parse), so any datagram stamped differently
                 // from the ack we just sent proves acceptance — break instead of waiting for idle.
@@ -2566,13 +2567,7 @@ fn handle_sub_packet(
                 // The reference prints a success after the skill-up line that
                 // follows it in the datagram; a failure keeps its order.
                 let lines = sysmes.synthesis_lines(&answer);
-                if synthesis::is_success(answer.result) {
-                    sysmes.held.extend(lines);
-                } else {
-                    for line in lines {
-                        let _ = event_tx.send(AgentEvent::ChatLine { line });
-                    }
-                }
+                sysmes.route_synthesis_lines(synthesis::is_success(answer.result), lines, event_tx);
                 let _ = event_tx.send(AgentEvent::SynthesisResultReceived {
                     result: answer.result,
                     grade: answer.grade,
@@ -6752,9 +6747,7 @@ async fn keepalive_loop(
                             &event_tx,
                         );
                     }
-                    for line in std::mem::take(&mut sysmes_resolver.held) {
-                        let _ = event_tx.send(AgentEvent::ChatLine { line });
-                    }
+                    sysmes_resolver.release_held(&event_tx);
                 } else if let Ok(Err(e)) = res {
                     // The whole datagram is dropped; no partial bundle reaches semantic state.
                     tracing::warn!(error = %e, "discarding malformed map datagram");
