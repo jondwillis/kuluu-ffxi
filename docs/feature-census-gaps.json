@@ -3919,7 +3919,7 @@
     "provider": "reachable-with-staging",
     "client_contract": "Consumers 0x100d5fe0 and 0x100d6060 handle the per-hand pending bits in actor field +0x840. With ON they start scheduler !w01 (main hand), !w11 (sub hand) or !f01; with OFF they clear the pending bit without starting it. A glow that is already running is not stopped on this path (static; whether the toggle affects other players' weapons is inference).",
     "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "stay open: not attempted this session (docs/config-command-leftovers-paired-observations-20261201.json)"
+    "survey_2026_12_01": "open: not engaged this session. Mjollnir equipped on both fixtures without a visible sheathed glow. Next: in Beaucedine list mobs with reference game_entities, !gotoid beside a low one, target in both, /attack, capture drawn idle and one weapon skill with Weapon Effect ON then OFF then OFF-while-drawn (docs/feature-census-gaps.json vxne.6.5 resume list)."
    },
    "evidence": "Shares a fixture with gap 'world-render: Relic/Empyrean weapon glow (Weapon Effect)'."
   },
@@ -3941,7 +3941,7 @@
     "provider": "reachable",
     "client_contract": "With OFF, new footmark emission stops for every moving actor; existing marks are not explicitly removed (inference). Gating depends on actor movement mode, vfunc +0x218 values 3/4/8/9. Whether ripples share the gate needs a live check.",
     "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "stay open: Beaucedine run then look-back with Footstep ON and OFF; dark ground patches appear in both states so footprints cannot be told from snow texture without a locked camera (docs/config-command-leftovers-paired-observations-20261201.json)"
+    "survey_2026_12_01": "partial: reference ON shows transient white snow puffs behind a running character (docs/config-world-visuals-paired-observations-20261201.json case footstep-on-snow-running); Kuluu default-camera frames show none. Next: reference Config > Misc. 2 Footstep OFF and the same 4.5 s run from the same start with the same camera tilt, then Kuluu at that tilt; shallow water not tried. Open; no row scored."
    },
    "evidence": "Shares a fixture with gap 'world-render: Footstep Effects: footprints on snow and ripples in shallow water'."
   },
@@ -6583,7 +6583,7 @@
     "provider": "reachable",
     "client_contract": "Footprints come from a per-actor 'fmrk' (footmark) generator. The actor movement-effect routine 0x100d4bc0 emits it, gated by movement mode and by the Footstep Effects flag (option 63, enabled = 1 - value). Static only: whether ripples share this routine is unconfirmed.",
     "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "stay open: same as the Config Footstep gap (docs/config-command-leftovers-paired-observations-20261201.json)"
+    "survey_2026_12_01": "partial: same ON-half observation as the Config Footstep gap; shallow-water ripple while walking not tried. Open."
    },
    "evidence": "Row 'world-render: Shallow-water ripple ring at a standing character's feet' (matched) covers a standing character only; 'Footstep Effects: dust when running on sand' covers sand."
   },
