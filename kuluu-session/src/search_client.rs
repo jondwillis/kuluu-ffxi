@@ -562,7 +562,7 @@ mod tests {
         });
         let page = query_player_search(
             &mut client,
-            PlayerSearchRequest::Area { zone: 107 },
+            PlayerSearchRequest::area(107).expect("one-byte zone"),
             client_key,
             0x093D_CEE2,
         )
