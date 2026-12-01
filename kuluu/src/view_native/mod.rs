@@ -695,9 +695,9 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         text_input::TradeUiPlugin,
         fishing::FishingInputPlugin,
     ));
-    app.add_plugins(focus_target::FocusTargetPlugin);
     app.add_plugins((
         text_input::CheckBazaarInputPlugin,
+        focus_target::FocusTargetPlugin,
         text_input::StatusSelectionPlugin,
         text_input::StatusMenuPlugin,
         text_input::KeyItemsMenuPlugin,
