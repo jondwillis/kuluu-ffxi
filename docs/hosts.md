@@ -11,7 +11,7 @@ Shared state lives on the Mac mini, which is always on, and on GitHub.
 | macOS | 27 | 15.3 |
 | Clone | `/Users/jon/src/kuluu` | `/Volumes/Kuluu/src/kuluu` |
 | Cargo build slots | 2 | 1 (`KULUU_BUILD_SLOTS=1` in `~/.zshenv`) |
-| Shared services | none | Beads, shared leases, trial server |
+| Shared services | none | Beads, shared leases, trial server, lock server |
 
 Build the reference app on the host that runs it.
 A build on the MacBook requires macOS 27, because the final link sets no deployment target.
@@ -25,16 +25,25 @@ The mini serves these on its Tailscale address `100.83.177.9`. They are not reac
   The mini backs it up nightly at 03:30. The MacBook copies that backup at 04:15.
   Keep `bd` at version 1.0.5 on every host. A newer `bd` can migrate the shared schema.
 - **Shared leases:** database `kuluu_coord` on the same server. `scripts/lease.py` keeps build directory and port leases on each host.
-  It keeps every other lease, such as accounts, the server clock, weather, re-trial families, and sessions, in the shared store.
+  It keeps every other lease, such as accounts, `server:lock`, weather, re-trial families, and sessions, in the shared store.
 - **Trial server:** Docker Compose project `xi-trial`, from `scripts/trial-server/compose.yaml`, under OrbStack.
   Ports: auth 58431, lobby data 58430, lobby view 58001, search 58002, map UDP 58430, database 34309.
   `zone_settings.zoneip` is `100.83.177.9`, so clients reach the map server directly over Tailscale.
+  Use it for low-risk trials: UI, menus, inventory, and GM commands that touch only leased characters.
+- **Lock server:** Docker Compose project `xi-survey`, from `scripts/synthetic-provider/compose.yaml`. It is the exclusive server for
+  trials that change server time (`!addtime`), need zone interaction, or need no other players. See [the synthetic provider](synthetic-provider.md).
+  Ports on the tailnet address: auth 59431, lobby data 59430, lobby view 59001, search 59002, map UDP 59430, database 34409.
+  It is stopped by default. `synthetic_provider.py lock acquire` takes the `server:lock` lease, starts it, and checks memory.
+  `lock release` resets its database from the baseline, stops it, and frees the lease. Waiters queue first in, first out.
+  The VM has about 11.7 GiB and each map server needs about 2.8 GiB. A guard watches `xi-trial-map-1` RestartCount.
+  Measured start time: TBD (kuluu-next-vuqd.3 live check)
 - **Git:** GitHub `origin`, branch `kuluu-main`. Local `main` tracks it. Publish commits with `python3 scripts/hub_push.py`.
   Take the other host's commits with `hub_push.py --sync`. `hub_push.py --status` reports the difference.
 
 ## Per-host setup
 
 - **Trial relay:** `scripts/trial_relay.py` forwards loopback TCP ports 58431, 58430, 58001, and 58002 to the trial server.
+  It also forwards 59431, 59430, 59001, and 59002 to the lock server, which refuses connections while stopped.
   LaunchAgent `com.kuluu.trial-relay` runs it. Launchers keep `--server 127.0.0.1`, which Kuluu's certificate pin requires.
 - **Docker context:** `xi-trial` reaches the trial containers from either host, for example
   `docker --context xi-trial exec -i xi-trial-database-1 ...`. On the MacBook it connects over SSH.

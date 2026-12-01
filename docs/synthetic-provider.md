@@ -11,8 +11,8 @@ Tracker: `kuluu-next-f6s0.27.2.1`. Each census gap keeps its own owner Bead for 
 
 | Part | Path | Purpose |
 | --- | --- | --- |
-| Tool | `scripts/synthetic_provider.py` | Stage fixtures, seed the private database, start and stop the server, place characters, print inject commands. |
-| Compose project | `scripts/synthetic-provider/compose.yaml` | Project `xi-survey`, same image digest as `xi-trial`, loopback ports only. |
+| Tool | `scripts/synthetic_provider.py` | Stage fixtures, seed the private database, run the lock lifecycle, place characters, print inject commands. |
+| Compose project | `scripts/synthetic-provider/compose.yaml` | Project `xi-survey`, same image digest as `xi-trial`, tailnet ports. |
 | Registry | `scripts/synthetic-provider/registry.json` | Every fixture with its census gaps and layout source, and every no-provider gap with its fixture kind or the reason it is not yet producible. |
 | Fixtures | `scripts/synthetic-provider/fixtures/<id>/` | Lua overlays. Packet recipes live in the registry and are encoded at stage time. |
 | Staging root | `~/kuluu-synthetic-provider` (`XI_SURVEY_ROOT`) | Generated `.env` (mode 600), copied overlays, encoded packets, `overlays.compose.yaml`, `manifest.json`. Not in Git. |
@@ -25,17 +25,34 @@ OrbStack mounts only internal-disk paths reliably, so the tool copies fixtures t
 - The project has its own containers, network and database volume (`xi-survey_database`).
 - It reads `xi-trial` only twice: a `mariadb-dump --single-transaction` of `xidb` at seed time, and the mesh volumes mounted read-only.
 - It reuses `~/kuluu-trial/login.cert`, `login.key` and `map.lua` read-only, so the TLS pin and map settings match.
-- Ports bind to `127.0.0.1`: auth 59431, data 59430/tcp, view 59001, search 59002, map 59430/udp, database 34409.
-- Seeding sets `zone_settings` to `127.0.0.1:59430`, clears `accounts_sessions`, sets `gmlevel >= 1` and prefixes every login with `xs`.
+- Ports bind to the tailnet address `100.83.177.9` (`XI_SURVEY_HOST`): auth 59431, data 59430/tcp, view 59001, search 59002, map UDP 59430, database 34409.
+  Set `XI_SURVEY_HOST=100.83.177.9` in the staging `.env`. `zone_settings.zoneip` then names the same address, so clients reach the map server directly.
+- Seeding sets `zone_settings` to that address and port 59430, clears `accounts_sessions`, sets `gmlevel >= 1` and prefixes every login with `xs`.
   The private copy of `sv3ref1114` is `xssv3ref1114`. It never shares a name with a shared-server account, so shared account leases do not apply.
-- Take the shared lease `xi-survey-server` and the host leases `xi-survey-port:<port>` before starting it. One worker owns it at a time.
+
+## Lock server lifecycle
+
+The provider is the exclusive lock server. Use it for `!addtime`, zone interaction, and trials that need no other players.
+It stays stopped until a worker holds the `server:lock` lease. One worker owns it at a time; others wait in a FIFO queue.
+The old manual `up` and `down` commands and the `xi-survey-server` lease are superseded. `xi-survey-server` is now an alias of `server:lock`.
+
+| Command | Effect |
+| --- | --- |
+| `lock acquire [--ttl 2h] [--wait-timeout 1h] [--note <bead>]` | Join the queue, take the lease, run the memory guard, start the stack, and probe login. A failed start releases everything. |
+| `lock release` | Reset `xidb` from the baseline and verify its checksum, remove staged overlays, stop the stack, and release the lease. |
+| `lock baseline [--force]` | Record the baseline dump from the seeded database. Run it once after seeding. |
+| `lock status` | Show the holder, the queue, the baseline state, and the stack state. |
+
+Memory guard: the VM has about 11.7 GiB and each map server needs about 2.8 GiB.
+`acquire` refuses to start when free memory is too low. It also records the `xi-trial-map-1` RestartCount and fails when it rises.
+The relay `scripts/trial_relay.py` forwards loopback 59431, 59430, 59001, and 59002 to the lock server. Launchers keep `--server 127.0.0.1`.
+Waits use `scripts/wait_for.py --timeout SECONDS --pid PID`. Beads with label `lock-bundle` share one acquisition; `scripts/next_batch.py` lists them.
 
 ## Recipe
 
 ```sh
 export BEADS_ACTOR=<actor>
-python3 scripts/lease.py acquire xi-survey-server --ttl 4h --note <bead>
-python3 scripts/synthetic_provider.py up      # stage, seed once from xi-trial, start; map ready after about 60 s
+python3 scripts/synthetic_provider.py lock acquire --ttl 4h --note <bead>   # queues, starts, probes login
 python3 scripts/synthetic_provider.py creds survey3-ref-login.json "$PWD/build/synthetic-provider/creds/ref.json"
 python3 scripts/synthetic_provider.py creds survey3-nat-login.json "$PWD/build/synthetic-provider/creds/nat.json"
 python3 scripts/synthetic_provider.py place Surveythrr smithy-moogle-talk-1057   # character must be offline
@@ -45,8 +62,7 @@ XI_CONTROL_PORT=<leased> python3 scripts/run-reference.py --reference-root refer
 python3 scripts/run-client.py --menu-profile baseline --credentials "$PWD/build/synthetic-provider/creds/nat.json" \
   --character Surveythrn --server-ports 59431,59430,59001,59002
 python3 scripts/synthetic_provider.py inject-command std-message-324-master-level-sync   # type the printed line in each client
-python3 scripts/synthetic_provider.py stop    # keep the database for the next run
-python3 scripts/synthetic_provider.py down    # remove containers and the private database
+python3 scripts/synthetic_provider.py lock release   # reset the database, stop, free the lease
 ```
 
 Use `--menu-profile baseline` for Kuluu. The default enhanced profile draws event text in the centred panel, which is an enhancement.
@@ -110,14 +126,14 @@ The packet goes only to the character who types the command. Two-client scenario
 
 - Exit 134 on map, connect, world and search (2026-11-30): the database container (restart `no`) had stopped, while the app containers (`unless-stopped`) kept restarting.
   Each start failed with `Unknown server host 'database'` and aborted, 96 restarts in all. The database now also uses `unless-stopped`.
-  Always end a session with `stop`, which stops every container, and check `docker ps -a` for a looping project.
+  Always end a session with `lock release`, which stops every container, and check `docker ps -a` for a looping project.
 - The map server loads every zone assigned to it (300 by default) and needs several GB. On the 3 GB docker VM it and `xi-trial-map-1` were OOM-killed (exit 137).
   Limiting zones through `zone_settings.zoneip` does not work: the map runs in single-process mode (`map_port: 0`) and logs
   `Zones assigned to this process: 300` and `Loading 300 zones` whatever the rows say (tried 2026-12-01; the `zones` subcommand was removed).
   While the private map loaded, `xi-trial-map-1` restarted (RestartCount 11 to 12). Do not run the private stack while another worker needs xi-trial.
   Untried routes: a smaller private `zone_settings` table (delete rows, which breaks zoning), or a lower-memory image setting.
 - 2026-12-01: the user raised the OrbStack VM to 7.8 GiB (`docker info` MemTotal 8394125312). `xi-trial-map-1` uses about 2.7 GiB.
-  Run the private stack beside xi-trial again, but record `xi-trial-map-1` RestartCount before `up` and stop the private stack if it rises.
+  The lock lifecycle now applies the memory guard and the RestartCount check (see Lock server lifecycle).
 
 ## Known limits
 
