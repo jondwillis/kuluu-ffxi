@@ -8034,6 +8034,15 @@
   },
   {
    "family": "lobby",
+   "scenario": "Character selection: overlapping falcons on the third flight path",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.9",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/falcon329/draw0.log, draw3.log, kuluu-overlap.jsonl, and kuluu-overlap.log",
+   "reason": "Both clients briefly drew four falcons. The lin2 generator emitted a second bird while the first was still alive. Kuluu drew both birds from that generator in one mesh.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
    "scenario": "Character selection: falcons follow their flight paths and flap",
    "status": "matched",
    "bead": "kuluu-next-f6s0.32.9",
