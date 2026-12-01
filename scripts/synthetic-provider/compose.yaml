@@ -35,7 +35,8 @@ x-server: &server
 services:
   database:
     image: mariadb@sha256:99c125f103f5d081ebbc9ffe064e63daf7f688ac33a5f7f29af2d7260a96debf
-    restart: "no"
+    # Restarts with the apps. An app container that restarts while the database is down exits 134 and loops (seen 2026-11-30).
+    restart: unless-stopped
     environment:
       MARIADB_USER: xiadmin
       MARIADB_DATABASE: xidb

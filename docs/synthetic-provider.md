@@ -91,6 +91,16 @@ The packet goes only to the character who types the command. Two-client scenario
   Drive notes: chat commands in Kuluu need `/` then Backspace before the text; `scripts/event_dat_blocks.py` lists event ids per actor;
   `!zone <id>` and `!pos x y z` move a character without a relaunch. The reference died twice with SIGBUS during chat injections.
 
+## Memory and the exit-134 crash loop
+
+- Exit 134 on map, connect, world and search (2026-11-30): the database container (restart `no`) had stopped, while the app containers (`unless-stopped`) kept restarting.
+  Each start failed with `Unknown server host 'database'` and aborted, 96 restarts in all. The database now also uses `unless-stopped`.
+  Always end a session with `stop`, which stops every container, and check `docker ps -a` for a looping project.
+- The map server loads every zone assigned to it (300 by default) and needs several GB. On the 3 GB docker VM it and `xi-trial-map-1` were OOM-killed (exit 137).
+  `python3 scripts/synthetic_provider.py zones 231 289 291` points every other zone away from the private map server;
+  restart the map container afterwards. `zones all` restores them. A skipped zone cannot be entered, so list every zone a trial visits.
+  Untested at the time of writing; verify the "Loading N zones" log line and memory after the first use.
+
 ## Known limits
 
 - `!inject` covers map-server packets only. Lobby, login and friend-service behaviour needs another provider.

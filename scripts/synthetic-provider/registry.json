@@ -1471,6 +1471,85 @@
           "bead": "kuluu-next-f6s0.27.2.1"
         }
       ]
+    },
+    {
+      "id": "escha-ruaun-ids-text",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Ru’Aun Eschan Portal first-ever interaction with no registered destinations or Droplet",
+        "Ru'Aun Eschan Droplet pickup, single-item limit and sequential portal travel"
+      ],
+      "owner_bead": "kuluu-next-f6s0.20.16",
+      "zone": {
+        "id": 289,
+        "name": "Escha - Ru'Aun"
+      },
+      "actor": {
+        "id": 17961713,
+        "name": "Eschan Portal #1",
+        "script": "Eschan_Portal_#1",
+        "source": "image /server/data/zones/escha_ruaun/npcs.yaml (server data, actor lead only)"
+      },
+      "overlay": {
+        "file": "fixtures/escha-ruaun-ids-text/IDs.lua",
+        "mount": "/server/scripts/zones/Escha_RuAun/IDs.lua"
+      },
+      "events": {
+        "trigger": "none added: the image portal scripts run unchanged; the overlay supplies two zone text ids their shared handler reads",
+        "params": "none"
+      },
+      "layout_source": "Dialog entries 7570 (blinding light obscures your vision) and 7577 (You have used <item>) in the pinned zone 289 dialog table ROM/337/63.DAT, SHA256 bc0214847ab7eb9f1e0250e76f20ba3b1ccad3fce0ee2570261c62d75462fc62, game 30261102_0. The image Escha_RuAun/IDs.lua lacks both names, so eschan_portals.lua raises a Lua error at the zero-registration branch and after a droplet hop.",
+      "staging": {
+        "zone": 289,
+        "pos": [
+          10.0,
+          -34.0,
+          -460.0,
+          64
+        ],
+        "note": "Portal #1 (17961713) at (10, -34, -463). eschan_portals bits must be written as a 4-byte little-endian blob with UNHEX; ASCII text is read back wrongly (kuluu-next-f6s0.20.16 defect 1)."
+      },
+      "limits": "Only the two text ids. Registration mask staging is done with SQL while the character is offline.",
+      "trials": []
+    },
+    {
+      "id": "phantom-gems-box-trisvain-3002",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Phantom Gems Box: daily eligible selection and claim"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.25",
+      "zone": {
+        "id": 231,
+        "name": "Northern San d'Oria"
+      },
+      "actor": {
+        "id": 17723820,
+        "name": "Trisvain (listed by both clients as Phantom gems Box)",
+        "script": "Trisvain",
+        "source": "image /server/data/zones/northern_san_doria/npcs.yaml (server data, actor lead only); client listing in kuluu-next-f6s0.27.25 (2026-11-28)"
+      },
+      "overlay": {
+        "file": "fixtures/phantom-gems-box-trisvain-3002/Trisvain.lua",
+        "mount": "/server/scripts/zones/Northern_San_dOria/npcs/Trisvain.lua"
+      },
+      "events": {
+        "trigger": "3002 on every Talk",
+        "params": "all zero"
+      },
+      "layout_source": "Event 3002 for actor key 17723820 (block 274) in pinned event file ROM/21/40.DAT, SHA256 447ec72a2546987028f19aa9efb89a576ee65809c32854a620154ae4bdabfea5, game 30261102_0, read with scripts/event_dat_blocks.py. Server actor 17723821 (block 275, events 893 and 897) did not appear in the reference entity list on 2026-11-28; this fixture covers the actor id the clients do list.",
+      "staging": {
+        "zone": 231,
+        "pos": [
+          27.7,
+          -0.199,
+          88.35,
+          96
+        ],
+        "note": "Same stage as phantom-gems-box-talk-893-897. Run both fixtures; keep the one whose Talk starts an event."
+      },
+      "limits": "No eligibility, gem selection, key item or claim.",
+      "trials": []
     }
   ],
   "gaps": [
