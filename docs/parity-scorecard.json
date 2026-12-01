@@ -16970,9 +16970,9 @@
    "scenario": "Server countdown box (hourglass and m:ss timer)",
    "status": "missing",
    "bead": "kuluu-next-ucg3.18",
-   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-g-countdown",
+   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-g-countdown | docs/objective-utility-0x075-observations-20261201.json; reference frames artifacts/survey-d4e1/w3/ref/ 01, 04, 05 (pin 4cb22de baseline, game 30261102_0, crafted s2c 0x075 injected with xi.packets.inject, 2026-12-01 survey-d4e1-w3); Kuluu by source: ffxi-proto has no 0x075 decoder and kuluu-session drops it",
    "identity": "november",
-   "reason": "Reference: !exec player:countdown(75) draws an upper-left hourglass box whose m:ss timer turns red near the end and stops at 0:00; countdown(0) leaves 0:00 showing. Kuluu draws nothing.",
+   "reason": "Reference: !exec player:countdown(75) draws an upper-left hourglass box whose m:ss timer turns red near the end and stops at 0:00; countdown(0) leaves 0:00 showing. Kuluu draws nothing. 2026-12-01 0x075 injection: box at top left with hourglass and m:ss; red pulse below DurationWarn (60 s when 0); stays open as grey 0:00 after expiry.",
    "reason_class": "needs-fix"
   },
   {
@@ -20379,6 +20379,66 @@
    "reason": "Reference self 'No effect on' (mode 59) is white and other (mode 69) pale yellow. Kuluu draws both pale yellow.",
    "identity": "november",
    "bead": "kuluu-next-vxne.34"
+  },
+  {
+   "family": "status",
+   "scenario": "Objective utility progress rows (0x075 Mode 0xFFFF/0xFFFE): six named bars, replaced by the next packet",
+   "status": "different",
+   "bead": "kuluu-next-ucg3.20",
+   "evidence": "docs/objective-utility-0x075-observations-20261201.json; reference frames artifacts/survey-d4e1/w3/ref/ 02, 03, 06 (pin 4cb22de baseline, game 30261102_0, crafted s2c 0x075 injected with xi.packets.inject, 2026-12-01 survey-d4e1-w3); Kuluu by source: ffxi-proto has no 0x075 decoder and kuluu-session drops it",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "reason": "Reference draws up to six named progress bars; a later packet replaces the earlier rows; a negative row shows its name without a bar; Mode 0xFFFE draws the bar only when Progress >= 0. Kuluu drops s2c 0x075, so nothing is drawn."
+  },
+  {
+   "family": "status",
+   "scenario": "Objective utility scoreboard (0x075 Mode 0x1000): score line and two named bars",
+   "status": "different",
+   "bead": "kuluu-next-ucg3.20",
+   "evidence": "docs/objective-utility-0x075-observations-20261201.json; reference frames artifacts/survey-d4e1/w3/ref/ 07, 08 (pin 4cb22de baseline, game 30261102_0, crafted s2c 0x075 injected with xi.packets.inject, 2026-12-01 survey-d4e1-w3); Kuluu by source: ffxi-proto has no 0x075 decoder and kuluu-session drops it",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "reason": "Reference draws two emblems around 'MScore - SScore', then 'Marchland' and 'Stronghold' bars; with SOverride the second reads 'Balamor's Adumbration' (DAT source of these strings still to find). Kuluu drops s2c 0x075, so nothing is drawn."
+  },
+  {
+   "family": "status",
+   "scenario": "Objective help in the top Help strip (0x075 help ids)",
+   "status": "different",
+   "bead": "kuluu-next-ucg3.20",
+   "evidence": "docs/objective-utility-0x075-observations-20261201.json; reference frames artifacts/survey-d4e1/w3/ref/ 09, 10, 11, 18 (pin 4cb22de baseline, game 30261102_0, crafted s2c 0x075 injected with xi.packets.inject, 2026-12-01 survey-d4e1-w3); Kuluu by source: ffxi-proto has no 0x075 decoder and kuluu-session drops it",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "reason": "Reference shows 'title | description' (description id + 19) once in the shared top Help strip; it stays shown until a help packet with both ids 0. Kuluu drops s2c 0x075, so nothing is drawn."
+  },
+  {
+   "family": "status",
+   "scenario": "Objective area fence (0x075 fence fields): light pillars and removal",
+   "status": "different",
+   "bead": "kuluu-next-ucg3.20",
+   "evidence": "docs/objective-utility-0x075-observations-20261201.json; reference frames artifacts/survey-d4e1/w3/ref/ 12, 13, 15, 16 (pin 4cb22de baseline, game 30261102_0, crafted s2c 0x075 injected with xi.packets.inject, 2026-12-01 survey-d4e1-w3); Kuluu by source: ffxi-proto has no 0x075 decoder and kuluu-session drops it",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "reason": "Reference draws a ring of red or blue light pillars from the fence fields of every packet, whatever the flags; radius 0 removes it. Near-arc visibility and FenceRender/GateId effects not isolated. Kuluu drops s2c 0x075, so nothing is drawn."
+  },
+  {
+   "family": "status",
+   "scenario": "Objective utility clear packet closes countdown and rows but keeps help",
+   "status": "different",
+   "bead": "kuluu-next-ucg3.20",
+   "evidence": "docs/objective-utility-0x075-observations-20261201.json; reference frames artifacts/survey-d4e1/w3/ref/ 19 (pin 4cb22de baseline, game 30261102_0, crafted s2c 0x075 injected with xi.packets.inject, 2026-12-01 survey-d4e1-w3); Kuluu by source: ffxi-proto has no 0x075 decoder and kuluu-session drops it",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "reason": "Reference: an all-zero 0x075 (Mode 0) closes the countdown and rows; help and gate stay because their flags (0x04/0x08) are absent. Kuluu drops s2c 0x075, so nothing is drawn."
+  },
+  {
+   "family": "status",
+   "scenario": "Objective utility state clears on zone change",
+   "status": "different",
+   "bead": "kuluu-next-ucg3.20",
+   "evidence": "docs/objective-utility-0x075-observations-20261201.json; reference frames artifacts/survey-d4e1/w3/ref/ 20, 21 (pin 4cb22de baseline, game 30261102_0, crafted s2c 0x075 injected with xi.packets.inject, 2026-12-01 survey-d4e1-w3); Kuluu by source: ffxi-proto has no 0x075 decoder and kuluu-session drops it",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "reason": "Reference: after a zone change no countdown, rows, help or fence remain and the objective state reads all zero. Kuluu drops s2c 0x075, so nothing is drawn."
   }
  ]
 }
