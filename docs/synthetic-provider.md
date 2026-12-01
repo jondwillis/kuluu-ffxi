@@ -1,0 +1,92 @@
+# Synthetic trial provider
+
+Some census features need server input that the local LSB server never sends.
+The synthetic provider supplies that input to both clients from an isolated LSB server.
+Evidence from it is labelled `synthetic provider (not LSB-produced behaviour)`.
+It never establishes LSB or retail server behaviour; it scores only how each client responds to the same input.
+
+Tracker: `kuluu-next-f6s0.27.2.1`. Each census gap keeps its own owner Bead for observation and scoring.
+
+## Parts
+
+| Part | Path | Purpose |
+| --- | --- | --- |
+| Tool | `scripts/synthetic_provider.py` | Stage fixtures, seed the private database, start and stop the server, place characters, print inject commands. |
+| Compose project | `scripts/synthetic-provider/compose.yaml` | Project `xi-survey`, same image digest as `xi-trial`, loopback ports only. |
+| Registry | `scripts/synthetic-provider/registry.json` | Every fixture with its census gaps and layout source, and every no-provider gap with its fixture kind or the reason it is not yet producible. |
+| Fixtures | `scripts/synthetic-provider/fixtures/<id>/` | Lua overlays. Packet recipes live in the registry and are encoded at stage time. |
+| Staging root | `~/kuluu-synthetic-provider` (`XI_SURVEY_ROOT`) | Generated `.env` (mode 600), copied overlays, encoded packets, `overlays.compose.yaml`, `manifest.json`. Not in Git. |
+
+The fixture directory sits under `scripts/` because the provider is trial harness, like `scripts/trial-server/`.
+OrbStack mounts only internal-disk paths reliably, so the tool copies fixtures to the staging root before each start.
+
+## Isolation from xi-trial
+
+- The project has its own containers, network and database volume (`xi-survey_database`).
+- It reads `xi-trial` only twice: a `mariadb-dump --single-transaction` of `xidb` at seed time, and the mesh volumes mounted read-only.
+- It reuses `~/kuluu-trial/login.cert`, `login.key` and `map.lua` read-only, so the TLS pin and map settings match.
+- Ports bind to `127.0.0.1`: auth 59431, data 59430/tcp, view 59001, search 59002, map 59430/udp, database 34409.
+- Seeding sets `zone_settings` to `127.0.0.1:59430`, clears `accounts_sessions`, sets `gmlevel >= 1` and prefixes every login with `xs`.
+  The private copy of `sv3ref1114` is `xssv3ref1114`. It never shares a name with a shared-server account, so shared account leases do not apply.
+- Take the shared lease `xi-survey-server` and the host leases `xi-survey-port:<port>` before starting it. One worker owns it at a time.
+
+## Recipe
+
+```sh
+export BEADS_ACTOR=<actor>
+python3 scripts/lease.py acquire xi-survey-server --ttl 4h --note <bead>
+python3 scripts/synthetic_provider.py up      # stage, seed once from xi-trial, start; map ready after about 60 s
+python3 scripts/synthetic_provider.py creds survey3-ref-login.json "$PWD/build/synthetic-provider/creds/ref.json"
+python3 scripts/synthetic_provider.py creds survey3-nat-login.json "$PWD/build/synthetic-provider/creds/nat.json"
+python3 scripts/synthetic_provider.py place Surveythrr smithy-moogle-talk-1057   # character must be offline
+XI_CONTROL_PORT=<leased> python3 scripts/run-reference.py --reference-root reference/xi-on-anything \
+  --reference-profile baseline --accept-agreement --credentials "$PWD/build/synthetic-provider/creds/ref.json" \
+  --character Surveythrr --server-ports 59431,59430,59001
+python3 scripts/run-client.py --menu-profile baseline --credentials "$PWD/build/synthetic-provider/creds/nat.json" \
+  --character Surveythrn --server-ports 59431,59430,59001,59002
+python3 scripts/synthetic_provider.py inject-command std-message-324-master-level-sync   # type the printed line in each client
+python3 scripts/synthetic_provider.py stop    # keep the database for the next run
+python3 scripts/synthetic_provider.py down    # remove containers and the private database
+```
+
+Use `--menu-profile baseline` for Kuluu. The default enhanced profile draws event text in the centred panel, which is an enhancement.
+`sql "<statement>"` runs SQL on the private database only. Use it for fixture state, never on `xi-trial`.
+Shut both clients down before `place`; the server overwrites the position at logout.
+
+## Add a fixture
+
+1. Pick the gap from the registry `gaps` list. Read its owner Bead for the pinned event ids, text ids or packet contract.
+2. Event overlay: confirm the actor is published (image `/server/data/zones/<zone>/npcs.yaml`) and has no script in the image.
+   Write `fixtures/<id>/<Script_Name>.lua`. Start only original event ids with zero or minimal parameters.
+   Write no dialogue text and no reward logic. Record the event source (pinned DAT path and hash) in `layout_source`.
+3. Packet injection: add a `packet` recipe with `opcode`, `size` (multiple of 4) and typed `fields` (`u8`, `u16`, `u32`, `i32`, `f32`, `cstr`, `bytes`).
+   Name the layout source: a pinned reference reading first, an LSB header or observed LSB capture next. XiPackets is a lead only.
+   Mark arbitrary trial values in `values_note`.
+4. Add the fixture to `fixtures`, set the gap's `fixture` field, and add a `staging` block when position matters.
+5. Run `python3 scripts/test_synthetic_provider.py`, then `stage` (or `up`). Overlay changes need a map restart: `docker compose -p xi-survey restart map` after `stage`.
+6. Pair both clients in the same session state. Record the fixture id, the label, the layout source and the server identity with the evidence.
+
+## Packet delivery
+
+The image (LSB `73e01519`) ships GM command `!inject <path>` (permission 1).
+It calls `CLuaBaseEntity::injectPacket`, which reads header byte 1, reads twice that many bytes from the file relative to `/server`, and pushes the packet to the commanding character.
+The tool writes packet files to `/server/synthetic/<id>.bin` with four bytes of zero padding.
+The padding covers opcodes at or above 0x100, where byte 1 also carries the ninth opcode bit.
+The packet goes only to the character who types the command. Two-client scenarios inject on each client separately.
+
+## Verified runs
+
+- 2026-11-30, host Mac mini, image `3177d4f6`, reference pin `4cb22de` baseline profile, game `30261102_0`:
+  Kuluu `22d82199` with `--menu-profile baseline`.
+  - `smithy-moogle-talk-1057`: Talk on actor 17748198 starts event 1057 in both clients. One log line with an advance arrow; Enter closes it.
+  - `std-message-324-master-level-sync`: both clients print system message 324 as two lines with the parameter substituted.
+  - `group-solicit-no-reason0` (reference only): the pending-invite icon stayed and `/join` still joined. Reason 0 did not clear the invite.
+  Paired verdicts and evidence paths are in `kuluu-next-f6s0.27.2.1`.
+
+## Known limits
+
+- `!inject` covers map-server packets only. Lobby, login and friend-service behaviour needs another provider.
+- Overlays start events; they do not implement eligibility, trades, rewards or persistence.
+- The map server image can crash in a mob roam tick (`RoamRegion::contains`). Compose restarts it; connected clients then time out (FFXI-4001).
+- On this slow emulated server, Kuluu's single 0x00A can arrive before the map server creates the pending session. Relaunch Kuluu if login fails.
+- The npcs.yaml height for Smithy Moogle (0.2) is below the floor the client uses (2.0). Stage characters at the client floor height.

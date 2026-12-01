@@ -1,0 +1,101 @@
+# Isolated LandSandBoat server for the labelled synthetic trial provider (kuluu-next-f6s0.27.2.1).
+# It never shares containers, volumes, or ports with the shared xi-trial project.
+# Start and stop it only through scripts/synthetic_provider.py; docs/synthetic-provider.md describes the recipe.
+#
+# XI_SURVEY_ROOT is a staging directory on the internal disk (default ~/kuluu-synthetic-provider).
+# OrbStack mounts only internal-disk paths reliably, so the tool copies overlays and packets there.
+# The tool also writes overlays.compose.yaml there with one read-only bind mount per Lua overlay.
+# The image digest equals xi-trial's, so a fixture changes only the files it names.
+name: xi-survey
+
+x-server: &server
+  image: ghcr.io/landsandboat/server@sha256:3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db
+  platform: linux/amd64
+  # The map server can crash in a mob roam tick (seen 2026-11-30, RoamRegion::contains); xi-trial restarts it too.
+  restart: unless-stopped
+  depends_on:
+    database:
+      condition: service_healthy
+  environment: &server-env
+    MARIADB_USER: xiadmin
+    MARIADB_DATABASE: xidb
+    MARIADB_PASSWORD: ${MARIADB_PASSWORD:?}
+    XI_NETWORK_SQL_HOST: database
+    XI_NETWORK_ZMQ_IP: world
+    XI_NETWORK_HTTP_HOST: 0.0.0.0
+    XI_NETWORK_MAP_PORT: "59430"
+    XI_NETWORK_SEARCH_PORT: "54002"
+    XI_LOGIN_VER_LOCK: "0"
+    XI_MAIN_NEW_CHARACTER_CUTSCENE: "0"
+  volumes: &meshes
+    # xi-trial's mesh volumes, mounted read-only. The image itself ships no meshes.
+    - navmeshes:/server/navmeshes:ro
+    - ximeshes:/server/ximeshes:ro
+
+services:
+  database:
+    image: mariadb@sha256:99c125f103f5d081ebbc9ffe064e63daf7f688ac33a5f7f29af2d7260a96debf
+    restart: "no"
+    environment:
+      MARIADB_USER: xiadmin
+      MARIADB_DATABASE: xidb
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD:?}
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:?}
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      start_period: 10s
+      retries: 12
+    ports:
+      - 127.0.0.1:34409:3306
+    volumes:
+      - database:/var/lib/mysql
+
+  connect:
+    <<: *server
+    command: ["/server/xi_connect"]
+    ports:
+      - 127.0.0.1:59001:54001
+      - 127.0.0.1:59430:54230
+      - 127.0.0.1:59431:54231
+    volumes:
+      - navmeshes:/server/navmeshes:ro
+      - ximeshes:/server/ximeshes:ro
+      - ${HOME}/kuluu-trial/login.cert:/server/login.cert:ro
+      - ${HOME}/kuluu-trial/login.key:/server/login.key:ro
+
+  world:
+    <<: *server
+    command: ["/server/xi_world"]
+
+  search:
+    <<: *server
+    command: ["/server/xi_search"]
+    ports:
+      - 127.0.0.1:59002:54002
+
+  map:
+    <<: *server
+    command: ["/server/xi_map"]
+    environment:
+      <<: *server-env
+      XI_MAIN_INACTIVITY_WATCHDOG_PERIOD: "10000"
+    ports:
+      - 127.0.0.1:59430:59430/udp
+    volumes:
+      - navmeshes:/server/navmeshes:ro
+      - ximeshes:/server/ximeshes:ro
+      # Same map settings file as xi-trial (FISHING_ENABLE = true is its only change from the image).
+      - ${HOME}/kuluu-trial/map.lua:/server/settings/map.lua:ro
+      # Generated packet files for `!inject synthetic/<file>.bin`; the map server runs in /server.
+      - ${XI_SURVEY_ROOT:?}/packets:/server/synthetic:ro
+
+volumes:
+  database:
+  navmeshes:
+    external: true
+    name: xi-trial_navmeshes
+  ximeshes:
+    external: true
+    name: xi-trial_ximeshes

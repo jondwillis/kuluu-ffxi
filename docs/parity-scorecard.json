@@ -18823,6 +18823,82 @@
    "evidence": "docs/vendor-storage-paired-observations-20261130.json; artifacts/survey-503c-t3/ref/s2-r-sell2.png,s2-r-q1.png,s2-r-q2.png,s2-r-q3.png vs artifacts/survey-503c-t3/kuluu/s2-k-sell1.png,s2-k-inv1.png,s2-k-q1.png,s2-k-conf.png",
    "identity": "november",
    "reason": "Same rows, order, 512 G price and default Cancel"
+  },
+  {
+   "family": "communication",
+   "scenario": "Commands > Chat selector: equipped Linkshell 1 and 2 rows with pearl icon, tint and name",
+   "status": "different",
+   "evidence": "docs/chat-positive-paired-observations-20261130.json",
+   "reason": "Reference draws a tinted pearl icon (slot 1 beige, slot 2 magenta, from the item extdata colour), the label Linkshell or Linkshell2 and the shell name. Kuluu prints 'Linkshell 1 Surveyls' as plain text with no icon.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-zdd.32.16"
+  },
+  {
+   "family": "communication",
+   "scenario": "Commands > Chat selector: Unity row affiliation name and preference dimming",
+   "status": "different",
+   "evidence": "docs/chat-positive-paired-observations-20261130.json",
+   "reason": "Reference shows the Unity leader name 'Pieuje' bright when Unity chat is Active and dimmed when Inactive; the row stays focusable and Enter opens the composer either way. Kuluu shows no name and has no preference state.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-zdd.32.16"
+  },
+  {
+   "family": "communication",
+   "scenario": "Chat composer label for Linkshell 1/2 and Unity",
+   "status": "different",
+   "evidence": "docs/chat-positive-paired-observations-20261130.json",
+   "reason": "Reference composer has a label tab with the pearl and shell name, or the Unity name. Kuluu shows 'Linkshell 1>', 'Linkshell 2>' and 'Unity>'. Both open empty and Escape returns to Commands on Chat.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-zdd.32.16"
+  },
+  {
+   "family": "communication",
+   "scenario": "Commands > Chat selector: Tell row recipient name (self target)",
+   "status": "different",
+   "evidence": "docs/chat-positive-paired-observations-20261130.json",
+   "reason": "Reference Tell row shows the current target's name (self here). Kuluu shows none.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-zdd.32.16"
+  },
+  {
+   "family": "social",
+   "scenario": "Status > Unity > Unity Info: Unity chat Active/Inactive setting",
+   "status": "missing",
+   "evidence": "docs/chat-positive-paired-observations-20261130.json",
+   "reason": "Reference Unity Info toggles the Unity chat preference and the server resends 0x061 and 0x119. Kuluu's Status > Unity row opens no submenu.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-zdd.32.32"
+  },
+  {
+   "family": "npc",
+   "scenario": "Smithy Moogle synthetic Talk event 1057 greeting (actor-bound overlay)",
+   "status": "matched",
+   "evidence": "artifacts/synthetic-provider-wd (scripts/synthetic_provider.py, docs/synthetic-provider.md); synthetic provider, not LSB-produced behaviour; reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 --menu-profile baseline; ref-07-talk.png, ref-20-talk.png, nat-12-talk.png",
+   "reason": "Both print the single guild line with an advance arrow; Enter closes it. Trade, eligibility and award remain unprovided.",
+   "identity": "november"
+  },
+  {
+   "family": "party",
+   "scenario": "Master Level Sync message 324 (synthetic 0x009)",
+   "status": "matched",
+   "evidence": "artifacts/synthetic-provider-wd (scripts/synthetic_provider.py, docs/synthetic-provider.md); synthetic provider, not LSB-produced behaviour; reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 --menu-profile baseline; ref-09-ms324.png, ref-21-ms324.png, nat-14-ms324.png",
+   "reason": "Both print 'The party's master level has been restricted to 10.' and the Level Sync line.",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Standing on a floor edge stays grounded after an NPC event ends (Metalworks beside Smithy Moogle)",
+   "status": "different",
+   "evidence": "artifacts/synthetic-provider-wd (scripts/synthetic_provider.py, docs/synthetic-provider.md); synthetic provider, not LSB-produced behaviour; reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 --menu-profile baseline; comment on kuluu-next-f6s0.33",
+   "reason": "Reference stays at height 2 through and after the event. Kuluu's height grows without limit after the last line and it sends those positions (server saved pos_y 1908). Reproduced twice.",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.33",
+   "identity": "november"
   }
  ]
 }
