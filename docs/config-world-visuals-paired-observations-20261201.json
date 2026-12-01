@@ -1,0 +1,70 @@
+{
+ "title": "Config world visuals: Weapon Effect and Footstep Effects paired attempts",
+ "date": "2026-12-01",
+ "actor": "survey-c8a2-xc",
+ "identities": {
+  "host": "Mac mini JonathaMini8044",
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "profile": "baseline, 1280x720, XI_REFERENCE_ROOT=reference/xi-on-anything, launch dir build/milestone-evidence/launches/baseline-k9gapduv, control port 54371, account sv2ref1114, char Surveytwor (11)",
+   "live_verified": false
+  },
+  "kuluu": {
+   "exe": "/Volumes/Kuluu/src/kuluu-503c-t1/target/debug/kuluu",
+   "sha256_prefix": "3167e954a066e1dc",
+   "commit": "22d82199",
+   "launch": "run-client.py --menu-profile baseline --graphics-profile saved, hidden window, key-drive 9661, account sv2nat1114, char Surveytwon (12)"
+  }
+ },
+ "fixture": {
+  "snapshot": "artifacts/survey-c8a2/xc/fixture/before.sql (chars 11,12 charid tables)",
+  "mutations": "!additem 21077 (Mjollnir) and /equip main on both WHM99 chars; !zone 111 and !pos in Beaucedine Glacier; Footstep and Weapon Effect settings were not toggled",
+  "restoration": "fixture/restore.sql applied (per-charid-table DELETE+INSERT, chars UPDATE of position fields only); after2.sql matches before.sql for every non-chars table; chars rows differ only in login timestamps and playtime. Both clients shut down; leases released."
+ },
+ "method_notes": [
+  "Kuluu key-drive serves one peer at a time: a hold on one connection blocks a screenshot on another, so frames taken during a run need one connection (drv/krun.py).",
+  "!pos x y z zone: the fourth argument is the zone, not rotation; 0 sends the character to an unknown zone.",
+  "Client y is LSB z and client z is LSB y (height).",
+  "Chat bang lines in Kuluu: key '/', backspace, text, enter (drv/kline.py).",
+  "Kuluu stalls key input for about 25 s after a zone change; wait before moving.",
+  "Kuluu and the reference saw each other's character when both stood in one zone."
+ ],
+ "cases": [
+  {
+   "id": "footstep-on-snow-running",
+   "gap": "world-render: Footstep Effects: footprints on snow and ripples in shallow water",
+   "inputs": "Both clients Footstep Effects ON (saved default, not changed). Beaucedine Glacier (111), run east on snow with numpad8 for 4.5 s from (-215, 294), back-to-back screenshots while running; reference and Kuluu run sequentially so each sees only its own runner.",
+   "reference": "Frames b-on-2..5 (tilted camera) show small white snow puffs with a dark centre behind the runner at footfalls (ref/b-on-sheet.png, ref/on2-run-crop.png). Frames with the default camera (ref/c-on-sheet.png) show no puffs; dark ground patches are static terrain texture in both clients.",
+   "kuluu": "Default-camera running frames (kuluu/c-on-sheet.png, c-on-k-2-crop.png) show only the static terrain patches and shadow; no white puff or footprint behind the runner. Not captured at the reference's tilted camera.",
+   "outcome": "ON half only: the reference draws a transient white puff behind a runner on snow in some frames; Kuluu showed none in the frames captured. Not scored: camera differs between the frames, and the OFF half (reference Footstep OFF, same run) was not captured, so the puff is not yet attributed to the setting.",
+   "frames": [
+    "artifacts/survey-c8a2/xc/ref/b-on-sheet.png",
+    "artifacts/survey-c8a2/xc/ref/on2-run-crop.png",
+    "artifacts/survey-c8a2/xc/ref/c-on-sheet.png",
+    "artifacts/survey-c8a2/xc/kuluu/c-on-sheet.png",
+    "artifacts/survey-c8a2/xc/kuluu/c-on-k-2-crop.png"
+   ]
+  },
+  {
+   "id": "weapon-effect",
+   "gap": "world-render: Relic/Empyrean weapon glow (Weapon Effect)",
+   "inputs": "Mjollnir (21077) equipped on both; sheathed in Beaucedine Glacier. Not engaged.",
+   "outcome": "Not run. The trial database holds no mob spawn rows for zones 100 or 111 (mob_spawn_points has 6642 rows, none in those zone id ranges; mob_groups has no row for them), so no engage target was staged by SQL. Earlier survey saw live Beaucedine mobs, so the next route is to find one with reference game_entities."
+  }
+ ],
+ "proposed_rows": [],
+ "gap_states": {
+  "Config > Misc. 3: Weapon Effect ON/OFF changes weapon glow during idle and action visuals": "open: not engaged this session. Mjollnir equipped on both fixtures without a visible sheathed glow. Next: in Beaucedine list mobs with reference game_entities, !gotoid beside a low one, target in both, /attack, capture drawn idle and one weapon skill with Weapon Effect ON then OFF then OFF-while-drawn (docs/feature-census-gaps.json vxne.6.5 resume list).",
+  "Config > Misc. 2: Footstep Effects ON/OFF changes footprints and shallow-water ripples": "partial: reference ON shows transient white snow puffs behind a running character (docs/config-world-visuals-paired-observations-20261201.json case footstep-on-snow-running); Kuluu default-camera frames show none. Next: reference Config > Misc. 2 Footstep OFF and the same 4.5 s run from the same start with the same camera tilt, then Kuluu at that tilt; shallow water not tried. Open; no row scored.",
+  "Footstep Effects: footprints on snow and ripples in shallow water": "partial: same ON-half observation as the Config Footstep gap; shallow-water ripple while walking not tried. Open."
+ },
+ "beads": {
+  "commented": [
+   "kuluu-next-vxne.6.6",
+   "kuluu-next-vdua",
+   "kuluu-next-vxne.6.5"
+  ],
+  "created": []
+ }
+}
