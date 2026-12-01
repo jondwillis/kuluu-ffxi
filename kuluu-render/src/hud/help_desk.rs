@@ -33,10 +33,20 @@ pub const HELP_DESK_ROWS: [(&str, &str); 6] = [
 pub struct HelpDeskPresentationReady(pub bool);
 
 #[derive(Resource, Default)]
-struct HelpDeskArt {
+pub(super) struct HelpDeskArt {
     source: Option<Arc<DatRoot>>,
-    frames: Option<Vec<Vec<UiElementQuad>>>,
-    epoch: u64,
+    pub(super) frames: Option<Vec<Vec<UiElementQuad>>>,
+    pub(super) epoch: u64,
+}
+
+#[cfg(test)]
+impl HelpDeskArt {
+    pub(super) fn with_frames(frames: Vec<Vec<UiElementQuad>>) -> Self {
+        Self {
+            frames: Some(frames),
+            ..default()
+        }
+    }
 }
 
 #[derive(Component)]

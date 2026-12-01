@@ -40,6 +40,7 @@ pub mod automaton_equipment;
 pub mod equipment_screen;
 mod gil_panel;
 pub mod help_desk;
+pub mod help_desk_list;
 pub mod linkshell;
 pub mod own_bazaar;
 pub mod synthesis;

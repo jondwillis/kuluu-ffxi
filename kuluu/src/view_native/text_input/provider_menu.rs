@@ -55,6 +55,8 @@ impl PluginGroup for NativeCommandMenuPlugins {
             .add(super::view_house::ViewHouseMenuPlugin)
             .add(kuluu_render::hud::help_desk::HelpDeskPresentationPlugin)
             .add(super::help_desk::HelpDeskMenuPlugin)
+            .add(kuluu_render::hud::help_desk_list::HelpDeskListPlugin)
+            .add(super::help_desk_pages::HelpDeskPagesPlugin)
             .add(kuluu_render::hud::linkshell::LinkshellPresentationPlugin)
             .add(super::linkshell::LinkshellMenuPlugin)
             .add(kuluu_render::hud::own_bazaar::OwnBazaarPresentationPlugin)
