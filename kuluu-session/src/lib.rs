@@ -19,6 +19,7 @@ pub mod event_dialog;
 pub mod fishing;
 pub mod furnishing;
 pub mod goal_store;
+pub mod inbound_injection;
 pub mod local_menu;
 
 pub mod lobby_client;

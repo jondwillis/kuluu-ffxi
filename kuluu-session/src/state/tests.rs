@@ -2922,6 +2922,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::DebugDrive { .. } => (),
         AgentCommand::DebugHeights { .. } => (),
         AgentCommand::Screenshot { .. } => (),
+        AgentCommand::InjectInbound { .. } => (),
         AgentCommand::Chat { .. } => (),
         AgentCommand::Tell { .. } => (),
         AgentCommand::Action { .. } => (),

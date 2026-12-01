@@ -3647,6 +3647,7 @@ async fn keepalive_loop(
     // The comment as last sent. The reference sent an unchanged comment
     // again only while it was empty.
     let mut search_comment_sent: Option<[String; 3]> = None;
+    let mut inbound_injection = crate::inbound_injection::InboundInjection::from_env();
     let session_started_unix = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |since| since.as_secs() as u32);
@@ -3708,6 +3709,18 @@ async fn keepalive_loop(
                             && crate::state::apply_ground_height_correction(&mut self_pos, x, y, z)
                         {
                             let _ = event_tx.send(AgentEvent::PositionChanged { pos: self_pos });
+                        }
+                    }
+                    Some(AgentCommand::InjectInbound { hex }) => {
+                        match inbound_injection.queue_hex(&hex) {
+                            Ok(opcodes) => tracing::info!(
+                                target: "inbound_injection",
+                                ?opcodes,
+                                "queued inbound subpackets"
+                            ),
+                            Err(message) => {
+                                let _ = event_tx.send(AgentEvent::Error { message });
+                            }
                         }
                     }
                     Some(AgentCommand::SetCursorTarget { zone_id, target_index }) => {
@@ -6261,6 +6274,7 @@ async fn keepalive_loop(
                         continue;
                     }
                     server_seq_applied = Some(server_last_seq);
+                    let buf = inbound_injection.splice_into(buf);
                     // datagram byte[2..4] (sync_in) on an inbound packet is the server's
                     // ack of our client seq (LSB MapSession::client_packet_id, written by
                     // preparePacket at vendor/server/src/map/map_networking.cpp MapNetworking::preparePacket).
