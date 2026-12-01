@@ -63,6 +63,18 @@
           }
         ]
       }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "^(Agent|Task)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/scripts/host_capacity.py\" hook",
+            "timeout": 10
+          }
+        ]
+      }
     ]
   }
 }

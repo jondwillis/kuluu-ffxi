@@ -193,6 +193,21 @@ It logs, under target `perf`, the source lines that change image, mesh, and UI l
 Measure CPU and energy on a `--release` build, and on the reference's optimized build. The dev profile adds about 20% CPU.
 Compare variants in alternating runs of one binary. Baseline CPU on one scene can drift by 10 points over a session.
 
+### Host capacity
+
+`scripts/run-client.py` and `scripts/run-reference.py` call `scripts/host_capacity.py` before they start a client.
+The gate counts every Kuluu and reference client on the host, in any session. A Kuluu client costs 1 unit; a reference client costs 0.5.
+A launch waits while any of these holds:
+
+- The units would exceed `KULUU_CLIENT_BUDGET`, which defaults to half the logical CPUs.
+- The 1-minute load is above `KULUU_LOAD_LIMIT` per CPU, which defaults to 1.5.
+- Available memory after the launch would fall below `KULUU_MEMORY_RESERVE_MB`, which defaults to 1536.
+
+A waiting launch prints a `host capacity:` line each minute. After `KULUU_CAPACITY_WAIT` seconds (default 900) it exits 75.
+An actor (`BEADS_ACTOR`) that already runs a client may exceed the unit budget by one unit, so it can finish a pair.
+Set `KULUU_CAPACITY=off` only for a measured reason, and record it in the Bead.
+Tune the budget per host in its environment. Record the host and the settings with CPU or timing measurements.
+
 ## Shut down owned clients
 
 Shut down each client you launched when its required checks finish, including failed or interrupted checks.

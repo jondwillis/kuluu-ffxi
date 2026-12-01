@@ -68,9 +68,14 @@ class BuildSlots(unittest.TestCase):
         with slots.build_slot(self.directory, 1, poll=0.01, stream=io.StringIO()):
             pass
 
+    def test_jobs_leave_cores_to_running_clients(self):
+        self.assertEqual(slots.jobs(2, cpus=8, reserved=3.0), 2)
+        self.assertEqual(slots.jobs(2, cpus=8, reserved=9.0), 1)
+
     def test_session_divides_processors_and_preserves_explicit_job_counts(self):
         with patch.object(slots.storage, "build_lease_directory", return_value=self.directory), \
-                patch.object(slots.os, "cpu_count", return_value=10):
+                patch.object(slots.os, "cpu_count", return_value=10), \
+                patch.object(slots, "client_reservation", return_value=0.0):
             with slots.session(["build", "-p", "kuluu"], {"KULUU_BUILD_SLOTS": "2"}) as environment:
                 self.assertEqual(environment["CARGO_BUILD_JOBS"], "5")
                 self.assertTrue((self.directory / "build-slot-0.lock").exists())
