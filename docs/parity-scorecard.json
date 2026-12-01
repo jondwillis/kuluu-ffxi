@@ -20643,6 +20643,14 @@
    "evidence": "artifacts/w56/t2/names1.png, artifacts/w56/kuluu-crop.png, artifacts/w56/ref-crop.png; reference artifacts/w52/r1/names1.png",
    "identity": "november",
    "reason": "Zone 256 at 8.885,0,-4.04 rot 122, matched camera: both draw Clemmar and Kipligg under the right arch and Farso-Dafarso left of the lamp post; Orenna and the player label unchanged. Kuluu 6af5dd0e binary 4c85d7a5, reference pin 4cb22de1, game 30261102_0, baseline. Lamp-post overlap of the name is scored under ptu4.22."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Chat Filters Say ON and Say Hold do not suppress other players' Say lines, and the chooser cycles OFF, ON, Hold",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.20",
+   "evidence": "docs/two-client-social-paired-observations-20261201b.json: ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline, no addons/texture/font pack; Kuluu exe commit 22d821991c9d062eb7188c25bffe0327b5cc8cff (main HEAD 26f26aca differs), minimal-ui 30 FPS, menu-profile baseline; host JonathaMini8044; 2026-12-01; accounts sv4ref1114/sv4nat1114 chars Surveyfour(15)/Surveyfoun(16) zone 230; scenario: two-client Say lines with Say ON then Hold on the receiver, both directions",
+   "reason": "Both clients show the line under ON and Hold and cycle the chooser in the same order."
   }
  ]
 }

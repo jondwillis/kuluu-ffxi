@@ -1,0 +1,71 @@
+{
+ "schema": "kuluu.two-client-social-paired-observations/1",
+ "date": "2026-12-01",
+ "actor": "survey-c8a2-xh",
+ "identities": {
+  "reference": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline, no addons/texture/font pack",
+  "kuluu": "exe /Volumes/Kuluu/src/kuluu-503c-t1/target/debug/kuluu commit 22d821991c9d062eb7188c25bffe0327b5cc8cff; main HEAD 26f26aca",
+  "host": "JonathaMini8044",
+  "reference_manifest": "reference/xi-on-anything/build/milestone-evidence/launches/baseline-5jhcxrcy/runtime/reference-profile.json"
+ },
+ "fixture": {
+  "accounts": {
+   "reference": "sv4ref1114 accid 1012 char Surveyfour charid 15",
+   "kuluu": "sv4nat1114 accid 1013 char Surveyfoun charid 16"
+  },
+  "staging": "GM !pos separation only; chars moved from zone 230 start positions",
+  "restore": "before.sql vs after dump identical (cmp) after UPDATE restore of chars pos, playtime, last_logout, lastupdate, settings, chatfilters_1, eminence bytes 61-62 (value drift +5 on both chars) and delete+insert of char_effects, char_flags, char_history, char_recast. Reference and Kuluu chat filter settings are launch-local and were not reset.",
+  "artifacts": "artifacts/survey-c8a2/xh (uncommitted)"
+ },
+ "cases": {
+  "chat_filter_say_on_hold": {
+   "bead": "kuluu-next-1yjl.20",
+   "reference": "Chooser cycles OFF -> ON -> Hold -> OFF. With Say ON and Say Hold the reference displayed Kuluu's Say lines (xhsay-on-1/2, xhsay-hold-1). Tell Hold and Shout lines (xhtell-on-1/2, xhshout-on-1/2) also displayed. chat_log modes 9, 12, 10. A red marker sits beside the Tell row.",
+   "kuluu": "Chooser cycles the same way. With Say ON and Say Hold Kuluu displayed the reference's Say lines (xhk-say-on-1, xhk-say-hold-1). A red dot sits beside Tell even at OFF.",
+   "frames": "artifacts/survey-c8a2/xh/ref, artifacts/survey-c8a2/xh/kuluu",
+   "unobserved": "Tell and Shout on the Kuluu receive side; OFF suppression; hold release. Reference key timing was flaky, so the Shout state is unconfirmed."
+  },
+  "emote_observer": {
+   "bead": "kuluu-next-1yjl.13",
+   "reference": "not captured: camera sits close behind its own char",
+   "kuluu": "not captured: camera shows own char from farther back; after !pos the view faced a wall (h7)",
+   "unobserved": "Observer emotes: cameras start inside the plaza geometry; both chars were separated with !pos but neither camera framed the other char (Kuluu h7 shows a wall). No emote motion frame was captured on either side."
+  }
+ },
+ "proposed_rows": [
+  {
+   "family": "config",
+   "scenario": "Config > Chat Filters Say ON and Say Hold do not suppress other players' Say lines, and the chooser cycles OFF, ON, Hold",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.20",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline, no addons/texture/font pack; Kuluu exe commit 22d821991c9d062eb7188c25bffe0327b5cc8cff (main HEAD 26f26aca differs), minimal-ui 30 FPS, menu-profile baseline; host JonathaMini8044; 2026-12-01; accounts sv4ref1114/sv4nat1114 chars Surveyfour(15)/Surveyfoun(16) zone 230; scenario: two-client Say lines with Say ON then Hold on the receiver, both directions",
+   "reason": "Both clients show the line under ON and Hold and cycle the chooser in the same order."
+  }
+ ],
+ "gap_states": {
+  "Config > Chat Filters OFF/ON/Hold choices suppress or hold their channel lines": "partial: Say ON and Say Hold both display other players' Say lines in the reference and in Kuluu; Tell Hold and Shout in the reference also display. OFF suppression, Kuluu Tell/Shout receive and held-line release not observed.",
+  "Config > Chat Filters: Shout/Yell and Tell spam filters suppress flagged messages": "blocked: needs a flagged-spam sender; no spam source on the trial server. Collect with a staged spam-flag fixture.",
+  "Config > Chat Filters: System Lv. 1-3 (Bazaar notices, Countdowns), lot results and others' synthesis/fishing results filters": "blocked: needs a second actor in bazaar, treasure pool, synthesis or fishing; not staged.",
+  "Config > Log Window 1/Window 2 routing effects for chat, battle and system lines": "blocked: not attempted this run; run out of budget after the chooser trials.",
+  "Config > Chat Filters battle-message categories suppress their matching lines": "blocked: needs a mob and combat staging; not attempted.",
+  "/jobemote <job> motion with the job prop": "blocked: no frame of either char emoting was captured (see cases.emote_observer).",
+  "Own-view motions for the remaining 42 emotes, including a frontal /slap replay": "blocked: not attempted this run; needs a framing fixture with a clear camera.",
+  "Observer view of emote motions beyond /bow and /cheer": "partial: setup only. Observer emotes: cameras start inside the plaza geometry; both chars were separated with !pos but neither camera framed the other char (Kuluu h7 shows a wall). No emote motion frame was captured on either side. Next: use a zone with an open area, or !goto next to a char and turn the camera with the mouse driver.",
+  "Auto-Translate: backspace an inserted dictionary term and send the remaining text without translation": "blocked: not attempted. Kuluu has no Auto-Translate picker; reference half needs chat_input since letter keys do not reach the chat line.",
+  "Auto-Translate: recent inventory, auction and battle items populate the Items category": "blocked: not attempted; Kuluu has no Auto-Translate picker.",
+  "Tell-channel and system notice sounds (incoming tell chime)": "blocked: audio route not set up this run; bead zm81.18 already scores the incoming tell chime as needs-fix.",
+  "Dream Bell: nearby listeners hear the selected pitches only when bell sounds are enabled": "blocked: the trial server has no Dream Bell script, so no event can be raised.",
+  "Linkshell: Pearlsack and member rank display, and giving a pearl to another player": "blocked: not attempted; needs staged item 512 and bag slots.",
+  "Linkshell: shell broken by its owner (/breaklinkshell) and the members' pearls": "blocked: not attempted; needs staged item 512 and bag slots.",
+  "Mute list add/remove and effect": "blocked: not attempted; prior doc covers the sender side only.",
+  "Config > Global: Chat Language Filter filters potentially offensive words": "blocked: the reference host stubs this option; no reference behavior to observe.",
+  "Config > Misc. 4: Term Filter On/Display Name Only/Off changes displayed names": "blocked: not attempted.",
+  "Visitor permissions: visiting another player's Open Mog": "blocked: not attempted; needs Mog House staging.",
+  "Party Request: create, view, accept and clear recruitment requests": "blocked: not attempted; the earlier doc has the sender side only.",
+  "Trade refused when the partner is busy or already trading": "blocked: not attempted this run; the earlier doc scores the pending-offer branch.",
+  "Search Results row actions send Tell, show another player's comment, and invite": "blocked: Kuluu has no Search Results list to act on.",
+  "Assist channel (/assistj, /assiste) delivery and Assist chat warnings": "blocked: the receiver side needs a second reference client."
+ },
+ "not_reached": "Auto-Translate, tell chime, Dream Bell, Log Window routing, battle categories, linkshell, mute, party request and the other gaps in gap_states.",
+ "beads_created": []
+}
