@@ -1,9 +1,12 @@
 """Checks for the synthetic provider's packet encoding and registry coverage."""
 
+import argparse
 import importlib.util
 import json
 from pathlib import Path
+import tempfile
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('synthetic_provider', ROOT / 'scripts/synthetic_provider.py')
@@ -58,6 +61,120 @@ class Registry(unittest.TestCase):
         for gap in registry['gaps']:
             if 'fixture' in gap:
                 self.assertIn(gap['fixture'], ids)
+
+
+class LockLifecycle(unittest.TestCase):
+    """Drive lock acquire and release with every external step replaced by a recorder."""
+
+    def setUp(self):
+        self.calls = []
+        self.restarts = iter([0, 0])
+        self.available = 8.0
+        self.present = True
+        self.checksum = 'good'
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        stage = Path(self.tmp.name)
+        (stage / 'overlays').mkdir()
+        (stage / 'overlays.compose.yaml').write_text('x')
+        baseline = stage / 'baseline'
+        baseline.mkdir()
+        (baseline / 'xidb.sql').write_text('dump')
+        (baseline / 'baseline.sha256').write_text(provider.file_sha256(baseline / 'xidb.sql') + '  xidb.sql\n')
+        (baseline / 'baseline.tables.json').write_text(json.dumps({'checksum': 'good'}))
+
+        def rec(name, result=None):
+            def fake(*a, **k):
+                self.calls.append(name)
+                return result
+            return fake
+
+        def next_restart(*a, **k):
+            self.calls.append('restart_count')
+            return next(self.restarts)
+
+        patches = {
+            'STAGE': stage, 'BASELINE_DIR': baseline,
+            'lease_acquire': rec('lease_acquire'),
+            'lease_release': rec('lease_release', True),
+            'lease_cli': rec('lease_cli'),
+            'restart_count': next_restart,
+            'available_memory_gib': lambda: self.available,
+            'start_stack': rec('start'),
+            'login_probe': rec('login', True),
+            'stop_stack': rec('stop'),
+            'database_present': lambda: self.present,
+            'compose': rec('compose'),
+            'wait_healthy': rec('healthy'),
+            'run_cmd': rec('run_cmd'),
+            'table_checksum': lambda: self.checksum,
+        }
+        for name, value in patches.items():
+            patcher = mock.patch.object(provider, name, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        self.args = argparse.Namespace(owner='me', ttl='2h', wait_timeout='1m', note='')
+
+    def test_acquire_orders_lease_guard_start_login(self):
+        provider.lock_acquire(self.args)
+        self.assertEqual(self.calls, ['lease_acquire', 'restart_count', 'start', 'login',
+                                      'restart_count'])
+
+    def test_memory_guard_refusal_releases_lease_and_does_not_start(self):
+        self.available = 1.0
+        with self.assertRaises(SystemExit) as raised:
+            provider.lock_acquire(self.args)
+        self.assertIn('refusing to start', str(raised.exception))
+        self.assertNotIn('start', self.calls)
+        self.assertEqual(self.calls[-2:], ['stop', 'lease_release'])
+
+    def test_restart_count_increase_stops_and_releases(self):
+        self.restarts = iter([0, 1])
+        with self.assertRaises(SystemExit) as raised:
+            provider.lock_acquire(self.args)
+        self.assertIn('RestartCount', str(raised.exception))
+        self.assertEqual(self.calls[-2:], ['stop', 'lease_release'])
+
+    def test_failed_lease_acquire_starts_nothing_and_releases_nothing(self):
+        def refuse(*a):
+            raise provider.LockError('busy')
+        with mock.patch.object(provider, 'lease_acquire', refuse):
+            with self.assertRaises(SystemExit):
+                provider.lock_acquire(self.args)
+        self.assertEqual(self.calls, [])
+
+    def test_release_resets_then_stops_then_releases(self):
+        provider.lock_release(self.args)
+        stage = provider.STAGE
+        self.assertFalse((stage / 'overlays').exists())
+        self.assertFalse((stage / 'overlays.compose.yaml').exists())
+        self.assertEqual([c for c in self.calls if c in ('stop', 'lease_release')],
+                         ['stop', 'lease_release'])
+
+    def test_release_with_nothing_started_still_releases(self):
+        self.present = False
+        provider.lock_release(self.args)
+        self.assertNotIn('run_cmd', self.calls)
+        self.assertEqual(self.calls[-2:], ['stop', 'lease_release'])
+
+    def test_checksum_mismatch_fails_loudly_and_keeps_lease(self):
+        self.checksum = 'bad'
+        with self.assertRaises(SystemExit) as raised:
+            provider.lock_release(self.args)
+        self.assertNotEqual(raised.exception.code, 0)
+        self.assertIn('stop', self.calls)
+        self.assertNotIn('lease_release', self.calls)
+
+    def test_missing_baseline_fails_without_releasing(self):
+        (provider.BASELINE_DIR / 'baseline.sha256').unlink()
+        with self.assertRaises(SystemExit):
+            provider.lock_release(self.args)
+        self.assertNotIn('lease_release', self.calls)
+
+    def test_parse_size(self):
+        self.assertEqual(provider.parse_size('1.5GiB'), 1.5 * 2**30)
+        with self.assertRaises(ValueError):
+            provider.parse_size('lots')
 
 
 if __name__ == '__main__':
