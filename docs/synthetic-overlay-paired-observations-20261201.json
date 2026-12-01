@@ -126,6 +126,48 @@
    "reason": "The reference chest is closed again within about 12 s. Kuluu keeps the lid open for the rest of the visit.",
    "identity": "november",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "content",
+   "scenario": "Curator Moogle (Metalworks 237) event 1061 with all-ones params: trade requirement text for the shadescale talon (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.19",
+   "evidence": "artifacts/survey-c8a2/xg (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build (kuluu-503c-t1 debug binary), --menu-profile baseline; server xi-survey image 73e01519; 2026-12-01 survey-c8a2-xg run 4 (capacity admitted, both clients up); ref mw-ev-1061-1_1.png; kuluu nat-mw-1061_1_1.png",
+   "reason": "Both clients print the greeting 'Take a look and see if there's anything you like, kupo! No gil necessary, just a quick little item in exchange!', then 'I require that you trade me the following all at once in exchange for the shadescale talon.' with '1 Tukuku whiteshell.' and '1 scorpion claw.' in the same order and item highlight. Only the all-ones and all-zero params were tried; other item tables are not covered."
+  },
+  {
+   "family": "npc",
+   "scenario": "Smithy Moogle (Metalworks 237) event 1057 start line, params all 1 (reforge menu not reached) (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.31",
+   "evidence": "artifacts/survey-c8a2/xg (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build (kuluu-503c-t1 debug binary), --menu-profile baseline; server xi-survey image 73e01519; 2026-12-01 survey-c8a2-xg run 4 (capacity admitted, both clients up); ref mw-1057-p1c.png; kuluu nat-mw-1057_1_1.png",
+   "reason": "Both clients print 'The blacksmiths' guild here is huge, kupo! There's so much to learn!' for event 1057 with every parameter tried (0, 1 at each of five positions, 100). The reference never showed a reforge menu with startEvent alone, so the reforge branch is still unobserved and stays open."
+  },
+  {
+   "family": "npc",
+   "scenario": "Explorer Moogle (Ru'Lude Gardens 243) event 10111 params 1,1,1: three-part reward speech (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-59jn",
+   "evidence": "artifacts/survey-c8a2/xg (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build (kuluu-503c-t1 debug binary), --menu-profile baseline; server xi-survey image 73e01519; 2026-12-01 survey-c8a2-xg run 4 (capacity admitted, both clients up); ref rl-10111-111.png, rl-10111-s1..s6.png; kuluu nat-rl-s3.png, nat-rl-s6.png",
+   "reason": "Line order and text match (discovery, signing, thanks, reward), but Kuluu prints '[Mister/Miss]...Surveysevn' where the reference prints 'Mister...Surveysevr' for the same male Hume. The reward item is server-side and was not observed. needs-fix: resolve the gender choice markup.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "activities",
+   "scenario": "Michaela (Chocobo Circuit 70) events 404/405: trophy stand greeting, menu and explanation lines (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-1p9h",
+   "evidence": "artifacts/survey-c8a2/xg (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build (kuluu-503c-t1 debug binary), --menu-profile baseline; server xi-survey image 73e01519; 2026-12-01 survey-c8a2-xg run 4 (capacity admitted, both clients up); ref mi2-404-a.png, mi2-404-c.png, mi-405_*.png; kuluu nat-mi-404-2.png, nat-mi-405-5.png",
+   "reason": "Text of event 405 (stand explanation, CS gold/mythril/bronze list, lost-stand warning) matches. Event 404 menu 'What will you do? Receive a trophy stand / Hear the details / Quit' matches with default on 'Hear the details'. Kuluu adds a '~Current Standings~ Team San d'Oria/Bastok/Windurst: ???' block after the greeting that the reference omits. needs-fix. The gap 'combine same-type race trophies into one display' is not reachable with Talk or startEvent and stays open.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "content",
+   "scenario": "Abyssea Campaign (Port Jeuno 246) events 362 (all-ones params), 363 and 364: gift list and chest messages (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.26",
+   "evidence": "artifacts/survey-c8a2/xg (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build (kuluu-503c-t1 debug binary), --menu-profile baseline; server xi-survey image 73e01519; 2026-12-01 survey-c8a2-xg run 4 (capacity admitted, both clients up); ref ab-362_1_1.png, ab-363_1_1.png, ab-364_1_1.png, pj-ready.png; kuluu nat-ab-362-5.png, nat-ab-363-3.png, nat-ab-364-3.png",
+   "reason": "Both clients print the same text and order: 'Anyway, do you want your gifts or not?', Gift 2 (lunar abyssite, cruor note), Gift 3 (100,000 cruor), Gift 4 (store 100 more traverser stones, Joachim note), 'Now that you have all the gifts...', and the 363/364 chest and Joachim lines. First claim versus repeat refusal is server state and was not exercised."
   }
  ],
  "gap_states": {
@@ -143,14 +185,14 @@
     "content: Shami's Trove chest closes again after its open animation (synthetic provider)"
    ]
   },
-  "Smithy Moogle: reforge a Mog Bonanza weapon with Moogle Iris": "open (not re-run; rows from batches 1-3 stand. Next: use '!exec player:startEvent(1057 or 1058, params)' with non-zero parameters decoded from the event block, which needs no actor script and avoids Talk delivery; then pair eligibility branches)",
-  "Curator Moogle: inspect requirements and trade for seasonal items": "open (not re-run; rows stand. Next: same !exec route for event 1061 with item-table parameters)",
-  "Explorer Moogle: claim a Mog Tablet finder reward": "open (not re-run. Next: !exec startEvent(10111, p0, p1, p2) with the award parameters; award text constants 14372-14378)",
-  "Chocobo Racing: combine same-type race trophies into one display": "open (not run. Next: !exec player:startEvent(404 or 405, item parameters) in zone 70 once the trophy parameter layout is read from ROM4/0/75.DAT)",
-  "Abyssea campaign chest: first claim and repeat refusal": "open (not run; the Port Jeuno session was spent on Shami's Trove. Next: !exec startEvent(362..364, params) in Port Jeuno; Quest[8][160]Prog is already deleted so the 324 zone-in event will fire again, expect about 60 s in the reference)",
-  "Ballista/Conflict match: Petra, Gate Breach, chevrons and results": "open (not run; packets ballista-0x0e6-mode2-scoreboard and mode3-rook are staged. Next: inject on both clients with the Kuluu 0x0E6 decoder absent noted)",
-  "Trust Ascension: Faith Points, Celestite registration, type equipment and slot expansion": "open (not run; packet trust-ascension-points-0x08e is staged; pinned reading of the unlock is still needed)",
-  "Records of Eminence: automatically accepted development objectives": "open (not run; packet roe-activelog-0x111-slots-43-62 is staged; Kuluu has no 0x111 decode)"
+  "Smithy Moogle: reforge a Mog Bonanza weapon with Moogle Iris": "partial 2026-12-01 run 4: start line 1057 paired (matched row). Reforge branch still open: startEvent never reached it with any parameter; try the Trade route with a reforgeable item, which needs a staged inventory item.",
+  "Curator Moogle: inspect requirements and trade for seasonal items": "scored 2026-12-01 run 4: event 1061 requirement text paired (matched row). Other item-table parameters still open.",
+  "Explorer Moogle: claim a Mog Tablet finder reward": "scored 2026-12-01 run 4: event 10111 paired, difference found (needs-fix kuluu-next-59jn). Award item itself is server-side, unobserved.",
+  "Chocobo Racing: combine same-type race trophies into one display": "partial 2026-12-01 run 4: Michaela 404/405 paired, difference found (needs-fix kuluu-next-1p9h). The trophy combine itself is not reachable by Talk or startEvent; it needs trophy items traded to Michaela.",
+  "Abyssea campaign chest: first claim and repeat refusal": "scored 2026-12-01 run 4: events 362/363/364 paired (matched row). First claim versus repeat refusal is server state and stays open.",
+  "Ballista/Conflict match: Petra, Gate Breach, chevrons and results": "open (run 4: reference RoE 0x111 injected once; the main menu could not be opened by Enter or Escape in that state, so no Quests view was captured; no Kuluu injection made. Next: open Status or Quests from a clean idle state (no stale event icon) before injecting, in both clients)",
+  "Trust Ascension: Faith Points, Celestite registration, type equipment and slot expansion": "open (run 4: reference RoE 0x111 injected once; the main menu could not be opened by Enter or Escape in that state, so no Quests view was captured; no Kuluu injection made. Next: open Status or Quests from a clean idle state (no stale event icon) before injecting, in both clients)",
+  "Records of Eminence: automatically accepted development objectives": "open (run 4: reference RoE 0x111 injected once; the main menu could not be opened by Enter or Escape in that state, so no Quests view was captured; no Kuluu injection made. Next: open Status or Quests from a clean idle state (no stale event icon) before injecting, in both clients)"
  },
  "capacity_attempt_2": {
   "date": "2026-12-01",
@@ -163,5 +205,14 @@
   "result": "blocked again: after the capacity check showed one paired slot (load 8), the reference launch waited about 900 s at the gate while host load rose to 18-83 on 8 CPUs (other workers), then was refused. One earlier launch attempt failed with a TLS handshake error because it started before the login server was ready. No client launched, no gap run. Gate not bypassed.",
   "log": "artifacts/survey-c8a2/xg/ref-launch3.log",
   "next": "Same zone-grouped plan as capacity_attempt_2; start the launch only when load stays below 12 and wait about 60 s after 'map server ready' before sign-in."
+ },
+ "capacity_attempt_4": {
+  "date": "2026-12-01",
+  "result": "admitted: reference launched at once; Kuluu waited about 13 min at the gate then was admitted. Zone order 237, 243, 70, 246 run in both clients. Packets: only 0x111 injected on the reference, no capture.",
+  "fixture_restore": "chars 22/23 restored from a session-start dump (artifacts/survey-c8a2/xg/dump, per-table REPLACE for 11 tables; chars through a temp table UPDATE because REPLACE into chars fires the char_delete trigger path). Position zone 289 (10,-34,-460), playtime and last_logout restored. New char_var [ChocoboCircuit]Gate on char 22 deleted. The Quest[8][160]Prog rows were not in the session-start state (deleted after the Shami's run earlier) and were not recreated.",
+  "beads": [
+   "kuluu-next-59jn",
+   "kuluu-next-1p9h"
+  ]
  }
 }
