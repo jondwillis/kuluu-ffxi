@@ -231,7 +231,9 @@ pub fn items_window_shows(snap: &kuluu_snapshot::SceneSnapshot, id: u8) -> bool 
             | c::LOC_TEMPITEMS
     );
     id == c::LOC_INVENTORY
-        || (container_accessible(snap, id) && (snap.myroom.is_some() || !hidden_outside))
+        || (container_accessible(snap, id)
+            && (snap.myroom.is_some() || !hidden_outside)
+            && super::item_container_access::ContainerAccess::from_snapshot(snap).browsable(id))
 }
 
 /// The Mog Locker pane the Mog Menu opens inside the Mog House without a
@@ -2153,6 +2155,27 @@ mod tests {
             sub_map: 0,
         });
         assert!(items_window_bags(&snap).contains(&c::LOC_MOGCASE));
+    }
+
+    #[test]
+    fn a_mog_house_visitor_sees_the_inventory_list_alone() {
+        use ffxi_proto::map::container as c;
+        let mut snap = snapshot_with_bags(&[
+            (c::LOC_INVENTORY, 30),
+            (c::LOC_MOGSAFE, 80),
+            (c::LOC_MOGCASE, 80),
+            (c::LOC_WARDROBE, 80),
+            (c::LOC_TEMPITEMS, 80),
+        ]);
+        snap.myroom = Some(kuluu_snapshot::MyRoom {
+            model: 289,
+            sub_map: 0,
+        });
+        snap.mh_guest = Some(false);
+        let own = items_window_bags(&snap);
+        assert!(own.contains(&c::LOC_MOGSAFE) && own.contains(&c::LOC_WARDROBE));
+        snap.mh_guest = Some(true);
+        assert_eq!(items_window_bags(&snap), [c::LOC_INVENTORY]);
     }
 
     #[test]

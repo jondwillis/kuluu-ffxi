@@ -24,6 +24,9 @@ pub struct ContainerRoute {
     pub capacity: u16,
     /// The container is browsable and the move may start from this place.
     pub usable_here: bool,
+    /// The Items window offers this container as a pane. A visitor in
+    /// another Mog House sees the inventory list alone (ref-sh37, pair mh4).
+    pub browsable_here: bool,
     pub accepts: AcceptedItems,
 }
 
@@ -50,12 +53,14 @@ impl ContainerAccess {
         // Storage moves belong to your own Mog House; a visitor's Item box
         // keeps Use and Drop. An unknown owner counts as the player's own.
         let own_house = snap.self_in_mog_house() && !snap.self_in_another_mog_house();
+        let visitor = snap.self_in_another_mog_house();
         let routes = super::item_screen::accessible_containers(snap)
             .into_iter()
             .map(|id| ContainerRoute {
                 id,
                 capacity: snap.container(id).map_or(0, |view| view.capacity),
                 usable_here: id == c::LOC_INVENTORY || own_house,
+                browsable_here: id == c::LOC_INVENTORY || !visitor,
                 accepts: if id == c::LOC_TEMPITEMS {
                     AcceptedItems::Nothing
                 } else if c::is_wardrobe(id) {
@@ -71,6 +76,13 @@ impl ContainerAccess {
     pub fn routes(&self) -> &[ContainerRoute] {
         &self.routes
     }
+
+    /// Whether the Items window lists `id` as a pane at all.
+    pub fn browsable(&self, id: u8) -> bool {
+        self.routes
+            .iter()
+            .any(|route| route.id == id && route.browsable_here)
+    }
 }
 
 #[cfg(test)]
@@ -82,6 +94,7 @@ mod tests {
             id: c::LOC_MOGCASE,
             capacity,
             usable_here,
+            browsable_here: true,
             accepts,
         }
     }

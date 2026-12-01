@@ -3283,7 +3283,11 @@ mod tests {
         let mut snap = mh_snapshot();
         snap.mh_guest = Some(true);
         let rows = item_action_rows(&snap, c::LOC_INVENTORY, 1, 4509);
-        assert_eq!(labels(&rows), [ITEM_ACTION_USE, ITEM_ACTION_DROP], "{rows:?}");
+        assert_eq!(
+            labels(&rows),
+            [ITEM_ACTION_USE, ITEM_ACTION_DROP],
+            "{rows:?}"
+        );
     }
 
     #[test]
@@ -3292,10 +3296,16 @@ mod tests {
         let mut snap = mh_snapshot();
         snap.mh_guest = Some(false);
         let rows = item_action_rows(&snap, c::LOC_INVENTORY, 1, 4509);
-        assert!(rows.iter().any(|r| r.label == "Put in Mog Safe"), "{rows:?}");
+        assert!(
+            rows.iter().any(|r| r.label == "Put in Mog Safe"),
+            "{rows:?}"
+        );
         snap.containers.retain(|v| v.id != c::LOC_MOGSAFE);
         let rows = item_action_rows(&snap, c::LOC_INVENTORY, 1, 4509);
-        assert!(!rows.iter().any(|r| r.label == "Put in Mog Safe"), "{rows:?}");
+        assert!(
+            !rows.iter().any(|r| r.label == "Put in Mog Safe"),
+            "{rows:?}"
+        );
     }
 
     #[test]
@@ -3958,6 +3968,31 @@ mod tests {
             .map(|row| row.label)
             .collect();
         assert_eq!(labels, ["Antidote", "Potion"]);
+    }
+
+    /// ref-sh14 (party member targeted) lists Wind Crystal, Hare Meat and Wind
+    /// Crystal out of 16 carried items. Both are self-only items, so the list
+    /// does not depend on the target; the provider takes no target at all.
+    #[test]
+    fn usable_list_keeps_self_only_items_for_any_target() {
+        let mut held: Vec<(u8, u16)> = (1..=13).map(|i| (i, 16534)).collect();
+        held[3].1 = 4098;
+        held[6].1 = 4358;
+        held[9].1 = 4098;
+        let snap = bag(30, &held);
+        for item_no in [4098, 4358] {
+            let info = ffxi_vocab::item_usable::lookup(item_no).expect("usable");
+            assert_eq!(
+                info.valid_targets,
+                ffxi_vocab::valid_target::TargetFlags::SELF
+            );
+        }
+        let labels: Vec<_> = usable_item_rows(&snap)
+            .into_iter()
+            .map(|row| row.label)
+            .collect();
+        assert_eq!(labels.len(), 3, "{labels:?}");
+        assert_eq!(labels[0], labels[2]);
     }
 
     /// The quick-menu Items rows fire Use directly and skip unusable slots;
