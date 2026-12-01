@@ -1046,6 +1046,39 @@ fn navigate_storage(
     false
 }
 
+/// The move that Enter asks for in a bank window: the item under the focused
+/// pane's cursor goes to the other pane's container. The reference moved a
+/// single item at once, with no prompt, in both directions
+/// (kuluu-next-f6s0.24.1.1). A stack moves whole; whether the reference asks
+/// for a quantity first was not observed. Locked items stay, because the
+/// server refuses to move them.
+fn transfer(
+    view: &StorageView,
+    key: &bevy::input::keyboard::Key,
+    bindings: &Bindings,
+) -> Option<AgentCommand> {
+    if view.composition != StorageComposition::Bank
+        || !bindings.matches_logical(Action::NavConfirm, key)
+    {
+        return None;
+    }
+    let inventory = ffxi_proto::map::container::LOC_INVENTORY;
+    let (item, to_container) = match view.focused {
+        StoragePane::Storage => (view.storage.get(view.storage_cursor)?, inventory),
+        StoragePane::Inventory if view.storage_capacity != 0 => {
+            (view.inventory.get(view.inventory_cursor)?, view.container)
+        }
+        StoragePane::Inventory => return None,
+    };
+    (!item.locked && !item.unselectable).then_some(AgentCommand::MoveItem {
+        quantity: item.quantity,
+        from_container: item.container,
+        to_container,
+        from_slot: item.index,
+        to_slot: None,
+    })
+}
+
 /// Moves a list cursor one row up or down. Both lists beside the window wrap
 /// at either end, as the reference's did.
 fn wrap_step(cursor: usize, len: usize, down: bool) -> usize {
@@ -1190,6 +1223,13 @@ fn storage_keys(
                 }
             } else if focus_options(view, &key, &bindings, &runtime) {
                 bump(&mut screen);
+            } else if let Some(command) = transfer(view, &key, &bindings) {
+                // The panes follow the server's inventory update.
+                if let Some(commands) = commands.as_ref() {
+                    if commands.0.try_send(command).is_err() {
+                        warn!("view house: command channel full; item move dropped");
+                    }
+                }
             } else if navigate_storage(view, &key, &bindings) {
                 // A command window closes to the world; one opened from the
                 // container list returns to the list.
@@ -1758,6 +1798,98 @@ mod tests {
                 .composition,
             StorageComposition::Bank
         );
+        std::fs::remove_dir_all(path).unwrap();
+    }
+
+    fn safe_with_items() -> SceneSnapshot {
+        let mut data = snapshot(true, false);
+        data.mh_guest = Some(false);
+        data.containers[0].items = vec![item(1, 12544), {
+            let mut stack = item(2, 4096);
+            stack.quantity = 12;
+            stack
+        }];
+        data.containers[1].items = vec![InventoryItem {
+            container: 1,
+            ..item(1, 12545)
+        }];
+        data
+    }
+
+    fn moves(rx: &mut tokio::sync::mpsc::Receiver<AgentCommand>) -> Vec<AgentCommand> {
+        std::iter::from_fn(|| rx.try_recv().ok()).collect()
+    }
+
+    /// Enter moves the item under the cursor to the other pane at once, in
+    /// both directions, as the reference did (ref-sh41 a5 to b3). A stack
+    /// moves whole.
+    #[test]
+    fn enter_moves_the_selected_item_between_the_panes() {
+        let (mut app, path) = command_app(safe_with_items());
+        let (tx, mut rx) = tokio::sync::mpsc::channel(8);
+        app.insert_resource(CommandTx(tx));
+        assert!(issue(&mut app, 1, "/bank").is_empty());
+
+        press(&mut app, Key::Enter, KeyCode::Enter);
+        assert_eq!(
+            moves(&mut rx),
+            vec![AgentCommand::MoveItem {
+                quantity: 1,
+                from_container: 1,
+                to_container: 0,
+                from_slot: 1,
+                to_slot: None,
+            }]
+        );
+
+        press(&mut app, Key::ArrowRight, KeyCode::ArrowRight);
+        press(&mut app, Key::ArrowDown, KeyCode::ArrowDown);
+        press(&mut app, Key::Enter, KeyCode::Enter);
+        assert_eq!(
+            moves(&mut rx),
+            vec![AgentCommand::MoveItem {
+                quantity: 12,
+                from_container: 0,
+                to_container: 1,
+                from_slot: 2,
+                to_slot: None,
+            }]
+        );
+        assert!(app.world().resource::<ViewHouseScreen>().active.is_some());
+        std::fs::remove_dir_all(path).unwrap();
+    }
+
+    #[test]
+    fn enter_leaves_locked_items_and_read_only_windows_alone() {
+        let mut data = safe_with_items();
+        data.containers[0].items[0].locked = true;
+        let (mut app, path) = command_app(data);
+        let (tx, mut rx) = tokio::sync::mpsc::channel(8);
+        app.insert_resource(CommandTx(tx));
+        assert!(issue(&mut app, 1, "/bank").is_empty());
+        press(&mut app, Key::ArrowRight, KeyCode::ArrowRight);
+        press(&mut app, Key::Enter, KeyCode::Enter);
+        assert!(moves(&mut rx).is_empty());
+        std::fs::remove_dir_all(path).unwrap();
+
+        // Outside the Mog House the Safe opens read-only.
+        let mut data = safe_with_items();
+        data.myroom = None;
+        let (mut app, path) = command_app(data);
+        let (tx, mut rx) = tokio::sync::mpsc::channel(8);
+        app.insert_resource(CommandTx(tx));
+        assert!(issue(&mut app, 1, "/bank").is_empty());
+        assert_eq!(
+            app.world()
+                .resource::<ViewHouseScreen>()
+                .active
+                .as_ref()
+                .unwrap()
+                .composition,
+            StorageComposition::ReadOnly
+        );
+        press(&mut app, Key::Enter, KeyCode::Enter);
+        assert!(moves(&mut rx).is_empty());
         std::fs::remove_dir_all(path).unwrap();
     }
 

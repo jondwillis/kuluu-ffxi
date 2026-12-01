@@ -139,8 +139,13 @@ chat log rows. The Mog Wardrobe was empty (0/80) in that trial.
 - Enter on Inventory in the Switch list showed help "Select item to move." on
   the Wardrobe window. Its meaning and the two Escapes after it were not
   qualified.
-- Item transfers, Auto and Manual inside a storage window. Kuluu leaves Enter
-  on Auto, Manual and the Switch list's Inventory row inert.
+- Auto and Manual inside a storage window. Kuluu leaves Enter on Auto, Manual
+  and the Switch list's Inventory row inert.
+- Item transfers beyond single items. The November survey (ref-sh41, own Mog
+  House, Mog Safe) moved single items both ways: Enter moves the item under the
+  cursor at once, with no prompt, and the cursor stays on its row. Stack
+  quantity, a full destination and equipped items were not observed. Kuluu
+  moves a stack whole and leaves locked items in place.
 - Whether the Options and Switch rows are remembered after the Storage list
   closes. Kuluu forgets them when View House gives up the input.
 - Options in a window opened by a typed command or from the View House list.
