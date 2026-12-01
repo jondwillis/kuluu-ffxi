@@ -5091,6 +5091,26 @@
   },
   {
    "family": "world-render",
+   "scenario": "Valkurm Dunes: vegetation deforms during a stationary view",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.60",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/vegetation/mov2/temporal-difference.json",
+   "reason_class": "needs-fix",
+   "reason": "Two identified hillside meshes changed visibly in the reference. The same regions stayed still in Kuluu during the paired stationary shot.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Valkurm Dunes: surf and beach edge move during a stationary view",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.61",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/vegetation/mov2/water-and-control-regions.json",
+   "reason_class": "needs-fix",
+   "reason": "The reference surf moved across the shore. The same Kuluu patch stayed nearly still. The cliff control stayed still in both.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
    "scenario": "Raptor mount model and rider appearance",
    "status": "matched",
    "bead": "kuluu-next-f6s0.30.8",
