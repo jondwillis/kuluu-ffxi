@@ -792,6 +792,7 @@ pub fn update_chat_panel(
         || log_settings.as_ref().is_some_and(|log| log.is_changed())
         || prompt.as_ref().is_some_and(|prompt| prompt.is_changed());
     let held = prompt.as_ref().and_then(|prompt| prompt.0.as_ref());
+    let event_open = state.snapshot.dialog.is_some();
     let region_map_covers_log = crate::hud::region_maps::page_open(&mode);
 
     let mut all = refill.then(|| rendered_chat(&state));
@@ -879,10 +880,12 @@ pub fn update_chat_panel(
         let interacted = rel_cursor.cursor_over() || scroll_offset != 0 || focused || chat_expanded;
         if interacted {
             decay.hold(cap, now);
-        } else if held.is_some() && shows_say {
-            // The held message is the only prompt on screen, so its rows must
-            // not idle out before the player answers. Whether the reference
-            // log idles during a hold was not observed.
+        } else if event_open && shows_say {
+            // The reference keeps the log's rows while an event frame is open
+            // and starts the idle hide when it closes: a Home Point message
+            // and its selection kept two rows for 8 s, then one row dropped
+            // 5 s after the close and the other 5 s later
+            // (artifacts/chat-cf72-w6/ref-ev2-times.json).
             decay.keep(now);
         }
         decay.tick(cap, now, dt);
@@ -2538,6 +2541,40 @@ mod tests {
             previous = bounds.0;
         }
         assert!(previous < initial.0, "two idle intervals must remove rows");
+    }
+
+    #[test]
+    fn an_open_event_keeps_the_rows_until_it_closes() {
+        let mut app = chat_layout_app();
+        let initial = settle_chat(&mut app);
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        app.world_mut().resource_mut::<SceneState>().snapshot.dialog =
+            Some(kuluu_snapshot::DialogState {
+                choices: vec!["Yes".into(), "No".into()],
+                ..Default::default()
+            });
+        // Two idle intervals pass with the event open.
+        for _ in 0..700 {
+            app.update();
+            let bounds = measured_chat_bounds(&mut app);
+            assert!(
+                (bounds.0 - initial.0).abs() <= 1.0,
+                "an open event must keep every row"
+            );
+        }
+        app.world_mut().resource_mut::<SceneState>().snapshot.dialog = None;
+        // Less than one interval after the close the rows still show.
+        for _ in 0..240 {
+            app.update();
+        }
+        assert!((measured_chat_bounds(&mut app).0 - initial.0).abs() <= 1.0);
+        for _ in 0..460 {
+            app.update();
+        }
+        assert!(
+            measured_chat_bounds(&mut app).0 < initial.0,
+            "the idle hide starts when the event closes"
+        );
     }
 
     #[test]
