@@ -148,6 +148,38 @@ impl Default for DrawDistance {
     }
 }
 
+/// The Config > Misc. 2 Clipping Plane factors. The original field handler
+/// writes one value to both the world and the actor draw scale. Both multiply
+/// the graphics-quality scale before the zone floor applies.
+#[derive(Resource, Debug, Clone, Copy, PartialEq)]
+pub struct ClippingPlane {
+    pub world: f32,
+    pub actors: f32,
+}
+
+impl ClippingPlane {
+    /// The highest of the 26 integer positions (0 through 25).
+    pub const MAX_POSITION: u16 = 25;
+    /// Each position advances both factors by this step, from 0.50 to 1.00.
+    const STEP: f32 = 0.02;
+
+    /// The observed field handler: `(position + 25) * 0.02` for both scales.
+    pub fn from_position(position: u16) -> Self {
+        let scale = f32::from(position.min(Self::MAX_POSITION) + 25) * Self::STEP;
+        Self {
+            world: scale,
+            actors: scale,
+        }
+    }
+}
+
+impl Default for ClippingPlane {
+    /// The full position, which leaves the retail distances unchanged.
+    fn default() -> Self {
+        Self::from_position(Self::MAX_POSITION)
+    }
+}
+
 #[derive(Component)]
 pub struct MzbCollisionMesh;
 
@@ -3239,6 +3271,7 @@ pub fn select_zone_mmb_lod(
     active: Res<crate::sub_area_activation::SubAreaActivation>,
     draw: Res<DrawDistance>,
     settings: Res<crate::graphics::GraphicsSettings>,
+    clipping: Option<Res<ClippingPlane>>,
     mut lod_q: Query<(
         &GlobalTransform,
         &ZoneMeshLod,
@@ -3252,7 +3285,7 @@ pub fn select_zone_mmb_lod(
     let eye = camera_t.translation();
     let cull = ZoneChunkCull {
         draw_distance_sq: draw.world * draw.world,
-        draw_scale: settings.draw_distance_scale,
+        draw_scale: settings.draw_distance_scale * clipping.map_or(1.0, |c| c.world),
     };
 
     for (chunk_t, lod, link, mut vis) in lod_q.iter_mut() {
@@ -3274,17 +3307,22 @@ pub fn select_zone_mmb_lod(
 pub fn resolve_draw_distance(
     zone_weather: Res<crate::weather::ZoneWeather>,
     settings: Res<crate::graphics::GraphicsSettings>,
+    clipping: Option<Res<ClippingPlane>>,
     mut draw: ResMut<DrawDistance>,
-    mut last: Local<Option<f32>>,
+    mut last: Local<Option<(f32, f32)>>,
 ) {
     let rec = zone_weather.area_current.or(zone_weather.current);
-    let want = zone_draw_distance(rec.as_ref(), settings.draw_distance_scale);
+    let clipping = clipping.map_or_else(ClippingPlane::default, |c| *c);
+    let want = (
+        zone_draw_distance(rec.as_ref(), settings.draw_distance_scale * clipping.world),
+        zone_draw_distance(rec.as_ref(), settings.draw_distance_scale * clipping.actors),
+    );
     if *last == Some(want) {
         return;
     }
     *last = Some(want);
-    draw.world = want;
-    draw.mob = want;
+    draw.world = want.0;
+    draw.mob = want.1;
 }
 
 pub fn cull_mzb_by_distance(
@@ -4403,6 +4441,75 @@ mod lod_tests {
 
     // XiZone.cpp XiZone::GetDrawDistance — authored distance times the multiplier,
     // never below MinimumDrawDistance, and the no-environment fallback scales too.
+    #[test]
+    fn clipping_plane_positions_step_both_scales_by_two_hundredths() {
+        let at = |p| ClippingPlane::from_position(p);
+        assert_eq!((at(0).world, at(0).actors), (0.5, 0.5));
+        assert!((at(1).world - 0.52).abs() < 1e-6);
+        assert!((at(12).world - 0.74).abs() < 1e-6);
+        assert!((at(25).world - 1.0).abs() < 1e-6);
+        assert_eq!(at(25), ClippingPlane::default());
+        // A legacy persisted value above the last position clamps.
+        assert_eq!(at(100), at(25));
+        for p in 0..25 {
+            assert!((at(p + 1).world - at(p).world - 0.02).abs() < 1e-5);
+        }
+    }
+
+    fn resolve_app(clipping: Option<ClippingPlane>) -> App {
+        let mut app = App::new();
+        app.init_resource::<crate::weather::ZoneWeather>()
+            .init_resource::<crate::graphics::GraphicsSettings>()
+            .init_resource::<DrawDistance>()
+            .add_systems(Update, resolve_draw_distance);
+        if let Some(c) = clipping {
+            app.insert_resource(c);
+        }
+        app.update();
+        app
+    }
+
+    #[test]
+    fn clipping_plane_scales_world_and_actor_distance_through_their_owners() {
+        let base = resolve_app(None);
+        let base = *base.world().resource::<DrawDistance>();
+        let mut app = resolve_app(Some(ClippingPlane::from_position(0)));
+        let min = *app.world().resource::<DrawDistance>();
+        assert_eq!(
+            min.world,
+            zone_draw_distance(None, 0.5 * mzb::RETAIL_DRAW_DISTANCE_SCALE)
+        );
+        assert_eq!(min.mob, min.world);
+        assert!(min.world < base.world && min.mob < base.mob);
+        // Independent factors move independently.
+        app.insert_resource(ClippingPlane {
+            world: 1.0,
+            actors: 0.5,
+        });
+        app.update();
+        let split = *app.world().resource::<DrawDistance>();
+        assert_eq!(split.world, base.world);
+        assert_eq!(split.mob, min.mob);
+    }
+
+    #[test]
+    fn clipping_plane_default_and_omission_keep_the_retail_distance() {
+        let omitted = *resolve_app(None).world().resource::<DrawDistance>();
+        let full = *resolve_app(Some(ClippingPlane::default()))
+            .world()
+            .resource::<DrawDistance>();
+        assert_eq!(omitted.world, full.world);
+        assert_eq!(omitted.mob, full.mob);
+        assert_eq!(omitted.world, DrawDistance::default().world);
+    }
+
+    #[test]
+    fn clipping_plane_keeps_the_zone_floor() {
+        let app = resolve_app(Some(ClippingPlane::from_position(0)));
+        let d = app.world().resource::<DrawDistance>();
+        assert!(d.world >= RETAIL_MIN_DRAW_DISTANCE && d.mob >= RETAIL_MIN_DRAW_DISTANCE);
+    }
+
     #[test]
     fn zone_draw_distance_scales_the_authored_value_above_the_retail_floor() {
         let rec = ffxi_dat::weather::WeatherRecord {

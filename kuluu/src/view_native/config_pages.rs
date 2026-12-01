@@ -62,6 +62,7 @@ use super::input::handle_input_system;
 use super::text_input::{text_input_system, KeyEventStreams, WorldKeyClaims};
 use super::{AppPhase, DatRootRes};
 
+mod clipping_plane;
 mod key_assignment;
 mod keyboard_size;
 mod server_fields;
@@ -108,6 +109,7 @@ impl Plugin for ConfigPagesPlugin {
                     publish_config_values,
                     apply_camera_axes,
                     apply_mouse_cam_modes,
+                    clipping_plane::apply_clipping_plane,
                     apply_item_auto_sort,
                 )
                     .chain()
@@ -558,6 +560,9 @@ pub(super) fn publish_config_values(
                     .unwrap_or_default(),
             ),
             ConfigKey::KEYBOARD_SIZE => keyboard.unwrap_or(key.initial()),
+            clipping_plane::CLIPPING_PLANE => {
+                clipping_plane::shown(store.values.get(&key).copied())
+            }
             server_fields::STYLE_LOCK if style_lock.is_some() => style_lock.unwrap_or_default(),
             key => store.values.get(&key).copied().unwrap_or(key.initial()),
         };
