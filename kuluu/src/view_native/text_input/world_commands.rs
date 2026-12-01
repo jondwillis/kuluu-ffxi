@@ -1281,7 +1281,7 @@ mod tests {
             ChatSourceValue, SceneSnapshot, SelfChatSources,
         };
         let mut extdata = [0u8; 24];
-        extdata[6..8].copy_from_slice(&0x77F7u16.to_le_bytes());
+        extdata[6..8].copy_from_slice(&[0x77, 0xF7]);
         extdata[9] = 1;
         let mut source = SelfChatSources {
             self_id: 7,

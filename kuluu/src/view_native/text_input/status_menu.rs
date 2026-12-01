@@ -115,7 +115,7 @@ fn status_menu_key(
 /// artifacts/zdd9-status-20261030 frames 29-31).
 ///
 /// `unity_open` says whether the Unity owner publishes its menu. Without it
-/// the Unity row keeps the undecoded chat line.
+/// the Unity row falls back to the undecoded stub line.
 fn confirm_status_row(
     stack: &mut MenuStack,
     page: &mut StatusPageOpen,
@@ -282,7 +282,7 @@ mod tests {
     }
 
     /// Enter on Unity opens the published Unity menu. Without a Unity owner
-    /// it keeps the undecoded chat line.
+    /// the row stays on Status and its local stub line stays out of the log.
     #[test]
     fn unity_opens_the_published_unity_menu() {
         let mut stack = status_at(StatusEntryKind::Unity);
@@ -310,6 +310,6 @@ mod tests {
         let mut stack = status_at(StatusEntryKind::Unity);
         press(Key::Enter, &mut stack, &mut page, &mut scene);
         assert_eq!(stack.current().unwrap().kind, MenuKind::Status);
-        assert_eq!(scene.local_toasts.len(), 1);
+        assert!(scene.local_toasts.is_empty());
     }
 }

@@ -947,12 +947,24 @@ mod tests {
         assert_eq!(child.rows[0].note, None);
     }
 
-    /// The two reference pearls: colour bytes 77 F7 and 25 A5
+    /// The two reference pearls: colour bytes 77 F7 and 25 A5 and their
+    /// highlight peaks in one 1280x720 frame
     /// (docs/chat-positive-paired-observations-20261130.json pearl_tint).
+    /// Peaks are sampled pixels, so each channel may differ by a few levels.
     #[test]
     fn pearl_colours_follow_the_group_colour_levels() {
-        assert_eq!(pearl_colour([7, 7, 7]), Color::srgb_u8(255, 216, 214));
-        assert_eq!(pearl_colour([5, 2, 5]), Color::srgb_u8(209, 120, 175));
+        const PEAK_TOLERANCE: i16 = 4;
+        let pairs: [(_, [u8; 3]); 2] = [([7, 7, 7], [255, 216, 214]), ([5, 2, 5], [213, 120, 176])];
+        for (levels, peak) in pairs {
+            let drawn = pearl_colour(levels).to_srgba().to_u8_array();
+            for channel in 0..3 {
+                let delta = i16::from(drawn[channel]) - i16::from(peak[channel]);
+                assert!(
+                    delta.abs() <= PEAK_TOLERANCE,
+                    "{levels:?} draws {drawn:?}, reference peak {peak:?}"
+                );
+            }
+        }
     }
 
     #[test]

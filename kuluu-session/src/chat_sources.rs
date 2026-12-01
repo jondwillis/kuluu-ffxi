@@ -726,7 +726,10 @@ mod tests {
         assert!(a.apply_event(&event(12, ChatReceiptUpdate::UnityPreference(0))));
         let source = a.self_chat_sources.as_ref().unwrap();
         assert!(source.unity() && !source.unity_chat_active());
-        assert_eq!(source.unity_chat_preference.origin, ChatSourceOrigin::Received);
+        assert_eq!(
+            source.unity_chat_preference.origin,
+            ChatSourceOrigin::Received
+        );
         assert!(a.apply_event(&event(12, ChatReceiptUpdate::UnityPreference(1))));
         assert!(a.self_chat_sources.as_ref().unwrap().unity_chat_active());
     }
@@ -807,7 +810,9 @@ mod tests {
         let mut packet = [0u8; 108];
         packet[84] = 3;
         scope.observe(7, ffxi_proto::map::s2c::CLISTATUS, &packet, &tx);
+        // One 0x061 yields the affiliation and the Unity chat setting.
         assert!(state.apply_event(&rx.try_recv().unwrap()));
+        state.apply_event(&rx.try_recv().unwrap());
         assert_eq!(
             state
                 .self_chat_sources
@@ -889,7 +894,11 @@ mod tests {
         expected.apply_event(&event(scope.epoch, ChatReceiptUpdate::UnityPreference(1)));
         expected.apply_event(&event(scope.epoch, ChatReceiptUpdate::UnityReady));
         assert_eq!(reduced.self_chat_sources, expected.self_chat_sources);
-        assert!(reduced.self_chat_sources.as_ref().unwrap().unity_chat_active());
+        assert!(reduced
+            .self_chat_sources
+            .as_ref()
+            .unwrap()
+            .unity_chat_active());
         assert_eq!(
             reduced.self_chat_sources.as_ref().unwrap().revision,
             staged.revision
