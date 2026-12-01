@@ -134,7 +134,9 @@ def fixture_markers(profile):
 
 def setUpModule():
     # These cases must not queue behind other sessions or depend on an installed compiler cache.
-    unittest.enterModuleContext(patch.dict(os.environ, {"KULUU_BUILD_SLOTS": "0", "KULUU_BUILD_CACHE": "0"}))
+    # CI sets CARGO_TERM_COLOR=always; ANSI codes would split the Cargo status words that tests match.
+    unittest.enterModuleContext(patch.dict(os.environ, {"KULUU_BUILD_SLOTS": "0", "KULUU_BUILD_CACHE": "0",
+                                                        "CARGO_TERM_COLOR": "never"}))
 
 
 class WrapperContract(unittest.TestCase):

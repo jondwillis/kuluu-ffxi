@@ -228,6 +228,7 @@ impl Plugin for ViewHousePresentationPlugin {
                 (
                     update_surface.before(MenuListSet),
                     update_rows,
+                    update_scrollbars,
                     update_detail,
                 )
                     .in_set(ViewHousePresentationSet),
@@ -282,6 +283,13 @@ struct RowCount {
     pane: StoragePane,
     slot: usize,
 }
+
+/// A pane's scrollbar track and thumb (`list_view::spawn_scrollbar`).
+#[derive(Component)]
+struct PaneScrollTrack(StoragePane);
+
+#[derive(Component)]
+struct PaneScrollThumb(StoragePane);
 
 #[derive(Component)]
 struct DetailText(usize);
@@ -351,6 +359,22 @@ fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
                         RowLabel { pane, slot },
                     );
                 }
+                // As in the Items window, the bar overlays the frame's right edge.
+                list.spawn((
+                    Pickable::IGNORE,
+                    Node {
+                        position_type: PositionType::Absolute,
+                        right: Val::Px(-2.0),
+                        top: Val::Px(-1.0),
+                        bottom: Val::Px(-1.0),
+                        width: Val::Px(8.0),
+                        justify_content: JustifyContent::Center,
+                        ..default()
+                    },
+                ))
+                .with_children(|dock| {
+                    list_view::spawn_scrollbar(dock, PaneScrollTrack(pane), PaneScrollThumb(pane));
+                });
             });
     }
     let (list, mut containers, bg, border) = menu_list::frame();
@@ -822,6 +846,28 @@ fn update_rows(
     }
 }
 
+/// Each pane's scrollbar reports its page; a pane that fits draws none.
+fn update_scrollbars(
+    screen: Res<ViewHouseScreen>,
+    mode: Option<Res<InputMode>>,
+    dynamic: Option<Res<DynamicMenu>>,
+    mut tracks: Query<(&PaneScrollTrack, &mut Node), Without<PaneScrollThumb>>,
+    mut thumbs: Query<(&PaneScrollThumb, &mut Node), Without<PaneScrollTrack>>,
+) {
+    let active = owned_projection(mode.as_deref(), dynamic.as_deref()).and(screen.active.as_ref());
+    for (track, mut track_node) in &mut tracks {
+        let Some((_, mut thumb_node)) = thumbs.iter_mut().find(|(thumb, _)| thumb.0 == track.0)
+        else {
+            continue;
+        };
+        let (total, start) = active.map_or((0, 0), |view| {
+            let (rows, _, start) = view.rows(track.0);
+            (rows.len(), start)
+        });
+        list_view::apply_scrollbar(&mut track_node, &mut thumb_node, start, total);
+    }
+}
+
 fn dim_locked_safe_furnishing(item: &InventoryItem, is_furnishing: bool) -> bool {
     item.container == ffxi_proto::map::container::LOC_MOGSAFE && item.locked && is_furnishing
 }
@@ -1263,6 +1309,53 @@ mod tests {
             );
         app.update();
         app
+    }
+
+    fn pane_scrollbar(app: &mut App, pane: StoragePane) -> (Display, Val, Val) {
+        let display = app
+            .world_mut()
+            .query::<(&PaneScrollTrack, &Node)>()
+            .iter(app.world())
+            .find(|(track, _)| track.0 == pane)
+            .map(|(_, node)| node.display)
+            .unwrap();
+        let (top, height) = app
+            .world_mut()
+            .query::<(&PaneScrollThumb, &Node)>()
+            .iter(app.world())
+            .find(|(thumb, _)| thumb.0 == pane)
+            .map(|(_, node)| (node.top, node.height))
+            .unwrap();
+        (display, top, height)
+    }
+
+    /// The reference inventory pane draws a scrollbar beside a list longer
+    /// than its page (ref-sh41 a5). A pane that fits draws none.
+    #[test]
+    fn a_pane_longer_than_its_page_draws_the_scrollbar() {
+        let mut app = presented_app(true);
+        assert_eq!(
+            pane_scrollbar(&mut app, StoragePane::Storage).0,
+            Display::None
+        );
+        assert_eq!(
+            pane_scrollbar(&mut app, StoragePane::Inventory).0,
+            Display::None
+        );
+
+        let mut screen = app.world_mut().resource_mut::<ViewHouseScreen>();
+        let view = screen.active.as_mut().unwrap();
+        view.inventory = (0..20).map(|_| item()).collect();
+        view.inventory_start = 5;
+        app.update();
+        assert_eq!(
+            pane_scrollbar(&mut app, StoragePane::Inventory),
+            (Display::Flex, Val::Percent(25.0), Val::Percent(50.0))
+        );
+        assert_eq!(
+            pane_scrollbar(&mut app, StoragePane::Storage).0,
+            Display::None
+        );
     }
 
     fn press(entity: Entity) -> PointerPress {

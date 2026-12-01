@@ -168,6 +168,12 @@ pub enum MenuProviderError {
     GenerationExhausted,
 }
 
+/// The one rule for a catalogue route that is installed: its row is usable
+/// once a ROOT projection for that route is published.
+pub fn root_projection_ready(route: MenuRoute, root: Option<&MenuProjectionKey>) -> bool {
+    root.is_some_and(|key| key.route == route && key.page == MenuPageId::ROOT)
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MenuSelectionError {
     MissingProvider,
@@ -310,6 +316,16 @@ impl MenuProviders {
 
     pub fn projection(&self, route: MenuRoute, page: MenuPageId) -> Option<&MenuProjection> {
         self.projections.get(&(route, page))
+    }
+
+    /// Whether the route's ROOT page is published. The main menu and the
+    /// quick Commands menu both read this for their catalogue rows.
+    pub fn root_ready(&self, route: MenuRoute) -> bool {
+        root_projection_ready(
+            route,
+            self.projection(route, MenuPageId::ROOT)
+                .map(|projection| &projection.key),
+        )
     }
 
     /// Resolving an enabled read-only row returns its read-only action without creating an effect.
@@ -534,6 +550,39 @@ mod tests {
                 rows,
             )
             .unwrap()
+    }
+
+    #[test]
+    fn root_ready_needs_a_published_root_and_ignores_other_pages() {
+        let mut providers = MenuProviders::default();
+        assert!(!providers.root_ready(MenuRoute::Missions), "omitted");
+        providers.register(MenuRoute::Missions, OWNER).unwrap();
+        assert!(!providers.root_ready(MenuRoute::Missions), "unready");
+        let other = MenuPageId(1);
+        providers
+            .publish(
+                MenuRoute::Missions,
+                OWNER,
+                other,
+                MenuVerticalPolicy::Wrap,
+                "Missions".into(),
+                vec![row(1, true)],
+            )
+            .unwrap();
+        assert!(!providers.root_ready(MenuRoute::Missions), "non-root page");
+        providers
+            .publish(
+                MenuRoute::Missions,
+                OWNER,
+                MenuPageId::ROOT,
+                MenuVerticalPolicy::Wrap,
+                "Missions".into(),
+                Vec::new(),
+            )
+            .unwrap();
+        assert!(providers.root_ready(MenuRoute::Missions), "empty list");
+        providers.clear_route(MenuRoute::Missions);
+        assert!(!providers.root_ready(MenuRoute::Missions), "cleared");
     }
 
     #[test]
