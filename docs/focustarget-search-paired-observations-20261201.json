@@ -1,0 +1,389 @@
+{
+ "schema_version": 1,
+ "date": "2026-12-01",
+ "owner": "survey-d4e1-w2",
+ "beads": [
+  "kuluu-next-f6s0.59",
+  "kuluu-next-zdd.110"
+ ],
+ "artifact_root": "artifacts/survey-d4e1/w2",
+ "identity": {
+  "host": "MacBookPro.lan (MacBookPro18,2, macOS 27.0.1); trial server xi-trial on the Mac mini, shared with other sessions",
+  "game_version": "30261102_0",
+  "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "reference": {
+   "commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "root": "build/reference-november",
+   "profile": "baseline via scripts/run-reference.py --reference-profile baseline --accept-agreement, 1280x720",
+   "manifest": "build/reference-november/build/milestone-evidence/launches/baseline-2m_jfwsn/runtime/reference-profile.json (live_verified false; the first launch baseline-qigq_2rz hit FFXI-3101 at the lobby and was killed before login)",
+   "settings": "Launcher baseline manifest only; the control adapter has no graphics getter, so effective settings were not re-read. Frames show original fonts and textures, no overlays or addons beyond the control addon."
+  },
+  "kuluu": {
+   "repo_head": "57dd2723549790eaec56871809437a108a78eddc",
+   "binary": "target/debug/kuluu built 2026-12-01 12:56 (contains 0022bbaf, the focus label placement change), sha256 c1cb93a11eff382cd07ce979d4469b13c075893605c606c0687f0aed2eb6d9be",
+   "launch": "scripts/run-client.py default minimal-ui profile (Reference Minimum, 30 FPS), FFXI_KEY_DRIVE 127.0.0.1:54620, window 1280x720 logical, 2560x1440 captures"
+  },
+  "chat_lag_note": "Kuluu chat window and screenshots lag the typed command by several seconds under host load; every Kuluu line below was read after waiting. A line typed right after Escape was lost twice (h01, h02), so an echo line precedes later commands."
+ },
+ "fixture": {
+  "accounts": "sv6ref1114 (reference, Surveysixr charid 20), sv6nat1114 (Kuluu, Surveysixn charid 21), one pair lease",
+  "initial": "Both SMN99/WHM49 human, settings 0x8000004 (Anonymous 0x4 set). Surveysixr was in zone 7 (-551,-4.615,-7.5); Surveysixn in zone 230 (46.5,2,-35).",
+  "changes": [
+   "SQL while offline: char 20 moved to zone 230 (44.5,2,-35).",
+   "GM !pos 36 2 -28 230 (reference) and !pos 38 2 -28 230 (Kuluu) to leave the Home Point crystal, which opens a menu on Enter.",
+   "Party formed in game: reference /pcmd add Surveysixn, Kuluu /join within seconds (a 100 s old invite did nothing).",
+   "/anon on both clients toggled Anonymous off for the search cases and back on afterwards (settings column saved at once, 0x8000000 then 0x8000004)."
+  ],
+  "restore": "Logout by /shutdown on both. chars rows 20 and 21 restored by UPDATE of pos_zone, pos_prevzone, pos_x, pos_y, pos_z, pos_rot and char_stats.mp 21; before and after dumps compared column by column. Remaining differences: playtime, last_logout, lastupdate. Before dumps: artifacts/survey-d4e1/w2/fixture/before-*.sql (git-ignored).",
+  "other_players": "Chars 7, 8, 9, 10, 11, 12, 15, 16 and others from concurrent sessions were online at times; /sea all counted 9 in both clients."
+ },
+ "row_a_focustarget": {
+  "scorecard_row": "targeting: /focustarget outside and inside a party: lines and command errors",
+  "inputs_ref": [
+   "chat_send /focustarget Surveysixn (solo)",
+   "party formed",
+   "/focustarget Surveysixn",
+   "/check <ft>",
+   "Escape x2",
+   "/focustarget (no target)",
+   "/focustarget Surveysixn (focus on)",
+   "focus off: /check <ft>, Escape x2, /focustarget, /echo [<ft>] [<focust>] [<fthpp>]",
+   "/ta Surveysixn, /check <t>",
+   "with target set: /focustarget Surveysixn, again, /focustarget, /focustarget"
+  ],
+  "reference_observations": [
+   {
+    "case": "solo /focustarget <name>",
+    "lines": "mode 123: Focus targeting can only be applied to other party members.",
+    "frame": "ref/a01-solo-focus.png"
+   },
+   {
+    "case": "party, /focustarget <name>",
+    "lines": "mode 121: Focus targeting is enabled. (Surveysixn); label <Surveysixn> right of the clock row, above the chat log",
+    "frame": "ref/c01-focus-on.png (shown in c02)"
+   },
+   {
+    "case": "party, focus on, /check <ft>",
+    "lines": "<ft> resolves: check window opens, line Surveysixn's title: New Adventurer",
+    "frame": "ref/c02-check-ft.png"
+   },
+   {
+    "case": "party, focus on, no target, bare /focustarget",
+    "lines": ">> /focustarget and ...A command error occurred. (mode 157); focus stays on, label stays",
+    "frame": "ref/c04-bare-focus.png"
+   },
+   {
+    "case": "/focustarget <name> while focus on",
+    "lines": "Focus targeting is disabled. (mode 121); label gone",
+    "frame": "ref/c05-focus-again.png"
+   },
+   {
+    "case": "focus off, /check <ft>",
+    "lines": ">> /check <ft> and ...A command error occurred.",
+    "frame": "ref/d01-off-check-ft.png"
+   },
+   {
+    "case": "focus off, no target, bare /focustarget",
+    "lines": ">> /focustarget and ...A command error occurred.",
+    "frame": "ref/d02-off-bare.png"
+   },
+   {
+    "case": "focus off, /echo [<ft>] [<focust>] [<fthpp>]",
+    "lines": "[<ft>] [<focust>] [<fthpp>] unexpanded"
+   },
+   {
+    "case": "focus off, target set",
+    "lines": "plain name label (no brackets) at about x 17-23 percent, y 88 percent, above the chat log; /check <t> works",
+    "frame": "ref/d03-off-target-set.png"
+   },
+   {
+    "case": "target set, repeated toggles",
+    "lines": "/focustarget Surveysixn enabled, /focustarget Surveysixn disabled, bare /focustarget enabled (uses the current target), bare /focustarget disabled",
+    "frame": "ref/j4.png"
+   }
+  ],
+  "kuluu_observations": [
+   {
+    "case": "solo /focustarget <name>",
+    "result": "same text line",
+    "frame": "kul/a01-solo-focus.png",
+    "status": "matched"
+   },
+   {
+    "case": "party, /focustarget <name>",
+    "result": "Focus targeting is enabled. (Surveysixr); label <Surveysixr> right of the clock row, above the chat log (0022bbaf placement)",
+    "frame": "kul/e01-focus-on.png",
+    "status": "matched"
+   },
+   {
+    "case": "party, focus on, /check <ft>",
+    "result": ">> /check <ft> and ...A command error occurred.; no check window. /check <t> with a target set opens the window and prints the title line.",
+    "frame": "kul/e02-check-ft.png, kul/g02-check-t.png",
+    "status": "different, needs-fix"
+   },
+   {
+    "case": "focus on, no target, bare /focustarget",
+    "result": "Focus targeting is disabled. (toggles off, no command error)",
+    "frame": "kul/e03-bare-on.png",
+    "status": "different, needs-fix"
+   },
+   {
+    "case": "/focustarget <name> while focus on",
+    "result": "prints Focus targeting is enabled. again (two repeats j1, j2, h04, h05); no disabled line",
+    "frame": "kul/jsheet",
+    "status": "different, needs-fix"
+   },
+   {
+    "case": "focus off, /check <ft>",
+    "result": ">> /check <ft> and ...A command error occurred.",
+    "frame": "kul/f01-off-check-ft.png, f04-marker.png",
+    "status": "matched"
+   },
+   {
+    "case": "focus off, no target, bare /focustarget",
+    "result": ">> /focustarget and ...A command error occurred.",
+    "frame": "kul/f04-marker.png",
+    "status": "matched"
+   },
+   {
+    "case": "focus off, /echo tokens",
+    "result": "[<ft>] [<focust>] [<fthpp>] unexpanded",
+    "frame": "kul/f02-off-bare.png",
+    "status": "matched"
+   },
+   {
+    "case": "focus off, target set",
+    "result": "no plain-name label in i03 and h02; label state was unclear in j0 (bracketed label drawn while the log read disabled)",
+    "frame": "kul/i03-target-set.png",
+    "status": "unresolved, covered by f6s0.59"
+   },
+   {
+    "case": "bare /focustarget with a target set",
+    "result": "enabled then disabled on two bare commands (j3, j4) in step with the reference",
+    "frame": "kul/j3.png, j4.png",
+    "status": "matched (line text)"
+   }
+  ],
+  "frames": {
+   "ref": [
+    {
+     "path": "artifacts/survey-d4e1/w2/ref/a01-solo-focus.png",
+     "sha256": "8e0ba3e58745bc052760be5f1a56759d885c68668c4dfed89322ea734a57d3d6"
+    },
+    {
+     "path": "artifacts/survey-d4e1/w2/ref/c01-focus-on.png",
+     "sha256": "fca70497bad9c36ea82c7b2fffd571c12532e3fba555462456ff74f127e4884b"
+    },
+    {
+     "path": "artifacts/survey-d4e1/w2/ref/c02-check-ft.png",
+     "sha256": "85835037870d7a59c6a8e1aeea1c823e7e8cc6f17881167e8140a0399543814c"
+    },
+    {
+     "path": "artifacts/survey-d4e1/w2/ref/c04-bare-focus.png",
+     "sha256": "d895c7196737bae0c5cf0c52aefc4472b1925aba6e13735b13157eef1380418e"
+    },
+    {
+     "path": "artifacts/survey-d4e1/w2/ref/c05-focus-again.png",
+     "sha256": "670166dcf5afe0cce26e850bf6b82bb3d3750b865ab92be0d45cf538b104e580"
+    },
+    {
+     "path": "artifacts/survey-d4e1/w2/ref/d01-off-check-ft.png",
+     "sha256": "61c0ef1fd29e44f030deb40725be19dbeb410ad2f30c54dc0716fe01b3e7ec78"
+    },
+    {
+     "path": "artifacts/survey-d4e1/w2/ref/d02-off-bare.png",
+     "sha256": "e90dc116c15a650d7ec9087ff3ab0f9f9562a0858ea229ba3d59271f0b09537d"
+    },
+    {
+     "path": "artifacts/survey-d4e1/w2/ref/d03-off-target-set.png",
+     "sha256": "a599a3106b8edbf187f5bc63c4b47a9e96efeb2dfdad22de6eac149e55636b09"
+    },
+    {
+     "path": "artifacts/survey-d4e1/w2/ref/d04-off-check-t.png",
+     "sha256": "9593447274411d4db5c6c176405af533b76a6f3d8dceb68ebe212e16e586862b"
+    },
+    {
+     "path": "artifacts/survey-d4e1/w2/ref/j4.png",
+     "sha256": "0f7699df8210d0ea15d66f41f02d431a996bb45f25fdfd3fc5636d475feceb3c"
+    },
+    {
+     "path": "artifacts/survey-d4e1/w2/ref/b03-party.png",
+     "sha256": "a3a1915c3ce081fe4c704a00ab2c0c03ebc63d94faeb56499d7cf59118fc5738"
+    }
+   ],
+   "kuluu": [
+    {
+     "path": "artifacts/survey-d4e1/w2/kul/a01-solo-focus.png",
+     "sha256": "4eb56e6c111caad4adcd66250ce7d96cf9f3262b84e0c97e18d6f35801bf1dfa"
+    },
+    {
+     "path": "artifacts/survey-d4e1/w2/kul/e01-focus-on.png",
+     "sha256": "8f46304d58b5bf2e75602ca32a9fe7b4c5ce9998a1aa8d39e02810c7013a7319"
+    },
+    {
+     "path": "artifacts/survey-d4e1/w2/kul/e02-check-ft.png",
+     "sha256": "93c9210501f8d7cb0c177d40d4e78897c14d435e1c818c683ba68ab77f0a9c60"
+    },
+    {
+     "path": "artifacts/survey-d4e1/w2/kul/e03-bare-on.png",
+     "sha256": "35ba79d215e5a3559ae514d3ad7cf851c5aa49b7e4284611f1c276bf864ad2d3"
+    },
+    {
+     "path": "artifacts/survey-d4e1/w2/kul/f01-off-check-ft.png",
+     "sha256": "0a3825ab1ba85a7ed3976de0e1f79052d3996bc3373dff72c127481026a95c0e"
+    },
+    {
+     "path": "artifacts/survey-d4e1/w2/kul/f02-off-bare.png",
+     "sha256": "8c95bf7121142d1b35902c51946968952f4cb63cd47a2125c280741919ae836b"
+    },
+    {
+     "path": "artifacts/survey-d4e1/w2/kul/f04-marker.png",
+     "sha256": "35a69d4649493c0f12ad7a0ec23f64ec8824f13de1b8aa4c8185a062086cf9e6"
+    },
+    {
+     "path": "artifacts/survey-d4e1/w2/kul/g02-check-t.png",
+     "sha256": "77df1952071e262da6f4b7d971946e3ff206aa9b09683ebac0b2080b467aa4fd"
+    },
+    {
+     "path": "artifacts/survey-d4e1/w2/kul/h02-off-target-set.png",
+     "sha256": "7d87616a671769f5a793373dd396fde1c5594d6f9b343ea9eabb47dba8692a0a"
+    },
+    {
+     "path": "artifacts/survey-d4e1/w2/kul/i03-target-set.png",
+     "sha256": "cddc09af55494ea437ed0069087e648c7c1e7884e8abfc4d6835e851dc52038a"
+    },
+    {
+     "path": "artifacts/survey-d4e1/w2/kul/j0.png",
+     "sha256": "8513408773ee03dee7e28354a9e417e097f9043a5423af4c9bd94f20c29d77bd"
+    },
+    {
+     "path": "artifacts/survey-d4e1/w2/kul/j1.png",
+     "sha256": "6d89493e85b45ccb8b3561e6127aebd069514d5138db4a6dc49e7769ac4031b3"
+    },
+    {
+     "path": "artifacts/survey-d4e1/w2/kul/j2.png",
+     "sha256": "d469164820fa3d9b692985f9a2a4c590da7644bfe54da0a56692872c6e87a488"
+    },
+    {
+     "path": "artifacts/survey-d4e1/w2/kul/j3.png",
+     "sha256": "48160542003670c1503389970ba273fbdbfe9a6f31e1aa063a2bc7802fd66b8e"
+    },
+    {
+     "path": "artifacts/survey-d4e1/w2/kul/j4.png",
+     "sha256": "5bc31166a399f3aba6ecf3f046eaa2fe51a5c3f82f3d1df1bd80c0f3edaabf1e"
+    },
+    {
+     "path": "artifacts/survey-d4e1/w2/kul/b03.png",
+     "sha256": "4a0234862a5a9e54ba707eee5436f168252313e2884e4fabfe60233c32a1dd9e"
+    }
+   ]
+  },
+  "stored_evidence_conflict": "docs/solo-items-commands-paired-observations-20261128.json case l-c-focustarget records /check <ft> as a command error with focus enabled. This trial, with the partner one yard away, resolved <ft> in the reference. The stored case matches the focus-off state here. The stored frames may have had <ft> unresolved because the partner was far or the focus was already toggled off.",
+  "proposed": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu does not expand <ft> in /check, toggles focus off on a bare /focustarget with no target (the reference answers with the command error), and prints enabled again where the reference disables on a repeated /focustarget <name>."
+  }
+ },
+ "row_b_search": {
+  "scorecard_row": "communication: /sea <job> <level range> lists only matching non-anonymous players",
+  "prior": "docs/search-region-table-observations-20261201.json, artifacts/search-w37",
+  "inputs_both": [
+   "/anon (both characters non-anonymous: reference line 'Your character information is now shown.', Kuluu same)",
+   "/sea",
+   "/sea smn 90-99",
+   "/sea whm 95-99",
+   "/sea smn 1-50",
+   "Escape x1 and x2",
+   "/sea all"
+  ],
+  "cases": [
+   {
+    "case": "/sea with both non-anonymous (first run, other fixtures online)",
+    "ref": "5 people found in this area; rows: anonymous Lobbyrone, [SMN99/WHM49]Hum Surveysixn, Surveysixr, [WHM99/BLM49]Hum Surveytwon, [WHM99/BLM06]Hum Surveytwor",
+    "kuluu": "same 5 rows, same order",
+    "frames": [
+     "ref/s03-sea-plain-refnonanon.png",
+     "kul/k04-sea.png"
+    ],
+    "status": "matched"
+   },
+   {
+    "case": "/sea smn 90-99",
+    "ref": "2 rows: Surveysixn, Surveysixr, both [SMN99/WHM49]Hum 1",
+    "kuluu": "same 2 rows",
+    "frames": [
+     "ref/s04-smn-90-99.png",
+     "kul/k05-smn-90-99.png"
+    ],
+    "status": "matched"
+   },
+   {
+    "case": "/sea smn 1-50",
+    "ref": "0 people found in this area, empty window",
+    "kuluu": "0, empty window",
+    "frames": [
+     "ref/s06-smn-1-50.png",
+     "kul/k07-smn-1-50.png"
+    ],
+    "status": "matched"
+   },
+   {
+    "case": "/sea whm 95-99",
+    "ref": "first run 1 row (Surveytwon); after Surveytwor/Surveytwon left, 0",
+    "kuluu": "0 after the population settled; both clients read 2 rows (the pair) for /sea at the same time",
+    "frames": [
+     "ref/s07-whm-95-99-again.png",
+     "kul/k08-whm-again.png"
+    ],
+    "status": "matched on settled population; first run differs by population only"
+   },
+   {
+    "case": "/sea with both non-anonymous, second population (2 players)",
+    "ref": "2 rows Surveysixn, Surveysixr",
+    "kuluu": "same",
+    "frames": [
+     "ref/s08-plain-again.png",
+     "kul/k09-plain-again.png"
+    ],
+    "status": "matched"
+   },
+   {
+    "case": "/sea all (All Areas)",
+    "ref": "9 rows with region column: Shadecheck Palborough, Shadenative NGustaberg, Surveyfour PSandOria (anonymous), Surveynat BastokMine, Surveyref WRonfaure (anonymous), Surveysixn and Surveysixr blank region, Surveytwon and Surveytwor WRonfaure",
+    "kuluu": "same 9 rows in the same order with the same regions (equal population, both counted 9 in the log line)",
+    "frames": [
+     "ref/e03-sea-all.png",
+     "kul/e03-sea-all.png"
+    ],
+    "status": "matched"
+   },
+   {
+    "case": "Escape from results",
+    "ref": "one Escape closes the Search Results window",
+    "kuluu": "one Escape closes it",
+    "frames": [
+     "ref/e01-after-one-escape.png",
+     "kul/e01-after-one-escape.png"
+    ],
+    "status": "matched"
+   }
+  ],
+  "differences_found": [
+   "Reference draws the party member and own rows (cyan and yellow) with a truncated name 'Surveysix...' while Surveytwon, Surveytwor and Lobbyrone show full names. Kuluu draws all names in white, untruncated. Hypothesis: party and self rows get a color and a narrower name slot. Not isolated.",
+   "Reference draws a small 'E' mark right of the name column for Lobbyrone and Surveyref (Surveyref has settings bit 0x8000 set; both are anonymous rows). Kuluu draws no mark. Meaning not identified (language or flag).",
+   "Kuluu /anon accepted: 'Your character information is now shown.' Both clients accept the /anon abbreviation."
+  ],
+  "not_done": [
+   "scrolling up in the area list",
+   "mouse input",
+   "long region frame",
+   "Search > Area menu rows (not retried; prior pair exists)"
+  ],
+  "proposed": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Shown rows, order, region column, job and level filtering, counts and Escape all match. The row remains different because the reference colors party and self rows and truncates their names, and marks some rows with an E that Kuluu omits. Alternative: score matched once the party and self row styling is judged inside tolerance."
+  }
+ }
+}

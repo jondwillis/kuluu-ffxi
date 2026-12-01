@@ -15877,11 +15877,11 @@
   {
    "family": "communication",
    "scenario": "/sea <job> <level range> lists only matching non-anonymous players",
-   "status": "unverified",
+   "status": "matched",
    "bead": "kuluu-next-zdd.110",
-   "evidence": "docs/two-client-social-paired-observations-20261128.json case search; frames artifacts/survey-8409-e/cases/sea-r-job, sea-k-job (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28) Re-trial 2026-12-01 (implement-cf72) from the w37 pair on one build: Kuluu d7f01dc2 sha256 16bcd9f6, reference pin 4cb22de baseline, game 30261102_0, Surveythrr vs Surveythrn anonymous in Beaucedine Glacier with every zone visited; artifacts/search-w37 (full-sheet, pair-*.png), docs/search-region-table-observations-20261201.json.",
+   "evidence": "docs/two-client-social-paired-observations-20261128.json case search; frames artifacts/survey-8409-e/cases/sea-r-job, sea-k-job (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28) Re-trial 2026-12-01 (implement-cf72) from the w37 pair on one build: Kuluu d7f01dc2 sha256 16bcd9f6, reference pin 4cb22de baseline, game 30261102_0, Surveythrr vs Surveythrn anonymous in Beaucedine Glacier with every zone visited; artifacts/search-w37 (full-sheet, pair-*.png), docs/search-region-table-observations-20261201.json. | docs/focustarget-search-paired-observations-20261201.json row_b_search; frames artifacts/survey-d4e1/w2/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 incl 0022bbaf, Minimum 30 FPS, 2026-12-01 survey-d4e1-w2)",
    "identity": "november",
-   "reason": "Kuluu now sends the job and level filter and lists the answer; both clients agree on the anonymous zero-result case. Shown (non-anonymous) rows were not paired (kuluu-next-zdd.110)."
+   "reason": "Both non-anonymous: /sea, /sea smn 90-99, /sea smn 1-50 and /sea whm 95-99 list the same rows, order and job/level text in both clients once the population settled. Row colour and the flag marker are scored separately."
   },
   {
    "family": "chat",
@@ -17077,11 +17077,12 @@
   {
    "family": "targeting",
    "scenario": "/focustarget outside and inside a party: lines and command errors",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.59",
-   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-c-focustarget",
+   "status": "different",
+   "bead": "kuluu-next-zdd.112",
+   "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-c-focustarget | docs/focustarget-search-paired-observations-20261201.json row_a_focustarget; frames artifacts/survey-d4e1/w2/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 incl 0022bbaf, Minimum 30 FPS, 2026-12-01 survey-d4e1-w2)",
    "identity": "november",
-   "reason": "Re-trial 2026-12-01 (implement-cf72, Kuluu main e05f4c3d, artifacts/w39/kul f1-f3 vs reference rows above): Kuluu now prints the solo refusal 'Focus targeting can only be applied to other party members.' and 'Focus targeting is enabled. (Surveythrr)' in a party, same text as the reference. Not re-run on Kuluu: /check <ft> and a bare /focustarget with focus off (reference gives the command error)."
+   "reason": "Solo refusal, party enable line and focus-off command errors match. With focus on, the reference resolves /check <ft>, keeps focus on bare /focustarget without a target (command error), and disables focus on /focustarget <name>; Kuluu errors on /check <ft>, toggles off, and re-enables respectively.",
+   "reason_class": "needs-fix"
   },
   {
    "family": "targeting",
@@ -20439,6 +20440,64 @@
    "reason_class": "needs-fix",
    "identity": "november",
    "reason": "Reference: after a zone change no countdown, rows, help or fence remain and the objective state reads all zero. Kuluu drops s2c 0x075, so nothing is drawn."
+  },
+  {
+   "family": "targeting",
+   "scenario": "/check <ft> with focus on resolves the focus target and opens the check window",
+   "status": "different",
+   "bead": "kuluu-next-zdd.112",
+   "evidence": "docs/focustarget-search-paired-observations-20261201.json row_a_focustarget, ref c02-check-ft.png, kul e02-check-ft.png; frames artifacts/survey-d4e1/w2/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 incl 0022bbaf, Minimum 30 FPS, 2026-12-01 survey-d4e1-w2)",
+   "identity": "november",
+   "reason": "Reference opens the check window and prints the title line; Kuluu prints '...A command error occurred.'",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Bare /focustarget with no target while focus is on prints a command error and keeps focus",
+   "status": "different",
+   "bead": "kuluu-next-zdd.112",
+   "evidence": "docs/focustarget-search-paired-observations-20261201.json row_a_focustarget, ref c04-bare-focus.png, kul e03-bare-on.png; frames artifacts/survey-d4e1/w2/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 incl 0022bbaf, Minimum 30 FPS, 2026-12-01 survey-d4e1-w2)",
+   "identity": "november",
+   "reason": "Reference prints the command error and focus stays on; Kuluu prints 'Focus targeting is disabled.'",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "targeting",
+   "scenario": "/focustarget <name> while focus is on disables focus",
+   "status": "different",
+   "bead": "kuluu-next-zdd.112",
+   "evidence": "docs/focustarget-search-paired-observations-20261201.json row_a_focustarget, ref c05-focus-again.png, kul j0-j4; frames artifacts/survey-d4e1/w2/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 incl 0022bbaf, Minimum 30 FPS, 2026-12-01 survey-d4e1-w2)",
+   "identity": "november",
+   "reason": "Reference prints 'Focus targeting is disabled.'; Kuluu prints 'Focus targeting is enabled.' again.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "communication",
+   "scenario": "/sea result rows: party and self name colour and flag marker",
+   "status": "different",
+   "bead": "kuluu-next-zdd.113",
+   "evidence": "docs/focustarget-search-paired-observations-20261201.json row_b_search, ref s03-sea-plain-refnonanon.png, e03-sea-all.png; kul k04-sea.png, e03-sea-all.png; frames artifacts/survey-d4e1/w2/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 incl 0022bbaf, Minimum 30 FPS, 2026-12-01 survey-d4e1-w2)",
+   "identity": "november",
+   "reason": "Reference draws the self row yellow, party rows cyan, and an 'E' marker for two anonymous characters; Kuluu draws all names white with no marker. Name truncation in the reference is a layout difference inside tolerance.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "communication",
+   "scenario": "/sea all with equal population: rows, order and region column",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.110",
+   "evidence": "docs/focustarget-search-paired-observations-20261201.json row_b_search, ref e03-sea-all.png, kul e03-sea-all.png; frames artifacts/survey-d4e1/w2/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 incl 0022bbaf, Minimum 30 FPS, 2026-12-01 survey-d4e1-w2)",
+   "identity": "november",
+   "reason": "Both list 9 rows in the same order with the same region column, including the blank region for the two survey characters."
+  },
+  {
+   "family": "communication",
+   "scenario": "Escape closes the Search Results window",
+   "status": "matched",
+   "bead": "kuluu-next-zdd.110",
+   "evidence": "docs/focustarget-search-paired-observations-20261201.json row_b_search, ref/kul e01-after-one-escape.png; frames artifacts/survey-d4e1/w2/ (ref pin 4cb22de baseline, game 30261102_0; Kuluu sha c1cb93a1 incl 0022bbaf, Minimum 30 FPS, 2026-12-01 survey-d4e1-w2)",
+   "identity": "november",
+   "reason": "One Escape closes the results window in both clients."
   }
  ]
 }
