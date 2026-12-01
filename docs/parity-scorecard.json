@@ -20057,6 +20057,26 @@
    "evidence": "docs/trial-instance-content-paired-observations-20261201.json; pin 4cb22de1, game 30261102_0, baseline profile, xi-trial; artifacts/survey-c8a2/xd/ref/m1.png, artifacts/survey-c8a2/xd/kuluu/m1.png",
    "reason": "Reference '=== Area: Feretory ==='; Kuluu '=== Area: Mog House 1F ==='. Kuluu came from Rolanberry Fields, not a Mog House.",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 2: Footstep Effects ON shows white footprint puffs behind a runner on snow and OFF removes them",
+   "status": "different",
+   "evidence": "docs/config-world-visuals-paired-observations-20261201.json case footstep-on-snow-matched-tilt; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile launch dir baseline-k9gapduv (second launch of 2026-12-01, same profile), 1280x720; Kuluu build 22d82199 exe sha256 3167e954a066e1dc, minimal-ui not used (graphics saved, menu baseline, hidden window); Footstep Effects toggled in Config > Misc. 2 in both clients",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws white footprint puffs behind a running character on snow with Footstep Effects ON and none with OFF. Kuluu draws none in either state.",
+   "identity": "november",
+   "bead": "kuluu-next-vxne.6.8"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Footstep Effects: footprint puffs on snow behind a running character",
+   "status": "different",
+   "evidence": "docs/config-world-visuals-paired-observations-20261201.json case footstep-on-snow-matched-tilt; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile launch dir baseline-k9gapduv (second launch of 2026-12-01, same profile), 1280x720; Kuluu build 22d82199 exe sha256 3167e954a066e1dc, minimal-ui not used (graphics saved, menu baseline, hidden window); Footstep Effects toggled in Config > Misc. 2 in both clients",
+   "reason_class": "needs-fix",
+   "reason": "The reference leaves white footprint puffs on Beaucedine snow while running; Kuluu leaves none.",
+   "identity": "november",
+   "bead": "kuluu-next-vxne.6.8"
   }
  ]
 }
