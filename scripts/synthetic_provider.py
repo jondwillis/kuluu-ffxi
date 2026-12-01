@@ -20,8 +20,11 @@ import argparse
 import json
 import os
 from pathlib import Path
+import hashlib
+import re
 import secrets
 import shutil
+import socket
 import stat
 import struct
 import subprocess
@@ -41,6 +44,21 @@ CREDENTIALS_ROOT = ROOT / 'reference/xi-on-anything/build/milestone-evidence'
 # shared-server account. LSB limits accounts.login to 16 characters.
 ACCOUNT_PREFIX = 'xs'
 MAP_READY_TEXT = 'ready to work'
+# One place for the address the lock server is reached at. The compose file may publish ports on
+# the tailnet address instead of loopback; set XI_SURVEY_HOST to match it.
+LOCK_HOST = os.environ.get('XI_SURVEY_HOST', '127.0.0.1')
+LOCK_ZONE_IP = os.environ.get('XI_SURVEY_HOST', '127.0.0.1')
+AUTH_PORT = 59431
+DATA_PORT = 59430
+LOCK_RESOURCE = 'server:lock'
+SHARED_MAP = 'xi-trial-map-1'
+# Each map server holds about 2.7 GiB. Starting a second one needs that plus headroom for the VM.
+MEMORY_FLOOR_GIB = 3.0
+BASELINE_DIR = STAGE / 'baseline'
+# Tables whose rows a trial can change. accounts_sessions is excluded: it changes on every login.
+CHECKSUM_TABLES = ['accounts', 'chars', 'char_stats', 'char_look', 'char_jobs', 'char_inventory',
+                   'char_vars', 'char_skills', 'zone_settings']
+GAME_SERVICES = ['map', 'world', 'search', 'connect']
 
 
 def load_registry():
@@ -185,7 +203,7 @@ def seed(force=False):
         subprocess.run(PRIVATE_MARIADB, stdin=source, check=True)
     dump.unlink()
     private_sql(
-        "UPDATE zone_settings SET zoneip='127.0.0.1', zoneport=59430;"
+        f"UPDATE zone_settings SET zoneip='{LOCK_ZONE_IP}', zoneport={DATA_PORT};"
         f"UPDATE accounts SET login=CONCAT('{ACCOUNT_PREFIX}', login) WHERE CHAR_LENGTH(login) <= 14;"
         "DELETE FROM accounts_sessions;"
         # !inject and !cs need GM level 1. These are private copies of trial characters.
@@ -194,15 +212,17 @@ def seed(force=False):
 
 
 def wait_map(timeout=240):
+    """Wait for the map server's ready log line. Return whether it appeared."""
     deadline = time.time() + timeout
     while time.time() < deadline:
         logs = subprocess.run(['docker', 'logs', '--tail', '400', f'{PROJECT}-map-1'],
                               capture_output=True, text=True)
         if MAP_READY_TEXT in (logs.stdout + logs.stderr):
             print('map server ready')
-            return
+            return True
         time.sleep(5)
     print(f'map server did not log "{MAP_READY_TEXT}" within {timeout} s; inspect docker logs', file=sys.stderr)
+    return False
 
 
 def cmd_up(args):
@@ -258,6 +278,267 @@ def cmd_status(args):
         print((STAGE / 'manifest.json').read_text())
 
 
+# ---- lock server lifecycle ----------------------------------------------------------------------
+# The lock server is the exclusive xi-survey stack. A holder of the `server:lock` lease may stage
+# fixtures and change the clock, characters and overlays; release resets the database to the
+# baseline so the next holder starts clean. Every external call goes through a small module-level
+# function so tests can replace it.
+
+class LockError(SystemExit):
+    """A lock step failed. The message is printed once and the exit status is nonzero."""
+
+
+def run_cmd(command, **kwargs):
+    return subprocess.run(command, text=True, **kwargs)
+
+
+def lease_cli(*args):
+    """Call scripts/lease.py. The CLI is the contract with the lease store."""
+    return run_cmd([sys.executable, str(ROOT / 'scripts/lease.py'), *args])
+
+
+def lease_acquire(owner, ttl, wait_timeout, note):
+    command = ['acquire', LOCK_RESOURCE, '--owner', owner, '--ttl', ttl, '--wait',
+               '--wait-timeout', wait_timeout]
+    if note:
+        command += ['--note', note]
+    if lease_cli(*command).returncode:
+        raise LockError(f'could not acquire {LOCK_RESOURCE}')
+
+
+def lease_release(owner):
+    """Release the lock lease. Return false when it was not held, which is not an error."""
+    return lease_cli('release', LOCK_RESOURCE, '--owner', owner).returncode == 0
+
+
+def restart_count(container=SHARED_MAP):
+    """Return the container's RestartCount, or None when it cannot be read."""
+    out = run_cmd(['docker', 'inspect', '-f', '{{.RestartCount}}', container], capture_output=True)
+    try:
+        return int(out.stdout.strip()) if out.returncode == 0 else None
+    except ValueError:
+        return None
+
+
+_UNITS = {'b': 1, 'kib': 2**10, 'mib': 2**20, 'gib': 2**30, 'tib': 2**40,
+          'kb': 1e3, 'mb': 1e6, 'gb': 1e9, 'tb': 1e12}
+
+
+def parse_size(text):
+    """Convert docker's '1.5GiB' style size into bytes."""
+    match = re.fullmatch(r'\s*([\d.]+)\s*([A-Za-z]+)\s*', text)
+    if not match or match.group(2).lower() not in _UNITS:
+        raise ValueError(f'unreadable size: {text!r}')
+    return float(match.group(1)) * _UNITS[match.group(2).lower()]
+
+
+def available_memory_gib():
+    """Estimate free VM memory as docker's MemTotal minus the sum of container usage.
+
+    The estimate ignores page cache and non-container use, so it errs toward refusing to start.
+    A real /proc/meminfo reading would need a container, which costs memory itself.
+    """
+    total = run_cmd(['docker', 'info', '-f', '{{.MemTotal}}'], capture_output=True, check=True)
+    stats = run_cmd(['docker', 'stats', '--no-stream', '--format', '{{.MemUsage}}'],
+                    capture_output=True, check=True)
+    used = sum(parse_size(line.split('/')[0]) for line in stats.stdout.splitlines() if line.strip())
+    return (float(total.stdout.strip()) - used) / 2**30
+
+
+def memory_guard():
+    """Refuse to start when starting would push the shared server toward OOM."""
+    available = available_memory_gib()
+    if available < MEMORY_FLOOR_GIB:
+        raise LockError(f'refusing to start: {available:.1f} GiB available, floor is '
+                        f'{MEMORY_FLOOR_GIB:.1f} GiB (shared server restart risk)')
+    print(f'memory guard ok: {available:.1f} GiB available')
+
+
+def start_stack():
+    stage(load_registry())
+    seed()
+    compose('up', '-d')
+    if not wait_map():
+        raise LockError('map server did not become ready')
+
+
+def login_probe(timeout=120):
+    """Wait until the auth and data ports accept TCP connections.
+
+    This is a stand-in for a real login. Replace this function with a client login check when one
+    can run headless; lock acquire only depends on its true/false result.
+    """
+    deadline = time.time() + timeout
+    pending = {AUTH_PORT, DATA_PORT}
+    while pending and time.time() < deadline:
+        for port in sorted(pending):
+            try:
+                socket.create_connection((LOCK_HOST, port), timeout=3).close()
+                pending.discard(port)
+            except OSError:
+                pass
+        if pending:
+            time.sleep(2)
+    return not pending
+
+
+def stop_stack():
+    compose('stop', check=False)
+
+
+def lock_acquire(args):
+    owner = args.owner
+    lease_acquire(owner, args.ttl, args.wait_timeout, args.note)
+    try:
+        before = restart_count()
+        memory_guard()
+        began = time.time()
+        start_stack()
+        if not login_probe():
+            raise LockError('login probe failed: auth/data ports did not accept connections')
+        print(f'lock server start seconds: {time.time() - began:.1f}')
+        after = restart_count()
+        if before is not None and after is not None and after > before:
+            raise LockError(f'{SHARED_MAP} RestartCount rose {before} -> {after}: '
+                            'starting the lock server pushed the shared server into OOM')
+    except BaseException:
+        # A half-started stack must not hold memory or the lease after a failed acquire.
+        stop_stack()
+        lease_release(owner)
+        raise
+    print(f'{LOCK_RESOURCE} held by {owner}')
+
+
+def table_checksum():
+    """Hash CHECKSUM TABLE output over CHECKSUM_TABLES. It is canonical for the row contents."""
+    out = private_sql('CHECKSUM TABLE ' + ', '.join(CHECKSUM_TABLES) + ';', capture=True).stdout
+    rows = sorted(line.split('\t') for line in out.splitlines()
+                  if '\t' in line and not line.startswith('Table\t'))
+    if not rows:
+        raise LockError('CHECKSUM TABLE returned no rows')
+    return hashlib.sha256(json.dumps(rows).encode()).hexdigest()
+
+
+def file_sha256(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def write_private(path, text):
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, 'w') as handle:
+        handle.write(text)
+    os.chmod(path, 0o600)
+
+
+def baseline_files():
+    return BASELINE_DIR / 'xidb.sql', BASELINE_DIR / 'baseline.sha256', BASELINE_DIR / 'baseline.tables.json'
+
+
+def lock_baseline(args):
+    """Dump the seeded private database once and record its checksums. Keep the files out of Git."""
+    dump, sha_file, tables_file = baseline_files()
+    if dump.exists() and not args.force:
+        raise LockError(f'{dump} exists; use --force to replace the baseline')
+    BASELINE_DIR.mkdir(parents=True, exist_ok=True)
+    BASELINE_DIR.chmod(0o700)
+    with dump.open('w') as out:
+        run_cmd(['docker', 'exec', f'{PROJECT}-database-1', 'sh', '-c',
+                 'mariadb-dump -uroot -p"$MARIADB_ROOT_PASSWORD" --single-transaction xidb'],
+                stdout=out, check=True)
+    dump.chmod(0o600)
+    write_private(sha_file, f'{file_sha256(dump)}  {dump.name}\n')
+    write_private(tables_file, json.dumps({'tables': CHECKSUM_TABLES, 'checksum': table_checksum()}) + '\n')
+    print(f'baseline written to {BASELINE_DIR}')
+
+
+def database_present():
+    return run_cmd(['docker', 'volume', 'inspect', f'{PROJECT}_database'],
+                   capture_output=True).returncode == 0
+
+
+def restore_baseline():
+    """Replace xidb with the baseline dump and verify the table checksum against the recorded value."""
+    dump, sha_file, tables_file = baseline_files()
+    if not (dump.exists() and sha_file.exists() and tables_file.exists()):
+        raise LockError(f'no baseline in {BASELINE_DIR}; run `lock baseline` first')
+    if sha_file.read_text().split()[0] != file_sha256(dump):
+        raise LockError('baseline dump sha256 does not match baseline.sha256')
+    # Writers must be down: the map server flushes character data on shutdown and on a timer.
+    compose('stop', *GAME_SERVICES, check=False)
+    compose('up', '-d', 'database')
+    wait_healthy(f'{PROJECT}-database-1')
+    root = PRIVATE_MARIADB[:-1] + [PRIVATE_MARIADB[-1].removesuffix(' xidb')]
+    run_cmd(root, input='DROP DATABASE IF EXISTS xidb; CREATE DATABASE xidb;', check=True)
+    with dump.open() as source:
+        run_cmd(PRIVATE_MARIADB, stdin=source, check=True)
+    expected = json.loads(tables_file.read_text())['checksum']
+    actual = table_checksum()
+    if actual != expected:
+        raise LockError(f'baseline checksum mismatch after restore: {actual} != {expected}')
+    print('database restored to baseline; checksum verified')
+
+
+def clear_overlays():
+    """Remove staged overlays so the next start stages the registry baseline again."""
+    shutil.rmtree(STAGE / 'overlays', ignore_errors=True)
+    (STAGE / 'overlays.compose.yaml').unlink(missing_ok=True)
+
+
+def lock_release(args):
+    """Reset, stop, release. Safe to run after a failed acquire or when nothing started.
+
+    A failed reset keeps the lease held: the next holder must not inherit a dirty database.
+    The !addtime offset is process state in the map server, not a database row, so stopping the
+    stack clears it; the stop below is therefore required, not optional.
+    """
+    failure = None
+    if database_present():
+        try:
+            restore_baseline()
+        except (LockError, subprocess.CalledProcessError) as error:
+            failure = error
+    else:
+        print('no private database; nothing to reset')
+    clear_overlays()
+    stop_stack()
+    if failure is not None:
+        print(f'lock release failed, lease {LOCK_RESOURCE} kept: {failure}', file=sys.stderr)
+        raise LockError(1)
+    if not lease_release(args.owner):
+        print(f'{LOCK_RESOURCE} was not held by {args.owner}')
+    print('lock server released')
+
+
+def lock_status(args):
+    lease_cli('list')
+    compose('ps', check=False)
+    dump, _, _ = baseline_files()
+    print(f'baseline: {"present" if dump.exists() else "missing"} ({BASELINE_DIR})')
+
+
+def add_lock_parser(sub):
+    lock = sub.add_parser('lock', help='lease-bound lifecycle of the exclusive lock server')
+    group = lock.add_subparsers(dest='lock_command', required=True)
+    default_owner = os.environ.get('BEADS_ACTOR')
+
+    def owned(p):
+        p.add_argument('--owner', default=default_owner, required=default_owner is None)
+
+    acquire = group.add_parser('acquire', help='take the lease, guard memory, start, probe login')
+    owned(acquire)
+    acquire.add_argument('--ttl', default='2h')
+    acquire.add_argument('--wait-timeout', default='1h')
+    acquire.add_argument('--note', default='')
+    acquire.set_defaults(func=lock_acquire)
+    release = group.add_parser('release', help='reset the database to baseline, stop, release')
+    owned(release)
+    release.set_defaults(func=lock_release)
+    baseline = group.add_parser('baseline', help='record the baseline dump from the seeded database')
+    baseline.add_argument('--force', action='store_true')
+    baseline.set_defaults(func=lock_baseline)
+    group.add_parser('status').set_defaults(func=lock_status)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest='command', required=True)
@@ -289,6 +570,7 @@ def main():
     sql = sub.add_parser('sql', help='run SQL on the private database only')
     sql.add_argument('statement')
     sql.set_defaults(func=lambda a: private_sql(a.statement))
+    add_lock_parser(sub)
     args = parser.parse_args()
     args.func(args)
 
