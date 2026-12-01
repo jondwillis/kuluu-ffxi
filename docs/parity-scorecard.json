@@ -15493,9 +15493,9 @@
    "scenario": "/assistj and /assiste sender echo 'Name(J) : text' and 'Name(E) : text'",
    "status": "missing",
    "bead": "kuluu-next-1yjl.46",
-   "evidence": "docs/two-client-social-paired-observations-20261128.json case assist; frames artifacts/survey-8409-e/cases/assistj-ref, assiste-ref, assistj-k, assiste-k (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
+   "evidence": "docs/social-leftovers-paired-observations-20261201.json observations.assist_je_sender; frames artifacts/survey-c8a2/wt/ref/r_a1, r_a2, kuluu/k_a1, k_a4 (ref 4cb22de baseline, Kuluu 22d82199, 2026-12-01); earlier: docs/two-client-social-paired-observations-20261128.json case assist; frames artifacts/survey-8409-e/cases/assistj-ref, assiste-ref, assistj-k, assiste-k (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
    "identity": "november",
-   "reason": "Reference echoes in log modes 219 and 221. Kuluu prints 'not supported yet' and sends nothing. Delivery and moderation notices are unobserved (kuluu-next-1yjl.35).",
+   "reason": "Re-trial 2026-12-01: reference prints the J line (mode 219) and the cyan E line (mode 221). Kuluu 22d82199 prints nothing and sends nothing (2026-11-28 Kuluu printed 'not supported yet'). Delivery and moderation notices are unobserved (kuluu-next-1yjl.35).",
    "reason_class": "needs-fix"
   },
   {

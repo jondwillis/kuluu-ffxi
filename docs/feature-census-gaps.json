@@ -2904,7 +2904,8 @@
     "kuluu_state": "partial: switches only",
     "provider": "reachable-with-staging",
     "client_contract": "LSB 0x0B7 thumbs/warn/mute rules; chat types 34/35.",
-    "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "stays open: sender side observed, receiver and warnings need a second reference client (docs/social-leftovers-paired-observations-20261201.json)"
    },
    "evidence": "Rows '/assistj with no argument' and '/assiste ...' (matched) cover readback only."
   },
@@ -3698,7 +3699,8 @@
     "kuluu_state": "partial: config_pages.rs maps to Switch::PartyStatusIcons; panel missing",
     "provider": "reachable",
     "client_contract": "Party Icon Display is option 194, ON=1. It is read by the party-list draw routine 0x10229950, which also checks Icon Type (option 0x99 bit 2), and by a slash handler at 0x1007eae0. Timer Display is option 195. The 2026-11-29 paired trial in the Bead shows a lower-left selected-member status panel that toggles with the option.",
-    "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "stays open: not attempted (docs/social-leftovers-paired-observations-20261201.json)"
    },
    "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case party-icon-display: toggle lines matched; the visible ON/OFF effect was not located in the reference frames although xi.game.party_icons holds member effect ids. Paired direct Config ON/OFF/ON observation and Kuluu missing panel recorded in kuluu-next-vxne.20; expiry and target switching remain open.",
    "scorecard_rows": [
@@ -5658,7 +5660,8 @@
     "kuluu_state": "partial: party_menu.rs Request rows",
     "provider": "reachable-with-staging",
     "client_contract": "Client strings '/partyrequestcmd add|remove %s'; request list lives on recipient client (LSB comment); history/clear client-side.",
-    "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "stays open: sender line observed, receiver, accept and clear unobserved (docs/social-leftovers-paired-observations-20261201.json)"
    }
   },
   {
@@ -8648,7 +8651,8 @@
     "kuluu_state": "partial",
     "provider": "reachable",
     "client_contract": "Server relays motionmes to in-range; motion client-side.",
-    "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "stays open: not attempted (docs/social-leftovers-paired-observations-20261201.json)"
    },
    "scorecard_rows": [
     "communication: /angry: sampled own and observer motion",
