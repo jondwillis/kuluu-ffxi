@@ -8025,6 +8025,24 @@
   },
   {
    "family": "lobby",
+   "scenario": "Title flyover: normal selector advances from base to the first expansion group",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.9",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/reference-motion.jsonl, kuluu-batch1.log, route-inventory.json",
+   "reason": "The reference advanced from mov5 in zone 106 to ex1c in zone 130. Kuluu advanced from mov7 in zone 126 to ex1c in zone 130.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character selection: falcons follow their flight paths and flap",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.9",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/falcon329/draw0.log, draw1.log, reference-falcons.json, kuluu-particles.jsonl and kuluu-trace2.log",
+   "reason": "Both clients rendered independently moving roster falcons with changing wing poses. The reference draw trace and Kuluu particle samples captured the movement.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
    "scenario": "Title flyover: camera routes and scheduled cuts in zone 4",
    "status": "matched",
    "bead": "kuluu-next-f6s0.32.8",
