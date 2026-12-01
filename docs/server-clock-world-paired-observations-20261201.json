@@ -1,0 +1,840 @@
+{
+ "title": "Server-clock world render paired observations (Selbina natural-clock cycle, sun anchors, sky colour)",
+ "session": "survey-d4e1",
+ "worker": "survey-d4e1-w7",
+ "date_utc": "2026-12-01",
+ "mode": "survey; no source/scorecard edits, no commit",
+ "identities": {
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "FFXiMain.dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+   "profile": "scripts/run-reference.py baseline, --window 1280x720, control port 54310",
+   "character": "Surveytwor (char 11, account sv2ref1114)"
+  },
+  "kuluu": {
+   "executable": "target/debug/kuluu",
+   "sha256": "c1cb93a11eff382cd07ce979d4469b13c075893605c606c0687f0aed2eb6d9be",
+   "build": "mtime 2026-12-01 12:56 local from the main worktree; commit 1c3b5731 is an ancestor of HEAD (git merge-base --is-ancestor) and HEAD at 12:56 was past 54adfbea; binary contains sync_zone_celestial. No build-info file binds hash to commit, so provenance is mtime+ancestry, not hash-bound.",
+   "launch": "scripts/run-client.py --graphics-profile saved, HOME=artifacts/survey-d4e1/w7/kul/home (graphics.json copied from artifacts/45l-r12/nat-n1: Minimum, Reference, 30 FPS, dynamic_lights Vanilla), FFXI_WINDOW_SIZE=1280x720, FFXI_TRACE_CELESTIAL=1, key-drive 54711",
+   "character": "Surveytwon (char 12, account sv2nat1114)"
+  },
+  "host": "MacBookPro.lan (macOS); trial server xi-trial natural clock, no !addtime used",
+  "clock": "Natural server clock only. Formula (now-1009810800)*25 mod 86400 matched the reference clock ticks (7.676 h both at 22:59:13Z). No !addtime/!setweather run; server-clock lease taken then released unused."
+ },
+ "scenario": {
+  "zone": "Selbina (248)",
+  "position": "(46, 1.04, -47.5) both characters (ref char walked to x=47.2 by an early numpad4/numpad8 test)",
+  "weather": "zone weather not read back; sky visually clear/cloud, no precipitation; Kuluu DAT sets suny/clod/mist/fine",
+  "moon": "HUD both clients read '(I-10)' next to the moon icon throughout, same text on both",
+  "camera_final": {
+   "ref_eye_ffxi": [
+    50.45,
+    -0.195,
+    -47.64
+   ],
+   "ref_pitch_deg": -1.7,
+   "ref_bearing_deg": 177.6,
+   "kul_eye_ffxi": [
+    50.0,
+    -0.098,
+    -47.44
+   ],
+   "kul_pitch_deg": 0.0,
+   "kul_bearing_deg": 179.5,
+   "note": "FFXI axes (x, y-down, z); bearing atan2(z,x), 180 = -X (west). Earlier samples s000-s016 (Vana 07:56-15:56) used pitch +17 with camera pulled to the characters; u000-u001 had Kuluu at (42.8,-35.6) with a close chase camera; valid matched-camera series is u002 (17:56) to u019 (02:25)."
+  },
+  "interfaces": "Reference camera/sun read via xi.memory (camera eye [[0x10457AAC]+0x50]+0x44, env sun anchor [0x1065DCBC]+0x34, clock [0x1065DCD0] ticks) - read-only; Kuluu via key-drive world_input camera.view_translation and FFXI_TRACE_CELESTIAL Sun billboard origin. GM !pos for Kuluu issued from the reference GM character because the Kuluu key-drive cannot type '!'."
+ },
+ "artifacts": {
+  "frames_ref": "artifacts/survey-d4e1/w7/ref/{s000-s016,u000-u019}.jpg (1280x720)",
+  "frames_kuluu": "artifacts/survey-d4e1/w7/kul/ (same tags)",
+  "samples": "artifacts/survey-d4e1/w7/samples.jsonl (note: tag s000 appears twice; the first record's frame was overwritten)",
+  "note": "artifacts/ is gitignored; frames are local to the MacBookPro worktree."
+ },
+ "targets": {
+  "1_fk50.70_selbina_afternoon_sun": {
+   "bead": "kuluu-next-fk50.70",
+   "scenario": "Selbina dock, facing west, sun anchor vs camera, Vana 16:00-16:30",
+   "coverage": "PARTIAL on the exact window: 16:00-16:30 (23:19:12Z-23:20:24Z) was missed while re-aiming the camera; samples bracket it at 15:56 (s016) and 16:48 (s000 dup), 16:51, 16:56 and continue each half hour to 02:25. The next natural 16:00 is 00:16:48Z.",
+   "reference_observation": "Reference sun anchor = camera_eye + 1000*S exactly (distance 1000.0 in all 38 samples); reference direction-implied hour equals its clock hour to 0.0005 h.",
+   "kuluu_observation": "Kuluu Sun billboard origin relative to the camera eye is at distance 1000.0 in all samples; direction-implied hour tracks the reference clock with max |error| 0.15 deg over 38 samples (error is log-vs-sample timing skew of ~1-2 s at 0.104 deg/s).",
+   "anchor_table": [
+    {
+     "tag": "s000",
+     "utc": "22:59:50",
+     "ref_clock_h": 7.9336,
+     "ref_dir_h": 7.9337,
+     "ref_dist": 1000.0,
+     "kul_dir_h": 7.9473,
+     "kul_dist": 1000.0,
+     "ref_clock_at_kul_log_h": 7.9491,
+     "dir_err_deg": -0.03
+    },
+    {
+     "tag": "s001",
+     "utc": "23:01:02",
+     "ref_clock_h": 8.4256,
+     "ref_dir_h": 8.4257,
+     "ref_dist": 1000.0,
+     "kul_dir_h": 8.4472,
+     "kul_dist": 1000.0,
+     "ref_clock_at_kul_log_h": 8.4409,
+     "dir_err_deg": 0.09
+    },
+    {
+     "tag": "s002",
+     "utc": "23:02:14",
+     "ref_clock_h": 8.9333,
+     "ref_dir_h": 8.9334,
+     "ref_dist": 1000.0,
+     "kul_dir_h": 8.9475,
+     "kul_dist": 1000.0,
+     "ref_clock_at_kul_log_h": 8.949,
+     "dir_err_deg": -0.02
+    },
+    {
+     "tag": "s003",
+     "utc": "23:03:26",
+     "ref_clock_h": 9.4269,
+     "ref_dir_h": 9.427,
+     "ref_dist": 1000.0,
+     "kul_dir_h": 9.4474,
+     "kul_dist": 1000.0,
+     "ref_clock_at_kul_log_h": 9.4426,
+     "dir_err_deg": 0.07
+    },
+    {
+     "tag": "s004",
+     "utc": "23:04:38",
+     "ref_clock_h": 9.9253,
+     "ref_dir_h": 9.9253,
+     "ref_dist": 1000.0,
+     "kul_dir_h": 9.948,
+     "kul_dist": 1000.0,
+     "ref_clock_at_kul_log_h": 9.9415,
+     "dir_err_deg": 0.1
+    },
+    {
+     "tag": "s005",
+     "utc": "23:05:50",
+     "ref_clock_h": 10.4356,
+     "ref_dir_h": 10.4356,
+     "ref_dist": 1000.0,
+     "kul_dir_h": 10.448,
+     "kul_dist": 1000.0,
+     "ref_clock_at_kul_log_h": 10.4517,
+     "dir_err_deg": -0.06
+    },
+    {
+     "tag": "s006",
+     "utc": "23:07:02",
+     "ref_clock_h": 10.9272,
+     "ref_dir_h": 10.9273,
+     "ref_dist": 1000.0,
+     "kul_dir_h": 10.9489,
+     "kul_dist": 1000.0,
+     "ref_clock_at_kul_log_h": 10.9443,
+     "dir_err_deg": 0.07
+    },
+    {
+     "tag": "s007",
+     "utc": "23:08:14",
+     "ref_clock_h": 11.4258,
+     "ref_dir_h": 11.4259,
+     "ref_dist": 1000.0,
+     "kul_dir_h": 11.4485,
+     "kul_dist": 1000.0,
+     "ref_clock_at_kul_log_h": 11.4425,
+     "dir_err_deg": 0.09
+    },
+    {
+     "tag": "s008",
+     "utc": "23:09:26",
+     "ref_clock_h": 11.9258,
+     "ref_dir_h": 11.9258,
+     "ref_dist": 1000.0,
+     "kul_dir_h": 11.9478,
+     "kul_dist": 1000.0,
+     "ref_clock_at_kul_log_h": 11.9418,
+     "dir_err_deg": 0.09
+    },
+    {
+     "tag": "s009",
+     "utc": "23:10:38",
+     "ref_clock_h": 12.4342,
+     "ref_dir_h": 12.4342,
+     "ref_dist": 1000.0,
+     "kul_dir_h": 12.448,
+     "kul_dist": 1000.0,
+     "ref_clock_at_kul_log_h": 12.4504,
+     "dir_err_deg": -0.04
+    },
+    {
+     "tag": "s010",
+     "utc": "23:11:50",
+     "ref_clock_h": 12.9344,
+     "ref_dir_h": 12.9344,
+     "ref_dist": 1000.0,
+     "kul_dir_h": 12.9476,
+     "kul_dist": 1000.0,
+     "ref_clock_at_kul_log_h": 12.9502,
+     "dir_err_deg": -0.04
+    },
+    {
+     "tag": "s011",
+     "utc": "23:13:02",
+     "ref_clock_h": 13.4242,
+     "ref_dir_h": 13.4241,
+     "ref_dist": 1000.0,
+     "kul_dir_h": 13.4483,
+     "kul_dist": 1000.0,
+     "ref_clock_at_kul_log_h": 13.4407,
+     "dir_err_deg": 0.11
+    },
+    {
+     "tag": "s012",
+     "utc": "23:14:14",
+     "ref_clock_h": 13.9233,
+     "ref_dir_h": 13.9233,
+     "ref_dist": 1000.0,
+     "kul_dir_h": 13.9482,
+     "kul_dist": 1000.0,
+     "ref_clock_at_kul_log_h": 13.9397,
+     "dir_err_deg": 0.13
+    },
+    {
+     "tag": "s013",
+     "utc": "23:15:26",
+     "ref_clock_h": 14.4369,
+     "ref_dir_h": 14.4369,
+     "ref_dist": 1000.0,
+     "kul_dir_h": 14.4484,
+     "kul_dist": 1000.0,
+     "ref_clock_at_kul_log_h": 14.4535,
+     "dir_err_deg": -0.08
+    },
+    {
+     "tag": "s014",
+     "utc": "23:16:38",
+     "ref_clock_h": 14.9275,
+     "ref_dir_h": 14.9274,
+     "ref_dist": 1000.0,
+     "kul_dir_h": 14.9482,
+     "kul_dist": 1000.0,
+     "ref_clock_at_kul_log_h": 14.9439,
+     "dir_err_deg": 0.06
+    },
+    {
+     "tag": "s015",
+     "utc": "23:17:50",
+     "ref_clock_h": 15.4242,
+     "ref_dir_h": 15.4241,
+     "ref_dist": 1000.0,
+     "kul_dir_h": 15.4514,
+     "kul_dist": 1000.0,
+     "ref_clock_at_kul_log_h": 15.4438,
+     "dir_err_deg": 0.11
+    },
+    {
+     "tag": "s016",
+     "utc": "23:19:02",
+     "ref_clock_h": 15.935,
+     "ref_dir_h": 15.9349,
+     "ref_dist": 1000.0,
+     "kul_dir_h": 15.9479,
+     "kul_dist": 1000.0,
+     "ref_clock_at_kul_log_h": 15.9511,
+     "dir_err_deg": -0.05
+    },
+    {
+     "tag": "s000",
+     "utc": "23:21:07",
+     "ref_clock_h": 16.8014,
+     "ref_dir_h": 16.8012,
+     "ref_dist": 1000.0,
+     "kul_dir_h": 16.8168,
+     "kul_dist": 1000.0,
+     "ref_clock_at_kul_log_h": 16.818,
+     "dir_err_deg": -0.02
+    },
+    {
+     "tag": "s000",
+     "utc": "23:21:15",
+     "ref_clock_h": 16.8511,
+     "ref_dir_h": 16.851,
+     "ref_dist": 1000.0,
+     "kul_dir_h": 16.8663,
+     "kul_dist": 1000.0,
+     "ref_clock_at_kul_log_h": 16.8675,
+     "dir_err_deg": -0.02
+    },
+    {
+     "tag": "u000",
+     "utc": "23:21:26",
+     "ref_clock_h": 16.9344,
+     "ref_dir_h": 16.9343,
+     "ref_dist": 1000.0,
+     "kul_dir_h": 16.9434,
+     "kul_dist": 1000.0,
+     "ref_clock_at_kul_log_h": 16.9505,
+     "dir_err_deg": -0.11
+    },
+    {
+     "tag": "u001",
+     "utc": "23:22:38",
+     "ref_clock_h": 17.4353,
+     "ref_dir_h": 17.4351,
+     "ref_dist": 1000.0,
+     "kul_dir_h": 17.443,
+     "kul_dist": 1000.0,
+     "ref_clock_at_kul_log_h": 17.4509,
+     "dir_err_deg": -0.12
+    },
+    {
+     "tag": "u002",
+     "utc": "23:23:50",
+     "ref_clock_h": 17.9347,
+     "ref_dir_h": 17.9345,
+     "ref_dist": 1000.0,
+     "kul_dir_h": 17.9435,
+     "kul_dist": 1000.0,
+     "ref_clock_at_kul_log_h": 17.951,
+     "dir_err_deg": -0.11
+    },
+    {
+     "tag": "u003",
+     "utc": "23:25:02",
+     "ref_clock_h": 18.4356,
+     "ref_dir_h": 18.4354,
+     "ref_dist": 1000.0,
+     "kul_dir_h": 18.4437,
+     "kul_dist": 1000.0,
+     "ref_clock_at_kul_log_h": 18.452,
+     "dir_err_deg": -0.13
+    },
+    {
+     "tag": "u004",
+     "utc": "23:26:14",
+     "ref_clock_h": 18.9236,
+     "ref_dir_h": 18.9234,
+     "ref_dist": 1000.0,
+     "kul_dir_h": 18.9434,
+     "kul_dist": 1000.0,
+     "ref_clock_at_kul_log_h": 18.9398,
+     "dir_err_deg": 0.05
+    },
+    {
+     "tag": "u005",
+     "utc": "23:27:26",
+     "ref_clock_h": 19.4369,
+     "ref_dir_h": 19.4367,
+     "ref_dist": 1000.0,
+     "kul_dir_h": 19.443,
+     "kul_dist": 1000.0,
+     "ref_clock_at_kul_log_h": 19.4527,
+     "dir_err_deg": -0.15
+    },
+    {
+     "tag": "u006",
+     "utc": "23:28:38",
+     "ref_clock_h": 19.9358,
+     "ref_dir_h": 19.9356,
+     "ref_dist": 1000.0,
+     "kul_dir_h": 19.9429,
+     "kul_dist": 1000.0,
+     "ref_clock_at_kul_log_h": 19.9515,
+     "dir_err_deg": -0.13
+    },
+    {
+     "tag": "u007",
+     "utc": "23:29:50",
+     "ref_clock_h": 20.4272,
+     "ref_dir_h": 20.427,
+     "ref_dist": 1000.0,
+     "kul_dir_h": 20.4431,
+     "kul_dist": 1000.0,
+     "ref_clock_at_kul_log_h": 20.443,
+     "dir_err_deg": 0.0
+    },
+    {
+     "tag": "u008",
+     "utc": "23:31:02",
+     "ref_clock_h": 20.9353,
+     "ref_dir_h": 20.935,
+     "ref_dist": 1000.0,
+     "kul_dir_h": 20.9433,
+     "kul_dist": 1000.0,
+     "ref_clock_at_kul_log_h": 20.9514,
+     "dir_err_deg": -0.12
+    },
+    {
+     "tag": "u009",
+     "utc": "23:32:14",
+     "ref_clock_h": 21.4356,
+     "ref_dir_h": 21.4353,
+     "ref_dist": 1000.0,
+     "kul_dir_h": 21.443,
+     "kul_dist": 1000.0,
+     "ref_clock_at_kul_log_h": 21.4513,
+     "dir_err_deg": -0.13
+    },
+    {
+     "tag": "u010",
+     "utc": "23:33:26",
+     "ref_clock_h": 21.9272,
+     "ref_dir_h": 21.9269,
+     "ref_dist": 1000.0,
+     "kul_dir_h": 21.9429,
+     "kul_dist": 1000.0,
+     "ref_clock_at_kul_log_h": 21.9429,
+     "dir_err_deg": -0.0
+    },
+    {
+     "tag": "u011",
+     "utc": "23:34:38",
+     "ref_clock_h": 22.4272,
+     "ref_dir_h": 22.4269,
+     "ref_dist": 1000.0,
+     "kul_dir_h": 22.4428,
+     "kul_dist": 1000.0,
+     "ref_clock_at_kul_log_h": 22.4428,
+     "dir_err_deg": -0.0
+    },
+    {
+     "tag": "u012",
+     "utc": "23:35:50",
+     "ref_clock_h": 22.9267,
+     "ref_dir_h": 22.9263,
+     "ref_dist": 1000.0,
+     "kul_dir_h": 22.9429,
+     "kul_dist": 1000.0,
+     "ref_clock_at_kul_log_h": 22.9424,
+     "dir_err_deg": 0.01
+    },
+    {
+     "tag": "u013",
+     "utc": "23:37:02",
+     "ref_clock_h": 23.4264,
+     "ref_dir_h": 23.4261,
+     "ref_dist": 1000.0,
+     "kul_dir_h": 23.443,
+     "kul_dist": 1000.0,
+     "ref_clock_at_kul_log_h": 23.4422,
+     "dir_err_deg": 0.01
+    },
+    {
+     "tag": "u014",
+     "utc": "23:38:14",
+     "ref_clock_h": 23.9264,
+     "ref_dir_h": 23.926,
+     "ref_dist": 1000.0,
+     "kul_dir_h": 23.9432,
+     "kul_dist": 1000.0,
+     "ref_clock_at_kul_log_h": 23.9425,
+     "dir_err_deg": 0.01
+    },
+    {
+     "tag": "u015",
+     "utc": "23:39:26",
+     "ref_clock_h": 0.4261,
+     "ref_dir_h": 0.4265,
+     "ref_dist": 1000.0,
+     "kul_dir_h": 0.4427,
+     "kul_dist": 1000.0,
+     "ref_clock_at_kul_log_h": 0.4417,
+     "dir_err_deg": 0.02
+    },
+    {
+     "tag": "u016",
+     "utc": "23:40:38",
+     "ref_clock_h": 0.9269,
+     "ref_dir_h": 0.9273,
+     "ref_dist": 1000.0,
+     "kul_dir_h": 0.9432,
+     "kul_dist": 1000.0,
+     "ref_clock_at_kul_log_h": 0.943,
+     "dir_err_deg": 0.0
+    },
+    {
+     "tag": "u017",
+     "utc": "23:41:50",
+     "ref_clock_h": 1.4247,
+     "ref_dir_h": 1.425,
+     "ref_dist": 1000.0,
+     "kul_dir_h": 1.445,
+     "kul_dist": 1000.0,
+     "ref_clock_at_kul_log_h": 1.4425,
+     "dir_err_deg": 0.04
+    },
+    {
+     "tag": "u018",
+     "utc": "23:43:02",
+     "ref_clock_h": 1.9364,
+     "ref_dir_h": 1.9367,
+     "ref_dist": 1000.0,
+     "kul_dir_h": 1.943,
+     "kul_dist": 1000.0,
+     "ref_clock_at_kul_log_h": 1.9522,
+     "dir_err_deg": -0.14
+    },
+    {
+     "tag": "u019",
+     "utc": "23:44:14",
+     "ref_clock_h": 2.4269,
+     "ref_dir_h": 2.4272,
+     "ref_dist": 1000.0,
+     "kul_dir_h": 2.4429,
+     "kul_dist": 1000.0,
+     "ref_clock_at_kul_log_h": 2.4427,
+     "dir_err_deg": 0.0
+    }
+   ],
+   "screen_position": "NOT compared in pixels: the two clients render with different effective view FOV/zoom (see finding fov_difference), the player model and rigging cover the 16:00 sun, and reference glow is faint at that hour. Sun disc was not visible unobstructed in any frame.",
+   "proposed_row": {
+    "family": "world-render",
+    "scenario": "Sun disk position matches the reference at the same Vana'diel time (Selbina, west, afternoon)",
+    "status": "matched (world anchor direction and distance only)",
+    "reason_class": null,
+    "reason": "Kuluu sun anchor direction matches the reference within 0.15 deg and 1000 yalm distance from 08:00 through 02:25 incl. 15:56 and 16:48-17:56; screen-pixel position remains unverified until the FOV difference is resolved, so the parent may prefer to keep it unverified.",
+    "owner_bead": "kuluu-next-fk50.70"
+   }
+  },
+  "2_lens_flare_sun_disk": {
+   "bead": "kuluu-next-67jg (related)",
+   "status": "NOT OBSERVED",
+   "reason": "Sun never visible and unobstructed on screen with the matched camera; the 16:00-16:30 window was spent aligning cameras. No flare element, visibility or occlusion comparison made. Incidental: at 17:26-18:26 Kuluu draws a starburst glow on a pier lamp head (frame kul/u003.jpg) that the reference frame (ref/u003.jpg) does not show at that lamp; unverified whether it is the flare or lamp light.",
+   "next": "Second natural 16:00 window (00:16:48Z, sun at 30 deg elevation west): raise both cameras so the sun is within the reference's narrower FOV, take one frame per 36 s, and shift the camera so the sun passes behind the pier posts for occlusion."
+  },
+  "3_fk50.15.2_day_night_cycle": {
+   "bead": "kuluu-next-fk50.15.2",
+   "coverage": "Half-hourly frames in both clients over Vana 07:56-15:56 (poor camera) and 16:56-02:25 (matched camera). Dawn (04:00-08:00) not covered with matched camera; 02:25-07:56 not covered.",
+   "sky_sample": "mean RGB of frame region x440-840,y10-70 (1280x720), both clients, same time. Because the view FOV differs the region shows different sky elevations, so the numbers are indicative.",
+   "samples": [
+    {
+     "tag": "u002",
+     "vana": "17:56",
+     "ref": [
+      173,
+      114,
+      93
+     ],
+     "kul": [
+      133,
+      86,
+      90
+     ]
+    },
+    {
+     "tag": "u003",
+     "vana": "18:26",
+     "ref": [
+      156,
+      103,
+      90
+     ],
+     "kul": [
+      107,
+      70,
+      81
+     ]
+    },
+    {
+     "tag": "u004",
+     "vana": "18:55",
+     "ref": [
+      138,
+      97,
+      88
+     ],
+     "kul": [
+      88,
+      62,
+      73
+     ]
+    },
+    {
+     "tag": "u005",
+     "vana": "19:26",
+     "ref": [
+      120,
+      89,
+      87
+     ],
+     "kul": [
+      73,
+      55,
+      67
+     ]
+    },
+    {
+     "tag": "u006",
+     "vana": "19:56",
+     "ref": [
+      106,
+      81,
+      85
+     ],
+     "kul": [
+      63,
+      52,
+      64
+     ]
+    },
+    {
+     "tag": "u007",
+     "vana": "20:25",
+     "ref": [
+      96,
+      77,
+      86
+     ],
+     "kul": [
+      54,
+      47,
+      61
+     ]
+    },
+    {
+     "tag": "u008",
+     "vana": "20:56",
+     "ref": [
+      79,
+      66,
+      81
+     ],
+     "kul": [
+      42,
+      40,
+      56
+     ]
+    },
+    {
+     "tag": "u009",
+     "vana": "21:26",
+     "ref": [
+      75,
+      64,
+      79
+     ],
+     "kul": [
+      36,
+      35,
+      53
+     ]
+    },
+    {
+     "tag": "u010",
+     "vana": "21:55",
+     "ref": [
+      70,
+      61,
+      75
+     ],
+     "kul": [
+      34,
+      33,
+      50
+     ]
+    },
+    {
+     "tag": "u011",
+     "vana": "22:25",
+     "ref": [
+      67,
+      59,
+      71
+     ],
+     "kul": [
+      31,
+      31,
+      47
+     ]
+    },
+    {
+     "tag": "u012",
+     "vana": "22:55",
+     "ref": [
+      66,
+      58,
+      69
+     ],
+     "kul": [
+      28,
+      28,
+      42
+     ]
+    },
+    {
+     "tag": "u013",
+     "vana": "23:25",
+     "ref": [
+      59,
+      54,
+      64
+     ],
+     "kul": [
+      27,
+      27,
+      42
+     ]
+    },
+    {
+     "tag": "u014",
+     "vana": "23:55",
+     "ref": [
+      56,
+      51,
+      61
+     ],
+     "kul": [
+      24,
+      25,
+      39
+     ]
+    },
+    {
+     "tag": "u015",
+     "vana": "00:25",
+     "ref": [
+      54,
+      50,
+      57
+     ],
+     "kul": [
+      28,
+      28,
+      43
+     ]
+    },
+    {
+     "tag": "u016",
+     "vana": "00:55",
+     "ref": [
+      56,
+      52,
+      59
+     ],
+     "kul": [
+      31,
+      31,
+      45
+     ]
+    },
+    {
+     "tag": "u017",
+     "vana": "01:25",
+     "ref": [
+      64,
+      57,
+      63
+     ],
+     "kul": [
+      33,
+      33,
+      46
+     ]
+    },
+    {
+     "tag": "u018",
+     "vana": "01:56",
+     "ref": [
+      65,
+      59,
+      63
+     ],
+     "kul": [
+      36,
+      35,
+      48
+     ]
+    },
+    {
+     "tag": "u019",
+     "vana": "02:25",
+     "ref": [
+      70,
+      63,
+      66
+     ],
+     "kul": [
+      38,
+      37,
+      49
+     ]
+    }
+   ],
+   "observation": "Kuluu sky is darker than the reference at every sampled hour from 17:56 to 02:25: dusk (17:56) ref (173,114,93) vs Kuluu (133,86,90); 21:26 ref (75,64,79) vs (36,35,53); 23:55 ref (56,51,61) vs (24,25,39). Reference night sky/background reads about 1.5-2.3x brighter per channel. Visual: ref/u013.jpg vs kul/u013.jpg.",
+   "proposed_row": {
+    "family": "world-render",
+    "scenario": "Day/night full cycle: sky colours at every hour (17:56-02:25 evening to night)",
+    "status": "different",
+    "reason_class": "undecided",
+    "reason": "Kuluu sky is 1.3-2.3x darker than the reference at matched Vana'diel hours, but the view FOV differs, so the same region shows different sky heights; repeat with matched FOV before marking needs-fix.",
+    "owner_bead": "kuluu-next-fk50.15.2"
+   }
+  },
+  "4_f6s0.39.4_moon": {
+   "bead": "kuluu-next-f6s0.39.4",
+   "status": "NOT OBSERVED (moon never in matched frames)",
+   "phase_hud": "HUD moon text '(I-10)' in both clients (identical); the moon is opposite the sun and enters a west-facing pitch-0 view only at about 04:30-06:00 Vana, after the capture stopped at 02:25.",
+   "moon_anchor": "Reference moon anchor = camera_eye - 900*S (900 yalm), Kuluu Moon billboard origin at 900 yalm from the eye in log; direction agreement not tabulated separately but the moon is exactly opposite the sun in both.",
+   "phases_reachable": "Only the current phase is reachable on the natural clock; other phases need !addtime day jumps (84-day cycle, 57.6 min per Vana day). Not run: see clock_decision.",
+   "proposed_row": null
+  },
+  "5_fk50.15.1_timed_actor_or_prop": {
+   "bead": "kuluu-next-fk50.15.1",
+   "candidate": "Selbina ferry (the Mhaura ship at the dock): the Selbina zone hands out arrival text 'The ship to Mhaura is here and ready to board' (NPC Humilitie) on a Vana'diel schedule; LSB zone Lua is used only as a locator (departure hours %8).",
+   "observation": "Reference chat showed three announcements during the run (chat seq 15, 23, 29). Frames show the large ship in Kuluu at 23:25 Vana (kul/u003.jpg, u013.jpg) while the reference frames at the same hours show less of it because of the narrower FOV. No before/during/after boundary timing was extracted.",
+   "status": "NOT COMPLETED",
+   "next": "Pick the dock camera that frames the berth in both clients, capture per Vana minute around 07:00/08:00 and 15:00/16:00 and note ship presence, plus reference chat timestamps."
+  },
+  "6_f6s0.28.6_sparks_unity": {
+   "bead": "kuluu-next-f6s0.28.6",
+   "status": "NOT STARTED",
+   "reason": "Time and the wrap-up request."
+  }
+ },
+ "findings": {
+  "fov_difference": {
+   "observation": "Same eye and bearing, ref frame is much more zoomed than Kuluu: character shoulder width 315 px (ref, 3.25 yalm) vs 205 px (Kuluu, 4.0 yalm) in 1280x720 frames; correcting for distance gives a Kuluu view about 1.25x wider (estimated reference vertical FOV about 47-48 deg vs Kuluu fov_deg 57.5). Not a calibrated measurement.",
+   "proposed_row": {
+    "family": "world-render",
+    "scenario": "Default 3D view FOV and zoom at zone-in",
+    "status": "different",
+    "reason_class": "undecided",
+    "reason": "Reference default view is about 1.25x narrower than Kuluu's 57.5 deg vertical FOV at the same eye; needs a calibrated check (known object width at known range) before needs-fix.",
+    "owner_bead": "new (propose)"
+   }
+  },
+  "camera_input_difference": "Reference up/down arrows pitch the camera in discrete ~15 deg steps for short holds; Kuluu 'up' pitches at ~128 deg/s with limits about -20.9..+17.9 deg. Reference numpad4/8 walk the character.",
+  "water_flat_colour": "Reference baseline water renders as flat cyan/teal planes at this spot in several frames and Kuluu renders darker teal; not evaluated."
+ },
+ "clock_decision": "No !addtime was run. A shift/restore jump cleared owned and foreign reference sessions on 2026-11-27 (kuluu-next-2vfn, docs/shared-clock-session-incident-20261127.json) and four foreign clients held leases during this run (survey-d4e1-w5, -w8, implement-cf72-w55, survey-41f6). Natural 57.6-minute Vana day was used for target 1 and 3; moon phases and the weekly reset are therefore left open.",
+ "fixture": {
+  "chars": [
+   11,
+   12
+  ],
+  "mutation": "position only (GM !pos from the reference GM); logout wrote pos/save fields",
+  "before_dump": "artifacts/survey-d4e1/w7/fixture/chars-before.sql.private",
+  "restore": "UPDATE of all non-key chars columns from the dump via scripts/fixture_restore_sql.py logic (binary-safe variant); never DELETE FROM chars",
+  "result": "PASS: exact rows restored (mariadb-dump of chars 11 and 12 equals the before dump line for line)"
+ },
+ "remaining_branches": [
+  "Exact 16:00-16:30 window frames in both (next natural 16:00 at 00:16:48Z, 01:14:24Z, ...) with raised cameras",
+  "Sun disc, lens flare elements and occlusion",
+  "Dawn 04:00-08:00 and 02:25-07:56 hours with matched camera; denser sunrise/sunset samples",
+  "Moon appearance and apparent size (04:30-06:00 Vana), other phases via !addtime under 2vfn constraints",
+  "Ship/ferry boundary timing; other clock-controlled props",
+  "Sparks/Unity weekly allowance",
+  "Calibrated FOV measurement"
+ ],
+ "proposed_beads": [
+  {
+   "title": "Measure and compare default 3D view FOV and zoom between Kuluu and the reference",
+   "design": "Owner: kuluu-render camera ViewFov/ChaseCamera (kuluu-render/src/camera.rs) and view_native input. Target plugin: existing camera plugin, baseline profile keeps the reference default focal. Contract: published default focal/FOV plus zoom range, read per frame. Ordering: set the focal before camera transform sync and projection extraction. Cleanup: restore baseline focal on zone change and profile exit. Profile: reference baseline stays default; enhanced FOV is a separate selection.",
+   "acceptance": "Reference focal measured with a known-size object at known range at zone-in; Kuluu default within the tolerance chosen beforehand; paired frames at pitch 0, bearing 180 show the Selbina pier posts at matching angular positions."
+  }
+ ]
+}

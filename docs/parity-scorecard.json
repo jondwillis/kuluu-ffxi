@@ -17727,9 +17727,9 @@
    "scenario": "Sun disk position matches the reference at the same Vana'diel time (Selbina, west, afternoon)",
    "status": "unverified",
    "bead": "kuluu-next-fk50.70",
-   "evidence": "docs/chocobo-fishing-visuals-paired-observations-20261128.json case sun-disk; artifacts/survey-8409-o/cases/sunW0, sunW1, k2/ksweep1.png; docs/sun-direction-observations-20261129.json; kuluu-next-fk50.70",
+   "evidence": "docs/chocobo-fishing-visuals-paired-observations-20261128.json case sun-disk; artifacts/survey-8409-o/cases/sunW0, sunW1, k2/ksweep1.png; docs/sun-direction-observations-20261129.json; kuluu-next-fk50.70 | docs/server-clock-world-paired-observations-20261201.json 1_fk50.70; frames artifacts/survey-d4e1/w7/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1 incl 1c3b5731, saved Minimum 30 FPS; chars 11/12 at Selbina dock facing west, natural clock, 2026-12-01 survey-d4e1-w7)",
    "identity": "november",
-   "reason": "The original screenshot interpretation is unsupported by later reference anchor measurements. The landed Kuluu check covered a different zone and time, so this exact Selbina afternoon comparison remains unverified. A source-proven Kuluu anchor trace is needed; see kuluu-next-fk50.70."
+   "reason": "The original screenshot interpretation is unsupported by later reference anchor measurements. The landed Kuluu check covered a different zone and time, so this exact Selbina afternoon comparison remains unverified. A source-proven Kuluu anchor trace is needed; see kuluu-next-fk50.70. 2026-12-01 w7: the sun anchor direction agrees within 0.15 deg and both use a 1000-yalm distance across Vana 15:56 and 16:48-17:56. Screen position is still not compared: the default view FOV differs (kuluu-next-fk50.90), and the player model covered the sun. Stays unverified until a calibrated-FOV frame pair inside 16:00-16:30 exists."
   },
   {
    "family": "world-render",
@@ -20762,6 +20762,16 @@
    "evidence": "docs/emote-chair-pointer-paired-observations-20261201.json gap 3-4; frames artifacts/survey-d4e1/w9/{ref,kul,sheets} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1, saved Reference Minimum 30 FPS; chars 9 Surveyref / 10 Surveynat, Northern San d'Oria, 2026-12-01 survey-d4e1-w9)",
    "identity": "november",
    "reason": "Both clients play the same gesture class in both views; timing and exact pose were not compared and stay with the motion Beads."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Default 3D view field of view at the same camera eye and bearing",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-fk50.90",
+   "identity": "november",
+   "evidence": "docs/server-clock-world-paired-observations-20261201.json fov_difference; frames artifacts/survey-d4e1/w7/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1 incl 1c3b5731, saved Minimum 30 FPS; chars 11/12 at Selbina dock facing west, natural clock, 2026-12-01 survey-d4e1-w7)",
+   "reason": "The reference frame is about 1.25x narrower (estimated vertical FOV 47-48 deg against Kuluu 57.5 deg), so fixed scenery is framed larger. The estimate is uncalibrated, and calibration is the Bead's first step."
   }
  ]
 }

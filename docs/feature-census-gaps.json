@@ -2339,7 +2339,7 @@
     "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "trial_pass": "2026-11-30 untouched: Stage char vars weekly_sparks_spent/weekly_accolades_spent, exact-cost buy, cost+1 refusal; skip reset."
    },
-   "evidence": "Official June 10, 2020 update (forum.square-enix.com/ffxi/threads/56924); Rolandienne frame shows only the initial allowance. Fresh Kuluu Unity exact-cap state and retained reference transaction are recorded on kuluu-next-f6s0.28.6; fresh reference menu and reset remain open. Live-settings-qualified nine-allowance refusal matches; list/card differs. Fresh exact-cap and weekly reset remain open. See kuluu-next-f6s0.28.6. Fresh live-settings-qualified exact-cap purchase matched; weekly reset remains open. See kuluu-next-f6s0.28.6. Isolated reset trial observed Kuluu online reset and reference offline-on-load reset in separate scenarios; paired live reset remains open. See kuluu-next-f6s0.28.6.",
+   "evidence": "Official June 10, 2020 update (forum.square-enix.com/ffxi/threads/56924); Rolandienne frame shows only the initial allowance. Fresh Kuluu Unity exact-cap state and retained reference transaction are recorded on kuluu-next-f6s0.28.6; fresh reference menu and reset remain open. Live-settings-qualified nine-allowance refusal matches; list/card differs. Fresh exact-cap and weekly reset remain open. See kuluu-next-f6s0.28.6. Fresh live-settings-qualified exact-cap purchase matched; weekly reset remains open. See kuluu-next-f6s0.28.6. Isolated reset trial observed Kuluu online reset and reference offline-on-load reset in separate scenarios; paired live reset remains open. See kuluu-next-f6s0.28.6. | w7 2026-12-01 not started.",
    "scorecard_rows": [
     "vendor: Unity accolades exchange refuses a 10-cost item with 9 weekly allowance",
     "vendor: Unity accolades exchange item list and selected-item card",
@@ -6625,7 +6625,8 @@
     "provider": "reachable",
     "client_contract": "Time-gated actors are server-driven: the client draws whatever presence and animation 8/9 the server's 0x00E updates carry. Kuluu maps 8/9 to the zone data's open/clos routines (and into/intc on arrival, marked inference) for the matching object (zone_doors.rs:33-46). Whether the streetlamps and moongates are door-type objects is not yet established.",
     "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
-   }
+   },
+   "evidence": "w7 2026-12-01: candidate Selbina-Mhaura ferry (the reference logged arrival announcements); no boundary timing extracted yet."
   },
   {
    "family": "world-render",
@@ -6646,7 +6647,7 @@
     "client_contract": "Sky, fog and ambient colours interpolate time keyframes from each zone's weather records. Zone 231 suny has fog keyframes at 18:00/21:00/00:00, with linear fog ending at record +88 (docs/sandoria-lamp-draw-observations-20261129.json q4). The sun follows S(2*pi*t) with no offset, and the scene light swaps between sun and moon at 06:00 and 18:00 with a 0.1-per-update blend (docs/sun-direction-observations-20261129.json).",
     "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "Row 'world-render: Dusk sky colour' covers one hour."
+   "evidence": "Row 'world-render: Dusk sky colour' covers one hour. | w7 2026-12-01 partial: Kuluu sky darker at every sampled hour 17:56-02:25 (for example 23:55 (56,51,61) against (24,25,39)), but the FOV difference (kuluu-next-fk50.90) moves sample regions. Dawn and 02:25-07:56 are not covered. Resume after the FOV calibration."
   },
   {
    "family": "world-render",
@@ -6692,7 +6693,7 @@
     "client_contract": "The moon sits at camera_eye - 900*S, exactly opposite the sun (docs/sun-direction-observations-20261129.json). It is drawn only when the active weather's sky set has one, as a 12-frame sprite sheet from the zone data tinted by ops 0x4E/0x4F. Retail has 12 phases over 84 days (bg-wiki Moon_Phase); Kuluu's phase offset and 5.0 deg size (sun_moon.rs:27-41, 627) come from research/xim, not the reference.",
     "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "Row 'hud: Moon phase on the HUD (no icon in either)' covers HUD only."
+   "evidence": "Row 'hud: Moon phase on the HUD (no icon in either)' covers HUD only. | w7 2026-12-01 not observed: the moon enters a west-facing view only at about 04:30-06:00 Vana; the HUD moon text reads the same (I-10) in both clients."
   },
   {
    "family": "world-render",
@@ -10241,7 +10242,7 @@
     "client_contract": "Each weather has its own flare chain (Selbina suny lf01: 17 meshes, 18 quads). Each quad's vertex alpha scales linearly with the depth-tested visible fraction of an 80x45 px box at the sun (at 720 rows); off-screen area counts as hidden. The apparent dusk fade was occlusion (kuluu-next-dczc/.1, closed); the sun sits at camera_eye + 1000*S (docs/sun-direction-observations-20261129.json).",
     "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "docs/chocobo-fishing-visuals-paired-observations-20261128.json case sun-disk: position different (needs-fix kuluu-next-fk50.60). Missing: flare-ring elements and scenery occlusion at midday (natural Vana'diel 10:00-14:00)."
+   "evidence": "docs/chocobo-fishing-visuals-paired-observations-20261128.json case sun-disk: position different (needs-fix kuluu-next-fk50.60). Missing: flare-ring elements and scenery occlusion at midday (natural Vana'diel 10:00-14:00). | w7 2026-12-01 not observed: sun never unobstructed on screen. Next natural 16:00 window: raise both cameras into the reference FOV and pass the sun behind the pier posts."
   },
   {
    "family": "input",
@@ -11565,6 +11566,21 @@
     "communication: Friend List > To List empty state ('No friends registered.')"
    ],
    "evidence": "Matched rows from docs/two-client-social-paired-observations-20261201.json case friend_list."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Default 3D view field of view and zoom",
+   "basis": "Found 2026-12-01 by survey-d4e1-w7 at Selbina (docs/server-clock-world-paired-observations-20261201.json fov_difference).",
+   "existing_row": null,
+   "reachability": "reachable: two clients, control-port camera readback",
+   "owner_bead": "kuluu-next-fk50.90",
+   "priority": "P2",
+   "confidence": "medium",
+   "state": "scored 2026-12-01",
+   "scorecard_rows": [
+    "world-render: Default 3D view field of view at the same camera eye and bearing"
+   ],
+   "evidence": "docs/server-clock-world-paired-observations-20261201.json fov_difference; frames artifacts/survey-d4e1/w7/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1 incl 1c3b5731, saved Minimum 30 FPS; chars 11/12 at Selbina dock facing west, natural clock, 2026-12-01 survey-d4e1-w7)"
   }
  ]
 }
