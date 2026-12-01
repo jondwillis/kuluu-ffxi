@@ -1135,7 +1135,8 @@
     "kuluu_state": "absent (kuluu/src/macro_store.rs, marker_store.rs and config_store.rs exist, but there is no portable slot). Implementation owner kuluu-next-7m8.27.5.",
     "provider": "client-local",
     "client_contract": "Observed in 8409-m: the picker (Server, Slot A-D), a save prompt naming the slot, load copying acq.dat, cnf.dat, mcr.dat, mcr.sys, mcr.ttl and mcr_2.ttl, and reset removing USER/<charid>.",
-    "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open (reference Save to Slot A fails with 'Unable to save settings file.' until the PlayOnlineViewer folder layout the save needs is staged; <game>/../PlayOnlineViewer/pub alone was not enough; next route: trace the save's file opens, stage that folder, re-run Save/Load; server slot has no LSB handler)"
    },
    "evidence": "Covering candidate lobby: Character list: Settings Management Load / Save affordances is missing/needs-fix and records only the affordances, not backup/restore operations; not an alias."
   },
@@ -5086,7 +5087,8 @@
     "kuluu_state": "partial: no world list or pass field (kuluu-session/src/lobby_client.rs, launcher_ui). Owner of the scorecard rows is kuluu-next-7m8.27.1.",
     "provider": "reachable-with-staging",
     "client_contract": "Lobby 0x22 reads the pass at offset 0x50 and 0x21 registers it. Errors are 316 incorrect, 317 expired, 339 first character only. The dialog shows 'Error code: FFXI-3N' (observed for 3316 and 3201).",
-    "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open (reference race list, Galka stats and single-world list observed; the control port cannot type text into the reference name or pass fields, and no second world exists; next route: focused-window text input (CUA or a key-window launch) for creation, char_world_passes row for a valid pass, synthetic multi-world lobby)"
    },
    "evidence": "lobby: Create Character first stage row covers race/gender stage only. Pinned error text ROM/165/70.DAT 8-9, 42-43 references Gold World Pass."
   },
@@ -5107,7 +5109,8 @@
     "kuluu_state": "partial: compact list, no info block (kuluu/src/view_native/launcher_ui/char_list.rs)",
     "provider": "reachable",
     "client_contract": "The reference shows a 16-slot grid, the camera pans to the selected model, an info block, and the cursor resets after /logout. All observed in 8409-m.",
-    "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open (character switch scored 2026-12-01 as 'lobby: Character list with several characters: Down changes the selection and the preview follows the selected character'; world switch needs a second lobby world; the reference world list shows only Nameless; next route: synthetic-provider multi-world fixture)"
    },
    "evidence": "16-slot grid row covers the grid only."
   },
@@ -5128,7 +5131,8 @@
     "kuluu_state": "partial: generic SYSTEMMES only",
     "provider": "no-provider",
     "client_contract": "The text for ROM/27/76.DAT 184-185 is already compared (colour differs: red versus pink). The refusal is ROM/165/70.DAT 24-25. The mapping from table index to wire code is unverified.",
-    "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open (LSB does not enforce accounts.expansions; no refusal path to compare; not re-run this session; next route: synthetic provider returning lobby errors 24 and 25)"
    },
    "evidence": "Not PlayOnline-only: FFXiMain message tables in the pinned build carry it — ROM/165/70.DAT errors 24 \"Expansion pack area not registered.\", 25 \"Expansion pack area not installed.\"; ROM/27/76.DAT 184-185 \"Unable to enter next area. Expansion pack not registered/installed.\" Keep open."
   },
@@ -5907,7 +5911,8 @@
     "kuluu_state": "partial: lobby_client.rs ~727-768 treats a 0x24 reply as a generic failure. There is no FFXI-code dialog.",
     "provider": "reachable-with-staging",
     "client_contract": "The 0x24-byte lobby error reply becomes an 'Error code: FFXI-3NNN' dialog and the client returns to the title (observed for 3316 and 3201). Pinned ROM/165/70.DAT entries are 22-23 and 34.",
-    "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open (CLIENT_VER, VER_LOCK, MAINT_MODE and LOGIN_LIMIT are read when xi_connect starts; changing them needs a restart of the shared xi-trial-connect, which other workers depend on, and the coordinator had to recreate it twice this session; reference-only incidental frames FFXI-3113 and FFXI-3101 recorded; next route: private compose project on its own ports or the xi-survey stack once its owner releases it)"
    },
    "evidence": "Pinned ROM/165/70.DAT 22-23 congestion lines, 34 world unavailable."
   },
@@ -5950,7 +5955,8 @@
     "kuluu_state": "partial: generic text, no prompt",
     "provider": "reachable-with-staging",
     "client_contract": "Reference: Shut Down prompts 'Shut down?' and prints 'Executing shutdown in N seconds.' every 5 s in pale yellow. Kuluu sends 0x0E7 with no prompt and shows white text.",
-    "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open (no LSB broadcast hook; the only server stop seen was a map watchdog crash, which gave no warning text; next route: synthetic-provider packet injection of the 0x04D server message and message ids 8 and 35 on the private stack)"
    },
    "evidence": "No row."
   },
@@ -7287,7 +7293,8 @@
     "kuluu_state": "absent (same as above)",
     "provider": "client-local",
     "client_contract": "Only the macro and Config files are mapped (mcr*, cnf.dat). The files for markers, tell history, gear sets and AH sort are unmapped (acq.dat is an unconfirmed guess).",
-    "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open (depends on the working Save above; per-category file mapping not collected; next route: plant distinct marker files per USER/<hex> category and diff the slot after Save)"
    },
    "evidence": "Affordance row only."
   },
@@ -7895,7 +7902,7 @@
    "owner_bead": "kuluu-next-f6s0.32.6",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "lobby-roster",
     "reachable_on_xi_trial": "unknown: needs a roster entry flagged rename-required (LSB chars table state).",
@@ -7905,8 +7912,12 @@
     "client_contract": "Same as the previous entry. Source: https://www.playonline.com/ff11us/intro/optional/wd_transfer01.html",
     "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "https://www.playonline.com/ff11us/intro/optional/wd_transfer01.html",
-   "duplicate_note": "Same owner (kuluu-next-f6s0.32.6). Its reachability says 'The roster state is identical to the forced-rename gap'; the forced-rename gap already stages the yellow roster entry, chfwin prompt, name entry and result."
+   "evidence": "docs/lobby-session-paired-observations-20261201.json",
+   "duplicate_note": "Same owner (kuluu-next-f6s0.32.6). Its reachability says 'The roster state is identical to the forced-rename gap'; the forced-rename gap already stages the yellow roster entry, chfwin prompt, name entry and result.",
+   "scorecard_rows": [
+    "lobby: Character list: rename-required entry drawn in yellow",
+    "lobby: Character login: rename-required character shows the rename prompt and name entry; Escape returns to the roster (also the World Transfer name collision entry)"
+   ]
   },
   {
    "family": "content",
@@ -10129,7 +10140,8 @@
     "kuluu_state": "absent (the sign-in panel is host-only)",
     "provider": "reachable-with-staging",
     "client_contract": "The strings are ROM/97/36.DAT XISTRING 63-81 and the hn* layouts. The record layouts are not decoded; that is the next static step.",
-    "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open (needs the reference POL stub FFXI_POL_HANDLES/FFXI_POL_CONTENTS; xi-trial lobby offers no handle data; not attempted this session)"
    },
    "evidence": "docs/feature-census-discovery-audit.json layout.hn* entries."
   },
@@ -10142,7 +10154,7 @@
    "owner_bead": "kuluu-next-f6s0.32.6",
    "priority": 4,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "lobby-roster",
     "reachable_on_xi_trial": "unknown: the LSB login source has no rename-required flag; qualify a lobby packet fixture first (kuluu-next-f6s0.32.6).",
@@ -10152,7 +10164,11 @@
     "client_contract": "Prompt string ROM/97/36.DAT XISTRING 218 and layout chfwin (from the gap basis). The yellow roster colour comes from the Square Enix World Transfer page and is unobserved.",
     "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "docs/feature-census-discovery-audit.json layout.chfwin."
+   "evidence": "docs/lobby-session-paired-observations-20261201.json",
+   "scorecard_rows": [
+    "lobby: Character list: rename-required entry drawn in yellow",
+    "lobby: Character login: rename-required character shows the rename prompt and name entry; Escape returns to the roster (also the World Transfer name collision entry)"
+   ]
   },
   {
    "family": "config",
@@ -10817,7 +10833,8 @@
     "provider": "reachable-with-staging",
     "kuluu_state": "partial via the generic event VM only; the preview appearance has no owner. A gold star is absent from the roster.",
     "client_contract": "The server sends race, face>>1, size, face%2 and seconds left. The final option encodes race (option>>8 & 0xF), face (>>12 & 0xF) and size (>>16 & 3). The preview and cancel are client event VM driven (inference). The old look is shown by the shared Previous_Race NPC (Moogle id + 2).",
-    "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open (reference eligible event reached welcome, days-left and warning text before the xi-trial map watchdog crash; Kuluu not run; next route: rerun both clients at Port San d'Oria (!pos 75 -16 -119 232) with [RaceChange]Eligible staged when the map server is stable, step to the preview and cancel)"
    }
   },
   {
@@ -11098,13 +11115,16 @@
    "priority": 3,
    "confidence": "exists",
    "reachability": "LSB trial/private with GM setup",
-   "state": "open 2026-11-29",
+   "state": "scored 2026-12-01",
    "reason": "Newly discovered during static qualification; no scorecard row or paired observation yet.",
-   "evidence": "LSB upstream roster data carries a race_change flag beside the rename flag; the worker reports it draws as a gold star (unobserved here). Kuluu does not read it.",
+   "evidence": "docs/lobby-session-paired-observations-20261201.json",
    "triage": {
     "fixture_group": "lobby-roster",
     "static_pass": "2026-11-29 survey-503c; live paired trial required"
-   }
+   },
+   "scorecard_rows": [
+    "lobby: Character list: race-change eligible entry shows a gold star"
+   ]
   },
   {
    "family": "content",
