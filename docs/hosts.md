@@ -55,3 +55,5 @@ The mini serves these on its Tailscale address `100.83.177.9`. They are not reac
   `lease.py` exits 4 for a shared lease. Report the outage. Do not record shared state in another store.
 - OrbStack starts at login on the mini. After a reboot, log in to the mini to restore the trial server.
 - Record the host with CPU, timing, and energy measurements. The two machines differ.
+- Client launches on each host pass a capacity gate. Run `python3 scripts/host_capacity.py` for its state.
+  The verify skill, section Host capacity, gives the budget and its per-host overrides.

@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 
+from host_capacity import admit
 from launch_focus import keep_user_focus
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -135,6 +136,8 @@ def main():
     runtime = prepare_graphics_profile(env, args.graphics_profile, args.ui_scale, args.fps_cap)
     if runtime:
         print(f'[run-client] minimal-ui: Reference Minimum, {args.fps_cap} FPS, UI Scale {args.ui_scale}; isolated settings: {runtime}', flush=True)
+    # Queue behind other sessions' clients while this host lacks CPU or memory (exit 75 on timeout).
+    admit('kuluu')
     if not args.focus:
         keep_user_focus()
     os.execve(exe, command, env)

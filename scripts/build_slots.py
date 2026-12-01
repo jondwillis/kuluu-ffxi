@@ -22,9 +22,23 @@ def slot_count(environment=os.environ):
     return count
 
 
-def jobs(slots, cpus=None):
-    """Divide the processors between the slots so full occupancy matches the machine."""
-    return max(1, (cpus or os.cpu_count() or 1) // slots)
+def jobs(slots, cpus=None, reserved=0.0):
+    """Divide the processors between the slots so full occupancy matches the machine.
+
+    `reserved` is the CPU share that running Kuluu and reference clients use (host_capacity units).
+    Builds then leave those cores to the clients instead of starving their frame pacing.
+    """
+    free = (cpus or os.cpu_count() or 1) - reserved
+    return max(1, int(free // slots))
+
+
+def client_reservation():
+    """Client units now running on this host; 0 when they cannot be measured."""
+    try:
+        import host_capacity
+        return host_capacity.measure()["units"]
+    except Exception:
+        return 0.0
 
 
 def needs_slot(options):
@@ -68,7 +82,7 @@ def session(options, environment=os.environ):
         argument in ("-j", "--jobs") or argument.startswith(("-j", "--jobs=")) for argument in options)
     child = dict(environment)
     if not explicit:
-        child["CARGO_BUILD_JOBS"] = str(jobs(slots))
+        child["CARGO_BUILD_JOBS"] = str(jobs(slots, reserved=client_reservation()))
     directory = storage.build_lease_directory(storage.ROOT)
     queued = time.time()
     with build_slot(directory, slots):

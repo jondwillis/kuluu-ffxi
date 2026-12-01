@@ -8,7 +8,7 @@ Create and update Beads so the backlog covers every FFXI feature at the 0.9:1 fi
 File one Bead for each mechanism that can be implemented alone, and link every scenario it affects.
 Do not widen the closure scope of a Bead that another session holds or has landed. Give its owner the new rows in a comment.
 Resolve open questions in docs/parity-scorecard.json: verify `unverified` rows, and decide `undecided` reason classes. Every `different` or `missing` row needs its reasoning and a reason class.
-Delegate independent work and batch verification by fixture as bead-cycle describes.
+Delegate independent work and batch verification by fixture as bead-cycle describes. Size client-launching workers with `python3 scripts/host_capacity.py`.
 Select a reachable open census gap or advance an unaudited discovery surface. Reuse existing scenario rows and Beads.
 Report newly discovered gaps separately from gaps covered this batch. Keep partially observed branches open.
 At batch boundaries, report Beads created, updated, decided, or restructured and the current unverified total.

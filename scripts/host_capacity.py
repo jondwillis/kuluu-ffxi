@@ -1,0 +1,289 @@
+#!/usr/bin/env python3
+"""Admit Kuluu and reference client launches by this host's free CPU and memory.
+
+Each running client costs client units: about one core for Kuluu at 30 FPS, less for the reference.
+A launch waits while the units, the load average or the available memory exceed the host budget.
+An actor (BEADS_ACTOR) that already runs a client may exceed the unit budget by one unit, to finish a pair.
+`run-client.py` and `run-reference.py` call `admit()` before they start a client.
+
+  python3 scripts/host_capacity.py            # status: clients, load, memory, free paired slots
+  python3 scripts/host_capacity.py --json     # the same status as JSON
+  python3 scripts/host_capacity.py check kuluu  # exit 0 if a Kuluu client fits now, 75 if not
+  python3 scripts/host_capacity.py hook       # Claude Code PreToolUse hook on Agent (context only)
+
+Environment overrides, per host:
+  KULUU_CLIENT_BUDGET      client units for all sessions (default: half the logical CPUs)
+  KULUU_LOAD_LIMIT         highest 1-minute load per logical CPU before launches wait (default 1.5)
+  KULUU_MEMORY_RESERVE_MB  memory to keep available after a launch (default 1536)
+  KULUU_CAPACITY_WAIT      seconds a launch waits for room before it fails (default 900)
+  KULUU_CAPACITY=off       skip the gate (record why in the Bead)
+"""
+
+import argparse
+import contextlib
+import fcntl
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+EX_TEMPFAIL = 75
+
+# Measured on the Mac mini (M1, 8 logical CPUs), 2026-12-01: Kuluu Minimum/30 FPS used 50–105% CPU
+# and 240–400 MB RSS; the reference used 4–25% CPU and 100–130 MB RSS.
+COST = {
+    "kuluu": {"units": 1.0, "memory_mb": 600},
+    "reference": {"units": 0.5, "memory_mb": 300},
+}
+KULUU_ARGS = re.compile(r"(^|/)kuluu(\s|$).*\splay(\s|$)")
+REFERENCE_ARGS = re.compile(r"/Final Fantasy XI\.app/Contents/MacOS/Final Fantasy XI(\s|$)")
+REGISTERED_GRACE_S = 120
+PAIR_SLACK = 1.0
+
+
+def registry_directory():
+    """Host-local directory beside the build leases (same override as lease.py)."""
+    override = os.environ.get("KULUU_LEASE_DIR")
+    if override:
+        base = Path(override)
+    else:
+        try:
+            common = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--path-format=absolute", "--git-common-dir"],
+                                    check=True, capture_output=True, text=True).stdout.strip()
+            base = Path(common) / "kuluu-leases"
+        except (OSError, subprocess.CalledProcessError):
+            base = ROOT / "artifacts"
+    path = base / "client-launches"
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def settings(environment=os.environ):
+    cpus = os.cpu_count() or 1
+    return {
+        "cpus": cpus,
+        "budget": float(environment.get("KULUU_CLIENT_BUDGET", max(1.0, cpus / 2))),
+        "load_limit": float(environment.get("KULUU_LOAD_LIMIT", 1.5)),
+        "reserve_mb": int(environment.get("KULUU_MEMORY_RESERVE_MB", 1536)),
+    }
+
+
+def available_memory_mb():
+    """Memory the kernel can hand out without swapping: free, inactive, speculative and purgeable pages."""
+    try:
+        with open("/proc/meminfo") as meminfo:
+            for line in meminfo:
+                if line.startswith("MemAvailable:"):
+                    return int(line.split()[1]) // 1024
+    except OSError:
+        pass
+    try:
+        text = subprocess.run(["vm_stat"], check=True, capture_output=True, text=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    page = int(re.search(r"page size of (\d+) bytes", text).group(1))
+    pages = 0
+    for name in ("Pages free", "Pages inactive", "Pages speculative", "Pages purgeable"):
+        match = re.search(rf"^{name}:\s+(\d+)\.", text, re.MULTILINE)
+        if match:
+            pages += int(match.group(1))
+    return pages * page // (1024 * 1024)
+
+
+def running_clients():
+    """Map pid → kind for every Kuluu and reference client on this host, in any session."""
+    try:
+        text = subprocess.run(["ps", "-axo", "pid=,args="], check=True, capture_output=True, text=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return {}
+    clients = {}
+    for line in text.splitlines():
+        pid, _, args = line.strip().partition(" ")
+        if REFERENCE_ARGS.search(args):
+            clients[int(pid)] = "reference"
+        elif KULUU_ARGS.search(args):
+            clients[int(pid)] = "kuluu"
+    return clients
+
+
+def alive(pid):
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
+def registered_clients(directory):
+    """Read admitted launches: pid → record. Records of exited processes are removed."""
+    records = {}
+    for path in directory.glob("*.json"):
+        try:
+            entry = json.loads(path.read_text())
+            pid = int(entry["pid"])
+        except (OSError, ValueError, KeyError):
+            path.unlink(missing_ok=True)
+            continue
+        if not alive(pid):
+            path.unlink(missing_ok=True)
+            continue
+        records[pid] = entry
+    return records
+
+
+def measure(directory=None):
+    directory = directory or registry_directory()
+    config = settings()
+    records = registered_clients(directory)
+    now = time.time()
+    # A fresh record covers the moment between admission and exec. After the grace, `ps` is the
+    # authority, so a supervisor pid (silent-audio reference) is not counted beside its child.
+    clients = {pid: entry.get("kind", "kuluu") for pid, entry in records.items()
+               if now - entry.get("at", 0) <= REGISTERED_GRACE_S}
+    clients.update(running_clients())
+    counts = {"kuluu": 0, "reference": 0}
+    for kind in clients.values():
+        counts[kind] += 1
+    units = sum(COST[kind]["units"] * count for kind, count in counts.items())
+    load1 = os.getloadavg()[0]
+    memory = available_memory_mb()
+    actors = sorted({entry.get("actor", "") for entry in records.values()} - {""})
+    return {**config, "clients": counts, "units": units, "load1": round(load1, 2),
+            "available_mb": memory, "actors": actors}
+
+
+def refusal(state, kind, actor=""):
+    """Why a client of `kind` does not fit now, or None when it fits.
+
+    An actor that already runs a client may exceed the unit budget by PAIR_SLACK, so a paired worker
+    can start its second client. Without it, two workers holding one client each could wait forever.
+    """
+    cost = COST[kind]
+    slack = PAIR_SLACK if actor and actor in state.get("actors", ()) else 0.0
+    if state["units"] + cost["units"] > state["budget"] + slack + 1e-9:
+        return (f"client units {state['units']:g}+{cost['units']:g} exceed the budget {state['budget']:g} "
+                f"({state['clients']['kuluu']} Kuluu, {state['clients']['reference']} reference)")
+    if state["load1"] > state["load_limit"] * state["cpus"]:
+        return f"load {state['load1']} exceeds {state['load_limit']:g} per CPU on {state['cpus']} CPUs"
+    memory = state["available_mb"]
+    if memory is not None and memory - cost["memory_mb"] < state["reserve_mb"]:
+        return (f"available memory {memory} MB minus {cost['memory_mb']} MB is below the "
+                f"{state['reserve_mb']} MB reserve")
+    return None
+
+
+def paired_slots(state):
+    """Paired workers (one Kuluu and one reference client) that fit in the remaining units and memory."""
+    pair_units = COST["kuluu"]["units"] + COST["reference"]["units"]
+    by_units = int((state["budget"] - state["units"]) // pair_units)
+    if state["load1"] > state["load_limit"] * state["cpus"]:
+        by_units = 0
+    if state["available_mb"] is None:
+        return max(0, by_units)
+    pair_memory = COST["kuluu"]["memory_mb"] + COST["reference"]["memory_mb"]
+    by_memory = int((state["available_mb"] - state["reserve_mb"]) // pair_memory)
+    return max(0, min(by_units, by_memory))
+
+
+@contextlib.contextmanager
+def locked(directory):
+    with open(directory / "admit.lock", "a+") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(lock, fcntl.LOCK_UN)
+
+
+def admit(kind, *, wait=None, poll=10.0, notice=60.0, stream=sys.stderr, environment=os.environ):
+    """Wait until a `kind` client fits, then record this pid as an admitted launch.
+
+    Call it just before exec, so the recorded pid becomes the client. Exits with status 75 when no
+    room appears within the wait. KULUU_CAPACITY=off skips the gate.
+    """
+    if environment.get("KULUU_CAPACITY", "").lower() in ("off", "0", "no"):
+        print("host capacity: gate skipped (KULUU_CAPACITY=off)", file=stream, flush=True)
+        return
+    wait = float(environment.get("KULUU_CAPACITY_WAIT", 900)) if wait is None else wait
+    directory = registry_directory()
+    started = time.monotonic()
+    reported = None
+    while True:
+        with locked(directory):
+            state = measure(directory)
+            reason = refusal(state, kind, environment.get("BEADS_ACTOR", ""))
+            if reason is None:
+                record = {"pid": os.getpid(), "kind": kind, "at": time.time(),
+                          "actor": environment.get("BEADS_ACTOR", "")}
+                (directory / f"{os.getpid()}.json").write_text(json.dumps(record))
+                if reported is not None:
+                    print(f"host capacity: admitted after {time.monotonic() - started:.0f} s", file=stream, flush=True)
+                return
+        waited = time.monotonic() - started
+        if waited >= wait:
+            print(f"host capacity: no room for a {kind} client after {waited:.0f} s: {reason}. "
+                  "Shut down idle clients, wait, or lower the worker count "
+                  "(python3 scripts/host_capacity.py shows the state).", file=stream, flush=True)
+            raise SystemExit(EX_TEMPFAIL)
+        if reported is None or time.monotonic() - reported >= notice:
+            print(f"host capacity: waiting for a {kind} slot: {reason}; waited {waited:.0f} s", file=stream, flush=True)
+            reported = time.monotonic()
+        time.sleep(poll)
+
+
+def summary(state):
+    memory = "unknown" if state["available_mb"] is None else f"{state['available_mb'] / 1024:.1f} GiB"
+    return (f"Host capacity: {state['clients']['kuluu']} Kuluu + {state['clients']['reference']} reference clients "
+            f"use {state['units']:g}/{state['budget']:g} client units; load {state['load1']} on {state['cpus']} CPUs "
+            f"(limit {state['load_limit'] * state['cpus']:g}); available memory {memory} "
+            f"(reserve {state['reserve_mb'] / 1024:.1f} GiB). Room for {paired_slots(state)} more paired worker(s).")
+
+
+def hook():
+    """Claude Code PreToolUse hook on Agent: add the capacity line as context. Never blocks."""
+    try:
+        event = json.load(sys.stdin)
+    except ValueError:
+        return
+    if event.get("tool_name") not in ("Agent", "Task"):
+        return
+    state = measure()
+    text = summary(state)
+    if paired_slots(state) == 0:
+        text += (" A worker that launches clients will queue in run-client.py/run-reference.py. "
+                 "Prefer non-client work or wait for a running worker to finish (bead-cycle skill, Subagents).")
+    print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "additionalContext": text}}))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("action", nargs="?", choices=("status", "check", "hook"), default="status")
+    parser.add_argument("kind", nargs="?", choices=tuple(COST), default="kuluu")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args()
+    if args.action == "hook":
+        try:
+            hook()
+        except Exception:  # A hook failure must never block a spawn.
+            pass
+        return 0
+    state = measure()
+    if args.action == "check":
+        reason = refusal(state, args.kind, os.environ.get("BEADS_ACTOR", ""))
+        print(reason or f"a {args.kind} client fits")
+        return EX_TEMPFAIL if reason else 0
+    if args.json:
+        print(json.dumps({**state, "paired_slots": paired_slots(state)}))
+    else:
+        print(summary(state))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

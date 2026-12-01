@@ -94,6 +94,9 @@ Record fixture changes in Beads memories. The registry holds identities only.
 - Trial fixtures: stage changes on the leased account. Save the original state before mutations and verify restoration before releasing it.
   Use `scripts/fixture_restore_sql.py` when restoring an existing character from a complete row dump.
 - Host CPU: Kuluu clients, reference clients, and Cargo builds share each host's cores. The two hosts differ; record the host with measurements. Lower the Kuluu frame cap for checks that do not depend on timing.
+  `scripts/run-client.py` and `scripts/run-reference.py` wait for room before they start a client. They exit 75 if none appears in time.
+  `python3 scripts/host_capacity.py` shows client units, load, available memory, and free paired-worker slots. The [verify skill](../verify/SKILL.md#host-capacity) describes the budget.
+  `scripts/cargo.py` lowers each build's job count while clients run.
   The verify skill gives the settings. Shut down each client when its checks finish. Avoid concurrent builds during CPU or timing measurements.
 - Shared working tree: stage only your own files. Never run `cargo fmt` there. Format your files with `rustfmt --edition 2021`.
 
@@ -165,6 +168,14 @@ Give workers Bead IDs, evidence locators, acceptance checks, worktree and file b
 Assign integration and closure explicitly. The worker reports commits, checks, evidence, remaining gaps, and released leases once.
 Concurrent code edits need separate files or a private worktree.
 Wait for running subagents to report before you close a Bead.
+
+Size the number of client-launching workers from the host, not from the backlog:
+
+- Run `python3 scripts/host_capacity.py` before you dispatch them. Start at most the paired-worker slots it reports.
+- A paired worker holds one Kuluu and one reference client. Workers that only read, research, or edit files do not count.
+- When it reports 0 slots, dispatch non-client work, or wait for a running worker to finish.
+- Tell each worker to shut down its clients between scenario groups, and to treat exit 75 as a queue, not a failure.
+- Claude Code: a PreToolUse hook on Agent adds the capacity line before each spawn. In Codex and pi, run the script yourself.
 
 Choose each worker's capability from the expected difficulty of its task, not from the parent's model:
 

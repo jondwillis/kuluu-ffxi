@@ -10,6 +10,7 @@ import stat
 import sys
 import tempfile
 
+from host_capacity import admit
 from launch_focus import keep_user_focus
 from reference_stderr import capture_stderr
 
@@ -505,6 +506,8 @@ def main():
         # A harness sandbox cannot be detected before launch without causing the abort itself.
         print('run-reference: this launch needs host WindowServer access. An abort in RegisterApplication '
               'means a restricted context; rerun with host permission.', file=sys.stderr)
+    # Queue behind other sessions' clients while this host lacks CPU or memory (exit 75 on timeout).
+    admit('reference')
     if audio_mode == 'silent-working-sink':
         return supervise_silent_audio(command, manifest_path)
     with capture_stderr():
