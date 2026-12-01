@@ -19039,12 +19039,12 @@
   {
    "family": "social",
    "scenario": "Status > Unity > Unity Info: Unity chat Active/Inactive setting",
-   "status": "missing",
-   "evidence": "docs/chat-positive-paired-observations-20261130.json",
-   "reason": "Reference Unity Info toggles the Unity chat preference and the server resends 0x061 and 0x119. Kuluu's Status > Unity row opens no submenu.",
+   "status": "different",
+   "evidence": "docs/unity-info-observations-20261201.json (reference frame artifacts/implement-98d4-wa/m7c.png) vs Kuluu aae54b5a artifacts/implement-0d68-zdd32/m4-info.png, strip.png, c2-chat-inactive.png, c4-chat-active.png",
+   "reason": "Paired 2026-12-01 against the stored reference trace. Matched: submenu rows and help, page rows and order, cursor bounded to Active/Inactive and opening on the stored setting, c2s 0x118 values (server unitychat 0/1), mark moves on the s2c 0x061 receipt, Enter keeps the page open, Inactive dims the Unity name (ratio 0.50 vs 0.52) and Enter still opens the composer. Different: Kuluu draws the page in the right command column with help title 'Unity Information' and a plain dot; the reference uses a left information window titled 'Information' with an inner heading, a values column and a green orb.",
    "reason_class": "needs-fix",
    "identity": "november",
-   "bead": "kuluu-next-zdd.32.32"
+   "bead": "kuluu-next-zdd.32.37"
   },
   {
    "family": "npc",
