@@ -12067,11 +12067,10 @@
   {
    "family": "config",
    "scenario": "Config > Mouse/Cam.: Screen Edge Panning ON/OFF behavior",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.21",
-   "evidence": "docs/screen-edge-panning-prerequisites-observations.json and artifacts/edge-focus-20261123/boundary-summary.json; Kuluu artifacts/edge-kuluu-20261123/{off,on}-cases.json and corresponding held frames.",
-   "reason_class": "needs-fix",
-   "reason": "With Full keyboard and the setting ON, the reference rotates or tilts the camera at all four window edges. Kuluu's landmark stays still in the recorded edge holds. Both stay still with OFF. Kuluu accepted cursor input and a separate right-button drag moved its camera; internal edge admission was not observed.",
+   "evidence": "docs/screen-edge-panning-prerequisites-observations.json and artifacts/edge-focus-20261123/boundary-summary.json; Kuluu artifacts/edge-kuluu-20261123/{off,on}-cases.json and corresponding held frames. Re-trial 2026-12-01 (implement-cf72): Kuluu main with bc2aa09a (includes ba1a041e), 1280x720 Minimum 30 FPS, Type 1, Edge Panning ON; artifacts/w41/edge-rates.json against the lg9.10 constants and docs/screen-edge-panning-prerequisites-observations.json.",
+   "reason": "With Full keyboard and the setting ON both clients rotate at the left and right edges and tilt at the top and bottom; Kuluu's yaw rate is ±1.675 rad/s, the recorded reference constant (0.0279245 rad/tick × 60), with the same polarity. Pitch rates and focus-return resume are not yet paired (kuluu-next-vxne.33).",
    "identity": "november"
   },
   {
