@@ -25,6 +25,8 @@ const FLAG_ALT: u16 = 0x0010;
 pub enum Badge {
     Rare,
     Alt,
+    /// From the item instance's augments, not its flags.
+    Aug,
     Ex,
     /// From the item's bag, not its flags: temporary items.
     Tmp,
@@ -40,6 +42,8 @@ impl Badge {
             Badge::Ex => 295,
             Badge::Tmp => 296,
             Badge::Alt => 842,
+            // No client art is known for Aug; it draws owned or as text.
+            Badge::Aug => usize::MAX,
         }
     }
 
@@ -47,6 +51,7 @@ impl Badge {
         match self {
             Badge::Rare => "Rare",
             Badge::Alt => "Alt",
+            Badge::Aug => "Aug",
             Badge::Ex => "Ex",
             Badge::Tmp => "Tmp",
         }
@@ -68,9 +73,15 @@ pub fn badges(flags: u16) -> Vec<Badge> {
 }
 
 /// [`badges`], then Tmp for an item in the temporary bag. Rare, Ex, Tmp is
-/// observed; Tmp's place beside Alt is not.
-pub fn item_badges(flags: u16, temporary: bool) -> Vec<Badge> {
-    let mut out = badges(flags);
+/// observed; Tmp's place beside Alt is not. An augmented instance reads Aug
+/// then Ex (Bronze Cap, '!additem 12448 1 1 10 9 15 23 3'); the augment adds
+/// both, since the item's own flags carry no Ex.
+pub fn item_badges(flags: u16, temporary: bool, augmented: bool) -> Vec<Badge> {
+    let mut out = badges(flags & if augmented { !flag::EX } else { !0 });
+    if augmented {
+        out.push(Badge::Aug);
+        out.push(Badge::Ex);
+    }
     if temporary {
         out.push(Badge::Tmp);
     }
@@ -83,13 +94,15 @@ pub fn item_badges(flags: u16, temporary: bool) -> Vec<Badge> {
 pub struct DetailBadges {
     pub flags: u16,
     pub temporary: bool,
-    drawn: Option<(u16, bool, HudCursorArt, bool)>,
+    /// The focused instance carries standard augments.
+    pub augmented: bool,
+    drawn: Option<(u16, bool, bool, HudCursorArt, bool)>,
 }
 
 impl DetailBadges {
     /// Reserves title space for badge art and text fallbacks.
     pub fn title_right_inset(&self, computed: &ComputedNode) -> f32 {
-        let count = item_badges(self.flags, self.temporary).len();
+        let count = item_badges(self.flags, self.temporary, self.augmented).len();
         if count == 0 {
             return 0.0;
         }
@@ -149,20 +162,29 @@ fn draw_detail_badges(
     let dat_ready = atlas.is_some() && dat_root.as_ref().is_some_and(|d| d.0.is_some());
     let mut atlas = atlas.filter(|_| dat_root.as_ref().is_some_and(|d| d.0.is_some()));
     for (row, mut state) in &mut rows {
-        let key = (state.flags, state.temporary, selection, dat_ready);
+        let key = (
+            state.flags,
+            state.temporary,
+            state.augmented,
+            selection,
+            dat_ready,
+        );
         if state.drawn == Some(key) {
             continue;
         }
         state.drawn = Some(key);
         commands.entity(row).despawn_children();
-        for badge in item_badges(state.flags, state.temporary) {
-            if selection == HudCursorArt::Owned && matches!(badge, Badge::Rare | Badge::Ex) {
+        for badge in item_badges(state.flags, state.temporary, state.augmented) {
+            let owned =
+                selection == HudCursorArt::Owned && matches!(badge, Badge::Rare | Badge::Ex);
+            if owned || (badge == Badge::Aug && selection == HudCursorArt::Owned) {
                 commands
                     .entity(row)
                     .with_children(|r| spawn_owned_badge(r, badge));
                 continue;
             }
             let art = match (atlas.as_mut(), dat_root.as_ref()) {
+                _ if badge == Badge::Aug => None,
                 (Some(atlas), Some(dat_root)) => {
                     atlas.ensure_element(BADGE_LIST, badge.art(), dat_root, &mut images)
                 }
@@ -195,6 +217,7 @@ fn spawn_owned_badge(parent: &mut ChildSpawnerCommands, badge: Badge) {
     let color = match badge {
         Badge::Rare => Color::Srgba(css::LIGHT_YELLOW),
         Badge::Ex => Color::Srgba(css::PALE_GREEN),
+        Badge::Aug => Color::Srgba(css::PINK),
         _ => unreachable!(),
     };
     parent
@@ -238,11 +261,11 @@ mod tests {
     fn a_temporary_item_ends_its_row_with_tmp() {
         // Dusty potion (5431) carries flags 63040 (0xF640): Rare and Ex.
         assert_eq!(
-            item_badges(63040, true),
+            item_badges(63040, true, false),
             [Badge::Rare, Badge::Ex, Badge::Tmp]
         );
-        assert_eq!(item_badges(63040, false), [Badge::Rare, Badge::Ex]);
-        assert_eq!(item_badges(0, true), [Badge::Tmp]);
+        assert_eq!(item_badges(63040, false, false), [Badge::Rare, Badge::Ex]);
+        assert_eq!(item_badges(0, true, false), [Badge::Tmp]);
     }
 
     #[test]
@@ -264,6 +287,14 @@ mod tests {
             assert_eq!(quads[0].rect, Rect::new(0.0, 0.0, BADGE_PX, BADGE_PX));
             assert!(quads[0].additive);
         }
+    }
+
+    #[test]
+    fn an_augmented_instance_reads_aug_then_ex() {
+        assert_eq!(item_badges(0x1804, false, true), [Badge::Aug, Badge::Ex]);
+        assert_eq!(item_badges(0x1804, false, false), []);
+        // Ex is not drawn twice when the item's own flags carry it.
+        assert_eq!(item_badges(flag::EX, false, true), [Badge::Aug, Badge::Ex]);
     }
 
     #[test]

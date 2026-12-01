@@ -14,6 +14,7 @@ impl Plugin for InventoryMenuPlugin {
     fn build(&self, app: &mut App) {
         use crate::view_native::{input::handle_input_system, AppPhase};
         app.init_resource::<MenuConfirmOwners>()
+            .init_resource::<kuluu_render::hud::item_detail::ItemDetailPage>()
             .add_message::<MenuRowActivated>()
             .add_systems(
                 Update,
@@ -52,6 +53,7 @@ struct InventoryWriters<'w> {
     item_menu_focus: ResMut<'w, kuluu_render::hud::item_detail::ItemMenuFocus>,
     sort_options: ResMut<'w, kuluu_render::hud::item_detail::SortOptions>,
     item_viewport: ResMut<'w, kuluu_render::hud::item_screen::ItemListViewport>,
+    detail_page: ResMut<'w, kuluu_render::hud::item_detail::ItemDetailPage>,
 }
 
 impl InventoryWriters<'_> {
@@ -103,13 +105,29 @@ fn inventory_menu_input_system(
     mut claims: ResMut<WorldKeyClaims>,
 ) {
     let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
-    let keys: Vec<Key> = events
+    let presses: Vec<&KeyboardInput> = events
         .keyboard
         .read()
         .chain(pad_synth.iter())
         .filter(|ev| ev.state == ButtonState::Pressed)
-        .map(|ev| ev.logical_key.clone())
         .collect();
+    // The page key of the focused item description. It is consumed before the
+    // general Items keys and sends no inventory command; the HUD decides
+    // whether the focused item has a second page.
+    for ev in &presses {
+        let on_list = matches!(&*mode, InputMode::Menu(stack)
+            if stack.current().is_some_and(|l| l.kind == MenuKind::Items));
+        if on_list
+            && ev.key_code == KeyCode::NumpadSubtract
+            && writers
+                .bindings
+                .matches_keycode(Action::OpenMenu, ev.key_code)
+        {
+            writers.detail_page.request_turn();
+            claims.claim(&ev.logical_key);
+        }
+    }
+    let keys: Vec<Key> = presses.iter().map(|ev| ev.logical_key.clone()).collect();
     let clicked: Vec<usize> = clicks.read().map(|ev| ev.slot).collect();
     for key in keys {
         let InputMode::Menu(stack) = &mut *mode else {
