@@ -43,7 +43,8 @@ fn reset(mut providers: ResMut<MenuProviders>) {
     providers.clear_route(MenuRoute::HelpDesk);
 }
 
-fn publish(
+pub(super) fn publish(
+    data: Option<Res<super::help_desk_pages::HelpDeskData>>,
     scene: Option<Res<SceneState>>,
     input: Option<Res<ProviderMenuInputAvailable>>,
     presenter: Option<Res<HelpDeskPresentationReady>>,
@@ -67,11 +68,16 @@ fn publish(
             label: label.into(),
             help: help.into(),
             enabled: true,
-            action: if index == HELP_DESK_ROWS.len() - 1 {
-                MenuRowAction::ClosePage
-            } else {
-                // Deeper services are not part of the observed entry contract.
-                MenuRowAction::ReadOnly
+            action: match label {
+                "Back" => MenuRowAction::ClosePage,
+                "Adventuring Primer" if data.as_ref().is_some_and(|d| d.primer.is_some()) => {
+                    MenuRowAction::OpenPage(super::help_desk_pages::PRIMER_TOPICS)
+                }
+                "Help Desk" if data.as_ref().is_some_and(|d| d.has_support_list()) => {
+                    MenuRowAction::OpenPage(super::help_desk_pages::SUPPORT_LIST)
+                }
+                // Mentor Search and Config are not implemented; Q&A needs the retail service.
+                _ => MenuRowAction::ReadOnly,
             },
         })
         .collect();
