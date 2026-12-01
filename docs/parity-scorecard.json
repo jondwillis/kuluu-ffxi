@@ -17040,71 +17040,61 @@
   {
    "family": "lobby",
    "scenario": "Settings Management: File Slot picker (Server, Slot A-D) with per-slot help",
-   "status": "missing",
-   "bead": "kuluu-next-7m8.27.5",
-   "evidence": "docs/lobby-session-paired-observations-20261128.json case settings-management",
+   "status": "matched",
+   "evidence": "docs/lobby-session-paired-observations-20261128.json case settings-management; Kuluu 6989b6c8 capture artifacts/settings-mgmt-20261130 (sv8nat1128, 2026-11-30)",
    "identity": "november",
-   "reason": "Reference opens the picker from Options (numpad +) with per-row help; Escape keeps the Options cursor. Kuluu has no Settings Management.",
-   "reason_class": "needs-fix"
+   "reason": "Both list Server and Slot A-D with the per-row lobby help; numpad + reaches Load and Escape returns to the Options button. Kuluu draws the rows as owned buttons."
   },
   {
    "family": "lobby",
    "scenario": "Settings Management: save to a local slot with the named Yes/No prompt and 'Settings file saved.'",
-   "status": "missing",
-   "bead": "kuluu-next-7m8.27.5",
-   "evidence": "docs/lobby-session-paired-observations-20261128.json case settings-management",
+   "status": "matched",
+   "evidence": "docs/lobby-session-paired-observations-20261128.json case settings-management; Kuluu 6989b6c8 capture artifacts/settings-mgmt-20261130 (sv8nat1128, 2026-11-30)",
    "identity": "november",
-   "reason": "Reference prompt names the character and slot with a timestamped slot line, default No; overwrite uses the same prompt. Kuluu has no save.",
-   "reason_class": "needs-fix"
+   "reason": "Both name the character and slot, show the dashed or timestamped slot line, default to No, and report 'Settings file saved.' with OK."
   },
   {
    "family": "lobby",
    "scenario": "Settings Management: load a local slot into another character ('Settings file read.')",
-   "status": "missing",
+   "status": "unverified",
    "bead": "kuluu-next-7m8.27.5",
-   "evidence": "docs/lobby-session-paired-observations-20261128.json case settings-management",
+   "evidence": "docs/lobby-session-paired-observations-20261128.json case settings-management; Kuluu 6989b6c8 capture artifacts/settings-mgmt-20261130 (sv8nat1128, 2026-11-30)",
    "identity": "november",
-   "reason": "Reference copies acq.dat, cnf.dat and macro files into the selected character; its options then match the source character. Kuluu has no load.",
+   "reason": "Kuluu copies the slot into the other character ('Settings file read.', macro file carried to USER/1d). Not yet checked in Kuluu: Config option values after that character logs in. Next check: set an option on Lobbykone, save, load into Lobbyktwo, log in and compare.",
    "reason_class": "needs-fix"
   },
   {
    "family": "lobby",
    "scenario": "Settings Management: load from an empty slot shows 'Unable to load settings file. File not found.'",
-   "status": "missing",
-   "bead": "kuluu-next-7m8.27.5",
-   "evidence": "docs/lobby-session-paired-observations-20261128.json case settings-management",
+   "status": "matched",
+   "evidence": "docs/lobby-session-paired-observations-20261128.json case settings-management; Kuluu 6989b6c8 capture artifacts/settings-mgmt-20261130 (sv8nat1128, 2026-11-30)",
    "identity": "november",
-   "reason": "Reference shows the notice with OK. Kuluu has no load.",
-   "reason_class": "needs-fix"
+   "reason": "Both show 'Unable to load settings file. File not found.' with OK."
   },
   {
    "family": "lobby",
    "scenario": "Settings Management: reset chord Shift+Alt+Ctrl+D prompt (default No, Escape ignored) and 'Settings file deleted.'",
-   "status": "missing",
-   "bead": "kuluu-next-7m8.27.5",
-   "evidence": "docs/lobby-session-paired-observations-20261128.json case settings-management",
+   "status": "matched",
+   "evidence": "docs/lobby-session-paired-observations-20261128.json case settings-management; Kuluu 6989b6c8 capture artifacts/settings-mgmt-20261130 (sv8nat1128, 2026-11-30)",
    "identity": "november",
-   "reason": "Reference deletes only the selected character's settings after Yes; the other character is untouched. Kuluu ignores the chord.",
-   "reason_class": "needs-fix"
+   "reason": "Both prompt with the reset text, default to No, ignore Escape, and after Yes show 'Settings file deleted.'; only the selected character's settings go."
   },
   {
    "family": "lobby",
    "scenario": "Settings Management: Server slot save without server storage shows 'Unable to save settings file.'",
-   "status": "missing",
-   "bead": "kuluu-next-7m8.27.5",
-   "evidence": "docs/lobby-session-paired-observations-20261128.json case settings-management",
+   "status": "matched",
+   "evidence": "docs/lobby-session-paired-observations-20261128.json case settings-management; Kuluu 6989b6c8 capture artifacts/settings-mgmt-20261130 (sv8nat1128, 2026-11-30)",
    "identity": "november",
-   "reason": "Observed on a host without server settings storage. A real server round trip remains unobserved.",
-   "reason_class": "needs-fix"
+   "reason": "Both refuse at once with 'Unable to save settings file.' A real server round trip remains unobserved in both."
   },
   {
    "family": "lobby",
    "scenario": "Settings Management: Load restores Config option values and macro files on another character",
-   "status": "missing",
+   "status": "unverified",
    "bead": "kuluu-next-7m8.27.5",
-   "evidence": "docs/lobby-session-paired-observations-20261128.json case settings-management",
+   "evidence": "docs/lobby-session-paired-observations-20261128.json case settings-management; Kuluu 6989b6c8 capture artifacts/settings-mgmt-20261130 (sv8nat1128, 2026-11-30)",
    "identity": "november",
-   "reason": "Config values verified after login; macro files copied. Equipment sets, map markers, tell history and AH bid sort were not staged.",
+   "reason": "Kuluu copies the slot into the other character ('Settings file read.', macro file carried to USER/1d). Not yet checked in Kuluu: Config option values after that character logs in. Next check: set an option on Lobbykone, save, load into Lobbyktwo, log in and compare.",
    "reason_class": "needs-fix"
   },
   {
