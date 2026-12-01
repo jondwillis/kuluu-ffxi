@@ -225,6 +225,12 @@ pub struct ChaseCamera {
     /// the eye directly behind them instead of smoothing across zones.
     pub snap_to_anchor: bool,
 
+    /// How far the body dropped from its placement seed onto the floor, in yalms. A rig that
+    /// seats with no history, on a [`Self::snap_to_anchor`] or during a zone-in, seats this far
+    /// up, on the seed, as the reference does. The free eye then holds its height while the
+    /// focus follows the body down. A new placement or a zone switch clears it.
+    pub seat_rise: f32,
+
     /// Yaw a Q/E turn has given the camera that it has yet to swing through:
     /// the chase update pays it round the player at the lock-release catch,
     /// so the camera trails the turn a little and settles once the keys come
@@ -428,6 +434,7 @@ impl Default for ChaseCamera {
             smoothing: 0.18,
             synced_initial: false,
             snap_to_anchor: false,
+            seat_rise: 0.0,
             turn_owed: 0.0,
         }
     }
