@@ -18823,6 +18823,56 @@
    "evidence": "docs/vendor-storage-paired-observations-20261130.json; artifacts/survey-503c-t3/ref/s2-r-sell2.png,s2-r-q1.png,s2-r-q2.png,s2-r-q3.png vs artifacts/survey-503c-t3/kuluu/s2-k-sell1.png,s2-k-inv1.png,s2-k-q1.png,s2-k-conf.png",
    "identity": "november",
    "reason": "Same rows, order, 512 G price and default Cancel"
+  },
+  {
+   "family": "communication",
+   "scenario": "Commands > Chat selector: equipped Linkshell 1 and 2 rows with pearl icon, tint and name",
+   "status": "different",
+   "evidence": "docs/chat-positive-paired-observations-20261130.json",
+   "reason": "Reference draws a tinted pearl icon (slot 1 beige, slot 2 magenta, from the item extdata colour), the label Linkshell or Linkshell2 and the shell name. Kuluu prints 'Linkshell 1 Surveyls' as plain text with no icon.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-zdd.32.16"
+  },
+  {
+   "family": "communication",
+   "scenario": "Commands > Chat selector: Unity row affiliation name and preference dimming",
+   "status": "different",
+   "evidence": "docs/chat-positive-paired-observations-20261130.json",
+   "reason": "Reference shows the Unity leader name 'Pieuje' bright when Unity chat is Active and dimmed when Inactive; the row stays focusable and Enter opens the composer either way. Kuluu shows no name and has no preference state.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-zdd.32.16"
+  },
+  {
+   "family": "communication",
+   "scenario": "Chat composer label for Linkshell 1/2 and Unity",
+   "status": "different",
+   "evidence": "docs/chat-positive-paired-observations-20261130.json",
+   "reason": "Reference composer has a label tab with the pearl and shell name, or the Unity name. Kuluu shows 'Linkshell 1>', 'Linkshell 2>' and 'Unity>'. Both open empty and Escape returns to Commands on Chat.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-zdd.32.16"
+  },
+  {
+   "family": "communication",
+   "scenario": "Commands > Chat selector: Tell row recipient name (self target)",
+   "status": "different",
+   "evidence": "docs/chat-positive-paired-observations-20261130.json",
+   "reason": "Reference Tell row shows the current target's name (self here). Kuluu shows none.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-zdd.32.16"
+  },
+  {
+   "family": "social",
+   "scenario": "Status > Unity > Unity Info: Unity chat Active/Inactive setting",
+   "status": "missing",
+   "evidence": "docs/chat-positive-paired-observations-20261130.json",
+   "reason": "Reference Unity Info toggles the Unity chat preference and the server resends 0x061 and 0x119. Kuluu's Status > Unity row opens no submenu.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-zdd.32.32"
   }
  ]
 }

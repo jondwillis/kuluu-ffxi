@@ -1,0 +1,83 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-zdd.32.16.2",
+ "status": "paired baseline observed; no scorecard row changed",
+ "identity": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "FFXiMain.dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "reference_app_sha256_mac_mini": "6ae8f8fe2e209fee3f9802089ac31a2078362ac32847acd239e15a6e3984a6a0",
+  "reference_profile": "baseline (launcher), no addons except the observational chattrace in the lifecycle run",
+  "reference_host": "JonathaMini8044 (Mac mini), 1280x720, 30 FPS divisor 2, trial server xi-trial",
+  "kuluu_main": "22d82199",
+  "kuluu_exe": "/Volumes/Kuluu/src/kuluu-503c-t1/target/debug/kuluu",
+  "kuluu_exe_sha256": "3167e954a066e1dcb41012585bde2f778ca4ad5e129170f1aa3ecf049366a48c",
+  "kuluu_settings": "run-client.py default minimal-ui (Reference Minimum, 30 FPS), --menu-profile baseline, hidden window, 1280x720"
+ },
+ "fixture": {
+  "characters": "Surveyfour (charid 15, account sv4ref1114, reference) and Surveyfoun (charid 16, account sv4nat1114, Kuluu), zone 230 San d'Oria, both unity_leader=1",
+  "ls1": "item 513 bag slot 9 equipped slot 16, linkshell id 5 'Surveyls', extdata id 5 colour bytes 77 F7 (staged earlier by another session, unchanged)",
+  "ls2": "item 513 added: char 15 bag slot 41, char 16 bag slot 60, equipped slot 17; linkshell id 7 'ls' (existing row, not created), extdata id 7 colour bytes 25 A5, signature 'ls'. The server rebuilt the name bytes from the signature.",
+  "unity": "affiliation 1 (Pieuje), preference toggled in the reference by Status > Unity > Unity Info > Unity chat settings Active/Inactive",
+  "restore": "all charid tables for chars 15 and 16, accounts_sessions for accids 1012/1013 and the whole linkshells table dumped before and after; restored dump is byte identical (sha256 96abe065aa9eba4eebb62aa8f1284e0f27f3d6592c6659ef5249e7cb2906c5d1). Login drift in chars/char_effects/char_recast/char_flags restored by UPDATE; inserted inventory/equip rows deleted. No linkshell rows created or changed."
+ },
+ "reference_selector": {
+  "route": "F1 selects self, Enter opens the self Commands list (Chat, Magic, Abilities, Trust, Items, Trade, Check), Right on Chat opens menu chatctrl with help 'Set your default chat mode.'",
+  "rows": [
+   "Say",
+   "Tell (recipient column shows the self target name)",
+   "Party",
+   "Linkshell + pearl icon + 'Surveyls'",
+   "Linkshell2 + pearl icon + 'ls'",
+   "Unity + affiliation name 'Pieuje' (no icon)",
+   "Shout"
+  ],
+  "pearl_tint": "Slot 1 pearl highlights peak RGB (255,216,214), mean of non-panel pixels (143,118,106), beige; slot 2 peak (213,120,176), mean (118,66,87), magenta. Different extdata colour bytes give clearly different tints. Both from 1280x720 frame, selector open.",
+  "focus_and_default": "Selector opens on Say initially. After Enter on a row the composer opens in that mode with an empty body and a label tab (Linkshell+pearl+name, Linkshell2+pearl+name, Unity+Pieuje). Escape returns to Commands on Chat; Right reopens the selector with focus on the last chosen mode. Chat log mode label tracks the default (Linkshell, Unity). chat_input stays empty. No chat sent.",
+  "unity_preference": "Active: Unity name text bright (peak RGB 209,209,219). Inactive: dimmed (peak 108,108,118). The row stays focusable and Enter still opens the Unity composer; availability is unchanged."
+ },
+ "reference_receipts_login_order": "Trace (observational Lua addon, packet_in) of one login, host clock s: 00A at login_status 1; at login_status 2 037 x3, 01B, then 020 item records (bag 0 slot 9 item 513 extdata id 5 colour 77F7; slot 14 item 515; slot 41 item 513 extdata id 7 colour 25A5), 01D bag/equip bookkeeping, 0E0 slot 1 (b4=1,b5=0x09,b6=0), 0E0 slot 2 (b4=2,b5=0x29,b6=0), 01D, then 061 (offset 0x60 dword 0), 119, 061 (offset 0x60 dword 1). 119, 00E x9 and 037 follow about one second later. Every datagram is delivered twice about 33 ms apart with the same packet sequence number. No 037/061/119/0E0/020 arrives before login_status 2; only 00A does. 037 variant word at offset 0x34 is 0x00200000 (variant 1). Preference toggles send a 061+119 pair: Unity Info open 061 pref 1, Inactive 061 pref 0, Active 061 pref 1. A readback with xi.packets.last in an earlier run after Active showed 0 while the UI was bright; the traced run is authoritative, the discrepancy is unexplained.",
+ "kuluu": {
+  "selector_rows": "Say, Tell (no recipient shown), Party, 'Linkshell 1 Surveyls', 'Linkshell 2 ls', Unity (no name, no icon), Shout. Plain text, no pearl icons, narrower list, no label tab.",
+  "behaviour": "LS1, LS2 and Unity rows open the composer ('Linkshell 1>', 'Linkshell 2>', 'Unity>') with an empty body; Escape returns; reopen focuses the last chosen mode. No chat sent (no 0xB5/0xB6 trace route in Kuluu, so unverified by packet; composer state and Escape verified).",
+  "published_receipts": "chat_sources query: bypass 0, linkshells[] with item number, raw 24-byte metadata, name, container/index; unity_affiliation 1, unity_ready true. It carries no Unity preference, bypass label variant or pearl colour. Identical before and after the session.",
+  "unity_preference_route": "Status > Unity row selected; Enter opens no submenu in Kuluu, so there is no Unity chat Active/Inactive control.",
+  "map_packet_trace": "RUST_LOG map_packet=trace records incoming 037 only; other receipts are not traceable without source changes."
+ },
+ "differences": [
+  {
+   "id": "selector-linkshell-presentation",
+   "reason_class": "needs-fix",
+   "text": "Reference draws pearl icons with tinted colour and the Linkshell/Linkshell2 label text; Kuluu prints 'Linkshell 1 name' without icons."
+  },
+  {
+   "id": "selector-unity-name",
+   "reason_class": "needs-fix",
+   "text": "Reference shows the Unity affiliation name (Pieuje) dimmed or bright by preference; Kuluu shows no name."
+  },
+  {
+   "id": "selector-tell-recipient",
+   "reason_class": "needs-fix",
+   "text": "Reference Tell row shows the self target name; Kuluu shows none (separate Tell scope)."
+  },
+  {
+   "id": "composer-label",
+   "reason_class": "needs-fix",
+   "text": "Reference composer has a label tab with pearl and name; Kuluu shows 'Linkshell 1>'."
+  },
+  {
+   "id": "unity-preference-control",
+   "reason_class": "needs-fix",
+   "text": "Reference Unity Info page toggles Unity chat Active/Inactive; Kuluu has no control and publishes no preference."
+  }
+ ],
+ "unobserved": [
+  "bypass label variants (needs a nonzero shared bypass fixture)",
+  "short-packet and truncation behaviour (no bounded outer-dispatcher test route)",
+  "zone-change and session-teardown receipt reset (not exercised; /logout cycle only)",
+  "Kuluu outgoing 0xB5/0xB6 absence by packet trace",
+  "Kuluu receipt order for 061/119/0E0/020",
+  "pearl tint rendering of Kuluu (no icons drawn)"
+ ],
+ "evidence_private": "Raw receipt trace holds private item data and stays outside Git; summary in artifacts/survey-c8a2/wa/trace/ref-run2-summary.txt, log sha256 339e4075bd39697980febef0dacb455549adea0d3be505fc411a3575986c555a"
+}
