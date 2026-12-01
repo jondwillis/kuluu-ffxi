@@ -57,6 +57,7 @@ impl PluginGroup for HudPresentationPlugins {
             .add(item_grid::StackCountArtPlugin)
             .add(status_panel::StatusPresentationPlugin::new(s))
             .add(currencies::CurrencyPresentationPlugin::new(s))
+            .add(crate::hud::friend_list::FriendListPresentationPlugin::new(s))
             .add(check_view::CheckViewPresentationPlugin::new(s))
             .add(bazaar_view::BazaarViewPresentationPlugin::new(s))
             .add(self_fishing::FishingPresentationPlugin::new(s))
@@ -117,12 +118,13 @@ mod tests {
     }
 
     /// Each member's spawn system, which exists only while it is enabled.
-    const SPAWNS: [&str; 16] = [
+    const SPAWNS: [&str; 17] = [
         "spawn_item_screen",
         "spawn_check_view",
         "spawn_bazaar_view",
         "spawn_status_page_panel",
         "spawn_currency_panel",
+        "spawn_friend_panels",
         "spawn_main_menu",
         "spawn_fishing_hud",
         "spawn_auction_screen",
@@ -156,6 +158,7 @@ mod tests {
         without::<bazaar_view::BazaarViewPresentationPlugin>("spawn_bazaar_view");
         without::<status_panel::StatusPresentationPlugin>("spawn_status_page_panel");
         without::<currencies::CurrencyPresentationPlugin>("spawn_currency_panel");
+        without::<crate::hud::friend_list::FriendListPresentationPlugin>("spawn_friend_panels");
         without::<menu::MainMenuPresentationPlugin>("spawn_main_menu");
         without::<auction::AuctionPresentationPlugin>("spawn_auction_screen");
         without::<self_fishing::FishingPresentationPlugin>("spawn_fishing_hud");

@@ -45,6 +45,7 @@ pub use key_items_menu::KeyItemsMenuPlugin;
 mod party_menu_input;
 pub use party_menu_input::PartyMenuInputPlugin;
 
+mod friend_list_menu;
 mod search_menu;
 pub use search_menu::SearchMenuPlugin;
 mod player_search;

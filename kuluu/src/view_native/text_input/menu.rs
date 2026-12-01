@@ -13,8 +13,13 @@ enum MenuDispatch {
 }
 
 fn resolve_menu_entry(kind: MenuKind, label: &str) -> MenuDispatch {
-    use kuluu_render::hud::menu::{COMM_EMOTE_LIST, ROOT_LOG_OUT, ROOT_SHUT_DOWN};
+    use kuluu_render::hud::menu::{
+        COMM_EMOTE_LIST, COMM_FRIEND_LIST, ROOT_LOG_OUT, ROOT_SHUT_DOWN,
+    };
     match (kind, label) {
+        (MenuKind::Communication, l) if l == COMM_FRIEND_LIST => {
+            MenuDispatch::OpenSubmenu(MenuKind::FriendList)
+        }
         (MenuKind::Communication, l) if l == COMM_EMOTE_LIST => {
             MenuDispatch::OpenSubmenu(MenuKind::EmoteList)
         }

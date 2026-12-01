@@ -14,6 +14,8 @@ pub const ROOT_SHUT_DOWN: &str = "Shut Down";
 pub const ROOT_CURRENT_TIME: &str = "Current Time";
 pub const ROOT_COMMUNICATION: &str = "Communication";
 pub const COMM_EMOTE_LIST: &str = "Emote List";
+pub const COMM_FRIEND_LIST: &str = "Friend List";
+const COMMUNICATION_WITH_FRIENDS: &[&str] = &[COMM_FRIEND_LIST, COMM_EMOTE_LIST];
 
 #[cfg(test)]
 use super::command_menu::ROOT_PAGE_1_LEN;
@@ -278,6 +280,8 @@ pub struct DynamicMenu {
     /// The Config page presenter is installed, so category rows with a page
     /// open it.
     pub(crate) config_pages: bool,
+    /// The Friend List owner is installed, so Communication offers its row.
+    pub(crate) friend_list: bool,
     /// The Config submenu presenter is installed, so Windows, Log and Font
     /// Colors open their submenus.
     pub(crate) config_submenus: bool,
@@ -632,6 +636,12 @@ pub fn entry_label(kind: MenuKind, idx: usize, dynamic: &DynamicMenu) -> &str {
     if kind == MenuKind::Status {
         return status_label(idx, dynamic).unwrap_or("<unknown>");
     }
+    if kind == MenuKind::Communication && dynamic.friend_list {
+        return COMMUNICATION_WITH_FRIENDS
+            .get(idx)
+            .copied()
+            .unwrap_or("<unknown>");
+    }
     let idx = if kind.is_equipment_items() {
         let Some(idx) = idx.checked_sub(1) else {
             return "Storage Options";
@@ -725,6 +735,9 @@ pub fn entries_for(
     if kind == MenuKind::Root {
         return dynamic.root.entries().to_vec();
     }
+    if kind == MenuKind::Communication && dynamic.friend_list {
+        return COMMUNICATION_WITH_FRIENDS.to_vec();
+    }
     if kind == MenuKind::Status {
         return (0..super::status_panel::STATUS_ENTRIES.len())
             .filter_map(|idx| status_label(idx, dynamic))
@@ -781,6 +794,11 @@ fn static_entries(kind: MenuKind) -> &'static [&'static str] {
         MenuKind::EquipmentStorage => &EQUIPMENT_STORAGE_LABELS,
 
         MenuKind::Communication => COMMUNICATION_ENTRIES,
+        MenuKind::FriendList => super::friend_list::FRIEND_LIST_ENTRIES,
+        MenuKind::FriendView(super::friend_list::FriendView::OnlineStat) => {
+            &["Online", "Away", "Invisible"]
+        }
+        MenuKind::FriendView(_) => &[],
         MenuKind::Party(role) => role.labels(),
         MenuKind::PartyDistribution => &super::party_menu::DISTRIBUTION_LABELS,
         MenuKind::Search => SEARCH_ENTRIES,
@@ -831,6 +849,8 @@ pub fn menu_title(kind: MenuKind) -> &'static str {
         MenuKind::EquipInventory => "Equipment",
         MenuKind::EquipmentStorage => "Equipment",
         MenuKind::Communication => "Communication",
+        MenuKind::FriendList => "Friend List",
+        MenuKind::FriendView(_) => "Friend List",
         // The list frame reads "Party" for every role; the help bar has the role title.
         MenuKind::Party(_) | MenuKind::PartyDistribution => "Party",
         MenuKind::Search => "Search",
@@ -891,6 +911,7 @@ pub fn renders_bespoke_screen(kind: MenuKind) -> bool {
             | MenuKind::TreasurePool
             | MenuKind::Map
             | MenuKind::Currencies { .. }
+            | MenuKind::FriendView(_)
             | MenuKind::ConfigPage(_)
             | MenuKind::ConfigList(_)
             | MenuKind::MacroEditor { .. }
@@ -1784,6 +1805,19 @@ fn retained_currency_status(stack: &MenuStack) -> Option<PaneView> {
     })
 }
 
+/// A Friend List view keeps the Friend List rows drawn, with the cursor on
+/// the row that opened it.
+fn retained_friend_list(stack: &MenuStack) -> Option<PaneView> {
+    if !matches!(stack.current()?.kind, MenuKind::FriendView(_)) {
+        return None;
+    }
+    let level = &stack.levels[stack.levels.len().checked_sub(2)?];
+    (level.kind == MenuKind::FriendList).then_some(PaneView {
+        kind: level.kind,
+        cursor: level.cursor,
+    })
+}
+
 /// A Config page or list keeps the category list or submenu that opened it
 /// drawn, with the cursor on the row that opened it.
 fn retained_config_categories(stack: &MenuStack) -> Option<PaneView> {
@@ -1807,6 +1841,7 @@ fn retained_config_categories(stack: &MenuStack) -> Option<PaneView> {
 /// The retained backdrop never receives input intended for its child.
 fn read_only_backdrop(stack: &MenuStack, dynamic: &DynamicMenu) -> Option<PaneView> {
     retained_currency_status(stack)
+        .or_else(|| retained_friend_list(stack))
         .or_else(|| retained_config_categories(stack))
         .or_else(|| retained_root_backdrop(stack, dynamic))
 }

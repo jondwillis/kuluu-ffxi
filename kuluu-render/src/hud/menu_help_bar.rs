@@ -523,6 +523,8 @@ fn help_bar_title(kind: MenuKind) -> &'static str {
         role.title()
     } else if kind == MenuKind::PartyDistribution {
         crate::hud::party_menu::DISTRIBUTION_TITLE
+    } else if matches!(kind, MenuKind::FriendList | MenuKind::FriendView(_)) {
+        crate::hud::friend_list::help_for(kind, 0).0
     } else {
         menu::menu_title(kind)
     }
@@ -775,6 +777,9 @@ pub fn update_menu_help_bar(
                                         crate::hud::currencies::currency_help(t, page, l.cursor)
                                     })
                                     .unwrap_or_default(),
+                                MenuKind::FriendList | MenuKind::FriendView(_) => {
+                                    crate::hud::friend_list::help_for(l.kind, l.cursor).1
+                                }
                                 MenuKind::Status => {
                                     status_help(sources.status_text.as_deref(), l.cursor)
                                         .to_string()

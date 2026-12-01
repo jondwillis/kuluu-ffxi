@@ -93,6 +93,7 @@ mod quick_commands;
 pub mod stair_debug;
 // (roster mockup deleted — real party/self HUD is party_frame.rs)
 pub mod currencies;
+pub mod friend_list;
 pub mod party_frame;
 pub mod party_menu;
 pub mod party_member_list;
