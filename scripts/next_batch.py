@@ -8,6 +8,9 @@ Implement mode lists two things:
   batches  ready Beads grouped by parent, so one session works one group on one build and fixture.
            Epics and `survey-request` Beads are left out.
 Survey mode lists the ready `survey-request` Beads in the same groups.
+It also lists ready `lock-bundle` Beads. A bundle needs the exclusive `server:lock` lease, for server time,
+zone interaction, or a world with no other players. One lock hold serves a bundle and its ready scenario children.
+Bundle Beads and their children are left out of the other groups.
 It then lists the open census gaps, grouped by triage fixture group, so one session can trial a group on one fixture.
 
 Bead groups are ordered by best priority, then by unsettled scorecard rows, then by size.
@@ -28,6 +31,8 @@ import parity_scorecard as scorecard  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 SURVEY_LABEL = 'survey-request'
+BUNDLE_LABEL = 'lock-bundle'
+LOCK_RESOURCE = 'server:lock'
 # Provider reachability from census triage, easiest first. Unknown values sort next and `no-provider` last.
 PROVIDER_ORDER = ('reachable', 'client-local', 'reachable-with-staging', 'synthetic-provider')
 
@@ -52,10 +57,62 @@ def within(bead, scope):
     return not scope or bead['id'] == scope or bead['id'].startswith(scope + '.') or parent_of(bead) == scope
 
 
-def candidates(ready, mode, actor, scope=''):
-    """Keep the ready Beads this mode can take: no epics, none held by another actor, in scope."""
-    kept = []
+def is_bundle(bead):
+    return BUNDLE_LABEL in (bead.get('labels') or [])
+
+
+def lock_state():
+    """Return the `server:lock` lease from `lease.py list --json`, `{}` when free, or None when unreadable."""
+    try:
+        result = subprocess.run([sys.executable, str(ROOT / 'scripts/lease.py'), 'list', '--json'],
+                                capture_output=True, text=True, timeout=30)
+        leases = json.loads(result.stdout) if result.returncode == 0 else None
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return None
+    if not isinstance(leases, dict):
+        return None
+    lease = leases.get(LOCK_RESOURCE)
+    return lease if isinstance(lease, dict) else {}
+
+
+def lock_text(lease):
+    """Describe the lock holder; the wait queue shows only when the lease records one."""
+    if lease is None:
+        return 'holder unknown'
+    if not lease:
+        return 'free'
+    text = f"held by {lease.get('owner') or 'unknown'}"
+    queue = lease.get('queue')
+    if isinstance(queue, list):
+        text += f', {len(queue)} waiting'
+    return text
+
+
+def lock_bundles(ready, actor, scope=''):
+    """Pair each ready lock-bundle Bead with its ready children; one lock hold serves a pair.
+
+    Within a priority, bundles with more ready scenarios come first, so one hold scores the most work.
+    """
+    bundles = [b for b in ready if is_bundle(b) and b.get('issue_type') != 'epic'
+               and b.get('assignee') in (None, '', actor) and within(b, scope)]
+    ids = {b['id'] for b in bundles}
+    children = collections.defaultdict(list)
     for bead in ready:
+        if not is_bundle(bead) and parent_of(bead) in ids:
+            children[parent_of(bead)].append(bead)
+    for members in children.values():
+        members.sort(key=lambda b: (b.get('priority', 4), b['id']))
+    bundles.sort(key=lambda b: (b.get('priority', 4), -len(children[b['id']]), b['id']))
+    return [(b, children[b['id']]) for b in bundles]
+
+
+def candidates(ready, mode, actor, scope=''):
+    """Keep the ready Beads this mode can take: no epics, lock bundles, or their children, none held by another actor, in scope."""
+    kept = []
+    bundle_ids = {b['id'] for b in ready if is_bundle(b)}
+    for bead in ready:
+        if is_bundle(bead) or parent_of(bead) in bundle_ids:
+            continue
         requested = SURVEY_LABEL in (bead.get('labels') or [])
         if bead.get('issue_type') == 'epic' or requested != (mode == 'survey'):
             continue
@@ -148,7 +205,8 @@ def main(argv=None):
         if len(free) > args.limit:
             print(f'  ... {len(free) - args.limit} more: python3 scripts/parity_scorecard.py --check-beads')
 
-    kept = candidates(ready_beads(), args.mode, actor, args.parent)
+    ready = ready_beads()
+    kept = candidates(ready, args.mode, actor, args.parent)
     grouped = batches(kept, unsettled)
     print(f'Ready for {args.mode}: {len(kept)} Beads in {len(grouped)} groups')
     for parent, members in grouped[:args.batches]:
@@ -160,6 +218,18 @@ def main(argv=None):
             print(f'  ... {len(members) - args.limit} more: bd ready --parent {parent}')
 
     if args.mode == 'survey':
+        bundles = lock_bundles(ready, actor, args.parent)
+        holder = lock_text(lock_state()) if bundles else 'not checked'
+        print(f'Lock bundles: {len(bundles)} ready; each needs the exclusive {LOCK_RESOURCE} lease ({holder})')
+        for bundle, scenarios in bundles[:args.batches]:
+            print(f"Bundle {bundle['id']}: {len(scenarios)} ready scenarios, one {LOCK_RESOURCE} hold")
+            print(f"  P{bundle.get('priority', '?')} {bundle['title'][:80]}")
+            for bead in scenarios[:args.limit]:
+                print(f"    P{bead.get('priority', '?')} {bead['id']:24} {bead['title'][:70]}")
+            if len(scenarios) > args.limit:
+                print(f"    ... {len(scenarios) - args.limit} more: bd children {bundle['id']}")
+        if len(bundles) > args.batches:
+            print(f'... {len(bundles) - args.batches} more bundles: next_batch.py --mode survey --batches {len(bundles)}')
         gaps = json.loads((ROOT / 'docs/feature-census-gaps.json').read_text(encoding='utf-8'))['gaps']
         grouped = gap_batches(gaps, args.parent)
         count = sum(len(members) for _, members in grouped)
