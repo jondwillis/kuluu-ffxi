@@ -16875,12 +16875,11 @@
   {
    "family": "targeting",
    "scenario": "/focustarget outside and inside a party: lines and command errors",
-   "status": "missing",
-   "bead": "kuluu-next-f6s0.57",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.59",
    "evidence": "docs/solo-items-commands-paired-observations-20261128.json case l-c-focustarget",
    "identity": "november",
-   "reason": "Reference: 'Focus targeting can only be applied to other party members.' outside a party; 'Focus targeting is enabled. (Surveynat)' in a party; /check <ft> and bare /focustarget then give the command error. Kuluu is silent.",
-   "reason_class": "needs-fix"
+   "reason": "Re-trial 2026-12-01 (implement-cf72, Kuluu main e05f4c3d, artifacts/w39/kul f1-f3 vs reference rows above): Kuluu now prints the solo refusal 'Focus targeting can only be applied to other party members.' and 'Focus targeting is enabled. (Surveythrr)' in a party, same text as the reference. Not re-run on Kuluu: /check <ft> and a bare /focustarget with focus off (reference gives the command error)."
   },
   {
    "family": "targeting",
@@ -19000,10 +18999,10 @@
    "scenario": "/focustarget: focus target set and its indicator",
    "status": "different",
    "evidence": "docs/solo-command-paired-observations-20261201.json case c02-focustarget (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954...; 2026-12-01 survey-c8a2-wi)",
-   "reason": "Reference prints 'Focus targeting is enabled. (Name)' and draws a <Name> label at lower left, 'Focus targeting is disabled.' on the bare command, and a solo refusal; <focust> expands while on. Kuluu answers 'not supported yet'.",
+   "reason": "Re-trial 2026-12-01 (implement-cf72): lines and <focust> expansion now match (artifacts/w39/kul/f2-focus-on.png vs artifacts/w39/ref/rft-on.png). The <Name> label differs: Kuluu draws it at the far left edge on top of the chat log, partly hidden; the reference draws it right of the clock line, above the chat log. The reference also shows the plain target name when focus is off; Kuluu draws nothing. Follow-up kuluu-next-f6s0.59.",
    "reason_class": "needs-fix",
    "identity": "november",
-   "bead": "kuluu-next-f6s0.57"
+   "bead": "kuluu-next-f6s0.59"
   },
   {
    "family": "chat",
