@@ -20,7 +20,32 @@
    "window": "1280x720 hidden"
   },
   "host": "Mac mini JonathaMini8044 (load average about 66 during the run)",
-  "server": "xi-trial (local LSB); map server restarted by another session at 02:59Z"
+  "server": "xi-trial (local LSB); map server restarted by another session at 02:59Z",
+  "wz": {
+   "reference": {
+    "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "profile": "baseline",
+    "reference_root": "reference/xi-on-anything",
+    "window": "1280x720",
+    "control_ports": [
+     54371,
+     54372
+    ],
+    "effective_settings": "run-reference.py --reference-profile baseline (manifest under build/milestone-evidence/launches/baseline-*), no addons beyond control, no texture or font pack"
+   },
+   "kuluu": {
+    "worktree": "/Volumes/Kuluu/src/kuluu-503c-t1",
+    "commit": "22d821991c9d062eb7188c25bffe0327b5cc8cff",
+    "executable": "target/debug/kuluu",
+    "menu_profile": "baseline",
+    "graphics_profile": "minimal-ui 30 FPS",
+    "window": "1280x720 hidden (KULUU_WINDOW_HIDDEN=1), key-drive port 54511"
+   },
+   "host": "Mac mini JonathaMini8044",
+   "server": "xi-trial (local LSB), containers not restarted by this worker",
+   "date": "2026-12-01"
+  }
  },
  "fixture": {
   "accounts": [
@@ -28,7 +53,22 @@
    "sv7nat1114 (Surveysevn, charid 23, Kuluu)"
   ],
   "zone": "West Ronfaure (100); brief Southern San d'Oria visit",
-  "restore": "artifacts/survey-c8a2/wg/fixture/before.sql equals restored.sql; restore.sql is UPDATE-only"
+  "restore": "artifacts/survey-c8a2/wg/fixture/before.sql equals restored.sql; restore.sql is UPDATE-only",
+  "wz": {
+   "accounts": [
+    "sv7ref1114 (Surveysevr, charid 22, reference A, port 54371)",
+    "sv2ref1114 (Surveytwor, charid 11, reference B, port 54372)",
+    "sv2nat1114 (Surveytwon, charid 12, Kuluu)"
+   ],
+   "staging": "chars 11 and 12 moved from zone 230 to West Ronfaure beside char 22 by UPDATE chars (position columns only); char 11 started in a Mog House and left it with !goto Surveysevr. All three: mentor=1, languages=2, gmlevel 5.",
+   "method": "Reference commands sent by control-port chat_send (works for /assistj, /partyrequestcmd, /pcmd, /join, /decline, !goto, /shutdown); /trade and /target need key events: Enter opens the line, control-port chat_input sets its text, Enter runs it, and Enter on a targeted player opens the Chat/Magic/Abilities/Trust/Items/Trade/Check menu. Kuluu: key-drive Enter, text, Enter. Main menu key is \"-\" (press again for page 2: Communication).",
+   "restore": "artifacts/survey-c8a2/wz/fixture/before.sql equals restored.sql by cmp after restore.sql (UPDATE on chars; delete+insert per other charid table; stale accounts_sessions row of char 12 removed; scratch table dropped). chars was never deleted.",
+   "traps": [
+    "chat_log text loses the first letter after a colour code (urveysevr); the screen is correct, so the earlier suspected reference translation defect in the party-request line is a capture artifact",
+    "/target Surveytwor from reference A selected Surveytwon (prefix match) so A cannot target B by name; Tab cycles NPCs only",
+    "cursor positions of the reference menus persist between opens; shoot a frame before keys"
+   ]
+  }
  },
  "cases": {
   "trade_pending_refusal": {
@@ -73,6 +113,81 @@
     "artifacts/survey-c8a2/wg/kuluu/q4.png"
    ],
    "unobserved": "Pearlsack, pearl give, /breaklinkshell (bag 30/30 blocked !additem 512)."
+  },
+  "assist_delivery": {
+   "bead": "kuluu-next-1yjl.35",
+   "reference": "A /assistj and B /assiste each echo only on the sender (modes 219 and 221, \"Name(J) : text\"). The other reference and Kuluu received nothing in either direction after 3 s and 60 s. A URL-like text and four repeated sends printed no warning; bare /assistj and \"/assistj \" print \">> /assistj\" and \"...A command error occurred.\" (mode 157).",
+   "kuluu": "Receives nothing (the server sent nothing). Typed /assistj in Kuluu still prints nothing (earlier worker, 1yjl.46).",
+   "frames": [
+    "artifacts/survey-c8a2/wz/ref/a2a.png",
+    "artifacts/survey-c8a2/wz/ref2/a2b.png",
+    "artifacts/survey-c8a2/wz/kuluu/a2.png"
+   ],
+   "unobserved": "Delivery and moderation warnings: xi-trial does not deliver Assist chat in this fixture. Needs a provider."
+  },
+  "party_request_receiver": {
+   "bead": "kuluu-next-1yjl.12.1",
+   "reference": "Receiver prints \"You have received a request to join your party from Surveysevr.\" (mode 135). Party > View Request opens Search Results [1] with \"[SCH99/WHM49]Hum Surveysevr\"; help line \"Search result: Only one person found in the entire world.\". Enter opens Options: Tell, Clear History, Delete Request, Send Message, Invite. Delete Request: \"The request has been deleted.\" and \"Search result: 0 people found in all known areas.\". After a second request, Invite makes the sender print \"Surveytwor invites you to join a party.\" (mode 135); /join forms a two-member party.",
+   "kuluu": "Receiver (sender: reference /partyrequestcmd add Surveytwon) printed no line. Party > View Request is selectable and Enter does nothing.",
+   "frames": [
+    "artifacts/survey-c8a2/wz/ref2/pr1b.png",
+    "artifacts/survey-c8a2/wz/ref2/m3.png",
+    "artifacts/survey-c8a2/wz/ref2/m4.png",
+    "artifacts/survey-c8a2/wz/ref2/m5.png",
+    "artifacts/survey-c8a2/wz/ref/inv_a.png",
+    "artifacts/survey-c8a2/wz/ref2/j_b.png",
+    "artifacts/survey-c8a2/wz/kuluu/kpr1.png",
+    "artifacts/survey-c8a2/wz/kuluu/kpr4.png"
+   ],
+   "unobserved": "Clear History, Tell, Send Message; Kuluu as sender (unsupported). The request-history 30-day retention."
+  },
+  "invitation_timeout_and_decline": {
+   "bead": "kuluu-next-f6s0.27.2",
+   "reference": "Leader B invited reference A and Kuluu together. Both receivers printed \"Surveytwor invites you to join a party.\" and showed the invite icon. At 100, 150, 210 and 270 s neither client printed an expiry line and both kept the icon; B printed nothing. /decline from A and from Kuluu each made B print \"Your invitation was declined.\" (mode 121).",
+   "kuluu": "Same lines and icon; Kuluu /decline cleared the icon and the inviter line matched.",
+   "frames": [
+    "artifacts/survey-c8a2/wz/kuluu/t_k3.png",
+    "artifacts/survey-c8a2/wz/ref/t_a3.png",
+    "artifacts/survey-c8a2/wz/kuluu/to_k90.png",
+    "artifacts/survey-c8a2/wz/ref/to_a90.png",
+    "artifacts/survey-c8a2/wz/kuluu/to_k270.png",
+    "artifacts/survey-c8a2/wz/kuluu/dec_k.png"
+   ],
+   "unobserved": "Retail 90 s expiry line: xi-trial has no expiry timer."
+  },
+  "trade_busy_partner": {
+   "bead": "kuluu-next-tbel.13",
+   "reference": "Offerer B to partner Kuluu with a pending offer from A: \"You offer to trade with Surveytwon.\" then red \"You cannot trade with Surveytwon at this time.\" (mode 123), no window. Same with Kuluu and A in an open trade window. The refusal comes from the server.",
+   "kuluu": "As the busy partner Kuluu printed no extra line, kept its pending offer and its window.",
+   "frames": [
+    "artifacts/survey-c8a2/wz/ref2/tr_b2.png",
+    "artifacts/survey-c8a2/wz/ref2/z3.png",
+    "artifacts/survey-c8a2/wz/kuluu/kz3.png",
+    "artifacts/survey-c8a2/wz/ref/tr_a1.png",
+    "artifacts/survey-c8a2/wz/kuluu/tr_k1.png"
+   ],
+   "unobserved": "Kuluu as the offerer to a reference partner already trading with the other reference (reference A cannot target B); partner in an event."
+  },
+  "mute_list": {
+   "bead": "kuluu-next-1yjl.7",
+   "reference": "Bare /mutelist opens a Mute List window with Search Results [0] and \"Search result: 0 people found in all known areas.\". \"/mutelist add Surveytwor\" gives the same empty window and no confirmation. Say from the named character is still delivered. A second command while the window is open prints red \"You must close the currently open window to use that command.\".",
+   "kuluu": "\"/mutelist: not supported yet\".",
+   "frames": [
+    "artifacts/survey-c8a2/wz/ref/mu2.png",
+    "artifacts/survey-c8a2/wz/ref/mu3.png",
+    "artifacts/survey-c8a2/wz/kuluu/mk1.png"
+   ],
+   "unobserved": "Add and remove effect on Assist lines (no Assist delivery on the trial server)."
+  },
+  "friend_list": {
+   "bead": "kuluu-next-gw6l",
+   "reference": "Commands page 2 > Communication > Friend List > To List opens \"No friends registered.\" with handle \"FFXI ID:00-0\"; sub rows To List, Messages, Online Stat. The reference menu has no add control (PlayOnline service).",
+   "frames": [
+    "artifacts/survey-c8a2/wz/ref2/fl2.png",
+    "artifacts/survey-c8a2/wz/ref2/fl3.png",
+    "artifacts/survey-c8a2/wz/ref2/fl4.png"
+   ],
+   "unobserved": "Add, request prompt and online state: no provider."
   }
  },
  "not_reached": {
@@ -122,12 +237,58 @@
    "reason_class": "needs-fix",
    "identity": "november",
    "bead": "kuluu-next-mwmc.6"
+  },
+  {
+   "family": "party",
+   "scenario": "Party Request receiver: received line, View Request list, Invite and Delete Request",
+   "status": "missing",
+   "evidence": "docs/two-client-social-paired-observations-20261201.json case party_request_receiver (ref 4cb22de baseline, Kuluu 22d82199, 2026-12-01); frames ref2/pr1b, m3, m4, m5, kuluu/kpr1, kpr4 under artifacts/survey-c8a2/wz/",
+   "reason": "Reference prints the received line, lists the requester in Search Results with Invite and Delete Request. Kuluu prints no line and View Request does nothing.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-1yjl.12.1"
+  },
+  {
+   "family": "communication",
+   "scenario": "/mutelist opens the Mute List window and /mutelist add takes a name",
+   "status": "missing",
+   "evidence": "docs/two-client-social-paired-observations-20261201.json case mute_list (ref 4cb22de baseline, Kuluu 22d82199, 2026-12-01); frames ref/mu2, mu3, kuluu/mk1",
+   "reason": "Reference opens an empty Mute List window; Kuluu prints \"not supported yet\".",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-1yjl.7"
+  },
+  {
+   "family": "party",
+   "scenario": "Unanswered party invitation keeps its icon with no expiry line for 270 s on the trial server",
+   "status": "matched",
+   "evidence": "docs/two-client-social-paired-observations-20261201.json case invitation_timeout_and_decline (ref 4cb22de baseline, Kuluu 22d82199, 2026-12-01); frames kuluu/t_k3, to_k90, to_k270, ref/t_a3, to_a90",
+   "reason": "Reference and Kuluu receivers print the invite line, keep the icon and print no expiry line; the retail 90 s expiry needs a provider and is not claimed.",
+   "identity": "november"
+  },
+  {
+   "family": "party",
+   "scenario": "Invitation decline (/decline): inviter and invitee lines",
+   "status": "matched",
+   "evidence": "docs/two-client-social-paired-observations-20261201.json case invitation_timeout_and_decline (ref 4cb22de baseline, Kuluu 22d82199, 2026-12-01); frame kuluu/dec_k and inviter chat_log",
+   "reason": "Reference and Kuluu decliners each made the inviter print \"Your invitation was declined.\"; reaffirms the existing row for a Kuluu decliner.",
+   "identity": "november"
   }
  ],
  "gap_states": {
   "kuluu-next-tbel.13 (trade refused when partner busy)": "stays open: pending branch scored by the row above, event and third-party branches unobserved",
   "kuluu-next-1yjl.12 (Party Request)": "stays open: sender side observed, receiver, accept and clear unobserved",
   "kuluu-next-mwmc.6 (Pearlsack/rank/give)": "stays open: Link List rank difference observed, pearlsack and give not re-observed",
-  "all other assigned gaps": "stay open, see not_reached"
- }
+  "all other assigned gaps": "stay open, see not_reached",
+  "Assist channel (/assistj, /assiste) delivery and Assist chat warnings": "stays open: xi-trial delivers no Assist text to a second reference or Kuluu client and prints no warning (case assist_delivery); needs a provider",
+  "Party Request: create, view, accept and clear recruitment requests": "stays open: receiver view, Delete Request and Invite observed in the reference (case party_request_receiver, row proposed against kuluu-next-1yjl.12.1); Clear History, Tell, Send Message and Kuluu sender unobserved",
+  "Invitation timeout lines for both sides": "stays open: no expiry line or icon change at 270 s on either client (case invitation_timeout_and_decline); needs a provider that sends the expiry packet",
+  "Trade refused when the partner is busy or already trading": "stays open: reference offerer refusal observed for pending and open-trade partner (case trade_busy_partner); Kuluu offerer to a busy reference partner and in-event partner unobserved",
+  "Mute list add/remove and effect": "stays open: list window and add observed (case mute_list, row proposed against kuluu-next-1yjl.7); effect needs Assist delivery",
+  "Friend List: add a friend, request prompt and online state display": "stays open: no add control or friend service without PlayOnline (case friend_list)",
+  "Remote viewer sees /displayhead change headgear visibility": "stays open: not attempted this session (time); route unchanged: synthetic 0x00D look replay",
+  "Config > Misc. 3: Style Lock Normal/Static selection changes visible equipment appearance": "stays open: not attempted this session (time)"
+ },
+ "worker_wz": "survey-c8a2-wz",
+ "scope_wz": "three-client social subset: Assist delivery, Party Request receiver, invitation timeout, busy-partner trade, mute list, Friend List"
 }
