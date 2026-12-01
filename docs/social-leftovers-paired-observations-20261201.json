@@ -1,0 +1,98 @@
+{
+ "date": "2026-12-01",
+ "worker": "survey-c8a2-wt",
+ "scope": "two-client social leftovers: Assist J/E, Auto-Translate backspace, Chat Filters and Log Window routing, observer emotes, Party Request receiver, Trust dismissal, Party Icon Display expiry, Style Lock timing",
+ "outcome": "partial: the map-UDP blocker was cleared by a coordinator-approved recreation; Assist J/E sender, party request, party invite and a Trust invite refusal were observed. Receiver-side branches need a second reference client.",
+ "identities": {
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "profile": "baseline",
+   "control_port": 54371,
+   "reference_root": "reference/xi-on-anything"
+  },
+  "kuluu": {
+   "worktree": "/Volumes/Kuluu/src/kuluu-503c-t1",
+   "commit": "22d821991c9d062eb7188c25bffe0327b5cc8cff",
+   "menu_profile": "baseline"
+  },
+  "host": "Mac mini JonathaMini8044",
+  "server": "xi-trial (OrbStack), map container started 15:52Z"
+ },
+ "fixture": {
+  "accounts": [
+   "sv7ref1114 (Surveysevr, charid 22)",
+   "sv7nat1114 (Surveysevn, charid 23)"
+  ],
+  "restore": "artifacts/survey-c8a2/wt/fixture/before.sql (also before2.sql) equals restored2.sql by cmp after restore2.sql, which is UPDATE-only on chars, char_flags, char_history and char_recast for chars 22/23. The resumed run moved char 22 with !goto and added spell 898."
+ },
+ "blocker": {
+  "kind": "temporary infrastructure failure",
+  "symptoms": [
+   "Reference reached 'entering' then showed 'Error code: FFXI-3001 No response from the FINAL FANTASY XI server' (frame artifacts/survey-c8a2/wt/ref/dlg.png).",
+   "Kuluu logged 'zone-in flood ended without a self-position seed' with zone_id 0 and published pose 0,0,0.",
+   "xi-trial-map-1 logged 'Creating pending session' for charids 15, 20, 21, 22 and 23 and then 'pending session expired, client did not connect'; other workers were affected the same way."
+  ],
+  "diagnosis": "Datagrams sent to 100.83.177.9:58430 (the zoneip) and to 127.0.0.1:58430 never raised the map container's Udp InDatagrams counter (stayed at 11 for over 10 minutes). The same datagrams sent to the container address 192.168.97.5:58430 raised it. The OrbStack UDP published-port forward is stale after the map container restart.",
+  "not_done": "Did not restart or recreate shared containers, and did not edit zone_settings.zoneip.",
+  "retry": "Recheck by sending one datagram to 100.83.177.9:58430 and reading /proc/net/snmp Udp InDatagrams inside xi-trial-map-1. Start the paired run only when it rises.",
+  "resolution": "Coordinator recreated xi-trial-map-1 at 16:12Z and xi-trial-connect at 16:33Z with user approval. Logins then worked; an OrbStack restart at about 16:23Z ended the first resumed pair."
+ },
+ "proposed_rows": [
+  {
+   "family": "chat",
+   "scenario": "/assistj and /assiste sender echo 'Name(J) : text' and 'Name(E) : text'",
+   "status": "missing",
+   "evidence": "docs/social-leftovers-paired-observations-20261201.json observations.assist_je_sender; frames artifacts/survey-c8a2/wt/ref/r_a1, r_a2, kuluu/k_a1, k_a4 (ref 4cb22de baseline, Kuluu 22d82199, 2026-12-01)",
+   "reason": "Reference prints the J line (mode 219) and the cyan E line (mode 221). Kuluu prints nothing and sends nothing for the typed command.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-1yjl.46"
+  }
+ ],
+ "gap_states": {
+  "kuluu-next-1yjl.35 Assist channel (/assistj, /assiste) delivery and Assist chat warnings": "stays open: sender side observed, receiver and warnings need a second reference client",
+  "kuluu-next-0x8c.9 Auto-Translate backspace of an inserted dictionary term": "stays open: not attempted (reference letter keys do not reach the chat line)",
+  "kuluu-next-1yjl.20 Chat Filters OFF/ON/Hold, battle categories, System Lv., Log Window 1/2 routing": "stays open: not attempted (retrial:config held by another worker)",
+  "kuluu-next-1yjl.13 Observer view of emote motions beyond /bow and /cheer": "stays open: not attempted",
+  "kuluu-next-1yjl.12 Party Request receiver view, accept and clear": "stays open: sender line observed, receiver, accept and clear unobserved",
+  "kuluu-next-f6s0.51 Trust dismissal on party growth, leader pass, battlefield and Mog House": "stays open: the server refuses a Trust cast after a party invite, so the staged routes cannot be reached; battlefield and Mog House not run",
+  "kuluu-next-vxne.20 Party Icon Display expiry and kuluu-next-vxne.25 Style Lock timing": "stays open: not attempted"
+ },
+ "observations": {
+  "assist_je_sender": {
+   "bead": "kuluu-next-1yjl.35",
+   "reference": "chat_send '/assistj test-j-ref' printed 'Surveysevr(J) : test-j-ref' (chat mode 219) and '/assiste test-e-ref' printed 'Surveysevr(E) : test-e-ref' in cyan (mode 221). A first attempt right after zone-in, and a bare '/assistj' after a successful send, printed '>> /assistj ...' and '...A command error occurred.' (mode 157). Kuluu printed no line for either send.",
+   "kuluu": "Typed '/assistj test-j-kuluu' (Enter, text, Enter) cleared the line and printed nothing. The reference log received nothing. The key-drive agent socket chat command sends the text as plain Say, so it does not test commands.",
+   "frames": [
+    "artifacts/survey-c8a2/wt/ref/r_a1.png",
+    "artifacts/survey-c8a2/wt/ref/r_a2.png",
+    "artifacts/survey-c8a2/wt/kuluu/k_a1.png",
+    "artifacts/survey-c8a2/wt/kuluu/k_a4.png"
+   ],
+   "unobserved": "Receiver view: the reference line did not reach Kuluu, but Kuluu cannot draw Assist lines and the server delivery rule is unknown. Needs a second reference client. Moderation warnings not triggered."
+  },
+  "party_request_sender_text": {
+   "bead": "kuluu-next-1yjl.12",
+   "reference": "'/partyrequestcmd add Surveysevn' printed 'You have made a request to join urveysevns party.' (mode 135). The first letter and the possessive differ from the earlier 'X's party' observation, so this may be a reference translation defect (unconfirmed).",
+   "kuluu": "Unsupported (earlier worker). Receiver Kuluu showed no change in its party list.",
+   "unobserved": "Receiver view, accept and clear: Kuluu cannot send a request and only one reference client exists."
+  },
+  "party_invite_join": {
+   "reference_invites_kuluu": "'/pcmd add Surveysevn' from the reference and '/join' typed in Kuluu gave a two-member party in Kuluu (frame kuluu/k_i2.png).",
+   "frames": [
+    "artifacts/survey-c8a2/wt/kuluu/k_i2.png"
+   ]
+  },
+  "trust_invite_cooldown": {
+   "bead": "kuluu-next-f6s0.51",
+   "reference": "With the reference in a two-player party, casting Kupipi (spell 898 added) was refused twice, 45 s apart: '{While inviting a party member, you must wait a while before using Trust magic.' (mode 123, leading brace glyph). The earlier worker saw the reverse order refused by the server. Party growth and leader pass with a Trust out cannot be staged on this server in either order.",
+   "frames": [
+    "artifacts/survey-c8a2/wt/ref/r_t3.png"
+   ],
+   "kuluu": "Not run: typed commands failed in Kuluu while a target was selected (Enter prefilled '/tell <target>' and the typed text did not replace it).",
+   "unobserved": "Dismissal on leader pass, battlefield entry and Mog House entry."
+  },
+  "not_attempted": "Auto-Translate backspace (reference letter keys do not reach the chat line through the control port), Log Window 1/2 routing and Chat Filter OFF/ON/Hold (retrial:config held by another worker), Party Icon Display expiry, Style Lock timing, observer emote sampling."
+ }
+}
