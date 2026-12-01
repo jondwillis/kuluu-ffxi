@@ -58,13 +58,19 @@ fn exit_now(
     if requests.read().count() == 0 {
         return;
     }
+    send_final_requests(cmd_tx.as_deref());
+    exit.write_default();
+}
+
+/// The closing ReqLogout and Disconnect, so the server sees the player leave. A
+/// full or absent channel sends nothing and the server sees the link drop.
+pub(crate) fn send_final_requests(cmd_tx: Option<&CommandTx>) {
     if let Some(cmd_tx) = cmd_tx {
         let _ = cmd_tx.0.try_send(AgentCommand::ReqLogout {
             kind: ReqLogoutKind::ShutdownOn,
         });
         let _ = cmd_tx.0.try_send(AgentCommand::Disconnect);
     }
-    exit.write_default();
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -128,6 +128,7 @@ impl ConfigKey {
     pub const INVENTORY_SORT: Self = Self("inventory_sort");
     pub const INVENTORY_SORT_TYPE: Self = Self("inventory_sort_type");
     pub const KEYBOARD_SIZE: Self = Self("keyboard_size");
+    pub const AUTO_DISCONNECT: Self = Self("auto_disconnect");
 
     /// A key for page data. Each name must belong to one field.
     pub const fn new(name: &'static str) -> Self {

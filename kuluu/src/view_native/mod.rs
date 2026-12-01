@@ -36,6 +36,7 @@ pub mod key_items;
 pub mod launcher_backdrop;
 pub mod launcher_ui;
 pub mod locked_camera;
+pub mod idle_disconnect;
 pub mod logout_flow;
 pub mod conquest_area_notice;
 pub mod map_ownership_notice;
@@ -926,7 +927,10 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
                 .run_if(in_state(AppPhase::InGame)),
         );
 
-    app.add_plugins(logout_flow::LogoutFlowPlugin);
+    app.add_plugins((
+        logout_flow::LogoutFlowPlugin,
+        idle_disconnect::IdleDisconnectPlugin,
+    ));
     #[cfg(feature = "enhanced-shutdown-counter")]
     app.add_plugins(kuluu_render::hud::logout_countdown::LogoutCountdownPlugin {
         spawn_schedule: OnEnter(AppPhase::InGame),
