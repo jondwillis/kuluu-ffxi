@@ -535,6 +535,8 @@ const STEP_UP_REACH_EPSILON: f32 = 5e-4;
 
 /// Map-number query segments, in yalms from the feet
 /// ([`MzbCollisionGeometry::map_number_at`]; FFXiMain VA 0x101827A0).
+const GROUND_SEED_START_OFFSET: f32 = 0.51;
+const GROUND_SEED_DOWN_REACH: f32 = 9.49;
 const MAP_QUERY_START_OFFSET: f32 = 0.51;
 const MAP_QUERY_DOWN_REACH: f32 = 9.49;
 const MAP_QUERY_UP_REACH: f32 = 14.49;
@@ -864,21 +866,35 @@ impl MzbCollisionGeometry {
 
     /// Surface height for a freshly placed walker at a wire position, as a wire z.
     ///
-    /// Placement can begin below terrain or beside a steep face. Select the
-    /// nearest up-facing surface before the movement solver resolves contact.
-    /// The walkable-floor cutoff must not discard the initial support surface.
-    /// This does not change the slope or step limits used during walking.
+    /// Placement can begin below terrain or beside a steep face. The walkable-floor
+    /// cutoff must not discard the initial support surface. This does not change
+    /// the slope or step limits used during walking.
+    ///
+    /// A seed with an up-facing surface within `GROUND_SEED_DOWN_REACH` below it
+    /// (or `GROUND_SEED_START_OFFSET` above it) falls to the highest such surface.
+    /// So a seed under a dock lands on the seabed. The reference chose a seabed 6
+    /// yalms below a seed over a dock 4 above it, and a floor 3.9 above over one
+    /// 12.5 below. The map-number cast's 9.49 reach fits both. With no surface in
+    /// that window, the nearest up-facing surface wins.
     pub fn ground_seed_wire_z(&self, x: f32, y: f32, z: f32) -> Option<f32> {
+        let seed_y = -z;
         let mut nearest: Option<f32> = None;
+        let mut fall: Option<f32> = None;
         self.for_each_hit_in_column(Vec2::new(x, -y), |_, _, height, normal| {
             if !height.is_finite() || !normal.is_finite() || normal.y <= 0.0 {
                 return;
+            }
+            if height <= seed_y + GROUND_SEED_START_OFFSET
+                && height >= seed_y - GROUND_SEED_DOWN_REACH
+                && fall.is_none_or(|prior| height > prior)
+            {
+                fall = Some(height);
             }
             if nearest.is_none_or(|prior| (height + z).abs() < (prior + z).abs()) {
                 nearest = Some(height);
             }
         });
-        nearest.map(|height| -height)
+        fall.or(nearest).map(|height| -height)
     }
 
     /// Highest up-facing floor in `xz`'s column at or below `ceiling_y + slack`.
@@ -4116,6 +4132,20 @@ pub(crate) mod ground_tests {
     fn a_placed_seed_selects_the_nearest_floor_above_the_step_band() {
         let geom = two_floors(-20.0, -3.6);
         assert!((geom.ground_seed_wire_z(0.0, 0.0, 7.5).unwrap() - 3.6).abs() < 1e-3);
+    }
+
+    #[test]
+    fn a_placed_seed_falls_past_a_nearer_surface_above_it_to_the_floor_below() {
+        // Dock 4 above the seed, seabed 6 below: the seed falls to the seabed.
+        let geom = two_floors(-6.0, 4.0);
+        assert!((geom.ground_seed_wire_z(0.0, 0.0, 0.0).unwrap() - 6.0).abs() < 1e-3);
+        // A seed on the dock stays on it.
+        assert!((geom.ground_seed_wire_z(0.0, 0.0, -4.0).unwrap() + 4.0).abs() < 1e-3);
+        // A seed 3 above the seabed lands on the seabed, not the dock 7 above.
+        assert!((geom.ground_seed_wire_z(0.0, 0.0, 3.0).unwrap() - 6.0).abs() < 1e-3);
+        // A seabed past the fall reach loses to the nearer surface above.
+        let far = two_floors(-16.0, 4.0);
+        assert!((far.ground_seed_wire_z(0.0, 0.0, 0.0).unwrap() + 4.0).abs() < 1e-3);
     }
 
     #[test]
