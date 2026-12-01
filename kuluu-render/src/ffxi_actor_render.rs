@@ -4315,9 +4315,17 @@ fn advance_actor_pose(
         _ => None,
     };
 
-    let use_battle = action.is_some()
+    let mut use_battle = action.is_some()
         || !matches!(*engage, EngageMachine::NotEngaged)
         || inputs.engage_state.is_battle_idle();
+    // The collapse keeps the clip set it started on. A battle-set flip while `ded?` plays, such as
+    // the death action ending a tick before the phase timer, re-registers every collapse layer.
+    // The layer that has played out restarts, and replays the fall under the corpse pose.
+    if let (Some(collapse), Some((held, held_battle))) = (collapse_id, *current_clip) {
+        if held == collapse {
+            use_battle = held_battle;
+        }
+    }
     let overlay: &[SkeletonAnimation] = if use_battle { battle_clips } else { &[] };
     // Skill-DAT (localDir) clips win over the actor's own pose set, per XIM resolution order.
     let role_admission = coordinator.role_admission();
