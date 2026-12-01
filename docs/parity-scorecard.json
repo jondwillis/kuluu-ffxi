@@ -7192,11 +7192,10 @@
   {
    "family": "vendor",
    "scenario": "Current Gil box: coin icon and amount alignment",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zdd.46",
-   "evidence": "Survey trials ref-sh20 and nat-sh20, 2026-11-13, November build (kuluu-next-zdd.46)",
-   "reason_class": "needs-fix",
-   "reason": "Reference Current Gil box has a gold coin icon after the label and the amount right-aligned in italics; Kuluu has no coin icon and left-aligns an upright amount (user report 2026-11-13).",
+   "evidence": "Survey trials ref-sh20 and nat-sh20, 2026-11-13, November build (kuluu-next-zdd.46) Re-trial 2026-12-01 (implement-cf72): Kuluu 09ea1d99 (merged cf8a41b0) sha256 e4855306, game 30261102_0, baseline, Cletae shop; artifacts/w32-zdd46/02.png against sheets/vv1_3.png (ref-sh20).",
+   "reason": "Both draw the white italic 'Current Gil' label with a gold coin after it and the amount right-aligned in italics on the second line, with thousands separators.",
    "identity": "november"
   },
   {
