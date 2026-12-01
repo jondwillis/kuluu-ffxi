@@ -2921,7 +2921,8 @@
     "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "stays open: sender side observed, receiver and warnings need a second reference client (docs/social-leftovers-paired-observations-20261201.json)",
     "survey_2026_12_01_wz": "stays open: xi-trial delivers no Assist text to a second reference or Kuluu client and prints no warning (case assist_delivery); needs a provider (docs/two-client-social-paired-observations-20261201.json)",
-    "survey_2026_12_01_xh": "blocked: the receiver side needs a second reference client."
+    "survey_2026_12_01_xh": "blocked: the receiver side needs a second reference client.",
+    "survey_2026_12_01_xh2": "blocked: the receiver side needs a second reference client."
    },
    "evidence": "Rows '/assistj with no argument' and '/assiste ...' (matched) cover readback only."
   },
@@ -2967,7 +2968,8 @@
     "provider": "reachable",
     "client_contract": "Inference only: the client plays the chime on receipt. No retail proof.",
     "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01_xh": "blocked: audio route not set up this run; bead zm81.18 already scores the incoming tell chime as needs-fix."
+    "survey_2026_12_01_xh": "blocked: audio route not set up this run; bead zm81.18 already scores the incoming tell chime as needs-fix.",
+    "survey_2026_12_01_xh2": "partial: bead zm81.18 already scores the incoming tell chime from wn's instrumented silent reference (se000040 once on the recipient, none on Kuluu). This run launched the reference with --sound but the stock host has no sound log and no loopback capture was set up, so no new audio comparison exists."
    },
    "evidence": "Blocked: same silent sound-log reference as the call-sound gap; kuluu-next-zm81.1 owns the rebuild."
   },
@@ -3266,7 +3268,8 @@
     "client_contract": "LSB 0x05D relays job emote Param=0x1E+job if unlocked; prop and motion client-side.",
     "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "stay open: WHM own view scored as a row; other jobs and the observer view unobserved (docs/config-command-leftovers-paired-observations-20261201.json)",
-    "survey_2026_12_01_xh": "blocked: no frame of either char emoting was captured (see cases.emote_observer)."
+    "survey_2026_12_01_xh": "blocked: no frame of either char emoting was captured (see cases.emote_observer).",
+    "survey_2026_12_01_xh2": "blocked: not attempted; needs a job with a prop emote and the job set on both chars. Next: set job with !changejob and repeat the open-plain layout."
    },
    "evidence": "Row '/jobemote with no argument' (matched) covers readback only."
   },
@@ -3416,7 +3419,8 @@
     "provider": "reachable",
     "client_contract": "Rank changes run through the server (ipc LinkshellRankChange). Kuluu's linkshell slots read InitializedZero in the existing trial, so rank display is blocked until mwmc.6 is fixed.",
     "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01_xh": "blocked: not attempted; needs staged item 512 and bag slots."
+    "survey_2026_12_01_xh": "blocked: not attempted; needs staged item 512 and bag slots.",
+    "survey_2026_12_01_xh2": "blocked: not attempted in run 2 (time spent on the earlier items); needs staged item 512 and bag slots."
    },
    "evidence": "Row 'communication: Linkshell: equipped row menu with Link List, Unequip and Create Pearl' (matched) covers menu rows only. | w8 2026-12-01 not reached: char 9 bags full 30/30, no item 512/514; free slots first, and snapshot the linkshells table before /breaklinkshell."
   },
@@ -3438,7 +3442,8 @@
     "provider": "reachable",
     "client_contract": "Client command likely ends in item drop of shell (inference).",
     "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01_xh": "blocked: not attempted; needs staged item 512 and bag slots."
+    "survey_2026_12_01_xh": "blocked: not attempted; needs staged item 512 and bag slots.",
+    "survey_2026_12_01_xh2": "blocked: not attempted in run 2 (time spent on the earlier items); needs staged item 512 and bag slots."
    },
    "evidence": "Row '/breaklinkshell, outdoors, no party or linkshell' is missing/needs-fix, no-shell case only. | w8 2026-12-01 not reached: char 9 bags full 30/30, no item 512/514; free slots first, and snapshot the linkshells table before /breaklinkshell."
   },
@@ -3461,7 +3466,8 @@
     "client_contract": "0x0B7 AddToMuteList; notices MsgStd 311/313 TODO on LSB.",
     "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01_wz": "stays open: list window and add observed (case mute_list, row proposed against kuluu-next-1yjl.7); effect needs Assist delivery (docs/two-client-social-paired-observations-20261201.json)",
-    "survey_2026_12_01_xh": "blocked: not attempted; prior doc covers the sender side only."
+    "survey_2026_12_01_xh": "blocked: not attempted; prior doc covers the sender side only.",
+    "survey_2026_12_01_xh2": "scored: reference /blacklist suppresses Say and Tell with Added/Removed lines and a Blacklist window; Kuluu prints not supported yet (different, needs-fix, kuluu-next-1yjl.7). The LSB assist mute list (mentor MR6) is separate and was not staged."
    },
    "evidence": "Row '/mutelist with no argument' is missing/needs-fix, readback only."
   },
@@ -3505,7 +3511,8 @@
     "client_contract": "Bits 11/12 of word2; flags originate from retail server; client suppression unobserved.",
     "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "open (controls matched for shout; incoming tell format differs, row 'chat: Incoming tell format' kuluu-next-iaz9; reference SIGBUS on Attr 0x0C/0xFC/0xFE filed as kuluu-next-axig, so the spam marker is still unknown and the Config spam rows were not toggled. Next: resolve kuluu-next-axig, then inject the marker with the spam rows ON and OFF in both clients)",
-    "survey_2026_12_01_xh": "blocked: needs a flagged-spam sender; no spam source on the trial server. Collect with a staged spam-flag fixture."
+    "survey_2026_12_01_xh": "blocked: needs a flagged-spam sender; no spam source on the trial server. Collect with a staged spam-flag fixture.",
+    "survey_2026_12_01_xh2": "blocked: needs a flagged-spam sender; no spam source on the trial server. Collect with a staged spam-flag fixture."
    },
    "evidence": "Rows 'Config page Chat Filters opens with reference fields' (matched) and the Chat Filters list rows (missing/needs-fix) cover fields only."
   },
@@ -3527,7 +3534,8 @@
     "provider": "reachable",
     "client_contract": "lot results word1 bit27, others' synthesis/fishing bit26; System Lv. 1-3 likely the 2-bit SysMesFilterLevel in word0 (inference).",
     "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01_xh": "blocked: needs a second actor in bazaar, treasure pool, synthesis or fishing; not staged."
+    "survey_2026_12_01_xh": "blocked: needs a second actor in bazaar, treasure pool, synthesis or fishing; not staged.",
+    "survey_2026_12_01_xh2": "blocked: needs a second actor in bazaar, treasure pool, synthesis or fishing; not staged."
    },
    "evidence": "Overlaps gap 'config: Config > Chat Filters battle-message categories suppress their matching lines', whose category list includes synthesis, lot and System Lv. 1-3 but not fishing results; kept separate."
   },
@@ -3616,7 +3624,8 @@
     "client_contract": "The Bead already holds the strongest evidence: guard mode 0 and a dictionary handle. Nothing stronger is available statically.",
     "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "open: both clients show the words unmasked with the filter ON; the reference host DicFilter is a stub, so no retail masking can be observed. Next: original-binary route (kuluu-next-vxne.9.4).",
-    "survey_2026_12_01_xh": "blocked: the reference host stubs this option; no reference behavior to observe."
+    "survey_2026_12_01_xh": "blocked: the reference host stubs this option; no reference behavior to observe.",
+    "survey_2026_12_01_xh2": "blocked: the reference host stubs this option; no reference behavior to observe."
    },
    "evidence": "Row 'Config page Global opens with reference fields' covers fields only. A local retail Viewer vulgar2.dic was found and hashed; its version and successful reference loading remain unqualified. See kuluu-next-vxne.9.4. An isolated dictionary-present/absent trace supports successful vulgar2.dic loading, but the pinned reference host implements DicFilter as a stub, so it cannot establish original filtering behavior. An identified original-binary or independent observable route remains required. See kuluu-next-vxne.9.4. Read-only binary research identified the retail Viewer module and shifted original dictionary slots; their processing code exists, but no filtered-string result or client ON/OFF routing is established. See kuluu-next-vxne.9.4. Isolated emulation of identified retail Viewer slots with the hashed dictionary showed case-insensitive masking for one controlled term and unchanged controls, including a null-handle case. This is function-level evidence only; client ON/OFF routing and parity remain open. See kuluu-next-vxne.9.4 and artifacts/survey-unch94-filter. Original November client wrapper and option callback were identified; controlled emulation shows filtering is invoked only for stored mode zero with a non-null dictionary handle. Visible ON/OFF mapping and affected chat directions remain unverified. See kuluu-next-vxne.9.4. Normal reference Config ON → OFF → ON mapped to original guard mode 0 → 1 → 0 and dictionary handle present → null → present in isolated read-only memory checks. The host filter remains a stub, so visible masking and chat directions are still unverified. See kuluu-next-vxne.9.4. In the stubbed host, local /echo made no filter-slot call; self-tell made one with ON, none OFF and one after ON restored. A self-tell combines sending and receiving, so direction is unresolved. Controlled original-code emulation additionally tested punctuation, spacing, repeated words and full-width cases. See kuluu-next-vxne.9.4."
   },
@@ -3857,7 +3866,8 @@
     "client_contract": "Inference: the client masks names and chat from its dictionary. The Bead places this key in Misc. 2, so the gap's 'Misc. 4' label looks wrong.",
     "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "partial: help lines and default scored as a matched row; the filtering effect needs a prohibited.txt the reference can find. Tried five locations; none found. Next: identify the guest base path (trace or control Lua) then pair a chat line with a test term. See kuluu-next-vxne.9.3 comment.",
-    "survey_2026_12_01_xh": "blocked: not attempted."
+    "survey_2026_12_01_xh": "blocked: not attempted.",
+    "survey_2026_12_01_xh2": "blocked: not attempted in run 2 (time spent on the earlier items)."
    },
    "evidence": "Not run: the retrial:config lease was held by survey-8409-c for this whole session, and session time ran out after the social cases."
   },
@@ -5435,7 +5445,8 @@
     "provider": "reachable",
     "client_contract": "Visitor-side menu rows, furniture visibility and refusal message ids are not observable from LSB and have no reference capture. Host side is documented in docs/mog-house-services-observations.json.",
     "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01_xh": "blocked: not attempted; needs Mog House staging."
+    "survey_2026_12_01_xh": "blocked: not attempted; needs Mog House staging.",
+    "survey_2026_12_01_xh2": "blocked: not attempted in run 2 (time spent on the earlier items); needs Mog House staging."
    },
    "evidence": "Visitor refusal row covers one row only. | w8 2026-12-01 not reached."
   },
@@ -5745,7 +5756,8 @@
     "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "stays open: sender line observed, receiver, accept and clear unobserved (docs/social-leftovers-paired-observations-20261201.json)",
     "survey_2026_12_01_wz": "stays open: receiver view, Delete Request and Invite observed in the reference (case party_request_receiver, row proposed against kuluu-next-1yjl.12.1); Clear History, Tell, Send Message and Kuluu sender unobserved (docs/two-client-social-paired-observations-20261201.json)",
-    "survey_2026_12_01_xh": "blocked: not attempted; the earlier doc has the sender side only."
+    "survey_2026_12_01_xh": "blocked: not attempted; the earlier doc has the sender side only.",
+    "survey_2026_12_01_xh2": "partial: reference Party menu and Request ON icon recorded and restored; Kuluu icon seen but its Request rows were not reached, and no receiver accept was run."
    }
   },
   {
@@ -6351,7 +6363,8 @@
     "client_contract": "ROM/27/76.DAT (verified): 24 'X wishes to trade with you', 26 'You cannot trade with X at this time.', 28 'cannot trade with that target', 29 'Select a target to trade with'.",
     "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01_wz": "stays open: reference offerer refusal observed for pending and open-trade partner (case trade_busy_partner); Kuluu offerer to a busy reference partner and in-event partner unobserved (docs/two-client-social-paired-observations-20261201.json)",
-    "survey_2026_12_01_xh": "blocked: not attempted this run; the earlier doc scores the pending-offer branch."
+    "survey_2026_12_01_xh": "blocked: not attempted this run; the earlier doc scores the pending-offer branch.",
+    "survey_2026_12_01_xh2": "partial: reference range refusal and offer line observed; Kuluu receiver line seen with a menu open. The busy-partner refusal was not completed in either direction."
    },
    "evidence": "No row. | w8 2026-12-01: in-event partner matched both directions. Remaining: offer to a partner already in an open trade (needs a third client); Kuluu typed /trade <name> does nothing, reference slash form not tried."
   },
@@ -7918,7 +7931,8 @@
     "provider": "reachable",
     "client_contract": "Token is 6 bytes 0xFD type lang cat idx 0xFD; edit invalidation is official guide behaviour (playonline dictionary01); exact sender buffer unobserved.",
     "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01_xh": "blocked: not attempted. Kuluu has no Auto-Translate picker; reference half needs chat_input since letter keys do not reach the chat line."
+    "survey_2026_12_01_xh": "blocked: not attempted. Kuluu has no Auto-Translate picker; reference half needs chat_input since letter keys do not reach the chat line.",
+    "survey_2026_12_01_xh2": "blocked: the Auto-Translate picker cannot be opened in the reference. Letter keys do not reach the chat line and Tab only targets players, so the picker key never reached the line. Kuluu has no picker. Next: open it from the reference control port with a chat_input-based hook."
    },
    "evidence": "Not run this session (time). Kuluu lacks the Auto-Translate picker, so only the reference half is reachable now."
   },
@@ -7940,7 +7954,8 @@
     "provider": "client-local",
     "client_contract": "Items category is a client-built recent list per official guide; item tag type bytes 0x07/0x09/0x0A in ffxi-proto.",
     "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01_xh": "blocked: not attempted; Kuluu has no Auto-Translate picker."
+    "survey_2026_12_01_xh": "blocked: not attempted; Kuluu has no Auto-Translate picker.",
+    "survey_2026_12_01_xh2": "blocked: same cause as the insert gap. The reference picker was not reachable and Kuluu has no picker."
    }
   },
   {
@@ -8298,7 +8313,8 @@
     "provider": "reachable",
     "client_contract": "Server needs bell main weapon, note Param 6..0x1E; listener audio client-side via /bellsw.",
     "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01_xh": "blocked: the trial server has no Dream Bell script, so no event can be raised."
+    "survey_2026_12_01_xh": "blocked: the trial server has no Dream Bell script, so no event can be raised.",
+    "survey_2026_12_01_xh2": "blocked: the trial server has no Dream Bell script, so no event can be raised."
    },
    "evidence": "Blocked: needs the silent sound-log reference (kuluu-next-zm81.1 rebuild) to show listener pitches with bell sounds on and off."
   },
@@ -8784,7 +8800,8 @@
     "provider": "reachable",
     "client_contract": "Same as above; bell emote needs Dream/Lady Bell weapon.",
     "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01_xh": "blocked: not attempted this run; needs a framing fixture with a clear camera."
+    "survey_2026_12_01_xh": "blocked: not attempted this run; needs a framing fixture with a clear camera.",
+    "survey_2026_12_01_xh2": "partial: /dance1 and /kneel captured on both clients from the own-view camera. The other 4 of the 6-emote sample and the /slap frontal replay were not captured."
    },
    "scorecard_rows": [
     "communication: /angry: sampled own and observer motion",
@@ -8830,7 +8847,8 @@
     "client_contract": "Server relays motionmes to in-range; motion client-side.",
     "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "stays open: not attempted (docs/social-leftovers-paired-observations-20261201.json)",
-    "survey_2026_12_01_xh": "partial: setup only. Observer emotes: cameras start inside the plaza geometry; both chars were separated with !pos but neither camera framed the other char (Kuluu h7 shows a wall). No emote motion frame was captured on either side. Next: use a zone with an open area, or !goto next to a char and turn the camera with the mouse driver."
+    "survey_2026_12_01_xh": "partial: setup only. Observer emotes: cameras start inside the plaza geometry; both chars were separated with !pos but neither camera framed the other char (Kuluu h7 shows a wall). No emote motion frame was captured on either side. Next: use a zone with an open area, or !goto next to a char and turn the camera with the mouse driver.",
+    "survey_2026_12_01_xh2": "partial: /dance1 observed on both sides and matches (row added). Other emotes of the sample were not captured. Next: repeat for the other 5 emotes with the same open-plain layout."
    },
    "scorecard_rows": [
     "communication: /angry: sampled own and observer motion",
@@ -8868,7 +8886,8 @@
     "provider": "reachable",
     "client_contract": "Tell reuses the chat path and Invite sends c2s 0x06E (src/map/packets/c2s/0x06e_group_solicit_req.cpp).",
     "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01_xh": "blocked: Kuluu has no Search Results list to act on."
+    "survey_2026_12_01_xh": "blocked: Kuluu has no Search Results list to act on.",
+    "survey_2026_12_01_xh2": "blocked: Kuluu has no Search Results list to act on."
    },
    "scorecard_rows": [
     "communication: Search result Options displays another player’s registered comment",
@@ -8934,7 +8953,8 @@
     "provider": "reachable",
     "client_contract": "Label-to-bit map recorded; only Say -> word1 bit0 observed; Tell/Party/Linkshell/Linkshell 2/Unity rows have no bit in the filter words.",
     "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01_xh": "partial: Say ON and Say Hold both display other players' Say lines in the reference and in Kuluu; Tell Hold and Shout in the reference also display. OFF suppression, Kuluu Tell/Shout receive and held-line release not observed."
+    "survey_2026_12_01_xh": "partial: Say ON and Say Hold both display other players' Say lines in the reference and in Kuluu; Tell Hold and Shout in the reference also display. OFF suppression, Kuluu Tell/Shout receive and held-line release not observed.",
+    "survey_2026_12_01_xh2": "partial: chooser cycle order matches. Say ON/Hold display is not a valid suppression test because chat_log is pre-filter and the reference log window is not drawn. OFF suppression and held-line release were not observed; the Config route in the reference was flaky and the transient two-line bar was too short to read reliably. Next: instrumented reference with a post-filter hook."
    }
   },
   {
@@ -8960,7 +8980,8 @@
     "provider": "reachable",
     "client_contract": "Routing lists on Config > Log (conf11m); client-side only.",
     "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01_xh": "blocked: not attempted this run; run out of budget after the chooser trials."
+    "survey_2026_12_01_xh": "blocked: not attempted this run; run out of budget after the chooser trials.",
+    "survey_2026_12_01_xh2": "blocked: cause is the reference Config menu route (page and cursor memory drift) and the undrawn log windows; Log Window routing could not be confirmed from frames in two attempts. Next: read the window assignment through a Lua getter, not by frame."
    }
   },
   {
@@ -8983,7 +9004,8 @@
     "provider": "reachable",
     "client_contract": "Battle rows map by name to word1/word2 bits (you, party, allies, NPCs, others, foes x attacks/missed/evade/damage/special started/effects); label matching only.",
     "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01_xh": "blocked: needs a mob and combat staging; not attempted."
+    "survey_2026_12_01_xh": "blocked: needs a mob and combat staging; not attempted.",
+    "survey_2026_12_01_xh2": "blocked: needs a mob and combat staging; not attempted."
    }
   },
   {

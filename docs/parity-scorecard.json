@@ -20679,6 +20679,31 @@
    "evidence": "docs/two-client-social-paired-observations-20261201-w8.json gap 3; frames artifacts/survey-d4e1/w8/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1, Minimum 30 FPS; chars 9 Surveyref / 10 Surveynat, Southern San d'Oria, 2026-12-01 survey-d4e1-w8)",
    "identity": "november",
    "reason": "Both clients show a normal Tell line and open no window in either direction; LSB /tell does not trigger the gmtell layout."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Chat Filters chooser cycles OFF, ON, Hold in the same order",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.20",
+   "evidence": "docs/two-client-social-paired-observations-20261201b.json: ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline, no addons/texture/font pack; Kuluu exe commit 22d821991c9d062eb7188c25bffe0327b5cc8cff (main HEAD 26f26aca differs), minimal-ui 30 FPS, menu-profile baseline; host JonathaMini8044; 2026-12-01; accounts sv4ref1114/sv4nat1114 chars Surveyfour(15)/Surveyfoun(16) zone 230; scenario: two-client Say lines with Say ON then Hold on the receiver, both directions",
+   "reason": "Both clients cycle the chooser in the same order. Say non-suppression is not scored: chat_log is the pre-filter hook buffer and the reference log window is not drawn, so a reference line could not be confirmed as shown."
+  },
+  {
+   "family": "chat",
+   "scenario": "Mute list: blacklist add and remove, and suppression of the peer's Say and Tell",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.7",
+   "evidence": "docs/two-client-social-paired-observations-20261201b.json: ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline, no addons/texture/font pack; Kuluu exe /Volumes/Kuluu/src/kuluu-503c-t1/target/debug/kuluu commit 22d821991c9d062eb7188c25bffe0327b5cc8cff (differs from main HEAD), minimal-ui 30 FPS, menu-profile baseline; host JonathaMini8044; 2026-12-01; run 2 accounts jwref1102/jwnat1102 chars Shadecheck(7)/Shadenative(8) South Gustaberg zone 107 open plain x 579-591 y -340; scenario: reference /blacklist add then Say and Tell from the peer, then remove; Kuluu same slash command (frames ref/s2_blk_win.png, kuluu/s2_kblk_add.png, kuluu/s2_kblk_say.png)",
+   "reason": "Reference prints Added to blacklist. and Removed from blacklist., opens a Blacklist window and suppresses the peer's Say and Tell. Kuluu prints /blacklist: not supported yet and still shows the peer's lines.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "emote",
+   "scenario": "Observer view of /dance1 samba on both clients",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/two-client-social-paired-observations-20261201b.json: ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline, no addons/texture/font pack; Kuluu exe /Volumes/Kuluu/src/kuluu-503c-t1/target/debug/kuluu commit 22d821991c9d062eb7188c25bffe0327b5cc8cff (differs from main HEAD), minimal-ui 30 FPS, menu-profile baseline; host JonathaMini8044; 2026-12-01; run 2 accounts jwref1102/jwnat1102 chars Shadecheck(7)/Shadenative(8) South Gustaberg zone 107 open plain x 579-591 y -340; scenario: each client watches the other perform /dance1; frames ref/s2_ko_dance1_a.png and kuluu/s2_ro_dance1_a.png (frame names are ref-side and Kuluu-side captures of the observed motion)",
+   "reason": "Both observers show the peer in the samba pose from the same camera layout. One pose frame each; motion timing not measured."
   }
  ]
 }
