@@ -12,6 +12,8 @@ use crate::input_mode::{InputMode, MenuKind};
 /// Rows of the Friend List menu, in reference order.
 pub const FRIEND_LIST_ENTRIES: &[&str] = &["To List", "Messages", "Online Stat."];
 pub const TO_LIST_HELP: &str = "Edit Friend List.";
+pub const MESSAGES_HELP: &str = "View PlayOnline messages.";
+pub const ONLINE_STAT_HELP: &str = "Change your online status.";
 pub const EMPTY_LIST_TEXT: &str = "No friends registered.";
 pub const HANDLE_TITLE: &str = "Handle";
 pub const STATUS_TITLE: &str = "Status";
@@ -101,11 +103,13 @@ pub fn help_for(kind: MenuKind, cursor: usize) -> (&'static str, String) {
     match kind {
         MenuKind::FriendList => (
             "Friend List",
-            if cursor == FriendView::ToList.row() {
-                TO_LIST_HELP.to_string()
-            } else {
-                String::new()
-            },
+            match FriendView::from_row(cursor) {
+                Some(FriendView::ToList) => TO_LIST_HELP,
+                Some(FriendView::Messages) => MESSAGES_HELP,
+                Some(FriendView::OnlineStat) => ONLINE_STAT_HELP,
+                None => "",
+            }
+            .to_string(),
         ),
         MenuKind::FriendView(FriendView::OnlineStat) => (
             STATUS_TITLE,
@@ -128,6 +132,8 @@ struct FriendChooser;
 struct ChooserChoice(usize);
 #[derive(Component)]
 struct ChooserMark(usize);
+#[derive(Component)]
+struct ChooserIcon(usize);
 
 /// Draws the three views and tells the Communication list to offer the row.
 /// Omitting it leaves Emote List as the only Communication row.
@@ -186,7 +192,8 @@ fn spawn_friend_panels(mut commands: Commands) {
     let (mut node, bg, border) = style::window_frame();
     node.position_type = PositionType::Absolute;
     node.top = space::BELOW_TOP_ROW.val();
-    node.right = Val::Rem(21.0);
+    // Abuts the Friend List rows, as the reference chooser does.
+    node.right = Val::Rem(12.4);
     node.flex_direction = FlexDirection::Row;
     node.column_gap = Val::Rem(1.5);
     node.padding = UiRect::axes(Val::Rem(1.0), Val::Rem(0.6));
@@ -210,6 +217,19 @@ fn spawn_friend_panels(mut commands: Commands) {
                     ..default()
                 })
                 .with_children(|c| {
+                    // Kuluu-owned stand-in for the reference's choice icons.
+                    c.spawn((
+                        ChooserIcon(i),
+                        Node {
+                            width: Val::Rem(1.7),
+                            height: Val::Rem(1.7),
+                            border: UiRect::all(Val::Px(2.0)),
+                            border_radius: BorderRadius::all(Val::Percent(50.0)),
+                            ..default()
+                        },
+                        BackgroundColor(theme::CELL_BG),
+                        BorderColor::all(theme::FRAME_EDGE),
+                    ));
                     c.spawn((
                         ChooserMark(i),
                         Text::new(""),
@@ -254,6 +274,7 @@ struct FriendNodes<'w, 's> {
     body: Query<'w, 's, Entity, With<FriendPanelBody>>,
     marks: Query<'w, 's, (&'static ChooserMark, &'static mut Text), Without<ChooserChoice>>,
     choices: Query<'w, 's, (&'static ChooserChoice, &'static mut TextColor)>,
+    icons: Query<'w, 's, (&'static ChooserIcon, &'static mut BorderColor)>,
 }
 
 fn update_friend_panels(
@@ -269,6 +290,7 @@ fn update_friend_panels(
         body,
         marks,
         choices,
+        icons,
     } = &mut nodes;
     let open = open_view(&mode);
     let list_view = open.filter(|(v, _)| *v != FriendView::OnlineStat);
@@ -302,6 +324,16 @@ fn update_friend_panels(
             };
             if text.0 != want {
                 text.0 = want.to_string();
+            }
+        }
+        for (icon, mut border) in icons.iter_mut() {
+            let want = BorderColor::all(if icon.0 == cursor {
+                theme::CURSOR
+            } else {
+                theme::FRAME_EDGE
+            });
+            if *border != want {
+                *border = want;
             }
         }
         for (choice, mut color) in choices.iter_mut() {
