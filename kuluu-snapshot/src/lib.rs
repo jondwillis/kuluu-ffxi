@@ -856,13 +856,14 @@ pub enum ChatChannel {
 impl ChatChannel {
     /// Whether a line on this channel reports a battle action: a line of the
     /// battle channel, or one the session moved onto the log mode of a hit,
-    /// a miss or a recovery (reference modes 20, 21, 28, 29 and 31).
+    /// a miss or a recovery (reference modes 20, 21, 28, 29 and 31), or a
+    /// party member's combat line (modes 25, 32 and 37).
     pub fn is_battle_action(self) -> bool {
         matches!(
             self,
             Self::Battle
                 | Self::GameMessage {
-                    log_mode: Some(20 | 21 | 28 | 29 | 31)
+                    log_mode: Some(20 | 21 | 25 | 28 | 29 | 31 | 32 | 37)
                 }
         )
     }

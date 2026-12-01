@@ -11,7 +11,15 @@ fn decode_battle_message(
     kind_cache: &std::collections::HashMap<u32, CachedEntityKind>,
     is_029: bool,
 ) -> Option<ChatLine> {
-    super::decode_battle_message(data, name_cache, kind_cache, is_029, None, 0)
+    super::decode_battle_message(
+        data,
+        name_cache,
+        kind_cache,
+        is_029,
+        None,
+        0,
+        &super::PartyRoster::default(),
+    )
         .into_iter()
         .next()
 }
@@ -21,7 +29,14 @@ fn decode_battle2_action(
     name_cache: &std::collections::HashMap<u32, String>,
     kind_cache: &std::collections::HashMap<u32, CachedEntityKind>,
 ) -> Vec<ChatLine> {
-    super::decode_battle2_action(data, name_cache, kind_cache, None, 0)
+    super::decode_battle2_action(
+        data,
+        name_cache,
+        kind_cache,
+        None,
+        0,
+        &super::PartyRoster::default(),
+    )
 }
 
 fn build_battle2_line(
@@ -3243,6 +3258,7 @@ fn captured_time_left_message_uses_seconds_and_reference_mode() {
         true,
         Some(&table),
         8,
+        &super::PartyRoster::default(),
     );
     assert_eq!(lines.len(), 1);
     assert_eq!(lines[0].text, "Time left: (1:01:01)");
@@ -3291,6 +3307,7 @@ fn a_trust_party_message_prints_the_speakers_own_line() {
             false,
             tables,
             23,
+            &super::PartyRoster::default(),
         )
     };
 
@@ -4301,6 +4318,7 @@ fn check_lines_are_composed_from_the_installed_tables() {
             true,
             Some(&tables),
             1,
+            &super::PartyRoster::default(),
         )
         .into_iter()
         .map(|l| {
@@ -4379,6 +4397,7 @@ fn checkparam_lines_are_composed_from_the_installed_table() {
             true,
             Some(&tables),
             1,
+            &super::PartyRoster::default(),
         )
         .into_iter()
         .map(|l| l.text)
