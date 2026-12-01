@@ -39,6 +39,7 @@ pub mod locked_camera;
 pub mod idle_disconnect;
 pub mod logout_flow;
 pub mod conquest_area_notice;
+pub mod focus_target;
 pub mod map_ownership_notice;
 pub mod model_viewer;
 mod navmesh;
@@ -696,6 +697,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     ));
     app.add_plugins((
         text_input::CheckBazaarInputPlugin,
+        focus_target::FocusTargetPlugin,
         text_input::StatusSelectionPlugin,
         text_input::StatusMenuPlugin,
         text_input::KeyItemsMenuPlugin,

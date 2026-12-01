@@ -266,6 +266,10 @@ pub struct TokenValues {
     pub self_name: Option<String>,
     /// The map grid square in the reference's `(M-5)` form.
     pub grid_cell: Option<String>,
+    /// The focus target's name while focus targeting is enabled (`<focust>`).
+    pub focus_name: Option<String>,
+    /// Names of the player's own party in slot order (`<p0>`..`<p5>`).
+    pub party_names: Vec<Option<String>>,
 }
 
 impl TokenValues {
@@ -290,11 +294,30 @@ impl TokenValues {
                     .and_then(|id| snapshot.entities.iter().find(|e| e.id == id))
                     .and_then(|e| e.name.clone())
             });
+        // `<p0>` is the player; the other members follow in server order.
+        let mut members: Vec<_> = snapshot.party.iter().filter(|m| m.party_no == 0).collect();
+        members.sort_by_key(|m| Some(m.id) != snapshot.self_char_id);
+        let mut party_names: Vec<Option<String>> = members
+            .iter()
+            .map(|m| m.name.clone().filter(|n| !n.is_empty()))
+            .collect();
+        if party_names.is_empty() {
+            // Solo, `<p0>` is the player.
+            party_names.push(self_name.clone());
+        }
         Self {
             target_name,
             self_name,
             grid_cell,
+            focus_name: None,
+            party_names,
         }
+    }
+
+    /// The same values with the focus target's name filled in.
+    pub fn with_focus(mut self, focus_name: Option<String>) -> Self {
+        self.focus_name = focus_name;
+        self
     }
 
     fn value(&self, token: &str) -> Option<Option<&str>> {
@@ -302,7 +325,15 @@ impl TokenValues {
             "t" => Some(self.target_name.as_deref()),
             "me" => Some(self.self_name.as_deref()),
             "pos" => Some(self.grid_cell.as_deref()),
-            _ => None,
+            "focust" => Some(self.focus_name.as_deref()),
+            _ => {
+                let slot = token
+                    .strip_prefix('p')?
+                    .parse::<usize>()
+                    .ok()
+                    .filter(|slot| *slot < 6)?;
+                Some(self.party_names.get(slot).and_then(|n| n.as_deref()))
+            }
         }
     }
 }
@@ -399,7 +430,37 @@ pub(crate) mod tests {
             target_name: Some("Surveysixn".into()),
             self_name: Some("Surveysixr".into()),
             grid_cell: Some("(M-5)".into()),
+            ..Default::default()
         }
+    }
+
+    #[test]
+    fn p0_is_the_player_whatever_the_server_order() {
+        let member = |id: u32, name: &str| kuluu_snapshot::PartyMember {
+            id,
+            name: Some(name.into()),
+            ..crate::view_native::slash_commands::tests::party_member(id, id as u16, 0)
+        };
+        let snapshot = SceneSnapshot {
+            self_char_id: Some(2),
+            party: vec![member(1, "Lead"), member(2, "Me")],
+            ..Default::default()
+        };
+        let values = TokenValues::from_scene(&snapshot, None, None);
+        assert_eq!(expand("<p0> <p1>", &values).0, "Me Lead");
+    }
+
+    #[test]
+    fn focus_and_party_tokens_expand() {
+        let values = TokenValues {
+            focus_name: Some("Friend".into()),
+            party_names: vec![Some("Selfy".into()), Some("Friend".into())],
+            ..Default::default()
+        };
+        let (text, missing) = expand("<focust> <p0> <p1> <p2> <ft>", &values);
+        assert_eq!(text, "Friend Selfy Friend <p2> <ft>");
+        assert_eq!(missing, vec!["<p2>".to_string()]);
+        assert_eq!(expand("<focust>", &TokenValues::default()).0, "<focust>");
     }
 
     #[test]

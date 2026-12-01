@@ -261,6 +261,8 @@ pub struct SlashWriters<'w, 's> {
     /// Absent without TextTokenPlugin; sent lines then keep their tokens.
     pub text_tokens: Option<ResMut<'w, text_tokens::TextTokens>>,
     pub unresolved_tokens: Option<ResMut<'w, Messages<text_tokens::UnresolvedTextToken>>>,
+    /// Absent without FocusTargetPlugin; `/focustarget` then cannot enable.
+    pub focus_target: Option<ResMut<'w, crate::view_native::focus_target::FocusTarget>>,
     /// The `<pos>` grid source. Absent until the retail map backend runs.
     pub map_cell: Option<Res<'w, kuluu_render::minimap::retail::CurrentMapCell>>,
 }
@@ -958,6 +960,12 @@ fn resolve_line_tokens(
                 .map_cell
                 .as_ref()
                 .and_then(|cell| cell.label()),
+        )
+        .with_focus(
+            slash_writers
+                .focus_target
+                .as_deref()
+                .and_then(|f| f.name().map(str::to_owned)),
         );
         let missing = text_tokens::expand_outcome(outcome, &values);
         if let Some(messages) = slash_writers.unresolved_tokens.as_deref_mut() {
@@ -1165,6 +1173,10 @@ fn apply_chat_action(
                         ),
                         mounted: scene_state.snapshot.self_mount.is_some(),
                         in_event: scene_state.snapshot.dialog.is_some(),
+                        focus_target: slash_writers
+                            .focus_target
+                            .as_deref()
+                            .and_then(|f| f.id()),
                     },
                 );
                 resolve_line_tokens(&mut outcome, trimmed, scene_state, target.id, slash_writers);
