@@ -1,0 +1,164 @@
+#!/usr/bin/env python3
+"""Wait for one condition with a required deadline and liveness checks.
+
+Use this instead of hand-written until-loops. Usage:
+
+    wait_for.py --timeout SECONDS [options] CONDITION
+
+Conditions (exactly one):
+    --file-exists PATH          PATH exists.
+    --file-contains PATH REGEX  A line of PATH matches REGEX.
+    --cmd COMMAND               Shell COMMAND exits 0.
+    --port HOST:PORT            A TCP connection to HOST:PORT succeeds.
+    --pid-exit PID              Process PID is no longer alive.
+
+Guards:
+    --pid PID       Fail with exit 4 when PID dies (repeatable).
+    --fail-regex RE Fail with exit 5 when a line of the watched log matches RE.
+    --log FILE      Watched log for --fail-regex. Defaults to the
+                    --file-contains PATH.
+
+Exit codes:
+    0  condition met; the matched line (or a summary) is printed to stdout
+    2  usage error
+    3  timeout
+    4  producer died (a --pid process is no longer alive)
+    5  failure regex matched
+
+A heartbeat line with elapsed time goes to stderr every --heartbeat seconds.
+"""
+import argparse
+import os
+import re
+import socket
+import subprocess
+import sys
+import time
+
+EXIT_MET, EXIT_USAGE, EXIT_TIMEOUT, EXIT_DEAD, EXIT_FAIL = 0, 2, 3, 4, 5
+
+
+def pid_alive(pid):
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    try:
+        # A zombie still answers signal 0; treat it as dead.
+        out = subprocess.run(["ps", "-o", "stat=", "-p", str(pid)],
+                             capture_output=True, text=True).stdout.strip()
+        if out.startswith("Z"):
+            return False
+    except OSError:
+        pass
+    return True
+
+
+def find_line(path, regex):
+    try:
+        with open(path, errors="replace") as fh:
+            for line in fh:
+                if regex.search(line):
+                    return line.rstrip("\n")
+    except OSError:
+        pass
+    return None
+
+
+def port_open(spec):
+    host, _, port = spec.rpartition(":")
+    try:
+        with socket.create_connection((host or "127.0.0.1", int(port)), timeout=1):
+            return True
+    except (OSError, ValueError):
+        return False
+
+
+def build_parser():
+    p = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--timeout", type=float, required=True)
+    p.add_argument("--interval", type=float, default=1.0)
+    p.add_argument("--heartbeat", type=float, default=30.0)
+    p.add_argument("--pid", type=int, action="append", default=[])
+    p.add_argument("--fail-regex")
+    p.add_argument("--log")
+    g = p.add_mutually_exclusive_group(required=True)
+    g.add_argument("--file-exists", metavar="PATH")
+    g.add_argument("--file-contains", nargs=2, metavar=("PATH", "REGEX"))
+    g.add_argument("--cmd")
+    g.add_argument("--port", metavar="HOST:PORT")
+    g.add_argument("--pid-exit", type=int, metavar="PID")
+    return p
+
+
+def main(argv=None):
+    parser = build_parser()
+    try:
+        args = parser.parse_args(argv)
+    except SystemExit as exc:
+        return EXIT_USAGE if exc.code else 0
+    if args.timeout <= 0 or args.interval <= 0 or args.heartbeat <= 0:
+        print("wait_for: timing values must be positive", file=sys.stderr)
+        return EXIT_USAGE
+    try:
+        fail_re = re.compile(args.fail_regex) if args.fail_regex else None
+        match_re = re.compile(args.file_contains[1]) if args.file_contains else None
+    except re.error as exc:
+        print(f"wait_for: bad regex: {exc}", file=sys.stderr)
+        return EXIT_USAGE
+    if args.port and not args.port.rpartition(":")[2].isdigit():
+        print("wait_for: --port needs HOST:PORT", file=sys.stderr)
+        return EXIT_USAGE
+    log = args.log or (args.file_contains[0] if args.file_contains else None)
+    if fail_re and not log:
+        print("wait_for: --fail-regex needs --log or --file-contains", file=sys.stderr)
+        return EXIT_USAGE
+
+    start = time.monotonic()
+    next_beat = start + args.heartbeat
+    while True:
+        met = None
+        if args.file_exists:
+            if os.path.exists(args.file_exists):
+                met = f"exists: {args.file_exists}"
+        elif args.file_contains:
+            met = find_line(args.file_contains[0], match_re)
+        elif args.cmd:
+            rc = subprocess.run(args.cmd, shell=True, stdout=subprocess.DEVNULL,
+                                stderr=subprocess.DEVNULL).returncode
+            if rc == 0:
+                met = f"command succeeded: {args.cmd}"
+        elif args.port:
+            if port_open(args.port):
+                met = f"port open: {args.port}"
+        elif not pid_alive(args.pid_exit):
+            met = f"pid exited: {args.pid_exit}"
+        if met is not None:
+            print(met)
+            return EXIT_MET
+        if fail_re:
+            line = find_line(log, fail_re)
+            if line is not None:
+                print(line)
+                print("wait_for: failure regex matched", file=sys.stderr)
+                return EXIT_FAIL
+        for pid in args.pid:
+            if not pid_alive(pid):
+                print(f"wait_for: pid {pid} is no longer alive", file=sys.stderr)
+                return EXIT_DEAD
+        now = time.monotonic()
+        if now - start >= args.timeout:
+            print(f"wait_for: timeout after {args.timeout:g}s", file=sys.stderr)
+            return EXIT_TIMEOUT
+        if now >= next_beat:
+            print(f"wait_for: waiting, elapsed {now - start:.0f}s of {args.timeout:g}s",
+                  file=sys.stderr, flush=True)
+            next_beat = now + args.heartbeat
+        time.sleep(min(args.interval, max(0.01, args.timeout - (now - start))))
+
+
+if __name__ == "__main__":
+    sys.exit(main())
