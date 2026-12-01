@@ -19191,6 +19191,78 @@
    "evidence": "docs/npc-exchange-paired-observations-20261201.json case guild-sale (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954...; 2026-12-01 survey-c8a2-wm)",
    "reason": "Both print 'You sell 3 elm logs to the guild.'; Kuluu shows it after leaving the shop because its guild menus hide the chat panel.",
    "identity": "november"
+  },
+  {
+   "family": "audio",
+   "scenario": "/mutebgm effect on playing music",
+   "status": "different",
+   "evidence": "artifacts/survey-c8a2/wn/ref-launch2.log 06:24:15-06:24:21, kuluu-launch2.log 06:24:43-06:24:52 (instrumented silent reference /Volumes/Kuluu/src/xi-ref-audio, pin 4cb22de + scripts/reference-patches/silent-sound-diagnostics.patch + silent-sound-volume-log.patch, app sha256 30aaa625..., baseline, game 30261102_0; Kuluu 22d82199 --sound silent audio.json; 2026-12-01 survey-c8a2-wn)",
+   "reason": "The reference drops the music buffer to -10000 at once while the stream keeps reading, and restores it in place on unmute. Kuluu fades out over 1.5 s and restarts the track from the start with a 1.5 s fade-in.",
+   "identity": "november-instrumented-audio",
+   "bead": "kuluu-next-zm81.17",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "audio",
+   "scenario": "/mutese effect on sound effects and zone ambience",
+   "status": "matched",
+   "evidence": "artifacts/survey-c8a2/wn/ref-launch2.log 06:25:11-06:25:18, kuluu-launch2.log 06:26:30-06:26:37 (instrumented silent reference /Volumes/Kuluu/src/xi-ref-audio, pin 4cb22de + scripts/reference-patches/silent-sound-diagnostics.patch + silent-sound-volume-log.patch, app sha256 30aaa625..., baseline, game 30261102_0; Kuluu 22d82199 --sound silent audio.json; 2026-12-01 survey-c8a2-wn)",
+   "reason": "Both silence sound effects and the zone bed and restore them on unmute; Kuluu restarts the looping bed rather than keeping its position, inside tolerance.",
+   "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "audio",
+   "scenario": "Incoming Tell chime",
+   "status": "missing",
+   "evidence": "artifacts/survey-c8a2/wn/ref-launch2.log 06:27:12, kuluu-launch2.log 06:27:01 (instrumented silent reference /Volumes/Kuluu/src/xi-ref-audio, pin 4cb22de + scripts/reference-patches/silent-sound-diagnostics.patch + silent-sound-volume-log.patch, app sha256 30aaa625..., baseline, game 30261102_0; Kuluu 22d82199 --sound silent audio.json; 2026-12-01 survey-c8a2-wn)",
+   "reason": "The reference recipient plays se000040 once (the sender hears nothing). Kuluu receives the tell and requests no sound.",
+   "identity": "november-instrumented-audio",
+   "bead": "kuluu-next-zm81.18",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "audio",
+   "scenario": "Mog House entry from town: music track",
+   "status": "matched",
+   "evidence": "artifacts/survey-c8a2/wn/ref-launch2.log 06:28:05, kuluu-launch2.log 06:29:31 (instrumented silent reference /Volumes/Kuluu/src/xi-ref-audio, pin 4cb22de + scripts/reference-patches/silent-sound-diagnostics.patch + silent-sound-volume-log.patch, app sha256 30aaa625..., baseline, game 30261102_0; Kuluu 22d82199 --sound silent audio.json; 2026-12-01 survey-c8a2-wn)",
+   "reason": "Both start music 126 in the Mog House and return to music 107 and bed se1081 in town.",
+   "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "audio",
+   "scenario": "Mog House entry from town: entry cue",
+   "status": "missing",
+   "evidence": "artifacts/survey-c8a2/wn/ref-launch2.log 06:28:03.832, kuluu-launch2.log 06:29:26-31 (instrumented silent reference /Volumes/Kuluu/src/xi-ref-audio, pin 4cb22de + scripts/reference-patches/silent-sound-diagnostics.patch + silent-sound-volume-log.patch, app sha256 30aaa625..., baseline, game 30261102_0; Kuluu 22d82199 --sound silent audio.json; 2026-12-01 survey-c8a2-wn)",
+   "reason": "The reference plays se002054 about 1.2 s before the Mog House music; Kuluu requests no entry cue.",
+   "identity": "november-instrumented-audio",
+   "bead": "kuluu-next-zm81.19",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "audio",
+   "scenario": "Zone change: music fade-out and new-track start",
+   "status": "different",
+   "evidence": "artifacts/survey-c8a2/wn/ref-launch2.log 06:28:03-06:28:05, 06:30:12-06:30:14, 06:32:25-06:32:26; kuluu-launch2.log (instrumented silent reference /Volumes/Kuluu/src/xi-ref-audio, pin 4cb22de + scripts/reference-patches/silent-sound-diagnostics.patch + silent-sound-volume-log.patch, app sha256 30aaa625..., baseline, game 30261102_0; Kuluu 22d82199 --sound silent audio.json; 2026-12-01 survey-c8a2-wn)",
+   "reason": "The reference fades the old track about 1.0 s linearly in dB (-538 to about -4430), stops it, and starts the new track about 0.2 s later at full level with no fade-in. Kuluu uses a 1.5 s fade-out and a 1.5 s fade-in.",
+   "identity": "november-instrumented-audio",
+   "bead": "kuluu-next-zm81.20",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "audio",
+   "scenario": "Weather ambient sounds (rain, squall, wind, gales, thunder, thunderstorms, snow)",
+   "status": "matched",
+   "evidence": "artifacts/survey-c8a2/wn/ref-launch2.log after 06:30:39 and 06:33:13, kuluu-launch2.log (instrumented silent reference /Volumes/Kuluu/src/xi-ref-audio, pin 4cb22de + scripts/reference-patches/silent-sound-diagnostics.patch + silent-sound-volume-log.patch, app sha256 30aaa625..., baseline, game 30261102_0; Kuluu 22d82199 --sound silent audio.json; 2026-12-01 survey-c8a2-wn)",
+   "reason": "In Southern San d'Oria and West Ronfaure neither client plays a weather sound for !setweather 6/7/10/11/14/15/12; the zone bed is unchanged.",
+   "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "config",
+   "scenario": "Audible playback level changes from Sound Effects Volume and Music Volume",
+   "status": "matched",
+   "evidence": "artifacts/survey-c8a2/wn/ref-launch3.log 06:50:03-06:50:58, Kuluu audio.json (instrumented silent reference /Volumes/Kuluu/src/xi-ref-audio, pin 4cb22de + scripts/reference-patches/silent-sound-diagnostics.patch + silent-sound-volume-log.patch, app sha256 30aaa625..., baseline, game 30261102_0; Kuluu 22d82199 --sound silent audio.json; 2026-12-01 survey-c8a2-wn)",
+   "reason": "Both scale playback linearly in amplitude, reach silence at 0 and apply while the slider moves.",
+   "identity": "november-instrumented-audio"
   }
  ]
 }

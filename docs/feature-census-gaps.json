@@ -2593,7 +2593,7 @@
    "owner_bead": "kuluu-next-zm81",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "audio-silent-log",
     "reachable_on_xi_trial": "yes: client-local",
@@ -2603,7 +2603,11 @@
     "client_contract": "Both strings are in the FFXiMain.dll option-command block (0x2db89). The reference effect on playback is unobserved.",
     "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "Rows 'slash-commands: /mutebgm with no argument, outdoors' and '/mutese ...' (matched) cover readback lines only, not playback effect."
+   "evidence": "Rows 'slash-commands: /mutebgm with no argument, outdoors' and '/mutese ...' (matched) cover readback lines only, not playback effect.",
+   "scorecard_rows": [
+    "audio: /mutebgm effect on playing music",
+    "audio: /mutese effect on sound effects and zone ambience"
+   ]
   },
   {
    "family": "audio",
@@ -2683,7 +2687,7 @@
    "owner_bead": "kuluu-next-zm81.13",
    "priority": 3,
    "confidence": "verify existence",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "mog-house-furnished",
     "reachable_on_xi_trial": "yes: Mog House entry works on the trial server (mog-house rows matched)",
@@ -2693,7 +2697,11 @@
     "client_contract": "The Mog House track in the empty-slot case is unverified; Kuluu falls back to track 126 (inference). An entry cue is unverified.",
     "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "No audio row covers the Mog House."
+   "evidence": "No audio row covers the Mog House.",
+   "scorecard_rows": [
+    "audio: Mog House entry from town: music track",
+    "audio: Mog House entry from town: entry cue"
+   ]
   },
   {
    "family": "audio",
@@ -2749,7 +2757,7 @@
    "owner_bead": "kuluu-next-zm81",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "audio-silent-log",
     "reachable_on_xi_trial": "yes: !setweather exists in /server/scripts/commands",
@@ -2762,6 +2770,9 @@
    "evidence": "Row 'audio: Zone change: ambient bed sound effect for the new zone' (matched) covers the zone bed, not weather sounds.",
    "owner_history": [
     "kuluu-next-7m8.21"
+   ],
+   "scorecard_rows": [
+    "audio: Weather ambient sounds (rain, squall, wind, gales, thunder, thunderstorms, snow)"
    ]
   },
   {
@@ -2920,7 +2931,7 @@
    "owner_bead": "kuluu-next-zm81.16",
    "priority": 3,
    "confidence": "verify existence",
-   "state": "open",
+   "state": "open (2026-12-01: incoming tell paired as 'audio: Incoming Tell chime', needs-fix kuluu-next-zm81.18; system-notice sounds untested)",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "yes: two-client chat and party paths run on the trial server (party/linkshell/tell rows matched in docs/parity-scorecard.json)",
@@ -8809,7 +8820,7 @@
    "confidence": "exists",
    "scenario": "Audible playback level changes from Sound Effects Volume and Music Volume",
    "reachability": "Client-local. Options 9 (SE) and 10 (Music), 0..100, applied live as linear gain value*0.01. Music is pushed to the stream as trunc(v*0.01*127). Needs an unmuted capture of one client at a time.",
-   "state": "open 2026-11-27",
+   "state": "scored 2026-12-01",
    "reason": "Both prior captures were silent. Compare audible output at low, middle, and high settings for sound effects and music.",
    "residual_of": "Config > Gameplay: Sound Effects Volume and Music Volume sliders change playback level and persist",
    "triage": {
@@ -8820,7 +8831,10 @@
     "provider": "client-local",
     "client_contract": "The applier 0x101abc20 sets the SE group gain to v*0.01, exactly 0 when v <= 0 (0x10035e80). It stores the music gain and, if a stream is playing, sets the stream volume to trunc(v*0.01*127) on channel -1 (0x100372a0 -> 0x10247da0). No packet is sent and the change applies while the slider moves (static).",
     "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
-   }
+   },
+   "scorecard_rows": [
+    "config: Audible playback level changes from Sound Effects Volume and Music Volume"
+   ]
   },
   {
    "family": "config",
