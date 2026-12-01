@@ -4589,6 +4589,32 @@ mod tests {
         }
         assert!(!sort_available(MenuRoute::Abilities, MenuPageId::ROOT));
     }
+    /// A command-data update (the server resends it after an equipment change)
+    /// rebuilds the Weapon Skl. page without a relog.
+    #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH with qualified October catalogue assets"]
+    fn canonical_weapon_skill_page_rebuilds_when_the_known_set_changes() {
+        let (mut app, _rx) = sort_dispatch_app();
+        let rows = |app: &App| {
+            app.world()
+                .resource::<MenuProviders>()
+                .projection(MenuRoute::Abilities, AbilityCategory::Weapon.page())
+                .map(|page| page.rows.len())
+        };
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .weaponskills_known = vec![1];
+        app.update();
+        let before = rows(&app);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .weaponskills_known = vec![1, 2, 3, 4];
+        app.update();
+        assert_eq!(rows(&app), Some(4));
+        assert_ne!(before, rows(&app));
+    }
     #[test]
     #[ignore = "requires explicit FFXI_DAT_PATH with qualified October catalogue assets"]
     fn canonical_job_ability_options_open_on_the_sort_key_and_manual_move_persists() {
