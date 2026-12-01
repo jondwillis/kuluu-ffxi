@@ -559,6 +559,9 @@ fn game_message_color(log_mode: Option<u8>) -> Option<Color> {
         Some(20 | 29) => Color::WHITE,
         Some(28) => Color::srgb_u8(255, 163, 196),
         Some(21 | 31) => ACTION_TEXT_COLOR,
+        // The player's own defeat line: bright glyph samples (255,255,94) to
+        // (255,255,105) in the solo melee loop, paler than the battle yellow.
+        Some(36) => Color::srgb_u8(255, 255, 96),
         // Another party member's lines, read from a party observer
         // (artifacts/parity-survey-61fc/u1/c3-log.png): the member's hits and
         // spells (25) are white, a monster's on the member (32) pale pink,
@@ -1931,6 +1934,13 @@ mod tests {
         );
         for mode in [21, 31] {
             assert_eq!(game_message_color(Some(mode)), Some(ACTION_TEXT_COLOR));
+        }
+        assert_eq!(
+            game_message_color(Some(36)),
+            Some(Color::srgb_u8(255, 255, 96))
+        );
+        for mode in [121, 131] {
+            assert_eq!(game_message_color(Some(mode)), Some(ECHO_TEXT_COLOR));
         }
     }
 
