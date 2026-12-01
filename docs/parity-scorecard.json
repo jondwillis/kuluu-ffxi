@@ -5156,10 +5156,10 @@
    "family": "access",
    "scenario": "Create Character: failed name-check presentation and recovery in asymmetric fixtures",
    "status": "different",
-   "bead": "kuluu-next-7m8.27.4",
+   "bead": "kuluu-next-7m8.27.11",
    "evidence": "artifacts/parity-survey-61fc/w7/notes.md (ra2/m3c.png, na2/b08.png, b13.png)",
    "reason_class": "needs-fix",
-   "reason": "The reference showed FFXI-3322 and returned to the name field with text kept, but its version-mismatched name check never reached the server. Kuluu showed raw loginErrors 313 and lost the lobby session after its own failure. These are different failure sources; a server-qualified duplicate-name pair remains required. Update 2026-11-30 (b46f51c8): after a real server refusal (code 313) Kuluu keeps the lobby session; Try again and Back to form submit on it, and a later valid name registered (artifacts/name-refusal-kuluu-20261130). Presentation still differs and the reference server-refusal path is unobserved.",
+   "reason": "The reference showed FFXI-3322 and returned to the name field with text kept, but its version-mismatched name check never reached the server. Kuluu showed raw loginErrors 313 and lost the lobby session after its own failure. These are different failure sources; a server-qualified duplicate-name pair remains required. Update 2026-11-30 (b46f51c8): after a real server refusal (code 313) Kuluu keeps the lobby session; Try again and Back to form submit on it, and a later valid name registered (artifacts/name-refusal-kuluu-20261130). Presentation still differs and the reference server-refusal path is unobserved. Re-trial 2026-12-01 (implement-cf72-w44, main 15292352, binary 11dbc039, artifacts/w44): recovery confirmed again (two refusals on one session, then a valid name registered and entered the world). The refusal box still shows 'Error code: FFXI-3313 / server refused with loginErrors code 313'; the reference server-refusal text is still unobserved. Owner kuluu-next-7m8.27.11.",
    "identity": "november"
   },
   {
