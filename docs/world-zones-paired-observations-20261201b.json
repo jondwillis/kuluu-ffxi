@@ -1,0 +1,215 @@
+{
+ "title": "World, zone and input paired observations (survey-c8a2-xa)",
+ "date": "2026-12-01",
+ "actor": "survey-c8a2-xa",
+ "note": "Written as the 20261201b file because docs/world-zones-paired-observations-20261201.json already exists (survey-c8a2-wk/wo) with another shape; that file is unchanged.",
+ "identities": {
+  "host": "Mac mini JonathaMini8044 (macOS 15.3, arm64); shell has CGEvent post permission (CGPreflightPostEventAccess true)",
+  "game": "30261102_0 (FFXiMain.dll d809ebe3...)",
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "dirty": "none (submodule git status clean)",
+   "app_sha256": "6ae8f8fe2e209fee3f9802089ac31a2078362ac32847acd239e15a6e3984a6a0",
+   "profile": "baseline via scripts/run-reference.py --reference-profile baseline --accept-agreement --window 1280x720 with XI_REFERENCE_ROOT=reference/xi-on-anything; manifest build/milestone-evidence/launches/baseline-ansmzamb (generated launch config, live_verified false); control port 54391"
+  },
+  "kuluu": {
+   "main": "9f86dc16 (binary built from 22d82199, build lease survey-c8a2, not rebuilt)",
+   "exe": "/Volumes/Kuluu/src/kuluu-503c-t1/target/debug/kuluu",
+   "exe_sha256": "3167e954a066e1dcb41012585bde2f778ca4ad5e129170f1aa3ecf049366a48c",
+   "settings": "scripts/run-client.py --menu-profile baseline --graphics-profile saved, FFXI_WINDOW_SIZE=1280x720, KULUU_WINDOW_HIDDEN=1, muted; key-drive 54495"
+  },
+  "server": "xi-trial (LSB, map log at debug level read through docker exec tail; no container restarted)",
+  "accounts": [
+   "svref1111 (accid 1006) reference, Surveyref char 9",
+   "svnat1111 (accid 1007) Kuluu, Surveynat char 10"
+  ],
+  "leases": [
+   "pair svref1111/svnat1111 (note world-zones)",
+   "reference-port:54391",
+   "kuluu-keydrive:54495",
+   "retrial:world-render",
+   "retrial:camera"
+  ],
+  "incident": "Another session's reference client (pid 94008, user sv2ref1114) had its window at the same screen position as ours. The first pointer attempts (CGEvent clicks, drags and one scroll at the full-screen log tab strip and in the world view) went to that window because it was frontmost; they were discarded as invalid and repeated after activating our own pid 94033. Those few stray clicks and drags hit the other session's client."
+ },
+ "fixture": {
+  "before_snapshot": "artifacts/survey-c8a2/xa/fixture/before-dump.sql (every charid table row for chars 9 and 10 plus accid 1006/1007 sessions)",
+  "staged": [
+   "GM !zone and !pos / player:setPos moves only: West Ronfaure plateau (-222,-61.8,160), Southern San d'Oria east gate (105 and 115.2,0,-55.1), East Ronfaure",
+   "player:startEvent(2) in Southern San d'Oria (text-only event), ended with Return"
+  ],
+  "restore": "artifacts/survey-c8a2/xa/fixture/restore.sql (DELETE per charid table, INSERT from the before dump, UPDATE chars from a temp table; no DELETE FROM chars). The first run matched 0 rows because the copied UPDATE still had WHERE charid IN (22,23); fixed to (9,10) and re-run.",
+  "verify": "after-restore-dump.sql is byte-identical to before-dump.sql (cmp, sha256 b4fcf050...); no accounts_sessions rows for accid 1006/1007 remain",
+  "bd_remember": "2026-12-01-survey-c8a2-xa-world-zones"
+ },
+ "cases": [
+  {
+   "id": "fullscreen-log-pointer",
+   "gap": "Full-screen log channel selection by pointer",
+   "inputs": [
+    "reference: F then Return opens the full-screen log (Window 1, Say, Tell, Party, Linkshell, Linkshell 2, Assist J, Assist E, Unity, Shout)",
+    "own window made frontmost (NSRunningApplication.activate, pid 94033); real cursor swept to the window corner then moved to each tab; game draws its cursor in the frame",
+    "left click on Say, double click on Say, left click on Tell, left click on Shout, each followed by a capture 1 to 1.5 s later",
+    "control: numpad + (control key alias add)",
+    "Kuluu: NumpadAdd then Return (expanded log, passive cursor), key-drive cursor to x 96/126/340 y 45, left down and up"
+   ],
+   "reference": "The game cursor sits on each tab but the tab does not change: Window 1 stays selected after every click, the double click and the Shout click. The control key then advances Window 1 to Say in the same session (rp5-ctrl.png), so the window accepts input and only the pointer is ignored.",
+   "kuluu": "The expanded log has no tab strip and a header label Say; clicks at the same positions change nothing (input mode stays passive_cursor).",
+   "frames": {
+    "reference": [
+     "artifacts/survey-c8a2/xa/ref/rp0.png",
+     "artifacts/survey-c8a2/xa/ref/rp1-say.png",
+     "artifacts/survey-c8a2/xa/ref/rp3-tell.png",
+     "artifacts/survey-c8a2/xa/ref/rp4-shout.png",
+     "artifacts/survey-c8a2/xa/ref/rp5-ctrl.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-c8a2/xa/kuluu/kfs2.png",
+     "artifacts/survey-c8a2/xa/kuluu/kfs3.png"
+    ]
+   },
+   "outcome": "matched for pointer selection (the reference has none; Kuluu has none). The missing tab strip stays on the existing tab-strip rows (kuluu-next-0v2r)."
+  },
+  {
+   "id": "ledge-drop-west-ronfaure",
+   "gap": "Walk off a ledge drops to lower ground",
+   "inputs": [
+    "Kuluu ground scan along West Ronfaure z 160 at 1 yalm (hscan-wr-z160-fine.txt) found a sheer lip between x -224 (z -61.25) and x -225 (z -54.22)",
+    "both clients: player:setPos(-222,-61.8,160,128) facing west, then hold forward (reference w down for 0.9 s, Kuluu numpad8 down for 0.9 s) with the self pose sampled at about 70 ms (reference control state) and 20 to 40 ms (Kuluu key-drive world_input) on the same connection"
+   ],
+   "reference": "Plateau descends gently to x -224.5 (z -61.09), then falls: z -60.68, -59.94, -58.88, -57.55, -56.99, -56.43, -55.27, -54.23 over about 0.55 s while x keeps moving west at about 4.9 yalm/s; landing at x -228.6, settles z -53.89 at x -229.08. Total drop 7.2 yalms.",
+   "kuluu": "Same lip: z -61.13 at x -224.4, -60.72, -59.99, -58.92, -57.48, -56.64, -55.79, -54.32 over about 0.6 s with the same horizontal carry; landing x -228.7, settles z -54.06 at x -228.8. Total drop 7.2 yalms.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-c8a2/xa/ref/ledge2.txt",
+     "artifacts/survey-c8a2/xa/ref/ledge-landed.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-c8a2/xa/kuluu/ledge2.txt",
+     "artifacts/survey-c8a2/xa/kuluu/ledge-landed.png",
+     "artifacts/survey-c8a2/xa/kuluu/hscan-wr-z160-fine.txt"
+    ]
+   },
+   "outcome": "matched at the 0.9 tolerance: same lip, continuous fall with horizontal carry, same total drop and landing within 0.2 yalm. Fall acceleration differs by one sample (reference reaches about 1.3 yalm per 70 ms, Kuluu about 1.0 per 35 ms). Camera pitch after landing differs slightly (reference more top-down) and is not scored. Shallow (1 to 5 yalm) step-downs are not covered."
+  },
+  {
+   "id": "zone-line-during-event",
+   "gap": "Zone line refused while engaged or during an event",
+   "inputs": [
+    "Southern San d'Oria (230) east gate rect (0x05E trigger at x 114.35 for z -55.1 from the earlier z6e0 trace)",
+    "player:setPos(105,0,-55.1,0); player:startEvent(2) (text-only event with a waiting prompt); player:setPos(115.2,0,-55.1,0) inside the rect; capture and map log",
+    "control: end the event with Return, setPos(105) then setPos(115.2) again"
+   ],
+   "reference": "With the event dialogue open, placing the character inside the rect sends no zone request: no fade, no zoning, no refusal line, no 'Zoning from zone' map-log line. After the event ends the same placement zones to East Ronfaure (map log 'Zoning from zone 230 to zone 101').",
+   "kuluu": "Same: with the event open (input mode dialog) placing inside the rect gives no zoning (zone stays 230, no map-log request); after Return, the same placement zones to East Ronfaure.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-c8a2/xa/ref/ev1.png",
+     "artifacts/survey-c8a2/xa/ref/ev2.png",
+     "artifacts/survey-c8a2/xa/ref/ev3.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-c8a2/xa/kuluu/kev1.png",
+     "artifacts/survey-c8a2/xa/kuluu/kev2.png"
+    ]
+   },
+   "outcome": "matched for the zone-line half. LSB blocks the request silently, so the observable is the absence of any request. Not scored: the event text itself. The reference prints 'Vemalpeau : It broke my heart...' as a log line over the world; Kuluu shows the line alone on a black page (kev2.png). Whether NPC-driven text events differ the same way needs an NPC comparison."
+  },
+  {
+   "id": "mouse-drag-camera-default",
+   "gap": "Third-person and first-person camera motion under each X/Y Normal/Inverted setting",
+   "inputs": [
+    "West Ronfaure plateau, third person, axes at their launch defaults (not read back from Config in this session)",
+    "reference: real pointer drag, left button, +150 px horizontal then +80 px vertical (own window frontmost; the right button also rotates the camera)",
+    "Kuluu: key-drive cursor/button injection, same drags, camera chase_yaw and chase_pitch read from world_input"
+   ],
+   "reference": "Horizontal drag right turns the compass counterclockwise on screen (W moves from the top to the left, mc0 to mc1). Vertical drag down raises the camera to look down on the character (mc2).",
+   "kuluu": "Horizontal drag right: chase_yaw -4.71 to -5.96 (and +150 px: -3.94 to -5.04); compass S moves top to left and W moves right to top, counterclockwise (mc-k0 to mc-k1). Vertical drag down: chase_pitch 0.111 to 0.427; pitch clamps at 1.047 so later vertical drags were not usable.",
+   "frames": {
+    "reference": [
+     "artifacts/survey-c8a2/xa/ref/mc0.png",
+     "artifacts/survey-c8a2/xa/ref/mc1-xpos.png",
+     "artifacts/survey-c8a2/xa/ref/mc2-ypos.png"
+    ],
+    "kuluu": [
+     "artifacts/survey-c8a2/xa/kuluu/mc-k0.png",
+     "artifacts/survey-c8a2/xa/kuluu/mc-k1.png",
+     "artifacts/survey-c8a2/xa/kuluu/mouse-default.txt"
+    ]
+   },
+   "outcome": "matched for the default-axes cell, both axes. Camera distance differs (reference very close after the zone-in), so turn magnitude is not compared. Normal settings, first person and the stick are unobserved."
+  },
+  {
+   "id": "fixed-by-host",
+   "gap": "Config > Misc. 2: Background Aspect Ratio changes the world aspect; Config > Misc. 4: Software Keyboard Off, Full and Compact alter text entry",
+   "reference": "Not run. The pinned reference overwrites the projection aspect (fix_aspect) and exposes no virtual gamepad command (gamepad_state returns 'no command' on port 54391).",
+   "kuluu": "Not run.",
+   "outcome": "unobserved; routes below"
+  }
+ ],
+ "proposed_rows": [
+  {
+   "family": "chat",
+   "scenario": "Full-screen log: a pointer click on a channel tab does not select it",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261201b.json case fullscreen-log-pointer; artifacts/survey-c8a2/xa/ref/rp1-say.png, rp3-tell.png, rp4-shout.png, rp5-ctrl.png vs artifacts/survey-c8a2/xa/kuluu/kfs3.png (reference 4cb22de baseline profile (game 30261102_0); Kuluu main 22d82199 debug exe sha256 3167e954... --menu-profile baseline --graphics-profile saved; 2026-12-01 survey-c8a2-xa)",
+   "reason": "The reference ignores single and double clicks on the Say, Tell and Shout tabs (game cursor visible on the tab) while the numpad + control advances the tab in the same session. Kuluu has no tab strip and clicks change nothing. The missing strip is the separate different row.",
+   "identity": "november",
+   "bead": "kuluu-next-0v2r.1"
+  },
+  {
+   "family": "movement",
+   "scenario": "Walk off a 7-yalm ledge in West Ronfaure (x -224.9, z 160): carried fall to lower ground",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261201b.json case ledge-drop-west-ronfaure; artifacts/survey-c8a2/xa/ref/ledge2.txt, ref/ledge-landed.png vs artifacts/survey-c8a2/xa/kuluu/ledge2.txt, kuluu/ledge-landed.png (reference 4cb22de baseline profile (game 30261102_0); Kuluu main 22d82199 debug exe sha256 3167e954... --menu-profile baseline --graphics-profile saved; 2026-12-01 survey-c8a2-xa)",
+   "reason": "Both fall about 7.2 yalms over 0.55 to 0.6 s with the horizontal carry and land at x about -228.7 within 0.2 yalm in height. Camera pitch after landing differs slightly and is not scored.",
+   "identity": "november",
+   "bead": "kuluu-next-0cy.1"
+  },
+  {
+   "family": "zone",
+   "scenario": "Zone line entered while an event dialogue is open: no request, no fade, no zoning",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261201b.json case zone-line-during-event; artifacts/survey-c8a2/xa/ref/ev1.png, ev2.png, ev3.png vs artifacts/survey-c8a2/xa/kuluu/kev1.png, kev2.png (reference 4cb22de baseline profile (game 30261102_0); Kuluu main 22d82199 debug exe sha256 3167e954... --menu-profile baseline --graphics-profile saved; 2026-12-01 survey-c8a2-xa)",
+   "reason": "With player:startEvent(2) open, setPos inside the Southern San d'Oria east rect produces no zone request in either client; the same placement after the event ends zones to East Ronfaure in both.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.31"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: third-person mouse drag at default axes turns the camera and tilts it with the same signs",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261201b.json case mouse-drag-camera-default; artifacts/survey-c8a2/xa/ref/mc0.png, mc1-xpos.png, mc2-ypos.png vs artifacts/survey-c8a2/xa/kuluu/mc-k0.png, mc-k1.png, mouse-default.txt (reference 4cb22de baseline profile (game 30261102_0); Kuluu main 22d82199 debug exe sha256 3167e954... --menu-profile baseline --graphics-profile saved; 2026-12-01 survey-c8a2-xa)",
+   "reason": "Drag right turns the compass counterclockwise and drag down pitches the camera up in both clients. Normal axes, first person and the stick are unobserved; turn magnitude is not compared.",
+   "identity": "november",
+   "bead": "kuluu-next-lg9.5"
+  }
+ ],
+ "gap_states": {
+  "Full-screen log channel selection by pointer": {
+   "state": "scored 2026-12-01",
+   "scorecard_rows": [
+    "chat: Full-screen log: a pointer click on a channel tab does not select it"
+   ]
+  },
+  "Walk off a ledge drops to lower ground": {
+   "state": "scored 2026-12-01",
+   "scorecard_rows": [
+    "movement: Walk off a 7-yalm ledge in West Ronfaure (x -224.9, z 160): carried fall to lower ground"
+   ]
+  },
+  "Zone line refused while engaged or during an event": {
+   "state": "scored 2026-12-01",
+   "scorecard_rows": [
+    "zone: Zone line crossed while engaged (not refused)",
+    "zone: Zone line entered while an event dialogue is open: no request, no fade, no zoning"
+   ]
+  },
+  "Third-person and first-person camera motion under each X/Y Normal/Inverted setting": "partial 2026-12-01: default-axes mouse drag paired (row 'config: Config > Mouse/Cam.: third-person mouse drag at default axes ...'); keyboard keys already scored. Next: flip third X and Y to Normal in both clients (Mouse/Cam. page drops the first Left/Right press after a row move), repeat the same drag, then first person (reference Numpad 5, Kuluu V) with the same drag; the pad stick needs the patched reference (control-gamepad). Use the pointer recipe in bd memory 2026-12-01-survey-c8a2-xa-world-zones and activate the owned pid first.",
+  "Elevator/room restrictions: refusal lines": "not run 2026-12-01: LSB never emits a refusal (Palborough _3z6 starts event 9 only when idle, otherwise silent; Davoi _451 has no state check), so a live pair can only show silence. Next: pull the Palborough lever while the deck is moving in both clients and record that no line appears (one extra paired case), together with the 7ox.2 lift trial.",
+  "Config > Misc. 2: Background Aspect Ratio changes the world aspect": "open: blocked on the aspect-off reference host variant (kuluu-next-vxne.6.7, user decision 2026-11-29); the pinned host overwrites scene+0x2f0. Next: build that variant, then capture one scene at each of the six values in both clients.",
+  "Config > Misc. 4: Software Keyboard Off, Full and Compact alter text entry": "open: needs a gamepad text-entry in both clients; the pinned reference has no gamepad command (gamepad_state 'no command'). Next: run on the patched reference (host patch 128034859 docs/control-gamepad.md) with --controller-trial-seed, attach the virtual pad, open Edit Comment under each Software Keyboard value, and use Kuluu key-drive gamepad connect.",
+  "Moving platforms and ships in motion (rider grounding)": "open: the walk-on lift case was not run. Existing rows: reference rider stays on the deck at the same height (wo 2026-12-01); Kuluu carries a remote rider but a teleport-placed local rider is not carried (row 'world-render: Lift deck carries a rider standing on it (Palborough lift)', kuluu-next-7ox.3). Next: walk both characters onto the Palborough deck from the lower floor, pull the lever from the deck, sample z at 70 ms, and ride a ferry deck for sway.",
+  "Waterfalls, rivers and lava surfaces": "open: waterfall scored earlier (row 'North Gustaberg waterfall surface'); the census river and pond coordinates are not walkable water (wo 2026-12-01) and lava is unmapped (DAT 305). Next: find a river tile by scanning North Gustaberg ROM/0/123.DAT kawa placements for a position, then pair a frame sheet; map Ifrit's Cauldron DAT before a lava trial."
+ }
+}
