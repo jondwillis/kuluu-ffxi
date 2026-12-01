@@ -32,12 +32,27 @@ pub fn unity_affiliation(body: &[u8]) -> Result<u8, DecodeError> {
     Ok(body[84] & 31)
 }
 
+/// Unity chat preference word of s2c 0x061. Nonzero shows the Unity name bright.
+pub fn unity_chat_preference(body: &[u8]) -> Result<u32, DecodeError> {
+    require(body, 108)?;
+    Ok(u32::from_le_bytes([
+        body[0x5c], body[0x5d], body[0x5e], body[0x5f],
+    ]))
+}
+
 fn require(body: &[u8], count: usize) -> Result<(), DecodeError> {
     if body.len() < count {
         Err(DecodeError::Truncated(count, body.len()))
     } else {
         Ok(())
     }
+}
+
+/// The group colour of a Linkshell item: red, green and blue levels from 0 to
+/// 15, one per nibble of the little-endian word at item data 6..8.
+pub fn linkshell_colour_levels(extdata: &[u8; 24]) -> [u8; 3] {
+    let colour = u16::from_le_bytes([extdata[6], extdata[7]]);
+    [0, 4, 8].map(|shift| (colour >> shift & 0xF) as u8)
 }
 
 /// The original self-item name alphabet differs from the existing server-derived check-name codec.
@@ -98,6 +113,17 @@ pub fn encode_linkshell_item_name(name: &str) -> Option<[u8; 15]> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Colour bytes 77 F7 and 25 A5 of the two observed pearls
+    /// (docs/chat-positive-paired-observations-20261130.json fixture).
+    #[test]
+    fn linkshell_colour_levels_read_one_nibble_per_channel() {
+        let mut bytes = [0; 24];
+        bytes[6..8].copy_from_slice(&[0x77, 0xF7]);
+        assert_eq!(linkshell_colour_levels(&bytes), [7, 7, 7]);
+        bytes[6..8].copy_from_slice(&[0x25, 0xA5]);
+        assert_eq!(linkshell_colour_levels(&bytes), [5, 2, 5]);
+    }
 
     fn encoded(codes: &[u8]) -> [u8; 24] {
         let mut out = [0; 24];
@@ -177,5 +203,10 @@ mod tests {
         let mut body = [0; 108];
         body[84] = 0xe7;
         assert_eq!(unity_affiliation(&body).unwrap(), 7);
+        assert!(unity_chat_preference(&[0; 107]).is_err());
+        assert_eq!(unity_chat_preference(&body).unwrap(), 0);
+        body[0x5c] = 1;
+        body[0x5f] = 2;
+        assert_eq!(unity_chat_preference(&body).unwrap(), 0x0200_0001);
     }
 }

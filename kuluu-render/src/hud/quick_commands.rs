@@ -48,6 +48,9 @@ pub(super) struct RowView {
     pub label: String,
     /// Why the row is disabled, or what it is set to.
     pub note: Option<String>,
+    /// The note's colour, and the colour of a round icon before it.
+    pub note_tint: Option<Color>,
+    pub note_icon: Option<Color>,
     pub enabled: bool,
     pub sideways: bool,
     /// The provider row a press or hover addresses.
@@ -140,6 +143,9 @@ fn list_of(view: &PaneView) -> MenuList {
             .iter()
             .map(|row| MenuListRow {
                 note: row.note.clone(),
+                note_tint: row.note_tint,
+                note_icon: row.note_icon,
+                detail_column: row.note_tint.is_some(),
                 enabled: row.enabled,
                 sideways: row.sideways,
                 ..MenuListRow::new(row.label.as_str())
@@ -155,6 +161,7 @@ fn present(
     mut commands: Commands,
     mode: Option<Res<InputMode>>,
     providers: Option<Res<super::menu_navigation::MenuProviders>>,
+    details: Option<Res<super::world_commands::ChatModeDetails>>,
     anchor: Option<Res<CatalogueChatAnchor>>,
     mut root: Query<&mut Node, (With<QuickCommandsRoot>, Without<QuickPane>)>,
     mut pane_nodes: Query<(&QuickPane, &mut Node, &mut MenuList)>,
@@ -165,7 +172,9 @@ fn present(
     };
     let views: [Option<PaneView>; PANES] = mode
         .as_deref()
-        .and_then(|mode| super::world_commands::panes(mode, providers.as_deref()))
+        .and_then(|mode| {
+            super::world_commands::panes(mode, providers.as_deref(), details.as_deref())
+        })
         .unwrap_or_default();
     let open = views.iter().any(Option::is_some);
     set_display(

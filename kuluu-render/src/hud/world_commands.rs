@@ -70,6 +70,78 @@ impl WorldChatMode {
     }
 }
 
+/// What the Chat selector shows after a mode's label, and what the composer
+/// tab shows after the channel: a shell, Unity or recipient name, its colour,
+/// and a Linkshell pearl. The Commands route owner writes it from the current
+/// chat sources. A mode it does not list shows its label alone.
+#[derive(Resource, Clone, Debug, Default, PartialEq)]
+pub struct ChatModeDetails(pub Vec<(WorldChatMode, ChatModeDetail)>);
+
+impl ChatModeDetails {
+    pub fn get(&self, mode: WorldChatMode) -> Option<&ChatModeDetail> {
+        self.0
+            .iter()
+            .find(|(listed, _)| *listed == mode)
+            .map(|(_, detail)| detail)
+    }
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct ChatModeDetail {
+    pub text: String,
+    pub tint: ChatDetailTint,
+    /// The pearl drawn before the text.
+    pub pearl: Option<Color>,
+}
+
+/// A detail colour of the reference Chat selector: the neutral text colour
+/// scaled per channel by `n / 128`, as the reference tints its glyph vertex
+/// colour (docs/chat-status-art-observations.json `colors`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ChatDetailTint(pub [u8; 3]);
+
+impl ChatDetailTint {
+    pub fn colour(self) -> Color {
+        let text = crate::hud::style::theme::TEXT.to_srgba();
+        let scale = |channel: f32, n: u8| (channel * f32::from(n) / 128.0).min(1.0);
+        Color::Srgba(Srgba {
+            red: scale(text.red, self.0[0]),
+            green: scale(text.green, self.0[1]),
+            blue: scale(text.blue, self.0[2]),
+            alpha: text.alpha,
+        })
+    }
+}
+
+/// The selector's detail tints. All but [`TELL`](chat_detail_tint::TELL)
+/// are the original's packed vertex tints.
+pub mod chat_detail_tint {
+    use super::ChatDetailTint;
+
+    /// "No Linkshell" and a Unity name while Unity chat is Active.
+    pub const NAME: ChatDetailTint = ChatDetailTint([128, 128, 128]);
+    /// A Unity name while Unity chat is Inactive.
+    pub const UNITY_INACTIVE: ChatDetailTint = ChatDetailTint([64, 64, 64]);
+    pub const NO_UNITY: ChatDetailTint = ChatDetailTint([128, 48, 64]);
+    /// An equipped shell's name, and the nation label of the chat bypass.
+    pub const LINKSHELL: ChatDetailTint = ChatDetailTint([128, 96, 96]);
+    /// The Tell recipient, from frame peaks only: (208, 208, 114) against
+    /// (209, 209, 219) for the neutral text.
+    pub const TELL: ChatDetailTint = ChatDetailTint([128, 128, 67]);
+}
+
+/// The pearl colour of a Linkshell with group colour `levels` (red, green,
+/// blue, each 0 to 15). Level `n` scales the pearl's base colour by
+/// (56 + 13n) / 128, the scale the reference pearls show.
+pub fn pearl_colour(levels: [u8; 3]) -> Color {
+    const BASE: [u16; 3] = [222, 188, 186];
+    let [r, g, b] = std::array::from_fn(|channel| {
+        let scale = 56 + 13 * u16::from(levels[channel].min(15));
+        (BASE[channel] * scale / 128).min(255) as u8
+    });
+    Color::srgb_u8(r, g, b)
+}
+
 /// A row of the Commands list. Chat to Items are the list with no target;
 /// the others depend on what the list was opened on.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -372,6 +444,8 @@ fn pane(
                     .iter()
                     .find(|(id, _)| *id == row.id)
                     .map(|(_, note)| (*note).into()),
+                note_tint: None,
+                note_icon: None,
                 enabled: row.enabled,
                 sideways: sideways.contains(&row.id),
                 selection: Some(ProviderHit {
@@ -396,6 +470,7 @@ fn pane(
 pub(super) fn panes(
     mode: &InputMode,
     providers: Option<&MenuProviders>,
+    details: Option<&ChatModeDetails>,
 ) -> Option<[Option<PaneView>; PANES]> {
     let InputMode::Menu(stack) = mode else {
         return None;
@@ -410,7 +485,11 @@ pub(super) fn panes(
     let parent = |focused: bool| {
         let level = stack.levels.iter().find(|level| level.kind == ROOT)?;
         let projection = owned(MenuRoute::WorldCommands, MenuPageId::ROOT)?;
-        let rows = stack.commands.as_ref().map(command_rows).unwrap_or_default();
+        let rows = stack
+            .commands
+            .as_ref()
+            .map(command_rows)
+            .unwrap_or_default();
         let sideways: Vec<_> = WorldCommand::ALL
             .into_iter()
             .filter(|command| command.shows_side_arrow())
@@ -429,16 +508,27 @@ pub(super) fn panes(
             page: CHAT_MODES,
         } => {
             let child = owned(MenuRoute::WorldCommands, CHAT_MODES)?;
-            Some([
-                Some(parent(false)?),
-                Some(pane(
-                    child,
-                    current.cursor,
-                    true,
-                    &[WorldChatMode::Tell.id()],
-                    &[],
-                )),
-            ])
+            let mut view = pane(
+                child,
+                current.cursor,
+                true,
+                &[WorldChatMode::Tell.id()],
+                &[],
+            );
+            if let Some(details) = details {
+                for row in &mut view.rows {
+                    let detail = row
+                        .selection
+                        .and_then(|hit| WorldChatMode::from_id(hit.selection.row))
+                        .and_then(|mode| details.get(mode));
+                    if let Some(detail) = detail {
+                        row.note = Some(detail.text.clone());
+                        row.note_tint = Some(detail.tint.colour());
+                        row.note_icon = detail.pearl;
+                    }
+                }
+            }
+            Some([Some(parent(false)?), Some(view)])
         }
         MenuKind::Provided {
             route: MenuRoute::WorldCommands,
@@ -493,15 +583,24 @@ mod tests {
     }
 
     fn commands_of(context: &CommandsContext) -> Vec<WorldCommand> {
-        command_rows(context).iter().map(|row| row.command).collect()
+        command_rows(context)
+            .iter()
+            .map(|row| row.command)
+            .collect()
     }
 
     #[test]
     fn rows_have_distinct_stable_ids() {
         let ids: Vec<_> = WorldCommand::ALL.iter().map(|row| row.id().0).collect();
         assert_eq!(ids, (1..=15).collect::<Vec<_>>());
-        assert_eq!(WorldCommand::from_id(MenuRowId(1)), Some(WorldCommand::Chat));
-        assert_eq!(WorldCommand::from_id(MenuRowId(5)), Some(WorldCommand::Items));
+        assert_eq!(
+            WorldCommand::from_id(MenuRowId(1)),
+            Some(WorldCommand::Chat)
+        );
+        assert_eq!(
+            WorldCommand::from_id(MenuRowId(5)),
+            Some(WorldCommand::Items)
+        );
         assert!(WorldCommand::from_id(MenuRowId(0)).is_none());
         assert!(WorldCommand::from_id(MenuRowId(16)).is_none());
     }
@@ -519,7 +618,14 @@ mod tests {
         );
         assert_eq!(
             commands_of(&context(Kind::Mob)),
-            [C::Attack, C::Magic, C::Abilities, C::Trust, C::Items, C::Check]
+            [
+                C::Attack,
+                C::Magic,
+                C::Abilities,
+                C::Trust,
+                C::Items,
+                C::Check
+            ]
         );
     }
 
@@ -592,7 +698,10 @@ mod tests {
                 [C::Chat, C::Dig, C::Dismount]
             );
         }
-        assert_eq!(commands_of(&riding(Kind::Mob, false)), [C::Attack, C::Check]);
+        assert_eq!(
+            commands_of(&riding(Kind::Mob, false)),
+            [C::Attack, C::Check]
+        );
         assert_eq!(
             commands_of(&riding(Kind::Mob, true)),
             [C::Attack, C::Dig, C::Check]
@@ -724,7 +833,7 @@ mod tests {
     fn commands_alone_is_one_focused_pane_with_marks_on_chat_and_magic() {
         let mut providers = MenuProviders::default();
         commands(&mut providers, MenuSurface::FeatureOwned);
-        let [Some(pane), None] = panes(&stack(&[], 1), Some(&providers)).unwrap() else {
+        let [Some(pane), None] = panes(&stack(&[], 1), Some(&providers), None).unwrap() else {
             panic!("one pane");
         };
         assert!(pane.focused);
@@ -766,7 +875,7 @@ mod tests {
             page: CHAT_MODES,
         };
         let [Some(parent), Some(child)] =
-            panes(&stack(&[(chat, 2)], 0), Some(&providers)).unwrap()
+            panes(&stack(&[(chat, 2)], 0), Some(&providers), None).unwrap()
         else {
             panic!("two panes");
         };
@@ -781,6 +890,71 @@ mod tests {
         assert_eq!(child.rows.len(), 7);
     }
 
+    /// The Chat selector shows each listed mode's name, colour and pearl
+    /// after its label; an unlisted mode keeps its label alone.
+    #[test]
+    fn chat_modes_show_their_details() {
+        let mut providers = MenuProviders::default();
+        commands(&mut providers, MenuSurface::FeatureOwned);
+        let modes = WorldChatMode::ALL.map(|mode| (mode.id(), mode.label()));
+        publish(
+            &mut providers,
+            MenuRoute::WorldCommands,
+            CHAT_MODES,
+            &modes,
+            MenuSurface::FeatureOwned,
+        );
+        let pearl = pearl_colour([7, 7, 7]);
+        let details = ChatModeDetails(vec![
+            (
+                WorldChatMode::Linkshell1,
+                ChatModeDetail {
+                    text: "Surveyls".into(),
+                    tint: chat_detail_tint::LINKSHELL,
+                    pearl: Some(pearl),
+                },
+            ),
+            (
+                WorldChatMode::Unity,
+                ChatModeDetail {
+                    text: "Pieuje".into(),
+                    tint: chat_detail_tint::UNITY_INACTIVE,
+                    pearl: None,
+                },
+            ),
+        ]);
+        let chat = MenuKind::Provided {
+            route: MenuRoute::WorldCommands,
+            page: CHAT_MODES,
+        };
+        let [_, Some(child)] =
+            panes(&stack(&[(chat, 0)], 0), Some(&providers), Some(&details)).unwrap()
+        else {
+            panic!("two panes");
+        };
+        let ls1 = &child.rows[3];
+        assert_eq!(ls1.label, "Linkshell 1");
+        assert_eq!(ls1.note.as_deref(), Some("Surveyls"));
+        assert_eq!(ls1.note_icon, Some(pearl));
+        let unity = &child.rows[5];
+        assert_eq!(unity.note.as_deref(), Some("Pieuje"));
+        assert_eq!(
+            unity.note_tint,
+            Some(chat_detail_tint::UNITY_INACTIVE.colour())
+        );
+        assert!(unity.enabled);
+        assert_eq!(unity.note_icon, None);
+        assert_eq!(child.rows[0].note, None);
+    }
+
+    /// The two reference pearls: colour bytes 77 F7 and 25 A5
+    /// (docs/chat-positive-paired-observations-20261130.json pearl_tint).
+    #[test]
+    fn pearl_colours_follow_the_group_colour_levels() {
+        assert_eq!(pearl_colour([7, 7, 7]), Color::srgb_u8(255, 216, 214));
+        assert_eq!(pearl_colour([5, 2, 5]), Color::srgb_u8(209, 120, 175));
+    }
+
     #[test]
     fn ability_categories_take_the_place_of_commands() {
         let mut providers = MenuProviders::default();
@@ -789,14 +963,18 @@ mod tests {
             &mut providers,
             MenuRoute::Abilities,
             ABILITY_CATEGORIES,
-            &[(MenuRowId(1), "Job Abilities"), (MenuRowId(2), "Weapon Skills")],
+            &[
+                (MenuRowId(1), "Job Abilities"),
+                (MenuRowId(2), "Weapon Skills"),
+            ],
             MenuSurface::FeatureOwned,
         );
         let abilities = MenuKind::Provided {
             route: MenuRoute::Abilities,
             page: ABILITY_CATEGORIES,
         };
-        let [Some(pane), None] = panes(&stack(&[(abilities, 1)], 2), Some(&providers)).unwrap()
+        let [Some(pane), None] =
+            panes(&stack(&[(abilities, 1)], 2), Some(&providers), None).unwrap()
         else {
             panic!("one pane");
         };
@@ -809,7 +987,7 @@ mod tests {
     fn pages_of_another_surface_are_not_drawn() {
         let mut providers = MenuProviders::default();
         commands(&mut providers, MenuSurface::Generic);
-        assert!(panes(&stack(&[], 0), Some(&providers)).is_none());
-        assert!(panes(&InputMode::World, Some(&providers)).is_none());
+        assert!(panes(&stack(&[], 0), Some(&providers), None).is_none());
+        assert!(panes(&InputMode::World, Some(&providers), None).is_none());
     }
 }

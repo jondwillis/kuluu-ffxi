@@ -23,10 +23,12 @@ pub enum MenuRoute {
     RegionInfo,
     Bazaar,
     Synthesis,
+    /// Status > Unity. No main menu row opens it.
+    Unity,
 }
 
 impl MenuRoute {
-    pub const ALL: [Self; 11] = [
+    pub const ALL: [Self; 12] = [
         Self::WorldCommands,
         Self::Magic,
         Self::Abilities,
@@ -38,6 +40,7 @@ impl MenuRoute {
         Self::RegionInfo,
         Self::Bazaar,
         Self::Synthesis,
+        Self::Unity,
     ];
 
     pub const fn root_label(self) -> &'static str {
@@ -53,6 +56,7 @@ impl MenuRoute {
             Self::RegionInfo => "Region Info",
             Self::Bazaar => "Bazaar",
             Self::Synthesis => "Synthesis",
+            Self::Unity => "Unity",
         }
     }
 

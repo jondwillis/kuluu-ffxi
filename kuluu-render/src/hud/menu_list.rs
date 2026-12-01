@@ -64,6 +64,10 @@ pub(super) struct MenuListRow {
     pub label: String,
     /// Why the row is disabled, or what it is set to.
     pub note: Option<String>,
+    /// The note's colour in place of the shared note colour.
+    pub note_tint: Option<Color>,
+    /// Draws a round icon of this colour before the note.
+    pub note_icon: Option<Color>,
     pub enabled: bool,
     pub sideways: bool,
     pub leading_icon: bool,
@@ -88,6 +92,8 @@ impl MenuListRow {
         Self {
             label: label.into(),
             note: None,
+            note_tint: None,
+            note_icon: None,
             enabled: true,
             sideways: false,
             leading_icon: false,
@@ -260,6 +266,7 @@ pub(super) fn spawn_slots(
                         theme::TEXT,
                     );
                 });
+            slot_pill::spawn_note_icon(row);
             row.spawn((
                 RowPart::Note,
                 Node {
@@ -297,6 +304,12 @@ fn label_color(list: &MenuList, slot: usize, row: &MenuListRow) -> Color {
     } else {
         theme::TEXT
     }
+}
+
+/// The shaded round fill of a row's note icon, for owners that draw the
+/// same icon outside a list.
+pub(super) fn note_icon_fill(color: Color) -> BackgroundGradient {
+    slot_pill::icon_fill(color)
 }
 
 /// A label cell that shows the focus bar when `focused`. The caller spawns
@@ -458,6 +471,26 @@ fn draw_menu_lists(
                 MenuCellCursor::Hidden
             };
             for &child in children {
+                // Slot pill icons sit in the label cell; a row's own icon is
+                // the note icon.
+                if let Ok((mut icon, mut icon_fill)) = icons.get_mut(child) {
+                    let color = row.and_then(|row| row.note.as_ref().and(row.note_icon));
+                    set_display(
+                        &mut icon,
+                        if color.is_some() {
+                            Display::Flex
+                        } else {
+                            Display::None
+                        },
+                    );
+                    if let Some(color) = color {
+                        let want = slot_pill::icon_fill(color);
+                        if *icon_fill != want {
+                            *icon_fill = want;
+                        }
+                    }
+                    continue;
+                }
                 if let Ok((mut cursor, cell_children, mut fill, mut cell_node)) =
                     cells.get_mut(child)
                 {
@@ -550,10 +583,10 @@ fn draw_menu_lists(
                             } else {
                                 Val::Auto
                             };
-                            color.0 = if row.detail_column {
-                                theme::TEXT
-                            } else {
-                                theme::FAINT
+                            color.0 = match row.note_tint {
+                                Some(tint) => tint,
+                                None if row.detail_column => theme::TEXT,
+                                None => theme::FAINT,
                             };
                             set_text(&mut text, note);
                         }

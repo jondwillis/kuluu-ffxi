@@ -22,6 +22,7 @@ pub enum ChatReceiptUpdate {
     },
     Bypass(u16),
     Unity(u8),
+    UnityPreference(u32),
     UnityReady,
     FullItem {
         container: u8,
@@ -129,6 +130,11 @@ impl ChatReceiptScope {
     }
     pub(crate) fn observe(&mut self, self_id: u32, opcode: u16, body: &[u8], tx: &EventSender) {
         use ffxi_proto::{decode, map::s2c, self_chat};
+        // One s2c 0x061 carries both the affiliation and the Unity chat setting.
+        let preference = (opcode == s2c::CLISTATUS)
+            .then(|| self_chat::unity_chat_preference(body).ok())
+            .flatten()
+            .map(ChatReceiptUpdate::UnityPreference);
         let update =
             match opcode {
                 self_chat::LINKSHELL_SLOT_OPCODE => self_chat::LinkshellSlot::decode(body)
@@ -177,7 +183,7 @@ impl ChatReceiptScope {
                     }),
                 _ => None,
             };
-        if let Some(update) = update {
+        for update in update.into_iter().chain(preference) {
             if let Some(source) = &mut self.pending_source {
                 // The bounded accumulator uses the live reducer, retaining origin and revision before self binding.
                 apply_current(source, &mut self.pending_items, true, &update);
@@ -208,6 +214,7 @@ fn initialized_source(epoch: u64) -> SelfChatSources {
         linkshell_bypass: ChatSourceValue::initialized(0),
         unity_affiliation: ChatSourceValue::initialized(0),
         unity_ready: ChatSourceValue::initialized(false),
+        unity_chat_preference: ChatSourceValue::initialized(0),
     }
 }
 
@@ -416,6 +423,9 @@ fn apply_current(
         }
         ChatReceiptUpdate::Unity(value) => {
             source.unity_affiliation = ChatSourceValue::received(*value & 31)
+        }
+        ChatReceiptUpdate::UnityPreference(value) => {
+            source.unity_chat_preference = ChatSourceValue::received(*value)
         }
         ChatReceiptUpdate::UnityReady => source.unity_ready = ChatSourceValue::received(true),
         ChatReceiptUpdate::FullItem {
@@ -712,6 +722,13 @@ mod tests {
         assert_eq!(a.self_chat_sources, b.self_chat_sources);
         assert!(a.self_chat_sources.as_ref().unwrap().unity());
         assert!(!a.apply_event(&event(12, ChatReceiptUpdate::Unity(7))));
+        // The preference dims the name only; availability stays with affiliation and readiness.
+        assert!(a.apply_event(&event(12, ChatReceiptUpdate::UnityPreference(0))));
+        let source = a.self_chat_sources.as_ref().unwrap();
+        assert!(source.unity() && !source.unity_chat_active());
+        assert_eq!(source.unity_chat_preference.origin, ChatSourceOrigin::Received);
+        assert!(a.apply_event(&event(12, ChatReceiptUpdate::UnityPreference(1))));
+        assert!(a.self_chat_sources.as_ref().unwrap().unity_chat_active());
     }
     #[test]
     fn inactive_identity_and_epoch_handoffs_cannot_reinitialize_old_values() {
@@ -850,6 +867,7 @@ mod tests {
         let mut scope = ChatReceiptScope::new(true);
         let mut unity = [0; 108];
         unity[84] = 7;
+        unity[0x5c] = 1;
         let packets = [
             (ffxi_proto::self_chat::LINKSHELL_SLOT_OPCODE, vec![1, 3, 0]),
             (ffxi_proto::map::s2c::CLISTATUS, unity.to_vec()),
@@ -868,8 +886,10 @@ mod tests {
         initialize(&mut expected, scope.epoch);
         expected.apply_event(&event(scope.epoch, slot(3)));
         expected.apply_event(&event(scope.epoch, ChatReceiptUpdate::Unity(7)));
+        expected.apply_event(&event(scope.epoch, ChatReceiptUpdate::UnityPreference(1)));
         expected.apply_event(&event(scope.epoch, ChatReceiptUpdate::UnityReady));
         assert_eq!(reduced.self_chat_sources, expected.self_chat_sources);
+        assert!(reduced.self_chat_sources.as_ref().unwrap().unity_chat_active());
         assert_eq!(
             reduced.self_chat_sources.as_ref().unwrap().revision,
             staged.revision

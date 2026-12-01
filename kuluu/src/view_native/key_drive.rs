@@ -2192,6 +2192,7 @@ mod host_control_tests {
             linkshell_bypass: ChatSourceValue::initialized(0),
             unity_affiliation: ChatSourceValue::received(2),
             unity_ready: ChatSourceValue::received(true),
+            unity_chat_preference: ChatSourceValue::initialized(0),
         };
         {
             let mut scene = app.world_mut().resource_mut::<kuluu_render::SceneState>();

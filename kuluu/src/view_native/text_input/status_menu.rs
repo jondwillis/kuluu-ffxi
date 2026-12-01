@@ -1,5 +1,6 @@
 use super::*;
 
+use kuluu_render::hud::menu_navigation::{MenuPageId, MenuProviders, MenuRoute};
 use kuluu_render::hud::status_panel::{
     play_time_chat_line, status_entry_dimmed, StatusEntryKind, StatusPageOpen, STATUS_ENTRIES,
 };
@@ -43,7 +44,13 @@ fn status_menu_input_system(
     mut page: ResMut<StatusPageOpen>,
     mut scene_state: ResMut<SceneState>,
     mut claims: ResMut<WorldKeyClaims>,
+    providers: Option<Res<MenuProviders>>,
 ) {
+    let unity_open = providers.is_some_and(|providers| {
+        providers
+            .projection(MenuRoute::Unity, MenuPageId::ROOT)
+            .is_some()
+    });
     let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
     let keys: Vec<Key> = events
         .keyboard
@@ -57,7 +64,14 @@ fn status_menu_input_system(
         return;
     };
     for key in keys {
-        if status_menu_key(&key, &bindings, stack, &mut page, &mut scene_state) {
+        if status_menu_key(
+            &key,
+            &bindings,
+            stack,
+            &mut page,
+            &mut scene_state,
+            unity_open,
+        ) {
             claims.claim(&key);
         }
     }
@@ -66,7 +80,7 @@ fn status_menu_input_system(
             continue;
         };
         level.cursor = slot;
-        confirm_status_row(stack, &mut page, &mut scene_state);
+        confirm_status_row(stack, &mut page, &mut scene_state, unity_open);
     }
 }
 
@@ -77,6 +91,7 @@ fn status_menu_key(
     stack: &mut MenuStack,
     page: &mut StatusPageOpen,
     scene_state: &mut SceneState,
+    unity_open: bool,
 ) -> bool {
     let Some(kind) = stack.current().map(|l| l.kind) else {
         return false;
@@ -85,7 +100,7 @@ fn status_menu_key(
         return false;
     }
     if bindings.matches_logical(Action::NavConfirm, key) {
-        confirm_status_row(stack, page, scene_state);
+        confirm_status_row(stack, page, scene_state, unity_open);
         return true;
     }
     // Escape closes only the open page; the Status list keeps the cursor
@@ -98,10 +113,14 @@ fn status_menu_key(
 /// Currency rows are read-only (zdd92 frames c000-c105). A dim Status row
 /// does nothing and logs nothing; the cursor stays (kuluu-next-zdd.9,
 /// artifacts/zdd9-status-20261030 frames 29-31).
+///
+/// `unity_open` says whether the Unity owner publishes its menu. Without it
+/// the Unity row keeps the undecoded chat line.
 fn confirm_status_row(
     stack: &mut MenuStack,
     page: &mut StatusPageOpen,
     scene_state: &mut SceneState,
+    unity_open: bool,
 ) {
     let Some((MenuKind::Status, cursor)) = stack.current().map(|l| (l.kind, l.cursor)) else {
         return;
@@ -140,6 +159,13 @@ fn confirm_status_row(
         | StatusEntryKind::MeritPoints
         | StatusEntryKind::JobPoints
         | StatusEntryKind::AlterEgoPoints => {}
+        StatusEntryKind::Unity if unity_open => {
+            *page = StatusPageOpen::None;
+            stack.push(MenuKind::Provided {
+                route: MenuRoute::Unity,
+                page: MenuPageId::ROOT,
+            });
+        }
         StatusEntryKind::MagicSkill | StatusEntryKind::Unity => {
             push_system_chat_line(
                 scene_state,
@@ -168,7 +194,7 @@ mod tests {
         scene: &mut SceneState,
     ) -> bool {
         let bindings = kuluu_render::keybinds::presets::compact1();
-        status_menu_key(&key, &bindings, stack, page, scene)
+        status_menu_key(&key, &bindings, stack, page, scene, false)
     }
 
     /// kuluu-next-vgn, zdd9 02-03 and 12-13: the panel rows open their page
@@ -253,5 +279,37 @@ mod tests {
         press(Key::Enter, &mut stack, &mut page, &mut scene);
         assert_eq!(scene.local_toasts.len(), 1);
         assert_eq!(page, StatusPageOpen::None);
+    }
+
+    /// Enter on Unity opens the published Unity menu. Without a Unity owner
+    /// it keeps the undecoded chat line.
+    #[test]
+    fn unity_opens_the_published_unity_menu() {
+        let mut stack = status_at(StatusEntryKind::Unity);
+        let mut page = StatusPageOpen::Profile;
+        let mut scene = SceneState::default();
+        let bindings = kuluu_render::keybinds::presets::compact1();
+        assert!(status_menu_key(
+            &Key::Enter,
+            &bindings,
+            &mut stack,
+            &mut page,
+            &mut scene,
+            true
+        ));
+        assert_eq!(
+            stack.current().unwrap().kind,
+            MenuKind::Provided {
+                route: MenuRoute::Unity,
+                page: MenuPageId::ROOT
+            }
+        );
+        assert_eq!(page, StatusPageOpen::None);
+        assert!(scene.local_toasts.is_empty());
+
+        let mut stack = status_at(StatusEntryKind::Unity);
+        press(Key::Enter, &mut stack, &mut page, &mut scene);
+        assert_eq!(stack.current().unwrap().kind, MenuKind::Status);
+        assert_eq!(scene.local_toasts.len(), 1);
     }
 }

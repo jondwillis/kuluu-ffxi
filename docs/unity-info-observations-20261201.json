@@ -1,0 +1,40 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-zdd.32.32",
+ "status": "reference observation; Kuluu check recorded on the Bead; no scorecard row changed",
+ "identity": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "FFXiMain.dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+  "reference_profile": "baseline (launcher), observational outgoing and incoming packet trace addon only",
+  "reference_host": "JonathaMini8044 (Mac mini), 1280x720, trial server xi-trial",
+  "observer": "implement-98d4-wa, 2026-12-01",
+  "fixture": "Surveyfivr (char 17), Unity affiliation 1 (Pieuje), char_profile.unity_leader 1 staged and restored to 0"
+ },
+ "route": "Main menu > Status > Unity opens a submenu: Unity Info, Ranking Info, Unity Lists. Unity Info help: 'Display information about your Unity.'",
+ "packets": {
+  "status_open": "c2s 0x061 with a 4-byte zero body.",
+  "status_unity": "c2s 0x116 with body u32 0, then u32 1 (ranking requests; owner kuluu-next-f6s0.21.6).",
+  "unity_info_open": "No packet.",
+  "setting": "Enter on Active or Inactive sends c2s 0x118, 8 bytes, body u32 1 for Active and 0 for Inactive. The client resends it about once a second until the server answers. The answer is s2c 0x061 with the setting in the dword at packet offset 0x60, then s2c 0x119.",
+  "login": "At login the client sends c2s 0x118 with body 1 right after its first c2s 0x061, before any s2c 0x061. The source of that value is not qualified.",
+  "setting_bytes": "Active 1805xx00 01000000, Inactive 1805xx00 00000000 (xx is the sync counter)."
+ },
+ "page": {
+  "title": "Unity Information",
+  "rows": [
+   "Current Unity:  <Unity name>",
+   "Ranking Results:  <rank>  <points>",
+   "Partial Ranking Results:  <rank>  <points>",
+   "Personal Evaluation:  <points>",
+   "Partial Personal Evaluation  <points> (no colon)",
+   "Unity chat settings:",
+   "Active",
+   "Inactive"
+  ],
+  "ranking_values": "Not carried by s2c 0x061 in this trace; their source is unqualified.",
+  "cursor": "Moves only between Active and Inactive and opens on the current setting. A green dot marks the current setting. Enter keeps the page open.",
+  "unity_names": "Menu text entry 418 names no Unity; entries 419 to 429 name Unity 1 to 11."
+ },
+ "selector_effect": "Inactive dims the Unity name in Commands > Chat (peak 209 to 108). The row stays focusable and Enter still opens the Unity composer."
+}

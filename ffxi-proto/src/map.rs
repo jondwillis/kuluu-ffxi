@@ -29,6 +29,11 @@ pub mod c2s {
     pub const CURRENCIES_1: u16 = 0x10F;
     pub const CURRENCIES_2: u16 = 0x115;
 
+    // Unity chat setting. Observed on the reference client (pin 4cb22de, game 30261102_0):
+    // Status > Unity > Unity Info sends one 8-byte packet with body u32 1 (Active) or 0
+    // (Inactive). The server answers with s2c CLISTATUS carrying the new value.
+    pub const UNITY_CHAT_SETTING: u16 = 0x118;
+
     pub const GAMEOK: u16 = 0x00C;
     pub const NETEND: u16 = 0x00D;
     pub const ZONE_TRANSITION: u16 = 0x011;

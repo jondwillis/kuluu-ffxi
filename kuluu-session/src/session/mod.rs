@@ -5210,6 +5210,19 @@ async fn keepalive_loop(
                             });
                         }
                     }
+                    Some(AgentCommand::SetUnityChat { active }) => {
+                        let payload = build_subpacket_unity_chat_setting(sub_seq, active);
+                        sub_seq = sub_seq.wrapping_add(1);
+                        if let Err(e) = map
+                            .send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq)
+                            .await
+                        {
+                            tracing::warn!(error = %e, active, "unity chat setting send failed");
+                            let _ = event_tx.send(AgentEvent::Error {
+                                message: format!("unity chat setting send: {e}"),
+                            });
+                        }
+                    }
                     Some(AgentCommand::ItemSearch { name }) => {
                         let payload = build_subpacket_item_search(sub_seq, &name);
                         sub_seq = sub_seq.wrapping_add(1);

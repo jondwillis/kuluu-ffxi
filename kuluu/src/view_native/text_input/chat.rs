@@ -404,6 +404,7 @@ mod plugin_tests {
             linkshell_bypass: ChatSourceValue::received(0),
             unity_affiliation: ChatSourceValue::received(0),
             unity_ready: ChatSourceValue::received(false),
+            unity_chat_preference: ChatSourceValue::initialized(0),
         }
     }
     fn compose(app: &mut App, channel: kuluu_render::input_mode::ChatComposeChannel, text: &str) {

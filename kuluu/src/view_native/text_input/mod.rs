@@ -95,6 +95,7 @@ pub mod help_desk_pages;
 pub mod linkshell;
 pub mod provider_menu;
 pub mod synthesis;
+pub mod unity;
 pub mod view_house;
 use menu::{confirm_menu_at_cursor, handle_menu_key};
 use provider_menu::ProviderMenuBridge;

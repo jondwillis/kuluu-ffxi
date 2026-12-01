@@ -5644,6 +5644,11 @@ pub enum AgentCommand {
         page: u8,
     },
 
+    /// Set the Unity chat setting (c2s 0x118). The server confirms through s2c 0x061.
+    SetUnityChat {
+        active: bool,
+    },
+
     /// Begin fishing (`/fish`). The reactor casts and then drives the mini-game protocol.
     Fish,
 
