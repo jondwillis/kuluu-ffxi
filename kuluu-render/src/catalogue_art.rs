@@ -1090,6 +1090,11 @@ impl CatalogueArt {
             .ok_or(CatalogueArtError::MissingCommand(ordinal))?;
         self.icon(selectors, option)
     }
+    /// The record's command kind and the kind it groups under itself.
+    pub fn command_kinds(&self, ordinal: CommandOrdinal) -> Option<(u8, Option<u8>)> {
+        let table = self.command_icons.as_ref()?.as_ref().ok()?;
+        Some((table.kind(ordinal)?, table.member_kind(ordinal)))
+    }
     pub fn command_selectors(
         &self,
         ordinal: CommandOrdinal,

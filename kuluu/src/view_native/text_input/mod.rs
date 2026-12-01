@@ -13,6 +13,7 @@ use kuluu_render::{
 
 use super::debug_heights::DebugHeightsRequest;
 
+mod ability_groups;
 mod catalogue_menu;
 mod chat;
 pub use chat::ChatInputPlugin;

@@ -2,6 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
+pub mod ability_charges;
 pub mod movement_lock;
 
 pub mod self_blue_magic;
