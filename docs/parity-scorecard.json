@@ -6371,11 +6371,10 @@
   {
    "family": "menus-level-2",
    "scenario": "Options side box: frame, button rows and key hint",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-5wwh",
-   "evidence": "Survey trials ref-sh6 and nat-sh6, 2026-11-12, November build (kuluu-next-5wwh)",
-   "reason_class": "needs-fix",
-   "reason": "Reference Options box has a frame with the title on its border, rows drawn as menu buttons and the hint '+ :Sort'; Kuluu has no frame, plain text rows and the hint 'F:Sort'.",
+   "evidence": "Survey trials ref-sh6 and nat-sh6, 2026-11-12, November build (kuluu-next-5wwh) Re-trial 2026-12-01 (implement-cf72): Kuluu branch cf72-w27 0ca58ef0 (merged 542687c5), game 30261102_0, baseline menus, minimal-ui 30 FPS, Standard preset, Surveytwon Southern San d'Oria; artifacts/w27-5wwh itemsopt.png, magicopt.png, abopt.png against reference pairs/j1.png (pin 4cb22de baseline) and docs/items-auto-sort-observations.md.",
+   "reason": "Both draw the framed box with the title on its border, the hint '+ :Sort' and the same rows. The reference draws the rows as raised pill buttons; Kuluu draws flat shared rows, the shared-Kuluu-styling decision recorded on kuluu-next-zdd.32 (presentation inside tolerance). Controller admission: kuluu-next-zdd.99.",
    "identity": "november"
   },
   {
@@ -6674,21 +6673,19 @@
   {
    "family": "menus-level-2",
    "scenario": "Items Options box: focus, title and help per row",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-5wwh",
-   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-5wwh)",
-   "reason_class": "needs-fix",
-   "reason": "Reference Items Options box shows a frame title, button rows and per-row help; Kuluu draws frameless text rows that turn red when focused.",
+   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-5wwh) Re-trial 2026-12-01 (implement-cf72): Kuluu branch cf72-w27 0ca58ef0 (merged 542687c5), game 30261102_0, baseline menus, minimal-ui 30 FPS, Standard preset, Surveytwon Southern San d'Oria; artifacts/w27-5wwh itemsopt.png, magicopt.png, abopt.png against reference pairs/j1.png (pin 4cb22de baseline) and docs/items-auto-sort-observations.md.",
+   "reason": "Framed titled box with Auto, Manual, Recycle Bin. Focus on Auto shows the help title 'Auto-sort' and 'Automatically rearrange items.' as the reference does (docs/items-auto-sort-observations.md). Focus is the shared hand cursor and orange band.",
    "identity": "november"
   },
   {
    "family": "menus-level-2",
    "scenario": "Magic Options box: frame and rows",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-5wwh",
-   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-5wwh)",
-   "reason_class": "needs-fix",
-   "reason": "Reference Magic Options box has a frame and button rows (Auto, Manual); Kuluu draws plain text without a frame.",
+   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-5wwh) Re-trial 2026-12-01 (implement-cf72): Kuluu branch cf72-w27 0ca58ef0 (merged 542687c5), game 30261102_0, baseline menus, minimal-ui 30 FPS, Standard preset, Surveytwon Southern San d'Oria; artifacts/w27-5wwh itemsopt.png, magicopt.png, abopt.png against reference pairs/j1.png (pin 4cb22de baseline) and docs/items-auto-sort-observations.md.",
+   "reason": "Framed titled box with Auto and Manual and the '+ :Sort' hint in both; Auto help 'Automatically rearrange spells and songs by type.'. Row skin difference as decided on kuluu-next-zdd.32.",
    "identity": "november"
   },
   {
@@ -12201,12 +12198,11 @@
   {
    "family": "menus-level-2",
    "scenario": "Magic and Items Options chrome: Sort hint and button rows",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-5wwh",
-   "evidence": "artifacts/parity-survey-61fc/g3/ref1/mgw1.png; pairs/ng4_*.png",
+   "evidence": "artifacts/parity-survey-61fc/g3/ref1/mgw1.png; pairs/ng4_*.png Re-trial 2026-12-01 (implement-cf72): Kuluu branch cf72-w27 0ca58ef0 (merged 542687c5), game 30261102_0, baseline menus, minimal-ui 30 FPS, Standard preset, Surveytwon Southern San d'Oria; artifacts/w27-5wwh itemsopt.png, magicopt.png, abopt.png against reference pairs/j1.png (pin 4cb22de baseline) and docs/items-auto-sort-observations.md.",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu shows the bound key F:Sort and plain text (matches the existing 98ra finding)."
+   "reason": "Kuluu now prints the keypad plus as '+ :Sort' like the reference, with the same framed rows; pill versus flat row skin is the zdd.32 shared-styling decision."
   },
   {
    "family": "menus-level-2",
