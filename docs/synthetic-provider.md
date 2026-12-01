@@ -97,9 +97,10 @@ The packet goes only to the character who types the command. Two-client scenario
   Each start failed with `Unknown server host 'database'` and aborted, 96 restarts in all. The database now also uses `unless-stopped`.
   Always end a session with `stop`, which stops every container, and check `docker ps -a` for a looping project.
 - The map server loads every zone assigned to it (300 by default) and needs several GB. On the 3 GB docker VM it and `xi-trial-map-1` were OOM-killed (exit 137).
-  `python3 scripts/synthetic_provider.py zones 231 289 291` points every other zone away from the private map server;
-  restart the map container afterwards. `zones all` restores them. A skipped zone cannot be entered, so list every zone a trial visits.
-  Untested at the time of writing; verify the "Loading N zones" log line and memory after the first use.
+  Limiting zones through `zone_settings.zoneip` does not work: the map runs in single-process mode (`map_port: 0`) and logs
+  `Zones assigned to this process: 300` and `Loading 300 zones` whatever the rows say (tried 2026-12-01; the `zones` subcommand was removed).
+  While the private map loaded, `xi-trial-map-1` restarted (RestartCount 11 to 12). Do not run the private stack while another worker needs xi-trial.
+  Untried routes: a smaller private `zone_settings` table (delete rows, which breaks zoning), or a lower-memory image setting.
 
 ## Known limits
 

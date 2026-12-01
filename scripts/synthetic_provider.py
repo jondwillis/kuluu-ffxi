@@ -252,23 +252,6 @@ def cmd_encode(args):
     print(encode_packet(item['packet']).hex())
 
 
-def cmd_zones(args):
-    """Limit the zones the map server loads, to cut its memory use.
-
-    The map server loads every zone whose zone_settings row points at its address. Rows that
-    point elsewhere are skipped. A later `zones all` restores every zone. Run this while the
-    database is up, then restart the map container. A skipped zone cannot be entered.
-    """
-    if args.zone_ids == ['all']:
-        private_sql("UPDATE zone_settings SET zoneip='127.0.0.1', zoneport=59430;")
-        print('all zones assigned to the private map server')
-        return
-    ids = ','.join(str(int(zone)) for zone in args.zone_ids)
-    private_sql("UPDATE zone_settings SET zoneip='127.0.0.2', zoneport=59430;"
-                f"UPDATE zone_settings SET zoneip='127.0.0.1', zoneport=59430 WHERE zoneid IN ({ids});")
-    print(f'map server will load only zones {ids} after `docker compose -p {PROJECT} restart map`')
-
-
 def cmd_status(args):
     compose('ps')
     if (STAGE / 'manifest.json').exists():
@@ -288,9 +271,6 @@ def main():
         func=lambda a: compose('stop'))
     sub.add_parser('down', help='remove the containers and the private database').set_defaults(
         func=lambda a: compose('down', '-v'))
-    zones = sub.add_parser('zones', help="load only the listed zone ids ('all' restores every zone)")
-    zones.add_argument('zone_ids', nargs='+')
-    zones.set_defaults(func=cmd_zones)
     sub.add_parser('status').set_defaults(func=cmd_status)
     creds = sub.add_parser('creds', help='write a private credential file for a private account copy')
     creds.add_argument('source', help='trial credential file, relative to the reference credential root')
