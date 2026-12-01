@@ -121,6 +121,28 @@ impl SettingsTask {
     }
 }
 
+/// The list button to focus once the list is shown again.
+#[derive(Resource, Debug, Default)]
+struct ReturnToOptions(Option<SettingsMode>);
+
+/// Focuses the button in [`ReturnToOptions`] after the list's default
+/// focus, so Escape from the picker keeps the reference's Options cursor.
+fn return_to_options_system(
+    mut back: ResMut<ReturnToOptions>,
+    buttons: Query<(Entity, &ListButton)>,
+    mut focus: ResMut<InputFocus>,
+    mut visible: ResMut<InputFocusVisible>,
+) {
+    let Some(mode) = back.0 else {
+        return;
+    };
+    if let Some((e, _)) = buttons.iter().find(|(_, b)| b.0 == mode) {
+        focus.set(e, FocusCause::Navigated);
+        visible.0 = true;
+        back.0 = None;
+    }
+}
+
 /// A list button that opens the File Slot picker.
 #[derive(Component, Debug, Clone, Copy)]
 struct ListButton(SettingsMode);
@@ -151,6 +173,13 @@ impl Plugin for SettingsManagementPlugin {
             .add_systems(
                 Update,
                 (list_keys_system, list_help_system).run_if(in_state(LauncherState::CharList)),
+            )
+            .init_resource::<ReturnToOptions>()
+            .add_systems(
+                Update,
+                return_to_options_system
+                    .after(super::common::focus_default_target_system)
+                    .run_if(in_state(LauncherState::CharList)),
             )
             .add_message::<CharacterSettingsReplaced>()
             .add_systems(Update, forget_replaced_settings_system);
@@ -426,9 +455,12 @@ fn plain_notice(text: String) -> LobbyNotice {
     LobbyNotice { text, enter: None }
 }
 
-/// Up and Down move between picker rows; Escape returns to the list.
+/// Up and Down move between picker rows. Escape returns to the list with
+/// focus back on the Load or Save button that opened the picker.
 fn picker_keys_system(
     mut events: MessageReader<KeyboardInput>,
+    task: Res<SettingsTask>,
+    mut back: ResMut<ReturnToOptions>,
     rows: Query<(Entity, &PickerRow)>,
     mut focus: ResMut<InputFocus>,
     mut visible: ResMut<InputFocusVisible>,
@@ -447,6 +479,7 @@ fn picker_keys_system(
             Key::ArrowUp => -1,
             Key::ArrowDown => 1,
             Key::Escape => {
+                back.0 = Some(task.mode);
                 next.set(LauncherState::CharList);
                 return;
             }
