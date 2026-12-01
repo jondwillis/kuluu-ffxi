@@ -157,5 +157,11 @@
   "result": "blocked: scripts/run-reference.py waited 905 s at the host capacity gate and refused (load 13-23 on 8 CPUs, limit 12; other survey workers running). No client launched, no gap run. Gate not bypassed. Stack was staged and stopped, database kept, leases released.",
   "log": "artifacts/survey-c8a2/xg/ref-launch2.log",
   "next": "Rerun the remaining gaps in zone groups when load is below 12: Metalworks 237 (Smithy 1057, Curator 1061 via !exec player:startEvent with non-zero params), Ru'Lude 243 (Explorer 10111), Chocobo Circuit 70 (Michaela 404/405), Port Jeuno 246 (Abyssea 362-364), then packets 0x0E6, 0x08E, 0x111."
+ },
+ "capacity_attempt_3": {
+  "date": "2026-12-01",
+  "result": "blocked again: after the capacity check showed one paired slot (load 8), the reference launch waited about 900 s at the gate while host load rose to 18-83 on 8 CPUs (other workers), then was refused. One earlier launch attempt failed with a TLS handshake error because it started before the login server was ready. No client launched, no gap run. Gate not bypassed.",
+  "log": "artifacts/survey-c8a2/xg/ref-launch3.log",
+  "next": "Same zone-grouped plan as capacity_attempt_2; start the launch only when load stays below 12 and wait about 60 s after 'map server ready' before sign-in."
  }
 }
