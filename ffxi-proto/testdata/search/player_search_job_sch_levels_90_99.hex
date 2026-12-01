@@ -1,0 +1,5 @@
+# TCP Search exchange of the reference /sea sch 90-99, 2026-12-01.
+# Reference pin 4cb22de, game 30261102_0, baseline profile; built-in Winsock trace (FFXI_NET_TRACE=2).
+# La Theine Plateau (zone 102). Encrypted frames as sent and received; docs/search-filter-region-observations-20261201.json.
+request 4c00000049584646573bc88142506345c8a27c9da3b92b8b97c224dfe88b918181f172df387d3afd2fb9ba5e79566b9dd7ef3e6fc2a1982ce48e46a92abb07dbe2b409c9f356c7d2b9949fce
+response 2c00000049584646d16de4559653ed0e52e9d289027582996c3e3cc44bb7cc083ba32dd2fac075d7b9949fce

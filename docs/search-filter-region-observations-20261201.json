@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-01",
+  "owner": "kuluu-next-zdd.52",
+  "artifact_root": "artifacts/search-cf72",
+  "reference": {
+    "commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game_version": "30261102_0",
+    "game_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "reference_root": "build/reference-november",
+    "profile": "baseline, scripts/run-reference.py --reference-profile baseline, 1280x720",
+    "settings": "Launcher baseline manifests build/reference-november/build/milestone-evidence/launches/baseline-80i34ywe and baseline-dcrswgnl (reference-profile.json, live_verified false). The 36 effective getters were not re-read: the control adapter exposes no graphics getter in this build. Frames show original game fonts and textures, no overlays.",
+    "tracing": "FFXI_NET_TRACE=2 on both launches, stdout kept in ref-launch-1.private.log and ref-launch.private.log (private, not committed). Search TCP is loopback port 58002."
+  },
+  "fixtures": "Shadecheck (WHM99/SMN49 human, anonymous) on account jwref1102, alone in La Theine Plateau (102) for launch 1 and in South Gustaberg (107) for launch 2. Other trial clients were online on the shared server, so counts are fixture-dependent.",
+  "wire": {
+    "framing": "Unchanged from slash-command-november-followup-observations.json player_search: fresh Search TCP connection per query, 76-byte request, answer read as 8 + remainder, Search Blowfish and MD5 contract.",
+    "request_fields": "type at 0x0B, flags 0x80 at 0x0A, query end u16 at 0x08, condition length at 0x10, conditions from 0x11.",
+    "condition_bits": "Most significant bit first. Seven zero bits, then entries of a 7-bit tag and a tag-specific value, then the 7-bit end tag 4, zero-padded to a byte. Entries appear in the order levels (tag 17, min u8 then max u8), job (tag 13, 5-bit job id), area (tag 5, 10-bit zone id; repeated for a list).",
+    "decoding_basis": "Tags 13 and 17 and the values were read from the decrypted queries of the captures below. The 10-bit zone width comes from the 17-bit stride of the six-zone region query; every captured zone is below 256.",
+    "requests": [
+      {"input": "/sea war", "zone": 102, "type": 3, "conditions_hex": "003421466080", "result_line": "Search result: 0 people found in this area."},
+      {"input": "/sea whm", "zone": 102, "type": 3, "job": 3, "conditions_hex": "003461466080", "note": "Reference answered 'Only one person found in this area.' (Shadecheck is WHM99)."},
+      {"input": "/sea 40-60", "zone": 102, "type": 3, "conditions_hex": "0044a0f028cc10", "result_line": "0 people found in this area."},
+      {"input": "/sea 50", "zone": 102, "type": 3, "levels": [50, 50], "result_line": "0 people found in this area.", "note": "A single level sends the same value as minimum and maximum."},
+      {"input": "/sea 99", "zone": 102, "type": 3, "levels": [99, 99], "result_line": "Only one person found in this area."},
+      {"input": "/sea 60-50", "zone": 102, "type": 3, "levels": [60, 50], "result_line": "Only one person found in this area.", "note": "Sent as typed, minimum 60 then maximum 50. The server's answer for a reversed range is its own."},
+      {"input": "/sea whm 40-60", "zone": 102, "type": 3, "conditions_hex": "0044a0f068c28cc100", "result_line": "0 people found in this area."},
+      {"input": "/sea whm 99", "zone": 102, "type": 3, "result_line": "Only one person found in this area."},
+      {"input": "/sea sch 90-99", "zone": 102, "type": 3, "conditions_hex": "0045698c6d028cc100", "result_line": "0 people found in this area."},
+      {"input": "/sea", "zone": 102, "type": 3, "conditions_hex": "00146608", "result_line": "Only one person found in this area."},
+      {"input": "/sea all", "type": 0, "conditions_hex": "0010", "result_line": "Search result: 9 people found in all known areas."},
+      {"input": "Search > Area > Current Region", "zone": 107, "type": 0, "conditions": "area entries for zones 173, 191, 143, 172, 107, 106 in that order, no other condition", "conditions_hex": "0014ad0a5f8523c2958146b0a35040", "result_line": "Search result: Only one person found in this region.", "note": "Gustaberg region. The list is the client's table order for that region."},
+      {"input": "Search > Area > All Areas", "type": 0, "conditions_hex": "00", "result_line": "Search result: 3 people found in all known areas.", "note": "One condition byte: the seven-bit header only, with no end tag, unlike /sea all (0010). Different players were online, so the counts are not comparable."},
+      {"input": "Search > Area > San d'Oria > Port San d'Oria (list row)", "zone": 232, "type": 3, "conditions_hex": "0014e808", "result_line": "Search result: 0 people found in this area.", "note": "Zone row of a region list, same form as Current Area."},
+      {"input": "Search > Area > Zulkheim > La Theine Plateau (list row)", "zone": 102, "type": 3, "conditions_hex": "00146608", "result_line": "Search result: 0 people found in this area."}
+    ],
+    "sent_nothing": "/sea whm typed while a Search Results window was open sent no request; the command did nothing. Typed with the window closed it sent one.",
+    "empty_answer": "A search with no match answers with 0 at offset 0x08 (no entry region), flags 0x80, and count 0 at 0x0E. The earlier parser rejected that body size.",
+    "fixtures_in_repo": [
+      "ffxi-proto/testdata/search/player_search_job_war.hex",
+      "ffxi-proto/testdata/search/player_search_levels_40_60.hex",
+      "ffxi-proto/testdata/search/player_search_job_whm_levels_40_60.hex",
+      "ffxi-proto/testdata/search/player_search_job_sch_levels_90_99.hex",
+      "ffxi-proto/testdata/search/player_search_levels_reversed_60_50.hex",
+      "ffxi-proto/testdata/search/player_search_region.hex"
+    ]
+  },
+  "visible": {
+    "zero_result_window": {"frame": "ref-sea-war.png", "sha256": "4c5cacb6cb0e155ba56989b1d34dacba91cad15d68649e04aac226b580cd0ef7", "observed": "Window titled Search Results with [0] and the more mark, no rows; help 'Add condition to search.'; the log line 0 people found in this area."},
+    "search_menu": {"frame": "menu-search.png", "sha256": "d8a8cbe115a41b8e288a069d23595af8002ab927da715cf2ccb5a8d0387e4d3d", "observed": "Search rows: Area, Name, Job, Country, Race, Level, Master Level, Rank, Request, Unity, Friend, Linkshell, Linkshell 2, Ballista, Monstrosity, Comment, Edit Comment."},
+    "area_list": {
+      "frames": ["menu-area.png", "menu-area-scroll-sheet.png", "menu-area-scroll-sheet-2.png"],
+      "observed": "Menu arealist, help 'Select area to search.', list at the lower left with five visible rows. Rows in order: Current Area (Area), Current Region (Region), All Areas (World), then regions with a bracketed count: San d'Oria [3], Bastok [2], Windurst [1], Jeuno [3], West Aht Urhgan [1], The Adoulin Islands [1], Ronfaure [1], Zulkheim [4], Gustaberg [2], Sarutabaruta [1], Kolshushu [2], Aragoneu [1], Fauregandi [1], Qufim [2], Elshimo Lowlands [1]. The cursor stops on the last row. Cities come first, then regions in region order; a region with no count is not listed.",
+      "counts": "The counts did not change across a zone change (230, 107), a client restart or the /sea queries, and opening the list sent no Search TCP request and no map packet except position updates. Their source is unresolved: they equal the number of rows in the region's zone list for San d'Oria (3) and Zulkheim (4), so they may count zones the character knows.",
+      "region_row": "Enter on a region row opens a second list titled 'Search by' with the help 'Select area to search.' and one row per zone with its short name in parentheses: San d'Oria lists Southern San d'Oria (SSandOria), Northern San d'Oria (NSandOria), Port San d'Oria (PSandOria); Zulkheim lists Valkurm Dunes (Valkurm), Gusgen Mines (Gusgen), La Theine Plateau (LaTheine), Selbina (Selbina). Enter on a zone sends the type-3 area query for that zone. Frames ref-menu-sandoria.png and ref-menu-zulkheim.png."
+    },
+    "current_region_window": {"frame": "ref-menu-current-region.png", "observed": "Search Results [1] with one row, help 'Add condition to search.', log 'Search result: Only one person found in this region.'"}
+  },
+  "unresolved": [
+    "The source of the region counts and the region-to-zone table are unobserved. Without them the area list rows, the region zone lists and the Current Region zone list cannot be built.",
+    "Menu-origin Current Area was not captured in this pass; only the zone-list row form (same bytes as the command) was.",
+    "Whether '/sea 40-60 whm', '/sea all whm', full job names and other filters send a request.",
+    "Escape order inside the region and zone lists.",
+    "Title-row Enter (Refine search by area.) is recorded under its own Bead."
+  ]
+}

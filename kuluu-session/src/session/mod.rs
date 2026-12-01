@@ -5109,13 +5109,19 @@ async fn keepalive_loop(
                         });
                         spawn_linkshell_roster(&event_tx, search_endpoint.clone(), shell_id, request);
                     }
-                    Some(AgentCommand::PlayerSearch { revision, scope }) => {
+                    Some(AgentCommand::PlayerSearch {
+                        revision,
+                        scope,
+                        job,
+                        levels,
+                    }) => {
                         let _ = event_tx.send(AgentEvent::PlayerSearchRequested { revision, scope });
                         spawn_player_search(
                             &event_tx,
                             search_endpoint.clone(),
                             revision,
                             scope,
+                            ffxi_proto::search::PlayerSearchFilter { job, levels },
                             current_zone_id,
                         );
                     }
@@ -9625,11 +9631,14 @@ fn spawn_player_search(
     endpoint: crate::search_client::SearchEndpoint,
     revision: u64,
     scope: kuluu_snapshot::PlayerSearchScope,
+    filter: ffxi_proto::search::PlayerSearchFilter,
     zone: u16,
 ) {
     use ffxi_proto::search::PlayerSearchRequest;
     let request = match scope {
-        kuluu_snapshot::PlayerSearchScope::CurrentArea => PlayerSearchRequest::area(zone),
+        kuluu_snapshot::PlayerSearchScope::CurrentArea => {
+            PlayerSearchRequest::area_filtered(zone, filter)
+        }
         kuluu_snapshot::PlayerSearchScope::World => Some(PlayerSearchRequest::World),
     };
     let Some(request) = request else {

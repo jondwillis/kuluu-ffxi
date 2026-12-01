@@ -5687,6 +5687,12 @@ pub enum AgentCommand {
     PlayerSearch {
         revision: u64,
         scope: kuluu_snapshot::PlayerSearchScope,
+        /// A job id condition. Only a Current Area search sends it.
+        #[serde(default)]
+        job: Option<u8>,
+        /// A level range condition as typed. Only a Current Area search sends it.
+        #[serde(default)]
+        levels: Option<(u8, u8)>,
     },
 }
 
