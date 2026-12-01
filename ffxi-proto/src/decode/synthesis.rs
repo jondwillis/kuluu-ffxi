@@ -1,5 +1,5 @@
 use super::DecodeError;
-use crate::s2c_layout::combine_ans as lsb;
+use crate::s2c_layout::{combine_ans as lsb, combine_inf as lsb_inf};
 
 /// Slots of a synthesis grid: the materials of one request and one result.
 pub const SYNTHESIS_SLOTS: usize = 8;
@@ -49,6 +49,82 @@ impl CombineAnswer {
         })
     }
 }
+
+/// Another player's synthesis result, s2c 0x070
+/// (vendor/server/src/map/packets/s2c/0x070_combine_inf.h). The leading
+/// fields repeat [`CombineAnswer`]; the crafter's identity follows the broken
+/// materials.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CombineInfo {
+    pub result: u8,
+    /// The HQ tier of a success: 0 for NQ.
+    pub grade: i8,
+    pub count: u8,
+    pub item_no: u16,
+    pub crafter_id: u16,
+    pub crafter_name: String,
+}
+
+impl CombineInfo {
+    pub(crate) const RESULT_OFFSET: usize = 0;
+    pub(crate) const GRADE_OFFSET: usize = 1;
+    pub(crate) const COUNT_OFFSET: usize = 2;
+    pub(crate) const ITEM_OFFSET: usize = 4;
+    pub(crate) const UNIQUE_OFFSET: usize = 22;
+    pub(crate) const NAME_OFFSET: usize = 26;
+    pub(crate) const NAME_LEN: usize = 16;
+    const MIN_BODY: usize = Self::NAME_OFFSET + Self::NAME_LEN;
+
+    pub fn decode(body: &[u8]) -> Result<Self, DecodeError> {
+        if body.len() < Self::MIN_BODY {
+            return Err(DecodeError::Truncated(Self::MIN_BODY, body.len()));
+        }
+        let name = &body[Self::NAME_OFFSET..Self::NAME_OFFSET + Self::NAME_LEN];
+        let end = name.iter().position(|&b| b == 0).unwrap_or(name.len());
+        Ok(Self {
+            result: body[Self::RESULT_OFFSET],
+            grade: body[Self::GRADE_OFFSET] as i8,
+            count: body[Self::COUNT_OFFSET],
+            item_no: u16::from_le_bytes([body[Self::ITEM_OFFSET], body[Self::ITEM_OFFSET + 1]]),
+            crafter_id: u16::from_le_bytes([
+                body[Self::UNIQUE_OFFSET],
+                body[Self::UNIQUE_OFFSET + 1],
+            ]),
+            crafter_name: String::from_utf8_lossy(&name[..end]).into_owned(),
+        })
+    }
+}
+
+pin_s2c_offset!(
+    CombineInfo::RESULT_OFFSET,
+    lsb_inf::RESULT,
+    "GP_SERV_COMMAND_COMBINE_INF.Result"
+);
+pin_s2c_offset!(
+    CombineInfo::GRADE_OFFSET,
+    lsb_inf::GRADE,
+    "GP_SERV_COMMAND_COMBINE_INF.Grade"
+);
+pin_s2c_offset!(
+    CombineInfo::COUNT_OFFSET,
+    lsb_inf::COUNT,
+    "GP_SERV_COMMAND_COMBINE_INF.Count"
+);
+pin_s2c_offset!(
+    CombineInfo::ITEM_OFFSET,
+    lsb_inf::ITEM_NO,
+    "GP_SERV_COMMAND_COMBINE_INF.ItemNo"
+);
+pin_s2c_offset!(
+    CombineInfo::UNIQUE_OFFSET,
+    lsb_inf::UNIQUE_NO,
+    "GP_SERV_COMMAND_COMBINE_INF.UniqueNo"
+);
+pin_s2c_offset!(
+    CombineInfo::NAME_OFFSET,
+    lsb_inf::NAME,
+    "GP_SERV_COMMAND_COMBINE_INF.name"
+);
 
 pin_s2c_offset!(
     CombineAnswer::RESULT_OFFSET,
@@ -110,6 +186,22 @@ mod tests {
         assert_eq!(answer.crystal, 4098);
         assert_eq!(answer.materials[0], 688);
         assert_eq!(answer.materials[1..], [0; 7]);
+    }
+
+    #[test]
+    fn decodes_another_players_result() {
+        let mut body = [0u8; 44];
+        body[0] = 0x0C;
+        body[2] = 1;
+        body[4..6].copy_from_slice(&649_u16.to_le_bytes());
+        body[22..24].copy_from_slice(&0x0401_u16.to_le_bytes());
+        body[26..26 + 9].copy_from_slice(b"Surveyref");
+        let info = CombineInfo::decode(&body).unwrap();
+        assert_eq!((info.result, info.grade, info.count), (0x0C, 0, 1));
+        assert_eq!(info.item_no, 649);
+        assert_eq!(info.crafter_id, 0x0401);
+        assert_eq!(info.crafter_name, "Surveyref");
+        assert!(CombineInfo::decode(&body[..41]).is_err());
     }
 
     #[test]

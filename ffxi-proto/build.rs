@@ -82,6 +82,11 @@ const S2C_LAYOUTS: &[(&str, &str, &str)] = &[
         "0x06f_combine_ans.h",
         "GP_SERV_COMMAND_COMBINE_ANS::PacketData",
     ),
+    (
+        "combine_inf",
+        "0x070_combine_inf.h",
+        "GP_SERV_COMMAND_COMBINE_INF::PacketData",
+    ),
 ];
 const PATCH_STAMP_DATE_LEN: usize = 8;
 const SUBKEY_LEN: usize = 4168;
