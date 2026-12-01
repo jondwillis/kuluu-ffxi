@@ -1,0 +1,283 @@
+{
+ "title": "Lobby roster and session paired observations (survey-c8a2-wx)",
+ "date": "2026-12-01",
+ "actor": "survey-c8a2-wx",
+ "identities": {
+  "host": "Mac mini JonathaMini8044 (macOS 15.3, arm64)",
+  "game": "30261102_0 (FFXiMain.dll d809ebe3..., FFXi.dll 4174a494...)",
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "dirty": "none (git status clean)",
+   "app_sha256": "6ae8f8fe2e209fee3f9802089ac31a2078362ac32847acd239e15a6e3984a6a0",
+   "profile": "baseline via scripts/run-reference.py --reference-profile baseline --accept-agreement; manifest build/milestone-evidence/launches/baseline-* (latest baseline-x6d2x0pa), live_verified false (generated launch config); 1280x720; control port 54391",
+   "game_dir": "artifacts/lobby-roster-wx/refgame (symlinks to build/game-installs/30261102_0, private empty USER)"
+  },
+  "kuluu": {
+   "main": "22d82199 (build lease survey-c8a2; never rebuilt)",
+   "exe": "/Volumes/Kuluu/src/kuluu-503c-t1/target/debug/kuluu",
+   "exe_sha256": "3167e954a066e1dcb41012585bde2f778ca4ad5e129170f1aa3ecf049366a48c",
+   "settings": "scripts/run-client.py minimal-ui (Reference Minimum, 30 FPS), --menu-profile baseline, FFXI_WINDOW_SIZE=1280x720, KULUU_WINDOW_HIDDEN=1, muted; key-drive 54495"
+  },
+  "server": "xi-trial image 3177d4f6aeff, LSB 73e01519; connect and map containers were recreated by the coordinator during the session (OrbStack restart 16:23Z, connect recreated 16:33Z); map watchdog crashes at 16:18Z and 16:23Z",
+  "accounts": [
+   "svref1111 (accid 1006) reference",
+   "svnat1111 (accid 1007) Kuluu"
+  ],
+  "leases": [
+   "pair svref1111/svnat1111",
+   "reference-port:54391",
+   "kuluu-keydrive-port:54495",
+   "retrial:lobby",
+   "retrial:session",
+   "active:survey-c8a2-wx"
+  ]
+ },
+ "fixture": {
+  "before_snapshot": "artifacts/lobby-roster-wx/fixture/before.sql (all charid/accid rows for chars 9,10 and accid 1006,1007), artifacts/lobby-roster-wx/fixture/before-staged.txt",
+  "after_dump": "artifacts/lobby-roster-wx/fixture/after.sql",
+  "staged": [
+   "char_flags.rename=1 on chars 9,10",
+   "char_vars '[RaceChange]Eligible' (now+30d) inserted for chars 37,38",
+   "extra characters 37 Wxreftwo, 38 Wxnattwo created by row cloning (Mithra) and left"
+  ],
+  "restore": "UPDATE char_flags rename=0 and disconnecting=0; DELETE the two char_vars rows. Re-dump: rows for chars 9 and 10 identical to before.sql; the only diffs are accounts_profile login churn and the new chars 37/38 rows. No DELETE FROM chars.",
+  "bd_remember": "2026-12-01-survey-c8a2-wx-fixture-created"
+ },
+ "cases": [
+  {
+   "id": "roster-two",
+   "gap": "lobby: Character list with several characters: switch character and world",
+   "fixture": "acc 1006 Surveyref+Wxreftwo, acc 1007 Surveynat+Wxnattwo (flags clear)",
+   "inputs": [
+    "sign in",
+    "Select Character",
+    "Down"
+   ],
+   "frames": [
+    "artifacts/lobby-roster-wx/ref/r1-01-roster.png",
+    "artifacts/lobby-roster-wx/ref/r1-02-down.png",
+    "artifacts/lobby-roster-wx/kuluu/r1-01-roster.png",
+    "artifacts/lobby-roster-wx/kuluu/r1-02-down.png"
+   ],
+   "reference": "both models stand in the scene; Down moves the cursor to the second entry, camera pans to its model and the info block (name, World, Race, Job, Level, Area) updates",
+   "kuluu": "list with ids and Delete; Down moves the highlight and the single preview model swaps to the selected character; no info block",
+   "world_switch": "The reference Create Character world stage lists one world, Nameless (ref/c10.png); no second world exists on xi-trial."
+  },
+  {
+   "id": "roster-flags",
+   "gap": "lobby: race-change eligibility marker; forced rename; World Transfer name collision",
+   "inputs": [
+    "stage rename=1 on first character and race-change var on second",
+    "sign in",
+    "Select Character",
+    "Down"
+   ],
+   "frames": [
+    "artifacts/lobby-roster-wx/ref/r2-01-roster.png",
+    "artifacts/lobby-roster-wx/ref/r2-02-down.png",
+    "artifacts/lobby-roster-wx/kuluu/r2-01-roster.png",
+    "artifacts/lobby-roster-wx/kuluu/r2-02-down.png"
+   ],
+   "reference": "rename-flagged entry drawn in yellow text; race-change eligible entry has a gold star left of the name; both stay selectable",
+   "kuluu": "no yellow entry, no star"
+  },
+  {
+   "id": "forced-rename",
+   "inputs": [
+    "select the flagged character, Enter",
+    "OK",
+    "Escape",
+    "Enter on the eligible character (control)"
+   ],
+   "frames": [
+    "artifacts/lobby-roster-wx/ref/r2-03-rename-prompt.png",
+    "artifacts/lobby-roster-wx/ref/r2-04-rename-entry.png",
+    "artifacts/lobby-roster-wx/ref/r2-05-rename-esc.png",
+    "artifacts/lobby-roster-wx/ref/r2-06-star-enter.png",
+    "artifacts/lobby-roster-wx/kuluu/r2-03-rename-enter.png"
+   ],
+   "reference": "'You need to change this character's name. Please enter a new name.' with OK; OK opens the name entry (menu chmkname) over the roster; Escape returns to the roster and no login happens; the star character gets the ordinary 'Log in with \"Wxreftwo\"?' Yes/No",
+   "kuluu": "Enter on the flagged character starts world entry at once (Downloading data screen); no prompt or name entry",
+   "not_driven": "name submission and the collision error: the reference control port injects key codes only, and the game name field needs SDL text input. xi-trial LSB opcode 0x28 would clear the flag."
+  },
+  {
+   "id": "race-change-event",
+   "gap": "lobby: Character race change: preview appearance and cancel",
+   "inputs": [
+    "log in eligible Wxreftwo",
+    "!pos 75 -16 -119 232",
+    "target Ancestry Moogle (index 199)",
+    "Enter x9"
+   ],
+   "frames": [
+    "artifacts/lobby-roster-wx/ref/m03-event1.png",
+    "artifacts/lobby-roster-wx/ref/m04-step3.png",
+    "artifacts/lobby-roster-wx/ref/m05.png"
+   ],
+   "reference": "Ancestry Moogle: 'Welcome to the Race Change service, kupo!', 'You have 29 more days to use this service, kupo.', expiry warning and network warning; then a black screen while the map server watchdog crashed",
+   "kuluu": "not run",
+   "blocked": "map watchdog crash at 16:23Z ended the session before the preview; Kuluu counterpart not run"
+  },
+  {
+   "id": "settings-save",
+   "gap": "lobby: Settings Management backup/restore",
+   "frames": [
+    "artifacts/lobby-roster-wx/ref/s04-confirm.png",
+    "artifacts/lobby-roster-wx/ref/s05-saved.png",
+    "artifacts/lobby-roster-wx/ref/s07.png"
+   ],
+   "reference": "Save prompt: 'Save Wxreftwo's settings file, containing macro and map marker data, to PlayOnline's storage slot A?' with Slot A timestamp line, Yes/No default No; with a private PlayOnlineViewer folder lacking the pub layout the result is 'Unable to save settings file.'; Load from the empty slot gives 'Unable to load settings file. File not found.' Selecting a character creates USER/<hex charid> with timestamp.dat and ffxiusr.msg",
+   "kuluu": "launcher roster has Load settings and Save settings buttons (not exercised)",
+   "blocked": "exact PlayOnlineViewer folder the save needs unknown; per-category file mapping not collected"
+  },
+  {
+   "id": "creation",
+   "gap": "lobby: Create Character other race / worlds / Gold World Pass",
+   "frames": [
+    "artifacts/lobby-roster-wx/ref/c01-create.png",
+    "artifacts/lobby-roster-wx/ref/c04.png",
+    "artifacts/lobby-roster-wx/ref/c10.png"
+   ],
+   "reference": "race list of 8 entries; Galka stats STR 9 DEX 7 VIT 8 AGI 7 INT 5 MND 5 CHR 6 area; name stage then world stage lists one world 'Nameless'",
+   "blocked": "typed letters do not reach the reference name field through the control port; valid Gold World Pass needs typed input and a char_world_passes row"
+  },
+  {
+   "id": "login-errors-incidental",
+   "gap": "session: login refused",
+   "frames": [
+    "artifacts/lobby-roster-wx/ref/s00.png",
+    "artifacts/lobby-roster-wx/ref/s00b.png"
+   ],
+   "reference": "during the OrbStack restart the reference showed 'Error code: FFXI-3113 Protocol time out error.' and 'Error code: FFXI-3101 Transmission error with lobby server.' with OK; TLS sign-in failure -0x6800 was reported by the launcher",
+   "kuluu": "not captured under the same condition",
+   "note": "infrastructure faults, not VER_LOCK, MAINT_MODE or LOGIN_LIMIT; reference-only"
+  }
+ ],
+ "proposed_rows": [
+  {
+   "family": "lobby",
+   "scenario": "Character list with several characters: Down changes the selection and the preview follows the selected character",
+   "status": "matched",
+   "evidence": "artifacts/lobby-roster-wx/ref/r1-02-down.png; artifacts/lobby-roster-wx/kuluu/r1-02-down.png",
+   "reason": "Both move the selection with Down and show the selected character's model (Mithra swap); the info block and the all-models scene are covered by the existing info-block and camera-pan rows.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character list: rename-required entry drawn in yellow",
+   "status": "different",
+   "evidence": "artifacts/lobby-roster-wx/ref/r2-01-roster.png; artifacts/lobby-roster-wx/kuluu/r2-01-roster.png",
+   "reason": "Reference draws the flagged entry in yellow; Kuluu draws it like any other entry.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-7m8.27.7"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character list: race-change eligible entry shows a gold star",
+   "status": "different",
+   "evidence": "artifacts/lobby-roster-wx/ref/r2-02-down.png; artifacts/lobby-roster-wx/kuluu/r2-02-down.png",
+   "reason": "Reference draws a gold star left of the eligible name; Kuluu draws no marker.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-7m8.27.10"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character login: rename-required character shows the rename prompt and name entry; Escape returns to the roster (also the World Transfer name collision entry)",
+   "status": "different",
+   "evidence": "artifacts/lobby-roster-wx/ref/r2-03-rename-prompt.png, r2-04-rename-entry.png, r2-05-rename-esc.png; artifacts/lobby-roster-wx/kuluu/r2-03-rename-enter.png",
+   "reason": "Reference shows 'You need to change this character's name.' then the name entry and does not log in; Kuluu logs in at once.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-7m8.27.7"
+  }
+ ],
+ "gap_states": [
+  {
+   "family": "lobby",
+   "scenario": "Character list with several characters: switch character and world",
+   "state": "open (character switch scored 2026-12-01 as 'lobby: Character list with several characters: Down changes the selection and the preview follows the selected character'; world switch needs a second lobby world; the reference world list shows only Nameless; next route: synthetic-provider multi-world fixture)"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character list: race-change eligibility marker on a roster entry",
+   "state": "scored 2026-12-01",
+   "scorecard_rows": [
+    "lobby: Character list: race-change eligible entry shows a gold star"
+   ]
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character race change: preview appearance and cancel the service flow",
+   "state": "open (reference eligible event reached welcome, days-left and warning text before the xi-trial map watchdog crash; Kuluu not run; next route: rerun both clients at Port San d'Oria (!pos 75 -16 -119 232) with [RaceChange]Eligible staged when the map server is stable, step to the preview and cancel)"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Forced character rename at login (You need to change this character's name.)",
+   "state": "scored 2026-12-01",
+   "scorecard_rows": [
+    "lobby: Character list: rename-required entry drawn in yellow",
+    "lobby: Character login: rename-required character shows the rename prompt and name entry; Escape returns to the roster (also the World Transfer name collision entry)"
+   ],
+   "note": "name submission and error text not driven (no typed text in the reference control port)"
+  },
+  {
+   "family": "lobby",
+   "scenario": "World Transfer: resolve a destination name collision from the yellow roster entry",
+   "state": "scored 2026-12-01",
+   "scorecard_rows": [
+    "lobby: Character list: rename-required entry drawn in yellow",
+    "lobby: Character login: rename-required character shows the rename prompt and name entry; Escape returns to the roster (also the World Transfer name collision entry)"
+   ],
+   "note": "same char_flags.rename roster state; the collision wording itself is retail-only"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Settings Management: per-character local and server backup and restore",
+   "state": "open (reference Save to Slot A fails with 'Unable to save settings file.' until the PlayOnlineViewer folder layout the save needs is staged; <game>/../PlayOnlineViewer/pub alone was not enough; next route: trace the save's file opens, stage that folder, re-run Save/Load; server slot has no LSB handler)"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Settings Management: restore portable character data across macro books, equipment sets, map markers, tell history, Auction bid sort and Config",
+   "state": "open (depends on the working Save above; per-category file mapping not collected; next route: plant distinct marker files per USER/<hex> category and diff the slot after Save)"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character creation on another race, other worlds and Gold World Pass",
+   "state": "open (reference race list, Galka stats and single-world list observed; the control port cannot type text into the reference name or pass fields, and no second world exists; next route: focused-window text input (CUA or a key-window launch) for creation, char_world_passes row for a valid pass, synthetic multi-world lobby)"
+  },
+  {
+   "family": "lobby",
+   "scenario": "PlayOnline handle association: link a character to a handle, create and name a handle",
+   "state": "open (needs the reference POL stub FFXI_POL_HANDLES/FFXI_POL_CONTENTS; xi-trial lobby offers no handle data; not attempted this session)"
+  },
+  {
+   "family": "session",
+   "scenario": "Login refused: version mismatch, server full or maintenance",
+   "state": "open (CLIENT_VER, VER_LOCK, MAINT_MODE and LOGIN_LIMIT are read when xi_connect starts; changing them needs a restart of the shared xi-trial-connect, which other workers depend on, and the coordinator had to recreate it twice this session; reference-only incidental frames FFXI-3113 and FFXI-3101 recorded; next route: private compose project on its own ports or the xi-survey stack once its owner releases it)"
+  },
+  {
+   "family": "session",
+   "scenario": "Server maintenance or shutdown warning messages",
+   "state": "open (no LSB broadcast hook; the only server stop seen was a map watchdog crash, which gave no warning text; next route: synthetic-provider packet injection of the 0x04D server message and message ids 8 and 35 on the private stack)"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Expansion entitlement and update notices in the lobby",
+   "state": "open (LSB does not enforce accounts.expansions; no refusal path to compare; not re-run this session; next route: synthetic provider returning lobby errors 24 and 25)"
+  }
+ ],
+ "beads": {
+  "created": [
+   "kuluu-next-7m8.27.10"
+  ],
+  "commented": [
+   "kuluu-next-f6s0.32.6",
+   "kuluu-next-7m8.27.7",
+   "kuluu-next-f6s0.32.7",
+   "kuluu-next-f6s0.32.4"
+  ]
+ },
+ "cleanup": "reference and Kuluu processes started by this worker were stopped; no accounts_sessions rows remain for accid 1006/1007"
+}

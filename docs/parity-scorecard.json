@@ -19477,6 +19477,44 @@
    "identity": "november",
    "bead": "kuluu-next-f6s0.29",
    "reason": "Paired 2026-12-01; same lines, order and outcome in both clients."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character list with several characters: Down changes the selection and the preview follows the selected character",
+   "status": "matched",
+   "evidence": "docs/lobby-session-paired-observations-20261201.json; artifacts/lobby-roster-wx/ref/r1-02-down.png; artifacts/lobby-roster-wx/kuluu/r1-02-down.png",
+   "reason": "Both move the selection with Down and show the selected character's model (Mithra swap); the info block and the all-models scene are covered by the existing info-block and camera-pan rows.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character list: rename-required entry drawn in yellow",
+   "status": "different",
+   "evidence": "docs/lobby-session-paired-observations-20261201.json; artifacts/lobby-roster-wx/ref/r2-01-roster.png; artifacts/lobby-roster-wx/kuluu/r2-01-roster.png",
+   "reason": "Reference draws the flagged entry in yellow; Kuluu draws it like any other entry.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-7m8.27.7"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character list: race-change eligible entry shows a gold star",
+   "status": "different",
+   "evidence": "docs/lobby-session-paired-observations-20261201.json; artifacts/lobby-roster-wx/ref/r2-02-down.png; artifacts/lobby-roster-wx/kuluu/r2-02-down.png",
+   "reason": "Reference draws a gold star left of the eligible name; Kuluu draws no marker.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-7m8.27.10"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character login: rename-required character shows the rename prompt and name entry; Escape returns to the roster (also the World Transfer name collision entry)",
+   "status": "different",
+   "evidence": "docs/lobby-session-paired-observations-20261201.json; artifacts/lobby-roster-wx/ref/r2-03-rename-prompt.png, r2-04-rename-entry.png, r2-05-rename-esc.png; artifacts/lobby-roster-wx/kuluu/r2-03-rename-enter.png",
+   "reason": "Reference shows 'You need to change this character's name.' then the name entry and does not log in; Kuluu logs in at once.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-7m8.27.7"
   }
  ]
 }
