@@ -9881,11 +9881,10 @@
   {
    "family": "jobs",
    "scenario": "Scholar: stratagem Charge and Next rows in the recast box",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-zdd.29.65",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/s4.png, artifacts/parity-survey-61fc/w4/pairs/s6.png, artifacts/parity-survey-61fc/w4/pairs/s7.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu shows only 'Next 0:00'; no Charge row and no countdown after use.",
+   "evidence": "artifacts/cf72-w54/refy1.png, refc1.png, refc2.png, k6/y1.png, k6/c1.png, k6/c2.png, use_times.json (paired 2026-12-01)",
+   "reason": "Paired SCH99/WHM49 trial 2026-12-01: both show Charge 5 / Next 0:00 before Penury, then Charge 4 with Next 0:25/0:24, 0:12/0:12, 0:06/0:05 (Kuluu captured ~0.8 s later). Within 1 s; Charge-above-Next layout matches. Kuluu main 7dd1df91 binary dd55802c.",
    "identity": "november"
   },
   {
