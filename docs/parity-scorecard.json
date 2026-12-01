@@ -8043,6 +8043,33 @@
   },
   {
    "family": "lobby",
+   "scenario": "Title flyover: camera motion and shot order in zone 130",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.9",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/motion-coverage.json, reference-motion.jsonl, kuluu-trial.log and route-inventory.json",
+   "reason": "The reference and Kuluu traversed all 12 ex1c camera shots in scheduler order. Both clients selected the route naturally. A separate Kuluu replay captured the last shots.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title flyover: normal selector advances between the first two expansion groups",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.9",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/reference-motion.jsonl, kuluu-trial.log and route-inventory.json",
+   "reason": "Both clients advanced from expansion group one to expansion group two. The reference selected ex1c then ex2d. Kuluu selected ex1a then ex2b.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title flyover: camera motion and shot order in zone 50",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.9",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/motion-coverage.json, reference-motion.jsonl, kuluu-trial.log and route-inventory.json",
+   "reason": "The reference selected ex3a during its normal expansion cycle. A controlled Kuluu replay matched camera motion on all 11 shots in scheduler order.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
    "scenario": "Title flyover: camera routes and scheduled cuts in zone 4",
    "status": "matched",
    "bead": "kuluu-next-f6s0.32.8",
