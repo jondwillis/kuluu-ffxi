@@ -283,6 +283,11 @@ impl CatalogueArtAccess<'_, '_> {
     ) -> bool {
         self.ordinary_line_ready(title) && self.page_ready(route, model, rows)
     }
+    /// The record's command kind and the kind it groups under itself.
+    pub fn command_kinds(&self, id: CatalogueCommandMetadataId) -> Option<(u8, Option<u8>)> {
+        self.identity()?;
+        self.art.as_deref()?.command_kinds(CommandOrdinal(id.0))
+    }
     pub fn command_selectors(
         &self,
         id: CatalogueCommandMetadataId,
@@ -678,6 +683,8 @@ pub enum CatalogueCounter {
         next: Option<u16>,
     },
     Next(u32),
+    /// Charges ready, drawn above the Next row of a charge ability.
+    Charge(u8),
     Tp(u32),
 }
 /// Native interaction phase. The presenter applies qualified style mappings without inferring permission.
@@ -1156,6 +1163,11 @@ fn counter_lines(model: &CataloguePage) -> Vec<CounterLine> {
                 label: "Next",
                 value: format!("{}:{:02}", value / 60, value % 60),
                 glyph_qualified: true,
+            }],
+            CatalogueCounter::Charge(value) => vec![CounterLine {
+                label: "Charge",
+                value: value.to_string(),
+                glyph_qualified: false,
             }],
             CatalogueCounter::Tp(value) => vec![CounterLine {
                 label: "TP",

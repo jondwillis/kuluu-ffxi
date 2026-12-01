@@ -1,0 +1,18 @@
+game 30261102_0 ROM/118/114.DAT comm section, job ability records (ordinal 512+id): id kind member_kind(byte14) name
+91 2 6 Blood Pact: Rage
+97 1 8 Phantom Roll
+124 1 9 Quick Draw
+172 2 10 Blood Pact: Ward
+182 1 11 Sambas
+183 1 12 Waltzes
+198 1 16 Jigs
+199 1 13 Steps
+200 1 14 Flourishes I
+213 1 17 Flourishes II
+223 1 15 Stratagems
+251 2 18 Ready
+263 1 19 Flourishes III
+357 1 21 Rune Enchantment
+379 1 22 Ward
+380 1 23 Effusion
+member kinds present: 8 rolls, 9 shots, 15 stratagems
