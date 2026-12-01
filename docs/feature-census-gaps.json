@@ -2618,7 +2618,7 @@
    "owner_bead": "kuluu-next-zm81.12",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "open (2026-12-01: cabin zone music matched as 'audio: Ferry and airship cabin zone music'; dock, boarding and arrival of a real crossing not covered)",
    "triage": {
     "fixture_group": "audio-silent-log",
     "reachable_on_xi_trial": "yes: ferry Selbina-Mhaura and Port Jeuno airships run (transport rows matched)",
@@ -2663,7 +2663,7 @@
    "owner_bead": "kuluu-next-zm81",
    "priority": 3,
    "confidence": "verify existence",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "vana-time-gm",
     "reachable_on_xi_trial": "yes with staging: no LSB zone has distinct day/night tracks (all /server/data/zones/*/zone.yaml day==night), but !setmusic 1 <song> sets the night slot",
@@ -2676,6 +2676,9 @@
    "evidence": "The 0x00A login MusicNum day/night slots are an interoperability contract (kuluu-render/src/audio.rs:189-199); the client's switching is unobserved.",
    "owner_history": [
     "kuluu-next-7m8.21"
+   ],
+   "scorecard_rows": [
+    "audio: Day/night music in zones that change track"
    ]
   },
   {
@@ -2733,7 +2736,7 @@
    "owner_bead": "kuluu-next-zm81",
    "priority": 3,
    "confidence": "verify existence",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "party-two-client",
     "reachable_on_xi_trial": "yes: 143 LSB zones have distinct battle_solo/battle_party tracks (e.g. west_ronfaure 101 vs 103)",
@@ -2746,6 +2749,9 @@
    "evidence": "Row 'audio: Battle music on engagement and return to the zone track' (matched) is solo only.",
    "owner_history": [
     "kuluu-next-7m8.21"
+   ],
+   "scorecard_rows": [
+    "audio: Party battle music versus solo battle music"
    ]
   },
   {
@@ -2910,7 +2916,7 @@
    "owner_bead": "kuluu-next-zm81.15",
    "priority": 3,
    "confidence": "verify existence",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "yes: two-client chat and party paths run on the trial server (party/linkshell/tell rows matched in docs/parity-scorecard.json)",
@@ -2920,7 +2926,10 @@
     "client_contract": "Square Enix 2003-10-21 update (https://www.playonline.com/comnewsus/200310210583.html): call tokens work in party chat only, 22 sounds; <scall> is sound only and <ncall> is vibration only. FFXiMain.dll holds <call>, <call0>-<call21>, <ncall...> and <scall...> (0x45fd8-0x463c0, verified).",
     "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "Existence settled: build/game-installs/30261102_0/FFXiMain.dll (SHA-256 d809ebe3...) offsets 0x45fd8-0x46190 hold '<call>', '<call0>'-'<call21>' and '<ncall>' strings."
+   "evidence": "Existence settled: build/game-installs/30261102_0/FFXiMain.dll (SHA-256 d809ebe3...) offsets 0x45fd8-0x46190 hold '<call>', '<call0>'-'<call21>' and '<ncall>' strings.",
+   "scorecard_rows": [
+    "chat: Call sounds <call1>-<call21> in party/linkshell chat play a sound"
+   ]
   },
   {
    "family": "chat",
@@ -9551,7 +9560,7 @@
    "owner_bead": "kuluu-next-zm81",
    "priority": 2,
    "confidence": "exists",
-   "state": "open 2026-11-27",
+   "state": "scored 2026-12-01",
    "reason": "The official update identifies a party-member trigger. The matched audio row covers only the tested character engaging and returning to the zone track. Compare both /battlebgm modes, a separate member engagement, music transition timing, and return to the zone track; the current pinned reference behavior is unobserved.",
    "evidence": "Official retail feature lead: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. The self-engagement observation is artifacts/parity-survey-61fc/g4/notes.md#E5; command evidence is docs/command-retrial-20261112.json. Neither observes the party-member trigger.",
    "triage": {
@@ -9565,6 +9574,9 @@
    },
    "owner_history": [
     "kuluu-next-7m8.21"
+   ],
+   "scorecard_rows": [
+    "audio: /battlebgm any-party-member mode in a two-member party: the non-engaged member keeps the zone music"
    ]
   },
   {
@@ -11157,13 +11169,16 @@
    "priority": 3,
    "confidence": "exists",
    "reachability": "LSB trial/private, two or more characters",
-   "state": "open 2026-11-29",
+   "state": "scored 2026-12-01",
    "reason": "Newly discovered during static qualification; no scorecard row or paired observation yet.",
    "evidence": "FFXiMain.dll holds <scall...> and <ncall...> beside <call0>-<call21>; Square Enix 2003-10-21 update describes sound-only and vibration-only forms. Kuluu has none.",
    "triage": {
     "fixture_group": "two-client-social",
     "static_pass": "2026-11-29 survey-503c; live paired trial required"
-   }
+   },
+   "scorecard_rows": [
+    "chat: Sound-only and vibration-only call tokens (<scall>, <ncall> and numbered variants) in party chat"
+   ]
   },
   {
    "family": "activities",

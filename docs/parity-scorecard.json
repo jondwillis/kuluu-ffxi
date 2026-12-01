@@ -19289,6 +19289,58 @@
    "reason_class": "needs-fix",
    "identity": "november",
    "bead": "kuluu-next-7ox.3"
+  },
+  {
+   "family": "chat",
+   "scenario": "Call sounds <call1>-<call21> in party/linkshell chat play a sound",
+   "status": "different",
+   "evidence": "artifacts/survey-c8a2/wq/ref_p_call.times, k_p_call.times, ref_l.times, ref_s.times, ref-launch.final.log, kuluu-launch.log (instrumented silent reference /Volumes/Kuluu/src/xi-ref-audio, pin 4cb22de + silent-sound-diagnostics.patch + silent-sound-volume-log.patch, baseline, game 30261102_0; Kuluu 22d82199 --sound silent; 2026-12-01 survey-c8a2-wq)",
+   "reason": "Reference plays se(17+N) once on sender (~0.2 s after send) and receiver for <callN> in party chat only; <call> and <call0> play se000017; <call22> plays nothing and stays literal; say and linkshell play nothing. Kuluu requests no sound.",
+   "identity": "november-instrumented-audio",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-zm81.21"
+  },
+  {
+   "family": "chat",
+   "scenario": "Sound-only and vibration-only call tokens (<scall>, <ncall> and numbered variants) in party chat",
+   "status": "different",
+   "evidence": "artifacts/survey-c8a2/wq/ref_p_sn.times, k_misc.times, ref-launch.final.log (instrumented silent reference /Volumes/Kuluu/src/xi-ref-audio, pin 4cb22de + silent-sound-diagnostics.patch + silent-sound-volume-log.patch, baseline, game 30261102_0; Kuluu 22d82199 --sound silent; 2026-12-01 survey-c8a2-wq)",
+   "reason": "Reference plays the same se(17+N) cue for <scallN>, <ncall> and <ncallN> in party chat. Kuluu plays none.",
+   "identity": "november-instrumented-audio",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-zm81.21"
+  },
+  {
+   "family": "audio",
+   "scenario": "Party battle music versus solo battle music",
+   "status": "matched",
+   "evidence": "artifacts/survey-c8a2/wq/marks.txt s1a-s3e, ref-launch.final.log, kuluu-launch.log (instrumented silent reference /Volumes/Kuluu/src/xi-ref-audio, pin 4cb22de + silent-sound-diagnostics.patch + silent-sound-volume-log.patch, baseline, game 30261102_0; Kuluu 22d82199 --sound silent; 2026-12-01 survey-c8a2-wq)",
+   "reason": "West Ronfaure: solo engage 109->101, party engage 109->103, back to 109 after disengage, in both; the non-engaged member keeps 109 in both.",
+   "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "audio",
+   "scenario": "/battlebgm any-party-member mode in a two-member party: the non-engaged member keeps the zone music",
+   "status": "matched",
+   "evidence": "artifacts/survey-c8a2/wq/marks.txt s3a-s3e, ref-launch.final.log, kuluu-launch.log (instrumented silent reference /Volumes/Kuluu/src/xi-ref-audio, pin 4cb22de + silent-sound-diagnostics.patch + silent-sound-volume-log.patch, baseline, game 30261102_0; Kuluu 22d82199 --sound silent; 2026-12-01 survey-c8a2-wq)",
+   "reason": "With 'any party member' selected, the reference did not switch the non-engaged member's music when the partner engaged; Kuluu did not switch in either toggle state.",
+   "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "audio",
+   "scenario": "Day/night music in zones that change track",
+   "status": "matched",
+   "evidence": "artifacts/survey-c8a2/wq/marks.txt setmusic/addtime, ref-launch.final.log, kuluu-launch.log (instrumented silent reference /Volumes/Kuluu/src/xi-ref-audio, pin 4cb22de + silent-sound-diagnostics.patch + silent-sound-volume-log.patch, baseline, game 30261102_0; Kuluu 22d82199 --sound silent; 2026-12-01 survey-c8a2-wq)",
+   "reason": "With night 113 and day 109 set by !setmusic, both switch 113->109 at 06:00 and 109->113 at 18:00 within 0.3 s of each other (server clock leased and restored).",
+   "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "audio",
+   "scenario": "Ferry and airship cabin zone music",
+   "status": "matched",
+   "evidence": "artifacts/survey-c8a2/wq/marks.txt zone-221/223/226, ref-launch.final.log, kuluu-launch.log (instrumented silent reference /Volumes/Kuluu/src/xi-ref-audio, pin 4cb22de + silent-sound-diagnostics.patch + silent-sound-volume-log.patch, baseline, game 30261102_0; Kuluu 22d82199 --sound silent; 2026-12-01 survey-c8a2-wq)",
+   "reason": "GM-zoned: Ship bound for Mhaura plays 106, airship cabins 223/226 play 128, and Port Jeuno 239 follows, in both. Dock, boarding and arrival of a real crossing not covered.",
+   "identity": "november-instrumented-audio"
   }
  ]
 }
