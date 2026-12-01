@@ -1,0 +1,83 @@
+{
+  "bead": "kuluu-next-zkf4",
+  "date": "2026-12-01",
+  "question": "Do the main menu and the quick Commands menu ever disable Magic or Abilities, and what do Enter and Right do when the lists are empty?",
+  "reference": {
+    "commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+    "game": "30261102_0",
+    "profile": "scripts/run-reference.py --reference-profile baseline --accept-agreement; empty texture and DAT overrides; 1280x720; no-device audio",
+    "host": "MacBookPro.lan"
+  },
+  "server": "xi-trial LSB through the loopback relay",
+  "fixture": {
+    "character": "Surveyref (charid 9, account svref1111), Southern San d'Oria (159, -2, 158.7)",
+    "case_learned": "THF1, no subjob, 770 learned spells, Trust spells 896 and 898 removed; no spell is castable",
+    "case_none": "THF1, no subjob, no learned spells",
+    "restoration": "Jobs, spells and positions restored exactly from artifacts/zkf4-menu-availability/fixture-before.tsv and char_spells-9-10-before.sql"
+  },
+  "inputs": {
+    "main_menu": "numpad- opens menuwind (Commands)",
+    "quick_menu": "f1 targets self, then enter opens playermo; no target and enter opens nothing"
+  },
+  "observations": [
+    {
+      "case": "main menu about 1 s after zone-in, network meter S 0, no learned spells",
+      "result": "All twelve rows drawn alike; Magic and Abilities are enabled.",
+      "capture": "artifacts/zkf4-menu-availability/z00-main-at-zonein.png"
+    },
+    {
+      "case": "main menu settled, both fixture cases",
+      "result": "Magic and Abilities enabled.",
+      "capture": "r01-main-menu.png, z01-main-settled.png"
+    },
+    {
+      "case": "main menu Magic, Enter",
+      "result": "mgcmenu opens with all eight categories enabled: White Magic, Black Magic, Songs, Ninjutsu, Summoning, Blue Magic, Geomancy, Trust.",
+      "capture": "r03-magic-enter.png, z02-magic-enter.png"
+    },
+    {
+      "case": "main menu White Magic, Enter, learned spells none castable",
+      "result": "The magic list shows every learned white spell; uncastable rows are dimmed. Help shows the selected spell.",
+      "capture": "r04-white-enter.png"
+    },
+    {
+      "case": "main menu White Magic, Enter, no learned spells",
+      "result": "The magic list window shows 'No spells learned.' The help bar is empty. Sort options remain.",
+      "capture": "z03-white-enter.png"
+    },
+    {
+      "case": "main menu Abilities, Enter",
+      "result": "abimenu opens with six categories enabled: Job Traits, Job Abil., Weapon Skl., Ranged Atk., Mount, Pet Command.",
+      "capture": "r06-abilities-enter.png"
+    },
+    {
+      "case": "Abilities Job Abil. and Weapon Skl., Enter, THF1",
+      "result": "Job Abil. lists Perfect Dodge. Weapon Skl. opens the list window with 'No abilities available.' and an empty help bar.",
+      "capture": "r07-jobabil-enter.png, r09-ws-enter.png"
+    },
+    {
+      "case": "quick menu rows",
+      "result": "Chat, Magic, Abilities, Trust, Items, Trade, Check; all enabled. Chat and Magic carry a right arrow; Abilities does not.",
+      "capture": "r11-quick.png, z04-quick.png"
+    },
+    {
+      "case": "quick menu Magic, Enter, both fixture cases",
+      "result": "The magic list window opens with 'No spells available.'",
+      "capture": "r12-quick-magic-enter.png, z05-quick-magic-enter.png"
+    },
+    {
+      "case": "quick menu Magic, Right",
+      "result": "magselec opens seven side categories, White Magic to Geomancy, without Trust.",
+      "capture": "r13-quick-magic-right.png"
+    },
+    {
+      "case": "quick menu Abilities, Enter and Right",
+      "result": "Enter opens abiselec with five categories, without Job Traits. Right does nothing; playermo stays open.",
+      "capture": "r14-quick-abilities-enter.png, r15-quick-abilities-right.png"
+    }
+  ],
+  "rule": "Neither menu disables Magic or Abilities in these cases, including about 1 s after zone-in. Empty lists open and show a message instead.",
+  "not_observed": "Activation before the server's spell or ability lists arrive; an unlearned-ability empty case for every category.",
+  "captures_root": "artifacts/zkf4-menu-availability (ignored; local to MacBookPro.lan)"
+}

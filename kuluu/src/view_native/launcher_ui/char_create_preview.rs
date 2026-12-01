@@ -5,7 +5,7 @@ use bevy::prelude::*;
 
 use super::char_preview::spawn_preview_pc;
 use super::{CharCreateForm, LauncherState};
-use crate::view_native::launcher_backdrop::PREVIEW_RENDER_LAYER;
+use crate::view_native::launcher_backdrop::{overlay_camera, PREVIEW_RENDER_LAYER};
 
 #[derive(Component)]
 struct CharCreatePreviewRoot;
@@ -88,10 +88,7 @@ fn spawn_preview(
 
     commands.spawn((
         Camera3d::default(),
-        Camera {
-            order: -1,
-            ..default()
-        },
+        overlay_camera(-1),
         RenderLayers::layer(PREVIEW_RENDER_LAYER),
         Transform::from_translation(PREVIEW_PARENT_POS + PREVIEW_CAMERA_OFFSET)
             .looking_at(PREVIEW_PARENT_POS + PREVIEW_LOOK_AT_OFFSET, Vec3::Y),

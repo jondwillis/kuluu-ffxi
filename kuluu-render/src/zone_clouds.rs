@@ -527,7 +527,7 @@ fn drive_zone_clouds(
     state: Res<ZoneCloudState>,
     mut materials: ResMut<Assets<FfxiZoneMaterial>>,
     mut touched: ResMut<crate::ffxi_zone_material::ZoneMaterialTouched>,
-    cam_q: Query<&Transform, (With<crate::camera::OperatorCamera>, Without<CloudLayer>)>,
+    cam_q: Query<&Transform, (With<crate::weather::ZoneViewCamera>, Without<CloudLayer>)>,
     mut clouds: Query<(
         &mut Transform,
         &CloudLayer,
@@ -700,7 +700,7 @@ fn rebuild_zone_stars(
 fn drive_zone_stars(
     vana_clock: Res<crate::vana_time::VanaClock>,
     mut materials: ResMut<Assets<StandardMaterial>>,
-    cam_q: Query<&Transform, (With<crate::camera::OperatorCamera>, Without<StarDome>)>,
+    cam_q: Query<&Transform, (With<crate::weather::ZoneViewCamera>, Without<StarDome>)>,
     mut stars: Query<
         (
             &mut Transform,

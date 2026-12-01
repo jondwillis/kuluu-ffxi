@@ -853,7 +853,7 @@ pub fn key_drive_system(
             }
             KeyMsg::Screenshot(path) => {
                 if let Some(requests) = controls.captures.as_mut() {
-                    requests.write(super::screenshot::ScreenshotRequest::automation(path));
+                    requests.write(super::screenshot::ScreenshotRequest::keydrive(path));
                 }
             }
             KeyMsg::Close => {

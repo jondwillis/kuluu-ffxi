@@ -1,0 +1,161 @@
+{
+ "schema": "synthetic-overlay-paired-observations/1",
+ "date": "2026-12-01",
+ "actor": "survey-c8a2-xg",
+ "tracker": "kuluu-next-f6s0.27.2.1",
+ "identities": {
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0 (FFXiMain d809ebe33301)",
+  "reference_profile": "baseline via scripts/run-reference.py --reference-profile baseline, control port 54381, one launch (account xssv7ref1114, char Surveysevr id 22)",
+  "kuluu": "/Volumes/Kuluu/src/kuluu-503c-t1/target/debug/kuluu (main 22d82199 build, used read-only), scripts/run-client.py --menu-profile baseline --executable, KULUU_WINDOW_HIDDEN=1, FFXI_KEY_DRIVE 54521 (account xssv7nat1114, char Surveysevn id 23). A first launch used the wrong key-drive variable and was killed by PID; the relaunch hit host-capacity wait for about 4 min (exit 75 not reached).",
+  "server": "synthetic provider xi-survey (auth 59431, map 59430, view 59001, search 59002), image LandSandBoat 73e01519; stopped with synthetic_provider.py stop, database kept. xi-trial-map-1 RestartCount rose from 3 to 4 during the session (memory contention suspected, not investigated). Events started with GM '!exec player:startEvent(id, params...)', which needs no actor script.",
+  "label": "synthetic provider (not LSB-produced behaviour)"
+ },
+ "fixture": {
+  "characters": "chars 22 and 23 on the private database; Northern San d'Oria beside the box (27.7,-0.199,88.35), then !zone 246 twice and !pos -57 0 8 in Port Jeuno",
+  "restore": "chars 22/23 rows restored by UPDATE to the saved zone 289 position (10,-34,-460, rot 64, prevzone 289, prevzonelineid as saved; artifacts/survey-c8a2/xg/chars-before.txt). char_vars 'Quest[8][160]Prog' (added by the Port Jeuno zone-in event 324) deleted for both. playtime, zones blob and last_logout differ from the snapshot and were not restored.",
+  "evidence_dir": "artifacts/survey-c8a2/xg/{ref,kuluu}; drivers artifacts/survey-c8a2/xg/drv",
+  "drive_notes": [
+   "Reference chat_send of '!exec ...' works for GM Lua; Kuluu needs the key-drive sequence escape, '/', backspace, text, enter (drv/nc.sh).",
+   "Reference game_target selects by index, then one Enter talks; the control state 'target' value is stale and unreliable.",
+   "Kuluu '/target Shami's Crate' selects by name; world_input then reports selected_entity.",
+   "Shami's Trove chests need setStatus(0) on the NPCs and then a same-zone '!zone 246' before they spawn in either client; a !pos alone does not spawn them.",
+   "Port Jeuno zone-in event 324 runs in the reference for about 60 s (black screen, then a query menu). Kuluu stalls it (existing needs-fix)."
+  ]
+ },
+ "cases": [
+  {
+   "id": "phantom-box-id-mismatch",
+   "gap": "Phantom Gems Box: daily eligible selection and claim",
+   "inputs": "reference game_entities in Northern San d'Oria beside the box",
+   "reference": "The client lists server id 17723820 (index 428, at 28.317,84.776) as 'Phantom gems Box' and id 17723821 (index 429, at 27.7,86.35) as 'Excenmille'. Event 3002 is block 274 of ROM/21/40.DAT, the block of actor key 17723820, so the Box is 17723820 (the server calls it Trisvain). The 893/897 overlay on 17723821 therefore targets Excenmille, not the Box.",
+   "kuluu": "not needed (the ids come from the shared server packets).",
+   "outcome": "mismatch resolved: use fixture phantom-gems-box-trisvain-3002 and vary its parameters; fixture phantom-gems-box-talk-893-897 should be re-labelled as Excenmille events (registry change left to the owner)",
+   "frames": []
+  },
+  {
+   "id": "phantom-3002-param-3",
+   "gap": "Phantom Gems Box: daily eligible selection and claim",
+   "inputs": "!exec player:startEvent(3002,3,0,0,0,0,0,0,0) on each client, then Enter, choose Shadow Lord, Enter",
+   "reference": "'Select a phantom gem to receive.' then 'Which would you like? (0 left)' with Shadow Lord phantom gem, Stellar Fulcrum phantom gem, Never mind; choosing the first asks 'Receive the Shadow Lord phantom gem?' with Yes and No, cursor on No.",
+   "kuluu": "Same text, gems, order and default No. The menu is drawn in the centred event panel instead of the bottom-left list (known presentation row, existing owner yxn4.10).",
+   "outcome": "matched (content); layout already scored",
+   "frames": [
+    "artifacts/survey-c8a2/xg/ref/pg-3002-p3.png",
+    "artifacts/survey-c8a2/xg/ref/pg-3002-p3-menu.png",
+    "artifacts/survey-c8a2/xg/ref/pg-p3-sel1.png",
+    "artifacts/survey-c8a2/xg/kuluu/nat-pg-p3-menu.png",
+    "artifacts/survey-c8a2/xg/kuluu/nat-pg-p3-sel1.png"
+   ]
+  },
+  {
+   "id": "phantom-3002-param-5",
+   "gap": "Phantom Gems Box: daily eligible selection and claim",
+   "inputs": "!exec player:startEvent(3002,5,0,...) on each client, then Enter",
+   "reference": "Menu lists Shadow Lord phantom gem and Celestial Nexus phantom gem, then Never mind. Parameter bits 0, 1, 2 therefore select Shadow Lord, Stellar Fulcrum, Celestial Nexus.",
+   "kuluu": "Same two gems in the same order.",
+   "outcome": "matched (content)",
+   "frames": [
+    "artifacts/survey-c8a2/xg/ref/pg-3002-p5-menu.png",
+    "artifacts/survey-c8a2/xg/kuluu/nat-pg-3002-p5-menu.png"
+   ]
+  },
+  {
+   "id": "shami-trove-crate-chest",
+   "gap": "Shami's Trove: select and open one of three reward chests",
+   "inputs": "setStatus(0) on actors 17784990-92, !zone 246, !pos -57 0 8 twice; reference game_target 159 then Enter; Kuluu /target Shami's Crate then Enter; same for Chest (index 160)",
+   "reference": "Diagnosis of the earlier 'no event': Talk works. Events 452 and 453 have no text or menu; the chest plays an open animation with sparkle, the event ends, and the chest closes again (closed in the frame about 6 s after the Crate opened, and in the Chest frame 18 s after it opened). Control status stays 0 throughout, so the earlier probes saw nothing.",
+   "kuluu": "Talk starts and ends normally (event_dialog closes with ScriptEnded for 452 and 453). The chest plays the same open animation with sparkle. The lid then stays open for the rest of the visit (still open 60 s later; the Crate was still open when the Chest was tested).",
+   "outcome": "open animation matched; chest never closes in Kuluu: different, needs-fix kuluu-next-8lvn",
+   "frames": [
+    "artifacts/survey-c8a2/xg/ref/sh-crate-3.png",
+    "artifacts/survey-c8a2/xg/kuluu/nat-crate-4.png",
+    "artifacts/survey-c8a2/xg/ref/sh-chest-2.png",
+    "artifacts/survey-c8a2/xg/ref/sh-chest-3.png",
+    "artifacts/survey-c8a2/xg/kuluu/nat-chest-2.png",
+    "artifacts/survey-c8a2/xg/kuluu/nat-chest-3.png"
+   ]
+  },
+  {
+   "id": "overlay-fixtures-not-rerun",
+   "gap": "Smithy Moogle, Curator Moogle, Explorer Moogle, Michaela, Abyssea campaign, Ballista, Trust, RoE",
+   "inputs": "not run",
+   "reference": "not run",
+   "kuluu": "not run",
+   "outcome": "unverified; time (70 min) went to the Phantom Gems and Shami's Trove diagnosis, startup contention and the host-capacity wait. See gap_states for the next route of each.",
+   "frames": []
+  }
+ ],
+ "proposed_rows": [
+  {
+   "family": "content",
+   "scenario": "Phantom Gems Box (Trisvain 17723820) event 3002 with parameter bits 0 and 1: gem list and Yes/No confirmation default (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.25",
+   "evidence": "artifacts/survey-c8a2/xg (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build (kuluu-503c-t1 debug binary), --menu-profile baseline; server xi-survey image 73e01519; 2026-12-01 survey-c8a2-xg; ref pg-3002-p3-menu.png, pg-p3-sel1.png; kuluu nat-pg-p3-menu.png, nat-pg-p3-sel1.png",
+   "reason": "Both clients list Shadow Lord and Stellar Fulcrum then Never mind, ask 'Receive the Shadow Lord phantom gem?' and default to No. Panel placement is the known event-query layout row (yxn4.10). Parameters are arbitrary trial values; eligibility and award are not staged.",
+   "identity": "november",
+   "reason_class": "matched"
+  },
+  {
+   "family": "content",
+   "scenario": "Phantom Gems Box event 3002 with parameter bits 0 and 2 lists Shadow Lord and Celestial Nexus (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.25",
+   "evidence": "artifacts/survey-c8a2/xg (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build (kuluu-503c-t1 debug binary), --menu-profile baseline; server xi-survey image 73e01519; 2026-12-01 survey-c8a2-xg; ref pg-3002-p5-menu.png; kuluu nat-pg-3002-p5-menu.png",
+   "reason": "Same two gems in the same order in both clients.",
+   "identity": "november",
+   "reason_class": "matched"
+  },
+  {
+   "family": "content",
+   "scenario": "Shami's Trove Crate (452) and Chest (453) Talk: chest-open animation, no dialogue, event ends (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.30",
+   "evidence": "artifacts/survey-c8a2/xg (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build (kuluu-503c-t1 debug binary), --menu-profile baseline; server xi-survey image 73e01519; 2026-12-01 survey-c8a2-xg; ref sh-crate-3.png, sh-chest-2.png; kuluu nat-crate-4.png, nat-chest-2.png; Kuluu log event_dialog ScriptEnded",
+   "reason": "Both clients open the chest with sparkle on Talk and end the event without text.",
+   "identity": "november",
+   "reason_class": "matched"
+  },
+  {
+   "family": "content",
+   "scenario": "Shami's Trove chest closes again after its open animation (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-8lvn",
+   "evidence": "artifacts/survey-c8a2/xg (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build (kuluu-503c-t1 debug binary), --menu-profile baseline; server xi-survey image 73e01519; 2026-12-01 survey-c8a2-xg; ref sh-chest-3.png, sh-crate-3.png; kuluu nat-chest-3.png",
+   "reason": "The reference chest is closed again within about 12 s. Kuluu keeps the lid open for the rest of the visit.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  }
+ ],
+ "gap_states": {
+  "Phantom Gems Box: daily eligible selection and claim": {
+   "state": "scored 2026-12-01",
+   "scorecard_rows": [
+    "content: Phantom Gems Box (Trisvain 17723820) event 3002 with parameter bits 0 and 1: gem list and Yes/No confirmation default (synthetic provider)",
+    "content: Phantom Gems Box event 3002 with parameter bits 0 and 2 lists Shadow Lord and Celestial Nexus (synthetic provider)"
+   ]
+  },
+  "Shami's Trove: select and open one of three reward chests": {
+   "state": "scored 2026-12-01",
+   "scorecard_rows": [
+    "content: Shami's Trove Crate (452) and Chest (453) Talk: chest-open animation, no dialogue, event ends (synthetic provider)",
+    "content: Shami's Trove chest closes again after its open animation (synthetic provider)"
+   ]
+  },
+  "Smithy Moogle: reforge a Mog Bonanza weapon with Moogle Iris": "open (not re-run; rows from batches 1-3 stand. Next: use '!exec player:startEvent(1057 or 1058, params)' with non-zero parameters decoded from the event block, which needs no actor script and avoids Talk delivery; then pair eligibility branches)",
+  "Curator Moogle: inspect requirements and trade for seasonal items": "open (not re-run; rows stand. Next: same !exec route for event 1061 with item-table parameters)",
+  "Explorer Moogle: claim a Mog Tablet finder reward": "open (not re-run. Next: !exec startEvent(10111, p0, p1, p2) with the award parameters; award text constants 14372-14378)",
+  "Chocobo Racing: combine same-type race trophies into one display": "open (not run. Next: !exec player:startEvent(404 or 405, item parameters) in zone 70 once the trophy parameter layout is read from ROM4/0/75.DAT)",
+  "Abyssea campaign chest: first claim and repeat refusal": "open (not run; the Port Jeuno session was spent on Shami's Trove. Next: !exec startEvent(362..364, params) in Port Jeuno; Quest[8][160]Prog is already deleted so the 324 zone-in event will fire again, expect about 60 s in the reference)",
+  "Ballista/Conflict match: Petra, Gate Breach, chevrons and results": "open (not run; packets ballista-0x0e6-mode2-scoreboard and mode3-rook are staged. Next: inject on both clients with the Kuluu 0x0E6 decoder absent noted)",
+  "Trust Ascension: Faith Points, Celestite registration, type equipment and slot expansion": "open (not run; packet trust-ascension-points-0x08e is staged; pinned reading of the unlock is still needed)",
+  "Records of Eminence: automatically accepted development objectives": "open (not run; packet roe-activelog-0x111-slots-43-62 is staged; Kuluu has no 0x111 decode)"
+ },
+ "capacity_attempt_2": {
+  "date": "2026-12-01",
+  "result": "blocked: scripts/run-reference.py waited 905 s at the host capacity gate and refused (load 13-23 on 8 CPUs, limit 12; other survey workers running). No client launched, no gap run. Gate not bypassed. Stack was staged and stopped, database kept, leases released.",
+  "log": "artifacts/survey-c8a2/xg/ref-launch2.log",
+  "next": "Rerun the remaining gaps in zone groups when load is below 12: Metalworks 237 (Smithy 1057, Curator 1061 via !exec player:startEvent with non-zero params), Ru'Lude 243 (Explorer 10111), Chocobo Circuit 70 (Michaela 404/405), Port Jeuno 246 (Abyssea 362-364), then packets 0x0E6, 0x08E, 0x111."
+ }
+}

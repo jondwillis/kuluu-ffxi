@@ -1,3 +1,5 @@
+mod weighted;
+
 use bevy::platform::time::Instant;
 use std::sync::OnceLock;
 
@@ -10,6 +12,7 @@ use ffxi_dat::particle_gen::{
 };
 use ffxi_dat::sprite_sheet::ParticleSpriteSheet;
 
+#[cfg(test)]
 use crate::camera::OperatorCamera;
 use crate::components::InGameEntity;
 use crate::dat_d3m::{decoded_sky_texture_to_image, decoded_texture_to_image};
@@ -20,6 +23,7 @@ use crate::mesh_link::{LinkedMesh, ZoneMeshLink, ZoneMeshLookup};
 use crate::scheduler_runtime::{
     assets_holding, ActionAssets, GlobalEffectDir, MmbSpriteMesh, SchedulerStageEvent, ROUTINE_FPS,
 };
+use crate::weather::ZoneViewCamera;
 use ffxi_dat::scheduler::{StageKind, NO_LOCAL_DIR};
 
 // The per-particle TEXTUREFACTOR (F) rides the TANGENT slot: Bevy's material pipeline only
@@ -564,6 +568,11 @@ struct ChildDraw {
 // A generator's keyframe channels, resolved against the DAT's keyframe chunks at spawn.
 #[derive(Clone, Default)]
 struct GeneratorTracks {
+    weights: [Option<KeyFrameTrack>; ffxi_dat::particle_gen::WEIGHTED_MESH_WEIGHTS],
+    point_path: Option<(
+        std::sync::Arc<ffxi_dat::vehicle::Spline>,
+        Option<KeyFrameTrack>,
+    )>,
     // sec2 0x24..0x26 rotation tracks, armed per axis by sec3 0x12..0x14: each frame the
     // sample at life progress replaces that rotation axis outright.
     rotation: [Option<KeyFrameTrack>; 3],
@@ -606,6 +615,19 @@ impl GeneratorTracks {
     ) -> Self {
         let resolve = |id: Option<[u8; 4]>| keyframe(assets, global, def_dir, id);
         GeneratorTracks {
+            weights: std::array::from_fn(|i| {
+                def.weight_updaters[i]
+                    .then(|| resolve(def.weighted_mesh_weight_tracks[i]))
+                    .flatten()
+            }),
+            point_path: def.point_list_position.and_then(|(track, path)| {
+                let key = (def_dir, path);
+                let spline = assets
+                    .point_lists
+                    .get(&key)
+                    .or_else(|| global.and_then(|tier| tier.point_lists.get(&key)))?;
+                Some((spline.clone(), resolve(Some(track))))
+            }),
             rotation: def.rotation_tracks.map(resolve),
             scale_x: resolve(def.scale_x_track),
             scale_y: resolve(def.scale_y_track),
@@ -1064,6 +1086,7 @@ pub const NO_DAT_ORDER: usize = 0;
 
 #[derive(Clone, Copy)]
 pub struct ZoneGeneratorOptions {
+    pub directory: [u8; 4],
     pub camera_relative: bool,
     // The generator chunk's byte offset in the zone DAT (element_sort.rs tie-break).
     pub dat_offset: usize,
@@ -1077,6 +1100,7 @@ pub struct ZoneGeneratorOptions {
 impl Default for ZoneGeneratorOptions {
     fn default() -> Self {
         Self {
+            directory: NO_LOCAL_DIR,
             camera_relative: false,
             dat_offset: NO_DAT_ORDER,
             weather_container: false,
@@ -1233,7 +1257,7 @@ pub struct AttachQueries<'w, 's> {
     xf: Query<'w, 's, &'static Transform>,
     children: Query<'w, 's, &'static Children>,
     render: Query<'w, 's, &'static FfxiRenderActor>,
-    cam: Query<'w, 's, &'static GlobalTransform, With<OperatorCamera>>,
+    cam: Query<'w, 's, &'static GlobalTransform, With<ZoneViewCamera>>,
     gate: crate::effect_filter::EffectGate<'w, 's>,
 }
 
@@ -2663,8 +2687,11 @@ fn spawn_zone_generator(
     let undither = opts.resolve_alpha_dither;
     let (template, sprite_frames, tex, draw_path) = match link {
         Some(link) => linked_zone_mesh(link, images, undither)?,
-        None => resolve_zone_mesh(assets, &def, images, undither)
-            .or_else(|| global.and_then(|g| resolve_zone_mesh(g, &def, images, undither)))?,
+        None => {
+            resolve_zone_mesh(assets, opts.directory, &def, images, undither).or_else(|| {
+                global.and_then(|g| resolve_zone_mesh(g, opts.directory, &def, images, undither))
+            })?
+        }
     };
     let mat = mats.add(FfxiParticleMaterial::for_def(
         &def,
@@ -2709,7 +2736,7 @@ fn spawn_zone_generator(
         child_factories,
         ..LiveGenerator::new(
             def,
-            GeneratorTracks::resolve(&def, NO_LOCAL_DIR, assets, global),
+            GeneratorTracks::resolve(&def, opts.directory, assets, global),
             template,
             sprite_frames,
             draw_path,
@@ -4325,7 +4352,7 @@ pub struct RebuildTrace {
 pub fn sync_particle_meshes(
     cam: Query<
         (&GlobalTransform, Option<&bevy::camera::primitives::Frustum>),
-        With<OperatorCamera>,
+        With<ZoneViewCamera>,
     >,
     q_mesh_xf: Query<&GlobalTransform, With<Mesh3d>>,
     mut q_vis: Query<(&mut Visibility, Option<&HaloSuppressed>), With<Mesh3d>>,
@@ -4690,6 +4717,16 @@ fn expected_factor_alpha(raw: f32) -> f32 {
 
 fn track_position(g: &LiveGenerator, p: &Particle, progress: f32) -> Vec3 {
     let mut local = p.pos;
+    if let Some((path, track)) = &g.tracks.point_path {
+        let t = if g.def.point_list_updater {
+            track
+                .as_ref()
+                .map_or(progress, |curve| curve.sample(progress))
+        } else {
+            0.0
+        };
+        local += Vec3::from_array(path.sample(t)) * g.vel_basis;
+    }
     for (axis, track) in [
         &g.tracks.position_x,
         &g.tracks.position_y,
@@ -4780,6 +4817,7 @@ struct ParticleKey {
     rotation: [i32; 3],
     // A batched element's age: its sub-particles move with it while the element stays put.
     cloud_age: Option<i32>,
+    weights: Option<[i32; ffxi_dat::particle_gen::WEIGHTED_MESH_WEIGHTS]>,
 }
 
 fn quantized(v: f32, quantum: f32) -> i32 {
@@ -4831,6 +4869,8 @@ fn mesh_key(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock) -> MeshK
                 let m = draw_distance_alpha(g, &draw, world, cam.pos);
                 ParticleKey {
                     world: draw.world.to_array().map(spatial),
+                    weights: weighted::weights(g, particle_progress(p), clock.day_fraction)
+                        .map(|values| values.map(spatial)),
                     flipbook_frame: draw.flipbook_frame,
                     scale: [spatial(draw.scale.x), spatial(draw.scale.y)],
                     scale_z: draw.tod_scale_z.map(spatial),
@@ -5035,6 +5075,7 @@ fn rebuild_mesh(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock, mesh
             continue;
         }
         draw.factor_alpha *= m;
+        let weights = weighted::weights(g, particle_progress(p), clock.day_fraction);
         let tpl = flipbook_template(g, draw.flipbook_frame);
 
         // research/xim Particle.kt applyMovementOrientation — a Movement billboard keeps its world
@@ -5049,7 +5090,12 @@ fn rebuild_mesh(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock, mesh
         } else if g.orientation.is_some() {
             particle_rotation(p)
         } else if movement_bb {
-            let mut vel_dat = (g.frame_rot * p.vel) * g.vel_basis;
+            let mut velocity = g.frame_rot * p.vel;
+            if g.def.point_list_updater && g.tracks.point_path.is_some() {
+                let previous = ((p.age_frames - 1.0) / p.life_frames).max(0.0);
+                velocity += draw.world - track_position(g, p, previous);
+            }
+            let mut vel_dat = velocity * g.vel_basis;
             if g.def.billboard == ParticleBillboard::MovementHorizontal {
                 vel_dat.y = 0.0;
             }
@@ -5111,6 +5157,13 @@ fn rebuild_mesh(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock, mesh
                 .zip(&tpl.colors)
                 .enumerate()
             {
+                let (tp, normal) = match weights.as_ref() {
+                    Some(weights) => {
+                        let (pos, normal) = weighted::vertex(&g.sprite_frames, weights, i);
+                        (pos, Some(normal))
+                    }
+                    None => (*tp, tpl.normals.get(i).copied()),
+                };
                 // A YZ sprite turns its face normal, local x, to the view axis.
                 let local = if yz_sprite {
                     Vec3::new(
@@ -5124,8 +5177,8 @@ fn rebuild_mesh(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock, mesh
                 let oriented = orient(local);
                 positions.push((centre + oriented).to_array());
                 uvs.push([uv[0] + g.tex_translate.x, uv[1] + g.tex_translate.y]);
-                let color = match tpl.normals.get(i).filter(|_| g.def.lit) {
-                    Some(&n) => {
+                let color = match normal.filter(|_| g.def.lit) {
+                    Some(n) => {
                         let world_n = g.entity_world.affine().transform_vector3(orient(n));
                         clock
                             .element_light
@@ -5213,6 +5266,7 @@ fn sprite_template(d3m: &ffxi_dat::d3m::D3m) -> Option<SpriteTemplate> {
 // Port Windurst "rivsea"); the MMB/SpriteSheet texture resolves by internal name.
 fn resolve_zone_mesh(
     assets: &ActionAssets,
+    directory: [u8; 4],
     def: &ParticleGeneratorDef,
     images: &mut Assets<Image>,
     undither: bool,
@@ -5227,7 +5281,7 @@ fn resolve_zone_mesh(
     // `crate::mesh_link` does not cover; celestial generators always use it.
     // The caller retries against the global tier itself.
     if let Some((template, frames, tex)) =
-        resolve_mesh(assets, None, NO_LOCAL_DIR, def, images, undither)
+        resolve_mesh(assets, None, directory, def, images, undither)
     {
         // A textureless D3m submesh (the Bastok tunnel `ligh` lamp fixtures) takes the
         // ZeroOneTSS one-stage table; on the textured chain it would sample a null texture.
@@ -5346,8 +5400,25 @@ fn resolve_mesh(
     // texture absent from this tier resolves against the global effect dir: i900 in 120.DAT
     // binds asi1, which exists only under syst/effe of 0.DAT.
     let tiers = [Some(assets), global];
-    // research/xim ParticleGeneratorSettings.kt LinkedDataType: WeightedMesh(0x1D) resolves like
-    // StaticMesh; the draw path is identical.
+    if def.mesh_kind == ParticleMeshKind::WeightedMesh {
+        if let Some(mesh) = tiers
+            .into_iter()
+            .flatten()
+            .find_map(|a| a.weighted_meshes.get(&(local_dir, def.mesh_id)))
+        {
+            let frames = weighted::templates(mesh);
+            let texture = tiers.into_iter().flatten().find_map(|a| {
+                a.images_by_qualified_name
+                    .get(&mesh.texture)
+                    .or_else(|| a.images_by_name.get(&mesh.texture.1))
+            });
+            return Some((
+                frames.first()?.clone(),
+                frames,
+                texture.map(|tex| images.add(to_image(tex, undither))),
+            ));
+        }
+    }
     match def.mesh_kind {
         ParticleMeshKind::StaticMesh | ParticleMeshKind::WeightedMesh => {
             let d3m = tiers
@@ -5622,6 +5693,8 @@ mod tests {
             position_x_track: None,
             position_y_track: None,
             position_z_track: None,
+            weight_flags: [0; ffxi_dat::particle_gen::WEIGHTED_MESH_WEIGHTS],
+            weight_updaters: [false; ffxi_dat::particle_gen::WEIGHTED_MESH_WEIGHTS],
             weighted_mesh_weight_tracks: [None; ffxi_dat::particle_gen::WEIGHTED_MESH_WEIGHTS],
             tod_volume_track: None,
             haze_offset: None,
@@ -5650,6 +5723,7 @@ mod tests {
             batching_setup: false,
             parent_tex_coord: false,
             point_list_position: None,
+            point_list_updater: false,
             velocity_y_track: None,
             specular_rot_x_track: None,
             specular_color_g_track: None,
@@ -9559,8 +9633,14 @@ mod tests {
             .get(name)
             .expect("the zone DAT declares the generator");
         let mut images = Assets::<Image>::default();
-        let (template, sprite_frames, _, draw_path) =
-            resolve_zone_mesh(assets, &def, &mut images, false).expect("its linked mesh resolves");
+        let (template, sprite_frames, _, draw_path) = resolve_zone_mesh(
+            assets,
+            assets.particle_def_dirs[name],
+            &def,
+            &mut images,
+            false,
+        )
+        .expect("its linked mesh resolves");
         let mut g = celestial(def);
         g.solid_mesh = is_solid_mesh(&template);
         g.template = template;
@@ -9570,6 +9650,36 @@ mod tests {
         g.actor_local = false;
         g.vel_basis = ZONE_VEL_BASIS;
         g
+    }
+
+    #[test]
+    fn roster_falcons_follow_their_authored_point_lists() {
+        let Some(assets) = retail_assets(83935) else {
+            return;
+        };
+        for (name, route) in [(b"tobi", b"lin1"), (b"tob1", b"line"), (b"tob2", b"lin2")] {
+            let mut g = zone_generator(&assets, name);
+            assert_eq!(g.def.point_list_position, Some(([0; 4], *route)));
+            assert!(g.def.point_list_updater);
+            assert_eq!(g.sprite_frames.len(), 2);
+            g.tracks = GeneratorTracks::resolve(&g.def, *b"tobi", &assets, None);
+            let open = weighted::weights(&g, 0.01, 0.0).unwrap();
+            let folded = weighted::weights(&g, 0.5 / 30.0, 0.0).unwrap();
+            assert!(g.template.positions.iter().enumerate().any(|(i, _)| {
+                let a = weighted::vertex(&g.sprite_frames, &open, i).0;
+                let b = weighted::vertex(&g.sprite_frames, &folded, i).0;
+                a.distance(b) > 0.25
+            }));
+            let path = &assets.point_lists[&(*b"tobi", *route)];
+            let p = &g.particles[0];
+            let start = track_position(&g, p, 0.0);
+            let middle = track_position(&g, p, 0.5);
+            let expected = (Vec3::from_array(path.sample(0.5))
+                - Vec3::from_array(path.sample(0.0)))
+                * g.vel_basis;
+            assert!(expected.length() > 10.0);
+            assert!((middle - start - expected).length() < 0.001);
+        }
     }
 
     // The shipped zone DATs put two unrelated kinds of mesh behind a Camera generator. ROM 210's
@@ -9663,8 +9773,8 @@ mod tests {
         assert_eq!(def.blend, ffxi_dat::particle_gen::ParticleBlend::Additive);
 
         let mut images = Assets::<Image>::default();
-        let (_, _, tex, path) =
-            resolve_zone_mesh(&assets, &def, &mut images, false).expect("dn00 resolves");
+        let (_, _, tex, path) = resolve_zone_mesh(&assets, NO_LOCAL_DIR, &def, &mut images, false)
+            .expect("dn00 resolves");
         assert_eq!(path, D3mDrawPath::MmbUntextured);
         assert!(tex.is_none(), "dn00 carries no texture name");
         let material = FfxiParticleMaterial::for_def(&def, tex, 0, path);
@@ -10468,8 +10578,9 @@ mod tests {
 
         let alpha = |undither: bool| {
             let mut images = Assets::<Image>::default();
-            let (_, _, tex, _) = resolve_zone_mesh(&assets, &def, &mut images, undither)
-                .expect("the moon mesh resolves");
+            let (_, _, tex, _) =
+                resolve_zone_mesh(&assets, NO_LOCAL_DIR, &def, &mut images, undither)
+                    .expect("the moon mesh resolves");
             let handle = tex.expect("the moon mesh links a texture");
             image_alpha(&images, &handle)
         };

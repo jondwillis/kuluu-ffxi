@@ -34,6 +34,15 @@ pub const REAL_SECS_PER_VANA_MINUTE: f32 = 2.4;
 #[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
 pub struct WeatherTransitionSet;
 
+/// A scene scheduler can select weather by DAT name or supply a single lighting record directly.
+#[derive(Resource, Clone, Copy, PartialEq)]
+pub struct SceneWeather {
+    pub scene: [u8; 4],
+    pub target: Option<WeatherTypeId>,
+    pub duration_ticks: u16,
+    pub lighting: Option<ffxi_dat::weather::WeatherRecord>,
+}
+
 /// One weather with a share of the sky: when its fade started and how long it lasts.
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct Source {
@@ -202,7 +211,30 @@ pub fn track_weather_transition(
     scene_state: Res<crate::snapshot::SceneState>,
     zone_weather: Res<crate::weather::ZoneWeather>,
     mut transition: ResMut<WeatherTransition>,
+    authored: Option<Res<SceneWeather>>,
+    mut previous_scene: Local<Option<[u8; 4]>>,
 ) {
+    if let Some(authored) = authored {
+        if *previous_scene != Some(authored.scene) {
+            transition.snap(
+                authored
+                    .target
+                    .unwrap_or(ffxi_dat::weather::WEATHER_TYPE_FALLBACK),
+            );
+            *previous_scene = Some(authored.scene);
+        }
+        if let Some(target) = authored.target {
+            transition.begin(
+                target,
+                time.elapsed_secs(),
+                f32::from(authored.duration_ticks) / 1500.0,
+            );
+        }
+        transition.advance(time.elapsed_secs());
+        transition.observed = None;
+        return;
+    }
+    *previous_scene = None;
     let zone = crate::snapshot::effective_zone_file_id(&scene_state.snapshot);
     transition.observe(
         zone,

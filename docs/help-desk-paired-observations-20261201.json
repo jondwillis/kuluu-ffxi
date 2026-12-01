@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "session": "survey-d4e1 worker w1 (2026-12-01)",
+  "beads": ["kuluu-next-zdd.105", "kuluu-next-zdd.106", "kuluu-next-zdd.107"],
+  "identities": {
+    "host": "MacBookPro.lan (macOS, Metal)",
+    "game": "30261102_0 (FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb)",
+    "reference": {"pin": "4cb22de", "root": "build/reference-november", "profile": "baseline (scripts/run-reference.py --reference-profile baseline --accept-agreement)", "profile_manifest": "artifacts/survey-d4e1/w1/reference-profile.json", "live_verified": false, "window": "1280x720", "account": "sv3ref1114 / Surveythrr (charid 13)", "control_port": 54361, "empty texture/DAT overrides": true},
+    "kuluu": {"binary": "target/debug/kuluu sha256 c1cb93a11eff382c... (built 2026-12-01 12:56, after a97d8c0c; repo HEAD at capture 962ef27c)", "launch": "scripts/run-client.py minimal-ui, 15 FPS cap (static UI check), hidden window, 2560x1440 physical / 1280x720 logical", "account": "sv3nat1114 / Surveythrn (charid 14)", "key_drive": 9801},
+    "fixture": "Beaucedine Glacier, solo, chars.settings 134217732 (0x08000004: New Adventurer flag set, mentor not unlocked), chars.mentor 0. Unchanged after the trial (reference row re-read: 134217732)."
+  },
+  "frames": "artifacts/survey-d4e1/w1 (r*.png and q*.png reference, k*.png Kuluu; sheet*.png and ksheet*.png contact sheets; pk-*.json xi.packets.last snapshots)",
+  "reference_observations": {
+    "open": "chat '/helpdesk' (menu faqsub). Rows Q&A (dim), Adventuring Primer, Mentor Search, Help Desk, Config, Back. Row help bar: Primer 'Display the adventuring primer.', Mentor Search 'Transferring to the Mentor Search.', Help Desk 'Transferring to the Help Desk.', Config 'Transferring to the Config Menu.'  (r66-r72)",
+    "primer": {
+      "topics": "menu guide00; 6 rows Basics, Growing Your Character, Story Content, Early Content, Intermediate Content, Advanced Content; help bar empty (r11).",
+      "entries": "menu guide01; title row shows the topic name with red left and right arrows; first row selected; 8 rows visible, scrollbar on right; help bar empty (r12).",
+      "title_arrows": "Right steps Basics > Growing Your Character > Story Content; Left steps back; Left from Basics wraps to Advanced Content; Right from Advanced wraps to Basics. Each step resets the cursor to row 1 (r20-r26).",
+      "entry_scroll": "Down past row 8 scrolls the list with the cursor held on the bottom row; Basics has at least 11 rows (Movement ... Communication, Changing Equipment, Forming a Party, Requesting to Join a Party). No row is clipped (r27-r29).",
+      "entry_enter": "Enter opens a full-screen illustrated page (menu mapframe): translucent parchment, banner, summary box 'No player restrictions / No time limit / No level requirements', 'How to Get Started', numbered steps with a screenshot beside text. Movement page shows '1. Analog Controller'. Help bar empty (r13, r30).",
+      "page_viewer_input": "Enter advances to the next screen of the page and wraps to the top after the last (r30,r33,r37). Up, Down, Left, Right, PageDown do not change the page (r14-r16, r31, r34-r36). Escape returns to the entry list, Escape again to topics, again to faqsub (r40-r42).",
+      "page_data": "Page art and text are not in ROM/332/46-49.DAT per the Bead; provenance of the page data still unfound."
+    },
+    "support": {
+      "open": "Help Desk row Enter: header shows 'Downloading data ...' with an empty panel for several seconds (r44), then the four requests plus Return (r46). Cursor sprite is hidden until the first directional key; the first key reveals it on request 1 (r46-r47).",
+      "request_1": "'Have you read the list of prohibited behavior in the PlayOnline user agreement?' Yes, I have. / No. Please elaborate. / Go back. / Return. (r48). 'No. Please elaborate.' opens a scrolling text page (GMs handle violations...) with two answers 'Yes, this is a violation ... GM to mediate.' and 'No, this does not require GM attention.' plus Go back, Return (r53).",
+      "request_2": "'What kind of problem are you experiencing?' My character is stuck. / I am unable to log out or shut down. / Someone is blocking my way. / Other. / Go back. / Return. First answer opens text page ('First, a GM may be restricting your movement...') with 'I am stuck and need to get out.' / 'My movement is not being restricted by a GM.' / Go back (q2-question, q2-answer-no).",
+      "request_3": "'Please describe the problem.' scrolling list: How do you trade items and money? / How do I complete this quest? / My character started kneeling. / My character won't run anymore. / My chat is stuck in Tell or Party mode / How do I form a party? / How do I attack a monster? / How do I sort my items? / Why does my text come out as \"????\"? ... (q3-question).",
+      "request_4": "'Unfortunately, the FINAL FANTASY XI Help Desk cannot answer technical questions. Please refer to Service & Support...' with 'I can't type lowercase letters.' / 'I have a problem connecting.' / 'Text input is slower than usual.' / Go back. / Return. (q4-question).",
+      "escape_and_return": "Escape on a question or answer page moves the cursor to Return rather than popping a level (r50, r54). Enter on Return leaves the whole support tree to the Help Desk menu (faqsub) in one step, with help bar 'Transferring to the Help Desk.' (r55). A second Escape closes to the world."
+    },
+    "mentor": {
+      "mentor_search": "Enter opens scresult: header 'Search', help bar 'Add condition to search.', one 'Search Results (0)' bar with 'more'. Enter on it opens the Search condition menu on the right: Area, Name, Job, Country, Race, Level, Master Level, Rank, Request, Unity, Friend, Linkshell, Linkshell 2, Guildsa..., Comment (r62, r69). Escape twice returns to Help Desk then world.",
+      "mentor_search_packets": "xi.packets.last diff across the Enter (b-before-mentor vs c-after-mentor): only outbound 0x015 position updates changed. No new c2s or s2c id in 0x000-0x1FF. Any search-server (view/search port) traffic is not visible through xi.packets and remains unobserved.",
+      "config": "Config shows 'Config' title, 'Enable Mentor Status.' dim, 'Disable Mentor Status.' dim (mentor flag not unlocked), 'Cancel New Adventurer Status.' active, and a scrolling notice beginning 'Please note that registering and serving as a mentor ...' (r73). Help bar follows the cursor row.",
+      "cancel_new_adventurer": "Enter opens menu comyn at lower left: 'Once New Adventurer Status has been canceled, it cannot be reinstated. Are you sure you want to cancel?' Yes/No, cursor on No (r80). Enter on the default No returned to Config; chars.settings unchanged and no new c2s id (d,e,f packet snapshots: only 0x015). Yes was not chosen (irreversible); the earlier survey (artifacts/parity-survey-61fc/w11/notes.md) recorded Yes dims the row and sets settings bit 0x04000000."
+    }
+  },
+  "kuluu_observations": {
+    "primer": "Topics list matches rows and order (k10). Entry list shows the topic title with small arrows (k11, k20). Enter on an entry does nothing (k12, k13: no viewer). Left/Right leave the title at Basics (k21-k23). Scrolling reaches rows 9-11 with the cursor row at the lower edge of the panel, partly cut off at the bottom (k24, k25). Help bar blank on lists (as reference).",
+    "support": "Opens at once with no 'Downloading data ...' interstitial and the cursor visible on request 1 (k31). Request 1 opens its question with Yes/No/Go back/Return (k40). Down then Enter on request 2 and Enter on request 3 do nothing (k33, k34). Escape on a question pops to the request list (k41), unlike the reference. Escape on the request list returns to the Help Desk menu (k35).",
+    "mentor": "Mentor Search Enter does nothing (k45). Config capture was not reached (key sequence closed the menu); scorecard already records it inert."
+  },
+  "proposed_row_status": {
+    "Help Desk: Adventuring Primer browser": {"status": "different", "reason_class": "needs-fix", "reason": "Reference opens a full-screen illustrated page viewer on an entry (Enter steps screens, wraps) and Left/Right step topics with wrap; Kuluu entry Enter and title arrows are inert and the lower rows sit at the panel edge."},
+    "Help Desk: support request list": {"status": "different", "reason_class": "needs-fix", "reason": "Reference shows a 'Downloading data' interstitial, hides the cursor until first input, opens requests 2-4 with their own question and answer trees, and moves the cursor to Return on Escape; Return leaves the tree. Kuluu opens at once, requests 2-4 are inert, and Escape pops one level."}
+  },
+  "unresolved": [
+    "Primer page content and layout provenance (DAT source) is not recorded; Kuluu page art needs an owned layout.",
+    "Whether the reference primer page scrolls with a pad stick or mouse wheel is untested; only Enter advances.",
+    "Mentor Search search-server wire traffic is unobserved (xi.packets covers the map connection only).",
+    "Kuluu Config row capture on this build; Yes branch of Cancel New Adventurer not repeated.",
+    "Per-question answer trees below request 1-4 first answers were not walked."
+  ]
+}

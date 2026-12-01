@@ -273,7 +273,7 @@ struct LensFlarePassData {
     uniform: LensFlareUniform,
     texture: Option<AssetId<Image>>,
     sun_dir: Option<Vec3>,
-    // The operator camera's main-world entity — only its primary view carries the flare.
+    // Only the primary zone view carries the flare.
     operator_cam: Option<Entity>,
 }
 
@@ -281,9 +281,9 @@ fn extract_lens_flare(
     mut data: ResMut<LensFlarePassData>,
     sheet: Extract<Res<LensFlareSheet>>,
     frame: Extract<Res<LensFlareFrame>>,
-    operator_cameras: Extract<Query<Entity, With<crate::camera::OperatorCamera>>>,
+    zone_cameras: Extract<Query<Entity, With<crate::weather::ZoneViewCamera>>>,
 ) {
-    data.operator_cam = operator_cameras.iter().next();
+    data.operator_cam = zone_cameras.iter().next();
     data.sun_dir = frame.0;
     data.texture = sheet.texture.as_ref().map(Handle::id);
     let u = &mut data.uniform;
@@ -393,7 +393,7 @@ fn lens_flare_pipeline_descriptor(
 /// in gamma space. The reference blends the quads SRC_ALPHA + ONE into its non-sRGB target, so
 /// each quad adds its stored stage output to the stored frame byte. A Bevy blend would add the
 /// linear values instead and leave the flare several times too faint over a lit sky, so the
-/// pass reads the frame and forms the sum itself. Gated to the operator camera's primary view.
+/// pass reads the frame and forms the sum itself. Gated to the primary zone view.
 #[allow(clippy::too_many_arguments, clippy::type_complexity)]
 fn draw_lens_flare(
     view: ViewQuery<(

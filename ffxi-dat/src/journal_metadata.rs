@@ -4,8 +4,6 @@
 
 use std::path::PathBuf;
 
-use sha2::{Digest, Sha256};
-
 use crate::archive::DatRoot;
 use crate::key_item_text::{
     read_u16_le, read_u32_le, text, ENCRYPTED_FLAG_OFFSET, ENTRY_COUNT_OFFSET, ENTRY_SIZE_OFFSET,
@@ -15,87 +13,27 @@ use crate::key_item_text::{
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct MissionMetadataAsset {
     pub file_id: u32,
-    pub size: usize,
-    pub sha256: &'static str,
 }
 
-/// Exact resource identities from the observed build; unrelated install files are not validated.
+/// Mission metadata resources in group order. The fixed-entry table shape and each row's
+/// column descriptors qualify a resource. Installs may change unread columns, as
+/// HorizonXI 55721 does, without changing progress IDs or titles.
 pub const MISSION_METADATA_ASSETS: [MissionMetadataAsset; 15] = [
-    MissionMetadataAsset {
-        file_id: 55715,
-        size: 15424,
-        sha256: "d2f26bb33f8528478e2e6db247afee66e449cc64fa7affae119e7aeda157af49",
-    },
-    MissionMetadataAsset {
-        file_id: 55716,
-        size: 41024,
-        sha256: "4f03cd324c89240918c7feb21c6d2190f32efa898c473eae4d52fc27929cd699",
-    },
-    MissionMetadataAsset {
-        file_id: 55717,
-        size: 41024,
-        sha256: "187c5fd9059be6cb6a5b7bfe953052d2fe0f1ab42a9942c634de4d948192b6a7",
-    },
-    MissionMetadataAsset {
-        file_id: 55718,
-        size: 41024,
-        sha256: "d9ab534f54e864eb0f104029074c1c8b10da273df9a674ff13eb18d807cec696",
-    },
-    MissionMetadataAsset {
-        file_id: 55719,
-        size: 41664,
-        sha256: "47c973488553ce6d68a4bcf05a9fe8b2be9ef2929e9acb298591191acf0f017b",
-    },
-    MissionMetadataAsset {
-        file_id: 55720,
-        size: 81984,
-        sha256: "f725b68bf5b1ddb27a1385a234e88098d4c2ffb654634d1412df69e4d9c39b52",
-    },
-    MissionMetadataAsset {
-        file_id: 55721,
-        size: 41024,
-        sha256: "213b2e9509b27da4759a81d7568d38e19f43948e636fcd735113a21b2f926895",
-    },
-    MissionMetadataAsset {
-        file_id: 55724,
-        size: 327744,
-        sha256: "eed8be388644cc718c2b6c5ad03724737adb837854174999d159eb591628c528",
-    },
-    MissionMetadataAsset {
-        file_id: 55723,
-        size: 34624,
-        sha256: "6cdcff99fff0b1ea35c71f56942119c27f4a16759287ad5d9ad64a662ee19e7c",
-    },
-    MissionMetadataAsset {
-        file_id: 55738,
-        size: 71744,
-        sha256: "4528b0b3b9d7ff19a0d6cee4648b78a83da32a9d55f6ed452c16ad930139c5ec",
-    },
-    MissionMetadataAsset {
-        file_id: 55741,
-        size: 63424,
-        sha256: "64774a1fdc2f65a752835f20f286d53ff704e319541a0e0846c5b816ca0cdf33",
-    },
-    MissionMetadataAsset {
-        file_id: 55742,
-        size: 30144,
-        sha256: "44c87ae077714a9deac2debd4d657e1db4eec072ea825deb416caf30a678ed8a",
-    },
-    MissionMetadataAsset {
-        file_id: 55735,
-        size: 8384,
-        sha256: "dd48243418e0c03c9a399a7bea0e76efc0dcacba8fa682451965493e05af2663",
-    },
-    MissionMetadataAsset {
-        file_id: 55736,
-        size: 9664,
-        sha256: "b17b9662b0fb75f8e2e2a51ae596dc54c00226178f72416747cda9d8b4f25dce",
-    },
-    MissionMetadataAsset {
-        file_id: 55737,
-        size: 10304,
-        sha256: "95f01627675401b569528d67b838072618d5193fbde4ac69b625fb96196fb3e1",
-    },
+    MissionMetadataAsset { file_id: 55715 },
+    MissionMetadataAsset { file_id: 55716 },
+    MissionMetadataAsset { file_id: 55717 },
+    MissionMetadataAsset { file_id: 55718 },
+    MissionMetadataAsset { file_id: 55719 },
+    MissionMetadataAsset { file_id: 55720 },
+    MissionMetadataAsset { file_id: 55721 },
+    MissionMetadataAsset { file_id: 55724 },
+    MissionMetadataAsset { file_id: 55723 },
+    MissionMetadataAsset { file_id: 55738 },
+    MissionMetadataAsset { file_id: 55741 },
+    MissionMetadataAsset { file_id: 55742 },
+    MissionMetadataAsset { file_id: 55735 },
+    MissionMetadataAsset { file_id: 55736 },
+    MissionMetadataAsset { file_id: 55737 },
 ];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -127,12 +65,6 @@ pub enum JournalMetadataError {
         #[source]
         source: std::io::Error,
     },
-    #[error("mission metadata file ID {file_id} does not match the observed resource (size {size}, SHA256 {sha256})")]
-    WrongResource {
-        file_id: u32,
-        size: usize,
-        sha256: String,
-    },
     #[error("invalid fixed-entry mission d_msg header or row bounds")]
     InvalidTable,
     #[error("invalid mission metadata columns at source row {0}")]
@@ -144,22 +76,6 @@ fn asset(file_id: u32) -> Result<&'static MissionMetadataAsset, JournalMetadataE
         .iter()
         .find(|asset| asset.file_id == file_id)
         .ok_or(JournalMetadataError::UnsupportedTable(file_id))
-}
-
-fn validate_resource(file_id: u32, bytes: &[u8]) -> Result<(), JournalMetadataError> {
-    let expected = asset(file_id)?;
-    let sha256 = Sha256::digest(bytes)
-        .iter()
-        .map(|byte| format!("{byte:02x}"))
-        .collect::<String>();
-    if bytes.len() != expected.size || sha256 != expected.sha256 {
-        return Err(JournalMetadataError::WrongResource {
-            file_id,
-            size: bytes.len(),
-            sha256,
-        });
-    }
-    Ok(())
 }
 
 /// The file ID of mission group `group`. [`MISSION_METADATA_ASSETS`] lists the
@@ -197,21 +113,19 @@ impl MissionMetadataTable {
             .map(|row| row.title.trim_start_matches('_'))
     }
 
-    /// Resolves one resource normally, then verifies its exact observed size and hash before decoding.
+    /// Resolves and decodes one listed resource. The decode checks the table shape.
     pub fn open(root: &DatRoot, file_id: u32) -> Result<Self, JournalMetadataError> {
-        asset(file_id)?;
         let location = root
             .resolve(file_id)
             .map_err(|source| JournalMetadataError::Resolve { file_id, source })?;
         let path = location.path_under(root);
         let bytes =
             std::fs::read(&path).map_err(|source| JournalMetadataError::Read { path, source })?;
-        validate_resource(file_id, &bytes)?;
         parse_mission_metadata(file_id, &bytes)
     }
 }
 
-/// Decodes structure only. Use [`MissionMetadataTable::open`] when resource identity must be verified.
+/// Decodes one listed resource and rejects the whole table on any header or row fault.
 pub fn parse_mission_metadata(
     file_id: u32,
     bytes: &[u8],
@@ -281,6 +195,8 @@ pub fn parse_mission_metadata(
 
 #[cfg(test)]
 mod tests {
+    use sha2::{Digest, Sha256};
+
     use super::*;
 
     const FILE_ID: u32 = 55738;
@@ -381,19 +297,15 @@ mod tests {
     }
 
     #[test]
-    fn rejects_unsupported_resource_and_unverified_bytes() {
+    fn rejects_unsupported_resource() {
         assert!(matches!(
             parse_mission_metadata(55672, &[]),
             Err(JournalMetadataError::UnsupportedTable(55672))
         ));
-        assert!(matches!(
-            validate_resource(FILE_ID, &table(&[(1, "Title")], false)),
-            Err(JournalMetadataError::WrongResource { .. })
-        ));
     }
 
     #[test]
-    fn open_reports_missing_and_wrong_resources_without_empty_success() {
+    fn open_reports_missing_resources_and_admits_any_well_formed_table() {
         let dir = tempfile::tempdir().unwrap();
         let mut vtable = vec![0; FILE_ID as usize + 1];
         vtable[FILE_ID as usize] = 1;
@@ -414,10 +326,16 @@ mod tests {
             table(&[(1, "Synthetic")], false),
         )
         .unwrap();
-        assert!(matches!(
-            MissionMetadataTable::open(&root, FILE_ID),
-            Err(JournalMetadataError::WrongResource { .. })
-        ));
+        let opened = MissionMetadataTable::open(&root, FILE_ID).unwrap();
+        assert_eq!(opened.file_id(), FILE_ID);
+        assert_eq!(
+            opened
+                .rows()
+                .iter()
+                .map(|row| (row.source_row, row.progress_id, row.title.as_str()))
+                .collect::<Vec<_>>(),
+            [(0, 1, "Synthetic")]
+        );
         assert!(matches!(
             MissionMetadataTable::open(&root, 55715),
             Err(JournalMetadataError::Resolve { .. })
@@ -446,6 +364,18 @@ mod tests {
             parse_mission_metadata(FILE_ID, &unterminated),
             Err(JournalMetadataError::InvalidRow(1))
         ));
+    }
+
+    #[test]
+    fn unread_bytes_do_not_change_admission_or_rows() {
+        for encrypted in [false, true] {
+            let bytes = table(&[(7, "First"), (8, "Second")], encrypted);
+            let expected = parse_mission_metadata(FILE_ID, &bytes).unwrap();
+            let mut changed = bytes;
+            // Bytes after the second row's title terminator, like HorizonXI's 55721 description column.
+            changed[HEADER + ENTRY + 80..HEADER + 2 * ENTRY].fill(b'z');
+            assert_eq!(parse_mission_metadata(FILE_ID, &changed).unwrap(), expected);
+        }
     }
 
     #[test]
@@ -481,10 +411,9 @@ mod tests {
                 Ok(table) => tables.push(table),
                 Err(
                     error @ (JournalMetadataError::Resolve { .. }
-                    | JournalMetadataError::Read { .. }
-                    | JournalMetadataError::WrongResource { .. }),
+                    | JournalMetadataError::Read { .. }),
                 ) if !explicit_install => {
-                    eprintln!("SKIP canonical mission resources: default install is not the observed resource set ({error})");
+                    eprintln!("SKIP canonical mission resources: default install lacks a mission resource ({error})");
                     return Ok(None);
                 }
                 Err(error) => return Err(error),
@@ -512,19 +441,22 @@ mod tests {
     }
 
     #[test]
-    fn canonical_preflight_skips_default_mismatches_but_rejects_explicit_ones() {
+    fn canonical_preflight_skips_default_absences_but_rejects_explicit_ones() {
         for failed_asset in MISSION_METADATA_ASSETS {
             for explicit_install in [false, true] {
                 let result = canonical_mission_tables(explicit_install, |file_id| {
                     if file_id == failed_asset.file_id {
-                        validate_resource(file_id, b"unqualified fixture")?;
+                        return Err(JournalMetadataError::Read {
+                            path: PathBuf::from(format!("{file_id}.DAT")),
+                            source: std::io::Error::from(std::io::ErrorKind::NotFound),
+                        });
                     }
                     parse_mission_metadata(file_id, &table(&[(1, "Qualified fixture")], false))
                 });
                 if explicit_install {
                     assert!(
-                        matches!(result, Err(JournalMetadataError::WrongResource { file_id, .. })
-                        if file_id == failed_asset.file_id)
+                        matches!(&result, Err(JournalMetadataError::Read { path, .. })
+                        if path.as_os_str() == format!("{}.DAT", failed_asset.file_id).as_str())
                     );
                 } else {
                     assert!(result.unwrap().is_none());
@@ -561,7 +493,7 @@ mod tests {
             std::env::var_os(crate::archive::DAT_PATH_ENV).is_some(),
             |file_id| MissionMetadataTable::open(&root, file_id),
         )
-        .expect("canonical resources open and match their hashes") else {
+        .expect("canonical resources open and decode") else {
             return;
         };
         let title_hashes = [

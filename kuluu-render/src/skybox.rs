@@ -170,7 +170,7 @@ fn spawn_skybox_sphere(
 #[allow(clippy::type_complexity)]
 fn update_skybox(
     zone_weather: Res<ZoneWeather>,
-    cam_q: Query<&Transform, (With<crate::camera::OperatorCamera>, Without<SkyboxSphere>)>,
+    cam_q: Query<&Transform, (With<crate::weather::ZoneViewCamera>, Without<SkyboxSphere>)>,
     mut sky_q: Query<(&mut Transform, &MeshMaterial3d<SkyboxGradientMaterial>), With<SkyboxSphere>>,
     mut mats: ResMut<Assets<SkyboxGradientMaterial>>,
     mut toasts: MessageWriter<crate::snapshot::ToastEvent>,

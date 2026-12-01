@@ -1,0 +1,401 @@
+{
+ "title": "NPC minigame paired observations: Lucky Roll, Venture Roll and Gobbie Mystery Box (survey-c8a2-xb)",
+ "date": "2026-12-01",
+ "actor": "survey-c8a2-xb",
+ "identities": {
+  "host": "Mac mini JonathaMini8044 (macOS 15.3.1, arm64)",
+  "game": "30261102_0 (FFXiMain.dll d809ebe3..., baseline game install)",
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "dirty": "none (git status clean)",
+   "app_sha256": "6ae8f8fe2e209fee3f9802089ac31a2078362ac32847acd239e15a6e3984a6a0",
+   "profile": "baseline via scripts/run-reference.py --reference-profile baseline --accept-agreement; manifests build/milestone-evidence/launches/baseline-1w2dkdi0 (Rabao, Lower Jeuno) and baseline-m9fwjp2n (Port San d'Oria), live_verified false (generated launch config); 1280x720; control port 54411"
+  },
+  "kuluu": {
+   "main": "22d82199 (survey build lease survey-c8a2, never rebuilt)",
+   "exe": "/Volumes/Kuluu/src/kuluu-503c-t1/target/debug/kuluu",
+   "exe_sha256": "3167e954a066e1dcb41012585bde2f778ca4ad5e129170f1aa3ecf049366a48c",
+   "settings": "scripts/run-client.py --menu-profile baseline --graphics-profile minimal-ui (Reference Minimum, 30 FPS), FFXI_WINDOW_SIZE 1280x720, KULUU_WINDOW_HIDDEN=1, muted; key-drive 127.0.0.1:54511; GM lines typed as '/s !...' through the key-drive"
+  },
+  "server": "xi-trial image sha256:3177d4f6aeff (ghcr.io/landsandboat/server), containers not restarted by this session",
+  "accounts": [
+   "sv2ref1114 (accid 1008) reference, char 11 Surveytwor",
+   "sv2nat1114 (accid 1009) Kuluu, char 12 Surveytwon"
+  ],
+  "leases": [
+   "pair sv2ref1114/sv2nat1114",
+   "reference-port:54411",
+   "kuluu-keydrive:54511",
+   "retrial:npc"
+  ],
+  "scope": "Reference and Kuluu both ran against xi-trial LSB; evidence scores how each client presents the same server events. It does not establish retail rules."
+ },
+ "server_check": {
+  "method": "NPC entities read from /server/data/zones/<zone>/npcs.yaml in xi-trial-map-1 (the npc_list SQL table has no rows for these zones; this image publishes NPCs from YAML). Event scripts read from /server/scripts under the running container, read-only.",
+  "lucky_roll": {
+   "published": "Mileon id 17788987 (Rabao, index 59) and Repat id 17809505 (Norg)",
+   "implemented": "yes: scripts/zones/Rabao/npcs/Mileon.lua and Norg/npcs/Repat.lua (event 100 and 174; 100 gil fee, shared NPC-local tally 150-250 start, Played char var by Vanadiel day, 400 threshold, 10000 gil, rock at 400, cluster at 401-402)",
+   "observed": "Mileon only; Repat shares the script shape and was not run"
+  },
+  "venture_roll": {
+   "published": "three Game Table NPCs in Lower Jeuno: ids 17780925 (index 189), 17780926, 17780927 (npcs.yaml)",
+   "implemented": "no: scripts/zones/Lower_Jeuno/npcs/Game_Table.lua onTrigger is empty ('-- TODO: Implement Venture Roll'); no other Lua file implements a Venture Roll table",
+   "observed": "Both clients show no dialogue, menu or message after Enter on a targeted Game Table (frames vr3-talk2)"
+  },
+  "gobbie_mystery_box": {
+   "published": "Habitox id 17727634 (Port San d'Oria, index 146), Mystrix id 17719641 (Southern San d'Oria), Bountibox id 17735872 (Bastok Mines)",
+   "implemented": "yes for dial spin, held prize, used-dial bits and KEY_TRADE (scripts/globals/gobbie_mystery_box.lua); item-for-tally onTrade and the anniversary item table are TODO",
+   "observed": "Habitox only"
+  }
+ },
+ "fixture": {
+  "before_snapshot": "artifacts/survey-c8a2/xb/fixture/before.sql (all char* tables for chars 11 and 12 incl. chars rows; before-acct.sql for accounts_*)",
+  "staged": [
+   "gil: setgil-style addGil(500) and delGil to 99 through !exec; wins added 10000 gil per play",
+   "Rabao NPC-local tally and RabaoLastWon set with !exec on GetNPCByID(17788987)",
+   "char_vars [LuckyRoll]Played reset per attempt, xbtest, gobbieBoxUsed (1 then 0), gobbieBoxHoldingItem",
+   "chars.timecreated set to 2026-08-01 for both (offline UPDATE), char_points.daily_tally 50, positions set to Rabao, Lower Jeuno and Port San d'Oria",
+   "inventory filled with Bronze Cap 12448 (full bag) and unfilled; key 8973 added to char 11",
+   "Lucky Roll prizes (clusters, rocks) received"
+  ],
+  "restore": "artifacts/survey-c8a2/xb/fixture/restore.sql: per-table DELETE and INSERT for chars 11 and 12 plus UPDATE chars from a temp table. No DELETE FROM chars.",
+  "restore_check": "after restore, all non-chars INSERT rows of the re-dump (after-final.sql) are identical to before.sql (diff 0 lines); chars rows identical apart from the timestamp columns reset by the same UPDATE. Positions 230 and timecreated 2026-10-28 are back."
+ },
+ "cases": [
+  {
+   "id": "lucky-roll-wager",
+   "gap": "content: Lucky Roll: wager, disclose daily tally, resolve threshold bonus and repeat eligibility",
+   "inputs": [
+    "!pos next to Mileon (Rabao 247)",
+    "target Mileon (reference: control target index 59; Kuluu: /target Mileon)",
+    "Enter, Enter, Up, Enter (Luck be a lady tonight), Enter through the roll and total pages"
+   ],
+   "frames": [
+    "artifacts/survey-c8a2/xb/ref/lr1-play.png",
+    "artifacts/survey-c8a2/xb/kuluu/lr1-play.png",
+    "artifacts/survey-c8a2/xb/ref/lr1-next.png",
+    "artifacts/survey-c8a2/xb/kuluu/lr1-next.png",
+    "artifacts/survey-c8a2/xb/ref/lr1-end.png",
+    "artifacts/survey-c8a2/xb/kuluu/lr1-end.png",
+    "artifacts/survey-c8a2/xb/kuluu/lr1-end2.png"
+   ],
+   "reference": "Play shows 'Alright, enough talk, let's get rolling!', then 'You rolled a...N! The running total is now T!'. One more Enter shows the last line and ends the event: 100 gil charged (4889 to 4789) and [LuckyRoll]Played set at once.",
+   "kuluu": "Same lines in the same order, same roll and total format. After the same Enter the last line shows the wait marker and the event is still open: gil still 4884. A second Enter ends it (4784, Played set).",
+   "result": "text matched; event end timing different (kuluu-next-f6s0.27.13.1)"
+  },
+  {
+   "id": "lucky-roll-refusal",
+   "gap": "content: Lucky Roll: wager, disclose daily tally, resolve threshold bonus and repeat eligibility",
+   "fixture": "gil 99, Played reset",
+   "inputs": [
+    "talk, Enter, Up, Enter (Play)"
+   ],
+   "frames": [
+    "artifacts/survey-c8a2/xb/ref/lr3-play.png",
+    "artifacts/survey-c8a2/xb/kuluu/lr3-play.png",
+    "artifacts/survey-c8a2/xb/ref/lr3-next.png",
+    "artifacts/survey-c8a2/xb/kuluu/lr3-next.png"
+   ],
+   "reference": "'One play is 100 gil, but as long as you keep paying, you can keep playing.' and the event ends; no charge.",
+   "kuluu": "Same line, event ends, no charge."
+  },
+  {
+   "id": "lucky-roll-repeat",
+   "gap": "content: Lucky Roll: wager, disclose daily tally, resolve threshold bonus and repeat eligibility",
+   "fixture": "after one play today",
+   "inputs": [
+    "talk again"
+   ],
+   "frames": [
+    "artifacts/survey-c8a2/xb/ref/lr2-repeat.png",
+    "artifacts/survey-c8a2/xb/kuluu/lr2-repeat.png"
+   ],
+   "reference": "'I'm sorry, but that's it for today's game of Lucky Roll. Come by tomorrow, and maybe Lady Luck will be waiting for you!' with no menu.",
+   "kuluu": "Same line, no menu. The next Vanadiel day was not reached."
+  },
+  {
+   "id": "lucky-roll-threshold",
+   "gap": "content: Lucky Roll: wager, disclose daily tally, resolve threshold bonus and repeat eligibility",
+   "fixture": "NPC tally set to 399 then 396 with !exec, RabaoLastWon 0, Played 0, gil +500 per attempt (rolls are random: 17 reference and Kuluu attempts in total, each pair of totals recorded below)",
+   "inputs": [
+    "Play and Enter through every page"
+   ],
+   "frames": [
+    "artifacts/survey-c8a2/xb/ref/lr4a-6.png",
+    "artifacts/survey-c8a2/xb/kuluu/lr4a-6.png",
+    "artifacts/survey-c8a2/xb/ref/lr4a-8.png",
+    "artifacts/survey-c8a2/xb/kuluu/lr4a-8.png",
+    "artifacts/survey-c8a2/xb/ref/lr5a-8.png",
+    "artifacts/survey-c8a2/xb/ref/lr6r3-8.png",
+    "artifacts/survey-c8a2/xb/kuluu/lr7k-exact-b.png",
+    "artifacts/survey-c8a2/xb/ref/lr5c-8.png",
+    "artifacts/survey-c8a2/xb/kuluu/lr6k1-5.png",
+    "artifacts/survey-c8a2/xb/kuluu/lr6k1-6.png"
+   ],
+   "reference": "total 403: 'Congratulations! Lady Luck has smiled on you today! Here's your 10000 gil!' then 'Obtained 10000 gil.' only. Total 402: same, then 'And for bringing the total so close to 400, here is your extra prize!' and 'Obtained: Light cluster.'. Total 400: 'And because your roll put the running total at exactly 400, you receive a bonus prize!' and 'Obtained: Translucent rock.'. Total 398: 'I'm sorry, but that's it for today's game of Lucky Roll...', event ends, 100 gil spent.",
+   "kuluu": "total 402: same congratulation, 'Obtained 10000 gil.', same close-prize line and 'Obtained: Ice cluster.'. Total 400: same congratulation and exact-bonus line; the bag was full (30/30 for char 12), so it shows 'You cannot obtain the white rock. Come back after sorting your inventory.' instead of the receipt. Total 398: same last line, but with the wait marker (see lucky-roll-wager). The 403+ gil-only branch was not captured on Kuluu; the 402 frame shows the same congratulation line.",
+   "result": "threshold messages matched; rock receipt on Kuluu not shown because of the full-bag fixture"
+  },
+  {
+   "id": "venture-roll-table",
+   "gap": "content: Venture Roll: read the rules and join or leave a table with its area-specific entry fee",
+   "fixture": "both chars next to Game Table 189 in Lower Jeuno",
+   "inputs": [
+    "target Game Table (reference control target 189; Kuluu /target Game Table)",
+    "Enter twice"
+   ],
+   "frames": [
+    "artifacts/survey-c8a2/xb/ref/vr3-talk2.png",
+    "artifacts/survey-c8a2/xb/kuluu/vr3-talk2.png"
+   ],
+   "reference": "no event, no text (the second Enter retargets another NPC)",
+   "kuluu": "no event, no text",
+   "result": "server gives no table event; nothing to score for rules, join, leave, fee, double up, hold fast, bust or payout"
+  },
+  {
+   "id": "gobbie-spin",
+   "gap": "npc: Gobbie Mystery Box: confirm a spin, collect a prize and reclaim a held prize",
+   "fixture": "timecreated 2026-08-01, daily_tally 50, free bag slots, no gobbie vars; Habitox 146",
+   "inputs": [
+    "talk, Enter, Enter, Enter (dial list), Down, Enter (Dial 1)"
+   ],
+   "frames": [
+    "artifacts/survey-c8a2/xb/ref/gb2-menu.png",
+    "artifacts/survey-c8a2/xb/kuluu/gb2-menu.png",
+    "artifacts/survey-c8a2/xb/ref/gb3-dials.png",
+    "artifacts/survey-c8a2/xb/kuluu/gb3-dials.png",
+    "artifacts/survey-c8a2/xb/ref/gb4-list.png",
+    "artifacts/survey-c8a2/xb/kuluu/gb4-list.png",
+    "artifacts/survey-c8a2/xb/ref/gb7-spin2.png",
+    "artifacts/survey-c8a2/xb/kuluu/gb7-spin2.png"
+   ],
+   "reference": "menu 'Whatcha gonna do? (50 tally)' with Open the box and profit!, Listen to the explanation., Peek at some possibilities.; dial list 'So, what dial ya gonna pick? (50 tally)'; Dial 1 prints the spin song lines then 'Oooh, looks at what popped out! ...' and 'Obtained: Garutear.'; list reappears with 40 tally.",
+   "kuluu": "same menu, list and spin lines; 'Obtained: Clump of Joyous Green's moss.'; list with 40 tally; server tally 40 for both. The reference menu shows a scroll bar that Kuluu does not. Prizes are random draws. Chest and Habitox motion was not sampled.",
+   "result": "matched on text, tally and receipt"
+  },
+  {
+   "id": "gobbie-used-dial",
+   "gap": "npc: Gobbie Mystery Box: limited-time and daily dial availability",
+   "fixture": "char var gobbieBoxUsed = 1 (Special dial used), tally 50",
+   "inputs": [
+    "open the box, scroll to the bottom row",
+    "Enter on it"
+   ],
+   "frames": [
+    "artifacts/survey-c8a2/xb/ref/gc6-down6.png",
+    "artifacts/survey-c8a2/xb/kuluu/gc6-down6.png",
+    "artifacts/survey-c8a2/xb/ref/gc7-pick.png",
+    "artifacts/survey-c8a2/xb/kuluu/gc7-pick.png"
+   ],
+   "reference": "last row 'Special dial: 50 tally (already opened).'; picking it prints 'So ya be wantin' the special dial?' and 'Whoawhoawhoa! Get yer grubby hands offa that! I's already opened one fer ya today! Haul that keister outta here and come back t'morrow.' and the event ends.",
+   "kuluu": "last row 'Special dial: 50 tally{Choice:0} [/ (alrea...' with the literal marker; picking it prints the same refusal and the event ends.",
+   "result": "label different (kuluu-next-f6s0.27.14.1); refusal matched. Daily tally rollover and campaign dials were not reached."
+  },
+  {
+   "id": "gobbie-held-prize",
+   "gap": "npc: Gobbie Mystery Box: confirm a spin, collect a prize and reclaim a held prize",
+   "fixture": "bag full (char 11 40/40 and char 12 30/30 using Bronze Cap 12448), tally 50, gobbieBoxUsed 0",
+   "inputs": [
+    "spin Dial 1",
+    "talk again with the bag still full",
+    "free slots with !exec delItem",
+    "talk again"
+   ],
+   "frames": [
+    "artifacts/survey-c8a2/xb/ref/gd8-after.png",
+    "artifacts/survey-c8a2/xb/kuluu/gd8-after.png",
+    "artifacts/survey-c8a2/xb/ref/ge2.png",
+    "artifacts/survey-c8a2/xb/kuluu/ge2.png",
+    "artifacts/survey-c8a2/xb/ref/ge3.png",
+    "artifacts/survey-c8a2/xb/kuluu/ge3.png",
+    "artifacts/survey-c8a2/xb/ref/gg3.png",
+    "artifacts/survey-c8a2/xb/kuluu/gg3.png"
+   ],
+   "reference": "after the spin 'You cannot obtain the item. Come back after sorting your inventory.' and the event ends; talk again: 'Ya thought I threw yer prize away?! Prepostamarous! I's just tucked it away for safekeepin' is all.' plus the same cannot-obtain lines; with free slots the next talk gives 'Obtained: Handful of horn arrowheads.' and clears gobbieBoxHoldingItem.",
+   "kuluu": "same lines and the same end of event; reclaim gives 'Obtained: Chunk of dark ore.' and clears gobbieBoxHoldingItem. Prizes are random.",
+   "result": "matched"
+  },
+  {
+   "id": "gobbie-key-trade",
+   "gap": "npc: Gobbie Mystery Box: trade items for tally and redeem a dial key",
+   "fixture": "key item 8973 staged on char 11 with !exec addItem (char 12 bag was full)",
+   "inputs": [
+    "attempted to reach the Items menu trade route on the reference"
+   ],
+   "frames": [],
+   "reference": "not completed: the target switched to a door while opening the menu, and no trade was made",
+   "kuluu": "not attempted",
+   "result": "not observed; next route in gap_states"
+  }
+ ],
+ "proposed_rows": [
+  {
+   "family": "npc",
+   "scenario": "Lucky Roll: Play with under 100 gil is refused with the fee line",
+   "status": "matched",
+   "evidence": "artifacts/survey-c8a2/xb/ref/lr3-next.png; artifacts/survey-c8a2/xb/kuluu/lr3-next.png",
+   "reason": "With 99 gil both show 'One play is 100 gil, but as long as you keep paying, you can keep playing.', end the event and charge nothing. Rabao Mileon only.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.13"
+  },
+  {
+   "family": "npc",
+   "scenario": "Lucky Roll: Play states the roll and the shared running total",
+   "status": "matched",
+   "evidence": "artifacts/survey-c8a2/xb/ref/lr1-next.png; artifacts/survey-c8a2/xb/kuluu/lr1-next.png",
+   "reason": "Both show the get-rolling line, then 'You rolled a...N!' and 'The running total is now T!' in the same order and format. Rolls and totals are random draws on a total shared by every player.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.13"
+  },
+  {
+   "family": "npc",
+   "scenario": "Lucky Roll: the event ends on its last line and charges 100 gil at once",
+   "status": "different",
+   "evidence": "artifacts/survey-c8a2/xb/ref/lr1-end.png; artifacts/survey-c8a2/xb/kuluu/lr1-end.png; artifacts/survey-c8a2/xb/kuluu/lr1-end2.png",
+   "reason": "The reference shows the last line without a wait marker and ends the event at once: 100 gil charged and the daily flag set. Kuluu shows the last line with the wait marker and sends the event end after a second Enter, so the charge lands one key press later.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.13.1",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "npc",
+   "scenario": "Lucky Roll: a total of 400 or more pays 10000 gil with the congratulation line",
+   "status": "matched",
+   "evidence": "artifacts/survey-c8a2/xb/ref/lr4a-6.png; artifacts/survey-c8a2/xb/kuluu/lr4a-6.png",
+   "reason": "Both show 'Congratulations! Lady Luck has smiled on you today! Here's your 10000 gil!' and 'Obtained 10000 gil.' for a winning total (reference 403, Kuluu 402).",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.13"
+  },
+  {
+   "family": "npc",
+   "scenario": "Lucky Roll: a total of 401 or 402 adds a cluster prize with its own line",
+   "status": "matched",
+   "evidence": "artifacts/survey-c8a2/xb/ref/lr5a-8.png; artifacts/survey-c8a2/xb/kuluu/lr4a-8.png",
+   "reason": "Both show 'And for bringing the total so close to 400, here is your extra prize!' and an 'Obtained: ... cluster.' line. The cluster is a random draw.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.13"
+  },
+  {
+   "family": "npc",
+   "scenario": "Lucky Roll: a total of exactly 400 announces the bonus prize",
+   "status": "matched",
+   "evidence": "artifacts/survey-c8a2/xb/ref/lr6r3-8.png; artifacts/survey-c8a2/xb/kuluu/lr7k-exact-b.png",
+   "reason": "Both show 'And because your roll put the running total at exactly 400, you receive a bonus prize!'. The reference then shows 'Obtained: Translucent rock.'. Kuluu shows the full-bag line because its bag was full, so item receipt for this branch is covered by the cluster row only.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.13"
+  },
+  {
+   "family": "npc",
+   "scenario": "Lucky Roll: a total under 400 ends with the come-back-tomorrow line",
+   "status": "matched",
+   "evidence": "artifacts/survey-c8a2/xb/ref/lr5c-8.png; artifacts/survey-c8a2/xb/kuluu/lr6k1-6.png",
+   "reason": "Both show the same 'I'm sorry, but that's it for today's game of Lucky Roll...' line after a losing roll. The wait marker difference is scored in the event-end row.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.13"
+  },
+  {
+   "family": "npc",
+   "scenario": "Lucky Roll: a second visit on the same day gets the come-back-tomorrow line",
+   "status": "matched",
+   "evidence": "artifacts/survey-c8a2/xb/ref/lr2-repeat.png; artifacts/survey-c8a2/xb/kuluu/lr2-repeat.png",
+   "reason": "Both show the same line with no menu after a play today. The next Vanadiel day was not reached.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.13"
+  },
+  {
+   "family": "npc",
+   "scenario": "Gobbie Mystery Box: Dial 1 spends 10 tally, announces the prize and shows its receipt",
+   "status": "matched",
+   "evidence": "artifacts/survey-c8a2/xb/ref/gb7-spin2.png; artifacts/survey-c8a2/xb/kuluu/gb7-spin2.png",
+   "reason": "Both show the same spin lines, an 'Obtained:' line and the list again with 40 tally. Prizes are random. Chest and Habitox motion was not sampled.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.14.2"
+  },
+  {
+   "family": "npc",
+   "scenario": "Gobbie Mystery Box: a full bag at prize time ends the event with the cannot-obtain line",
+   "status": "matched",
+   "evidence": "artifacts/survey-c8a2/xb/ref/gd8-after.png; artifacts/survey-c8a2/xb/kuluu/gd8-after.png",
+   "reason": "Both show 'You cannot obtain the item. Come back after sorting your inventory.' after the spin and end the event; the server holds the prize.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.14.2"
+  },
+  {
+   "family": "npc",
+   "scenario": "Gobbie Mystery Box: talking again with a held prize and a full bag repeats the safekeeping line",
+   "status": "matched",
+   "evidence": "artifacts/survey-c8a2/xb/ref/ge2.png; artifacts/survey-c8a2/xb/kuluu/ge2.png; artifacts/survey-c8a2/xb/ref/ge3.png; artifacts/survey-c8a2/xb/kuluu/ge3.png",
+   "reason": "Both show 'Ya thought I threw yer prize away?! ...' and the cannot-obtain lines and end the event.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.14.2"
+  },
+  {
+   "family": "npc",
+   "scenario": "Gobbie Mystery Box: talking again with a free slot hands over the held prize",
+   "status": "matched",
+   "evidence": "artifacts/survey-c8a2/xb/ref/gg3.png; artifacts/survey-c8a2/xb/kuluu/gg3.png",
+   "reason": "Both give the held item with an 'Obtained:' line and clear the hold.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.14.2"
+  },
+  {
+   "family": "npc",
+   "scenario": "Habitox's used Special dial label reads already opened",
+   "status": "different",
+   "evidence": "artifacts/survey-c8a2/xb/ref/gc6-down6.png; artifacts/survey-c8a2/xb/kuluu/gc6-down6.png",
+   "reason": "The reference ends the label 'Special dial: 50 tally (already opened).'. Kuluu shows the literal {Choice:0} marker and both alternatives.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.14.1",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "npc",
+   "scenario": "Gobbie Mystery Box: choosing a used Special dial refuses with the come-back-tomorrow line",
+   "status": "matched",
+   "evidence": "artifacts/survey-c8a2/xb/ref/gc7-pick.png; artifacts/survey-c8a2/xb/kuluu/gc7-pick.png",
+   "reason": "Both show the same refusal text and end the event.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.14.2"
+  }
+ ],
+ "gap_states": {
+  "Lucky Roll: wager, disclose daily tally, resolve threshold bonus and repeat eligibility": {
+   "state": "scored 2026-12-01",
+   "scorecard_rows": [
+    "npc: Lucky Roll: Play with under 100 gil is refused with the fee line",
+    "npc: Lucky Roll: Play states the roll and the shared running total",
+    "npc: Lucky Roll: the event ends on its last line and charges 100 gil at once",
+    "npc: Lucky Roll: a total of 400 or more pays 10000 gil with the congratulation line",
+    "npc: Lucky Roll: a total of 401 or 402 adds a cluster prize with its own line",
+    "npc: Lucky Roll: a total of exactly 400 announces the bonus prize",
+    "npc: Lucky Roll: a total under 400 ends with the come-back-tomorrow line",
+    "npc: Lucky Roll: a second visit on the same day gets the come-back-tomorrow line"
+   ]
+  },
+  "Venture Roll: read the rules and join or leave a table with its area-specific entry fee": "open (xi-trial publishes three Lower Jeuno Game Table NPCs but Game_Table.lua onTrigger is an empty TODO; both clients show nothing after Enter on the table, vr3-talk2; next route: synthetic provider event overlay on Game_Table (docs/synthetic-provider.md, registry gap already listed as event-overlay) replaying the original rules and table events from Lower Jeuno fid 6665 messages 9606 and 9626-9629; event ids still to be read from the pinned DAT; the synthetic server was not started)",
+  "Venture Roll: double up, hold fast, bust and collect the table payout": "open (same unimplemented Game_Table; turn ownership is multiplayer server state, so the synthetic provider needs a scripted two-participant table simulation or a recorded event-and-packet replay; not producible from one event; observation vr3-talk2 shows no response in either client)",
+  "Gobbie Mystery Box: trade items for tally and redeem a dial key": "open (key 8973 can be staged with !additem and KEY_TRADE is implemented in gobbie_mystery_box.lua, but the Items-menu trade route on the NPC was not completed on either client; item-for-tally onTrade is a TODO with no LSB provider, so that half needs a synthetic provider event overlay; tracked in kuluu-next-f6s0.27.14.2)",
+  "Gobbie Mystery Box: confirm a spin, collect a prize and reclaim a held prize": {
+   "state": "scored 2026-12-01",
+   "scorecard_rows": [
+    "npc: Gobbie Mystery Box: Dial 1 spends 10 tally, announces the prize and shows its receipt",
+    "npc: Gobbie Mystery Box: a full bag at prize time ends the event with the cannot-obtain line",
+    "npc: Gobbie Mystery Box: talking again with a held prize and a full bag repeats the safekeeping line",
+    "npc: Gobbie Mystery Box: talking again with a free slot hands over the held prize"
+   ]
+  },
+  "Gobbie Mystery Box: limited-time and daily dial availability": "open (used-dial bit paired: label different via kuluu-next-f6s0.27.14.1, refusal matched; daily tally rollover needs a server-clock lease and campaign or anniversary dials need an identified active campaign; tracked in kuluu-next-f6s0.27.14.2)"
+ },
+ "beads": {
+  "created": [
+   "kuluu-next-f6s0.27.13.1 (needs-fix: last-line event end)",
+   "kuluu-next-f6s0.27.14.1 (needs-fix: already-opened Special dial label)",
+   "kuluu-next-f6s0.27.14.2 (tracking: key trade, tally exchange, daily rollover, campaign dials)"
+  ],
+  "commented": [
+   "kuluu-next-f6s0.27.13",
+   "kuluu-next-f6s0.27.14 (held by survey-uncharted95; rows go to its new children)"
+  ]
+ },
+ "cleanup": "Both clients stopped by PID; leases released; chars 11 and 12 restored (see fixture.restore_check). Cited frames kept under artifacts/survey-c8a2/xb/."
+}

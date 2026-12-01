@@ -30,13 +30,30 @@ use bevy::render::render_resource::{
 };
 use bevy::shader::ShaderRef;
 
-use crate::camera::OperatorCamera;
 use crate::components::{IsSelf, WorldEntity};
 use crate::dat_mzb::MzbCollisionGeometry;
 use crate::ffxi_actor_render::FfxiActorMeshChild;
 use crate::scene::BakedActor;
 use crate::sun_moon::{IsMoon, IsSun};
 use crate::weather::ZoneDirectionalLighting;
+use crate::weather::ZoneViewCamera;
+
+#[derive(Component, Clone, Copy, Default, PartialEq, Eq)]
+pub enum RosterShadow {
+    #[default]
+    Blob,
+    Silhouette,
+}
+
+impl RosterShadow {
+    pub fn for_slot(slot: usize) -> Self {
+        if slot == 0 {
+            Self::Silhouette
+        } else {
+            Self::Blob
+        }
+    }
+}
 
 /// Render layer that holds only the player's own actor meshes, for the silhouette camera.
 pub const CHARACTER_SHADOW_LAYER: usize = 5;
@@ -470,7 +487,7 @@ fn load_shadow_assets(
         .spawn((
             Camera3d::default(),
             Camera {
-                order: -2,
+                order: -3,
                 is_active: false,
                 clear_color: ClearColorConfig::Custom(Color::NONE),
                 ..default()
@@ -516,15 +533,18 @@ fn tag_silhouette_meshes(
     meshes: Query<(Entity, Option<&RenderLayers>), With<FfxiActorMeshChild>>,
     parents: Query<&ChildOf>,
     selves: Query<(), (With<BakedActor>, With<IsSelf>)>,
+    roster: Query<&RosterShadow>,
     self_worlds: Query<&WorldEntity, (With<BakedActor>, With<IsSelf>)>,
     mounts: Query<(Entity, &WorldEntity), (With<BakedActor>, Without<IsSelf>)>,
 ) {
     let silhouette_layers = RenderLayers::from_layers(&[0, CHARACTER_SHADOW_LAYER]);
     let mount = self_mount_actor(&self_worlds, &mounts);
     for (entity, layers) in &meshes {
-        let is_self = parents
-            .iter_ancestors(entity)
-            .any(|a| selves.contains(a) || Some(a) == mount);
+        let is_self = parents.iter_ancestors(entity).any(|a| {
+            selves.contains(a)
+                || Some(a) == mount
+                || roster.get(a).ok() == Some(&RosterShadow::Silhouette)
+        });
         let tagged =
             layers.is_some_and(|l| l.intersects(&RenderLayers::layer(CHARACTER_SHADOW_LAYER)));
         if is_self && !tagged {
@@ -577,16 +597,17 @@ fn update_character_shadows(
         (&DirectionalLight, &GlobalTransform, Has<IsSun>),
         Or<(With<IsSun>, With<IsMoon>)>,
     >,
-    eye: Query<&GlobalTransform, With<OperatorCamera>>,
+    eye: Query<(&GlobalTransform, Has<crate::camera::OperatorCamera>), With<ZoneViewCamera>>,
     mut actors: Query<
         (
             Entity,
             &GlobalTransform,
             &InheritedVisibility,
             Has<IsSelf>,
+            Option<&RosterShadow>,
             Option<&mut ShadowLight>,
         ),
-        With<BakedActor>,
+        Or<(With<BakedActor>, With<RosterShadow>)>,
     >,
     actor_meshes: Query<
         (Entity, &Aabb, &GlobalTransform, &InheritedVisibility),
@@ -603,8 +624,13 @@ fn update_character_shadows(
     };
     // Sun casting replaces this shadow only while its enhancement plugin owns it.
     let owners = crate::graphics::enhanced::EnhancedGraphicsOwners::of(owners.as_deref());
-    let enabled = !settings.is_some_and(|s| owners.character_shadow_cast(&s));
-    let (Some(geom), Ok(eye)) = (geom.filter(|_| enabled), eye.single()) else {
+    let eye = eye.single().ok().filter(|(_, operator)| {
+        !operator
+            || !settings
+                .as_ref()
+                .is_some_and(|s| owners.character_shadow_cast(s))
+    });
+    let (Some(geom), Some((eye, _))) = (geom, eye) else {
         set_shown(&mut visibility, entities, false, false);
         if let Ok((mut camera, _)) = cameras.get_mut(entities.camera) {
             if camera.is_active {
@@ -648,7 +674,7 @@ fn update_character_shadows(
     let mut blob = ShadowMeshData::default();
     let mut silhouette = ShadowMeshData::default();
     let mut silhouette_view = None;
-    for (entity, transform, shown, is_self, shadow_light) in &mut actors {
+    for (entity, transform, shown, is_self, roster, shadow_light) in &mut actors {
         let Some(&(mut min, mut max)) = bounds.get(&entity) else {
             continue;
         };
@@ -673,7 +699,7 @@ fn update_character_shadows(
             }
         };
         let extent = light_view_extent(min, max, dir).max(MIN_MSS);
-        if is_self {
+        if is_self || roster == Some(&RosterShadow::Silhouette) {
             let span = SILHOUETTE_SPAN_PER_MSS * extent;
             let camera =
                 Transform::from_translation(feet + dir * SILHOUETTE_DISTANCE_PER_MSS * extent)
@@ -812,6 +838,24 @@ mod tests {
     }
 
     #[test]
+    fn only_the_designated_roster_actor_casts_the_silhouette() {
+        use bevy::ecs::system::RunSystemOnce;
+        let mut world = World::new();
+        let slots = [7, 2, 0];
+        let meshes = slots.map(|slot| {
+            let actor = world.spawn(RosterShadow::for_slot(slot)).id();
+            world.spawn((FfxiActorMeshChild, ChildOf(actor))).id()
+        });
+        world.run_system_once(tag_silhouette_meshes).unwrap();
+        for (slot, mesh) in slots.into_iter().zip(meshes) {
+            let tagged = world.get::<RenderLayers>(mesh).is_some_and(|layers| {
+                layers.intersects(&RenderLayers::layer(CHARACTER_SHADOW_LAYER))
+            });
+            assert_eq!(tagged, slot == 0);
+        }
+    }
+
+    #[test]
     fn the_enhanced_shadow_map_owner_hides_the_baseline_shadow() {
         use bevy::ecs::system::RunSystemOnce;
         let mut world = World::new();
@@ -823,7 +867,7 @@ mod tests {
             ..default()
         });
         world.insert_resource(crate::graphics::enhanced::EnhancedGraphicsOwners::all());
-        world.spawn((OperatorCamera, GlobalTransform::default()));
+        world.spawn((crate::camera::OperatorCamera, GlobalTransform::default()));
         let blob = world.spawn(Visibility::Inherited).id();
         let silhouette = world.spawn(Visibility::Inherited).id();
         let camera = world.spawn((Camera::default(), Transform::default())).id();

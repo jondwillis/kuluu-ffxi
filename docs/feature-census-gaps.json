@@ -1127,7 +1127,7 @@
    "owner_bead": "kuluu-next-f6s0.32.4",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "lobby-roster",
     "reachable_on_xi_trial": "yes for local slot round-trip (client-local settings on disposable characters); server backup unknown — LSB lobby has no evident settings-storage handler.",
@@ -1138,7 +1138,16 @@
     "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "open (reference Save to Slot A fails with 'Unable to save settings file.' until the PlayOnlineViewer folder layout the save needs is staged; <game>/../PlayOnlineViewer/pub alone was not enough; next route: trace the save's file opens, stage that folder, re-run Save/Load; server slot has no LSB handler)"
    },
-   "evidence": "Covering candidate lobby: Character list: Settings Management Load / Save affordances is missing/needs-fix and records only the affordances, not backup/restore operations; not an alias."
+   "evidence": "Covering candidate lobby: Character list: Settings Management Load / Save affordances is missing/needs-fix and records only the affordances, not backup/restore operations; not an alias. | survey-d4e1 2026-12-01 reconcile: Seven matched paired rows (docs/lobby-session-paired-observations-20261128.json case settings-management) cover local save, load, empty slot, reset and server-slot refusal. A real server round trip is unobserved in both clients (LSB has no storage handler); per-category portable data is the separate gap 'restore portable character data ...'.",
+   "scorecard_rows": [
+    "lobby: Settings Management: File Slot picker (Server, Slot A-D) with per-slot help",
+    "lobby: Settings Management: save to a local slot with the named Yes/No prompt and 'Settings file saved.'",
+    "lobby: Settings Management: load a local slot into another character ('Settings file read.')",
+    "lobby: Settings Management: load from an empty slot shows 'Unable to load settings file. File not found.'",
+    "lobby: Settings Management: reset chord Shift+Alt+Ctrl+D prompt (default No, Escape ignored) and 'Settings file deleted.'",
+    "lobby: Settings Management: Server slot save without server storage shows 'Unable to save settings file.'",
+    "lobby: Settings Management: Load restores Config option values and macro files on another character"
+   ]
   },
   {
    "family": "content",
@@ -1895,7 +1904,8 @@
     "provider": "synthetic-provider (fixture group-solicit-no-reason0)",
     "client_contract": "Per XiPackets 0x00DE (RecvGroupSolicitNo), s2c 0x0DE Reason 0/1/2/>=4 zeroes the client's pending SolicitActIndex, UniqueNo and SolicitKind; Reason 3 is not documented as a reset. The pinned system-message table ROM/27/76.DAT has no expiry line (party entries are 11, 12, 21, 23, 36, 235-238, 324), and a scan of ROM DATs for 'nvitation' found none (first hit per file only). Retail expiry text and which side sees it are unverified; the 90 s figure comes from the Square Enix support FAQ.",
     "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01_wz": "stays open: no expiry line or icon change at 270 s on either client (case invitation_timeout_and_decline); needs a provider that sends the expiry packet (docs/two-client-social-paired-observations-20261201.json)"
+    "survey_2026_12_01_wz": "stays open: no expiry line or icon change at 270 s on either client (case invitation_timeout_and_decline); needs a provider that sends the expiry packet (docs/two-client-social-paired-observations-20261201.json)",
+    "survey_2026_12_01": "open (0x0DE reasons 0, 1, 2, 3 and 4 all keep the invite in both clients; reason 3 paired 2026-12-01 in both roles as 'party: GROUP_SOLICIT_NO (0x0DE) reason 3 keeps the pending invite in both roles (synthetic provider)'. The 90 s expiry itself and its text cannot come from this server; next step: a provider that sends the retail expiry notification, which the reference never emits on 0x0DE)"
    }
   },
   {
@@ -3371,7 +3381,7 @@
    "owner_bead": "kuluu-next-gw6l",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "excluded 2026-12-01",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "partly: /server/sql/accounts_friends.sql and xi_map friend strings exist; retail friend requests may involve the account service",
@@ -3382,7 +3392,8 @@
     "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01_wz": "stays open: no add control or friend service without PlayOnline (case friend_list) (docs/two-client-social-paired-observations-20261201.json)"
    },
-   "evidence": "Friend List rows (To List empty state, Messages header, Online Stat. chooser) are missing/needs-fix; adding a friend is not covered."
+   "evidence": "Friend List rows (To List empty state, Messages header, Online Stat. chooser) are missing/needs-fix; adding a friend is not covered. | docs/two-client-social-paired-observations-20261201.json case friend_list.",
+   "reason": "Split by survey-d4e1. Add a friend and the request prompt are PlayOnline services: the pinned reference Friend List menu has only To List, Messages and Online Stat., with no add control, and no local server provides the service. The online state part is scored as the separate gap 'Friend List: online state chooser and empty To List'."
   },
   {
    "family": "communication",
@@ -3486,7 +3497,8 @@
     "kuluu_state": "partial",
     "provider": "no-provider",
     "client_contract": "Bits 11/12 of word2; flags originate from retail server; client suppression unobserved.",
-    "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open (controls matched for shout; incoming tell format differs, row 'chat: Incoming tell format' kuluu-next-iaz9; reference SIGBUS on Attr 0x0C/0xFC/0xFE filed as kuluu-next-axig, so the spam marker is still unknown and the Config spam rows were not toggled. Next: resolve kuluu-next-axig, then inject the marker with the spam rows ON and OFF in both clients)"
    },
    "evidence": "Rows 'Config page Chat Filters opens with reference fields' (matched) and the Chat Filters list rows (missing/needs-fix) cover fields only."
   },
@@ -3561,7 +3573,7 @@
    "owner_bead": "kuluu-next-vxne.14",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "yes: third-party combat needs two characters",
@@ -3571,7 +3583,11 @@
     "client_contract": "No new static fact beyond the Bead.",
     "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "Row 'config: Font Colors > For Others > HP/MP others lose recolors the player's outgoing melee hit' (matched) covers one mapping."
+   "evidence": "docs/config-client-local-paired-observations-20261201.json",
+   "scorecard_rows": [
+    "config: Config > Font Colors: For Self and For Others Beneficial effects rows recolor 'gains the effect of' lines by actor (modes 101 and 111)",
+    "config: Font Colors defaults: 'No effect on' self line is white and the other player's line is pale yellow"
+   ]
   },
   {
    "family": "config",
@@ -3590,7 +3606,8 @@
     "kuluu_state": "absent: field only (global.rs)",
     "provider": "client-local",
     "client_contract": "The Bead already holds the strongest evidence: guard mode 0 and a dictionary handle. Nothing stronger is available statically.",
-    "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open: both clients show the words unmasked with the filter ON; the reference host DicFilter is a stub, so no retail masking can be observed. Next: original-binary route (kuluu-next-vxne.9.4)."
    },
    "evidence": "Row 'Config page Global opens with reference fields' covers fields only. A local retail Viewer vulgar2.dic was found and hashed; its version and successful reference loading remain unqualified. See kuluu-next-vxne.9.4. An isolated dictionary-present/absent trace supports successful vulgar2.dic loading, but the pinned reference host implements DicFilter as a stub, so it cannot establish original filtering behavior. An identified original-binary or independent observable route remains required. See kuluu-next-vxne.9.4. Read-only binary research identified the retail Viewer module and shifted original dictionary slots; their processing code exists, but no filtered-string result or client ON/OFF routing is established. See kuluu-next-vxne.9.4. Isolated emulation of identified retail Viewer slots with the hashed dictionary showed case-insensitive masking for one controlled term and unchanged controls, including a null-handle case. This is function-level evidence only; client ON/OFF routing and parity remain open. See kuluu-next-vxne.9.4 and artifacts/survey-unch94-filter. Original November client wrapper and option callback were identified; controlled emulation shows filtering is invoked only for stored mode zero with a non-null dictionary handle. Visible ON/OFF mapping and affected chat directions remain unverified. See kuluu-next-vxne.9.4. Normal reference Config ON → OFF → ON mapped to original guard mode 0 → 1 → 0 and dictionary handle present → null → present in isolated read-only memory checks. The host filter remains a stub, so visible masking and chat directions are still unverified. See kuluu-next-vxne.9.4. In the stubbed host, local /echo made no filter-slot call; self-tell made one with ON, none OFF and one after ON restored. A self-tell combines sending and receiving, so direction is unresolved. Controlled original-code emulation additionally tested punctuation, spacing, repeated words and full-width cases. See kuluu-next-vxne.9.4."
   },
@@ -3665,7 +3682,8 @@
     "client_contract": "Option 67 takes levels 0..5. They map to 4:3, 15:9, 15:10, 16:9, 16:10 and 5:4 (table 0x103504a0, clamped at 5). The applier recomputes only the 3D projection aspect, scene+0x2f0 = h/(w*k) (0x10002e80 -> 0x100153a0); the window and UI are untouched.",
     "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "decision": "2026-11-29 user decision: pair against a reference host variant that leaves the projection aspect to the game (kuluu-next-vxne.6.7).",
-    "trial_pass": "2026-11-30 untouched: Skipped per brief: needs the aspect-off reference variant (kuluu-next-vxne.6.7)."
+    "trial_pass": "2026-11-30 untouched: Skipped per brief: needs the aspect-off reference variant (kuluu-next-vxne.6.7).",
+    "survey_2026_12_01": "open: blocked on the aspect-off reference host variant (kuluu-next-vxne.6.7, user decision 2026-11-29); the pinned host overwrites scene+0x2f0. Next: build that variant, then capture one scene at each of the six values in both clients."
    },
    "evidence": "blocker: the reference host default --aspect auto overrides the scene aspect and the baseline launcher does not pass --aspect off. Neither client changed at 1280x720. Needs a reference launch with --aspect off."
   },
@@ -3687,7 +3705,8 @@
     "provider": "client-local",
     "client_contract": "Inference only: the keyboard appears on gamepad entry, Compact is greyed (per Bead).",
     "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "trial_pass": "2026-11-30 untouched: Gamepad text-entry branch needs a pad in both clients; the pinned reference has no virtual gamepad API (patched build required)."
+    "trial_pass": "2026-11-30 untouched: Gamepad text-entry branch needs a pad in both clients; the pinned reference has no virtual gamepad API (patched build required).",
+    "survey_2026_12_01": "open: needs a gamepad text-entry in both clients; the pinned reference has no gamepad command (gamepad_state 'no command'). Next: run on the patched reference (host patch 128034859 docs/control-gamepad.md) with --controller-trial-seed, attach the virtual pad, open Edit Comment under each Software Keyboard value, and use Kuluu key-drive gamepad connect."
    },
    "evidence": "Keyboard branch classified: 'config: Config > Misc. 4: Software Keyboard Compact cannot be applied with a keyboard; Full shows no keyboard during keyboard chat entry' (different/needs-fix). Missing: the gamepad text-entry branch, where the software keyboard appears."
   },
@@ -3709,7 +3728,7 @@
     "provider": "reachable",
     "client_contract": "Party Icon Display is option 194, ON=1. It is read by the party-list draw routine 0x10229950, which also checks Icon Type (option 0x99 bit 2), and by a slash handler at 0x1007eae0. Timer Display is option 195. The 2026-11-29 paired trial in the Bead shows a lower-left selected-member status panel that toggles with the option.",
     "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "stays open: not attempted (docs/social-leftovers-paired-observations-20261201.json)"
+    "survey_2026_12_01": "open: ON re-trial shows the reference lower-left member panel and no Kuluu panel (existing row, kuluu-next-vxne.31). OFF not re-captured this session."
    },
    "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case party-icon-display: toggle lines matched; the visible ON/OFF effect was not located in the reference frames although xi.game.party_icons holds member effect ids. Paired direct Config ON/OFF/ON observation and Kuluu missing panel recorded in kuluu-next-vxne.20; expiry and target switching remain open.",
    "scorecard_rows": [
@@ -3735,7 +3754,7 @@
     "client_contract": "No new static fact.",
     "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "trial_pass": "2026-11-30 partial: Status icons under Type 1 (no status effect available to Shadecheck), peer effects, Kuluu target marker under Type 1.",
-    "survey_2026_12_01": "stay open: self status icon strip scored as a row (Type 1 and 2 identical in both clients); Kuluu target marker under Type 1 and peer effects unobserved (docs/config-command-leftovers-paired-observations-20261201.json)"
+    "survey_2026_12_01": "open: not repeated; see earlier 20261201 doc for the scored status strip. Target marker and peer effects need a mob or AoE fixture."
    },
    "evidence": "Magic and Abilities lists classified: 'config: Config > Misc.: Icon Type 1 replaces Magic and Abilities list icons with generic icons' (different/needs-fix, kuluu-next-vxne.27). Missing: Items list, status icons and target marker under Type 1 were not captured. Paired sampled item, self-effect and NPC target setting effects match; peer effects and unsampled menus remain open. See kuluu-next-vxne.9.2.1. Peer Haste comparison is blocked by the existing missing member-effect panel; receipt remains unqualified. See kuluu-next-vxne.9.2.1 and .31.",
    "scorecard_rows": [
@@ -3806,7 +3825,7 @@
     "provider": "client-local",
     "client_contract": "With ON, two target-colour paths set render-state bits 0x600 on the targeted actor's model when the target colour is not the default 0xe0d04040. A third consumer, 0x1008f360, adds a position effect for category-2 actors. This fits the observed brighter active subtarget (static plus the prior observation; model-highlight reading is inference).",
     "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "stay open: Config help line reads 'Display a visual effect on targets effected by the target, subtarget, and area of effect cursors.' Hard-target frames on a wandering mob were not separable; needs a subtarget or area-of-effect cast on a mob (staged mob must stay in view) (docs/config-command-leftovers-paired-observations-20261201.json)"
+    "survey_2026_12_01": "open: not attempted (needs a subtarget or AoE cast on a mob; the trial DB has no field mobs)."
    },
    "evidence": "For self Cure <stpc>, the pinned reference visibly brightened the active subtarget with Target Expressions ON and not OFF; the blue subtarget remained. Kuluu captures suggest no brightness toggle, but binary source identity, reference live FX and temporal sampling remain unqualified. See kuluu-next-vxne.23.1 for captures and next check. NPC and monster target cases remain open."
   },
@@ -3827,7 +3846,8 @@
     "kuluu_state": "partial: config_pages/term_filter.rs exists (TermFilterPlugin)",
     "provider": "client-local",
     "client_contract": "Inference: the client masks names and chat from its dictionary. The Bead places this key in Misc. 2, so the gap's 'Misc. 4' label looks wrong.",
-    "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "partial: help lines and default scored as a matched row; the filtering effect needs a prohibited.txt the reference can find. Tried five locations; none found. Next: identify the guest base path (trace or control Lua) then pair a chat line with a test term. See kuluu-next-vxne.9.3 comment."
    },
    "evidence": "Not run: the retrial:config lease was held by survey-8409-c for this whole session, and session time ran out after the social cases."
   },
@@ -3848,7 +3868,8 @@
     "kuluu_state": "absent: Switch::FurnishingCameraCollision stored (client_options.rs); camera.rs has no furnishing collider",
     "provider": "reachable",
     "client_contract": "With ON, the camera collision routine 0x1016c7a0 adds a furnishing-geometry test and clamp after the zone-grid test, when the housing manager exists. With OFF it skips only that test, so room walls still collide. A slash handler at 0x1007e9b0 toggles the same bit (static).",
-    "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open: blocked, Kuluu cannot place or list furniture; next route in case furniture-camera-collision."
    },
    "evidence": "not run: retrial:config was held by survey-8409-m during this session. Resume: furnished Mog House (reference Layout), toggle the option on both and frame the camera into furniture."
   },
@@ -3871,7 +3892,7 @@
     "client_contract": "The throttle is frame-count based, so it scales with host FPS. Each actor has a phase slot 0..3 (+0x9fc) that staggers updates. Some actors are exempt: vfunc tests +0x34c/+0x358 and helper 0x10084370 (static; exempt set unresolved).",
     "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "trial_pass": "2026-11-30 untouched: Cadence trace (120 consecutive frames per setting on walking actors) not run (budget). The reference fixture shows the slider at Max.",
-    "survey_2026_12_01": "stay open: not attempted this session (needs a 120-frame cadence trace per setting) (docs/config-command-leftovers-paired-observations-20261201.json)"
+    "survey_2026_12_01": "open: not run; needs per-frame sampling that screenshots cannot give (see case animation-frame-rate)."
    },
    "evidence": "Not run in this trial: needs --graphics-profile saved and a cadence trace on both clients."
   },
@@ -3917,7 +3938,7 @@
     "provider": "reachable-with-staging",
     "client_contract": "Consumers 0x100d5fe0 and 0x100d6060 handle the per-hand pending bits in actor field +0x840. With ON they start scheduler !w01 (main hand), !w11 (sub hand) or !f01; with OFF they clear the pending bit without starting it. A glow that is already running is not stopped on this path (static; whether the toggle affects other players' weapons is inference).",
     "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "stay open: not attempted this session (docs/config-command-leftovers-paired-observations-20261201.json)"
+    "survey_2026_12_01": "open: blocked on staging. The trial DB has no mob rows outside instance zones and !spawnmob rejects ids from other zones, so no drawn-weapon state can be reached. Next route: add a field mob to the trial DB (mob_groups, mob_spawn_points, mob_pools for zone 111) which needs a map restart owned by the coordinator, or an instance that spawns mobs (Nyzul, Ilrusi assault); then run ON, OFF, OFF-while-drawn."
    },
    "evidence": "Shares a fixture with gap 'world-render: Relic/Empyrean weapon glow (Weapon Effect)'."
   },
@@ -3930,7 +3951,7 @@
    "owner_bead": "kuluu-next-vxne.6.6",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "config-world-visuals",
     "reachable_on_xi_trial": "yes: snow zones and shallow water on LSB",
@@ -3939,9 +3960,12 @@
     "provider": "reachable",
     "client_contract": "With OFF, new footmark emission stops for every moving actor; existing marks are not explicitly removed (inference). Gating depends on actor movement mode, vfunc +0x218 values 3/4/8/9. Whether ripples share the gate needs a live check.",
     "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "stay open: Beaucedine run then look-back with Footstep ON and OFF; dark ground patches appear in both states so footprints cannot be told from snow texture without a locked camera (docs/config-command-leftovers-paired-observations-20261201.json)"
+    "survey_2026_12_01": "partial: reference ON shows transient white snow puffs behind a running character (docs/config-world-visuals-paired-observations-20261201.json case footstep-on-snow-running); Kuluu default-camera frames show none. Next: reference Config > Misc. 2 Footstep OFF and the same 4.5 s run from the same start with the same camera tilt, then Kuluu at that tilt; shallow water not tried. Open; no row scored."
    },
-   "evidence": "Shares a fixture with gap 'world-render: Footstep Effects: footprints on snow and ripples in shallow water'."
+   "evidence": "docs/config-world-visuals-paired-observations-20261201.json",
+   "scorecard_rows": [
+    "config: Config > Misc. 2: Footstep Effects ON shows white footprint puffs behind a runner on snow and OFF removes them"
+   ]
   },
   {
    "family": "config",
@@ -4014,7 +4038,8 @@
     "kuluu_state": "partial: zone dialog opcodes decoded generically (kuluu-session/src/session/mod.rs:6825), status icons; no Abyssea-specific code",
     "provider": "reachable",
     "client_contract": "Upstream presents all three as zone dialog text: ABYSSEA_TIME_OFFSET variants at 300..1 s, LIGHTS_MESSAGE_1/2 sent as messageName (s2c 0x027), BODY_EMITS_OFFSET+light with a tier parameter (La Theine IDs.lua 7339/7340/7348/7520/7522, not yet checked against the pinned DAT), plus the Visitant and Atma status icons. No evidence was found of a dedicated time gauge in retail; 'HUD' in the gap title is unproven (inference).",
-    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open: Atma Infusionist event 2003 not observed (reference refused with 'cannot use that command while invisible' after a Monstrosity round trip; relogin then FFXI-3001 after I stopped a duplicate launch of my own). Server flow exists (Atma_Infusionist.lua, !addallatma, lunar abyssite KI). Next: clean relogin in Abyssea, target index 616 by control, pair the Infusionist menu. Area line difference filed as kuluu-next-yxn4.61."
    },
    "evidence": "content: Abyssea entry (Cavernous Maw) is entry only."
   },
@@ -4035,7 +4060,8 @@
     "kuluu_state": "partial: chat text only; Assault point rows in kuluu-render/src/hud/currencies.rs; no 0x075 decoder in kuluu-session",
     "provider": "reachable",
     "client_contract": "The objective is part of the start line: Leujaoam Sanctum ROM4/1/14.DAT 7468 'Commencing <name>! Objective: Remove all threats', then 7528 time-to-complete, 7529 mission failed (zone text via messageSpecial). Remaining-time warnings are zone text from globals/instance.lua; whether retail also shows the 0x075 cnttime box for Assault is unverified. Assault point rows are in the currencies menu.",
-    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open: rewards need a Runic Portal registration (kuluu-next-f6s0.20.3); not run here. Route: register through the Runic Portal then complete the objective and choose Yes at the Rune of Release."
    },
    "evidence": "The register existing_row \"instances: Assault start lines\" names no current scorecard row (stale link; the 61fc w4 comment routed it to kuluu-next-yxn4.4). Matched instance-entry evidence covers zone load and start lines only."
   },
@@ -4056,7 +4082,8 @@
     "kuluu_state": "absent: no 0x0E6 decoder; nameplate allegiance bytes decoded (kuluu-render/src/nameplate_color.rs)",
     "provider": "no-provider",
     "client_contract": "Match state reaches the client through s2c 0x0E6 mode 2 {PetraCount, Score[3], Scoreboard[2], MatchPoints[3], MatchSet, Flammes, FlammeFlg} (lsb packets/s2c/0x0e6_ballista.h) and char-update Flags3.BallistaTeam/BallistaInfo. Text: battle msgs ROM/27/72.DAT 65, 124 Gate Breach, 133 Petra steal, 399 Petras vanish; system ROM/27/76.DAT 209-217 Petra/Gate Breach/recovery/camp, 219 'Chevrons earned', 227 'checks your Ballista data'. 0x0C9 inspect carries BallistaChevronCount/Flags.",
-    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open (not run; packets ballista-0x0e6-mode2-scoreboard and mode3-rook are staged. Next: inject on both clients with the Kuluu 0x0E6 decoder absent noted)"
    },
    "evidence": "Feature exists in the pinned client (Jugner Forest messages 7389-7390 per gap 108; Square Enix Ballista guide https://www.playonline.com/ff11us/guide/conflict/ballista02.html?pageID=conflict)."
   },
@@ -4177,7 +4204,7 @@
    "owner_bead": "kuluu-next-f6s0.27",
    "priority": 3,
    "confidence": "verify existence",
-   "state": "open (2026-12-01: four halls matched as 'content: Hall capacity selection for the named Legion halls (Mayuyu, no legendary title)'; fifth hall and legendary branch unobserved)",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "trial-instance-content",
     "reachable_on_xi_trial": "yes for the menu: /server/scripts/zones/Rolanberry_Fields/npcs/Mayuyu.lua starts event 8008 with capacity from LEGION_TOME_PAGE_MINIMUS/MAXIMUS key items; Maquette_Abdhaljs-Legion_A/B zones present.",
@@ -4187,7 +4214,11 @@
     "client_contract": "Labels ROM/165/77.DAT 98-107 'Hall of An/Ki/Im/Muru/Mul: 18/36 combatants' come from the menu-label table, suggesting a client-built list driven by the capacity parameter (inference). Event 8008 parameter 3 carries the capacity bitmask; selection result returns through c2s 0x05B with no server continuation upstream.",
     "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "Existence settled: ROM/165/77.DAT (menu labels, file id 55653) records 98-107 are \"Hall of An/Ki/Im/Muru/Mul: 18 combatants / 36 combatants\" — Legion (Mayuyu, Rolanberry Fields). ROM/165/75.DAT help 763 names Legion Points / NPC Saarlan."
+   "evidence": "docs/trial-instance-content-paired-observations-20261201.json",
+   "scorecard_rows": [
+    "content: Hall capacity selection for the named Legion halls (Mayuyu, no legendary title)",
+    "content: Hall capacity selection with the legendary title: five halls, special line and Hall of Mul capacity (Mayuyu)"
+   ]
   },
   {
    "family": "content",
@@ -4248,7 +4279,8 @@
     "kuluu_state": "absent: only the CHAR_PC monstrosity flag (ffxi-proto/src/decode/entity.rs:166); no 0x044 MON, 0x063 monstrosity or 0x102 MON",
     "provider": "reachable",
     "client_contract": "s2c 0x044 MON carries Species u16 and EquippedInstincts[12]; the change is requested from the client Equipment window via c2s 0x102 (upstream 0x102_extended_job.cpp:54, 251; monstrosity.cpp changeSpecies l.643, instinct limit checks). Pankration matches have no contract that can be established.",
-    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "partial: Teyrnon menus matched, monster form differs (fk50.4); species change and instinct equip are client 0x102 requests from the Equipment window (no Kuluu sender) and Pankration has no found server flow. Next: drive the reference Equipment window by control keys and capture 0x102/0x044/0x063; Kuluu pairing needs fk50.4 plus a 0x102 sender. Comment added to kuluu-next-f6s0.27.23."
    },
    "evidence": "Monstrosity species and instincts remain open in kuluu-next-f6s0.27.23; Pankration remains open separately in kuluu-next-f6s0.27.24. Existing appearance issue kuluu-next-fk50.4 covers monster form only. Soultrapper success is separately scored under combat.",
    "scorecard_rows": [
@@ -4280,7 +4312,8 @@
     "provider": "reachable-with-staging",
     "client_contract": "Nyzul/Salvage floor, objective and time lines are zone text from zones/*/instances/*.lua (WELCOME_TO_FLOOR, OBJECTIVE_TEXT_OFFSET, TIME_TO_COMPLETE); LSB sends no 0x075 countdown for these instances. Einherjar entry uses gate _260 events 2/3. Renewed multi-player Limbus has no provider.",
     "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "split_recommended": "Nyzul and Salvage reachable, Einherjar behind EINHERJAR_ENABLED, Limbus no provider"
+    "split_recommended": "Nyzul and Salvage reachable, Einherjar behind EINHERJAR_ENABLED, Limbus no provider",
+    "survey_2026_12_01": "partial: Nyzul and Salvage entry scored by survey-c8a2-ws. Einherjar (EINHERJAR_ENABLED false) and Limbus (no entry scripts) are not reachable with GM commands. Next: synthetic provider (docs/synthetic-provider.md) with an EINHERJAR_ENABLED overlay and a Limbus entry fixture. Comment added to kuluu-next-f6s0.27."
    },
    "evidence": "Broad bundle; Square Enix June 2025 update for renewed Limbus. Recommend splitting into one row per instance."
   },
@@ -5055,7 +5088,7 @@
    "owner_bead": "kuluu-next-v3fs",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "quest-progression",
     "reachable_on_xi_trial": "yes: job unlock quests scripted in LSB; Change Jobs at Mog House.",
@@ -5066,7 +5099,10 @@
     "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "paired: unlock transition matched; grid presentation stays with existing Change Jobs rows (docs/events-quests-paired-observations-20261201.json)"
    },
-   "evidence": "mog-house: Change Jobs grid row covers the grid, not the unlock transition."
+   "evidence": "mog-house: Change Jobs grid row covers the grid, not the unlock transition. | survey-d4e1 2026-12-01 reconcile: Matched row from docs/events-quests-paired-observations-20261201.json case job-unlock. Quest-driven unlock uses the same server unlockJob update; grid presentation stays with the existing Change Jobs needs-fix rows (f6s0.24.2).",
+   "scorecard_rows": [
+    "mog-house: Change Jobs: a job unlocked by the server appears with its level on the next list open"
+   ]
   },
   {
    "family": "jobs",
@@ -5329,7 +5365,7 @@
    "owner_bead": "kuluu-next-f6s0.24.3.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "mog-house-own",
     "reachable_on_xi_trial": "yes: mannequins in LSB.",
@@ -5339,7 +5375,10 @@
     "client_contract": "The dress menu cannot be verified against LSB. The original dress and pose flow is unobserved.",
     "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "Place-a-mannequin row (missing) covers placement only."
+   "evidence": "Place-a-mannequin row (missing) covers placement only. | survey-d4e1 2026-12-01 reconcile: Exact row exists: missing/needs-fix (kuluu-next-f6s0.24.3.2). Kuluu lacks mannequins by source (no draw, no layout placement). Reference dress result and pose are still unobserved, so the row reason may need a reference capture later; census-wise the gap is classified.",
+   "scorecard_rows": [
+    "mog-house: Mannequin: dress a mannequin and its pose"
+   ]
   },
   {
    "family": "mog-house",
@@ -5406,7 +5445,8 @@
     "kuluu_state": "partial: motion only, kuluu-render/src/elevators.rs. The scorecard row 'Lever reach' (Kuluu prints 'Target out of range.') is a different, client-local refusal.",
     "provider": "no-provider",
     "client_contract": "The census table lists system ids 0-6, 10, 138 and 239 and error ids 97-98. Whether the reference itself produces any elevator refusal is unknown, because the binary wasn't read.",
-    "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w3b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "not run 2026-12-01: LSB never emits a refusal (Palborough _3z6 starts event 9 only when idle, otherwise silent; Davoi _451 has no state check), so a live pair can only show silence. Next: pull the Palborough lever while the deck is moving in both clients and record that no line appears (one extra paired case), together with the 7ox.2 lift trial."
    }
   },
   {
@@ -5418,7 +5458,7 @@
    "owner_bead": "kuluu-next-0cy.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "world-zones",
     "reachable_on_xi_trial": "yes: any zone with a ledge",
@@ -5428,7 +5468,10 @@
     "client_contract": "Per 30 Hz terrain frame, a carried downward step grows by elapsed ticks*0.040833335, clamps at 1.0 per frame (0.4 on the first frame), and is cleared on a ground hit. Drops beyond the 0.5 step band are falls; shallower ones are step-downs (kuluu-next-0cy.1.2 design from the pinned CollidableActor; kuluu-render/src/dat_mzb.rs:495). Horizontal carry during the fall, the landing pose and the camera are unobserved.",
     "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "Row 'world-render: Zone-in at a below-ground position lands on the floor' covers zone-in only."
+   "evidence": "docs/world-zones-paired-observations-20261201b.json",
+   "scorecard_rows": [
+    "movement: Walk off a 7-yalm ledge in West Ronfaure (x -224.9, z 160): carried fall to lower ground"
+   ]
   },
   {
    "family": "nameplate",
@@ -5642,7 +5685,8 @@
     "kuluu_state": "partial: std_message_party_text (kuluu-session/src/session/mod.rs:8097) maps only 11/12/21/23/36, so 235-238 and 324 print nothing even though SysMesDat already composes the table",
     "provider": "synthetic-provider (fixture std-message-324-master-level-sync)",
     "client_contract": "Pinned sysmes 324: 'The party's master level has been restricted to <num>. Straying too far from the Level Sync designee will result in an inability to receive experience points.' It is selected through s2c 0x009 like 235-238 (Level Sync).",
-    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open (message 324 and system messages 235-238 now paired, rows 'party: Master Level Sync message 324 (synthetic 0x009)' and 'party: Level Sync system messages 235-238 (synthetic 0x009)'; master level state above 99 and the party restriction effect remain unprovided: next step is an injected player-state packet carrying master level, which needs a pinned reference reading first)"
    }
   },
   {
@@ -5864,7 +5908,7 @@
    "owner_bead": "kuluu-next-f6s0.21",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "quest-progression",
     "reachable_on_xi_trial": "yes: ENABLE_ROE = 1, globals/roe.lua.",
@@ -5875,7 +5919,12 @@
     "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "partial: blocked-reward line differs (needs-fix) and special-bonus line matched; repeat-completion branch already matched in earlier rows; Kuluu bag fullness approximate (docs/events-quests-paired-observations-20261201.json)"
    },
-   "evidence": "No row for repeat or blocked reward."
+   "evidence": "No row for repeat or blocked reward. | survey-d4e1 2026-12-01 reconcile: Repeat branch matched (world-npc-mog-house 20261128); blocked-reward branch paired 2026-12-01 as different/needs-fix; first-completion special-bonus line matched (events-quests 20261201 case roe-blocked-reward). Residual: Kuluu bag fullness was approximate; row reason already requests a re-trial.",
+   "scorecard_rows": [
+    "quests-roe: Records of Eminence: repeatable record claims print sparks, limit points and the repeat line",
+    "quests-roe: Records of Eminence: first completion with an item reward prints the special-bonus line naming the item",
+    "quests-roe: Records of Eminence: a full bag blocks the bonus item and prints the unable-to-receive line"
+   ]
   },
   {
    "family": "quests-roe",
@@ -6043,7 +6092,8 @@
     "kuluu_state": "partial: only the data-driven row label and help (kuluu-render/src/hud/status_text.rs labels 201/1099)",
     "provider": "no-provider",
     "client_contract": "Upstream packet layout: 0x08F has Owned[8] bitmask for items 29424+i and Categories[7] each with Kind[10]/Equipped[10]; requested through c2s 0x0C5/0x0C6. Meaning of the Kind labels is unknown. The unlock that un-dims the pinned row is unknown.",
-    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open (not run; packet trust-ascension-points-0x08e is staged; pinned reading of the unlock is still needed)"
    }
   },
   {
@@ -6568,7 +6618,7 @@
    "owner_bead": "kuluu-next-vdua",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "config-world-visuals",
     "reachable_on_xi_trial": "yes: snow zones and shallow water",
@@ -6577,9 +6627,12 @@
     "provider": "reachable",
     "client_contract": "Footprints come from a per-actor 'fmrk' (footmark) generator. The actor movement-effect routine 0x100d4bc0 emits it, gated by movement mode and by the Footstep Effects flag (option 63, enabled = 1 - value). Static only: whether ripples share this routine is unconfirmed.",
     "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "stay open: same as the Config Footstep gap (docs/config-command-leftovers-paired-observations-20261201.json)"
+    "survey_2026_12_01": "partial: same ON-half observation as the Config Footstep gap; shallow-water ripple while walking not tried. Open."
    },
-   "evidence": "Row 'world-render: Shallow-water ripple ring at a standing character's feet' (matched) covers a standing character only; 'Footstep Effects: dust when running on sand' covers sand."
+   "evidence": "docs/config-world-visuals-paired-observations-20261201.json",
+   "scorecard_rows": [
+    "world-render: Footstep Effects: footprint puffs on snow behind a running character"
+   ]
   },
   {
    "family": "world-render",
@@ -6641,7 +6694,8 @@
     "provider": "reachable",
     "client_contract": "Ships: the rider stands on static deck-zone geometry while the client moves a voyage backdrop (kuluu-render/src/transport.rs VoyageBackdrop/pose_voyage; docs/feature-census-ferry.json); deck or camera sway in the reference is unobserved. Lifts: the server never moves riders. The client moves the deck to the upper floor on animation 11 (mv01) or the lower on 10 (mv10) and carries riders near the deck (docs/lift-observations.md; elevators.rs:1-15; the 1.5 yalm carry window is inference).",
     "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "split_recommended": "ferry backdrop motion seen from the deck versus lift rider carry"
+    "split_recommended": "ferry backdrop motion seen from the deck versus lift rider carry",
+    "survey_2026_12_01": "open: the walk-on lift case was not run. Existing rows: reference rider stays on the deck at the same height (wo 2026-12-01); Kuluu carries a remote rider but a teleport-placed local rider is not carried (row 'world-render: Lift deck carries a rider standing on it (Palborough lift)', kuluu-next-7ox.3). Next: walk both characters onto the Palborough deck from the lower floor, pull the lever from the deck, sample z at 70 ms, and ride a ferry deck for sway."
    },
    "evidence": "Row 'world-render: Lift: standing height on the deck' covers a lift at rest."
   },
@@ -6662,7 +6716,8 @@
     "kuluu_state": "absent: no '!w01' scheduler start in kuluu-render (scheduler_runtime.rs exists)",
     "provider": "reachable-with-staging",
     "client_contract": "The glow runs from equipment-model scheduler tags !w01 (main) and !w11 (sub). It is started per actor by 0x100d5fe0 when a pending bit is set and Weapon Effect is ON (static). The trigger timing (draw, engage, idle) must come from the live trial.",
-    "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open: same blocker as the Config Weapon Effect gap; sheathed Mjollnir shows no visible glow in either client."
    },
    "evidence": "docs/chocobo-fishing-visuals-paired-observations-20261128.json case relic-glow incomplete: both WHM99 with Mjollnir 21077 equipped; sheathed idle captured; Kuluu did not engage and the second mob was out of sight. Resume: stand both beside one low mob (!gotoid), target it in both (ktarget.sh), /attack, capture drawn idle and one weapon skill with Weapon Effect ON and OFF.",
    "duplicate_note": "Same owner (kuluu-next-vxne.6.5), same fixture, same mechanism: the glow is the !w01/!w11 scheduler that the Weapon Effect ON branch starts. This gap is the ON half of the config gap. Alias it to whatever row scores that ON branch."
@@ -6705,7 +6760,8 @@
     "kuluu_state": "partial: generic generators and texture scroll in particle_sim.rs, zone_particles.rs, ffxi_zone_material.rs:185; no surface-specific evidence",
     "provider": "client-local",
     "client_contract": "Rivers, falls and ponds are auto-run (header flags 0x1000) 0x0B static-mesh generators with persistent elements and section-3 UV scroll ops 0x27/0x28, the same class as the harbour sea1/sea2 generators in DAT 332 (scroll -0.0006/-0.0008 and +0.0001/-0.0010 per tick), so the harbour mechanism applies; North Gustaberg ROM/0/123.DAT has 50 kawa river tiles (V -0.0035 to +0.010) and 20 taki fall meshes (V -0.010 to -0.025), La Theine ROM/0/115.DAT has 7 izum pond meshes plus 51 wata spray sprite emitters (sheet wat1). Zone MZB meshes were not scanned, so scroll on zone geometry itself is unread, and no lava generator could be read.",
-    "static_pass": "2026-11-29 survey-503c-w6 game-data scan (30261102_0); live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w6 game-data scan (30261102_0); live paired trial still required",
+    "survey_2026_12_01": "open: waterfall scored earlier (row 'North Gustaberg waterfall surface'); the census river and pond coordinates are not walkable water (wo 2026-12-01) and lava is unmapped (DAT 305). Next: find a river tile by scanning North Gustaberg ROM/0/123.DAT kawa placements for a position, then pair a frame sheet; map Ifrit's Cauldron DAT before a lava trial."
    },
    "evidence": "Row 'world-render: Harbour water colour, opacity and ripple scale' covers harbour water only."
   },
@@ -6718,7 +6774,7 @@
    "owner_bead": "kuluu-next-f6s0.31",
    "priority": 3,
    "confidence": "verify existence",
-   "state": "open (2026-12-01: engaged half matched as 'zone: Zone line crossed while engaged (not refused)'; event half unobserved)",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "world-zones",
     "reachable_on_xi_trial": "unknown: zoning while engaged is normally allowed; refusal may exist only in specific areas",
@@ -6728,7 +6784,11 @@
     "client_contract": "The client sends c2s 0x05E with the RectID on entering a zone-line rect (ffxi-zone/src/zonelines.rs:40). On a denyZone it receives a 0x053 system message, then a 0x05B position reset facing the opposite way (LSB upstream 0x05e_maprect.cpp, checked 2026-11-29). There is no evidence of a retail refusal while engaged (inference: allowed); the reference's fade behaviour on refusal is unobserved.",
     "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "Confidence 'verify existence' kept: no binary or server evidence found either way."
+   "evidence": "docs/world-zones-paired-observations-20261201b.json",
+   "scorecard_rows": [
+    "zone: Zone line crossed while engaged (not refused)",
+    "zone: Zone line entered while an event dialogue is open: no request, no fade, no zoning"
+   ]
   },
   {
    "family": "activities",
@@ -6779,7 +6839,7 @@
    "owner_bead": "kuluu-next-f6s0.24.3.2",
    "priority": 3,
    "confidence": "verify existence",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "mog-house-own",
     "reachable_on_xi_trial": "yes if an eligible wall furnishing is staged (!additem).",
@@ -6789,7 +6849,10 @@
     "client_contract": "Rotation input and orientation are client-side; SE Nov 10 2026 notes list wall rotation as a resolved defect (so a reference-defect candidate).",
     "static_pass": "2026-11-29 survey-503c-w3a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "Existence settled for the pinned build: Square Enix Nov. 10, 2026 (JST) update thread https://forum.square-enix.com/ffxi/threads/64890?p=678457 lists as resolved \"The issue wherein furnishings placed on the wall in your Mog House could be rotated.\" Pinned game 30261102_0 predates that fix, so rotation is expected to be possible (reference-defect candidate)."
+   "evidence": "Existence settled for the pinned build: Square Enix Nov. 10, 2026 (JST) update thread https://forum.square-enix.com/ffxi/threads/64890?p=678457 lists as resolved \"The issue wherein furnishings placed on the wall in your Mog House could be rotated.\" Pinned game 30261102_0 predates that fix, so rotation is expected to be possible (reference-defect candidate). | survey-d4e1 2026-12-01 reconcile: Exact row exists: missing/needs-fix (kuluu-next-f6s0.24.3.2); docs/mog-house-storage-paired-observations-20261201.json notes the reference has no keyboard rotation control and Kuluu draws no wall furnishings.",
+   "scorecard_rows": [
+    "mog-house: Furniture layout: attempt to rotate an already placed wall furnishing and verify orientation"
+   ]
   },
   {
    "family": "transport",
@@ -7498,7 +7561,7 @@
    "owner_bead": "kuluu-next-f6s0.27.13",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "npc-minigames",
     "reachable_on_xi_trial": "yes: Mileon.lua (Rabao); Norg counterpart per basis.",
@@ -7508,7 +7571,17 @@
     "client_contract": "Talk gives startEvent(100, gil). Update with option 0 and gil >= 100 returns (4, d6 roll, 0, newTotal). Finish charges 100 gil. At total >= 400, exact 400 gives an exact message and a random rock; 401-402 gives a close message and a cluster; any total >= 400 gives +10000 gil and a tally reset. Already played today gives LUCKY_ROLL_GAMEOVER. Norg Repat.lua is the counterpart (not read).",
     "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "Mileon messages 10331-10344."
+   "evidence": "docs/npc-minigames-paired-observations-20261201.json",
+   "scorecard_rows": [
+    "npc: Lucky Roll: Play with under 100 gil is refused with the fee line",
+    "npc: Lucky Roll: Play states the roll and the shared running total",
+    "npc: Lucky Roll: the event ends on its last line and charges 100 gil at once",
+    "npc: Lucky Roll: a total of 400 or more pays 10000 gil with the congratulation line",
+    "npc: Lucky Roll: a total of 401 or 402 adds a cluster prize with its own line",
+    "npc: Lucky Roll: a total of exactly 400 announces the bonus prize",
+    "npc: Lucky Roll: a total under 400 ends with the come-back-tomorrow line",
+    "npc: Lucky Roll: a second visit on the same day gets the come-back-tomorrow line"
+   ]
   },
   {
    "family": "content",
@@ -7527,7 +7600,8 @@
     "kuluu_state": "absent",
     "provider": "no-provider",
     "client_contract": "Messages 9606 and 9626-9629 in fid 6665; fee is area-specific (retail, SE 2007 update).",
-    "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open (xi-trial publishes three Lower Jeuno Game Table NPCs but Game_Table.lua onTrigger is an empty TODO; both clients show nothing after Enter on the table, vr3-talk2; next route: synthetic provider event overlay on Game_Table (docs/synthetic-provider.md, registry gap already listed as event-overlay) replaying the original rules and table events from Lower Jeuno fid 6665 messages 9606 and 9626-9629; event ids still to be read from the pinned DAT; the synthetic server was not started)"
    },
    "evidence": "Square Enix March 2007 update; Lower Jeuno fid 6665."
   },
@@ -7548,7 +7622,8 @@
     "kuluu_state": "absent",
     "provider": "no-provider",
     "client_contract": "Pinned Lower Jeuno fid 6665 messages 9613 and 9627-9629 identify the actions; turn ownership is multiplayer server state. No LSB flow exists to read.",
-    "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open (same unimplemented Game_Table; turn ownership is multiplayer server state, so the synthetic provider needs a scripted two-participant table simulation or a recorded event-and-packet replay; not producible from one event; observation vr3-talk2 shows no response in either client)"
    },
    "evidence": "Square Enix March 2007 update; Lower Jeuno fid 6665."
   },
@@ -7880,7 +7955,8 @@
     "provider": "reachable-with-staging",
     "client_contract": "Key trade starts KEY_TRADE (tradeID, dial); a full bag gives FULL_INV. The anniversary key is just returned (table TODO).",
     "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "split_recommended": "key redemption is reachable (KEY_TRADE); item-for-tally has no LSB provider"
+    "split_recommended": "key redemption is reachable (KEY_TRADE); item-for-tally has no LSB provider",
+    "survey_2026_12_01": "open (key 8973 can be staged with !additem and KEY_TRADE is implemented in gobbie_mystery_box.lua, but the Items-menu trade route on the NPC was not completed on either client; item-for-tally onTrade is a TODO with no LSB provider, so that half needs a synthetic provider event overlay; tracked in kuluu-next-f6s0.27.14.2)"
    },
    "evidence": "artifacts/gobbie-box-568a/trial.json."
   },
@@ -7893,7 +7969,7 @@
    "owner_bead": "kuluu-next-f6s0.27.14",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "triage": {
     "fixture_group": "npc-minigames",
     "reachable_on_xi_trial": "yes: Habitox.lua, Bountibox.lua, Mystrix.lua; globals/gobbie_mystery_box.lua; ENABLE_DAILY_TALLY = 1, GOBBIE_BOX_MIN_AGE = 45.",
@@ -7903,7 +7979,13 @@
     "client_contract": "onTrigger events: INTRO (new), HOLDING_ITEM, DEFAULT with args (4 dial-used bits, 0, 0, hideOptionFlags, tally). Spin reply carries the item, and the finish option exits.",
     "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "Bounded Dial 1 trial: both clients showed the announcement, song, reward and refreshed dial list; 50 tally fell to 40 and each inventory gained one material. Reference live FX and Kuluu source identity remain unqualified; Kuluu spin motion and receipt order were not sampled. Full-inventory and held-prize branches remain open. See kuluu-next-f6s0.27.14 and artifacts/gobbie-uncharted95."
+   "evidence": "docs/npc-minigames-paired-observations-20261201.json",
+   "scorecard_rows": [
+    "npc: Gobbie Mystery Box: Dial 1 spends 10 tally, announces the prize and shows its receipt",
+    "npc: Gobbie Mystery Box: a full bag at prize time ends the event with the cannot-obtain line",
+    "npc: Gobbie Mystery Box: talking again with a held prize and a full bag repeats the safekeeping line",
+    "npc: Gobbie Mystery Box: talking again with a free slot hands over the held prize"
+   ]
   },
   {
    "family": "npc",
@@ -7922,7 +8004,8 @@
     "kuluu_state": "absent",
     "provider": "reachable-with-staging",
     "client_contract": "Used-bit flags are args 1-4 of the DEFAULT event, and the client greys used dials. Campaign dials such as the #FES festival dial have no key mapping in LSB keyToDial.",
-    "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open (used-dial bit paired: label different via kuluu-next-f6s0.27.14.1, refusal matched; daily tally rollover needs a server-clock lease and campaign or anniversary dials need an identified active campaign; tracked in kuluu-next-f6s0.27.14.2)"
    },
    "evidence": "artifacts/gobbie-box-568a/trial.json."
   },
@@ -9114,7 +9197,8 @@
     "provider": "client-local",
     "client_contract": "Keys, the stick and mouse drag share the per-view axis options: 139/140 in third person and 141/142 in first person. A flip reverses the sign (prior lg9 comments of 2026-11-02, -06 and -08). The mouse handler 0x10126050 reads 139/140/141/143 directly (static, this pass). The polarity of the raw stored value is still untraced.",
     "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "trial_pass": "2026-11-30 partial: Pad stick and mouse drag under each setting (keep the main gap row open). Turn magnitude not compared."
+    "trial_pass": "2026-11-30 partial: Pad stick and mouse drag under each setting (keep the main gap row open). Turn magnitude not compared.",
+    "survey_2026_12_01": "partial 2026-12-01: default-axes mouse drag paired (row 'config: Config > Mouse/Cam.: third-person mouse drag at default axes ...'); keyboard keys already scored. Next: flip third X and Y to Normal in both clients (Mouse/Cam. page drops the first Left/Right press after a row move), repeat the same drag, then first person (reference Numpad 5, Kuluu V) with the same drag; the pad stick needs the patched reference (control-gamepad). Use the pointer recipe in bd memory 2026-12-01-survey-c8a2-xa-world-zones and activate the owned pid first."
    },
    "evidence": "Row 'config: Config > Mouse/Cam.: Third-person and first-person Y/X Axis Normal/Inverted fields' (different/needs-fix) says the effect is not yet paired live."
   },
@@ -9182,13 +9266,13 @@
    "confidence": "exists",
    "scenario": "Full-screen log channel selection by pointer",
    "reachability": "client-local; real pointer click needed (SDL injection inconclusive)",
-   "state": "open 2026-11-27",
+   "state": "scored 2026-12-01",
    "reason": "The paired row shows the reference tabs and tests Left/Right/Tab without switching. Test pointer selection and any other displayed channel control.",
    "residual_of": "Full-screen log: tab strip switches between channel views",
    "related_rows": [
     "chat: Full-screen log: tab strip switches between channel views"
    ],
-   "evidence": "Pointer selection remains unobserved; console was locked and CUA could not attach to the owned reference window. Keyboard advance is separately scored. See kuluu-next-0v2r.1.",
+   "evidence": "docs/world-zones-paired-observations-20261201b.json",
    "triage": {
     "fixture_group": "config-client-local",
     "reachable_on_xi_trial": "yes: client-local",
@@ -9198,7 +9282,10 @@
     "client_contract": "Tab strip order Window 1, Say, Tell, Party, Linkshell, Linkshell 2, Assist J, Assist E, Unity, Shout; numpad + advances (0v2r note by survey-8409-c); pointer unobserved.",
     "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "trial_pass": "2026-11-30 partial: Reference pointer selection unobserved: OS clicks cannot be posted from this host's shell (no Accessibility/PostEvent permission). Kuluu has no tab strip; keep the gap open (existing tab-strip row already records that)."
-   }
+   },
+   "scorecard_rows": [
+    "chat: Full-screen log: a pointer click on a channel tab does not select it"
+   ]
   },
   {
    "family": "chat",
@@ -9710,7 +9797,8 @@
     "kuluu_state": "absent beyond generic event dialog",
     "provider": "no-provider",
     "client_contract": "Pinned events 404/405 with text rows 9841-9857: free stands, stand choice, details, engraving confirmation; a trophy is handed in with its matching stand (from the Bead notes).",
-    "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open (not run. Next: !exec player:startEvent(404 or 405, item parameters) in zone 70 once the trophy parameter layout is read from ROM4/0/75.DAT)"
    },
    "scorecard_rows": [
     "npc: Michaela synthetic event 404 greeting and main choices",
@@ -9805,7 +9893,8 @@
     "kuluu_state": "partial: generic event/chat path only (kuluu-session/src/event_dialog.rs, kuluu-render/src/hud/dialog.rs, chat_panel.rs)",
     "provider": "reachable-with-staging",
     "client_contract": "Reservation event 2 and entry event 3 at Entry Gate _260 carry mercenary rank, KO-expel minutes, re-entry hours, chamber menu mask and lamp item ids; refusals are zone text (REQUIREMENTS_UNMET, ENTRY_PROHIBITED, CHAMBER_OCCUPIED, GLOWING_LAMP_OBTAINED).",
-    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open: blocker EINHERJAR_ENABLED defaults to false and /server/settings has no override; _260 gate ignores trades. Next: synthetic provider overlay enabling Einherjar, with a Smoldering Lamp, level 60+ and ToAU Immortal Sentries completed."
    }
   },
   {
@@ -9915,7 +10004,8 @@
     "kuluu_state": "absent",
     "provider": "no-provider",
     "client_contract": "Not established statically.",
-    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open: blocker no Dynamis-Divergence zone or script in the deployed LSB tree. Next: synthetic provider with a zone and entrance fixture, or packet injection of the entry event."
    }
   },
   {
@@ -9937,7 +10027,8 @@
     "kuluu_state": "absent",
     "provider": "no-provider",
     "client_contract": "Not established; the reward predicate is server-side.",
-    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open: blocker only the mission id exists; no mission, battlefield or reward script. Next: synthetic provider fixture with a battlefield script; the reward predicate is server-side."
    }
   },
   {
@@ -10008,11 +10099,12 @@
    "owner_bead": "kuluu-next-fk50",
    "priority": 1,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-01",
    "scorecard_rows": [
+    "world-render: Remote look update adds then clears the head model (synthetic provider)",
     "world-render: Remote viewer sees /displayhead change headgear visibility"
    ],
-   "evidence": "2026-11-28 paired trial (docs/displayhead-mount-doom-paired-observations-20261128.json displayhead_remote): on xi-trial neither client redraws a remote wearer after /displayhead because the server publishes no update until the wearer re-zones; the matched row records that. The client response to a published remote flag change is still unobserved and needs a server that publishes it.",
+   "evidence": "docs/synthetic-provider-paired-observations-20261201.json",
    "reason": "Observe the remote update, ordering, and cleanup on the current pinned baseline before classifying the row.",
    "triage": {
     "fixture_group": "two-client-social",
@@ -10285,16 +10377,20 @@
    "owner_bead": "kuluu-next-f6s0.27.25",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "open",
-   "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40398/detail.html; observed and unobserved branches recorded in kuluu-next-f6s0.27.25.",
+   "state": "scored 2026-12-01",
+   "evidence": "docs/synthetic-overlay-paired-observations-20261201.json",
    "triage": {
     "fixture_group": "seasonal-event-provider",
     "provider": "no-provider",
     "kuluu_state": "absent",
     "client_contract": "Pinned constants 18368-18370 nominate gem selection and confirmation.",
     "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "open (zero-param menu matched; a fixture that sends eligible gem params and a claim settlement is still needed) (docs/synthetic-provider-paired-observations-20261201b.json)"
-   }
+    "survey_2026_12_01": "open (not run; box id 17723820 in the client is Trisvain's server id so overlay 893-897 on 17723821 is unreachable by Talk, as batch 4 found; a combined overlay with eligibility params is still needed)"
+   },
+   "scorecard_rows": [
+    "content: Phantom Gems Box (Trisvain 17723820) event 3002 with parameter bits 0 and 1: gem list and Yes/No confirmation default (synthetic provider)",
+    "content: Phantom Gems Box event 3002 with parameter bits 0 and 2 lists Shadow Lord and Celestial Nexus (synthetic provider)"
+   ]
   },
   {
    "family": "content",
@@ -10311,7 +10407,8 @@
     "provider": "no-provider",
     "kuluu_state": "absent",
     "client_contract": "Pinned events 362/363/364, with text 8683-8693 covering atma, abyssite, cruor and traverser stones.",
-    "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open (not run; the Port Jeuno session was spent on Shami's Trove. Next: !exec startEvent(362..364, params) in Port Jeuno; Quest[8][160]Prog is already deleted so the 324 zone-in event will fire again, expect about 60 s in the reference)"
    }
   },
   {
@@ -10329,7 +10426,8 @@
     "provider": "no-provider",
     "kuluu_state": "absent: no 0x111 decode",
     "client_contract": "Pinned binary reader copies 64 words from s2c 0x111; list builders iterate slots 43-62 and 43-52 (already recorded by survey-uncharted95). LSB fills only slots 0-29 and the timed slot at 63, so the automatic section has no server producer. Retail behaviour comes from the SE update only.",
-    "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open (not run; packet roe-activelog-0x111-slots-43-62 is staged; Kuluu has no 0x111 decode)"
    }
   },
   {
@@ -10422,16 +10520,20 @@
    "owner_bead": "kuluu-next-f6s0.27.30",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "open",
-   "evidence": "https://www.playonline.com/pcd2/topics/ff11us/detail/40463/detail.html; see kuluu-next-f6s0.27.30 for event and fixture leads.",
+   "state": "scored 2026-12-01",
+   "evidence": "docs/synthetic-overlay-paired-observations-20261201.json",
    "triage": {
     "fixture_group": "seasonal-event-provider",
     "provider": "no-provider",
     "kuluu_state": "absent",
     "client_contract": "Pinned tags 451/452/453, one per actor, 60-byte blocks.",
     "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
-    "survey_2026_12_01": "open (Coffer 451 needs-fix kuluu-next-yxn4.58; Crate 452, Chest 453 and the choice settlement need a fixture that answers the chest choice) (docs/synthetic-provider-paired-observations-20261201b.json)"
-   }
+    "survey_2026_12_01": "open (chests revealed and visible in the reference at Port Jeuno, but Talk on the Crate (idx 159) and Chest (idx 160) gave no event within this session; Kuluu half not run. Next: ground the character, drive Enter on the selected target again, and pair 452/453)"
+   },
+   "scorecard_rows": [
+    "content: Shami's Trove Crate (452) and Chest (453) Talk: chest-open animation, no dialogue, event ends (synthetic provider)",
+    "content: Shami's Trove chest closes again after its open animation (synthetic provider)"
+   ]
   },
   {
    "family": "npc",
@@ -10452,7 +10554,8 @@
     "provider": "synthetic-provider (fixture smithy-moogle-talk-1057)",
     "kuluu_state": "absent beyond the generic query (the card difference is owned by yxn4.10 / 2okx)",
     "client_contract": "Per pinned event data in the 31 Bead: greeting, weapon preview ('View which?') with an item detail card, then confirmation.",
-    "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w2a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open (not re-run; rows from batches 1-3 stand. Next: use '!exec player:startEvent(1057 or 1058, params)' with non-zero parameters decoded from the event block, which needs no actor script and avoids Talk delivery; then pair eligibility branches)"
    }
   },
   {
@@ -10583,7 +10686,8 @@
     "provider": "no-provider",
     "kuluu_state": "partial: event-query list; the focused-card difference is already a scored row",
     "client_contract": "Eligibility and item table must come from the pinned event params; none decoded yet.",
-    "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open (not re-run; rows stand. Next: same !exec route for event 1061 with item-table parameters)"
    }
   },
   {
@@ -10644,7 +10748,8 @@
     "provider": "no-provider",
     "kuluu_state": "absent (generic event/chat path only)",
     "client_contract": "Announcement strings are base-relative messages 0 to 15 in the zone message table (LSB mog_tablets.lua header; pinned ROM/24/40.DAT idx 22-37 for Valkurm, earlier comment). LSB's intended recovery is setAnimationSub(5) fly-away then DISAPPEAR after 5 s (inference; it never runs). Retail behaviour only from the official guide https://www.playonline.com/ff11us/guide/mogtab/.",
-    "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open (zone messages 22/23 already matched in row 'chat: Mog Tablet discovery and restore zone messages text (synthetic provider)'; a placed field-tablet NPC and recovery hook are not provided and no new observation was made this batch)"
    }
   },
   {
@@ -10684,7 +10789,8 @@
     "provider": "no-provider",
     "kuluu_state": "partial (generic event path)",
     "client_contract": "Finder greeting and sign choice come from event 10111 (paired earlier). Award dialogue constants are 14372-14378 (earlier comment). Reward item identity is unverified; the only retail lead is the official guide.",
-    "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w2b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open (not re-run. Next: !exec startEvent(10111, p0, p1, p2) with the award parameters; award text constants 14372-14378)"
    }
   },
   {
@@ -10695,8 +10801,8 @@
    "owner_bead": "kuluu-next-ucg3.19",
    "priority": 2,
    "confidence": "exists",
-   "state": "open",
-   "evidence": "User report 2026-11-28; see kuluu-next-ucg3.19 for Kuluu source lead and timing trial. Paired settled idle matched; startup, decline and recovery remain open. See kuluu-next-ucg3.19. First sampled loading frame differed in one trial; startup repetition and adverse dynamics remain open. See kuluu-next-ucg3.19.1. Isolated downstream silence established a bounded response difference; other loss, delay and recovery scenarios remain open. See kuluu-next-ucg3.19.2.",
+   "state": "scored 2026-12-01",
+   "evidence": "User report 2026-11-28; see kuluu-next-ucg3.19 for Kuluu source lead and timing trial. Paired settled idle matched; startup, decline and recovery remain open. See kuluu-next-ucg3.19. First sampled loading frame differed in one trial; startup repetition and adverse dynamics remain open. See kuluu-next-ucg3.19.1. Isolated downstream silence established a bounded response difference; other loss, delay and recovery scenarios remain open. See kuluu-next-ucg3.19.2. | survey-d4e1 2026-12-01 reconcile: Baseline matched; startup and 18 s silence/recovery paired as different/needs-fix (ucg3.19.1, ucg3.19.2). Residual: packet loss and delay sensitivity unobserved; reviewer may split if they count as in scope.",
    "scorecard_rows": [
     "status: Network percentage during settled no-input baseline",
     "status: Network percentage at first visible zone-loading frame",
@@ -10755,9 +10861,10 @@
    "owner_bead": "kuluu-next-f6s0.27.39",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "open",
-   "evidence": "Synthetic diagnostic shows Kuluu invokes the provider twice per tested entry and publishes both notices, versus one callback per reference entry. First-reference delivery timing and actual active-campaign rules remain open. See kuluu-next-f6s0.27.39.1 and kuluu-next-yxn4.51.",
+   "state": "scored 2026-12-01",
+   "evidence": "docs/synthetic-provider-paired-observations-20261201.json",
    "scorecard_rows": [
+    "chat: Mog Tablet discovery and restore zone messages text (synthetic provider)",
     "zoning: Synthetic zone-entry message: one callback and notice per entry"
    ],
    "triage": {
@@ -10790,8 +10897,8 @@
    "owner_bead": "kuluu-next-f6s0.24.11.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
-   "evidence": "Complete-set cancellation remains unobserved; pair offer, cancel and authoritative inventory/gil/claim readback. See kuluu-next-f6s0.24.11.1. Pre-submission offer cancellation preserves pieces and gil; storage-event cancellation and claim state remain open. A paired isolated event 772 trial shows Escape leaves the claim dialogue open and Enter completes the submitted offer in both clients; provider item, gil and claim readbacks agree. Other cancellation mechanisms remain open. See kuluu-next-f6s0.24.11.1.",
+   "state": "scored 2026-12-01",
+   "evidence": "Complete-set cancellation remains unobserved; pair offer, cancel and authoritative inventory/gil/claim readback. See kuluu-next-f6s0.24.11.1. Pre-submission offer cancellation preserves pieces and gil; storage-event cancellation and claim state remain open. A paired isolated event 772 trial shows Escape leaves the claim dialogue open and Enter completes the submitted offer in both clients; provider item, gil and claim readbacks agree. Other cancellation mechanisms remain open. See kuluu-next-f6s0.24.11.1. | survey-d4e1 2026-12-01 reconcile: Pre-submission cancel preserves pieces and gil (matched). After submission LSB gives no cancel; Escape leaves event 772 open and Enter completes in both (matched). Residual: zone-out before event finish was not run.",
    "scorecard_rows": [
     "npc: Taulenne: cancel a filled five-piece trade offer",
     "npc: Taulenne event 772: Escape leaves claim dialogue open; Enter completes the offer"
@@ -11084,7 +11191,8 @@
     "provider": "reachable-with-staging",
     "kuluu_state": "partial: generic event and battlefield path; 0x075 countdown absent (ucg3.4)",
     "client_contract": "Generic battlefield entry and exit events ('Leave the battlefield?'), countdown via s2c 0x075, delayToExit 4 s after the coffer opens (upstream aman_trove_mars.lua).",
-    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open: blocker deployed battlefield.lua lists Trove 24/25 as Incomplete, no battlefield scripts, no ENABLE_AMAN_TROVE. Next: synthetic provider with upstream aman_trove scripts overlaid. Comment added to kuluu-next-f6s0.27.22."
    }
   },
   {
@@ -11102,7 +11210,8 @@
     "provider": "reachable-with-staging",
     "kuluu_state": "partial: zone dialog, actor model and animation, and treasure pool exist; mid-life model swap and the vanish animation are unverified",
     "client_contract": "Tier lines are zone dialog messageSpecial ids 7989-7992, matching pinned ROM/24/76.DAT; chest open uses entity animation OPEN_CRATE_GLOW, vanish uses STATUS_DISAPPEAR at 15 s with despawn at 18 s; rewards via the treasure pool (addTreasure). Audio and colour are unobserved.",
-    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w1b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01": "open: same blocker as entry; next the synthetic provider overlay and paired capture of messageSpecial 7989-7992, OPEN_CRATE_GLOW and the vanish animation."
    }
   },
   {
@@ -11113,13 +11222,16 @@
    "priority": 3,
    "confidence": "exists",
    "reachability": "client-local",
-   "state": "open 2026-11-29",
+   "state": "scored 2026-12-01",
    "reason": "Newly discovered during static qualification; no scorecard row or paired observation yet.",
-   "evidence": "Reference token table in FFXiMain.dll 30261102_0 lists 49 tokens; these have no owning Bead (kuluu-next-1yjl.50/.55/.56 own bt, lastst, ft, hp, hpp, mp, mpp, tp, job). Kuluu expands t, me and pos only (text_tokens.rs).",
+   "evidence": "Reference token table in FFXiMain.dll 30261102_0 lists 49 tokens; these have no owning Bead (kuluu-next-1yjl.50/.55/.56 own bt, lastst, ft, hp, hpp, mp, mpp, tp, job). Kuluu expands t, me and pos only (text_tokens.rs). | survey-d4e1 2026-12-01 reconcile: Row (different/needs-fix) records the paired reference expansion of <job>,<mjob>,<sjob>,<p0>,<p1>,<pet*>,<focust> and literal <ft>,<ht>,<r>,<scan>,<st*>,<a10>; Kuluu expands only <me> and <pos> (solo-command 20261201 case c03). Owner for the needs-fix: 1yjl.50/.55/.56 per gap evidence.",
    "triage": {
     "fixture_group": "command-sweep-args",
     "static_pass": "2026-11-29 survey-503c; live paired trial required"
-   }
+   },
+   "scorecard_rows": [
+    "chat: Text placeholders for pets, party slots, job variants and focus expand in chat lines"
+   ]
   },
   {
    "family": "zone",
@@ -11207,7 +11319,8 @@
    "evidence": "LSB upstream Lower Jeuno Greyson events 20082-20085 with a 45-day character age gate; needs upstream scripts on the trial image.",
    "triage": {
     "fixture_group": "trial-instance-content",
-    "static_pass": "2026-11-29 survey-503c; live paired trial required"
+    "static_pass": "2026-11-29 survey-503c; live paired trial required",
+    "survey_2026_12_01": "open: blocker Greyson is registered in lower_jeuno/npcs.yaml but Lower_Jeuno/npcs has no Greyson.lua, so no event runs. Next: synthetic provider overlay with the upstream Greyson.lua (events 20082-20085)."
    }
   },
   {
@@ -11309,6 +11422,43 @@
     "fixture_group": "unsupported-content-provider",
     "static_pass": "2026-11-29 survey-503c; live paired trial required"
    }
+  },
+  {
+   "family": "status",
+   "scenario": "Network indicator: percentage response to packet loss and added delay",
+   "owner_bead": "kuluu-next-ucg3.19",
+   "basis": "Residual of the scored gap \"Network indicator: percentage response and recovery over time\" (survey-d4e1 2026-12-01)",
+   "reachability": "Private cloned backend only; shared xi-trial impairment is excluded (ucg3.19 comments)",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "evidence": "Baseline, startup and 18 s downstream silence are paired (ucg3.19). Packet loss and delay are unobserved in both clients."
+  },
+  {
+   "family": "npc",
+   "scenario": "Taulenne: zone out before the armor-set deposit event finishes",
+   "owner_bead": "kuluu-next-f6s0.24.11.1",
+   "basis": "Residual of the scored gap \"Taulenne: cancel a complete armor-set deposit without losing items\" (survey-d4e1 2026-12-01)",
+   "reachability": "LSB trial, one character with a five-piece set",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "evidence": "Pre-submission cancel and event 772 Escape/Enter are matched. Zone-out before event finish was not run."
+  },
+  {
+   "family": "communication",
+   "scenario": "Friend List: online state chooser and empty To List",
+   "basis": "Split from 'Friend List: add a friend, request prompt and online state display' (survey-d4e1 2026-12-01)",
+   "reachability": "LSB trial, one character",
+   "owner_bead": "kuluu-next-gw6l",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-12-01",
+   "scorecard_rows": [
+    "communication: Friend List > Online Stat. chooser (Online, Away, Invisible)",
+    "communication: Friend List > To List empty state ('No friends registered.')"
+   ],
+   "evidence": "Matched rows from docs/two-client-social-paired-observations-20261201.json case friend_list."
   }
  ]
 }

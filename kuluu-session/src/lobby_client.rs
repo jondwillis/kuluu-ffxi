@@ -108,6 +108,8 @@ pub struct CharList {
 
 #[derive(Debug, Clone, Default)]
 pub struct CharSlot {
+    /// Position in the account roster, including unoccupied content IDs.
+    pub roster_index: usize,
     pub char_id: u32,
     pub name: String,
     /// The world the character is on, as the lobby names it.
@@ -1183,6 +1185,7 @@ async fn parse_view_chr_info2(stream: &mut TcpStream) -> Result<Vec<CharSlot>> {
         let zone_id = (zone_no as u16) | (((zone_no2 & ZONE_NO2_HIGH_BIT) as u16) << 8);
 
         slots.push(CharSlot {
+            roster_index: i,
             char_id,
             name,
             world_name,
@@ -1365,6 +1368,7 @@ mod tests {
 
     fn slot(char_id: u32, name: &str) -> CharSlot {
         CharSlot {
+            roster_index: 0,
             char_id,
             name: name.to_owned(),
             world_name: ROSTER_WORLD.to_owned(),

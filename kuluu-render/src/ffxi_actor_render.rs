@@ -515,6 +515,7 @@ fn prepare_actor_parts(
                 ),
                 texture_alpha_test: !default_reflection_covers_alpha(&buffer.render_properties),
                 ambient_from_material: !buffer.has_vertex_color,
+                light_multiplier: buffer.render_properties.ambient_multiplier,
                 joint_aabbs: skel_joint_bounds(buffer, joint_count),
             });
         }
@@ -531,6 +532,7 @@ fn prepare_actor_parts(
             tint: Vec4::ONE,
             texture_alpha_test: true,
             ambient_from_material: false,
+            light_multiplier: 1.0,
             joint_aabbs: d3m_joint_bounds(d3m),
         });
     }
@@ -1521,6 +1523,7 @@ struct BuiltGroup {
     // Skeletal ops without a vertex colour light their ambient term at the material's 1.0.
     // See `FfxiInstance::ambient_from_material`.
     ambient_from_material: bool,
+    light_multiplier: f32,
 
     joint_aabbs: Arc<[JointLocalAabb]>,
 }
@@ -3058,6 +3061,7 @@ fn build_actor_children(
                 0.0
             },
             composite_gain: 0.0,
+            light_multiplier: built.light_multiplier,
         });
         instance_slots.push(instance_slot);
 
@@ -8350,6 +8354,7 @@ mod actor_texture_tests {
                 tint: Vec4::ONE,
                 texture_alpha_test: true,
                 ambient_from_material: true,
+                light_multiplier: 1.6,
                 joint_aabbs: Vec::new().into(),
             }],
             d3m_built: Vec::new(),
@@ -8401,6 +8406,7 @@ mod actor_texture_tests {
         }
 
         for slot in 0..2 {
+            assert_eq!(registry.instance_mut(slot).light_multiplier, 1.6);
             assert_eq!(
                 registry.instance_mut(slot).ambient_from_material,
                 1.0,
@@ -8727,6 +8733,7 @@ mod mesh_dedup_tests {
                 tint: Vec4::ONE,
                 texture_alpha_test: true,
                 ambient_from_material: true,
+                light_multiplier: 1.0,
                 joint_aabbs: Vec::new().into(),
             })
             .collect();
@@ -16015,6 +16022,7 @@ mod actor_bounds_tests {
                 tint: Vec4::ONE,
                 texture_alpha_test: true,
                 ambient_from_material: true,
+                light_multiplier: 1.0,
                 joint_aabbs: skel_joint_bounds(&buffer, 3),
             }],
             d3m_built: Vec::new(),

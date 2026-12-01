@@ -301,6 +301,10 @@ pub fn reset_interaction_flags_on_zone_change(
         }
     }
     chase.snap_to_anchor = true;
+    // A repeated zone-in to the same zone keeps the seat of the placement it repeats.
+    if switched {
+        chase.seat_rise = 0.0;
+    }
 }
 
 pub fn advance_heading_turn(
@@ -1834,6 +1838,7 @@ pub fn dispatch_movement_system(
         locals.ground_seed = true;
         locals.grounding_failure = None;
         prediction.teleported = true;
+        chase.seat_rise = 0.0;
         if let Some((_, heading)) = server_reposition {
             // The reference camera goes behind the placed facing, as on zone entry
             // (observed for GM `!pos`; event placements are not yet compared).
@@ -1885,10 +1890,12 @@ pub fn dispatch_movement_system(
         {
             locals.ground_seed = false;
             locals.grounding_failure = None;
+            // The eye seats on the seed, not on the floor. The reference eye ends about 2.0
+            // above a seed up to 3 yalms over the floor, and the 6.0 band stops a higher seed.
+            // A live Kuluu zone-in still ends about 2.6 above the seed; the cause is unresolved.
+            chase.seat_rise = (floor_z - basis_pos.z).max(0.0);
             if (floor_z - basis_pos.z).abs() > 1e-3 {
                 basis_pos.z = floor_z;
-                // The free eye ignores drops, so the camera seats again on the floor.
-                chase.snap_to_anchor = true;
                 prediction.teleported = true;
                 let _ = cmd_tx.0.try_send(AgentCommand::Move {
                     x: basis_pos.x,
@@ -2829,7 +2836,7 @@ mod tests {
     use kuluu_snapshot::{Entity as WireEntity, EntityKind, Vec3 as WireVec3};
 
     #[test]
-    fn a_seed_above_its_floor_lands_on_it_at_once() {
+    fn a_seed_above_its_floor_lands_on_it_and_the_rig_seats_on_the_seed() {
         let (mut app, mut commands) = movement_app();
         let file_id = {
             let mut scene = app.world_mut().resource_mut::<SceneState>();
@@ -2849,7 +2856,7 @@ mod tests {
                 _ => None,
             });
         assert_eq!(sent, Some(0.0));
-        assert!(app.world().resource::<ChaseCamera>().snap_to_anchor);
+        assert_eq!(app.world().resource::<ChaseCamera>().seat_rise, 2.25);
     }
 
     #[test]
@@ -4596,6 +4603,17 @@ mod tests {
             app.world().resource::<ChaseCamera>().pitch,
             ChaseCamera::PITCH_MAX
         );
+
+        // A repeated zone-in keeps the seat on the seed; a zone switch drops it.
+        app.world_mut().resource_mut::<ChaseCamera>().seat_rise = 3.0;
+        zone_in(&mut app, CameraMode::Chase);
+        assert_eq!(app.world().resource::<ChaseCamera>().seat_rise, 3.0);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .zone_id = Some(SELBINA + 1);
+        app.update();
+        assert_eq!(app.world().resource::<ChaseCamera>().seat_rise, 0.0);
     }
 
     #[test]

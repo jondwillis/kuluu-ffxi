@@ -91,6 +91,7 @@ struct FfxiInstance {
     texture_alpha_test: f32,
     ambient_from_material: f32,
     composite_gain: f32,
+    light_multiplier: f32,
 };
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(0) var<storage, read> skins: array<FfxiSkin>;
@@ -156,6 +157,7 @@ fn vertex(v: Vertex) -> VertexOutput {
             vertex_light(si, out.world_normal, out.world_position),
             v.color.rgb,
             instances[inst].ambient_from_material,
+            instances[inst].light_multiplier,
         );
     }
     return out;
@@ -168,9 +170,9 @@ fn vertex(v: Vertex) -> VertexOutput {
 // Ops with a vertex colour keep it as the ambient material too. The D3DMCS_COLOR1 sources
 // and D3DCOLOR saturation were first taken from research/XIClient
 // Rendering/Direct3D8Manager.cpp InitializeRenderStateBlocks (unverified legacy citation).
-fn faithful_lit(ambient: vec3<f32>, light: vec3<f32>, color: vec3<f32>, ambient_from_material: f32) -> vec3<f32> {
+fn faithful_lit(ambient: vec3<f32>, light: vec3<f32>, color: vec3<f32>, ambient_from_material: f32, light_multiplier: f32) -> vec3<f32> {
     let ambient_material = select(color, vec3<f32>(1.0), ambient_from_material > 0.5);
-    return saturate(ambient * ambient_material + light * color);
+    return saturate(saturate(ambient * light_multiplier) * ambient_material + light * light_multiplier * color);
 }
 
 // Directional and point light arriving at the vertex, without the ambient term.
@@ -349,6 +351,7 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
             scene_light(si, n, in.world_position, 0.0, shadow_scale, true, in.clip_position.xy),
             in.color.rgb,
             rec.ambient_from_material,
+            rec.light_multiplier,
         );
     }
     // The stage runs on the gamma-encoded texel, as zone_ffxi.wesl's chain does.

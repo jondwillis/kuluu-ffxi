@@ -4056,37 +4056,39 @@
   {
    "family": "help-desk",
    "scenario": "Help Desk: Adventuring Primer browser",
-   "status": "unverified",
+   "status": "different",
    "bead": "kuluu-next-zdd.105",
-   "evidence": "Survey trials ref-r1 and nat-r1, 2026-11-11 (kuluu-next-1gsb comments) Re-trial triage 2026-12-01 (implement-cf72): Kuluu a97d8c0c (w33 frames artifacts/p67v-w33). The ref-r1 frames checked (r03-qa, r05-primer) show other states, so no paired frame of the new lists was found.",
-   "reason": "Kuluu now opens the six primer topics and the entry lists from ROM/332/49.DAT and 48.DAT (d-topics, e-entries). The page viewer and title arrows are still missing, and the help bar text on these lists is not yet compared with the reference.",
-   "identity": "october"
+   "evidence": "docs/help-desk-paired-observations-20261201.json; frames artifacts/survey-d4e1/w1/ (reference pin 4cb22de baseline, game 30261102_0, 1280x720; Kuluu target/debug/kuluu sha256 c1cb93a1 after a97d8c0c, Minimum, 2026-12-01, survey-d4e1-w1) reference r11-r42, Kuluu k10-k25",
+   "reason": "Reference: Enter on an entry opens a full-screen illustrated parchment page; Enter steps through its screens and wraps; Escape backs out. Left/Right on the title step topics with wrap and reset the cursor to row 1. Eight rows show; scrolling holds the cursor on the bottom row. Help bar empty on both lists, as in Kuluu. Kuluu: Enter on an entry and both arrows do nothing; the bottom row sits at the panel edge.",
+   "identity": "october",
+   "reason_class": "needs-fix"
   },
   {
    "family": "help-desk",
    "scenario": "Help Desk: Mentor Search",
    "status": "missing",
    "bead": "kuluu-next-zdd.106",
-   "evidence": "Survey trials ref-r1 and nat-r1, 2026-11-11 (kuluu-next-1gsb comments)",
+   "evidence": "Survey trials ref-r1 and nat-r1, 2026-11-11 (kuluu-next-1gsb comments) | docs/help-desk-paired-observations-20261201.json; frames artifacts/survey-d4e1/w1/ (reference pin 4cb22de baseline, game 30261102_0, 1280x720; Kuluu target/debug/kuluu sha256 c1cb93a1 after a97d8c0c, Minimum, 2026-12-01, survey-d4e1-w1)",
    "reason_class": "needs-fix",
-   "reason": "The reference opened Search Results and reported zero mentors in the fixture. Kuluu did not open results on activation.",
+   "reason": "The reference opened Search Results and reported zero mentors in the fixture. Kuluu did not open results on activation. 2026-12-01 reference: Enter opens a Search window (menu scresult, help 'Add condition to search.', Search Results (0), 'more' opens Area..Comment conditions) with no new map-server packet; Kuluu does nothing.",
    "identity": "october"
   },
   {
    "family": "help-desk",
    "scenario": "Help Desk: support request list",
-   "status": "unverified",
+   "status": "different",
    "bead": "kuluu-next-zdd.107",
-   "evidence": "Survey trials ref-r1 and nat-r1, 2026-11-11 (kuluu-next-1gsb comments) Re-trial triage 2026-12-01 (implement-cf72): Kuluu a97d8c0c (w33 frames artifacts/p67v-w33). The ref-r1 frames checked (r03-qa, r05-primer) show other states, so no paired frame of the new lists was found.",
-   "reason": "Kuluu now opens the four support requests and Return from ROM/19/62.DAT, and request 1 opens its question (f-support, g-q). A paired reference frame of this list is still needed, and requests 2-4 are inert.",
-   "identity": "october"
+   "evidence": "docs/help-desk-paired-observations-20261201.json; frames artifacts/survey-d4e1/w1/ (reference pin 4cb22de baseline, game 30261102_0, 1280x720; Kuluu target/debug/kuluu sha256 c1cb93a1 after a97d8c0c, Minimum, 2026-12-01, survey-d4e1-w1) reference r44-r55, q2-q4, Kuluu k31-k43",
+   "reason": "Reference: requests 2-4 open their own question and answer pages (texts recorded in the evidence file). Escape moves the cursor to Return; Enter on Return leaves the whole tree to the Help Desk menu in one step, help bar 'Transferring to the Help Desk.' Kuluu: requests 2-4 are inert and Escape pops one level.",
+   "identity": "october",
+   "reason_class": "needs-fix"
   },
   {
    "family": "help-desk",
    "scenario": "Help Desk: mentor settings",
    "status": "missing",
    "bead": "kuluu-next-zdd.106",
-   "evidence": "Survey trials ref-r1 and nat-r1, 2026-11-11 (kuluu-next-1gsb comments)",
+   "evidence": "Survey trials ref-r1 and nat-r1, 2026-11-11 (kuluu-next-1gsb comments) | docs/help-desk-paired-observations-20261201.json; frames artifacts/survey-d4e1/w1/ (reference pin 4cb22de baseline, game 30261102_0, 1280x720; Kuluu target/debug/kuluu sha256 c1cb93a1 after a97d8c0c, Minimum, 2026-12-01, survey-d4e1-w1)",
    "reason_class": "needs-fix",
    "reason": "The reference Config window showed mentor and new-adventurer controls with a scrollable notice. Activating Config in Kuluu left the Help Desk unchanged.",
    "identity": "october"
@@ -5087,6 +5089,26 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.31",
    "evidence": "artifacts/parity-survey-61fc/w3/pairs/p17-walkpose.png",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Valkurm Dunes: vegetation deforms during a stationary view",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.60",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/vegetation/mov2/temporal-difference.json",
+   "reason_class": "needs-fix",
+   "reason": "Two identified hillside meshes changed visibly in the reference. The same regions stayed still in Kuluu during the paired stationary shot.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Valkurm Dunes: surf and beach edge move during a stationary view",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.61",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/vegetation/mov2/water-and-control-regions.json",
+   "reason_class": "needs-fix",
+   "reason": "The reference surf moved across the shore. The same Kuluu patch stayed nearly still. The cliff control stayed still in both.",
    "identity": "november"
   },
   {
@@ -8025,6 +8047,186 @@
   },
   {
    "family": "lobby",
+   "scenario": "Title flyover: normal selector advances from base to the first expansion group",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.9",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/reference-motion.jsonl, kuluu-batch1.log, route-inventory.json",
+   "reason": "The reference advanced from mov5 in zone 106 to ex1c in zone 130. Kuluu advanced from mov7 in zone 126 to ex1c in zone 130.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character selection: overlapping falcons on the third flight path",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.9",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/falcon329/draw0.log, draw3.log, kuluu-overlap.jsonl, and kuluu-overlap.log",
+   "reason": "Both clients briefly drew four falcons. The lin2 generator emitted a second bird while the first was still alive. Kuluu drew both birds from that generator in one mesh.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character selection: falcons follow their flight paths and flap",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.9",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/falcon329/draw0.log, draw1.log, reference-falcons.json, kuluu-particles.jsonl and kuluu-trace2.log",
+   "reason": "Both clients rendered independently moving roster falcons with changing wing poses. The reference draw trace and Kuluu particle samples captured the movement.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title flyover: camera motion and shot order in zone 130",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.9",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/motion-coverage.json, reference-motion.jsonl, kuluu-trial.log and route-inventory.json",
+   "reason": "The reference and Kuluu traversed all 12 ex1c camera shots in scheduler order. Both clients selected the route naturally. A separate Kuluu replay captured the last shots.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title flyover: normal selector advances between the first two expansion groups",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.9",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/reference-motion.jsonl, kuluu-trial.log and route-inventory.json",
+   "reason": "Both clients advanced from expansion group one to expansion group two. The reference selected ex1c then ex2d. Kuluu selected ex1a then ex2b.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title flyover: camera motion and shot order in zone 50",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.9",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/motion-coverage.json, reference-motion.jsonl, kuluu-trial.log and route-inventory.json",
+   "reason": "The reference selected ex3a during its normal expansion cycle. A controlled Kuluu replay matched camera motion on all 11 shots in scheduler order.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title flyover: camera motion and shot order in zone 109",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.9",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/motion-coverage.json",
+   "reason": "Paired live samples followed all 11 mov4 shots in scheduler order on the November baseline. The controlled selection retained the installed motion data.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title flyover: camera motion and shot order in zone 106",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.9",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/motion-coverage.json",
+   "reason": "Paired live samples followed all 12 mov5 shots in scheduler order on the November baseline. The controlled selection retained the installed motion data.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title flyover: camera motion and shot order in zone 2",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.9",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/motion-coverage.json",
+   "reason": "Paired live samples followed all 12 ex2a shots in scheduler order on the November baseline. The controlled selection retained the installed motion data.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title flyover: camera motion and shot order in zone 51",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.9",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/motion-coverage.json",
+   "reason": "Paired live samples followed all 12 ex3d shots in scheduler order on the November baseline. The controlled selection retained the installed motion data.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title flyover: camera motion and shot order in zone 102",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.9",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/dat/mov1/motion-first-pass.json",
+   "reason": "Paired live samples followed all 11 mov1 shots in scheduler order on the November baseline. The controlled selection retained the installed motion data.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title flyover: camera motion and shot order in zone 103",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.9",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/dat/mov2/motion-coverage.json",
+   "reason": "Paired live samples followed all 16 mov2 shots in scheduler order on the November baseline. The controlled selection retained the installed motion data.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title flyover: camera motion and shot order in zone 126",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.9",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/roster-routes/mov7/comparison.json",
+   "reason": "Paired live samples followed all 12 mov7 shots in scheduler order on the November baseline. The controlled selection retained the installed motion data.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title flyover: camera motion and shot order in zone 141",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.9",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/roster-routes/mov8/comparison.json",
+   "reason": "Paired live samples followed all 16 mov8 shots in scheduler order on the November baseline. The controlled selection retained the installed motion data.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title flyover: camera motion and shot order in zone 121",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.9",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/roster-routes/ex1a/comparison.json",
+   "reason": "Paired live samples followed all 14 ex1a shots in scheduler order on the November baseline. The controlled selection retained the installed motion data.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title flyover: camera motion and shot order in zone 123",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.9",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/roster-routes/ex1b/comparison.json",
+   "reason": "Paired live samples followed all 14 ex1b shots in scheduler order on the November baseline. The controlled selection retained the installed motion data.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title flyover: camera routes and scheduled cuts in zone 4",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.8",
+   "evidence": "docs/launcher-camera-observations.md; reference/xi-on-anything/build/milestone-evidence/fly329/motion-coverage.json and route-inventory.json",
+   "reason": "The paired trial matched camera motion and shot order across all 16 ex2d shots. The reference selected zone 4 normally. A controlled Kuluu replay retained the installed camera data.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character selection: opening camera and idle close-up",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.8",
+   "evidence": "docs/launcher-camera-observations.md; reference/xi-on-anything/build/milestone-evidence/fly09",
+   "reason": "Both clients opened on the full character in map 744, held the shot, and moved to the same upper-body framing. Escape restarted the title camera.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title flyover: default filter over the moving backdrop",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.8",
+   "evidence": "docs/launcher-camera-observations.md; reference/xi-on-anything/build/milestone-evidence/fly09",
+   "reason": "The paired beach captures show the same alternating four-row bands, phase, and graded tint beneath the interface at 1280 by 720.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character selection: ground shadows on two occupied slots",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.8",
+   "evidence": "docs/launcher-camera-observations.md; reference/xi-on-anything/build/milestone-evidence/fly09",
+   "reason": "The two-character fixture showed an articulated silhouette beneath slot zero and a short contact shadow beneath its neighbor. Moving focus preserved their shadow roles.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
    "scenario": "Title screen: expansion banners and version text",
    "status": "different",
    "bead": "kuluu-next-f6s0.32.1",
@@ -9958,11 +10160,11 @@
   {
    "family": "content",
    "scenario": "Monstrosity: monster form, nameplate and party name in the Feretory",
-   "status": "missing",
+   "status": "different",
    "bead": "kuluu-next-fk50.4",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/op6.png, artifacts/parity-survey-61fc/w4/pairs/op7.png",
+   "evidence": "docs/trial-instance-content-paired-observations-20261201.json; pin 4cb22de1, game 30261102_0, baseline profile, xi-trial; artifacts/survey-c8a2/xd/ref/m1.png t3.png, artifacts/survey-c8a2/xd/kuluu/m1.png t5.png",
    "reason_class": "needs-fix",
-   "reason": "Kuluu keeps the human model and the character name.",
+   "reason": "Reached by GM !pos into Feretory 285. Reference: Rabbit model, nameplate 'Rabbit' with the Monstrosity icon, party box 'A.M. Ra...'. Kuluu keeps the human model, the character name and the party name. Replaces the earlier status missing with a current paired observation.",
    "identity": "november"
   },
   {
@@ -10625,7 +10827,7 @@
    "scenario": "Cancel New Adventurer Status confirmation",
    "status": "missing",
    "bead": "kuluu-next-zdd.106",
-   "evidence": "artifacts/parity-survey-61fc/w11/notes.md and ref1/m07.png; historical Kuluu Help Desk trial artifacts/parity-survey-20261111/pairs/r18-cfg.png",
+   "evidence": "artifacts/parity-survey-61fc/w11/notes.md and ref1/m07.png; historical Kuluu Help Desk trial artifacts/parity-survey-20261111/pairs/r18-cfg.png | docs/help-desk-paired-observations-20261201.json; frames artifacts/survey-d4e1/w1/ (reference pin 4cb22de baseline, game 30261102_0, 1280x720; Kuluu target/debug/kuluu sha256 c1cb93a1 after a97d8c0c, Minimum, 2026-12-01, survey-d4e1-w1)",
    "reason_class": "needs-fix",
    "reason": "The reference opens a confirmation defaulting to No and dims the row after Yes. The historical Kuluu Help Desk Config entry did nothing; a current paired control remains required.",
    "identity": "november"
@@ -16992,12 +17194,20 @@
   {
    "family": "lobby",
    "scenario": "Character list with several characters: all models stand in the scene and the camera pans to the selected one",
-   "status": "missing",
-   "bead": "kuluu-next-f6s0.32.1",
-   "evidence": "docs/lobby-session-paired-observations-20261128.json case roster-two",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.8",
+   "evidence": "docs/launcher-camera-observations.md; fly09/theme-logout/two-8.png, two-second-reversed.png and second-focused-draw.log; fly09/release-roster-wide.png and release-roster-second.png under reference/xi-on-anything/build/milestone-evidence",
    "identity": "november",
-   "reason": "Reference shows both characters in the field scene, pans the camera to the selection and updates the info block; /logout returns to the title with the cursor on the first character. Kuluu swaps one preview model in a compact list.",
-   "reason_class": "needs-fix"
+   "reason": "Both occupied slots remain in the field scene. Down moves the camera to Launchtwo, leaving Launchone visible beside the new focus."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character selection: sunny afternoon lighting on roster entry",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.8",
+   "evidence": "docs/launcher-camera-observations.md; reference/xi-on-anything/build/milestone-evidence/fly09/theme-logout/two-8.png and release-roster-wide.png",
+   "reason": "Within tolerance: the same two equipped characters appear under the purple afternoon sky. The terrain, face lighting and light direction agree in the wide view.",
+   "identity": "november"
   },
   {
    "family": "lobby",
@@ -19811,6 +20021,364 @@
    "evidence": "docs/mog-services-paired-observations-20261201.json; artifacts/survey-c8a2/wy/ref/w13-result.png; artifacts/survey-c8a2/wy/kuluu/w13-result.png",
    "reason": "Five Obtained lines, gil 29000 to 28850 and claim bit clear in both.",
    "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Full-screen log: a pointer click on a channel tab does not select it",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261201b.json case fullscreen-log-pointer; artifacts/survey-c8a2/xa/ref/rp1-say.png, rp3-tell.png, rp4-shout.png, rp5-ctrl.png vs artifacts/survey-c8a2/xa/kuluu/kfs3.png (reference 4cb22de baseline profile (game 30261102_0); Kuluu main 22d82199 debug exe sha256 3167e954... --menu-profile baseline --graphics-profile saved; 2026-12-01 survey-c8a2-xa)",
+   "reason": "The reference ignores single and double clicks on the Say, Tell and Shout tabs (game cursor visible on the tab) while the numpad + control advances the tab in the same session. Kuluu has no tab strip and clicks change nothing. The missing strip is the separate different row.",
+   "identity": "november",
+   "bead": "kuluu-next-0v2r.1"
+  },
+  {
+   "family": "movement",
+   "scenario": "Walk off a 7-yalm ledge in West Ronfaure (x -224.9, z 160): carried fall to lower ground",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261201b.json case ledge-drop-west-ronfaure; artifacts/survey-c8a2/xa/ref/ledge2.txt, ref/ledge-landed.png vs artifacts/survey-c8a2/xa/kuluu/ledge2.txt, kuluu/ledge-landed.png (reference 4cb22de baseline profile (game 30261102_0); Kuluu main 22d82199 debug exe sha256 3167e954... --menu-profile baseline --graphics-profile saved; 2026-12-01 survey-c8a2-xa)",
+   "reason": "Both fall about 7.2 yalms over 0.55 to 0.6 s with the horizontal carry and land at x about -228.7 within 0.2 yalm in height. Camera pitch after landing differs slightly and is not scored.",
+   "identity": "november",
+   "bead": "kuluu-next-0cy.1"
+  },
+  {
+   "family": "zone",
+   "scenario": "Zone line entered while an event dialogue is open: no request, no fade, no zoning",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261201b.json case zone-line-during-event; artifacts/survey-c8a2/xa/ref/ev1.png, ev2.png, ev3.png vs artifacts/survey-c8a2/xa/kuluu/kev1.png, kev2.png (reference 4cb22de baseline profile (game 30261102_0); Kuluu main 22d82199 debug exe sha256 3167e954... --menu-profile baseline --graphics-profile saved; 2026-12-01 survey-c8a2-xa)",
+   "reason": "With player:startEvent(2) open, setPos inside the Southern San d'Oria east rect produces no zone request in either client; the same placement after the event ends zones to East Ronfaure in both.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.31"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: third-person mouse drag at default axes turns the camera and tilts it with the same signs",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261201b.json case mouse-drag-camera-default; artifacts/survey-c8a2/xa/ref/mc0.png, mc1-xpos.png, mc2-ypos.png vs artifacts/survey-c8a2/xa/kuluu/mc-k0.png, mc-k1.png, mouse-default.txt (reference 4cb22de baseline profile (game 30261102_0); Kuluu main 22d82199 debug exe sha256 3167e954... --menu-profile baseline --graphics-profile saved; 2026-12-01 survey-c8a2-xa)",
+   "reason": "Drag right turns the compass counterclockwise and drag down pitches the camera up in both clients. Normal axes, first person and the stick are unobserved; turn magnitude is not compared.",
+   "identity": "november",
+   "bead": "kuluu-next-lg9.5"
+  },
+  {
+   "family": "npc",
+   "scenario": "Lucky Roll: Play with under 100 gil is refused with the fee line",
+   "status": "matched",
+   "evidence": "docs/npc-minigames-paired-observations-20261201.json; artifacts/survey-c8a2/xb/ref/lr3-next.png; artifacts/survey-c8a2/xb/kuluu/lr3-next.png",
+   "reason": "With 99 gil both show 'One play is 100 gil, but as long as you keep paying, you can keep playing.', end the event and charge nothing. Rabao Mileon only.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.13"
+  },
+  {
+   "family": "npc",
+   "scenario": "Lucky Roll: Play states the roll and the shared running total",
+   "status": "matched",
+   "evidence": "docs/npc-minigames-paired-observations-20261201.json; artifacts/survey-c8a2/xb/ref/lr1-next.png; artifacts/survey-c8a2/xb/kuluu/lr1-next.png",
+   "reason": "Both show the get-rolling line, then 'You rolled a...N!' and 'The running total is now T!' in the same order and format. Rolls and totals are random draws on a total shared by every player.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.13"
+  },
+  {
+   "family": "npc",
+   "scenario": "Lucky Roll: the event ends on its last line and charges 100 gil at once",
+   "status": "different",
+   "evidence": "docs/npc-minigames-paired-observations-20261201.json; artifacts/survey-c8a2/xb/ref/lr1-end.png; artifacts/survey-c8a2/xb/kuluu/lr1-end.png; artifacts/survey-c8a2/xb/kuluu/lr1-end2.png",
+   "reason": "The reference shows the last line without a wait marker and ends the event at once: 100 gil charged and the daily flag set. Kuluu shows the last line with the wait marker and sends the event end after a second Enter, so the charge lands one key press later.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.13.1",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "npc",
+   "scenario": "Lucky Roll: a total of 400 or more pays 10000 gil with the congratulation line",
+   "status": "matched",
+   "evidence": "docs/npc-minigames-paired-observations-20261201.json; artifacts/survey-c8a2/xb/ref/lr4a-6.png; artifacts/survey-c8a2/xb/kuluu/lr4a-6.png",
+   "reason": "Both show 'Congratulations! Lady Luck has smiled on you today! Here's your 10000 gil!' and 'Obtained 10000 gil.' for a winning total (reference 403, Kuluu 402).",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.13"
+  },
+  {
+   "family": "npc",
+   "scenario": "Lucky Roll: a total of 401 or 402 adds a cluster prize with its own line",
+   "status": "matched",
+   "evidence": "docs/npc-minigames-paired-observations-20261201.json; artifacts/survey-c8a2/xb/ref/lr5a-8.png; artifacts/survey-c8a2/xb/kuluu/lr4a-8.png",
+   "reason": "Both show 'And for bringing the total so close to 400, here is your extra prize!' and an 'Obtained: ... cluster.' line. The cluster is a random draw.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.13"
+  },
+  {
+   "family": "npc",
+   "scenario": "Lucky Roll: a total of exactly 400 announces the bonus prize",
+   "status": "matched",
+   "evidence": "docs/npc-minigames-paired-observations-20261201.json; artifacts/survey-c8a2/xb/ref/lr6r3-8.png; artifacts/survey-c8a2/xb/kuluu/lr7k-exact-b.png",
+   "reason": "Both show 'And because your roll put the running total at exactly 400, you receive a bonus prize!'. The reference then shows 'Obtained: Translucent rock.'. Kuluu shows the full-bag line because its bag was full, so item receipt for this branch is covered by the cluster row only.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.13"
+  },
+  {
+   "family": "npc",
+   "scenario": "Lucky Roll: a total under 400 ends with the come-back-tomorrow line",
+   "status": "matched",
+   "evidence": "docs/npc-minigames-paired-observations-20261201.json; artifacts/survey-c8a2/xb/ref/lr5c-8.png; artifacts/survey-c8a2/xb/kuluu/lr6k1-6.png",
+   "reason": "Both show the same 'I'm sorry, but that's it for today's game of Lucky Roll...' line after a losing roll. The wait marker difference is scored in the event-end row.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.13"
+  },
+  {
+   "family": "npc",
+   "scenario": "Lucky Roll: a second visit on the same day gets the come-back-tomorrow line",
+   "status": "matched",
+   "evidence": "docs/npc-minigames-paired-observations-20261201.json; artifacts/survey-c8a2/xb/ref/lr2-repeat.png; artifacts/survey-c8a2/xb/kuluu/lr2-repeat.png",
+   "reason": "Both show the same line with no menu after a play today. The next Vanadiel day was not reached.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.13"
+  },
+  {
+   "family": "npc",
+   "scenario": "Gobbie Mystery Box: Dial 1 spends 10 tally, announces the prize and shows its receipt",
+   "status": "matched",
+   "evidence": "docs/npc-minigames-paired-observations-20261201.json; artifacts/survey-c8a2/xb/ref/gb7-spin2.png; artifacts/survey-c8a2/xb/kuluu/gb7-spin2.png",
+   "reason": "Both show the same spin lines, an 'Obtained:' line and the list again with 40 tally. Prizes are random. Chest and Habitox motion was not sampled.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.14.2"
+  },
+  {
+   "family": "npc",
+   "scenario": "Gobbie Mystery Box: a full bag at prize time ends the event with the cannot-obtain line",
+   "status": "matched",
+   "evidence": "docs/npc-minigames-paired-observations-20261201.json; artifacts/survey-c8a2/xb/ref/gd8-after.png; artifacts/survey-c8a2/xb/kuluu/gd8-after.png",
+   "reason": "Both show 'You cannot obtain the item. Come back after sorting your inventory.' after the spin and end the event; the server holds the prize.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.14.2"
+  },
+  {
+   "family": "npc",
+   "scenario": "Gobbie Mystery Box: talking again with a held prize and a full bag repeats the safekeeping line",
+   "status": "matched",
+   "evidence": "docs/npc-minigames-paired-observations-20261201.json; artifacts/survey-c8a2/xb/ref/ge2.png; artifacts/survey-c8a2/xb/kuluu/ge2.png; artifacts/survey-c8a2/xb/ref/ge3.png; artifacts/survey-c8a2/xb/kuluu/ge3.png",
+   "reason": "Both show 'Ya thought I threw yer prize away?! ...' and the cannot-obtain lines and end the event.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.14.2"
+  },
+  {
+   "family": "npc",
+   "scenario": "Gobbie Mystery Box: talking again with a free slot hands over the held prize",
+   "status": "matched",
+   "evidence": "docs/npc-minigames-paired-observations-20261201.json; artifacts/survey-c8a2/xb/ref/gg3.png; artifacts/survey-c8a2/xb/kuluu/gg3.png",
+   "reason": "Both give the held item with an 'Obtained:' line and clear the hold.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.14.2"
+  },
+  {
+   "family": "npc",
+   "scenario": "Habitox's used Special dial label reads already opened",
+   "status": "different",
+   "evidence": "docs/npc-minigames-paired-observations-20261201.json; artifacts/survey-c8a2/xb/ref/gc6-down6.png; artifacts/survey-c8a2/xb/kuluu/gc6-down6.png",
+   "reason": "The reference ends the label 'Special dial: 50 tally (already opened).'. Kuluu shows the literal {Choice:0} marker and both alternatives.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.14.1",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "npc",
+   "scenario": "Gobbie Mystery Box: choosing a used Special dial refuses with the come-back-tomorrow line",
+   "status": "matched",
+   "evidence": "docs/npc-minigames-paired-observations-20261201.json; artifacts/survey-c8a2/xb/ref/gc7-pick.png; artifacts/survey-c8a2/xb/kuluu/gc7-pick.png",
+   "reason": "Both show the same refusal text and end the event.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.14.2"
+  },
+  {
+   "family": "content",
+   "scenario": "Hall capacity selection with the legendary title: five halls, special line and Hall of Mul capacity (Mayuyu)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27",
+   "evidence": "docs/trial-instance-content-paired-observations-20261201.json; pin 4cb22de1, game 30261102_0, baseline profile (live_verified false), 1280x720, xi-trial; artifacts/survey-c8a2/xd/ref/h1.png-h5.png, artifacts/survey-c8a2/xd/kuluu/h1.png-h5.png",
+   "reason": "With title 729 and both Legion tome page key items both clients print the special-treataru line, list Hall of An/Ki/Im/Muru/Mul and None, and show 18 combatants / 36 combatants / Cancel for Hall of Mul. Same text and order; no continuation after the choice (LSB has none).",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity: Teyrnon menus (business, rewards, monster type)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.23",
+   "evidence": "docs/trial-instance-content-paired-observations-20261201.json; pin 4cb22de1, game 30261102_0, baseline profile, xi-trial; ref/t3.png t4.png t6.png, kuluu/t1.png t5.png t6.png under artifacts/survey-c8a2/xd",
+   "reason": "Teyrnon line, 'For what rewards?' (Monsters, Instincts, Support) and 'What type?' (Beasts, Plantoids, Vermin) match. The first menu 'What is your business?' was captured on Kuluu only; purchases not run.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Area line: Abyssea - La Theine arrival",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-yxn4.61",
+   "evidence": "docs/trial-instance-content-paired-observations-20261201.json; pin 4cb22de1, game 30261102_0, baseline profile, xi-trial; artifacts/survey-c8a2/xd/ref/at0.png, artifacts/survey-c8a2/xd/kuluu/at0.png",
+   "reason": "Reference '=== Area: Abyssea - La Theine ==='; Kuluu '=== Area: Abyssea-La Theine ===' (spaced hyphen lost).",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Area line: Feretory arrival after a GM zone change",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-yxn4.61",
+   "evidence": "docs/trial-instance-content-paired-observations-20261201.json; pin 4cb22de1, game 30261102_0, baseline profile, xi-trial; artifacts/survey-c8a2/xd/ref/m1.png, artifacts/survey-c8a2/xd/kuluu/m1.png",
+   "reason": "Reference '=== Area: Feretory ==='; Kuluu '=== Area: Mog House 1F ==='. Kuluu came from Rolanberry Fields, not a Mog House.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 2: Footstep Effects ON shows white footprint puffs behind a runner on snow and OFF removes them",
+   "status": "different",
+   "evidence": "docs/config-world-visuals-paired-observations-20261201.json case footstep-on-snow-matched-tilt; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile launch dir baseline-k9gapduv (second launch of 2026-12-01, same profile), 1280x720; Kuluu build 22d82199 exe sha256 3167e954a066e1dc, minimal-ui not used (graphics saved, menu baseline, hidden window); Footstep Effects toggled in Config > Misc. 2 in both clients",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws white footprint puffs behind a running character on snow with Footstep Effects ON and none with OFF. Kuluu draws none in either state.",
+   "identity": "november",
+   "bead": "kuluu-next-vxne.6.8"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Footstep Effects: footprint puffs on snow behind a running character",
+   "status": "different",
+   "evidence": "docs/config-world-visuals-paired-observations-20261201.json case footstep-on-snow-matched-tilt; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile launch dir baseline-k9gapduv (second launch of 2026-12-01, same profile), 1280x720; Kuluu build 22d82199 exe sha256 3167e954a066e1dc, minimal-ui not used (graphics saved, menu baseline, hidden window); Footstep Effects toggled in Config > Misc. 2 in both clients",
+   "reason_class": "needs-fix",
+   "reason": "The reference leaves white footprint puffs on Beaucedine snow while running; Kuluu leaves none.",
+   "identity": "november",
+   "bead": "kuluu-next-vxne.6.8"
+  },
+  {
+   "family": "party",
+   "scenario": "Level Sync system messages 235-238 (synthetic 0x009)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.2",
+   "evidence": "docs/synthetic-provider-paired-observations-20261201.json; artifacts/survey-c8a2/xe (synthetic provider, not LSB-produced behaviour); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build, --menu-profile baseline; 2026-12-01 survey-c8a2-xe; ref-msg235-238.png, nat-msg235-238.png, ref-msg235-crop.png, nat-msg235-crop.png",
+   "reason": "Both clients print the same text and line breaks for MesNo 235 (join warning), 236 (cannot invite), 237 (cannot join) and 238 (level restricted to 10 with the designee and equipment lines). Packets are arbitrary parameters on the 0x009 layout; no Level Sync state exists on the server.",
+   "identity": "november"
+  },
+  {
+   "family": "party",
+   "scenario": "GROUP_SOLICIT_NO (0x0DE) reason 3 keeps the pending invite in both roles (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.2",
+   "evidence": "docs/synthetic-provider-paired-observations-20261201.json; artifacts/survey-c8a2/xe (synthetic provider, not LSB-produced behaviour); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build, --menu-profile baseline; 2026-12-01 survey-c8a2-xe; nat-inv-pending.png, nat-inv-r3.png, ref-inv-r3.png, ref-inv2-r3.png, nat-inv2-r3.png; map log: /join created the party after the injection in both directions",
+   "reason": "Invitee keeps the marker and /join joins in both clients; the inviter prints nothing. Retail expiry text remains unprovided.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Shout 0x017 line with Attr 0 prints as 'Name : text' (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.20",
+   "evidence": "docs/synthetic-provider-paired-observations-20261201.json; artifacts/survey-c8a2/xe (synthetic provider, not LSB-produced behaviour); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build, --menu-profile baseline; 2026-12-01 survey-c8a2-xe; ref-chat-ctl.png, nat-chat-ctl.png",
+   "reason": "Text, name and order match; colour is scored by 'chat: Tell, shout, party, emote colours' (kuluu-next-iaz9).",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Shout or tell 0x017 with Attr bits 2 and 3 set (0x0C, 0xFC, 0xFE): reference crashes, Kuluu prints the line (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-axig",
+   "evidence": "docs/synthetic-provider-paired-observations-20261201.json; artifacts/survey-c8a2/xe (synthetic provider, not LSB-produced behaviour); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build, --menu-profile baseline; 2026-12-01 survey-c8a2-xe; nat-chat-off.png; four .ips crash reports (git-ignored, artifacts/survey-c8a2/xe/crash)",
+   "reason": "The reference died with the same SIGBUS stack on four injections; Kuluu printed the line. Single bits and 0x06 did not crash the reference. Whether the original client crashes here or the recomp translation reads an invalid guest pointer is unresolved, and whether these bits carry the spam marker is unknown. Decision 2026-12-01 survey-c8a2: the reference dies with SIGBUS (rd32 from f_100e37a0 via f_100fa710) on a synthetic 0x017 with Attr bits 2 and 3 set; Kuluu printing the line is the correct client behaviour, so the crash is a reference defect. Whether the packet is producible by a real server is unknown; kuluu-next-axig keeps the optional upstream report and the spam-flag marker observation.",
+   "identity": "november",
+   "reason_class": "intentional",
+   "question": "Is a client crash on a malformed or marker-bearing 0x017 an original behaviour Kuluu should ignore, or a recomp translation defect to report upstream? Decide after kuluu-next-axig.",
+   "intent": "reference-defect"
+  },
+  {
+   "family": "content",
+   "scenario": "Phantom Gems Box (Trisvain 17723820) event 3002 with parameter bits 0 and 1: gem list and Yes/No confirmation default (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.25",
+   "evidence": "docs/synthetic-overlay-paired-observations-20261201.json; artifacts/survey-c8a2/xg (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build (kuluu-503c-t1 debug binary), --menu-profile baseline; server xi-survey image 73e01519; 2026-12-01 survey-c8a2-xg; ref pg-3002-p3-menu.png, pg-p3-sel1.png; kuluu nat-pg-p3-menu.png, nat-pg-p3-sel1.png",
+   "reason": "Both clients list Shadow Lord and Stellar Fulcrum then Never mind, ask 'Receive the Shadow Lord phantom gem?' and default to No. Panel placement is the known event-query layout row (yxn4.10). Parameters are arbitrary trial values; eligibility and award are not staged.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Phantom Gems Box event 3002 with parameter bits 0 and 2 lists Shadow Lord and Celestial Nexus (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.25",
+   "evidence": "docs/synthetic-overlay-paired-observations-20261201.json; artifacts/survey-c8a2/xg (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build (kuluu-503c-t1 debug binary), --menu-profile baseline; server xi-survey image 73e01519; 2026-12-01 survey-c8a2-xg; ref pg-3002-p5-menu.png; kuluu nat-pg-3002-p5-menu.png",
+   "reason": "Same two gems in the same order in both clients.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Shami's Trove Crate (452) and Chest (453) Talk: chest-open animation, no dialogue, event ends (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.30",
+   "evidence": "docs/synthetic-overlay-paired-observations-20261201.json; artifacts/survey-c8a2/xg (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build (kuluu-503c-t1 debug binary), --menu-profile baseline; server xi-survey image 73e01519; 2026-12-01 survey-c8a2-xg; ref sh-crate-3.png, sh-chest-2.png; kuluu nat-crate-4.png, nat-chest-2.png; Kuluu log event_dialog ScriptEnded",
+   "reason": "Both clients open the chest with sparkle on Talk and end the event without text.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Shami's Trove chest closes again after its open animation (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-8lvn",
+   "evidence": "docs/synthetic-overlay-paired-observations-20261201.json; artifacts/survey-c8a2/xg (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build (kuluu-503c-t1 debug binary), --menu-profile baseline; server xi-survey image 73e01519; 2026-12-01 survey-c8a2-xg; ref sh-chest-3.png, sh-crate-3.png; kuluu nat-chest-3.png",
+   "reason": "The reference chest is closed again within about 12 s. Kuluu keeps the lid open for the rest of the visit.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "help-desk",
+   "scenario": "Help Desk: support request 2-4 question and answer trees",
+   "status": "different",
+   "bead": "kuluu-next-zdd.107",
+   "evidence": "docs/help-desk-paired-observations-20261201.json; frames artifacts/survey-d4e1/w1/ (reference pin 4cb22de baseline, game 30261102_0, 1280x720; Kuluu target/debug/kuluu sha256 c1cb93a1 after a97d8c0c, Minimum, 2026-12-01, survey-d4e1-w1) q2-q4",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "reason": "Reference: request 2 asks 'What kind of problem are you experiencing?' with four answers; request 3 'Please describe the problem.' with a scrolling question list; request 4 shows technical-support text with three answers. Kuluu: requests 2-4 do nothing."
+  },
+  {
+   "family": "help-desk",
+   "scenario": "Help Desk: support tree Escape and Return depth",
+   "status": "different",
+   "bead": "kuluu-next-zdd.107",
+   "evidence": "docs/help-desk-paired-observations-20261201.json; frames artifacts/survey-d4e1/w1/ (reference pin 4cb22de baseline, game 30261102_0, 1280x720; Kuluu target/debug/kuluu sha256 c1cb93a1 after a97d8c0c, Minimum, 2026-12-01, survey-d4e1-w1) r50-r55",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "reason": "Reference: Escape inside the support tree moves the cursor to Return; Enter on Return leaves the whole tree to the Help Desk menu in one step. Kuluu: Escape pops one level."
+  },
+  {
+   "family": "help-desk",
+   "scenario": "Help Desk: support list 'Downloading data ...' interstitial and hidden cursor",
+   "status": "different",
+   "bead": "kuluu-next-zdd.107",
+   "evidence": "docs/help-desk-paired-observations-20261201.json; frames artifacts/survey-d4e1/w1/ (reference pin 4cb22de baseline, game 30261102_0, 1280x720; Kuluu target/debug/kuluu sha256 c1cb93a1 after a97d8c0c, Minimum, 2026-12-01, survey-d4e1-w1) r44-r46",
+   "reason_class": "intentional",
+   "intent": "remaster-presentation",
+   "identity": "november",
+   "reason": "Reference shows a 'Downloading data ...' header over an empty panel for a few seconds and hides the cursor until the first key while it fetches the list. Kuluu reads the same list from the local DAT (ROM/19/62.DAT), so no download phase exists; it opens at once with the cursor shown. Same rows and order; a simulated delay adds no information."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 4: Term Filter On, Display Name Only and Off keep Off as the default and show the reference help lines",
+   "status": "matched",
+   "evidence": "docs/config-client-local-paired-observations-20261201.json case term-filter-help-and-default; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, FFXiMain d809ebe33301, baseline profile launch dirs baseline-olh2hhv6 and baseline-kwvfs9c7 (runtime settings generated by run-reference.py, live_verified false), 1280x720, control port 54380, account sv5ref1114 char Surveyfivr (17); Kuluu build 22d82199 exe /Volumes/Kuluu/src/kuluu-503c-t1/target/debug/kuluu sha256 3167e954a066e1dc, run-client.py --menu-profile baseline --graphics-profile saved, hidden window 1280x800, key-drive 9671, account sv5nat1114 char Surveyfivn (18)",
+   "reason": "",
+   "identity": "november",
+   "bead": "kuluu-next-vxne.9.3"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Font Colors: For Self and For Others Beneficial effects rows recolor 'gains the effect of' lines by actor (modes 101 and 111)",
+   "status": "different",
+   "evidence": "docs/config-client-local-paired-observations-20261201.json case font-colors-effect-lines; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, FFXiMain d809ebe33301, baseline profile launch dirs baseline-olh2hhv6 and baseline-kwvfs9c7 (runtime settings generated by run-reference.py, live_verified false), 1280x720, control port 54380, account sv5ref1114 char Surveyfivr (17); Kuluu build 22d82199 exe /Volumes/Kuluu/src/kuluu-503c-t1/target/debug/kuluu sha256 3167e954a066e1dc, run-client.py --menu-profile baseline --graphics-profile saved, hidden window 1280x800, key-drive 9671, account sv5nat1114 char Surveyfivn (18)",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws the player's 'gains the effect of' lines in the For Self beneficial colour (mode 101) and the other player's in the For Others beneficial colour (mode 111), for Regen, poison and silence alike. Kuluu draws them in the default colour.",
+   "identity": "november",
+   "bead": "kuluu-next-vxne.34"
+  },
+  {
+   "family": "config",
+   "scenario": "Font Colors defaults: 'No effect on' self line is white and the other player's line is pale yellow",
+   "status": "different",
+   "evidence": "docs/config-client-local-paired-observations-20261201.json case font-colors-no-effect-defaults; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, FFXiMain d809ebe33301, baseline profile launch dirs baseline-olh2hhv6 and baseline-kwvfs9c7 (runtime settings generated by run-reference.py, live_verified false), 1280x720, control port 54380, account sv5ref1114 char Surveyfivr (17); Kuluu build 22d82199 exe /Volumes/Kuluu/src/kuluu-503c-t1/target/debug/kuluu sha256 3167e954a066e1dc, run-client.py --menu-profile baseline --graphics-profile saved, hidden window 1280x800, key-drive 9671, account sv5nat1114 char Surveyfivn (18)",
+   "reason_class": "needs-fix",
+   "reason": "Reference self 'No effect on' (mode 59) is white and other (mode 69) pale yellow. Kuluu draws both pale yellow.",
+   "identity": "november",
+   "bead": "kuluu-next-vxne.34"
   }
  ]
 }

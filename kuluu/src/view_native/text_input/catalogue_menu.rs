@@ -464,6 +464,9 @@ impl Plugin for AbilityMenuPlugin {
             .resource_mut::<MenuProviders>()
             .register(MenuRoute::Abilities, ABILITIES)
             .expect("Abilities requires one route owner");
+        // The battle-only refusal writes command feedback; the message type
+        // must exist even when the feedback presenter is omitted.
+        app.add_message::<crate::view_native::command_feedback::CommandFeedbackEmitted>();
         app.add_systems(
             Update,
             publish_abilities
@@ -2674,6 +2677,7 @@ fn ability_actions(
     target: Option<Res<Target>>,
     cmd: Option<Res<CommandTx>>,
     art: CatalogueArtAccess,
+    mut feedback: MessageWriter<crate::view_native::command_feedback::CommandFeedbackEmitted>,
 ) {
     let (Some(mut mode), Some(mut scene)) = (mode, scene) else {
         return;
@@ -2709,6 +2713,28 @@ fn ability_actions(
         let Some(target) = target.as_deref() else {
             continue;
         };
+        // The reference refuses a weapon skill outside battle with the
+        // slash path's line; the list stays open and no target step starts.
+        if page == AbilityCategory::Weapon.page()
+            && !crate::view_native::slash_commands::self_in_battle(
+                match scene.snapshot.current_goal {
+                    Some(kuluu_snapshot::ReactorGoal::Engaged { target_id, .. }) => Some(target_id),
+                    _ => None,
+                },
+                scene.snapshot.self_char_id,
+                &scene.snapshot.entities,
+            )
+        {
+            feedback.write(
+                crate::view_native::command_feedback::CommandFeedbackEmitted(
+                    crate::view_native::command_surface::CommandFeedback::game_message(
+                        crate::view_native::command_surface::MessageResource::Errors,
+                        crate::view_native::command_surface::error_message::ONLY_DURING_BATTLE,
+                    ),
+                ),
+            );
+            continue;
+        }
         if request.action.0 == RANGED && target.id.is_none() {
             push_system_chat_line(&mut scene, "You must specify a valid target.".into());
             continue;
@@ -4474,6 +4500,10 @@ mod tests {
             scene.snapshot.weaponskills_known = vec![32];
             scene.snapshot.entities =
                 vec![ent(7, EntityKind::Pc, 0.0), ent(9, EntityKind::Mob, 2.0)];
+            scene.snapshot.current_goal = Some(kuluu_snapshot::ReactorGoal::Engaged {
+                target_id: 9,
+                attack_issued: true,
+            });
         }
         app.world_mut().resource_mut::<Target>().id = Some(9);
         app.update();
@@ -4509,6 +4539,40 @@ mod tests {
                 ..
             }
         ));
+    }
+    /// Out of battle the reference prints the battle-only refusal on Enter
+    /// and keeps the Weapon Skl. list open; no target step starts.
+    #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH with the qualified October spell and command assets"]
+    fn canonical_a_weapon_skill_out_of_battle_is_refused_and_keeps_the_list() {
+        use kuluu_snapshot::EntityKind;
+        let (mut app, mut rx) = canonical_app();
+        {
+            let ent = super::super::sub_target_pick_tests::ent;
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.weaponskills_known = vec![32];
+            scene.snapshot.entities =
+                vec![ent(7, EntityKind::Pc, 0.0), ent(9, EntityKind::Mob, 2.0)];
+        }
+        app.world_mut().resource_mut::<Target>().id = Some(9);
+        app.update();
+        root(&mut app, "Abilities");
+        press(&mut app, Key::Enter);
+        press(&mut app, Key::ArrowDown);
+        press(&mut app, Key::ArrowDown);
+        press(&mut app, Key::Enter);
+        let list = Some(MenuKind::Provided {
+            route: MenuRoute::Abilities,
+            page: AbilityCategory::Weapon.page(),
+        });
+        assert_eq!(kind(&app), list);
+        press(&mut app, Key::Enter);
+        assert_eq!(kind(&app), list, "the list stays open");
+        assert!(!matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::SubTarget(_)
+        ));
+        assert!(rx.try_recv().is_err());
     }
     #[test]
     #[ignore = "requires explicit FFXI_DAT_PATH with qualified October catalogue assets"]

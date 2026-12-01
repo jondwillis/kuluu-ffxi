@@ -443,7 +443,7 @@ fn track_weather_shelter(
 }
 
 fn track_weather_particles(
-    cam: Query<&GlobalTransform, With<crate::camera::OperatorCamera>>,
+    cam: Query<&GlobalTransform, With<crate::weather::ZoneViewCamera>>,
     mut sim: ResMut<ParticleSimulator>,
 ) {
     let Some(cam) = cam.iter().next() else {

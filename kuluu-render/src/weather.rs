@@ -13,7 +13,6 @@ use ffxi_dat::weather::{
 };
 use kuluu_snapshot::Weather;
 
-use crate::camera::OperatorCamera;
 use crate::graphics_settings::GraphicsSettings;
 #[cfg(not(target_arch = "wasm32"))]
 use crate::snapshot::SceneState;
@@ -64,6 +63,7 @@ pub struct ZoneWeather {
     /// Zone and area records of the weathers fading out of a
     /// [`WeatherTransition`], blended into `current` and `area_current`.
     outgoing: Vec<OutgoingRecords>,
+    direct_scene_light: bool,
 }
 
 /// A weather fading out of the sky: its zone-wide and area records, selected
@@ -86,6 +86,9 @@ pub(crate) fn weather_type_preference(want: WeatherTypeId) -> impl Iterator<Item
 
 impl ZoneWeather {
     pub fn sample_for_area(&self, area: AreaResourceId, minutes: u32) -> Option<WeatherRecord> {
+        if self.direct_scene_light {
+            return self.current;
+        }
         let (want, indoor) = self.selected?;
         let by_type = self.sets.area_by_type(area);
         let set = weather_type_preference(want)
@@ -307,7 +310,15 @@ pub fn sample_zone_weather(
     current_weather: Res<crate::weather_fx::CurrentWeather>,
     vana_clock: Res<crate::vana_time::VanaClock>,
     transition: Option<Res<WeatherTransition>>,
+    authored: Option<Res<crate::weather_transition::SceneWeather>>,
 ) {
+    let direct_light = authored.as_ref().and_then(|w| w.lighting);
+    zone_weather.direct_scene_light = direct_light.is_some();
+    if let Some(record) = direct_light {
+        zone_weather.current = Some(record);
+        zone_weather.area_current = Some(record);
+        return;
+    }
     if zone_weather.sets.is_empty() {
         zone_weather.outgoing.clear();
         zone_weather.records.clear();
@@ -616,9 +627,8 @@ pub(crate) fn zone_clear_color(rec: Option<&WeatherRecord>, default: Color) -> C
     }
 }
 
-/// A camera that views zone geometry outside the operator path (the launcher backdrop
-/// flythrough); apply_zone_weather fogs it exactly like the operator camera.
-#[derive(Component)]
+/// The camera that supplies the eye for zone lighting, weather and sky effects.
+#[derive(Component, Default)]
 pub struct ZoneViewCamera;
 
 /// Applies the zone weather record to the scene: the backdrop clear color, the
@@ -650,7 +660,7 @@ pub fn apply_zone_weather(
     zone_weather: Res<ZoneWeather>,
     active: Res<crate::weather_fx::ActiveWeatherModifier>,
     mut fog_q: Query<(&mut FogVolume, &mut Transform, Option<&mut Visibility>)>,
-    cam_tf_q: Query<&GlobalTransform, Or<(With<OperatorCamera>, With<ZoneViewCamera>)>>,
+    cam_tf_q: Query<&GlobalTransform, With<ZoneViewCamera>>,
     mut ambient: ResMut<GlobalAmbientLight>,
     vana_clock: Res<crate::vana_time::VanaClock>,
     settings: Res<GraphicsSettings>,
@@ -662,7 +672,7 @@ pub fn apply_zone_weather(
             Option<&mut DistanceFog>,
             Option<&mut bevy::light::VolumetricFog>,
         ),
-        Or<(With<OperatorCamera>, With<ZoneViewCamera>)>,
+        With<ZoneViewCamera>,
     >,
     mut clear_color: ResMut<ClearColor>,
     default_clear: Res<DefaultClearColor>,

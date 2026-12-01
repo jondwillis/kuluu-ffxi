@@ -106,6 +106,7 @@ pub mod nameplate;
 pub mod nameplate_billboard;
 pub mod nameplate_color;
 pub mod nameplate_final_pass;
+pub mod launcher_filter;
 pub mod processed_frame_order;
 pub mod nameplate_icons;
 pub mod nameplate_marker;
@@ -659,30 +660,37 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
                 Update,
                 (
                     (
-                        sync_entities_system,
-                        scene::apply_invis_flag_system,
-                        sync_entity_looks_system,
-                        scene::ensure_self_lookcomp_system,
-                        scene::ensure_self_render_pos_system,
-                        process_entity_look_changes,
-                        camera_transition_system,
-                        sync_aggro_system,
-                        nameplate::update_nameplates_system,
-                        sync_zone_lines_system,
-                        atmosphere::apply_zone_atmosphere_system,
+                        (
+                            sync_entities_system,
+                            scene::apply_invis_flag_system,
+                            sync_entity_looks_system,
+                            scene::ensure_self_lookcomp_system,
+                            scene::ensure_self_render_pos_system,
+                            process_entity_look_changes,
+                            camera_transition_system,
+                            sync_aggro_system,
+                            nameplate::update_nameplates_system,
+                            sync_zone_lines_system,
+                            atmosphere::apply_zone_atmosphere_system,
+                        )
+                            .chain(),
+                        (
+                            weather_fx::sync_current_weather_from_snapshot,
+                            weather_fx::update_weather_modifier_system,
+                            weather_fx::apply_weather_to_ambient_and_fog_system,
+                            atmosphere::suppress_distance_fog_when_overridden,
+                            weather_fx::apply_weather_to_sun_system,
+                        ),
                     )
-                        .chain(),
-                    (
-                        weather_fx::sync_current_weather_from_snapshot,
-                        weather_fx::update_weather_modifier_system,
-                        weather_fx::apply_weather_to_ambient_and_fog_system,
-                        atmosphere::suppress_distance_fog_when_overridden,
-                        sun_moon::sun_moon_system.after(ActorPresentationSet::Camera),
-                        weather_fx::apply_weather_to_sun_system,
-                    ),
-                )
-                    .chain()
-                    .run_if(resource_exists::<EntityMesh>),
+                        .chain()
+                        .run_if(resource_exists::<EntityMesh>),
+                    // The launcher views zone geometry before the session creates actor meshes.
+                    sun_moon::sun_moon_system
+                        .after(ActorPresentationSet::Camera)
+                        .after(atmosphere::apply_zone_atmosphere_system)
+                        .before(weather_fx::apply_weather_to_sun_system)
+                        .run_if(any_with_component::<weather::ZoneViewCamera>),
+                ),
             )
             .add_systems(
                 bevy::prelude::RunFixedMainLoop,
