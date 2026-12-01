@@ -67,6 +67,13 @@ def default_game():
     return ROOT / baseline['game']
 
 
+def parse_ports(parser, text, count):
+    ports = text.split(',')
+    if len(ports) != count or not all(port.isdigit() and 0 < int(port) < 65536 for port in ports):
+        parser.error(f'--server-ports needs {count} comma-separated port numbers')
+    return ports
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--credentials', type=Path, default=Path(os.environ['KULUU_CREDENTIALS_FILE']) if os.environ.get('KULUU_CREDENTIALS_FILE') else None, help='Optional private JSON file with user and password (default: KULUU_CREDENTIALS_FILE).')
@@ -80,6 +87,7 @@ def main():
     parser.add_argument('--show-agreement', action='store_true', help='Show the user agreement after sign-in, as the reference does. Kuluu skips it by default.')
     parser.add_argument('--focus', action='store_true', default=os.environ.get('KULUU_LAUNCH_FOCUS') == '1', help='Let the window take keyboard focus at launch (default: KULUU_LAUNCH_FOCUS=1); it opens unfocused otherwise.')
     parser.add_argument('--ui-scale', type=float, default=1.0, help='UI Scale for the minimal-ui profile, 0.5 to 2.0 (default 1.0); for layout checks at another scale.')
+    parser.add_argument('--server-ports', default='58431,58430,58001,58002', help='Loopback auth,data,view,search ports (default: the shared trial relay). The synthetic provider uses 59431,59430,59001,59002.')
     parser.add_argument('--fps-cap', type=int, default=int(os.environ.get('KULUU_VERIFICATION_FPS', '30')), help='Frame cap for the minimal-ui profile, 10 to 120 (default 30, or KULUU_VERIFICATION_FPS). Lower it for checks that do not depend on timing, motion, or frame pacing. Unfocused windows update at most 60 times a second.')
     args = parser.parse_args()
     if not 0.5 <= args.ui_scale <= 2.0:
@@ -116,7 +124,8 @@ def main():
         env['KULUU_CREDENTIALS_FILE'] = str(args.credentials.resolve())
     exe = args.executable.resolve()
     os.chdir(ROOT)
-    command = [str(exe), '--server', '127.0.0.1', '--auth-port', '58431', '--data-port', '58430', '--view-port', '58001', '--search-port', '58002', 'play']
+    auth, data, view, search = parse_ports(parser, args.server_ports, 4)
+    command = [str(exe), '--server', '127.0.0.1', '--auth-port', auth, '--data-port', data, '--view-port', view, '--search-port', search, 'play']
     if not args.sound:
         command.append('--mute')
     if args.character:

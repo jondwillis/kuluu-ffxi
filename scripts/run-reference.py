@@ -366,6 +366,13 @@ def supervise_silent_audio(command, manifest_path, startup_seconds=60.0):
         os.close(master)
 
 
+def parse_ports(parser, text):
+    ports = text.split(',')
+    if len(ports) != 3 or not all(port.isdigit() and 0 < int(port) < 65536 for port in ports):
+        parser.error('--server-ports needs 3 comma-separated port numbers')
+    return ports
+
+
 def main():
     baseline = json.loads((ROOT / 'reference/baseline.json').read_text())
     ap = argparse.ArgumentParser(description=__doc__)
@@ -382,6 +389,7 @@ def main():
     ap.add_argument('--accept-agreement', '--skip-agreement', action=argparse.BooleanOptionalAction,
                     default=os.environ.get('FFXI_ACCEPT_AGREEMENT') == '1',
                     help='Accept the known agreement once (default: FFXI_ACCEPT_AGREEMENT=1).')
+    ap.add_argument('--server-ports', default='58431,58430,58001', help='Loopback auth,data,view ports (default: the shared trial relay). The synthetic provider uses 59431,59430,59001.')
     ap.add_argument('--character', default=os.environ.get('FFXI_CHARACTER') or None, help='Select this exact character name (default: FFXI_CHARACTER); does not accept the agreement.')
     ap.add_argument('--focus', action='store_true', default=os.environ.get('FFXI_LAUNCH_FOCUS') == '1',
                     help='Let the window take keyboard focus at launch (default: FFXI_LAUNCH_FOCUS=1); it opens unfocused otherwise.')
@@ -489,8 +497,9 @@ def main():
     os.chdir(ref)
     if not args.focus:
         keep_user_focus()
-    command = [str(exe), '--game', str(args.game), '--server', '127.0.0.1', '--authport', '58431',
-               '--dataport', '58430', '--viewport', '58001', '--user', credentials['user'],
+    auth, data, view = parse_ports(ap, args.server_ports)
+    command = [str(exe), '--game', str(args.game), '--server', '127.0.0.1', '--authport', auth,
+               '--dataport', data, '--viewport', view, '--user', credentials['user'],
                '--data-dir', str(runtime), '--reg-final', str(registry), *profile_flags]
     if sys.platform == 'darwin':
         # A harness sandbox cannot be detected before launch without causing the abort itself.

@@ -1,0 +1,720 @@
+{
+  "description": "Labelled synthetic trial provider registry (kuluu-next-f6s0.27.2.1). Every fixture produces input that the LSB server never sends on its own. Evidence from these fixtures must carry the label below and never claims LSB-produced or retail server behaviour.",
+  "label": "synthetic provider (not LSB-produced behaviour)",
+  "server": {
+    "compose_project": "xi-survey",
+    "compose_file": "scripts/synthetic-provider/compose.yaml",
+    "image": "ghcr.io/landsandboat/server@sha256:3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db",
+    "image_revision": "LandSandBoat 73e015192696e3208d0e3af46215db8fc79fb49c (image label org.opencontainers.image.revision)",
+    "ports": {
+      "auth": 59431,
+      "data": 59430,
+      "view": 59001,
+      "search": 59002,
+      "map_udp": 59430,
+      "database": 34409
+    },
+    "packet_delivery": "GM command !inject <path> (scripts/commands/inject.lua, permission 1) calls CLuaBaseEntity::injectPacket, which reads a raw s2c packet file relative to /server and pushes it to the commanding character. Verified present in the image binary 2026-11-30."
+  },
+  "kinds": {
+    "event-overlay": "A Lua NPC script bind-mounted over a missing script path. It starts the original event id on the published actor, with zero or minimal parameters and no invented text.",
+    "packet-injection": "A packet recipe (opcode, size, field offsets, values, layout source). The tool encodes it into packets/<fixture>.bin; the player under test types !inject synthetic/<fixture>.bin in each client.",
+    "event-overlay+packet-injection": "Both mechanisms in one scenario.",
+    "not-yet-producible": "No fixture can be written yet; the reason names the missing research or the server-side mechanism outside the map server."
+  },
+  "fixtures": [
+    {
+      "id": "smithy-moogle-talk-1057",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Smithy Moogle: reforge a Mog Bonanza weapon with Moogle Iris"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.31",
+      "zone": {
+        "id": 237,
+        "name": "Metalworks"
+      },
+      "actor": {
+        "id": 17748198,
+        "name": "Smithy Moogle",
+        "script": "Smithy_Moogle",
+        "source": "image /server/data/zones/metalworks/npcs.yaml (server data, actor lead only)"
+      },
+      "overlay": {
+        "file": "fixtures/smithy-moogle-talk-1057/Smithy_Moogle.lua",
+        "mount": "/server/scripts/zones/Metalworks/npcs/Smithy_Moogle.lua"
+      },
+      "events": {
+        "trigger": 1057,
+        "trade": 1058,
+        "params": "all zero"
+      },
+      "layout_source": "Event ids 1057-1060 for actor key 17748198 in pinned event file ROM/21/46.DAT, SHA256 20cff0c0c269fc3aeca64866f0c2393dd9a1933f4a576f3daf48986005ab68aa, game 30261102_0 (kuluu-next-f6s0.27.31, survey-smithy49 2026-11-28). The image ships no Smithy_Moogle.lua.",
+      "staging": {
+        "zone": 237,
+        "pos": [
+          -82.82,
+          2.0,
+          -28.5,
+          64
+        ],
+        "note": "About 1.6 yalms south of the actor at floor height 2.0 (the npcs.yaml height 0.2 puts a character below the floor). Target index 230 and Talk."
+      },
+      "limits": "No eligibility, weapon validation, Moogle Iris consumption or reward. Trade always starts 1058 whatever is traded.",
+      "trials": [
+        {
+          "date": "2026-11-30",
+          "result": "Both clients: Talk on actor 17748198 shows one line 'The blacksmiths' guild here is huge, kupo! There's so much to learn!' in the log with an advance arrow; Enter closes the event. Kuluu --menu-profile baseline matches; the enhanced profile adds the centred panel.",
+          "bead": "kuluu-next-f6s0.27.2.1"
+        }
+      ]
+    },
+    {
+      "id": "std-message-324-master-level-sync",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Master Level Sync notifications"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x009",
+        "name": "GP_SERV_COMMAND_MESSAGE",
+        "size": 28,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNo",
+            "value": 0
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 0
+          },
+          {
+            "offset": 10,
+            "type": "u16",
+            "name": "MesNo",
+            "value": 324
+          },
+          {
+            "offset": 12,
+            "type": "u8",
+            "name": "Attr",
+            "value": 0
+          },
+          {
+            "offset": 13,
+            "type": "cstr",
+            "name": "Data",
+            "value": "Para0 10 "
+          }
+        ]
+      },
+      "layout_source": "Field layout: vendor/server/src/map/packets/s2c/0x009_message.h (LSB, GPL; the uint32 param0 constructor sets size 0x1C and writes 'Para0 %u ' into Data). Wire cross-check: observed LSB capture '0x009: 0912b300 00000000 0000 e800 00 Para0 4148 Para1 2' in docs/shop-transaction-observations.json. XiPackets world/server/0x0009 is a layout lead only. Message text: pinned ROM/27/76.DAT system message 324.",
+      "values_note": "Para0 = 10 is an arbitrary in-range master level, chosen for the trial; it is not a retail value.",
+      "limits": "Only the message line. No master level state, party restriction or experience effect.",
+      "trials": [
+        {
+          "date": "2026-11-30",
+          "result": "Both clients print two system lines: 'The party's master level has been restricted to 10.' and 'Straying too far from the Level Sync designee will result in an inability to receive experience points.'",
+          "bead": "kuluu-next-f6s0.27.2.1"
+        }
+      ]
+    },
+    {
+      "id": "group-solicit-no-reason0",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Invitation timeout lines for both sides"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x0DE",
+        "name": "GP_SERV_COMMAND_GROUP_SOLICIT_NO",
+        "size": 8,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u8",
+            "name": "Reason",
+            "value": 0
+          }
+        ]
+      },
+      "layout_source": "vendor/server/src/map/packets/s2c/0x0de_group_solicit_no.h (LSB declares Reason u8 plus 3 padding bytes; 'TODO: Unimplemented'). XiPackets world/server/0x00DE (lead only): Reason 0, 1, 2 or >= 4 clears the pending invite.",
+      "staging": {
+        "note": "Two characters in one zone. A invites B; B injects this packet while the invitation is pending. Inject on A separately to see the inviter side."
+      },
+      "limits": "Retail expiry text and side remain unknown; this fixture only tests the client response to 0x0DE.",
+      "trials": [
+        {
+          "date": "2026-11-30",
+          "result": "Reference only (Kuluu inviter, reference invitee): after injection the reference kept its pending-invite icon, printed no line, and a following /join still joined the party. Reason 0 did not clear the pending invite in this trial, contrary to the XiPackets lead. Reasons 1, 2 and 4 are untested.",
+          "bead": "kuluu-next-f6s0.27.2.1"
+        }
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "scenario": "Invitation timeout lines for both sides",
+      "family": "party",
+      "owner_bead": "kuluu-next-f6s0.27.2",
+      "fixture_group": "party-two-client",
+      "fixture_kind": "packet-injection",
+      "fixture": "group-solicit-no-reason0",
+      "route": "Two characters; A invites B, then B (and A, separately) injects 0x0DE Reason 0. Observes pending-invite clear and any line; retail expiry text remains unknown."
+    },
+    {
+      "scenario": "National Chocobo Races: registration, Official Race and Private Race",
+      "family": "activities",
+      "owner_bead": "kuluu-next-f6s0.27.8",
+      "fixture_group": "chocobo-racing-synthetic",
+      "fixture_kind": "event-overlay",
+      "route": "Overlay on the Chocobo Circuit registrar starting pinned events 420-429/450; registration params need decoding first."
+    },
+    {
+      "scenario": "Mog Garden: entry, Pond/Coppice/Mineral vein gathering and Garden furrows",
+      "family": "activities",
+      "owner_bead": "kuluu-next-f6s0.24.15",
+      "fixture_group": "mog-garden-provider",
+      "fixture_kind": "event-overlay",
+      "route": "Mog Garden zone NPC/point overlays starting the pinned gathering events; entry is client-menu driven (Mog House exit). Identify point actor ids and event ids from the Mog Garden zone event DAT."
+    },
+    {
+      "scenario": "Friend List: add a friend, request prompt and online state display",
+      "family": "communication",
+      "owner_bead": "kuluu-next-gw6l",
+      "fixture_group": "two-client-social",
+      "fixture_kind": "not-yet-producible",
+      "reason": "Friend-list state comes from the PlayOnline/friend service, not the map server; !inject covers map packets only. Needs a service-side provider."
+    },
+    {
+      "scenario": "Config > Chat Filters: Shout/Yell and Tell spam filters suppress flagged messages",
+      "family": "config",
+      "owner_bead": "kuluu-next-1yjl.20",
+      "fixture_group": "two-client-social",
+      "fixture_kind": "packet-injection",
+      "route": "Inject a 0x017 chat packet with the spam-flag bits (word2 bits 11/12) set from a second actor; layout from the existing Kuluu 0x017 contract and XiPackets lead."
+    },
+    {
+      "scenario": "Ballista/Conflict match: Petra, Gate Breach, chevrons and results",
+      "family": "content",
+      "owner_bead": "kuluu-next-f6s0.27.2",
+      "fixture_group": "unsupported-content-provider",
+      "fixture_kind": "packet-injection",
+      "route": "Inject s2c 0x0E6 mode 2 scoreboard plus battle/system messages (ROM/27/72.DAT, 76.DAT ids in kuluu-next-f6s0.27.2); match entry itself is not simulated."
+    },
+    {
+      "scenario": "Campaign battle: Allied Notes, campaign results and ops",
+      "family": "content",
+      "owner_bead": "kuluu-next-f6s0.27",
+      "fixture_group": "unsupported-content-provider",
+      "fixture_kind": "packet-injection",
+      "route": "Inject s2c 0x071 campaign/influence data; region-info campaign sub-windows read it. Layout from LSB header (lead) and pinned reader."
+    },
+    {
+      "scenario": "Delve, Skirmish and Coalition assignments (Adoulin)",
+      "family": "content",
+      "owner_bead": "kuluu-next-f6s0.27",
+      "fixture_group": "unsupported-content-provider",
+      "fixture_kind": "not-yet-producible",
+      "reason": "Original Coalition/Delve/Skirmish event ids and arguments are not identified in pinned event DATs; research them first, then event-overlay."
+    },
+    {
+      "scenario": "Free-trial account restrictions on tells and level",
+      "family": "content",
+      "owner_bead": "kuluu-next-f6s0.32.3",
+      "fixture_group": "session-account-service",
+      "fixture_kind": "not-yet-producible",
+      "reason": "Account entitlement is a lobby/login-side property; no map packet sets it. Needs a connect-server provider."
+    },
+    {
+      "scenario": "Reive momentum gauge and Wildskeeper Reives",
+      "family": "content",
+      "owner_bead": "kuluu-next-f6s0.27",
+      "fixture_group": "unsupported-content-provider",
+      "fixture_kind": "packet-injection",
+      "route": "Candidate s2c 0x075 progress rows, only after the pinned reader is shown to draw momentum from 0x075."
+    },
+    {
+      "scenario": "Voidwatch: rift, pyxis rewards and cruor/light lines",
+      "family": "content",
+      "owner_bead": "kuluu-next-f6s0.27",
+      "fixture_group": "unsupported-content-provider",
+      "fixture_kind": "not-yet-producible",
+      "reason": "Rift and pyxis event ids/arguments are not identified in pinned zone event DATs; research first, then event-overlay plus 0x118 currency packets."
+    },
+    {
+      "scenario": "Expansion entitlement and update notices in the lobby",
+      "family": "lobby",
+      "owner_bead": "kuluu-next-f6s0.32.3",
+      "fixture_group": "session-account-service",
+      "fixture_kind": "not-yet-producible",
+      "reason": "Lobby protocol (connect/view server), outside the map server; !inject cannot reach it. Needs a lobby-side provider."
+    },
+    {
+      "scenario": "Elevator/room restrictions: refusal lines",
+      "family": "movement",
+      "owner_bead": "kuluu-next-f6s0.30",
+      "fixture_group": "world-zones",
+      "fixture_kind": "packet-injection",
+      "route": "Inject the candidate system messages (ids 0-6, 10, 138, 239; error 97-98) via 0x009/0x02A only after their elevator meaning is established."
+    },
+    {
+      "scenario": "Adventuring Fellow: interaction menu and dismissal",
+      "family": "npc",
+      "owner_bead": "kuluu-next-f6s0.27.2",
+      "fixture_group": "unsupported-content-provider",
+      "fixture_kind": "packet-injection",
+      "route": "Inject a fellow entity spawn (0x00E with fellow type) beside the player; then field commands 626/627. Spawn layout must come from the pinned reader."
+    },
+    {
+      "scenario": "Master Level Sync notifications",
+      "family": "party",
+      "owner_bead": "kuluu-next-f6s0.27.2",
+      "fixture_group": "retail-only-content",
+      "fixture_kind": "packet-injection",
+      "fixture": "std-message-324-master-level-sync",
+      "route": "Inject 0x009 MesNo 324 with Para0."
+    },
+    {
+      "scenario": "NPC title selection: nearby announcement and daily random selection",
+      "family": "npc",
+      "owner_bead": "kuluu-next-yxn4.29",
+      "fixture_group": "event-dialogue",
+      "fixture_kind": "not-yet-producible",
+      "reason": "Original NPC, event and selection rules are not identified in pinned data."
+    },
+    {
+      "scenario": "Trust Ascension: Faith Points, Celestite registration, type equipment and slot expansion",
+      "family": "status",
+      "owner_bead": "kuluu-next-f6s0.27.2",
+      "fixture_group": "retail-only-content",
+      "fixture_kind": "packet-injection",
+      "route": "Inject 0x08E with nonzero Upgrades/Costs and 0x08F Owned/Categories; unlock trigger for the Status row is unknown and must be found first."
+    },
+    {
+      "scenario": "Proto-Waypoints: menu, cost and teleport",
+      "family": "transport",
+      "owner_bead": "kuluu-next-f6s0.20.12",
+      "fixture_group": "unsupported-content-provider",
+      "fixture_kind": "event-overlay",
+      "route": "Overlay on the published Proto-Waypoint actors starting their pinned menu event; event ids still to be read from the Adoulin zone event DATs."
+    },
+    {
+      "scenario": "Crafting Escutcheon quest: natural customer-order assignment, proximity reminder and on-site synthesis",
+      "family": "craft",
+      "owner_bead": "kuluu-next-f6s0.29.8",
+      "fixture_group": "craft-synthesis",
+      "fixture_kind": "event-overlay",
+      "route": "Overlay on the guild NPC starting the order events (ids in existing replay evidence); proximity reminder needs a region trigger."
+    },
+    {
+      "scenario": "Mog Garden: collect a saltwater catch from the coastal fishing net",
+      "family": "activities",
+      "owner_bead": "kuluu-next-f6s0.24.8",
+      "fixture_group": "mog-garden-provider",
+      "fixture_kind": "event-overlay",
+      "route": "Mog Garden net actor overlay; event ids from the Mog Garden event DAT."
+    },
+    {
+      "scenario": "Mog Garden: collect shoreline flotsam and inspect the shore after collection",
+      "family": "activities",
+      "owner_bead": "kuluu-next-f6s0.24.8",
+      "fixture_group": "mog-garden-provider",
+      "fixture_kind": "event-overlay",
+      "route": "Mog Garden shore actor overlay; event ids from the Mog Garden event DAT."
+    },
+    {
+      "scenario": "Monster rearing: choose a creature and parenting style, then observe its growth",
+      "family": "activities",
+      "owner_bead": "kuluu-next-f6s0.27.9",
+      "fixture_group": "mog-garden-provider",
+      "fixture_kind": "event-overlay",
+      "route": "Overlay on the Mog Garden rearing NPC starting fid 85615 entry 8609; params unknown."
+    },
+    {
+      "scenario": "Monster rearing: select, replace and stop Chacharoon’s cheer using shining stars",
+      "family": "activities",
+      "owner_bead": "kuluu-next-f6s0.27.9",
+      "fixture_group": "mog-garden-provider",
+      "fixture_kind": "event-overlay",
+      "route": "Overlay on Chacharoon starting entries 8617-8626; params unknown."
+    },
+    {
+      "scenario": "Odyssey: collect the additional Mog Segment award at the Otherworldly Vortex",
+      "family": "content",
+      "owner_bead": "kuluu-next-f6s0.27.10",
+      "fixture_group": "unsupported-content-provider",
+      "fixture_kind": "event-overlay+packet-injection",
+      "route": "Award event unidentified; 0x118 currencies_2 can show the balance."
+    },
+    {
+      "scenario": "Odyssey: purchase and use a Moogle Amplifier and observe reinforcement points from one Gaol foray",
+      "family": "content",
+      "owner_bead": "kuluu-next-f6s0.27.10",
+      "fixture_group": "unsupported-content-provider",
+      "fixture_kind": "not-yet-producible",
+      "reason": "No packet contract or event identified (Rabao fid 6667 vocabulary only)."
+    },
+    {
+      "scenario": "Odyssey: qualify for the next enhanced amplifier after three consecutive reinforcement-point battles",
+      "family": "content",
+      "owner_bead": "kuluu-next-f6s0.27.10",
+      "fixture_group": "unsupported-content-provider",
+      "fixture_kind": "not-yet-producible",
+      "reason": "Server-owned qualification line; message id unidentified."
+    },
+    {
+      "scenario": "Ballista: Scout, Sprint and Rook location with and without a Petra",
+      "family": "instances",
+      "owner_bead": "kuluu-next-f6s0.27.2",
+      "fixture_group": "unsupported-content-provider",
+      "fixture_kind": "packet-injection",
+      "route": "Inject 0x0E6 mode 3 Rook position, with zone text 7389/7390 for Petra toggling."
+    },
+    {
+      "scenario": "Brenner: seize an exposed Flamme, light friendly burners and defend Complete status until scoring",
+      "family": "instances",
+      "owner_bead": "kuluu-next-f6s0.27.12",
+      "fixture_group": "brenner-provider",
+      "fixture_kind": "packet-injection",
+      "route": "Inject 0x0E6 mode 2 Flammes/FlammeFlg with zone 44 text 7440, 7468-7478."
+    },
+    {
+      "scenario": "Brenner: switch repair by Petra and observe burner repair eligibility",
+      "family": "instances",
+      "owner_bead": "kuluu-next-f6s0.27.12",
+      "fixture_group": "brenner-provider",
+      "fixture_kind": "packet-injection",
+      "route": "Inject 0x0E6 mode 2 burner state with zone 44 text 7522-7523."
+    },
+    {
+      "scenario": "Venture Roll: read the rules and join or leave a table with its area-specific entry fee",
+      "family": "content",
+      "owner_bead": "kuluu-next-f6s0.27.13",
+      "fixture_group": "npc-minigames",
+      "fixture_kind": "event-overlay",
+      "route": "Overlay on the Lower Jeuno table NPC (fid 6665 messages 9606, 9626-9629); event ids to be identified."
+    },
+    {
+      "scenario": "Venture Roll: double up, hold fast, bust and collect the table payout",
+      "family": "content",
+      "owner_bead": "kuluu-next-f6s0.27.13",
+      "fixture_group": "npc-minigames",
+      "fixture_kind": "not-yet-producible",
+      "reason": "Turn ownership is multiplayer server state; needs a scripted table simulation, not a single event."
+    },
+    {
+      "scenario": "Adventuring Fellow: choose a combat style and ask the fellow to report its level and style",
+      "family": "content",
+      "owner_bead": "kuluu-next-f6s0.27.15",
+      "fixture_group": "fellow-provider",
+      "fixture_kind": "event-overlay",
+      "route": "Overlay on the N. San d'Oria fellow NPC starting the 13630/13645 talk event; needs a fellow entity for full flow."
+    },
+    {
+      "scenario": "Adventuring Fellow: change headwear and fashionable equipment at the Rendezvous Point",
+      "family": "content",
+      "owner_bead": "kuluu-next-f6s0.27.15",
+      "fixture_group": "fellow-provider",
+      "fixture_kind": "event-overlay",
+      "route": "Overlay on the Rendezvous Point NPC starting the 13951/13965 event."
+    },
+    {
+      "scenario": "Geas Fete: Grimslight admission, key-item costs, encounter start and bead rewards",
+      "family": "content",
+      "owner_bead": "kuluu-next-f6s0.27.18",
+      "fixture_group": "escha-provider",
+      "fixture_kind": "event-overlay",
+      "route": "Overlay on the Escha Grimslight NPC; the event-to-text link is unidentified."
+    },
+    {
+      "scenario": "Escha Ru’Aun Vorseal eligibility, purchase, activation and reactivation",
+      "family": "content",
+      "owner_bead": "kuluu-next-f6s0.27.17",
+      "fixture_group": "escha-provider",
+      "fixture_kind": "event-overlay",
+      "route": "Overlay on Dremi starting events 9700-9704; arguments unidentified."
+    },
+    {
+      "scenario": "Chocobo Hot and Cold: field marker, distance-based dig feedback and hunt ending",
+      "family": "activities",
+      "owner_bead": "kuluu-next-f6s0.27.4",
+      "fixture_group": "chocobo-raising-synthetic",
+      "fixture_kind": "not-yet-producible",
+      "reason": "Needs a field marker entity plus distance-driven server feedback; pinned resources unidentified."
+    },
+    {
+      "scenario": "Adventuring Fellow: earn Fellow Points and exchange them for fellow items",
+      "family": "content",
+      "owner_bead": "kuluu-next-f6s0.27.2",
+      "fixture_group": "fellow-provider",
+      "fixture_kind": "event-overlay+packet-injection",
+      "route": "0x113 fellow_point balance plus Ajahkeem exchange event overlay; earning flow is not simulated."
+    },
+    {
+      "scenario": "Adventuring Fellow: summon in eligible past areas and refuse while under Allied Tag",
+      "family": "content",
+      "owner_bead": "kuluu-next-f6s0.27.2",
+      "fixture_group": "fellow-provider",
+      "fixture_kind": "not-yet-producible",
+      "reason": "Refusal text and eligible zones unidentified in pinned data."
+    },
+    {
+      "scenario": "Chocobo Racing: combine same-type race trophies into one display",
+      "family": "activities",
+      "owner_bead": "kuluu-next-f6s0.27.19",
+      "fixture_group": "chocobo-racing",
+      "fixture_kind": "event-overlay",
+      "route": "Overlay on Michaela (actor 17064140) starting events 404/405, as already paired with !cs."
+    },
+    {
+      "scenario": "Campaign battle: physician NPCs heal and enhance nearby allied troops",
+      "family": "content",
+      "owner_bead": "kuluu-next-f6s0.27",
+      "fixture_group": "unsupported-content-provider",
+      "fixture_kind": "not-yet-producible",
+      "reason": "Needs campaign NPC actors and action packets; no static contract."
+    },
+    {
+      "scenario": "Campaign battle: Allied Forces generals use their unique abilities",
+      "family": "content",
+      "owner_bead": "kuluu-next-f6s0.27",
+      "fixture_group": "unsupported-content-provider",
+      "fixture_kind": "not-yet-producible",
+      "reason": "Needs campaign NPC actors and action packets; no static contract."
+    },
+    {
+      "scenario": "Al Zahbi crowd: render active characters without the former display cap",
+      "family": "world-render",
+      "owner_bead": "kuluu-next-fk50.44",
+      "fixture_group": "crowd-fixture",
+      "fixture_kind": "packet-injection",
+      "route": "Inject many 0x00D remote character updates in Al Zahbi; layout from the existing Kuluu 0x00D contract."
+    },
+    {
+      "scenario": "Temenos Limbus: display the updated color for ??? markers",
+      "family": "world-render",
+      "owner_bead": "kuluu-next-fk50.46",
+      "fixture_group": "update-specific-zones",
+      "fixture_kind": "not-yet-producible",
+      "reason": "The triggering condition is unknown; GM-spawning the ??? actor may suffice once identified."
+    },
+    {
+      "scenario": "Besieged: encounter Level 12 beastmen and their visible battle feedback",
+      "family": "content",
+      "owner_bead": "kuluu-next-f6s0.27",
+      "fixture_group": "unsupported-content-provider",
+      "fixture_kind": "not-yet-producible",
+      "reason": "Needs mob actors with battle feedback; ordinary action packets, no static contract."
+    },
+    {
+      "scenario": "Dynamis-Divergence: enter the shared area through the solo entrance",
+      "family": "content",
+      "owner_bead": "kuluu-next-f6s0.27",
+      "fixture_group": "trial-instance-content",
+      "fixture_kind": "not-yet-producible",
+      "reason": "Entry event not identified statically."
+    },
+    {
+      "scenario": "The Orb's Radiance: award mission-gated exclusive battlefield spoils",
+      "family": "content",
+      "owner_bead": "kuluu-next-f6s0.27",
+      "fixture_group": "trial-instance-content",
+      "fixture_kind": "not-yet-producible",
+      "reason": "Reward predicate is server-side battlefield logic."
+    },
+    {
+      "scenario": "Remote viewer sees /displayhead change headgear visibility",
+      "family": "world-render",
+      "owner_bead": "kuluu-next-fk50.48",
+      "fixture_group": "two-client-social",
+      "fixture_kind": "packet-injection",
+      "route": "Two characters; inject a 0x00D remote look update for the other character with the headgear-hidden flag."
+    },
+    {
+      "scenario": "Orvail Box Key: purchase and one-per-hour refusal",
+      "family": "vendor",
+      "owner_bead": "kuluu-next-f6s0.28.14",
+      "fixture_group": "vendor-exchange-synthetic",
+      "fixture_kind": "event-overlay",
+      "route": "Overlay starting the pinned dialogue event (12782-12789); hourly refusal needs a variable."
+    },
+    {
+      "scenario": "Adoulin notorious monsters: reward-box eligibility, opening and expiry",
+      "family": "content",
+      "owner_bead": "kuluu-next-f6s0.27.27",
+      "fixture_group": "unsupported-content-provider",
+      "fixture_kind": "not-yet-producible",
+      "reason": "Box model, event and text resources unidentified."
+    },
+    {
+      "scenario": "Phantom Gems Box: daily eligible selection and claim",
+      "family": "content",
+      "owner_bead": "kuluu-next-f6s0.27.25",
+      "fixture_group": "seasonal-event-provider",
+      "fixture_kind": "event-overlay",
+      "route": "Overlay on the Phantom Gems Box actor; constants 18368-18370 identify the selection event."
+    },
+    {
+      "scenario": "Abyssea campaign chest: first claim and repeat refusal",
+      "family": "content",
+      "owner_bead": "kuluu-next-f6s0.27.26",
+      "fixture_group": "seasonal-event-provider",
+      "fixture_kind": "event-overlay",
+      "route": "Overlay starting pinned events 362/363/364."
+    },
+    {
+      "scenario": "Records of Eminence: automatically accepted development objectives",
+      "family": "quests-roe",
+      "owner_bead": "kuluu-next-f6s0.21.3",
+      "fixture_group": "quest-progression",
+      "fixture_kind": "packet-injection",
+      "route": "Inject s2c 0x111 with slots 43-62 filled; the pinned reader copies 64 words."
+    },
+    {
+      "scenario": "Login support gifts: defer delivery until inventory space and zone or relog",
+      "family": "session",
+      "owner_bead": "kuluu-next-f6s0.27.29",
+      "fixture_group": "seasonal-event-provider",
+      "fixture_kind": "not-yet-producible",
+      "reason": "Server delivery logic; only an item-obtained message would be visible. Retail lead only."
+    },
+    {
+      "scenario": "Shami's Trove: select and open one of three reward chests",
+      "family": "content",
+      "owner_bead": "kuluu-next-f6s0.27.30",
+      "fixture_group": "seasonal-event-provider",
+      "fixture_kind": "event-overlay",
+      "route": "Overlay on the three chest actors starting tags 451/452/453."
+    },
+    {
+      "scenario": "Smithy Moogle: reforge a Mog Bonanza weapon with Moogle Iris",
+      "family": "npc",
+      "owner_bead": "kuluu-next-f6s0.27.31",
+      "fixture_group": "seasonal-event-provider",
+      "fixture_kind": "event-overlay",
+      "fixture": "smithy-moogle-talk-1057",
+      "route": "Overlay starts 1057 on Talk and 1058 on Trade."
+    },
+    {
+      "scenario": "Vana’Bout: active objectives, Plaudits and personal reward selection",
+      "family": "quests-roe",
+      "owner_bead": "kuluu-next-f6s0.21.4",
+      "fixture_group": "quest-progression",
+      "fixture_kind": "packet-injection",
+      "route": "Inject 0x111/0x112 RoE rows for Vana'Bout objectives; Plaudits counter source unidentified."
+    },
+    {
+      "scenario": "Coordinator Moogle: claim Vana’Bout overall reward",
+      "family": "npc",
+      "owner_bead": "kuluu-next-f6s0.27.32",
+      "fixture_group": "seasonal-event-provider",
+      "fixture_kind": "event-overlay",
+      "route": "Overlay on Coordinator Moogle; pinned events not decoded yet."
+    },
+    {
+      "scenario": "Elite Adventurer Training Program: find and disarm timed town traps",
+      "family": "activities",
+      "owner_bead": "kuluu-next-f6s0.27.33",
+      "fixture_group": "seasonal-event-provider",
+      "fixture_kind": "not-yet-producible",
+      "reason": "Pinned resources not identified; timed trap entities need server logic."
+    },
+    {
+      "scenario": "Erudite Moogle: exchange Elite Adventurer points for rewards",
+      "family": "vendor",
+      "owner_bead": "kuluu-next-f6s0.28.17",
+      "fixture_group": "vendor-exchange-synthetic",
+      "fixture_kind": "event-overlay",
+      "route": "Overlay on Erudite Moogle once the reward event id is read from pinned data."
+    },
+    {
+      "scenario": "Blazing Buffaloes: guide cows and calves and collect bovine brands",
+      "family": "activities",
+      "owner_bead": "kuluu-next-f6s0.27.34",
+      "fixture_group": "seasonal-event-provider",
+      "fixture_kind": "not-yet-producible",
+      "reason": "Needs moving cow entities and a Festival Dial; event tags 71-78 alone do not reproduce the game."
+    },
+    {
+      "scenario": "Mog Cowboy: exchange bovine brands for rewards",
+      "family": "vendor",
+      "owner_bead": "kuluu-next-f6s0.28.18",
+      "fixture_group": "vendor-exchange-synthetic",
+      "fixture_kind": "event-overlay",
+      "route": "Resolve the Mog Cowboy actor from pinned data first, then overlay."
+    },
+    {
+      "scenario": "Curator Moogle: inspect requirements and trade for seasonal items",
+      "family": "vendor",
+      "owner_bead": "kuluu-next-f6s0.28.19",
+      "fixture_group": "vendor-exchange-synthetic",
+      "fixture_kind": "event-overlay",
+      "route": "Overlay on Curator Moogle (Metalworks actor 17748199); eligibility params undecoded."
+    },
+    {
+      "scenario": "Mog Tablet: discover a field tablet and announce its recovery",
+      "family": "activities",
+      "owner_bead": "kuluu-next-f6s0.27.36",
+      "fixture_group": "mog-tablet-provider",
+      "fixture_kind": "packet-injection",
+      "route": "Inject the zone-base-relative messages 0-15 (0x02A) for discovery and recovery."
+    },
+    {
+      "scenario": "Explorer Moogle: claim a Mog Tablet finder reward",
+      "family": "npc",
+      "owner_bead": "kuluu-next-f6s0.27.38",
+      "fixture_group": "mog-tablet-provider",
+      "fixture_kind": "event-overlay",
+      "route": "Overlay starting event 10111 and award constants 14372-14378."
+    },
+    {
+      "scenario": "Super Kupowers: zone-entry notices identify active powers in affected areas",
+      "family": "content",
+      "owner_bead": "kuluu-next-f6s0.27.39",
+      "fixture_group": "zone-callback-diagnostic",
+      "fixture_kind": "packet-injection",
+      "route": "Inject 0x02A zone-base message with selector params 0-2 after zone-in."
+    },
+    {
+      "scenario": "Ancestry Moogle: inspect equipment affected by a gender change",
+      "family": "npc",
+      "owner_bead": "kuluu-next-f6s0.28.22",
+      "fixture_group": "vendor-exchange-synthetic",
+      "fixture_kind": "not-yet-producible",
+      "reason": "Only a retail lead; actor and event unidentified."
+    },
+    {
+      "scenario": "Limbus furnace: craft and reinforce equipment with area units and matter",
+      "family": "content",
+      "owner_bead": "kuluu-next-f6s0.27.40",
+      "fixture_group": "unsupported-content-provider",
+      "fixture_kind": "event-overlay",
+      "route": "Overlay starting Temenos 1033-1039 / Apollyon 132-145."
+    },
+    {
+      "scenario": "Limbus: encounter notorious monsters and receive battle feedback",
+      "family": "content",
+      "owner_bead": "kuluu-next-f6s0.27.42",
+      "fixture_group": "unsupported-content-provider",
+      "fixture_kind": "not-yet-producible",
+      "reason": "Needs mob spawns with generic action packets."
+    },
+    {
+      "scenario": "Limbus: inspect and open matter treasure chests under different tally states",
+      "family": "content",
+      "owner_bead": "kuluu-next-f6s0.27.41",
+      "fixture_group": "unsupported-content-provider",
+      "fixture_kind": "event-overlay",
+      "route": "Overlay on coffers starting events 1027-1030 / 124-127."
+    }
+  ]
+}
