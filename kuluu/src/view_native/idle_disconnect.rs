@@ -1,0 +1,442 @@
+//! Config > Global Auto-Disconnect (kuluu-next-vxne.28).
+//!
+//! [`IdleDisconnectPlugin`] reads the committed `auto_disconnect` field. It
+//! counts idle time from the last [`IdleActivity`] on a monotonic clock. At 60
+//! seconds before the limit it prints the warning line. At the limit it prints
+//! the execute line, closes the session through the logout flow's final
+//! requests, and shows the ending dialog. The dialog ends the process on OK,
+//! or after [`ENDING_GRACE_SECS`].
+//!
+//! The reference showed the same two lines and the same dialog, and its
+//! process exited before OK was pressed (case auto-disconnect in
+//! docs/config-client-local-paired-observations-20261128.json). Which inputs
+//! reset the reference timer is not observed (kuluu-next-vxne.9.5). Kuluu
+//! resets on any keyboard, pointer or pad input.
+//!
+//! The line and dialog texts come from the install's string tables when the
+//! install is a measured build, with the observed wording as the fallback.
+
+use bevy::input::gamepad::GamepadEvent;
+use bevy::input::keyboard::KeyboardInput;
+use bevy::input::mouse::{MouseButtonInput, MouseWheel};
+use bevy::input::ButtonState;
+use bevy::prelude::*;
+use bevy::ui_widgets::Activate;
+use bevy::window::CursorMoved;
+use ffxi_dat::xistring::{
+    format_text, refusal_text, synthesis_result, XiStringTable, FORMAT_TEXT_CLIENTS,
+    REFUSAL_TEXT_FILE_ID,
+};
+use kuluu_render::hud::config_page::{ConfigFieldValues, ConfigKey};
+use kuluu_render::SceneState;
+use kuluu_snapshot::Stage as WireStage;
+
+use super::command_feedback::{CommandFeedbackEmitted, CommandFeedbackSet};
+use super::command_surface::{CommandFeedback, MessageResource};
+use super::input::CommandTx;
+use super::logout_flow::send_final_requests;
+use super::{AppPhase, DatRootRes};
+
+/// Seconds before the limit at which the warning line prints.
+pub const WARNING_LEAD_SECS: f64 = 60.0;
+
+/// Seconds the ending dialog waits for OK before the process ends anyway. The
+/// reference process ended with the dialog still open; the delay is Kuluu's.
+pub const ENDING_GRACE_SECS: f64 = 10.0;
+
+/// The observed dialog wording, used when no measured install table is open.
+const ENDING_FALLBACK: &str = "There was no input within set time, so the program\nautomatically disconnected itself from the game server.\nNow ending FINAL FANTASY XI and returning to PlayOnline.";
+
+/// Accepted keyboard, pointer or pad input. Writers send it in
+/// [`IdleDisconnectSet::Accept`].
+#[derive(Message, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct IdleActivity;
+
+/// Orders the idle timer: input acceptance, then deadline evaluation.
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum IdleDisconnectSet {
+    Accept,
+    Evaluate,
+}
+
+/// The minutes the field value selects: 10 to 60 in steps of 10, `None` for OFF.
+pub fn idle_minutes(value: u16) -> Option<u32> {
+    (value <= 5).then(|| (u32::from(value) + 1) * 10)
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Phase {
+    Counting,
+    /// The execute line is out and the session is closing. Holds the start time.
+    Ending(f64),
+}
+
+/// The idle timer. Times are seconds of `Time<Real>`.
+#[derive(Resource, Debug)]
+pub struct IdleDisconnect {
+    last_activity: f64,
+    warned: bool,
+    phase: Phase,
+    /// OK was clicked on the ending dialog.
+    acknowledged: bool,
+}
+
+impl IdleDisconnect {
+    fn new(now: f64) -> Self {
+        Self {
+            last_activity: now,
+            warned: false,
+            phase: Phase::Counting,
+            acknowledged: false,
+        }
+    }
+
+    fn restart(&mut self, now: f64) {
+        *self = Self::new(now);
+    }
+
+    /// Seconds until the limit, or `None` when the field is OFF.
+    pub fn remaining(&self, now: f64, value: u16) -> Option<f64> {
+        idle_minutes(value).map(|min| self.last_activity + f64::from(min) * 60.0 - now)
+    }
+}
+
+#[derive(Component)]
+struct EndingDialog;
+
+fn accept_input(
+    mut keys: MessageReader<KeyboardInput>,
+    mut buttons: MessageReader<MouseButtonInput>,
+    mut wheel: MessageReader<MouseWheel>,
+    mut cursor: MessageReader<CursorMoved>,
+    mut pads: MessageReader<GamepadEvent>,
+    mut out: MessageWriter<IdleActivity>,
+) {
+    let any = keys.read().any(|k| k.state == ButtonState::Pressed)
+        | buttons.read().count().gt(&0)
+        | wheel.read().count().gt(&0)
+        | cursor.read().count().gt(&0)
+        | pads
+            .read()
+            .any(|e| matches!(e, GamepadEvent::Button(_) | GamepadEvent::Axis(_)));
+    if any {
+        out.write(IdleActivity);
+    }
+}
+
+fn evaluate(
+    mut commands: Commands,
+    mut activity: MessageReader<IdleActivity>,
+    time: Res<Time<Real>>,
+    values: Res<ConfigFieldValues>,
+    scene: Option<Res<SceneState>>,
+    mut idle: ResMut<IdleDisconnect>,
+    mut feedback: MessageWriter<CommandFeedbackEmitted>,
+    cmd_tx: Option<Res<CommandTx>>,
+    dat: Option<Res<DatRootRes>>,
+) {
+    let now = time.elapsed_secs_f64();
+    if idle.phase != Phase::Counting {
+        return;
+    }
+    let in_zone = scene
+        .as_ref()
+        .is_none_or(|s| s.snapshot.stage == WireStage::InZone);
+    if activity.read().count() > 0 || !in_zone {
+        idle.restart(now);
+        return;
+    }
+    let Some(remaining) = idle.remaining(now, values.get(ConfigKey::AUTO_DISCONNECT)) else {
+        idle.warned = false;
+        return;
+    };
+    if remaining <= 0.0 {
+        tracing::info!(target: "idle_disconnect", "executing auto-disconnect");
+        feedback.write(CommandFeedbackEmitted(CommandFeedback::game_message(
+            MessageResource::Results,
+            synthesis_result::EXECUTING_AUTO_DISCONNECT as u16,
+        )));
+        send_final_requests(cmd_tx.as_deref());
+        let text = ending_text(dat.as_deref());
+        spawn_dialog(&mut commands, text);
+        idle.phase = Phase::Ending(now);
+    } else if remaining <= WARNING_LEAD_SECS && !idle.warned {
+        idle.warned = true;
+        tracing::info!(target: "idle_disconnect", remaining, "auto-disconnect warning");
+        feedback.write(CommandFeedbackEmitted(CommandFeedback::numbered_message(
+            MessageResource::Formats,
+            format_text::AUTO_DISCONNECT_WARNING as u16,
+            WARNING_LEAD_SECS as u32,
+        )));
+    } else if remaining > WARNING_LEAD_SECS {
+        idle.warned = false;
+    }
+}
+
+fn ending_text(dat: Option<&DatRootRes>) -> String {
+    dat.and_then(DatRootRes::get)
+        .filter(|root| FORMAT_TEXT_CLIENTS.contains(&root.profile().name()))
+        .and_then(|root| XiStringTable::open(root, REFUSAL_TEXT_FILE_ID))
+        .and_then(|table| table.text(refusal_text::AUTO_DISCONNECT_ENDING))
+        .filter(|text| !text.is_empty())
+        .unwrap_or_else(|| ENDING_FALLBACK.to_owned())
+}
+
+fn spawn_dialog(commands: &mut Commands, text: String) {
+    commands
+        .spawn((
+            EndingDialog,
+            GlobalZIndex(i32::MAX - 8),
+            Node {
+                position_type: PositionType::Absolute,
+                width: Val::Percent(100.0),
+                height: Val::Percent(100.0),
+                justify_content: JustifyContent::Center,
+                align_items: AlignItems::Center,
+                ..default()
+            },
+            BackgroundColor(Color::BLACK.with_alpha(0.6)),
+        ))
+        .with_children(|root| {
+            root.spawn((
+                Node {
+                    flex_direction: FlexDirection::Column,
+                    align_items: AlignItems::Center,
+                    row_gap: Val::Vh(2.0),
+                    padding: UiRect::all(Val::Vh(2.5)),
+                    ..default()
+                },
+                BackgroundColor(Color::hsl(235.0, 0.6, 0.15)),
+            ))
+            .with_children(|panel| {
+                panel.spawn((Text::new(text), TextFont::from_font_size(15.0)));
+                panel
+                    .spawn((
+                        Node {
+                            padding: UiRect::axes(Val::Vw(2.5), Val::Vh(0.5)),
+                            ..default()
+                        },
+                        BackgroundColor(Color::hsl(235.0, 0.4, 0.35)),
+                        children![(Text::new("OK"), TextFont::from_font_size(15.0))],
+                    ))
+                    .observe(|_: On<Activate>, mut idle: ResMut<IdleDisconnect>| {
+                        idle.acknowledged = true;
+                    });
+            });
+        });
+}
+
+/// Ends the process on OK (Enter, Space, or a click) or after the grace delay.
+fn end_session(
+    time: Res<Time<Real>>,
+    idle: Res<IdleDisconnect>,
+    keys: Res<ButtonInput<KeyCode>>,
+    mut exit: MessageWriter<AppExit>,
+) {
+    let Phase::Ending(since) = idle.phase else {
+        return;
+    };
+    let pressed = idle.acknowledged
+        || keys.any_just_pressed([KeyCode::Enter, KeyCode::NumpadEnter, KeyCode::Space]);
+    if pressed || time.elapsed_secs_f64() - since >= ENDING_GRACE_SECS {
+        exit.write_default();
+    }
+}
+
+/// Starts a fresh count when a session starts and drops an unfinished one when it ends.
+fn restart_on_enter(time: Res<Time<Real>>, mut idle: ResMut<IdleDisconnect>) {
+    if idle.phase == Phase::Counting {
+        idle.restart(time.elapsed_secs_f64());
+    }
+}
+
+fn clear_on_exit(time: Res<Time<Real>>, mut idle: ResMut<IdleDisconnect>) {
+    // An ending dialog outlives the session it closed.
+    if idle.phase == Phase::Counting {
+        idle.restart(time.elapsed_secs_f64());
+    }
+}
+
+/// Owns the idle timer. Without it the field stays stored and nothing counts.
+pub struct IdleDisconnectPlugin;
+
+impl Plugin for IdleDisconnectPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_message::<IdleActivity>()
+            .insert_resource(IdleDisconnect::new(0.0))
+            .configure_sets(
+                Update,
+                (IdleDisconnectSet::Accept, IdleDisconnectSet::Evaluate)
+                    .chain()
+                    .before(CommandFeedbackSet),
+            )
+            .add_systems(OnEnter(AppPhase::InGame), restart_on_enter)
+            .add_systems(OnExit(AppPhase::InGame), clear_on_exit)
+            .add_systems(
+                Update,
+                (
+                    accept_input.in_set(IdleDisconnectSet::Accept),
+                    evaluate
+                        .in_set(IdleDisconnectSet::Evaluate)
+                        .run_if(in_state(AppPhase::InGame)),
+                    end_session.after(IdleDisconnectSet::Evaluate),
+                ),
+            );
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::time::Duration;
+
+    fn app(value: u16) -> App {
+        let mut app = App::new();
+        app.add_plugins(bevy::state::app::StatesPlugin)
+            .init_state::<AppPhase>()
+            .init_resource::<Time<Real>>()
+            .init_resource::<ButtonInput<KeyCode>>()
+            .init_resource::<SceneState>()
+            .add_message::<CommandFeedbackEmitted>()
+            .add_message::<KeyboardInput>()
+            .add_message::<MouseButtonInput>()
+            .add_message::<MouseWheel>()
+            .add_message::<CursorMoved>()
+            .add_message::<GamepadEvent>()
+            .add_message::<AppExit>()
+            .insert_resource(ConfigFieldValues::default())
+            .add_plugins(IdleDisconnectPlugin);
+        app.world_mut()
+            .resource_mut::<ConfigFieldValues>()
+            .set(ConfigKey::AUTO_DISCONNECT, value);
+        app.world_mut().resource_mut::<SceneState>().snapshot.stage = WireStage::InZone;
+        app.world_mut()
+            .resource_mut::<NextState<AppPhase>>()
+            .set(AppPhase::InGame);
+        app.world_mut()
+            .resource_mut::<Time<Real>>()
+            .update_with_duration(Duration::ZERO);
+        app.update();
+        app
+    }
+
+    /// Advances the injected clock and runs one frame.
+    fn step(app: &mut App, secs: u64) {
+        app.world_mut()
+            .resource_mut::<Time<Real>>()
+            .update_with_duration(Duration::from_secs(secs));
+        app.update();
+    }
+
+    fn lines(app: &mut App) -> Vec<(MessageResource, u16)> {
+        let messages = app.world().resource::<Messages<CommandFeedbackEmitted>>();
+        let mut cursor = messages.get_cursor();
+        let out = cursor
+            .read(messages)
+            .filter_map(|e| match &e.0 {
+                CommandFeedback::GameMessage {
+                    resource, index, ..
+                } => Some((*resource, *index)),
+                _ => None,
+            })
+            .collect();
+        app.world_mut()
+            .resource_mut::<Messages<CommandFeedbackEmitted>>()
+            .clear();
+        out
+    }
+
+    #[test]
+    fn minutes_follow_the_choice_and_off_is_none() {
+        assert_eq!(idle_minutes(0), Some(10));
+        assert_eq!(idle_minutes(5), Some(60));
+        assert_eq!(idle_minutes(6), None);
+    }
+
+    #[test]
+    fn the_warning_fires_once_at_sixty_seconds_remaining() {
+        let mut app = app(0);
+        step(&mut app, 539);
+        assert!(lines(&mut app).is_empty());
+        step(&mut app, 2);
+        let out = lines(&mut app);
+        assert_eq!(out.len(), 1);
+        assert_eq!(out[0].1, format_text::AUTO_DISCONNECT_WARNING as u16);
+        step(&mut app, 30);
+        assert!(lines(&mut app).is_empty(), "the warning prints once");
+    }
+
+    #[test]
+    fn the_deadline_prints_the_execute_line_and_opens_the_dialog() {
+        let mut app = app(0);
+        step(&mut app, 541);
+        lines(&mut app);
+        step(&mut app, 60);
+        let out = lines(&mut app);
+        assert_eq!(
+            out,
+            vec![(
+                MessageResource::Results,
+                synthesis_result::EXECUTING_AUTO_DISCONNECT as u16
+            )]
+        );
+        let world = app.world_mut();
+        assert_eq!(world.query::<&EndingDialog>().iter(world).count(), 1);
+        assert!(world.resource::<Messages<AppExit>>().is_empty());
+        step(&mut app, ENDING_GRACE_SECS as u64);
+        assert_eq!(app.world().resource::<Messages<AppExit>>().len(), 1);
+    }
+
+    #[test]
+    fn activity_resets_the_deadline() {
+        let mut app = app(0);
+        step(&mut app, 500);
+        app.world_mut().write_message(IdleActivity);
+        step(&mut app, 1);
+        step(&mut app, 100);
+        assert!(lines(&mut app).is_empty());
+        step(&mut app, 440);
+        assert_eq!(
+            lines(&mut app).len(),
+            1,
+            "the warning follows the new start"
+        );
+    }
+
+    #[test]
+    fn off_schedules_nothing() {
+        let mut app = app(6);
+        step(&mut app, 3600 * 3);
+        assert!(lines(&mut app).is_empty());
+        let world = app.world_mut();
+        assert_eq!(world.query::<&EndingDialog>().iter(world).count(), 0);
+    }
+
+    #[test]
+    fn leaving_the_zone_restarts_the_count() {
+        let mut app = app(0);
+        step(&mut app, 500);
+        app.world_mut().resource_mut::<SceneState>().snapshot.stage = WireStage::Zoning;
+        step(&mut app, 100);
+        app.world_mut().resource_mut::<SceneState>().snapshot.stage = WireStage::InZone;
+        step(&mut app, 1);
+        step(&mut app, 400);
+        assert!(lines(&mut app).is_empty());
+    }
+
+    #[test]
+    fn leaving_the_game_phase_clears_an_unfinished_count() {
+        let mut app = app(0);
+        step(&mut app, 500);
+        app.world_mut()
+            .resource_mut::<NextState<AppPhase>>()
+            .set(AppPhase::Launcher);
+        step(&mut app, 1);
+        app.world_mut()
+            .resource_mut::<NextState<AppPhase>>()
+            .set(AppPhase::InGame);
+        step(&mut app, 1);
+        step(&mut app, 100);
+        assert!(lines(&mut app).is_empty());
+    }
+}

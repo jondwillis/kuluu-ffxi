@@ -29,6 +29,12 @@ pub mod refusal_text {
     /// `You must specify the correct materials.`: OK on an empty synthesis
     /// grid (docs/synthesis-observations.md).
     pub const NO_SYNTHESIS_MATERIALS: usize = 98;
+    /// The ending dialog's text, with its line breaks: `There was no input
+    /// within set time, so the program automatically disconnected itself from
+    /// the game server. Now ending FINAL FANTASY XI and returning to
+    /// PlayOnline.` (docs/config-client-local-paired-observations-20261128.json,
+    /// case auto-disconnect).
+    pub const AUTO_DISCONNECT_ENDING: usize = 149;
 }
 
 /// DAT file id of the lobby's strings (`ROM/97/36.DAT` on game
@@ -73,6 +79,9 @@ pub mod synthesis_result {
     pub const CANCELED: usize = 14;
     /// `Synthesis canceled. You cannot hold more than one item of that type.`
     pub const RARE_ITEM: usize = 16;
+    /// `Executing auto-disconnect.`: the line the idle timer prints as it
+    /// closes the session.
+    pub const EXECUTING_AUTO_DISCONNECT: usize = 73;
 }
 
 /// KNOWN_CLIENTS rows whose [`FORMAT_TEXT_FILE_ID`] entries
@@ -89,6 +98,8 @@ pub mod format_text {
     /// when the player lacks the zone's map key item
     /// (docs/map-ownership-observations.md).
     pub const NO_MAP_LINE: usize = 7;
+    /// `Auto-disconnect in %d seconds.`: the idle timer's warning line.
+    pub const AUTO_DISCONNECT_WARNING: usize = 43;
     /// `The shop is closed.` and `This shop's hours are %d to %d.`, two log
     /// lines: a guild merchant's answer outside its opening hours.
     pub const GUILD_CLOSED_HOURS: usize = 25;
@@ -360,7 +371,16 @@ mod tests {
             results.text(synthesis_result::CANCELED).as_deref(),
             Some("Synthesis canceled.")
         );
+        assert_eq!(
+            results
+                .text(synthesis_result::EXECUTING_AUTO_DISCONNECT)
+                .as_deref(),
+            Some("Executing auto-disconnect.")
+        );
         let refusals = XiStringTable::open(&root, REFUSAL_TEXT_FILE_ID).expect("refusal table");
+        assert!(refusals
+            .text(refusal_text::AUTO_DISCONNECT_ENDING)
+            .is_some_and(|text| text.starts_with("There was no input within set time")));
         assert_eq!(
             refusals
                 .text(refusal_text::NO_SYNTHESIS_MATERIALS)
