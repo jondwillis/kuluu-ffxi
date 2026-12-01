@@ -8106,11 +8106,65 @@
   },
   {
    "family": "lobby",
+   "scenario": "Title flyover: camera motion and shot order in zone 102",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.9",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/dat/mov1/motion-first-pass.json",
+   "reason": "Paired live samples followed all 11 mov1 shots in scheduler order on the November baseline. The controlled selection retained the installed motion data.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title flyover: camera motion and shot order in zone 103",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.9",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/dat/mov2/motion-coverage.json",
+   "reason": "Paired live samples followed all 16 mov2 shots in scheduler order on the November baseline. The controlled selection retained the installed motion data.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title flyover: camera motion and shot order in zone 126",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.9",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/roster-routes/mov7/comparison.json",
+   "reason": "Paired live samples followed all 12 mov7 shots in scheduler order on the November baseline. The controlled selection retained the installed motion data.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title flyover: camera motion and shot order in zone 141",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.9",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/roster-routes/mov8/comparison.json",
+   "reason": "Paired live samples followed all 16 mov8 shots in scheduler order on the November baseline. The controlled selection retained the installed motion data.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title flyover: camera motion and shot order in zone 121",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.9",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/roster-routes/ex1a/comparison.json",
+   "reason": "Paired live samples followed all 14 ex1a shots in scheduler order on the November baseline. The controlled selection retained the installed motion data.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Title flyover: camera motion and shot order in zone 123",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.9",
+   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/roster-routes/ex1b/comparison.json",
+   "reason": "Paired live samples followed all 14 ex1b shots in scheduler order on the November baseline. The controlled selection retained the installed motion data.",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
    "scenario": "Title flyover: camera routes and scheduled cuts in zone 4",
    "status": "matched",
    "bead": "kuluu-next-f6s0.32.8",
-   "evidence": "docs/launcher-camera-observations.md; reference/xi-on-anything/build/milestone-evidence/fly09",
-   "reason": "The paired beach trial crossed cpab, cpac, and cpad in the same order. The interpolated live camera agreed within 0.001 game units on all 38 bracketed samples.",
+   "evidence": "docs/launcher-camera-observations.md; reference/xi-on-anything/build/milestone-evidence/fly329/motion-coverage.json and route-inventory.json",
+   "reason": "The paired trial matched camera motion and shot order across all 16 ex2d shots. The reference selected zone 4 normally. A controlled Kuluu replay retained the installed camera data.",
    "identity": "november"
   },
   {
