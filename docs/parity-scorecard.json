@@ -19847,6 +19847,134 @@
    "reason": "Drag right turns the compass counterclockwise and drag down pitches the camera up in both clients. Normal axes, first person and the stick are unobserved; turn magnitude is not compared.",
    "identity": "november",
    "bead": "kuluu-next-lg9.5"
+  },
+  {
+   "family": "npc",
+   "scenario": "Lucky Roll: Play with under 100 gil is refused with the fee line",
+   "status": "matched",
+   "evidence": "docs/npc-minigames-paired-observations-20261201.json; artifacts/survey-c8a2/xb/ref/lr3-next.png; artifacts/survey-c8a2/xb/kuluu/lr3-next.png",
+   "reason": "With 99 gil both show 'One play is 100 gil, but as long as you keep paying, you can keep playing.', end the event and charge nothing. Rabao Mileon only.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.13"
+  },
+  {
+   "family": "npc",
+   "scenario": "Lucky Roll: Play states the roll and the shared running total",
+   "status": "matched",
+   "evidence": "docs/npc-minigames-paired-observations-20261201.json; artifacts/survey-c8a2/xb/ref/lr1-next.png; artifacts/survey-c8a2/xb/kuluu/lr1-next.png",
+   "reason": "Both show the get-rolling line, then 'You rolled a...N!' and 'The running total is now T!' in the same order and format. Rolls and totals are random draws on a total shared by every player.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.13"
+  },
+  {
+   "family": "npc",
+   "scenario": "Lucky Roll: the event ends on its last line and charges 100 gil at once",
+   "status": "different",
+   "evidence": "docs/npc-minigames-paired-observations-20261201.json; artifacts/survey-c8a2/xb/ref/lr1-end.png; artifacts/survey-c8a2/xb/kuluu/lr1-end.png; artifacts/survey-c8a2/xb/kuluu/lr1-end2.png",
+   "reason": "The reference shows the last line without a wait marker and ends the event at once: 100 gil charged and the daily flag set. Kuluu shows the last line with the wait marker and sends the event end after a second Enter, so the charge lands one key press later.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.13.1",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "npc",
+   "scenario": "Lucky Roll: a total of 400 or more pays 10000 gil with the congratulation line",
+   "status": "matched",
+   "evidence": "docs/npc-minigames-paired-observations-20261201.json; artifacts/survey-c8a2/xb/ref/lr4a-6.png; artifacts/survey-c8a2/xb/kuluu/lr4a-6.png",
+   "reason": "Both show 'Congratulations! Lady Luck has smiled on you today! Here's your 10000 gil!' and 'Obtained 10000 gil.' for a winning total (reference 403, Kuluu 402).",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.13"
+  },
+  {
+   "family": "npc",
+   "scenario": "Lucky Roll: a total of 401 or 402 adds a cluster prize with its own line",
+   "status": "matched",
+   "evidence": "docs/npc-minigames-paired-observations-20261201.json; artifacts/survey-c8a2/xb/ref/lr5a-8.png; artifacts/survey-c8a2/xb/kuluu/lr4a-8.png",
+   "reason": "Both show 'And for bringing the total so close to 400, here is your extra prize!' and an 'Obtained: ... cluster.' line. The cluster is a random draw.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.13"
+  },
+  {
+   "family": "npc",
+   "scenario": "Lucky Roll: a total of exactly 400 announces the bonus prize",
+   "status": "matched",
+   "evidence": "docs/npc-minigames-paired-observations-20261201.json; artifacts/survey-c8a2/xb/ref/lr6r3-8.png; artifacts/survey-c8a2/xb/kuluu/lr7k-exact-b.png",
+   "reason": "Both show 'And because your roll put the running total at exactly 400, you receive a bonus prize!'. The reference then shows 'Obtained: Translucent rock.'. Kuluu shows the full-bag line because its bag was full, so item receipt for this branch is covered by the cluster row only.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.13"
+  },
+  {
+   "family": "npc",
+   "scenario": "Lucky Roll: a total under 400 ends with the come-back-tomorrow line",
+   "status": "matched",
+   "evidence": "docs/npc-minigames-paired-observations-20261201.json; artifacts/survey-c8a2/xb/ref/lr5c-8.png; artifacts/survey-c8a2/xb/kuluu/lr6k1-6.png",
+   "reason": "Both show the same 'I'm sorry, but that's it for today's game of Lucky Roll...' line after a losing roll. The wait marker difference is scored in the event-end row.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.13"
+  },
+  {
+   "family": "npc",
+   "scenario": "Lucky Roll: a second visit on the same day gets the come-back-tomorrow line",
+   "status": "matched",
+   "evidence": "docs/npc-minigames-paired-observations-20261201.json; artifacts/survey-c8a2/xb/ref/lr2-repeat.png; artifacts/survey-c8a2/xb/kuluu/lr2-repeat.png",
+   "reason": "Both show the same line with no menu after a play today. The next Vanadiel day was not reached.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.13"
+  },
+  {
+   "family": "npc",
+   "scenario": "Gobbie Mystery Box: Dial 1 spends 10 tally, announces the prize and shows its receipt",
+   "status": "matched",
+   "evidence": "docs/npc-minigames-paired-observations-20261201.json; artifacts/survey-c8a2/xb/ref/gb7-spin2.png; artifacts/survey-c8a2/xb/kuluu/gb7-spin2.png",
+   "reason": "Both show the same spin lines, an 'Obtained:' line and the list again with 40 tally. Prizes are random. Chest and Habitox motion was not sampled.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.14.2"
+  },
+  {
+   "family": "npc",
+   "scenario": "Gobbie Mystery Box: a full bag at prize time ends the event with the cannot-obtain line",
+   "status": "matched",
+   "evidence": "docs/npc-minigames-paired-observations-20261201.json; artifacts/survey-c8a2/xb/ref/gd8-after.png; artifacts/survey-c8a2/xb/kuluu/gd8-after.png",
+   "reason": "Both show 'You cannot obtain the item. Come back after sorting your inventory.' after the spin and end the event; the server holds the prize.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.14.2"
+  },
+  {
+   "family": "npc",
+   "scenario": "Gobbie Mystery Box: talking again with a held prize and a full bag repeats the safekeeping line",
+   "status": "matched",
+   "evidence": "docs/npc-minigames-paired-observations-20261201.json; artifacts/survey-c8a2/xb/ref/ge2.png; artifacts/survey-c8a2/xb/kuluu/ge2.png; artifacts/survey-c8a2/xb/ref/ge3.png; artifacts/survey-c8a2/xb/kuluu/ge3.png",
+   "reason": "Both show 'Ya thought I threw yer prize away?! ...' and the cannot-obtain lines and end the event.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.14.2"
+  },
+  {
+   "family": "npc",
+   "scenario": "Gobbie Mystery Box: talking again with a free slot hands over the held prize",
+   "status": "matched",
+   "evidence": "docs/npc-minigames-paired-observations-20261201.json; artifacts/survey-c8a2/xb/ref/gg3.png; artifacts/survey-c8a2/xb/kuluu/gg3.png",
+   "reason": "Both give the held item with an 'Obtained:' line and clear the hold.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.14.2"
+  },
+  {
+   "family": "npc",
+   "scenario": "Habitox's used Special dial label reads already opened",
+   "status": "different",
+   "evidence": "docs/npc-minigames-paired-observations-20261201.json; artifacts/survey-c8a2/xb/ref/gc6-down6.png; artifacts/survey-c8a2/xb/kuluu/gc6-down6.png",
+   "reason": "The reference ends the label 'Special dial: 50 tally (already opened).'. Kuluu shows the literal {Choice:0} marker and both alternatives.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.14.1",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "npc",
+   "scenario": "Gobbie Mystery Box: choosing a used Special dial refuses with the come-back-tomorrow line",
+   "status": "matched",
+   "evidence": "docs/npc-minigames-paired-observations-20261201.json; artifacts/survey-c8a2/xb/ref/gc7-pick.png; artifacts/survey-c8a2/xb/kuluu/gc7-pick.png",
+   "reason": "Both show the same refusal text and end the event.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.14.2"
   }
  ]
 }
