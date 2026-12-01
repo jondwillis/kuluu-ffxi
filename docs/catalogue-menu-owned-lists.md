@@ -85,6 +85,11 @@ The HorizonXI install has these differences from November retail:
 | 39542 | changed bytes; catalogue frames present | |
 
 The consumed literals at all fourteen category hints, three headers, and seventeen world-command help roles are identical to retail.
+The mission metadata tables (55715 to 55742, kuluu-next-5o0m) follow the same rule.
+Each needs a fixed-entry d_msg header and valid column descriptors in every row; the progress ID and title are read.
+HorizonXI 55721 (Aht Urhgan missions) differs from retail only in row 32's unread description column ("Duzaf the Blackheart").
+All 15 tables decode to the same progress IDs and titles as retail.
+
 HorizonXI spell values, such as MP costs, are server-era data. Kuluu shows the values of the selected install.
 Canonical tests that assert retail spell values remain retail-only.
 
