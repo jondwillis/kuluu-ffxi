@@ -60,8 +60,17 @@ pub(crate) struct ChatReceiptScope {
     active: bool,
     pending_source: Option<SelfChatSources>,
     pending_items: BTreeMap<(u8, u8), ChatSourceValue<ChatLinkshellItem>>,
+    /// The party the battle-line classifier reads; it lives and clears with
+    /// this scope's session, and the zone-in login clears it.
+    party: crate::session::PartyRoster,
 }
 impl ChatReceiptScope {
+    pub(crate) fn party(&self) -> &crate::session::PartyRoster {
+        &self.party
+    }
+    pub(crate) fn party_mut(&mut self) -> &mut crate::session::PartyRoster {
+        &mut self.party
+    }
     pub(crate) fn new(fresh: bool) -> Self {
         static NEXT: AtomicU64 = AtomicU64::new(1);
         let epoch = NEXT.fetch_add(1, Ordering::Relaxed);
@@ -73,6 +82,7 @@ impl ChatReceiptScope {
             active: false,
             pending_source: fresh.then(|| initialized_source(epoch)),
             pending_items: BTreeMap::new(),
+            party: Default::default(),
         }
     }
     pub(crate) fn login(&mut self, self_id: u32, zone: u16, tx: &EventSender) {

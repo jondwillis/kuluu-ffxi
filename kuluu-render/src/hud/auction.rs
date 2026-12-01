@@ -1445,7 +1445,6 @@ enum Role {
     HistRowPrice(usize),
     DetailName,
     DetailRow(usize),
-    GilValue,
     Spinner(SpinnerSlot),
 }
 
@@ -1603,34 +1602,14 @@ pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Im
                 ..default()
             })
             .with_children(|bar| {
-                let (mut n, bg, bd) = menu_frame();
-                n.flex_direction = FlexDirection::Column;
-                n.justify_content = JustifyContent::SpaceBetween;
-                bar.spawn((AhFrame(FrameId::GilBox), n, bg, bd))
-                    .with_children(|p| {
-                        p.spawn(Node {
-                            flex_direction: FlexDirection::Row,
-                            align_items: AlignItems::Center,
-                            column_gap: style::space::GUTTER.val(),
-                            ..default()
-                        })
-                        .with_children(|label| {
-                            label.spawn((
-                                Text::new(CURRENT_GIL_LABEL),
-                                text_font(13.0),
-                                TextColor(theme::TEXT),
-                            ));
-                            label.spawn(super::gil_panel::gil_coin());
-                        });
-                        p.spawn(Node {
-                            justify_content: JustifyContent::FlexEnd,
-                            align_self: AlignSelf::Stretch,
-                            ..default()
-                        })
-                        .with_children(|value| {
-                            spawn_text(value, Role::GilValue, 13.0, theme::TEXT);
-                        });
-                    });
+                super::gil_panel::spawn_current_gil_marked(
+                    bar,
+                    Val::Auto,
+                    0.0,
+                    AhFrame(FrameId::GilBox),
+                    (),
+                    |_| {},
+                );
                 let (n, bg, bd) = menu_frame();
                 bar.spawn((AhFrame(FrameId::SpinnerBox), n, bg, bd))
                     .with_children(|p| {
@@ -1825,7 +1804,6 @@ struct HistModel {
 }
 
 struct PriceModel {
-    gil: u32,
     spinner: DigitSpinner,
 }
 
@@ -1848,7 +1826,6 @@ fn frame_model(
     items: Option<&ffxi_dat::item_dat::ItemTable>,
 ) -> FrameModel {
     let busy_download = snap.auction.busy == Some(kuluu_snapshot::AuctionBusy::Downloading);
-    let gil = crate::hud::delivery::current_gil(snap);
     let mut dock = dock_view(state);
     if let (
         Some(dock),
@@ -1928,7 +1905,6 @@ fn frame_model(
         } => {
             model.detail = Some(*item_no);
             model.price = Some(PriceModel {
-                gil,
                 spinner: spinner.clone(),
             });
         }
@@ -1940,7 +1916,6 @@ fn frame_model(
         } => {
             model.detail = Some(*item_no);
             model.price = Some(PriceModel {
-                gil,
                 spinner: spinner.clone(),
             });
             model.confirm = Some(ConfirmModel {
@@ -1967,7 +1942,6 @@ fn frame_model(
                 .view()
                 .map(|h| price_set_history(h, *stack, sell.quantity));
             model.price = Some(PriceModel {
-                gil,
                 spinner: spinner.clone(),
             });
         }
@@ -2664,10 +2638,6 @@ fn text_value(
         ),
         Role::DetailName => plain(detail_name.to_string(), theme::TITLE),
         Role::DetailRow(i) => plain(detail_rows.get(i).cloned().unwrap_or_default(), theme::TEXT),
-        Role::GilValue => match model.price.as_ref() {
-            Some(p) => plain(format!("{} G", group_digits(p.gil)), theme::TEXT),
-            None => plain(String::new(), theme::TEXT),
-        },
         Role::Spinner(slot) => match model.price.as_ref() {
             Some(p) => digit_spinner::slot_style(&p.spinner, slot, SpinnerUnit::Gil),
             None => (String::new(), theme::TEXT, Color::NONE),

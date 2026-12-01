@@ -21,6 +21,7 @@ use crate::state::{
 use ffxi_dat::sysmes::{self, MesBasicDat};
 
 mod battle_log_mode;
+pub(crate) use battle_log_mode::PartyRoster;
 mod codec;
 mod combat_popups;
 mod guild_shop;
@@ -1340,6 +1341,7 @@ fn handle_sub_packet(
                 );
             }
             if let Ok(login) = decoded {
+                chat_receipts.party_mut().clear();
                 *current_zone_id = login.zone_no;
                 mog.house_open = false;
                 let head = login.pos_head;
@@ -1940,6 +1942,7 @@ fn handle_sub_packet(
                 true,
                 mes_basic.table(),
                 self_char_id,
+                chat_receipts.party(),
             ) {
                 let _ = event_tx.send(AgentEvent::ChatLine { line });
             }
@@ -1954,6 +1957,7 @@ fn handle_sub_packet(
                 false,
                 mes_basic.table(),
                 self_char_id,
+                chat_receipts.party(),
             ) {
                 let _ = event_tx.send(AgentEvent::ChatLine { line });
             }
@@ -2065,6 +2069,7 @@ fn handle_sub_packet(
                 kind_cache,
                 mes_basic.table(),
                 self_char_id,
+                chat_receipts.party(),
             ) {
                 let _ = event_tx.send(AgentEvent::ChatLine { line });
             }
@@ -2762,6 +2767,9 @@ fn handle_sub_packet(
                     zones = ?tbl.members.iter().map(|m| (m.unique_no, m.zone_no)).collect::<Vec<_>>(),
                     "0x0C8 GROUP_TBL (party definition)",
                 );
+                chat_receipts
+                    .party_mut()
+                    .replace(tbl.members.iter().map(|m| m.unique_no));
                 let _ = event_tx.send(AgentEvent::PartyTableReset {
                     members: tbl.members,
                 });
@@ -2788,6 +2796,7 @@ fn handle_sub_packet(
                     zone_no = attrs.zone_no,
                     "0x0DD GROUP_LIST",
                 );
+                chat_receipts.party_mut().insert(attrs.unique_no);
                 let _ = event_tx.send(AgentEvent::PartyMemberUpdated {
                     member: party_member_from_attrs(&attrs, Some(&extra)),
                 });
@@ -2806,6 +2815,7 @@ fn handle_sub_packet(
                     moghouse_flg = attrs.moghouse_flg,
                     "0x0DF GROUP_ATTR",
                 );
+                chat_receipts.party_mut().insert(attrs.unique_no);
                 let _ = event_tx.send(AgentEvent::PartyMemberUpdated {
                     member: party_member_from_attrs(&attrs, None),
                 });
@@ -7323,6 +7333,7 @@ fn decode_battle_message(
     is_029: bool,
     mes_basic: Option<&MesBasicTables>,
     self_id: u32,
+    party: &PartyRoster,
 ) -> Vec<ChatLine> {
     let mut lines = decode_battle_message_lines(data, name_cache, kind_cache, is_029, mes_basic);
     if data.len() >= 24 {
@@ -7340,7 +7351,7 @@ fn decode_battle_message(
         if lines.is_empty() && message_num != MSG_TRUST_PARTY {
             record_unrendered_battle_message(message_num);
         }
-        battle_log_mode::classify(&mut lines, message_num, cas_id, tar_id, self_id);
+        battle_log_mode::classify(&mut lines, message_num, cas_id, tar_id, self_id, party);
     }
     lines
 }
@@ -7650,6 +7661,7 @@ fn decode_battle2_action(
     kind_cache: &std::collections::HashMap<u32, CachedEntityKind>,
     mes_basic: Option<&MesBasicTables>,
     self_id: u32,
+    party: &PartyRoster,
 ) -> Vec<ChatLine> {
     let mut out: Vec<ChatLine> = Vec::new();
 
@@ -7732,7 +7744,14 @@ fn decode_battle2_action(
                     mes_basic, num, &cas_name, &tar_name, cas_articleless, tar_articleless, amount,
                     cmd_arg, cmd_no, numbers,
                 );
-                battle_log_mode::classify(&mut lines, num, actor_id, target_id as u32, self_id);
+                battle_log_mode::classify(
+                    &mut lines,
+                    num,
+                    actor_id,
+                    target_id as u32,
+                    self_id,
+                    party,
+                );
                 out.extend(lines);
             }
         }

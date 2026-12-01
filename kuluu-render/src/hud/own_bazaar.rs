@@ -10,7 +10,6 @@ use bevy::prelude::*;
 use kuluu_snapshot::{InventoryItem, SceneSnapshot};
 
 use super::chrome::menu_frame;
-use super::delivery::current_gil;
 use super::item_dat_root::{ItemDatRoot, ItemIconCache};
 use super::item_ui::{self, set_icon, transparent_placeholder};
 use super::layout::{HudPlace, HudRegion};
@@ -258,8 +257,6 @@ struct PricesAnswers;
 enum PricesText {
     RowName(usize),
     RowPrice(usize),
-    GilLabel,
-    GilValue,
     DetailName,
     DetailBody,
     Price(StackCountPart),
@@ -374,15 +371,14 @@ fn spawn_prices_surface(
                 ..default()
             })
             .with_children(|under| {
-                let (mut gil, fill, border) = menu_frame();
-                gil.width = space::PANEL_WIDTH.val();
-                gil.flex_direction = FlexDirection::Column;
-                under
-                    .spawn((PricesGilBox, gil, fill, border))
-                    .with_children(|gil| {
-                        gil.spawn(text(PricesText::GilLabel, text_size::VALUE, theme::MUTED));
-                        gil.spawn(text(PricesText::GilValue, text_size::NAME, theme::TEXT));
-                    });
+                super::gil_panel::spawn_current_gil_marked(
+                    under,
+                    space::PANEL_WIDTH.val(),
+                    0.0,
+                    PricesGilBox,
+                    (),
+                    |_| {},
+                );
                 let (mut card, fill, border) = menu_frame();
                 card.width = space::PANEL_WIDTH.times(2.7).val();
                 card.flex_direction = FlexDirection::Row;
@@ -686,12 +682,6 @@ fn update_prices_texts(
                 ),
                 None => (String::new(), theme::TEXT, Color::NONE),
             },
-            PricesText::GilLabel => ("Current Gil".into(), theme::MUTED, Color::NONE),
-            PricesText::GilValue => (
-                format!("{} G", group_digits(snapshot.map_or(0, current_gil))),
-                theme::TEXT,
-                Color::NONE,
-            ),
             PricesText::DetailName => (detail_name.clone(), theme::TITLE, Color::NONE),
             PricesText::DetailBody => (
                 detail_rows

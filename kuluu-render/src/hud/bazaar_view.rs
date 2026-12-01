@@ -109,8 +109,6 @@ pub struct BazaarPanel;
 enum BazaarRole {
     RowName(usize),
     RowPrice(usize),
-    GilLabel,
-    GilValue,
     Spinner(SpinnerSlot),
     DetailName,
     DetailBody,
@@ -134,6 +132,15 @@ pub(crate) struct BazaarScrollThumb;
 const PANEL_WIDTH_PX: f32 = 340.0;
 const PRICE_COL_PX: f32 = 110.0;
 const GIL_BOX_PX: f32 = 116.0;
+const GIL_BOX_MIN_HEIGHT_PX: f32 = 56.0;
+
+/// The amount line of the Current Gil box, which shows a purchase total while one awaits an answer.
+#[derive(Component)]
+pub(crate) struct BazaarGilValue;
+
+/// The quantity picker's box over the Current Gil box.
+#[derive(Component)]
+pub(crate) struct BazaarQuantityBox;
 const LIST_GAP_PX: f32 = 4.0;
 
 /// Draws another player's Bazaar list and its scrollbar from
@@ -243,25 +250,31 @@ pub(crate) fn spawn_bazaar_view(mut commands: Commands, mut images: ResMut<Asset
                 ..default()
             })
             .with_children(|under| {
-                let (mut n, bg, bd) = menu_frame();
-                n.width = Val::Px(GIL_BOX_PX);
-                under.spawn((n, bg, bd)).with_children(|g| {
-                    g.spawn((
-                        BazaarText(BazaarRole::GilLabel),
-                        Text::new(""),
-                        text_font(12.0),
-                        TextColor(theme::MUTED),
-                    ));
-                    g.spawn((
-                        BazaarText(BazaarRole::GilValue),
-                        Text::new(""),
-                        text_font(13.0),
-                        TextColor(theme::TEXT),
-                    ));
-                    digit_spinner::spawn_row(g, digit_spinner::slots(), |s| {
-                        BazaarText(BazaarRole::Spinner(s))
-                    });
-                });
+                super::gil_panel::spawn_current_gil_marked(
+                    under,
+                    Val::Px(GIL_BOX_PX),
+                    GIL_BOX_MIN_HEIGHT_PX,
+                    (),
+                    BazaarGilValue,
+                    |g| {
+                        // The quantity picker covers the balance while a purchase is sized.
+                        let (mut n, bg, _) = menu_frame();
+                        n.position_type = PositionType::Absolute;
+                        n.left = Val::ZERO;
+                        n.right = Val::ZERO;
+                        n.top = Val::ZERO;
+                        n.bottom = Val::ZERO;
+                        n.display = Display::None;
+                        n.align_items = AlignItems::Center;
+                        n.justify_content = JustifyContent::Center;
+                        g.spawn((BazaarQuantityBox, n, BackgroundColor(bg.0.with_alpha(1.0))))
+                            .with_children(|b| {
+                                digit_spinner::spawn_row(b, digit_spinner::slots(), |s| {
+                                    BazaarText(BazaarRole::Spinner(s))
+                                });
+                            });
+                    },
+                );
 
                 let (mut n, bg, bd) = menu_frame();
                 n.width = Val::Px(PANEL_WIDTH_PX - GIL_BOX_PX - 6.0);
@@ -313,6 +326,7 @@ pub(crate) fn update_bazaar_view(
             Without<BazaarText>,
             Without<BazaarRowIcon>,
             Without<BazaarDetailIcon>,
+            Without<BazaarQuantityBox>,
         ),
     >,
     mut text_q: Query<
@@ -326,6 +340,8 @@ pub(crate) fn update_bazaar_view(
     >,
     mut icon_q: Query<(&BazaarRowIcon, &mut ImageNode), Without<BazaarDetailIcon>>,
     mut detail_icon_q: Query<&mut ImageNode, With<BazaarDetailIcon>>,
+    mut quantity_box: Query<&mut Node, With<BazaarQuantityBox>>,
+    mut gil_values: Query<&mut super::gil_panel::GilPending, With<BazaarGilValue>>,
 ) {
     let Ok(mut panel) = panel_q.single_mut() else {
         return;
@@ -342,6 +358,31 @@ pub(crate) fn update_bazaar_view(
     }
 
     let gil = current_gil(snap);
+    // Retail swaps the Current Gil box for the quantity picker while a
+    // purchase is being sized.
+    let sizing = if screen.quantity.is_some() {
+        Display::Flex
+    } else {
+        Display::None
+    };
+    for mut node in &mut quantity_box {
+        if node.display != sizing {
+            node.display = sizing;
+        }
+    }
+    let pending = screen.pending.as_ref().map(|buy| {
+        let tint = if buy.total_gil <= gil {
+            theme::CURSOR
+        } else {
+            theme::DANGER
+        };
+        (format!("{} G?", group_digits(buy.total_gil)), tint)
+    });
+    for mut value in &mut gil_values {
+        if value.0 != pending {
+            value.0 = pending.clone();
+        }
+    }
     let start = screen
         .viewport
         .start
@@ -379,29 +420,12 @@ pub(crate) fn update_bazaar_view(
                 ),
                 None => (String::new(), theme::TEXT),
             },
-            // Retail swaps the Current Gil box for the quantity picker while a
-            // purchase is being sized.
-            BazaarRole::GilLabel => match screen.quantity.is_some() {
-                true => (String::new(), theme::MUTED),
-                false => ("Current Gil".to_string(), theme::MUTED),
-            },
             BazaarRole::Spinner(slot) => match screen.quantity.as_ref() {
                 Some(spin) => {
                     let (s, c, _) = digit_spinner::slot_style(spin, slot, SpinnerUnit::Count);
                     (s, c)
                 }
                 None => (String::new(), theme::TEXT),
-            },
-            BazaarRole::GilValue => match screen.pending.as_ref() {
-                Some(buy) => (
-                    format!("{} G?", group_digits(buy.total_gil)),
-                    if buy.total_gil <= gil {
-                        theme::CURSOR
-                    } else {
-                        theme::DANGER
-                    },
-                ),
-                None => (format!("{} G", group_digits(gil)), theme::TEXT),
             },
             BazaarRole::DetailName => match focused {
                 Some(entry) => (

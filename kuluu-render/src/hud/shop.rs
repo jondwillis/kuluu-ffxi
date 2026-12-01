@@ -567,8 +567,6 @@ enum ShopTextRole {
     RowPrice(usize),
     /// The reference swaps the Current Gil label and figure for the count
     /// control while a stack is sized.
-    GilLabel,
-    GilValue,
     Count(StackCountPart),
     DetailName,
     DetailBody,
@@ -596,6 +594,10 @@ pub(crate) struct ShopListBox;
 #[derive(Component)]
 pub(crate) struct ShopGilBox;
 
+/// The quantity picker's box over the Current Gil box.
+#[derive(Component)]
+pub(crate) struct ShopQuantityBox;
+
 /// A menu list of the shop: the Buy/Sell picker or the Buy/Cancel and
 /// Sell/Cancel answers.
 #[derive(Component, Clone, Copy)]
@@ -609,6 +611,7 @@ pub(crate) struct ShopScrollThumb;
 
 const LIST_WIDTH_PX: f32 = 270.0;
 const GIL_BOX_PX: f32 = 116.0;
+const GIL_BOX_MIN_HEIGHT_PX: f32 = 56.0;
 const DETAIL_WIDTH_PX: f32 = 300.0;
 const FRAME_GAP_PX: f32 = 6.0;
 /// Detail body lines, matching the rows `item_detail::detail_rows` composes.
@@ -679,23 +682,29 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
                 ..default()
             })
             .with_children(|under| {
-                let (mut n, bg, bd) = menu_frame();
-                n.width = Val::Px(GIL_BOX_PX);
-                under.spawn((ShopGilBox, n, bg, bd)).with_children(|g| {
-                    g.spawn((
-                        ShopText(ShopTextRole::GilLabel),
-                        Text::new(""),
-                        text_font(12.0),
-                        TextColor(theme::MUTED),
-                    ));
-                    g.spawn((
-                        ShopText(ShopTextRole::GilValue),
-                        Text::new(""),
-                        text_font(13.0),
-                        TextColor(theme::TEXT),
-                    ));
-                    stack_count::spawn(g, |part| ShopText(ShopTextRole::Count(part)));
-                });
+                super::gil_panel::spawn_current_gil_marked(
+                    under,
+                    Val::Px(GIL_BOX_PX),
+                    GIL_BOX_MIN_HEIGHT_PX,
+                    ShopGilBox,
+                    (),
+                    |g| {
+                        // The quantity picker covers the balance while a stack is sized.
+                        let (mut n, bg, _) = menu_frame();
+                        n.position_type = PositionType::Absolute;
+                        n.left = Val::ZERO;
+                        n.right = Val::ZERO;
+                        n.top = Val::ZERO;
+                        n.bottom = Val::ZERO;
+                        n.display = Display::None;
+                        n.align_items = AlignItems::Center;
+                        n.justify_content = JustifyContent::Center;
+                        g.spawn((ShopQuantityBox, n, BackgroundColor(bg.0.with_alpha(1.0))))
+                            .with_children(|b| {
+                                stack_count::spawn(b, |part| ShopText(ShopTextRole::Count(part)));
+                            });
+                    },
+                );
 
                 let (mut n, bg, bd) = menu_frame();
                 n.width = Val::Px(DETAIL_WIDTH_PX);
@@ -832,6 +841,16 @@ pub(super) fn update_shop_panel_system(
         (Without<ShopRowIcon>, Without<ShopGilBox>),
     >,
     mut gil_box: Query<&mut Node, (With<ShopGilBox>, Without<ShopRowIcon>)>,
+    mut quantity_box: Query<
+        &mut Node,
+        (
+            With<ShopQuantityBox>,
+            Without<ShopGilBox>,
+            Without<ShopRowIcon>,
+            Without<ShopList>,
+            Without<ShopPanel>,
+        ),
+    >,
     mut bars: Query<(&ShopRowBar, &mut Visibility)>,
     mut text_q: Query<
         (
@@ -879,6 +898,13 @@ pub(super) fn update_shop_panel_system(
     for mut node in &mut gil_box {
         if node.display != purse {
             node.display = purse;
+        }
+    }
+
+    let sizing = display(screen.quantity.is_some());
+    for mut node in &mut quantity_box {
+        if node.display != sizing {
+            node.display = sizing;
         }
     }
 
@@ -950,14 +976,6 @@ pub(super) fn update_shop_panel_system(
                     row_color(start + i == screen.cursor && enabled(row), enabled(row)),
                 ),
                 None => (String::new(), theme::TEXT),
-            },
-            ShopTextRole::GilLabel => match screen.quantity {
-                Some(_) => (String::new(), theme::MUTED),
-                None => ("Current Gil".to_string(), theme::MUTED),
-            },
-            ShopTextRole::GilValue => match screen.quantity {
-                Some(_) => (String::new(), theme::TEXT),
-                None => (format!("{} G", group_digits(gil)), theme::TEXT),
             },
             ShopTextRole::Count(part) => {
                 let (label, tint, bg) = stack_count::part_style(screen.quantity.as_ref(), part);

@@ -9,15 +9,50 @@
 //! player and 111 on anyone else; a status end or wear-off is 191 for
 //! everyone (docs/status-message-observations.json). The player's own
 //! training-regime rewards, "<player> obtains N gil." and "<player> obtains N
-//! tabs.", are 131. Lines between third parties and recovery of others were
-//! not observed and stay unclassified.
+//! tabs.", are 131. Another party member's lines were observed from a party
+//! observer (artifacts/parity-survey-61fc/u1/notes.md): a member's hit or
+//! spell damage on a monster is 25, a monster's hit or spell damage on a
+//! member is 32, and a member's defeat line is 37. Lines between other third
+//! parties, misses between third parties and recovery of others were not
+//! observed and stay unclassified.
 
 use crate::state::{ChatChannel, ChatLine};
+use std::collections::HashSet;
+
+/// The ids of the party the player sits in, as the server's party table and
+/// member attributes name them. It tells a party member from an outsider when
+/// a battle line is classified.
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+pub(crate) struct PartyRoster(HashSet<u32>);
+
+impl PartyRoster {
+    /// Replaces the roster with the members of a new party table.
+    pub(crate) fn replace(&mut self, ids: impl IntoIterator<Item = u32>) {
+        self.0 = ids.into_iter().collect();
+    }
+
+    pub(crate) fn insert(&mut self, id: u32) {
+        self.0.insert(id);
+    }
+
+    /// Forgets the party on a zone change or a new session.
+    pub(crate) fn clear(&mut self) {
+        self.0.clear();
+    }
+
+    fn contains(&self, id: u32) -> bool {
+        id != 0 && self.0.contains(&id)
+    }
+}
 
 /// "<caster> hits <target> for N points of damage."
 const MSG_HIT: u16 = 1;
 /// "<caster> misses <target>."
 const MSG_MISS: u16 = 15;
+/// "<caster> casts <spell>. <target> takes N points of damage."
+const MSG_SPELL_DAMAGE: u16 = 2;
+/// "<caster> defeats <target>."
+const MSG_DEFEATS: u16 = 6;
 /// "<target> recovers N HP."
 const MSG_RECOVER_HP: u16 = 24;
 /// "<caster> scores a critical hit!" and the damage line under it.
@@ -47,6 +82,7 @@ pub(super) fn battle_log_mode(
     caster: u32,
     target: u32,
     self_id: u32,
+    party: &PartyRoster,
 ) -> Option<u8> {
     if super::is_check_message(message_num) {
         return Some(CHECK_LOG_MODE);
@@ -59,6 +95,8 @@ pub(super) fn battle_log_mode(
         return Some(209);
     }
     let by_self = caster == self_id && !on_self;
+    let caster_in_party = caster != self_id && party.contains(caster);
+    let target_in_party = !on_self && party.contains(target);
     Some(match (message_num, on_self, by_self) {
         (MSG_OBTAINS_GIL | MSG_OBTAINS_TABS, true, _) => 131,
         (MSG_STATUS_GAIN, true, _) => 101,
@@ -69,6 +107,9 @@ pub(super) fn battle_log_mode(
         (MSG_RECOVER_HP, true, _) => 31,
         (MSG_HIT | MSG_CRITICAL_HIT, _, true) => 20,
         (MSG_MISS, _, true) => 21,
+        (MSG_HIT | MSG_CRITICAL_HIT | MSG_SPELL_DAMAGE, false, false) if caster_in_party => 25,
+        (MSG_HIT | MSG_CRITICAL_HIT | MSG_SPELL_DAMAGE, false, false) if target_in_party => 32,
+        (MSG_DEFEATS, false, false) if caster_in_party => 37,
         _ => return None,
     })
 }
@@ -81,8 +122,9 @@ pub(super) fn classify(
     caster: u32,
     target: u32,
     self_id: u32,
+    party: &PartyRoster,
 ) {
-    let Some(log_mode) = battle_log_mode(message_num, caster, target, self_id) else {
+    let Some(log_mode) = battle_log_mode(message_num, caster, target, self_id, party) else {
         return;
     };
     for line in lines {
@@ -104,7 +146,9 @@ mod tests {
 
     #[test]
     fn the_player_as_target_and_as_actor_take_the_observed_modes() {
-        let mode = |message, caster, target| battle_log_mode(message, caster, target, ME);
+        let mode = |message, caster, target| {
+            battle_log_mode(message, caster, target, ME, &PartyRoster::default())
+        };
         assert_eq!(mode(MSG_HIT, MOB, ME), Some(28));
         assert_eq!(mode(MSG_CRITICAL_HIT, MOB, ME), Some(28));
         assert_eq!(mode(MSG_MISS, MOB, ME), Some(29));
@@ -118,7 +162,9 @@ mod tests {
 
     #[test]
     fn status_gains_split_by_target_and_endings_share_one_mode() {
-        let mode = |message, caster, target| battle_log_mode(message, caster, target, ME);
+        let mode = |message, caster, target| {
+            battle_log_mode(message, caster, target, ME, &PartyRoster::default())
+        };
         assert_eq!(mode(MSG_STATUS_GAIN, ME, ME), Some(101));
         assert_eq!(mode(MSG_STATUS_GAIN, ALLY, ALLY), Some(111));
         assert_eq!(mode(MSG_STATUS_GAIN, MOB, MOB), Some(111));
@@ -132,13 +178,15 @@ mod tests {
 
     #[test]
     fn unobserved_cases_stay_unclassified() {
-        let mode = |message, caster, target| battle_log_mode(message, caster, target, ME);
+        let mode = |message, caster, target| {
+            battle_log_mode(message, caster, target, ME, &PartyRoster::default())
+        };
         assert_eq!(mode(MSG_HIT, ALLY, MOB), None, "third parties");
         assert_eq!(mode(MSG_RECOVER_HP, ME, ALLY), None, "recovery of others");
         assert_eq!(mode(6, ME, MOB), None, "another message");
         assert_eq!(mode(MSG_OBTAINS_GIL, ALLY, ALLY), None, "another's reward");
         assert_eq!(
-            battle_log_mode(MSG_HIT, MOB, 0, 0),
+            battle_log_mode(MSG_HIT, MOB, 0, 0, &PartyRoster::default()),
             None,
             "no player id yet"
         );
@@ -154,14 +202,40 @@ mod tests {
             spans: Vec::new(),
         };
         let mut lines = [line(ChatChannel::Battle), line(ChatChannel::System)];
-        classify(&mut lines, MSG_HIT, MOB, ME, ME);
+        classify(&mut lines, MSG_HIT, MOB, ME, ME, &PartyRoster::default());
         assert_eq!(
             lines[0].channel,
             ChatChannel::GameMessage { log_mode: Some(28) }
         );
         assert_eq!(lines[1].channel, ChatChannel::System);
         let mut other = [line(ChatChannel::Battle)];
-        classify(&mut other, MSG_HIT, ALLY, MOB, ME);
+        classify(&mut other, MSG_HIT, ALLY, MOB, ME, &PartyRoster::default());
         assert_eq!(other[0].channel, ChatChannel::Battle);
+    }
+
+    #[test]
+    fn a_party_members_lines_take_the_observer_modes() {
+        let mut party = PartyRoster::default();
+        party.replace([ME, ALLY]);
+        let mode = |message, caster, target| battle_log_mode(message, caster, target, ME, &party);
+        assert_eq!(mode(MSG_HIT, ALLY, MOB), Some(25));
+        assert_eq!(mode(MSG_SPELL_DAMAGE, ALLY, MOB), Some(25));
+        assert_eq!(mode(MSG_HIT, MOB, ALLY), Some(32));
+        assert_eq!(mode(MSG_SPELL_DAMAGE, MOB, ALLY), Some(32));
+        assert_eq!(mode(MSG_DEFEATS, ALLY, MOB), Some(37));
+        // The player's own lines keep their own modes.
+        assert_eq!(mode(MSG_HIT, ME, MOB), Some(20));
+        assert_eq!(mode(MSG_HIT, MOB, ME), Some(28));
+        // Misses between third parties were not observed.
+        assert_eq!(mode(MSG_MISS, MOB, ALLY), None);
+    }
+
+    #[test]
+    fn an_outsider_stays_unclassified_and_a_cleared_roster_forgets_members() {
+        let mut party = PartyRoster::default();
+        party.insert(ALLY);
+        assert_eq!(battle_log_mode(MSG_HIT, 11, MOB, ME, &party), None);
+        party.clear();
+        assert_eq!(battle_log_mode(MSG_HIT, ALLY, MOB, ME, &party), None);
     }
 }
