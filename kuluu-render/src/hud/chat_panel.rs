@@ -149,9 +149,12 @@ impl ZoneEntry {
     }
 }
 
-/// Per-panel idle hide: lines add shown rows, and an idle panel drops its
-/// oldest row every [`LogWindowSettings::secs_per_row`] down to its Minimum
-/// lines. A panel without reactive sizing always shows every row that fits.
+/// Per-panel idle hide: lines add shown rows, and an idle panel hides one
+/// text line of its oldest row every [`LogWindowSettings::secs_per_row`] down
+/// to its Minimum lines. A wrapped row therefore takes one interval per text
+/// line, as the reference's two-line Home Point message went from two lines
+/// to one and then none (artifacts/chat-cf72-w6/ref-ev2-times.json). A panel
+/// without reactive sizing always shows every row that fits.
 #[derive(Component, Debug, Default, Clone, Copy)]
 pub struct ChatPanelDecay {
     /// Absolute session chat lines already counted.
@@ -160,10 +163,13 @@ pub struct ChatPanelDecay {
     pub seen_toasts: u64,
     /// Rows the idle hide keeps, newest first.
     pub shown_rows: usize,
-    /// When the next row is removed.
+    /// Leading text lines of the oldest shown row already hidden.
+    pub hidden_lines: usize,
+    /// When the next text line is hidden.
     pub next_drop_secs: f32,
-    /// Rows drawn now; eases down to `shown_rows` one row per [`ROW_STEP_SECS`].
-    pub drawn_rows: f32,
+    /// Text lines drawn now; eases down to the shown lines one line per
+    /// [`ROW_STEP_SECS`].
+    pub drawn_lines: f32,
     /// Bottom rows permitted to draw ink; other rows retain text for measurement.
     pub filled_rows: usize,
     /// Zone entry this panel last opened for.
@@ -180,6 +186,10 @@ impl ChatPanelDecay {
         if lines == 0 {
             return;
         }
+        if self.shown_rows + lines > cap {
+            // The oldest shown row is a different, older one now.
+            self.hidden_lines = 0;
+        }
         self.shown_rows = (self.shown_rows + lines).min(cap);
         self.next_drop_secs = now + self.window.secs_per_row();
     }
@@ -187,6 +197,7 @@ impl ChatPanelDecay {
     /// Interaction shows every row that fits and restarts the timer.
     pub fn hold(&mut self, cap: usize, now: f32) {
         self.shown_rows = cap;
+        self.hidden_lines = 0;
         self.next_drop_secs = now + self.window.secs_per_row();
     }
 
@@ -224,23 +235,38 @@ impl ChatPanelDecay {
         self.next_drop_secs = now + self.window.secs_per_row();
     }
 
-    /// Removes due rows and advances the drawn height. Growth is immediate.
-    pub fn tick(&mut self, cap: usize, now: f32, dt: f32) {
+    /// Hides due text lines and advances the drawn height. Growth is
+    /// immediate. `lines_of(slot)` is the text line count of the row `slot`
+    /// places from the newest.
+    pub fn tick(&mut self, cap: usize, now: f32, dt: f32, lines_of: impl Fn(usize) -> usize) {
         if self.window.reactive {
             let floor = usize::from(self.window.min_lines).min(cap);
+            if self.shown_rows > cap || self.shown_rows < floor {
+                self.hidden_lines = 0;
+            }
             self.shown_rows = self.shown_rows.clamp(floor, cap);
             while self.shown_rows > floor && now >= self.next_drop_secs {
-                self.shown_rows -= 1;
+                if self.hidden_lines + 1 < lines_of(self.shown_rows - 1) {
+                    self.hidden_lines += 1;
+                } else {
+                    self.shown_rows -= 1;
+                    self.hidden_lines = 0;
+                }
                 self.next_drop_secs += self.window.secs_per_row();
             }
         } else {
             self.shown_rows = cap;
+            self.hidden_lines = 0;
         }
-        let target = self.shown_rows as f32;
-        self.drawn_rows = if self.drawn_rows <= target {
+        let shown: usize = (0..self.shown_rows).map(&lines_of).sum();
+        let target = shown.saturating_sub(self.hidden_lines) as f32;
+        // Rows that no longer fit leave at once; only the idle hide eases.
+        let fit: usize = (0..cap).map(&lines_of).sum();
+        self.drawn_lines = self.drawn_lines.min(fit as f32);
+        self.drawn_lines = if self.drawn_lines <= target {
             target
         } else {
-            (self.drawn_rows - dt / ROW_STEP_SECS).max(target)
+            (self.drawn_lines - dt / ROW_STEP_SECS).max(target)
         };
     }
 }
@@ -888,14 +914,12 @@ pub fn update_chat_panel(
             // (artifacts/chat-cf72-w6/ref-ev2-times.json).
             decay.keep(now);
         }
-        decay.tick(cap, now, dt);
+        let lines_of = |slot: usize| row_px.get(slot).map_or(1, |h| text_lines(*h));
+        decay.tick(cap, now, dt, lines_of);
+        let (rows_h, drawn_slots) = drawn_extent(&row_px, decay.drawn_lines);
         let target_h = if chat_expanded {
             PANEL_EXPANDED_HEIGHT_PX.min(height_limit)
         } else {
-            let whole = decay.drawn_rows.floor() as usize;
-            let part = decay.drawn_rows.fract();
-            let rows_h: f32 =
-                row_px[..whole].iter().sum::<f32>() + row_px.get(whole).map_or(0.0, |h| h * part);
             (PANEL_CHROME_PX + rows_h).min(compact_height_limit)
         };
         let want_h = Val::Px(target_h);
@@ -907,7 +931,7 @@ pub fn update_chat_panel(
         // idle hide: a new line shows it and it idles out again.
         let want_visibility = if region_map_covers_log {
             Visibility::Hidden
-        } else if chat_expanded || decay.drawn_rows > 0.0 {
+        } else if chat_expanded || decay.drawn_lines > 0.0 {
             Visibility::Inherited
         } else {
             Visibility::Hidden
@@ -918,7 +942,7 @@ pub fn update_chat_panel(
         let filled_rows = if chat_expanded {
             EXPANDED_ROWS
         } else {
-            decay.drawn_rows.ceil() as usize
+            drawn_slots
         };
         if !refill && decay.filled_rows == filled_rows {
             continue;
@@ -1033,6 +1057,29 @@ pub fn update_chat_panel(
 /// Counts lines the panel accepts among those that arrived since `decay`
 /// last counted. Absolute counts keep working after the history caps evict
 /// old lines; a reset history counts nothing.
+/// Text lines in a chat row `height_px` tall. Each line takes one line box.
+fn text_lines(height_px: f32) -> usize {
+    (height_px / FALLBACK_ROW_PX).round().max(1.0) as usize
+}
+
+/// Height of the newest `drawn_lines` text lines of rows `row_px` tall, newest
+/// first, and the number of rows they touch.
+fn drawn_extent(row_px: &[f32], drawn_lines: f32) -> (f32, usize) {
+    let mut height = 0.0;
+    let mut slots = 0;
+    let mut lines_left = drawn_lines;
+    for &h in row_px {
+        if lines_left <= 0.0 {
+            break;
+        }
+        let lines = text_lines(h) as f32;
+        height += h * (lines_left / lines).min(1.0);
+        lines_left -= lines;
+        slots += 1;
+    }
+    (height, slots)
+}
+
 fn new_panel_lines(
     state: &SceneState,
     decay: &ChatPanelDecay,
@@ -3038,7 +3085,7 @@ mod tests {
         let mut now = from;
         while now < to {
             now += dt;
-            decay.tick(cap, now, dt);
+            decay.tick(cap, now, dt, |_| 1);
         }
     }
 
@@ -3049,16 +3096,16 @@ mod tests {
         let mut decay = ChatPanelDecay::default();
         decay.lines_arrived(3, 8, 0.0);
         run(&mut decay, 8, 0.0, 5.0);
-        assert_eq!((decay.shown_rows, decay.drawn_rows), (3, 3.0));
+        assert_eq!((decay.shown_rows, decay.drawn_lines), (3, 3.0));
         run(&mut decay, 8, 5.0, 5.25);
         assert_eq!(decay.shown_rows, 2);
-        assert!(decay.drawn_rows > 2.0 && decay.drawn_rows < 3.0);
+        assert!(decay.drawn_lines > 2.0 && decay.drawn_lines < 3.0);
         run(&mut decay, 8, 5.25, 5.5);
-        assert_eq!(decay.drawn_rows, 2.0);
+        assert_eq!(decay.drawn_lines, 2.0);
         run(&mut decay, 8, 5.5, 10.0);
         assert_eq!(decay.shown_rows, 2);
         run(&mut decay, 8, 10.0, 15.7);
-        assert_eq!((decay.shown_rows, decay.drawn_rows), (0, 0.0));
+        assert_eq!((decay.shown_rows, decay.drawn_lines), (0, 0.0));
     }
 
     #[test]
@@ -3100,14 +3147,37 @@ mod tests {
     }
 
     #[test]
+    fn a_wrapped_row_hides_one_text_line_per_interval() {
+        let mut decay = ChatPanelDecay::default();
+        let two_lines = |slot: usize| if slot == 0 { 2 } else { 1 };
+        decay.lines_arrived(1, 8, 0.0);
+        let at = |decay: &mut ChatPanelDecay, from: f32, to: f32| {
+            let mut now = from;
+            while now < to {
+                now += 0.05;
+                decay.tick(8, now, 0.05, two_lines);
+            }
+        };
+        at(&mut decay, 0.0, 4.9);
+        assert_eq!((decay.shown_rows, decay.drawn_lines), (1, 2.0));
+        at(&mut decay, 4.9, 6.0);
+        assert_eq!((decay.shown_rows, decay.hidden_lines), (1, 1));
+        assert_eq!(decay.drawn_lines, 1.0, "one of the two lines stays");
+        at(&mut decay, 6.0, 9.9);
+        assert_eq!(decay.drawn_lines, 1.0);
+        at(&mut decay, 9.9, 11.0);
+        assert_eq!((decay.shown_rows, decay.drawn_lines), (0, 0.0));
+    }
+
+    #[test]
     fn a_line_while_hidden_shows_one_row_and_a_burst_fills_to_the_cap() {
         let mut decay = ChatPanelDecay::default();
         decay.lines_arrived(1, 8, 0.0);
         run(&mut decay, 8, 0.0, 0.1);
-        assert_eq!(decay.drawn_rows, 1.0);
+        assert_eq!(decay.drawn_lines, 1.0);
         decay.lines_arrived(20, 8, 0.1);
         run(&mut decay, 8, 0.1, 0.2);
-        assert_eq!(decay.drawn_rows, 8.0, "growth is immediate and capped");
+        assert_eq!(decay.drawn_lines, 8.0, "growth is immediate and capped");
     }
 
     #[test]
@@ -3115,7 +3185,7 @@ mod tests {
         let mut decay = ChatPanelDecay::default();
         decay.hold(8, 0.0);
         run(&mut decay, 8, 0.0, 1.0);
-        assert_eq!(decay.drawn_rows, 8.0);
+        assert_eq!(decay.drawn_lines, 8.0);
         run(&mut decay, 8, 1.0, 5.2);
         assert_eq!(decay.shown_rows, 7);
     }
