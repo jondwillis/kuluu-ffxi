@@ -180,11 +180,11 @@ class SharedStoreTest(unittest.TestCase):
                 {n for n, l in local.items() if l.get("mirror")}, set(shared))
 
     def test_resources_split_by_kind(self):
-        for resource in ["build:idx-pool-1", "reference-port:54300", "account:a", "server-clock", "session:x"]:
+        for resource in ["build:idx-pool-1", "reference-port:54300", "account:a", "weather", "session:x"]:
             self.assertEqual(self.run_lease("acquire", resource, "--owner", "one")[0], 0)
         local, mirrored, shared = self.stores()
         self.assertEqual(local, {"build:idx-pool-1", "reference-port:54300"})
-        self.assertEqual(shared, {"account:a", "server-clock", "session:x"})
+        self.assertEqual(shared, {"account:a", "weather", "session:x"})
         self.assertEqual(mirrored, shared)
 
     def test_released_shared_lease_is_not_resurrected_from_its_mirror(self):
@@ -200,10 +200,10 @@ class SharedStoreTest(unittest.TestCase):
         held = {"owner": "old", "note": "", "acquired": 0, "expires": 4e9, "host": "h", "pid": 1}
         (self.path / "leases.json").write_text(json.dumps({"account:a": held}))
         self.assertEqual(self.run_lease("acquire", "account:a", "--owner", "new")[0], lease.EXIT_HELD)
-        self.run_lease("acquire", "server-clock", "--owner", "new")
+        self.run_lease("acquire", "weather", "--owner", "new")
         local, _, shared = self.stores()
         self.assertEqual(local, set())
-        self.assertEqual(shared, {"account:a", "server-clock"})
+        self.assertEqual(shared, {"account:a", "weather"})
 
     def test_conflict_reruns_without_duplicate_output(self):
         original = lease.FileStore.save
@@ -229,3 +229,148 @@ class SharedStoreTest(unittest.TestCase):
             code, _, err = self.run_lease("acquire", "account:a", "--owner", "one")
         self.assertEqual(code, 4)
         self.assertIn("unavailable", err)
+
+
+class LockQueueTest(unittest.TestCase):
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory()
+        self.env = mock.patch.dict(os.environ, {"KULUU_LEASE_DIR": self.directory.name}, clear=False)
+        self.env.start()
+        self.procs = []
+
+    def tearDown(self):
+        for proc in self.procs:
+            if proc.poll() is None:
+                proc.kill()
+            proc.wait()
+            proc.stdout.close()
+        self.env.stop()
+        self.directory.cleanup()
+
+    def run_lease(self, *argv):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = lease.main(list(argv))
+        return code, out.getvalue(), err.getvalue()
+
+    def waiter(self, owner, ttl="60s", timeout="60s"):
+        proc = subprocess.Popen(
+            [sys.executable, str(Path(lease.__file__)), "acquire", "server:lock", "--owner", owner,
+             "--ttl", ttl, "--wait", "--wait-timeout", timeout, "--poll", "0.1"],
+            stdout=subprocess.PIPE, text=True)
+        self.procs.append(proc)
+        return proc
+
+    def until(self, condition, limit=10):
+        end = time.monotonic() + limit
+        while time.monotonic() < end:
+            if condition():
+                return
+            time.sleep(0.05)
+        self.fail("condition not reached")
+
+    def queued(self):
+        return self.run_lease("queue")[1]
+
+    def enqueue(self, owner, ttl=60, heartbeat=30):
+        with lease.locked_state(lease.lease_dir()) as state:
+            lease.enqueue(state, owner, ttl, "", heartbeat)
+
+    def test_fifo_order_with_three_owners(self):
+        self.assertEqual(self.run_lease("acquire", "server:lock", "--owner", "a")[0], 0)
+        second = self.waiter("b")
+        self.until(lambda: "queue 1: b" in self.queued())
+        third = self.waiter("c")
+        self.until(lambda: "queue 2: c" in self.queued())
+        self.assertIsNone(second.poll())
+        self.run_lease("release", "server:lock", "--owner", "a")
+        self.assertEqual(second.wait(10), 0)
+        self.assertIsNone(third.poll())
+        self.assertIn("held by b", self.run_lease("list")[1])
+        self.run_lease("release", "server:lock", "--owner", "b")
+        self.assertEqual(third.wait(10), 0)
+        self.assertIn("held by c", self.run_lease("list")[1])
+        self.assertEqual(self.queued().strip(), "server:lock queue is empty")
+
+    def test_position_and_eta(self):
+        self.run_lease("acquire", "server:lock", "--owner", "a", "--ttl", "100s")
+        self.enqueue("b", ttl=40)
+        self.enqueue("c", ttl=20)
+        out = self.run_lease("queue", "--owner", "c")[1]
+        self.assertIn("position 2 of 2", out)
+        eta = int(out.split("ETA up to ")[1].split("s")[0])
+        self.assertTrue(130 <= eta <= 140, out)
+        self.assertEqual(self.run_lease("queue", "--owner", "nobody")[0], 1)
+        self.assertIn("server:lock queue 1: b", self.run_lease("list")[1])
+
+    def test_waiter_prints_position_and_eta(self):
+        self.run_lease("acquire", "server:lock", "--owner", "a", "--ttl", "100s")
+        proc = self.waiter("b")
+        self.assertRegex(proc.stdout.readline(), r"server:lock: position 1 of 1, ETA up to (9\d|100)s")
+
+    def test_wait_timeout_leaves_the_queue(self):
+        self.run_lease("acquire", "server:lock", "--owner", "a")
+        code, _, err = self.run_lease("acquire", "server:lock", "--owner", "b", "--wait",
+                                      "--wait-timeout", "1s", "--poll", "0.2")
+        self.assertEqual(code, lease.EXIT_HELD)
+        self.assertIn("not granted within 1s", err)
+        self.assertEqual(self.queued().strip(), "server:lock queue is empty")
+
+    def test_acquire_without_wait_reports_holder_and_queue_length(self):
+        self.run_lease("acquire", "server:lock", "--owner", "a")
+        self.enqueue("b")
+        code, _, err = self.run_lease("acquire", "server:lock", "--owner", "c")
+        self.assertEqual(code, lease.EXIT_HELD)
+        self.assertIn("held by a", err)
+        self.assertIn("queue length: 1", err)
+        # A free lock still belongs to the owner at the head of the queue.
+        self.run_lease("release", "server:lock", "--owner", "a")
+        self.assertEqual(self.run_lease("acquire", "server:lock", "--owner", "c")[0], lease.EXIT_HELD)
+        self.assertEqual(self.run_lease("acquire", "server:lock", "--owner", "b")[0], 0)
+
+    def test_stale_entries_are_pruned(self):
+        dead = subprocess.Popen([sys.executable, "-c", "pass"])
+        dead.wait()
+        self.enqueue("gone")
+        self.enqueue("late", heartbeat=1)
+        self.enqueue("live")
+        with lease.locked_state(lease.lease_dir()) as state:
+            key = lease.queue_key("gone")
+            state[key] = {**state[key], "pid": dead.pid}
+        with mock.patch.object(lease.time, "time", return_value=lease.time.time() + 5):
+            queue = self.queued()
+        self.assertNotIn("gone", queue)
+        self.assertNotIn("late", queue)
+        self.assertIn("queue 1: live", queue)
+
+    def test_release_and_clear_dequeue(self):
+        self.run_lease("acquire", "server:lock", "--owner", "a")
+        self.enqueue("b")
+        self.enqueue("c")
+        self.assertIn("dequeued b", self.run_lease("release", "server:lock", "--owner", "b")[1])
+        self.assertIn("cleared c", self.run_lease("clear", "server:lock", "--owner", "c")[1])
+        self.assertEqual(self.queued().strip(), "server:lock queue is empty")
+        self.assertIn("held by a", self.run_lease("list")[1])
+
+    def test_enqueue_is_idempotent_and_keeps_position(self):
+        self.enqueue("b")
+        with lease.locked_state(lease.lease_dir(), write=False) as state:
+            first = state[lease.queue_key("b")]["enqueued_at"]
+        self.enqueue("b")
+        with lease.locked_state(lease.lease_dir(), write=False) as state:
+            self.assertEqual(state[lease.queue_key("b")]["enqueued_at"], first)
+            self.assertEqual(len(lease.queue_of(state)), 1)
+
+    def test_server_clock_is_retired_and_survey_alias_maps_to_the_lock(self):
+        code, _, err = self.run_lease("acquire", "server-clock", "--owner", "a")
+        self.assertEqual(code, 2)
+        self.assertIn("server:lock", err)
+        self.assertEqual(self.run_lease("acquire", "xi-survey-server", "--owner", "a")[1].strip(), "server:lock")
+        code, _, err = self.run_lease("acquire", "xi-survey-server", "--owner", "b")
+        self.assertEqual(code, lease.EXIT_HELD)
+        self.assertIn("server:lock: held by a", err)
+        self.assertEqual(self.run_lease("release", "xi-survey-server", "--owner", "a")[0], 0)
+        self.assertEqual(self.run_lease("acquire", "server:lock", "--owner", "b")[0], 0)
+
+    def test_state_without_a_queue_is_an_empty_queue(self):
+        self.assertEqual(self.queued().strip(), "server:lock queue is empty")

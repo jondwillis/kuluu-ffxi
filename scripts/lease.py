@@ -14,6 +14,19 @@ shared Dolt server named in `.beads/metadata.json`, database `kuluu_coord`.
 A write replaces that document only if no other machine changed it since the read;
 otherwise the command runs again. Expired leases are ignored and pruned on the next write.
 A `session:` lease also ends when its launcher process on the recording machine has exited.
+
+The `server:lock` resource guards the exclusive lock server. One owner holds it at a time and
+others wait in a first-in, first-out queue. `acquire server:lock --wait --wait-timeout 30m` joins
+the queue, prints its position and an estimated wait, and returns once it is first and the lease is
+free. The estimate is the holder's remaining TTL plus the TTL of each entry ahead, so it is an
+upper bound. A queue entry is stored beside the leases as `queue:server:lock:<owner>` with the
+fields owner, host, pid, enqueued_at, note and ttl. Its `expires` field is a heartbeat that the
+waiting process refreshes, and an entry whose waiting process has exited is pruned, so a crashed
+waiter leaves the queue. Without `--wait`, an acquire on a held or queued lock exits 3 and prints
+the holder and the queue length. `queue` prints the queue, or one owner's position.
+A state document with no queue entries is an empty queue.
+`xi-survey-server` is an alias of `server:lock`. `server-clock` is retired because server time
+changes no longer run on the shared xi-trial server, and acquiring it exits 2.
 """
 
 import argparse
@@ -38,6 +51,11 @@ REGISTRY = ROOT / "docs/trial-characters.json"
 DURATION = re.compile(r"(\d+)([smhd])\Z")
 UNITS = {"s": 1, "m": 60, "h": 3600, "d": 86400}
 EXIT_HELD = 3
+EXIT_USAGE = 2
+LOCK = "server:lock"
+QUEUE_PREFIX = f"queue:{LOCK}:"
+ALIASES = {"xi-survey-server": LOCK}
+RETIRED = {"server-clock": f"server-clock is retired. Server time changes run on the exclusive lock server; lease {LOCK}."}
 PORT_RESOURCE = re.compile(r"(?:^|-)port:(\d+)\Z")
 REFERENCE_APP = "Final Fantasy XI.app"
 # Auxiliary build directories that sessions share and keep warm, below `target/`.
@@ -238,13 +256,13 @@ def process_start(pid):
 
 
 def launcher_gone(name, lease, host=None):
-    """True for a `session:` lease whose launcher on this machine has exited.
+    """True for a `session:` lease or queue entry whose launcher on this machine has exited.
 
     `scripts/goal` records its own shell as the launcher and renews the lease while that shell runs.
     A process that started after the lease was granted reuses the PID, so it does not count.
     Only the recording machine can check, so leases from other machines are never judged gone.
     """
-    if not name.startswith("session:") or lease.get("host") != (host or socket.gethostname()):
+    if not name.startswith(("session:", "queue:")) or lease.get("host") != (host or socket.gethostname()):
         return False
     started = process_start(int(lease.get("pid", 0)))
     return started is None or started > lease.get("acquired", 0) + 5
@@ -359,9 +377,126 @@ def acquire_build(args):
         return EXIT_HELD
 
 
+def canonical(resource):
+    return ALIASES.get(resource, resource)
+
+
+def queue_key(owner):
+    return QUEUE_PREFIX + owner
+
+
+def queue_of(state):
+    """Return the lock queue entries, first in line first."""
+    entries = [lease for name, lease in state.items() if name.startswith(QUEUE_PREFIX)]
+    return sorted(entries, key=lambda lease: (lease["enqueued_at"], lease["owner"]))
+
+
+def eta_seconds(state, queue, owner):
+    """Upper bound on the wait for `owner`: holder's remaining TTL plus the TTL of each entry ahead."""
+    holder = state.get(LOCK)
+    wait = max(0, holder["expires"] - time.time()) if holder and holder["owner"] != owner else 0
+    for entry in queue:
+        if entry["owner"] == owner:
+            break
+        wait += entry["ttl"]
+    return int(wait)
+
+
+def queue_text(state, owner=None):
+    queue = queue_of(state)
+    if owner is not None:
+        spot = next((i for i, entry in enumerate(queue) if entry["owner"] == owner), None)
+        if spot is None:
+            return f"{owner} is not queued for {LOCK}"
+        return f"{LOCK}: {owner} is position {spot + 1} of {len(queue)}, ETA up to {eta_seconds(state, queue, owner)}s"
+    return "\n".join(
+        f"{LOCK} queue {i + 1}: {entry['owner']} on {entry['host']}, wants {entry['ttl']}s, "
+        f"waiting {int(time.time() - entry['enqueued_at'])}s ({entry['note']})"
+        for i, entry in enumerate(queue))
+
+
+def enqueue(state, owner, ttl, note, heartbeat):
+    now = time.time()
+    previous = state.get(queue_key(owner))
+    state[queue_key(owner)] = {
+        "owner": owner, "note": note, "ttl": ttl, "host": socket.gethostname(), "pid": os.getpid(),
+        "enqueued_at": previous["enqueued_at"] if previous else now,
+        "acquired": previous["acquired"] if previous else now, "expires": now + heartbeat,
+    }
+
+
+def lock_step(args):
+    """One locked attempt to take `server:lock`. Sets `args.status` to granted, waiting or held."""
+    with locked_state(lease_dir()) as state:
+        if args.wait:
+            enqueue(state, args.owner, args.ttl, args.note, args.heartbeat)
+        queue = queue_of(state)
+        first = not queue or queue[0]["owner"] == args.owner
+        if free_for(state, LOCK, args.owner) and first:
+            state.pop(queue_key(args.owner), None)
+            grant(state, [LOCK], args.owner, args.ttl, args.note)
+            args.status = "granted"
+            print(LOCK)
+            return 0
+        args.status = "waiting" if args.wait else "held"
+        args.position = next((i + 1 for i, entry in enumerate(queue) if entry["owner"] == args.owner), None)
+        args.queued = len(queue)
+        args.eta = eta_seconds(state, queue, args.owner)
+        if not args.wait:
+            held = holder_text(state, [LOCK]) or f"{LOCK}: free, but others are queued"
+            print(f"{held}\n{LOCK} queue length: {len(queue)}", file=sys.stderr)
+        return EXIT_HELD
+
+
+def leave_queue(args):
+    with locked_state(lease_dir()) as state:
+        state.pop(queue_key(args.owner), None)
+    return 0
+
+
+def terminate(*_):
+    raise KeyboardInterrupt
+
+
+def wait_for_lock(args):
+    """Queue for `server:lock` and block until it is granted, `--wait-timeout` passes or the wait is interrupted."""
+    deadline = time.monotonic() + args.wait_timeout
+    args.heartbeat = max(30, int(args.poll * 5))
+    leaving = argparse.Namespace(handler=leave_queue, owner=args.owner)
+    shown = None
+    previous = signal.signal(signal.SIGTERM, terminate)
+    try:
+        while True:
+            code = run(args)
+            if code != EXIT_HELD or args.status == "granted":
+                return code
+            if (args.position, args.queued) != shown:
+                shown = (args.position, args.queued)
+                print(f"{LOCK}: position {args.position} of {args.queued}, ETA up to {args.eta}s", flush=True)
+            if time.monotonic() >= deadline:
+                run(leaving)
+                print(f"{LOCK}: not granted within {args.wait_timeout}s; left the queue", file=sys.stderr)
+                return EXIT_HELD
+            time.sleep(min(args.poll, max(0.0, deadline - time.monotonic())))
+    except KeyboardInterrupt:
+        run(leaving)
+        print(f"{LOCK}: wait interrupted; left the queue", file=sys.stderr)
+        return EXIT_HELD
+    finally:
+        signal.signal(signal.SIGTERM, previous)
+
+
+def queue_command(args):
+    with locked_state(lease_dir(), write=False) as state:
+        print(queue_text(state, args.owner) if args.owner else queue_text(state) or f"{LOCK} queue is empty")
+        return 0 if args.owner is None or any(e["owner"] == args.owner for e in queue_of(state)) else 1
+
+
 def acquire(args):
     if args.pool == "build":
         return acquire_build(args)
+    if args.resources == [LOCK]:
+        return lock_step(args)
     with locked_state(lease_dir()) as state:
         if args.pool:
             for group in pool_candidates(args.pool):
@@ -397,7 +532,9 @@ def acquire(args):
 def release(args):
     with locked_state(lease_dir()) as state:
         names = [n for n, lease in state.items() if lease["owner"] == args.owner] if args.all else args.resources
-        for name in names:
+        for name in map(canonical, names):
+            if name == LOCK and state.pop(queue_key(args.owner), None):
+                print(f"dequeued {args.owner} from {LOCK}")
             lease = state.get(name)
             if lease is None:
                 continue
@@ -411,7 +548,14 @@ def release(args):
 
 
 def clear(args):
-    """Terminate a stale reference process that still holds a leased control port."""
+    """Terminate a stale reference process that holds a leased control port, or clear a lock queue entry."""
+    if canonical(args.resource) == LOCK:
+        with locked_state(lease_dir()) as state:
+            if state.pop(queue_key(args.owner), None) is None:
+                print(f"{args.owner} is not queued for {LOCK}")
+            else:
+                print(f"cleared {args.owner} from the {LOCK} queue")
+        return 0
     port = port_of(args.resource)
     if port is None or not args.resource.startswith("reference-port:"):
         print("clear supports reference-port:<port> resources only", file=sys.stderr)
@@ -448,7 +592,7 @@ def clear(args):
 
 def renew(args):
     with locked_state(lease_dir()) as state:
-        for name in args.resources:
+        for name in map(canonical, args.resources):
             lease = state.get(name)
             if lease is None or lease["owner"] != args.owner:
                 print(f"{name}: not held by {args.owner}", file=sys.stderr)
@@ -463,7 +607,8 @@ def list_leases(args):
         if args.json:
             print(json.dumps(state, indent=2, sort_keys=True))
         else:
-            print(holder_text(state, sorted(state)) or "no active leases")
+            names = sorted(name for name in state if not name.startswith(QUEUE_PREFIX))
+            print("\n".join(filter(None, [holder_text(state, names), queue_text(state)])) or "no active leases")
     return 0
 
 
@@ -482,6 +627,10 @@ def main(argv=None):
                         "'build' leases a shared warm build directory and prints its CARGO_TARGET_DIR.")
     p.add_argument("--ttl", type=seconds, default=seconds("2h"))
     p.add_argument("--note", default="", help="Why the resource is held, e.g. a Bead id.")
+    p.add_argument("--wait", action="store_true", help=f"Queue for {LOCK} and block until it is granted.")
+    p.add_argument("--wait-timeout", type=seconds, default=seconds("30m"),
+                   help="With --wait, give up and leave the queue after this long (default 30m).")
+    p.add_argument("--poll", type=float, default=5.0, help=argparse.SUPPRESS)
     owned(p)
     p.set_defaults(handler=acquire)
 
@@ -507,15 +656,32 @@ def main(argv=None):
     owned(p)
     p.set_defaults(handler=renew)
 
+    p = sub.add_parser("queue", help=f"Show the {LOCK} queue, or one owner's position and ETA.")
+    p.add_argument("resource", nargs="?", default=LOCK, choices=[LOCK, *ALIASES])
+    p.add_argument("--owner", default=None)
+    p.set_defaults(handler=queue_command)
+
     p = sub.add_parser("list", help="Show active leases.")
     p.add_argument("--json", action="store_true")
     p.set_defaults(handler=list_leases)
 
     args = parser.parse_args(argv)
-    if args.command == "acquire" and not (args.resources or args.pool):
-        parser.error("acquire needs resources or --pool")
+    if args.command == "acquire":
+        if not (args.resources or args.pool):
+            parser.error("acquire needs resources or --pool")
+        for resource in args.resources:
+            if resource in RETIRED:
+                print(RETIRED[resource], file=sys.stderr)
+                return EXIT_USAGE
+        args.resources = [canonical(resource) for resource in args.resources]
+        if args.wait and args.resources != [LOCK]:
+            parser.error(f"--wait applies to {LOCK} only")
+        if LOCK in args.resources and (len(args.resources) > 1 or args.pool):
+            parser.error(f"lease {LOCK} alone")
     if args.command in {"acquire", "release", "renew", "clear"} and not args.owner:
         parser.error("set --owner or BEADS_ACTOR")
+    if args.command == "acquire" and args.wait:
+        return wait_for_lock(args)
     return run(args)
 
 
