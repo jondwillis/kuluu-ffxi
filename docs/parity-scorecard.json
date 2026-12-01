@@ -19514,6 +19514,109 @@
    "reason_class": "needs-fix",
    "identity": "november",
    "bead": "kuluu-next-7m8.27.7"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc.: Icon Type 1 and 2 leave the self status icon strip (Protect, Haste, Paralysis, Stoneskin) unchanged",
+   "status": "matched",
+   "evidence": "docs/config-command-leftovers-paired-observations-20261201.json; docs/config-command-leftovers-paired-observations-20261201.json case icon-type-status-icons",
+   "reason": "",
+   "identity": "november",
+   "bead": "kuluu-next-vxne.9.2.1"
+  },
+  {
+   "family": "communication",
+   "scenario": "/jobemote whm: own-view job emote motion with the bandage prop",
+   "status": "different",
+   "evidence": "docs/config-command-leftovers-paired-observations-20261201.json; docs/config-command-leftovers-paired-observations-20261201.json case jobemote-whm",
+   "reason": "Reference raises an arm and shows a bandage prop with sparkles about two seconds after the command. Kuluu prints 'Surveysixn applies a bandage.' but shows no prop and no pose change over 14 frames.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-1yjl.59"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell casting animation and aura: enhancing magic (Protect on self)",
+   "status": "matched",
+   "evidence": "docs/config-command-leftovers-paired-observations-20261201.json; docs/config-command-leftovers-paired-observations-20261201.json case protect-enhancing",
+   "reason": "",
+   "identity": "november",
+   "bead": "kuluu-next-ptu4"
+  },
+  {
+   "family": "transport",
+   "scenario": "Ru’Aun Eschan Portal first-ever interaction with no registered destinations or Droplet",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20.6",
+   "evidence": "docs/synthetic-provider-paired-observations-20261201b.json; artifacts/synthetic-provider-ww/ref-01-firsttouch.png (reference chat_log seq 5, mode 142), artifacts/synthetic-provider-ww/nat-02-firsttouch.png",
+   "reason": "Zero registered portals, no droplet, Escha - Ru'Aun Portal #1. Both clients print 'The blinding light obscures your vision of the world beyond.' and close the event with no menu. LSB eschan_portals.lua script behaviour on the private stack.",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Reisenjima Ethereal Ingress: show the tenth destination with the final Rhapsody key item",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20.5",
+   "evidence": "docs/synthetic-provider-paired-observations-20261201b.json; artifacts/synthetic-provider-ww/ref-r1-01.png .. ref-r1-07.png, artifacts/synthetic-provider-ww/nat-r1-00-ki.png, artifacts/synthetic-provider-ww/nat-r1-01.png .. nat-r1-05.png",
+   "reason": "Registration mask 000080FF plus key item 2893. Both show 'Obtained key item: \"Scintillating Rhapsody\".'; Ingress #1 menu Nothing for now / Use escha silt / Teleport using a \"Scintillating Rhapsody\"; Rhapsody list Nowhere for now / Ethereal Ingress #8 / Ethereal Ingress #10; both arrive at #10 (-390.22,-439.76,-835.13) with silt unchanged at 200. The missing-map line (existing row, kuluu-next-f6s0.20.9) and the first panel placement (existing row, kuluu-next-2okx) stay on their own rows.",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Reisenjima Ethereal Droplet: pickup and repeat refusal",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20.5",
+   "evidence": "docs/synthetic-provider-paired-observations-20261201b.json; artifacts/synthetic-provider-ww/ref-r1-09-droplet.png, artifacts/synthetic-provider-ww/ref-r1-10-droplet2.png, artifacts/synthetic-provider-ww/nat-r1-09-droplet.png, artifacts/synthetic-provider-ww/nat-r1-10-droplet2.png",
+   "reason": "qm_ethereal_droplet (LSB script). Both print 'Obtained: Ethereal droplet.' and, on a second examine, 'There is nothing out of the ordinary here.'; item 9202 lands in temporary items for both. This supersedes the f6s0.20.16 note that the ??? fires no trigger.",
+   "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Reisenjima Ethereal Droplet: use from an Ingress to an unregistered destination",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.20.5",
+   "evidence": "docs/synthetic-provider-paired-observations-20261201b.json; artifacts/synthetic-provider-ww/ref-r1-12.png .. ref-r1-15.png, artifacts/synthetic-provider-ww/nat-r1-12.png .. nat-r1-15.png, artifacts/synthetic-provider-ww/nat-r1-20s1.png .. nat-r1-20s7.png (s6 shows the used line)",
+   "reason": "At Ingress #10 with only #1 unregistered-reachable: event 9100 menu offers the droplet row (reference shows three rows plus a scroll bar, Kuluu all four rows; presentation within tolerance); droplet list Nowhere for now / Ethereal Ingress #1; both arrive at #1 (-495.44,-476.48,-19.28), droplet consumed, silt 200, and both print 'You have used an ethereal droplet.'. The reference 'You do not possess a map of Reisenjima.' line is absent in Kuluu and stays on the existing missing-map row (kuluu-next-f6s0.20.9). One Kuluu attempt stalled at op 0x43 (nat-r1-17s3); that intermittent failure is owned by kuluu-next-yxn4.58.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Phantom Gems Box (Trisvain event 3002, zero params): selection menu with nothing claimable",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.25",
+   "evidence": "docs/synthetic-provider-paired-observations-20261201b.json; artifacts/synthetic-provider-ww/ref-pg-02.png, artifacts/synthetic-provider-ww/ref-pg-03.png, artifacts/synthetic-provider-ww/nat-pg-01.png, artifacts/synthetic-provider-ww/nat-pg-02.png",
+   "reason": "synthetic provider (not LSB-produced behaviour): fixture phantom-gems-box-trisvain-3002. Both print 'Select a phantom gem to receive.' and open 'Which would you like? (0 left)' with Never mind.; choosing it closes the event with no further text.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Rendezvous Point events 779-781 (zero params): 'Call for Feliz?' prompt and silent event",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.60",
+   "evidence": "docs/synthetic-provider-paired-observations-20261201b.json; artifacts/synthetic-provider-ww/ref-rp-02.png, artifacts/synthetic-provider-ww/ref-rp-780-1.png .. ref-rp-780-7.png, artifacts/synthetic-provider-ww/ref-rp-781-6.png, artifacts/synthetic-provider-ww/nat-rp-00.png .. nat-rp-02.png, artifacts/synthetic-provider-ww/nat-rp-780-a.png .. nat-rp-780-c.png, artifacts/synthetic-provider-ww/nat-rp-781-a.png .. nat-rp-781-c.png",
+   "reason": "synthetic provider (not LSB-produced behaviour): fixture rendezvous-point-talk-779-781, Northern San d'Oria actor 17723650. Reference event 779 shows 'Call for Feliz?' Yes. / Not now.; 780 shows nothing and ends after about 2 s; 781 shows a menu. Kuluu 779 shows nothing and ends after about 4 s (ScriptEnded); 780 shows the Call for Feliz menu; 781 matches. Event ids read from reference 0x032 offset 0x0C.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "content",
+   "scenario": "Port Jeuno Abyssea storyline zone-in event 324: storyline line and 'Start Abyssea?' offer",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.59",
+   "evidence": "docs/synthetic-provider-paired-observations-20261201b.json; artifacts/synthetic-provider-ww/ref-st-02.png, artifacts/synthetic-provider-ww/nat-launch.log (2026-12-01T17:07:29Z event stalled event_id=324 op 0x00 ep 11)",
+   "reason": "Real LSB zone-in script behaviour on the private stack. Reference prints 'You are now able to enjoy a new storyline, Abyssea.' then 'Start Abyssea?' Yes (View cutscene). / Maybe later.; Maybe later prints 'Examine the Tales' Beginning in Port Jeuno (F-8) when you wish to start Abyssea.'. Kuluu stalls after about 6 s with 'animation never finished', cancels the event and prints a Cutscene error line; no storyline line or menu.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "content",
+   "scenario": "Shami's Trove: Shami's Coffer event 451 (zero params) plays and ends without an error",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.58",
+   "evidence": "docs/synthetic-provider-paired-observations-20261201b.json; artifacts/synthetic-provider-ww/ref-st-03.png, artifacts/synthetic-provider-ww/ref-st-06-1.png .. ref-st-06-4.png, artifacts/synthetic-provider-ww/nat-st-01.png .. nat-st-04.png, artifacts/synthetic-provider-ww/nat-launch.log (2026-12-01T17:12:46Z event stalled event_id=451 op 0x43 ep 19)",
+   "reason": "synthetic provider (not LSB-produced behaviour): fixture shamis-trove-talk-451-453; chests revealed with server-side !exec setStatus(0). Reference plays event 451 with no visible text and ends it with option 0 (outgoing 0x05B) after about 7.4 s. Kuluu opens the coffer lid, stalls at op 0x43 after about 5.6 s with 'server did not answer', cancels with EVENT_CANCELLED_END_PARA and prints a Cutscene error line.",
+   "identity": "november",
+   "reason_class": "needs-fix"
   }
  ]
 }

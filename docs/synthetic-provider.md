@@ -91,6 +91,21 @@ The packet goes only to the character who types the command. Two-client scenario
   Drive notes: chat commands in Kuluu need `/` then Backspace before the text; `scripts/event_dat_blocks.py` lists event ids per actor;
   `!zone <id>` and `!pos x y z` move a character without a relaunch. The reference died twice with SIGBUS during chat injections.
 
+- 2026-12-01 batch 4 (survey-c8a2-ww): Ru'Aun first touch, Reisenjima tenth Ingress and Ethereal Droplet, Trisvain 3002, Rendezvous Point 779-781, Port Jeuno zone-in 324, Shami's Coffer 451.
+  Frames are under `artifacts/synthetic-provider-ww/`. Rows are in `docs/synthetic-provider-paired-observations-20261201b.json`.
+  Drive notes:
+  - Reference chat: the control port `chat_send` call sends a line. After `target {"index":N}`, the first Enter often does nothing; press Enter again.
+    Actor index is the actor id minus `0x1000000 + zone*4096`.
+  - Reference event ids: `xi.packets.last(false,0x32)` in a `lua` call returns the last 0x032. The event id is a u16 at 0x0C.
+    `xi.packets.last(true,0x5b)` returns the event end; its option is a u32 at offset 8.
+  - Kuluu chat lines fade, and each screenshot costs about 2.5 s. Read `event_dialog` open, close and stall lines in the Kuluu log instead.
+  - Reisenjima staging: Ingress registration blob `000080FF` plus key item 2893 (Scintillating Rhapsody) shows the tenth destination.
+  - After a cross-zone `!pos`, issue a second in-zone `!pos` to fix the height. Otherwise the character can float out of NPC range.
+  - `!exec <lua>` (permission 4) runs Lua on the map server; its output arrives as a system message. GM chat lines over 136 bytes are rejected.
+  - Shami's Trove chests: `!exec` with `setStatus(0)` on the three chest NPCs shows them to both clients until the map restarts. No 0x00E injection is needed.
+  - Fixture restore: `tables.txt` is space separated. `CREATE TEMPORARY TABLE ... LIKE chars` fails on its FULLTEXT index,
+    so restore `chars` through a regular table (`tmpchars_ww`) and `UPDATE chars ... JOIN`. Use `LC_ALL=C` and `grep -a` on dumps.
+
 ## Memory and the exit-134 crash loop
 
 - Exit 134 on map, connect, world and search (2026-11-30): the database container (restart `no`) had stopped, while the app containers (`unless-stopped`) kept restarting.
@@ -109,7 +124,7 @@ The packet goes only to the character who types the command. Two-client scenario
 - `!inject` covers map-server packets only. Lobby, login and friend-service behaviour needs another provider.
 - Overlays start events; they do not implement eligibility, trades, rewards or persistence.
 - The map server watchdog kills the process when a zone load stalls the main tick. The compose file raises it to 120 s. Without that, zone changes crash the map server.
-- Shami's Trove chest actors never reach either client, so those overlays cannot run.
+- Shami's Trove chest actors are hidden by default. Reveal them in memory with `!exec` and `setStatus(0)` (batch 4) before the overlays can run.
 - The map server image can crash in a mob roam tick (`RoamRegion::contains`). Compose restarts it; connected clients then time out (FFXI-4001).
 - On this slow emulated server, Kuluu's single 0x00A can arrive before the map server creates the pending session. Relaunch Kuluu if login fails.
 - The npcs.yaml height for Smithy Moogle (0.2) is below the floor the client uses (2.0). Stage characters at the client floor height.

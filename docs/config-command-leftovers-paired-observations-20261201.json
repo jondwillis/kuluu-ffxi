@@ -1,0 +1,148 @@
+{
+  "title": "Config and command leftovers (survey-c8a2-wu)",
+  "date": "2026-12-01",
+  "actor": "survey-c8a2-wu",
+  "identities": {
+    "host": "Mac mini JonathaMini8044; xi-trial map restarted several times earlier in the session, trials ran after the coordinator recreated map and connect",
+    "reference": {
+      "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+      "game": "30261102_0",
+      "ffximain_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+      "profile": "baseline, 1280x720, XI_REFERENCE_ROOT=reference/xi-on-anything, control port 54361, account sv6ref1114, char Surveysixr (20)",
+      "live_verified": false
+    },
+    "kuluu": {
+      "exe": "/Volumes/Kuluu/src/kuluu-503c-t1/target/debug/kuluu",
+      "sha256": "3167e954a066e1dcb41012585bde2f778ca4ad5e129170f1aa3ecf049366a48c",
+      "commit": "22d82199",
+      "launch": "run-client.py --menu-profile baseline --graphics-profile saved, hidden window (captures 1280x800), key-drive 9651, account sv6nat1114, char Surveysixn (21)"
+    }
+  },
+  "fixture": {
+    "snapshot": "artifacts/survey-c8a2/wu/fixture/before.sql (sha256 3e794760422f65e94f1d285e6eed5b0bd70704a84fbfe7c8f0e5eb6892718498)",
+    "mutations": "WHM99 via !changejob 3 99 and !addallspells on both, !addeffect 40/33/4/37, positions in West Ronfaure (100) and Beaucedine (111), Config Icon Type 1 then back to 2, Target Expressions OFF then ON, Footstep OFF then ON (both clients, restored), Kuluu Weather briefly OFF then ON by a key-lag misstep",
+    "restoration": "restore.sql (UPDATE on chars); fresh dump after.sql is byte-identical (cmp)",
+    "asymmetry": "Kuluu char 21 carries a stored food effect (id 251) from the fixture, so Kuluu shows one extra food icon; that is not a Kuluu behavior"
+  },
+  "method_notes": [
+    "Reference menu nav: '-' opens the main menu; page 2 holds Config; Config list rows: Gameplay, Chat Filters, Font Colors, Windows, Log, Misc., Misc. 2, Misc. 3, Misc. 4, Effects, Mouse/Cam., Global, Gamepad, Advanced. Both clients remember the last page and row.",
+    "Kuluu key-drive keys lag behind the screenshot; verify the cursor with the help line before Enter.",
+    "Kuluu chat slash lines need key '/' then text then Enter (drv/kline.py); the agent socket chat sends plain text.",
+    "Reference chat_send runs slash commands and GM '!' lines.",
+    "Reference was one row off after 'up, right, up x4' fresh; Kuluu likewise. Check the cursor each time.",
+    "FFXI-3201 appeared once after a chat /shutdown; the server session cleared in about 3 minutes."
+  ],
+  "cases": [
+    {
+      "id": "icon-type-status-icons",
+      "gap": "Config > Misc.: Icon Type 1/2 effect",
+      "inputs": [
+        "!addeffect 33/4/37 (Haste, Paralysis, Stoneskin) plus Protect from a cast on both",
+        "Icon Type 2: capture the status strip",
+        "Config > Misc. Icon Type 1 (help 'Set icon pattern to type one.'): capture again",
+        "restore Type 2"
+      ],
+      "reference": "Type 2 and Type 1 draw the same strip: red, blue, haste, stoneskin and skull icons with timers.",
+      "kuluu": "Same icons and order under both types (plus the fixture's food icon).",
+      "frames": {
+        "type2": "artifacts/survey-c8a2/wu/icon-type2-status-ref-over-kuluu.png",
+        "type1": "artifacts/survey-c8a2/wu/icon-type1-status-ref-over-kuluu.png"
+      },
+      "outcome": "matched"
+    },
+    {
+      "id": "jobemote-whm",
+      "gap": "/jobemote <job> motion with the job prop",
+      "inputs": [
+        "WHM99 on both, standing idle in West Ronfaure",
+        "/jobemote whm"
+      ],
+      "reference": "Chat line 'Surveysixr applies a bandage.' (mode 7). Frames 10-13 of 16 show a raised arm and a white bandage prop with sparkles above the head.",
+      "kuluu": "Line 'Surveysixn applies a bandage.' appears; 14 frames show no prop and no pose change.",
+      "frames": {
+        "reference": "artifacts/survey-c8a2/wu/jobemote-whm-reference.png",
+        "kuluu": [
+          "artifacts/survey-c8a2/wu/jobemote-whm-kuluu.png",
+          "artifacts/survey-c8a2/wu/jobemote-kuluu-log.png"
+        ]
+      },
+      "outcome": "different, needs-fix",
+      "unobserved": "other jobs; the observer view"
+    },
+    {
+      "id": "protect-enhancing",
+      "gap": "Spell casting animation and aura for remaining magic schools",
+      "inputs": [
+        "WHM99 with all spells, full MP, no Protect",
+        "/ma \"Protect\" <me>, shot loop from the command"
+      ],
+      "reference": "Phases: rising orbs and green streaks, ground ring, light column, blue burst, crystal diamonds, hexagonal shield, fade.",
+      "kuluu": "Same phase order: orbs and streaks, ring, column, blue burst, hexagonal shield. Detail differs (reference crystals more prominent); within the Cure-row tolerance.",
+      "frames": {
+        "reference": "artifacts/survey-c8a2/wu/protect-reference-strip.png",
+        "kuluu": "artifacts/survey-c8a2/wu/protect-kuluu-strip.png"
+      },
+      "outcome": "matched"
+    }
+  ],
+  "unscored_observations": {
+    "banish": "Reference answered '/ma Banish <t>' with 'The Goblin Weaver is out of range. Unable to cast Banish.' while Kuluu began casting; no divine-school frames.",
+    "target_expressions": "Config help line text recorded; Misc.3 rows (Weapon Effect, Style Lock, Area Display, Target Expressions, Status Icons with Party Icon Display and Timer Display, Furniture Camera Collision) matched in order across both clients in this session; hard-target frames not separable.",
+    "footstep": "Beaucedine run ON, then OFF: reference shows dark ground patches in both states."
+  },
+  "proposed_rows": [
+    {
+      "family": "config",
+      "scenario": "Config > Misc.: Icon Type 1 and 2 leave the self status icon strip (Protect, Haste, Paralysis, Stoneskin) unchanged",
+      "status": "matched",
+      "evidence": "docs/config-command-leftovers-paired-observations-20261201.json case icon-type-status-icons",
+      "reason": "",
+      "identity": "november",
+      "bead": "kuluu-next-vxne.9.2.1"
+    },
+    {
+      "family": "communication",
+      "scenario": "/jobemote whm: own-view job emote motion with the bandage prop",
+      "status": "different",
+      "evidence": "docs/config-command-leftovers-paired-observations-20261201.json case jobemote-whm",
+      "reason": "Reference raises an arm and shows a bandage prop with sparkles about two seconds after the command. Kuluu prints 'Surveysixn applies a bandage.' but shows no prop and no pose change over 14 frames.",
+      "reason_class": "needs-fix",
+      "identity": "november",
+      "bead": "kuluu-next-1yjl.59"
+    },
+    {
+      "family": "world-render",
+      "scenario": "Spell casting animation and aura: enhancing magic (Protect on self)",
+      "status": "matched",
+      "evidence": "docs/config-command-leftovers-paired-observations-20261201.json case protect-enhancing",
+      "reason": "",
+      "identity": "november",
+      "bead": "kuluu-next-ptu4"
+    }
+  ],
+  "gap_states": {
+    "Config > Misc.: Icon Type 1/2 effect": "stay open: self status icon strip scored as a row (Type 1 and 2 identical in both clients); Kuluu target marker under Type 1 and peer effects unobserved",
+    "/jobemote <job> motion with the job prop": "stay open: WHM own view scored as a row; other jobs and the observer view unobserved",
+    "Spell casting animation and aura for remaining magic schools": "stay open: enhancing (Protect) scored as a row; enfeebling, divine, dark and blue unobserved (reference Banish on a Goblin Weaver was 'out of range'; needs a mob inside the cast range and a fixed vantage)",
+    "Config > Misc. 3: Target Expressions ON/OFF changes target marker presentation": "stay open: Config help line reads 'Display a visual effect on targets effected by the target, subtarget, and area of effect cursors.' Hard-target frames on a wandering mob were not separable; needs a subtarget or area-of-effect cast on a mob (staged mob must stay in view)",
+    "Config > Misc. 2: Footstep Effects ON/OFF changes footprints and shallow-water ripples": "stay open: Beaucedine run then look-back with Footstep ON and OFF; dark ground patches appear in both states so footprints cannot be told from snow texture without a locked camera",
+    "Footstep Effects: footprints on snow and ripples in shallow water": "stay open: same as the Config Footstep gap",
+    "Config > Misc. 3: Weapon Effect ON/OFF changes weapon glow during idle and action visuals": "stay open: not attempted this session",
+    "Config > Misc. 2: Animation Frame Rate setting changes character animation cadence": "stay open: not attempted this session (needs a 120-frame cadence trace per setting)",
+    "Auto-translate phrases and non-ASCII text inside macro lines": "stay open: not attempted",
+    "Macro set data corruption: reset notice naming the book and set": "stay open: not attempted (needs an isolated USER copy and relaunch)",
+    "Treasure pool, chat and status HUD at other aspect ratios and window sizes": "stay open: not attempted (needs relaunches at other window sizes)",
+    "Equip. Set applied from a macro (/equipset in a macro line) with missing items": "stay open: not attempted (Kuluu keeps no equipment sets; owner kuluu-next-kdo9)",
+    "Config > Effects: All effects during battle toggle scope": "skipped: owner kuluu-next-vxne.4 is in_progress under implement-cf72",
+    "Config > Effects: Screen shaking toggle controls the screen-shake effect": "skipped: owner kuluu-next-vxne.4 is in_progress under implement-cf72"
+  },
+  "beads": {
+    "comment_targets": [
+      "kuluu-next-vxne.9.2.1",
+      "kuluu-next-1yjl.13",
+      "kuluu-next-ptu4",
+      "kuluu-next-vxne.23",
+      "kuluu-next-vxne.6.6"
+    ]
+  }
+}
