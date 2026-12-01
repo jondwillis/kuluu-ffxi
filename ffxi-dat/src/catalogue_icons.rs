@@ -2,12 +2,11 @@
 
 use crate::archive::DatRoot;
 use crate::command_text::{CommandOrdinal, CommandTextError};
-use crate::qualified_text::{qualify_hash, read_resource};
+use crate::qualified_text::read_resource;
 
 pub const COMMAND_ICON_METADATA_FILE_ID: u32 = 81;
 pub const COMMAND_ICON_RECORD_COUNT: usize = 2816;
 
-const METADATA_SHA256: &str = "cea25d834e122d1d4caa38a044cb4f68a4085129b7732edd6df19a02817d5d16";
 const COMMAND_SECTION_NAME: [u8; 4] = *b"comm";
 const COMMAND_SECTION_KIND: u8 = 83;
 const COMMAND_RECORD_WIDTH: usize = 48;
@@ -102,13 +101,9 @@ impl OriginalCommandIconTable {
         Self::from_bytes(&bytes)
     }
 
-    /// Qualifies resource 81 independently from command name/help extents.
+    /// Qualifies resource 81 by its section extent and record identities, independently
+    /// from command name/help extents. Installs may change record values, as HorizonXI does.
     pub fn from_bytes(bytes: &[u8]) -> Result<Self, CommandIconError> {
-        Self::with_hash(bytes, METADATA_SHA256)
-    }
-
-    fn with_hash(bytes: &[u8], expected_hash: &str) -> Result<Self, CommandIconError> {
-        qualify_hash(bytes, COMMAND_ICON_METADATA_FILE_ID, expected_hash)?;
         let records = command_section(bytes)?;
         if records.len() != COMMAND_ICON_RECORD_COUNT * COMMAND_RECORD_WIDTH {
             return Err(CommandIconError::SectionExtent {
@@ -202,7 +197,6 @@ fn decode_command_record(record: &mut [u8; COMMAND_RECORD_WIDTH]) {
 mod tests {
     use super::*;
     use crate::command_text::COMMAND_TEXT_ENTRY_COUNT;
-    use crate::qualified_text::digest;
 
     fn encoded_record(ordinal: usize, id: u16, primary: u8, alternate: u16) -> [u8; 48] {
         let mut record = [0; 48];
@@ -242,7 +236,7 @@ mod tests {
     }
 
     fn synthetic(bytes: &[u8]) -> Result<OriginalCommandIconTable, CommandIconError> {
-        OriginalCommandIconTable::with_hash(bytes, &digest(bytes))
+        OriginalCommandIconTable::from_bytes(bytes)
     }
 
     #[test]
@@ -290,12 +284,6 @@ mod tests {
         // whose last digit is below five, and zero there otherwise.
         assert_eq!(table.kind(CommandOrdinal(3)), Some(7));
         assert_eq!(table.kind(CommandOrdinal(7)), Some(0));
-        assert!(matches!(
-            OriginalCommandIconTable::from_bytes(&bytes),
-            Err(CommandIconError::Resource(
-                CommandTextError::WrongResource { file_id: 81, .. }
-            ))
-        ));
         for alternate in [0u16, 1, 999, 1000, 1062, 1085, 65534, 65535] {
             let mut changed = records.clone();
             changed[16 * 48..17 * 48].copy_from_slice(&encoded_record(16, 16, 255, alternate));

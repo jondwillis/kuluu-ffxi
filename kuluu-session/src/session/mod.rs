@@ -493,6 +493,7 @@ pub async fn run(
     };
 
     let mut pending_key_items_seen = key_items::PendingKeyItemsSeen::new(resolved_char_id);
+    let mut chat_receipts = ChatReceiptScope::new(true);
     let mut spawn_fallback: Option<Vec3> = None;
     emit_stage(&event_tx, Stage::MapBootstrap);
     tokio::time::sleep(std::time::Duration::from_millis(1500)).await;
@@ -513,6 +514,7 @@ pub async fn run(
             spell_table.clone(),
             spell_metadata.clone(),
             &mut pending_key_items_seen,
+            &mut chat_receipts,
         )
         .await?;
 
@@ -574,6 +576,7 @@ async fn run_map_session(
     spell_table: Option<std::sync::Arc<ffxi_dat::spell_info::SpellTable>>,
     spell_metadata: SpellMetadata,
     pending_key_items_seen: &mut key_items::PendingKeyItemsSeen,
+    chat_receipts: &mut ChatReceiptScope,
 ) -> Result<MapOutcome> {
     map.send_bootstrap(bootstrap).await?;
     tokio::time::sleep(std::time::Duration::from_millis(300)).await;
@@ -605,7 +608,6 @@ async fn run_map_session(
     let mut server_last_seq: u16 = 0;
     let mut total_subs = 0usize;
     let mut pending_event_end: Vec<(u32, u16, u16)> = Vec::new();
-    let mut chat_receipts = ChatReceiptScope::new(iteration == 1);
     let mut blue_magic_receipts = BlueMagicReceiptScope::new(iteration == 1);
     blue_magic_receipts.start(bootstrap.char_id, event_tx);
     let mut vana_clock = ServerVanaClock::default();
@@ -696,7 +698,7 @@ async fn run_map_session(
         &mut spell_recasts,
         spawn_fallback,
         &mut flood_zone_messages,
-        &mut chat_receipts,
+        chat_receipts,
         &mut blue_magic_receipts,
         &mut vana_clock,
         &mut config_flags,
@@ -776,7 +778,7 @@ async fn run_map_session(
                 &mut spell_recasts,
                 spawn_fallback,
                 &mut flood_zone_messages,
-                &mut chat_receipts,
+                chat_receipts,
                 &mut blue_magic_receipts,
                 &mut vana_clock,
                 &mut config_flags,
@@ -3493,7 +3495,7 @@ async fn keepalive_loop(
     // session::Config::server, not on the per-zone map address.
     search_endpoint: crate::search_client::SearchEndpoint,
     pending_key_items_seen: &mut key_items::PendingKeyItemsSeen,
-    mut chat_receipts: ChatReceiptScope,
+    chat_receipts: &mut ChatReceiptScope,
     mut blue_magic_receipts: BlueMagicReceiptScope,
     mut vana_clock: ServerVanaClock,
     // The config word the zone-in drain left (see `track_config_word`).
@@ -6597,7 +6599,7 @@ async fn keepalive_loop(
                                 &mut shop_session,
                                 &mut spell_recasts,
                                 None,
-                                &mut chat_receipts,
+                                chat_receipts,
                                 &mut blue_magic_receipts,
                                 &mut vana_clock,
                             );

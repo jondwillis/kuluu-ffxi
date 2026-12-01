@@ -230,7 +230,7 @@ mod tests {
                 .resource::<OriginalSpellCatalog>()
                 .entry(SpellId(1)),
             Err(OriginalSpellCatalogUnavailable::Resource(
-                SpellCatalogError::Resource(CommandTextError::WrongResource { .. })
+                SpellCatalogError::Metadata(_)
             ))
         ));
         assert_input_unchanged(&app);
@@ -280,7 +280,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "requires explicit FFXI_DAT_PATH with the qualified October spell assets"]
+    #[ignore = "requires explicit FFXI_DAT_PATH with retail spell assets (October 2026 or later)"]
     fn canonical_spell_catalog_is_ready_before_providers_and_replacement_is_atomic() {
         let source = Arc::new(
             DatRoot::open(std::env::var_os("FFXI_DAT_PATH").expect("set FFXI_DAT_PATH"))

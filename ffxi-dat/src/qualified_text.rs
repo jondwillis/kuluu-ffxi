@@ -24,8 +24,6 @@ pub enum QualifiedTextError {
         #[source]
         source: std::io::Error,
     },
-    #[error("text resource file ID {file_id} has unqualified SHA256 {sha256}")]
-    WrongResource { file_id: u32, sha256: String },
     #[error("text resource file ID {file_id} has an unsupported fixed-row shape")]
     Shape { file_id: u32 },
     #[error("cannot decode text resource file ID {file_id}: {source}")]
@@ -37,9 +35,8 @@ pub enum QualifiedTextError {
 }
 
 #[derive(Clone, Copy)]
-pub(crate) struct ResourceSpec<'a> {
+pub(crate) struct ResourceSpec {
     pub(crate) file_id: u32,
-    pub(crate) sha256: &'a str,
     pub(crate) stride: Option<usize>,
     pub(crate) count: usize,
 }
@@ -54,9 +51,8 @@ pub fn digest(bytes: &[u8]) -> String {
 
 pub(crate) fn qualified_table(
     bytes: &[u8],
-    spec: ResourceSpec<'_>,
+    spec: ResourceSpec,
 ) -> Result<MenuTextTable, QualifiedTextError> {
-    qualify_hash(bytes, spec.file_id, spec.sha256)?;
     let header = read_u32_le(bytes, HEADER_SIZE_OFFSET).map(|v| v as usize);
     let stride = read_u32_le(bytes, ENTRY_SIZE_OFFSET).unwrap_or(0) as usize;
     let fixed_size = spec
@@ -78,18 +74,6 @@ pub(crate) fn qualified_table(
         file_id: spec.file_id,
         source,
     })
-}
-
-pub(crate) fn qualify_hash(
-    bytes: &[u8],
-    file_id: u32,
-    expected: &str,
-) -> Result<(), QualifiedTextError> {
-    let sha256 = digest(bytes);
-    if sha256 != expected {
-        return Err(QualifiedTextError::WrongResource { file_id, sha256 });
-    }
-    Ok(())
 }
 
 pub(crate) fn read_resource(root: &DatRoot, file_id: u32) -> Result<Vec<u8>, QualifiedTextError> {

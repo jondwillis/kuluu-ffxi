@@ -6019,6 +6019,7 @@ async fn bootstrap_scenario(scenario: BootstrapReply) {
             None,
             SpellMetadata::Missing,
             &mut key_items::PendingKeyItemsSeen::new(bootstrap.char_id),
+            &mut ChatReceiptScope::new(true),
         ),
     )
     .await
@@ -6175,6 +6176,7 @@ async fn enterzone_in_gameok_reply() {
             None,
             SpellMetadata::Missing,
             &mut key_items::PendingKeyItemsSeen::new(bootstrap.char_id),
+            &mut ChatReceiptScope::new(true),
         ),
     )
     .await
@@ -6327,6 +6329,7 @@ async fn slow_zone_load(delay: std::time::Duration) {
             None,
             SpellMetadata::Missing,
             &mut key_items::PendingKeyItemsSeen::new(bootstrap.char_id),
+            &mut ChatReceiptScope::new(true),
         ),
     )
     .await
@@ -7275,6 +7278,7 @@ async fn key_item_late_table_scenario() {
             None,
             SpellMetadata::Missing,
             &mut pending,
+            &mut ChatReceiptScope::new(true),
         ),
     )
     .await;

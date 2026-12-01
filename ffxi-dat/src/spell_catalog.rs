@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use crate::archive::DatRoot;
 use crate::command_text::CommandTextError;
 use crate::menu_text::MenuTextTable;
-use crate::qualified_text::{qualified_table, qualify_hash, read_resource, ResourceSpec};
+use crate::qualified_text::{qualified_table, read_resource, ResourceSpec};
 use crate::spell_info::{
     parse_spell_table, MagicType, SpellStatic, SpellTableError, SPELL_LIST_FILE_ID,
 };
@@ -51,34 +51,24 @@ pub struct OriginalSpellCatalog {
     help: MenuTextTable,
 }
 
+// The record and row shapes qualify these assets. Installs may change spell
+// values and text, as HorizonXI does, without changing the IDs.
 #[derive(Clone, Copy)]
-struct CatalogSpec<'a> {
-    metadata_hash: &'a str,
-    names_hash: &'a str,
-    help_hash: &'a str,
+struct CatalogSpec {
     metadata_count: usize,
     text_count: usize,
 }
 
-const SPEC: CatalogSpec<'static> = CatalogSpec {
-    metadata_hash: "cea25d834e122d1d4caa38a044cb4f68a4085129b7732edd6df19a02817d5d16",
-    names_hash: "de54143568c38b13112376b4d19638a6127136bffcfd089b9b4a79936ea2e534",
-    help_hash: "f45765bbdba6cadd296f3d1931f05f980a05b13f40910feb9fd72a12cf271fdf",
+const SPEC: CatalogSpec = CatalogSpec {
     metadata_count: SPELL_METADATA_ENTRY_COUNT,
     text_count: SPELL_TEXT_SLOT_COUNT,
 };
 
-fn spell_text(
-    bytes: &[u8],
-    file_id: u32,
-    sha256: &str,
-    count: usize,
-) -> Result<MenuTextTable, CommandTextError> {
+fn spell_text(bytes: &[u8], file_id: u32, count: usize) -> Result<MenuTextTable, CommandTextError> {
     qualified_table(
         bytes,
         ResourceSpec {
             file_id,
-            sha256,
             stride: None,
             count,
         },
@@ -106,9 +96,8 @@ impl OriginalSpellCatalog {
         metadata: &[u8],
         names: &[u8],
         help: &[u8],
-        spec: CatalogSpec<'_>,
+        spec: CatalogSpec,
     ) -> Result<Self, SpellCatalogError> {
-        qualify_hash(metadata, SPELL_LIST_FILE_ID, spec.metadata_hash)?;
         let metadata = parse_spell_table(metadata)?;
         if metadata.len() != spec.metadata_count
             || metadata
@@ -120,8 +109,8 @@ impl OriginalSpellCatalog {
         {
             return Err(SpellCatalogError::MetadataShape);
         }
-        let names = spell_text(names, SPELL_NAMES_FILE_ID, spec.names_hash, spec.text_count)?;
-        let help = spell_text(help, SPELL_HELP_FILE_ID, spec.help_hash, spec.text_count)?;
+        let names = spell_text(names, SPELL_NAMES_FILE_ID, spec.text_count)?;
+        let help = spell_text(help, SPELL_HELP_FILE_ID, spec.text_count)?;
         Ok(Self {
             metadata,
             names,
@@ -171,7 +160,6 @@ impl OriginalSpellCatalog {
 mod tests {
     use super::*;
     use crate::key_item_text::{ENTRY_COUNT_OFFSET, ENTRY_SIZE_OFFSET, HEADER_SIZE_OFFSET, MAGIC};
-    use crate::qualified_text::digest;
     use crate::spell_info::{SPELL_BLOCK_SIZE, SPELL_LIST_CHUNK_NAME, SPELL_LIST_SECTION_KIND};
 
     fn metadata(categories: &[u8]) -> Vec<u8> {
@@ -265,9 +253,6 @@ mod tests {
             names,
             help,
             CatalogSpec {
-                metadata_hash: &digest(metadata),
-                names_hash: &digest(names),
-                help_hash: &digest(help),
                 metadata_count: 3,
                 text_count: 4,
             },
@@ -300,7 +285,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "requires explicit FFXI_DAT_PATH with the qualified October spell assets"]
+    #[ignore = "requires explicit FFXI_DAT_PATH with retail spell assets (October 2026 or later)"]
     fn canonical_spell_sort_ranks_match_recorded_five_examples() {
         let root = DatRoot::open(std::env::var_os("FFXI_DAT_PATH").expect("set FFXI_DAT_PATH"))
             .unwrap()
@@ -390,38 +375,39 @@ mod tests {
     }
 
     #[test]
-    fn source_hash_metadata_and_text_shape_rejections_never_publish_partial_catalog() {
+    fn metadata_and_text_shape_rejections_never_publish_partial_catalog() {
         let metadata = metadata(&[1, 2, 8]);
         let names = text(&["Zero", "One", "Two", "Three"]);
         let help = text(&["Zero", "Help one", "Help two", "Help three"]);
-        let mh = digest(&metadata);
-        let nh = digest(&names);
-        let hh = digest(&help);
-        let spec = CatalogSpec {
-            metadata_hash: &mh,
-            names_hash: &nh,
-            help_hash: &hh,
-            metadata_count: 3,
-            text_count: 4,
-        };
         assert!(matches!(
             OriginalSpellCatalog::from_bytes(&metadata, &names, &help),
-            Err(SpellCatalogError::Resource(
-                CommandTextError::WrongResource {
-                    file_id: SPELL_LIST_FILE_ID,
-                    ..
-                }
-            ))
+            Err(SpellCatalogError::MetadataShape)
         ));
-        for (m, n, h, expected_id) in [
-            (&[][..], &names[..], &help[..], SPELL_LIST_FILE_ID),
-            (&metadata[..], &[][..], &help[..], SPELL_NAMES_FILE_ID),
-            (&metadata[..], &names[..], &names[..], SPELL_HELP_FILE_ID),
-        ] {
-            assert!(
-                matches!(OriginalSpellCatalog::with_spec(m, n, h, spec), Err(SpellCatalogError::Resource(CommandTextError::WrongResource { file_id, .. })) if file_id == expected_id)
-            );
-        }
+        assert!(matches!(
+            synthetic(&metadata, &[], &help),
+            Err(SpellCatalogError::Resource(CommandTextError::Shape {
+                file_id: SPELL_NAMES_FILE_ID
+            }))
+        ));
+        assert!(matches!(
+            synthetic(&metadata, &names, &text(&["Short"])),
+            Err(SpellCatalogError::Resource(CommandTextError::Shape {
+                file_id: SPELL_HELP_FILE_ID
+            }))
+        ));
+        let changed = synthetic(
+            &metadata_with_cost(&[(1, 9, 0, 0, 0), (2, 0, 0, 0, 0), (8, 0, 0, 0, 0)]),
+            &names,
+            &text(&["Zero", "Changed help", "Help two", "Help three"]),
+        )
+        .unwrap();
+        assert_eq!(
+            (
+                changed.entry(SpellId(1)).unwrap().base_mp_cost,
+                changed.entry(SpellId(1)).unwrap().help
+            ),
+            (9, "Changed help")
+        );
         assert!(matches!(
             synthetic(&[], &names, &help),
             Err(SpellCatalogError::Metadata(_))
@@ -468,7 +454,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "requires explicit FFXI_DAT_PATH with the qualified October spell assets"]
+    #[ignore = "requires explicit FFXI_DAT_PATH with retail spell assets (October 2026 or later)"]
     fn canonical_spell_catalog_has_all_metadata_ids_and_observed_eight_category_text() {
         let root = DatRoot::open(std::env::var_os("FFXI_DAT_PATH").expect("set FFXI_DAT_PATH"))
             .unwrap()
@@ -502,7 +488,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "requires explicit FFXI_DAT_PATH with the qualified October spell assets"]
+    #[ignore = "requires explicit FFXI_DAT_PATH with retail spell assets (October 2026 or later)"]
     fn canonical_spell_cost_fields_match_all_twenty_one_recorded_examples() {
         let root = DatRoot::open(std::env::var_os("FFXI_DAT_PATH").expect("set FFXI_DAT_PATH"))
             .unwrap()
@@ -553,7 +539,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "requires explicit FFXI_DAT_PATH with the qualified October spell assets"]
+    #[ignore = "requires explicit FFXI_DAT_PATH with retail spell assets (October 2026 or later)"]
     fn canonical_spell_job_target_fields_match_all_twenty_nine_recorded_examples() {
         let root = DatRoot::open(std::env::var_os("FFXI_DAT_PATH").expect("set FFXI_DAT_PATH"))
             .unwrap()

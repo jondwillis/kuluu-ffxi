@@ -488,6 +488,21 @@ fn publish_page(
     title: &str,
     rows: Vec<MenuProviderRow>,
 ) {
+    publish_page_on(providers, route, owner, page, title, rows, true);
+}
+/// Publishes one page on the catalogue's DAT-art surface when `art_surface` holds.
+/// Otherwise the shared menu list draws it with Kuluu-owned text and chrome.
+/// Art from a Pivot overlay, such as XI-View's 39542, can fail the art checks
+/// while the lists themselves stay valid.
+fn publish_page_on(
+    providers: &mut MenuProviders,
+    route: MenuRoute,
+    owner: MenuProviderId,
+    page: MenuPageId,
+    title: &str,
+    rows: Vec<MenuProviderRow>,
+    art_surface: bool,
+) {
     providers
         .publish_presented(
             route,
@@ -498,7 +513,11 @@ fn publish_page(
                 rows,
                 vertical: MenuVerticalPolicy::Wrap,
                 presentation: MenuPresentation {
-                    surface: MenuSurface::FeatureOwned,
+                    surface: if art_surface {
+                        MenuSurface::FeatureOwned
+                    } else {
+                        MenuSurface::Generic
+                    },
                     ..default()
                 },
             },
@@ -798,6 +817,7 @@ fn publish_contextual_magic(
     world_surface: &WorldCommandsSurface,
     order: &[u16],
     mode: Option<&InputMode>,
+    art_surface: bool,
     providers: &mut MenuProviders,
     models: &mut CatalogueModels,
 ) {
@@ -884,15 +904,24 @@ fn publish_contextual_magic(
                 .and_then(|row| spell_next(snapshot, row.id.0 as u16))
                 .or_else(|| rows.is_empty().then_some(0)),
         }];
-        if !art.page_ready_with_title(MenuRoute::Magic, &model, title, &rows) {
-            providers.clear_page(MenuRoute::Magic, page);
+        let page_art =
+            art_surface && art.page_ready_with_title(MenuRoute::Magic, &model, title, &rows);
+        publish_page_on(
+            providers,
+            MenuRoute::Magic,
+            MAGIC,
+            page,
+            title,
+            rows,
+            page_art,
+        );
+        if page_art {
+            models.magic.insert(page, model);
+        } else {
             models.magic.remove(&page);
-            continue;
         }
-        publish_page(providers, MenuRoute::Magic, MAGIC, page, title, rows);
-        models.magic.insert(page, model);
     }
-    publish_contextual_magic_categories(text, title, world_surface, true, providers, models);
+    publish_contextual_magic_categories(text, title, world_surface, art_surface, providers, models);
 }
 
 fn publish_contextual_magic_categories(
@@ -1104,28 +1133,16 @@ fn publish_magic_pages(
         state.sort = MagicSortState::default();
         return;
     }
-    if !art.help_ready(title, &hints)
-        || !art.page_ready_with_title(
+    let art_surface = art.help_ready(title, &hints)
+        && art.page_ready_with_title(
             MenuRoute::Magic,
             &CataloguePage::new(CataloguePhase::Categories),
             title,
             &[],
-        )
-    {
-        providers.clear_route(MenuRoute::Magic);
-        models.magic.clear();
-        memory.clear_magic();
-        state.sort = MagicSortState::default();
-        // CPU artwork loss keeps the qualified contextual categories readable without reviving ordinary pages.
-        publish_contextual_magic_categories(
-            catalogue_text,
-            title,
-            world_surface,
-            false,
-            providers,
-            models,
         );
-        return;
+    if !art_surface {
+        // Sorting is drawn only on the art surface; the owned list keeps browsing and casting.
+        state.sort = MagicSortState::default();
     }
     reconcile_order(&mut state.order, &snapshot.spells_known);
     if active_magic_category(mode.as_deref()).is_none() {
@@ -1222,21 +1239,20 @@ fn publish_magic_pages(
             },
         ));
     }
-    pages.retain(|(page, rows, model)| {
-        if art.page_ready_with_title(MenuRoute::Magic, model, title, rows) {
-            true
-        } else {
-            providers.clear_page(MenuRoute::Magic, *page);
-            models.magic.remove(page);
-            false
-        }
-    });
+    let pages: Vec<_> = pages
+        .into_iter()
+        .map(|(page, rows, model)| {
+            let page_art =
+                art_surface && art.page_ready_with_title(MenuRoute::Magic, &model, title, &rows);
+            (page, rows, model, page_art)
+        })
+        .collect();
     memory.magic.retain(|page, row| {
-        pages.iter().any(|(candidate, rows, _)| {
+        pages.iter().any(|(candidate, rows, _, _)| {
             candidate == page && rows.iter().any(|entry| entry.id == *row)
         })
     });
-    publish_page(
+    publish_page_on(
         providers,
         MenuRoute::Magic,
         MAGIC,
@@ -1252,18 +1268,35 @@ fn publish_magic_pages(
                     hints[index],
                     MenuRowAction::OpenPage(c.page()),
                 );
-                entry.enabled = pages.iter().any(|(page, _, _)| *page == c.page());
+                entry.enabled = pages.iter().any(|(page, _, _, _)| *page == c.page());
                 entry
             })
             .collect(),
+        art_surface,
     );
-    models.magic.insert(
-        MenuPageId::ROOT,
-        CataloguePage::new(CataloguePhase::Categories),
-    );
-    for (page, rows, model) in pages {
-        publish_page(providers, MenuRoute::Magic, MAGIC, page, title, rows);
-        models.magic.insert(page, model);
+    if art_surface {
+        models.magic.insert(
+            MenuPageId::ROOT,
+            CataloguePage::new(CataloguePhase::Categories),
+        );
+    } else {
+        models.magic.remove(&MenuPageId::ROOT);
+    }
+    for (page, rows, model, page_art) in pages {
+        publish_page_on(
+            providers,
+            MenuRoute::Magic,
+            MAGIC,
+            page,
+            title,
+            rows,
+            page_art,
+        );
+        if page_art {
+            models.magic.insert(page, model);
+        } else {
+            models.magic.remove(&page);
+        }
     }
     publish_magic_sort_pages(providers, models, state, mode.as_deref(), art);
     publish_contextual_magic(
@@ -1274,6 +1307,7 @@ fn publish_magic_pages(
         world_surface,
         &state.order,
         mode.as_deref(),
+        art_surface,
         providers,
         models,
     );
@@ -1414,48 +1448,13 @@ fn publish_abilities(
         models.abilities.clear();
         return;
     }
-    if !art.help_ready(title, &hints)
-        || !art.page_ready_with_title(
+    let art_surface = art.help_ready(title, &hints)
+        && art.page_ready_with_title(
             MenuRoute::Abilities,
             &CataloguePage::new(CataloguePhase::Categories),
             title,
             &[],
-        )
-    {
-        providers.clear_route(MenuRoute::Abilities);
-        models.abilities.clear();
-        let rows = AbilityCategory::ALL
-            .into_iter()
-            .enumerate()
-            .skip(1)
-            .map(|(index, category)| {
-                let mut entry = row(
-                    category as u64,
-                    category.label(),
-                    hints[index],
-                    if category == AbilityCategory::Ranged {
-                        MenuRowAction::Domain(MenuActionId(RANGED))
-                    } else {
-                        MenuRowAction::OpenPage(category.page())
-                    },
-                );
-                entry.enabled = category == AbilityCategory::Ranged
-                    || providers
-                        .projection(MenuRoute::Abilities, category.page())
-                        .is_some();
-                entry
-            })
-            .collect();
-        publish_contextual_ability_categories(
-            title,
-            rows,
-            &world_surface,
-            false,
-            &mut providers,
-            &mut models,
         );
-        return;
-    }
     let now = kuluu_snapshot::recast_now_unix();
     let mut pages = Vec::new();
     for category in AbilityCategory::ALL {
@@ -1588,15 +1587,14 @@ fn publish_abilities(
             },
         ));
     }
-    pages.retain(|(page, rows, model)| {
-        if art.page_ready_with_title(MenuRoute::Abilities, model, title, rows) {
-            true
-        } else {
-            providers.clear_page(MenuRoute::Abilities, *page);
-            models.abilities.remove(page);
-            false
-        }
-    });
+    let pages: Vec<_> = pages
+        .into_iter()
+        .map(|(page, rows, model)| {
+            let page_art = art_surface
+                && art.page_ready_with_title(MenuRoute::Abilities, &model, title, &rows);
+            (page, rows, model, page_art)
+        })
+        .collect();
     let root: Vec<MenuProviderRow> = AbilityCategory::ALL
         .into_iter()
         .enumerate()
@@ -1611,8 +1609,8 @@ fn publish_abilities(
                     MenuRowAction::OpenPage(c.page())
                 },
             );
-            entry.enabled =
-                c == AbilityCategory::Ranged || pages.iter().any(|(page, _, _)| *page == c.page());
+            entry.enabled = c == AbilityCategory::Ranged
+                || pages.iter().any(|(page, _, _, _)| *page == c.page());
             entry
         })
         .collect();
@@ -1620,32 +1618,42 @@ fn publish_abilities(
         title,
         root.iter().skip(1).cloned().collect(),
         &world_surface,
-        true,
+        art_surface,
         &mut providers,
         &mut models,
     );
-    publish_page(
+    publish_page_on(
         &mut providers,
         MenuRoute::Abilities,
         ABILITIES,
         MenuPageId::ROOT,
         title,
         root,
+        art_surface,
     );
-    models.abilities.insert(
-        MenuPageId::ROOT,
-        CataloguePage::new(CataloguePhase::Categories),
-    );
-    for (page, rows, model) in pages {
-        publish_page(
+    if art_surface {
+        models.abilities.insert(
+            MenuPageId::ROOT,
+            CataloguePage::new(CataloguePhase::Categories),
+        );
+    } else {
+        models.abilities.remove(&MenuPageId::ROOT);
+    }
+    for (page, rows, model, page_art) in pages {
+        publish_page_on(
             &mut providers,
             MenuRoute::Abilities,
             ABILITIES,
             page,
             title,
             rows,
+            page_art,
         );
-        models.abilities.insert(page, model);
+        if page_art {
+            models.abilities.insert(page, model);
+        } else {
+            models.abilities.remove(&page);
+        }
     }
 }
 
@@ -1739,10 +1747,11 @@ fn publish_magic_sort_pages(
     art: &CatalogueArtAccess,
 ) {
     for category in MagicCategory::ALL {
-        let Some(base) = providers
+        let base = providers
             .projection(MenuRoute::Magic, category.page())
-            .cloned()
-        else {
+            .filter(|_| models.magic.contains_key(&category.page()))
+            .cloned();
+        let Some(base) = base else {
             for kind in [
                 MagicSortPage::Options,
                 MagicSortPage::Confirm,
@@ -1755,9 +1764,7 @@ fn publish_magic_sort_pages(
             }
             continue;
         };
-        let Some(model) = models.magic.get(&category.page()).cloned() else {
-            continue;
-        };
+        let model = models.magic[&category.page()].clone();
         let list_cursor = magic_list_cursor(mode, category);
         for kind in [
             MagicSortPage::Options,
@@ -3071,7 +3078,7 @@ mod tests {
     }
     #[test]
     #[ignore = "requires explicit FFXI_DAT_PATH with qualified October catalogue and UI assets"]
-    fn canonical_missing_magic_icon_disables_only_its_child_and_restoration_retires_old_keys() {
+    fn canonical_missing_magic_icon_falls_back_for_its_child_and_restoration_retires_old_keys() {
         use ffxi_dat::catalogue_icons::CatalogueIconOption;
         let (mut app, mut rx) = canonical_app();
         let before = app
@@ -3104,9 +3111,11 @@ mod tests {
             .unwrap();
         app.update();
         let providers = app.world().resource::<MenuProviders>();
-        assert!(providers
+        let fallback = providers
             .projection(MenuRoute::Magic, MagicCategory::White.page())
-            .is_none());
+            .unwrap();
+        assert_eq!(fallback.presentation.surface, MenuSurface::Generic);
+        let fallback = fallback.key;
         assert!(providers
             .projection(
                 MenuRoute::Magic,
@@ -3116,8 +3125,8 @@ mod tests {
         let root = providers
             .projection(MenuRoute::Magic, MenuPageId::ROOT)
             .unwrap();
-        assert!(!root.rows[0].enabled);
-        assert!(root.rows.iter().skip(1).all(|row| row.enabled));
+        assert_eq!(root.presentation.surface, MenuSurface::FeatureOwned);
+        assert!(root.rows.iter().all(|row| row.enabled));
         assert!(providers
             .projection(MenuRoute::Magic, MagicCategory::Trust.page())
             .is_some());
@@ -3135,9 +3144,11 @@ mod tests {
         let providers = app.world().resource::<MenuProviders>();
         let after = providers
             .projection(MenuRoute::Magic, MagicCategory::White.page())
-            .unwrap()
-            .key;
+            .unwrap();
+        assert_eq!(after.presentation.surface, MenuSurface::FeatureOwned);
+        let after = after.key;
         assert_ne!(before, after);
+        assert_ne!(fallback, after);
         assert!(
             providers
                 .projection(MenuRoute::Magic, MenuPageId::ROOT)
@@ -3155,8 +3166,7 @@ mod tests {
     }
     #[test]
     #[ignore = "requires explicit FFXI_DAT_PATH with qualified October catalogue and UI assets"]
-    fn canonical_required_counter_glyph_image_loss_is_owned_unready_and_restore_rejects_stale_input(
-    ) {
+    fn canonical_required_counter_glyph_image_loss_falls_back_and_restore_rejects_stale_input() {
         let (mut app, mut rx) = canonical_app();
         root(&mut app, "Magic");
         press(&mut app, Key::Enter);
@@ -3178,48 +3188,45 @@ mod tests {
             .remove(image.id())
             .unwrap();
         app.update();
-        assert!(matches!(
-            app.world().resource::<InputMode>(),
-            InputMode::World
-        ));
+        let white = MenuKind::Provided {
+            route: MenuRoute::Magic,
+            page: MagicCategory::White.page(),
+        };
+        assert_eq!(kind(&app), Some(white));
         let providers = app.world().resource::<MenuProviders>();
         assert_eq!(providers.owner(MenuRoute::Magic), Some(MAGIC));
-        assert!(providers
-            .projection(MenuRoute::Magic, MagicCategory::White.page())
-            .is_none());
+        assert_eq!(
+            providers
+                .projection(MenuRoute::Magic, MagicCategory::White.page())
+                .unwrap()
+                .presentation
+                .surface,
+            MenuSurface::Generic
+        );
+        assert!(
+            providers
+                .projection(MenuRoute::Magic, MenuPageId::ROOT)
+                .unwrap()
+                .rows[0]
+                .enabled
+        );
         assert!(providers.resolve(stale).is_err());
-        root(&mut app, "Magic");
-        press(&mut app, Key::Enter);
-        let categories = MenuKind::Provided {
-            route: MenuRoute::Magic,
-            page: MenuPageId::ROOT,
-        };
-        assert_eq!(kind(&app), Some(categories));
-        let providers = app.world().resource::<MenuProviders>();
-        let category_root = providers
-            .projection(MenuRoute::Magic, MenuPageId::ROOT)
-            .unwrap();
-        assert!(!category_root.rows[0].enabled);
-        assert!(providers
-            .projection(MenuRoute::Magic, MagicCategory::White.page())
-            .is_none());
-        press(&mut app, Key::Enter);
-        assert_eq!(kind(&app), Some(categories));
-        assert!(app.world().resource::<Probe>().consumed);
-        assert!(app
-            .world()
-            .resource::<MenuProviders>()
-            .resolve(stale)
-            .is_err());
         assert!(rx.try_recv().is_err());
         app.world_mut()
             .resource_mut::<Assets<Image>>()
             .insert(image.id(), saved)
             .unwrap();
         app.update();
-        root(&mut app, "Magic");
-        press(&mut app, Key::Enter);
-        press(&mut app, Key::Enter);
+        assert_eq!(kind(&app), Some(white));
+        assert_eq!(
+            app.world()
+                .resource::<MenuProviders>()
+                .projection(MenuRoute::Magic, MagicCategory::White.page())
+                .unwrap()
+                .presentation
+                .surface,
+            MenuSurface::FeatureOwned
+        );
         assert_ne!(selection(&app).projection, stale.projection);
         app.world_mut().resource_mut::<Probe>().pointer = Some(stale);
         app.update();
@@ -4962,7 +4969,7 @@ mod tests {
     }
     #[test]
     #[ignore = "requires explicit FFXI_DAT_PATH with qualified October catalogue and ordinary font assets"]
-    fn canonical_ordinary_glyph_loss_unreadies_owned_routes_and_republication_retires_origins() {
+    fn canonical_ordinary_glyph_loss_falls_back_to_owned_lists_and_restoration_retires_origins() {
         use kuluu_render::catalogue_art::{
             CatalogueArt, CatalogueOrdinaryFace, CatalogueOrdinaryFaceSelection,
         };
@@ -4991,13 +4998,27 @@ mod tests {
             .remove(image.id())
             .unwrap();
         app.update();
+        // An overlay font that fails its content check leaves the same state:
+        // the lists stay published and the shared menu list draws them.
         let providers = app.world().resource::<MenuProviders>();
-        assert!(providers
-            .projection(MenuRoute::Magic, MenuPageId::ROOT)
-            .is_none());
-        assert!(providers
-            .projection(MenuRoute::Abilities, MenuPageId::ROOT)
-            .is_none());
+        for (route, page) in [
+            (MenuRoute::Magic, MenuPageId::ROOT),
+            (MenuRoute::Magic, MagicCategory::White.page()),
+            (MenuRoute::Abilities, MenuPageId::ROOT),
+            (MenuRoute::Abilities, AbilityCategory::Job.page()),
+        ] {
+            assert_eq!(
+                providers
+                    .projection(route, page)
+                    .map(|projection| projection.presentation.surface),
+                Some(MenuSurface::Generic),
+                "{route:?} {page:?}"
+            );
+        }
+        let models = app.world().resource::<CatalogueModels>();
+        assert!(!models.magic.contains_key(&MenuPageId::ROOT));
+        assert!(!models.magic.contains_key(&MagicCategory::White.page()));
+        assert!(!models.abilities.contains_key(&AbilityCategory::Job.page()));
         assert!(providers
             .resolve(MenuRowSelection {
                 projection: before,
@@ -5006,9 +5027,15 @@ mod tests {
             .is_err());
         root(&mut app, "Magic");
         press(&mut app, Key::Enter);
-        assert!(
-            matches!(app.world().resource::<InputMode>(), InputMode::Menu(stack) if stack.current().unwrap().kind == MenuKind::Root)
+        press(&mut app, Key::Enter);
+        assert_eq!(
+            kind(&app),
+            Some(MenuKind::Provided {
+                route: MenuRoute::Magic,
+                page: MagicCategory::White.page()
+            })
         );
+        app.insert_resource(InputMode::World);
         app.world_mut()
             .resource_mut::<Assets<Image>>()
             .insert(image.id(), saved)
@@ -5018,9 +5045,9 @@ mod tests {
             .world()
             .resource::<MenuProviders>()
             .projection(MenuRoute::Magic, MagicCategory::White.page())
-            .unwrap()
-            .key;
-        assert_ne!(before, after);
+            .unwrap();
+        assert_eq!(after.presentation.surface, MenuSurface::FeatureOwned);
+        assert_ne!(before, after.key);
         app.world_mut()
             .remove_resource::<CatalogueOrdinaryFaceSelection>();
         app.update();

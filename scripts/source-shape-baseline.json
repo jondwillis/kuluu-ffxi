@@ -8,7 +8,7 @@
     "ffxi-dat": 1,
     "ffxi-event": 1,
     "ffxi-vocab": 1,
-    "kuluu": 7,
+    "kuluu": 6,
     "kuluu-render": 19,
     "kuluu-session": 4
    },
@@ -39,7 +39,6 @@
     "kuluu/src/view_native/launcher_ui/mod.rs": 1,
     "kuluu/src/view_native/mod.rs": 1,
     "kuluu/src/view_native/text_input/auction.rs": 1,
-    "kuluu/src/view_native/text_input/catalogue_menu.rs": 1,
     "kuluu/src/view_native/text_input/slash_apply.rs": 1
    }
   },
@@ -273,7 +272,7 @@
   "inline_color_srgb": {
    "description": "Color::srgb and Color::srgba calls",
    "crates": {
-    "kuluu": 112,
+    "kuluu": 111,
     "kuluu-render": 231
    },
    "files": {
@@ -324,7 +323,7 @@
     "kuluu/src/view_native/camera_collision.rs": 5,
     "kuluu/src/view_native/launcher_backdrop.rs": 1,
     "kuluu/src/view_native/launcher_ui/account_create.rs": 4,
-    "kuluu/src/view_native/launcher_ui/async_work.rs": 16,
+    "kuluu/src/view_native/launcher_ui/async_work.rs": 15,
     "kuluu/src/view_native/launcher_ui/brand.rs": 1,
     "kuluu/src/view_native/launcher_ui/change_password.rs": 2,
     "kuluu/src/view_native/launcher_ui/char_create.rs": 4,

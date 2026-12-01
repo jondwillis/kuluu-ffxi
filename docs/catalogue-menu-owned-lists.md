@@ -53,8 +53,6 @@ The existing `comwin`, `fontshp`, and `anc_s` groups remain byte-identical.
 The changed existing `statcom2` definition and new `fe_main`, `fe_equip`, and `fe_inven` definitions do not supply these catalogue compositions.
 Other consumed source resources retain their accepted hashes.
 
-The adapters accept only the measured October and November identities. Unknown hashes remain errors.
-Parser validation, explicit appearance selection, shared-source identity, and per-frame readiness checks remain required.
 Data equality establishes compatibility for these resources. It does not establish new behavioral parity.
 
 | Resource | November SHA-256 |
@@ -63,5 +61,49 @@ Data equality establishes compatibility for these resources. It does not establi
 | 55652 | `ebd5bea49e55e89c74b19309c60f2835fad0f6fc089846838cc8fb9a57cc8217` |
 | 39542 | `e488c2ca6eb41547534faa56ac92ade7b3f7083e68d36aeda383debf7994bb57` |
 
-Canonical DAT tests run against both installs. Synthetic checks retain unknown-hash rejection and independent resource failure.
+## Content admission (kuluu-next-t3c3)
+
+On 2026-11-30 the HorizonXI install failed the same way, so the user replaced whole-file hash admission with content checks.
+The catalogue text, command text, spell catalogue, command icon metadata, and catalogue art adapters no longer compare file hashes.
+
+Each adapter now checks the content that it consumes:
+
+- Catalogue help and headers (55651, 55652) must parse. Each lookup needs its own ordinal.
+- Command names and help (55701, 55733) and spell names and help (55702, 55734) need their fixed row stride, row count, and file extent.
+- Spell metadata (81) needs 1023 records with contiguous IDs. Command icon metadata (81) needs 2816 records with matching ordinals.
+- Catalogue art sources and body skins must be present. Each frame, texture, and component count check still applies.
+- The ordinary font payload keeps its pixel check, because the recorded glyph advances depend on those pixels.
+
+The HorizonXI install has these differences from November retail:
+
+| Resource | HorizonXI | November retail |
+| --- | --- | --- |
+| 55651 | 1093 entries | 1099 entries |
+| 55652 | 200 entries | 201 entries |
+| 55733, 55734 | changed help text, same shape | |
+| 81 | changed spell values, same 1023 IDs | |
+| 39542 | changed bytes; catalogue frames present | |
+
+The consumed literals at all fourteen category hints, three headers, and seventeen world-command help roles are identical to retail.
+HorizonXI spell values, such as MP costs, are server-era data. Kuluu shows the values of the selected install.
+Canonical tests that assert retail spell values remain retail-only.
+
+## Overlay art fallback (kuluu-next-t3c3)
+
+Kuluu applies an install's XI-Pivot overlays, as listed in its `config/pivot/pivot.ini`.
+The HorizonXI install enables `horizonmusic`, `horizonoverrides`, and `xiview`.
+XI-View replaces 39542, which holds the catalogue frames and ordinary font, and 39551, which holds the magic icons.
+Its font fails the ordinary font pixel check, so no help-line glyphs qualify.
+
+On 2026-11-30 the user chose to keep overlays and fall back to Kuluu-owned drawing.
+DAT art no longer gates Magic or Abilities publication:
+
+- The category root uses the art surface when its title, hints, and body art qualify.
+- Each category page uses the art surface when its own art qualifies.
+- Any other page publishes on the generic surface. The shared menu list draws it with owned text and chrome.
+- Generic pages have no art model. Sorting needs the art surface, so their sort pages are not published.
+- Browsing, help, and activation work on both surfaces.
+
+The canonical tests open DATs without overlays, so they do not cover overlay art.
+
 Rendered verification remains necessary for implementation closure; scorecard matching requires the separate re-trial pass.

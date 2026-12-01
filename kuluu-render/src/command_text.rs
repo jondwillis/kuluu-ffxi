@@ -225,7 +225,7 @@ mod tests {
                 .resource::<OriginalCommandText>()
                 .entry(CommandOrdinal(32)),
             Err(OriginalCommandTextUnavailable::Resource(
-                CommandTextError::WrongResource { .. }
+                CommandTextError::Shape { .. }
             ))
         ));
         assert_input_unchanged(&app);
