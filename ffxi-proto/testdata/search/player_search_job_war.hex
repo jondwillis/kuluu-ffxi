@@ -1,0 +1,5 @@
+# TCP Search exchange of the reference /sea war, 2026-12-01.
+# Reference pin 4cb22de, game 30261102_0, baseline profile; built-in Winsock trace (FFXI_NET_TRACE=2).
+# La Theine Plateau (zone 102), Shadecheck alone, first reference launch. Encrypted frames as sent and received; docs/search-filter-region-observations-20261201.json.
+request 4c000000495846461d67a1a939255a248f6c719ac2d2f826cf2f52d8955c81cdcf2f52d8955c81cdcf2f52d8955c81cd7e6b7f5c4d731059d1064e48160f5a0e345437947b8e1d2fb7581a19
+response 2c000000495846464af55236f59001c66def94154778969f3593b953478ebd408015264a09df31f3b7581a19

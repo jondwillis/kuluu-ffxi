@@ -569,29 +569,75 @@ impl Plugin for SocialStatusPlugin {
 }
 
 /// The player search words. A bare `/search` (or `/sea`) asks for the
-/// current area and `/search all` for every known area. Their requests and
-/// lines are observed (docs/slash-command-november-followup-observations.json
-/// `player_search`); job, level and other filters are not, so a line with
-/// them names the gap.
+/// current area, `/search all` for every known area, and `/search <job>
+/// <min>-<max>` for the current area with a job and a level range. The
+/// requests and lines are observed (docs/slash-command-november-followup-observations.json
+/// `player_search`, docs/search-filter-region-observations-20261201.json);
+/// other filters are not, so a line with them names the gap.
 pub(crate) const SEARCH_COMMANDS: &[Command] = &[Command {
     names: &["search"],
     set: CommandSet::Retail,
-    usage: "[all]",
-    summary: "search for players in this area, or with all in every area",
+    usage: "[all | job] [level[-level]]",
+    summary: "search for players in this area, with a job or levels, or with all in every area",
     handler: parse_search,
 }];
 
+/// The observed words: nothing, `all`, a job, a level or range, or a job
+/// then a level or range. A job is a three-letter code for ids 1 to 22.
+fn search_words(
+    rest: &str,
+) -> Option<(
+    kuluu_snapshot::PlayerSearchScope,
+    crate::view_native::text_input::SearchFilter,
+)> {
+    use crate::view_native::text_input::SearchFilter;
+    use kuluu_snapshot::PlayerSearchScope;
+    let words: Vec<&str> = rest.split_whitespace().collect();
+    match words.as_slice() {
+        [] => return Some((PlayerSearchScope::CurrentArea, SearchFilter::default())),
+        [word] if word.eq_ignore_ascii_case("all") => {
+            return Some((PlayerSearchScope::World, SearchFilter::default()));
+        }
+        _ => {}
+    }
+    let (job, levels) = match words.as_slice() {
+        [one] => match search_job(one) {
+            Some(job) => (Some(job), None),
+            None => (None, Some(search_levels(one)?)),
+        },
+        [job, levels] => (Some(search_job(job)?), Some(search_levels(levels)?)),
+        _ => return None,
+    };
+    Some((PlayerSearchScope::CurrentArea, SearchFilter { job, levels }))
+}
+
+fn search_job(word: &str) -> Option<u8> {
+    (1u8..=22).find(|&id| {
+        ffxi_vocab::job_names::abbrev(u16::from(id)).is_some_and(|a| a.eq_ignore_ascii_case(word))
+    })
+}
+
+/// `N` or `N-M` with levels from 1 to 99. The range is sent as typed.
+fn search_levels(word: &str) -> Option<(u8, u8)> {
+    let level = |text: &str| {
+        let value: u8 = text.parse().ok()?;
+        (1..=99).contains(&value).then_some(value)
+    };
+    match word.split_once('-') {
+        Some((min, max)) => Some((level(min)?, level(max)?)),
+        None => level(word).map(|only| (only, only)),
+    }
+}
+
 fn parse_search(c: &SlashCtx) -> SlashOutcome {
     use crate::view_native::text_input::{PlayerSearchSubmit, SearchOrigin};
-    use kuluu_snapshot::PlayerSearchScope;
-    let scope = match c.rest.trim() {
-        "" => PlayerSearchScope::CurrentArea,
-        word if word.eq_ignore_ascii_case("all") => PlayerSearchScope::World,
-        _ => return unsupported(c),
+    let Some((scope, filter)) = search_words(c.rest) else {
+        return unsupported(c);
     };
     SlashOutcome::PlayerSearch(PlayerSearchSubmit {
         scope,
         origin: SearchOrigin::Command,
+        filter,
     })
 }
 
@@ -5803,7 +5849,7 @@ mod tests {
     /// SearchCommandsPlugin leaves the words unclaimed.
     #[test]
     fn search_words_submit_the_observed_scopes() {
-        use crate::view_native::text_input::{PlayerSearchSubmit, SearchOrigin};
+        use crate::view_native::text_input::{PlayerSearchSubmit, SearchFilter, SearchOrigin};
         use kuluu_snapshot::PlayerSearchScope;
         let mut app = App::new();
         app.add_plugins(SearchCommandsPlugin);
@@ -5818,13 +5864,22 @@ mod tests {
             let want = PlayerSearchSubmit {
                 scope,
                 origin: SearchOrigin::Command,
+                filter: SearchFilter::default(),
             };
             assert!(
                 matches!(out, SlashOutcome::PlayerSearch(submit) if submit == want),
                 "{line}: {out:?}"
             );
         }
-        for line in ["/sea whm 40-60", "/sea all whm"] {
+        for line in [
+            "/sea all whm",
+            "/sea 40-60 whm",
+            "/sea whm 40-60 sch",
+            "/sea whm 0",
+            "/sea whm 100",
+            "/sea whm 40-",
+            "/sea warrior",
+        ] {
             assert!(
                 matches!(
                     parse_with_registry(line, with),
@@ -5839,6 +5894,42 @@ mod tests {
             parse_with_registry("/sea", &without),
             SlashOutcome::PlayerSearch(_)
         ));
+    }
+
+    /// The captured filter words: `/sea whm`, `/sea 50`, `/sea 40-60`,
+    /// `/sea whm 99`, `/sea sch 90-99`. A reversed range goes out as typed.
+    #[test]
+    fn search_words_carry_job_and_level_conditions() {
+        use crate::view_native::text_input::{PlayerSearchSubmit, SearchFilter, SearchOrigin};
+        use kuluu_snapshot::PlayerSearchScope;
+        let mut app = App::new();
+        app.add_plugins(SearchCommandsPlugin);
+        let registry = app.world().resource::<SlashCommandRegistry>();
+        for (line, job, levels) in [
+            ("/sea whm", Some(3), None),
+            ("/sea WAR", Some(1), None),
+            ("/sea 50", None, Some((50, 50))),
+            ("/sea 40-60", None, Some((40, 60))),
+            ("/sea 60-50", None, Some((60, 50))),
+            ("/sea whm 99", Some(3), Some((99, 99))),
+            ("/search sch 90-99", Some(20), Some((90, 99))),
+            ("/sea rune", None, None),
+        ] {
+            let out = parse_with_registry(line, registry);
+            if line == "/sea rune" {
+                assert!(!matches!(out, SlashOutcome::PlayerSearch(_)), "{line}");
+                continue;
+            }
+            let want = PlayerSearchSubmit {
+                scope: PlayerSearchScope::CurrentArea,
+                origin: SearchOrigin::Command,
+                filter: SearchFilter { job, levels },
+            };
+            assert!(
+                matches!(out, SlashOutcome::PlayerSearch(submit) if submit == want),
+                "{line}: {out:?}"
+            );
+        }
     }
 
     /// Omitting StorageCommandsPlugin leaves its words unclaimed.

@@ -1,0 +1,5 @@
+# TCP Search exchange of the reference Search > Area > Current Region, 2026-12-01.
+# Reference pin 4cb22de, game 30261102_0, baseline profile; built-in Winsock trace (FFXI_NET_TRACE=2).
+# South Gustaberg (zone 107), Shadecheck alone, second reference launch. Encrypted frames as sent and received; docs/search-filter-region-observations-20261201.json.
+request 4c00000049584646701002ffbe63f2600305a4026cc067c62b5dd8c8a973804ecf2f52d8955c81cdcf2f52d8955c81cd7e6b7f5c4d731059f40d9c63f40d6304eb0e1e7e6754c64fb7581a19
+response 5300000049584646ed6fbf0dda949ddb6def94154778969ff3b48ee8752caf46f33911d90d81ffbeeff56dc9a0d09b313e5a21502ca102b5301f3b3886bce6153f22a41fad9805beae7e86ba8eba5db7581a19

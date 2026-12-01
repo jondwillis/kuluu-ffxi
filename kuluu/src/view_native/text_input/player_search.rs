@@ -24,6 +24,18 @@ use crate::view_native::command_surface::{CommandFeedback, MessageResource};
 pub struct PlayerSearchSubmit {
     pub scope: PlayerSearchScope,
     pub origin: SearchOrigin,
+    /// Job and level conditions of `/sea <job> <levels>`. The area list
+    /// sends none.
+    pub filter: SearchFilter,
+}
+
+/// The job and level conditions of one Current Area search.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct SearchFilter {
+    /// A job id from 1 (WAR) through 22 (RUN).
+    pub job: Option<u8>,
+    /// The level range as typed, minimum first.
+    pub levels: Option<(u8, u8)>,
 }
 
 /// Where the results window opens.
@@ -127,6 +139,7 @@ fn player_search_input_system(
                     submits.write(PlayerSearchSubmit {
                         scope,
                         origin: SearchOrigin::Menu,
+                        filter: SearchFilter::default(),
                     });
                 }
                 KeyOutcome::CloseToWorld => {
@@ -205,6 +218,8 @@ fn submit_player_search(
         let command = AgentCommand::PlayerSearch {
             revision,
             scope: submit.scope,
+            job: submit.filter.job,
+            levels: submit.filter.levels,
         };
         if !cmd_tx
             .as_ref()

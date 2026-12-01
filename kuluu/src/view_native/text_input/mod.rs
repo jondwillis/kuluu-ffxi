@@ -47,7 +47,9 @@ pub use party_menu_input::PartyMenuInputPlugin;
 mod search_menu;
 pub use search_menu::SearchMenuPlugin;
 mod player_search;
-pub use player_search::{PlayerSearchSubmit, PlayerSearchUiPlugin, SearchOrigin};
+pub use player_search::{
+    PlayerSearchSubmit, PlayerSearchUiPlugin, SearchFilter, SearchOrigin,
+};
 
 mod settings_menu;
 pub use settings_menu::SettingsMenuPlugin;
