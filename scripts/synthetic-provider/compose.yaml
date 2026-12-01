@@ -80,7 +80,7 @@ services:
     command: ["/server/xi_map"]
     environment:
       <<: *server-env
-      XI_MAIN_INACTIVITY_WATCHDOG_PERIOD: "10000"
+      XI_MAIN_INACTIVITY_WATCHDOG_PERIOD: "120000"
     ports:
       - 127.0.0.1:59430:59430/udp
     volumes:

@@ -83,10 +83,16 @@ The packet goes only to the character who types the command. Two-client scenario
   - `group-solicit-no-reason0` (reference only): the pending-invite icon stayed and `/join` still joined. Reason 0 did not clear the invite.
   Paired verdicts and evidence paths are in `kuluu-next-f6s0.27.2.1`.
 
+- 2026-11-30 batch 2, same pins: overlays for Michaela, Abyssea Campaign, Explorer Moogle and Dremi; packets 0x0DE Reasons 1, 2, 4, 0x08E and 0x111.
+  Cycling overlays keep a per-player counter, so each client sees every event id in order.
+  Frames are under `artifacts/synthetic-provider-wf/`. Verdicts are in `kuluu-next-f6s0.27.2.1`.
+
 ## Known limits
 
 - `!inject` covers map-server packets only. Lobby, login and friend-service behaviour needs another provider.
 - Overlays start events; they do not implement eligibility, trades, rewards or persistence.
+- The map server watchdog kills the process when a zone load stalls the main tick. The compose file raises it to 120 s. Without that, zone changes crash the map server.
+- Shami's Trove chest actors never reach either client, so those overlays cannot run.
 - The map server image can crash in a mob roam tick (`RoamRegion::contains`). Compose restarts it; connected clients then time out (FFXI-4001).
 - On this slow emulated server, Kuluu's single 0x00A can arrive before the map server creates the pending session. Relaunch Kuluu if login fails.
 - The npcs.yaml height for Smithy Moogle (0.2) is below the floor the client uses (2.0). Stage characters at the client floor height.

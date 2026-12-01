@@ -158,6 +158,428 @@
           "bead": "kuluu-next-f6s0.27.2.1"
         }
       ]
+    },
+    {
+      "id": "michaela-talk-404-405",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Chocobo Racing: combine same-type race trophies into one display"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.19",
+      "zone": {
+        "id": 70,
+        "name": "Chocobo Circuit"
+      },
+      "actor": {
+        "id": 17064140,
+        "name": "Michaela",
+        "script": "Michaela",
+        "source": "image /server/data/zones/chocobo_circuit/npcs.yaml (server data, actor lead only)"
+      },
+      "overlay": {
+        "file": "fixtures/michaela-talk-404-405/Michaela.lua",
+        "mount": "/server/scripts/zones/Chocobo_Circuit/npcs/Michaela.lua"
+      },
+      "events": {
+        "trigger": "404 then 405 on alternate Talks by the same player",
+        "params": "all zero"
+      },
+      "layout_source": "Event ids 404 and 405 for actor key 17064140 (0x010460cc) in pinned event file ROM4/0/75.DAT, SHA256 8c131c30dedcb8983887c6a80f0b69d6d6b5b0b4a2df3ce48a65f9cf7307b6b4, game 30261102_0 (kuluu-next-f6s0.27.19, survey-u93 2026-11-29). The image ships no Michaela.lua.",
+      "staging": {
+        "zone": 70,
+        "pos": [
+          -319.419,
+          0.0,
+          -527.0,
+          64
+        ],
+        "note": "2.5 yalms south of the actor (-319.419, 0, -524.51). Target Michaela index 204 and Talk."
+      },
+      "limits": "No trophy trade, stand choice settlement or storage. Talk alternates 404 and 405 for each player whatever the player holds.",
+      "trials": [
+        {
+          "date": "2026-11-30",
+          "result": "Both clients: Talk starts 404 (greeting, three choices, default Hear the details) and 405 (engraving text, Continue with the engraving? default No, thank you). Texts and rows match. With zero parameters the 405 line shows empty item slots in the reference and '.' in Kuluu. Frames artifacts/synthetic-provider-wf/ref-03-talk.png ref-04-menu.png ref-09-405b.png nat-12-talk404.png nat-14-menu404.png nat-04-end405.png.",
+          "bead": "kuluu-next-f6s0.27.2.1"
+        }
+      ]
+    },
+    {
+      "id": "abyssea-campaign-talk-362-364",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Abyssea campaign chest: first claim and repeat refusal"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.26",
+      "zone": {
+        "id": 246,
+        "name": "Port Jeuno"
+      },
+      "actor": {
+        "id": 17784983,
+        "name": "Abyssea Campaign",
+        "script": "Abyssea_Campaign",
+        "source": "image /server/data/zones/port_jeuno/npcs.yaml (server data, actor lead only)"
+      },
+      "overlay": {
+        "file": "fixtures/abyssea-campaign-talk-362-364/Abyssea_Campaign.lua",
+        "mount": "/server/scripts/zones/Port_Jeuno/npcs/Abyssea_Campaign.lua"
+      },
+      "events": {
+        "trigger": "362, 363, 364 on successive Talks by the same player",
+        "params": "none"
+      },
+      "layout_source": "Events 362, 363 and 364 for actor key 17784983 (block 95) in pinned ROM/21/55.DAT, SHA256 3d63c9ce05920ad6c532c87543236fb66110429eae7d1f217d9c01fd21ae2a5e, game 30261102_0 (kuluu-next-f6s0.27.26). The image ships no Abyssea_Campaign.lua.",
+      "staging": {
+        "zone": 246,
+        "pos": [
+          -55.55,
+          0.0,
+          -8.5,
+          64
+        ],
+        "note": "2 yalms south of the actor (-55.55, 0, -10.5). Complete quest Quest[8][160] first or the automatic introduction fires on zone entry."
+      },
+      "limits": "Which of 362-364 is first claim, repeat refusal or prompt is not known; the overlay only cycles them. No reward, key item or claimed flag.",
+      "trials": [
+        {
+          "date": "2026-11-30",
+          "result": "Both clients: 362 three lines then 'Receive the gifts?' (Of course! default, No thanks.), 363 two lines (all gifts claimed), 364 two lines (talk to Joachim). Text and order match. Frames ref-41/42/43 and nat-41/42/43 in artifacts/synthetic-provider-wf/. The automatic Abyssea introduction prompt fires on zone entry in both clients.",
+          "bead": "kuluu-next-f6s0.27.2.1"
+        }
+      ]
+    },
+    {
+      "id": "shamis-trove-talk-451-453",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Shami's Trove: select and open one of three reward chests"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.30",
+      "zone": {
+        "id": 246,
+        "name": "Port Jeuno"
+      },
+      "actor": {
+        "id": "17784990, 17784991, 17784992",
+        "name": "Shami's Coffer, Crate and Chest",
+        "script": "Shamis_Coffer, Shamis_Crate, Shamis_Chest",
+        "source": "image /server/data/zones/port_jeuno/npcs.yaml (server data, actor lead only)"
+      },
+      "overlays": [
+        {
+          "file": "fixtures/shamis-trove-talk-451-453/Shamis_Coffer.lua",
+          "mount": "/server/scripts/zones/Port_Jeuno/npcs/Shamis_Coffer.lua"
+        },
+        {
+          "file": "fixtures/shamis-trove-talk-451-453/Shamis_Crate.lua",
+          "mount": "/server/scripts/zones/Port_Jeuno/npcs/Shamis_Crate.lua"
+        },
+        {
+          "file": "fixtures/shamis-trove-talk-451-453/Shamis_Chest.lua",
+          "mount": "/server/scripts/zones/Port_Jeuno/npcs/Shamis_Chest.lua"
+        }
+      ],
+      "events": {
+        "trigger": "451 on Coffer 17784990, 452 on Crate 17784991, 453 on Chest 17784992",
+        "params": "none"
+      },
+      "layout_source": "Tags 451, 452 and 453 on the three chest actors (60-byte blocks) in pinned ROM/21/55.DAT, SHA256 3d63c9ce05920ad6c532c87543236fb66110429eae7d1f217d9c01fd21ae2a5e, game 30261102_0 (kuluu-next-f6s0.27.30, survey-retrial94 2026-11-29). The image ships no scripts for them.",
+      "staging": {
+        "zone": 246,
+        "pos": [
+          -57.0,
+          0.0,
+          8.0,
+          192
+        ],
+        "note": "1.75 yalms from the Coffer. survey-retrial94 found the Crate and Chest absent from the entity list at this spot; target by index 158, 159, 160 and report what loads."
+      },
+      "limits": "No key item check, choice settlement or reward.",
+      "trials": [
+        {
+          "date": "2026-11-30",
+          "result": "Not paired. The three chest actors were absent from the reference entity list (Shami 73 and Shemo 155 only) and Kuluu could not target them, although server status is NORMAL. Overlays never ran.",
+          "bead": "kuluu-next-f6s0.27.2.1"
+        }
+      ]
+    },
+    {
+      "id": "explorer-moogle-talk-10111",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Explorer Moogle: claim a Mog Tablet finder reward"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.38",
+      "zone": {
+        "id": 243,
+        "name": "Ru'Lude Gardens"
+      },
+      "actor": {
+        "id": 17772773,
+        "name": "Explorer Moogle",
+        "script": "Explorer_Moogle",
+        "source": "image /server/data/zones/rulude_gardens/npcs.yaml (server data, actor lead only)"
+      },
+      "overlay": {
+        "file": "fixtures/explorer-moogle-talk-10111/Explorer_Moogle.lua",
+        "mount": "/server/scripts/zones/RuLude_Gardens/npcs/Explorer_Moogle.lua"
+      },
+      "events": {
+        "trigger": 10111,
+        "params": "1, 1, 1"
+      },
+      "layout_source": "Explorer Moogle actor key 17772773 with tags 10114, 10108-10112 in pinned ROM/21/52.DAT, SHA256 e73aa76b1a886d772983f5302edd313e127167a8f152af5f759b1b535f2cc330, game 30261102_0 (kuluu-next-f6s0.27.38). The overlay replaces the image script, which delegates to globals/mog_tablets.lua.",
+      "staging": {
+        "zone": 243,
+        "pos": [
+          -5.687,
+          8.999,
+          -39.0,
+          64
+        ],
+        "note": "2.3 yalms from the actor (-5.687, 8.999, -41.341). Other Explorer Moogle 17772772 at (1,0,0) is not the target."
+      },
+      "limits": "Starts the finder greeting and signing choice only. No award, eligibility or item grant.",
+      "trials": [
+        {
+          "date": "2026-11-30",
+          "result": "Both clients: three greeting lines, then 'Sign for the moogle?' (Sure. default, I don't think so.), decline line. Text and rows match. Frames ref-61..64 and nat-61..64.",
+          "bead": "kuluu-next-f6s0.27.2.1"
+        }
+      ]
+    },
+    {
+      "id": "dremi-talk-9700-9704",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Escha Ru’Aun Vorseal eligibility, purchase, activation and reactivation"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.17",
+      "zone": {
+        "id": 289,
+        "name": "Escha - Ru'Aun"
+      },
+      "actor": {
+        "id": 17961711,
+        "name": "Dremi",
+        "script": "Dremi",
+        "source": "image /server/data/zones/escha_ruaun/npcs.yaml (server data, actor lead only)"
+      },
+      "overlay": {
+        "file": "fixtures/dremi-talk-9700-9704/Dremi.lua",
+        "mount": "/server/scripts/zones/Escha_RuAun/npcs/Dremi.lua"
+      },
+      "events": {
+        "trigger": "9700-9704 on successive Talks by the same player",
+        "params": "none"
+      },
+      "layout_source": "Dremi (0x011212ef) binds event ids 9700-9704 at entry offsets 1, 6, 11, 16, 21 in pinned ROM/337/61.DAT, SHA256 a6f12488b56348ba4c2ba53b54cd253c2492227943e44921e9b59e20c31d907c, game 30261102_0 (kuluu-next-f6s0.27.17). The image ships no Dremi.lua.",
+      "staging": {
+        "zone": 289,
+        "pos": [
+          -10.0,
+          -34.0,
+          -457.0,
+          64
+        ],
+        "note": "3 yalms from the actor (-10, -34, -460). Zero parameters; purchase arguments are unidentified."
+      },
+      "limits": "No eligibility, silt, purchase or Vorseal effect. 9701-9704 with zero parameters may show an empty or refusal path.",
+      "trials": [
+        {
+          "date": "2026-11-30",
+          "result": "Reference: 9700 introduction lines attributed to Dremi, then ends. Kuluu: Dremi renders without nameplate and cannot be targeted by /target or /targetnpc, so no Kuluu event was started. 9701-9704 not run.",
+          "bead": "kuluu-next-f6s0.27.2.1"
+        }
+      ]
+    },
+    {
+      "id": "group-solicit-no-reason1",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Invitation timeout lines for both sides"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x0DE",
+        "name": "GP_SERV_COMMAND_GROUP_SOLICIT_NO",
+        "size": 8,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u8",
+            "name": "Reason",
+            "value": 1
+          }
+        ]
+      },
+      "layout_source": "vendor/server/src/map/packets/s2c/0x0de_group_solicit_no.h (LSB declares Reason u8 plus 3 padding bytes; 'TODO: Unimplemented'). Same recipe as group-solicit-no-reason0; only Reason differs. Reason 0 left the invite pending in the pinned reference (kuluu-next-zdd.89).",
+      "values_note": "Reason value is the trial variable. Inject while an invitation is pending.",
+      "staging": {
+        "note": "Any zone. Inject on each client with the printed !inject line."
+      },
+      "limits": "Only the client response to the packet. No server state.",
+      "trials": [
+        {
+          "date": "2026-11-30",
+          "result": "Reason 1: in both clients the pending-invite icon stayed after the injection and /join still joined the party (server log). Reference matched Reason 0 behavior.",
+          "bead": "kuluu-next-f6s0.27.2.1"
+        }
+      ]
+    },
+    {
+      "id": "group-solicit-no-reason2",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Invitation timeout lines for both sides"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x0DE",
+        "name": "GP_SERV_COMMAND_GROUP_SOLICIT_NO",
+        "size": 8,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u8",
+            "name": "Reason",
+            "value": 2
+          }
+        ]
+      },
+      "layout_source": "vendor/server/src/map/packets/s2c/0x0de_group_solicit_no.h (LSB declares Reason u8 plus 3 padding bytes; 'TODO: Unimplemented'). Same recipe as group-solicit-no-reason0; only Reason differs. Reason 0 left the invite pending in the pinned reference (kuluu-next-zdd.89).",
+      "values_note": "Reason value is the trial variable. Inject while an invitation is pending.",
+      "staging": {
+        "note": "Any zone. Inject on each client with the printed !inject line."
+      },
+      "limits": "Only the client response to the packet. No server state.",
+      "trials": [
+        {
+          "date": "2026-11-30",
+          "result": "Reason 2: in both clients the pending-invite icon stayed after the injection and /join still joined the party (server log). Reference matched Reason 0 behavior.",
+          "bead": "kuluu-next-f6s0.27.2.1"
+        }
+      ]
+    },
+    {
+      "id": "group-solicit-no-reason4",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Invitation timeout lines for both sides"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x0DE",
+        "name": "GP_SERV_COMMAND_GROUP_SOLICIT_NO",
+        "size": 8,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u8",
+            "name": "Reason",
+            "value": 4
+          }
+        ]
+      },
+      "layout_source": "vendor/server/src/map/packets/s2c/0x0de_group_solicit_no.h (LSB declares Reason u8 plus 3 padding bytes; 'TODO: Unimplemented'). Same recipe as group-solicit-no-reason0; only Reason differs. Reason 0 left the invite pending in the pinned reference (kuluu-next-zdd.89).",
+      "values_note": "Reason value is the trial variable. Inject while an invitation is pending.",
+      "staging": {
+        "note": "Any zone. Inject on each client with the printed !inject line."
+      },
+      "limits": "Only the client response to the packet. No server state.",
+      "trials": [
+        {
+          "date": "2026-11-30",
+          "result": "Reason 4: in both clients the pending-invite icon stayed after the injection and /join still joined the party (server log). Reference matched Reason 0 behavior.",
+          "bead": "kuluu-next-f6s0.27.2.1"
+        }
+      ]
+    },
+    {
+      "id": "trust-ascension-points-0x08e",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Trust Ascension: Faith Points, Celestite registration, type equipment and slot expansion"
+      ],
+      "owner_bead": "kuluu-next-f6s0.27.2",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x08E",
+        "name": "GP_SERV_PACKET_ALTER_EGO_POINTS",
+        "size": 104,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u16",
+            "name": "Points",
+            "value": 50
+          },
+          {
+            "offset": 8,
+            "type": "bytes",
+            "name": "Upgrades[32]",
+            "value": "0001020304000102030400010203040001020304000102030400010203040001"
+          },
+          {
+            "offset": 40,
+            "type": "bytes",
+            "name": "Costs[32] (u16)",
+            "value": "0a000b000c000d000e000f0010001100120013001400150016001700180019001a001b001c001d001e001f002000210022002300240025002600270028002900"
+          }
+        ]
+      },
+      "layout_source": "vendor/server/src/map/packets/s2c/0x08e_alter_ego_points.h (LSB, GPL): Points u16, padding u16, Upgrades u8[32], Costs u16[32]; 104 bytes with the header. The reference reading of the pinned client is not yet recorded; XiPackets is a lead only.",
+      "values_note": "Points 50, Upgrades i mod 5 and Costs 10+i are arbitrary trial values, not retail values. The unlock state (Cipher Bracelet, level 99) is not staged.",
+      "staging": {
+        "note": "Any zone. Inject on each client with the printed !inject line."
+      },
+      "limits": "Only the client response to the packet. No server state.",
+      "trials": [
+        {
+          "date": "2026-11-30",
+          "result": "Both clients: Status > Trust Ascension row is selectable with help 'View Faith Points and change Celestite for each alter ego type.' and Enter opens no page, before and after the injection. Packet delivery has no visible echo; effect unconfirmed.",
+          "bead": "kuluu-next-f6s0.27.2.1"
+        }
+      ]
+    },
+    {
+      "id": "roe-activelog-0x111-slots-43-62",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "Records of Eminence: automatically accepted development objectives"
+      ],
+      "owner_bead": "kuluu-next-f6s0.21.3",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x111",
+        "name": "GP_SERV_COMMAND_ROE_ACTIVELOG",
+        "size": 260,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "bytes",
+            "name": "records[64] (Id:12 low bits, Count:20 high bits)",
+            "value": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000110000002100000031000000410000005100000061000000710000008100000091000000a1000000b1000000c1000000d1000000e1000000f100000101000001110000012100000131000001410000000000000"
+          }
+        ]
+      },
+      "layout_source": "vendor/server/src/map/packets/s2c/0x111_roe_activelog.h (LSB, GPL): 64 little-endian u32 words, Id in the low 12 bits and Count in the high 20 bits. The pinned reader copies 64 words and a list builder walks slots 43-62 (kuluu-next-f6s0.21.3 notes, survey-uncharted95).",
+      "values_note": "Slots 43-62 hold Id = slot-42 (1..20) with Count 1. Ids are arbitrary placeholders, not known automatic objectives.",
+      "staging": {
+        "note": "Any zone. Inject on each client with the printed !inject line."
+      },
+      "limits": "Only the client response to the packet. No server state.",
+      "trials": [
+        {
+          "date": "2026-11-30",
+          "result": "Reference only: after injection Quests > Records of Eminence > Current shows 'No current objectives' 0/30 and Objective List is empty. Kuluu has no 0x111 decoder. No visible effect observed; slot 43-62 semantics remain unobserved.",
+          "bead": "kuluu-next-f6s0.27.2.1"
+        }
+      ]
     }
   ],
   "gaps": [
@@ -297,7 +719,8 @@
       "owner_bead": "kuluu-next-f6s0.27.2",
       "fixture_group": "retail-only-content",
       "fixture_kind": "packet-injection",
-      "route": "Inject 0x08E with nonzero Upgrades/Costs and 0x08F Owned/Categories; unlock trigger for the Status row is unknown and must be found first."
+      "route": "Inject 0x08E with nonzero Upgrades/Costs and 0x08F Owned/Categories; unlock trigger for the Status row is unknown and must be found first.",
+      "fixture": "trust-ascension-points-0x08e"
     },
     {
       "scenario": "Proto-Waypoints: menu, cost and teleport",
@@ -441,7 +864,8 @@
       "owner_bead": "kuluu-next-f6s0.27.17",
       "fixture_group": "escha-provider",
       "fixture_kind": "event-overlay",
-      "route": "Overlay on Dremi starting events 9700-9704; arguments unidentified."
+      "route": "Overlay on Dremi starting events 9700-9704; arguments unidentified.",
+      "fixture": "dremi-talk-9700-9704"
     },
     {
       "scenario": "Chocobo Hot and Cold: field marker, distance-based dig feedback and hunt ending",
@@ -473,7 +897,8 @@
       "owner_bead": "kuluu-next-f6s0.27.19",
       "fixture_group": "chocobo-racing",
       "fixture_kind": "event-overlay",
-      "route": "Overlay on Michaela (actor 17064140) starting events 404/405, as already paired with !cs."
+      "route": "Overlay on Michaela (actor 17064140) starting events 404/405, as already paired with !cs.",
+      "fixture": "michaela-talk-404-405"
     },
     {
       "scenario": "Campaign battle: physician NPCs heal and enhance nearby allied troops",
@@ -569,7 +994,8 @@
       "owner_bead": "kuluu-next-f6s0.27.26",
       "fixture_group": "seasonal-event-provider",
       "fixture_kind": "event-overlay",
-      "route": "Overlay starting pinned events 362/363/364."
+      "route": "Overlay starting pinned events 362/363/364.",
+      "fixture": "abyssea-campaign-talk-362-364"
     },
     {
       "scenario": "Records of Eminence: automatically accepted development objectives",
@@ -577,7 +1003,8 @@
       "owner_bead": "kuluu-next-f6s0.21.3",
       "fixture_group": "quest-progression",
       "fixture_kind": "packet-injection",
-      "route": "Inject s2c 0x111 with slots 43-62 filled; the pinned reader copies 64 words."
+      "route": "Inject s2c 0x111 with slots 43-62 filled; the pinned reader copies 64 words.",
+      "fixture": "roe-activelog-0x111-slots-43-62"
     },
     {
       "scenario": "Login support gifts: defer delivery until inventory space and zone or relog",
@@ -593,7 +1020,8 @@
       "owner_bead": "kuluu-next-f6s0.27.30",
       "fixture_group": "seasonal-event-provider",
       "fixture_kind": "event-overlay",
-      "route": "Overlay on the three chest actors starting tags 451/452/453."
+      "route": "Overlay on the three chest actors starting tags 451/452/453.",
+      "fixture": "shamis-trove-talk-451-453"
     },
     {
       "scenario": "Smithy Moogle: reforge a Mog Bonanza weapon with Moogle Iris",
@@ -674,7 +1102,8 @@
       "owner_bead": "kuluu-next-f6s0.27.38",
       "fixture_group": "mog-tablet-provider",
       "fixture_kind": "event-overlay",
-      "route": "Overlay starting event 10111 and award constants 14372-14378."
+      "route": "Overlay starting event 10111 and award constants 14372-14378.",
+      "fixture": "explorer-moogle-talk-10111"
     },
     {
       "scenario": "Super Kupowers: zone-entry notices identify active powers in affected areas",

@@ -53,8 +53,8 @@ class Registry(unittest.TestCase):
         ids = {f['id'] for f in registry['fixtures']}
         for item in registry['fixtures']:
             self.assertTrue(item['layout_source'])
-            if 'overlay' in item:
-                self.assertTrue((provider.PROVIDER / item['overlay']['file']).is_file())
+            for overlay in item.get('overlays', [item['overlay']] if 'overlay' in item else []):
+                self.assertTrue((provider.PROVIDER / overlay['file']).is_file())
         for gap in registry['gaps']:
             if 'fixture' in gap:
                 self.assertIn(gap['fixture'], ids)
