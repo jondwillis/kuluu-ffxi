@@ -6653,7 +6653,7 @@
    "owner_bead": "kuluu-next-f6s0.31",
    "priority": 3,
    "confidence": "verify existence",
-   "state": "open",
+   "state": "open (2026-12-01: engaged half matched as 'zone: Zone line crossed while engaged (not refused)'; event half unobserved)",
    "triage": {
     "fixture_group": "world-zones",
     "reachable_on_xi_trial": "unknown: zoning while engaged is normally allowed; refusal may exist only in specific areas",
@@ -11018,7 +11018,7 @@
    "priority": 3,
    "confidence": "exists",
    "reachability": "LSB trial/private with GM setup",
-   "state": "open 2026-11-29",
+   "state": "open (2026-12-01: mounted case paired as 'zone: Zone line refusal while mounted (msg 138): fade, position snap back, half-turn', needs-fix kuluu-next-f6s0.31.9; zone-unavailable case unobserved)",
    "reason": "Newly discovered during static qualification; no scorecard row or paired observation yet.",
    "evidence": "LSB upstream 0x05e_maprect.cpp denyZone sends system message 138 or 2, then a 0x05B position reset with a half-turn. The reference fade and presentation on refusal are unobserved.",
    "triage": {
@@ -11034,7 +11034,7 @@
    "priority": 3,
    "confidence": "exists",
    "reachability": "LSB trial/private",
-   "state": "open 2026-11-29",
+   "state": "scored 2026-12-01",
    "reason": "Newly discovered during static qualification; no scorecard row or paired observation yet.",
    "evidence": "Earlier GM-zone arrival bursts showed no centred banner in the reference with Area Display ON or OFF while Kuluu drew one (artifacts/survey-area99); the Kuluu run used a dirty tree and ZoneFlashPlugin may be enhanced-only. Needs a clean-tree baseline pair on an ordinary zone line.",
    "triage": {
@@ -11043,6 +11043,9 @@
    },
    "owner_history": [
     "kuluu-next-7m8.18"
+   ],
+   "scorecard_rows": [
+    "hud: Zone arrival: centred area-name banner on a walked zone line (Area Display ON and OFF)"
    ]
   },
   {

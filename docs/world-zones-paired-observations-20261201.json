@@ -1,0 +1,59 @@
+{
+ "survey": "survey-c8a2-wk world-zones",
+ "identity": "Kuluu main 22d82199 debug exe /Volumes/Kuluu/src/kuluu-503c-t1/target/debug/kuluu (sha256 3167e954...), menu-profile baseline, graphics-profile saved; reference pin 4cb22de baseline profile, game 30261102_0, Mac mini, trial server xi-trial, chars 22 (ref) and 23 (Kuluu), 2026-12-01",
+ "method": "Reference and Kuluu both walked WR z2s4 line to East Ronfaure from (-22,140) heading east; frames: reference 100 ms via control capture, Kuluu 100 ms requested via key-drive screenshot (about 20 percent dropped during loading). Kuluu key hold must go on the same key-drive connection as the screenshot requests (single-peer listener). Kuluu moves with numpad8; reference with w. Area Display set through Config > Misc. 3 in each client.",
+ "cases": [
+  {
+   "id": "zone-arrival-banner",
+   "artifacts": [
+    "artifacts/survey-c8a2/wk/ref/zl-on-arrival4.png",
+    "artifacts/survey-c8a2/wk/ref/zl-off-arrival.png",
+    "artifacts/survey-c8a2/wk/kuluu/zl-on-arrival4.png",
+    "artifacts/survey-c8a2/wk/kuluu/zl-off-arrival.png"
+   ],
+   "reference": "Fade out about 1 s after the line, black 9 to 16 s (loading), fade in, top bar Downloading data, chat line === Area: East Ronfaure ===. No centred area-name banner with Area Display ON or OFF.",
+   "kuluu": "Same fade, black, small Downloading data text, chat Area line. No centred banner with Area Display ON or OFF. ZoneFlashPlugin is added only when menu profile is not Baseline (mod.rs:713).",
+   "outcome": "matched (banner absent in both)"
+  },
+  {
+   "id": "zone-line-engaged",
+   "artifacts": [
+    "artifacts/survey-c8a2/wk/ref/eng-zl-sheet.png",
+    "artifacts/survey-c8a2/wk/kuluu/eng-zl-sheet.png",
+    "artifacts/survey-c8a2/wk/kuluu/chat2.png"
+   ],
+   "reference": "Engaged on a Tunnel Worm (status 1), crossing the ER west line zones normally to West Ronfaure; lines 'The Tunnel Worm is out of range.' before; no refusal.",
+   "kuluu": "Engaged, crosses and zones normally.",
+   "outcome": "matched (engaged is not refused)"
+  },
+  {
+   "id": "zone-line-mounted-refusal",
+   "artifacts": [
+    "artifacts/survey-c8a2/wk/ref/mnt-zl-sheet.png",
+    "artifacts/survey-c8a2/wk/ref/mnt-zl-4.png",
+    "artifacts/survey-c8a2/wk/kuluu/mnt-zl-sheet.png",
+    "artifacts/survey-c8a2/wk/kuluu/mnt-zl-chat.png"
+   ],
+   "reference": "!mount then walking into the ER->Southern San d'Oria line: fade to black about 6 s with Downloading data, return in East Ronfaure mounted at x 73.28, heading half-turn (-3.14), pink line 'You cannot enter the next area while mounted.' (mode 123).",
+   "kuluu": "Same sequence (black about 10 s on a loaded host), x 73.80, heading 128, same pink line, plus an extra yellow client line 'Zone change for line N silently dropped...'.",
+   "outcome": "different needs-fix kuluu-next-f6s0.31.9 (extra diagnostic line); refusal behaviour itself matches"
+  },
+  {
+   "id": "zone-line-crossing-log",
+   "artifacts": [
+    "artifacts/survey-c8a2/wk/kuluu/chat2.png"
+   ],
+   "reference": "Only === Area: X === after a crossing.",
+   "kuluu": "Extra yellow 'Zone change for line N silently dropped (no server response in 3s)...' line before the Area line on every crossing.",
+   "outcome": "different needs-fix kuluu-next-f6s0.31.9"
+  }
+ ],
+ "fall_probe": "Reference hovers at a raised server position (!pos with height 3.5 or 10 above ground) with no gravity and w did not move it in two 0.5 and 1.2 s holds; trace artifacts/survey-c8a2/wk/ref/fall3.txt, fall3b.txt. Not a paired ledge walk; Kuluu half and a real lip not captured.",
+ "not_surveyed": [
+  "ledge drop (no qualified lip, proxy inconclusive)",
+  "moving platforms (ferry/lift)",
+  "waterfalls and rivers",
+  "monster-family animation"
+ ],
+ "fixture": "chars 22/23 restored byte-identical (before-dump.sql and after-dump.sql sha256 d7060b23...1620); restore via artifacts/survey-c8a2/wk/fixture/restore.sql"
+}

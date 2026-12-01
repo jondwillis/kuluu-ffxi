@@ -19111,6 +19111,42 @@
    "evidence": "artifacts/synthetic-provider-wj (synthetic provider, not LSB-produced behaviour); reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 --menu-profile baseline; 2026-11-30 survey-c8a2-wj; ref-50/52 vs nat-50/52",
    "reason": "Messages 22 and 23 and Super Kupowers 37 (selectors 1-3) print the same text in both; the continuation indent is a separate row.",
    "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Zone arrival: centred area-name banner on a walked zone line (Area Display ON and OFF)",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261201.json case zone-arrival-banner; artifacts/survey-c8a2/wk ref/zl-on-arrival4.png, zl-off-arrival.png vs kuluu/zl-on-arrival4.png, zl-off-arrival.png (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954... --graphics-profile saved; 2026-12-01 survey-c8a2-wk)",
+   "reason": "West to East Ronfaure walked: neither client draws a centred banner with Area Display ON or OFF; both show the fade, Downloading data bar and '=== Area: East Ronfaure ===' line. ZoneFlashPlugin is enhanced-only (view_native/mod.rs). Area Display is area-of-effect delineation.",
+   "identity": "november"
+  },
+  {
+   "family": "zone",
+   "scenario": "Zone line crossed while engaged (not refused)",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261201.json case zone-line-engaged; artifacts/survey-c8a2/wk ref/eng-zl-sheet.png vs kuluu/eng-zl-sheet.png (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954... --graphics-profile saved; 2026-12-01 survey-c8a2-wk)",
+   "reason": "Engaged on a Tunnel Worm, both clients cross East to West Ronfaure and zone normally; the trial server does not refuse it.",
+   "identity": "november"
+  },
+  {
+   "family": "zone",
+   "scenario": "Zone line refusal while mounted (msg 138): fade, position snap back, half-turn",
+   "status": "different",
+   "evidence": "docs/world-zones-paired-observations-20261201.json case zone-line-mounted-refusal; artifacts/survey-c8a2/wk ref/mnt-zl-sheet.png vs kuluu/mnt-zl-sheet.png, mnt-zl-chat.png (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954... --graphics-profile saved; 2026-12-01 survey-c8a2-wk)",
+   "reason": "Both fade, return the mounted player to the pre-line spot with a half-turn and print 'You cannot enter the next area while mounted.' Kuluu also prints a yellow 'Zone change for line N silently dropped' watchdog line.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.31.9"
+  },
+  {
+   "family": "zone",
+   "scenario": "Zone line crossing: client chat lines after arrival",
+   "status": "different",
+   "evidence": "artifacts/survey-c8a2/wk kuluu/chat2.png vs ref/zl-on-arrival4.png (reference 4cb22de baseline, game 30261102_0; Kuluu 22d82199 sha256 3167e954... --graphics-profile saved; 2026-12-01 survey-c8a2-wk)",
+   "reason": "Kuluu prints 'Zone change for line N silently dropped (no server response in 3s)' before the Area line on every crossing; the reference prints only the Area line.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.31.9"
   }
  ]
 }
