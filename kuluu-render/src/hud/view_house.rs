@@ -652,8 +652,9 @@ fn update_surface(
                     .take(CONTAINER_ROWS)
                     .map(|entry| MenuListRow {
                         enabled: entry.enabled,
-                        // The reference draws the Moogle's rows as pill buttons.
-                        pill: matches!(surface, Surface::MoogleContainers),
+                        // The reference draws both container selectors as pill
+                        // buttons (storage-f2c3 selector.png).
+                        pill: true,
                         ..MenuListRow::new(entry.label.as_str())
                     })
                     .collect(),
@@ -1234,7 +1235,7 @@ mod tests {
                 })
                 .unwrap();
             let list = list.unwrap();
-            assert_eq!(list.rows, vec![MenuListRow::new("Mog Safe")]);
+            assert_eq!(list.rows, vec![MenuListRow::pill("Mog Safe")]);
             assert_eq!(list.cursor, Some(0));
             assert_eq!(list.focused, !active);
         }
@@ -1572,9 +1573,9 @@ mod tests {
         }
     }
 
-    /// The Moogle's rows are pill buttons; the View House list stays plain.
+    /// Both container selectors draw their rows as pill buttons.
     #[test]
-    fn only_the_moogle_list_draws_pill_rows() {
+    fn both_container_selectors_draw_pill_rows() {
         let mut app = presented_app(false);
         {
             let mut screen = app.world_mut().resource_mut::<ViewHouseScreen>();
@@ -1585,8 +1586,9 @@ mod tests {
         let world = app.world_mut();
         let mut lists = world.query::<(&Surface, &MenuList)>();
         for (surface, list) in lists.iter(world) {
-            let pill = matches!(surface, Surface::MoogleContainers);
-            assert!(list.rows.iter().all(|row| row.pill == pill), "{pill}");
+            if matches!(surface, Surface::Containers | Surface::MoogleContainers) {
+                assert!(list.rows.iter().all(|row| row.pill));
+            }
         }
     }
 
