@@ -7257,11 +7257,10 @@
   {
    "family": "world-render",
    "scenario": "Zone-in at a below-ground position lands on the floor",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.33",
-   "evidence": "Survey trials ref-sh22, nat-sh22, ref-sh23 and nat-sh23, 2026-11-13; pairs f8-f15 and z2 (kuluu-next-f6s0.33)",
-   "reason_class": "needs-fix",
-   "reason": "After a GM move to Carpenters' Landing the reference draws the zone and stands on the ground; Kuluu draws a flat beige background and the self height rises without limit.",
+   "evidence": "Survey trials ref-sh22, nat-sh22, ref-sh23 and nat-sh23, 2026-11-13; pairs f8-f15 and z2 (kuluu-next-f6s0.33) Re-trial 2026-12-01 (implement-cf72): Kuluu 7bd319c2 plus test 524a0677, game 30261102_0, minimal-ui, '!pos -181 1 -131.6 2'; artifacts/w40/t33a (01-03.png, q1-q3.json) against pairs f8-f15 and z2.",
+   "reason": "After the GM move to Carpenters' Landing both clients draw terrain, sky and water and stand on the ground. Kuluu holds the seed height until collision loads, then settles at z -1.95; the reference settled at -1.2 at a slightly different x in the older pair.",
    "identity": "november"
   },
   {
@@ -7293,11 +7292,10 @@
   {
    "family": "world-render",
    "scenario": "Zeruhn Mines floor tone at (H-11)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.34",
-   "evidence": "Survey trials ref-sh23 and nat-sh23, 2026-11-13, November build, Zeruhn Mines; pairs m2 and m5 (kuluu-next-f6s0.34)",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws a raised floor area in Zeruhn Mines bright orange; the reference draws the same surface dark brown.",
+   "evidence": "Survey trials ref-sh23 and nat-sh23, 2026-11-13, November build, Zeruhn Mines; pairs m2 and m5 (kuluu-next-f6s0.34) Re-trial 2026-12-01 (implement-cf72): Kuluu main 7bd319c2, game 30261102_0, minimal-ui and empty-HOME saved profile, zone 172 pos (-88.42, 6.95, -347.63) rot 131; artifacts/w40/t34a, t34b (current) and t34c (5bc3e44c, orange) against ref-sh23/m2.png.",
+   "reason": "At the same Zeruhn Mines pose both clients draw the raised floor area dark brown like the surrounding rock. The orange patch is present in a Nov 13 build (5bc3e44c) and gone on current main; the fixing commit is not bisected.",
    "identity": "november"
   },
   {
