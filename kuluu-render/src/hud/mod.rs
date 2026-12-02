@@ -228,6 +228,7 @@ pub const BOTTOM_LEFT_ROW_GAP_PX: f32 = 4.0;
 pub fn spawn_bottom_left_stack(
     mut commands: Commands,
     mut images: ResMut<Assets<bevy::image::Image>>,
+    #[cfg(not(target_arch = "wasm32"))] minimap: Option<Res<crate::minimap::MinimapVisible>>,
 ) {
     let icon_placeholder = item_ui::transparent_placeholder(&mut images);
     commands
@@ -277,7 +278,9 @@ pub fn spawn_bottom_left_stack(
             })
             .with_children(|col| {
                 #[cfg(not(target_arch = "wasm32"))]
-                crate::minimap::spawn_minimap_as_child(col, &mut images);
+                if minimap.is_some() {
+                    crate::minimap::spawn_minimap_as_child(col, &mut images);
+                }
 
                 item_screen::spawn_item_detail_card_as_child(col, icon_placeholder);
 
