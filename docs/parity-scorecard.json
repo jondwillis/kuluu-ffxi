@@ -23408,6 +23408,24 @@
    "bead": "kuluu-next-f6s0.32.5",
    "evidence": "docs/gold-world-pass-rewards-paired-observations-20261202.json scenario inviter-70-gate",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 3: Furniture Camera Collision pulls the camera in at other solid furnishings (bookshelf, table corner)",
+   "status": "different",
+   "bead": "kuluu-next-vxne.24.2",
+   "evidence": "docs/furniture-camera-collision-followup-paired-observations-20261202.json case d",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference with furcc on pulls the eye in to 0.29-1.5 on the bookshelf arc and 2.75 at the table corner, and stays at 2.99 with furcc off; Kuluu keeps a constant 4.798 at every yaw with furcc on or off."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. 3: Furniture Camera Collision in an empty Mog House: no pull-in at any yaw from the Moogle, player or walls",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.24",
+   "evidence": "docs/furniture-camera-collision-followup-paired-observations-20261202.json cases a and c",
+   "identity": "november"
   }
  ]
 }
