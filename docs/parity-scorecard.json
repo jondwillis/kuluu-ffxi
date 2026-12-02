@@ -21216,6 +21216,22 @@
   },
   {
    "family": "npc",
+   "scenario": "Smithy Moogle: Dragon Fangs reforge question and both exits (synthetic trade event 1059, p0=21540)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.31",
+   "evidence": "Both clients named dragon fangs, opened Proceed with the reforging? with No selected, and returned to the world after either choice. Reference showed the Dragon fangs item card above chat. Kuluu omitted it. Separate item-card evidence is linked to kuluu-next-2okx. See docs/seasonal-moogle-paired-observations-20261202.md.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Festive Moogle red Pell: full-bag Echad ring refusal",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.28",
+   "evidence": "Reference and Kuluu accepted the Equipment and Echad ring choice. Both rendered the same inventory-sorting refusal with the ring name highlighted. Both retained one red Pell, all 40 occupied slots and zero Echad rings. See docs/seasonal-moogle-paired-observations-20261202.md.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
    "scenario": "Smithy Moogle trade, 1059 p0=20663: 'Reforge the ice brand?' and the 'Proceed with the reforging?' Yes/No query; Yes ends the event (synthetic provider)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.31",
