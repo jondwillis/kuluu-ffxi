@@ -597,6 +597,71 @@ class VendorAndMinigameFixtures(FellowAndGardenFixtures):
         self.assertEqual([a['id'] for a in item['actors']], [17780925, 17780926, 17780927])
 
 
+class TransportAndEinherjarFixtures(unittest.TestCase):
+    """Transport clock and Einherjar gm-command fixtures (survey-485f-h8)."""
+
+    IDS = ('einherjar-runtime-enable', 'airship-berth-clock-jeuno', 'transport-timekeeper-clock')
+    LSB = ROOT / 'vendor/server'
+
+    def lsb(self, path):
+        done = subprocess.run(['git', '-C', str(self.LSB), 'show', f'HEAD:{path}'], capture_output=True, text=True)
+        if done.returncode:
+            self.skipTest('vendor/server LSB tree not present')
+        return done.stdout
+
+    def test_fixtures_are_labelled_gm_commands_in_a_bundle(self):
+        registry = provider.load_registry()
+        census = {g['scenario'] for g in json.loads((ROOT / 'docs/feature-census-gaps.json').read_text())['gaps']}
+        for item in (provider.fixture(registry, i) for i in self.IDS):
+            self.assertEqual(item['kind'], 'gm-command')
+            self.assertEqual(item['provenance'], 'synthetic provider (not LSB-produced behaviour)')
+            self.assertTrue(item['lock_bundle'].startswith('kuluu-next-'))
+            self.assertTrue(item['commands'] and item['probe_variant'] and item['layout_source'])
+            for scenario in item['census_gaps']:
+                self.assertIn(scenario, census)
+
+    def test_gap_routes_point_at_fixtures(self):
+        registry = provider.load_registry()
+        gaps = {g['scenario']: g for g in registry['gaps']}
+        for fixture_id in self.IDS:
+            item = provider.fixture(registry, fixture_id)
+            for scenario in item['census_gaps']:
+                self.assertEqual(gaps[scenario]['fixture'], fixture_id)
+
+    def test_trove_gaps_stay_not_producible_with_a_reason(self):
+        registry = provider.load_registry()
+        trove = [g for g in registry['gaps'] if g['scenario'].startswith('A.M.A.N. Trove')]
+        self.assertEqual(len(trove), 2)
+        for gap in trove:
+            self.assertEqual(gap['fixture_kind'], 'not-yet-producible')
+            self.assertIn('aman_trove', gap['reason'])
+
+    def test_attendant_events_and_ids_match_the_lsb_scripts(self):
+        registry = provider.load_registry()
+        text = ' '.join(provider.fixture(registry, 'transport-timekeeper-clock')['commands'])
+        npcs = {'Port_Bastok/npcs/Bodaway': 45, 'Port_Bastok/npcs/Bruno': 364, 'Kazham/npcs/Majjih_Bakrhamab': 261,
+                'Kazham/npcs/Shey_Wayatih': 303, 'Port_Windurst/npcs/Kameel': 193, 'Port_Windurst/npcs/Martin': 628,
+                'Port_San_dOria/npcs/Louis': 763, 'Port_San_dOria/npcs/Nazar': 703}
+        for path, event in npcs.items():
+            script = self.lsb(f'scripts/zones/{path}.lua')
+            self.assertIn(f'player:startEvent({event},', script)
+            self.assertIn(f'{path.rsplit("/", 1)[1].replace("_", " ")} {event} ', text)
+        dock = self.lsb('scripts/globals/transport.lua')
+        for name, event in (('Baya_Hiramayuh', 232), ('Kuhn_Tsahnpri', 236), ('Yohj_Dukonlhy', 231), ('Dieh_Yamilsiah', 231), ('Humilitie', 231)):
+            self.assertRegex(dock, r"\['%s'\s*\]\s*=\s*\{ %d," % (name, event))
+
+    def test_einherjar_prerequisites_match_the_lsb_scripts(self):
+        gate = self.lsb('scripts/zones/Hazhalm_Testing_Grounds/npcs/_260.lua')
+        self.assertIn('player:startEvent(2,', gate)
+        self.assertIn('player:startEvent(3,', gate)
+        settings = self.lsb('scripts/globals/einherjar/settings.lua')
+        self.assertIn('xi.settings.main.EINHERJAR_ENABLED or false', settings)
+        self.assertNotIn('EINHERJAR_ENABLED', self.lsb('settings/default/main.lua'))
+        item = provider.fixture(provider.load_registry(), 'einherjar-runtime-enable')
+        self.assertIn('xi.einherjar.settings.EINHERJAR_ENABLED = true', item['commands'][0])
+        self.assertEqual(item['staging']['zone'], 78)
+
+
 class ShimFixtures(unittest.TestCase):
     """Region Info and lobby shims (kuluu-next-f6s0.27.65 and kuluu-next-f6s0.32.3.1, survey-485f-h2)."""
 
