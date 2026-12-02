@@ -1,0 +1,106 @@
+{
+ "schema_version": 1,
+ "survey": "survey-485f-w52",
+ "date": "2026-12-02",
+ "beads": [
+  "kuluu-next-vxne.4",
+  "kuluu-next-vxne.6",
+  "kuluu-next-zm81.6",
+  "kuluu-next-zm81.23"
+ ],
+ "identity": {
+  "host": "MacBookPro.lan (client host); trial server xi-trial on the Mac mini",
+  "date": "2026-12-02",
+  "kuluu": {
+   "executable": "target/idx-survey-w35/debug/kuluu",
+   "sha256": "98ed9689efdbc2cb2661e12a5a7ea490ac09cfe69ed44b28733badca0c4af5cc",
+   "commit": "fe313e89",
+   "game": "30261102_0 (reference/baseline.json)",
+   "profile": "run-client.py minimal-ui Reference Minimum 30 FPS for A and B; --graphics-profile saved with private HOME (Minimum graphics.json copied from the minimal-ui profile) and --sound with audio.json master 0.01 for C; key-drive 127.0.0.1:55531; window hidden at 2560x1440 capture for A/B, 1280x720 for C",
+   "landed_since_fe313e89_touching_scenario": "origin/kuluu-main commits after fe313e89 touch Check, map, escutcheon, chat filters, engaged attack commands, raw mouse and linkshell. None touch effect_filter, the Config Effects or Misc pages, clipping, or SE mixing (git log fe313e89..origin/kuluu-main -- kuluu kuluu-render kuluu-session by title; w40 reached the same conclusion on 2026-12-02)."
+  },
+  "reference": "no live reference client in this run. Stored reference evidence reused: pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile (A: docs/config-client-local-paired-observations-20261128.json, artifacts/survey-8409-c/ref1/cure*.png; B: docs/config-field-consumer-trials-20261120.json, docs/config-distance-pitch-paired-observations-20261201.json; C: docs/zm81.6-paired-audio-observations-20261201.json and docs/se-mixer-reference-observations-20261201.md, instrumented silent root with FFXI_SOUND_LOG).",
+  "characters": {
+   "kuluu": "Surveythrn (charid 14, account sv3nat1114, SMN99 sub WHM49; MNK10 for C)",
+   "reference_lease": "Surveythrr (charid 13, account sv3ref1114), unused"
+  },
+  "leases": [
+   "account:sv3ref1114",
+   "account:sv3nat1114",
+   "reference-port:54521 (unused)",
+   "kuluu-keydrive-port:55531",
+   "retrial:config",
+   "retrial:audio",
+   "build:target/idx-survey-w35 (shared read)"
+  ],
+  "fixture": {
+   "zone_A": "Southern San d'Oria (230) beside a wall at (157.6,-2,163.2)",
+   "zone_B_C": "West Ronfaure (100) at x -400 y -17.03 z -214 heading 0, same spot as the 2026-11-20 and 2026-12-01 trials",
+   "restore": "artifacts/survey-485f/w52/before.sql, restore.sql, restored.sql (not committed). Char 14 restored with scripts/fixture_restore_sql.py UPDATE plus child-table delete/insert from the dump; restored dump equals before dump (diff 0 lines apart from comments). Char 13 unchanged. gmlevel was already 5 on both chars."
+  }
+ },
+ "cases": {
+  "A1_self_cure_you_you": {
+   "bead": "kuluu-next-vxne.4",
+   "row": "Config > Effects: You->you and All effects during battle scope on a self Cure out of battle",
+   "inputs": "Config > Effects set per cell (verified by Config page screenshot), menu closed, '/ma Cure <me>', 16 frames at about 0.4 s (A trial used full 6.2 s windows; earlier 1.8 s windows missed the result phase and were discarded).",
+   "reference_stored": "You->you ON keeps the casting sparkles and removes the result ring and aura. All effects + You->you ON out of battle shows all effects. All effects alone shows all effects. Frames artifacts/survey-8409-c/ref1/cureoff-*.png, cureon-*.png, cureallyy-*.png, cureallonly-*.png.",
+   "kuluu": {
+    "You->you ON, All OFF": "casting sparkles, bubbles and green lines draw; no result ring or aura afterward (artifacts/survey-485f/w52/kuluu/kcureon3-00..15.png, sheet_on3.png). Matches the reference.",
+    "All ON + You->you ON": "casting effects, result ring and aura all draw (kcureallyy3-*.png, sheet_allyy3.png). Matches the reference. The 2026-11-28 Kuluu run removed everything.",
+    "All ON only": "all effects including ring and aura draw (kcureoff2-* is this cell; the capture named kcureallonly-* is a short window of the same state). Matches the reference.",
+    "all rows OFF control": "not captured as a clean cell; the All-only cell with the same ring and aura stands in as the unfiltered look (rows OFF and All-only both draw all effects out of battle)."
+   },
+   "config_page_checks": [
+    "kuluu/cfg_on3_c.png (All OFF, You->you ON)",
+    "kuluu/cfg_allyy3_c.png (both ON)",
+    "kuluu/cfg_allonly_c.png (All ON only)"
+   ],
+   "caveat": "Kuluu caster is SMN99 with WHM49 sub (Cure as sub job); reference caster was WHM99. Different lighting and camera framing (daylight S. San d'Oria vs the reference night frames); judged by the presence or absence of casting effects, ring and aura, not pixels. Frame spacing and screenshot size differ between sides.",
+   "outcome": "matched"
+  },
+  "A2_relation_toggles": {
+   "bead": "kuluu-next-vxne.4",
+   "row": "Config > Effects: source and target relation toggles suppress battle effects",
+   "observed": "The out-of-battle You->you scope now matches (A1). The row's remaining stated gaps are in-battle scope and Screen shaking. docs/config-effects-scope-party-damage-paired-observations-20261202.json (same w35 binary, same pin) found the reference removes the target effect with All ON + You->monster ON while engaged and Kuluu keeps it (vxne.4.4), and left Party->monster partner sparks undecided (T5). The two-character party cell was not re-run: no new reference half exists for it and the Kuluu half would repeat w40 on the same binary.",
+   "outcome": "still different (needs-fix); reason narrowed to engaged All-effects scope and unpaired Party->monster and Screen shaking"
+  },
+  "B_clipping_models": {
+   "bead": "kuluu-next-vxne.6",
+   "row": "Config > Misc. 2: Clipping Plane slider; Config > Misc.: Character Models Displayed slider",
+   "reference_stored": "Original Clipping Plane range 0..25 scaling world and actor distance (value+25)*0.02 (0.50 to 1.00); far trees in West Ronfaure disappear at minimum and return at maximum (docs/config-field-consumer-trials-20261120.json). Character Models Displayed 25..50. Baseline reference slider value is not drawn; key-driven Left and Right showed no scene change in the 2026-12-01 pass.",
+   "kuluu": {
+    "page_rows": "Misc. lists Damage Display, Character Information, Shadows, Weather Effects, Character Models Displayed, Icon Type, PC Armor Display; Misc. 2 lists Clipping Plane, Footstep Effects, Animation Frame Rate, Keyboard Size, Background Aspect Ratio, Key Assignment, Macro Palette Size, Macro Palette Position. Order matches both clients (kuluu/models_default_c.png, kuluu/clip_default_c.png).",
+    "models_slider": "opens on 50 with the fill full (kuluu/models_default_c.png); 25..50 range from 6752e5d7 not stepped here.",
+    "clipping_slider": "opens full; Enter then 28 Left presses emptied the fill (kuluu/clip_min_slider_c.png). Menu-closed scenes at max and min in West Ronfaure (kuluu/clip_max_scene.png, clip_min_scene.png, clip_cmp.png): distant trees draw in both; differences come from the server clock moving 16:54 to 17:08 and lighting, not from a distance cut. No Kuluu renderer consumer, as the vxne.6 commit message states.",
+    "models_membership": "not testable: West Ronfaure holds fewer than 25 actors; no crowd fixture."
+   },
+   "outcome": "still different (needs-fix): Kuluu stores both sliders with the observed ranges and defaults but Clipping Plane has no visible effect; Character Models Displayed has no consumer."
+  },
+  "C_level_up_sound": {
+   "bead": "kuluu-next-zm81.6 (mixer fix landed as zm81.23, 31f66651, an ancestor of fe313e89)",
+   "row": "Level-up sound: mixer gain and positional cue",
+   "method": "Stored reference half reused: instrumented silent reference with FFXI_SOUND_LOG (docs/zm81.6-paired-audio-observations-20261201.json, docs/se-mixer-reference-observations-20261201.md), game 30261102_0, pin 4cb22de, GM !changejob MNK 10 + !givexp 2000. A live reference run was not repeated: the instrumented root and its stored table T/P laws cover the scenario. Kuluu half: --sound with audio.json master 0.01, effects 1.0 and 0.63, RUST_LOG audio=info, GM !changejob MNK 10 then !givexp 2000 on Surveythrn in West Ronfaure; 'sfx requested' lines read from stderr/stdout log.",
+   "reference_stored": {
+    "order": "se012094 then se000007 within 1-5 ms, pan 0, each once; no third positional cue in 8 s",
+    "slider_max_hundredths_dB": {
+     "se012094": "-298..-367",
+     "se000007": "-350..-547"
+    },
+    "slider_about_60pct_hundredths_dB": {
+     "se012094": "-1221..-1302",
+     "se000007": "-1280..-1463"
+    }
+   },
+   "kuluu": {
+    "effects_1.0_camera_yaw_-1.57": "se_id=12094 volume 0.006194 (gain 0.619, -417 hundredths dB re master), se_id=7 volume 0.005327 (gain 0.533, -547), pan=64 (centre, equals reference pan 0), once each, 4 ms apart (artifacts/survey-485f/w52/L100-1.txt, L100-2.txt)",
+    "effects_1.0_camera_yaw_0.05": "identical volumes and pan (L100-off1.txt): no pose dependence",
+    "effects_0.63": "se_id=12094 volume 0.003652 (gain 0.365, -875), se_id=7 volume 0.003122 (gain 0.312, -1010), pan=64 (L63-1.txt)"
+   },
+   "comparison": "IDs, order, count and pan match. Gain at the top slider: cue 1 at -417 is 0.5 dB below the reference band (-298..-367); cue 2 at -547 sits at the band's lower edge. At the lowered slider Kuluu is 3.5 to 4.5 dB louder than the reference band (-875 vs -1221..-1302; -1010 vs -1280..-1463), but the reference slider position was only about 60 percent fill by key presses, so the slider-to-gain mapping is not paired. The 20-30 ms first-frame double-slider onset was not examined.",
+   "outcome": "still different (needs-fix), narrowed: only gain at the top slider (small) and at the lowered slider (unpaired position) remain; ids, order and pan matched"
+  }
+ },
+ "frames_dir": "artifacts/survey-485f/w52/ (local only, not committed)",
+ "cleanup": "Kuluu client shut down with /shutdown each time, no reference client launched, fixture restored and verified, leases released."
+}
