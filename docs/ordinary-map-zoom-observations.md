@@ -37,3 +37,31 @@ The original projection clamps the view to the available sheet at 0x101EF610–0
 After the maximum-zoom trial, Surveysevr's USER/16/cnf.dat contained 4000 at file offset 0x1F8.
 Other local character files contained 1000 or 2000 at the same offset.
 Kuluu stores the ordinary scale under map_zoom in the character's client-config.json entry.
+
+## Paired Kuluu check
+
+The joint Kuluu executable had SHA-256 `0759133fff607c64eb7e43ce89400fa36432b1b57da17c7f3476b359228b20f3`.
+It included character zoom from `169c1422`, map decoding from `5c11c4ae`, and event setup from `4237aee6`.
+The MacBook Pro used the enhanced menu profile and isolated Minimum graphics at 30 FPS with window scale 1.
+Surveysevn began at saved zoom 1750 and acquired key item 386 in Bastok Mines. Six independent map-sheet patches measured the settled views.
+
+| Ordinary Map path | Kuluu screen pixels per texel, X × Y | Kuluu minus reference sheet origin at 1280 × 720 |
+|---|---:|---:|
+| East edge at (117, −68) | 4.3746 × 4.3742 | (+0.13, −1.30) |
+| East edge at (97, −58) | 4.3746 × 4.3743 | (+0.08, −1.32) |
+| Interior at (0, 0) | 4.3749 × 4.3748 | (−3.90, +4.38) |
+| Interior after holding Page Down to minimum | 2.4999 × 2.4999 | (+0.04, +2.93) |
+| Same view after holding Page Up to maximum | 10.0020 × 10.0058 | (−0.02, +9.01) |
+
+Three landmarks moved exactly (0, +35) pixels between the two eastern positions in both clients.
+Before the changes, Kuluu moved the landmarks (+34, +40).
+Repeating both positions after event 1 produced the same scale and displacement.
+The maximum comparison follows minimum zoom, because reaching the sheet edge changes the held focus.
+The largest origin difference in these frames was nine vertical pixels at maximum zoom.
+
+After normal shutdown, the character's isolated configuration contained 4000. A fresh process reopened the map at that scale.
+The reopened window was 2560 × 1600; earlier Kuluu captures were 2560 × 1440.
+At 1280 pixels wide, preserving the original aspect ratio gave 9.9986 × 9.9960 pixels per texel on relaunch.
+This fit used the whole unobscured region from (10, 45) to (1100, 520), with correlation 0.987.
+The relaunched player stood at (117, −71.355); the fresh 4000 reference stood at (117, −68).
+After accounting for viewport height and player position, the fitted origins differed by about six pixels horizontally and one pixel vertically.
