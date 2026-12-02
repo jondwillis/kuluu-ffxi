@@ -9412,7 +9412,7 @@
    "owner_bead": "kuluu-next-f6s0.30.6",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: static branch rule, thresholds and messages for four ports recorded (docs/airship-attendant-research-20261202.md); lock trial queued on kuluu-next-f6s0.30.6.1 (bundle kuluu-next-vw15)",
    "related_rows": [
     "transport: Port San d’Oria Louis: arrival direction and rounded wait in Vana’diel and Earth time",
     "transport: Port San d’Oria Louis: plural Earth minutes in the arrival forecast"
@@ -9431,7 +9431,8 @@
     "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, lock, cost 5]: Lock server: !addtime and transport-timekeeper-clock fixture; talk to the airship attendants at each Vana'diel time window (remaining terminals, docked, imminent). Evidence: Requires server:lock lease for clock.",
     "static_pass_h39": "2026-12-02 survey-485f-h39 [lock clock bundle kuluu-next-vw15]: New static finding: attendant text is a pure function of event param 0 (Kuluu VM on the pinned DATs). Per-terminal phases differ, so the registry sample set 12/144/432/792/852 misses branches; spec lists per-terminal branch starts and sample params. Overlay with chosen param 0 needs no clock (ship movement does). Bead f6s0.30.6 now tracked by kuluu-next-vw15. Spec artifacts/survey-485f/h39/spec.md. Source-derived and unobserved."
    },
-   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: the event VM builds arrive/depart '<h> (<m> minutes)' and 'soon' lines from seconds in param 0; terminals in kuluu-next-f6s0.30.6. Fixture transport-timekeeper-clock. Existing Port San d'Oria Louis rows cover the arrival branch only; depart and 'soon' branches need rows."
+   "static_triage_2026_12_01": "survey-e1c4-wo static recomp triage (pin 4cb22de, game 30261102_0): class b: the event VM builds arrive/depart '<h> (<m> minutes)' and 'soon' lines from seconds in param 0; terminals in kuluu-next-f6s0.30.6. Fixture transport-timekeeper-clock. Existing Port San d'Oria Louis rows cover the arrival branch only; depart and 'soon' branches need rows.",
+   "observation_2026_12_02": "yu static: San d'Oria and Kazham use client clock opcode 0x83 (Kuluu skips it; Bead filed); Bastok and Windurst use param 0"
   },
   {
    "family": "transport",
