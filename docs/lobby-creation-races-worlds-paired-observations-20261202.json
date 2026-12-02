@@ -1,0 +1,183 @@
+{
+  "title": "Lobby creation on other races and two-world list paired observations (survey-e1c4-zz31)",
+  "date": "2026-12-02",
+  "actor": "survey-e1c4-zz31",
+  "bead": "kuluu-next-f6s0.32",
+  "scorecard_owner": "kuluu-next-7m8.27.1",
+  "gap": "lobby: Character creation on another race, other worlds and Gold World Pass (census gap 270)",
+  "identities": {
+    "host": "Mac mini JonathaMini8044 (macOS, arm64)",
+    "game": "30261102_0 (FFXiMain.dll d809ebe3...)",
+    "reference": {
+      "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+      "profile": "launcher baseline profile; control port 54340",
+      "game_dir": "artifacts/survey-e1c4-zz31/pg/30261102_0 (symlinked install, private USER/SYS/TEMP, PlayOnlineViewer data/dic/entryz.dic and vulgar2.dic from the retail install so the name check works; without them the reference shows FFXI-3322)",
+      "input": "control port keys plus SDL text events injected through the control lua command"
+    },
+    "kuluu": {
+      "main": "be97ac0f",
+      "exe": "target/idx-pool-3/debug/kuluu",
+      "exe_sha256": "7d34d9d08c35936a7eccb3fcfd321540f255bbf76e3f22c75cedf26991242e92",
+      "settings": "scripts/run-client.py minimal-ui (Reference Minimum, 30 FPS), --menu-profile baseline, 1280x720, hidden window; key-drive 54341",
+      "source_commit_note": "binary built earlier by another lease; main at run time 7cc22b04"
+    },
+    "provider": "scripts/lobby_provider.py two-worlds fixture (scripts/lobby-provider/two-worlds.json), loopback proxy-port 54310; both clients connect through it",
+    "accounts": [
+      "sv3ref1114 reference",
+      "sv3nat1114 Kuluu"
+    ],
+    "leases": [
+      "pair sv3ref1114/sv3nat1114",
+      "reference-port:54340",
+      "kuluu-keydrive-port:54341",
+      "proxy-port:54310"
+    ],
+    "fixture": "No database rows or characters were created or changed. Reference creation flow was driven to the confirm prompt and cancelled."
+  },
+  "scenarios": [
+    {
+      "id": "race-gender-cycle",
+      "existing_row": "lobby: Character creation: race and gender selection",
+      "proposed_row": "lobby: Character creation: choose Hume, Elvaan, Tarutaru or Galka and either gender",
+      "inputs": [
+        "Create Character",
+        "cycle all race and gender entries"
+      ],
+      "frames": [
+        "artifacts/survey-e1c4-zz31/ref/r02-humef.png",
+        "artifacts/survey-e1c4-zz31/ref/r03-elvm.png",
+        "artifacts/survey-e1c4-zz31/ref/r04-elvf.png",
+        "artifacts/survey-e1c4-zz31/ref/r05-tarm.png",
+        "artifacts/survey-e1c4-zz31/ref/r06-tarf.png",
+        "artifacts/survey-e1c4-zz31/ref/r08-galka.png",
+        "artifacts/survey-e1c4-zz31/ref/m1.png",
+        "artifacts/survey-e1c4-zz31/kuluu/kr-humef.png",
+        "artifacts/survey-e1c4-zz31/kuluu/kr-elvm.png",
+        "artifacts/survey-e1c4-zz31/kuluu/kr-elvf.png",
+        "artifacts/survey-e1c4-zz31/kuluu/kr-tarm.png",
+        "artifacts/survey-e1c4-zz31/kuluu/kr-tarf.png",
+        "artifacts/survey-e1c4-zz31/kuluu/kr-galka.png",
+        "artifacts/survey-e1c4-zz31/kuluu/krm.png"
+      ],
+      "reference": "Full-screen race stage: the cursor steps through race and gender entries, the model, race name and gender symbol update, and base stats are listed (STR DEX VIT AGI INT MND CHR) with Face, Hair and Size lines.",
+      "kuluu": "Single creation form; Tab then Enter selects a race and the preview model updates per race and gender. All six race and gender entries reachable.",
+      "suggested_status": "different",
+      "suggested_reason_class": "needs-fix",
+      "reasoning": "Both clients reach every race and gender and show the matching model, but Kuluu uses a single form instead of the staged race screen and lacks the per-race base-stat block. Same decision as the Mithra case."
+    },
+    {
+      "id": "face-hair-size-job-stages",
+      "existing_row": "lobby: Character creation: face, hair, size and job stages",
+      "proposed_row": "lobby: Character creation: separate face, hair, size and job stages with summary",
+      "inputs": [
+        "Create Character",
+        "pick race",
+        "Enter through face, hair, size, job"
+      ],
+      "frames": [
+        "artifacts/survey-e1c4-zz31/ref/hf-face.png",
+        "artifacts/survey-e1c4-zz31/ref/hf-hair.png",
+        "artifacts/survey-e1c4-zz31/ref/hf-size.png",
+        "artifacts/survey-e1c4-zz31/ref/hf-job.png",
+        "artifacts/survey-e1c4-zz31/ref/ef-face.png",
+        "artifacts/survey-e1c4-zz31/ref/ef-hair.png",
+        "artifacts/survey-e1c4-zz31/ref/ef-size.png",
+        "artifacts/survey-e1c4-zz31/ref/ef-job.png",
+        "artifacts/survey-e1c4-zz31/ref/g02-face.png",
+        "artifacts/survey-e1c4-zz31/ref/g03-hair.png",
+        "artifacts/survey-e1c4-zz31/ref/g04-size.png",
+        "artifacts/survey-e1c4-zz31/ref/stages.png",
+        "artifacts/survey-e1c4-zz31/kuluu/k03.png"
+      ],
+      "reference": "Menu stages chmkface, chmkhair, chmksize, chmkjobs in order for Hume and Elvaan (and Galka). Each stage shows its choice and updates the summary line (Face N, Hair X, Size N) over the live model.",
+      "kuluu": "Face, hair, size and job are fields of one form; no staged order and no live summary line.",
+      "suggested_status": "different",
+      "suggested_reason_class": "needs-fix",
+      "reasoning": "The reference orders and groups the choices as stages; Kuluu groups them differently. Information is present, grouping and behavior differ."
+    },
+    {
+      "id": "name-world-pass-nation-confirm",
+      "existing_row": "lobby: Character creation: name, world, pass, nation and confirm",
+      "proposed_row": "lobby: Character creation: name entry, world, pass, nation and confirm summary on Galka",
+      "inputs": [
+        "Create Character",
+        "Galka",
+        "name with injected text",
+        "world",
+        "pass prompt",
+        "nation",
+        "confirm",
+        "No"
+      ],
+      "frames": [
+        "artifacts/survey-e1c4-zz31/ref/g06-name.png",
+        "artifacts/survey-e1c4-zz31/ref/g07-typed.png",
+        "artifacts/survey-e1c4-zz31/ref/g08-world.png",
+        "artifacts/survey-e1c4-zz31/ref/g09-pass.png",
+        "artifacts/survey-e1c4-zz31/ref/g10-nation.png",
+        "artifacts/survey-e1c4-zz31/ref/g15-windurst.png",
+        "artifacts/survey-e1c4-zz31/ref/g16-confirm.png",
+        "artifacts/survey-e1c4-zz31/ref/g17-after-no.png"
+      ],
+      "reference": "Name stage runs a dictionary check (needs PlayOnlineViewer dic files), then world stage, pass prompt, nation choice and a confirm yes/no summary. Choosing No returns to the creation stages without creating a character.",
+      "kuluu": "Name is a text field on the single form and the Create button submits. No separate pass or nation prompt and no confirm summary were observed.",
+      "suggested_status": "different",
+      "suggested_reason_class": "needs-fix",
+      "reasoning": "Reference confirm summary and staged prompts have no Kuluu counterpart. This resolves the earlier blocked text input: the reference name stage is drivable with injected SDL text."
+    },
+    {
+      "id": "world-list-two-worlds",
+      "existing_row": "lobby: Character list with several characters: switch character and world",
+      "proposed_row": "lobby: Character list shows the world name of each character on a multi-world account",
+      "inputs": [
+        "lobby_provider two-worlds",
+        "sign in",
+        "Select Character",
+        "Down to the second character"
+      ],
+      "frames": [
+        "artifacts/survey-e1c4-zz31/ref/w1.png",
+        "artifacts/survey-e1c4-zz31/ref/w2.png",
+        "artifacts/survey-e1c4-zz31/kuluu/kw1.png"
+      ],
+      "reference": "Each roster entry shows its world: Surveythrr on Kuluuone, Otherworld on Kuluutwo (Area WindWoods), with a characters-registered counter of 2.",
+      "kuluu": "Roster lists both characters (the synthetic Otherworld, id 900101) with ids but shows no world name.",
+      "suggested_status": "different",
+      "suggested_reason_class": "needs-fix",
+      "reasoning": "Information gap: Kuluu does not show which world a character belongs to nor the registered counter. The two-world provider fixture works on both clients."
+    },
+    {
+      "id": "create-world-stage-two-worlds",
+      "existing_row": "lobby: Character creation: world selection",
+      "proposed_row": "lobby: Character creation: world stage lists every available world",
+      "inputs": [
+        "lobby_provider two-worlds",
+        "Create Character",
+        "reach world stage"
+      ],
+      "frames": [
+        "artifacts/survey-e1c4-zz31/ref/w3-worldstage.png",
+        "artifacts/survey-e1c4-zz31/ref/w4-second.png"
+      ],
+      "reference": "Not captured: the retry reached only the name stage (injected name text was lost); the world stage with two worlds was not seen.",
+      "kuluu": "not captured",
+      "suggested_status": "not-captured",
+      "suggested_reason_class": "undecided",
+      "reasoning": "Neither client captured. Earlier one-world evidence (c10) shows a single world, Nameless."
+    }
+  ],
+  "not_run": [
+    {
+      "item": "Creation on a second world",
+      "reason": "Needs the creation world stage with two worlds plus a lobby server that accepts a second-world create. The provider only rewrites roster and world list views; xi-trial has one world. Not captured."
+    },
+    {
+      "item": "Gold World Pass entry",
+      "reason": "Staging a pass needs char_world_passes rows (recipe gold-world-pass) and zz24 is running Gold World Pass trials. Skipped to avoid collision. Existing no-field evidence in lobby-session-paired-observations-20261128.json stands."
+    },
+    {
+      "item": "Mithra creation stages",
+      "reason": "Covered by 8409-m; only the Mithra cursor frames were re-captured here."
+    }
+  ]
+}
