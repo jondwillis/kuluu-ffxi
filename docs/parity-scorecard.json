@@ -19951,7 +19951,7 @@
    "scenario": "Mog House 1F to 2F arrival after rotating the camera to profile",
    "status": "different",
    "evidence": "docs/mog-services-paired-observations-20261201.json; artifacts/survey-c8a2/wy/ref/c07-up-settled.png; artifacts/survey-c8a2/wy/kuluu/h02-2f-settled.png; docs/survey-aabd-w2-paired-observations-20261201.json",
-   "reason": "Reference settles behind the actor; Kuluu keeps the profile view (chase_yaw -8.154 to -1.571, same angle). Survey-aabd-w2 did not reproduce Kuluu profile retention on 1F to 2F; saw rear view and a silently dropped zone change chat line.",
+   "reason": "Reference settles behind the actor; Kuluu keeps the profile view (chase_yaw -8.154 to -1.571, same angle). Survey-aabd-w2 did not reproduce Kuluu profile retention on 1F to 2F; saw rear view and a silently dropped zone change chat line. Static 2026-12-01 (survey-e1c4-xq): the reference resets the camera behind the actor's facing on every zone-in (0x10084210 called unconditionally from the player spawn). Kuluu's reset_interaction_flags_on_zone_change (kuluu/src/view_native/input.rs) reads the heading before the zone-in heading lands (yaw_for_heading(0) = -1.571), so the result depends on timing.",
    "reason_class": "needs-fix",
    "identity": "november",
    "bead": "kuluu-next-f6s0.24.13.1"
@@ -20271,10 +20271,9 @@
    "status": "different",
    "bead": "kuluu-next-axig",
    "evidence": "docs/synthetic-provider-paired-observations-20261201.json; artifacts/survey-c8a2/xe (synthetic provider, not LSB-produced behaviour); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build, --menu-profile baseline; 2026-12-01 survey-c8a2-xe; nat-chat-off.png; four .ips crash reports (git-ignored, artifacts/survey-c8a2/xe/crash)",
-   "reason": "The reference died with the same SIGBUS stack on four injections; Kuluu printed the line. Single bits and 0x06 did not crash the reference. Whether the original client crashes here or the recomp translation reads an invalid guest pointer is unresolved, and whether these bits carry the spam marker is unknown. Decision 2026-12-01 survey-c8a2: the reference dies with SIGBUS (rd32 from f_100e37a0 via f_100fa710) on a synthetic 0x017 with Attr bits 2 and 3 set; Kuluu printing the line is the correct client behaviour, so the crash is a reference defect. Whether the packet is producible by a real server is unknown; kuluu-next-axig keeps the optional upstream report and the spam-flag marker observation.",
+   "reason": "The reference died with the same SIGBUS stack on four injections; Kuluu printed the line. Single bits and 0x06 did not crash the reference. Whether the original client crashes here or the recomp translation reads an invalid guest pointer is unresolved, and whether these bits carry the spam marker is unknown. Decision 2026-12-01 survey-c8a2: the reference dies with SIGBUS (rd32 from f_100e37a0 via f_100fa710) on a synthetic 0x017 with Attr bits 2 and 3 set; Kuluu printing the line is the correct client behaviour, so the crash is a reference defect. Whether the packet is producible by a real server is unknown; kuluu-next-axig keeps the optional upstream report and the spam-flag marker observation. Decided 2026-12-01 (survey-e1c4-xq static, pin 4cb22de): the original game code crashes too, not the translation. With Attr bit 3 the parser 0x100fda60 consumes 53-55 bytes of a DAT-message prefix without checking; the copy at 0x100e3875 then overruns when the capped length L < 53. Bit 2 is never tested. Kuluu's safe handling stays as an intentional reference-defect difference; Attr decoding itself is filed as kuluu-next-1yjl.60.",
    "identity": "november",
    "reason_class": "intentional",
-   "question": "Is a client crash on a malformed or marker-bearing 0x017 an original behaviour Kuluu should ignore, or a recomp translation defect to report upstream? Decide after kuluu-next-axig.",
    "intent": "reference-defect"
   },
   {
