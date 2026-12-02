@@ -17998,9 +17998,9 @@
    "status": "missing",
    "bead": "kuluu-next-vxne.31",
    "identity": "november",
-   "evidence": "artifacts/survey-u66/misc3-on2.png; artifacts/survey-u66/misc3-direct-off.png; artifacts/survey-u66/direct-on-return.png; artifacts/survey-root-43/u66/k-misc3.png; artifacts/survey-root-43/u66/k-direct-on-target.png; kuluu-next-vxne.20",
+   "evidence": "artifacts/survey-u66/misc3-on2.png; artifacts/survey-u66/misc3-direct-off.png; artifacts/survey-u66/direct-on-return.png; artifacts/survey-root-43/u66/k-misc3.png; artifacts/survey-root-43/u66/k-direct-on-target.png; kuluu-next-vxne.20; docs/party-two-client-paired-observations-20261201.json case party_icon_display (pi1, pi3, pi4)",
    "reason_class": "needs-fix",
-   "reason": "Paired November selected-member trial: direct reference Config ON/OFF/ON shows, hides and restores the lower-left member name and Protect icon while self and party/target HUD remain. Kuluu is ON and selects the affected member but shows no panel. Kuluu member-effect receipt is unverified and tracked separately by kuluu-next-vxne.30."
+   "reason": "Paired November selected-member trial: direct reference Config ON/OFF/ON shows, hides and restores the lower-left member name and Protect icon while self and party/target HUD remain. Kuluu is ON and selects the affected member but shows no panel. Kuluu member-effect receipt is unverified and tracked separately by kuluu-next-vxne.30. Re-observed 2026-12-01 survey-485f-w16 with a Kuluu-led and reference-led pair: reference panel shows with F2 on the member and /statusparty off hides it; Kuluu shows no panel with Shell on the targeted member, and /statusparty off only prints the disabled line."
   },
   {
    "family": "config",
@@ -21075,6 +21075,33 @@
    "bead": "kuluu-next-1yjl.20",
    "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb (as recorded in docs/survey-485f-w5-social-paired-observations-20261201.json; manifest not re-read), --reference-profile baseline launcher manifest build/reference-november/build/milestone-evidence/launches/baseline-pa9zwtbq, launcher control addon only, 1280x720, host MacBookPro; Kuluu exe target/debug/kuluu (not rebuilt), minimal-ui 30 FPS, menu-profile baseline, 2560x1440 capture; 2026-12-01; accounts svref1111/svnat1111 chars Surveyref(9)/Surveynat(10), West Ronfaure (100); server xi-trial; reference control port 54310, Kuluu key-drive 127.0.0.1:55310; frames artifacts/survey-485f/w10/ref/b1.png vs artifacts/survey-485f/w10/kuluu/c7.png",
    "reason": "With Vertical on and default routing, both clients show chat and own GM chat lines in the upper Window 2 frame and combat lines ('hits the Forest Hare for N points of damage', 'defeats the Forest Hare', 'is out of range') in the lower Window 1 frame. Custom routing of individual battle categories into Window 2 was not exercised.",
+   "identity": "november"
+  },
+  {
+   "family": "nameplate",
+   "scenario": "Party member name colour in both roles: member pale cyan, non-party and self blue, reverts to blue after party breakup",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.36.1",
+   "evidence": "docs/party-two-client-paired-observations-20261201.json case party_nameplate_colour_both_roles; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu exe a626c108 (repo 85ac7e66) minimal-ui 30 FPS; chars Surveythrr/Surveythrn, Southern San d'Oria, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w16/; ref p4/n1/j1, kuluu p4/n1/j1",
+   "reason": "Reference view: member (192,248,248), non-party and self (128,192,248). Kuluu view: member (176,226,226), non-party and self (112,168,224). Same hue classes in both roles; Kuluu is darker through lighting. Alliance half not tested.",
+   "identity": "november"
+  },
+  {
+   "family": "party",
+   "scenario": "Invitation left unanswered for 95 s: invitee keeps the invite icon and no expiry line appears, Kuluu and reference invitees (local LSB server)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.2",
+   "evidence": "docs/party-two-client-paired-observations-20261201.json case invitation_timeout_both_invitee_roles; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu exe a626c108 (repo 85ac7e66) minimal-ui 30 FPS; chars Surveythrr/Surveythrn, Southern San d'Oria, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w16/; kuluu i1/i2, ref j1/j3/j4",
+   "reason": "Both clients show the invitation line and icon and keep them at about 95 to 100 s with no expiry line. This is the server behaviour, so it does not settle the retail 90 s expiry text; row 'party: Invitation timeout lines' stays excluded.",
+   "identity": "november"
+  },
+  {
+   "family": "equipment",
+   "scenario": "Observer keeps the previous look for 95 s after /lockstyle off, reference wearer seen by Kuluu and Kuluu wearer seen by reference",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.25",
+   "evidence": "docs/party-two-client-paired-observations-20261201.json case style_lock_observer_timing; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, Kuluu exe a626c108 (repo 85ac7e66) minimal-ui 30 FPS; chars Surveythrr/Surveythrn, Southern San d'Oria, xi-trial, 2026-12-01; frames under artifacts/survey-485f/w16/; ref and kuluu sl1, sl3, sl4, sl5",
+   "reason": "Wearers show the Robe at 3 s after unlock in both clients; observers still show the earlier look at 3, 35 and 95 s in both. Equipment-removal attack not tested.",
    "identity": "november"
   }
  ]

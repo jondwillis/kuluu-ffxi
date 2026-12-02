@@ -1821,7 +1821,7 @@
    "owner_bead": "kuluu-next-f6s0.36.1",
    "priority": 2,
    "confidence": "verify existence",
-   "state": "partial: party half re-observed; alliance needs four characters",
+   "state": "partial: party half scored 2026-12-01 in both roles (survey-485f-w16); alliance half needs four characters",
    "triage": {
     "fixture_group": "party-two-client",
     "reachable_on_xi_trial": "yes: two-client chat and party paths run on the trial server (party/linkshell/tell rows matched in docs/parity-scorecard.json)",
@@ -1831,11 +1831,14 @@
     "client_contract": "NameColorSet sends non-self party AND alliance members to ncol row 1 (PARTY). That row comes after the pre-claim, allegiance and mob-claim rows and before the PC yell/seeking/anon/normal rows (reference-citation-nameplate-color-contracts.json; kuluu-render/src/nameplate_color.rs:24-36). An other-party alliance member should therefore show the party colour (inference).",
     "static_pass": "2026-11-29 survey-503c-w4a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "Nearby rows cover party list name colour ('party: Party list: other member name colour', matched) and claim colours, not world nameplates of party members.",
+   "evidence": "Nearby rows cover party list name colour ('party: Party list: other member name colour', matched) and claim colours, not world nameplates of party members. | w16 2026-12-01: docs/party-two-client-paired-observations-20261201.json",
    "owner_history": [
     "kuluu-next-7m8.18"
    ],
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "nameplate: Party member's nameplate turns party colour for the other client after joining",
+    "nameplate: Party member name colour in both roles: member pale cyan, non-party and self blue, reverts to blue after party breakup"
+   ]
   },
   {
    "family": "npc",
@@ -1913,8 +1916,8 @@
    "owner_bead": "kuluu-next-f6s0.27.2",
    "priority": 2,
    "confidence": "exists",
-   "state": "partial: the reference keeps the invite for 0x0DE reasons 0, 1, 2 and 4; the LSB server never expires an invite (row party: Invitation timeout lines, excluded); timeout lines untested",
-   "evidence": "artifacts/parity-survey-61fc/g2/pairs/to1-crop.png shows the local LSB trial: after 100 seconds, neither client received an expiry line and both still showed the invitation. Official retail support says unanswered invitations expire after 90 seconds: https://support.na.square-enix.com/faqarticle.php?id=20&kid=11265. This server cannot qualify the timeout behavior; the reference route remains open. | h7 2026-12-01: The row is excluded for server reasons. The gap is open only for a server that expires invites.",
+   "state": "partial: both invitee roles keep the invitation at 95 to 100 s with no expiry line on the local LSB server (survey-485f-w16); expiry text needs a synthetic provider",
+   "evidence": "artifacts/parity-survey-61fc/g2/pairs/to1-crop.png shows the local LSB trial: after 100 seconds, neither client received an expiry line and both still showed the invitation. Official retail support says unanswered invitations expire after 90 seconds: https://support.na.square-enix.com/faqarticle.php?id=20&kid=11265. This server cannot qualify the timeout behavior; the reference route remains open. | h7 2026-12-01: The row is excluded for server reasons. The gap is open only for a server that expires invites. | w16 2026-12-01: docs/party-two-client-paired-observations-20261201.json",
    "triage": {
     "fixture_group": "party-two-client",
     "reachable_on_xi_trial": "no: the trial server never expires an invitation (100 s test, artifacts/parity-survey-61fc/g2/pairs/to1-crop.png)",
@@ -1930,7 +1933,8 @@
     "survey_2026_12_01_h12": "Keep as partial. Both scorecard_rows are the excluded row 'party: Invitation timeout lines', so the gap cannot become scored. Cleanest end state: if the 0x0DE reason 0/1/2/4 injection produces observed lines, add matched/different rows and re-link."
    },
    "scorecard_rows": [
-    "party: Invitation timeout lines"
+    "party: Invitation timeout lines",
+    "party: Invitation left unanswered for 95 s: invitee keeps the invite icon and no expiry line appears, Kuluu and reference invitees (local LSB server)"
    ]
   },
   {
@@ -3934,7 +3938,7 @@
    "owner_bead": "kuluu-next-vxne.20",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: reference ON/OFF/ON shows, hides and restores the selected-member panel (row config: Party Icon Display shows selected party member status icons, missing); expiry and target switching open",
+   "state": "partial: reference panel ON/OFF via /statusparty re-observed 2026-12-01 (survey-485f-w16), Kuluu panel still missing (kuluu-next-vxne.31); expiry, sub-target and alliance controls open",
    "triage": {
     "fixture_group": "party-two-client",
     "reachable_on_xi_trial": "yes: parties form on the trial server",
@@ -3945,7 +3949,7 @@
     "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "open: ON re-trial shows the reference lower-left member panel and no Kuluu panel (existing row, kuluu-next-vxne.31). OFF not re-captured this session."
    },
-   "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case party-icon-display: toggle lines matched; the visible ON/OFF effect was not located in the reference frames although xi.game.party_icons holds member effect ids. Paired direct Config ON/OFF/ON observation and Kuluu missing panel recorded in kuluu-next-vxne.20; expiry and target switching remain open. | h7 2026-12-01: Kuluu shows no panel; the row is the observation.",
+   "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case party-icon-display: toggle lines matched; the visible ON/OFF effect was not located in the reference frames although xi.game.party_icons holds member effect ids. Paired direct Config ON/OFF/ON observation and Kuluu missing panel recorded in kuluu-next-vxne.20; expiry and target switching remain open. | h7 2026-12-01: Kuluu shows no panel; the row is the observation. | w16 2026-12-01: docs/party-two-client-paired-observations-20261201.json",
    "scorecard_rows": [
     "config: Party Icon Display shows selected party member status icons"
    ]
@@ -12923,13 +12927,14 @@
    "owner_bead": "kuluu-next-vxne.25",
    "priority": 2,
    "confidence": "exists",
-   "state": "partial: /lockstyle cross-check paired 2026-12-01; removal attack and later observer timing open",
-   "evidence": "Paired no-zoning wearer appearance matched through Static equip and Normal selection; fresh unlocked and explicitly selected Normal equip matched for wearer and observer. Observer update timing and automatic unlock remain open. See kuluu-next-vxne.25. Paired authentic main-job change disables Static in both; removal attack, /lockstyle and timing remain open.",
+   "state": "partial: /lockstyle cross-check paired 2026-12-01; observer keeps the old look 95 s after unlock in both roles (survey-485f-w16); removal attack open",
+   "evidence": "Paired no-zoning wearer appearance matched through Static equip and Normal selection; fresh unlocked and explicitly selected Normal equip matched for wearer and observer. Observer update timing and automatic unlock remain open. See kuluu-next-vxne.25. Paired authentic main-job change disables Static in both; removal attack, /lockstyle and timing remain open. | w16 2026-12-01: docs/party-two-client-paired-observations-20261201.json",
    "scorecard_rows": [
     "config: Style Lock: wearer appearance after Static equip and Normal selection",
     "config: Style Lock: fresh unlocked body equip appears to wearer and observer",
     "config: Style Lock Static automatically disables on main-job change in own Mog House",
-    "equipment: /lockstyle on keeps the worn body look for wearer and observer after another body is equipped; /lockstyle off shows it to the wearer"
+    "equipment: /lockstyle on keeps the worn body look for wearer and observer after another body is equipped; /lockstyle off shows it to the wearer",
+    "equipment: Observer keeps the previous look for 95 s after /lockstyle off, reference wearer seen by Kuluu and Kuluu wearer seen by reference"
    ],
    "triage": {
     "fixture_group": "party-two-client",
