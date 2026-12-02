@@ -21254,6 +21254,54 @@
    "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline (launch baseline-o3m1nq78), 1280x720, control port 54371; Kuluu target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 (built 2026-12-01 17:13, not rebuilt), --graphics-profile saved, --menu-profile baseline; lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 chars Surveytwor/Surveytwon, host MacBookPro, 2026-12-01 survey-485f-w12; frame artifacts/survey-485f/w12/pairs/p_z3.png; reference chat_log lines seq 189, 191, 193",
    "reason": "Both clients print 'The fire crystal responds! Target and /slap it to disarm!', 'Disarm successful! (30 left.) You receive 3 points for a total of 10.' and 'An Agent Moogle has spotted you!' with the item name highlighted in Kuluu. Timed traps, /stare and the energy bar are not producible.",
    "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Emote motion classes for 33 emotes, own and observer view, targeted form: sigh amazed angry blush bow cheer clap comfort cry disgusted fume goodbye joy laugh no nod panic point poke praise psych salute stagger surprised think toss wave welcome yes dance1 dance2 dance3 dance4 kneel",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/emote-motion-paired-observations-20261201.json; sheets artifacts/survey-485f/w17/sheets/<emote>.png; ; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb (as recorded in docs/survey-485f-w5-social-paired-observations-20261201.json), --reference-profile baseline launcher control addon only, 1280x720, host MacBookPro; Kuluu exe target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 built from main at 43899303 plus uncommitted work of other sessions, minimal-ui Reference Minimum 30 FPS, menu-profile baseline, Compact2 keybinds, 2560x1440 capture; 2026-12-01 to 12-02; accounts sv4ref1114/sv4nat1114 chars Surveyfour(15)/Surveyfoun(16); server xi-trial; reference control port 54417, Kuluu key-drive 127.0.0.1:55417",
+   "reason": "Each emote shows a corresponding recognisable gesture class in all four views (reference own, Kuluu rendering the reference character, Kuluu own, reference rendering the Kuluu character). Examples: bow bends, cheer raises an arm, clap brings hands together, amazed opens the arms, dance1-4 move and jump, kneel kneels. Exact pose and timing were not compared; faint motions (no, nod, laugh, cry) are low-confidence. Targeted variants (each character targeted the other); reference own view and Kuluu observer view are profile, Kuluu own view is frontal, reference observer view is from behind; 16 frames over 3.1 s (Kuluu) and 3.2-6 s (reference).",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Emote motion for /smile, /stare, /doze, /grin, /muted and /dance (targeted form): no visible body motion",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.13",
+   "evidence": "docs/emote-motion-paired-observations-20261201.json; sheets artifacts/survey-485f/w17/sheets/<emote>.png; sheets smile stare doze grin muted dance; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb (as recorded in docs/survey-485f-w5-social-paired-observations-20261201.json), --reference-profile baseline launcher control addon only, 1280x720, host MacBookPro; Kuluu exe target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 built from main at 43899303 plus uncommitted work of other sessions, minimal-ui Reference Minimum 30 FPS, menu-profile baseline, Compact2 keybinds, 2560x1440 capture; 2026-12-01 to 12-02; accounts sv4ref1114/sv4nat1114 chars Surveyfour(15)/Surveyfoun(16); server xi-trial; reference control port 54417, Kuluu key-drive 127.0.0.1:55417",
+   "reason": "Neither client shows a visible body motion in any of the four views for these six within the sampled windows (targeted text: 'smiles warmly at', 'stares at ...', 'falls asleep in front of', 'grins roguishly at', 'falls silent in front of', 'happily dance together'). Untargeted forms were not run, so a motion that only the untargeted form plays stays unobserved. Targeted variants (each character targeted the other); reference own view and Kuluu observer view are profile, Kuluu own view is frontal, reference observer view is from behind; 16 frames over 3.1 s (Kuluu) and 3.2-6 s (reference).",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Observer view of /doubt, /shocked and /sulk: reference gesture, Kuluu no motion",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.33",
+   "evidence": "docs/emote-motion-paired-observations-20261201.json; sheets artifacts/survey-485f/w17/sheets/<emote>.png; sheets doubt shocked sulk; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb (as recorded in docs/survey-485f-w5-social-paired-observations-20261201.json), --reference-profile baseline launcher control addon only, 1280x720, host MacBookPro; Kuluu exe target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 built from main at 43899303 plus uncommitted work of other sessions, minimal-ui Reference Minimum 30 FPS, menu-profile baseline, Compact2 keybinds, 2560x1440 capture; 2026-12-01 to 12-02; accounts sv4ref1114/sv4nat1114 chars Surveyfour(15)/Surveyfoun(16); server xi-trial; reference control port 54417, Kuluu key-drive 127.0.0.1:55417",
+   "reason_class": "needs-fix",
+   "reason": "Reference own view shows a raised hand for /doubt (frames 4-7), an arm-out turn for /shocked (frame 13) and a head turn for /sulk (frames 13-15), and the reference client renders the same gestures on the Kuluu character from behind (doubt hand raised at 1.2 s). Kuluu own view and Kuluu observer view of the reference character show no motion in 3.1 s for any of the three. Same mechanism as the existing own-view rows: the emote motion table lacks these routines. Targeted variants (each character targeted the other); reference own view and Kuluu observer view are profile, Kuluu own view is frontal, reference observer view is from behind; 16 frames over 3.1 s (Kuluu) and 3.2-6 s (reference).",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Own and observer view of /huh and /hurray: reference gestures, Kuluu crouch or sit",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.33",
+   "evidence": "docs/emote-motion-paired-observations-20261201.json; sheets artifacts/survey-485f/w17/sheets/<emote>.png; sheets huh hurray; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb (as recorded in docs/survey-485f-w5-social-paired-observations-20261201.json), --reference-profile baseline launcher control addon only, 1280x720, host MacBookPro; Kuluu exe target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 built from main at 43899303 plus uncommitted work of other sessions, minimal-ui Reference Minimum 30 FPS, menu-profile baseline, Compact2 keybinds, 2560x1440 capture; 2026-12-01 to 12-02; accounts sv4ref1114/sv4nat1114 chars Surveyfour(15)/Surveyfoun(16); server xi-trial; reference control port 54417, Kuluu key-drive 127.0.0.1:55417",
+   "reason_class": "needs-fix",
+   "reason": "/huh: reference shows open hands, Kuluu crouches then stands (own) and crouches (observer). /hurray: reference raises an arm high (own) and the reference client shows a raised hand on the Kuluu character, Kuluu sits or kneels in both roles. Confirms the own-view difference recorded earlier and extends it to the observer role. Targeted variants (each character targeted the other); reference own view and Kuluu observer view are profile, Kuluu own view is frontal, reference observer view is from behind; 16 frames over 3.1 s (Kuluu) and 3.2-6 s (reference).",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Own and observer view of /slap with a target: reference no motion, Kuluu extends an arm",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.33",
+   "evidence": "docs/emote-motion-paired-observations-20261201.json; sheets artifacts/survey-485f/w17/sheets/<emote>.png; sheets slap; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb (as recorded in docs/survey-485f-w5-social-paired-observations-20261201.json), --reference-profile baseline launcher control addon only, 1280x720, host MacBookPro; Kuluu exe target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 built from main at 43899303 plus uncommitted work of other sessions, minimal-ui Reference Minimum 30 FPS, menu-profile baseline, Compact2 keybinds, 2560x1440 capture; 2026-12-01 to 12-02; accounts sv4ref1114/sv4nat1114 chars Surveyfour(15)/Surveyfoun(16); server xi-trial; reference control port 54417, Kuluu key-drive 127.0.0.1:55417",
+   "reason_class": "needs-fix",
+   "reason": "The reference character shows no arm motion for targeted /slap in own view across 3.2 s and the reference client shows none on the Kuluu character; Kuluu extends an arm at 0.4-1.2 s in own view and as observer. The reference may need a further condition (range or an engaged target); question for the user: match the reference no-motion result, or keep the Kuluu arm as an addition? Targeted variants (each character targeted the other); reference own view and Kuluu observer view are profile, Kuluu own view is frontal, reference observer view is from behind; 16 frames over 3.1 s (Kuluu) and 3.2-6 s (reference). Decision (survey-485f, 2026-12-01): needs-fix. The baseline profile follows the observed reference, and no reference evidence supports the arm motion. Retrial at contact range and in untargeted form before implementation; if the reference then gestures, update this row.",
+   "identity": "november"
   }
  ]
 }

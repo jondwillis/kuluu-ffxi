@@ -10378,7 +10378,7 @@
    "confidence": "exists",
    "scenario": "Own-view motions for the remaining 42 emotes, including a frontal /slap replay",
    "reachability": "reachable: 0x05D",
-   "state": "partial: 11 emotes sampled on both clients, /slap frontal replay captured but unresolved (reference showed no arm motion in 2.1 s); no new row scored",
+   "state": "partial: 2026-12-01 survey-485f-w17 captured 46 emotes own view in both clients (Kuluu frontal, reference rear or profile); /slap with a target: reference no motion, Kuluu extends an arm, decided needs-fix on kuluu-next-1yjl.33 pending a contact-range retrial; aim, bell, jobemote, jump and untargeted forms unobserved",
    "reason": "Only six gestures have paired motion coverage. Compare remaining emotes, including ambiguous /slap, doze, dance, aim, and job-emote variants.",
    "residual_of": "Emote motions for the 48 gestures, own and seen by another player",
    "evidence": "artifacts/parity-survey-e366/g17 notes that /slap is ambiguous and doze, dance, dance1-4, aim, and jobemote were not covered. Six fresh paired untargeted Hume motion classes (/angry, /blush, /clap, /comfort, /cry, /fume) are linked; remaining gestures, targets, races and timing remain open. See kuluu-next-1yjl.13 and artifacts/survey-gesture94. Five additional paired untargeted Hume motion classes (/dance1–/dance4 and /kneel) are linked. The /doubt Kuluu bursts missed its brief gesture; no conclusion is inferred. Remaining gestures, targets, races and timing stay open. See artifacts/survey-gesture95. Paired /poke and /praise sampled motion classes are linked; /laugh, /smile, /psych and /salute remain inconclusive due to view limits. See artifacts/survey-gesture96. Fresh frontal own-view /laugh, /psych and /salute samples match. /smile remains ambiguous and observer views remain open. See artifacts/survey-gesture97. Fresh frontal own-view /stagger, /surprised, /think and /toss samples match. /sulk and /stare remain inconclusive; observer views remain open. See artifacts/survey-gesture100. | w9 2026-12-01: 21 swept (rows added). Remaining: close-ups of stare, smile, doze, grin, muted, dance, bell (no visible change at sampled frames), the unswept emotes, frontal /slap. | h7 2026-12-01: Gap evidence lists many more linked rows; this lists the named frontal ones.",
@@ -10413,7 +10413,12 @@
     "communication: /stagger: sampled frontal own-view motion",
     "communication: /surprised: sampled frontal own-view motion",
     "communication: /think: sampled frontal own-view motion",
-    "communication: /toss: sampled frontal own-view motion"
+    "communication: /toss: sampled frontal own-view motion",
+    "communication: Emote motion classes for 33 emotes, own and observer view, targeted form: sigh amazed angry blush bow cheer clap comfort cry disgusted fume goodbye joy laugh no nod panic point poke praise psych salute stagger surprised think toss wave welcome yes dance1 dance2 dance3 dance4 kneel",
+    "communication: Emote motion for /smile, /stare, /doze, /grin, /muted and /dance (targeted form): no visible body motion",
+    "communication: Observer view of /doubt, /shocked and /sulk: reference gesture, Kuluu no motion",
+    "communication: Own and observer view of /huh and /hurray: reference gestures, Kuluu crouch or sit",
+    "communication: Own and observer view of /slap with a target: reference no motion, Kuluu extends an arm"
    ]
   },
   {
@@ -10424,7 +10429,7 @@
    "confidence": "exists",
    "scenario": "Observer view of emote motions beyond /bow and /cheer",
    "reachability": "reachable: 0x05A relay",
-   "state": "partial: no side-on observer camera was reached; own-view frontal frames for /salute /wave /clap /laugh /sigh /stare /slap /panic /joy /jump /dance2 recorded in the evidence file",
+   "state": "partial: 2026-12-01 survey-485f-w17 observed 46 emotes with the reference character seen in Kuluu and the Kuluu character seen in the reference client (targeted form, profile and rear views); 33 match by gesture class, 6 show no motion in either, doubt, shocked, sulk, huh, hurray and slap differ; untargeted forms, frontal observer views, aim, bell, jobemote, jump and other races unobserved",
    "reason": "Only /bow and /cheer have observer-view evidence. Capture another player's view of the remaining gestures.",
    "residual_of": "Emote motions for the 48 gestures, own and seen by another player",
    "evidence": "The /doubt, /shocked, /huh and /hurray row uses own-view rear-camera captures. Six fresh paired untargeted Hume motion classes (/angry, /blush, /clap, /comfort, /cry, /fume) are linked; remaining gestures, targets, races and timing remain open. See kuluu-next-1yjl.13 and artifacts/survey-gesture94. Five additional paired untargeted Hume motion classes (/dance1–/dance4 and /kneel) are linked. The /doubt Kuluu bursts missed its brief gesture; no conclusion is inferred. Remaining gestures, targets, races and timing stay open. See artifacts/survey-gesture95. Paired /poke and /praise sampled motion classes are linked; /laugh, /smile, /psych and /salute remain inconclusive due to view limits. See artifacts/survey-gesture96. | w9 2026-12-01: same split as the own-view sweep. Remaining: the quiet and unswept emotes. | h7 2026-12-01: Rows cover the observer view.",
@@ -10456,7 +10461,12 @@
     "communication: /praise: sampled own and observer motion",
     "communication: Observer view of emote motions in both client roles: gestures listed in the reason",
     "communication: Observer view of /slap, /huh, /hurray and /shocked motions",
-    "communication: Emote body motion for /sulk, own and observer view"
+    "communication: Emote body motion for /sulk, own and observer view",
+    "communication: Emote motion classes for 33 emotes, own and observer view, targeted form: sigh amazed angry blush bow cheer clap comfort cry disgusted fume goodbye joy laugh no nod panic point poke praise psych salute stagger surprised think toss wave welcome yes dance1 dance2 dance3 dance4 kneel",
+    "communication: Emote motion for /smile, /stare, /doze, /grin, /muted and /dance (targeted form): no visible body motion",
+    "communication: Observer view of /doubt, /shocked and /sulk: reference gesture, Kuluu no motion",
+    "communication: Own and observer view of /huh and /hurray: reference gestures, Kuluu crouch or sit",
+    "communication: Own and observer view of /slap with a target: reference no motion, Kuluu extends an arm"
    ]
   },
   {
