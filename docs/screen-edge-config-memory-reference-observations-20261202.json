@@ -1,0 +1,68 @@
+{
+  "actor": "survey-e1c4-zu",
+  "date": "2026-12-02",
+  "beads": ["kuluu-next-vxne.33", "kuluu-next-vxne.21", "kuluu-next-vxne.32", "kuluu-next-lg9.10"],
+  "identities": {
+    "host": "JonathaMini8044.lan (macOS 24.3, Metal)",
+    "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 (reference/xi-on-anything, no local changes)",
+    "game": "30261102_0",
+    "profile": "baseline, launch dir build/milestone-evidence/launches/baseline-aaflxkg4 (reference-profile.json live_verified false; generated settings; no Config option was changed or read back)",
+    "launch": "scripts/run-reference.py --reference-root reference/xi-on-anything --reference-profile baseline --accept-agreement --focus --window 1280x720; reference/baseline.json points at a missing path on this host, so --reference-root was required",
+    "server": "xi-trial",
+    "account": "svref1111 / Surveyref (charid 9), reference-port 54310",
+    "window": "windowed 1280x720 content, frame at (320,120) size 1280x748"
+  },
+  "deviations": [
+    "Cases 1, 2 and 3 were not observed. The control port has no pointer command. The host has no Accessibility permission: AXIsProcessTrusted is 0, System Events returns -25211, and CGEventPost (tap 0, 1, 2 and CGEventPostToPid) and IOHIDPostEvent post no event. CGWarpMouseCursorPosition moved the OS cursor but the guest cursor object [0x104e2f04]+4/+8 did not change over 1 s, so the host received no mouse-motion event. macOS raised a universalAccessAuthWarn prompt, which was left for the user.",
+    "Per-frame camera readback works: a control-port lua request that calls coroutine.sleepf(1) between xi.memory reads sampled cursor +4/+8, axes +0x8c/+0x90, enable +0x4e, and eye (cam+0x44..0x4c) and look-at (cam+0x50..0x58) once per frame, where cam = [[0x10457aac]+0x50]. Idle sample: eye (-435.92,-52.88,368.78), look-at (-432,-51.38,368), axes 0, enable 0. This reader is ready for a run with a pointer route.",
+    "Another worker's reference window (pid 34801, account sv5ref1114) has identical window bounds at (320,120) on the same desktop. A real pointer trial would need that window moved or closed first.",
+    "I deleted the chars row for charid 9 to reset it. The chars table cascades the delete to char_* child tables and a char_insert trigger recreates default rows. I reinserted the saved chars row and every dumped child table. The restored dump is byte-identical to the pre-trial dump (artifacts/survey-e1c4-zu/char9-before.sql vs char9-restored.sql, 19 tables). Tables outside that dump (char_pet, char_chocobos, char_job_points, char_merit, char_monstrosity, char_equip_saved, delivery_box) were not dumped. Their current rows are the trigger defaults and match charid 10; their earlier content is unverified, though char 9 likely held defaults there."
+  ],
+  "scenarios": [
+    {
+      "id": "edge-pitch-top-bottom",
+      "inputs": "Cursor held at the top and bottom screen edge; record eye height per frame from camera readback.",
+      "reference": "NOT OBSERVED (no pointer route, see deviations). Stored evidence: docs/screen-edge-implementation-20261127.json fresh_normal_observation eye-y +-0.21333 per frame at 2 ticks = +-0.10667 per tick (6.4 units/s at 60 ticks/s), top lowers and bottom raises. Static: docs/screen-edge-panning-research-20261202.md (no fixed pitch clamp on this path; eye-height drift hold and collision probes bound it).",
+      "kuluu": "From the Bead: starts at about -1.5 rad/s (top) and +1.1 rad/s (bottom), then eases into the clamp.",
+      "suggested_status": "unobserved",
+      "suggested_reason_class": "undecided",
+      "notes": "Compare in eye units, not radians. Kuluu also needs a focused window or an input route that reaches the edge system (w37)."
+    },
+    {
+      "id": "edge-yaw-left-right",
+      "inputs": "Cursor held at the left and right edge.",
+      "reference": "NOT OBSERVED live this session. Stored: +-0.0279244 rad per tick = +-1.6755 rad/s (lg9.10 constant; artifacts/w41/edge-rates.json is absent in this checkout). Matched row already covers yaw.",
+      "kuluu": "From the Bead: +-1.675 rad/s.",
+      "suggested_status": "matched (unchanged, from stored evidence)",
+      "suggested_reason_class": "none",
+      "notes": "No new live confirmation was possible."
+    },
+    {
+      "id": "edge-focus-return-resume",
+      "inputs": "Park at an edge, lose window focus, regain focus without a new cursor event, read yaw.",
+      "reference": "NOT OBSERVED. Static prediction (research-20261202): focus loss does not reset the guest cursor, so panning persists or resumes on return without new motion.",
+      "kuluu": "From the Bead: needs a new cursor event to resume.",
+      "suggested_status": "unobserved",
+      "suggested_reason_class": "undecided",
+      "notes": "Predicted difference, not observed."
+    },
+    {
+      "id": "edge-compact2-type2",
+      "inputs": "Screen Edge Panning ON with Config Compact 2 and Type 2.",
+      "reference": "NOT OBSERVED. November stored evidence: docs/screen-edge-additional-modes-20261127.json; Compact2 ON inactive per docs/screen-edge-implementation-20261127.json qualified_modes.",
+      "kuluu": "From the Bead: not tested for Compact 2 and Type 2.",
+      "suggested_status": "unobserved",
+      "suggested_reason_class": "undecided",
+      "notes": "Needs the same pointer route as the other edge cases."
+    },
+    {
+      "id": "config-list-memory-zone-change",
+      "inputs": "West Ronfaure: main menu (minus), Right, Config (6 Down, Enter). Fresh open highlights Gameplay (frame ref/m2.png). 10 Down to Mouse/Cam., Enter (page opens), Escape back to the list (ref/m4.png), Escape out of all menus. Chat '!zone 109' on the leased character. In Pashhow Marshlands: menu, Right, Config again (the main menu itself reopened on Missions).",
+      "reference": "OBSERVED. Config reopens with Mouse/Cam. highlighted in the new zone (ref/z3.png), not Gameplay. The Config category list memory survives a zone change. A second independent confirmation of the w20 incidental observation (Misc. 2 after West Ronfaure to Pashhow). The main menu cursor does not persist: it opened on Missions both times.",
+      "kuluu": "From the Bead: Kuluu keeps the memory across a zone change.",
+      "suggested_status": "matched",
+      "suggested_reason_class": "none",
+      "notes": "Frames under artifacts/survey-e1c4-zu/ref/ (m2, m4, z3 are the load-bearing ones; z1 and z2 show the Missions page and main menu opened before the Config selection). No Kuluu capture was taken here; the Bead's Kuluu behaviour is untested by this trial."
+    }
+  ]
+}
