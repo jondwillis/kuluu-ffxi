@@ -20868,6 +20868,16 @@
    "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb; reference run from instrumented root /Volumes/Kuluu/src/xi-ref-audio (pin + silent-sound-diagnostics.patch + silent-sound-volume-log.patch), --reference-profile baseline --silent-audio, FFXI_SOUND_LOG=1, manifest /Volumes/Kuluu/src/xi-ref-audio/build/milestone-evidence/launches/baseline-k2z4kd0x/runtime/reference-profile.json, 1280x720; Kuluu target/debug/kuluu sha256 a626c1082e2b6448.. built by another session, main d123e891, menu-profile baseline, minimal-ui 30 FPS, 2560x1440 capture; host MacBookPro; server xi-trial; 2026-12-01; accounts sv4ref1114/sv4nat1114 chars Surveyfour(15)/Surveyfoun(16), Southern San d'Oria 230 near (160,159); evidence docs/survey-485f-w6-party-paired-observations-20261201.json case style_lock_command",
    "reason": "Both roles match within a 4 s window; observer stays on the locked look in both clients.",
    "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Combat log mode: monster area skill on self (28) and on a party member (32), and party misses (26, 33)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.19.2",
+   "evidence": "artifacts/lockhold-572a-20261201/A (README; ref-aoe-log.json, ref-aoe2.png, kul-aoe2.png): !mobskill 463 Whirlwind, xi-survey lock hold 2026-12-01, ref pin 4cb22de1 baseline game 30261102_0, Kuluu 71ef3bde Minimum, Surveysevr/Surveysevn",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Same three lines in both clients. Reference draws the skill line with self damage as mode 28 and a member's secondary damage as mode 32; Kuluu draws all three in the default battle colour."
   }
  ]
 }

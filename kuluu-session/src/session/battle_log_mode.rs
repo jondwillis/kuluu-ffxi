@@ -12,9 +12,13 @@
 //! tabs.", are 131. Another party member's lines were observed from a party
 //! observer (artifacts/parity-survey-61fc/u1/notes.md): a member's hit or
 //! spell damage on a monster is 25, a monster's hit or spell damage on a
-//! member is 32, and a member's defeat line is 37. Lines between other third
-//! parties, misses between third parties and recovery of others were not
-//! observed and stay unclassified.
+//! member is 32, and a member's defeat line is 37. A paired lock-server trial
+//! (artifacts/lockhold-572a-20261201/A/ref-aoe-log.json) adds a member's miss
+//! on a monster as 26 and a monster's miss on a member as 33. In the same
+//! trial a monster's area skill takes the hit modes: the skill line with the
+//! player's damage is 28 and a member's secondary damage line is 32. Lines
+//! between other third parties and recovery of others were not observed and
+//! stay unclassified.
 
 use crate::state::{ChatChannel, ChatLine};
 use std::collections::HashSet;
@@ -51,6 +55,11 @@ const MSG_HIT: u16 = 1;
 const MSG_MISS: u16 = 15;
 /// "<caster> casts <spell>. <target> takes N points of damage."
 const MSG_SPELL_DAMAGE: u16 = 2;
+/// "<caster> uses <skill>. <target> takes N points of damage.", the first
+/// target of a monster skill.
+const MSG_SKILL_DAMAGE: u16 = 185;
+/// "<target> takes N points of damage.", each further target of an area skill.
+const MSG_SKILL_DAMAGE_SECONDARY: u16 = 264;
 /// "<caster> defeats <target>."
 const MSG_DEFEATS: u16 = 6;
 /// "<target> recovers N HP."
@@ -120,12 +129,20 @@ pub(super) fn battle_log_mode(
         (MSG_STATUS_GAIN, false, _) => 111,
         (MSG_STATUS_NO_LONGER | MSG_STATUS_WEARS_OFF, _, _) => 191,
         (MSG_HIT | MSG_CRITICAL_HIT, true, _) => 28,
+        (MSG_SKILL_DAMAGE | MSG_SKILL_DAMAGE_SECONDARY, true, _) if caster != self_id => 28,
         (MSG_MISS, true, _) => 29,
         (MSG_RECOVER_HP, true, _) => 31,
         (MSG_HIT | MSG_CRITICAL_HIT, _, true) => 20,
         (MSG_MISS, _, true) => 21,
         (MSG_HIT | MSG_CRITICAL_HIT | MSG_SPELL_DAMAGE, false, false) if caster_in_party => 25,
         (MSG_HIT | MSG_CRITICAL_HIT | MSG_SPELL_DAMAGE, false, false) if target_in_party => 32,
+        (MSG_SKILL_DAMAGE | MSG_SKILL_DAMAGE_SECONDARY, false, false)
+            if target_in_party && !caster_in_party =>
+        {
+            32
+        }
+        (MSG_MISS, false, false) if caster_in_party => 26,
+        (MSG_MISS, false, false) if target_in_party => 33,
         (MSG_DEFEATS, false, false) if caster_in_party => 37,
         _ => return None,
     })
@@ -246,8 +263,22 @@ mod tests {
         // The player's own lines keep their own modes.
         assert_eq!(mode(MSG_HIT, ME, MOB), Some(20));
         assert_eq!(mode(MSG_HIT, MOB, ME), Some(28));
-        // Misses between third parties were not observed.
-        assert_eq!(mode(MSG_MISS, MOB, ALLY), None);
+        assert_eq!(mode(MSG_MISS, ALLY, MOB), Some(26));
+        assert_eq!(mode(MSG_MISS, MOB, ALLY), Some(33));
+    }
+
+    #[test]
+    fn a_monster_area_skill_takes_the_hit_mode_of_each_target() {
+        let mut party = PartyRoster::default();
+        party.replace([ME, ALLY]);
+        let mode = |message, caster, target| battle_log_mode(message, caster, target, ME, &party);
+        assert_eq!(mode(MSG_SKILL_DAMAGE, MOB, ME), Some(28));
+        assert_eq!(mode(MSG_SKILL_DAMAGE_SECONDARY, MOB, ME), Some(28));
+        assert_eq!(mode(MSG_SKILL_DAMAGE, MOB, ALLY), Some(32));
+        assert_eq!(mode(MSG_SKILL_DAMAGE_SECONDARY, MOB, ALLY), Some(32));
+        // The player's or a member's own skill on a monster was not observed.
+        assert_eq!(mode(MSG_SKILL_DAMAGE, ME, MOB), None);
+        assert_eq!(mode(MSG_SKILL_DAMAGE, ALLY, MOB), None);
     }
 
     #[test]
