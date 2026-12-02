@@ -1,0 +1,1110 @@
+{
+ "batch": "P-C3",
+ "bead": "kuluu-next-dwfc.6",
+ "scope": "56 indexed citations in eight kuluu-session files: state.rs, session/mod.rs, session/tests.rs, session/treasure.rs, local_menu.rs, reactor.rs, tests/bastok_intro_live.rs and tests/install_conformance.rs. Desk reconciliation of stored captures, pinned static research and current Kuluu contracts. No client launch, server, build or production edit.",
+ "index": {
+  "path": "docs/reference-citation-audit.json",
+  "sha256": "1b95e20195f34302e43692d11314e6f58f8a84fcdd83fbffb3c5c9cfb72fd2dc",
+  "snapshot_commit": "8a038bb20b81bc8ba5b56cc4995abd9bb817a1f9"
+ },
+ "audit_head": "0c38f34bdd102b6331c24682ec3c2eec38845e0e",
+ "sources": [
+  {
+   "path": "kuluu-session/src/local_menu.rs",
+   "indexed_sha256": "17e779e0a1d5fc0e1e15d0074348a2e0abf977c4c0905011953e287289abd75e",
+   "current_sha256": "4501df111eb1a6a5175dbb770169a87d83442a40803f71200f49c072b86dc789",
+   "citations": 3,
+   "drift": "file changed; every indexed line text found once"
+  },
+  {
+   "path": "kuluu-session/src/reactor.rs",
+   "indexed_sha256": "fec2523ba25318d6e76e0f142f57655008f0f7184b4d989ccdf4b44e80343e46",
+   "current_sha256": "6d4523b872ff316e41174711cfbfc07d19f437d98ee6fbe9395b4045f94eaba5",
+   "citations": 3,
+   "drift": "file changed; every indexed line text found once"
+  },
+  {
+   "path": "kuluu-session/src/session/mod.rs",
+   "indexed_sha256": "abd858aef5b5c856cc7110b73ea0210d08a7217fbf2f6a489cd48c46edeb67bf",
+   "current_sha256": "41770927a58c5fa34a81a90008def2280e3056ba698483c79a00f2fad49a9179",
+   "citations": 17,
+   "drift": "file changed; indexed lines 2643, 3768, 7461 no longer present"
+  },
+  {
+   "path": "kuluu-session/src/session/tests.rs",
+   "indexed_sha256": "15cf4415baf4e9eeeb0d98c9cc65672a9871b49947e349a73f6f23134414754d",
+   "current_sha256": "5dd5ac3ebf05a83ea0146e83f27b5d4d0161456e9b9afffe5d52577f16449ae0",
+   "citations": 4,
+   "drift": "file changed; every indexed line text found once"
+  },
+  {
+   "path": "kuluu-session/src/session/treasure.rs",
+   "indexed_sha256": "e65adab570bc21f0154ffe55f0be499a4d2f56a79bc0c30235b130b64591ddaa",
+   "current_sha256": "7b768a628622ba979016f991a8b5a13b62366b61ec0d1bb7a1d7a04ffd27dc54",
+   "citations": 1,
+   "drift": "file changed; every indexed line text found once"
+  },
+  {
+   "path": "kuluu-session/src/state.rs",
+   "indexed_sha256": "882e669b406c575bfb9db2a0198204eadd48d62ee510be6a7aeb231acdea3338",
+   "current_sha256": "d4de10c1b37afb9241cb2e4cb98bf5f9c912b1f61d06536e9a5eddbb8136c23e",
+   "citations": 25,
+   "drift": "file changed; indexed lines 3388, 3395 no longer present"
+  },
+  {
+   "path": "kuluu-session/tests/bastok_intro_live.rs",
+   "indexed_sha256": "c82ff567df08bdd520ab3987bbdd6ef1cdf0115d71c4fe545934b7de721fda47",
+   "current_sha256": "6f6ae612f1821795b51688218145aad0f51a595403adc7fc1a5787e5efa166e7",
+   "citations": 1,
+   "drift": "file changed; every indexed line text found once"
+  },
+  {
+   "path": "kuluu-session/tests/install_conformance.rs",
+   "indexed_sha256": "ad307db9f8cea7b95ad1c929be9aa5c62cd9372f8c80dfcd53d3efcb534bc00c",
+   "current_sha256": "dba91b951ce4cf4c0258ba274203c5c4a86f77b8cbeb1611c6e1735d23f92db9",
+   "citations": 2,
+   "drift": "file changed; every indexed line text found once"
+  }
+ ],
+ "skipped": [],
+ "prior_audit_check": "No earlier docs/reference-citation-*-contracts.json audits these files. docs/reference-citation-shop-contracts.json hashes session/mod.rs and state.rs only as shop evidence; its citations are in kuluu-render/src/hud/shop.rs. P-C1 (decode files) and P-C2 (lobby, login, search, map, autotranslate, build) cover other dwfc.6 files.",
+ "authority": "research/XiPackets, research/XIClient, research/XiClient, research/XiEvents, research/cexi-docs, research/xim and research/Phoenix keep attribution only. Claims below rest on pinned static reading of build/reference-november at 4cb22de and on stored reference captures with recorded identities. LandSandBoat source describes the trial server only. No generated code is copied; addresses are evidence locators.",
+ "reference_identity": {
+  "november": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "game_dll": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+   "unpacked_dll": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+   "profile": "static reads need no settings"
+  },
+  "static": {
+   "tree": "build/reference-november/generated/all (pin 4cb22de)",
+   "file_sha256": {
+    "funcs_011.c": "554bf3aaf3e816ff9ca711a7b16154b4162eac5a3ceb169e96c39dc9359545d1",
+    "funcs_012.c": "7c2bc83256010bff46c9d8d6207d89ad864e0d0fdae9ef10803a6bf261586211",
+    "funcs_015.c": "592be3d89245ccf80ee6f44f6c7ef47d1397a446aaa961de9a23f05e5cd29da3",
+    "funcs_016.c": "95276992a5158b1a7b3d8b941729647595d7f42d52f3ba4709689f800f21ec0b",
+    "funcs_037.c": "3f5dc5902803e4a4199b9b2b45c8ff7b2fac4b53a93e34a0766dd2dee2ebc075"
+   },
+   "handler_map": "artifacts/survey-485f/r1/s2c-handler-map-4cb22de1.txt (local, not committed): s2c handlers register through 0x100fc4f0 (world table from 0x10094430) and 0x100fc500. Handlers receive the 4-byte header, so Kuluu body offset X is packet offset X+4.",
+   "event_vm": "Dispatch jump table 0x100bc960 (dispatcher 0x100bc280, funcs_012.c); each entry is a stub that calls the handler."
+  },
+  "older_captures": "docs/shop-transaction-observations.json and docs/shop-lifecycle-verification.json were captured at pin feca21f (game 30261006_0); they are used as outcome evidence only and need revalidation at 4cb22de."
+ },
+ "citations": [
+  {
+   "path": "kuluu-session/src/local_menu.rs",
+   "indexed_line": 24,
+   "line": 26,
+   "line_sha256": "06ba9178e2254e11b903fe1b75d81852f47d90f4a9c27e943e07fa49fe16af57",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "The synthesized Mog House exit door uses the nameplate and speaker name 'Door: To Town', matching XIM's re-creation.",
+   "disposition": "stale/drifted",
+   "evidence": "Scorecard row 'Exit door: target name lines and no HP bar' (different, f6s0.24.5) records the reference lines 'Door:' and 'Back to Town'. The XIM wording is contradicted by the reference capture.",
+   "limits": "Text observed on the trial server only; the second line may depend on the entry zone.",
+   "next_existing_work": "kuluu-next-f6s0.24.5",
+   "scorecard_rows": [
+    "mog-house: Exit door: target name lines and no HP bar"
+   ]
+  },
+  {
+   "path": "kuluu-session/src/local_menu.rs",
+   "indexed_line": 25,
+   "line": 27,
+   "line_sha256": "d7920b70d55746ef792d0e73a2ced630604a16f5a0abd27308b528f6afa0ca6f",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "XIM createMogHouseActors is the authority for the synthesized door name.",
+   "disposition": "stale/drifted",
+   "evidence": "Same as the previous line: reference capture shows 'Door:' / 'Back to Town'.",
+   "limits": "As above.",
+   "next_existing_work": "kuluu-next-f6s0.24.5",
+   "scorecard_rows": [
+    "mog-house: Exit door: target name lines and no HP bar"
+   ]
+  },
+  {
+   "path": "kuluu-session/src/local_menu.rs",
+   "indexed_line": 1187,
+   "line": 1406,
+   "line_sha256": "1ddf26d70047abeaa40df48abefbf4cb76d10d950e3d5cc1523343f09d052e3b",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "Test: a non-city Mog House Home exit echoes exit_bit 0; retail derives the bit from the zone (c2s 0x05E).",
+   "disposition": "unresolved caller",
+   "evidence": "No stored reference capture of the 0x05E bytes for a Mog House exit. The zone outcome row is matched, but the request field was not compared.",
+   "limits": "Zone outcome only; the field value and its source in the reference are unobserved.",
+   "next_existing_work": "kuluu-next-f6s0.24.5",
+   "scorecard_rows": [
+    "mog-house: Exit door: zone to the area entered from"
+   ]
+  },
+  {
+   "path": "kuluu-session/src/reactor.rs",
+   "indexed_line": 907,
+   "line": 951,
+   "line_sha256": "93f078fe3a18e977f2efb99ee21e5a8f10f7298e7735879687a57dac054c4c67",
+   "historical_sources": [
+    "research/XiClient"
+   ],
+   "contract": "CheckZoneLine sweeps from last frame's committed position to this frame's; zone-in uses a point test.",
+   "disposition": "partial",
+   "evidence": "Walked zone-line outcome rows are matched (crossing place, arrival, Area line; entry lock and timing; no request during an event). The sweep-versus-point mechanism was not traced in the pinned client.",
+   "limits": "Outcome parity only. Fast-crossing and teleport-adjacent cases are unobserved.",
+   "next_existing_work": "kuluu-next-f6s0.31; kuluu-next-dwfc.7",
+   "scorecard_rows": [
+    "zone: Walked zone line: crossing place, arrival position and Area line",
+    "zone: Zone-line entry: movement lock, immediate HUD hide and fade to black; 0x05E sent about 1.2 s after the lock; HUD back and fade in after a refusal",
+    "zone: Zone line entered while an event dialogue is open: no request, no fade, no zoning"
+   ]
+  },
+  {
+   "path": "kuluu-session/src/reactor.rs",
+   "indexed_line": 1225,
+   "line": 1277,
+   "line_sha256": "fe92ab67e6453ddcceb454ce19fc7b5210152d0d1b0615aabf8842b5b9846fb2",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "Zone lines come from z-prefixed DAT triggers with a nonzero destination.",
+   "disposition": "partial",
+   "evidence": "Walked zone-line row matched on the trial server zones used. DAT trigger selection in the pinned client was not traced.",
+   "limits": "Interoperability of the DAT layout is a file-format contract; the destination filter rule is not traced.",
+   "next_existing_work": "kuluu-next-f6s0.31; kuluu-next-dwfc.5",
+   "scorecard_rows": [
+    "zone: Walked zone line: crossing place, arrival position and Area line"
+   ]
+  },
+  {
+   "path": "kuluu-session/src/reactor.rs",
+   "indexed_line": 1366,
+   "line": 1418,
+   "line_sha256": "c6b6aabcccff500e2bf6bc6fcf15590ad7b901339e77f882df72b9943d7b16c7",
+   "historical_sources": [
+    "research/Phoenix"
+   ],
+   "contract": "Navmesh files load from research/Phoenix/navmeshes.",
+   "disposition": "host-only/enhancement",
+   "evidence": "A host path lookup for a Kuluu-only navigation aid; the game client has no navmesh. It makes no reference behavior claim.",
+   "limits": "Attribution of the navmesh data stays with its source.",
+   "next_existing_work": "",
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-session/src/session/mod.rs",
+   "indexed_line": 129,
+   "line": 267,
+   "line_sha256": "da6345b418d7a86db53f1e4bb92b55db39cbb7ca91034f888a133883e312204a",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "The shop has no close packet; the client owns the shop lifetime (opens on s2c 0x03E, accumulates 0x03C pages).",
+   "disposition": "partial",
+   "evidence": "0x03E handler 0x100f8d60 (funcs_016.c) zeroes 0x463 dwords from [0x104e0f48]+0x464c and sets table state +0x57cc=3; 0x03C handler 0x100f8c40 fills rows and sets state 1. docs/shop-transaction-observations.json records no packet on Cancel.",
+   "limits": "The close trigger list in the reference (cancel, zone, distance, event) is observed only for cancel and zone reload.",
+   "next_existing_work": "kuluu-next-tbel.16; kuluu-next-5s9k",
+   "scorecard_rows": [
+    "vendor: Vendor Sell list: first Enter shows the price on the row",
+    "vendor: Vendor: gil and inventory result of one purchase and one sale"
+   ]
+  },
+  {
+   "path": "kuluu-session/src/session/mod.rs",
+   "indexed_line": 885,
+   "line": 1185,
+   "line_sha256": "859f0629c608202ca6b6b89cca5f61ec0b42e34f48599a1122d4d3b18b12647f",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "Standard monster meshes split mob from NPC by s2c 0x00E Flags1.MonsterFlag, as the retail client does.",
+   "disposition": "unresolved caller",
+   "evidence": "0x00E handler 0x1009b550 (P-C1). Neither P-C1 nor this batch traced which flag bit the reference uses to classify the actor kind.",
+   "limits": "No observation separates a flagged NPC from a mob in both clients.",
+   "next_existing_work": "kuluu-next-dwfc.6 (subsequent batch)",
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-session/src/session/mod.rs",
+   "indexed_line": 1022,
+   "line": 1367,
+   "line_sha256": "7cfb8521801ea81fb1d7a3fc01d23e6a409c86aaa9be26b090dec13f15872e7b",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "Zone change closes the shop (GC_ZONE::gcShop).",
+   "disposition": "partial",
+   "evidence": "docs/shop-lifecycle-verification.json (kuluu-next-7m8.33) observed a same-zone reload closing the shop in the reference. The table lives in object [0x104e0f48] with the treasure pool; its zone-change clearer was not located.",
+   "limits": "Observation is at older pin feca21f (game DLL f2245d1c...); revalidate at 4cb22de before use.",
+   "next_existing_work": "kuluu-next-7m8.33",
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-session/src/session/mod.rs",
+   "indexed_line": 1922,
+   "line": 2497,
+   "line_sha256": "0e88cbec817643fef86587f34e096289094ee0543868f6ac827a6fa99aebfa61",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "An empty Wide Scan sName falls back to the zone NPC-name DAT.",
+   "disposition": "unresolved caller",
+   "evidence": "0x0F4 handler 0x100f9650 stores raw entries (P-C2). The list consumer that resolves an empty name is not located.",
+   "limits": "As P-C2.",
+   "next_existing_work": "kuluu-next-8nzq.1",
+   "scorecard_rows": [
+    "menus-level-2: Map > Wide Scan list and dots",
+    "map: Wide Scan: field list, focus and chat visibility",
+    "map: Wide Scan list in a town: rows and order"
+   ]
+  },
+  {
+   "path": "kuluu-session/src/session/mod.rs",
+   "indexed_line": 2643,
+   "line": null,
+   "line_sha256": "47ba6f91a38a9ae95393db918e5e442877d4570bb81b4f0f94cd31b7c3b2b36c",
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "(removed) 0x43 AwaitServerAck pending tag.",
+   "disposition": "stale/drifted",
+   "evidence": "The line moved to the event transport in commit 10f4e718; the indexed text no longer exists in this file. The 0x43 handler is 0x100b63a0 (stub 0x100bc4a7).",
+   "limits": "Covered by the event cohort (dwfc.3).",
+   "next_existing_work": "kuluu-next-dwfc.3",
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-session/src/session/mod.rs",
+   "indexed_line": 3768,
+   "line": null,
+   "line_sha256": "cf51053abbd1d00f88df78a07c7bad5f65ae78daedaf3a3d495cd6ee1b04b261",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "(removed) A sell sends c2s 0x084 and 0x085 together.",
+   "disposition": "stale/drifted",
+   "evidence": "The claim was rewritten in 3530aad0. docs/shop-transaction-observations.json observed the reference sell send 0x084 then 0x085 (pin feca21f, game 30261006_0).",
+   "limits": "Older pin; ordering and spacing need a re-trial at 4cb22de.",
+   "next_existing_work": "kuluu-next-5s9k",
+   "scorecard_rows": [
+    "vendor: Vendor: gil and inventory result of one purchase and one sale",
+    "vendor: Vendor: sell chat line"
+   ]
+  },
+  {
+   "path": "kuluu-session/src/session/mod.rs",
+   "indexed_line": 4333,
+   "line": 5457,
+   "line_sha256": "433fb8529dbd634f85d43de254f37857251e241dcc78acbe2615821e9c28f37d",
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "Event opcode 0x2C motion completion releases the scheduler hold.",
+   "disposition": "partial",
+   "evidence": "0x2C handler 0x100b4c20 (stub 0x100bc3ef), 13-byte instruction. docs/event-motion-ownership-observations.json records release timing for its scenarios.",
+   "limits": "Release condition traced only by width and dispatch; the wait-resume rule is owned by the event cohort.",
+   "next_existing_work": "kuluu-next-dwfc.3; kuluu-next-f6s0.18",
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-session/src/session/mod.rs",
+   "indexed_line": 5360,
+   "line": 6665,
+   "line_sha256": "78d54b278b60a979c4efcf735603e21865eae183f8daf5bca3d549ac354bab94",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "PENDINGNUM (s2c 0x05C) must land before the next event step even while a tag is held.",
+   "disposition": "observed contract",
+   "evidence": "0x05C handler 0x100a00f0 (funcs_011.c, registered at 0x10094560) copies 8 dwords from packet+4 to 0x104899b0 on receipt, with no event-state gate.",
+   "limits": "Static. Write-at-receipt is the contract; ordering against VM steps follows from packet order.",
+   "next_existing_work": "kuluu-next-f6s0.27.13.2",
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-session/src/session/mod.rs",
+   "indexed_line": 5374,
+   "line": 6679,
+   "line_sha256": "0cebe98b7620d1042e1b0bad3db187eef5293cc55f6485b77ad4a2eadb2a92d7",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "PENDINGSTR (s2c 0x05D) fills the four event string slots.",
+   "disposition": "observed contract",
+   "evidence": "0x05D handler 0x100a0110 (funcs_011.c, registered at 0x1009456c) copies four 16-byte strings from packet+0x28 into 0x10489eb8+i*0x100 and 0x10489468+i*0x100.",
+   "limits": "Two tables are written; their readers (0xB4 case 1 and others) are owned by f6s0.27.13.2.",
+   "next_existing_work": "kuluu-next-f6s0.27.13.2",
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-session/src/session/mod.rs",
+   "indexed_line": 6112,
+   "line": 7615,
+   "line_sha256": "58580c93eee688831d2f2747985755c5b3e8690004fb3f8e88d75296c1c116f7",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "s2c 0x028 Battle2: only the first target is read; XIM likewise attaches to primaryTargetId.",
+   "disposition": "partial",
+   "evidence": "0x028 handler 0x1009e400 (registered at 0x100945b7) was located; this batch did not trace its target loop.",
+   "limits": "Multi-target presentation is unobserved here; this is a Kuluu simplification until traced.",
+   "next_existing_work": "kuluu-next-dwfc.6 (subsequent batch)",
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-session/src/session/mod.rs",
+   "indexed_line": 6336,
+   "line": 7857,
+   "line_sha256": "612b02d5da3962e6673601f214db11666b43f8dd04704d5b84d4b8354e2fa51e",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "A miss in 0x028 carries no knockback (XIM).",
+   "disposition": "unresolved caller",
+   "evidence": "The knockback consumer of the 0x028 result fields is not located.",
+   "limits": "No paired observation of a miss with a knockback field.",
+   "next_existing_work": "kuluu-next-dwfc.6 (subsequent batch)",
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-session/src/session/mod.rs",
+   "indexed_line": 7296,
+   "line": 9173,
+   "line_sha256": "eb6dfc79414587a53c4fd692d8235046f4f391685644f481912a7190687b4a78",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "0x03C: the packet ShopIndex is ignored; the row index is ShopItemOffsetIndex plus the row position.",
+   "disposition": "stale/drifted",
+   "evidence": "Contradicted. 0x03C handler 0x100f8c40 (funcs_016.c, via 0x100fc500 at 0x100f89f7) places each 12-byte row from packet+8 by its own ShopIndex byte (row+6) times 0x38. It never reads ShopItemOffsetIndex.",
+   "limits": "LSB sets ShopIndex to the absolute slot, so the trial server shows no difference.",
+   "next_existing_work": "kuluu-next-tbel.16",
+   "scorecard_rows": [
+    "vendor: Vendor Sell list: first Enter shows the price on the row",
+    "vendor: Vendor Sell list: rows shown and dim rows"
+   ]
+  },
+  {
+   "path": "kuluu-session/src/session/mod.rs",
+   "indexed_line": 7353,
+   "line": 9230,
+   "line_sha256": "c4744c07dd785b04ed0336e1367d9a75dd733db26b217384c2bedb1d2dc4f784",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "0x03D Type 0 is an appraisal and 1 is a sale.",
+   "disposition": "partial",
+   "evidence": "The meaning is observed. 0x100f8d20 stores price and item index for any Type. 0x102120b0 (funcs_037.c, via 0x100fc4f0 at 0x10210b83) opens the appraisal for Type 0. For Type != 0 it prints message 0xE8 (Count > 1) or 0xE9. Kuluu drops Type != 0.",
+   "limits": "LSB never sends Type 1; the missing sale line shows only on other servers.",
+   "next_existing_work": "kuluu-next-tbel.16",
+   "scorecard_rows": [
+    "vendor: Vendor Sell list: first Enter shows the price on the row",
+    "vendor: Vendor: sell chat line"
+   ]
+  },
+  {
+   "path": "kuluu-session/src/session/mod.rs",
+   "indexed_line": 7461,
+   "line": null,
+   "line_sha256": "a02e4f6222c157b417d275e0bfe029bafb349cf4b4bf4f1913515993b0bd2f7a",
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "(reworded) An event speaker with no entity shows '???' (0x1D).",
+   "disposition": "stale/drifted",
+   "evidence": "The indexed text is gone; a reworded comment exists near line 9368. 0x1D handler 0x100b2100 (stub 0x100bc377), 3-byte instruction.",
+   "limits": "Speaker fallback text not traced.",
+   "next_existing_work": "kuluu-next-dwfc.3; kuluu-next-f6s0.18",
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-session/src/session/mod.rs",
+   "indexed_line": 8144,
+   "line": 10336,
+   "line_sha256": "800deeb2a2334ce9b3e577de7d2664d90e773cf892b24d053067d14e1b303f67",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "XIM places the exit-door actor at (0, -1, -8) plus a per-model doorOffset.",
+   "disposition": "unresolved caller",
+   "evidence": "Exit-door rows are different (f6s0.24.5). The reference door actor position source is not traced.",
+   "limits": "Kuluu-derived position; Tab reach differs.",
+   "next_existing_work": "kuluu-next-f6s0.24.5",
+   "scorecard_rows": [
+    "mog-house: Exit door: Tab reaches the door from the room centre",
+    "mog-house: Exit door: target name lines and no HP bar"
+   ]
+  },
+  {
+   "path": "kuluu-session/src/session/mod.rs",
+   "indexed_line": 8145,
+   "line": 10337,
+   "line_sha256": "766d84def54bf85de65d45fa2d5663157d2b8ac2a52ce742053e6a54407df583",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "doorOffset source (XIM AssetViewer createMogHouseActors).",
+   "disposition": "unresolved caller",
+   "evidence": "As above.",
+   "limits": "As above.",
+   "next_existing_work": "kuluu-next-f6s0.24.5",
+   "scorecard_rows": [
+    "mog-house: Exit door: Tab reaches the door from the room centre"
+   ]
+  },
+  {
+   "path": "kuluu-session/src/session/mod.rs",
+   "indexed_line": 8146,
+   "line": 10338,
+   "line_sha256": "ce081164dd185c82e8b53aec07e2ea098f3e29f6c6f1924e5ef66c98521e71a2",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "Mog House model ids per XIM ZoneChanger select the doorOffset branch.",
+   "disposition": "unresolved caller",
+   "evidence": "As above.",
+   "limits": "As above.",
+   "next_existing_work": "kuluu-next-f6s0.24.5",
+   "scorecard_rows": [
+    "mog-house: Exit door: Tab reaches the door from the room centre",
+    "mog-house: Exit door: target name lines and no HP bar"
+   ]
+  },
+  {
+   "path": "kuluu-session/src/session/tests.rs",
+   "indexed_line": 563,
+   "line": 710,
+   "line_sha256": "2f630a74482e825108e50ea0b8740675e2860e52e02b656774f271474b73998f",
+   "historical_sources": [
+    "xim-unqualified"
+   ],
+   "contract": "Test: the door offset follows XIM doorOffset.",
+   "disposition": "unresolved caller",
+   "evidence": "Tests the unverified contract above.",
+   "limits": "A test does not establish reference behavior.",
+   "next_existing_work": "kuluu-next-f6s0.24.5",
+   "scorecard_rows": [
+    "mog-house: Exit door: Tab reaches the door from the room centre"
+   ]
+  },
+  {
+   "path": "kuluu-session/src/session/tests.rs",
+   "indexed_line": 3807,
+   "line": 4780,
+   "line_sha256": "3208bd44770648bc6aaa7847d4db07fd272619900b24292d6fd75de6f2848af0",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "Test: a zone change closes the shop.",
+   "disposition": "partial",
+   "evidence": "Same evidence as session/mod.rs 1367 (shop-lifecycle-verification, older pin).",
+   "limits": "As above.",
+   "next_existing_work": "kuluu-next-7m8.33",
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-session/src/session/tests.rs",
+   "indexed_line": 3883,
+   "line": 4856,
+   "line_sha256": "d3ce4822d595150c00f62729319e98c58a81ab2f8744f5b267cf31f16cd022fb",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "Test: 0x03D Type 1 is not an appraisal.",
+   "disposition": "partial",
+   "evidence": "Same evidence as session/mod.rs 9230. The test pins the drop, not the reference sale line.",
+   "limits": "As above.",
+   "next_existing_work": "kuluu-next-tbel.16",
+   "scorecard_rows": [
+    "vendor: Vendor: sell chat line"
+   ]
+  },
+  {
+   "path": "kuluu-session/src/session/tests.rs",
+   "indexed_line": 5280,
+   "line": 6801,
+   "line_sha256": "80bdc492f409af202ed6898e4ae74b68447066b5d7d715e50d8cce817473d9ae",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Test: a miss has no knockback.",
+   "disposition": "unresolved caller",
+   "evidence": "Same as session/mod.rs 7857.",
+   "limits": "As above.",
+   "next_existing_work": "kuluu-next-dwfc.6 (subsequent batch)",
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-session/src/session/treasure.rs",
+   "indexed_line": 198,
+   "line": 396,
+   "line_sha256": "498d7f07d309f8240ba36e98c7d9cb961e7e79efa9ac11e5450c2376f6ef4a5c",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "A 0x0D3 Won verdict with LootUniqueNo == 0 means the local player won.",
+   "disposition": "observed contract",
+   "evidence": "0x0D3 handler 0x100ed0c0 (funcs_015.c): judge switch at 0x100ed1fc; the Won branch picks message 0x83 (YOU_OBTAIN) when packet+4 is zero and 0x12 (OBTAINS_ITEM, with the name) otherwise (0x100ed403..0x100ed415).",
+   "limits": "Static; message text comes from the DAT.",
+   "next_existing_work": "",
+   "scorecard_rows": [
+    "combat: Treasure pool: obtain, requirements and lost lines"
+   ]
+  },
+  {
+   "path": "kuluu-session/src/state.rs",
+   "indexed_line": 493,
+   "line": 538,
+   "line_sha256": "fe24c7a199b2ba5109f879dd3d25d8752fa7ae5310d839b819fae42e2f2fe371",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "The treasure pool clears on zone change (0x0D2 context).",
+   "disposition": "partial",
+   "evidence": "Pool storage is [0x104e0f48]+0x1951c, stride 0x58, owned by 0x0D2 0x100ecc70 and 0x0D3 0x100ed0c0. The zone-change clearer was not located.",
+   "limits": "No paired zone-out with items in the pool.",
+   "next_existing_work": "kuluu-next-f6s0.26",
+   "scorecard_rows": [
+    "combat: Treasure pool lot and pass in a party",
+    "combat: Treasure pool: obtain, requirements and lost lines"
+   ]
+  },
+  {
+   "path": "kuluu-session/src/state.rs",
+   "indexed_line": 874,
+   "line": 1171,
+   "line_sha256": "443c1f0795b1b5f1ca4e992627a0cf92bcce8d7b24caad10c9b2aa4849b3479b",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "Wide Scan empty sName falls back to the zone NPC-name DAT.",
+   "disposition": "unresolved caller",
+   "evidence": "Same as session/mod.rs 2497.",
+   "limits": "As P-C2.",
+   "next_existing_work": "kuluu-next-8nzq.1",
+   "scorecard_rows": [
+    "menus-level-2: Map > Wide Scan list and dots",
+    "map: Wide Scan: field list, focus and chat visibility",
+    "map: Wide Scan list in a town: rows and order"
+   ]
+  },
+  {
+   "path": "kuluu-session/src/state.rs",
+   "indexed_line": 1030,
+   "line": 1334,
+   "line_sha256": "dc73b8b173e129f8f20b2f75b045cf72dc083c77e0c17ec56ea415c0bcdf5aba",
+   "historical_sources": [
+    "research/cexi-docs"
+   ],
+   "contract": "A dialogue entry's 7F 34/35/36 NN code makes the message box dismiss itself after NN seconds, like a key press.",
+   "disposition": "unresolved caller",
+   "evidence": "docs/reference-citation-dialog-items-contracts.json found no binding to a measured advance. docs/event-dialogue-pacing-observations.json has no such code in its cutscene.",
+   "limits": "Needs a dialogue capture that contains the code.",
+   "next_existing_work": "kuluu-next-dwfc.3",
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-session/src/state.rs",
+   "indexed_line": 1094,
+   "line": 1425,
+   "line_sha256": "287fe5739f0eb60dcf49f6a834920bff39fc3cc90ee5f3685c2e94a9fa573298",
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "Event opcode 0x6C TRANSPAR sets actor transparency over time.",
+   "disposition": "partial",
+   "evidence": "Event VM dispatch table 0x100bc960 (dispatcher 0x100bc280, funcs_012.c); each entry is a stub that calls the handler. 0x6C stub 0x100bc5ef calls 0x100b7630: 9-byte instruction that counts actor+0x176 down by elapsed time.",
+   "limits": "Fade curve and render mapping are not observed.",
+   "next_existing_work": "kuluu-next-dwfc.3; kuluu-next-f6s0.18",
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-session/src/state.rs",
+   "indexed_line": 1108,
+   "line": 1439,
+   "line_sha256": "b6547da960e0d2078ef8cb760cae842e6675de573e3486c9e0d4f674a0de0378",
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "Event opcode 0x20 CliEventUcFlag sets the client movement lock.",
+   "disposition": "partial",
+   "evidence": "Event VM dispatch table 0x100bc960 (dispatcher 0x100bc280, funcs_012.c); each entry is a stub that calls the handler. 0x20 stub 0x100bc38f calls 0x100b34c0: 2-byte instruction storing its operand byte at 0x104840c8.",
+   "limits": "The writer is observed; the movement effect is inferred from the predicate below.",
+   "next_existing_work": "kuluu-next-dwfc.3; kuluu-next-f6s0.18",
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-session/src/state.rs",
+   "indexed_line": 1109,
+   "line": 1440,
+   "line_sha256": "75d4809c3f6daa53d741a692a2b5452cd76d1a185d5c3d488d914d6a81748abe",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "CanIMove reads the 0x20 flag.",
+   "disposition": "partial",
+   "evidence": "Self predicate 0x100964f0 returns false when 0x104840c8 is nonzero (0x1009652e). Other readers: 0x10096bd7, 0x10098530. 0x100ae858 also clears the flag.",
+   "limits": "The predicate's role as the movement gate is not trial-confirmed.",
+   "next_existing_work": "kuluu-next-dwfc.3; kuluu-next-f6s0.18",
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-session/src/state.rs",
+   "indexed_line": 1114,
+   "line": 1445,
+   "line_sha256": "efdcfa444118624e427183e355532859c25d7c74f79a546121e5157b9103e18a",
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "Event opcodes 0x67/0x68 HIDE_HUD/SHOW_HUD hide and restore the entire HUD.",
+   "disposition": "partial",
+   "evidence": "0x67 0x100b79c0 (5 bytes, two operands) calls 0x10137c70 on UI objects [0x104e3308]+0x30 and [0x104e330c]+0x30, then sets 0x10489179=1. 0x68 0x100b7a20 (1 byte) passes zeros and clears 0x10489179.",
+   "limits": "'Entire HUD' depends on the operands; only two UI objects are touched directly.",
+   "next_existing_work": "kuluu-next-dwfc.3; kuluu-next-f6s0.18",
+   "scorecard_rows": [
+    "npc: Story cutscene: NPC nameplates hidden, shot dissolve, HUD suppressed at event start, log kept after a choice"
+   ]
+  },
+  {
+   "path": "kuluu-session/src/state.rs",
+   "indexed_line": 1121,
+   "line": 1452,
+   "line_sha256": "5fffb054e317bf8b0a1baa5110b23a2120dffa88cac0adc119a9356c363d4269",
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "Event opcodes 0x77/0x78/0xA9/0xC9 hold the game clock at a given hour, minute and day, or release it to server time.",
+   "disposition": "partial",
+   "evidence": "0x77 0x100b8710 (5 bytes) sets the clock; 0x78 0x100b87b0 (1 byte) and 0xC9 0x100b87e0 (1 byte) call release 0x1018daa0; 0xA9 0x100bab50 (3 bytes).",
+   "limits": "Widths and calls observed; the visible clock effect is not paired.",
+   "next_existing_work": "kuluu-next-dwfc.3; kuluu-next-f6s0.18",
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-session/src/state.rs",
+   "indexed_line": 1143,
+   "line": 1474,
+   "line_sha256": "c18bf98508b305159b51e8b8a1c647b4695da5a4e8e133c7baa7e26fe7a1ec15",
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "Event opcodes 0x2D/0x54 drive the zone scheduler.",
+   "disposition": "partial",
+   "evidence": "0x2D 0x100b4f10 and 0x54 0x100b50f0 are 13-byte instructions. Kuluu opcode_meta size 10 for 0x54 belongs to a different table (0x71 subcase).",
+   "limits": "Scheduler effects not paired.",
+   "next_existing_work": "kuluu-next-dwfc.3; kuluu-next-f6s0.18",
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-session/src/state.rs",
+   "indexed_line": 1159,
+   "line": 1490,
+   "line_sha256": "d971d261df210ba16ce4190f9b6c50973e1596ecda1d9c64b6f3c7121f5e11ac",
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "Event opcode 0x32 MainSpeed sets the actor speed.",
+   "disposition": "observed contract",
+   "evidence": "0x32 0x100b5a10 (3 bytes) reads one operand, converts it to float, multiplies by the constant at [0x1032b378] and stores at actor work +0x168.",
+   "limits": "Static; the constant value is not restated here.",
+   "next_existing_work": "kuluu-next-dwfc.3; kuluu-next-f6s0.18",
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-session/src/state.rs",
+   "indexed_line": 1187,
+   "line": 1530,
+   "line_sha256": "991915c7750cd7b462fb26f48b92ed826527903371687ed552f58a24e0487d60",
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "Event opcode 0xB5 case 0 sets the event actor display name until the event ends.",
+   "disposition": "partial",
+   "evidence": "0xB5 0x100b10f0 (4 bytes). Case 0 resolves a 16-byte work slot through 0x100af960/0x100af970 into 0x1048917c and copies 24 bytes to actor+0x7c via 0x10093430, unless actor+0x210 is nonzero. Kuluu sub_size(0xB5,0)=4 matches.",
+   "limits": "'Until event ends' is not traced. Nonzero cases set vm+0x25a=1 without advancing.",
+   "next_existing_work": "kuluu-next-dwfc.3; kuluu-next-f6s0.18",
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-session/src/state.rs",
+   "indexed_line": 1190,
+   "line": 1533,
+   "line_sha256": "1c61b0a524cf36b7ffb478c3ea775c10bce59e7aa5737888e191db29d5d67adc",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "The 0xB5 name is the event work string, filled from an inline literal or the s2c 0x05D PENDINGSTR table; the nameplate keeps it until the event ends.",
+   "disposition": "partial",
+   "evidence": "The resolver reads actor, zone (0x104899a8; the 0x05C table), 0x10489bb0 or 0x10489b30 work ranges. It does not read the 0x05D table 0x10489eb8 directly.",
+   "limits": "String-slot route is through 0xB4 case 1 (f6s0.27.13.2).",
+   "next_existing_work": "kuluu-next-f6s0.27.13.2",
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-session/src/state.rs",
+   "indexed_line": 1205,
+   "line": 1548,
+   "line_sha256": "8b3064287487d4478aaa6dfa7b6f7b3358e470fe645248edb743530782d16f84",
+   "historical_sources": [
+    "research/XIClient"
+   ],
+   "contract": "The shop table holds 80 rows.",
+   "disposition": "observed contract",
+   "evidence": "0x03E 0x100f8d60 zeroes 0x463 dwords from +0x464c; row stride 0x38; 80*0x38 = 0x1180 = 0x460 dwords plus the trailing words.",
+   "limits": "Static.",
+   "next_existing_work": "kuluu-next-tbel.16",
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-session/src/state.rs",
+   "indexed_line": 1751,
+   "line": 2390,
+   "line_sha256": "afd26f74304867c1b198acff81341a08f0b862a6f11da0a7c421c13c34108122",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "Treasure pool clear on zone change (second site).",
+   "disposition": "partial",
+   "evidence": "As state.rs 538.",
+   "limits": "As above.",
+   "next_existing_work": "kuluu-next-f6s0.26",
+   "scorecard_rows": [
+    "combat: Treasure pool lot and pass in a party"
+   ]
+  },
+  {
+   "path": "kuluu-session/src/state.rs",
+   "indexed_line": 2052,
+   "line": 2778,
+   "line_sha256": "97bffc11f3108f1b594b4c419128b94ad9009aa21b95b6d53bb9326ef7a84bde",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "Self receives no own s2c 0x00D, so self allegiance is materialized from 0x037.",
+   "disposition": "partial",
+   "evidence": "0x037 handler 0x1009d0f0 feeds the own actor (P-C1). P-C1 records 0x00D packet+0x29 to +0x1ff allegiance for remote actors. Self skipping 0x00D is server behavior.",
+   "limits": "BallistaFlg path not traced in this batch.",
+   "next_existing_work": "kuluu-next-dwfc.6 (subsequent batch)",
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-session/src/state.rs",
+   "indexed_line": 3070,
+   "line": 4272,
+   "line_sha256": "c47481603e5979a8d2d8694a40a46a664953f457c6b191314f3d42e26133ab4e",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "Self allegiance comes from 0x037 Flags2.BallistaFlg, the only channel for self.",
+   "disposition": "partial",
+   "evidence": "As above.",
+   "limits": "As above.",
+   "next_existing_work": "kuluu-next-dwfc.6 (subsequent batch)",
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-session/src/state.rs",
+   "indexed_line": 3119,
+   "line": 4337,
+   "line_sha256": "cc44f6ac52d8f8c790574683feb5bf78979dd0f364c2077dc105a65d02caa1a2",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "There is no shop close packet; c2s 0x082 is deprecated and GM-only.",
+   "disposition": "partial",
+   "evidence": "shop-transaction-observations: Enter on Cancel sends no packet. The GM-only status is a server claim.",
+   "limits": "Older pin feca21f.",
+   "next_existing_work": "kuluu-next-7m8.33",
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-session/src/state.rs",
+   "indexed_line": 3388,
+   "line": null,
+   "line_sha256": "b14d18cb743a80711992e0a706065dbfc7fc031e0f8a9c71e9ca5f495617d22a",
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "(removed) MapOpen 0xC8 doc comment.",
+   "disposition": "stale/drifted",
+   "evidence": "Removed in b793a56e. 0xC8 0x100b9370 is recorded in docs/reference-citation-view-native-input-contracts.json.",
+   "limits": "Covered there.",
+   "next_existing_work": "kuluu-next-f6s0.18.40",
+   "scorecard_rows": [
+    "map: Bastok Mines opening event map: zoom, focus, dialogue and side menu"
+   ]
+  },
+  {
+   "path": "kuluu-session/src/state.rs",
+   "indexed_line": 3395,
+   "line": null,
+   "line_sha256": "de1fb4f3e3c7fea1e99ecbbd4c1da51c41f47772b2ddecc174f2405464edec3b",
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "(removed) MapMarkerPlaced 0x8B doc comment.",
+   "disposition": "stale/drifted",
+   "evidence": "Removed in b793a56e. 0x8B 0x100b9490 is recorded in the view-native-input contracts.",
+   "limits": "Covered there.",
+   "next_existing_work": "kuluu-next-f6s0.18.40",
+   "scorecard_rows": [
+    "map: Bastok Mines opening event map: zoom, focus, dialogue and side menu"
+   ]
+  },
+  {
+   "path": "kuluu-session/src/state.rs",
+   "indexed_line": 3404,
+   "line": 4727,
+   "line_sha256": "5c5f6b5a277a42ad8878b0e8ae06e5ff214b9f0c43742bd7ff51380dbf478c10",
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "Event opcode 0x8A CLOSE_MAP closes the event map.",
+   "disposition": "partial",
+   "evidence": "0x8A 0x100b93c0 (stub 0x100bc6df, 1 byte) closes only when an event-map zone request is cached, then clears it. Kuluu closes unconditionally.",
+   "limits": "No paired trial of 0x8A with no cached request.",
+   "next_existing_work": "kuluu-next-f6s0.18.40; kuluu-next-dwfc.3",
+   "scorecard_rows": [
+    "map: Bastok Mines opening event map: zoom, focus, dialogue and side menu"
+   ]
+  },
+  {
+   "path": "kuluu-session/src/state.rs",
+   "indexed_line": 3836,
+   "line": 5245,
+   "line_sha256": "c9acd81dca65f9b652bfda5e229b468c0ab96e2b28d462fde9653ae799d5e418",
+   "historical_sources": [
+    "research/XiEvents"
+   ],
+   "contract": "Event opcode 0x2C SCHEDULOR holds until the motion completes.",
+   "disposition": "partial",
+   "evidence": "As session/mod.rs 5457.",
+   "limits": "As above.",
+   "next_existing_work": "kuluu-next-dwfc.3; kuluu-next-f6s0.18",
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-session/src/state.rs",
+   "indexed_line": 3924,
+   "line": 5350,
+   "line_sha256": "13e7d165075bc46d8cb29c279acd5840abc0971dd018376d6313b64bfee49bf7",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "An untargeted emote sends c2s 0x05D with UniqueNo and ActIndex 0.",
+   "disposition": "unresolved caller",
+   "evidence": "No capture. docs/emote-motion-paired-observations-20261201.json lists untargeted forms as unobserved.",
+   "limits": "Targeted emotes only are matched.",
+   "next_existing_work": "kuluu-next-1yjl.71",
+   "scorecard_rows": [
+    "communication: Targeted emotes (/wave <t>): text names the target and the character turns"
+   ]
+  },
+  {
+   "path": "kuluu-session/src/state.rs",
+   "indexed_line": 4063,
+   "line": 5498,
+   "line_sha256": "efd081907b8fcd6b9441638318cf3072bebaf4184181059a8f5cacbe4925e755",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "c2s 0x082 shop close is deprecated (second site).",
+   "disposition": "partial",
+   "evidence": "As state.rs 4337.",
+   "limits": "As above.",
+   "next_existing_work": "kuluu-next-7m8.33",
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-session/src/state.rs",
+   "indexed_line": 4326,
+   "line": 6023,
+   "line_sha256": "d896f43602225435475f06a7721df4c7eb04293bbde92e479b4b899d33d617f1",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "MogHouseExit Home echoes the 0x00A MyRoomExitBit as exit_bit.",
+   "disposition": "unresolved caller",
+   "evidence": "No 0x05E Mog House exit capture.",
+   "limits": "Zone outcome row only.",
+   "next_existing_work": "kuluu-next-f6s0.24.5",
+   "scorecard_rows": [
+    "mog-house: Exit door: zone to the area entered from"
+   ]
+  },
+  {
+   "path": "kuluu-session/src/state.rs",
+   "indexed_line": 4465,
+   "line": 6164,
+   "line_sha256": "ae4f508d36b6f5c90b4c4e4660cfdabb85d4f9f9ea484738f0f298371c7bf1d1",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Retail labels the fishing mini-game bar from the hook-message FishSize; 0x115 carries no size (XIM FishHppUi).",
+   "disposition": "stale/drifted",
+   "evidence": "Row 'Fishing bite: stamina gauge and direction cue presentation' is different (f6s0.29.3); the reference draws a fish stamina gauge over the actor, not a labelled bar. docs/fishing-contract-audit.json holds the fishing audit.",
+   "limits": "Presentation; size semantics untraced.",
+   "next_existing_work": "kuluu-next-f6s0.29.3; kuluu-next-dwfc.2",
+   "scorecard_rows": [
+    "craft: Fishing bite: stamina gauge and direction cue presentation"
+   ]
+  },
+  {
+   "path": "kuluu-session/tests/bastok_intro_live.rs",
+   "indexed_line": 7,
+   "line": 7,
+   "line_sha256": "0bbb9880ab0e646b3709b05e22c7f65f111a28e216b9205ab31e239d23a461b4",
+   "historical_sources": [
+    "research/cexi-docs"
+   ],
+   "contract": "Live test expects the 7F 34 auto-prompt in the Bastok intro.",
+   "disposition": "unresolved caller",
+   "evidence": "As state.rs 1334.",
+   "limits": "A live test against LSB data does not establish reference timing.",
+   "next_existing_work": "kuluu-next-dwfc.3",
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-session/tests/install_conformance.rs",
+   "indexed_line": 226,
+   "line": 226,
+   "line_sha256": "350840cc7b491dcc9c4aa3f674e44b001902ad9d716a53403353ad6206d9f729",
+   "historical_sources": [
+    "research/xim"
+   ],
+   "contract": "Playable races 1..8 are Hume M..Galka.",
+   "disposition": "observed contract",
+   "evidence": "docs/ancestry-moogle-research-20261202.md (pinned static): rows 0..7 are races 1..8 in Hume M..Galka order.",
+   "limits": "Static.",
+   "next_existing_work": "",
+   "scorecard_rows": []
+  },
+  {
+   "path": "kuluu-session/tests/install_conformance.rs",
+   "indexed_line": 712,
+   "line": 712,
+   "line_sha256": "f5a313945aac1d33074cbc4ba62199393ec33dc7e134d569a853e8b2213a229b",
+   "historical_sources": [
+    "research/XiPackets"
+   ],
+   "contract": "The c2s 0x26 excode_client follows the install ROM inventory, pinned over the bits LSB EXPANSION_DISPLAY names.",
+   "disposition": "partial",
+   "evidence": "As P-C2 build.rs 514: f_10116f30, and the 0x26 builder writes ctx+0x1A1C at +0x84 (0x1011681b).",
+   "limits": "As P-C2.",
+   "next_existing_work": "kuluu-next-f6s0.32.3",
+   "scorecard_rows": []
+  }
+ ],
+ "disposition_counts": {
+  "stale/drifted": 9,
+  "unresolved caller": 14,
+  "partial": 26,
+  "host-only/enhancement": 1,
+  "observed contract": 6
+ },
+ "native_contracts": {
+  "shop": {
+   "0x03E_open": "0x100f8d60 zeroes 0x463 dwords from [0x104e0f48]+0x464c and sets table state +0x57cc=3. Table capacity 80 rows of stride 0x38.",
+   "0x03C_list": "0x100f8c40 loops 12-byte rows from packet+8 (count from the header size). Row placement uses the row's own ShopIndex byte at row+6: price u32 row+0 to +0x464c, item u16 row+4 to +0x4658, u16 row+8 to +0x4652, u16 row+0xA to +0x4654. ShopItemOffsetIndex is not read. State +0x57cc=1. A second handler 0x10212280 maps body byte 2 bit 0 to UI flags.",
+   "0x03D_sell": "0x100f8d20 stores price (packet+4) and item index (packet+8) and sets state 2 for any Type. 0x102120b0: Type 0 opens the appraisal (0x102114f0); Type != 0 prints message 0xE8 (Count at packet+0xC > 1) or 0xE9 with the item from the inventory slot.",
+   "close": "No c2s packet on Cancel (stored capture). Same-zone reload closes the shop (stored capture, older pin)."
+  },
+  "pending": {
+   "0x05C": "0x100a00f0 copies 8 dwords from packet+4 to 0x104899b0 at receipt.",
+   "0x05D": "0x100a0110 copies four 16-byte strings from packet+0x28 to 0x10489eb8+i*0x100 and 0x10489468+i*0x100."
+  },
+  "treasure": {
+   "storage": "[0x104e0f48]+0x1951c, stride 0x58; 0x0D2 0x100ecc70, 0x0D3 0x100ed0c0.",
+   "won_message": "packet+4 zero gives 0x83 (YOU_OBTAIN); nonzero gives 0x12 (OBTAINS_ITEM) with the name."
+  },
+  "event_vm_widths": {
+   "0x1D": 3,
+   "0x20": 2,
+   "0x2C": 13,
+   "0x2D": 13,
+   "0x32": 3,
+   "0x54": 13,
+   "0x67": 5,
+   "0x68": 1,
+   "0x6C": 9,
+   "0x77": 5,
+   "0x78": 1,
+   "0x8A": 1,
+   "0xA9": 3,
+   "0xB5 case 0": 4,
+   "0xC9": 1
+  },
+  "event_vm_effects": {
+   "0x20": "stores its operand byte at 0x104840c8; self predicate 0x100964f0 is false while it is nonzero",
+   "0x32": "operand to float times the constant at [0x1032b378], stored at actor work +0x168",
+   "0x67/0x68": "0x10137c70 on UI objects [0x104e3308]+0x30 and [0x104e330c]+0x30; flag 0x10489179 set/cleared",
+   "0x6C": "counts actor+0x176 down by elapsed time",
+   "0x8A": "closes only when an event-map zone request is cached",
+   "0xB5 case 0": "16-byte work string to actor+0x7c (24-byte copy, NUL at +0x94) unless actor+0x210 is nonzero"
+  }
+ },
+ "comparison": "Wire contracts compare exactly against the pinned handlers: offsets, widths and which field drives placement or branching. Where LSB never exercises a branch (0x03C ShopIndex != offset+i, 0x03D Type 1), the comparison is static and the difference is filed with handler evidence. Event VM widths compare with ffxi-event opcode_meta; effects stay partial until paired. Presentation rows stay with their family Beads.",
+ "architecture": "Shop wire decoding stays in the kuluu-session shop session (decode_shop_list, merge_shop_page, decode_shop_sell; ShopState in state.rs). ShopUiPlugin and ShopPresentationPlugin consume the session snapshot and need no boundary change for tbel.16. Event VM effects belong to ffxi-event and the cutscene owners under dwfc.3 and f6s0.18. Mog House exit door data belongs to the local menu owner under f6s0.24.5. Untargeted emote bytes belong to the emote request builder under 1yjl. No new plugin extraction subtask is needed for this batch.",
+ "beads": {
+  "created": [
+   "kuluu-next-tbel.16",
+   "kuluu-next-1yjl.71"
+  ],
+  "linked": [
+   "kuluu-next-dwfc.3",
+   "kuluu-next-f6s0.18",
+   "kuluu-next-f6s0.18.40",
+   "kuluu-next-f6s0.24.5",
+   "kuluu-next-f6s0.26",
+   "kuluu-next-f6s0.27.13.2",
+   "kuluu-next-f6s0.29.3",
+   "kuluu-next-f6s0.31",
+   "kuluu-next-f6s0.32.3",
+   "kuluu-next-dwfc.2",
+   "kuluu-next-dwfc.5",
+   "kuluu-next-dwfc.7",
+   "kuluu-next-7m8.33",
+   "kuluu-next-5s9k",
+   "kuluu-next-8nzq.1"
+  ]
+ },
+ "scorecard_observations": [
+  {
+   "row": "vendor: Vendor Sell list: first Enter shows the price on the row; vendor: Vendor: sell chat line; vendor: Vendor: gil and inventory result of one purchase and one sale",
+   "concern": "Matched on LSB only. The 0x03C row placement and the 0x03D Type 1 sale line differ from the pinned handlers (tbel.16). A server that sends ShopIndex != offset+i or Type 1 would show different rows or no sale line. The status is right for the trial server, but the scenario should name LSB."
+  },
+  {
+   "row": "mog-house: Exit door: zone to the area entered from",
+   "concern": "Matched for the zone outcome only. The c2s 0x05E exit_bit field was never compared with a reference capture (f6s0.24.5)."
+  },
+  {
+   "row": "mog-house: Exit door: target name lines and no HP bar",
+   "concern": "Status different is correct. Kuluu still carries the XIM name 'Door: To Town' with an XIM citation, which the row's reference observation contradicts."
+  },
+  {
+   "row": "communication: Targeted emotes (/wave <t>)",
+   "concern": "No row covers untargeted emotes or their c2s 0x05D bytes (1yjl.71)."
+  }
+ ],
+ "evidence_sha256": {
+  "docs/shop-transaction-observations.json": "c14ba9e18ea85dab0c128fc8e69c98a402d9ff48129fd357b75ef8a51d3ab6ad",
+  "docs/shop-lifecycle-verification.json": "fb94c8d15038bc4a03f5a7ddad1b02f747e005c7fab2f662ee2dad39ca96ae2c",
+  "docs/reference-citation-view-native-input-contracts.json": "a963424644e134e4986e87358385124a8bba9e16aa6ee1b936940e5116f6bbbf",
+  "docs/reference-citation-dialog-items-contracts.json": "b5681e02789135ab429ee4366343a67033fbfbb29aadb09fbf59e1391ab70079",
+  "docs/event-dialogue-pacing-observations.json": "7d6f35206562a0093f751a191103587d391b0b3a15f3eb68b91ecb5e639d3432",
+  "docs/event-motion-ownership-observations.json": "bc3a0d33e3810f3a30706a782f1648676daa7edf8ba01a315e9e9db2d4222ea2",
+  "docs/ancestry-moogle-research-20261202.md": "e0a2788b5262242cc1d0b2332736dffe46c7343ff53f8ddcd49e2fa164d2778a",
+  "docs/emote-motion-paired-observations-20261201.json": "b47ec651e14e73213f1f336a258d5ba8314980f8f71157e4ae170b80827a855d",
+  "docs/fishing-contract-audit.json": "a0ede0577529ce987da3a50b1c39e334114d54ff08254f53e44e67d63e665ae2",
+  "docs/reference-citation-protocol-lobby-contracts.json": "b692de9596f0dad87db5ef1848f65fdd3177772bb11bd520c93c4e8f70b4667b",
+  "docs/reference-citation-protocol-decode-contracts.json": "2ff78c9330ccf7ff18f4bc76beddd6952090ed0aeb23180fffaa1e7b01b90dbb",
+  "docs/parity-scorecard.json": "dfd249bbabfa0f49a352e5f41b79b97cc4bd5cb51dc1c36901c27a3821074fd5"
+ },
+ "coverage_exit": "All 56 indexed citations in the eight files have a disposition, a current line hash or removal record, and an owner where work remains. With P-C1 (32) and P-C2 (39), 127 of 156 dwfc.6 citations are audited. kuluu-snapshot/src/lib.rs (29) remains. dwfc.6 stays open.",
+ "priority": "tbel.16 first: it is a wire reaction a retail-shaped server would expose. Record messages 0xE8/0xE9 from the DAT and inject a reordered 0x03C page and a 0x03D Type 1 before editing. Then the Mog House exit 0x05E capture (f6s0.24.5) and the untargeted emote capture (1yjl.71).",
+ "subsequent_batch": "P-C4: kuluu-snapshot/src/lib.rs (29 citations). Also trace statically the 0x028 target loop and knockback consumer, the 0x00E MonsterFlag classifier, the 0x037 BallistaFlg self-allegiance path, and the treasure-pool and shop clearers on zone change.",
+ "resource_use": "Desk only. No client, server or trial account lease. Static reads of generated/all funcs_011/012/015/016/037 and the stored handler map."
+}
