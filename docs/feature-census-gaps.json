@@ -10560,7 +10560,8 @@
     "kuluu_state": "partial: misc.rs field; kuluu-render combat_popup not joined with Effects matrix",
     "provider": "reachable",
     "client_contract": "A per-message-id table marks damage messages eligible. For those, the log line is suppressed in Screen mode and the popup in Log mode. 0x100ade80 first suppresses when its actor test 0x100e49d0 fires (inference: relation filter), so the two settings combine as AND (static).",
-    "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
+    "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
+    "survey_2026_12_01_h17_correction": "survey-485f-h17 (static, pin 4cb22de1): 0x100e49d0 tests the s2c 0x0B4 chat-filter words, not the Effects relation rows. Effects (option 0x92) gates only particles, actor self effects and 0x038 hov1; popups and log lines are gated by chat filters then Damage Display (option 0x13) via table 0x1035dae0. Agrees with w9 live result. Decision table in kuluu-next-vxne.26/9.1/4.2 comments."
    },
    "scorecard_rows": [
     "config: Config > Misc.: On-screen damage display Log/Both/Screen choice",
