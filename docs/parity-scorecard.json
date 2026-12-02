@@ -22718,6 +22718,16 @@
    "reason": "Reference sends (0,0,0) unmoved and 0.2 after one tap. Kuluu sends the absolute caster position in the offset field.",
    "identity": "november",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Misc. Damage Display Screen hides own battle lines in the log (hare, You->monster ON)",
+   "status": "different",
+   "bead": "kuluu-next-vxne.9.1",
+   "evidence": "docs/config-effects-scope-damage-matrix-paired-observations-20261202.json case B cell D2",
+   "reason_class": "needs-fix",
+   "reason": "Reference with Damage Display Screen shows popups and no battle lines; Kuluu shows popups and lines. The Damage Display field has no consumer.",
+   "identity": "november"
   }
  ]
 }
