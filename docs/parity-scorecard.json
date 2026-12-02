@@ -20989,7 +20989,7 @@
    "bead": "kuluu-next-vxne.23.1",
    "evidence": "docs/survey-485f-w7-targeting-paired-observations-20261201.json case target_expressions",
    "reason_class": "needs-fix",
-   "reason": "Reference model brightness pulses for an <stnpc> cursor target ON and is flat OFF; Kuluu shows no pulse for the <stpc> self cursor in either state.",
+   "reason": "Reference model brightness pulses for an <stnpc> cursor target ON and is flat OFF; Kuluu shows no pulse for the <stpc> self cursor in either state. 2026-12-01 survey-e1c4-xk: with the option OFF (verified by the underline) the reference <stnpc> target body still alternated brightness across 6 frames, so the OFF half is contested and needs a clean frame comparison. Kuluu stores Switch::TargetEffects but has no render consumer. Status stays different: Kuluu has no pulse ON.",
    "identity": "november"
   },
   {
@@ -21698,6 +21698,26 @@
    "evidence": "docs/survey-485f-w25-harvest-festival-observations-20261201.json case D ; ref 4cb22de1 game 30261102_0 baseline, Kuluu a626c108 baseline menu, lock server xi-survey with harvest-festival-2005-settings, Southern San d'Oria, chars Surveyfour/Surveyfoun, 2026-12-01 survey-485f-w25; frames artifacts/survey-485f/w25/pairs",
    "reason_class": "needs-fix",
    "reason": "The reference refuses both commands with a mode 123 line and changes nothing. Kuluu equips normally under Costume and prints no refusal for /item. Reference behaviour with a client rule, so it must be matched.",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "/groundtargetst ground cursor for /ma \"Geo-Regen\" <st>",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.37.5",
+   "evidence": "artifacts/survey-e1c4-xk/ (summary.json, ref/, kul/kul.log); 2026-12-01 survey-e1c4-xk pair sv3, reference pin 4cb22de, game 30261102_0, baseline, xi-trial, Beaucedine Glacier GEO 99 fixture. ref/ ground cursor frames at /groundtargetst 1 and 100",
+   "reason_class": "needs-fix",
+   "reason": "Reference opens a ground-target cursor for /ma \"Geo-Regen\" <st> at /groundtargetst 1 and 100. Kuluu shows no ground cursor and sends no packet. Needs-fix: reference feature absent. The effect of the increment on cursor movement was not reproduced; the move binding is unresolved.",
+   "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "/attack <t> while engaged and bare /attack: 0x01A categories",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.19.3",
+   "evidence": "artifacts/survey-e1c4-xk/ (summary.json, ref/, kul/kul.log); 2026-12-01 survey-e1c4-xk pair sv3, reference pin 4cb22de, game 30261102_0, baseline, xi-trial, Beaucedine Glacier GEO 99 fixture. reference packet_out hook log and Kuluu map_packet opcode=26 trace",
+   "reason_class": "needs-fix",
+   "reason": "Reference 0x01A: /attack <t> not engaged sends category 0x02; /attack <t> while engaged sends 0x0F (switch) on the same target; bare /attack while engaged sends 0x04 (disengage) and status goes to 0. Kuluu sends 0x02 in all three cases (slash_commands.rs resolves the current target and calls Engage). Needs-fix: wrong action category.",
    "identity": "november"
   }
  ]
