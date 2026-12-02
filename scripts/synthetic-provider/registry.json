@@ -14566,6 +14566,14 @@
       "fixture_group": "trial-instance-content",
       "fixture_kind": "not-yet-producible",
       "reason": "The pinned image (LSB 73e01519) has no aman_trove script, no Mars or Venus Orb item enum and no Trove text ids in the Horlais Peak, Waughroon Shrine or Balga's Dais IDs.lua. An overlay alone cannot start it; it needs a derived image on a newer LSB tree."
+    },
+    {
+      "scenario": "Valentine's Day: town decorations and Valentione NPCs appear when the server spawns them",
+      "family": "content",
+      "owner_bead": "kuluu-next-f6s0.27.1",
+      "fixture_group": "seasonal-event-provider",
+      "fixture_kind": "not-yet-producible",
+      "route": "GM staging under server:lock on xi-survey: !exec GetNPCByID(17719826):setStatus(xi.status.NORMAL) in zone 230, view from -150,-2,60, then restore DISAPPEAR. Needs no overlay; the seasonal gate is the per-NPC 0x00E spawn (docs/survey-485f-h6-seasonal-gate-research-20261201.json)."
     }
   ]
 }
