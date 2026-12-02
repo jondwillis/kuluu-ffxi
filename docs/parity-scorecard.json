@@ -23236,6 +23236,45 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference: One 0x0D8 after change, none after unchanged reopen. Kuluu: Absent. Kuluu ignores s2c 0x0AD and has no tabula picker; this is a missing feature, not an intended difference."
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Chat Filters: Linkshell line visibility in OFF/ON/Hold on the receiving client",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.20",
+   "evidence": "docs/chat-filters-damage-matrix-paired-observations-20261202.json (A-linkshell)",
+   "reason": "Both clients print the other client's linkshell line in every state; Kuluu pre-e36c3ff0 binary cycles OFF/ON/Hold, a separate row",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Chat Filters: party-member and monster-on-party battle lines hide with Attacks by party and Damage taken by party ON",
+   "status": "different",
+   "bead": "kuluu-next-fljh",
+   "evidence": "docs/chat-filters-damage-matrix-paired-observations-20261202.json (B-party-rows)",
+   "reason_class": "needs-fix",
+   "reason": "Reference hides the lines; Kuluu shows them (battle rows are not applied or sent in the tested binary) Kuluu binary fe313e89 predates 664d67ce (1yjl.65) and e36c3ff0 (1yjl.64); re-trial after those land in a survey build.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Chat Filters: other-player battle lines hide with Attacks by others and Attacks evaded by others ON (Kuluu observer)",
+   "status": "different",
+   "bead": "kuluu-next-fljh",
+   "evidence": "docs/chat-filters-damage-matrix-paired-observations-20261202.json (B-others-kuluu-observer)",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu shows the other client's hit lines and the monster's lines with rows ON; reference hides them (w36) Kuluu binary fe313e89 predates 664d67ce (1yjl.65) and e36c3ff0 (1yjl.64); re-trial after those land in a survey build.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Effects Party->monster ON with All effects OFF: hit sparks on the observer",
+   "status": "different",
+   "bead": "kuluu-next-vxne.4.7",
+   "evidence": "docs/chat-filters-damage-matrix-paired-observations-20261202.json (D-T5)",
+   "reason_class": "needs-fix",
+   "reason": "Single lit trial: Kuluu draws a spark burst when the monster hits the party member; reference showed none in 16 sampled frames; popups present on both; provisional until a denser capture Provisional single trial; vxne.4.7 requires a dense confirm capture first.",
+   "identity": "november"
   }
  ]
 }
