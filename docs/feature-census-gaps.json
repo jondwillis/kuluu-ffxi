@@ -1045,7 +1045,9 @@
    "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): Clipping Plane option 0x3e range 0-25, default 25. Its listener sets scale (v+25)*0.02, and one reader scales zone fog near and far. Class a. The slider needs Enter first to enter edit mode, then Left/Right step it live and Enter/Esc commit; w20 probably skipped Enter. Recipe: xi-trial, West Ronfaure -400,-17.03,-214, heading 0. Misc. 2 > Clipping: Enter, Left x25, Enter. Expect far trees between the trunks to vanish, as in the stored 2026-11-20 reference; Right x25 restores. The halving above env distance 500 is an inference.",
    "triage": {
     "static_pass_h20": "survey-485f-h20 2026-12-01 [recipe, trial, cost 2]: Lease a trial char; !zone 100 then !pos -400 -17.03 -214 (West Ronfaure, heading 0, tree line ahead). Config > Misc. 2 > Clipping Plane: Enter (enter slider edit), Left x25, Enter. Capture before/after; observable: distant trees and terrain cull nearer. Character Models half covered by gap 466 recipe. Evidence: Existing row 'config: Config > Misc. 2: Clipping Plane slider; Config > Misc.: Character Models Displayed slider' (different, vxne.6) covers the control only, not the renderer effect. Control port: no config getter, so record slider position by key count; Config list remembers last page.",
-    "static_pass_h27": "2026-12-02 survey-485f-h27: recipe in artifacts/survey-485f/h27/spec.md. Reference config values and the model counter can be read through the control-port lua action (xi.memory); helper Bead kuluu-next-1tch. The crowd case can be staged on xi-trial with a !mobhere ring in zone 100 or with the Lower Jeuno NPC view, so it needs no lock server. Source-derived and unobserved."
+    "static_pass_h27": "2026-12-02 survey-485f-h27: recipe in artifacts/survey-485f/h27/spec.md. Reference config values and the model counter can be read through the control-port lua action (xi.memory); helper Bead kuluu-next-1tch. The crowd case can be staged on xi-trial with a !mobhere ring in zone 100 or with the Lower Jeuno NPC view, so it needs no lock server. Source-derived and unobserved.",
+    "fixture_group": "config-world-visuals",
+    "provider": "xi-trial"
    }
   },
   {
@@ -4455,7 +4457,9 @@
    "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): Shared camera integrator: yaw 0.0279244 rad/tick, eye rise 0.1066667/tick. Reference pitch is already stored (docs/screen-edge-implementation-20261127.json fresh_normal_observation, +-0.21333/frame at 2 ticks), so the pitch rate needs only a Kuluu eye-unit capture. Focus-return resume is class a and needs a pointer adapter or a CGEvent warp with foreground focus. Hold the right edge, focus out 2 s, focus in without moving, read yaw 2 s, then move 1 px and read again.",
    "triage": {
     "static_pass_h20": "survey-485f-h20 2026-12-01 [alias, trial, cost 2]: Partial alias. Remaining: Kuluu eye-unit pitch capture only. Focus-return case needs a pointer; reference control port has no pointer command (would need CUA/host pointer). Evidence: Matched row covers ON/OFF behavior.",
-    "static_pass_h27": "2026-12-02 survey-485f-h27: recipe in artifacts/survey-485f/h27/spec.md. Reference config values and the model counter can be read through the control-port lua action (xi.memory); helper Bead kuluu-next-1tch. The crowd case can be staged on xi-trial with a !mobhere ring in zone 100 or with the Lower Jeuno NPC view, so it needs no lock server. Source-derived and unobserved."
+    "static_pass_h27": "2026-12-02 survey-485f-h27: recipe in artifacts/survey-485f/h27/spec.md. Reference config values and the model counter can be read through the control-port lua action (xi.memory); helper Bead kuluu-next-1tch. The crowd case can be staged on xi-trial with a !mobhere ring in zone 100 or with the Lower Jeuno NPC view, so it needs no lock server. Source-derived and unobserved.",
+    "fixture_group": "mouse-pointer",
+    "provider": "client-local"
    },
    "observation_2026_12_02": "za static: docs/screen-edge-panning-research-20261202.md (eye-height top/bottom, corners, inversion-independent, focus resume predicted); pointer-drive recipe via CGEvent and --focus on kuluu-next-vxne.33 | survey-e1c4-zu (35f25869, docs/screen-edge-config-memory-reference-observations-20261202.json): pitch rates, focus-return resume and Compact 2/Type 2 not observed on the Mac mini (no Accessibility permission for synthetic pointer events); follow-up kuluu-next-vxne.33 holds the resume path"
   },
@@ -15830,7 +15834,7 @@
    "owner_bead": "kuluu-next-f6s0.24",
    "priority": 3,
    "confidence": "medium",
-   "state": "partial: 2026-12-02 survey-e1c4 (zz59 782a2a5e): furniture confirmed on existing row (db1t); host zone-out and logout expel a Kuluu visitor to beside Fulchia, but the reference visitor side is not observed, so no paired row yet",
+   "state": "scored 2026-12-02",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "yes: two leased accounts; Open Mog via Mog House menu.",
@@ -15846,9 +15850,12 @@
     "discovered": "2026-12-02 survey-e1c4 (zz57)"
    },
    "scorecard_rows": [
-    "mog-house: Visitor in another player's Open Mog sees the owner's placed furniture"
+    "mog-house: Visitor in another player's Open Mog sees the owner's placed furniture",
+    "mog-house: Kuluu host leaves through the door: a reference visitor is expelled to beside Fulchia with only the area line",
+    "mog-house: Kuluu host types /logout in the Mog House: a reference visitor is expelled to beside Fulchia and the host leaves the party",
+    "mog-house: Reference host leaves through the door: a Kuluu visitor is expelled to beside Fulchia with only the area line"
    ],
-   "observation_2026_12_02": "2026-12-02 survey-e1c4: docs/mog-house-visitor-furniture-host-exit-paired-observations-20261202.json run A only (reference host, Kuluu visitor); run B (Kuluu host, reference visitor) time-boxed out under load 12-17."
+   "observation_2026_12_02": "2026-12-02 survey-e1c4: docs/mog-house-visitor-furniture-host-exit-paired-observations-20261202.json run A only (reference host, Kuluu visitor); run B (Kuluu host, reference visitor) time-boxed out under load 12-17. | 2026-12-02 survey-e1c4: docs/mog-house-host-exit-run-b-paired-observations-20261202.json (zz62 fd02f392): door exit both directions and Kuluu-host /logout matched. Reference-host /logout chat text on a Kuluu visitor not captured; zz59 X2 already saw the expulsion."
   },
   {
    "family": "world-render",

@@ -24626,6 +24626,30 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference updates volume and pan every frame during the walk; Kuluu mixes the SE once at request time."
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Kuluu host leaves through the door: a reference visitor is expelled to beside Fulchia with only the area line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24",
+   "evidence": "docs/mog-house-host-exit-run-b-paired-observations-20261202.json (zz62 fd02f392)",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Kuluu host types /logout in the Mog House: a reference visitor is expelled to beside Fulchia and the host leaves the party",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24",
+   "evidence": "docs/mog-house-host-exit-run-b-paired-observations-20261202.json (zz62 fd02f392)",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Reference host leaves through the door: a Kuluu visitor is expelled to beside Fulchia with only the area line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.24",
+   "evidence": "docs/mog-house-host-exit-run-b-paired-observations-20261202.json (zz62 fd02f392)",
+   "identity": "november"
   }
  ]
 }
