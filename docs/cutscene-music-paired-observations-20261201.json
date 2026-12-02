@@ -1,0 +1,264 @@
+{
+ "schema": "kuluu.cutscene-music-paired-observations/1",
+ "date": "2026-12-01",
+ "actor": "survey-485f-w18",
+ "census_gap": "Cutscene and event music changes",
+ "owner_bead": "kuluu-next-zm81",
+ "host": "MacBookPro.lan (Darwin 27.0.1)",
+ "identities": {
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "root": "/Volumes/Kuluu/src/xi-ref-audio",
+   "local_changes": "silent-sound-diagnostics.patch (2d842690) + silent-sound-volume-log.patch (8a543464)",
+   "app_sha256": "30aaa6257530725e83e6e207b60d704a28255c8ba61519e3e75f1f7f25d94815",
+   "game": "30261102_0 (build/game-installs/30261102_0)",
+   "profile": "run-reference.py --reference-profile baseline --silent-audio (null sink), FFXI_SOUND_LOG=1, 1280x720",
+   "control_port": 54418,
+   "character": "Surveyref (char 9, GM 5)"
+  },
+  "kuluu": {
+   "binary": "target/debug/kuluu",
+   "sha256": "a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08",
+   "repo_head": "857b77c7 at write time; binary built earlier (not rebuilt)",
+   "settings": "run-client.py --sound --menu-profile baseline --graphics-profile saved, private empty HOME, audio.json master 0.0 (no Kuluu null sink exists; music transitions still log), RUST_LOG info for kuluu_session/audio/kuluu_render, kuluu_session::event_dialog=debug from the cs17c run on",
+   "character": "Surveynat (char 10, GM 5)",
+   "agent_socket": "FFXI_AGENT_LISTEN used for chat; key-drive Enter"
+  },
+  "server": "xi-trial (local LSB), GM !zone and !cs on leased characters only",
+  "volume_unit": "hundredths of dB (reference sound log)"
+ },
+ "inputs": {
+  "zone": "!zone <id> on both clients, wait for in-zone and the town song",
+  "event": "!cs <csid> sent to reference then Kuluu (50-60 ms apart)",
+  "dialog": "Enter every 2.5 s: reference while player status 4 or any menu is open, Kuluu while a cutscene session is open",
+  "polling": "reference state() every 0.5 s (player.status, menu); Kuluu session log lines",
+  "drivers": "artifacts/survey-485f/w18/drv.py, summ.py; marks cs*.marks.jsonl"
+ },
+ "event_start_definition": "reference: first poll with player status 4 after the send; Kuluu: 'cutscene session opened' log line. Command latency differs (reference 1.2-5 s, Kuluu 0.3-4 s after the send), so times are relative to each client's own event start.",
+ "cases": {
+  "northern_san_doria_cs70": {
+   "zone": 231,
+   "csid": 70,
+   "expected_ops": "0x5C 126 at start, 0x5C 107 before EXECEND (static, survey-485f-h18)",
+   "reference": {
+    "trial": "cs70b",
+    "event_start_epoch": 1796187934.207,
+    "song_126_open": 1796187945.648,
+    "song_126_rel_s": 11.44,
+    "last_dialog_close_rel_s": 28.51,
+    "event_end_status0_rel_s": 33.47,
+    "song_107_restore_open_rel_s": 33.97,
+    "dialog_menu_opens": 4,
+    "tracks": [
+     107,
+     126,
+     107
+    ]
+   },
+   "kuluu": {
+    "trial_complete": "cs70 (first run)",
+    "event_open_epoch": 1796185992.076,
+    "song_126_rel_s": 2.32,
+    "song_107_restore_rel_s": 20.91,
+    "session_closed_rel_s": 20.93,
+    "tracks": [
+     107,
+     126,
+     107
+    ],
+    "trial_stuck": "cs70b: opened 1796187933.846, 126 at +2.22 s, then 'armed the MOVE hold ... hold_secs=179.82'; still open 70 s later, no restore (kuluu-next-x9qz)"
+   },
+   "note": "In the first cs70 run the reference Enter rule used status 4 only and the reference stopped advancing its dialogs; that reference half is incomplete (126 opened 20.9 s after status 4, no restore observed in 31 s)."
+  },
+  "port_san_doria_cs22": {
+   "zone": 232,
+   "csid": 22,
+   "reference": {
+    "trial": "cs22b",
+    "event_start_epoch": 1796186727.397,
+    "song_107_fade_stop_rel_s": 4.48,
+    "song_126_open_rel_s": 4.63,
+    "dialog_menu_close_rel_s": [
+     11.9,
+     17.8,
+     20.7,
+     23.6
+    ],
+    "event_end_status0_rel_s": 27.51,
+    "song_107_restore_play_rel_s": 27.84,
+    "tracks": [
+     107,
+     126,
+     107
+    ]
+   },
+   "kuluu": {
+    "trial": "cs22b",
+    "event_open_epoch": 1796186726.826,
+    "song_126_rel_s": 3.14,
+    "song_107_restore_rel_s": 27.27,
+    "session_closed_rel_s": 27.29,
+    "last_enter_to_restore_s": 0.55,
+    "tracks": [
+     107,
+     126,
+     107
+    ]
+   },
+   "kuluu_stuck_first_attempt": "cs22 (first run): 126 at +3.1 s then no dialog, no restore for 100+ s; ended only by !zone (exit=ZoneChanged). Reference in that run finished its event (status 4 at +0 s, 126 +8.3 s, never restored in 55 s because only status-4 Enters were sent)."
+  },
+  "port_san_doria_cs17": {
+   "zone": 232,
+   "csid": 17,
+   "reference": {
+    "trial": "cs17b",
+    "event_start_epoch": 1796186821.306,
+    "song_126_open_rel_s": 2.76,
+    "fade_0x5D": {
+     "ramp_down_start_rel_s": 32.42,
+     "ramp_down_end_rel_s": 34.15,
+     "ramp_down_s": 1.73,
+     "from_to_hundredths_dB": [
+      -652,
+      -10000
+     ],
+     "silent_s": 1.26,
+     "ramp_up_s": 1.02,
+     "ramp_up_to_hundredths_dB": -4595,
+     "stop_rel_s": 36.43,
+     "song_159_play_rel_s": 36.68,
+     "song_159_volume": -643
+    },
+    "last_dialog_close_rel_s": 53.06,
+    "event_end_status0_rel_s": 64.72,
+    "song_107_restore_play_rel_s": 65.22,
+    "dialog_menu_opens": 8,
+    "tracks": [
+     107,
+     126,
+     159,
+     107
+    ]
+   },
+   "kuluu": [
+    {
+     "trial": "cs17b",
+     "event_open_epoch": 1796186820.735,
+     "song_126_rel_s": 3.89,
+     "song_159_rel_s": 39.13,
+     "song_107_restore_rel_s": 65.98,
+     "session_closed_rel_s": 65.98,
+     "last_enter_to_restore_s": 2.27
+    },
+    {
+     "trial": "cs17c (debug log)",
+     "event_open_epoch": 1796187730.788,
+     "song_126_rel_s": 3.89,
+     "music_volume_0x5D_logged_rel_s": 36.55,
+     "music_volume_0x5D": {
+      "volume": 0,
+      "fade_frames": 100
+     },
+     "song_159_rel_s": 38.67,
+     "gap_0x5D_to_159_s": 2.11,
+     "song_107_restore_rel_s": 65.89,
+     "session_closed_rel_s": 65.91,
+     "move_holds_s": [
+      3.35,
+      2.44,
+      2.24,
+      6.35,
+      2.6,
+      5.21,
+      1.4,
+      0.68,
+      6.05
+     ]
+    }
+   ],
+   "reference_cs17c": {
+    "event_start_epoch": 1796187731.641,
+    "song_126_open_rel_s": 4.96,
+    "song_159_open_rel_s": 38.91,
+    "event_end_status0_rel_s": 67.23,
+    "song_107_restore_open_rel_s": 67.49,
+    "last_dialog_close_rel_s": 55.16
+   },
+   "kuluu_stuck_first_attempt": "cs17 (first run): 126 at +3.9 s, then no dialog or 159 for 60+ s, screenshot kd/cs17-stuck.png (gate guards, no dialog bar); reference showed a Ceraulian dialog line."
+  },
+  "lower_jeuno_cs33": {
+   "zone": 245,
+   "csid": 33,
+   "zone_track_at_start": 239,
+   "reference": {
+    "trial": "cs33",
+    "event_start_epoch": 1796187032.478,
+    "song_127_open_rel_s": 15.81,
+    "last_dialog_close_rel_s": 49.0,
+    "event_end_status0_rel_s": 55.02,
+    "song_110_restore_open_rel_s": 55.53,
+    "tracks": [
+     239,
+     127,
+     110
+    ]
+   },
+   "kuluu": {
+    "trial": "cs33",
+    "event_open_epoch": 1796187031.57,
+    "song_127_rel_s": 12.72,
+    "song_110_restore_rel_s": 49.0,
+    "session_closed_rel_s": 49.04,
+    "last_enter_to_restore_s": 2.1,
+    "tracks": [
+     239,
+     127,
+     110
+    ]
+   },
+   "note": "Both clients restore track 110 (slot restore value), not the zone-start 239."
+  }
+ },
+ "cases_kuluu_cutscene_stuck_move_hold": {
+  "case": "kuluu_cutscene_stuck_move_hold",
+  "runs_stuck": [
+   "cs70b",
+   "cs22 first",
+   "cs17 first"
+  ],
+  "runs_ok": [
+   "cs70 first",
+   "cs22b",
+   "cs17b",
+   "cs17c",
+   "cs33"
+  ],
+  "cause_logged": "cs70b only: 'armed the MOVE hold from the session's own entity positions server_id=17723443 speed=13 hold_secs=179.82'",
+  "bead": "kuluu-next-x9qz"
+ },
+ "music_volume_fade_0x5d": {
+  "case": "music_volume_fade_0x5d",
+  "reference_cs17b_sound_log": "126 ramps -652 to -10000 over 1.73 s, silent 1.26 s, rises to -4595 over 1.02 s, stop, 159 plays at -643 (4.26 s after the fade began)",
+  "kuluu_cs17c_log": "0x5D volume=0 fade_frames=100 then 0x5C 159 2.11 s later; no ramp event in the log; source applies slot gain at once (not measured audibly: no Kuluu volume log)",
+  "bead": "kuluu-next-4srj"
+ },
+ "end_state": "After each completed event both clients play the zone town song (107 in 231/232, 110 in 245). Reference needs a zone change to leave 126 only when the event was left unfinished (cs22 first, cs70 first, cs17 first reference halves).",
+ "fixture": {
+  "before": "artifacts/survey-485f/w18/fixture-before.txt",
+  "restored": "char 9 zone 100 -432/-50.237/368 rot 8 prev 107; char 10 zone 234 0/-0.01/0 rot 192 prev230; verified equal except playtime/logout stamps (fixture-after-full.txt); both sessions cleared; gmlevel 5 unchanged",
+  "bd_remember": "w18-fixture-survey-485f-w18-surveyref-char9-zone100"
+ },
+ "not_observed": [
+  "Reference timing of cs70 song onset versus first dialog (single complete run, 11.4 s after status 4)",
+  "Kuluu audible gain ramp (no volume log)",
+  "Lower Jeuno cs104 end-of-event restore policy",
+  "Kuluu dialog close times (no log line)",
+  "day/night variants",
+  "reference run of stuck-first cs22/cs17 with correct Enter rule beyond cs22b/cs17b/cs17c"
+ ],
+ "artifacts": "artifacts/survey-485f/w18/ (cs*.marks.jsonl, ref/launch.log, kd/client*.log, excerpts/, drv.py, summ.py, screenshots)",
+ "excerpts": {
+  "kuluu": "artifacts/survey-485f/w18/excerpts/kuluu-event-music.log",
+  "reference": "artifacts/survey-485f/w18/excerpts/ref-music-opens.txt"
+ }
+}
