@@ -1,0 +1,253 @@
+{
+ "actor": "survey-485f-w42",
+ "date": "2026-12-02",
+ "beads": [
+  "kuluu-next-lg9.18",
+  "kuluu-next-lg9.18.1",
+  "kuluu-next-f6s0.37",
+  "kuluu-next-f6s0.37.6",
+  "kuluu-next-f6s0.37.10"
+ ],
+ "identity": {
+  "host": "MacBookPro.lan Darwin (main desktop in Mission Control view; screen not usable for OS pointer capture)",
+  "game": "30261102_0",
+  "reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "reference_app": "build/reference-november, launcher baseline profile (FX off, fps_divisor 2, ui_aspect off, empty override dirs, live_verified false), manifest build/reference-november/build/milestone-evidence/launches/baseline-0oih30pf/runtime/reference-profile.json",
+  "reference_settings": "windowed.reg has 0034=1 and no 0021 entry, so the game default 0021=0 (software pointer path) applies; the effective value was not read back from the running process (no getter without native FFI)",
+  "kuluu_binary": "target/idx-survey-w35/debug/kuluu sha256 98ed9689efdbc2cb2661e12a5a7ea490ac09cfe69ed44b28733badca0c4af5cc (main fe313e89), scripts/run-client.py isolated minimal-ui 30 FPS, capture 2560x1440 logical 1280x720",
+  "commits_since_fe313e89_touching_scenario": "kuluu-render/src/sub_target.rs and target_cursor.rs (TypedAttack arm only, 44411c0a); 6b30b6e2 key-drive rumble; chat filter commits (e36c3ff0, 664d67ce). None changes pointer drawing or the ground target increment.",
+  "chars": "Surveytwor charid 11 (reference, USER/b), Surveytwon charid 12 (Kuluu), pair lease sv2ref1114/sv2nat1114",
+  "fixture": "gmlevel already 5 on both chars. Reference char: !changejob GEO 99, !addspell 798 (spell row already present), !zone 100. Kuluu char: !changejob GEO 99, !addspell 798. Restored: chars rows via UPDATE (scripts/fixture_restore_sql.py) and char_stats hp/mp/mjob single-column UPDATEs on charid 11. Dumps before/after: chars, char_jobs, char_spells, char_stats, char_skills, char_unlocks, char_look, char_profile identical. char_effects/char_recast timestamps and accounts_sessions row 1009 (stale after the Kuluu window close) differ. USER/b/cnf.dat 0x2BC restored to 5.",
+  "pointer_input_route": "Reference: SDL3 motion/button/wheel events pushed into the owned window through the control port Lua host (artifacts/survey-485f/w42/ptr.py); frames from the internal backbuffer capture (game_screenshot), which holds the game sprite but not the OS cursor. Kuluu: key-drive {cursor},{button},{motion},{screenshot}. No CUA tool available and the shared desktop showed Mission Control plus a foreign crash dialog, so no OS pointer or OS cursor layer was captured on either client.",
+  "keys": "Reference keys via control port (numpad- opens main menu, scrolllock hide windows). Kuluu key-drive cannot name ScrollLock (resolve() lacks it), so P5 was not driven on Kuluu."
+ },
+ "cases": [
+  {
+   "id": "P1",
+   "title": "Idle world pointer, 30 s still",
+   "inputs": "Pointer moved to open wall/ground, then no input for 30 s; also over own character",
+   "reference_result": "Small brown arrow with a trailing animated square at the point plus ~15 px; identical at 0 s and 30 s (no auto-hide). Over own character the white ring arrow (anc_m2) appears.",
+   "kuluu_result": "No in-frame pointer at any time (0 s, 30 s, over self). OS cursor icon by code only: Default arrow.",
+   "frames": [
+    "artifacts/survey-485f/w42/ref/p1-crop.png",
+    "artifacts/survey-485f/w42/ref/p1-a.png",
+    "artifacts/survey-485f/w42/kuluu/p1-t0.png",
+    "artifacts/survey-485f/w42/kuluu/p1-t30.png"
+   ],
+   "suggested_status": "different",
+   "suggested_reason_class": "needs-fix",
+   "reasoning": "No sprite in Kuluu; existing row Game pointer sprite over world and actors."
+  },
+  {
+   "id": "P2",
+   "title": "Actor hover ring",
+   "inputs": "Pointer over own character, then off it. A distant NPC was not reachable on screen; own character used (ref observed earlier: same sprite for NPCs)",
+   "reference_result": "Ring arrow over self, plain arrow off.",
+   "kuluu_result": "No sprite either way.",
+   "frames": [
+    "artifacts/survey-485f/w42/ref/p2-crop.png",
+    "artifacts/survey-485f/w42/ref/p2-on-self.png",
+    "artifacts/survey-485f/w42/kuluu/p2-on-self.png"
+   ],
+   "suggested_status": "different",
+   "suggested_reason_class": "needs-fix",
+   "reasoning": "NPC hover itself not repeated; docs/pointer-hover-observations.md covers NPCs."
+  },
+  {
+   "id": "P3",
+   "title": "Menu hover then keyboard",
+   "inputs": "Main menu open, hover Synthesis, press Down, move 5 px",
+   "reference_result": "Hover: ring arrow below the item and focus moves to the hovered row. After Down: sprite gone, focus on next row. After 5 px motion: ring arrow returns on the row under the pointer.",
+   "kuluu_result": "Hover moves focus to the same row; Down moves focus; no sprite in any frame, so hide-on-keyboard has nothing to hide.",
+   "frames": [
+    "artifacts/survey-485f/w42/ref/p3-crop.png",
+    "artifacts/survey-485f/w42/kuluu/p34-strip.png"
+   ],
+   "suggested_status": "different",
+   "suggested_reason_class": "needs-fix",
+   "reasoning": "Information (focus follow) matches; pointer graphic missing."
+  },
+  {
+   "id": "P4",
+   "title": "Snap glide to focused menu item",
+   "inputs": "Click Items, then right-click away to close; 6 reference frames over about 1 s",
+   "reference_result": "After the close the sprite is mid-screen, then glides across over successive frames to the focused Items row and ends as a ring arrow on it. After opening Items the sprite jumped to the first list row.",
+   "kuluu_result": "No pointer; menu focus returns to Items with no pointer motion.",
+   "frames": [
+    "artifacts/survey-485f/w42/ref/p4-strip.png",
+    "artifacts/survey-485f/w42/ref/p4-open.png",
+    "artifacts/survey-485f/w42/kuluu/p34-strip.png"
+   ],
+   "suggested_status": "different",
+   "suggested_reason_class": "needs-fix",
+   "reasoning": ""
+  },
+  {
+   "id": "P5",
+   "title": "Hide Windows (Scroll Lock)",
+   "inputs": "Move, Scroll Lock, move twice, Scroll Lock, no motion, move",
+   "reference_result": "Reference: HUD windows hidden and sprite hidden even while moving; after the second toggle the sprite stays hidden until the next motion, then returns as a ring arrow.",
+   "kuluu_result": "Not driven: key-drive cannot name ScrollLock. By code ToggleHud hides the HUD only.",
+   "frames": [
+    "artifacts/survey-485f/w42/ref/p5-strip.png",
+    "artifacts/survey-485f/w42/ref/p5-full.png",
+    "artifacts/survey-485f/w42/kuluu/p567-strip.png"
+   ],
+   "suggested_status": "missing",
+   "suggested_reason_class": "needs-fix",
+   "reasoning": "Reference side observed; Kuluu side unobserved (delivery gap). Answers research question 1: Scroll Lock hides windows and pointer."
+  },
+  {
+   "id": "P6",
+   "title": "Right camera drag",
+   "inputs": "Right button down, motion 40 px steps for about 1 s",
+   "reference_result": "Camera swings. A blue-tinted rotated arrow (kaipage) points along the drag direction and stays visible.",
+   "kuluu_result": "Camera swings (chase_yaw changed). No sprite. Cursor lock/hide during the drag could not be seen by the internal capture.",
+   "frames": [
+    "artifacts/survey-485f/w42/ref/p6-crop.png",
+    "artifacts/survey-485f/w42/ref/p6-crop2.png",
+    "artifacts/survey-485f/w42/ref/p6-strip.png",
+    "artifacts/survey-485f/w42/kuluu/p6-mid.png"
+   ],
+   "suggested_status": "different",
+   "suggested_reason_class": "needs-fix",
+   "reasoning": ""
+  },
+  {
+   "id": "P7",
+   "title": "Left drag",
+   "inputs": "Left button down 1.2 s still, then motion upward",
+   "reference_result": "Reference: blue-tinted rotated arrow pointing up, visible after the countdown. The injected left drag swung the camera; character pose was not recorded.",
+   "kuluu_result": "Character pose changed (x 71.6 to 78.1) and camera swung: Kuluu walks on left drag. No sprite.",
+   "frames": [
+    "artifacts/survey-485f/w42/ref/p7-crop.png",
+    "artifacts/survey-485f/w42/ref/p7-crop2.png",
+    "artifacts/survey-485f/w42/kuluu/p567-strip.png"
+   ],
+   "suggested_status": "different",
+   "suggested_reason_class": "needs-fix",
+   "reasoning": "Walk versus camera behaviour on the reference left drag is a separate open question (Type 1 mouse walking row)."
+  },
+  {
+   "id": "P8",
+   "title": "Scroll-bar drag",
+   "inputs": "Items list: press on the scroll grip and drag down",
+   "reference_result": "Pointer becomes a small up/down double arrow on the grip (anc_scro).",
+   "kuluu_result": "Not run (no sprite exists in any state).",
+   "frames": [
+    "artifacts/survey-485f/w42/ref/p8-crop.png"
+   ],
+   "suggested_status": "missing",
+   "suggested_reason_class": "needs-fix",
+   "reasoning": ""
+  },
+  {
+   "id": "P9",
+   "title": "Item drag",
+   "inputs": "Dragged an item row out of the Items list, with and without Manual sort",
+   "reference_result": "No drag icon: plain arrow, item stays; Manual only raised a Sort items? prompt (answered No). Item drag needs Trade or Equipment windows; not reached.",
+   "kuluu_result": "Not run.",
+   "frames": [
+    "artifacts/survey-485f/w42/ref/p9-crop.png",
+    "artifacts/survey-485f/w42/ref/p9-manual-drag.png"
+   ],
+   "suggested_status": "missing",
+   "suggested_reason_class": "undecided",
+   "reasoning": "Unobserved: needs a trade partner or equipment drag."
+  },
+  {
+   "id": "P10",
+   "title": "Focus loss",
+   "inputs": "Not run",
+   "reference_result": "Not observable: launches are unfocused and injected events cannot change app focus; no CUA tool.",
+   "kuluu_result": "Not run.",
+   "frames": [],
+   "suggested_status": "missing",
+   "suggested_reason_class": "undecided",
+   "reasoning": ""
+  },
+  {
+   "id": "P11",
+   "title": "Pointer at the character lobby (research question 7)",
+   "inputs": "Lobby menu, pointer motion and hover over Delete Character",
+   "reference_result": "Sprite draws at the lobby: plain arrow on motion, ring arrow over a menu row.",
+   "kuluu_result": "Not run (Kuluu launcher screens use the OS cursor).",
+   "frames": [
+    "artifacts/survey-485f/w42/ref/p11-crop2.png"
+   ],
+   "suggested_status": "different",
+   "suggested_reason_class": "needs-fix",
+   "reasoning": ""
+  },
+  {
+   "id": "OS-arrow",
+   "title": "OS arrow over the window, and hide-on-keyboard of the OS arrow",
+   "inputs": "none",
+   "reference_result": "Not observable: internal capture omits the OS cursor and the desktop was unusable. Registry 0021 had no entry (default 0).",
+   "kuluu_result": "Not observable by capture; code sets Default/Pointer/Grabbing.",
+   "frames": [],
+   "suggested_status": "missing",
+   "suggested_reason_class": "undecided",
+   "reasoning": "Left open for a session with a usable desktop and CUA."
+  },
+  {
+   "id": "gts-7",
+   "title": "/groundtargetst while the sub-target cursor is open",
+   "inputs": "Kuluu: /ma \"Geo-Regen\" <st>, Ctrl+Up, then typed /groundtargetst 20 + Enter",
+   "reference_result": "Earlier session: rejected with text 123 'You cannot perform that action on the selected sub-target.', cursor stays (not repeated).",
+   "kuluu_result": "Typed text did not run the command: input_mode went sub_target to menu (a Chat command menu opened), increment stayed 37 (verified by bare command), no rejection line, cursor dismissed.",
+   "frames": [
+    "artifacts/survey-485f/w42/kuluu/s7-open.png",
+    "artifacts/survey-485f/w42/kuluu/s7-after.png",
+    "artifacts/survey-485f/w42/kuluu/s7-bare-c.png"
+   ],
+   "suggested_status": "different",
+   "suggested_reason_class": "needs-fix",
+   "reasoning": "Both clients leave the increment unchanged; feedback differs (message 123 and cursor stays versus no message and menu opens)."
+  },
+  {
+   "id": "gts-12",
+   "title": "Terrain slope snap",
+   "inputs": "Reference: Ctrl+Up held in West Ronfaure with zoomed and pitched camera",
+   "reference_result": "Marker (large blue ring) legible when moved ahead of the character in the default camera frame (frame s12-b, ring at top edge crossing the platform edge); in the pitched top-down frames the marker was not visible. The spot was a flat platform, so no slope was crossed. Not scored.",
+   "kuluu_result": "No ground cursor (earlier observation; s7-open shows only the sub-target arrow).",
+   "frames": [
+    "artifacts/survey-485f/w42/ref/s12-b.png",
+    "artifacts/survey-485f/w42/ref/s12-strip.png",
+    "artifacts/survey-485f/w42/kuluu/s7-open.png"
+   ],
+   "suggested_status": "missing",
+   "suggested_reason_class": "needs-fix",
+   "reasoning": "Branch left open: need a real slope zone position."
+  },
+  {
+   "id": "gts-13",
+   "title": "Increment persists across clean logout and relaunch",
+   "inputs": "Reference: set 37 (was 5), main menu Log Out, read cnf.dat, Back to exit, relaunch, bare command. Kuluu: set 37, window close, relaunch, bare command",
+   "reference_result": "cnf.dat 0x2BC was 5 before, 37 after the logout. Process exited cleanly (no hang). After relaunch bare command printed 37. Restored to 5 afterwards (same route).",
+   "kuluu_result": "After relaunch bare command printed 10. Exit was by window close, not menu logout.",
+   "frames": [
+    "artifacts/survey-485f/w42/ref/s13-menu2c.png",
+    "artifacts/survey-485f/w42/ref/s13-menu3c.png",
+    "artifacts/survey-485f/w42/kuluu/s13-chat.png",
+    "artifacts/survey-485f/w42/kuluu/s13-relaunch-c.png"
+   ],
+   "suggested_status": "different",
+   "suggested_reason_class": "needs-fix",
+   "reasoning": "Bead kuluu-next-f6s0.37.10."
+  }
+ ],
+ "not_observed": [
+  "OS arrow visibility on both clients",
+  "P10 focus loss",
+  "P9 item drag icon",
+  "P8 and P9 on Kuluu",
+  "P5 on Kuluu",
+  "gts-12 real slope",
+  "NPC hover (own character used)",
+  "effective 0021 readback from the running reference"
+ ],
+ "deviations": [
+  "Reference first launch pid 11974 exited through the lobby Back button; no forced exit. Kuluu ended by key-drive close; the leased account 1009 kept a stale accounts_sessions row, and the relaunch stopped at character select until Enter."
+ ]
+}
