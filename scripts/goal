@@ -89,6 +89,9 @@ fi
 # only the sync; the session reports it at start and resolves it before it builds.
 python3 scripts/hub_push.py --sync >&2 || echo "hub sync did not complete; continuing on the local main" >&2
 
+# Remove a local server stack whose holder is gone. Without such a stack this does nothing.
+python3 scripts/synthetic_provider.py local lock reap >&2 || true
+
 # The session lease names this shell as its launcher. On this machine, lease.py drops the lease
 # once the shell exits, even after a crash. The short TTL, renewed while the shell runs, ends the
 # lease within an hour when this machine leaves the network. backlog_hygiene.py treats claims by a

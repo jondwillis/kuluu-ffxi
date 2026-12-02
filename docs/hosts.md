@@ -54,6 +54,9 @@ The mini serves these on its Tailscale address `100.83.177.9`. They are not reac
   A relay started before the lock ports existed serves only 58xxx. Restart it when no client uses the lobby:
   `launchctl kickstart -k gui/$(id -u)/com.kuluu.trial-relay`. Until then, `trial_relay.py --only lock` can run beside it.
   `synthetic_provider.py` lock commands run their Docker steps on the mini; on other hosts they forward over ssh.
+- **Local server:** a host other than the mini can start a short-lived copy of the lock server on loopback ports 57xxx.
+  `python3 scripts/synthetic_provider.py local lock acquire` starts it and `local lock release` removes it.
+  The mini stays the primary. See [the synthetic provider](synthetic-provider.md#local-server) for when to use it and what it costs.
 - **Docker context:** `xi-trial` reaches the trial containers from either host, for example
   `docker --context xi-trial exec -i xi-trial-database-1 ...`. On the MacBook it connects over SSH.
 - **Git setup:** run these once in each clone. The pre-push hook scans every push, including a plain `git push`.

@@ -51,6 +51,42 @@ Docker steps need the OrbStack host that runs `xi-trial`. When `docker inspect x
 The relay `scripts/trial_relay.py` forwards loopback 59431, 59430, 59001, and 59002 to the lock server. Launchers keep `--server 127.0.0.1`.
 Waits use `scripts/wait_for.py --timeout SECONDS --pid PID`. Beads with label `lock-bundle` share one acquisition; `scripts/next_batch.py` lists them with their members. Members are children or Beads the bundle links with a `tracks` dependency.
 
+## Local server
+
+A host that does not run the shared servers can start its own copy of the lock server for one hold.
+The Mac mini stays the primary: use `lock acquire` there first. Start a local server only when `server:lock` is held or queued,
+this host has a free paired slot, and the trial needs lock-server work. Hold it for one bundle and release it.
+
+Put the word `local` before any command. It selects Compose project `xi-local`, staging root `~/kuluu-local-server`
+and the host lease `local-server`. One local server runs per host; a second acquire fails at once and does not queue.
+
+| Command | Effect |
+| --- | --- |
+| `local lock acquire [--ttl 2h] [--note <bead>] [--settings <id>]` | Take the host lease. Start OrbStack when it is stopped. Copy the lock server's baseline and TLS pair from the mini, restore the baseline, start the stack, and probe login. A failed start removes everything and frees the lease. |
+| `local lock release [--force]` | Remove the containers, the network, the database volume and the staging root, then free the lease. Stop OrbStack when acquire started it and no other container runs. |
+| `local lock reap` | Remove a stack whose lease is gone, because its holder died or its time ended. `scripts/goal` runs it at launch. |
+| `local lock status` | Show the leases, the stack state and whether staged files exist. |
+| `local creds`, `local place`, `local sql`, `local inject-command`, `local shim` | The same commands on the local stack. |
+
+- Ports are on loopback only, so no relay is needed: auth 57431, data and map UDP 57430, view 57001, search 57002, database 34509.
+  Launch with `--server-ports 57431,57430,57001` for the reference and `--server-ports 57431,57430,57001,57002` for Kuluu.
+- The baseline is the mini's lock baseline, so the accounts are the same private `xs` copies. A shared account lease is not needed.
+  The mini needs a recorded baseline (`lock baseline`) before a local acquire can copy it.
+- The image digests equal the lock server's. Record `local server` and the host with the evidence, beside the synthetic label when it applies.
+- Acquire refuses to start on the host that runs `xi-trial`, with less than 5 GiB of free disk, or under the memory floor of the Docker VM.
+- Two things stay on the host as a cache: the images and the mesh volumes `kuluu-local_navmeshes` and `kuluu-local_ximeshes` (768 MB).
+  The first acquire on a host copies the meshes through Docker context `xi-trial`. Remove them with `docker volume rm` when the host retires.
+- Renew a long hold with `python3 scripts/lease.py renew local-server`. After the lease ends, any `local lock reap` removes the stack.
+- The host capacity gate does not count the stack as client units. Its map server shows in the load and memory readings.
+
+Measured on the MacBook (M1 Max, OrbStack with 1 CPU and 16 GiB), 2026-12-02, image `3177d4f6`:
+
+- Acquire took 39 s with OrbStack stopped and the meshes cached. The first acquire, with the mesh copy, took 78 s. Release took 5 s.
+- The idle map server used 36% to 62% of one core and 2.65 GiB; the whole stack used about 2.9 GiB.
+- Kuluu `target/debug/kuluu` (main at f5187829 plus other sessions' uncommitted work) logged in as `xssv3nat1114`, character Surveythrn,
+  with the pinned certificate and entered zone 103. `/shutdown` ended the client. The reference client was not run against it.
+- After release no `xi-local` container, network or volume remained, and OrbStack was stopped again.
+
 ## Settings overlays
 
 A `settings-overlay` fixture sets scalar LSB settings through `XI_<FILE>_<KEY>` variables on the map service. The stack already uses this for `XI_LOGIN_VER_LOCK`.

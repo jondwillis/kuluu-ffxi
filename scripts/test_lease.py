@@ -180,10 +180,10 @@ class SharedStoreTest(unittest.TestCase):
                 {n for n, l in local.items() if l.get("mirror")}, set(shared))
 
     def test_resources_split_by_kind(self):
-        for resource in ["build:idx-pool-1", "reference-port:54300", "account:a", "weather", "session:x"]:
+        for resource in ["build:idx-pool-1", "reference-port:54300", "local-server", "account:a", "weather", "session:x"]:
             self.assertEqual(self.run_lease("acquire", resource, "--owner", "one")[0], 0)
         local, mirrored, shared = self.stores()
-        self.assertEqual(local, {"build:idx-pool-1", "reference-port:54300"})
+        self.assertEqual(local, {"build:idx-pool-1", "reference-port:54300", "local-server"})
         self.assertEqual(shared, {"account:a", "weather", "session:x"})
         self.assertEqual(mirrored, shared)
 

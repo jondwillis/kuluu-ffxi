@@ -97,6 +97,9 @@ Record fixture changes in Beads memories. The registry holds identities only.
   - Members are bundle children, or Beads linked with `bd dep add <bundle> <member> -t tracks`. A `tracks` link keeps the member's parent and does not block.
   - A worker whose scenario needs server time attaches it to a matching bundle instead of waiting for the lock.
     `scripts/next_batch.py` lists them.
+  - A host that does not run the shared servers can start a local copy: `python3 scripts/synthetic_provider.py local lock acquire`.
+    Use it only when `server:lock` is held or queued and this host has a free paired slot. Hold it for one bundle.
+    `local lock release` removes it. [The synthetic provider](../../../docs/synthetic-provider.md#local-server) gives the ports and limits.
 - Build directories: reuse a suitable target with its `build:<path>` lease. Allocate an auxiliary target when concurrent runs need isolation.
   Never rebuild a target directory while a client runs from it. Launch with `scripts/run-client.py --executable`.
   `scripts/cargo.py` queues compilations in per-host slots: two by default, `KULUU_BUILD_SLOTS` elsewhere. A `build slots:` line means the build is waiting.
