@@ -15240,13 +15240,15 @@
    "owner_bead": "kuluu-next-dwfc.4.3",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-485f-w50): Flurry rg16/rg17/rgl4/rgl6 0x0C core glow does not drift to amber in Kuluu; different/needs-fix on dwfc.4.3. | Earlier: open",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-485f-h65 (FX-C1)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "world-render: Spell effect particles: Flurry core colour drift (op 0x0C) and dial rings"
+   ]
   },
   {
    "family": "world-render",
@@ -15257,13 +15259,16 @@
    "owner_bead": "kuluu-next-dwfc.4.4",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-485f-w50): Cure kr10 0x29-0x2B bubble path is tighter and lower in Kuluu; different/needs-fix on dwfc.4.4. Cure aura row re-trialled as different. | Earlier: open",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-485f-h65 (FX-C1)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "world-render: Spell effect particles: Cure bubble path under sine oscillation (kr10 ops 0x29 to 0x2B)",
+    "world-render: Spell casting animation and aura: white magic (Cure)"
+   ]
   },
   {
    "family": "world-render",
@@ -15274,13 +15279,15 @@
    "owner_bead": "kuluu-next-dwfc.4.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: 2026-12-02 (survey-485f-w50): Curaga jus1 (0x44) central flare missing in Kuluu, different/needs-fix on dwfc.4.5. Parent-death burst not isolated. | Earlier: open",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-485f-h65 (FX-C1)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "world-render: Spell effect particles: Curaga central burst and child generators (jus1 op 0x44)"
+   ]
   },
   {
    "family": "world-render",
@@ -15291,13 +15298,16 @@
    "owner_bead": "kuluu-next-dwfc.4.6",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: 2026-12-02 (survey-485f-w50): Blink g000-g003 (0x27) and Stoneskin g003-g005 (0x28) sequence and timing match; colour differs. Scroll motion not judged from stills. | Earlier: open",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-485f-h65 (FX-C1)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "world-render: Spell effect particles: Blink swirl ribbons and rings (UV scroll op 0x27)",
+    "world-render: Spell effect particles: Stoneskin rock slabs and swirl (UV scroll op 0x28)"
+   ]
   },
   {
    "family": "world-render",
@@ -15308,13 +15318,15 @@
    "owner_bead": "kuluu-next-fk50.42",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-485f-w50): Ice Spikes g001 0x26 swirl along velocity matched within tolerance. | Earlier: open",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-485f-h65 (FX-C1)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "world-render: Spell effect particles: Ice Spikes crystal swirl along velocity (op 0x26)"
+   ]
   },
   {
    "confidence": "exists",
@@ -15407,13 +15419,18 @@
    "owner_bead": "kuluu-next-dwfc.4.7",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: 2026-12-02 (survey-485f-w50): 0x17 Poison flames and Cure haze colour differ (dwfc.4.7); Haste pk00 0x0B matched. 0x1A not isolated. Dusk tint on additive particles found. | Earlier: open",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-485f-h66 (FX-C2)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "world-render: Spell effect particles: Poison magenta flames and smoke on the target (op 0x17)",
+    "world-render: Spell effect particles: Cure violet haze colour and emphasis",
+    "world-render: Spell effect particles: Haste tilted beam spread and disc (ops 0x07, 0x0B)",
+    "world-render: Spell effect particles: additive particle colour at dusk (Vana 16:05)"
+   ]
   },
   {
    "family": "world-render",
@@ -15441,13 +15458,16 @@
    "owner_bead": "kuluu-next-dwfc.4.9",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: 2026-12-02 (survey-485f-w50): hi14 crit flash different (star core missing, dwfc.4.9); mob hit on player matched. Player normal hit hit1 g010 not captured in Kuluu (every hit was a crit). | Earlier: open",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-485f-h66 (FX-C2)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "combat: Melee critical hit flash on the target (hi14 g140): crossed hoops, streaks and star core",
+    "combat: Mob melee hit spark on the player: core flash, red-orange burst, magenta smoke"
+   ]
   },
   {
    "family": "world-render",
@@ -15558,13 +15578,15 @@
    "owner_bead": "kuluu-next-dwfc.4.9",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: 2026-12-02 (survey-485f-w50): 0x1E tails (Ice Spikes g001, Haste shb1) match; no 0x2D element isolated. | Earlier: open",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-485f-h67 (FX-C3)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "world-render: Spell effect particles: dampened tails under op 0x1E (Ice Spikes g001, Haste shb1)"
+   ]
   },
   {
    "family": "combat",
@@ -15776,13 +15798,15 @@
    "owner_bead": "kuluu-next-dwfc.5.4",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "partial: 2026-12-02 (survey-485f-w50): Haste shb0-shb2 0x07 tilted spread matched within tolerance. 0x06 base radius not isolated. | Earlier: open",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-485f-h69 (FM-C2)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "world-render: Spell effect particles: Haste tilted beam spread and disc (ops 0x07, 0x0B)"
+   ]
   },
   {
    "family": "world-render",
@@ -15793,13 +15817,16 @@
    "owner_bead": "kuluu-next-dwfc.5.7",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "scored 2026-12-02 (survey-485f-w50): Shell (0x4F) and Blaze Spikes g001/g006 (0x4F) fill one point at a time in Kuluu against many points in the reference; different/needs-fix on dwfc.5.7. | Earlier: open",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local",
     "discovered": "2026-12-02 survey-485f-h69 (FM-C2)"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "world-render: Spell effect particles: Shell magic circles from a spawn point list (op 0x4F)",
+    "world-render: Spell effect particles: Blaze Spikes flames from a spawn point list (op 0x4F)"
+   ]
   },
   {
    "family": "world-render",

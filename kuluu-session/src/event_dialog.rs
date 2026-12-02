@@ -2743,6 +2743,15 @@ fn place_articles(text: String, params: &[i32], items: &ItemWording) -> String {
             .and_then(|id| Some((items.article(id)?, items.log_name(id)?)));
         let item = format!(" {{{MARKER_ITEM}:{index}}}");
         if let (Some((article, _)), Some(tail)) = (worded, rest.strip_prefix(item.as_str())) {
+            // A capitalise flag before the slot applies to the article
+            // ("A drover's belt", zone 100 entry 8329; kuluu-next-yxn4.62).
+            let article = match out.strip_suffix(CAPITALIZE_OPEN) {
+                Some(before) => {
+                    out.truncate(before.len());
+                    capitalize_first(article)
+                }
+                None => article.to_string(),
+            };
             out.push_str(&format!("{article} {{{MARKER_ITEM_LOG}:{index}}}"));
             rest = tail;
         }
@@ -5647,6 +5656,23 @@ pub(crate) mod tests {
             .map(|s| s.text.as_str())
             .collect();
         assert_eq!(item, ["adventurer coupon"]);
+    }
+
+    /// The Mog Cowboy prize row (zone 100 entry 8329) starts with a capital
+    /// article in the reference: "A drover's belt (10 brands)."
+    #[test]
+    fn a_capitalise_flag_before_the_article_slot_capitalises_the_article() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        let items = ItemWording::new(Some(Arc::new(root)));
+        let row = "{Capitalize}{ItemArticle:6} {Item:6} ({Num:7} brands).";
+        let params = [0, 0, 0, 0, 0, 0, 15919, 10];
+        assert_eq!(
+            substitute_entity_names(row.to_string(), &params, &items),
+            "A drover's belt ({Num:7} brands)."
+        );
     }
 
     /// The Attohwa Chasm excavation lines (zone 7 entries 7232 and 7236) as

@@ -1,0 +1,222 @@
+{
+ "date": "2026-12-02",
+ "worker": "survey-485f-w50",
+ "scope": "Effects-particle census gaps from the effects and formats citation audits: gaps 601-605, 611-614, 620, 632-635 (owners kuluu-next-dwfc.4.x, dwfc.5.x, fk50.42). Paired self-cast spells and melee in La Theine Plateau, dense frame capture in both clients.",
+ "identities": {
+  "host": "MacBookPro.lan (M1 Max); server xi-trial",
+  "game": "30261102_0 (build/game-installs/30261102_0)",
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 (no local changes)",
+  "reference_profile": "launcher baseline profile build/reference-november/build/milestone-evidence/launches/baseline-m373t23k/runtime/reference-profile.json: empty overrides, 0 texture replacements, no DAT overrides, audio no-device; render target 640x360 drawn at 1280x720 (Metal); control port 54501",
+  "kuluu": "target/idx-survey-w35/debug/kuluu built at main fe313e89, sha256 98ed9689efdbc2cb2661e12a5a7ea490ac09cfe69ed44b28733badca0c4af5cc; scripts/run-client.py minimal-ui (Reference Minimum, 30 FPS, UI Scale 1.0), isolated settings; key-drive port 55501; frames 2560x1440",
+  "pair": "Surveytwor char 11 / acc 1008 (reference) and Surveytwon char 12 / acc 1009 (Kuluu), La Theine Plateau zone 102",
+  "capture": "about 10 fps intended; measured reference about 0.18-0.2 s per frame, Kuluu about 0.153 s per frame. Pair sheets put reference tiles on top and Kuluu tiles below a red separator; Kuluu crops scaled to match player size.",
+  "camera_note": "Kuluu chase camera distance is fixed at 4.0 with no distance control, so the Kuluu player is smaller in frame than in the reference. Crops compensate; fine particle size judgements carry this uncertainty."
+ },
+ "scenario": "Self-cast spells in daytime La Theine (Vana 06:01-08:02): Cure, Cure II, Curaga, Shell, Blaze Spikes, Ice Spikes, Blink, Stoneskin, Haste, Flurry. Melee with CRITHITRATE 100 on Mad Sheep (Kuluu, reference) and Rock Eater (reference); Poison cast on a sheep in both clients. Stoneskin and Blink recast at Vana 16:05. Generator and op attribution comes from artifacts/survey-485f/w50/tools/genops.json (fid = 0xAF0 + animation id) read from the game DATs.",
+ "fixture": {
+  "staging": "Dumped chars 11 and 12 with scripts/trial-staging/dump.sh; raised gmlevel by single-column UPDATE; spells, jobs and items given by GM commands on the leased characters only.",
+  "restore": "Child tables (char_effects, char_exp, char_flags, char_history, char_jobs, char_stats, char_recast) restored from the dump for chars 11 and 12; added inventory row char 11 loc 0 slot 34 item 4372 removed; chars columns restored with single-column UPDATEs (scripts/fixture_restore_sql.py). Restored dump is byte identical to before.sql (sha256 aa17d3df140e8afe1dfddc9fb3eeaaafa280238124fee4677d35101a0c60ef88). bd remember key 2026-12-02-survey-485f-w50-fixture."
+ },
+ "cases": {
+  "A_melee_crit_flash_hi14_g140": {
+   "gap": 613,
+   "owner": "kuluu-next-dwfc.4.9 (also dwfc.4.10)",
+   "reference_frames": "artifacts/survey-485f/w50/ref/A_crit2 f017-f021, f055-f060; artifacts/survey-485f/w50/small/r_c2_crit.png, r_c2_crit1.png, r_crit_hit.png",
+   "kuluu_frames": "artifacts/survey-485f/w50/kuluu/A_kmelee5 f085-f086, f138-f139; artifacts/survey-485f/w50/small/k_m5_crit.png, k_m5_crit2.png, k_crit_full.png",
+   "reference_observation": "Small cyan contact spark with yellow dots, then large crossed cyan/teal hoops with radial white streaks and a bright blue-white star core for about one frame (0.2 s). A green haze lingers about three frames (target was Rock Eater; source unresolved).",
+   "kuluu_observation": "Small cyan hoops with pink-peach dots, then large crossed cyan hoops with white streaks for one frame. No bright blue-white star core. No green haze (target was Mad Sheep).",
+   "verdict": "different / needs-fix: hoop shape, motion and lifetime match; the bright star core is missing and the contact dots are pink instead of yellow."
+  },
+  "A_mob_hit_on_player": {
+   "gap": 613,
+   "owner": "kuluu-next-dwfc.4.9",
+   "reference_frames": "artifacts/survey-485f/w50/ref/A_crit f010-f014",
+   "kuluu_frames": "artifacts/survey-485f/w50/kuluu/A_kmelee5 f087-f093, f141-f147",
+   "observation": "Both: yellow core flash, red-orange burst with radial streaks and orange sparks, magenta smoke that fades; about 1 s in both. Reference hit was 0 damage under Stoneskin; Kuluu hits were 5 and 6.",
+   "verdict": "matched"
+  },
+  "A_player_normal_hit_hit1_g010": {
+   "gap": 613,
+   "owner": "kuluu-next-dwfc.4.9",
+   "reference_frames": "artifacts/survey-485f/w50/ref/A_melee1 f051-f053; artifacts/survey-485f/w50/small/r_m1_hit.png",
+   "reference_observation": "Yellow dots then a bright blue-white star burst for about 0.5 s.",
+   "kuluu_observation": "Not captured. CRITHITRATE 100 made every Kuluu hit a crit; retries A_khit6 and A_khit7 found no reachable mob before daytime ended.",
+   "verdict": "unpaired"
+  },
+  "B_generator_kinds_0x23_0x2C_0x5A_0x5C": {
+   "gap": 635,
+   "owner": "kuluu-next-dwfc.5.6",
+   "verdict": "unreached",
+   "cause": "Kind 0x2C (wave) is reachable at the Dangruf Wadi geysers (zone 191, near -133.1, 3, 133.2), but the daytime window ended first. Kinds 0x5A and 0x23 appear only in ability fids 5024, 5036 and 5069-5071; no reachable trigger was identified. The ROM/0/27.DAT dam0/cur0/mis0 path is gated on a live actor attachment pointer; no scene was identified."
+  },
+  "C_ice_spikes_0x26": {
+   "gap": 605,
+   "owner": "kuluu-next-fk50.42",
+   "generators": "Ice Spikes fid 3050 g001 (sec3 0x26, 0x1E, 0x29)",
+   "reference_frames": "artifacts/survey-485f/w50/ref/C_icespikes f031-f039 (crystals), sparkle phase after",
+   "kuluu_frames": "artifacts/survey-485f/w50/kuluu/C_icespikes f027-f038",
+   "pair_sheets": [
+    "artifacts/survey-485f/w50/pairs/C_icespikes.png",
+    "artifacts/survey-485f/w50/pairs/C_icespikes_z.png"
+   ],
+   "observation": "Both: crystals rise, white swirl streaks wrap around the body along their velocity, then smoke, star sparkles and rings. Crystal phase about 1.7 s (reference) and 1.8 s (Kuluu); sparkle phase about 0.8 s and 1.0 s. Reference glow cloud is slightly larger.",
+   "verdict": "matched (within 0.9 tolerance)"
+  },
+  "D_la_theine_waterfall_spray": {
+   "gap": 612,
+   "owner": "kuluu-next-dwfc.4.4",
+   "frames": [
+    "artifacts/survey-485f/w50/ref/D_init.png",
+    "artifacts/survey-485f/w50/ref/wv0.png",
+    "artifacts/survey-485f/w50/ref/wv1.png",
+    "artifacts/survey-485f/w50/kuluu/D_init.png",
+    "artifacts/survey-485f/w50/kuluu/wv0.png",
+    "artifacts/survey-485f/w50/kuluu/wv3.png"
+   ],
+   "verdict": "unreached",
+   "cause": "At the wat7 site (398, 66, 311) both clients showed a dry channel with no spray at Vana 00:xx-01:xx in Wind weather. No gate for the wata generators was identified; a time or weather gate would need lock-server, which this survey excludes."
+  },
+  "D_sine_oscillation_0x29_0x2B_cure_kr10": {
+   "gap": 602,
+   "owner": "kuluu-next-dwfc.4.4",
+   "generators": "Cure fid 2801 kr10 (sec3 0x29, 0x2B); Cure II fid 2802 kr10/kr11 (sec3 0x29)",
+   "pair_sheets": [
+    "artifacts/survey-485f/w50/pairs/E_cure.png",
+    "artifacts/survey-485f/w50/pairs/E_cure_osc.png",
+    "artifacts/survey-485f/w50/pairs/E_cure2.png"
+   ],
+   "reference_observation": "Bubbles with large blue-white star sparkles travel in wide arcs around the player and rise above head height.",
+   "kuluu_observation": "Bubbles orbit at a smaller radius near hand height; the trail is a narrow vertical column of small dim dots.",
+   "verdict": "different / needs-fix: oscillation amplitude, path height and sparkle size differ. Cure II orb start shows the same difference."
+  },
+  "E_cure_violet_haze": {
+   "owner": "kuluu-next-dwfc.4.7 (op owner unattributed)",
+   "pair_sheets": [
+    "artifacts/survey-485f/w50/pairs/E_cure.png"
+   ],
+   "reference_observation": "Strong violet haze cloud with large stars, ref/E_cure f030-f036.",
+   "kuluu_observation": "Faint grey haze, kuluu/E_cure f036-f040.",
+   "verdict": "different / needs-fix: haze colour and emphasis weak."
+  },
+  "E_cure_ii": {
+   "pair_sheets": [
+    "artifacts/survey-485f/w50/pairs/E_cure2.png"
+   ],
+   "observation": "Violet swirl rings, violet haze and stars in both. Ring phase about 1.3 s (reference) and 1.5 s (Kuluu).",
+   "verdict": "matched within tolerance, apart from the orb oscillation start recorded under D_sine_oscillation."
+  },
+  "E_curaga_child_generators_0x44": {
+   "gap": 603,
+   "owner": "kuluu-next-dwfc.4.5",
+   "generators": "Curaga fid 2807 jus1 (sec2 0x44, sec3 0x2B); jus2 0x06",
+   "pair_sheets": [
+    "artifacts/survey-485f/w50/pairs/E_curaga.png"
+   ],
+   "reference_observation": "Intense violet burst with a bright central star flare, ref/E_curaga f038-f042; about 1.9 s total.",
+   "kuluu_observation": "Soft violet dome hazes with small stars and no central flare; about 1.8 s total.",
+   "verdict": "different / needs-fix. Attribution to the jus1 0x44 children is likely but not proven. The parent-death burst was not isolated."
+  },
+  "E_point_list_0x4E_0x4F": {
+   "gap": 633,
+   "owner": "kuluu-next-dwfc.5.7",
+   "generators": "Shell fid 2848 mah2/tam1/yur0 (0x4F); Blaze Spikes fid 3049 g001/g006 (kind 0x0E, 0x4F)",
+   "pair_sheets": [
+    "artifacts/survey-485f/w50/pairs/E_shell.png",
+    "artifacts/survey-485f/w50/pairs/E_shell_z.png",
+    "artifacts/survey-485f/w50/pairs/E_blazespikes.png",
+    "artifacts/survey-485f/w50/pairs/E_blaze_z.png"
+   ],
+   "reference_observation": "Shell: several amber filled glowing magic circles at scattered positions with glow orbs (f017-f021). Blaze Spikes: large flame tongues all around the player at many points (f027-f036, about 1.9 s).",
+   "kuluu_observation": "Shell: one crisp outline circle at the centre (f013-f017); the green diamond phase matches. Blaze Spikes: one small flame blob that moves knee to chest to head over successive frames (f026-f030), then the head flare.",
+   "verdict": "different / needs-fix: Kuluu spawns at one point at a time, or ignores the point list, where the reference fills many points at once."
+  },
+  "E_haste_tilted_spread_0x07_and_0x0B": {
+   "gaps": [
+    632,
+    611
+   ],
+   "owner": "kuluu-next-dwfc.5.4, dwfc.4.7",
+   "generators": "Haste fid 2857 shb0-shb2 (0x07), pk00 (0x0B), shb1 (0x1E)",
+   "pair_sheets": [
+    "artifacts/survey-485f/w50/pairs/E_haste.png",
+    "artifacts/survey-485f/w50/pairs/E_haste_z.png"
+   ],
+   "observation": "Both: golden disc, blue radial lines, orange beams in a tilted spread, golden wisps, star flash, golden rings. Disc phase about 1.9 s and 1.8 s; rings about 1.3 s and 1.2 s. Reference disc is denser with a dark centre.",
+   "verdict": "matched within tolerance. The 0x06 base radius was not isolated."
+  },
+  "E_flurry_colour_drift_0x0C": {
+   "gap": 601,
+   "owner": "kuluu-next-dwfc.4.3",
+   "generators": "Flurry fid 3731 rg16/rg17/rgl4/rgl6/shb0 (sec3 0x0C); shb0 sec2 0x17",
+   "pair_sheets": [
+    "artifacts/survey-485f/w50/pairs/E_flurry.png",
+    "artifacts/survey-485f/w50/pairs/E_flurry_z.png"
+   ],
+   "reference_observation": "Dial rings with tick marks, green bands, and a bright yellow-white core glow that drifts to amber by f034-f036.",
+   "kuluu_observation": "Similar dial rings, plus a bright cyan vertical beam through the player (f025-f035) that the reference lacks. Core glow stays white at the waist with no amber drift.",
+   "verdict": "different / needs-fix: no colour drift to amber; extra cyan beam."
+  },
+  "E_poison_colour_0x17": {
+   "gap": 611,
+   "owner": "kuluu-next-dwfc.4.7",
+   "generators": "Poison fid 3020 fir1/fir2 (sec2 0x17; 0x0B and 0x07 also present)",
+   "pair_sheets": [
+    "artifacts/survey-485f/w50/pairs/r_poison.png",
+    "artifacts/survey-485f/w50/pairs/k_poison.png",
+    "artifacts/survey-485f/w50/pairs/k_poison_z.png",
+    "artifacts/survey-485f/w50/pairs/k_m5_chat45.png"
+   ],
+   "reference_observation": "ref/A_melee1 f016-f027: pink orb flies to the sheep, then dense magenta-to-violet flames with black smoke for about 1.6 s.",
+   "kuluu_observation": "kuluu/A_kmelee5 f024-f030: faint pink-violet wisps only; no flames, no smoke. Chat 'The Mad Sheep is poisoned.' confirms the spell landed. The sheep was farther from the Kuluu camera.",
+   "verdict": "different / needs-fix"
+  },
+  "E_uv_scroll_multi_element_0x27_0x28": {
+   "gap": 604,
+   "owner": "kuluu-next-dwfc.4.6",
+   "generators": "Blink fid 2853 g000-g003 (sec3 0x27); Stoneskin fid 2854 g003-g005 (sec3 0x28)",
+   "pair_sheets": [
+    "artifacts/survey-485f/w50/pairs/E_blink.png",
+    "artifacts/survey-485f/w50/pairs/E_blink2.png",
+    "artifacts/survey-485f/w50/pairs/E_stoneskin.png",
+    "artifacts/survey-485f/w50/pairs/E_stoneskin2.png",
+    "artifacts/survey-485f/w50/pairs/stoneskin_end.png",
+    "artifacts/survey-485f/w50/pairs/r_bl2.png",
+    "artifacts/survey-485f/w50/pairs/k_bl2.png",
+    "artifacts/survey-485f/w50/pairs/r_ss2.png",
+    "artifacts/survey-485f/w50/pairs/k_ss2.png",
+    "artifacts/survey-485f/w50/pairs/k_ss2_f054.png"
+   ],
+   "observation": "Blink: white swirl ribbons rise then ring sparkles in both; ribbon phase about 2.2-2.3 s in both; reference ribbons brighter and wider; end rings green (reference) against pale (Kuluu). Stoneskin: glow, rock slabs, swirl and sparkle circles; sequence and timing match; Kuluu swirl pale pink-white against reference gold at Vana 16:0x, and slab colour tan against grey in the first capture.",
+   "verdict": "partial: sequence and lifetime match; scroll motion itself was not judged from stills. Colour differences go to dusk_tint_on_particles."
+  },
+  "E_dusk_tint_on_particles": {
+   "owner": "kuluu-next-dwfc.4.7",
+   "evidence": [
+    "artifacts/survey-485f/w50/pairs/E_stoneskin2.png",
+    "artifacts/survey-485f/w50/pairs/E_blink2.png"
+   ],
+   "observation": "At Vana 16:05 the Kuluu additive particles take a pink dusk tint; the reference at the same Vana time draws them at normal colour.",
+   "verdict": "different / needs-fix (likely ambient or fog colour applied to additive particles; owner to confirm)."
+  },
+  "E_dampen_0x1E_vs_stop_0x2D": {
+   "gap": 620,
+   "owner": "kuluu-next-dwfc.4.9",
+   "observation": "Tails of Ice Spikes g001 and Haste shb1 (both carry 0x1E) end at matching times in both clients. No 0x2D element was isolated.",
+   "verdict": "partial"
+  }
+ },
+ "unreached": [
+  "Player normal-hit spark hit1 g010 in Kuluu (gap 613 branch).",
+  "Generator kinds 0x23, 0x2C, 0x5A, 0x5C and ROM/0/27.DAT dam0/cur0/mis0 (gap 635).",
+  "La Theine waterfall spray effe/wata (gap 612): no spray at the site; any time or weather gate needs lock-server.",
+  "Distance fade 0x2E with and without flag bit 0 (gap 614): no walk-away trial run.",
+  "Negative-life generators (gap 634): none found in the reachable spell fids.",
+  "UV scroll motion judged from motion rather than stills (gap 604).",
+  "0x1E against 0x2D isolation (gap 620), 0x06 base radius isolation (gap 632), Curaga parent-death burst (gap 603)."
+ ],
+ "cleanup": {
+  "processes": "Reference stopped with /shutdown after release_keys (PID 2307); Kuluu stopped with /shutdown through key-drive (PID 2712). Both exited normally.",
+  "leases": "account:sv2ref1114, account:sv2nat1114, reference-port:54501, kuluu-keydrive-port:55501 released with scripts/lease.py release --all under BEADS_ACTOR=survey-485f-w50.",
+  "fixture": "restored and verified byte identical (see fixture.restore)."
+ }
+}
