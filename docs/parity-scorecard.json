@@ -9816,11 +9816,10 @@
   {
    "family": "jobs",
    "scenario": "Ability recast refusal 'Time left: (h:mm:ss)'",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0x8c.4",
-   "evidence": "artifacts/parity-survey-61fc/w4/notes.md + artifacts/parity-survey-61fc/w4/pairs/p11.png, artifacts/parity-survey-61fc/w4/pairs/b1.png",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu prints 'Time left: ()' without the value and in yellow.",
+   "evidence": "docs/landed-kuluu-retrial-observations-20261202.json row ability recast; frames artifacts/survey-485f/w43/kuluu/r1.png; reference artifacts/parity-survey-61fc/w4/pairs/p11.png",
+   "reason": "2026-12-02 survey-485f-w43 (Kuluu fe313e89 sha 98ed9689, game 30261102_0, ref 4cb22de stored): BLM99 Elemental Seal refused inside recast prints 'Unable to use job ability.' yellow then 'Time left: (0:09:52)' purple, matching the reference PUP Activate lines and colours. Ability differs; message path is the same.",
    "identity": "november"
   },
   {
@@ -23677,6 +23676,15 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.32.5",
    "evidence": "docs/gold-world-pass-remainder-paired-observations-20261202.json scenario party-changed-refusal (survey-e1c4-zz24, 16543735; xi-trial, pin 4cb22de1, baseline profile)",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Quake with Effects > Screen shaking ON leaves the camera still",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.4.3",
+   "evidence": "docs/landed-kuluu-retrial-observations-20261202.json (Kuluu ON, 353 polls); reference ON branch from survey-485f-w35 (0 of 486 frames displaced)",
+   "reason": "Both clients keep the camera still with the row ON (Kuluu deviation 3.2e-6, float noise). Kuluu matches only because it has no shake consumer; the OFF branch row stays different under vxne.4.3.",
    "identity": "november"
   }
  ]
