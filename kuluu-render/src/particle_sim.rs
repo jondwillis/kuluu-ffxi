@@ -2769,13 +2769,20 @@ fn particle_orientation(def: &ParticleGeneratorDef) -> Option<Quat> {
 
 // The live orientation of a fixed-orientation particle: its 0x09 seed plus whatever the spin
 // has added, in the same Euler order `particle_orientation` seeds with.
-fn particle_rotation(p: &Particle) -> Quat {
+fn particle_rotation(p: &Particle, moon_phase_sprite: bool) -> Quat {
     let y = if p.negate_rotation_y {
         -p.rotation.y
     } else {
         p.rotation.y
     };
-    Quat::from_euler(EulerRot::XYZ, p.rotation.x, y, p.rotation.z)
+    // The phase-sheet updater sets screen roll as well as selecting the frame.
+    // Clockwise in the viewport is negative Z in the Bevy camera basis.
+    let z = if moon_phase_sprite {
+        -std::f32::consts::FRAC_PI_2
+    } else {
+        p.rotation.z
+    };
+    Quat::from_euler(EulerRot::XYZ, p.rotation.x, y, z)
 }
 
 // Distinct per generator so two emitters sharing a def do not spawn identical particle clouds;
@@ -5088,7 +5095,7 @@ fn rebuild_mesh(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock, mesh
         let rot = if axial {
             axial_camera_rotation(draw.world, cam.pos, g.vel_basis)
         } else if g.orientation.is_some() {
-            particle_rotation(p)
+            particle_rotation(p, g.def.moon_phase_sprite)
         } else if movement_bb {
             let mut velocity = g.frame_rot * p.vel;
             if g.def.point_list_updater && g.tracks.point_path.is_some() {
@@ -5099,13 +5106,13 @@ fn rebuild_mesh(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock, mesh
             if g.def.billboard == ParticleBillboard::MovementHorizontal {
                 vel_dat.y = 0.0;
             }
-            movement_orientation(vel_dat) * particle_rotation(p)
+            movement_orientation(vel_dat) * particle_rotation(p, g.def.moon_phase_sprite)
         } else {
             // A screen billboard re-faces the camera every frame and keeps the element's full Euler in
             // the view basis (research/xim GLDrawer.kt drawXimParticle XYZ branch). hit1's g010 authors
             // a ±π z-variance, so its burst fans out into retail's starburst; without it every particle
             // of a burst lies along the same line.
-            cam.rot * particle_rotation(p)
+            cam.rot * particle_rotation(p, g.def.moon_phase_sprite)
         };
         let sz = depth_scale(g, axial, &draw);
         // Fixed-orientation zone sheets carry raw FFXI-frame geometry; apply the
@@ -5126,7 +5133,8 @@ fn rebuild_mesh(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock, mesh
         // view rotation, or the flame hangs below its wick (the same flip dat_mzb.rs to_bevy
         // applies to zone origins).
         let screen_basis = g.orientation.is_none() && !axial && !movement_bb && !g.actor_local;
-        let xz_rot = xz_basis.map(|m| m * Mat3::from_quat(particle_rotation(p)));
+        let xz_rot =
+            xz_basis.map(|m| m * Mat3::from_quat(particle_rotation(p, g.def.moon_phase_sprite)));
         let orient = |v: Vec3| {
             if let Some(m) = xz_rot {
                 return m * v;
@@ -9314,7 +9322,7 @@ mod tests {
             assert_eq!(p.rotation, Vec3::new(0.0, y, 0.0));
             assert!(p.negate_rotation_y);
             assert_eq!(
-                particle_rotation(p),
+                particle_rotation(p, g.def.moon_phase_sprite),
                 Quat::from_euler(EulerRot::XYZ, 0.0, -y, 0.0)
             );
         }
@@ -10610,6 +10618,24 @@ mod tests {
         def.blend = ffxi_dat::particle_gen::ParticleBlend::Blend;
         def.init_color = [0.2, 0.2, 0.2, 1.0];
         def
+    }
+
+    #[test]
+    fn moon_phase_sheet_turns_clockwise_while_an_ordinary_sheet_keeps_its_roll() {
+        let mut generator = celestial(def(1.0, 1.0, 1));
+        generator.vel_basis = ZONE_VEL_BASIS;
+        generator.template.positions[0] = Vec3::X;
+        generator.particles[0].rotation.z = std::f32::consts::FRAC_PI_4;
+        generator.sprite_frames = vec![generator.template.clone()];
+
+        let camera = view(Quat::IDENTITY);
+        let (ordinary, _) = rebuilt(&generator, camera);
+        let diagonal = (Vec3::X + Vec3::Y).normalize();
+        assert!(ordinary[0].abs_diff_eq(diagonal, 1e-5));
+
+        generator.def.moon_phase_sprite = true;
+        let (moon, _) = rebuilt(&generator, camera);
+        assert!(moon[0].abs_diff_eq(Vec3::NEG_Y, 1e-5));
     }
 
     // research/xim ParticleGeneratorParser.kt sec3Handler MoonPhaseSpriteSheetUpdater — the moon's
