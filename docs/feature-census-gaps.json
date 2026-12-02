@@ -3852,7 +3852,8 @@
    "scorecard_rows": [
     "config: Config > Effects: You->you and All effects during battle scope on a self Cure out of battle"
    ],
-   "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): Effects option 0x92 bit 0: relation rows apply only while player state is 1 (engaged) or 3 (dead); readers are particles, self effect, hov1 and shake. Class a. Recipe: vxne.4.2 T5 on the w9 hare fixture (xi-trial). Set Effects bit 0 and You->monster ON. Dia while idle: effect kept. /attack, then Dia while engaged: effect removed. Controls: bit 0 alone, You->monster alone."
+   "static_triage_2026_12_01": "2026-12-01 survey-e1c4-xi (static, pin 4cb22de, game 30261102_0): Effects option 0x92 bit 0: relation rows apply only while player state is 1 (engaged) or 3 (dead); readers are particles, self effect, hov1 and shake. Class a. Recipe: vxne.4.2 T5 on the w9 hare fixture (xi-trial). Set Effects bit 0 and You->monster ON. Dia while idle: effect kept. /attack, then Dia while engaged: effect removed. Controls: bit 0 alone, You->monster alone.",
+   "observation_2026_12_02": "survey-e1c4-zf static docs/config-effects-toggles-research-20261202.md: All effects is a scope switch (status 1 or 3), removes nothing alone; actor classes on vxne.4.5, attached paths vxne.4.6. Trials T1-T7 open."
   },
   {
    "family": "config",
@@ -11973,7 +11974,8 @@
    "scorecard_rows": [
     "world-render: Quake (spell 210, BLM 99, hare 3 to 14 yalms away) shakes the camera with Effects > Screen shaking shown OFF",
     "world-render: Fire (spell 144) does not move the camera (negative control for screen shake)"
-   ]
+   ],
+   "observation_2026_12_02": "survey-e1c4-zf static: bit 17 skips element 0x5F (shake and vibration); exempt state unconfirmed (trial S2)."
   },
   {
    "family": "audio",
