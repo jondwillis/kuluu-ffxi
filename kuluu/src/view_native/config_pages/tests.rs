@@ -218,6 +218,59 @@ fn unowned_fields_are_kept_per_character_across_a_restart() {
 }
 
 #[test]
+fn ordinary_map_zoom_survives_a_character_switch_and_ignores_event_views() {
+    use crate::config_store::MAP_ZOOM;
+    use kuluu_render::hud::map_screen::{MapScreenState, MapZoom};
+
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("client-config.json");
+    let store = ConfigStore::new(&path);
+    store.save_for(17, &[(MAP_ZOOM, 1750)].into()).unwrap();
+    let mut app = app();
+    app.init_resource::<MapScreenState>()
+        .insert_resource(ConfigStoreRes::new(Some(store.clone())));
+    app.world_mut()
+        .resource_mut::<SceneState>()
+        .snapshot
+        .self_char_id = Some(17);
+    app.update();
+    assert_eq!(app.world().resource::<MapScreenState>().zoom.get(), 1.75);
+    app.world_mut()
+        .resource_mut::<MapScreenState>()
+        .enter_event_view();
+    app.update();
+    assert_eq!(store.load_for(17).unwrap()[&MAP_ZOOM], 1750);
+    app.world_mut()
+        .resource_mut::<MapScreenState>()
+        .leave_event_view();
+    app.insert_resource(InputMode::Menu(MenuStack::direct(MenuKind::Map)));
+    app.world_mut().resource_mut::<MapScreenState>().zoom = MapZoom::from_thousandths(2011);
+    app.update();
+    assert_eq!(store.load_for(17).unwrap()[&MAP_ZOOM], 1750);
+    app.insert_resource(InputMode::World);
+    app.update();
+    assert_eq!(store.load_for(17).unwrap()[&MAP_ZOOM], 2011);
+    app.world_mut()
+        .resource_mut::<SceneState>()
+        .snapshot
+        .self_char_id = Some(18);
+    app.update();
+    assert_eq!(
+        app.world().resource::<MapScreenState>().zoom.get(),
+        MapZoom::DEFAULT
+    );
+    app.world_mut()
+        .resource_mut::<SceneState>()
+        .snapshot
+        .self_char_id = Some(17);
+    app.update();
+    assert_eq!(
+        app.world().resource::<MapScreenState>().zoom.thousandths(),
+        2011
+    );
+}
+
+#[test]
 fn stored_values_outside_a_field_are_dropped() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("client-config.json");

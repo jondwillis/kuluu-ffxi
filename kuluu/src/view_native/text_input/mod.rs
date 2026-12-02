@@ -141,6 +141,13 @@ pub struct CaptureMode {
 }
 
 #[derive(SystemParam)]
+struct MinimapWidgetControls<'w> {
+    visible: ResMut<'w, kuluu_render::minimap::MinimapVisible>,
+    zoom: ResMut<'w, kuluu_render::minimap::MinimapZoom>,
+    view: ResMut<'w, kuluu_render::minimap::MinimapView>,
+}
+
+#[derive(SystemParam)]
 pub struct SlashWriters<'w, 's> {
     pub(crate) item_submission: Option<Res<'w, super::slash_commands::ItemSubmissionBoundary>>,
     pub chat_log: Option<Res<'w, kuluu_render::hud::chat_log_settings::ChatLogSettings>>,
@@ -195,15 +202,11 @@ pub struct SlashWriters<'w, 's> {
 
     pub minimap_mode: ResMut<'w, kuluu_render::minimap::MinimapMode>,
 
-    pub minimap_visible: ResMut<'w, kuluu_render::minimap::MinimapVisible>,
+    minimap_widget: Option<MinimapWidgetControls<'w>>,
 
-    pub topdown_cull: ResMut<'w, kuluu_render::minimap::topdown::TopdownCullPolicy>,
+    topdown_cull: Option<ResMut<'w, kuluu_render::minimap::topdown::TopdownCullPolicy>>,
 
     pub audio_mute: ResMut<'w, kuluu_render::audio::AudioMuteState>,
-
-    pub minimap_zoom: ResMut<'w, kuluu_render::minimap::MinimapZoom>,
-
-    pub minimap_view: ResMut<'w, kuluu_render::minimap::MinimapView>,
 
     pub minimap_state: Res<'w, kuluu_render::minimap::MinimapState>,
 

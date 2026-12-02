@@ -12,6 +12,9 @@ use serde::{Deserialize, Serialize};
 
 pub const CONFIG_FILE_VERSION: u32 = 1;
 
+/// The Map owns this setting. It shares the character's configuration file.
+pub(crate) const MAP_ZOOM: ConfigKey = ConfigKey::new("map_zoom");
+
 /// Stored Config fields per character id, by [`ConfigKey::name`].
 #[derive(Serialize, Deserialize, Debug, Clone, Default, PartialEq)]
 pub struct ConfigFile {
@@ -68,6 +71,10 @@ impl ConfigStore {
         Ok(saved
             .into_iter()
             .filter_map(|(name, value)| {
+                if name == MAP_ZOOM.name() {
+                    let zoom = kuluu_render::hud::map_screen::MapZoom::from_thousandths(value);
+                    return Some((MAP_ZOOM, zoom.thousandths()));
+                }
                 let key = ConfigKey::from_name(&name)?;
                 Some((key, key.admit(value)?))
             })
