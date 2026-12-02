@@ -23917,6 +23917,70 @@
    "bead": "kuluu-next-f6s0.24",
    "evidence": "docs/mog-house-visitor-door-paired-observations-20261202.json (survey-e1c4-zz39 dbfc8b78; xi-trial, pin 4cb22de, game 30261102_0, baseline; reference visitor menu from survey-485f-w24); reference host, Kuluu visitor; both at 157.579/163.164, party kept",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Chocobo raising: egg trade to Hantileon dialog text (trade sent by agent command)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.7.1",
+   "evidence": "docs/chocobo-raising-paired-observations-20261202.json chocobo-egg-trade-dialog (survey-e1c4-zz33 752702d9; xi-trial, pin 4cb22de, game 30261102_0, baseline; Kuluu exe sha256 07d19455 built 2026-12-01, source commit unrecorded)",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Chocobo raising: egg-stage Hantileon menu rows",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.7.2",
+   "evidence": "docs/chocobo-raising-paired-observations-20261202.json chocobo-egg-menu-rows (survey-e1c4-zz33 752702d9; xi-trial, pin 4cb22de, game 30261102_0, baseline; Kuluu exe sha256 07d19455 built 2026-12-01, source commit unrecorded)",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Chocobo raising: chick-stage Hantileon menu, nine rows (10585)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.7.2",
+   "evidence": "docs/chocobo-raising-paired-observations-20261202.json chocobo-chick-menu-rows (survey-e1c4-zz33 752702d9; xi-trial, pin 4cb22de, game 30261102_0, baseline; Kuluu exe sha256 07d19455 built 2026-12-01, source commit unrecorded)",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Chocobo raising: hatch intro and report",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.7.6",
+   "evidence": "docs/chocobo-raising-paired-observations-20261202.json chocobo-hatch-intro-and-report (survey-e1c4-zz33 752702d9; xi-trial, pin 4cb22de, game 30261102_0, baseline; Kuluu exe sha256 07d19455 built 2026-12-01, source commit unrecorded)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu shows a different intro line and the 11189 menu, then stalls in event 823; the reference fades to black and moves to the chick stage."
+  },
+  {
+   "family": "npc",
+   "scenario": "Chocobo raising: egg and chick scene model",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.7.7",
+   "evidence": "docs/chocobo-raising-paired-observations-20261202.json chocobo-egg-chick-scene-model (survey-e1c4-zz33 752702d9; xi-trial, pin 4cb22de, game 30261102_0, baseline; Kuluu exe sha256 07d19455 built 2026-12-01, source commit unrecorded)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu frames an adult chocobo at leg height instead of the egg or chick."
+  },
+  {
+   "family": "npc",
+   "scenario": "Chocobo raising: naming flow word lists and completion",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.7.8",
+   "evidence": "docs/chocobo-raising-paired-observations-20261202.json chocobo-naming-flow (survey-e1c4-zz33 752702d9; xi-trial, pin 4cb22de, game 30261102_0, baseline; Kuluu exe sha256 07d19455 built 2026-12-01, source commit unrecorded)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu word list is empty, so naming cannot finish; the reference completes."
+  },
+  {
+   "family": "npc",
+   "scenario": "Chocobo raising: VCS debug chocobo growth-stage control (event 0x9D 07)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.32.7.2",
+   "evidence": "docs/chocobo-raising-paired-observations-20261202.json chocobo-gm-debug-route-0x9D-07 (survey-e1c4-zz33 752702d9; xi-trial, pin 4cb22de, game 30261102_0, baseline; Kuluu exe sha256 07d19455 built 2026-12-01, source commit unrecorded)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference debug NPC menu works; Kuluu has no 0x9D 07 route."
   }
  ]
 }
