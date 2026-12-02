@@ -1616,7 +1616,8 @@
     "provider": "reachable",
     "client_contract": "Not traced statically in this pass; the map party-dot code was not located within budget. Web search found no retail source for alliance dot style. The official manual covers F11/F12 alliance targeting only (rvly.5 comment).",
     "static_pass": "2026-11-29 survey-503c-w4b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
-   }
+   },
+   "static_triage_2026_12_01": "survey-e1c4-wr static recomp research (pin 4cb22de, game 30261102_0): map open 0x101fb060 -> 0x101f93c0 walks the full alliance list (world positions, skip self, same zone and map page); party marker kind 5, ally kind 6, one group of 10 party-first, overflow allies in a 4th group; snapshot at open (no refresh path found). Ally icon/colour and radar dot code unresolved. Recipe: xi-trial, three leased chars in a two-party alliance >20 yalms apart on an open street; open Map, cycle marker groups, Markers list; move ally and reopen; compare radar dots; leave and repeat. Existing map rows cover same-party only."
   },
   {
    "family": "map",
@@ -3186,7 +3187,7 @@
    "owner_bead": "kuluu-next-f6s0.19",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "alias 2026-12-01",
    "triage": {
     "fixture_group": "party-combat-gm",
     "reachable_on_xi_trial": "yes: AoE spells/abilities on the trial server; enemy AoE via !mobskill",
@@ -3196,7 +3197,12 @@
     "client_contract": "One 0x028 carries up to 15 targets, each with up to 8 results (LSB 0x028_battle2.cpp pack); per-target lines are formed client-side from each result messageID/param in packet order (reference handler not decoded: inference).",
     "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required"
    },
-   "evidence": "Bead note on kuluu-next-f6s0.19 records a matched Curaga two-party-target text/order row, but that row does not cover enemy AoE, abilities, timing or colour; this gap remains open."
+   "evidence": "Bead note on kuluu-next-f6s0.19 records a matched Curaga two-party-target text/order row, but that row does not cover enemy AoE, abilities, timing or colour; this gap remains open.",
+   "scorecard_rows": [
+    "combat: Curaga recovery log lines for two party targets",
+    "chat: Combat log mode: monster area skill on self (28) and on a party member (32), and party misses (26, 33)"
+   ],
+   "resolution_reason": "survey-e1c4-wr static recomp research (pin 4cb22de, game 30261102_0): s2c 0x028 handler 0x1009e400 prints one main line per target in packet order at animation cues, then its additional-effect or spikes line (spikes swap actor and target); unprinted lines flush in order at action end. Mode colour comes from relation via 0x1009e700. Targets, order and message ids are server data. The two rows cover multi-target lines and relation colours; cue timing is an optional lock-server check."
   },
   {
    "family": "combat",
@@ -3606,7 +3612,8 @@
     "survey_2026_12_01_xh": "blocked: not attempted; needs staged item 512 and bag slots.",
     "survey_2026_12_01_xh2": "blocked: not attempted in run 2 (time spent on the earlier items); needs staged item 512 and bag slots."
    },
-   "evidence": "Row 'communication: Linkshell: equipped row menu with Link List, Unequip and Create Pearl' (matched) covers menu rows only. | w8 2026-12-01 not reached: char 9 bags full 30/30, no item 512/514; free slots first, and snapshot the linkshells table before /breaklinkshell."
+   "evidence": "Row 'communication: Linkshell: equipped row menu with Link List, Unequip and Create Pearl' (matched) covers menu rows only. | w8 2026-12-01 not reached: char 9 bags full 30/30, no item 512/514; free slots first, and snapshot the linkshells table before /breaklinkshell.",
+   "static_triage_2026_12_01": "survey-e1c4-wr static recomp research (pin 4cb22de, game 30261102_0): To Sack/To Pearl send c2s 0x077 (rank 2/3); Create Pearl c2s 0xC3; hand-over is an ordinary trade; client lines #104/#113, server line 27/76 #158. Recipe: xi-trial pair with free bag slots (not char 9); Create Pearl, trade, To Sack, sack holder Create Pearl, To Pearl; capture Link List on both. Partly covered by the Link List rank badge and traded-pearl rows; needs a To Sack/To Pearl row."
   },
   {
    "family": "communication",
@@ -3629,7 +3636,8 @@
     "survey_2026_12_01_xh": "blocked: not attempted; needs staged item 512 and bag slots.",
     "survey_2026_12_01_xh2": "blocked: not attempted in run 2 (time spent on the earlier items); needs staged item 512 and bag slots."
    },
-   "evidence": "Row '/breaklinkshell, outdoors, no party or linkshell' is missing/needs-fix, no-shell case only. | w8 2026-12-01 not reached: char 9 bags full 30/30, no item 512/514; free slots first, and snapshot the linkshells table before /breaklinkshell."
+   "evidence": "Row '/breaklinkshell, outdoors, no party or linkshell' is missing/needs-fix, no-shell case only. | w8 2026-12-01 not reached: char 9 bags full 30/30, no item 512/514; free slots first, and snapshot the linkshells table before /breaklinkshell.",
+   "static_triage_2026_12_01": "survey-e1c4-wr static recomp research (pin 4cb22de, game 30261102_0): /breaklinkshell <Name> (cmd 0x4A) kicks a member, it does not break the shell: local name check, bare/bad name silent with no packet, no prompt, c2s 0x071 kind 1; target gets 0x009 #109 (mode 121) and a broken pearl. Real break is Linkshell window Drop: prompt 165/72 #343, #344, c2s 0x028; members' line from server (candidate #110). Recipe: xi-trial pair, !additem 512, Create Pearl, trade, B equips; A runs bare, bad name, /breaklinkshell <B>; re-pearl, A Drops. Census wording mixes kick and break; split when trialled."
   },
   {
    "family": "communication",
@@ -3727,7 +3735,8 @@
     "survey_2026_12_01_xh": "blocked: needs a second actor in bazaar, treasure pool, synthesis or fishing; not staged.",
     "survey_2026_12_01_xh2": "blocked: needs a second actor in bazaar, treasure pool, synthesis or fishing; not staged."
    },
-   "evidence": "Overlaps gap 'config: Config > Chat Filters battle-message categories suppress their matching lines', whose category list includes synthesis, lot and System Lv. 1-3 but not fishing results; kept separate."
+   "evidence": "Overlaps gap 'config: Config > Chat Filters battle-message categories suppress their matching lines', whose category list includes synthesis, lot and System Lv. 1-3 but not fishing results; kept separate.",
+   "static_triage_2026_12_01": "survey-e1c4-wr static recomp research (pin 4cb22de, game 30261102_0): chat filters are a 12-byte block in c2s 0x0DB bytes 8..0x13, not config slots; System Lv is a 2-bit value (word0 byte1 bits 3-4), hence linked rows. Lv>=1 hides 'Equipment removed.' (55648 #0x44); Lv>=2 hides bazaar 0x108 enter/leave, 0x106 success/fail, 0x107 close. Lv3 countdowns, lot results (word1 bit27), others' synthesis/fishing (bit26) and the examine notice have no client reader: probably server-side. Conflicts with the client-side examine suppression assumed by kuluu-next-1yjl.48; confirm live. Recipe: lock server inject 0x108/0x106/0x107 at Lv0-3 and unequip at Lv0/1; xi-trial pair for /check, lot, synthesis, countdown."
   },
   {
    "family": "config",
@@ -5925,7 +5934,8 @@
     "static_pass": "2026-11-29 survey-503c-w5b; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01": "stay open: not attempted (Kuluu keeps no equipment sets; owner kuluu-next-kdo9) (docs/config-command-leftovers-paired-observations-20261201.json)"
    },
-   "evidence": "Row 'menus-level-2: /equipset 1 with a stored set: no error line' (missing/needs-fix) covers the complete set typed."
+   "evidence": "Row 'menus-level-2: /equipset 1 with a stored set: no error line' (missing/needs-fix) covers the complete set typed.",
+   "static_triage_2026_12_01": "survey-e1c4-wr static recomp research (pin 4cb22de, game 30261102_0): /equipset cmd 0x9E handler 0x1007b570: gates fishing #77, synthesis #78, costume #177; range 1..200, empty, busy and cooldown give the command error; each of 16 slots resolves bag+index then item id; one c2s 0x051 (0x48 bytes, count +4, 4-byte entries). Missing item skipped silently; with trailing 'echo' prints #275 (mode 123) 'Unable to find the <item>.' then #349 'Set #N equipped.'. Recipe: xi-trial solo GM, store a set, !delitem a piece, macro lines '/equipset 2' and '/equipset 2 echo'; capture chat, 0x051 bytes, final gear. Needs a missing-item row."
   },
   {
    "family": "macros",
@@ -9330,7 +9340,8 @@
     "static_pass": "2026-11-29 survey-503c-w5a; LSB upstream checked 2026-11-29, deployed image not confirmed; live paired trial still required",
     "survey_2026_12_01_xh": "blocked: not attempted; Kuluu has no Auto-Translate picker.",
     "survey_2026_12_01_xh2": "blocked: same cause as the insert gap. The reference picker was not reachable and Kuluu has no picker."
-   }
+   },
+   "static_triage_2026_12_01": "survey-e1c4-wr static recomp research (pin 4cb22de, game 30261102_0): Auto-Translate Items category (token 0x07) is the 200-slot client item-info cache keyed by item id, filled whenever an item is displayed (inventory, AH, drops); duplicates skipped, full cache overwrites the oldest unused slot; slot order; hides '.'-prefixed names and ids 0xE000-0xFFFE; memory only. Recipe: fresh process each side; open category, view inventory, an AH item, a drop, reopen after each; >200 items for eviction. Kuluu has no picker."
   },
   {
    "family": "npc",
@@ -9800,7 +9811,8 @@
     "survey_2026_12_01_xh": "blocked: the trial server has no Dream Bell script, so no event can be raised.",
     "survey_2026_12_01_xh2": "blocked: the trial server has no Dream Bell script, so no event can be raised."
    },
-   "evidence": "Blocked: needs the silent sound-log reference (kuluu-next-zm81.1 rebuild) to show listener pitches with bell sounds on and off."
+   "evidence": "Blocked: needs the silent sound-log reference (kuluu-next-zm81.1 rebuild) to show listener pitches with bell sounds on and off.",
+   "static_triage_2026_12_01": "survey-e1c4-wr static recomp research (pin 4cb22de, game 30261102_0): /bellsw cmd 0x97 toggles config slot 0x99 bit 1 (set = on), prints 55648 #0xF4/#0xF5; 0x05A handler 0x100a06e0 has no emote-73 case; motion-script opcode 0xB3 plays the note only when the bit is set, so OFF silences the bell for performer and listener while motion and emote text play. Recipe: xi-trial pair with Dream Bell, /bell C4 with listener off/on then performer off; needs the zm81.1 sound log. Existing slash-commands row covers text only."
   },
   {
    "family": "npc",
