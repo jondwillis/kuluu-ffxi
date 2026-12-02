@@ -87,6 +87,8 @@ const OWNER_REQUEST_PRIORITY: u8 = 16;
 pub(super) struct Scene {
     dat: Arc<EventDat>,
     pub(super) actor: u32,
+    /// This task's MOVE goal. The actor's current position stays in the shared
+    /// actor work state, so preemption keeps the goal and resumes from there.
     motion: Option<EventPosition>,
     /// Opcode 0x5A advances height with the planar travel; 0x1F snaps it.
     motion_spatial: bool,
@@ -106,15 +108,15 @@ impl Scene {
     /// never arrives, and the host's liveness check reads a constant as a
     /// stall. The lerp in [`EventVm::tick_scene`] travels
     /// `speed * EVENT_SPEED_SCALE * EVENT_COORD_UNITS` event units per second.
-    fn motion_units_remaining(&self, player: EventPosition, speed: i32) -> f32 {
+    fn motion_units_remaining(&self, from: EventPosition, speed: i32) -> f32 {
         if !self.held {
             return 0.0;
         }
         let Some(goal) = self.motion else { return 0.0 };
-        let dx = (goal.x - player.x) as f32;
-        let dz = (goal.z - player.z) as f32;
+        let dx = (goal.x - from.x) as f32;
+        let dz = (goal.z - from.z) as f32;
         let dy = if self.motion_spatial {
-            (goal.y - player.y) as f32
+            (goal.y - from.y) as f32
         } else {
             0.0
         };
@@ -523,7 +525,8 @@ impl EventVm {
         let p = if scene.actor == ZONE_PLAYER_ACTOR {
             self.shared_player_position().unwrap_or_default()
         } else {
-            *self.entity_positions.get(&scene.actor)?
+            self.actor_work_position()
+                .or_else(|| self.entity_positions.get(&scene.actor).copied())?
         };
         Some([
             p.x as f32 / EVENT_COORD_UNITS,
@@ -783,54 +786,100 @@ impl EventVm {
         self.for_each_child_vm(&mut |vm| vm.tick(dt));
     }
 
-    /// Run the host clock into the player's MOVE lerp while a scene hold is
-    /// parked on it; each step publishes the new position as a scene action.
+    /// Advance this task's MOVE goal while its case-1 poll holds, using the
+    /// host clock. The caller runs this only for the actor's selected record,
+    /// so a suspended goal does not move the actor.
+    ///
+    /// Each step writes the shared actor work position. The player publishes
+    /// it as a scene action. Another actor publishes it as
+    /// [`EventCue::ActorTransform`], the only transform source for its walk.
     pub(super) fn tick_scene(&mut self, dt: f32) {
         let Some(scene) = &mut self.scene else { return };
         if !scene.held {
             return;
         }
         let Some(goal) = scene.motion else { return };
+        let player = scene.actor == ZONE_PLAYER_ACTOR;
         let position = {
             let mut actor = self.actor_state.lock().unwrap();
             let speed = actor.movement.speed;
-            let player = actor.movement.position.get_or_insert_default();
+            if !player && speed <= 0 {
+                // A zero-speed walk never arrives. Abandon it so the poll
+                // falls through instead of stalling the event.
+                scene.motion = None;
+                return;
+            }
+            let Some(current) = (if player {
+                Some(actor.movement.position.get_or_insert_default())
+            } else {
+                actor.movement.position.as_mut()
+            }) else {
+                scene.motion = None;
+                return;
+            };
             let spatial = scene.motion_spatial;
-            let dx = (goal.x - player.x) as f32;
-            let dz = (goal.z - player.z) as f32;
+            let dx = (goal.x - current.x) as f32;
+            let dz = (goal.z - current.z) as f32;
             let dy = if spatial {
-                (goal.y - player.y) as f32
+                (goal.y - current.y) as f32
             } else {
                 0.0
             };
             let planar = dx.hypot(dz);
             let distance = planar.hypot(dy);
             let travel = speed as f32 * EVENT_SPEED_SCALE * dt * EVENT_COORD_UNITS;
-            player.heading = ((-dz).atan2(dx) / std::f32::consts::TAU * EVENT_HEADING_UNITS) as i32;
+            if player || planar > 0.0 {
+                current.heading =
+                    ((-dz).atan2(dx) / std::f32::consts::TAU * EVENT_HEADING_UNITS) as i32;
+            }
             if distance <= travel {
-                player.x = goal.x;
-                player.z = goal.z;
+                current.x = goal.x;
+                current.z = goal.z;
                 scene.motion = None;
             } else if distance > 0.0 {
-                player.x += (dx / distance * travel) as i32;
-                player.z += (dz / distance * travel) as i32;
+                current.x += (dx / distance * travel) as i32;
+                current.z += (dz / distance * travel) as i32;
                 if spatial {
-                    player.y += (dy / distance * travel) as i32;
+                    current.y += (dy / distance * travel) as i32;
                 }
             }
             if !spatial || scene.motion.is_none() {
-                player.y = goal.y;
+                current.y = goal.y;
             }
-            *player
+            *current
         };
-        self.scene_actions
-            .push(SceneAction::PlayerPosition(position));
+        if player {
+            self.scene_actions
+                .push(SceneAction::PlayerPosition(position));
+        } else {
+            self.cues.push(EventCue::ActorTransform {
+                actor: ActorLookup::EVENT_ENTITY,
+                position,
+            });
+        }
+    }
+
+    /// The scene actor's current work position, seeded at attach time.
+    pub(super) fn actor_work_position(&self) -> Option<EventPosition> {
+        self.actor_state.lock().unwrap().movement.position
+    }
+
+    /// The scene actor's work position, first seeded from the host's entity
+    /// positions when the actor had none at attach time, such as an entity the
+    /// server placed after the event began.
+    fn seed_actor_work_position(&self) -> Option<EventPosition> {
+        let scene = self.scene.as_ref()?;
+        let mut actor = self.actor_state.lock().unwrap();
+        if actor.movement.position.is_none() {
+            actor.movement.position = self.entity_positions.get(&scene.actor).copied();
+        }
+        actor.movement.position
     }
 
     pub(super) fn scene_move_units(&self) -> f32 {
         let Some(scene) = &self.scene else { return 0.0 };
         let mut maximum = scene.motion_units_remaining(
-            self.shared_player_position().unwrap_or_default(),
+            self.actor_work_position().unwrap_or_default(),
             self.movement_speed(),
         );
         if scene.scheduler.is_owner() {
@@ -1270,17 +1319,20 @@ impl EventVm {
                     return Some(StepResult::Unimplemented(op));
                 }
             }
-            // 0x1F MOVE / 0x5A CodeMOVE2 on a non-player actor: case 0 walks
-            // the event entity to its goal (the host arms the arrival hold from
-            // distance/speed), case 1 holds while that move still has frames
-            // left. 0x5A is retail's uncalibrated twin of 0x1F
-            // (research/XiEvents/OpCodes/0x005A.md).
+            // 0x1F MOVE / 0x5A CodeMOVE2 on a non-player actor: case 0 stores
+            // this task's goal, and case 1 holds while tick_scene walks the
+            // actor work position toward it. 0x5A is retail's uncalibrated
+            // twin of 0x1F (research/XiEvents/OpCodes/0x005A.md). An actor
+            // with no known start position stores no goal, so its poll falls
+            // through and nothing is projected.
             OP_MOVE | OP_CODE_MOVE2 => {
                 if self.byte_at(1) == 0 {
                     let goal = self.position_operands(MOVE_GOAL_OFS, false);
                     let speed = self.movement_speed();
-                    self.pending_move_starts
-                        .push(self.resolve_hold_actor(ActorLookup::EVENT_ENTITY));
+                    let known = self.seed_actor_work_position().is_some();
+                    let scene = self.scene.as_mut().unwrap();
+                    scene.motion = known.then_some(goal);
+                    scene.motion_spatial = op == OP_CODE_MOVE2;
                     self.cues.push(EventCue::ActorMove {
                         actor: ActorLookup::EVENT_ENTITY,
                         goal,
@@ -1289,12 +1341,11 @@ impl EventVm {
                     });
                     self.advance(op);
                 } else if self.byte_at(1) == 1 {
-                    let actor = ActorLookup(self.scene.as_ref().unwrap().actor);
-                    if self.move_running(actor) {
-                        self.parked_on_move_hold = true;
+                    if self.scene.as_ref().unwrap().motion.is_some() {
+                        self.scene.as_mut().unwrap().held = true;
                         return Some(StepResult::Waiting);
                     }
-                    self.parked_on_move_hold = false;
+                    self.scene.as_mut().unwrap().held = false;
                     self.advance(op);
                 } else {
                     return Some(StepResult::Unimplemented(op));
@@ -1330,8 +1381,11 @@ impl EventVm {
             }
             // `OP_SET_EVENT_POS` on a non-player actor: set the event entity's
             // position (research/XiEvents/OpCodes/0x0037.md).
+            // The actor work position takes the placement too, so a later MOVE
+            // walks from it.
             OP_SET_EVENT_POS if self.scene.as_ref().unwrap().actor != ZONE_PLAYER_ACTOR => {
                 let position = self.position_operands(SET_EVENT_POS_X_OFS, true);
+                self.actor_state.lock().unwrap().movement.position = Some(position);
                 self.cues.push(EventCue::ActorPlace {
                     actor: ActorLookup::EVENT_ENTITY,
                     position,
@@ -1360,6 +1414,9 @@ impl EventVm {
             // facing (research/XiEvents/OpCodes/0x0039.md).
             OP_SET_FACING if self.scene.as_ref().unwrap().actor != ZONE_PLAYER_ACTOR => {
                 let heading = self.getworkofs(SET_FACING_OFS, 0);
+                if let Some(position) = &mut self.actor_state.lock().unwrap().movement.position {
+                    position.heading = heading;
+                }
                 self.cues.push(EventCue::ActorFace {
                     actor: ActorLookup::EVENT_ENTITY,
                     heading,

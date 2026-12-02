@@ -305,9 +305,8 @@ impl DialogRunner {
         self.vm.release_action_hold(actor, key);
     }
 
-    /// Arm a host-armed move hold a non-player MOVE case 1 parks on; see
-    /// [`EventVm::hold_move`]. The session calls this from its own entity
-    /// distance and speed when it publishes an [`EventCue::ActorMove`].
+    /// Arm the move hold a scene-less non-player MOVE case 1 parks on; see
+    /// [`EventVm::hold_move`]. A scene VM walks its actors itself.
     pub fn hold_move(&mut self, actor: ActorLookup, units: f32) {
         self.vm.hold_move(actor, units);
     }

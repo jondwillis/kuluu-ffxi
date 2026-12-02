@@ -431,9 +431,11 @@ pub enum EventCue {
         status_event: u8,
         mount_id: Option<u16>,
     },
-    /// 0x1F MOVE case 0 on a non-player actor: walk the event entity to `goal`
-    /// at `speed` (research/XiEvents/OpCodes/0x001F.md). The host arms the
-    /// arrival hold from its own distance and speed; the VM never measures it.
+    /// 0x1F MOVE / 0x5A MOVE2 case 0 on a non-player actor: the task's goal
+    /// and the speed it starts with (research/XiEvents/OpCodes/0x001F.md).
+    /// This is request metadata, not a position. A scene-attached VM moves the
+    /// actor itself and reports each step as [`Self::ActorTransform`]; a
+    /// scene-less VM leaves the arrival hold to the host.
     ActorMove {
         actor: ActorLookup,
         goal: EventPosition,
@@ -443,6 +445,13 @@ pub enum EventCue {
         /// Opcode 0x5A (CodeMOVE2) advances height with the planar travel and
         /// measures the arrival over three axes; 0x1F snaps authored height.
         spatial: bool,
+    },
+    /// The actor's current work transform after a movement step: the position
+    /// it has actually reached and its travel heading, never an unvisited
+    /// goal. The scene controller's movement step is the only producer.
+    ActorTransform {
+        actor: ActorLookup,
+        position: EventPosition,
     },
     /// 0x37 on a non-player actor: set the event entity's position (teleport,
     /// no hold; research/XiEvents/OpCodes/0x0037.md).
@@ -587,6 +596,10 @@ impl EventCue {
                 spatial,
             },
             Self::ActorPlace { actor, position } => Self::ActorPlace {
+                actor: resolve(actor),
+                position,
+            },
+            Self::ActorTransform { actor, position } => Self::ActorTransform {
                 actor: resolve(actor),
                 position,
             },
