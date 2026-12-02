@@ -12067,7 +12067,7 @@
    "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/p_chat.png, cf1-cf5.png, r2-r3.png)",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Kuluu has no Chat Filters page or filter state; the reference rows cycle OFF, ON, Hold and Say ON or Hold changed nothing visible in single-window mode (semantics unresolved, listed in the Bead)."
+   "reason": "Stale since vxne.2.2: Kuluu now has the 55-row Chat Filters page (row 212 matched). Row stays missing until a Kuluu capture is compared with the reference list in artifacts/vxne2-spec/chat-filters.json (recipe R0, artifacts/survey-485f/h25/spec.md, 2026-12-02). Filter state semantics belong to kuluu-next-1yjl.20."
   },
   {
    "family": "config",
@@ -12087,7 +12087,7 @@
    "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/cf2-cf5.png list of rows)",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "List of about 52 rows is absent in Kuluu; suppression effect in a fight not observed (trial listed in the Bead acceptance)."
+   "reason": "Stale since vxne.2.2: the Kuluu page lists the battle rows. Row stays missing until a Kuluu capture is compared with artifacts/vxne2-spec/chat-filters.json (recipe R0, h25 spec, 2026-12-02). The suppression clause is scored separately as row 2352 (1yjl.20 / fljh)."
   },
   {
    "family": "config",
